@@ -564,6 +564,17 @@ tableColDef -> _ tableOneColDef _                       {%
                                                         })
                                                         %}
 
+tableColDef -> _ tableOneColDef _ "," tableColDef       {%
+                                                        (d, l) => ({
+                                                          coldefs: [
+                                                            ...d[1].coldefs,
+                                                            ...d[4].coldefs
+                                                          ],
+                                                          location: l,
+                                                          length: lengthOf(d)
+                                                        })
+                                                        %}
+
 tableOneColDef -> referenceName                         {%
                                                         (d, l) => {
                                                           const ref = d[0]

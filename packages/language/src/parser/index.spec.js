@@ -2437,7 +2437,7 @@ const tests = {
     }]
   },
 
-  "Table with one colDef": {
+  "table with one implicit coldef": {
     source: " { abc } ",
     ast: [{
       type: 'literal',
@@ -2484,6 +2484,122 @@ const tests = {
       }
     }]
   },
+
+  "table with three implicit coldefs": {
+    source: " { abc,  def,   ghi} ",
+    ast: [{
+      "type": "literal",
+      "args": [
+        "table",
+        {
+          "type": "coldef",
+          "args": [
+            "abc"
+          ],
+          "start": {
+            "char": 3,
+            "line": 1,
+            "column": 4
+          },
+          "end": {
+            "char": 5,
+            "line": 1,
+            "column": 6
+          }
+        },
+        {
+          "type": "ref",
+          "args": [
+            "abc"
+          ],
+          "start": {
+            "char": 3,
+            "line": 1,
+            "column": 4
+          },
+          "end": {
+            "char": 5,
+            "line": 1,
+            "column": 6
+          }
+        },
+        {
+          "type": "coldef",
+          "args": [
+            "def"
+          ],
+          "start": {
+            "char": 9,
+            "line": 1,
+            "column": 10
+          },
+          "end": {
+            "char": 11,
+            "line": 1,
+            "column": 12
+          }
+        },
+        {
+          "type": "ref",
+          "args": [
+            "def"
+          ],
+          "start": {
+            "char": 9,
+            "line": 1,
+            "column": 10
+          },
+          "end": {
+            "char": 11,
+            "line": 1,
+            "column": 12
+          }
+        },
+        {
+          "type": "coldef",
+          "args": [
+            "ghi"
+          ],
+          "start": {
+            "char": 16,
+            "line": 1,
+            "column": 17
+          },
+          "end": {
+            "char": 18,
+            "line": 1,
+            "column": 19
+          }
+        },
+        {
+          "type": "ref",
+          "args": [
+            "ghi"
+          ],
+          "start": {
+            "char": 16,
+            "line": 1,
+            "column": 17
+          },
+          "end": {
+            "char": 18,
+            "line": 1,
+            "column": 19
+          }
+        }
+      ],
+      "start": {
+        "char": 1,
+        "line": 1,
+        "column": 2
+      },
+      "end": {
+        "char": 19,
+        "line": 1,
+        "column": 20
+      }
+    }
+  ]}
 }
 
 for (const [name, spec] of Object.entries(tests)) {

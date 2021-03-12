@@ -547,6 +547,16 @@ var grammar = {
           length: lengthOf(d)
         })
         },
+    {"name": "tableColDef", "symbols": ["_", "tableOneColDef", "_", {"literal":","}, "tableColDef"], "postprocess": 
+        (d, l) => ({
+          coldefs: [
+            ...d[1].coldefs,
+            ...d[4].coldefs
+          ],
+          location: l,
+          length: lengthOf(d)
+        })
+        },
     {"name": "tableOneColDef", "symbols": ["referenceName"], "postprocess": 
         (d, l) => {
           const ref = d[0]
