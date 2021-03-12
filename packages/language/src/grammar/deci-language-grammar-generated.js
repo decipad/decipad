@@ -580,6 +580,24 @@ var grammar = {
           }
         }
         },
+    {"name": "tableOneColDef", "symbols": ["referenceName", "_", {"literal":"="}, "_", "expression"], "postprocess": 
+        (d, l) => {
+          const ref = d[0]
+          return {
+            coldefs: [
+              {
+                type: 'coldef',
+                args: [ref.name],
+                location: l,
+                length: ref.length
+              },
+              d[4]
+            ],
+            location: l,
+            length: lengthOf(d)
+          }
+        }
+        },
     {"name": "literal", "symbols": ["boolean"], "postprocess": id},
     {"name": "literal", "symbols": ["character"], "postprocess": id},
     {"name": "literal", "symbols": ["string"], "postprocess": id},

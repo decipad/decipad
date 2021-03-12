@@ -2599,6 +2599,80 @@ const tests = {
         "column": 20
       }
     }
+  ]},
+
+  "table with explicit value as array": {
+    source: "  { abc = [ 1 , 2 ]  }",
+    ast: [{
+      "type": "literal",
+      "args": [
+        "table",
+        {
+          "type": "coldef",
+          "args": [
+            "abc"
+          ],
+          "start": {
+            "char": 4,
+            "line": 1,
+            "column": 5
+          },
+          "end": {
+            "char": 6,
+            "line": 1,
+            "column": 7
+          }
+        },
+        {
+          "type": "literal",
+          "args": [
+            "array",
+            [
+              {
+                "type": "literal",
+                "args": [
+                  "number",
+                  1,
+                  null
+                ],
+                "location": 12,
+                "length": 1
+              },
+              {
+                "type": "literal",
+                "args": [
+                  "number",
+                  2,
+                  null
+                ],
+                "location": 16,
+                "length": 1
+              }
+            ]
+          ],
+          "start": {
+            "char": 10,
+            "line": 1,
+            "column": 11
+          },
+          "end": {
+            "char": 16,
+            "line": 1,
+            "column": 17
+          }
+        }
+      ],
+      "start": {
+        "char": 2,
+        "line": 1,
+        "column": 3
+      },
+      "end": {
+        "char": 19,
+        "line": 1,
+        "column": 20
+      }
+    }
   ]}
 }
 

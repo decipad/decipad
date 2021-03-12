@@ -599,6 +599,24 @@ tableOneColDef -> referenceName                         {%
                                                         }
                                                         %}
 
+tableOneColDef -> referenceName _ "=" _ expression      {%
+                                                        (d, l) => {
+                                                          const ref = d[0]
+                                                          return {
+                                                            coldefs: [
+                                                              {
+                                                                type: 'coldef',
+                                                                args: [ref.name],
+                                                                location: l,
+                                                                length: ref.length
+                                                              },
+                                                              d[4]
+                                                            ],
+                                                            location: l,
+                                                            length: lengthOf(d)
+                                                          }
+                                                        }
+                                                        %}
 
 ###############
 ### Literal ###
