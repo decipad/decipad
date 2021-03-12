@@ -532,6 +532,63 @@ array        -> "[" _ expression (_ "," _ expression):* _ "]" {%
                                                          %}
 
 
+#############
+### Table ###
+#############
+
+table        -> "{" tableColDef "}"                     {%
+                                                        (d, l) => ({
+                                                          type: 'literal',
+                                                          args: [
+                                                            'table',
+                                                            ...d[1].coldefs
+                                                          ],
+                                                          location: l,
+                                                          length: lengthOf(d)
+                                                        })
+                                                        %}
+
+tableColDef -> _                                        {%
+                                                        (d, l) => ({
+                                                          coldefs: [],
+                                                          location: l,
+                                                          length: d[0].length
+                                                        })
+                                                        %}
+
+tableColDef -> _ tableOneColDef _                       {%
+                                                        (d, l) => ({
+                                                          coldefs: d[1].coldefs,
+                                                          location: l,
+                                                          length: lengthOf(d)
+                                                        })
+                                                        %}
+
+tableOneColDef -> referenceName                         {%
+                                                        (d, l) => {
+                                                          const ref = d[0]
+                                                          return {
+                                                            coldefs: [
+                                                              {
+                                                                type: 'coldef',
+                                                                args: [ref.name],
+                                                                location: l,
+                                                                length: ref.length
+                                                              },
+                                                              {
+                                                                type: 'ref',
+                                                                args: [ ref.name ],
+                                                                location: l,
+                                                                length: ref.length
+                                                              }
+                                                            ],
+                                                            location: l,
+                                                            length: ref.length
+                                                          }
+                                                        }
+                                                        %}
+
+
 ###############
 ### Literal ###
 ###############
@@ -541,6 +598,7 @@ literal     -> character                                {% id %}
 literal     -> string                                   {% id %}
 literal     -> number                                   {% id %}
 literal     -> array                                    {% id %}
+literal     -> table                                    {% id %}
 
 boolean     -> "true"                                   {%
                                                         (d, l) => ({

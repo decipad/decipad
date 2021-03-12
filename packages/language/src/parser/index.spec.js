@@ -2415,7 +2415,75 @@ const tests = {
         "column": 16
       }
     }
-  ]}
+  ]},
+
+  "empty table": {
+    source: " { } ",
+    ast: [{
+      type: 'literal',
+      args: [
+        'table'
+      ],
+      start: {
+        char: 1,
+        line: 1,
+        column: 2
+      },
+      end: {
+        char: 3,
+        line: 1,
+        column: 4
+      }
+    }]
+  },
+
+  "Table with one colDef": {
+    source: " { abc } ",
+    ast: [{
+      type: 'literal',
+      args: [
+        'table',
+        {
+          type: 'coldef',
+          args: [ 'abc' ],
+          start: {
+            char: 3,
+            line: 1,
+            column: 4
+          },
+          end: {
+            char: 5,
+            line: 1,
+            column: 6
+          }
+        },
+        {
+          type: 'ref',
+          args: ['abc'],
+          start: {
+            char: 3,
+            line: 1,
+            column: 4
+          },
+          end: {
+            char: 5,
+            line: 1,
+            column: 6
+          }
+        }
+      ],
+      start: {
+        char: 1,
+        line: 1,
+        column: 2
+      },
+      end: {
+        char: 7,
+        line: 1,
+        column: 8
+      }
+    }]
+  },
 }
 
 for (const [name, spec] of Object.entries(tests)) {

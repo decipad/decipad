@@ -522,11 +522,60 @@ var grammar = {
           }
         }
         },
+    {"name": "table", "symbols": [{"literal":"{"}, "tableColDef", {"literal":"}"}], "postprocess": 
+        (d, l) => ({
+          type: 'literal',
+          args: [
+            'table',
+            ...d[1].coldefs
+          ],
+          location: l,
+          length: lengthOf(d)
+        })
+        },
+    {"name": "tableColDef", "symbols": ["_"], "postprocess": 
+        (d, l) => ({
+          coldefs: [],
+          location: l,
+          length: d[0].length
+        })
+        },
+    {"name": "tableColDef", "symbols": ["_", "tableOneColDef", "_"], "postprocess": 
+        (d, l) => ({
+          coldefs: d[1].coldefs,
+          location: l,
+          length: lengthOf(d)
+        })
+        },
+    {"name": "tableOneColDef", "symbols": ["referenceName"], "postprocess": 
+        (d, l) => {
+          const ref = d[0]
+          return {
+            coldefs: [
+              {
+                type: 'coldef',
+                args: [ref.name],
+                location: l,
+                length: ref.length
+              },
+              {
+                type: 'ref',
+                args: [ ref.name ],
+                location: l,
+                length: ref.length
+              }
+            ],
+            location: l,
+            length: ref.length
+          }
+        }
+        },
     {"name": "literal", "symbols": ["boolean"], "postprocess": id},
     {"name": "literal", "symbols": ["character"], "postprocess": id},
     {"name": "literal", "symbols": ["string"], "postprocess": id},
     {"name": "literal", "symbols": ["number"], "postprocess": id},
     {"name": "literal", "symbols": ["array"], "postprocess": id},
+    {"name": "literal", "symbols": ["table"], "postprocess": id},
     {"name": "boolean$string$1", "symbols": [{"literal":"t"}, {"literal":"r"}, {"literal":"u"}, {"literal":"e"}], "postprocess": function joiner(d) {return d.join('');}},
     {"name": "boolean", "symbols": ["boolean$string$1"], "postprocess": 
         (d, l) => ({
