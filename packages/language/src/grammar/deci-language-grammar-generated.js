@@ -540,22 +540,29 @@ var grammar = {
           length: d[0].length
         })
         },
-    {"name": "tableColDef", "symbols": ["_", "tableOneColDef", "_"], "postprocess": 
-        (d, l) => ({
-          coldefs: d[1].coldefs,
-          location: l,
-          length: lengthOf(d)
-        })
-        },
-    {"name": "tableColDef", "symbols": ["_", "tableOneColDef", "_", {"literal":","}, "tableColDef"], "postprocess": 
-        (d, l) => ({
-          coldefs: [
-            ...d[1].coldefs,
-            ...d[4].coldefs
-          ],
-          location: l,
-          length: lengthOf(d)
-        })
+    {"name": "tableColDef$ebnf$1", "symbols": []},
+    {"name": "tableColDef$ebnf$1$subexpression$1", "symbols": ["tableDefSeparator", "tableOneColDef"]},
+    {"name": "tableColDef$ebnf$1", "symbols": ["tableColDef$ebnf$1", "tableColDef$ebnf$1$subexpression$1"], "postprocess": function arrpush(d) {return d[0].concat([d[1]]);}},
+    {"name": "tableColDef", "symbols": ["_", "tableOneColDef", "tableColDef$ebnf$1", "_"], "postprocess": 
+        (d, l) => {
+          const initial = {
+            coldefs: d[1].coldefs,
+            location: l,
+            length: lengthOf([d[0], d[1], d[3]])
+          }
+        
+          return d[2].reduce((coldefs, more) => {
+            const [_, oneColDef] = more
+            return {
+              coldefs: [
+                ...coldefs.coldefs,
+                ...oneColDef.coldefs
+              ],
+              location: l,
+              length: coldefs.length + lengthOf(more)
+            }
+          }, initial)
+        }
         },
     {"name": "tableOneColDef", "symbols": ["referenceName"], "postprocess": 
         (d, l) => {
@@ -597,6 +604,18 @@ var grammar = {
             length: lengthOf(d)
           }
         }
+        },
+    {"name": "tableDefSeparator", "symbols": ["_", {"literal":"\n"}, "_"], "postprocess": 
+        (d, l) => ({
+          location: l,
+          length: lengthOf(d)
+        })
+        },
+    {"name": "tableDefSeparator", "symbols": ["_", {"literal":","}, "_"], "postprocess": 
+        (d, l) => ({
+          location: l,
+          length: lengthOf(d)
+        })
         },
     {"name": "literal", "symbols": ["boolean"], "postprocess": id},
     {"name": "literal", "symbols": ["character"], "postprocess": id},

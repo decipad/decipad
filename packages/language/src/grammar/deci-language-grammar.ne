@@ -556,23 +556,26 @@ tableColDef -> _                                        {%
                                                         })
                                                         %}
 
-tableColDef -> _ tableOneColDef _                       {%
-                                                        (d, l) => ({
-                                                          coldefs: d[1].coldefs,
-                                                          location: l,
-                                                          length: lengthOf(d)
-                                                        })
-                                                        %}
+tableColDef -> _ tableOneColDef (tableDefSeparator tableOneColDef):* _ {%
+                                                        (d, l) => {
+                                                          const initial = {
+                                                            coldefs: d[1].coldefs,
+                                                            location: l,
+                                                            length: lengthOf([d[0], d[1], d[3]])
+                                                          }
 
-tableColDef -> _ tableOneColDef _ "," tableColDef       {%
-                                                        (d, l) => ({
-                                                          coldefs: [
-                                                            ...d[1].coldefs,
-                                                            ...d[4].coldefs
-                                                          ],
-                                                          location: l,
-                                                          length: lengthOf(d)
-                                                        })
+                                                          return d[2].reduce((coldefs, more) => {
+                                                            const [_, oneColDef] = more
+                                                            return {
+                                                              coldefs: [
+                                                                ...coldefs.coldefs,
+                                                                ...oneColDef.coldefs
+                                                              ],
+                                                              location: l,
+                                                              length: coldefs.length + lengthOf(more)
+                                                            }
+                                                          }, initial)
+                                                        }
                                                         %}
 
 tableOneColDef -> referenceName                         {%
@@ -616,6 +619,19 @@ tableOneColDef -> referenceName _ "=" _ expression      {%
                                                             length: lengthOf(d)
                                                           }
                                                         }
+                                                        %}
+
+tableDefSeparator -> _ "\n" _                           {%
+                                                        (d, l) => ({
+                                                          location: l,
+                                                          length: lengthOf(d)
+                                                        })
+                                                        %}
+tableDefSeparator -> _ "," _                            {%
+                                                        (d, l) => ({
+                                                          location: l,
+                                                          length: lengthOf(d)
+                                                        })
                                                         %}
 
 ###############
