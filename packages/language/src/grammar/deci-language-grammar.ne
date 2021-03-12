@@ -249,48 +249,77 @@ argName -> [a-zA-Z] [0-9a-zA-Z]:*                       {%
 expression   -> term                                    {% id %}
 
 expression   -> term _ dissociativeOperator _ expression {%
-                                                        (d, l) => ({
-                                                          type: 'function-call',
-                                                          args: [
-                                                            {
-                                                              type: 'funcref',
-                                                              args: [d[2].name],
-                                                              location: l + lengthOf([d[0], d[1]]),
-                                                              length: d[2].length
-                                                            },
-                                                            {
-                                                              type: 'argument-list',
-                                                              args: [d[0], d[4]],
-                                                              location: l,
-                                                              length: lengthOf(d)
-                                                            }
-                                                          ],
-                                                          location: l,
-                                                          length: lengthOf(d)
-                                                        })
+                                                        (d, l, reject) => {
+                                                          const factor = d[0]
+                                                          const op = d[2]
+                                                          const term = d[4]
+                                                          const totalLength = lengthOf(d)
+
+                                                          // reject if this looks like a date in the format yyyy-mm
+                                                          if (
+                                                            (op.name === '-') &&
+                                                            (totalLength === 7) &&
+                                                            (factor.type === 'literal') &&
+                                                            (factor.args[0] === 'number') &&
+                                                            (factor.length === 4) &&
+                                                            (term.type === 'literal') &&
+                                                            (term.args[0] === 'number') &&
+                                                            (term.length === 2) &&
+                                                            (term.args[1] <= 12 && term.args[1] >= 1))
+                                                          {
+                                                            return reject
+                                                          }
+
+                                                          return {
+                                                            type: 'function-call',
+                                                            args: [
+                                                              {
+                                                                type: 'funcref',
+                                                                args: [op.name],
+                                                                location: l + lengthOf([factor, d[1]]),
+                                                                length: op.length
+                                                              },
+                                                              {
+                                                                type: 'argument-list',
+                                                                args: [factor, term],
+                                                                location: l,
+                                                                length: totalLength
+                                                              }
+                                                            ],
+                                                            location: l,
+                                                            length: totalLength
+                                                          }
+                                                        }
                                                         %}
 
 term         -> factor                                  {% id %}
 term         -> factor _ associativeOperator _ term     {%
-                                                        (d, l) => ({
-                                                          type: 'function-call',
-                                                          args: [
-                                                            {
-                                                              type: 'funcref',
-                                                              args: [d[2].name],
-                                                              location: l + lengthOf([d[0], d[1]]),
-                                                              length: d[2].length
-                                                            },
-                                                            {
-                                                              type: 'argument-list',
-                                                              args: [d[0], d[4]],
-                                                              location: l,
-                                                              length: lengthOf(d)
-                                                            }
-                                                          ],
-                                                          location: l,
-                                                          length: lengthOf(d)
-                                                        })
+                                                        (d, l) => {
+                                                          const factor = d[0]
+                                                          const op = d[2]
+                                                          const term = d[4]
+                                                          const totalLength = lengthOf(d)
+
+                                                          return {
+                                                            type: 'function-call',
+                                                            args: [
+                                                              {
+                                                                type: 'funcref',
+                                                                args: [op.name],
+                                                                location: l + lengthOf([factor, d[1]]),
+                                                                length: op.length
+                                                              },
+                                                              {
+                                                                type: 'argument-list',
+                                                                args: [factor, term],
+                                                                location: l,
+                                                                length: totalLength
+                                                              }
+                                                            ],
+                                                            location: l,
+                                                            length: totalLength
+                                                          }
+                                                        }
                                                         %}
 
 factor       -> literal                                 {% id %}
@@ -957,14 +986,34 @@ date -> "Y" [0-9] [0-9] [0-9] [0-9]                     {%
                                                         (d, l) => ({
                                                           type: 'date',
                                                           args: [
-                                                            parseInt(d[1] + d[2] + d[3] + d[4]),
-                                                            'year'
+                                                            'year',
+                                                            parseInt(d[1] + d[2] + d[3] + d[4])
                                                           ],
                                                           location: l,
                                                           length: lengthOf(d)
                                                         })
                                                         %}
 
+date -> [0-9] [0-9] [0-9] [0-9] dateSeparator [0-9] [0-9] {%
+                                                        (d, l) => ({
+                                                          type: 'date',
+                                                          args: [
+                                                            'year',
+                                                            parseInt(d[0] + d[1] + d[2] + d[3]),
+                                                            'month',
+                                                            parseInt(d[5] + d[6]),
+                                                          ],
+                                                          location: l,
+                                                          length: lengthOf(d)
+                                                        })
+                                                        %}
+
+dateSeparator -> "/" | "-"                              {%
+                                                        (d, l) => ({
+                                                          location: l,
+                                                          length: lengthOf(d)
+                                                        })
+                                                        %}
 
 ###################
 ### White space ###

@@ -2893,8 +2893,8 @@ const tests = {
     ast: [{
       "type": "date",
       "args": [
-        1978,
-        "year"
+        "year",
+        1978
       ],
       "start": {
         "char": 1,
@@ -2907,7 +2907,30 @@ const tests = {
         "column": 6
       }
     }]
-  }
+  },
+
+  "month date": {
+    source: "1978-01",
+    ast: [{
+      "type": "date",
+      "args": [
+        "year",
+        1978,
+        "month",
+        1
+      ],
+      "start": {
+        "char": 0,
+        "line": 1,
+        "column": 1
+      },
+      "end": {
+        "char": 6,
+        "line": 1,
+        "column": 7
+      }
+    }
+  ]}
 }
 
 for (const [name, spec] of Object.entries(tests)) {
