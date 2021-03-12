@@ -28,6 +28,10 @@ function lengthOf(d) {
   return d.reduce((acc, c) => acc + ((c && c.length) || 0), 0)
 }
 
+function looksLikeDate (word) {
+  return ((word.length === 5) && word[0] === 'Y' && (parseInt(word.substring(1)).toString() === word.substring(1)))
+}
+
 %}
 
 block         -> _ statement                            {%
@@ -116,6 +120,9 @@ referenceName -> ([a-zA-Z\$] [a-zA-Z0-9]:*) (" " [a-zA-Z0-9]:+):* {%
                                                             if (reservedWords.has(word.trim())) {
                                                               return reject
                                                             }
+                                                            if (looksLikeDate(word)) {
+                                                              return reject
+                                                            }
                                                           }
 
                                                           return {
@@ -131,6 +138,9 @@ referenceInExpression -> [a-zA-Z\$] [a-zA-Z0-9]:*       {%
                                                           const r = d[0] + d[1].join('')
                                                           for (word of r.split(' ')) {
                                                             if (reservedWords.has(word.trim())) {
+                                                              return reject
+                                                            }
+                                                            if (looksLikeDate(word)) {
                                                               return reject
                                                             }
                                                           }
@@ -639,6 +649,7 @@ literal     -> string                                   {% id %}
 literal     -> number                                   {% id %}
 literal     -> column                                   {% id %}
 literal     -> table                                    {% id %}
+literal     -> date                                     {% id %}
 
 boolean     -> "true"                                   {%
                                                         (d, l) => ({
@@ -936,6 +947,23 @@ strescape -> ["\\/bfnrt] {% id %}
     | "u" [a-fA-F0-9] [a-fA-F0-9] [a-fA-F0-9] [a-fA-F0-9] {%
     (d) => d.join("")
 %}
+
+
+############
+### Date ###
+############
+
+date -> "Y" [0-9] [0-9] [0-9] [0-9]                     {%
+                                                        (d, l) => ({
+                                                          type: 'date',
+                                                          args: [
+                                                            parseInt(d[1] + d[2] + d[3] + d[4]),
+                                                            'year'
+                                                          ],
+                                                          location: l,
+                                                          length: lengthOf(d)
+                                                        })
+                                                        %}
 
 
 ###################

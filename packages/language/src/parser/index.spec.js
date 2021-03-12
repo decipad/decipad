@@ -2886,7 +2886,28 @@ const tests = {
         "column": 1
       }
     }
-  ]}
+  ]},
+
+  "year date": {
+    source: " Y1978 ",
+    ast: [{
+      "type": "date",
+      "args": [
+        1978,
+        "year"
+      ],
+      "start": {
+        "char": 1,
+        "line": 1,
+        "column": 2
+      },
+      "end": {
+        "char": 5,
+        "line": 1,
+        "column": 6
+      }
+    }]
+  }
 }
 
 for (const [name, spec] of Object.entries(tests)) {

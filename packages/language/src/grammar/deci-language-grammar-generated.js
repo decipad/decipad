@@ -32,6 +32,10 @@ function lengthOf(d) {
   return d.reduce((acc, c) => acc + ((c && c.length) || 0), 0)
 }
 
+function looksLikeDate (word) {
+  return ((word.length === 5) && word[0] === 'Y' && (parseInt(word.substring(1)).toString() === word.substring(1)))
+}
+
 var grammar = {
     Lexer: undefined,
     ParserRules: [
@@ -122,6 +126,9 @@ var grammar = {
             if (reservedWords.has(word.trim())) {
               return reject
             }
+            if (looksLikeDate(word)) {
+              return reject
+            }
           }
         
           return {
@@ -138,6 +145,9 @@ var grammar = {
           const r = d[0] + d[1].join('')
           for (word of r.split(' ')) {
             if (reservedWords.has(word.trim())) {
+              return reject
+            }
+            if (looksLikeDate(word)) {
               return reject
             }
           }
@@ -618,6 +628,7 @@ var grammar = {
     {"name": "literal", "symbols": ["number"], "postprocess": id},
     {"name": "literal", "symbols": ["column"], "postprocess": id},
     {"name": "literal", "symbols": ["table"], "postprocess": id},
+    {"name": "literal", "symbols": ["date"], "postprocess": id},
     {"name": "boolean$string$1", "symbols": [{"literal":"t"}, {"literal":"r"}, {"literal":"u"}, {"literal":"e"}], "postprocess": function joiner(d) {return d.join('');}},
     {"name": "boolean", "symbols": ["boolean$string$1"], "postprocess": 
         (d, l) => ({
@@ -985,6 +996,17 @@ var grammar = {
     {"name": "strescape", "symbols": [/["\\/bfnrt]/], "postprocess": id},
     {"name": "strescape", "symbols": [{"literal":"u"}, /[a-fA-F0-9]/, /[a-fA-F0-9]/, /[a-fA-F0-9]/, /[a-fA-F0-9]/], "postprocess": 
         (d) => d.join("")
+        },
+    {"name": "date", "symbols": [{"literal":"Y"}, /[0-9]/, /[0-9]/, /[0-9]/, /[0-9]/], "postprocess": 
+        (d, l) => ({
+          type: 'date',
+          args: [
+            parseInt(d[1] + d[2] + d[3] + d[4]),
+            'year'
+          ],
+          location: l,
+          length: lengthOf(d)
+        })
         },
     {"name": "_$ebnf$1", "symbols": []},
     {"name": "_$ebnf$1", "symbols": ["_$ebnf$1", "wschar"], "postprocess": function arrpush(d) {return d[0].concat([d[1]]);}},
