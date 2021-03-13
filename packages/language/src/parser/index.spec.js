@@ -3026,7 +3026,7 @@ const tests = {
         "column": 11
       }
     }]
-  }
+  },
 
   "date with hour literal": {
     source: "  2010-April-21 10",
@@ -3053,8 +3053,37 @@ const tests = {
         "column": 18
       }
     }
-  ]
-  }
+  ]},
+
+  "date with minute literal": {
+    source: "  2010-April-21 10:26",
+    ast: [{
+      "type": "date",
+      "args": [
+        "year",
+        2010,
+        "month",
+        4,
+        "day",
+        21,
+        "hour",
+        10,
+        "minute",
+        26
+      ],
+      "start": {
+        "char": 2,
+        "line": 1,
+        "column": 3
+      },
+      "end": {
+        "char": 20,
+        "line": 1,
+        "column": 21
+      }
+    }
+  ]}
+
 }
 
 for (const [name, spec] of Object.entries(tests)) {
@@ -3083,6 +3112,10 @@ for (const [name, spec] of Object.entries(tests)) {
       assert(results.length === 1)
 
       const result = results[0]
+
+      if (result.solutions.length === 0) {
+        throw new Error(`No solutions found for source "${source}"`)
+      }
 
       if (result.solutions.length > 1) {
         throw new Error(

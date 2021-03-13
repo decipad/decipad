@@ -515,6 +515,25 @@ var grammar = {
           length: lengthOf(d)
         })
         },
+    {"name": "date", "symbols": ["dateYear", "dateSeparator", "dateMonth", "dateSeparator", "dateDay", {"literal":" "}, "dateHour", {"literal":":"}, "dateMinute"], "postprocess": 
+        (d, l) => ({
+          type: 'date',
+          args: [
+            'year',
+            d[0].year,
+            'month',
+            d[2].month,
+            'day',
+            d[4].day,
+            'hour',
+            d[6].hour,
+            'minute',
+            d[8].minute
+          ],
+          location: l,
+          length: lengthOf(d)
+        })
+        },
     {"name": "dateYear", "symbols": [/[0-9]/, /[0-9]/, /[0-9]/, /[0-9]/], "postprocess": 
         (d, l, reject) => {
           return {
@@ -620,11 +639,24 @@ var grammar = {
     {"name": "dateHour", "symbols": [/[0-9]/, /[0-9]/], "postprocess": 
         (d, l, reject) => {
           const hour = parseInt(d.join(''))
-          if (hour > 24) {
+          if (hour > 23) {
             return reject
           }
           return {
             hour,
+            location: l,
+            length: lengthOf(d)
+          }
+        }
+        },
+    {"name": "dateMinute", "symbols": [/[0-9]/, /[0-9]/], "postprocess": 
+        (d, l, reject) => {
+          const minute = parseInt(d.join(''))
+          if (minute > 59) {
+            return reject
+          }
+          return {
+            minute,
             location: l,
             length: lengthOf(d)
           }
