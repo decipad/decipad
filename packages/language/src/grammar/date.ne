@@ -54,6 +54,24 @@ date -> dateYear dateSeparator dateMonth dateSeparator dateDay {%
                                                         })
                                                         %}
 
+date -> dateYear dateSeparator dateMonth dateSeparator dateDay " " dateHour {%
+                                                        (d, l) => ({
+                                                          type: 'date',
+                                                          args: [
+                                                            'year',
+                                                            d[0].year,
+                                                            'month',
+                                                            d[2].month,
+                                                            'day',
+                                                            d[4].day,
+                                                            'hour',
+                                                            d[6].hour
+                                                          ],
+                                                          location: l,
+                                                          length: lengthOf(d)
+                                                        })
+                                                        %}
+
 
 dateYear -> [0-9] [0-9] [0-9] [0-9]                     {%
                                                         (d, l, reject) => {
@@ -111,6 +129,20 @@ dateDay -> [0-9] [0-9]                                  {%
                                                           }
                                                           return {
                                                             day,
+                                                            location: l,
+                                                            length: lengthOf(d)
+                                                          }
+                                                        }
+                                                        %}
+
+dateHour -> [0-9] [0-9]                                 {%
+                                                        (d, l, reject) => {
+                                                          const hour = parseInt(d.join(''))
+                                                          if (hour > 24) {
+                                                            return reject
+                                                          }
+                                                          return {
+                                                            hour,
                                                             location: l,
                                                             length: lengthOf(d)
                                                           }

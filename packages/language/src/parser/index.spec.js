@@ -3027,6 +3027,34 @@ const tests = {
       }
     }]
   }
+
+  "date with hour literal": {
+    source: "  2010-April-21 10",
+    ast: [{
+      "type": "date",
+      "args": [
+        "year",
+        2010,
+        "month",
+        4,
+        "day",
+        21,
+        "hour",
+        10
+      ],
+      "start": {
+        "char": 2,
+        "line": 1,
+        "column": 3
+      },
+      "end": {
+        "char": 17,
+        "line": 1,
+        "column": 18
+      }
+    }
+  ]
+  }
 }
 
 for (const [name, spec] of Object.entries(tests)) {
