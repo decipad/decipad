@@ -92,6 +92,28 @@ date -> dateYear dateSeparator dateMonth dateSeparator dateDay " " dateHour ":" 
                                                         })
                                                         %}
 
+date -> dateYear dateSeparator dateMonth dateSeparator dateDay " " dateHour ":" dateMinute ":" dateSecond {%
+                                                        (d, l) => ({
+                                                          type: 'date',
+                                                          args: [
+                                                            'year',
+                                                            d[0].year,
+                                                            'month',
+                                                            d[2].month,
+                                                            'day',
+                                                            d[4].day,
+                                                            'hour',
+                                                            d[6].hour,
+                                                            'minute',
+                                                            d[8].minute,
+                                                            'second',
+                                                            d[10].second
+                                                          ],
+                                                          location: l,
+                                                          length: lengthOf(d)
+                                                        })
+                                                        %}
+
 
 dateYear -> [0-9] [0-9] [0-9] [0-9]                     {%
                                                         (d, l, reject) => {
@@ -177,6 +199,20 @@ dateMinute -> [0-9] [0-9]                               {%
                                                           }
                                                           return {
                                                             minute,
+                                                            location: l,
+                                                            length: lengthOf(d)
+                                                          }
+                                                        }
+                                                        %}
+
+dateSecond -> [0-9] [0-9]                               {%
+                                                        (d, l, reject) => {
+                                                          const second = parseInt(d.join(''))
+                                                          if (second > 59) {
+                                                            return reject
+                                                          }
+                                                          return {
+                                                            second,
                                                             location: l,
                                                             length: lengthOf(d)
                                                           }

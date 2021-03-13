@@ -3082,6 +3082,37 @@ const tests = {
         "column": 21
       }
     }
+  ]},
+
+  "date with second literal": {
+    source: "  2010-April-21 10:26:59",
+    ast: [{
+      "type": "date",
+      "args": [
+        "year",
+        2010,
+        "month",
+        4,
+        "day",
+        21,
+        "hour",
+        10,
+        "minute",
+        26,
+        "second",
+        59
+      ],
+      "start": {
+        "char": 2,
+        "line": 1,
+        "column": 3
+      },
+      "end": {
+        "char": 23,
+        "line": 1,
+        "column": 24
+      }
+    }
   ]}
 
 }
