@@ -14,28 +14,65 @@ expression   -> term _ dissociativeOperator _ expression {%
                                                           // reject if this looks like a date in the format yyyy-mm or yyyy-mm-dd
                                                           if (
                                                               (op.name === '-') &&
-                                                              (totalLength === 7 || totalLength === 10) &&
                                                               (
                                                                 (term.type === 'literal') &&
                                                                 (term.args[0] === 'number') &&
                                                                 (term.length === 4) &&
                                                                 (
                                                                   (
-                                                                    (totalLength === 7) &&
-                                                                    (expr.type === 'literal') &&
-                                                                    (expr.args[0] === 'number') &&
-                                                                    (expr.length === 2) &&
-                                                                    (expr.args[1] <= 12 && expr.args[1] >= 1)
+                                                                    (
+                                                                      (
+                                                                        (totalLength === 7) &&
+                                                                        (expr.type === 'literal') &&
+                                                                        (expr.args[0] === 'number') &&
+                                                                        (expr.length === 2) &&
+                                                                        (expr.args[1] <= 12 && expr.args[1] >= 1)
+                                                                      ) ||
+                                                                      (
+                                                                        (totalLength === 10) &&
+                                                                        (expr.type === 'function-call') &&
+                                                                        (expr.args[0].type === 'funcref') &&
+                                                                        (expr.args[0].args[0] === '-') &&
+                                                                        (expr.args[1].args.length === 2) &&
+                                                                        (
+                                                                          (
+                                                                            (expr.args[1].args[0].type === 'literal') &&
+                                                                            (expr.args[1].args[0].args[0] === 'number') &&
+                                                                            (expr.args[1].args[0].length === 2) &&
+                                                                            (
+                                                                              (
+                                                                                (expr.args[1].args[1].type === 'literal') &&
+                                                                                (expr.args[1].args[1].args[0] === 'number') &&
+                                                                                (expr.args[1].args[1].length === 2)
+                                                                              ) ||
+                                                                              (
+                                                                                (expr.args[1].args[1].type === 'ref') &&
+                                                                                (monthStrings.has(expr.args[1].args[1].args[0]))
+                                                                              )
+                                                                            )
+                                                                          ) ||
+                                                                          (
+                                                                            (expr.args[1].args[0].type === 'ref') &&
+                                                                            (monthStrings.has(expr.args[1].args[0].args[0])) &&
+                                                                            (expr.args[1].args[1].type === 'literal') &&
+                                                                            (expr.args[1].args[1].args[0] === 'number') &&
+                                                                            (expr.args[1].args[1].length === 2)
+
+                                                                          )
+                                                                        )
+                                                                      ) ||
+                                                                      (
+                                                                        (expr.type === 'ref') &&
+                                                                        (monthStrings.has(expr.args[0]))
+                                                                      )
+                                                                    )
                                                                   ) ||
                                                                   (
-                                                                    (totalLength === 10) &&
                                                                     (expr.type === 'function-call') &&
-                                                                    (expr.args[0].type === 'funcref') &&
                                                                     (expr.args[0].args[0] === '-') &&
                                                                     (expr.args[1].args.length === 2) &&
-                                                                    (expr.args[1].args[0].type === 'literal') &&
-                                                                    (expr.args[1].args[0].args[0] === 'number') &&
-                                                                    (expr.args[1].args[0].length === 2) &&
+                                                                    (expr.args[1].args[0].type === 'ref') &&
+                                                                    (monthStrings.has(expr.args[1].args[0].args[0])) &&
                                                                     (expr.args[1].args[1].type === 'literal') &&
                                                                     (expr.args[1].args[1].args[0] === 'number') &&
                                                                     (expr.args[1].args[1].length === 2)
@@ -44,11 +81,9 @@ expression   -> term _ dissociativeOperator _ expression {%
                                                               ) ||
                                                               (
                                                                 (term.type === 'date') &&
-                                                                (term.length === 7) &&
                                                                 (expr.type === 'literal') &&
                                                                 (expr.args[0] === 'number') &&
-                                                                (expr.length === 2) &&
-                                                                (expr.args[1] <= 12 && expr.args[1] >= 1)
+                                                                (expr.length === 2)
                                                               )
                                                             )
                                                           {

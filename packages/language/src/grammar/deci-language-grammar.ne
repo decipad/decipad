@@ -29,6 +29,32 @@ const reservedWords = new Set([
   '**'
 ])
 
+const monthStrings = new Set([
+  'Jan',
+  'January',
+  'Feb',
+  'February',
+  'Mar',
+  'March',
+  'Apr',
+  'April',
+  'May',
+  'Jun',
+  'June',
+  'Jul',
+  'July',
+  'Aug',
+  'August',
+  'Sep',
+  'September',
+  'Oct',
+  'October',
+  'Nov',
+  'November',
+  'Dec',
+  'December'
+])
+
 function isReservedWord(str) {
   return reservedWords.has(str)
 }

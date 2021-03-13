@@ -2955,28 +2955,28 @@ const tests = {
     }
   ]},
 
-  // "month date 3": {
-  //   source: "1978-January",
-  //   ast: [{
-  //     "type": "date",
-  //     "args": [
-  //       "year",
-  //       1978,
-  //       "month",
-  //       1
-  //     ],
-  //     "start": {
-  //       "char": 0,
-  //       "line": 1,
-  //       "column": 1
-  //     },
-  //     "end": {
-  //       "char": 6,
-  //       "line": 1,
-  //       "column": 7
-  //     }
-  //   }
-  // ]},
+  "month date 3": {
+    source: "1978-January",
+    ast: [{
+      "type": "date",
+      "args": [
+        "year",
+        1978,
+        "month",
+        1
+      ],
+      "start": {
+        "char": 0,
+        "line": 1,
+        "column": 1
+      },
+      "end": {
+        "char": 11,
+        "line": 1,
+        "column": 12
+      }
+    }
+  ]},
 
   "day date": {
     source: "2010-01-04",
@@ -2999,6 +2999,31 @@ const tests = {
         "char": 9,
         "line": 1,
         "column": 10
+      }
+    }]
+  },
+
+  "day date with month literal": {
+    source: "2010-Mar-04",
+    ast: [{
+      "type": "date",
+      "args": [
+        "year",
+        2010,
+        "month",
+        3,
+        "day",
+        4
+      ],
+      "start": {
+        "char": 0,
+        "line": 1,
+        "column": 1
+      },
+      "end": {
+        "char": 10,
+        "line": 1,
+        "column": 11
       }
     }]
   }

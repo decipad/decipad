@@ -2,6 +2,16 @@
 ### Date ###
 ############
 
+@{%
+returnMonth = (month) => (d, l) => {
+  let obj = d[0]
+  if (Array.isArray(obj)) {
+    obj = obj[0]
+  }
+  return [month, obj.length]
+}
+%}
+
 date -> "Y" dateYear                                    {%
                                                         (d, l) => ({
                                                           type: 'date',
@@ -69,6 +79,30 @@ dateMonth -> [0-9] [0-9]                                {%
                                                         }
                                                         %}
 
+dateMonth -> literalMonth                               {%
+                                                        (d, l) => {
+                                                          const [month, length] = d[0]
+                                                          return {
+                                                            month,
+                                                            location: l,
+                                                            length
+                                                          }
+                                                        }
+                                                        %}
+
+literalMonth -> ("Jan" | "January")                     {% returnMonth(1) %}
+literalMonth -> ("Feb" | "February")                    {% returnMonth(2) %}
+literalMonth -> ("Mar" | "March")                       {% returnMonth(3) %}
+literalMonth -> ("Apr" | "April")                       {% returnMonth(4) %}
+literalMonth -> "May"                                   {% returnMonth(5) %}
+literalMonth -> ("Jun" | "June")                        {% returnMonth(6) %}
+literalMonth -> ("Jul" | "July")                        {% returnMonth(7) %}
+literalMonth -> ("Aug" | "August")                      {% returnMonth(8) %}
+literalMonth -> ("Sep" | "September")                   {% returnMonth(9) %}
+literalMonth -> ("Oct" | "October")                     {% returnMonth(10) %}
+literalMonth -> ("Nov" | "November")                    {% returnMonth(11) %}
+literalMonth -> ("Dev" | "December")                    {% returnMonth(12) %}
+
 dateDay -> [0-9] [0-9]                                  {%
                                                         (d, l, reject) => {
                                                           const day = parseInt(d.join(''))
@@ -80,6 +114,7 @@ dateDay -> [0-9] [0-9]                                  {%
                                                             location: l,
                                                             length: lengthOf(d)
                                                           }
-                                                        }                                                        %}
+                                                        }
+                                                        %}
 
 dateSeparator -> [\-/]

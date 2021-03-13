@@ -3,6 +3,15 @@
 (function () {
 function id(x) { return x[0]; }
 
+returnMonth = (month) => (d, l) => {
+  let obj = d[0]
+  if (Array.isArray(obj)) {
+    obj = obj[0]
+  }
+  return [month, obj.length]
+}
+
+
 
 const knownUnits = require('./units').knownUnits
 
@@ -22,6 +31,32 @@ const reservedWords = new Set([
   '/',
   '^',
   '**'
+])
+
+const monthStrings = new Set([
+  'Jan',
+  'January',
+  'Feb',
+  'February',
+  'Mar',
+  'March',
+  'Apr',
+  'April',
+  'May',
+  'Jun',
+  'June',
+  'Jul',
+  'July',
+  'Aug',
+  'August',
+  'Sep',
+  'September',
+  'Oct',
+  'October',
+  'Nov',
+  'November',
+  'Dec',
+  'December'
 ])
 
 function isReservedWord(str) {
@@ -485,6 +520,73 @@ var grammar = {
           }
         }
         },
+    {"name": "dateMonth", "symbols": ["literalMonth"], "postprocess": 
+        (d, l) => {
+          const [month, length] = d[0]
+          return {
+            month,
+            location: l,
+            length
+          }
+        }
+        },
+    {"name": "literalMonth$subexpression$1$string$1", "symbols": [{"literal":"J"}, {"literal":"a"}, {"literal":"n"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "literalMonth$subexpression$1", "symbols": ["literalMonth$subexpression$1$string$1"]},
+    {"name": "literalMonth$subexpression$1$string$2", "symbols": [{"literal":"J"}, {"literal":"a"}, {"literal":"n"}, {"literal":"u"}, {"literal":"a"}, {"literal":"r"}, {"literal":"y"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "literalMonth$subexpression$1", "symbols": ["literalMonth$subexpression$1$string$2"]},
+    {"name": "literalMonth", "symbols": ["literalMonth$subexpression$1"], "postprocess": returnMonth(1)},
+    {"name": "literalMonth$subexpression$2$string$1", "symbols": [{"literal":"F"}, {"literal":"e"}, {"literal":"b"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "literalMonth$subexpression$2", "symbols": ["literalMonth$subexpression$2$string$1"]},
+    {"name": "literalMonth$subexpression$2$string$2", "symbols": [{"literal":"F"}, {"literal":"e"}, {"literal":"b"}, {"literal":"r"}, {"literal":"u"}, {"literal":"a"}, {"literal":"r"}, {"literal":"y"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "literalMonth$subexpression$2", "symbols": ["literalMonth$subexpression$2$string$2"]},
+    {"name": "literalMonth", "symbols": ["literalMonth$subexpression$2"], "postprocess": returnMonth(2)},
+    {"name": "literalMonth$subexpression$3$string$1", "symbols": [{"literal":"M"}, {"literal":"a"}, {"literal":"r"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "literalMonth$subexpression$3", "symbols": ["literalMonth$subexpression$3$string$1"]},
+    {"name": "literalMonth$subexpression$3$string$2", "symbols": [{"literal":"M"}, {"literal":"a"}, {"literal":"r"}, {"literal":"c"}, {"literal":"h"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "literalMonth$subexpression$3", "symbols": ["literalMonth$subexpression$3$string$2"]},
+    {"name": "literalMonth", "symbols": ["literalMonth$subexpression$3"], "postprocess": returnMonth(3)},
+    {"name": "literalMonth$subexpression$4$string$1", "symbols": [{"literal":"A"}, {"literal":"p"}, {"literal":"r"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "literalMonth$subexpression$4", "symbols": ["literalMonth$subexpression$4$string$1"]},
+    {"name": "literalMonth$subexpression$4$string$2", "symbols": [{"literal":"A"}, {"literal":"p"}, {"literal":"r"}, {"literal":"i"}, {"literal":"l"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "literalMonth$subexpression$4", "symbols": ["literalMonth$subexpression$4$string$2"]},
+    {"name": "literalMonth", "symbols": ["literalMonth$subexpression$4"], "postprocess": returnMonth(4)},
+    {"name": "literalMonth$string$1", "symbols": [{"literal":"M"}, {"literal":"a"}, {"literal":"y"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "literalMonth", "symbols": ["literalMonth$string$1"], "postprocess": returnMonth(5)},
+    {"name": "literalMonth$subexpression$5$string$1", "symbols": [{"literal":"J"}, {"literal":"u"}, {"literal":"n"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "literalMonth$subexpression$5", "symbols": ["literalMonth$subexpression$5$string$1"]},
+    {"name": "literalMonth$subexpression$5$string$2", "symbols": [{"literal":"J"}, {"literal":"u"}, {"literal":"n"}, {"literal":"e"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "literalMonth$subexpression$5", "symbols": ["literalMonth$subexpression$5$string$2"]},
+    {"name": "literalMonth", "symbols": ["literalMonth$subexpression$5"], "postprocess": returnMonth(6)},
+    {"name": "literalMonth$subexpression$6$string$1", "symbols": [{"literal":"J"}, {"literal":"u"}, {"literal":"l"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "literalMonth$subexpression$6", "symbols": ["literalMonth$subexpression$6$string$1"]},
+    {"name": "literalMonth$subexpression$6$string$2", "symbols": [{"literal":"J"}, {"literal":"u"}, {"literal":"l"}, {"literal":"y"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "literalMonth$subexpression$6", "symbols": ["literalMonth$subexpression$6$string$2"]},
+    {"name": "literalMonth", "symbols": ["literalMonth$subexpression$6"], "postprocess": returnMonth(7)},
+    {"name": "literalMonth$subexpression$7$string$1", "symbols": [{"literal":"A"}, {"literal":"u"}, {"literal":"g"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "literalMonth$subexpression$7", "symbols": ["literalMonth$subexpression$7$string$1"]},
+    {"name": "literalMonth$subexpression$7$string$2", "symbols": [{"literal":"A"}, {"literal":"u"}, {"literal":"g"}, {"literal":"u"}, {"literal":"s"}, {"literal":"t"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "literalMonth$subexpression$7", "symbols": ["literalMonth$subexpression$7$string$2"]},
+    {"name": "literalMonth", "symbols": ["literalMonth$subexpression$7"], "postprocess": returnMonth(8)},
+    {"name": "literalMonth$subexpression$8$string$1", "symbols": [{"literal":"S"}, {"literal":"e"}, {"literal":"p"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "literalMonth$subexpression$8", "symbols": ["literalMonth$subexpression$8$string$1"]},
+    {"name": "literalMonth$subexpression$8$string$2", "symbols": [{"literal":"S"}, {"literal":"e"}, {"literal":"p"}, {"literal":"t"}, {"literal":"e"}, {"literal":"m"}, {"literal":"b"}, {"literal":"e"}, {"literal":"r"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "literalMonth$subexpression$8", "symbols": ["literalMonth$subexpression$8$string$2"]},
+    {"name": "literalMonth", "symbols": ["literalMonth$subexpression$8"], "postprocess": returnMonth(9)},
+    {"name": "literalMonth$subexpression$9$string$1", "symbols": [{"literal":"O"}, {"literal":"c"}, {"literal":"t"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "literalMonth$subexpression$9", "symbols": ["literalMonth$subexpression$9$string$1"]},
+    {"name": "literalMonth$subexpression$9$string$2", "symbols": [{"literal":"O"}, {"literal":"c"}, {"literal":"t"}, {"literal":"o"}, {"literal":"b"}, {"literal":"e"}, {"literal":"r"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "literalMonth$subexpression$9", "symbols": ["literalMonth$subexpression$9$string$2"]},
+    {"name": "literalMonth", "symbols": ["literalMonth$subexpression$9"], "postprocess": returnMonth(10)},
+    {"name": "literalMonth$subexpression$10$string$1", "symbols": [{"literal":"N"}, {"literal":"o"}, {"literal":"v"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "literalMonth$subexpression$10", "symbols": ["literalMonth$subexpression$10$string$1"]},
+    {"name": "literalMonth$subexpression$10$string$2", "symbols": [{"literal":"N"}, {"literal":"o"}, {"literal":"v"}, {"literal":"e"}, {"literal":"m"}, {"literal":"b"}, {"literal":"e"}, {"literal":"r"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "literalMonth$subexpression$10", "symbols": ["literalMonth$subexpression$10$string$2"]},
+    {"name": "literalMonth", "symbols": ["literalMonth$subexpression$10"], "postprocess": returnMonth(11)},
+    {"name": "literalMonth$subexpression$11$string$1", "symbols": [{"literal":"D"}, {"literal":"e"}, {"literal":"v"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "literalMonth$subexpression$11", "symbols": ["literalMonth$subexpression$11$string$1"]},
+    {"name": "literalMonth$subexpression$11$string$2", "symbols": [{"literal":"D"}, {"literal":"e"}, {"literal":"c"}, {"literal":"e"}, {"literal":"m"}, {"literal":"b"}, {"literal":"e"}, {"literal":"r"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "literalMonth$subexpression$11", "symbols": ["literalMonth$subexpression$11$string$2"]},
+    {"name": "literalMonth", "symbols": ["literalMonth$subexpression$11"], "postprocess": returnMonth(12)},
     {"name": "dateDay", "symbols": [/[0-9]/, /[0-9]/], "postprocess": 
         (d, l, reject) => {
           const day = parseInt(d.join(''))
@@ -496,7 +598,8 @@ var grammar = {
             location: l,
             length: lengthOf(d)
           }
-        }                                                        },
+        }
+        },
     {"name": "dateSeparator", "symbols": [/[\-/]/]},
     {"name": "column", "symbols": [{"literal":"["}, "_", {"literal":"]"}], "postprocess": 
         (d, l) => ({
@@ -637,28 +740,65 @@ var grammar = {
           // reject if this looks like a date in the format yyyy-mm or yyyy-mm-dd
           if (
               (op.name === '-') &&
-              (totalLength === 7 || totalLength === 10) &&
               (
                 (term.type === 'literal') &&
                 (term.args[0] === 'number') &&
                 (term.length === 4) &&
                 (
                   (
-                    (totalLength === 7) &&
-                    (expr.type === 'literal') &&
-                    (expr.args[0] === 'number') &&
-                    (expr.length === 2) &&
-                    (expr.args[1] <= 12 && expr.args[1] >= 1)
+                    (
+                      (
+                        (totalLength === 7) &&
+                        (expr.type === 'literal') &&
+                        (expr.args[0] === 'number') &&
+                        (expr.length === 2) &&
+                        (expr.args[1] <= 12 && expr.args[1] >= 1)
+                      ) ||
+                      (
+                        (totalLength === 10) &&
+                        (expr.type === 'function-call') &&
+                        (expr.args[0].type === 'funcref') &&
+                        (expr.args[0].args[0] === '-') &&
+                        (expr.args[1].args.length === 2) &&
+                        (
+                          (
+                            (expr.args[1].args[0].type === 'literal') &&
+                            (expr.args[1].args[0].args[0] === 'number') &&
+                            (expr.args[1].args[0].length === 2) &&
+                            (
+                              (
+                                (expr.args[1].args[1].type === 'literal') &&
+                                (expr.args[1].args[1].args[0] === 'number') &&
+                                (expr.args[1].args[1].length === 2)
+                              ) ||
+                              (
+                                (expr.args[1].args[1].type === 'ref') &&
+                                (monthStrings.has(expr.args[1].args[1].args[0]))
+                              )
+                            )
+                          ) ||
+                          (
+                            (expr.args[1].args[0].type === 'ref') &&
+                            (monthStrings.has(expr.args[1].args[0].args[0])) &&
+                            (expr.args[1].args[1].type === 'literal') &&
+                            (expr.args[1].args[1].args[0] === 'number') &&
+                            (expr.args[1].args[1].length === 2)
+        
+                          )
+                        )
+                      ) ||
+                      (
+                        (expr.type === 'ref') &&
+                        (monthStrings.has(expr.args[0]))
+                      )
+                    )
                   ) ||
                   (
-                    (totalLength === 10) &&
                     (expr.type === 'function-call') &&
-                    (expr.args[0].type === 'funcref') &&
                     (expr.args[0].args[0] === '-') &&
                     (expr.args[1].args.length === 2) &&
-                    (expr.args[1].args[0].type === 'literal') &&
-                    (expr.args[1].args[0].args[0] === 'number') &&
-                    (expr.args[1].args[0].length === 2) &&
+                    (expr.args[1].args[0].type === 'ref') &&
+                    (monthStrings.has(expr.args[1].args[0].args[0])) &&
                     (expr.args[1].args[1].type === 'literal') &&
                     (expr.args[1].args[1].args[0] === 'number') &&
                     (expr.args[1].args[1].length === 2)
@@ -667,11 +807,9 @@ var grammar = {
               ) ||
               (
                 (term.type === 'date') &&
-                (term.length === 7) &&
                 (expr.type === 'literal') &&
                 (expr.args[0] === 'number') &&
-                (expr.length === 2) &&
-                (expr.args[1] <= 12 && expr.args[1] >= 1)
+                (expr.length === 2)
               )
             )
           {
