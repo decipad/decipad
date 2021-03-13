@@ -90,6 +90,15 @@ expression   -> term _ dissociativeOperator _ expression {%
                                                             return reject
                                                           }
 
+                                                          if (
+                                                            (op.name === '+') &&
+                                                            (term.type === 'date') &&
+                                                            (expr.type === 'literal') &&
+                                                            (expr.args[0] === 'number')
+                                                          ) {
+                                                            return reject
+                                                          }
+
                                                           return {
                                                             type: 'function-call',
                                                             args: [

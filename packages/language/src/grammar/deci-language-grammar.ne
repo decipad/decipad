@@ -60,6 +60,9 @@ function isReservedWord(str) {
 }
 
 function lengthOf(d) {
+  if (!d) {
+    return 0
+  }
   return d.reduce((acc, c) => acc + ((c && c.length) || 0), 0)
 }
 

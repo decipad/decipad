@@ -3113,6 +3113,115 @@ const tests = {
         "column": 24
       }
     }
+  ]},
+
+  "datetime with UTC timezone": {
+    source: "  2010-April-21T10:26:59Z",
+    ast: [{
+      "type": "date",
+      "args": [
+        "year",
+        2010,
+        "month",
+        4,
+        "day",
+        21,
+        "hour",
+        10,
+        "minute",
+        26,
+        "second",
+        59,
+        "timezone",
+        {
+          "hours": 0,
+          "minutes": 0
+        }
+      ],
+      "start": {
+        "char": 2,
+        "line": 1,
+        "column": 3
+      },
+      "end": {
+        "char": 24,
+        "line": 1,
+        "column": 25
+      }
+    }
+  ]},
+
+  "datetime with hour offset timezone": {
+    source: "  2010-October-21T10:26:59+5",
+    ast: [{
+      "type": "date",
+      "args": [
+        "year",
+        2010,
+        "month",
+        10,
+        "day",
+        21,
+        "hour",
+        10,
+        "minute",
+        26,
+        "second",
+        59,
+        "timezone",
+        {
+          "hours": 5,
+          "minutes": 0
+        }
+      ],
+      "start": {
+        "char": 2,
+        "line": 1,
+        "column": 3
+      },
+      "end": {
+        "char": 27,
+        "line": 1,
+        "column": 28
+      }
+    }
+  ]
+  },
+
+  "datetime with hour offset timezone with minutes": {
+    source: "  2010-Jun-21 10:26:59-03:30",
+    ast: [{
+      "type": "date",
+      "args": [
+        "year",
+        2010,
+        "month",
+        6,
+        "day",
+        21,
+        "hour",
+        10,
+        "minute",
+        26,
+        "second",
+        59,
+        "timezone",
+        {
+          "hours": -3,
+          "minutes": -30
+        }
+      ],
+      "start": {
+        "char": 2,
+        "line": 1,
+        "column": 3
+      },
+      "end": {
+        "char": 27,
+        "line": 1,
+        "column": 28
+      }
+    }
   ]}
 
 }

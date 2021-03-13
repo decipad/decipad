@@ -64,6 +64,9 @@ function isReservedWord(str) {
 }
 
 function lengthOf(d) {
+  if (!d) {
+    return 0
+  }
   return d.reduce((acc, c) => acc + ((c && c.length) || 0), 0)
 }
 
@@ -498,7 +501,9 @@ var grammar = {
           length: lengthOf(d)
         })
         },
-    {"name": "date", "symbols": ["dateYear", "dateSeparator", "dateMonth", "dateSeparator", "dateDay", {"literal":" "}, "dateHour"], "postprocess": 
+    {"name": "date$subexpression$1", "symbols": [{"literal":" "}]},
+    {"name": "date$subexpression$1", "symbols": [{"literal":"T"}]},
+    {"name": "date", "symbols": ["dateYear", "dateSeparator", "dateMonth", "dateSeparator", "dateDay", "date$subexpression$1", "dateHour"], "postprocess": 
         (d, l) => ({
           type: 'date',
           args: [
@@ -515,7 +520,9 @@ var grammar = {
           length: lengthOf(d)
         })
         },
-    {"name": "date", "symbols": ["dateYear", "dateSeparator", "dateMonth", "dateSeparator", "dateDay", {"literal":" "}, "dateHour", {"literal":":"}, "dateMinute"], "postprocess": 
+    {"name": "date$subexpression$2", "symbols": [{"literal":" "}]},
+    {"name": "date$subexpression$2", "symbols": [{"literal":"T"}]},
+    {"name": "date", "symbols": ["dateYear", "dateSeparator", "dateMonth", "dateSeparator", "dateDay", "date$subexpression$2", "dateHour", {"literal":":"}, "dateMinute"], "postprocess": 
         (d, l) => ({
           type: 'date',
           args: [
@@ -534,7 +541,9 @@ var grammar = {
           length: lengthOf(d)
         })
         },
-    {"name": "date", "symbols": ["dateYear", "dateSeparator", "dateMonth", "dateSeparator", "dateDay", {"literal":" "}, "dateHour", {"literal":":"}, "dateMinute", {"literal":":"}, "dateSecond"], "postprocess": 
+    {"name": "date$subexpression$3", "symbols": [{"literal":" "}]},
+    {"name": "date$subexpression$3", "symbols": [{"literal":"T"}]},
+    {"name": "date", "symbols": ["dateYear", "dateSeparator", "dateMonth", "dateSeparator", "dateDay", "date$subexpression$3", "dateHour", {"literal":":"}, "dateMinute", {"literal":":"}, "dateSecond"], "postprocess": 
         (d, l) => ({
           type: 'date',
           args: [
@@ -550,6 +559,31 @@ var grammar = {
             d[8].minute,
             'second',
             d[10].second
+          ],
+          location: l,
+          length: lengthOf(d)
+        })
+        },
+    {"name": "date$subexpression$4", "symbols": [{"literal":" "}]},
+    {"name": "date$subexpression$4", "symbols": [{"literal":"T"}]},
+    {"name": "date", "symbols": ["dateYear", "dateSeparator", "dateMonth", "dateSeparator", "dateDay", "date$subexpression$4", "dateHour", {"literal":":"}, "dateMinute", {"literal":":"}, "dateSecond", "dateTimeZone"], "postprocess": 
+        (d, l) => ({
+          type: 'date',
+          args: [
+            'year',
+            d[0].year,
+            'month',
+            d[2].month,
+            'day',
+            d[4].day,
+            'hour',
+            d[6].hour,
+            'minute',
+            d[8].minute,
+            'second',
+            d[10].second,
+            'timezone',
+            d[11].timezone
           ],
           location: l,
           length: lengthOf(d)
@@ -693,6 +727,41 @@ var grammar = {
             second,
             location: l,
             length: lengthOf(d)
+          }
+        }
+        },
+    {"name": "dateTimeZone", "symbols": [{"literal":"Z"}], "postprocess": 
+        (d, l) => ({
+          timezone: {
+            hours: 0,
+            minutes: 0
+          },
+          location: l,
+          length: 1
+        })
+        },
+    {"name": "dateTimeZone$subexpression$1", "symbols": [{"literal":"+"}]},
+    {"name": "dateTimeZone$subexpression$1", "symbols": [{"literal":"-"}]},
+    {"name": "dateTimeZone$ebnf$1$subexpression$1", "symbols": [{"literal":":"}, "int"]},
+    {"name": "dateTimeZone$ebnf$1", "symbols": ["dateTimeZone$ebnf$1$subexpression$1"], "postprocess": id},
+    {"name": "dateTimeZone$ebnf$1", "symbols": [], "postprocess": function(d) {return null;}},
+    {"name": "dateTimeZone", "symbols": ["dateTimeZone$subexpression$1", "int", "dateTimeZone$ebnf$1"], "postprocess": 
+        (d, l) => {
+          let hours = d[1].n
+          let minutes = (d[2] && d[2][1].n) || 0
+        
+          if (d[0][0] === "-") {
+            hours = -hours
+            minutes = -minutes
+          }
+        
+          return {
+            timezone: {
+              hours,
+              minutes
+            },
+            location: l,
+            length: 1 + d[1].length + lengthOf(d[2])
           }
         }
         },
@@ -909,6 +978,15 @@ var grammar = {
               )
             )
           {
+            return reject
+          }
+        
+          if (
+            (op.name === '+') &&
+            (term.type === 'date') &&
+            (expr.type === 'literal') &&
+            (expr.args[0] === 'number')
+          ) {
             return reject
           }
         

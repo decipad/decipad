@@ -54,7 +54,7 @@ date -> dateYear dateSeparator dateMonth dateSeparator dateDay {%
                                                         })
                                                         %}
 
-date -> dateYear dateSeparator dateMonth dateSeparator dateDay " " dateHour {%
+date -> dateYear dateSeparator dateMonth dateSeparator dateDay (" " | "T") dateHour {%
                                                         (d, l) => ({
                                                           type: 'date',
                                                           args: [
@@ -72,7 +72,7 @@ date -> dateYear dateSeparator dateMonth dateSeparator dateDay " " dateHour {%
                                                         })
                                                         %}
 
-date -> dateYear dateSeparator dateMonth dateSeparator dateDay " " dateHour ":" dateMinute {%
+date -> dateYear dateSeparator dateMonth dateSeparator dateDay (" " | "T") dateHour ":" dateMinute {%
                                                         (d, l) => ({
                                                           type: 'date',
                                                           args: [
@@ -92,7 +92,7 @@ date -> dateYear dateSeparator dateMonth dateSeparator dateDay " " dateHour ":" 
                                                         })
                                                         %}
 
-date -> dateYear dateSeparator dateMonth dateSeparator dateDay " " dateHour ":" dateMinute ":" dateSecond {%
+date -> dateYear dateSeparator dateMonth dateSeparator dateDay (" " | "T") dateHour ":" dateMinute ":" dateSecond {%
                                                         (d, l) => ({
                                                           type: 'date',
                                                           args: [
@@ -108,6 +108,30 @@ date -> dateYear dateSeparator dateMonth dateSeparator dateDay " " dateHour ":" 
                                                             d[8].minute,
                                                             'second',
                                                             d[10].second
+                                                          ],
+                                                          location: l,
+                                                          length: lengthOf(d)
+                                                        })
+                                                        %}
+
+date -> dateYear dateSeparator dateMonth dateSeparator dateDay (" " | "T") dateHour ":" dateMinute ":" dateSecond dateTimeZone {%
+                                                        (d, l) => ({
+                                                          type: 'date',
+                                                          args: [
+                                                            'year',
+                                                            d[0].year,
+                                                            'month',
+                                                            d[2].month,
+                                                            'day',
+                                                            d[4].day,
+                                                            'hour',
+                                                            d[6].hour,
+                                                            'minute',
+                                                            d[8].minute,
+                                                            'second',
+                                                            d[10].second,
+                                                            'timezone',
+                                                            d[11].timezone
                                                           ],
                                                           location: l,
                                                           length: lengthOf(d)
@@ -218,5 +242,38 @@ dateSecond -> [0-9] [0-9]                               {%
                                                           }
                                                         }
                                                         %}
+
+dateTimeZone -> "Z"                                     {%
+                                                        (d, l) => ({
+                                                          timezone: {
+                                                            hours: 0,
+                                                            minutes: 0
+                                                          },
+                                                          location: l,
+                                                          length: 1
+                                                        })
+                                                        %}
+
+dateTimeZone -> ("+" | "-") int (":" int):?             {%
+                                                        (d, l) => {
+                                                          let hours = d[1].n
+                                                          let minutes = (d[2] && d[2][1].n) || 0
+
+                                                          if (d[0][0] === "-") {
+                                                            hours = -hours
+                                                            minutes = -minutes
+                                                          }
+
+                                                          return {
+                                                            timezone: {
+                                                              hours,
+                                                              minutes
+                                                            },
+                                                            location: l,
+                                                            length: 1 + d[1].length + lengthOf(d[2])
+                                                          }
+                                                        }
+                                                        %}
+
 
 dateSeparator -> [\-/]
