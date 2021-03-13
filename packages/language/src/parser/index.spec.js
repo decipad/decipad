@@ -2955,6 +2955,29 @@ const tests = {
     }
   ]},
 
+  // "month date 3": {
+  //   source: "1978-January",
+  //   ast: [{
+  //     "type": "date",
+  //     "args": [
+  //       "year",
+  //       1978,
+  //       "month",
+  //       1
+  //     ],
+  //     "start": {
+  //       "char": 0,
+  //       "line": 1,
+  //       "column": 1
+  //     },
+  //     "end": {
+  //       "char": 6,
+  //       "line": 1,
+  //       "column": 7
+  //     }
+  //   }
+  // ]},
+
   "day date": {
     source: "2010-01-04",
     ast: [{
