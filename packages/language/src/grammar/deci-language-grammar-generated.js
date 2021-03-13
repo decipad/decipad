@@ -245,22 +245,51 @@ var grammar = {
     {"name": "expression", "symbols": ["term"], "postprocess": id},
     {"name": "expression", "symbols": ["term", "_", "dissociativeOperator", "_", "expression"], "postprocess": 
         (d, l, reject) => {
-          const factor = d[0]
+          const term = d[0]
           const op = d[2]
-          const term = d[4]
+          const expr = d[4]
           const totalLength = lengthOf(d)
         
-          // reject if this looks like a date in the format yyyy-mm
+          // reject if this looks like a date in the format yyyy-mm or yyyy-mm-dd
           if (
-            (op.name === '-') &&
-            (totalLength === 7) &&
-            (factor.type === 'literal') &&
-            (factor.args[0] === 'number') &&
-            (factor.length === 4) &&
-            (term.type === 'literal') &&
-            (term.args[0] === 'number') &&
-            (term.length === 2) &&
-            (term.args[1] <= 12 && term.args[1] >= 1))
+              (op.name === '-') &&
+              (totalLength === 7 || totalLength === 10) &&
+              (
+                (term.type === 'literal') &&
+                (term.args[0] === 'number') &&
+                (term.length === 4) &&
+                (
+                  (
+                    (totalLength === 7) &&
+                    (expr.type === 'literal') &&
+                    (expr.args[0] === 'number') &&
+                    (expr.length === 2) &&
+                    (expr.args[1] <= 12 && expr.args[1] >= 1)
+                  ) ||
+                  (
+                    (totalLength === 10) &&
+                    (expr.type === 'function-call') &&
+                    (expr.args[0].type === 'funcref') &&
+                    (expr.args[0].args[0] === '-') &&
+                    (expr.args[1].args.length === 2) &&
+                    (expr.args[1].args[0].type === 'literal') &&
+                    (expr.args[1].args[0].args[0] === 'number') &&
+                    (expr.args[1].args[0].length === 2) &&
+                    (expr.args[1].args[1].type === 'literal') &&
+                    (expr.args[1].args[1].args[0] === 'number') &&
+                    (expr.args[1].args[1].length === 2)
+                  )
+                )
+              ) ||
+              (
+                (term.type === 'date') &&
+                (term.length === 7) &&
+                (expr.type === 'literal') &&
+                (expr.args[0] === 'number') &&
+                (expr.length === 2) &&
+                (expr.args[1] <= 12 && expr.args[1] >= 1)
+              )
+            )
           {
             return reject
           }
@@ -271,12 +300,12 @@ var grammar = {
               {
                 type: 'funcref',
                 args: [op.name],
-                location: l + lengthOf([factor, d[1]]),
+                location: l + lengthOf([term, d[1]]),
                 length: op.length
               },
               {
                 type: 'argument-list',
-                args: [factor, term],
+                args: [term, expr],
                 location: l,
                 length: totalLength
               }
@@ -1045,6 +1074,21 @@ var grammar = {
             parseInt(d[0] + d[1] + d[2] + d[3]),
             'month',
             parseInt(d[5] + d[6]),
+          ],
+          location: l,
+          length: lengthOf(d)
+        })
+        },
+    {"name": "date", "symbols": [/[0-9]/, /[0-9]/, /[0-9]/, /[0-9]/, "dateSeparator", /[0-9]/, /[0-9]/, "dateSeparator", /[0-9]/, /[0-9]/], "postprocess": 
+        (d, l) => ({
+          type: 'date',
+          args: [
+            'year',
+            parseInt(d[0] + d[1] + d[2] + d[3]),
+            'month',
+            parseInt(d[5] + d[6]),
+            'day',
+            parseInt(d[8] + d[9]),
           ],
           location: l,
           length: lengthOf(d)

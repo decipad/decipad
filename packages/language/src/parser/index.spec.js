@@ -2930,7 +2930,55 @@ const tests = {
         "column": 7
       }
     }
-  ]}
+  ]},
+
+  "month date 2": {
+    source: "1978/01",
+    ast: [{
+      "type": "date",
+      "args": [
+        "year",
+        1978,
+        "month",
+        1
+      ],
+      "start": {
+        "char": 0,
+        "line": 1,
+        "column": 1
+      },
+      "end": {
+        "char": 6,
+        "line": 1,
+        "column": 7
+      }
+    }
+  ]},
+
+  "day date": {
+    source: "2010-01-04",
+    ast: [{
+      "type": "date",
+      "args": [
+        "year",
+        2010,
+        "month",
+        1,
+        "day",
+        4
+      ],
+      "start": {
+        "char": 0,
+        "line": 1,
+        "column": 1
+      },
+      "end": {
+        "char": 9,
+        "line": 1,
+        "column": 10
+      }
+    }]
+  }
 }
 
 for (const [name, spec] of Object.entries(tests)) {
