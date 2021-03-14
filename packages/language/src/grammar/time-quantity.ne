@@ -24,7 +24,7 @@ timeQuantity -> "[" _ timeQuantityDefParcel (timeQuantityDefParcelSeparator time
                                                             }
 %}
 
-timeQuantityDefParcel -> int _ timeQuantityUnit             {%
+timeQuantityDefParcel -> int __ timeQuantityUnit            {%
                                                             (d, l) => {
                                                               return {
                                                                 parcel: [d[2].unit, d[0].n],
@@ -36,12 +36,13 @@ timeQuantityDefParcel -> int _ timeQuantityUnit             {%
 
 timeQuantityUnit -> ("year" | "years")                      {% (d) => ({unit: "years", length: d[0][0].length }) %}
 timeQuantityUnit -> ("month" | "months")                    {% (d) => ({unit: "months", length: d[0][0].length }) %}
+timeQuantityUnit -> ("week" | "weeks")                      {% (d) => ({unit: "weeks", length: d[0][0].length }) %}
 timeQuantityUnit -> ("day" | "days")                        {% (d) => ({unit: "days", length: d[0][0].length }) %}
 timeQuantityUnit -> ("hour" | "hours")                      {% (d) => ({unit: "hours", length: d[0][0].length }) %}
 timeQuantityUnit -> ("minute" | "minutes")                  {% (d) => ({unit: "minutes", length: d[0][0].length }) %}
 timeQuantityUnit -> ("second" | "seconds")                  {% (d) => ({unit: "seconds", length: d[0][0].length }) %}
 
-timeQuantityDefParcelSeparator -> ((_ "," _) | (_ "and" _) | (_ "," _ "and" _)) {%
+timeQuantityDefParcelSeparator -> ((_ "," _) | (__ "and" __) | (_ "," _ "and" __)) {%
                                                             (d, l) => ({
                                                               location: l,
                                                               length: lengthOf(d[0][0])

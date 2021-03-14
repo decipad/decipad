@@ -61,6 +61,8 @@ const timeUnitStrings = new Set([
   'years',
   'month',
   'months',
+  'weeks',
+  'week',
   'day',
   'days',
   'hour',

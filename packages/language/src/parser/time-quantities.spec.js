@@ -43,5 +43,30 @@ runTests({
         "column": 23
       }
     }
-  ]}
+  ]},
+
+  "time quantity with multiple units separated by commas and an and": {
+    source: "  [  3 week  ,  2 minutes, 20 seconds  ] ",
+    ast: [{
+      "type": "time-quantity",
+      "args": [
+        "weeks",
+        3,
+        "minutes",
+        2,
+        "seconds",
+        20
+      ],
+      "start": {
+        "char": 2,
+        "line": 1,
+        "column": 3
+      },
+      "end": {
+        "char": 32,
+        "line": 1,
+        "column": 33
+      }
+    }]
+  }
 })

@@ -96,5 +96,66 @@ runTests({
         }
       }
     ]
-  }
+  },
+
+  "column with 4 components": {
+    source: " [  1  , 2, 3  ,   4   ]",
+    ast: [{
+      "type": "column",
+      "args": [
+        [
+          {
+            "type": "literal",
+            "args": [
+              "number",
+              1,
+              null
+            ],
+            "location": 4,
+            "length": 1
+          },
+          {
+            "type": "literal",
+            "args": [
+              "number",
+              2,
+              null
+            ],
+            "location": 9,
+            "length": 1
+          },
+          {
+            "type": "literal",
+            "args": [
+              "number",
+              3,
+              null
+            ],
+            "location": 12,
+            "length": 1
+          },
+          {
+            "type": "literal",
+            "args": [
+              "number",
+              4,
+              null
+            ],
+            "location": 19,
+            "length": 1
+          }
+        ]
+      ],
+      "start": {
+        "char": 1,
+        "line": 1,
+        "column": 2
+      },
+      "end": {
+        "char": 19,
+        "line": 1,
+        "column": 20
+      }
+    }
+  ]}
 })
