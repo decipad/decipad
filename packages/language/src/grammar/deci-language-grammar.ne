@@ -7,6 +7,7 @@
 @include "./column.ne"
 @include "./table.ne"
 @include "./expression.ne"
+@include "./time-quantity.ne"
 @{%
 
 const knownUnits = require('./units').knownUnits

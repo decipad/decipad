@@ -94,6 +94,7 @@ var grammar = {
     {"name": "literal", "symbols": ["column"], "postprocess": id},
     {"name": "literal", "symbols": ["table"], "postprocess": id},
     {"name": "literal", "symbols": ["date"], "postprocess": id},
+    {"name": "literal", "symbols": ["timeQuantity"], "postprocess": id},
     {"name": "boolean$string$1", "symbols": [{"literal":"t"}, {"literal":"r"}, {"literal":"u"}, {"literal":"e"}], "postprocess": function joiner(d) {return d.join('');}},
     {"name": "boolean", "symbols": ["boolean$string$1"], "postprocess": 
         (d, l) => ({
@@ -1094,6 +1095,77 @@ var grammar = {
         },
     {"name": "expression", "symbols": ["conditional"], "postprocess": id},
     {"name": "expression", "symbols": ["functionCall"], "postprocess": id},
+    {"name": "timeQuantity$ebnf$1", "symbols": []},
+    {"name": "timeQuantity$ebnf$1$subexpression$1", "symbols": ["timeQuantityDefParcelSeparator", "timeQuantityDefParcel"]},
+    {"name": "timeQuantity$ebnf$1", "symbols": ["timeQuantity$ebnf$1", "timeQuantity$ebnf$1$subexpression$1"], "postprocess": function arrpush(d) {return d[0].concat([d[1]]);}},
+    {"name": "timeQuantity", "symbols": [{"literal":"["}, "_", "timeQuantityDefParcel", "timeQuantity$ebnf$1", "_", {"literal":"]"}], "postprocess": 
+        (d, l) => {
+          const parcel = d[2]
+          const moreParcels = d[3] || []
+          return {
+            type: 'time-quantity',
+            args: [
+              ...parcel.parcel,
+              ...moreParcels.map((parcel) => parcel.parcel).flat()],
+            location: l,
+            length: d[0].length + d[1].length + moreParcels.reduce(
+              (length, parcel) => length + lengthOf(parcel), parcel.length) + d[4].length + d[5].length
+          }
+        }
+        },
+    {"name": "timeQuantityDefParcel", "symbols": ["int", "_", "timeQuantityUnit"], "postprocess": 
+        (d, l) => {
+          return {
+            parcel: [d[2].unit, d[0]],
+            location: l,
+            length: lengthOf(d)
+          }
+        }
+        },
+    {"name": "timeQuantityUnit$subexpression$1$string$1", "symbols": [{"literal":"y"}, {"literal":"e"}, {"literal":"a"}, {"literal":"r"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "timeQuantityUnit$subexpression$1", "symbols": ["timeQuantityUnit$subexpression$1$string$1"]},
+    {"name": "timeQuantityUnit$subexpression$1$string$2", "symbols": [{"literal":"y"}, {"literal":"e"}, {"literal":"a"}, {"literal":"r"}, {"literal":"s"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "timeQuantityUnit$subexpression$1", "symbols": ["timeQuantityUnit$subexpression$1$string$2"]},
+    {"name": "timeQuantityUnit", "symbols": ["timeQuantityUnit$subexpression$1"], "postprocess": (d) => ({unit: "years", length: d[0][0].length })},
+    {"name": "timeQuantityUnit$subexpression$2$string$1", "symbols": [{"literal":"m"}, {"literal":"o"}, {"literal":"n"}, {"literal":"t"}, {"literal":"h"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "timeQuantityUnit$subexpression$2", "symbols": ["timeQuantityUnit$subexpression$2$string$1"]},
+    {"name": "timeQuantityUnit$subexpression$2$string$2", "symbols": [{"literal":"m"}, {"literal":"o"}, {"literal":"n"}, {"literal":"t"}, {"literal":"h"}, {"literal":"s"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "timeQuantityUnit$subexpression$2", "symbols": ["timeQuantityUnit$subexpression$2$string$2"]},
+    {"name": "timeQuantityUnit", "symbols": ["timeQuantityUnit$subexpression$2"], "postprocess": (d) => ({unit: "months", length: d[0][0].length })},
+    {"name": "timeQuantityUnit$subexpression$3$string$1", "symbols": [{"literal":"d"}, {"literal":"a"}, {"literal":"y"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "timeQuantityUnit$subexpression$3", "symbols": ["timeQuantityUnit$subexpression$3$string$1"]},
+    {"name": "timeQuantityUnit$subexpression$3$string$2", "symbols": [{"literal":"d"}, {"literal":"a"}, {"literal":"y"}, {"literal":"s"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "timeQuantityUnit$subexpression$3", "symbols": ["timeQuantityUnit$subexpression$3$string$2"]},
+    {"name": "timeQuantityUnit", "symbols": ["timeQuantityUnit$subexpression$3"], "postprocess": (d) => ({unit: "days", length: d[0][0].length })},
+    {"name": "timeQuantityUnit$subexpression$4$string$1", "symbols": [{"literal":"h"}, {"literal":"o"}, {"literal":"u"}, {"literal":"r"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "timeQuantityUnit$subexpression$4", "symbols": ["timeQuantityUnit$subexpression$4$string$1"]},
+    {"name": "timeQuantityUnit$subexpression$4$string$2", "symbols": [{"literal":"h"}, {"literal":"o"}, {"literal":"u"}, {"literal":"r"}, {"literal":"s"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "timeQuantityUnit$subexpression$4", "symbols": ["timeQuantityUnit$subexpression$4$string$2"]},
+    {"name": "timeQuantityUnit", "symbols": ["timeQuantityUnit$subexpression$4"], "postprocess": (d) => ({unit: "hours", length: d[0][0].length })},
+    {"name": "timeQuantityUnit$subexpression$5$string$1", "symbols": [{"literal":"m"}, {"literal":"i"}, {"literal":"n"}, {"literal":"u"}, {"literal":"t"}, {"literal":"e"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "timeQuantityUnit$subexpression$5", "symbols": ["timeQuantityUnit$subexpression$5$string$1"]},
+    {"name": "timeQuantityUnit$subexpression$5$string$2", "symbols": [{"literal":"m"}, {"literal":"i"}, {"literal":"n"}, {"literal":"u"}, {"literal":"t"}, {"literal":"e"}, {"literal":"s"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "timeQuantityUnit$subexpression$5", "symbols": ["timeQuantityUnit$subexpression$5$string$2"]},
+    {"name": "timeQuantityUnit", "symbols": ["timeQuantityUnit$subexpression$5"], "postprocess": (d) => ({unit: "minutes", length: d[0][0].length })},
+    {"name": "timeQuantityUnit$subexpression$6$string$1", "symbols": [{"literal":"s"}, {"literal":"e"}, {"literal":"c"}, {"literal":"o"}, {"literal":"n"}, {"literal":"d"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "timeQuantityUnit$subexpression$6", "symbols": ["timeQuantityUnit$subexpression$6$string$1"]},
+    {"name": "timeQuantityUnit$subexpression$6$string$2", "symbols": [{"literal":"s"}, {"literal":"e"}, {"literal":"c"}, {"literal":"o"}, {"literal":"n"}, {"literal":"d"}, {"literal":"s"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "timeQuantityUnit$subexpression$6", "symbols": ["timeQuantityUnit$subexpression$6$string$2"]},
+    {"name": "timeQuantityUnit", "symbols": ["timeQuantityUnit$subexpression$6"], "postprocess": (d) => ({unit: "seconds", length: d[0][0].length })},
+    {"name": "timeQuantityDefParcelSeparator$subexpression$1$subexpression$1", "symbols": ["_", {"literal":","}, "_"]},
+    {"name": "timeQuantityDefParcelSeparator$subexpression$1", "symbols": ["timeQuantityDefParcelSeparator$subexpression$1$subexpression$1"]},
+    {"name": "timeQuantityDefParcelSeparator$subexpression$1$subexpression$2$string$1", "symbols": [{"literal":"a"}, {"literal":"n"}, {"literal":"d"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "timeQuantityDefParcelSeparator$subexpression$1$subexpression$2", "symbols": ["_", "timeQuantityDefParcelSeparator$subexpression$1$subexpression$2$string$1", "_"]},
+    {"name": "timeQuantityDefParcelSeparator$subexpression$1", "symbols": ["timeQuantityDefParcelSeparator$subexpression$1$subexpression$2"]},
+    {"name": "timeQuantityDefParcelSeparator$subexpression$1$subexpression$3$string$1", "symbols": [{"literal":"a"}, {"literal":"n"}, {"literal":"d"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "timeQuantityDefParcelSeparator$subexpression$1$subexpression$3", "symbols": ["_", {"literal":","}, "_", "timeQuantityDefParcelSeparator$subexpression$1$subexpression$3$string$1", "_"]},
+    {"name": "timeQuantityDefParcelSeparator$subexpression$1", "symbols": ["timeQuantityDefParcelSeparator$subexpression$1$subexpression$3"]},
+    {"name": "timeQuantityDefParcelSeparator", "symbols": ["timeQuantityDefParcelSeparator$subexpression$1"], "postprocess": 
+        (d, l) => ({
+          location: l,
+          length: lengthOf(d[0][0])
+        })
+        },
     {"name": "block", "symbols": ["_", "statement"], "postprocess": 
         (d, l) => {
           const stmt = d[1]
