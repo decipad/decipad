@@ -6,15 +6,20 @@
 timeQuantity -> "[" _ timeQuantityDefParcel (timeQuantityDefParcelSeparator timeQuantityDefParcel):* _ "]" {%
                                                             (d, l) => {
                                                               const parcel = d[2]
-                                                              const moreParcels = d[3] || []
+                                                              const moreParcels = (d[3] && d[3].map((e) => e[1])) || []
+                                                              const length = d[0].length +
+                                                                d[1].length +
+                                                                parcel.length +
+                                                                lengthOf(moreParcels)+
+                                                                d[4].length + d[5].length
+
                                                               return {
                                                                 type: 'time-quantity',
                                                                 args: [
                                                                   ...parcel.parcel,
                                                                   ...moreParcels.map((parcel) => parcel.parcel).flat()],
                                                                 location: l,
-                                                                length: d[0].length + d[1].length + moreParcels.reduce(
-                                                                  (length, parcel) => length + lengthOf(parcel), parcel.length) + d[4].length + d[5].length
+                                                                length
                                                               }
                                                             }
 %}
@@ -22,7 +27,7 @@ timeQuantity -> "[" _ timeQuantityDefParcel (timeQuantityDefParcelSeparator time
 timeQuantityDefParcel -> int _ timeQuantityUnit             {%
                                                             (d, l) => {
                                                               return {
-                                                                parcel: [d[2].unit, d[0]],
+                                                                parcel: [d[2].unit, d[0].n],
                                                                 location: l,
                                                                 length: lengthOf(d)
                                                               }

@@ -814,7 +814,7 @@ var grammar = {
           elem.args[2] &&
           elem.args[2].length === 1 &&
           timeUnitStrings.has(elem.args[2][0].unit)
-        )) {
+        ))) {
           return reject
         }
         
@@ -1126,22 +1126,28 @@ var grammar = {
     {"name": "timeQuantity", "symbols": [{"literal":"["}, "_", "timeQuantityDefParcel", "timeQuantity$ebnf$1", "_", {"literal":"]"}], "postprocess": 
         (d, l) => {
           const parcel = d[2]
-          const moreParcels = d[3] || []
+          const moreParcels = (d[3] && d[3].map((e) => e[1])) || []
+          console.log({moreParcels})
+          const length = d[0].length +
+            d[1].length +
+            parcel.length +
+            lengthOf(moreParcels)+
+            d[4].length + d[5].length
+        
           return {
             type: 'time-quantity',
             args: [
               ...parcel.parcel,
               ...moreParcels.map((parcel) => parcel.parcel).flat()],
             location: l,
-            length: d[0].length + d[1].length + moreParcels.reduce(
-              (length, parcel) => length + lengthOf(parcel), parcel.length) + d[4].length + d[5].length
+            length
           }
         }
         },
     {"name": "timeQuantityDefParcel", "symbols": ["int", "_", "timeQuantityUnit"], "postprocess": 
         (d, l) => {
           return {
-            parcel: [d[2].unit, d[0]],
+            parcel: [d[2].unit, d[0].n],
             location: l,
             length: lengthOf(d)
           }

@@ -1,17 +1,13 @@
 import { runTests } from './run-tests'
 
 runTests({
-  "time quantity": {
+  "time quantity with one unit": {
     source: " [ 1 year ]",
     ast: [{
       "type": "time-quantity",
       "args": [
         "years",
-        {
-          "n": 1,
-          "location": 3,
-          "length": 1
-        }
+        1
       ],
       "start": {
         "char": 1,
@@ -22,6 +18,29 @@ runTests({
         "char": 10,
         "line": 1,
         "column": 11
+      }
+    }
+  ]},
+
+  "time quantity with multiple units separated by commas": {
+    source: "  [  1 months  ,  2 hours  ] ",
+    ast: [{
+      "type": "time-quantity",
+      "args": [
+        "months",
+        1,
+        "hours",
+        2
+      ],
+      "start": {
+        "char": 2,
+        "line": 1,
+        "column": 3
+      },
+      "end": {
+        "char": 22,
+        "line": 1,
+        "column": 23
       }
     }
   ]}

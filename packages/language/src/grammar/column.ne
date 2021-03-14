@@ -31,7 +31,7 @@ column       -> "[" _ expression (_ "," _ expression):* _ "]" {%
                                                           elem.args[2] &&
                                                           elem.args[2].length === 1 &&
                                                           timeUnitStrings.has(elem.args[2][0].unit)
-                                                        )) {
+                                                        ))) {
                                                           return reject
                                                         }
 
