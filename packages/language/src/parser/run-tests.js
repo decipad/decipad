@@ -3,12 +3,11 @@ import { parse } from "./";
 
 
 export function runTests(tests) {
-  for (const [name, spec, skip = false] of Object.entries(tests)) {
-    if (skip) {
-      continue
-    }
-    test(name, () => {
-      const {source, ast, expectError} = spec
+  for (const [name, spec] of Object.entries(tests)) {
+    const {source, ast, expectError, skip = false} = spec
+    let testFunction = skip ? test.skip : test
+
+    testFunction(name, () => {
       let results, parseError
       try {
         results = parse([{

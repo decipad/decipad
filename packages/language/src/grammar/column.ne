@@ -13,7 +13,7 @@ column       -> "[" _ "]"                               {%
                                                         })
                                                         %}
 column       -> "[" _ expression (_ "," _ expression):* _ "]" {%
-                                                        (d, l) => {
+                                                        (d, l, reject) => {
 
                                                          const exp1 = d[2]
                                                          const elems = [exp1]
@@ -24,6 +24,16 @@ column       -> "[" _ expression (_ "," _ expression):* _ "]" {%
                                                            elems.push(expr)
                                                            length += lengthOf(e)
                                                          }
+
+                                                         if (elems.every((elem) => (
+                                                          elem.type === 'literal' &&
+                                                          elem.args[0] === 'number' &&
+                                                          elem.args[2] &&
+                                                          elem.args[2].length === 1 &&
+                                                          timeUnitStrings.has(elem.args[2][0].unit)
+                                                        )) {
+                                                          return reject
+                                                        }
 
                                                          return {
                                                            type: 'column',

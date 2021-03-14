@@ -56,6 +56,21 @@ const monthStrings = new Set([
   'December'
 ])
 
+const timeUnitStrings = new Set([
+  'year',
+  'years',
+  'month',
+  'months',
+  'day',
+  'days',
+  'hour',
+  'hours',
+  'minute',
+  'minutes',
+  'second',
+  'seconds'
+])
+
 function isReservedWord(str) {
   return reservedWords.has(str)
 }

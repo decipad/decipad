@@ -59,6 +59,21 @@ const monthStrings = new Set([
   'December'
 ])
 
+const timeUnitStrings = new Set([
+  'year',
+  'years',
+  'month',
+  'months',
+  'day',
+  'days',
+  'hour',
+  'hours',
+  'minute',
+  'minutes',
+  'second',
+  'seconds'
+])
+
 function isReservedWord(str) {
   return reservedWords.has(str)
 }
@@ -781,7 +796,7 @@ var grammar = {
     {"name": "column$ebnf$1$subexpression$1", "symbols": ["_", {"literal":","}, "_", "expression"]},
     {"name": "column$ebnf$1", "symbols": ["column$ebnf$1", "column$ebnf$1$subexpression$1"], "postprocess": function arrpush(d) {return d[0].concat([d[1]]);}},
     {"name": "column", "symbols": [{"literal":"["}, "_", "expression", "column$ebnf$1", "_", {"literal":"]"}], "postprocess": 
-        (d, l) => {
+        (d, l, reject) => {
         
          const exp1 = d[2]
          const elems = [exp1]
@@ -792,6 +807,16 @@ var grammar = {
            elems.push(expr)
            length += lengthOf(e)
          }
+        
+         if (elems.every((elem) => (
+          elem.type === 'literal' &&
+          elem.args[0] === 'number' &&
+          elem.args[2] &&
+          elem.args[2].length === 1 &&
+          timeUnitStrings.has(elem.args[2][0].unit)
+        )) {
+          return reject
+        }
         
          return {
            type: 'column',
