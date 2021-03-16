@@ -77,7 +77,7 @@ runTests({
         "column": 22
       }
     }
-  ]}
+  ]},
 
   "basic time range": {
     source: "   [2020-10..2020-03]",
