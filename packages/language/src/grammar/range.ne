@@ -1,10 +1,21 @@
-range -> "[" _ expression rangeParcelSeparator expression _ "]"   {%
+range -> "[" _ rangeSpec _ "]"   {%
+                                                              (d, l) => {
+                                                                const range = d[2]
+                                                                return {
+                                                                  ...range,
+                                                                  location: l,
+                                                                  length: lengthOf(d)
+                                                                }
+                                                              }
+                                                              %}
+
+rangeSpec -> expression rangeParcelSeparator expression       {%
                                                               (d, l) => {
                                                                 return {
                                                                   type: 'range',
                                                                   args: [
-                                                                    d[2],
-                                                                    d[4]
+                                                                    d[0],
+                                                                    d[2]
                                                                   ],
                                                                   location: l,
                                                                   length: lengthOf(d)

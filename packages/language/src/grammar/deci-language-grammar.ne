@@ -9,6 +9,7 @@
 @include "./expression.ne"
 @include "./time-quantity.ne"
 @include "./range.ne"
+@include "./sequence.ne"
 @{%
 
 const knownUnits = require('./units').knownUnits

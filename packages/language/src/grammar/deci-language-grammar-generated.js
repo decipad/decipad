@@ -114,6 +114,7 @@ var grammar = {
     {"name": "literal", "symbols": ["table"], "postprocess": id},
     {"name": "literal", "symbols": ["date"], "postprocess": id},
     {"name": "literal", "symbols": ["range"], "postprocess": id},
+    {"name": "literal", "symbols": ["sequence"], "postprocess": id},
     {"name": "boolean$string$1", "symbols": [{"literal":"t"}, {"literal":"r"}, {"literal":"u"}, {"literal":"e"}], "postprocess": function joiner(d) {return d.join('');}},
     {"name": "boolean", "symbols": ["boolean$string$1"], "postprocess": 
         (d, l) => ({
@@ -1206,13 +1207,23 @@ var grammar = {
           length: lengthOf(d[0][0])
         })
         },
-    {"name": "range", "symbols": [{"literal":"["}, "_", "expression", "rangeParcelSeparator", "expression", "_", {"literal":"]"}], "postprocess": 
+    {"name": "range", "symbols": [{"literal":"["}, "_", "rangeSpec", "_", {"literal":"]"}], "postprocess": 
+        (d, l) => {
+          const range = d[2]
+          return {
+            ...range,
+            location: l,
+            length: lengthOf(d)
+          }
+        }
+        },
+    {"name": "rangeSpec", "symbols": ["expression", "rangeParcelSeparator", "expression"], "postprocess": 
         (d, l) => {
           return {
             type: 'range',
             args: [
-              d[2],
-              d[4]
+              d[0],
+              d[2]
             ],
             location: l,
             length: lengthOf(d)
@@ -1230,6 +1241,30 @@ var grammar = {
           location: l,
           length: lengthOf(d[0][0])
         })
+        },
+    {"name": "sequence", "symbols": [{"literal":"["}, "_", "sequenceSpec", "_", {"literal":"]"}], "postprocess": 
+        (d, l) => {
+          const seq = d[2]
+          return {
+            ...seq,
+            location: l,
+            length: lengthOf(d)
+          }
+        }
+        },
+    {"name": "sequenceSpec$string$1", "symbols": [{"literal":"b"}, {"literal":"y"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "sequenceSpec", "symbols": ["rangeSpec", "_", "sequenceSpec$string$1", "_", "expression"], "postprocess": 
+        (d, l) => {
+          const range = d[0]
+          return {
+            type: "sequence",
+            args: [
+              range.args[0],
+              range.args[1],
+              d[4]
+            ]
+          }
+        }
         },
     {"name": "block", "symbols": ["_", "statement"], "postprocess": 
         (d, l) => {

@@ -11,6 +11,7 @@ literal     -> column                                   {% id %}
 literal     -> table                                    {% id %}
 literal     -> date                                     {% id %}
 literal     -> range                                    {% id %}
+literal     -> sequence                                 {% id %}
 
 boolean     -> "true"                                   {%
                                                         (d, l) => ({
