@@ -56,7 +56,6 @@ const monthStrings = new Set([
   'December'
 ])
 
-<<<<<<< HEAD
 const timeUnitStrings = new Set([
   'year',
   'years',
@@ -74,8 +73,6 @@ const timeUnitStrings = new Set([
   'seconds'
 ])
 
-=======
->>>>>>> main
 function isReservedWord(str) {
   return reservedWords.has(str)
 }
@@ -451,8 +448,3 @@ conditional  -> "if" __ expression __ "then" __ expression __ "else" __ expressi
                                                           length: lengthOf(d)
                                                         })
                                                         %}
-
-
-
-
-
