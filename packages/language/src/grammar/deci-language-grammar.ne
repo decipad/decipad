@@ -7,6 +7,7 @@
 @include "./column.ne"
 @include "./table.ne"
 @include "./expression.ne"
+@include "./time-quantity.ne"
 @{%
 
 const knownUnits = require('./units').knownUnits
@@ -55,6 +56,26 @@ const monthStrings = new Set([
   'December'
 ])
 
+<<<<<<< HEAD
+const timeUnitStrings = new Set([
+  'year',
+  'years',
+  'month',
+  'months',
+  'weeks',
+  'week',
+  'day',
+  'days',
+  'hour',
+  'hours',
+  'minute',
+  'minutes',
+  'second',
+  'seconds'
+])
+
+=======
+>>>>>>> main
 function isReservedWord(str) {
   return reservedWords.has(str)
 }
