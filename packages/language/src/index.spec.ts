@@ -31,17 +31,17 @@ describe('basic code', () => {
   it('runs basic operations', async () => {
     expect(await runCode('1 + 1')).toMatchObject({
       type: { possibleTypes: ['number'] },
-      value: 2
+      value: [2]
     });
 
     expect(await runCode('-1')).toMatchObject({
       type: { possibleTypes: ['number'] },
-      value: -1
+      value: [-1]
     });
 
     expect(await runCode('1 / 4')).toMatchObject({
       type: { possibleTypes: ['number'] },
-      value: 0.25
+      value: [0.25]
     });
   });
 
@@ -54,7 +54,7 @@ describe('basic code', () => {
       `)
     ).toMatchObject({
       type: { possibleTypes: ['number'] },
-      value: 2
+      value: [2]
     });
   });
 
@@ -70,12 +70,45 @@ describe('basic code', () => {
       results
     ).toMatchObject({
       type: { possibleTypes: ['number'] },
-      value: 3
+      value: [3]
     });
   });
 
-  it.todo('TODO: Can perform operations on arrays');
-  it.todo('TODO: Can perform binops between arrays and single numbers');
+  it('Can perform operations on arrays', async () => {
+    const results = await runCode(`
+      Column = [ 0, 1, 2, 4 ]
+
+      Column * [ 2, 2, 2, 3 ]
+    `)
+
+    expect(results).toMatchObject({
+      type: { possibleTypes: ['number'] },
+      value: [0, 2, 4, 12]
+    })
+  });
+  it('Can perform binops between arrays and single numbers', async () => {
+    const results = await runCode(`
+      Column = [ 1, 2, 3 ]
+      Column * 2
+    `)
+
+    expect(results).toMatchObject({
+      type: { possibleTypes: ['number'], columnSize: 3 },
+      value: [2, 4, 6]
+    })
+
+    const results2 = await runCode(`
+      Column = [ 1, 2, 4 ]
+      2 / Column
+    `)
+
+    expect(results2).toMatchObject({
+      type: { possibleTypes: ['number'], columnSize: 3 },
+      value: [2, 1, 0.5]
+    })
+  });
+
+  it.todo('TODO: Does not allow empty columns');
 
   it('supports conditions', async () => {
     expect(
@@ -84,7 +117,7 @@ describe('basic code', () => {
       `)
     ).toMatchObject({
       type: { possibleTypes: ['number'] },
-      value: 1
+      value: [1]
     });
 
     expect(
@@ -93,7 +126,7 @@ describe('basic code', () => {
       `)
     ).toMatchObject({
       type: { possibleTypes: ['number'] },
-      value: 0
+      value: [0]
     });
   });
 });
@@ -111,7 +144,7 @@ describe('Units', () => {
           { exp: -1, known: true, multiplier: 1, unit: 'second' },
         ]
       },
-      value: 1
+      value: [1]
     });
   });
 
@@ -125,7 +158,7 @@ describe('Units', () => {
         Distance / Time
       `)
     ).toMatchObject({
-      value: 1,
+      value: [1],
       units: [
         {
           exp: 1,
@@ -151,7 +184,7 @@ describe('Units', () => {
         Distance = Speed * 3 second
       `)
     ).toMatchObject({
-      value: 6,
+      value: [6],
       type: { unit: [{ exp: 1, known: true, multiplier: 1, unit: 'meter' }] },
     });
 
@@ -164,7 +197,7 @@ describe('Units', () => {
         Distance = Speed / 3 meter
       `)
     ).toMatchObject({
-      value: 2,
+      value: [2],
       type: { unit: [{ exp: -1, known: true, multiplier: 1, unit: 'second' }] },
     });
   });
