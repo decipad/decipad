@@ -25,6 +25,7 @@ const reservedWords = new Set([
   'if',
   'then',
   'else',
+  'through',
   '+',
   '-',
   '*',
@@ -112,6 +113,7 @@ var grammar = {
     {"name": "literal", "symbols": ["column"], "postprocess": id},
     {"name": "literal", "symbols": ["table"], "postprocess": id},
     {"name": "literal", "symbols": ["date"], "postprocess": id},
+    {"name": "literal", "symbols": ["range"], "postprocess": id},
     {"name": "boolean$string$1", "symbols": [{"literal":"t"}, {"literal":"r"}, {"literal":"u"}, {"literal":"e"}], "postprocess": function joiner(d) {return d.join('');}},
     {"name": "boolean", "symbols": ["boolean$string$1"], "postprocess": 
         (d, l) => ({
@@ -1199,6 +1201,31 @@ var grammar = {
     {"name": "timeQuantityDefParcelSeparator$subexpression$1$subexpression$3", "symbols": ["_", {"literal":","}, "_", "timeQuantityDefParcelSeparator$subexpression$1$subexpression$3$string$1", "__"]},
     {"name": "timeQuantityDefParcelSeparator$subexpression$1", "symbols": ["timeQuantityDefParcelSeparator$subexpression$1$subexpression$3"]},
     {"name": "timeQuantityDefParcelSeparator", "symbols": ["timeQuantityDefParcelSeparator$subexpression$1"], "postprocess": 
+        (d, l) => ({
+          location: l,
+          length: lengthOf(d[0][0])
+        })
+        },
+    {"name": "range", "symbols": [{"literal":"["}, "_", "expression", "rangeParcelSeparator", "expression", "_", {"literal":"]"}], "postprocess": 
+        (d, l) => {
+          return {
+            type: 'range',
+            args: [
+              d[2],
+              d[4]
+            ],
+            location: l,
+            length: lengthOf(d)
+          }
+        }
+        },
+    {"name": "rangeParcelSeparator$subexpression$1$subexpression$1$string$1", "symbols": [{"literal":"t"}, {"literal":"h"}, {"literal":"r"}, {"literal":"o"}, {"literal":"u"}, {"literal":"g"}, {"literal":"h"}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "rangeParcelSeparator$subexpression$1$subexpression$1", "symbols": ["__", "rangeParcelSeparator$subexpression$1$subexpression$1$string$1", "__"]},
+    {"name": "rangeParcelSeparator$subexpression$1", "symbols": ["rangeParcelSeparator$subexpression$1$subexpression$1"]},
+    {"name": "rangeParcelSeparator$subexpression$1$subexpression$2$string$1", "symbols": [{"literal":"."}, {"literal":"."}], "postprocess": function joiner(d) {return d.join('');}},
+    {"name": "rangeParcelSeparator$subexpression$1$subexpression$2", "symbols": ["_", "rangeParcelSeparator$subexpression$1$subexpression$2$string$1", "_"]},
+    {"name": "rangeParcelSeparator$subexpression$1", "symbols": ["rangeParcelSeparator$subexpression$1$subexpression$2"]},
+    {"name": "rangeParcelSeparator", "symbols": ["rangeParcelSeparator$subexpression$1"], "postprocess": 
         (d, l) => ({
           location: l,
           length: lengthOf(d[0][0])

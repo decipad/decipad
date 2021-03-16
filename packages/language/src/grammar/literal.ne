@@ -10,6 +10,7 @@ literal     -> timeQuantity                             {% id %}
 literal     -> column                                   {% id %}
 literal     -> table                                    {% id %}
 literal     -> date                                     {% id %}
+literal     -> range                                    {% id %}
 
 boolean     -> "true"                                   {%
                                                         (d, l) => ({

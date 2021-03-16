@@ -8,6 +8,7 @@
 @include "./table.ne"
 @include "./expression.ne"
 @include "./time-quantity.ne"
+@include "./range.ne"
 @{%
 
 const knownUnits = require('./units').knownUnits
@@ -22,6 +23,7 @@ const reservedWords = new Set([
   'if',
   'then',
   'else',
+  'through',
   '+',
   '-',
   '*',
