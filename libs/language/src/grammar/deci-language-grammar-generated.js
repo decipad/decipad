@@ -2317,7 +2317,7 @@
       { name: 'expression', symbols: ['functionCall'], postprocess: id },
       {
         name: 'expression',
-        symbols: ['expression', '_', { literal: '.' }, '_', 'propertyAccessor'],
+        symbols: ['factor', '_', { literal: '.' }, '_', 'propertyAccessor'],
         postprocess: (d, l) => ({
           type: 'property-access',
           args: [d[0], d[4].name],

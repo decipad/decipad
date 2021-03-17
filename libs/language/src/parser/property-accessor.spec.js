@@ -29,37 +29,87 @@ runTests({
     ],
   },
 
-  'chained accessor': {
-    source: ' abc.def.ghi',
+  'has highest precedence': {
+    source: 'a + b.c',
     ast: [
       {
-        type: 'property-access',
+        type: 'function-call',
         args: [
           {
-            type: 'property-access',
+            type: 'funcref',
+            args: ['+'],
+            start: {
+              char: 2,
+              line: 1,
+              column: 3,
+            },
+            end: {
+              char: 2,
+              line: 1,
+              column: 3,
+            },
+          },
+          {
+            type: 'argument-list',
             args: [
               {
                 type: 'ref',
-                args: ['abc'],
-                location: 1,
-                length: 3,
+                args: ['a'],
+                start: {
+                  char: 0,
+                  line: 1,
+                  column: 1,
+                },
+                end: {
+                  char: 0,
+                  line: 1,
+                  column: 1,
+                },
               },
-              'def',
+              {
+                type: 'property-access',
+                args: [
+                  {
+                    type: 'ref',
+                    args: ['b'],
+                    location: 4,
+                    length: 1,
+                  },
+                  'c',
+                ],
+                start: {
+                  char: 4,
+                  line: 1,
+                  column: 5,
+                },
+                end: {
+                  char: 6,
+                  line: 1,
+                  column: 7,
+                },
+              },
             ],
-            location: 1,
-            length: 7,
+            start: {
+              char: 0,
+              line: 1,
+              column: 1,
+            },
+            end: {
+              char: 6,
+              line: 1,
+              column: 7,
+            },
           },
-          'ghi',
         ],
         start: {
-          char: 1,
+          char: 0,
           line: 1,
-          column: 2,
+          column: 1,
         },
         end: {
-          char: 11,
+          char: 6,
           line: 1,
-          column: 12,
+          column: 7,
         },
       },
     ],
