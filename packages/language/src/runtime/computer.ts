@@ -193,11 +193,7 @@ export class Computer {
 }
 
 function idAndTextFromElem(elem: any): [string, string] {
-  const textElem = elem.children[0];
-  let text = textElem && textElem.text;
-  if (text) {
-    text = text.toString().trim();
-  }
+  const text = elem.children.map((child) => child.text).join('\n').trim()
 
   return [elem.id, text];
 }
