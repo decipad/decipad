@@ -2316,8 +2316,8 @@
       { name: 'expression', symbols: ['conditional'], postprocess: id },
       { name: 'expression', symbols: ['functionCall'], postprocess: id },
       {
-        name: 'expression',
-        symbols: ['factor', '_', { literal: '.' }, '_', 'propertyAccessor'],
+        name: 'factor',
+        symbols: ['term', '_', { literal: '.' }, '_', 'propertyAccessor'],
         postprocess: (d, l) => ({
           type: 'property-access',
           args: [d[0], d[4].name],

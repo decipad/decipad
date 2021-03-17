@@ -208,7 +208,7 @@ factor       -> "-" _ expression                        {%
 
 expression   -> conditional                             {% id %}
 expression   -> functionCall                            {% id %}
-expression   -> factor _ "." _ propertyAccessor         {%
+factor       -> term _ "." _ propertyAccessor           {%
                                                         (d, l) => ({
                                                           type: 'property-access',
                                                           args: [
