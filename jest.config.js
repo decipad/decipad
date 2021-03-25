@@ -4,5 +4,6 @@ module.exports = {
     '<rootDir>/apps/client',
     '<rootDir>/libs/ui',
     '<rootDir>/libs/editor',
+    '<rootDir>/apps/backend',
   ],
 };
