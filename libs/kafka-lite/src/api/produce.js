@@ -30,7 +30,6 @@ async function produce (request) {
     for (let dataIndex = 0; dataIndex < dataCount; dataIndex++) {
       const partition = decoder.readInt32()
 
-      decoder.readInt32() // recordBatchSize, ignored
       const encodedRecordBatch = decoder.readAll()
       const decodedRecordBatch = await RecordBatchDecoder(new Decoder(encodedRecordBatch))
       topic.partitions.push({

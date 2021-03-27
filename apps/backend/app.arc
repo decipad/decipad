@@ -1,8 +1,12 @@
 @app
-init
+decipad-backend
 
 @http
 post /graphql
+post /test
+
+@shared
+src src/shared
 
 @plugins
 kafka

@@ -1,7 +1,7 @@
 module.exports = {
   0: { // Produce
     min: 7,
-    max: 8
+    max: 7
   },
   1: { // Fetch
     min: 9,
