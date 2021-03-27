@@ -18,7 +18,7 @@ async function kafkalite (options = {}) {
   const conf = Object.assign({}, defaultOptions, options)
   verifyConf(conf)
   const log = await createLog(conf)
-  const groupManager = createGroupManager(log)
+  const groupManager = await createGroupManager(log, conf)
   const connHandler = createConnHandler(log, conf, groupManager)
 
   const closeServer = server.close.bind(server)

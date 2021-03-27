@@ -1,5 +1,5 @@
 let arc = require('@architect/functions')
-let {ApolloServer, gql} = require('apollo-server-lambda')
+let { ApolloServer, gql } = require('apollo-server-lambda')
 
 let typeDefs = gql`
   type Query {

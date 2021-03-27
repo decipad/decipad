@@ -24,18 +24,20 @@ async function createListeners(topics) {
 
     await consumer.run({
       eachMessage: async ({ topic, partition, message }) => {
-        console.log({
-          key: message.key.toString(),
-          value: message.value.toString(),
-          headers: message.headers,
-        })
         const handler = topics[topic]
         assert(handler, `unexpected topic ${topic}`)
-        handler({
-          topic,
-          partition,
-          message
-        })
+        const payload = {
+          records: [{
+            topic,
+            partition,
+            key: message.key.toString(),
+            value: message.value,
+            offset: message.offset,
+            timestamp: message.timestamp
+          }]
+        }
+        console.log('HANDLER PAYLOAD:', payload)
+        handler(payload)
       }
     })
   }

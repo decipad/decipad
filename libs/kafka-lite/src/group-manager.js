@@ -1,12 +1,16 @@
 'use strict'
 
+const { writeFile, readFile } = require('fs/promises')
+const path = require('path')
 const serverError = require('./server-error')
 const errorCodes = require('./error-codes')
+const createQueue = require('./utils/fn-queue')
 
-function createGroupManager (log) {
+async function createGroupManager (log, conf) {
   const groupsById = new Map()
   const assignmentsByGroupId = new Map()
-  const offsetsByGroupId = new Map()
+  const offsetsByGroupId = (await readGroupOffsets()) || new Map()
+  const queue = createQueue()
 
   function joinGroup (req) {
     const {
@@ -145,7 +149,7 @@ function createGroupManager (log) {
     return reply
   }
 
-  function offsetCommit (groupId, topics) {
+  async function offsetCommit (groupId, topics) {
     const reply = {}
 
     let storedOffsetsForGroup = offsetsByGroupId.get(groupId)
@@ -175,6 +179,8 @@ function createGroupManager (log) {
 
       reply[topicName] = partitionsReply
     }
+
+    await saveGroupOffsets()
 
     return reply
   }
@@ -222,6 +228,25 @@ function createGroupManager (log) {
   log.events.on('topics changed', () => {
     assignPartitionsForAllGroups()
   })
+
+  function saveGroupOffsets () {
+    return queue.push(() => {
+      const file = path.join(conf.dataDir, 'groups.json')
+      return writeFile(file, JSON.stringify(Array.from(offsetsByGroupId.entries())))
+    })
+  }
+
+  async function readGroupOffsets() {
+    const file = path.join(conf.dataDir, 'groups.json')
+    try {
+      const contents = await readFile(file, { encoding: 'utf8' })
+      return new Map(contents)
+    } catch (err) {
+      if (err.code !== 'ENOENT') {
+        throw err
+      }
+    }
+  }
 
   return {
     joinGroup,
