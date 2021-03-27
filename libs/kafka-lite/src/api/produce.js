@@ -9,7 +9,9 @@ async function produce (request) {
     log
   } = request
 
-  const decoder = new Decoder(payload)
+  console.log(`PRODUCE: payload has ${payload.length} bytes`)
+
+  let decoder = new Decoder(payload)
 
   decoder.readString() // transactionalId
   decoder.readInt16() // acks
@@ -27,22 +29,34 @@ async function produce (request) {
 
     const dataCount = decoder.readInt32()
 
+    console.log('PRODUCE: DATA COUNT:', dataCount)
+
     for (let dataIndex = 0; dataIndex < dataCount; dataIndex++) {
+      console.log('PRODUCE: current payload offset:', payload.offset)
+
       const partition = decoder.readInt32()
 
+      decoder.readInt32() // partitionSize
       const encodedRecordBatch = decoder.readAll()
-      const decodedRecordBatch = await RecordBatchDecoder(new Decoder(encodedRecordBatch))
+      const recordBatchDecoder = new Decoder(encodedRecordBatch)
+      const decodedRecordBatch = await RecordBatchDecoder(recordBatchDecoder)
       topic.partitions.push({
         partition,
         decodedRecordBatch,
         encodedRecordBatch
       })
+
+      console.log('PRODUCE: decoded record batch:', decodedRecordBatch)
+
+      decoder = new Decoder(recordBatchDecoder.readAll())
     }
 
     topics.push(topic)
   }
 
   const topicsResponse = await log.storeTopicsRecords(topics)
+
+  console.log('PRODUCE: TOPICS RESPONSE', topicsResponse)
 
   const response = new Encoder()
 
@@ -58,16 +72,6 @@ async function produce (request) {
         .writeInt64(partition.baseOffset)
         .writeInt64(partition.logAppendTime)
         .writeInt64(partition.logStartOffset)
-
-      const recordErrors = response.recordErrors || []
-      response.writeInt32(recordErrors.length)
-      for (const recordError of recordErrors) {
-        response
-          .writeInt32(recordError.batchIndex)
-          .writeString(recordError.batchIndexErrorMessage)
-      }
-
-      response.writeString(partition.errorMessage)
     }
   }
 

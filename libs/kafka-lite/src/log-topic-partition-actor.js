@@ -61,16 +61,16 @@ async function createLogTopicPartitionActor (conf, topic, partition) {
       const headIndexStat = await stat(indexFilePath)
       const startOffset = lastFileOffset
       headSegment = {
-        size: headLogStat.size,
+        size: BigInt(headLogStat.size),
         startOffset,
-        nextOffset: startOffset + headIndexStat.size / 16,
+        nextOffset: BigInt(startOffset + headIndexStat.size / 16),
         log: logFilePath,
         index: indexFilePath
       }
     } else {
       const filenamePrefix = fileNamePrefixForOffset(0)
       headSegment = {
-        size: 0,
+        size: 0n,
         startOffset: 0n,
         nextOffset: 0n,
         log: `${filenamePrefix}.log`,
@@ -106,8 +106,8 @@ async function createLogTopicPartitionActor (conf, topic, partition) {
         await appendFile(headSegment.index, logEncoder.buffer)
 
         offset++
-        logOffset += messageBufferWithLengthBuffer.length
-        headSegment.size += messageBufferWithLengthBuffer.length
+        logOffset += BigInt(messageBufferWithLengthBuffer.length)
+        headSegment.size += BigInt(messageBufferWithLengthBuffer.length)
         headSegment.nextOffset++
       }
 
@@ -240,7 +240,7 @@ async function createLogTopicPartitionActor (conf, topic, partition) {
     if (headSegment.size > conf.maxSegmentSizeBytes) {
       const filenamePrefix = fileNamePrefixForOffset(headSegment.nextOffset)
       headSegment = {
-        size: 0,
+        size: 0n,
         startOffset: headSegment.nextOffset,
         nextOffset: headSegment.nextOffset,
         index: `${filenamePrefix}.index`,

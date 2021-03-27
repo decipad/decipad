@@ -11,6 +11,16 @@ const createLogTopicPartitionActor = require('./log-topic-partition-actor')
 async function createLog (conf) {
   // const topics: Array<{error_code: int_16, name: string, is_internal: boolean, partitions: Array<Partition>}>
 
+  const log = {
+    createTopics,
+    topics,
+    storeTopicsRecords,
+    fetch,
+    listOffsets,
+    close,
+    events: new EventEmitter()
+  }
+
   const topicsByName = new Map()
 
   async function init () {
@@ -184,7 +194,7 @@ async function createLog (conf) {
 
     const result = await partitionRecord.actor.save(decodedRecordBatch, encodedRecordBatch)
 
-    log.emitter.emit('new topic data', topicRecord.name, partition)
+    log.events.emit('new topic data', topicRecord.name, partition)
 
     return result
   }
@@ -276,16 +286,6 @@ async function createLog (conf) {
   }
 
   await init()
-
-  const log = {
-    createTopics,
-    topics,
-    storeTopicsRecords,
-    fetch,
-    listOffsets,
-    close,
-    events: new EventEmitter()
-  }
 
   return log
 }

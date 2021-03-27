@@ -2,6 +2,7 @@ const { Kafka } = require('kafkajs')
 const assert = require('assert')
 
 async function createListeners(topics) {
+  console.log('CREATE LISTENERS, topics:', topics)
   const kafka = new Kafka({
     clientId: 'sandbox-client',
     brokers: ['localhost:9092']
@@ -15,10 +16,7 @@ async function createListeners(topics) {
   async function start() {
     await consumer.connect()
 
-    for (let topic of topics) {
-      if (Array.isArray(topic)) {
-        topic = topic[0]
-      }
+    for (let topic in topics) {
       await consumer.subscribe({ topic })
     }
 

@@ -79,6 +79,7 @@ function fetch (request) {
       }
 
       async function tryFetch() {
+        console.log('TRYING TO FETCH')
         lastResult = await log.fetch({
           replicaId,
           maxWaitMs,
@@ -102,6 +103,7 @@ function fetch (request) {
         response.writeInt32(lastResult.topics.length)
         for (const topicResponse of lastResult.topics) {
           const { topic, partitions } = topicResponse
+          console.log(`sending fetch reply for topic ${topic} with partitions`, partitions)
           response.writeString(topic)
 
           response.writeInt32(partitions.length)

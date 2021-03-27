@@ -57,17 +57,15 @@ const sandbox = {
       }
     }).then(async () => {
       const cwd = inventory.inv._project.src
-      const topics = arc['kafka-topics']
       if (topics) {
-        console.log('GOING TO LISTEN TO TOPICS:', topics)
         const topicsWithHandlersMap = {}
-        for (topic of topics) {
+        for (const { topic } of topics) {
           topicsWithHandlersMap[topic] = (payload) => {
             const src = path.join(cwd, 'src', 'kafka-consumers', topic)
             invokeLambda(inventory, src, payload)
           }
         }
-        services.kafka_listeners = await createKafkaListeners(topics)
+        services.kafka_listeners = await createKafkaListeners(topicsWithHandlersMap)
         return services.kafka_listeners.start()
       }
     })
