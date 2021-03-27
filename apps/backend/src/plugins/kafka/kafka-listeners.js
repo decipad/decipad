@@ -35,7 +35,7 @@ async function createListeners(topics) {
           }]
         }
         console.log('HANDLER PAYLOAD:', payload)
-        handler(payload)
+        await handler(payload)
       }
     })
   }

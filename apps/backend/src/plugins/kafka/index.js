@@ -1,4 +1,4 @@
-const { invokeLambda } = require('@architect/sandbox')
+const invokeLambda = require('@architect/sandbox/src/invoke-lambda')
 const path = require('path')
 const kafkaServer = require('../../../../../libs/kafka-lite/src/server')
 const createKafkaListeners = require('./kafka-listeners')
@@ -58,11 +58,18 @@ const sandbox = {
     }).then(async () => {
       const cwd = inventory.inv._project.src
       if (topics) {
+        const config = {
+          runtime: 'nodejs'
+        }
         const topicsWithHandlersMap = {}
         for (const { topic } of topics) {
-          topicsWithHandlersMap[topic] = (payload) => {
+          topicsWithHandlersMap[topic] = (event) => {
             const src = path.join(cwd, 'src', 'kafka-consumers', topic)
-            invokeLambda(inventory, src, payload)
+            invokeLambda({ inventory, lambda: { src, config }, event }, (err) => {
+              if (err) {
+                throw err
+              }
+            })
           }
         }
         services.kafka_listeners = await createKafkaListeners(topicsWithHandlersMap)
