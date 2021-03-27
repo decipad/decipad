@@ -149,8 +149,8 @@ async function createLogTopicPartitionActor (conf, topic, partition) {
         .bytesRead)
       await indexFileHandle.close()
     } catch (err) {
-      if (err.code === 'ENOENT') {
-        errorCode = errorCodes.OFFSET_OUT_OF_RANGE
+      if (err.code !== 'ENOENT') {
+        throw err
       }
     }
 
@@ -209,8 +209,6 @@ async function createLogTopicPartitionActor (conf, topic, partition) {
 
           remainder = messageDecoder.readAll()
           expectedOffset++
-        } else {
-          errorCode = errorCodes.OFFSET_OUT_OF_RANGE
         }
       }
     }

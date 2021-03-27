@@ -181,7 +181,12 @@ async function createLog (conf) {
     if (!partitionRecord.actor) {
       partitionRecord.actor = await createLogTopicPartitionActor(conf, topicRecord.name, partition)
     }
-    return await partitionRecord.actor.save(decodedRecordBatch, encodedRecordBatch)
+
+    const result = await partitionRecord.actor.save(decodedRecordBatch, encodedRecordBatch)
+
+    log.emitter.emit('new topic data', topicRecord.name, partition)
+
+    return result
   }
 
   async function fetch (fetchReq) {
