@@ -1,3 +1,11 @@
+const { invokeLambda } = require('@architect/sandbox')
+const path = require('path')
+const kafkaServer = require('../../../../../libs/kafka-lite/src/server')
+const createKafkaListeners = require('./kafka-listeners')
+const ensureTopics = require('./ensure-topics')
+
+console.log('loading kafka plugin...')
+
 function extendCloudFormation({ arc, cloudformation, stage='staging', inventory }) {
   return cloudformation // do nothing for now
 }
@@ -14,18 +22,67 @@ function pluginFunctions ({arc, inventory}) {
 }
 
 const sandbox = {
-  start: async ({ arc, inventory, services }) => {
+  start: ({ arc, inventory, services }) => {
+    console.log('starting kafka-lite...')
     if (services.kafka) {
       throw new Error('kafka service already defined')
     }
-    services.kafka = new KafkaSimulation(inventory)
-    await services.kafka.start()
+    if (services.kafka_listeners) {
+      throw new Error('kafka listeners already defined')
+    }
+
+    const topics = arc['kafka-topics'].map((topic) => {
+      if (!Array.isArray(topic)) {
+        topic = [topic]
+      }
+
+      const [topicName, numPartitions = 1] = topic
+      return {
+        topic: topicName,
+        numPartitions
+      }
+    })
+
+    return new Promise(async (resolve, reject) => {
+      const server = services.kafka = await kafkaServer({ nodeId: 0, clusterId: 'sandbox' })
+      server.on('error', reject)
+      server.listen(9092, 'localhost', () => {
+        server.off('error', reject)
+        resolve()
+      })
+    }).then(async () => {
+      if (topics) {
+        console.log('GOING TO ENSURE TOPICS ARE CREATED:', topics)
+        return ensureTopics(topics)
+      }
+    }).then(async () => {
+      const cwd = inventory.inv._project.src
+      const topics = arc['kafka-topics']
+      if (topics) {
+        console.log('GOING TO LISTEN TO TOPICS:', topics)
+        const topicsWithHandlersMap = {}
+        for (topic of topics) {
+          topicsWithHandlersMap[topic] = (payload) => {
+            const src = path.join(cwd, 'src', 'kafka-consumers', topic)
+            invokeLambda(inventory, src, payload)
+          }
+        }
+        services.kafka_listeners = await createKafkaListeners(topics)
+        return services.kafka_listeners.start()
+      }
+    })
   },
-  end: async ({ arc, inventory, services }) => {
+  end: ({ arc, inventory, services }) => {
     if (!services.kafka) {
       throw new Error('kafka service is not defined')
     }
-    await services.kafka.stop()
+    return new Promise((resolve, reject) => {
+      services.kafka.close(resolve)
+    }).then(() => {
+      if (services.kafka_listeners) {
+        return services.kafka_listeners.stop()
+      }
+    })
   }
 }
 

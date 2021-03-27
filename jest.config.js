@@ -5,5 +5,6 @@ module.exports = {
     '<rootDir>/libs/ui',
     '<rootDir>/libs/editor',
     '<rootDir>/apps/backend',
+    '<rootDir>/libs/kafka-lite',
   ],
 };

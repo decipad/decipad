@@ -2,11 +2,14 @@
 init
 
 @http
-get /
 post /graphql
 
 @plugins
 kafka
+
+@kafka-topics
+topic1 10
+topic2
 
 # @aws
 # profile default

@@ -21,6 +21,7 @@
     "client-e2e": { "tags": [], "implicitDependencies": ["client"] },
     "ui": { "tags": [] },
     "editor": { "tags": [] },
-    "backend": { "tags": [] }
+    "backend": { "tags": [] },
+    "kafka-lite": { "tags": [] }
   }
 }
