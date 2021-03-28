@@ -10,15 +10,19 @@ function extendCloudFormation({ arc, cloudformation, stage='staging', inventory 
   return cloudformation // do nothing for now
 }
 
-const newLambdas = [
-  // {
-  //   src: '/Users/filmaj/src/my-arc-project/src/rules/rule-one',
-  //   body: 'exports.handler = async function (ruleEvent) { console.log(ruleEvent) }'
-  // }
-] // nothing for now
-
 function pluginFunctions ({arc, inventory}) {
-  return newLambdas
+  const topics = getTopics(arc)
+  const lambdas = topics.map((topic) => {
+    return {
+      src: lambdaSourceFromTopic(topic.topic, inventory),
+      config: {
+        runtime: 'nodejs'
+      }
+    }
+  })
+
+  console.log('LAMBDAS:', lambdas)
+  return lambdas
 }
 
 const sandbox = {
@@ -31,17 +35,7 @@ const sandbox = {
       throw new Error('kafka listeners already defined')
     }
 
-    const topics = arc['kafka-topics'].map((topic) => {
-      if (!Array.isArray(topic)) {
-        topic = [topic]
-      }
-
-      const [topicName, numPartitions = 1] = topic
-      return {
-        topic: topicName,
-        numPartitions
-      }
-    })
+    const topics = getTopics(arc)
 
     return new Promise(async (resolve, reject) => {
       const server = services.kafka = await kafkaServer({ nodeId: 0, clusterId: 'sandbox' })
@@ -56,19 +50,23 @@ const sandbox = {
         return ensureTopics(topics)
       }
     }).then(async () => {
-      const cwd = inventory.inv._project.src
       if (topics) {
         const config = {
           runtime: 'nodejs'
         }
         const topicsWithHandlersMap = {}
         for (const { topic } of topics) {
+          const src = lambdaSourceFromTopic(topic, inventory)
+          const handlerFile = path.join(src, 'index.js')
           topicsWithHandlersMap[topic] = (event) => {
-            const src = path.join(cwd, 'src', 'kafka-consumers', topic)
-            invokeLambda({ inventory, lambda: { src, config }, event }, (err) => {
-              if (err) {
-                throw err
-              }
+            return new Promise((resolve, reject) => {
+              invokeLambda({ inventory, lambda: { src, config, handlerFile }, event }, (err) => {
+                if (err) {
+                  reject(err)
+                } else {
+                  resolve()
+                }
+              })
             })
           }
         }
@@ -89,6 +87,25 @@ const sandbox = {
       }
     })
   }
+}
+
+function getTopics(arc) {
+  return arc['kafka-topics'].map((topic) => {
+    if (!Array.isArray(topic)) {
+      topic = [topic]
+    }
+
+    const [topicName, numPartitions = 1] = topic
+    return {
+      topic: topicName,
+      numPartitions
+    }
+  })
+}
+
+function lambdaSourceFromTopic (topic, inventory) {
+  const cwd = inventory.inv._project.src
+  return path.join(cwd, 'src', 'kafka-consumers', topic)
 }
 
 module.exports = {

@@ -232,15 +232,27 @@ async function createGroupManager (log, conf) {
   function saveGroupOffsets () {
     return queue.push(() => {
       const file = path.join(conf.dataDir, 'groups.json')
-      return writeFile(file, JSON.stringify(Array.from(offsetsByGroupId.entries())))
+      const saving = Array.from(offsetsByGroupId.entries())
+        .map(([groupId, offsets]) => ([groupId, Array.from(offsets.entries())
+          .map(([topicName, offsets]) => ([topicName, offsets
+            .map((offset) => offset.toString())]))]))
+
+      console.log('SAVINg GROUPS:', saving)
+      return writeFile(file, JSON.stringify(saving))
     })
   }
 
   async function readGroupOffsets() {
     const file = path.join(conf.dataDir, 'groups.json')
     try {
-      const contents = await readFile(file, { encoding: 'utf8' })
-      return new Map(contents)
+      const contents =
+        JSON.parse(
+          await readFile(file, { encoding: 'utf8' }))
+      console.log('CONTENTS:', contents)
+      const groupOffsets = new Map(
+        contents.map(([groupId, offsets]) => ([groupId, new Map(
+          offsets.map(([topic, offsets]) => ([topic, offsets.map((offset) => offset && BigInt(offset) || 0n)])))])))
+      return groupOffsets
     } catch (err) {
       if (err.code !== 'ENOENT') {
         throw err
