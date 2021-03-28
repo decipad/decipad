@@ -44,8 +44,6 @@ async function syncGroup (request) {
     assignments
   })
 
-  console.log('SYNC: resultTopicAssignments:', resultTopicAssignments)
-
   const response = new Encoder()
 
   response.writeInt32(0) // throttle_time_ms
@@ -58,7 +56,6 @@ async function syncGroup (request) {
     .writeInt32(resultTopicAssignments.size)
 
   for (const [topicName, assignments] of resultTopicAssignments.entries()) {
-    console.log('SYNC', { topicName, assignments })
     memberAssignmentEncoder.writeString(topicName)
     memberAssignmentEncoder.writeInt32(assignments.length)
     for (const partition of assignments) {

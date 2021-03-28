@@ -38,8 +38,6 @@ async function createGroupManager (log, conf) {
 
     const effectiveMemberId = memberId || createMemberId()
 
-    console.log('JOIN GROUP effectiveMemberId:', effectiveMemberId)
-
     group.members.push({
       id: effectiveMemberId,
       groupInstanceId,
@@ -73,9 +71,7 @@ async function createGroupManager (log, conf) {
   }
 
   function assignPartitions (group) {
-    console.log(`assigning partitions to group ${group.id}`)
     const topics = log.topics()
-    console.log('topics:', topics)
     const members = group.members
     const assignmenstByMemberId = new Map()
     let memberIndex = -1
@@ -101,8 +97,6 @@ async function createGroupManager (log, conf) {
 
     group.rebalanceInProgress = true
     group.missingSyncs = group.members.map((member) => member.id)
-
-    console.log(`group with id ${group.id} now has the assignments`, assignmenstByMemberId)
 
     assignmentsByGroupId.set(group.id, assignmenstByMemberId)
   }
@@ -237,7 +231,6 @@ async function createGroupManager (log, conf) {
           .map(([topicName, offsets]) => ([topicName, offsets
             .map((offset) => offset.toString())]))]))
 
-      console.log('SAVINg GROUPS:', saving)
       return writeFile(file, JSON.stringify(saving))
     })
   }
@@ -248,7 +241,6 @@ async function createGroupManager (log, conf) {
       const contents =
         JSON.parse(
           await readFile(file, { encoding: 'utf8' }))
-      console.log('CONTENTS:', contents)
       const groupOffsets = new Map(
         contents.map(([groupId, offsets]) => ([groupId, new Map(
           offsets.map(([topic, offsets]) => ([topic, offsets.map((offset) => offset && BigInt(offset) || 0n)])))])))

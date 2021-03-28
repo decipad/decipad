@@ -71,8 +71,6 @@ async function createLog (conf) {
         brokerId: conf.nodeId
       })
     }
-
-    console.log('TOPICS AFTER INITIALIZATION: %j', Array.from(topicsByName.entries()))
   }
 
   async function createTopic (topic) {

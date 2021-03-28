@@ -126,7 +126,6 @@ async function createLogTopicPartitionActor (conf, topic, partition) {
   }
 
   async function fetch (offset, maxBytes, maxWaitMs) {
-    console.log('FETCH', offset)
     let firstOffset = 0
     let firstTimestamp = 0
     let lastOffsetDelta = 0n
