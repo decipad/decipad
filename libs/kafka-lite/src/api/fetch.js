@@ -58,26 +58,18 @@ function fetch (request) {
 
       if (!resultHasData(lastResult)) {
         const onNewTopicData = async (topic, partition) => {
-          console.log('NEW TOPIC DATA', topic, partition, partitionsByTopicName[topic])
           const waitingForTopicPartitions = partitionsByTopicName[topic]
           if (waitingForTopicPartitions && (waitingForTopicPartitions.indexOf(partition) >= 0)) {
-            console.log('FETCHING')
             await tryFetch()
-            console.log('FETCHED')
             if (resultHasData(lastResult)) {
               log.events.off('new topic data', onNewTopicData)
               clearTimeout(timeout)
               sendFetchReply()
-            } else {
-              console.log('RESULT HAS  NO DATA', lastResult)
             }
-          } else {
-            console.log('NOT INTERESTED IN THAT topic or partition')
           }
         }
 
         const timeout = setTimeout(() => {
-          console.log('TIMEOUT')
           log.events.off('new topic data', onNewTopicData)
           sendFetchReply()
         }, maxWaitMs)

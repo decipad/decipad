@@ -2,7 +2,7 @@
 
 const { Kafka } = require('kafkajs')
 
-async function ensureTopics (topics) {
+async function ensureTopics (topics, partitionsPerTopic) {
   const kafka = new Kafka({
     clientId: 'sandbox-client',
     brokers: ['localhost:9092']
@@ -13,15 +13,15 @@ async function ensureTopics (topics) {
   const existingTopics = await admin.listTopics()
 
   const topicsToCreate = topics.filter((topic) => {
-    return existingTopics.indexOf(topic.topic) < 0
+    return existingTopics.indexOf(topic) < 0
   })
 
   console.log('Going to create topics', topicsToCreate)
 
   await admin.createTopics({
     topics: topicsToCreate.map((topic) => ({
-      topic: topic.topic,
-      numPartitions: topic.numPartitions
+      topic,
+      numPartitions: partitionsPerTopic[topic]
     }))
   })
   await admin.disconnect()

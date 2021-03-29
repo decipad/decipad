@@ -1,6 +1,7 @@
 const invokeLambda = require('@architect/sandbox/src/invoke-lambda')
 const path = require('path')
 const { readFileSync } = require('fs')
+const assert = require('assert')
 const kafkaServer = require('../../../../../libs/kafka-lite/src/server')
 const createKafkaListeners = require('./kafka-listeners')
 const ensureTopics = require('./ensure-topics')
@@ -12,9 +13,9 @@ function extendCloudFormation({ arc, cloudformation, stage='staging', inventory 
 }
 
 function pluginFunctions ({arc, inventory}) {
-  const topics = getTopics(arc)
-  const lambdas = topics.map((topic) => {
-    const src = lambdaSourceFromTopic(topic.topic, inventory)
+  const consumers = getConsumers(arc)
+  const lambdas = consumers.map((topic) => {
+    const src = lambdaSourceFromTopic(topic.consumerGroup, topic.topic, inventory)
     const indexFile = path.join(src, 'index.js')
     return {
       src,
@@ -38,7 +39,53 @@ function start ({ arc, inventory, services }) {
     throw new Error('kafka listeners already defined')
   }
 
-  const topics = getTopics(arc)
+  const consumers = getConsumers(arc)
+
+  const topics = consumers.reduce((topics, consumer) => {
+    const topic = consumer.topic
+    if (topics.indexOf(topic) < 0) {
+      topics.push(topic)
+    }
+    return topics
+  }, [])
+
+  const partitionsPerTopic = consumers.reduce((topics, consumer) => {
+    const topic = consumer.topic
+    if (!topics[topic]) {
+      topics[topic] = consumer.numPartitions
+    } else {
+      const expectedNumPartitions = consumer.numPartitions
+      if (topics[topic].numPartitions !== expectedNumPartitions) {
+        throw new Error(
+          `expected partition count for topic ${topic} to be ${expectedNumPartitions} (instead of ${topics[topic].numPartitions}) as declared before`)
+      }
+    }
+    return topics
+  }, {})
+
+  const consumersByGroup = consumers.reduce((consumersByGroup, consumer) => {
+    assert(consumer.consumerGroup)
+    let consumerGroup = consumersByGroup[consumer.consumerGroup]
+    if (!consumerGroup) {
+      consumersByGroup[consumer.consumerGroup] = consumerGroup = []
+    }
+
+    consumerGroup.push(consumer)
+
+    return consumersByGroup
+  }, {})
+
+  const topicsByGroup = consumers.reduce((topicsByGroup, consumer) => {
+    assert(consumer.consumerGroup)
+    let consumerGroup = topicsByGroup[consumer.consumerGroup]
+    if (!consumerGroup) {
+      topicsByGroup[consumer.consumerGroup] = consumerGroup = new Set()
+    }
+
+    consumerGroup.add(consumer.topic)
+
+    return topicsByGroup
+  }, {})
 
   return new Promise(async (resolve, reject) => {
     const server = services.kafka = await kafkaServer({ nodeId: 0, clusterId: 'sandbox' })
@@ -49,33 +96,42 @@ function start ({ arc, inventory, services }) {
     })
   }).then(async () => {
     if (topics) {
-      return ensureTopics(topics)
+      return ensureTopics(topics, partitionsPerTopic)
     }
   }).then(async () => {
     if (topics) {
+
+      services.kafka_listeners = []
+
       const config = {
         runtime: 'nodejs',
         timeout: 30
       }
-      const topicsWithHandlersMap = {}
-      for (const { topic } of topics) {
-        const src = lambdaSourceFromTopic(topic, inventory)
-        const handlerFile = path.join(src, 'index.js')
-        topicsWithHandlersMap[topic] = (event) => {
-          return new Promise((resolve, reject) => {
-            console.log('INVOKING LAMBDA TO HANDLE TOPIC', topic)
-            invokeLambda({ inventory, lambda: { src, config, handlerFile }, event }, (err) => {
-              if (err) {
-                reject(err)
-              } else {
-                resolve()
-              }
+
+      for (const groupName in topicsByGroup) {
+        const topics = Array.from(topicsByGroup[groupName])
+        const topicHandlers = topics.reduce((topicHandlers, topic) => {
+          const src = lambdaSourceFromTopic(groupName, topic, inventory)
+          const handlerFile = path.join(src, 'index.js')
+
+          topicHandlers[topic] = (event) => {
+            return new Promise((resolve, reject) => {
+              console.log('INVOKING LAMBDA TO HANDLE TOPIC', topic)
+              invokeLambda({ inventory, lambda: { src, config, handlerFile }, event }, (err) => {
+                if (err) {
+                  reject(err)
+                } else {
+                  resolve()
+                }
+              })
             })
-          })
-        }
+          }
+          return topicHandlers
+        }, {})
+
+        services.kafka_listeners.push(await createKafkaListeners(groupName, topicHandlers))
       }
-      services.kafka_listeners = await createKafkaListeners(topicsWithHandlersMap)
-      return services.kafka_listeners.start()
+      return Promise.all(services.kafka_listeners.map(l => l.start()))
     }
   })
 }
@@ -88,28 +144,30 @@ function end ({ arc, inventory, services }) {
     services.kafka.close(resolve)
   }).then(() => {
     if (services.kafka_listeners) {
-      return services.kafka_listeners.stop()
+      return Promise.all(services.kafka_listeners.map(l => l.stop()))
     }
   })
 }
 
-function getTopics(arc) {
-  return arc['kafka-topics'].map((topic) => {
-    if (!Array.isArray(topic)) {
-      topic = [topic]
+function getConsumers(arc) {
+  const directive = arc['kafka-consumer-groups'] || []
+  return directive.map((consumer) => {
+    if (!Array.isArray(consumer)) {
+      consumer = [consumer]
     }
 
-    const [topicName, numPartitions = 1] = topic
+    const [consumerGroup, topicName, numPartitions = 1] = consumer
     return {
+      consumerGroup,
       topic: topicName,
       numPartitions
     }
   })
 }
 
-function lambdaSourceFromTopic (topic, inventory) {
+function lambdaSourceFromTopic (consumerGroup, topic, inventory) {
   // const cwd = inventory.inv._project.src
-  return path.join('src', 'kafka-consumers', topic)
+  return path.join('src', 'kafka-consumers', `${consumerGroup}-${topic}`)
 }
 
 const sandbox = {

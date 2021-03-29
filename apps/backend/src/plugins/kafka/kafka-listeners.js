@@ -1,7 +1,7 @@
 const { Kafka } = require('kafkajs')
 const assert = require('assert')
 
-async function createListeners(topics) {
+async function createListeners(group, topics) {
   console.log('CREATE LISTENERS, topics:', topics)
   const kafka = new Kafka({
     clientId: 'sandbox-client',
@@ -9,7 +9,7 @@ async function createListeners(topics) {
   })
 
   consumer = kafka.consumer({
-    groupId: 'arc-sandbox-group',
+    groupId: group,
     allowAutoTopicCreation: true
   })
 
