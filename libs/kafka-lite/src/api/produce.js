@@ -9,8 +9,6 @@ async function produce (request) {
     log
   } = request
 
-  console.log(`PRODUCE: payload has ${payload.length} bytes`)
-
   let decoder = new Decoder(payload)
 
   decoder.readString() // transactionalId
@@ -29,11 +27,7 @@ async function produce (request) {
 
     const dataCount = decoder.readInt32()
 
-    console.log('PRODUCE: DATA COUNT:', dataCount)
-
     for (let dataIndex = 0; dataIndex < dataCount; dataIndex++) {
-      console.log('PRODUCE: current payload offset:', payload.offset)
-
       const partition = decoder.readInt32()
 
       decoder.readInt32() // partitionSize
@@ -46,8 +40,6 @@ async function produce (request) {
         encodedRecordBatch
       })
 
-      console.log('PRODUCE: decoded record batch:', decodedRecordBatch)
-
       decoder = new Decoder(recordBatchDecoder.readAll())
     }
 
@@ -55,8 +47,6 @@ async function produce (request) {
   }
 
   const topicsResponse = await log.storeTopicsRecords(topics)
-
-  console.log('PRODUCE: TOPICS RESPONSE', topicsResponse)
 
   const response = new Encoder()
 
