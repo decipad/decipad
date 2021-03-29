@@ -63,6 +63,7 @@ function start ({ arc, inventory, services }) {
         const handlerFile = path.join(src, 'index.js')
         topicsWithHandlersMap[topic] = (event) => {
           return new Promise((resolve, reject) => {
+            console.log('INVOKING LAMBDA TO HANDLE TOPIC', topic)
             invokeLambda({ inventory, lambda: { src, config, handlerFile }, event }, (err) => {
               if (err) {
                 reject(err)
