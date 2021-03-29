@@ -245,6 +245,7 @@
           "executor": "@nrwl/workspace:run-commands",
           "options": {
             "commands": [
+              "../../node_modules/.bin/arc hydrate",
               "../../node_modules/.bin/arc sandbox"
             ],
             "cwd": "apps/backend"

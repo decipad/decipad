@@ -1,11 +1,7 @@
 const arc = require('@architect/functions')
+const handle = require('@architect/shared/handle')
 
-exports.handler = async (req) => {
-  console.log(req)
+exports.handler = handle(async (req) => {
   const tables = await arc.tables()
-  const value = await tables.test.get({ key: req.pathParameters.id })
-  if (!value) return {
-    status: 404
-  }
-  return value.value
-}
+  return tables.test.get({ key: req.pathParameters.id })
+})

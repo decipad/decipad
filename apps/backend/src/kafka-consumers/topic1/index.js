@@ -1,7 +1,7 @@
 const arc = require('@architect/functions')
+const handle = require('@architect/shared/handle')
 
-exports.handler = async (event) => {
-  console.log('KAFKA HANDLER EVENT', event)
+exports.handler = handle(async (event) => {
   const tables = await arc.tables()
   for (const record of event.Records) {
     await tables.test.put({
@@ -9,6 +9,4 @@ exports.handler = async (event) => {
       value: record.value
     })
   }
-
-  console.log('test table updated')
-}
+})
