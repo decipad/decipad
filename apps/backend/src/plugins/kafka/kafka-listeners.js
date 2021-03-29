@@ -25,16 +25,15 @@ async function createListeners(topics) {
         const handler = topics[topic]
         assert(handler, `unexpected topic ${topic}`)
         const payload = {
-          records: [{
+          Records: [{
             topic,
             partition,
             key: message.key.toString(),
-            value: message.value,
+            value: message.value.toString(),
             offset: message.offset,
             timestamp: message.timestamp
           }]
         }
-        console.log('HANDLER PAYLOAD:', payload)
         await handler(payload)
       }
     })

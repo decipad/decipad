@@ -21,7 +21,6 @@ function pluginFunctions ({arc, inventory}) {
     }
   })
 
-  console.log('LAMBDAS:', lambdas)
   return lambdas
 }
 
@@ -52,7 +51,8 @@ const sandbox = {
     }).then(async () => {
       if (topics) {
         const config = {
-          runtime: 'nodejs'
+          runtime: 'nodejs',
+          timeout: 30
         }
         const topicsWithHandlersMap = {}
         for (const { topic } of topics) {
@@ -60,7 +60,9 @@ const sandbox = {
           const handlerFile = path.join(src, 'index.js')
           topicsWithHandlersMap[topic] = (event) => {
             return new Promise((resolve, reject) => {
+              console.log(`invoking lambda for topic ${topic}, ${JSON.stringify({ handlerFile, src })} with payload:`, event)
               invokeLambda({ inventory, lambda: { src, config, handlerFile }, event }, (err) => {
+                console.log('INVOKED LAMBDA', err)
                 if (err) {
                   reject(err)
                 } else {
