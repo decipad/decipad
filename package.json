@@ -89,7 +89,7 @@
     ],
     "*.{js,jsx,ts,tsx}": [
       "nx run-many --all --target test",
-      "nx run-many --all --target lint"
+      "eslint --cache"
     ]
   },
   "dependencies": {
