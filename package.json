@@ -87,8 +87,8 @@
       "prettier --write"
     ],
     "*.{js,jsx,ts,tsx}": [
-      "jest --findRelatedTests",
-      "eslint --cache"
+      "nx run-many --all --target test",
+      "nx run-many --all --target lint"
     ]
   },
   "dependencies": {

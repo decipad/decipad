@@ -25,7 +25,7 @@ module.exports = (fn) => {
       return {
         statusCode: okStatusCodeFor(req),
         headers: {
-          'content-type': 'text/json; charset=utf8',
+          'content-type': 'application/json; charset=utf8',
         },
         body: JSON.stringify(result)
       }
