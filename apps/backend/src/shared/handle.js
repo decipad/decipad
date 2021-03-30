@@ -1,13 +1,13 @@
-'use strict'
+'use strict';
 
 module.exports = (fn) => {
   return async (req) => {
     try {
-      const result = await fn(req)
+      const result = await fn(req);
       if (result === null || result === undefined) {
         return {
-          statusCode: 404
-        }
+          statusCode: 404,
+        };
       }
 
       if (typeof result === 'string') {
@@ -15,46 +15,46 @@ module.exports = (fn) => {
           statusCode: okStatusCodeFor(req),
           body: result,
           headers: {
-            'content-type': 'text/html'
-          }
-        }
+            'content-type': 'text/html',
+          },
+        };
       }
       if (isFullReturnObject(result)) {
-        return result
+        return result;
       }
       return {
         statusCode: okStatusCodeFor(req),
         headers: {
-          'content-type': 'application/json; charset=utf8',
+          'content-type': 'application/json; charset=utf-8',
         },
-        body: JSON.stringify(result)
-      }
+        body: JSON.stringify(result),
+      };
     } catch (err) {
-      console.error(err)
+      console.error(err);
       return {
         statusCode: 500,
         json: {
           name: err.name,
           message: err.message,
-          stack:err.stack
-        }
-      }
+          stack: err.stack,
+        },
+      };
     }
-  }
-}
+  };
+};
 
 function isFullReturnObject(result) {
-  return !!result.statusCode || !!result.json
+  return !!result.statusCode || !!result.json;
 }
 
 function okStatusCodeFor(req) {
-  const verb = req.routeKey.split(' ')[0]
+  const verb = req.routeKey.split(' ')[0];
   switch (verb) {
     case 'PUT':
     case 'DELETE':
-      return 202
+      return 202;
     case 'POST':
-      return 201
+      return 201;
   }
-  return 200
+  return 200;
 }
