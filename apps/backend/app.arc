@@ -6,6 +6,17 @@ post /graphql
 post /test
 get /test/:id
 
+get /api/auth/signin
+post /api/auth/signin/:provider
+get /api/auth/callback/:provider
+get /api/auth/signout
+post /api/auth/signout
+get /api/auth/session
+get /api/auth/csrf
+get /api/auth/providers
+get /api/auth/error
+
+
 @tables
 test
   key *String
