@@ -70,6 +70,8 @@ module.exports = function createAuthHandler(tables) {
         return false
       }
 
+      console.log('USER on sign in:', user)
+
       user.accessToken = existingUser.id
       return true
     }
@@ -78,6 +80,7 @@ module.exports = function createAuthHandler(tables) {
   }
 
   callbacks.jwt = async function jwt(token, user) {
+    console.log('token:', { token, user })
     if (user) {
       token = { accessToken: user.id }
     }
@@ -87,6 +90,7 @@ module.exports = function createAuthHandler(tables) {
 
   callbacks.session = async function session(session, token) {
     session.accessToken = token.accessToken
+    console.log('SESSION:', session, token)
     return session
   }
 
