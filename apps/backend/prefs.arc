@@ -1,5 +1,5 @@
 @env
 testing
-  NEXTAUTH_URL http://localhost:3333/api/auth
+  NEXTAUTH_URL http://localhost:4200/api/auth
   GITHUB_CLIENT_ID 724d4d510a5e7301d70d
   GITHUB_CLIENT_SECRET 288ea1dc0c15a556524042cf2691f54faf393c69

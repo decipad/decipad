@@ -22,6 +22,21 @@ test
   key *String
   value String
 
+users
+  id *String
+  name String
+  last_login Number
+  avatar String
+  encrypt true
+
+userprofiles
+  user_id *String
+  github_login String
+
+userkeys
+  id *String
+  user_id String
+
 @shared
 src src/shared
 

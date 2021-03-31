@@ -1,58 +1,7 @@
 'use strict'
 
-const { parse: qsParse } = require('querystring')
-const NextAuth = require('next-auth').default
-const Providers = require('next-auth/providers')
 const { parse: parseCookie} = require('simple-cookie')
-
-module.exports = function createAuthHandler() {
-  const providers = [
-    Providers.GitHub({
-      clientId: process.env.GITHUB_CLIENT_ID,
-      clientSecret: process.env.GITHUB_CLIENT_SECRET
-    })
-  ]
-
-  const callbacks = {}
-
-  callbacks.signIn = async function signIn(user, account, metadata) {
-    if (account.provider === 'github') {
-      const githubUser = {
-        id: metadata.id,
-        login: metadata.login,
-        name: metadata.name,
-        avatar: user.image
-      }
-
-      user.accessToken = await getTokenFromYourAPIServer('github', githubUser)
-      return true
-    }
-
-    return false;
-  }
-
-  callbacks.jwt = async function jwt(token, user) {
-    if (user) {
-      token = { accessToken: user.accessToken }
-    }
-
-    return token
-  }
-
-  callbacks.session = async function session(session, token) {
-    session.accessToken = token.accessToken
-    return session
-  }
-
-  const options = {
-    providers,
-    callbacks
-  }
-
-  const nextAuth = NextAuth(options)
-
-  return adaptReqRes(nextAuth)
-}
+const { parse: qsParse } = require('querystring')
 
 function adaptReqRes(handle) {
   return async function respondWithAuth(req) {
@@ -165,10 +114,11 @@ function parseCookies(cookies = []) {
 }
 
 function base64Decode(str) {
-  const ret = Buffer.from(str, 'base64').toString()
-  return ret
+  return Buffer.from(str, 'base64').toString()
 }
 
 function urlDecode(str) {
   return qsParse(str)
 }
+
+module.exports = adaptReqRes
