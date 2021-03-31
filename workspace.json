@@ -44,7 +44,7 @@
         "typecheck": {
           "executor": "@nrwl/workspace:run-commands",
           "options": {
-            "command": "yarn tsc -p libs/language/tsconfig.json --incremental"
+            "command": "yarn tsc -b libs/language --incremental"
           }
         }
       }
@@ -108,7 +108,7 @@
         "typecheck": {
           "executor": "@nrwl/workspace:run-commands",
           "options": {
-            "command": "yarn tsc -p apps/client/tsconfig.json --incremental"
+            "command": "yarn tsc -b apps/client --incremental"
           }
         }
       }
@@ -142,7 +142,7 @@
         "typecheck": {
           "executor": "@nrwl/workspace:run-commands",
           "options": {
-            "command": "yarn tsc -p apps/client-e2e/tsconfig.json --incremental"
+            "command": "yarn tsc -b apps/client-e2e --incremental"
           }
         }
       }
@@ -173,7 +173,7 @@
         "typecheck": {
           "executor": "@nrwl/workspace:run-commands",
           "options": {
-            "command": "yarn tsc -p libs/ui/tsconfig.json --incremental"
+            "command": "yarn tsc -b libs/ui --incremental"
           }
         }
       }
@@ -204,7 +204,7 @@
         "typecheck": {
           "executor": "@nrwl/workspace:run-commands",
           "options": {
-            "command": "yarn tsc -p libs/editor/tsconfig.json --incremental"
+            "command": "yarn tsc -b libs/editor --incremental"
           }
         }
       }

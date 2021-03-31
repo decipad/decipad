@@ -1,17 +1,15 @@
-import { functors } from '../builtins';
+import { builtins } from '../builtins';
 import {
   FunctionType,
   InferError,
-  Type,
   TableType,
+  Type,
   TypeName,
   typeNames,
 } from '../type';
 import { getDefined, getIdentifierString, getOfType } from '../utils';
 import { Context, makeContext } from './context';
-import { unifyColumnSizes, findBadColumn } from './table';
-
-export { makeContext, Type, FunctionType, typeNames, TypeName, InferError };
+import { findBadColumn, unifyColumnSizes } from './table';
 
 /*
 Walk depth-first into an expanded AST.Expression, collecting the type of things beneath and checking it against the current iteration's constraints.
@@ -42,7 +40,25 @@ export const inferExpression = (ctx: Context, expr: AST.Expression): Type => {
         throw new Error('panic: Unknown literal type ' + exprType);
       }
 
-      return new Type(exprType).withUnit(expr.args[2]);
+      return Type.build({ type: exprType, unit: expr.args[2] });
+    }
+    case 'range': {
+      const [start, end] = expr.args.map((expr) => inferExpression(ctx, expr));
+
+      const rangeFunctor = (start: Type, end: Type) => {
+        return Type.combine(
+          start.hasType('number', 'string').isNotRange(),
+          end.hasType('number', 'string').isNotRange(),
+          start.sameAs(end),
+          Type.build({
+            type: start.possibleTypes[0 /* TODO */],
+            unit: start.unit,
+            rangeness: true,
+          })
+        );
+      };
+
+      return Type.runFunctor(expr, rangeFunctor, start, end);
     }
     case 'column': {
       const columnTypes = expr.args[0].map((a) => inferExpression(ctx, a));
@@ -51,15 +67,21 @@ export const inferExpression = (ctx: Context, expr: AST.Expression): Type => {
         return Type.Impossible.inNode(expr).withErrorCause(
           new InferError('Columns cannot be empty')
         );
+      } else {
+        const columnFunctor = (...columnTypes: Type[]) => {
+          const [firstCell] = columnTypes;
+
+          const type = Type.build({
+            columnSize: columnTypes.length,
+            unit: firstCell.unit,
+            type: firstCell.possibleTypes[/*TODO*/ 0],
+          });
+
+          return columnTypes.reduce((a, b) => a.sameAs(b), type);
+        };
+
+        return Type.runFunctor(expr, columnFunctor, ...columnTypes);
       }
-
-      const columnFunctor = (...columnTypes: Type[]) => {
-        const type = new Type().isColumn(columnTypes.length);
-
-        return columnTypes.reduce((a, b) => a.sameAs(b), type);
-      };
-
-      return Type.runFunctor(expr, columnFunctor, ...columnTypes);
     }
     case 'function-call': {
       const fName = getIdentifierString(expr.args[0]);
@@ -84,12 +106,23 @@ export const inferExpression = (ctx: Context, expr: AST.Expression): Type => {
 
         return functionType.returns;
       } else {
-        const functor: (...ts: Type[]) => Type = getDefined(
-          (functors as any)[givenArguments.length][fName],
-          'panic: unknown builtin function ' + fName
-        );
+        const builtin = builtins[fName];
 
-        return Type.runFunctor(expr, functor, ...givenArguments);
+        if (builtin != null) {
+          if (givenArguments.length !== builtin.argCount) {
+            return Type.Impossible.inNode(expr).withErrorCause(
+              new InferError(
+                `${fName} expects ${builtin.argCount} parameters and was given ${givenArguments.length}`
+              )
+            );
+          }
+
+          return Type.runFunctor(expr, builtin.functor, ...givenArguments);
+        }
+
+        return Type.Impossible.inNode(expr).withErrorCause(
+          new InferError(`Unknown function: ${fName}`)
+        );
       }
     }
   }

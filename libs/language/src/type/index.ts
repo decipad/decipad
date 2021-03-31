@@ -1,4 +1,4 @@
-import { produce, immerable } from 'immer';
+import { immerable, produce } from 'immer';
 import { InferError } from './InferError';
 
 export { InferError };
@@ -118,21 +118,63 @@ const combineUnits = (
   return normalizeUnits(outputUnits);
 };
 
+// decorates methods that propagate errors found in `this` or any argument.
+const propagate = (_: Type, _methodName: string, desc: PropertyDescriptor) => {
+  const method = desc.value;
+
+  desc.value = function (this: Type, ...args: any[]) {
+    const errored = [this, ...args].find(
+      (a) => a instanceof Type && a.errorCause != null
+    );
+
+    return errored ?? method.call(this, ...args);
+  };
+};
+
+interface ExtendArgs {
+  type?: string | string[];
+  unit?: AST.Unit[] | null;
+  columnSize?: number | null;
+  rangeness?: boolean;
+}
+
 export class Type {
   [immerable] = true;
 
-  static Number = new Type('number');
-  static String = new Type('string');
-  static Boolean = new Type('boolean');
-  static Impossible = produce(new Type('number'), (impossibleType) => {
-    impossibleType.possibleTypes = [];
-  });
-
+  static Number: Type;
+  static String: Type;
+  static Boolean: Type;
+  static Impossible: Type;
   possibleTypes = typeNames;
   unit: AST.Unit[] | null = null;
   node: AST.Node;
   errorCause: InferError | null = null;
   columnSize: number | null = null;
+  rangeness = false;
+
+  static extend(base: Type, { type, unit, columnSize, rangeness }: ExtendArgs) {
+    return produce(base, (t) => {
+      if (type !== undefined) {
+        t.possibleTypes = Array.isArray(type) ? type : [type];
+      }
+
+      if (unit !== undefined) {
+        t.unit = unit;
+      }
+
+      if (columnSize !== undefined) {
+        t.columnSize = columnSize;
+      }
+
+      if (rangeness !== undefined) {
+        t.rangeness = rangeness;
+      }
+    });
+  }
+
+  static build(extendArgs: ExtendArgs) {
+    return Type.extend(new Type(), extendArgs);
+  }
 
   constructor(...possibleTypes: TypeName[]) {
     if (possibleTypes.length > 0) {
@@ -140,7 +182,15 @@ export class Type {
     }
   }
 
-  toString() {
+  toString(): string {
+    if (this.rangeness === true) {
+      const withoutRange = produce(this, (type) => {
+        type.rangeness = false;
+      });
+
+      return 'range of ' + withoutRange.toString();
+    }
+
     if (this.unit != null && this.unit.length > 0) {
       return stringifyUnits(this.unit);
     }
@@ -185,12 +235,15 @@ export class Type {
     });
   }
 
+  @propagate
   hasType(...typeNames: TypeName[]): Type {
-    if (this.errorCause != null) return this;
-
     const intersection = intersect(this.possibleTypes, typeNames);
 
-    if (intersection.length === 0) {
+    if (intersection.length > 0) {
+      return produce(this, (newType) => {
+        newType.possibleTypes = intersection;
+      });
+    } else {
       return this.withErrorCause(
         new InferError(
           'Mismatched types: ' +
@@ -200,17 +253,13 @@ export class Type {
         )
       );
     }
-
-    return produce(this, (newType) => {
-      newType.possibleTypes = intersection;
-    });
   }
 
+  @propagate
   isColumn(size: number) {
-    const incompatibleSizes =
-      this.columnSize != null && this.columnSize !== size;
-
-    if (incompatibleSizes) {
+    if (this.columnSize === size) {
+      return this;
+    } else {
       return this.withErrorCause(
         new InferError(
           `Incompatible column sizes: ${String(this.columnSize)} and ${String(
@@ -218,90 +267,114 @@ export class Type {
           )}`
         )
       );
-    } else {
-      return produce(this, (newType) => {
-        newType.columnSize = size;
-      });
     }
   }
 
+  @propagate
   isNotColumn() {
-    if (this.columnSize != null) {
-      return this.withErrorCause(new InferError('Unexpected column'));
-    } else {
+    if (this.columnSize == null) {
       return this;
+    } else {
+      return this.withErrorCause(new InferError('Unexpected column'));
     }
   }
 
-  sameColumnSizeAs(other: Type) {
-    if (this.columnSize === other.columnSize) {
+  @propagate
+  withColumnSize(columnSize: number | null) {
+    if (this.columnSize === columnSize) {
       return this;
-    } else if ((this.columnSize == null) !== (other.columnSize == null)) {
+    } else if ((this.columnSize == null) !== (columnSize == null)) {
       // Only one is an column
       return produce(this, (newType) => {
-        newType.columnSize = this.columnSize ?? other.columnSize;
+        newType.columnSize = this.columnSize ?? columnSize;
       });
     } else {
       return this.withErrorCause(
         new InferError(
           `Incompatible column sizes: ${String(this.columnSize)} and ${String(
-            other.columnSize
+            columnSize
           )}`
         )
       );
     }
   }
 
-  sameAs(other: Type): Type {
-    if (this.errorCause != null) return this;
-    if (other.errorCause != null) return other;
-
-    return this.hasType(...other.possibleTypes).sameColumnSizeAs(other);
+  @propagate
+  sameColumnSizeAs(other: Type) {
+    return this.withColumnSize(other.columnSize);
   }
 
-  withUnit(unit: AST.Unit[] | null) {
-    if (this.errorCause != null) return this;
-
-    if (this.unit == null || unit == null) {
-      return produce(this, (newType) => {
-        newType.unit = unit;
-      });
-    } else {
-      if (!matchUnitColumns(this.unit, unit)) {
-        return this.withErrorCause(
-          new InferError(
-            'Mismatched units: ' +
-              stringifyUnits(this.unit) +
-              ' and ' +
-              stringifyUnits(unit)
-          )
-        );
-      }
-
+  @propagate
+  isRange() {
+    if (this.rangeness === true) {
       return this;
+    } else {
+      return this.withErrorCause(new InferError('Expected range'));
     }
   }
 
-  multiplyUnit(withUnits: AST.Unit[] | null) {
-    if (this.errorCause != null) return this;
+  @propagate
+  isNotRange() {
+    if (this.rangeness === false) {
+      return this;
+    } else {
+      return this.withErrorCause(new InferError('Unexpected range'));
+    }
+  }
 
+  @propagate
+  sameRangenessAs(other: Type): Type {
+    if (this.rangeness === other.rangeness) {
+      return this;
+    } else {
+      const errorMessage = this.rangeness
+        ? 'Expected range'
+        : 'Unexpected range';
+
+      return this.withErrorCause(new InferError(errorMessage));
+    }
+  }
+
+  @propagate
+  sameAs(other: Type): Type {
+    return this.hasType(...other.possibleTypes)
+      .sameColumnSizeAs(other)
+      .sameRangenessAs(other);
+  }
+
+  @propagate
+  withUnit(unit: AST.Unit[] | null) {
+    if (matchUnitColumns(this.unit ?? [], unit ?? [])) {
+      return this;
+    } else {
+      return this.withErrorCause(
+        new InferError(
+          'Mismatched units: ' +
+            stringifyUnits(this.unit ?? []) +
+            ' and ' +
+            stringifyUnits(unit ?? [])
+        )
+      );
+    }
+  }
+
+  @propagate
+  multiplyUnit(withUnits: AST.Unit[] | null) {
     return produce(this, (newType) => {
       newType.unit = combineUnits(this.unit, withUnits);
     });
   }
 
+  @propagate
   divideUnit(withUnit: AST.Unit[] | null) {
-    if (this.errorCause != null) return this;
-
     const theirUnits =
       withUnit == null ? null : withUnit.map((u) => inverseExponent(u));
 
     return this.multiplyUnit(theirUnits);
   }
 
+  @propagate
   withErrorCause(error: InferError) {
-    if (this.errorCause != null) return this;
-
     return produce(this, (newType) => {
       newType.possibleTypes = [];
       newType.unit = null;
@@ -309,6 +382,13 @@ export class Type {
     });
   }
 }
+
+Type.Number = new Type('number');
+Type.String = new Type('string');
+Type.Boolean = new Type('boolean');
+Type.Impossible = produce(new Type('number'), (impossibleType) => {
+  impossibleType.possibleTypes = [];
+});
 
 export class TableType {
   [immerable] = true;

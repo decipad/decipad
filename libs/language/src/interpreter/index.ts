@@ -1,13 +1,11 @@
-import { getTensorForTargets } from './getTensor';
-import { materializeMultiple } from './materialize';
+import { evaluateTargets } from './evaluate';
 import { n } from '../utils';
 
-// calls getTensorForTargets to get a nice tensor, gets its data and disposes it.
 export const run = async (
   program: AST.Block[],
   desiredTargets: Array<string | number | [number, number]>
 ): Promise<Interpreter.Result> =>
-  materializeMultiple(getTensorForTargets(program, desiredTargets));
+  evaluateTargets(program, desiredTargets).map((v) => v.getData());
 
 export const runOne = async (statement: AST.Statement) => {
   const [result] = await run([n('block', statement)], [0]);

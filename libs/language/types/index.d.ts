@@ -81,6 +81,15 @@ declare namespace AST {
   interface Literal {
     type: 'literal';
     args: [...LitArgs, unit: Unit[] | null];
+    type?: Type; // TODO
+    start: Pos;
+    end: Pos;
+  }
+
+  // Range expression
+  interface Range {
+    type: 'range';
+    args: [start: Expression, end: Expression];
     start: Pos;
     end: Pos;
   }
@@ -156,7 +165,7 @@ declare namespace AST {
     end: Pos;
   }
 
-  type Expression = FunctionCall | Ref | Literal | Column;
+  type Expression = FunctionCall | Ref | Literal | Column | Range;
   type Statement = FunctionDefinition | Assign | TableDefinition | Expression;
 
   type Lists = FunctionArgumentNames | ArgList | TableColumns;
@@ -173,6 +182,7 @@ declare namespace AST {
     literal: Literal;
     'argument-list': ArgList;
     'function-call': FunctionCall;
+    range: Range;
     column: Column;
     'table-columns': TableColumns;
     'table-definition': TableDefinition;
@@ -184,7 +194,11 @@ declare namespace AST {
 }
 
 declare namespace Interpreter {
-  type OneResult = number | number[] | Map<string, number>;
+  type ResultScalar = number | boolean;
+  type ResultColumn = ResultScalar[];
+  type ResultTable = Map<string, ResultColumn>;
+
+  type OneResult = ResultScalar | ResultColumn | ResultTable;
   type Result = OneResult[];
 }
 
