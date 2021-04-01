@@ -27,6 +27,7 @@ users
   name String
   last_login Number
   avatar String
+  email String
   encrypt true
 
 userprofiles

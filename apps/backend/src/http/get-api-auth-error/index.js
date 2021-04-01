@@ -47,7 +47,7 @@ exports.handler = async function http (req) {
   <div class="margin-left-8">
     <h1>Error while authenticating:</h1>
     <pre>${req.queryStringParameters.error}</pre>
-    <p><a href="/api/auth/signin">Go back</a></p>
+    <p><a href="/">Go back</a></p>
   </div>
 </body>
 </html>

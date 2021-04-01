@@ -5,8 +5,9 @@ const NextAuth = require('next-auth').default
 const Providers = require('next-auth/providers')
 const { nanoid } = require('nanoid')
 const adaptReqRes = require('./adapt-req-res')
+const createDbAdapter = require('./db-adapter')
 
-module.exports = function createAuthHandler(tables) {
+module.exports = function createAuthHandler() {
   const providers = [
     Providers.GitHub({
       clientId: process.env.GITHUB_CLIENT_ID,
@@ -17,62 +18,60 @@ module.exports = function createAuthHandler(tables) {
   const callbacks = {}
 
   callbacks.signIn = async function signIn(user, account, metadata) {
+    // Deny access to users that are not yet registered
     if (account.provider === 'github' && metadata && metadata.id) {
       const githubUser = {
         id: metadata.id,
         login: metadata.login,
         name: metadata.name,
-        avatar: user.image
+        avatar: metadata.avatar_url,
+        email: metadata.email
       }
-
-      console.log({githubUser})
 
       let existingUser
       const tables = await arc.tables()
       const userKeyId = `${account.provider}:${githubUser.id}`
       const userKey = await tables.userkeys.get({ id: userKeyId })
 
-      if (!userKey) {
+      if (userKey) {
+        existingUser = await tables.users.get({ id: userKey.user_id })
+      }
+      if (!existingUser) {
+        // If the user does not exist, we just create a new one.
+        // In the future, we might want to redirect the user
+        // to a registration page by defining next-auth options.pages.newUser.
+
         const newUser = {
           id: nanoid(),
           name: githubUser.name,
+          last_login: Date.now(),
           avatar: githubUser.avatar,
-          last_login: Date.now()
+          email: githubUser.email
         }
+
         await tables.users.put(newUser)
 
         const newUserKey = {
-          id: userKeyId,
+          id: `${account.provider}:${githubUser.id}`,
           user_id: newUser.id
         }
 
         await tables.userkeys.put(newUserKey)
 
-        const newUserProfile = {
-          user_id: newUser.id,
-          github_login: githubUser.login,
-        }
+        if (githubUser.email) {
+          const newEmailUserKey = {
+            id: `${githubUser.email}:${githubUser.email}`,
+            user_id: newUser.id
+          }
 
-        await tables.userprofiles.put
+          await tables.userkeys.put(newEmailUserKey)
+        }
 
         existingUser = newUser
-      } else {
-        console.log('HAS USER key', userKey)
-        try {
-          existingUser = await tables.users.get({ id: userKey.user_id })
-        } catch (err) {
-          console.log(err)
-          throw err
-        }
-
       }
-      if (!existingUser) {
-        return false
-      }
-
-      console.log('USER on sign in:', user)
 
       user.accessToken = existingUser.id
+
       return true
     }
 
@@ -80,7 +79,6 @@ module.exports = function createAuthHandler(tables) {
   }
 
   callbacks.jwt = async function jwt(token, user) {
-    console.log('token:', { token, user })
     if (user) {
       token = { accessToken: user.id }
     }
@@ -90,13 +88,29 @@ module.exports = function createAuthHandler(tables) {
 
   callbacks.session = async function session(session, token) {
     session.accessToken = token.accessToken
-    console.log('SESSION:', session, token)
+    const tables = await arc.tables()
+    const user = await tables.users.get({ id:token.accessToken })
+
+    if (user) {
+      Object.assign(session.user, {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        image: user.avatar
+      })
+    }
+
     return session
   }
 
   const options = {
+    session: {
+      jwt: true,
+      secret: process.env.JWT_SECRET
+    },
     providers,
-    callbacks
+    callbacks,
+    adapter: createDbAdapter()
   }
 
   const nextAuth = NextAuth(options)

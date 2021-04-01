@@ -1,34 +1,56 @@
-function createAdapter (config, options = {}) {
+'use strict'
+
+const arc = require('@architect/functions')
+
+function createAdapter () {
   async function getAdapter (appOptions) {
 
+    const tables = await arc.tables()
+
     async function createUser (profile) {
+      console.log('ADAPTER: createUser:', profile)
       return null
     }
 
-    async function getUser (id) {
-      return null
+    function getUser (id) {
+      console.log('ADAPTER: getUser:', id)
+      return tables.users.get({ id })
     }
 
     async function getUserByEmail (email) {
-      return null
+      console.log('ADAPTER: getUserByEmail:', email)
+      const id = `email:${email}`
+      const key = await tables.userkeys.get({ id })
+      let user
+      if (key) {
+        user = await tables.users.get({ id: key.user_id })
+      }
+
+      return user
     }
 
     async function getUserByProviderAccountId (
       providerId,
       providerAccountId
     ) {
-      return null
+      console.log('ADAPTER: getUserByProviderAccountId:', { providerId, providerAccountId })
+      const userkey = await tables.userkeys.get({ id: `${providerId}:${providerAccountId}` })
+      let user
+      if (userkey) {
+        user = await tables.users.get({ id: userkey.user_id })
+      }
+
+      return user
     }
 
-    async function getUserByCredentials (credentials) {
-      return null
-    }
 
     async function updateUser (user) {
+      console.log('ADAPTER: updateUser:', user)
       return null
     }
 
     async function deleteUser (userId) {
+      console.log('ADAPTER: deleteUser:', userId)
       return null
     }
 
@@ -52,70 +74,83 @@ function createAdapter (config, options = {}) {
       return null
     }
 
-    async function createSession (user) {
-      return null
-    }
 
-    async function getSession (sessionToken) {
-      return null
-    }
+    /* Only for username / password */
 
-    async function updateSession (
-      session,
-      force
-    ) {
-      return null
-    }
+    // async function getUserByCredentials (credentials) {
+    //   return null
+    // }
 
-    async function deleteSession (sessionToken) {
-      return null
-    }
 
-    async function createVerificationRequest (
-      identifier,
-      url,
-      token,
-      secret,
-      provider
-    ) {
-      return null
-    }
+    /* for when not using JWTs */
 
-    async function getVerificationRequest (
-      identifier,
-      token,
-      secret,
-      provider
-    ) {
-      return null
-    }
+    // async function createSession (user) {
+    //   return null
+    // }
 
-    async function deleteVerificationRequest (
-      identifier,
-      token,
-      secret,
-      provider
-    ) {
-      return null
-    }
+    // async function getSession (sessionToken) {
+    //   return null
+    // }
+
+    // async function updateSession (
+    //   session,
+    //   force
+    // ) {
+    //   return null
+    // }
+
+    // async function deleteSession (sessionToken) {
+    //   return null
+    // }
+
+
+    /* e-mail / passwordless verification request  */
+
+    // async function createVerificationRequest (
+    //   identifier,
+    //   url,
+    //   token,
+    //   secret,
+    //   provider
+    // ) {
+    //   return null
+    // }
+
+    // async function getVerificationRequest (
+    //   identifier,
+    //   token,
+    //   secret,
+    //   provider
+    // ) {
+    //   return null
+    // }
+
+    // async function deleteVerificationRequest (
+    //   identifier,
+    //   token,
+    //   secret,
+    //   provider
+    // ) {
+    //   return null
+    // }
 
     return {
       createUser,
       getUser,
       getUserByEmail,
       getUserByProviderAccountId,
-      getUserByCredentials,
+      // getUserByCredentials,
       updateUser,
       deleteUser,
       linkAccount,
       unlinkAccount,
-      createSession,
-      getSession,
-      updateSession,
-      deleteSession,
-      createVerificationRequest,
-      getVerificationRequest,
-      deleteVerificationRequest
+      // createSession,
+      // getSession,
+      // updateSession,
+      // deleteSession,
+      // createVerificationRequest,
+      // getVerificationRequest,
+      // deleteVerificationRequest
     }
   }
 
