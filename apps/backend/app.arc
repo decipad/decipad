@@ -2,9 +2,11 @@
 decipad-backend
 
 @http
-post /graphql
 post /test
 get /test/:id
+
+get /graphql
+post /graphql
 
 get /api/auth/signin
 post /api/auth/signin/:provider

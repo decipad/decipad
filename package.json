@@ -105,6 +105,7 @@
     "@tensorflow/tfjs-backend-cpu": "^3.3.0",
     "@tensorflow/tfjs-core": "^3.3.0",
     "@udecode/slate-plugins": "^0.75.2",
+    "apollo-server-lambda": "^2.22.2",
     "automerge": "^0.14.2",
     "aws-sdk": "^2.712.0",
     "core-js": "^3.6.5",
