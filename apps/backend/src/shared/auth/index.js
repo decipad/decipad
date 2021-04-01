@@ -6,6 +6,7 @@ const Providers = require('next-auth/providers')
 const { nanoid } = require('nanoid')
 const adaptReqRes = require('./adapt-req-res')
 const createDbAdapter = require('./db-adapter')
+const jwt = require('./jwt')
 
 module.exports = function createAuthHandler() {
   const providers = [
@@ -110,6 +111,7 @@ module.exports = function createAuthHandler() {
     },
     providers,
     callbacks,
+    jwt,
     adapter: createDbAdapter()
   }
 

@@ -77,80 +77,80 @@ function createAdapter () {
 
     /* Only for username / password */
 
-    // async function getUserByCredentials (credentials) {
-    //   return null
-    // }
+    async function getUserByCredentials (credentials) {
+      return null
+    }
 
 
     /* for when not using JWTs */
 
-    // async function createSession (user) {
-    //   return null
-    // }
+    async function createSession (user) {
+      return null
+    }
 
-    // async function getSession (sessionToken) {
-    //   return null
-    // }
+    async function getSession (sessionToken) {
+      return null
+    }
 
-    // async function updateSession (
-    //   session,
-    //   force
-    // ) {
-    //   return null
-    // }
+    async function updateSession (
+      session,
+      force
+    ) {
+      return null
+    }
 
-    // async function deleteSession (sessionToken) {
-    //   return null
-    // }
+    async function deleteSession (sessionToken) {
+      return null
+    }
 
 
     /* e-mail / passwordless verification request  */
 
-    // async function createVerificationRequest (
-    //   identifier,
-    //   url,
-    //   token,
-    //   secret,
-    //   provider
-    // ) {
-    //   return null
-    // }
+    async function createVerificationRequest (
+      identifier,
+      url,
+      token,
+      secret,
+      provider
+    ) {
+      return null
+    }
 
-    // async function getVerificationRequest (
-    //   identifier,
-    //   token,
-    //   secret,
-    //   provider
-    // ) {
-    //   return null
-    // }
+    async function getVerificationRequest (
+      identifier,
+      token,
+      secret,
+      provider
+    ) {
+      return null
+    }
 
-    // async function deleteVerificationRequest (
-    //   identifier,
-    //   token,
-    //   secret,
-    //   provider
-    // ) {
-    //   return null
-    // }
+    async function deleteVerificationRequest (
+      identifier,
+      token,
+      secret,
+      provider
+    ) {
+      return null
+    }
 
     return {
       createUser,
       getUser,
       getUserByEmail,
       getUserByProviderAccountId,
-      // getUserByCredentials,
+      getUserByCredentials,
       updateUser,
       deleteUser,
       linkAccount,
       unlinkAccount,
-      // createSession,
-      // getSession,
-      // updateSession,
-      // deleteSession,
-      // createVerificationRequest,
-      // getVerificationRequest,
-      // deleteVerificationRequest
+      createSession,
+      getSession,
+      updateSession,
+      deleteSession,
+      createVerificationRequest,
+      getVerificationRequest,
+      deleteVerificationRequest
     }
   }
 

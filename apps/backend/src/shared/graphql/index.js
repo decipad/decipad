@@ -1,20 +1,12 @@
-let arc = require('@architect/functions');
-let { ApolloServer, gql } = require('apollo-server-lambda');
+const arc = require('@architect/functions');
+const { ApolloServer, gql } = require('apollo-server-lambda');
+const typeDefs = require('./typedefs')
+const resolvers = require('./resolvers')
+const context = require('./context')
+const playground = require('./playground')
 
-let typeDefs = gql`
-  type Query {
-    hello: String
-  }
-`;
-
-let resolvers = {
-  Query: {
-    hello: () => 'Hello world!',
-  },
-};
-
-let server = new ApolloServer({ typeDefs, resolvers });
-let handler = server.createHandler();
+const server = new ApolloServer({ typeDefs, resolvers, context, playground });
+const handler = server.createHandler();
 
 function createHandler() {
   return (event, context, callback) => {
