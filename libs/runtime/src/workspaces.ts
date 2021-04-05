@@ -23,8 +23,18 @@ class Workspaces {
     await this.replica.flush()
   }
 
-  async remove (workspaceId: string): Promise<void> {
-    console.log('remove workspace with id', workspaceId)
+  remove (workspaceId: string): Promise<void> {
+    return new Promise((resolve, reject) => {
+      this.replica.mutate((workspaces: Workspace[]) => {
+        const index = workspaces.findIndex((workspace) => workspace.id === workspaceId)
+        if (index < 0) {
+          return reject(new Error(`workspace with id ${workspaceId} not found`))
+        }
+        workspaces.splice(index, 1)
+      })
+
+      this.replica.flush().then(resolve).catch(reject)
+    })
   }
 
   stop() {

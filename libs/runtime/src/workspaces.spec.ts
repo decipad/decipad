@@ -98,7 +98,33 @@ describe('workspaces', () => {
     deci.stop()
   })
 
-  test('can remove a workspace', () => {
+  test('can remove a workspace', async () => {
+    const deci = new DeciRuntime(nanoid())
+    const workspaces = deci.workspaces.list()
 
+    const expectedWorkspaceNames = ['Test workspace', 'Test workspace 2']
+    let firstId
+
+    expect.assertions(6)
+
+    workspaces.subscribe((workspaces: Workspace[]) => {
+      console.log(workspaces.length)
+      expect(workspaces).toHaveLength(expectedWorkspaceNames.length)
+      for (const i in workspaces) {
+        const workspace = workspaces[i]
+        expect(workspace.name).toBe(expectedWorkspaceNames[i])
+        if (!firstId) {
+          firstId = workspace.id
+        }
+      }
+    })
+
+    console.log('B')
+    expect(firstId).toBeDefined()
+
+    expectedWorkspaceNames.shift()
+    await deci.workspaces.remove(firstId)
+
+    deci.stop()
   })
 })
