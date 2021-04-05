@@ -13,7 +13,7 @@ describe('workspaces', () => {
   })
 
   test('can subscribe and create a workspace', async (done) => {
-    const deci = new DeciRuntime(nanoid())
+    const deci = new DeciRuntime('TEST_ACTOR_ID')
     const workspaces = deci.workspaces.list()
     const expectedWorkspaces: Workspace[] = []
 
@@ -50,7 +50,7 @@ describe('workspaces', () => {
   })
 
   test('can resubscribe and recreate the workspaces', (done) => {
-    const deci = new DeciRuntime(nanoid())
+    const deci = new DeciRuntime('TEST_ACTOR_ID')
     const workspaces = deci.workspaces.list()
 
     workspaces.subscribe((workspaces: Workspace[]) => {
@@ -63,7 +63,7 @@ describe('workspaces', () => {
   })
 
   test('can create another workspace', async () => {
-    const deci = new DeciRuntime(nanoid())
+    const deci = new DeciRuntime('TEST_ACTOR_ID')
     const workspaces = deci.workspaces.list()
 
     expect.assertions(5)
@@ -99,7 +99,7 @@ describe('workspaces', () => {
   })
 
   test('can remove a workspace', async () => {
-    const deci = new DeciRuntime(nanoid())
+    const deci = new DeciRuntime('TEST_ACTOR_ID')
     const workspaces = deci.workspaces.list()
 
     const expectedWorkspaceNames = ['Test workspace', 'Test workspace 2']

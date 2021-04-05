@@ -15,6 +15,13 @@ interface Workspace {
   permissions: Permission[]
 }
 
+interface Folder {
+  id: string
+  parentWorkspaceId: string
+  name: string
+  permissions: Permission[]
+}
+
 type Permission = {
   id: string
   role: RoleId

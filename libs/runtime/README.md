@@ -81,10 +81,18 @@ subscription.unsubscribe()
 ```js
 import { nanoid } from 'nanoid'
 
+const permission: Permission = {
+  id: nanoid(),
+  role: `user:${user.id}`,
+  isOwner: true,
+  canRead: true,
+  canWrite: true
+}
+
 const workspace : Workspace = {
   id: nanoid(),
   name,
-  permissions,
+  permissions: [permission],
   ...
 };
 await deci.workspaces.create(workspace);
@@ -95,6 +103,27 @@ await deci.workspaces.create(workspace);
 ```js
 await deci.workspaces.delete(workspace.id);
 ```
+
+### Folders
+
+#### List folders
+
+```js
+import { Observer, Subscription } from 'rxjs';
+
+const workspaceId = workspace.id
+const folderList : Observable<Folder[]> = deci.folders.listChildrenOf(workspaceId);
+const listObserver = {
+  next: (list: Folder[]) => { console.log('new folder list', list) },
+  error: (err: Error) => { console.error(err) }
+}
+const subscription : Subscription = folderList.subscribe(listObserver);
+
+// ...
+
+subscription.unsubscribe()
+````
+
 
 ## Running unit tests
 
