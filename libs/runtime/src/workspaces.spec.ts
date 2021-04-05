@@ -103,12 +103,11 @@ describe('workspaces', () => {
     const workspaces = deci.workspaces.list()
 
     const expectedWorkspaceNames = ['Test workspace', 'Test workspace 2']
-    let firstId
+    let firstId = ''
 
     expect.assertions(6)
 
     workspaces.subscribe((workspaces: Workspace[]) => {
-      console.log(workspaces.length)
       expect(workspaces).toHaveLength(expectedWorkspaceNames.length)
       for (const i in workspaces) {
         const workspace = workspaces[i]
@@ -119,8 +118,7 @@ describe('workspaces', () => {
       }
     })
 
-    console.log('B')
-    expect(firstId).toBeDefined()
+    expect(firstId).not.toHaveLength(0)
 
     expectedWorkspaceNames.shift()
     await deci.workspaces.remove(firstId)
