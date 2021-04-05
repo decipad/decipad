@@ -49,9 +49,13 @@ deci.stop() // stops all observables / subjects / subscriptions
 
 ### Identify
 
+You need to hook it to your session provider:
+
 ```js
-const user : User = await deci.user()
-````
+const session: Session = ...
+
+deci.setSession(session)
+```
 
 ### Workspaces
 
