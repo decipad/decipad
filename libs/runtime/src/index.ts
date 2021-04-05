@@ -1,6 +1,3 @@
-import { Runtime } from './runtime'
+import { Runtime as DeciRuntime } from './runtime'
 
-// singleton
-const deciRuntime = new Runtime()
-
-export { deciRuntime }
+export { DeciRuntime }

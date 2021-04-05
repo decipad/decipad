@@ -1,16 +1,25 @@
+interface Session {
+  user: User
+}
+
+interface User {
+  id: string
+  name: string
+  email: string
+  avatar: string
+}
+
 interface Workspace {
   id: string
   name: string
-  permissions: Permissions
+  permissions: Permission[]
 }
 
-type Permissions = Permission[]
-
 type Permission = {
-  id: string,
-  role: RoleId,
-  isOwner: boolean,
-  canRead: boolean,
+  id: string
+  role: RoleId
+  isOwner: boolean
+  canRead: boolean
   canWrite: boolean
 }
 

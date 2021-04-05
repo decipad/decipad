@@ -1,11 +1,60 @@
-import { deciRuntime } from './'
+import { nanoid } from 'nanoid'
+import { DeciRuntime } from './'
 
 describe('workspaces', () => {
-  test('can subscribe and remove subscription', () => {
-    const workspaces = deciRuntime.workspaces.list()
-    const subscription = workspaces.subscribe(() => {
-      throw new Error('should not reach here')
+  test('can subscribe and remove subscription', (done) => {
+    const deci = new DeciRuntime(nanoid())
+    const workspaces = deci.workspaces.list()
+    workspaces.subscribe((workspaces) => {
+      expect(workspaces).toHaveLength(0)
+      deci.stop()
+      done()
     })
-    subscription.unsubscribe()
+  })
+
+  test('can subscribe and create a workspace', async (done) => {
+    const deci = new DeciRuntime(nanoid())
+    const workspaces = deci.workspaces.list()
+    const expectedWorkspaces: Workspace[] = []
+
+    expect.assertions(3)
+
+    workspaces.subscribe((workspaces: Workspace[]) => {
+      expect(workspaces).toHaveLength(expectedWorkspaces.length)
+      if (workspaces.length > 0) {
+        for (let i in expectedWorkspaces) {
+          expect(workspaces[i]).toMatchObject(expectedWorkspaces[i])
+        }
+      }
+    })
+
+    await wait(500)
+
+    const permission = {
+      id: nanoid(),
+      role: `user:user_id`,
+      isOwner: true,
+      canRead: true,
+      canWrite: true
+    }
+
+    const workspace: Workspace = {
+      id: nanoid(),
+      name: 'Test workspace',
+      permissions: [permission]
+    }
+    expectedWorkspaces.push(workspace)
+
+    await deci.workspaces.create(workspace)
+
+    await wait(500)
+    deci.stop()
+    done()
   })
 })
+
+function wait(ms: number) {
+  return new Promise((resolve) => {
+    setTimeout(() => resolve(), ms)
+  })
+}

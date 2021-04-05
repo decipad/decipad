@@ -25,14 +25,26 @@ The user of the runtime should be able to:
 ## Import
 
 ```js
-import { deciRuntime as deci } from '@decipad/runtime';
+import { DeciRuntime } from '@decipad/runtime';
 ```
 
 ## API
 
-`deci` is a singleton.
-
 All values are provided as a subscription, calling the observer provided by the client.
+
+### Create the runtime
+
+```js
+const actorId: string = ...
+const deci = new DeciRuntime(actorId)
+```
+
+
+### Identify
+
+```js
+const user : User = await deci.user()
+````
 
 ### Workspaces
 
