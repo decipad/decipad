@@ -32,15 +32,18 @@ import { DeciRuntime } from '@decipad/runtime';
 
 All values are provided as a subscription, calling the observer provided by the client.
 
-### Create the runtime
+### Runtime lifecycle
 
 ```js
+// Create the runtime
 const actorId: string = ...
 const deci = new DeciRuntime(actorId)
 
 // ...
 
-deci.stop() // stops all observables
+// !IMPORTANT! Stop the runtime when you don't need it more
+
+deci.stop() // stops all observables / subjects / subscriptions
 ```
 
 
