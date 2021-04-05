@@ -28,8 +28,6 @@ describe('workspaces', () => {
       }
     })
 
-    await wait(500)
-
     const permission = {
       id: nanoid(),
       role: `user:user_id`,
@@ -47,7 +45,6 @@ describe('workspaces', () => {
 
     await deci.workspaces.create(workspace)
 
-    await wait(500)
     deci.stop()
     done()
   })
@@ -65,7 +62,7 @@ describe('workspaces', () => {
     deci.stop()
   })
 
-  test('can create another workspace', () => {
+  test('can create another workspace', async () => {
     const deci = new DeciRuntime(nanoid())
     const workspaces = deci.workspaces.list()
 
@@ -96,14 +93,12 @@ describe('workspaces', () => {
 
     expectedWorkspaceNames.push(workspace.name)
 
-    deci.workspaces.create(workspace)
+    await deci.workspaces.create(workspace)
 
     deci.stop()
   })
-})
 
-function wait(ms: number) {
-  return new Promise((resolve) => {
-    setTimeout(() => resolve(), ms)
+  test('can remove a workspace', () => {
+
   })
-}
+})
