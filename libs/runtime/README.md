@@ -37,6 +37,10 @@ All values are provided as a subscription, calling the observer provided by the 
 ```js
 const actorId: string = ...
 const deci = new DeciRuntime(actorId)
+
+// ...
+
+deci.stop() // stops all observables
 ```
 
 

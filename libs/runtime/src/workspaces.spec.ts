@@ -51,6 +51,19 @@ describe('workspaces', () => {
     deci.stop()
     done()
   })
+
+  test('can resubscribe and recreate the workspaces', (done) => {
+    const deci = new DeciRuntime(nanoid())
+    const workspaces = deci.workspaces.list()
+
+    workspaces.subscribe((workspaces: Workspace[]) => {
+      expect(workspaces).toHaveLength(1)
+      expect(workspaces[0].name).toBe('Test workspace')
+      done()
+    })
+
+    deci.stop()
+  })
 })
 
 function wait(ms: number) {
