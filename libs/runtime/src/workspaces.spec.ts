@@ -64,6 +64,42 @@ describe('workspaces', () => {
 
     deci.stop()
   })
+
+  test('can create another workspace', () => {
+    const deci = new DeciRuntime(nanoid())
+    const workspaces = deci.workspaces.list()
+
+    expect.assertions(5)
+
+    const expectedWorkspaceNames = ['Test workspace']
+
+    workspaces.subscribe((workspaces: Workspace[]) => {
+      expect(workspaces).toHaveLength(expectedWorkspaceNames.length)
+      for (const i in workspaces) {
+        expect(workspaces[i].name).toBe(expectedWorkspaceNames[i])
+      }
+    })
+
+    const permission = {
+      id: nanoid(),
+      role: `user:user_id`,
+      isOwner: true,
+      canRead: true,
+      canWrite: true
+    }
+
+    const workspace: Workspace = {
+      id: nanoid(),
+      name: 'Test workspace 2',
+      permissions: [permission]
+    }
+
+    expectedWorkspaceNames.push(workspace.name)
+
+    deci.workspaces.create(workspace)
+
+    deci.stop()
+  })
 })
 
 function wait(ms: number) {
