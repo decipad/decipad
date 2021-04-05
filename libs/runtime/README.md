@@ -124,6 +124,35 @@ const subscription : Subscription = folderList.subscribe(listObserver);
 subscription.unsubscribe()
 ````
 
+#### Create folder
+
+```js
+import { nanoid } from 'nanoid'
+
+const permission: Permission = {
+  id: nanoid(),
+  role: `user:${user.id}`,
+  isOwner: true,
+  canRead: true,
+  canWrite: true
+}
+
+const folder : Folder = {
+  id: nanoid(),
+  parentWorkspaceId: workspace.id,
+  name,
+  permissions: [permission],
+  ...
+};
+await deci.folders.create(folder);
+```
+
+#### Delete folder
+
+```js
+await deci.workspaces.delete(workspace.id, folder.id);
+```
+
 
 ## Running unit tests
 
