@@ -56,7 +56,10 @@ subscription.unsubscribe()
 #### Create workspace
 
 ```js
+import { nanoid } from 'nanoid'
+
 const workspace : Workspace = {
+  id: nanoid(),
   name,
   permissions,
   ...
@@ -67,7 +70,7 @@ await deci.workspaces.create(workspace);
 #### Delete workspace
 
 ```js
-await deci.workspaces.delete(workspace);
+await deci.workspaces.delete(workspace.id);
 ```
 
 ## Running unit tests
