@@ -49,6 +49,37 @@
         }
       }
     },
+    "runtime": {
+      "root": "libs/runtime",
+      "sourceRoot": "libs/runtime/src",
+      "projectType": "library",
+      "targets": {
+        "lint": {
+          "executor": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": [
+              "libs/language/**/*.ts"
+            ]
+          }
+        },
+        "test": {
+          "executor": "@nrwl/jest:jest",
+          "outputs": [
+            "coverage/libs/language"
+          ],
+          "options": {
+            "jestConfig": "libs/runtime/jest.config.js",
+            "passWithNoTests": true
+          }
+        },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": {
+            "command": "yarn tsc -b libs/runtime --incremental"
+          }
+        }
+      }
+    },
     "client": {
       "root": "apps/client",
       "sourceRoot": "apps/client",

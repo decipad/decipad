@@ -1,0 +1,75 @@
+# runtime
+
+Client interface to the runtime.
+
+The user of the runtime should be able to:
+
+* Identify the user
+* Organising: manage workspaces, folders, most recent pads
+* Syncing:
+  * Receiving remote changes
+  * Sending local changes
+* Persistence:
+  * Load a pad
+  * Save a pad
+  * Know if a pad has been fully synced with the back-end
+* Remote presence while editing a pad
+  * Inform the user of the identity of the users editing the pad
+  * Inform the user of other users' cursor positions
+  * Inform the user of other users'
+* Computation
+  * Ask to parse type-check a pad. Get the errors with block and location of each error encountered.
+  * Ask for a given value on a given line in a given block. Get informed about both the type and the result value.
+
+
+## Import
+
+```js
+import { deciRuntime as deci } from '@decipad/runtime';
+```
+
+## API
+
+`deci` is a singleton.
+
+All values are provided as a subscription, calling the observer provided by the client.
+
+### Workspaces
+
+#### List workspaces
+
+```js
+import { Observer, Subscription } from 'rxjs';
+
+const workspaceList : Observable<Workspace[]> = deci.workspaces.list();
+const listObserver = {
+  next: (list: Workspace[]) => { console.log('new list', list) },
+  error: (err: Error) => { console.error(err) }
+}
+const subscription : Subscription = workspaceList.subscribe(listObserver);
+
+// ...
+
+subscription.unsubscribe()
+````
+
+#### Create workspace
+
+```js
+const workspace : Workspace = {
+  name,
+  permissions,
+  ...
+};
+await deci.workspaces.create(workspace);
+````
+
+#### Delete workspace
+
+```js
+await deci.workspaces.delete(workspace);
+```
+
+## Running unit tests
+
+Run `nx test runtime` to execute the unit tests via [Jest](https://jestjs.io).
