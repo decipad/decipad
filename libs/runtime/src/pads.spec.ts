@@ -1,0 +1,119 @@
+import { nanoid } from 'nanoid'
+import { DeciRuntime } from './'
+
+describe('pads', () => {
+  let workspaceId = ''
+  let folderId = ''
+  let padId = ''
+
+  beforeAll(async () => {
+    // Make sure we have no workspaces
+    const deci = new DeciRuntime('TEST_ACTOR_ID')
+    const workspaces = deci.workspaces.list()
+    const subscription = workspaces.subscribe((workspaces) => {
+      expect(workspaces).toHaveLength(0)
+    })
+
+    subscription.unsubscribe()
+
+    workspaceId = nanoid()
+
+    const workspacePermission = {
+      id: nanoid(),
+      role: 'user:user_id',
+      isOwner: true,
+      canRead: true,
+      canWrite: true
+    }
+
+    const newWorkspace = {
+      id: workspaceId,
+      name: 'Workspace for folders',
+      permissions: [workspacePermission]
+    }
+
+    await deci.workspaces.create(newWorkspace)
+
+    deci.stop()
+  })
+
+  beforeAll(async () => {
+    // create a folder
+    const deci = new DeciRuntime('TEST_ACTOR_ID')
+
+    const folderPermission = {
+      id: nanoid(),
+      role: 'user:user_id',
+      isOwner: true,
+      canRead: true,
+      canWrite: true
+    }
+
+    folderId = nanoid()
+
+    const folder = {
+      id: folderId,
+      name: 'Folder 1',
+      parentWorkspaceId: workspaceId,
+      permissions: [folderPermission]
+    }
+
+    await deci.folders.create(folder)
+
+    deci.stop()
+  })
+
+  test('can list pads', (done) => {
+    const deci = new DeciRuntime('TEST_ACTOR_ID')
+
+    const pads = deci.pads.listChildrenOf(workspaceId, folderId)
+    pads.subscribe((pads) => {
+      expect(pads).toHaveLength(0)
+      deci.stop()
+      done()
+    })
+  })
+
+  test('can add a pad', async () => {
+    const deci = new DeciRuntime('TEST_ACTOR_ID')
+
+    padId = nanoid()
+
+    const pad = {
+      id: padId,
+      name: 'Pad 1',
+      workspaceId,
+      folderId,
+      lastUpdatedAt: new Date()
+    }
+
+    await deci.pads.create(pad)
+
+    deci.stop()
+  })
+
+  test('pad is there', (done) => {
+    const deci = new DeciRuntime('TEST_ACTOR_ID')
+
+    const pads = deci.pads.listChildrenOf(workspaceId, folderId)
+    pads.subscribe((pads) => {
+      expect(pads).toHaveLength(1)
+      expect(pads[0].name).toBe('Pad 1')
+      deci.stop()
+      done()
+    })
+  })
+
+  test('can remove pad', async (done) => {
+    const deci = new DeciRuntime('TEST_ACTOR_ID')
+
+    await deci.pads.remove(padId)
+
+    const pads = deci.pads.listChildrenOf(workspaceId, folderId)
+    pads.subscribe((pads) => {
+      expect(pads).toHaveLength(0)
+      deci.stop()
+      done()
+    })
+  })
+})

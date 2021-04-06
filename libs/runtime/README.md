@@ -153,6 +153,52 @@ await deci.folders.create(folder);
 await deci.workspaces.delete(workspace.id, folder.id);
 ```
 
+### Pads
+
+#### List pads
+
+You can list all the pads directly inside a workspace:
+
+```js
+const padList : Observable<Pad[]> = deci.pads.listChildrenOf(workspace.id)
+const padListObserver = {
+  next: (list: Pad[]) => { console.log('new pad list', list) },
+  error: (err: Error) => { console.error(err) }
+}
+const subscription : Subscription = padList.subscribe(padListObserver)
+
+// ...
+
+subscription.unsubscribe()
+```
+
+You can also list a pad inside a folder:
+
+```js
+const padList : Observable<Pad[]> = deci.pads.listChildrenOf(workspace.id, folder.id)
+
+// etc..
+```
+
+#### Create pad
+
+```js
+const pad = {
+  id: nanoid(),
+  name: 'Some name',
+  workspaceId: workspace.id,
+  folderId: folder.id,
+  lastUpdatedAt: new Date()
+}
+
+await deci.pads.create(pad)
+```
+
+#### Remove pad
+
+```js
+await deci.pads.remove(padId)
+```
 
 ## Running unit tests
 

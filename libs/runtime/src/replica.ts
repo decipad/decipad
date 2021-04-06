@@ -1,52 +1,110 @@
 import { Doc } from 'automerge';
 import Automerge from 'automerge';
-import { BehaviorSubject } from 'rxjs';
+import { Observable, Subject, concat } from 'rxjs';
 
-class Replica<T> extends BehaviorSubject<T> {
-  name: string
-  actorId: string
-  doc: Doc<{value: T}>
+function replica<T>(name: string, actorId: string, initialValue: T): Replica<T> {
+  let doc: undefined | Doc<{ value: T }> = undefined
+  let refCount = 0
+  let more = new Subject<T>()
 
-  constructor (name: string, actorId: string, initialValue: T) {
-    super(initialValue)
+  const observable = concat(
+    new Observable<T>((subscriber) => {
+      refCount ++
+      doc = getDoc()
+      subscriber.next(doc.value as T)
+      subscriber.complete()
+    }),
+    more,
+    new Observable((subscriber) => {
+      subscriber.complete()
+      return () => {
+        refCount --
+        if (refCount === 0) {
+          doc = undefined
+        }
+      }
+    }) as Observable<T>
+   )
 
-    this.name = name
-    this.actorId = actorId
-    const str = window.localStorage.getItem(this.key())
-    if (str) {
-      this.doc = Automerge.load(str, this.actorId)
-    } else {
-      this.doc = Automerge.from({ value: initialValue }, this.actorId)
-    }
-
-    this.next(this.doc.value as T)
+  return {
+    mutate,
+    observable,
+    flush,
+    remove,
+    getValue,
+    stop
   }
 
-  mutate(fn: (doc: T) => void): void {
-    if (this.isStopped) {
-      throw new Error('Cannot mutate because stopped')
-    }
-    this.doc = Automerge.change(this.doc, (doc) => {
-      fn(doc.value as T)
+  function mutate(fn: (doc: T) => void | T): void {
+    let ldoc = getDoc()
+    doc = Automerge.change(ldoc, (doc) => {
+      const value = fn(doc.value as T)
+      if (value !== undefined) {
+        doc.value = value
+      }
       return doc
     })
-    this.next(this.doc.value as T)
+    more.next(doc.value as T)
   }
 
-  flush(): Promise<void> {
+  function flush(): Promise<void> {
     return new Promise((resolve) => {
-      window.localStorage.setItem(this.key(), Automerge.save(this.doc))
+      if (!doc) {
+        return resolve()
+      }
+      window.localStorage.setItem(key(), Automerge.save(doc))
       resolve()
     })
   }
 
-  key(): string {
-    return `${this.actorId}:${this.name}`
+  function stop() {
+    more.complete()
   }
 
-  stop() {
-    this.complete()
+  function remove(): Promise<void> {
+    return new Promise((resolve) => {
+      window.localStorage.removeItem(key())
+      more.complete()
+      resolve()
+    })
+  }
+
+  function getValue(): T {
+    return getDoc().value as T
+  }
+
+  function loadDoc() {
+    const str = window.localStorage.getItem(key())
+    if (str) {
+      doc = Automerge.load(str, actorId)
+    } else {
+      doc = Automerge.from({ value: initialValue }, actorId)
+    }
+  }
+
+  function getDoc(): Doc<{ value: T }> {
+    if (doc === undefined) {
+      loadDoc()
+    }
+    if (doc === undefined) {
+      throw new Error('doc should exist')
+    }
+
+    return doc
+  }
+
+  function key(): string {
+    return `${actorId}:${name}`
   }
 }
 
-export { Replica }
+interface Replica<T> {
+  mutate: (fn: (doc: T) => void | T) => void
+  observable: Observable<T>,
+  flush: () => Promise<void>,
+  remove: () => Promise<void>,
+  getValue: () => T,
+  stop: () => void
+}
+
+export { replica, Replica }

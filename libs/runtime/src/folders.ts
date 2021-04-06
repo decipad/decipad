@@ -1,6 +1,6 @@
 import { Observable } from 'rxjs';
 import { Runtime } from './runtime'
-import { Replica } from './replica'
+import { replica, Replica } from './replica'
 
 class Folders {
   runtime: Runtime
@@ -15,7 +15,7 @@ class Folders {
     if (!workspaceId) {
       throw new Error('need a workspace id')
     }
-    return this._replicaForWorkspaceId(workspaceId)
+    return this._replicaForWorkspaceId(workspaceId).observable
   }
 
   async create (folder: Folder): Promise<void> {
@@ -36,7 +36,7 @@ class Folders {
       replica.mutate((folders: Folder[]) => {
         const index = folders.findIndex((folder) => folder.id === folderId)
         if (index < 0) {
-          return reject(new Error(`folder with id ${workspaceId} not found in workspace ${workspaceId}`))
+          return reject(new Error(`folder with id ${folderId} not found in workspace ${workspaceId}`))
         }
         folders.splice(index, 1)
       })
@@ -47,18 +47,18 @@ class Folders {
 
   stop() {
     for(const workspaceId in this.replicas) {
-      this.replicas[workspaceId].stop()
+      delete this.replicas[workspaceId]
     }
   }
 
   _replicaForWorkspaceId(workspaceId: string): Replica<Folder[]> {
-    let replica = this.replicas[workspaceId]
-    if (!replica) {
-      replica = new Replica(`folders:${workspaceId}`, this.runtime.actorId, [] as Folder[])
-      this.replicas[workspaceId] = replica
+    let r = this.replicas[workspaceId]
+    if (!r) {
+      r = replica(`folders:${workspaceId}`, this.runtime.actorId, [] as Folder[])
+      this.replicas[workspaceId] = r
     }
 
-    return replica
+    return r
   }
 }
 
