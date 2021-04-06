@@ -98,6 +98,14 @@ const workspace : Workspace = {
 await deci.workspaces.create(workspace);
 ````
 
+#### Update workspace
+
+You can pass an object with the id and the workspace properties that you want to change:
+
+```js
+await deci.workspaces.update(id, { name: 'new workspace name'})
+```
+
 #### Delete workspace
 
 ```js

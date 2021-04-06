@@ -2,6 +2,7 @@ import { nanoid } from 'nanoid'
 import { DeciRuntime } from './'
 
 describe('workspaces', () => {
+  let workspaceId = ''
   test('can subscribe and remove subscription', (done) => {
     const deci = new DeciRuntime(nanoid())
     const workspaces = deci.workspaces.list()
@@ -85,8 +86,9 @@ describe('workspaces', () => {
       canWrite: true
     }
 
+    workspaceId = nanoid()
     const workspace: Workspace = {
-      id: nanoid(),
+      id: workspaceId,
       name: 'Test workspace 2',
       permissions: [permission]
     }
@@ -124,5 +126,19 @@ describe('workspaces', () => {
     await deci.workspaces.remove(firstId)
 
     deci.stop()
+  })
+
+  test('can update a workspace', async (done) => {
+    const deci = new DeciRuntime('TEST_ACTOR_ID')
+
+    await deci.workspaces.update(workspaceId, { name: 'Changed Test workspace 2' })
+
+    const workspaces = deci.workspaces.list()
+    workspaces.subscribe((workspaces: Workspace[]) => {
+      expect(workspaces).toHaveLength(1)
+      expect(workspaces[0].name).toBe('Changed Test workspace 2')
+      deci.stop()
+      done()
+    })
   })
 })

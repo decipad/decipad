@@ -23,8 +23,15 @@ class Workspaces {
     await this.replica.flush()
   }
 
-  stop() {
-    this.replica.stop()
+  async update (workspaceId: Id, workspace : Partial<Workspace>) {
+    this.replica.mutate((workspaces: Workspace[]) => {
+      const index = workspaces.findIndex((workspace) => workspace.id === workspaceId)
+      if (index < 0) {
+        throw new Error(`workspace with id ${workspaceId} not found`)
+      }
+      Object.assign(workspaces[index], workspace)
+    })
+    await this.replica.flush()
   }
 
   remove (workspaceId: string): Promise<void> {
@@ -39,6 +46,10 @@ class Workspaces {
 
       this.replica.flush().then(resolve).catch(reject)
     })
+  }
+
+  stop() {
+    this.replica.stop()
   }
 }
 
