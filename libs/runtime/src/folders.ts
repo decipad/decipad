@@ -47,6 +47,7 @@ class Folders {
 
   stop() {
     for(const workspaceId in this.replicas) {
+      this.replicas[workspaceId].delete()
       delete this.replicas[workspaceId]
     }
   }
