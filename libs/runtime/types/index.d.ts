@@ -19,7 +19,7 @@ interface Workspace {
 
 interface Folder {
   id: Id
-  parentWorkspaceId: string
+  workspaceId: string
   name: string
   permissions: Permission[]
 }

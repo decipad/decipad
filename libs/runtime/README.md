@@ -100,7 +100,7 @@ await deci.workspaces.create(workspace);
 
 #### Update workspace
 
-You can pass an object with the id and the workspace properties that you want to change:
+You can pass an id of the workspace and an object with the properties that you want to change:
 
 ```js
 await deci.workspaces.update(id, { name: 'new workspace name'})
@@ -147,13 +147,43 @@ const permission: Permission = {
 
 const folder : Folder = {
   id: nanoid(),
-  parentWorkspaceId: workspace.id,
+  workspaceId: workspace.id,
   name,
   permissions: [permission],
   ...
 };
 await deci.folders.create(folder);
 ```
+
+#### Update folder
+
+You can pass an id of the folder and an object with the properties that you want to change:
+
+
+```js
+await deci.folders.update(id, { name: 'new folder name'})
+```
+
+#### Moving a folder
+
+You can move a folder to another workspace while at the same time updating other properties:
+
+```js
+const newFolderProps = {
+  name: 'new folder name',
+  workspaceId: newWorkspaceId
+}
+const newPositionInNewWorkspace = 2 // defaults to 0
+
+await deci.folders.update(oldWorkspaceId, folderId, newFolderProps, newPositionInNewWorkspace)
+```
+
+If the only thing you want is to move a folder without updating any other prop, you can simply:
+
+```js
+await deci.folders.move(sourceWorkspaceId, folderId, targetWorkspaceId, insertAtPos /* default = 0 */)
+````
+
 
 #### Delete folder
 

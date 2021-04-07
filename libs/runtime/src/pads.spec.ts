@@ -54,7 +54,7 @@ describe('pads', () => {
     const folder = {
       id: folderId,
       name: 'Folder 1',
-      parentWorkspaceId: workspaceId,
+      workspaceId: workspaceId,
       permissions: [folderPermission]
     }
 

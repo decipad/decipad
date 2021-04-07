@@ -1,17 +1,18 @@
 import { Observable } from 'rxjs';
 import { Runtime } from './runtime'
 import { replica, Replica } from './replica'
+import { List } from 'automerge'
 
 class Folders {
   runtime: Runtime
-  replicas: Record<string, Replica<Folder[]>>
+  replicas: Map<string, Replica<Folder[]>>
 
   constructor(runtime: Runtime) {
     this.runtime = runtime
-    this.replicas = {}
+    this.replicas = new Map()
   }
 
-  listChildrenOf(workspaceId: string) : Observable<Folder[]> {
+  listChildrenOf(workspaceId: Id) : Observable<Folder[]> {
     if (!workspaceId) {
       throw new Error('need a workspace id')
     }
@@ -19,9 +20,9 @@ class Folders {
   }
 
   async create (folder: Folder): Promise<void> {
-    const workspaceId = folder.parentWorkspaceId
+    const workspaceId = folder.workspaceId
     if (!workspaceId) {
-      throw new Error('folder needs a parentWorkspaceId')
+      throw new Error('folder needs a workspaceId')
     }
     const replica = this._replicaForWorkspaceId(workspaceId)
     replica.mutate((folders: Folder[]) => {
@@ -30,33 +31,89 @@ class Folders {
     await replica.flush()
   }
 
-  remove (workspaceId: string, folderId: string): Promise<void> {
-    return new Promise((resolve, reject) => {
-      const replica = this._replicaForWorkspaceId(workspaceId)
-      replica.mutate((folders: Folder[]) => {
-        const index = folders.findIndex((folder) => folder.id === folderId)
-        if (index < 0) {
-          return reject(new Error(`folder with id ${folderId} not found in workspace ${workspaceId}`))
-        }
+
+
+  async remove (workspaceId: Id, folderId: Id): Promise<void> {
+    const replica = this._replicaForWorkspaceId(workspaceId)
+    replica.mutate((folders: Folder[]) => {
+      const index = folders.findIndex((folder) => folder.id === folderId)
+      if (index < 0) {
+        throw new Error(`folder with id ${folderId} not found in workspace ${workspaceId}`)
+      }
+      folders.splice(index, 1)
+    })
+
+    await replica.flush()
+  }
+
+  async update(workspaceId: Id, folderId: Id, folder: Partial<Folder>, moveToPosition = 0): Promise<void> {
+    const replica = this._replicaForWorkspaceId(workspaceId)
+    let moveFolder: Folder | undefined
+
+    replica.mutate((folders: Folder[]) => {
+      const index = folders.findIndex((folder) => folder.id === folderId)
+      if (index < 0) {
+        throw new Error(`folder with id ${folderId} not found in workspace ${workspaceId}`)
+      }
+      const oldFolder = folders[index]
+      let willMoveFolder = (folder.workspaceId !== undefined && folder.workspaceId !== oldFolder.workspaceId)
+      Object.assign(oldFolder, folder)
+
+      if (willMoveFolder) {
+        moveFolder = oldFolder
         folders.splice(index, 1)
+      }
+    })
+
+    if (moveFolder !== undefined) {
+      const destinationWorkspaceReplica = this._replicaForWorkspaceId(moveFolder.workspaceId)
+      destinationWorkspaceReplica.mutate((folders: List<Folder>) => {
+        folders!.insertAt!(moveToPosition, moveFolder!)
       })
 
-      replica.flush().then(resolve).catch(reject)
+      await destinationWorkspaceReplica.flush()
+    }
+
+    await replica.flush()
+  }
+
+  async move(sourceWorkspaceId: Id, folderId: Id, targetWorkspaceId: Id, insertAtPos = 0) {
+    const originReplica = this._replicaForWorkspaceId(sourceWorkspaceId)
+    let folder: Folder | undefined
+    originReplica.mutate((folders: Folder[]) => {
+      const index = folders.findIndex((folder) => folder.id === folderId)
+      if (index < 0) {
+        throw new Error(`folder with id ${folderId} not found in workspace ${sourceWorkspaceId}`)
+      }
+      folder = folders.splice(index, 1)[0]
     })
+
+    if (folder === undefined) {
+      throw new Error('folder is undefined')
+    }
+
+    folder.workspaceId = targetWorkspaceId
+
+    const targetReplica = this._replicaForWorkspaceId(targetWorkspaceId)
+    targetReplica.mutate((folders: List<Folder>) => {
+      folders!.insertAt!(insertAtPos, folder as Folder)
+    })
+
+    await targetReplica.flush()
+    await originReplica.flush()
   }
 
   stop() {
-    for(const workspaceId in this.replicas) {
-      this.replicas[workspaceId].delete()
-      delete this.replicas[workspaceId]
+    for(const workspaceId in this.replicas.keys()) {
+      this.replicas.delete(workspaceId)
     }
   }
 
-  _replicaForWorkspaceId(workspaceId: string): Replica<Folder[]> {
-    let r = this.replicas[workspaceId]
+  _replicaForWorkspaceId(workspaceId: Id): Replica<Folder[]> {
+    let r = this.replicas.get(workspaceId)
     if (!r) {
       r = replica(`folders:${workspaceId}`, this.runtime.actorId, [] as Folder[])
-      this.replicas[workspaceId] = r
+      this.replicas.set(workspaceId, r)
     }
 
     return r
