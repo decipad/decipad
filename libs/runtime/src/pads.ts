@@ -39,6 +39,17 @@ class Pads {
     await listReplica.flush()
   }
 
+  async update (padId: Id, padProps: Partial<Pad>) {
+    const padReplica = this._replicaForPad(padId)
+    padReplica.mutate((pad: Pad | null) => {
+      if (pad === null) {
+        throw new Error(`Could not find pad with id ${padId}`)
+      }
+      Object.assign(pad, padProps)
+    })
+    await padReplica.flush()
+  }
+
   async remove (padId: Id) {
     const padReplica = this._replicaForPad(padId)
     const pad = padReplica.getValue()
