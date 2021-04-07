@@ -272,19 +272,20 @@ await deci.pads.remove(padId)
 
 ```js
 const editorModel = deci.pads.editor(padId)
-const value = await editor.getValue()
+const value = editorModel.getValue() // put this as initial value of the UI editor
 
-const subscription = editor.slateOps().subscribe((slateOp) => {
+const subscription = editorModel.slateOps().subscribe((slateOp) => {
   // insert into UI editor
 })
+
+// also send slate operations that represent changes of the UI editor:
+uiEditor.on('change', () => editorModel.sendSlateOps(uiEditor.operations))
 
 // ...
 
 subscription.unsubscribe()
 
-// also send slate operations that represent changes of the UI editor:
-uiEditor.on('change', () => editorModel.sendSlateOps(uiEditor.operations))
-
+editorModel.stop() // important to release resources
 ````
 
 ## Running unit tests

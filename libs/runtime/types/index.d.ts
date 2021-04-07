@@ -1,6 +1,7 @@
 declare module Sync {
   import { List, Doc } from 'automerge';
   import { Node } from 'slate';
+  export { Node }
 }
 
 type Id = string
@@ -50,3 +51,8 @@ type RoleId = string
 type SyncPadValue = Sync.List<Sync.Node>
 
 type SyncPadDoc = Sync.Doc<{ children: SyncValue }>
+
+interface ExtendedSlateOperation {
+  type: string;
+  isRemote: boolean;
+}

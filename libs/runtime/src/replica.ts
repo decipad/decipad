@@ -9,7 +9,7 @@ function replica<T>(name: string, actorId: string, initialValue: T): Replica<T> 
   let needsFlush = false
 
   const subscribe = observable.subscribe
-  observable.subscribe  = (observer: any) => {
+  observable.subscribe = (observer: any) => {
     refCount++
     doc = getDoc()
 
