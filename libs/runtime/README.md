@@ -248,7 +248,8 @@ You can move a pad to another folder while at the same time updating other prope
 ```js
 const newPadProps = {
   name: 'new pad name',
-  folderId: newFolderId
+  folderId: newFolderId,
+  workspaceId: newWorkspaceId
 }
 const newPositionInNewFolder = 2 // defaults to 0
 
@@ -258,7 +259,7 @@ await deci.pads.update(padId, newPadProps, newPositionInNewFolder)
 If the only thing you want is to move a pad without updating any other prop, you can simply:
 
 ```js
-await deci.pads.move(folderId, targetFolderId, insertAtPos /* default = 0 */)
+await deci.pads.move(padId, targetWorkspaceId, targetFolderId, insertAtPos /* default = 0 */)
 ```
 
 #### Remove a pad

@@ -2,6 +2,7 @@ import { Observable } from 'rxjs';
 import { map, filter } from 'rxjs/operators'
 import { Runtime } from './runtime'
 import { replica, Replica } from './replica'
+import { List } from 'automerge'
 
 class Pads {
   runtime: Runtime
@@ -39,15 +40,50 @@ class Pads {
     await listReplica.flush()
   }
 
-  async update (padId: Id, padProps: Partial<Pad>) {
+  async update (padId: Id, padProps: Partial<Pad>, newPositionInNewFolder = 0) {
     const padReplica = this._replicaForPad(padId)
+    let padBefore = padReplica.getValue()
     padReplica.mutate((pad: Pad | null) => {
       if (pad === null) {
         throw new Error(`Could not find pad with id ${padId}`)
       }
+
       Object.assign(pad, padProps)
     })
+
+    const targetWorkspaceId = padProps.workspaceId !== undefined ? padProps.workspaceId : padBefore.workspaceId
+    const targetFolderId = padProps.folderId !== undefined ? padProps.folderId : padBefore.folderId
+    if ((targetWorkspaceId !== padBefore.workspaceId) ||
+        (targetFolderId !== padBefore.folderId)) {
+
+      // move pad to another folder
+      const sourceListReplica = this._replicaForList(padBefore.workspaceId, padBefore.folderId)
+      sourceListReplica.mutate((padIds: Id[]) => {
+        const index = padIds.findIndex((id) => id === padId)
+        if (index < 0) {
+          throw new Error(`pad with id ${padId} not found in folder ${padBefore!.folderId}`)
+        }
+        padIds.splice(index, 1)
+      })
+
+      const targetListReplica = this._replicaForList(targetWorkspaceId, targetFolderId)
+      targetListReplica.mutate((padIds: List<Id>) => {
+        padIds!.insertAt!(newPositionInNewFolder, padId)
+      })
+
+      await targetListReplica.flush()
+      await sourceListReplica.flush()
+    }
+
     await padReplica.flush()
+  }
+
+  async move (padId: Id, targetWorkspaceId: Id, targetFolderId: Id, newPositionInNewFolder = 0) {
+    const newPadProps = {
+      workspaceId: targetWorkspaceId,
+      folderId: targetFolderId,
+    }
+    await this.update(padId, newPadProps, newPositionInNewFolder)
   }
 
   async remove (padId: Id) {
