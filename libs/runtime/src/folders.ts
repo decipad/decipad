@@ -2,6 +2,7 @@ import { Observable } from 'rxjs';
 import { Runtime } from './runtime'
 import { replica, Replica } from './replica'
 import { List } from 'automerge'
+import { clone } from './utils/clone'
 
 class Folders {
   runtime: Runtime
@@ -60,7 +61,7 @@ class Folders {
       Object.assign(oldFolder, folder)
 
       if (willMoveFolder) {
-        moveFolder = oldFolder
+        moveFolder = clone(oldFolder)
         folders.splice(index, 1)
       }
     })
@@ -91,6 +92,8 @@ class Folders {
     if (folder === undefined) {
       throw new Error('folder is undefined')
     }
+
+    folder = clone(folder)
 
     folder.workspaceId = targetWorkspaceId
 

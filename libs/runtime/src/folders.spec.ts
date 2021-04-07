@@ -3,6 +3,7 @@ import { DeciRuntime } from './'
 
 describe('folders', () => {
   let workspaceId = ''
+  let workspaceId2 = ''
   let folderId = ''
 
   beforeAll(async () => {
@@ -32,6 +33,24 @@ describe('folders', () => {
     }
 
     await deci.workspaces.create(newWorkspace)
+
+    const workspacePermission2 = {
+      id: nanoid(),
+      role: 'user:user_id',
+      isOwner: true,
+      canRead: true,
+      canWrite: true
+    }
+
+    workspaceId2 = nanoid()
+
+    const newWorkspace2 = {
+      id: workspaceId2,
+      name: 'Workspace for folders 2',
+      permissions: [workspacePermission2]
+    }
+
+    await deci.workspaces.create(newWorkspace2)
 
     deci.stop()
   })
@@ -71,6 +90,61 @@ describe('folders', () => {
       expect(folders[0].name).toBe('Folder 1')
     })
     deci.stop()
+  })
+
+  test('can update folder name', async (done) => {
+    const deci = new DeciRuntime('TEST_ACTOR_ID')
+
+    await deci.folders.update(workspaceId, folderId, { name: 'new name for Folder 1'})
+
+    const folders = deci.folders.listChildrenOf(workspaceId)
+    folders.subscribe((folders) => {
+      expect(folders).toHaveLength(1)
+      expect(folders[0].name).toBe('new name for Folder 1')
+      deci.stop()
+      done()
+    })
+  })
+
+  test('can move folder and update name', async (done) => {
+    const deci = new DeciRuntime('TEST_ACTOR_ID')
+
+    await deci.folders.update(workspaceId, folderId, {
+      name: 'second new name for Folder 1',
+      workspaceId: workspaceId2
+    })
+
+    const folders = deci.folders.listChildrenOf(workspaceId)
+    folders.subscribe((folders) => {
+      expect(folders).toHaveLength(0)
+      const folders2 = deci.folders.listChildrenOf(workspaceId2)
+      folders2.subscribe((folders) => {
+        expect(folders).toHaveLength(1)
+        expect(folders[0].workspaceId).toBe(workspaceId2)
+        expect(folders[0].name).toBe('second new name for Folder 1')
+        deci.stop()
+        done()
+      })
+    })
+  })
+
+  test('can simply move folder', async (done) => {
+    const deci = new DeciRuntime('TEST_ACTOR_ID')
+
+    await deci.folders.move(workspaceId2, folderId, workspaceId)
+
+    const folders = deci.folders.listChildrenOf(workspaceId2)
+    folders.subscribe((folders) => {
+      expect(folders).toHaveLength(0)
+      const folders2 = deci.folders.listChildrenOf(workspaceId)
+      folders2.subscribe((folders) => {
+        expect(folders).toHaveLength(1)
+        expect(folders[0].workspaceId).toBe(workspaceId)
+        expect(folders[0].name).toBe('second new name for Folder 1')
+        deci.stop()
+        done()
+      })
+    })
   })
 
   test('can remove folder', async () => {
