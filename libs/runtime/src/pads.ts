@@ -43,6 +43,9 @@ class Pads {
   async update (padId: Id, padProps: Partial<Pad>, newPositionInNewFolder = 0) {
     const padReplica = this._replicaForPad(padId)
     let padBefore = padReplica.getValue()
+    if (padBefore === null) {
+      throw new Error(`Could not find pad with id ${padId}`)
+    }
     padReplica.mutate((pad: Pad | null) => {
       if (pad === null) {
         throw new Error(`Could not find pad with id ${padId}`)
