@@ -268,6 +268,21 @@ await deci.pads.move(padId, targetWorkspaceId, targetFolderId, insertAtPos /* de
 await deci.pads.remove(padId)
 ```
 
+#### Editing a pad's contents
+
+```js
+const editor = deci.pads.editor(padId)
+const value = await editor.getValue()
+
+const subscription = editor.slateOps().subscribe((slateOp) => {
+  // insert into UI editor
+})
+
+// ...
+
+subscription.unsubscribe()
+````
+
 ## Running unit tests
 
 Run `nx test runtime` to execute the unit tests via [Jest](https://jestjs.io).

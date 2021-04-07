@@ -1,8 +1,9 @@
 import { Observable } from 'rxjs';
 import { map, filter } from 'rxjs/operators'
+import { List } from 'automerge'
 import { Runtime } from './runtime'
 import { replica, Replica } from './replica'
-import { List } from 'automerge'
+import { PadEditor } from './pad-editor'
 
 class Pads {
   runtime: Runtime
@@ -119,6 +120,10 @@ class Pads {
       this.padReplicas[key].stop()
       delete this.padReplicas[key]
     }
+  }
+
+  editor(padId: Id) {
+    return new PadEditor(padId, this.runtime)
   }
 
   _replicaForList(workspaceId: Id, folderId: Id): Replica<Id[]> {

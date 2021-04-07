@@ -1,3 +1,6 @@
+import { List, Doc } from 'automerge';
+import { Node } from 'slate';
+
 type Id = string
 
 interface Session {
@@ -41,3 +44,7 @@ interface Pad {
 }
 
 type RoleId = string
+
+type SyncPadValue = List<Node>
+
+type SyncPadDoc = Doc<{ children: SyncValue }>
