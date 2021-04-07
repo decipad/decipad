@@ -271,7 +271,7 @@ await deci.pads.remove(padId)
 #### Editing a pad's contents
 
 ```js
-const editor = deci.pads.editor(padId)
+const editorModel = deci.pads.editor(padId)
 const value = await editor.getValue()
 
 const subscription = editor.slateOps().subscribe((slateOp) => {
@@ -281,6 +281,10 @@ const subscription = editor.slateOps().subscribe((slateOp) => {
 // ...
 
 subscription.unsubscribe()
+
+// also send slate operations that represent changes of the UI editor:
+uiEditor.on('change', () => editorModel.sendSlateOps(uiEditor.operations))
+
 ````
 
 ## Running unit tests

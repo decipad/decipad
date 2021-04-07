@@ -1,30 +1,39 @@
 import { Doc } from 'automerge';
 import Automerge from 'automerge';
-import { Observable, Subject, concat } from 'rxjs';
+import { Observable, Subject, Subscription, Observer } from 'rxjs';
 
 function replica<T>(name: string, actorId: string, initialValue: T): Replica<T> {
   let doc: undefined | Doc<{ value: T }> = undefined
   let refCount = 0
-  let more = new Subject<T>()
+  let observable = new Subject<T>()
+  let needsFlush = false
 
-  const observable = concat(
-    new Observable<T>((subscriber) => {
-      refCount ++
-      doc = getDoc()
-      subscriber.next(doc.value as T)
-      subscriber.complete()
-    }),
-    more,
-    new Observable((subscriber) => {
-      subscriber.complete()
-      return () => {
-        refCount --
-        if (refCount === 0) {
-          doc = undefined
-        }
+  const subscribe = observable.subscribe
+  observable.subscribe  = (observer: any) => {
+    refCount++
+    doc = getDoc()
+
+    const subscription = subscribe.call(observable, observer as (Partial<Observer<T>> | ((value: T) => void)))
+    const unsubscribe = subscription.unsubscribe
+    let unsubscribed = false
+    subscription.unsubscribe = () => {
+      if (unsubscribed) {
+        return
       }
-    }) as Observable<T>
-   )
+      unsubscribed = true
+      unsubscribe.call(subscription)
+      flush()
+      refCount --
+      if (refCount === 0) {
+        doc = undefined
+      }
+    }
+
+    doc = getDoc()
+    observable.next(doc.value as T)
+
+    return subscription as Subscription
+  }
 
   return {
     mutate,
@@ -32,7 +41,8 @@ function replica<T>(name: string, actorId: string, initialValue: T): Replica<T> 
     flush,
     remove,
     getValue,
-    stop
+    stop,
+    isActive
   }
 
   function mutate(fn: (doc: T) => void | T): void {
@@ -44,27 +54,32 @@ function replica<T>(name: string, actorId: string, initialValue: T): Replica<T> 
       }
       return doc
     })
-    more.next(doc.value as T)
+    needsFlush = true
+    observable.next(doc.value as T)
   }
 
   function flush(): Promise<void> {
     return new Promise((resolve) => {
+      if (!needsFlush) {
+        return resolve()
+      }
       if (!doc) {
         return resolve()
       }
       window.localStorage.setItem(key(), Automerge.save(doc))
+      needsFlush = false
       resolve()
     })
   }
 
   function stop() {
-    more.complete()
+    observable.complete()
   }
 
   function remove(): Promise<void> {
     return new Promise((resolve) => {
       window.localStorage.removeItem(key())
-      more.complete()
+      observable.complete()
       resolve()
     })
   }
@@ -96,6 +111,10 @@ function replica<T>(name: string, actorId: string, initialValue: T): Replica<T> 
   function key(): string {
     return `${actorId}:${name}`
   }
+
+  function isActive(): boolean {
+    return doc !== undefined
+  }
 }
 
 interface Replica<T> {
@@ -104,7 +123,8 @@ interface Replica<T> {
   flush: () => Promise<void>,
   remove: () => Promise<void>,
   getValue: () => T,
-  stop: () => void
+  stop: () => void,
+  isActive: () => boolean
 }
 
 export { replica, Replica }

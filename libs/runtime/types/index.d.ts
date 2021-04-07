@@ -1,5 +1,7 @@
-import { List, Doc } from 'automerge';
-import { Node } from 'slate';
+declare module Sync {
+  import { List, Doc } from 'automerge';
+  import { Node } from 'slate';
+}
 
 type Id = string
 
@@ -45,6 +47,6 @@ interface Pad {
 
 type RoleId = string
 
-type SyncPadValue = List<Node>
+type SyncPadValue = Sync.List<Sync.Node>
 
-type SyncPadDoc = Doc<{ children: SyncValue }>
+type SyncPadDoc = Sync.Doc<{ children: SyncValue }>
