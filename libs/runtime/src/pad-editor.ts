@@ -33,8 +33,6 @@ class PadEditor {
       }
     ])
 
-    console.log('defaultInitialValue:', defaultInitialValue)
-
     this.replica = replica<SyncPadDoc>(`padcontent:${padId}`, runtime.actorId, defaultInitialValue)
     this.slateOpsObservable = new Observable((observer) => {
       console.log('observer', observer)
@@ -61,24 +59,25 @@ class PadEditor {
   debouncedProcessSlateOps() {
     const ops = this.slateOpQueue;
     this.slateOpQueue = [];
-    for (const op of ops) {
-      if (op.isRemote === true) {
-        continue;
-      }
-      const applyOp = fromSlateOpType(
-        ((op as unknown) as ExtendedSlateOperation)
-          .type as SupportedSlateOpTypes
-      );
+    this.replica.mutate((doc) => {
+      for (const op of ops) {
+        if (op.isRemote === true) {
+          continue;
+        }
+        const applyOp = fromSlateOpType(
+          ((op as unknown) as ExtendedSlateOperation)
+            .type as SupportedSlateOpTypes
+        );
 
-      if (applyOp === undefined) {
-        continue;
-      }
+        if (applyOp === undefined) {
+          continue;
+        }
 
-      this.replica.mutate((doc) => {
         applyOp(doc, op);
-      })
-    }
-   }
+      }
+    })
+    this.replica.flush()
+  }
 }
 
 export { PadEditor }

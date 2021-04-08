@@ -19,8 +19,6 @@ describe('pad editor', () => {
 
     editor.children = model.getValue()
 
-    console.log(editor.children)
-
     editor.apply({
       type: 'insert_text',
       path: [0, 0, 0],
@@ -35,50 +33,39 @@ describe('pad editor', () => {
     deci.stop()
   });
 
-  // return;
+  test('loads document as was saved', async () => {
+    const deci = new DeciRuntime('TEST_ACTOR_ID')
+    const model = deci.pads.editor(docId)
 
-  // test('loads document as was saved', async () => {
-  //   const r = createRuntime(actorId);
-  //   const context = r.contexts.create(docId, { workerURL });
+    const editor = createEditor();
 
-  //   const editor = createEditor();
+    editor.onChange = () => {
+      const ops = editor.operations;
+      if (ops && ops.length) {
+        model.sendSlateOperations(ops);
+      }
+    };
 
-  //   editor.onChange = () => {
-  //     const ops = editor.operations;
-  //     if (ops && ops.length) {
-  //       context.sendSlateOperations(ops);
-  //     }
-  //   };
+    editor.children = model.getValue();
 
-  //   const cancel = context.subscribe({
-  //     initialContext: (context) => {
-  //       editor.children = context.children;
-  //     },
-  //     error: (err) => {
-  //       throw Object.assign(new Error(), err);
-  //     },
-  //   });
+    expect(editor.children).toStrictEqual([
+      {
+        children: [
+          {
+            children: [
+              {
+                type: 'paragraph',
+                text: 'A new string of text to be inserted.',
+              },
+            ],
+          },
+        ],
+      },
+    ]);
 
-  //   await context.start();
-
-  //   expect(editor.children).toStrictEqual([
-  //     {
-  //       children: [
-  //         {
-  //           children: [
-  //             {
-  //               type: 'paragraph',
-  //               text: 'A new string of text to be inserted.',
-  //             },
-  //           ],
-  //         },
-  //       ],
-  //     },
-  //   ]);
-
-  //   cancel();
-  //   context.stop();
-  // });
+    model.stop();
+    deci.stop();
+  });
 
   // it('runs code', async () => {
   //   const r = createRuntime(actorId);
