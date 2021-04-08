@@ -15,8 +15,5 @@
     {
       "path": "../language"
     }
-  ],
-  "paths": {
-    "@decipad/language": "libs/language/src/index.ts"
-  }
+  ]
 }
