@@ -79,16 +79,18 @@ export class Computer {
 
     const doc = this.replica.getValue();
 
-    for (const elem of doc) {
-      if (elem.type !== 'code_block') {
-        continue;
-      }
-      const [id, source] = idAndTextFromElem(elem);
-      if (id === undefined) {
-        throw new Error('every code block needs an id');
-      }
+    for (const outerElem of doc) {
+      for (const elem of outerElem.children) {
+        if (elem.type !== 'code_block') {
+          continue;
+        }
+        const [id, source] = idAndTextFromElem(elem);
+        if (id === undefined) {
+          throw new Error('every code block needs an id');
+        }
 
-      blocks.push({ id, source });
+        blocks.push({ id, source });
+      }
     }
 
     let parsedBlocks: Parser.ParsedBlock[];

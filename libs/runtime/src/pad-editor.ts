@@ -12,12 +12,12 @@ class PadEditor {
   slateOpQueue: SlateOperation[] = [];
   replica: Replica<SyncPadDoc>
   slateOpsObservable: Observable<SlateOperation>
-  processSlateOps: () => void
+  debouncedProcessSlateOps: () => void
   computer: Computer
 
   constructor(padId: Id, runtime: Runtime) {
-    this.debouncedProcessSlateOps = this.debouncedProcessSlateOps.bind(this);
-    this.processSlateOps = debounce(this.debouncedProcessSlateOps, 500).bind(
+    this.processSlateOps = this.processSlateOps.bind(this);
+    this.debouncedProcessSlateOps = debounce(this.processSlateOps, 500).bind(
       this
     );
     const defaultInitialValue = toSync([
@@ -52,14 +52,14 @@ class PadEditor {
 
   sendSlateOperations(ops: SlateOperation[]) {
     this.slateOpQueue = this.slateOpQueue.concat(ops)
-    this.processSlateOps()
+    this.debouncedProcessSlateOps()
   }
 
   stop() {
     this.replica.stop()
   }
 
-  debouncedProcessSlateOps() {
+  processSlateOps() {
     const ops = this.slateOpQueue;
     if (ops.length === 0) {
       return
@@ -87,10 +87,11 @@ class PadEditor {
   }
 
   flush() {
-    this.debouncedProcessSlateOps()
+    this.processSlateOps()
   }
 
   resultAt(blockId: string, line: number): Promise<ComputationResult> {
+    this.flush()
     return this.computer.resultAt(blockId, line)
   }
 }

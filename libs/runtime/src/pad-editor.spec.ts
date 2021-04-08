@@ -96,6 +96,8 @@ describe('pad editor', () => {
       },
     });
 
+    await timeout(100)
+
     const result = await model.resultAt('code block 1', 3);
     expect(result.errors).toHaveLength(0)
     expect(result.type.possibleTypes).toEqual(['number']);
