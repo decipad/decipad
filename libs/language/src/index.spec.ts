@@ -1,32 +1,7 @@
 // E2e tests
 
-import * as AutoChange from 'automerge';
-import { Computer } from './runtime/computer';
 import { Type, TableType } from './type';
-
-const runCode = async (source: string) => {
-  const lineCount = source.split('\n').length;
-  const syncDoc = AutoChange.from({
-    children: [
-      {
-        children: [
-          {
-            id: 'block-id',
-            type: 'code_block',
-            children: [{ text: source }],
-          },
-        ],
-      },
-    ],
-  });
-  const computer = new Computer();
-  computer.setContext(syncDoc);
-  const parseResult = computer.parse();
-
-  if (!parseResult.ok) return parseResult;
-
-  return await computer.resultAt('block-id', lineCount);
-};
+import { runCode } from './testUtils';
 
 describe('basic code', () => {
   it('runs basic operations', async () => {

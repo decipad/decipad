@@ -10,6 +10,7 @@
     "lint": "nx workspace-lint && nx lint",
     "typecheck": "nx typecheck",
     "e2e": "nx e2e",
+    "repl": "ts-node --project ./libs/language/tsconfig.json -T libs/language/src/repl.ts",
     "affected:apps": "nx affected:apps",
     "affected:libs": "nx affected:libs",
     "affected:build": "nx affected:build",
@@ -81,7 +82,7 @@
   },
   "husky": {
     "hooks": {
-      "pre-commit": "lint-staged && jest --onlyChanged && tsc -b ."
+      "pre-commit": "lint-staged && nx run-many --all --target test && tsc -b ."
     }
   },
   "lint-staged": {
@@ -89,7 +90,6 @@
       "prettier --write"
     ],
     "*.{js,jsx,ts,tsx}": [
-      "nx run-many --all --target test",
       "eslint --cache"
     ]
   },
