@@ -17,6 +17,12 @@ export class Computer {
 
   async resultAt(blockId: string, line: number): Promise<ComputationResult> {
     this.compute()
+    if (this.computationErrors === undefined) {
+      throw new Error('expected errors to be populated after compute')
+    }
+    if (this.codeBlocks === undefined) {
+      throw new Error('expected codeBlocks to be populated after compute')
+    }
     if (this.computationErrors.length > 0) {
       return {
         errors: this.computationErrors,
@@ -96,17 +102,17 @@ export class Computer {
       return
     }
 
-    this.codeBlocks = parsedBlocks.map((parsedBlock) => {
+    this.codeBlocks = parsedBlocks!.map((parsedBlock) => {
       const solutions = parsedBlock.solutions;
       if (solutions.length === 0) {
-        this.computationErrors.push({
+        this.computationErrors!.push({
           message: 'no solutions found for code',
           fileName: parsedBlock.id,
           lineNumber: 0, // TODO
           columnNumber: 0, // TODO
         });
       } else if (solutions.length > 1) {
-        this.computationErrors.push({
+        this.computationErrors!.push({
           message: `code is ambiguous`,
           fileName: parsedBlock.id,
           lineNumber: 0, // TODO

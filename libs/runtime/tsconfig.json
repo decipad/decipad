@@ -1,11 +1,8 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "target": "es6",
-    "module": "commonjs",
-    "lib": ["es6", "es2019", "esnext.asynciterable", "DOM"],
-    "sourceMap": true,
     "outDir": "./dist",
+    "target": "es6",
     "removeComments": true,
     "noImplicitAny": true,
     "strictNullChecks": true,
@@ -17,8 +14,7 @@
     "noFallthroughCasesInSwitch": true,
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
-    "resolveJsonModule": true,
-    "baseUrl": ".",
+    "emitDecoratorMetadata": true,
     "allowJs": true,
     "composite": true,
     "declaration": true
@@ -28,15 +24,9 @@
     "./src/**/*.js",
     "./types/index.d.ts",
   ],
-  "ts-node": {
-    "files": true
-  },
   "references": [
     {
-      "path": "./tsconfig.lib.json"
-    },
-    {
-      "path": "./tsconfig.spec.json"
+      "path": "../language"
     }
   ]
 }

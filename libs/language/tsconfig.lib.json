@@ -6,6 +6,5 @@
     "declaration": true,
     "types": ["node"]
   },
-  "exclude": ["**/*.spec.ts"],
-  "include": ["**/*.ts", "**/*.js"]
+  "exclude": ["**/*.spec.ts"]
 }
