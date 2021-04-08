@@ -1,4 +1,4 @@
-import { parse, run, inferTargetStatement } from '@decipad/language'
+import { parse, run, inferTargetStatement } from '../../language/src'
 import { Replica } from './replica'
 
 export class Computer {

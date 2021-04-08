@@ -14,10 +14,10 @@
     "noFallthroughCasesInSwitch": true,
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
-    "emitDecoratorMetadata": true,
     "allowJs": true,
     "composite": true,
-    "declaration": true
+    "declaration": true,
+    "baseUrl": "../.."
   },
   "include": [
     "./src/**/*.ts",
@@ -28,5 +28,8 @@
     {
       "path": "../language"
     }
-  ]
+  ],
+  "paths": {
+    "@decipad/language": "libs/language/src/index.ts"
+  }
 }

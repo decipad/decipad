@@ -1,4 +1,5 @@
 module.exports = {
+  preset: "ts-jest",
   rootDir: '.',
   roots: ['<rootDir>'],
   testRegex: '.spec.[jt]s$',
@@ -10,7 +11,7 @@ module.exports = {
   coverageDirectory: './coverage',
   moduleFileExtensions: ['js', 'ts', 'tsx', 'json'],
   testPathIgnorePatterns: [
-    '<rootDir>[/\\\\](node_modules|dist)[/\\\\]',
+    '<rootDir>[/\\\\](node_modules|.next|cypress|dist)[/\\\\]',
   ],
   transformIgnorePatterns: ['[/\\\\]node_modules[/\\\\].+\\.(js,ts|tsx)$'],
   collectCoverageFrom: ['src/**/*.ts'],
