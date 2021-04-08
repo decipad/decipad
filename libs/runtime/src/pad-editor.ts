@@ -6,12 +6,14 @@ import { replica, Replica } from './replica'
 import { fromSlateOpType, SupportedSlateOpTypes } from './from-slate-op';
 import { toJS } from './utils/to-js'
 import { toSync } from './utils/to-sync'
+import { Computer } from './computer'
 
 class PadEditor {
   slateOpQueue: SlateOperation[] = [];
   replica: Replica<SyncPadDoc>
   slateOpsObservable: Observable<SlateOperation>
   processSlateOps: () => void
+  computer: Computer
 
   constructor(padId: Id, runtime: Runtime) {
     this.debouncedProcessSlateOps = this.debouncedProcessSlateOps.bind(this);
@@ -31,12 +33,13 @@ class PadEditor {
           },
         ]
       }
-    ])
+    ]) as SyncPadDoc
 
     this.replica = replica<SyncPadDoc>(`padcontent:${padId}`, runtime.actorId, defaultInitialValue)
     this.slateOpsObservable = new Observable((observer) => {
       console.log('observer', observer)
     })
+    this.computer = new Computer(this.replica)
   }
 
   getValue(): SyncPadDoc {
@@ -58,6 +61,9 @@ class PadEditor {
 
   debouncedProcessSlateOps() {
     const ops = this.slateOpQueue;
+    if (ops.length === 0) {
+      return
+    }
     this.slateOpQueue = [];
     this.replica.mutate((doc) => {
       for (const op of ops) {
@@ -77,6 +83,15 @@ class PadEditor {
       }
     })
     this.replica.flush()
+    this.computer.reset()
+  }
+
+  flush() {
+    this.debouncedProcessSlateOps()
+  }
+
+  resultAt(blockId: string, line: number): Promise<ComputationResult> {
+    return this.computer.resultAt(blockId, line)
   }
 }
 

@@ -50,7 +50,7 @@ function replica<T>(name: string, actorId: string, initialValue: T): Replica<T> 
     doc = Automerge.change(ldoc, (doc) => {
       const value = fn(doc.value as T)
       if (value !== undefined) {
-        doc.value = value
+        doc.value = value as T
       }
       return doc
     })

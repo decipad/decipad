@@ -4,6 +4,16 @@ declare module Sync {
   export { Node }
 }
 
+declare namespace AST {
+  import { Block } from '@decipad/language'
+  export { Block }
+}
+
+declare namespace Parser {
+  import { ParsedBlock  } from '@decipad/language'
+  export { ParsedBlock }
+}
+
 type Id = string
 
 interface Session {
@@ -46,13 +56,37 @@ interface Pad {
   lastUpdatedAt: Date
 }
 
+interface ComputationResult {
+  type: Type | TableType | undefined
+  value: Interpreter.Result | undefined
+  errors: ComputationError[]
+}
+
+interface ComputationError {
+  message: string
+  fileName: string
+  lineNumber: number
+  columnNumber: number
+}
+
+interface ComputerUnparsedBlock {
+  id: string;
+  source: string;
+}
+
+interface ComputerCodeBlock {
+  id: string;
+  ast: AST.Node;
+}
+
 type RoleId = string
 
 type SyncPadValue = Sync.List<Sync.Node>
 
-type SyncPadDoc = Sync.Doc<{ children: SyncValue }>
+type SyncPadDoc = Sync.Doc<SyncPadValue>
 
 interface ExtendedSlateOperation {
   type: string;
   isRemote: boolean;
 }
+

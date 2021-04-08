@@ -67,80 +67,64 @@ describe('pad editor', () => {
     deci.stop();
   });
 
-  // it('runs code', async () => {
-  //   const r = createRuntime(actorId);
-  //   const context = r.contexts.create(docId, { workerURL });
+  it('runs code', async () => {
+    const deci = new DeciRuntime('TEST_ACTOR_ID')
+    const model = deci.pads.editor(docId)
 
-  //   const editor = createEditor();
+    const editor = createEditor();
 
-  //   editor.onChange = () => {
-  //     const ops = editor.operations;
-  //     if (ops && ops.length) {
-  //       context.sendSlateOperations(ops);
-  //     }
-  //   };
+    editor.onChange = () => {
+      const ops = editor.operations;
+      if (ops && ops.length) {
+        model.sendSlateOperations(ops);
+      }
+    };
 
-  //   const cancel = context.subscribe({
-  //     initialContext: (context) => {
-  //       editor.children = context.children;
-  //     },
-  //     error: (err) => {
-  //       throw Object.assign(new Error(), err);
-  //     },
-  //   });
+    editor.children = model.getValue();
 
-  //   await context.start();
+    editor.apply({
+      type: 'insert_node',
+      path: [0, 0],
+      node: {
+        type: 'code_block',
+        id: 'code block 1',
+        children: [
+          {
+            text: 'a = 10 apples\nb = 20 apples\na + b',
+          },
+        ],
+      },
+    });
 
-  //   await timeout(1000);
+    const result = await model.resultAt('code block 1', 3);
+    expect(result.errors).toHaveLength(0)
+    expect(result.type.possibleTypes).toEqual(['number']);
+    expect(result.type.unit).toMatchObject([
+      {
+        exp: 1,
+        multiplier: 1,
+        known: false,
+        unit: 'apples',
+      },
+    ]);
+    expect(result.value).toEqual([30]);
 
-  //   editor.apply({
-  //     type: 'insert_node',
-  //     path: [0, 0],
-  //     node: {
-  //       type: 'code_block',
-  //       id: 'code block 1',
-  //       children: [
-  //         {
-  //           text: 'a = 10 apples\nb = 20 apples\na + b',
-  //         },
-  //       ],
-  //     },
-  //   });
+    const result2 = await model.resultAt('code block 1', 2);
+    expect(result.errors).toHaveLength(0)
+    expect(result2.type.possibleTypes).toEqual(['number']);
+    expect(result2.type.unit).toMatchObject([
+      {
+        exp: 1,
+        multiplier: 1,
+        known: false,
+        unit: 'apples',
+      },
+    ]);
+    expect(result2.value).toEqual([20]);
 
-  //   await timeout(1000);
-  //   const computeResult = await context.compute();
-
-  //   expect(computeResult.ok).toBe(true);
-  //   expect(computeResult.parseErrors).toHaveLength(0);
-  //   expect(computeResult.typeInferErrors).toHaveLength(0);
-
-  //   const result = await context.resultAt('code block 1', 3);
-  //   expect(result.type.possibleTypes).toEqual(['number']);
-  //   expect(result.type.unit).toMatchObject([
-  //     {
-  //       exp: 1,
-  //       multiplier: 1,
-  //       known: false,
-  //       unit: 'apples',
-  //     },
-  //   ]);
-  //   expect(result.value).toEqual([30]);
-
-  //   const result2 = await context.resultAt('code block 1', 2);
-  //   expect(result2.type.possibleTypes).toEqual(['number']);
-  //   expect(result2.type.unit).toMatchObject([
-  //     {
-  //       exp: 1,
-  //       multiplier: 1,
-  //       known: false,
-  //       unit: 'apples',
-  //     },
-  //   ]);
-  //   expect(result2.value).toEqual([20]);
-
-  //   cancel();
-  //   context.stop();
-  // });
+    model.stop();
+    deci.stop()
+  });
 
 })
 

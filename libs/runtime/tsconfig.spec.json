@@ -7,9 +7,13 @@
   },
   "include": [
     "**/*.spec.ts",
-    "**/*.spec.tsx",
-    "**/*.spec.js",
-    "**/*.spec.jsx",
-    "**/*.d.ts"
+    "**/*.d.ts",
+    "**/*.js",
+    "**/*.ts"
+  ],
+  "references": [
+    {
+      "path": "../language"
+    }
   ]
 }
