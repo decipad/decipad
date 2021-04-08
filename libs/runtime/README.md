@@ -288,6 +288,24 @@ subscription.unsubscribe()
 editorModel.stop() // important to release resources
 ````
 
+### Evaluating a pad
+
+```js
+const editorModel = deci.pads.editor(padId)
+
+const result = await editorModel.valueAt('block id', lineNumber)
+```
+
+result is a ComputationResult:
+
+```js
+{
+  type: Type | TableType | undefined
+  value: Interpreter.Result | undefined
+  errors: ComputationError[]
+}
+````
+
 ## Running unit tests
 
 Run `nx test runtime` to execute the unit tests via [Jest](https://jestjs.io).
