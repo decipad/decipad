@@ -218,7 +218,7 @@ const padList : Observable<Pad[]> = deci.pads.listChildrenOf(workspace.id, folde
 // etc..
 ```
 
-#### Create pad
+#### Create pad metadata
 
 ```js
 const pad = {
@@ -232,7 +232,7 @@ const pad = {
 await deci.pads.create(pad)
 ```
 
-#### Update a pad
+#### Update a pad metadata
 
 You can partially update the properties of a pad:
 
@@ -247,7 +247,7 @@ try {
 } finally {
   setSaving(false)
 }
-````
+```
 
 ### Loading a pad metadata:
 
@@ -269,11 +269,7 @@ try {
     return sub.unsubscribe.bind(sub)
   }, [padId])
 }
-````
-
-### Save a pad
-
-
+```
 
 #### Moving a pad
 
