@@ -286,7 +286,7 @@
           "executor": "@nrwl/linter:eslint",
           "options": {
             "lintFilePatterns": [
-              "apps/backend/**/*.ts"
+              "apps/backend/src/**/*.js"
             ]
           }
         },

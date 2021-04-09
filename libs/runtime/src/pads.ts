@@ -6,12 +6,10 @@ import { replica, Replica } from './replica'
 import { PadEditor } from './pad-editor'
 
 class Pads {
-  runtime: Runtime
   listReplicas: Record<string, Replica<Id[]>>
   padReplicas: Record<string, Replica<Pad | null>>
 
-  constructor(runtime: Runtime) {
-    this.runtime = runtime
+  constructor(public runtime: Runtime) {
     this.listReplicas = {}
     this.padReplicas = {}
   }

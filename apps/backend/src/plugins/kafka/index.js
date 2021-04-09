@@ -9,10 +9,7 @@ const ensureTopics = require('./ensure-topics');
 console.log('loading kafka plugin...');
 
 function extendCloudFormation({
-  arc,
   cloudformation,
-  stage = 'staging',
-  inventory,
 }) {
   return cloudformation; // do nothing for now
 }
@@ -20,13 +17,12 @@ function extendCloudFormation({
 let kafka;
 let listeners;
 
-function pluginFunctions({ arc, inventory }) {
+function pluginFunctions({ arc }) {
   const consumers = getConsumers(arc);
   const lambdas = consumers.map((topic) => {
     const src = lambdaSourceFromTopic(
       topic.consumerGroup,
-      topic.topic,
-      inventory
+      topic.topic
     );
     const indexFile = path.join(src, 'index.js');
     return {
@@ -76,18 +72,6 @@ function start({ arc, inventory, services }, callback) {
     return topics;
   }, {});
 
-  const consumersByGroup = consumers.reduce((consumersByGroup, consumer) => {
-    assert(consumer.consumerGroup);
-    let consumerGroup = consumersByGroup[consumer.consumerGroup];
-    if (!consumerGroup) {
-      consumersByGroup[consumer.consumerGroup] = consumerGroup = [];
-    }
-
-    consumerGroup.push(consumer);
-
-    return consumersByGroup;
-  }, {});
-
   const topicsByGroup = consumers.reduce((topicsByGroup, consumer) => {
     assert(consumer.consumerGroup);
     let consumerGroup = topicsByGroup[consumer.consumerGroup];
@@ -100,76 +84,79 @@ function start({ arc, inventory, services }, callback) {
     return topicsByGroup;
   }, {});
 
-  return new Promise(async (resolve, reject) => {
-    const server = (kafka = services.kafka = await kafkaServer({
-      nodeId: 0,
-      clusterId: 'sandbox',
-    }));
-    server.on('error', reject);
-    server.listen(9092, 'localhost', () => {
-      server.off('error', reject);
-      resolve();
-    });
+  return kafkaServer({
+    nodeId: 0,
+    clusterId: 'sandbox',
   })
-    .then(async () => {
-      if (topics) {
-        return ensureTopics(topics, partitionsPerTopic);
-      }
+  .then((server) => {
+    return new Promise((resolve, reject) => {
+      kafka = services.kafka = server
+      server.on('error', );
+      server.listen(9092, 'localhost', () => {
+        server.off('error', reject);
+        resolve();
+      });
     })
-    .then(async () => {
-      if (topics) {
-        services.kafka_listeners = listeners = [];
+  })
+  .then(async () => {
+    if (topics) {
+      return ensureTopics(topics, partitionsPerTopic);
+    }
+  })
+  .then(async () => {
+    if (topics) {
+      services.kafka_listeners = listeners = [];
 
-        const config = {
-          runtime: 'nodejs',
-          timeout: 30,
-        };
+      const config = {
+        runtime: 'nodejs',
+        timeout: 30,
+      };
 
-        for (const groupName in topicsByGroup) {
-          const topics = Array.from(topicsByGroup[groupName]);
-          const topicHandlers = topics.reduce((topicHandlers, topic) => {
-            const src = lambdaSourceFromTopic(groupName, topic, inventory);
-            const handlerFile = path.join(src, 'index.js');
+      for (const groupName in topicsByGroup) {
+        const topics = Array.from(topicsByGroup[groupName]);
+        const topicHandlers = topics.reduce((topicHandlers, topic) => {
+          const src = lambdaSourceFromTopic(groupName, topic, inventory);
+          const handlerFile = path.join(src, 'index.js');
 
-            topicHandlers[topic] = (event) => {
-              return new Promise((resolve, reject) => {
-                console.log('INVOKING LAMBDA TO HANDLE TOPIC', topic);
-                invokeLambda(
-                  { inventory, lambda: { src, config, handlerFile }, event },
-                  (err) => {
-                    if (err) {
-                      reject(err);
-                    } else {
-                      resolve();
-                    }
+          topicHandlers[topic] = (event) => {
+            return new Promise((resolve, reject) => {
+              console.log('INVOKING LAMBDA TO HANDLE TOPIC', topic);
+              invokeLambda(
+                { inventory, lambda: { src, config, handlerFile }, event },
+                (err) => {
+                  if (err) {
+                    reject(err);
+                  } else {
+                    resolve();
                   }
-                );
-              });
-            };
-            return topicHandlers;
-          }, {});
+                }
+              );
+            });
+          };
+          return topicHandlers;
+        }, {});
 
-          listeners.push(await createKafkaListeners(groupName, topicHandlers));
-        }
-        return Promise.all(listeners.map((l) => l.start()));
+        listeners.push(await createKafkaListeners(groupName, topicHandlers));
       }
-    })
-    .then(() => {
-      console.log('KAFKA SANDBOX STARTED');
-      if (callback) {
-        callback();
-      }
-    })
-    .catch((err) => {
-      if (callback) {
-        callback(err);
-      } else {
-        throw err;
-      }
-    });
+      return Promise.all(listeners.map((l) => l.start()));
+    }
+  })
+  .then(() => {
+    console.log('KAFKA SANDBOX STARTED');
+    if (callback) {
+      callback();
+    }
+  })
+  .catch((err) => {
+    if (callback) {
+      callback(err);
+    } else {
+      throw err;
+    }
+  });
 }
 
-function end({ arc, inventory, services }, callback) {
+function end({ services }, callback) {
   const k = services.kafka || kafka;
   if (!k) {
     throw new Error('kafka service is not defined');
@@ -210,7 +197,7 @@ function getConsumers(arc) {
   });
 }
 
-function lambdaSourceFromTopic(consumerGroup, topic, inventory) {
+function lambdaSourceFromTopic(consumerGroup, topic) {
   // const cwd = inventory.inv._project.src
   return path.join('src', 'kafka-consumers', `${consumerGroup}-${topic}`);
 }

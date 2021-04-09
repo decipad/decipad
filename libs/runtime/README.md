@@ -238,8 +238,42 @@ You can partially update the properties of a pad:
 
 ```js
 const newPadProps = { name: 'new pad name' }
-await deci.pads.update(id, newPadProps)
+
+setSaving(true)
+try {
+  await deci.pads.update(id, newPadProps)
+} catch (err) {
+  showAnErrorMessage(err.message)
+} finally {
+  setSaving(false)
+}
 ````
+
+### Loading a pad metadata:
+
+```js
+({ padId }) => {
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const [value, setValue] = useState(null)
+
+  useEffect(() => {
+    const observable = deci.pads.pad(padId)
+
+    const sub = return observable.subscribe(({ loading, error, data }) => {
+      setLoading(loading)
+      setError(error)
+      setValue(data)
+    })
+
+    return sub.unsubscribe.bind(sub)
+  }, [padId])
+}
+````
+
+### Save a pad
+
+
 
 #### Moving a pad
 
