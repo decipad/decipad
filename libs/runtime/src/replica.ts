@@ -11,7 +11,6 @@ function replica<T>(name: string, actorId: string, initialValue: T): Replica<T> 
   const subscribe = observable.subscribe
   observable.subscribe = (observer: any) => {
     refCount++
-    doc = getDoc()
 
     const subscription = subscribe.call(observable, observer as (Partial<Observer<T>> | ((value: T) => void)))
     const unsubscribe = subscription.unsubscribe
