@@ -23,7 +23,7 @@ describe('workspaces', () => {
     workspaces.subscribe((workspaces: Workspace[]) => {
       expect(workspaces).toHaveLength(expectedWorkspaces.length)
       if (workspaces.length > 0) {
-        for (let i in expectedWorkspaces) {
+        for (const i in expectedWorkspaces) {
           expect(workspaces[i]).toMatchObject(expectedWorkspaces[i])
         }
       }

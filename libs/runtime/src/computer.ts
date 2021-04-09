@@ -1,3 +1,4 @@
+/* eslint @nrwl/nx/enforce-module-boundaries: "off" */
 import { parse, run, inferTargetStatement } from '../../language/src';
 import { Replica } from './replica';
 
@@ -77,7 +78,7 @@ export class Computer {
     const blocks: ComputerUnparsedBlock[] = [];
     this.computationErrors = [];
 
-    const doc = this.replica.getValue();
+    const doc = this.replica.getValue() as Sync.Node[];
 
     for (const outerElem of doc) {
       for (const elem of outerElem.children) {

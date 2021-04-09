@@ -6,7 +6,7 @@ import { replica, Replica } from './replica'
 import { fromSlateOpType, SupportedSlateOpTypes } from './from-slate-op';
 import { toJS } from './utils/to-js'
 import { toSync } from './utils/to-sync'
-import { Computer } from './computer'
+import { Computer } from './computer'
 
 class PadEditor {
   slateOpQueue: SlateOperation[] = [];
@@ -79,7 +79,7 @@ class PadEditor {
           continue;
         }
 
-        applyOp(doc, op);
+        applyOp(doc as SyncPadValue, op);
       }
     })
     this.replica.flush()

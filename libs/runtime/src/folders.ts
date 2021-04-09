@@ -57,7 +57,7 @@ class Folders {
         throw new Error(`folder with id ${folderId} not found in workspace ${workspaceId}`)
       }
       const oldFolder = folders[index]
-      let willMoveFolder = (folder.workspaceId !== undefined && folder.workspaceId !== oldFolder.workspaceId)
+      const willMoveFolder = (folder.workspaceId !== undefined && folder.workspaceId !== oldFolder.workspaceId)
       Object.assign(oldFolder, folder)
 
       if (willMoveFolder) {

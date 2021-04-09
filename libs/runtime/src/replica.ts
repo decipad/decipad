@@ -5,7 +5,7 @@ import { Observable, Subject, Subscription, Observer } from 'rxjs';
 function replica<T>(name: string, actorId: string, initialValue: T): Replica<T> {
   let doc: undefined | Doc<{ value: T }> = undefined
   let refCount = 0
-  let observable = new Subject<T>()
+  const observable = new Subject<T>()
   let needsFlush = false
 
   const subscribe = observable.subscribe
@@ -46,7 +46,7 @@ function replica<T>(name: string, actorId: string, initialValue: T): Replica<T> 
   }
 
   function mutate(fn: (doc: T) => void | T): void {
-    let ldoc = getDoc()
+    const ldoc = getDoc()
     doc = Automerge.change(ldoc, (doc) => {
       const value = fn(doc.value as T)
       if (value !== undefined) {

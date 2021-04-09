@@ -148,7 +148,7 @@ describe('pads', () => {
   test('can rename a pad', async (done) => {
     const deci = new DeciRuntime('TEST_ACTOR_ID')
 
-    await deci.pads.update(padId, { name: 'new pad name' })
+    await deci.pads.update(padId, { name: 'new pad name' })
 
     const pads = deci.pads.listChildrenOf(workspaceId, folderId)
     pads.subscribe((pads) => {

@@ -1,7 +1,7 @@
-declare module Sync {
+declare namespace Sync {
   import { List, Doc } from 'automerge';
   import { Node } from 'slate';
-  export { Node };
+  export { Node, List, Doc };
 }
 
 declare namespace AST {

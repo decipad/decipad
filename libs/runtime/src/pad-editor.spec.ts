@@ -17,7 +17,7 @@ describe('pad editor', () => {
       }
     };
 
-    editor.children = model.getValue();
+    editor.children = model.getValue() as Sync.Node[];
 
     editor.apply({
       type: 'insert_text',
@@ -46,7 +46,7 @@ describe('pad editor', () => {
       }
     };
 
-    editor.children = model.getValue();
+    editor.children = model.getValue() as Sync.Node[];
 
     expect(editor.children).toStrictEqual([
       {
@@ -80,7 +80,7 @@ describe('pad editor', () => {
       }
     };
 
-    editor.children = model.getValue();
+    editor.children = model.getValue() as Sync.Node[];
 
     editor.apply({
       type: 'insert_node',
@@ -141,7 +141,7 @@ describe('pad editor', () => {
       }
     };
 
-    editor.children = model.getValue();
+    editor.children = model.getValue() as Sync.Node[];
 
     editor.apply({
       type: 'insert_node',
