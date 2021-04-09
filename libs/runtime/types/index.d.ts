@@ -1,72 +1,73 @@
 declare module Sync {
   import { List, Doc } from 'automerge';
   import { Node } from 'slate';
-  export { Node }
+  export { Node };
 }
 
 declare namespace AST {
-  import { Block } from '@decipad/language'
-  export { Block }
+  import { Block } from '@decipad/language';
+  export { Block };
 }
 
 declare namespace Parser {
-  import { ParsedBlock  } from '@decipad/language'
-  export { ParsedBlock }
+  import { ParsedBlock } from '@decipad/language';
+  export { ParsedBlock };
 }
 
-type Id = string
+type Id = string;
 
 interface Session {
-  user: User
+  user: User;
 }
 
 interface User {
-  id: Id
-  name: string
-  email: string
-  avatar: string
+  id: Id;
+  name: string;
+  email: string;
+  avatar: string;
 }
 
 interface Workspace {
-  id: Id
-  name: string
-  permissions: Permission[]
+  id: Id;
+  name: string;
+  permissions: Permission[];
 }
 
 interface Folder {
-  id: Id
-  workspaceId: string
-  name: string
-  permissions: Permission[]
+  id: Id;
+  workspaceId: string;
+  name: string;
+  permissions: Permission[];
 }
 
 interface Permission {
-  id: Id
-  role: RoleId
-  isOwner: boolean
-  canRead: boolean
-  canWrite: boolean
+  id: Id;
+  role: RoleId;
+  isOwner: boolean;
+  canRead: boolean;
+  canWrite: boolean;
 }
 
 interface Pad {
-  id: Id
-  name: string
-  workspaceId: string
-  folderId: string
-  lastUpdatedAt: Date
+  id: Id;
+  name: string;
+  workspaceId: string;
+  folderId: string;
+  lastUpdatedAt: Date;
 }
 
 interface ComputationResult {
-  type: Type | TableType | undefined
-  value: Interpreter.Result | undefined
-  errors: ComputationError[]
+  type: Type | TableType | undefined;
+  value: Interpreter.Result | undefined;
+  errors: ComputationError[];
 }
 
 interface ComputationError {
-  message: string
-  fileName: string
-  lineNumber: number
-  columnNumber: number
+  message: string;
+  details: string;
+  fileName: string;
+  lineNumber: number;
+  columnNumber: number;
 }
 
 interface ComputerUnparsedBlock {
@@ -79,14 +80,13 @@ interface ComputerCodeBlock {
   ast: AST.Node;
 }
 
-type RoleId = string
+type RoleId = string;
 
-type SyncPadValue = Sync.List<Sync.Node>
+type SyncPadValue = Sync.List<Sync.Node>;
 
-type SyncPadDoc = Sync.Doc<SyncPadValue>
+type SyncPadDoc = Sync.Doc<SyncPadValue>;
 
 interface ExtendedSlateOperation {
   type: string;
   isRemote: boolean;
 }
-

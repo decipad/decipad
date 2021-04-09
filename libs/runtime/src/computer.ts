@@ -1,34 +1,34 @@
-import { parse, run, inferTargetStatement } from '../../language/src'
-import { Replica } from './replica'
+import { parse, run, inferTargetStatement } from '../../language/src';
+import { Replica } from './replica';
 
 export class Computer {
-  replica: Replica<SyncPadDoc>
-  computationErrors: ComputationError[] | undefined
+  replica: Replica<SyncPadDoc>;
+  computationErrors: ComputationError[] | undefined;
   codeBlocks: ComputerCodeBlock[] | undefined;
 
-  constructor (replica: Replica<SyncPadDoc>) {
-    this.replica = replica
+  constructor(replica: Replica<SyncPadDoc>) {
+    this.replica = replica;
   }
 
   reset() {
-    this.computationErrors = undefined
-    this.codeBlocks = undefined
+    this.computationErrors = undefined;
+    this.codeBlocks = undefined;
   }
 
   async resultAt(blockId: string, line: number): Promise<ComputationResult> {
-    this.compute()
+    this.compute();
     if (this.computationErrors === undefined) {
-      throw new Error('expected errors to be populated after compute')
-    }
-    if (this.codeBlocks === undefined) {
-      throw new Error('expected codeBlocks to be populated after compute')
+      throw new Error('expected errors to be populated after compute');
     }
     if (this.computationErrors.length > 0) {
       return {
         errors: this.computationErrors,
         type: undefined,
-        value: undefined
-      }
+        value: undefined,
+      };
+    }
+    if (this.codeBlocks === undefined) {
+      throw new Error('expected codeBlocks to be populated after compute');
     }
 
     let inBlock: AST.Block | undefined;
@@ -75,7 +75,7 @@ export class Computer {
 
   parseCode() {
     const blocks: ComputerUnparsedBlock[] = [];
-    this.computationErrors = []
+    this.computationErrors = [];
 
     const doc = this.replica.getValue();
 
@@ -93,22 +93,24 @@ export class Computer {
       }
     }
 
-    let parsedBlocks: Parser.ParsedBlock[];
-    try {
-      parsedBlocks = parse(blocks);
-    } catch (err) {
-      this.computationErrors.push(err)
-    }
+    const parsedBlocks = parse(blocks);
 
-    if (this.computationErrors.length > 0) {
-      return
-    }
+    const blocksWithoutErrors = parsedBlocks.filter((block) => {
+      if (block.errors.length > 0) {
+        for (const error of block.errors) {
+          this.computationErrors!.push(error);
+        }
+        return false;
+      }
+      return true;
+    });
 
-    this.codeBlocks = parsedBlocks!.map((parsedBlock) => {
+    this.codeBlocks = blocksWithoutErrors.map((parsedBlock) => {
       const solutions = parsedBlock.solutions;
       if (solutions.length === 0) {
         this.computationErrors!.push({
           message: 'no solutions found for code',
+          details: '',
           fileName: parsedBlock.id,
           lineNumber: 0, // TODO
           columnNumber: 0, // TODO
@@ -116,6 +118,7 @@ export class Computer {
       } else if (solutions.length > 1) {
         this.computationErrors!.push({
           message: `code is ambiguous`,
+          details: '',
           fileName: parsedBlock.id,
           lineNumber: 0, // TODO
           columnNumber: 0, // TODO
