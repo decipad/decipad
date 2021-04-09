@@ -43,7 +43,6 @@ export const useRuntime = ({ docId }) => {
           foundLine--;
         });
         try {
-          context.compute();
           const result = await context.resultAt(
             parentNode.id as string,
             foundLine
