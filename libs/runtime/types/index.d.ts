@@ -90,3 +90,9 @@ interface ExtendedSlateOperation {
   type: string;
   isRemote: boolean;
 }
+
+interface AsyncSubject<T> {
+  error: Error | null;
+  loading: boolean;
+  data: T | null;
+}

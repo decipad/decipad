@@ -8,9 +8,7 @@ const ensureTopics = require('./ensure-topics');
 
 console.log('loading kafka plugin...');
 
-function extendCloudFormation({
-  cloudformation,
-}) {
+function extendCloudFormation({ cloudformation }) {
   return cloudformation; // do nothing for now
 }
 
@@ -20,10 +18,7 @@ let listeners;
 function pluginFunctions({ arc }) {
   const consumers = getConsumers(arc);
   const lambdas = consumers.map((topic) => {
-    const src = lambdaSourceFromTopic(
-      topic.consumerGroup,
-      topic.topic
-    );
+    const src = lambdaSourceFromTopic(topic.consumerGroup, topic.topic);
     const indexFile = path.join(src, 'index.js');
     return {
       src,
@@ -88,72 +83,72 @@ function start({ arc, inventory, services }, callback) {
     nodeId: 0,
     clusterId: 'sandbox',
   })
-  .then((server) => {
-    return new Promise((resolve, reject) => {
-      kafka = services.kafka = server
-      server.on('error', );
-      server.listen(9092, 'localhost', () => {
-        server.off('error', reject);
-        resolve();
+    .then((server) => {
+      return new Promise((resolve, reject) => {
+        kafka = services.kafka = server;
+        server.on('error', reject);
+        server.listen(9092, 'localhost', () => {
+          server.off('error', reject);
+          resolve();
+        });
       });
     })
-  })
-  .then(async () => {
-    if (topics) {
-      return ensureTopics(topics, partitionsPerTopic);
-    }
-  })
-  .then(async () => {
-    if (topics) {
-      services.kafka_listeners = listeners = [];
-
-      const config = {
-        runtime: 'nodejs',
-        timeout: 30,
-      };
-
-      for (const groupName in topicsByGroup) {
-        const topics = Array.from(topicsByGroup[groupName]);
-        const topicHandlers = topics.reduce((topicHandlers, topic) => {
-          const src = lambdaSourceFromTopic(groupName, topic, inventory);
-          const handlerFile = path.join(src, 'index.js');
-
-          topicHandlers[topic] = (event) => {
-            return new Promise((resolve, reject) => {
-              console.log('INVOKING LAMBDA TO HANDLE TOPIC', topic);
-              invokeLambda(
-                { inventory, lambda: { src, config, handlerFile }, event },
-                (err) => {
-                  if (err) {
-                    reject(err);
-                  } else {
-                    resolve();
-                  }
-                }
-              );
-            });
-          };
-          return topicHandlers;
-        }, {});
-
-        listeners.push(await createKafkaListeners(groupName, topicHandlers));
+    .then(async () => {
+      if (topics) {
+        return ensureTopics(topics, partitionsPerTopic);
       }
-      return Promise.all(listeners.map((l) => l.start()));
-    }
-  })
-  .then(() => {
-    console.log('KAFKA SANDBOX STARTED');
-    if (callback) {
-      callback();
-    }
-  })
-  .catch((err) => {
-    if (callback) {
-      callback(err);
-    } else {
-      throw err;
-    }
-  });
+    })
+    .then(async () => {
+      if (topics) {
+        services.kafka_listeners = listeners = [];
+
+        const config = {
+          runtime: 'nodejs',
+          timeout: 30,
+        };
+
+        for (const groupName in topicsByGroup) {
+          const topics = Array.from(topicsByGroup[groupName]);
+          const topicHandlers = topics.reduce((topicHandlers, topic) => {
+            const src = lambdaSourceFromTopic(groupName, topic, inventory);
+            const handlerFile = path.join(src, 'index.js');
+
+            topicHandlers[topic] = (event) => {
+              return new Promise((resolve, reject) => {
+                console.log('INVOKING LAMBDA TO HANDLE TOPIC', topic);
+                invokeLambda(
+                  { inventory, lambda: { src, config, handlerFile }, event },
+                  (err) => {
+                    if (err) {
+                      reject(err);
+                    } else {
+                      resolve();
+                    }
+                  }
+                );
+              });
+            };
+            return topicHandlers;
+          }, {});
+
+          listeners.push(await createKafkaListeners(groupName, topicHandlers));
+        }
+        return Promise.all(listeners.map((l) => l.start()));
+      }
+    })
+    .then(() => {
+      console.log('KAFKA SANDBOX STARTED');
+      if (callback) {
+        callback();
+      }
+    })
+    .catch((err) => {
+      if (callback) {
+        callback(err);
+      } else {
+        throw err;
+      }
+    });
 }
 
 function end({ services }, callback) {

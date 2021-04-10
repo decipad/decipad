@@ -2,37 +2,51 @@ import { Doc } from 'automerge';
 import Automerge from 'automerge';
 import { Observable, Subject, Subscription, Observer } from 'rxjs';
 
-function replica<T>(name: string, actorId: string, initialValue: T): Replica<T> {
-  let doc: undefined | Doc<{ value: T }> = undefined
-  let refCount = 0
-  const observable = new Subject<T>()
-  let needsFlush = false
+function replica<T>(
+  name: string,
+  actorId: string,
+  initialValue: T
+): Replica<T> {
+  let doc: undefined | Doc<{ value: T }> = undefined;
+  let refCount = 0;
+  const observable = new Subject<AsyncSubject<T>>();
+  let needsFlush = false;
 
-  const subscribe = observable.subscribe
+  const subscribe = observable.subscribe;
   observable.subscribe = (observer: any) => {
-    refCount++
+    refCount++;
 
-    const subscription = subscribe.call(observable, observer as (Partial<Observer<T>> | ((value: T) => void)))
-    const unsubscribe = subscription.unsubscribe
-    let unsubscribed = false
+    const subscription = subscribe.call(
+      observable,
+      observer as Partial<Observer<AsyncSubject<T>>> | ((value: T) => void)
+    );
+    const unsubscribe = subscription.unsubscribe;
+    let unsubscribed = false;
     subscription.unsubscribe = () => {
       if (unsubscribed) {
-        return
+        return;
       }
-      unsubscribed = true
-      unsubscribe.call(subscription)
-      flush()
-      refCount --
+      unsubscribed = true;
+      unsubscribe.call(subscription);
+      flush();
+      refCount--;
       if (refCount === 0) {
-        doc = undefined
+        doc = undefined;
       }
+    };
+
+    observable.next({ loading: true, error: null, data: null });
+
+    try {
+      doc = getDoc();
+      observable.next({ loading: false, data: doc.value as T, error: null });
+    } catch (err) {
+      observable.next({ loading: false, error: err, data: null });
+      observable.complete();
     }
 
-    doc = getDoc()
-    observable.next(doc.value as T)
-
-    return subscription as Subscription
-  }
+    return subscription as Subscription;
+  };
 
   return {
     mutate,
@@ -41,89 +55,89 @@ function replica<T>(name: string, actorId: string, initialValue: T): Replica<T> 
     remove,
     getValue,
     stop,
-    isActive
-  }
+    isActive,
+  };
 
   function mutate(fn: (doc: T) => void | T): void {
-    const ldoc = getDoc()
+    const ldoc = getDoc();
     doc = Automerge.change(ldoc, (doc) => {
-      const value = fn(doc.value as T)
+      const value = fn(doc.value as T);
       if (value !== undefined) {
-        doc.value = value as T
+        doc.value = value as T;
       }
-      return doc
-    })
-    needsFlush = true
-    observable.next(doc.value as T)
+      return doc;
+    });
+    needsFlush = true;
+    observable.next({ loading: false, error: null, data: doc.value as T });
   }
 
   function flush(): Promise<void> {
     return new Promise((resolve) => {
       if (!needsFlush) {
-        return resolve()
+        return resolve();
       }
       if (!doc) {
-        return resolve()
+        return resolve();
       }
-      window.localStorage.setItem(key(), Automerge.save(doc))
-      needsFlush = false
-      resolve()
-    })
+      window.localStorage.setItem(key(), Automerge.save(doc));
+      needsFlush = false;
+      resolve();
+    });
   }
 
   function stop() {
-    observable.complete()
+    observable.complete();
   }
 
   function remove(): Promise<void> {
     return new Promise((resolve) => {
-      window.localStorage.removeItem(key())
-      observable.complete()
-      resolve()
-    })
+      window.localStorage.removeItem(key());
+      observable.complete();
+      resolve();
+    });
   }
 
   function getValue(): T {
-    return getDoc().value as T
+    return getDoc().value as T;
   }
 
   function loadDoc() {
-    const str = window.localStorage.getItem(key())
+    const str = window.localStorage.getItem(key());
     if (str) {
-      doc = Automerge.load(str, actorId)
+      doc = Automerge.load(str, actorId);
     } else {
-      doc = Automerge.from({ value: initialValue }, actorId)
+      doc = Automerge.from({ value: initialValue }, actorId);
     }
   }
 
   function getDoc(): Doc<{ value: T }> {
     if (doc === undefined) {
-      loadDoc()
+      loadDoc();
     }
     if (doc === undefined) {
-      throw new Error('doc should exist')
+      throw new Error('doc should exist');
     }
 
-    return doc
+    return doc;
   }
 
   function key(): string {
-    return `${actorId}:${name}`
+    return `${actorId}:${name}`;
   }
 
   function isActive(): boolean {
-    return doc !== undefined
+    return doc !== undefined;
   }
 }
 
 interface Replica<T> {
-  mutate: (fn: (doc: T) => void | T) => void
-  observable: Observable<T>,
-  flush: () => Promise<void>,
-  remove: () => Promise<void>,
-  getValue: () => T,
-  stop: () => void,
-  isActive: () => boolean
+  mutate: (fn: (doc: T) => void | T) => void;
+  observable: Observable<AsyncSubject<T>>;
+  flush: () => Promise<void>;
+  remove: () => Promise<void>;
+  getValue: () => T;
+  stop: () => void;
+  isActive: () => boolean;
 }
 
-export { replica, Replica }
+export { replica, Replica };

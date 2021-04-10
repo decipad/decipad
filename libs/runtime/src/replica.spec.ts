@@ -1,45 +1,55 @@
-import { replica } from './replica'
+import { replica } from './replica';
 
 describe('replica', () => {
   test('it works gets inactive when it has no subscribers', () => {
     const r = replica<string>('test', 'test actor id', '');
 
-    const expectedValues = ['', 'A', 'B']
+    expect(r.isActive()).toBe(false);
 
-    expect(r.isActive()).toBe(false)
+    const expectedValues = ['', 'A', 'B'];
+    let first = true;
+    const s = r.observable.subscribe(({ loading, data: s }) => {
+      if (first) {
+        expect(loading).toBe(true);
+        first = false;
+      } else {
+        expect(loading).toBe(false);
+        expect(s).toBe(expectedValues.shift());
+      }
+    });
 
-    const s = r.observable.subscribe((s) => {
-      expect(s).toBe(expectedValues.shift())
-    })
+    expect(r.isActive()).toBe(true);
 
-    expect(r.isActive()).toBe(true)
+    r.mutate((s) => s + 'A');
+    r.mutate((s) => s + 'B');
 
-    r.mutate((s) => s + 'A')
-    r.mutate((s) => s + 'B')
+    s.unsubscribe();
 
-    s.unsubscribe()
+    expect(expectedValues).toHaveLength(0);
+    expect(r.isActive()).toBe(false);
 
-    expect(r.isActive()).toBe(false)
+    const expectedValues2 = ['AB', 'ABC', 'ABCD'];
+    first = true;
+    const s2 = r.observable.subscribe(({ loading, data: s }) => {
+      if (first) {
+        expect(loading).toBe(true);
+        first = false;
+      } else {
+        expect(loading).toBe(false);
+        expect(s).toBe(expectedValues2.shift());
+      }
+    });
 
-    expect(expectedValues).toHaveLength(0)
+    expect(r.isActive()).toBe(true);
 
-    const expectedValues2 = ['AB', 'ABC', 'ABCD']
+    r.mutate((s) => s + 'C');
+    r.mutate((s) => s + 'D');
 
-    const s2 = r.observable.subscribe((s) => {
-      expect(s).toBe(expectedValues2.shift())
-    })
+    expect(r.getValue()).toBe('ABCD');
 
-    expect(r.isActive()).toBe(true)
+    s2.unsubscribe();
 
-    r.mutate((s) => s + 'C')
-    r.mutate((s) => s + 'D')
-
-    expect(r.getValue()).toBe('ABCD')
-
-    expect(expectedValues).toHaveLength(0)
-
-    s2.unsubscribe()
-
-    expect(r.isActive()).toBe(false)
-  })
-})
+    expect(expectedValues2).toHaveLength(0);
+    expect(r.isActive()).toBe(false);
+  });
+});
