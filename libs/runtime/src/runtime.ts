@@ -17,6 +17,7 @@ class Runtime {
   }
 
   stop() {
+    this.sessionSubject.next(null)
     this.sessionSubject.complete()
     this.workspaces.stop()
   }
