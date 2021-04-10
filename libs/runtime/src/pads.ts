@@ -16,9 +16,7 @@ export class Pads extends List {
       'padsByTag',
       runtime.actorId,
       this.mutationsObservable,
-      (pad) => {
-        return pad.tags
-      }
+      (pad) => pad.tags
     )
 
     for (let id of this.replica.getValue()) {
