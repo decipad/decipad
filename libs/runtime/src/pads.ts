@@ -36,6 +36,14 @@ export class Pads extends List {
     this.mutationsObservable.next({ before, after })
   }
 
+  async removePad(padId: Id) {
+    const replica = this.getPadReplica(padId)
+    const before = replica.getValue()
+    await replica.remove()
+    await this.remove(padId)
+    this.mutationsObservable.next({ before, after: null })
+  }
+
   getPadReplica(id: Id): Replica<Pad> {
     let replica = this.pads.get(id)
     if (replica === undefined) {

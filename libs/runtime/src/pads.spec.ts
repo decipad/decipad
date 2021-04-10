@@ -129,6 +129,41 @@ describe('workspaces', () => {
     })
   })
 
+  test('removing a pad removes the tag index', async () => {
+    const deci = new DeciRuntime(ACTOR_ID);
+
+    const pads = deci.workspace(workspaceId).pads.list()
+    let lastSeenPadIds: Id[] | null = null
+    pads.subscribe(({ loading, data }) => {
+      if (!loading) {
+        lastSeenPadIds = data
+      }
+    })
+
+    const tagKeys = deci.workspace(workspaceId).pads.byTag.keys();
+    let lastSeenTags: string[] | null = null
+    tagKeys.subscribe((keys) => {
+      lastSeenTags = keys
+    })
+
+    await deci.workspace(workspaceId).pads.removePad('pad id 1')
+
+    expect(lastSeenPadIds).toHaveLength(1)
+    expect(lastSeenPadIds![0]).toBe('pad id 2')
+
+    expect(lastSeenTags).toHaveLength(2)
+    expect(lastSeenTags![0]).toBe('tag 2')
+    expect(lastSeenTags![1]).toBe('tag 3')
+
+    deci.workspace(workspaceId).pads.byTag.get('tag 2').subscribe(({ loading, data: pads }) => {
+      if (!loading) {
+        expect(pads).toHaveLength(1)
+        expect(pads![0]).toBe('pad id 2')
+        deci.stop()
+      }
+    })
+  })
+
   // test('can push id', async () => {
   //   const deci = new DeciRuntime(ACTOR_ID);
   //   const workspaces = deci.workspaces.list();

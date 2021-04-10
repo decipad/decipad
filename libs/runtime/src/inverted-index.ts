@@ -51,13 +51,18 @@ export function invertedIndex<T extends Identifiable>(
 
   async function removeEntry(key: string, id: Id) {
     const replica = getReplicaForKey(key)
-    replica.mutate((ids) => {
+    const result = replica.mutate((ids) => {
       const index = ids.indexOf(id)
       if (index >= 0) {
         ids.splice(index, 1)
       }
     })
-    await replica.flush() // TODO: do not save index every time we make a change
+    if (result!.length === 0) {
+      replicaByKey.delete(key)
+      await replica.remove()
+    } else {
+      await replica.flush() // TODO: do not save index every time we make a change
+    }
     keysSubject.next(Array.from(replicaByKey.keys()).sort())
   }
 

@@ -259,7 +259,7 @@ const newPadProps = { name: 'new pad name' }
 
 setSaving(true)
 try {
-  await deci.pads.update(id, newPadProps)
+  await deci.workspace(id).pads.update(id, newPadProps)
 } catch (err) {
   showAnErrorMessage(err.message)
 } finally {
@@ -312,7 +312,7 @@ await deci.pads.move(padId, targetWorkspaceId, insertAtPos /* default = 0 */)
 #### Remove a pad
 
 ```js
-await deci.pads.remove(padId)
+await deci.pads.removePad(padId)
 ```
 
 #### Editing a pad's contents
