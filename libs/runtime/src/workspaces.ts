@@ -20,10 +20,10 @@ class Workspaces extends List {
     await replica.flush()
   }
 
-  async update(workspaceId: Id, workspace: Partial<Workspace>) {
+  async update(workspaceId: Id, workspaceUpdate: Partial<Workspace>) {
     const replica = this.getWorkspaceReplica(workspaceId)
     replica.mutate((workspace: Workspace) => {
-      Object.assign(workspace, workspace);
+      Object.assign(workspace, workspaceUpdate);
     });
     await this.replica.flush();
   }

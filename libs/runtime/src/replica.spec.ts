@@ -1,4 +1,4 @@
-import { replica } from './replica';
+import { createReplica as replica } from './replica';
 
 describe('replica', () => {
   test('it works gets inactive when it has no subscribers', () => {

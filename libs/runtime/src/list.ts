@@ -1,5 +1,6 @@
 import { Observable } from 'rxjs';
 import { createReplica, Replica } from './replica';
+import { Runtime } from './runtime'
 
 export class List {
   replica: Replica<Id[]>;
@@ -20,15 +21,20 @@ export class List {
     await this.replica.flush();
   }
 
-  async remove(workspaceId: Id): Promise<void> {
-    this.replica.mutate((workspaces: Workspace[]) => {
-      const index = workspaces.findIndex(
-        (workspace) => workspace.id === workspaceId
-      );
+  async push(id: Id) {
+    this.replica.mutate((ids) => {
+      ids.push(id);
+    });
+    await this.replica.flush();
+  }
+
+  async remove(id: Id): Promise<void> {
+    this.replica.mutate((ids: Id[]) => {
+      const index = ids.indexOf(id)
       if (index < 0) {
-        throw new Error(`workspace with id ${workspaceId} not found`)
+        throw new Error(`element with id ${id} not found`)
       }
-      workspaces.splice(index, 1);
+      ids.splice(index, 1);
     });
 
     await this.replica.flush()

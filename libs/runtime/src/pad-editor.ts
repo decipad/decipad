@@ -2,7 +2,7 @@ import { Observable } from 'rxjs'
 import debounce from 'lodash.debounce';
 import { Operation as SlateOperation } from 'slate';
 import { Runtime } from './runtime'
-import { replica, Replica } from './replica'
+import { createReplica, Replica } from './replica'
 import { fromSlateOpType, SupportedSlateOpTypes } from './from-slate-op';
 import { toJS } from './utils/to-js'
 import { toSync } from './utils/to-sync'
@@ -35,7 +35,7 @@ class PadEditor {
       }
     ]) as SyncPadDoc
 
-    this.replica = replica<SyncPadDoc>(`padcontent:${padId}`, runtime.actorId, defaultInitialValue)
+    this.replica = createReplica<SyncPadDoc>(`padcontent:${padId}`, runtime.actorId, defaultInitialValue)
     this.slateOpsObservable = new Observable((observer) => {
       console.log('observer', observer)
     })
