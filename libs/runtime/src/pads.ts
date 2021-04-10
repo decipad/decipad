@@ -9,8 +9,8 @@ export class Pads extends List {
   byTag: InvertedIndex
   mutationsObservable = new Subject<Mutation<Pad>>()
 
-  constructor (runtime: Runtime) {
-    super(runtime, 'pads')
+  constructor (runtime: Runtime, workspaceId: Id) {
+    super(runtime, `workspace:${workspaceId}:pads`)
 
     this.byTag = invertedIndex<Pad>(
       'padsByTag',

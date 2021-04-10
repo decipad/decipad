@@ -2,12 +2,27 @@ import { Observable, BehaviorSubject } from 'rxjs'
 import { Workspaces } from './workspaces'
 import { Pads } from './pads'
 
+interface WorkspacePads {
+  pads: Pads
+}
+
 class Runtime {
   workspaces = new Workspaces(this)
-  pads = new Pads(this)
   sessionSubject = new BehaviorSubject<Session | null>(null)
+  workspaceById = new Map<Id, WorkspacePads>()
 
   constructor(public actorId: string) {
+  }
+
+  workspace(workspaceId: Id): WorkspacePads {
+    let ws = this.workspaceById.get(workspaceId)
+    if (ws === undefined) {
+      ws = {
+        pads: new Pads(this, workspaceId)
+      }
+      this.workspaceById.set(workspaceId, ws)
+    }
+    return ws
   }
 
   setSession(session: Session) {
@@ -22,6 +37,10 @@ class Runtime {
     this.sessionSubject.next(null)
     this.sessionSubject.complete()
     this.workspaces.stop()
+    for (let ws of this.workspaceById.values()) {
+      ws.pads.stop()
+      this.workspaceById.clear()
+    }
   }
 }
 

@@ -216,7 +216,7 @@ await deci.workspaces.move(workspace, newPos)
 You can list all the pads directly inside a workspace:
 
 ```js
-const padIds : Observable<Id[]> = deci.pads.listChildrenOf(workspace.id)
+const padIds : Observable<Id[]> = deci.workspace(id).pads.list()
 const padListObserver = {
   next: (list: Pad[]) => { console.log('new pad list', list) },
   error: (err: Error) => { console.error(err) }

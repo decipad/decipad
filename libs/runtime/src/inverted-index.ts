@@ -8,7 +8,7 @@ export function invertedIndex<T extends Identifiable>(
   extract: (o: T) => string[]
   ): InvertedIndex {
   const replicaByKey: Map<string, Replica<Id[]>> = new Map()
-  const keysSubject = new BehaviorSubject<Id[]>([])
+  const keysSubject = new BehaviorSubject<string[]>([])
 
   const subscription = changeObservable.subscribe(({ before, after }) => {
     const keysBefore = before !== null ? extract(before) : []
@@ -46,6 +46,7 @@ export function invertedIndex<T extends Identifiable>(
       }
     })
     await replica.flush() // TODO: do not save index every time we make a change
+    keysSubject.next(Array.from(replicaByKey.keys()).sort())
   }
 
   async function removeEntry(key: string, id: Id) {
@@ -57,6 +58,7 @@ export function invertedIndex<T extends Identifiable>(
       }
     })
     await replica.flush() // TODO: do not save index every time we make a change
+    keysSubject.next(Array.from(replicaByKey.keys()).sort())
   }
 
   function getReplicaForKey(key: string): Replica<Id[]> {
