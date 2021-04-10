@@ -41,8 +41,6 @@ const deci = new DeciRuntime(actorId)
 
 // ...
 
-// !IMPORTANT! Stop the runtime when you don't need it more
-
 deci.stop() // stops all observables / subjects / subscriptions
 ```
 
@@ -57,18 +55,61 @@ const session: Session = ...
 deci.setSession(session)
 ```
 
+### Observables
+
+Lists and elements implement the Observer pattern. All observers emit objects with the following shape:
+
+```js
+{
+  error: Error | null, // for when an error occurs
+  loading: boolean, // true when the element is loading. Emitted immediately on subscription
+  data: T // the data with the specific type of element or list composition
+}
+```
+
+### Subscriptions
+
+A list or an individual element is an observable to which you can subscribe to.
+
+To subscribe, you have to supply an observer. An observer can be a function that has the following signature:
+
+```js
+const observer = ({ error, loading, data }) => { /**/ }
+````
+
+The type of the `data` element depends on the data type you're subscribing to.
+
+To subscribe, you have to do the following:
+
+```js
+const subscription = observable.subscribe(observer)
+````
+
+To unsubscribe, you should do the following:
+
+```js
+subscription.unsubscribe() // observable won't be called again after this
+```
+
+Here are some examples:
+
+
 ### Workspaces
+
 
 #### List workspaces
 
 ```js
-import { Observer, Subscription } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 
 const workspaceList : Observable<Workspace[]> = deci.workspaces.list();
-const listObserver = {
-  next: (list: Workspace[]) => { console.log('new list', list) },
-  error: (err: Error) => { console.error(err) }
+
+const listObserver = ({ loading: boolean, error: Error, data: Workspace[] }) => {
+  if (!loading) {
+    console.log('new list', data)
+  }
 }
+
 const subscription : Subscription = workspaceList.subscribe(listObserver);
 
 // ...
@@ -110,85 +151,6 @@ await deci.workspaces.update(id, { name: 'new workspace name'})
 
 ```js
 await deci.workspaces.delete(workspace.id);
-```
-
-### Folders
-
-#### List folders
-
-```js
-import { Observer, Subscription } from 'rxjs';
-
-const workspaceId = workspace.id
-const folderList : Observable<Folder[]> = deci.folders.listChildrenOf(workspaceId);
-const listObserver = {
-  next: (list: Folder[]) => { console.log('new folder list', list) },
-  error: (err: Error) => { console.error(err) }
-}
-const subscription : Subscription = folderList.subscribe(listObserver);
-
-// ...
-
-subscription.unsubscribe()
-````
-
-#### Create folder
-
-```js
-import { nanoid } from 'nanoid'
-
-const permission: Permission = {
-  id: nanoid(),
-  role: `user:${user.id}`,
-  isOwner: true,
-  canRead: true,
-  canWrite: true
-}
-
-const folder : Folder = {
-  id: nanoid(),
-  workspaceId: workspace.id,
-  name,
-  permissions: [permission],
-  ...
-};
-await deci.folders.create(folder);
-```
-
-#### Update folder
-
-You can pass an id of the folder and an object with the properties that you want to change:
-
-
-```js
-await deci.folders.update(id, { name: 'new folder name'})
-```
-
-#### Moving a folder
-
-You can move a folder to another workspace while at the same time updating other properties:
-
-```js
-const newFolderProps = {
-  name: 'new folder name',
-  workspaceId: newWorkspaceId
-}
-const newPositionInNewWorkspace = 2 // defaults to 0
-
-await deci.folders.update(oldWorkspaceId, folderId, newFolderProps, newPositionInNewWorkspace)
-```
-
-If the only thing you want is to move a folder without updating any other prop, you can simply:
-
-```js
-await deci.folders.move(sourceWorkspaceId, folderId, targetWorkspaceId, insertAtPos /* default = 0 */)
-```
-
-
-#### Delete folder
-
-```js
-await deci.workspaces.delete(workspace.id, folder.id);
 ```
 
 ### Pads

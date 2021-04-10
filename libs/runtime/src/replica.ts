@@ -5,9 +5,9 @@ import { Observable, Subject, Subscription, Observer } from 'rxjs';
 function replica<T>(
   name: string,
   actorId: string,
-  initialValue: T
+  initialValue: T | null = null
 ): Replica<T> {
-  let doc: undefined | Doc<{ value: T }> = undefined;
+  let doc: null | Doc<{ value: T }> = null;
   let refCount = 0;
   const observable = new Subject<AsyncSubject<T>>();
   let needsFlush = false;
@@ -31,7 +31,7 @@ function replica<T>(
       flush();
       refCount--;
       if (refCount === 0) {
-        doc = undefined;
+        doc = null;
       }
     };
 
@@ -106,15 +106,15 @@ function replica<T>(
     if (str) {
       doc = Automerge.load(str, actorId);
     } else {
-      doc = Automerge.from({ value: initialValue }, actorId);
+      doc = Automerge.from({ value: initialValue }, actorId) as Doc<{ value: T }>;
     }
   }
 
   function getDoc(): Doc<{ value: T }> {
-    if (doc === undefined) {
+    if (doc === null) {
       loadDoc();
     }
-    if (doc === undefined) {
+    if (doc === null) {
       throw new Error('doc should exist');
     }
 
@@ -126,7 +126,7 @@ function replica<T>(
   }
 
   function isActive(): boolean {
-    return doc !== undefined;
+    return doc !== null;
   }
 }
 

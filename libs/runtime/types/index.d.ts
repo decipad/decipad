@@ -16,6 +16,10 @@ declare namespace Parser {
 
 type Id = string;
 
+interface Identifiable {
+  id: Id
+}
+
 interface Session {
   user: User;
 }
