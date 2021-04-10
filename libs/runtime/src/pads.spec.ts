@@ -83,6 +83,52 @@ describe('workspaces', () => {
     })
   })
 
+  test('adding another pad with a common tag also gets indexed', async () => {
+    const deci = new DeciRuntime(ACTOR_ID);
+
+    const pads = deci.workspace(workspaceId).pads.list()
+    let lastSeenPadIds: Id[] | null = null
+    pads.subscribe(({ loading, data }) => {
+      if (!loading) {
+        lastSeenPadIds = data
+      }
+    })
+
+    const tagKeys = deci.workspace(workspaceId).pads.byTag.keys();
+    let lastSeenTags: string[] | null = null
+    tagKeys.subscribe((keys) => {
+      lastSeenTags = keys
+    })
+
+    const newPad = {
+      id: 'pad id 2',
+      name: 'Test pad 2',
+      workspaceId: workspaceId,
+      lastUpdatedAt: new Date(),
+      permissions: [],
+      tags: ['tag 2', 'tag 3']
+    }
+    await deci.workspace(workspaceId).pads.create(newPad)
+
+    expect(lastSeenPadIds).toHaveLength(2)
+    expect(lastSeenPadIds![0]).toBe('pad id 1')
+    expect(lastSeenPadIds![1]).toBe('pad id 2')
+
+    expect(lastSeenTags).toHaveLength(3)
+    expect(lastSeenTags![0]).toBe('tag 1')
+    expect(lastSeenTags![1]).toBe('tag 2')
+    expect(lastSeenTags![2]).toBe('tag 3')
+
+    deci.workspace(workspaceId).pads.byTag.get('tag 2').subscribe(({ loading, data: pads }) => {
+      if (!loading) {
+        expect(pads).toHaveLength(2)
+        expect(pads![0]).toBe('pad id 1')
+        expect(pads![1]).toBe('pad id 2')
+        deci.stop()
+      }
+    })
+  })
+
   // test('can push id', async () => {
   //   const deci = new DeciRuntime(ACTOR_ID);
   //   const workspaces = deci.workspaces.list();
