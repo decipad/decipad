@@ -45,7 +45,7 @@ export function invertedIndex<T extends Identifiable>(
 
   async function ensureEntry(key: string, id: Id) {
     const replica = getReplicaForKey(key)
-    const result = replica.mutate((ids) => {
+    replica.mutate((ids) => {
       if (ids.indexOf(id) < 0) {
         ids.push(id)
       }
