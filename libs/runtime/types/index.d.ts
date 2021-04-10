@@ -16,6 +16,8 @@ declare namespace Parser {
 
 type Id = string;
 
+type Tags = string[]
+
 interface Identifiable {
   id: Id
 }
@@ -50,6 +52,7 @@ interface Pad {
   name: string;
   workspaceId: string;
   lastUpdatedAt: Date;
+  tags: Tags
   permissions: Permission[]
 }
 
@@ -92,4 +95,9 @@ interface AsyncSubject<T> {
   error: Error | null;
   loading: boolean;
   data: T | null;
+}
+
+interface Mutation<T> {
+  before: T | null,
+  after: T | null
 }

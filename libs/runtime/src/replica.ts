@@ -58,7 +58,7 @@ function createReplica<T>(
     isActive,
   };
 
-  function mutate(fn: (doc: T) => void | T): void {
+  function mutate(fn: (doc: T) => void | T): T {
     const ldoc = getDoc();
     doc = Automerge.change(ldoc, (doc) => {
       const value = fn(doc.value as T);
@@ -69,6 +69,7 @@ function createReplica<T>(
     });
     needsFlush = true;
     observable.next({ loading: false, error: null, data: doc.value as T });
+    return doc.value as T
   }
 
   function flush(): Promise<void> {
@@ -132,7 +133,7 @@ function createReplica<T>(
 }
 
 interface Replica<T> {
-  mutate: (fn: (doc: T) => void | T) => void;
+  mutate: (fn: (doc: T) => void | T) => T;
   observable: Observable<AsyncSubject<T>>;
   flush: () => Promise<void>;
   remove: () => Promise<void>;

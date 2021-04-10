@@ -1,8 +1,10 @@
 import { Observable, BehaviorSubject } from 'rxjs'
 import { Workspaces } from './workspaces'
+import { Pads } from './pads'
 
 class Runtime {
   workspaces = new Workspaces(this)
+  pads = new Pads(this)
   sessionSubject = new BehaviorSubject<Session | null>(null)
 
   constructor(public actorId: string) {

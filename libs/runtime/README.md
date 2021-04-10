@@ -216,7 +216,7 @@ await deci.workspaces.move(workspace, newPos)
 You can list all the pads directly inside a workspace:
 
 ```js
-const padList : Observable<Pad[]> = deci.pads.listChildrenOf(workspace.id)
+const padIds : Observable<Id[]> = deci.pads.listChildrenOf(workspace.id)
 const padListObserver = {
   next: (list: Pad[]) => { console.log('new pad list', list) },
   error: (err: Error) => { console.error(err) }
@@ -291,12 +291,11 @@ try {
 
 #### Moving a pad
 
-You can move a pad to another folder while at the same time updating other properties:
+You can move a pad to another workspace while at the same time updating other properties:
 
 ```js
 const newPadProps = {
   name: 'new pad name',
-  folderId: newFolderId,
   workspaceId: newWorkspaceId
 }
 const newPositionInNewFolder = 2 // defaults to 0
@@ -307,7 +306,7 @@ await deci.pads.update(padId, newPadProps, newPositionInNewFolder)
 If the only thing you want is to move a pad without updating any other prop, you can simply:
 
 ```js
-await deci.pads.move(padId, targetWorkspaceId, targetFolderId, insertAtPos /* default = 0 */)
+await deci.pads.move(padId, targetWorkspaceId, insertAtPos /* default = 0 */)
 ```
 
 #### Remove a pad
