@@ -47,17 +47,12 @@ describe('workspaces', () => {
 
   test('errors if we try to remove nonexisting id', async () => {
     const deci = new DeciRuntime(nanoid());
-    const workspaces = deci.workspaces.list();
-    let lastSeen: Id[] | null = null
-    workspaces.subscribe(({ data }) => {
-      lastSeen = data
-    });
-
-    await expect(deci.workspaces.remove('does not exist')).rejects.toThrow('element with id does not exist not found')
+    await expect(deci.workspaces.remove('does not exist'))
+      .rejects.toThrow('element with id does not exist not found')
     deci.stop()
   })
 
-  test('removes existing id', () => {
+  test('removes existing id', async () => {
     const deci = new DeciRuntime(nanoid());
     const workspaces = deci.workspaces.list();
     let lastSeen: Id[] | null = null
@@ -68,7 +63,7 @@ describe('workspaces', () => {
     await deci.workspaces.remove(existingId)
 
     expect(lastSeen).toHaveLength(1)
-    expect(lastSeen[0]).not.toBe(existingId)
+    expect(lastSeen![0]).not.toBe(existingId)
 
     deci.stop()
   })
