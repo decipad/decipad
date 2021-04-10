@@ -1,5 +1,6 @@
-import { Observable, BehaviorSubject } from 'rxjs';
+import { Observable, BehaviorSubject, from } from 'rxjs';
 import { createReplica, Replica } from './replica'
+import { fnQueue } from './utils/fn-queue'
 
 export function invertedIndex<T extends Identifiable>(
   name: string,
@@ -9,22 +10,26 @@ export function invertedIndex<T extends Identifiable>(
   ): InvertedIndex {
   const replicaByKey: Map<string, Replica<Id[]>> = new Map()
   const keysSubject = new BehaviorSubject<string[]>([])
+  const queue = fnQueue()
 
   const subscription = changeObservable.subscribe(({ before, after }) => {
-    const keysBefore = before !== null ? extract(before) : []
-    const keysAfter = after !== null ? extract(after) : []
+    queue.push(async () => {
+      const keysBefore = before !== null ? extract(before) : []
+      const keysAfter = after !== null ? extract(after) : []
 
-    const id = before !== null ? before.id : after!.id
-    for (const key of keysAfter) {
-      const index = keysBefore.indexOf(key)
-      if (index < 0) {
-        ensureEntry(key, id)
+      const id = before !== null ? before.id : after!.id
+      for (const key of keysAfter) {
+        const index = keysBefore.indexOf(key)
+        if (index < 0) {
+          await ensureEntry(key, id)
+        }
         keysBefore.splice(index, 1)
       }
-    }
-    for (const removeKey of keysBefore) {
-      removeEntry(removeKey, id)
-    }
+      for (const removeKey of keysBefore) {
+        await removeEntry(removeKey, id)
+      }
+      keysSubject.next(Array.from(replicaByKey.keys()).sort())
+    })
   })
 
   function keys(): Observable<Id[]> {
@@ -33,20 +38,19 @@ export function invertedIndex<T extends Identifiable>(
 
   function get(key: string): Observable<AsyncSubject<Id[]>> {
     if (!replicaByKey.has(key)) {
-      throw new Error(`index does not contain key ${key}`)
+      return from([{ loading: true, error: null, data: null}, { loading: false, error: null, data: []}])
     }
     return replicaByKey.get(key)!.observable
   }
 
   async function ensureEntry(key: string, id: Id) {
     const replica = getReplicaForKey(key)
-    replica.mutate((ids) => {
+    const result = replica.mutate((ids) => {
       if (ids.indexOf(id) < 0) {
         ids.push(id)
       }
     })
     await replica.flush() // TODO: do not save index every time we make a change
-    keysSubject.next(Array.from(replicaByKey.keys()).sort())
   }
 
   async function removeEntry(key: string, id: Id) {
@@ -63,7 +67,6 @@ export function invertedIndex<T extends Identifiable>(
     } else {
       await replica.flush() // TODO: do not save index every time we make a change
     }
-    keysSubject.next(Array.from(replicaByKey.keys()).sort())
   }
 
   function getReplicaForKey(key: string): Replica<Id[]> {

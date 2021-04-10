@@ -70,6 +70,8 @@ describe('workspaces', () => {
     expect(lastSeenPadIds).toHaveLength(1)
     expect(lastSeenPadIds![0]).toBe('pad id 1')
 
+    await timeout(100)
+
     expect(lastSeenTags).toHaveLength(2)
     expect(lastSeenTags![0]).toBe('tag 1')
     expect(lastSeenTags![1]).toBe('tag 2')
@@ -114,6 +116,8 @@ describe('workspaces', () => {
     expect(lastSeenPadIds![0]).toBe('pad id 1')
     expect(lastSeenPadIds![1]).toBe('pad id 2')
 
+    await timeout(100)
+
     expect(lastSeenTags).toHaveLength(3)
     expect(lastSeenTags![0]).toBe('tag 1')
     expect(lastSeenTags![1]).toBe('tag 2')
@@ -129,7 +133,7 @@ describe('workspaces', () => {
     })
   })
 
-  test('removing a pad removes the tag index', async () => {
+  test('removing a pad removes the tag index', async (done) => {
     const deci = new DeciRuntime(ACTOR_ID);
 
     const pads = deci.workspace(workspaceId).pads.list()
@@ -151,6 +155,8 @@ describe('workspaces', () => {
     expect(lastSeenPadIds).toHaveLength(1)
     expect(lastSeenPadIds![0]).toBe('pad id 2')
 
+    await timeout(100)
+
     expect(lastSeenTags).toHaveLength(2)
     expect(lastSeenTags![0]).toBe('tag 2')
     expect(lastSeenTags![1]).toBe('tag 3')
@@ -160,6 +166,38 @@ describe('workspaces', () => {
         expect(pads).toHaveLength(1)
         expect(pads![0]).toBe('pad id 2')
         deci.stop()
+        done()
+      }
+    })
+  })
+
+  test('updating a pad updates the tag index', async (done) => {
+    const deci = new DeciRuntime(ACTOR_ID);
+
+    const tagKeys = deci.workspace(workspaceId).pads.byTag.keys();
+    let lastSeenTags: string[] | null = null
+    tagKeys.subscribe((keys) => {
+      lastSeenTags = keys
+    })
+
+    deci.workspace(workspaceId).pads.update('pad id 2', { tags: ['tag 3']})
+
+    await timeout(100)
+
+    expect(lastSeenTags).toHaveLength(1)
+    expect(lastSeenTags![0]).toBe('tag 3')
+
+    deci.workspace(workspaceId).pads.byTag.get('tag 2').subscribe(({ loading, data: pads }) => {
+      if (!loading) {
+        expect(pads).toHaveLength(0)
+        deci.workspace(workspaceId).pads.byTag.get('tag 3').subscribe(({ loading, data: pads }) => {
+          if (!loading) {
+            expect(pads).toHaveLength(1)
+            expect(pads![0]).toBe('pad id 2')
+            deci.stop()
+            done()
+          }
+        })
       }
     })
   })
@@ -255,3 +293,9 @@ describe('workspaces', () => {
   //   deci.stop()
   // })
 });
+
+function timeout(ms: number) {
+  return new Promise((resolve) => {
+    setTimeout(() => resolve(), ms);
+  });
+}

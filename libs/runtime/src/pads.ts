@@ -36,6 +36,16 @@ export class Pads extends List {
     this.mutationsObservable.next({ before, after })
   }
 
+  async update(id: Id, pad: Partial<Pad>) {
+    const replica = this.getPadReplica(id)
+    const before = replica.getValue()
+    const after = replica.mutate((padBefore) => {
+      Object.assign(padBefore, pad)
+    })
+    await replica.flush()
+    this.mutationsObservable.next({ before, after })
+  }
+
   async removePad(padId: Id) {
     const replica = this.getPadReplica(padId)
     const before = replica.getValue()
