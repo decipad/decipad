@@ -2,7 +2,7 @@ import { Doc } from 'automerge';
 import Automerge from 'automerge';
 import { Observable, Subject, Subscription, Observer } from 'rxjs';
 
-function replica<T>(
+function createReplica<T>(
   name: string,
   actorId: string,
   initialValue: T | null = null
@@ -92,6 +92,7 @@ function replica<T>(
   function remove(): Promise<void> {
     return new Promise((resolve) => {
       window.localStorage.removeItem(key());
+      observable.next({ loading: false, error: null, data: null})
       observable.complete();
       resolve();
     });
@@ -140,4 +141,4 @@ interface Replica<T> {
   isActive: () => boolean;
 }
 
-export { replica, Replica };
+export { createReplica, Replica };

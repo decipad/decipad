@@ -6,9 +6,9 @@ describe('workspaces', () => {
   test('can subscribe and remove subscription', (done) => {
     const deci = new DeciRuntime(nanoid());
     const workspaces = deci.workspaces.list();
-    workspaces.subscribe(({ loading, data: workspaces }) => {
+    workspaces.subscribe(({ loading, data: ids }) => {
       if (!loading) {
-        expect(workspaces).toHaveLength(0);
+        expect(ids).toHaveLength(0);
         deci.stop();
         done();
       }
@@ -33,18 +33,10 @@ describe('workspaces', () => {
       }
     });
 
-    const permission = {
-      id: nanoid(),
-      role: `user:user_id`,
-      isOwner: true,
-      canRead: true,
-      canWrite: true,
-    };
-
     const workspace: Workspace = {
       id: nanoid(),
       name: 'Test workspace',
-      permissions: [permission],
+      permissions: [],
     };
     expectedWorkspaces.push(workspace);
 

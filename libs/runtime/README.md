@@ -91,11 +91,49 @@ To unsubscribe, you should do the following:
 subscription.unsubscribe() // observable won't be called again after this
 ```
 
+### List subscriptions
+
+When you subscribe to a list (like a list of Workspaces or a list of Tags), you subscribe to a value that is an array of ids. These ids are strings.
+
+Then, in each UI component that renders each element, you should subscribe to the detail of the object, like this:
+
+```js
+const Workspace = ({ id }) => {
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const [workspace, setWorkspace] = useState(null)
+
+  useEffect(() => {
+    const observable = deci.workspaces.get(id)
+    const subscription = observable.subscribe(({ loading, data: workspace, error }) => {
+      setLoading(loading)
+      setError(error)
+      setWorkspace(workspace)
+    })
+
+    return () => subscription.unsubscribe()
+  }, [id])
+}
+````
+
 Here are some examples:
 
 
 ### Workspaces
 
+
+#### Get Workspace
+
+```js
+const workspaceObservable = deci.workspaces.get(id)
+const subscription = workspaceObservable.subscribe(({ loading, data: workspace, error }) => {
+  console.log({ loading, error, workspace })
+})
+
+/*...*/
+
+subscription.unsubscribe()
+```
 
 #### List workspaces
 
@@ -104,7 +142,7 @@ import { Observable, Subscription } from 'rxjs';
 
 const workspaceList : Observable<Workspace[]> = deci.workspaces.list();
 
-const listObserver = ({ loading: boolean, error: Error, data: Workspace[] }) => {
+const listObserver = ({ loading: boolean, error: Error, data: Id[] }) => {
   if (!loading) {
     console.log('new list', data)
   }
@@ -152,6 +190,24 @@ await deci.workspaces.update(id, { name: 'new workspace name'})
 ```js
 await deci.workspaces.delete(workspace.id);
 ```
+
+#### Insert Workspace in list
+
+```js
+await deci.workspaces.insertAt(pos, workspace.id)
+````
+
+#### Remove Workspace
+
+```js
+await deci.workspaces.remove(workspace.id)
+````
+
+#### Move Workspace within list
+
+```js
+await deci.workspaces.move(workspace, newPos)
+````
 
 ### Pads
 

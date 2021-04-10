@@ -37,13 +37,6 @@ interface Workspace {
   permissions: Permission[];
 }
 
-interface Folder {
-  id: Id;
-  workspaceId: string;
-  name: string;
-  permissions: Permission[];
-}
-
 interface Permission {
   id: Id;
   role: RoleId;
@@ -56,8 +49,8 @@ interface Pad {
   id: Id;
   name: string;
   workspaceId: string;
-  folderId: string;
   lastUpdatedAt: Date;
+  permissions: Permission[]
 }
 
 interface ComputationResult {

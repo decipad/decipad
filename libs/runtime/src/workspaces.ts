@@ -1,61 +1,52 @@
 import { Observable } from 'rxjs';
 import { Runtime } from './runtime';
-import { replica, Replica } from './replica';
+import { createReplica, Replica } from './replica';
+import { List } from './list'
 
-class Workspaces {
-  runtime: Runtime;
-  replica: Replica<Workspace[]>;
+class Workspaces extends List {
+  workspaces: Map<Id, Replica<Workspace>> = new Map()
 
-  constructor(runtime: Runtime) {
-    this.runtime = runtime;
-    const initialValue = [] as Workspace[];
-    this.replica = replica('workspaces', runtime.actorId, initialValue);
+  constructor(public runtime: Runtime) {
+    super(runtime, 'workspaces')
   }
 
-  list(): Observable<AsyncSubject<Workspace[]>> {
-    return this.replica.observable;
+  get(id: Id): Observable<AsyncSubject<Workspace>> {
+    return this.getWorkspaceReplica(id).observable
   }
 
   async create(workspace: Workspace) {
-    this.replica.mutate((workspaces: Workspace[]) => {
-      workspaces.push(workspace);
-    });
-    await this.replica.flush();
+    const replica = this.getWorkspaceReplica(workspace.id)
+    replica.mutate(() => workspace)
+    await replica.flush()
   }
 
   async update(workspaceId: Id, workspace: Partial<Workspace>) {
-    this.replica.mutate((workspaces: Workspace[]) => {
-      const index = workspaces.findIndex(
-        (workspace) => workspace.id === workspaceId
-      );
-      if (index < 0) {
-        throw new Error(`workspace with id ${workspaceId} not found`);
-      }
-      Object.assign(workspaces[index], workspace);
+    const replica = this.getWorkspaceReplica(workspaceId)
+    replica.mutate((workspace: Workspace) => {
+      Object.assign(workspace, workspace);
     });
     await this.replica.flush();
   }
 
-  remove(workspaceId: string): Promise<void> {
-    return new Promise((resolve, reject) => {
-      this.replica.mutate((workspaces: Workspace[]) => {
-        const index = workspaces.findIndex(
-          (workspace) => workspace.id === workspaceId
-        );
-        if (index < 0) {
-          return reject(
-            new Error(`workspace with id ${workspaceId} not found`)
-          );
-        }
-        workspaces.splice(index, 1);
-      });
+  async remove(workspaceId: Id): Promise<void> {
+    await super.remove(workspaceId)
+    await this.getWorkspaceReplica(workspaceId).remove()
+  }
 
-      this.replica.flush().then(resolve).catch(reject);
-    });
+  getWorkspaceReplica(id: Id): Replica<Workspace> {
+    let replica = this.workspaces.get(id)
+    if (replica === undefined) {
+      replica = createReplica(`workspace:${id}`, this.runtime.actorId)
+      this.workspaces.set(id, replica)
+    }
+    return replica
   }
 
   stop() {
-    this.replica.stop();
+    super.stop()
+    for (let workspaceReplica of this.workspaces.values()) {
+      workspaceReplica.stop()
+    }
   }
 }
 
