@@ -4,6 +4,17 @@ describe('replica', () => {
   test('it works gets inactive when it has no subscribers', () => {
     const r = replica<string>('test', 'test actor id', '');
 
+    const expectedSubscriberCounts = [0, 1, 0, 1, 0]
+    let completedSubscriberCount = false
+    r.subscriptionCountObservable.subscribe({
+      next: (count) => {
+        expect(count).toBe(expectedSubscriberCounts.shift())
+      },
+      complete: () => {
+        completedSubscriberCount = true
+      }
+    })
+
     expect(r.isActive()).toBe(false);
 
     const expectedValues = ['', 'A', 'B'];
@@ -51,5 +62,9 @@ describe('replica', () => {
 
     expect(expectedValues2).toHaveLength(0);
     expect(r.isActive()).toBe(false);
+
+    expect(expectedSubscriberCounts).toHaveLength(0)
+    r.stop()
+    expect(completedSubscriberCount).toBe(true)
   });
 });
