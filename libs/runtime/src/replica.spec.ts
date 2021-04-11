@@ -2,7 +2,7 @@ import { createReplica as replica } from './replica';
 
 describe('replica', () => {
   test('it works gets inactive when it has no subscribers', () => {
-    const r = replica<string>('test', 'test actor id', '');
+    const r = replica<string>('test', 'test user id', 'test actor id', '');
 
     const expectedSubscriberCounts = [0, 1, 0, 1, 0]
     let completedSubscriberCount = false
@@ -17,7 +17,7 @@ describe('replica', () => {
 
     expect(r.isActive()).toBe(false);
 
-    const expectedValues = ['', 'A', 'B'];
+    const expectedValues = ['', 'A', 'AB'];
     let first = true;
     const s = r.observable.subscribe(({ loading, data: s }) => {
       if (first) {
@@ -29,10 +29,10 @@ describe('replica', () => {
       }
     });
 
-    expect(r.isActive()).toBe(true);
-
     r.mutate((s) => s + 'A');
     r.mutate((s) => s + 'B');
+
+    expect(r.isActive()).toBe(true);
 
     s.unsubscribe();
 
