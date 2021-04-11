@@ -14,6 +14,7 @@ class PadEditor {
   slateOpsObservable: Observable<SlateOperation>
   debouncedProcessSlateOps: () => void
   computer: Computer
+  subscriptionCountObservable: Observable<number>
 
   constructor(padId: Id, runtime: Runtime) {
     this.processSlateOps = this.processSlateOps.bind(this);
@@ -36,6 +37,7 @@ class PadEditor {
     ]) as SyncPadDoc
 
     this.replica = createReplica<SyncPadDoc>(`padcontent:${padId}`, runtime.actorId, defaultInitialValue)
+    this.subscriptionCountObservable = this.replica.subscriptionCountObservable
     this.slateOpsObservable = new Observable((observer) => {
       console.log('observer', observer)
     })

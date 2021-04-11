@@ -22,7 +22,7 @@ describe('workspaces', () => {
     const deci = new DeciRuntime(ACTOR_ID);
     const workspaces = deci.workspaces.list();
     let lastSeen: Id[] | null = null
-    workspaces.subscribe(({ data }) => {
+    const sub = workspaces.subscribe(({ data }) => {
       lastSeen = data
     });
 
@@ -30,6 +30,7 @@ describe('workspaces', () => {
     await deci.workspaces.push(id)
     expect(lastSeen).toHaveLength(1)
     expect(lastSeen![0]).toBe(id)
+    sub.unsubscribe()
     deci.stop()
   })
 
@@ -37,7 +38,7 @@ describe('workspaces', () => {
     const deci = new DeciRuntime(ACTOR_ID);
     const workspaces = deci.workspaces.list();
     let lastSeen: Id[] | null = null
-    workspaces.subscribe(({ data }) => {
+    const sub = workspaces.subscribe(({ data }) => {
       lastSeen = data
     });
 
@@ -45,6 +46,7 @@ describe('workspaces', () => {
     await deci.workspaces.insertAt(0, id)
     expect(lastSeen).toHaveLength(2)
     expect(lastSeen![0]).toBe(id)
+    sub.unsubscribe()
     deci.stop()
   })
 
@@ -59,7 +61,7 @@ describe('workspaces', () => {
     const deci = new DeciRuntime(ACTOR_ID);
     const workspaces = deci.workspaces.list();
     let lastSeen: Id[] | null = null
-    workspaces.subscribe(({ data }) => {
+    const sub = workspaces.subscribe(({ data }) => {
       lastSeen = data
     });
 
@@ -67,17 +69,18 @@ describe('workspaces', () => {
 
     expect(lastSeen).toHaveLength(1)
     expect(lastSeen![0]).not.toBe(existingId)
-
+    sub.unsubscribe()
     deci.stop()
   })
 
   test('getting non-existing workspace yields null', () => {
     const deci = new DeciRuntime(ACTOR_ID);
     let lastSeen: Workspace | null = null
-    deci.workspaces.get('non existing workspace id').subscribe(({ data }) => {
+    const sub = deci.workspaces.get('non existing workspace id').subscribe(({ data }) => {
       lastSeen = data
     })
     expect(lastSeen).toBeNull()
+    sub.unsubscribe()
     deci.stop()
   })
 
@@ -98,7 +101,7 @@ describe('workspaces', () => {
   test('can retrieve observable for existing workspace', () => {
     const deci = new DeciRuntime(ACTOR_ID);
     let lastSeen: Workspace | null = null
-    deci.workspaces.get(workspaceId).subscribe(({ data }) => {
+    const sub = deci.workspaces.get(workspaceId).subscribe(({ data }) => {
       lastSeen = data
     })
     expect(lastSeen).toMatchObject({
@@ -106,6 +109,7 @@ describe('workspaces', () => {
       name: 'Test workspace',
       permissions: []
     })
+    sub.unsubscribe()
     deci.stop()
   })
 });

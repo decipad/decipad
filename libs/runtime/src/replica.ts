@@ -1,6 +1,6 @@
 import { Doc } from 'automerge';
 import Automerge from 'automerge';
-import { Observable, Subject, Subscription, Observer } from 'rxjs';
+import { Observable, Subject, BehaviorSubject, Subscription, Observer } from 'rxjs';
 
 function createReplica<T>(
   name: string,
@@ -10,11 +10,13 @@ function createReplica<T>(
   let doc: null | Doc<{ value: T }> = null;
   let refCount = 0;
   const observable = new Subject<AsyncSubject<T>>();
+  const subscriptionCountObservable = new BehaviorSubject<number>(0)
   let needsFlush = false;
 
   const subscribe = observable.subscribe;
   observable.subscribe = (observer: any) => {
     refCount++;
+    subscriptionCountObservable.next(refCount)
 
     const subscription = subscribe.call(
       observable,
@@ -30,6 +32,7 @@ function createReplica<T>(
       unsubscribe.call(subscription);
       flush();
       refCount--;
+      subscriptionCountObservable.next(refCount)
       if (refCount === 0) {
         doc = null;
       }
@@ -56,6 +59,7 @@ function createReplica<T>(
     getValue,
     stop,
     isActive,
+    subscriptionCountObservable
   };
 
   function mutate(fn: (doc: T) => void | T): T | null {
@@ -88,6 +92,7 @@ function createReplica<T>(
 
   function stop() {
     observable.complete();
+    subscriptionCountObservable.complete();
   }
 
   function remove(): Promise<void> {
@@ -140,6 +145,7 @@ interface Replica<T> {
   getValue: () => T;
   stop: () => void;
   isActive: () => boolean;
+  subscriptionCountObservable: Observable<number>
 }
 
 export { createReplica, Replica };

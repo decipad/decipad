@@ -1,11 +1,13 @@
-import { Subject } from 'rxjs'
+import { Subject, Observable } from 'rxjs'
 import { Runtime } from './runtime'
 import { List } from './list'
 import { invertedIndex, InvertedIndex } from './inverted-index'
 import { Replica, createReplica } from './replica'
+import { PadEditor } from './pad-editor'
 
 export class Pads extends List {
   pads: Map<Id, Replica<Pad>> = new Map()
+  editors: Map<Id, PadEditor> = new Map()
   byTag: InvertedIndex
   mutationsObservable = new Subject<Mutation<Pad>>()
 
@@ -25,6 +27,26 @@ export class Pads extends List {
         this.mutationsObservable.next({ before: null, after: value })
       }
     }
+  }
+
+  edit (padId: Id) {
+    let editor = this.editors.get(padId)
+    if (editor === undefined) {
+      editor = new PadEditor(padId, this.runtime)
+      let firstZeroHappened = false
+      editor.subscriptionCountObservable.subscribe((subscriptionCount) => {
+        if (subscriptionCount === 0) {
+          if (firstZeroHappened) {
+            editor!.stop()
+            this.editors.delete(padId)
+          } else {
+            firstZeroHappened = true
+          }
+        }
+      })
+      this.editors.set(padId, editor)
+    }
+    return editor
   }
 
   async create(pad: Pad) {
@@ -54,10 +76,25 @@ export class Pads extends List {
     this.mutationsObservable.next({ before, after: null })
   }
 
-  getPadReplica(id: Id): Replica<Pad> {
+  get(padId: Id): Observable<AsyncSubject<Pad>> {
+    return this.getPadReplica(padId).observable
+  }
+
+  private getPadReplica(id: Id): Replica<Pad> {
     let replica = this.pads.get(id)
     if (replica === undefined) {
       replica = createReplica(`pad:${id}`, this.runtime.actorId)
+      let firstZeroHappened = false
+      replica.subscriptionCountObservable.subscribe((subscriberCount) => {
+        if (subscriberCount === 0) {
+          if (firstZeroHappened) {
+            replica!.stop()
+            this.pads.delete(id)
+          } else {
+            firstZeroHappened = true
+          }
+        }
+      })
       this.pads.set(id, replica)
     }
     return replica
