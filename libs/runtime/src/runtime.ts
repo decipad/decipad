@@ -37,7 +37,7 @@ class Runtime {
     this.sessionSubject.next(null)
     this.sessionSubject.complete()
     this.workspaces.stop()
-    for (let ws of this.workspaceById.values()) {
+    for (const ws of this.workspaceById.values()) {
       ws.pads.stop()
       this.workspaceById.clear()
     }

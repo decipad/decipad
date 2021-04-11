@@ -27,7 +27,7 @@ describe('workspaces', () => {
       lastSeen = data
     });
 
-    let id = existingId = nanoid()
+    const id = existingId = nanoid()
     await deci.workspaces.push(id)
     expect(lastSeen).toHaveLength(1)
     expect(lastSeen![0]).toBe(id)
@@ -43,7 +43,7 @@ describe('workspaces', () => {
       lastSeen = data
     });
 
-    let id = nanoid()
+    const id = nanoid()
     await deci.workspaces.insertAt(0, id)
     expect(lastSeen).toHaveLength(2)
     expect(lastSeen![0]).toBe(id)

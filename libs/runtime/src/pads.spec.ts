@@ -5,7 +5,7 @@ const USER_ID = 'workspace test user id'
 const ACTOR_ID = 'workspace test actor id'
 
 describe('pads', () => {
-  let workspaceId = 'workspace id'
+  const workspaceId = 'workspace id'
 
   beforeAll(async () => {
     const deci = new DeciRuntime(USER_ID, ACTOR_ID);

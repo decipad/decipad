@@ -81,7 +81,7 @@ export function invertedIndex<T extends Identifiable>(
 
   function stop() {
     subscription.unsubscribe()
-    for (let replica of replicaByKey.values()) {
+    for (const replica of replicaByKey.values()) {
       replica.stop()
     }
     replicaByKey.clear()

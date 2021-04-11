@@ -1,7 +1,7 @@
 import { Observable } from 'rxjs';
 import { Runtime } from './runtime';
 import { createReplica, Replica } from './replica';
-import { List } from './list'
+import { List } from './list';
 
 class Workspaces extends List {
   workspaces: Map<Id, Replica<Workspace>> = new Map()
@@ -44,7 +44,7 @@ class Workspaces extends List {
 
   stop() {
     super.stop()
-    for (let workspaceReplica of this.workspaces.values()) {
+    for (const workspaceReplica of this.workspaces.values()) {
       workspaceReplica.stop()
     }
   }

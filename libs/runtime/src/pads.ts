@@ -22,7 +22,7 @@ export class Pads extends List {
       (pad) => pad.tags
     )
 
-    for (let id of this.replica.getValue()) {
+    for (const id of this.replica.getValue()) {
       const value = this.getPadReplica(id).getValue()
       if (value !== null) {
         this.mutationsObservable.next({ before: null, after: value })
@@ -103,7 +103,7 @@ export class Pads extends List {
 
   stop() {
     this.mutationsObservable.complete()
-    for (let pad of this.pads.values()) {
+    for (const pad of this.pads.values()) {
       pad.stop()
     }
     this.byTag.stop()
