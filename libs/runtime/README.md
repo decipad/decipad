@@ -36,8 +36,9 @@ All values are provided as a subscription, calling the observer provided by the 
 
 ```js
 // Create the runtime
+const userId: string = ...
 const actorId: string = ...
-const deci = new DeciRuntime(actorId)
+const deci = new DeciRuntime(userId, actorId)
 
 // ...
 
@@ -47,7 +48,7 @@ deci.stop() // stops all observables / subjects / subscriptions
 
 ### Identify
 
-You need to hook it to your session provider:
+You can hook it to your session provider:
 
 ```js
 const session: Session = ...

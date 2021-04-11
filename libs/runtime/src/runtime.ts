@@ -11,7 +11,7 @@ class Runtime {
   sessionSubject = new BehaviorSubject<Session | null>(null)
   workspaceById = new Map<Id, WorkspacePads>()
 
-  constructor(public actorId: string) {
+  constructor(public userId: string, public actorId: string) {
   }
 
   workspace(workspaceId: Id): WorkspacePads {

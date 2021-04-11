@@ -16,6 +16,7 @@ export class Pads extends List {
 
     this.byTag = invertedIndex<Pad>(
       'padsByTag',
+      runtime.userId,
       runtime.actorId,
       this.mutationsObservable,
       (pad) => pad.tags
@@ -83,7 +84,7 @@ export class Pads extends List {
   private getPadReplica(id: Id): Replica<Pad> {
     let replica = this.pads.get(id)
     if (replica === undefined) {
-      replica = createReplica(`pad:${id}`, this.runtime.actorId)
+      replica = createReplica(`pad:${id}`, this.runtime.userId, this.runtime.actorId)
       let firstZeroHappened = false
       replica.subscriptionCountObservable.subscribe((subscriberCount) => {
         if (subscriberCount === 0) {

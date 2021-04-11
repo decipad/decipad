@@ -1,13 +1,14 @@
 import { nanoid } from 'nanoid';
 import { DeciRuntime } from './';
 
+const USER_ID = 'test user id'
 const ACTOR_ID = 'workspace test actor id'
 
 describe('workspaces', () => {
   let existingId = ''
   let workspaceId = ''
   test('starts with zero elements', (done) => {
-    const deci = new DeciRuntime(ACTOR_ID);
+    const deci = new DeciRuntime(USER_ID, ACTOR_ID);
     const workspaces = deci.workspaces.list();
     workspaces.subscribe(({ loading, data: ids }) => {
       if (!loading) {
@@ -19,7 +20,7 @@ describe('workspaces', () => {
   });
 
   test('can push id', async () => {
-    const deci = new DeciRuntime(ACTOR_ID);
+    const deci = new DeciRuntime(USER_ID, ACTOR_ID);
     const workspaces = deci.workspaces.list();
     let lastSeen: Id[] | null = null
     const sub = workspaces.subscribe(({ data }) => {
@@ -35,7 +36,7 @@ describe('workspaces', () => {
   })
 
   test('can insert id at given position', async () => {
-    const deci = new DeciRuntime(ACTOR_ID);
+    const deci = new DeciRuntime(USER_ID, ACTOR_ID);
     const workspaces = deci.workspaces.list();
     let lastSeen: Id[] | null = null
     const sub = workspaces.subscribe(({ data }) => {
@@ -51,14 +52,14 @@ describe('workspaces', () => {
   })
 
   test('errors if we try to remove nonexisting id', async () => {
-    const deci = new DeciRuntime(ACTOR_ID);
+    const deci = new DeciRuntime(USER_ID, ACTOR_ID);
     await expect(deci.workspaces.remove('does not exist'))
       .rejects.toThrow('element with id does not exist not found')
     deci.stop()
   })
 
   test('removes existing id', async () => {
-    const deci = new DeciRuntime(ACTOR_ID);
+    const deci = new DeciRuntime(USER_ID, ACTOR_ID);
     const workspaces = deci.workspaces.list();
     let lastSeen: Id[] | null = null
     const sub = workspaces.subscribe(({ data }) => {
@@ -74,7 +75,7 @@ describe('workspaces', () => {
   })
 
   test('getting non-existing workspace yields null', () => {
-    const deci = new DeciRuntime(ACTOR_ID);
+    const deci = new DeciRuntime(USER_ID, ACTOR_ID);
     let lastSeen: Workspace | null = null
     const sub = deci.workspaces.get('non existing workspace id').subscribe(({ data }) => {
       lastSeen = data
@@ -85,7 +86,7 @@ describe('workspaces', () => {
   })
 
   test('can create workspace', async () => {
-    const deci = new DeciRuntime(ACTOR_ID);
+    const deci = new DeciRuntime(USER_ID, ACTOR_ID);
     workspaceId = nanoid()
     const workspace = {
       id: workspaceId,
@@ -99,7 +100,7 @@ describe('workspaces', () => {
   })
 
   test('can retrieve observable for existing workspace', () => {
-    const deci = new DeciRuntime(ACTOR_ID);
+    const deci = new DeciRuntime(USER_ID, ACTOR_ID);
     let lastSeen: Workspace | null = null
     const sub = deci.workspaces.get(workspaceId).subscribe(({ data }) => {
       lastSeen = data

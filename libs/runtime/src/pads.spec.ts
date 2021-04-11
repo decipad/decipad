@@ -1,13 +1,14 @@
 import { DeciRuntime } from './';
 import { timeout } from './utils/timeout'
 
+const USER_ID = 'workspace test user id'
 const ACTOR_ID = 'workspace test actor id'
 
 describe('pads', () => {
   let workspaceId = 'workspace id'
 
   beforeAll(async () => {
-    const deci = new DeciRuntime(ACTOR_ID);
+    const deci = new DeciRuntime(USER_ID, ACTOR_ID);
     const workspace = {
       id: workspaceId,
       name: 'Test workspace',
@@ -18,7 +19,7 @@ describe('pads', () => {
   })
 
   test('starts with zero elements', (done) => {
-    const deci = new DeciRuntime(ACTOR_ID);
+    const deci = new DeciRuntime(USER_ID, ACTOR_ID);
     const pads = deci.workspace(workspaceId).pads.list();
     pads.subscribe(({ loading, data: ids }) => {
       if (!loading) {
@@ -30,7 +31,7 @@ describe('pads', () => {
   });
 
   test('starts with zero tags', () => {
-    const deci = new DeciRuntime(ACTOR_ID);
+    const deci = new DeciRuntime(USER_ID, ACTOR_ID);
     const tagKeys = deci.workspace(workspaceId).pads.byTag.keys();
     let lastSeen: string[] | null = null
     tagKeys.subscribe((keys) => {
@@ -42,7 +43,7 @@ describe('pads', () => {
   })
 
   test('adding a pad with tags gets indexed', async () => {
-    const deci = new DeciRuntime(ACTOR_ID);
+    const deci = new DeciRuntime(USER_ID, ACTOR_ID);
 
     const pads = deci.workspace(workspaceId).pads.list()
     let lastSeenPadIds: Id[] | null = null
@@ -87,7 +88,7 @@ describe('pads', () => {
   })
 
   test('adding another pad with a common tag also gets indexed', async () => {
-    const deci = new DeciRuntime(ACTOR_ID);
+    const deci = new DeciRuntime(USER_ID, ACTOR_ID);
 
     const pads = deci.workspace(workspaceId).pads.list()
     let lastSeenPadIds: Id[] | null = null
@@ -135,7 +136,7 @@ describe('pads', () => {
   })
 
   test('removing a pad removes the tag index', async (done) => {
-    const deci = new DeciRuntime(ACTOR_ID);
+    const deci = new DeciRuntime(USER_ID, ACTOR_ID);
 
     const pads = deci.workspace(workspaceId).pads.list()
     let lastSeenPadIds: Id[] | null = null
@@ -173,7 +174,7 @@ describe('pads', () => {
   })
 
   test('updating a pad updates the tag index', async (done) => {
-    const deci = new DeciRuntime(ACTOR_ID);
+    const deci = new DeciRuntime(USER_ID, ACTOR_ID);
 
     const tagKeys = deci.workspace(workspaceId).pads.byTag.keys();
     let lastSeenTags: string[] | null = null

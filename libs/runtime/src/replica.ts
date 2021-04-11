@@ -4,6 +4,7 @@ import { Observable, Subject, BehaviorSubject, Subscription, Observer } from 'rx
 
 function createReplica<T>(
   name: string,
+  userId: string,
   actorId: string,
   initialValue: T | null = null
 ): Replica<T> {
@@ -129,7 +130,7 @@ function createReplica<T>(
   }
 
   function key(): string {
-    return `${actorId}:${name}`;
+    return `${userId}:${name}`;
   }
 
   function isActive(): boolean {

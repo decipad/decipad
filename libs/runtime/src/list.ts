@@ -7,7 +7,7 @@ export class List {
 
   constructor(public runtime: Runtime, name: string) {
     const initialValue = [] as Id[];
-    this.replica = createReplica(name, runtime.actorId, initialValue);
+    this.replica = createReplica(name, runtime.userId, runtime.actorId, initialValue);
   }
 
   list(): Observable<AsyncSubject<Id[]>> {

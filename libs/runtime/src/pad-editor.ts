@@ -36,7 +36,7 @@ class PadEditor {
       }
     ]) as SyncPadDoc
 
-    this.replica = createReplica<SyncPadDoc>(`padcontent:${padId}`, runtime.actorId, defaultInitialValue)
+    this.replica = createReplica<SyncPadDoc>(`padcontent:${padId}`, runtime.userId, runtime.actorId, defaultInitialValue)
     this.subscriptionCountObservable = this.replica.subscriptionCountObservable
     this.slateOpsObservable = new Observable((observer) => {
       console.log('observer', observer)
