@@ -4,14 +4,12 @@ import React, { useCallback, useMemo, useContext, useState, useEffect } from 're
 import { Editor, Range, Text, Transforms } from 'slate';
 import { DeciRuntimeContext } from '@decipad/ui'
 
-export const useRuntime = ({ workspaceId, padId }) => {
-  console.log('useRuntime', { workspaceId, padId })
+export const useRuntimeEditor = ({ workspaceId, padId }) => {
   const runtime = useContext(DeciRuntimeContext)
   const [padEditor, setPadEditor] = useState(null)
 
   useEffect(() => {
     if (runtime) {
-      console.log('CREATING RUNTIME PAD EDITOR FOR PAD ID', padId)
       const padEditor = runtime.workspace(workspaceId).pads.edit(padId)
       setPadEditor(padEditor)
       return () => padEditor.stop()

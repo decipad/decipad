@@ -1,5 +1,5 @@
 import { Box } from '@chakra-ui/react';
-import { EditablePlugins, pipe } from '@udecode/slate-plugins';
+import { EditablePlugins } from '@udecode/slate-plugins';
 import { nanoid } from 'nanoid';
 import dynamic from 'next/dynamic';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -11,7 +11,7 @@ import {
   Slate,
 } from 'slate-react';
 import { Elements } from './Elements';
-import { useRuntime } from './hooks/useRuntime';
+import { useEditor } from './hooks/useEditor';
 import { Leaves } from './Leaves';
 import { plugins, withPlugins } from './plugins';
 import { commands } from './plugins/DashCommands/commands';
@@ -38,39 +38,13 @@ const MentionPortal = dynamic<MentionPortalProps>(
   { ssr: false }
 );
 
-const actorId = nanoid();
-
 interface DeciEditorProps {
   workspaceId: string;
   padId: string;
 }
 
 export const DeciEditor = ({ workspaceId, padId }: DeciEditorProps): JSX.Element => {
-  const [editor, setEditor] = useState(null)
-
-  const [value, setValue] = useState<Node[]>(null);
-
-  const { padEditor, onChangeResult } = useRuntime({ workspaceId, padId });
-
-  useEffect(() => {
-    if (padEditor) {
-      if (padEditor.padId !== padId) {
-        padEditor.stop()
-        setEditor(null)
-        return
-      }
-      const value = padEditor.getValue()
-      if (value) {
-        console.log('CREATINg EDITOR FOR PAD', padId)
-        const editor = pipe(createEditor(), ...withPlugins)
-        editor.children = value
-        setEditor(editor)
-        setValue(value)
-      }
-    }
-  }, [padEditor, padId]);
-
-
+  const { loading, editor, value, onChange: onChangeResult } = useEditor({ workspaceId, padId, withPlugins })
   const renderElement = useCallback(
     (props: RenderElementProps) => <Elements {...props} />,
     []
@@ -106,19 +80,14 @@ export const DeciEditor = ({ workspaceId, padId }: DeciEditorProps): JSX.Element
     }
   }, [editor]);
 
-  if (editor === null || value === null || padEditor === null) {
+  if (editor === null) {
     return <span>Loading...</span>
   }
 
   const onChange = (newValue: Node[]) => {
     onChangeDashCommands(editor);
     onChangeMention(editor);
-    onChangeResult(editor);
-    const ops = editor.operations;
-    if (ops && ops.length) {
-      padEditor.sendSlateOperations(ops);
-    }
-    setValue(newValue);
+    onChangeResult(newValue);
   };
 
   return (
