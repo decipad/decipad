@@ -58,6 +58,7 @@ class PadEditor {
   }
 
   stop() {
+    this.flush()
     this.replica.stop()
   }
 

@@ -22,7 +22,7 @@ export const Workspaces = () => {
 
   return (
     <Box pt={2}>
-      {workspaces.map((w) => (
+      {workspaces && workspaces.map((w) => (
         <Item key={w} workspaceId={w} />
       ))}
     </Box>

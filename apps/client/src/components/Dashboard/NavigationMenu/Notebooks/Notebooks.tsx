@@ -10,14 +10,16 @@ export const Notebooks = ({ workspaceId }: { workspaceId?: string }) => {
   const [loading, setLoading] = useState(false)
   const [padIds, setPadIds] = useState([])
   useEffect(() => {
-    const sub = runtime.workspace(workspaceId).pads.list().subscribe(({ loading, data: padIds }) => {
-      console.log({ loading, padIds })
-      setLoading(loading)
-      setPadIds(padIds)
-    })
+    if (workspaceId) {
+      const sub = runtime.workspace(workspaceId).pads.list().subscribe(({ loading, data: padIds }) => {
+        console.log({ loading, padIds })
+        setLoading(loading)
+        setPadIds(padIds)
+      })
 
-    return () => sub.unsubscribe()
-  }, [runtime])
+      return () => sub.unsubscribe()
+    }
+  }, [runtime, workspaceId])
 
   return (
     <Box px={10} borderRight="1px solid" borderColor="gray.100">

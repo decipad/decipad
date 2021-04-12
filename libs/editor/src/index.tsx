@@ -41,17 +41,31 @@ const MentionPortal = dynamic<MentionPortalProps>(
 const actorId = nanoid();
 
 interface DeciEditorProps {
-  docId: string;
+  workspaceId: string;
+  padId: string;
 }
 
-export const DeciEditor = ({ docId }: DeciEditorProps): JSX.Element => {
-  const editor = useMemo(() => pipe(createEditor(), ...withPlugins), []);
+export const DeciEditor = ({ workspaceId, padId }: DeciEditorProps): JSX.Element => {
+  console.log('DeciEditor', { workspaceId, padId })
+  //const editor = useMemo(() => pipe(createEditor(), ...withPlugins), [padId]);
+  const [editor, setEditor] = useState(null)
 
-  const [value, setValue] = useState<Node[]>([
-    {
-      children: [{ children: [{ text: '' }] }],
-    },
-  ]);
+  const [value, setValue] = useState<Node[]>(null);
+
+  const { padEditor, onChangeResult } = useRuntime({ workspaceId, padId });
+
+  useEffect(() => {
+    if (padEditor) {
+      const value = padEditor.getValue()
+      if (value) {
+        const editor = pipe(createEditor(), ...withPlugins)
+        editor.children = value
+        setEditor(editor)
+        setValue(value)
+      }
+    }
+  }, [padEditor]);
+
 
   const renderElement = useCallback(
     (props: RenderElementProps) => <Elements {...props} />,
@@ -82,7 +96,15 @@ export const DeciEditor = ({ docId }: DeciEditorProps): JSX.Element => {
     filteredUsers,
   } = useMention(users);
 
-  const { context, onChangeResult } = useRuntime({ docId });
+  useEffect(() => {
+    if (editor !== null) {
+      ReactEditor.focus(editor);
+    }
+  }, [editor]);
+
+  if (!editor || !value || !padEditor) {
+    return <span>Loading...</span>
+  }
 
   const onChange = (newValue: Node[]) => {
     onChangeDashCommands(editor);
@@ -90,29 +112,10 @@ export const DeciEditor = ({ docId }: DeciEditorProps): JSX.Element => {
     onChangeResult(editor);
     const ops = editor.operations;
     if (ops && ops.length) {
-      context.sendSlateOperations(ops);
+      padEditor.sendSlateOperations(ops);
     }
     setValue(newValue);
   };
-
-  useEffect(() => {
-    const cancel = context.subscribe({
-      initialContext: (context) => {
-        setValue(context.children);
-      },
-      error: (err: Error) => {
-        throw Object.assign(new Error(), err);
-      },
-    });
-
-    context.start();
-
-    return () => cancel();
-  }, [editor, context]);
-
-  useEffect(() => {
-    ReactEditor.focus(editor);
-  }, [editor]);
 
   return (
     <Box>

@@ -19,14 +19,14 @@ export function invertedIndex<T extends Identifiable>(
       const keysAfter = after !== null ? extract(after) : []
 
       const id = before !== null ? before.id : after!.id
-      for (const key of keysAfter) {
+      for (const key of (keysAfter || [])) {
         const index = keysBefore.indexOf(key)
         if (index < 0) {
           await ensureEntry(key, id)
         }
         keysBefore.splice(index, 1)
       }
-      for (const removeKey of keysBefore) {
+      for (const removeKey of (keysBefore || [])) {
         await removeEntry(removeKey, id)
       }
       keysSubject.next(Array.from(replicaByKey.keys()).sort())
