@@ -16,7 +16,7 @@ class PadEditor {
   computer: Computer
   subscriptionCountObservable: Observable<number>
 
-  constructor(padId: Id, runtime: Runtime) {
+  constructor(public padId: Id, runtime: Runtime) {
     this.processSlateOps = this.processSlateOps.bind(this);
     this.debouncedProcessSlateOps = debounce(this.processSlateOps, 500).bind(
       this

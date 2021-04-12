@@ -56,6 +56,11 @@ export const DeciEditor = ({ workspaceId, padId }: DeciEditorProps): JSX.Element
 
   useEffect(() => {
     if (padEditor) {
+      if (padEditor.padId !== padId) {
+        padEditor.stop()
+        setEditor(null)
+        return
+      }
       const value = padEditor.getValue()
       if (value) {
         const editor = pipe(createEditor(), ...withPlugins)
