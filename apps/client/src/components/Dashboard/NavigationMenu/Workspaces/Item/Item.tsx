@@ -88,6 +88,7 @@ export const Item = ({ workspaceId }: { workspace: Workspace }) => {
                   id: nanoid(),
                   name: newNotebookName,
                   permissions: [],
+                  tags: [],
                   lastUpdatedAt: new Date()
                 }
                 await runtime.workspace(workspaceId).pads.create(newPad)

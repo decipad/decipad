@@ -12,7 +12,6 @@ export const Notebooks = ({ workspaceId }: { workspaceId?: string }) => {
   useEffect(() => {
     if (workspaceId) {
       const sub = runtime.workspace(workspaceId).pads.list().subscribe(({ loading, data: padIds }) => {
-        console.log({ loading, padIds })
         setLoading(loading)
         setPadIds(padIds)
       })
