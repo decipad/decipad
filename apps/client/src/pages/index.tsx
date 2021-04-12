@@ -7,7 +7,6 @@ const Home = () => (
   <DeciRuntimeProvider>
     <DeciRuntimeConsumer>
       {(runtime) => {
-        console.log('RUNTIME:', runtime)
         if (runtime === null) {
           return <Login />
         }
