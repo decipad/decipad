@@ -44,7 +44,8 @@ interface DeciEditorProps {
 }
 
 export const DeciEditor = ({ workspaceId, padId }: DeciEditorProps): JSX.Element => {
-  const { loading, editor, value, onChange: onChangeResult } = useEditor({ workspaceId, padId, withPlugins })
+  const [value, setValue] = useState(null)
+  const { loading, editor, onChange: onChangeResult } = useEditor({ workspaceId, padId, withPlugins, setValue })
   const renderElement = useCallback(
     (props: RenderElementProps) => <Elements {...props} />,
     []
@@ -88,6 +89,7 @@ export const DeciEditor = ({ workspaceId, padId }: DeciEditorProps): JSX.Element
     onChangeDashCommands(editor);
     onChangeMention(editor);
     onChangeResult(newValue);
+    setValue(newValue)
   };
 
   return (
