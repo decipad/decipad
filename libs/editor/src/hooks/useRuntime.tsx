@@ -11,6 +11,7 @@ export const useRuntime = ({ workspaceId, padId }) => {
 
   useEffect(() => {
     if (runtime) {
+      console.log('CREATING RUNTIME PAD EDITOR FOR PAD ID', padId)
       const padEditor = runtime.workspace(workspaceId).pads.edit(padId)
       setPadEditor(padEditor)
       return () => padEditor.stop()

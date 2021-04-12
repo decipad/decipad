@@ -46,8 +46,6 @@ interface DeciEditorProps {
 }
 
 export const DeciEditor = ({ workspaceId, padId }: DeciEditorProps): JSX.Element => {
-  console.log('DeciEditor', { workspaceId, padId })
-  //const editor = useMemo(() => pipe(createEditor(), ...withPlugins), [padId]);
   const [editor, setEditor] = useState(null)
 
   const [value, setValue] = useState<Node[]>(null);
@@ -63,13 +61,14 @@ export const DeciEditor = ({ workspaceId, padId }: DeciEditorProps): JSX.Element
       }
       const value = padEditor.getValue()
       if (value) {
+        console.log('CREATINg EDITOR FOR PAD', padId)
         const editor = pipe(createEditor(), ...withPlugins)
         editor.children = value
         setEditor(editor)
         setValue(value)
       }
     }
-  }, [padEditor]);
+  }, [padEditor, padId]);
 
 
   const renderElement = useCallback(
@@ -107,7 +106,7 @@ export const DeciEditor = ({ workspaceId, padId }: DeciEditorProps): JSX.Element
     }
   }, [editor]);
 
-  if (!editor || !value || !padEditor) {
+  if (editor === null || value === null || padEditor === null) {
     return <span>Loading...</span>
   }
 

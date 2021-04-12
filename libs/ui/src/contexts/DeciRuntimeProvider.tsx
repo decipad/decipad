@@ -12,6 +12,7 @@ export function DeciRuntimeProvider({ children }) {
 
   useEffect(() => {
     if (session && session.user && session.user.id) {
+      console.log('CREATING RUNTIME')
       const r = new DeciRuntime(session.user.id as string, nanoid());
       r.setSession(session)
       setRuntime(r)
