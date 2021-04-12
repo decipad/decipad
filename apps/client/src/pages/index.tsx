@@ -1,16 +1,17 @@
-import { useSession } from 'next-auth/client';
 import React from 'react';
 import { Dashboard } from '../components/Dashboard/Dashboard';
 import { Login } from '../components/Login/Login';
+import { DeciRuntimeProvider, DeciRuntimeConsumer } from '@decipad/ui'
 
 const Home = () => {
-  const [session] = useSession();
-  return (
-    <>
-      {!session && <Login />}
-      {session && <Dashboard />}
-    </>
-  );
+  <DeciRuntimeConsumer>
+    {( runtime ) => {
+      if (runtime === null) {
+        return <Login />
+      }
+      return <Dashboard />
+    }}
+  </DeciRuntimeConsumer>
 };
 
 export default Home;

@@ -33,6 +33,10 @@ class Runtime {
     return this.sessionSubject
   }
 
+  getSessionValue(): Session | null {
+    return this.sessionSubject.getValue()
+  }
+
   stop() {
     this.sessionSubject.next(null)
     this.sessionSubject.complete()
