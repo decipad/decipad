@@ -8,13 +8,15 @@ export function DeciRuntimeProvider({ children }) {
   const [session] = useSession();
   const [runtime, setRuntime] = useState(null);
 
+  console.log('SESSION:', session)
+
   useEffect(() => {
     if (session && session.user && session.user.id) {
-      runtime = new DeciRuntime(session.user.id, nanoid());
-      runtime.setSession(session)
-      setRuntime(runtime)
+      const r = new DeciRuntime(session.user.id, nanoid());
+      r.setSession(session)
+      setRuntime(r)
+      return () => r.stop()
     }
-    return () => runtime.stop()
   }, [session && session.user && session.user.id])
 
   return (

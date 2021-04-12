@@ -3,15 +3,18 @@ import { Dashboard } from '../components/Dashboard/Dashboard';
 import { Login } from '../components/Login/Login';
 import { DeciRuntimeProvider, DeciRuntimeConsumer } from '@decipad/ui'
 
-const Home = () => {
-  <DeciRuntimeConsumer>
-    {( runtime ) => {
-      if (runtime === null) {
-        return <Login />
-      }
-      return <Dashboard />
-    }}
-  </DeciRuntimeConsumer>
-};
+const Home = () => (
+  <DeciRuntimeProvider>
+    <DeciRuntimeConsumer>
+      {(runtime) => {
+        console.log('RUNTIME:', runtime)
+        if (runtime === null) {
+          return <Login />
+        }
+        return <Dashboard />
+      }}
+    </DeciRuntimeConsumer>
+   </DeciRuntimeProvider>
+);
 
 export default Home;

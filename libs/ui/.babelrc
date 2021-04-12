@@ -7,9 +7,10 @@
         "absoluteRuntime": false,
         "corejs": false,
         "helpers": true,
-        "regenerator": true,
+        "regenerator": false,
         "version": "7.13.10"
       }
     ]
-  ]
+  ],
+  exclude: [ "@babel/plugin-transform-regenerator" ]
 }

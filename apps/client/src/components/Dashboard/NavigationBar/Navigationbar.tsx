@@ -11,7 +11,7 @@ import { DeciRuntimeConsumer } from '@decipad/ui';
 export const NavigationBar = () => {
   return (
     <DeciRuntimeConsumer>
-      { ({ runtime }) => {
+      { (runtime) => {
         const session = runtime.getSessionValue()
 
         return (
