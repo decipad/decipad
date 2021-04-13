@@ -232,7 +232,7 @@ subscription.unsubscribe()
 You can also list a pad inside a folder:
 
 ```js
-const padList : Observable<Pad[]> = deci.pads.listChildrenOf(workspace.id, folder.id)
+const padList : Observable<Pad[]> = deci.workspace(id).pads.list()
 
 // etc..
 ```
@@ -248,7 +248,7 @@ const pad = {
   lastUpdatedAt: new Date()
 }
 
-await deci.pads.create(pad)
+await deci.workspace(id).pads.create(pad)
 ```
 
 #### Update a pad metadata
@@ -277,7 +277,7 @@ try {
   const [value, setValue] = useState(null)
 
   useEffect(() => {
-    const observable = deci.pads.pad(padId)
+    const observable = deci.workspace(workspaceId).pads.pad(padId)
 
     const sub = return observable.subscribe(({ loading, error, data }) => {
       setLoading(loading)
@@ -290,7 +290,7 @@ try {
 }
 ```
 
-#### Moving a pad
+#### Updating a pad
 
 You can move a pad to another workspace while at the same time updating other properties:
 
