@@ -43,7 +43,7 @@ export const useEditor = ({ workspaceId, padId, withPlugins, setValue }) => {
         return () => sub.unsubscribe()
       }
     }
-  }, [padEditor, padId, setValue]);
+  }, [padEditor, padId, setValue, withPlugins]);
 
   const onChange = useCallback(
     (newValue: Node[]) => {

@@ -1,21 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/client';
 import { DeciRuntimeContext } from './DeciRuntimeContext';
-import { DeciRuntime } from '@decipad/runtime'
-import { nanoid } from 'nanoid'
+import { DeciRuntime } from '@decipad/runtime';
+import {nanoid } from 'nanoid';
 
 export function DeciRuntimeProvider({ children }) {
   const [session] = useSession();
   const [runtime, setRuntime] = useState(null);
 
+  const userId = session && session.user && session.user.id
+
   useEffect(() => {
-    if (session && session.user && session.user.id) {
-      const r = new DeciRuntime(session.user.id as string, nanoid());
-      r.setSession(session)
-      setRuntime(r)
-      return () => r.stop()
+    if (userId) {
+      const r = new DeciRuntime(userId as string, nanoid());
+      r.setSession(session);
+      setRuntime(r);
+      return () => r.stop();
     }
-  }, [session && session.user && session.user.id])
+  }, [userId, session]);
 
   return (
     <DeciRuntimeContext.Provider value={runtime}>

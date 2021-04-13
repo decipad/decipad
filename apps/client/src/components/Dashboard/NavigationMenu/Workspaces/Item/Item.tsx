@@ -32,7 +32,7 @@ export const Item = ({ workspaceId }: { workspace: Workspace }) => {
       setLoading(loading)
       setWorkspace(workspace)
     })
-  }, [runtime])
+  }, [runtime, workspaceId])
 
   const [newNotebookName, setNewNotebookName] = useState('');
 

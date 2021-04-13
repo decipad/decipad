@@ -15,7 +15,7 @@ export const Item = ({ id, workspaceId }) => {
     })
 
     return () => sub.unsubscribe()
-  }, [runtime])
+  }, [runtime, id, workspaceId])
 
   if (loading || !pad) {
     return <span>Loading...</span>
