@@ -1,25 +1,31 @@
 import { createRuntime } from '@decipad/language';
 import { isCollapsed } from '@udecode/slate-plugins';
-import React, { useCallback, useMemo, useContext, useState, useEffect } from 'react';
+import React, {
+  useCallback,
+  useMemo,
+  useContext,
+  useState,
+  useEffect,
+} from 'react';
 import { Editor, Range, Text, Transforms } from 'slate';
-import { DeciRuntimeContext } from '@decipad/ui'
+import { DeciRuntimeContext } from '@decipad/ui';
 
 export const useRuntimeEditor = ({ workspaceId, padId }) => {
-  const runtime = useContext(DeciRuntimeContext)
-  const [padEditor, setPadEditor] = useState(null)
+  const { runtime } = useContext(DeciRuntimeContext);
+  const [padEditor, setPadEditor] = useState(null);
 
   useEffect(() => {
     if (runtime) {
-      const padEditor = runtime.workspace(workspaceId).pads.edit(padId)
-      setPadEditor(padEditor)
-      return () => padEditor.stop()
+      const padEditor = runtime.workspace(workspaceId).pads.edit(padId);
+      setPadEditor(padEditor);
+      return () => padEditor.stop();
     }
-  }, [runtime, workspaceId, padId])
+  }, [runtime, workspaceId, padId]);
 
   const onChangeResult = useCallback(
     async (editor: Editor) => {
-      if (!editor || ! padEditor ) {
-        return
+      if (!editor || !padEditor) {
+        return;
       }
       const { selection } = editor;
 

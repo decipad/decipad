@@ -1,24 +1,27 @@
-import React, { useContext, useState, useEffect } from 'react'
+import React, { useContext, useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { Box, Circle, Heading, HStack, Text } from '@chakra-ui/layout';
-import { DeciRuntimeContext } from '@decipad/ui'
+import { DeciRuntimeContext } from '@decipad/ui';
 
 export const Item = ({ id, workspaceId }) => {
   const router = useRouter();
-  const runtime = useContext(DeciRuntimeContext)
-  const [loading, setLoading] = useState(false)
-  const [pad, setPad] = useState(null)
+  const { runtime } = useContext(DeciRuntimeContext);
+  const [loading, setLoading] = useState(false);
+  const [pad, setPad] = useState(null);
   useEffect(() => {
-    const sub = runtime.workspace(workspaceId).pads.get(id).subscribe(({ loading, data: pad}) => {
-      setLoading(loading)
-      setPad(pad)
-    })
+    const sub = runtime
+      .workspace(workspaceId)
+      .pads.get(id)
+      .subscribe(({ loading, data: pad }) => {
+        setLoading(loading);
+        setPad(pad);
+      });
 
-    return () => sub.unsubscribe()
-  }, [runtime, id, workspaceId])
+    return () => sub.unsubscribe();
+  }, [runtime, id, workspaceId]);
 
   if (loading || !pad) {
-    return <span>Loading...</span>
+    return <span>Loading...</span>;
   }
 
   return (
@@ -56,10 +59,11 @@ export const Item = ({ id, workspaceId }) => {
         lineHeight="1.8rem"
         maxH="4.2rem"
       >
-        Lorem ipsum dolor sit amet consectetur, adipisicing elit. Labore
-        culpa perspiciatis quae rerum odit doloribus cupiditate illum,
-        exercitationem quos, deleniti officiis cumque possimus esse vitae
-        quam suscipit sint! Numquam, vitae.
+        Lorem ipsum dolor sit amet consectetur, adipisicing elit. Labore culpa
+        perspiciatis quae rerum odit doloribus cupiditate illum, exercitationem
+        quos, deleniti officiis cumque possimus esse vitae quam suscipit sint!
+        Numquam, vitae.
       </Text>
-    </Box>)
-}
+    </Box>
+  );
+};

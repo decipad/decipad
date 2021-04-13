@@ -21,14 +21,14 @@ import {
   FiTrash2,
 } from 'react-icons/fi';
 import { nanoid } from 'nanoid';
-import { DeciRuntimeContext } from '@decipad/ui'
+import { DeciRuntimeContext } from '@decipad/ui';
 import { Workspaces } from './Workspaces/Workspaces';
 
 export const NavigationMenu = () => {
   const newWorkspaceRef = useRef<HTMLInputElement>(null);
   const { isOpen, onOpen, onClose } = useDisclosure();
 
-  const runtime = useContext(DeciRuntimeContext)
+  const { runtime } = useContext(DeciRuntimeContext);
 
   const [newWorkspaceName, setNewWorkspaceName] = useState('');
   return (
@@ -97,11 +97,11 @@ export const NavigationMenu = () => {
                   const newWorkspace = {
                     id: nanoid(),
                     name: newWorkspaceName,
-                    permissions: []
-                  }
+                    permissions: [],
+                  };
                   setNewWorkspaceName('');
-                  await runtime.workspaces.create(newWorkspace)
-                  await runtime.workspaces.push(newWorkspace.id)
+                  await runtime.workspaces.create(newWorkspace);
+                  await runtime.workspaces.push(newWorkspace.id);
                   onClose();
                 }}
               >

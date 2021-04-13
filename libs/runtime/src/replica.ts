@@ -1,6 +1,12 @@
 import { Doc } from 'automerge';
 import Automerge, { Diff } from 'automerge';
-import { Observable, Subject, BehaviorSubject, Subscription, Observer } from 'rxjs';
+import {
+  Observable,
+  Subject,
+  BehaviorSubject,
+  Subscription,
+  Observer,
+} from 'rxjs';
 import { dequal } from 'dequal';
 import { fnQueue } from './utils/fn-queue';
 import { toJS } from './utils/to-js';
@@ -11,18 +17,17 @@ function createReplica<T>(
   actorId: string,
   initialValue: T | null = null
 ): Replica<T> {
-  const queue = fnQueue()
+  const queue = fnQueue();
   let doc: null | Doc<{ value: T }> = null;
   let refCount = 0;
   const observable = new Subject<AsyncSubject<T>>();
-  const subscriptionCountObservable = new BehaviorSubject<number>(0)
+  const subscriptionCountObservable = new BehaviorSubject<number>(0);
   let needsFlush = false;
-  let pristine = false
 
   const subscribe = observable.subscribe;
   observable.subscribe = (observer: any) => {
     refCount++;
-    subscriptionCountObservable.next(refCount)
+    subscriptionCountObservable.next(refCount);
 
     const subscription = subscribe.call(
       observable,
@@ -38,7 +43,7 @@ function createReplica<T>(
       unsubscribe.call(subscription);
       flush();
       refCount--;
-      subscriptionCountObservable.next(refCount)
+      subscriptionCountObservable.next(refCount);
       if (refCount === 0) {
         doc = null;
       }
@@ -57,9 +62,9 @@ function createReplica<T>(
     return subscription as Subscription;
   };
 
-  const changes = new Subject<ChangeEvent<T>>()
+  const changes = new Subject<ChangeEvent<T>>();
 
-  window.addEventListener('storage', onStorageEvent)
+  window.addEventListener('storage', onStorageEvent);
 
   const self = {
     mutate,
@@ -72,13 +77,12 @@ function createReplica<T>(
     isActive,
     subscriptionCountObservable,
     /* eslint-disable @typescript-eslint/no-empty-function */
-    beforeRemoteChanges: () => {}
+    beforeRemoteChanges: () => {},
   };
 
   return self;
 
   function mutate(fn: (doc: T) => void | T): T | null {
-    pristine = false
     const ldoc = getDoc();
     doc = Automerge.change(ldoc, (doc) => {
       const value = fn(doc.value as T);
@@ -89,7 +93,7 @@ function createReplica<T>(
     });
     needsFlush = true;
     observable.next({ loading: false, error: null, data: doc.value as T });
-    return doc === null ? null : doc.value as T
+    return doc === null ? null : (doc.value as T);
   }
 
   function flush(): Promise<void> {
@@ -116,7 +120,7 @@ function createReplica<T>(
   function remove(): Promise<void> {
     return new Promise((resolve) => {
       window.localStorage.removeItem(key());
-      observable.next({ loading: false, error: null, data: null})
+      observable.next({ loading: false, error: null, data: null });
       observable.complete();
       resolve();
     });
@@ -130,10 +134,10 @@ function createReplica<T>(
     const str = window.localStorage.getItem(key());
     if (str) {
       doc = Automerge.load(str, actorId);
-      pristine = false
     } else {
-      doc = Automerge.from({ value: initialValue }, 'starter') as Doc<{ value: T }>;
-      pristine = true;
+      doc = Automerge.from({ value: initialValue }, 'starter') as Doc<{
+        value: T;
+      }>;
       window.localStorage.setItem(key(), Automerge.save(doc));
     }
   }
@@ -159,32 +163,36 @@ function createReplica<T>(
 
   function onStorageEvent(event: StorageEvent) {
     if (event.key !== key()) {
-      return
+      return;
     }
-    queue.push(() => handleStorageEvent())
+    queue.push(() => handleStorageEvent());
   }
 
   async function handleStorageEvent() {
     if (!isActive()) {
-      loadDoc()
+      loadDoc();
       observable.next({ loading: false, error: null, data: doc!.value as T });
     } else {
-      await self.beforeRemoteChanges()
-      const oldDoc = doc
-      loadDoc()
+      await self.beforeRemoteChanges();
+      const oldDoc = doc;
+      loadDoc();
       try {
-        const newDoc = doc
-        const c = Automerge.getChanges(oldDoc!, newDoc!)
+        const newDoc = doc;
+        const c = Automerge.getChanges(oldDoc!, newDoc!);
         if (c.length > 0) {
           doc = Automerge.applyChanges(oldDoc!, c) as Doc<{ value: T }>;
-          changes.next({diffs: Automerge.diff(oldDoc!, doc), doc: doc!, before: oldDoc!});
+          changes.next({
+            diffs: Automerge.diff(oldDoc!, doc),
+            doc: doc!,
+            before: oldDoc!,
+          });
         }
-        observable.next({ loading: false, error: null, data: doc.value as T });
+        observable.next({ loading: false, error: null, data: doc!.value as T });
       } catch (err) {
         if (dequal(toJS(oldDoc), initialValue)) {
-          handleStorageEvent()
+          handleStorageEvent();
         } else {
-          throw err
+          throw err;
         }
       }
     }
@@ -192,9 +200,9 @@ function createReplica<T>(
 }
 
 interface ChangeEvent<T> {
-  diffs: Diff[],
-  doc: Doc<{ value: T }>,
-  before: Doc<{ value: T }>
+  diffs: Diff[];
+  doc: Doc<{ value: T }>;
+  before: Doc<{ value: T }>;
 }
 
 interface Replica<T> {
@@ -206,8 +214,8 @@ interface Replica<T> {
   getValue: () => T;
   stop: () => void;
   isActive: () => boolean;
-  subscriptionCountObservable: Observable<number>,
-  beforeRemoteChanges: (() => void) | null
+  subscriptionCountObservable: Observable<number>;
+  beforeRemoteChanges: (() => void) | null;
 }
 
 export { createReplica, Replica };

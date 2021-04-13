@@ -2,13 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/client';
 import { DeciRuntimeContext } from './DeciRuntimeContext';
 import { DeciRuntime } from '@decipad/runtime';
-import {nanoid } from 'nanoid';
+import { nanoid } from 'nanoid';
 
 export function DeciRuntimeProvider({ children }) {
-  const [session] = useSession();
+  const [session, loading] = useSession();
   const [runtime, setRuntime] = useState(null);
 
-  const userId = session && session.user && session.user.id
+  const userId = session && session.user && session.user.id;
 
   useEffect(() => {
     if (userId) {
@@ -20,8 +20,8 @@ export function DeciRuntimeProvider({ children }) {
   }, [userId, session]);
 
   return (
-    <DeciRuntimeContext.Provider value={runtime}>
-      { children }
+    <DeciRuntimeContext.Provider value={{ runtime, loading }}>
+      {children}
     </DeciRuntimeContext.Provider>
   );
 }

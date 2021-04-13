@@ -13,13 +13,13 @@ import {
 import { useRouter } from 'next/router';
 import React, { useRef, useContext } from 'react';
 import { FiTrash2 } from 'react-icons/fi';
-import { DeciRuntimeContext } from '@decipad/ui'
+import { DeciRuntimeContext } from '@decipad/ui';
 
 export const DeleteWorkspaceButton = ({ id }: { id: string }) => {
   const router = useRouter();
   const { isOpen, onClose, onOpen } = useDisclosure();
   const cancelRef = useRef<HTMLButtonElement>(null);
-  const runtime = useContext(DeciRuntimeContext)
+  const { runtime } = useContext(DeciRuntimeContext);
 
   return (
     <>
@@ -48,7 +48,7 @@ export const DeleteWorkspaceButton = ({ id }: { id: string }) => {
               <Button
                 colorScheme="red"
                 onClick={async () => {
-                  await runtime.workspaces.remove(id)
+                  await runtime.workspaces.remove(id);
                   router.push('/');
                   onClose();
                 }}

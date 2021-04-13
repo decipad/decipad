@@ -22,7 +22,10 @@ export const Dashboard = () => {
             </Center>
           )}
           {notebook && workspace && (
-            <DeciEditor workspaceId={workspace} padId={notebook} />
+            <DeciEditor
+              workspaceId={workspace as string}
+              padId={notebook as string}
+            />
           )}
         </Box>
       </Grid>

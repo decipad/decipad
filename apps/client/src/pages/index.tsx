@@ -1,19 +1,23 @@
 import React from 'react';
 import { Dashboard } from '../components/Dashboard/Dashboard';
+import { Loading } from '../components/Loading/Loading';
 import { Login } from '../components/Login/Login';
-import { DeciRuntimeProvider, DeciRuntimeConsumer } from '@decipad/ui'
+import { DeciRuntimeProvider, DeciRuntimeConsumer } from '@decipad/ui';
 
 const Home = () => (
   <DeciRuntimeProvider>
     <DeciRuntimeConsumer>
-      {(runtime) => {
-        if (runtime === null) {
-          return <Login />
+      {({ runtime, loading }) => {
+        if (loading) {
+          return <Loading />;
         }
-        return <Dashboard />
+        if (runtime === null) {
+          return <Login />;
+        }
+        return <Dashboard />;
       }}
     </DeciRuntimeConsumer>
-   </DeciRuntimeProvider>
+  </DeciRuntimeProvider>
 );
 
 export default Home;

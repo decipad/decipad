@@ -17,27 +17,29 @@ import React, { useRef, useState, useContext, useEffect } from 'react';
 import { FiEdit2, FiFolder, FiMoreHorizontal, FiPlus } from 'react-icons/fi';
 import { nanoid } from 'nanoid';
 import { DeleteWorkspaceButton } from './DeleteWorkspaceButton/DeleteWorkspaceButton';
-import { DeciRuntimeContext } from '@decipad/ui'
+import { DeciRuntimeContext } from '@decipad/ui';
 
-export const Item = ({ workspaceId }: { workspace: Workspace }) => {
+export const Item = ({ workspaceId }: { workspaceId: string }) => {
   const router = useRouter();
   const { isOpen, onOpen, onClose } = useDisclosure();
   const newNotebookRef = useRef<HTMLInputElement>(null);
-  const runtime = useContext(DeciRuntimeContext)
-  const [loading, setLoading] = useState(true)
-  const [workspace, setWorkspace] = useState(null)
+  const { runtime } = useContext(DeciRuntimeContext);
+  const [loading, setLoading] = useState(true);
+  const [workspace, setWorkspace] = useState(null);
 
   useEffect(() => {
-    const sub = runtime.workspaces.get(workspaceId).subscribe(({ loading, data: workspace}) => {
-      setLoading(loading)
-      setWorkspace(workspace)
-    })
-  }, [runtime, workspaceId])
+    const sub = runtime.workspaces
+      .get(workspaceId)
+      .subscribe(({ loading, data: workspace }) => {
+        setLoading(loading);
+        setWorkspace(workspace);
+      });
+  }, [runtime, workspaceId]);
 
   const [newNotebookName, setNewNotebookName] = useState('');
 
   if (loading && !workspace) {
-    return <span>Loading...</span>
+    return <span>Loading...</span>;
   }
 
   return (
@@ -89,9 +91,9 @@ export const Item = ({ workspaceId }: { workspace: Workspace }) => {
                   name: newNotebookName,
                   permissions: [],
                   tags: [],
-                  lastUpdatedAt: new Date()
-                }
-                await runtime.workspace(workspaceId).pads.create(newPad)
+                  lastUpdatedAt: new Date(),
+                };
+                await runtime.workspace(workspaceId).pads.create(newPad);
                 setNewNotebookName('');
                 onClose();
               }}

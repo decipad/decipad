@@ -11,8 +11,8 @@ import { DeciRuntimeConsumer } from '@decipad/ui';
 export const NavigationBar = () => {
   return (
     <DeciRuntimeConsumer>
-      { (runtime) => {
-        const session = runtime.getSessionValue()
+      {({ runtime }) => {
+        const session = runtime.getSessionValue();
 
         return (
           <HStack justifyContent="space-between" px={9}>
@@ -39,7 +39,7 @@ export const NavigationBar = () => {
               </Menu>
             </HStack>
           </HStack>
-        )
+        );
       }}
     </DeciRuntimeConsumer>
   );
