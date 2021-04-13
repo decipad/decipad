@@ -20,11 +20,13 @@ import {
   FiPlus,
   FiTrash2,
 } from 'react-icons/fi';
+import { useRouter } from 'next/router';
 import { nanoid } from 'nanoid';
 import { DeciRuntimeContext } from '@decipad/ui';
 import { Workspaces } from './Workspaces/Workspaces';
 
 export const NavigationMenu = () => {
+  const router = useRouter()
   const newWorkspaceRef = useRef<HTMLInputElement>(null);
   const { isOpen, onOpen, onClose } = useDisclosure();
 
@@ -102,6 +104,7 @@ export const NavigationMenu = () => {
                   setNewWorkspaceName('');
                   await runtime.workspaces.create(newWorkspace);
                   await runtime.workspaces.push(newWorkspace.id);
+                  router.push(`?workspace=${newWorkspace.id}`)
                   onClose();
                 }}
               >

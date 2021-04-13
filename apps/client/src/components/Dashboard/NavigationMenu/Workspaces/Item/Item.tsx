@@ -89,11 +89,13 @@ export const Item = ({ workspaceId }: { workspaceId: string }) => {
                 const newPad = {
                   id: nanoid(),
                   name: newNotebookName,
+                  workspaceId,
                   permissions: [],
                   tags: [],
                   lastUpdatedAt: new Date(),
                 };
                 await runtime.workspace(workspaceId).pads.create(newPad);
+                router.push(`?workspace=${workspaceId}&notebook=${newPad.id}`)
                 setNewNotebookName('');
                 onClose();
               }}
