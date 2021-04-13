@@ -1,7 +1,9 @@
 import { createReplica as replica } from './replica';
+import { timeout } from './utils/timeout';
+
 
 describe('replica', () => {
-  test('it works gets inactive when it has no subscribers', () => {
+  test('it works gets inactive when it has no subscribers', async () => {
     const r = replica<string>('test', 'test user id', 'test actor id', '');
 
     const expectedSubscriberCounts = [0, 1, 0, 1, 0]
@@ -66,5 +68,7 @@ describe('replica', () => {
     expect(expectedSubscriberCounts).toHaveLength(0)
     r.stop()
     expect(completedSubscriberCount).toBe(true)
+
+    await timeout(2000)
   });
 });

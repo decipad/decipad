@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRuntimeEditor } from './useRuntimeEditor';
 import { Node, createEditor, Editor } from 'slate';
+import { HistoryEditor } from 'slate-history';
 import { pipe } from '@udecode/slate-plugins';
 
 export const useEditor = ({ workspaceId, padId, withPlugins, setValue }) => {
@@ -18,9 +19,28 @@ export const useEditor = ({ workspaceId, padId, withPlugins, setValue }) => {
       const value = padEditor.getValue();
       if (value) {
         const editor: Editor = pipe(createEditor(), ...withPlugins);
+
+        const sub = padEditor.slateOps().subscribe((ops) => {
+          Editor.withoutNormalizing(editor, () => {
+            if (HistoryEditor.isHistoryEditor(editor)) {
+              HistoryEditor.withoutSaving(editor, () => {
+                for (const op of ops) {
+                  editor.apply(op)
+                }
+              })
+            } else {
+              for (const op of ops) {
+                editor.apply(op)
+              }
+            }
+          })
+        })
+
         setValue(value);
         setLoading(false)
         setEditor(editor);
+
+        return () => sub.unsubscribe()
       }
     }
   }, [padEditor, padId, setValue]);

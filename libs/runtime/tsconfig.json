@@ -3,6 +3,7 @@
   "compilerOptions": {
     "outDir": "./dist",
     "target": "es6",
+    "lib": ["es6", "es2019", "DOM"],
     "removeComments": true,
     "noImplicitAny": true,
     "strictNullChecks": true,
