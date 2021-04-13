@@ -21,7 +21,7 @@ class PadEditor {
   changesSubscription: Subscription
   pendingApplySlateOpIds: string[] = []
   pendingApplyResolve: ((value: unknown) => void) | null = null
-  pendingApplyPromise: Promise | null = null
+  pendingApplyPromise: Promise<unknown> | null = null
   queue = fnQueue();
 
   constructor(public padId: Id, runtime: Runtime) {
@@ -70,7 +70,7 @@ class PadEditor {
     const p  = this.pendingApplyPromise = new Promise((resolve) => {
       this.pendingApplyResolve = resolve
       for (const op of ops) {
-        this.pendingApplySlateOpIds.push(op.id)
+        this.pendingApplySlateOpIds.push(op.id as string)
       }
       this.slateOpsObservable.next(ops)
     })
@@ -80,7 +80,7 @@ class PadEditor {
   sendSlateOperations(ops: SlateOperation[]) {
     for (const op of ops) {
       if (op.id) {
-        const index = this.pendingApplySlateOpIds.indexOf(op.id)
+        const index = this.pendingApplySlateOpIds.indexOf(op.id as string)
         if (index >= 0) {
           this.pendingApplySlateOpIds.splice(index, 1)
           if (this.pendingApplySlateOpIds.length === 0) {

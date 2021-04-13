@@ -168,7 +168,7 @@ function createReplica<T>(
       const c = Automerge.getChanges(oldDoc!, newDoc!)
       if (c.length > 0) {
         doc = Automerge.applyChanges(oldDoc!, c) as Doc<{ value: T }>;
-        changes.next({diffs: Automerge.diff(oldDoc!, doc), doc: doc!, before: oldDoc});
+        changes.next({diffs: Automerge.diff(oldDoc!, doc), doc: doc!, before: oldDoc!});
         observable.next({ loading: false, error: null, data: doc.value as T });
       }
     }
@@ -177,8 +177,8 @@ function createReplica<T>(
 
 interface ChangeEvent<T> {
   diffs: Diff[],
-  doc: T,
-  before: T
+  doc: Doc<{ value: T }>,
+  before: Doc<{ value: T }>
 }
 
 interface Replica<T> {
