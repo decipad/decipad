@@ -99,7 +99,6 @@ export const NavigationMenu = () => {
                     name: newWorkspaceName,
                     permissions: []
                   }
-                  console.log('WILL CREATE WORKSPACE', newWorkspace)
                   setNewWorkspaceName('');
                   await runtime.workspaces.create(newWorkspace)
                   await runtime.workspaces.push(newWorkspace.id)

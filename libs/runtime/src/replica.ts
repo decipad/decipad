@@ -1,7 +1,9 @@
 import { Doc } from 'automerge';
 import Automerge, { Diff } from 'automerge';
 import { Observable, Subject, BehaviorSubject, Subscription, Observer } from 'rxjs';
+import { dequal } from 'dequal';
 import { fnQueue } from './utils/fn-queue';
+import { toJS } from './utils/to-js';
 
 function createReplica<T>(
   name: string,
@@ -15,6 +17,7 @@ function createReplica<T>(
   const observable = new Subject<AsyncSubject<T>>();
   const subscriptionCountObservable = new BehaviorSubject<number>(0)
   let needsFlush = false;
+  let pristine = false
 
   const subscribe = observable.subscribe;
   observable.subscribe = (observer: any) => {
@@ -75,6 +78,7 @@ function createReplica<T>(
   return self;
 
   function mutate(fn: (doc: T) => void | T): T | null {
+    pristine = false
     const ldoc = getDoc();
     doc = Automerge.change(ldoc, (doc) => {
       const value = fn(doc.value as T);
@@ -126,8 +130,11 @@ function createReplica<T>(
     const str = window.localStorage.getItem(key());
     if (str) {
       doc = Automerge.load(str, actorId);
+      pristine = false
     } else {
-      doc = Automerge.from({ value: initialValue }, actorId) as Doc<{ value: T }>;
+      doc = Automerge.from({ value: initialValue }, 'starter') as Doc<{ value: T }>;
+      pristine = true;
+      window.localStorage.setItem(key(), Automerge.save(doc));
     }
   }
 
@@ -165,12 +172,20 @@ function createReplica<T>(
       await self.beforeRemoteChanges()
       const oldDoc = doc
       loadDoc()
-      const newDoc = doc
-      const c = Automerge.getChanges(oldDoc!, newDoc!)
-      if (c.length > 0) {
-        doc = Automerge.applyChanges(oldDoc!, c) as Doc<{ value: T }>;
-        changes.next({diffs: Automerge.diff(oldDoc!, doc), doc: doc!, before: oldDoc!});
+      try {
+        const newDoc = doc
+        const c = Automerge.getChanges(oldDoc!, newDoc!)
+        if (c.length > 0) {
+          doc = Automerge.applyChanges(oldDoc!, c) as Doc<{ value: T }>;
+          changes.next({diffs: Automerge.diff(oldDoc!, doc), doc: doc!, before: oldDoc!});
+        }
         observable.next({ loading: false, error: null, data: doc.value as T });
+      } catch (err) {
+        if (dequal(toJS(oldDoc), initialValue)) {
+          handleStorageEvent()
+        } else {
+          throw err
+        }
       }
     }
   }

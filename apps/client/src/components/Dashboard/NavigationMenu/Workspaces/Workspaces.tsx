@@ -10,9 +10,7 @@ export const Workspaces = () => {
   const [workspaces, setWorkspaces] = useState([])
 
   useEffect(() => {
-    console.log('SUBSCRIBING TO WORKSPACES')
     const sub = runtime.workspaces.list().subscribe(({ loading, data: workspaces = [] }) => {
-      console.log('WORKSPACES:', workspaces)
       setLoading(loading)
       setWorkspaces(workspaces)
     })
