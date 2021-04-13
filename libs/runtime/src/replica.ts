@@ -162,7 +162,7 @@ function createReplica<T>(
     queue.push(() => handleStorageEvent());
   }
 
-  async function handleStorageEvent() {
+  async function handleStorageEvent(fromError = false) {
     if (!isActive()) {
       loadDoc();
       observable.next({ loading: false, error: null, data: doc!.value as T });
@@ -183,8 +183,8 @@ function createReplica<T>(
         }
         observable.next({ loading: false, error: null, data: doc!.value as T });
       } catch (err) {
-        if (dequal(toJS(oldDoc), initialValue)) {
-          handleStorageEvent();
+        if (!fromError && dequal(toJS(oldDoc), initialValue)) {
+          await handleStorageEvent(true);
         } else {
           throw err;
         }
