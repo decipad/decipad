@@ -68,6 +68,7 @@ function createReplica<T>(
     stop,
     isActive,
     subscriptionCountObservable,
+    /* eslint-disable @typescript-eslint/no-empty-function */
     beforeRemoteChanges: () => {}
   };
 
