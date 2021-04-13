@@ -96,19 +96,16 @@ function createReplica<T>(
     return doc === null ? null : (doc.value as T);
   }
 
-  function flush(): Promise<void> {
-    return new Promise((resolve) => {
-      if (!needsFlush) {
-        return resolve();
-      }
-      if (!doc) {
-        return resolve();
-      }
-      window.localStorage.setItem(key(), Automerge.save(doc));
+  function flush() {
+    if (!needsFlush) {
+      return;
+    }
+    if (!doc) {
+      return;
+    }
+    window.localStorage.setItem(key(), Automerge.save(doc));
 
-      needsFlush = false;
-      resolve();
-    });
+    needsFlush = false;
   }
 
   function stop() {
@@ -117,13 +114,10 @@ function createReplica<T>(
     window.removeEventListener('storage', onStorageEvent);
   }
 
-  function remove(): Promise<void> {
-    return new Promise((resolve) => {
-      window.localStorage.removeItem(key());
-      observable.next({ loading: false, error: null, data: null });
-      observable.complete();
-      resolve();
-    });
+  function remove() {
+    window.localStorage.removeItem(key());
+    observable.next({ loading: false, error: null, data: null });
+    observable.complete();
   }
 
   function getValue(): T {
@@ -209,8 +203,8 @@ interface Replica<T> {
   mutate: (fn: (doc: T) => void | T) => T | null;
   observable: Observable<AsyncSubject<T>>;
   changes: Observable<ChangeEvent<T>>;
-  flush: () => Promise<void>;
-  remove: () => Promise<void>;
+  flush: () => void;
+  remove: () => void;
   getValue: () => T;
   stop: () => void;
   isActive: () => boolean;
