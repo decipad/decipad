@@ -68,13 +68,13 @@ export class Computer {
     };
   }
 
-  compute() {
+  private compute() {
     if (this.computationErrors === undefined) {
       this.parseCode();
     }
   }
 
-  parseCode() {
+  private parseCode() {
     const blocks: ComputerUnparsedBlock[] = [];
     this.computationErrors = [];
 
