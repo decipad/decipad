@@ -8,7 +8,7 @@ export function DeciRuntimeProvider({ children }) {
   const [session, loading] = useSession();
   const [runtime, setRuntime] = useState(null);
 
-  const userId = session && session.user && session.user.id;
+  const userId = session?.user?.id;
 
   useEffect(() => {
     if (userId) {
