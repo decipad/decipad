@@ -7,20 +7,8 @@ export function fnQueue () {
   const flushes: Fn[] = []
 
   function push (fn: AsyncFunction) {
-    let _resolve: Fn, _reject: Fn
-    const p = new Promise((resolve: Fn, reject: Fn) => {
-      _resolve = resolve
-      _reject = reject
-    })
-    fns.push(async () => {
-      try {
-        _resolve(await fn())
-      } catch (err) {
-        _reject(err)
-      }
-    })
+    fns.push(fn)
     maybeProcessOne()
-    return p
   }
 
   async function maybeProcessOne () {
