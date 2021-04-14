@@ -8,20 +8,18 @@ export function fnQueue () {
 
   function push (fn: AsyncFunction) {
     fns.push(fn)
-    maybeProcessOne()
+    work()
   }
 
-  async function maybeProcessOne () {
+  async function work () {
     if ((processing === 0) && (fns.length > 0)) {
       processing++
       try {
         await processOne()
-      } catch (err) {
+      } finally {
         processing--
-        throw err
       }
-      processing--
-      maybeProcessOne()
+      work()
     } else if (processing === 0 && fns.length === 0) {
       while (flushes.length) {
         const resolveFlush = flushes.shift()
