@@ -36,7 +36,7 @@ class Workspaces extends List {
   getWorkspaceReplica(id: Id, create: boolean = false): Replica<Workspace> {
     let replica = this.workspaces.get(id)
     if (replica === undefined) {
-      replica = createReplica(`workspace:${id}`, this.runtime, null, create)
+      replica = createReplica<Workspace>(`workspace:${id}`, this.runtime, null, create)
       this.workspaces.set(id, replica)
     }
     return replica
