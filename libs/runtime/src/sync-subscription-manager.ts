@@ -1,21 +1,25 @@
 import { Observable, Subject } from 'rxjs';
-import { Doc } from 'automerge';
-import { Diff } from 'automerge';
+import { Doc, Change } from 'automerge';
+import { Change } from 'automerge';
 
 export class SyncSubscriptionManager<T> {
-  private outObservables: Map<string, Subject<any>> = new Map();
+  private outObservables: Map<string, Subject<Change[]>> = new Map();
   private outObservablesSubscriberCount: Map<string, number> = new Map();
   private inObservables: Map<string, Observable<Mutation<Doc<{ value: T}>>>[]> = new Map();
   topicObservable = new Subject<TopicSubscriptionOperation>();
 
-  notifyRemote(topic: string, diffs: Diff[]) {
-
+  notifyRemote(topic: string, changes: Change[]) {
+    const outSubject = outObservables.get(topic);
+    if (outSubject === undefined) {
+      throw new Error(`no remote observables for topic ${topic}`)
+    }
+    outSubject.next(changes)
   }
 
-  subscribe(topic: string, inObservable: Observable<Mutation<Doc<{ value: T}>>>): Observable<any> {
+  subscribe(topic: string, inObservable: Observable<Mutation<Doc<{ value: T}>>>): Observable<Change[]> {
     let out = this.outObservables.get(topic);
     if (out === undefined) {
-      out = new Subject();
+      out = new Subject<Change[]>();
       this.outObservables.set(topic, out);
     }
     const count = this.outObservablesSubscriberCount.get(topic) || 0;
@@ -28,7 +32,7 @@ export class SyncSubscriptionManager<T> {
     }
     topicInObservables.push(inObservable);
 
-    return out!
+    return out
   }
 
   unsubscribe(topic: string, inObservable: Observable<Mutation<Doc<{ value: T}>>>) {

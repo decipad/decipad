@@ -1,5 +1,5 @@
 import { Observable, Subscription } from 'rxjs';
-import { Doc } from 'automerge';
+import { Doc, Change } from 'automerge';
 import { SyncSubscriptionManager } from './sync-subscription-manager';
 
 export class Sync<T> {
@@ -26,7 +26,7 @@ export class Sync<T> {
     });
   }
 
-  subscribe(topic: string, localChangesObservable: Observable<Mutation<Doc<{ value: T}>>>): Observable<any> {
+  subscribe(topic: string, localChangesObservable: Observable<Mutation<Doc<{ value: T}>>>): Observable<Change[]> {
     return this.subscriptionManager.subscribe(topic, localChangesObservable);
   }
 
