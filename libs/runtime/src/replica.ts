@@ -186,7 +186,7 @@ function createReplica<T>(
         if (!fromError && dequal(toJS(oldDoc), initialValue)) {
           await handleStorageEvent(true);
         } else {
-          throw err;
+          observable.next({ loading: false, error: null, data: doc!.value as T });
         }
       }
     }

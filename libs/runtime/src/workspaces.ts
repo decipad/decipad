@@ -29,8 +29,8 @@ class Workspaces extends List {
   }
 
   async remove(workspaceId: Id): Promise<void> {
-    await super.remove(workspaceId)
     await this.getWorkspaceReplica(workspaceId).remove()
+    await super.remove(workspaceId)
   }
 
   getWorkspaceReplica(id: Id): Replica<Workspace> {

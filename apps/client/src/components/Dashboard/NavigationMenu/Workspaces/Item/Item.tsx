@@ -38,7 +38,7 @@ export const Item = ({ workspaceId }: { workspaceId: string }) => {
 
   const [newNotebookName, setNewNotebookName] = useState('');
 
-  if (loading && !workspace) {
+  if (loading || !workspace) {
     return <span>Loading...</span>;
   }
 

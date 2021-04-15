@@ -49,8 +49,8 @@ export const DeleteWorkspaceButton = ({ id }: { id: string }) => {
                 colorScheme="red"
                 onClick={async () => {
                   await runtime.workspaces.remove(id);
-                  router.push('/');
                   onClose();
+                  router.push('/');
                 }}
                 ml={3}
               >
