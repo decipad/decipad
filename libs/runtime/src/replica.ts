@@ -8,14 +8,16 @@ import {
   Observer,
 } from 'rxjs';
 import { dequal } from 'dequal';
+import { Runtime } from './runtime';
 import { fnQueue } from './utils/fn-queue';
 import { toJS } from './utils/to-js';
+import { ReplicaSync } from './replica-sync';
 
 function createReplica<T>(
   name: string,
-  userId: string,
-  actorId: string,
-  initialValue: T | null = null
+  runtime: Runtime,
+  initialValue: T | null = null,
+  createIfAbsent: boolean = false
 ): Replica<T> {
   const queue = fnQueue();
   let doc: null | Doc<{ value: T }> = null;
@@ -53,23 +55,29 @@ function createReplica<T>(
 
     try {
       doc = getDoc();
-      observable.next({ loading: false, data: doc.value as T, error: null });
+      if (doc !== null) {
+        observable.next({ loading: false, data: doc.value as T, error: null });
+      }
     } catch (err) {
       observable.next({ loading: false, error: err, data: null });
-      observable.complete();
+      stop()
     }
 
     return subscription as Subscription;
   };
 
-  const changes = new Subject<ChangeEvent<T>>();
+  const remoteChanges = new Subject<ChangeEvent<T>>();
+  const localChanges = new Subject<Mutation<Doc<{ value: T }>>>();
 
   window.addEventListener('storage', onStorageEvent);
+
+  const sync = new ReplicaSync(name, runtime, localChanges, subscriptionCountObservable);
 
   const self = {
     mutate,
     observable,
-    changes,
+    remoteChanges,
+    localChanges,
     flush,
     remove,
     getValue,
@@ -84,6 +92,9 @@ function createReplica<T>(
 
   function mutate(fn: (doc: T) => void | T): T | null {
     const ldoc = getDoc();
+    if (ldoc === null) {
+      throw new Error('cannot mutate unexisting document');
+    }
     doc = Automerge.change(ldoc, (doc) => {
       const value = fn(doc.value as T);
       if (value !== undefined) {
@@ -93,6 +104,7 @@ function createReplica<T>(
     });
     needsFlush = true;
     observable.next({ loading: false, error: null, data: doc.value as T });
+    localChanges.next({ before: ldoc, after: doc });
     return doc === null ? null : (doc.value as T);
   }
 
@@ -109,7 +121,10 @@ function createReplica<T>(
   }
 
   function stop() {
+    sync.stop();
     observable.complete();
+    remoteChanges.complete()
+    localChanges.complete()
     subscriptionCountObservable.complete();
     window.removeEventListener('storage', onStorageEvent);
   }
@@ -117,18 +132,19 @@ function createReplica<T>(
   function remove() {
     window.localStorage.removeItem(key());
     observable.next({ loading: false, error: null, data: null });
-    observable.complete();
+    stop()
   }
 
-  function getValue(): T {
-    return getDoc().value as T;
+  function getValue(): T | null {
+    const doc = getDoc()
+    return doc === null ? null : doc?.value as T;
   }
 
   function loadDoc() {
     const str = window.localStorage.getItem(key());
     if (str) {
-      doc = Automerge.load(str, actorId);
-    } else {
+      doc = Automerge.load(str, runtime.actorId);
+    } else if(createIfAbsent) {
       doc = Automerge.from({ value: initialValue }, 'starter') as Doc<{
         value: T;
       }>;
@@ -136,19 +152,16 @@ function createReplica<T>(
     }
   }
 
-  function getDoc(): Doc<{ value: T }> {
+  function getDoc(): Doc<{ value: T }> | null {
     if (doc === null) {
       loadDoc();
-    }
-    if (doc === null) {
-      throw new Error('doc should exist');
     }
 
     return doc;
   }
 
   function key(): string {
-    return `${userId}:${name}`;
+    return `${runtime.userId}:${name}`;
   }
 
   function isActive(): boolean {
@@ -175,7 +188,7 @@ function createReplica<T>(
         const c = Automerge.getChanges(oldDoc!, newDoc!);
         if (c.length > 0) {
           doc = Automerge.applyChanges(oldDoc!, c) as Doc<{ value: T }>;
-          changes.next({
+          remoteChanges.next({
             diffs: Automerge.diff(oldDoc!, doc),
             doc: doc!,
             before: oldDoc!,
@@ -202,10 +215,11 @@ interface ChangeEvent<T> {
 interface Replica<T> {
   mutate: (fn: (doc: T) => void | T) => T | null;
   observable: Observable<AsyncSubject<T>>;
-  changes: Observable<ChangeEvent<T>>;
+  remoteChanges: Observable<ChangeEvent<T>>;
+  localChanges: Observable<Mutation<Doc<{ value: T }>>>;
   flush: () => void;
   remove: () => void;
-  getValue: () => T;
+  getValue: () => T | null;
   stop: () => void;
   isActive: () => boolean;
   subscriptionCountObservable: Observable<number>;

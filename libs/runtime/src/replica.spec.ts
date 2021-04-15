@@ -1,10 +1,10 @@
 import { createReplica as replica } from './replica';
 import { timeout } from './utils/timeout';
-
+import { Runtime } from './runtime';
 
 describe('replica', () => {
   test('it works gets inactive when it has no subscribers', async () => {
-    const r = replica<string>('test', 'test user id', 'test actor id', '');
+    const r = replica<string>('test', { userId: 'test user id', actorId: 'test actor id'} as Runtime, '');
 
     const expectedSubscriberCounts = [0, 1, 0, 1, 0]
     let completedSubscriberCount = false

@@ -24,7 +24,7 @@ class PadEditor {
   pendingApplyPromise: Promise<unknown> | null = null
   queue = fnQueue();
 
-  constructor(public padId: Id, runtime: Runtime) {
+  constructor(public padId: Id, runtime: Runtime, createIfAbsent: boolean) {
     this.processSlateOps = this.processSlateOps.bind(this);
     this.debouncedProcessSlateOps = debounce(this.processSlateOps, 500).bind(
       this
@@ -45,14 +45,14 @@ class PadEditor {
       }
     ]) as SyncPadDoc;
 
-    this.replica = createReplica<SyncPadDoc>(`padcontent:${padId}`, runtime.userId, runtime.actorId, defaultInitialValue);
+    this.replica = createReplica<SyncPadDoc>(`padcontent:${padId}`, runtime, defaultInitialValue, createIfAbsent);
     this.subscriptionCountObservable = this.replica.subscriptionCountObservable;
     this.computer = new Computer(this.replica);
     this.replica.beforeRemoteChanges = () => {
       this.processSlateOps()
       return this.pendingApplyPromise
     }
-    this.changesSubscription = this.replica.changes.subscribe(({ diffs, doc, before }) => {
+    this.changesSubscription = this.replica.remoteChanges.subscribe(({ diffs, doc, before }) => {
       const ops = toSlateOps(diffs, doc, before).map(remoteOp)
       this.queue.push(() => this.applySlateOps(ops))
     });

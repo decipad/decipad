@@ -101,3 +101,12 @@ interface Mutation<T> {
   before: T | null,
   after: T | null
 }
+
+interface TopicSubscriptionOperation {
+  op: 'add' | 'remove',
+  topic: string
+}
+
+interface DocMetadata {
+  createdLocally: boolean
+}
