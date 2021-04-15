@@ -18,7 +18,6 @@ export const useRuntimeEditor = ({ workspaceId, padId }) => {
     if (runtime) {
       const padEditor = runtime.workspace(workspaceId).pads.edit(padId);
       setPadEditor(padEditor);
-      return () => padEditor.stop();
     }
   }, [runtime, workspaceId, padId]);
 

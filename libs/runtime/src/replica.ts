@@ -2,14 +2,12 @@ import { Doc } from 'automerge';
 import Automerge, { Diff } from 'automerge';
 import {
   Observable,
-  Subject,
-  BehaviorSubject,
-  Subscription,
-  Observer,
+  Subject
 } from 'rxjs';
 import { dequal } from 'dequal';
 import { fnQueue } from './utils/fn-queue';
 import { toJS } from './utils/to-js';
+import { observeSubscriberCount } from './utils/observe-subscriber-count';
 
 function createReplica<T>(
   name: string,
@@ -17,38 +15,13 @@ function createReplica<T>(
   actorId: string,
   initialValue: T | null = null
 ): Replica<T> {
+  let stopped = false
   const queue = fnQueue();
   let doc: null | Doc<{ value: T }> = null;
-  let refCount = 0;
   const observable = new Subject<AsyncSubject<T>>();
-  const subscriptionCountObservable = new BehaviorSubject<number>(0);
   let needsFlush = false;
 
-  const subscribe = observable.subscribe;
-  observable.subscribe = (observer: any) => {
-    refCount++;
-    subscriptionCountObservable.next(refCount);
-
-    const subscription = subscribe.call(
-      observable,
-      observer as Partial<Observer<AsyncSubject<T>>> | ((value: T) => void)
-    );
-    const unsubscribe = subscription.unsubscribe;
-    let unsubscribed = false;
-    subscription.unsubscribe = () => {
-      if (unsubscribed) {
-        return;
-      }
-      unsubscribed = true;
-      unsubscribe.call(subscription);
-      flush();
-      refCount--;
-      subscriptionCountObservable.next(refCount);
-      if (refCount === 0) {
-        doc = null;
-      }
-    };
-
+  const subscriptionCountObservable = observeSubscriberCount(observable, () => {
     observable.next({ loading: true, error: null, data: null });
 
     try {
@@ -58,9 +31,17 @@ function createReplica<T>(
       observable.next({ loading: false, error: err, data: null });
       observable.complete();
     }
+  })
 
-    return subscription as Subscription;
-  };
+  let hadSubscriptors = false;
+  subscriptionCountObservable.subscribe((subscriptionCount) => {
+    if (subscriptionCount > 0) {
+      hadSubscriptors = true
+    } else if (hadSubscriptors) {
+      doc = null;
+      hadSubscriptors = false;
+    }
+  })
 
   const changes = new Subject<ChangeEvent<T>>();
 
@@ -83,6 +64,7 @@ function createReplica<T>(
   return self;
 
   function mutate(fn: (doc: T) => void | T): T | null {
+    assertNotStopped();
     const ldoc = getDoc();
     doc = Automerge.change(ldoc, (doc) => {
       const value = fn(doc.value as T);
@@ -109,6 +91,7 @@ function createReplica<T>(
   }
 
   function stop() {
+    stopped = true
     observable.complete();
     subscriptionCountObservable.complete();
     window.removeEventListener('storage', onStorageEvent);
@@ -163,6 +146,7 @@ function createReplica<T>(
   }
 
   async function handleStorageEvent(fromError = false) {
+    console.log('handleStorageEvent')
     if (!isActive()) {
       loadDoc();
       observable.next({ loading: false, error: null, data: doc!.value as T });
@@ -189,6 +173,12 @@ function createReplica<T>(
           observable.next({ loading: false, error: null, data: doc!.value as T });
         }
       }
+    }
+  }
+
+  function assertNotStopped() {
+    if (stopped) {
+      throw new Error('replica is stopped');
     }
   }
 }
