@@ -7,7 +7,7 @@ export class ReplicaSync<T> {
   private localChangesSubscription: Subscription;
   private remoteChangesSubscription: Subscription;
   private subscribed = false;
-  public changes: Observable<Change[]> = new Subject<Change[]>();
+  public changes: Subject<Change[]> = new Subject<Change[]>();
 
   constructor(private topic: string, private runtime: Runtime, private localChangesObservable: Observable<Mutation<Doc<{ value: T }>>>, private subscriptionCountObservable: Observable<number>) {
     this.subscriptionCountSubscription = this.subscriptionCountObservable.subscribe((observerCount) => {

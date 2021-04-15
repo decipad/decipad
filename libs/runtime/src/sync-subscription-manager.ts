@@ -1,6 +1,5 @@
 import { Observable, Subject } from 'rxjs';
 import { Doc, Change } from 'automerge';
-import { Change } from 'automerge';
 
 export class SyncSubscriptionManager<T> {
   private outObservables: Map<string, Subject<Change[]>> = new Map();
@@ -9,7 +8,7 @@ export class SyncSubscriptionManager<T> {
   topicObservable = new Subject<TopicSubscriptionOperation>();
 
   notifyRemote(topic: string, changes: Change[]) {
-    const outSubject = outObservables.get(topic);
+    const outSubject = this.outObservables.get(topic);
     if (outSubject === undefined) {
       throw new Error(`no remote observables for topic ${topic}`)
     }
