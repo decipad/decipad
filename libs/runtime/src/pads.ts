@@ -37,15 +37,16 @@ export class Pads extends List {
       const meta = this.getPadMeta(padId)
       const createIfAbsent = meta.get('createdLocally')
       editor = new PadEditor(padId, this.runtime, createIfAbsent)
-      let firstZeroHappened = false
-      editor.subscriptionCountObservable.subscribe((subscriptionCount) => {
+      let hadSubscribers = false
+      editor.slateOpsCountObservable.subscribe((subscriptionCount) => {
+        console.log(`subscription counnt for slate ops of ${padId} is ${subscriptionCount}`)
         if (subscriptionCount === 0) {
-          if (firstZeroHappened) {
+          if (hadSubscribers) {
             editor!.stop()
             this.editors.delete(padId)
-          } else {
-            firstZeroHappened = true
           }
+        } else {
+          hadSubscribers = true
         }
       })
       this.editors.set(padId, editor)
@@ -91,6 +92,7 @@ export class Pads extends List {
     for (const pad of this.pads.values()) {
       pad.stop()
     }
+    this.pads.clear()
     this.byTag.stop()
   }
 

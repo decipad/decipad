@@ -2,16 +2,14 @@ import { Doc } from 'automerge';
 import Automerge, { Diff } from 'automerge';
 import {
   Observable,
-  Subject,
-  BehaviorSubject,
-  Subscription,
-  Observer,
+  Subject
 } from 'rxjs';
 import { dequal } from 'dequal';
 import { Runtime } from './runtime';
 import { fnQueue } from './utils/fn-queue';
 import { toJS } from './utils/to-js';
 import { ReplicaSync } from './replica-sync';
+import { observeSubscriberCount } from './utils/observe-subscriber-count';
 
 function createReplica<T>(
   name: string,
@@ -19,38 +17,13 @@ function createReplica<T>(
   initialValue: T | null = null,
   createIfAbsent: boolean = false
 ): Replica<T> {
+  let stopped = false
   const queue = fnQueue();
   let doc: null | Doc<{ value: T }> = null;
-  let refCount = 0;
   const observable = new Subject<AsyncSubject<T>>();
-  const subscriptionCountObservable = new BehaviorSubject<number>(0);
   let needsFlush = false;
 
-  const subscribe = observable.subscribe;
-  observable.subscribe = (observer: any) => {
-    refCount++;
-    subscriptionCountObservable.next(refCount);
-
-    const subscription = subscribe.call(
-      observable,
-      observer as Partial<Observer<AsyncSubject<T>>> | ((value: T) => void)
-    );
-    const unsubscribe = subscription.unsubscribe;
-    let unsubscribed = false;
-    subscription.unsubscribe = () => {
-      if (unsubscribed) {
-        return;
-      }
-      unsubscribed = true;
-      unsubscribe.call(subscription);
-      flush();
-      refCount--;
-      subscriptionCountObservable.next(refCount);
-      if (refCount === 0) {
-        doc = null;
-      }
-    };
-
+  const subscriptionCountObservable = observeSubscriberCount(observable, () => {
     observable.next({ loading: true, error: null, data: null });
 
     try {
@@ -62,9 +35,17 @@ function createReplica<T>(
       observable.next({ loading: false, error: err, data: null });
       stop()
     }
+  })
 
-    return subscription as Subscription;
-  };
+  let hadSubscriptors = false;
+  subscriptionCountObservable.subscribe((subscriptionCount) => {
+    if (subscriptionCount > 0) {
+      hadSubscriptors = true
+    } else if (hadSubscriptors) {
+      doc = null;
+      hadSubscriptors = false;
+    }
+  })
 
   const remoteChanges = new Subject<ChangeEvent<T>>();
   const localChanges = new Subject<Mutation<Doc<{ value: T }>>>();
@@ -91,6 +72,7 @@ function createReplica<T>(
   return self;
 
   function mutate(fn: (doc: T) => void | T): T | null {
+    assertNotStopped();
     const ldoc = getDoc();
     if (ldoc === null) {
       throw new Error('cannot mutate unexisting document');
@@ -121,6 +103,7 @@ function createReplica<T>(
   }
 
   function stop() {
+    stopped = true
     sync.stop();
     observable.complete();
     remoteChanges.complete()
@@ -176,6 +159,7 @@ function createReplica<T>(
   }
 
   async function handleStorageEvent(fromError = false) {
+    console.log('handleStorageEvent')
     if (!isActive()) {
       loadDoc();
       observable.next({ loading: false, error: null, data: doc!.value as T });
@@ -202,6 +186,12 @@ function createReplica<T>(
           observable.next({ loading: false, error: null, data: doc!.value as T });
         }
       }
+    }
+  }
+
+  function assertNotStopped() {
+    if (stopped) {
+      throw new Error('replica is stopped');
     }
   }
 }

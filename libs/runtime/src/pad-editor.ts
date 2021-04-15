@@ -9,12 +9,14 @@ import { toSlateOps } from './to-slate-ops';
 import { toJS } from './utils/to-js';
 import { toSync } from './utils/to-sync';
 import { Computer } from './computer';
-import { fnQueue } from './utils/fn-queue'
+import { fnQueue } from './utils/fn-queue';
+import { observeSubscriberCount } from './utils/observe-subscriber-count';
 
 class PadEditor {
   slateOpQueue: SlateOperation[] = [];
   replica: Replica<SyncPadDoc>
   slateOpsObservable = new Subject<SlateOperation[]>()
+  slateOpsCountObservable = observeSubscriberCount(this.slateOpsObservable)
   debouncedProcessSlateOps: () => void
   computer: Computer
   subscriptionCountObservable: Observable<number>
@@ -101,6 +103,7 @@ class PadEditor {
     this.slateOpsObservable.complete()
     this.changesSubscription.unsubscribe()
     this.replica.stop()
+    console.trace(`editor ${this.padId} is stopped`)
   }
 
   processSlateOps() {
