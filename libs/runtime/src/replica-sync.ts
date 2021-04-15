@@ -36,6 +36,8 @@ export class ReplicaSync<T> {
 
   stop() {
     this.subscriptionCountSubscription.unsubscribe();
-    this.unsubscribe();
+    if (this.subscribed) {
+      this.unsubscribe();
+    }
   }
 }

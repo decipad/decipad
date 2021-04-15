@@ -19,7 +19,7 @@ export class LocalMetadata {
 
   private load(): DocMetadata {
     let doc: DocMetadata;
-    const docStr = window.localStorage.get(this.key());
+    const docStr = window.localStorage.getItem(this.key());
     if (docStr === null) {
       doc = this.init()
     } else {

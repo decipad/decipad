@@ -1,10 +1,17 @@
 import { createReplica as replica } from './replica';
 import { timeout } from './utils/timeout';
 import { Runtime } from './runtime';
+import { Sync } from './sync';
 
 describe('replica', () => {
   test('it works gets inactive when it has no subscribers', async () => {
-    const r = replica<string>('test', { userId: 'test user id', actorId: 'test actor id'} as Runtime, '');
+    const mockRuntime = {
+      userId: 'test user id',
+      actorId: 'test actor id',
+      sync: new Sync()
+    } as unknown as Runtime;
+
+    const r = replica<string>('test', mockRuntime, '', true);
 
     const expectedSubscriberCounts = [0, 1, 0, 1, 0]
     let completedSubscriberCount = false

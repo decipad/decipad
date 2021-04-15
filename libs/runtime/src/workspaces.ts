@@ -15,7 +15,7 @@ class Workspaces extends List {
   }
 
   async create(workspace: Workspace) {
-    const replica = this.getWorkspaceReplica(workspace.id)
+    const replica = this.getWorkspaceReplica(workspace.id, true)
     replica.mutate(() => workspace)
     await replica.flush()
   }
@@ -33,10 +33,10 @@ class Workspaces extends List {
     await super.remove(workspaceId)
   }
 
-  getWorkspaceReplica(id: Id): Replica<Workspace> {
+  getWorkspaceReplica(id: Id, create: boolean = false): Replica<Workspace> {
     let replica = this.workspaces.get(id)
     if (replica === undefined) {
-      replica = createReplica(`workspace:${id}`, this.runtime)
+      replica = createReplica(`workspace:${id}`, this.runtime, null, create)
       this.workspaces.set(id, replica)
     }
     return replica

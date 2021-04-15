@@ -11,7 +11,7 @@ export class Pads extends List {
   editors: Map<Id, PadEditor> = new Map()
   byTag: InvertedIndex
   mutationsObservable = new Subject<Mutation<Pad>>()
-  meta: Map<Id, LocalMetadata>
+  meta: Map<Id, LocalMetadata> = new Map()
 
   constructor (runtime: Runtime, workspaceId: Id) {
     super(runtime, `workspace:${workspaceId}:pads`)

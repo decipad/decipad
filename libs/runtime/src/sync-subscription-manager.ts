@@ -4,9 +4,9 @@ import { Diff } from 'automerge';
 
 export class SyncSubscriptionManager<T> {
   private outObservables: Map<string, Subject<any>> = new Map();
-  private outObservablesSubscriberCount: Map<string, number>
-  private inObservables: Map<string, Observable<Mutation<Doc<{ value: T}>>>[]> = new Map()
-  topicObservable = new Subject<TopicSubscriptionOperation>()
+  private outObservablesSubscriberCount: Map<string, number> = new Map();
+  private inObservables: Map<string, Observable<Mutation<Doc<{ value: T}>>>[]> = new Map();
+  topicObservable = new Subject<TopicSubscriptionOperation>();
 
   notifyRemote(topic: string, diffs: Diff[]) {
 

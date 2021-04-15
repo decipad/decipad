@@ -73,7 +73,7 @@ export function invertedIndex<T extends Identifiable>(
   function getReplicaForKey(key: string): Replica<Id[]> {
     let replica: Replica<Id[]> | undefined = replicaByKey.get(key)
     if (replica === undefined) {
-      replica = createReplica<Id[]>(`${name}:${key}`, runtime, [])
+      replica = createReplica<Id[]>(`${name}:${key}`, runtime, [], true)
       replicaByKey.set(key, replica)
     }
     return replica
