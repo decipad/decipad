@@ -11,7 +11,11 @@ module.exports = async function sync(id, body) {
     }
   } else {
     // merge
-    doc.latest = Automerge.save(Automerge.merge(doc.latest, body))
+    const doc1 = Automerge.load(doc.latest)
+    const doc2 = Automerge.load(body)
+    const doc3 = Automerge.merge(doc2, doc1)
+    console.log('LATEST IS', JSON.parse(JSON.stringify(doc3)))
+    doc.latest = Automerge.save(doc3)
   }
   await tables.syncdoc.put(doc)
   return { ok: true }
