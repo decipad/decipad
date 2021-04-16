@@ -53,7 +53,7 @@ function createReplica<T>(
 
   window.addEventListener('storage', onStorageEvent);
 
-  const sync = new ReplicaSync(name, runtime, isOnlyRemote(), localChanges, subscriptionCountObservable);
+  const sync = new ReplicaSync(name, runtime, localChanges, subscriptionCountObservable);
 
   const remoteDocSubscription = sync.remoteDoc.subscribe((doc2) => {
     const doc1 = getDoc();

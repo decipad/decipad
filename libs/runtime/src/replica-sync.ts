@@ -15,7 +15,7 @@ export class ReplicaSync<T> {
   private latest: Doc<{ value: T}> | null = null;
   private queue = fnQueue();
 
-  constructor(private topic: string, private runtime: Runtime, isOnlyRemote: boolean, private localChangesObservable: Observable<Mutation<Doc<{ value: T }>>>, private subscriptionCountObservable: Observable<number>) {
+  constructor(private topic: string, private runtime: Runtime, private localChangesObservable: Observable<Mutation<Doc<{ value: T }>>>, private subscriptionCountObservable: Observable<number>) {
 
     this.sendChanges = this.sendChanges.bind(this);
     this.debouncedSendChanges = debounce(this.sendChanges, 3000);
@@ -33,9 +33,7 @@ export class ReplicaSync<T> {
       this.debouncedSendChanges();
     })
 
-    if (isOnlyRemote) {
-      this.fetchFromRemote()
-    }
+    this.fetchFromRemote()
   }
 
   private subscribe() {
