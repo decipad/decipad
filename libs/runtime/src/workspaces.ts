@@ -2,6 +2,7 @@ import { Observable } from 'rxjs';
 import { Runtime } from './runtime';
 import { createReplica, Replica } from './replica';
 import { List } from './list';
+import { uri } from './utils/uri'
 
 class Workspaces extends List {
   workspaces: Map<Id, Replica<Workspace>> = new Map()
@@ -36,7 +37,7 @@ class Workspaces extends List {
   getWorkspaceReplica(id: Id, create: boolean = false): Replica<Workspace> {
     let replica = this.workspaces.get(id)
     if (replica === undefined) {
-      replica = createReplica<Workspace>(`workspace:${id}`, this.runtime, null, create)
+      replica = createReplica<Workspace>(uri('workspaces', id), this.runtime, null, create)
       this.workspaces.set(id, replica)
     }
     return replica

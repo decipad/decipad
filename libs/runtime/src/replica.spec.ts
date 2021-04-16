@@ -60,8 +60,6 @@ describe('replica', () => {
       }
     });
 
-    expect(r.isActive()).toBe(true);
-
     r.mutate((s) => s + 'C');
     r.mutate((s) => s + 'D');
 

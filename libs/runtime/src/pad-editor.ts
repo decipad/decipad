@@ -11,6 +11,7 @@ import { toSync } from './utils/to-sync';
 import { Computer } from './computer';
 import { fnQueue } from './utils/fn-queue';
 import { observeSubscriberCount } from './utils/observe-subscriber-count';
+import { uri } from './utils/uri';
 
 class PadEditor {
   slateOpQueue: SlateOperation[] = [];
@@ -47,7 +48,7 @@ class PadEditor {
       }
     ]) as SyncPadDoc;
 
-    this.replica = createReplica<SyncPadDoc>(`padcontent:${padId}`, runtime, defaultInitialValue, createIfAbsent);
+    this.replica = createReplica<SyncPadDoc>(uri('pads', padId, 'content'), runtime, defaultInitialValue, createIfAbsent);
     this.subscriptionCountObservable = this.replica.subscriptionCountObservable;
     this.computer = new Computer(this.replica);
     this.replica.beforeRemoteChanges = () => {
@@ -103,7 +104,6 @@ class PadEditor {
     this.slateOpsObservable.complete()
     this.changesSubscription.unsubscribe()
     this.replica.stop()
-    console.trace(`editor ${this.padId} is stopped`)
   }
 
   processSlateOps() {

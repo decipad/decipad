@@ -5,6 +5,7 @@ import { invertedIndex, InvertedIndex } from './inverted-index'
 import { Replica, createReplica } from './replica'
 import { PadEditor } from './pad-editor'
 import { LocalMetadata } from './local-metadata'
+import { uri } from './utils/uri'
 
 export class Pads extends List {
   pads: Map<Id, Replica<Pad>> = new Map()
@@ -14,10 +15,10 @@ export class Pads extends List {
   meta: Map<Id, LocalMetadata> = new Map()
 
   constructor (runtime: Runtime, workspaceId: Id) {
-    super(runtime, `workspace:${workspaceId}:pads`)
+    super(runtime,  uri('workspaces', workspaceId, 'pads'))
 
     this.byTag = invertedIndex<Pad>(
-      `workspace:${workspaceId}:padsByTag`,
+      uri('workspaces', workspaceId, 'padsByTag'),
       runtime,
       this.mutationsObservable,
       (pad) => pad.tags
@@ -39,7 +40,6 @@ export class Pads extends List {
       editor = new PadEditor(padId, this.runtime, createIfAbsent)
       let hadSubscribers = false
       editor.slateOpsCountObservable.subscribe((subscriptionCount) => {
-        console.log(`subscription counnt for slate ops of ${padId} is ${subscriptionCount}`)
         if (subscriptionCount === 0) {
           if (hadSubscribers) {
             editor!.stop()
@@ -99,7 +99,7 @@ export class Pads extends List {
   private getPadReplica(id: Id, createIfAbsent: boolean = false): Replica<Pad> {
     let replica = this.pads.get(id)
     if (replica === undefined) {
-      replica = createReplica<Pad>(`pad:${id}`, this.runtime, null, createIfAbsent)
+      replica = createReplica<Pad>(uri('pads', id), this.runtime, null, createIfAbsent)
       let firstZeroHappened = false
       replica.subscriptionCountObservable.subscribe((subscriberCount) => {
         if (subscriberCount === 0) {

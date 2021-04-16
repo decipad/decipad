@@ -19,11 +19,14 @@ export class ReplicaSync<T> {
     });
 
     this.localChangesSubscription = localChangesObservable.subscribe(({ before, after }) => {
-      console.log({ before, after })
+      // console.log({ before, after })
     })
   }
 
-  subscribe() {
+  private subscribe() {
+    if (this.subscribed) {
+      return
+    }
     const remoteChangesObservable = this.runtime.sync.subscribe(this.topic, this.localChangesObservable);
     this.remoteChangesSubscription = remoteChangesObservable.subscribe((changes: Change[]) => {
       this.changes.next(changes);
@@ -31,13 +34,14 @@ export class ReplicaSync<T> {
     this.subscribed = true;
   }
 
-  unsubscribe() {
+  private unsubscribe() {
     this.runtime.sync.unsubscribe(this.topic, this.localChangesObservable);
     this.subscribed = false;
   }
 
   stop() {
     this.subscriptionCountSubscription.unsubscribe();
+    this.localChangesSubscription.unsubscribe();
     if (this.subscribed) {
       this.unsubscribe();
     }

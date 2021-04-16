@@ -2,6 +2,7 @@ import { Observable, BehaviorSubject, from } from 'rxjs';
 import { Runtime } from './runtime';
 import { createReplica, Replica } from './replica';
 import { fnQueue } from './utils/fn-queue';
+import { uri } from './utils/uri';
 
 export function invertedIndex<T extends Identifiable>(
   name: string,
@@ -73,7 +74,7 @@ export function invertedIndex<T extends Identifiable>(
   function getReplicaForKey(key: string): Replica<Id[]> {
     let replica: Replica<Id[]> | undefined = replicaByKey.get(key)
     if (replica === undefined) {
-      replica = createReplica<Id[]>(`${name}:${key}`, runtime, [], true)
+      replica = createReplica<Id[]>(uri(name, key), runtime, [], true)
       replicaByKey.set(key, replica)
     }
     return replica

@@ -1,20 +1,22 @@
+import { uri } from './utils/uri';
+
 export class LocalMetadata {
 
   constructor (private baseName: string) {}
 
   get(prop: keyof DocMetadata) {
     const meta = this.load();
-    return meta[prop]
+    return meta[prop];
   }
 
   set(prop: keyof DocMetadata, value: DocMetadata[typeof prop]) {
     const meta = this.load();
     meta[prop] = value;
-    window.localStorage.setItem(this.key(), JSON.stringify(meta))
+    window.localStorage.setItem(this.key(), JSON.stringify(meta));
   }
 
   private key() {
-    return `${this.baseName}:meta`;
+    return uri(this.baseName, 'meta');
   }
 
   private load(): DocMetadata {

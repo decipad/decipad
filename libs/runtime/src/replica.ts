@@ -42,6 +42,7 @@ function createReplica<T>(
     if (subscriptionCount > 0) {
       hadSubscriptors = true
     } else if (hadSubscriptors) {
+      flush();
       doc = null;
       hadSubscriptors = false;
     }
