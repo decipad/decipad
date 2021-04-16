@@ -1,5 +1,6 @@
 import * as AutoChange from 'automerge';
 import { Computer, ParseResult } from './runtime/computer';
+import { Type } from './type';
 
 export const runCode = async (source: string) => {
   const lineCount = source.split('\n').length;
@@ -24,3 +25,18 @@ export const runCode = async (source: string) => {
 
   return await computer.resultAt('block-id', lineCount);
 };
+
+export const objectToTupleType = (obj: Record<string, Type>) => {
+  const names = [];
+  const values = [];
+
+  for (const [name, value] of Object.entries(obj)) {
+    names.push(name);
+    values.push(value);
+  }
+
+  return Type.buildTuple(values, names);
+};
+
+export const objectToTupleValue = <V extends unknown>(obj: Record<string, V>) =>
+  new Map(Object.entries(obj));

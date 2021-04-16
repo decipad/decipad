@@ -1,6 +1,6 @@
-import { Type } from './type';
-import { Scalar, Column, SimpleValue } from './interpreter/Value';
-import { getDefined } from './utils';
+import { Type } from '../type';
+import { Scalar, Column, SimpleValue } from '../interpreter/Value';
+import { getDefined } from '../utils';
 
 export interface BuiltinSpec {
   name: string;
@@ -10,8 +10,8 @@ export interface BuiltinSpec {
   functor: (...types: Type[]) => Type;
 }
 
-const basicFunctor = (...types: Type[]) =>
-  types.reduce((a, b) => a.hasType('number').sameAs(b).withUnit(b.unit));
+const binopFunctor = (...types: Type[]) =>
+  types.reduce((a, b) => a.isScalar('number').sameAs(b).withUnit(b.unit));
 
 const dateCmpFunctor = (left: Type, right: Type): Type =>
   Type.combine(
@@ -22,11 +22,8 @@ const dateCmpFunctor = (left: Type, right: Type): Type =>
 
 const cmpFunctor = (left: Type, right: Type): Type =>
   Type.combine(
-    left.hasType('number').sameAs(right),
-    Type.build({
-      type: 'boolean',
-      columnSize: left.columnSize,
-    })
+    left.isScalar('number').sameAs(right),
+    Type.build({ type: 'boolean' })
   );
 
 export const builtins: Record<string, BuiltinSpec> = {
@@ -34,33 +31,33 @@ export const builtins: Record<string, BuiltinSpec> = {
     name: 'sqrt',
     argCount: 1,
     fn: (n) => Math.sqrt(n as number),
-    functor: basicFunctor,
+    functor: binopFunctor,
   },
   '+': {
     name: '+',
     argCount: 2,
     fn: (a, b) => a + b,
-    functor: basicFunctor,
+    functor: binopFunctor,
   },
   '-': {
     name: '-',
     argCount: 2,
     fn: (a, b) => a - b,
-    functor: basicFunctor,
+    functor: binopFunctor,
   },
   '*': {
     name: '*',
     argCount: 2,
     fn: (a, b) => a * b,
     functor: (a, b) =>
-      a.hasType('number').sameAs(b).isNotRange().multiplyUnit(b.unit),
+      a.isScalar('number').sameAs(b).multiplyUnit(b.unit),
   },
   '/': {
     name: '/',
     argCount: 2,
     fn: (a, b) => a / b,
     functor: (a, b) =>
-      a.hasType('number').sameAs(b).isNotRange().divideUnit(b.unit),
+      a.isScalar('number').sameAs(b).divideUnit(b.unit),
   },
   '<': {
     name: '<',
@@ -98,8 +95,7 @@ export const builtins: Record<string, BuiltinSpec> = {
     fn: (a, b, c) => (a ? b : c),
     functor: (a: Type, b: Type, c: Type) =>
       Type.combine(
-        a.hasType('boolean'),
-        a.sameColumnSizeAs(b).sameColumnSizeAs(c),
+        a.isScalar('boolean'),
         b.sameAs(c)
       ),
   },
@@ -110,8 +106,9 @@ export const builtins: Record<string, BuiltinSpec> = {
     fn: ([bStart, bEnd], a) => a >= bStart && a <= bEnd,
     functor: (a: Type, b: Type) =>
       Type.combine(
-        a.hasType('number').isRange(),
-        b.hasType('number'),
+        a.isRange(),
+        b.isScalar('number'),
+        a.withUnit(b.unit),
         Type.build({ type: 'boolean', columnSize: a.columnSize })
       ),
   },
@@ -125,7 +122,7 @@ export const builtins: Record<string, BuiltinSpec> = {
   dategte: {
     name: 'dategte',
     argCount: 2,
-    fn: ([aStart, _aEnd], [bStart, _bEnd]) => aStart >= bStart,
+    fn: ([aStart], [bStart]) => aStart >= bStart,
     functor: dateCmpFunctor,
   },
 };
