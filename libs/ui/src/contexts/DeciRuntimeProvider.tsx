@@ -17,7 +17,7 @@ export function DeciRuntimeProvider({ children }) {
       setRuntime(r);
       return () => r.stop();
     }
-  }, [userId, session]);
+  }, [userId]);
 
   return (
     <DeciRuntimeContext.Provider value={{ runtime, loading }}>

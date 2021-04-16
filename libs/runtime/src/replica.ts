@@ -53,7 +53,16 @@ function createReplica<T>(
 
   window.addEventListener('storage', onStorageEvent);
 
-  const sync = new ReplicaSync(name, runtime, localChanges, subscriptionCountObservable);
+  const sync = new ReplicaSync(name, runtime, isOnlyRemote(), localChanges, subscriptionCountObservable);
+
+  const remoteDocSubscription = sync.remoteDoc.subscribe((doc2) => {
+    const doc1 = getDoc();
+    if (doc1 === null) {
+      doc = doc2;
+    } else {
+      queue.push(() => mergeRemoteDoc(doc2))
+    }
+  })
 
   const self = {
     mutate,
@@ -65,6 +74,7 @@ function createReplica<T>(
     getValue,
     stop,
     isActive,
+    isOnlyRemote,
     subscriptionCountObservable,
     /* eslint-disable @typescript-eslint/no-empty-function */
     beforeRemoteChanges: () => {},
@@ -105,6 +115,7 @@ function createReplica<T>(
 
   function stop() {
     stopped = true
+    remoteDocSubscription.unsubscribe();
     sync.stop();
     observable.complete();
     remoteChanges.complete()
@@ -152,6 +163,10 @@ function createReplica<T>(
     return doc !== null;
   }
 
+  function isOnlyRemote(): boolean {
+    return !createIfAbsent && doc === null;
+  }
+
   function onStorageEvent(event: StorageEvent) {
     if (event.key !== key()) {
       return;
@@ -159,33 +174,38 @@ function createReplica<T>(
     queue.push(() => handleStorageEvent());
   }
 
-  async function handleStorageEvent(fromError = false) {
-    console.log('handleStorageEvent')
+  async function handleStorageEvent() {
     if (!isActive()) {
       loadDoc();
       observable.next({ loading: false, error: null, data: doc!.value as T });
     } else {
-      await self.beforeRemoteChanges();
-      const oldDoc = doc;
-      loadDoc();
-      try {
-        const newDoc = doc;
-        const c = Automerge.getChanges(oldDoc!, newDoc!);
-        if (c.length > 0) {
-          doc = Automerge.applyChanges(oldDoc!, c) as Doc<{ value: T }>;
-          remoteChanges.next({
-            diffs: Automerge.diff(oldDoc!, doc),
-            doc: doc!,
-            before: oldDoc!,
-          });
-        }
+      mergeRemoteDoc(getDoc() as Doc<{ value: T}>);
+    }
+  }
+
+  async function mergeRemoteDoc(remoteDoc: Doc<{ value: T }>, fromError = false) {
+    await self.beforeRemoteChanges();
+    const oldDoc = doc;
+    try {
+      const c = Automerge.getChanges(oldDoc!, remoteDoc);
+      if (c.length > 0) {
+        doc = Automerge.applyChanges(oldDoc!, c) as Doc<{ value: T }>;
+        remoteChanges.next({
+          diffs: Automerge.diff(oldDoc!, doc),
+          doc: doc!,
+          before: oldDoc!,
+        });
+
         observable.next({ loading: false, error: null, data: doc!.value as T });
-      } catch (err) {
-        if (!fromError && dequal(toJS(oldDoc), initialValue)) {
-          await handleStorageEvent(true);
-        } else {
-          observable.next({ loading: false, error: null, data: doc!.value as T });
-        }
+
+        needsFlush = true;
+        flush();
+      }
+    } catch (err) {
+      if (!fromError && dequal(toJS(oldDoc), initialValue)) {
+        await mergeRemoteDoc(remoteDoc, true);
+      } else {
+        observable.next({ loading: false, error: err, data: null });
       }
     }
   }
@@ -213,6 +233,7 @@ interface Replica<T> {
   getValue: () => T | null;
   stop: () => void;
   isActive: () => boolean;
+  isOnlyRemote: () => boolean,
   subscriptionCountObservable: Observable<number>;
   beforeRemoteChanges: (() => void) | null;
 }

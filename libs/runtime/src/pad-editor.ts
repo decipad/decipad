@@ -1,4 +1,5 @@
-import { Observable, Subject, Subscription } from 'rxjs'
+import { Observable, Subject, Subscription } from 'rxjs';
+import { first } from 'rxjs/operators';
 import debounce from 'lodash.debounce';
 import { Operation as SlateOperation } from 'slate';
 import { nanoid } from 'nanoid';
@@ -59,8 +60,31 @@ class PadEditor {
     });
   }
 
+  isOnlyRemote(): boolean {
+    return this.replica.isOnlyRemote();
+  }
+
   getValue(): SyncPadDoc {
     return toJS(this.replica.getValue())
+  }
+
+  getValueEventually(): Promise<SyncPadDoc> {
+    return new Promise((resolve, reject) => {
+      let value = this.getValue();
+      if (value !== null) {
+        resolve(value)
+        return;
+      }
+      this.replica.observable.pipe(
+        first(({ error, data }) => error !== null || data !== null))
+        .subscribe(({ error, data }) => {
+          if (error !== null) {
+            reject(error)
+          } else {
+            resolve(toJS(data))
+          }
+        })
+    })
   }
 
   slateOps(): Observable<SlateOperation[]> {

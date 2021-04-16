@@ -10,11 +10,12 @@ export class ReplicaSync<T> {
   private remoteChangesSubscription: Subscription;
   private subscribed = false;
   private debouncedSendChanges: { (): void; cancel: () => void };
-  public changes: Subject<Change[]> = new Subject<Change[]>();
+  public remoteChanges: Subject<Change[]> = new Subject<Change[]>();
+  public remoteDoc: Subject<Doc<{ value: T }>> = new Subject<Doc<{ value: T }>>();
   private latest: Doc<{ value: T}> | null = null;
   private queue = fnQueue();
 
-  constructor(private topic: string, private runtime: Runtime, private localChangesObservable: Observable<Mutation<Doc<{ value: T }>>>, private subscriptionCountObservable: Observable<number>) {
+  constructor(private topic: string, private runtime: Runtime, isOnlyRemote: boolean, private localChangesObservable: Observable<Mutation<Doc<{ value: T }>>>, private subscriptionCountObservable: Observable<number>) {
 
     this.sendChanges = this.sendChanges.bind(this);
     this.debouncedSendChanges = debounce(this.sendChanges, 3000);
@@ -31,6 +32,10 @@ export class ReplicaSync<T> {
       this.latest = after;
       this.debouncedSendChanges();
     })
+
+    if (isOnlyRemote) {
+      this.fetchFromRemote()
+    }
   }
 
   private subscribe() {
@@ -39,9 +44,8 @@ export class ReplicaSync<T> {
     }
     const remoteChangesObservable = this.runtime.sync.subscribe(this.topic, this.localChangesObservable);
     this.remoteChangesSubscription = remoteChangesObservable.subscribe((changes: Change[]) => {
-      this.changes.next(changes);
+      this.remoteChanges.next(changes);
     })
-    console.log(this.remoteChangesSubscription)
     this.subscribed = true;
   }
 
@@ -55,7 +59,7 @@ export class ReplicaSync<T> {
       if (!this.latest) {
         return;
       }
-      const response = await fetch(this.topic, {
+      const response = await fetch('/api' + this.topic, {
         method: 'PUT',
         body: Automerge.save(this.latest),
         headers: {
@@ -65,12 +69,28 @@ export class ReplicaSync<T> {
 
       if (!response.ok) {
         console.error('Failed to send data to remote:' + (await response.text()));
-        this.debouncedSendChanges();
+        this.debouncedSendChanges(); // TODO: reschedule
         return;
       }
 
       this.latest = null;
     })
+  }
+
+  async fetchFromRemote() {
+    try {
+      const resp = await fetch('/api' + this.topic)
+      if (!resp.ok) {
+        throw new Error('response was not ok: ' + resp.status + ': ' + await resp.text())
+      }
+      const doc = await resp.text();
+      if (doc.length > 0) {
+        this.remoteDoc.next(Automerge.load(doc));
+      }
+    } catch (err) {
+      console.error('Error fetching from remote', err)
+      // TODO: reschedule
+    }
   }
 
   stop() {
@@ -79,7 +99,8 @@ export class ReplicaSync<T> {
     if (this.subscribed) {
       this.unsubscribe();
     }
-    this.changes.complete();
+    this.remoteChanges.complete();
+    this.remoteDoc.complete();
     this.debouncedSendChanges.cancel();
   }
 }
