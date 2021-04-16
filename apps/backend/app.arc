@@ -18,6 +18,11 @@ get /api/auth/csrf
 get /api/auth/providers
 get /api/auth/error
 
+put /api/workspaces/:workspaceid
+get /api/workspaces/:workspaceid
+
+put /api/pads/:padid
+get /api/pads/:padid
 
 @tables
 test
@@ -35,10 +40,17 @@ users
 userprofiles
   user_id *String
   github_login String
+  encrypt true
 
 userkeys
   id *String
   user_id String
+  encrypt true
+
+syncdoc
+  id *String
+  latest String
+  encrypt true
 
 @shared
 src src/shared
