@@ -24,6 +24,9 @@ get /api/workspaces/:workspaceid
 put /api/pads/:padid
 get /api/pads/:padid
 
+put /api/pads/:padid/content
+get /api/pads/:padid/content
+
 @tables
 test
   key *String
