@@ -29,9 +29,7 @@ class PadEditor {
 
   constructor(public padId: Id, runtime: Runtime, createIfAbsent: boolean) {
     this.processSlateOps = this.processSlateOps.bind(this);
-    this.debouncedProcessSlateOps = debounce(this.processSlateOps, 500).bind(
-      this
-    );
+    this.debouncedProcessSlateOps = debounce(this.processSlateOps, 500);
 
     const defaultInitialValue = toSync([
       {
