@@ -49,10 +49,5 @@ exports.handler = async function ws(event) {
       console.error(`Unknown operation ${op}`)
   }
 
-  // await arc.ws.send({
-  //   id: connectionId,
-  //   payload: { message: text }
-  // })
-
   return {statusCode: 200}
 }

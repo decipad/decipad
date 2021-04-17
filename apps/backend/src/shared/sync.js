@@ -17,5 +17,27 @@ module.exports = async function sync(id, body) {
     doc.latest = Automerge.save(doc3)
   }
   await tables.syncdoc.put(doc)
+
+  // Notify room
+
+  const collabs = await tables.collabs.query({
+    IndexName: 'room-index',
+    KeyConditionExpression: 'room = :room',
+    ExpressionAttributeValues: {
+      ':room': id
+    }
+  })
+
+  for (const collab of collabs.Items) {
+    try {
+      await arc.ws.send({
+        id: collab.conn,
+        payload: { topic: id }
+      })
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
   return { ok: true }
 }

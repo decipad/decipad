@@ -83,7 +83,8 @@ export class Sync<T> {
   }
 
   private onWebsocketMessage(event: MessageEvent) {
-    console.log('websocket data:', JSON.parse(event.data))
+    const m = JSON.parse(event.data)
+    const { topic } = m
   }
 
   private onWebsocketClose() {
