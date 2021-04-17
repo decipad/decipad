@@ -6,6 +6,7 @@ export class Sync<T> {
   private subscriptionManager = new SyncSubscriptionManager<T>();
   private subscriptionManagerTopicSubscription: Subscription;
   private topics = new Set<string>();
+  private connection: WebSocket | null = null;
 
   constructor() {
     this.subscriptionManagerTopicSubscription = this.subscriptionManager.topicObservable.subscribe(({ op, topic }) => {
@@ -14,12 +15,14 @@ export class Sync<T> {
           if (!this.topics.has(topic)) {
             // TODO: get
             this.topics.add(topic);
+            this.subscribeRemote(topic);
           }
           break;
         case 'remove':
           if (this.topics.has(topic)) {
             // TODO: cancel
             this.topics.delete(topic);
+            this.unsubscribeRemote(topic);
           }
           break;
       }
@@ -37,5 +40,52 @@ export class Sync<T> {
   stop() {
     this.subscriptionManagerTopicSubscription.unsubscribe();
     this.subscriptionManager.stop();
+  }
+
+  private subscribeRemote(topic: string) {
+    const conn = this.connection
+    if (conn !== null && conn.readyState === WebSocket.OPEN) {
+      conn.send(JSON.stringify(['subscribe', topic]))
+    } else {
+      this.connect()
+    }
+  }
+
+  private unsubscribeRemote(topic: string) {
+    const conn = this.connection
+    if (conn !== null && conn.readyState === WebSocket.OPEN) {
+      conn.send(JSON.stringify(['unsubscribe', topic]))
+      if (this.topics.size === 0) {
+        conn.close()
+      }
+    }
+  }
+
+  private connect() {
+    if (this.connection !== null && this.connection.readyState === WebSocket.CONNECTING) {
+      return
+    }
+    this.connection = new WebSocket(process.env.DECI_WS_URL || 'ws://localhost:3333/ws')
+    this.connection.onopen = this.onWebsocketOpen.bind(this)
+    this.connection.onclose = this.onWebsocketClose.bind(this)
+    this.connection.onmessage = this.onWebsocketMessage.bind(this)
+  }
+
+  private onWebsocketOpen() {
+    if (this.topics.size === 0 && this.connection !== null) {
+      this.connection.close()
+    } else {
+      for (const topic of this.topics) {
+        this.subscribeRemote(topic)
+      }
+    }
+  }
+
+  private onWebsocketMessage(event: MessageEvent) {
+    console.log('websocket data:', JSON.parse(event.data))
+  }
+
+  private onWebsocketClose() {
+    this.connection = null
   }
 }

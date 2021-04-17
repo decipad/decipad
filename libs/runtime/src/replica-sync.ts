@@ -7,7 +7,7 @@ import { fnQueue } from './utils/fn-queue';
 export class ReplicaSync<T> {
   private subscriptionCountSubscription: Subscription;
   private localChangesSubscription: Subscription;
-  private remoteChangesSubscription: Subscription;
+  private remoteChangesSubscription: Subscription | null = null;
   private subscribed = false;
   private debouncedSendChanges: { (): void; cancel: () => void };
   public remoteChanges: Subject<Change[]> = new Subject<Change[]>();
@@ -94,9 +94,13 @@ export class ReplicaSync<T> {
   stop() {
     this.subscriptionCountSubscription.unsubscribe();
     this.localChangesSubscription.unsubscribe();
+    if (this.remoteChangesSubscription !== null) {
+      this.remoteChangesSubscription.unsubscribe();
+    }
     if (this.subscribed) {
       this.unsubscribe();
     }
+
     this.remoteChanges.complete();
     this.remoteDoc.complete();
     this.debouncedSendChanges.cancel();

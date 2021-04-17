@@ -28,6 +28,7 @@ export class SyncSubscriptionManager<T> {
     if (topicInObservables === undefined) {
       topicInObservables = [];
       this.inObservables.set(topic, topicInObservables);
+      this.topicObservable.next({ op: 'add', topic });
     }
     topicInObservables.push(inObservable);
 
@@ -48,6 +49,7 @@ export class SyncSubscriptionManager<T> {
       }
       outObservables.complete();
       this.outObservables.delete(topic);
+      this.topicObservable.next({ op: 'remove', topic });
     }
 
     const inObservables = this.inObservables.get(topic);

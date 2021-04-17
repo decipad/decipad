@@ -27,6 +27,8 @@ get /api/pads/:padid
 put /api/pads/:padid/content
 get /api/pads/:padid/content
 
+@ws
+
 @tables
 test
   key *String
@@ -54,6 +56,28 @@ syncdoc
   id *String
   latest String
   encrypt true
+
+#connection
+#  id *String
+#  user_id String
+#  encrypt true
+
+collab
+  id *String
+  room String
+  user_id String
+  connection String
+  encrypt true
+
+@indexes
+
+collab
+  room *String
+  name byRoom
+
+collab
+  connection *String
+  name byConnection
 
 @shared
 src src/shared

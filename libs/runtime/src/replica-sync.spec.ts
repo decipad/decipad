@@ -23,9 +23,11 @@ describe('replica sync', () => {
 
     await timeout(4000)
 
-    expect(fetch.mock.calls).toHaveLength(1);
+    expect(fetch.mock.calls).toHaveLength(2);
     expect(fetch.mock.calls[0][0]).toBe('/api/test/id');
-    expect(Automerge.load(fetch!.mock!.calls![0]![1]!.body as string)).toMatchObject({ value: 'ABCDEF' });
+    expect(fetch.mock.calls[0][1]).toBeUndefined(); // GET request
+    expect(fetch.mock.calls[1][0]).toBe('/api/test/id');
+    expect(Automerge.load(fetch!.mock!.calls![1]![1]!.body as string)).toMatchObject({ value: 'ABCDEF' });
 
     r.stop();
   });

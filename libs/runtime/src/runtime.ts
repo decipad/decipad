@@ -8,10 +8,10 @@ interface WorkspacePads {
 }
 
 class Runtime {
+  sync = new Sync()
   workspaces = new Workspaces(this)
   sessionSubject = new BehaviorSubject<Session | null>(null)
   workspaceById = new Map<Id, WorkspacePads>()
-  sync = new Sync()
 
   constructor(public userId: string, public actorId: string) {
   }

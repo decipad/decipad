@@ -2,8 +2,10 @@ import { Doc } from 'automerge';
 import Automerge, { Diff } from 'automerge';
 import {
   Observable,
-  Subject
+  Subject,
+  combineLatest
 } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { dequal } from 'dequal';
 import { Runtime } from './runtime';
 import { fnQueue } from './utils/fn-queue';
@@ -17,13 +19,20 @@ function createReplica<T>(
   initialValue: T | null = null,
   createIfAbsent: boolean = false
 ): Replica<T> {
-  let stopped = false
+  let stopped = false;
   const queue = fnQueue();
   let doc: null | Doc<{ value: T }> = null;
   const observable = new Subject<AsyncSubject<T>>();
   let needsFlush = false;
 
-  const subscriptionCountObservable = observeSubscriberCount(observable, () => {
+  const remoteChanges = new Subject<ChangeEvent<T>>();
+  const localChanges = new Subject<Mutation<Doc<{ value: T }>>>();
+
+  window.addEventListener('storage', onStorageEvent);
+
+  // Subscription count observeables
+
+  const subscriptionCountObservable1 = observeSubscriberCount(observable, () => {
     observable.next({ loading: true, error: null, data: null });
 
     try {
@@ -33,28 +42,31 @@ function createReplica<T>(
       }
     } catch (err) {
       observable.next({ loading: false, error: err, data: null });
-      stop()
+      stop();
     }
-  })
+  });
+
+  const subscriptionCountObservable2 = observeSubscriberCount(remoteChanges);
+
+  const subscriptionCountObservable = combineLatest(
+    subscriptionCountObservable1,
+    subscriptionCountObservable2).pipe(
+      map(([c1, c2]) => c1 + c2));
 
   let hadSubscriptors = false;
   subscriptionCountObservable.subscribe((subscriptionCount) => {
     if (subscriptionCount > 0) {
-      hadSubscriptors = true
+      hadSubscriptors = true;
     } else if (hadSubscriptors) {
       flush();
       doc = null;
       hadSubscriptors = false;
     }
-  })
+  });
 
-  const remoteChanges = new Subject<ChangeEvent<T>>();
-  const localChanges = new Subject<Mutation<Doc<{ value: T }>>>();
-
-  window.addEventListener('storage', onStorageEvent);
+  // sync
 
   const sync = new ReplicaSync(name, runtime, localChanges, subscriptionCountObservable);
-
   const remoteDocSubscription = sync.remoteDoc.subscribe((doc2) => {
     const doc1 = getDoc();
     if (doc1 === null) {
@@ -63,6 +75,8 @@ function createReplica<T>(
       queue.push(() => mergeRemoteDoc(doc2))
     }
   })
+
+  // exported interface
 
   const self = {
     mutate,
@@ -120,8 +134,9 @@ function createReplica<T>(
     observable.complete();
     remoteChanges.complete()
     localChanges.complete()
-    subscriptionCountObservable.complete();
     window.removeEventListener('storage', onStorageEvent);
+    subscriptionCountObservable1.complete();
+    subscriptionCountObservable2.complete();
   }
 
   function remove() {
