@@ -21,9 +21,10 @@ export class ReplicaSync<T> {
     this.debouncedSendChanges = debounce(this.sendChanges, 3000);
 
     this.subscriptionCountSubscription = this.subscriptionCountObservable.subscribe((observerCount) => {
-      if (observerCount === 0 && this.subscribed) {
+      console.log(`observer count for ${topic} is ${observerCount}`)
+      if (observerCount === 0) {
         this.unsubscribe();
-      } else if (observerCount > 0 && !this.subscribed) {
+      } else if (observerCount > 0) {
         this.subscribe();
       }
     });
@@ -48,6 +49,9 @@ export class ReplicaSync<T> {
   }
 
   private unsubscribe() {
+    if (!this.subscribed) {
+      return
+    }
     this.runtime.sync.unsubscribe(this.topic, this.localChangesObservable);
     this.subscribed = false;
   }

@@ -57,27 +57,23 @@ syncdoc
   latest String
   encrypt true
 
-#connection
-#  id *String
-#  user_id String
-#  encrypt true
-
-collab
+connections
   id *String
-  room String
   user_id String
-  connection String
+  encrypt true
+
+collabs
+  id *String
+  user_id String
   encrypt true
 
 @indexes
 
-collab
+collabs
   room *String
-  name byRoom
 
-collab
-  connection *String
-  name byConnection
+collabs
+  conn *String
 
 @shared
 src src/shared

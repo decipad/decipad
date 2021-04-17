@@ -18,7 +18,6 @@ export const useEditor = ({ workspaceId, padId, withPlugins, setValue }) => {
           return
         }
         const isRemote = padEditor.isOnlyRemote()
-        console.log('REMOTE?', isRemote)
         let value = isRemote ? await padEditor.getValueEventually() : padEditor.getValue();
         if (value) {
           const editor: Editor = pipe(createEditor(), ...withPlugins);

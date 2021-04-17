@@ -28,9 +28,13 @@ export class SyncSubscriptionManager<T> {
     if (topicInObservables === undefined) {
       topicInObservables = [];
       this.inObservables.set(topic, topicInObservables);
+    }
+
+    topicInObservables.push(inObservable);
+
+    if (topicInObservables.length === 1) {
       this.topicObservable.next({ op: 'add', topic });
     }
-    topicInObservables.push(inObservable);
 
     return out
   }

@@ -1,3 +1,4 @@
+const arc = require('@architect/functions')
 const auth = require('@architect/shared/ws/auth')
 
 exports.handler = async function ws(event) {
@@ -8,5 +9,12 @@ exports.handler = async function ws(event) {
       statusCode: 403
     }
   }
+
+  const tables = await arc.tables()
+  await tables.connections.put({
+    id: event.requestContext.connectionId,
+    user_id: user.id,
+  })
+
   return { statusCode: 200 }
 }

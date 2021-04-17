@@ -10,6 +10,7 @@ export class Sync<T> {
 
   constructor() {
     this.subscriptionManagerTopicSubscription = this.subscriptionManager.topicObservable.subscribe(({ op, topic }) => {
+      console.log('topic op:', { op, topic })
       switch(op) {
         case 'add':
           if (!this.topics.has(topic)) {

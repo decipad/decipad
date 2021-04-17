@@ -8,7 +8,7 @@ class Workspaces extends List {
   workspaces: Map<Id, Replica<Workspace>> = new Map()
 
   constructor(public runtime: Runtime) {
-    super(runtime, 'workspaces')
+    super(runtime, '/workspaces')
   }
 
   get(id: Id): Observable<AsyncSubject<Workspace>> {
