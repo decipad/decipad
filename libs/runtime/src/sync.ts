@@ -85,6 +85,8 @@ export class Sync<T> {
   private onWebsocketMessage(event: MessageEvent) {
     const m = JSON.parse(event.data)
     const { topic } = m
+    // TODO: extract changes from message (once they come)
+    this.subscriptionManager.notifyRemote(topic, [])
   }
 
   private onWebsocketClose() {

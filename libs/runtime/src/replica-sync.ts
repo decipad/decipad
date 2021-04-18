@@ -43,7 +43,11 @@ export class ReplicaSync<T> {
     }
     const remoteChangesObservable = this.runtime.sync.subscribe(this.topic, this.localChangesObservable);
     this.remoteChangesSubscription = remoteChangesObservable.subscribe((changes: Change[]) => {
-      this.remoteChanges.next(changes);
+      // TODO: apply remote changes as they come
+      //this.remoteChanges.next(changes);
+      if (changes.length === 0) {
+        this.fetchFromRemote()
+      }
     })
     this.subscribed = true;
   }
