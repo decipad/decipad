@@ -34,11 +34,17 @@ export class ReplicaSync<T> {
     });
 
     this.localChangesSubscription = localChangesObservable.subscribe(({ after }) => {
+      console.log('SYNC: LOCAL CHANGE:', after)
       this.latest = after;
       this.debouncedSendChanges();
     })
 
-    this.fetchFromRemote().then(() => this.sendChanges())
+    this.fetchFromRemote(1)
+      .catch((err) => {
+        console.log('FETCHING REMOTE FAILED', err)
+        return this.sendChanges(1)
+      })
+      .catch(() => this.fetchFromRemote().then(() => this.sendChanges()))
   }
 
   private subscribe(): Promise<void> {
@@ -86,16 +92,32 @@ export class ReplicaSync<T> {
     this.subscribed = false;
   }
 
-  private sendChanges() {
-    const attempt = (resolve: (value: unknown) => void) => {
+  private sendChanges(maxAttempts = Infinity) {
+    console.log('ATTEMPTING TO SEND CHANGES')
+    let attemptsLeft = maxAttempts;
+    let lastError: Error | null = null;
+
+    const attempt = (resolve: (value: unknown) => void, reject: (err: Error) => void) => {
+      console.log('ATTEMPTING TO SEND CHANGES 1', attemptsLeft)
+      attemptsLeft --
+      if (attemptsLeft < 0) {
+        return reject(lastError || new Error('max attemps exceeded'));
+      }
+
+      console.log('ATTEMPTING TO SEND CHANGES 2')
       this.attemptSendChanges()
         .then(resolve)
         .catch((err) => {
           console.error(err);
-          setTimeout(() => attempt(resolve), randomSendChangesTimeout());
+          lastError = err;
+          if (attemptsLeft === 0) {
+            reject(err)
+          } else {
+            setTimeout(() => attempt(resolve, reject), randomSendChangesTimeout());
+          }
         });
     }
-    this.queue.push(() => new Promise(attempt));
+    return this.queue.push(() => new Promise(attempt));
   }
 
   private async attemptSendChanges() {
@@ -121,16 +143,27 @@ export class ReplicaSync<T> {
     console.log('sent changes successfully');
   }
 
-  async fetchFromRemote() {
-    const attempt = (resolve: (value: unknown) => void) => {
+  async fetchFromRemote(maxAttempts = Infinity) {
+    let attemptsLeft = maxAttempts;
+    let lastError: Error | null = null;
+    const attempt = (resolve: (value: unknown) => void, reject: (err: Error) => void) => {
+      attemptsLeft --
+      if (attemptsLeft < 0) {
+        return reject(lastError || new Error('max attemps exceeded'));
+      }
       this.attemptFetchFromRemote()
         .then(resolve)
         .catch((err) => {
           console.error(err);
-          setTimeout(() => attempt(resolve), randomFetchChangesTimeout());
+          lastError = err;
+          if (attemptsLeft === 0) {
+            reject(err)
+          } else {
+            setTimeout(() => attempt(resolve, reject), randomFetchChangesTimeout());
+          }
         });
     }
-    this.queue.push(() => new Promise(attempt));
+    return this.queue.push(() => new Promise(attempt));
   }
 
   async attemptFetchFromRemote() {

@@ -5,9 +5,9 @@ import { Runtime } from './runtime'
 export class List {
   replica: Replica<Id[]>;
 
-  constructor(public runtime: Runtime, name: string) {
+  constructor(public runtime: Runtime, name: string, initialStaticValue: string | null = null) {
     const initialValue = [] as Id[];
-    this.replica = createReplica(name, runtime, initialValue, true);
+    this.replica = createReplica(name, runtime, initialValue, true, initialStaticValue);
   }
 
   list(): Observable<AsyncSubject<Id[]>> {

@@ -18,8 +18,14 @@ get /api/auth/csrf
 get /api/auth/providers
 get /api/auth/error
 
+get /api/workspaces
+put /api/workspaces
+
 put /api/workspaces/:workspaceid
 get /api/workspaces/:workspaceid
+
+put /api/workspaces/:workspaceid/pads
+get /api/workspaces/:workspaceid/pads
 
 put /api/pads/:padid
 get /api/pads/:padid

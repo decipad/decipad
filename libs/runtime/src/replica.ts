@@ -17,7 +17,8 @@ function createReplica<T>(
   name: string,
   runtime: Runtime,
   initialValue: T | null = null,
-  createIfAbsent: boolean = false
+  createIfAbsent: boolean = false,
+  initialStaticValue: string | null = null
 ): Replica<T> {
   let stopped = false;
   const queue = fnQueue();
@@ -93,8 +94,16 @@ function createReplica<T>(
       console.log('DIFFS:', diffs.length);
       remoteChanges.next({ before: oldDoc, doc, diffs });
       observable.next({ loading: false, error: null, data: doc.value as T });
+      needsFlush = true;
+      flush();
     })
   });
+
+  loadDoc();
+
+  if (doc !== null) {
+    localChanges.next({ before: null, after: doc });
+  }
 
   // exported interface
 
@@ -172,14 +181,19 @@ function createReplica<T>(
   }
 
   function loadDoc() {
-    const str = window.localStorage.getItem(key());
-    if (str) {
+    const str = window.localStorage.getItem(key()) || initialStaticValue;
+    if (str !== null) {
       doc = Automerge.load(str, runtime.actorId);
     } else if(createIfAbsent) {
       doc = Automerge.from({ value: initialValue }, 'starter') as Doc<{
         value: T;
       }>;
-      window.localStorage.setItem(key(), Automerge.save(doc));
+    }
+    if (doc) {
+      const toBeSaved = Automerge.save(doc);
+      if (toBeSaved !== str) {
+        window.localStorage.setItem(key(), toBeSaved);
+      }
     }
   }
 
@@ -234,6 +248,8 @@ function createReplica<T>(
 
         observable.next({ loading: false, error: null, data: doc!.value as T });
 
+      }
+      if (oldDoc !== doc) {
         needsFlush = true;
         flush();
       }

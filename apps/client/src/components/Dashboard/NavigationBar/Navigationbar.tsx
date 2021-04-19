@@ -28,7 +28,7 @@ export const NavigationBar = () => {
               </Heading>
               <Menu>
                 <MenuButton>
-                  <Avatar src={session.user.image} />
+                  <Avatar src={session && session.user.image} />
                 </MenuButton>
                 <MenuList>
                   <MenuItem onClick={() => signOut()}>
