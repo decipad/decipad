@@ -38,10 +38,8 @@ export class ReplicaSync<T> {
     })
 
     this.fetchFromRemote(1)
-      .catch((err) => {
-        return this.sendChanges(1)
-      })
-      .catch(() => this.fetchFromRemote().then(() => this.sendChanges()))
+      .catch(() => this.sendChanges(1))
+      .catch(() => this.fetchFromRemote()).then(() => this.sendChanges())
   }
 
   private subscribe(): Promise<void> {

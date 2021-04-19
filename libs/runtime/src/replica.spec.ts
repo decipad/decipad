@@ -24,8 +24,6 @@ describe('replica', () => {
       }
     })
 
-    expect(r.isActive()).toBe(false);
-
     const expectedValues = ['', 'A', 'AB'];
     let first = true;
     const s = r.observable.subscribe(({ loading, data: s }) => {
