@@ -1,19 +1,21 @@
 import { Observable, Subscription } from 'rxjs';
 import { Doc } from 'automerge';
 import { SyncSubscriptionManager } from './sync-subscription-manager';
-// import retry from 'promise-retry';
 
-const retry = (fn) => fn();
+const AVERAGE_RECONNECT_MS = 10000;
 
 export class Sync<T> {
   private subscriptionManager = new SyncSubscriptionManager<T>();
   private subscriptionManagerTopicSubscription: Subscription;
   private topics = new Set<string>();
   private connection: WebSocket | null = null;
-  private retryConnection: Promise<void> | null = null;
   private stopped = false;
 
   constructor() {
+    this.onWebsocketClose = this.onWebsocketClose.bind(this);
+    this.onWebsocketOpen = this.onWebsocketOpen.bind(this);
+    this.onWebsocketMessage = this.onWebsocketMessage.bind(this);
+
     this.subscriptionManagerTopicSubscription = this.subscriptionManager.topicObservable.subscribe(({ op, topic }) => {
       console.log('topic op:', { op, topic })
       switch(op) {
@@ -80,34 +82,25 @@ export class Sync<T> {
   }
 
   private connect() {
-    if (this.retryConnection !== null) {
+    if (this.stopped) {
       return;
     }
-    const retryOptions = {
-      retries: process.browser ? Infinity : 0,
-      randomize: true
+    if (this.topics.size === 0) {
+      return;
+    }
+    if (this.connection !== null && this.connection.readyState === WebSocket.CONNECTING) {
+      return;
+    }
+    this.connection = new WebSocket(process.env.DECI_WS_URL || 'ws://localhost:3333/ws');
+    this.connection.onopen = () => this.onWebsocketOpen();
+    this.connection.onmessage = this.onWebsocketMessage;
+    this.connection.onclose = () => {
+      this.onWebsocketClose();
+      setTimeout(() => this.connect(), randomReconnectTimeout())
     };
-
-    this.retryConnection = retry(async () => {
-      console.log('RETRY 3');
-      if (this.stopped) {
-        return;
-      }
-      if (this.topics.size === 0) {
-        return;
-      }
-      if (this.connection !== null && this.connection.readyState === WebSocket.CONNECTING) {
-        return;
-      }
-      this.connection = new WebSocket(process.env.DECI_WS_URL || 'ws://localhost:3333/ws');
-      this.connection.onopen = this.onWebsocketOpen.bind(this);
-      this.connection.onclose = this.onWebsocketClose.bind(this);
-      this.connection.onmessage = this.onWebsocketMessage.bind(this);
-    }, retryOptions);
   }
 
   private onWebsocketOpen() {
-    this.retryConnection = null;
     if (this.topics.size === 0 && this.connection !== null) {
       this.connection.close();
     } else {
@@ -145,6 +138,9 @@ export class Sync<T> {
 
   private onWebsocketClose() {
     this.connection = null;
-    this.retryConnection = null;
   }
+}
+
+function randomReconnectTimeout() {
+  return Math.ceil(Math.random() * AVERAGE_RECONNECT_MS);
 }

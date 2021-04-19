@@ -3,9 +3,9 @@ import Automerge, { Change, Doc } from 'automerge';
 import debounce from 'lodash.debounce';
 import { Runtime } from './runtime';
 import { fnQueue } from './utils/fn-queue';
-// import retry from 'promise-retry';
 
-const retry = (fn) => fn();
+const AVERAGE_RESEND_TRY_INTERVAL_MS = 10000;
+const AVERAGE_FETCH_TRY_INTERVAL_MS = 10000;
 
 export class ReplicaSync<T> {
   private subscriptionCountSubscription: Subscription;
@@ -87,59 +87,70 @@ export class ReplicaSync<T> {
   }
 
   private sendChanges() {
-    const retryOptions = {
-      retries: process.browser ? Infinity : 0,
-      randomize: true
-    };
-
-    this.queue.push(
-      () => retry(async () => {
-        console.log('RETRY 2');
-        if (this.stopped || !this.latest) {
-          return;
-        }
-        const response = await fetch('/api' + this.topic, {
-          method: 'PUT',
-          body: Automerge.save(this.latest),
-          headers: {
-            'Content-Type': 'text/text'
-          }
+    const attempt = (resolve: (value: unknown) => void) => {
+      this.attemptSendChanges()
+        .then(resolve)
+        .catch((err) => {
+          console.error(err);
+          setTimeout(() => attempt(resolve), randomSendChangesTimeout());
         });
+    }
+    this.queue.push(() => new Promise(attempt));
+  }
 
-        if (!response.ok) {
-          const message = `Failed to send data to remote: ${await response.text()}`
-          console.error(message);
-          throw new Error(message)
-          return;
-        }
+  private async attemptSendChanges() {
+    if (this.stopped || this.latest === null) {
+      return;
+    }
+    const latest = this.latest;
+    this.latest = null;
+    const response = await fetch('/api' + this.topic, {
+      method: 'PUT',
+      body: Automerge.save(latest),
+      headers: {
+        'Content-Type': 'text/text'
+      }
+    });
 
-        this.latest = null;
-      }, retryOptions)
-    )
+    if (!response.ok) {
+      const message = `Failed to send data to remote: ${await response.text()}`
+      console.error(message);
+      throw new Error(message)
+    }
+
+    console.log('sent changes successfully');
   }
 
   async fetchFromRemote() {
-    const retryOptions = {
-      retries: process.browser ? Infinity : 0,
-      randomize: true
-    };
-    this.queue.push(
-      () => retry(async () => {
-        console.log('RETRY 1');
-        const resp = await fetch('/api' + this.topic)
-        if (resp.status === 404) {
-          this.sendChanges();
-          return;
-        }
-        if (!resp.ok) {
-          throw new Error('response was not ok: ' + resp.status + ': ' + await resp.text())
-        }
-        const doc = await resp.text();
-        if (doc.length > 0) {
-          this.remoteDoc.next(Automerge.load(doc));
-        }
-      }, retryOptions)
-    )
+    const attempt = (resolve: (value: unknown) => void) => {
+      this.attemptFetchFromRemote()
+        .then(resolve)
+        .catch((err) => {
+          console.error(err);
+          setTimeout(() => attempt(resolve), randomFetchChangesTimeout());
+        });
+    }
+    this.queue.push(() => new Promise(attempt));
+  }
+
+  async attemptFetchFromRemote() {
+    if (this.stopped) {
+      return
+    }
+    const resp = await fetch('/api' + this.topic)
+    if (resp.status === 404 && this.latest !== null) {
+      this.sendChanges();
+      console.log('finished fetching from remote, 404')
+      return;
+    }
+    if (!resp.ok) {
+      throw new Error('response was not ok: ' + resp.status + ': ' + await resp.text())
+    }
+    const doc = await resp.text();
+    if (doc.length > 0) {
+      this.remoteDoc.next(Automerge.load(doc));
+    }
+    console.log('finished fetching from remote')
   }
 
   async integrateRemoteChanges(changes: Change[]) {
@@ -161,4 +172,13 @@ export class ReplicaSync<T> {
     this.remoteDoc.complete();
     this.debouncedSendChanges.cancel();
   }
+}
+
+
+function randomSendChangesTimeout() {
+  return Math.ceil(Math.random() * AVERAGE_RESEND_TRY_INTERVAL_MS);
+}
+
+function randomFetchChangesTimeout() {
+  return Math.ceil(Math.random() * AVERAGE_FETCH_TRY_INTERVAL_MS);
 }

@@ -112,7 +112,6 @@ class PadEditor {
         const index = this.pendingApplySlateOpIds.indexOf(op.id as string)
         if (index >= 0) {
           this.pendingApplySlateOpIds.splice(index, 1)
-          console.log(`SLATE STILL GOT ${this.pendingApplySlateOpIds.length} OPS TO PROCESS`)
           if (this.pendingApplySlateOpIds.length === 0) {
             this.pendingApplyResolve!.call(null)
           }

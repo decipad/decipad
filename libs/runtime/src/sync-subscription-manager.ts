@@ -11,7 +11,7 @@ export class SyncSubscriptionManager<T> {
     const { topic } = remoteOp;
     const outSubject = this.outObservables.get(topic);
     if (outSubject === undefined) {
-      throw new Error(`no remote observables for topic ${topic}`)
+      return;
     }
     outSubject.next(remoteOp)
   }
