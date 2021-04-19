@@ -73,6 +73,8 @@ function createReplica<T>(
     if (doc1 === null) {
       doc = doc2;
       observable.next({ loading: false, error: null, data: doc!.value as T });
+      needsFlush = true;
+      flush();
     } else {
       console.log('GOING TO MERGE REMOTE DOC')
       queue.push(() => mergeRemoteDoc(doc2));
