@@ -1,5 +1,5 @@
 const handle = require('@architect/shared/handle')
-const sync = require('@architect/shared/sync')
+const put = require('@architect/shared/sync/put')
 const uri = require('@architect/shared/uri')
 
 exports.handler = handle(async (event) => {
@@ -10,5 +10,5 @@ exports.handler = handle(async (event) => {
   } else {
     body = event.body
   }
-  return sync(id, body)
+  return put(id, body)
 })
