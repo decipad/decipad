@@ -4,39 +4,48 @@ const Automerge = require('automerge')
 module.exports = async function sync(id, body) {
   const tables = await arc.tables()
   let doc = await tables.syncdoc.get({ id })
+  let needsCreate = false
+
   if (!doc) {
     doc = {
       id,
       latest: body
     }
-  } else {
-    // merge
-    const doc1 = Automerge.load(doc.latest)
-    const doc2 = Automerge.load(body)
-    const doc3 = Automerge.merge(doc2, doc1)
-    doc.latest = Automerge.save(doc3)
+    needsCreate = true
   }
-  await tables.syncdoc.put(doc)
+  const before = Automerge.load(doc.latest)
+  const remote = Automerge.load(body)
+  const after = Automerge.merge(before, remote)
+  doc.latest = Automerge.save(after)
 
-  // Notify room
+  const changes = Automerge.getChanges(before, after)
 
-  const collabs = await tables.collabs.query({
-    IndexName: 'room-index',
-    KeyConditionExpression: 'room = :room',
-    ExpressionAttributeValues: {
-      ':room': id
+  if (changes.length > 0) {
+    await tables.syncdoc.put(doc)
+
+    // Notify room
+
+    const collabs = await tables.collabs.query({
+      IndexName: 'room-index',
+      KeyConditionExpression: 'room = :room',
+      ExpressionAttributeValues: {
+        ':room': id
+      }
+    })
+
+    for (const collab of collabs.Items) {
+      try {
+        console.log(`NOTIFYING ${collab.conn} of change in ${id}`)
+        await arc.ws.send({
+          id: collab.conn,
+          payload: { 'o': 'c', t: id, 'c': changes }
+        })
+      } catch (err) {
+        console.error(err)
+      }
     }
-  })
-
-  for (const collab of collabs.Items) {
-    try {
-      await arc.ws.send({
-        id: collab.conn,
-        payload: { topic: id }
-      })
-    } catch (err) {
-      console.error(err)
-    }
+  } else if (needsCreate) {
+    await tables.syncdoc.put(doc)
   }
 
   return { ok: true }

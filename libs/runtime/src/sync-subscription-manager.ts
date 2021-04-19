@@ -1,24 +1,25 @@
 import { Observable, Subject } from 'rxjs';
-import { Doc, Change } from 'automerge';
+import { Doc } from 'automerge';
 
 export class SyncSubscriptionManager<T> {
-  private outObservables: Map<string, Subject<Change[]>> = new Map();
+  private outObservables: Map<string, Subject<RemoteOp>> = new Map();
   private outObservablesSubscriberCount: Map<string, number> = new Map();
   private inObservables: Map<string, Observable<Mutation<Doc<{ value: T}>>>[]> = new Map();
   topicObservable = new Subject<TopicSubscriptionOperation>();
 
-  notifyRemote(topic: string, changes: Change[]) {
+  notifyRemoteOp(remoteOp : RemoteOp) {
+    const { topic } = remoteOp;
     const outSubject = this.outObservables.get(topic);
     if (outSubject === undefined) {
       throw new Error(`no remote observables for topic ${topic}`)
     }
-    outSubject.next(changes)
+    outSubject.next(remoteOp)
   }
 
-  subscribe(topic: string, inObservable: Observable<Mutation<Doc<{ value: T}>>>): Observable<Change[]> {
+  subscribe(topic: string, inObservable: Observable<Mutation<Doc<{ value: T}>>>): Observable<RemoteOp> {
     let out = this.outObservables.get(topic);
     if (out === undefined) {
-      out = new Subject<Change[]>();
+      out = new Subject<RemoteOp>();
       this.outObservables.set(topic, out);
     }
     const count = this.outObservablesSubscriberCount.get(topic) || 0;

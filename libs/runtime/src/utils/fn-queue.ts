@@ -16,6 +16,8 @@ export function fnQueue () {
       processing++
       try {
         await processOne()
+      } catch (err) {
+        console.error(err)
       } finally {
         processing--
       }

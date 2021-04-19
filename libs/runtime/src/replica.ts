@@ -1,5 +1,5 @@
 import { Doc } from 'automerge';
-import Automerge, { Diff } from 'automerge';
+import Automerge, { Diff, Change } from 'automerge';
 import {
   Observable,
   Subject,
@@ -71,10 +71,30 @@ function createReplica<T>(
     const doc1 = getDoc();
     if (doc1 === null) {
       doc = doc2;
+      observable.next({ loading: false, error: null, data: doc!.value as T });
     } else {
-      queue.push(() => mergeRemoteDoc(doc2))
+      console.log('GOING TO MERGE REMOTE DOC')
+      queue.push(() => mergeRemoteDoc(doc2));
     }
-  })
+  });
+
+  const remoteChangesSubscription = sync.remoteChanges.subscribe((changes: Change[]) => {
+    queue.push(async () => {
+      console.log('REPLICA: remote changes', changes)
+      await self.beforeRemoteChanges();
+      console.log('REPLICA: remote changes 2', changes)
+      const oldDoc = getDoc();
+      if (oldDoc === null) {
+        throw new Error('Could not get doc from local storage');
+      }
+      doc = Automerge.applyChanges(oldDoc, changes);
+
+      const diffs = Automerge.diff(oldDoc, doc);
+      console.log('DIFFS:', diffs.length);
+      remoteChanges.next({ before: oldDoc, doc, diffs });
+      observable.next({ loading: false, error: null, data: doc.value as T });
+    })
+  });
 
   // exported interface
 
@@ -130,6 +150,7 @@ function createReplica<T>(
   function stop() {
     stopped = true
     remoteDocSubscription.unsubscribe();
+    remoteChangesSubscription.unsubscribe();
     sync.stop();
     observable.complete();
     remoteChanges.complete()

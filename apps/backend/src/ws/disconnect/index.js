@@ -12,7 +12,6 @@ exports.handler = async function ws(event) {
   })
 
   for (const collab of collabs.Items) {
-    console.log('collab', collab)
     await tables.collabs.delete({ id: collab.id })
   }
 

@@ -10,8 +10,10 @@ exports.handler = async function ws(event) {
 
   const tables = await arc.tables()
 
+  const connId = event.requestContext.connectionId
+
   const connection = await tables.connections.get({
-    id: event.requestContext.connectionId
+    id: connId
   })
 
   if (!connection) {
@@ -24,8 +26,14 @@ exports.handler = async function ws(event) {
       id: nanoid(),
       room: topic,
       user_id: connection.user_id,
-      conn: event.requestContext.connectionId
+      conn: connId
     })
+
+    await arc.ws.send({
+      id: connId,
+      payload: { o: 's', t: topic }
+    })
+
     break;
 
     case 'unsubscribe':
@@ -42,6 +50,11 @@ exports.handler = async function ws(event) {
         await tables.collabs.delete({ id: collab.id })
       }
     }
+
+    await arc.ws.send({
+      id: connId,
+      payload: { o: 'u', t: topic }
+    })
 
     break;
 

@@ -94,10 +94,14 @@ class PadEditor {
   applySlateOps(ops: SlateOperation[]) {
     const p  = this.pendingApplyPromise = new Promise((resolve) => {
       this.pendingApplyResolve = resolve
-      for (const op of ops) {
-        this.pendingApplySlateOpIds.push(op.id as string)
+      if (ops.length > 0) {
+        for (const op of ops) {
+          this.pendingApplySlateOpIds.push(op.id as string)
+        }
+        this.slateOpsObservable.next(ops)
+      } else {
+        resolve(null)
       }
-      this.slateOpsObservable.next(ops)
     })
     return p
   }
@@ -108,6 +112,7 @@ class PadEditor {
         const index = this.pendingApplySlateOpIds.indexOf(op.id as string)
         if (index >= 0) {
           this.pendingApplySlateOpIds.splice(index, 1)
+          console.log(`SLATE STILL GOT ${this.pendingApplySlateOpIds.length} OPS TO PROCESS`)
           if (this.pendingApplySlateOpIds.length === 0) {
             this.pendingApplyResolve!.call(null)
           }
