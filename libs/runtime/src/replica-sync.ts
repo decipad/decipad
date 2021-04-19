@@ -191,6 +191,7 @@ export class ReplicaSync<T> {
     this.remoteChanges.complete();
     this.remoteDoc.complete();
     this.debouncedSendChanges.cancel();
+    this.sendChanges(1); // One last attempt
   }
 }
 

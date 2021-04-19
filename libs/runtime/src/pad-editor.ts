@@ -15,18 +15,17 @@ import { observeSubscriberCount } from './utils/observe-subscriber-count';
 import { uri } from './utils/uri';
 
 class PadEditor {
-  slateOpQueue: SlateOperation[] = [];
-  replica: Replica<SyncPadDoc>
-  slateOpsObservable = new Subject<SlateOperation[]>()
-  slateOpsCountObservable = observeSubscriberCount(this.slateOpsObservable)
-  debouncedProcessSlateOps: () => void
-  computer: Computer
-  subscriptionCountObservable: Observable<number>
-  changesSubscription: Subscription
-  pendingApplySlateOpIds: string[] = []
-  pendingApplyResolve: ((value: unknown) => void) | null = null
-  pendingApplyPromise: Promise<unknown> | null = null
-  queue = fnQueue();
+  private slateOpQueue: SlateOperation[] = [];
+  private replica: Replica<SyncPadDoc>
+  private slateOpsObservable = new Subject<SlateOperation[]>()
+  public slateOpsCountObservable = observeSubscriberCount(this.slateOpsObservable)
+  private debouncedProcessSlateOps: () => void
+  private computer: Computer
+  private changesSubscription: Subscription
+  private pendingApplySlateOpIds: string[] = []
+  private pendingApplyResolve: ((value: unknown) => void) | null = null
+  private pendingApplyPromise: Promise<unknown> | null = null
+  private queue = fnQueue();
 
   constructor(public padId: Id, runtime: Runtime, createIfAbsent: boolean) {
     this.processSlateOps = this.processSlateOps.bind(this);
@@ -48,7 +47,6 @@ class PadEditor {
     ]) as SyncPadDoc;
 
     this.replica = createReplica<SyncPadDoc>(uri('pads', padId, 'content'), runtime, defaultInitialValue, createIfAbsent);
-    this.subscriptionCountObservable = this.replica.subscriptionCountObservable;
     this.computer = new Computer(this.replica);
     this.replica.beforeRemoteChanges = () => {
       this.processSlateOps()
