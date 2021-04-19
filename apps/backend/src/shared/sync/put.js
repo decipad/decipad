@@ -1,7 +1,7 @@
 const arc = require('@architect/functions')
 const Automerge = require('automerge')
 
-module.exports = async function sync(id, body) {
+module.exports = async function put(id, body) {
   const tables = await arc.tables()
   let doc = await tables.syncdoc.get({ id })
   let needsCreate = false

@@ -20,18 +20,23 @@ get /api/auth/error
 
 get /api/workspaces
 put /api/workspaces
+put /api/workspaces/changes
 
-put /api/workspaces/:workspaceid
 get /api/workspaces/:workspaceid
+put /api/workspaces/:workspaceid
+put /api/workspaces/:workspaceid/changes
 
-put /api/workspaces/:workspaceid/pads
 get /api/workspaces/:workspaceid/pads
+put /api/workspaces/:workspaceid/pads
+put /api/workspaces/:workspaceid/pads/changes
 
-put /api/pads/:padid
 get /api/pads/:padid
+put /api/pads/:padid
+put /api/pads/:padid/changes
 
-put /api/pads/:padid/content
 get /api/pads/:padid/content
+put /api/pads/:padid/content
+put /api/pads/:padid/content/changes
 
 @ws
 

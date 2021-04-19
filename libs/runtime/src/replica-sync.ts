@@ -18,6 +18,7 @@ export class ReplicaSync<T> {
   private latest: Doc<{ value: T}> | null = null;
   private queue = fnQueue();
   private stopped = false;
+  private lastFromRemote: Doc<{ value: T}> | null = null;
 
   constructor(private topic: string, private runtime: Runtime, private localChangesObservable: Observable<Mutation<Doc<{ value: T }>>>, private subscriptionCountObservable: Observable<number>) {
 
@@ -102,9 +103,15 @@ export class ReplicaSync<T> {
           console.error(err);
           lastError = err;
           if (attemptsLeft === 0) {
-            reject(err)
+            reject(err);
           } else {
-            setTimeout(() => attempt(resolve, reject), randomSendChangesTimeout());
+            console.log('GOING TO ATTEMPT FETCHING AS A FALLBACK')
+            this.attemptFetchFromRemote()
+              .then(() => attempt(resolve, reject))
+              .catch((err) => {
+                console.error(err);
+                setTimeout(() => attempt(resolve, reject), randomSendChangesTimeout());
+              })
           }
         });
     }
@@ -115,7 +122,47 @@ export class ReplicaSync<T> {
     if (this.stopped || this.latest === null) {
       return;
     }
-    const latest = this.latest;
+    if (this.lastFromRemote === null) {
+      return await this.attemptSendEverything();
+    } else {
+      try {
+        return await this.attempSendOnlyChanges();
+      } catch (err) {
+        if (err instanceof RangeError) {
+          return await this.attemptSendEverything()
+        }
+        throw err;
+      }
+    }
+  }
+
+  private async attempSendOnlyChanges() {
+    const lastRemote = this.lastFromRemote!;
+    const latest = this.latest!;
+
+    const changes = Automerge.getChanges(lastRemote, latest);
+
+    if (changes.length > 0) {
+      const response = await fetch('/api' + this.topic + '/changes', {
+        method: 'PUT',
+        body: JSON.stringify(changes),
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8'
+        }
+      });
+
+      if (!response.ok) {
+        const message = `Failed to send data to remote: ${await response.text()}`
+        console.error(message);
+        throw new Error(message);
+      }
+    }
+
+    this.lastFromRemote = Automerge.applyChanges(lastRemote, changes);
+  }
+
+  private async attemptSendEverything() {
+    const latest = this.latest!;
     this.latest = null;
     const response = await fetch('/api' + this.topic, {
       method: 'PUT',
@@ -130,6 +177,7 @@ export class ReplicaSync<T> {
       console.error(message);
       throw new Error(message)
     }
+    this.lastFromRemote = latest;
   }
 
   async fetchFromRemote(maxAttempts = Infinity) {
@@ -169,11 +217,21 @@ export class ReplicaSync<T> {
     }
     const doc = await resp.text();
     if (doc.length > 0) {
-      this.remoteDoc.next(Automerge.load(doc));
+      const remoteDoc = Automerge.load(doc) as Doc<{ value: T }>;
+      if (this.lastFromRemote !== null) {
+        this.lastFromRemote = Automerge.merge(this.lastFromRemote, remoteDoc);
+      } else {
+        this.lastFromRemote = remoteDoc;
+      }
+
+      this.remoteDoc.next(remoteDoc);
     }
   }
 
   async integrateRemoteChanges(changes: Change[]) {
+    if (this.lastFromRemote !== null) {
+      this.lastFromRemote = Automerge.applyChanges(this.lastFromRemote, changes);
+    }
     this.remoteChanges.next(changes)
   }
 
@@ -192,6 +250,7 @@ export class ReplicaSync<T> {
     this.remoteDoc.complete();
     this.debouncedSendChanges.cancel();
     this.sendChanges(1); // One last attempt
+    this.lastFromRemote = null;
   }
 }
 
