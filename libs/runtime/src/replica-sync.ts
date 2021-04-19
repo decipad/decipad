@@ -25,7 +25,6 @@ export class ReplicaSync<T> {
     this.debouncedSendChanges = debounce(this.sendChanges, 3000);
 
     this.subscriptionCountSubscription = this.subscriptionCountObservable.subscribe((observerCount) => {
-      console.log(`observer count for ${topic} is ${observerCount}`)
       if (observerCount === 0) {
         this.queue.push(() => this.unsubscribe());
       } else if (observerCount > 0) {
@@ -34,14 +33,12 @@ export class ReplicaSync<T> {
     });
 
     this.localChangesSubscription = localChangesObservable.subscribe(({ after }) => {
-      console.log('SYNC: LOCAL CHANGE:', after)
       this.latest = after;
       this.debouncedSendChanges();
     })
 
     this.fetchFromRemote(1)
       .catch((err) => {
-        console.log('FETCHING REMOTE FAILED', err)
         return this.sendChanges(1)
       })
       .catch(() => this.fetchFromRemote().then(() => this.sendChanges()))
@@ -57,7 +54,6 @@ export class ReplicaSync<T> {
 
       const remoteOpsObservable = this.runtime.sync.subscribe(this.topic, this.localChangesObservable);
       this.remoteOpsSubscription = remoteOpsObservable.subscribe((remoteOp: RemoteOp) => {
-        console.log('REMOTE OP', remoteOp)
         switch(remoteOp.op) {
           case 'subscribed':
             resolve()
@@ -93,18 +89,15 @@ export class ReplicaSync<T> {
   }
 
   private sendChanges(maxAttempts = Infinity) {
-    console.log('ATTEMPTING TO SEND CHANGES')
     let attemptsLeft = maxAttempts;
     let lastError: Error | null = null;
 
     const attempt = (resolve: (value: unknown) => void, reject: (err: Error) => void) => {
-      console.log('ATTEMPTING TO SEND CHANGES 1', attemptsLeft)
       attemptsLeft --
       if (attemptsLeft < 0) {
         return reject(lastError || new Error('max attemps exceeded'));
       }
 
-      console.log('ATTEMPTING TO SEND CHANGES 2')
       this.attemptSendChanges()
         .then(resolve)
         .catch((err) => {
@@ -139,8 +132,6 @@ export class ReplicaSync<T> {
       console.error(message);
       throw new Error(message)
     }
-
-    console.log('sent changes successfully');
   }
 
   async fetchFromRemote(maxAttempts = Infinity) {
@@ -173,7 +164,6 @@ export class ReplicaSync<T> {
     const resp = await fetch('/api' + this.topic)
     if (resp.status === 404 && this.latest !== null) {
       this.sendChanges();
-      console.log('finished fetching from remote, 404')
       return;
     }
     if (!resp.ok) {
@@ -183,7 +173,6 @@ export class ReplicaSync<T> {
     if (doc.length > 0) {
       this.remoteDoc.next(Automerge.load(doc));
     }
-    console.log('finished fetching from remote')
   }
 
   async integrateRemoteChanges(changes: Change[]) {

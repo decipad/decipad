@@ -35,7 +35,6 @@ module.exports = async function sync(id, body) {
 
     for (const collab of collabs.Items) {
       try {
-        console.log(`NOTIFYING ${collab.conn} of change in ${id}`)
         await arc.ws.send({
           id: collab.conn,
           payload: { 'o': 'c', t: id, 'c': changes }
