@@ -89,11 +89,11 @@ collabs
 @shared
 src src/shared
 
-@plugins
-kafka
+#@plugins
+#kafka
 
-@kafka-consumer-groups
-consumer1 topic1 10
+#@kafka-consumer-groups
+#consumer1 topic1 10
 
 # @aws
 # profile default

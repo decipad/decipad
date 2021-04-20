@@ -37,24 +37,26 @@ exports.handler = async function ws(event) {
     break;
 
     case 'unsubscribe':
-    const collabs = await tables.collabs.query({
-      IndexName: 'conn-index',
-      KeyConditionExpression: 'conn = :conn',
-      ExpressionAttributeValues: {
-        ':conn': event.requestContext.connectionId
-      }
-    })
+    {
+      const collabs = await tables.collabs.query({
+        IndexName: 'conn-index',
+        KeyConditionExpression: 'conn = :conn',
+        ExpressionAttributeValues: {
+          ':conn': event.requestContext.connectionId
+        }
+      })
 
-    for (const collab of collabs.Items) {
-      if (collab.room === topic) {
-        await tables.collabs.delete({ id: collab.id })
+      for (const collab of collabs.Items) {
+        if (collab.room === topic) {
+          await tables.collabs.delete({ id: collab.id })
+        }
       }
+
+      await arc.ws.send({
+        id: connId,
+        payload: { o: 'u', t: topic }
+      })
     }
-
-    await arc.ws.send({
-      id: connId,
-      payload: { o: 'u', t: topic }
-    })
 
     break;
 
