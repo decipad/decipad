@@ -86,9 +86,6 @@ collabs
 collabs
   conn *String
 
-@shared
-src src/shared
-
 #@plugins
 #kafka
 

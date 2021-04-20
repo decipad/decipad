@@ -1,7 +1,7 @@
 'use strict'
 
 const arc = require('@architect/functions')
-const NextAuth = require('next-auth').default
+const NextAuth = require('next-auth')
 const Providers = require('next-auth/providers')
 const { nanoid } = require('nanoid')
 const adaptReqRes = require('./adapt-req-res')
