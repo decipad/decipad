@@ -1,5 +1,5 @@
 import { Observable, Subject } from 'rxjs';
-import { Doc } from 'automerge';
+import { Doc } from 'automerge';
 
 export class SyncSubscriptionManager<T> {
   private outObservables: Map<string, Subject<RemoteOp>> = new Map();

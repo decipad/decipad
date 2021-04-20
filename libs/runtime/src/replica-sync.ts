@@ -1,5 +1,5 @@
-import { Observable, Subscription, Subject } from 'rxjs';
-import Automerge, { Change, Doc } from 'automerge';
+import { Observable, Subscription, Subject } from 'rxjs';
+import Automerge, { Change, Doc } from 'automerge';
 import debounce from 'lodash.debounce';
 import { Runtime } from './runtime';
 import { fnQueue } from './utils/fn-queue';
@@ -142,7 +142,7 @@ export class ReplicaSync<T> {
 
     const changes = Automerge.getChanges(lastRemote, latest);
 
-    if (changes.length > 0) {
+    if (changes.length > 0) {
       const response = await fetch('/api' + this.topic + '/changes', {
         method: 'PUT',
         body: JSON.stringify(changes),

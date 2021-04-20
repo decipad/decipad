@@ -68,7 +68,7 @@ class PadEditor {
 
   getValueEventually(): Promise<SyncPadDoc> {
     return new Promise((resolve, reject) => {
-      let value = this.getValue();
+      const value = this.getValue();
       if (value !== null) {
         resolve(value)
         return;

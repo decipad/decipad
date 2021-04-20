@@ -36,7 +36,7 @@ class Workspaces extends List {
     await super.remove(workspaceId)
   }
 
-  getWorkspaceReplica(id: Id, create: boolean = false): Replica<Workspace> {
+  getWorkspaceReplica(id: Id, create = false): Replica<Workspace> {
     let replica = this.workspaces.get(id)
     if (replica === undefined) {
       replica = createReplica<Workspace>(uri('workspaces', id), this.runtime, null, create)

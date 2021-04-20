@@ -10,14 +10,14 @@ import { dequal } from 'dequal';
 import { Runtime } from './runtime';
 import { fnQueue } from './utils/fn-queue';
 import { toJS } from './utils/to-js';
-import { ReplicaSync } from './replica-sync';
+import { ReplicaSync } from './replica-sync';
 import { observeSubscriberCount } from './utils/observe-subscriber-count';
 
 function createReplica<T>(
   name: string,
   runtime: Runtime,
   initialValue: T | null = null,
-  createIfAbsent: boolean = false,
+  createIfAbsent = false,
   initialStaticValue: string | null = null
 ): Replica<T> {
   let stopped = false;
