@@ -1,14 +1,19 @@
-import { hasBuiltin, callBuiltin } from '../builtins';
+import { hasBuiltin, builtins } from '../builtins';
 import { getOfType, getDefined, getIdentifierString } from '../utils';
+import { reduceValuesThroughDims } from '../dimtools';
 import { getDateFromAstForm } from '../date';
 
 import { Realm } from './Realm';
-import { Scalar, Range, Date, Column, SimpleValue, Value } from './Value';
 import {
-  castToLargestRowCount,
-  getLargestColumn,
-  evaluateRecursiveColumn,
-} from './column';
+  Scalar,
+  Range,
+  Date,
+  Column,
+  SimpleValue,
+  Value,
+  fromJS,
+} from './Value';
+import { getLargestColumn, evaluateRecursiveColumn } from './column';
 
 // Gets a single value from an expanded AST.
 export function evaluate(realm: Realm, node: AST.Statement): SimpleValue {
@@ -44,7 +49,12 @@ export function evaluate(realm: Realm, node: AST.Statement): SimpleValue {
       if (funcName === 'previous') {
         return realm.previousValue ?? args[0];
       } else if (hasBuiltin(funcName)) {
-        return callBuiltin(funcName, ...args);
+        const builtin = builtins[funcName];
+        return reduceValuesThroughDims(args, (argsLowerDims) => {
+          const argData = argsLowerDims.map((a) => a.getData());
+
+          return fromJS(builtin.fn(...argData));
+        });
       } else {
         const customFunc = getDefined(realm.functions.get(funcName));
 
@@ -82,10 +92,11 @@ export function evaluate(realm: Realm, node: AST.Statement): SimpleValue {
     }
     case 'column': {
       const values: SimpleValue[] = node.args[0].map((v) => evaluate(realm, v));
-      return Column.fromValues(values as (Scalar | Range)[]);
+      return Column.fromValues(values);
     }
     case 'table-definition': {
       const table: SimpleValue[] = [];
+      const colNames: string[] = [];
       const tableName = getIdentifierString(node.args[0]);
       const columns: AST.TableColumns = node.args[1];
 
@@ -103,12 +114,24 @@ export function evaluate(realm: Realm, node: AST.Statement): SimpleValue {
           realm.stack.set(colName, columnData);
 
           table.push(columnData);
+          colNames.push(colName);
         }
       });
 
-      realm.tables.set(tableName, castToLargestRowCount(table));
+      const tableVal = Column.fromNamedValues(table, colNames);
 
-      return Scalar.fromValue(NaN);
+      realm.stack.set(tableName, tableVal);
+
+      return tableVal;
+    }
+    case 'property-access': {
+      const table = getDefined(
+        realm.stack.get(getIdentifierString(node.args[0]))
+      ) as Column;
+
+      const valueIndex = getDefined(table.valueNames?.indexOf(node.args[1]));
+
+      return getDefined(table.values[valueIndex]);
     }
     case 'function-definition': {
       const funcName = getIdentifierString(getDefined(node.args[0]));
@@ -117,6 +140,26 @@ export function evaluate(realm: Realm, node: AST.Statement): SimpleValue {
       // Typecheck ensures this isn't used as a result
       // but we want to always return something
       return Scalar.fromValue(NaN);
+    }
+    case 'given': {
+      const [ref, body] = node.args;
+
+      const predicateName = getIdentifierString(ref);
+      const predicate = evaluate(realm, ref);
+
+      if (!(predicate instanceof Column)) {
+        throw new Error('panic: expected column');
+      }
+
+      return realm.stack.withPush(() => {
+        const mapped = predicate.values.map((value) => {
+          realm.stack.set(predicateName, value);
+
+          return evaluate(realm, body);
+        });
+
+        return Column.fromValues(mapped);
+      });
     }
   }
 }
@@ -171,7 +214,7 @@ export function evaluateTargets(
       let value: Value = evaluate(realm, statement);
       if (statement.type === 'table-definition') {
         const tableName = getIdentifierString(statement.args[0]);
-        value = getDefined(realm.tables.get(tableName));
+        value = getDefined(realm.stack.get(tableName));
       }
 
       if (targetSet.has(statement)) {

@@ -89,6 +89,23 @@ export const inferExpression = withErrorSource(
 
         return Type.buildListLike(cellTypes);
       }
+      case 'property-access': {
+        const tableName = getIdentifierString(expr.args[0]);
+        const colName = expr.args[1];
+        const table = ctx.stack.get(tableName);
+
+        if (table != null) {
+          const columnIndex = table.tupleNames?.indexOf(colName) ?? -1;
+
+          if (columnIndex !== -1) {
+            return getDefined(table.tupleTypes?.[columnIndex]);
+          } else {
+            return Type.Impossible.withErrorCause('Unknown column ' + colName);
+          }
+        } else {
+          return Type.Impossible.withErrorCause('Undefined table ' + tableName);
+        }
+      }
       case 'function-call': {
         const fName = getIdentifierString(expr.args[0]);
         const fArgs = getOfType('argument-list', expr.args[1]).args;
@@ -106,6 +123,23 @@ export const inferExpression = withErrorSource(
           return inferFunction(ctx, functionDefinition, givenArguments);
         } else {
           return callBuiltin(expr, fName, ...givenArguments);
+        }
+      }
+      case 'given': {
+        const [ref, body] = expr.args;
+
+        const { cellType } = inferExpression(ctx, ref);
+
+        if (cellType != null) {
+          return ctx.stack.withPush(() => {
+            ctx.stack.set(getIdentifierString(ref), cellType);
+
+            const bodyResult = inferExpression(ctx, body);
+
+            return Type.buildColumn(bodyResult, 3);
+          });
+        } else {
+          return Type.Impossible.withErrorCause('Column expected');
         }
       }
     }
@@ -198,7 +232,7 @@ export const inferStatement = withErrorSource(
         } else {
           const unified =
             findBadColumn(tableType) ?? unifyColumnSizes(statement, tableType);
-          ctx.tables.set(tName, unified);
+          ctx.stack.set(tName, unified);
           return unified;
         }
       }
@@ -209,9 +243,8 @@ export const inferStatement = withErrorSource(
   }
 );
 
-interface InferProgramResult {
+export interface InferProgramResult {
   variables: Map<string, Type>;
-  tables: Map<string, Type>;
   blockReturns: Array<Type>;
 }
 
@@ -237,7 +270,6 @@ export const inferProgram = (
 
   return {
     variables: ctx.stack.top,
-    tables: ctx.tables,
     blockReturns,
   };
 };
