@@ -31,7 +31,7 @@ async function auth (event) {
   }
   console.log('user:', user)
 
-  return user
+  return { user, token }
 }
 
 module.exports = auth

@@ -3,7 +3,7 @@ const auth = require('@architect/shared/ws/auth')
 
 exports.handler = async function ws(event) {
   console.log('WS.CONNECT, event = ', event)
-  const user = await auth(event);
+  const { user, token } = await auth(event);
   if (!user) {
     return {
       statusCode: 403
@@ -19,5 +19,10 @@ exports.handler = async function ws(event) {
 
   console.log('WS.CONNECT, A')
 
-  return { statusCode: 200 }
+  return {
+    statusCode: 200,
+    headers: {
+      'Sec-WebSocket-Protocol': token
+    }
+  }
 }
