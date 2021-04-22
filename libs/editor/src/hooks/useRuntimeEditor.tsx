@@ -1,4 +1,3 @@
-import { createRuntime } from '@decipad/language';
 import { isCollapsed } from '@udecode/slate-plugins';
 import React, {
   useCallback,
@@ -59,19 +58,26 @@ export const useRuntimeEditor = ({ workspaceId, padId }) => {
             parentNode.id as string,
             foundLine
           );
-          console.log(result);
-          const [match] = Editor.nodes(editor, {
-            match: (n) => n.id === parentNode.id,
-          });
-          Transforms.setNodes(
-            editor,
-            {
-              result: match
-                ? result.value + ' ' + result.type.unit.unit + '\n'
-                : null,
-            },
-            { match: (n) => Editor.isBlock(editor, n) }
-          );
+          if (result.errors !== null && result.errors.length > 0) {
+            for (const error of result.errors) {
+              console.error(error)
+            }
+          } else {
+            console.log(result);
+            const [match] = Editor.nodes(editor, {
+              match: (n) => n.id === parentNode.id,
+            });
+            Transforms.setNodes(
+              editor,
+              {
+                result: match
+                  ? result.value[0] + (result.type.unit === null ? '' : ' ' + result.type.unit[0].unit) + '\n'
+                  : null,
+              },
+              { match: (n) => Editor.isBlock(editor, n) }
+            );
+          }
+
         } catch (err) {
           console.log(err);
         }

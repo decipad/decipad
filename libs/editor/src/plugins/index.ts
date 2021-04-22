@@ -14,9 +14,10 @@ import {
   UnderlinePlugin,
   withAutoformat,
   withList,
-  withTrailingNode,
   withNodeID,
+  withTrailingNode,
 } from '@udecode/slate-plugins';
+import { nanoid } from 'nanoid';
 import { withHistory } from 'slate-history';
 import { withReact } from 'slate-react';
 import { autoFormatOptions } from '../options/autoFormatOptions';
@@ -24,7 +25,6 @@ import { exitBreakPluginOptions } from '../options/exitBreakOptions';
 import { softBreakPluginOptions } from '../options/softBreakOptions';
 import { withMentions } from './MentionPlugin/withMentions';
 import { SyntaxHighlightingPlugin } from './SyntaxHighlightingPlugin';
-import { nanoid } from 'nanoid';
 
 export const plugins = [
   ParagraphPlugin(),

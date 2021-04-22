@@ -1,13 +1,16 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { useRuntimeEditor } from './useRuntimeEditor';
-import { Node, createEditor, Editor } from 'slate';
-import { HistoryEditor } from 'slate-history';
 import { pipe } from '@udecode/slate-plugins';
+import { useCallback, useEffect, useState } from 'react';
+import { createEditor, Editor } from 'slate';
+import { HistoryEditor } from 'slate-history';
+import { useRuntimeEditor } from './useRuntimeEditor';
 
 export const useEditor = ({ workspaceId, padId, withPlugins, setValue }) => {
   const [loading, setLoading] = useState(true);
   const [editor, setEditor] = useState(null);
-  const { padEditor, onChangeResult } = useRuntimeEditor({ workspaceId, padId });
+  const { padEditor, onChangeResult } = useRuntimeEditor({
+    workspaceId,
+    padId,
+  });
 
   useEffect(() => {
     ;(async() => {
@@ -33,7 +36,7 @@ export const useEditor = ({ workspaceId, padId, withPlugins, setValue }) => {
                 })
               } else {
                 for (const op of ops) {
-                  editor.apply(op)
+                  editor.apply(op);
                 }
               }
             })
@@ -50,13 +53,16 @@ export const useEditor = ({ workspaceId, padId, withPlugins, setValue }) => {
   }, [padEditor, padId, setValue, withPlugins]);
 
   const onChange = useCallback(
-    (newValue: Node[]) => {
+    (editor: Editor) => {
       const ops = editor.operations;
       if (ops && ops.length) {
         padEditor.sendSlateOperations(ops);
       }
-      onChangeResult(editor);
-    }, [editor, padEditor])
 
-  return { loading, editor, onChange }
-}
+      onChangeResult(editor);
+    },
+    [padEditor, onChangeResult]
+  );
+
+  return { loading, editor, onChange };
+};
