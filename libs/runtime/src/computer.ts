@@ -1,7 +1,6 @@
 /* eslint @nrwl/nx/enforce-module-boundaries: "off" */
 import { parse, run, inferTargetStatement } from '../../language/src';
 import { Replica } from './replica';
-import { nanoid } from 'nanoid';
 
 export class Computer {
   replica: Replica<SyncPadDoc>;

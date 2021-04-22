@@ -195,6 +195,14 @@ function createReplica<T>(
     }
   }
 
+  function getDocFromLocalStorage(): Doc<{ value: T }> | null {
+    const str = window.localStorage.getItem(key());
+    if (str !== null) {
+      return Automerge.load(str, runtime.actorId) as Doc<{ value: T }>;
+    }
+    return null
+  }
+
   function getDoc(): Doc<{ value: T }> | null {
     if (doc === null) {
       loadDoc();
@@ -227,7 +235,10 @@ function createReplica<T>(
       loadDoc();
       observable.next({ loading: false, error: null, data: doc!.value as T });
     } else {
-      mergeRemoteDoc(getDoc() as Doc<{ value: T}>);
+      const newDoc = getDocFromLocalStorage();
+      if (newDoc !== null) {
+        mergeRemoteDoc(newDoc);
+      }
     }
   }
 

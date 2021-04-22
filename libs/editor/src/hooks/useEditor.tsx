@@ -26,7 +26,6 @@ export const useEditor = ({ workspaceId, padId, withPlugins, setValue }) => {
           const editor: Editor = pipe(createEditor(), ...withPlugins);
 
           const sub = padEditor.slateOps().subscribe((ops) => {
-            console.log('APPLYING OPS TO EDITOR', ops)
             Editor.withoutNormalizing(editor, () => {
               if (HistoryEditor.isHistoryEditor(editor)) {
                 HistoryEditor.withoutSaving(editor, () => {
