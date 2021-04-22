@@ -67,7 +67,7 @@ export const useRuntimeEditor = ({ workspaceId, padId }) => {
             editor,
             {
               result: match
-                ? result.value[0] + ' ' + result.type.unit[0].unit + '\n'
+                ? result.value + ' ' + result.type.unit.unit + '\n'
                 : null,
             },
             { match: (n) => Editor.isBlock(editor, n) }

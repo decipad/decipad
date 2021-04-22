@@ -13,13 +13,11 @@ async function auth (event) {
   const token = event.headers['sec-websocket-protocol'] || event.headers['Sec-WebSocket-Protocol']
   let user = null
   if (token) {
-    console.log('token:', token)
     try {
       const decoded = await decodeJWT({
         ...jwtConf,
         token
       })
-      console.log('decoded:', decoded)
       if (decoded.accessToken) {
         const tables = await arc.tables()
         user = await tables.users.get({ id: decoded.accessToken })
@@ -29,7 +27,6 @@ async function auth (event) {
       // do nothing
     }
   }
-  console.log('user:', user)
 
   return { user, token }
 }

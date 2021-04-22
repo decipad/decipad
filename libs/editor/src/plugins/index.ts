@@ -15,6 +15,7 @@ import {
   withAutoformat,
   withList,
   withTrailingNode,
+  withNodeID,
 } from '@udecode/slate-plugins';
 import { withHistory } from 'slate-history';
 import { withReact } from 'slate-react';
@@ -23,6 +24,7 @@ import { exitBreakPluginOptions } from '../options/exitBreakOptions';
 import { softBreakPluginOptions } from '../options/softBreakOptions';
 import { withMentions } from './MentionPlugin/withMentions';
 import { SyntaxHighlightingPlugin } from './SyntaxHighlightingPlugin';
+import { nanoid } from 'nanoid';
 
 export const plugins = [
   ParagraphPlugin(),
@@ -47,5 +49,6 @@ export const withPlugins = [
   withList(),
   withAutoformat(autoFormatOptions),
   withTrailingNode({ type: 'p' }),
+  withNodeID({ idCreator: () => nanoid() }),
   withMentions,
 ] as const;

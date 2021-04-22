@@ -39,6 +39,7 @@ class PadEditor {
               {
                 type: 'paragraph',
                 text: '',
+                id: nanoid()
               },
             ],
           },
