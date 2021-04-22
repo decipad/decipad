@@ -1,18 +1,13 @@
 'use strict'
 
 const arc = require('@architect/functions')
-let NextAuth = require('next-auth')
 const GitHub = require('./providers/github')
 const { nanoid } = require('nanoid')
 const adaptReqRes = require('./adapt-req-res')
 const createDbAdapter = require('./db-adapter')
 const jwt = require('./jwt')
 
-if (typeof NextAuth !== 'function') {
-  NextAuth = NextAuth.default
-}
-
-module.exports = function createAuthHandler() {
+module.exports = function createAuthHandler({ NextAuth }) {
   const providers = [
     GitHub({
       clientId: process.env.GITHUB_CLIENT_ID,

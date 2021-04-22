@@ -6,7 +6,6 @@ if (typeof jwt.decode !== 'function') {
   jwt = jwt.default
 }
 const { decode: decodeJWT } = jwt
-const { parse: parseCookie} = require('simple-cookie')
 const jwtConf = require('../auth/jwt')
 
 async function auth (event) {
