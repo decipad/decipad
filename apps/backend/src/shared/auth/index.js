@@ -7,7 +7,7 @@ const adaptReqRes = require('./adapt-req-res')
 const createDbAdapter = require('./db-adapter')
 const jwt = require('./jwt')
 
-module.exports = function createAuthHandler({ NextAuth }) {
+module.exports = function createAuthHandler({ NextAuth, NextAuthJWT }) {
   const providers = [
     GitHub({
       clientId: process.env.GITHUB_CLIENT_ID,
@@ -110,7 +110,7 @@ module.exports = function createAuthHandler({ NextAuth }) {
     },
     providers,
     callbacks,
-    jwt,
+    jwt: jwt({ NextAuthJWT }),
     adapter: createDbAdapter()
   }
 
