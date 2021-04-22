@@ -3,8 +3,13 @@ const resolvers = require('./resolvers')
 const context = require('./context')
 const playground = require('./playground')
 
-function createHandler({ ApolloServer, gql }) {
-  const server = new ApolloServer({ typeDefs: typeDefs(gql), resolvers, context, playground });
+function createHandler({ ApolloServer, gql, NextAuthJWT }) {
+  const server = new ApolloServer({
+    typeDefs: typeDefs({ gql }),
+    resolvers,
+    context: context({ NextAuthJWT }),
+    playground
+  });
   const handler = server.createHandler();
 
   return (event, context, callback) => {

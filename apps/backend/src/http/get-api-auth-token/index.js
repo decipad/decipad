@@ -7,7 +7,7 @@ if (typeof jwt.decode !== 'function') {
 }
 const { decode: decodeJWT } = jwt
 const { parse: parseCookie} = require('simple-cookie')
-const jwtConf = require('@architect/shared/auth/jwt')
+const jwtConf = require('@architect/shared/auth/jwt')({ NextAuthJWT: jwt})
 const handle = require('@architect/shared/handle')
 
 const TOKEN_COOKIE_NAMES = ['next-auth.session-token', '__Secure-next-auth.session-token']

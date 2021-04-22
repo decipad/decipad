@@ -1,4 +1,4 @@
-module.exports = (gql) => gql`
+module.exports = ({ gql }) => gql`
   type User {
     id: String
     name: String
