@@ -1,6 +1,7 @@
 /* eslint @nrwl/nx/enforce-module-boundaries: "off" */
 import { parse, run, inferTargetStatement } from '../../language/src';
 import { Replica } from './replica';
+import { nanoid } from 'nanoid';
 
 export class Computer {
   replica: Replica<SyncPadDoc>;
@@ -86,8 +87,9 @@ export class Computer {
           continue;
         }
         const [id, source] = idAndTextFromElem(elem);
-        if (id === undefined) {
-          throw new Error('every code block needs an id');
+
+        if (!id) {
+          throw new Error('Code block should have id')
         }
 
         blocks.push({ id, source });
