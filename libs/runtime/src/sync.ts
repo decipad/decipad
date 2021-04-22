@@ -9,6 +9,7 @@ export class Sync<T> {
   private subscriptionManagerTopicSubscription: Subscription;
   private topics = new Set<string>();
   private connection: WebSocket | null = null;
+  private connecting = false;
   private stopped = false;
 
   constructor() {
@@ -80,8 +81,8 @@ export class Sync<T> {
     }
   }
 
-  private connect() {
-    if (this.stopped) {
+  private async connect() {
+    if (this.stopped || this.connecting) {
       return;
     }
     if (this.topics.size === 0) {
@@ -90,7 +91,15 @@ export class Sync<T> {
     if (this.connection !== null && this.connection.readyState === WebSocket.CONNECTING) {
       return;
     }
-    this.connection = new WebSocket(process.env.DECI_WS_URL || 'ws://localhost:3333/ws');
+    this.connecting = true;
+    let token
+    try {
+      token = await getAuthToken();
+    } finally {
+      this.connecting = false;
+    }
+
+    this.connection = new WebSocket(process.env.NEXT_PUBLIC_DECI_WS_URL || 'ws://localhost:3333/ws', token);
     this.connection.onopen = () => this.onWebsocketOpen();
     this.connection.onmessage = this.onWebsocketMessage;
     this.connection.onclose = () => {
@@ -142,4 +151,14 @@ export class Sync<T> {
 
 function randomReconnectTimeout() {
   return Math.ceil(Math.random() * AVERAGE_RECONNECT_MS);
+}
+
+async function getAuthToken(): Promise<string> {
+  const resp = await fetch('/api/auth/token')
+  if (!resp.ok) {
+    const message = `Failed to send data to remote: ${await resp.text()}`
+    console.error(message);
+    throw new Error(message);
+  }
+  return await resp.text();
 }

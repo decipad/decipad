@@ -17,6 +17,7 @@ get /api/auth/session
 get /api/auth/csrf
 get /api/auth/providers
 get /api/auth/error
+get /api/auth/token
 
 get /api/workspaces
 put /api/workspaces

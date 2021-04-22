@@ -1,6 +1,10 @@
 'use strict'
 
-const jwt = require('next-auth/jwt')
+let jwt = require('next-auth/jwt')
+
+if (typeof jwt.encode !== 'function') {
+  jwt = jwt.default
+}
 
 const maxAge = 30 * 24 * 60 * 60
 

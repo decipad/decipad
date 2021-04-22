@@ -6,6 +6,8 @@ let { nanoid } = require('nanoid')
  */
 exports.handler = async function ws(event) {
 
+  console.log('WS.DEFAULT', event)
+
   const [op, topic] = JSON.parse(event.body)
 
   const tables = await arc.tables()

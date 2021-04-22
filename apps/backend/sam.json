@@ -1,7 +1,7 @@
 {
   "AWSTemplateFormatVersion": "2010-09-09",
   "Transform": "AWS::Serverless-2016-10-31",
-  "Description": "Exported by architect/package@6.2.0 on 2021-04-21T08:27:13.584Z",
+  "Description": "Exported by architect/package@6.2.0 on 2021-04-21T21:11:39.831Z",
   "Resources": {
     "HTTP": {
       "Type": "AWS::Serverless::HttpApi",
@@ -188,6 +188,19 @@
                   "httpMethod": "POST",
                   "uri": {
                     "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${GetApiAuthErrorHTTPLambda.Arn}/invocations"
+                  },
+                  "connectionType": "INTERNET"
+                }
+              }
+            },
+            "/api/auth/token": {
+              "get": {
+                "x-amazon-apigateway-integration": {
+                  "payloadFormatVersion": "2.0",
+                  "type": "aws_proxy",
+                  "httpMethod": "POST",
+                  "uri": {
+                    "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${GetApiAuthTokenHTTPLambda.Arn}/invocations"
                   },
                   "connectionType": "INTERNET"
                 }
@@ -432,7 +445,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -488,7 +506,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -544,7 +567,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -600,7 +628,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -656,7 +689,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -712,7 +750,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -768,7 +811,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -824,7 +872,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -880,7 +933,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -936,7 +994,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -992,7 +1055,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -1048,7 +1116,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -1104,7 +1177,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -1160,7 +1238,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -1178,6 +1261,67 @@
             "Type": "HttpApi",
             "Properties": {
               "Path": "/api/auth/error",
+              "Method": "GET",
+              "ApiId": {
+                "Ref": "HTTP"
+              }
+            }
+          }
+        }
+      }
+    },
+    "GetApiAuthTokenHTTPLambda": {
+      "Type": "AWS::Serverless::Function",
+      "Properties": {
+        "Handler": "index.handler",
+        "CodeUri": "/Users/pedroteixeira/projects/deci/decipad/apps/backend/src/http/get-api-auth-token",
+        "Runtime": "nodejs12.x",
+        "MemorySize": 1152,
+        "Timeout": 5,
+        "Environment": {
+          "Variables": {
+            "ARC_APP_NAME": "decipad-backend",
+            "ARC_CLOUDFORMATION": {
+              "Ref": "AWS::StackName"
+            },
+            "ARC_ENV": "staging",
+            "ARC_HTTP": "aws_proxy",
+            "ARC_ROLE": {
+              "Ref": "Role"
+            },
+            "NODE_ENV": "staging",
+            "SESSION_TABLE_NAME": "jwe",
+            "ARC_STATIC_BUCKET": {
+              "Ref": "StaticBucket"
+            },
+            "ARC_WSS_URL": {
+              "Fn::Sub": [
+                "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
+                {}
+              ]
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
+          }
+        },
+        "Role": {
+          "Fn::Sub": [
+            "arn:aws:iam::${AWS::AccountId}:role/${roleName}",
+            {
+              "roleName": {
+                "Ref": "Role"
+              }
+            }
+          ]
+        },
+        "Events": {
+          "GetApiAuthTokenHTTPEvent": {
+            "Type": "HttpApi",
+            "Properties": {
+              "Path": "/api/auth/token",
               "Method": "GET",
               "ApiId": {
                 "Ref": "HTTP"
@@ -1216,7 +1360,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -1272,7 +1421,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -1328,7 +1482,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -1384,7 +1543,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -1440,7 +1604,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -1496,7 +1665,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -1552,7 +1726,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -1608,7 +1787,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -1664,7 +1848,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -1720,7 +1909,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -1776,7 +1970,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -1832,7 +2031,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -1888,7 +2092,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -1944,7 +2153,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -2000,7 +2214,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -2312,7 +2531,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -2407,7 +2631,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {
@@ -2502,7 +2731,12 @@
                 "wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging",
                 {}
               ]
-            }
+            },
+            "GITHUB_CLIENT_ID": "9527494e09d1bd1db3c3",
+            "GITHUB_CLIENT_SECRET": "a278e99b6111d1b0df0d24fc146794be22f81d00",
+            "JWT_SECRET": "catwalklrjqwr92309endasjkdn023eqhjdskajhaskj",
+            "JWT_SIGNING_PRIVATE_KEY": "{\"kty\":\"oct\",\"kid\":\"ZOZrs3wZ9G2ANQMc2H74fvZK9g50dBdFuCrECQwbznM\",\"alg\":\"HS512\",\"k\":\"JbdHYPsSYiiHDabJZTo1VUJd8HF56eCM_4LTbncw8Wg\"}",
+            "NEXTAUTH_URL": "https://pwjc27kjr1.execute-api.eu-west-2.amazonaws.com/api/auth"
           }
         },
         "Role": {

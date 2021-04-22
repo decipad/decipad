@@ -1,22 +1,25 @@
 'use strict'
 
 const arc = require('@architect/functions')
-const { decode: decodeJWT } = require('next-auth/jwt')
+let jwt = require('next-auth/jwt')
+if (typeof jwt.decode !== 'function') {
+  jwt = jwt.default
+}
+const { decode: decodeJWT } = jwt
 const { parse: parseCookie} = require('simple-cookie')
 const jwtConf = require('../auth/jwt')
 
-const TOKEN_COOKIE_NAME = 'next-auth.session-token'
-
 async function auth (event) {
-  const cookies = parseCookies(event.headers.Cookie)
-  const token = cookies[TOKEN_COOKIE_NAME]
+  const token = event.headers['sec-websocket-protocol'] || event.headers['Sec-WebSocket-Protocol']
   let user = null
   if (token) {
+    console.log('token:', token)
     try {
       const decoded = await decodeJWT({
         ...jwtConf,
         token
       })
+      console.log('decoded:', decoded)
       if (decoded.accessToken) {
         const tables = await arc.tables()
         user = await tables.users.get({ id: decoded.accessToken })
@@ -26,18 +29,9 @@ async function auth (event) {
       // do nothing
     }
   }
+  console.log('user:', user)
 
   return user
-}
-
-
-function parseCookies(allCookies = '') {
-  const cookies = allCookies.split(';').map((s) => s.trim());
-  return cookies.reduce((cookies, cookie) => {
-    const { name, value } = parseCookie(cookie)
-    cookies[name] = value
-    return cookies
-  }, {})
 }
 
 module.exports = auth
