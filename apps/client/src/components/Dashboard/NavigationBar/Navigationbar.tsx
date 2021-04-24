@@ -6,7 +6,7 @@ import { Menu, MenuButton, MenuItem, MenuList } from '@chakra-ui/menu';
 import { signOut } from 'next-auth/client';
 import React from 'react';
 import { FiLogOut } from 'react-icons/fi';
-import { DeciRuntimeConsumer } from '@decipad/ui';
+import { DeciRuntimeConsumer } from '@decipad/editor';
 
 export const NavigationBar = () => {
   return (

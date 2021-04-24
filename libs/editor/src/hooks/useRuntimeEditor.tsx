@@ -7,7 +7,7 @@ import React, {
   useEffect,
 } from 'react';
 import { Editor, Range, Text, Transforms } from 'slate';
-import { DeciRuntimeContext } from '@decipad/ui';
+import { DeciRuntimeContext } from '../contexts/DeciRuntimeContext';
 
 export const useRuntimeEditor = ({ workspaceId, padId }) => {
   const { runtime } = useContext(DeciRuntimeContext);
