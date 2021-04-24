@@ -17,6 +17,8 @@ export function DeciRuntimeProvider({ children }) {
       r.setSession(session);
       setRuntime(r);
       return () => r.stop();
+    } else {
+      setRuntime(null);
     }
   }, [userId]);
 
