@@ -115,12 +115,10 @@
     "kafkajs": "^1.15.0",
     "leftpad": "^0.0.1",
     "lodash.debounce": "^4.0.8",
-    "mongodb": "^3.6.4",
     "nanoid": "^3.1.22",
     "nearley": "^2.20.1",
     "next": "^10.0.1",
     "next-auth": "^3.15.5",
-    "pg": "^8.5.1",
     "prismjs": "^1.23.0",
     "react": "^17.0.1",
     "react-dom": "^17.0.1",
@@ -134,7 +132,6 @@
     "slate-hyperscript": "^0.59.0",
     "slate-react": "^0.59.0",
     "tslib": "^2.0.0",
-    "uuid": "^3.4.0",
-    "zustand": "^3.3.3"
+    "uuid": "^3.4.0"
   }
 }
