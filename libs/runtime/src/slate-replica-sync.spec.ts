@@ -1,5 +1,10 @@
 import { DeciRuntime } from './';
-import { Editor, createEditor, Operation as SlateOperation } from 'slate';
+import {
+  Editor,
+  createEditor,
+  Operation as SlateOperation,
+  Element,
+} from 'slate';
 import { PadEditor } from './pad-editor';
 import { LoremIpsum } from 'lorem-ipsum';
 import { nanoid } from 'nanoid';
@@ -17,7 +22,7 @@ const lorem = new LoremIpsum({
 
 const docId = 'docid';
 
-describe('slate and replica sync', () => {
+describe('slate to replica sync', () => {
   let deci: DeciRuntime, editor: Editor, model: PadEditor;
   let firstText: string;
   let secondText: string;
@@ -194,6 +199,20 @@ describe('slate and replica sync', () => {
     ]);
   });
 
+  test('random edits work', async () => {
+    for (let i = 0; i < 100; i++) {
+      const op = randomEdit(editor);
+      // console.log(op);
+      editor.apply(op);
+    }
+
+    // wait until slate sends ops to model and model processes them
+    await Promise.resolve();
+    model.flush();
+
+    expect(model.getValue()).toMatchObject(editor.children);
+  });
+
   afterAll(() => {
     model.stop();
     deci.stop();
@@ -236,4 +255,43 @@ function createRandomInsertSlateOperations(
 
 function randomText() {
   return lorem.generateWords(4);
+}
+
+function randomEdit(editor: Editor): SlateOperation {
+  const children = editor.children;
+  if (children.length < 0) {
+    throw new Error('no children in editor');
+  }
+  const root = children[0] as Element;
+  const candidates = root.children;
+  if (candidates.length === 0) {
+    throw new Error('no candidates');
+  }
+  const pickedIndex = Math.floor(Math.random() * candidates.length);
+  const candidate = candidates[pickedIndex] as Element;
+  const text = candidate.children[0].text as string;
+  const willRemove = !!text && Math.random() > 0.5;
+  const pickedCharIndex = Math.floor(Math.random() * text.length);
+
+  if (willRemove) {
+    return {
+      path: [0, pickedIndex, 0],
+      text: text[pickedCharIndex],
+      type: 'remove_text',
+      offset: pickedCharIndex,
+    };
+  } else {
+    return {
+      type: 'insert_text',
+      path: [0, pickedIndex, 0],
+      text: randomChar(),
+      offset: pickedCharIndex,
+    };
+  }
+}
+
+function randomChar(): string {
+  const word = lorem.generateWords(1);
+  const charIndex = Math.floor(Math.random() * word.length);
+  return word[charIndex];
 }
