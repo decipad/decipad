@@ -219,8 +219,9 @@ describe('slate to replica sync', () => {
     const ops = mergeTwoFirstLines(editor);
     for (const op of ops) {
       editor.apply(op);
-      await Promise.resolve();
     }
+
+    // wait until slate sends ops to model and model processes them
     await Promise.resolve();
     model.flush();
 
