@@ -243,6 +243,20 @@ describe('slate to replica sync', () => {
     expect(model.getValue()).toMatchObject(editor.children);
   });
 
+  test('moves node', async () => {
+    const ops = moveRandomNode(editor);
+
+    for (const op of ops) {
+      editor.apply(op);
+    }
+
+    // wait until slate sends ops to model and model processes them
+    await Promise.resolve();
+    model.flush();
+
+    expect(model.getValue()).toMatchObject(editor.children);
+  });
+
   afterAll(() => {
     model.stop();
     deci.stop();
@@ -387,6 +401,35 @@ function removeRandomNode(editor: Editor): SlateOperation[] {
     type: 'remove_node',
     path: [0, selectedIndex],
     node: candidates[selectedIndex],
+  });
+
+  return ops;
+}
+
+function moveRandomNode(editor: Editor): SlateOperation[] {
+  const ops: SlateOperation[] = [];
+
+  const children = editor.children;
+  if (children.length < 0) {
+    throw new Error('no children in editor');
+  }
+  const root = children[0] as Element;
+  const candidates = root.children;
+  if (candidates.length < 2) {
+    throw new Error('less than 2 candidates');
+  }
+
+  const selectedIndex = Math.floor(Math.random() * candidates.length);
+
+  let targetIndex;
+  do {
+    targetIndex = Math.floor(Math.random() * candidates.length);
+  } while (targetIndex !== selectedIndex);
+
+  ops.push({
+    type: 'move_node',
+    path: [0, selectedIndex],
+    newPath: [0, targetIndex],
   });
 
   return ops;
