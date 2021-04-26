@@ -272,6 +272,21 @@ describe('slate to replica sync', () => {
     expect(model.getValue()).toMatchObject(editor.children);
   });
 
+  test('unsets node', async () => {
+    editor.apply({
+      type: 'set_node',
+      path: [0, 0, 0],
+      properties: { bold: true },
+      newProperties: { bold: false },
+    });
+
+    // wait until slate sends ops to model and model processes them
+    await Promise.resolve();
+    model.flush();
+
+    expect(model.getValue()).toMatchObject(editor.children);
+  });
+
   afterAll(() => {
     model.stop();
     deci.stop();
