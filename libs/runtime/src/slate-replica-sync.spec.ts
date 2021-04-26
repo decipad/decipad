@@ -277,7 +277,7 @@ describe('slate to replica sync', () => {
       type: 'set_node',
       path: [0, 0, 0],
       properties: { bold: true },
-      newProperties: { bold: false },
+      newProperties: { bold: undefined },
     });
 
     // wait until slate sends ops to model and model processes them
