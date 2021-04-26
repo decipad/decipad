@@ -229,6 +229,20 @@ describe('slate to replica sync', () => {
     // console.log(JSON.stringify(editor.children, null, '\t'));
   });
 
+  test('removes node', async () => {
+    const ops = removeRandomNode(editor);
+
+    for (const op of ops) {
+      editor.apply(op);
+    }
+
+    // wait until slate sends ops to model and model processes them
+    await Promise.resolve();
+    model.flush();
+
+    expect(model.getValue()).toMatchObject(editor.children);
+  });
+
   afterAll(() => {
     model.stop();
     deci.stop();
@@ -350,6 +364,29 @@ function mergeTwoFirstLines(editor: Editor): SlateOperation[] {
       type: secondLine.type,
       id: secondLine.id,
     },
+  });
+
+  return ops;
+}
+
+function removeRandomNode(editor: Editor): SlateOperation[] {
+  const ops: SlateOperation[] = [];
+
+  const children = editor.children;
+  if (children.length < 0) {
+    throw new Error('no children in editor');
+  }
+  const root = children[0] as Element;
+  const candidates = root.children;
+  if (candidates.length === 0) {
+    throw new Error('no candidates');
+  }
+
+  const selectedIndex = Math.floor(Math.random() * candidates.length);
+  ops.push({
+    type: 'remove_node',
+    path: [0, selectedIndex],
+    node: candidates[selectedIndex],
   });
 
   return ops;
