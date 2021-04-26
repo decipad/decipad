@@ -41,6 +41,11 @@ describe('slate to replica sync', () => {
 
     editor = createEditor();
 
+    const editorApply = editor.apply;
+    editor.apply = (op) => {
+      return editorApply.call(editor, op);
+    };
+
     editor.onChange = () => {
       const ops = editor.operations;
       if (ops && ops.length) {
@@ -93,17 +98,17 @@ describe('slate to replica sync', () => {
       type: 'split_node',
       path: [0, 0, 0],
       position: firstText.length,
-      properties: {
-        type: 'p',
-        id: model.getValue()[0].children[0].id,
-      },
+      properties: {},
     });
 
     editor.apply({
       type: 'split_node',
       path: [0, 0],
       position: 1,
-      properties: {},
+      properties: {
+        type: 'p',
+        id: model.getValue()[0].children[0].id,
+      },
     });
 
     // wait until slate sends ops to model and model processes them
@@ -157,8 +162,6 @@ describe('slate to replica sync', () => {
 
     expect(model.getValue()).toMatchObject(editor.children);
 
-    // console.log(JSON.stringify(model.getValue(), null, '\t'));
-
     expect(model.getValue()).toMatchObject([
       {
         children: [
@@ -202,7 +205,6 @@ describe('slate to replica sync', () => {
   test('random edits work', async () => {
     for (let i = 0; i < 100; i++) {
       const op = randomEdit(editor);
-      // console.log(op);
       editor.apply(op);
     }
 
@@ -211,6 +213,19 @@ describe('slate to replica sync', () => {
     model.flush();
 
     expect(model.getValue()).toMatchObject(editor.children);
+  });
+
+  test('merges two lines', async () => {
+    const ops = mergeTwoFirstLines(editor);
+    for (const op of ops) {
+      editor.apply(op);
+      await Promise.resolve();
+    }
+    await Promise.resolve();
+    model.flush();
+
+    expect(model.getValue()).toMatchObject(editor.children);
+    // console.log(JSON.stringify(editor.children, null, '\t'));
   });
 
   afterAll(() => {
@@ -294,4 +309,47 @@ function randomChar(): string {
   const word = lorem.generateWords(1);
   const charIndex = Math.floor(Math.random() * word.length);
   return word[charIndex];
+}
+
+function mergeTwoFirstLines(editor: Editor): SlateOperation[] {
+  const children = editor.children;
+  if (children.length < 0) {
+    throw new Error('no children in editor');
+  }
+  const root = children[0] as Element;
+  const candidates = root.children;
+  if (candidates.length === 0) {
+    throw new Error('no candidates');
+  }
+
+  const ops: SlateOperation[] = [];
+
+  ops.push({
+    type: 'remove_text',
+    text: '',
+    offset: (((candidates[0] as Element).children[0] as Element).text as string)
+      .length,
+    path: [0, 0, 0],
+  });
+
+  ops.push({
+    type: 'remove_text',
+    text: '',
+    path: [0, 1, 0],
+    offset: 0,
+  });
+
+  const secondLine = candidates[1];
+
+  ops.push({
+    type: 'merge_node',
+    path: [0, 1],
+    position: 1,
+    properties: {
+      type: secondLine.type,
+      id: secondLine.id,
+    },
+  });
+
+  return ops;
 }

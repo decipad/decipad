@@ -152,7 +152,8 @@ class PadEditor {
         if (op.isRemote === true) {
           continue;
         }
-        // console.log('OP:', op);
+        // console.log('before:', this.replica.getValue())
+        // console.trace('OP:', op);
         const applyOp = fromSlateOpType(
           ((op as unknown) as ExtendedSlateOperation)
             .type as SupportedSlateOpTypes
@@ -167,6 +168,7 @@ class PadEditor {
       }
     });
     if (applied) {
+      // console.log(JSON.stringify(this.replica.getValue(), null, '\t'))
       this.replica.flush();
       this.computer.reset();
     }
