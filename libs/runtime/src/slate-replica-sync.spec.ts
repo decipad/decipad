@@ -1,0 +1,179 @@
+import { DeciRuntime } from './';
+import { Editor, createEditor, Operation as SlateOperation } from 'slate';
+import { PadEditor } from './pad-editor';
+import { LoremIpsum } from 'lorem-ipsum';
+import { nanoid } from 'nanoid';
+
+const lorem = new LoremIpsum({
+  sentencesPerParagraph: {
+    max: 8,
+    min: 4,
+  },
+  wordsPerSentence: {
+    max: 16,
+    min: 4,
+  },
+});
+
+const docId = 'docid';
+
+describe('slate and replica sync', () => {
+  let deci: DeciRuntime, editor: Editor, model: PadEditor;
+  let firstText: string;
+
+  beforeAll(async () => {
+    deci = new DeciRuntime('TEST_USER_ID', 'TEST_ACTOR_ID');
+    await deci.workspace('workspaceid').pads.create({
+      id: docId,
+      name: 'test pad',
+      workspaceId: 'workspaceid',
+      lastUpdatedAt: new Date(),
+      tags: [],
+      permissions: [],
+    });
+    model = deci.workspace('workspaceid').pads.edit(docId);
+
+    editor = createEditor();
+
+    editor.onChange = () => {
+      const ops = editor.operations;
+      if (ops && ops.length) {
+        model.sendSlateOperations(ops);
+      }
+    };
+
+    editor.children = model.getValue() as Sync.Node[];
+  });
+
+  test('text insertion works', async () => {
+    const [ops, text] = createRandomInsertSlateOperations();
+    firstText = text;
+    for (const op of ops) {
+      editor.apply(op);
+    }
+
+    // wait until slate sends ops to model and model processes them
+    await Promise.resolve();
+    model.flush();
+
+    // console.log(JSON.stringify(model.getValue(), null, '\t'));
+
+    expect(model.getValue()).toMatchObject([
+      {
+        children: [
+          {
+            type: 'p',
+            children: [
+              {
+                text: text,
+              },
+            ],
+          },
+          {
+            type: 'p',
+            children: [
+              {
+                text: '',
+              },
+            ],
+          },
+        ],
+      },
+    ]);
+  });
+
+  test('carriage return at end of line works', async () => {
+    editor.apply({
+      type: 'split_node',
+      path: [0, 0, 0],
+      position: firstText.length,
+      properties: {
+        type: 'p',
+        id: model.getValue()[0].children[0].id,
+      },
+    });
+
+    editor.apply({
+      type: 'split_node',
+      path: [0, 0],
+      position: 1,
+      properties: {},
+    });
+
+    // wait until slate sends ops to model and model processes them
+    await Promise.resolve();
+    model.flush();
+
+    expect(model.getValue()).toMatchObject([
+      {
+        children: [
+          {
+            type: 'p',
+            children: [
+              {
+                text: firstText,
+              },
+            ],
+          },
+          {
+            type: 'p',
+            children: [
+              {
+                text: '',
+              },
+            ],
+          },
+          {
+            type: 'p',
+            children: [
+              {
+                text: '',
+              },
+            ],
+          },
+        ],
+      },
+    ]);
+  });
+
+  afterAll(() => {
+    model.stop();
+    deci.stop();
+  });
+});
+
+function createRandomInsertSlateOperations(): [SlateOperation[], string] {
+  const ops: SlateOperation[] = [];
+
+  const text = randomText();
+  let i = 0;
+
+  for (const c of text) {
+    ops.push({
+      type: 'insert_text',
+      path: [0, 0, 0],
+      offset: i,
+      text: c,
+    });
+
+    if (i === 0) {
+      ops.push({
+        type: 'insert_node',
+        path: [0, 1],
+        node: {
+          type: 'p',
+          children: [{ text: '' }],
+          id: nanoid(),
+        },
+      });
+    }
+
+    i++;
+  }
+
+  return [ops, text];
+}
+
+function randomText() {
+  return lorem.generateWords(4);
+}
