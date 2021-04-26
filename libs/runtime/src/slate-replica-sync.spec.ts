@@ -20,6 +20,7 @@ const docId = 'docid';
 describe('slate and replica sync', () => {
   let deci: DeciRuntime, editor: Editor, model: PadEditor;
   let firstText: string;
+  let secondText: string;
 
   beforeAll(async () => {
     deci = new DeciRuntime('TEST_USER_ID', 'TEST_ACTOR_ID');
@@ -56,7 +57,7 @@ describe('slate and replica sync', () => {
     await Promise.resolve();
     model.flush();
 
-    // console.log(JSON.stringify(model.getValue(), null, '\t'));
+    expect(model.getValue()).toMatchObject(editor.children);
 
     expect(model.getValue()).toMatchObject([
       {
@@ -104,6 +105,8 @@ describe('slate and replica sync', () => {
     await Promise.resolve();
     model.flush();
 
+    expect(model.getValue()).toMatchObject(editor.children);
+
     expect(model.getValue()).toMatchObject([
       {
         children: [
@@ -136,13 +139,70 @@ describe('slate and replica sync', () => {
     ]);
   });
 
+  test('more text after works', async () => {
+    const [ops, text] = createRandomInsertSlateOperations(1);
+    secondText = text;
+    for (const op of ops) {
+      editor.apply(op);
+    }
+
+    // wait until slate sends ops to model and model processes them
+    await Promise.resolve();
+    model.flush();
+
+    expect(model.getValue()).toMatchObject(editor.children);
+
+    // console.log(JSON.stringify(model.getValue(), null, '\t'));
+
+    expect(model.getValue()).toMatchObject([
+      {
+        children: [
+          {
+            type: 'p',
+            children: [
+              {
+                text: firstText,
+              },
+            ],
+          },
+          {
+            type: 'p',
+            children: [
+              {
+                text: secondText,
+              },
+            ],
+          },
+          {
+            type: 'p',
+            children: [
+              {
+                text: '',
+              },
+            ],
+          },
+          {
+            type: 'p',
+            children: [
+              {
+                text: '',
+              },
+            ],
+          },
+        ],
+      },
+    ]);
+  });
+
   afterAll(() => {
     model.stop();
     deci.stop();
   });
 });
 
-function createRandomInsertSlateOperations(): [SlateOperation[], string] {
+function createRandomInsertSlateOperations(
+  line = 0
+): [SlateOperation[], string] {
   const ops: SlateOperation[] = [];
 
   const text = randomText();
@@ -151,7 +211,7 @@ function createRandomInsertSlateOperations(): [SlateOperation[], string] {
   for (const c of text) {
     ops.push({
       type: 'insert_text',
-      path: [0, 0, 0],
+      path: [0, line, 0],
       offset: i,
       text: c,
     });
@@ -159,7 +219,7 @@ function createRandomInsertSlateOperations(): [SlateOperation[], string] {
     if (i === 0) {
       ops.push({
         type: 'insert_node',
-        path: [0, 1],
+        path: [0, line + 1],
         node: {
           type: 'p',
           children: [{ text: '' }],

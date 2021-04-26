@@ -152,7 +152,7 @@ class PadEditor {
         if (op.isRemote === true) {
           continue;
         }
-        // console.log('OP:', op);
+        console.log('OP:', op);
         const applyOp = fromSlateOpType(
           ((op as unknown) as ExtendedSlateOperation)
             .type as SupportedSlateOpTypes
