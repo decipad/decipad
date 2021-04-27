@@ -83,26 +83,38 @@ function createReplica<T>(
       needsFlush = true;
       flush();
     } else {
-      queue.push(() => mergeRemoteDoc(doc2));
+      queue
+        .push(() => mergeRemoteDoc(doc2))
+        .catch((err) => {
+          console.error(err);
+        });
     }
   });
 
   const remoteChangesSubscription = sync.remoteChanges.subscribe(
     (changes: Change[]) => {
-      queue.push(async () => {
-        await self.beforeRemoteChanges();
-        const oldDoc = getDoc();
-        if (oldDoc === null) {
-          throw new Error('Could not get doc from local storage');
-        }
-        doc = Automerge.applyChanges(oldDoc, changes);
+      queue
+        .push(async () => {
+          await self.beforeRemoteChanges();
+          const oldDoc = getDoc();
+          if (oldDoc === null) {
+            throw new Error('Could not get doc from local storage');
+          }
+          doc = Automerge.applyChanges(oldDoc, changes);
 
-        const diffs = Automerge.diff(oldDoc, doc);
-        remoteChanges.next({ before: oldDoc, doc, diffs });
-        observable.next({ loading: false, error: null, data: doc.value as T });
-        needsFlush = true;
-        flush();
-      });
+          const diffs = Automerge.diff(oldDoc, doc);
+          remoteChanges.next({ before: oldDoc, doc, diffs });
+          observable.next({
+            loading: false,
+            error: null,
+            data: doc.value as T,
+          });
+          needsFlush = true;
+          flush();
+        })
+        .catch((err) => {
+          console.error(err);
+        });
     }
   );
 
@@ -194,7 +206,10 @@ function createReplica<T>(
 
   function loadDoc() {
     const localStr = window.localStorage.getItem(key());
-    const str = localStr || initialStaticValue;
+    let str = localStr;
+    if (localStr === null) {
+      str = initialStaticValue;
+    }
     if (str !== null) {
       doc = Automerge.load(str, runtime.actorId);
     } else if (createIfAbsent) {
@@ -240,14 +255,18 @@ function createReplica<T>(
   }
 
   function onStorageEvent(event: StorageEvent) {
-    if (event.key !== key()) {
+    if (stopped || event.key !== key()) {
       return;
     }
-    queue.push(() => handleStorageEvent());
+    queue
+      .push(() => handleStorageEvent())
+      .catch((err) => {
+        console.error(err);
+      });
   }
 
   function emitStorageEventIfInTests() {
-    if (!inTests) {
+    if (stopped || !inTests) {
       return;
     }
     // Artificial event triggered in tests because JSDOM does not
@@ -256,7 +275,6 @@ function createReplica<T>(
   }
 
   async function handleStorageEvent() {
-    // console.log('STORAGE EVENT', key())
     if (!isActive()) {
       loadDoc();
       observable.next({ loading: false, error: null, data: doc!.value as T });
@@ -274,6 +292,10 @@ function createReplica<T>(
   ) {
     await self.beforeRemoteChanges();
     const oldDoc = doc;
+    if (oldDoc === null) {
+      return;
+    }
+
     try {
       const c = Automerge.getChanges(oldDoc!, remoteDoc);
       if (c.length > 0) {
@@ -284,13 +306,23 @@ function createReplica<T>(
           before: oldDoc!,
         });
 
-        observable.next({ loading: false, error: null, data: doc!.value as T });
+        if (doc !== null) {
+          observable.next({
+            loading: false,
+            error: null,
+            data: doc.value as T,
+          });
+        }
       }
+
       if (oldDoc !== doc) {
         needsFlush = true;
         flush();
       }
     } catch (err) {
+      if (!(err instanceof RangeError)) {
+        throw err;
+      }
       if (!fromError && dequal(toJS(oldDoc), initialValue)) {
         await mergeRemoteDoc(remoteDoc, true);
       } else {

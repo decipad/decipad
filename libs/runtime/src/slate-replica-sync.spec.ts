@@ -5,9 +5,9 @@ import {
   Operation as SlateOperation,
   Element,
 } from 'slate';
-import { PadEditor } from './pad-editor';
 import { LoremIpsum } from 'lorem-ipsum';
 import { nanoid } from 'nanoid';
+import { PadEditor } from './pad-editor';
 
 const lorem = new LoremIpsum({
   sentencesPerParagraph: {
@@ -42,11 +42,6 @@ describe('slate to replica sync', () => {
 
     editor1 = createEditor();
 
-    const editorApply = editor1.apply;
-    editor1.apply = (op) => {
-      return editorApply.call(editor1, op);
-    };
-
     editor1.onChange = () => {
       const ops = editor1.operations;
       if (ops && ops.length) {
@@ -63,17 +58,18 @@ describe('slate to replica sync', () => {
 
     editor2 = createEditor();
 
-    const editorApply = editor2.apply;
-    editor2.apply = (op) => {
-      return editorApply.call(editor2, op);
-    };
-
     editor2.onChange = () => {
       const ops = editor2.operations;
       if (ops && ops.length) {
         model2.sendSlateOperations(ops);
       }
     };
+
+    model2.slateOps().subscribe((slateOps) => {
+      for (const op of slateOps) {
+        editor2.apply(op);
+      }
+    });
 
     editor2.children = model2.getValue() as Sync.Node[];
   });
@@ -88,7 +84,6 @@ describe('slate to replica sync', () => {
     // wait until slate sends ops to model and model processes them
     await Promise.resolve();
     model1.flush();
-    await Promise.resolve();
 
     expect(model1.getValue()).toMatchObject(editor1.children);
 
@@ -115,8 +110,8 @@ describe('slate to replica sync', () => {
       },
     ]);
 
-    // expect(model2.getValue()).toMatchObject(editor2.children);
-    // expect(model1.getValue()).toMatchObject(model2.getValue());
+    await Promise.resolve();
+    expect(editor2.children).toMatchObject(editor1.children);
   });
 
   test('carriage return at end of line works', async () => {
@@ -173,6 +168,9 @@ describe('slate to replica sync', () => {
         ],
       },
     ]);
+
+    await Promise.resolve();
+    expect(editor2.children).toMatchObject(editor1.children);
   });
 
   test('more text after works', async () => {
