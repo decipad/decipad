@@ -134,16 +134,13 @@ export class ReplicaSync<T> {
       this.attemptSendChanges()
         .then(resolve)
         .catch((err) => {
-          console.error(err);
           lastError = err;
           if (attemptsLeft === 0) {
             reject(err);
           } else {
-            console.log('GOING TO ATTEMPT FETCHING AS A FALLBACK');
             this.attemptFetchFromRemote()
               .then(() => attempt(resolve, reject))
-              .catch((err) => {
-                console.error(err);
+              .catch(() => {
                 setTimeout(
                   () => attempt(resolve, reject),
                   randomSendChangesTimeout()
@@ -152,7 +149,11 @@ export class ReplicaSync<T> {
           }
         });
     };
-    return this.queue.push(() => new Promise(attempt));
+    return this.queue
+      .push(() => new Promise(attempt))
+      .catch((err) => {
+        console.error(err);
+      });
   }
 
   private async attemptSendChanges() {
@@ -211,7 +212,6 @@ export class ReplicaSync<T> {
 
     if (!response.ok) {
       const message = `Failed to send data to remote: ${await response.text()}`;
-      console.error(message);
       throw new Error(message);
     }
     this.lastFromRemote = latest;
