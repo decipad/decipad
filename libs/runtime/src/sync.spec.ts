@@ -5,10 +5,12 @@ import { timeout } from './utils/timeout';
 import fetch from 'jest-fetch-mock';
 import Automerge from 'automerge';
 import { Subscription } from 'rxjs';
+import assert from 'assert';
 import { PadEditor } from './pad-editor';
 
 const REPLICA_COUNT = 3;
 const AVERAGE_SMALL_TIMEOUT = 200;
+const fetchPrefix = process.env.DECI_API_URL + '/api';
 
 describe('sync', () => {
   const replicas: DeciRuntime[] = [];
@@ -18,11 +20,6 @@ describe('sync', () => {
   const padContents: PadEditor[] = [];
   const padSubscriptions: Subscription[] = [];
   let deciWebsocketServer = null;
-
-  beforeAll(() => {
-    fetch.resetMocks();
-    fetch.dontMock();
-  });
 
   beforeAll(() => {
     for (let i = 0; i < REPLICA_COUNT; i++) {
@@ -89,32 +86,33 @@ describe('sync', () => {
   });
 
   it('starts api and websocket server', () => {
-    websocketServer = new WebSocketServer('ws://localhost:3333');
+    websocketServer = new WebSocketServer('ws://localhost:3333/ws');
     deciWebsocketServer = createDeciWebsocketServer();
     websocketServer.on('connection', deciWebsocketServer.socketHandler);
 
-    fetch.enableMocks();
     fetch.mockIf(
-      /^http:\/\/localhost:3000\/api\/.*$/,
+      () => true,
       apiServer(deciWebsocketServer)
     );
   });
 
   it('waits a bit', async () => {
+    console.log('----------------');
     await timeout(4000);
   });
 
-  it.skip('gets the pad contents', async () => {
+  it('gets the pad contents', async () => {
     let first;
     for (const rep of padContents) {
       const content = await rep.getValueEventually();
+      console.log('GOt CONTENT:', content);
       if (!first) {
         first = content;
       } else {
         expect(content).toBe(first);
       }
     }
-  });
+  }, 10000);
 
   afterAll(() => {
     for (const sub of padSubscriptions) {
@@ -136,10 +134,16 @@ describe('sync', () => {
 function apiServer(deciWebsocketServer: DeciWebsocketServer) {
   const store = new Map<string, string>();
   return async (req: Request) => {
-    console.log(req.method + ' ' + req.url);
+    assert(req.url.startsWith(fetchPrefix));
     await randomSmallTimeout();
 
     let resp;
+    if (req.method === 'GET' && req.url === fetchPrefix + '/auth/token') {
+      return {
+        status: 200,
+        body: 'thisisagreattokenjustforyou'
+      };
+    }
     if (req.method === 'PUT') {
       if (req.url.endsWith('/changes')) {
         resp = await changes(req);
@@ -155,15 +159,17 @@ function apiServer(deciWebsocketServer: DeciWebsocketServer) {
   };
 
   async function changes(req: Request) {
-    if (store.has(req.url)) {
-      const before = Automerge.load(store.get(req.url)!);
+    const key = req.url.substring(fetchPrefix.length);
+    console.log('KEY:', key)
+    if (store.has(key)) {
+      const before = Automerge.load(store.get(key)!);
       const changes = await req.json();
       const after = Automerge.applyChanges(before, changes);
       await randomSmallTimeout();
-      store.set(req.url, Automerge.save(after));
+      store.set(key, Automerge.save(after));
 
       // websocket notify subscribers
-      deciWebsocketServer.notify(req.url, JSON.stringify(changes));
+      deciWebsocketServer.notify(key, JSON.stringify(changes));
 
       return {
         status: 201,
@@ -176,17 +182,19 @@ function apiServer(deciWebsocketServer: DeciWebsocketServer) {
   }
 
   async function put(req: Request) {
-    if (store.has(req.url)) {
-      const before = Automerge.load(req.url);
+    const key = req.url.substring(fetchPrefix.length);
+    console.log('PUT', key)
+    if (store.has(key)) {
+      const before = Automerge.load(key);
       const remote = Automerge.load(await req.text());
       const after = Automerge.merge(before, remote);
 
       await randomSmallTimeout();
-      store.set(req.url, Automerge.save(after));
+      store.set(key, Automerge.save(after));
 
       // websocket notify subscribers
       const changes = Automerge.getChanges(before, after);
-      deciWebsocketServer.notify(req.url, JSON.stringify(changes));
+      deciWebsocketServer.notify(key, JSON.stringify(changes));
 
       return {
         status: 201,
@@ -199,10 +207,12 @@ function apiServer(deciWebsocketServer: DeciWebsocketServer) {
   }
 
   async function get(req: Request) {
-    if (store.has(req.url)) {
+    const key = req.url.substring(fetchPrefix.length);
+    console.log('GET', key);
+    if (store.has(key)) {
       return {
         status: 200,
-        body: store.get(req.url),
+        body: store.get(key),
       };
     }
 

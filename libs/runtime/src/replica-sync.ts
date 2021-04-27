@@ -4,10 +4,7 @@ import debounce from 'lodash.debounce';
 import { Runtime } from './runtime';
 import { fnQueue } from './utils/fn-queue';
 
-const AVERAGE_RESEND_TRY_INTERVAL_MS =
-  Number(process.env.DECI_AVERAGE_RESEND_TRY_INTERVAL_MS) || 10000;
-const AVERAGE_FETCH_TRY_INTERVAL_MS =
-  Number(process.env.DECI_AVERAGE_FETCH_TRY_INTERVAL_MS) || 10000;
+const AVERAGE_RETRY_INTERVAL_MS = Number(process.env.DECI_AVERAGE_RETRY_INTERVAL_MS) || 10000;
 
 const fetchPrefix = process.env.DECI_API_URL || '';
 
@@ -60,10 +57,7 @@ export class ReplicaSync<T> {
       }
     );
 
-    this.fetchFromRemote(1)
-      .catch(() => this.sendChanges(1))
-      .catch(() => this.fetchFromRemote())
-      .then(() => this.sendChanges());
+    this.reduceEntropy();
   }
 
   private subscribe(): Promise<void> {
@@ -94,11 +88,7 @@ export class ReplicaSync<T> {
 
             case 'changed':
               if (remoteOp.changes === null) {
-                this.queue
-                  .push(() => this.fetchFromRemote())
-                  .catch((err) => {
-                    console.error(err);
-                  });
+                this.reduceEntropy();
               } else if (remoteOp.changes.length > 0) {
                 this.queue
                   .push(() => this.integrateRemoteChanges(remoteOp.changes!))
@@ -122,49 +112,61 @@ export class ReplicaSync<T> {
     this.subscribed = false;
   }
 
-  private sendChanges(maxAttempts = Infinity) {
-    let attemptsLeft = maxAttempts;
-    let lastError: Error | null = null;
+  private reduceEntropy() {
+    this.queue.push(() => this._reduceEntropy())
+  }
 
-    const attempt = (
-      resolve: (value: unknown) => void,
-      reject: (err: Error) => void
-    ) => {
-      attemptsLeft--;
-      if (attemptsLeft < 0) {
-        return reject(lastError || new Error('max attemps exceeded'));
-      }
+  private async _reduceEntropy() {
+    if (this.stopped) {
+      return
+    }
 
-      this.attemptSendChanges()
-        .then(resolve)
-        .catch((err) => {
-          lastError = err;
-          if (attemptsLeft === 0) {
-            reject(err);
-          } else {
-            this.attemptFetchFromRemote()
-              .then(() => attempt(resolve, reject))
-              .catch(() => {
-                setTimeout(
-                  () => attempt(resolve, reject),
-                  randomSendChangesTimeout()
-                );
-              });
-          }
-        });
-    };
-    return this.queue
-      .push(() => new Promise(attempt))
-      .catch(() => {
-        //console.error(err);
+    try {
+      await this.attemptFetchFromRemote();
+      await this.attemptSendChanges();
+    } catch (err) {
+      console.error(err);
+      try {
+        await this.attemptSendChanges();
+      } catch (err) {
+        console.error('Error sending changes:', err);
         // do nothing
-      });
+      } finally {
+        setTimeout(
+          () => this.reduceEntropy(),
+          randomRetryTimeout()
+        );
+      }
+    }
+  }
+
+  private sendChanges(retry = true) {
+    return this.queue.push(() => this._sendChanges(retry))
+  }
+
+  private async _sendChanges(retry: boolean) {
+    if (this.stopped) {
+      return
+    }
+
+    try {
+      await this.attemptSendChanges();
+      await this.attemptFetchFromRemote();
+    } catch (err) {
+      if (retry) {
+        setTimeout(
+          () => this.sendChanges(),
+          randomRetryTimeout()
+        );
+      }
+    }
   }
 
   private async attemptSendChanges() {
     if (this.stopped || this.latest === null) {
       return;
     }
+    console.log('SEND CHANGES', this.latest);
     if (this.lastFromRemote === null) {
       return await this.attemptSendEverything();
     } else {
@@ -225,34 +227,6 @@ export class ReplicaSync<T> {
     this.lastFromRemote = latest;
   }
 
-  async fetchFromRemote(maxAttempts = Infinity) {
-    let attemptsLeft = maxAttempts;
-    let lastError: Error | null = null;
-    const attempt = (
-      resolve: (value: unknown) => void,
-      reject: (err: Error) => void
-    ) => {
-      attemptsLeft--;
-      if (attemptsLeft < 0) {
-        return reject(lastError || new Error('max attemps exceeded'));
-      }
-      this.attemptFetchFromRemote()
-        .then(resolve)
-        .catch((err) => {
-          lastError = err;
-          if (attemptsLeft === 0) {
-            reject(err);
-          } else {
-            setTimeout(
-              () => attempt(resolve, reject),
-              randomFetchChangesTimeout()
-            );
-          }
-        });
-    };
-    return this.queue.push(() => new Promise(attempt));
-  }
-
   async attemptFetchFromRemote() {
     if (this.stopped) {
       return;
@@ -291,7 +265,6 @@ export class ReplicaSync<T> {
   }
 
   stop() {
-    this.stopped = true;
     this.subscriptionCountSubscription.unsubscribe();
     this.localChangesSubscription.unsubscribe();
     if (this.remoteOpsSubscription !== null) {
@@ -304,15 +277,14 @@ export class ReplicaSync<T> {
     this.remoteChanges.complete();
     this.remoteDoc.complete();
     this.debouncedSendChanges.cancel();
-    this.sendChanges(1); // One last attempt
-    this.lastFromRemote = null;
+    this.sendChanges(false)
+      .finally(() => {
+        this.stopped = true;
+        this.lastFromRemote = null;
+      }); // One last attempt
   }
 }
 
-function randomSendChangesTimeout() {
-  return Math.ceil(Math.random() * AVERAGE_RESEND_TRY_INTERVAL_MS);
-}
-
-function randomFetchChangesTimeout() {
-  return Math.ceil(Math.random() * AVERAGE_FETCH_TRY_INTERVAL_MS);
+function randomRetryTimeout() {
+  return Math.ceil(Math.random() * AVERAGE_RETRY_INTERVAL_MS);
 }
