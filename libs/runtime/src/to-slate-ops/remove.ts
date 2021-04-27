@@ -2,6 +2,7 @@ import { Diff, Doc } from 'automerge';
 import { Element } from 'slate';
 import { toSlatePath } from '../utils/to-slate-path';
 import { getTarget } from '../utils/path';
+import assert from 'assert';
 
 const removeTextOp = (op: Diff) => (map: any, doc: Element) => {
   const { index, path, obj } = op;
@@ -42,9 +43,7 @@ const removeAttributeOp = (op: Diff, before: Doc<{ value: SyncPadDoc }>) => (
 
   const target = getTarget(doc, slatePath);
 
-  if (!target) {
-    throw new TypeError('Target is not found!');
-  }
+  assert(target, 'Target is not found!');
 
   if (!Object.prototype.hasOwnProperty.call(map, obj)) {
     map[obj] = target;
@@ -71,17 +70,13 @@ const removeNodeOp = (op: Diff) => (map: any, doc: Element) => {
     parent.children[index as number]) ||
     (parent && parent[index as number]) || { children: [] };
 
-  if (!target) {
-    throw new TypeError('Target is not found!');
-  }
+  assert(target, 'Target is not found!');
 
   if (!Object.prototype.hasOwnProperty.call(map, obj)) {
     map[obj] = target;
   }
 
-  if (!Number.isInteger(index)) {
-    throw new TypeError('Index is not a number');
-  }
+  assert(Number.isInteger(index), 'Index is not a number');
 
   return {
     type: 'remove_node',
