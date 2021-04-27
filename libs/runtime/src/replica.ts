@@ -232,7 +232,7 @@ function createReplica<T>(
   }
 
   function isActive(): boolean {
-    return doc !== null;
+    return !stopped && doc !== null;
   }
 
   function isOnlyRemote(): boolean {
