@@ -224,6 +224,9 @@ describe('slate to replica sync', () => {
         ],
       },
     ]);
+
+    await Promise.resolve();
+    expect(editor2.children).toMatchObject(editor1.children);
   });
 
   test('random edits work', async () => {
@@ -237,6 +240,9 @@ describe('slate to replica sync', () => {
     model1.flush();
 
     expect(model1.getValue()).toMatchObject(editor1.children);
+
+    await Promise.resolve();
+    expect(editor2.children).toMatchObject(editor1.children);
   });
 
   test('merges two lines', async () => {
@@ -251,6 +257,9 @@ describe('slate to replica sync', () => {
 
     expect(model1.getValue()).toMatchObject(editor1.children);
     // console.log(JSON.stringify(editor.children, null, '\t'));
+
+    await Promise.resolve();
+    expect(editor2.children).toMatchObject(editor1.children);
   });
 
   test('removes node', async () => {
@@ -265,6 +274,9 @@ describe('slate to replica sync', () => {
     model1.flush();
 
     expect(model1.getValue()).toMatchObject(editor1.children);
+
+    await Promise.resolve();
+    expect(editor2.children).toMatchObject(editor1.children);
   });
 
   test('moves node', async () => {
@@ -279,6 +291,9 @@ describe('slate to replica sync', () => {
     model1.flush();
 
     expect(model1.getValue()).toMatchObject(editor1.children);
+
+    await Promise.resolve();
+    expect(editor2.children).toMatchObject(editor1.children);
   });
 
   test('sets node', async () => {
@@ -294,6 +309,9 @@ describe('slate to replica sync', () => {
     model1.flush();
 
     expect(model1.getValue()).toMatchObject(editor1.children);
+
+    await Promise.resolve();
+    expect(editor2.children).toMatchObject(editor1.children);
   });
 
   test('unsets node', async () => {
@@ -309,6 +327,9 @@ describe('slate to replica sync', () => {
     model1.flush();
 
     expect(model1.getValue()).toMatchObject(editor1.children);
+
+    await Promise.resolve();
+    expect(editor2.children).toMatchObject(editor1.children);
   });
 
   afterAll(() => {
