@@ -1,9 +1,10 @@
 import { DeciRuntime } from './';
 import { nanoid } from 'nanoid';
-import { Server } from 'mock-socket';
+import { Server as WebSocketServer } from 'mock-socket';
 import { timeout } from './utils/timeout';
 import fetch from 'jest-fetch-mock';
 import Automerge from 'automerge';
+import { Subscription } from 'rxjs';
 import { PadEditor } from './pad-editor';
 
 const REPLICA_COUNT = 3;
@@ -11,10 +12,11 @@ const AVERAGE_SMALL_TIMEOUT = 200;
 
 describe('sync', () => {
   const replicas: DeciRuntime[] = [];
-  let server: Server;
+  let websocketServer: WebSocketServer;
   const workspaceId = nanoid();
   const padId = nanoid();
   const padContents: PadEditor[] = [];
+  const padSubscriptions: Subscription[] = [];
 
   beforeAll(() => {
     fetch.resetMocks();
@@ -22,7 +24,7 @@ describe('sync', () => {
   });
 
   beforeAll(() => {
-    server = new Server('ws://localhost:3333');
+    websocketServer = new WebSocketServer('ws://localhost:3333');
   });
 
   beforeAll(() => {
@@ -35,7 +37,7 @@ describe('sync', () => {
 
   it('does not start connected', async () => {
     await timeout(1000);
-    expect(server.clients()).toHaveLength(0);
+    expect(websocketServer.clients()).toHaveLength(0);
   });
 
   it('creates a pad on one of the replicas', async () => {
@@ -57,7 +59,37 @@ describe('sync', () => {
     };
     await replica.workspace(workspaceId).pads.create(newPad);
 
-    padContents.push(replica.workspace(workspaceId).pads.edit(padId));
+    const content = replica.workspace(workspaceId).pads.edit(padId);
+    padContents.push(content);
+    padSubscriptions.push(
+      content.slateOps().subscribe((op) => {
+        console.log('pad #0 op:', op);
+      })
+    );
+  });
+
+  it('tries to load pad on other replicas to no avail', async () => {
+    for (let i = 1; i < REPLICA_COUNT; i++) {
+      const content = replicas[i].workspace(workspaceId).pads.edit(padId);
+      padContents.push(content);
+
+      padSubscriptions.push(
+        content.slateOps().subscribe((op) => {
+          console.log(`pad #${i} slate op:`, op);
+        })
+      );
+    }
+
+    const [, ...reps] = padContents;
+    let hasResponses = false;
+    for (const rep of reps) {
+      rep.getValueEventually().then(() => {
+        hasResponses = true;
+      });
+    }
+
+    await timeout(3000);
+    expect(hasResponses).toBe(false);
   });
 
   it('waits a bit', async () => {
@@ -70,7 +102,13 @@ describe('sync', () => {
   });
 
   it('waits a bit', async () => {
-    await timeout(3000);
+    await timeout(4000);
+  });
+
+  afterAll(() => {
+    for (const sub of padSubscriptions) {
+      sub.unsubscribe();
+    }
   });
 
   afterAll(() => {
@@ -80,7 +118,7 @@ describe('sync', () => {
   });
 
   afterAll((done) => {
-    server.stop(done);
+    websocketServer.stop(done);
   });
 });
 

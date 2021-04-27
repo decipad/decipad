@@ -4,8 +4,10 @@ import debounce from 'lodash.debounce';
 import { Runtime } from './runtime';
 import { fnQueue } from './utils/fn-queue';
 
-const AVERAGE_RESEND_TRY_INTERVAL_MS = 10000;
-const AVERAGE_FETCH_TRY_INTERVAL_MS = 10000;
+const AVERAGE_RESEND_TRY_INTERVAL_MS =
+  Number(process.env.DECI_AVERAGE_RESEND_TRY_INTERVAL_MS) || 10000;
+const AVERAGE_FETCH_TRY_INTERVAL_MS =
+  Number(process.env.DECI_AVERAGE_FETCH_TRY_INTERVAL_MS) || 10000;
 
 const fetchPrefix = process.env.DECI_API_URL || '';
 
