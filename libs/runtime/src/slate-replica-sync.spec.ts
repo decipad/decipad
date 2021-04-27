@@ -23,13 +23,14 @@ const lorem = new LoremIpsum({
 const docId = 'docid';
 
 describe('slate to replica sync', () => {
-  let deci: DeciRuntime, editor: Editor, model: PadEditor;
+  let deci1: DeciRuntime, editor1: Editor, model1: PadEditor;
+  let deci2: DeciRuntime, editor2: Editor, model2: PadEditor;
   let firstText: string;
   let secondText: string;
 
   beforeAll(async () => {
-    deci = new DeciRuntime('TEST_USER_ID', 'TEST_ACTOR_ID');
-    await deci.workspace('workspaceid').pads.create({
+    deci1 = new DeciRuntime('TEST_USER_ID', 'TEST_ACTOR_ID_1');
+    await deci1.workspace('workspaceid').pads.create({
       id: docId,
       name: 'test pad',
       workspaceId: 'workspaceid',
@@ -37,39 +38,61 @@ describe('slate to replica sync', () => {
       tags: [],
       permissions: [],
     });
-    model = deci.workspace('workspaceid').pads.edit(docId);
+    model1 = deci1.workspace('workspaceid').pads.edit(docId);
 
-    editor = createEditor();
+    editor1 = createEditor();
 
-    const editorApply = editor.apply;
-    editor.apply = (op) => {
-      return editorApply.call(editor, op);
+    const editorApply = editor1.apply;
+    editor1.apply = (op) => {
+      return editorApply.call(editor1, op);
     };
 
-    editor.onChange = () => {
-      const ops = editor.operations;
+    editor1.onChange = () => {
+      const ops = editor1.operations;
       if (ops && ops.length) {
-        model.sendSlateOperations(ops);
+        model1.sendSlateOperations(ops);
       }
     };
 
-    editor.children = model.getValue() as Sync.Node[];
+    editor1.children = model1.getValue() as Sync.Node[];
+  });
+
+  beforeAll(async () => {
+    deci2 = new DeciRuntime('TEST_USER_ID', 'TEST_ACTOR_ID_2');
+    model2 = deci2.workspace('workspaceid').pads.edit(docId);
+
+    editor2 = createEditor();
+
+    const editorApply = editor2.apply;
+    editor2.apply = (op) => {
+      return editorApply.call(editor2, op);
+    };
+
+    editor2.onChange = () => {
+      const ops = editor2.operations;
+      if (ops && ops.length) {
+        model2.sendSlateOperations(ops);
+      }
+    };
+
+    editor2.children = model2.getValue() as Sync.Node[];
   });
 
   test('text insertion works', async () => {
     const [ops, text] = createRandomInsertSlateOperations();
     firstText = text;
     for (const op of ops) {
-      editor.apply(op);
+      editor1.apply(op);
     }
 
     // wait until slate sends ops to model and model processes them
     await Promise.resolve();
-    model.flush();
+    model1.flush();
+    await Promise.resolve();
 
-    expect(model.getValue()).toMatchObject(editor.children);
+    expect(model1.getValue()).toMatchObject(editor1.children);
 
-    expect(model.getValue()).toMatchObject([
+    expect(model1.getValue()).toMatchObject([
       {
         children: [
           {
@@ -91,33 +114,36 @@ describe('slate to replica sync', () => {
         ],
       },
     ]);
+
+    // expect(model2.getValue()).toMatchObject(editor2.children);
+    // expect(model1.getValue()).toMatchObject(model2.getValue());
   });
 
   test('carriage return at end of line works', async () => {
-    editor.apply({
+    editor1.apply({
       type: 'split_node',
       path: [0, 0, 0],
       position: firstText.length,
       properties: {},
     });
 
-    editor.apply({
+    editor1.apply({
       type: 'split_node',
       path: [0, 0],
       position: 1,
       properties: {
         type: 'p',
-        id: model.getValue()[0].children[0].id,
+        id: model1.getValue()[0].children[0].id,
       },
     });
 
     // wait until slate sends ops to model and model processes them
     await Promise.resolve();
-    model.flush();
+    model1.flush();
 
-    expect(model.getValue()).toMatchObject(editor.children);
+    expect(model1.getValue()).toMatchObject(editor1.children);
 
-    expect(model.getValue()).toMatchObject([
+    expect(model1.getValue()).toMatchObject([
       {
         children: [
           {
@@ -153,16 +179,16 @@ describe('slate to replica sync', () => {
     const [ops, text] = createRandomInsertSlateOperations(1);
     secondText = text;
     for (const op of ops) {
-      editor.apply(op);
+      editor1.apply(op);
     }
 
     // wait until slate sends ops to model and model processes them
     await Promise.resolve();
-    model.flush();
+    model1.flush();
 
-    expect(model.getValue()).toMatchObject(editor.children);
+    expect(model1.getValue()).toMatchObject(editor1.children);
 
-    expect(model.getValue()).toMatchObject([
+    expect(model1.getValue()).toMatchObject([
       {
         children: [
           {
@@ -204,61 +230,61 @@ describe('slate to replica sync', () => {
 
   test('random edits work', async () => {
     for (let i = 0; i < 100; i++) {
-      const op = randomEdit(editor);
-      editor.apply(op);
+      const op = randomEdit(editor1);
+      editor1.apply(op);
     }
 
     // wait until slate sends ops to model and model processes them
     await Promise.resolve();
-    model.flush();
+    model1.flush();
 
-    expect(model.getValue()).toMatchObject(editor.children);
+    expect(model1.getValue()).toMatchObject(editor1.children);
   });
 
   test('merges two lines', async () => {
-    const ops = mergeTwoFirstLines(editor);
+    const ops = mergeTwoFirstLines(editor1);
     for (const op of ops) {
-      editor.apply(op);
+      editor1.apply(op);
     }
 
     // wait until slate sends ops to model and model processes them
     await Promise.resolve();
-    model.flush();
+    model1.flush();
 
-    expect(model.getValue()).toMatchObject(editor.children);
+    expect(model1.getValue()).toMatchObject(editor1.children);
     // console.log(JSON.stringify(editor.children, null, '\t'));
   });
 
   test('removes node', async () => {
-    const ops = removeRandomNode(editor);
+    const ops = removeRandomNode(editor1);
 
     for (const op of ops) {
-      editor.apply(op);
+      editor1.apply(op);
     }
 
     // wait until slate sends ops to model and model processes them
     await Promise.resolve();
-    model.flush();
+    model1.flush();
 
-    expect(model.getValue()).toMatchObject(editor.children);
+    expect(model1.getValue()).toMatchObject(editor1.children);
   });
 
   test('moves node', async () => {
-    const ops = moveRandomNode(editor);
+    const ops = moveRandomNode(editor1);
 
     for (const op of ops) {
-      editor.apply(op);
+      editor1.apply(op);
     }
 
     // wait until slate sends ops to model and model processes them
     await Promise.resolve();
-    model.flush();
+    model1.flush();
 
-    expect(model.getValue()).toMatchObject(editor.children);
+    expect(model1.getValue()).toMatchObject(editor1.children);
   });
 
   test('sets node', async () => {
-    editor.apply({
+    editor1.apply({
       type: 'set_node',
       path: [0, 0, 0],
       properties: { bold: undefined },
@@ -267,13 +293,13 @@ describe('slate to replica sync', () => {
 
     // wait until slate sends ops to model and model processes them
     await Promise.resolve();
-    model.flush();
+    model1.flush();
 
-    expect(model.getValue()).toMatchObject(editor.children);
+    expect(model1.getValue()).toMatchObject(editor1.children);
   });
 
   test('unsets node', async () => {
-    editor.apply({
+    editor1.apply({
       type: 'set_node',
       path: [0, 0, 0],
       properties: { bold: true },
@@ -282,14 +308,19 @@ describe('slate to replica sync', () => {
 
     // wait until slate sends ops to model and model processes them
     await Promise.resolve();
-    model.flush();
+    model1.flush();
 
-    expect(model.getValue()).toMatchObject(editor.children);
+    expect(model1.getValue()).toMatchObject(editor1.children);
   });
 
   afterAll(() => {
-    model.stop();
-    deci.stop();
+    model1.stop();
+    deci1.stop();
+  });
+
+  afterAll(() => {
+    model2.stop();
+    deci2.stop();
   });
 });
 
