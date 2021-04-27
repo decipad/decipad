@@ -66,7 +66,7 @@ describe('sync', () => {
 
   it('starts api server', () => {
     fetch.enableMocks();
-    fetch.mockIf(/^.*$/, apiServer());
+    fetch.mockIf(/^http:\/\/localhost:3000\/api\/.*$/, apiServer());
   });
 
   it('waits a bit', async () => {

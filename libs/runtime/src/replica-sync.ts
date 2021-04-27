@@ -7,6 +7,8 @@ import { fnQueue } from './utils/fn-queue';
 const AVERAGE_RESEND_TRY_INTERVAL_MS = 10000;
 const AVERAGE_FETCH_TRY_INTERVAL_MS = 10000;
 
+const fetchPrefix = process.env.DECI_API_URL || '';
+
 export class ReplicaSync<T> {
   private subscriptionCountSubscription: Subscription;
   private localChangesSubscription: Subscription;
@@ -151,8 +153,9 @@ export class ReplicaSync<T> {
     };
     return this.queue
       .push(() => new Promise(attempt))
-      .catch((err) => {
-        console.error(err);
+      .catch(() => {
+        //console.error(err);
+        // do nothing
       });
   }
 
@@ -181,13 +184,16 @@ export class ReplicaSync<T> {
     const changes = Automerge.getChanges(lastRemote, latest);
 
     if (changes.length > 0) {
-      const response = await fetch('/api' + this.topic + '/changes', {
-        method: 'PUT',
-        body: JSON.stringify(changes),
-        headers: {
-          'Content-Type': 'application/json; charset=utf-8',
-        },
-      });
+      const response = await fetch(
+        fetchPrefix + '/api' + this.topic + '/changes',
+        {
+          method: 'PUT',
+          body: JSON.stringify(changes),
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+          },
+        }
+      );
 
       if (!response.ok) {
         const message = `Failed to send data to remote: ${await response.text()}`;
@@ -202,7 +208,7 @@ export class ReplicaSync<T> {
   private async attemptSendEverything() {
     const latest = this.latest!;
     this.latest = null;
-    const response = await fetch('/api' + this.topic, {
+    const response = await fetch(fetchPrefix + '/api' + this.topic, {
       method: 'PUT',
       body: Automerge.save(latest),
       headers: {
@@ -231,7 +237,6 @@ export class ReplicaSync<T> {
       this.attemptFetchFromRemote()
         .then(resolve)
         .catch((err) => {
-          console.error(err);
           lastError = err;
           if (attemptsLeft === 0) {
             reject(err);
@@ -250,7 +255,7 @@ export class ReplicaSync<T> {
     if (this.stopped) {
       return;
     }
-    const resp = await fetch('/api' + this.topic);
+    const resp = await fetch(fetchPrefix + '/api' + this.topic);
     if (resp.status === 404 && this.latest !== null) {
       this.sendChanges();
       return;
