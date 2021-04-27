@@ -369,7 +369,7 @@ describe('slate to replica sync', () => {
 
     await Promise.resolve();
 
-    await timeout(4000);
+    await timeout(100);
     expect(editor2.children).toMatchObject(editor1.children);
   });
 
