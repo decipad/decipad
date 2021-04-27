@@ -1,8 +1,7 @@
-import { Diff } from "automerge";
-import { Element } from "slate";
-import { toSlatePath } from "../utils/to-slate-path";
-import { toJS } from "../utils/to-js";
-import { getTarget } from "../utils/path";
+import { Diff, Doc } from 'automerge';
+import { Element } from 'slate';
+import { toSlatePath } from '../utils/to-slate-path';
+import { getTarget } from '../utils/path';
 
 const removeTextOp = (op: Diff) => (map: any, doc: Element) => {
   const { index, path, obj } = op;
@@ -11,29 +10,53 @@ const removeTextOp = (op: Diff) => (map: any, doc: Element) => {
 
   let node = map[obj];
 
-  try {
-    node = getTarget(doc, slatePath);
-  } catch (e) {
-    console.error(e, slatePath, op, map, toJS(doc));
-  }
+  node = getTarget(doc, slatePath);
 
-  if (typeof index !== "number") return;
+  if (typeof index !== 'number') return;
 
-  const text = (node && node.text && node.text[index]) || "*";
+  const text = (node && node.text && node.text[index]) || '*';
 
   if (node) {
     node.text = node.text
       ? (node.text.slice(0, index) as string) +
         (node.text.slice(index + 1) as string)
-      : "";
+      : '';
   }
 
   return {
-    type: "remove_text",
+    type: 'remove_text',
     path: slatePath,
     offset: index,
     text,
     marks: [],
+  };
+};
+
+const removeAttributeOp = (op: Diff, before: Doc<{ value: SyncPadDoc }>) => (
+  map: any,
+  doc: Element
+) => {
+  const { obj, path, key } = op;
+
+  const slatePath = toSlatePath(path);
+
+  const target = getTarget(doc, slatePath);
+
+  if (!target) {
+    throw new TypeError('Target is not found!');
+  }
+
+  if (!Object.prototype.hasOwnProperty.call(map, obj)) {
+    map[obj] = target;
+  }
+
+  return {
+    type: 'set_node',
+    path: slatePath,
+    properties: {
+      [key as string]: (before as any)[key as string] as any,
+    } as any,
+    newProperties: { [key as string]: undefined },
   };
 };
 
@@ -49,7 +72,7 @@ const removeNodeOp = (op: Diff) => (map: any, doc: Element) => {
     (parent && parent[index as number]) || { children: [] };
 
   if (!target) {
-    throw new TypeError("Target is not found!");
+    throw new TypeError('Target is not found!');
   }
 
   if (!Object.prototype.hasOwnProperty.call(map, obj)) {
@@ -57,23 +80,28 @@ const removeNodeOp = (op: Diff) => (map: any, doc: Element) => {
   }
 
   if (!Number.isInteger(index)) {
-    throw new TypeError("Index is not a number");
+    throw new TypeError('Index is not a number');
   }
 
   return {
-    type: "remove_node",
+    type: 'remove_node',
     path: slatePath.length ? slatePath.concat(index) : [index],
     node: target,
   };
 };
 
-const opRemove = (op: Diff, [map, ops]: any) => {
+const opRemove = (
+  op: Diff,
+  [map, ops]: any,
+  _: Doc<{ value: SyncPadDoc }>,
+  before: Doc<{ value: SyncPadDoc }>
+) => {
   const { index, path, obj, type } = op;
 
   if (
     Object.prototype.hasOwnProperty.call(map, obj) &&
-    typeof map[obj] !== "string" &&
-    type !== "text" &&
+    typeof map[obj] !== 'string' &&
+    type !== 'text' &&
     map &&
     map.obj &&
     map.obj.length
@@ -87,11 +115,16 @@ const opRemove = (op: Diff, [map, ops]: any) => {
 
   const key = path[path.length - 1];
 
-  if (key === "cursors" || op.key === "cursors") return [map, ops];
+  if (key === 'cursors' || op.key === 'cursors') return [map, ops];
 
-  const fn = key === "text" ? removeTextOp : removeNodeOp;
+  const fn =
+    key === 'text'
+      ? removeTextOp
+      : type === 'map'
+      ? removeAttributeOp
+      : removeNodeOp;
 
-  return [map, [...ops, fn(op)]];
+  return [map, [...ops, fn(op, before)]];
 };
 
 export { opRemove };
