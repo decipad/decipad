@@ -367,8 +367,6 @@ describe('slate to replica sync', () => {
 
     expect(model1.getValue()).toMatchObject(editor1.children);
 
-    await Promise.resolve();
-
     await timeout(100);
     expect(editor2.children).toMatchObject(editor1.children);
   });
