@@ -1,6 +1,6 @@
 import { DeciRuntime } from './';
 import { nanoid } from 'nanoid';
-import { Server as WebSocketServer } from 'mock-socket';
+import { Server as WebSocketServer, WebSocket } from 'mock-socket';
 import { timeout } from './utils/timeout';
 import fetch from 'jest-fetch-mock';
 import Automerge from 'automerge';
@@ -17,14 +17,11 @@ describe('sync', () => {
   const padId = nanoid();
   const padContents: PadEditor[] = [];
   const padSubscriptions: Subscription[] = [];
+  let deciWebsocketServer = null;
 
   beforeAll(() => {
     fetch.resetMocks();
     fetch.dontMock();
-  });
-
-  beforeAll(() => {
-    websocketServer = new WebSocketServer('ws://localhost:3333');
   });
 
   beforeAll(() => {
@@ -33,11 +30,6 @@ describe('sync', () => {
       const actorId = nanoid();
       replicas.push(new DeciRuntime(userId, actorId));
     }
-  });
-
-  it('does not start connected', async () => {
-    await timeout(1000);
-    expect(websocketServer.clients()).toHaveLength(0);
   });
 
   it('creates a pad on one of the replicas', async () => {
@@ -96,13 +88,32 @@ describe('sync', () => {
     await timeout(3000);
   });
 
-  it('starts api server', () => {
+  it('starts api and websocket server', () => {
+    websocketServer = new WebSocketServer('ws://localhost:3333');
+    deciWebsocketServer = createDeciWebsocketServer();
+    websocketServer.on('connection', deciWebsocketServer.socketHandler);
+
     fetch.enableMocks();
-    fetch.mockIf(/^http:\/\/localhost:3000\/api\/.*$/, apiServer());
+    fetch.mockIf(
+      /^http:\/\/localhost:3000\/api\/.*$/,
+      apiServer(deciWebsocketServer)
+    );
   });
 
   it('waits a bit', async () => {
     await timeout(4000);
+  });
+
+  it.skip('gets the pad contents', async () => {
+    let first;
+    for (const rep of padContents) {
+      const content = await rep.getValueEventually();
+      if (!first) {
+        first = content;
+      } else {
+        expect(content).toBe(first);
+      }
+    }
   });
 
   afterAll(() => {
@@ -122,7 +133,7 @@ describe('sync', () => {
   });
 });
 
-function apiServer() {
+function apiServer(deciWebsocketServer: DeciWebsocketServer) {
   const store = new Map<string, string>();
   return async (req: Request) => {
     console.log(req.method + ' ' + req.url);
@@ -151,7 +162,8 @@ function apiServer() {
       await randomSmallTimeout();
       store.set(req.url, Automerge.save(after));
 
-      // TODO: websocket notify subscribers
+      // websocket notify subscribers
+      deciWebsocketServer.notify(req.url, JSON.stringify(changes));
 
       return {
         status: 201,
@@ -172,7 +184,9 @@ function apiServer() {
       await randomSmallTimeout();
       store.set(req.url, Automerge.save(after));
 
-      // TODO: websocket notify subscribers
+      // websocket notify subscribers
+      const changes = Automerge.getChanges(before, after);
+      deciWebsocketServer.notify(req.url, JSON.stringify(changes));
 
       return {
         status: 201,
@@ -198,6 +212,74 @@ function apiServer() {
   }
 }
 
+function createDeciWebsocketServer(): DeciWebsocketServer {
+  const subscriptions = new Map<string, WebSocket[]>();
+
+  function socketHandler(socket: WebSocket) {
+    console.log('websocket conn');
+    socket.on('message', (message) => {
+      console.log('websocket message', message);
+      const [op, topic] = JSON.parse(message.toString()) as [string, string];
+      let topicSubscriptions = subscriptions.get(topic);
+      if (!topicSubscriptions) {
+        topicSubscriptions = [];
+        subscriptions.set(topic, topicSubscriptions);
+      }
+
+      switch (op) {
+        case 'subscribe':
+          topicSubscriptions.push(socket);
+          socket.send(JSON.stringify({ o: 's', t: topic }));
+          break;
+
+        case 'unsubscribe':
+          {
+            const index = topicSubscriptions.indexOf(socket);
+            if (index >= 0) {
+              topicSubscriptions.splice(index, 1);
+            }
+            socket.send(JSON.stringify({ o: 'u', t: topic }));
+          }
+
+          break;
+
+        default:
+          throw new Error('unrecognized operation: ' + op);
+      }
+    });
+
+    socket.on('close', () => {
+      for (const sockets of subscriptions.values()) {
+        const index = sockets.indexOf(socket);
+        if (index >= 0) {
+          sockets.splice(index, 1);
+        }
+      }
+    });
+  }
+
+  function notify(topic: string, message: string) {
+    const sockets = subscriptions.get(topic) || [];
+    for (const socket of sockets) {
+      try {
+        socket.send(message);
+      } catch (err) {
+        console.error('Error sending message:', err);
+      }
+    }
+  }
+
+  return {
+    socketHandler,
+    notify,
+  };
+}
+
 function randomSmallTimeout() {
   return timeout(Math.floor(Math.random() * AVERAGE_SMALL_TIMEOUT));
+}
+
+interface DeciWebsocketServer {
+  socketHandler(socket: WebSocket): void;
+  notify(topic: string, message: string): void;
 }
