@@ -3,9 +3,11 @@ import { nanoid } from 'nanoid';
 import { Server } from 'mock-socket';
 import { timeout } from './utils/timeout';
 import fetch from 'jest-fetch-mock';
+import Automerge from 'automerge';
 import { PadEditor } from './pad-editor';
 
 const REPLICA_COUNT = 3;
+const AVERAGE_SMALL_TIMEOUT = 200;
 
 describe('sync', () => {
   const replicas: DeciRuntime[] = [];
@@ -16,18 +18,7 @@ describe('sync', () => {
 
   beforeAll(() => {
     fetch.resetMocks();
-    fetch.mockIf(/^.*$/, async (req) => {
-      if (req.url) {
-        return {
-          status: 404,
-          body: 'Not found',
-        };
-      }
-      return {
-        status: 404,
-        body: 'Not found',
-      };
-    });
+    fetch.dontMock();
   });
 
   beforeAll(() => {
@@ -69,6 +60,19 @@ describe('sync', () => {
     padContents.push(replica.workspace(workspaceId).pads.edit(padId));
   });
 
+  it('waits a bit', async () => {
+    await timeout(3000);
+  });
+
+  it('starts api server', () => {
+    fetch.enableMocks();
+    fetch.mockIf(/^.*$/, apiServer());
+  });
+
+  it('waits a bit', async () => {
+    await timeout(3000);
+  });
+
   afterAll(() => {
     for (const replica of replicas) {
       replica.stop();
@@ -79,3 +83,83 @@ describe('sync', () => {
     server.stop(done);
   });
 });
+
+function apiServer() {
+  const store = new Map<string, string>();
+  return async (req: Request) => {
+    console.log(req.method + ' ' + req.url);
+    await randomSmallTimeout();
+
+    let resp;
+    if (req.method === 'PUT') {
+      if (req.url.endsWith('/changes')) {
+        resp = await changes(req);
+      } else {
+        resp = await put(req);
+      }
+    } else {
+      resp = await get(req);
+    }
+
+    await randomSmallTimeout();
+    return resp;
+  };
+
+  async function changes(req: Request) {
+    if (store.has(req.url)) {
+      const before = Automerge.load(store.get(req.url)!);
+      const changes = await req.json();
+      const after = Automerge.applyChanges(before, changes);
+      await randomSmallTimeout();
+      store.set(req.url, Automerge.save(after));
+
+      // TODO: websocket notify subscribers
+
+      return {
+        status: 201,
+      };
+    }
+
+    return {
+      status: 404,
+    };
+  }
+
+  async function put(req: Request) {
+    if (store.has(req.url)) {
+      const before = Automerge.load(req.url);
+      const remote = Automerge.load(await req.text());
+      const after = Automerge.merge(before, remote);
+
+      await randomSmallTimeout();
+      store.set(req.url, Automerge.save(after));
+
+      // TODO: websocket notify subscribers
+
+      return {
+        status: 201,
+      };
+    }
+
+    return {
+      status: 404,
+    };
+  }
+
+  async function get(req: Request) {
+    if (store.has(req.url)) {
+      return {
+        status: 200,
+        body: store.get(req.url),
+      };
+    }
+
+    return {
+      status: 404,
+    };
+  }
+}
+
+function randomSmallTimeout() {
+  return timeout(Math.floor(Math.random() * AVERAGE_SMALL_TIMEOUT));
+}
