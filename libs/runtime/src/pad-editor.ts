@@ -163,10 +163,6 @@ class PadEditor {
             .type as SupportedSlateOpTypes
         );
 
-        if (applyOp === undefined) {
-          continue;
-        }
-
         applyOp(doc as SyncPadValue, op);
         applied = true;
       }

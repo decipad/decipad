@@ -67,6 +67,8 @@ describe('sync', () => {
           console.log(`pad #${i} slate op:`, op);
         })
       );
+
+      expect(content.isOnlyRemote()).toBe(true);
     }
 
     const [, ...reps] = padContents;
