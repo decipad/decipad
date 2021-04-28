@@ -100,7 +100,6 @@ export class ReplicaSync<T> {
                     console.error(err);
                   });
               }
-              break;
           }
         }
       );
