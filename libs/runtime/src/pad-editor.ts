@@ -76,15 +76,15 @@ class PadEditor {
     return this.replica.isOnlyRemote();
   }
 
-  getValue(): SyncPadDoc {
+  getValue(): SyncPadValue {
     return toJS(this.replica.getValue());
   }
 
-  getValueEventually(): Promise<SyncPadDoc> {
+  getValueEventually(): Promise<SyncPadValue> {
     return new Promise((resolve, reject) => {
       const value = this.getValue();
       if (value !== null) {
-        resolve(value);
+        resolve(toJS(value));
         return;
       }
       this.replica.observable

@@ -55,17 +55,12 @@ export const useEditor = ({ workspaceId, padId, withPlugins, setValue }) => {
 
   const onChange = useCallback(
     (editor: Editor) => {
-      console.log(editor.children);
       const ops = editor.operations;
       if (ops && ops.length) {
         for (const op of ops) {
           console.log(op);
         }
         padEditor.sendSlateOperations(ops);
-
-        Promise.resolve().then(() => {
-          console.log(editor.children);
-        });
       }
 
       onChangeResult(editor);

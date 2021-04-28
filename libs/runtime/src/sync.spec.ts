@@ -6,6 +6,7 @@ import fetch from 'jest-fetch-mock';
 import Automerge from 'automerge';
 import { Subscription } from 'rxjs';
 import assert from 'assert';
+import { Editor, createEditor } from 'slate';
 import { PadEditor } from './pad-editor';
 
 const REPLICA_COUNT = 3;
@@ -19,6 +20,7 @@ describe('sync', () => {
   const padId = nanoid();
   const padContents: PadEditor[] = [];
   const padSubscriptions: Subscription[] = [];
+  const padEditors: Editor[] = [];
   let deciWebsocketServer = null;
 
   beforeAll(() => {
@@ -50,11 +52,10 @@ describe('sync', () => {
 
     const content = replica.workspace(workspaceId).pads.edit(padId);
     padContents.push(content);
-    padSubscriptions.push(
-      content.slateOps().subscribe((op) => {
-        console.log('pad #0 op:', op);
-      })
-    );
+
+    const editor = createEditor();
+    padEditors.push(editor);
+    padSubscriptions.push(wireEditor(editor, content));
   });
 
   it('tries to load pad on other replicas to no avail', async () => {
@@ -69,6 +70,10 @@ describe('sync', () => {
       );
 
       expect(content.isOnlyRemote()).toBe(true);
+
+      const editor = createEditor();
+      padEditors.push(editor);
+      padSubscriptions.push(wireEditor(editor, content));
     }
 
     const [, ...reps] = padContents;
@@ -271,6 +276,36 @@ function createDeciWebsocketServer(): DeciWebsocketServer {
     socketHandler,
     notify,
   };
+}
+
+function wireEditor(editor: Editor, content: PadEditor) {
+  const sub = content.slateOps().subscribe((ops) => {
+    Editor.withoutNormalizing(editor, () => {
+      for (const op of ops) {
+        editor.apply(op);
+      }
+    });
+  });
+
+  if (content.isOnlyRemote()) {
+    content.getValueEventually().then((value) => {
+      editor.children = value;
+    });
+  } else {
+    editor.children = content.getValue();
+  }
+
+  editor.onChange = () => {
+    const ops = editor.operations;
+    if (ops && ops.length) {
+      for (const op of ops) {
+        console.log(op);
+      }
+      content.sendSlateOperations(ops);
+    }
+  };
+
+  return sub;
 }
 
 function randomSmallTimeout() {
