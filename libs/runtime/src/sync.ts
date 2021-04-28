@@ -2,7 +2,8 @@ import { Observable, Subscription } from 'rxjs';
 import { Doc } from 'automerge';
 import { SyncSubscriptionManager } from './sync-subscription-manager';
 
-const AVERAGE_RECONNECT_MS = Number(process.env.DECI_AVERAGE_RECONNECT_MS) || 10000;
+const AVERAGE_RECONNECT_MS =
+  Number(process.env.DECI_AVERAGE_RECONNECT_MS) || 10000;
 const fetchPrefix = process.env.DECI_API_URL || '';
 
 export class Sync<T> {
@@ -111,7 +112,6 @@ export class Sync<T> {
     ) {
       return;
     }
-    console.log('connecting (1)...');
     this.connecting = true;
     let token;
     try {
@@ -129,8 +129,6 @@ export class Sync<T> {
       return;
     }
 
-    console.log('connecting (2)...');
-
     this.connection = new WebSocket(
       process.env.NEXT_PUBLIC_DECI_WS_URL || 'ws://localhost:3333/ws',
       token
@@ -144,7 +142,6 @@ export class Sync<T> {
   }
 
   private onWebsocketOpen() {
-    console.log('connected');
     if (this.topics.size === 0 && this.connection !== null) {
       this.connection.close();
     } else {
@@ -155,7 +152,6 @@ export class Sync<T> {
   }
 
   private onWebsocketMessage(event: MessageEvent) {
-    console.log('websocket message:', event.data);
     const m = JSON.parse(event.data) as RemoteWebSocketOp;
     const { o: op, t: topic, c: changes = null } = m;
 

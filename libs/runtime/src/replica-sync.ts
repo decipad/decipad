@@ -4,7 +4,8 @@ import debounce from 'lodash.debounce';
 import { Runtime } from './runtime';
 import { fnQueue } from './utils/fn-queue';
 
-const AVERAGE_RETRY_INTERVAL_MS = Number(process.env.DECI_AVERAGE_RETRY_INTERVAL_MS) || 10000;
+const AVERAGE_RETRY_INTERVAL_MS =
+  Number(process.env.DECI_AVERAGE_RETRY_INTERVAL_MS) || 10000;
 
 const fetchPrefix = process.env.DECI_API_URL || '';
 
@@ -57,7 +58,8 @@ export class ReplicaSync<T> {
       }
     );
 
-    this.reduceEntropy();
+    this.fetch();
+    this.sendChanges();
   }
 
   private subscribe(): Promise<void> {
@@ -76,10 +78,12 @@ export class ReplicaSync<T> {
         (remoteOp: RemoteOp) => {
           switch (remoteOp.op) {
             case 'subscribed':
+              this.subscribed = true;
               resolve();
               break;
 
             case 'unsubscribed':
+              this.subscribed = false;
               if (this.remoteOpsSubscription !== null) {
                 this.remoteOpsSubscription.unsubscribe();
                 this.remoteOpsSubscription = null;
@@ -88,7 +92,7 @@ export class ReplicaSync<T> {
 
             case 'changed':
               if (remoteOp.changes === null) {
-                this.reduceEntropy();
+                this.fetch();
               } else if (remoteOp.changes.length > 0) {
                 this.queue
                   .push(() => this.integrateRemoteChanges(remoteOp.changes!))
@@ -100,7 +104,6 @@ export class ReplicaSync<T> {
           }
         }
       );
-      this.subscribed = true;
     });
   }
 
@@ -112,71 +115,51 @@ export class ReplicaSync<T> {
     this.subscribed = false;
   }
 
-  private reduceEntropy() {
-    this.queue.push(() => this._reduceEntropy())
+  private fetch() {
+    this.queue
+      .push(() => this._fetch())
+      .catch(() => {
+        setTimeout(() => this.fetch(), randomRetryTimeout());
+      });
   }
 
-  private async _reduceEntropy() {
-    if (this.stopped) {
-      return
-    }
-
+  private async _fetch() {
     try {
       await this.attemptFetchFromRemote();
-      await this.attemptSendChanges();
+      await this.attemptSendChanges(); // reconcile
     } catch (err) {
-      console.error(err);
-      try {
+      if (this.latest !== null) {
         await this.attemptSendChanges();
-      } catch (err) {
-        console.error('Error sending changes:', err);
-        // do nothing
-      } finally {
-        setTimeout(
-          () => this.reduceEntropy(),
-          randomRetryTimeout()
-        );
       }
+      throw err;
     }
   }
 
-  private sendChanges(retry = true) {
-    return this.queue.push(() => this._sendChanges(retry))
-  }
-
-  private async _sendChanges(retry: boolean) {
-    if (this.stopped) {
-      return
-    }
-
-    try {
-      await this.attemptSendChanges();
-      await this.attemptFetchFromRemote();
-    } catch (err) {
-      if (retry) {
-        setTimeout(
-          () => this.sendChanges(),
-          randomRetryTimeout()
-        );
-      }
+  private sendChanges() {
+    if (this.latest !== null) {
+      this.queue
+        .push(() => this.attemptSendChanges())
+        .catch(() => {
+          setTimeout(() => this.sendChanges(), randomRetryTimeout());
+        });
     }
   }
 
   private async attemptSendChanges() {
     if (this.stopped || this.latest === null) {
-      return;
+      throw new Error('nothing to send');
     }
-    console.log('SEND CHANGES', this.latest);
     if (this.lastFromRemote === null) {
-      return await this.attemptSendEverything();
+      await this.attemptSendEverything();
     } else {
       try {
-        return await this.attempSendOnlyChanges();
+        await this.attempSendOnlyChanges();
       } catch (err) {
         if (err instanceof RangeError) {
-          return await this.attemptSendEverything();
+          await this.attemptSendEverything();
+        } else {
+          throw err;
         }
-        throw err;
       }
     }
   }
@@ -201,7 +184,6 @@ export class ReplicaSync<T> {
 
       if (!response.ok) {
         const message = `Failed to send data to remote: ${await response.text()}`;
-        console.error(message);
         throw new Error(message);
       }
     }
@@ -211,7 +193,6 @@ export class ReplicaSync<T> {
 
   private async attemptSendEverything() {
     const latest = this.latest!;
-    this.latest = null;
     const response = await fetch(fetchPrefix + '/api' + this.topic, {
       method: 'PUT',
       body: Automerge.save(latest),
@@ -229,13 +210,9 @@ export class ReplicaSync<T> {
 
   async attemptFetchFromRemote() {
     if (this.stopped) {
-      return;
+      throw new Error('stopped');
     }
     const resp = await fetch(fetchPrefix + '/api' + this.topic);
-    if (resp.status === 404 && this.latest !== null) {
-      this.sendChanges();
-      return;
-    }
     if (!resp.ok) {
       throw new Error(
         'response was not ok: ' + resp.status + ': ' + (await resp.text())
@@ -244,12 +221,10 @@ export class ReplicaSync<T> {
     const doc = await resp.text();
     if (doc.length > 0) {
       const remoteDoc = Automerge.load(doc) as Doc<{ value: T }>;
-      if (this.lastFromRemote !== null) {
-        this.lastFromRemote = Automerge.merge(this.lastFromRemote, remoteDoc);
-      } else {
-        this.lastFromRemote = remoteDoc;
+      this.lastFromRemote = remoteDoc;
+      if (this.latest === null) {
+        this.latest = remoteDoc;
       }
-
       this.remoteDoc.next(remoteDoc);
     }
   }
@@ -277,7 +252,10 @@ export class ReplicaSync<T> {
     this.remoteChanges.complete();
     this.remoteDoc.complete();
     this.debouncedSendChanges.cancel();
-    this.sendChanges(false)
+    this.attemptSendChanges()
+      .catch(() => {
+        // ignore
+      })
       .finally(() => {
         this.stopped = true;
         this.lastFromRemote = null;
