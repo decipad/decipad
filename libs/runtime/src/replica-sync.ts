@@ -97,15 +97,11 @@ export class ReplicaSync<T> {
               break;
 
             case 'changed':
-              if (remoteOp.changes === null) {
-                this.fetch();
-              } else if (remoteOp.changes.length > 0) {
-                this.queue
-                  .push(() => this.integrateRemoteChanges(remoteOp.changes!))
-                  .catch((err) => {
-                    console.error(err);
-                  });
-              }
+              this.queue
+                .push(() => this.integrateRemoteChanges(remoteOp.changes!))
+                .catch((err) => {
+                  console.error(err);
+                });
           }
         }
       );

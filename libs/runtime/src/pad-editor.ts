@@ -69,11 +69,7 @@ class PadEditor {
     this.changesSubscription = this.replica.remoteChanges.subscribe(
       ({ diffs, doc, before }) => {
         const ops = toSlateOps(diffs, doc, before).map(remoteOp);
-        this.queue
-          .push(() => this.applySlateOps(ops))
-          .catch((err) => {
-            console.error(err);
-          });
+        this.queue.push(() => this.applySlateOps(ops));
       }
     );
   }

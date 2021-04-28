@@ -97,13 +97,10 @@ function createReplica<T>(
         .push(async () => {
           await self.beforeRemoteChanges();
           const oldDoc = getDoc();
-          if (oldDoc === null) {
-            throw new Error('Could not get doc from local storage');
-          }
-          doc = Automerge.applyChanges(oldDoc, changes);
+          doc = Automerge.applyChanges(oldDoc!, changes);
 
-          const diffs = Automerge.diff(oldDoc, doc);
-          remoteChanges.next({ before: oldDoc, doc, diffs });
+          const diffs = Automerge.diff(oldDoc!, doc);
+          remoteChanges.next({ before: oldDoc!, doc, diffs });
           observable.next({
             loading: false,
             error: null,
