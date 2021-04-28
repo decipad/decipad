@@ -14,6 +14,9 @@ import { fnQueue } from './utils/fn-queue';
 import { observeSubscriberCount } from './utils/observe-subscriber-count';
 import { uri } from './utils/uri';
 
+const DEBOUNCE_PROCESS_SLATE_OPS =
+  Number(process.env.DECI_DEBOUNCE_PROCESS_SLATE_OPS) || 500;
+
 class PadEditor {
   private slateOpQueue: SlateOperation[] = [];
   private replica: Replica<SyncPadDoc>;
@@ -31,7 +34,10 @@ class PadEditor {
 
   constructor(public padId: Id, runtime: Runtime, createIfAbsent: boolean) {
     this.processSlateOps = this.processSlateOps.bind(this);
-    this.debouncedProcessSlateOps = debounce(this.processSlateOps, 500);
+    this.debouncedProcessSlateOps = debounce(
+      this.processSlateOps,
+      DEBOUNCE_PROCESS_SLATE_OPS
+    );
 
     const defaultInitialValue = toSync([
       {
@@ -163,8 +169,10 @@ class PadEditor {
             .type as SupportedSlateOpTypes
         );
 
-        applyOp(doc as SyncPadValue, op);
-        applied = true;
+        if (applyOp) {
+          applyOp(doc as SyncPadValue, op);
+          applied = true;
+        }
       }
     });
     if (applied) {

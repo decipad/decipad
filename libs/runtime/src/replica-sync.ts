@@ -4,8 +4,10 @@ import debounce from 'lodash.debounce';
 import { Runtime } from './runtime';
 import { fnQueue } from './utils/fn-queue';
 
-const AVERAGE_RETRY_INTERVAL_MS =
-  Number(process.env.DECI_AVERAGE_RETRY_INTERVAL_MS) || 10000;
+const MAX_RETRY_INTERVAL_MS =
+  Number(process.env.DECI_MAX_RETRY_INTERVAL_MS) || 10000;
+const SEND_CHANGES_DEBOUNCE_MS =
+  Number(process.env.DECI_SEND_CHANGES_DEBOUNCE_MS) || 3000;
 
 const fetchPrefix = process.env.DECI_API_URL || '';
 
@@ -23,6 +25,7 @@ export class ReplicaSync<T> {
   private queue = fnQueue();
   private stopped = false;
   private lastFromRemote: Doc<{ value: T }> | null = null;
+  private lastSentChangeCount = Infinity;
 
   constructor(
     private topic: string,
@@ -31,7 +34,10 @@ export class ReplicaSync<T> {
     private subscriptionCountObservable: Observable<number>
   ) {
     this.sendChanges = this.sendChanges.bind(this);
-    this.debouncedSendChanges = debounce(this.sendChanges, 3000);
+    this.debouncedSendChanges = debounce(
+      this.sendChanges,
+      SEND_CHANGES_DEBOUNCE_MS
+    );
 
     this.subscriptionCountSubscription = this.subscriptionCountObservable.subscribe(
       (observerCount) => {
@@ -137,11 +143,21 @@ export class ReplicaSync<T> {
   private sendChanges() {
     if (this.latest !== null) {
       this.queue
-        .push(() => this.attemptSendChanges())
+        .push(async () => {
+          await this.attemptSendChanges();
+          await this.reconcile();
+        })
         .catch(() => {
           setTimeout(() => this.sendChanges(), randomRetryTimeout());
         });
     }
+  }
+
+  private async reconcile() {
+    do {
+      await this.attemptFetchFromRemote();
+      await this.attemptSendChanges();
+    } while (this.lastSentChangeCount > 0);
   }
 
   private async attemptSendChanges() {
@@ -154,11 +170,7 @@ export class ReplicaSync<T> {
       try {
         await this.attempSendOnlyChanges();
       } catch (err) {
-        if (err instanceof RangeError) {
-          await this.attemptSendEverything();
-        } else {
-          throw err;
-        }
+        await this.attemptSendEverything();
       }
     }
   }
@@ -182,11 +194,13 @@ export class ReplicaSync<T> {
       );
 
       if (!response.ok) {
-        const message = `Failed to send data to remote: ${await response.text()}`;
+        const message = `Failed to send data to remote: ${
+          response.status
+        } - ${await response.text()}`;
         throw new Error(message);
       }
     }
-
+    this.lastSentChangeCount = changes.length;
     this.lastFromRemote = Automerge.applyChanges(lastRemote, changes);
   }
 
@@ -229,13 +243,15 @@ export class ReplicaSync<T> {
   }
 
   async integrateRemoteChanges(changes: Change[]) {
-    if (this.lastFromRemote !== null) {
-      this.lastFromRemote = Automerge.applyChanges(
-        this.lastFromRemote,
-        changes
-      );
+    if (changes.length > 0) {
+      if (this.lastFromRemote !== null) {
+        this.lastFromRemote = Automerge.applyChanges(
+          this.lastFromRemote,
+          changes
+        );
+      }
+      this.remoteChanges.next(changes);
     }
-    this.remoteChanges.next(changes);
   }
 
   stop() {
@@ -263,5 +279,5 @@ export class ReplicaSync<T> {
 }
 
 function randomRetryTimeout() {
-  return Math.ceil(Math.random() * AVERAGE_RETRY_INTERVAL_MS);
+  return Math.ceil(Math.random() * MAX_RETRY_INTERVAL_MS);
 }

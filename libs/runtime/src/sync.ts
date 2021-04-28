@@ -2,8 +2,7 @@ import { Observable, Subscription } from 'rxjs';
 import { Doc } from 'automerge';
 import { SyncSubscriptionManager } from './sync-subscription-manager';
 
-const AVERAGE_RECONNECT_MS =
-  Number(process.env.DECI_AVERAGE_RECONNECT_MS) || 10000;
+const MAX_RECONNECT_MS = Number(process.env.DECI_MAX_RECONNECT_MS) || 10000;
 const fetchPrefix = process.env.DECI_API_URL || '';
 
 export class Sync<T> {
@@ -182,7 +181,7 @@ export class Sync<T> {
 }
 
 function randomReconnectTimeout() {
-  return Math.ceil(Math.random() * AVERAGE_RECONNECT_MS);
+  return Math.ceil(Math.random() * MAX_RECONNECT_MS);
 }
 
 async function getAuthToken(): Promise<string> {

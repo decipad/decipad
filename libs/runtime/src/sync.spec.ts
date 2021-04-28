@@ -6,11 +6,42 @@ import fetch from 'jest-fetch-mock';
 import Automerge from 'automerge';
 import { Subscription } from 'rxjs';
 import assert from 'assert';
-import { Editor, createEditor } from 'slate';
+import { Editor, createEditor, Operation, Node } from 'slate';
 import { PadEditor } from './pad-editor';
 
+let CHARS = [
+  'a',
+  'b',
+  'c',
+  'd',
+  'e',
+  'f',
+  'g',
+  'h',
+  'i',
+  'j',
+  'k',
+  'l',
+  'm',
+  'n',
+  'o',
+  'p',
+  'q',
+  'r',
+  's',
+  't',
+  'u',
+  'v',
+  'x',
+  'y',
+  'z',
+  ' ',
+];
+CHARS = CHARS.concat(CHARS.map((c) => c.toUpperCase()));
+
 const REPLICA_COUNT = 3;
-const AVERAGE_SMALL_TIMEOUT = 200;
+const MAX_SMALL_TIMEOUT = 250;
+const MAX_TINY_TIMEOUT = 50;
 const fetchPrefix = process.env.DECI_API_URL + '/api';
 
 describe('sync', () => {
@@ -63,12 +94,6 @@ describe('sync', () => {
       const content = replicas[i].workspace(workspaceId).pads.edit(padId);
       padContents.push(content);
 
-      padSubscriptions.push(
-        content.slateOps().subscribe((op) => {
-          console.log(`pad #${i} slate op:`, op);
-        })
-      );
-
       expect(content.isOnlyRemote()).toBe(true);
 
       const editor = createEditor();
@@ -111,6 +136,29 @@ describe('sync', () => {
       }
     }
   }, 10000);
+
+  it('makes random changes to the editors', async () => {
+    await randomChangesToEditors(padEditors, 100);
+  }, 60000);
+
+  it('waits a bit', async () => {
+    await timeout(20000);
+  }, 21000);
+
+  it('all converged', () => {
+    for (const editor1 of padEditors) {
+      for (const editor2 of padEditors) {
+        if (editor1 === editor2) {
+          continue;
+        }
+        expect(editor1.children).toMatchObject(editor2.children);
+      }
+
+      for (const content of padContents) {
+        expect(content.getValue()).toMatchObject(editor1.children);
+      }
+    }
+  });
 
   afterAll(() => {
     for (const sub of padSubscriptions) {
@@ -158,7 +206,10 @@ function apiServer(deciWebsocketServer: DeciWebsocketServer) {
   };
 
   async function changes(req: Request) {
-    const key = req.url.substring(fetchPrefix.length);
+    const key = req.url.substring(
+      fetchPrefix.length,
+      req.url.length - '/changes'.length
+    );
     if (store.has(key)) {
       const before = Automerge.load(store.get(key)!);
       const changes = await req.json();
@@ -168,7 +219,10 @@ function apiServer(deciWebsocketServer: DeciWebsocketServer) {
 
       // websocket notify subscribers
       if (changes.length > 0) {
-        deciWebsocketServer.notify(key, JSON.stringify(changes));
+        deciWebsocketServer.notify(
+          key,
+          JSON.stringify({ o: 'c', t: key, c: changes })
+        );
       }
 
       return {
@@ -194,7 +248,10 @@ function apiServer(deciWebsocketServer: DeciWebsocketServer) {
     // websocket notify subscribers
     const changes = Automerge.getChanges(before, after);
     if (changes.length > 0) {
-      deciWebsocketServer.notify(key, JSON.stringify(changes));
+      deciWebsocketServer.notify(
+        key,
+        JSON.stringify({ o: 'c', t: key, c: changes })
+      );
     }
 
     return {
@@ -298,9 +355,6 @@ function wireEditor(editor: Editor, content: PadEditor) {
   editor.onChange = () => {
     const ops = editor.operations;
     if (ops && ops.length) {
-      for (const op of ops) {
-        console.log(op);
-      }
       content.sendSlateOperations(ops);
     }
   };
@@ -308,8 +362,111 @@ function wireEditor(editor: Editor, content: PadEditor) {
   return sub;
 }
 
+async function randomChangesToEditors(editors: Editor[], changeCount: number) {
+  await Promise.all(
+    editors.map((editor) => randomChangesToEditor(editor, changeCount))
+  );
+}
+
+async function randomChangesToEditor(editor: Editor, changeCount: number) {
+  for (let i = 0; i < changeCount; i++) {
+    await randomTinyTimeout();
+    const ops = randomChangeToEditor(editor);
+    Editor.withoutNormalizing(editor, () => {
+      for (const op of ops) {
+        editor.apply(op);
+      }
+    });
+  }
+}
+
+function randomChangeToEditor(editor: Editor): Operation[] {
+  const candidates = editor.children[0].children as Node[];
+  const candidateIndex = pickRandomIndex(candidates);
+  const candidate = candidates[candidateIndex] as Node;
+  const text = ((candidate.children as Node[])[0] as Node).text as string;
+
+  if (text.length < 6) {
+    return randomInsert(candidateIndex, text);
+  }
+
+  // TODO: random merge
+  const candidateOp = pickRandom([randomInsert, randomRemove, randomSplit]);
+
+  return candidateOp(candidateIndex, text, candidate);
+}
+
+function randomInsert(index: number, text: string): Operation[] {
+  const ops: Operation[] = [];
+  const pos = pickRandomIndex(text);
+  ops.push({
+    type: 'insert_text',
+    path: [0, index, 0],
+    offset: pos,
+    text: randomChar(),
+  });
+
+  return ops;
+}
+
+function randomRemove(index: number, text: string): Operation[] {
+  const ops: Operation[] = [];
+  const pos = pickRandomIndex(text);
+  ops.push({
+    type: 'remove_text',
+    path: [0, index, 0],
+    offset: pos,
+    text: text[pos],
+  });
+
+  return ops;
+}
+
+function randomSplit(index: number, text: string, node: Node): Operation[] {
+  const ops: Operation[] = [];
+  const pos = pickRandomIndex(text);
+  const { children, ...props } = node;
+
+  ops.push({
+    type: 'split_node',
+    path: [0, index, 0],
+    position: pos,
+    properties: {},
+  });
+
+  ops.push({
+    type: 'split_node',
+    path: [0, index],
+    position: 1,
+    properties: {
+      ...props,
+      id: nanoid(),
+    },
+  });
+
+  return ops;
+}
+
 function randomSmallTimeout() {
-  return timeout(Math.floor(Math.random() * AVERAGE_SMALL_TIMEOUT));
+  return timeout(Math.floor(Math.random() * MAX_SMALL_TIMEOUT));
+}
+
+function randomTinyTimeout() {
+  return timeout(Math.floor(Math.random() * MAX_TINY_TIMEOUT));
+}
+
+function randomChar(): string {
+  const charIndex = Math.floor(Math.random() * CHARS.length);
+  return CHARS[charIndex];
+}
+
+function pickRandom(arr: Array<any>): any {
+  const index = pickRandomIndex(arr);
+  return arr[index];
+}
+
+function pickRandomIndex(arr: Array<any> | string): number {
+  return Math.floor(Math.random() * arr.length);
 }
 
 interface DeciWebsocketServer {
