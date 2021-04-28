@@ -109,7 +109,7 @@ export const DeciEditor = ({
         <EditablePlugins
           autoFocus={true}
           style={{ height: '100%' }}
-          plugins={[] /*plugins*/}
+          plugins={plugins}
           renderElement={[renderElement]}
           renderLeaf={[renderLeaf]}
           onKeyDown={[onKeyDownDashCommands, onKeyDownMention]}
