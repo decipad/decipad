@@ -2,20 +2,27 @@
   "compileOnSave": false,
   "compilerOptions": {
     "rootDir": ".",
+    "outDir": "./dist/out-tsc",
     "sourceMap": true,
-    "declaration": false,
+    "declaration": true,
     "moduleResolution": "node",
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
+    "resolveJsonModule": true,
+    "noImplicitThis": true,
     "importHelpers": true,
     "target": "es2015",
     "module": "esnext",
-    "lib": ["es2017", "dom"],
+    "lib": ["es2017", "es2019", "dom"],
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
     "allowSyntheticDefaultImports": true,
+    "noFallthroughCasesInSwitch": true,
     "composite": true,
+    "allowJs": true,
+    "esModuleInterop": true,
+    "jsx": "react",
     "paths": {
       "@decipad/runtime": ["libs/runtime/src/index.ts"],
       "@decipad/language": ["libs/language/src/index.ts"],
@@ -24,5 +31,6 @@
       "@decipad/kafka-lite": ["libs/kafka-lite/src/index.ts"]
     }
   },
+  "types": ["node", "browser", "jest"],
   "exclude": ["node_modules", "tmp", "dist"]
 }

@@ -1,17 +1,8 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "../../tsconfig.strictbase.json",
   "compilerOptions": {
-    "jsx": "preserve",
-    "allowJs": true,
-    "esModuleInterop": true,
-    "allowSyntheticDefaultImports": true,
-    "types": ["node", "jest"],
-    "strict": false,
-    "forceConsistentCasingInFileNames": true,
-    "noEmit": true,
-    "resolveJsonModule": true,
-    "isolatedModules": true
+    "jsx": "preserve"
   },
-  "include": ["src/**/*.js"],
-  "exclude": ["node_modules"]
+  "include": ["**/*.js", "**/*.ts"],
+  "references": [{ "path": "../../libs/kafka-lite" }]
 }

@@ -1,13 +1,7 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "../../tsconfig.strictbase.json",
   "compilerOptions": {
-    "declaration": true
+    "types": ["cypress", "node"]
   },
-  "files": [],
-  "include": [],
-  "references": [
-    {
-      "path": "./tsconfig.e2e.json"
-    }
-  ]
+  "include": ["**/*.ts", "**/*.js"]
 }

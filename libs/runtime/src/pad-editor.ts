@@ -172,7 +172,6 @@ class PadEditor {
       }
     });
     if (applied) {
-      // console.log(JSON.stringify(this.replica.getValue(), null, '\t'))
       this.replica.flush();
       this.computer.reset();
     }
