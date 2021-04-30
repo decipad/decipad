@@ -21,36 +21,30 @@ jobs:
         with:
           node-version: 14
 
-      - name: Find PR
-        id: findpr
-        uses: 8BitJonny/gh-get-current-pr@1.0.1
+      - name: Install
+        run: npm ci
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v1
         with:
-          github-token: ${{github.token}}
-          sha: ${{github.sha}}
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: eu-west-2
 
-      - run: echo "Your PR is ${prNumber} and its JSON is ${prJSON}"
+      - name: Deploy
         env:
-          prNumber: ${{ github.event.pull_request.number }}
-          prJSON: ${{ steps.findpr.outputs.pr }}
+          PR: ${{ github.event.pull_request.number }}
+        run: "npm run deploy:pr -- pr$PR"
 
-      # - name: Install
-      #   run: npm ci
+      - name: Commit Cloudformation
+        uses: EndBug/add-and-commit@v7
+        with:
+          add: 'apps/backend/sam.*'
+          message: 'new cloudformation after deploy'
 
-      # - name: Configure AWS credentials
-      #   uses: aws-actions/configure-aws-credentials@v1
-      #   with:
-      #     aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-      #     aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-      #     aws-region: eu-west-2
-
-      # - name: Deploy
-      #   env:
-      #     PR: ${{ steps.findPr.outputs.number }}
-      #   run: "npm run deploy:pr -- pr$PR"
-
-      # - name: Commit Cloudformation
-      #   uses: EndBug/add-and-commit@v7
-      #   with:
-      #     add: 'apps/backend/sam.*'
-      #     message: 'new cloudformation after deploy'
-
+      - name: Notify
+        uses: nobrayner/discord-webhook@v1
+        with:
+          github-token: ${{ github.token }}
+          discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
+          title: 'Deployment of PR ${github.event.pull_request.number} : {{STATUS}}'
