@@ -23,10 +23,10 @@ jobs:
 
       - name: Find PR
         uses: jwalton/gh-find-current-pr@v1
-        id: findPr
+        id: findpr
 
       - name: Print PR
-        run: echo "Your PR is ${{steps.findPr.outputs.number}}"
+        run: echo "Your PR is ${{steps.findpr.outputs.number}}"
 
       # - name: Install
       #   run: npm ci
