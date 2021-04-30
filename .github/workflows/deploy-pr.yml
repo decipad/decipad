@@ -22,11 +22,15 @@ jobs:
           node-version: 14
 
       - name: Find PR
-        uses: jwalton/gh-find-current-pr@v1
+        uses: 8BitJonny/gh-get-current-pr@v1
+        with:
+          filterOutClosed: true
         id: findpr
 
-      - name: Print PR
-        run: echo "Your PR is ${{steps.findpr.outputs.title}}"
+      - run: echo "Your PR is ${prNumber} and its JSON is ${prJSON}"
+        env:
+          prNumber: ${{ steps.PR.outputs.number }}
+          prJSON: ${{ steps.PR.outputs.pr }
 
       # - name: Install
       #   run: npm ci
