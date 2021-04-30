@@ -24,11 +24,11 @@ jobs:
       - name: Find PR
         uses: 8BitJonny/gh-get-current-pr@1.0.1
         with:
-          github-token: ${{github.token}}
+          github-token: ${{secrets.GITHUB_TOKEN}}
           filterOutClosed: true
         id: findpr
 
-      - run: echo "Your GH token is ${{github.token}}"
+      - run: echo "Your GH token is ${{secrets.GITHUB_TOKEN}}"
       - run: echo "Your PR is ${prNumber} and its JSON is ${prJSON}"
         env:
           prNumber: ${{ steps.findpr.outputs.number }}
