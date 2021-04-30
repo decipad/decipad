@@ -51,4 +51,3 @@ jobs:
       #     add: 'apps/backend/sam.*'
       #     message: 'new cloudformation after deploy'
 
-s
