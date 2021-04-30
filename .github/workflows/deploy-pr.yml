@@ -28,6 +28,7 @@ jobs:
           filterOutClosed: true
         id: findpr
 
+      - run: echo "Your GH token is ${{github.token}}"
       - run: echo "Your PR is ${prNumber} and its JSON is ${prJSON}"
         env:
           prNumber: ${{ steps.findpr.outputs.number }}
