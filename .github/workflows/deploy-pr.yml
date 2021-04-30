@@ -26,7 +26,7 @@ jobs:
         id: findpr
 
       - name: Print PR
-        run: echo "Your PR is ${{steps.findpr.outputs.number}}"
+        run: echo "Your PR is ${{steps.findpr.outputs}}"
 
       # - name: Install
       #   run: npm ci
