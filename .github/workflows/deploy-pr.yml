@@ -26,6 +26,8 @@ jobs:
         id: findPr
 
       - name: Print PR
+        needs: # make sure the notification is sent AFTER the jobs you want included have completed
+          - findPr
         run: echo "Your PR is ${{steps.findPr.outputs.number}}"
 
       # - name: Install
