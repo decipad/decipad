@@ -30,8 +30,8 @@ jobs:
 
       - run: echo "Your PR is ${prNumber} and its JSON is ${prJSON}"
         env:
-          prNumber: ${{ steps.PR.outputs.number }}
-          prJSON: ${{ steps.PR.outputs.pr }}
+          prNumber: ${{ steps.findpr.outputs.number }}
+          prJSON: ${{ steps.findpr.outputs.pr }}
 
       # - name: Install
       #   run: npm ci
