@@ -24,7 +24,8 @@ jobs:
       - name: Find PR
         uses: 8BitJonny/gh-get-current-pr@1.0.1
         with:
-          github-token: ABC
+          github-token: ${{github.token}}
+          sha: ${{github.sha}}
         id: findpr
 
       - run: echo "Your PR is ${prNumber} and its JSON is ${prJSON}"
