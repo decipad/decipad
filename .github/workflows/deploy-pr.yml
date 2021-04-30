@@ -45,7 +45,7 @@ jobs:
           key: nx-node-modules-cache-${{ hashFiles('package-lock.json') }}
           restore-keys: |
             nx-node-modules-cache-
-s
+
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v1
         with:
