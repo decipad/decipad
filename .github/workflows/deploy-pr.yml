@@ -39,6 +39,7 @@ jobs:
       - name: Commit Cloudformation
         uses: EndBug/add-and-commit@v7
         with:
+          branch: ${{ github.event.pull_request.head.ref }}
           add: 'apps/backend/sam.*'
           message: 'new cloudformation after deploy'
 
