@@ -1,11 +1,14 @@
 name: Deploy PR
 
 on:
-  workflow_run:
-    workflows: ["Run Tests"]
-    branches-ignore: [main]
-    types:
-      - completed
+  pull_request:
+    branches: [ main ]
+
+#  workflow_run:
+#    workflows: ["Run Tests"]
+#    branches-ignore: [main]
+#    types:
+#      - completed
 
 jobs:
   deploy:
