@@ -26,9 +26,7 @@ jobs:
         id: findPr
 
       - name: Print PR
-        run: echo "Your PR is $PR"
-        env:
-          PR: ${{JSON.stringify(steps.findPr.outputs)}}
+        run: echo "Your PR is ${{steps.findPr.outputs.number}}"
 
       # - name: Install
       #   run: npm ci
