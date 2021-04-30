@@ -25,7 +25,6 @@ jobs:
         uses: 8BitJonny/gh-get-current-pr@1.0.1
         with:
           github-token: ${{secrets.GITHUB_TOKEN}}
-          filterOutClosed: true
         id: findpr
 
       - run: echo "Your GH token is ${{secrets.GITHUB_TOKEN}}"
