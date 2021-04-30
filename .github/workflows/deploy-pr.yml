@@ -22,7 +22,7 @@ jobs:
           node-version: 14
 
       - name: Find PR
-        uses: 8BitJonny/gh-get-current-pr@v1.0.1
+        uses: 8BitJonny/gh-get-current-pr@1.0.1
         with:
           filterOutClosed: true
         id: findpr
