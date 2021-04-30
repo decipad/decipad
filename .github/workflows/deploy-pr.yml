@@ -27,7 +27,6 @@ jobs:
           github-token: ${{secrets.GITHUB_TOKEN}}
         id: findpr
 
-      - run: echo "Your GH token is ${{secrets.GITHUB_TOKEN}}"
       - run: echo "Your PR is ${prNumber} and its JSON is ${prJSON}"
         env:
           prNumber: ${{ steps.findpr.outputs.number }}
