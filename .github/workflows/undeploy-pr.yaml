@@ -12,7 +12,7 @@ on:
 #      - completed
 
 jobs:
-  deploy:
+  undeploy:
 #    if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
@@ -32,10 +32,10 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: eu-west-2
 
-      - name: Uneploy
+      - name: Undeploy
         env:
           PR: ${{ github.event.pull_request.number }}
-        run: "npm run undeploy:pr -- pr$PR"
+        run: "npm run undeploy:pr -- pr$PR --name decipad-backend"
 
       - name: Commit Cloudformation
         uses: EndBug/add-and-commit@v7
@@ -49,4 +49,4 @@ jobs:
         with:
           github-token: ${{ github.token }}
           discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
-          title: 'Removal of PR ${github.event.pull_request.number} deployment : {{STATUS}}'
+          title: 'Removal of PR ${{github.event.pull_request.number}} deployment : {{STATUS}}'

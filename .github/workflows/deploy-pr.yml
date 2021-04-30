@@ -69,4 +69,4 @@ jobs:
         with:
           github-token: ${{ github.token }}
           discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
-          title: 'Deployment of PR ${github.event.pull_request.number} : {{STATUS}}'
+          title: 'Deployment of PR ${{github.event.pull_request.number}} : {{STATUS}}'
