@@ -1,7 +1,27 @@
 const arc = require('@architect/functions');
 const Automerge = require('automerge');
+const auth = require('./auth');
 
-module.exports = async function put(id, body) {
+module.exports = async function put(id, event, { NextAuthJWT }) {
+  if (typeof NextAuthJWT.encode !== 'function') {
+    NextAuthJWT = NextAuthJWT.default;
+  }
+
+  const { user } = await auth(event, { NextAuthJWT });
+  if (!user) {
+    return {
+      status: 403,
+      body: 'Forbidden',
+    };
+  }
+
+  let body;
+  if (event.isBase64Encoded) {
+    body = Buffer.from(event.body, 'base64').toString();
+  } else {
+    body = event.body;
+  }
+
   const tables = await arc.tables();
   let doc = await tables.syncdoc.get({ id });
   let needsCreate = false;
