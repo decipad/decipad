@@ -2,9 +2,6 @@
 decipad-backend
 
 @http
-post /test
-get /test/:id
-
 get /graphql
 post /graphql
 
@@ -42,9 +39,6 @@ put /api/pads/:padid/content/changes
 @ws
 
 @tables
-test
-  key *String
-  value String
 
 users
   id *String

@@ -1,7 +1,7 @@
 const baseUrl = require('./base-url');
 
-module.exports = async function callSimple(url, options) {
-  const response = await fetch(baseUrl + url, options);
+async function callSimple(url, options) {
+  const response = await fetch(baseUrl() + url, options);
   if (!response.ok) {
     throw new Error(
       'response was not ok: ' + response.status + ' : ' + response.body
@@ -9,4 +9,23 @@ module.exports = async function callSimple(url, options) {
   }
 
   return response;
+}
+
+module.exports = callSimple;
+
+module.exports.withAuth = ({ token }) => {
+  return (url, options = {}) => {
+    let headers = options.headers;
+    if (!headers) {
+      options.headers = headers = {};
+    }
+    let cookies = headers.Cookie || '';
+    if (cookies.length > 0) {
+      cookies += '; ';
+    }
+    headers.Cookie = `${cookies}next-auth.session-token=${token}`;
+    options.credentials = 'same-origin';
+
+    return callSimple(url, options);
+  };
 };

@@ -75,7 +75,9 @@
     "eslint-plugin-jsx-a11y": "6.4.1",
     "eslint-plugin-react": "7.21.5",
     "eslint-plugin-react-hooks": "4.2.0",
+    "get-port": "^5.1.1",
     "husky": "^4.3.8",
+    "isomorphic-fetch": "^3.0.0",
     "jest": "26.2.2",
     "jest-fetch-mock": "^3.0.3",
     "lint-staged": "^10.5.4",
@@ -86,8 +88,7 @@
     "tiny-json-http": "^7.3.0",
     "ts-jest": "26.4.0",
     "ts-node": "~9.1.1",
-    "typescript": "~4.0.3",
-    "whatwg-fetch": "^3.6.2"
+    "typescript": "~4.0.3"
   },
   "husky": {
     "hooks": {

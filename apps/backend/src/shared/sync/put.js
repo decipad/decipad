@@ -8,6 +8,7 @@ module.exports = async function put(id, event, { NextAuthJWT }) {
   }
 
   const { user } = await auth(event, { NextAuthJWT });
+
   if (!user) {
     return {
       status: 403,

@@ -3,10 +3,12 @@
 /* eslint-env jest */
 
 const test = require('./utils/test-with-sandbox');
-const call = require('./utils/call-simple');
+const Call = require('./utils/call-simple');
+const auth = require('./utils/auth');
 const Automerge = require('automerge');
 
 test('/api/workspaces', () => {
+  let call;
   let workspace = {
     value: {
       id: 'workspaceid1',
@@ -15,6 +17,10 @@ test('/api/workspaces', () => {
     },
   };
   let doc = Automerge.from(workspace, 'agent id 1');
+
+  beforeAll(async () => {
+    call = Call.withAuth(await auth());
+  });
 
   it('PUT /api/workspaces/:id', () => {
     return call('/api/workspaces/workspaceid1', {

@@ -5,6 +5,7 @@
 const sandbox = require('@architect/sandbox');
 const path = require('path');
 const rimraf = require('rimraf');
+const getPort = require('get-port');
 
 function testWithSandbox(description, fn) {
   return describe(description, () => {
@@ -18,7 +19,13 @@ function testWithSandbox(description, fn) {
     });
 
     beforeAll(async () => {
-      await sandbox.start({ quiet: true });
+      process.env.PORT = await getPort();
+      process.env.ARC_EVENTS_PORT = await getPort();
+      process.env.ARC_TABLES_PORT = await getPort();
+
+      await sandbox.start({
+        quiet: true,
+      });
     });
 
     afterAll(async () => {
@@ -31,6 +38,10 @@ function testWithSandbox(description, fn) {
 
     afterAll(() => {
       process.chdir(beforeWorkingDir);
+    });
+
+    afterAll((done) => {
+      setTimeout(done, 4000);
     });
 
     fn();
