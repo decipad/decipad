@@ -23,4 +23,4 @@ async function auth() {
   return { token: encodedToken };
 }
 
-module.exports = auth;
+export default auth;

@@ -1,7 +1,7 @@
 'use strict';
 
-const tiny = require('tiny-json-http');
-const baseUrl = require('./base-url');
+import tiny from 'tiny-json-http';
+import baseUrl from './base-url';
 
 function get(url, options = {}) {
   const opts = Object.assign({}, options, {
@@ -40,4 +40,4 @@ const callSandbox = {
   post,
 };
 
-module.exports = callSandbox;
+export default callSandbox;

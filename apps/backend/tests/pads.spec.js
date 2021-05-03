@@ -2,10 +2,10 @@
 
 /* eslint-env jest */
 
-const test = require('./utils/test-with-sandbox');
-const Call = require('./utils/call-simple');
-const auth = require('./utils/auth');
-const Automerge = require('automerge');
+import test from './utils/test-with-sandbox';
+import { withAuth } from './utils/call-simple';
+import auth from './utils/auth';
+import Automerge from 'automerge';
 
 test('/api/pads', () => {
   let call;
@@ -20,7 +20,7 @@ test('/api/pads', () => {
   let doc = Automerge.from(pad, 'agent id 1');
 
   beforeAll(async () => {
-    call = Call.withAuth(await auth());
+    call = withAuth(await auth());
   });
 
   it('PUT /api/pads/:id', () => {

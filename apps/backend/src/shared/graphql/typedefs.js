@@ -1,5 +1,4 @@
 module.exports = ({ gql }) => gql`
-
   type User {
     id: ID!
     name: String
@@ -8,14 +7,14 @@ module.exports = ({ gql }) => gql`
   }
 
   enum PermissionType {
-    READ,
-    WRITE,
+    READ
+    WRITE
     ADMIN
   }
 
   type Permission {
     id: ID!
-    resource String!
+    resource: String!
     user: User!
     type: PermissionType!
   }
@@ -32,7 +31,6 @@ module.exports = ({ gql }) => gql`
   }
 
   input TeamInput {
-    id: ID!
     name: String!
   }
 

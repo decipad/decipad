@@ -4,12 +4,24 @@ const arc = require('@architect/functions');
 const { parse: parseCookie } = require('simple-cookie');
 const jwtConf = require('../auth/jwt');
 
-const TOKEN_COOKIE_NAME = 'next-auth.session-token';
+const TOKEN_COOKIE_NAMES = [
+  'next-auth.session-token',
+  '__Secure-next-auth.session-token',
+];
 
 const context = ({ NextAuthJWT }) => async ({ event, context }) => {
   const { decode: decodeJWT } = NextAuthJWT;
   const cookies = parseCookies(event.cookies);
-  const token = cookies[TOKEN_COOKIE_NAME];
+  let token =
+    cookies[TOKEN_COOKIE_NAMES[0]] ||
+    cookies[TOKEN_COOKIE_NAMES[1]] ||
+    event.headers.authorization ||
+    event.headers.Authorization;
+
+  if (token.startsWith('Bearer ')) {
+    token = token.substring('Bearer '.length);
+  }
+
   let user = null;
   if (token) {
     try {

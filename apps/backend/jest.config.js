@@ -4,6 +4,7 @@ module.exports = {
   testURL: 'http://localhost:3333',
   setupFiles: ['./jest.setup.js'],
   coveragePathIgnorePatterns: ['node_modules'],
+  maxConcurrency: 1,
   coverageThreshold: {
     global: {
       branches: 50,

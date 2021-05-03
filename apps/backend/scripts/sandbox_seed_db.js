@@ -1,7 +1,6 @@
 const arc = require('@architect/functions');
 
 (async () => {
-  console.log('INZERTING TEST UISER');
   const tables = await arc.tables();
 
   const newUser = {

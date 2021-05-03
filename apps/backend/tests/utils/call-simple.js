@@ -1,4 +1,4 @@
-const baseUrl = require('./base-url');
+import baseUrl from './base-url';
 
 async function callSimple(url, options) {
   const response = await fetch(baseUrl() + url, options);
@@ -11,9 +11,9 @@ async function callSimple(url, options) {
   return response;
 }
 
-module.exports = callSimple;
+export default callSimple;
 
-module.exports.withAuth = ({ token }) => {
+function withAuth({ token }) {
   return (url, options = {}) => {
     let headers = options.headers;
     if (!headers) {
@@ -28,4 +28,6 @@ module.exports.withAuth = ({ token }) => {
 
     return callSimple(url, options);
   };
-};
+}
+
+export { withAuth };

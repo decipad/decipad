@@ -1,1 +1,1 @@
-module.exports = () => `http://localhost:${process.env.PORT}`;
+export default () => `http://localhost:${process.env.PORT}`;
