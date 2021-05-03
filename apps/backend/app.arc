@@ -73,6 +73,22 @@ collabs
   user_id String
   encrypt true
 
+permissions
+  id *String
+  resource String
+  user_id String
+  type String
+  encrypt true
+
+teams
+  id *String
+  name **String
+
+teamusers
+  id *String
+  team_id String
+  user_id String
+
 @indexes
 
 collabs
@@ -80,6 +96,18 @@ collabs
 
 collabs
   conn *String
+
+permissions
+  resource *String
+
+permissions
+  user_id *String
+
+teamusers
+  team_id *String
+
+teamusers
+  user_id *String
 
 #@plugins
 #kafka

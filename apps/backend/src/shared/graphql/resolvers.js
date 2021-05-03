@@ -1,10 +1,84 @@
 'use strict';
 
+const arc = require('@architect/functions');
+const { nanoid } = require('nanoid');
+const { check: checkAuthorized, requireUser } = require('./authorization');
+
 const resolvers = {
   Query: {
-    hello: () => 'Hello world!',
-    me: (parent, args, context /*, info*/) => {
+    me(parent, args, context /*, info*/) {
       return context.user;
+    },
+    async teams(parent, args, context) {
+      const user = requireUser(context);
+      const data = await arc.tables();
+      data.teamusers.query({
+        IndexName: 'user_id-index',
+        KeyConditionExpression: 'user_id = :user_id',
+        ExpressionAttributeValues: {
+          ':user_id': user.id,
+        },
+      });
+    },
+  },
+  Mutation: {
+    async createTeam(parent, args, context) {
+      const user = requireUser(context);
+
+      const inputTeam = args.team;
+
+      const newTeam = {
+        id: nanoid(),
+        name: inputTeam.name,
+      };
+      const data = await arc.tables();
+
+      await data.teams.put(newTeam);
+
+      const teamResource = `/teams/${newTeam.id}`;
+      const newTeamPermission = {
+        id: `/users/${context.user.id}${teamResource}`,
+        resource: teamResource,
+        user_id: user.id,
+        type: 'ADMIN',
+      };
+
+      await data.permissions.put(newTeamPermission);
+
+      const newTeamUser = {
+        id: nanoid(),
+        user_id: user.id,
+        team_ids: newTeam.id,
+      };
+
+      await data.teamusers.put(newTeamUser);
+
+      return newTeam;
+    },
+  },
+  Team: {
+    async users(parent, args, context) {
+      await checkAuthorized(parent.resource, context, 'READ');
+
+      const data = await arc.tables();
+
+      const teamUsers = await data.teamusers.query({
+        IndexName: 'team_id-index',
+        KeyConditionExpression: 'team_id = :team_id',
+        ExpressionAttributeValues: {
+          ':team_id': parent.id,
+        },
+      });
+
+      const users = [];
+      for (let teamUser of teamUsers) {
+        const user = await data.users.get(teamUser.user_id);
+        if (user) {
+          users.push(user);
+        }
+      }
+
+      return users;
     },
   },
 };
