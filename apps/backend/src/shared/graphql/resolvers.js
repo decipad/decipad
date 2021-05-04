@@ -67,22 +67,24 @@ const resolvers = {
     },
   },
   Team: {
-    async users(parent, args, context) {
-      await checkAuthorized(parent.resource, context, 'READ');
+    async users(team, args, context) {
+      await checkAuthorized(`/teams/${team.id}`, context, 'READ');
 
       const data = await arc.tables();
 
-      const teamUsers = await data.teamusers.query({
-        IndexName: 'team_id-index',
-        KeyConditionExpression: 'team_id = :team_id',
-        ExpressionAttributeValues: {
-          ':team_id': parent.id,
-        },
-      });
+      const teamUsers = (
+        await data.teamusers.query({
+          IndexName: 'team_id-index',
+          KeyConditionExpression: 'team_id = :team_id',
+          ExpressionAttributeValues: {
+            ':team_id': team.id,
+          },
+        })
+      ).Items;
 
       const users = [];
       for (let teamUser of teamUsers) {
-        const user = await data.users.get(teamUser.user_id);
+        const user = await data.users.get({ id: teamUser.user_id });
         if (user) {
           users.push(user);
         }

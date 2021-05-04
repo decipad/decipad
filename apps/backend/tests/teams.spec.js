@@ -7,11 +7,10 @@ import { withAuth, gql } from './utils/call-graphql';
 import auth from './utils/auth';
 
 test('teams', () => {
-  let client;
   let newTeam;
 
   it('team list starts empty', async () => {
-    client = withAuth(await auth());
+    const client = withAuth(await auth());
     expect(
       (
         await client.query({
@@ -29,7 +28,7 @@ test('teams', () => {
   });
 
   it('can create a team', async () => {
-    client = withAuth(await auth());
+    const client = withAuth(await auth());
     newTeam = (
       await client.mutate({
         mutation: gql`
@@ -48,7 +47,7 @@ test('teams', () => {
   }, 10000);
 
   it('the team lists', async () => {
-    client = withAuth(await auth());
+    const client = withAuth(await auth());
     expect(
       (
         await client.query({
@@ -65,7 +64,32 @@ test('teams', () => {
     ).toMatchObject([newTeam]);
   });
 
-  it.todo('The creator is listed on the team users');
+  it('The creator is listed on the team users', async () => {
+    const client = withAuth(await auth());
+    expect(
+      (
+        await client.query({
+          query: gql`
+            query {
+              teams {
+                id
+                name
+                users {
+                  id
+                  name
+                }
+              }
+            }
+          `,
+        })
+      ).data.teams[0].users
+    ).toMatchObject([
+      {
+        id: 'test user id 1',
+        name: 'Test User',
+      },
+    ]);
+  });
 
   it.todo('can add another user to the team');
 
