@@ -9,7 +9,6 @@ function sendEmail({ to, body, subject }) {
       region: 'eu-west-2',
     };
 
-    console.log({ serviceOptions });
     const service = new SESV2(serviceOptions);
 
     const params = {
@@ -33,8 +32,6 @@ function sendEmail({ to, body, subject }) {
       FromEmailAddress: process.env.DECI_FROM_EMAIL_ADDRESS,
       ReplyToAddresses: [process.env.DECI_FROM_EMAIL_ADDRESS],
     };
-
-    console.log(params);
 
     service.sendEmail(params, (err) => {
       if (err) {
