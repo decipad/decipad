@@ -91,7 +91,18 @@ test('teams', () => {
     ]);
   });
 
-  it.todo('can add another user to the team');
+  it('can add another user to the team', async () => {
+    const client = withAuth(await auth());
+    newTeam = (
+      await client.mutate({
+        mutation: gql`
+          mutation {
+            inviteUserToTeam(teamId: "${newTeam.id}", userId: "test user id 2", permission: READ)
+          }
+        `,
+      })
+    ).data.createTeam;
+  });
 
   it.todo('the team lists on the other user team list');
 

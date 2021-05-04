@@ -89,6 +89,14 @@ teamusers
   team_id String
   user_id String
 
+teaminvites
+  id *String
+  team_id String
+  user_id String
+  invited_by_user_id String
+  permission String
+  expires_at TTL
+
 @indexes
 
 collabs

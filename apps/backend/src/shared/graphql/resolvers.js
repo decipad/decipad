@@ -2,7 +2,9 @@
 
 const arc = require('@architect/functions');
 const { nanoid } = require('nanoid');
+const { UserInputError } = require('apollo-server-lambda');
 const { check: checkAuthorized, requireUser } = require('./authorization');
+const sendEmail = require('../email/send-email');
 
 const resolvers = {
   Query: {
@@ -32,7 +34,7 @@ const resolvers = {
     },
   },
   Mutation: {
-    async createTeam(parent, args, context) {
+    async createTeam(_, args, context) {
       const user = requireUser(context);
 
       const inputTeam = args.team;
@@ -64,6 +66,68 @@ const resolvers = {
       await data.teamusers.put(newTeamUser);
 
       return newTeam;
+    },
+
+    async inviteUserToTeam(_, args, context) {
+      const sessionUser = await checkAuthorized(
+        `/teams/${args.teamId}`,
+        context,
+        'ADMIN'
+      );
+      const data = await arc.tables();
+      const team = await data.teams.get({ id: args.teamId });
+      if (!team) {
+        throw new UserInputError(`Team with id ${args.teamId} not found`);
+      }
+
+      const user = await data.users.get({ id: args.userId });
+      if (!user) {
+        throw new UserInputError(`User with id ${args.userId} not found`);
+      }
+
+      console.log('USER:', user);
+
+      if (!user.email) {
+        throw new Error('Invited user does not have email address');
+      }
+
+      const newInvite = {
+        id: nanoid(),
+        team_id: team.id,
+        user_id: user.id,
+        permission: args.permission,
+        invited_by_user_id: sessionUser.id,
+        expires_at:
+          Math.round(Date.now() / 1000) +
+          Number(process.env.DECI_INVITE_EXPIRATION_SECONDS),
+      };
+
+      await data.teaminvites.put(newInvite);
+
+      const inviteAcceptLink = `${process.env.DECI_APP_URL_BASE}/api/invite/${newInvite.id}/accept`;
+
+      const inviteEmailBody = `Dear ${user.name},
+
+${sessionUser.name} has invited you to join the team ${team.name}.
+
+You can accept it by clicking on the following link:
+
+${inviteAcceptLink}
+
+If you don't want to accept this invitation you can safely ignore this email.
+
+Sincerely,
+
+The Deci team.
+`;
+
+      await sendEmail({
+        to: user.email,
+        body: inviteEmailBody,
+        subject: `${sessionUser.name} invites you to team ${team.name}`,
+      });
+
+      return true;
     },
   },
   Team: {

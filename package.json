@@ -116,7 +116,6 @@
     "@udecode/slate-plugins": "^0.75.2",
     "apollo-server-lambda": "^2.22.2",
     "automerge": "^0.14.2",
-    "aws-sdk": "^2.712.0",
     "core-js": "^3.6.5",
     "dequal": "^2.0.2",
     "document-register-element": "1.13.1",

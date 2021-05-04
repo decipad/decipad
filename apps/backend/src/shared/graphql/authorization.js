@@ -22,6 +22,8 @@ async function check(resource, context, permissionType) {
   if (!isEnoughPermission(permission.type, permissionType)) {
     throw new ForbiddenError();
   }
+
+  return user;
 }
 
 function isEnoughPermission(existingPermission, requiredPermission) {
