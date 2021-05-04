@@ -12,13 +12,23 @@ const resolvers = {
     async teams(parent, args, context) {
       const user = requireUser(context);
       const data = await arc.tables();
-      data.teamusers.query({
+      const teamUsers = await data.teamusers.query({
         IndexName: 'user_id-index',
         KeyConditionExpression: 'user_id = :user_id',
         ExpressionAttributeValues: {
           ':user_id': user.id,
         },
       });
+
+      const teams = [];
+      for (const teamUser of teamUsers.Items) {
+        const team = await data.teams.get({ id: teamUser.team_id });
+        if (team) {
+          teams.push(team);
+        }
+      }
+
+      return teams;
     },
   },
   Mutation: {
@@ -48,7 +58,7 @@ const resolvers = {
       const newTeamUser = {
         id: nanoid(),
         user_id: user.id,
-        team_ids: newTeam.id,
+        team_id: newTeam.id,
       };
 
       await data.teamusers.put(newTeamUser);

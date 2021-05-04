@@ -8,22 +8,62 @@ import auth from './utils/auth';
 
 test('teams', () => {
   let client;
+  let newTeam;
+
+  it('team list starts empty', async () => {
+    client = withAuth(await auth());
+    expect(
+      (
+        await client.query({
+          query: gql`
+            query {
+              teams {
+                id
+                name
+              }
+            }
+          `,
+        })
+      ).data.teams
+    ).toHaveLength(0);
+  });
 
   it('can create a team', async () => {
     client = withAuth(await auth());
-    const createTeam = gql`
-      mutation {
-        createTeam(team: { name: "Test Team 1" }) {
-          id
-        }
-      }
-    `;
-    await client.mutate({
-      mutation: createTeam,
-    });
+    newTeam = (
+      await client.mutate({
+        mutation: gql`
+          mutation {
+            createTeam(team: { name: "Test Team 1" }) {
+              id
+              name
+            }
+          }
+        `,
+      })
+    ).data.createTeam;
+
+    expect(newTeam.name).toBe('Test Team 1');
+    expect(newTeam.id).toBeDefined();
   }, 10000);
 
-  it.todo('the team lists');
+  it('the team lists', async () => {
+    client = withAuth(await auth());
+    expect(
+      (
+        await client.query({
+          query: gql`
+            query {
+              teams {
+                id
+                name
+              }
+            }
+          `,
+        })
+      ).data.teams
+    ).toMatchObject([newTeam]);
+  });
 
   it.todo('The creator is listed on the team users');
 

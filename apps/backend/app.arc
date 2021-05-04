@@ -82,7 +82,7 @@ permissions
 
 teams
   id *String
-  name **String
+  name String
 
 teamusers
   id *String
