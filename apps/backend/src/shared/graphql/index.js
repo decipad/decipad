@@ -1,16 +1,24 @@
-const typeDefs = require('./typedefs');
-const resolvers = require('./resolvers');
+const { typedefs, resolvers } = require('../../graphql');
 const context = require('./context');
 const playground = require('./playground');
 
-function createHandler({ ApolloServer, gql, NextAuthJWT }) {
+function createHandler({
+  ApolloServer,
+  gql,
+  makeExecutableSchema,
+  NextAuthJWT,
+}) {
   if (typeof NextAuthJWT.encode !== 'function') {
     NextAuthJWT = NextAuthJWT.default;
   }
 
-  const server = new ApolloServer({
-    typeDefs: typeDefs({ gql }),
+  const schema = makeExecutableSchema({
+    typeDefs: typedefs({ gql }),
     resolvers,
+  });
+
+  const server = new ApolloServer({
+    schema,
     context: context({ NextAuthJWT }),
     playground,
   });

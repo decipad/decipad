@@ -1,5 +1,4 @@
 const arc = require('@architect/functions');
-const { nanoid } = require('nanoid');
 let NextAuthJWT = require('next-auth/jwt');
 const handle = require('@architect/shared/handle');
 const auth = require('@architect/shared/auth');

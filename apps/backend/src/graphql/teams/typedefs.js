@@ -1,24 +1,4 @@
 module.exports = ({ gql }) => gql`
-  type User {
-    id: ID!
-    name: String
-    email: String
-    avatar: String
-  }
-
-  enum PermissionType {
-    READ
-    WRITE
-    ADMIN
-  }
-
-  type Permission {
-    id: ID!
-    resource: String!
-    user: User!
-    type: PermissionType!
-  }
-
   type TeamUser {
     user: User!
     team: Team!
@@ -31,13 +11,12 @@ module.exports = ({ gql }) => gql`
     teamUsers: [TeamUser!]!
   }
 
-  type Query {
-    me: User
-    teams: [Team!]!
-  }
-
   input TeamInput {
     name: String!
+  }
+
+  extend type Query {
+    teams: [Team!]!
   }
 
   type Mutation {

@@ -3,15 +3,12 @@
 const arc = require('@architect/functions');
 const { nanoid } = require('nanoid');
 const { UserInputError } = require('apollo-server-lambda');
-const { check: checkAuthorized, requireUser } = require('./authorization');
+const { check: checkAuthorized, requireUser } = require('../authorization');
 
 const inTesting = process.env.ARC_ENV === 'testing';
 
 const resolvers = {
   Query: {
-    me(parent, args, context /*, info*/) {
-      return context.user;
-    },
     async teams(parent, args, context) {
       const user = requireUser(context);
       const data = await arc.tables();
@@ -74,7 +71,7 @@ const resolvers = {
       const sessionUser = await checkAuthorized(
         `/teams/${teamId}`,
         context,
-        'ADMIN'
+        'WRITE'
       );
       const data = await arc.tables();
       const team = await data.teams.get({ id: teamId });
@@ -127,11 +124,7 @@ const resolvers = {
     },
 
     async removeUserFromTeam(_, { teamId, userId }, context) {
-      const sessionUser = await checkAuthorized(
-        `/teams/${teamId}`,
-        context,
-        'ADMIN'
-      );
+      await checkAuthorized(`/teams/${teamId}`, context, 'WRITE');
 
       const data = await arc.tables();
       const id = `${teamId}:${userId}`;
