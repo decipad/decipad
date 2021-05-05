@@ -68,27 +68,33 @@ test('teams', () => {
 
   it('The creator is listed on the team users', async () => {
     const client = withAuth(await auth());
-    const users = (
+    const teamUsers = (
       await client.query({
         query: gql`
           query {
             teams {
               id
               name
-              users {
-                id
-                name
+              teamUsers {
+                user {
+                  id
+                  name
+                }
+                permission
               }
             }
           }
         `,
       })
-    ).data.teams[0].users;
+    ).data.teams[0].teamUsers;
 
-    expect(users).toMatchObject([
+    expect(teamUsers).toMatchObject([
       {
-        id: 'test user id 1',
-        name: 'Test User',
+        user: {
+          id: 'test user id 1',
+          name: 'Test User',
+        },
+        permission: 'ADMIN',
       },
     ]);
   }, 10000);

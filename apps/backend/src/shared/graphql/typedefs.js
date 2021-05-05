@@ -19,10 +19,16 @@ module.exports = ({ gql }) => gql`
     type: PermissionType!
   }
 
+  type TeamUser {
+    user: User!
+    team: Team!
+    permission: PermissionType!
+  }
+
   type Team {
     id: ID!
     name: String!
-    users: [User!]!
+    teamUsers: [TeamUser!]!
   }
 
   type Query {

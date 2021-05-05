@@ -62,6 +62,7 @@ const resolvers = {
         id: nanoid(),
         user_id: user.id,
         team_id: newTeam.id,
+        permission: 'ADMIN',
       };
 
       await data.teamusers.put(newTeamUser);
@@ -126,7 +127,7 @@ const resolvers = {
     },
   },
   Team: {
-    async users(team, args, context) {
+    async teamUsers(team, args, context) {
       await checkAuthorized(`/teams/${team.id}`, context, 'READ');
 
       const data = await arc.tables();
@@ -141,15 +142,17 @@ const resolvers = {
         })
       ).Items;
 
-      const users = [];
-      for (let teamUser of teamUsers) {
-        const user = await data.users.get({ id: teamUser.user_id });
-        if (user) {
-          users.push(user);
-        }
-      }
-
-      return users;
+      return teamUsers;
+    },
+  },
+  TeamUser: {
+    async user(teamUser) {
+      const data = await arc.tables();
+      return await data.users.get({ id: teamUser.user_id });
+    },
+    async team(teamUser) {
+      const data = await arc.tables();
+      return await data.teams.get({ id: teamUser.team_id });
     },
   },
 };
