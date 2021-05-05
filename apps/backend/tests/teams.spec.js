@@ -68,24 +68,24 @@ test('teams', () => {
 
   it('The creator is listed on the team users', async () => {
     const client = withAuth(await auth());
-    expect(
-      (
-        await client.query({
-          query: gql`
-            query {
-              teams {
+    const users = (
+      await client.query({
+        query: gql`
+          query {
+            teams {
+              id
+              name
+              users {
                 id
                 name
-                users {
-                  id
-                  name
-                }
               }
             }
-          `,
-        })
-      ).data.teams[0].users
-    ).toMatchObject([
+          }
+        `,
+      })
+    ).data.teams[0].users;
+
+    expect(users).toMatchObject([
       {
         id: 'test user id 1',
         name: 'Test User',
@@ -108,6 +108,24 @@ test('teams', () => {
     expect(inviteLink).toBeDefined();
   }, 10000);
 
+  it('other user has no teams on their list', async () => {
+    const client = withAuth(await auth('test user id 2'));
+    expect(
+      (
+        await client.query({
+          query: gql`
+            query {
+              teams {
+                id
+                name
+              }
+            }
+          `,
+        })
+      ).data.teams
+    ).toHaveLength(0);
+  }, 10000);
+
   it('same user cannot accept invite', async () => {
     const call = callSimpleWithAuth(await auth('test user id 1'));
     await expect(call(inviteLink)).rejects.toThrow('Forbidden');
@@ -118,7 +136,23 @@ test('teams', () => {
     const response = await call(inviteLink);
   }, 10000);
 
-  it.todo('the team lists on the other user team list');
+  it('the team lists on the other user team list', async () => {
+    const client = withAuth(await auth('test user id 2'));
+    const teams = (
+      await client.query({
+        query: gql`
+          query {
+            teams {
+              id
+              name
+            }
+          }
+        `,
+      })
+    ).data.teams;
+    expect(teams).toHaveLength(1);
+    expect(teams[0]).toMatchObject(newTeam);
+  }, 10000);
 
   it.todo('can remove the other user from the team');
 
