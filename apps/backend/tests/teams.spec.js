@@ -99,7 +99,7 @@ test('teams', () => {
     ]);
   }, 10000);
 
-  it('can add another user to the team', async () => {
+  it('can invite other user to the team', async () => {
     const client = withAuth(await auth());
     inviteLink = (
       await client.mutate({
@@ -140,6 +140,11 @@ test('teams', () => {
   it('other user can accept invite', async () => {
     const call = callSimpleWithAuth(await auth('test user id 2'));
     const response = await call(inviteLink);
+  }, 10000);
+
+  it('other user cannot re-accept invite', async () => {
+    const call = callSimpleWithAuth(await auth('test user id 2'));
+    await expect(call(inviteLink)).rejects.toThrow('Invite not found');
   }, 10000);
 
   it('the team lists on the other user team list', async () => {
@@ -187,5 +192,85 @@ test('teams', () => {
         })
       ).data.teams
     ).toHaveLength(0);
+  });
+
+  it('can reinvite other user to the team', async () => {
+    const client = withAuth(await auth());
+    inviteLink = (
+      await client.mutate({
+        mutation: gql`
+          mutation {
+            inviteUserToTeam(teamId: "${newTeam.id}", userId: "test user id 2", permission: READ)
+          }
+        `,
+      })
+    ).data.inviteUserToTeam;
+
+    expect(inviteLink).toBeDefined();
+  }, 10000);
+
+  it('other user can accept invite', async () => {
+    const call = callSimpleWithAuth(await auth('test user id 2'));
+    const response = await call(inviteLink);
+  }, 10000);
+
+  it('the team lists on the other user team list', async () => {
+    const client = withAuth(await auth('test user id 2'));
+    const teams = (
+      await client.query({
+        query: gql`
+          query {
+            teams {
+              id
+              name
+            }
+          }
+        `,
+      })
+    ).data.teams;
+    expect(teams).toHaveLength(1);
+    expect(teams[0]).toMatchObject(newTeam);
+  }, 10000);
+
+  it('user can remove them-selves from team', async () => {
+    const client = withAuth(await auth('test user id 2'));
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          removeSelfFromTeam(teamId: "${newTeam.id}")
+        }
+      `,
+    });
+  }, 10000);
+
+  it('the team does not appear on the other user team list anymore', async () => {
+    const client = withAuth(await auth('test user id 2'));
+    expect(
+      (
+        await client.query({
+          query: gql`
+            query {
+              teams {
+                id
+                name
+              }
+            }
+          `,
+        })
+      ).data.teams
+    ).toHaveLength(0);
+  }, 10000);
+
+  it('sole admin cannot remove themselves from team', async () => {
+    const client = withAuth(await auth());
+    await expect(
+      client.mutate({
+        mutation: gql`
+          mutation {
+            removeSelfFromTeam(teamId: "${newTeam.id}")
+          }
+        `,
+      })
+    ).rejects.toThrow('Cannot remove unique admin user');
   });
 });

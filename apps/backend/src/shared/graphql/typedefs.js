@@ -50,5 +50,7 @@ module.exports = ({ gql }) => gql`
     ): String
 
     removeUserFromTeam(teamId: ID!, userId: ID!): Boolean
+
+    removeSelfFromTeam(teamId: ID!): Boolean
   }
 `;

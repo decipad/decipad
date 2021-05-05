@@ -22,6 +22,7 @@ exports.handler = handle(async (event) => {
   if (!invite) {
     return {
       statusCode: 404,
+      body: 'Invite not found',
     };
   }
 

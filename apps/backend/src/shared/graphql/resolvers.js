@@ -137,6 +137,39 @@ const resolvers = {
       const id = `${teamId}:${userId}`;
       await data.teamusers.delete({ id });
     },
+
+    async removeSelfFromTeam(_, { teamId }, context) {
+      const sessionUser = await checkAuthorized(
+        `/teams/${teamId}`,
+        context,
+        'READ'
+      );
+
+      const data = await arc.tables();
+
+      const adminTeamUsers = (
+        await data.teamusers.query({
+          IndexName: 'team_id-index',
+          KeyConditionExpression: 'team_id = :team_id',
+          ExpressionAttributeValues: {
+            ':team_id': teamId,
+          },
+        })
+      ).Items.filter((teamUser) => teamUser.permission === 'ADMIN');
+
+      if (
+        adminTeamUsers.length === 1 &&
+        sessionUser.id === adminTeamUsers[0].user_id
+      ) {
+        throw new UserInputError('Cannot remove unique admin user');
+      }
+
+      const teamUserId = `${teamId}:${sessionUser.id}`;
+      await data.teamusers.delete({ id: teamUserId });
+
+      const permissionId = `/users/${sessionUser.id}/teams/${teamId}`;
+      await data.permissions.delete({ id: permissionId });
+    },
   },
   Team: {
     async teamUsers(team, args, context) {
