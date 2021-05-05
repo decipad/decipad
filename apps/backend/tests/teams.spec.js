@@ -272,5 +272,47 @@ test('teams', () => {
         `,
       })
     ).rejects.toThrow('Cannot remove unique admin user');
-  });
+  }, 10000);
+
+  it('read-only user cannot remove team', async () => {
+    const client = withAuth(await auth('test user id 2'));
+    await expect(
+      client.mutate({
+        mutation: gql`
+          mutation {
+            removeTeam(teamId: "${newTeam.id}")
+          }
+        `,
+      })
+    ).rejects.toThrow('Forbidden');
+  }, 10000);
+
+  it('admin can remove team', async () => {
+    const client = withAuth(await auth());
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          removeTeam(teamId: "${newTeam.id}")
+        }
+      `,
+    });
+  }, 10000);
+
+  it('the team does not list any more', async () => {
+    const client = withAuth(await auth());
+    expect(
+      (
+        await client.query({
+          query: gql`
+            query {
+              teams {
+                id
+                name
+              }
+            }
+          `,
+        })
+      ).data.teams
+    ).toHaveLength(0);
+  }, 10000);
 });

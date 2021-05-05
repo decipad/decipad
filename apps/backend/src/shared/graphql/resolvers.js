@@ -170,6 +170,30 @@ const resolvers = {
       const permissionId = `/users/${sessionUser.id}/teams/${teamId}`;
       await data.permissions.delete({ id: permissionId });
     },
+
+    async removeTeam(_, { teamId }, context) {
+      await checkAuthorized(`/teams/${teamId}`, context, 'ADMIN');
+
+      const data = await arc.tables();
+
+      const teamUsers = (
+        await data.teamusers.query({
+          IndexName: 'team_id-index',
+          KeyConditionExpression: 'team_id = :team_id',
+          ExpressionAttributeValues: {
+            ':team_id': teamId,
+          },
+        })
+      ).Items;
+
+      for (const teamUser of teamUsers) {
+        await data.teamusers.delete({ id: teamUser.id });
+        const permissionId = `/users/${teamUser.user_id}/teams/${teamId}`;
+        await data.permissions.delete({ id: permissionId });
+      }
+
+      await data.teams.delete({ id: teamId });
+    },
   },
   Team: {
     async teamUsers(team, args, context) {

@@ -15,12 +15,8 @@ async function check(resource, context, permissionType) {
   const data = await arc.tables();
   const permission = await data.permissions.get({ id });
 
-  if (!permission) {
-    throw new ForbiddenError();
-  }
-
-  if (!isEnoughPermission(permission.type, permissionType)) {
-    throw new ForbiddenError();
+  if (!permission || !isEnoughPermission(permission.type, permissionType)) {
+    throw new ForbiddenError('Forbidden');
   }
 
   return user;
