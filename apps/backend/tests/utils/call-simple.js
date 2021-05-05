@@ -1,10 +1,16 @@
 import baseUrl from './base-url';
 
 async function callSimple(url, options) {
-  const response = await fetch(baseUrl() + url, options);
+  if (!url.startsWith('http')) {
+    url = baseUrl() + url;
+  }
+  const response = await fetch(url, options);
   if (!response.ok) {
     throw new Error(
-      'response was not ok: ' + response.status + ' : ' + response.body
+      'response was not ok: ' +
+        response.status +
+        ' : ' +
+        (await response.text())
     );
   }
 

@@ -8,6 +8,14 @@ const createDbAdapter = require('./db-adapter');
 const jwt = require('./jwt');
 
 module.exports = function createAuthHandler({ NextAuth, NextAuthJWT }) {
+  if (typeof NextAuthJWT.encode !== 'function') {
+    NextAuthJWT = NextAuthJWT.default;
+  }
+
+  if (typeof NextAuth !== 'function') {
+    NextAuth = NextAuth.default;
+  }
+
   const providers = [
     GitHub({
       clientId: process.env.GITHUB_CLIENT_ID,

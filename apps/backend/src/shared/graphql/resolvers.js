@@ -4,7 +4,8 @@ const arc = require('@architect/functions');
 const { nanoid } = require('nanoid');
 const { UserInputError } = require('apollo-server-lambda');
 const { check: checkAuthorized, requireUser } = require('./authorization');
-const sendEmail = require('../email/send-email');
+
+const inTesting = process.env.ARC_ENV === 'testing';
 
 const resolvers = {
   Query: {
@@ -85,8 +86,6 @@ const resolvers = {
         throw new UserInputError(`User with id ${args.userId} not found`);
       }
 
-      console.log('USER:', user);
-
       if (!user.email) {
         throw new Error('Invited user does not have email address');
       }
@@ -104,30 +103,26 @@ const resolvers = {
 
       await data.teaminvites.put(newInvite);
 
-      const inviteAcceptLink = `${process.env.DECI_APP_URL_BASE}/api/invite/${newInvite.id}/accept`;
+      const inviteAcceptLink = `${
+        inTesting
+          ? `http://localhost:${process.env.PORT}`
+          : process.env.DECI_APP_URL_BASE
+      }/api/teaminvites/${newInvite.id}/accept`;
 
-      const inviteEmailBody = `Dear ${user.name},
+      if (inTesting) {
+        return inviteAcceptLink;
+      }
 
-${sessionUser.name} has invited you to join the team ${team.name}.
-
-You can accept it by clicking on the following link:
-
-${inviteAcceptLink}
-
-If you don't want to accept this invitation you can safely ignore this email.
-
-Sincerely,
-
-The Deci team.
-`;
-
-      await sendEmail({
-        to: user.email,
-        body: inviteEmailBody,
-        subject: `${sessionUser.name} invites you to team ${team.name}`,
+      await arc.queues.publish({
+        name: 'sendemail',
+        payload: {
+          template: 'team-invite',
+          from: sessionUser,
+          to: user,
+          team,
+          inviteAcceptLink: inviteAcceptLink,
+        },
       });
-
-      return true;
     },
   },
   Team: {

@@ -1,6 +1,6 @@
 const arc = require('@architect/functions');
 const Automerge = require('automerge');
-const auth = require('./auth');
+const auth = require('../auth');
 
 module.exports = async function put(id, event, { NextAuthJWT }) {
   if (typeof NextAuthJWT.encode !== 'function') {
@@ -8,7 +8,6 @@ module.exports = async function put(id, event, { NextAuthJWT }) {
   }
 
   const { user } = await auth(event, { NextAuthJWT });
-
   if (!user) {
     return {
       status: 403,

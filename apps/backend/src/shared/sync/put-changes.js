@@ -1,6 +1,6 @@
 const arc = require('@architect/functions');
 const Automerge = require('automerge');
-const auth = require('./auth');
+const auth = require('../auth');
 
 module.exports = async function putChanges(id, event, { NextAuthJWT }) {
   if (typeof NextAuthJWT.encode !== 'function') {

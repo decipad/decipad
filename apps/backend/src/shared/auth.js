@@ -1,6 +1,6 @@
 const arc = require('@architect/functions');
-const jwtConf = require('../auth/jwt');
 const { parse: parseCookie } = require('simple-cookie');
+const jwtConf = require('./auth-flow/jwt');
 
 const TOKEN_COOKIE_NAMES = [
   'next-auth.session-token',
@@ -8,6 +8,10 @@ const TOKEN_COOKIE_NAMES = [
 ];
 
 async function auth(event, { NextAuthJWT }) {
+  if (typeof NextAuthJWT.encode !== 'function') {
+    NextAuthJWT = NextAuthJWT.default;
+  }
+
   const token = getSessionToken(event);
   let user = null;
   if (token) {
@@ -32,7 +36,15 @@ async function auth(event, { NextAuthJWT }) {
 
 function getSessionToken(event) {
   const cookies = parseCookies(event.cookies);
-  return cookies[TOKEN_COOKIE_NAMES[0]] || cookies[TOKEN_COOKIE_NAMES[1]];
+  let token =
+    cookies[TOKEN_COOKIE_NAMES[0]] ||
+    cookies[TOKEN_COOKIE_NAMES[1]] ||
+    event.headers.authorization ||
+    event.headers.Authorization;
+  if (token.startsWith('Bearer ')) {
+    token = token.substring('Bearer '.length);
+  }
+  return token;
 }
 
 function parseCookies(cookies = []) {

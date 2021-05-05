@@ -40,6 +40,6 @@ module.exports = ({ gql }) => gql`
       teamId: ID!
       userId: ID!
       permission: PermissionType!
-    ): Boolean
+    ): String
   }
 `;

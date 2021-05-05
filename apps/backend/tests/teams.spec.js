@@ -5,9 +5,11 @@
 import test from './utils/test-with-sandbox';
 import { withAuth, gql } from './utils/call-graphql';
 import auth from './utils/auth';
+import { withAuth as callSimpleWithAuth } from './utils/call-simple';
 
 test('teams', () => {
   let newTeam;
+  let inviteLink;
 
   it('team list starts empty', async () => {
     const client = withAuth(await auth());
@@ -25,7 +27,7 @@ test('teams', () => {
         })
       ).data.teams
     ).toHaveLength(0);
-  });
+  }, 10000);
 
   it('can create a team', async () => {
     const client = withAuth(await auth());
@@ -62,7 +64,7 @@ test('teams', () => {
         })
       ).data.teams
     ).toMatchObject([newTeam]);
-  });
+  }, 10000);
 
   it('The creator is listed on the team users', async () => {
     const client = withAuth(await auth());
@@ -89,11 +91,11 @@ test('teams', () => {
         name: 'Test User',
       },
     ]);
-  });
+  }, 10000);
 
   it('can add another user to the team', async () => {
     const client = withAuth(await auth());
-    newTeam = (
+    inviteLink = (
       await client.mutate({
         mutation: gql`
           mutation {
@@ -101,8 +103,20 @@ test('teams', () => {
           }
         `,
       })
-    ).data.createTeam;
-  });
+    ).data.inviteUserToTeam;
+
+    expect(inviteLink).toBeDefined();
+  }, 10000);
+
+  it('same user cannot accept invite', async () => {
+    const call = callSimpleWithAuth(await auth('test user id 1'));
+    await expect(call(inviteLink)).rejects.toThrow('Forbidden');
+  }, 10000);
+
+  it('other user can accept invite', async () => {
+    const call = callSimpleWithAuth(await auth('test user id 2'));
+    const response = await call(inviteLink);
+  }, 10000);
 
   it.todo('the team lists on the other user team list');
 

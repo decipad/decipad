@@ -1,7 +1,9 @@
 @app
+
 decipad-backend
 
 @http
+
 get /graphql
 post /graphql
 
@@ -36,7 +38,10 @@ get /api/pads/:padid/content
 put /api/pads/:padid/content
 put /api/pads/:padid/content/changes
 
+get /api/teaminvites/:inviteid/accept
+
 @ws
+
 
 @tables
 
@@ -88,6 +93,7 @@ teamusers
   id *String
   team_id String
   user_id String
+  permission String
 
 teaminvites
   id *String
@@ -96,6 +102,7 @@ teaminvites
   invited_by_user_id String
   permission String
   expires_at TTL
+
 
 @indexes
 
@@ -117,12 +124,14 @@ teamusers
 teamusers
   user_id *String
 
+@queues
+sendemail
+
 #@plugins
 #kafka
 
 #@kafka-consumer-groups
 #consumer1 topic1 10
 
-# @aws
-# profile default
-# region us-west-1
+@aws
+region eu-west-2
