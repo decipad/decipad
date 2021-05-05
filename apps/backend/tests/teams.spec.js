@@ -169,7 +169,23 @@ test('teams', () => {
         }
       `,
     });
-  });
+  }, 10000);
 
-  it.todo('the team does not appear on the other user team list');
+  it('the team does not appear on the other user team list anymore', async () => {
+    const client = withAuth(await auth('test user id 2'));
+    expect(
+      (
+        await client.query({
+          query: gql`
+            query {
+              teams {
+                id
+                name
+              }
+            }
+          `,
+        })
+      ).data.teams
+    ).toHaveLength(0);
+  });
 });
