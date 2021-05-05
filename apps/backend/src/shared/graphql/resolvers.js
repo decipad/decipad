@@ -70,21 +70,21 @@ const resolvers = {
       return newTeam;
     },
 
-    async inviteUserToTeam(_, args, context) {
+    async inviteUserToTeam(_, { teamId, userId, permission }, context) {
       const sessionUser = await checkAuthorized(
-        `/teams/${args.teamId}`,
+        `/teams/${teamId}`,
         context,
         'ADMIN'
       );
       const data = await arc.tables();
-      const team = await data.teams.get({ id: args.teamId });
+      const team = await data.teams.get({ id: teamId });
       if (!team) {
-        throw new UserInputError(`Team with id ${args.teamId} not found`);
+        throw new UserInputError(`Team with id ${teamId} not found`);
       }
 
-      const user = await data.users.get({ id: args.userId });
+      const user = await data.users.get({ id: userId });
       if (!user) {
-        throw new UserInputError(`User with id ${args.userId} not found`);
+        throw new UserInputError(`User with id ${userId} not found`);
       }
 
       if (!user.email) {
@@ -95,7 +95,7 @@ const resolvers = {
         id: nanoid(),
         team_id: team.id,
         user_id: user.id,
-        permission: args.permission,
+        permission,
         invited_by_user_id: sessionUser.id,
         expires_at:
           Math.round(Date.now() / 1000) +
@@ -124,6 +124,18 @@ const resolvers = {
           inviteAcceptLink: inviteAcceptLink,
         },
       });
+    },
+
+    async removeUserFromTeam(_, { teamId, userId }, context) {
+      const sessionUser = await checkAuthorized(
+        `/teams/${teamId}`,
+        context,
+        'ADMIN'
+      );
+
+      const data = await arc.tables();
+      const id = `${teamId}:${userId}`;
+      await data.teamusers.delete({ id });
     },
   },
   Team: {

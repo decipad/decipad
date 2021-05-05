@@ -33,7 +33,7 @@ exports.handler = handle(async (event) => {
   }
 
   const newTeamUser = {
-    id: nanoid(),
+    id: `${invite.team_id}:${invite.user_id}`,
     team_id: invite.team_id,
     user_id: invite.user_id,
     permission: invite.permission,

@@ -42,10 +42,13 @@ module.exports = ({ gql }) => gql`
 
   type Mutation {
     createTeam(team: TeamInput!): Team
+
     inviteUserToTeam(
       teamId: ID!
       userId: ID!
       permission: PermissionType!
     ): String
+
+    removeUserFromTeam(teamId: ID!, userId: ID!): Boolean
   }
 `;

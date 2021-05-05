@@ -160,7 +160,16 @@ test('teams', () => {
     expect(teams[0]).toMatchObject(newTeam);
   }, 10000);
 
-  it.todo('can remove the other user from the team');
+  it('can remove the other user from the team', async () => {
+    const client = withAuth(await auth());
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          removeUserFromTeam(teamId: "${newTeam.id}", userId: "test user id 2")
+        }
+      `,
+    });
+  });
 
   it.todo('the team does not appear on the other user team list');
 });
