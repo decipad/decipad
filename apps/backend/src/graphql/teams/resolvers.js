@@ -102,14 +102,8 @@ const resolvers = {
       await data.teaminvites.put(newInvite);
 
       const inviteAcceptLink = `${
-        inTesting
-          ? `http://localhost:${process.env.PORT}`
-          : process.env.DECI_APP_URL_BASE
+        inTesting ? `http://localhost:4200` : process.env.DECI_APP_URL_BASE
       }/api/teaminvites/${newInvite.id}/accept`;
-
-      if (inTesting) {
-        return inviteAcceptLink;
-      }
 
       await arc.queues.publish({
         name: 'sendemail',
@@ -121,6 +115,10 @@ const resolvers = {
           inviteAcceptLink: inviteAcceptLink,
         },
       });
+
+      if (inTesting) {
+        return inviteAcceptLink;
+      }
     },
 
     async removeUserFromTeam(_, { teamId, userId }, context) {

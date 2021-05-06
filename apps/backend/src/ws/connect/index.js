@@ -5,7 +5,7 @@ if (typeof NextAuthJWT.decode !== 'function') {
 }
 const { decode: decodeJWT } = NextAuthJWT;
 
-const jwtConf = require('@architect/shared/auth/jwt')({ NextAuthJWT });
+const jwtConf = require('@architect/shared/auth-flow/jwt')({ NextAuthJWT });
 
 exports.handler = async function ws(event) {
   const { user, token } = await auth(event);

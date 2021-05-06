@@ -41,7 +41,7 @@ function getSessionToken(event) {
     cookies[TOKEN_COOKIE_NAMES[1]] ||
     event.headers.authorization ||
     event.headers.Authorization;
-  if (token.startsWith('Bearer ')) {
+  if (token && token.startsWith('Bearer ')) {
     token = token.substring('Bearer '.length);
   }
   return token;

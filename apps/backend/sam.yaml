@@ -283,9 +283,9 @@ Resources:
                 httpMethod: GET
                 uri:
                   Fn::Sub:
-                  - http://${bukkit}.s3.${AWS::Region}.amazonaws.com/{proxy}
-                  - bukkit:
-                      Ref: StaticBucket
+                    - http://${bukkit}.s3.${AWS::Region}.amazonaws.com/{proxy}
+                    - bukkit:
+                        Ref: StaticBucket
                 connectionType: INTERNET
                 timeoutInMillis: 30000
   GetCatchallHTTPLambda:
@@ -311,8 +311,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -320,9 +320,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         GetCatchallHTTPEvent:
           Type: HttpApi
@@ -354,8 +354,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -363,9 +363,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         PostTestHTTPEvent:
           Type: HttpApi
@@ -397,8 +397,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -406,9 +406,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         GetTestIdHTTPEvent:
           Type: HttpApi
@@ -440,8 +440,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -449,9 +449,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         GetGraphqlHTTPEvent:
           Type: HttpApi
@@ -483,8 +483,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -492,9 +492,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         PostGraphqlHTTPEvent:
           Type: HttpApi
@@ -526,8 +526,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -535,9 +535,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         GetApiAuthSigninHTTPEvent:
           Type: HttpApi
@@ -569,8 +569,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -578,9 +578,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         PostApiAuthSigninProviderHTTPEvent:
           Type: HttpApi
@@ -612,8 +612,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -621,9 +621,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         GetApiAuthCallbackProviderHTTPEvent:
           Type: HttpApi
@@ -655,8 +655,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -664,9 +664,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         GetApiAuthSignoutHTTPEvent:
           Type: HttpApi
@@ -698,8 +698,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -707,9 +707,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         PostApiAuthSignoutHTTPEvent:
           Type: HttpApi
@@ -741,8 +741,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -750,9 +750,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         GetApiAuthSessionHTTPEvent:
           Type: HttpApi
@@ -784,8 +784,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -793,9 +793,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         GetApiAuthCsrfHTTPEvent:
           Type: HttpApi
@@ -827,8 +827,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -836,9 +836,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         GetApiAuthProvidersHTTPEvent:
           Type: HttpApi
@@ -870,8 +870,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -879,9 +879,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         GetApiAuthErrorHTTPEvent:
           Type: HttpApi
@@ -913,8 +913,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -922,9 +922,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         GetApiAuthTokenHTTPEvent:
           Type: HttpApi
@@ -956,8 +956,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -965,9 +965,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         GetApiWorkspacesHTTPEvent:
           Type: HttpApi
@@ -999,8 +999,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -1008,9 +1008,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         PutApiWorkspacesHTTPEvent:
           Type: HttpApi
@@ -1042,8 +1042,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -1051,9 +1051,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         PutApiWorkspacesChangesHTTPEvent:
           Type: HttpApi
@@ -1085,8 +1085,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -1094,9 +1094,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         GetApiWorkspacesWorkspaceidHTTPEvent:
           Type: HttpApi
@@ -1128,8 +1128,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -1137,9 +1137,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         PutApiWorkspacesWorkspaceidHTTPEvent:
           Type: HttpApi
@@ -1171,8 +1171,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -1180,9 +1180,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         PutApiWorkspacesWorkspaceidChangesHTTPEvent:
           Type: HttpApi
@@ -1214,8 +1214,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -1223,9 +1223,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         GetApiWorkspacesWorkspaceidPadsHTTPEvent:
           Type: HttpApi
@@ -1257,8 +1257,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -1266,9 +1266,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         PutApiWorkspacesWorkspaceidPadsHTTPEvent:
           Type: HttpApi
@@ -1300,8 +1300,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -1309,9 +1309,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         PutApiWorkspacesWorkspaceidPadsChangesHTTPEvent:
           Type: HttpApi
@@ -1343,8 +1343,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -1352,9 +1352,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         GetApiPadsPadidHTTPEvent:
           Type: HttpApi
@@ -1386,8 +1386,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -1395,9 +1395,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         PutApiPadsPadidHTTPEvent:
           Type: HttpApi
@@ -1429,8 +1429,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -1438,9 +1438,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         PutApiPadsPadidChangesHTTPEvent:
           Type: HttpApi
@@ -1472,8 +1472,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -1481,9 +1481,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         GetApiPadsPadidContentHTTPEvent:
           Type: HttpApi
@@ -1515,8 +1515,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -1524,9 +1524,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         PutApiPadsPadidContentHTTPEvent:
           Type: HttpApi
@@ -1558,8 +1558,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -1567,9 +1567,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events:
         PutApiPadsPadidContentChangesHTTPEvent:
           Type: HttpApi
@@ -1582,21 +1582,21 @@ Resources:
     Type: AWS::DynamoDB::Table
     Properties:
       KeySchema:
-      - AttributeName: key
-        KeyType: HASH
+        - AttributeName: key
+          KeyType: HASH
       AttributeDefinitions:
-      - AttributeName: key
-        AttributeType: S
+        - AttributeName: key
+          AttributeType: S
       BillingMode: PAY_PER_REQUEST
   UsersTable:
     Type: AWS::DynamoDB::Table
     Properties:
       KeySchema:
-      - AttributeName: id
-        KeyType: HASH
+        - AttributeName: id
+          KeyType: HASH
       AttributeDefinitions:
-      - AttributeName: id
-        AttributeType: S
+        - AttributeName: id
+          AttributeType: S
       BillingMode: PAY_PER_REQUEST
       SSESpecification:
         SSEEnabled: true
@@ -1604,11 +1604,11 @@ Resources:
     Type: AWS::DynamoDB::Table
     Properties:
       KeySchema:
-      - AttributeName: user_id
-        KeyType: HASH
+        - AttributeName: user_id
+          KeyType: HASH
       AttributeDefinitions:
-      - AttributeName: user_id
-        AttributeType: S
+        - AttributeName: user_id
+          AttributeType: S
       BillingMode: PAY_PER_REQUEST
       SSESpecification:
         SSEEnabled: true
@@ -1616,11 +1616,11 @@ Resources:
     Type: AWS::DynamoDB::Table
     Properties:
       KeySchema:
-      - AttributeName: id
-        KeyType: HASH
+        - AttributeName: id
+          KeyType: HASH
       AttributeDefinitions:
-      - AttributeName: id
-        AttributeType: S
+        - AttributeName: id
+          AttributeType: S
       BillingMode: PAY_PER_REQUEST
       SSESpecification:
         SSEEnabled: true
@@ -1628,11 +1628,11 @@ Resources:
     Type: AWS::DynamoDB::Table
     Properties:
       KeySchema:
-      - AttributeName: id
-        KeyType: HASH
+        - AttributeName: id
+          KeyType: HASH
       AttributeDefinitions:
-      - AttributeName: id
-        AttributeType: S
+        - AttributeName: id
+          AttributeType: S
       BillingMode: PAY_PER_REQUEST
       SSESpecification:
         SSEEnabled: true
@@ -1640,11 +1640,11 @@ Resources:
     Type: AWS::DynamoDB::Table
     Properties:
       KeySchema:
-      - AttributeName: id
-        KeyType: HASH
+        - AttributeName: id
+          KeyType: HASH
       AttributeDefinitions:
-      - AttributeName: id
-        AttributeType: S
+        - AttributeName: id
+          AttributeType: S
       BillingMode: PAY_PER_REQUEST
       SSESpecification:
         SSEEnabled: true
@@ -1652,31 +1652,31 @@ Resources:
     Type: AWS::DynamoDB::Table
     Properties:
       KeySchema:
-      - AttributeName: id
-        KeyType: HASH
+        - AttributeName: id
+          KeyType: HASH
       AttributeDefinitions:
-      - AttributeName: id
-        AttributeType: S
-      - AttributeName: room
-        AttributeType: S
-      - AttributeName: conn
-        AttributeType: S
+        - AttributeName: id
+          AttributeType: S
+        - AttributeName: room
+          AttributeType: S
+        - AttributeName: conn
+          AttributeType: S
       BillingMode: PAY_PER_REQUEST
       SSESpecification:
         SSEEnabled: true
       GlobalSecondaryIndexes:
-      - IndexName: room-index
-        KeySchema:
-        - AttributeName: room
-          KeyType: HASH
-        Projection:
-          ProjectionType: ALL
-      - IndexName: conn-index
-        KeySchema:
-        - AttributeName: conn
-          KeyType: HASH
-        Projection:
-          ProjectionType: ALL
+        - IndexName: room-index
+          KeySchema:
+            - AttributeName: room
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+        - IndexName: conn-index
+          KeySchema:
+            - AttributeName: conn
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
   StaticBucket:
     Type: AWS::S3::Bucket
     Properties:
@@ -1693,9 +1693,9 @@ Resources:
   WebsocketDeployment:
     Type: AWS::ApiGatewayV2::Deployment
     DependsOn:
-    - ConnectWSRoute
-    - DefaultWSRoute
-    - DisconnectWSRoute
+      - ConnectWSRoute
+      - DefaultWSRoute
+      - DisconnectWSRoute
     Properties:
       ApiId:
         Ref: WS
@@ -1714,17 +1714,17 @@ Resources:
       PolicyName: ArcWebSocketPolicy
       PolicyDocument:
         Statement:
-        - Effect: Allow
-          Action:
-          - execute-api:Invoke
-          - execute-api:ManageConnections
-          Resource:
-          - Fn::Sub:
-            - arn:aws:execute-api:${AWS::Region}:*:${api}/*
-            - api:
-                Ref: WS
+          - Effect: Allow
+            Action:
+              - execute-api:Invoke
+              - execute-api:ManageConnections
+            Resource:
+              - Fn::Sub:
+                  - arn:aws:execute-api:${AWS::Region}:*:${api}/*
+                  - api:
+                      Ref: WS
       Roles:
-      - Ref: Role
+        - Ref: Role
   ConnectWSLambda:
     Type: AWS::Serverless::Function
     Properties:
@@ -1748,8 +1748,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -1757,9 +1757,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events: {}
   ConnectWSRoute:
     Type: AWS::ApiGatewayV2::Route
@@ -1770,9 +1770,9 @@ Resources:
       OperationName: ConnectWSRoute
       Target:
         Fn::Join:
-        - /
-        - - integrations
-          - Ref: ConnectWSIntegration
+          - /
+          - - integrations
+            - Ref: ConnectWSIntegration
   ConnectWSIntegration:
     Type: AWS::ApiGatewayV2::Integration
     Properties:
@@ -1781,13 +1781,13 @@ Resources:
       IntegrationType: AWS_PROXY
       IntegrationUri:
         Fn::Sub:
-        - arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ConnectWSLambda.Arn}/invocations
-        - {}
+          - arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ConnectWSLambda.Arn}/invocations
+          - {}
   ConnectWSPermission:
     Type: AWS::Lambda::Permission
     DependsOn:
-    - WS
-    - ConnectWSLambda
+      - WS
+      - ConnectWSLambda
     Properties:
       Action: lambda:InvokeFunction
       FunctionName:
@@ -1816,8 +1816,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -1825,9 +1825,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events: {}
   DefaultWSRoute:
     Type: AWS::ApiGatewayV2::Route
@@ -1838,9 +1838,9 @@ Resources:
       OperationName: DefaultWSRoute
       Target:
         Fn::Join:
-        - /
-        - - integrations
-          - Ref: DefaultWSIntegration
+          - /
+          - - integrations
+            - Ref: DefaultWSIntegration
   DefaultWSIntegration:
     Type: AWS::ApiGatewayV2::Integration
     Properties:
@@ -1849,13 +1849,13 @@ Resources:
       IntegrationType: AWS_PROXY
       IntegrationUri:
         Fn::Sub:
-        - arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${DefaultWSLambda.Arn}/invocations
-        - {}
+          - arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${DefaultWSLambda.Arn}/invocations
+          - {}
   DefaultWSPermission:
     Type: AWS::Lambda::Permission
     DependsOn:
-    - WS
-    - DefaultWSLambda
+      - WS
+      - DefaultWSLambda
     Properties:
       Action: lambda:InvokeFunction
       FunctionName:
@@ -1884,8 +1884,8 @@ Resources:
             Ref: StaticBucket
           ARC_WSS_URL:
             Fn::Sub:
-            - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-            - {}
+              - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+              - {}
           GITHUB_CLIENT_ID: 9527494e09d1bd1db3c3
           GITHUB_CLIENT_SECRET: a278e99b6111d1b0df0d24fc146794be22f81d00
           JWT_SECRET: catwalklrjqwr92309endasjkdn023eqhjdskajhaskj
@@ -1893,9 +1893,9 @@ Resources:
           NEXTAUTH_URL: https://dev.decipad.com/api/auth
       Role:
         Fn::Sub:
-        - arn:aws:iam::${AWS::AccountId}:role/${roleName}
-        - roleName:
-            Ref: Role
+          - arn:aws:iam::${AWS::AccountId}:role/${roleName}
+          - roleName:
+              Ref: Role
       Events: {}
   DisconnectWSRoute:
     Type: AWS::ApiGatewayV2::Route
@@ -1906,9 +1906,9 @@ Resources:
       OperationName: DisconnectWSRoute
       Target:
         Fn::Join:
-        - /
-        - - integrations
-          - Ref: DisconnectWSIntegration
+          - /
+          - - integrations
+            - Ref: DisconnectWSIntegration
   DisconnectWSIntegration:
     Type: AWS::ApiGatewayV2::Integration
     Properties:
@@ -1917,13 +1917,13 @@ Resources:
       IntegrationType: AWS_PROXY
       IntegrationUri:
         Fn::Sub:
-        - arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${DisconnectWSLambda.Arn}/invocations
-        - {}
+          - arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${DisconnectWSLambda.Arn}/invocations
+          - {}
   DisconnectWSPermission:
     Type: AWS::Lambda::Permission
     DependsOn:
-    - WS
-    - DisconnectWSLambda
+      - WS
+      - DisconnectWSLambda
     Properties:
       Action: lambda:InvokeFunction
       FunctionName:
@@ -1935,149 +1935,149 @@ Resources:
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
         Statement:
-        - Effect: Allow
-          Principal:
-            Service: lambda.amazonaws.com
-          Action: sts:AssumeRole
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
       Policies:
-      - PolicyName: ArcGlobalPolicy
-        PolicyDocument:
-          Statement:
-          - Effect: Allow
-            Action:
-            - logs:CreateLogGroup
-            - logs:CreateLogStream
-            - logs:PutLogEvents
-            - logs:DescribeLogStreams
-            Resource: arn:aws:logs:*:*:*
-      - PolicyName: ArcStaticBucketPolicy
-        PolicyDocument:
-          Statement:
-          - Effect: Allow
-            Action:
-            - s3:GetObject
-            - s3:PutObject
-            - s3:PutObjectAcl
-            - s3:DeleteObject
-            Resource:
-            - Fn::Sub:
-              - arn:aws:s3:::${bukkit}
-              - bukkit:
-                  Ref: StaticBucket
-            - Fn::Sub:
-              - arn:aws:s3:::${bukkit}/*
-              - bukkit:
-                  Ref: StaticBucket
-      - PolicyName: ArcDynamoPolicy
-        PolicyDocument:
-          Statement:
-          - Effect: Allow
-            Action:
-            - dynamodb:BatchGetItem
-            - dynamodb:BatchWriteItem
-            - dynamodb:PutItem
-            - dynamodb:DeleteItem
-            - dynamodb:GetItem
-            - dynamodb:Query
-            - dynamodb:Scan
-            - dynamodb:UpdateItem
-            - dynamodb:GetRecords
-            - dynamodb:GetShardIterator
-            - dynamodb:DescribeStream
-            - dynamodb:ListStreams
-            Resource:
-            - Fn::Sub:
-              - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}
-              - tablename:
-                  Ref: TestTable
-            - Fn::Sub:
-              - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/*
-              - tablename:
-                  Ref: TestTable
-            - Fn::Sub:
-              - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/stream/*
-              - tablename:
-                  Ref: TestTable
-            - Fn::Sub:
-              - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}
-              - tablename:
-                  Ref: UsersTable
-            - Fn::Sub:
-              - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/*
-              - tablename:
-                  Ref: UsersTable
-            - Fn::Sub:
-              - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/stream/*
-              - tablename:
-                  Ref: UsersTable
-            - Fn::Sub:
-              - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}
-              - tablename:
-                  Ref: UserprofilesTable
-            - Fn::Sub:
-              - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/*
-              - tablename:
-                  Ref: UserprofilesTable
-            - Fn::Sub:
-              - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/stream/*
-              - tablename:
-                  Ref: UserprofilesTable
-            - Fn::Sub:
-              - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}
-              - tablename:
-                  Ref: UserkeysTable
-            - Fn::Sub:
-              - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/*
-              - tablename:
-                  Ref: UserkeysTable
-            - Fn::Sub:
-              - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/stream/*
-              - tablename:
-                  Ref: UserkeysTable
-            - Fn::Sub:
-              - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}
-              - tablename:
-                  Ref: SyncdocTable
-            - Fn::Sub:
-              - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/*
-              - tablename:
-                  Ref: SyncdocTable
-            - Fn::Sub:
-              - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/stream/*
-              - tablename:
-                  Ref: SyncdocTable
-            - Fn::Sub:
-              - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}
-              - tablename:
-                  Ref: ConnectionsTable
-            - Fn::Sub:
-              - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/*
-              - tablename:
-                  Ref: ConnectionsTable
-            - Fn::Sub:
-              - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/stream/*
-              - tablename:
-                  Ref: ConnectionsTable
-            - Fn::Sub:
-              - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}
-              - tablename:
-                  Ref: CollabsTable
-            - Fn::Sub:
-              - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/*
-              - tablename:
-                  Ref: CollabsTable
-            - Fn::Sub:
-              - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/stream/*
-              - tablename:
-                  Ref: CollabsTable
+        - PolicyName: ArcGlobalPolicy
+          PolicyDocument:
+            Statement:
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                  - logs:DescribeLogStreams
+                Resource: arn:aws:logs:*:*:*
+        - PolicyName: ArcStaticBucketPolicy
+          PolicyDocument:
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                  - s3:PutObjectAcl
+                  - s3:DeleteObject
+                Resource:
+                  - Fn::Sub:
+                      - arn:aws:s3:::${bukkit}
+                      - bukkit:
+                          Ref: StaticBucket
+                  - Fn::Sub:
+                      - arn:aws:s3:::${bukkit}/*
+                      - bukkit:
+                          Ref: StaticBucket
+        - PolicyName: ArcDynamoPolicy
+          PolicyDocument:
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:BatchGetItem
+                  - dynamodb:BatchWriteItem
+                  - dynamodb:PutItem
+                  - dynamodb:DeleteItem
+                  - dynamodb:GetItem
+                  - dynamodb:Query
+                  - dynamodb:Scan
+                  - dynamodb:UpdateItem
+                  - dynamodb:GetRecords
+                  - dynamodb:GetShardIterator
+                  - dynamodb:DescribeStream
+                  - dynamodb:ListStreams
+                Resource:
+                  - Fn::Sub:
+                      - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}
+                      - tablename:
+                          Ref: TestTable
+                  - Fn::Sub:
+                      - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/*
+                      - tablename:
+                          Ref: TestTable
+                  - Fn::Sub:
+                      - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/stream/*
+                      - tablename:
+                          Ref: TestTable
+                  - Fn::Sub:
+                      - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}
+                      - tablename:
+                          Ref: UsersTable
+                  - Fn::Sub:
+                      - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/*
+                      - tablename:
+                          Ref: UsersTable
+                  - Fn::Sub:
+                      - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/stream/*
+                      - tablename:
+                          Ref: UsersTable
+                  - Fn::Sub:
+                      - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}
+                      - tablename:
+                          Ref: UserprofilesTable
+                  - Fn::Sub:
+                      - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/*
+                      - tablename:
+                          Ref: UserprofilesTable
+                  - Fn::Sub:
+                      - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/stream/*
+                      - tablename:
+                          Ref: UserprofilesTable
+                  - Fn::Sub:
+                      - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}
+                      - tablename:
+                          Ref: UserkeysTable
+                  - Fn::Sub:
+                      - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/*
+                      - tablename:
+                          Ref: UserkeysTable
+                  - Fn::Sub:
+                      - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/stream/*
+                      - tablename:
+                          Ref: UserkeysTable
+                  - Fn::Sub:
+                      - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}
+                      - tablename:
+                          Ref: SyncdocTable
+                  - Fn::Sub:
+                      - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/*
+                      - tablename:
+                          Ref: SyncdocTable
+                  - Fn::Sub:
+                      - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/stream/*
+                      - tablename:
+                          Ref: SyncdocTable
+                  - Fn::Sub:
+                      - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}
+                      - tablename:
+                          Ref: ConnectionsTable
+                  - Fn::Sub:
+                      - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/*
+                      - tablename:
+                          Ref: ConnectionsTable
+                  - Fn::Sub:
+                      - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/stream/*
+                      - tablename:
+                          Ref: ConnectionsTable
+                  - Fn::Sub:
+                      - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}
+                      - tablename:
+                          Ref: CollabsTable
+                  - Fn::Sub:
+                      - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/*
+                      - tablename:
+                          Ref: CollabsTable
+                  - Fn::Sub:
+                      - arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${tablename}/stream/*
+                      - tablename:
+                          Ref: CollabsTable
   TestParam:
     Type: AWS::SSM::Parameter
     Properties:
       Type: String
       Name:
         Fn::Sub:
-        - /${AWS::StackName}/tables/${tablename}
-        - tablename: test
+          - /${AWS::StackName}/tables/${tablename}
+          - tablename: test
       Value:
         Ref: TestTable
   UsersParam:
@@ -2086,8 +2086,8 @@ Resources:
       Type: String
       Name:
         Fn::Sub:
-        - /${AWS::StackName}/tables/${tablename}
-        - tablename: users
+          - /${AWS::StackName}/tables/${tablename}
+          - tablename: users
       Value:
         Ref: UsersTable
   UserprofilesParam:
@@ -2096,8 +2096,8 @@ Resources:
       Type: String
       Name:
         Fn::Sub:
-        - /${AWS::StackName}/tables/${tablename}
-        - tablename: userprofiles
+          - /${AWS::StackName}/tables/${tablename}
+          - tablename: userprofiles
       Value:
         Ref: UserprofilesTable
   UserkeysParam:
@@ -2106,8 +2106,8 @@ Resources:
       Type: String
       Name:
         Fn::Sub:
-        - /${AWS::StackName}/tables/${tablename}
-        - tablename: userkeys
+          - /${AWS::StackName}/tables/${tablename}
+          - tablename: userkeys
       Value:
         Ref: UserkeysTable
   SyncdocParam:
@@ -2116,8 +2116,8 @@ Resources:
       Type: String
       Name:
         Fn::Sub:
-        - /${AWS::StackName}/tables/${tablename}
-        - tablename: syncdoc
+          - /${AWS::StackName}/tables/${tablename}
+          - tablename: syncdoc
       Value:
         Ref: SyncdocTable
   ConnectionsParam:
@@ -2126,8 +2126,8 @@ Resources:
       Type: String
       Name:
         Fn::Sub:
-        - /${AWS::StackName}/tables/${tablename}
-        - tablename: connections
+          - /${AWS::StackName}/tables/${tablename}
+          - tablename: connections
       Value:
         Ref: ConnectionsTable
   CollabsParam:
@@ -2136,8 +2136,8 @@ Resources:
       Type: String
       Name:
         Fn::Sub:
-        - /${AWS::StackName}/tables/${tablename}
-        - tablename: collabs
+          - /${AWS::StackName}/tables/${tablename}
+          - tablename: collabs
       Value:
         Ref: CollabsTable
   StaticBucketParam:
@@ -2146,8 +2146,8 @@ Resources:
       Type: String
       Name:
         Fn::Sub:
-        - /${AWS::StackName}/static/${key}
-        - key: bucket
+          - /${AWS::StackName}/static/${key}
+          - key: bucket
       Value:
         Ref: StaticBucket
   StaticFingerprintParam:
@@ -2156,8 +2156,8 @@ Resources:
       Type: String
       Name:
         Fn::Sub:
-        - /${AWS::StackName}/static/${key}
-        - key: fingerprint
+          - /${AWS::StackName}/static/${key}
+          - key: fingerprint
       Value: 'false'
   ParameterStorePolicy:
     Type: AWS::IAM::Policy
@@ -2166,22 +2166,22 @@ Resources:
       PolicyName: ArcParameterStorePolicy
       PolicyDocument:
         Statement:
-        - Effect: Allow
-          Action: ssm:GetParametersByPath
-          Resource:
-            Fn::Sub:
-            - arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/${AWS::StackName}
-            - {}
+          - Effect: Allow
+            Action: ssm:GetParametersByPath
+            Resource:
+              Fn::Sub:
+                - arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/${AWS::StackName}
+                - {}
       Roles:
-      - Ref: Role
+        - Ref: Role
 Outputs:
   API:
     Description: API Gateway (HTTP)
     Value:
       Fn::Sub:
-      - https://${ApiId}.execute-api.${AWS::Region}.amazonaws.com
-      - ApiId:
-          Ref: HTTP
+        - https://${ApiId}.execute-api.${AWS::Region}.amazonaws.com
+        - ApiId:
+            Ref: HTTP
   ApiId:
     Description: API ID (ApiId)
     Value:
@@ -2190,12 +2190,12 @@ Outputs:
     Description: Bucket URL
     Value:
       Fn::Sub:
-      - http://${bukkit}.s3-website.${AWS::Region}.amazonaws.com
-      - bukkit:
-          Ref: StaticBucket
+        - http://${bukkit}.s3-website.${AWS::Region}.amazonaws.com
+        - bukkit:
+            Ref: StaticBucket
   WSS:
     Description: WebSocket Endpoint
     Value:
       Fn::Sub:
-      - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
-      - {}
+        - wss://${WS}.execute-api.${AWS::Region}.amazonaws.com/staging
+        - {}

@@ -25,7 +25,21 @@ function createHandler({
 
   const handler = server.createHandler();
 
-  return (event, context, callback) => {
+  return (event, context, _callback) => {
+    const callback = (err, reply) => {
+      if (!err && context.additionalHeaders.size > 0) {
+        if (!reply.headers) {
+          reply.headers = {};
+        }
+        for (const [key, value] of context.additionalHeaders) {
+          reply.headers[key] = value;
+        }
+      }
+      _callback(err, reply);
+    };
+
+    context.additionalHeaders = new Map();
+
     event.httpMethod = event.httpMethod
       ? event.httpMethod
       : event.requestContext.http.method;
