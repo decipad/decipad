@@ -59,6 +59,7 @@ jobs:
           export SAM_LOCATION="s3://decipad-backend-sam/pr${PR}.decipad.com"
 
           scripts/pull-sam.sh
+          cd apps/backend
           npm run deploy:pr -- "pr${PR}"
           scripts/push-sam.sh
 
