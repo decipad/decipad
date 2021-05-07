@@ -16,18 +16,12 @@ const service = new SESV2(serviceOptions);
 exports.handler = arc.queues.subscribe(handler);
 
 async function handler({ template: templateName, ...params }) {
-  console.log('DECI_SES_ACCESS_KEY_ID:', process.env.DECI_SES_ACCESS_KEY_ID);
-
-  console.log(JSON.stringify(params, null, 2));
-
   const template = templates[templateName];
   if (!template) {
     throw new Error(`Could not find template with name ${templateName}`);
   }
 
   const { subject, body } = template(params);
-
-  console.log({ subject, body });
 
   await sendEmail({
     to: params.to.email,
