@@ -12,7 +12,7 @@ function testWithSandbox(description, fn) {
     let beforeWorkingDir;
 
     beforeAll(async () => {
-      process.env.PORT = await getPort();
+      process.env.DECI_PORT = process.env.PORT = await getPort();
       process.env.ARC_EVENTS_PORT = await getPort();
       process.env.ARC_TABLES_PORT = await getPort();
     });

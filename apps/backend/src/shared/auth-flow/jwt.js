@@ -2,8 +2,6 @@
 
 const maxAge = 30 * 24 * 60 * 60;
 
-console;
-
 module.exports = ({ NextAuthJWT: jwt }) => {
   const conf = {
     secret: process.env.JWT_SECRET,

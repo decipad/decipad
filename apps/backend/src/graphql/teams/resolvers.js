@@ -5,8 +5,7 @@ const { nanoid } = require('nanoid');
 const { UserInputError } = require('apollo-server-lambda');
 const { check: checkAuthorized, requireUser } = require('../authorization');
 
-const inAutomatedTests = !!process.env.JEST_WORKER_ID;
-const inTesting = process.env.ARC_ENV === 'testing';
+const inTesting = !!process.env.JEST_WORKER_ID;
 
 const resolvers = {
   Query: {
@@ -104,11 +103,11 @@ const resolvers = {
 
       const inviteAcceptLink = `${
         inTesting
-          ? `http://localhost:${process.env.DECI_PORT || process.env.PORT}`
+          ? `http://localhost:${process.env.PORT}`
           : process.env.DECI_APP_URL_BASE
       }/api/teaminvites/${newInvite.id}/accept`;
 
-      if (!inAutomatedTests) {
+      if (!inTesting) {
         await arc.queues.publish({
           name: 'sendemail',
           payload: {
