@@ -1,6 +1,6 @@
 'use strict';
 
-const tables = require('../../tables');
+const tables = require('../tables');
 
 function createAdapter() {
   async function getAdapter(/*appOptions*/) {

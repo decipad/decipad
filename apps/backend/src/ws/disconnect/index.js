@@ -15,8 +15,8 @@ exports.handler = async function ws(event) {
     await data.collabs.delete({ id: collab.id });
   }
 
-  await tables.connections.delete({
-    id: data.requestContext.connectionId,
+  await data.connections.delete({
+    id: event.requestContext.connectionId,
   });
 
   return { statusCode: 200 };

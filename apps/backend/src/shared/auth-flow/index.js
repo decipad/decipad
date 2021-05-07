@@ -1,6 +1,6 @@
 'use strict';
 
-const tables = require('../../tables');
+const tables = require('../tables');
 const GitHub = require('./providers/github');
 const { nanoid } = require('nanoid');
 const adaptReqRes = require('./adapt-req-res');

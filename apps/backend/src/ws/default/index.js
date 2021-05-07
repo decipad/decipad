@@ -12,7 +12,7 @@ exports.handler = async function ws(event) {
 
   const connId = event.requestContext.connectionId;
 
-  const connection = await tables.connections.get({
+  const connection = await data.connections.get({
     id: connId,
   });
 
