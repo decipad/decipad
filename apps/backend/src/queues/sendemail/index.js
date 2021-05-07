@@ -9,13 +9,12 @@ const serviceOptions = {
   region: 'eu-west-2',
 };
 
-console.log('serviceOptions:', serviceOptions);
-
 const service = new SESV2(serviceOptions);
 
 exports.handler = arc.queues.subscribe(handler);
 
 async function handler({ template: templateName, ...params }) {
+  console.log('SEND EMAIL:', { template: templateName, ...params });
   const template = templates[templateName];
   if (!template) {
     throw new Error(`Could not find template with name ${templateName}`);
@@ -24,7 +23,7 @@ async function handler({ template: templateName, ...params }) {
   const { subject, body } = template(params);
 
   await sendEmail({
-    to: params.to.email,
+    to: params.email || params.to.email,
     body,
     subject,
   });

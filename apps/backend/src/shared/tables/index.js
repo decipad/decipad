@@ -16,12 +16,23 @@ module.exports = async function tables() {
   return tables;
 };
 
-function observe(tables, tableName) {
+async function observe(tables, tableName) {
   const table = tables[tableName];
   for (const methodName of observedMethods) {
     const method = table[methodName];
-    table[methodName] = (...args) => {
-      return method.apply(table, args);
+    table[methodName] = async (args) => {
+      const ret = await method.call(table, args);
+
+      await arc.queues.publish({
+        name: `${tableName}-changes`,
+        payload: {
+          table: tableName,
+          action: methodName,
+          args,
+        },
+      });
+
+      return ret;
     };
   }
 }

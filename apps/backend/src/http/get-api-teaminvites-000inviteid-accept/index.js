@@ -1,5 +1,5 @@
 const tables = require('@architect/shared/tables');
-let NextAuthJWT = require('next-auth/jwt');
+const NextAuthJWT = require('next-auth/jwt');
 const handle = require('@architect/shared/handle');
 const auth = require('@architect/shared/auth');
 

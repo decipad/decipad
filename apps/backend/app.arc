@@ -40,6 +40,8 @@ put /api/pads/:padid/content/changes
 
 get /api/teaminvites/:inviteid/accept
 
+get /api/userkeyvalidations/:userkeyvalidationid/validate
+
 @ws
 
 
@@ -61,7 +63,14 @@ userprofiles
 userkeys
   id *String
   user_id String
-  validated_when Number
+  validated_at Number
+  validation_msg_sent_at Number
+  encrypt true
+
+userkeyvalidations
+  id *String
+  userkey_id: String
+  expires_at TTL
   encrypt true
 
 syncdoc
@@ -132,6 +141,7 @@ teamusers
 @queues
 
 sendemail
+userkeys-changes
 
 
 #@plugins

@@ -68,7 +68,7 @@ module.exports = function createAuthHandler({ NextAuth, NextAuthJWT }) {
 
         if (githubUser.email) {
           const newEmailUserKey = {
-            id: `${githubUser.email}:${githubUser.email}`,
+            id: `email:${githubUser.email}`,
             user_id: newUser.id,
           };
 
