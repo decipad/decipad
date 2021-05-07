@@ -61,6 +61,7 @@ userprofiles
 userkeys
   id *String
   user_id String
+  validated_when Number
   encrypt true
 
 syncdoc
@@ -88,12 +89,14 @@ permissions
 teams
   id *String
   name String
+  encrypt true
 
 teamusers
   id *String
   team_id String
   user_id String
   permission String
+  encrypt true
 
 teaminvites
   id *String
@@ -102,6 +105,7 @@ teaminvites
   invited_by_user_id String
   permission String
   expires_at TTL
+  encrypt true
 
 
 @indexes

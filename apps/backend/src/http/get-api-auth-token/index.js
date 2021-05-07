@@ -15,7 +15,7 @@ const purposes = {
 };
 
 exports.handler = handle(async (event) => {
-  const { token, user } = await auth(event, { NextAuthJWT });
+  const { user } = await auth(event, { NextAuthJWT });
 
   if (user) {
     const purposeName = event.queryStringParameters.for;

@@ -1,5 +1,5 @@
-const arc = require('@architect/functions');
 const { parse: parseCookie } = require('simple-cookie');
+const tables = require('./tables');
 const jwtConf = require('./auth-flow/jwt');
 
 const TOKEN_COOKIE_NAMES = [
@@ -22,8 +22,8 @@ async function auth(event, { NextAuthJWT }) {
         token,
       });
       if (decoded.accessToken) {
-        const tables = await arc.tables();
-        user = await tables.users.get({ id: decoded.accessToken });
+        const data = await tables();
+        user = await data.users.get({ id: decoded.accessToken });
       }
     } catch (err) {
       console.error(err.message);

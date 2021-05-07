@@ -1,4 +1,4 @@
-const arc = require('@architect/functions');
+const tables = require('../tables');
 const auth = require('../auth');
 
 module.exports = async function get(id, { NextAuthJWT }) {
@@ -11,8 +11,8 @@ module.exports = async function get(id, { NextAuthJWT }) {
     };
   }
 
-  const tables = await arc.tables();
-  let doc = await tables.syncdoc.get({ id });
+  const data = await tables();
+  let doc = await data.syncdoc.get({ id });
   if (!doc) {
     return null;
   }

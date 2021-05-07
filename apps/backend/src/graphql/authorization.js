@@ -1,5 +1,5 @@
 const { AuthenticationError, ForbiddenError } = require('apollo-server-lambda');
-const arc = require('@architect/functions');
+const tables = require('../shared/tables');
 
 function requireUser(context) {
   if (!context.user) {
@@ -12,7 +12,7 @@ async function check(resource, context, permissionType) {
   const user = requireUser(context);
 
   const id = `/users/${user.id}${resource}`;
-  const data = await arc.tables();
+  const data = await tables();
   const permission = await data.permissions.get({ id });
 
   if (!permission || !isEnoughPermission(permission.type, permissionType)) {

@@ -56,8 +56,6 @@ function sendEmail({ to, body, subject }) {
       ReplyToAddresses: [process.env.DECI_FROM_EMAIL_ADDRESS],
     };
 
-    console.log({ params });
-
     service.sendEmail(params, (err) => {
       if (err) {
         return reject(err);

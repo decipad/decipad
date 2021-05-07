@@ -1,6 +1,7 @@
 'use strict';
 
 const arc = require('@architect/functions');
+const tables = require('../../shared/tables');
 const { nanoid } = require('nanoid');
 const { UserInputError } = require('apollo-server-lambda');
 const { check: checkAuthorized, requireUser } = require('../authorization');
@@ -11,7 +12,7 @@ const resolvers = {
   Query: {
     async teams(parent, args, context) {
       const user = requireUser(context);
-      const data = await arc.tables();
+      const data = await tables();
       const teamUsers = await data.teamusers.query({
         IndexName: 'user_id-index',
         KeyConditionExpression: 'user_id = :user_id',
@@ -41,7 +42,7 @@ const resolvers = {
         id: nanoid(),
         name: inputTeam.name,
       };
-      const data = await arc.tables();
+      const data = await tables();
 
       await data.teams.put(newTeam);
 
@@ -73,7 +74,7 @@ const resolvers = {
         context,
         'WRITE'
       );
-      const data = await arc.tables();
+      const data = await tables();
       const team = await data.teams.get({ id: teamId });
       if (!team) {
         throw new UserInputError(`Team with id ${teamId} not found`);
@@ -128,7 +129,7 @@ const resolvers = {
     async removeUserFromTeam(_, { teamId, userId }, context) {
       await checkAuthorized(`/teams/${teamId}`, context, 'WRITE');
 
-      const data = await arc.tables();
+      const data = await tables();
       const id = `${teamId}:${userId}`;
       await data.teamusers.delete({ id });
     },
@@ -140,7 +141,7 @@ const resolvers = {
         'READ'
       );
 
-      const data = await arc.tables();
+      const data = await tables();
 
       const adminTeamUsers = (
         await data.teamusers.query({
@@ -169,7 +170,7 @@ const resolvers = {
     async removeTeam(_, { teamId }, context) {
       await checkAuthorized(`/teams/${teamId}`, context, 'ADMIN');
 
-      const data = await arc.tables();
+      const data = await tables();
 
       const teamUsers = (
         await data.teamusers.query({
@@ -194,7 +195,7 @@ const resolvers = {
     async teamUsers(team, args, context) {
       await checkAuthorized(`/teams/${team.id}`, context, 'READ');
 
-      const data = await arc.tables();
+      const data = await tables();
 
       const teamUsers = (
         await data.teamusers.query({
@@ -211,11 +212,11 @@ const resolvers = {
   },
   TeamUser: {
     async user(teamUser) {
-      const data = await arc.tables();
+      const data = await tables();
       return await data.users.get({ id: teamUser.user_id });
     },
     async team(teamUser) {
-      const data = await arc.tables();
+      const data = await tables();
       return await data.teams.get({ id: teamUser.team_id });
     },
   },

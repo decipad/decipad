@@ -1,4 +1,4 @@
-const arc = require('@architect/functions');
+const tables = require('@architect/shared/tables');
 let NextAuthJWT = require('next-auth/jwt');
 const handle = require('@architect/shared/handle');
 const auth = require('@architect/shared/auth');
@@ -13,9 +13,9 @@ exports.handler = handle(async (event) => {
     };
   }
 
-  const tables = await arc.tables();
+  const data = await tables();
 
-  const invite = await tables.teaminvites.get({
+  const invite = await data.teaminvites.get({
     id: event.pathParameters.inviteid,
   });
   if (!invite) {
@@ -39,7 +39,7 @@ exports.handler = handle(async (event) => {
     permission: invite.permission,
   };
 
-  await tables.teamusers.put(newTeamUser);
+  await data.teamusers.put(newTeamUser);
 
   const newPermission = {
     id: `/users/${user.id}/teams/${invite.team_id}`,
@@ -47,9 +47,9 @@ exports.handler = handle(async (event) => {
     type: invite.permission,
   };
 
-  await tables.permissions.put(newPermission);
+  await data.permissions.put(newPermission);
 
-  await tables.teaminvites.delete({ id: invite.id });
+  await data.teaminvites.delete({ id: invite.id });
 
   return {
     statusCode: 201,

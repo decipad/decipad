@@ -1,4 +1,5 @@
 const arc = require('@architect/functions');
+const tables = require('../tables');
 const Automerge = require('automerge');
 const auth = require('../auth');
 
@@ -22,8 +23,8 @@ module.exports = async function put(id, event, { NextAuthJWT }) {
     body = event.body;
   }
 
-  const tables = await arc.tables();
-  let doc = await tables.syncdoc.get({ id });
+  const data = await tables();
+  let doc = await data.syncdoc.get({ id });
   let needsCreate = false;
 
   if (!doc) {
@@ -41,11 +42,11 @@ module.exports = async function put(id, event, { NextAuthJWT }) {
   const changes = Automerge.getChanges(before, after);
 
   if (changes.length > 0) {
-    await tables.syncdoc.put(doc);
+    await data.syncdoc.put(doc);
 
     // Notify room
 
-    const collabs = await tables.collabs.query({
+    const collabs = await data.collabs.query({
       IndexName: 'room-index',
       KeyConditionExpression: 'room = :room',
       ExpressionAttributeValues: {
@@ -64,7 +65,7 @@ module.exports = async function put(id, event, { NextAuthJWT }) {
       }
     }
   } else if (needsCreate) {
-    await tables.syncdoc.put(doc);
+    await data.syncdoc.put(doc);
   }
 
   return { ok: true };
