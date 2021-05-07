@@ -13,17 +13,19 @@ const resolvers = {
     async teams(parent, args, context) {
       const user = requireUser(context);
       const data = await tables();
-      const teamUsers = await data.teamusers.query({
-        IndexName: 'user_id-index',
-        KeyConditionExpression: 'user_id = :user_id',
+      const permissions = await data.permissions.query({
+        IndexName: 'byUserId',
+        KeyConditionExpression:
+          'user_id = :user_id and resource_type = :resource_type',
         ExpressionAttributeValues: {
           ':user_id': user.id,
+          ':resource_type': 'teams',
         },
       });
 
       const teams = [];
-      for (const teamUser of teamUsers.Items) {
-        const team = await data.teams.get({ id: teamUser.team_id });
+      for (const permission of permissions.Items) {
+        const team = await data.teams.get({ id: permission.resource_id });
         if (team) {
           teams.push(team);
         }
@@ -49,21 +51,14 @@ const resolvers = {
       const teamResource = `/teams/${newTeam.id}`;
       const newTeamPermission = {
         id: `/users/${context.user.id}${teamResource}`,
-        resource: teamResource,
+        resource_type: 'teams',
+        resource_uri: teamResource,
+        resource_id: newTeam.id,
         user_id: user.id,
         type: 'ADMIN',
       };
 
       await data.permissions.put(newTeamPermission);
-
-      const newTeamUser = {
-        id: nanoid(),
-        user_id: user.id,
-        team_id: newTeam.id,
-        permission: 'ADMIN',
-      };
-
-      await data.teamusers.put(newTeamUser);
 
       return newTeam;
     },
@@ -91,22 +86,23 @@ const resolvers = {
 
       const newInvite = {
         id: nanoid(),
-        team_id: team.id,
+        resource_type: 'teams',
+        resource_id: team.id,
         user_id: user.id,
-        permission,
         invited_by_user_id: sessionUser.id,
+        permission,
         expires_at:
           Math.round(Date.now() / 1000) +
           Number(process.env.DECI_INVITE_EXPIRATION_SECONDS),
       };
 
-      await data.teaminvites.put(newInvite);
+      await data.invites.put(newInvite);
 
       const inviteAcceptLink = `${
         inTesting
           ? `http://localhost:${process.env.PORT}`
           : process.env.DECI_APP_URL_BASE
-      }/api/teaminvites/${newInvite.id}/accept`;
+      }/api/invites/${newInvite.id}/accept`;
 
       if (!inTesting) {
         await arc.queues.publish({
@@ -130,62 +126,55 @@ const resolvers = {
       await checkAuthorized(`/teams/${teamId}`, context, 'WRITE');
 
       const data = await tables();
-      const id = `${teamId}:${userId}`;
-      await data.teamusers.delete({ id });
+      const id = `/users/${userId}/teams/${teamId}`;
+      await data.permissions.delete({ id });
     },
 
     async removeSelfFromTeam(_, { teamId }, context) {
-      const sessionUser = await checkAuthorized(
-        `/teams/${teamId}`,
-        context,
-        'READ'
-      );
+      const resource = `/teams/${teamId}`;
+      const sessionUser = await checkAuthorized(resource, context, 'READ');
 
       const data = await tables();
 
-      const adminTeamUsers = (
-        await data.teamusers.query({
-          IndexName: 'team_id-index',
-          KeyConditionExpression: 'team_id = :team_id',
+      const permissions = (
+        await data.permissions.query({
+          IndexName: 'byResource',
+          KeyConditionExpression: 'resource_uri = :resource_uri',
           ExpressionAttributeValues: {
-            ':team_id': teamId,
+            ':resource_uri': resource,
           },
         })
-      ).Items.filter((teamUser) => teamUser.permission === 'ADMIN');
+      ).Items.filter((permission) => permission.type === 'ADMIN');
 
       if (
-        adminTeamUsers.length === 1 &&
-        sessionUser.id === adminTeamUsers[0].user_id
+        permissions.length === 1 &&
+        sessionUser.id === permissions[0].user_id
       ) {
         throw new UserInputError('Cannot remove unique admin user');
       }
 
-      const teamUserId = `${teamId}:${sessionUser.id}`;
-      await data.teamusers.delete({ id: teamUserId });
-
-      const permissionId = `/users/${sessionUser.id}/teams/${teamId}`;
+      const permissionId = `/users/${sessionUser.id}${resource}`;
       await data.permissions.delete({ id: permissionId });
     },
 
     async removeTeam(_, { teamId }, context) {
-      await checkAuthorized(`/teams/${teamId}`, context, 'ADMIN');
+      const resource = `/teams/${teamId}`;
+      await checkAuthorized(resource, context, 'ADMIN');
 
       const data = await tables();
 
       const teamUsers = (
-        await data.teamusers.query({
-          IndexName: 'team_id-index',
-          KeyConditionExpression: 'team_id = :team_id',
+        await data.permissions.query({
+          IndexName: 'byResource',
+          KeyConditionExpression: 'resource_uri = :resource_uri',
           ExpressionAttributeValues: {
-            ':team_id': teamId,
+            ':resource_uri': resource,
           },
         })
       ).Items;
 
       for (const teamUser of teamUsers) {
-        await data.teamusers.delete({ id: teamUser.id });
-        const permissionId = `/users/${teamUser.user_id}/teams/${teamId}`;
-        await data.permissions.delete({ id: permissionId });
+        await data.permissions.delete({ id: teamUser.id });
       }
 
       await data.teams.delete({ id: teamId });
@@ -193,21 +182,24 @@ const resolvers = {
   },
   Team: {
     async teamUsers(team, args, context) {
-      await checkAuthorized(`/teams/${team.id}`, context, 'READ');
+      const resource = `/teams/${team.id}`;
+      await checkAuthorized(resource, context, 'READ');
 
       const data = await tables();
 
-      const teamUsers = (
-        await data.teamusers.query({
-          IndexName: 'team_id-index',
-          KeyConditionExpression: 'team_id = :team_id',
+      return (
+        await data.permissions.query({
+          IndexName: 'byResource',
+          KeyConditionExpression: 'resource_uri = :resource_uri',
           ExpressionAttributeValues: {
-            ':team_id': team.id,
+            ':resource_uri': resource,
           },
         })
-      ).Items;
-
-      return teamUsers;
+      ).Items.map((permission) => ({
+        user_id: permission.user_id,
+        team_id: permission.resource_id,
+        permission: permission.type,
+      }));
     },
   },
   TeamUser: {

@@ -1,7 +1,5 @@
 const tables = require('@architect/shared/tables');
-const NextAuthJWT = require('next-auth/jwt');
 const handle = require('@architect/shared/handle');
-const auth = require('@architect/shared/auth');
 
 exports.handler = handle(async (event) => {
   const data = await tables();

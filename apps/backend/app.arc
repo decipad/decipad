@@ -38,7 +38,7 @@ get /api/pads/:padid/content
 put /api/pads/:padid/content
 put /api/pads/:padid/content/changes
 
-get /api/teaminvites/:inviteid/accept
+get /api/invites/:inviteid/accept
 
 get /api/userkeyvalidations/:userkeyvalidationid/validate
 
@@ -90,8 +90,11 @@ collabs
 
 permissions
   id *String
-  resource String
+  resource_type String
+  resource_uri String
+  resource_id String
   user_id String
+  given_by_user_id String
   type String
   encrypt true
 
@@ -100,16 +103,10 @@ teams
   name String
   encrypt true
 
-teamusers
+invites
   id *String
-  team_id String
-  user_id String
-  permission String
-  encrypt true
-
-teaminvites
-  id *String
-  team_id String
+  resource_type String
+  resource_id String
   user_id String
   invited_by_user_id String
   permission String
@@ -126,16 +123,13 @@ collabs
   conn *String
 
 permissions
-  resource *String
+  resource_uri *String
+  name byResource
 
 permissions
   user_id *String
-
-teamusers
-  team_id *String
-
-teamusers
-  user_id *String
+  resource_type **String
+  name byUserId
 
 
 @queues
