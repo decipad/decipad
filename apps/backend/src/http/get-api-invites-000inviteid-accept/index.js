@@ -48,9 +48,6 @@ exports.handler = handle(async (event) => {
   await data.invites.delete({ id: invite.id });
 
   return {
-    statusCode: 302,
-    headers: {
-      Location: resource,
-    },
+    statusCode: 201,
   };
 });
