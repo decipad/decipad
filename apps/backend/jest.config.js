@@ -5,6 +5,7 @@ module.exports = {
   setupFiles: ['./jest.setup.js'],
   coveragePathIgnorePatterns: ['node_modules'],
   maxConcurrency: 1,
+  maxWorkers: 1,
   coverageThreshold: {
     global: {
       branches: 50,
