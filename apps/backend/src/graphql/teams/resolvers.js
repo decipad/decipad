@@ -4,7 +4,7 @@ const arc = require('@architect/functions');
 const tables = require('../../shared/tables');
 const { nanoid } = require('nanoid');
 const { UserInputError } = require('apollo-server-lambda');
-const { check: checkAuthorized, requireUser } = require('../authorization');
+const { check: checkAuthorized, requireUser, isAuthorized } = require('../authorization');
 
 const inTesting = !!process.env.JEST_WORKER_ID;
 
@@ -213,7 +213,7 @@ const resolvers = {
     },
   },
   User: {
-    async teams(user) {
+    async teams(user, _, context) {
       const data = await tables();
       const permissions = await data.permissions.query({
         IndexName: 'byUserId',

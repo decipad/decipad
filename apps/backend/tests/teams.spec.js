@@ -223,6 +223,11 @@ test('teams', () => {
             teams {
               id
               name
+              teamUsers {
+                user {
+                  teams
+                }
+              }
             }
           }
         `,
