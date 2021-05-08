@@ -4,7 +4,11 @@ const arc = require('@architect/functions');
 const tables = require('../../tables');
 const { nanoid } = require('nanoid');
 const { UserInputError } = require('apollo-server-lambda');
-const { check: checkAuthorized, requireUser, isAuthorized } = require('../authorization');
+const {
+  check: checkAuthorized,
+  requireUser,
+  isAuthorized,
+} = require('../authorization');
 
 const inTesting = !!process.env.JEST_WORKER_ID;
 
@@ -228,17 +232,15 @@ const resolvers = {
       const teams = [];
       for (const permission of permissions.Items) {
         const resource = `/${permission.resource_type}/${permission.resource_id}`;
-        if (await isAuthorized(resource, context, 'READ')) {
-          const team = await data.teams.get({ id: permission.resource_id });
-          if (team) {
-            teams.push(team);
-          }
+        const team = await data.teams.get({ id: permission.resource_id });
+        if (team) {
+          teams.push(team);
         }
       }
 
       return teams;
-    }
-  }
+    },
+  },
 };
 
 module.exports = resolvers;
