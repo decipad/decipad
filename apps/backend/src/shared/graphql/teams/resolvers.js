@@ -232,9 +232,11 @@ const resolvers = {
       const teams = [];
       for (const permission of permissions.Items) {
         const resource = `/${permission.resource_type}/${permission.resource_id}`;
-        const team = await data.teams.get({ id: permission.resource_id });
-        if (team) {
-          teams.push(team);
+        if (await isAuthorized(resource, context, 'READ')) {
+          const team = await data.teams.get({ id: permission.resource_id });
+          if (team) {
+            teams.push(team);
+          }
         }
       }
 
