@@ -212,6 +212,33 @@ const resolvers = {
       return await data.teams.get({ id: teamUser.team_id });
     },
   },
+  User: {
+    async teams(user) {
+      const data = await tables();
+      const permissions = await data.permissions.query({
+        IndexName: 'byUserId',
+        KeyConditionExpression:
+          'user_id = :user_id and resource_type = :resource_type',
+        ExpressionAttributeValues: {
+          ':user_id': user.id,
+          ':resource_type': 'teams',
+        },
+      });
+
+      const teams = [];
+      for (const permission of permissions.Items) {
+        const resource = `/${permission.resource_type}/${permission.resource_id}`;
+        if (await isAuthorized(resource, context, 'READ')) {
+          const team = await data.teams.get({ id: permission.resource_id });
+          if (team) {
+            teams.push(team);
+          }
+        }
+      }
+
+      return teams;
+    }
+  }
 };
 
 module.exports = resolvers;
