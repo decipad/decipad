@@ -62,5 +62,5 @@ async function userKeyChangesHandler({ table, action, args }) {
   const userkey = await data.userkeys.get({ id: args.id });
   userkey.validation_msg_sent_at = Date.now();
 
-  data.userkeys.put(userkey);
+  await data.userkeys.put(userkey);
 }
