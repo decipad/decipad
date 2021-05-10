@@ -146,3 +146,4 @@ userkeys-changes
 
 @aws
 region eu-west-2
+timeout 30
