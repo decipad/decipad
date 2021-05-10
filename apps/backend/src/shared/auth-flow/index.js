@@ -44,6 +44,7 @@ module.exports = function createAuthHandler({ NextAuth, NextAuthJWT }) {
       if (userKey) {
         existingUser = await data.users.get({ id: userKey.user_id });
         if (!existingUser.validated_at) {
+          console.log('NOT VALIDATED YET');
           existingUser = null;
         }
       }
