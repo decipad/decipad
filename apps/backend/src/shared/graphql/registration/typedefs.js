@@ -1,5 +1,5 @@
 module.exports = ({ gql }) => gql`
   type Mutation {
-    createUserViaMagicLink(email: String!): String
+    createUserViaMagicLink(email: String!): User!
   }
 `;

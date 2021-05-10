@@ -3,7 +3,6 @@
 const arc = require('@architect/functions');
 
 const observedTables = ['userkeys'];
-
 const observedMethods = ['put', 'delete'];
 
 module.exports = async function tables() {

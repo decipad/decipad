@@ -27,6 +27,8 @@ const resolvers = {
       };
 
       await data.userkeys.put(newKey);
+
+      return newUser;
     },
   },
 };

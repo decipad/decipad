@@ -91,6 +91,7 @@
     "lorem-ipsum": "^2.0.3",
     "mock-socket": "^9.0.3",
     "prettier": "2.2.1",
+    "realpath": "^1.1.0",
     "rimraf": "^3.0.2",
     "tiny-json-http": "^7.3.0",
     "ts-jest": "26.4.0",

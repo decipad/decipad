@@ -11,6 +11,9 @@ async function userKeyChangesHandler({ table, action, args }) {
   if (inTesting) {
     return;
   }
+
+  console.log('userKeyChangesHandler', table, action, args);
+
   assert.equal(table, 'userkeys');
   if (action === 'delete') {
     return;
