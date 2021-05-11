@@ -5,11 +5,12 @@
 import arc from '@architect/functions';
 import test from './utils/test-with-sandbox';
 import { withAuth, gql } from './utils/call-graphql';
-import auth from './utils/auth';
 import { timeout } from './utils/timeout';
+import auth from './utils/auth';
 
 test('registration via magic link', () => {
   let user;
+  let userKeyValidation;
 
   it('registers', async () => {
     const client = withAuth(await auth());
@@ -28,7 +29,7 @@ test('registration via magic link', () => {
     expect(user).toBeDefined();
   }, 10000);
 
-  it('waits a bit', async () => await timeout(1000));
+  it('waits a bit', async () => await timeout(2000));
 
   it('a user key validation request was created', async () => {
     const data = await arc.tables();
@@ -55,7 +56,8 @@ test('registration via magic link', () => {
       })
     ).Items;
 
-    expect(userKeys).toHaveLength(1);
+    expect(userKeyValidations).toHaveLength(1);
+    userKeyValidation = userKeyValidations[0];
   });
 
   it.todo('can visit that link and get authenticated');

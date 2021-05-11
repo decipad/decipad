@@ -28,7 +28,7 @@
     "dep-graph": "nx dep-graph",
     "help": "nx help",
     "build:grammar": "nearleyc libs/language/src/grammar/deci-language-grammar.ne -o libs/language/src/grammar/deci-language-grammar-generated.js && prettier --write libs/language/src/grammar/deci-language-grammar-generated.js ",
-    "postinstall": "cd apps/backend && npm install && ./symlink-shared.sh",
+    "postinstall": "cd apps/backend && npm install",
     "deploy": "nx export client && cd apps/backend && ./node_modules/.bin/arc deploy",
     "deploy:pr": "nx export client && cd apps/backend && ./node_modules/.bin/arc deploy --name ",
     "undeploy:pr": "cd apps/backend && ./node_modules/.bin/arc destroy "
@@ -100,7 +100,7 @@
   },
   "husky": {
     "hooks": {
-      "pre-commit": "lint-staged && jest --config=./jest.config.js --onlyChanged && yarn typecheck"
+      "pre-commit": "lint-staged && jest --config=./jest.config.js --onlyChanged --maxWorkers=1 && yarn typecheck"
     }
   },
   "lint-staged": {
