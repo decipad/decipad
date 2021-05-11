@@ -31,6 +31,26 @@ const resolvers = {
 
       return newUser;
     },
+
+    async resendRegistrationMagicLinkEmail(_, { email }) {
+      const data = await tables();
+
+      const keyId = `email:${email}`;
+      const key = await data.userkeys.get({ id: keyId });
+
+      if (!key) {
+        throw new UserInputError('User key not found');
+      }
+      if (key.validated_at) {
+        throw new UserInputError('User key already validated');
+      }
+
+      key.validation_msg_sent_at = Date.now();
+
+      await data.userkeys.put(key);
+
+      return true;
+    },
   },
 };
 

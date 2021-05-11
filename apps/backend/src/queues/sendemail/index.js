@@ -11,7 +11,6 @@ async function handler({ template: templateName, ...params }) {
     return;
   }
 
-  console.log('SEND EMAIL:', { template: templateName, ...params });
   const template = templates[templateName];
   if (!template) {
     throw new Error(`Could not find template with name ${templateName}`);

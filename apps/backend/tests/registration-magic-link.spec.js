@@ -62,12 +62,36 @@ test('registration via magic link', () => {
     userKeyValidation = userKeyValidations[0];
   });
 
+  it('can ask to resend link', async () => {
+    const client = withoutAuth();
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          resendRegistrationMagicLinkEmail(email: "testuser1@decipad.com")
+        }
+      `,
+    });
+  });
+
   it('can visit that link and get authenticated', async () => {
     const link = `http://localhost:3333/api/userkeyvalidations/${userKeyValidation.id}/validate?redirect=false`;
     const resp = await fetch(link);
     const cookie = resp.headers.get('set-cookie');
     expect(cookie).toMatch('next-auth.session-token=');
     token = parseCookie(cookie).value;
+  });
+
+  it('no longer can ask to resend link', async () => {
+    const client = withoutAuth();
+    await expect(
+      client.mutate({
+        mutation: gql`
+          mutation {
+            resendRegistrationMagicLinkEmail(email: "testuser1@decipad.com")
+          }
+        `,
+      })
+    ).rejects.toThrow('User key already validated');
   });
 
   it('lets user update their name', async () => {
