@@ -1,7 +1,7 @@
 'use strict';
 
 const tables = require('../tables');
-const GitHub = require('./providers/github');
+const { GitHub, Email } = require('./providers');
 const { nanoid } = require('nanoid');
 const adaptReqRes = require('./adapt-req-res');
 const createDbAdapter = require('./db-adapter');
@@ -21,6 +21,7 @@ module.exports = function createAuthHandler({ NextAuth, NextAuthJWT }) {
       clientId: process.env.GITHUB_CLIENT_ID,
       clientSecret: process.env.GITHUB_CLIENT_SECRET,
     }),
+    Email(),
   ];
 
   const callbacks = {};
@@ -28,68 +29,10 @@ module.exports = function createAuthHandler({ NextAuth, NextAuthJWT }) {
   callbacks.signIn = async function signIn(user, account, metadata) {
     // Deny access to users that are not yet registered
     if (account.provider === 'github' && metadata && metadata.id) {
-      const githubUser = {
-        id: metadata.id,
-        login: metadata.login,
-        name: metadata.name,
-        avatar: metadata.avatar_url,
-        email: metadata.email,
-      };
-
-      let existingUser;
-      const data = await tables();
-      const userKeyId = `${account.provider}:${githubUser.id}`;
-      const userKey = await data.userkeys.get({ id: userKeyId });
-
-      if (userKey) {
-        existingUser = await data.users.get({ id: userKey.user_id });
-        if (!existingUser.validated_at) {
-          console.log('NOT VALIDATED YET');
-          existingUser = null;
-        }
-      }
-      if (!existingUser) {
-        // If the user does not exist, we just create a new one.
-        // In the future, we might want to redirect the user
-        // to a registration page by defining next-auth options.pages.newUser.
-
-        const newUser = {
-          id: nanoid(),
-          name: githubUser.name,
-          last_login: Date.now(),
-          avatar: githubUser.avatar,
-          email: githubUser.email,
-        };
-
-        await data.users.put(newUser);
-
-        const newUserKey = {
-          id: `${account.provider}:${githubUser.id}`,
-          user_id: newUser.id,
-        };
-
-        await data.userkeys.put(newUserKey);
-
-        if (githubUser.email) {
-          const newEmailUserKey = {
-            id: `email:${githubUser.email}`,
-            user_id: newUser.id,
-          };
-
-          console.log('INSERTING NEW EMAIL', newEmailUserKey);
-
-          await data.userkeys.put(newEmailUserKey);
-        }
-
-        existingUser = newUser;
-      }
-
-      user.accessToken = existingUser.id;
-
-      return true;
+      return await signInGithub(user, account, metadata);
+    } else if (metadata.verificationRequest && account.type === 'email') {
+      return await signInEmail(user, account, metadata);
     }
-
-    return false;
   };
 
   callbacks.jwt = async function jwt(token, user) {
@@ -132,3 +75,97 @@ module.exports = function createAuthHandler({ NextAuth, NextAuthJWT }) {
 
   return adaptReqRes(nextAuth);
 };
+
+async function signInGithub(user, account, metadata) {
+  const githubUser = {
+    id: metadata.id,
+    login: metadata.login,
+    name: metadata.name,
+    avatar: metadata.avatar_url,
+    email: metadata.email,
+  };
+
+  let existingUser;
+  const data = await tables();
+  const userKeyId = `${account.provider}:${githubUser.id}`;
+  const userKey = await data.userkeys.get({ id: userKeyId });
+
+  if (userKey) {
+    existingUser = await data.users.get({ id: userKey.user_id });
+  }
+  if (!existingUser) {
+    // If the user does not exist, we just create a new one.
+    // In the future, we might want to redirect the user
+    // to a registration page by defining next-auth options.pages.newUser.
+
+    const newUser = {
+      id: nanoid(),
+      name: githubUser.name,
+      last_login: Date.now(),
+      avatar: githubUser.avatar,
+      email: githubUser.email,
+    };
+
+    await data.users.put(newUser);
+
+    const newUserKey = {
+      id: `${account.provider}:${githubUser.id}`,
+      user_id: newUser.id,
+    };
+
+    await data.userkeys.put(newUserKey);
+
+    if (githubUser.email) {
+      const newEmailUserKey = {
+        id: `email:${githubUser.email}`,
+        user_id: newUser.id,
+      };
+
+      await data.userkeys.put(newEmailUserKey);
+    }
+
+    existingUser = newUser;
+  }
+
+  user.accessToken = existingUser.id;
+
+  return true;
+}
+
+async function signInEmail(user, account, metadata) {
+  let existingUser;
+  const data = await tables();
+  const userKeyId = `email:${metadata.email}`;
+  const userKey = await data.userkeys.get({ id: userKeyId });
+
+  if (userKey) {
+    existingUser = await data.users.get({ id: userKey.user_id });
+  }
+  if (!existingUser) {
+    // If the user does not exist, we just create a new one.
+    // In the future, we might want to redirect the user
+    // to a registration page by defining next-auth options.pages.newUser.
+
+    const newUser = {
+      id: nanoid(),
+      name: '',
+      email: metadata.email,
+    };
+
+    await data.users.put(newUser);
+
+    const newEmailUserKey = {
+      id: `email:${metadata.email}`,
+      user_id: newUser.id,
+      validation_msg_sent_at: Date.now(),
+    };
+
+    await data.userkeys.put(newEmailUserKey);
+
+    existingUser = newUser;
+  }
+
+  user.accessToken = existingUser.id;
+
+  return true;
+}
