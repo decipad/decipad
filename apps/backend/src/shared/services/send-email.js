@@ -1,15 +1,14 @@
 const { SESV2 } = require('aws-sdk');
 
-const serviceOptions = {
-  apiVersion: '2019-09-27',
-  accessKeyId: process.env.DECI_SES_ACCESS_KEY_ID,
-  secretAccessKey: process.env.DECI_SES_SECRET_ACCESS_KEY,
-  region: 'eu-west-2',
-};
-
-const service = new SESV2(serviceOptions);
-
 module.exports = function sendEmail({ to, body, subject }) {
+  const serviceOptions = {
+    apiVersion: '2019-09-27',
+    accessKeyId: process.env.DECI_SES_ACCESS_KEY_ID,
+    secretAccessKey: process.env.DECI_SES_SECRET_ACCESS_KEY,
+    region: 'eu-west-2',
+  };
+
+  const service = new SESV2(serviceOptions);
   return new Promise((resolve, reject) => {
     const params = {
       Content: {
