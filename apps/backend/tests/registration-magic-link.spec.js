@@ -3,6 +3,7 @@
 /* eslint-env jest */
 
 import arc from '@architect/functions';
+import { parse as parseCookie } from 'simple-cookie';
 import test from './utils/test-with-sandbox';
 import { withAuth, gql } from './utils/call-graphql';
 import { timeout } from './utils/timeout';
@@ -11,6 +12,7 @@ import auth from './utils/auth';
 test('registration via magic link', () => {
   let user;
   let userKeyValidation;
+  let token;
 
   it('registers', async () => {
     const client = withAuth(await auth());
@@ -60,7 +62,14 @@ test('registration via magic link', () => {
     userKeyValidation = userKeyValidations[0];
   });
 
-  it.todo('can visit that link and get authenticated');
+  it('can visit that link and get authenticated', async () => {
+    const link = `http://localhost:3333/api/userkeyvalidations/${userKeyValidation.id}/validate?redirect=false`;
+    const resp = await fetch(link);
+    const cookie = resp.headers.get('set-cookie');
+    console.log(cookie);
+    expect(cookie).toMatch('next-auth.session-token=');
+    token = parseCookie(cookie).value;
+  });
 
   it.todo('lets users update their profile data');
 

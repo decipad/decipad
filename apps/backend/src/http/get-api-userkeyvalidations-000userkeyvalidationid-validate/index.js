@@ -51,6 +51,15 @@ exports.handler = handle(async (event) => {
     cookie += '; Secure';
   }
 
+  if (event.queryStringParameters.redirect === 'false') {
+    return {
+      statusCode: 201,
+      headers: {
+        'Set-Cookie': cookie,
+      },
+    };
+  }
+
   return {
     statusCode: 302,
     headers: {
