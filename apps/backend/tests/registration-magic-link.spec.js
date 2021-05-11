@@ -5,7 +5,7 @@
 import arc from '@architect/functions';
 import { parse as parseCookie } from 'simple-cookie';
 import test from './utils/test-with-sandbox';
-import { withAuth, gql } from './utils/call-graphql';
+import { withAuth, withoutAuth, gql } from './utils/call-graphql';
 import { timeout } from './utils/timeout';
 import auth from './utils/auth';
 
@@ -15,7 +15,7 @@ test('registration via magic link', () => {
   let token;
 
   it('registers', async () => {
-    const client = withAuth(await auth());
+    const client = withoutAuth();
     user = (
       await client.mutate({
         mutation: gql`
@@ -66,12 +66,42 @@ test('registration via magic link', () => {
     const link = `http://localhost:3333/api/userkeyvalidations/${userKeyValidation.id}/validate?redirect=false`;
     const resp = await fetch(link);
     const cookie = resp.headers.get('set-cookie');
-    console.log(cookie);
     expect(cookie).toMatch('next-auth.session-token=');
     token = parseCookie(cookie).value;
   });
 
-  it.todo('lets users update their profile data');
+  it('lets user update their name', async () => {
+    const client = withAuth({ token });
+    const self = (
+      await client.query({
+        query: gql`
+          query {
+            self {
+              id
+              name
+            }
+          }
+        `,
+      })
+    ).data.self;
+
+    expect(self).toMatchObject({ id: user.id, name: '' });
+
+    const selfAfter = (
+      await client.mutate({
+        mutation: gql`
+          mutation {
+            updateSelf(props: { name: "My new name" }) {
+              id
+              name
+            }
+          }
+        `,
+      })
+    ).data.updateSelf;
+
+    expect(selfAfter).toMatchObject({ id: user.id, name: 'My new name' });
+  });
 
   it('does not let register twice with the same email', async () => {
     const client = withAuth(await auth());

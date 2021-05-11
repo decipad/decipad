@@ -4,6 +4,7 @@ const playground = require('./playground');
 const modules = [
   require('./global'),
   require('./registration'),
+  require('./users'),
   require('./teams'),
   require('./auth'),
 ];
