@@ -18,8 +18,6 @@ async function sendVerificationRequest({
   token,
   baseUrl,
 }) {
-  console.log('sendVerificationRequest', email, url, token);
-
   await arc.queues.publish({
     name: `sendemail`,
     payload: {

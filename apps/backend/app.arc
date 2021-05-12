@@ -146,6 +146,9 @@ userkeyvalidations
   userkey_id *String
   name byUserKeyId
 
+verificationrequests
+  identifier *String
+  name byIdentifier
 
 @queues
 
