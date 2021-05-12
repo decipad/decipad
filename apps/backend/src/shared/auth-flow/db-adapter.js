@@ -8,7 +8,6 @@ function createAdapter() {
     const data = await tables();
 
     async function createUser(profile) {
-      console.log('ADAPTER: createUser:', profile);
       return null;
     }
 
@@ -69,7 +68,6 @@ function createAdapter() {
     }
 
     async function deleteUser(userId) {
-      console.log('ADAPTER: deleteUser:', userId);
       return null;
     }
 
@@ -169,8 +167,9 @@ function createAdapter() {
 
       const hashedToken = hashToken(token);
       const id = `${identifier}:${hashedToken}`;
+      const verificationRequest = await data.verificationrequests.get({ id });
 
-      return await data.verificationrequests.get({ id });
+      return verificationRequest;
     }
 
     async function deleteVerificationRequest(identifier, token) {

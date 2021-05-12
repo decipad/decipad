@@ -22,6 +22,7 @@ test('sign-in via magic link', () => {
     expect(parsedCookie.name).toBe('next-auth.csrf-token');
     const csrfToken = decodeURIComponent(parsedCookie.value);
     const csrfTokenFirstPart = csrfToken.split('|')[0];
+
     await call('http://localhost:3333/api/auth/signin/email', {
       method: 'POST',
       headers: {
@@ -58,4 +59,7 @@ test('sign-in via magic link', () => {
     expect(verificationRequests).toHaveLength(1);
     verificationRequest = verificationRequests[0];
   });
+
+  // Can't do this because, without accessing the email, there is no way to know the token
+  it.todo('visits the verification request link');
 });
