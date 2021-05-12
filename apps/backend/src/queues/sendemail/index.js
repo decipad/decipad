@@ -4,7 +4,7 @@ const sendEmail = require('@architect/shared/services/send-email');
 
 exports.handler = arc.queues.subscribe(handler);
 
-const inTesting = typeof test !== 'undefined';
+const inTesting = !!process.env.JEST_WORKER_ID;
 
 async function handler({ template: templateName, ...params }) {
   if (inTesting) {
