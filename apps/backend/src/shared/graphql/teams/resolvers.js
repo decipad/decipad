@@ -10,7 +10,7 @@ const {
   isAuthorized,
 } = require('../authorization');
 
-const inTesting = !!process.env.JEST_WORKER_ID;
+const inTesting = typeof test !== 'undefined';
 
 const resolvers = {
   Query: {

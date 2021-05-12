@@ -7,7 +7,7 @@ const adaptReqRes = require('./adapt-req-res');
 const createDbAdapter = require('./db-adapter');
 const jwt = require('./jwt');
 
-const inTesting = !!process.env.JEST_WORKER_ID;
+const inTesting = typeof test !== 'undefined';
 
 if (inTesting) {
   process.env.NEXT_AUTH_URL = 'http://localhost:3333/api/auth';

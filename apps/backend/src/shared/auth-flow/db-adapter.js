@@ -7,7 +7,7 @@ function createAdapter() {
   async function getAdapter({ secret, ...appOptions }) {
     const data = await tables();
 
-    async function createUser(profile) {
+    async function createUser(_profile) {
       return null;
     }
 
@@ -41,10 +41,7 @@ function createAdapter() {
     async function updateUser(user) {
       let verifiedAt;
       if (user.emailVerified) {
-        verifiedAt = user.emailVerified;
-        if (!(verifiedAt instanceof Date)) {
-          verifiedAt = new Date(verifiedAt);
-        }
+        verifiedAt = new Date(user.emailVerified);
         delete user.emailVerified;
 
         const userkey = await data.userkeys.get({
@@ -67,7 +64,7 @@ function createAdapter() {
       return user;
     }
 
-    async function deleteUser(userId) {
+    async function deleteUser(_userId) {
       return null;
     }
 
