@@ -114,6 +114,7 @@ async function signInGithub(user, account, metadata) {
       last_login: Date.now(),
       image: githubUser.image,
       email: githubUser.email,
+      secret: nanoid(),
     };
 
     await data.users.put(newUser);
@@ -160,6 +161,7 @@ async function signInEmail(user, account, metadata) {
       id: nanoid(),
       name: '',
       email: metadata.email,
+      secret: nanoid(),
     };
 
     await data.users.put(newUser);

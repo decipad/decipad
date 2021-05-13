@@ -18,6 +18,7 @@ const resolvers = {
       const newUser = {
         id: nanoid(),
         name: '',
+        secret: nanoid(),
       };
 
       await data.users.put(newUser);

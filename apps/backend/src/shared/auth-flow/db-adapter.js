@@ -39,11 +39,8 @@ function createAdapter() {
     }
 
     async function updateUser(user) {
-      let verifiedAt;
       if (user.emailVerified) {
-        verifiedAt = new Date(user.emailVerified);
-        delete user.emailVerified;
-
+        const verifiedAt = new Date(user.emailVerified);
         const userkey = await data.userkeys.get({
           id: `email:${user.email}`,
         });
@@ -55,13 +52,10 @@ function createAdapter() {
         }
       }
 
+      const previousUser = data.users.get({ id: user.id });
+      const newUser = Object.assign(previousUser, user);
       await data.users.put(user);
-
-      if (verifiedAt) {
-        user.verifiedAt = verifiedAt;
-      }
-
-      return user;
+      return newUser;
     }
 
     async function deleteUser(_userId) {
