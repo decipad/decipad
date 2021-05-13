@@ -39,7 +39,7 @@ module.exports = function createAuthHandler({ NextAuth, NextAuthJWT }) {
   callbacks.signIn = async function signIn(user, account, metadata) {
     if (account.provider === 'github' && metadata && metadata.id) {
       return await signInGithub(user, account, metadata);
-    } else if (metadata.verificationRequest && account.type === 'email') {
+    } else if (account.type === 'email') {
       return await signInEmail(user, account, metadata);
     }
     return false;
@@ -47,7 +47,7 @@ module.exports = function createAuthHandler({ NextAuth, NextAuthJWT }) {
 
   callbacks.jwt = async function jwt(token, user) {
     if (user) {
-      token = { accessToken: user.id };
+      token = { accessToken: user.secret };
     }
 
     return token;
@@ -55,8 +55,6 @@ module.exports = function createAuthHandler({ NextAuth, NextAuthJWT }) {
 
   callbacks.session = async function session(session, token) {
     session.accessToken = token.accessToken;
-    const data = await tables();
-
     const user = await findUserByAccessToken(token.accessToken);
 
     if (user) {
@@ -139,7 +137,7 @@ async function signInGithub(user, account, metadata) {
     existingUser = newUser;
   }
 
-  user.accessToken = existingUser.id;
+  user.accessToken = existingUser.secret;
 
   return true;
 }
@@ -178,7 +176,7 @@ async function signInEmail(user, account, metadata) {
     existingUser = newUser;
   }
 
-  user.accessToken = existingUser.id;
+  user.accessToken = existingUser.secret;
 
   return true;
 }

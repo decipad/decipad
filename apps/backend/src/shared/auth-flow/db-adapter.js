@@ -129,10 +129,10 @@ function createAdapter() {
       const hashedToken = hashToken(token);
 
       const newVerificationRequest = {
-        id: `${identifier}:${hashedToken}`,
+        id: hashToken(`${identifier}:${hashedToken}:${secret}`),
         identifier,
         token: hashedToken,
-        expires_at:
+        expires:
           Math.round(Date.now() / 1000) +
           Number(process.env.DECI_VERIFICATION_EXPIRES_SECONDS || 86400),
       };
@@ -149,23 +149,16 @@ function createAdapter() {
     }
 
     async function getVerificationRequest(identifier, token, secret, provider) {
-      console.log('getVerificationRequest', {
-        identifier,
-        token,
-        secret,
-        provider,
-      });
-
       const hashedToken = hashToken(token);
-      const id = `${identifier}:${hashedToken}`;
+      const id = hashToken(`${identifier}:${hashedToken}:${secret}`);
       const verificationRequest = await data.verificationrequests.get({ id });
 
       return verificationRequest;
     }
 
-    async function deleteVerificationRequest(identifier, token) {
+    async function deleteVerificationRequest(identifier, token, secret) {
       const hashedToken = hashToken(token);
-      const id = `${identifier}:${hashedToken}`;
+      const id = hashToken(`${identifier}:${hashedToken}:${secret}`);
       await data.verificationrequests.delete({ id });
     }
 

@@ -1,5 +1,6 @@
 'use strict';
 
+const assert = require('assert');
 const { UserInputError, ForbiddenError } = require('apollo-server-lambda');
 let NextAuthJWT = require('next-auth/jwt');
 if (typeof NextAuthJWT.encode !== 'function') {
@@ -28,6 +29,7 @@ module.exports = {
       const options = {
         maxAge: 1000 * 60 * 60 * 24, // 1 day
       };
+      assert(user.secret, 'User does not have secret');
       const token = await generateToken(user.secret, options);
       context.additionalHeaders.set(
         'Set-Cookie',

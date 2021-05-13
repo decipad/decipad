@@ -122,7 +122,7 @@ verificationrequests
   identifier String
   token String
   baseUrl: String
-  expires_at TTL
+  expires TTL
   encrypt true
 
 

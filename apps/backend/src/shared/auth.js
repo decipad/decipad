@@ -43,7 +43,9 @@ function getSessionToken(event) {
     cookies[TOKEN_COOKIE_NAMES[0]] ||
     cookies[TOKEN_COOKIE_NAMES[1]] ||
     event.headers.authorization ||
-    event.headers.Authorization;
+    event.headers.Authorization ||
+    event.headers['sec-websocket-protocol'] ||
+    event.headers['Sec-WebSocket-Protocol'];
   if (token && token.startsWith('Bearer ')) {
     token = token.substring('Bearer '.length);
   }
