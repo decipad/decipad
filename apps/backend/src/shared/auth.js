@@ -14,6 +14,7 @@ async function auth(event, { NextAuthJWT }) {
 
   const token = getSessionToken(event);
   let user = null;
+  let secret = null;
   if (token) {
     const { decode: decodeJWT } = NextAuthJWT;
     try {
@@ -25,6 +26,7 @@ async function auth(event, { NextAuthJWT }) {
       if (decoded.accessToken) {
         user = await findUserByAccessToken(decoded.accessToken);
         if (user) {
+          secret = user.secret;
           delete user.secret;
         }
       }
@@ -34,7 +36,7 @@ async function auth(event, { NextAuthJWT }) {
     }
   }
 
-  return { user, token };
+  return { user, token, secret };
 }
 
 function getSessionToken(event) {
