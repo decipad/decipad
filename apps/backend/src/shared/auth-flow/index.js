@@ -37,12 +37,12 @@ module.exports = function createAuthHandler({ NextAuth, NextAuthJWT }) {
   const callbacks = {};
 
   callbacks.signIn = async function signIn(user, account, metadata) {
-    // Deny access to users that are not yet registered
     if (account.provider === 'github' && metadata && metadata.id) {
       return await signInGithub(user, account, metadata);
     } else if (metadata.verificationRequest && account.type === 'email') {
       return await signInEmail(user, account, metadata);
     }
+    return false;
   };
 
   callbacks.jwt = async function jwt(token, user) {
@@ -63,7 +63,7 @@ module.exports = function createAuthHandler({ NextAuth, NextAuthJWT }) {
         id: user.id,
         name: user.name,
         email: user.email,
-        image: user.avatar,
+        image: user.image,
       });
     }
 
@@ -91,7 +91,7 @@ async function signInGithub(user, account, metadata) {
     id: metadata.id,
     login: metadata.login,
     name: metadata.name,
-    avatar: metadata.avatar_url,
+    image: metadata.avatar_url,
     email: metadata.email,
   };
 
@@ -112,7 +112,7 @@ async function signInGithub(user, account, metadata) {
       id: nanoid(),
       name: githubUser.name,
       last_login: Date.now(),
-      avatar: githubUser.avatar,
+      image: githubUser.image,
       email: githubUser.email,
     };
 
