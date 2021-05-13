@@ -206,7 +206,7 @@ export class ReplicaSync<T> {
       method: 'PUT',
       body: Automerge.save(latest),
       headers: {
-        'Content-Type': 'text/text',
+        'Content-Type': 'text/plain',
       },
     });
 

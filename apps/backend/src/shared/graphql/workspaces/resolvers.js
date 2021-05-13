@@ -1,0 +1,68 @@
+'use strict';
+
+const { nanoid } = require('nanoid');
+const tables = require('../../tables');
+const { requireUser, check } = require('../authorization');
+
+const resolvers = {
+  Query: {
+    self(parent, args, context) {
+      return context.user;
+    },
+  },
+
+  Mutation: {
+    async createWorkspace(_, { workspace }, context) {
+      const user = requireUser();
+
+      const newWorkspace = {
+        id: nanoid(),
+        name: workspace.name
+      };
+
+      const data = await tables();
+      await data.workspaces.put(newWorkspace);
+
+      const newWorkspaceAdminRole = {
+        id: nanoid(),
+        name: 'Administrator',
+        permission: 'ADMIN',
+        workspace_id: newWorkspace.id,s
+      };
+
+      await data.workspaceroles.put(newWorkspaceAdminRole);
+
+      const roleResource = `/roles/${newWorkspaceAdminRole.id}`;
+      const newRolePermission = {
+        id: `/users/${user.id}${roleResource}`,
+        resource_type: 'roles',
+        resource_uri: roleResource,
+        resource_id: newWorkspaceAdminRole.id,
+        user_id: user.id,
+        given_by_user_id: user.id,
+        type: 'ADMIN'
+      };
+
+      await data.permissions.put(newRolePermission);
+
+      const newWorkspacePermission = {
+
+      };
+
+      await data.permissions.put(newWorkspacePermission);
+
+      return newWorkspace;
+    },
+  },
+
+  Role: {
+    workspace (role, _, context) {
+
+    },
+    users (role, _, context) {
+
+    }
+  }
+};
+
+module.exports = resolvers;

@@ -7,6 +7,8 @@ const modules = [
   require('./users'),
   require('./teams'),
   require('./auth'),
+  require('./roles'),
+  require('./workspaces'),
 ];
 
 const typedefs = ({ gql }) => modules.map(({ typedefs }) => typedefs(gql));

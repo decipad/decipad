@@ -125,6 +125,15 @@ verificationrequests
   expires TTL
   encrypt true
 
+workspaces
+  id *String
+  name **String
+
+workspaceroles
+  id *String
+  name **String
+  permission String
+  workspace_id String
 
 @indexes
 

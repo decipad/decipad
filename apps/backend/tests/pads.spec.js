@@ -28,7 +28,7 @@ test('/api/pads', () => {
       method: 'PUT',
       body: Automerge.save(doc),
       headers: {
-        'Content-Type': 'text/text',
+        'Content-Type': 'text/plain',
       },
     });
   });
@@ -49,7 +49,7 @@ test('/api/pads', () => {
       method: 'PUT',
       body: Automerge.save(doc),
       headers: {
-        'Content-Type': 'text/text',
+        'Content-Type': 'text/plain',
       },
     });
   });

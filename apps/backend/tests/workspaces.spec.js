@@ -27,7 +27,7 @@ test('/api/workspaces', () => {
       method: 'PUT',
       body: Automerge.save(doc),
       headers: {
-        'Content-Type': 'text/text',
+        'Content-Type': 'text/plain',
       },
     });
   });
@@ -48,7 +48,7 @@ test('/api/workspaces', () => {
       method: 'PUT',
       body: Automerge.save(doc),
       headers: {
-        'Content-Type': 'text/text',
+        'Content-Type': 'text/plain',
       },
     });
   });
