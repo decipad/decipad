@@ -49,15 +49,12 @@ exports.handler = handle(async (event) => {
   }
 
   assert(user.secret, 'use has a secret');
-
   const token = await NextAuthJWT.encode({
     ...jwtConf,
     token: { accessToken: user.secret },
   });
-
   let cookie = `${tokenCookieName}=${token}`;
   cookie += `; HttpOnly; Path=/; Max-Age=${jwtConf.maxAge}`;
-
   if (isSecureCookie) {
     cookie += '; Secure';
   }

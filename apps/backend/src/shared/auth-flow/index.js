@@ -56,7 +56,8 @@ module.exports = function createAuthHandler({ NextAuth, NextAuthJWT }) {
   callbacks.session = async function session(session, token) {
     session.accessToken = token.accessToken;
     const data = await tables();
-    const user = await data.users.get({ id: token.accessToken });
+
+    const user = await findUserByAccessToken(token.accessToken);
 
     if (user) {
       Object.assign(session.user, {
@@ -180,4 +181,18 @@ async function signInEmail(user, account, metadata) {
   user.accessToken = existingUser.id;
 
   return true;
+}
+
+async function findUserByAccessToken(accessToken) {
+  const data = await tables();
+
+  const foundUsers = await data.users.query({
+    IndexName: 'bySecret',
+    KeyConditionExpression: 'secret = :secret',
+    ExpressionAttributeValues: {
+      ':secret': accessToken,
+    },
+  });
+
+  return foundUsers.Items[0];
 }

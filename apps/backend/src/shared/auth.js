@@ -21,6 +21,7 @@ async function auth(event, { NextAuthJWT }) {
         ...jwtConf({ NextAuthJWT }),
         token,
       });
+
       if (decoded.accessToken) {
         user = await findUserByAccessToken(decoded.accessToken);
         if (user) {
