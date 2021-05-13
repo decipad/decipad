@@ -22,8 +22,10 @@ async function auth(event, { NextAuthJWT }) {
         token,
       });
       if (decoded.accessToken) {
-        const data = await tables();
-        user = await data.users.get({ id: decoded.accessToken });
+        user = await findUserByAccessToken(decoded.accessToken);
+        if (user) {
+          delete user.secret;
+        }
       }
     } catch (err) {
       console.error(err.message);
@@ -53,6 +55,20 @@ function parseCookies(cookies = []) {
     cookies[name] = value;
     return cookies;
   }, {});
+}
+
+async function findUserByAccessToken(accessToken) {
+  const data = await tables();
+
+  const foundUsers = await data.users.query({
+    IndexName: 'bySecret',
+    KeyConditionExpression: 'secret = :secret',
+    ExpressionAttributeValues: {
+      ':secret': accessToken,
+    },
+  });
+
+  return foundUsers.Items[0];
 }
 
 module.exports = auth;

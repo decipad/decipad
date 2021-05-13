@@ -37,7 +37,7 @@ exports.handler = handle(async (event) => {
 async function generateToken(user, options) {
   return await NextAuthJWT.encode({
     ...jwtConf,
-    token: { accessToken: user.id },
+    token: { accessToken: user.secret },
     ...options,
   });
 }

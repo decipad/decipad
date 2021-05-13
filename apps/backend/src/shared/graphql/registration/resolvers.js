@@ -18,6 +18,7 @@ const resolvers = {
       const newUser = {
         id: nanoid(),
         name: '',
+        email,
         secret: nanoid(),
       };
 

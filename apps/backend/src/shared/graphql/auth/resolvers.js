@@ -28,7 +28,7 @@ module.exports = {
       const options = {
         maxAge: 1000 * 60 * 60 * 24, // 1 day
       };
-      const token = await generateToken(user.id, options);
+      const token = await generateToken(user.secret, options);
       context.additionalHeaders.set(
         'Set-Cookie',
         tokenizeCookies([{ name: 'next-auth.session-token', value: token }])
@@ -39,10 +39,10 @@ module.exports = {
   },
 };
 
-async function generateToken(userId, options) {
+async function generateToken(userSecret, options) {
   return await NextAuthJWT.encode({
     ...jwtConf,
-    token: { accessToken: userId },
+    token: { accessToken: userSecret },
     ...options,
   });
 }
