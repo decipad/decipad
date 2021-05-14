@@ -141,7 +141,7 @@ describe('sync', () => {
     await randomChangesToEditors(padEditors, 100);
   }, 60000);
 
-  it('waits a bit', async () => await timeout(10000), 11000);
+  it('waits a bit', async () => await timeout(20000), 21000);
 
   it('all converges', (done) => {
     function checkConversion() {
@@ -171,7 +171,7 @@ describe('sync', () => {
     }
 
     scheduleConversionCheck();
-  }, 60000);
+  }, 120000);
 
   afterAll(() => {
     for (const sub of padSubscriptions) {
