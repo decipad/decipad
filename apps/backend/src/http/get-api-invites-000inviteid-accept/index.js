@@ -3,6 +3,12 @@ const NextAuthJWT = require('next-auth/jwt');
 const handle = require('@architect/shared/handle');
 const auth = require('@architect/shared/auth');
 
+const permissionTypesToLevels = {
+  READ: 0,
+  WRITE: 1,
+  ADMIN: 2,
+};
+
 exports.handler = handle(async (event) => {
   const { user } = await auth(event, { NextAuthJWT });
 
@@ -35,17 +41,29 @@ exports.handler = handle(async (event) => {
       }
 
       const resource = `/${invite.resource_type}/${invite.resource_id}`;
-      const newPermission = {
-        id: `/users/${user.id}${resource}`,
-        resource_uri: resource,
-        resource_type: invite.resource_type,
-        resource_id: invite.resource_id,
-        user_id: user.id,
-        type: invite.permission,
-        given_by_user_id: invite.invited_by_user_id,
-      };
+      const permissionId = `/users/${user.id}${resource}`;
 
-      await data.permissions.put(newPermission);
+      const oldPermission = await data.permissions.get({ id: permissionId });
+
+      if (
+        !oldPermission ||
+        firstPermissionTypeSmallerThanSecond(
+          oldPermission.type,
+          invite.permission
+        )
+      ) {
+        const newPermission = {
+          id: permissionId,
+          resource_uri: resource,
+          resource_type: invite.resource_type,
+          resource_id: invite.resource_id,
+          user_id: user.id,
+          type: invite.permission,
+          given_by_user_id: invite.invited_by_user_id,
+        };
+
+        await data.permissions.put(newPermission);
+      }
 
       await data.invites.delete({ id: invite.id });
     })
@@ -61,3 +79,10 @@ exports.handler = handle(async (event) => {
     statusCode: 201,
   };
 });
+
+function firstPermissionTypeSmallerThanSecond(perm1, perm2) {
+  const level1 = permissionTypesToLevels[perm1];
+  const level2 = permissionTypesToLevels[perm2];
+
+  return level1 < level2;
+}
