@@ -22,10 +22,13 @@ module.exports = ({ gql }) => gql`
 
   extend type Mutation {
     createRole(role: RoleInput): Role!
+
     inviteUserToRole(
       roleId: ID!
       userId: ID!
       permission: PermissionType!
     ): [RoleInvitation!]!
+
+    removeUserFromRole(roleId: ID!, userId: ID!): Boolean
   }
 `;

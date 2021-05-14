@@ -270,4 +270,16 @@ test('workspaces', () => {
       },
     ]);
   });
+
+  it('admin can remove user from role', async () => {
+    const client = withAuth(await auth());
+
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          removeUserFromRole(userId: "test user id 2" roleId: "${role.id}")
+        }
+      `,
+    });
+  });
 });

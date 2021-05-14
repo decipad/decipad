@@ -136,6 +136,11 @@ permissions
   name byResource
 
 permissions
+  resource_uri *String
+  user_id **String
+  name byResourceAndUser
+
+permissions
   user_id *String
   resource_type **String
   name byUserId
