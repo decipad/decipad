@@ -8,6 +8,7 @@ import auth from './utils/auth';
 
 test('workspaces', () => {
   let workspace;
+  let role;
 
   it('cannot create if not authenticated', async () => {
     const client = withoutAuth();
@@ -76,6 +77,46 @@ test('workspaces', () => {
 
     expect(workspace).toMatchObject({
       name: 'Workspace 1 renamed',
+    });
+  });
+
+  it('can create roles in the workspace', async () => {
+    const client = withAuth(await auth());
+
+    role = (
+      await client.mutate({
+        mutation: gql`
+          mutation {
+            createRole(role: {
+              name: "read-only role"
+              workspace_id: "${workspace.id}"
+              permission: READ
+            }) {
+                id
+                name
+                workspace {
+                  id
+                  name
+                }
+                permission
+                users {
+                  id
+                  name
+                }
+              }
+          }
+      `,
+      })
+    ).data.createRole;
+
+    expect(role).toMatchObject({
+      name: 'read-only role',
+      workspace: {
+        id: workspace.id,
+        name: 'Workspace 1 renamed',
+      },
+      permission: 'READ',
+      users: [],
     });
   });
 });
