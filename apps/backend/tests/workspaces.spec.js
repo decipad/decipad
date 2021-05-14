@@ -4,11 +4,13 @@
 
 import test from './utils/test-with-sandbox';
 import { withAuth, withoutAuth, gql } from './utils/call-graphql';
+import { withAuth as callWithAuth } from './utils/call-simple';
 import auth from './utils/auth';
 
 test('workspaces', () => {
   let workspace;
   let role;
+  let invitation;
 
   it('cannot create if not authenticated', async () => {
     const client = withoutAuth();
@@ -118,5 +120,108 @@ test('workspaces', () => {
       permission: 'READ',
       users: [],
     });
+  });
+
+  it('non-admin user cannot invite other user to a role', async () => {
+    const client = withAuth(await auth('test user id 2'));
+
+    await expect(
+      client.mutate({
+        mutation: gql`
+          mutation {
+            inviteUserToRole(
+              userId: "test user id 2"
+              roleId: "${role.id}"
+              permission: READ) {
+                id
+              }
+          }
+        `,
+      })
+    ).rejects.toThrow('Forbidden');
+  });
+
+  it('admin user can invite other user to a role', async () => {
+    const client = withAuth(await auth());
+
+    invitation = (
+      await client.mutate({
+        mutation: gql`
+          mutation {
+            inviteUserToRole(userId: "test user id 2" roleId: "${role.id}" permission: READ) {
+              id
+              expires_at
+            }
+          }
+        `,
+      })
+    ).data.inviteUserToRole;
+  });
+
+  it('non-target user cannot accept invitation', async () => {
+    const call = callWithAuth(await auth());
+    const link = `http://localhost:3333/api/invites/${invitation.id}/accept`;
+
+    await expect(call(link)).rejects.toThrow('Forbidden');
+  });
+
+  it('target user can accept invitation', async () => {
+    const call = callWithAuth(await auth('test user id 2'));
+    const link = `http://localhost:3333/api/invites/${invitation.id}/accept`;
+
+    await call(link);
+  });
+
+  it('admin user has user in role', async () => {
+    const client = withAuth(await auth());
+
+    const workspaces = (
+      await client.query({
+        query: gql`
+          query {
+            workspaces {
+              id
+              name
+              roles {
+                id
+                name
+                permission
+                users {
+                  id
+                }
+              }
+            }
+          }
+        `,
+      })
+    ).data.workspaces;
+
+    expect(workspaces).toMatchObject([
+      {
+        id: workspace.id,
+        name: workspace.name,
+        roles: [
+          {
+            id: role.id,
+            name: role.name,
+            permission: 'READ',
+            users: [
+              {
+                id: 'test user id 2',
+              },
+            ],
+          },
+          {
+            name: 'Administrator',
+            permission: 'ADMIN',
+            users: [
+              {
+                id: 'test user id 1',
+              },
+            ],
+          },
+        ],
+      },
+    ]);
   });
 });

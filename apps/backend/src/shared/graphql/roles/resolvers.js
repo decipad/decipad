@@ -1,21 +1,16 @@
 'use strict';
 
+const arc = require('@architect/functions');
 const { nanoid } = require('nanoid');
-const { ForbiddenError } = require('apollo-server-lambda');
+const { ForbiddenError, UserInputError } = require('apollo-server-lambda');
 const tables = require('../../tables');
-const { requireUser, check, isAuthorized } = require('../authorization');
+const { check, isAuthorized } = require('../authorization');
 
 const resolvers = {
-  Query: {
-    self(parent, args, context) {
-      return context.user;
-    },
-  },
-
   Mutation: {
     async createRole(_, { role }, context) {
       const workspaceResource = `/workspaces/${role.workspace_id}`;
-      const user = await check(workspaceResource, context, 'ADMIN');
+      await check(workspaceResource, context, 'ADMIN');
 
       const newRole = {
         id: nanoid(),
@@ -28,18 +23,68 @@ const resolvers = {
       await data.workspaceroles.put(newRole);
       return newRole;
     },
+
+    async inviteUserToRole(_, { roleId, userId, permission }, context) {
+      const data = await tables();
+      const role = await data.workspaceroles.get({ id: roleId });
+      if (!role) {
+        throw new UserInputError('no such role');
+      }
+
+      const workspaceResource = `/workspaces/${role.workspace_id}`;
+      const user = await check(workspaceResource, context, 'ADMIN');
+
+      const invitedUser = await data.users.get({ id: userId });
+      if (!invitedUser) {
+        throw new UserInputError('no such user');
+      }
+
+      const workspace = await data.workspaces.get({ id: role.workspace_id });
+      if (!workspace) {
+        throw new UserInputError('no such workspace');
+      }
+
+      const newInvite = {
+        id: nanoid(),
+        resource_type: 'roles',
+        resource_id: roleId,
+        user_id: userId,
+        invited_by_user_id: user.id,
+        permission,
+        expires_at:
+          Math.round(Date.now() / 1000) +
+          Number(process.env.DECI_INVITE_EXPIRATION_SECONDS || 86400),
+      };
+
+      await data.invites.put(newInvite);
+
+      const inviteAcceptLink = `${process.env.DECI_APP_URL_BASE}/api/invites/${newInvite.id}/accept`;
+
+      await arc.queues.publish({
+        name: 'sendemail',
+        payload: {
+          template: 'workspace-invite',
+          from: user,
+          to: invitedUser,
+          workspace,
+          inviteAcceptLink: inviteAcceptLink,
+        },
+      });
+
+      return newInvite;
+    },
   },
 
   Role: {
     async workspace(role, _, context) {
       const workspaceResource = `/workspaces/${role.workspace_id}`;
-      const user = await check(workspaceResource, context, 'READ');
+      await check(workspaceResource, context, 'READ');
 
       const data = await tables();
       return await data.workspaces.get({ id: role.workspace_id });
     },
     async users(role, _, context) {
-      const roleResource = `/roles/${role.workspace_id}`;
+      const roleResource = `/roles/${role.id}`;
       const workspaceResource = `/workspaces/${role.workspace_id}`;
       if (
         !(await isAuthorized(roleResource, context, 'READ')) &&
@@ -47,8 +92,6 @@ const resolvers = {
       ) {
         throw new ForbiddenError('Forbidden');
       }
-      const user = await check;
-
       const data = await tables();
       const permissions = (
         await data.permissions.query({

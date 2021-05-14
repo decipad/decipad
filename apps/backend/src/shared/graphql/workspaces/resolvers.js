@@ -3,12 +3,39 @@
 const { nanoid } = require('nanoid');
 const { UserInputError } = require('apollo-server-lambda');
 const tables = require('../../tables');
-const { requireUser, check } = require('../authorization');
+const { requireUser, check, isAuthorized } = require('../authorization');
+const by = require('../utils/by');
 
 const resolvers = {
   Query: {
-    self(parent, args, context) {
-      return context.user;
+    async workspaces(_, __, context) {
+      const user = requireUser(context);
+      const data = await tables();
+
+      const permissions = (
+        await data.permissions.query({
+          IndexName: 'byUserId',
+          KeyConditionExpression:
+            'user_id = :user_id and resource_type = :resource_type',
+          ExpressionAttributeValues: {
+            ':user_id': user.id,
+            ':resource_type': 'workspaces',
+          },
+        })
+      ).Items;
+
+      const workspaces = [];
+
+      for (const permission of permissions) {
+        const workspace = await data.workspaces.get({
+          id: permission.resource_id,
+        });
+        if (workspace) {
+          workspaces.push(workspace);
+        }
+      }
+
+      return workspaces.sort(by('name'));
     },
   },
 
@@ -75,6 +102,50 @@ const resolvers = {
       await data.workspaces.put(newWorkspace);
 
       return newWorkspace;
+    },
+  },
+
+  Workspace: {
+    async roles(workspace, _, context) {
+      const user = requireUser(context);
+      const data = await tables();
+      let roles;
+
+      if (await isAuthorized(`/workspaces/${workspace.id}`, context, 'ADMIN')) {
+        roles = (
+          await data.workspaceroles.query({
+            IndexName: 'byWorkspaceId',
+            KeyConditionExpression: 'workspace_id = :workspace_id',
+            ExpressionAttributeValues: {
+              ':workspace_id': workspace.id,
+            },
+          })
+        ).Items;
+      } else {
+        roles = [];
+        const permissions = (
+          await data.permissions.query({
+            IndexName: 'byUserId',
+            KeyConditionExpression:
+              'user_id = :user_id and resource_type = :resource_type',
+            ExpressionAttributeValues: {
+              ':user_id': user.id,
+              ':resource_type': 'roles',
+            },
+          })
+        ).Items;
+
+        for (const permission of permissions) {
+          const role = await data.workspaceroles.get({
+            id: permission.resource_id,
+          });
+          if (role) {
+            roles.push(role);
+          }
+        }
+      }
+
+      return roles.sort(by('name'));
     },
   },
 };

@@ -13,7 +13,19 @@ module.exports = ({ gql }) => gql`
     users: [User!]!
   }
 
+  type RoleInvitation {
+    id: ID!
+    role: Role!
+    user: User!
+    expires_at: Date
+  }
+
   extend type Mutation {
-    createRole(role: RoleInput): Role
+    createRole(role: RoleInput): Role!
+    inviteUserToRole(
+      roleId: ID!
+      userId: ID!
+      permission: PermissionType!
+    ): RoleInvitation!
   }
 `;

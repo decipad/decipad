@@ -152,6 +152,10 @@ verificationrequests
   identifier *String
   name byIdentifier
 
+workspaceroles
+  workspace_id *String
+  name byWorkspaceId
+
 
 @queues
 

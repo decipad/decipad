@@ -18,6 +18,7 @@ module.exports = ({ gql }) => gql`
     resource: String!
     user: User!
     type: PermissionType!
+    givenBy: User!
   }
 
   type Query {

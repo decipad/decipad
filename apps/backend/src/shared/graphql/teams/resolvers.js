@@ -97,7 +97,7 @@ const resolvers = {
         permission,
         expires_at:
           Math.round(Date.now() / 1000) +
-          Number(process.env.DECI_INVITE_EXPIRATION_SECONDS),
+          Number(process.env.DECI_INVITE_EXPIRATION_SECONDS || 86400),
       };
 
       await data.invites.put(newInvite);

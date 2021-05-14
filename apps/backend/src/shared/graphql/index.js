@@ -2,6 +2,7 @@ const merge = require('lodash.merge');
 const context = require('./context');
 const playground = require('./playground');
 const modules = [
+  require('./date'),
   require('./global'),
   require('./registration'),
   require('./users'),

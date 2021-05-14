@@ -9,6 +9,10 @@ module.exports = ({ gql }) => gql`
     roles: [Role!]!
   }
 
+  extend type Query {
+    workspaces: [Workspace!]!
+  }
+
   extend type Mutation {
     createWorkspace(workspace: WorkspaceInput!): Workspace!
     updateWorkspace(id: ID!, workspace: WorkspaceInput!): Workspace!
