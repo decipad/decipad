@@ -327,6 +327,20 @@ test('workspaces', () => {
     await call(link);
   });
 
+  it('admin cannot remove role containing users', async () => {
+    const client = withAuth(await auth());
+
+    await expect(
+      client.mutate({
+        mutation: gql`
+          mutation {
+            removeRole(roleId: "${role.id}")
+          }
+        `,
+      })
+    ).rejects.toThrow('Cannot remove role that has users in');
+  });
+
   it('user can remove self from role', async () => {
     const client = withAuth(await auth('test user id 2'));
 
@@ -356,5 +370,55 @@ test('workspaces', () => {
     ).data.workspaces;
 
     expect(workspaces).toMatchObject([]);
+  });
+
+  it('admin can remove role', async () => {
+    const client = withAuth(await auth());
+
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          removeRole(roleId: "${role.id}")
+        }
+      `,
+    });
+  });
+
+  it('sole admin cannot remove themselves from sole admin role', async () => {
+    const client = withAuth(await auth());
+
+    const workspaces = (
+      await client.query({
+        query: gql`
+          query {
+            workspaces {
+              id
+              name
+              roles {
+                id
+                name
+              }
+            }
+          }
+        `,
+      })
+    ).data.workspaces;
+
+    expect(workspaces).toHaveLength(1);
+    const workspace = workspaces[0];
+    const roles = workspace.roles;
+    expect(roles).toHaveLength(1);
+    const role = roles[0];
+    expect(role.name).toBe('Administrator');
+
+    await expect(
+      client.mutate({
+        mutation: gql`
+          mutation {
+            removeSelfFromRole(roleId: "${role.id}")
+          }
+        `,
+      })
+    ).rejects.toThrow('Cannot remove sole admin');
   });
 });

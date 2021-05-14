@@ -30,6 +30,40 @@ const resolvers = {
       return newRole;
     },
 
+    async removeRole(_, { roleId }, context) {
+      const data = await tables();
+      const role = await data.workspaceroles.get({ id: roleId });
+      if (!role) {
+        throw new UserInputError('no such user');
+      }
+
+      const roleResource = `/roles/${role.id}`;
+      const workspaceResource = `/workspaces/${role.workspace_id}`;
+      if (
+        !(await isAuthorized(roleResource, context, 'WRITE')) &&
+        !(await isAuthorized(workspaceResource, context, 'ADMIN'))
+      ) {
+        throw new ForbiddenError('Forbidden');
+      }
+
+      const permissions = (
+        await data.permissions.query({
+          IndexName: 'byResource',
+          KeyConditionExpression: 'resource_uri = :resource_uri',
+          ExpressionAttributeValues: {
+            ':resource_uri': roleResource,
+          },
+        })
+      ).Items;
+
+      if (permissions.length > 0) {
+        throw new ForbiddenError('Cannot remove role that has users in');
+      }
+
+      await data.workspaceroles.delete({ id: roleId });
+      return true;
+    },
+
     async inviteUserToRole(_, { roleId, userId, permission }, context) {
       const data = await tables();
       const role = await data.workspaceroles.get({ id: roleId });
@@ -100,7 +134,7 @@ const resolvers = {
       const data = await tables();
       const role = await data.workspaceroles.get({ id: roleId });
       if (!role) {
-        throw new UserInputError('no such user');
+        throw new UserInputError('no such role');
       }
 
       const roleResource = `/roles/${role.id}`;
@@ -195,6 +229,8 @@ async function removeUserFromRole({ role, userId }) {
     throw new UserInputError('user not in role');
   }
 
+  await checkIfCanRemoveUserFromRole({ role, userId });
+
   for (const permission of permissions) {
     data.permissions.delete({ id: permission.id });
   }
@@ -254,6 +290,54 @@ async function removeUserFromRole({ role, userId }) {
         await data.permissions.put(currentPermission);
       }
     }
+  }
+}
+
+async function checkIfCanRemoveUserFromRole({ role, userId }) {
+  if (role.permission !== 'ADMIN') {
+    return;
+  }
+
+  // User has the ADMIN role. Let's see if, by removing them, we still have
+  // another user that is also admin.
+
+  const data = await tables();
+
+  const roles = (
+    await data.workspaceroles.query({
+      IndexName: 'byWorkspaceId',
+      KeyConditionExpression: 'workspace_id = :workspace_id',
+      ExpressionAttributeValues: {
+        ':workspace_id': role.workspace_id,
+      },
+    })
+  ).Items;
+
+  let hasAnotherAdmin = false;
+  for (const role of roles) {
+    if (role.permission !== 'ADMIN') {
+      continue;
+    }
+
+    const roleResource = `/roles/${role.id}`;
+    const permissions = (
+      await data.permissions.query({
+        IndexName: 'byResource',
+        KeyConditionExpression: 'resource_uri = :resource_uri',
+        ExpressionAttributeValues: {
+          ':resource_uri': roleResource,
+        },
+      })
+    ).Items;
+
+    if (permissions.some((permission) => permission.user_id !== userId)) {
+      hasAnotherAdmin = true;
+      break;
+    }
+  }
+
+  if (!hasAnotherAdmin) {
+    throw new ForbiddenError('Cannot remove sole admin');
   }
 }
 

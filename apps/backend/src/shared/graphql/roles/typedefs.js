@@ -23,6 +23,8 @@ module.exports = ({ gql }) => gql`
   extend type Mutation {
     createRole(role: RoleInput): Role!
 
+    removeRole(roleId: ID!): Boolean
+
     inviteUserToRole(
       roleId: ID!
       userId: ID!
