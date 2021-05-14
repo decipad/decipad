@@ -10,7 +10,7 @@ import auth from './utils/auth';
 test('workspaces', () => {
   let workspace;
   let role;
-  let invitation;
+  let invitations;
 
   it('cannot create if not authenticated', async () => {
     const client = withoutAuth();
@@ -144,7 +144,7 @@ test('workspaces', () => {
   it('admin user can invite other user to a role', async () => {
     const client = withAuth(await auth());
 
-    invitation = (
+    invitations = (
       await client.mutate({
         mutation: gql`
           mutation {
@@ -160,14 +160,16 @@ test('workspaces', () => {
 
   it('non-target user cannot accept invitation', async () => {
     const call = callWithAuth(await auth());
-    const link = `http://localhost:3333/api/invites/${invitation.id}/accept`;
+    const invitationIds = invitations.map((i) => i.id).join(',');
+    const link = `http://localhost:3333/api/invites/${invitationIds}/accept`;
 
     await expect(call(link)).rejects.toThrow('Forbidden');
   });
 
   it('target user can accept invitation', async () => {
     const call = callWithAuth(await auth('test user id 2'));
-    const link = `http://localhost:3333/api/invites/${invitation.id}/accept`;
+    const invitationIds = invitations.map((i) => i.id).join(',');
+    const link = `http://localhost:3333/api/invites/${invitationIds}/accept`;
 
     await call(link);
   });
@@ -217,6 +219,50 @@ test('workspaces', () => {
             users: [
               {
                 id: 'test user id 1',
+              },
+            ],
+          },
+        ],
+      },
+    ]);
+  });
+
+  it('invited user has self in role', async () => {
+    const client = withAuth(await auth('test user id 2'));
+
+    const workspaces = (
+      await client.query({
+        query: gql`
+          query {
+            workspaces {
+              id
+              name
+              roles {
+                id
+                name
+                permission
+                users {
+                  id
+                }
+              }
+            }
+          }
+        `,
+      })
+    ).data.workspaces;
+
+    expect(workspaces).toMatchObject([
+      {
+        id: workspace.id,
+        name: workspace.name,
+        roles: [
+          {
+            id: role.id,
+            name: role.name,
+            permission: 'READ',
+            users: [
+              {
+                id: 'test user id 2',
               },
             ],
           },

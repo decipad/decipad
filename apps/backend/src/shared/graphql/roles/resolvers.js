@@ -44,7 +44,7 @@ const resolvers = {
         throw new UserInputError('no such workspace');
       }
 
-      const newInvite = {
+      const newInviteForRole = {
         id: nanoid(),
         resource_type: 'roles',
         resource_id: roleId,
@@ -56,9 +56,25 @@ const resolvers = {
           Number(process.env.DECI_INVITE_EXPIRATION_SECONDS || 86400),
       };
 
-      await data.invites.put(newInvite);
+      await data.invites.put(newInviteForRole);
 
-      const inviteAcceptLink = `${process.env.DECI_APP_URL_BASE}/api/invites/${newInvite.id}/accept`;
+      const newInviteForWorkspace = {
+        id: nanoid(),
+        resource_type: 'workspaces',
+        resource_id: workspace.id,
+        user_id: userId,
+        invited_by_user_id: user.id,
+        permission,
+        expires_at:
+          Math.round(Date.now() / 1000) +
+          Number(process.env.DECI_INVITE_EXPIRATION_SECONDS || 86400),
+      };
+
+      await data.invites.put(newInviteForWorkspace);
+
+      const invites = [newInviteForRole, newInviteForWorkspace];
+      const inviteIdsForURL = invites.map((i) => i.id).join(',');
+      const inviteAcceptLink = `${process.env.DECI_APP_URL_BASE}/api/invites/${inviteIdsForURL}/accept`;
 
       await arc.queues.publish({
         name: 'sendemail',
@@ -71,7 +87,7 @@ const resolvers = {
         },
       });
 
-      return newInvite;
+      return invites;
     },
   },
 

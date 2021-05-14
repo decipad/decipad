@@ -26,6 +26,6 @@ module.exports = ({ gql }) => gql`
       roleId: ID!
       userId: ID!
       permission: PermissionType!
-    ): RoleInvitation!
+    ): [RoleInvitation!]!
   }
 `;
