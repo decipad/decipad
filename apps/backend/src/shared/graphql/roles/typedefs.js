@@ -30,5 +30,7 @@ module.exports = ({ gql }) => gql`
     ): [RoleInvitation!]!
 
     removeUserFromRole(roleId: ID!, userId: ID!): Boolean
+
+    removeSelfFromRole(roleId: ID!): Boolean
   }
 `;

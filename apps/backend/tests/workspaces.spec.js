@@ -282,4 +282,79 @@ test('workspaces', () => {
       `,
     });
   });
+
+  it('user no longer has access to workspace', async () => {
+    const client = withAuth(await auth('test user id 2'));
+
+    const workspaces = (
+      await client.query({
+        query: gql`
+          query {
+            workspaces {
+              id
+              name
+            }
+          }
+        `,
+      })
+    ).data.workspaces;
+
+    expect(workspaces).toMatchObject([]);
+  });
+
+  it('admin user can invite other user to a role again', async () => {
+    const client = withAuth(await auth());
+
+    invitations = (
+      await client.mutate({
+        mutation: gql`
+          mutation {
+            inviteUserToRole(userId: "test user id 2" roleId: "${role.id}" permission: READ) {
+              id
+              expires_at
+            }
+          }
+        `,
+      })
+    ).data.inviteUserToRole;
+  });
+
+  it('target user can accept the invitation again', async () => {
+    const call = callWithAuth(await auth('test user id 2'));
+    const invitationIds = invitations.map((i) => i.id).join(',');
+    const link = `http://localhost:3333/api/invites/${invitationIds}/accept`;
+
+    await call(link);
+  });
+
+  it('user can remove self from role', async () => {
+    const client = withAuth(await auth('test user id 2'));
+
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          removeSelfFromRole(roleId: "${role.id}")
+        }
+      `,
+    });
+  });
+
+  it('user no longer has access to workspace', async () => {
+    const client = withAuth(await auth('test user id 2'));
+
+    const workspaces = (
+      await client.query({
+        query: gql`
+          query {
+            workspaces {
+              id
+              name
+            }
+          }
+        `,
+      })
+    ).data.workspaces;
+
+    expect(workspaces).toMatchObject([]);
+  });
 });

@@ -4,7 +4,7 @@ const arc = require('@architect/functions');
 const { nanoid } = require('nanoid');
 const { ForbiddenError, UserInputError } = require('apollo-server-lambda');
 const tables = require('../../tables');
-const { check, isAuthorized } = require('../authorization');
+const { check, isAuthorized, requireUser } = require('../authorization');
 
 const permissionTypeToPermissionLevel = {
   READ: 1,
@@ -112,82 +112,23 @@ const resolvers = {
         throw new ForbiddenError('Forbidden');
       }
 
-      const permissions = (
-        await data.permissions.query({
-          IndexName: 'byResourceAndUser',
-          KeyConditionExpression:
-            'resource_uri = :resource_uri and user_id = :user_id',
-          ExpressionAttributeValues: {
-            ':resource_uri': roleResource,
-            ':user_id': userId,
-          },
-        })
-      ).Items;
+      await removeUserFromRole({ role, userId });
 
-      if (permissions.length < 1) {
-        throw new UserInputError('user not in role');
+      return true;
+    },
+
+    async removeSelfFromRole(_, { roleId }, context) {
+      const data = await tables();
+      const role = await data.workspaceroles.get({ id: roleId });
+      if (!role) {
+        throw new UserInputError('no such user');
       }
 
-      for (const permission of permissions) {
-        data.permissions.delete({ id: permission.id });
-      }
+      const roleResource = `/roles/${role.id}`;
+      const workspaceResource = `/workspaces/${role.workspace_id}`;
+      const user = await check(roleResource, context, 'READ');
 
-      // Now that we've removed the permissions to the role,
-      // now we must infer if the user still has access
-      // to the workspace.
-
-      const workspaceRoles = (
-        await data.workspaceroles.query({
-          IndexName: 'byWorkspaceId',
-          KeyConditionExpression: 'workspace_id = :workspace_id',
-          ExpressionAttributeValues: {
-            ':workspace_id': role.workspace_id,
-          },
-        })
-      ).Items;
-
-      let maxPermission = null;
-      let maxPermissionLevel = 0;
-      for (const role of workspaceRoles) {
-        const roleResource = `/roles/${role.id}`;
-
-        const permissions = (
-          await data.permissions.query({
-            IndexName: 'byResourceAndUser',
-            KeyConditionExpression:
-              'resource_uri = :resource_uri and user_id = :user_id',
-            ExpressionAttributeValues: {
-              ':resource_uri': roleResource,
-              ':user_id': userId,
-            },
-          })
-        ).Items;
-
-        for (const permission of permissions) {
-          const level = permissionTypeToPermissionLevel[permission.type];
-          if (level > maxPermissionLevel) {
-            maxPermission = permission.type;
-            maxPermissionLevel = level;
-          }
-        }
-      }
-
-      const workspacePermissionId = `/users/${userId}/workspaces/${role.workspace_id}`;
-      if (!maxPermission) {
-        await data.permissions.delete({ id: workspacePermissionId });
-      } else {
-        const currentPermission = await data.permissions.get({
-          id: workspacePermissionId,
-        });
-        if (currentPermission) {
-          const existingLevel =
-            permissionTypeToPermissionLevel[currentPermission.type];
-          if (existingLevel > maxPermissionLevel) {
-            currentPermission.type = maxPermission;
-            await data.permissions.put(currentPermission);
-          }
-        }
-      }
+      await removeUserFromRole({ role, userId: user.id });
 
       return true;
     },
@@ -233,5 +174,87 @@ const resolvers = {
     },
   },
 };
+
+async function removeUserFromRole({ role, userId }) {
+  const data = await tables();
+
+  const roleResource = `/roles/${role.id}`;
+  const permissions = (
+    await data.permissions.query({
+      IndexName: 'byResourceAndUser',
+      KeyConditionExpression:
+        'resource_uri = :resource_uri and user_id = :user_id',
+      ExpressionAttributeValues: {
+        ':resource_uri': roleResource,
+        ':user_id': userId,
+      },
+    })
+  ).Items;
+
+  if (permissions.length < 1) {
+    throw new UserInputError('user not in role');
+  }
+
+  for (const permission of permissions) {
+    data.permissions.delete({ id: permission.id });
+  }
+
+  // Now that we've removed the permissions to the role,
+  // now we must infer if the user still has access
+  // to the workspace.
+
+  const workspaceRoles = (
+    await data.workspaceroles.query({
+      IndexName: 'byWorkspaceId',
+      KeyConditionExpression: 'workspace_id = :workspace_id',
+      ExpressionAttributeValues: {
+        ':workspace_id': role.workspace_id,
+      },
+    })
+  ).Items;
+
+  let maxPermission = null;
+  let maxPermissionLevel = 0;
+  for (const role of workspaceRoles) {
+    const roleResource = `/roles/${role.id}`;
+
+    const permissions = (
+      await data.permissions.query({
+        IndexName: 'byResourceAndUser',
+        KeyConditionExpression:
+          'resource_uri = :resource_uri and user_id = :user_id',
+        ExpressionAttributeValues: {
+          ':resource_uri': roleResource,
+          ':user_id': userId,
+        },
+      })
+    ).Items;
+
+    for (const permission of permissions) {
+      const level = permissionTypeToPermissionLevel[permission.type];
+      if (level > maxPermissionLevel) {
+        maxPermission = permission.type;
+        maxPermissionLevel = level;
+      }
+    }
+  }
+
+  const workspacePermissionId = `/users/${userId}/workspaces/${role.workspace_id}`;
+  if (!maxPermission) {
+    await data.permissions.delete({ id: workspacePermissionId });
+  } else {
+    const currentPermission = await data.permissions.get({
+      id: workspacePermissionId,
+    });
+    if (currentPermission) {
+      const existingLevel =
+        permissionTypeToPermissionLevel[currentPermission.type];
+      if (existingLevel > maxPermissionLevel) {
+        currentPermission.type = maxPermission;
+        await data.permissions.put(currentPermission);
+      }
+    }
+  }
+}
 
 module.exports = resolvers;
