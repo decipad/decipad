@@ -4,7 +4,6 @@
 
 import test from './utils/test-with-sandbox';
 import { withAuth, withoutAuth, gql } from './utils/call-graphql';
-import { timeout } from './utils/timeout';
 import auth from './utils/auth';
 
 test('workspaces', () => {
