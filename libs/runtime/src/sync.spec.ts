@@ -167,7 +167,7 @@ describe('sync', () => {
         } catch (err) {
           scheduleConversionCheck();
         }
-      }, 3000);
+      }, 10000);
     }
 
     scheduleConversionCheck();
