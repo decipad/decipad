@@ -11,5 +11,6 @@ module.exports = ({ gql }) => gql`
 
   extend type Mutation {
     createWorkspace(workspace: WorkspaceInput!): Workspace!
+    updateWorkspace(id: ID!, workspace: WorkspaceInput!): Workspace!
   }
 `;

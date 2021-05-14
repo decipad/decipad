@@ -111,11 +111,11 @@ verificationrequests
 
 workspaces
   id *String
-  name **String
+  name String
 
 workspaceroles
   id *String
-  name **String
+  name String
   permission String
   workspace_id String
 

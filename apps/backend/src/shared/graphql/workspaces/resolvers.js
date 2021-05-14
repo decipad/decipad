@@ -1,6 +1,7 @@
 'use strict';
 
 const { nanoid } = require('nanoid');
+const { UserInputError } = require('apollo-server-lambda');
 const tables = require('../../tables');
 const { requireUser, check } = require('../authorization');
 
@@ -57,6 +58,21 @@ const resolvers = {
       };
 
       await data.permissions.put(newWorkspacePermission);
+
+      return newWorkspace;
+    },
+
+    async updateWorkspace(_, { id, workspace }, context) {
+      await check(`/workspaces/${id}`, context, 'WRITE');
+
+      const data = await tables();
+      const previousWorkspace = await data.workspaces.get({ id });
+      if (!previousWorkspace) {
+        throw new UserInputError('No such workspace');
+      }
+
+      const newWorkspace = Object.assign(previousWorkspace, workspace);
+      await data.workspaces.put(newWorkspace);
 
       return newWorkspace;
     },

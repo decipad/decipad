@@ -42,4 +42,40 @@ test('workspaces', () => {
 
     expect(workspace).toMatchObject({ name: 'Workspace 1' });
   });
+
+  it('other user cannot update', async () => {
+    const client = withAuth(await auth('test user id 2'));
+    await expect(
+      client.mutate({
+        mutation: gql`
+          mutation {
+            updateWorkspace(id: "${workspace.id}", workspace: { name: "Workspace 1 renamed" }) {
+              id
+              name
+            }
+          }
+        `,
+      })
+    ).rejects.toThrow('Forbidden');
+  });
+
+  it('the creator can update', async () => {
+    const client = withAuth(await auth());
+    workspace = (
+      await client.mutate({
+        mutation: gql`
+        mutation {
+          updateWorkspace(id: "${workspace.id}", workspace: { name: "Workspace 1 renamed" }) {
+            id
+            name
+          }
+        }
+      `,
+      })
+    ).data.updateWorkspace;
+
+    expect(workspace).toMatchObject({
+      name: 'Workspace 1 renamed',
+    });
+  });
 });
