@@ -1,9 +1,9 @@
-const { AuthenticationError, ForbiddenError } = require('apollo-server-lambda');
+const { ForbiddenError } = require('apollo-server-lambda');
 const tables = require('../tables');
 
 function requireUser(context) {
   if (!context.user) {
-    throw new AuthenticationError();
+    throw new ForbiddenError('Forbidden');
   }
   return context.user;
 }
@@ -21,7 +21,7 @@ async function isAuthorized(resource, context, permissionType) {
 async function check(resource, context, permissionType) {
   const user = requireUser(context);
 
-  if (! await isAuthorized(resource, context, permissionType)) {
+  if (!(await isAuthorized(resource, context, permissionType))) {
     throw new ForbiddenError('Forbidden');
   }
 

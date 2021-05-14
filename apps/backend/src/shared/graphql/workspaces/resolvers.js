@@ -13,11 +13,11 @@ const resolvers = {
 
   Mutation: {
     async createWorkspace(_, { workspace }, context) {
-      const user = requireUser();
+      const user = requireUser(context);
 
       const newWorkspace = {
         id: nanoid(),
-        name: workspace.name
+        name: workspace.name,
       };
 
       const data = await tables();
@@ -27,7 +27,7 @@ const resolvers = {
         id: nanoid(),
         name: 'Administrator',
         permission: 'ADMIN',
-        workspace_id: newWorkspace.id,s
+        workspace_id: newWorkspace.id,
       };
 
       await data.workspaceroles.put(newWorkspaceAdminRole);
@@ -40,13 +40,20 @@ const resolvers = {
         resource_id: newWorkspaceAdminRole.id,
         user_id: user.id,
         given_by_user_id: user.id,
-        type: 'ADMIN'
+        type: 'ADMIN',
       };
 
       await data.permissions.put(newRolePermission);
 
+      const workspaceResource = `/workspaces/${newWorkspace.id}`;
       const newWorkspacePermission = {
-
+        id: `/users/${user.id}${workspaceResource}`,
+        resource_type: 'workspaces',
+        resource_uri: workspaceResource,
+        resource_id: newWorkspace.id,
+        user_id: user.id,
+        given_by_user_id: user.id,
+        type: 'ADMIN',
       };
 
       await data.permissions.put(newWorkspacePermission);
@@ -54,15 +61,6 @@ const resolvers = {
       return newWorkspace;
     },
   },
-
-  Role: {
-    workspace (role, _, context) {
-
-    },
-    users (role, _, context) {
-
-    }
-  }
 };
 
 module.exports = resolvers;

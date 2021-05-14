@@ -33,6 +33,7 @@ function createHandler({
     schema,
     context: context({ NextAuthJWT }),
     playground,
+    debug: true,
   });
 
   const handler = server.createHandler();
