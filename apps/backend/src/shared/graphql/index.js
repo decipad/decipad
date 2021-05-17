@@ -6,7 +6,6 @@ const modules = [
   require('./global'),
   require('./registration'),
   require('./users'),
-  require('./teams'),
   require('./auth'),
   require('./roles'),
   require('./workspaces'),

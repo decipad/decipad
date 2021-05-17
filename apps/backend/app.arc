@@ -88,11 +88,6 @@ permissions
   parent_resource_uri String
   encrypt true
 
-teams
-  id *String
-  name String
-  encrypt true
-
 invites
   id *String
   permission_id String

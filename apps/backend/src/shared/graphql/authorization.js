@@ -10,8 +10,6 @@ function requireUser(context) {
 
 async function isAuthorized(resource, context, permissionType) {
   const user = requireUser(context);
-  console.log('isAuthorized', resource, user.id);
-
   const data = await tables();
   const permissions = (
     await data.permissions.query({
@@ -24,8 +22,6 @@ async function isAuthorized(resource, context, permissionType) {
       },
     })
   ).Items;
-
-  console.log('PERMISSIONS:', permissions);
 
   return permissions.some(isEnoughPermissionFor(permissionType));
 }

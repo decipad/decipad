@@ -4,7 +4,6 @@ module.exports = ({ gql }) => gql`
     name: String
     email: String
     image: String
-    teams: [Team!]!
   }
 
   enum PermissionType {
