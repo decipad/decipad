@@ -111,12 +111,14 @@ verificationrequests
 workspaces
   id *String
   name String
+  encrypt true
 
 workspaceroles
   id *String
   name String
   permission String
   workspace_id String
+  encrypt true
 
 @indexes
 
