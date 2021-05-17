@@ -4,7 +4,7 @@ const arc = require('@architect/functions');
 const { nanoid } = require('nanoid');
 const { ForbiddenError, UserInputError } = require('apollo-server-lambda');
 const tables = require('../../tables');
-const { check, isAuthorized, requireUser } = require('../authorization');
+const { check, isAuthorized } = require('../authorization');
 
 const permissionTypeToPermissionLevel = {
   READ: 1,
@@ -159,7 +159,6 @@ const resolvers = {
       }
 
       const roleResource = `/roles/${role.id}`;
-      const workspaceResource = `/workspaces/${role.workspace_id}`;
       const user = await check(roleResource, context, 'READ');
 
       await removeUserFromRole({ role, userId: user.id });
