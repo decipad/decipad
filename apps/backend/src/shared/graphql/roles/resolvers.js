@@ -6,12 +6,6 @@ const { ForbiddenError, UserInputError } = require('apollo-server-lambda');
 const tables = require('../../tables');
 const { check, isAuthorized } = require('../authorization');
 
-const permissionTypeToPermissionLevel = {
-  READ: 1,
-  WRITE: 2,
-  ADMIN: 3,
-};
-
 const resolvers = {
   Mutation: {
     async createRole(_, { role }, context) {
@@ -86,11 +80,14 @@ const resolvers = {
 
       const newInviteForRole = {
         id: nanoid(),
+        permission_id: `/users/${user.id}/roles/${roleId}/roles/${roleId}`,
         resource_type: 'roles',
         resource_id: roleId,
         user_id: userId,
+        role_id: roleId,
         invited_by_user_id: user.id,
         permission,
+        parent_resource_uri: workspaceResource,
         expires_at:
           Math.round(Date.now() / 1000) +
           Number(process.env.DECI_INVITE_EXPIRATION_SECONDS || 86400),
@@ -100,9 +97,11 @@ const resolvers = {
 
       const newInviteForWorkspace = {
         id: nanoid(),
+        permission_id: `/users/${user.id}/roles/${roleId}${workspaceResource}`,
         resource_type: 'workspaces',
         resource_id: workspace.id,
         user_id: userId,
+        role_id: roleId,
         invited_by_user_id: user.id,
         permission,
         expires_at:
@@ -211,14 +210,12 @@ const resolvers = {
 async function removeUserFromRole({ role, userId }) {
   const data = await tables();
 
-  const roleResource = `/roles/${role.id}`;
   const permissions = (
     await data.permissions.query({
-      IndexName: 'byResourceAndUser',
-      KeyConditionExpression:
-        'resource_uri = :resource_uri and user_id = :user_id',
+      IndexName: 'byUserAndRole',
+      KeyConditionExpression: 'role_id = :role_id and user_id = :user_id',
       ExpressionAttributeValues: {
-        ':resource_uri': roleResource,
+        ':role_id': role.id,
         ':user_id': userId,
       },
     })
@@ -231,64 +228,7 @@ async function removeUserFromRole({ role, userId }) {
   await checkIfCanRemoveUserFromRole({ role, userId });
 
   for (const permission of permissions) {
-    data.permissions.delete({ id: permission.id });
-  }
-
-  // Now that we've removed the permissions to the role,
-  // now we must infer if the user still has access
-  // to the workspace.
-
-  const workspaceRoles = (
-    await data.workspaceroles.query({
-      IndexName: 'byWorkspaceId',
-      KeyConditionExpression: 'workspace_id = :workspace_id',
-      ExpressionAttributeValues: {
-        ':workspace_id': role.workspace_id,
-      },
-    })
-  ).Items;
-
-  let maxPermission = null;
-  let maxPermissionLevel = 0;
-  for (const role of workspaceRoles) {
-    const roleResource = `/roles/${role.id}`;
-
-    const permissions = (
-      await data.permissions.query({
-        IndexName: 'byResourceAndUser',
-        KeyConditionExpression:
-          'resource_uri = :resource_uri and user_id = :user_id',
-        ExpressionAttributeValues: {
-          ':resource_uri': roleResource,
-          ':user_id': userId,
-        },
-      })
-    ).Items;
-
-    for (const permission of permissions) {
-      const level = permissionTypeToPermissionLevel[permission.type];
-      if (level > maxPermissionLevel) {
-        maxPermission = permission.type;
-        maxPermissionLevel = level;
-      }
-    }
-  }
-
-  const workspacePermissionId = `/users/${userId}/workspaces/${role.workspace_id}`;
-  if (!maxPermission) {
-    await data.permissions.delete({ id: workspacePermissionId });
-  } else {
-    const currentPermission = await data.permissions.get({
-      id: workspacePermissionId,
-    });
-    if (currentPermission) {
-      const existingLevel =
-        permissionTypeToPermissionLevel[currentPermission.type];
-      if (existingLevel > maxPermissionLevel) {
-        currentPermission.type = maxPermission;
-        await data.permissions.put(currentPermission);
-      }
-    }
+    await data.permissions.delete({ id: permission.id });
   }
 }
 

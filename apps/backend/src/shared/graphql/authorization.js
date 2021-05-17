@@ -10,12 +10,24 @@ function requireUser(context) {
 
 async function isAuthorized(resource, context, permissionType) {
   const user = requireUser(context);
+  console.log('isAuthorized', resource, user.id);
 
-  const id = `/users/${user.id}${resource}`;
   const data = await tables();
-  const permission = await data.permissions.get({ id });
+  const permissions = (
+    await data.permissions.query({
+      IndexName: 'byResourceAndUser',
+      KeyConditionExpression:
+        'user_id = :user_id and resource_uri = :resource_uri',
+      ExpressionAttributeValues: {
+        ':user_id': user.id,
+        ':resource_uri': resource,
+      },
+    })
+  ).Items;
 
-  return permission && isEnoughPermission(permission.type, permissionType);
+  console.log('PERMISSIONS:', permissions);
+
+  return permissions.some(isEnoughPermissionFor(permissionType));
 }
 
 async function check(resource, context, permissionType) {
@@ -28,14 +40,19 @@ async function check(resource, context, permissionType) {
   return user;
 }
 
-function isEnoughPermission(existingPermission, requiredPermission) {
-  if (requiredPermission === 'READ') {
-    return true;
-  }
-  if (requiredPermission === 'WRITE') {
-    return existingPermission === 'WRITE' || existingPermission === 'ADMIN';
-  }
-  return existingPermission === 'ADMIN';
+function isEnoughPermissionFor(requiredPermissionType) {
+  return (existingPermission) => {
+    if (requiredPermissionType === 'READ') {
+      return true;
+    }
+    if (requiredPermissionType === 'WRITE') {
+      return (
+        existingPermission.type === 'WRITE' ||
+        existingPermission.type === 'ADMIN'
+      );
+    }
+    return existingPermission.type === 'ADMIN';
+  };
 }
 
 exports.requireUser = requireUser;

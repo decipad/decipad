@@ -4,6 +4,8 @@ const { nanoid } = require('nanoid');
 const { UserInputError } = require('apollo-server-lambda');
 const tables = require('../../tables');
 const { requireUser, check, isAuthorized } = require('../authorization');
+const createResourcePermission = require('../../resource-permissions/create');
+const queryAccessibleResources = require('../../resource-permissions/query-accessible-resources');
 const by = require('../utils/by');
 
 const resolvers = {
@@ -60,31 +62,24 @@ const resolvers = {
 
       await data.workspaceroles.put(newWorkspaceAdminRole);
 
-      const roleResource = `/roles/${newWorkspaceAdminRole.id}`;
-      const newRolePermission = {
-        id: `/users/${user.id}${roleResource}`,
-        resource_type: 'roles',
-        resource_uri: roleResource,
-        resource_id: newWorkspaceAdminRole.id,
-        user_id: user.id,
-        given_by_user_id: user.id,
+      await createResourcePermission({
+        resourceType: 'roles',
+        resourceId: newWorkspaceAdminRole.id,
+        userId: user.id,
         type: 'ADMIN',
-      };
+        roleId: newWorkspaceAdminRole.id,
+        givenByUserId: user.id,
+        parentResourceUri: `/workspaces/${newWorkspace.id}`,
+      });
 
-      await data.permissions.put(newRolePermission);
-
-      const workspaceResource = `/workspaces/${newWorkspace.id}`;
-      const newWorkspacePermission = {
-        id: `/users/${user.id}${workspaceResource}`,
-        resource_type: 'workspaces',
-        resource_uri: workspaceResource,
-        resource_id: newWorkspace.id,
-        user_id: user.id,
-        given_by_user_id: user.id,
+      await createResourcePermission({
+        resourceType: 'workspaces',
+        resourceId: newWorkspace.id,
+        userId: user.id,
         type: 'ADMIN',
-      };
-
-      await data.permissions.put(newWorkspacePermission);
+        roleId: newWorkspaceAdminRole.id,
+        givenByUserId: user.id,
+      });
 
       return newWorkspace;
     },
@@ -111,7 +106,8 @@ const resolvers = {
       const data = await tables();
       let roles;
 
-      if (await isAuthorized(`/workspaces/${workspace.id}`, context, 'ADMIN')) {
+      const workspaceResource = `/workspaces/${workspace.id}`;
+      if (await isAuthorized(workspaceResource, context, 'ADMIN')) {
         roles = (
           await data.workspaceroles.query({
             IndexName: 'byWorkspaceId',
@@ -123,21 +119,15 @@ const resolvers = {
         ).Items;
       } else {
         roles = [];
-        const permissions = (
-          await data.permissions.query({
-            IndexName: 'byUserId',
-            KeyConditionExpression:
-              'user_id = :user_id and resource_type = :resource_type',
-            ExpressionAttributeValues: {
-              ':user_id': user.id,
-              ':resource_type': 'roles',
-            },
-          })
-        ).Items;
+        const roleResources = await queryAccessibleResources({
+          userId: user.id,
+          resourceType: 'roles',
+          parentResourceUri: workspaceResource,
+        });
 
-        for (const permission of permissions) {
+        for (const roleResource of roleResources) {
           const role = await data.workspaceroles.get({
-            id: permission.resource_id,
+            id: roleResource.id,
           });
           if (role) {
             roles.push(role);

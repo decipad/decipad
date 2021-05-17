@@ -41,7 +41,7 @@ exports.handler = handle(async (event) => {
       }
 
       const resource = `/${invite.resource_type}/${invite.resource_id}`;
-      const permissionId = `/users/${user.id}${resource}`;
+      const permissionId = invite.permission_id;
 
       const oldPermission = await data.permissions.get({ id: permissionId });
 
@@ -57,9 +57,11 @@ exports.handler = handle(async (event) => {
           resource_uri: resource,
           resource_type: invite.resource_type,
           resource_id: invite.resource_id,
+          role_id: invite.role_id,
           user_id: user.id,
           type: invite.permission,
           given_by_user_id: invite.invited_by_user_id,
+          parent_resource_uri: invite.parent_resource_uri || null,
         };
 
         await data.permissions.put(newPermission);

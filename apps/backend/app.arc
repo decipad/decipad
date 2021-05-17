@@ -84,6 +84,8 @@ permissions
   user_id String
   given_by_user_id String
   type String
+  role_id String
+  parent_resource_uri String
   encrypt true
 
 teams
@@ -93,11 +95,13 @@ teams
 
 invites
   id *String
+  permission_id String
   resource_type String
   resource_id String
   user_id String
   invited_by_user_id String
   permission String
+  parent_resource_uri String
   expires_at TTL
   encrypt true
 
@@ -144,6 +148,11 @@ permissions
   user_id *String
   resource_type **String
   name byUserId
+
+permissions
+  user_id *String
+  role_id **String
+  name byUserAndRole
 
 userkeys
   user_id *String
