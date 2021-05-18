@@ -54,7 +54,7 @@ module.exports = ({ gql }) => gql`
     inviteToShareWithEmail(
       resource: ResourceInput!
       email: String!
-      permissionTypes: PermissionType!
+      permissionType: PermissionType!
       canComment: Boolean!
     ): Boolean
     unShareWithRole(resource: ResourceInput!, roleId: ID!): Boolean

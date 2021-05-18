@@ -220,4 +220,132 @@ test('share with role', () => {
       cursor: null,
     });
   });
+
+  it('admin shares with role again', async () => {
+    const client = withAuth(await auth());
+    await client.mutate({
+      mutation: gql`
+        mutation($roleId: ID!) {
+          shareWithRole(
+            resource: { type: "testtype", id: "testresourceid1" }
+            roleId: $roleId
+            permissionType: READ
+            canComment: true
+          )
+        }
+      `,
+      variables: {
+        roleId: role.id,
+      },
+    });
+  });
+
+  it('target user leaves role', async () => {
+    const client = withAuth(await auth('test user id 2'));
+
+    await client.mutate({
+      mutation: gql`
+        mutation($roleId: ID!) {
+          removeSelfFromRole(roleId: $roleId)
+        }
+      `,
+      variables: {
+        roleId: role.id,
+      },
+    });
+  });
+
+  it('waits a bit', async () => await timeout(1000));
+
+  it('target user no longer has access to resource', async () => {
+    const client = withAuth(await auth('test user id 2'));
+    const resourcesPage = (
+      await client.query({
+        query: gql`
+          query {
+            resourcesSharedWithMe(
+              page: { maxItems: 10 }
+              resourceType: "testtype"
+            ) {
+              items {
+                ... on SharedResource {
+                  type
+                  id
+                  permission
+                  canComment
+                }
+              }
+              count
+              hasNextPage
+              cursor
+            }
+          }
+        `,
+      })
+    ).data.resourcesSharedWithMe;
+
+    expect(resourcesPage).toMatchObject({
+      items: [],
+      count: 0,
+      hasNextPage: false,
+      cursor: null,
+    });
+  });
+
+  it('user gets back into role', async () => {
+    // add user to role without invite etc.
+    await createResourcePermission({
+      userId: 'test user id 2',
+      roleId: role.id,
+      givenByUserId: 'test user id 1',
+      resourceType: 'roles',
+      resourceId: role.id,
+      type: 'READ',
+      canComment: true,
+    });
+  });
+
+  it('waits a bit', async () => await timeout(1000));
+
+  it('target user has access to resource again', async () => {
+    const client = withAuth(await auth('test user id 2'));
+    const resourcesPage = (
+      await client.query({
+        query: gql`
+          query {
+            resourcesSharedWithMe(
+              page: { maxItems: 10 }
+              resourceType: "testtype"
+            ) {
+              items {
+                ... on SharedResource {
+                  type
+                  id
+                  permission
+                  canComment
+                }
+              }
+              count
+              hasNextPage
+              cursor
+            }
+          }
+        `,
+      })
+    ).data.resourcesSharedWithMe;
+
+    expect(resourcesPage).toMatchObject({
+      items: [
+        {
+          type: 'testtype',
+          id: 'testresourceid1',
+          permission: 'READ',
+          canComment: true,
+        },
+      ],
+      count: 1,
+      hasNextPage: false,
+      cursor: null,
+    });
+  });
 });
