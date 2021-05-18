@@ -8,6 +8,7 @@ module.exports = ({ gql }) => gql`
 
   enum PermissionType {
     READ
+    COMMENT
     WRITE
     ADMIN
   }
@@ -18,6 +19,11 @@ module.exports = ({ gql }) => gql`
     user: User!
     type: PermissionType!
     givenBy: User!
+  }
+
+  type Resource {
+    type: String!
+    id: ID!
   }
 
   type Query {

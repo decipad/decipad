@@ -31,6 +31,10 @@ const resolvers = {
         throw new UserInputError('no such user');
       }
 
+      if (role.system) {
+        throw new UserInputError('cannot remove a system role');
+      }
+
       const roleResource = `/roles/${role.id}`;
       const workspaceResource = `/workspaces/${role.workspace_id}`;
       if (

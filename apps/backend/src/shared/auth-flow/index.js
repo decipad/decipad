@@ -7,8 +7,6 @@ const adaptReqRes = require('./adapt-req-res');
 const createDbAdapter = require('./db-adapter');
 const jwt = require('./jwt');
 
-const inTesting = !!process.env.JEST_WORKER_ID;
-
 module.exports = function createAuthHandler({ NextAuth, NextAuthJWT }) {
   if (typeof NextAuthJWT.encode !== 'function') {
     NextAuthJWT = NextAuthJWT.default;

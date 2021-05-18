@@ -120,6 +120,7 @@ workspaceroles
   workspace_id String
   encrypt true
 
+
 @indexes
 
 users

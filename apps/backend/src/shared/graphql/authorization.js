@@ -8,7 +8,7 @@ function requireUser(context) {
   return context.user;
 }
 
-async function isAuthorized(resource, context, permissionType) {
+async function isAuthorized(resource, context, permissionType = 'READ') {
   const user = requireUser(context);
   const data = await tables();
   const permissions = (
@@ -47,7 +47,7 @@ function isEnoughPermissionFor(requiredPermissionType) {
         existingPermission.type === 'ADMIN'
       );
     }
-    return existingPermission.type === 'ADMIN';
+    return existingPermission.type === requiredPermissionType;
   };
 }
 
