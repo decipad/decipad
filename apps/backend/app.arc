@@ -174,6 +174,7 @@ workspaceroles
 
 sendemail
 userkeys-changes
+permissions-changes
 
 
 #@plugins

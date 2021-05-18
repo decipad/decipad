@@ -1,13 +1,13 @@
 const tables = require('../tables');
 
 async function create({
-  userId,
+  userId = null,
+  roleId = null,
   givenByUserId,
   resourceType,
   resourceId,
   type,
   parentResourceUri = null,
-  roleId = 'null',
   canComment = false,
 }) {
   const data = await tables();
@@ -19,10 +19,10 @@ async function create({
     resource_type: resourceType,
     resource_uri: resource,
     resource_id: resourceId,
-    user_id: userId,
+    user_id: userId || 'null',
+    role_id: roleId || 'null',
     given_by_user_id: givenByUserId,
     parent_resource_uri: parentResourceUri,
-    role_id: roleId,
     can_comment: canComment,
     type,
   };

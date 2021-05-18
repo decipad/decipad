@@ -6,6 +6,7 @@ module.exports = {
   coveragePathIgnorePatterns: ['node_modules'],
   maxConcurrency: 1,
   maxWorkers: 1,
+  testTimeout: 10000,
   coverageThreshold: {
     global: {
       branches: 50,

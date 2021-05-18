@@ -63,7 +63,16 @@ const resolvers = {
       { resource, roleId, permissionType, canComment },
       context
     ) {
-      await checkAdminAccessToResource(resource, context);
+      const actorUser = await checkAdminAccessToResource(resource, context);
+
+      await createResourcePermission({
+        roleId,
+        givenByUserId: actorUser.id,
+        resourceType: resource.type,
+        resourceId: resource.id,
+        type: permissionType,
+        canComment,
+      });
     },
 
     async shareWithUser(
