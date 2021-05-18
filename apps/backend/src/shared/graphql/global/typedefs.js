@@ -21,11 +21,6 @@ module.exports = ({ gql }) => gql`
     givenBy: User!
   }
 
-  type Resource {
-    type: String!
-    id: ID!
-  }
-
   type Query {
     me: User
   }

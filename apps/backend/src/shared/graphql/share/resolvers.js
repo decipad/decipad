@@ -23,9 +23,19 @@ const resolvers = {
     async shareWithUser(_, { resource, userId, permissionTypes }, context) {
       const actorUser = await check(resource, context, 'ADMIN');
     },
+
+    async inviteToShareWithEmail(
+      _,
+      { resource, userId, permissionTypes },
+      context
+    ) {
+      const actorUser = await check(resource, context, 'ADMIN');
+    },
+
     async unShareWithRole(_, { resource, roleId }, context) {
       const actorUser = await check(resource, context, 'ADMIN');
     },
+
     async unShareWithUser(_, { resource, userId }, context) {
       const actorUser = await check(resource, context, 'ADMIN');
     },

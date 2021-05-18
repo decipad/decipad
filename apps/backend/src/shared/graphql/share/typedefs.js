@@ -1,4 +1,9 @@
 module.exports = ({ gql }) => gql`
+  input ResourceInput {
+    type: String!
+    id: ID!
+  }
+
   type ShareInvitation {
     email: String
   }
@@ -20,13 +25,26 @@ module.exports = ({ gql }) => gql`
   }
 
   extend type Query {
-    sharedWith(resource: Resource!): SharedWith!!
+    sharedWith(resource: ResourceInput!): SharedWith!
   }
 
   extend type Mutation {
-    shareWithRole(resource: Resource!, roleId: ID!, permissionTypes: [PermissionType!]!): Boolean
-    shareWithUser(resource: Resource!, userId: ID!, permissionTypes: [PermissionType!]!): Boolean
-    unShareWithRole(resource: Resource!, roleId: ID!): Boolean
-    unShareWithUser(resource: Resource!, userId: ID!): Boolean
+    shareWithRole(
+      resource: ResourceInput!
+      roleId: ID!
+      permissionTypes: [PermissionType!]!
+    ): Boolean
+    shareWithUser(
+      resource: ResourceInput!
+      userId: ID!
+      permissionTypes: [PermissionType!]!
+    ): Boolean
+    inviteToShareWithEmail(
+      resource: ResourceInput!
+      email: String!
+      permissionTypes: [PermissionType!]!
+    ): Boolean
+    unShareWithRole(resource: ResourceInput!, roleId: ID!): Boolean
+    unShareWithUser(resource: ResourceInput!, userId: ID!): Boolean
   }
 `;

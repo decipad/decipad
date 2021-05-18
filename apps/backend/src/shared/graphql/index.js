@@ -9,6 +9,7 @@ const modules = [
   require('./auth'),
   require('./roles'),
   require('./workspaces'),
+  require('./share'),
 ];
 
 const typedefs = ({ gql }) => modules.map(({ typedefs }) => typedefs(gql));

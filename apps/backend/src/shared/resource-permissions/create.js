@@ -7,7 +7,7 @@ async function create({
   resourceId,
   type,
   parentResourceUri = null,
-  roleId = null,
+  roleId = 'null',
 }) {
   const data = await tables();
 
