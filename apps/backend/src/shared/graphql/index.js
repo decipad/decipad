@@ -4,6 +4,7 @@ const playground = require('./playground');
 const modules = [
   require('./date'),
   require('./global'),
+  require('./pagination'),
   require('./registration'),
   require('./users'),
   require('./auth'),
@@ -13,7 +14,7 @@ const modules = [
 ];
 
 const typedefs = ({ gql }) => modules.map(({ typedefs }) => typedefs(gql));
-const resolvers = merge(...modules.map(({ resolvers }) => resolvers));
+const resolvers = merge(...modules.map(({ resolvers }) => resolvers || {}));
 
 function createHandler({
   ApolloServer,

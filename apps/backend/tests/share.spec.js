@@ -21,7 +21,7 @@ test('share', () => {
   });
 
   it('forbids non-admin to share with user', async () => {
-    const client = withoutAuth();
+    const client = withAuth(await auth('test user id 2'));
     await expect(
       client.mutate({
         mutation: gql`
@@ -35,5 +35,58 @@ test('share', () => {
         `,
       })
     ).rejects.toThrow('Forbidden');
+  });
+
+  it('allows admin to share with other user', async () => {
+    const client = withAuth(await auth());
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          shareWithUser(
+            resource: { type: "testtype", id: "testresourceid1" }
+            userId: "test user id 2"
+            permissionTypes: [READ, COMMENT]
+          )
+        }
+      `,
+    });
+  });
+
+  it('target user has access to resource', async () => {
+    const client = withAuth(await auth('test user id 2'));
+    const resourcesPage = (
+      await client.query({
+        query: gql`
+          query {
+            resourcesSharedWithMe(
+              page: { maxItems: 10 }
+              resourceType: "testtype"
+            ) {
+              items {
+                ... on SharedResource {
+                  type
+                  id
+                }
+              }
+              count
+              hasNextPage
+              cursor
+            }
+          }
+        `,
+      })
+    ).data.resourcesSharedWithMe;
+
+    expect(resourcesPage).toMatchObject({
+      items: [
+        {
+          type: 'testtype',
+          id: 'testresourceid1',
+        },
+      ],
+      count: 1,
+      hasNextPage: false,
+      cursor: null,
+    });
   });
 });

@@ -1,4 +1,10 @@
 module.exports = ({ gql }) => gql`
+  type SharedResource {
+    type: String!
+    id: ID!
+    permissions: [PermissionType!]!
+  }
+
   input ResourceInput {
     type: String!
     id: ID!
@@ -25,7 +31,8 @@ module.exports = ({ gql }) => gql`
   }
 
   extend type Query {
-    sharedWith(resource: ResourceInput!): SharedWith!
+    resourceSharedWith(resource: ResourceInput!): SharedWith!
+    resourcesSharedWithMe(page: PageInput!, resourceType: String!): PagedResult!
   }
 
   extend type Mutation {
