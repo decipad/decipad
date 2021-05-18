@@ -95,4 +95,39 @@ test('share', () => {
       cursor: null,
     });
   });
+
+  it('target user appears in resource shared with', async () => {
+    const client = withAuth(await auth());
+    const sharedWith = (
+      await client.query({
+        query: gql`
+          query {
+            resourceSharedWith(
+              resource: { type: "testtype", id: "testresourceid1" }
+            ) {
+              users {
+                user {
+                  id
+                }
+                permissionType
+                canComment
+              }
+            }
+          }
+        `,
+      })
+    ).data.resourceSharedWith;
+
+    expect(sharedWith).toMatchObject({
+      users: [
+        {
+          user: {
+            id: 'test user id 2',
+          },
+          permissionType: 'READ',
+          canComment: true,
+        },
+      ],
+    });
+  });
 });

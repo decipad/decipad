@@ -18,12 +18,13 @@ module.exports = ({ gql }) => gql`
   type SharedWithUser {
     user: User!
     permissionType: PermissionType!
+    canComment: Boolean!
   }
 
   type SharedWithRole {
     role: Role!
     permissionType: PermissionType!
-    canComment: Boolean
+    canComment: Boolean!
   }
 
   type SharedWith {

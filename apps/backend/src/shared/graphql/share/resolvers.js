@@ -8,8 +8,32 @@ const paginate = require('../utils/paginate');
 const resolvers = {
   Query: {
     async resourceSharedWith(_, { resource }, context) {
-      await checkAdminAccessToResource(resource, context);
+      const user = await checkAdminAccessToResource(resource, context);
+      const data = await tables();
+
+      const permissions = (
+        await data.permissions.query({
+          IndexName: 'byResource',
+          KeyConditionExpression: 'resource_uri = :resource_uri',
+          ExpressionAttributeValues: {
+            ':resource_uri': resourceUri(resource),
+          },
+        })
+      ).Items;
+
+      return {
+        users: permissions
+          .filter((p) => p.user_id !== user.id)
+          .map((permission) => ({
+            user_id: permission.user_id,
+            permissionType: permission.type,
+            canComment: permission.can_comment,
+          })),
+        roles: [],
+        pendingInvitations: [],
+      };
     },
+
     async resourcesSharedWithMe(_, { page, resourceType }, context) {
       const user = requireUser(context);
       const data = await tables();
@@ -74,6 +98,13 @@ const resolvers = {
 
     async unShareWithUser(_, { resource, userId }, context) {
       await checkAdminAccessToResource(resource, context);
+    },
+  },
+
+  SharedWithUser: {
+    async user(sharedWithUser) {
+      const data = await tables();
+      return await data.users.get({ id: sharedWithUser.user_id });
     },
   },
 };
