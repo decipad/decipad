@@ -6,6 +6,7 @@ import test from './utils/test-with-sandbox';
 import { withAuth, withoutAuth, gql } from './utils/call-graphql';
 import { withAuth as callWithAuth } from './utils/call-simple';
 import auth from './utils/auth';
+import { timeout } from './utils/timeout';
 import createResourcePermission from '../src/shared/resource-permissions/create';
 
 test('share with user', () => {
@@ -128,6 +129,57 @@ test('share with user', () => {
           canComment: true,
         },
       ],
+    });
+  });
+
+  it('allows admin to unshare with user', async () => {
+    const client = withAuth(await auth());
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          unShareWithUser(
+            resource: { type: "testtype", id: "testresourceid1" }
+            userId: "test user id 2"
+          )
+        }
+      `,
+    });
+  });
+
+  it('waits a bit', async () => await timeout(1000));
+
+  it('target user no longer has access to resource', async () => {
+    const client = withAuth(await auth('test user id 2'));
+    const resourcesPage = (
+      await client.query({
+        query: gql`
+          query {
+            resourcesSharedWithMe(
+              page: { maxItems: 10 }
+              resourceType: "testtype"
+            ) {
+              items {
+                ... on SharedResource {
+                  type
+                  id
+                  permission
+                  canComment
+                }
+              }
+              count
+              hasNextPage
+              cursor
+            }
+          }
+        `,
+      })
+    ).data.resourcesSharedWithMe;
+
+    expect(resourcesPage).toMatchObject({
+      items: [],
+      count: 0,
+      hasNextPage: false,
+      cursor: null,
     });
   });
 });
