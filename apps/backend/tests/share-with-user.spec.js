@@ -8,7 +8,7 @@ import { withAuth as callWithAuth } from './utils/call-simple';
 import auth from './utils/auth';
 import createResourcePermission from '../src/shared/resource-permissions/create';
 
-test('share', () => {
+test('share with user', () => {
   beforeAll(async () => {
     // create a permission to a resource to share
     await createResourcePermission({
