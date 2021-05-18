@@ -10,7 +10,7 @@ import createResourcePermission from '../src/shared/resource-permissions/create'
 
 test('share', () => {
   beforeAll(async () => {
-    // create a resource to share
+    // create a permission to a resource to share
     await createResourcePermission({
       userId: 'test user id 1',
       givenByUserId: 'test user id 1',
@@ -29,7 +29,8 @@ test('share', () => {
             shareWithUser(
               resource: { type: "testtype", id: "testresourceid1" }
               userId: "test user id 2"
-              permissionTypes: [READ, COMMENT]
+              permissionType: READ
+              canComment: true
             )
           }
         `,
@@ -45,7 +46,8 @@ test('share', () => {
           shareWithUser(
             resource: { type: "testtype", id: "testresourceid1" }
             userId: "test user id 2"
-            permissionTypes: [READ, COMMENT]
+            permissionType: READ
+            canComment: true
           )
         }
       `,
@@ -66,6 +68,8 @@ test('share', () => {
                 ... on SharedResource {
                   type
                   id
+                  permission
+                  canComment
                 }
               }
               count
@@ -82,6 +86,8 @@ test('share', () => {
         {
           type: 'testtype',
           id: 'testresourceid1',
+          permission: 'READ',
+          canComment: true,
         },
       ],
       count: 1,

@@ -2,7 +2,8 @@ module.exports = ({ gql }) => gql`
   type SharedResource {
     type: String!
     id: ID!
-    permissions: [PermissionType!]!
+    permission: PermissionType!
+    canComment: Boolean
   }
 
   input ResourceInput {
@@ -16,12 +17,13 @@ module.exports = ({ gql }) => gql`
 
   type SharedWithUser {
     user: User!
-    permissionTypes: [PermissionType!]!
+    permissionType: PermissionType!
   }
 
   type SharedWithRole {
     role: Role!
-    permissionTypes: [PermissionType!]!
+    permissionType: PermissionType!
+    canComment: Boolean
   }
 
   type SharedWith {
@@ -39,17 +41,20 @@ module.exports = ({ gql }) => gql`
     shareWithRole(
       resource: ResourceInput!
       roleId: ID!
-      permissionTypes: [PermissionType!]!
+      permissionType: PermissionType!
+      canComment: Boolean!
     ): Boolean
     shareWithUser(
       resource: ResourceInput!
       userId: ID!
-      permissionTypes: [PermissionType!]!
+      permissionType: PermissionType!
+      canComment: Boolean!
     ): Boolean
     inviteToShareWithEmail(
       resource: ResourceInput!
       email: String!
-      permissionTypes: [PermissionType!]!
+      permissionTypes: PermissionType!
+      canComment: Boolean!
     ): Boolean
     unShareWithRole(resource: ResourceInput!, roleId: ID!): Boolean
     unShareWithUser(resource: ResourceInput!, userId: ID!): Boolean

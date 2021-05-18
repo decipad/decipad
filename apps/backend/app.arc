@@ -86,6 +86,7 @@ permissions
   type String
   role_id String
   parent_resource_uri String
+  can_comment Boolean
   encrypt true
 
 invites

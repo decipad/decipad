@@ -1,13 +1,9 @@
 'use strict';
 
-const { nanoid } = require('nanoid');
-const { UserInputError } = require('apollo-server-lambda');
 const tables = require('../../tables');
-const { requireUser, check, isAuthorized } = require('../authorization');
+const { requireUser, check } = require('../authorization');
 const createResourcePermission = require('../../resource-permissions/create');
-const queryAccessibleResources = require('../../resource-permissions/query-accessible-resources');
-const by = require('../utils/by');
-const uniqBy = require('lodash.uniqby');
+const paginate = require('../utils/paginate');
 
 const resolvers = {
   Query: {
@@ -16,8 +12,6 @@ const resolvers = {
     },
     async resourcesSharedWithMe(_, { page, resourceType }, context) {
       const user = requireUser(context);
-      const { cursor, maxItems } = page;
-
       const data = await tables();
 
       const q = {
@@ -28,66 +22,46 @@ const resolvers = {
           ':user_id': user.id,
           ':resource_type': resourceType,
         },
-        Limit: maxItems,
       };
 
-      if (cursor) {
-        q.ExclusiveStartKey = cursor;
-      }
-
-      const resourcePermissionsResp = await data.permissions.query(q);
-
-      const itemMap = new Map();
-      for (const resourcePermission of resourcePermissionsResp.Items) {
-        const key = resourcePermission.resource_uri;
-        let perm = itemMap.get(key);
-        if (!perm) {
-          itemMap.set(key, {
-            gqlType: 'SharedResource',
-            type: resourcePermission.resource_type,
-            id: resourcePermission.resource_id,
-            permissions: [resourcePermission.type],
-          });
-        } else {
-          perm.permissions.push(resourcePermission.type);
-        }
-      }
-
-      const items = itemMap.values();
-
-      return {
-        items,
-        count: itemMap.size,
-        hasNextPage: !!resourcePermissionsResp.LastEvaluatedKey,
-        cursor: resourcePermissionsResp.LastEvaluatedKey,
-      };
+      return await paginate(
+        data.permissions,
+        q,
+        page,
+        resourcePermissionToSharedResource
+      );
     },
   },
 
   Mutation: {
-    async shareWithRole(_, { resource, roleId, permissionTypes }, context) {
+    async shareWithRole(
+      _,
+      { resource, roleId, permissionType, canComment },
+      context
+    ) {
       await checkAdminAccessToResource(resource, context);
     },
 
-    async shareWithUser(_, { resource, userId, permissionTypes }, context) {
+    async shareWithUser(
+      _,
+      { resource, userId, permissionType, canComment },
+      context
+    ) {
       const actorUser = await checkAdminAccessToResource(resource, context);
 
-      await Promise.all(
-        permissionTypes.map(async (permissionType) => {
-          await createResourcePermission({
-            userId,
-            givenByUserId: actorUser.id,
-            resourceType: resource.type,
-            resourceId: resource.id,
-            type: permissionType,
-          });
-        })
-      );
+      await createResourcePermission({
+        userId,
+        givenByUserId: actorUser.id,
+        resourceType: resource.type,
+        resourceId: resource.id,
+        type: permissionType,
+        canComment,
+      });
     },
 
     async inviteToShareWithEmail(
       _,
-      { resource, userId, permissionTypes },
+      { resource, userId, permissionType, canComment },
       context
     ) {
       const uri = resourceUri(resource);
@@ -112,6 +86,16 @@ function resourceUri(resource) {
   return `/${encodeURIComponent(resource.type)}/${encodeURIComponent(
     resource.id
   )}`;
+}
+
+function resourcePermissionToSharedResource(resourcePermission) {
+  return {
+    gqlType: 'SharedResource',
+    type: resourcePermission.resource_type,
+    id: resourcePermission.resource_id,
+    permission: resourcePermission.type,
+    canComment: resourcePermission.can_comment,
+  };
 }
 
 module.exports = resolvers;

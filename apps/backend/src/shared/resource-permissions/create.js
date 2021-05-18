@@ -8,6 +8,7 @@ async function create({
   type,
   parentResourceUri = null,
   roleId = 'null',
+  canComment = false,
 }) {
   const data = await tables();
 
@@ -22,6 +23,7 @@ async function create({
     given_by_user_id: givenByUserId,
     parent_resource_uri: parentResourceUri,
     role_id: roleId,
+    can_comment: canComment,
     type,
   };
 
