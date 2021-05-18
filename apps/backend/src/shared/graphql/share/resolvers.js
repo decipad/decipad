@@ -103,6 +103,10 @@ const resolvers = {
 
     async unShareWithRole(_, { resource, roleId }, context) {
       await checkAdminAccessToResource(resource, context);
+      const data = await tables();
+      await data.permissions.delete({
+        id: `/users/null/roles/${roleId}${resourceUri(resource)}`,
+      });
     },
 
     async unShareWithUser(_, { resource, userId }, context) {

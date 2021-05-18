@@ -86,6 +86,7 @@ permissions
   type String
   role_id String
   parent_resource_uri String
+  parent_permission_id String
   can_comment Boolean
   encrypt true
 
@@ -152,6 +153,10 @@ permissions
   user_id *String
   role_id **String
   name byUserAndRole
+
+permissions
+  parent_permission_id *String
+  name byParentPermission
 
 userkeys
   user_id *String

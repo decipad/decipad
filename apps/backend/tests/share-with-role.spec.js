@@ -147,4 +147,77 @@ test('share with role', () => {
       cursor: null,
     });
   });
+
+  it('does not allow non-admin to unshare with role', async () => {
+    const client = withAuth(await auth('test user id 2'));
+    await expect(
+      client.mutate({
+        mutation: gql`
+          mutation($roleId: ID!) {
+            unShareWithRole(
+              resource: { type: "testtype", id: "testresourceid1" }
+              roleId: $roleId
+            )
+          }
+        `,
+        variables: {
+          roleId: role.id,
+        },
+      })
+    ).rejects.toThrow('Forbidden');
+  });
+
+  it('allows admin to unshare with role', async () => {
+    const client = withAuth(await auth());
+    await client.mutate({
+      mutation: gql`
+        mutation($roleId: ID!) {
+          unShareWithRole(
+            resource: { type: "testtype", id: "testresourceid1" }
+            roleId: $roleId
+          )
+        }
+      `,
+      variables: {
+        roleId: role.id,
+      },
+    });
+  });
+
+  it('waits a bit', async () => await timeout(1000));
+
+  it('target user no longer has access to resource', async () => {
+    const client = withAuth(await auth('test user id 2'));
+    const resourcesPage = (
+      await client.query({
+        query: gql`
+          query {
+            resourcesSharedWithMe(
+              page: { maxItems: 10 }
+              resourceType: "testtype"
+            ) {
+              items {
+                ... on SharedResource {
+                  type
+                  id
+                  permission
+                  canComment
+                }
+              }
+              count
+              hasNextPage
+              cursor
+            }
+          }
+        `,
+      })
+    ).data.resourcesSharedWithMe;
+
+    expect(resourcesPage).toMatchObject({
+      items: [],
+      count: 0,
+      hasNextPage: false,
+      cursor: null,
+    });
+  });
 });
