@@ -7,7 +7,7 @@ import { withAuth, withoutAuth, gql } from './utils/call-graphql';
 import { withAuth as callWithAuth } from './utils/call-simple';
 import auth from './utils/auth';
 import createResourcePermission from '../src/shared/resource-permissions/create';
-import tables from '../src/shared/tables';
+import arc from '@architect/functions';
 
 test('share with role', () => {
   beforeAll(async () => {
@@ -20,7 +20,7 @@ test('share with role', () => {
       type: 'ADMIN',
     });
 
-    const data = await tables();
+    const data = await arc.tables();
     await data.workspaces.put({
       id: 'workspaceid1',
       name: 'Workspace name',
