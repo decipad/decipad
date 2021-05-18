@@ -24,10 +24,10 @@ const resolvers = {
       return {
         users: permissions
           .filter((p) => p.user_id !== user.id)
-          .map((permission) => ({
-            user_id: permission.user_id,
-            permissionType: permission.type,
-            canComment: permission.can_comment,
+          .map((p) => ({
+            user_id: p.user_id,
+            permissionType: p.type,
+            canComment: p.can_comment,
           })),
         roles: [],
         pendingInvitations: [],
