@@ -137,7 +137,7 @@ const resolvers = {
 
     async inviteToShareWithEmail(
       _,
-      { resource, email, permissionType, canComment },
+      { resource, resourceName, email, permissionType, canComment },
       context
     ) {
       const actingUser = await checkAdminAccessToResource(resource, context);
@@ -200,6 +200,7 @@ const resolvers = {
           to: newUser,
           resource,
           inviteAcceptLink: inviteAcceptLink,
+          resourceName,
         },
       });
     },

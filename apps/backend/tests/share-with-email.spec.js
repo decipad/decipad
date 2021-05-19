@@ -35,6 +35,7 @@ test('share with email', () => {
               email: "email@decipad.com"
               permissionType: READ
               canComment: true
+              resourceName: "Test resource"
             )
           }
         `,
@@ -52,6 +53,7 @@ test('share with email', () => {
             email: "test2@decipad.com"
             permissionType: READ
             canComment: true
+            resourceName: "Test resource"
           )
         }
       `,
@@ -110,6 +112,7 @@ test('share with email', () => {
             email: "test3@decipad.com"
             permissionType: READ
             canComment: true
+            resourceName: "Test resource"
           )
         }
       `,
