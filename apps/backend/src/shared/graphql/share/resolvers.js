@@ -1,5 +1,7 @@
 'use strict';
 
+const arc = require('@architect/functions');
+const { nanoid } = require('nanoid');
 const tables = require('../../tables');
 const { requireUser, check } = require('../authorization');
 const createResourcePermission = require('../../resource-permissions/create');
@@ -97,13 +99,12 @@ const resolvers = {
       { resource, email, permissionType, canComment },
       context
     ) {
-      await checkAdminAccessToResource(resource, context);
+      const actingUser = await checkAdminAccessToResource(resource, context);
 
       const data = await tables();
       const emailKeyId = `email:${email}`;
       const emailKey = await data.userkeys.get({ id: emailKeyId });
       if (emailKey) {
-        console.log('found email');
         return await resolvers.Mutation.shareWithUser(
           _,
           {
@@ -115,6 +116,49 @@ const resolvers = {
           context
         );
       }
+
+      const newUser = {
+        id: nanoid(),
+        name: '',
+        last_login: null,
+        email: email,
+        secret: nanoid(),
+      };
+      await data.users.put(newUser);
+
+      const newUserKey = {
+        id: emailKeyId,
+        user_id: newUser.id,
+      };
+      await data.userkeys.put(newUserKey);
+
+      const uri = resourceUri(resource);
+      const newInvite = {
+        id: nanoid(),
+        permission_id: `/users/${newUser.id}/roles/null${uri}`,
+        resource_type: resource.type,
+        resource_id: resource.id,
+        user_id: newUser.id,
+        role_id: 'null',
+        invited_by_user_id: actingUser.id,
+        permission: permissionType,
+        expires_at:
+          Math.round(Date.now() / 1000) +
+          Number(process.env.DECI_INVITE_EXPIRATION_SECONDS || 86400),
+      };
+      await data.invites.put(newInvite);
+
+      const inviteAcceptLink = `${process.env.DECI_APP_URL_BASE}/api/invites/${newInvite.id}/accept`;
+      await arc.queues.publish({
+        name: 'sendemail',
+        payload: {
+          template: 'generic-invite',
+          from: actingUser,
+          to: newUser,
+          resource,
+          inviteAcceptLink: inviteAcceptLink,
+        },
+      });
     },
 
     async unShareWithRole(_, { resource, roleId }, context) {

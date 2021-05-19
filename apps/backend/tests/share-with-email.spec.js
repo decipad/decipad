@@ -96,4 +96,20 @@ test('share with email', () => {
       cursor: null,
     });
   });
+
+  it('admin can share with non-existing email', async () => {
+    const client = withAuth(await auth());
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          inviteToShareWithEmail(
+            resource: { type: "testtype", id: "testresourceid1" }
+            email: "test3@decipad.com"
+            permissionType: READ
+            canComment: true
+          )
+        }
+      `,
+    });
+  });
 });
