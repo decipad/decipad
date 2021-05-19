@@ -1,7 +1,7 @@
 module.exports = ({ gql }) => gql`
   input RoleInput {
     name: String!
-    workspace_id: ID!
+    workspaceId: ID!
   }
 
   type Role {

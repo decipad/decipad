@@ -43,7 +43,7 @@ test('share with role', () => {
           mutation {
             createRole(role: {
               name: "read-only role"
-              workspace_id: "${workspace.id}"
+              workspaceId: "${workspace.id}"
             }) {
                 id
                 name

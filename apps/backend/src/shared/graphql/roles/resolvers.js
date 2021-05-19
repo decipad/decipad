@@ -9,13 +9,13 @@ const { check, isAuthorized } = require('../authorization');
 const resolvers = {
   Mutation: {
     async createRole(_, { role }, context) {
-      const workspaceResource = `/workspaces/${role.workspace_id}`;
+      const workspaceResource = `/workspaces/${role.workspaceId}`;
       await check(workspaceResource, context, 'ADMIN');
 
       const newRole = {
         id: nanoid(),
         name: role.name,
-        workspace_id: role.workspace_id,
+        workspace_id: role.workspaceId,
       };
 
       const data = await tables();
