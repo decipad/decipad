@@ -2,6 +2,7 @@
 
 /* eslint-env jest */
 
+import arc from '@architect/functions';
 import test from './utils/test-with-sandbox';
 import { withAuth, withoutAuth, gql } from './utils/call-graphql';
 import { withAuth as callWithAuth } from './utils/call-simple';
@@ -138,5 +139,30 @@ test('share with email', () => {
         },
       ],
     });
+  });
+
+  it('target user can accept invitation', async () => {
+    const data = await arc.tables();
+
+    const key = await data.userkeys.get({ id: `email:test3@decipad.com` });
+    expect(key).toBeDefined();
+
+    const userId = key.user_id;
+    const invites = (
+      await data.invites.query({
+        IndexName: 'byUser',
+        KeyConditionExpression: 'user_id = :user_id',
+        ExpressionAttributeValues: {
+          ':user_id': userId,
+        },
+      })
+    ).Items;
+
+    expect(invites).toHaveLength(1);
+    const invite = invites[0];
+    const inviteAcceptLink = `http://localhost:3333/api/invites/${invite.id}/accept`;
+
+    const call = callWithAuth(await auth(userId));
+    await call(inviteAcceptLink);
   });
 });

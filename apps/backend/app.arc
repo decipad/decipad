@@ -141,6 +141,10 @@ invites
   resource_id **String
   name byResource
 
+invites
+  user_id *String
+  name byUser
+
 permissions
   resource_uri *String
   name byResource
