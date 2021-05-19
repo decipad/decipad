@@ -94,11 +94,27 @@ const resolvers = {
 
     async inviteToShareWithEmail(
       _,
-      { resource, userId, permissionType, canComment },
+      { resource, email, permissionType, canComment },
       context
     ) {
-      const uri = resourceUri(resource);
       await checkAdminAccessToResource(resource, context);
+
+      const data = await tables();
+      const emailKeyId = `email:${email}`;
+      const emailKey = await data.userkeys.get({ id: emailKeyId });
+      if (emailKey) {
+        console.log('found email');
+        return await resolvers.Mutation.shareWithUser(
+          _,
+          {
+            resource,
+            userId: emailKey.user_id,
+            permissionType,
+            canComment,
+          },
+          context
+        );
+      }
     },
 
     async unShareWithRole(_, { resource, roleId }, context) {
