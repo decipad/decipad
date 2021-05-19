@@ -15,7 +15,6 @@ const resolvers = {
       const newRole = {
         id: nanoid(),
         name: role.name,
-        permission: role.permission,
         workspace_id: role.workspace_id,
       };
 

@@ -44,7 +44,6 @@ test('share with role', () => {
             createRole(role: {
               name: "read-only role"
               workspace_id: "${workspace.id}"
-              permission: READ
             }) {
                 id
                 name
@@ -125,7 +124,6 @@ test('share with role', () => {
                     id
                     name
                   }
-                  permission
                   users {
                     id
                   }
@@ -149,7 +147,6 @@ test('share with role', () => {
               id: workspace.id,
               name: workspace.name,
             },
-            permission: 'READ',
             users: [
               {
                 id: 'test user id 2',
