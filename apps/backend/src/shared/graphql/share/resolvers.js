@@ -159,6 +159,7 @@ const resolvers = {
         invited_by_user_id: actingUser.id,
         permission: permissionType,
         email,
+        can_comment: canComment,
         expires_at:
           Math.round(Date.now() / 1000) +
           Number(process.env.DECI_INVITE_EXPIRATION_SECONDS || 86400),

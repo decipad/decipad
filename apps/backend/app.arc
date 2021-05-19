@@ -100,6 +100,7 @@ invites
   permission String
   parent_resource_uri String
   email String
+  can_comment Boolean
   expires_at TTL
   encrypt true
 

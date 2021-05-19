@@ -11,6 +11,8 @@ import { timeout } from './utils/timeout';
 import createResourcePermission from '../src/shared/resource-permissions/create';
 
 test('share with email', () => {
+  let targetUserId;
+
   beforeAll(async () => {
     // create a permission to a resource to share
     await createResourcePermission({
@@ -147,13 +149,13 @@ test('share with email', () => {
     const key = await data.userkeys.get({ id: `email:test3@decipad.com` });
     expect(key).toBeDefined();
 
-    const userId = key.user_id;
+    targetUserId = key.user_id;
     const invites = (
       await data.invites.query({
         IndexName: 'byUser',
         KeyConditionExpression: 'user_id = :user_id',
         ExpressionAttributeValues: {
-          ':user_id': userId,
+          ':user_id': targetUserId,
         },
       })
     ).Items;
@@ -162,7 +164,72 @@ test('share with email', () => {
     const invite = invites[0];
     const inviteAcceptLink = `http://localhost:3333/api/invites/${invite.id}/accept`;
 
-    const call = callWithAuth(await auth(userId));
+    const call = callWithAuth(await auth(targetUserId));
     await call(inviteAcceptLink);
+  });
+
+  it('admin can no longer list pending invitation', async () => {
+    const client = withAuth(await auth());
+    const sharedWith = (
+      await client.query({
+        query: gql`
+          query {
+            resourceSharedWith(
+              resource: { type: "testtype", id: "testresourceid1" }
+            ) {
+              pendingInvitations {
+                email
+              }
+            }
+          }
+        `,
+      })
+    ).data.resourceSharedWith;
+
+    expect(sharedWith).toMatchObject({
+      pendingInvitations: [],
+    });
+  });
+
+  it('target user has access to resource', async () => {
+    const client = withAuth(await auth(targetUserId));
+    const resourcesPage = (
+      await client.query({
+        query: gql`
+          query {
+            resourcesSharedWithMe(
+              page: { maxItems: 10 }
+              resourceType: "testtype"
+            ) {
+              items {
+                ... on SharedResource {
+                  type
+                  id
+                  permission
+                  canComment
+                }
+              }
+              count
+              hasNextPage
+              cursor
+            }
+          }
+        `,
+      })
+    ).data.resourcesSharedWithMe;
+
+    expect(resourcesPage).toMatchObject({
+      items: [
+        {
+          type: 'testtype',
+          id: 'testresourceid1',
+          permission: 'READ',
+          canComment: true,
+        },
+      ],
+      count: 1,
+      hasNextPage: false,
+      cursor: null,
+    });
   });
 });
