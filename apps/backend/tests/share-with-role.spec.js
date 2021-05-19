@@ -10,6 +10,7 @@ import createResourcePermission from '../src/shared/resource-permissions/create'
 import arc from '@architect/functions';
 
 test('share with role', () => {
+  let workspace;
   let role;
 
   beforeAll(async () => {
@@ -22,8 +23,8 @@ test('share with role', () => {
       type: 'ADMIN',
     });
 
-    const client = withAuth(await auth('test user id 2'));
-    const workspace = (
+    const client = withAuth(await auth());
+    workspace = (
       await client.mutate({
         mutation: gql`
           mutation {
@@ -46,6 +47,7 @@ test('share with role', () => {
               permission: READ
             }) {
                 id
+                name
               }
           }
       `,
@@ -105,6 +107,59 @@ test('share with role', () => {
   });
 
   it('waits a bit', async () => await timeout(1000));
+
+  it('admin can list role in resource', async () => {
+    const client = withAuth(await auth());
+    const sharedWith = (
+      await client.query({
+        query: gql`
+          query {
+            resourceSharedWith(
+              resource: { type: "testtype", id: "testresourceid1" }
+            ) {
+              roles {
+                role {
+                  id
+                  name
+                  workspace {
+                    id
+                    name
+                  }
+                  permission
+                  users {
+                    id
+                  }
+                }
+                permissionType
+                canComment
+              }
+            }
+          }
+        `,
+      })
+    ).data.resourceSharedWith;
+
+    expect(sharedWith).toMatchObject({
+      roles: [
+        {
+          role: {
+            id: role.id,
+            name: role.name,
+            workspace: {
+              id: workspace.id,
+              name: workspace.name,
+            },
+            permission: 'READ',
+            users: [
+              {
+                id: 'test user id 2',
+              },
+            ],
+          },
+        },
+      ],
+    });
+  });
 
   it('target user has access to resource', async () => {
     const client = withAuth(await auth('test user id 2'));

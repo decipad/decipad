@@ -13,23 +13,48 @@ const resolvers = {
       const user = await checkAdminAccessToResource(resource, context);
       const data = await tables();
 
-      const permissions = (
+      // Get users
+
+      const userPermissions = (
         await data.permissions.query({
           IndexName: 'byResource',
           KeyConditionExpression: 'resource_uri = :resource_uri',
+          FilterExpression: 'user_id <> :null_id and role_id = :null_id',
           ExpressionAttributeValues: {
             ':resource_uri': resourceUri(resource),
+            ':null_id': 'null',
           },
         })
       ).Items;
 
-      const users = permissions
+      const users = userPermissions
         .filter((p) => p.user_id !== user.id)
         .map((p) => ({
           user_id: p.user_id,
           permissionType: p.type,
           canComment: p.can_comment,
         }));
+
+      // Get roles
+      const rolePermissions = (
+        await data.permissions.query({
+          IndexName: 'byResource',
+          KeyConditionExpression: 'resource_uri = :resource_uri',
+          FilterExpression: 'user_id = :null_id and role_id <> :null_id',
+          ExpressionAttributeValues: {
+            ':resource_uri': resourceUri(resource),
+            ':null_id': 'null',
+          },
+        })
+      ).Items;
+
+      const roles = rolePermissions.map((p) => ({
+        role_id: p.role_id,
+        permissionType: p.type,
+        canComment: p.can_comment,
+      }));
+
+      // Get pending invitations
 
       const pendingInvitations = (
         await data.invites.query({
@@ -47,7 +72,7 @@ const resolvers = {
 
       return {
         users,
-        roles: [],
+        roles,
         pendingInvitations,
       };
     },
@@ -200,6 +225,13 @@ const resolvers = {
     async user(sharedWithUser) {
       const data = await tables();
       return await data.users.get({ id: sharedWithUser.user_id });
+    },
+  },
+
+  SharedWithRole: {
+    async role(sharedWithRole) {
+      const data = await tables();
+      return await data.workspaceroles.get({ id: sharedWithRole.role_id });
     },
   },
 };
