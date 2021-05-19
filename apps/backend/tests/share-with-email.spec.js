@@ -112,4 +112,31 @@ test('share with email', () => {
       `,
     });
   });
+
+  it('admin can list pending invitation', async () => {
+    const client = withAuth(await auth());
+    const sharedWith = (
+      await client.query({
+        query: gql`
+          query {
+            resourceSharedWith(
+              resource: { type: "testtype", id: "testresourceid1" }
+            ) {
+              pendingInvitations {
+                email
+              }
+            }
+          }
+        `,
+      })
+    ).data.resourceSharedWith;
+
+    expect(sharedWith).toMatchObject({
+      pendingInvitations: [
+        {
+          email: 'test3@decipad.com',
+        },
+      ],
+    });
+  });
 });

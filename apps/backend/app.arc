@@ -99,6 +99,7 @@ invites
   invited_by_user_id String
   permission String
   parent_resource_uri String
+  email String
   expires_at TTL
   encrypt true
 
@@ -134,6 +135,11 @@ collabs
 
 collabs
   conn *String
+
+invites
+  resource_type *String
+  resource_id **String
+  name byResource
 
 permissions
   resource_uri *String

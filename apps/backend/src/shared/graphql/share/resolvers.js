@@ -23,16 +23,32 @@ const resolvers = {
         })
       ).Items;
 
+      const users = permissions
+        .filter((p) => p.user_id !== user.id)
+        .map((p) => ({
+          user_id: p.user_id,
+          permissionType: p.type,
+          canComment: p.can_comment,
+        }));
+
+      const pendingInvitations = (
+        await data.invites.query({
+          IndexName: 'byResource',
+          KeyConditionExpression:
+            'resource_type = :resource_type and resource_id = :resource_id',
+          ExpressionAttributeValues: {
+            ':resource_type': resource.type,
+            ':resource_id': resource.id,
+          },
+        })
+      ).Items.filter((invite) => !!invite.email).map((invite) => ({
+        email: invite.email,
+      }));
+
       return {
-        users: permissions
-          .filter((p) => p.user_id !== user.id)
-          .map((p) => ({
-            user_id: p.user_id,
-            permissionType: p.type,
-            canComment: p.can_comment,
-          })),
+        users,
         roles: [],
-        pendingInvitations: [],
+        pendingInvitations,
       };
     },
 
@@ -142,6 +158,7 @@ const resolvers = {
         role_id: 'null',
         invited_by_user_id: actingUser.id,
         permission: permissionType,
+        email,
         expires_at:
           Math.round(Date.now() / 1000) +
           Number(process.env.DECI_INVITE_EXPIRATION_SECONDS || 86400),
