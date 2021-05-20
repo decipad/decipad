@@ -1,9 +1,12 @@
+const assert = require('assert');
 const handle = require('@architect/shared/handle');
 let NextAuthJWT = require('next-auth/jwt');
 const arc = require('@architect/functions');
 const Automerge = require('automerge');
 const tables = require('@architect/shared/tables');
 const auth = require('@architect/shared/auth');
+const { isAuthorized } = require('@architect/shared/authorization');
+const createPermission = require('@architect/shared/resource-permissions/create');
 
 exports.handler = handle(async (event) => {
   const id = event.pathParameters.id;
@@ -28,7 +31,13 @@ exports.handler = handle(async (event) => {
       latest: body,
     };
     needsCreate = true;
+  } else if (!(await isAuthorized(id, user, 'WRITE'))) {
+    return {
+      status: 403,
+      body: 'Forbidden',
+    };
   }
+
   const before = Automerge.load(doc.latest);
   const remote = Automerge.load(body);
   const after = Automerge.merge(before, remote);
@@ -60,8 +69,26 @@ exports.handler = handle(async (event) => {
       }
     }
   } else if (needsCreate) {
+    const resource = parseId(id);
+    await createPermission({
+      userId: user.id,
+      givenByUserId: user.id,
+      resourceType: resource.type,
+      resourceId: resource.id,
+      type: 'ADMIN',
+      canComment: true,
+    });
     await data.syncdoc.put(doc);
   }
 
   return { ok: true };
 });
+
+function parseId(id) {
+  const parts = id.split('/');
+  assert.equal(parts.length, 3);
+  return {
+    type: parts[1],
+    id: parts[2],
+  };
+}
