@@ -12,7 +12,7 @@ async function create({
 }) {
   const data = await tables();
 
-  const resource = `/${resourceType}/${resourceId}`;
+  const resource = `/${resourceType}${resourceId ? '/' + resourceId : ''}`;
   const id = `/users/${userId}/roles/${roleId}${resource}`;
   const newRolePermission = {
     id,

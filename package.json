@@ -99,7 +99,7 @@
   },
   "husky": {
     "hooks": {
-      "pre-commit": "lint-staged && jest --config=./jest.config.js --onlyChanged --maxWorkers=1 && yarn typecheck"
+      "pre-commit": "lint-staged && jest --config=./jest.config.js --onlyChanged --maxWorkers=1 --testTimeout=10000 && yarn typecheck"
     }
   },
   "lint-staged": {

@@ -40,7 +40,7 @@ test('sign-in via magic link', () => {
         callbackUrl: 'http://localhost:3333/',
       }),
     });
-  }, 10000);
+  });
 
   it('waits a bit', async () => await timeout(2000));
 
@@ -58,7 +58,7 @@ test('sign-in via magic link', () => {
 
     expect(verificationRequests).toHaveLength(1);
     verificationRequest = verificationRequests[0];
-  }, 10000);
+  });
 
   // Can't do this because, without accessing the email, there is no way to know the token
   it.todo('visits the verification request link');
