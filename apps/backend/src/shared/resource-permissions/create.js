@@ -6,13 +6,21 @@ async function create({
   givenByUserId,
   resourceType,
   resourceId,
+  resourceUri,
   type,
   parentResourceUri = null,
   canComment = false,
 }) {
   const data = await tables();
 
-  const resource = `/${resourceType}${resourceId ? '/' + resourceId : ''}`;
+  const resource = resourceUri
+    ? resourceUri
+    : `/${resourceType}${resourceId ? '/' + resourceId : ''}`;
+  if (!resourceType) {
+    const parts = resource.split('/');
+    resourceType = parts[1];
+    resourceId = parts.splice(2).join('/');
+  }
   const id = `/users/${userId}/roles/${roleId}${resource}`;
   const newRolePermission = {
     id,

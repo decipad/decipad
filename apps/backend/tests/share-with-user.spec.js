@@ -28,7 +28,7 @@ test('share with user', () => {
         mutation: gql`
           mutation {
             shareWithUser(
-              resource: { type: "testtype", id: "testresourceid1" }
+              resource: "/testtype/testresourceid1"
               userId: "test user id 2"
               permissionType: READ
               canComment: true
@@ -45,7 +45,7 @@ test('share with user', () => {
       mutation: gql`
         mutation {
           shareWithUser(
-            resource: { type: "testtype", id: "testresourceid1" }
+            resource: "/testtype/testresourceid1"
             userId: "test user id 2"
             permissionType: READ
             canComment: true
@@ -67,8 +67,7 @@ test('share with user', () => {
             ) {
               items {
                 ... on SharedResource {
-                  type
-                  id
+                  resource
                   permission
                   canComment
                 }
@@ -85,8 +84,7 @@ test('share with user', () => {
     expect(resourcesPage).toMatchObject({
       items: [
         {
-          type: 'testtype',
-          id: 'testresourceid1',
+          resource: '/testtype/testresourceid1',
           permission: 'READ',
           canComment: true,
         },
@@ -103,9 +101,7 @@ test('share with user', () => {
       await client.query({
         query: gql`
           query {
-            resourceSharedWith(
-              resource: { type: "testtype", id: "testresourceid1" }
-            ) {
+            resourceSharedWith(resource: "/testtype/testresourceid1") {
               users {
                 user {
                   id
@@ -138,7 +134,7 @@ test('share with user', () => {
       mutation: gql`
         mutation {
           unShareWithUser(
-            resource: { type: "testtype", id: "testresourceid1" }
+            resource: "/testtype/testresourceid1"
             userId: "test user id 2"
           )
         }
@@ -160,8 +156,7 @@ test('share with user', () => {
             ) {
               items {
                 ... on SharedResource {
-                  type
-                  id
+                  resource
                   permission
                   canComment
                 }

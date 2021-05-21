@@ -72,7 +72,7 @@ test('share with role', () => {
         mutation: gql`
           mutation($roleId: ID!) {
             shareWithRole(
-              resource: { type: "testtype", id: "testresourceid1" }
+              resource: "/testtype/testresourceid1"
               roleId: $roleId
               permissionType: READ
               canComment: true
@@ -92,7 +92,7 @@ test('share with role', () => {
       mutation: gql`
         mutation($roleId: ID!) {
           shareWithRole(
-            resource: { type: "testtype", id: "testresourceid1" }
+            resource: "/testtype/testresourceid1"
             roleId: $roleId
             permissionType: READ
             canComment: true
@@ -113,9 +113,7 @@ test('share with role', () => {
       await client.query({
         query: gql`
           query {
-            resourceSharedWith(
-              resource: { type: "testtype", id: "testresourceid1" }
-            ) {
+            resourceSharedWith(resource: "/testtype/testresourceid1") {
               roles {
                 role {
                   id
@@ -170,8 +168,7 @@ test('share with role', () => {
             ) {
               items {
                 ... on SharedResource {
-                  type
-                  id
+                  resource
                   permission
                   canComment
                 }
@@ -188,8 +185,7 @@ test('share with role', () => {
     expect(resourcesPage).toMatchObject({
       items: [
         {
-          type: 'testtype',
-          id: 'testresourceid1',
+          resource: '/testtype/testresourceid1',
           permission: 'READ',
           canComment: true,
         },
@@ -207,7 +203,7 @@ test('share with role', () => {
         mutation: gql`
           mutation($roleId: ID!) {
             unShareWithRole(
-              resource: { type: "testtype", id: "testresourceid1" }
+              resource: "/testtype/testresourceid1"
               roleId: $roleId
             )
           }
@@ -225,7 +221,7 @@ test('share with role', () => {
       mutation: gql`
         mutation($roleId: ID!) {
           unShareWithRole(
-            resource: { type: "testtype", id: "testresourceid1" }
+            resource: "/testtype/testresourceid1"
             roleId: $roleId
           )
         }
@@ -250,8 +246,7 @@ test('share with role', () => {
             ) {
               items {
                 ... on SharedResource {
-                  type
-                  id
+                  resource
                   permission
                   canComment
                 }
@@ -279,7 +274,7 @@ test('share with role', () => {
       mutation: gql`
         mutation($roleId: ID!) {
           shareWithRole(
-            resource: { type: "testtype", id: "testresourceid1" }
+            resource: "/testtype/testresourceid1"
             roleId: $roleId
             permissionType: READ
             canComment: true
@@ -321,8 +316,7 @@ test('share with role', () => {
             ) {
               items {
                 ... on SharedResource {
-                  type
-                  id
+                  resource
                   permission
                   canComment
                 }
@@ -371,8 +365,7 @@ test('share with role', () => {
             ) {
               items {
                 ... on SharedResource {
-                  type
-                  id
+                  resource
                   permission
                   canComment
                 }
@@ -389,8 +382,7 @@ test('share with role', () => {
     expect(resourcesPage).toMatchObject({
       items: [
         {
-          type: 'testtype',
-          id: 'testresourceid1',
+          resource: '/testtype/testresourceid1',
           permission: 'READ',
           canComment: true,
         },

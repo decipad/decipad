@@ -40,7 +40,8 @@ exports.handler = handle(async (event) => {
         };
       }
 
-      const resource = `/${invite.resource_type}/${invite.resource_id}`;
+      const resource =
+        invite.resource_uri || `/${invite.resource_type}/${invite.resource_id}`;
       const permissionId = invite.permission_id;
 
       const oldPermission = await data.permissions.get({ id: permissionId });

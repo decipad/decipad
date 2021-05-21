@@ -31,7 +31,7 @@ test('share with email', () => {
         mutation: gql`
           mutation {
             inviteToShareWithEmail(
-              resource: { type: "testtype", id: "testresourceid1" }
+              resource: "/testtype/testresourceid1"
               email: "email@decipad.com"
               permissionType: READ
               canComment: true
@@ -49,7 +49,7 @@ test('share with email', () => {
       mutation: gql`
         mutation {
           inviteToShareWithEmail(
-            resource: { type: "testtype", id: "testresourceid1" }
+            resource: "/testtype/testresourceid1"
             email: "test2@decipad.com"
             permissionType: READ
             canComment: true
@@ -72,8 +72,7 @@ test('share with email', () => {
             ) {
               items {
                 ... on SharedResource {
-                  type
-                  id
+                  resource
                   permission
                   canComment
                 }
@@ -90,8 +89,7 @@ test('share with email', () => {
     expect(resourcesPage).toMatchObject({
       items: [
         {
-          type: 'testtype',
-          id: 'testresourceid1',
+          resource: '/testtype/testresourceid1',
           permission: 'READ',
           canComment: true,
         },
@@ -108,7 +106,7 @@ test('share with email', () => {
       mutation: gql`
         mutation {
           inviteToShareWithEmail(
-            resource: { type: "testtype", id: "testresourceid1" }
+            resource: "/testtype/testresourceid1"
             email: "test3@decipad.com"
             permissionType: READ
             canComment: true
@@ -125,9 +123,7 @@ test('share with email', () => {
       await client.query({
         query: gql`
           query {
-            resourceSharedWith(
-              resource: { type: "testtype", id: "testresourceid1" }
-            ) {
+            resourceSharedWith(resource: "/testtype/testresourceid1") {
               pendingInvitations {
                 email
               }
@@ -177,9 +173,7 @@ test('share with email', () => {
       await client.query({
         query: gql`
           query {
-            resourceSharedWith(
-              resource: { type: "testtype", id: "testresourceid1" }
-            ) {
+            resourceSharedWith(resource: "/testtype/testresourceid1") {
               pendingInvitations {
                 email
               }
@@ -206,8 +200,7 @@ test('share with email', () => {
             ) {
               items {
                 ... on SharedResource {
-                  type
-                  id
+                  resource
                   permission
                   canComment
                 }
@@ -224,8 +217,7 @@ test('share with email', () => {
     expect(resourcesPage).toMatchObject({
       items: [
         {
-          type: 'testtype',
-          id: 'testresourceid1',
+          resource: '/testtype/testresourceid1',
           permission: 'READ',
           canComment: true,
         },

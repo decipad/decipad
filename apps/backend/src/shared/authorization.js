@@ -1,6 +1,10 @@
 const tables = require('./tables');
 
 async function isAuthorized(resource, user, permissionType = 'READ') {
+  console.log('isAuthorized', resource);
+  if (resource.endsWith('/')) {
+    resource = resource.substring(0, resource.length - 1);
+  }
   const data = await tables();
   const permissions = (
     await data.permissions.query({
@@ -13,6 +17,12 @@ async function isAuthorized(resource, user, permissionType = 'READ') {
       },
     })
   ).Items;
+
+  console.log(
+    'PERMISSIONS for %s:',
+    resource,
+    JSON.stringify(permissions, null, '\t')
+  );
 
   return permissions.some(isEnoughPermissionFor(permissionType));
 }

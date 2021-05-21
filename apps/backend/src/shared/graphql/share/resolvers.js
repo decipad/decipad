@@ -21,7 +21,7 @@ const resolvers = {
           KeyConditionExpression: 'resource_uri = :resource_uri',
           FilterExpression: 'user_id <> :null_id and role_id = :null_id',
           ExpressionAttributeValues: {
-            ':resource_uri': resourceUri(resource),
+            ':resource_uri': resource,
             ':null_id': 'null',
           },
         })
@@ -42,7 +42,7 @@ const resolvers = {
           KeyConditionExpression: 'resource_uri = :resource_uri',
           FilterExpression: 'user_id = :null_id and role_id <> :null_id',
           ExpressionAttributeValues: {
-            ':resource_uri': resourceUri(resource),
+            ':resource_uri': resource,
             ':null_id': 'null',
           },
         })
@@ -59,11 +59,9 @@ const resolvers = {
       const pendingInvitations = (
         await data.invites.query({
           IndexName: 'byResource',
-          KeyConditionExpression:
-            'resource_type = :resource_type and resource_id = :resource_id',
+          KeyConditionExpression: 'resource_uri = :resource_uri',
           ExpressionAttributeValues: {
-            ':resource_type': resource.type,
-            ':resource_id': resource.id,
+            ':resource_uri': resource,
           },
         })
       ).Items.filter((invite) => !!invite.email).map((invite) => ({
@@ -111,8 +109,7 @@ const resolvers = {
       await createResourcePermission({
         roleId,
         givenByUserId: actorUser.id,
-        resourceType: resource.type,
-        resourceId: resource.id,
+        resourceUri: resource,
         type: permissionType,
         canComment,
       });
@@ -128,8 +125,7 @@ const resolvers = {
       await createResourcePermission({
         userId,
         givenByUserId: actorUser.id,
-        resourceType: resource.type,
-        resourceId: resource.id,
+        resourceUri: resource,
         type: permissionType,
         canComment,
       });
@@ -173,12 +169,13 @@ const resolvers = {
       };
       await data.userkeys.put(newUserKey);
 
-      const uri = resourceUri(resource);
+      const parsedResource = parseResource(resource);
       const newInvite = {
         id: nanoid(),
-        permission_id: `/users/${newUser.id}/roles/null${uri}`,
-        resource_type: resource.type,
-        resource_id: resource.id,
+        permission_id: `/users/${newUser.id}/roles/null${resource}`,
+        resource_uri: resource,
+        resource_type: parsedResource.type,
+        resource_id: parsedResource.id,
         user_id: newUser.id,
         role_id: 'null',
         invited_by_user_id: actingUser.id,
@@ -209,7 +206,7 @@ const resolvers = {
       await checkAdminAccessToResource(resource, context);
       const data = await tables();
       await data.permissions.delete({
-        id: `/users/null/roles/${roleId}${resourceUri(resource)}`,
+        id: `/users/null/roles/${roleId}${resource}`,
       });
     },
 
@@ -217,7 +214,7 @@ const resolvers = {
       await checkAdminAccessToResource(resource, context);
       const data = await tables();
       await data.permissions.delete({
-        id: `/users/${userId}/roles/null${resourceUri(resource)}`,
+        id: `/users/${userId}/roles/null${resource}`,
       });
     },
   },
@@ -238,22 +235,23 @@ const resolvers = {
 };
 
 async function checkAdminAccessToResource(resource, context) {
-  return await check(resourceUri(resource), context, 'ADMIN');
-}
-
-function resourceUri(resource) {
-  return `/${encodeURIComponent(resource.type)}/${encodeURIComponent(
-    resource.id
-  )}`;
+  return await check(resource, context, 'ADMIN');
 }
 
 function resourcePermissionToSharedResource(resourcePermission) {
   return {
     gqlType: 'SharedResource',
-    type: resourcePermission.resource_type,
-    id: resourcePermission.resource_id,
+    resource: resourcePermission.resource_uri,
     permission: resourcePermission.type,
     canComment: resourcePermission.can_comment,
+  };
+}
+
+function parseResource(resource) {
+  const parts = resource.split('/');
+  return {
+    type: parts[1],
+    id: parts.splice(2).join('/'),
   };
 }
 

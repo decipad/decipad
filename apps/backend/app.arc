@@ -95,6 +95,7 @@ invites
   permission_id String
   resource_type String
   resource_id String
+  resource_uri String
   user_id String
   invited_by_user_id String
   permission String
@@ -138,8 +139,7 @@ collabs
   conn *String
 
 invites
-  resource_type *String
-  resource_id **String
+  resource_uri *String
   name byResource
 
 invites
