@@ -44,11 +44,6 @@ const MAX_SMALL_TIMEOUT = 250;
 const MAX_TINY_TIMEOUT = 50;
 const fetchPrefix = process.env.DECI_API_URL + '/api';
 
-// Do not run slow sync tests in CI
-if (process.env.CI) {
-  return;
-}
-
 describe('sync', () => {
   const replicas: DeciRuntime[] = [];
   let websocketServer: WebSocketServer;
@@ -170,7 +165,6 @@ describe('sync', () => {
           checkConversion();
           done();
         } catch (err) {
-          console.log(err);
           scheduleConversionCheck();
         }
       }, 10000);
