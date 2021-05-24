@@ -15,27 +15,29 @@ test('graphql subscriptions', () => {
     client = createClient();
   });
 
-  // it('can subscribe', async () => {
-  //   const client = await createClient();
-  //   const result = await new Promise((resolve, reject) => {
-  //     let result;
+  it.skip('can subscribe', async () => {
+    const client = await createClient();
+    const result = await new Promise((resolve, reject) => {
+      let result;
 
-  //     client.subscribe(
-  //       {
-  //         query: gql`{
-  //           query: hello
-  //         }`,
-  //       },
-  //       {
-  //         next: (data) => (result = data),
-  //         error: reject,
-  //         complete: () => resolve(result),
-  //       },
-  //     );
-  //   });
+      client.subscribe(
+        {
+          query: gql`
+            {
+              query: hello
+            }
+          `,
+        },
+        {
+          next: (data) => (result = data),
+          error: reject,
+          complete: () => resolve(result),
+        }
+      );
+    });
 
-  //   expect(result).toMatch({ hello: 'Hello World!' });
-  // });
+    expect(result).toMatch({ hello: 'Hello World!' });
+  });
 });
 
 async function createClient({ user } = {}) {

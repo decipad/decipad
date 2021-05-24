@@ -17,6 +17,8 @@ function createWebsocket({ token }) {
         protocols = [protocols];
       }
 
+      console.log('PROTOCOLS:', protocols);
+
       console.log('createWebsocket', token);
       this.client = new Websocket(url, token);
     }
@@ -26,7 +28,7 @@ function createWebsocket({ token }) {
     }
 
     send(data) {
-      return this.client.send(data);
+      return this.client.send(JSON.stringify(['gql', data]));
     }
 
     set onclose(callback) {
@@ -48,7 +50,12 @@ function createWebsocket({ token }) {
     set onmessage(callback) {
       if (this.client) {
         this.client.onmessage = (event) => {
-          callback(event);
+          console.log('client got message', event.data);
+          const [op, args] = event.data;
+          if (op === 'g') {
+            event.data = args;
+            callback(event);
+          }
         };
       }
     }

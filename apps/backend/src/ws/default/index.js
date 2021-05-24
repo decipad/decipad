@@ -1,14 +1,22 @@
 const arc = require('@architect/functions');
+require('graphql');
+const {
+  ApolloServer,
+  gql,
+  makeExecutableSchema,
+} = require('apollo-server-lambda');
+const NextAuthJWT = require('next-auth/jwt');
 const tables = require('@architect/shared/tables');
 const { nanoid } = require('nanoid');
 const { isAuthorized } = require('@architect/shared/authorization');
+const { makeServer } = require('graphql-ws');
+const createSchema = require('@architect/shared/graphql/schema');
+const createContext = require('@architect/shared/graphql/context');
+const graphqlResolvers = require('@architect/shared/graphql/resolvers');
 
-/**
- * append a timestamp and echo the message back to the connectionId
- */
 exports.handler = async function ws(event) {
   console.log('ws message', event);
-  const [op, topic] = JSON.parse(event.body);
+  const [op, args] = JSON.parse(event.body);
 
   const data = await tables();
 
@@ -22,6 +30,18 @@ exports.handler = async function ws(event) {
     return { statusCode: 403 };
   }
 
+  if (op === 'gql') {
+    const { statusCode, body } = await handleGraphql(args);
+    if (body) {
+      await arc.ws.send({
+        id: connId,
+        payload: body,
+      });
+    }
+    return { statusCode };
+  }
+
+  const topic = args;
   if (!(await isAuthorized(topic, { id: connection.user_id }))) {
     // The user is not autorized, but don't close the connection
     // He won't be able to fetch the resource through HTTP anyway
@@ -30,18 +50,19 @@ exports.handler = async function ws(event) {
 
   switch (op) {
     case 'subscribe':
-      await data.collabs.put({
-        id: nanoid(),
-        room: topic,
-        user_id: connection.user_id,
-        conn: connId,
-      });
+      {
+        await data.collabs.put({
+          id: nanoid(),
+          room: topic,
+          user_id: connection.user_id,
+          conn: connId,
+        });
 
-      await arc.ws.send({
-        id: connId,
-        payload: { o: 's', t: topic },
-      });
-
+        await arc.ws.send({
+          id: connId,
+          payload: { o: 's', t: topic },
+        });
+      }
       break;
 
     case 'unsubscribe':
@@ -65,12 +86,55 @@ exports.handler = async function ws(event) {
           payload: { o: 'u', t: topic },
         });
       }
-
       break;
 
     default:
       console.error(`Unknown operation ${op}`);
+      return { statusCode: 400 };
   }
 
   return { statusCode: 200 };
 };
+
+function handleGraphql(args) {
+  const schema = createSchema({ gql, makeExecutableSchema });
+  const context = createContext({ NextAuthJWT });
+  const roots = graphqlResolvers;
+
+  const server = makeServer({
+    schema,
+    context,
+    roots,
+  });
+
+  return new Promise((resolve) => {
+    const websocket = makeWebsocket();
+    server.opened(websocket, context);
+
+    function makeWebsocket() {
+      return {
+        protocol: 'graphql-transport-ws',
+        async send(data) {
+          console.log('WS: SENDING', data);
+          resolve({
+            statusCode: 200,
+            body: ['g', data],
+          });
+        },
+        async close(code, reason) {
+          console.error(
+            'graphql server asked to close websocket because',
+            code,
+            reason
+          );
+          resolve({
+            statusCode: 500,
+          });
+        },
+        onMessage(cb) {
+          cb(args);
+        },
+      };
+    }
+  });
+}
