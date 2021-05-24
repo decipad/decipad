@@ -1,7 +1,5 @@
 'use strict';
 
-const context = require('./context');
-const playground = require('./playground');
 const createServer = require('./server');
 
 function createHandler({

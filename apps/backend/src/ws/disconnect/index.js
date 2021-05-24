@@ -1,3 +1,5 @@
+'use strict';
+
 const tables = require('@architect/shared/tables');
 
 exports.handler = async function ws(event) {

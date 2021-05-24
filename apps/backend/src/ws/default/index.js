@@ -1,10 +1,8 @@
+'use strict';
+
 const arc = require('@architect/functions');
 require('graphql');
-const {
-  ApolloServer,
-  gql,
-  makeExecutableSchema,
-} = require('apollo-server-lambda');
+const { gql, makeExecutableSchema } = require('apollo-server-lambda');
 const NextAuthJWT = require('next-auth/jwt');
 const tables = require('@architect/shared/tables');
 const { nanoid } = require('nanoid');
@@ -18,17 +16,7 @@ exports.handler = async function ws(event) {
   console.log('ws message', event);
   const [op, args] = JSON.parse(event.body);
 
-  const data = await tables();
-
   const connId = event.requestContext.connectionId;
-
-  const connection = await data.connections.get({
-    id: connId,
-  });
-
-  if (!connection) {
-    return { statusCode: 403 };
-  }
 
   if (op === 'gql') {
     const { statusCode, body } = await handleGraphql(args);
@@ -41,59 +29,7 @@ exports.handler = async function ws(event) {
     return { statusCode };
   }
 
-  const topic = args;
-  if (!(await isAuthorized(topic, { id: connection.user_id }))) {
-    // The user is not autorized, but don't close the connection
-    // He won't be able to fetch the resource through HTTP anyway
-    return { statusCode: 200 };
-  }
-
-  switch (op) {
-    case 'subscribe':
-      {
-        await data.collabs.put({
-          id: nanoid(),
-          room: topic,
-          user_id: connection.user_id,
-          conn: connId,
-        });
-
-        await arc.ws.send({
-          id: connId,
-          payload: { o: 's', t: topic },
-        });
-      }
-      break;
-
-    case 'unsubscribe':
-      {
-        const collabs = await data.collabs.query({
-          IndexName: 'conn-index',
-          KeyConditionExpression: 'conn = :conn',
-          ExpressionAttributeValues: {
-            ':conn': event.requestContext.connectionId,
-          },
-        });
-
-        for (const collab of collabs.Items) {
-          if (collab.room === topic) {
-            await data.collabs.delete({ id: collab.id });
-          }
-        }
-
-        await arc.ws.send({
-          id: connId,
-          payload: { o: 'u', t: topic },
-        });
-      }
-      break;
-
-    default:
-      console.error(`Unknown operation ${op}`);
-      return { statusCode: 400 };
-  }
-
-  return { statusCode: 200 };
+  return await handleCollab(connId, op, args);
 };
 
 function handleGraphql(args) {
@@ -137,4 +73,68 @@ function handleGraphql(args) {
       };
     }
   });
+}
+
+function handleCollab(connId, op, args) {
+  const data = await tables();
+  const connection = await data.connections.get({
+    id: connId,
+  });
+  if (!connection) {
+    return { statusCode: 403 };
+  }
+
+  const topic = args;
+  if (!(await isAuthorized(topic, { id: connection.user_id }))) {
+    // The user is not autorized, but don't close the connection
+    // He won't be able to fetch the resource through HTTP anyway
+    return { statusCode: 200 };
+  }
+
+  switch (op) {
+    case 'subscribe':
+      {
+        await data.collabs.put({
+          id: nanoid(),
+          room: topic,
+          user_id: connection.user_id,
+          conn: connId,
+        });
+
+        await arc.ws.send({
+          id: connId,
+          payload: { o: 's', t: topic },
+        });
+      }
+      break;
+
+    case 'unsubscribe':
+      {
+        const collabs = await data.collabs.query({
+          IndexName: 'conn-index',
+          KeyConditionExpression: 'conn = :conn',
+          ExpressionAttributeValues: {
+            ':conn': connId,
+          },
+        });
+
+        for (const collab of collabs.Items) {
+          if (collab.room === topic) {
+            await data.collabs.delete({ id: collab.id });
+          }
+        }
+
+        await arc.ws.send({
+          id: connId,
+          payload: { o: 'u', t: topic },
+        });
+      }
+      break;
+
+    default:
+      console.error(`Unknown operation ${op}`);
+      return { statusCode: 400 };
+  }
+
+  return { statusCode: 200 };
 }

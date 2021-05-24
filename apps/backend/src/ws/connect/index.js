@@ -1,3 +1,5 @@
+'use strict';
+
 const tables = require('@architect/shared/tables');
 const auth = require('@architect/shared/auth');
 let NextAuthJWT = require('next-auth/jwt');

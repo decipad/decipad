@@ -9,3 +9,7 @@ module.exports = [
   require('./workspaces'),
   require('./share'),
 ];
+
+if (process.env !== 'production') {
+  module.exports.push(require('./hello'));
+}
