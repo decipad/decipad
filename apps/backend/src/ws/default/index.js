@@ -7,6 +7,7 @@ const { isAuthorized } = require('@architect/shared/authorization');
  * append a timestamp and echo the message back to the connectionId
  */
 exports.handler = async function ws(event) {
+  console.log('ws message', event);
   const [op, topic] = JSON.parse(event.body);
 
   const data = await tables();

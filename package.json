@@ -129,6 +129,7 @@
     "document-register-element": "1.13.1",
     "framer-motion": "^4.1.16",
     "graphql": "^15.5.0",
+    "graphql-ws": "^4.5.1",
     "immer": "^9.0.2",
     "kafkajs": "^1.15.0",
     "leftpad": "^0.0.1",
