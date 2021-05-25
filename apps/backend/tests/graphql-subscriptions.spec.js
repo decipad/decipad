@@ -13,7 +13,6 @@ test('graphql subscriptions', () => {
 
   afterAll(() => {
     if (client) {
-      console.log('tests closing client');
       client.close();
     }
   });
@@ -22,33 +21,29 @@ test('graphql subscriptions', () => {
     client = createClient();
   });
 
-  it.skip('can subscribe', async () => {
+  it('can subscribe', async () => {
     client = await createClient();
     const result = await new Promise((resolve, reject) => {
-      client.subscribe(
-        {
-          query: gql`
-            subscription {
-              hello
-            }
-          `,
-        },
-        {
-          next: (data) => {
-            console.log('NEXT:', data);
-            resolve(data);
-          },
-          error: reject,
-        }
-      );
+      const subscription = client.subscribe({
+        query: gql`
+          subscription {
+            hello
+          }
+        `,
+      });
+
+      subscription.subscribe({
+        error: reject,
+        next: resolve,
+      });
     });
 
-    expect(result).toMatch({ hello: 'Hello World!' });
+    expect(result).toMatchObject({ data: { hello: 'Hello World!' } });
   }, 15000);
 });
 
-async function createClient({ user } = {}) {
-  const { token } = await auth(user);
+async function createClient(userId) {
+  const { token } = await auth(userId);
   const link = createWebsocketLink(createDeciWebsocket({ token }));
   return withAuth({ token, link });
 }

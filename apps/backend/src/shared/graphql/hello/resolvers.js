@@ -17,7 +17,6 @@ const resolvers = {
         };
       },
       resolve() {
-        console.log('RESOLVE');
         return 'Hello World!';
       },
     },

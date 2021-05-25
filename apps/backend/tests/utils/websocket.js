@@ -1,13 +1,18 @@
+'use strict';
+
+const EventEmitter = require('events');
+
 const Websocket = window.WebSocket;
 
 function createWebsocket({ token }) {
-  class DeciWebsocket {
+  class DeciWebsocket extends EventEmitter {
     static CLOSED = Websocket.CLOSED;
     static CLOSING = Websocket.CLOSING;
     static CONNECTING = Websocket.CONNECTING;
     static OPEN = Websocket.OPEN;
 
     constructor(url, protocols = []) {
+      super();
       if (!Array.isArray(protocols)) {
         protocols = [protocols];
       }
@@ -15,19 +20,21 @@ function createWebsocket({ token }) {
       this.client = new Websocket(url, token);
     }
 
+    get readyState() {
+      return this.client.readyState;
+    }
+
     close(code, reason) {
-      console.trace('WS CLIENT FORCE CLOSE', code, reason);
       return this.client.close(code, reason);
     }
 
     send(data) {
-      console.log('WS: CLIENT SEND', data);
       return this.client.send(JSON.stringify(['gql', data]));
     }
 
     set onclose(callback) {
       this.client.onclose = (event) => {
-        console.log('CONNECTION CLOSED');
+        this.emit('close');
         callback(event);
       };
     }
@@ -43,7 +50,7 @@ function createWebsocket({ token }) {
     }
 
     get onerror() {
-      return this.client?.onerror;
+      return this.client.onerror;
     }
 
     set onmessage(callback) {
@@ -51,14 +58,13 @@ function createWebsocket({ token }) {
         const m = JSON.parse(event.data);
         if (m.o === 'g') {
           const data = m.d;
-          console.log('WS FROM SERVER:', data);
           callback({ data });
         }
       };
     }
 
     get onmessage() {
-      return this.client?.onmessage;
+      return this.client.onmessage;
     }
 
     set onopen(callback) {
@@ -68,7 +74,11 @@ function createWebsocket({ token }) {
     }
 
     get onopen() {
-      return this.client?.onopen;
+      return this.client.onopen;
+    }
+
+    addEventListener(event, listener) {
+      return this.on(event, listener);
     }
   }
 

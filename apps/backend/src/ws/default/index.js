@@ -3,7 +3,6 @@
 const arc = require('@architect/functions');
 require('graphql');
 const { gql, makeExecutableSchema } = require('apollo-server-lambda');
-const NextAuthJWT = require('next-auth/jwt');
 const tables = require('@architect/shared/tables');
 const { nanoid } = require('nanoid');
 const { isAuthorized } = require('@architect/shared/authorization');
@@ -12,7 +11,6 @@ const createSchema = require('@architect/shared/graphql/schema');
 const graphqlResolvers = require('@architect/shared/graphql/resolvers');
 
 exports.handler = async function ws(event) {
-  console.log('ws message', event);
   const [op, args] = JSON.parse(event.body);
 
   const connId = event.requestContext.connectionId;
@@ -108,7 +106,7 @@ async function handleGraphql(connId, args) {
 }
 
 function createContext(user) {
-  return (ctx) => {
+  return () => {
     return { user };
   };
 }
