@@ -11,12 +11,19 @@ import createDeciWebsocket from './utils/websocket';
 test('graphql subscriptions', () => {
   let client;
 
+  afterAll(() => {
+    if (client) {
+      console.log('tests closing client');
+      client.close();
+    }
+  });
+
   it('can create client', () => {
     client = createClient();
   });
 
   it.skip('can subscribe', async () => {
-    const client = await createClient();
+    client = await createClient();
     const result = await new Promise((resolve, reject) => {
       let result;
 
@@ -24,7 +31,7 @@ test('graphql subscriptions', () => {
         {
           query: gql`
             {
-              query: hello
+              subscribe: hello
             }
           `,
         },
@@ -37,7 +44,7 @@ test('graphql subscriptions', () => {
     });
 
     expect(result).toMatch({ hello: 'Hello World!' });
-  });
+  }, 15000);
 });
 
 async function createClient({ user } = {}) {

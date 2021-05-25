@@ -7,65 +7,68 @@ function createWebsocket({ token }) {
     static CONNECTING = Websocket.CONNECTING;
     static OPEN = Websocket.OPEN;
 
-    onclose = doNothing;
-    onerror = doNothing;
-    onmessage = doNothing;
-    onopen = doNothing;
-
     constructor(url, protocols = []) {
       if (!Array.isArray(protocols)) {
         protocols = [protocols];
       }
 
-      console.log('PROTOCOLS:', protocols);
-
-      console.log('createWebsocket', token);
       this.client = new Websocket(url, token);
     }
 
     close(code, reason) {
+      console.trace('WS CLIENT FORCE CLOSE', code, reason);
       return this.client.close(code, reason);
     }
 
     send(data) {
+      console.log('WS: CLIENT SEND', data);
       return this.client.send(JSON.stringify(['gql', data]));
     }
 
     set onclose(callback) {
-      if (this.client) {
-        this.client.onclose = (event) => {
-          callback(event);
-        };
-      }
+      this.client.onclose = (event) => {
+        console.log('CONNECTION CLOSED');
+        callback(event);
+      };
+    }
+
+    get onclose() {
+      return this.client?.onclose;
     }
 
     set onerror(callback) {
-      if (this.client) {
-        this.client.onerror = (event) => {
-          callback(event);
-        };
-      }
+      this.client.onerror = (event) => {
+        callback(event);
+      };
+    }
+
+    get onerror() {
+      return this.client?.onerror;
     }
 
     set onmessage(callback) {
-      if (this.client) {
-        this.client.onmessage = (event) => {
-          console.log('client got message', event.data);
-          const [op, args] = event.data;
-          if (op === 'g') {
-            event.data = args;
-            callback(event);
-          }
-        };
-      }
+      this.client.onmessage = (event) => {
+        const m = JSON.parse(event.data);
+        if (m.o === 'g') {
+          const data = m.d;
+          console.log('WS FROM SERVER:', data);
+          callback({ data });
+        }
+      };
+    }
+
+    get onmessage() {
+      return this.client?.onmessage;
     }
 
     set onopen(callback) {
-      if (this.client) {
-        this.client.onopen = (event) => {
-          callback(event);
-        };
-      }
+      this.client.onopen = (event) => {
+        callback(event);
+      };
+    }
+
+    get onopen() {
+      return this.client?.onopen;
     }
   }
 
@@ -73,7 +76,3 @@ function createWebsocket({ token }) {
 }
 
 export default createWebsocket;
-
-function doNothing() {
-  // do nothing
-}

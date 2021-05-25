@@ -1,9 +1,4 @@
-import {
-  ApolloLink,
-  Operation,
-  FetchResult,
-  Observable,
-} from '@apollo/client/core';
+import { ApolloLink, Observable } from '@apollo/client/core';
 import { print, GraphQLError } from 'graphql';
 import { createClient, ClientOptions, Client } from 'graphql-ws';
 
@@ -16,6 +11,7 @@ class WebSocketLink extends ApolloLink {
   }
 
   request(operation) {
+    console.log('REQUEST', operation);
     return new Observable((sink) => {
       return this.client.subscribe(
         { ...operation, query: print(operation.query) },
@@ -50,6 +46,7 @@ function createLink(webSocketImpl) {
   return new WebSocketLink({
     url: 'ws://localhost:3333/graphql',
     webSocketImpl,
+    keepAlive: 30000,
   });
 }
 

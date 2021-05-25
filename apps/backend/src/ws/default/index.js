@@ -19,7 +19,7 @@ exports.handler = async function ws(event) {
   const connId = event.requestContext.connectionId;
 
   if (op === 'gql') {
-    const { statusCode, body } = await handleGraphql(args);
+    const { statusCode, body } = await handleGraphql(connId, args);
     if (body) {
       await arc.ws.send({
         id: connId,
@@ -32,7 +32,17 @@ exports.handler = async function ws(event) {
   return await handleCollab(connId, op, args);
 };
 
-function handleGraphql(args) {
+async function handleGraphql(connId, args) {
+  const data = await tables();
+  const connection = await data.connections.get({
+    id: connId,
+  });
+  if (!connection) {
+    return { statusCode: 403 };
+  }
+
+  console.log('CONNECTION:', connection);
+
   const schema = createSchema({ gql, makeExecutableSchema });
   const context = createContext({ NextAuthJWT });
   const roots = graphqlResolvers;
@@ -50,15 +60,33 @@ function handleGraphql(args) {
     function makeWebsocket() {
       return {
         protocol: 'graphql-transport-ws',
-        async send(data) {
-          console.log('WS: SENDING', data);
-          resolve({
-            statusCode: 200,
-            body: ['g', data],
-          });
+        async send(message) {
+          console.log('WS: SENDING', message);
+          const m = JSON.parse(message);
+          if (m.type === 'connection_ack') {
+            if (connection.gqlstate !== 'acknowledged') {
+              console.log('UPDATING connection');
+              connection.gqlstate = 'acknowledged';
+              await data.connections.put(connection);
+
+              resolve({
+                statusCode: 200,
+                body: { o: 'g', d: message },
+              });
+            } else {
+              resolve({
+                statusCode: 200,
+              });
+            }
+          } else {
+            return resolve({
+              statusCode: 200,
+              body: { o: 'g', d: message },
+            });
+          }
         },
         async close(code, reason) {
-          console.error(
+          console.trace(
             'graphql server asked to close websocket because',
             code,
             reason
@@ -68,14 +96,21 @@ function handleGraphql(args) {
           });
         },
         onMessage(cb) {
-          cb(args);
+          if (connection.gqlstate === 'acknowledged') {
+            console.log(
+              '**** SENDING connection init because already acknowledged'
+            );
+            cb({ type: 'connection_init' });
+          }
+          setTimeout(() => cb(args), 500);
+          // Promise.resolve().then(() => );
         },
       };
     }
   });
 }
 
-function handleCollab(connId, op, args) {
+async function handleCollab(connId, op, args) {
   const data = await tables();
   const connection = await data.connections.get({
     id: connId,

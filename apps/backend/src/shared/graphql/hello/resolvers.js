@@ -6,6 +6,17 @@ const resolvers = {
       return 'Hello World!';
     },
   },
+
+  Subscription: {
+    hello: {
+      subscribe() {
+        console.log('HELLO SUBSCRIBE');
+      },
+      resolve() {
+        return 'Hello World!';
+      },
+    },
+  },
 };
 
 module.exports = resolvers;

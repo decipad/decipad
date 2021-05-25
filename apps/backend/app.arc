@@ -74,6 +74,7 @@ connections
 collabs
   id *String
   user_id String
+  room String
   encrypt true
 
 permissions
