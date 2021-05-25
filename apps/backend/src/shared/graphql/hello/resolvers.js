@@ -1,18 +1,23 @@
 'use strict';
 
 const resolvers = {
-  Query: {
-    hello() {
-      return 'Hello World!';
-    },
-  },
+  // Query: {
+  //   hello() {
+  //     return 'Hello World!';
+  //   },
+  // },
 
   Subscription: {
     hello: {
       subscribe() {
-        console.log('HELLO SUBSCRIBE');
+        return {
+          async *[Symbol.asyncIterator]() {
+            yield 'Hello World!';
+          },
+        };
       },
       resolve() {
+        console.log('RESOLVE');
         return 'Hello World!';
       },
     },

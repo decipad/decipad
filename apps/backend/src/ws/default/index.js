@@ -20,7 +20,6 @@ exports.handler = async function ws(event) {
   if (op === 'gql') {
     const { statusCode, body } = await handleGraphql(connId, args);
     if (body) {
-      console.log('WS: GQL: SERVER SENDING', body);
       await arc.ws.send({
         id: connId,
         payload: body,
@@ -83,7 +82,7 @@ async function handleGraphql(connId, args) {
           }
         },
         async close(code, reason) {
-          console.trace(
+          console.error(
             'graphql server asked to close websocket because',
             code,
             reason
@@ -99,7 +98,6 @@ async function handleGraphql(connId, args) {
             //   as it was after receiving the connection_init message.
             await cb({ type: 'connection_init' });
           }
-          console.log('SENDINg ARGS', args);
           cb(args);
           // We must do this after because
           // setTimeout(() => cb(args), 500);

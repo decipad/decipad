@@ -11,7 +11,6 @@ class WebSocketLink extends ApolloLink {
   }
 
   request(operation) {
-    console.log('REQUEST', operation);
     return new Observable((sink) => {
       return this.client.subscribe(
         { ...operation, query: print(operation.query) },

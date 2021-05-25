@@ -28,8 +28,8 @@ test('graphql subscriptions', () => {
       client.subscribe(
         {
           query: gql`
-            {
-              subscribe: hello
+            subscription {
+              hello
             }
           `,
         },
