@@ -9,7 +9,6 @@ const { nanoid } = require('nanoid');
 const { isAuthorized } = require('@architect/shared/authorization');
 const { makeServer } = require('graphql-ws');
 const createSchema = require('@architect/shared/graphql/schema');
-const createContext = require('@architect/shared/graphql/context');
 const graphqlResolvers = require('@architect/shared/graphql/resolvers');
 
 exports.handler = async function ws(event) {
@@ -21,6 +20,7 @@ exports.handler = async function ws(event) {
   if (op === 'gql') {
     const { statusCode, body } = await handleGraphql(connId, args);
     if (body) {
+      console.log('WS: GQL: SERVER SENDING', body);
       await arc.ws.send({
         id: connId,
         payload: body,
@@ -41,10 +41,13 @@ async function handleGraphql(connId, args) {
     return { statusCode: 403 };
   }
 
-  console.log('CONNECTION:', connection);
+  const user = await data.users.get({ id: connection.user_id });
+  if (!user) {
+    return { statusCode: 403 };
+  }
 
   const schema = createSchema({ gql, makeExecutableSchema });
-  const context = createContext({ NextAuthJWT });
+  const context = createContext({ user });
   const roots = graphqlResolvers;
 
   const server = makeServer({
@@ -61,21 +64,15 @@ async function handleGraphql(connId, args) {
       return {
         protocol: 'graphql-transport-ws',
         async send(message) {
-          console.log('WS: SENDING', message);
           const m = JSON.parse(message);
           if (m.type === 'connection_ack') {
             if (connection.gqlstate !== 'acknowledged') {
-              console.log('UPDATING connection');
               connection.gqlstate = 'acknowledged';
               await data.connections.put(connection);
 
               resolve({
                 statusCode: 200,
                 body: { o: 'g', d: message },
-              });
-            } else {
-              resolve({
-                statusCode: 200,
               });
             }
           } else {
@@ -95,19 +92,27 @@ async function handleGraphql(connId, args) {
             statusCode: 500,
           });
         },
-        onMessage(cb) {
+        async onMessage(cb) {
           if (connection.gqlstate === 'acknowledged') {
-            console.log(
-              '**** SENDING connection init because already acknowledged'
-            );
-            cb({ type: 'connection_init' });
+            // Sending connection init because already acknowledged.
+            // We have to set the server into the same state
+            //   as it was after receiving the connection_init message.
+            await cb({ type: 'connection_init' });
           }
-          setTimeout(() => cb(args), 500);
-          // Promise.resolve().then(() => );
+          console.log('SENDINg ARGS', args);
+          cb(args);
+          // We must do this after because
+          // setTimeout(() => cb(args), 500);
         },
       };
     }
   });
+}
+
+function createContext(user) {
+  return (ctx) => {
+    return { user };
+  };
 }
 
 async function handleCollab(connId, op, args) {

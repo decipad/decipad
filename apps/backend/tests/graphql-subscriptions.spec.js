@@ -25,8 +25,6 @@ test('graphql subscriptions', () => {
   it.skip('can subscribe', async () => {
     client = await createClient();
     const result = await new Promise((resolve, reject) => {
-      let result;
-
       client.subscribe(
         {
           query: gql`
@@ -36,9 +34,11 @@ test('graphql subscriptions', () => {
           `,
         },
         {
-          next: (data) => (result = data),
+          next: (data) => {
+            console.log('NEXT:', data);
+            resolve(data);
+          },
           error: reject,
-          complete: () => resolve(result),
         }
       );
     });
