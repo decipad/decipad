@@ -1,12 +1,11 @@
 import { ApolloLink, Observable } from '@apollo/client/core';
 import { print, GraphQLError } from 'graphql';
-import { createClient, ClientOptions, Client } from 'graphql-ws';
+import { createClient, Client } from 'graphql-ws';
 
 function createLink(webSocketImpl) {
   const client = createClient({
     url: 'ws://localhost:3333/graphql',
     webSocketImpl,
-    keepAlive: 10000,
   });
 
   return new ApolloLink((operation) => {
