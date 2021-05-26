@@ -36,7 +36,7 @@
   },
   "private": true,
   "devDependencies": {
-    "@architect/sandbox": "^3.5.1",
+    "@architect/sandbox": "^3.6.0",
     "@babel/core": "7.14.2",
     "@babel/plugin-proposal-decorators": "^7.14.2",
     "@babel/plugin-transform-runtime": "^7.14.2",
@@ -100,7 +100,7 @@
   },
   "husky": {
     "hooks": {
-      "pre-commit": "lint-staged && jest --config=./jest.config.js --onlyChanged --maxWorkers=1 --testTimeout=10000 && yarn typecheck"
+      "pre-commit": "lint-staged"
     }
   },
   "lint-staged": {

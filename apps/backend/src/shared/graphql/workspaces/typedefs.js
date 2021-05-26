@@ -10,9 +10,9 @@ module.exports = ({ gql }) => gql`
   }
 
   type WorkspacesChanges {
-    added: [Workspace!]
-    removed: [ID!]
-    updated: [Workspace!]
+    added: [Workspace!]!
+    removed: [ID!]!
+    updated: [Workspace!]!
   }
 
   extend type Query {
@@ -22,6 +22,7 @@ module.exports = ({ gql }) => gql`
   extend type Mutation {
     createWorkspace(workspace: WorkspaceInput!): Workspace!
     updateWorkspace(id: ID!, workspace: WorkspaceInput!): Workspace!
+    removeWorkspace(id: ID!): Boolean
   }
 
   extend type Subscription {

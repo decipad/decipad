@@ -3,7 +3,7 @@
 const arc = require('@architect/functions');
 const tables = require('../tables');
 
-async function subscribe({subscriptionId, connectionId, user, type}) {
+async function subscribe({ subscriptionId, connectionId, user, type }) {
   const data = await tables();
   const newSubscription = {
     id: subscriptionId,
@@ -19,10 +19,15 @@ async function subscribe({subscriptionId, connectionId, user, type}) {
 }
 
 async function notifyOne(user, type, changes) {
+  await notifyMany([user.id], type, changes);
+}
+
+async function notifyMany(userIds, type, changes) {
+  changes = canonifyChanges(changes);
   await arc.queues.publish({
     name: `notify-subscriptions`,
     payload: {
-      userId: user.id,
+      userIds,
       type,
       changes
     },
@@ -31,6 +36,7 @@ async function notifyOne(user, type, changes) {
 
 module.exports.subscribe = subscribe;
 module.exports.notifyOne = notifyOne;
+module.exports.notifyMany = notifyMany;
 
 function fakeAsyncIterator() {
   return {
@@ -38,4 +44,18 @@ function fakeAsyncIterator() {
       // do nothing
     },
   };
+}
+
+function canonifyChanges(changes) {
+  if (!changes.added) {
+    changes.added = [];
+  }
+  if (!changes.removed) {
+    changes.removed = [];
+  }
+  if (!changes.updated) {
+    changes.updated = [];
+  }
+
+  return changes;
 }

@@ -1,4 +1,4 @@
-'use strict';
+'use strict'
 
 const tables = require('../tables');
 
@@ -10,7 +10,8 @@ async function removeAllPermissionsFor(resource) {
   do {
     const q = {
       IndexName: 'byResource',
-      KeyConditionExpression: 'resource_uri = :resource_uri',
+      KeyConditionExpression:
+        'resource_uri = :resource_uri',
       ExpressionAttributeValues: {
         ':resource_uri': resource,
       },

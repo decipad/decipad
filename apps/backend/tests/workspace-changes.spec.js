@@ -47,6 +47,7 @@ test('workspaces changes', () => {
         console.error('COMPLETE!');
       },
       next({ data }) {
+        console.log('NEWT:', JSON.stringify(data, null, '\t'));
         const changes = data.workspacesChanged;
         if (changes.added) {
           for (const w of changes.added) {
@@ -64,7 +65,8 @@ test('workspaces changes', () => {
 
         if (changes.removed) {
           for (const id of changes.removed) {
-            const index = workspaces.findIndex((id2) => id === id2);
+            console.log(`looking for ${id} in`, workspaces);
+            const index = workspaces.findIndex((w) => id === w.id);
             expect(index).toBeGreaterThan(-1);
             workspaces.splice(index, 1);
           }
@@ -90,13 +92,27 @@ test('workspaces changes', () => {
       `,
     });
 
-
     await timeout(5000);
 
     expect(workspaces).toHaveLength(1);
     expect(workspaces[0]).toMatchObject({
       name: 'Workspace 1'
     });
+  }, 10000);
+
+  it('notifies you when you remove a workspace', async () => {
+    const client = withAuth(await auth());
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          removeWorkspace(id: "${workspaces[0].id}")
+        }
+      `,
+    });
+
+    await timeout(5000);
+
+    expect(workspaces).toHaveLength(0);
   }, 10000);
 });
 

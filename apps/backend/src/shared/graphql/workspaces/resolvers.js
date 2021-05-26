@@ -6,6 +6,7 @@ const tables = require('../../tables');
 const { requireUser, check, isAuthorized } = require('../authorization');
 const createResourcePermission = require('../../resource-permissions/create');
 const queryAccessibleResources = require('../../resource-permissions/query-accessible-resources');
+const removeAllPermissionsFor = require('../../resource-permissions/remove-all-permissions-for');
 const by = require('../utils/by');
 const pubsub = require('../../pubsub');
 
@@ -104,6 +105,31 @@ const resolvers = {
 
       return newWorkspace;
     },
+
+    async removeWorkspace(_, { id }, context) {
+      await check(`/workspaces/${id}`, context, 'ADMIN');
+
+      const data = await tables();
+      const roles = (
+        await data.workspaceroles.query({
+          IndexName: 'byWorkspaceId',
+          KeyConditionExpression:
+            'workspace_id = :workspace_id',
+          ExpressionAttributeValues: {
+            ':workspace_id': id,
+          },
+        })).Items;
+
+      for (const role of roles) {
+        await data.workspaceroles.delete({ id: role.id });
+        await removeAllPermissionsFor(`/roles/${role.id}`);
+      }
+
+      const userIds = await removeAllPermissionsFor(`/workspaces/${id}`);
+      await pubsub.notifyMany(userIds, 'workspacesChanged', {
+        removed: [id]
+      });
+    }
   },
 
   Subscription: {
@@ -115,15 +141,9 @@ const resolvers = {
           connectionId: context.connectionId,
           user,
           type: 'workspacesChanged',
+          message: context.message
         });
-      },
-      resolve() {
-        return {
-          added: [],
-          removed: [],
-          updated: [],
-        };
-      },
+      }
     },
   },
 

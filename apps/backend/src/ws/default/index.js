@@ -44,7 +44,7 @@ async function handleGraphql(connId, args) {
   }
 
   const schema = createSchema({ gql, makeExecutableSchema });
-  const context = createContext(user, connId);
+  const context = createContext(user, connId, args);
   const roots = graphqlResolvers;
 
   const server = makeServer({
@@ -108,10 +108,10 @@ async function handleGraphql(connId, args) {
   });
 }
 
-function createContext(user, connectionId) {
+function createContext(user, connectionId, message) {
   delete user.secret;
   return (_conn, message) => {
-    return { user, subscriptionId: message.id, connectionId };
+    return { user, subscriptionId: message.id, connectionId, message };
   };
 }
 
