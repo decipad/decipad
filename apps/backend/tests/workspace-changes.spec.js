@@ -47,7 +47,6 @@ test('workspaces changes', () => {
         console.error('COMPLETE!');
       },
       next({ data }) {
-        console.log('NEWT:', JSON.stringify(data, null, '\t'));
         const changes = data.workspacesChanged;
         if (changes.added) {
           for (const w of changes.added) {
@@ -65,7 +64,6 @@ test('workspaces changes', () => {
 
         if (changes.removed) {
           for (const id of changes.removed) {
-            console.log(`looking for ${id} in`, workspaces);
             const index = workspaces.findIndex((w) => id === w.id);
             expect(index).toBeGreaterThan(-1);
             workspaces.splice(index, 1);
@@ -113,6 +111,48 @@ test('workspaces changes', () => {
     await timeout(5000);
 
     expect(workspaces).toHaveLength(0);
+  }, 10000);
+
+  it('notifies you when you add a workspace again', async () => {
+    const client = withAuth(await auth());
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          createWorkspace(workspace: { name: "Workspace 2" }) {
+            id
+            name
+          }
+        }
+      `,
+    });
+
+    await timeout(5000);
+
+    expect(workspaces).toHaveLength(1);
+    expect(workspaces[0]).toMatchObject({
+      name: 'Workspace 2'
+    });
+  }, 10000);
+
+  it('notifies you when you update a workspace', async () => {
+    const client = withAuth(await auth());
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          updateWorkspace(id: "${workspaces[0].id}", workspace: { name: "Workspace 2 renamed" }) {
+            id
+            name
+          }
+        }
+      `,
+    });
+
+    await timeout(5000);
+
+    expect(workspaces).toHaveLength(1);
+    expect(workspaces[0]).toMatchObject({
+      name: 'Workspace 2 renamed'
+    });
   }, 10000);
 });
 

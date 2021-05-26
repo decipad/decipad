@@ -92,7 +92,8 @@ const resolvers = {
     },
 
     async updateWorkspace(_, { id, workspace }, context) {
-      await check(`/workspaces/${id}`, context, 'WRITE');
+      const resource = `/workspaces/${id}`;
+      await check(resource, context, 'WRITE');
 
       const data = await tables();
       const previousWorkspace = await data.workspaces.get({ id });
@@ -100,8 +101,15 @@ const resolvers = {
         throw new UserInputError('No such workspace');
       }
 
-      const newWorkspace = Object.assign(previousWorkspace, workspace);
+      const newWorkspace = { ...previousWorkspace, ...workspace };
       await data.workspaces.put(newWorkspace);
+
+      await pubsub.notifyAllWithAccessTo(resource, 'workspacesChanged', {
+        updated: [{
+          id,
+          ...workspace
+        }]
+      });
 
       return newWorkspace;
     },

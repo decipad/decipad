@@ -34,9 +34,40 @@ async function notifyMany(userIds, type, changes) {
   });
 }
 
+async function notifyAllWithAccessTo(resource, type, changes) {
+  changes = canonifyChanges(changes);
+  const data = await tables();
+
+  let lastKey;
+  do {
+    const q = {
+      IndexName: 'byResource',
+      KeyConditionExpression:
+        'resource_uri = :resource_uri',
+      ExpressionAttributeValues: {
+        ':resource_uri': resource,
+      }
+    };
+
+    if (lastKey) {
+      q.ExclusiveStartKey = lastKey;
+    }
+
+    const permissionsQueryResult = await data.permissions.query(q);
+    lastKey = permissionsQueryResult.LastEvaluatedKey;
+
+    const userIds = permissionsQueryResult.Items
+      .filter((p) => p.user_id && p.user_id !== 'null')
+      .map((p) => p.user_id);
+
+    await notifyMany(userIds, type, changes);
+  } while (lastKey);
+}
+
 module.exports.subscribe = subscribe;
 module.exports.notifyOne = notifyOne;
 module.exports.notifyMany = notifyMany;
+module.exports.notifyAllWithAccessTo = notifyAllWithAccessTo;
 
 function fakeAsyncIterator() {
   return {
