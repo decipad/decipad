@@ -8,7 +8,6 @@ if (typeof NextAuthJWT.decode !== 'function') {
 }
 
 exports.handler = async function ws(event) {
-  console.log('ws: connect', event);
   const { user, token } = await auth(event, { NextAuthJWT });
   if (!user) {
     return {

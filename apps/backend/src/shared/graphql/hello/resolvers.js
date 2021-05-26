@@ -1,15 +1,12 @@
 'use strict';
 
-const resolvers = {
-  // Query: {
-  //   hello() {
-  //     return 'Hello World!';
-  //   },
-  // },
+const { requireUser } = require('../authorization');
 
+const resolvers = {
   Subscription: {
     hello: {
-      subscribe() {
+      subscribe(_, __, context) {
+        requireUser(context);
         return {
           async *[Symbol.asyncIterator]() {
             yield 'Hello World!';

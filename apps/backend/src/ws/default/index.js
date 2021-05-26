@@ -44,7 +44,7 @@ async function handleGraphql(connId, args) {
   }
 
   const schema = createSchema({ gql, makeExecutableSchema });
-  const context = createContext({ user });
+  const context = createContext(user);
   const roots = graphqlResolvers;
 
   const server = makeServer({
