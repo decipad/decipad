@@ -13,7 +13,8 @@ const resolvers = {
           },
         };
       },
-      resolve() {
+      resolve(_, __, context) {
+        requireUser(context);
         return 'Hello World!';
       },
     },
