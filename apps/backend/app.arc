@@ -128,8 +128,9 @@ workspaceroles
 
 subscriptions
   id *String
+  connection_id String
   user_id String
-  resource_url String
+  gqltype String
 
 @indexes
 
@@ -190,12 +191,21 @@ workspaceroles
   workspace_id *String
   name byWorkspaceId
 
+subscriptions
+  user_id *String
+  gqltype **String
+  name byUserAndType
+
+subscriptions
+  connection_id *String
+  name byConnection
 
 @queues
 
 sendemail
 userkeys-changes
 permissions-changes
+notify-subscriptions
 
 
 #@plugins

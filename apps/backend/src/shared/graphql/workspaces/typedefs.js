@@ -10,9 +10,9 @@ module.exports = ({ gql }) => gql`
   }
 
   type WorkspacesChanges {
-    added: [Workspace!]!
-    removed: [ID!]!
-    updated: [Workspace!]!
+    added: [Workspace!]
+    removed: [ID!]
+    updated: [Workspace!]
   }
 
   extend type Query {

@@ -1,0 +1,40 @@
+'use strict';
+const arc = require('@architect/functions');
+const tables = require('@architect/shared/tables');
+const handle = require('@architect/shared/queues/handler');
+
+exports.handler = handle(notifySubscriptions);
+
+async function notifySubscriptions({userId, type, changes }) {
+  const data = await tables();
+
+  const subscriptions = (
+    await data.subscriptions.query({
+      IndexName: 'byUserAndType',
+      KeyConditionExpression:
+        'user_id = :user_id and gqltype = :gqltype',
+      ExpressionAttributeValues: {
+        ':user_id': userId,
+        ':gqltype': type,
+      },
+    })).Items;
+
+  if (subscriptions.length === 0) {
+    return;
+  }
+
+  for (const sub of subscriptions) {
+    const payload = {
+      data: {
+        [sub.gqltype]: changes,
+      },
+    };
+    await arc.ws.send({
+      id: sub.connection_id,
+      payload: {
+        o: 'g',
+        d: JSON.stringify({ id: sub.id, type: 'next', payload })
+      }
+    });
+  }
+}

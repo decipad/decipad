@@ -34,7 +34,11 @@ function testWithSandbox(description, fn) {
     });
 
     afterAll(async () => {
-      await sandbox.end();
+      try {
+        await sandbox.end();
+      } catch (err) {
+        console.error('Error trying to end sandbox: ', err);
+      }
     });
 
     beforeAll((done) => {

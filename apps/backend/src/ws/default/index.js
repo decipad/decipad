@@ -44,7 +44,7 @@ async function handleGraphql(connId, args) {
   }
 
   const schema = createSchema({ gql, makeExecutableSchema });
-  const context = createContext(user);
+  const context = createContext(user, connId);
   const roots = graphqlResolvers;
 
   const server = makeServer({
@@ -62,6 +62,11 @@ async function handleGraphql(connId, args) {
         protocol: 'graphql-transport-ws',
         async send(message) {
           const m = JSON.parse(message);
+          if (m.type === 'complete') {
+            // ignore complete messages, as pub-sub is longer-lived
+            //   than the current process.
+            return;
+          }
           if (m.type === 'connection_ack') {
             if (connection.gqlstate !== 'acknowledged') {
               connection.gqlstate = 'acknowledged';
@@ -103,10 +108,10 @@ async function handleGraphql(connId, args) {
   });
 }
 
-function createContext(user) {
+function createContext(user, connectionId) {
   delete user.secret;
   return (_conn, message) => {
-    return { user, subscriptionId: message.id };
+    return { user, subscriptionId: message.id, connectionId };
   };
 }
 

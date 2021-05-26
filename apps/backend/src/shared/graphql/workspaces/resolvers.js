@@ -83,6 +83,10 @@ const resolvers = {
         givenByUserId: user.id,
       });
 
+      await pubsub.notifyOne(user, 'workspacesChanged', {
+        added: [newWorkspace]
+      });
+
       return newWorkspace;
     },
 
@@ -106,11 +110,12 @@ const resolvers = {
     workspacesChanged: {
       async subscribe(_, __, context) {
         const user = requireUser(context);
-        return await pubsub.subscribe(
-          context.subscriptionId,
+        return await pubsub.subscribe({
+          subscriptionId: context.subscriptionId,
+          connectionId: context.connectionId,
           user,
-          '/workspaces'
-        );
+          type: 'workspacesChanged',
+        });
       },
       resolve() {
         return {

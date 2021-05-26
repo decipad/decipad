@@ -21,5 +21,17 @@ exports.handler = async function ws(event) {
     id: event.requestContext.connectionId,
   });
 
+  const subscriptions = await data.subscriptions.query({
+    IndexName: 'byConnection',
+    KeyConditionExpression: 'connection_id = :connection_id',
+    ExpressionAttributeValues: {
+      ':connection_id': event.requestContext.connectionId,
+    },
+  });
+
+  for (const subscription of subscriptions.Items) {
+    await data.subscriptions.delete({ id: subscription.id });
+  }
+
   return { statusCode: 200 };
 };
