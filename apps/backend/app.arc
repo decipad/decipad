@@ -126,6 +126,10 @@ workspaceroles
   workspace_id String
   encrypt true
 
+subscriptions
+  id *String
+  user_id String
+  resource_url String
 
 @indexes
 

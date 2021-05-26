@@ -7,6 +7,7 @@ const { requireUser, check, isAuthorized } = require('../authorization');
 const createResourcePermission = require('../../resource-permissions/create');
 const queryAccessibleResources = require('../../resource-permissions/query-accessible-resources');
 const by = require('../utils/by');
+const pubsub = require('../../pubsub');
 
 const resolvers = {
   Query: {
@@ -98,6 +99,26 @@ const resolvers = {
       await data.workspaces.put(newWorkspace);
 
       return newWorkspace;
+    },
+  },
+
+  Subscription: {
+    workspacesChanged: {
+      async subscribe(_, __, context) {
+        const user = requireUser(context);
+        return await pubsub.subscribe(
+          context.subscriptionId,
+          user,
+          '/workspaces'
+        );
+      },
+      resolve() {
+        return {
+          added: [],
+          removed: [],
+          updated: [],
+        };
+      },
     },
   },
 

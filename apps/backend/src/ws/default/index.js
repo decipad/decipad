@@ -97,8 +97,6 @@ async function handleGraphql(connId, args) {
             await cb({ type: 'connection_init' });
           }
           cb(args);
-          // We must do this after because
-          // setTimeout(() => cb(args), 500);
         },
       };
     }
@@ -106,8 +104,9 @@ async function handleGraphql(connId, args) {
 }
 
 function createContext(user) {
-  return () => {
-    return { user };
+  delete user.secret;
+  return (_conn, message) => {
+    return { user, subscriptionId: message.id };
   };
 }
 

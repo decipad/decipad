@@ -1,5 +1,5 @@
 module.exports = ({ gql }) => gql`
-  type Subscription {
+  extend type Subscription {
     hello: String
   }
 `;

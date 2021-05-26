@@ -1,4 +1,5 @@
 module.exports = [
+  require('./base'),
   require('./date'),
   require('./global'),
   require('./pagination'),
