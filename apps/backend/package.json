@@ -11,7 +11,7 @@
   "author": "N1N",
   "license": "Proprietary",
   "dependencies": {
-    "@architect/architect": "8.5.5",
+    "@architect/architect": "8.6.0",
     "@architect/functions": "3.14.1",
     "apollo-server-lambda": "^2.22.2",
     "automerge": "^0.14.2",
@@ -24,6 +24,6 @@
     "simple-cookie": "^1.0.13"
   },
   "devDependencies": {
-    "@architect/sandbox": "3.4.2"
+    "@architect/sandbox": "3.6.0"
   }
 }

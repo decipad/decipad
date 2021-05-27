@@ -107,8 +107,7 @@
       "prettier --write"
     ],
     "*.{js,jsx,ts,tsx}": [
-      "eslint --cache --fix",
-      "jest --passWithNoTests"
+      "eslint --cache --fix"
     ]
   },
   "dependencies": {

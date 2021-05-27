@@ -21,7 +21,7 @@ function createLink(webSocketImpl, keepAlive = 0) {
             observer.complete();
           },
           error(err) {
-            console.error(err);
+            console.trace(err);
             if (err instanceof Error) {
               return observer.error(err);
             }
@@ -35,9 +35,7 @@ function createLink(webSocketImpl, keepAlive = 0) {
               );
             }
 
-            return observer.error(
-              new Error(err.map(({ message }) => message).join(', '))
-            );
+            return observer.error(err);
           },
         }
       );

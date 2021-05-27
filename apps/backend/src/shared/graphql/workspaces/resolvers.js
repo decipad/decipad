@@ -85,7 +85,7 @@ const resolvers = {
       });
 
       await pubsub.notifyOne(user, 'workspacesChanged', {
-        added: [newWorkspace]
+        added: [newWorkspace],
       });
 
       return newWorkspace;
@@ -105,28 +105,30 @@ const resolvers = {
       await data.workspaces.put(newWorkspace);
 
       await pubsub.notifyAllWithAccessTo(resource, 'workspacesChanged', {
-        updated: [{
-          id,
-          ...workspace
-        }]
+        updated: [
+          {
+            id,
+            ...workspace,
+          },
+        ],
       });
 
       return newWorkspace;
     },
 
-    async removeWorkspace(_, { id }, context) {
+    async removeWorkspace(_, { id }, context) {
       await check(`/workspaces/${id}`, context, 'ADMIN');
 
       const data = await tables();
       const roles = (
         await data.workspaceroles.query({
           IndexName: 'byWorkspaceId',
-          KeyConditionExpression:
-            'workspace_id = :workspace_id',
+          KeyConditionExpression: 'workspace_id = :workspace_id',
           ExpressionAttributeValues: {
             ':workspace_id': id,
           },
-        })).Items;
+        })
+      ).Items;
 
       for (const role of roles) {
         await data.workspaceroles.delete({ id: role.id });
@@ -135,9 +137,9 @@ const resolvers = {
 
       const userIds = await removeAllPermissionsFor(`/workspaces/${id}`);
       await pubsub.notifyMany(userIds, 'workspacesChanged', {
-        removed: [id]
+        removed: [id],
       });
-    }
+    },
   },
 
   Subscription: {
@@ -148,9 +150,9 @@ const resolvers = {
           subscriptionId: context.subscriptionId,
           connectionId: context.connectionId,
           user,
-          type: 'workspacesChanged'
+          type: 'workspacesChanged',
         });
-      }
+      },
     },
   },
 

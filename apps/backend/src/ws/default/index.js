@@ -11,25 +11,22 @@ const createSchema = require('@architect/shared/graphql/schema');
 const graphqlResolvers = require('@architect/shared/graphql/resolvers');
 
 exports.handler = async function ws(event) {
-  const [op, args] = JSON.parse(event.body);
-
   const connId = event.requestContext.connectionId;
-
-  if (op === 'gql') {
-    const { statusCode, body } = await handleGraphql(connId, args);
-    if (body) {
-      await arc.ws.send({
-        id: connId,
-        payload: body,
-      });
-    }
-    return { statusCode };
+  const message = JSON.parse(event.body);
+  if (message.type) {
+    // this is a graphql message
+    await handleGraphql(connId, event.body);
+    return {
+      statusCode: 200,
+    };
   }
 
+  // this is an internal message
+  const [op, args] = message;
   return await handleCollab(connId, op, args);
 };
 
-async function handleGraphql(connId, args) {
+async function handleGraphql(connId, message) {
   const data = await tables();
   const connection = await data.connections.get({
     id: connId,
@@ -44,7 +41,7 @@ async function handleGraphql(connId, args) {
   }
 
   const schema = createSchema({ gql, makeExecutableSchema });
-  const context = createContext(user, connId, args);
+  const context = createContext(user, connId);
   const roots = graphqlResolvers;
 
   const server = makeServer({
@@ -53,10 +50,9 @@ async function handleGraphql(connId, args) {
     roots,
   });
 
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const websocket = makeWebsocket();
     server.opened(websocket, context);
-
     function makeWebsocket() {
       return {
         protocol: 'graphql-transport-ws',
@@ -72,17 +68,26 @@ async function handleGraphql(connId, args) {
               connection.gqlstate = 'acknowledged';
               await data.connections.put(connection);
 
-              resolve({
-                statusCode: 200,
-                body: { o: 'g', d: message },
+              await arc.ws.send({
+                id: connId,
+                payload: m,
               });
             }
           } else {
-            return resolve({
-              statusCode: 200,
-              body: { o: 'g', d: message },
+            await arc.ws.send({
+              id: connId,
+              payload: m,
             });
+
+            if (m.type === 'next') {
+              const m2 = { ...m, type: 'data' };
+              await arc.ws.send({
+                id: connId,
+                payload: m2,
+              });
+            }
           }
+          resolve();
         },
         async close(code, reason) {
           console.error(
@@ -90,28 +95,47 @@ async function handleGraphql(connId, args) {
             code,
             reason
           );
-          resolve({
-            statusCode: 500,
-          });
+          reject();
         },
         async onMessage(cb) {
-          if (connection.gqlstate === 'acknowledged') {
-            // Sending connection init because already acknowledged.
-            // We have to set the server into the same state
-            //   as it was after receiving the connection_init message.
-            await cb({ type: 'connection_init' });
+          try {
+            const m = JSON.parse(message);
+            if (m.type !== 'connection_init') {
+              if (connection.gqlstate !== 'acknowledged') {
+                connection.gqlstate = 'acknowledged';
+                await data.connections.put(connection);
+              }
+
+              // Sending connection init because already acknowledged.
+              // We have to set the server into the same state
+              //   as it was after receiving the connection_init message.
+              await cb(
+                JSON.stringify({ type: 'connection_init', payload: {} })
+              );
+            }
+
+            if (m.type === 'start') {
+              // this is a legacy message type.
+              // let's try to fix this
+              m.type = 'subscribe';
+              message = JSON.stringify(m);
+            }
+
+            cb(message);
+          } catch (err) {
+            console.error(err);
+            reject(err);
           }
-          cb(args);
         },
       };
     }
   });
 }
 
-function createContext(user, connectionId, message) {
+function createContext(user, connectionId) {
   delete user.secret;
   return (_conn, message) => {
-    return { user, subscriptionId: message.id, connectionId, message };
+    return { user, subscriptionId: message.id, connectionId };
   };
 }
 
@@ -177,4 +201,8 @@ async function handleCollab(connId, op, args) {
   }
 
   return { statusCode: 200 };
+}
+
+function timeout(ms) {
+  return new Promise((resolve) => setTimeout(() => resolve(), ms));
 }

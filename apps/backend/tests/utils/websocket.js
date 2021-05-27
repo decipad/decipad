@@ -29,7 +29,7 @@ function createWebsocket({ token }) {
     }
 
     send(data) {
-      return this.client.send(JSON.stringify(['gql', data]));
+      return this.client.send(data);
     }
 
     set onclose(callback) {
@@ -44,9 +44,7 @@ function createWebsocket({ token }) {
     }
 
     set onerror(callback) {
-      this.client.onerror = (event) => {
-        callback(event);
-      };
+      this.client.onerror = callback;
     }
 
     get onerror() {
@@ -55,11 +53,12 @@ function createWebsocket({ token }) {
 
     set onmessage(callback) {
       this.client.onmessage = (event) => {
-        const m = JSON.parse(event.data);
-        if (m.o === 'g') {
-          const data = m.d;
-          callback({ data });
+        const message = JSON.parse(event.data);
+        if (event.type === 'data') {
+          // legacy message type.
+          // discard
         }
+        callback(event);
       };
     }
 
@@ -68,9 +67,7 @@ function createWebsocket({ token }) {
     }
 
     set onopen(callback) {
-      this.client.onopen = (event) => {
-        callback(event);
-      };
+      this.client.onopen = callback;
     }
 
     get onopen() {
