@@ -11,7 +11,7 @@ function testWithSandbox(description, fn) {
   return describe(description, () => {
     let beforeWorkingDir;
 
-    beforeAll(async () => {
+    beforeAll(() => {
       process.env.DECI_PORT = process.env.PORT = '3333';
       process.env.NEXTAUTH_URL = 'http://localhost:3333/api/auth';
       //   process.env.ARC_EVENTS_PORT = await getPort();
@@ -34,11 +34,7 @@ function testWithSandbox(description, fn) {
     });
 
     afterAll(async () => {
-      try {
-        await sandbox.end();
-      } catch (err) {
-        console.error('Error trying to end sandbox: ', err);
-      }
+      await sandbox.end();
     });
 
     beforeAll((done) => {

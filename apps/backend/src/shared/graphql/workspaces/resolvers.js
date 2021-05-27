@@ -148,8 +148,7 @@ const resolvers = {
           subscriptionId: context.subscriptionId,
           connectionId: context.connectionId,
           user,
-          type: 'workspacesChanged',
-          message: context.message
+          type: 'workspacesChanged'
         });
       }
     },

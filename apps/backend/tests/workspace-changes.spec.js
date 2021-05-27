@@ -13,11 +13,11 @@ test('workspaces changes', () => {
   let subscription;
   let workspaces = [];
 
-  // afterAll(() => {
-  //   if (subscription) {
-  //     subscription.unsubscribe();
-  //   }
-  // });
+  afterAll(() => {
+    if (subscription) {
+      subscription.unsubscribe();
+    }
+  });
 
   it('can subscribe to workspace changes', async () => {
     const client = await createClient();

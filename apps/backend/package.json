@@ -11,8 +11,8 @@
   "author": "N1N",
   "license": "Proprietary",
   "dependencies": {
-    "@architect/architect": "^8.6.0",
-    "@architect/functions": "^3.14.1",
+    "@architect/architect": "8.5.5",
+    "@architect/functions": "3.14.1",
     "apollo-server-lambda": "^2.22.2",
     "automerge": "^0.14.2",
     "aws-sdk": "^2.712.0",
@@ -22,5 +22,8 @@
     "nanoid": "^3.1.22",
     "next-auth": "^3.21.1",
     "simple-cookie": "^1.0.13"
+  },
+  "devDependencies": {
+    "@architect/sandbox": "3.4.2"
   }
 }
