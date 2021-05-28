@@ -11,7 +11,7 @@ function start() {
       throw new Error('already started');
     }
 
-    child = spawn('arc', ['sandbox'], { stdio: 'pipe' });
+    child = spawn('./node_modules/.bin/arc', ['sandbox'], { stdio: 'pipe' });
 
     child.once('exit', (code) => {
       started = false;
