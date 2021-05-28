@@ -20,7 +20,6 @@ function createServer({
     schema,
     context,
     playground,
-    debug: true,
   });
 }
 
