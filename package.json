@@ -73,7 +73,7 @@
     "babel-jest": "26.6.3",
     "babel-loader": "8.2.2",
     "cypress": "^7.3.0",
-    "dotenv": "9.0.2",
+    "dotenv": "^9.0.2",
     "eslint": "7.26.0",
     "eslint-config-prettier": "8.3.0",
     "eslint-plugin-cypress": "^2.11.3",
@@ -107,7 +107,8 @@
       "prettier --write"
     ],
     "*.{js,jsx,ts,tsx}": [
-      "eslint --cache --fix"
+      "eslint --cache --fix",
+      "jest --passWithNoTests"
     ]
   },
   "dependencies": {

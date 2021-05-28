@@ -94,7 +94,7 @@ test('workspaces changes', () => {
 
     expect(workspaces).toHaveLength(1);
     expect(workspaces[0]).toMatchObject({
-      name: 'Workspace 1'
+      name: 'Workspace 1',
     });
   }, 10000);
 
@@ -130,7 +130,7 @@ test('workspaces changes', () => {
 
     expect(workspaces).toHaveLength(1);
     expect(workspaces[0]).toMatchObject({
-      name: 'Workspace 2'
+      name: 'Workspace 2',
     });
   }, 10000);
 
@@ -151,9 +151,13 @@ test('workspaces changes', () => {
 
     expect(workspaces).toHaveLength(1);
     expect(workspaces[0]).toMatchObject({
-      name: 'Workspace 2 renamed'
+      name: 'Workspace 2 renamed',
     });
   }, 10000);
+
+  it('waits a bit', async () => {
+    await timeout(10000);
+  }, 11000);
 });
 
 async function createClient(userId) {
