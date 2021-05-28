@@ -2,6 +2,7 @@
 
 /* eslint-env jest */
 
+import waitForExpect from 'wait-for-expect';
 import test from './utils/test-with-sandbox';
 import { timeout } from './utils/timeout';
 import { withAuth, gql } from './utils/call-graphql';
@@ -90,11 +91,11 @@ test('workspaces changes', () => {
       `,
     });
 
-    await timeout(5000);
-
-    expect(workspaces).toHaveLength(1);
-    expect(workspaces[0]).toMatchObject({
-      name: 'Workspace 1',
+    await waitForExpect(() => {
+      expect(workspaces).toHaveLength(1);
+      expect(workspaces[0]).toMatchObject({
+        name: 'Workspace 1',
+      });
     });
   }, 10000);
 
@@ -108,9 +109,9 @@ test('workspaces changes', () => {
       `,
     });
 
-    await timeout(5000);
-
-    expect(workspaces).toHaveLength(0);
+    await waitForExpect(() => {
+      expect(workspaces).toHaveLength(0);
+    });
   }, 10000);
 
   it('notifies you when you add a workspace again', async () => {
@@ -126,11 +127,11 @@ test('workspaces changes', () => {
       `,
     });
 
-    await timeout(5000);
-
-    expect(workspaces).toHaveLength(1);
-    expect(workspaces[0]).toMatchObject({
-      name: 'Workspace 2',
+    await waitForExpect(() => {
+      expect(workspaces).toHaveLength(1);
+      expect(workspaces[0]).toMatchObject({
+        name: 'Workspace 2',
+      });
     });
   }, 10000);
 
@@ -147,17 +148,13 @@ test('workspaces changes', () => {
       `,
     });
 
-    await timeout(5000);
-
-    expect(workspaces).toHaveLength(1);
-    expect(workspaces[0]).toMatchObject({
-      name: 'Workspace 2 renamed',
+    await waitForExpect(() => {
+      expect(workspaces).toHaveLength(1);
+      expect(workspaces[0]).toMatchObject({
+        name: 'Workspace 2 renamed',
+      });
     });
   }, 10000);
-
-  it('waits a bit', async () => {
-    await timeout(10000);
-  }, 11000);
 });
 
 async function createClient(userId) {
