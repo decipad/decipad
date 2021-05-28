@@ -1,6 +1,6 @@
 import { ApolloLink, Observable } from '@apollo/client/core';
-import { print, GraphQLError } from 'graphql';
-import { createClient, Client } from 'graphql-ws';
+import { print } from 'graphql';
+import { createClient } from 'graphql-ws';
 
 function createLink(webSocketImpl, keepAlive = 0) {
   const client = createClient({

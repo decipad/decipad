@@ -109,7 +109,7 @@
     ],
     "*.{js,jsx,ts,tsx}": [
       "eslint --cache --fix",
-      "jest --passWithNoTests"
+      "jest --passWithNoTests --maxWorkers 1"
     ]
   },
   "dependencies": {

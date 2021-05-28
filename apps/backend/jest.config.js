@@ -7,6 +7,7 @@ module.exports = {
   maxConcurrency: 1,
   maxWorkers: 1,
   testTimeout: 10000,
+  bail: true,
   coverageThreshold: {
     global: {
       branches: 50,

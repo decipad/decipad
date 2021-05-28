@@ -202,7 +202,3 @@ async function handleCollab(connId, op, args) {
 
   return { statusCode: 200 };
 }
-
-function timeout(ms) {
-  return new Promise((resolve) => setTimeout(() => resolve(), ms));
-}

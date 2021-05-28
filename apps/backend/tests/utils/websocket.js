@@ -54,7 +54,7 @@ function createWebsocket({ token }) {
     set onmessage(callback) {
       this.client.onmessage = (event) => {
         const message = JSON.parse(event.data);
-        if (event.type === 'data') {
+        if (message.type === 'data') {
           // legacy message type.
           // discard
         }

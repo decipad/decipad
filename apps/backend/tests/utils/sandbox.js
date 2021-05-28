@@ -3,7 +3,6 @@
 import { spawn } from 'child_process';
 let child;
 let started = false;
-let stopped;
 let stoppedResolve;
 
 function start() {
@@ -40,6 +39,8 @@ function start() {
           started = true;
           resolve();
         }
+      } else {
+        process.stdout.write('Sandbox: ' + d);
       }
     });
 

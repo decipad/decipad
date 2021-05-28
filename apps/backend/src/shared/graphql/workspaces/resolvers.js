@@ -84,10 +84,6 @@ const resolvers = {
         givenByUserId: user.id,
       });
 
-      await pubsub.notifyOne(user, 'workspacesChanged', {
-        added: [newWorkspace],
-      });
-
       return newWorkspace;
     },
 
@@ -135,10 +131,7 @@ const resolvers = {
         await removeAllPermissionsFor(`/roles/${role.id}`);
       }
 
-      const userIds = await removeAllPermissionsFor(`/workspaces/${id}`);
-      await pubsub.notifyMany(userIds, 'workspacesChanged', {
-        removed: [id],
-      });
+      await removeAllPermissionsFor(`/workspaces/${id}`);
     },
   },
 
