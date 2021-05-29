@@ -8,7 +8,6 @@ const inTesting = !!process.env.JEST_WORKER_ID;
 exports.handler = handle(notifySubscriptions);
 
 async function notifySubscriptions({ userIds, type, changes }) {
-  console.log('notifySubscriptions', { userIds, type, changes });
   const data = await tables();
 
   for (const userId of userIds) {

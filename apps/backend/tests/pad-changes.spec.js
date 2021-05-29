@@ -72,12 +72,12 @@ test('pad changes', () => {
     }, 10000);
   }, 15000);
 
-  it.skip('notifies you when you remove a workspace', async () => {
+  it('notifies you when you remove a pad', async () => {
     const client = withAuth(await auth());
     await client.mutate({
       mutation: gql`
         mutation {
-          removeWorkspace(id: "${pads[0].id}")
+          removePad(id: "${pads[0].id}")
         }
       `,
     });
@@ -87,12 +87,15 @@ test('pad changes', () => {
     }, 15000);
   }, 20000);
 
-  it.skip('notifies you when you add a workspace again', async () => {
+  it('notifies you when you add a pad again', async () => {
     const client = withAuth(await auth());
     await client.mutate({
       mutation: gql`
         mutation {
-          createWorkspace(workspace: { name: "Workspace 2" }) {
+          createPad(
+            workspaceId: "${workspace.id}"
+            pad: { name: "Pad 2" }
+          ) {
             id
             name
           }
@@ -103,17 +106,17 @@ test('pad changes', () => {
     await waitForExpect(() => {
       expect(pads).toHaveLength(1);
       expect(pads[0]).toMatchObject({
-        name: 'Workspace 2',
+        name: 'Pad 2',
       });
     });
   }, 10000);
 
-  it.skip('notifies you when you update a workspace', async () => {
+  it('notifies you when you update a pad', async () => {
     const client = withAuth(await auth());
     await client.mutate({
       mutation: gql`
         mutation {
-          updateWorkspace(id: "${pads[0].id}", workspace: { name: "Workspace 2 renamed" }) {
+          updatePad(id: "${pads[0].id}", pad: { name: "Pad 2 renamed" }) {
             id
             name
           }
@@ -124,71 +127,44 @@ test('pad changes', () => {
     await waitForExpect(() => {
       expect(pads).toHaveLength(1);
       expect(pads[0]).toMatchObject({
-        name: 'Workspace 2 renamed',
-      });
-    });
-  }, 10000);
-
-  it.skip('allows admin to create role in workspace', async () => {
-    const client = withAuth(await auth());
-    role = (
-      await client.mutate({
-        mutation: gql`
-          mutation {
-            createRole(role: { name: "Role 1" workspaceId: "${pads[0].id}" }) {
-              id
-              name
-            }
-          }
-        `,
-      })
-    ).data.createRole;
-    expect(role.id).toBeDefined();
-  });
-
-  it.skip('allows admin to invite to role', async () => {
-    const client = withAuth(await auth());
-    invites = (
-      await client.mutate({
-        mutation: gql`
-          mutation {
-            inviteUserToRole(
-              roleId: "${role.id}"
-              userId: "test user id 2"
-              permission: READ
-            ) { id }
-          }
-        `,
-      })
-    ).data.inviteUserToRole;
-
-    expect(invites).toHaveLength(2);
-  });
-
-  it.skip('can subscribe to workspace changes', async () => {
-    await subscribe('test user id 2', inviteepads, subscriptions);
-  }, 10000);
-
-  it.skip('allows receiving user to accept invitation for role', async () => {
-    const invitesForUrl = invites.map((i) => i.id).join(',');
-    const inviteAcceptLink = `http://localhost:3333/api/invites/${invitesForUrl}/accept`;
-    const call = callSimpleWithAuth(await auth('test user id 2'));
-    await call(inviteAcceptLink);
-
-    await waitForExpect(() => {
-      expect(inviteepads).toHaveLength(1);
-      expect(inviteepads[0]).toMatchObject({
-        name: 'Workspace 2 renamed',
+        name: 'Pad 2 renamed',
       });
     }, 10000);
   }, 15000);
 
-  it.skip('notifies other user when you update a workspace', async () => {
+  it('other user can subscribe to pads changes', async () => {
+    await subscribe('test user id 2', workspace.id, inviteepads, subscriptions);
+  }, 10000);
+
+  it('allows admin to share with other user', async () => {
     const client = withAuth(await auth());
     await client.mutate({
       mutation: gql`
         mutation {
-          updateWorkspace(id: "${pads[0].id}", workspace: { name: "Workspace 2 renamed again" }) {
+          sharePadWithUser(
+            padId: "${pads[0].id}"
+            userId: "test user id 2"
+            permissionType: READ
+            canComment: true
+          )
+        }
+      `,
+    });
+
+    await waitForExpect(() => {
+      expect(inviteepads).toHaveLength(1);
+      expect(inviteepads[0]).toMatchObject({
+        name: 'Pad 2 renamed',
+      });
+    }, 10000);
+  }, 15000);
+
+  it('notifies other user when you update a pad', async () => {
+    const client = withAuth(await auth());
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          updatePad(id: "${pads[0].id}", pad: { name: "Pad 2 renamed again" }) {
             id
             name
           }
@@ -199,17 +175,17 @@ test('pad changes', () => {
     await waitForExpect(() => {
       expect(inviteepads).toHaveLength(1);
       expect(inviteepads[0]).toMatchObject({
-        name: 'Workspace 2 renamed again',
+        name: 'Pad 2 renamed again',
       });
     });
   }, 10000);
 
-  it.skip('notifies other user when access is revoked', async () => {
+  it('notifies other user when access is revoked', async () => {
     const client = withAuth(await auth());
     await client.mutate({
       mutation: gql`
         mutation {
-          removeUserFromRole(roleId: "${role.id}", userId: "test user id 2")
+          unsharePadWithUser(padId: "${pads[0].id}", userId: "test user id 2")
         }
       `,
     });

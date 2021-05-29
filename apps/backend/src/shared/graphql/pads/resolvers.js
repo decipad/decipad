@@ -76,7 +76,13 @@ const resolvers = {
       const changedPad = { ...previousPad, ...pad };
       await data.pads.put(changedPad);
       await pubsub.notifyAllWithAccessTo(resource, 'padsChanged', {
-        updated: [{ id, ...pad }],
+        updated: [
+          {
+            id,
+            workspace_id: previousPad.workspace_id,
+            ...pad,
+          },
+        ],
       });
 
       return changedPad;
