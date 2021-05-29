@@ -1,12 +1,12 @@
 'use strict';
 
+const arc = require('@architect/functions');
 const { nanoid } = require('nanoid');
 const { UserInputError } = require('apollo-server-lambda');
 const tables = require('../../tables');
 const { requireUser, check } = require('../authorization');
 const createResourcePermission = require('../../resource-permissions/create');
-// const queryAccessibleResources = require('../../resource-permissions/query-accessible-resources');
-// const removeAllPermissionsFor = require('../../resource-permissions/remove-all-permissions-for');
+const removeAllPermissionsFor = require('../../resource-permissions/remove-all-permissions-for');
 const by = require('../utils/by');
 const pubsub = require('../../pubsub');
 const paginate = require('../utils/paginate');
@@ -83,9 +83,12 @@ const resolvers = {
     },
 
     async removePad(_, { id }, context) {
-      await check(`/pads/${id}`, context, 'ADMIN');
+      const resource = `/pads/${id}`;
+      await check(resource, context, 'ADMIN');
 
-      // const data = await tables();
+      await removeAllPermissionsFor(resource);
+      const data = await tables();
+      await data.pads.delete({ id });
     },
 
     async sharePadWithRole(
@@ -140,6 +143,81 @@ const resolvers = {
         id: `/users/${userId}/roles/null${resource}`,
       });
     },
+
+    async sharePadWithEmail(
+      _,
+      { padId, email, permissionType, canComment },
+      context
+    ) {
+      const resource = `/pads/${padId}`;
+      const actingUser = await check(resource, context, 'ADMIN');
+      const data = await tables();
+      const pad = await data.pads.get({ id: padId });
+      if (!pad) {
+        throw new UserInputError('No such workspace');
+      }
+
+      const emailKeyId = `email:${email}`;
+      const emailKey = await data.userkeys.get({ id: emailKeyId });
+      if (emailKey) {
+        return await resolvers.Mutation.sharePadWithUser(
+          _,
+          {
+            padId,
+            userId: emailKey.user_id,
+            permissionType,
+            canComment,
+          },
+          context
+        );
+      }
+
+      const newUser = {
+        id: nanoid(),
+        name: '',
+        last_login: null,
+        email: email,
+        secret: nanoid(),
+      };
+      await data.users.put(newUser);
+
+      const newUserKey = {
+        id: emailKeyId,
+        user_id: newUser.id,
+      };
+      await data.userkeys.put(newUserKey);
+
+      const newInvite = {
+        id: nanoid(),
+        permission_id: `/users/${newUser.id}/roles/null${resource}`,
+        resource_uri: resource,
+        resource_type: 'pads',
+        resource_id: padId,
+        user_id: newUser.id,
+        role_id: 'null',
+        invited_by_user_id: actingUser.id,
+        permission: permissionType,
+        email,
+        can_comment: canComment,
+        expires_at:
+          Math.round(Date.now() / 1000) +
+          Number(process.env.DECI_INVITE_EXPIRATION_SECONDS || 86400),
+      };
+      await data.invites.put(newInvite);
+
+      const inviteAcceptLink = `${process.env.DECI_APP_URL_BASE}/api/invites/${newInvite.id}/accept`;
+      await arc.queues.publish({
+        name: 'sendemail',
+        payload: {
+          template: 'generic-invite',
+          from: actingUser,
+          to: newUser,
+          resource,
+          inviteAcceptLink: inviteAcceptLink,
+          resourceName: pad.name,
+        },
+      });
+    },
   },
 
   Subscription: {
@@ -184,8 +262,9 @@ const resolvers = {
           user_id: p.user_id,
           permission: p.type,
           canComment: p.can_comment,
+          createdAt: p.created_at,
         }))
-        .sort(by('user_id'));
+        .sort(by('createdAt'));
 
       return {
         roles,

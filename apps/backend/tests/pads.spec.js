@@ -2,6 +2,7 @@
 
 /* eslint-env jest */
 
+import arc from '@architect/functions';
 import test from './utils/test-with-sandbox';
 import { withAuth, withoutAuth, gql } from './utils/call-graphql';
 import { withAuth as callWithAuth } from './utils/call-simple';
@@ -13,6 +14,7 @@ test('pads', () => {
   let role;
   let invitations;
   let pad;
+  let targetUserId;
 
   beforeAll(async () => {
     const client = withAuth(await auth());
@@ -472,25 +474,240 @@ test('pads', () => {
     });
   });
 
-  it.todo('admin can invite using existing email');
-
-  it.todo('target user has access to pad');
-
-  it.todo('admin can invite unregistered user using email');
-
-  it.todo('unregistered user can accept invite');
-
-  it.todo('new user can access pad');
-
-  it.todo('read only user cannot remove pad');
-
-  it.skip('admin can remove pad', async () => {
+  it('admin can invite using existing email', async () => {
     const client = withAuth(await auth());
 
     await client.mutate({
       mutation: gql`
         mutation {
-          removeRole(roleId: "${role.id}")
+          sharePadWithEmail (
+            padId: "${pad.id}"
+            email: "test2@decipad.com"
+            permissionType: READ
+            canComment: true)
+        }
+      `,
+    });
+  });
+
+  it('target user has access to pad', async () => {
+    const client = withAuth(await auth('test user id 2'));
+
+    const pads = (
+      await client.query({
+        query: gql`
+          query {
+            pads(workspaceId: "${workspace.id}", page: { maxItems: 10 }) {
+              items {
+                id
+                name
+                access {
+                  roles {
+                    role {
+                      id
+                      name
+                    }
+                    permission
+                    canComment
+                  }
+                  users {
+                    user {
+                      id
+                      name
+                    }
+                    permission
+                    canComment
+                  }
+                }
+              }
+              count
+              hasNextPage
+            }
+          }
+        `,
+      })
+    ).data.pads;
+
+    expect(pads).toMatchObject({
+      items: [
+        {
+          name: 'Pad 1 renamed',
+          access: {
+            roles: [],
+            users: [
+              {
+                user: {
+                  id: 'test user id 2',
+                  name: 'Test User 2',
+                },
+                permission: 'READ',
+                canComment: true,
+              },
+              {
+                user: {
+                  id: 'test user id 1',
+                  name: 'Test User',
+                },
+                permission: 'ADMIN',
+                canComment: true,
+              },
+            ],
+          },
+        },
+      ],
+      count: 1,
+      hasNextPage: false,
+    });
+  });
+
+  it('admin user can revoke access to pad', async () => {
+    const client = withAuth(await auth());
+
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          unsharePadWithUser (
+            padId: "${pad.id}"
+            userId: "test user id 2"
+          )
+        }
+      `,
+    });
+  });
+
+  it('admin can invite unregistered user using email', async () => {
+    const client = withAuth(await auth());
+
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          sharePadWithEmail (
+            padId: "${pad.id}"
+            email: "test3@decipad.com"
+            permissionType: READ
+            canComment: true)
+        }
+      `,
+    });
+  });
+
+  it('unregistered user can accept invite', async () => {
+    const data = await arc.tables();
+
+    const key = await data.userkeys.get({ id: `email:test3@decipad.com` });
+    expect(key).toBeDefined();
+
+    targetUserId = key.user_id;
+    const invites = (
+      await data.invites.query({
+        IndexName: 'byUser',
+        KeyConditionExpression: 'user_id = :user_id',
+        ExpressionAttributeValues: {
+          ':user_id': targetUserId,
+        },
+      })
+    ).Items;
+
+    expect(invites).toHaveLength(1);
+    const invite = invites[0];
+    const inviteAcceptLink = `http://localhost:3333/api/invites/${invite.id}/accept`;
+
+    const call = callWithAuth(await auth(targetUserId));
+    await call(inviteAcceptLink);
+  });
+
+  it('new user can access pad', async () => {
+    const client = withAuth(await auth(targetUserId));
+
+    const pads = (
+      await client.query({
+        query: gql`
+          query {
+            pads(workspaceId: "${workspace.id}", page: { maxItems: 10 }) {
+              items {
+                id
+                name
+                access {
+                  roles {
+                    role {
+                      id
+                      name
+                    }
+                    permission
+                    canComment
+                  }
+                  users {
+                    user {
+                      id
+                      name
+                    }
+                    permission
+                    canComment
+                  }
+                }
+              }
+              count
+              hasNextPage
+            }
+          }
+        `,
+      })
+    ).data.pads;
+
+    expect(pads).toMatchObject({
+      items: [
+        {
+          name: 'Pad 1 renamed',
+          access: {
+            roles: [],
+            users: [
+              {
+                user: {
+                  id: targetUserId,
+                },
+                permission: 'READ',
+                canComment: true,
+              },
+              {
+                user: {
+                  id: 'test user id 1',
+                  name: 'Test User',
+                },
+                permission: 'ADMIN',
+                canComment: true,
+              },
+            ],
+          },
+        },
+      ],
+      count: 1,
+      hasNextPage: false,
+    });
+  });
+
+  it('read only user cannot remove pad', async () => {
+    const client = withAuth(await auth(targetUserId));
+
+    await expect(
+      client.mutate({
+        mutation: gql`
+          mutation {
+            removePad (
+              id: "${pad.id}"
+            )
+          }
+        `,
+      })
+    ).rejects.toThrow('Forbidden');
+  });
+
+  it('admin can remove pad', async () => {
+    const client = withAuth(await auth());
+
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          removePad(id: "${pad.id}")
         }
       `,
     });

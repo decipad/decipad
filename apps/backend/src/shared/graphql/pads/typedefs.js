@@ -68,6 +68,13 @@ module.exports = ({ gql }) => gql`
     ): Boolean
 
     unsharePadWithUser(padId: ID!, userId: ID!): Boolean
+
+    sharePadWithEmail(
+      padId: ID!
+      email: String
+      permissionType: PermissionType!
+      canComment: Boolean!
+    ): Boolean
   }
 
   extend type Subscription {

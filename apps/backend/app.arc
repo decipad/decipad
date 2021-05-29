@@ -89,6 +89,7 @@ permissions
   parent_resource_uri String
   parent_permission_id String
   can_comment Boolean
+  created_at Number
   encrypt true
 
 invites
