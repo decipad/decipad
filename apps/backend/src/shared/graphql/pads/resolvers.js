@@ -297,6 +297,11 @@ const resolvers = {
         users,
       };
     },
+
+    async workspace(pad, _, context) {
+      const data = await tables();
+      return await data.workspaces.get({ id: pad.workspace_id });
+    },
   },
 
   RoleAccess: {

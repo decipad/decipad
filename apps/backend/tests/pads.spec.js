@@ -146,13 +146,20 @@ test('pads', () => {
             ) {
               id
               name
+              workspace {
+                id
+                name
+              }
             }
           }
         `,
       })
     ).data.createPad;
 
-    expect(pad).toMatchObject({ name: 'Pad 1' });
+    expect(pad).toMatchObject({
+      name: 'Pad 1',
+      workspace,
+    });
   });
 
   it('other user cannot update', async () => {
