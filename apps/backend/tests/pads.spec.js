@@ -206,7 +206,29 @@ test('pads', () => {
 
   it('waits a bit', async () => await timeout(1000));
 
-  it.todo('the target user has read access to pad');
+  it('the target user has read access to pad', async () => {
+    const client = withAuth(await auth('test user id 2'));
+
+    const pads = (
+      await client.query({
+        query: gql`
+          query {
+            pads(workspaceId: "${workspace.id}", page: { maxItems: 10 }) {
+              items { id name }
+              count
+              hasNextPage
+            }
+          }
+        `,
+      })
+    ).data.pads;
+
+    expect(pads).toMatchObject({
+      items: [{ name: 'Pad 1 renamed' }],
+      count: 1,
+      hasNextPage: false,
+    });
+  });
 
   it.todo('the target user does not have write access to pad');
 

@@ -9,37 +9,32 @@ const createResourcePermission = require('../../resource-permissions/create');
 // const removeAllPermissionsFor = require('../../resource-permissions/remove-all-permissions-for');
 const by = require('../utils/by');
 const pubsub = require('../../pubsub');
+const paginate = require('../utils/paginate');
 
 const resolvers = {
   Query: {
-    async pads(_, __, context) {
+    async pads(_, { page }, context) {
       const user = requireUser(context);
       const data = await tables();
 
-      const permissions = (
-        await data.permissions.query({
-          IndexName: 'byUserId',
-          KeyConditionExpression:
-            'user_id = :user_id and resource_type = :resource_type',
-          ExpressionAttributeValues: {
-            ':user_id': user.id,
-            ':resource_type': 'workspaces',
-          },
-        })
-      ).Items;
+      const query = {
+        IndexName: 'byUserId',
+        KeyConditionExpression:
+          'user_id = :user_id and resource_type = :resource_type',
+        ExpressionAttributeValues: {
+          ':user_id': user.id,
+          ':resource_type': 'pads',
+        },
+      };
 
-      const workspaces = [];
-
-      for (const permission of permissions) {
-        const workspace = await data.workspaces.get({
-          id: permission.resource_id,
-        });
-        if (workspace) {
-          workspaces.push(workspace);
+      return await paginate(
+        data.permissions,
+        query,
+        page,
+        async (permission) => {
+          return data.pads.get({ id: permission.resource_id });
         }
-      }
-
-      return workspaces.sort(by('name'));
+      );
     },
   },
 
