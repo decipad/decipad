@@ -433,9 +433,44 @@ test('pads', () => {
     });
   });
 
-  it.todo('admin user can revoke access to pad');
+  it('admin user can revoke access to pad', async () => {
+    const client = withAuth(await auth());
 
-  it.todo('target user no longer can access pad');
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          unsharePadWithUser (
+            padId: "${pad.id}"
+            userId: "test user id 2"
+          )
+        }
+      `,
+    });
+  });
+
+  it('target user no longer can access pad', async () => {
+    const client = withAuth(await auth('test user id 2'));
+
+    const pads = (
+      await client.query({
+        query: gql`
+          query {
+            pads(workspaceId: "${workspace.id}", page: { maxItems: 10 }) {
+              items { id name }
+              count
+              hasNextPage
+            }
+          }
+        `,
+      })
+    ).data.pads;
+
+    expect(pads).toMatchObject({
+      items: [],
+      count: 0,
+      hasNextPage: false,
+    });
+  });
 
   it.todo('admin can invite using existing email');
 

@@ -131,6 +131,15 @@ const resolvers = {
         canComment,
       });
     },
+
+    async unsharePadWithUser(_, { padId, userId }, context) {
+      const resource = `/pads/${padId}`;
+      const actorUser = await check(resource, context, 'ADMIN');
+      const data = await tables();
+      await data.permissions.delete({
+        id: `/users/${userId}/roles/null${resource}`,
+      });
+    },
   },
 
   Subscription: {
@@ -175,7 +184,8 @@ const resolvers = {
           user_id: p.user_id,
           permission: p.type,
           canComment: p.can_comment,
-        }));
+        }))
+        .sort(by('user_id'));
 
       return {
         roles,
