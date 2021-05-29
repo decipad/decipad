@@ -132,6 +132,11 @@ subscriptions
   user_id String
   gqltype String
 
+pads
+  id *String
+  name String
+  workspace_id String
+
 @indexes
 
 users

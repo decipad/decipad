@@ -1,0 +1,267 @@
+'use strict';
+
+/* eslint-env jest */
+
+import test from './utils/test-with-sandbox';
+import { withAuth, withoutAuth, gql } from './utils/call-graphql';
+import { withAuth as callWithAuth } from './utils/call-simple';
+import auth from './utils/auth';
+import { timeout } from './utils/timeout';
+
+test('pads', () => {
+  let workspace;
+  let role;
+  let invitations;
+  let pad;
+
+  beforeAll(async () => {
+    const client = withAuth(await auth());
+    workspace = (
+      await client.mutate({
+        mutation: gql`
+          mutation {
+            createWorkspace(workspace: { name: "Workspace 1" }) {
+              id
+              name
+            }
+          }
+        `,
+      })
+    ).data.createWorkspace;
+
+    expect(workspace).toMatchObject({ name: 'Workspace 1' });
+  });
+
+  beforeAll(async () => {
+    const client = withAuth(await auth());
+
+    role = (
+      await client.mutate({
+        mutation: gql`
+          mutation {
+            createRole(role: {
+              name: "read-only role"
+              workspaceId: "${workspace.id}"
+            }) {
+                id
+                name
+                workspace {
+                  id
+                  name
+                }
+                users {
+                  id
+                  name
+                }
+              }
+          }
+      `,
+      })
+    ).data.createRole;
+
+    expect(role).toMatchObject({
+      name: 'read-only role',
+      workspace: {
+        id: workspace.id,
+        name: 'Workspace 1',
+      },
+      users: [],
+    });
+  });
+
+  beforeAll(async () => {
+    const client = withAuth(await auth());
+
+    invitations = (
+      await client.mutate({
+        mutation: gql`
+          mutation {
+            inviteUserToRole(userId: "test user id 2" roleId: "${role.id}" permission: READ) {
+              id
+              expires_at
+            }
+          }
+        `,
+      })
+    ).data.inviteUserToRole;
+  });
+
+  beforeAll(async () => {
+    const call = callWithAuth(await auth('test user id 2'));
+    const invitationIds = invitations.map((i) => i.id).join(',');
+    const link = `http://localhost:3333/api/invites/${invitationIds}/accept`;
+    await call(link);
+  });
+
+  it('cannot create if not authenticated', async () => {
+    const client = withoutAuth();
+    await expect(
+      client.mutate({
+        mutation: gql`
+          mutation {
+            createPad(
+              workspaceId: "${workspace.id}"
+              pad: { name: "Pad 1" }
+            ) {
+              id
+              name
+            }
+          }
+        `,
+      })
+    ).rejects.toThrow('Forbidden');
+  });
+
+  it('cannot create if workspace does not exist', async () => {
+    const client = withAuth(await auth());
+    await expect(
+      client.mutate({
+        mutation: gql`
+          mutation {
+            createPad(
+              workspaceId: "workspace id does not exist"
+              pad: { name: "Pad 1" }
+            ) {
+              id
+              name
+            }
+          }
+        `,
+      })
+    ).rejects.toThrow('Forbidden');
+  });
+
+  it('can create', async () => {
+    const client = withAuth(await auth());
+    pad = (
+      await client.mutate({
+        mutation: gql`
+          mutation {
+            createPad(
+              workspaceId: "${workspace.id}"
+              pad: { name: "Pad 1" }
+            ) {
+              id
+              name
+            }
+          }
+        `,
+      })
+    ).data.createPad;
+
+    expect(pad).toMatchObject({ name: 'Pad 1' });
+  });
+
+  it('other user cannot update', async () => {
+    const client = withAuth(await auth('test user id 2'));
+    await expect(
+      client.mutate({
+        mutation: gql`
+          mutation {
+            updatePad(id: "${pad.id}", pad: { name: "Pad 1 renamed" }) {
+              id
+              name
+            }
+          }
+        `,
+      })
+    ).rejects.toThrow('Forbidden');
+  });
+
+  it('the creator can update', async () => {
+    const client = withAuth(await auth());
+    pad = (
+      await client.mutate({
+        mutation: gql`
+          mutation {
+            updatePad(id: "${pad.id}", pad: { name: "Pad 1 renamed" }) {
+              id
+              name
+            }
+          }
+      `,
+      })
+    ).data.updatePad;
+
+    expect(pad).toMatchObject({
+      name: 'Pad 1 renamed',
+    });
+  });
+
+  it('the creator can share pad with role', async () => {
+    const client = withAuth(await auth());
+
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          sharePadWithRole (
+            padId: "${pad.id}"
+            roleId: "${role.id}"
+            permissionType: READ
+            canComment: true)
+        }
+      `,
+    });
+  });
+
+  it('waits a bit', async () => await timeout(1000));
+
+  it.todo('the target user has read access to pad');
+
+  it.todo('the target user does not have write access to pad');
+
+  it.todo('the target user cannot share pad');
+
+  it.skip('admin can unshare with role', async () => {
+    const client = withAuth(await auth());
+
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          removeUserFromRole(userId: "test user id 2" roleId: "${role.id}")
+        }
+      `,
+    });
+  });
+
+  it.skip('user no longer has access to pad', async () => {
+    const client = withAuth(await auth('test user id 2'));
+
+    const workspaces = (
+      await client.query({
+        query: gql`
+          query {
+            workspaces {
+              id
+              name
+            }
+          }
+        `,
+      })
+    ).data.workspaces;
+
+    expect(workspaces).toMatchObject([]);
+  });
+
+  it.todo('admin user can share with user');
+
+  it.todo('target user has access to pad');
+
+  it.todo('admin user can revoke access to pad');
+
+  it.todo('target user no longer can access pad');
+
+  it.todo('read only user cannot remove pad');
+
+  it.skip('admin can remove pad', async () => {
+    const client = withAuth(await auth());
+
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          removeRole(roleId: "${role.id}")
+        }
+      `,
+    });
+  });
+});

@@ -1,0 +1,63 @@
+module.exports = ({ gql }) => gql`
+  input PadInput {
+    name: String
+    tags: [String!]
+  }
+
+  type RoleAccess {
+    role: Role!
+    permission: PermissionType!
+  }
+
+  type UserAccess {
+    user: User!
+    permission: PermissionType!
+  }
+
+  type PadAccess {
+    roles: [RoleAccess!]!
+    users: [UserAccess!]!
+  }
+
+  type Pad {
+    id: ID!
+    name: String!
+    access: PadAccess!
+  }
+
+  type PagedPadResult {
+    items: [Pad!]!
+    count: Int!
+    hasNextPage: Boolean!
+    cursor: String
+  }
+
+  type PadChanges {
+    added: [Pad!]!
+    removed: [ID!]!
+    updated: [Pad!]!
+  }
+
+  extend type Query {
+    pads(workspaceId: ID!, page: PageInput!): PagedPadResult!
+  }
+
+  extend type Mutation {
+    createPad(workspaceId: ID!, pad: PadInput!): Pad!
+
+    updatePad(id: ID!, pad: PadInput!): Pad!
+
+    removePad(id: ID!): Boolean
+
+    sharePadWithRole(
+      padId: ID!
+      roleId: ID!
+      permissionType: PermissionType!
+      canComment: Boolean!
+    ): Boolean
+  }
+
+  extend type Subscription {
+    padsChanged: PadChanges!
+  }
+`;
