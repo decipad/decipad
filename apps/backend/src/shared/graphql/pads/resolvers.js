@@ -57,6 +57,7 @@ const resolvers = {
         userId: user.id,
         type: 'ADMIN',
         givenByUserId: user.id,
+        canComment: true,
       });
 
       return newPad;
@@ -130,13 +131,53 @@ const resolvers = {
   },
 
   Pad: {
-    access: {
-      roles: () => {
-        console.log;
-      },
-      users: () => {
-        console.log;
-      },
+    async access(pad, _, context) {
+      const resource = `/pads/${pad.id}`;
+      const data = await tables();
+      const permissions = (
+        await data.permissions.query({
+          IndexName: 'byResource',
+          KeyConditionExpression: 'resource_uri = :resource_uri',
+          ExpressionAttributeValues: {
+            ':resource_uri': resource,
+          },
+        })
+      ).Items;
+
+      const roles = permissions
+        .filter((p) => p.user_id === 'null')
+        .map((p) => ({
+          role_id: p.role_id,
+          permission: p.type,
+          canComment: p.can_comment,
+        }));
+
+      const users = permissions
+        .filter((p) => p.role_id === 'null')
+        .map((p) => ({
+          user_id: p.user_id,
+          permission: p.type,
+          canComment: p.can_comment,
+        }));
+
+      return {
+        roles,
+        users,
+      };
+    },
+  },
+
+  RoleAccess: {
+    async role({ role_id }) {
+      const data = await tables();
+      return await data.workspaceroles.get({ id: role_id });
+    },
+  },
+
+  UserAccess: {
+    async user({ user_id }) {
+      const data = await tables();
+      return await data.users.get({ id: user_id });
     },
   },
 };

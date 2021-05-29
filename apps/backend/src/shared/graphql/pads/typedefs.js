@@ -7,11 +7,13 @@ module.exports = ({ gql }) => gql`
   type RoleAccess {
     role: Role!
     permission: PermissionType!
+    canComment: Boolean!
   }
 
   type UserAccess {
     user: User!
     permission: PermissionType!
+    canComment: Boolean!
   }
 
   type PadAccess {

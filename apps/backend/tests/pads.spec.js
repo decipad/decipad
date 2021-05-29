@@ -214,7 +214,28 @@ test('pads', () => {
         query: gql`
           query {
             pads(workspaceId: "${workspace.id}", page: { maxItems: 10 }) {
-              items { id name }
+              items {
+                id
+                name
+                access {
+                  roles {
+                    role {
+                      id
+                      name
+                    }
+                    permission
+                    canComment
+                  }
+                  users {
+                    user {
+                      id
+                      name
+                    }
+                    permission
+                    canComment
+                  }
+                }
+              }
               count
               hasNextPage
             }
@@ -224,7 +245,32 @@ test('pads', () => {
     ).data.pads;
 
     expect(pads).toMatchObject({
-      items: [{ name: 'Pad 1 renamed' }],
+      items: [
+        {
+          name: 'Pad 1 renamed',
+          access: {
+            roles: [
+              {
+                role: {
+                  name: 'read-only role',
+                },
+                permission: 'READ',
+                canComment: true,
+              },
+            ],
+            users: [
+              {
+                user: {
+                  id: 'test user id 1',
+                  name: 'Test User',
+                },
+                permission: 'ADMIN',
+                canComment: true,
+              },
+            ],
+          },
+        },
+      ],
       count: 1,
       hasNextPage: false,
     });
@@ -301,7 +347,21 @@ test('pads', () => {
     });
   });
 
-  it.todo('admin user can share with user');
+  it.skip('admin user can share with other user', async () => {
+    const client = withAuth(await auth());
+
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          sharePadWithUser (
+            padId: "${pad.id}"
+            userId: "test user id 2"
+            permissionType: READ
+            canComment: true)
+        }
+      `,
+    });
+  });
 
   it.todo('target user has access to pad');
 
