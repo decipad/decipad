@@ -13,7 +13,7 @@ const paginate = require('../utils/paginate');
 
 const resolvers = {
   Query: {
-    async pads(_, { page }, context) {
+    async pads(_, { page, workspaceId }, context) {
       const user = requireUser(context);
       const data = await tables();
 
@@ -21,9 +21,11 @@ const resolvers = {
         IndexName: 'byUserId',
         KeyConditionExpression:
           'user_id = :user_id and resource_type = :resource_type',
+        FilterExpression: 'parent_resource_uri = :parent_resource_uri',
         ExpressionAttributeValues: {
           ':user_id': user.id,
           ':resource_type': 'pads',
+          ':parent_resource_uri': `/workspaces/${workspaceId}`,
         },
       };
 
@@ -40,7 +42,8 @@ const resolvers = {
 
   Mutation: {
     async createPad(_, { workspaceId, pad }, context) {
-      const user = await check(`/workspaces/${workspaceId}`, context, 'WRITE');
+      const workspaceResource = `/workspaces/${workspaceId}`;
+      const user = await check(workspaceResource, context, 'WRITE');
 
       const newPad = {
         id: nanoid(),
@@ -58,6 +61,7 @@ const resolvers = {
         type: 'ADMIN',
         givenByUserId: user.id,
         canComment: true,
+        parentResourceUri: workspaceResource,
       });
 
       return newPad;
@@ -105,12 +109,19 @@ const resolvers = {
       const resource = `/pads/${padId}`;
       const actorUser = await check(resource, context, 'ADMIN');
 
+      const data = await tables();
+      const pad = await data.pads.get({ id: padId });
+      if (!pad) {
+        throw new UserInputError('no such pad');
+      }
+
       await createResourcePermission({
         roleId,
         givenByUserId: actorUser.id,
         resourceUri: resource,
         type: permissionType,
         canComment,
+        parentResourceUri: `/workspaces/${pad.workspace_id}`,
       });
     },
 
@@ -132,12 +143,19 @@ const resolvers = {
       const resource = `/pads/${padId}`;
       const actorUser = await check(resource, context, 'ADMIN');
 
+      const data = await tables();
+      const pad = await data.pads.get({ id: padId });
+      if (!pad) {
+        throw new UserInputError('no such pad');
+      }
+
       await createResourcePermission({
         userId,
         givenByUserId: actorUser.id,
         resourceUri: resource,
         type: permissionType,
         canComment,
+        parentResourceUri: `/workspaces/${pad.workspace_id}`,
       });
     },
 
@@ -205,6 +223,7 @@ const resolvers = {
         permission: permissionType,
         email,
         can_comment: canComment,
+        parent_resource_uri: `/workspaces/${pad.workspace_id}`,
         expires_at:
           Math.round(Date.now() / 1000) +
           Number(process.env.DECI_INVITE_EXPIRATION_SECONDS || 86400),
@@ -271,7 +290,7 @@ const resolvers = {
           canComment: p.can_comment,
           createdAt: p.created_at,
         }))
-        .sort(by('createdAt'));
+        .sort(by('permission'));
 
       return {
         roles,

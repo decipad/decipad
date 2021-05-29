@@ -25,6 +25,7 @@ module.exports = ({ gql }) => gql`
     id: ID!
     name: String!
     access: PadAccess!
+    workspace: Workspace!
   }
 
   type PagedPadResult {
