@@ -110,7 +110,7 @@ const resolvers = {
 
     async unsharePadWithRole(_, { padId, roleId }, context) {
       const resource = `/pads/${padId}`;
-      const actorUser = await check(resource, context, 'ADMIN');
+      await check(resource, context, 'ADMIN');
 
       const data = await tables();
       await data.permissions.delete({
@@ -137,7 +137,7 @@ const resolvers = {
 
     async unsharePadWithUser(_, { padId, userId }, context) {
       const resource = `/pads/${padId}`;
-      const actorUser = await check(resource, context, 'ADMIN');
+      await check(resource, context, 'ADMIN');
       const data = await tables();
       await data.permissions.delete({
         id: `/users/${userId}/roles/null${resource}`,
@@ -222,20 +222,21 @@ const resolvers = {
 
   Subscription: {
     padsChanged: {
-      async subscribe(_, __, context) {
+      async subscribe(_, { workspaceId }, context) {
         const user = requireUser(context);
         return await pubsub.subscribe({
           subscriptionId: context.subscriptionId,
           connectionId: context.connectionId,
           user,
-          type: 'workspacesChanged',
+          type: 'padsChanged',
+          filter: JSON.stringify({ workspace_id: workspaceId }),
         });
       },
     },
   },
 
   Pad: {
-    async access(pad, _, context) {
+    async access(pad) {
       const resource = `/pads/${pad.id}`;
       const data = await tables();
       const permissions = (

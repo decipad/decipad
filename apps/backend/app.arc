@@ -132,6 +132,7 @@ subscriptions
   connection_id String
   user_id String
   gqltype String
+  filter String
 
 pads
   id *String

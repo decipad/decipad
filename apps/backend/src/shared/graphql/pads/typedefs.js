@@ -78,6 +78,6 @@ module.exports = ({ gql }) => gql`
   }
 
   extend type Subscription {
-    padsChanged: PadChanges!
+    padsChanged(workspaceId: ID!): PadChanges!
   }
 `;
