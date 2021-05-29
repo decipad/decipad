@@ -230,39 +230,75 @@ test('pads', () => {
     });
   });
 
-  it.todo('the target user does not have write access to pad');
-
-  it.todo('the target user cannot share pad');
-
-  it.skip('admin can unshare with role', async () => {
-    const client = withAuth(await auth());
-
-    await client.mutate({
-      mutation: gql`
-        mutation {
-          removeUserFromRole(userId: "test user id 2" roleId: "${role.id}")
-        }
-      `,
-    });
-  });
-
-  it.skip('user no longer has access to pad', async () => {
+  it('the target user does not have write access to pad', async () => {
     const client = withAuth(await auth('test user id 2'));
-
-    const workspaces = (
-      await client.query({
-        query: gql`
-          query {
-            workspaces {
+    await expect(
+      client.mutate({
+        mutation: gql`
+          mutation {
+            updatePad(id: "${pad.id}", pad: { name: "Pad 1 renamed again" }) {
               id
               name
             }
           }
         `,
       })
-    ).data.workspaces;
+    ).rejects.toThrow('Forbidden');
+  });
 
-    expect(workspaces).toMatchObject([]);
+  it('the target user cannot share pad', async () => {
+    const client = withAuth(await auth('test user id 2'));
+    await expect(
+      client.mutate({
+        mutation: gql`
+          mutation {
+            sharePadWithRole (
+              padId: "${pad.id}"
+              roleId: "${role.id}"
+              permissionType: WRITE
+              canComment: true)
+          }
+        `,
+      })
+    ).rejects.toThrow('Forbidden');
+  });
+
+  it('admin can unshare with role', async () => {
+    const client = withAuth(await auth());
+
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          unsharePadWithRole(padId: "${pad.id}" roleId: "${role.id}")
+        }
+      `,
+    });
+  });
+
+  it('waits a bit', async () => await timeout(1000));
+
+  it('target user no longer has access to pad', async () => {
+    const client = withAuth(await auth('test user id 2'));
+
+    const pads = (
+      await client.query({
+        query: gql`
+          query {
+            pads(workspaceId: "${workspace.id}", page: { maxItems: 10 }) {
+              items { id name }
+              count
+              hasNextPage
+            }
+          }
+        `,
+      })
+    ).data.pads;
+
+    expect(pads).toMatchObject({
+      items: [],
+      count: 0,
+      hasNextPage: false,
+    });
   });
 
   it.todo('admin user can share with user');

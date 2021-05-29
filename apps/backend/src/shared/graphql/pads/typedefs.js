@@ -55,6 +55,8 @@ module.exports = ({ gql }) => gql`
       permissionType: PermissionType!
       canComment: Boolean!
     ): Boolean
+
+    unsharePadWithRole(padId: ID!, roleId: ID!): Boolean
   }
 
   extend type Subscription {

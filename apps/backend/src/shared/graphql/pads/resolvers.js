@@ -103,6 +103,16 @@ const resolvers = {
         canComment,
       });
     },
+
+    async unsharePadWithRole(_, { padId, roleId }, context) {
+      const resource = `/pads/${padId}`;
+      const actorUser = await check(resource, context, 'ADMIN');
+
+      const data = await tables();
+      await data.permissions.delete({
+        id: `/users/null/roles/${roleId}${resource}`,
+      });
+    },
   },
 
   Subscription: {
