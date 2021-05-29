@@ -114,6 +114,23 @@ const resolvers = {
         id: `/users/null/roles/${roleId}${resource}`,
       });
     },
+
+    async sharePadWithUser(
+      _,
+      { padId, userId, permissionType, canComment },
+      context
+    ) {
+      const resource = `/pads/${padId}`;
+      const actorUser = await check(resource, context, 'ADMIN');
+
+      await createResourcePermission({
+        userId,
+        givenByUserId: actorUser.id,
+        resourceUri: resource,
+        type: permissionType,
+        canComment,
+      });
+    },
   },
 
   Subscription: {

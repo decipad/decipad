@@ -347,7 +347,7 @@ test('pads', () => {
     });
   });
 
-  it.skip('admin user can share with other user', async () => {
+  it('admin user can share with other user directly', async () => {
     const client = withAuth(await auth());
 
     await client.mutate({
@@ -363,11 +363,89 @@ test('pads', () => {
     });
   });
 
-  it.todo('target user has access to pad');
+  it('target user has access to pad', async () => {
+    const client = withAuth(await auth('test user id 2'));
+
+    const pads = (
+      await client.query({
+        query: gql`
+          query {
+            pads(workspaceId: "${workspace.id}", page: { maxItems: 10 }) {
+              items {
+                id
+                name
+                access {
+                  roles {
+                    role {
+                      id
+                      name
+                    }
+                    permission
+                    canComment
+                  }
+                  users {
+                    user {
+                      id
+                      name
+                    }
+                    permission
+                    canComment
+                  }
+                }
+              }
+              count
+              hasNextPage
+            }
+          }
+        `,
+      })
+    ).data.pads;
+
+    expect(pads).toMatchObject({
+      items: [
+        {
+          name: 'Pad 1 renamed',
+          access: {
+            roles: [],
+            users: [
+              {
+                user: {
+                  id: 'test user id 2',
+                  name: 'Test User 2',
+                },
+                permission: 'READ',
+                canComment: true,
+              },
+              {
+                user: {
+                  id: 'test user id 1',
+                  name: 'Test User',
+                },
+                permission: 'ADMIN',
+                canComment: true,
+              },
+            ],
+          },
+        },
+      ],
+      count: 1,
+      hasNextPage: false,
+    });
+  });
 
   it.todo('admin user can revoke access to pad');
 
   it.todo('target user no longer can access pad');
+
+  it.todo('admin can invite using existing email');
+
+  it.todo('target user has access to pad');
+
+  it.todo('admin can invite unregistered user using email');
+
+  it.todo('unregistered user can accept invite');
+
+  it.todo('new user can access pad');
 
   it.todo('read only user cannot remove pad');
 
