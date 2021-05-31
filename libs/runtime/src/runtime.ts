@@ -1,7 +1,9 @@
 import { Observable, BehaviorSubject } from 'rxjs';
+import { ApolloClient, NormalizedCacheObject } from '@apollo/client';
 import { Workspaces } from './workspaces';
 import { Pads } from './pads';
 import { Sync } from './sync';
+import { createGraphqlClient } from './graphql-client';
 
 interface WorkspacePads {
   pads: Pads;
@@ -36,6 +38,10 @@ class Runtime {
 
   getSessionValue(): Session | null {
     return this.sessionSubject.getValue();
+  }
+
+  graphqlClient(): ApolloClient<NormalizedCacheObject> {
+    return createGraphqlClient({});
   }
 
   stop() {
