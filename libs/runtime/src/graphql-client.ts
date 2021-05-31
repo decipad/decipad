@@ -60,10 +60,7 @@ function createHttpLink(): ApolloLink {
 }
 
 function createWebsocketLink(clientOptions: WsClientOptions): ApolloLink {
-  const client = createClient({
-    ...clientOptions,
-    url: 'ws://localhost:3333/graphql',
-  });
+  const client = createClient(clientOptions);
 
   return new ApolloLink((operation) => {
     return new Observable((observer) => {

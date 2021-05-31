@@ -41,7 +41,9 @@ class Runtime {
   }
 
   graphqlClient(): ApolloClient<NormalizedCacheObject> {
-    return createGraphqlClient({});
+    return createGraphqlClient({
+      url: process.env.NEXT_PUBLIC_DECI_WS_URL || 'ws://localhost:3333/ws',
+    });
   }
 
   stop() {
