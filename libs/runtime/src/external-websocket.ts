@@ -7,20 +7,20 @@ export default function createWebsocketImpl(
   sync: Sync<AnySyncValue>
 ): typeof WebSocket {
   class WebsocketImpl extends EventEmitter implements WebSocket {
-    static CLOSED = WebSocket.CLOSED;
-    static CLOSING = WebSocket.CLOSING;
-    static CONNECTING = WebSocket.CONNECTING;
-    static OPEN = WebSocket.OPEN;
+    static readonly CLOSED = WebSocket.CLOSED;
+    static readonly CLOSING = WebSocket.CLOSING;
+    static readonly CONNECTING = WebSocket.CONNECTING;
+    static readonly OPEN = WebSocket.OPEN;
 
-    CLOSED = WebSocket.CLOSED;
-    CLOSING = WebSocket.CLOSING;
-    CONNECTING = WebSocket.CONNECTING;
-    OPEN = WebSocket.OPEN;
+    readonly CLOSED = WebSocket.CLOSED;
+    readonly CLOSING = WebSocket.CLOSING;
+    readonly CONNECTING = WebSocket.CONNECTING;
+    readonly OPEN = WebSocket.OPEN;
 
-    oncloseCallback: (event: CloseEvent) => any | null;
-    onerrorCallback: (event: Event) => any;
-    onmessageCallback: (event: MessageEvent) => any | null;
-    onopenCallback: (event: Event) => any | null;
+    private oncloseCallback: (event: CloseEvent) => any | null;
+    private onerrorCallback: (event: Event) => any;
+    private onmessageCallback: (event: MessageEvent) => any | null;
+    private onopenCallback: (event: Event) => any | null;
 
     constructor(_url: string, _protocols: string | string[] | undefined) {
       super();
@@ -117,7 +117,7 @@ export default function createWebsocketImpl(
       return this.emit(event.type, event);
     }
 
-    get readyState() {
+    get readyState(): number {
       if (sync.connection) {
         return sync.connection.readyState;
       } else {
@@ -125,64 +125,64 @@ export default function createWebsocketImpl(
       }
     }
 
-    set readyState(_) {
-      throw new Error('bad boy!');
-    }
+    // set readyState(_) {
+    //   throw new Error('bad boy!');
+    // }
 
-    get binaryType() {
+    get binaryType(): BinaryType {
       if (sync.connection) {
         return sync.connection.binaryType;
       }
       throw new Error('do not know');
     }
 
-    set binaryType(_) {
-      throw new Error('bad boy!');
-    }
+    // set binaryType(_) {
+    //   throw new Error('bad boy!');
+    // }
 
-    get bufferedAmount() {
+    get bufferedAmount(): number {
       if (sync.connection) {
         return sync.connection.bufferedAmount;
       }
       throw new Error('do not know');
     }
 
-    set bufferedAmount(_) {
-      throw new Error('bad boy!');
-    }
+    // set bufferedAmount(_) {
+    //   throw new Error('bad boy!');
+    // }
 
-    get extensions() {
+    get extensions(): string {
       if (sync.connection) {
         return sync.connection.extensions;
       }
       throw new Error('do not know');
     }
 
-    set extensions(_) {
-      throw new Error('bad boy!');
-    }
+    // set extensions(_) {
+    //   throw new Error('bad boy!');
+    // }
 
-    get protocol() {
+    get protocol(): string {
       if (sync.connection) {
         return sync.connection.protocol;
       }
       throw new Error('do not know');
     }
 
-    set protocol(_) {
-      throw new Error('bad boy!');
-    }
+    // set protocol(_) {
+    //   throw new Error('bad boy!');
+    // }
 
-    get url() {
+    get url(): string {
       if (sync.connection) {
         return sync.connection.url;
       }
       throw new Error('do not know');
     }
 
-    set url(_) {
-      throw new Error('bad boy!');
-    }
+    // set url(_) {
+    //   throw new Error('bad boy!');
+    // }
   }
 
   return WebsocketImpl;

@@ -39,7 +39,7 @@ class Runtime {
     return this.sessionSubject.getValue();
   }
 
-  websocketImpl(): WebSocket {
+  websocketImpl(): typeof WebSocket {
     return createExternalWebsocketImpl(this.sync);
   }
 
