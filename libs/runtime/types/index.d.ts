@@ -1,6 +1,7 @@
 declare namespace Sync {
   import { List, Doc, Change } from 'automerge';
-  import { Node } from 'slate';
+  import { Node as SlateNode } from 'slate';
+  type Node = SlateNode & { id: string; type: string };
   export { Node, List, Doc, Change };
 }
 
