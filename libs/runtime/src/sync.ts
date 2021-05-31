@@ -10,10 +10,10 @@ export class Sync<T> extends EventEmitter {
   private subscriptionManager = new SyncSubscriptionManager<T>();
   private subscriptionManagerTopicSubscription: Subscription;
   private topics = new Set<string>();
-  public connection: WebSocket | null = null;
   private connecting = false;
   private stopped = false;
   private timeout: ReturnType<typeof setTimeout> | null = null;
+  connection: WebSocket | null = null;
 
   constructor() {
     super();
