@@ -125,20 +125,12 @@ export default function createWebsocketImpl(
       }
     }
 
-    // set readyState(_) {
-    //   throw new Error('bad boy!');
-    // }
-
     get binaryType(): BinaryType {
       if (sync.connection) {
         return sync.connection.binaryType;
       }
       throw new Error('do not know');
     }
-
-    // set binaryType(_) {
-    //   throw new Error('bad boy!');
-    // }
 
     get bufferedAmount(): number {
       if (sync.connection) {
@@ -147,20 +139,12 @@ export default function createWebsocketImpl(
       throw new Error('do not know');
     }
 
-    // set bufferedAmount(_) {
-    //   throw new Error('bad boy!');
-    // }
-
     get extensions(): string {
       if (sync.connection) {
         return sync.connection.extensions;
       }
       throw new Error('do not know');
     }
-
-    // set extensions(_) {
-    //   throw new Error('bad boy!');
-    // }
 
     get protocol(): string {
       if (sync.connection) {
@@ -169,20 +153,12 @@ export default function createWebsocketImpl(
       throw new Error('do not know');
     }
 
-    // set protocol(_) {
-    //   throw new Error('bad boy!');
-    // }
-
     get url(): string {
       if (sync.connection) {
         return sync.connection.url;
       }
       throw new Error('do not know');
     }
-
-    // set url(_) {
-    //   throw new Error('bad boy!');
-    // }
   }
 
   return WebsocketImpl;
