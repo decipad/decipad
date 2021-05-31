@@ -86,6 +86,8 @@ type SyncPadValue = Sync.List<Sync.Node>;
 
 type SyncPadDoc = Sync.Doc<SyncPadValue>;
 
+type AnySyncValue = SyncPadValue | Pad | Workspace | List<Id>;
+
 /* Slate */
 
 declare namespace ExtendedSlate {

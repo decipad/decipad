@@ -1,16 +1,15 @@
 import { Observable, BehaviorSubject } from 'rxjs';
-import { ApolloClient, NormalizedCacheObject } from '@apollo/client';
 import { Workspaces } from './workspaces';
 import { Pads } from './pads';
 import { Sync } from './sync';
-import { createGraphqlClient } from './graphql-client';
+import createExternalWebsocketImpl from './external-websocket';
 
 interface WorkspacePads {
   pads: Pads;
 }
 
 class Runtime {
-  sync = new Sync();
+  sync = new Sync<AnySyncValue>();
   workspaces = new Workspaces(this);
   sessionSubject = new BehaviorSubject<Session | null>(null);
   workspaceById = new Map<Id, WorkspacePads>();
@@ -40,10 +39,8 @@ class Runtime {
     return this.sessionSubject.getValue();
   }
 
-  graphqlClient(): ApolloClient<NormalizedCacheObject> {
-    return createGraphqlClient({
-      url: process.env.NEXT_PUBLIC_DECI_WS_URL || 'ws://localhost:3333/ws',
-    });
+  websocketImpl(): WebSocket {
+    return createExternalWebsocketImpl(this.sync);
   }
 
   stop() {
