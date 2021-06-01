@@ -12,7 +12,7 @@ module.exports = {
     global: {
       branches: 50,
       functions: 87,
-      lines: 88,
+      lines: 87,
       statements: 88,
     },
   },
