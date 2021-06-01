@@ -221,7 +221,6 @@ async function handlePads(event) {
 }
 
 function parsePermissionId(id) {
-  console.log('parsePermissionId', id);
   const parts = id.split('/');
   assert.equal(parts[1], 'users');
   assert.equal(parts[3], 'roles');
