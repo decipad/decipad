@@ -1,13 +1,13 @@
 'use strict';
 
-import { spawn } from 'child_process';
-let child;
+import { spawn, ChildProcess } from 'child_process';
+let child: ChildProcess | undefined;
 let started = false;
-let stoppedResolve;
+let stoppedResolve: (code: number | null) => void;
 
-function start() {
+function start(): Promise<void> {
   return new Promise((resolve, reject) => {
-    if (child) {
+    if (child !== undefined) {
       throw new Error('already started');
     }
 
@@ -22,7 +22,7 @@ function start() {
         console.error('Sandbox terminated with error code ' + code);
         reject(new Error('Sandbox terminated with error code ' + code));
       }
-      child = null;
+      child = undefined;
     });
 
     child.on('error', (err) => {
@@ -32,7 +32,7 @@ function start() {
 
     let output = '';
 
-    child.stdout.on('data', (d) => {
+    child.stdout!.on('data', (d) => {
       if (!started) {
         output += d;
         if (output.indexOf('Sandbox startup scripts ran') >= 0) {
@@ -53,13 +53,13 @@ function start() {
       }
     });
 
-    child.stderr.on('data', (d) => {
+    child.stderr!.on('data', (d) => {
       process.stderr.write(d);
     });
   });
 }
 
-function stop(code) {
+function stop(code: number | undefined) {
   if (!child) {
     throw new Error("hasn't started yet");
   }

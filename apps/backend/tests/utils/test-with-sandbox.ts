@@ -8,9 +8,9 @@ import sandbox from './sandbox';
 // import getPort from 'get-port';
 import dotenv from 'dotenv';
 
-function testWithSandbox(description, fn) {
+function testWithSandbox(description: string, fn: () => void) {
   return describe(description, () => {
-    let beforeWorkingDir;
+    let beforeWorkingDir: string;
 
     beforeAll(() => {
       beforeWorkingDir = process.cwd();
@@ -35,7 +35,7 @@ function testWithSandbox(description, fn) {
     });
 
     afterAll(async () => {
-      await sandbox.stop();
+      await sandbox.stop(undefined);
     });
 
     afterAll(() => {

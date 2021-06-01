@@ -24,7 +24,7 @@ async function auth(userId = 'test user id 1') {
     token,
     secret: process.env.JWT_SECRET,
     signingKey: Buffer.from(
-      process.env.JWT_SIGNING_PRIVATE_KEY,
+      process.env.JWT_SIGNING_PRIVATE_KEY!,
       'base64'
     ).toString(),
   });

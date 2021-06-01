@@ -3,11 +3,13 @@ import {
   createHttpLink,
   InMemoryCache,
   gql,
+  ApolloLink,
+  StoreObject,
 } from '@apollo/client';
 import { setContext } from '@apollo/client/link/context';
 import baseUrl from './base-url';
 
-function withAuth({ token, link }) {
+function withAuth(token: string, link: ApolloLink | undefined): ApolloClient<StoreObject> {
   const authLink = setContext((_, { headers }) => {
     return {
       headers: {

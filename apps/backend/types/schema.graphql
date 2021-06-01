@@ -1,0 +1,194 @@
+type Query {
+  version: String
+  me: User
+  self: User
+  workspaces: [Workspace!]!
+  pads(workspaceId: ID!, page: PageInput!): PagedPadResult!
+  resourceSharedWith(resource: String!): SharedWith!
+  resourcesSharedWithMe(page: PageInput!, resourceType: String!): PagedResult!
+}
+
+type Mutation {
+  doNothing: Boolean
+  createUserViaMagicLink(email: String!): User!
+  resendRegistrationMagicLinkEmail(email: String!): Boolean
+  updateSelf(props: UserInput!): User!
+  pretendUser(userId: ID!): Boolean
+  createRole(role: RoleInput): Role!
+  removeRole(roleId: ID!): Boolean
+  inviteUserToRole(roleId: ID!, userId: ID!, permission: PermissionType!): [RoleInvitation!]!
+  removeUserFromRole(roleId: ID!, userId: ID!): Boolean
+  removeSelfFromRole(roleId: ID!): Boolean
+  createWorkspace(workspace: WorkspaceInput!): Workspace!
+  updateWorkspace(id: ID!, workspace: WorkspaceInput!): Workspace!
+  removeWorkspace(id: ID!): Boolean
+  createPad(workspaceId: ID!, pad: PadInput!): Pad!
+  updatePad(id: ID!, pad: PadInput!): Pad!
+  removePad(id: ID!): Boolean
+  sharePadWithRole(padId: ID!, roleId: ID!, permissionType: PermissionType!, canComment: Boolean!): Boolean
+  unsharePadWithRole(padId: ID!, roleId: ID!): Boolean
+  sharePadWithUser(padId: ID!, userId: ID!, permissionType: PermissionType!, canComment: Boolean!): Boolean
+  unsharePadWithUser(padId: ID!, userId: ID!): Boolean
+  sharePadWithEmail(padId: ID!, email: String, permissionType: PermissionType!, canComment: Boolean!): Boolean
+  shareWithRole(resource: String!, roleId: ID!, permissionType: PermissionType!, canComment: Boolean!): Boolean
+  shareWithUser(resource: String!, userId: ID!, permissionType: PermissionType!, canComment: Boolean!): Boolean
+  inviteToShareWithEmail(resource: String!, email: String!, permissionType: PermissionType!, canComment: Boolean!, resourceName: String!): Boolean
+  unShareWithRole(resource: String!, roleId: ID!): Boolean
+  unShareWithUser(resource: String!, userId: ID!): Boolean
+}
+
+type Subscription {
+  subscribeToNothing: Boolean
+  workspacesChanged: WorkspacesChanges!
+  padsChanged(workspaceId: ID!): PadChanges!
+  hello: String
+}
+
+"""Date custom scalar type"""
+scalar Date
+
+type User {
+  id: ID!
+  name: String
+  email: String
+  image: String
+}
+
+enum PermissionType {
+  READ
+  WRITE
+  ADMIN
+}
+
+type Permission {
+  id: ID!
+  resource: String!
+  user: User!
+  type: PermissionType!
+  givenBy: User!
+  canComment: Boolean!
+}
+
+input PageInput {
+  cursor: String
+  maxItems: Int!
+}
+
+type PagedResult {
+  items: [Pageable!]!
+  count: Int!
+  hasNextPage: Boolean!
+  cursor: String
+}
+
+union Pageable = SharedResource
+
+input UserInput {
+  name: String
+}
+
+input RoleInput {
+  name: String!
+  workspaceId: ID!
+}
+
+type Role {
+  id: ID!
+  name: String!
+  workspace: Workspace!
+  users: [User!]!
+}
+
+type RoleInvitation {
+  id: ID!
+  role: Role!
+  user: User!
+  expires_at: Date
+}
+
+input WorkspaceInput {
+  name: String!
+}
+
+type Workspace {
+  id: ID!
+  name: String!
+  roles: [Role!]!
+}
+
+type WorkspacesChanges {
+  added: [Workspace!]!
+  removed: [ID!]!
+  updated: [Workspace!]!
+}
+
+input PadInput {
+  name: String
+  tags: [String!]
+}
+
+type RoleAccess {
+  role: Role!
+  permission: PermissionType!
+  canComment: Boolean!
+}
+
+type UserAccess {
+  user: User!
+  permission: PermissionType!
+  canComment: Boolean!
+}
+
+type PadAccess {
+  roles: [RoleAccess!]!
+  users: [UserAccess!]!
+}
+
+type Pad {
+  id: ID!
+  name: String!
+  access: PadAccess!
+  workspace: Workspace!
+}
+
+type PagedPadResult {
+  items: [Pad!]!
+  count: Int!
+  hasNextPage: Boolean!
+  cursor: String
+}
+
+type PadChanges {
+  added: [Pad!]!
+  removed: [ID!]!
+  updated: [Pad!]!
+}
+
+type SharedResource {
+  resource: String!
+  permission: PermissionType!
+  canComment: Boolean
+}
+
+type ShareInvitation {
+  email: String
+}
+
+type SharedWithUser {
+  user: User!
+  permissionType: PermissionType!
+  canComment: Boolean!
+}
+
+type SharedWithRole {
+  role: Role!
+  permissionType: PermissionType!
+  canComment: Boolean!
+}
+
+type SharedWith {
+  users: [SharedWithUser!]!
+  roles: [SharedWithRole!]!
+  pendingInvitations: [ShareInvitation!]!
+}
+

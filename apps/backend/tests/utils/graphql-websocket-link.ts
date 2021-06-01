@@ -1,8 +1,8 @@
-import { ApolloLink, Observable } from '@apollo/client/core';
+import { ApolloLink, Observable, FetchResult } from '@apollo/client/core';
 import { print } from 'graphql';
 import { createClient } from 'graphql-ws';
 
-function createLink(webSocketImpl, keepAlive = 0) {
+function createLink(webSocketImpl: typeof WebSocket, keepAlive = 0) {
   const client = createClient({
     url: 'ws://localhost:3333/graphql',
     webSocketImpl,
@@ -14,7 +14,7 @@ function createLink(webSocketImpl, keepAlive = 0) {
       client.subscribe(
         { ...operation, query: print(operation.query) },
         {
-          next(payload) {
+          next(payload: FetchResult<{ [key: string]: any; }, Record<string, any>, Record<string, any>>) {
             observer.next(payload);
           },
           complete() {

@@ -1,6 +1,6 @@
 import baseUrl from './base-url';
 
-async function call(url, options) {
+async function call(url: string, options: Record<string, any> = {}) {
   if (!url.startsWith('http')) {
     url = baseUrl() + url;
   }
@@ -19,8 +19,8 @@ async function call(url, options) {
 
 export default call;
 
-function withAuth({ token }) {
-  return (url, options = {}) => {
+function withAuth(token: string) {
+  return (url: string, options: Record<string, any> = {}) => {
     let headers = options.headers;
     if (!headers) {
       options.headers = headers = {};
