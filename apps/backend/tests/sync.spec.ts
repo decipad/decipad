@@ -8,8 +8,8 @@ import auth from './utils/auth';
 import Automerge from 'automerge';
 import { encode } from '../src/shared/resource';
 
-test('sync docs', () => {
-  let call;
+test('sync docs', async () => {
+  let call = withAuth((await auth()).token);
   let pad = {
     value: {
       id: 'padid1',
@@ -19,10 +19,6 @@ test('sync docs', () => {
     },
   };
   let doc = Automerge.from(pad, 'agent id 1');
-
-  beforeAll(async () => {
-    call = withAuth(await auth());
-  });
 
   it('PUT /api/syncdoc/:id', () => {
     return call(`/api/syncdoc/${encode('/pads/padid')}`, {

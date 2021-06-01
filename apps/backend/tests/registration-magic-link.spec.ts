@@ -8,10 +8,16 @@ import test from './utils/test-with-sandbox';
 import { withAuth, withoutAuth, gql } from './utils/call-graphql';
 import { timeout } from './utils/timeout';
 
+type UserKeyValidation = {
+  id: string
+  userkey_id: string
+  expires_at: number
+};
+
 test('registration via magic link', () => {
-  let user;
-  let userKeyValidation;
-  let token;
+  let user: User;
+  let userKeyValidation: UserKeyValidation;
+  let token: string;
 
   it('registers', async () => {
     const client = withoutAuth();
@@ -55,7 +61,7 @@ test('registration via magic link', () => {
           ':userkey_id': userKey.id,
         },
       })
-    ).Items;
+    ).Items as UserKeyValidation[];
 
     expect(userKeyValidations).toHaveLength(1);
     userKeyValidation = userKeyValidations[0];
@@ -77,7 +83,7 @@ test('registration via magic link', () => {
     const resp = await fetch(link);
     const cookie = resp.headers.get('set-cookie');
     expect(cookie).toMatch('next-auth.session-token=');
-    token = parseCookie(cookie).value;
+    token = parseCookie(cookie!).value;
   });
 
   it('no longer can ask to resend link', async () => {

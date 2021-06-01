@@ -9,14 +9,13 @@ import { withAuth, gql } from './utils/call-graphql';
 import auth from './utils/auth';
 import createWebsocketLink from './utils/graphql-websocket-link';
 import createDeciWebsocket from './utils/websocket';
+import { ObservableSubscription } from '@apollo/client';
 
 test('pad changes', () => {
   let workspace: Workspace;
-  const subscriptions = [];
-  let pads = [];
-  let inviteepads = [];
-  let role;
-  let invites;
+  const subscriptions: ObservableSubscription[] = [];
+  let pads: Pad[] = [];
+  let inviteepads: Pad[] = [];
 
   beforeAll(async () => {
     const client = withAuth(await auth());
@@ -198,13 +197,13 @@ test('pad changes', () => {
   });
 });
 
-async function createClient(userId) {
+async function createClient(userId: string) {
   const { token } = await auth(userId);
-  const link = createWebsocketLink(createDeciWebsocket({ token }), 15000);
+  const link = createWebsocketLink(createDeciWebsocket(token), 15000);
   return withAuth({ token, link });
 }
 
-async function subscribe(userId, workspaceId, pads, subscriptions) {
+async function subscribe(userId: string, workspaceId: string, pads: Pad[], subscriptions: ObservableSubscription[]) {
   const client = await createClient(userId);
   const sub = client.subscribe({
     query: gql`

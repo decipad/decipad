@@ -1,33 +1,50 @@
-const { parse: parseCookie } = require('simple-cookie');
-const tables = require('./tables');
-const jwtConf = require('./auth-flow/jwt');
+import { parse as parseCookie } from 'simple-cookie';
+import { HttpRequest } from '@architect/functions';
+import NextAuthJWT from 'next-auth/jwt';
+import tables from './tables';
+import jwtConf from './auth-flow/jwt';
+
+type AuthResult = {
+  user: User | null
+  token: string | null
+  secret: string | null
+  gotFromSecProtocolHeader: boolean
+};
+
+type SessionTokenResult = {
+  token: string | null
+  gotFromSecProtocolHeader: boolean
+};
+
+type Request = HttpRequest & {
+  cookies: string[] | undefined
+};
+
+type ParsedCookies = Record<string, string>;
 
 const TOKEN_COOKIE_NAMES = [
   'next-auth.session-token',
   '__Secure-next-auth.session-token',
 ];
 
-async function auth(event, { NextAuthJWT }) {
-  if (typeof NextAuthJWT.encode !== 'function') {
-    NextAuthJWT = NextAuthJWT.default;
-  }
-
+async function auth(event: Request): Promise<AuthResult> {
   const { token, gotFromSecProtocolHeader } = getSessionToken(event);
-  let user = null;
-  let secret = null;
+  let user: User | null = null;
+  let secret: string | null = null;
   if (token) {
     const { decode: decodeJWT } = NextAuthJWT;
     try {
       const decoded = await decodeJWT({
-        ...jwtConf({ NextAuthJWT }),
+        ...jwtConf,
         token,
       });
 
       if (decoded.accessToken) {
-        user = await findUserByAccessToken(decoded.accessToken);
-        if (user) {
-          secret = user.secret;
-          delete user.secret;
+        const userWithSecret = await findUserByAccessToken(decoded.accessToken as string);
+        if (userWithSecret) {
+          const { secret: _secret, ...userWithoutSecret } = userWithSecret;
+          secret = _secret;
+          user = userWithoutSecret;
         }
       }
     } catch (err) {
@@ -39,7 +56,8 @@ async function auth(event, { NextAuthJWT }) {
   return { user, token, secret, gotFromSecProtocolHeader };
 }
 
-function getSessionToken(event) {
+
+function getSessionToken(event: Request): SessionTokenResult {
   let gotFromSecProtocolHeader = false;
   const cookies = parseCookies(event.headers.Cookie || event.cookies);
   let token =
@@ -61,18 +79,18 @@ function getSessionToken(event) {
   return { token, gotFromSecProtocolHeader };
 }
 
-function parseCookies(cookies = []) {
+function parseCookies(cookies: string[] | string = []): ParsedCookies {
   if (!Array.isArray(cookies)) {
     cookies = [cookies];
   }
-  return cookies.reduce((cookies, cookie) => {
-    const { name, value } = parseCookie(cookie);
+  return cookies.reduce((cookies: ParsedCookies, cookie: string) => {
+    const { name, value } = parseCookie(cookie) as { name: string, value: string };
     cookies[name] = value;
     return cookies;
-  }, {});
+  }, {} as ParsedCookies);
 }
 
-async function findUserByAccessToken(accessToken) {
+async function findUserByAccessToken(accessToken: string): Promise<UserWithSecret | undefined> {
   const data = await tables();
 
   const foundUsers = await data.users.query({
@@ -86,4 +104,4 @@ async function findUserByAccessToken(accessToken) {
   return foundUsers.Items[0];
 }
 
-module.exports = auth;
+export default auth;

@@ -9,8 +9,8 @@ import { timeout } from './utils/timeout';
 import createResourcePermission from '../src/shared/resource-permissions/create';
 
 test('share with role', () => {
-  let workspace;
-  let role;
+  let workspace: Workspace;
+  let role: Role;
 
   beforeAll(async () => {
     // create a permission to a resource to share

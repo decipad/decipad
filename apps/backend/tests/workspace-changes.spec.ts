@@ -3,6 +3,7 @@
 /* eslint-env jest */
 
 import waitForExpect from 'wait-for-expect';
+import { ObservableSubscription } from '@apollo/client';
 import test from './utils/test-with-sandbox';
 import { timeout } from './utils/timeout';
 import { withAuth, gql } from './utils/call-graphql';
@@ -12,11 +13,11 @@ import createWebsocketLink from './utils/graphql-websocket-link';
 import createDeciWebsocket from './utils/websocket';
 
 test('workspaces changes', () => {
-  const subscriptions = [];
-  let workspaces = [];
-  let inviteeWorkspaces = [];
-  let role;
-  let invites;
+  const subscriptions: ObservableSubscription[] = [];
+  let workspaces: Workspace[] = [];
+  let inviteeWorkspaces: Workspace[] = [];
+  let role: Role;
+  let invites: RoleInvitation[];
 
   afterAll(() => {
     for (const sub of subscriptions) {
@@ -149,7 +150,7 @@ test('workspaces changes', () => {
   it('allows receiving user to accept invitation for role', async () => {
     const invitesForUrl = invites.map((i) => i.id).join(',');
     const inviteAcceptLink = `http://localhost:3333/api/invites/${invitesForUrl}/accept`;
-    const call = callSimpleWithAuth(await auth('test user id 2'));
+    const call = callSimpleWithAuth((await auth('test user id 2')).token);
     await call(inviteAcceptLink);
 
     await waitForExpect(() => {
@@ -200,13 +201,13 @@ test('workspaces changes', () => {
   });
 });
 
-async function createClient(userId) {
+async function createClient(userId: string) {
   const { token } = await auth(userId);
-  const link = createWebsocketLink(createDeciWebsocket({ token }), 15000);
+  const link = createWebsocketLink(createDeciWebsocket(token), 15000);
   return withAuth({ token, link });
 }
 
-async function subscribe(userId, workspaces, subscriptions) {
+async function subscribe(userId: string, workspaces: Workspace[], subscriptions: ObservableSubscription[]) {
   const client = await createClient(userId);
   const sub = client.subscribe({
     query: gql`
@@ -244,7 +245,7 @@ async function subscribe(userId, workspaces, subscriptions) {
 
         if (changes.updated) {
           for (const w of changes.updated) {
-            const index = workspaces.findIndex((w2) => w2.id === w.id);
+            const index = workspaces.findIndex((w2: Workspace) => w2.id === w.id);
             expect(index).toBeGreaterThan(-1);
             workspaces[index] = Object.assign(workspaces[index], w);
           }

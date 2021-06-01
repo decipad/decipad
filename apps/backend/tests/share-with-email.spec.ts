@@ -10,7 +10,7 @@ import auth from './utils/auth';
 import createResourcePermission from '../src/shared/resource-permissions/create';
 
 test('share with email', () => {
-  let targetUserId;
+  let targetUserId: string;
 
   beforeAll(async () => {
     // create a permission to a resource to share
@@ -162,7 +162,7 @@ test('share with email', () => {
     const invite = invites[0];
     const inviteAcceptLink = `http://localhost:3333/api/invites/${invite.id}/accept`;
 
-    const call = callWithAuth(await auth(targetUserId));
+    const call = callWithAuth((await auth(targetUserId)).token);
     await call(inviteAcceptLink);
   });
 

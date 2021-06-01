@@ -9,7 +9,14 @@ import {
 import { setContext } from '@apollo/client/link/context';
 import baseUrl from './base-url';
 
-function withAuth(token: string, link: ApolloLink | undefined): ApolloClient<StoreObject> {
+interface WithAuthArgs {
+  token: string
+  link?: ApolloLink
+}
+
+function withAuth(args: WithAuthArgs): ApolloClient<StoreObject> {
+  const { token, link: _link } = args;
+  let link = _link;
   const authLink = setContext((_, { headers }) => {
     return {
       headers: {

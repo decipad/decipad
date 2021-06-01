@@ -8,14 +8,13 @@ import { withAuth, withoutAuth, gql } from './utils/call-graphql';
 import { withAuth as callWithAuth } from './utils/call-simple';
 import auth from './utils/auth';
 import { timeout } from './utils/timeout';
-import by from './utils/by';
 
 test('pads', () => {
-  let workspace;
-  let role;
-  let invitations;
-  let pad;
-  let targetUserId;
+  let workspace: Workspace;
+  let role: Role;
+  let invitations: RoleInvitation[];
+  let pad: Pad;
+  let targetUserId: string;
 
   beforeAll(async () => {
     const client = withAuth(await auth());
@@ -90,7 +89,7 @@ test('pads', () => {
   });
 
   beforeAll(async () => {
-    const call = callWithAuth(await auth('test user id 2'));
+    const call = callWithAuth((await auth('test user id 2')).token);
     const invitationIds = invitations.map((i) => i.id).join(',');
     const link = `http://localhost:3333/api/invites/${invitationIds}/accept`;
     await call(link);
@@ -620,7 +619,7 @@ test('pads', () => {
     const invite = invites[0];
     const inviteAcceptLink = `http://localhost:3333/api/invites/${invite.id}/accept`;
 
-    const call = callWithAuth(await auth(targetUserId));
+    const call = callWithAuth((await auth(targetUserId)).token);
     await call(inviteAcceptLink);
   });
 

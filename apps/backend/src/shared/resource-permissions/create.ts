@@ -1,16 +1,33 @@
-const tables = require('../tables');
+import tables from '../tables';
 
-async function create({
-  userId = null,
-  roleId = null,
-  givenByUserId,
-  resourceType,
-  resourceId,
-  resourceUri,
-  type,
-  parentResourceUri = null,
-  canComment = false,
-}) {
+interface ResourceCreateArgs {
+  userId?: string
+  roleId?: string
+  givenByUserId: string,
+  resourceType: string,
+  resourceId: string,
+  resourceUri?: string,
+  type: string,
+  parentResourceUri?: string,
+  canComment?: boolean
+}
+
+async function create(args: ResourceCreateArgs) {
+  const {
+    userId = null,
+    roleId = null,
+    givenByUserId,
+    resourceType: _resourceType,
+    resourceId: _resourceId,
+    resourceUri,
+    type,
+    parentResourceUri = null,
+    canComment = false,
+  } = args;
+
+  let resourceType = _resourceType;
+  let resourceId = _resourceId;
+
   const data = await tables();
 
   const resource = resourceUri
@@ -39,4 +56,4 @@ async function create({
   await data.permissions.put(newRolePermission);
 }
 
-module.exports = create;
+export default create;

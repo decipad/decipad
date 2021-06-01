@@ -16,7 +16,7 @@ test('sign-in via magic link', () => {
   it('requests sign-in email', async () => {
     const csrfTokenResp = await call('http://localhost:3333/api/auth/csrf');
     const cookies = csrfTokenResp.headers.get('set-cookie');
-    const parsedCookie = parseCookies(cookies);
+    const parsedCookie = parseCookies(cookies!);
     expect(parsedCookie.name).toBe('next-auth.csrf-token');
     const csrfToken = decodeURIComponent(parsedCookie.value);
     const csrfTokenFirstPart = csrfToken.split('|')[0];

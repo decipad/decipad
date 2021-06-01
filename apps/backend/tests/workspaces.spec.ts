@@ -8,9 +8,9 @@ import { withAuth as callWithAuth } from './utils/call-simple';
 import auth from './utils/auth';
 
 test('workspaces', () => {
-  let workspace;
-  let role;
-  let invitations;
+  let workspace: Workspace;
+  let role: Role;
+  let invitations: RoleInvitation[];
 
   it('cannot create if not authenticated', async () => {
     const client = withoutAuth();
@@ -156,7 +156,7 @@ test('workspaces', () => {
   });
 
   it('non-target user cannot accept invitation', async () => {
-    const call = callWithAuth(await auth());
+    const call = callWithAuth((await auth()).token);
     const invitationIds = invitations.map((i) => i.id).join(',');
     const link = `http://localhost:3333/api/invites/${invitationIds}/accept`;
 
@@ -164,7 +164,7 @@ test('workspaces', () => {
   });
 
   it('target user can accept invitation', async () => {
-    const call = callWithAuth(await auth('test user id 2'));
+    const call = callWithAuth((await auth('test user id 2')).token);
     const invitationIds = invitations.map((i) => i.id).join(',');
     const link = `http://localhost:3333/api/invites/${invitationIds}/accept`;
 
@@ -312,7 +312,7 @@ test('workspaces', () => {
   });
 
   it('target user can accept the invitation again', async () => {
-    const call = callWithAuth(await auth('test user id 2'));
+    const call = callWithAuth((await auth('test user id 2')).token);
     const invitationIds = invitations.map((i) => i.id).join(',');
     const link = `http://localhost:3333/api/invites/${invitationIds}/accept`;
 

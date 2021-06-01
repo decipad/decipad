@@ -37,8 +37,8 @@ test('graphql subscriptions', () => {
   }, 15000);
 });
 
-async function createClient(userId: string | undefined = undefined) {
+async function createClient(userId: string | undefined = undefined): Promise<ApolloClient<StoreObject>> {
   const { token } = await auth(userId);
   const link = createWebsocketLink(createDeciWebsocket(token));
-  return withAuth(token, link);
+  return withAuth({ token, link });
 }
