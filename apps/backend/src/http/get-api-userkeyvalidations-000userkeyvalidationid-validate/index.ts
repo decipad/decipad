@@ -1,11 +1,9 @@
-const assert = require('assert');
-const tables = require('@architect/shared/tables');
-const handle = require('@architect/shared/handle');
-let NextAuthJWT = require('next-auth/jwt');
-if (typeof NextAuthJWT.encode !== 'function') {
-  NextAuthJWT = NextAuthJWT.default;
-}
-const jwtConf = require('@architect/shared/auth-flow/jwt')({ NextAuthJWT });
+import assert from 'assert';
+import { HttpRequest, HttpResponse } from '@architect/functions';
+import tables from '@architect/shared/tables';
+import handle from '@architect/shared/handle';
+import jwtConf from '@architect/shared/auth-flow/jwt';
+import NextAuthJWT from 'next-auth/jwt';
 
 const isSecureCookie =
   process.env.NEXTAUTH_URL && process.env.NEXTAUTH_URL.startsWith('https:');
@@ -13,7 +11,7 @@ const tokenCookieName = isSecureCookie
   ? '__Secure-next-auth.session-token'
   : 'next-auth.session-token';
 
-exports.handler = handle(async (event) => {
+export const handler = handle(async (event: HttpRequest): Promise<HttpResponse> => {
   const data = await tables();
 
   const validation = await data.userkeyvalidations.get({
