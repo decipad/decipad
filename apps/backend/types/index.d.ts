@@ -61,3 +61,9 @@ type VerificationRequest = {
   baseUrl: string
   expires: number
 };
+
+type Changes<T> = {
+  added: Array<T>
+  updated: Array<T>
+  removed: string[]
+}

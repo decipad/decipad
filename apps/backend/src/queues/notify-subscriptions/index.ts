@@ -1,13 +1,19 @@
-'use strict';
-const arc = require('@architect/functions');
-const tables = require('@architect/shared/tables');
-const handle = require('@architect/shared/queues/handler');
+import arc from '@architect/functions';
+import tables from '@architect/shared/tables';
+import handle from '@architect/shared/queues/handler';
+
+type NotifySubscriptionsArgs = {
+  userIds: string[],
+  type: string,
+  changes: Changes<any>
+};
 
 const inTesting = !!process.env.JEST_WORKER_ID;
 
-exports.handler = handle(notifySubscriptions);
+export const handler = handle(notifySubscriptions);
 
-async function notifySubscriptions({ userIds, type, changes }) {
+async function notifySubscriptions(args: NotifySubscriptionsArgs) {
+  const { userIds, type, changes } = args;
   const data = await tables();
 
   for (const userId of userIds) {
@@ -28,17 +34,18 @@ async function notifySubscriptions({ userIds, type, changes }) {
 
     for (const sub of subscriptions) {
       const filter = sub.filter && JSON.parse(sub.filter);
+      let sendChanges = changes;
       if (filter) {
-        changes = applyFilter(changes, filter);
+        sendChanges = applyFilter(sendChanges, filter);
       }
 
-      if (emptyChanges(changes)) {
+      if (emptyChanges(sendChanges)) {
         continue;
       }
 
       const payload = {
         data: {
-          [sub.gqltype]: changes,
+          [sub.gqltype]: sendChanges,
         },
       };
       await arc.ws.send({
@@ -46,7 +53,7 @@ async function notifySubscriptions({ userIds, type, changes }) {
         payload: { id: sub.id, type: 'next', payload },
       });
 
-      if (process.env !== 'production' && !inTesting) {
+      if (process.env.NODE_ENV !== 'production' && !inTesting) {
         await arc.ws.send({
           id: sub.connection_id,
           payload: { id: sub.id, type: 'data', payload },
@@ -56,7 +63,7 @@ async function notifySubscriptions({ userIds, type, changes }) {
   }
 }
 
-function applyFilter(changes, filterObject) {
+function applyFilter(changes: Changes<any>, filterObject: Record<string, any>): Changes<any> {
   const filter = passesFilter(filterObject);
   return {
     added: changes.added.filter(filter),
@@ -65,8 +72,8 @@ function applyFilter(changes, filterObject) {
   };
 }
 
-function passesFilter(filterObject) {
-  return (o) => {
+function passesFilter(filterObject: Record<string, any>) {
+  return (o: any): boolean => {
     for (const [key, value] of Object.entries(filterObject)) {
       if (o[key] !== value) {
         return false;
@@ -76,7 +83,7 @@ function passesFilter(filterObject) {
   };
 }
 
-function emptyChanges(changes) {
+function emptyChanges(changes: Changes<any>) {
   return (
     changes.added.length === 0 &&
     changes.updated.length === 0 &&
