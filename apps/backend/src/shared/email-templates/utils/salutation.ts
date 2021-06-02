@@ -1,6 +1,4 @@
-'use strict';
-
-module.exports = function salutation(user) {
+export default function salutation(user: User) {
   if (!user.name) {
     return 'Hi,';
   }

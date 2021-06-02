@@ -1,4 +1,4 @@
-module.exports = ({ url }) => ({
+export default ({ url }: Record<string, any>) => ({
   subject: `Deci: Sign in`,
   body: `Hello,
 

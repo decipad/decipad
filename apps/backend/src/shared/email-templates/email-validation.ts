@@ -1,4 +1,4 @@
-module.exports = ({ name, validationLink }) => ({
+export default ({ name, validationLink }: Record<string, any>) => ({
   subject: `Validate your e-mail address`,
   body: `${name ? `Dear ${name}` : 'Hi'},
 

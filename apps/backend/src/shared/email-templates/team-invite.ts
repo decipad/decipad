@@ -1,4 +1,4 @@
-module.exports = ({ from, to, team, inviteAcceptLink }) => ({
+export default ({ from, to, team, inviteAcceptLink }: Record<string, any>) => ({
   subject: `${from.name} invites you to team ${team.name}`,
   body: `Dear ${to.name},
 

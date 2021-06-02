@@ -1,6 +1,6 @@
-const salutation = require('./utils/salutation');
+import salutation from './utils/salutation';
 
-module.exports = ({ from, to, resource, resourceName, inviteAcceptLink }) => ({
+export default ({ from, to, resource, resourceName, inviteAcceptLink }: Record<string, any>) => ({
   subject: `${from.name} invites you to a ${resource.type}`,
   body: `${salutation(to)},
 

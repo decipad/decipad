@@ -68,9 +68,14 @@ type Changes<T> = {
   removed: string[]
 };
 
+type Resource = {
+  type: string
+  id: string
+};
+
 type TableRecordIdentifier = {
   id: string
-}
+};
 
 type TableRecordDelete = {
   table: string

@@ -1,6 +1,6 @@
-const salutation = require('./utils/salutation');
+import salutation from './utils/salutation';
 
-module.exports = ({ from, to, workspace, inviteAcceptLink }) => ({
+export default ({ from, to, workspace, inviteAcceptLink }: Record<string, any>) => ({
   subject: `${from.name} invites you to workspace "${workspace.name}"`,
   body: `${salutation(to)},
 
