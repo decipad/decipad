@@ -1,12 +1,15 @@
 'use strict';
+import { NextApiRequest, NextApiResponse, NextApiHandler } from 'next';
+import { HttpRequest, HttpResponse } from '@architect/functions';
+import { parse as parseCookie } from 'simple-cookie';
+import { parse as qsParse, ParsedUrlQuery } from 'querystring';
 
-const { parse: parseCookie } = require('simple-cookie');
-const { parse: qsParse } = require('querystring');
-
-function adaptReqRes(handle) {
-  return async function respondWithAuth(req) {
+export default function adaptReqRes(handle: NextApiHandler) {
+  return async function respondWithAuth(req: HttpRequest): Promise<HttpResponse> {
     return new Promise((resolve) => {
+      // @ts-ignore-error architect type defs are innacurate
       const { method, path } = req.requestContext.http;
+      // @ts-ignore-error architect type defs are innacurate
       const url = req.rawPath;
       const pathParts = path.split('/');
       let action = pathParts[pathParts.length - 1];
@@ -39,6 +42,7 @@ function adaptReqRes(handle) {
       }
 
       const newReq = {
+        // @ts-ignore-error architect type defs are innacurate
         cookies: parseCookies(req.cookies),
         body,
         method,
@@ -47,18 +51,18 @@ function adaptReqRes(handle) {
       };
 
       let statusCode = 200;
-      const headers = {};
+      const headers: Record<string, string> = {};
       const newRes = {
-        end: (buf) => {
+        end: (buf: string | Buffer) => {
           reply(buf);
         },
-        json: (json) => {
+        json: (json: Record<string, any>) => {
           reply(json);
         },
-        send: (buf) => {
+        send: (buf: string | Buffer) => {
           reply(buf);
         },
-        setHeader: (key, value) => {
+        setHeader: (key: string, value: string | string[]) => {
           if (Array.isArray(value)) {
             for (const val of value) {
               newRes.setHeader(key, val);
@@ -73,22 +77,22 @@ function adaptReqRes(handle) {
             headers[key] = value;
           }
         },
-        getHeader: (key) => {
+        getHeader: (key: string) => {
           return headers[key.toLowerCase()];
         },
-        status: (code) => {
+        status: (code: number) => {
           statusCode = code;
           return newRes;
         },
-        redirect: (url) => {
+        redirect: (url: string) => {
           headers['Location'] = url;
           statusCode = 302;
           reply();
         },
       };
-      handle(newReq, newRes);
+      handle(newReq as unknown as NextApiRequest, newRes as NextApiResponse);
 
-      function reply(body) {
+      function reply(body: string | Record<string, any> | undefined = undefined) {
         if (typeof body === 'object') {
           body = JSON.stringify(body);
           if (!headers['content-type']) {
@@ -107,20 +111,18 @@ function adaptReqRes(handle) {
   };
 }
 
-function parseCookies(cookies = []) {
-  return cookies.reduce((cookies, cookie) => {
-    const { name, value } = parseCookie(cookie);
+function parseCookies(cookies: string[] = []): Record<string, string> {
+  return cookies.reduce((cookies: Record<string, string>, cookie) => {
+    const { name, value } = parseCookie(cookie) as { name: string, value: string };
     cookies[name] = decodeURIComponent(value);
     return cookies;
   }, {});
 }
 
-function base64Decode(str) {
+function base64Decode(str: string): string {
   return Buffer.from(str, 'base64').toString();
 }
 
-function urlDecode(str) {
+function urlDecode(str: string): ParsedUrlQuery {
   return qsParse(str);
 }
-
-module.exports = adaptReqRes;

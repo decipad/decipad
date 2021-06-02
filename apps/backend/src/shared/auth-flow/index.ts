@@ -1,63 +1,55 @@
-'use strict';
+import { HttpHandler } from '@architect/functions';
+import tables from '../tables';
+import { Github, Email } from './providers';
+import { nanoid } from 'nanoid';
+import NextAuth, { TokenSet, User as NAUser } from 'next-auth';
+import adaptReqRes from './adapt-req-res';
+import createDbAdapter from './db-adapter';
+import jwt from './jwt';
 
-const tables = require('../tables');
-const { GitHub, Email } = require('./providers');
-const { nanoid } = require('nanoid');
-const adaptReqRes = require('./adapt-req-res');
-const createDbAdapter = require('./db-adapter');
-const jwt = require('./jwt');
-
-module.exports = function createAuthHandler({ NextAuth, NextAuthJWT }) {
-  if (typeof NextAuthJWT.encode !== 'function') {
-    NextAuthJWT = NextAuthJWT.default;
-  }
-
-  if (typeof NextAuth !== 'function') {
-    NextAuth = NextAuth.default;
-  }
-
+export default function createAuthHandler(): HttpHandler {
   const providers = [
-    GitHub({
+    Github({
       clientId: process.env.GITHUB_CLIENT_ID,
       clientSecret: process.env.GITHUB_CLIENT_SECRET,
     }),
     Email(),
   ];
 
-  const callbacks = {};
+  const callbacks = {
+    async signIn(user: NAUser, account: any, metadata: any): Promise<boolean> {
+      if (account.provider === 'github' && metadata && metadata.id) {
+        return await signInGithub(user, account, metadata);
+      } else if (account.type === 'email') {
+        return await signInEmail(user, account, metadata);
+      }
+      return false;
+    },
 
-  callbacks.signIn = async function signIn(user, account, metadata) {
-    if (account.provider === 'github' && metadata && metadata.id) {
-      return await signInGithub(user, account, metadata);
-    } else if (account.type === 'email') {
-      return await signInEmail(user, account, metadata);
+    async jwt(token: TokenSet, user: UserWithSecret): Promise<TokenSet> {
+      if (user) {
+        token.accessToken = user.secret;
+      }
+
+      return token;
+    },
+
+    async session(session: Record<string, any>, token: TokenSet): Promise<Record<string, any>> {
+      session.accessToken = token.accessToken;
+      const user = await findUserByAccessToken(token.accessToken);
+
+      if (user) {
+        Object.assign(session.user, {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          image: user.image,
+        });
+      }
+
+      return session;
     }
-    return false;
-  };
-
-  callbacks.jwt = async function jwt(token, user) {
-    if (user) {
-      token = { accessToken: user.secret };
-    }
-
-    return token;
-  };
-
-  callbacks.session = async function session(session, token) {
-    session.accessToken = token.accessToken;
-    const user = await findUserByAccessToken(token.accessToken);
-
-    if (user) {
-      Object.assign(session.user, {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        image: user.image,
-      });
-    }
-
-    return session;
-  };
+  }
 
   const options = {
     session: {
@@ -66,16 +58,15 @@ module.exports = function createAuthHandler({ NextAuth, NextAuthJWT }) {
     },
     providers,
     callbacks,
-    jwt: jwt({ NextAuthJWT }),
+    jwt,
     adapter: createDbAdapter(),
   };
 
-  const nextAuth = NextAuth(options);
-
-  return adaptReqRes(nextAuth);
+  // @ts-expect-error Because next-auth types are apparently mistaken
+  return adaptReqRes(NextAuth(options));
 };
 
-async function signInGithub(user, account, metadata) {
+async function signInGithub(user: NAUser, account: any, metadata: any) {
   const githubUser = {
     id: metadata.id,
     login: metadata.login,
@@ -132,7 +123,7 @@ async function signInGithub(user, account, metadata) {
   return true;
 }
 
-async function signInEmail(user, account, metadata) {
+async function signInEmail(user: NAUser, _account: any, metadata: any) {
   let existingUser;
   const data = await tables();
   const userKeyId = `email:${metadata.email}`;
@@ -171,7 +162,7 @@ async function signInEmail(user, account, metadata) {
   return true;
 }
 
-async function findUserByAccessToken(accessToken) {
+async function findUserByAccessToken(accessToken: string): Promise<User | undefined> {
   const data = await tables();
 
   const foundUsers = await data.users.query({
