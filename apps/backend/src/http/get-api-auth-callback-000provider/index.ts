@@ -3,6 +3,6 @@ import { HttpRequest } from '@architect/functions';
 
 const auth = Auth();
 
-exports.handler = async (req: HttpRequest) => {
+export const handler = async (req: HttpRequest) => {
   return await auth(req);
 };

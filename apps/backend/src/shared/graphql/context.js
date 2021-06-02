@@ -2,8 +2,8 @@
 
 const auth = require('../auth');
 
-const context = ({ NextAuthJWT }) => async ({ context }) => {
-  const { user } = await auth(context.event, { NextAuthJWT });
+const context = () => async ({ context }) => {
+  const { user } = await auth(context.event);
   context.user = user;
   return context;
 };

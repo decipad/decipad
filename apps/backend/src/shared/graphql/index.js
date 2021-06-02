@@ -5,14 +5,12 @@ const createServer = require('./server');
 function createHandler({
   ApolloServer,
   gql,
-  makeExecutableSchema,
-  NextAuthJWT,
+  makeExecutableSchema
 }) {
   const server = createServer({
     ApolloServer,
     gql,
-    makeExecutableSchema,
-    NextAuthJWT,
+    makeExecutableSchema
   });
 
   const handler = server.createHandler();

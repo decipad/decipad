@@ -17,7 +17,7 @@ type SessionTokenResult = {
 };
 
 type Request = HttpRequest & {
-  cookies: string[] | undefined
+  cookies?: string[] | undefined
 };
 
 type ParsedCookies = Record<string, string>;
