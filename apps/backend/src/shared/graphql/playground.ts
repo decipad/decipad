@@ -1,4 +1,4 @@
-module.exports = {
+export default {
   settings: {
     'request.credentials': 'include',
     'schema.polling.enable': false,

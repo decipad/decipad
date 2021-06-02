@@ -1,3 +1,3 @@
-module.exports = function uri(...components) {
+export default function uri(...components: string[]): string {
   return '/' + components.map(encodeURIComponent).join('/');
 };

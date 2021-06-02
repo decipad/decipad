@@ -62,6 +62,8 @@ type VerificationRequest = {
   expires: number
 };
 
+type PermissionType = 'READ' | 'WRITE' | 'ADMIN';
+
 type Changes<T> = {
   added: Array<T>
   updated: Array<T>

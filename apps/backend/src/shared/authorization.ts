@@ -1,11 +1,11 @@
-const tables = require('./tables');
+import tables from './tables';
 
-async function isAuthorized(resource, user, permissionType = 'READ') {
+export async function isAuthorized(resource: string, user: TableRecordIdentifier, permissionType: PermissionType = 'READ'): Promise<boolean> {
   if (resource.endsWith('/')) {
     resource = resource.substring(0, resource.length - 1);
   }
   const data = await tables();
-  const permissions = (
+  const permissions: PermissionRecord[] = (
     await data.permissions.query({
       IndexName: 'byResourceAndUser',
       KeyConditionExpression:
@@ -20,8 +20,8 @@ async function isAuthorized(resource, user, permissionType = 'READ') {
   return permissions.some(isEnoughPermissionFor(permissionType));
 }
 
-function isEnoughPermissionFor(requiredPermissionType) {
-  return (existingPermission) => {
+function isEnoughPermissionFor(requiredPermissionType: PermissionType) {
+  return (existingPermission: PermissionRecord): boolean => {
     if (requiredPermissionType === 'READ') {
       return true;
     }
@@ -34,5 +34,3 @@ function isEnoughPermissionFor(requiredPermissionType) {
     return existingPermission.type === requiredPermissionType;
   };
 }
-
-exports.isAuthorized = isAuthorized;
