@@ -1,13 +1,12 @@
-'use strict';
-const arc = require('@architect/functions');
-const assert = require('assert');
-const { nanoid } = require('nanoid');
-const tables = require('@architect/shared/tables');
-const handle = require('@architect/shared/queues/handler');
+import arc from '@architect/functions';
+import assert from 'assert';
+import { nanoid } from 'nanoid';
+import tables from '@architect/shared/tables';
+import handle from '@architect/shared/queues/handler';
 
-exports.handler = handle(userKeyChangesHandler);
+export const handler = handle(userKeyChangesHandler);
 
-async function userKeyChangesHandler(event) {
+async function userKeyChangesHandler(event: TableRecordChanges<UserKey>) {
   const { table, action, args } = event;
 
   assert.equal(table, 'userkeys');

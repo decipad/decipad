@@ -10,6 +10,13 @@ type UserWithSecret = User & {
   secret: string
 };
 
+type UserKey = {
+  id: string
+  user_id: string
+  validated_at?: number
+  validation_msg_sent_at?: number
+};
+
 type Role = {
   id: string
   name: string
