@@ -2,7 +2,7 @@ import { HttpHandler } from '@architect/functions';
 import tables from '../tables';
 import { Github, Email } from './providers';
 import { nanoid } from 'nanoid';
-import NextAuth, { TokenSet, User as NAUser } from 'next-auth';
+import NextAuth, { TokenSet } from 'next-auth';
 import adaptReqRes from './adapt-req-res';
 import createDbAdapter from './db-adapter';
 import jwt from './jwt';
@@ -17,7 +17,7 @@ export default function createAuthHandler(): HttpHandler {
   ];
 
   const callbacks = {
-    async signIn(user: NAUser, account: any, metadata: any): Promise<boolean> {
+    async signIn(user: UserWithSecret, account: any, metadata: any): Promise<boolean> {
       if (account.provider === 'github' && metadata && metadata.id) {
         return await signInGithub(user, account, metadata);
       } else if (account.type === 'email') {
@@ -66,7 +66,7 @@ export default function createAuthHandler(): HttpHandler {
   return adaptReqRes(NextAuth(options));
 };
 
-async function signInGithub(user: NAUser, account: any, metadata: any) {
+async function signInGithub(user: UserWithSecret, account: any, metadata: any) {
   const githubUser = {
     id: metadata.id,
     login: metadata.login,
@@ -123,7 +123,7 @@ async function signInGithub(user: NAUser, account: any, metadata: any) {
   return true;
 }
 
-async function signInEmail(user: NAUser, _account: any, metadata: any) {
+async function signInEmail(user: UserWithSecret, _account: any, metadata: any) {
   let existingUser;
   const data = await tables();
   const userKeyId = `email:${metadata.email}`;

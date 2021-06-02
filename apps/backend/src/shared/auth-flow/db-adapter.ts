@@ -31,11 +31,11 @@ export default function createAdapter() {
       return null;
     }
 
-    function getUser(id: string): User {
+    function getUser(id: string): Promise<User> {
       return data.users.get({ id });
     }
 
-    async function getUserByEmail(email: string): Promise<User> {
+    async function getUserByEmail(email: string): Promise<User | undefined> {
       const id = `email:${email}`;
       const key = await data.userkeys.get({ id });
       let user;
@@ -46,7 +46,7 @@ export default function createAdapter() {
       return user;
     }
 
-    async function getUserByProviderAccountId(providerId: string, providerAccountId: string): Promise<User> {
+    async function getUserByProviderAccountId(providerId: string, providerAccountId: string): Promise<User | undefined> {
       const userkey = await data.userkeys.get({
         id: `${providerId}:${providerAccountId}`,
       });

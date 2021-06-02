@@ -8,6 +8,7 @@ type User = {
 
 type UserWithSecret = User & {
   secret: string
+  accessToken?: string
 };
 
 type UserKey = {
@@ -115,6 +116,18 @@ type PermissionRecord = {
   created_at: number
 };
 
+interface DataTable<T> {
+  delete(key: Key): Promise<void>
+  get(key: Key): Promise<T>
+  put(key: Key): Promise<void>
+  query(params: any): Promise<any>
+  __deci_observed__?: boolean
+};
+
+type DataTables = {
+  users: DataTable<UserWithSecret>
+  [tableName: string]: DataTable<any>;
+};
 
 interface DynamoDbQuery {
   IndexName: string,
