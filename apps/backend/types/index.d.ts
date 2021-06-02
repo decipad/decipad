@@ -66,4 +66,45 @@ type Changes<T> = {
   added: Array<T>
   updated: Array<T>
   removed: string[]
+};
+
+type TableRecordIdentifier = {
+  id: string
 }
+
+type TableRecordDelete = {
+  table: string
+  action: 'delete'
+  args: TableRecordIdentifier
+};
+
+type TableRecodPut<T> = {
+  table: string
+  action: 'put' | 'delete'
+  args: T
+};
+
+type TableRecordChanges<T> = TableRecordPut<T> | 1;
+
+type PermissionRecord = {
+  id: string
+  resource_type: string
+  resource_uri: string
+  resource_id: string
+  user_id: string
+  given_by_user_id: string
+  type: string
+  role_id: string
+  parent_resource_uri: string
+  parent_permission_id: string
+  can_comment: boolean
+  created_at: number
+};
+
+
+interface DynamoDbQuery {
+  IndexName: string,
+  KeyConditionExpression: string,
+  ExpressionAttributeValues: Record<string, string>,
+  ExclusiveStartKey?: string
+};

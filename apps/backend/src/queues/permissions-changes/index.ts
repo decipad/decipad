@@ -1,34 +1,31 @@
-'use strict';
-const assert = require('assert');
-const handle = require('@architect/shared/queues/handler');
-const { isAuthorized } = require('@architect/shared/authorization');
-const pubsub = require('@architect/shared/pubsub');
-const tables = require('@architect/shared/tables');
+import assert from 'assert';
+import handle from '@architect/shared/queues/handler';
+import { isAuthorized } from '@architect/shared/authorization';
+import pubsub from '@architect/shared/pubsub';
+import tables from '@architect/shared/tables';
 
-exports.handler = handle(permissionsChangesHandler);
+export const handler = handle(permissionsChangesHandler);
 
-async function permissionsChangesHandler(event) {
+async function permissionsChangesHandler(event: TableRecordChanges<PermissionRecord>) {
   const { table, action, args } = event;
 
   assert.equal(table, 'permissions');
   const { userId, resourceType } = parsePermissionId(args.id);
   if (
-    (args.resource_type === 'workspaces' || resourceType === 'workspaces') &&
-    args.user_id !== 'null' &&
-    userId !== 'null'
+    ((action === 'put' && args.resource_type === 'workspaces') || resourceType === 'workspaces') &&
+    ((action === 'put' && args.user_id !== 'null') || userId !== 'null')
   ) {
     await handleWorkspaces(event);
   } else if (
-    (args.resource_type === 'pads' || resourceType === 'pads') &&
-    args.user_id !== 'null' &&
-    userId !== 'null'
+    ((action === 'put' && args.resource_type === 'pads') || resourceType === 'pads') &&
+    ((action === 'put' && args.user_id !== 'null') || userId !== 'null')
   ) {
     await handlePads(event);
   }
 
-  if (action === 'delete') {
+  if (event.action === 'delete') {
     await handleDelete(args);
-  } else if (action === 'put') {
+  } else if (event.action === 'put') {
     if (args.user_id === 'null' && args.role_id !== 'null') {
       await handlePutWithNoUser(args);
     } else if (args.resource_type === 'roles') {
@@ -40,12 +37,12 @@ async function permissionsChangesHandler(event) {
 async function handlePutWithUserAndRoleResource({
   resource_id: roleId,
   user_id,
-}) {
+}: PermissionRecord) {
   const data = await tables();
 
   let lastKey = null;
   do {
-    const q = {
+    const q: DynamoDbQuery = {
       IndexName: 'byUserAndRole',
       KeyConditionExpression: 'user_id = :user_id and role_id = :role_id',
       ExpressionAttributeValues: {
@@ -82,7 +79,7 @@ async function handlePutWithUserAndRoleResource({
   } while (lastKey);
 }
 
-async function handlePutWithNoUser({ role_id }) {
+async function handlePutWithNoUser({ role_id }: PermissionRecord) {
   const data = await tables();
   const userIdsInRole = (
     await data.permissions.query({
@@ -92,11 +89,13 @@ async function handlePutWithNoUser({ role_id }) {
         ':resource_uri': `/roles/${role_id}`,
       },
     })
-  ).Items.filter((p) => p.user_id !== 'null').map((p) => p.user_id);
+  ).Items
+    .filter((p: PermissionRecord) => p.user_id !== 'null')
+    .map((p: PermissionRecord) => p.user_id);
 
   let lastKey = null;
   do {
-    const q = {
+    const q: DynamoDbQuery = {
       IndexName: 'byUserAndRole',
       KeyConditionExpression: 'user_id = :user_id and role_id = :role_id',
       ExpressionAttributeValues: {
@@ -140,7 +139,7 @@ async function handlePutWithNoUser({ role_id }) {
   } while (lastKey);
 }
 
-async function handleDelete({ id }) {
+async function handleDelete({ id }: TableRecordIdentifier) {
   const { userId, roleId } = parsePermissionId(id);
   if (userId !== 'null' || roleId === 'null') {
     return;
@@ -156,7 +155,9 @@ async function handleDelete({ id }) {
         ':resource_uri': `/roles/${roleId}`,
       },
     })
-  ).Items.filter((p) => p.user_id !== 'null').map((p) => p.user_id);
+  ).Items
+    .filter((p: PermissionRecord) => p.user_id !== 'null')
+    .map((p: PermissionRecord) => p.user_id);
 
   const rolePermissions = (
     await data.permissions.query({
@@ -176,7 +177,7 @@ async function handleDelete({ id }) {
   }
 }
 
-async function handleWorkspaces(event) {
+async function handleWorkspaces(event: TableRecordChanges<PermissionRecord>) {
   const { action, args } = event;
   const { userId, resourceType, resourceId } = parsePermissionId(args.id);
   const user = { id: userId };
@@ -198,7 +199,7 @@ async function handleWorkspaces(event) {
   }
 }
 
-async function handlePads(event) {
+async function handlePads(event: TableRecordChanges<PermissionRecord>) {
   const { action, args } = event;
   const { userId, resourceType, resourceId } = parsePermissionId(args.id);
   const user = { id: userId };
@@ -220,7 +221,7 @@ async function handlePads(event) {
   }
 }
 
-function parsePermissionId(id) {
+function parsePermissionId(id: string) {
   const parts = id.split('/');
   assert.equal(parts[1], 'users');
   assert.equal(parts[3], 'roles');
