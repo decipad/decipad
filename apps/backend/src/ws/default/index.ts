@@ -1,22 +1,25 @@
-'use strict';
+import 'graphql';
+import arc, { HttpResponse } from '@architect/functions';
+import tables from '@architect/shared/tables';
+import { nanoid } from 'nanoid';
+import { isAuthorized } from '@architect/shared/authorization';
+import { makeServer } from 'graphql-ws';
+import createSchema from '@architect/shared/graphql/schema';
+import graphqlResolvers from '@architect/shared/graphql/resolvers';
 
-const arc = require('@architect/functions');
-require('graphql');
-const { gql, makeExecutableSchema } = require('apollo-server-lambda');
-const tables = require('@architect/shared/tables');
-const { nanoid } = require('nanoid');
-const { isAuthorized } = require('@architect/shared/authorization');
-const { makeServer } = require('graphql-ws');
-const createSchema = require('@architect/shared/graphql/schema');
-const graphqlResolvers = require('@architect/shared/graphql/resolvers');
-
-exports.handler = async function ws(event) {
+export const handler = async function ws(event: WSRequest) {
   const connId = event.requestContext.connectionId;
+  if (!event.body) {
+    return {
+      statusCode: 401,
+      body: 'need a body',
+    };
+  }
   const message = JSON.parse(event.body);
   if (message.type) {
     // this is a graphql message
-    await handleGraphql(connId, event.body);
-    return {
+    const ret = await handleGraphql(connId, event.body);
+    return ret || {
       statusCode: 200,
     };
   }
@@ -26,7 +29,7 @@ exports.handler = async function ws(event) {
   return await handleCollab(connId, op, args);
 };
 
-async function handleGraphql(connId, message) {
+async function handleGraphql(connId: string, message: any): Promise<HttpResponse | void> {
   const data = await tables();
   const connection = await data.connections.get({
     id: connId,
@@ -40,7 +43,7 @@ async function handleGraphql(connId, message) {
     return { statusCode: 403 };
   }
 
-  const schema = createSchema({ gql, makeExecutableSchema });
+  const schema = createSchema();
   const context = createContext(user, connId);
   const roots = graphqlResolvers;
 
@@ -56,7 +59,7 @@ async function handleGraphql(connId, message) {
     function makeWebsocket() {
       return {
         protocol: 'graphql-transport-ws',
-        async send(message) {
+        async send(message: string) {
           const m = JSON.parse(message);
           if (m.type === 'complete') {
             // ignore complete messages, as pub-sub is longer-lived
@@ -89,7 +92,7 @@ async function handleGraphql(connId, message) {
           }
           resolve();
         },
-        async close(code, reason) {
+        async close(code: number, reason: string) {
           console.error(
             'graphql server asked to close websocket because',
             code,
@@ -97,7 +100,7 @@ async function handleGraphql(connId, message) {
           );
           reject();
         },
-        async onMessage(cb) {
+        async onMessage(cb: (m: string) => any) {
           try {
             const m = JSON.parse(message);
             if (m.type !== 'connection_init') {
@@ -132,14 +135,14 @@ async function handleGraphql(connId, message) {
   });
 }
 
-function createContext(user, connectionId) {
-  delete user.secret;
-  return (_conn, message) => {
-    return { user, subscriptionId: message.id, connectionId };
+function createContext(user: UserWithSecret, connectionId: string) {
+  const {secret: _, ...userWithoutSecret } = user;
+  return (_conn: any, message: { id: string }) => {
+    return { user: userWithoutSecret, subscriptionId: message.id, connectionId };
   };
 }
 
-async function handleCollab(connId, op, args) {
+async function handleCollab(connId: string, op : 'subscribe' | 'unsubscribe', args: any): Promise<HttpResponse> {
   const data = await tables();
   const connection = await data.connections.get({
     id: connId,
