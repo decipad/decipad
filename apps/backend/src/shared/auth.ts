@@ -1,23 +1,23 @@
+import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import { parse as parseCookie } from 'simple-cookie';
-import { HttpRequest } from '@architect/functions';
 import NextAuthJWT from 'next-auth/jwt';
 import tables from './tables';
 import jwtConf from './auth-flow/jwt';
 
 type AuthResult = {
   user: User | null
-  token: string | null
+  token: string | null | undefined
   secret: string | null
   gotFromSecProtocolHeader: boolean
 };
 
 type SessionTokenResult = {
-  token: string | null
+  token: string | null | undefined
   gotFromSecProtocolHeader: boolean
 };
 
-type Request = HttpRequest & {
-  cookies?: string[] | undefined
+type Request = APIGatewayProxyEvent & {
+  cookies?: string[] | null
 };
 
 type ParsedCookies = Record<string, string>;
@@ -59,7 +59,7 @@ async function auth(event: Request): Promise<AuthResult> {
 
 function getSessionToken(event: Request): SessionTokenResult {
   let gotFromSecProtocolHeader = false;
-  const cookies = parseCookies(event.headers.Cookie || event.cookies);
+  const cookies = parseCookies(event.headers.Cookie || event.cookies || []);
   let token =
     cookies[TOKEN_COOKIE_NAMES[0]] ||
     cookies[TOKEN_COOKIE_NAMES[1]] ||
@@ -79,7 +79,10 @@ function getSessionToken(event: Request): SessionTokenResult {
   return { token, gotFromSecProtocolHeader };
 }
 
-function parseCookies(cookies: string[] | string = []): ParsedCookies {
+function parseCookies(cookies: string[] | string): ParsedCookies {
+  if (!cookies) {
+    cookies = [];
+  }
   if (!Array.isArray(cookies)) {
     cookies = [cookies];
   }

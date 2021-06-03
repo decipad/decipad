@@ -1,6 +1,7 @@
 'use strict';
 
-import { HttpRequest, HttpResponse } from '@architect/functions';
+import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
+import { HttpResponse } from '@architect/functions';
 import NextAuthJWT from 'next-auth/jwt';
 import auth from '@architect/shared/auth';
 import handle from '@architect/shared/handle';
@@ -31,10 +32,10 @@ const purposes: Record<string, Partial<JWTEncodeParams>> = {
   },
 };
 
-export const handler = handle(async (event: HttpRequest): Promise<HttpResponse | string> => {
+export const handler = handle(async (event: APIGatewayProxyEvent): Promise<HttpResponse | string> => {
   const { user, secret } = await auth(event);
 
-  if (user) {
+  if (user && event.queryStringParameters?.for) {
     const purposeName = event.queryStringParameters.for;
     const purpose = purposes[purposeName];
     if (!purpose) {

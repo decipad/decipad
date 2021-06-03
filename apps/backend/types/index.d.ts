@@ -1,3 +1,5 @@
+/* Business objects */
+
 type User = {
   id: string
   name: string
@@ -83,6 +85,9 @@ type Resource = {
   id: string
 };
 
+
+/* Data Tables */
+
 type TableRecordIdentifier = {
   id: string
 };
@@ -134,4 +139,12 @@ interface DynamoDbQuery {
   KeyConditionExpression: string,
   ExpressionAttributeValues: Record<string, string>,
   ExclusiveStartKey?: string
+};
+
+/* Lambda */
+
+type WSRequest = import('aws-lambda').APIGatewayProxyEventV2 & {
+  requestContext: {
+    connectionId: string
+  }
 };

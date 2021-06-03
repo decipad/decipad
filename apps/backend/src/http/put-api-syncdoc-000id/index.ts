@@ -1,3 +1,4 @@
+import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import handle from '@architect/shared/handle';
 import arc from '@architect/functions';
 import Automerge from 'automerge';
@@ -5,20 +6,26 @@ import tables from '@architect/shared/tables';
 import auth from '@architect/shared/auth';
 import { isAuthorized } from '@architect/shared/authorization';
 import { decode } from '@architect/shared/resource';
-import { HttpRequest } from '@architect/functions';
 
 type Resource = {
   type: string,
   id: string
 };
 
-export const handler = handle(async (event: HttpRequest) => {
-  const id = decode(event.pathParameters.id);
+export const handler = handle(async (event: APIGatewayProxyEvent) => {
+  const id = decode(event.pathParameters?.id);
   const { user } = await auth(event);
   if (!user) {
     return {
       status: 403,
       body: 'Forbidden',
+    };
+  }
+
+  if (!event.body) {
+    return {
+      status: 401,
+      body: 'no body',
     };
   }
 

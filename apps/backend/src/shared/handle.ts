@@ -1,9 +1,10 @@
-import { HttpRequest, HttpResponse } from '@architect/functions';
+import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
+import { HttpResponse } from '@architect/functions';
 
-type Handler = (req: HttpRequest) => Promise<string | HttpResponse>
+type Handler = (req: APIGatewayProxyEvent) => Promise<string | HttpResponse>
 
 export default (fn: Handler) => {
-  return async (req: HttpRequest): Promise<HttpResponse> => {
+  return async (req: APIGatewayProxyEvent): Promise<HttpResponse> => {
     try {
       const result = await fn(req);
       if (result === null || result === undefined) {
@@ -49,8 +50,7 @@ function isFullReturnObject(result: HttpResponse) {
   return !!result.statusCode || !!result.json;
 }
 
-function okStatusCodeFor(req: HttpRequest) {
-  // @ts-expect-error architect types are out of date
+function okStatusCodeFor(req: APIGatewayProxyEvent) {
   const verb = req.routeKey.split(' ')[0];
   switch (verb) {
     case 'PUT':

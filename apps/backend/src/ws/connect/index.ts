@@ -1,16 +1,8 @@
-'use strict';
+import tables from '@architect/shared/tables';
+import auth from '@architect/shared/auth';
 
-const tables = require('@architect/shared/tables');
-const auth = require('@architect/shared/auth');
-let NextAuthJWT = require('next-auth/jwt');
-if (typeof NextAuthJWT.decode !== 'function') {
-  NextAuthJWT = NextAuthJWT.default;
-}
-
-exports.handler = async function ws(event) {
-  const { user, token, gotFromSecProtocolHeader } = await auth(event, {
-    NextAuthJWT,
-  });
+export const handler = async function ws(event: WSRequest) {
+  const { user, token, gotFromSecProtocolHeader } = await auth(event);
   if (!user) {
     return {
       statusCode: 403,

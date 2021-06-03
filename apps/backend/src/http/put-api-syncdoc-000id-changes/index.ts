@@ -1,3 +1,4 @@
+import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import handle from '@architect/shared/handle';
 import arc from '@architect/functions';
 import Automerge from 'automerge';
@@ -5,10 +6,9 @@ import tables from '@architect/shared/tables';
 import auth from '@architect/shared/auth';
 import { isAuthorized } from '@architect/shared/authorization';
 import { decode } from '@architect/shared/resource';
-import { HttpRequest } from '@architect/functions';
 
-export const handler = handle(async (event: HttpRequest) => {
-  const id = decode(event.pathParameters.id);
+export const handler = handle(async (event: APIGatewayProxyEvent) => {
+  const id = decode(event.pathParameters?.id);
   const { user } = await auth(event);
 
   if (!user || !(await isAuthorized(id, user, 'WRITE'))) {
@@ -28,9 +28,16 @@ export const handler = handle(async (event: HttpRequest) => {
   }
   const before = Automerge.load(doc.latest);
 
+  if (!event.body) {
+    return {
+      statusCode: 401,
+      body: 'Need some changes',
+    }
+  }
   const body = event.isBase64Encoded
     ? Buffer.from(event.body, 'base64').toString()
     : event.body;
+
   const changes = JSON.parse(body);
   if (changes.length > 0) {
     const after = Automerge.applyChanges(before, changes);

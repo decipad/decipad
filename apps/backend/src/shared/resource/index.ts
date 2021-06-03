@@ -1,4 +1,4 @@
-function encode(id) {
+export function encode(id: string) {
   let newId = id.replace(/\//g, ':');
   if (newId.startsWith(':')) {
     newId = newId.substring(1);
@@ -6,13 +6,10 @@ function encode(id) {
   return newId;
 }
 
-function decode(id) {
-  let newId = id.replace(/:/g, '/');
+export function decode(id: string | undefined) {
+  let newId = (id || '').replace(/:/g, '/');
   if (!newId.startsWith('/')) {
     newId = '/' + newId;
   }
   return newId;
 }
-
-exports.encode = encode;
-exports.decode = decode;

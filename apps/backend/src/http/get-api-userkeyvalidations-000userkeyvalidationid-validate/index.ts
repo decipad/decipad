@@ -1,5 +1,6 @@
+import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import assert from 'assert';
-import { HttpRequest, HttpResponse } from '@architect/functions';
+import { HttpResponse } from '@architect/functions';
 import tables from '@architect/shared/tables';
 import handle from '@architect/shared/handle';
 import jwtConf from '@architect/shared/auth-flow/jwt';
@@ -11,9 +12,14 @@ const tokenCookieName = isSecureCookie
   ? '__Secure-next-auth.session-token'
   : 'next-auth.session-token';
 
-export const handler = handle(async (event: HttpRequest): Promise<HttpResponse> => {
-  const data = await tables();
+export const handler = handle(async (event: APIGatewayProxyEvent): Promise<HttpResponse> => {
+  if (!event.pathParameters?.userkeyvalidationid) {
+    return {
+      statusCode: 401
+    };
+  }
 
+  const data = await tables();
   const validation = await data.userkeyvalidations.get({
     id: event.pathParameters.userkeyvalidationid,
   });
