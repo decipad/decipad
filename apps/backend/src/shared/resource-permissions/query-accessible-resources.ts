@@ -1,14 +1,20 @@
-const tables = require('../tables');
-const uniqBy = require('lodash.uniqby');
+import tables from '../tables';
+import uniqBy from 'lodash.uniqby';
 
-async function queryAccessibleResources({
+type QueryAccessibleResourcesParams = {
+  userId: string
+  resourceType: string,
+  parentResourceUri: string | null,
+};
+
+export default async function queryAccessibleResources({
   userId,
   resourceType,
   parentResourceUri = null,
-}) {
+}: QueryAccessibleResourcesParams): Promise<Resource[]> {
   const data = await tables();
 
-  const q = {
+  const q: DynamoDbQuery = {
     IndexName: 'byUserId',
     KeyConditionExpression:
       'user_id = :user_id and resource_type = :resource_type',
@@ -25,14 +31,12 @@ async function queryAccessibleResources({
 
   const permissions = (await data.permissions.query(q)).Items;
 
-  return uniqBy(permissions.map(permissionToResource), 'id');
+  return uniqBy(permissions.map(permissionToResource), 'id') as Resource[];
 }
 
-function permissionToResource(permission) {
+function permissionToResource(permission: PermissionRecord): Resource {
   return {
     id: permission.resource_id,
     type: permission.resource_type,
   };
 }
-
-module.exports = queryAccessibleResources;

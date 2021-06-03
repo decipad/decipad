@@ -113,7 +113,7 @@ type PermissionRecord = {
   resource_id: string
   user_id: string
   given_by_user_id: string
-  type: string
+  type: PermissionType
   role_id: string
   parent_resource_uri: string
   parent_permission_id: string
@@ -125,20 +125,25 @@ interface DataTable<T> {
   delete(key: Key): Promise<void>
   get(key: Key): Promise<T>
   put(key: Key): Promise<void>
-  query(params: any): Promise<any>
+  query(params: any): Promise<{
+    Items: Array<T>
+    LastEvaluatedKey?: string
+  }>
   __deci_observed__?: boolean
 };
 
 type DataTables = {
   users: DataTable<UserWithSecret>
-  [tableName: string]: DataTable<any>;
+  permissions: DataTable<PermissionRecord>
+  [tableName: string]: DataTable<any>
 };
 
 interface DynamoDbQuery {
-  IndexName: string,
-  KeyConditionExpression: string,
-  ExpressionAttributeValues: Record<string, string>,
+  IndexName: string
+  KeyConditionExpression: string
+  ExpressionAttributeValues: Record<string, string>
   ExclusiveStartKey?: string
+  FilterExpression?: string
 };
 
 /* Lambda */
