@@ -7,7 +7,7 @@ import { makeServer } from 'graphql-ws';
 import createSchema from '@architect/shared/graphql/schema';
 import graphqlResolvers from '@architect/shared/graphql/resolvers';
 
-export const handler = async function ws(event: WSRequest) {
+export const handler = async function ws(event: WSRequest): Promise<HttpResponse> {
   const connId = event.requestContext.connectionId;
   if (!event.body) {
     return {

@@ -1,8 +1,7 @@
-'use strict';
+import { HttpResponse } from '@architect/functions';
+import tables from '@architect/shared/tables';
 
-const tables = require('@architect/shared/tables');
-
-exports.handler = async function ws(event) {
+export const handler = async function ws(event: WSRequest): Promise<HttpResponse> {
   const data = await tables();
 
   const collabs = await data.collabs.query({

@@ -1,7 +1,8 @@
+import { HttpResponse } from '@architect/functions';
 import tables from '@architect/shared/tables';
 import auth from '@architect/shared/auth';
 
-export const handler = async function ws(event: WSRequest) {
+export const handler = async function ws(event: WSRequest): Promise<HttpResponse> {
   const { user, token, gotFromSecProtocolHeader } = await auth(event);
   if (!user) {
     return {
@@ -15,13 +16,14 @@ export const handler = async function ws(event: WSRequest) {
     user_id: user.id,
   });
 
+  const wsProtocol = gotFromSecProtocolHeader
+        ? token
+        : event.headers['sec-websocket-protocol'] ||
+          event.headers['Sec-WebSocket-Protocol'];
   const reply = {
     statusCode: 200,
     headers: {
-      'Sec-WebSocket-Protocol': gotFromSecProtocolHeader
-        ? token
-        : event.headers['sec-websocket-protocol'] ||
-          event.headers['Sec-WebSocket-Protocol'],
+      'Sec-WebSocket-Protocol': wsProtocol!,
     },
   };
 
