@@ -1,13 +1,11 @@
-'use strict';
+import tables from '../tables';
 
-const tables = require('../tables');
-
-async function removeAllPermissionsFor(resource) {
+export default async function removeAllPermissionsFor(resource: string): Promise<void> {
   const data = await tables();
   let lastKey;
 
   do {
-    const q = {
+    const q: DynamoDbQuery = {
       IndexName: 'byResource',
       KeyConditionExpression: 'resource_uri = :resource_uri',
       ExpressionAttributeValues: {
@@ -27,5 +25,3 @@ async function removeAllPermissionsFor(resource) {
     }
   } while (lastKey);
 }
-
-module.exports = removeAllPermissionsFor;
