@@ -13,6 +13,12 @@ type User = {
   emailVerified?: number | Date
 };
 
+type UserInput = {
+  name: string
+  email: string
+  image?: string
+};
+
 type UserWithSecret = User & {
   secret: string
   accessToken?: string
