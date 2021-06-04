@@ -1,9 +1,15 @@
-'use strict';
+import arc from '@architect/functions';
+import tables from '../tables';
 
-const arc = require('@architect/functions');
-const tables = require('../tables');
+type SubscribeArguments = {
+  subscriptionId: ID
+  connectionId: ID
+  user: TableRecordIdentifier,
+  type: string,
+  filter: string
+};
 
-async function subscribe({ subscriptionId, connectionId, user, type, filter }) {
+async function subscribe({subscriptionId, connectionId, user, type, filter }: SubscribeArguments): Promise<AsyncIterator<TableRecordChanges<any>>> {
   const data = await tables();
   const newSubscription = {
     id: subscriptionId,
@@ -19,11 +25,11 @@ async function subscribe({ subscriptionId, connectionId, user, type, filter }) {
   return fakeAsyncIterator();
 }
 
-async function notifyOne(user, type, changes) {
+async function notifyOne(user: TableRecordIdentifier, type: string, changes: TableRecordChanges<any>) {
   await notifyMany([user.id], type, changes);
 }
 
-async function notifyMany(userIds, type, changes) {
+async function notifyMany(userIds: ID[], type: string, changes: TableRecordChanges<any>) {
   changes = canonifyChanges(changes);
   await arc.queues.publish({
     name: `notify-subscriptions`,
@@ -35,13 +41,13 @@ async function notifyMany(userIds, type, changes) {
   });
 }
 
-async function notifyAllWithAccessTo(resource, type, changes) {
+async function notifyAllWithAccessTo(resource: URI, type: string, changes: TableRecordChanges<any>) {
   changes = canonifyChanges(changes);
   const data = await tables();
 
   let lastKey;
   do {
-    const q = {
+    const q: DynamoDbQuery = {
       IndexName: 'byResource',
       KeyConditionExpression: 'resource_uri = :resource_uri',
       ExpressionAttributeValues: {
@@ -64,20 +70,17 @@ async function notifyAllWithAccessTo(resource, type, changes) {
   } while (lastKey);
 }
 
-module.exports.subscribe = subscribe;
-module.exports.notifyOne = notifyOne;
-module.exports.notifyMany = notifyMany;
-module.exports.notifyAllWithAccessTo = notifyAllWithAccessTo;
-
-function fakeAsyncIterator() {
+function fakeAsyncIterator(): AsyncIterator<TableRecordChanges<any>> {
   return {
-    async *[Symbol.asyncIterator]() {
-      // do nothing
+    next(): Promise<any> {
+      return new Promise(() => {
+        // do nothing
+      });
     },
   };
 }
 
-function canonifyChanges(changes) {
+function canonifyChanges(changes: TableRecordChanges<any>): TableRecordChanges<any> {
   if (!changes.added) {
     changes.added = [];
   }
@@ -90,3 +93,5 @@ function canonifyChanges(changes) {
 
   return changes;
 }
+
+export { subscribe, notifyOne, notifyMany, notifyAllWithAccessTo };

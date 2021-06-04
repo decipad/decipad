@@ -1,3 +1,8 @@
+/* Basic */
+
+type URI = string;
+type ID = string;
+
 /* Business objects */
 
 type User = {

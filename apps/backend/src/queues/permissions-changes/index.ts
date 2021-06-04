@@ -1,7 +1,7 @@
 import assert from 'assert';
 import handle from '@architect/shared/queues/handler';
 import { isAuthorized } from '@architect/shared/authorization';
-import pubsub from '@architect/shared/pubsub';
+import { notifyOne } from '@architect/shared/pubsub';
 import tables from '@architect/shared/tables';
 
 export const handler = handle(permissionsChangesHandler);
@@ -186,14 +186,14 @@ async function handleWorkspaces(event: TableRecordChanges<PermissionRecord>) {
     // check if user is no longer authorized to access workspace
     const resource = `/${resourceType}${resourceId ? `/${resourceId}` : ''}`;
     if (!(await isAuthorized(resource, user))) {
-      await pubsub.notifyOne(user, 'workspacesChanged', {
+      await notifyOne(user, 'workspacesChanged', {
         removed: [resourceId],
       });
     }
   } else if (resourceId) {
     const data = await tables();
     const workspace = await data.workspaces.get({ id: resourceId });
-    await pubsub.notifyOne(user, 'workspacesChanged', {
+    await notifyOne(user, 'workspacesChanged', {
       added: [workspace],
     });
   }
@@ -208,14 +208,14 @@ async function handlePads(event: TableRecordChanges<PermissionRecord>) {
     // check if user is no longer authorized to access workspace
     const resource = `/${resourceType}${resourceId ? `/${resourceId}` : ''}`;
     if (!(await isAuthorized(resource, user))) {
-      await pubsub.notifyOne(user, 'padsChanged', {
+      await notifyOne(user, 'padsChanged', {
         removed: [resourceId],
       });
     }
   } else if (resourceId) {
     const data = await tables();
     const pad = await data.pads.get({ id: resourceId });
-    await pubsub.notifyOne(user, 'padsChanged', {
+    await notifyOne(user, 'padsChanged', {
       added: [pad],
     });
   }
