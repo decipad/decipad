@@ -222,6 +222,10 @@
             ]
           }
         },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": { "command": "yarn tsc -b apps/backend --incremental" }
+        },
         "test": {
           "executor": "@nrwl/jest:jest",
           "outputs": ["coverage/apps/backend"],

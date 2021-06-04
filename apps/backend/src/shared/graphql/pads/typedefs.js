@@ -1,3 +1,5 @@
+import { gql } from 'apollo-server-lambda';
+
 export default gql`
   input PadInput {
     name: String
