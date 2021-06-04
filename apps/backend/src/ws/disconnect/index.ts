@@ -1,5 +1,5 @@
 import { HttpResponse } from '@architect/functions';
-import tables from '@architect/shared/tables';
+import tables from '../../../lib/tables';
 
 export const handler = async function ws(event: WSRequest): Promise<HttpResponse> {
   const data = await tables();

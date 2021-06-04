@@ -32,7 +32,11 @@
     "deploy": "nx export client && cd apps/backend && ./node_modules/.bin/arc deploy",
     "deploy:pr": "nx export client && cd apps/backend && ./node_modules/.bin/arc deploy --name ",
     "undeploy:pr": "cd apps/backend && ./node_modules/.bin/arc destroy ",
-    "prepare": "husky install"
+    "prepare": "husky install",
+    "build:backend": "npm run build:backend:http && npm run build:backend:queues && npm run build:backend:ws",
+    "build:backend:http": "cd apps/backend && ../../node_modules/.bin/esbuild src/http/*/index.ts --bundle --outdir=src/http --target=node14 --platform=node --format=cjs --legal-comments=none --keep-names",
+    "build:backend:queues": "cd apps/backend && ../../node_modules/.bin/esbuild src/queues/*/index.ts --bundle --outdir=src/queues --minify --target=node14 --platform=node --format=cjs --legal-comments=none --keep-names",
+    "build:backend:ws": "cd apps/backend && ../../node_modules/.bin/esbuild src/ws/*/index.ts --bundle --outdir=src/ws --minify --target=node14 --platform=node --format=cjs --legal-comments=none --keep-names"
   },
   "private": true,
   "devDependencies": {
@@ -74,11 +78,11 @@
     "@types/webpack": "5.28.0",
     "@typescript-eslint/eslint-plugin": "4.23.0",
     "@typescript-eslint/parser": "4.23.0",
-    "apollo": "^2.33.4",
     "babel-jest": "26.6.3",
     "babel-loader": "8.2.2",
     "cypress": "^7.3.0",
     "dotenv": "^9.0.2",
+    "esbuild": "^0.12.6",
     "eslint": "7.26.0",
     "eslint-config-prettier": "8.3.0",
     "eslint-plugin-cypress": "^2.11.3",
@@ -118,7 +122,6 @@
     ]
   },
   "dependencies": {
-    "@apollo/client": "^3.3.19",
     "@babel/runtime": "^7.14.0",
     "@chakra-ui/react": "^1.6.1",
     "@emotion/react": "^11.4.0",
@@ -134,8 +137,6 @@
     "dequal": "^2.0.2",
     "document-register-element": "1.13.1",
     "framer-motion": "^4.1.16",
-    "graphql": "^15.5.0",
-    "graphql-ws": "^4.5.1",
     "immer": "^9.0.2",
     "kafkajs": "^1.15.0",
     "leftpad": "^0.0.1",

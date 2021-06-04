@@ -1,10 +1,10 @@
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import assert from 'assert';
 import { HttpResponse } from '@architect/functions';
-import tables from '@architect/shared/tables';
-import handle from '@architect/shared/handle';
-import jwtConf from '@architect/shared/auth-flow/jwt';
 import NextAuthJWT from 'next-auth/jwt';
+import tables from '../../../lib/tables';
+import handle from '../../../lib/handle';
+import jwtConf from '../../../lib/auth-flow/jwt';
 
 const isSecureCookie =
   process.env.NEXTAUTH_URL && process.env.NEXTAUTH_URL.startsWith('https:');

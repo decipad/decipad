@@ -1,4 +1,4 @@
-import Auth from '@architect/shared/auth-flow';
+import Auth from '../../../lib/auth-flow';
 import { HttpRequest } from '@architect/functions';
 
 const auth = Auth();

@@ -1,11 +1,9 @@
-'use strict';
-
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import { HttpResponse } from '@architect/functions';
 import NextAuthJWT from 'next-auth/jwt';
-import auth from '@architect/shared/auth';
-import handle from '@architect/shared/handle';
-import jwtConf from '@architect/shared/auth-flow/jwt';
+import auth from '../../../lib/auth';
+import handle from '../../../lib/handle';
+import jwtConf from '../../../lib/auth-flow/jwt';
 
 interface DefaultJWT extends Record<string, unknown> {
   name?: string | null

@@ -1,11 +1,10 @@
-import 'graphql';
 import arc, { HttpResponse } from '@architect/functions';
-import tables from '@architect/shared/tables';
 import { nanoid } from 'nanoid';
-import { isAuthorized } from '@architect/shared/authorization';
 import { makeServer } from 'graphql-ws';
-import createSchema from '@architect/shared/graphql/schema';
-import graphqlResolvers from '@architect/shared/graphql/resolvers';
+import tables from '../../../lib/tables';
+import { isAuthorized } from '../../../lib/authorization';
+import createSchema from '../../../lib/graphql/schema';
+import graphqlResolvers from '../../../lib/graphql/resolvers';
 
 export const handler = async function ws(event: WSRequest): Promise<HttpResponse> {
   const connId = event.requestContext.connectionId;

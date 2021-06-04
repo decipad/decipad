@@ -1,4 +1,3 @@
-import 'graphql';
-import createGraphqlHandler from '@architect/shared/graphql';
+import createGraphqlHandler from '../../../lib/graphql';
 
 export const handler = createGraphqlHandler();

@@ -1,6 +1,6 @@
 import { HttpResponse } from '@architect/functions';
-import tables from '@architect/shared/tables';
-import auth from '@architect/shared/auth';
+import tables from '../../../lib/tables';
+import auth from '../../../lib/auth';
 
 export const handler = async function ws(event: WSRequest): Promise<HttpResponse> {
   const { user, token, gotFromSecProtocolHeader } = await auth(event);

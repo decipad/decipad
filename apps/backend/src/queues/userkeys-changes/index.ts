@@ -1,8 +1,8 @@
 import arc from '@architect/functions';
 import assert from 'assert';
 import { nanoid } from 'nanoid';
-import tables from '@architect/shared/tables';
-import handle from '@architect/shared/queues/handler';
+import tables from '../../../lib/tables';
+import handle from '../../../lib/queues/handler';
 
 export const handler = handle(userKeyChangesHandler);
 

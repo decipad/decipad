@@ -1,11 +1,11 @@
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
-import handle from '@architect/shared/handle';
-import arc from '@architect/functions';
 import Automerge from 'automerge';
-import tables from '@architect/shared/tables';
-import auth from '@architect/shared/auth';
-import { isAuthorized } from '@architect/shared/authorization';
-import { decode } from '@architect/shared/resource';
+import arc from '@architect/functions';
+import handle from '../../../lib/handle';
+import tables from '../../../lib/tables';
+import auth from '../../../lib/auth';
+import { isAuthorized } from '../../../lib/authorization';
+import { decode } from '../../../lib/resource';
 
 type Resource = {
   type: string,

@@ -1,6 +1,6 @@
-import templates from '@architect/shared/email-templates';
-import sendEmail from '@architect/shared/services/send-email';
-import handle from '@architect/shared/queues/handler';
+import templates from '../../../lib/email-templates';
+import sendEmail from '../../../lib/services/send-email';
+import handle from '../../../lib/queues/handler';
 
 type SendEmailArgs = {
   template: keyof typeof templates

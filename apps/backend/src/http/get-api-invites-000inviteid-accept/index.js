@@ -1,7 +1,7 @@
-const tables = require('@architect/shared/tables');
+const tables = require('../../../lib//tables');
 const NextAuthJWT = require('next-auth/jwt');
-const handle = require('@architect/shared/handle');
-const auth = require('@architect/shared/auth');
+const handle = require('../../../lib/handle');
+const auth = require('../../../lib/auth');
 
 const permissionTypesToLevels = {
   READ: 0,

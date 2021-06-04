@@ -1,8 +1,8 @@
 import assert from 'assert';
-import handle from '@architect/shared/queues/handler';
-import { isAuthorized } from '@architect/shared/authorization';
-import { notifyOne } from '@architect/shared/pubsub';
-import tables from '@architect/shared/tables';
+import handle from '../../../lib/queues/handler';
+import { isAuthorized } from '../../../lib/authorization';
+import { notifyOne } from '../../../lib/pubsub';
+import tables from '../../../lib/tables';
 
 export const handler = handle(permissionsChangesHandler);
 

@@ -1,6 +1,6 @@
 import arc from '@architect/functions';
-import tables from '@architect/shared/tables';
-import handle from '@architect/shared/queues/handler';
+import tables from '../../../lib/tables';
+import handle from '../../../lib/queues/handler';
 
 type NotifySubscriptionsArgs = {
   userIds: string[],
