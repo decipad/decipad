@@ -9,7 +9,7 @@ type User = {
   id: ID
   name: string
   email: string
-  image: string
+  image?: string
   emailVerified?: number | Date
 };
 

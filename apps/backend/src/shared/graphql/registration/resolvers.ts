@@ -1,12 +1,10 @@
-'use strict';
+import tables from '../../tables';
+import { nanoid } from 'nanoid';
+import { UserInputError } from 'apollo-server-lambda';
 
-const tables = require('../../tables');
-const { nanoid } = require('nanoid');
-const { UserInputError } = require('apollo-server-lambda');
-
-const resolvers = {
+export default {
   Mutation: {
-    async createUserViaMagicLink(_, { email }) {
+    async createUserViaMagicLink(_: any, { email }: { email: string }): Promise<User> {
       const data = await tables();
 
       const key = `email:${email}`;
@@ -34,7 +32,7 @@ const resolvers = {
       return newUser;
     },
 
-    async resendRegistrationMagicLinkEmail(_, { email }) {
+    async resendRegistrationMagicLinkEmail(_: any, { email }: { email: string }) {
       const data = await tables();
 
       const keyId = `email:${email}`;
@@ -55,5 +53,3 @@ const resolvers = {
     },
   },
 };
-
-module.exports = resolvers;
