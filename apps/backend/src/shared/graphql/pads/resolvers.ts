@@ -306,7 +306,7 @@ const resolvers = {
   },
 
   RoleAccess: {
-    async role({ role_id }: { role_id: ID}): Promise<Role> {
+    async role({ role_id }: { role_id: ID}): Promise<RoleRecord> {
       const data = await tables();
       return await data.workspaceroles.get({ id: role_id });
     },

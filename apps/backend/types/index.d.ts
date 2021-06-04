@@ -32,6 +32,11 @@ type Role = {
   users: User[]
 };
 
+type RoleInput = {
+  name: string
+  workspaceId: ID
+};
+
 type RoleAccess = {
   role: Role
   permission: PermissionType
@@ -167,6 +172,12 @@ type PadRecord = {
   workspace_id: ID
 };
 
+type RoleRecord = {
+  id: ID
+  name: string
+  workspace_id: ID
+  system?: boolean
+};
 
 interface DataTable<T> {
   delete(key: Key): Promise<void>
@@ -183,6 +194,7 @@ type DataTables = {
   users: DataTable<UserWithSecret>
   pads: DataTable<PadRecord>
   permissions: DataTable<PermissionRecord>
+  workspaceroles: DataTable<RoleRecord>
   [tableName: string]: DataTable<any>
 };
 

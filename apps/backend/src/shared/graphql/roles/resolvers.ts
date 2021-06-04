@@ -1,14 +1,12 @@
-'use strict';
+import arc from '@architect/functions';
+import { nanoid } from 'nanoid';
+import { ForbiddenError, UserInputError } from 'apollo-server-lambda';
+import tables from '../../tables';
+import { check, isAuthorized } from '../authorization';
 
-const arc = require('@architect/functions');
-const { nanoid } = require('nanoid');
-const { ForbiddenError, UserInputError } = require('apollo-server-lambda');
-const tables = require('../../tables');
-const { check, isAuthorized } = require('../authorization');
-
-const resolvers = {
+export default {
   Mutation: {
-    async createRole(_, { role }, context) {
+    async createRole(_: any, { role }: { role: RoleInput }, context: GraphqlContext): Promise<RoleRecord> {
       const workspaceResource = `/workspaces/${role.workspaceId}`;
       await check(workspaceResource, context, 'ADMIN');
 
@@ -23,7 +21,7 @@ const resolvers = {
       return newRole;
     },
 
-    async removeRole(_, { roleId }, context) {
+    async removeRole(_: any, { roleId }: { roleId: ID}, context: GraphqlContext) {
       const data = await tables();
       const role = await data.workspaceroles.get({ id: roleId });
       if (!role) {
@@ -61,7 +59,7 @@ const resolvers = {
       return true;
     },
 
-    async inviteUserToRole(_, { roleId, userId, permission }, context) {
+    async inviteUserToRole(_: any, { roleId, userId, permission }: { roleId: ID, userId: ID, permission: PermissionType}, context: GraphqlContext) {
       const data = await tables();
       const role = await data.workspaceroles.get({ id: roleId });
       if (!role) {
@@ -132,7 +130,7 @@ const resolvers = {
       return invites;
     },
 
-    async removeUserFromRole(_, { roleId, userId }, context) {
+    async removeUserFromRole(_: any, { roleId, userId }: { roleId: ID, userId: ID}, context: GraphqlContext) {
       const data = await tables();
       const role = await data.workspaceroles.get({ id: roleId });
       if (!role) {
@@ -153,7 +151,7 @@ const resolvers = {
       return true;
     },
 
-    async removeSelfFromRole(_, { roleId }, context) {
+    async removeSelfFromRole(_: any, { roleId }: { roleId: ID}, context: GraphqlContext) {
       const data = await tables();
       const role = await data.workspaceroles.get({ id: roleId });
       if (!role) {
@@ -170,14 +168,14 @@ const resolvers = {
   },
 
   Role: {
-    async workspace(role, _, context) {
+    async workspace(role: RoleRecord, _: any, context: GraphqlContext) {
       const workspaceResource = `/workspaces/${role.workspace_id}`;
       await check(workspaceResource, context, 'READ');
 
       const data = await tables();
       return await data.workspaces.get({ id: role.workspace_id });
     },
-    async users(role, _, context) {
+    async users(role: RoleRecord, _: any, context: GraphqlContext) {
       const roleResource = `/roles/${role.id}`;
       const workspaceResource = `/workspaces/${role.workspace_id}`;
       if (
@@ -210,7 +208,7 @@ const resolvers = {
   },
 };
 
-async function removeUserFromRole({ role, userId }) {
+async function removeUserFromRole({ role, userId }: { role: RoleRecord, userId: ID}) {
   const data = await tables();
 
   const permissions = (
@@ -235,8 +233,8 @@ async function removeUserFromRole({ role, userId }) {
   }
 }
 
-async function checkIfCanRemoveUserFromRole({ role, userId }) {
-  if (role.permission !== 'ADMIN') {
+async function checkIfCanRemoveUserFromRole({ role, userId }: { role: RoleRecord, userId: ID}) {
+  if (!(await isAuthorized(`/roles/${role.id}`, { user: { id: userId }}, 'ADMIN'))) {
     return;
   }
 
@@ -257,22 +255,19 @@ async function checkIfCanRemoveUserFromRole({ role, userId }) {
 
   let hasAnotherAdmin = false;
   for (const role of roles) {
-    if (role.permission !== 'ADMIN') {
-      continue;
-    }
-
     const roleResource = `/roles/${role.id}`;
     const permissions = (
       await data.permissions.query({
         IndexName: 'byResource',
-        KeyConditionExpression: 'resource_uri = :resource_uri',
+        KeyConditionExpression: 'resource_uri = :resource_uri and type = :type',
         ExpressionAttributeValues: {
           ':resource_uri': roleResource,
+          ':type': 'ADMIN',
         },
       })
     ).Items;
 
-    if (permissions.some((permission) => permission.user_id !== userId)) {
+    if (permissions.some((permission: PermissionRecord) => permission.user_id !== userId)) {
       hasAnotherAdmin = true;
       break;
     }
@@ -282,5 +277,3 @@ async function checkIfCanRemoveUserFromRole({ role, userId }) {
     throw new ForbiddenError('Cannot remove sole admin');
   }
 }
-
-module.exports = resolvers;
