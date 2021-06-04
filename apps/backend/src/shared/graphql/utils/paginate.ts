@@ -1,4 +1,4 @@
-async function paginate(table, query, page, map) {
+export default async function paginate<T1, T2=T1>(table: DataTable<T1>, query: DynamoDbQuery, page: PageInput, map?: (rec: T1) => Promise<T2>): Promise<PagedResult<T2>> {
   const { cursor, maxItems } = page;
 
   query.Limit = maxItems;
@@ -9,21 +9,22 @@ async function paginate(table, query, page, map) {
 
   const result = await table.query(query);
   let items = result.Items;
+  let retItems: T2[];
   if (map) {
     const mappedItems = [];
     for (const item of items) {
       const retItem = await map(item);
       mappedItems.push(retItem);
     }
-    items = mappedItems;
+    retItems = mappedItems;
+  } else {
+    retItems = items as unknown as T2[];
   }
 
   return {
-    items,
+    items: retItems,
     count: items.length,
     hasNextPage: !!result.LastEvaluatedKey,
     cursor: result.LastEvaluatedKey,
   };
 }
-
-module.exports = paginate;

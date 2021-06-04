@@ -1,14 +1,10 @@
-import {
-  gql,
-  makeExecutableSchema,
-} from 'apollo-server-lambda';
-
+import { makeExecutableSchema } from 'apollo-server-lambda';
 import resolvers from './resolvers';
-import typedefs from './typedefs';
+import typeDefs from './typedefs';
 
 export default function createSchema() {
   return makeExecutableSchema({
-    typeDefs: typedefs({ gql }),
+    typeDefs,
     resolvers,
   });
 }

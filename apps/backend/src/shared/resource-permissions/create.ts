@@ -4,8 +4,8 @@ interface ResourceCreateArgs {
   userId?: string
   roleId?: string
   givenByUserId: string,
-  resourceType: string,
-  resourceId: string,
+  resourceType?: string,
+  resourceId?: string,
   resourceUri?: string,
   type: string,
   parentResourceUri?: string,

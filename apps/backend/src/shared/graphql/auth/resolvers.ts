@@ -1,20 +1,15 @@
-'use strict';
-
-const assert = require('assert');
-const { UserInputError, ForbiddenError } = require('apollo-server-lambda');
-let NextAuthJWT = require('next-auth/jwt');
-if (typeof NextAuthJWT.encode !== 'function') {
-  NextAuthJWT = NextAuthJWT.default;
-}
-const { tokenize: tokenizeCookies } = require('simple-cookie');
-const tables = require('../../tables');
-const jwtConf = require('../../auth-flow/jwt')({ NextAuthJWT });
+import assert from 'assert';
+import { UserInputError, ForbiddenError } from 'apollo-server-lambda';
+import NextAuthJWT, { JWTEncodeParams } from 'next-auth/jwt';
+import { tokenize as tokenizeCookies } from 'simple-cookie';
+import tables from '../../tables';
+import jwtConf from '../../auth-flow/jwt';
 
 const inTesting = process.env.ARC_ENV === 'testing';
 
-module.exports = {
+export default {
   Mutation: {
-    async pretendUser(_, { userId }, context) {
+    async pretendUser(_: any, { userId }: { userId: string }, context: GraphqlContext) {
       if (!inTesting) {
         throw new ForbiddenError('Forbidden');
       }
@@ -41,7 +36,7 @@ module.exports = {
   },
 };
 
-async function generateToken(userSecret, options) {
+async function generateToken(userSecret: string, options: Partial<JWTEncodeParams>) {
   return await NextAuthJWT.encode({
     ...jwtConf,
     token: { accessToken: userSecret },

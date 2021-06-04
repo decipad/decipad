@@ -6,7 +6,7 @@ type ID = string;
 /* Business objects */
 
 type User = {
-  id: string
+  id: ID
   name: string
   email: string
   image: string
@@ -19,14 +19,14 @@ type UserWithSecret = User & {
 };
 
 type UserKey = {
-  id: string
+  id: ID
   user_id: string
   validated_at?: number
   validation_msg_sent_at?: number
 };
 
 type Role = {
-  id: string
+  id: ID
   name: string
   workspace: Workspace
   users: User[]
@@ -35,18 +35,18 @@ type Role = {
 type RoleAccess = {
   role: Role
   permission: PermissionType
-  canComment: Boolean
+  canComment: boolean
 };
 
 type RoleInvitation = {
-  id: string
+  id: ID
   role: Role
   user: User
   expires_at: Date
 };
 
 type Workspace = {
-  id: string
+  id: ID
   name: string
   roles: Role[]
 };
@@ -54,7 +54,7 @@ type Workspace = {
 type UserAccess = {
   user: User
   permission: PermissionType
-  canComment: Boolean
+  canComment: boolean
 };
 
 type PadAccess = {
@@ -63,14 +63,18 @@ type PadAccess = {
 };
 
 type Pad = {
-  id: string
+  id: ID
   name: string
-  access: PadAccess
-  workspace: Workspace
+  access?: PadAccess
+  workspace?: Workspace
 };
 
+type PadInput = {
+  name: string
+}
+
 type VerificationRequest = {
-  id: string
+  id: ID
   identifier: string
   token: string
   baseUrl: string
@@ -88,6 +92,20 @@ type Changes<T> = {
 type Resource = {
   type: string
   id: string
+};
+
+/* Pagination */
+
+type PageInput = {
+  cursor?: string
+  maxItems: number
+};
+
+type PagedResult<T> = {
+  items: Array<T>
+  count: number
+  hasNextPage: boolean
+  cursor?: string
 };
 
 
@@ -112,19 +130,43 @@ type TableRecodPut<T> = {
 type TableRecordChanges<T> = TableRecordPut<T> | 1;
 
 type PermissionRecord = {
-  id: string
+  id: ID
   resource_type: string
-  resource_uri: string
-  resource_id: string
-  user_id: string
-  given_by_user_id: string
+  resource_uri: URI
+  resource_id: ID
+  user_id: ID
+  given_by_user_id: ID
   type: PermissionType
-  role_id: string
-  parent_resource_uri: string
-  parent_permission_id: string
+  role_id: ID
+  parent_resource_uri: URI
+  parent_permission_id: ID
   can_comment: boolean
   created_at: number
 };
+
+type RoleAccess = {
+  role_id: ID
+  permission: PermissionType
+  canComment: boolean
+};
+
+type UserAccessRecord = {
+  user_id: ID
+  permission: PermissionType
+  canComment: boolean
+};
+
+type PadAccessRecord = {
+  roles: RoleAccessRecord[]
+  users: UserAccessRecord[]
+}
+
+type PadRecord = {
+  id: ID
+  name: string
+  workspace_id: ID
+};
+
 
 interface DataTable<T> {
   delete(key: Key): Promise<void>
@@ -139,6 +181,7 @@ interface DataTable<T> {
 
 type DataTables = {
   users: DataTable<UserWithSecret>
+  pads: DataTable<PadRecord>
   permissions: DataTable<PermissionRecord>
   [tableName: string]: DataTable<any>
 };
@@ -149,6 +192,7 @@ interface DynamoDbQuery {
   ExpressionAttributeValues: Record<string, string>
   ExclusiveStartKey?: string
   FilterExpression?: string
+  Limit?: number
 };
 
 /* Lambda */
@@ -158,3 +202,12 @@ type WSRequest = import('aws-lambda').APIGatewayProxyEventV2 & {
     connectionId: string
   }
 };
+
+/* GraphQL */
+
+type GraphqlContext = {
+  additionalHeaders: Map<string, string>
+  user?: User
+  subscriptionId?: ID
+  connectionId?: ID
+}

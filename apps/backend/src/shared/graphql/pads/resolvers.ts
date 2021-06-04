@@ -1,19 +1,18 @@
-'use strict';
-
-const arc = require('@architect/functions');
-const { nanoid } = require('nanoid');
-const { UserInputError } = require('apollo-server-lambda');
-const tables = require('../../tables');
-const { requireUser, check } = require('../authorization');
-const createResourcePermission = require('../../resource-permissions/create');
-const removeAllPermissionsFor = require('../../resource-permissions/remove-all-permissions-for');
-const by = require('../utils/by');
-const pubsub = require('../../pubsub');
-const paginate = require('../utils/paginate');
+import assert from 'assert';
+import arc from '@architect/functions';
+import { nanoid } from 'nanoid';
+import { UserInputError } from 'apollo-server-lambda';
+import tables from '../../tables';
+import { requireUser, check } from '../authorization';
+import createResourcePermission from '../../resource-permissions/create';
+import removeAllPermissionsFor from '../../resource-permissions/remove-all-permissions-for';
+import by from '../utils/by';
+import { notifyAllWithAccessTo, subscribe } from '../../pubsub';
+import paginate from '../utils/paginate';
 
 const resolvers = {
   Query: {
-    async pads(_, { page, workspaceId }, context) {
+    async pads(_: any, { page, workspaceId }: { page: PageInput, workspaceId: ID }, context: GraphqlContext) {
       const user = requireUser(context);
       const data = await tables();
 
@@ -29,11 +28,11 @@ const resolvers = {
         },
       };
 
-      return await paginate(
+      return await paginate<PermissionRecord, PadRecord>(
         data.permissions,
         query,
         page,
-        async (permission) => {
+        async (permission: PermissionRecord) => {
           return data.pads.get({ id: permission.resource_id });
         }
       );
@@ -41,7 +40,7 @@ const resolvers = {
   },
 
   Mutation: {
-    async createPad(_, { workspaceId, pad }, context) {
+    async createPad(_: any, { workspaceId, pad }: {workspaceId: ID, pad: PadInput} , context: GraphqlContext): Promise<Pad> {
       const workspaceResource = `/workspaces/${workspaceId}`;
       const user = await check(workspaceResource, context, 'WRITE');
 
@@ -67,7 +66,7 @@ const resolvers = {
       return newPad;
     },
 
-    async updatePad(_, { id, pad }, context) {
+    async updatePad(_: any, { id, pad }: { id: ID, pad: PadInput}, context: GraphqlContext): Promise<Pad> {
       const resource = `/pads/${id}`;
       await check(resource, context, 'WRITE');
 
@@ -79,7 +78,7 @@ const resolvers = {
 
       const changedPad = { ...previousPad, ...pad };
       await data.pads.put(changedPad);
-      await pubsub.notifyAllWithAccessTo(resource, 'padsChanged', {
+      await notifyAllWithAccessTo(resource, 'padsChanged', {
         updated: [
           {
             id,
@@ -92,7 +91,7 @@ const resolvers = {
       return changedPad;
     },
 
-    async removePad(_, { id }, context) {
+    async removePad(_: any, { id }: { id: ID }, context: GraphqlContext) {
       const resource = `/pads/${id}`;
       await check(resource, context, 'ADMIN');
 
@@ -102,9 +101,9 @@ const resolvers = {
     },
 
     async sharePadWithRole(
-      _,
-      { padId, roleId, permissionType, canComment },
-      context
+      _: any,
+      { padId, roleId, permissionType, canComment }: { padId: ID, roleId: ID, permissionType: PermissionType, canComment: boolean},
+      context: GraphqlContext
     ) {
       const resource = `/pads/${padId}`;
       const actorUser = await check(resource, context, 'ADMIN');
@@ -125,7 +124,7 @@ const resolvers = {
       });
     },
 
-    async unsharePadWithRole(_, { padId, roleId }, context) {
+    async unsharePadWithRole(_: any, { padId, roleId }: { padId: ID, roleId: ID }, context: GraphqlContext) {
       const resource = `/pads/${padId}`;
       await check(resource, context, 'ADMIN');
 
@@ -136,9 +135,9 @@ const resolvers = {
     },
 
     async sharePadWithUser(
-      _,
-      { padId, userId, permissionType, canComment },
-      context
+      _: any,
+      { padId, userId, permissionType, canComment }: { padId: ID, userId: ID, permissionType: PermissionType, canComment: boolean },
+      context: GraphqlContext
     ) {
       const resource = `/pads/${padId}`;
       const actorUser = await check(resource, context, 'ADMIN');
@@ -159,7 +158,7 @@ const resolvers = {
       });
     },
 
-    async unsharePadWithUser(_, { padId, userId }, context) {
+    async unsharePadWithUser(_: any, { padId, userId }: { padId: ID, userId: ID}, context: GraphqlContext) {
       const resource = `/pads/${padId}`;
       await check(resource, context, 'ADMIN');
       const data = await tables();
@@ -169,9 +168,9 @@ const resolvers = {
     },
 
     async sharePadWithEmail(
-      _,
-      { padId, email, permissionType, canComment },
-      context
+      _: any,
+      { padId, email, permissionType, canComment }: { padId: ID, email: string, permissionType: PermissionType, canComment: boolean},
+      context: GraphqlContext
     ) {
       const resource = `/pads/${padId}`;
       const actingUser = await check(resource, context, 'ADMIN');
@@ -247,11 +246,13 @@ const resolvers = {
 
   Subscription: {
     padsChanged: {
-      async subscribe(_, { workspaceId }, context) {
+      async subscribe(_: any, { workspaceId }: {workspaceId: ID}, context: GraphqlContext) {
         const user = requireUser(context);
-        return await pubsub.subscribe({
-          subscriptionId: context.subscriptionId,
-          connectionId: context.connectionId,
+        assert(context.subscriptionId, 'no subscriptionId in context');
+        assert(context.connectionId, 'no connectionId in context');
+        return await subscribe({
+          subscriptionId: context.subscriptionId!,
+          connectionId: context.connectionId!,
           user,
           type: 'padsChanged',
           filter: JSON.stringify({ workspace_id: workspaceId }),
@@ -261,7 +262,7 @@ const resolvers = {
   },
 
   Pad: {
-    async access(pad) {
+    async access(pad: Pad): Promise<PadAccessRecord> {
       const resource = `/pads/${pad.id}`;
       const data = await tables();
       const permissions = (
@@ -298,25 +299,25 @@ const resolvers = {
       };
     },
 
-    async workspace(pad, _, context) {
+    async workspace(pad: PadRecord, _: any): Promise<Workspace> {
       const data = await tables();
       return await data.workspaces.get({ id: pad.workspace_id });
     },
   },
 
   RoleAccess: {
-    async role({ role_id }) {
+    async role({ role_id }: { role_id: ID}): Promise<Role> {
       const data = await tables();
       return await data.workspaceroles.get({ id: role_id });
     },
   },
 
   UserAccess: {
-    async user({ user_id }) {
+    async user({ user_id }: { user_id: ID}): Promise<User> {
       const data = await tables();
       return await data.users.get({ id: user_id });
     },
   },
 };
 
-module.exports = resolvers;
+export default resolvers;

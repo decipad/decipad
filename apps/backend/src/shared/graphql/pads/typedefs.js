@@ -1,4 +1,4 @@
-module.exports = ({ gql }) => gql`
+export default gql`
   input PadInput {
     name: String
     tags: [String!]

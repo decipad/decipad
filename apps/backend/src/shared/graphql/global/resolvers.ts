@@ -1,24 +1,20 @@
-'use strict';
+import tables from '../../tables';
 
-const tables = require('../../tables');
-
-const resolvers = {
+export default {
   Query: {
-    me(parent, args, context /*, info*/) {
+    me(_: any, __: any, context: GraphqlContext): User | undefined {
       return context.user;
     },
   },
 
   Permission: {
-    async user(permission) {
+    async user(permission: PermissionRecord): Promise<User> {
       const data = await tables();
       return await data.users.get({ id: permission.user_id });
     },
-    async givenBy(permission) {
+    async givenBy(permission: PermissionRecord): Promise<User> {
       const data = await tables();
       return await data.users.get({ id: permission.given_by_user_id });
     },
   },
 };
-
-module.exports = resolvers;

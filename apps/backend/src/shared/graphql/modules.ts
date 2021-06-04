@@ -11,7 +11,12 @@ import pads from './pads';
 import share from './share';
 import hello from './hello';
 
-const modules = [
+type GraphqlModule = {
+  typedefs: any
+  resolvers: any
+}
+
+const modules: GraphqlModule[] = [
   base,
   date,
   glob,

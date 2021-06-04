@@ -1,7 +1,7 @@
-const { GraphQLScalarType } = require('graphql');
-const { Kind } = require('graphql/language');
+import { GraphQLScalarType } from 'graphql';
+import { Kind } from 'graphql/language';
 
-module.exports = {
+export default {
   Date: new GraphQLScalarType({
     name: 'Date',
     description: 'Date custom scalar type',
