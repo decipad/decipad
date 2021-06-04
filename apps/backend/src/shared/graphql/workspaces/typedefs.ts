@@ -1,4 +1,6 @@
-module.exports = ({ gql }) => gql`
+import { gql } from 'apollo-server-lambda';
+
+export default gql`
   input WorkspaceInput {
     name: String!
   }

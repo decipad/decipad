@@ -6,7 +6,7 @@ type SubscribeArguments = {
   connectionId: ID
   user: TableRecordIdentifier,
   type: string,
-  filter: string
+  filter?: string
 };
 
 async function subscribe({subscriptionId, connectionId, user, type, filter }: SubscribeArguments): Promise<AsyncIterator<TableRecordChanges<any>>> {

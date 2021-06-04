@@ -1,18 +1,17 @@
-'use strict';
+import assert from 'assert';
+import { nanoid } from 'nanoid';
+import { UserInputError } from 'apollo-server-lambda';
+import tables from '../../tables';
+import { requireUser, check, isAuthorized } from '../authorization';
+import createResourcePermission from '../../resource-permissions/create';
+import queryAccessibleResources from '../../resource-permissions/query-accessible-resources';
+import removeAllPermissionsFor from '../../resource-permissions/remove-all-permissions-for';
+import by from '../utils/by';
+import { notifyAllWithAccessTo, subscribe } from '../../pubsub';
 
-const { nanoid } = require('nanoid');
-const { UserInputError } = require('apollo-server-lambda');
-const tables = require('../../tables');
-const { requireUser, check, isAuthorized } = require('../authorization');
-const createResourcePermission = require('../../resource-permissions/create');
-const queryAccessibleResources = require('../../resource-permissions/query-accessible-resources');
-const removeAllPermissionsFor = require('../../resource-permissions/remove-all-permissions-for');
-const by = require('../utils/by');
-const pubsub = require('../../pubsub');
-
-const resolvers = {
+export default {
   Query: {
-    async workspaces(_, __, context) {
+    async workspaces(_: any, __: any, context: GraphqlContext) {
       const user = requireUser(context);
       const data = await tables();
 
@@ -44,7 +43,7 @@ const resolvers = {
   },
 
   Mutation: {
-    async createWorkspace(_, { workspace }, context) {
+    async createWorkspace(_: any, { workspace }: { workspace: WorkspaceInput }, context: GraphqlContext) {
       const user = requireUser(context);
 
       const newWorkspace = {
@@ -87,7 +86,7 @@ const resolvers = {
       return newWorkspace;
     },
 
-    async updateWorkspace(_, { id, workspace }, context) {
+    async updateWorkspace(_: any, { id, workspace }: { id: ID, workspace: WorkspaceInput}, context: GraphqlContext) {
       const resource = `/workspaces/${id}`;
       await check(resource, context, 'WRITE');
 
@@ -100,7 +99,7 @@ const resolvers = {
       const newWorkspace = { ...previousWorkspace, ...workspace };
       await data.workspaces.put(newWorkspace);
 
-      await pubsub.notifyAllWithAccessTo(resource, 'workspacesChanged', {
+      await notifyAllWithAccessTo(resource, 'workspacesChanged', {
         updated: [
           {
             id,
@@ -112,7 +111,7 @@ const resolvers = {
       return newWorkspace;
     },
 
-    async removeWorkspace(_, { id }, context) {
+    async removeWorkspace(_: any, { id }: { id: ID }, context: GraphqlContext) {
       await check(`/workspaces/${id}`, context, 'ADMIN');
 
       const data = await tables();
@@ -137,9 +136,11 @@ const resolvers = {
 
   Subscription: {
     workspacesChanged: {
-      async subscribe(_, __, context) {
+      async subscribe(_: any, __: any, context: GraphqlContext) {
+        assert(context.subscriptionId, 'context does not have subscriptionId');
+        assert(context.connectionId, 'context does not have connectionId');
         const user = requireUser(context);
-        return await pubsub.subscribe({
+        return await subscribe({
           subscriptionId: context.subscriptionId,
           connectionId: context.connectionId,
           user,
@@ -150,7 +151,7 @@ const resolvers = {
   },
 
   Workspace: {
-    async roles(workspace, _, context) {
+    async roles(workspace: Workspace, _: any, context: GraphqlContext) {
       const user = requireUser(context);
       const data = await tables();
       let roles;
@@ -189,4 +190,3 @@ const resolvers = {
   },
 };
 
-module.exports = resolvers;

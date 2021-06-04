@@ -62,6 +62,10 @@ type Workspace = {
   roles: Role[]
 };
 
+type WorkspaceInput = {
+  name: string
+};
+
 type UserAccess = {
   user: User
   permission: PermissionType
