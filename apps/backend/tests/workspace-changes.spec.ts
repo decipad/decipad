@@ -1,5 +1,3 @@
-'use strict';
-
 /* eslint-env jest */
 
 import waitForExpect from 'wait-for-expect';
@@ -83,8 +81,8 @@ test('workspaces changes', () => {
       expect(workspaces[0]).toMatchObject({
         name: 'Workspace 2',
       });
-    });
-  }, 10000);
+    }, 10000);
+  }, 15000);
 
   it('notifies you when you update a workspace', async () => {
     const client = withAuth(await auth());
@@ -104,8 +102,8 @@ test('workspaces changes', () => {
       expect(workspaces[0]).toMatchObject({
         name: 'Workspace 2 renamed',
       });
-    });
-  }, 10000);
+    }, 10000);
+  }, 15000);
 
   it('allows admin to create role in workspace', async () => {
     const client = withAuth(await auth());
@@ -179,8 +177,8 @@ test('workspaces changes', () => {
       expect(inviteeWorkspaces[0]).toMatchObject({
         name: 'Workspace 2 renamed again',
       });
-    });
-  }, 10000);
+    }, 10000);
+  }, 15000);
 
   it('notifies other user when access is revoked', async () => {
     const client = withAuth(await auth());
@@ -194,11 +192,11 @@ test('workspaces changes', () => {
 
     await waitForExpect(() => {
       expect(inviteeWorkspaces).toHaveLength(0);
-    });
+    }, 10000);
 
     // admin user still has workspace
     expect(workspaces).toHaveLength(1);
-  });
+  }, 15000);
 });
 
 async function createClient(userId: string) {
@@ -262,5 +260,5 @@ async function subscribe(userId: string, workspaces: Workspace[], subscriptions:
     })
   );
 
-  await timeout(4000);
+  await timeout(6000);
 }

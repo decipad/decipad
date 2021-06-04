@@ -9,7 +9,7 @@ type SubscribeArguments = {
   filter?: string
 };
 
-async function subscribe({subscriptionId, connectionId, user, type, filter }: SubscribeArguments): Promise<AsyncIterator<TableRecordChanges<any>>> {
+async function subscribe({subscriptionId, connectionId, user, type, filter }: SubscribeArguments): Promise<AsyncIterable<TableRecordChanges<any>>> {
   const data = await tables();
   const newSubscription = {
     id: subscriptionId,
@@ -22,7 +22,7 @@ async function subscribe({subscriptionId, connectionId, user, type, filter }: Su
 
   // We return a fake async iterator because, in reality,
   // updates are sent through another process.
-  return fakeAsyncIterator();
+  return fakeAsyncIterable();
 }
 
 async function notifyOne(user: TableRecordIdentifier, type: string, changes: TableRecordChanges<any>) {
@@ -70,13 +70,17 @@ async function notifyAllWithAccessTo(resource: URI, type: string, changes: Table
   } while (lastKey);
 }
 
-function fakeAsyncIterator(): AsyncIterator<TableRecordChanges<any>> {
+function fakeAsyncIterable(): AsyncIterable<TableRecordChanges<any>> {
   return {
-    next(): Promise<any> {
-      return new Promise(() => {
-        // do nothing
-      });
-    },
+    [Symbol.asyncIterator]() {
+      return {
+        next(): Promise<any> {
+          return new Promise(() => {
+            // do nothing
+          });
+        },
+      }
+    }
   };
 }
 

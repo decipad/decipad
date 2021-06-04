@@ -1,5 +1,3 @@
-'use strict';
-
 /* eslint-env jest */
 
 import waitForExpect from 'wait-for-expect';
@@ -106,8 +104,8 @@ test('pad changes', () => {
       expect(pads[0]).toMatchObject({
         name: 'Pad 2',
       });
-    });
-  }, 10000);
+    }, 10000);
+  }, 15000);
 
   it('notifies you when you update a pad', async () => {
     const client = withAuth(await auth());
@@ -175,8 +173,8 @@ test('pad changes', () => {
       expect(inviteepads[0]).toMatchObject({
         name: 'Pad 2 renamed again',
       });
-    });
-  }, 10000);
+    }, 10000);
+  }, 15000);
 
   it('notifies other user when access is revoked', async () => {
     const client = withAuth(await auth());
@@ -190,11 +188,11 @@ test('pad changes', () => {
 
     await waitForExpect(() => {
       expect(inviteepads).toHaveLength(0);
-    });
+    }, 10000);
 
     // admin user still has workspace
     expect(pads).toHaveLength(1);
-  });
+  }, 15000);
 });
 
 async function createClient(userId: string) {
@@ -258,5 +256,5 @@ async function subscribe(userId: string, workspaceId: string, pads: Pad[], subsc
     })
   );
 
-  await timeout(4000);
+  await timeout(6000);
 }

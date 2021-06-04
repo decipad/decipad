@@ -1,5 +1,3 @@
-'use strict';
-
 /* eslint-env jest */
 
 import arc from '@architect/functions';
@@ -7,7 +5,7 @@ import test from './utils/test-with-sandbox';
 import { withAuth, gql } from './utils/call-graphql';
 import { withAuth as callWithAuth } from './utils/call-simple';
 import auth from './utils/auth';
-import createResourcePermission from '../src/shared/resource-permissions/create';
+import createResourcePermission from '../lib/resource-permissions/create';
 
 test('share with email', () => {
   let targetUserId: string;

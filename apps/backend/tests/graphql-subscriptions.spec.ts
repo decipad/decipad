@@ -1,5 +1,3 @@
-'use strict';
-
 /* eslint-env jest */
 
 import { ApolloClient, StoreObject } from '@apollo/client';

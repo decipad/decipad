@@ -1,5 +1,3 @@
-'use strict';
-
 /* eslint-env jest */
 
 import test from './utils/test-with-sandbox';

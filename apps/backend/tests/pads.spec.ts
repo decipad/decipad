@@ -1,5 +1,3 @@
-'use strict';
-
 /* eslint-env jest */
 
 import arc from '@architect/functions';

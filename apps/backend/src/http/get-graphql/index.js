@@ -587676,7 +587676,7 @@ var resolvers_default = {};
 // lib/graphql/base/index.ts
 var base_default = { typedefs: typedefs_default, resolvers: resolvers_default };
 
-// lib/graphql/date/typedefs.js
+// lib/graphql/date/typedefs.ts
 var import_apollo_server_lambda2 = __toModule(require_dist14());
 var typedefs_default2 = import_apollo_server_lambda2.gql`
   scalar Date
@@ -588087,7 +588087,7 @@ __name(generateToken, "generateToken");
 // lib/graphql/auth/index.ts
 var auth_default = { typedefs: typedefs_default7, resolvers: resolvers_default7 };
 
-// lib/graphql/roles/typedefs.js
+// lib/graphql/roles/typedefs.ts
 var import_apollo_server_lambda12 = __toModule(require_dist14());
 var typedefs_default8 = import_apollo_server_lambda12.gql`
   input RoleInput {
@@ -588129,6 +588129,22 @@ var typedefs_default8 = import_apollo_server_lambda12.gql`
 // lib/graphql/roles/resolvers.ts
 var import_functions2 = __toModule(require_src4());
 var import_apollo_server_lambda13 = __toModule(require_dist14());
+
+// lib/tables/all-pages.ts
+async function* allPages(table, query) {
+  let cursor;
+  do {
+    query.ExclusiveStartKey = cursor;
+    const result = await table.query(query);
+    for (const item of result.Items) {
+      yield item;
+    }
+    cursor = result.LastEvaluatedKey;
+  } while (cursor);
+}
+__name(allPages, "allPages");
+
+// lib/graphql/roles/resolvers.ts
 var resolvers_default8 = {
   Mutation: {
     async createRole(_, { role }, context) {
@@ -588318,17 +588334,18 @@ async function checkIfCanRemoveUserFromRole({ role, userId }) {
   let hasAnotherAdmin = false;
   for (const role2 of roles) {
     const roleResource = `/roles/${role2.id}`;
-    const permissions = (await data.permissions.query({
+    const query = {
       IndexName: "byResource",
-      KeyConditionExpression: "resource_uri = :resource_uri and type = :type",
+      KeyConditionExpression: "resource_uri = :resource_uri",
       ExpressionAttributeValues: {
-        ":resource_uri": roleResource,
-        ":type": "ADMIN"
+        ":resource_uri": roleResource
       }
-    })).Items;
-    if (permissions.some((permission) => permission.user_id !== userId)) {
-      hasAnotherAdmin = true;
-      break;
+    };
+    for await (const permission of allPages(data.permissions, query)) {
+      if (permission.type === "ADMIN" && permission.user_id !== userId) {
+        hasAnotherAdmin = true;
+        break;
+      }
     }
   }
   if (!hasAnotherAdmin) {
@@ -588498,7 +588515,7 @@ async function subscribe({ subscriptionId, connectionId, user, type, filter }) {
     filter
   };
   await data.subscriptions.put(newSubscription);
-  return fakeAsyncIterator();
+  return fakeAsyncIterable();
 }
 __name(subscribe, "subscribe");
 async function notifyMany(userIds, type, changes) {
@@ -588535,15 +588552,19 @@ async function notifyAllWithAccessTo(resource, type, changes) {
   } while (lastKey);
 }
 __name(notifyAllWithAccessTo, "notifyAllWithAccessTo");
-function fakeAsyncIterator() {
+function fakeAsyncIterable() {
   return {
-    next() {
-      return new Promise(() => {
-      });
+    [Symbol.asyncIterator]() {
+      return {
+        next() {
+          return new Promise(() => {
+          });
+        }
+      };
     }
   };
 }
-__name(fakeAsyncIterator, "fakeAsyncIterator");
+__name(fakeAsyncIterable, "fakeAsyncIterable");
 function canonifyChanges(changes) {
   if (!changes.added) {
     changes.added = [];
@@ -588709,7 +588730,7 @@ var resolvers_default9 = {
 // lib/graphql/workspaces/index.ts
 var workspaces_default = { typedefs: typedefs_default9, resolvers: resolvers_default9 };
 
-// lib/graphql/pads/typedefs.js
+// lib/graphql/pads/typedefs.ts
 var import_apollo_server_lambda16 = __toModule(require_dist14());
 var typedefs_default10 = import_apollo_server_lambda16.gql`
   input PadInput {
@@ -589336,7 +589357,7 @@ var resolvers_default11 = resolvers2;
 // lib/graphql/share/index.ts
 var share_default = { typedefs: typedefs_default11, resolvers: resolvers_default11 };
 
-// lib/graphql/hello/typedefs.js
+// lib/graphql/hello/typedefs.ts
 var import_apollo_server_lambda19 = __toModule(require_dist14());
 var typedefs_default12 = import_apollo_server_lambda19.gql`
   extend type Subscription {

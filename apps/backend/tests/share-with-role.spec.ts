@@ -1,12 +1,10 @@
-'use strict';
-
 /* eslint-env jest */
 
 import test from './utils/test-with-sandbox';
 import { withAuth, gql } from './utils/call-graphql';
 import auth from './utils/auth';
 import { timeout } from './utils/timeout';
-import createResourcePermission from '../src/shared/resource-permissions/create';
+import createResourcePermission from '../lib/resource-permissions/create';
 
 test('share with role', () => {
   let workspace: Workspace;

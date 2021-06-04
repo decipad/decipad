@@ -1,15 +1,13 @@
-'use strict';
-
 /* eslint-env jest */
 
 import test from './utils/test-with-sandbox';
 import { withAuth } from './utils/call-simple';
 import auth from './utils/auth';
 import Automerge from 'automerge';
-import { encode } from '../src/shared/resource';
+import { encode } from '../lib/resource';
 
-test('sync docs', async () => {
-  let call = withAuth((await auth()).token);
+test('sync docs', () => {
+  let call: ReturnType<typeof withAuth>;
   let pad = {
     value: {
       id: 'padid1',
@@ -19,6 +17,10 @@ test('sync docs', async () => {
     },
   };
   let doc = Automerge.from(pad, 'agent id 1');
+
+  beforeAll(async () => {
+    call = withAuth((await auth()).token);
+  });
 
   it('PUT /api/syncdoc/:id', () => {
     return call(`/api/syncdoc/${encode('/pads/padid')}`, {

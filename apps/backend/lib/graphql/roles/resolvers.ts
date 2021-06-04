@@ -2,6 +2,7 @@ import arc from '@architect/functions';
 import { nanoid } from 'nanoid';
 import { ForbiddenError, UserInputError } from 'apollo-server-lambda';
 import tables from '../../tables';
+import allPages from '../../tables/all-pages';
 import { check, isAuthorized } from '../authorization';
 
 export default {
@@ -256,20 +257,19 @@ async function checkIfCanRemoveUserFromRole({ role, userId }: { role: RoleRecord
   let hasAnotherAdmin = false;
   for (const role of roles) {
     const roleResource = `/roles/${role.id}`;
-    const permissions = (
-      await data.permissions.query({
-        IndexName: 'byResource',
-        KeyConditionExpression: 'resource_uri = :resource_uri and type = :type',
-        ExpressionAttributeValues: {
-          ':resource_uri': roleResource,
-          ':type': 'ADMIN',
-        },
-      })
-    ).Items;
+    const query = {
+      IndexName: 'byResource',
+      KeyConditionExpression: 'resource_uri = :resource_uri',
+      ExpressionAttributeValues: {
+        ':resource_uri': roleResource
+      },
+    };
 
-    if (permissions.some((permission: PermissionRecord) => permission.user_id !== userId)) {
-      hasAnotherAdmin = true;
-      break;
+    for await (const permission of allPages(data.permissions, query)) {
+      if (permission.type === 'ADMIN' && permission.user_id !== userId) {
+        hasAnotherAdmin = true;
+        break;
+      }
     }
   }
 
