@@ -1,15 +1,13 @@
-'use strict';
-
-const arc = require('@architect/functions');
-const { nanoid } = require('nanoid');
-const tables = require('../../tables');
-const { requireUser, check } = require('../authorization');
-const createResourcePermission = require('../../resource-permissions/create');
-const paginate = require('../utils/paginate');
+import arc from '@architect/functions';
+import { nanoid } from 'nanoid';
+import tables from '../../tables';
+import { requireUser, check } from '../authorization';
+import createResourcePermission from '../../resource-permissions/create';
+import paginate from '../utils/paginate';
 
 const resolvers = {
   Query: {
-    async resourceSharedWith(_, { resource }, context) {
+    async resourceSharedWith(_: any, { resource }: { resource: string }, context: GraphqlContext): Promise<SharedWith> {
       const user = await checkAdminAccessToResource(resource, context);
       const data = await tables();
 
@@ -75,7 +73,7 @@ const resolvers = {
       };
     },
 
-    async resourcesSharedWithMe(_, { page, resourceType }, context) {
+    async resourcesSharedWithMe(_: any, { page, resourceType }: {page: PageInput, resourceType: string }, context: GraphqlContext): Promise<PagedResult<SharedResource>> {
       const user = requireUser(context);
       const data = await tables();
 
@@ -89,7 +87,7 @@ const resolvers = {
         },
       };
 
-      return await paginate(
+      return await paginate<PermissionRecord, SharedResource>(
         data.permissions,
         q,
         page,
@@ -100,9 +98,9 @@ const resolvers = {
 
   Mutation: {
     async shareWithRole(
-      _,
-      { resource, roleId, permissionType, canComment },
-      context
+      _: any,
+      { resource, roleId, permissionType, canComment }: { resource: URI, roleId: ID, permissionType: PermissionType, canComment: boolean },
+      context: GraphqlContext
     ) {
       const actorUser = await checkAdminAccessToResource(resource, context);
 
@@ -116,9 +114,9 @@ const resolvers = {
     },
 
     async shareWithUser(
-      _,
-      { resource, userId, permissionType, canComment },
-      context
+      _: any,
+      { resource, userId, permissionType, canComment }: { resource: URI, userId: ID, permissionType: PermissionType, canComment: boolean },
+      context: GraphqlContext
     ) {
       const actorUser = await checkAdminAccessToResource(resource, context);
 
@@ -132,9 +130,9 @@ const resolvers = {
     },
 
     async inviteToShareWithEmail(
-      _,
-      { resource, resourceName, email, permissionType, canComment },
-      context
+      _: any,
+      { resource, resourceName, email, permissionType, canComment }: { resource: URI, resourceName: string, email: string, permissionType: PermissionType, canComment: boolean },
+      context: GraphqlContext
     ) {
       const actingUser = await checkAdminAccessToResource(resource, context);
 
@@ -202,7 +200,7 @@ const resolvers = {
       });
     },
 
-    async unShareWithRole(_, { resource, roleId }, context) {
+    async unShareWithRole(_: any, { resource, roleId }: {resource: URI, roleId: ID }, context: GraphqlContext) {
       await checkAdminAccessToResource(resource, context);
       const data = await tables();
       await data.permissions.delete({
@@ -210,7 +208,7 @@ const resolvers = {
       });
     },
 
-    async unShareWithUser(_, { resource, userId }, context) {
+    async unShareWithUser(_: any, { resource, userId }: { resource: URI, userId: ID }, context: GraphqlContext) {
       await checkAdminAccessToResource(resource, context);
       const data = await tables();
       await data.permissions.delete({
@@ -220,25 +218,25 @@ const resolvers = {
   },
 
   SharedWithUser: {
-    async user(sharedWithUser) {
+    async user(sharedWithUser: SharedWithUserRecord) {
       const data = await tables();
       return await data.users.get({ id: sharedWithUser.user_id });
     },
   },
 
   SharedWithRole: {
-    async role(sharedWithRole) {
+    async role(sharedWithRole: SharedWithRoleRecord) {
       const data = await tables();
       return await data.workspaceroles.get({ id: sharedWithRole.role_id });
     },
   },
 };
 
-async function checkAdminAccessToResource(resource, context) {
+async function checkAdminAccessToResource(resource: URI, context: GraphqlContext) {
   return await check(resource, context, 'ADMIN');
 }
 
-function resourcePermissionToSharedResource(resourcePermission) {
+function resourcePermissionToSharedResource(resourcePermission: PermissionRecord): SharedResource {
   return {
     gqlType: 'SharedResource',
     resource: resourcePermission.resource_uri,
@@ -247,7 +245,7 @@ function resourcePermissionToSharedResource(resourcePermission) {
   };
 }
 
-function parseResource(resource) {
+function parseResource(resource: URI): Resource {
   const parts = resource.split('/');
   return {
     type: parts[1],
@@ -255,4 +253,4 @@ function parseResource(resource) {
   };
 }
 
-module.exports = resolvers;
+export default resolvers;

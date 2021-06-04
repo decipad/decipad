@@ -179,6 +179,35 @@ type RoleRecord = {
   system?: boolean
 };
 
+type SharedWithUserRecord = {
+  user_id: ID
+  permissionType: PermissionType
+  canComment: boolean
+};
+
+type SharedWithRoleRecord = {
+  role_id: ID
+  permissionType: PermissionType
+  canComment: boolean
+};
+
+type SharedWith = {
+  users: SharedWithUserRecord[]
+  roles: SharedWithRoleRecord[]
+  pendingInvitations: ShareInvitation[]
+};
+
+type ShareInvitation = {
+  email: string
+};
+
+type SharedResource = {
+  gqlType?: string,
+  resource: string
+  permission: PermissionType
+  canComment: boolean
+};
+
 interface DataTable<T> {
   delete(key: Key): Promise<void>
   get(key: Key): Promise<T>
