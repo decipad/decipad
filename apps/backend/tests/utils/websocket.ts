@@ -1,5 +1,7 @@
 import EventEmitter from 'events';
 
+let websocketIndex = 0;
+
 function createWebsocket(token: string): typeof WebSocket {
   class DeciWebsocket extends EventEmitter implements WebSocket {
     static CLOSED = WebSocket.CLOSED;
@@ -13,6 +15,8 @@ function createWebsocket(token: string): typeof WebSocket {
     readonly OPEN = WebSocket.OPEN;
 
     private client: WebSocket;
+
+    private idx = ++websocketIndex;
 
     constructor(url: string, protocols: (string[] | string | undefined) = []) {
       super();
@@ -37,8 +41,9 @@ function createWebsocket(token: string): typeof WebSocket {
 
     set onclose(callback: (ev: CloseEvent) => any) {
       this.client.onclose = (event: CloseEvent) => {
+        consooe.log('websocket %d: closed', this.idx);
         this.emit('close');
-        callback(event);
+        return callback(event);
       };
     }
 
@@ -47,7 +52,9 @@ function createWebsocket(token: string): typeof WebSocket {
     }
 
     set onerror(callback: (ev: Event) => any) {
-      this.client.onerror = callback;
+      this.client.onerror = (ev: Event) => {
+        return callback(ev);
+      };
     }
 
     get onerror() {
@@ -56,12 +63,7 @@ function createWebsocket(token: string): typeof WebSocket {
 
     set onmessage(callback: (ev: MessageEvent<any>) => any) {
       this.client.onmessage = (ev: MessageEvent<any>) => {
-        const message = JSON.parse(ev!.data);
-        if (message.type === 'data') {
-          // legacy message type.
-          // discard
-        }
-        callback(ev);
+        return callback(ev);
       };
     }
 
@@ -70,7 +72,9 @@ function createWebsocket(token: string): typeof WebSocket {
     }
 
     set onopen(callback: (ev: Event) => any) {
-      this.client.onopen = callback;
+      this.client.onopen = (ev: Event) => {
+        return callback(ev);
+      };
     }
 
     get onopen() {

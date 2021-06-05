@@ -42,7 +42,7 @@ test('pad changes', () => {
 
   it('can subscribe to pad changes', async () => {
     await subscribe('test user id 1', workspace.id, pads, subscriptions);
-  }, 10000);
+  }, 15000);
 
   it('notifies you when you add a pad', async () => {
     const client = withAuth(await auth());
@@ -130,7 +130,7 @@ test('pad changes', () => {
 
   it('other user can subscribe to pads changes', async () => {
     await subscribe('test user id 2', workspace.id, inviteepads, subscriptions);
-  }, 10000);
+  }, 15000);
 
   it('allows admin to share with other user', async () => {
     const client = withAuth(await auth());
@@ -197,7 +197,7 @@ test('pad changes', () => {
 
 async function createClient(userId: string) {
   const { token } = await auth(userId);
-  const link = createWebsocketLink(createDeciWebsocket(token), 15000);
+  const link = createWebsocketLink(createDeciWebsocket(token), 120000);
   return withAuth({ token, link });
 }
 
@@ -256,5 +256,5 @@ async function subscribe(userId: string, workspaceId: string, pads: Pad[], subsc
     })
   );
 
-  await timeout(6000);
+  await timeout(10000);
 }

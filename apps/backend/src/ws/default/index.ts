@@ -55,6 +55,11 @@ async function handleGraphql(connId: string, message: any): Promise<HttpResponse
   return new Promise((resolve, reject) => {
     const websocket = makeWebsocket();
     server.opened(websocket, context);
+    let timeout = setTimeout(() => resolve(), 5000);
+    const reply = (r) => {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => resolve(r), 2000)
+    }
     function makeWebsocket() {
       return {
         protocol: 'graphql-transport-ws',
@@ -89,7 +94,7 @@ async function handleGraphql(connId: string, message: any): Promise<HttpResponse
               });
             }
           }
-          resolve();
+          reply();
         },
         async close(code: number, reason: string) {
           console.error(
@@ -111,9 +116,8 @@ async function handleGraphql(connId: string, message: any): Promise<HttpResponse
               // Sending connection init because already acknowledged.
               // We have to set the server into the same state
               //   as it was after receiving the connection_init message.
-              await cb(
-                JSON.stringify({ type: 'connection_init', payload: {} })
-              );
+              const m3 = JSON.stringify({ type: 'connection_init', payload: {} })
+              await cb(m3);
             }
 
             if (m.type === 'start') {

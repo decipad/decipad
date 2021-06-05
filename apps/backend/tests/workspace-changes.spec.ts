@@ -25,7 +25,7 @@ test('workspaces changes', () => {
 
   it('can subscribe to workspace changes', async () => {
     await subscribe('test user id 1', workspaces, subscriptions);
-  }, 10000);
+  }, 15000);
 
   it('notifies you when you add a workspace', async () => {
     const client = withAuth(await auth());
@@ -143,7 +143,7 @@ test('workspaces changes', () => {
 
   it('can subscribe to workspace changes', async () => {
     await subscribe('test user id 2', inviteeWorkspaces, subscriptions);
-  }, 10000);
+  }, 15000);
 
   it('allows receiving user to accept invitation for role', async () => {
     const invitesForUrl = invites.map((i) => i.id).join(',');
@@ -201,7 +201,7 @@ test('workspaces changes', () => {
 
 async function createClient(userId: string) {
   const { token } = await auth(userId);
-  const link = createWebsocketLink(createDeciWebsocket(token), 15000);
+  const link = createWebsocketLink(createDeciWebsocket(token), 120000);
   return withAuth({ token, link });
 }
 
@@ -260,5 +260,5 @@ async function subscribe(userId: string, workspaces: Workspace[], subscriptions:
     })
   );
 
-  await timeout(6000);
+  await timeout(10000);
 }

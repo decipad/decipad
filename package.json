@@ -33,10 +33,8 @@
     "deploy:pr": "nx export client && cd apps/backend && ./node_modules/.bin/arc deploy --name ",
     "undeploy:pr": "cd apps/backend && ./node_modules/.bin/arc destroy ",
     "prepare": "husky install",
-    "build:backend": "npm run build:backend:http && npm run build:backend:queues && npm run build:backend:ws",
-    "build:backend:http": "cd apps/backend && ../../node_modules/.bin/esbuild src/http/*/index.ts --bundle --outdir=src/http --target=node14 --platform=node --format=cjs --legal-comments=none --keep-names",
-    "build:backend:queues": "cd apps/backend && ../../node_modules/.bin/esbuild src/queues/*/index.ts --bundle --outdir=src/queues --minify --target=node14 --platform=node --format=cjs --legal-comments=none --keep-names",
-    "build:backend:ws": "cd apps/backend && ../../node_modules/.bin/esbuild src/ws/*/index.ts --bundle --outdir=src/ws --minify --target=node14 --platform=node --format=cjs --legal-comments=none --keep-names"
+    "build:backend": "cd apps/backend && ../../node_modules/.bin/esbuild src/http/*/index.ts src/queues/*/index.ts src/ws/*/index.ts --bundle --minify --outdir=src --target=node14 --platform=node --format=cjs --legal-comments=none --keep-names",
+    "build:backend:watch": "npm run build:backend -- --watch"
   },
   "private": true,
   "devDependencies": {

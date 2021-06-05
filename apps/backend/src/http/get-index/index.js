@@ -1,24 +1,4 @@
-var __defProp = Object.defineProperty;
-var __markAsModule = (target) => __defProp(target, "__esModule", { value: true });
-var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
-var __export = (target, all) => {
-  for (var name in all)
-    __defProp(target, name, { get: all[name], enumerable: true });
-};
-
-// src/http/get-index/index.ts
-__markAsModule(exports);
-__export(exports, {
-  handler: () => handler
-});
-var handler = /* @__PURE__ */ __name(async function http() {
-  return {
-    statusCode: 200,
-    headers: {
-      "cache-control": "no-cache, no-store, must-revalidate, max-age=0, s-maxage=0",
-      "content-type": "text/html; charset=utf8"
-    },
-    body: `
+var a=Object.defineProperty;var l=c=>a(c,"__esModule",{value:!0}),o=(c,t)=>a(c,"name",{value:t,configurable:!0});var i=(c,t)=>{for(var e in t)a(c,e,{get:t[e],enumerable:!0})};l(exports);i(exports,{handler:()=>s});var s=o(async function(){return{statusCode:200,headers:{"cache-control":"no-cache, no-store, must-revalidate, max-age=0, s-maxage=0","content-type":"text/html; charset=utf8"},body:`
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -84,10 +64,4 @@ var handler = /* @__PURE__ */ __name(async function http() {
   </div>
 </body>
 </html>
-`
-  };
-}, "http");
-// Annotate the CommonJS export names for ESM import in node:
-0 && (module.exports = {
-  handler
-});
+`}},"http");0&&(module.exports={handler});
