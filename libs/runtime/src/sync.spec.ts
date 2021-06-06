@@ -52,7 +52,7 @@ const MAX_SMALL_TIMEOUT = 500;
 const MAX_TINY_TIMEOUT = 50;
 const fetchPrefix = process.env.DECI_API_URL + '/api';
 
-const runTests = () => {
+describe('sync', () => {
   const replicas: DeciRuntime[] = [];
   let websocketServer: WebSocketServer;
   const workspaceId = nanoid();
@@ -204,13 +204,7 @@ const runTests = () => {
   afterAll((done) => {
     websocketServer.stop(done);
   });
-};
-
-// if (!process.env.DECI_SYNC_TESTS) {
-//   describe.skip('sync', runTests);
-// } else {
-describe('sync', runTests);
-// }
+});
 
 function apiServer(deciWebsocketServer: DeciWebsocketServer) {
   const store = new Map<string, string>();
