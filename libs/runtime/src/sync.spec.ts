@@ -123,10 +123,6 @@ describe('sync', () => {
     expect(hasResponses).toBe(false);
   });
 
-  it('waits a bit', async () => {
-    await timeout(3000);
-  });
-
   it('starts api and websocket server', () => {
     websocketServer = new WebSocketServer('ws://localhost:3333/ws');
     deciWebsocketServer = createDeciWebsocketServer();
@@ -149,9 +145,9 @@ describe('sync', () => {
 
   it('makes random changes to the editors', async () => {
     await randomChangesToEditors(padEditors, 100);
-  }, 60000);
+  }, 90000);
 
-  it('waits a bit', async () => await timeout(30000), 31000);
+  it('waits a bit', async () => await timeout(10000), 11000);
 
   it('all converges', async () => {
     await waitForExpect(
