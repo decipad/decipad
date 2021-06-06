@@ -33,7 +33,8 @@
     "deploy:pr": "nx export client && cd apps/backend && ./node_modules/.bin/arc deploy --name ",
     "undeploy:pr": "cd apps/backend && ./node_modules/.bin/arc destroy ",
     "prepare": "husky install",
-    "build:backend": "esbuild apps/backend/lib/architect/http/*/index.ts apps/backend/lib/architect/queues/*/index.ts apps/backend/lib/architect/ws/*/index.ts --bundle --minify --outdir=apps/backend/src --target=node14 --platform=node --format=cjs --legal-comments=none --keep-names",
+    "build:backend:dev": "esbuild apps/backend/lib/architect/http/*/index.ts apps/backend/lib/architect/queues/*/index.ts apps/backend/lib/architect/ws/*/index.ts --bundle --outdir=apps/backend/src --target=node14 --platform=node --format=cjs --legal-comments=none --keep-names",
+    "build:backend": "npm run build:backend:dev -- --minify",
     "build:backend:watch": "npm run build:backend -- --watch"
   },
   "private": true,

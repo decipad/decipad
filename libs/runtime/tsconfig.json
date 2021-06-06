@@ -1,8 +1,5 @@
 {
   "extends": "../../tsconfig.base.json",
   "include": ["**/*.d.ts", "**/*.ts", "**/*.js"],
-  "references": [{ "path": "../language" }],
-  "compilerOptions": {
-    "allowJs": true
-  }
+  "references": [{ "path": "../language" }]
 }

@@ -1,7 +1,20 @@
 {
   "extends": "../../tsconfig.base.json",
-  "include": ["**/*.d.ts", "**/*.ts", "**/*.js"],
-  "ts-node": {
-    "files": true
-  }
+  "compilerOptions": {
+    "jsx": "preserve",
+    "types": ["node", "jest"],
+    "strict": false,
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true,
+    "noEmit": true
+  },
+  "include": ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx", "next-env.d.ts"],
+  "references": [
+    {
+      "path": "../../libs/editor"
+    },
+    {
+      "path": "../../libs/ui"
+    }
+  ]
 }

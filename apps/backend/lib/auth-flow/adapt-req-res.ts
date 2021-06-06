@@ -24,15 +24,11 @@ export default function adaptReqRes(handle: NextApiHandler) {
 
       const query = { nextauth, ...req.queryStringParameters };
 
-      let body: string | ParsedUrlQuery | undefined = req.body;
-      if (!body) {
-        return reply({
-          statusCode: 401,
-          body: 'needs body'
-        });
-      }
+      const headers: Record<string, string> = {};
 
-      if (req.isBase64Encoded) {
+      let body: string | ParsedUrlQuery | undefined = req.body;
+
+      if (req.body && req.isBase64Encoded) {
         body = base64Decode(req.body as string);
       }
 
@@ -56,7 +52,6 @@ export default function adaptReqRes(handle: NextApiHandler) {
       };
 
       let statusCode = 200;
-      const headers: Record<string, string> = {};
       const newRes = {
         end: (buf: string | Buffer) => {
           reply(buf);
