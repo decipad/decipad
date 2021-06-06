@@ -222,7 +222,7 @@ interface DataTable<T> {
   delete(key: Key): Promise<void>
   get(key: Key): Promise<T>
   put(key: Key): Promise<void>
-  query(params: any): Promise<{
+  query(params: DynamoDbQuery): Promise<{
     Items: Array<T>
     LastEvaluatedKey?: string
   }>
