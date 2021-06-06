@@ -8,7 +8,7 @@ import { encode } from '../lib/resource';
 
 test('sync docs', () => {
   let call: ReturnType<typeof withAuth>;
-  let pad = {
+  const pad = {
     value: {
       id: 'padid1',
       name: 'pad one',

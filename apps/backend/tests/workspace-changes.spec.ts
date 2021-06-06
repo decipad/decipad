@@ -12,8 +12,8 @@ import createDeciWebsocket from './utils/websocket';
 
 test('workspaces changes', () => {
   const subscriptions: ObservableSubscription[] = [];
-  let workspaces: Workspace[] = [];
-  let inviteeWorkspaces: Workspace[] = [];
+  const workspaces: Workspace[] = [];
+  const inviteeWorkspaces: Workspace[] = [];
   let role: Role;
   let invites: RoleInvitation[];
 

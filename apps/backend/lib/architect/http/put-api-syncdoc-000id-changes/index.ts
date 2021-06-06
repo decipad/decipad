@@ -19,7 +19,7 @@ export const handler = handle(async (event: APIGatewayProxyEvent) => {
   }
 
   const data = await tables();
-  let doc = await data.syncdoc.get({ id });
+  const doc = await data.syncdoc.get({ id });
 
   if (!doc) {
     return {

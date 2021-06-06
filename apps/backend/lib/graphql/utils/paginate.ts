@@ -8,7 +8,7 @@ export default async function paginate<T1, T2=T1>(table: DataTable<T1>, query: D
   }
 
   const result = await table.query(query);
-  let items = result.Items;
+  const items = result.Items;
   let retItems: T2[];
   if (map) {
     const mappedItems = [];

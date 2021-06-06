@@ -8,7 +8,13 @@ import { decode } from '../../../resource';
 exports.handler = handle(async (event: APIGatewayProxyEvent) => {
   const { user } = await auth(event);
 
-  const id = decode(event.pathParameters?.id!);
+  if (!event.pathParameters) {
+    return {
+      statusCode: 401,
+      body: 'missing parameters'
+    };
+  }
+  const id = decode(event.pathParameters.id!);
   if (!user || !(await isAuthorized(id, user, 'WRITE'))) {
     return {
       status: 403,
@@ -17,7 +23,7 @@ exports.handler = handle(async (event: APIGatewayProxyEvent) => {
   }
 
   const data = await tables();
-  let doc = await data.syncdoc.get({ id });
+  const doc = await data.syncdoc.get({ id });
   if (!doc) {
     return null;
   }

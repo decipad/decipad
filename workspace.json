@@ -217,8 +217,8 @@
           "executor": "@nrwl/linter:eslint",
           "options": {
             "lintFilePatterns": [
-              "apps/backend/src/**/*.js",
-              "apps/backend/tests/**/*.js"
+              "apps/backend/lib/**/*.ts",
+              "apps/backend/tests/**/*.ts"
             ]
           }
         },

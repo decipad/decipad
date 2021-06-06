@@ -1,15 +1,14 @@
 'use strict';
+import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import { NextApiRequest, NextApiResponse, NextApiHandler } from 'next';
-import { HttpRequest, HttpResponse } from '@architect/functions';
+import { HttpResponse } from '@architect/functions';
 import { parse as parseCookie } from 'simple-cookie';
 import { parse as qsParse, ParsedUrlQuery } from 'querystring';
 
 export default function adaptReqRes(handle: NextApiHandler) {
-  return async function respondWithAuth(req: HttpRequest): Promise<HttpResponse> {
+  return async function respondWithAuth(req: APIGatewayProxyEvent): Promise<HttpResponse> {
     return new Promise((resolve) => {
-      // @ts-ignore-error architect type defs are innacurate
       const { method, path } = req.requestContext.http;
-      // @ts-ignore-error architect type defs are innacurate
       const url = req.rawPath;
       const pathParts = path.split('/');
       let action = pathParts[pathParts.length - 1];
@@ -25,9 +24,16 @@ export default function adaptReqRes(handle: NextApiHandler) {
 
       const query = { nextauth, ...req.queryStringParameters };
 
-      let body = req.body;
+      let body: string | ParsedUrlQuery | undefined = req.body;
+      if (!body) {
+        return reply({
+          statusCode: 401,
+          body: 'needs body'
+        });
+      }
+
       if (req.isBase64Encoded) {
-        body = base64Decode(req.body);
+        body = base64Decode(req.body as string);
       }
 
       if (
@@ -42,7 +48,6 @@ export default function adaptReqRes(handle: NextApiHandler) {
       }
 
       const newReq = {
-        // @ts-ignore-error architect type defs are innacurate
         cookies: parseCookies(req.cookies),
         body,
         method,

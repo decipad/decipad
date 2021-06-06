@@ -12,8 +12,8 @@ import { ObservableSubscription } from '@apollo/client';
 test('pad changes', () => {
   let workspace: Workspace;
   const subscriptions: ObservableSubscription[] = [];
-  let pads: Pad[] = [];
-  let inviteepads: Pad[] = [];
+  const pads: Pad[] = [];
+  const inviteepads: Pad[] = [];
 
   beforeAll(async () => {
     const client = withAuth(await auth());

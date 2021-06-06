@@ -20,7 +20,7 @@ interface JWTEncodeParams {
   secret: string | Buffer
   signingKey?: string
   encryptionKey?: string
-  encryptionOptions?: object
+  encryptionOptions?: Record<string, unknown>
   encryption?: boolean
 }
 

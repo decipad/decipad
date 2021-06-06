@@ -28,14 +28,11 @@ export default function createHandler(): HttpHandler {
     context.event = event;
     context.additionalHeaders = new Map();
 
-    // @ts-ignore-error because architect TS defs are outdated
     event.httpMethod = event.httpMethod
       ? event.httpMethod
-      // @ts-ignore-error because architect TS defs are outdated
-      : event.requestContext.http.method;
+      : (event.requestContext as unknown as { http: { method: string }}).http.method;
 
-    // @ts-ignore-error because architect TS defs are outdated
-    event.path = event.requestContext.http.path;
+    event.path = (event.requestContext as unknown as { http: { path: string }}).http.path;
     handler(event, context, callback);
   }) as HttpHandler;
 }
