@@ -1,10 +1,9 @@
 {
   "extends": "../../tsconfig.base.json",
-  "include": ["src/**/*.ts", "types/**/*.ts"],
+  "include": ["types/**/*.ts", "src/**/*.ts", "lib/**/*.ts"],
   "references": [{ "path": "../../libs/kafka-lite" }],
   "compilerOptions": {
-    "rootDir": ".",
-    "outDir": ".",
+    "rootDir": "."
   },
   "exclude": ["node_modules", "src/coverage"],
   "allowJs": false

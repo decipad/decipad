@@ -56,7 +56,7 @@ async function handleGraphql(connId: string, message: any): Promise<HttpResponse
     const websocket = makeWebsocket();
     server.opened(websocket, context);
     let timeout = setTimeout(() => resolve(), 5000);
-    const reply = (r) => {
+    const reply = (r: HttpResponse | void) => {
       clearTimeout(timeout);
       timeout = setTimeout(() => resolve(r), 2000)
     }
