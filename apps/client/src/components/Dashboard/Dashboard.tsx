@@ -1,6 +1,6 @@
 import React from 'react';
-import { Frame } from '../Frame/Frame';
 import { DimmedMessage } from '../DimmedMessage/DimmedMessage';
+import { Frame } from '../Frame/Frame';
 
 export const Dashboard = () => {
   return (

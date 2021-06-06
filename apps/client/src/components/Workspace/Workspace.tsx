@@ -1,8 +1,7 @@
-import React, { useContext, useState, useEffect } from 'react';
 import { DeciRuntimeContext } from '@decipad/editor';
-
-import { Frame } from '../Frame/Frame';
+import React, { useContext, useEffect, useState } from 'react';
 import { DimmedMessage } from '../DimmedMessage/DimmedMessage';
+import { Frame } from '../Frame/Frame';
 import { Item } from './Item/Item';
 
 export const Workspace = ({ workspaceId }: { workspaceId?: string }) => {
@@ -10,17 +9,17 @@ export const Workspace = ({ workspaceId }: { workspaceId?: string }) => {
   const [_loading, setLoading] = useState(false);
   const [padIds, setPadIds] = useState([]);
   useEffect(() => {
-    if (workspaceId) {
-      const sub = runtime
+    let sub: Subscription;
+    if (workspaceId && runtime) {
+      sub = runtime
         .workspace(workspaceId)
         .pads.list()
         .subscribe(({ loading, data: padIds }) => {
           setLoading(loading);
           setPadIds(padIds);
         });
-
-      return () => sub.unsubscribe();
     }
+    return () => sub.unsubscribe();
   }, [runtime, workspaceId]);
 
   return (
