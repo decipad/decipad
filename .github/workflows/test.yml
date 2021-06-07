@@ -65,6 +65,8 @@ jobs:
           DECI_INVITE_EXPIRATION_SECONDS: '604800'
           DECI_KEY_VALIDATION_EXPIRATION_SECONDS: '2592000'
           APP_ROOT_PATH: '/'
+          NODE_OPTIONS: --enable-source-maps
+          DECI_FROM_EMAIL_ADDRESS: info@decipad.com
 
       - name: Run end-to-end tests
         run: ./scripts/e2e.sh
