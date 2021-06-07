@@ -112,10 +112,10 @@
     }
   },
   "lint-staged": {
-    "*.{js,jsx,ts,tsx,json,yml,yaml}": [
+    "*.{ts,tsx,json,yml,yaml}": [
       "prettier --write"
     ],
-    "*.{js,jsx,ts,tsx}": [
+    "*.{ts,tsx}": [
       "eslint --cache --fix",
       "jest --passWithNoTests --maxWorkers 1"
     ]
