@@ -18,7 +18,7 @@ function createWebsocket(token: string): typeof WebSocket {
 
     private idx = ++websocketIndex;
 
-    constructor(url: string, protocols: (string[] | string | undefined) = []) {
+    constructor(url: string, protocols: string[] | string | undefined = []) {
       super();
       if (!Array.isArray(protocols)) {
         protocols = [protocols];
@@ -41,7 +41,7 @@ function createWebsocket(token: string): typeof WebSocket {
 
     set onclose(callback: (ev: CloseEvent) => any) {
       this.client.onclose = (event: CloseEvent) => {
-        consooe.log('websocket %d: closed', this.idx);
+        console.log('websocket %d: closed', this.idx);
         this.emit('close');
         return callback(event);
       };

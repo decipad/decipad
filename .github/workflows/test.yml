@@ -66,6 +66,9 @@ jobs:
           DECI_KEY_VALIDATION_EXPIRATION_SECONDS: '2592000'
           APP_ROOT_PATH: '/'
 
+      - name: Run end-to-end tests
+        run: ./scripts/e2e.sh
+
   notify:
     name: Discord Notification
     runs-on: ubuntu-latest
