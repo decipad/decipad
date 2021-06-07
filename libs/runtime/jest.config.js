@@ -6,7 +6,7 @@ module.exports = {
   maxWorkers: 1,
   coverageThreshold: {
     global: {
-      branches: 69,
+      branches: 68,
       functions: 78,
       lines: 82,
       statements: 82,
