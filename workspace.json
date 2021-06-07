@@ -231,7 +231,7 @@
           "outputs": ["coverage/apps/backend"],
           "options": {
             "jestConfig": "apps/backend/jest.config.js",
-            "passWithNoTests": true
+            "codeCoverage": true
           }
         },
         "deploy": {
