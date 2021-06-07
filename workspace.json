@@ -115,12 +115,8 @@
         "e2e": {
           "executor": "@nrwl/cypress:cypress",
           "options": {
-            "cypressConfig": "apps/client-e2e/cypress.json",
-            "tsConfig": "apps/client-e2e/tsconfig.e2e.json",
-            "devServerTarget": "client:serve"
-          },
-          "configurations": {
-            "production": { "devServerTarget": "client:serve:production" }
+            "cypressConfig": "cypress.json",
+            "tsConfig": "tsconfig.json"
           }
         },
         "lint": {
@@ -217,17 +213,21 @@
           "executor": "@nrwl/linter:eslint",
           "options": {
             "lintFilePatterns": [
-              "apps/backend/src/**/*.js",
-              "apps/backend/tests/**/*.js"
+              "apps/backend/lib/**/*.ts",
+              "apps/backend/tests/**/*.ts"
             ]
           }
+        },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": { "command": "yarn tsc -b apps/backend --incremental" }
         },
         "test": {
           "executor": "@nrwl/jest:jest",
           "outputs": ["coverage/apps/backend"],
           "options": {
             "jestConfig": "apps/backend/jest.config.js",
-            "passWithNoTests": true
+            "codeCoverage": true
           }
         },
         "deploy": {

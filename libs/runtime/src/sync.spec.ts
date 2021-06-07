@@ -1,6 +1,7 @@
-import { DeciRuntime } from './';
 import { nanoid } from 'nanoid';
 import { Server as WebSocketServer, WebSocket } from 'mock-socket';
+import waitForExpect from 'wait-for-expect';
+import { DeciRuntime } from './';
 import { timeout } from './utils/timeout';
 import fetch from 'jest-fetch-mock';
 import Automerge from 'automerge';
@@ -18,11 +19,11 @@ import { PadEditor } from './pad-editor';
 import randomChar from './utils/random-char';
 
 const REPLICA_COUNT = 3;
-const MAX_SMALL_TIMEOUT = 250;
+const MAX_SMALL_TIMEOUT = 500;
 const MAX_TINY_TIMEOUT = 50;
 const fetchPrefix = process.env.DECI_API_URL + '/api';
 
-const runTests = () => {
+describe('sync', () => {
   const replicas: DeciRuntime[] = [];
   let websocketServer: WebSocketServer;
   const padId = nanoid();
@@ -45,6 +46,7 @@ const runTests = () => {
     padContents.push(content);
 
     const editor = createEditor();
+    editor.number = 0;
     padEditors.push(editor);
     padSubscriptions.push(wireEditor(editor, content));
   });
@@ -57,6 +59,7 @@ const runTests = () => {
       expect(content.isOnlyRemote()).toBe(true);
 
       const editor = createEditor();
+      editor.number = i;
       padEditors.push(editor);
       padSubscriptions.push(wireEditor(editor, content));
     }
@@ -71,10 +74,6 @@ const runTests = () => {
 
     await timeout(3000);
     expect(hasResponses).toBe(false);
-  });
-
-  it('waits a bit', async () => {
-    await timeout(3000);
   });
 
   it('starts api and websocket server', () => {
@@ -99,39 +98,45 @@ const runTests = () => {
 
   it('makes random changes to the editors', async () => {
     await randomChangesToEditors(padEditors, 100);
-  }, 60000);
+  }, 90000);
 
-  it('waits a bit', async () => await timeout(30000), 31000);
+  it('waits a bit', async () => await timeout(10000), 11000);
 
-  it('all converges', (done) => {
-    function checkConversion() {
-      for (const editor1 of padEditors) {
-        for (const editor2 of padEditors) {
-          if (editor1 === editor2) {
-            continue;
+  it('all converges', async () => {
+    await waitForExpect(
+      () => {
+        let editorIndex = -1;
+        for (const editor1 of padEditors) {
+          editorIndex += 1;
+
+          // test if contents are in sync with editor
+          expect(editor1.children).toMatchObject(
+            padContents[editorIndex].getValue()
+          );
+
+          // test if editors are in sync with each other
+          for (const editor2 of padEditors) {
+            if (editor1 === editor2) {
+              continue;
+            }
+            expect(editor1.children).toMatchObject(editor2.children);
           }
-          expect(editor1.children).toMatchObject(editor2.children);
         }
 
-        for (const content of padContents) {
-          expect(content.getValue()).toMatchObject(editor1.children);
+        // test if contents are in sync with each other
+        for (const content1 of padContents) {
+          for (const content2 of padContents) {
+            if (content1 === content2) {
+              continue;
+            }
+            expect(content1.getValue()).toMatchObject(content2.getValue());
+          }
         }
-      }
-    }
-
-    function scheduleConversionCheck() {
-      setTimeout(() => {
-        try {
-          checkConversion();
-          done();
-        } catch (err) {
-          scheduleConversionCheck();
-        }
-      }, 10000);
-    }
-
-    scheduleConversionCheck();
-  }, 120000);
+      },
+      120000,
+      10000
+    );
+  }, 130000);
 
   afterAll(() => {
     for (const sub of padSubscriptions) {
@@ -148,19 +153,13 @@ const runTests = () => {
   afterAll((done) => {
     websocketServer.stop(done);
   });
-};
-
-if (!process.env.DECI_SYNC_TESTS) {
-  describe.skip('sync', runTests);
-} else {
-  describe('sync', runTests);
-}
+});
 
 function apiServer(deciWebsocketServer: DeciWebsocketServer) {
   const store = new Map<string, string>();
   return async (req: Request) => {
     assert(req.url.startsWith(fetchPrefix));
-    await randomSmallTimeout();
+    await randomTinyTimeout();
 
     let resp;
     if (
@@ -182,24 +181,59 @@ function apiServer(deciWebsocketServer: DeciWebsocketServer) {
       resp = await get(req);
     }
 
-    await randomSmallTimeout();
+    await randomTinyTimeout();
 
     return resp;
   };
 
   async function changes(req: Request) {
-    const key = req.url.substring(
-      fetchPrefix.length,
-      req.url.length - '/changes'.length
-    );
-    if (store.has(key)) {
-      const before = Automerge.load(store.get(key)!);
-      const changes = await req.json();
-      const after = Automerge.applyChanges(before, changes);
-      await randomSmallTimeout();
+    try {
+      const key = req.url.substring(
+        fetchPrefix.length,
+        req.url.length - '/changes'.length
+      );
+      if (store.has(key)) {
+        const before = Automerge.load(store.get(key)!);
+        const changes = await req.json();
+        const after = Automerge.applyChanges(before, changes);
+        await randomTinyTimeout();
+        store.set(key, Automerge.save(after));
+
+        // websocket notify subscribers
+        if (changes.length > 0) {
+          deciWebsocketServer.notify(
+            key,
+            JSON.stringify({ o: 'c', t: key, c: changes })
+          );
+        }
+
+        return {
+          status: 201,
+        };
+      }
+
+      return {
+        status: 404,
+      };
+    } catch (err) {
+      console.log(err);
+      throw err;
+    }
+  }
+
+  async function put(req: Request) {
+    try {
+      const key = req.url.substring(fetchPrefix.length);
+      const remoteText = await req.text();
+      const before = Automerge.load(store.get(key) || remoteText);
+      const remote = Automerge.load(remoteText);
+      const after = Automerge.merge(before, remote);
+
+      await randomTinyTimeout();
       store.set(key, Automerge.save(after));
 
       // websocket notify subscribers
+      const changes = Automerge.getChanges(before, after);
       if (changes.length > 0) {
         deciWebsocketServer.notify(
           key,
@@ -210,49 +244,29 @@ function apiServer(deciWebsocketServer: DeciWebsocketServer) {
       return {
         status: 201,
       };
+    } catch (err) {
+      console.log(err);
+      throw err;
     }
-
-    return {
-      status: 404,
-    };
-  }
-
-  async function put(req: Request) {
-    const key = req.url.substring(fetchPrefix.length);
-    const remoteText = await req.text();
-    const before = Automerge.load(store.get(key) || remoteText);
-    const remote = Automerge.load(remoteText);
-    const after = Automerge.merge(before, remote);
-
-    await randomSmallTimeout();
-    store.set(key, Automerge.save(after));
-
-    // websocket notify subscribers
-    const changes = Automerge.getChanges(before, after);
-    if (changes.length > 0) {
-      deciWebsocketServer.notify(
-        key,
-        JSON.stringify({ o: 'c', t: key, c: changes })
-      );
-    }
-
-    return {
-      status: 201,
-    };
   }
 
   async function get(req: Request) {
-    const key = req.url.substring(fetchPrefix.length);
-    if (store.has(key)) {
-      return {
-        status: 200,
-        body: store.get(key),
-      };
-    }
+    try {
+      const key = req.url.substring(fetchPrefix.length);
+      if (store.has(key)) {
+        return {
+          status: 200,
+          body: store.get(key),
+        };
+      }
 
-    return {
-      status: 404,
-    };
+      return {
+        status: 404,
+      };
+    } catch (err) {
+      console.log(err);
+      throw err;
+    }
   }
 }
 
@@ -352,7 +366,7 @@ async function randomChangesToEditors(editors: Editor[], changeCount: number) {
 
 async function randomChangesToEditor(editor: Editor, changeCount: number) {
   for (let i = 0; i < changeCount; i++) {
-    await randomTinyTimeout();
+    await randomSmallTimeout();
     const ops = randomChangeToEditor(editor);
     Editor.withoutNormalizing(editor, () => {
       for (const op of ops) {
