@@ -52,7 +52,7 @@ export const handler = handle(async (event: APIGatewayProxyEvent): Promise<HttpR
     };
   }
 
-  assert(user.secret, 'use does not have a secret');
+  assert(user.secret, 'user does not have a secret');
   const token = await NextAuthJWT.encode({
     ...jwtConf,
     token: { accessToken: user.secret },
