@@ -1,8 +1,7 @@
 /* eslint-env jest */
 
-import arc from '@architect/functions';
 import test from './utils/test-with-sandbox';
-import { withAuth, withoutAuth, gql } from './utils/call-graphql';
+import { withAuth, gql } from './utils/call-graphql';
 import { withAuth as callWithAuth } from './utils/call-simple';
 import auth from './utils/auth';
 import { timeout } from './utils/timeout';
@@ -12,7 +11,6 @@ test('pads', () => {
   let role: Role;
   let invitations: RoleInvitation[];
   let pad: Pad;
-  let targetUserId: string;
 
   beforeAll(async () => {
     const client = withAuth(await auth());
