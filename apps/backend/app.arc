@@ -239,6 +239,11 @@ usertaggedresources
   tag **String
   name byUserAndTag
 
+usertaggedresources
+  resource_uri *String
+  tag **String
+  name byResourceAndTag
+
 @queues
 
 sendemail

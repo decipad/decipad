@@ -35,7 +35,7 @@ async function observe(tables: DataTables, tableName: string) {
   table.__deci_observed__ = true;
 
   for (const methodName of ['put', 'delete']) {
-    const method = methodName === 'put' ? table.put : table.delete;
+    const method = (methodName === 'put' ? table.put : table.delete);
     const replaceMethod = async (args: any) => {
       const ret = await method.call(table, args);
 
@@ -53,9 +53,9 @@ async function observe(tables: DataTables, tableName: string) {
     };
 
     if (methodName === 'put') {
-      table.put = replaceMethod;
+      table['put'] = replaceMethod;
     } else {
-      table.delete = replaceMethod;
+      table['delete'] = replaceMethod;
     }
   }
 }

@@ -201,17 +201,55 @@ test('pads', () => {
     expect(pads).toMatchObject([{ name: 'Pad 1', tags: ['tag one']}]);
   });
 
-  it.todo('admin adds a tag to the pad');
+  it('admin adds a tag to the pad', async () => {
+    const client = withAuth(await auth());
 
-  it.todo('waits a bit');
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          addTagToPad(padId: "${pad.id}", tag: "tag two")
+        }
+    `,
+    });
+  });
 
-  it.todo('other user has the tag');
+  it('waits a bit', async () => await timeout(4000));
 
-  it.todo('admin removes tag from the pad');
+  it('other user has the new tag also', async () => {
+    const client = withAuth(await auth('test user id 2'));
+    const tags = (await client.query({
+      query: gql `
+        query {
+          tags(workspaceId: "${workspace.id}")
+        }
+      `})).data.tags;
+    expect(tags).toMatchObject(['tag one', 'tag two']);
+  });
 
-  it.todo('waits a bit');
+  it('admin removes tag from the pad', async () => {
+    const client = withAuth(await auth());
 
-  it.todo('other user no longer has the removed tag');
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          removeTagFromPad(padId: "${pad.id}", tag: "tag one")
+        }
+    `,
+    });
+  });
+
+  it('waits a bit', async () => await timeout(4000));
+
+  it('other user no longer has the removed tag', async () => {
+    const client = withAuth(await auth('test user id 2'));
+    const tags = (await client.query({
+      query: gql `
+        query {
+          tags(workspaceId: "${workspace.id}")
+        }
+      `})).data.tags;
+    expect(tags).toMatchObject(['tag two']);
+  });
 
   it.todo('admin unshares pad with role');
 

@@ -143,7 +143,7 @@ type TableRecodPut<T> = {
   args: T
 };
 
-type TableRecordChanges<T> = TableRecordPut<T> | 1;
+type TableRecordChanges<T> = TableRecordPut<T> | TableRecordDelete;
 
 type PermissionRecord = {
   id: ID
@@ -195,6 +195,13 @@ type UserTaggedResourceRecord = {
   tag: string
   workspace_id: ID
   resource_uri: string
+};
+
+type UserTagRecord = {
+  id: ID
+  workspace_id: ID
+  user_id: ID
+  tag: string
 };
 
 type RoleRecord = {
@@ -251,6 +258,7 @@ type DataTables = {
   workspaceroles: DataTable<RoleRecord>
   tags: DataTable<TagRecord>
   usertaggedresources: DataTable<UserTaggedResourceRecord>
+  usertags: DataTable<UserTagRecord>
   [tableName: string]: DataTable<any>
 };
 

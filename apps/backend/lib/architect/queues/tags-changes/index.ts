@@ -16,6 +16,9 @@ async function tagsChangesHandler(event: TableRecordChanges<TagRecord>) {
   if (action === 'put') {
     await handleTagCreate(args);
   }
+  if (action === 'delete') {
+    await handleTagDelete(args);
+  }
 }
 
 async function handleTagCreate(tag: TagRecord) {
@@ -42,9 +45,8 @@ async function handleTagCreate(tag: TagRecord) {
   };
 
   for await (const perm of allPages(data.permissions, query)) {
-    console.log('tagsChangesHandler: perm:', perm);
     const newUserTaggedResource = {
-      id: `/workspaces/${workspaceId}/users/${perm.user_id}/tags/${tag.tag}`,
+      id: `/workspaces/${workspaceId}/users/${perm.user_id}/tags/${tag.tag}${perm.resource_uri}`,
       user_id: perm.user_id,
       tag: tag.tag,
       workspace_id: workspaceId,
@@ -53,5 +55,61 @@ async function handleTagCreate(tag: TagRecord) {
 
     await data.usertaggedresources.put(newUserTaggedResource);
   }
+}
 
+async function handleTagDelete({ id }: TableRecordIdentifier) {
+  const tagId = parseTagId(id);
+  console.log('tagId:', tagId);
+  const resource = `/${tagId.type}/${tagId.id}`;
+
+  const query = {
+    IndexName: 'byResourceAndTag',
+    KeyConditionExpression: 'resource_uri = :resource_uri and tag = :tag',
+    ExpressionAttributeValues: {
+      ':resource_uri': resource,
+      ':tag': tagId.tag,
+    },
+  }
+
+  const data = await tables();
+
+  for await (const userTaggedResource of allPages(data.usertaggedresources, query)) {
+    console.log('userTaggedResource:', userTaggedResource);
+    await data.usertaggedresources.delete({ id: userTaggedResource.id });
+  }
+}
+
+function parseTagId(id: string): Resource & { tag: string } {
+  const parts = id.split('/');
+  let resource: string | undefined = undefined;
+  const idParts = [];
+  let inTag = false;
+  const tag = [];
+  for (const part of parts) {
+    if (!part) {
+      continue;
+    }
+    if (!resource) {
+      resource = part;
+      continue;
+    }
+    if (inTag) {
+      tag.push(part);
+    }
+    if (part === 'tags') {
+      inTag = true;
+      continue;
+    }
+    if (!inTag) {
+      // still id
+      idParts.push(part);
+      continue;
+    }
+  }
+
+  return {
+    type: resource!,
+    id: idParts.join('/'),
+    tag: tag.join('/'),
+  };
 }

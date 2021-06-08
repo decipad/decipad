@@ -65,7 +65,7 @@ const resolvers = {
 
       const data = await tables();
       const newTag = {
-        id: `${resource}/${tag}`,
+        id: `${resource}/tags/${tag}`,
         tag,
         resource_uri: resource,
       };
@@ -73,11 +73,12 @@ const resolvers = {
     },
 
     async removeTagFromPad(_: any, { padId, tag }: { padId: ID, tag: string}, context: GraphqlContext) {
+      console.log('removeTagFromPad', { padId, tag });
       const resource = `/pads/${padId}`;
       await check(resource, context, 'WRITE');
 
       const data = await tables();
-      const tagId = `${resource}/${tag}`;
+      const tagId = `${resource}/tags/${tag}`;
       await data.tags.delete({ id: tagId });
     }
   },
