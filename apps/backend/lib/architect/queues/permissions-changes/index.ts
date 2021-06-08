@@ -3,6 +3,14 @@ import handle from '../../../queues/handler';
 import { isAuthorized } from '../../../authorization';
 import { notifyOne } from '../../../pubsub';
 import tables from '../../../tables';
+import allPages from '../../../tables/all-pages';
+
+type ParsedPermission = {
+  userId: ID
+  roleId: ID
+  resourceType: string
+  resourceId: ID
+};
 
 export const handler = handle(permissionsChangesHandler);
 
@@ -10,27 +18,31 @@ async function permissionsChangesHandler(event: TableRecordChanges<PermissionRec
   const { table, action, args } = event;
 
   assert.equal(table, 'permissions');
-  const { userId, resourceType } = parsePermissionId(args.id);
-  if (
-    ((action === 'put' && args.resource_type === 'workspaces') || resourceType === 'workspaces') &&
-    ((action === 'put' && args.user_id !== 'null') || userId !== 'null')
-  ) {
-    await handleWorkspaces(event);
-  } else if (
-    ((action === 'put' && args.resource_type === 'pads') || resourceType === 'pads') &&
-    ((action === 'put' && args.user_id !== 'null') || userId !== 'null')
-  ) {
-    await handlePads(event);
-  }
+  const parsedPermission = parsePermissionId(args.id);
+  const { userId, resourceType } = parsedPermission;
+  if (action === 'put') {
+    if (
+      (args.resource_type === 'workspaces' || resourceType === 'workspaces') &&
+      (args.user_id !== 'null' || userId !== 'null')
+    ) {
+      await handlePutWorkspaces(event);
+    } else if (
+      ((action === 'put' && args.resource_type === 'pads') || resourceType === 'pads') &&
+      ((action === 'put' && args.user_id !== 'null') || userId !== 'null')
+    ) {
+      await handlePutPads(event);
+    }
 
-  if (event.action === 'delete') {
-    await handleDelete(args);
-  } else if (event.action === 'put') {
     if (args.user_id === 'null' && args.role_id !== 'null') {
       await handlePutWithNoUser(args);
     } else if (args.resource_type === 'roles') {
       await handlePutWithUserAndRoleResource(args);
     }
+  } else if (event.action === 'delete') {
+    if (resourceType === 'pads' && userId !== 'null') {
+      await handleDeletePadWithUser(parsedPermission);
+    }
+    await handleDelete(args);
   }
 }
 
@@ -177,7 +189,7 @@ async function handleDelete({ id }: TableRecordIdentifier) {
   }
 }
 
-async function handleWorkspaces(event: TableRecordChanges<PermissionRecord>) {
+async function handlePutWorkspaces(event: TableRecordChanges<PermissionRecord>) {
   const { action, args } = event;
   const { userId, resourceType, resourceId } = parsePermissionId(args.id);
   const user = { id: userId };
@@ -199,7 +211,7 @@ async function handleWorkspaces(event: TableRecordChanges<PermissionRecord>) {
   }
 }
 
-async function handlePads(event: TableRecordChanges<PermissionRecord>) {
+async function handlePutPads(event: TableRecordChanges<PermissionRecord>) {
   const { action, args } = event;
   const { userId, resourceType, resourceId } = parsePermissionId(args.id);
   const user = { id: userId };
@@ -221,7 +233,24 @@ async function handlePads(event: TableRecordChanges<PermissionRecord>) {
   }
 }
 
-function parsePermissionId(id: string) {
+async function handleDeletePadWithUser(perm: ParsedPermission) {
+  const data = await tables();
+
+  const query = {
+    IndexName: 'byResourceAndUser',
+    KeyConditionExpression: 'resource_uri = :resource_uri and user_id = :user_id',
+    ExpressionAttributeValues: {
+      ':resource_uri': `/${perm.resourceType}/${perm.resourceId}`,
+      ':user_id': perm.userId,
+    },
+  };
+
+  for await (const userTaggedResource of allPages(data.usertaggedresources, query)) {
+    data.usertaggedresources.delete({ id: userTaggedResource.id });
+  }
+}
+
+function parsePermissionId(id: string): ParsedPermission {
   const parts = id.split('/');
   assert.equal(parts[1], 'users');
   assert.equal(parts[3], 'roles');

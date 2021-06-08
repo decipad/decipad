@@ -251,10 +251,67 @@ test('pads', () => {
     expect(tags).toMatchObject(['tag two']);
   });
 
-  it.todo('admin unshares pad with role');
+  it('other user can no longer list the pad under that tag', async () => {
+    const client = withAuth(await auth('test user id 2'));
+    const tags = (await client.query({
+      query: gql `
+        query {
+          padsByTag(workspaceId: "${workspace.id}", tag: "tag one", page: { maxItems: 10 }) {
+            items { name tags }
+            count
+          }
+        }
+      `})).data.padsByTag;
+
+    expect(tags).toMatchObject({
+      count: 0,
+      items: [],
+    });
+  });
+
+  it('admin unshares pad with role', async () => {
+    const client = withAuth(await auth());
+
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          unsharePadWithRole(
+            padId: "${pad.id}"
+            roleId: "${role.id}"
+          )
+        }
+      `});
+  });
+
+  it('waits a bit', async () => await timeout(4000));
+
+  it('other user no longer has the tag', async () => {
+    const client = withAuth(await auth('test user id 2'));
+    const tags = (await client.query({
+      query: gql `
+        query {
+          tags(workspaceId: "${workspace.id}")
+        }
+      `})).data.tags;
+    expect(tags).toHaveLength(0)
+  });
+
+  it('admin has the tag', async () => {
+    const client = withAuth(await auth());
+    const tags = (await client.query({
+      query: gql `
+        query {
+          tags(workspaceId: "${workspace.id}")
+        }
+      `})).data.tags;
+    expect(tags).toMatchObject(['tag two']);
+  });
+
+  it.todo('admin gives user access to pad');
 
   it.todo('waits a bit');
 
-  it.todo('other user no longer has the pad');
+  it.todo('other user has tag');
 
+  it.todo('other user can list pad through tag');
 });
