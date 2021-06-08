@@ -35,8 +35,13 @@ async function permissionsChangesHandler(event: TableRecordChanges<PermissionRec
 
     if (args.user_id === 'null' && args.role_id !== 'null') {
       await handlePutWithNoUser(args);
-    } else if (args.resource_type === 'roles') {
-      await handlePutWithUserAndRoleResource(args);
+    }
+    if (args.user_id !== 'null' && args.role_id === 'null') {
+      if (args.resource_type === 'roles') {
+        await handlePutWithUserAndRoleResource(args);
+      } else if (args.resource_tupe === 'pads') {
+        await handlePutWithUserAndPadResource(args);
+      }
     }
   } else if (event.action === 'delete') {
     if (resourceType === 'pads' && userId !== 'null') {
@@ -247,6 +252,37 @@ async function handleDeletePadWithUser(perm: ParsedPermission) {
 
   for await (const userTaggedResource of allPages(data.usertaggedresources, query)) {
     data.usertaggedresources.delete({ id: userTaggedResource.id });
+  }
+}
+
+async function handlePutWithUserAndPadResource(perm: PermissionRecord) {
+  assert.equal(perm.resource_type, 'pads');
+
+  const data = await tables();
+
+  const pad = await data.pads.get({ id: perm.resource_id });
+  if (!pad) {
+    return;
+  }
+
+  const query = {
+    IndexName: 'byResource',
+    KeyConditionExpression: 'resource_uri = :resource_uri',
+    ExpressionAttributeValues: {
+      ':resource_uri': perm.resource_uri,
+    },
+  };
+
+  for await (const tag of allPages(data.tags, query)) {
+    const newUserTaggedResource = {
+      id: `/workspaces/${pad.workspace_id}/users/${perm.user_id}/tags/${tag.tag}${perm.resource_uri}`,
+      user_id: perm.user_id,
+      tag: tag.tag,
+      workspace_id: pad.workspace_id,
+      resource_uri: perm.resource_uri,
+    };
+
+    await data.usertaggedresources.put(newUserTaggedResource);
   }
 }
 

@@ -73,7 +73,6 @@ const resolvers = {
     },
 
     async removeTagFromPad(_: any, { padId, tag }: { padId: ID, tag: string}, context: GraphqlContext) {
-      console.log('removeTagFromPad', { padId, tag });
       const resource = `/pads/${padId}`;
       await check(resource, context, 'WRITE');
 

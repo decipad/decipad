@@ -11,8 +11,6 @@ async function tagsChangesHandler(event: TableRecordChanges<TagRecord>) {
 
   assert.equal(table, 'tags');
 
-  console.log('tagsChangesHandler', table, action, args);
-
   if (action === 'put') {
     await handleTagCreate(args);
   }
@@ -59,7 +57,6 @@ async function handleTagCreate(tag: TagRecord) {
 
 async function handleTagDelete({ id }: TableRecordIdentifier) {
   const tagId = parseTagId(id);
-  console.log('tagId:', tagId);
   const resource = `/${tagId.type}/${tagId.id}`;
 
   const query = {
@@ -74,7 +71,6 @@ async function handleTagDelete({ id }: TableRecordIdentifier) {
   const data = await tables();
 
   for await (const userTaggedResource of allPages(data.usertaggedresources, query)) {
-    console.log('userTaggedResource:', userTaggedResource);
     await data.usertaggedresources.delete({ id: userTaggedResource.id });
   }
 }

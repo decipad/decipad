@@ -9,8 +9,6 @@ async function userTaggedResourcesChangesHandler(event: TableRecordChanges<UserT
 
   assert.equal(table, 'usertaggedresources');
 
-  console.log('userTaggedResourcesChangesHandler', table, action, args);
-
   if (action === 'put') {
     await handleUserTaggedResourceCreate(args);
   } else if (action === 'delete') {
@@ -31,8 +29,8 @@ async function handleUserTaggedResourceCreate(userTaggedResource: UserTaggedReso
       user_id: userTaggedResource.user_id,
       tag: userTaggedResource.tag,
     };
-    console.log('CREATING USER TAG', newUserTag);
 
+    console.log('will create user tag', newUserTag);
     await data.usertags.put(newUserTag);
   }
 }
@@ -55,7 +53,6 @@ async function handleUserTaggedResourceDelete({ id }: TableRecordIdentifier) {
   })).Items.length > 0;
 
   if (!hasMore) {
-    console.log('no more resources with that tag for that user. removing user tag');
     const userTagId = `/workspaces/${userTag.workspace_id}/users/${userTag.user_id}/tags/${userTag.tag}`;
     await data.usertags.delete({ id: userTagId });
   }

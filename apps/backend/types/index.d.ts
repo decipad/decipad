@@ -128,7 +128,7 @@ type PagedResult<T> = {
 /* Data Tables */
 
 type TableRecordIdentifier = {
-  id: string
+  id: ID
 };
 
 type TableRecordDelete = {
