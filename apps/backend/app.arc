@@ -139,6 +139,22 @@ pads
   name String
   workspace_id String
 
+tags
+  id *String
+  tag String
+  resource_uri String
+
+usertags
+  id *String
+  user_id String
+  tag String
+
+usertaggedresources
+  id *String
+  user_id String
+  tag String
+  resource_uri String
+
 @indexes
 
 users
@@ -207,13 +223,23 @@ subscriptions
   connection_id *String
   name byConnection
 
+tags
+  resource_uri *String
+  name byResource
+
+usertags
+  user_id *String
+  name byUser
+
+
+
 @queues
 
 sendemail
+notify-subscriptions
 userkeys-changes
 permissions-changes
-notify-subscriptions
-
+pads-changes
 
 #@plugins
 #kafka

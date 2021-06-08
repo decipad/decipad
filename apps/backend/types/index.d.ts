@@ -82,6 +82,7 @@ type Pad = {
   name: string
   access?: PadAccess
   workspace?: Workspace
+  tags?: string[]
 };
 
 type PadInput = {
@@ -182,6 +183,12 @@ type PadRecord = {
   workspace_id: ID
 };
 
+type TagRecord = {
+  id: ID
+  tag: string
+  resource_uri: string
+};
+
 type RoleRecord = {
   id: ID
   name: string
@@ -234,6 +241,7 @@ type DataTables = {
   pads: DataTable<PadRecord>
   permissions: DataTable<PermissionRecord>
   workspaceroles: DataTable<RoleRecord>
+  tags: DataTable<TagRecord>
   [tableName: string]: DataTable<any>
 };
 
