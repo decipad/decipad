@@ -1,43 +1,58 @@
 import assert from 'assert';
-import arc from '@architect/functions';
 import tables from '../../tables';
 import { requireUser, check } from '../authorization';
-import createResourcePermission from '../../resource-permissions/create';
-import removeAllPermissionsFor from '../../resource-permissions/remove-all-permissions-for';
 import paginate from '../utils/paginate';
-import allPages from '../tables/all-pages';
+import parseResourceUri from '../../utils/parse-resource-uri';
+import allPages from '../../tables/all-pages';
 
 const resolvers = {
   Query: {
-    async tags(_: any, __: any, context: GraphqlContext) {
+    async tags(_: any, { workspaceId }: { workspaceId: ID }, context: GraphqlContext) {
       const user = await requireUser(context);
 
       const data = await tables();
       const query = {
-        IndexName: 'byUser',
+        IndexName: 'byUserAndWorkspace',
         KeyConditionExpression:
-          'user_id = :user_id',
+          'user_id = :user_id and workspace_id = :workspace_id',
         ExpressionAttributeValues: {
           ':user_id': user.id,
+          ':workspace_id': workspaceId,
         },
       };
       const tags = [];
       for await (const tag of allPages(data.usertags, query)) {
-        tags.push(tag);
+        tags.push(tag.tag);
       }
 
       return tags.sort();
-    }
+    },
 
     async padsByTag(_: any, { workspaceId, tag, page }: { workspaceId: ID, tag: string, page: PageInput }, context: GraphqlContext) {
       const user = await requireUser(context);
 
-      return await paginate<PermissionRecord, PadRecord>(
-        data.permissions,
+      const query = {
+        IndexName: 'byUserAndTag',
+        KeyConditionExpression:
+          'user_id = :user_id and tag = :tag',
+        FilterExpression: 'workspace_id = :workspace_id',
+        ExpressionAttributeValues: {
+          ':user_id': user.id,
+          ':tag': tag,
+          ':workspace_id': workspaceId,
+        },
+      };
+
+      const data = await tables();
+
+      return await paginate<UserTaggedResourceRecord, PadRecord>(
+        data.usertaggedresources,
         query,
         page,
-        async (permission: PermissionRecord) => {
-          return data.pads.get({ id: permission.resource_id });
+        async (userTaggedResource: UserTaggedResourceRecord) => {
+          const resource = parseResourceUri(userTaggedResource.resource_uri);
+          assert.equal(resource.type, 'pads');
+          return data.pads.get({ id: resource.id });
         }
       );
     }

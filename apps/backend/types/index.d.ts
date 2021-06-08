@@ -189,6 +189,14 @@ type TagRecord = {
   resource_uri: string
 };
 
+type UserTaggedResourceRecord = {
+  id: ID
+  user_id: ID
+  tag: string
+  workspace_id: ID
+  resource_uri: string
+};
+
 type RoleRecord = {
   id: ID
   name: string
@@ -227,7 +235,7 @@ type SharedResource = {
 
 interface DataTable<T> {
   delete(key: Key): Promise<void>
-  get(key: Key): Promise<T>
+  get(key: Key): Promise<T | undefined>
   put(key: Key): Promise<void>
   query(params: DynamoDbQuery): Promise<{
     Items: Array<T>
@@ -242,6 +250,7 @@ type DataTables = {
   permissions: DataTable<PermissionRecord>
   workspaceroles: DataTable<RoleRecord>
   tags: DataTable<TagRecord>
+  usertaggedresources: DataTable<UserTaggedResourceRecord>
   [tableName: string]: DataTable<any>
 };
 

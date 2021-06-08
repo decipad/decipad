@@ -146,6 +146,7 @@ tags
 
 usertags
   id *String
+  workspace_id String
   user_id String
   tag String
 
@@ -153,6 +154,7 @@ usertaggedresources
   id *String
   user_id String
   tag String
+  workspace_id String
   resource_uri String
 
 @indexes
@@ -229,9 +231,13 @@ tags
 
 usertags
   user_id *String
-  name byUser
+  workspace_id **String
+  name byUserAndWorkspace
 
-
+usertaggedresources
+  user_id *String
+  tag **String
+  name byUserAndTag
 
 @queues
 
@@ -240,6 +246,8 @@ notify-subscriptions
 userkeys-changes
 permissions-changes
 pads-changes
+tags-changes
+usertaggedresources-changes
 
 #@plugins
 #kafka

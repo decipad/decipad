@@ -1,6 +1,6 @@
 import arc from '@architect/functions';
 
-const observedTables = ['userkeys', 'permissions'];
+const observedTables = ['userkeys', 'permissions', 'tags', 'usertaggedresources'];
 
 let tablesPromise: Promise<DataTables>;
 
@@ -39,6 +39,7 @@ async function observe(tables: DataTables, tableName: string) {
     const replaceMethod = async (args: any) => {
       const ret = await method.call(table, args);
 
+      console.log(`${methodName} ${tableName}`);
       await arc.queues.publish({
         name: `${tableName}-changes`,
         payload: {
