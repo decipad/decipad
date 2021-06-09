@@ -6,16 +6,20 @@ import tables from '../../../tables';
 import allPages from '../../../tables/all-pages';
 
 type ParsedPermission = {
-  userId: ID
-  roleId: ID
-  resourceType: string
-  resourceId: ID
+  userId: ID;
+  roleId: ID;
+  resourceType: string;
+  resourceId: ID;
 };
 
 export const handler = handle(permissionsChangesHandler);
 
-async function permissionsChangesHandler(event: TableRecordChanges<PermissionRecord>) {
+async function permissionsChangesHandler(
+  event: TableRecordChanges<PermissionRecord>
+) {
   const { table, action, args } = event;
+
+  console.log('permissionsChangesHandler', { table, action, args });
 
   assert.equal(table, 'permissions');
   const parsedPermission = parsePermissionId(args.id);
@@ -27,10 +31,10 @@ async function permissionsChangesHandler(event: TableRecordChanges<PermissionRec
     ) {
       await handlePutWorkspaces(event);
     } else if (
-      ((action === 'put' && args.resource_type === 'pads') || resourceType === 'pads') &&
-      ((action === 'put' && args.user_id !== 'null') || userId !== 'null')
+      (args.resource_type === 'pads' || resourceType === 'pads') &&
+      (args.user_id !== 'null' || userId !== 'null')
     ) {
-      await handlePutPads(event);
+      await handlePutPadsWithUser(event);
     }
 
     if (args.user_id === 'null' && args.role_id !== 'null') {
@@ -106,9 +110,9 @@ async function handlePutWithNoUser({ role_id }: PermissionRecord) {
         ':resource_uri': `/roles/${role_id}`,
       },
     })
-  ).Items
-    .filter((p: PermissionRecord) => p.user_id !== 'null')
-    .map((p: PermissionRecord) => p.user_id);
+  ).Items.filter((p: PermissionRecord) => p.user_id !== 'null').map(
+    (p: PermissionRecord) => p.user_id
+  );
 
   let lastKey = null;
   do {
@@ -172,9 +176,9 @@ async function handleDelete({ id }: TableRecordIdentifier) {
         ':resource_uri': `/roles/${roleId}`,
       },
     })
-  ).Items
-    .filter((p: PermissionRecord) => p.user_id !== 'null')
-    .map((p: PermissionRecord) => p.user_id);
+  ).Items.filter((p: PermissionRecord) => p.user_id !== 'null').map(
+    (p: PermissionRecord) => p.user_id
+  );
 
   const rolePermissions = (
     await data.permissions.query({
@@ -194,7 +198,9 @@ async function handleDelete({ id }: TableRecordIdentifier) {
   }
 }
 
-async function handlePutWorkspaces(event: TableRecordChanges<PermissionRecord>) {
+async function handlePutWorkspaces(
+  event: TableRecordChanges<PermissionRecord>
+) {
   const { action, args } = event;
   const { userId, resourceType, resourceId } = parsePermissionId(args.id);
   const user = { id: userId };
@@ -216,42 +222,71 @@ async function handlePutWorkspaces(event: TableRecordChanges<PermissionRecord>) 
   }
 }
 
-async function handlePutPads(event: TableRecordChanges<PermissionRecord>) {
-  const { action, args } = event;
-  const { userId, resourceType, resourceId } = parsePermissionId(args.id);
-  const user = { id: userId };
+async function handlePutPadsWithUser(
+  event: TableRecordChanges<PermissionRecord>
+) {
+  const { args: perm } = event;
+  const resourceUri = `/${perm.resource_type}/${perm.resource_id}`;
+  const user = { id: perm.user_id };
 
-  if (action === 'delete') {
-    // check if user is no longer authorized to access workspace
-    const resource = `/${resourceType}${resourceId ? `/${resourceId}` : ''}`;
-    if (!(await isAuthorized(resource, user))) {
-      await notifyOne(user, 'padsChanged', {
-        removed: [resourceId],
-      });
-    }
-  } else if (resourceId) {
-    const data = await tables();
-    const pad = await data.pads.get({ id: resourceId });
-    await notifyOne(user, 'padsChanged', {
-      added: [pad],
-    });
+  const data = await tables();
+  const pad = await data.pads.get({ id: perm.resource_id });
+  if (!pad) {
+    return;
+  }
+  await notifyOne(user, 'padsChanged', {
+    added: [pad],
+  });
+
+  const query = {
+    IndexName: 'byResource',
+    KeyConditionExpression: 'resource_uri = :resource_uri',
+    ExpressionAttributeValues: {
+      ':resource_uri': resourceUri,
+    },
+  };
+
+  for await (const tag of allPages(data.tags, query)) {
+    const newUserTaggedResource = {
+      id: `/workspaces/${pad.workspace_id}/users/${perm.user_id}/tags/${tag.tag}${perm.resource_uri}`,
+      user_id: perm.user_id,
+      tag: tag.tag,
+      workspace_id: pad.workspace_id,
+      resource_uri: perm.resource_uri,
+    };
+
+    await data.usertaggedresources.put(newUserTaggedResource);
   }
 }
 
 async function handleDeletePadWithUser(perm: ParsedPermission) {
+  console.log('handleDeletePadWithUser', perm);
+
+  const resourceUri = `/${perm.resourceType}/${perm.resourceId}`;
+  const user = { id: perm.userId };
+  if (!(await isAuthorized(resourceUri, user))) {
+    await notifyOne(user, 'padsChanged', {
+      removed: [perm.resourceId],
+    });
+  }
+
   const data = await tables();
 
   const query = {
     IndexName: 'byResourceAndUser',
-    KeyConditionExpression: 'resource_uri = :resource_uri and user_id = :user_id',
+    KeyConditionExpression:
+      'resource_uri = :resource_uri and user_id = :user_id',
     ExpressionAttributeValues: {
-      ':resource_uri': `/${perm.resourceType}/${perm.resourceId}`,
+      ':resource_uri': resourceUri,
       ':user_id': perm.userId,
     },
   };
 
-  for await (const userTaggedResource of allPages(data.usertaggedresources, query)) {
-    data.usertaggedresources.delete({ id: userTaggedResource.id });
+  for await (const userTaggedResource of allPages(
+    data.usertaggedresources,
+    query
+  )) {
+    await data.usertaggedresources.delete({ id: userTaggedResource.id });
   }
 }
 

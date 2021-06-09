@@ -1,6 +1,11 @@
 import arc from '@architect/functions';
 
-const observedTables = ['userkeys', 'permissions', 'tags', 'usertaggedresources', 'usertags'];
+const observedTables = [
+  'userkeys',
+  'permissions',
+  'tags',
+  'usertaggedresources',
+];
 
 let tablesPromise: Promise<DataTables>;
 
@@ -10,7 +15,8 @@ export default async function tables(): Promise<DataTables> {
   }
 
   const p = new Promise<DataTables>((resolve, reject) => {
-    arc.tables()
+    arc
+      .tables()
       .then((_tables) => {
         const tables = _tables as unknown as DataTables;
         for (const observedTable of observedTables) {
@@ -22,7 +28,7 @@ export default async function tables(): Promise<DataTables> {
   });
 
   return p;
-};
+}
 
 async function observe(tables: DataTables, tableName: string) {
   const table = tables[tableName];
@@ -35,21 +41,19 @@ async function observe(tables: DataTables, tableName: string) {
   table.__deci_observed__ = true;
 
   for (const methodName of ['put', 'delete']) {
-    const method = (methodName === 'put' ? table.put : table.delete);
+    const method = methodName === 'put' ? table.put : table.delete;
     const replaceMethod = async (args: any) => {
       const ret = await method.call(table, args);
       console.log(`${methodName} ${tableName}`);
 
-      if (tableName !== 'usertags') {
-        await arc.queues.publish({
-          name: `${tableName}-changes`,
-          payload: {
-            table: tableName,
-            action: methodName,
-            args,
-          },
-        });
-      }
+      await arc.queues.publish({
+        name: `${tableName}-changes`,
+        payload: {
+          table: tableName,
+          action: methodName,
+          args,
+        },
+      });
 
       return ret;
     };

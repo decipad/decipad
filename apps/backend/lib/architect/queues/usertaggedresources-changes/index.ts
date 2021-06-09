@@ -4,8 +4,12 @@ import handle from '../../../queues/handler';
 
 export const handler = handle(userTaggedResourcesChangesHandler);
 
-async function userTaggedResourcesChangesHandler(event: TableRecordChanges<UserTaggedResourceRecord>) {
+async function userTaggedResourcesChangesHandler(
+  event: TableRecordChanges<UserTaggedResourceRecord>
+) {
   const { table, action, args } = event;
+
+  console.log('userTaggedResourcesChangesHandler', { table, action, args });
 
   assert.equal(table, 'usertaggedresources');
 
@@ -16,7 +20,9 @@ async function userTaggedResourcesChangesHandler(event: TableRecordChanges<UserT
   }
 }
 
-async function handleUserTaggedResourceCreate(userTaggedResource: UserTaggedResourceRecord) {
+async function handleUserTaggedResourceCreate(
+  userTaggedResource: UserTaggedResourceRecord
+) {
   const data = await tables();
 
   const userTagId = `/workspaces/${userTaggedResource.workspace_id}/users/${userTaggedResource.user_id}/tags/${userTaggedResource.tag}`;
@@ -36,24 +42,31 @@ async function handleUserTaggedResourceCreate(userTaggedResource: UserTaggedReso
 }
 
 async function handleUserTaggedResourceDelete({ id }: TableRecordIdentifier) {
+  console.log('handleUserTaggedResourceDelete', id);
   const userTag = parseUserTaggedResourceId(id);
 
   const data = await tables();
-  const hasMore = (await data.usertaggedresources.query({
-    IndexName: 'byUserAndTag',
-    KeyConditionExpression:
-      'user_id = :user_id and tag = :tag',
-    FilterExpression: 'workspace_id = :workspace_id',
-    ExpressionAttributeValues: {
-      ':user_id': userTag.user_id,
-      ':tag': userTag.tag,
-      ':workspace_id': userTag.workspace_id,
-    },
-    Limit: 1,
-  })).Items.length > 0;
+  const hasMore =
+    (
+      await data.usertaggedresources.query({
+        IndexName: 'byUserAndTag',
+        KeyConditionExpression: 'user_id = :user_id and tag = :tag',
+        FilterExpression: 'workspace_id = :workspace_id',
+        ExpressionAttributeValues: {
+          ':user_id': userTag.user_id,
+          ':tag': userTag.tag,
+          ':workspace_id': userTag.workspace_id,
+        },
+        Select: 'COUNT',
+      })
+    ).Count > 0;
 
   if (!hasMore) {
     const userTagId = `/workspaces/${userTag.workspace_id}/users/${userTag.user_id}/tags/${userTag.tag}`;
+    console.log(
+      'handleUserTaggedResourceDelete. Deleting user tag with id',
+      userTagId
+    );
     await data.usertags.delete({ id: userTagId });
   }
 }

@@ -134,7 +134,8 @@ test('pads', () => {
             canComment: true
           )
         }
-      `});
+      `,
+    });
   });
 
   it('waits a bit', async () => await timeout(4000));
@@ -142,14 +143,17 @@ test('pads', () => {
   it('other user has no tags yet', async () => {
     const client = withAuth(await auth('test user id 2'));
     await waitForExpect(async () => {
-      const tags = (await client.query({
-        query: gql `
+      const tags = (
+        await client.query({
+          query: gql`
           query {
             tags(workspaceId: "${workspace.id}")
           }
-        `})).data.tags;
+        `,
+        })
+      ).data.tags;
       expect(tags).toHaveLength(0);
-     });
+    });
   }, 15000);
 
   it('the creator can add a tag to a pad', async () => {
@@ -167,40 +171,40 @@ test('pads', () => {
   // it('waits a bit', async () => await timeout(4000));
 
   it('admin has a tag', async () => {
-    const client = withAuth(await auth());
     await waitForExpect(async () => {
-      console.log('***');
-      const tags = (await client.query({
-        query: gql `
+      const client = withAuth(await auth());
+      const tags = (
+        await client.query({
+          query: gql`
           query {
             tags(workspaceId: "${workspace.id}")
           }
-        `})).data.tags;
-      console.log('+++');
-      console.log('tags:', tags);
+        `,
+        })
+      ).data.tags;
       expect(tags).toMatchObject(['tag one']);
     });
   }, 14000);
 
-  it('waits a bit', async () => await timeout(4000));
-
-  return;
-
   it('other user has a tag', async () => {
     const client = withAuth(await auth('test user id 2'));
-    const tags = (await client.query({
-      query: gql `
+    const tags = (
+      await client.query({
+        query: gql`
         query {
           tags(workspaceId: "${workspace.id}")
         }
-      `})).data.tags;
+      `,
+      })
+    ).data.tags;
     expect(tags).toMatchObject(['tag one']);
   });
 
   it('other user can list tag pads', async () => {
     const client = withAuth(await auth('test user id 2'));
-    const padsPage = (await client.query({
-      query: gql `
+    const padsPage = (
+      await client.query({
+        query: gql`
         query {
           padsByTag(workspaceId: "${workspace.id}", tag: "tag one", page: { maxItems: 10 }) {
             items { name tags }
@@ -208,11 +212,13 @@ test('pads', () => {
             hasNextPage
           }
         }
-      `})).data.padsByTag;
+      `,
+      })
+    ).data.padsByTag;
     expect(padsPage.count).toBe(1);
     expect(padsPage.hasNextPage).toBe(false);
     const pads = padsPage.items;
-    expect(pads).toMatchObject([{ name: 'Pad 1', tags: ['tag one']}]);
+    expect(pads).toMatchObject([{ name: 'Pad 1', tags: ['tag one'] }]);
   });
 
   it('admin adds a tag to the pad', async () => {
@@ -228,14 +234,17 @@ test('pads', () => {
   });
 
   it('other user has the new tag also', async () => {
-    const client = withAuth(await auth('test user id 2'));
     await waitForExpect(async () => {
-      const tags = (await client.query({
-        query: gql `
+      const client = withAuth(await auth('test user id 2'));
+      const tags = (
+        await client.query({
+          query: gql`
           query {
             tags(workspaceId: "${workspace.id}")
           }
-        `})).data.tags;
+        `,
+        })
+      ).data.tags;
       expect(tags).toMatchObject(['tag one', 'tag two']);
     });
   }, 14000);
@@ -253,29 +262,35 @@ test('pads', () => {
   });
 
   it('other user no longer has the removed tag', async () => {
-    const client = withAuth(await auth('test user id 2'));
     await waitForExpect(async () => {
-      const tags = (await client.query({
-        query: gql `
+      const client = withAuth(await auth('test user id 2'));
+      const tags = (
+        await client.query({
+          query: gql`
           query {
             tags(workspaceId: "${workspace.id}")
           }
-        `})).data.tags;
+        `,
+        })
+      ).data.tags;
       expect(tags).toMatchObject(['tag two']);
     });
   }, 14000);
 
   it('other user can no longer list the pad under that tag', async () => {
     const client = withAuth(await auth('test user id 2'));
-    const tags = (await client.query({
-      query: gql `
+    const tags = (
+      await client.query({
+        query: gql`
         query {
           padsByTag(workspaceId: "${workspace.id}", tag: "tag one", page: { maxItems: 10 }) {
             items { name tags }
             count
           }
         }
-      `})).data.padsByTag;
+      `,
+      })
+    ).data.padsByTag;
 
     expect(tags).toMatchObject({
       count: 0,
@@ -294,33 +309,38 @@ test('pads', () => {
             roleId: "${role.id}"
           )
         }
-      `});
+      `,
+    });
   });
 
   it('other user no longer has the tag', async () => {
-    const client = withAuth(await auth('test user id 2'));
     await waitForExpect(async () => {
-      const tags = (await client.query({
-        query: gql `
+      const client = withAuth(await auth('test user id 2'));
+      const tags = (
+        await client.query({
+          query: gql`
           query {
             tags(workspaceId: "${workspace.id}")
           }
-        `})).data.tags;
-      expect(tags).toHaveLength(0)
+        `,
+        })
+      ).data.tags;
+      console.log('other user no longer has the tag, tags:', tags);
+      expect(tags).toHaveLength(0);
     });
   }, 14000);
 
-
-  return;
-
   it('admin has the tag', async () => {
     const client = withAuth(await auth());
-    const tags = (await client.query({
-      query: gql `
+    const tags = (
+      await client.query({
+        query: gql`
         query {
           tags(workspaceId: "${workspace.id}")
         }
-      `})).data.tags;
+      `,
+      })
+    ).data.tags;
     expect(tags).toMatchObject(['tag two']);
   });
 
@@ -337,26 +357,32 @@ test('pads', () => {
             canComment: true
           )
         }
-      `});
+      `,
+    });
   });
 
   it('other user has tag', async () => {
-    const client = withAuth(await auth('test user id 2'));
     await waitForExpect(async () => {
-      const tags = (await client.query({
-        query: gql `
+      const client = withAuth(await auth('test user id 2'));
+      const tags = (
+        await client.query({
+          query: gql`
           query {
             tags(workspaceId: "${workspace.id}")
           }
-        `})).data.tags;
+        `,
+        })
+      ).data.tags;
+      console.log('TAGS:', tags);
       expect(tags).toMatchObject(['tag two']);
     });
   }, 14000);
 
   it('other user can list pad through tag', async () => {
     const client = withAuth(await auth('test user id 2'));
-    const padsPage = (await client.query({
-      query: gql `
+    const padsPage = (
+      await client.query({
+        query: gql`
         query {
           padsByTag(workspaceId: "${workspace.id}", tag: "tag two", page: { maxItems: 10 }) {
             items { name tags }
@@ -364,11 +390,13 @@ test('pads', () => {
             hasNextPage
           }
         }
-      `})).data.padsByTag;
+      `,
+      })
+    ).data.padsByTag;
     expect(padsPage.count).toBe(1);
     expect(padsPage.hasNextPage).toBe(false);
     const pads = padsPage.items;
-    expect(pads).toMatchObject([{ name: 'Pad 1', tags: ['tag two']}]);
+    expect(pads).toMatchObject([{ name: 'Pad 1', tags: ['tag two'] }]);
   });
 
   it.todo('deletes pad');
