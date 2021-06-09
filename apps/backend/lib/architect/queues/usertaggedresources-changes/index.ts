@@ -8,9 +8,6 @@ async function userTaggedResourcesChangesHandler(
   event: TableRecordChanges<UserTaggedResourceRecord>
 ) {
   const { table, action, args } = event;
-
-  console.log('userTaggedResourcesChangesHandler', { table, action, args });
-
   assert.equal(table, 'usertaggedresources');
 
   if (action === 'put') {
@@ -36,13 +33,11 @@ async function handleUserTaggedResourceCreate(
       tag: userTaggedResource.tag,
     };
 
-    console.log('will create user tag', newUserTag);
     await data.usertags.put(newUserTag);
   }
 }
 
 async function handleUserTaggedResourceDelete({ id }: TableRecordIdentifier) {
-  console.log('handleUserTaggedResourceDelete', id);
   const userTag = parseUserTaggedResourceId(id);
 
   const data = await tables();
@@ -63,10 +58,6 @@ async function handleUserTaggedResourceDelete({ id }: TableRecordIdentifier) {
 
   if (!hasMore) {
     const userTagId = `/workspaces/${userTag.workspace_id}/users/${userTag.user_id}/tags/${userTag.tag}`;
-    console.log(
-      'handleUserTaggedResourceDelete. Deleting user tag with id',
-      userTagId
-    );
     await data.usertags.delete({ id: userTagId });
   }
 }

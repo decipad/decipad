@@ -19,8 +19,6 @@ async function permissionsChangesHandler(
 ) {
   const { table, action, args } = event;
 
-  console.log('permissionsChangesHandler', { table, action, args });
-
   assert.equal(table, 'permissions');
   const parsedPermission = parsePermissionId(args.id);
   const { userId, resourceType } = parsedPermission;
@@ -40,16 +38,18 @@ async function permissionsChangesHandler(
     if (args.user_id === 'null' && args.role_id !== 'null') {
       await handlePutWithNoUser(args);
     }
-    if (args.user_id !== 'null' && args.role_id === 'null') {
+    if (args.user_id !== 'null') {
       if (args.resource_type === 'roles') {
         await handlePutWithUserAndRoleResource(args);
-      } else if (args.resource_tupe === 'pads') {
+      } else if (args.resource_type === 'pads' && args.role_id === 'null') {
         await handlePutWithUserAndPadResource(args);
       }
     }
   } else if (event.action === 'delete') {
     if (resourceType === 'pads' && userId !== 'null') {
       await handleDeletePadWithUser(parsedPermission);
+    } else if (resourceType === 'workspaces' && userId !== 'null') {
+      await handleDeleteWorkspaceWithUser(parsedPermission);
     }
     await handleDelete(args);
   }
@@ -201,23 +201,25 @@ async function handleDelete({ id }: TableRecordIdentifier) {
 async function handlePutWorkspaces(
   event: TableRecordChanges<PermissionRecord>
 ) {
-  const { action, args } = event;
-  const { userId, resourceType, resourceId } = parsePermissionId(args.id);
+  const { args } = event;
+  const { userId, resourceId } = parsePermissionId(args.id);
   const user = { id: userId };
 
-  if (action === 'delete') {
-    // check if user is no longer authorized to access workspace
-    const resource = `/${resourceType}${resourceId ? `/${resourceId}` : ''}`;
-    if (!(await isAuthorized(resource, user))) {
-      await notifyOne(user, 'workspacesChanged', {
-        removed: [resourceId],
-      });
-    }
-  } else if (resourceId) {
-    const data = await tables();
-    const workspace = await data.workspaces.get({ id: resourceId });
+  const data = await tables();
+  const workspace = await data.workspaces.get({ id: resourceId });
+  await notifyOne(user, 'workspacesChanged', {
+    added: [workspace],
+  });
+}
+
+async function handleDeleteWorkspaceWithUser(perm: ParsedPermission) {
+  const resource = `/${perm.resourceType}${
+    perm.resourceId ? `/${perm.resourceId}` : ''
+  }`;
+  const user = { id: perm.userId };
+  if (!(await isAuthorized(resource, user))) {
     await notifyOne(user, 'workspacesChanged', {
-      added: [workspace],
+      removed: [perm.resourceId],
     });
   }
 }
@@ -260,8 +262,6 @@ async function handlePutPadsWithUser(
 }
 
 async function handleDeletePadWithUser(perm: ParsedPermission) {
-  console.log('handleDeletePadWithUser', perm);
-
   const resourceUri = `/${perm.resourceType}/${perm.resourceId}`;
   const user = { id: perm.userId };
   if (!(await isAuthorized(resourceUri, user))) {

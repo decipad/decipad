@@ -8,7 +8,7 @@ import { timeout } from './utils/timeout';
 import waitForExpect from 'wait-for-expect';
 
 waitForExpect.defaults.timeout = 14000;
-// waitForExpect.defaults.interval = 1000;
+waitForExpect.defaults.interval = 500;
 
 test('pads', () => {
   let workspace: Workspace;
@@ -325,7 +325,6 @@ test('pads', () => {
         `,
         })
       ).data.tags;
-      console.log('other user no longer has the tag, tags:', tags);
       expect(tags).toHaveLength(0);
     });
   }, 14000);
@@ -373,7 +372,6 @@ test('pads', () => {
         `,
         })
       ).data.tags;
-      console.log('TAGS:', tags);
       expect(tags).toMatchObject(['tag two']);
     });
   }, 14000);
@@ -399,7 +397,49 @@ test('pads', () => {
     expect(pads).toMatchObject([{ name: 'Pad 1', tags: ['tag two'] }]);
   });
 
-  it.todo('deletes pad');
+  it('removes pad', async () => {
+    const client = withAuth(await auth());
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          removePad(id: "${pad.id}")
+        }
+      `,
+    });
+  });
 
-  it.todo('admin user no longer has tag');
+  it('admin user no longer has tag', async () => {
+    await waitForExpect(async () => {
+      const client = withAuth(await auth());
+      const tags = (
+        await client.query({
+          query: gql`
+          query {
+            tags(workspaceId: "${workspace.id}")
+          }
+        `,
+        })
+      ).data.tags;
+      expect(tags).toHaveLength(0);
+    });
+  });
+
+  it('admin can no longer list pad', async () => {
+    const client = withAuth(await auth());
+    const padsPage = (
+      await client.query({
+        query: gql`
+        query {
+          padsByTag(workspaceId: "${workspace.id}", tag: "tag two", page: { maxItems: 10 }) {
+            items { name tags }
+            count
+            hasNextPage
+          }
+        }
+      `,
+      })
+    ).data.padsByTag;
+    expect(padsPage.count).toBe(0);
+    expect(padsPage.items).toHaveLength(0);
+  });
 });

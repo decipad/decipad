@@ -40,7 +40,7 @@ function start(): Promise<void> {
           resolve();
         }
       } else {
-        const dstr = d.toString()
+        const dstr = d.toString();
         let statement = dstr.trim();
         if (statement) {
           if (dstr.endsWith('\n')) {
@@ -50,10 +50,12 @@ function start(): Promise<void> {
             !statement.includes('Sandbox ws/connect') &&
             !statement.includes('Sandbox ws/default') &&
             !statement.includes('Sandbox ws/disconnect') &&
-            !statement.endsWith('completed') &&
-            !statement.endsWith('received event')
+            !statement.endsWith('completed\n') &&
+            !statement.endsWith('received event\n')
           ) {
-            process.stdout.write(`Sandbox: [${(new Date()).toISOString()}] ${statement}`);
+            process.stdout.write(
+              `Sandbox: [${new Date().toISOString()}] ${statement}`
+            );
           }
         }
       }

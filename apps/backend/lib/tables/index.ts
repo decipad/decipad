@@ -44,7 +44,6 @@ async function observe(tables: DataTables, tableName: string) {
     const method = methodName === 'put' ? table.put : table.delete;
     const replaceMethod = async (args: any) => {
       const ret = await method.call(table, args);
-      console.log(`${methodName} ${tableName}`);
 
       await arc.queues.publish({
         name: `${tableName}-changes`,
