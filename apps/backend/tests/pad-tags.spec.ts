@@ -1,11 +1,14 @@
 /* eslint-env jest */
 
+import { ObservableSubscription } from '@apollo/client';
+import waitForExpect from 'wait-for-expect';
 import test from './utils/test-with-sandbox';
 import { withAuth, gql } from './utils/call-graphql';
 import { withAuth as callWithAuth } from './utils/call-simple';
 import auth from './utils/auth';
 import { timeout } from './utils/timeout';
-import waitForExpect from 'wait-for-expect';
+import createWebsocketLink from './utils/graphql-websocket-link';
+import createDeciWebsocket from './utils/websocket';
 
 waitForExpect.defaults.timeout = 14000;
 waitForExpect.defaults.interval = 500;
@@ -15,6 +18,9 @@ test('pads', () => {
   let role: Role;
   let invitations: RoleInvitation[];
   let pad: Pad;
+  const adminTags: string[] = [];
+  const guestTags: string[] = [];
+  const subscriptions: ObservableSubscription[] = [];
 
   beforeAll(async () => {
     const client = withAuth(await auth());
@@ -138,7 +144,19 @@ test('pads', () => {
     });
   });
 
-  it('waits a bit', async () => await timeout(4000));
+  afterAll(() => {
+    for (const sub of subscriptions) {
+      sub.unsubscribe();
+    }
+  });
+
+  it('admin subscribes to tag changes', async () => {
+    await subscribe('test user id 1', workspace.id, adminTags, subscriptions);
+  }, 10000);
+
+  it('guest subscribes to tag changes', async () => {
+    await subscribe('test user id 2', workspace.id, guestTags, subscriptions);
+  }, 10000);
 
   it('other user has no tags yet', async () => {
     const client = withAuth(await auth('test user id 2'));
@@ -155,6 +173,12 @@ test('pads', () => {
       expect(tags).toHaveLength(0);
     });
   }, 15000);
+
+  it('other user has no tags yet from subscription', async () => {
+    await waitForExpect(async () => {
+      expect(guestTags).toHaveLength(0);
+    });
+  });
 
   it('the creator can add a tag to a pad', async () => {
     const client = withAuth(await auth());
@@ -186,6 +210,13 @@ test('pads', () => {
     });
   }, 14000);
 
+  it('admin has a tag from subscription', async () => {
+    await waitForExpect(async () => {
+      expect(adminTags).toHaveLength(1);
+      expect(adminTags[0]).toBe('tag one');
+    });
+  });
+
   it('other user has a tag', async () => {
     const client = withAuth(await auth('test user id 2'));
     const tags = (
@@ -198,6 +229,13 @@ test('pads', () => {
       })
     ).data.tags;
     expect(tags).toMatchObject(['tag one']);
+  });
+
+  it('other user has a tag from subscription', async () => {
+    await waitForExpect(async () => {
+      expect(guestTags).toHaveLength(1);
+      expect(guestTags[0]).toBe('tag one');
+    });
   });
 
   it('other user can list tag pads', async () => {
@@ -249,6 +287,13 @@ test('pads', () => {
     });
   }, 14000);
 
+  it('other user has a tag from subscription', async () => {
+    await waitForExpect(async () => {
+      expect(guestTags).toHaveLength(2);
+      expect(guestTags).toMatchObject(['tag one', 'tag two']);
+    });
+  });
+
   it('admin removes tag from the pad', async () => {
     const client = withAuth(await auth());
 
@@ -276,6 +321,13 @@ test('pads', () => {
       expect(tags).toMatchObject(['tag two']);
     });
   }, 14000);
+
+  it('other user no longer has the removed tag from subscription', async () => {
+    await waitForExpect(async () => {
+      expect(guestTags).toHaveLength(1);
+      expect(guestTags).toMatchObject(['tag two']);
+    });
+  });
 
   it('other user can no longer list the pad under that tag', async () => {
     const client = withAuth(await auth('test user id 2'));
@@ -329,6 +381,12 @@ test('pads', () => {
     });
   }, 14000);
 
+  it('other user no longer has the tag from subscription', async () => {
+    await waitForExpect(async () => {
+      expect(guestTags).toHaveLength(0);
+    });
+  });
+
   it('admin has the tag', async () => {
     const client = withAuth(await auth());
     const tags = (
@@ -341,6 +399,13 @@ test('pads', () => {
       })
     ).data.tags;
     expect(tags).toMatchObject(['tag two']);
+  });
+
+  it('admin has the tag from subscription', async () => {
+    await waitForExpect(async () => {
+      expect(adminTags).toHaveLength(1);
+      expect(adminTags).toMatchObject(['tag two']);
+    });
   });
 
   it('admin gives user access to pad', async () => {
@@ -375,6 +440,13 @@ test('pads', () => {
       expect(tags).toMatchObject(['tag two']);
     });
   }, 14000);
+
+  it('other user has tag from subscription', async () => {
+    await waitForExpect(async () => {
+      expect(guestTags).toHaveLength(1);
+      expect(guestTags).toMatchObject(['tag two']);
+    });
+  });
 
   it('other user can list pad through tag', async () => {
     const client = withAuth(await auth('test user id 2'));
@@ -424,6 +496,12 @@ test('pads', () => {
     });
   });
 
+  it('admin user no longer has tag from subscription', async () => {
+    await waitForExpect(async () => {
+      expect(adminTags).toHaveLength(0);
+    });
+  });
+
   it('admin can no longer list pad', async () => {
     const client = withAuth(await auth());
     const padsPage = (
@@ -443,3 +521,52 @@ test('pads', () => {
     expect(padsPage.items).toHaveLength(0);
   });
 });
+
+async function createClient(userId: string) {
+  const { token } = await auth(userId);
+  const link = createWebsocketLink(createDeciWebsocket(token), 120000);
+  return withAuth({ token, link });
+}
+
+async function subscribe(userId: string, workspaceId: string, tags: string[], subscriptions: ObservableSubscription[]) {
+  const client = await createClient(userId);
+  const sub = client.subscribe({
+    query: gql`
+      subscription {
+        tagsChanged(workspaceId: "${workspaceId}") {
+          added
+          removed
+        }
+      }
+    `,
+  });
+
+  subscriptions.push(
+    await sub.subscribe({
+      error(err) {
+        throw err;
+      },
+      complete() {
+        console.error('COMPLETE!');
+      },
+      next({ data }) {
+        const changes = data.tagsChanged;
+        if (changes.added) {
+          for (const w of changes.added) {
+            tags.push(w.tag);
+          }
+        }
+
+        if (changes.removed) {
+          for (const tag of changes.removed) {
+            const index = tags.indexOf(tag.tag);
+            expect(index).toBeGreaterThan(-1);
+            tags.splice(index, 1);
+          }
+        }
+      },
+    })
+  );
+
+  await timeout(5000);
+}

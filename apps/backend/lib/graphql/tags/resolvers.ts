@@ -4,6 +4,7 @@ import { requireUser, check } from '../authorization';
 import paginate from '../utils/paginate';
 import parseResourceUri from '../../utils/parse-resource-uri';
 import allPages from '../../tables/all-pages';
+import { subscribe } from '../../pubsub';
 
 const resolvers = {
   Query: {
@@ -65,7 +66,7 @@ const resolvers = {
 
       const data = await tables();
       const newTag = {
-        id: `${resource}/tags/${tag}`,
+        id: `${resource}/tags/${encodeURIComponent(tag)}`,
         tag,
         resource_uri: resource,
       };
@@ -77,9 +78,26 @@ const resolvers = {
       await check(resource, context, 'WRITE');
 
       const data = await tables();
-      const tagId = `${resource}/tags/${tag}`;
+      const tagId = `${resource}/tags/${encodeURIComponent(tag)}`;
       await data.tags.delete({ id: tagId });
     }
+  },
+
+  Subscription: {
+    tagsChanged: {
+      async subscribe(_: any, { workspaceId }: {workspaceId: ID}, context: GraphqlContext) {
+        const user = requireUser(context);
+        assert(context.subscriptionId, 'no subscriptionId in context');
+        assert(context.connectionId, 'no connectionId in context');
+        return await subscribe({
+          subscriptionId: context.subscriptionId!,
+          connectionId: context.connectionId!,
+          user,
+          type: 'tagsChanged',
+          filter: JSON.stringify({ workspaceId: workspaceId }),
+        });
+      },
+    },
   },
 
   Pad: {

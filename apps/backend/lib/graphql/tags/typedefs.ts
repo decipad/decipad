@@ -1,6 +1,16 @@
 import { gql } from 'apollo-server-lambda';
 
 export default gql`
+  type TagRecord {
+    tag: String!
+    workspaceId: ID!
+  }
+
+  type TagChanges {
+    added: [String!]!
+    removed: [String!]!
+  }
+
   extend type Query {
     tags(workspaceId: ID!): [String!]!
     padsByTag(workspaceId: ID!, tag: String!, page: PageInput!): PagedPadResult!
@@ -13,5 +23,9 @@ export default gql`
 
   extend type Pad {
     tags: [String!]!
+  }
+
+  extend type Subscription {
+    tagsChanged(workspaceId: ID!): TagChanges!
   }
 `;

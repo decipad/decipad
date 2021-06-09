@@ -44,7 +44,7 @@ async function handleTagCreate(tag: TagRecord) {
 
   for await (const perm of allPages(data.permissions, query)) {
     const newUserTaggedResource = {
-      id: `/workspaces/${workspaceId}/users/${perm.user_id}/tags/${tag.tag}${perm.resource_uri}`,
+      id: `/workspaces/${workspaceId}/users/${perm.user_id}/tags/${encodeURIComponent(tag.tag)}${perm.resource_uri}`,
       user_id: perm.user_id,
       tag: tag.tag,
       workspace_id: workspaceId,
@@ -90,7 +90,8 @@ function parseTagId(id: string): Resource & { tag: string } {
       continue;
     }
     if (inTag) {
-      tag.push(part);
+      tag.push(decodeURIComponent(part));
+      continue;
     }
     if (part === 'tags') {
       inTag = true;
@@ -99,7 +100,6 @@ function parseTagId(id: string): Resource & { tag: string } {
     if (!inTag) {
       // still id
       idParts.push(part);
-      continue;
     }
   }
 

@@ -250,7 +250,7 @@ async function handlePutPadsWithUser(
 
   for await (const tag of allPages(data.tags, query)) {
     const newUserTaggedResource = {
-      id: `/workspaces/${pad.workspace_id}/users/${perm.user_id}/tags/${tag.tag}${perm.resource_uri}`,
+      id: `/workspaces/${pad.workspace_id}/users/${perm.user_id}/tags/${encodeURIComponent(tag.tag)}${perm.resource_uri}`,
       user_id: perm.user_id,
       tag: tag.tag,
       workspace_id: pad.workspace_id,
@@ -268,25 +268,25 @@ async function handleDeletePadWithUser(perm: ParsedPermission) {
     await notifyOne(user, 'padsChanged', {
       removed: [perm.resourceId],
     });
-  }
 
-  const data = await tables();
+    const data = await tables();
 
-  const query = {
-    IndexName: 'byResourceAndUser',
-    KeyConditionExpression:
-      'resource_uri = :resource_uri and user_id = :user_id',
-    ExpressionAttributeValues: {
-      ':resource_uri': resourceUri,
-      ':user_id': perm.userId,
-    },
-  };
+    const query = {
+      IndexName: 'byResourceAndUser',
+      KeyConditionExpression:
+        'resource_uri = :resource_uri and user_id = :user_id',
+      ExpressionAttributeValues: {
+        ':resource_uri': resourceUri,
+        ':user_id': perm.userId,
+      },
+    };
 
-  for await (const userTaggedResource of allPages(
-    data.usertaggedresources,
-    query
-  )) {
-    await data.usertaggedresources.delete({ id: userTaggedResource.id });
+    for await (const userTaggedResource of allPages(
+      data.usertaggedresources,
+      query
+    )) {
+      await data.usertaggedresources.delete({ id: userTaggedResource.id });
+    }
   }
 }
 
@@ -310,7 +310,7 @@ async function handlePutWithUserAndPadResource(perm: PermissionRecord) {
 
   for await (const tag of allPages(data.tags, query)) {
     const newUserTaggedResource = {
-      id: `/workspaces/${pad.workspace_id}/users/${perm.user_id}/tags/${tag.tag}${perm.resource_uri}`,
+      id: `/workspaces/${pad.workspace_id}/users/${perm.user_id}/tags/${encodeURIComponent(tag.tag)}${perm.resource_uri}`,
       user_id: perm.user_id,
       tag: tag.tag,
       workspace_id: pad.workspace_id,
