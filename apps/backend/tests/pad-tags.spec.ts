@@ -534,8 +534,8 @@ async function subscribe(userId: string, workspaceId: string, tags: string[], su
     query: gql`
       subscription {
         tagsChanged(workspaceId: "${workspaceId}") {
-          added
-          removed
+          added { tag }
+          removed { tag }
         }
       }
     `,
