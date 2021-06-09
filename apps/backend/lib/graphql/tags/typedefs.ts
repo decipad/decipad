@@ -7,8 +7,8 @@ export default gql`
   }
 
   type TagChanges {
-    added: [String!]!
-    removed: [String!]!
+    added: [TagRecord!]!
+    removed: [TagRecord!]!
   }
 
   extend type Query {

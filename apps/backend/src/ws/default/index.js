@@ -1116,8 +1116,8 @@ https://next-auth.js.org/warnings#${e.toLowerCase()}`,...t)},debug(e,...t){var n
   }
 
   type TagChanges {
-    added: [String!]!
-    removed: [String!]!
+    added: [TagRecord!]!
+    removed: [TagRecord!]!
   }
 
   extend type Query {
