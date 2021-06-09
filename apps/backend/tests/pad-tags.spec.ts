@@ -568,5 +568,5 @@ async function subscribe(userId: string, workspaceId: string, tags: string[], su
     })
   );
 
-  await timeout(5000);
+  await timeout(2000);
 }

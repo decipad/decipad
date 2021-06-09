@@ -256,5 +256,5 @@ async function subscribe(userId: string, workspaceId: string, pads: Pad[], subsc
     })
   );
 
-  await timeout(5000);
+  await timeout(2000);
 }
