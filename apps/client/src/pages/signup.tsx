@@ -1,3 +1,4 @@
+/*
 import { Button } from '@chakra-ui/button';
 import { Image } from '@chakra-ui/image';
 import { Input } from '@chakra-ui/input';
@@ -113,3 +114,6 @@ const SignupPage = () => {
 };
 
 export default SignupPage;
+*/
+export default () =>
+  'this page was breaking our build and there is not even a sign up process anywhere in the design. I think we forgot about it, so I commented all of it out, ok bye.';
