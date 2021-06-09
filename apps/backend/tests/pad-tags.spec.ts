@@ -178,7 +178,7 @@ test('pads', () => {
     await waitForExpect(async () => {
       expect(guestTags).toHaveLength(0);
     });
-  });
+  }, 15000);
 
   it('the creator can add a tag to a pad', async () => {
     const client = withAuth(await auth());
@@ -191,8 +191,6 @@ test('pads', () => {
     `,
     });
   });
-
-  // it('waits a bit', async () => await timeout(4000));
 
   it('admin has a tag', async () => {
     await waitForExpect(async () => {
@@ -208,14 +206,14 @@ test('pads', () => {
       ).data.tags;
       expect(tags).toMatchObject(['tag one']);
     });
-  }, 14000);
+  }, 15000);
 
   it('admin has a tag from subscription', async () => {
     await waitForExpect(async () => {
       expect(adminTags).toHaveLength(1);
       expect(adminTags[0]).toBe('tag one');
     });
-  });
+  }, 15000);
 
   it('other user has a tag', async () => {
     const client = withAuth(await auth('test user id 2'));
@@ -236,7 +234,7 @@ test('pads', () => {
       expect(guestTags).toHaveLength(1);
       expect(guestTags[0]).toBe('tag one');
     });
-  });
+  }, 15000);
 
   it('other user can list tag pads', async () => {
     const client = withAuth(await auth('test user id 2'));
@@ -285,14 +283,14 @@ test('pads', () => {
       ).data.tags;
       expect(tags).toMatchObject(['tag one', 'tag two']);
     });
-  }, 14000);
+  }, 15000);
 
   it('other user has a tag from subscription', async () => {
     await waitForExpect(async () => {
       expect(guestTags).toHaveLength(2);
       expect(guestTags).toMatchObject(['tag one', 'tag two']);
     });
-  });
+  }, 15000);
 
   it('admin removes tag from the pad', async () => {
     const client = withAuth(await auth());
@@ -320,14 +318,14 @@ test('pads', () => {
       ).data.tags;
       expect(tags).toMatchObject(['tag two']);
     });
-  }, 14000);
+  }, 15000);
 
   it('other user no longer has the removed tag from subscription', async () => {
     await waitForExpect(async () => {
       expect(guestTags).toHaveLength(1);
       expect(guestTags).toMatchObject(['tag two']);
     });
-  });
+  }, 15000);
 
   it('other user can no longer list the pad under that tag', async () => {
     const client = withAuth(await auth('test user id 2'));
@@ -379,13 +377,13 @@ test('pads', () => {
       ).data.tags;
       expect(tags).toHaveLength(0);
     });
-  }, 14000);
+  }, 15000);
 
   it('other user no longer has the tag from subscription', async () => {
     await waitForExpect(async () => {
       expect(guestTags).toHaveLength(0);
     });
-  });
+  }, 15000);
 
   it('admin has the tag', async () => {
     const client = withAuth(await auth());
@@ -406,7 +404,7 @@ test('pads', () => {
       expect(adminTags).toHaveLength(1);
       expect(adminTags).toMatchObject(['tag two']);
     });
-  });
+  }, 15000);
 
   it('admin gives user access to pad', async () => {
     const client = withAuth(await auth());
@@ -439,14 +437,14 @@ test('pads', () => {
       ).data.tags;
       expect(tags).toMatchObject(['tag two']);
     });
-  }, 14000);
+  }, 15000);
 
   it('other user has tag from subscription', async () => {
     await waitForExpect(async () => {
       expect(guestTags).toHaveLength(1);
       expect(guestTags).toMatchObject(['tag two']);
     });
-  });
+  }, 15000);
 
   it('other user can list pad through tag', async () => {
     const client = withAuth(await auth('test user id 2'));
@@ -494,13 +492,13 @@ test('pads', () => {
       ).data.tags;
       expect(tags).toHaveLength(0);
     });
-  });
+  }, 15000);
 
   it('admin user no longer has tag from subscription', async () => {
     await waitForExpect(async () => {
       expect(adminTags).toHaveLength(0);
     });
-  });
+  }, 15000);
 
   it('admin can no longer list pad', async () => {
     const client = withAuth(await auth());
@@ -524,7 +522,7 @@ test('pads', () => {
 
 async function createClient(userId: string) {
   const { token } = await auth(userId);
-  const link = createWebsocketLink(createDeciWebsocket(token), 120000);
+  const link = createWebsocketLink(createDeciWebsocket(token), 180000);
   return withAuth({ token, link });
 }
 
