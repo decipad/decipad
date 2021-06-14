@@ -8,7 +8,7 @@ type ID = string;
 type User = {
   id: ID;
   name: string;
-  email: string;
+  email?: string;
   image?: string;
   emailVerified?: number | Date;
 };
