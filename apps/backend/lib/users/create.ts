@@ -1,5 +1,7 @@
 import { nanoid } from 'nanoid';
 import tables from '../tables';
+import createWorkspace from '../workspaces/create';
+import createPad from '../pads/create';
 
 type UserInput = {
   name: string;
@@ -41,7 +43,28 @@ async function create(user: UserInput): Promise<UserWithSecret> {
     await data.userkeys.put(newEmailUserKey);
   }
 
+  const firstName = userFirstName(newUser);
+  const workspaceName = firstName ? `${firstName}'s Workspace` : 'My Workspace';
+  const workspace = await createWorkspace(
+    {
+      name: workspaceName,
+    },
+    newUser
+  );
+
+  await createPad(
+    workspace.id,
+    {
+      name: 'My first pad',
+    },
+    newUser
+  );
+
   return newUser;
 }
 
 export default create;
+
+function userFirstName(user: User): string {
+  return user.name.split(' ')[0];
+}
