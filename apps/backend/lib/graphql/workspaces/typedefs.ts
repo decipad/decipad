@@ -19,7 +19,7 @@ export default gql`
   }
 
   extend type Query {
-    getWorkspaceByID(id: ID!): Workspace
+    getWorkspaceById(id: ID!): Workspace
     workspaces: [Workspace!]!
   }
 

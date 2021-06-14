@@ -251,7 +251,27 @@ test('pads', () => {
 
   it('waits a bit', async () => await timeout(1000));
 
-  it.todo('invited user can get');
+  it('invitee can get pad', async () => {
+    const client = withAuth(await auth('test user id 2'));
+
+    const pad2 = (
+      await client.query({
+        query: gql`
+          query {
+            getPadById(id: "${pad.id}") {
+              id
+              name
+            }
+          }
+        `,
+      })
+    ).data.getPadById;
+
+    expect(pad2).toMatchObject({
+      id: pad.id,
+      name: 'Pad 1 renamed',
+    });
+  });
 
   it('the target user has read access to pad', async () => {
     const client = withAuth(await auth('test user id 2'));
