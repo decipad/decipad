@@ -68,13 +68,13 @@ afterEach(() => {
   }
 });
 
-it('infers literals', () => {
-  expect(inferExpression(nilCtx, l(1.1))).toEqual(Type.Number);
-  expect(inferExpression(nilCtx, l(1))).toEqual(Type.Number);
+it('infers literals', async () => {
+  expect(await inferExpression(nilCtx, l(1.1))).toEqual(Type.Number);
+  expect(await inferExpression(nilCtx, l(1))).toEqual(Type.Number);
 
-  expect(inferExpression(nilCtx, l('one'))).toEqual(Type.String);
+  expect(await inferExpression(nilCtx, l('one'))).toEqual(Type.String);
 
-  expect(inferExpression(nilCtx, l(true))).toEqual(Type.Boolean);
+  expect(await inferExpression(nilCtx, l(true))).toEqual(Type.Boolean);
 });
 
 describe('variables', () => {
@@ -93,7 +93,7 @@ describe('variables', () => {
 
 describe('ranges', () => {
   it('infers ranges', async () => {
-    expect(inferExpression(nilCtx, range(1, 2))).toEqual(
+    expect(await inferExpression(nilCtx, range(1, 2))).toEqual(
       Type.buildRange(Type.Number)
     );
 
@@ -108,19 +108,19 @@ describe('ranges', () => {
     ).toBeDefined();
   });
 
-  it('infers ranges of dates', () => {
+  it('infers ranges of dates', async () => {
     const r = range(date('2030-01', 'month'), date('2031-11', 'month'));
-    expect(inferExpression(nilCtx, r)).toEqual(
+    expect(await inferExpression(nilCtx, r)).toEqual(
       Type.buildRange(Type.buildDate('month'))
     );
 
     expect(
-      inferExpression(nilCtx, c('containsdate', r, date('2020-01', 'month')))
+      await inferExpression(nilCtx, c('containsdate', r, date('2020-01', 'month')))
     ).toEqual(Type.Boolean);
   });
 
   it('infers range functions', async () => {
-    expect(inferExpression(nilCtx, c('contains', range(1, 10), l(1)))).toEqual(
+    expect(await inferExpression(nilCtx, c('contains', range(1, 10), l(1)))).toEqual(
       Type.Boolean
     );
     expect(
@@ -130,20 +130,20 @@ describe('ranges', () => {
 });
 
 describe('sequences', () => {
-  it('infers sequences of numbers', () => {
-    expect(inferExpression(nilCtx, seq(l(1), l(1), l(1)))).toEqual(
+  it('infers sequences of numbers', async () => {
+    expect(await inferExpression(nilCtx, seq(l(1), l(1), l(1)))).toEqual(
       Type.buildColumn(Type.Number, 1)
     );
 
-    expect(inferExpression(nilCtx, seq(l(1), l(2), l(1)))).toEqual(
+    expect(await inferExpression(nilCtx, seq(l(1), l(2), l(1)))).toEqual(
       Type.buildColumn(Type.Number, 2)
     );
 
-    expect(inferExpression(nilCtx, seq(l(1), l(8), l(3)))).toEqual(
+    expect(await inferExpression(nilCtx, seq(l(1), l(8), l(3)))).toEqual(
       Type.buildColumn(Type.Number, 3)
     );
 
-    expect(inferExpression(nilCtx, seq(l(10), l(1), l(-1)))).toEqual(
+    expect(await inferExpression(nilCtx, seq(l(10), l(1), l(-1)))).toEqual(
       Type.buildColumn(Type.Number, 10)
     );
   });
@@ -494,7 +494,7 @@ it('infers refs', async () => {
   const scopeWithVariable = makeContext();
   scopeWithVariable.stack.set('N', Type.Number);
 
-  expect(inferExpression(scopeWithVariable, r('N'))).toEqual(Type.Number);
+  expect(await inferExpression(scopeWithVariable, r('N'))).toEqual(Type.Number);
 
   const errorCause = new InferError('Undefined variable MissingVar');
   expect(await inferExpression(scopeWithVariable, r('MissingVar'))).toEqual(
@@ -632,7 +632,7 @@ it('infers conditions', async () => {
   );
 });
 
-describe('inferFunction', async () => {
+describe('inferFunction', () => {
   it('Accepts arguments types and returns a return type', async () => {
     const functionWithSpecificTypes = funcDef('Fn', ['A'], r('A'));
 
