@@ -12,9 +12,8 @@ import { callBuiltin } from './callBuiltin';
 import { Context, makeContext } from './context';
 import { inferSequence } from './sequence';
 import { findBadColumn, unifyColumnSizes, getLargestColumn } from './table';
-import {
-  resolve as resolveData,
-} from '../data';
+import { resolve as resolveData } from '../data';
+import { inferData } from './data';
 
 export { makeContext };
 
@@ -202,27 +201,12 @@ export const inferExpression = withErrorSource(
           }
         });
       }
-
       case 'imported-data': {
         const [url, contentType] = expr.args;
         const maxRows = IMPORTED_DATA_MAX_ROWS_BEFORE_INFER;
         const data = await resolveData(url, contentType, maxRows);
-
-        ctx.inTable = true;
-        const tableType = await ctx.stack.withPush(() => {
-          const columnDefs: Type[] = [];
-          const columnNames = data.columnNames;
-
-          return Type.buildTuple(columnDefs, columnNames);
-        });
-        ctx.inTable = false;
-
-        return tableType.mapType(() => {
-          const unified =
-            findBadColumn(tableType) ?? unifyColumnSizes(expr, tableType);
-          return unified;
-        });
-      }
+        return await inferData(data, ctx);
+     }
     }
   }
 );
