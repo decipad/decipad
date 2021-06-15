@@ -47,7 +47,16 @@ async function resolveCSV(
     const data = new TabularData();
     const parser = parse({
       cast: true,
-      cast_date: true,
+      cast_date: (d) => {
+        let n = Date.parse(d + 'Z');
+        if (isNaN(n)) {
+          n = Date.parse(d);
+        }
+        if (!isNaN(n)) {
+          return new Date(n);
+        }
+        return d;
+      },
     });
     let isDone = false;
     let hadFirstRow = false;
