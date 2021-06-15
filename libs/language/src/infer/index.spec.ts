@@ -529,7 +529,7 @@ describe('tables', () => {
 });
 
 describe('imported data', () => {
-  it.skip('infers imported data from csv', async () => {
+  it('infers imported data from csv', async () => {
     const contentType = 'text/csv';
     const url = dataUrl(
       readFile(pathJoin(__dirname, '..', 'data', 'test1.csv')),
@@ -538,7 +538,11 @@ describe('imported data', () => {
     const table = importedData(url, contentType);
     expect(await inferExpression(nilCtx, table)).toEqual(
       Type.buildTuple(
-        [Type.String, Type.buildDate('time'), Type.Number],
+        [
+          Type.buildListFromUnifiedType(Type.String, 10),
+          Type.buildListFromUnifiedType(Type.Number, 10),
+          Type.buildListFromUnifiedType(Type.buildDate('time'), 10),
+        ],
         ['Col1', 'Col2', 'Col3']
       )
     );

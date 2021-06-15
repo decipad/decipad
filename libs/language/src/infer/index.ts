@@ -17,8 +17,6 @@ import { inferData } from './data';
 
 export { makeContext };
 
-const IMPORTED_DATA_MAX_ROWS_BEFORE_INFER = 5;
-
 const withErrorSource =
   <T extends AST.Node>(fn: (ctx: Context, thing: T) => Promise<Type>) =>
   async (ctx: Context, thing: T): Promise<Type> => {
@@ -65,9 +63,9 @@ export const inferExpression = withErrorSource(
         return Type.buildTimeQuantity(units);
       }
       case 'range': {
-        const [start, end] = await Promise.all(expr.args.map((expr) =>
-          inferExpression(ctx, expr)
-        ));
+        const [start, end] = await Promise.all(
+          expr.args.map((expr) => inferExpression(ctx, expr))
+        );
 
         return Type.combine(start, end).mapType(() => {
           const rangeOf =
@@ -86,7 +84,9 @@ export const inferExpression = withErrorSource(
         return Type.buildDate(specificity);
       }
       case 'column': {
-        const cellTypes = await Promise.all(expr.args[0].map((a) => inferExpression(ctx, a)));
+        const cellTypes = await Promise.all(
+          expr.args[0].map((a) => inferExpression(ctx, a))
+        );
 
         return Type.buildListLike(cellTypes);
       }
@@ -141,9 +141,9 @@ export const inferExpression = withErrorSource(
       case 'function-call': {
         const fName = getIdentifierString(expr.args[0]);
         const fArgs = getOfType('argument-list', expr.args[1]).args;
-        const givenArguments: Type[] = await Promise.all(fArgs.map((arg) =>
-          inferExpression(ctx, arg)
-        ));
+        const givenArguments: Type[] = await Promise.all(
+          fArgs.map((arg) => inferExpression(ctx, arg))
+        );
 
         if (ctx.inTable && fName === 'previous') {
           return givenArguments[0];
@@ -203,10 +203,10 @@ export const inferExpression = withErrorSource(
       }
       case 'imported-data': {
         const [url, contentType] = expr.args;
-        const maxRows = IMPORTED_DATA_MAX_ROWS_BEFORE_INFER;
-        const data = await resolveData(url, contentType, maxRows);
+        // const maxRows = IMPORTED_DATA_MAX_ROWS_BEFORE_INFER;
+        const data = await resolveData(url, contentType);
         return await inferData(data, ctx);
-     }
+      }
     }
   }
 );
@@ -250,16 +250,18 @@ export const inferFunction = async (
 };
 
 export const inferStatement = withErrorSource(
-  async (/* Mutable! */ ctx: Context, statement: AST.Statement): Promise<Type> => {
+  async (
+    /* Mutable! */ ctx: Context,
+    statement: AST.Statement
+  ): Promise<Type> => {
     switch (statement.type) {
       case 'assign': {
         const [nName, nValue] = statement.args;
 
         const varName = getIdentifierString(nName);
-        const type = await (
-          !ctx.stack.top.has(varName)
-            ? inferExpression(ctx, nValue)
-            : Type.Impossible.withErrorCause(varName + ' already exists.'));
+        const type = await (!ctx.stack.top.has(varName)
+          ? inferExpression(ctx, nValue)
+          : Type.Impossible.withErrorCause(varName + ' already exists.'));
 
         ctx.stack.set(varName, type);
         return type;

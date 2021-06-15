@@ -25,7 +25,7 @@ export async function inferData(
       if (!columnType) {
         throw new Error('Unknown column type for column ' + columnName);
       }
-      columnDefs.push(Type.buildUnknownLengthListLike(columnType));
+      columnDefs.push(Type.buildListFromUnifiedType(columnType, data.length));
     }
 
     return Type.buildTuple(columnDefs, columnNames);

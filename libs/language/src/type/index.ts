@@ -155,12 +155,12 @@ export class Type {
     if (unified.errorCause) {
       return Type.buildTuple(types);
     } else {
-      return Type.buildColumn(unified, types.length);
+      return Type.buildListFromUnifiedType(unified, types.length);
     }
   }
 
-  static buildUnknownLengthListLike(type: Type) {
-    return Type.buildColumn(type, null);
+  static buildListFromUnifiedType(type: Type, length: number) {
+    return Type.buildColumn(type, length);
   }
 
   static buildDate(specificity: Time.Specificity) {
