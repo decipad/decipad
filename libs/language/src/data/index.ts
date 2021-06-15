@@ -1,4 +1,4 @@
-import parse from 'csv-parse';
+import parseCSV, { Options as ParseCSVOptions } from 'csv-parse';
 import { TabularData } from './TabularData';
 
 export async function resolve(
@@ -45,9 +45,9 @@ async function resolveCSV(
 ): Promise<TabularData> {
   return new Promise((resolve, reject) => {
     const data = new TabularData();
-    const parser = parse({
+    const options: ParseCSVOptions = {
       cast: true,
-      cast_date: (d) => {
+      cast_date: (d: string): Date => {
         let n = Date.parse(d + 'Z');
         if (isNaN(n)) {
           n = Date.parse(d);
@@ -55,9 +55,10 @@ async function resolveCSV(
         if (!isNaN(n)) {
           return new Date(n);
         }
-        return d;
+        return d as any as Date;
       },
-    });
+    };
+    const parser = parseCSV(options);
     let isDone = false;
     let hadFirstRow = false;
     parser.on('readable', () => {
