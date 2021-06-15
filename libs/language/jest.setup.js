@@ -27,9 +27,6 @@ function fetch(resource, init) {
   if (typeof resource === 'string' && resource.startsWith('data:')) {
     const result = parseDataUrl(resource);
 
-    // const body = createBody(result.body);
-    // console.log('body:', body);
-
     return Promise.resolve(
       new Response(result.body, {
         status: 200,
@@ -43,24 +40,3 @@ function fetch(resource, init) {
 }
 
 global.fetch = fetch;
-
-// function createBody(body, chunkSize = 5) {
-//   let buf = new Uint8Array(body);
-//   return {
-//     getReader() {
-//       return {
-//         read() {
-//           if (buf.length) {
-//             const ret = buf.subarray(0, chunkSize)
-//             buf = buf.subarray(chunkSize);
-//             return ret;
-//           }
-//           return Promise.resolve({ done: true, value: undefined });
-//         },
-//         cancel() {
-//           return Promise.resolve();
-//         }
-//       };
-//     }
-//   }
-// }
