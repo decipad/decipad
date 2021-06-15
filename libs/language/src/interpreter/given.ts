@@ -15,7 +15,7 @@ export const evaluateGiven = (
     throw new Error('panic: expected column');
   }
 
-  return realm.stack.withPush(() => {
+  return realm.stack.withPush(async () => {
     if (predicate.valueNames != null) {
       // It's a table
 
@@ -31,7 +31,7 @@ export const evaluateGiven = (
         realm.stack.set(predicateName, thisRow);
 
         return evaluate(realm, body);
-      });
+      })
 
       if (mapped.some((m) => m instanceof Column && m.valueNames != null)) {
         // A row was returned in the body -- re-column-orient the table!
@@ -44,7 +44,7 @@ export const evaluateGiven = (
         return Column.fromNamedValues(newColumns, colNames);
       }
 
-      return Column.fromValues(mapped);
+      return Column.fromValues(await Promise.all(mapped));
     } else {
       const mapped = predicate.values.map((value) => {
         realm.stack.set(predicateName, value);
@@ -52,7 +52,7 @@ export const evaluateGiven = (
         return evaluate(realm, body);
       });
 
-      return Column.fromValues(mapped);
+      return Column.fromValues(await Promise.all(mapped));
     }
   });
 };

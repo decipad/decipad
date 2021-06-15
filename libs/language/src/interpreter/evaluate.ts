@@ -14,10 +14,14 @@ import {
 } from './Value';
 import { evaluateTable } from './table';
 import { evaluateGiven } from './given';
+import { evaluateData } from './data';
 import { callBuiltin } from './callBuiltin';
+import {
+  resolve as resolveData,
+} from '../data';
 
 // Gets a single value from an expanded AST.
-export function evaluate(realm: Realm, node: AST.Statement): SimpleValue {
+export async function evaluate(realm: Realm, node: AST.Statement): Promise<SimpleValue> {
   switch (node.type) {
     case 'literal': {
       switch (node.args[0]) {
@@ -38,7 +42,7 @@ export function evaluate(realm: Realm, node: AST.Statement): SimpleValue {
     }
     case 'assign': {
       const varName = getIdentifierString(node.args[0]);
-      const value = evaluate(realm, node.args[1]);
+      const value = await evaluate(realm, node.args[1]);
       realm.stack.set(varName, value);
       return value;
     }
@@ -48,7 +52,7 @@ export function evaluate(realm: Realm, node: AST.Statement): SimpleValue {
     case 'function-call': {
       const funcName = getIdentifierString(node.args[0]);
       const funcArgs = getOfType('argument-list', node.args[1]).args;
-      const args = funcArgs.map((arg) => evaluate(realm, arg));
+      const args = await Promise.all(funcArgs.map((arg) => evaluate(realm, arg)));
 
       if (funcName === 'previous') {
         return realm.previousValue ?? args[0];
@@ -79,13 +83,13 @@ export function evaluate(realm: Realm, node: AST.Statement): SimpleValue {
       }
     }
     case 'range': {
-      const [start, end] = node.args.map((arg) => evaluate(realm, arg));
+      const [start, end] = await Promise.all(node.args.map((arg) => evaluate(realm, arg)));
 
       return Range.fromBounds(start, end);
     }
     case 'sequence': {
-      const start = evaluate(realm, node.args[0]);
-      const end = evaluate(realm, node.args[1]);
+      const start = await evaluate(realm, node.args[0]);
+      const end = await evaluate(realm, node.args[1]);
 
       if (start instanceof Date && end instanceof Date) {
         return Column.fromDateSequence(
@@ -94,7 +98,7 @@ export function evaluate(realm: Realm, node: AST.Statement): SimpleValue {
           getTimeUnit(getIdentifierString(node.args[2] as AST.Ref))
         );
       } else {
-        return Column.fromSequence(start, end, evaluate(realm, node.args[2]));
+        return Column.fromSequence(start, end, await evaluate(realm, node.args[2]));
       }
     }
     case 'date': {
@@ -102,7 +106,8 @@ export function evaluate(realm: Realm, node: AST.Statement): SimpleValue {
       return Date.fromDateAndSpecificity(dateMs, specificity);
     }
     case 'column': {
-      const values: SimpleValue[] = node.args[0].map((v) => evaluate(realm, v));
+      const values: SimpleValue[] = await Promise.all(
+        node.args[0].map((v) => evaluate(realm, v)));
 
       return Column.fromValues(values);
     }
@@ -128,6 +133,11 @@ export function evaluate(realm: Realm, node: AST.Statement): SimpleValue {
     }
     case 'given': {
       return evaluateGiven(realm, node);
+    }
+    case 'imported-data': {
+      // TODO
+      const [url, contentType] = node.args;
+      return evaluateData(realm, await resolveData(url, contentType));
     }
   }
 }
@@ -170,13 +180,13 @@ const desiredTargetsToStatements = (
 
 // Given a program and target symbols/block indices,
 // compute a Interpreter.Result (value) for each target
-export function evaluateTargets(
+export async function evaluateTargets(
   program: AST.Block[],
   desiredTargets: Array<
     string | number | [blockIdx: number, statementIdx: number]
   >,
   realm = new Realm()
-): Value[] {
+): Promise<Value[]> {
   const targetSet: Map<unknown, Value> = new Map(
     desiredTargetsToStatements(program, desiredTargets).map((target) => [
       target,
@@ -186,7 +196,7 @@ export function evaluateTargets(
 
   for (const block of program) {
     for (const statement of block.args) {
-      const value: Value = evaluate(realm, statement);
+      const value: Value = await evaluate(realm, statement);
 
       if (targetSet.has(statement)) {
         targetSet.set(statement, value);

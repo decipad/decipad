@@ -42,9 +42,9 @@ export class Stack<T> {
     throw new Error('panic: not found in stack: ' + varName);
   }
 
-  withPush<T>(wrapper: () => T): T {
+  async withPush<T>(wrapper: () => (T | Promise<T>)): Promise<T> {
     try {
-      this.push();
+      await this.push();
 
       return wrapper();
     } finally {

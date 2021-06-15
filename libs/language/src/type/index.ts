@@ -73,6 +73,9 @@ export class Type {
   // Time quantities
   timeUnits: Time.Unit[] | null = null;
 
+  // Imported data
+  file: File | null = null;
+
   // Functions are impossible types with functionness = true
   functionness = false;
 
@@ -169,6 +172,12 @@ export class Type {
   static buildTimeQuantity(timeUnits: Time.Unit[]) {
     const t = new Type();
     t.timeUnits = timeUnits;
+    return t;
+  }
+
+  static buildImportedData(file: File) {
+    const t = new Type();
+    t.file = file;
     return t;
   }
 
