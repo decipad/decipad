@@ -1,5 +1,4 @@
 import { Context } from './context';
-import { typeFromValue } from '../data';
 import { TabularData } from '../data/TabularData';
 import { Type } from '../type';
 
@@ -34,4 +33,23 @@ export async function inferData(
   ctx.inTable = false;
 
   return tableType;
+}
+
+export function typeFromValue(value: any): Type {
+  if (value instanceof Date) {
+    // TODO: infer specificity from date?
+    const specificity = 'time';
+    return Type.buildDate(specificity);
+  }
+  switch (typeof value) {
+    case 'number': {
+      return Type.Number;
+    }
+    case 'string': {
+      return Type.String;
+    }
+    default: {
+      throw new Error('Cannot deal with data of type ' + typeof value);
+    }
+  }
 }
