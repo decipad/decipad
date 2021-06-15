@@ -74,7 +74,7 @@ export class Type {
   timeUnits: Time.Unit[] | null = null;
 
   // Imported data
-  file: File | null = null;
+  dataUrl: string | null = null;
 
   // Functions are impossible types with functionness = true
   functionness = false;
@@ -121,7 +121,7 @@ export class Type {
     return Type.build({ type });
   }
 
-  static buildColumn(cellType: Type, columnSize: number) {
+  static buildColumn(cellType: Type, columnSize: number | null) {
     const t = new Type();
 
     t.cellType = cellType;
@@ -159,6 +159,10 @@ export class Type {
     }
   }
 
+  static buildUnknownLengthListLike(type: Type) {
+    return Type.buildColumn(type, null);
+  }
+
   static buildDate(specificity: Time.Specificity) {
     return Type.build({ date: specificity });
   }
@@ -175,9 +179,9 @@ export class Type {
     return t;
   }
 
-  static buildImportedData(file: File) {
+  static buildImportedData(url: string) {
     const t = new Type();
-    t.file = file;
+    t.dataUrl = url;
     return t;
   }
 
@@ -245,6 +249,10 @@ export class Type {
 
     if (this.date != null) {
       return this.date;
+    }
+
+    if (this.dataUrl != null) {
+      return `<data url="${this.dataUrl}">`;
     }
 
     return `<${this.type}>`;

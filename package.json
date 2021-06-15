@@ -85,6 +85,7 @@
     "babel-jest": "27.0.2",
     "babel-loader": "8.2.2",
     "cypress": "^7.4.0",
+    "data-urls": "^2.0.0",
     "dotenv": "^10.0.0",
     "esbuild": "^0.12.6",
     "eslint": "7.27.0",

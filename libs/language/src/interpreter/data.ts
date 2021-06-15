@@ -1,8 +1,24 @@
 import { Realm } from './Realm';
 import { TabularData } from '../data/TabularData';
+import { Column, Value } from './Value';
 
-export function evaluateData(realm: Realm, data: TabularData): AST.Table {
-  // TODO
-  console.log('evaluateData', realm, data);
+export async function evaluateData(
+  realm: Realm,
+  data: TabularData
+): Promise<Value> {
+  return realm.stack.withPush(async () => {
+    const colNames: string[] = [];
+    const colValues: Value[] = [];
+
+    for (const columnName of data.columnNames) {
+      colValues.push(toValue(data.column(columnName)));
+      colNames.push(columnName);
+    }
+
+    return Column.fromNamedValues(colValues, colNames);
+  });
 }
 
+function toValue(values: any[]): Value {
+  return Column.fromValues(values);
+}

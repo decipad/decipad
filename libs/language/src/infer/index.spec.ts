@@ -1,6 +1,7 @@
 import { produce } from 'immer';
 import { dequal } from 'dequal';
 import { Type, InferError, inverseExponent } from '../type';
+import { join as pathJoin } from 'path';
 
 import {
   l,
@@ -17,6 +18,9 @@ import {
   table,
   funcDef,
   prop,
+  importedData,
+  readFile,
+  dataUrl,
 } from '../utils';
 
 import { makeContext } from './context';
@@ -86,7 +90,8 @@ describe('variables', () => {
     );
 
     expect(
-      (await inferProgram([reassigning])).variables.get('Reassigned')?.errorCause
+      (await inferProgram([reassigning])).variables.get('Reassigned')
+        ?.errorCause
     ).not.toBeNull();
   });
 });
@@ -101,7 +106,8 @@ describe('ranges', () => {
       (await inferExpression(nilCtx, range(false, true))).errorCause
     ).toBeDefined();
     expect(
-      (await inferExpression(nilCtx, range(range(1, 2), range(3, 4)))).errorCause
+      (await inferExpression(nilCtx, range(range(1, 2), range(3, 4))))
+        .errorCause
     ).toBeDefined();
     expect(
       (await inferExpression(nilCtx, range('string', 'string2'))).errorCause
@@ -115,14 +121,17 @@ describe('ranges', () => {
     );
 
     expect(
-      await inferExpression(nilCtx, c('containsdate', r, date('2020-01', 'month')))
+      await inferExpression(
+        nilCtx,
+        c('containsdate', r, date('2020-01', 'month'))
+      )
     ).toEqual(Type.Boolean);
   });
 
   it('infers range functions', async () => {
-    expect(await inferExpression(nilCtx, c('contains', range(1, 10), l(1)))).toEqual(
-      Type.Boolean
-    );
+    expect(
+      await inferExpression(nilCtx, c('contains', range(1, 10), l(1)))
+    ).toEqual(Type.Boolean);
     expect(
       (await inferExpression(nilCtx, c('contains', l(1), l(1)))).errorCause
     ).not.toBeNull();
@@ -166,23 +175,43 @@ describe('sequences', () => {
 
     // Quarters
     expect(
-      await getSize(date('2020-01', 'month'), date('2020-02', 'month'), 'quarter')
+      await getSize(
+        date('2020-01', 'month'),
+        date('2020-02', 'month'),
+        'quarter'
+      )
     ).toEqual(1);
 
     expect(
-      await getSize(date('2020-01', 'month'), date('2020-03', 'month'), 'quarter')
+      await getSize(
+        date('2020-01', 'month'),
+        date('2020-03', 'month'),
+        'quarter'
+      )
     ).toEqual(1);
 
     expect(
-      await getSize(date('2020-01', 'month'), date('2020-04', 'month'), 'quarter')
+      await getSize(
+        date('2020-01', 'month'),
+        date('2020-04', 'month'),
+        'quarter'
+      )
     ).toEqual(2);
 
     expect(
-      await getSize(date('2020-01', 'month'), date('2020-05', 'month'), 'quarter')
+      await getSize(
+        date('2020-01', 'month'),
+        date('2020-05', 'month'),
+        'quarter'
+      )
     ).toEqual(2);
 
     expect(
-      await getSize(date('2020-01', 'month'), date('2021-01', 'month'), 'quarter')
+      await getSize(
+        date('2020-01', 'month'),
+        date('2021-01', 'month'),
+        'quarter'
+      )
     ).toEqual(5);
 
     // Months
@@ -209,22 +238,35 @@ describe('sequences', () => {
 
     // Time
     expect(
-      await getSize(date('2021-02-01', 'hour'), date('2021-02-02', 'hour'), 'hour')
+      await getSize(
+        date('2021-02-01', 'hour'),
+        date('2021-02-02', 'hour'),
+        'hour'
+      )
     ).toEqual(25);
 
     // Across DST
     expect(
-      await getSize(date('2021-03-01', 'hour'), date('2021-03-02', 'hour'), 'hour')
+      await getSize(
+        date('2021-03-01', 'hour'),
+        date('2021-03-02', 'hour'),
+        'hour'
+      )
     ).toEqual(25);
 
     expect(
-      await getSize(date('2021-02-01', 'hour'), date('2021-02-02', 'hour'), 'minute')
+      await getSize(
+        date('2021-02-01', 'hour'),
+        date('2021-02-02', 'hour'),
+        'minute'
+      )
     ).toEqual(60 * 24 + 1);
   });
 
   it('catches multiple errors', async () => {
     const msg = async (start: number, end: number, by: number) =>
-      (await inferExpression(nilCtx, seq(l(start), l(end), l(by)))).errorCause?.message;
+      (await inferExpression(nilCtx, seq(l(start), l(end), l(by)))).errorCause
+        ?.message;
 
     expect(await msg(10, 1, 1)).toEqual('Divergent sequence');
     expect(await msg(1, 10, -1)).toEqual('Divergent sequence');
@@ -270,11 +312,11 @@ describe('sequences', () => {
 
 describe('dates', () => {
   it('infers dates', async () => {
-    expect((await inferExpression(nilCtx, date('2020-01', 'month')))).toEqual(
+    expect(await inferExpression(nilCtx, date('2020-01', 'month'))).toEqual(
       Type.buildDate('month')
     );
 
-    expect(await (inferExpression(nilCtx, date('2020-01-15', 'day')))).toEqual(
+    expect(await inferExpression(nilCtx, date('2020-01-15', 'day'))).toEqual(
       Type.buildDate('day')
     );
   });
@@ -288,10 +330,12 @@ describe('dates', () => {
     ).toEqual(Type.Boolean);
 
     expect(
-      (await inferExpression(
-        nilCtx,
-        c('dateequals', date('2020-01-01', 'day'), date('2020-01', 'month'))
-      )).errorCause
+      (
+        await inferExpression(
+          nilCtx,
+          c('dateequals', date('2020-01-01', 'day'), date('2020-01', 'month'))
+        )
+      ).errorCause
     ).not.toBeNull();
   });
 });
@@ -442,7 +486,9 @@ describe('tables', () => {
       Col2: col(1, 2),
     });
 
-    expect((await inferStatement(makeContext(), table)).errorCause).not.toBeNull();
+    expect(
+      (await inferStatement(makeContext(), table)).errorCause
+    ).not.toBeNull();
   });
 
   it('Can be record oriented', async () => {
@@ -483,9 +529,18 @@ describe('tables', () => {
 });
 
 describe('imported data', () => {
-  it('infers imported data', async () => {
-    expect(await inferExpression(nilCtx, importedData({colA: [1, 2, 3], colB: ['A', 'B', 'C']}))).toEqual(
-      Type.buildImportedData({colA: [1, 2, 3], colB: ['A', 'B', 'C']})
+  it.skip('infers imported data from csv', async () => {
+    const contentType = 'text/csv';
+    const url = dataUrl(
+      readFile(pathJoin(__dirname, '..', 'data', 'test1.csv')),
+      contentType
+    );
+    const table = importedData(url, contentType);
+    expect(await inferExpression(nilCtx, table)).toEqual(
+      Type.buildTuple(
+        [Type.String, Type.buildDate('time'), Type.Number],
+        ['Col1', 'Col2', 'Col3']
+      )
     );
   });
 });
@@ -512,12 +567,15 @@ describe('Given', () => {
       Type.buildColumn(Type.Number, 3)
     );
 
-    expect(await inferExpression(scopeWithColumn, given('Nums', l('hi')))).toEqual(
-      Type.buildColumn(Type.String, 3)
-    );
+    expect(
+      await inferExpression(scopeWithColumn, given('Nums', l('hi')))
+    ).toEqual(Type.buildColumn(Type.String, 3));
 
     expect(
-      await inferExpression(scopeWithColumn, given('Nums', c('+', r('Nums'), l(1))))
+      await inferExpression(
+        scopeWithColumn,
+        given('Nums', c('+', r('Nums'), l(1)))
+      )
     ).toEqual(Type.buildColumn(Type.Number, 3));
   });
 
@@ -527,7 +585,10 @@ describe('Given', () => {
     ]);
 
     expect(
-      await inferExpression(scopeWithColumn, given('Nums', col(l('s1'), l('s2'))))
+      await inferExpression(
+        scopeWithColumn,
+        given('Nums', col(l('s1'), l('s2')))
+      )
     ).toEqual(Type.buildColumn(Type.buildColumn(Type.String, 2), 3));
 
     expect(
@@ -587,25 +648,39 @@ describe('Given', () => {
     ]);
 
     expect(
-      (await inferExpression(scopeWithTupleAndNum, given('Tuple', l(1)))).errorCause
+      (await inferExpression(scopeWithTupleAndNum, given('Tuple', l(1))))
+        .errorCause
     ).not.toBeNull();
 
     expect(
-      (await inferExpression(scopeWithTupleAndNum, given('Num', l(1)))).errorCause
+      (await inferExpression(scopeWithTupleAndNum, given('Num', l(1))))
+        .errorCause
     ).not.toBeNull();
   });
 });
 
 it('infers binops', async () => {
-  expect(await inferExpression(nilCtx, c('+', l(1), l(1)))).toEqual(Type.Number);
+  expect(await inferExpression(nilCtx, c('+', l(1), l(1)))).toEqual(
+    Type.Number
+  );
 
   // These assertions will be different WRT integer/float casts eventually
-  expect(await inferExpression(nilCtx, c('+', l(0.1), l(0.2)))).toEqual(Type.Number);
-  expect(await inferExpression(nilCtx, c('+', l(1.1), l(1)))).toEqual(Type.Number);
-  expect(await inferExpression(nilCtx, c('+', l(1), l(1.1)))).toEqual(Type.Number);
+  expect(await inferExpression(nilCtx, c('+', l(0.1), l(0.2)))).toEqual(
+    Type.Number
+  );
+  expect(await inferExpression(nilCtx, c('+', l(1.1), l(1)))).toEqual(
+    Type.Number
+  );
+  expect(await inferExpression(nilCtx, c('+', l(1), l(1.1)))).toEqual(
+    Type.Number
+  );
 
-  expect(await inferExpression(nilCtx, c('>', l(1), l(0.5)))).toEqual(Type.Boolean);
-  expect(await inferExpression(nilCtx, c('==', l(1), l(0.5)))).toEqual(Type.Boolean);
+  expect(await inferExpression(nilCtx, c('>', l(1), l(0.5)))).toEqual(
+    Type.Boolean
+  );
+  expect(await inferExpression(nilCtx, c('==', l(1), l(0.5)))).toEqual(
+    Type.Boolean
+  );
 
   const errorCtx = makeContext();
   const badExpr = c('==', l(1), l(true));
@@ -735,7 +810,9 @@ describe('Units', () => {
     Type.build({ type: 'number', unit });
   it("infers literals' units", async () => {
     expect(await inferExpression(nilCtx, l(1))).toEqual(getWithUnit(null));
-    expect(await inferExpression(nilCtx, l(1, degC))).toEqual(getWithUnit([degC]));
+    expect(await inferExpression(nilCtx, l(1, degC))).toEqual(
+      getWithUnit([degC])
+    );
   });
 
   it('infers expressions units', async () => {
@@ -744,8 +821,14 @@ describe('Units', () => {
   });
 
   it('composes units', async () => {
-    const type = await inferExpression(nilCtx, c('/', l(1, degC), l(1, seconds)));
-    const withNullUnit = await inferExpression(nilCtx, c('/', l(1, degC), l(1)));
+    const type = await inferExpression(
+      nilCtx,
+      c('/', l(1, degC), l(1, seconds))
+    );
+    const withNullUnit = await inferExpression(
+      nilCtx,
+      c('/', l(1, degC), l(1))
+    );
 
     expect(type).toMatchObject(getWithUnit([degC, inverseExponent(seconds)]));
     expect(withNullUnit).toMatchObject(getWithUnit([degC]));
