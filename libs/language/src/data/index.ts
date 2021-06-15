@@ -1,5 +1,6 @@
 import parse from 'csv-parse';
 import { TabularData } from './TabularData';
+import { Type } from '../type';
 
 export async function resolve(
   url: string,
@@ -84,4 +85,23 @@ async function resolveCSV(
       })
       .catch(reject);
   });
+}
+
+export function typeFromValue(value: any): Type {
+  if (value instanceof Date) {
+    // TODO: infer specificity from date?
+    const specificity = 'time';
+    return Type.buildDate(specificity);
+  }
+  switch (typeof value) {
+    case 'number': {
+      return Type.Number;
+    }
+    case 'string': {
+      return Type.String;
+    }
+    default: {
+      throw new Error('Cannot deal with data of type ' + typeof value);
+    }
+  }
 }

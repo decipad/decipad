@@ -1,6 +1,6 @@
 import { Realm } from './Realm';
 import { TabularData } from '../data/TabularData';
-import { Column, Value } from './Value';
+import { Column, Value, fromJS } from './Value';
 
 export async function evaluateData(
   realm: Realm,
@@ -20,5 +20,5 @@ export async function evaluateData(
 }
 
 function toValue(values: any[]): Value {
-  return Column.fromValues(values);
+  return Column.fromValues(values.map(fromJS));
 }

@@ -535,8 +535,8 @@ describe('imported data', () => {
       readFile(pathJoin(__dirname, '..', 'data', 'test1.csv')),
       contentType
     );
-    const table = importedData(url, contentType);
-    expect(await inferExpression(nilCtx, table)).toEqual(
+    const data = importedData(url, contentType);
+    expect(await inferExpression(nilCtx, data)).toEqual(
       Type.buildTuple(
         [
           Type.buildListFromUnifiedType(Type.String, 10),
