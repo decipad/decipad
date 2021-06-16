@@ -19,9 +19,9 @@ import {
   funcDef,
   prop,
   importedData,
-  readFile,
-  dataUrl,
 } from '../utils';
+
+import { readFile, dataUrl } from '../testUtils';
 
 import { makeContext } from './context';
 import {

@@ -13,9 +13,8 @@ import {
   table,
   prop,
   importedData,
-  readFile,
-  dataUrl,
 } from '../utils';
+import { readFile, dataUrl } from '../testUtils';
 import { parseUTCDate } from '../date';
 import { run, runOne } from './index';
 import { join as pathJoin } from 'path';

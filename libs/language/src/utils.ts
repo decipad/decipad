@@ -1,5 +1,3 @@
-import { readFileSync } from 'fs';
-
 export { date } from './date';
 
 type WalkFn = (node: AST.Node, depth: number) => void;
@@ -235,12 +233,4 @@ export function* pairwise<T1, T2>(array: (T1 | T2)[]) {
   for (let i = 0; i < array.length - 1; i += 2) {
     yield [array[i], array[i + 1]] as [T1, T2];
   }
-}
-
-export function readFile(path: string): Buffer {
-  return readFileSync(path);
-}
-
-export function dataUrl(data: Buffer | string, contentType: string): string {
-  return `data:${contentType};base64,${Buffer.from(data).toString('base64')}`;
 }
