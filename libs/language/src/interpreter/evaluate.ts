@@ -1,3 +1,4 @@
+import pSeries from 'p-series';
 import { hasBuiltin } from '../builtins';
 import { getOfType, getDefined, getIdentifierString } from '../utils';
 import { getDateFromAstForm, getTimeUnit } from '../date';
@@ -16,12 +17,13 @@ import { evaluateTable } from './table';
 import { evaluateGiven } from './given';
 import { evaluateData } from './data';
 import { callBuiltin } from './callBuiltin';
-import {
-  resolve as resolveData,
-} from '../data';
+import { resolve as resolveData } from '../data';
 
 // Gets a single value from an expanded AST.
-export async function evaluate(realm: Realm, node: AST.Statement): Promise<SimpleValue> {
+export async function evaluate(
+  realm: Realm,
+  node: AST.Statement
+): Promise<SimpleValue> {
   switch (node.type) {
     case 'literal': {
       switch (node.args[0]) {
@@ -52,7 +54,9 @@ export async function evaluate(realm: Realm, node: AST.Statement): Promise<Simpl
     case 'function-call': {
       const funcName = getIdentifierString(node.args[0]);
       const funcArgs = getOfType('argument-list', node.args[1]).args;
-      const args = await Promise.all(funcArgs.map((arg) => evaluate(realm, arg)));
+      const args = await pSeries(
+        funcArgs.map((arg) => () => evaluate(realm, arg))
+      );
 
       if (funcName === 'previous') {
         return realm.previousValue ?? args[0];
@@ -61,7 +65,7 @@ export async function evaluate(realm: Realm, node: AST.Statement): Promise<Simpl
       } else {
         const customFunc = getDefined(realm.functions.get(funcName));
 
-        return realm.stack.withPush(() => {
+        return await realm.stack.withPush(async () => {
           for (let i = 0; i < args.length; i++) {
             const argName = getIdentifierString(customFunc.args[1].args[i]);
 
@@ -71,7 +75,7 @@ export async function evaluate(realm: Realm, node: AST.Statement): Promise<Simpl
           const funcBody: AST.Block = customFunc.args[2];
 
           for (let i = 0; i < funcBody.args.length; i++) {
-            const value = evaluate(realm, funcBody.args[i]);
+            const value = await evaluate(realm, funcBody.args[i]);
 
             if (i === funcBody.args.length - 1) {
               return value;
@@ -83,7 +87,9 @@ export async function evaluate(realm: Realm, node: AST.Statement): Promise<Simpl
       }
     }
     case 'range': {
-      const [start, end] = await Promise.all(node.args.map((arg) => evaluate(realm, arg)));
+      const [start, end] = await pSeries(
+        node.args.map((arg) => () => evaluate(realm, arg))
+      );
 
       return Range.fromBounds(start, end);
     }
@@ -98,7 +104,11 @@ export async function evaluate(realm: Realm, node: AST.Statement): Promise<Simpl
           getTimeUnit(getIdentifierString(node.args[2] as AST.Ref))
         );
       } else {
-        return Column.fromSequence(start, end, await evaluate(realm, node.args[2]));
+        return Column.fromSequence(
+          start,
+          end,
+          await evaluate(realm, node.args[2])
+        );
       }
     }
     case 'date': {
@@ -106,8 +116,9 @@ export async function evaluate(realm: Realm, node: AST.Statement): Promise<Simpl
       return Date.fromDateAndSpecificity(dateMs, specificity);
     }
     case 'column': {
-      const values: SimpleValue[] = await Promise.all(
-        node.args[0].map((v) => evaluate(realm, v)));
+      const values: SimpleValue[] = await pSeries(
+        node.args[0].map((v) => () => evaluate(realm, v))
+      );
 
       return Column.fromValues(values);
     }
@@ -132,12 +143,12 @@ export async function evaluate(realm: Realm, node: AST.Statement): Promise<Simpl
       return Scalar.fromValue(NaN);
     }
     case 'given': {
-      return evaluateGiven(realm, node);
+      return await evaluateGiven(realm, node);
     }
     case 'imported-data': {
       // TODO
       const [url, contentType] = node.args;
-      return evaluateData(realm, await resolveData(url, contentType));
+      return await evaluateData(realm, await resolveData(url, contentType));
     }
   }
 }

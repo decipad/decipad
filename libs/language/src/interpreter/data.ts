@@ -6,7 +6,7 @@ export async function evaluateData(
   realm: Realm,
   data: TabularData
 ): Promise<Value> {
-  return realm.stack.withPush(async () => {
+  return await realm.stack.withPush(async () => {
     const colNames: string[] = [];
     const colValues: Value[] = [];
 

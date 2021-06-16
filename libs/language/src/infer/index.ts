@@ -1,3 +1,4 @@
+import pSeries from 'p-series';
 import { InferError, Type } from '../type';
 import {
   getDefined,
@@ -63,8 +64,8 @@ export const inferExpression = withErrorSource(
         return Type.buildTimeQuantity(units);
       }
       case 'range': {
-        const [start, end] = await Promise.all(
-          expr.args.map((expr) => inferExpression(ctx, expr))
+        const [start, end] = await pSeries(
+          expr.args.map((expr) => () => inferExpression(ctx, expr))
         );
 
         return Type.combine(start, end).mapType(() => {
@@ -77,15 +78,15 @@ export const inferExpression = withErrorSource(
         });
       }
       case 'sequence': {
-        return inferSequence(ctx, expr);
+        return await inferSequence(ctx, expr);
       }
       case 'date': {
         const [, specificity] = getDateFromAstForm(expr.args);
         return Type.buildDate(specificity);
       }
       case 'column': {
-        const cellTypes = await Promise.all(
-          expr.args[0].map((a) => inferExpression(ctx, a))
+        const cellTypes = await pSeries(
+          expr.args[0].map((a) => () => inferExpression(ctx, a))
         );
 
         return Type.buildListLike(cellTypes);
@@ -141,8 +142,8 @@ export const inferExpression = withErrorSource(
       case 'function-call': {
         const fName = getIdentifierString(expr.args[0]);
         const fArgs = getOfType('argument-list', expr.args[1]).args;
-        const givenArguments: Type[] = await Promise.all(
-          fArgs.map((arg) => inferExpression(ctx, arg))
+        const givenArguments: Type[] = await pSeries(
+          fArgs.map((arg) => () => inferExpression(ctx, arg))
         );
 
         if (ctx.inTable && fName === 'previous') {
@@ -152,7 +153,7 @@ export const inferExpression = withErrorSource(
         const functionDefinition = ctx.functionDefinitions.get(fName);
 
         if (functionDefinition != null) {
-          return inferFunction(ctx, functionDefinition, givenArguments);
+          return await inferFunction(ctx, functionDefinition, givenArguments);
         } else {
           return callBuiltin(expr, fName, ...givenArguments);
         }
@@ -167,7 +168,7 @@ export const inferExpression = withErrorSource(
         const largestColumn =
           tupleTypes != null ? getLargestColumn(tupleTypes) : null;
 
-        return ctx.stack.withPush(async () => {
+        return await ctx.stack.withPush(async () => {
           if (cellType != null && columnSize != null) {
             ctx.stack.set(refName, cellType);
 
@@ -240,7 +241,7 @@ export const inferFunction = async (
     let returned;
 
     for (const statement of fBody.args) {
-      returned = inferStatement(ctx, statement);
+      returned = await inferStatement(ctx, statement);
     }
 
     return getDefined(returned, 'panic: function did not return');
@@ -300,7 +301,7 @@ export const inferProgram = async (
       const returnedValue = await inferStatement(ctx, block.args[i]);
 
       if (i === block.args.length - 1) {
-        blockReturns.push(await getDefined(returnedValue));
+        blockReturns.push(getDefined(returnedValue));
       }
     }
   }

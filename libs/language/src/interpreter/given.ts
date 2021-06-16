@@ -1,3 +1,4 @@
+import pSeries from 'p-series';
 import { getDefined, getIdentifierString } from '../utils';
 
 import { Column } from './Value';
@@ -8,7 +9,7 @@ import { Value } from './Value';
 export const evaluateGiven = async (
   realm: Realm,
   { args: [ref, body] }: AST.Given
-): Promise<Value> =>  {
+): Promise<Value> => {
   const predicateName = getIdentifierString(ref);
   const predicate = await evaluate(realm, ref);
 
@@ -24,15 +25,17 @@ export const evaluateGiven = async (
       const colNames = predicate.valueNames;
       const length = getDefined(columns[0].values.length);
 
-      const mapped = await Promise.all(Array.from({ length }, async (_, index) => {
-        const thisRow = Column.fromNamedValues(
-          columns.map((p) => p.values[index]),
-          colNames
-        );
-        realm.stack.set(predicateName, thisRow);
+      const mapped = await pSeries(
+        Array.from({ length }, (_, index) => () => {
+          const thisRow = Column.fromNamedValues(
+            columns.map((p) => p.values[index]),
+            colNames
+          );
+          realm.stack.set(predicateName, thisRow);
 
-        return await evaluate(realm, body);
-      }));
+          return evaluate(realm, body);
+        })
+      );
 
       if (mapped.some((m) => m instanceof Column && m.valueNames != null)) {
         // A row was returned in the body -- re-column-orient the table!
@@ -45,15 +48,17 @@ export const evaluateGiven = async (
         return Column.fromNamedValues(newColumns, colNames);
       }
 
-      return Column.fromValues(await Promise.all(mapped));
+      return Column.fromValues(mapped);
     } else {
-      const mapped = predicate.values.map(async (value) => {
-        realm.stack.set(predicateName, value);
+      const mapped = await pSeries(
+        predicate.values.map((value) => () => {
+          realm.stack.set(predicateName, value);
 
-        return await evaluate(realm, body);
-      });
+          return evaluate(realm, body);
+        })
+      );
 
-      return Column.fromValues(await Promise.all(mapped));
+      return Column.fromValues(mapped);
     }
   });
 };

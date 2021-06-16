@@ -63,11 +63,14 @@ export const getLargestColumn = (values: Value[], minValue = 1): number => {
   return Math.max(...sizes);
 };
 
-export const evaluateTable = (realm: Realm, { args: columns }: AST.Table) => {
+export const evaluateTable = async (
+  realm: Realm,
+  { args: columns }: AST.Table
+): Promise<Value> => {
   const colNames: string[] = [];
   const colValues: Value[] = [];
 
-  return realm.stack.withPush(async () => {
+  return await realm.stack.withPush(async () => {
     for (const [def, column] of pairwise<AST.ColDef, AST.Expression>(columns)) {
       const colName = getIdentifierString(def);
       const columnData = await evaluateTableColumn(
