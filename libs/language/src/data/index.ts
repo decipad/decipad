@@ -96,11 +96,12 @@ async function resolveCSV(
             parser.end();
           }
         }
+      } catch (err) {
+        reject(err);
+      } finally {
         if (!parserEnded) {
           parser.end();
         }
-      } catch (err) {
-        reject(err);
       }
     })();
   });
