@@ -148,7 +148,10 @@ export async function evaluate(
     case 'imported-data': {
       // TODO
       const [url, contentType] = node.args;
-      return await evaluateData(realm, await resolveData(url, contentType));
+      return await evaluateData(
+        realm,
+        await resolveData({ url, contentType, fetch: realm.fetch })
+      );
     }
   }
 }

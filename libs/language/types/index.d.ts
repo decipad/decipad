@@ -300,3 +300,11 @@ interface Result {
   type: Type | TableType;
   value: Interpreter.Result;
 }
+
+declare namespace ExternalData {
+  interface FetchResult {
+    contentType: string | null;
+    result: AsyncIterable<Uint8Array>;
+  }
+  type FetchFunction = (url: string) => Promise<FetchResult>;
+}

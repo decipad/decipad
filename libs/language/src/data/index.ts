@@ -1,31 +1,32 @@
 import parseCSV, { Options as ParseCSVOptions } from 'csv-parse';
 import { TabularData } from './TabularData';
 
-export async function resolve(
-  url: string,
-  contentType: string | undefined | null,
-  maxRows = Infinity
-): Promise<TabularData> {
+type IResolve = {
+  url: string;
+  fetch: ExternalData.FetchFunction;
+  contentType?: string | undefined | null;
+  maxRows?: number | undefined;
+};
+
+export async function resolve({
+  url,
+  contentType,
+  maxRows = Infinity,
+  fetch,
+}: IResolve): Promise<TabularData> {
   const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(
-      `Error getting ${url}. Response was ${
-        response.status
-      }: ${await response.text()}`
-    );
-  }
   if (!contentType) {
-    contentType = response.headers.get('Content-Type');
+    contentType = response.contentType;
   }
   return await resolveForContentType(
-    response,
+    response.result,
     contentType || 'text/csv',
     maxRows
   );
 }
 
 async function resolveForContentType(
-  response: Response,
+  response: AsyncIterable<ArrayBuffer>,
   contentType: string,
   maxRows: number
 ): Promise<TabularData> {
@@ -40,7 +41,7 @@ async function resolveForContentType(
 }
 
 async function resolveCSV(
-  response: Response,
+  response: AsyncIterable<ArrayBuffer>,
   maxRows: number
 ): Promise<TabularData> {
   return new Promise((resolve, reject) => {
@@ -59,6 +60,7 @@ async function resolveCSV(
       },
     };
     const parser = parseCSV(options);
+    let parserEnded = false;
     let isDone = false;
     let hadFirstRow = false;
     parser.on('readable', () => {
@@ -79,19 +81,27 @@ async function resolveCSV(
       }
     });
     parser.once('end', () => {
+      parserEnded = true;
       isDone = true;
       resolve(data);
     });
     parser.once('error', reject);
 
-    // TODO: stream the content into the parser
-    // and cancel the response stream once we get enough rows.
-    response
-      .text()
-      .then((content) => {
-        parser.write(content);
-        parser.end();
-      })
-      .catch(reject);
+    (async () => {
+      try {
+        for await (const content of response) {
+          parser.write(content);
+          if (isDone) {
+            parserEnded = true;
+            parser.end();
+          }
+        }
+        if (!parserEnded) {
+          parser.end();
+        }
+      } catch (err) {
+        reject(err);
+      }
+    })();
   });
 }
