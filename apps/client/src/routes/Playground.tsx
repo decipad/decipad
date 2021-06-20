@@ -1,3 +1,4 @@
+import React, { useEffect, useMemo } from 'react';
 import {
   Box,
   Button,
@@ -9,12 +10,9 @@ import {
 } from '@chakra-ui/react';
 import { AnonymousRuntimeProvider, DeciEditor } from '@decipad/editor';
 import { nanoid } from 'nanoid';
-import { useRouter } from 'next/router';
-import React, { useEffect, useMemo } from 'react';
 import { FiArrowLeft, FiHelpCircle } from 'react-icons/fi';
 
 export default function Playground() {
-  const router = useRouter();
   const randomId = useMemo(() => nanoid(), []);
 
   useEffect(() => {
@@ -27,14 +25,15 @@ export default function Playground() {
     <AnonymousRuntimeProvider>
       <Box minH="100vh">
         <Button
+          as="a"
+          href="/"
           pos="absolute"
           top={12}
           left={12}
           aria-label="go back"
           leftIcon={<Icon as={FiArrowLeft} />}
-          onClick={() => router.back()}
         >
-          Go Back
+          Home
         </Button>
         <Container pt={12} maxW="75ch">
           <Image

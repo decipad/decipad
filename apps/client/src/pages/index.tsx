@@ -1,28 +1,59 @@
-import { useQuery } from '@apollo/client';
-import { GET_WORKSPACES, Workspaces } from '@decipad/queries';
-import { Landing, LoadingSpinnerPage } from '@decipad/ui';
-import { useSession } from 'next-auth/client';
-import { useRouter } from 'next/router';
-import React, { useEffect } from 'react';
+import React from 'react';
+import { ApolloProvider } from '@apollo/client';
+import { ChakraProvider } from '@chakra-ui/react';
+import { RuntimeProvider } from '@decipad/editor';
+import { theme } from '@decipad/ui';
+import { useSession, Provider as AuthProvider } from 'next-auth/client';
+import Head from 'next/head';
+import { BrowserRouter, Switch, Route } from 'react-router-dom';
+import { LoadingSpinnerPage, Landing } from '@decipad/ui';
+import { useApollo } from '../lib/apolloClient';
+import Playground from '../routes/Playground';
+import Home from '../routes/Home';
+import Workspace from '../routes/Workspace';
 
-const Home = () => {
-  const router = useRouter();
+const App = ({ pageProps = {} }) => {
+  const apolloClient = useApollo(pageProps);
   const [session, loading] = useSession();
-  const query = useQuery<Workspaces>(GET_WORKSPACES);
 
-  useEffect(() => {
-    if (session && !loading) {
-      query.refetch().then((res) => {
-        router.push(`/${res.data.workspaces[0].id}`);
-      });
-    }
-  }, [session, router, query, loading]);
-
-  if (loading) return <LoadingSpinnerPage />;
-
-  if (!session) return <Landing />;
-
-  return null;
+  if (loading) {
+    return <LoadingSpinnerPage />;
+  }
+  return (
+    <div>
+      <Head>
+        <title>Decipad</title>
+      </Head>
+      <AuthProvider session={session!}>
+        <BrowserRouter>
+          <ApolloProvider client={apolloClient}>
+            <ChakraProvider resetCSS theme={theme}>
+              <RuntimeProvider>
+                {!session ? (
+                  <Landing />
+                ) : (
+                  <Switch>
+                    <Route path="/">
+                      <Home session={session} />
+                    </Route>
+                    <Route
+                      path="/workspaces:workspaceid"
+                      render={({ match }) =>
+                        Workspace({ workspaceId: match.params.workspaceid })
+                      }
+                    />
+                    <Route path="/playground">
+                      <Playground />
+                    </Route>
+                  </Switch>
+                )}
+              </RuntimeProvider>
+            </ChakraProvider>
+          </ApolloProvider>
+        </BrowserRouter>
+      </AuthProvider>
+    </div>
+  );
 };
 
-export default Home;
+export default App;
