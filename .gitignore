@@ -232,4 +232,4 @@ $RECYCLE.BIN/
 prefs.arc
 
 # Private deployment config
-.private.env
+.private-deploy.env

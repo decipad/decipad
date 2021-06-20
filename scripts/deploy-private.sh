@@ -3,7 +3,7 @@
 set -euo pipefail
 
 set -o allexport;
-source ./.private.env;
+source ./.private-deploy.env;
 set +o allexport;
 
 echo "Deploying \"$DEPLOY_NAME\"...";
