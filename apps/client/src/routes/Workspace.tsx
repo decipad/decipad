@@ -25,7 +25,7 @@ import { FiFile, FiHelpCircle, FiTrash2 } from 'react-icons/fi';
 import { SideMenu } from '../components/SideMenu';
 import { Topbar } from '../components/Topbar';
 
-export default function Workspace({ workspaceId }: { workspaceId: string }) {
+export function Workspace({ workspaceId }: { workspaceId: string }) {
   const { data, loading: workspaceLoading } = useQuery<
     GetWorkspaceById,
     GetWorkspaceByIdVariables

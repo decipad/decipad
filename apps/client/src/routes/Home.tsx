@@ -4,7 +4,7 @@ import { GET_WORKSPACES, Workspaces } from '@decipad/queries';
 import { Redirect, useHistory } from 'react-router-dom';
 import { LoadingSpinnerPage } from '@decipad/ui';
 
-export default function Home() {
+export function Home() {
   const [workspaceId, setWorkspaceId] = useState<string | null>(null);
   const query = useQuery<Workspaces>(GET_WORKSPACES);
   const history = useHistory();

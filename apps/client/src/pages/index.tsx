@@ -6,9 +6,9 @@ import { theme } from '@decipad/ui';
 import { useSession, Provider as AuthProvider } from 'next-auth/client';
 import { BrowserRouter } from 'react-router-dom';
 import Head from 'next/head';
-import { LoadingSpinnerPage, Landing } from '@decipad/ui';
+import { LoadingSpinnerPage } from '@decipad/ui';
 import { useApollo } from '../lib/apolloClient';
-import Router from '../components/Router';
+import { Router } from '../components/Router';
 
 export default function Index({ pageProps = {} }) {
   const apolloClient = useApollo(pageProps);
@@ -17,8 +17,6 @@ export default function Index({ pageProps = {} }) {
   if (loading) {
     return <LoadingSpinnerPage />;
   }
-
-  console.log('session:', session);
 
   return (
     <div>
@@ -30,7 +28,7 @@ export default function Index({ pageProps = {} }) {
           <ChakraProvider resetCSS theme={theme}>
             <RuntimeProvider>
               <BrowserRouter>
-                {session ? <Router /> : <Landing />}
+                <Router session={session} />
               </BrowserRouter>
             </RuntimeProvider>
           </ChakraProvider>

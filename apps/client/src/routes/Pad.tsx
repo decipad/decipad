@@ -10,7 +10,7 @@ import {
 import { LoadingSpinnerPage } from '@decipad/ui';
 import { Link } from 'react-router-dom';
 
-export default function Pad({
+export function Pad({
   workspaceId,
   padId,
 }: {

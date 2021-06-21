@@ -12,7 +12,7 @@ import { AnonymousRuntimeProvider, DeciEditor } from '@decipad/editor';
 import { nanoid } from 'nanoid';
 import { FiArrowLeft, FiHelpCircle } from 'react-icons/fi';
 
-export default function Playground() {
+export function Playground() {
   const randomId = useMemo(() => nanoid(), []);
 
   useEffect(() => {
