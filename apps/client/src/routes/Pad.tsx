@@ -1,5 +1,6 @@
 import { useQuery } from '@apollo/client';
 import { Box, Button, Container, Heading, Icon } from '@chakra-ui/react';
+import { FiArrowLeft } from 'react-icons/fi';
 import { DeciEditor } from '@decipad/editor';
 import {
   GetPadById,
@@ -7,18 +8,19 @@ import {
   GET_PAD_BY_ID,
 } from '@decipad/queries';
 import { LoadingSpinnerPage } from '@decipad/ui';
-import { useRouter } from 'next/router';
-import React from 'react';
-import { FiArrowLeft } from 'react-icons/fi';
+import { Link } from 'react-router-dom';
 
-const Pad = () => {
-  const router = useRouter();
-  const { id, pid } = router.query;
-
+export default function Pad({
+  workspaceId,
+  padId,
+}: {
+  workspaceId: string;
+  padId: string;
+}) {
   const { data, loading, error } = useQuery<GetPadById, GetPadByIdVariables>(
     GET_PAD_BY_ID,
     {
-      variables: { id: pid as string },
+      variables: { id: padId },
     }
   );
 
@@ -31,21 +33,20 @@ const Pad = () => {
   return (
     <Box minH="100vh">
       <Button
+        as={Link}
+        to={`/workspaces/${workspaceId}`}
         pos="absolute"
         top={12}
         left={12}
         aria-label="go back"
         leftIcon={<Icon as={FiArrowLeft} />}
-        onClick={() => router.back()}
       >
         Go Back
       </Button>
       <Container maxW="75ch" pt={12}>
         <Heading mb={3}>{data?.getPadById?.name}</Heading>
       </Container>
-      <DeciEditor workspaceId={id as string} padId={pid as string} />
+      <DeciEditor workspaceId={workspaceId} padId={padId} />
     </Box>
   );
-};
-
-export default Pad;
+}

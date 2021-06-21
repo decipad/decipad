@@ -20,17 +20,17 @@ import {
   REMOVE_PAD,
 } from '@decipad/queries';
 import { LoadingSpinnerPage } from '@decipad/ui';
-import Link from 'next/link';
+import { Link } from 'react-router-dom';
 import { FiFile, FiHelpCircle, FiTrash2 } from 'react-icons/fi';
 import { SideMenu } from '../components/SideMenu';
 import { Topbar } from '../components/Topbar';
 
-const Workspace = ({ workspaceId }: { workspaceId: string }) => {
+export default function Workspace({ workspaceId }: { workspaceId: string }) {
   const { data, loading: workspaceLoading } = useQuery<
     GetWorkspaceById,
     GetWorkspaceByIdVariables
   >(GET_WORKSPACE_BY_ID, {
-    variables: { id: typeof id === 'string' ? id : '' },
+    variables: { id: workspaceId },
   });
 
   const [removePad] = useMutation<RemovePad, RemovePadVariables>(REMOVE_PAD);
@@ -68,6 +68,7 @@ const Workspace = ({ workspaceId }: { workspaceId: string }) => {
           )}
           {data?.getWorkspaceById?.pads.items.map((item) => (
             <Grid
+              key={item.id}
               gridTemplateColumns="1fr auto"
               borderBottom="2px solid"
               borderColor="gray.100"
@@ -75,17 +76,14 @@ const Workspace = ({ workspaceId }: { workspaceId: string }) => {
             >
               <Box
                 as={Link}
-                href={`/${data.getWorkspaceById?.id}/${item.id}`}
-                key={item.id}
+                to={`/workspaces/${data.getWorkspaceById?.id}/pads/${item.id}`}
               >
-                <a>
-                  <HStack py={6}>
-                    <Icon as={FiFile} mr={3} fontSize="1.5rem" />
-                    <Heading size="md" fontWeight="normal">
-                      {item.name}
-                    </Heading>
-                  </HStack>
-                </a>
+                <HStack py={6}>
+                  <Icon as={FiFile} mr={3} fontSize="1.5rem" />
+                  <Heading size="md" fontWeight="normal">
+                    {item.name}
+                  </Heading>
+                </HStack>
               </Box>
               <Flex alignItems="center">
                 <Button
@@ -113,10 +111,8 @@ const Workspace = ({ workspaceId }: { workspaceId: string }) => {
         bottom={10}
         leftIcon={<Icon as={FiHelpCircle} />}
       >
-        Help & Documentation
+        Help &amp; Documentation
       </Button>
     </Grid>
   );
-};
-
-export default Workspace;
+}
