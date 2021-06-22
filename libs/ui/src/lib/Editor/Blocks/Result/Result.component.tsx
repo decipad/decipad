@@ -1,7 +1,16 @@
-import { Box } from '@chakra-ui/react';
 import { chakra } from '@chakra-ui/system';
+import {
+  Box,
+  Table,
+  Thead,
+  Tbody,
+  Tr,
+  Th,
+  Td,
+  TableCaption,
+} from '@chakra-ui/react';
 import { Type } from '@decipad/language';
-import React, { Fragment, ReactNode } from 'react';
+import React, { ReactNode } from 'react';
 import { format as dateFormat, formatISO as formatDateISO } from 'date-fns';
 
 const commonStyles = {
@@ -9,7 +18,6 @@ const commonStyles = {
   px: 6,
   d: 'inline-block',
   borderBottomRadius: 6,
-  fontWeight: 'bold',
   mb: 3,
 };
 
@@ -17,15 +25,52 @@ export const ResultErrorStyles = chakra(Box, {
   baseStyle: {
     bg: 'red.100',
     color: 'red.500',
+    fontWeight: 'bold',
     ...commonStyles,
   },
 });
 
 export const ResultStyles = chakra(Box, {
   baseStyle: {
-    bg: 'green.100',
-    color: 'green.500',
+    bg: 'gray.50',
+    color: 'black',
     ...commonStyles,
+    w: '100%',
+  },
+});
+
+const ResultTable = chakra(Table, {
+  baseStyle: {
+    bg: 'white',
+    borderRadius: 6,
+  },
+});
+
+const TableHeader = chakra(Th, {
+  baseStyle: {
+    textTransform: 'none',
+    fontSize: 'md',
+    borderTop: 0,
+    borderRight: '1px',
+    borderColor: 'gray.100',
+    color: 'black',
+  },
+});
+
+const TableRow = chakra(Tr, {
+  baseStyle: {
+    borderBottom: '1px',
+    borderBottomColor: 'gray.100',
+  },
+});
+
+const TableCell = chakra(Td, {
+  baseStyle: {
+    borderRight: '1px',
+    borderColor: 'gray.100',
+    px: 3,
+    py: 2.5,
+    borderBottom: 0,
   },
 });
 
@@ -66,7 +111,9 @@ const ResultContent = (props: ResultContentProps) => {
   } else if (type.date) {
     return <DateResult {...props} />;
   } else if (type.type === 'string') {
-    return <>"{value}"</>;
+    return <>{value}</>;
+  } else if (type.tupleTypes != null) {
+    return TableResult(props);
   } else if (type.columnSize != null && Array.isArray(value)) {
     const columnItems = commaSeparated(
       value.map((item, i) => (
@@ -84,31 +131,6 @@ const ResultContent = (props: ResultContentProps) => {
         {'[ '}
         {columnItems}
         {' ]'}
-      </>
-    );
-  } else if (type.tupleTypes != null && Array.isArray(value)) {
-    const columns = commaSeparated(
-      value.map((item, i) => {
-        const key = type.tupleNames ? `${type.tupleNames[i]} = ` : '';
-        return (
-          <Fragment key={i}>
-            {key}
-            <ResultContent
-              key={i}
-              type={type.tupleTypes![i]}
-              value={item}
-              depth={depth + 1}
-            />
-          </Fragment>
-        );
-      })
-    );
-
-    return (
-      <>
-        {'{ '}
-        {columns}
-        {' }'}
       </>
     );
   } else if (type.functionness) {
@@ -147,8 +169,7 @@ export const Result = ({
 };
 
 function DateResult({ type, value }: ResultContentProps): JSX.Element {
-  console.log('Date result', type, value);
-  const date = new Date(value[0]);
+  const date = new Date(Array.isArray(value) ? value[0] : value);
   let format;
   switch (type.date) {
     case 'year': {
@@ -173,4 +194,87 @@ function DateResult({ type, value }: ResultContentProps): JSX.Element {
   }
 
   return <>{string}</>;
+}
+
+function tableByRows(tupleNames: string[], values: any[]) {
+  const columns = values.map((column) =>
+    Array.isArray(column) ? column : [column]
+  );
+  console.log('columns:', columns);
+  const rows = [];
+  const refCol = columns[0];
+  for (let index = 0; index < refCol.length; index++) {
+    const row = [];
+    for (const column of columns) {
+      row.push(column[index]);
+    }
+    rows.push(row);
+  }
+
+  return {
+    columnNames: tupleNames,
+    rows,
+  };
+}
+
+function TableResult({
+  type,
+  value: _value,
+  depth = 0,
+}: ResultContentProps): JSX.Element {
+  const value = Array.isArray(_value) ? _value : [_value];
+  const table = tableByRows(type.tupleNames!, value);
+  return (
+    <ResultTable>
+      <TableCaption placement="top">Some table caption</TableCaption>
+      <Thead>
+        <TableRow>
+          {table.columnNames.map((columnName, colIndex) => {
+            const lastColumn = table.columnNames.length === colIndex + 1;
+            const headerProps = lastColumn
+              ? {
+                  borderRight: 0,
+                }
+              : {};
+            return <TableHeader {...headerProps}>{columnName}</TableHeader>;
+          })}
+        </TableRow>
+      </Thead>
+      <Tbody>
+        {table.rows.map((row, rowIndex) => {
+          const lastRow = table.rows.length === rowIndex + 1;
+          const rowProps = lastRow
+            ? {
+                borderBottom: 0,
+              }
+            : {};
+          return (
+            <TableRow key={rowIndex} {...rowProps}>
+              {row.map((cell, index) => {
+                const lastCell = row.length === index + 1;
+                console.log('cell', cell);
+                const t = type.tupleTypes![index].cellType;
+                console.log('type', t);
+                const cellProps = lastCell
+                  ? {
+                      borderRight: 0,
+                    }
+                  : {};
+                return (
+                  <TableCell isNumeric={t.type === 'number'} {...cellProps}>
+                    <ResultContent
+                      key={index}
+                      type={t!}
+                      value={cell}
+                      depth={depth + 1}
+                    />
+                  </TableCell>
+                );
+              })}
+            </TableRow>
+          );
+        })}
+      </Tbody>
+    </ResultTable>
+  );
 }
