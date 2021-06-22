@@ -12,6 +12,7 @@ import {
 import { Type } from '@decipad/language';
 import React, { ReactNode } from 'react';
 import { format as dateFormat, formatISO as formatDateISO } from 'date-fns';
+import { FiCalendar, FiHash, FiType, FiHelpCircle } from 'react-icons/fi';
 
 const commonStyles = {
   py: 2,
@@ -54,6 +55,15 @@ const TableHeader = chakra(Th, {
     borderRight: '1px',
     borderColor: 'gray.100',
     color: 'black',
+    wordWrap: 'no-wrap',
+  },
+});
+
+const HeaderIcon = chakra(Box, {
+  baseStyle: {
+    d: 'inline',
+    color: 'gray.500',
+    marginRight: '0.5em',
   },
 });
 
@@ -196,13 +206,13 @@ function DateResult({ type, value }: ResultContentProps): JSX.Element {
   return <>{string}</>;
 }
 
-function tableByRows(tupleNames: string[], values: any[]) {
-  const columns = values.map((column) =>
-    Array.isArray(column) ? column : [column]
-  );
-  console.log('columns:', columns);
+function tableByRows(tupleNames: string[], columns: any[], tupleTypes: Type[]) {
+  const hasMany = tupleTypes.length && !!tupleTypes[0].cellType;
+  if (!hasMany) {
+    columns = columns.map((value) => [value]);
+  }
+  const refCol = columns[0] || [];
   const rows = [];
-  const refCol = columns[0];
   for (let index = 0; index < refCol.length; index++) {
     const row = [];
     for (const column of columns) {
@@ -219,24 +229,32 @@ function tableByRows(tupleNames: string[], values: any[]) {
 
 function TableResult({
   type,
-  value: _value,
+  value,
   depth = 0,
 }: ResultContentProps): JSX.Element {
-  const value = Array.isArray(_value) ? _value : [_value];
-  const table = tableByRows(type.tupleNames!, value);
+  const table = tableByRows(type.tupleNames!, value, type.tupleTypes!);
+
   return (
     <ResultTable>
+      {/* TODO: table caption should say the name of the variable (if there is one. */}
       <TableCaption placement="top">Some table caption</TableCaption>
       <Thead>
         <TableRow>
           {table.columnNames.map((columnName, colIndex) => {
+            const t =
+              type.tupleTypes![colIndex].cellType || type.tupleTypes![colIndex];
             const lastColumn = table.columnNames.length === colIndex + 1;
             const headerProps = lastColumn
               ? {
                   borderRight: 0,
                 }
               : {};
-            return <TableHeader {...headerProps}>{columnName}</TableHeader>;
+            return (
+              <TableHeader {...headerProps}>
+                <IconForType type={t} />
+                &nbsp;{columnName}
+              </TableHeader>
+            );
           })}
         </TableRow>
       </Thead>
@@ -252,9 +270,8 @@ function TableResult({
             <TableRow key={rowIndex} {...rowProps}>
               {row.map((cell, index) => {
                 const lastCell = row.length === index + 1;
-                console.log('cell', cell);
-                const t = type.tupleTypes![index].cellType;
-                console.log('type', t);
+                const t =
+                  type.tupleTypes![index].cellType || type.tupleTypes![index];
                 const cellProps = lastCell
                   ? {
                       borderRight: 0,
@@ -276,5 +293,24 @@ function TableResult({
         })}
       </Tbody>
     </ResultTable>
+  );
+}
+
+function IconForType({ type }: { type: Type }): JSX.Element {
+  let Icon;
+  if (type.date) {
+    Icon = FiCalendar;
+  } else if (type.type === 'number') {
+    Icon = FiHash;
+  } else if (type.type === 'boolean') {
+    Icon = FiHelpCircle;
+  } else {
+    Icon = FiType;
+  }
+
+  return (
+    <HeaderIcon>
+      <Icon style={{ display: 'inline', verticalAlign: 'text-top' }} />
+    </HeaderIcon>
   );
 }

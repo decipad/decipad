@@ -13,6 +13,6 @@ export function GlobalErrorHandler({ children }: { children: ReactNode }) {
       {children}
     </ErrorBoundary>
   ) : (
-    { children }
+    <>{children}</>
   );
 }
