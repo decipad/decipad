@@ -1,14 +1,5 @@
 import { chakra } from '@chakra-ui/system';
-import {
-  Box,
-  Table,
-  Thead,
-  Tbody,
-  Tr,
-  Th,
-  Td,
-  TableCaption,
-} from '@chakra-ui/react';
+import { Box, Table, Thead, Tbody, Tr, Th, Td } from '@chakra-ui/react';
 import { Type } from '@decipad/language';
 import React, { ReactNode } from 'react';
 import { format as dateFormat, formatISO as formatDateISO } from 'date-fns';
@@ -33,7 +24,7 @@ export const ResultErrorStyles = chakra(Box, {
 
 export const ResultStyles = chakra(Box, {
   baseStyle: {
-    bg: 'gray.50',
+    bg: 'rgb(252,252,263)',
     color: 'black',
     ...commonStyles,
     w: '100%',
@@ -41,10 +32,7 @@ export const ResultStyles = chakra(Box, {
 });
 
 const ResultTable = chakra(Table, {
-  baseStyle: {
-    bg: 'white',
-    borderRadius: 6,
-  },
+  baseStyle: {},
 });
 
 const TableHeader = chakra(Th, {
@@ -56,6 +44,7 @@ const TableHeader = chakra(Th, {
     borderColor: 'gray.100',
     color: 'black',
     wordWrap: 'no-wrap',
+    bg: 'transparent',
   },
 });
 
@@ -76,6 +65,7 @@ const TableRow = chakra(Tr, {
 
 const TableCell = chakra(Td, {
   baseStyle: {
+    bg: 'white',
     borderRight: '1px',
     borderColor: 'gray.100',
     px: 3,
@@ -234,65 +224,74 @@ function TableResult({
 }: ResultContentProps): JSX.Element {
   const table = tableByRows(type.tupleNames!, value, type.tupleTypes!);
 
+  const border = {
+    borderTopRadius: 6,
+    borderCollapse: true,
+    border: '1px',
+    borderColor: 'gray.100',
+  };
   return (
-    <ResultTable>
-      {/* TODO: table caption should say the name of the variable (if there is one. */}
-      <TableCaption placement="top">Some table caption</TableCaption>
-      <Thead>
-        <TableRow>
-          {table.columnNames.map((columnName, colIndex) => {
-            const t =
-              type.tupleTypes![colIndex].cellType || type.tupleTypes![colIndex];
-            const lastColumn = table.columnNames.length === colIndex + 1;
-            const headerProps = lastColumn
-              ? {
-                  borderRight: 0,
-                }
-              : {};
-            return (
-              <TableHeader {...headerProps}>
-                <IconForType type={t} />
-                &nbsp;{columnName}
-              </TableHeader>
-            );
-          })}
-        </TableRow>
-      </Thead>
-      <Tbody>
-        {table.rows.map((row, rowIndex) => {
-          const lastRow = table.rows.length === rowIndex + 1;
-          const rowProps = lastRow
-            ? {
-                borderBottom: 0,
-              }
-            : {};
-          return (
-            <TableRow key={rowIndex} {...rowProps}>
-              {row.map((cell, index) => {
-                const lastCell = row.length === index + 1;
+    <Box {...border}>
+        <ResultTable>
+          {/* TODO: table caption should say the name of the variable (if there is one. */}
+          <Thead>
+            <TableRow>
+              {table.columnNames.map((columnName, colIndex) => {
                 const t =
-                  type.tupleTypes![index].cellType || type.tupleTypes![index];
-                const cellProps = lastCell
+                  type.tupleTypes![colIndex].cellType ||
+                  type.tupleTypes![colIndex];
+                const lastColumn = table.columnNames.length === colIndex + 1;
+                const headerProps = lastColumn
                   ? {
                       borderRight: 0,
                     }
                   : {};
                 return (
-                  <TableCell isNumeric={t.type === 'number'} {...cellProps}>
-                    <ResultContent
-                      key={index}
-                      type={t!}
-                      value={cell}
-                      depth={depth + 1}
-                    />
-                  </TableCell>
+                  <TableHeader {...headerProps}>
+                    <IconForType type={t} />
+                    &nbsp;{columnName}
+                  </TableHeader>
                 );
               })}
             </TableRow>
-          );
-        })}
-      </Tbody>
-    </ResultTable>
+          </Thead>
+          <Tbody>
+            {table.rows.map((row, rowIndex) => {
+              const lastRow = table.rows.length === rowIndex + 1;
+              const rowProps = lastRow
+                ? {
+                    borderBottom: 0,
+                  }
+                : {};
+              return (
+                <TableRow key={rowIndex} {...rowProps}>
+                  {row.map((cell, index) => {
+                    const lastCell = row.length === index + 1;
+                    const t =
+                      type.tupleTypes![index].cellType ||
+                      type.tupleTypes![index];
+                    const cellProps = lastCell
+                      ? {
+                          borderRight: 0,
+                        }
+                      : {};
+                    return (
+                      <TableCell isNumeric={t.type === 'number'} {...cellProps}>
+                        <ResultContent
+                          key={index}
+                          type={t!}
+                          value={cell}
+                          depth={depth + 1}
+                        />
+                      </TableCell>
+                    );
+                  })}
+                </TableRow>
+              );
+            })}
+          </Tbody>
+        </ResultTable>
+      </Box>
   );
 }
 
