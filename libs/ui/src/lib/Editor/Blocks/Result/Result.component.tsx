@@ -2,6 +2,7 @@ import { Box } from '@chakra-ui/react';
 import { chakra } from '@chakra-ui/system';
 import { Type } from '@decipad/language';
 import React, { Fragment, ReactNode } from 'react';
+import { format as dateFormat, formatISO as formatDateISO } from 'date-fns';
 
 const commonStyles = {
   py: 2,
@@ -51,7 +52,8 @@ interface ResultContentProps extends Pick<ComputationResult, 'type' | 'value'> {
   depth?: number;
 }
 
-const ResultContent = ({ type, value, depth = 0 }: ResultContentProps) => {
+const ResultContent = (props: ResultContentProps) => {
+  const { type, value, depth = 0 } = props;
   if (type == null) return null;
 
   if (type.type === 'number' || type.type === 'boolean') {
@@ -62,7 +64,7 @@ const ResultContent = ({ type, value, depth = 0 }: ResultContentProps) => {
       </>
     );
   } else if (type.date) {
-    return <>{new Date(value[0]).toISOString()}</>;
+    return <DateResult {...props} />;
   } else if (type.type === 'string') {
     return <>"{value}"</>;
   } else if (type.columnSize != null && Array.isArray(value)) {
@@ -143,3 +145,32 @@ export const Result = ({
     return null;
   }
 };
+
+function DateResult({ type, value }: ResultContentProps): JSX.Element {
+  console.log('Date result', type, value);
+  const date = new Date(value[0]);
+  let format;
+  switch (type.date) {
+    case 'year': {
+      format = 'uuuu';
+      break;
+    }
+    case 'month': {
+      format = 'MMM uuuu';
+      break;
+    }
+    case 'day': {
+      format = 'MMM do uuuu';
+      break;
+    }
+  }
+
+  let string;
+  if (!format) {
+    string = formatDateISO(date);
+  } else {
+    string = dateFormat(date, format);
+  }
+
+  return <>{string}</>;
+}
