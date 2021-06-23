@@ -112,15 +112,16 @@ export const DeciEditor = ({
       mentionIndex,
       mentionSearch,
       mentionTarget,
+      autoFocus,
     ]
   );
 
   useEffect(() => {
-    if (value != null) {
+    if (value != null && autoFocus) {
       // We don't always want to focus the editor, such as in docs.
       ReactEditor.focus(editor as any);
     }
-  }, [value, editor]);
+  }, [value, editor, autoFocus]);
 
   if (value == null) {
     return (

@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useHistory } from 'react-router-dom';
 import { useMutation } from '@apollo/client';
 import {
@@ -16,7 +16,6 @@ import {
 } from '@chakra-ui/react';
 import { CreatePad, CreatePadVariables, CREATE_PAD } from '@decipad/queries';
 import { signOut, useSession } from 'next-auth/client';
-import React, { useCallback, useRef, useState } from 'react';
 import { FiChevronDown, FiLogOut, FiPlus } from 'react-icons/fi';
 import { useToasts } from 'react-toast-notifications';
 
@@ -45,56 +44,56 @@ export const Topbar = ({ workspaceId }: { workspaceId: string }) => {
           appearance: 'error',
         })
       );
-  }, [setCreatingPad, createPad, workspaceId, addToast]);
+  }, [setCreatingPad, createPad, workspaceId, addToast, history]);
 
   return (
     <Flex justifyContent="space-between" alignItems="center">
-        <Image
-          src="/assets/deci-logo-brand.png"
-          alt="Brand"
-          width={50}
-          ml={3}
-          height={50}
-          borderRadius="5px"
-        />
+      <Image
+        src="/assets/deci-logo-brand.png"
+        alt="Brand"
+        width={50}
+        ml={3}
+        height={50}
+        borderRadius="5px"
+      />
 
-        <Box>
-          <Button
-            onClick={onNewPad}
-            leftIcon={<Icon as={FiPlus} />}
-            disabled={creatingPad}
+      <Box>
+        <Button
+          onClick={onNewPad}
+          leftIcon={<Icon as={FiPlus} />}
+          disabled={creatingPad}
+        >
+          New Pad
+        </Button>
+        <Menu>
+          <MenuButton
+            as={Button}
+            variant="ghost"
+            bg="transparent"
+            outline="none"
+            _hover={{ bg: 'transparent', outline: 'none' }}
+            _focus={{ bg: 'transparent', outline: 'none' }}
+            _active={{ bg: 'transparent', outline: 'none' }}
+            rightIcon={<Icon as={FiChevronDown} />}
           >
-            New Pad
-          </Button>
-          <Menu>
-            <MenuButton
-              as={Button}
-              variant="ghost"
-              bg="transparent"
-              outline="none"
-              _hover={{ bg: 'transparent', outline: 'none' }}
-              _focus={{ bg: 'transparent', outline: 'none' }}
-              _active={{ bg: 'transparent', outline: 'none' }}
-              rightIcon={<Icon as={FiChevronDown} />}
-            >
-              <Flex alignItems="center">
-                <Heading size="md" mr={3}>
-                  {session?.user?.name}
-                </Heading>
-                <Avatar
-                  size="sm"
-                  name={session?.user?.name || ''}
-                  src={session?.user?.image || ''}
-                />
-              </Flex>
-            </MenuButton>
-            <MenuList>
-              <MenuItem icon={<Icon as={FiLogOut} />} onClick={() => signOut()}>
-                Sign Out
-              </MenuItem>
-            </MenuList>
-          </Menu>
-        </Box>
-      </Flex>
+            <Flex alignItems="center">
+              <Heading size="md" mr={3}>
+                {session?.user?.name}
+              </Heading>
+              <Avatar
+                size="sm"
+                name={session?.user?.name || ''}
+                src={session?.user?.image || ''}
+              />
+            </Flex>
+          </MenuButton>
+          <MenuList>
+            <MenuItem icon={<Icon as={FiLogOut} />} onClick={() => signOut()}>
+              Sign Out
+            </MenuItem>
+          </MenuList>
+        </Menu>
+      </Box>
+    </Flex>
   );
 };
