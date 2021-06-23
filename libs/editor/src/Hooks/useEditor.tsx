@@ -28,6 +28,7 @@ interface IUseRuntimeEditor {
   padId: string;
   editor: ReactEditor | null;
   setValue: React.Dispatch<React.SetStateAction<Node[] | null>>;
+  autoFocus: boolean;
 }
 
 export function offsetToLineNumber(codeText: string, offset: number) {
@@ -72,7 +73,12 @@ interface Evaluation {
   result?: any; // ComputationResult is defined globally, so we can't import it
 }
 
-export const useEditor = ({ padId, editor, setValue }: IUseRuntimeEditor) => {
+export const useEditor = ({
+  padId,
+  editor,
+  setValue,
+  autoFocus,
+}: IUseRuntimeEditor) => {
   const { runtime } = useContext(RuntimeContext);
   const [padEditor, setPadEditor] = useState<PadEditor | null>(null);
   const [results, setResults] = useState<ResultsContextValue>({});
@@ -111,6 +117,9 @@ export const useEditor = ({ padId, editor, setValue }: IUseRuntimeEditor) => {
           });
 
           setValue(value);
+          if (autoFocus) {
+            ReactEditor.focus(editor as any);
+          }
         }
       });
     }

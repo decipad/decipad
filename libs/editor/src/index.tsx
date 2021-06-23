@@ -36,14 +36,23 @@ const MentionPortal = dynamic<MentionPortalProps>(
 
 interface DeciEditorProps {
   padId: string;
+  autoFocus: boolean;
 }
 
-export const DeciEditor = ({ padId }: DeciEditorProps): JSX.Element => {
+export const DeciEditor = ({
+  padId,
+  autoFocus,
+}: DeciEditorProps): JSX.Element => {
   const [value, setValue] = useState<Node[] | null>(null);
   const editor = useState(
     (): ReactEditor => pipe(createEditor(), ...withPlugins)
   )[0];
-  const { onChangeLanguage, results } = useEditor({ padId, editor, setValue });
+  const { onChangeLanguage, results } = useEditor({
+    padId,
+    editor,
+    setValue,
+    autoFocus,
+  });
 
   const {
     onAddElement,
@@ -77,7 +86,7 @@ export const DeciEditor = ({ padId }: DeciEditorProps): JSX.Element => {
   const editablePlugins = useMemo(
     () => (
       <EditablePlugins
-        autoFocus={true}
+        autoFocus={autoFocus}
         style={{ height: '100%' }}
         plugins={plugins}
         renderElement={[Blocks]}
