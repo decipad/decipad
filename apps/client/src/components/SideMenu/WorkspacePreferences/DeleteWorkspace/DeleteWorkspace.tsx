@@ -65,7 +65,7 @@ export const DeleteWorkspace = ({
                 history.push(`/`);
               })
               .catch((err) => {
-                addToast('Error deleteing workspace: ' + err.message, {
+                addToast('Error deleting workspace: ' + err.message, {
                   appearance: 'error',
                 });
               });
