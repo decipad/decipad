@@ -3,7 +3,7 @@ import { Blocks, Leaves } from '@decipad/ui';
 import { EditablePlugins, pipe } from '@udecode/slate-plugins';
 import dynamic from 'next/dynamic';
 import { FiPlus } from 'react-icons/fi';
-import React, { useCallback, useEffect, useState, useMemo } from 'react';
+import React, { useCallback, useState, useMemo } from 'react';
 import { Node, createEditor, Transforms } from 'slate';
 import { ReactEditor, Slate } from 'slate-react';
 import { ResultsContextProvider } from '@decipad/ui';
@@ -114,13 +114,6 @@ export const DeciEditor = ({
       autoFocus,
     ]
   );
-
-  useEffect(() => {
-    if (value != null && autoFocus) {
-      // We don't always want to focus the editor, such as in docs.
-      ReactEditor.focus(editor as any);
-    }
-  }, [value, editor, autoFocus]);
 
   if (value == null) {
     return (
