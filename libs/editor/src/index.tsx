@@ -51,7 +51,6 @@ export const DeciEditor = ({
     padId,
     editor,
     setValue,
-    autoFocus,
   });
 
   const {
