@@ -136,13 +136,8 @@ function getFilesFromEvent(ev: DragEvent): File[] {
 }
 
 function varNamify(fileName: string): string {
-  return camelcase(
-    slug(fileName, {
-      trim: true,
-    }),
-    {
-      pascalCase: true,
-      preserveConsecutiveUppercase: true,
-    }
-  );
+  return camelcase(slug(fileName), {
+    pascalCase: true,
+    preserveConsecutiveUppercase: true,
+  });
 }
