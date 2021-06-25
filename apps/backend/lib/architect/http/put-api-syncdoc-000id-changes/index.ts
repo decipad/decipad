@@ -26,7 +26,7 @@ export const handler = handle(async (event: APIGatewayProxyEvent) => {
       statusCode: 404,
     };
   }
-  const before = Automerge.load(doc.toString('utf-8'));
+  const before = Automerge.load(doc);
 
   if (!event.body) {
     return {

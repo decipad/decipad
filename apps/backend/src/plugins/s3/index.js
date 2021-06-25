@@ -14,6 +14,7 @@ const options = {
 
 function package({ arc, cloudformation, stage='staging', inventory, createFunction }) {
   // no changes
+  console.log('CLOUDFORMATION:', JSON.stringify(cloudformation, null, '\t'));
   return cloudformation;
 }
 

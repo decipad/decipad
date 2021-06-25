@@ -55,6 +55,15 @@ export function get(id: ID): Promise<string | null> {
     });
 }
 
+export async function remove(id: ID): Promise<void> {
+  await s3
+    .deleteObject({
+      Bucket,
+      Key: encodeId(id),
+    })
+    .promise();
+}
+
 function encodeId(id: string): string {
   return encodeURIComponent(id);
 }
