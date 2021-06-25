@@ -9,7 +9,7 @@ const options = {
       name: 'pads',
     }
   ],
-  silent: false,
+  silent: true,
 };
 
 function package({ arc, cloudformation, stage='staging', inventory, createFunction }) {
