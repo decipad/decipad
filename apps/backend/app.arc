@@ -61,11 +61,6 @@ userkeyvalidations
   expires_at TTL
   encrypt true
 
-syncdoc
-  id *String
-  latest String
-  encrypt true
-
 connections
   id *String
   user_id String
