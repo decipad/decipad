@@ -261,7 +261,8 @@ pads-changes
 tags-changes
 usertaggedresources-changes
 
-#@plugins
+@plugins
+s3
 #kafka
 
 #@kafka-consumer-groups
