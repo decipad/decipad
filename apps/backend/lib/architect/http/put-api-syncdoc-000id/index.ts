@@ -42,7 +42,7 @@ export const handler = handle(async (event: APIGatewayProxyEvent) => {
     needsCreate = true;
     doc = body;
   } else {
-    const before = Automerge.load(doc.toString('utf-8'));
+    const before = Automerge.load(doc);
     const remote = Automerge.load(body);
     const after = Automerge.merge(before, remote);
     doc = Automerge.save(after);
