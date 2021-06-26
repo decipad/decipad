@@ -213,7 +213,9 @@ function randomReconnectTimeout() {
 async function getAuthToken(): Promise<string> {
   const resp = await fetch(fetchPrefix + '/api/auth/token?for=pubsub');
   if (!resp || !resp.ok) {
-    const message = `Failed fetching token from remote: ${await resp.text()}`;
+    const message = `Failed fetching token from remote: ${
+      (await resp?.text()) || 'unknown'
+    }`;
     throw new Error(message);
   }
   return await resp.text();
