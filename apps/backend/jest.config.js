@@ -4,7 +4,7 @@ module.exports = {
   preset: '../../jest.preset.js',
   setupFiles: ['./jest.setup.js'],
   coveragePathIgnorePatterns: ['node_modules', 'src'],
-  maxWorkers: Number(process.env.JEST_MAX_WORKERS) || undefined,
+  maxWorkers: '50%',
   bail: true,
   coverageThreshold: {
     global: {
