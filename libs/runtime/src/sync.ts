@@ -48,9 +48,6 @@ export class Sync<T> extends EventEmitter {
               // TODO: cancel
               this.topics.delete(topic);
               this.unsubscribeRemote(topic);
-              if (this.topics.size === 0) {
-                this.disconnect();
-              }
             }
             break;
         }
@@ -87,7 +84,11 @@ export class Sync<T> extends EventEmitter {
       this.connection.readyState !== WebSocket.CLOSED &&
       this.connection.readyState !== WebSocket.CLOSING
     ) {
-      this.connection.close();
+      const connection = this.connection;
+      this.connection = null;
+      this.connecting = false;
+      this.forceConnecting = false;
+      connection.close();
       this.connection = null;
     }
   }
@@ -105,28 +106,32 @@ export class Sync<T> extends EventEmitter {
     const conn = this.connection;
     if (conn !== null && conn.readyState === WebSocket.OPEN) {
       conn.send(JSON.stringify(['unsubscribe', topic]));
-
     }
-  }
-
-  private maybeClose() {
-    if (this.connection && this.topics.size === 0) {
-      console.log('CLOSE');
-      this.connection.close();
-    }
-  }
-
-  public close() {
     this.maybeClose();
   }
 
+  private maybeClose(force = false) {
+    if (this.connection) {
+      if (this.topics.size === 0 && force) {
+        this.disconnect();
+      }
+    }
+  }
+
+  public close(force = false) {
+    this.maybeClose(force);
+  }
+
   public async connect(force = false) {
-    console.log('connect: force =', force);
-    this.forceConnecting = force;
+    // if connection was opened once forcefully, we should keep that knowledge
+    if (force) {
+      this.forceConnecting = true;
+    }
+
     if (this.stopped || this.connecting) {
       return;
     }
-    if (!force && this.topics.size === 0) {
+    if (!this.forceConnecting && this.topics.size === 0) {
       return;
     }
     if (
@@ -135,7 +140,9 @@ export class Sync<T> extends EventEmitter {
     ) {
       return;
     }
+
     this.connecting = true;
+
     let token;
     try {
       token = await getAuthToken();
@@ -167,10 +174,13 @@ export class Sync<T> extends EventEmitter {
   }
 
   private onWebsocketOpen(event: Event) {
-    console.log('websocket open', event);
-    this.emit('websocket opened');
+    this.emit('websocket open', event);
     this.connecting = false;
-    if (!this.forceConnecting && this.topics.size === 0 && this.connection !== null) {
+    if (
+      !this.forceConnecting &&
+      this.topics.size === 0 &&
+      this.connection !== null
+    ) {
       this.connection.close();
     } else {
       for (const topic of this.topics) {
@@ -211,9 +221,16 @@ export class Sync<T> extends EventEmitter {
   }
 
   private onWebsocketClose(event: Event) {
-    console.log('websocket closed');
     this.emit('websocket close', event);
-    this.connection = null;
+    const connection = this.connection;
+    if (connection) {
+      this.connection = null;
+      connection.onerror = null;
+      connection.onopen = null;
+      connection.onmessage = null;
+      connection.onclose = null;
+    }
+
     this.timeout = setTimeout(() => this.connect(), randomReconnectTimeout());
   }
 

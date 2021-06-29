@@ -17,31 +17,35 @@ export default function createWebsocketImpl(
     readonly CONNECTING = WebSocket.CONNECTING;
     readonly OPEN = WebSocket.OPEN;
 
-    private oncloseCallback: (event: CloseEvent) => any | null;
-    private onerrorCallback: (event: Event) => any;
-    private onmessageCallback: (event: MessageEvent) => any | null;
-    private onopenCallback: (event: Event) => any | null;
+    private oncloseCallback: ((event: CloseEvent) => any) | null;
+    private onerrorCallback: ((event: Event) => any) | null;
+    private onmessageCallback: ((event: MessageEvent) => any) | null;
+    private onopenCallback: ((event: Event) => any) | null;
 
     constructor(_url: string, _protocols: string | string[] | undefined) {
       super();
-      sync.on('websocket', (ws: WebSocket) => {
-        if (this.oncloseCallback) {
-          ws.onclose = this.oncloseCallback;
-        }
-        if (this.onerrorCallback) {
-          ws.onerror = this.onerrorCallback;
-        }
-        if (this.onmessageCallback) {
-          ws.onmessage = this.onmessageCallback;
-        }
-        if (this.onopenCallback) {
-          ws.onopen = this.onopenCallback;
-        }
-      });
+      this.onWebSocket = this.onWebSocket.bind(this);
+      sync.on('websocket', this.onWebSocket);
     }
 
     close() {
-      sync.close();
+      sync.off('websocket', this.onWebSocket);
+      sync.close(true);
+    }
+
+    onWebSocket(ws: WebSocket) {
+      if (this.oncloseCallback) {
+        ws.onclose = this.oncloseCallback;
+      }
+      if (this.onerrorCallback) {
+        ws.onerror = this.onerrorCallback;
+      }
+      if (this.onmessageCallback) {
+        ws.onmessage = this.onmessageCallback;
+      }
+      if (this.onopenCallback) {
+        ws.onopen = this.onopenCallback;
+      }
     }
 
     send(data: string | ArrayBufferLike | ArrayBufferView | Blob) {
@@ -60,6 +64,22 @@ export default function createWebsocketImpl(
         sync.off('websocket close', this.oncloseCallback);
       }
       this.oncloseCallback = (event: CloseEvent) => {
+        if (this.onopenCallback) {
+          sync.off('websocket open', this.onopenCallback);
+        }
+        if (this.oncloseCallback) {
+          sync.off('websocket close', this.oncloseCallback);
+        }
+        if (this.onerrorCallback) {
+          sync.off('websocket error', this.onerrorCallback);
+        }
+        if (this.onmessageCallback) {
+          sync.off('websocket message', this.onmessageCallback);
+        }
+        this.oncloseCallback = null;
+        this.onerrorCallback = null;
+        this.onmessageCallback = null;
+        this.onopenCallback = null;
         this.emit('close');
         callback(event);
       };
@@ -67,7 +87,7 @@ export default function createWebsocketImpl(
     }
 
     get onclose() {
-      return this.oncloseCallback;
+      return this.oncloseCallback!;
     }
 
     set onerror(callback: (event: Event) => any | null) {
@@ -79,7 +99,7 @@ export default function createWebsocketImpl(
     }
 
     get onerror() {
-      return this.onerrorCallback;
+      return this.onerrorCallback!;
     }
 
     set onmessage(callback) {
@@ -89,7 +109,7 @@ export default function createWebsocketImpl(
       this.onmessageCallback = (event: MessageEvent) => {
         const message = JSON.parse(event.data);
         if (message.type) {
-          callback(event);
+          callback!(event);
         }
       };
       sync.on('websocket message', this.onmessageCallback);
@@ -104,7 +124,7 @@ export default function createWebsocketImpl(
         sync.off('websocket open', this.onopenCallback);
       }
       this.onopenCallback = callback;
-      sync.on('websocket open', this.onopenCallback);
+      sync.on('websocket open', this.onopenCallback!);
     }
 
     get onopen() {
