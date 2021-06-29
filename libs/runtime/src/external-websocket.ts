@@ -41,14 +41,18 @@ export default function createWebsocketImpl(
     }
 
     close() {
-      throw new Error('This websocket does not close');
+      sync.close();
     }
 
     send(data: string | ArrayBufferLike | ArrayBufferView | Blob) {
-      if (sync.connection) {
+      if (!sync.connection) {
+        sync.connect(true); // force
+        sync.once('websocket', (websocket) => {
+          websocket.send(data);
+        });
+      } else {
         return sync.connection.send(data);
       }
-      throw new Error('send: the websocket connection is not currently open');
     }
 
     set onclose(callback: (event: CloseEvent) => any | null) {
@@ -122,6 +126,9 @@ export default function createWebsocketImpl(
     }
 
     get readyState(): number {
+      if (sync.connecting) {
+        return WebsocketImpl.CONNECTING;
+      }
       if (sync.connection) {
         return sync.connection.readyState;
       } else {
