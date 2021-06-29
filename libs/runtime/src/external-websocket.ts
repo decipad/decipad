@@ -17,10 +17,10 @@ export default function createWebsocketImpl(
     readonly CONNECTING = WebSocket.CONNECTING;
     readonly OPEN = WebSocket.OPEN;
 
-    private oncloseCallback: ((event: CloseEvent) => any) | null;
-    private onerrorCallback: ((event: Event) => any) | null;
-    private onmessageCallback: ((event: MessageEvent) => any) | null;
-    private onopenCallback: ((event: Event) => any) | null;
+    private oncloseCallback?: (event: CloseEvent) => any;
+    private onerrorCallback?: (event: Event) => any;
+    private onmessageCallback?: (event: MessageEvent) => any;
+    private onopenCallback?: (event: Event) => any;
 
     constructor(_url: string, _protocols: string | string[] | undefined) {
       super();
@@ -30,7 +30,7 @@ export default function createWebsocketImpl(
 
     close() {
       sync.off('websocket', this.onWebSocket);
-      sync.close(true);
+      sync.close();
     }
 
     onWebSocket(ws: WebSocket) {
@@ -76,10 +76,10 @@ export default function createWebsocketImpl(
         if (this.onmessageCallback) {
           sync.off('websocket message', this.onmessageCallback);
         }
-        this.oncloseCallback = null;
-        this.onerrorCallback = null;
-        this.onmessageCallback = null;
-        this.onopenCallback = null;
+        this.oncloseCallback = undefined;
+        this.onerrorCallback = undefined;
+        this.onmessageCallback = undefined;
+        this.onopenCallback = undefined;
         this.emit('close');
         callback(event);
       };
@@ -116,7 +116,7 @@ export default function createWebsocketImpl(
     }
 
     get onmessage() {
-      return this.onmessageCallback;
+      return this.onmessageCallback!;
     }
 
     set onopen(callback) {
@@ -128,7 +128,7 @@ export default function createWebsocketImpl(
     }
 
     get onopen() {
-      return this.onopenCallback;
+      return this.onopenCallback!;
     }
 
     // @ts-expect-error listener definition is complex
