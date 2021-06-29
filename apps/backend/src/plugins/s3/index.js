@@ -1,7 +1,13 @@
 const S3rver = require('s3rver');
 
 let s3rver;
+
+const port = Number((process.env.DECI_S3_ENDPOINT || 'localhost:4568').split(':')[1]);
+if (!port) {
+  throw new Error('no S3 server port defined');
+}
 const options = {
+  port,
   resetOnClose: true,
   directory: '.s3rver_data',
   configureBuckets: [

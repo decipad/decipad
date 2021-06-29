@@ -2,12 +2,9 @@ module.exports = {
   displayName: 'backend',
   testEnvironment: 'jsdom',
   preset: '../../jest.preset.js',
-  testURL: 'http://localhost:3333',
   setupFiles: ['./jest.setup.js'],
   coveragePathIgnorePatterns: ['node_modules', 'src'],
-  maxConcurrency: 1,
-  maxWorkers: 1,
-  testTimeout: 10000,
+  maxWorkers: Number(process.env.JEST_MAX_WORKERS) || undefined,
   bail: true,
   coverageThreshold: {
     global: {

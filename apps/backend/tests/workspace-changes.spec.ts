@@ -147,7 +147,7 @@ test('workspaces changes', () => {
 
   it('allows receiving user to accept invitation for role', async () => {
     const invitesForUrl = invites.map((i) => i.id).join(',');
-    const inviteAcceptLink = `http://localhost:3333/api/invites/${invitesForUrl}/accept`;
+    const inviteAcceptLink = `http://localhost:${process.env.PORT}/api/invites/${invitesForUrl}/accept`;
     const call = callSimpleWithAuth((await auth('test user id 2')).token);
     await call(inviteAcceptLink);
 
@@ -251,16 +251,18 @@ async function subscribe(
             const index = workspaces.findIndex(
               (w2: Workspace) => w2.id === w.id
             );
-            expect(index).toBeGreaterThan(-1);
-            workspaces[index] = Object.assign(workspaces[index], w);
+            if (index >= 0) {
+              workspaces[index] = Object.assign(workspaces[index], w);
+            }
           }
         }
 
         if (changes.removed) {
           for (const id of changes.removed) {
             const index = workspaces.findIndex((w) => id === w.id);
-            expect(index).toBeGreaterThan(-1);
-            workspaces.splice(index, 1);
+            if (index >= 0) {
+              workspaces.splice(index, 1);
+            }
           }
         }
       },

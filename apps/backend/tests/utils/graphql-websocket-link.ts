@@ -4,7 +4,7 @@ import { createClient } from 'graphql-ws';
 
 function createLink(webSocketImpl: typeof WebSocket, keepAlive = 0) {
   const client = createClient({
-    url: 'ws://localhost:3333/graphql',
+    url: `ws://localhost:${process.env.PORT}/graphql`,
     webSocketImpl,
     keepAlive,
   });

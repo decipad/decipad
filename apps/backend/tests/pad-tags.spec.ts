@@ -96,7 +96,7 @@ test('pads', () => {
   beforeAll(async () => {
     const call = callWithAuth((await auth('test user id 2')).token);
     const invitationIds = invitations.map((i) => i.id).join(',');
-    const link = `http://localhost:3333/api/invites/${invitationIds}/accept`;
+    const link = `http://localhost:${process.env.PORT}/api/invites/${invitationIds}/accept`;
     await call(link);
   });
 
