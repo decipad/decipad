@@ -5,6 +5,7 @@ module.exports = {
   setupFiles: ['./jest.setup.js'],
   coveragePathIgnorePatterns: ['node_modules', 'src'],
   maxWorkers: '50%',
+  testTimeout: 10000,
   bail: true,
   coverageThreshold: {
     global: {
