@@ -8,7 +8,7 @@ if (!port) {
 }
 const options = {
   port,
-  resetOnClose: true,
+  resetOnClose: false,
   directory: '.s3rver_data',
   configureBuckets: [
     {
