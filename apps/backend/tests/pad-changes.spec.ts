@@ -231,7 +231,7 @@ test('pad changes', () => {
           throw err;
         },
         complete() {
-          console.error('COMPLETE!');
+          // do nothing
         },
         next({ data }) {
           const changes = data.padsChanged;
