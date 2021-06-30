@@ -14,11 +14,13 @@ dotenv.config({
 const workerId = Number(process.env.JEST_WORKER_ID);
 assert(!!workerId, 'need JEST_WORKER_ID env var to be defined');
 
-process.env.DECI_PORT = process.env.PORT = '' + (3333 + (workerId * 10));
+process.env.DECI_PORT = process.env.PORT = '' + (3333 + workerId * 10);
 process.env.NEXTAUTH_URL = `http://localhost:${process.env.PORT}/api/auth`;
 process.env.ARC_EVENTS_PORT = process.env.DECI_PORT + '1'; // just like Architect does
 process.env.ARC_TABLES_PORT = process.env.DECI_PORT + '2'; // just like Architect does
 process.env.DECI_S3_ENDPOINT = `localhost:${process.env.DECI_PORT + '3'}`;
+
+const verbose = !!process.env.DECI_VERBOSE;
 
 function start(): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -26,7 +28,11 @@ function start(): Promise<void> {
       throw new Error('already started');
     }
 
-    child = spawn('./node_modules/.bin/arc', ['sandbox', '--port', process.env.PORT!], { stdio: 'pipe', env: process.env });
+    child = spawn(
+      './node_modules/.bin/arc',
+      ['sandbox', '--port', process.env.PORT!],
+      { stdio: 'pipe', env: process.env }
+    );
 
     child.once('exit', (code) => {
       started = false;
@@ -55,7 +61,7 @@ function start(): Promise<void> {
           resolve();
         }
       }
-      else {
+      if (verbose || started) {
         const dstr = d.toString();
         let statement = dstr.trim();
         if (statement) {
@@ -63,14 +69,16 @@ function start(): Promise<void> {
             statement += '\n';
           }
           if (
-            !statement.includes('ws/connect') &&
-            !statement.includes('ws/default') &&
-            !statement.includes('ws/disconnect') &&
-            !statement.includes('completed') &&
-            !statement.includes('received event')
+            verbose ||
+            (!statement.includes('ws/connect') &&
+              !statement.includes('ws/default') &&
+              !statement.includes('ws/disconnect') &&
+              !statement.includes('completed') &&
+              !statement.includes('received event') &&
+              !statement.includes('startup scripts ran'))
           ) {
             process.stdout.write(
-              `Sandbox ${process.env.JEST_WORKER_ID}: [${new Date().toISOString()}] ${statement}`
+              `Sandbox ${workerId}: [${new Date().toISOString()}] ${statement}`
             );
           }
         }

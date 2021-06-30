@@ -1,10 +1,9 @@
-module.exports = {
+const config = {
   displayName: 'backend',
   testEnvironment: 'jsdom',
   preset: '../../jest.preset.js',
   setupFiles: ['./jest.setup.js'],
   coveragePathIgnorePatterns: ['node_modules', 'src'],
-  maxWorkers: '50%',
   testTimeout: 10000,
   bail: true,
   coverageThreshold: {
@@ -16,3 +15,10 @@ module.exports = {
     },
   },
 };
+
+if (process.env.JEST_MAX_WORKERS) {
+  config.maxWorkers =
+    Number(process.env.JEST_MAX_WORKERS) || process.env.JEST_MAX_WORKERS;
+}
+
+module.exports = config;
