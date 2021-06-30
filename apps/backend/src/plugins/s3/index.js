@@ -19,7 +19,6 @@ console.log('s3rver storing data in ' + directory);
 const options = {
   port,
   directory,
-  resetOnClose: true,
   configureBuckets: [
     {
       name: 'pads',
