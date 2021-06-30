@@ -9,7 +9,7 @@ const config = {
   bail: true,
   coverageThreshold: {
     global: {
-      branches: 48,
+      branches: 45,
       functions: 73,
       lines: 80,
       statements: 81,

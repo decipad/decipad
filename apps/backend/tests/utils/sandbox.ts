@@ -30,7 +30,13 @@ function start(): Promise<void> {
 
     child = spawn(
       './node_modules/.bin/arc',
-      ['sandbox', '--port', process.env.PORT!],
+      [
+        'sandbox',
+        '--disable-symlinks',
+        '--no-hydrate',
+        '--port',
+        process.env.PORT!,
+      ],
       { stdio: 'pipe', env: process.env }
     );
 

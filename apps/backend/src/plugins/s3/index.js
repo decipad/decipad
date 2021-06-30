@@ -14,6 +14,8 @@ if (workerId) {
   directory = path.join(directory, workerId);
 }
 
+console.log('s3rver storing data in ' + directory);
+
 const options = {
   port,
   directory,
