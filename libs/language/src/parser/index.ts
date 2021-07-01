@@ -1,4 +1,5 @@
 import nearley from 'nearley';
+
 import { n } from '../utils';
 import { compiledGrammar } from '../grammar';
 import { ParserNode } from './types';
@@ -41,10 +42,12 @@ export function parseBlock({
   source,
   id,
 }: Parser.UnparsedBlock): Parser.ParsedBlock {
+  const ensureId = (block: AST.Block) => ({ ...block, id });
+
   if (source.trim() === '') {
     return {
       id,
-      solutions: [n('block')],
+      solutions: [ensureId(n('block'))],
       errors: [],
     };
   } else {
@@ -54,7 +57,7 @@ export function parseBlock({
 
     return {
       id,
-      solutions: parser.solutions,
+      solutions: parser.solutions.map((block) => ensureId(block)),
       errors: [],
     };
   }

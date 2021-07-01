@@ -1,28 +1,31 @@
 import { walk, getIdentifierString, getDefined } from '../utils';
 import { ValueLocation } from './types';
 
+export const stringifyLoc = (loc: ValueLocation) =>
+  `loc key: ${loc.join(', ')}`;
+
 export const getStatement = (
   program: AST.Block[],
-  [blockIdx, stmtIdx]: ValueLocation
+  [blockId, stmtIdx]: ValueLocation
 ): AST.Statement => {
   return getDefined(
-    program[blockIdx]?.args[stmtIdx],
-    `ComputationGraph: Could not find location [${blockIdx}, ${stmtIdx}]`
+    program.find((b) => b.id === blockId)?.args[stmtIdx],
+    `ComputationGraph: Could not find location [${blockId}, ${stmtIdx}]`
   );
 };
 
 export const iterProgram = (
   program: AST.Block[],
-  fn: (stmt: AST.Statement, loc: [number, number]) => void
+  fn: (stmt: AST.Statement, loc: [string, number]) => void
 ) => {
-  program.forEach((block, blockIndex) => {
-    block.args.forEach((statement, statementIndex) => {
-      fn(statement, [blockIndex, statementIndex]);
+  program.forEach(({ id: blockId, args: statements }) => {
+    statements.forEach((statement, statementIndex) => {
+      fn(statement, [blockId, statementIndex]);
     });
   });
 };
 
-export const getSymbol = (stmt: AST.Statement) => {
+export const getDefinedSymbol = (stmt: AST.Statement) => {
   switch (stmt.type) {
     case 'assign':
       return 'var:' + getIdentifierString(stmt.args[0]);
@@ -45,7 +48,10 @@ export const getReferredSymbol = (node: AST.Node) => {
 };
 
 export const parseDefName = (sym: string): ['var' | 'fn', string] => {
-  const [type, rest] = getDefined(sym.match(/^(var|fn):(.*)$/));
+  const [_, type, rest] = getDefined(
+    sym.match(/^(var|fn):(.*)$/),
+    'Expected defname to be in the format var:{name} or fn:{name}'
+  );
 
   return [type as 'var' | 'fn', rest];
 };

@@ -1,29 +1,34 @@
 import { Observable } from 'rxjs';
 import { concatMap } from 'rxjs/operators';
 
-import { ValueLocation, ComputeRequest, ComputeResult } from './types';
-import { ComputationGraph } from './ComputationGraph';
-
-export const makeRequest = (
-  program: Parser.UnparsedBlock[],
-  ...locations: ValueLocation[]
-): ComputeRequest => ({ program, locations });
+import type {
+  ComputeRequest,
+  ComputeResponse,
+  ComputePanic,
+  IdentifiedResult,
+  InBlockResult,
+} from './types';
+import { Computer } from './Computer';
 
 type $Req = Observable<ComputeRequest>;
-type $Res = Observable<ComputeResult[] | Error>;
+type $Res = Observable<ComputeResponse | ComputePanic>;
+
+export type {
+  ComputeRequest,
+  ComputeResponse,
+  ComputePanic,
+  InBlockResult,
+  IdentifiedResult,
+};
 
 export const makeComputer =
   () =>
   ($requests: $Req): $Res => {
-    const graph = new ComputationGraph();
+    const computer = new Computer();
 
     return $requests.pipe(
-      concatMap(async (request) => {
-        try {
-          return await graph.compute(request);
-        } catch (error) {
-          return error;
-        }
+      concatMap(async ({ program, blockIds }) => {
+        return await computer.compute(program, blockIds);
       })
     );
   };

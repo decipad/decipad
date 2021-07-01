@@ -1,4 +1,4 @@
-import { InferError, Type } from '../type';
+import { Type } from '../type';
 
 export interface IdentifiedBlock {
   type: 'identified-block';
@@ -14,11 +14,11 @@ export interface IdentifiedError {
   error: Error;
 }
 
-export type ValueLocation = [blockIdx: number, statementIdx: number];
+export type ValueLocation = [blockId: string, statementIdx: number];
 
 export interface ComputeRequest {
   program: Parser.UnparsedBlock[];
-  locations: ValueLocation[];
+  blockIds: string[];
 }
 
 export interface ParsedComputeRequest {
@@ -26,21 +26,26 @@ export interface ParsedComputeRequest {
   locations: ValueLocation[];
 }
 
-export interface ComputeResult {
-  type: 'compute-result';
-  location: ValueLocation;
-  value: any | null; // TODO Interpreter.Result is not exportable
-  valueType: Type;
-}
-
-export interface ComputeError {
-  type: 'compute-error';
-  message: string;
-  location: ValueLocation;
-  typeErrorCause?: InferError;
-}
-
+// User facing
 export interface ComputePanic {
   type: 'compute-panic';
   message?: string;
+}
+
+export interface ComputeResponse {
+  type: 'compute-response';
+  updates: IdentifiedResult[];
+}
+
+export interface IdentifiedResult {
+  blockId: string;
+  isSyntaxError: boolean;
+  results: InBlockResult[];
+}
+
+export interface InBlockResult {
+  blockId: string;
+  statementIndex: number;
+  value: any | null; // TODO Interpreter.Result is not exportable
+  valueType: Type;
 }

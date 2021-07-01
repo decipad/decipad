@@ -1,16 +1,23 @@
+import { IComputationRealm } from './ComputationRealm';
 import { ValueLocation } from './types';
-import { iterProgram, findSymbolsUsed, getSymbol, getStatement } from './utils';
+import {
+  iterProgram,
+  findSymbolsUsed,
+  getDefinedSymbol,
+  getStatement,
+  stringifyLoc,
+} from './utils';
 
 export function getTargetDependencies(
   program: AST.Block[],
-  targets: [number, number][]
+  targets: ValueLocation[]
 ) {
   const foundDependencies = [...targets];
 
   // Map defined names (var:A, fn:dothing) to where they're defined
   const definitionIndex = new Map<string, ValueLocation>();
   iterProgram(program, (stmt, loc) => {
-    const definedSymbol = getSymbol(stmt);
+    const definedSymbol = getDefinedSymbol(stmt);
 
     if (definedSymbol != null) {
       definitionIndex.set(definedSymbol, loc);
@@ -19,15 +26,10 @@ export function getTargetDependencies(
 
   function findDefinitionStatement(defName: string) {
     const loc = definitionIndex.get(defName);
+    // Don't go to the same place twice
+    definitionIndex.delete(defName);
 
-    if (loc != null) {
-      // We don't go to the same place twice
-      definitionIndex.delete(defName);
-
-      return loc;
-    } else {
-      return null;
-    }
+    return loc;
   }
 
   // Recursively find dependencies of a single target
@@ -52,3 +54,43 @@ export function getTargetDependencies(
 
   return foundDependencies;
 }
+
+const blockIdsToLocations = (
+  blocks: AST.Block[],
+  blockIds: string[]
+): ValueLocation[] =>
+  blocks.flatMap((block) =>
+    blockIds.includes(block.id)
+      ? block.args.map(
+          (_stmt, statementI) => [block.id, statementI] as ValueLocation
+        )
+      : []
+  );
+
+export const getEvaluationPlan = (
+  program: AST.Block[],
+  subscriptions: string[],
+  realm: IComputationRealm
+) => {
+  const requestedBlocks = new Set(subscriptions);
+  const subbedLocations = blockIdsToLocations(program, subscriptions);
+  const necessaryLocs = new Set(
+    getTargetDependencies(program, subbedLocations).map(stringifyLoc)
+  );
+
+  const plan: [wasRequested: boolean, loc: ValueLocation][] = [];
+
+  // Ensure the evaluation is ordered by statement
+  iterProgram(program, (stmt, loc) => {
+    const wasRequested = requestedBlocks.has(loc[0]);
+    const definedHere = getDefinedSymbol(stmt);
+    if (
+      necessaryLocs.has(stringifyLoc(loc)) ||
+      (definedHere != null && !realm.has(definedHere))
+    ) {
+      plan.push([wasRequested, loc]);
+    }
+  });
+
+  return plan;
+};
