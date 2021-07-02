@@ -5,7 +5,6 @@ import { withAuth } from './utils/call-simple';
 import auth from './utils/auth';
 import Automerge from 'automerge';
 import { encode } from '../lib/resource';
-import { timeout } from './utils/timeout';
 
 test('sync docs', () => {
   let call: ReturnType<typeof withAuth>;
@@ -23,8 +22,8 @@ test('sync docs', () => {
     call = withAuth((await auth()).token);
   });
 
-  it('PUT /api/syncdoc/:id', () => {
-    return call(`/api/syncdoc/${encode('/pads/padid')}`, {
+  it('PUT /api/syncdoc/:id', async () => {
+    await call(`/api/syncdoc/${encode('/pads/padid')}`, {
       method: 'PUT',
       body: Automerge.save(doc),
       headers: {
@@ -33,7 +32,7 @@ test('sync docs', () => {
     });
   });
 
-  it('waits a bit', () => timeout(1000));
+  // it('waits a bit', () => timeout(1000));
 
   it('GET /api/syncdoc/:id', async () => {
     const doc = await (
@@ -49,7 +48,7 @@ test('sync docs', () => {
       doc.value.name = 'pad name was changed';
     });
 
-    return call(`/api/syncdoc/${encode('/pads/padid')}`, {
+    await call(`/api/syncdoc/${encode('/pads/padid')}`, {
       method: 'PUT',
       body: Automerge.save(doc),
       headers: {
@@ -58,7 +57,7 @@ test('sync docs', () => {
     });
   });
 
-  it('waits a bit', () => timeout(1000));
+  // it('waits a bit', () => timeout(1000));
 
   it('GET /api/syncdoc/:id 2', async () => {
     const doc = await (
@@ -82,7 +81,7 @@ test('sync docs', () => {
       doc.value.name = 'pad name was changed again';
     });
 
-    return call(`/api/syncdoc/${encode('/pads/padid')}/changes`, {
+    await call(`/api/syncdoc/${encode('/pads/padid')}/changes`, {
       method: 'PUT',
       body: JSON.stringify(Automerge.getChanges(before, doc)),
       headers: {
@@ -91,7 +90,7 @@ test('sync docs', () => {
     });
   });
 
-  it('waits a bit', () => timeout(1000));
+  // it('waits a bit', () => timeout(1000));
 
   it('GET /api/syncdoc/:id', async () => {
     const doc = await (
