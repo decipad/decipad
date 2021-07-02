@@ -157,7 +157,7 @@ test('workspaces changes', () => {
         name: 'Workspace 2 renamed',
       });
     }, 40000);
-  }, 41000);
+  }, 50000);
 
   it('notifies other user when you update a workspace', async () => {
     const client = withAuth(await auth());
@@ -178,7 +178,7 @@ test('workspaces changes', () => {
         name: 'Workspace 2 renamed again',
       });
     }, 40000);
-  }, 41000);
+  }, 50000);
 
   it('notifies other user when access is revoked', async () => {
     const client = withAuth(await auth());
@@ -202,7 +202,7 @@ test('workspaces changes', () => {
 async function createClient(userId: string) {
   const { token } = await auth(userId);
   const websocket = createDeciWebsocket(token);
-  const link = createWebsocketLink(websocket, 120000);
+  const link = createWebsocketLink(websocket, 240000);
   return withAuth({ token, link });
 }
 

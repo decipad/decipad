@@ -2,6 +2,7 @@
 
 import path from 'path';
 import sandbox from './sandbox';
+import { timeout } from './timeout';
 
 function testWithSandbox(description: string, fn: () => void) {
   return describe(description, () => {
@@ -14,10 +15,12 @@ function testWithSandbox(description: string, fn: () => void) {
 
     beforeAll(async () => {
       await sandbox.start();
+      await timeout(2000);
     }, 20000);
 
     afterAll(async () => {
       await sandbox.stop(undefined);
+      await timeout(2000);
     });
 
     afterAll(() => {

@@ -34,6 +34,7 @@ function start(): Promise<void> {
         'sandbox',
         '--disable-symlinks',
         '--no-hydrate',
+        '--confirm',
         '--port',
         process.env.PORT!,
       ],

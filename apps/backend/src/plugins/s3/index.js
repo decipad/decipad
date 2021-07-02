@@ -1,5 +1,6 @@
 const S3rver = require('s3rver');
 const path = require('path');
+const { nanoid } = require('nanoid');
 
 let s3rver;
 
@@ -9,9 +10,9 @@ if (!port) {
 }
 
 let directory = '.s3rver_data';
-const workerId = process.env.JEST_WORKER_ID;
-if (workerId) {
-  directory = path.join(directory, workerId);
+const inTesting = !!process.env.JEST_WORKER_ID;
+if (inTesting) {
+  directory = path.join(directory, nanoid());
 }
 
 console.log('s3rver storing data in ' + directory);
@@ -34,7 +35,11 @@ function package({ arc, cloudformation, stage='staging', inventory, createFuncti
 
 function start({ arc, inventory, invokeFunction, services }, callback) {
   s3rver = new S3rver(options);
-  s3rver.run(callback);
+  s3rver.run((err) => {
+    setTimeout(() => {
+      callback(err);
+    }, 2000);
+  });
 }
 
 function end({ arc, inventory, services }, callback) {
