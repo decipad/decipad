@@ -1,4 +1,4 @@
-import assert from 'assert';
+import { fail } from 'assert';
 
 export function s3() {
   return {
@@ -62,7 +62,7 @@ function env(
     if (defaultValue !== undefined) {
       value = defaultValue;
     } else {
-      assert.fail(`${name} env var must be defined`);
+      fail(`${name} env var must be defined`);
     }
   }
   return value;
