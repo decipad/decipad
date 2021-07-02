@@ -55,7 +55,7 @@ test('sync docs', () => {
     });
   });
 
-  it('GET /api/syncdoc/:id', async () => {
+  it('GET /api/syncdoc/:id 2', async () => {
     const doc = await (
       await call(`/api/syncdoc/${encode('/pads/padid')}`)
     ).text();
