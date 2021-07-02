@@ -7,14 +7,14 @@ const config = {
   testTimeout: 10000,
   maxWorkers: 2,
   bail: true,
-  coverageThreshold: {
-    global: {
-      branches: 45,
-      functions: 73,
-      lines: 80,
-      statements: 81,
-    },
-  },
+  // coverageThreshold: {
+  //   global: {
+  //     branches: 45,
+  //     functions: 73,
+  //     lines: 80,
+  //     statements: 81,
+  //   },
+  // },
 };
 
 if (process.env.JEST_MAX_WORKERS) {
