@@ -12,7 +12,6 @@ type SendEmailParams = {
 const serviceOptions = {
   ...sesConfig,
   apiVersion: '2019-09-27',
-  region: 'eu-west-2',
 };
 
 const service = new SESV2(serviceOptions);

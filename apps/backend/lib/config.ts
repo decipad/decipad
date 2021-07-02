@@ -47,6 +47,7 @@ export function email() {
     ses: {
       accessKeyId: env('DECI_SES_ACCESS_KEY_ID'),
       secretAccessKey: env('DECI_SES_SECRET_ACCESS_KEY'),
+      region: env('AWS_REGION', 'eu-west-2'),
     },
     senderEmailAddress: env('DECI_FROM_EMAIL_ADDRESS'),
   };
