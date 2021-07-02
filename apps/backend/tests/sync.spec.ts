@@ -32,8 +32,6 @@ test('sync docs', () => {
     });
   });
 
-  // it('waits a bit', () => timeout(1000));
-
   it('GET /api/syncdoc/:id', async () => {
     const doc = await (
       await call(`/api/syncdoc/${encode('/pads/padid')}`)
@@ -56,8 +54,6 @@ test('sync docs', () => {
       },
     });
   });
-
-  // it('waits a bit', () => timeout(1000));
 
   it('GET /api/syncdoc/:id 2', async () => {
     const doc = await (
@@ -89,8 +85,6 @@ test('sync docs', () => {
       },
     });
   });
-
-  // it('waits a bit', () => timeout(1000));
 
   it('GET /api/syncdoc/:id', async () => {
     const doc = await (
