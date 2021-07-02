@@ -26,7 +26,6 @@ const options = {
     }
   ],
   silent: true,
-  resetOnClose: true,
 };
 
 function package({ arc, cloudformation, stage='staging', inventory, createFunction }) {
@@ -39,7 +38,7 @@ function start({ arc, inventory, invokeFunction, services }, callback) {
   s3rver.run((err) => {
     setTimeout(() => {
       callback(err);
-    }, 2000);
+    }, 4000);
   });
 }
 
