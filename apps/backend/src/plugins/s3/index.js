@@ -26,6 +26,7 @@ const options = {
     }
   ],
   silent: true,
+  resetOnClose: true,
 };
 
 function package({ arc, cloudformation, stage='staging', inventory, createFunction }) {
