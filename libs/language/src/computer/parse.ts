@@ -32,13 +32,33 @@ const wrappedParse = ({ id, source }: Parser.UnparsedBlock): ParseRet => {
 };
 
 export const updateParse = (
-  program: Parser.UnparsedBlock[],
-  cached?: ParseRet[]
-): ParseRet[] => {
-  const getCachedAST = (block: Parser.UnparsedBlock) =>
-    cached?.find(
-      (prev) => prev.id === block.id && prev.source === block.source
-    );
+  unparsedProgram: Parser.UnparsedBlock[],
+  previousBlocks: Map<string, ParseRet>
+) => {
+  const toEvict: string[] = [];
+  const newProgram = unparsedProgram.map((unparsedBlock) => {
+    const previouslyParsed = previousBlocks.get(unparsedBlock.id);
 
-  return program.map((block) => getCachedAST(block) ?? wrappedParse(block));
+    if (previouslyParsed == null) {
+      // Totally new
+      return wrappedParse(unparsedBlock);
+    } else if (previouslyParsed.source === unparsedBlock.source) {
+      // Unchanged block
+      return previouslyParsed;
+    } else {
+      // Block source changed
+      const parsed = wrappedParse(unparsedBlock);
+      toEvict.push(unparsedBlock.id);
+      return parsed;
+    }
+  });
+
+  // Find blocks which were totally deleted
+  for (const prevBlockId of previousBlocks.keys()) {
+    if (!newProgram.some((b) => b.id === prevBlockId)) {
+      toEvict.push(prevBlockId);
+    }
+  }
+
+  return [toEvict, newProgram] as const;
 };

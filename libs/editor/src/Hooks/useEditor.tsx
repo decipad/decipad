@@ -1,13 +1,5 @@
-import { Subject, Observable, Subscription, of } from 'rxjs';
-import {
-  distinctUntilChanged,
-  delay,
-  throttleTime,
-  concatMap,
-  map,
-  raceWith,
-  switchMap,
-} from 'rxjs/operators';
+import { Subject, Subscription, of, combineLatest } from 'rxjs';
+import { delay, switchMap } from 'rxjs/operators';
 import { produce } from 'immer';
 import { isCollapsed } from '@udecode/slate-plugins';
 import React, { useCallback, useContext, useEffect, useState } from 'react';
@@ -16,7 +8,13 @@ import { Node, Editor, Range, Text } from 'slate';
 import { ReactEditor } from 'slate-react';
 import { dequal } from 'dequal';
 import { PadEditor } from '@decipad/runtime';
-import { ResultsContextValue } from '@decipad/ui';
+import { makeResultsContextValue, ResultsContextValue } from '@decipad/ui';
+import {
+  ComputePanic,
+  ComputeRequest,
+  ComputeResponse,
+  makeComputer,
+} from '@decipad/language';
 import { RuntimeContext } from '../Contexts/Runtime';
 
 interface IUseRuntimeEditor {
@@ -48,6 +46,50 @@ export function offsetToLineNumber(codeText: string, offset: number) {
   return foundLine;
 }
 
+type CursorPos = [string, number];
+
+function getCursorPos(editor: Editor): CursorPos | null {
+  const { selection } = editor;
+
+  if (selection && isCollapsed(selection)) {
+    const cursor = Range.start(selection);
+
+    const [parentNode] = Editor.parent(editor, cursor) as any;
+    const [node] = Editor.node(editor, cursor);
+
+    const isCodeBlock = parentNode.type === 'code_block';
+
+    if (isCodeBlock && Text.isText(node)) {
+      const foundLine = offsetToLineNumber(node.text, cursor.offset);
+
+      return [parentNode.id, foundLine];
+    }
+  }
+
+  return null;
+}
+
+// Figure out if the compute response is an error (IE it needs to be shown to the user instantly)
+const isError = (
+  response: ComputeResponse | ComputePanic,
+  currentBlockId?: string | null
+) => {
+  if (response.type === 'compute-panic') return true;
+
+  const updateUnderCursor = response.updates.find(
+    (upd) => upd.blockId === currentBlockId
+  );
+
+  if (updateUnderCursor == null) return false;
+
+  return (
+    updateUnderCursor.isSyntaxError ||
+    updateUnderCursor.results.some(
+      ({ valueType }) => valueType.errorCause != null
+    )
+  );
+};
+
 // Will be removed if we start using our own state management
 function ghostApply(editor: ReactEditor, applier: () => void) {
   Editor.withoutNormalizing(editor, () => {
@@ -59,22 +101,16 @@ function ghostApply(editor: ReactEditor, applier: () => void) {
   });
 }
 
-interface Evaluation {
-  // Used as a deduplicate key in distinctUntilChanged
-  sourceText?: string;
-  blockId: string | null;
-  foundLine?: number;
-  result?: any; // ComputationResult is defined globally, so we can't import it
-}
-
 export const useEditor = ({ padId, editor, setValue }: IUseRuntimeEditor) => {
   const { runtime } = useContext(RuntimeContext);
   const [padEditor, setPadEditor] = useState<PadEditor | null>(null);
-  const [results, setResults] = useState<ResultsContextValue>({});
+  const [results, setResults] = useState<ResultsContextValue>(
+    makeResultsContextValue
+  );
 
-  const [evaluationRequests] = useState(() => new Subject<Evaluation>());
+  const [evaluationRequests] = useState(() => new Subject<ComputeRequest>());
 
-  // Create a padEditor and stop it
+  // Create a padEditor
   useEffect(() => {
     const padEditor = runtime?.startPadEditor(padId) ?? null;
     setPadEditor(padEditor);
@@ -104,133 +140,89 @@ export const useEditor = ({ padId, editor, setValue }: IUseRuntimeEditor) => {
     return () => sub?.unsubscribe();
   }, [editor, padEditor, setValue]);
 
+  // Get some computation results based on evaluation requests
   useEffect(() => {
     if (padEditor == null || editor == null) return;
 
-    let cancelled = false;
+    const computeResults = evaluationRequests.pipe(
+      // Debounce to give React an easier time
+      // throttleTime(100),
+      makeComputer()
+    );
 
-    const cursorChangeObservable: Observable<string | null> =
-      evaluationRequests.pipe(
-        map(({ blockId }: Evaluation) => blockId),
-        distinctUntilChanged()
-      );
-
-    // Subject that notifies others when the cursor moves from a block to another
-    const cursorChangeSubject = new Subject<string | null>();
-    cursorChangeObservable.subscribe(cursorChangeSubject);
-
-    const changesObservable: Observable<Evaluation> = evaluationRequests.pipe(
-      // Deduplicate requests -- moving the cursor is another onChange event
-      distinctUntilChanged(dequal),
-      // Release the event loop
-      throttleTime(400, undefined, { leading: false, trailing: true }),
-      // Each request gets evaluated. concatMap is used, in order to prevent
-      // parallel computation
-      concatMap(async (request: Evaluation) => {
-        if (
-          request.blockId != null &&
-          request.foundLine != null &&
-          !cancelled
-        ) {
-          const result = await padEditor.resultAt(
-            request.blockId,
-            request.foundLine
-          );
-
-          return { ...request, result };
-        } else {
-          return request;
-        }
-      }),
+    const debouncedResults = combineLatest([
+      computeResults,
+      evaluationRequests,
+    ]).pipe(
       // When the result is an error, delay it for a tiny bit.
       // And when the cursor moved to a new block, evaluate the previous instantly
-      switchMap((request: Evaluation) => {
-        const isError =
-          request.result?.errors.length > 0 ||
-          request.result?.type?.errorCause != null;
-
-        if (isError) {
-          return of(null).pipe(
-            delay(2000),
-            raceWith(cursorChangeSubject),
-            map(() => request)
-          );
+      switchMap(([response, { cursorPos }]) => {
+        const blockId = cursorPos?.[0];
+        if (isError(response, blockId)) {
+          return of([response, cursorPos] as const).pipe(delay(2000));
         } else {
-          return of(request);
+          return of([response, cursorPos] as const);
         }
       })
     );
 
-    const sub = changesObservable.subscribe(
-      ({ blockId, result: newResult }: Evaluation) => {
-        try {
-          if (cancelled || !newResult || !blockId) return;
-
-          for (const error of newResult.errors ?? []) {
-            console.error(error);
-          }
-
-          setResults(
-            produce((results) => {
-              const currentResult = results[blockId];
-
-              if (!dequal(currentResult, newResult)) {
-                results[blockId] = newResult;
-              }
-            })
-          );
-        } catch (err) {
-          console.error(err);
-        }
-      }
-    );
-
-    return () => {
-      cancelled = true;
-      sub.unsubscribe();
-      cursorChangeSubject.unsubscribe();
-    };
-  }, [evaluationRequests, editor, padEditor, runtime]);
-
-  const onChangeLanguage = useCallback(() => {
-    if (editor == null || padEditor == null) {
-      return;
-    }
-
-    const ops = editor.operations;
-    if (ops && ops.length && padEditor) {
-      padEditor.sendSlateOperations(ops);
-    }
-
-    const { selection } = editor;
-
-    if (selection && isCollapsed(selection)) {
-      const cursor = Range.start(selection);
-
-      const [parentNode] = Editor.parent(editor, cursor) as any;
-
-      const isCodeBlock = parentNode.type === 'code_block';
-
-      if (isCodeBlock) {
-        const [node] = Editor.node(editor, cursor);
-
-        if (!Text.isText(node)) {
+    const sub = debouncedResults.subscribe(([res, cursor]) => {
+      try {
+        if (res.type === 'compute-panic') {
+          alert('Something has gone horribly wrong. ' + res.message ?? '');
           return;
         }
 
-        const foundLine = offsetToLineNumber(node.text, cursor.offset);
+        setResults(
+          produce((ctx) => {
+            ctx.cursor = cursor ?? null;
 
-        evaluationRequests.next({
-          sourceText: node.text,
-          blockId: parentNode.id as string,
-          foundLine,
-        });
-      } else {
-        // We want to know the cursor left any block
-        evaluationRequests.next({ blockId: null });
+            for (const update of res.updates) {
+              const { blockId } = update;
+
+              if (!dequal(ctx.blockResults[blockId], update)) {
+                ctx.blockResults[blockId] = update;
+              }
+            }
+          })
+        );
+      } catch (err) {
+        console.error(err);
       }
-    }
-  }, [editor, padEditor, evaluationRequests]);
+    });
+
+    return () => {
+      sub.unsubscribe();
+    };
+  }, [evaluationRequests, editor, padEditor, runtime]);
+
+  const onChangeLanguage = useCallback(
+    ([value]: Node[]) => {
+      if (editor == null || padEditor == null) {
+        return;
+      }
+
+      const ops = editor.operations;
+      if (ops && ops.length && padEditor) {
+        padEditor.sendSlateOperations(ops);
+      }
+
+      const codeBlocks = (value.children as any[]).filter(
+        (c) => c.type === 'code_block'
+      );
+
+      evaluationRequests.next({
+        cursorPos: getCursorPos(editor),
+        // Subscribe to results in all blocks
+        subscriptions: codeBlocks.map((b) => b.id),
+        program: codeBlocks.map((block) => ({
+          id: block.id,
+          source: block.children[0].text,
+        })),
+      });
+    },
+    [editor, padEditor, evaluationRequests]
+  );
 
   return { onChangeLanguage, results };
 };

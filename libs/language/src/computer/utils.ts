@@ -1,4 +1,5 @@
 import { walk, getIdentifierString, getDefined } from '../utils';
+import { ParseRet } from './parse';
 import { ValueLocation } from './types';
 
 export const stringifyLoc = (loc: ValueLocation) =>
@@ -34,6 +35,21 @@ export const getDefinedSymbol = (stmt: AST.Statement) => {
     default:
       return null;
   }
+};
+
+export const getGoodBlocks = (parsed: ParseRet[]) =>
+  parsed.flatMap((b) => {
+    if (b.type === 'identified-block') return [b.block];
+    else return [];
+  });
+
+export const getDefinedSymbolAt = (
+  program: AST.Block[],
+  loc: ValueLocation
+) => {
+  const stmt = getStatement(program, loc);
+
+  return stmt != null ? getDefinedSymbol(stmt) : null;
 };
 
 export const getReferredSymbol = (node: AST.Node) => {

@@ -27,8 +27,6 @@ export const makeComputer =
     const computer = new Computer();
 
     return $requests.pipe(
-      concatMap(async ({ program, blockIds }) => {
-        return await computer.compute(program, blockIds);
-      })
+      concatMap(async (req) => await computer.compute(req))
     );
   };

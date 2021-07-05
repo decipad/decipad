@@ -11,7 +11,7 @@ it('checks if something is in the cache', () => {
   expect(realm.has('var:A')).toEqual(false);
   expect(realm.has('fn:A')).toEqual(true);
 
-  realm.interpreterRealm.stack.set('A', null as any);
+  realm.inferContext.stack.set('A', null as any);
 
   expect(realm.has('var:A')).toEqual(true);
   expect(realm.has('fn:A')).toEqual(true);

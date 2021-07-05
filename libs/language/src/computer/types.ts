@@ -18,7 +18,8 @@ export type ValueLocation = [blockId: string, statementIdx: number];
 
 export interface ComputeRequest {
   program: Parser.UnparsedBlock[];
-  blockIds: string[];
+  subscriptions?: string[];
+  cursorPos?: ValueLocation | null;
 }
 
 export interface ParsedComputeRequest {
@@ -35,6 +36,7 @@ export interface ComputePanic {
 export interface ComputeResponse {
   type: 'compute-response';
   updates: IdentifiedResult[];
+  cursorLocation: ValueLocation | null;
 }
 
 export interface IdentifiedResult {

@@ -1,19 +1,21 @@
 import { TestComputationRealm } from './ComputationRealm';
-import { getEvaluationPlan, getTargetDependencies } from './dependencies';
+import {
+  getDependents,
+  getEvaluationPlan,
+  getDependencies,
+} from './dependencies';
 import { program, deeperProgram } from './testutils';
 
 it('finds necessary pre-requisites for computing a key', () => {
-  expect(getTargetDependencies(program, [['block-0', 0]])).toEqual([
-    ['block-0', 0],
-  ]);
+  expect(getDependencies(program, [['block-0', 0]])).toEqual([['block-0', 0]]);
 
-  expect(getTargetDependencies(program, [['block-1', 1]])).toEqual([
+  expect(getDependencies(program, [['block-1', 1]])).toEqual([
     ['block-1', 1],
     ['block-0', 0],
   ]);
 
   expect(
-    getTargetDependencies(program, [
+    getDependencies(program, [
       ['block-1', 1],
       ['block-0', 1],
     ])
@@ -24,7 +26,7 @@ it('finds necessary pre-requisites for computing a key', () => {
   ]);
 
   expect(
-    getTargetDependencies(program, [
+    getDependencies(program, [
       ['block-1', 1],
       ['block-1', 2],
     ])
@@ -35,19 +37,72 @@ it('finds necessary pre-requisites for computing a key', () => {
     ['block-1', 0],
   ]);
 
-  expect(getTargetDependencies(deeperProgram, [['block-2', 1]])).toEqual([
+  expect(getDependencies(deeperProgram, [['block-2', 1]])).toEqual([
     ['block-2', 1],
     ['block-2', 0],
     ['block-1', 0],
   ]);
 });
 
+it('finds a basic evaluation plan', () => {
+  expect(
+    getEvaluationPlan(program, ['block-0'], new TestComputationRealm([], []))
+  ).toEqual([
+    ['block-0', 0],
+    ['block-0', 1],
+  ]);
+});
+
+it('finds a basic evaluation plan while ignoring cached bits', () => {
+  expect(
+    getEvaluationPlan(
+      program,
+      ['block-0'],
+      new TestComputationRealm(
+        ['var:Unused', 'var:A'],
+        [
+          ['block-0', 0],
+          ['block-0', 1],
+        ]
+      )
+    )
+  ).toEqual([]);
+});
+
 it('finds an evaluation plan', () => {
   expect(
-    getEvaluationPlan(deeperProgram, ['block-2'], new TestComputationRealm())
+    getEvaluationPlan(
+      deeperProgram,
+      ['block-2'],
+      new TestComputationRealm([], [])
+    )
   ).toEqual([
-    [false, ['block-1', 0]],
-    [true, ['block-2', 0]],
-    [true, ['block-2', 1]],
+    ['block-1', 0],
+    ['block-2', 0],
+    ['block-2', 1],
   ]);
+});
+
+it('skips cached stuff', () => {
+  expect(
+    getEvaluationPlan(
+      program,
+      ['block-0'],
+      new TestComputationRealm(['var:Unused'], [['block-0', 1]])
+    )
+  ).toEqual([['block-0', 0]]);
+});
+
+describe('getDependents', () => {
+  it('finds dependents of a set of blocks', () => {
+    expect(getDependents(deeperProgram, ['block-0'])).toEqual([
+      ['block-1', 1],
+      ['block-1', 2],
+    ]);
+
+    expect(getDependents(deeperProgram, ['block-1'])).toEqual([
+      ['block-2', 0],
+      ['block-2', 1],
+    ]);
+  });
 });

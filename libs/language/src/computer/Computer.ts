@@ -6,22 +6,13 @@ import {
   ComputeResponse,
   IdentifiedResult,
   InBlockResult,
+  IdentifiedBlock,
+  ComputeRequest,
 } from './types';
-import { updateParse, ParseRet } from './parse';
+import { ParseRet, updateParse } from './parse';
 import { IComputationRealm, ComputationRealm } from './ComputationRealm';
 import { getEvaluationPlan } from './dependencies';
-import { getDefinedSymbol, getStatement } from './utils';
-
-const evictCache = (
-  program: AST.Block[],
-  location: ValueLocation,
-  realm: IComputationRealm
-) => {
-  const definition = getDefinedSymbol(getStatement(program, location));
-  if (definition != null) {
-    realm.delete(definition);
-  }
-};
+import { getGoodBlocks, getStatement } from './utils';
 
 const computeStatement = async (
   program: AST.Block[],
@@ -30,25 +21,19 @@ const computeStatement = async (
 ): Promise<InBlockResult> => {
   const [blockId, statementIndex] = location;
   const statement = getStatement(program, location);
-  const type = await inferStatement(realm.inferContext, statement);
+  const valueType = await inferStatement(realm.inferContext, statement);
 
-  if (type.errorCause != null && !type.functionness) {
-    return {
-      blockId,
-      statementIndex,
-      value: null,
-      valueType: type,
-    };
+  let value = null;
+
+  if (!(valueType.errorCause != null && !valueType.functionness)) {
+    const evaluated = await evaluateStatement(
+      realm.interpreterRealm,
+      statement
+    );
+    value = evaluated.getData();
   }
 
-  const value = await evaluateStatement(realm.interpreterRealm, statement);
-
-  return {
-    blockId,
-    statementIndex,
-    value: value.getData(),
-    valueType: type,
-  };
+  return { blockId, statementIndex, value, valueType };
 };
 
 /*
@@ -66,30 +51,25 @@ export const computeProgram = async (
   const results: IdentifiedResult[] = [];
   const addResult = (result: InBlockResult) => {
     const { blockId } = result;
-    const identifiedResult = results.find((r) => r.blockId === result.blockId);
+    let identifiedResult = results.find((r) => r.blockId === result.blockId);
 
     if (identifiedResult == null) {
-      results.push({
+      identifiedResult = {
         blockId,
         isSyntaxError: false,
         results: [],
-      });
-      addResult(result);
-    } else {
-      identifiedResult.results.push(result);
+      };
+      results.push(identifiedResult);
     }
+
+    identifiedResult.results.push(result);
   };
 
-  for (const [_, location] of evalPlan) {
-    evictCache(program, location, realm);
-  }
-
-  for (const [wasRequested, location] of evalPlan) {
+  for (const location of evalPlan) {
     const result = await computeStatement(program, location, realm);
+    realm.addLocToCache(location, result);
 
-    if (wasRequested) {
-      addResult(result);
-    }
+    addResult(result);
   }
 
   return results;
@@ -100,20 +80,35 @@ export class Computer {
   private computationRealm: ComputationRealm;
 
   constructor() {
+    this.reset();
+  }
+
+  reset() {
     this.previouslyParsed = [];
     this.computationRealm = new ComputationRealm();
   }
 
-  async compute(
-    program: Parser.UnparsedBlock[],
-    subscriptions: string[] = program.map((b) => b.id)
-  ): Promise<ComputeResponse | ComputePanic> {
+  private ingestNewBlocks(unparsedProgram: Parser.UnparsedBlock[]) {
+    const previousBlocks = new Map(
+      this.previouslyParsed.map((block) => [block.id, block])
+    );
+
+    const [toEvict, newProgram] = updateParse(unparsedProgram, previousBlocks);
+
+    this.computationRealm.evictBlockCache(this.previouslyParsed, toEvict);
+
+    this.previouslyParsed = newProgram;
+    return newProgram;
+  }
+
+  async compute({
+    program,
+    subscriptions,
+    cursorPos,
+  }: ComputeRequest): Promise<ComputeResponse | ComputePanic> {
+    /* istanbul ignore catch */
     try {
-      const blocks = updateParse(program, this.previouslyParsed);
-      const goodBlocks = blocks.flatMap((b) => {
-        if (b.type === 'identified-block') return [b.block];
-        else return [];
-      });
+      const blocks = this.ingestNewBlocks(program);
 
       const updates: IdentifiedResult[] = [];
 
@@ -127,24 +122,51 @@ export class Computer {
         }
       }
 
-      updates.push(
-        ...(await computeProgram(
-          goodBlocks,
-          subscriptions,
-          this.computationRealm
-        ))
-      );
+      const goodBlocks = getGoodBlocks(blocks);
 
-      return { type: 'compute-response', updates };
+      for (const upd of await computeProgram(
+        goodBlocks,
+        subscriptions ?? goodBlocks.map((b) => b.id),
+        this.computationRealm
+      )) {
+        updates.push(upd);
+      }
+
+      return {
+        type: 'compute-response',
+        updates,
+        cursorLocation: this.cursorPosToValueLocation(cursorPos),
+      };
     } catch (error) {
       console.error(error);
-
-      // Reset everything
-      Computer.constructor.call(this);
+      this.reset();
       return {
         type: 'compute-panic',
         message: error.message,
       };
     }
+  }
+
+  // Take a cursor position in "editor space" and turn it into "language space"
+  cursorPosToValueLocation(
+    cursorPos?: ValueLocation | null
+  ): ValueLocation | null {
+    if (cursorPos == null) return null;
+
+    const [blockId, lineNumber] = cursorPos;
+
+    const block = (
+      this.previouslyParsed.find(
+        (block) => block.id === blockId
+      ) as IdentifiedBlock
+    )?.block;
+
+    if (block == null) return null;
+
+    const statementIndex = block.args.findIndex(
+      ({ start, end }) => start?.line >= lineNumber && end?.line <= lineNumber
+    );
+
+    return statementIndex != -1 ? [blockId, statementIndex] : null;
   }
 }

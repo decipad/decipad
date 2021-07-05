@@ -8,11 +8,12 @@ import {
   stringifyLoc,
 } from './utils';
 
-export function getTargetDependencies(
+export function getDependencies(
   program: AST.Block[],
-  targets: ValueLocation[]
+  targets: ValueLocation[],
+  cache?: IComputationRealm
 ) {
-  const foundDependencies = [...targets];
+  const foundDependencies = targets.filter((loc) => !cache?.hasLoc(loc));
 
   // Map defined names (var:A, fn:dothing) to where they're defined
   const definitionIndex = new Map<string, ValueLocation>();
@@ -34,10 +35,16 @@ export function getTargetDependencies(
 
   // Recursively find dependencies of a single target
   function findDependencies(target: ValueLocation | null) {
-    if (target == null) return;
+    if (target == null || cache?.hasLoc(target)) return;
 
     const stmt = getStatement(program, target);
+    const definedSymbol = getDefinedSymbol(stmt);
+
+    if (definedSymbol != null && cache?.has(definedSymbol)) return;
+
     for (const sym of findSymbolsUsed(stmt)) {
+      if (cache?.has(sym)) continue;
+
       const definedAt = findDefinitionStatement(sym);
 
       if (definedAt != null) {
@@ -55,42 +62,75 @@ export function getTargetDependencies(
   return foundDependencies;
 }
 
-const blockIdsToLocations = (
+const blockLocs = (block: AST.Block): ValueLocation[] =>
+  block.args.map((_stmt, i) => [block.id, i]);
+
+export const getAllBlockLocations = (
   blocks: AST.Block[],
   blockIds: string[]
 ): ValueLocation[] =>
   blocks.flatMap((block) =>
-    blockIds.includes(block.id)
-      ? block.args.map(
-          (_stmt, statementI) => [block.id, statementI] as ValueLocation
-        )
-      : []
+    blockIds.includes(block.id) ? blockLocs(block) : []
   );
+
+const sortLocations = (
+  program: AST.Block[],
+  unsortedLocations: ValueLocation[]
+) => {
+  const locSet = new Set(unsortedLocations.map(stringifyLoc));
+  const plan: ValueLocation[] = [];
+
+  // Ensure the evaluation is ordered by statement
+  iterProgram(program, (_stmt, loc) => {
+    if (locSet.has(stringifyLoc(loc))) {
+      plan.push(loc);
+    }
+  });
+
+  return plan;
+};
 
 export const getEvaluationPlan = (
   program: AST.Block[],
   subscriptions: string[],
   realm: IComputationRealm
 ) => {
-  const requestedBlocks = new Set(subscriptions);
-  const subbedLocations = blockIdsToLocations(program, subscriptions);
-  const necessaryLocs = new Set(
-    getTargetDependencies(program, subbedLocations).map(stringifyLoc)
+  const subbedLocations = getAllBlockLocations(program, subscriptions);
+  const necessaryLocs = getDependencies(program, subbedLocations, realm);
+
+  return sortLocations(program, necessaryLocs);
+};
+
+export const getDependents = (program: AST.Block[], blockIds: string[]) => {
+  const dependents: ValueLocation[] = [];
+
+  const dependentSymbols = new Set(
+    getAllBlockLocations(program, blockIds).flatMap((loc) => {
+      const sym = getDefinedSymbol(getStatement(program, loc));
+
+      if (sym != null) return [sym];
+      return [];
+    })
   );
 
-  const plan: [wasRequested: boolean, loc: ValueLocation][] = [];
-
-  // Ensure the evaluation is ordered by statement
   iterProgram(program, (stmt, loc) => {
-    const wasRequested = requestedBlocks.has(loc[0]);
-    const definedHere = getDefinedSymbol(stmt);
-    if (
-      necessaryLocs.has(stringifyLoc(loc)) ||
-      (definedHere != null && !realm.has(definedHere))
-    ) {
-      plan.push([wasRequested, loc]);
+    if (blockIds.includes(loc[0])) {
+      return;
+    }
+
+    const usedSymbols = findSymbolsUsed(stmt);
+
+    if (usedSymbols.some((sym) => dependentSymbols.has(sym))) {
+      // Mark as dep
+      dependents.push(loc);
+
+      // Place the symbol if any in the dependency bag so its uses are identified
+      const sym = getDefinedSymbol(getStatement(program, loc));
+      if (sym != null) {
+        dependentSymbols.add(sym);
+      }
     }
   });
 
-  return plan;
+  return dependents;
 };
