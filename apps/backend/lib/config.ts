@@ -14,7 +14,7 @@ export function s3() {
 export function monitor() {
   return {
     sentry: {
-      dsn: env('DENTRY_DSN', ''),
+      dsn: env('SENTRY_DSN', ''),
     },
   };
 }

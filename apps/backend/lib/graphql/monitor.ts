@@ -20,10 +20,19 @@ export default {
         if (!hasSentry) {
           return;
         }
+        console.log('has sentry', rc);
         withScope((scope) => {
+          console.log('have scope', scope);
           scope.addEventProcessor((event) =>
-            Handlers.parseRequest(event, (rc.context as any).req)
+            Handlers.parseRequest(event, (rc.context as any).event)
           );
+
+          const userId = (rc.context as any).user?.id;
+          if (userId) {
+            scope.setUser({
+              id: userId,
+            });
+          }
 
           scope.setTags({
             graphql: rc.operation?.operation || 'parse_err',
@@ -36,9 +45,11 @@ export default {
               scope.setExtras({
                 path: error.path,
               });
+              console.log('capturing exception', error);
               captureException(error);
             } else {
               scope.setExtras({});
+              console.log('capturing message', error);
               captureMessage(`GraphQLWrongQuery: ${error.message}`);
             }
           });
