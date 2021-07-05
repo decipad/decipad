@@ -23,19 +23,22 @@ const inBrowser = typeof window !== 'undefined';
 const history = inBrowser ? createBrowserHistory() : null;
 
 if (history) {
-  init({
-    dsn: 'https://95cb017d05284b08b7b24b6dfe258962@o592547.ingest.sentry.io/5741035',
-    integrations: [
-      new Integrations.BrowserTracing({
-        routingInstrumentation: reactRouterV5Instrumentation(history),
-      }),
-    ],
+  const sentryDSN = process.env.NEXT_SENTRY_DSN;
+  if (sentryDSN) {
+    init({
+      dsn: 'https://95cb017d05284b08b7b24b6dfe258962@o592547.ingest.sentry.io/5741035',
+      integrations: [
+        new Integrations.BrowserTracing({
+          routingInstrumentation: reactRouterV5Instrumentation(history),
+        }),
+      ],
 
-    // Set tracesSampleRate to 1.0 to capture 100%
-    // of transactions for performance monitoring.
-    // We recommend adjusting this value in production
-    tracesSampleRate: 1.0,
-  });
+      // Set tracesSampleRate to 1.0 to capture 100%
+      // of transactions for performance monitoring.
+      // We recommend adjusting this value in production
+      tracesSampleRate: 1.0,
+    });
+  }
 }
 
 export default withProfiler(Index);
