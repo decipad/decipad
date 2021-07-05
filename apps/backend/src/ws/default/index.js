@@ -1141,7 +1141,7 @@ Error: `+u)}}}catch(u){n={error:u}}finally{try{o&&!o.done&&(r=i.return)&&r.call(
   extend type Query {
     me: User
   }
-`;var x8e={Query:{me(e,t,n){throw new Error("this is a test error")}},Permission:{async user(e){return await(await z()).users.get({id:e.user_id})},async givenBy(e){return await(await z()).users.get({id:e.given_by_user_id})}}};var I8e={typedefs:w8e,resolvers:x8e};var N8e=Se(on()),P8e=N8e.gql`
+`;var x8e={Query:{me(e,t,n){return n.user}},Permission:{async user(e){return await(await z()).users.get({id:e.user_id})},async givenBy(e){return await(await z()).users.get({id:e.given_by_user_id})}}};var I8e={typedefs:w8e,resolvers:x8e};var N8e=Se(on()),P8e=N8e.gql`
   input PageInput {
     cursor: String
     maxItems: Int!

@@ -3,7 +3,6 @@ import tables from '../../tables';
 export default {
   Query: {
     me(_: any, __: any, context: GraphqlContext): User | undefined {
-      throw new Error('this is a test error');
       return context.user;
     },
   },
