@@ -1,5 +1,5 @@
-import { Subject, Subscription, of, combineLatest } from 'rxjs';
-import { delay, switchMap } from 'rxjs/operators';
+import { Subject, Subscription } from 'rxjs';
+import { throttleTime } from 'rxjs/operators';
 import { produce } from 'immer';
 import { isCollapsed } from '@udecode/slate-plugins';
 import React, { useCallback, useContext, useEffect, useState } from 'react';
@@ -9,12 +9,7 @@ import { ReactEditor } from 'slate-react';
 import { dequal } from 'dequal';
 import { PadEditor } from '@decipad/runtime';
 import { makeResultsContextValue, ResultsContextValue } from '@decipad/ui';
-import {
-  ComputePanic,
-  ComputeRequest,
-  ComputeResponse,
-  makeComputer,
-} from '@decipad/language';
+import { ComputeRequest, makeComputer } from '@decipad/language';
 import { RuntimeContext } from '../Contexts/Runtime';
 
 interface IUseRuntimeEditor {
@@ -69,27 +64,6 @@ function getCursorPos(editor: Editor): CursorPos | null {
   return null;
 }
 
-// Figure out if the compute response is an error (IE it needs to be shown to the user instantly)
-const isError = (
-  response: ComputeResponse | ComputePanic,
-  currentBlockId?: string | null
-) => {
-  if (response.type === 'compute-panic') return true;
-
-  const updateUnderCursor = response.updates.find(
-    (upd) => upd.blockId === currentBlockId
-  );
-
-  if (updateUnderCursor == null) return false;
-
-  return (
-    updateUnderCursor.isSyntaxError ||
-    updateUnderCursor.results.some(
-      ({ valueType }) => valueType.errorCause != null
-    )
-  );
-};
-
 // Will be removed if we start using our own state management
 function ghostApply(editor: ReactEditor, applier: () => void) {
   Editor.withoutNormalizing(editor, () => {
@@ -108,7 +82,9 @@ export const useEditor = ({ padId, editor, setValue }: IUseRuntimeEditor) => {
     makeResultsContextValue
   );
 
-  const [evaluationRequests] = useState(() => new Subject<ComputeRequest>());
+  const [evaluationRequests] = useState(
+    () => new Subject<[ComputeRequest, CursorPos | null]>()
+  );
 
   // Create a padEditor
   useEffect(() => {
@@ -144,52 +120,36 @@ export const useEditor = ({ padId, editor, setValue }: IUseRuntimeEditor) => {
   useEffect(() => {
     if (padEditor == null || editor == null) return;
 
-    const computeResults = evaluationRequests.pipe(
-      // Debounce to give React an easier time
-      // throttleTime(100),
-      makeComputer()
-    );
+    const sub = evaluationRequests
+      .pipe(
+        // Debounce to give React an easier time
+        throttleTime(100),
+        makeComputer()
+      )
+      .subscribe(([res, cursor]) => {
+        try {
+          if (res.type === 'compute-panic') {
+            alert('Something has gone horribly wrong. ' + res.message ?? '');
+            return;
+          }
 
-    const debouncedResults = combineLatest([
-      computeResults,
-      evaluationRequests,
-    ]).pipe(
-      // When the result is an error, delay it for a tiny bit.
-      // And when the cursor moved to a new block, evaluate the previous instantly
-      switchMap(([response, { cursorPos }]) => {
-        const blockId = cursorPos?.[0];
-        if (isError(response, blockId)) {
-          return of([response, cursorPos] as const).pipe(delay(2000));
-        } else {
-          return of([response, cursorPos] as const);
-        }
-      })
-    );
+          setResults(
+            produce((ctx) => {
+              ctx.cursor = cursor ?? null;
 
-    const sub = debouncedResults.subscribe(([res, cursor]) => {
-      try {
-        if (res.type === 'compute-panic') {
-          alert('Something has gone horribly wrong. ' + res.message ?? '');
-          return;
-        }
+              for (const update of res.updates) {
+                const { blockId } = update;
 
-        setResults(
-          produce((ctx) => {
-            ctx.cursor = cursor ?? null;
-
-            for (const update of res.updates) {
-              const { blockId } = update;
-
-              if (!dequal(ctx.blockResults[blockId], update)) {
-                ctx.blockResults[blockId] = update;
+                if (!dequal(ctx.blockResults[blockId], update)) {
+                  ctx.blockResults[blockId] = update;
+                }
               }
-            }
-          })
-        );
-      } catch (err) {
-        console.error(err);
-      }
-    });
+            })
+          );
+        } catch (err) {
+          console.error(err);
+        }
+      });
 
     return () => {
       sub.unsubscribe();
@@ -211,15 +171,17 @@ export const useEditor = ({ padId, editor, setValue }: IUseRuntimeEditor) => {
         (c) => c.type === 'code_block'
       );
 
-      evaluationRequests.next({
-        cursorPos: getCursorPos(editor),
-        // Subscribe to results in all blocks
-        subscriptions: codeBlocks.map((b) => b.id),
-        program: codeBlocks.map((block) => ({
-          id: block.id,
-          source: block.children[0].text,
-        })),
-      });
+      evaluationRequests.next([
+        {
+          // Subscribe to results in all blocks
+          subscriptions: codeBlocks.map((b) => b.id),
+          program: codeBlocks.map((block) => ({
+            id: block.id,
+            source: block.children[0].text,
+          })),
+        },
+        getCursorPos(editor),
+      ]);
     },
     [editor, padEditor, evaluationRequests]
   );

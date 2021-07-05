@@ -70,7 +70,6 @@ it('computes a thing', async () => {
         ],
       },
     ],
-    cursorLocation: null,
   });
 });
 
@@ -91,7 +90,6 @@ it('retrieves syntax errors', async () => {
         results: [],
       },
     ],
-    cursorLocation: null,
   });
 });
 
@@ -180,7 +178,6 @@ it('honours cache', async () => {
   expect(await computeOnTestComputer(unparsedProgram, ['block-D'])).toEqual({
     type: 'compute-response',
     updates: [],
-    cursorLocation: null,
   });
 
   // Change C
@@ -207,7 +204,6 @@ it('honours cache', async () => {
         ],
       },
     ],
-    cursorLocation: null,
   });
 
   // Break it by removing B
@@ -236,7 +232,6 @@ it('honours cache', async () => {
         ],
       },
     ],
-    cursorLocation: null,
   });
 });
 

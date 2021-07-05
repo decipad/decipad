@@ -76,12 +76,8 @@ export const computeProgram = async (
 };
 
 export class Computer {
-  private previouslyParsed: ParseRet[];
-  private computationRealm: ComputationRealm;
-
-  constructor() {
-    this.reset();
-  }
+  private previouslyParsed: ParseRet[] = [];
+  private computationRealm = new ComputationRealm();
 
   reset() {
     this.previouslyParsed = [];
@@ -104,7 +100,6 @@ export class Computer {
   async compute({
     program,
     subscriptions,
-    cursorPos,
   }: ComputeRequest): Promise<ComputeResponse | ComputePanic> {
     /* istanbul ignore catch */
     try {
@@ -135,7 +130,6 @@ export class Computer {
       return {
         type: 'compute-response',
         updates,
-        cursorLocation: this.cursorPosToValueLocation(cursorPos),
       };
     } catch (error) {
       console.error(error);
@@ -153,7 +147,7 @@ export class Computer {
   ): ValueLocation | null {
     if (cursorPos == null) return null;
 
-    const [blockId, lineNumber] = cursorPos;
+    const [blockId, lineNo] = cursorPos;
 
     const block = (
       this.previouslyParsed.find(
@@ -164,7 +158,7 @@ export class Computer {
     if (block == null) return null;
 
     const statementIndex = block.args.findIndex(
-      ({ start, end }) => start?.line >= lineNumber && end?.line <= lineNumber
+      ({ start, end }) => start?.line >= lineNo && end?.line <= lineNo
     );
 
     return statementIndex != -1 ? [blockId, statementIndex] : null;
