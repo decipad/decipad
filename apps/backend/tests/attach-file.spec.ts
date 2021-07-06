@@ -11,7 +11,7 @@ import { timeout } from './utils/timeout';
 test('attach files', () => {
   let workspace: Workspace;
   let pad: Pad;
-  let fileName: string | undefined;
+  let fileHandle: string | undefined;
 
   beforeAll(async () => {
     const client = withAuth(await auth());
@@ -61,10 +61,10 @@ test('attach files', () => {
     await timeout(2000);
   });
 
-  it('an unauthenticated user cannot upload an attachment', () => {
+  it('an unauthenticated user cannot upload an attachment', async () => {
     const client = withoutAuth();
 
-    expect(
+    await expect(
       client.query({
         query: gql`
         query {
@@ -91,8 +91,7 @@ test('attach files', () => {
         query {
           getCreateAttachmentForm(padId: "${pad.id}", fileName: "filename", fileType: "text/csv") {
             url
-            fileName
-            fileType
+            handle
             fields {
               key
               value
@@ -103,8 +102,8 @@ test('attach files', () => {
         })
       ).data.getCreateAttachmentForm;
 
-      fileName = formData.fileName;
-      expect(fileName).toBeDefined();
+      fileHandle = formData.handle;
+      expect(fileHandle).toBeDefined();
 
       const form = new FormData();
       for (const { key, value } of formData.fields) {
@@ -127,7 +126,39 @@ test('attach files', () => {
     })();
   });
 
-  it.todo('other user cannot access attachment contents');
-  it.todo('same user cannot access attachment contents');
+  it('same user can add attachment to pad', async () => {
+    const client = withAuth(await auth());
+
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          attachFileToPad(handle: "${fileHandle}")
+        }
+      `,
+    });
+  });
+
+  it.skip('other user cannot access attachment contents', async () => {
+    // const client = withAuth(await auth('test user id 2'));
+    // const formData = (
+    //   await client.query({
+    //     query: gql`
+    //   query {
+    //     getAttachment(padId: "${pad.id}", fileName: "filename", fileType: "text/csv") {
+    //       url
+    //       fileName
+    //       fileType
+    //       fields {
+    //         key
+    //         value
+    //       }
+    //     }
+    //   }
+    // `,
+    //   })
+    // ).data.getCreateAttachmentForm;
+  });
+
+  it.todo('same user can access attachment contents');
   it.todo('sharing attachment with user...');
 });

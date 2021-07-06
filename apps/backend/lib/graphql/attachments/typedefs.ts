@@ -8,8 +8,7 @@ export default gql`
 
   type CreateAttachmentForm {
     url: String!
-    fileName: String!
-    fileType: String!
+    handle: String!
     fields: [KeyValue!]!
   }
 
@@ -19,5 +18,9 @@ export default gql`
       fileName: String!
       fileType: String!
     ): CreateAttachmentForm!
+  }
+
+  extend type Mutation {
+    attachFileToPad(handle: ID!): Boolean
   }
 `;

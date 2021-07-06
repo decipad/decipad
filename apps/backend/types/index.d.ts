@@ -249,6 +249,17 @@ interface InviteRecord extends TableRecord {
   expires_at: number;
 }
 
+interface FutureFileAttachment extends TableRecord {
+  user_id: ID;
+  resource_uri: string;
+  filename: string;
+  filetype: string;
+}
+
+interface FileAttachment extends FutureFileAttachment {
+  filesize: number;
+}
+
 type SharedResource = {
   gqlType?: string;
   resource: string;
@@ -281,6 +292,8 @@ interface EnhancedDataTables {
   pads: EnhancedDataTable<PadRecord>;
   workspaceroles: EnhancedDataTable<RoleRecord>;
   invites: EnhancedDataTable<InviteRecord>;
+  futurefileattachments: EnhancedDataTable<FutureFileAttachmentRecord>;
+  fileattachments: EnhancedDataTable<FileAttachmentRecord>;
 }
 
 interface DataTables extends EnhancedDataTables {

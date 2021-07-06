@@ -43,7 +43,6 @@ export function withAuth(args: WithAuthArgs): ApolloClient<StoreObject> {
 
 export function withoutAuth() {
   const uri = `${baseUrl()}/graphql`;
-  console.log('URI:', uri);
 
   return new ApolloClient({
     link: createHttpLink({ uri }),

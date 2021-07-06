@@ -9,6 +9,8 @@ const enhancedTables: (keyof EnhancedDataTables)[] = [
   'pads',
   'workspaceroles',
   'invites',
+  'futurefileattachments',
+  'fileattachments',
 ];
 
 const observedTables = [

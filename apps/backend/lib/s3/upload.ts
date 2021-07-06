@@ -50,3 +50,30 @@ export async function getCreateAttachmentForm(
     }
   });
 }
+
+export async function getSize(fileName: string): Promise<number> {
+  return new Promise((resolve, reject) => {
+    if (fileName.startsWith('/')) {
+      fileName = fileName.substring(1);
+    }
+    try {
+      s3.headObject(
+        {
+          Bucket,
+          Key: fileName,
+        },
+        (err, data) => {
+          if (err) {
+            return reject(err);
+          }
+          if (!data) {
+            throw new Error(`Attachment file with name ${fileName} not found`);
+          }
+          resolve(data.ContentLength!);
+        }
+      );
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
