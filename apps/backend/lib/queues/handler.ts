@@ -17,6 +17,6 @@ export default function queueHandler(handler: Handler) {
       }
       return { statusCode: 200 };
     },
-    { rethrow: true }
+    { rethrow: false }
   );
 }
