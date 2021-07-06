@@ -19,6 +19,7 @@ const options = {
   configureBuckets: [
     {
       name: 'pads',
+      name: 'attachments',
     }
   ],
   silent: process.env.NODE_ENV === 'production',

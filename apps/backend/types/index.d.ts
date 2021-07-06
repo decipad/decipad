@@ -316,3 +316,12 @@ type GraphqlContext = {
   subscriptionId?: ID;
   connectionId?: ID;
 };
+
+/* Attachments */
+
+interface CreateAttachmentFormResult {
+  url: URI;
+  fileName: string;
+  fileType: string;
+  fields: Record<string, string>;
+}

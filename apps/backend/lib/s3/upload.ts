@@ -1,0 +1,52 @@
+import S3 from 'aws-sdk/clients/s3';
+import { nanoid } from 'nanoid';
+import { s3 as s3Config, app as appConfig } from '../config';
+
+const { buckets, ...config } = s3Config();
+const options = {
+  ...config,
+  sslEnabled: process.env.NODE_ENV !== 'testing',
+  s3ForcePathStyle: true,
+  signatureVersion: 'v4',
+};
+
+const Bucket = buckets.attachments;
+const s3 = new S3(options);
+
+const {
+  limits: { maxAttachmentSize },
+} = appConfig();
+
+export async function getCreateAttachmentForm(
+  padId: string,
+  fileName: string,
+  fileType: string
+): Promise<CreateAttachmentFormResult> {
+  return new Promise((resolve, reject) => {
+    const key = `/pads/${padId}/${fileName}/${nanoid()}`;
+    try {
+      s3.createPresignedPost(
+        {
+          Bucket,
+          Fields: {
+            key,
+            'Content-Type': fileType,
+          },
+          Conditions: [['content-length-range', 0, maxAttachmentSize]],
+        },
+        (err, data) => {
+          if (err) {
+            return reject(err);
+          }
+          resolve({
+            ...data,
+            fileName: key,
+            fileType,
+          });
+        }
+      );
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
