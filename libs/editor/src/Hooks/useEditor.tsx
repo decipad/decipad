@@ -1,5 +1,5 @@
 import { Subject, Subscription } from 'rxjs';
-import { tap, throttleTime } from 'rxjs/operators';
+import { debounceTime } from 'rxjs/operators';
 import { produce } from 'immer';
 import { isCollapsed } from '@udecode/slate-plugins';
 import React, { useCallback, useContext, useEffect, useState } from 'react';
@@ -125,31 +125,35 @@ export const useEditor = ({ padId, editor, setValue }: IUseRuntimeEditor) => {
     const sub = evaluationRequests
       .pipe(
         // Debounce to give React an easier time
-        throttleTime(100),
-        makeComputer(),
-        tap(([res, cursor]) => {
-          if (res.type === 'compute-panic') {
-            setResults(makeResultsContextValue());
-            captureException(new Error(res.message));
-          } else {
-            setResults(
-              produce((ctx) => {
-                ctx.cursor = cursor ?? null;
-
-                for (const update of res.updates) {
-                  const { blockId } = update;
-
-                  if (!dequal(ctx.blockResults[blockId], update)) {
-                    ctx.blockResults[blockId] = update;
-                  }
-                }
-              })
-            );
-          }
-        })
+        debounceTime(100),
+        makeComputer()
       )
       // Catch all errors here
       .subscribe({
+        next: ([res, cursor]) => {
+          try {
+            if (res.type === 'compute-panic') {
+              setResults(makeResultsContextValue());
+              captureException(new Error(res.message));
+            } else {
+              setResults(
+                produce((ctx) => {
+                  ctx.cursor = cursor ?? null;
+
+                  for (const update of res.updates) {
+                    const { blockId } = update;
+
+                    if (!dequal(ctx.blockResults[blockId], update)) {
+                      ctx.blockResults[blockId] = update;
+                    }
+                  }
+                })
+              );
+            }
+          } catch (error) {
+            captureException(error);
+          }
+        },
         error: captureException,
       });
 
