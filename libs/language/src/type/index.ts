@@ -4,6 +4,7 @@ import { InferError } from './InferError';
 import {
   inverseExponent,
   combineUnits,
+  removeSingleUnitless,
   matchUnitArrays,
   stringifyUnits,
 } from './units';
@@ -360,11 +361,16 @@ export class Type {
           this.unit ?? [],
           other.unit ?? []
         );
+        const oneOfThemHasAUnit = removeSingleUnitless(this, other);
 
         if (matchingTypes && matchingUnits) {
           return this;
         } else if (!matchingTypes) {
           return this.expected(other);
+        } else if (oneOfThemHasAUnit != null) {
+          return Type.extend(this, {
+            unit: oneOfThemHasAUnit,
+          });
         } else {
           return this.withErrorCause(
             InferError.expectedUnit(other.unit, this.unit)
