@@ -188,6 +188,7 @@ describe('sameAs', () => {
 
   it('sameAs fills in the gap in two units', () => {
     expect(n(meter).sameAs(n())).toEqual(n(meter));
+    expect(n().sameAs(n(meter))).toEqual(n(meter));
   });
 });
 
