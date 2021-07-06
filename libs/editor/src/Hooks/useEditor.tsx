@@ -1,5 +1,5 @@
 import { Subject, Subscription } from 'rxjs';
-import { throttleTime } from 'rxjs/operators';
+import { tap, throttleTime } from 'rxjs/operators';
 import { produce } from 'immer';
 import { isCollapsed } from '@udecode/slate-plugins';
 import React, { useCallback, useContext, useEffect, useState } from 'react';
@@ -7,6 +7,8 @@ import { HistoryEditor } from 'slate-history';
 import { Node, Editor, Range, Text } from 'slate';
 import { ReactEditor } from 'slate-react';
 import { dequal } from 'dequal';
+import { captureException } from '@sentry/react';
+
 import { PadEditor } from '@decipad/runtime';
 import { makeResultsContextValue, ResultsContextValue } from '@decipad/ui';
 import { ComputeRequest, makeComputer } from '@decipad/language';
@@ -124,31 +126,31 @@ export const useEditor = ({ padId, editor, setValue }: IUseRuntimeEditor) => {
       .pipe(
         // Debounce to give React an easier time
         throttleTime(100),
-        makeComputer()
-      )
-      .subscribe(([res, cursor]) => {
-        try {
+        makeComputer(),
+        tap(([res, cursor]) => {
           if (res.type === 'compute-panic') {
-            alert('Something has gone horribly wrong. ' + res.message ?? '');
-            return;
-          }
+            setResults(makeResultsContextValue());
+            captureException(new Error(res.message));
+          } else {
+            setResults(
+              produce((ctx) => {
+                ctx.cursor = cursor ?? null;
 
-          setResults(
-            produce((ctx) => {
-              ctx.cursor = cursor ?? null;
+                for (const update of res.updates) {
+                  const { blockId } = update;
 
-              for (const update of res.updates) {
-                const { blockId } = update;
-
-                if (!dequal(ctx.blockResults[blockId], update)) {
-                  ctx.blockResults[blockId] = update;
+                  if (!dequal(ctx.blockResults[blockId], update)) {
+                    ctx.blockResults[blockId] = update;
+                  }
                 }
-              }
-            })
-          );
-        } catch (err) {
-          console.error(err);
-        }
+              })
+            );
+          }
+        })
+      )
+      // Catch all errors here
+      .subscribe({
+        error: captureException,
       });
 
     return () => {
