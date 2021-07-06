@@ -2,8 +2,7 @@ import { walk, getIdentifierString, getDefined } from '../utils';
 import { ParseRet } from './parse';
 import { ValueLocation } from './types';
 
-export const stringifyLoc = (loc: ValueLocation) =>
-  `loc key: ${loc.join(', ')}`;
+export const stringifyLoc = (loc: ValueLocation) => `${loc.join(': ')}`;
 
 export const getStatement = (
   program: AST.Block[],

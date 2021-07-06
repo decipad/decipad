@@ -19,9 +19,9 @@ import type {
 } from './types';
 import { Computer } from './Computer';
 
-type $ReqsWithCursor = Observable<[ComputeRequest, ValueLocation | null]>;
+type ReqsWithCursor$ = Observable<[ComputeRequest, ValueLocation | null]>;
 type ResTuple = [ComputeResponse | ComputePanic, ValueLocation | null];
-type $Res = Observable<ResTuple>;
+type Res$ = Observable<ResTuple>;
 
 export type {
   ComputeRequest,
@@ -52,23 +52,25 @@ const isError = (
   );
 };
 
+const distinctMap = <In, Out>(
+  input: Observable<In>,
+  project: (item: In) => Out
+): Observable<Out> =>
+  input.pipe(
+    map((item) => project(item)),
+    distinctUntilChanged(dequal)
+  );
+
 export const makeComputer =
   () =>
-  (withCursor$: $ReqsWithCursor): $Res => {
+  (in$: ReqsWithCursor$): Res$ => {
     const computer = new Computer();
 
-    const cursors$ = withCursor$.pipe(
-      map(([_, cursor]) => cursor),
-      distinctUntilChanged(dequal)
-    );
-    const blockIds$ = cursors$.pipe(
-      map((cursor) => cursor?.[0] ?? ''),
-      distinctUntilChanged(dequal)
-    );
+    const req$ = distinctMap(in$, ([req]) => req);
+    const cursors$ = distinctMap(in$, ([_, cursor]) => cursor);
+    const blockIds$ = distinctMap(cursors$, (cursor) => cursor?.[0] ?? '');
 
-    const computeResults$ = withCursor$.pipe(
-      map(([req]) => req),
-      distinctUntilChanged(dequal),
+    const computeResults$ = req$.pipe(
       concatMap(async (req) => await computer.compute(req)),
       // Bring in the block IDs, which don't trigger more computes
       // but help us figure out the important errors

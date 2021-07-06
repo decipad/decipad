@@ -21,11 +21,6 @@ export interface ComputeRequest {
   subscriptions?: string[];
 }
 
-export interface ParsedComputeRequest {
-  program: AST.Block[];
-  locations: ValueLocation[];
-}
-
 // User facing
 export interface ComputePanic {
   type: 'compute-panic';
