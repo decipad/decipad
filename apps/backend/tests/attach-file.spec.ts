@@ -111,17 +111,17 @@ test('attach files', () => {
       const formData = (
         await client.query({
           query: gql`
-        query {
-          getCreateAttachmentForm(padId: "${pad.id}", fileName: "filename", fileType: "text/csv") {
-            url
-            handle
-            fields {
-              key
-              value
+            query {
+              getCreateAttachmentForm(padId: "${pad.id}", fileName: "filename", fileType: "text/csv") {
+                url
+                handle
+                fields {
+                  key
+                  value
+                }
+              }
             }
-          }
-        }
-      `,
+          `,
         })
       ).data.getCreateAttachmentForm;
 
@@ -155,21 +155,21 @@ test('attach files', () => {
     attachment = (
       await client.mutate({
         mutation: gql`
-        mutation {
-          attachFileToPad(handle: "${fileHandle}") {
-            id
-            fileName
-            fileType
-            fileSize
-            uploadedBy {
+          mutation {
+            attachFileToPad(handle: "${fileHandle}") {
               id
-            }
-            pad {
-              id
+              fileName
+              fileType
+              fileSize
+              uploadedBy {
+                id
+              }
+              pad {
+                id
+              }
             }
           }
-        }
-      `,
+        `,
       })
     ).data.attachFileToPad;
 
@@ -353,6 +353,4 @@ test('attach files', () => {
 
     expect(pad2.attachments).toHaveLength(0);
   });
-
-  it('waits a bit', () => timeout(3000));
 });
