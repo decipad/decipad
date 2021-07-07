@@ -43,10 +43,10 @@ export default {
       return {
         url: form.url,
         handle: newFileAttachment.id,
-        fields: Object.entries(form.fields).reduce((fields, [key, value]) => {
-          fields.push({ key, value });
-          return fields;
-        }, [] as { key: string; value: string }[]),
+        fields: Object.entries(form.fields).map(([key, value]) => ({
+          key,
+          value,
+        })),
       };
     },
 
