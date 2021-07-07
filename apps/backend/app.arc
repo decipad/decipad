@@ -261,6 +261,10 @@ usertaggedresources
   user_id **String
   name byResourceAndUser
 
+fileattachments
+  resource_uri *String
+  name byResource
+
 @queues
 
 sendemail

@@ -14,7 +14,11 @@ const Bucket = buckets.attachments;
 const s3 = new S3(options);
 
 const {
-  limits: { maxAttachmentSize },
+  limits: {
+    maxAttachmentSize,
+    maxAttachmentUploadTokenExpirationSeconds,
+    maxAttachmentDownloadTokenExpirationSeconds,
+  },
 } = appConfig();
 
 export async function getCreateAttachmentForm(
@@ -32,6 +36,7 @@ export async function getCreateAttachmentForm(
             key,
             'Content-Type': fileType,
           },
+          Expires: maxAttachmentUploadTokenExpirationSeconds,
           Conditions: [['content-length-range', 0, maxAttachmentSize]],
         },
         (err, data) => {
@@ -75,5 +80,13 @@ export async function getSize(fileName: string): Promise<number> {
     } catch (err) {
       reject(err);
     }
+  });
+}
+
+export async function getURL(fileName: string): Promise<string> {
+  return await s3.getSignedUrlPromise('getObject', {
+    Bucket,
+    Key: fileName,
+    Expires: maxAttachmentDownloadTokenExpirationSeconds,
   });
 }

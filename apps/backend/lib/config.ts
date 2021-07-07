@@ -17,6 +17,12 @@ export function app() {
     urlBase: env('DECI_APP_URL_BASE', 'http://localhost:4200'),
     limits: {
       maxAttachmentSize: Number(env('DECI_MAX_ATTACHMENT_SIZE', '10485760')),
+      maxAttachmentUploadTokenExpirationSeconds: Number(
+        env('DECI_MAX_ATTACHMENT_UPLOAD_TOKEN_EXPIRATION_SECONDS', '600')
+      ),
+      maxAttachmentDownloadTokenExpirationSeconds: Number(
+        env('DECI_MAX_ATTACHMENT_DOWNLOAD_TOKEN_EXPIRATION_SECONDS', '600')
+      ),
     },
   };
 }

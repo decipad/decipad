@@ -29,7 +29,9 @@ async function handlePadDelete({ id }: TableRecordIdentifier) {
   };
 
   for await (const perm of allPages(data.permissions, query)) {
-    await data.permissions.delete({ id: perm.id });
+    if (perm) {
+      await data.permissions.delete({ id: perm.id });
+    }
   }
 
   await remove(id);

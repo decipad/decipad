@@ -12,15 +12,31 @@ export default gql`
     fields: [KeyValue!]!
   }
 
+  type Attachment {
+    id: ID!
+    fileName: String!
+    fileType: String!
+    fileSize: Int!
+    uploadedBy: User
+    createdAt: DateTime
+    pad: Pad
+  }
+
   extend type Query {
     getCreateAttachmentForm(
       padId: ID!
       fileName: String!
       fileType: String!
     ): CreateAttachmentForm!
+
+    getAttachmentURL(attachmentId: ID!): String
   }
 
   extend type Mutation {
-    attachFileToPad(handle: ID!): Boolean
+    attachFileToPad(handle: ID!): Attachment
+  }
+
+  extend type Pad {
+    attachments: [Attachment!]!
   }
 `;

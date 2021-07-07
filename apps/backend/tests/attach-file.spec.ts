@@ -12,6 +12,7 @@ test('attach files', () => {
   let workspace: Workspace;
   let pad: Pad;
   let fileHandle: string | undefined;
+  let attachment: Attachment | undefined;
 
   beforeAll(async () => {
     const client = withAuth(await auth());
@@ -129,13 +130,35 @@ test('attach files', () => {
   it('same user can add attachment to pad', async () => {
     const client = withAuth(await auth());
 
-    await client.mutate({
-      mutation: gql`
+    attachment = (
+      await client.mutate({
+        mutation: gql`
         mutation {
-          attachFileToPad(handle: "${fileHandle}")
+          attachFileToPad(handle: "${fileHandle}") {
+            id
+            fileName
+            fileType
+            fileSize
+            uploadedBy {
+              id
+            }
+            pad {
+              id
+            }
+          }
         }
       `,
+      })
+    ).data.attachFileToPad;
+
+    expect(attachment).toMatchObject({
+      fileName: 'filename',
+      fileType: 'text/csv',
     });
+
+    expect(attachment!.fileSize).toBe(244);
+    expect(attachment!.uploadedBy).toMatchObject({ id: 'test user id 1' });
+    expect(attachment!.pad).toMatchObject({ id: pad.id });
   });
 
   it.skip('other user cannot access attachment contents', async () => {

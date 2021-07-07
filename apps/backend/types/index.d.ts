@@ -111,6 +111,18 @@ type Resource = {
   id: string;
 };
 
+type Attachment = {
+  id: ID;
+  fileName: string;
+  fileType: string;
+  uploadedByUserId: ID;
+  uploadedBy?: User;
+  padId: string;
+  pad?: Pad;
+  createdAt: number;
+  fileSize: number;
+};
+
 /* Pagination */
 
 type PageInput = {
@@ -249,14 +261,15 @@ interface InviteRecord extends TableRecord {
   expires_at: number;
 }
 
-interface FutureFileAttachment extends TableRecord {
+interface FutureFileAttachmentRecord extends TableRecord {
   user_id: ID;
   resource_uri: string;
+  user_filename: string;
   filename: string;
   filetype: string;
 }
 
-interface FileAttachment extends FutureFileAttachment {
+interface FileAttachmentRecord extends FutureFileAttachmentRecord {
   filesize: number;
 }
 
