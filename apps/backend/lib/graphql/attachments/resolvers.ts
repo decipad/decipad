@@ -78,7 +78,7 @@ export default {
       const data = await tables();
       const attachment = await data.futurefileattachments.get({ id: handle });
       if (!attachment) {
-        throw new UserInputError('No such attachment handle was found');
+        throw new UserInputError('No such attachment was found');
       }
 
       if (attachment.user_id !== user.id) {
@@ -107,6 +107,21 @@ export default {
         createdAt: newFileAttachment.createdAt!,
         fileSize: newFileAttachment.filesize,
       };
+    },
+
+    async removeAttachmentFromPad(
+      _: any,
+      { attachmentId }: { attachmentId: string },
+      context: GraphqlContext
+    ) {
+      const data = await tables();
+      const attachment = await data.fileattachments.get({ id: attachmentId });
+      if (!attachment) {
+        throw new UserInputError('No such attachment was found');
+      }
+
+      await check(attachment.resource_uri, context, 'WRITE');
+      await data.fileattachments.delete({ id: attachmentId });
     },
   },
 

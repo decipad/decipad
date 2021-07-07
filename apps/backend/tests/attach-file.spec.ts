@@ -298,4 +298,59 @@ test('attach files', () => {
     );
     expect(expectedFileContents.equals(fileContents)).toBe(true);
   });
+
+  it('other user cannot remove attachment', async () => {
+    const client = withAuth(await auth('test user id 2'));
+
+    await expect(
+      client.mutate({
+        mutation: gql`
+          mutation {
+            removeAttachmentFromPad (attachmentId: "${attachment!.id}")
+          }
+        `,
+      })
+    ).rejects.toThrow('Forbidden');
+  });
+
+  it('owner user can remove attachment', async () => {
+    const client = withAuth(await auth());
+
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          removeAttachmentFromPad (attachmentId: "${attachment!.id}")
+        }
+      `,
+    });
+  });
+
+  it('other user can no longer list attachment in pad', async () => {
+    const client = withAuth(await auth('test user id 2'));
+    const pad2: Pad = (
+      await client.query({
+        query: gql`
+          query {
+            getPadById(id: "${pad.id}") {
+              id
+              attachments {
+                id
+                fileName
+                fileType
+                fileSize
+                uploadedBy {
+                  id
+                }
+                pad {
+                  id
+                }
+              }
+            }
+          }
+        `,
+      })
+    ).data.getPadById;
+
+    expect(pad2.attachments).toHaveLength(0);
+  });
 });

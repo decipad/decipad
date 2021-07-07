@@ -34,6 +34,7 @@ export default gql`
 
   extend type Mutation {
     attachFileToPad(handle: ID!): Attachment
+    removeAttachmentFromPad(attachmentId: ID!): Boolean
   }
 
   extend type Pad {

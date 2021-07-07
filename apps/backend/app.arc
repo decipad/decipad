@@ -274,6 +274,7 @@ permissions-changes
 pads-changes
 tags-changes
 usertaggedresources-changes
+fileattachments-changes
 
 @plugins
 s3

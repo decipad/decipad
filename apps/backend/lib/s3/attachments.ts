@@ -93,3 +93,14 @@ export async function getURL(fileName: string): Promise<string> {
     Expires: maxAttachmentDownloadTokenExpirationSeconds,
   });
 }
+
+export async function remove(fileName: string) {
+  if (fileName.startsWith('/')) {
+    fileName = fileName.substring(1);
+  }
+
+  await s3.deleteObject({
+    Bucket,
+    Key: fileName,
+  });
+}

@@ -148,10 +148,11 @@ interface TableRecord extends TableRecordIdentifier {
   createdAt?: number;
 }
 
-type TableRecordDelete = {
+type TableRecordDelete<T> = {
   table: string;
   action: 'delete';
   args: TableRecordIdentifier;
+  recordBeforeDelete: T;
 };
 
 type TableRecodPut<T> = {
@@ -160,7 +161,7 @@ type TableRecodPut<T> = {
   args: T;
 };
 
-type TableRecordChanges<T> = TableRecordPut<T> | TableRecordDelete;
+type TableRecordChanges<T> = TableRecordPut<T> | TableRecordDelete<T>;
 
 interface PermissionRecord extends TableRecord {
   resource_type: string;
