@@ -2,9 +2,11 @@
 
 import FormData from 'form-data';
 import { createReadStream } from 'fs';
+import { readFile } from 'fs/promises';
 import { join } from 'path';
 import test from './utils/test-with-sandbox';
 import { withAuth, withoutAuth, gql } from './utils/call-graphql';
+import call from './utils/call-simple';
 import auth from './utils/auth';
 import { timeout } from './utils/timeout';
 
@@ -174,6 +176,26 @@ test('attach files', () => {
     ).rejects.toThrow('Forbidden');
   });
 
-  it.todo('same user can access attachment contents');
-  it.todo('sharing attachment with user...');
+  it('same user can access attachment contents', async () => {
+    const client = withAuth(await auth());
+    const url = (
+      await client.query({
+        query: gql`
+          query {
+            getAttachmentURL(attachmentId: "${attachment!.id}")
+          }
+        `,
+      })
+    ).data.getAttachmentURL;
+    expect(typeof url).toBe('string');
+
+    const result = await call(url);
+    const fileContents = new Uint8Array(await result.arrayBuffer());
+    const expectedFileContents = await readFile(
+      join(__dirname, 'data', 'test1.csv')
+    );
+    expect(expectedFileContents.equals(fileContents)).toBe(true);
+  });
+
+  it.todo('sharing pad with user...');
 });

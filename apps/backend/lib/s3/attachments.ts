@@ -84,6 +84,9 @@ export async function getSize(fileName: string): Promise<number> {
 }
 
 export async function getURL(fileName: string): Promise<string> {
+  if (fileName.startsWith('/')) {
+    fileName = fileName.substring(1);
+  }
   return await s3.getSignedUrlPromise('getObject', {
     Bucket,
     Key: fileName,

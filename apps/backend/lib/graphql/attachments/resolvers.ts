@@ -54,7 +54,7 @@ export default {
       _: any,
       { attachmentId }: { attachmentId: string },
       context: GraphqlContext
-    ) {
+    ): Promise<string> {
       const data = await tables();
       const attachment = await data.fileattachments.get({ id: attachmentId });
       if (!attachment) {
@@ -63,7 +63,7 @@ export default {
 
       await check(attachment.resource_uri, context, 'READ');
 
-      await getURL(attachment.filename);
+      return await getURL(attachment.filename);
     },
   },
 
