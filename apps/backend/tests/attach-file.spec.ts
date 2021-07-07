@@ -68,16 +68,16 @@ test('attach files', () => {
     await expect(
       client.query({
         query: gql`
-        query {
-          getCreateAttachmentForm(padId: "${pad.id}", fileName: "filename", fileType: "text/csv") {
-            url
-            fields {
-              key
-              value
+          query {
+            getCreateAttachmentForm(padId: "${pad.id}", fileName: "filename", fileType: "text/csv") {
+              url
+              fields {
+                key
+                value
+              }
             }
           }
-        }
-      `,
+        `,
       })
     ).rejects.toThrow('Forbidden');
   });
@@ -161,25 +161,17 @@ test('attach files', () => {
     expect(attachment!.pad).toMatchObject({ id: pad.id });
   });
 
-  it.skip('other user cannot access attachment contents', async () => {
-    // const client = withAuth(await auth('test user id 2'));
-    // const formData = (
-    //   await client.query({
-    //     query: gql`
-    //   query {
-    //     getAttachment(padId: "${pad.id}", fileName: "filename", fileType: "text/csv") {
-    //       url
-    //       fileName
-    //       fileType
-    //       fields {
-    //         key
-    //         value
-    //       }
-    //     }
-    //   }
-    // `,
-    //   })
-    // ).data.getCreateAttachmentForm;
+  it('other user cannot access attachment contents', async () => {
+    const client = withAuth(await auth('test user id 2'));
+    await expect(
+      client.query({
+        query: gql`
+          query {
+            getAttachmentURL(attachmentId: "${attachment!.id}")
+          }
+        `,
+      })
+    ).rejects.toThrow('Forbidden');
   });
 
   it.todo('same user can access attachment contents');

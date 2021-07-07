@@ -61,7 +61,7 @@ export default {
         throw new UserInputError('No such attachment was found');
       }
 
-      check(attachment.resource_uri, context, 'READ');
+      await check(attachment.resource_uri, context, 'READ');
 
       await getURL(attachment.filename);
     },
