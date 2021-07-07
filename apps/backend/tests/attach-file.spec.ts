@@ -84,6 +84,26 @@ test('attach files', () => {
     ).rejects.toThrow('Forbidden');
   });
 
+  it('other user cannot upload an attachment to another users pad', async () => {
+    const client = withAuth(await auth('test user id 2'));
+
+    await expect(
+      client.query({
+        query: gql`
+          query {
+            getCreateAttachmentForm(padId: "${pad.id}", fileName: "filename", fileType: "text/csv") {
+              url
+              fields {
+                key
+                value
+              }
+            }
+          }
+        `,
+      })
+    ).rejects.toThrow('Forbidden');
+  });
+
   it('authenticated user can upload an attachment', (done) => {
     (async () => {
       const client = withAuth(await auth());
@@ -190,6 +210,7 @@ test('attach files', () => {
     expect(typeof url).toBe('string');
 
     const result = await call(url);
+    expect(result.headers.get('Content-Type')).toBe('text/csv');
     const fileContents = new Uint8Array(await result.arrayBuffer());
     const expectedFileContents = await readFile(
       join(__dirname, 'data', 'test1.csv')
@@ -197,5 +218,43 @@ test('attach files', () => {
     expect(expectedFileContents.equals(fileContents)).toBe(true);
   });
 
-  it.todo('sharing pad with user...');
+  it('shares pad with other user', async () => {
+    const client = withAuth(await auth());
+
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          sharePadWithUser (
+            padId: "${pad.id}"
+            userId: "test user id 2"
+            permissionType: READ
+            canComment: true)
+        }
+      `,
+    });
+  });
+
+  it('waits a bit', () => timeout(3000));
+
+  it('other user now has access to attachment', async () => {
+    const client = withAuth(await auth('test user id 2'));
+    const url = (
+      await client.query({
+        query: gql`
+          query {
+            getAttachmentURL(attachmentId: "${attachment!.id}")
+          }
+        `,
+      })
+    ).data.getAttachmentURL;
+    expect(typeof url).toBe('string');
+
+    const result = await call(url);
+    expect(result.headers.get('Content-Type')).toBe('text/csv');
+    const fileContents = new Uint8Array(await result.arrayBuffer());
+    const expectedFileContents = await readFile(
+      join(__dirname, 'data', 'test1.csv')
+    );
+    expect(expectedFileContents.equals(fileContents)).toBe(true);
+  });
 });
