@@ -84,6 +84,7 @@ type Pad = {
   access?: PadAccess;
   workspace?: Workspace;
   tags?: string[];
+  attachments?: Attachment[];
 };
 
 type PadInput = {

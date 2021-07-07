@@ -236,6 +236,47 @@ test('attach files', () => {
 
   it('waits a bit', () => timeout(3000));
 
+  it('other user can list attachment in pad', async () => {
+    const client = withAuth(await auth('test user id 2'));
+    const pad2: Pad = (
+      await client.query({
+        query: gql`
+          query {
+            getPadById(id: "${pad.id}") {
+              id
+              attachments {
+                id
+                fileName
+                fileType
+                fileSize
+                uploadedBy {
+                  id
+                }
+                pad {
+                  id
+                }
+              }
+            }
+          }
+        `,
+      })
+    ).data.getPadById;
+
+    expect(pad2.attachments).toHaveLength(1);
+    expect(pad2.attachments![0]).toMatchObject({
+      id: attachment!.id,
+      fileName: 'filename',
+      fileType: 'text/csv',
+      fileSize: 244,
+      uploadedBy: {
+        id: 'test user id 1',
+      },
+      pad: {
+        id: pad.id,
+      },
+    });
+  });
+
   it('other user now has access to attachment', async () => {
     const client = withAuth(await auth('test user id 2'));
     const url = (
