@@ -90,7 +90,7 @@ export const builtins: Record<string, BuiltinSpec> = {
     name: '%',
     argCount: 2,
     fn: (a, b) => a % b,
-    functor: binopWithUnitlessSecondArgFunctor,
+    functor: binopFunctor,
   },
   '**': {
     name: '**',
