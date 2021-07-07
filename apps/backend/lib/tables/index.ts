@@ -95,7 +95,7 @@ function deleteReplacer<T>(
       name: `${tableName}-changes`,
       payload: {
         table: tableName,
-        action: 'put',
+        action: 'delete',
         args,
         recordBeforeDelete,
       },

@@ -34,5 +34,11 @@ async function handlePadDelete({ id }: TableRecordIdentifier) {
     }
   }
 
+  for await (const attachment of allPages(data.fileattachments, query)) {
+    if (attachment) {
+      await data.fileattachments.delete({ id: attachment.id });
+    }
+  }
+
   await remove(id);
 }

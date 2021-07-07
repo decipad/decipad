@@ -353,4 +353,6 @@ test('attach files', () => {
 
     expect(pad2.attachments).toHaveLength(0);
   });
+
+  it('waits a bit', () => timeout(3000));
 });
