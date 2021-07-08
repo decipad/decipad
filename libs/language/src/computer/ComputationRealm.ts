@@ -1,99 +1,110 @@
+import { dequal } from 'dequal';
 import { makeContext as makeInferContext } from '../infer';
 import { Realm } from '../interpreter';
-import { getAllBlockLocations, getDependents } from './dependencies';
-import { ParseRet } from './parse';
-import { InBlockResult, ValueLocation } from './types';
+import { getDependents } from './dependents';
+import { ValueLocation } from './types';
 import {
   parseDefName,
   getDefinedSymbolAt,
-  getGoodBlocks,
-  stringifyLoc,
+  iterProgram,
+  getDefinedSymbol,
+  getSomeBlockLocations,
+  findAssignmentsToSymbols,
+  LocationSet,
 } from './utils';
 
-export interface IComputationRealm {
-  interpreterRealm: Realm;
-  inferContext: ReturnType<typeof makeInferContext>;
+const getChangedBlocks = (oldBlocks: AST.Block[], newBlocks: AST.Block[]) =>
+  oldBlocks.flatMap((prev) => {
+    const unchanged = newBlocks.some(
+      (block) => block.id === prev.id && dequal(prev, block)
+    );
 
-  evictBlockCache(oldParseRet: ParseRet[], toEvict: string[]): void;
+    return unchanged ? [] : [prev.id];
+  });
 
-  has(defName: string): boolean;
-  delete(defName: string): void;
+const getReassignedSymbols = (program: AST.Block[]) => {
+  const reassigned = new Set<string>();
+  const seen = new Set<string>();
 
-  hasLoc(loc: ValueLocation): boolean;
-  addLocToCache(loc: ValueLocation, r: InBlockResult): void;
-}
+  iterProgram(program, (stmt) => {
+    const sym = getDefinedSymbol(stmt);
 
-export class ComputationRealm implements IComputationRealm {
+    if (sym != null) {
+      if (seen.has(sym)) {
+        reassigned.add(sym);
+      }
+
+      seen.add(sym);
+    }
+  });
+
+  return reassigned;
+};
+
+/**
+ * If any variable is reassigned, every assignment to it gets marked here
+ */
+export const findReassignments = (
+  oldProgram: AST.Block[],
+  newProgram: AST.Block[]
+) => {
+  const reassigned = new Set([
+    ...getReassignedSymbols(oldProgram),
+    ...getReassignedSymbols(newProgram),
+  ]);
+
+  return findAssignmentsToSymbols(oldProgram, reassigned);
+};
+
+export class ComputationRealm {
   interpreterRealm = new Realm();
   inferContext = makeInferContext();
-  locCache = new Map<string, InBlockResult>();
+  locCache: LocationSet;
 
-  evictBlockCache(oldParseRet: ParseRet[], toEvict: string[]) {
-    const program = getGoodBlocks(oldParseRet);
+  constructor(locations?: ValueLocation[]) {
+    this.locCache = new LocationSet(locations);
+  }
 
-    const allLocsToClear = [
-      ...getAllBlockLocations(program, toEvict),
-      ...getDependents(program, toEvict),
-    ];
+  evictCache(oldBlocks: AST.Block[], newBlocks: AST.Block[]) {
+    const changedBlockIds = getChangedBlocks(oldBlocks, newBlocks);
+    const dirtyLocs = new LocationSet([
+      ...getSomeBlockLocations(oldBlocks, changedBlockIds),
+      ...findReassignments(oldBlocks, newBlocks),
+    ]);
 
-    for (const loc of allLocsToClear) {
-      this.locCache.delete(stringifyLoc(loc));
+    // evict all which are surely dirty (changed code, reassignments)
+    for (const loc of dirtyLocs) {
+      this.evictStatement(oldBlocks, loc);
+    }
 
-      const sym = getDefinedSymbolAt(program, loc);
-      if (sym) {
-        this.delete(sym);
+    // evict all dependents
+    for (const loc of getDependents(oldBlocks, [...dirtyLocs])) {
+      this.evictStatement(oldBlocks, loc);
+    }
+  }
+
+  evictStatement(program: AST.Block[], loc: ValueLocation) {
+    this.locCache.delete(loc);
+
+    const sym = getDefinedSymbolAt(program, loc);
+    if (sym) {
+      const [type, name] = parseDefName(sym);
+
+      if (type === 'var') {
+        this.interpreterRealm.stack.delete(name);
+        this.inferContext.stack.delete(name);
+      } else {
+        this.interpreterRealm.functions.delete(name);
+        this.inferContext.functionDefinitions.delete(name);
       }
     }
   }
 
-  has(defName: string) {
-    const [type, name] = parseDefName(defName);
-
-    return type === 'var'
-      ? this.inferContext.stack.has(name)
-      : this.inferContext.functionDefinitions.has(name);
+  hasInCache(loc: ValueLocation) {
+    return this.locCache.has(loc);
   }
 
-  delete(defName: string) {
-    const [type, name] = parseDefName(defName);
-
-    if (type === 'var') {
-      this.interpreterRealm.stack.delete(name);
-      this.inferContext.stack.delete(name);
-    } else {
-      this.interpreterRealm.functions.delete(name);
-      this.inferContext.functionDefinitions.delete(name);
-    }
+  markAsCached(loc: ValueLocation) {
+    this.locCache.add(loc);
   }
-
-  hasLoc(loc: ValueLocation) {
-    return this.locCache.has(stringifyLoc(loc));
-  }
-
-  addLocToCache(loc: ValueLocation, value: InBlockResult) {
-    this.locCache.set(stringifyLoc(loc), value);
-  }
-}
-
-/* istanbul ignore next */
-export class TestComputationRealm implements IComputationRealm {
-  interpreterRealm = new Realm();
-  inferContext = makeInferContext();
-  cache: Set<string>;
-  locCache: Set<string>;
-
-  constructor(cacheContents: string[], cachedLocs: ValueLocation[]) {
-    this.cache = new Set(cacheContents);
-    this.locCache = new Set(cachedLocs.map(stringifyLoc));
-  }
-
-  evictBlockCache() {
-    throw new Error('not implemented in the mock');
-  }
-
-  has = (sym: string) => this.cache.has(sym);
-  delete = (sym: string) => this.cache.delete(sym);
-
-  hasLoc = (loc: ValueLocation) => this.locCache.has(stringifyLoc(loc));
-  addLocToCache = () => {};
 }

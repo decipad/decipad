@@ -1,3 +1,4 @@
+import { ComputePanic, ComputeResponse, InBlockResult } from './types';
 import { block, assign, l, r, c } from '../utils';
 
 const testBlocks = (...blocks: AST.Block[]) => {
@@ -45,3 +46,35 @@ export const unparsedProgram: Parser.UnparsedBlock[] = [
     source: 'D = C + 100',
   },
 ];
+
+export const simplifyInBlockResults = (results: InBlockResult[]) => {
+  const simpleUpdates = [];
+  for (const { blockId, statementIndex, valueType, value } of results) {
+    const prefix = blockId + '/' + statementIndex + ' -> ';
+
+    if (valueType.errorCause != null) {
+      simpleUpdates.push(prefix + 'Type Error');
+    } else {
+      simpleUpdates.push(prefix + JSON.stringify(value));
+    }
+  }
+  return simpleUpdates;
+};
+
+export const simplifyComputeResponse = (
+  res: ComputeResponse | ComputePanic
+) => {
+  if (res.type === 'compute-panic') return ['panic: ' + (res.message ?? '')];
+
+  const simpleUpdates = [];
+
+  for (const { blockId, isSyntaxError, results } of res.updates) {
+    if (isSyntaxError) {
+      simpleUpdates.push(blockId + ' -> Syntax Error');
+    } else {
+      simpleUpdates.push(...simplifyInBlockResults(results));
+    }
+  }
+
+  return simpleUpdates;
+};
