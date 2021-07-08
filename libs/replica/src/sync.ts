@@ -3,6 +3,7 @@ import EventEmitter from 'events';
 import { Observable, Subscription } from 'rxjs';
 import { SyncSubscriptionManager } from './sync-subscription-manager';
 import createExternalWebsocketImpl from './external-websocket';
+import { RemoteOp, Mutation, RemoteWebSocketOp } from './types';
 
 const MAX_RECONNECT_MS = Number(process.env.DECI_MAX_RECONNECT_MS) || 10000;
 const fetchPrefix = process.env.DECI_API_URL || '';

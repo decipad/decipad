@@ -8,8 +8,9 @@ import { toJS } from './utils/to-js';
 import { Sync } from './sync';
 import { ReplicaSync } from './replica-sync';
 import { observeSubscriberCount } from './utils/observe-subscriber-count';
+import { AsyncSubject, Mutation } from './types';
 
-interface CreateReplicaOptions<T> {
+export interface CreateReplicaOptions<T> {
   name: string;
   actorId: string;
   userId: string;
@@ -18,6 +19,26 @@ interface CreateReplicaOptions<T> {
   createIfAbsent?: boolean;
   initialStaticValue?: string | null;
   startReplicaSync?: boolean;
+}
+
+export interface ChangeEvent<T> {
+  diffs: Diff[];
+  doc: Doc<{ value: T }>;
+  before: Doc<{ value: T }>;
+}
+
+export interface Replica<T> {
+  mutate: (fn: (doc: T) => void | T) => T | null;
+  observable: Observable<AsyncSubject<T>>;
+  remoteChanges: Observable<ChangeEvent<T>>;
+  localChanges: Observable<Mutation<Doc<{ value: T }>>>;
+  flush: () => void;
+  remove: () => void;
+  getValue: () => T | null;
+  stop: () => void;
+  isActive: () => boolean;
+  subscriptionCountObservable: Observable<number>;
+  beforeRemoteChanges: (() => void) | null;
 }
 
 export function createReplica<T>({
@@ -350,24 +371,4 @@ export function createReplica<T>({
       throw new Error('replica is stopped');
     }
   }
-}
-
-interface ChangeEvent<T> {
-  diffs: Diff[];
-  doc: Doc<{ value: T }>;
-  before: Doc<{ value: T }>;
-}
-
-export interface Replica<T> {
-  mutate: (fn: (doc: T) => void | T) => T | null;
-  observable: Observable<AsyncSubject<T>>;
-  remoteChanges: Observable<ChangeEvent<T>>;
-  localChanges: Observable<Mutation<Doc<{ value: T }>>>;
-  flush: () => void;
-  remove: () => void;
-  getValue: () => T | null;
-  stop: () => void;
-  isActive: () => boolean;
-  subscriptionCountObservable: Observable<number>;
-  beforeRemoteChanges: (() => void) | null;
 }

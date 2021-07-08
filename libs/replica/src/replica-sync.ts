@@ -4,6 +4,7 @@ import debounce from 'lodash.debounce';
 import { Sync } from './sync';
 import { fnQueue } from './utils/fn-queue';
 import { encode } from './utils/resource';
+import { Mutation, RemoteOp } from './types';
 
 const MAX_RETRY_INTERVAL_MS =
   Number(process.env.DECI_MAX_RETRY_INTERVAL_MS) || 10000;
@@ -11,6 +12,8 @@ const SEND_CHANGES_DEBOUNCE_MS =
   Number(process.env.DECI_SEND_CHANGES_DEBOUNCE_MS) || 3000;
 
 const fetchPrefix = process.env.DECI_API_URL || '';
+
+export type { Mutation };
 
 export class ReplicaSync<T> {
   private topic: string;
