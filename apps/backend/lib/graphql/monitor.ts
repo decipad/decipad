@@ -21,6 +21,7 @@ export default {
           return;
         }
         withScope((scope) => {
+          scope.clear();
           scope.addEventProcessor((event) =>
             Handlers.parseRequest(event, (rc.context as any).event)
           );
@@ -43,10 +44,10 @@ export default {
               scope.setExtras({
                 path: error.path,
               });
-              captureException(error);
+              captureException(error, scope);
             } else {
               scope.setExtras({});
-              captureMessage(`GraphQLWrongQuery: ${error.message}`);
+              captureMessage(`GraphQLWrongQuery: ${error.message}`, scope);
             }
           });
         });
