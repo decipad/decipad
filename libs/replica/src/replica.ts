@@ -19,6 +19,9 @@ export interface CreateReplicaOptions<T> {
   createIfAbsent?: boolean;
   initialStaticValue?: string | null;
   startReplicaSync?: boolean;
+  maxRetryIntervalMs: number;
+  sendChangesDebounceMs: number;
+  fetchPrefix: string;
 }
 
 export interface ChangeEvent<T> {
@@ -50,6 +53,9 @@ export function createReplica<T>({
   createIfAbsent = false,
   initialStaticValue = null,
   startReplicaSync = true,
+  maxRetryIntervalMs,
+  sendChangesDebounceMs,
+  fetchPrefix,
 }: CreateReplicaOptions<T>): Replica<T> {
   const inTests = navigator.userAgent.includes('jsdom');
   let stopped = false;
@@ -110,6 +116,9 @@ export function createReplica<T>({
     localChangesObservable: localChanges,
     subscriptionCountObservable,
     start: startReplicaSync,
+    maxRetryIntervalMs,
+    sendChangesDebounceMs,
+    fetchPrefix,
   });
 
   let remoteDocSubscription: Subscription | null = null;

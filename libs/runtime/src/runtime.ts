@@ -8,6 +8,9 @@ interface RuntimeConstructorOptions {
   isSynced?: boolean;
 }
 
+const maxReconnectMs = Number(process.env.DECI_MAX_RECONNECT_MS) || 10000;
+const fetchPrefix = process.env.DECI_API_URL || '';
+
 class Runtime {
   userId: string;
   actorId: string;
@@ -21,7 +24,7 @@ class Runtime {
     this.userId = userId;
     this.actorId = actorId;
     this.isSynced = isSynced;
-    this.sync = new Sync({ start: isSynced });
+    this.sync = new Sync({ start: isSynced, maxReconnectMs, fetchPrefix });
   }
 
   startPadEditor(padId: Id) {

@@ -6,16 +6,13 @@ import { fnQueue } from './utils/fn-queue';
 import { encode } from './utils/resource';
 import { Mutation, RemoteOp } from './types';
 
-const MAX_RETRY_INTERVAL_MS =
-  Number(process.env.DECI_MAX_RETRY_INTERVAL_MS) || 10000;
-const SEND_CHANGES_DEBOUNCE_MS =
-  Number(process.env.DECI_SEND_CHANGES_DEBOUNCE_MS) || 3000;
-
-const fetchPrefix = process.env.DECI_API_URL || '';
-
 export type { Mutation };
 
 export class ReplicaSync<T> {
+  private maxRetryIntervalMs: number;
+  private sendChangesDebounceMs: number;
+  private fetchPrefix: string;
+
   private topic: string;
   private sync: Sync<T>;
   private localChangesObservable: Observable<Mutation<Doc<{ value: T }>>>;
@@ -37,19 +34,30 @@ export class ReplicaSync<T> {
   private lastSentChangeCount = Infinity;
 
   constructor({
+    maxRetryIntervalMs,
+    sendChangesDebounceMs,
+    fetchPrefix,
     topic,
     sync,
     localChangesObservable,
     subscriptionCountObservable,
-    start = true,
+    start,
   }: {
+    maxRetryIntervalMs: number;
+    sendChangesDebounceMs: number;
+    fetchPrefix: string;
     topic: string;
     sync: Sync<T>;
     localChangesObservable: Observable<Mutation<Doc<{ value: T }>>>;
     subscriptionCountObservable: Observable<number>;
     start: boolean;
   }) {
+    this.maxRetryIntervalMs = maxRetryIntervalMs;
+    this.sendChangesDebounceMs = sendChangesDebounceMs;
+    this.fetchPrefix = fetchPrefix;
+
     this.topic = topic;
+
     this.sync = sync;
     this.localChangesObservable = localChangesObservable;
     this.subscriptionCountObservable = subscriptionCountObservable;
@@ -57,7 +65,7 @@ export class ReplicaSync<T> {
     this.sendChanges = this.sendChanges.bind(this);
     this.debouncedSendChanges = debounce(
       this.sendChanges,
-      SEND_CHANGES_DEBOUNCE_MS
+      this.sendChangesDebounceMs
     );
 
     if (start) {
@@ -146,7 +154,7 @@ export class ReplicaSync<T> {
     this.queue
       .push(() => this._fetch())
       .catch(() => {
-        setTimeout(() => this.fetch(), randomRetryTimeout());
+        setTimeout(() => this.fetch(), this.randomRetryTimeout());
       });
   }
 
@@ -170,7 +178,7 @@ export class ReplicaSync<T> {
           await this.reconcile();
         })
         .catch(() => {
-          setTimeout(() => this.sendChanges(), randomRetryTimeout());
+          setTimeout(() => this.sendChanges(), this.randomRetryTimeout());
         });
     }
   }
@@ -294,11 +302,11 @@ export class ReplicaSync<T> {
       }); // One last attempt
   }
 
-  remoteUrl(): string {
-    return fetchPrefix + '/api/syncdoc/' + encode(this.topic);
+  private remoteUrl(): string {
+    return this.fetchPrefix + '/api/syncdoc/' + encode(this.topic);
   }
-}
 
-function randomRetryTimeout() {
-  return Math.ceil(Math.random() * MAX_RETRY_INTERVAL_MS);
+  private randomRetryTimeout() {
+    return Math.ceil(Math.random() * this.maxRetryIntervalMs);
+  }
 }

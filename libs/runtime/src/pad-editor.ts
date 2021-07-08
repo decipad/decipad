@@ -14,6 +14,11 @@ import { uri } from './utils/uri';
 
 const DEBOUNCE_PROCESS_SLATE_OPS =
   Number(process.env.DECI_DEBOUNCE_PROCESS_SLATE_OPS) || 500;
+const MAX_RETRY_INTERVAL_MS =
+  Number(process.env.DECI_MAX_RETRY_INTERVAL_MS) || 10000;
+const SEND_CHANGES_DEBOUNCE_MS =
+  Number(process.env.DECI_SEND_CHANGES_DEBOUNCE_MS) || 3000;
+const fetchPrefix = process.env.DECI_API_URL || '';
 
 const initialValue = toSync([
   {
@@ -67,6 +72,9 @@ class PadEditor {
       initialStaticValue,
       createIfAbsent: true,
       startReplicaSync,
+      maxRetryIntervalMs: MAX_RETRY_INTERVAL_MS,
+      sendChangesDebounceMs: SEND_CHANGES_DEBOUNCE_MS,
+      fetchPrefix,
     });
     this.replica.beforeRemoteChanges = () => {
       this.processSlateOps();

@@ -4,6 +4,12 @@ import fetch from 'jest-fetch-mock';
 import { createReplica as replica } from './replica';
 import { Sync } from './sync';
 
+const syncOptions = {
+  start: true,
+  fetchPrefix: 'http://localhost:3333',
+  maxReconnectMs: 3000,
+};
+
 describe('replica sync', () => {
   beforeEach(() => {
     fetch.enableMocks();
@@ -15,9 +21,12 @@ describe('replica sync', () => {
       name: '/test/id',
       userId: 'test user id',
       actorId: 'test actor id',
-      sync: new Sync(),
+      sync: new Sync(syncOptions),
       initialValue: '',
       createIfAbsent: true,
+      maxRetryIntervalMs: 3000,
+      sendChangesDebounceMs: 1,
+      fetchPrefix: syncOptions.fetchPrefix,
     });
 
     r.mutate((s) => s + 'ABC');
@@ -55,8 +64,11 @@ describe('replica sync', () => {
       name: '/test/id2',
       userId: 'test user id',
       actorId: 'test actor id',
-      sync: new Sync(),
+      sync: new Sync(syncOptions),
       initialValue: '',
+      maxRetryIntervalMs: 3000,
+      sendChangesDebounceMs: 1,
+      fetchPrefix: syncOptions.fetchPrefix,
     });
 
     await waitForExpect(() => {
