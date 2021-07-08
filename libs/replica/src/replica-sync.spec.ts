@@ -1,25 +1,21 @@
 import Automerge from 'automerge';
 import waitForExpect from 'wait-for-expect';
-import { createReplica as replica } from './replica';
-import { Runtime } from './runtime';
-import { Sync } from './sync';
 import fetch from 'jest-fetch-mock';
+import { createReplica as replica } from './replica';
+import { Sync } from './sync';
 
 describe('replica sync', () => {
   beforeEach(() => {
     fetch.enableMocks();
     fetch.resetMocks();
   });
+
   test('created locally eventually syncs to remote', async () => {
-    const mockRuntime = {
+    const r = replica<string>({
+      name: '/test/id',
       userId: 'test user id',
       actorId: 'test actor id',
       sync: new Sync(),
-    } as unknown as Runtime;
-
-    const r = replica<string>({
-      name: '/test/id',
-      runtime: mockRuntime,
       initialValue: '',
       createIfAbsent: true,
     });
@@ -51,19 +47,15 @@ describe('replica sync', () => {
   });
 
   test('created remotely eventually syncs to local', async () => {
-    const mockRuntime = {
-      userId: 'test user id',
-      actorId: 'test actor id',
-      sync: new Sync(),
-    } as unknown as Runtime;
-
     const doc = Automerge.from({ value: 'ABCDEFGHIJK' });
     const docStr = Automerge.save(doc);
     fetch.mockResponse(docStr);
 
     const r = replica<string>({
       name: '/test/id2',
-      runtime: mockRuntime,
+      userId: 'test user id',
+      actorId: 'test actor id',
+      sync: new Sync(),
       initialValue: '',
     });
 

@@ -3,7 +3,7 @@ import debounce from 'lodash.debounce';
 import { Operation as SlateOperation } from 'slate';
 import { nanoid } from 'nanoid';
 import { Runtime } from './runtime';
-import { createReplica, Replica } from './replica';
+import { createReplica, Replica } from '@decipad/replica';
 import { fromSlateOpType, SupportedSlateOpTypes } from './from-slate-op';
 import { toSlateOps } from './to-slate-ops';
 import { toJS } from './utils/to-js';
@@ -60,7 +60,9 @@ class PadEditor {
 
     this.replica = createReplica<SyncPadDoc>({
       name: uri('pads', padId, 'content'),
-      runtime,
+      actorId: runtime.actorId,
+      userId: runtime.userId,
+      sync: runtime.sync,
       initialValue,
       initialStaticValue,
       createIfAbsent: true,
@@ -139,8 +141,6 @@ class PadEditor {
         if (op.isRemote === true) {
           continue;
         }
-        // console.log('before:', this.replica.getValue())
-        // console.trace('OP:', op);
         const applyOp = fromSlateOpType(
           (op as unknown as ExtendedSlate.ExtendedSlateOperation)
             .type as SupportedSlateOpTypes

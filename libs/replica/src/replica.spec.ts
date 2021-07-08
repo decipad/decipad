@@ -1,19 +1,14 @@
 import { createReplica as replica } from './replica';
-import { timeout } from './utils/timeout';
-import { Runtime } from './runtime';
 import { Sync } from './sync';
+import { timeout } from './utils/timeout';
 
 describe('replica', () => {
   test('gets inactive when it has no subscribers', async () => {
-    const mockRuntime = {
+    const r = replica<string>({
+      name: 'test',
       userId: 'test user id',
       actorId: 'test actor id',
       sync: new Sync(),
-    } as unknown as Runtime;
-
-    const r = replica<string>({
-      name: 'test',
-      runtime: mockRuntime,
       initialValue: '',
       createIfAbsent: true,
     });

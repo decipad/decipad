@@ -1,7 +1,6 @@
 import { Observable, BehaviorSubject } from 'rxjs';
 import { PadEditor } from './pad-editor';
-import { Sync } from './sync';
-import createExternalWebsocketImpl from './external-websocket';
+import { Sync } from '@decipad/replica';
 
 interface RuntimeConstructorOptions {
   userId: string;
@@ -58,7 +57,7 @@ class Runtime {
   }
 
   websocketImpl(): typeof WebSocket {
-    return createExternalWebsocketImpl(this.sync);
+    return this.sync.websocketImpl();
   }
 
   stop() {

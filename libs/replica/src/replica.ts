@@ -3,24 +3,28 @@ import Automerge, { Diff, Change } from 'automerge';
 import { Observable, Subscription, Subject, combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { dequal } from 'dequal';
-import { Runtime } from './runtime';
 import { fnQueue } from './utils/fn-queue';
 import { toJS } from './utils/to-js';
+import { Sync } from './sync';
 import { ReplicaSync } from './replica-sync';
 import { observeSubscriberCount } from './utils/observe-subscriber-count';
 
 interface CreateReplicaOptions<T> {
   name: string;
-  runtime: Runtime;
+  actorId: string;
+  userId: string;
+  sync: Sync<T>;
   initialValue?: T | null;
   createIfAbsent?: boolean;
   initialStaticValue?: string | null;
   startReplicaSync?: boolean;
 }
 
-function createReplica<T>({
+export function createReplica<T>({
   name,
-  runtime,
+  actorId,
+  userId,
+  sync: globalSync,
   initialValue = null,
   createIfAbsent = false,
   initialStaticValue = null,
@@ -81,7 +85,7 @@ function createReplica<T>({
 
   const sync = new ReplicaSync<T>({
     topic: name,
-    runtime,
+    sync: globalSync,
     localChangesObservable: localChanges,
     subscriptionCountObservable,
     start: startReplicaSync,
@@ -224,7 +228,7 @@ function createReplica<T>({
       str = initialStaticValue;
     }
     if (str !== null) {
-      doc = Automerge.load(str, runtime.actorId);
+      doc = Automerge.load(str, actorId);
     } else if (createIfAbsent) {
       doc = Automerge.from({ value: initialValue }, 'starter') as Doc<{
         value: T;
@@ -243,7 +247,7 @@ function createReplica<T>({
   function getDocFromLocalStorage(): Doc<{ value: T }> | null {
     const str = window.localStorage.getItem(key());
     if (str !== null) {
-      return Automerge.load(str, runtime.actorId) as Doc<{ value: T }>;
+      return Automerge.load(str, actorId) as Doc<{ value: T }>;
     }
     return null;
   }
@@ -257,7 +261,7 @@ function createReplica<T>({
   }
 
   function key(): string {
-    return `${runtime.userId}:${name}`;
+    return `${userId}:${name}`;
   }
 
   function isActive(): boolean {
@@ -354,7 +358,7 @@ interface ChangeEvent<T> {
   before: Doc<{ value: T }>;
 }
 
-interface Replica<T> {
+export interface Replica<T> {
   mutate: (fn: (doc: T) => void | T) => T | null;
   observable: Observable<AsyncSubject<T>>;
   remoteChanges: Observable<ChangeEvent<T>>;
@@ -367,6 +371,3 @@ interface Replica<T> {
   subscriptionCountObservable: Observable<number>;
   beforeRemoteChanges: (() => void) | null;
 }
-
-export { createReplica };
-export type { Replica };

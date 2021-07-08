@@ -1,7 +1,7 @@
 import { Observable, Subscription, Subject } from 'rxjs';
 import Automerge, { Change, Doc } from 'automerge';
 import debounce from 'lodash.debounce';
-import { Runtime } from './runtime';
+import { Sync } from './sync';
 import { fnQueue } from './utils/fn-queue';
 import { encode } from './utils/resource';
 
@@ -14,7 +14,7 @@ const fetchPrefix = process.env.DECI_API_URL || '';
 
 export class ReplicaSync<T> {
   private topic: string;
-  private runtime: Runtime;
+  private sync: Sync<T>;
   private localChangesObservable: Observable<Mutation<Doc<{ value: T }>>>;
   private subscriptionCountObservable: Observable<number>;
 
@@ -35,19 +35,19 @@ export class ReplicaSync<T> {
 
   constructor({
     topic,
-    runtime,
+    sync,
     localChangesObservable,
     subscriptionCountObservable,
     start = true,
   }: {
     topic: string;
-    runtime: Runtime;
+    sync: Sync<T>;
     localChangesObservable: Observable<Mutation<Doc<{ value: T }>>>;
     subscriptionCountObservable: Observable<number>;
     start: boolean;
   }) {
     this.topic = topic;
-    this.runtime = runtime;
+    this.sync = sync;
     this.localChangesObservable = localChangesObservable;
     this.subscriptionCountObservable = subscriptionCountObservable;
 
@@ -99,7 +99,7 @@ export class ReplicaSync<T> {
         return;
       }
 
-      const remoteOpsObservable = this.runtime.sync.subscribe(
+      const remoteOpsObservable = this.sync.subscribe(
         this.topic,
         this.localChangesObservable
       );
@@ -135,7 +135,7 @@ export class ReplicaSync<T> {
     if (!this.subscribed) {
       return;
     }
-    this.runtime.sync.unsubscribe(this.topic, this.localChangesObservable);
+    this.sync.unsubscribe(this.topic, this.localChangesObservable);
     this.subscribed = false;
   }
 

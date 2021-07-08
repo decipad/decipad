@@ -2,6 +2,7 @@ import { Doc } from 'automerge';
 import EventEmitter from 'events';
 import { Observable, Subscription } from 'rxjs';
 import { SyncSubscriptionManager } from './sync-subscription-manager';
+import createExternalWebsocketImpl from './external-websocket';
 
 const MAX_RECONNECT_MS = Number(process.env.DECI_MAX_RECONNECT_MS) || 10000;
 const fetchPrefix = process.env.DECI_API_URL || '';
@@ -76,6 +77,10 @@ export class Sync<T> extends EventEmitter {
       clearTimeout(this.timeout);
     }
     this.disconnect();
+  }
+
+  websocketImpl(): typeof WebSocket {
+    return createExternalWebsocketImpl(this);
   }
 
   private disconnect() {
