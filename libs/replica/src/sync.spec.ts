@@ -1,37 +1,59 @@
 import { nanoid } from 'nanoid';
 import { Server as WebSocketServer, WebSocket } from 'mock-socket';
 import waitForExpect from 'wait-for-expect';
-import { DeciRuntime } from './';
-import { timeout } from './utils/timeout';
 import fetch from 'jest-fetch-mock';
-import Automerge from 'automerge';
+import Automerge, { Text, List } from 'automerge';
 import { Subscription } from 'rxjs';
 import assert from 'assert';
-import { Editor, createEditor, Operation, Node } from 'slate';
-import { PadEditor } from './pad-editor';
+import { createReplica, Replica } from './replica';
+import { Sync } from './sync';
+import { timeout } from './utils/timeout';
 import randomChar from './utils/random-char';
+import { toJS } from './utils/to-js';
+
+type Model = List<Text>;
+
+interface DeciWebsocketServer {
+  socketHandler(socket: WebSocket): void;
+  notify(topic: string, message: string): void;
+}
 
 waitForExpect.defaults.interval = 500;
 
-const REPLICA_COUNT = 3;
-const MAX_SMALL_TIMEOUT = 500;
-const MAX_TINY_TIMEOUT = 50;
-const fetchPrefix = process.env.DECI_API_URL + '/api';
+const replicaCount = 3;
+const maxSmallTimeout = 500;
+const maxTinyTimeout = 50;
+const fetchPrefix = 'http://localhost:3333/api';
+const maxRetryIntervalMs = 3000;
+const sendChangesDebounceMs = 1;
+
+const syncOptions = {
+  start: true,
+  fetchPrefix: 'http://localhost:3333',
+  maxReconnectMs: 3000,
+};
 
 describe('sync', () => {
-  const replicas: DeciRuntime[] = [];
+  const globalSyncs: Sync<Model>[] = [];
+  const replicas: Replica<Model>[] = [];
   let websocketServer: WebSocketServer;
-  const padId = nanoid();
-  const padContents: PadEditor[] = [];
-  const padSubscriptions: Subscription[] = [];
-  const padEditors: Editor[] = [];
   let deciWebsocketServer = null;
 
   beforeAll(() => {
-    for (let i = 0; i < REPLICA_COUNT; i++) {
-      const userId = nanoid();
-      const actorId = nanoid();
-      replicas.push(new DeciRuntime({ userId, actorId }));
+    for (let i = 0; i < replicaCount; i++) {
+      const sync = new Sync<Model>(syncOptions);
+      globalSyncs.push(sync);
+      replicas.push(createReplica<Model>({
+        name: 'shared1',
+        userId: nanoid(),
+        actorId: nanoid(),
+        sync,
+        fetchPrefix,
+        maxRetryIntervalMs,
+        sendChangesDebounceMs,
+        createIfAbsent: true,
+        initialValue: [],
+      }));
     }
   });
 
@@ -43,9 +65,25 @@ describe('sync', () => {
     fetch.mockIf(() => true, apiServer(deciWebsocketServer));
   });
 
-  it('can send and receive extraneous websocket messages', (done) => {
-    const runtime = replicas[0];
-    const WebsocketClass = runtime.websocketImpl();
+  afterAll(() => {
+    for (const sync of globalSyncs) {
+      sync.stop();
+    }
+  });
+
+  afterAll(() => {
+    for (const replica of replicas) {
+      replica.stop();
+    }
+  });
+
+  afterAll((done) => {
+    websocketServer.stop(done);
+  });
+
+  it.skip('can send and receive extraneous websocket messages', (done) => {
+    const sync = globalSyncs[0];
+    const WebsocketClass = sync.websocketImpl();
     const websocket = new WebsocketClass('bogus url');
     let hadResponse = false;
     let completed = false;
@@ -80,33 +118,10 @@ describe('sync', () => {
     expect(websocket.readyState).toBe(WebSocket.CONNECTING);
   });
 
-  it('creates a pad on one of the replicas', async () => {
-    const replica = replicas[0];
-    const content = replica.startPadEditor(padId);
-    padContents.push(content);
-
-    const editor = createEditor();
-    editor.number = 0;
-    padEditors.push(editor);
-    padSubscriptions.push(wireEditor(editor, content));
-  });
-
-  it('creates other replicas', async () => {
-    for (let i = 1; i < REPLICA_COUNT; i++) {
-      const content = replicas[i].startPadEditor(padId);
-      padContents.push(content);
-
-      const editor = createEditor();
-      editor.number = i;
-      padEditors.push(editor);
-      padSubscriptions.push(wireEditor(editor, content));
-    }
-  });
-
-  it('gets the pad contents', async () => {
+  it('gets the replica contents', async () => {
     let first;
-    for (const rep of padContents) {
-      const content = await rep.getValue();
+    for (const rep of replicas) {
+      const content = await toJS(rep.getValue());
       if (!first) {
         first = content;
       } else {
@@ -115,63 +130,29 @@ describe('sync', () => {
     }
   }, 10000);
 
-  it('makes random changes to the editors', async () => {
-    await randomChangesToEditors(padEditors, 100);
+  it('makes random changes to the replicas', async () => {
+    await randomChangesToReplicas(replicas, 100);
   }, 90000);
 
-  it('waits a bit', async () => await timeout(10000), 11000);
+  // it('waits a bit', async () => await timeout(10000), 11000);
 
   it('all converges', async () => {
     await waitForExpect(
       () => {
-        let editorIndex = -1;
-        for (const editor1 of padEditors) {
-          editorIndex += 1;
-
-          // test if contents are in sync with editor
-          expect(editor1.children).toMatchObject(
-            padContents[editorIndex].getValue()
-          );
-
-          // test if editors are in sync with each other
-          for (const editor2 of padEditors) {
-            if (editor1 === editor2) {
-              continue;
-            }
-            expect(editor1.children).toMatchObject(editor2.children);
-          }
-        }
-
-        // test if contents are in sync with each other
-        for (const content1 of padContents) {
-          for (const content2 of padContents) {
-            if (content1 === content2) {
-              continue;
-            }
-            expect(content1.getValue()).toMatchObject(content2.getValue());
-          }
+        const r1Value = toJS(replicas[0].getValue());
+        console.log(toJS(r1Value));
+        for (const replica2 of replicas.slice(1)) {
+          const r2Value = toJS(replica2.getValue());
+          console.log(r2Value);
+          // test if contents are in sync
+          expect(r1Value).toMatchObject(r2Value);
         }
       },
-      120000,
-      10000
+      30000,
+      1000
     );
   }, 130000);
 
-  afterAll(() => {
-    for (const sub of padSubscriptions) {
-      sub.unsubscribe();
-    }
-  });
-
-  afterAll(() => {
-    for (const replica of replicas) {
-      replica.stop();
-    }
-  });
-
-  afterAll((done) => {
-    websocketServer.stop(done);
-  });
 });
 
 function apiServer(deciWebsocketServer: DeciWebsocketServer) {
@@ -235,7 +216,7 @@ function apiServer(deciWebsocketServer: DeciWebsocketServer) {
         status: 404,
       };
     } catch (err) {
-      console.log(err);
+      console.error(err);
       throw err;
     }
   }
@@ -264,7 +245,7 @@ function apiServer(deciWebsocketServer: DeciWebsocketServer) {
         status: 201,
       };
     } catch (err) {
-      console.log(err);
+      console.error(err);
       throw err;
     }
   }
@@ -283,7 +264,7 @@ function apiServer(deciWebsocketServer: DeciWebsocketServer) {
         status: 404,
       };
     } catch (err) {
-      console.log(err);
+      console.error(err);
       throw err;
     }
   }
@@ -363,119 +344,69 @@ function createDeciWebsocketServer(): DeciWebsocketServer {
   };
 }
 
-function wireEditor(editor: Editor, content: PadEditor) {
-  const sub = content.slateOps().subscribe((ops) => {
-    Editor.withoutNormalizing(editor, () => {
-      for (const op of ops) {
-        editor.apply(op);
-      }
-    });
-  });
-
-  editor.children = content.getValue();
-  editor.onChange = () => {
-    const ops = editor.operations;
-    if (ops && ops.length) {
-      content.sendSlateOperations(ops);
-    }
-  };
-
-  return sub;
-}
-
-async function randomChangesToEditors(editors: Editor[], changeCount: number) {
+async function randomChangesToReplicas(replicas: Replica<Model>[], changeCount: number) {
   await Promise.all(
-    editors.map((editor) => randomChangesToEditor(editor, changeCount))
+    replicas.map((replica) => randomChangesToReplica(replica, changeCount))
   );
 }
 
-async function randomChangesToEditor(editor: Editor, changeCount: number) {
+async function randomChangesToReplica(replica: Replica<Model>, changeCount: number) {
   for (let i = 0; i < changeCount; i++) {
     await randomSmallTimeout();
-    const ops = randomChangeToEditor(editor);
-    Editor.withoutNormalizing(editor, () => {
-      for (const op of ops) {
-        editor.apply(op);
-      }
-    });
+    randomChangeToReplica(replica);
   }
 }
 
-function randomChangeToEditor(editor: Editor): Operation[] {
-  const candidates = (editor.children[0] as { children: Node[] })
-    .children as Node[];
+function randomChangeToReplica(replica: Replica<Model>) {
+  const value = replica.getValue();
+  const candidates = value!;
   const candidateIndex = pickRandomIndex(candidates);
-  const candidate = candidates[candidateIndex] as { children: Node[] };
-  const text = ((candidate.children as Node[])[0] as { text: string })
-    .text as string;
-
-  if (text.length < 6) {
-    return randomInsert(candidateIndex, text);
+  const candidate = candidates[candidateIndex];
+  if (!candidate || candidate.length < 6) {
+    return randomInsert(replica, candidateIndex);
   }
 
-  // TODO: random merge
   const candidateOp = pickRandom([randomInsert, randomRemove, randomSplit]);
 
-  return candidateOp(candidateIndex, text, candidate);
+  candidateOp(replica, candidateIndex);
 }
 
-function randomInsert(index: number, text: string): Operation[] {
-  const ops: Operation[] = [];
-  const pos = pickRandomIndex(text);
-  ops.push({
-    type: 'insert_text',
-    path: [0, index, 0],
-    offset: pos,
-    text: randomChar(),
+function randomInsert(replica: Replica<Model>, index: number) {
+  replica.mutate((model) => {
+    let text = model[index] as Text;
+    if (text === undefined) {
+      text = new Text();
+      model[index] = text;
+    }
+    const pos = pickRandomIndex(text);
+    text!.insertAt!(pos, randomChar());
   });
-
-  return ops;
 }
 
-function randomRemove(index: number, text: string): Operation[] {
-  const ops: Operation[] = [];
-  const pos = pickRandomIndex(text);
-  ops.push({
-    type: 'remove_text',
-    path: [0, index, 0],
-    offset: pos,
-    text: text[pos],
+function randomRemove(replica: Replica<Model>, index: number) {
+  replica.mutate((model) => {
+    const text = model[index] as Text;
+    const pos = pickRandomIndex(text);
+    text!.deleteAt!(pos);
   });
-
-  return ops;
 }
 
-function randomSplit(index: number, text: string, node: Element): Operation[] {
-  const ops: Operation[] = [];
-  const pos = pickRandomIndex(text);
-  const { children: _, ...props } = node;
-
-  ops.push({
-    type: 'split_node',
-    path: [0, index, 0],
-    position: pos,
-    properties: {},
+function randomSplit(replica: Replica<Model>, index: number) {
+  replica.mutate((model) => {
+    const text = model[index] as Text;
+    const pos = pickRandomIndex(text);
+    const rest = new Text(text!.slice(pos).join(''));
+    model[index] = new Text(text.slice(0, pos).join(''));
+    model!.insertAt!(index + 1, rest);
   });
-
-  ops.push({
-    type: 'split_node',
-    path: [0, index],
-    position: 1,
-    properties: {
-      ...props,
-      id: nanoid(),
-    } as Partial<Sync.Node>,
-  });
-
-  return ops;
 }
 
 function randomSmallTimeout() {
-  return timeout(Math.floor(Math.random() * MAX_SMALL_TIMEOUT));
+  return timeout(Math.floor(Math.random() * maxSmallTimeout));
 }
 
 function randomTinyTimeout() {
-  return timeout(Math.floor(Math.random() * MAX_TINY_TIMEOUT));
+  return timeout(Math.floor(Math.random() * maxTinyTimeout));
 }
 
 function pickRandom(arr: Array<any>): any {
@@ -483,11 +414,6 @@ function pickRandom(arr: Array<any>): any {
   return arr[index];
 }
 
-function pickRandomIndex(arr: Array<any> | string): number {
+function pickRandomIndex(arr: any[] | string): number {
   return Math.floor(Math.random() * arr.length);
-}
-
-interface DeciWebsocketServer {
-  socketHandler(socket: WebSocket): void;
-  notify(topic: string, message: string): void;
 }

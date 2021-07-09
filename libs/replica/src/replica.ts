@@ -200,7 +200,7 @@ export function createReplica<T>({
       throw new Error('cannot mutate unexisting document');
     }
     doc = Automerge.change(ldoc, (doc) => {
-      const value = fn(doc.value as T);
+      const value = fn(doc.value);
       if (value !== undefined) {
         doc.value = value as T;
       }

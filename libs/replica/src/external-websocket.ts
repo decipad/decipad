@@ -30,7 +30,7 @@ export default function createWebsocketImpl<T>(
 
     close() {
       sync.off('websocket', this.onWebSocket);
-      sync.close();
+      sync.maybeClose();
     }
 
     onWebSocket(ws: WebSocket) {

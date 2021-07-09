@@ -36,6 +36,7 @@ export class Sync<T> extends EventEmitter {
   }
 
   start() {
+    console.log('sync starting');
     this.subscriptionManagerTopicSubscription =
       this.subscriptionManager.topicObservable.subscribe(({ op, topic }) => {
         switch (op) {
@@ -61,6 +62,7 @@ export class Sync<T> extends EventEmitter {
     topic: string,
     localChangesObservable: Observable<Mutation<Doc<{ value: T }>>>
   ): Observable<RemoteOp> {
+    console.log('subscribe', topic);
     return this.subscriptionManager.subscribe(topic, localChangesObservable);
   }
 
@@ -68,6 +70,7 @@ export class Sync<T> extends EventEmitter {
     topic: string,
     localChangesObservable: Observable<Mutation<Doc<{ value: T }>>>
   ) {
+    console.log('unsubscribe', topic);
     this.subscriptionManager.unsubscribe(topic, localChangesObservable);
   }
 
@@ -117,7 +120,7 @@ export class Sync<T> extends EventEmitter {
     this.maybeClose();
   }
 
-  private maybeClose() {
+  public maybeClose() {
     if (this.connection) {
       if (this.topics.size === 0) {
         this.disconnect();
@@ -130,6 +133,7 @@ export class Sync<T> extends EventEmitter {
   }
 
   public async connect(force = false) {
+    console.log('websocket connect', force);
     // if connection was opened once forcefully, we should keep that knowledge
     if (force) {
       this.forceConnecting = true;
@@ -154,6 +158,7 @@ export class Sync<T> extends EventEmitter {
     try {
       token = await this.getAuthToken();
     } catch (err) {
+      console.log(err);
       if (
         err.code !== 'ECONNREFUSED' &&
         !err.message.startsWith('Failed fetching token from remote')
@@ -185,12 +190,14 @@ export class Sync<T> extends EventEmitter {
 
   private onWebsocketOpen(event: Event) {
     this.emit('websocket open', event);
+    console.log('websocket opened');
     this.connecting = false;
     if (
       !this.forceConnecting &&
       this.topics.size === 0 &&
       this.connection !== null
     ) {
+      console.log('connection closing');
       this.connection.close();
     } else {
       for (const topic of this.topics) {
@@ -232,6 +239,7 @@ export class Sync<T> extends EventEmitter {
 
   private onWebsocketClose(event: Event) {
     this.emit('websocket close', event);
+    console.log('websocket closed');
     const connection = this.connection;
     if (connection) {
       this.connection = null;
