@@ -57,11 +57,10 @@ export const Editor = ({ padId, autoFocus }: { padId: string, autoFocus: boolean
                   id={padId}
                   editor={editor}
                   plugins={editorPlugins}
-                  initialValue={[{ type: ELEMENT_H1, children: [{ text: '' }] }]}
                   options={options}
                   components={components}
                   editableProps={{ autoFocus }}
-                  onChange={() => onChangeLanguage(value) }
+                  onChange={() => onChangeLanguage(editor.children) }
                 />
                 <SlashCommandsSelect {...getSlashCommandsProps()} />
                 <SideFormattingMenu />
