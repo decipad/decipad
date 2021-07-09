@@ -4,11 +4,9 @@ import { produce } from 'immer';
 import { isCollapsed } from '@udecode/slate-plugins';
 import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { HistoryEditor } from 'slate-history';
-import { Node, Editor, Range, Text } from 'slate';
-import { ReactEditor } from 'slate-react';
+import { Node, Element, Editor, Range, Text } from 'slate';
 import { dequal } from 'dequal';
 import { captureException } from '@sentry/react';
-
 import { PadEditor } from '@decipad/runtime';
 import { makeResultsContextValue, ResultsContextValue } from '@decipad/ui';
 import { ComputeRequest, makeComputer } from '@decipad/language';
@@ -17,8 +15,15 @@ import { RuntimeContext } from '../contexts/Runtime';
 interface IUseRuntimeEditor {
   padId: string;
   editor: Editor | null;
-  setValue: React.Dispatch<React.SetStateAction<Node[] | null>>;
+  setValue: React.Dispatch<React.SetStateAction<Node[] | undefined>>;
 }
+
+interface SlateNode {
+  type: string,
+  children?: SlateNode[];
+  text?: string;
+  id: string;
+};
 
 export function offsetToLineNumber(codeText: string, offset: number) {
   const cumulativeSum = (
@@ -112,7 +117,9 @@ export const useEditor = ({ padId, editor, setValue }: IUseRuntimeEditor) => {
         });
       });
 
-      setValue(padEditor.getValue());
+      const value = padEditor.getValue();
+      console.log('setting value to', value);
+      setValue(value);
     }
 
     return () => sub?.unsubscribe();
@@ -159,34 +166,51 @@ export const useEditor = ({ padId, editor, setValue }: IUseRuntimeEditor) => {
   }, [evaluationRequests, editor, padEditor, runtime]);
 
   const onChangeLanguage = useCallback(
-    ([value]: Node[]) => {
+    (value: SlateNode[]) => {
       if (editor == null || padEditor == null) {
         return;
       }
 
       const ops = editor.operations;
-      if (ops && ops.length && padEditor) {
-        padEditor.sendSlateOperations(ops);
+      if (!ops || ops.length === 0) {
+        return;
       }
 
-      const codeBlocks = (value.children as any[]).filter(
-        (c) => c.type === 'code_block'
-      );
+      editor.operations = [];
+      padEditor.sendSlateOperations(ops);
+
+      console.log('value:', value);
+
+      const codeBlocks = value.filter((node) => node.type === 'code_block');
+
+      const program = codeBlocks.map((block) => ({
+        id: block.id,
+        source: getCodeFromBlock(block),
+      }));
+
+      console.log('Program:', program);
 
       evaluationRequests.next([
         {
           // Subscribe to results in all blocks
           subscriptions: codeBlocks.map((b) => b.id),
-          program: codeBlocks.map((block) => ({
-            id: block.id,
-            source: block.children[0].text,
-          })),
+          program,
         },
         getCursorPos(editor),
       ]);
+
+      setValue(value as Node[]);
     },
     [editor, padEditor, evaluationRequests]
   );
 
   return { onChangeLanguage, results };
 };
+
+function getCodeFromBlock(block: SlateNode): string {
+  if (block.text) {
+    return block.text;
+  }
+
+  return (block.children || []).map(getCodeFromBlock).join('\n');
+}

@@ -1,12 +1,11 @@
 import React, { ReactNode, useCallback, useState } from 'react';
-import { Transforms } from 'slate';
-import { ReactEditor } from 'slate-react';
+import { Transforms, Editor } from 'slate';
 import { useToasts } from 'react-toast-notifications';
 import slug from 'slug';
 import camelcase from 'camelcase';
 
 interface DropFileProps {
-  editor: ReactEditor;
+  editor: Editor;
   children: ReactNode;
 }
 

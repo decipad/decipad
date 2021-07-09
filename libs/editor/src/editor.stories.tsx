@@ -6,4 +6,4 @@ export default {
   component: Editor,
 };
 
-export const Default = () => <Editor />;
+export const Default = () => <Editor padId="test-pad-id-1" autoFocus />;
