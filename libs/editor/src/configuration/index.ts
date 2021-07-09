@@ -1,6 +1,5 @@
 import {
   BlockquoteElement,
-  CodeBlockElement,
   createSlatePluginsComponents,
   createSlatePluginsOptions,
   ELEMENT_BLOCKQUOTE,
@@ -14,6 +13,7 @@ import {
   StyledElement,
   withProps,
 } from '@udecode/slate-plugins';
+import { CodeBlock } from '../components/CodeBlock';
 import { withStyledPlaceHolders } from '../utils/withStyledPlaceholders';
 
 export * from './plugins';
@@ -93,7 +93,7 @@ let components = createSlatePluginsComponents({
       },
     },
   }),
-  [ELEMENT_CODE_BLOCK]: withProps(CodeBlockElement, {
+  [ELEMENT_CODE_BLOCK]: withProps(CodeBlock, {
     styles: {
       root: {
         borderRadius: '16px',
