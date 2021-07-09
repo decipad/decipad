@@ -29,10 +29,7 @@
     }
   },
   "projects": {
-    "language": {
-      "tags": []
-    },
-    "runtime": {
+    "backend": {
       "tags": []
     },
     "client": {
@@ -43,19 +40,26 @@
       "tags": [],
       "implicitDependencies": ["client"]
     },
-    "ui": {
-      "tags": []
-    },
     "editor": {
       "tags": []
     },
-    "backend": {
-      "tags": []
+    "editor-e2e": {
+      "tags": [],
+      "implicitDependencies": ["editor"]
     },
     "kafka-lite": {
       "tags": []
     },
+    "language": {
+      "tags": []
+    },
     "queries": {
+      "tags": []
+    },
+    "runtime": {
+      "tags": []
+    },
+    "ui": {
       "tags": []
     }
   }

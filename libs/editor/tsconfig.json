@@ -5,5 +5,21 @@
     "jsx": "react"
   },
   "include": ["src"],
-  "references": [{ "path": "../runtime" }, { "path": "../ui" }]
+  "references": [
+    {
+      "path": "../runtime"
+    },
+    {
+      "path": "../ui"
+    },
+    {
+      "path": "./.storybook/tsconfig.json"
+    }
+  ],
+  "exclude": [
+    "**/*.stories.ts",
+    "**/*.stories.js",
+    "**/*.stories.jsx",
+    "**/*.stories.tsx"
+  ]
 }
