@@ -4,7 +4,7 @@ import { produce } from 'immer';
 import { isCollapsed } from '@udecode/slate-plugins';
 import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { HistoryEditor } from 'slate-history';
-import { Node, Element, Editor, Range, Text } from 'slate';
+import { Node, Editor, Range, Text } from 'slate';
 import { dequal } from 'dequal';
 import { captureException } from '@sentry/react';
 import { PadEditor } from '@decipad/runtime';
@@ -118,7 +118,6 @@ export const useEditor = ({ padId, editor, setValue }: IUseRuntimeEditor) => {
       });
 
       const value = padEditor.getValue();
-      console.log('setting value to', value);
       setValue(value);
     }
 
@@ -179,16 +178,12 @@ export const useEditor = ({ padId, editor, setValue }: IUseRuntimeEditor) => {
       editor.operations = [];
       padEditor.sendSlateOperations(ops);
 
-      console.log('value:', value);
-
       const codeBlocks = value.filter((node) => node.type === 'code_block');
 
       const program = codeBlocks.map((block) => ({
         id: block.id,
         source: getCodeFromBlock(block),
       }));
-
-      console.log('Program:', program);
 
       evaluationRequests.next([
         {
@@ -201,7 +196,7 @@ export const useEditor = ({ padId, editor, setValue }: IUseRuntimeEditor) => {
 
       setValue(value as Node[]);
     },
-    [editor, padEditor, evaluationRequests]
+    [editor, padEditor, evaluationRequests, setValue]
   );
 
   return { onChangeLanguage, results };

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { createEditor, Node } from 'slate';
 import styled from '@emotion/styled';
-import { ELEMENT_H1, SlatePlugins, pipe, withSlatePlugins } from '@udecode/slate-plugins';
+import { SlatePlugins, pipe, withSlatePlugins } from '@udecode/slate-plugins';
 import { Box, Container } from '@chakra-ui/react';
 import { ResultsContextProvider } from '@decipad/ui';
 import { SideFormattingMenu } from './components/SideFormattingMenu';

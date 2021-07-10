@@ -1,15 +1,9 @@
 {
   "extends": "../tsconfig.json",
-  "compilerOptions": {
-    "experimentalDecorators": true,
-    "emitDecoratorMetadata": true,
-    "outDir": ""
-  },
   "exclude": [
     "../**/*.spec.ts",
     "../**/*.spec.js",
     "../**/*.spec.tsx",
     "../**/*.spec.jsx"
-  ],
-  "include": [ "../src/**/*", "*.js" ]
+  ]
 }

@@ -13,7 +13,7 @@ import {
   StyledElement,
   withProps,
 } from '@udecode/slate-plugins';
-import { CodeBlock } from '../components/CodeBlock';
+import { CodeBlock } from '@decipad/ui';
 import { withStyledPlaceHolders } from '../utils/withStyledPlaceholders';
 
 export * from './plugins';
