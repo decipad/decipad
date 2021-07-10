@@ -1,4 +1,3 @@
-import { Observable, BehaviorSubject } from 'rxjs';
 import { PadEditor } from './pad-editor';
 import { Sync } from '@decipad/replica';
 
@@ -17,7 +16,6 @@ class Runtime {
   isSynced: boolean;
 
   sync: Sync<AnySyncValue>;
-  sessionSubject = new BehaviorSubject<Session | null>(null);
   editors: Map<Id, PadEditor> = new Map();
 
   constructor({ userId, actorId, isSynced = true }: RuntimeConstructorOptions) {
@@ -47,26 +45,12 @@ class Runtime {
     return editor;
   }
 
-  setSession(session: Session) {
-    this.sessionSubject.next(session);
-  }
-
-  getSession(): Observable<Session | null> {
-    return this.sessionSubject;
-  }
-
-  getSessionValue(): Session | null {
-    return this.sessionSubject.getValue();
-  }
-
   websocketImpl(): typeof WebSocket {
     return this.sync.websocketImpl();
   }
 
   stop() {
     this.sync.stop();
-    this.sessionSubject.next(null);
-    this.sessionSubject.complete();
     for (const editor of this.editors.values()) {
       editor.stop();
     }
