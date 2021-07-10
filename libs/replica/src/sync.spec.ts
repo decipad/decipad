@@ -3,7 +3,6 @@ import { Server as WebSocketServer, WebSocket } from 'mock-socket';
 import waitForExpect from 'wait-for-expect';
 import fetch from 'jest-fetch-mock';
 import Automerge, { Text, List } from 'automerge';
-import { Subscription } from 'rxjs';
 import assert from 'assert';
 import { createReplica, Replica } from './replica';
 import { Sync } from './sync';
@@ -20,7 +19,8 @@ interface DeciWebsocketServer {
 
 waitForExpect.defaults.interval = 500;
 
-const replicaCount = 3;
+const replicaCount = 5;
+const randomChangeCountPerReplica = 100;
 const maxSmallTimeout = 500;
 const maxTinyTimeout = 50;
 const fetchPrefix = 'http://localhost:3333/api';
@@ -43,17 +43,21 @@ describe('sync', () => {
     for (let i = 0; i < replicaCount; i++) {
       const sync = new Sync<Model>(syncOptions);
       globalSyncs.push(sync);
-      replicas.push(createReplica<Model>({
-        name: 'shared1',
-        userId: nanoid(),
-        actorId: nanoid(),
-        sync,
-        fetchPrefix,
-        maxRetryIntervalMs,
-        sendChangesDebounceMs,
-        createIfAbsent: true,
-        initialValue: [],
-      }));
+      replicas.push(
+        createReplica<Model>({
+          name: 'shared1',
+          userId: nanoid(),
+          actorId: nanoid(),
+          sync,
+          fetchPrefix,
+          maxRetryIntervalMs,
+          sendChangesDebounceMs,
+          createIfAbsent: true,
+          initialValue: [],
+          initialStaticValue:
+            '["~#iL",[["~#iM",["ops",["^0",[["^1",["action","makeList","obj","d773c7d9-291d-4550-90a9-a6212a40ac64"]],["^1",["action","link","obj","00000000-0000-0000-0000-000000000000","key","value","value","d773c7d9-291d-4550-90a9-a6212a40ac64"]]]],"actor","e304e70a-81dc-4806-87ce-462f68f4771d","seq",1,"deps",["^1",[]],"message","Initialization","undoable",false]]]]',
+        })
+      );
     }
   });
 
@@ -81,7 +85,7 @@ describe('sync', () => {
     websocketServer.stop(done);
   });
 
-  it.skip('can send and receive extraneous websocket messages', (done) => {
+  it('can send and receive extraneous websocket messages', (done) => {
     const sync = globalSyncs[0];
     const WebsocketClass = sync.websocketImpl();
     const websocket = new WebsocketClass('bogus url');
@@ -131,7 +135,7 @@ describe('sync', () => {
   }, 10000);
 
   it('makes random changes to the replicas', async () => {
-    await randomChangesToReplicas(replicas, 100);
+    await randomChangesToReplicas(replicas, randomChangeCountPerReplica);
   }, 90000);
 
   // it('waits a bit', async () => await timeout(10000), 11000);
@@ -140,10 +144,8 @@ describe('sync', () => {
     await waitForExpect(
       () => {
         const r1Value = toJS(replicas[0].getValue());
-        console.log(toJS(r1Value));
         for (const replica2 of replicas.slice(1)) {
           const r2Value = toJS(replica2.getValue());
-          console.log(r2Value);
           // test if contents are in sync
           expect(r1Value).toMatchObject(r2Value);
         }
@@ -152,7 +154,6 @@ describe('sync', () => {
       1000
     );
   }, 130000);
-
 });
 
 function apiServer(deciWebsocketServer: DeciWebsocketServer) {
@@ -344,13 +345,19 @@ function createDeciWebsocketServer(): DeciWebsocketServer {
   };
 }
 
-async function randomChangesToReplicas(replicas: Replica<Model>[], changeCount: number) {
+async function randomChangesToReplicas(
+  replicas: Replica<Model>[],
+  changeCount: number
+) {
   await Promise.all(
     replicas.map((replica) => randomChangesToReplica(replica, changeCount))
   );
 }
 
-async function randomChangesToReplica(replica: Replica<Model>, changeCount: number) {
+async function randomChangesToReplica(
+  replica: Replica<Model>,
+  changeCount: number
+) {
   for (let i = 0; i < changeCount; i++) {
     await randomSmallTimeout();
     randomChangeToReplica(replica);

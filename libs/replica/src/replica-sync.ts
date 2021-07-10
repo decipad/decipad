@@ -153,8 +153,7 @@ export class ReplicaSync<T> {
   private fetch() {
     this.queue
       .push(() => this._fetch())
-      .catch((err) => {
-        console.log(err);
+      .catch(() => {
         setTimeout(() => this.fetch(), this.randomRetryTimeout());
       });
   }
