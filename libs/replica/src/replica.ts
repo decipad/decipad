@@ -33,15 +33,14 @@ export interface ChangeEvent<T> {
 export interface Replica<T> {
   mutate: (fn: (doc: T) => void | T) => T | null;
   observable: Observable<AsyncSubject<T>>;
-  remoteChanges: Observable<ChangeEvent<T>>;
-  localChanges: Observable<Mutation<Doc<{ value: T }>>>;
   flush: () => void;
   remove: () => void;
   getValue: () => T | null;
   stop: () => void;
-  isActive: () => boolean;
   subscriptionCountObservable: Observable<number>;
   beforeRemoteChanges: (() => void) | null;
+  remoteChanges: Observable<ChangeEvent<T>>;
+  localChanges: Observable<Mutation<Doc<{ value: T }>>>;
 }
 
 export function createReplica<T>({
@@ -183,7 +182,6 @@ export function createReplica<T>({
     remove,
     getValue,
     stop,
-    isActive,
     subscriptionCountObservable,
     /* eslint-disable @typescript-eslint/no-empty-function */
     beforeRemoteChanges: () => {},

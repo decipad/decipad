@@ -48,12 +48,9 @@ describe('replica', () => {
     r.mutate((s) => s + 'A');
     r.mutate((s) => s + 'B');
 
-    expect(r.isActive()).toBe(true);
-
     s.unsubscribe();
 
     expect(expectedValues).toHaveLength(0);
-    expect(r.isActive()).toBe(false);
 
     const expectedValues2 = ['AB', 'ABC', 'ABCD'];
     first = true;
@@ -75,8 +72,6 @@ describe('replica', () => {
     s2.unsubscribe();
 
     expect(expectedValues2).toHaveLength(0);
-    expect(r.isActive()).toBe(false);
-
     expect(expectedSubscriberCounts).toHaveLength(0);
     r.stop();
     expect(completedSubscriberCount).toBe(true);
