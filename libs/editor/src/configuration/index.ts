@@ -12,6 +12,7 @@ import {
   ImageElement,
   StyledElement,
   withProps,
+  SlatePluginComponent,
 } from '@udecode/slate-plugins';
 import { CodeBlock } from '@decipad/ui';
 import { withStyledPlaceHolders } from '../utils/withStyledPlaceholders';
@@ -93,19 +94,7 @@ let components = createSlatePluginsComponents({
       },
     },
   }),
-  [ELEMENT_CODE_BLOCK]: withProps(CodeBlock, {
-    styles: {
-      root: {
-        borderRadius: '16px',
-        padding: '24px',
-        backgroundColor: 'rgba(240, 240, 242, 0.2)',
-        border: '1px solid #F0F0F2',
-        lineHeight: '1.75',
-        margin: '8px 0',
-        boxShadow: '0px 2px 24px -4px rgba(36, 36, 41, 0.06)',
-      },
-    },
-  }),
+  [ELEMENT_CODE_BLOCK]: CodeBlock as unknown as SlatePluginComponent,
 });
 
 components = withStyledPlaceHolders(components);

@@ -11,9 +11,6 @@
     },
     {
       "path": "../ui"
-    },
-    {
-      "path": "./.storybook/tsconfig.json"
     }
   ],
   "exclude": [

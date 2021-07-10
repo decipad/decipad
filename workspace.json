@@ -205,32 +205,6 @@
         }
       }
     },
-    "editor-e2e": {
-      "root": "apps/editor-e2e",
-      "sourceRoot": "apps/editor-e2e/src",
-      "projectType": "application",
-      "targets": {
-        "e2e": {
-          "executor": "@nrwl/cypress:cypress",
-          "options": {
-            "cypressConfig": "apps/editor-e2e/cypress.json",
-            "tsConfig": "apps/editor-e2e/tsconfig.e2e.json",
-            "devServerTarget": "editor:storybook"
-          },
-          "configurations": {
-            "ci": {
-              "devServerTarget": "editor:storybook:ci"
-            }
-          }
-        },
-        "lint": {
-          "executor": "@nrwl/linter:eslint",
-          "options": {
-            "lintFilePatterns": ["apps/editor-e2e/**/*.{js,ts}"]
-          }
-        }
-      }
-    },
     "kafka-lite": {
       "root": "libs/kafka-lite",
       "sourceRoot": "libs/kafka-lite/src",
