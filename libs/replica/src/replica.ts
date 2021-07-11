@@ -205,10 +205,6 @@ export class Replica<T> {
     this.doc = this.store.get();
   }
 
-  private getDocFromLocalStorage(): Doc<{ value: T }> | null {
-    return this.store.get();
-  }
-
   private getDoc(): Doc<{ value: T }> | null {
     if (this.doc == null) {
       this.loadDoc();
@@ -238,7 +234,7 @@ export class Replica<T> {
         data: this.doc!.value as T,
       });
     } else {
-      const newDoc = this.getDocFromLocalStorage();
+      const newDoc = this.store.get();
       if (newDoc !== null) {
         this.mergeRemoteDoc(newDoc);
       }
@@ -279,7 +275,10 @@ export class Replica<T> {
       if (!(err instanceof RangeError)) {
         throw err;
       }
-      if (dequal(toJS(oldDoc), this.initialValue)) {
+      if (
+        this.initialValue != null &&
+        dequal(toJS(oldDoc), this.initialValue)
+      ) {
         this.doc = remoteDoc;
         this.observable.next({
           loading: false,

@@ -9,7 +9,7 @@ interface IStoreOptions<T> {
   onChange: () => void;
 }
 
-const inTests = navigator.userAgent.includes('jsdom');
+const inTests = 'navigator' in global && navigator.userAgent.includes('jsdom');
 
 export class Store<T> {
   private key: string;

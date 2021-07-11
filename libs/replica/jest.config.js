@@ -10,7 +10,7 @@ module.exports = {
       statements: 74,
       branches: 59,
       lines: 74,
-      functions: 73,
+      functions: 74,
     },
   },
 };
