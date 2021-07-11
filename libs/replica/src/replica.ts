@@ -9,6 +9,7 @@ import { Sync } from './sync';
 import { ReplicaSync } from './replica-sync';
 import { observeSubscriberCount } from './utils/observe-subscriber-count';
 import { AsyncSubject, Mutation } from './types';
+import { Store } from './store';
 import assert from 'assert';
 
 export interface ICreateReplicaOptions<T> {
@@ -31,18 +32,14 @@ export interface ChangeEvent<T> {
   before: Doc<{ value: T }>;
 }
 
-const inTests = navigator.userAgent.includes('jsdom');
-
 export function createReplica<T>(options: ICreateReplicaOptions<T>) {
   return new Replica(options);
 }
 
 export class Replica<T> {
-  private actorId: string;
   private userId: string;
   private initialValue: T | null;
-  private createIfAbsent = false;
-  private initialStaticValue: string | null;
+  private store: Store<{ value: T }>;
 
   private stopped = false;
   private queue = fnQueue();
@@ -72,11 +69,17 @@ export class Replica<T> {
     sendChangesDebounceMs,
     fetchPrefix,
   }: ICreateReplicaOptions<T>) {
-    this.actorId = actorId;
     this.userId = userId;
     this.initialValue = initialValue;
-    this.createIfAbsent = createIfAbsent;
-    this.initialStaticValue = initialStaticValue;
+
+    this.store = new Store<{ value: T }>({
+      key: `${this.userId}:${name}`,
+      initialValue: initialValue == null ? null : { value: initialValue },
+      initialStaticValue,
+      actorId,
+      createIfAbsent,
+      onChange: this.onStoreChange.bind(this),
+    });
 
     // Subscription count observeables
     this.subscriptionCountObservables.push(
@@ -134,17 +137,165 @@ export class Replica<T> {
     if (startReplicaSync) {
       this.startReplicaSync();
     }
+  }
 
-    // local storage event
+  public mutate(fn: (doc: T) => void | T): T | null {
+    assert(!this.stopped, 'replica is stopped');
 
-    this.onStorageEvent = this.onStorageEvent.bind(this);
-    global.addEventListener('storage', this.onStorageEvent);
+    const ldoc = this.getDoc();
+    assert(ldoc, 'cannot mutate unexisting document');
+
+    this.doc = Automerge.change(ldoc, (doc) => {
+      const value = fn(doc.value);
+      if (value !== undefined) {
+        doc.value = value as T;
+      }
+      return doc;
+    });
+    this.needsFlush = true;
+    this.observable.next({
+      loading: false,
+      error: null,
+      data: this.doc.value as T,
+    });
+    this.localChanges.next({ before: ldoc, after: this.doc });
+    return this.doc == null ? null : (this.doc.value as T);
+  }
+
+  public beforeRemoteChanges() {
+    // nothing, this is here if the user needs to change it.
+  }
+
+  public flush() {
+    if (!this.needsFlush) {
+      return;
+    }
+    if (!this.doc) {
+      return;
+    }
+    this.needsFlush = false;
+    this.store.put(this.doc);
+  }
+
+  public stop() {
+    this.stopped = true;
+    this.remoteDocSubscription?.unsubscribe();
+    this.remoteChangesSubscription?.unsubscribe();
+    this.sync.stop();
+    this.observable.complete();
+    this.remoteChanges.complete();
+    this.localChanges.complete();
+    for (const obs of this.subscriptionCountObservables) {
+      obs.complete();
+    }
+  }
+
+  public remove() {
+    this.store.delete();
+    this.observable.next({ loading: false, error: null, data: null });
+    stop();
+  }
+
+  public getValue(): T | null {
+    const doc = this.getDoc();
+    return doc == null ? null : (doc?.value as T);
+  }
+
+  private loadDoc() {
+    this.doc = this.store.get();
+  }
+
+  private getDocFromLocalStorage(): Doc<{ value: T }> | null {
+    return this.store.get();
+  }
+
+  private getDoc(): Doc<{ value: T }> | null {
+    if (this.doc == null) {
+      this.loadDoc();
+    }
+
+    return this.doc;
+  }
+
+  private isActive(): boolean {
+    return !this.stopped && this.doc !== null;
+  }
+
+  private onStoreChange() {
+    this.queue
+      .push(() => this.handleStorageEvent())
+      .catch((err) => {
+        console.error(err);
+      });
+  }
+
+  private async handleStorageEvent() {
+    if (!this.isActive()) {
+      this.loadDoc();
+      this.observable.next({
+        loading: false,
+        error: null,
+        data: this.doc!.value as T,
+      });
+    } else {
+      const newDoc = this.getDocFromLocalStorage();
+      if (newDoc !== null) {
+        this.mergeRemoteDoc(newDoc);
+      }
+    }
+  }
+
+  private async mergeRemoteDoc(remoteDoc: Doc<{ value: T }>) {
+    await this.beforeRemoteChanges();
+    const oldDoc = this.doc;
+    if (oldDoc == null) {
+      return;
+    }
+
+    try {
+      const c = Automerge.getChanges(oldDoc!, remoteDoc);
+      if (c.length > 0) {
+        this.doc = Automerge.applyChanges(oldDoc!, c) as Doc<{ value: T }>;
+        this.remoteChanges.next({
+          diffs: Automerge.diff(oldDoc!, this.doc),
+          doc: this.doc!,
+          before: oldDoc!,
+        });
+
+        if (this.doc !== null) {
+          this.observable.next({
+            loading: false,
+            error: null,
+            data: this.doc.value as T,
+          });
+        }
+      }
+
+      if (oldDoc !== this.doc) {
+        this.needsFlush = true;
+        this.flush();
+      }
+    } catch (err) {
+      if (!(err instanceof RangeError)) {
+        throw err;
+      }
+      if (dequal(toJS(oldDoc), this.initialValue)) {
+        this.doc = remoteDoc;
+        this.observable.next({
+          loading: false,
+          error: err,
+          data: this.doc.value as T,
+        });
+      } else {
+        this.observable.next({ loading: false, error: err, data: null });
+      }
+    }
   }
 
   private startReplicaSync() {
     this.remoteDocSubscription = this.sync.remoteDoc.subscribe((doc2) => {
       const doc1 = this.getDoc();
-      if (doc1 === null) {
+      if (doc1 == null) {
         this.doc = doc2;
         this.observable.next({
           loading: false,
@@ -190,205 +341,6 @@ export class Replica<T> {
 
     if (this.doc !== null) {
       this.localChanges.next({ before: null, after: this.doc });
-    }
-  }
-
-  public mutate(fn: (doc: T) => void | T): T | null {
-    assert(!this.stopped, 'replica is stopped');
-
-    const ldoc = this.getDoc();
-    assert(ldoc, 'cannot mutate unexisting document');
-
-    this.doc = Automerge.change(ldoc, (doc) => {
-      const value = fn(doc.value);
-      if (value !== undefined) {
-        doc.value = value as T;
-      }
-      return doc;
-    });
-    this.needsFlush = true;
-    this.observable.next({
-      loading: false,
-      error: null,
-      data: this.doc.value as T,
-    });
-    this.localChanges.next({ before: ldoc, after: this.doc });
-    return this.doc === null ? null : (this.doc.value as T);
-  }
-
-  public beforeRemoteChanges() {
-    // nothing, this is here if the user needs to change it.
-  }
-
-  public flush() {
-    if (!this.needsFlush) {
-      return;
-    }
-    if (!this.doc) {
-      return;
-    }
-    const k = this.key();
-    window.localStorage.setItem(k, Automerge.save(this.doc));
-
-    this.needsFlush = false;
-
-    this.emitStorageEventIfInTests();
-  }
-
-  public stop() {
-    this.stopped = true;
-    this.remoteDocSubscription?.unsubscribe();
-    this.remoteChangesSubscription?.unsubscribe();
-    this.sync.stop();
-    this.observable.complete();
-    this.remoteChanges.complete();
-    this.localChanges.complete();
-    global.removeEventListener('storage', this.onStorageEvent);
-    for (const obs of this.subscriptionCountObservables) {
-      obs.complete();
-    }
-  }
-
-  public remove() {
-    global.localStorage.removeItem(this.key());
-    this.observable.next({ loading: false, error: null, data: null });
-    stop();
-  }
-
-  public getValue(): T | null {
-    const doc = this.getDoc();
-    return doc === null ? null : (doc?.value as T);
-  }
-
-  private loadDoc() {
-    const localStr = window.localStorage.getItem(this.key());
-    let str = localStr;
-    if (localStr === null) {
-      str = this.initialStaticValue;
-    }
-    if (str !== null) {
-      this.doc = Automerge.load(str, this.actorId);
-    } else if (this.createIfAbsent) {
-      this.doc = Automerge.from(
-        { value: this.initialValue },
-        'starter'
-      ) as Doc<{
-        value: T;
-      }>;
-    }
-    if (this.doc !== null) {
-      const toBeSaved = Automerge.save(this.doc!);
-      if (toBeSaved !== localStr) {
-        global.localStorage.setItem(this.key(), toBeSaved);
-        this.emitStorageEventIfInTests();
-      }
-    }
-  }
-
-  private getDocFromLocalStorage(): Doc<{ value: T }> | null {
-    const str = global.localStorage.getItem(this.key());
-    if (str !== null) {
-      return Automerge.load(str, this.actorId) as Doc<{ value: T }>;
-    }
-    return null;
-  }
-
-  private getDoc(): Doc<{ value: T }> | null {
-    if (this.doc === null) {
-      this.loadDoc();
-    }
-
-    return this.doc;
-  }
-
-  private key(): string {
-    return `${this.userId}:${name}`;
-  }
-
-  private isActive(): boolean {
-    return !this.stopped && this.doc !== null;
-  }
-
-  private onStorageEvent(event: StorageEvent) {
-    if (this.stopped || event.key !== this.key()) {
-      return;
-    }
-    this.queue
-      .push(() => this.handleStorageEvent())
-      .catch((err) => {
-        console.error(err);
-      });
-  }
-
-  private emitStorageEventIfInTests() {
-    if (this.stopped || !inTests) {
-      return;
-    }
-    // Artificial event triggered in tests because JSDOM does not
-    const event = new StorageEvent('storage', { key: this.key() });
-    global.dispatchEvent(event);
-  }
-
-  private async handleStorageEvent() {
-    if (!this.isActive()) {
-      this.loadDoc();
-      this.observable.next({
-        loading: false,
-        error: null,
-        data: this.doc!.value as T,
-      });
-    } else {
-      const newDoc = this.getDocFromLocalStorage();
-      if (newDoc !== null) {
-        this.mergeRemoteDoc(newDoc);
-      }
-    }
-  }
-
-  private async mergeRemoteDoc(remoteDoc: Doc<{ value: T }>) {
-    await this.beforeRemoteChanges();
-    const oldDoc = this.doc;
-    if (oldDoc === null) {
-      return;
-    }
-
-    try {
-      const c = Automerge.getChanges(oldDoc!, remoteDoc);
-      if (c.length > 0) {
-        this.doc = Automerge.applyChanges(oldDoc!, c) as Doc<{ value: T }>;
-        this.remoteChanges.next({
-          diffs: Automerge.diff(oldDoc!, this.doc),
-          doc: this.doc!,
-          before: oldDoc!,
-        });
-
-        if (this.doc !== null) {
-          this.observable.next({
-            loading: false,
-            error: null,
-            data: this.doc.value as T,
-          });
-        }
-      }
-
-      if (oldDoc !== this.doc) {
-        this.needsFlush = true;
-        this.flush();
-      }
-    } catch (err) {
-      if (!(err instanceof RangeError)) {
-        throw err;
-      }
-      if (dequal(toJS(oldDoc), this.initialValue)) {
-        this.doc = remoteDoc;
-        this.observable.next({
-          loading: false,
-          error: err,
-          data: this.doc.value as T,
-        });
-      } else {
-        this.observable.next({ loading: false, error: err, data: null });
-      }
     }
   }
 }
