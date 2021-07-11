@@ -178,7 +178,7 @@ export class ReplicaSync<T> {
           await this.reconcile();
         })
         .catch((err) => {
-          console.log(err);
+          console.error(err);
           setTimeout(() => this.sendChanges(), this.randomRetryTimeout());
         });
     }

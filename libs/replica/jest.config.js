@@ -1,5 +1,5 @@
 module.exports = {
-  displayName: 'runtime',
+  displayName: 'replica',
   testEnvironment: 'jsdom',
   preset: '../../jest.preset.js',
   setupFiles: ['./jest.setup.js'],
@@ -7,9 +7,9 @@ module.exports = {
   maxWorkers: 1,
   coverageThreshold: {
     global: {
-      statements: 75,
-      branches: 62,
-      lines: 75,
+      statements: 74,
+      branches: 59,
+      lines: 74,
       functions: 74,
     },
   },
