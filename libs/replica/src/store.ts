@@ -9,8 +9,6 @@ interface IStoreOptions<T> {
   onChange: () => void;
 }
 
-const inTests = 'navigator' in global && navigator.userAgent.includes('jsdom');
-
 export class Store<T> {
   private key: string;
   private initialValue: T | null;
@@ -34,12 +32,10 @@ export class Store<T> {
 
   public put(doc: Doc<T>) {
     global.localStorage.setItem(this.key, Automerge.save(doc));
-    this.emitStorageEventIfInTests();
   }
 
   public delete() {
     global.localStorage.removeItem(this.key);
-    this.emitStorageEventIfInTests();
   }
 
   public get(): Doc<T> | null {
@@ -58,7 +54,6 @@ export class Store<T> {
       const toBeSaved = Automerge.save(doc);
       if (toBeSaved !== localStr) {
         global.localStorage.setItem(this.key, toBeSaved);
-        this.emitStorageEventIfInTests();
       }
     }
 
@@ -75,14 +70,5 @@ export class Store<T> {
       return;
     }
     this.onChange.call(null);
-  }
-
-  private emitStorageEventIfInTests() {
-    if (this.stopped || !inTests) {
-      return;
-    }
-    // Artificial event triggered in tests because JSDOM does not
-    const event = new StorageEvent('storage', { key: this.key });
-    global.dispatchEvent(event);
   }
 }
