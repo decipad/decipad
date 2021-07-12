@@ -154,7 +154,9 @@ export class ReplicaSync<T> {
     this.queue
       .push(() => this._fetch())
       .catch(() => {
-        setTimeout(() => this.fetch(), this.randomRetryTimeout());
+        if (!this.stopped) {
+          setTimeout(() => this.fetch(), this.randomRetryTimeout());
+        }
       });
   }
 
