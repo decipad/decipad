@@ -7,10 +7,10 @@ module.exports = {
   maxWorkers: 1,
   coverageThreshold: {
     global: {
-      branches: 68,
-      functions: 83,
-      lines: 86,
-      statements: 86,
+      statements: 96,
+      branches: 75,
+      functions: 98,
+      lines: 97,
     },
   },
 };
