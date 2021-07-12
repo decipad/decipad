@@ -188,6 +188,7 @@ export class Replica<T> {
     for (const obs of this.subscriptionCountObservables) {
       obs.complete();
     }
+    this.store.stop();
   }
 
   public remove() {
