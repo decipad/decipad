@@ -232,11 +232,11 @@ export class ReplicaSync<T> {
         error = err;
       }
 
-      try {
-        await this.attemptSendChanges();
-      } catch (err) {
-        error = err;
-      }
+      // try {
+      //   await this.attemptSendChanges();
+      // } catch (err) {
+      //   error = err;
+      // }
     } while (!error && this.lastSentChangeCount > 0);
     if (error) {
       throw error;
