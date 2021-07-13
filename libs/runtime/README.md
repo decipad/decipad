@@ -41,16 +41,6 @@ const deci = new DeciRuntime({ userId, actorId })
 deci.stop() // stops all observables / subjects / subscriptions
 ```
 
-### Identify
-
-You can hook it to your session provider:
-
-```js
-const session: Session = ...
-
-deci.setSession(session)
-```
-
 ### Observables
 
 Lists and elements implement the Observer pattern. All observers emit objects with the following shape:
@@ -110,7 +100,7 @@ uiEditor.on('change', () => padEditor.sendSlateOps(uiEditor.operations));
 
 subscription.unsubscribe();
 
-padEditor.stop(); // important to release resources
+editorModel.stop(); // important to release resources
 ```
 
 ### Getting a shared websocket
@@ -123,8 +113,6 @@ const urlString = 'some bogus url string';
 // the URL string here doesn't matter because it will always return
 // a websocket to the predetermined websocket server.
 const websocket = new WebSocketClass(urlString);
-```
-
 ```
 
 ## Running unit tests

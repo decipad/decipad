@@ -1,7 +1,7 @@
 import { ApolloProvider } from '@apollo/client';
 import { ChakraProvider } from '@chakra-ui/react';
 import { RuntimeProvider } from '@decipad/editor';
-import { LoadingSpinnerPage, theme } from '@decipad/ui';
+import { LoadingSpinnerPage, GlobalStyles, theme } from '@decipad/ui';
 import {
   init,
   reactRouterV5Instrumentation,
@@ -21,10 +21,12 @@ import { Router } from '../routes';
 const inBrowser = typeof window !== 'undefined';
 
 const history = inBrowser ? createBrowserHistory() : null;
+const sentryDSN = process.env.NEXT_SENTRY_DSN;
+const usingSentry = !!sentryDSN;
 
-if (history) {
+if (history && usingSentry) {
   init({
-    dsn: 'https://95cb017d05284b08b7b24b6dfe258962@o592547.ingest.sentry.io/5741035',
+    dsn: sentryDSN,
     integrations: [
       new Integrations.BrowserTracing({
         routingInstrumentation: reactRouterV5Instrumentation(history),
@@ -48,11 +50,9 @@ function Index({ pageProps = {} }) {
     return <LoadingSpinnerPage />;
   }
 
-  if (session?.user) {
+  if (usingSentry && session?.user) {
     setUser({
       id: (session.user as { id: string }).id,
-      email: session.user.email!,
-      username: session.user.name!,
     });
   }
 
@@ -65,13 +65,15 @@ function Index({ pageProps = {} }) {
         <ToastProvider autoDismiss placement="bottom-left">
           <AuthProvider session={session ?? undefined}>
             <ApolloProvider client={apolloClient}>
-              <ChakraProvider resetCSS theme={theme}>
-                <RuntimeProvider>
-                  <BrowserRouter>
-                    <Router session={session} />
-                  </BrowserRouter>
-                </RuntimeProvider>
-              </ChakraProvider>
+              <GlobalStyles>
+                <ChakraProvider theme={theme}>
+                  <RuntimeProvider>
+                    <BrowserRouter>
+                      <Router session={session} />
+                    </BrowserRouter>
+                  </RuntimeProvider>
+                </ChakraProvider>
+              </GlobalStyles>
             </ApolloProvider>
           </AuthProvider>
         </ToastProvider>
