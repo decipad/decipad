@@ -1,4 +1,5 @@
 import { nanoid } from 'nanoid';
+import { Subscription } from 'rxjs';
 import { Server as WebSocketServer, WebSocket } from 'mock-socket';
 import waitForExpect from 'wait-for-expect';
 import fetch from 'jest-fetch-mock';
@@ -9,6 +10,7 @@ import { Sync } from './sync';
 import { timeout } from './utils/timeout';
 import randomChar from './utils/random-char';
 import { toJS } from './utils/to-js';
+import { SyncStatus } from '@decipad/replica';
 
 type Model = List<Text>;
 
@@ -36,6 +38,7 @@ const syncOptions = {
 describe('sync', () => {
   const globalSyncs: Sync<Model>[] = [];
   const replicas: Replica<Model>[] = [];
+  const subscriptions: Subscription[] = [];
   let websocketServer: WebSocketServer;
   let deciWebsocketServer = null;
 
@@ -56,9 +59,20 @@ describe('sync', () => {
           initialValue: [],
           initialStaticValue:
             '["~#iL",[["~#iM",["ops",["^0",[["^1",["action","makeList","obj","d773c7d9-291d-4550-90a9-a6212a40ac64"]],["^1",["action","link","obj","00000000-0000-0000-0000-000000000000","key","value","value","d773c7d9-291d-4550-90a9-a6212a40ac64"]]]],"actor","e304e70a-81dc-4806-87ce-462f68f4771d","seq",1,"deps",["^1",[]],"message","Initialization","undoable",false]]]]',
+          useLocalStoreEvents: false, // do not use
         })
       );
     }
+  });
+
+  beforeAll(() => {
+    replicas.forEach((replica, replicaIndex) => {
+      subscriptions.push(
+        replica.observable.subscribe((value) => {
+          // console.log(`new value for replica ${replicaIndex}:`, value);
+        })
+      );
+    })
   });
 
   beforeAll(() => {
@@ -81,11 +95,31 @@ describe('sync', () => {
     }
   });
 
+  afterAll(() => {
+    for (const subscription of subscriptions) {
+      subscription.unsubscribe();
+    }
+  })
+
   afterAll((done) => {
     websocketServer.stop(done);
   });
 
-  it('can send and receive extraneous websocket messages', (done) => {
+  it('tracks remote sync status', () => {
+    replicas.forEach((replica, replicaIndex) => {
+      const subscription = replica.syncStatus.subscribe({
+        next: (status) => {
+          console.log(`replica ${replicaIndex}: ${syncStatusDesc(status)}`)
+        },
+        complete: () => {
+
+        }
+      });
+      subscriptions.push(subscription);
+    });
+  });
+
+  it.skip('can send and receive extraneous websocket messages', (done) => {
     const sync = globalSyncs[0];
     const WebsocketClass = sync.websocketImpl();
     const websocket = new WebsocketClass('bogus url');
@@ -154,11 +188,18 @@ describe('sync', () => {
       1000
     );
   }, 130000);
+
+  it('all replicas sync status is reconciled', () => {
+    for (const replica of replicas) {
+      expect(replica.syncStatus.getValue()).toBe(SyncStatus.Reconciled);
+    }
+  });
 });
 
 function apiServer(deciWebsocketServer: DeciWebsocketServer) {
   const store = new Map<string, string>();
   return async (req: Request) => {
+    console.log('*');
     assert(req.url.startsWith(fetchPrefix));
     await randomTinyTimeout();
 
@@ -423,4 +464,30 @@ function pickRandom(arr: Array<any>): any {
 
 function pickRandomIndex(arr: any[] | string): number {
   return Math.floor(Math.random() * arr.length);
+}
+
+function syncStatusDesc(status: SyncStatus): string {
+  let desc = 'UNKONWN STATUS: ' + status;
+  switch (status) {
+    case SyncStatus.Unknown:
+      desc = 'unknown';
+      break;
+    case SyncStatus.LocalChanged:
+      desc = 'local changed';
+      break;
+    case SyncStatus.RemoteChanged:
+      desc = 'remote changed';
+      break;
+    case SyncStatus.Reconciling:
+      desc = 'reconciling';
+      break;
+    case SyncStatus.Reconciled:
+      desc = 'reconciled';
+      break;
+    case SyncStatus.Errored:
+      desc = 'errored';
+      break;
+  }
+
+  return desc;
 }

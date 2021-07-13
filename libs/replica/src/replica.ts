@@ -1,6 +1,6 @@
 import { Doc } from 'automerge';
 import Automerge, { Diff, Change } from 'automerge';
-import { Observable, Subscription, Subject, combineLatest } from 'rxjs';
+import { Observable, Subscription, Subject, BehaviorSubject, combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { dequal } from 'dequal';
 import { fnQueue } from './utils/fn-queue';
@@ -8,7 +8,7 @@ import { toJS } from './utils/to-js';
 import { Sync } from './sync';
 import { ReplicaSync } from './replica-sync';
 import { observeSubscriberCount } from './utils/observe-subscriber-count';
-import { AsyncSubject, Mutation } from './types';
+import { AsyncSubject, Mutation, SyncStatus } from './types';
 import { Store } from './store';
 import assert from 'assert';
 
@@ -24,6 +24,7 @@ export interface ICreateReplicaOptions<T> {
   maxRetryIntervalMs: number;
   sendChangesDebounceMs: number;
   fetchPrefix: string;
+  useLocalStoreEvents?: boolean;
 }
 
 export interface ChangeEvent<T> {
@@ -40,6 +41,7 @@ export class Replica<T> {
   private userId: string;
   private initialValue: T | null;
   private store: Store<{ value: T }>;
+  private useLocalStoreEvents: boolean;
 
   private stopped = false;
   private queue = fnQueue();
@@ -55,6 +57,7 @@ export class Replica<T> {
   public remoteChanges = new Subject<ChangeEvent<T>>();
   public localChanges = new Subject<Mutation<Doc<{ value: T }>>>();
   public subscriptionCountObservable: Observable<number>;
+  public syncStatus: BehaviorSubject<SyncStatus>;
 
   constructor({
     name,
@@ -63,6 +66,7 @@ export class Replica<T> {
     sync: globalSync,
     initialValue = null,
     createIfAbsent = false,
+    useLocalStoreEvents = true,
     initialStaticValue = null,
     startReplicaSync = true,
     maxRetryIntervalMs,
@@ -71,6 +75,7 @@ export class Replica<T> {
   }: ICreateReplicaOptions<T>) {
     this.userId = userId;
     this.initialValue = initialValue;
+    this.useLocalStoreEvents = useLocalStoreEvents;
 
     this.store = new Store<{ value: T }>({
       key: `${this.userId}:${name}`,
@@ -133,6 +138,8 @@ export class Replica<T> {
       sendChangesDebounceMs,
       fetchPrefix,
     });
+
+    this.syncStatus = this.sync.syncStatus;
 
     if (startReplicaSync) {
       this.startReplicaSync();
@@ -219,11 +226,14 @@ export class Replica<T> {
   }
 
   private onStoreChange() {
-    this.queue
-      .push(() => this.handleStorageEvent())
-      .catch((err) => {
-        console.error(err);
-      });
+    if (this.useLocalStoreEvents) {
+      console.log('on store change');
+      this.queue
+        .push(() => this.handleStorageEvent())
+        .catch((err) => {
+          console.error(err);
+        });
+    }
   }
 
   private async handleStorageEvent() {
@@ -283,11 +293,9 @@ export class Replica<T> {
         this.doc = remoteDoc;
         this.observable.next({
           loading: false,
-          error: err,
+          error: null,
           data: this.doc.value as T,
         });
-      } else {
-        this.observable.next({ loading: false, error: err, data: null });
       }
     }
   }
