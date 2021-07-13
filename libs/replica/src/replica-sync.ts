@@ -192,7 +192,7 @@ export class ReplicaSync<T> {
     } catch (err) {
       this.syncStatus.next(SyncStatus.Errored);
       this.reconciling = false;
-      if (!this.recoveringReconcile) {
+      if (!this.stopped && !this.recoveringReconcile) {
         this.scheduleRecoverReconcile();
       }
     }
