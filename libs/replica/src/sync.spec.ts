@@ -105,7 +105,6 @@ describe('sync', () => {
     const sync = globalSyncs[0];
     const WebsocketClass = sync.websocketImpl();
     const websocket = new WebsocketClass('bogus url');
-    let hadResponse = false;
     let completed = false;
     websocket.onopen = (event: Event) => {
       if (completed) {
@@ -117,19 +116,11 @@ describe('sync', () => {
       expect(websocket.protocol).toBe('thisisagreattokenjustforyou');
       expect(websocket.url).toBe('ws://localhost:3333/ws');
 
-      websocket.onclose = (event: Event) => {
-        expect(event).toBeDefined();
-        expect(hadResponse).toBe(true);
-        expect(websocket.readyState).toBe(WebSocket.CLOSED);
-        completed = true;
-        done();
-      };
-
       websocket.onmessage = (event: MessageEvent) => {
         const m = JSON.parse(event.data.toString());
         expect(m).toMatchObject({ type: 'pong' });
-        hadResponse = true;
-        websocket.close();
+        completed = true;
+        done();
       };
     };
 
