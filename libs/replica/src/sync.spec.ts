@@ -168,13 +168,6 @@ describe('sync', () => {
       1000
     );
   }, 130000);
-
-  it.skip('all replicas sync status is reconciled', () => {
-    const expectedState = replicas.map(() => SyncStatus.Reconciled);
-    expect(replicas.map((r) => r.syncStatus.getValue())).toMatchObject(
-      expectedState
-    );
-  });
 });
 
 

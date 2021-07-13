@@ -3,6 +3,7 @@ import Automerge, { Change, Doc } from 'automerge';
 import debounce from 'lodash.debounce';
 import { Sync } from './sync';
 import { encode } from './utils/resource';
+import { toJS } from './utils/to-js';
 import { Mutation, RemoteOp, SyncStatus } from './types';
 
 export type { Mutation };
@@ -88,6 +89,9 @@ export class ReplicaSync<T> {
 
     this.localChangesSubscription = this.localChangesObservable.subscribe(
       ({ after }) => {
+        if (after === this.latest) {
+          return;
+        }
         this.latest = after;
         this.syncStatus.next(SyncStatus.LocalChanged);
         this.needsReconcile = true;
@@ -169,15 +173,16 @@ export class ReplicaSync<T> {
   }
 
   private async tryReconcile(): Promise<void> {
+    // console.log({reconciling: this.reconciling, recoveringReconcile: this.recoveringReconcile, needsReconcile: this.needsReconcile });
     if (this.reconciling || this.recoveringReconcile || !this.needsReconcile) {
       return;
     }
 
     try {
       this.reconciling = true;
+      this.syncStatus.next(SyncStatus.Reconciling);
       await this.subscribe();
       this.needsReconcile = false;
-      this.syncStatus.next(SyncStatus.Reconciling);
       await this.reconcile();
       this.reconciling = false;
       this.syncStatus.next(SyncStatus.Reconciled);
@@ -201,9 +206,9 @@ export class ReplicaSync<T> {
   private async recoverReconcile() {
     this.recoveringReconcile = true;
     try {
+      this.syncStatus.next(SyncStatus.Reconciling);
       await this.subscribe();
       this.needsReconcile = false;
-      this.syncStatus.next(SyncStatus.Reconciling);
       await this.reconcile();
       this.recoveringReconcile = false;
       this.reconciling = false;
@@ -231,12 +236,6 @@ export class ReplicaSync<T> {
       } catch (err) {
         error = err;
       }
-
-      // try {
-      //   await this.attemptSendChanges();
-      // } catch (err) {
-      //   error = err;
-      // }
     } while (!error && this.lastSentChangeCount > 0);
     if (error) {
       throw error;
