@@ -1,10 +1,14 @@
 import { Doc } from 'automerge';
 import Automerge, { Diff, Change } from 'automerge';
-import { Observable, Subscription, Subject, BehaviorSubject, combineLatest } from 'rxjs';
+import {
+  Observable,
+  Subscription,
+  Subject,
+  BehaviorSubject,
+  combineLatest,
+} from 'rxjs';
 import { map } from 'rxjs/operators';
-import { dequal } from 'dequal';
 import { fnQueue } from './utils/fn-queue';
-import { toJS } from './utils/to-js';
 import { Sync } from './sync';
 import { ReplicaSync } from './replica-sync';
 import { observeSubscriberCount } from './utils/observe-subscriber-count';
@@ -39,7 +43,6 @@ export function createReplica<T>(options: ICreateReplicaOptions<T>) {
 
 export class Replica<T> {
   private userId: string;
-  private initialValue: T | null;
   private store: Store<{ value: T }>;
   private useLocalStoreEvents: boolean;
 
@@ -74,7 +77,6 @@ export class Replica<T> {
     fetchPrefix,
   }: ICreateReplicaOptions<T>) {
     this.userId = userId;
-    this.initialValue = initialValue;
     this.useLocalStoreEvents = useLocalStoreEvents;
 
     this.store = new Store<{ value: T }>({
@@ -227,7 +229,6 @@ export class Replica<T> {
 
   private onStoreChange() {
     if (this.useLocalStoreEvents) {
-      console.log('on store change');
       this.queue
         .push(() => this.handleStorageEvent())
         .catch((err) => {
@@ -259,44 +260,28 @@ export class Replica<T> {
       return;
     }
 
-    try {
-      const c = Automerge.getChanges(oldDoc!, remoteDoc);
-      if (c.length > 0) {
-        this.doc = Automerge.applyChanges(oldDoc!, c) as Doc<{ value: T }>;
-        this.remoteChanges.next({
-          diffs: Automerge.diff(oldDoc!, this.doc),
-          doc: this.doc!,
-          before: oldDoc!,
-        });
+    const newDoc = Automerge.merge(oldDoc, remoteDoc);
+    const c = Automerge.getChanges(oldDoc, newDoc);
+    if (c.length > 0) {
+      this.doc = Automerge.applyChanges(oldDoc!, c) as Doc<{ value: T }>;
+      this.remoteChanges.next({
+        diffs: Automerge.diff(oldDoc!, this.doc),
+        doc: this.doc!,
+        before: oldDoc!,
+      });
 
-        if (this.doc !== null) {
-          this.observable.next({
-            loading: false,
-            error: null,
-            data: this.doc.value as T,
-          });
-        }
-      }
-
-      if (oldDoc !== this.doc) {
-        this.needsFlush = true;
-        this.flush();
-      }
-    } catch (err) {
-      if (!(err instanceof RangeError)) {
-        throw err;
-      }
-      if (
-        this.initialValue != null &&
-        dequal(toJS(oldDoc), this.initialValue)
-      ) {
-        this.doc = remoteDoc;
+      if (this.doc !== null) {
         this.observable.next({
           loading: false,
           error: null,
           data: this.doc.value as T,
         });
       }
+    }
+
+    if (oldDoc !== this.doc) {
+      this.needsFlush = true;
+      this.flush();
     }
   }
 

@@ -2,7 +2,6 @@ import { Observable, Subscription, Subject, BehaviorSubject } from 'rxjs';
 import Automerge, { Change, Doc } from 'automerge';
 import debounce from 'lodash.debounce';
 import { Sync } from './sync';
-import { fnQueue } from './utils/fn-queue';
 import { encode } from './utils/resource';
 import { Mutation, RemoteOp, SyncStatus } from './types';
 
@@ -23,18 +22,17 @@ export class ReplicaSync<T> {
   private subscriptionCountSubscription: Subscription | null = null;
   private localChangesSubscription: Subscription | null = null;
   private remoteOpsSubscription: Subscription | null = null;
-  private subscribed = false;
+  private subscribedPromise: Promise<void> | null = null;
   private debouncedTryReconcile: { (): void; cancel: () => void };
   public remoteChanges: Subject<Change[]> = new Subject<Change[]>();
   public remoteDoc: Subject<Doc<{ value: T }>> = new Subject<
     Doc<{ value: T }>
   >();
   private latest: Doc<{ value: T }> | null = null;
-  private queue = fnQueue();
   private stopped = false;
   private lastFromRemote: Doc<{ value: T }> | null = null;
   private lastSentChangeCount = Infinity;
-  private reconcileLock: {} | null = null;
+  private reconciling = false;
   private needsReconcile = true;
   private recoveringReconcile = false;
 
@@ -84,15 +82,7 @@ export class ReplicaSync<T> {
         if (observerCount === 0) {
           this.unsubscribe();
         } else if (observerCount > 0) {
-          this.queue
-            .push(async () => {
-              console.log('subscribing...');
-              await this.subscribe();
-              console.log('SUBSCRIBED!');
-            })
-            .catch((err) => {
-              console.error(err);
-            });
+          this.subscribe();
         }
       });
 
@@ -102,7 +92,6 @@ export class ReplicaSync<T> {
         this.syncStatus.next(SyncStatus.LocalChanged);
         this.needsReconcile = true;
         this.debouncedTryReconcile();
-        console.log('pending count: ' + this.queue.pendingCount());
       }
     );
 
@@ -132,13 +121,11 @@ export class ReplicaSync<T> {
   }
 
   private subscribe(): Promise<void> {
-    return new Promise((resolve) => {
+    if (this.subscribedPromise) {
+      return this.subscribedPromise;
+    }
+    this.subscribedPromise = new Promise((resolve) => {
       // TODO: Have a timeout and perhaps reject subscribe call?
-      if (this.subscribed) {
-        resolve();
-        return;
-      }
-
       const remoteOpsObservable = this.sync.subscribe(
         this.topic,
         this.localChangesObservable
@@ -147,12 +134,10 @@ export class ReplicaSync<T> {
         (remoteOp: RemoteOp) => {
           switch (remoteOp.op) {
             case 'subscribed':
-              this.subscribed = true;
               resolve();
               break;
 
             case 'unsubscribed':
-              this.subscribed = false;
               if (this.remoteOpsSubscription !== null) {
                 this.remoteOpsSubscription.unsubscribe();
                 this.remoteOpsSubscription = null;
@@ -167,97 +152,65 @@ export class ReplicaSync<T> {
                 this.needsReconcile = true;
                 this.tryReconcile();
               }
-
           }
         }
       );
     });
+
+    return this.subscribedPromise;
   }
 
   private async unsubscribe() {
-    if (!this.subscribed) {
+    if (!this.subscribedPromise) {
       return;
     }
     this.sync.unsubscribe(this.topic, this.localChangesObservable);
-    this.subscribed = false;
+    this.subscribedPromise = null;
   }
 
-  // private fetch() {
-  //   this.queue
-  //     .push(() => this._fetch())
-  //     .catch(() => {
-  //       if (!this.stopped) {
-  //         setTimeout(() => this.fetch(), this.randomRetryTimeout());
-  //       }
-  //     });
-  // }
-
-  // private async _fetch() {
-  //   try {
-  //     await this.attemptFetchFromRemote();
-  //     await this.attemptSendChanges(); // reconcile
-  //   } catch (err) {
-  //     if (this.latest !== null) {
-  //       await this.attemptSendChanges();
-  //     }
-  //     throw err;
-  //   }
-  // }
-
-  // private sendChanges() {
-  //   if (this.latest !== null) {
-  //     console.log('sendChanges');
-  //     this.queue
-  //       .push(async () => {
-  //         console.log('sending changes');
-  //         await this.attemptSendChanges();
-  //         console.log('sent changes');
-  //         console.log('reconciling');
-  //         await this.reconcile();
-  //         console.log('reconciled');
-  //       })
-  //       .catch((err) => {
-  //         this.syncStatus.next(SyncStatus.Errored);
-  //         console.error(err);
-  //         setTimeout(() => this.sendChanges(), this.randomRetryTimeout());
-  //       });
-  //   }
-  // }
-
   private async tryReconcile(): Promise<void> {
-    if (this.recoveringReconcile || !this.needsReconcile) {
+    if (this.reconciling || this.recoveringReconcile || !this.needsReconcile) {
       return;
     }
-    await this.queue
-      .push(async () => {
-        console.log('tryReconcile');
-        if (this.recoveringReconcile || !this.needsReconcile) {
-          return;
-        }
-        this.syncStatus.next(SyncStatus.Reconciling);
-        await this.reconcile();
-        this.needsReconcile = false;
-        this.syncStatus.next(SyncStatus.Reconciled);
-      })
-      .catch((err) => {
-        this.syncStatus.next(SyncStatus.Errored);
-        console.error(err);
-        if (!this.stopped && ! this.recoveringReconcile) {
-          this.recoverReconcile();
-        }
-      });
+
+    try {
+      this.reconciling = true;
+      await this.subscribe();
+      this.needsReconcile = false;
+      this.syncStatus.next(SyncStatus.Reconciling);
+      await this.reconcile();
+      this.reconciling = false;
+      this.syncStatus.next(SyncStatus.Reconciled);
+      if (!this.stopped && this.needsReconcile) {
+        this.tryReconcile();
+      }
+    } catch (err) {
+      this.syncStatus.next(SyncStatus.Errored);
+      this.reconciling = false;
+      if (!this.recoveringReconcile) {
+        this.scheduleRecoverReconcile();
+      }
+    }
   }
 
   private async scheduleRecoverReconcile() {
+    this.recoveringReconcile = true;
     setTimeout(() => this.recoverReconcile(), this.randomRetryTimeout());
   }
 
   private async recoverReconcile() {
     this.recoveringReconcile = true;
     try {
-      await this.reconcile();
+      await this.subscribe();
       this.needsReconcile = false;
+      this.syncStatus.next(SyncStatus.Reconciling);
+      await this.reconcile();
       this.recoveringReconcile = false;
+      this.reconciling = false;
+      this.syncStatus.next(SyncStatus.Reconciled);
+      if (!this.stopped && this.needsReconcile) {
+        this.tryReconcile();
+      }
     } catch (err) {
       this.syncStatus.next(SyncStatus.Errored);
       this.scheduleRecoverReconcile();
@@ -279,6 +232,11 @@ export class ReplicaSync<T> {
         error = err;
       }
 
+      try {
+        await this.attemptSendChanges();
+      } catch (err) {
+        error = err;
+      }
     } while (!error && this.lastSentChangeCount > 0);
     if (error) {
       throw error;
@@ -292,19 +250,19 @@ export class ReplicaSync<T> {
     if (this.lastFromRemote === null) {
       await this.attemptSendEverything();
     } else {
-      try {
-        await this.attempSendOnlyChanges();
-      } catch (err) {
-        await this.attemptSendEverything();
-      }
+      await this.attempSendOnlyChanges();
     }
   }
 
   private async attempSendOnlyChanges() {
-    const lastRemote = this.lastFromRemote!;
-    const latest = this.latest!;
-
-    const changes = Automerge.getChanges(lastRemote, latest);
+    const lastRemoteDoc = this.lastFromRemote!;
+    let newRemoteDoc;
+    try {
+      newRemoteDoc = Automerge.merge(this.latest!, lastRemoteDoc);
+    } catch (err) {
+      newRemoteDoc = lastRemoteDoc;
+    }
+    const changes = Automerge.getChanges(lastRemoteDoc, newRemoteDoc);
 
     if (changes.length > 0) {
       const response = await fetch(this.remoteUrl() + '/changes', {
@@ -323,7 +281,7 @@ export class ReplicaSync<T> {
       }
     }
     this.lastSentChangeCount = changes.length;
-    this.lastFromRemote = Automerge.applyChanges(lastRemote, changes);
+    // this.lastFromRemote = newRemoteDoc;
   }
 
   private async attemptSendEverything() {
@@ -341,6 +299,7 @@ export class ReplicaSync<T> {
       throw new Error(message);
     }
     this.lastFromRemote = latest;
+    this.lastSentChangeCount = 0; // should be Infinity
   }
 
   async attemptFetchFromRemote() {
@@ -374,8 +333,8 @@ export class ReplicaSync<T> {
         this.syncStatus.next(SyncStatus.RemoteChanged);
       } else {
         this.needsReconcile = true;
-        this.tryReconcile();
       }
+      this.tryReconcile();
       this.remoteChanges.next(changes);
     }
   }
