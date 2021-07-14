@@ -1,9 +1,7 @@
 import { getParent, getChildren } from '../utils/path';
 import { cloneNode } from '../utils/clone-node';
-import { toSync } from '../utils/to-sync';
-import { Text } from 'automerge';
 
-function splitNode(
+export function splitNode(
   doc: SyncPadValue,
   op: ExtendedSlate.ExtendedSlateSplitNodeOperation
 ): SyncPadValue {
@@ -31,5 +29,3 @@ function splitNode(
 
   return doc;
 }
-
-export { splitNode };

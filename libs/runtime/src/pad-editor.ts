@@ -2,6 +2,7 @@ import { Observable, Subject, Subscription } from 'rxjs';
 import debounce from 'lodash.debounce';
 import { Operation as SlateOperation } from 'slate';
 import { nanoid } from 'nanoid';
+import assert from 'assert';
 import { Runtime } from './runtime';
 import { createReplica, Replica } from '@decipad/replica';
 import { fromSlateOpType, SupportedSlateOpTypes } from './from-slate-op';
@@ -45,7 +46,7 @@ class PadEditor {
   public slateOpsCountObservable = observeSubscriberCount(
     this.slateOpsObservable
   );
-  private debouncedProcessSlateOps: () => void;
+  private debouncedProcessLocalSlateOps: () => void;
   private changesSubscription: Subscription;
   private pendingApplySlateOpIds: string[] = [];
   private pendingApplyResolve: ((value: unknown) => void) | null = null;
@@ -53,9 +54,9 @@ class PadEditor {
   private queue = fnQueue();
 
   constructor(public padId: Id, runtime: Runtime, startReplicaSync = true) {
-    this.processSlateOps = this.processSlateOps.bind(this);
-    this.debouncedProcessSlateOps = debounce(
-      this.processSlateOps,
+    this.processLocalSlateOps = this.processLocalSlateOps.bind(this);
+    this.debouncedProcessLocalSlateOps = debounce(
+      this.processLocalSlateOps,
       DEBOUNCE_PROCESS_SLATE_OPS
     );
 
@@ -73,7 +74,7 @@ class PadEditor {
       fetchPrefix,
     });
     this.replica.beforeRemoteChanges = () => {
-      this.processSlateOps();
+      this.processLocalSlateOps();
       return this.pendingApplyPromise;
     };
     this.changesSubscription = this.replica.remoteChanges.subscribe(
@@ -94,6 +95,7 @@ class PadEditor {
 
   private applyRemoteSlateOps(ops: ExtendedSlate.ExtendedSlateOperation[]) {
     const p = (this.pendingApplyPromise = new Promise((resolve) => {
+      assert(this.pendingApplyResolve === null, 'should not have pending apply resolve');
       this.pendingApplyResolve = resolve;
       if (ops.length > 0) {
         for (const op of ops) {
@@ -101,7 +103,7 @@ class PadEditor {
         }
         this.slateOpsObservable.next(ops);
       } else {
-        resolve(null);
+        resolve(undefined);
       }
     }));
     return p;
@@ -114,7 +116,10 @@ class PadEditor {
         if (index >= 0) {
           this.pendingApplySlateOpIds.splice(index, 1);
           if (this.pendingApplySlateOpIds.length === 0) {
-            this.pendingApplyResolve!.call(null, undefined);
+            const resolve = this.pendingApplyResolve;
+            assert(resolve, 'should have pending apply resolve');
+            this.pendingApplyResolve = null;
+            resolve!.call(null, undefined);
           }
         }
       }
@@ -126,7 +131,7 @@ class PadEditor {
   }
 
   flush() {
-    this.processSlateOps();
+    this.processLocalSlateOps();
   }
 
   stop() {
@@ -138,10 +143,11 @@ class PadEditor {
 
   private pushLocalSlateOps(ops: ExtendedSlate.ExtendedSlateOperation[]) {
     this.slateOpQueue = this.slateOpQueue.concat(ops)
-    this.debouncedProcessSlateOps();
+    //this.debouncedProcessLocalSlateOps();
+    this.processLocalSlateOps();
   }
 
-  private processSlateOps() {
+  private processLocalSlateOps() {
     const ops = this.slateOpQueue;
     if (ops.length === 0) {
       return;
