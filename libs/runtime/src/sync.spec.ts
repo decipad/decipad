@@ -14,7 +14,7 @@ waitForExpect.defaults.interval = 500;
 const fetchPrefix = 'http://localhost:3333';
 const maxTinyTimeout = 50;
 const maxSmallTimeout = 500;
-const replicaCount = 3;
+const replicaCount = 1;
 
 describe('sync', () => {
   const replicas: DeciRuntime[] = [];
