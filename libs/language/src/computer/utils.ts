@@ -39,6 +39,33 @@ export class LocationSet {
   }
 }
 
+export class LocationMap<T> {
+  map = new Map<string, T>();
+
+  constructor(contents?: Iterable<[ValueLocation, T]>) {
+    for (const [k, v] of contents ?? []) this.set(k, v);
+  }
+
+  set(key: ValueLocation, value: T) {
+    this.map.set(stringifyLoc(key), value);
+    return this;
+  }
+
+  get(value: ValueLocation) {
+    return this.map.get(stringifyLoc(value));
+  }
+
+  delete(value: ValueLocation) {
+    this.map.delete(stringifyLoc(value));
+  }
+
+  [Symbol.iterator]() {
+    return [...this.map]
+      .map(([loc, value]) => [parseLoc(loc), value])
+      [Symbol.iterator]();
+  }
+}
+
 export const getStatement = (
   program: AST.Block[],
   [blockId, stmtIdx]: ValueLocation
@@ -100,6 +127,15 @@ export const getDefinedSymbolAt = (
   return stmt != null ? getDefinedSymbol(stmt) : null;
 };
 
+export const getAllSymbolsDefined = (blocks: AST.Block[]) =>
+  blocks.flatMap((block) =>
+    block.args.flatMap((statement) => {
+      const sym = getDefinedSymbol(statement);
+      if (sym != null) return [sym];
+      else return [];
+    })
+  );
+
 export const getReferredSymbol = (node: AST.Node) => {
   switch (node.type) {
     case 'ref':
@@ -131,19 +167,5 @@ export const findSymbolsUsed = (stmt: AST.Statement) => {
   return symbols;
 };
 
-export const findAssignmentsToSymbols = (
-  program: AST.Block[],
-  symbols: Set<string>
-) => {
-  const assignmentLocs: ValueLocation[] = [];
-
-  iterProgram(program, (stmt, loc) => {
-    const sym = getDefinedSymbol(stmt);
-
-    if (symbols.has(sym ?? '')) {
-      assignmentLocs.push(loc);
-    }
-  });
-
-  return assignmentLocs;
-};
+export const setIntersection = <T>(setA: Set<T>, setB: Set<T>) =>
+  new Set([...setA].filter((itemA) => setB.has(itemA)));

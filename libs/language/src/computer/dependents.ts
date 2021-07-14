@@ -4,27 +4,26 @@ import {
   findSymbolsUsed,
   getDefinedSymbol,
   getStatement,
-  LocationSet,
 } from './utils';
 
 export const getDependents = (
   program: AST.Block[],
-  dependentsOf: ValueLocation[]
+  dependentsOf: ValueLocation[],
+  initialSymbols = new Set<string>()
 ) => {
-  const startingSet = new LocationSet(dependentsOf);
   const dependents: ValueLocation[] = [];
-  const dependencySymbols = new Set(
-    getSymbolsDefinedInLocs(program, dependentsOf)
-  );
+  const dependencySymbols = new Set([
+    ...getSymbolsDefinedInLocs(program, dependentsOf),
+    ...initialSymbols,
+  ]);
 
   iterProgram(program, (stmt, loc) => {
-    if (startingSet.has(loc)) {
-      return;
-    }
-
     const usedSymbols = findSymbolsUsed(stmt);
 
-    if (usedSymbols.some((sym) => dependencySymbols.has(sym))) {
+    const isDependency =
+      usedSymbols.some((sym) => dependencySymbols.has(sym)) ||
+      dependencySymbols.has(getDefinedSymbol(stmt) ?? '');
+    if (isDependency) {
       // Mark as dep
       dependents.push(loc);
 
@@ -43,6 +42,8 @@ const getSymbolsDefinedInLocs = (
   program: AST.Block[],
   dependentsOf: ValueLocation[]
 ) =>
-  dependentsOf
-    .map((loc) => getDefinedSymbol(getStatement(program, loc)))
-    .filter((sym) => sym != null);
+  dependentsOf.flatMap((loc) => {
+    const sym = getDefinedSymbol(getStatement(program, loc));
+    if (sym != null) return [sym];
+    else return [];
+  });

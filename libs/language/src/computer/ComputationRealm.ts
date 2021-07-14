@@ -2,18 +2,24 @@ import { dequal } from 'dequal';
 import { makeContext as makeInferContext } from '../infer';
 import { Realm } from '../interpreter';
 import { getDependents } from './dependents';
-import { ValueLocation } from './types';
+import { InBlockResult, ValueLocation } from './types';
 import {
   parseDefName,
   getDefinedSymbolAt,
   iterProgram,
   getDefinedSymbol,
   getSomeBlockLocations,
-  findAssignmentsToSymbols,
+  getAllSymbolsDefined,
+  setIntersection,
   LocationSet,
+  LocationMap,
+  findSymbolsUsed,
 } from './utils';
 
-const getChangedBlocks = (oldBlocks: AST.Block[], newBlocks: AST.Block[]) =>
+export const getChangedBlocks = (
+  oldBlocks: AST.Block[],
+  newBlocks: AST.Block[]
+) =>
   oldBlocks.flatMap((prev) => {
     const unchanged = newBlocks.some(
       (block) => block.id === prev.id && dequal(prev, block)
@@ -22,13 +28,19 @@ const getChangedBlocks = (oldBlocks: AST.Block[], newBlocks: AST.Block[]) =>
     return unchanged ? [] : [prev.id];
   });
 
-const getReassignedSymbols = (program: AST.Block[]) => {
+const findSymbolErrorsInProgram = (program: AST.Block[]) => {
   const reassigned = new Set<string>();
+  const maybeUsedBeforeDef = new Set<string>();
   const seen = new Set<string>();
 
   iterProgram(program, (stmt) => {
-    const sym = getDefinedSymbol(stmt);
+    for (const usedSym of findSymbolsUsed(stmt)) {
+      if (!seen.has(usedSym)) {
+        maybeUsedBeforeDef.add(usedSym);
+      }
+    }
 
+    const sym = getDefinedSymbol(stmt);
     if (sym != null) {
       if (seen.has(sym)) {
         reassigned.add(sym);
@@ -38,52 +50,95 @@ const getReassignedSymbols = (program: AST.Block[]) => {
     }
   });
 
-  return reassigned;
+  // It's only used before def, if it's actually defined
+  const usedBeforeDef = setIntersection(maybeUsedBeforeDef, seen);
+
+  return new Set([...reassigned, ...usedBeforeDef]);
 };
 
 /**
- * If any variable is reassigned, every assignment to it gets marked here
+ * Find reassigned variables, variables being used before being defined
  */
-export const findReassignments = (
+export const findSymbolErrors = (
   oldProgram: AST.Block[],
   newProgram: AST.Block[]
-) => {
-  const reassigned = new Set([
-    ...getReassignedSymbols(oldProgram),
-    ...getReassignedSymbols(newProgram),
+) =>
+  new Set([
+    ...findSymbolErrorsInProgram(oldProgram),
+    ...findSymbolErrorsInProgram(newProgram),
   ]);
 
-  return findAssignmentsToSymbols(oldProgram, reassigned);
+export const findSymbolsAffectedByChange = (
+  oldBlocks: AST.Block[],
+  newBlocks: AST.Block[]
+) => {
+  const changedBlockIds = getChangedBlocks(oldBlocks, newBlocks);
+
+  const codeWhichChanged = [...oldBlocks, ...newBlocks].filter(
+    (block) =>
+      changedBlockIds.includes(block.id) ||
+      !oldBlocks.some((b) => b.id === block.id)
+  );
+  const affectedSymbols = new Set(getAllSymbolsDefined(codeWhichChanged));
+
+  return affectedSymbols;
 };
 
+export const getStatementsToEvict = (
+  oldBlocks: AST.Block[],
+  newBlocks: AST.Block[]
+) => {
+  const changedBlockIds = getChangedBlocks(oldBlocks, newBlocks);
+
+  const dirtyLocs = new LocationSet(
+    getSomeBlockLocations(oldBlocks, changedBlockIds)
+  );
+
+  const dirtySymbols = new Set([
+    ...findSymbolsAffectedByChange(oldBlocks, newBlocks),
+    ...findSymbolErrors(oldBlocks, newBlocks),
+  ]);
+
+  const dependentsOfBlocksAndSymbols = getDependents(
+    oldBlocks,
+    [...dirtyLocs],
+    dirtySymbols
+  );
+
+  for (const dep of dependentsOfBlocksAndSymbols) {
+    dirtyLocs.add(dep);
+  }
+
+  const toEvict: ValueLocation[] = [];
+
+  iterProgram(oldBlocks, (_, loc) => {
+    if (dirtyLocs.has(loc)) {
+      toEvict.push(loc);
+    }
+  });
+
+  return toEvict;
+};
+
+type CacheContents = InBlockResult | null;
 export class ComputationRealm {
   interpreterRealm = new Realm();
   inferContext = makeInferContext();
-  locCache: LocationSet;
-
-  constructor(locations?: ValueLocation[]) {
-    this.locCache = new LocationSet(locations);
-  }
+  locCache = new LocationMap<CacheContents>();
+  errorLocs = new LocationSet();
 
   evictCache(oldBlocks: AST.Block[], newBlocks: AST.Block[]) {
-    const changedBlockIds = getChangedBlocks(oldBlocks, newBlocks);
-    const dirtyLocs = new LocationSet([
-      ...getSomeBlockLocations(oldBlocks, changedBlockIds),
-      ...findReassignments(oldBlocks, newBlocks),
-    ]);
-
-    // evict all which are surely dirty (changed code, reassignments)
-    for (const loc of dirtyLocs) {
+    for (const loc of this.errorLocs) {
       this.evictStatement(oldBlocks, loc);
     }
 
-    // evict all dependents
-    for (const loc of getDependents(oldBlocks, [...dirtyLocs])) {
+    for (const loc of getStatementsToEvict(oldBlocks, newBlocks)) {
       this.evictStatement(oldBlocks, loc);
     }
   }
 
   evictStatement(program: AST.Block[], loc: ValueLocation) {
+    this.errorLocs.delete(loc);
     this.locCache.delete(loc);
 
     const sym = getDefinedSymbolAt(program, loc);
@@ -100,11 +155,15 @@ export class ComputationRealm {
     }
   }
 
-  hasInCache(loc: ValueLocation) {
-    return this.locCache.has(loc);
+  getFromCache(loc: ValueLocation) {
+    return this.locCache.get(loc) ?? null;
   }
 
-  markAsCached(loc: ValueLocation) {
-    this.locCache.add(loc);
+  addToCache(loc: ValueLocation, result: CacheContents) {
+    if (result?.valueType?.errorCause == null) {
+      this.locCache.set(loc, result);
+    } else {
+      this.errorLocs.add(loc);
+    }
   }
 }

@@ -1,5 +1,12 @@
-import { ComputePanic, ComputeResponse, InBlockResult } from './types';
 import { block, assign, l, r, c } from '../utils';
+
+import {
+  ComputePanic,
+  ComputeResponse,
+  InBlockResult,
+  IdentifiedBlock,
+} from './types';
+import { wrappedParse } from './parse';
 
 const testBlocks = (...blocks: AST.Block[]) => {
   blocks.forEach((block, index) => {
@@ -46,6 +53,19 @@ export const unparsedProgram: Parser.UnparsedBlock[] = [
     source: 'D = C + 100',
   },
 ];
+
+export const getUnparsed = (...blockSources: string[]) =>
+  blockSources.map((source, index) => ({ id: `block-${index}`, source }));
+
+export const parse = (...sources: string[]) =>
+  sources.map((source, i) => {
+    const parsed = wrappedParse({
+      id: 'block-' + i,
+      source,
+    }) as IdentifiedBlock;
+    expect(parsed.block).toBeDefined();
+    return parsed.block;
+  });
 
 export const simplifyInBlockResults = (results: InBlockResult[]) => {
   const simpleUpdates = [];

@@ -2,24 +2,28 @@ import produce from 'immer';
 
 import {
   unparsedProgram,
-  program,
   deeperProgram,
   programContainingError,
   simplifyInBlockResults,
   simplifyComputeResponse,
+  getUnparsed,
 } from './testutils';
 import { ComputationRealm } from './ComputationRealm';
 import { computeProgram, Computer } from './Computer';
 import { ValueLocation } from './types';
-import { getSomeBlockLocations } from './utils';
 
 let computer: Computer;
 beforeEach(() => {
   computer = new Computer();
 });
 
-const computeOnTestComputer = async (program: Parser.UnparsedBlock[]) =>
-  simplifyComputeResponse(await computer.compute({ program }));
+const testCompute = async (program: AST.Block[]) =>
+  simplifyInBlockResults(await computeProgram(program, new ComputationRealm()));
+
+const computeOnTestComputer = async (program: Parser.UnparsedBlock[]) => {
+  const res = await computer.compute({ program });
+  return simplifyComputeResponse(res);
+};
 
 it('computes a thing', async () => {
   const res = await computeOnTestComputer(unparsedProgram);
@@ -43,21 +47,6 @@ it('retrieves syntax errors', async () => {
   ).toEqual(['wrongblock -> Syntax Error']);
 });
 
-const testCompute = async (program: AST.Block[], ...cachedBlocks: string[]) =>
-  simplifyInBlockResults(
-    await computeProgram(
-      program,
-      new ComputationRealm(getSomeBlockLocations(program, cachedBlocks))
-    )
-  );
-
-it('infers+evaluates a program', async () => {
-  expect(await testCompute(program, 'block-1')).toEqual([
-    'block-0/0 -> 1',
-    'block-0/1 -> 123',
-  ]);
-});
-
 it('infers+evaluates a deep program', async () => {
   expect(await testCompute(deeperProgram)).toEqual([
     'block-0/0 -> 1',
@@ -79,31 +68,68 @@ it('returns type errors', async () => {
   ]);
 });
 
-it('honours cache', async () => {
-  // Fill in cache
-  await computeOnTestComputer(unparsedProgram);
+describe('caching', () => {
+  it('honours cache', async () => {
+    // Fill in cache
+    await computeOnTestComputer(unparsedProgram);
 
-  // Nothing is new
-  expect(await computeOnTestComputer(unparsedProgram)).toEqual([]);
+    // Change C
+    const changedC = produce(unparsedProgram, (program) => {
+      program[1].source = 'C = B + 10.1';
+    });
+    expect(await computeOnTestComputer(changedC)).toMatchObject([
+      'block-AB/0 -> 0',
+      'block-AB/1 -> 1',
+      'block-C/0 -> 11.1',
+      'block-D/0 -> 111.1',
+    ]);
 
-  // Change C
-  const changedC = produce(unparsedProgram, (program) => {
-    program[1].source = 'C = B + 10.1';
+    computer.reset();
+
+    // Break it by removing B
+    const broken = produce(unparsedProgram, (program) => {
+      program[0].source = 'A = 0.5';
+    });
+    expect(await computeOnTestComputer(broken)).toMatchObject([
+      'block-AB/0 -> 0.5',
+      'block-C/0 -> Type Error',
+      'block-D/0 -> Type Error',
+    ]);
+
+    const noD = produce(unparsedProgram, (program) => {
+      program[2].source = '';
+    });
+    expect(await computeOnTestComputer(noD)).toMatchObject([
+      'block-AB/0 -> 0',
+      'block-AB/1 -> 1',
+      'block-C/0 -> 11',
+    ]);
   });
-  expect(await computeOnTestComputer(changedC)).toMatchObject([
-    'block-C/0 -> 11.1',
-    'block-D/0 -> 111.1',
-  ]);
 
-  // Break it by removing B
-  const broken = produce(unparsedProgram, (program) => {
-    program[0].source = 'A = 0.5';
+  it('tricky caching problems', async () => {
+    expect(await computeOnTestComputer(getUnparsed('= 1', 'A + 1'))).toContain(
+      'block-1/0 -> Type Error'
+    );
+
+    expect(await computeOnTestComputer(getUnparsed('A = 1', 'A + 1'))).toEqual([
+      'block-0/0 -> 1',
+      'block-1/0 -> 2',
+    ]);
   });
-  expect(await computeOnTestComputer(broken)).toMatchObject([
-    'block-AB/0 -> 0.5',
-    'block-C/0 -> Type Error',
-    'block-D/0 -> Type Error',
-  ]);
+
+  it('tricky caching problems (2)', async () => {
+    // Use a missing variable B
+    expect(
+      await computeOnTestComputer(getUnparsed('A = 1', '', 'A + 1 + B'))
+    ).toEqual(['block-0/0 -> 1', 'block-2/0 -> Type Error']);
+
+    // Define it out of order
+    expect(
+      await computeOnTestComputer(
+        getUnparsed('A = 1', '', 'A + 1 + B', 'B = 1')
+      )
+    ).toEqual(['block-0/0 -> 1', 'block-2/0 -> Type Error', 'block-3/0 -> 1']);
+  });
 });
 
 it('can reset itself', async () => {

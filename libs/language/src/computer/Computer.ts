@@ -22,26 +22,32 @@ const computeStatement = async (
   program: AST.Block[],
   location: ValueLocation,
   realm: ComputationRealm
-): Promise<InBlockResult | null> => {
-  if (realm.hasInCache(location)) return null;
+): Promise<InBlockResult> => {
+  let result = realm.getFromCache(location);
 
-  const [blockId, statementIndex] = location;
-  const statement = getStatement(program, location);
-  const valueType = await inferStatement(realm.inferContext, statement);
+  if (result == null) {
+    const cached = realm.getFromCache(location);
+    if (cached != null) return cached;
 
-  let value = null;
+    const [blockId, statementIndex] = location;
+    const statement = getStatement(program, location);
+    const valueType = await inferStatement(realm.inferContext, statement);
 
-  if (!(valueType.errorCause != null && !valueType.functionness)) {
-    const evaluated = await evaluateStatement(
-      realm.interpreterRealm,
-      statement
-    );
-    value = evaluated.getData();
+    let value = null;
+
+    if (!(valueType.errorCause != null && !valueType.functionness)) {
+      const evaluated = await evaluateStatement(
+        realm.interpreterRealm,
+        statement
+      );
+      value = evaluated.getData();
+    }
+
+    result = { blockId, statementIndex, value, valueType };
   }
 
-  realm.markAsCached(location);
-
-  return { blockId, statementIndex, value, valueType };
+  realm.addToCache(location, result);
+  return result;
 };
 
 const resultsToUpdates = (results: InBlockResult[]) => {
@@ -74,9 +80,7 @@ export const computeProgram = async (
 
   for (const location of getAllBlockLocations(program)) {
     const result = await computeStatement(program, location, realm);
-    if (result != null) {
-      results.push(result);
-    }
+    results.push(result);
   }
 
   return results;
