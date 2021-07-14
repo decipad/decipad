@@ -3,7 +3,6 @@ import Automerge, { Change, Doc } from 'automerge';
 import debounce from 'lodash.debounce';
 import { Sync } from './sync';
 import { encode } from './utils/resource';
-import { toJS } from './utils/to-js';
 import { Mutation, RemoteOp, SyncStatus } from './types';
 
 export type { Mutation };
@@ -152,7 +151,6 @@ export class ReplicaSync<T> {
               try {
                 this.integrateRemoteChanges(remoteOp.changes!);
               } catch (err) {
-                console.error('Error integrating remote changes: ', err);
                 this.needsReconcile = true;
                 this.tryReconcile();
               }
@@ -173,7 +171,6 @@ export class ReplicaSync<T> {
   }
 
   private async tryReconcile(): Promise<void> {
-    // console.log({reconciling: this.reconciling, recoveringReconcile: this.recoveringReconcile, needsReconcile: this.needsReconcile });
     if (this.reconciling || this.recoveringReconcile || !this.needsReconcile) {
       return;
     }

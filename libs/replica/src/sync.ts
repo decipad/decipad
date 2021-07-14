@@ -117,12 +117,12 @@ export class Sync<T> extends EventEmitter {
     this.maybeClose();
   }
 
-  public maybeClose() {
-    if (this.connection) {
-      if (this.topics.size === 0) {
-        this.disconnect();
-      }
+  public maybeClose(): boolean {
+    if (this.connection && this.topics.size === 0) {
+      this.disconnect();
+      return true;
     }
+    return false;
   }
 
   public close() {

@@ -9,7 +9,6 @@ import { Sync } from './sync';
 import { timeout } from './utils/timeout';
 import randomChar from './utils/random-char';
 import { toJS } from './utils/to-js';
-import { SyncStatus } from '@decipad/replica';
 import { apiServer } from './utils/sync-api-server';
 import { createWebsocketServer } from './utils/ws-server';
 
@@ -71,12 +70,25 @@ describe('sync', () => {
     });
   });
 
+  // beforeAll(() => {
+  //   replicas.forEach((replica, replicaIndex) => {
+  //     subscriptions.push(
+  //       replica.syncStatus.subscribe((status) => {
+  //         console.log(`replica ${replicaIndex} sync status: ${syncStatusDesc(status)}`);
+  //       })
+  //     );
+  //   });
+  // });
+
   beforeAll(() => {
     websocketServer = new WebSocketServer('ws://localhost:3333/ws');
     deciWebsocketServer = createWebsocketServer();
     websocketServer.on('connection', deciWebsocketServer.socketHandler);
 
-    fetch.mockIf(() => true, apiServer(deciWebsocketServer, { fetchPrefix, maxTinyTimeout }));
+    fetch.mockIf(
+      () => true,
+      apiServer(deciWebsocketServer, { fetchPrefix, maxTinyTimeout })
+    );
   });
 
   afterAll(() => {
@@ -101,27 +113,25 @@ describe('sync', () => {
     websocketServer.stop(done);
   });
 
-  it.skip('can send and receive extraneous websocket messages', (done) => {
+  it('can send and receive extraneous websocket messages', (done) => {
     const sync = globalSyncs[0];
     const WebsocketClass = sync.websocketImpl();
     const websocket = new WebsocketClass('bogus url');
-    let completed = false;
     websocket.onopen = (event: Event) => {
-      if (completed) {
-        return;
-      }
       expect(event).toBeDefined();
       expect(websocket.binaryType).toBe('blob');
       expect(websocket.extensions).toBe(undefined);
       expect(websocket.protocol).toBe('thisisagreattokenjustforyou');
       expect(websocket.url).toBe('ws://localhost:3333/ws');
 
+      websocket.onclose = () => done();
+
       websocket.onmessage = (event: MessageEvent) => {
         const m = JSON.parse(event.data.toString());
         expect(m).toMatchObject({ type: 'pong' });
-        completed = true;
-        done();
+        websocket.close();
       };
+      done();
     };
 
     websocket.send(JSON.stringify({ type: 'ping' }));
@@ -158,9 +168,8 @@ describe('sync', () => {
       30000,
       1000
     );
-  }, 130000);
+  }, 40000);
 });
-
 
 async function randomChangesToReplicas(
   replicas: Replica<Model>[],

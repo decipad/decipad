@@ -8,10 +8,10 @@ module.exports = {
   bail: true,
   coverageThreshold: {
     global: {
-      statements: 72,
-      branches: 57,
-      lines: 72,
-      functions: 72,
+      statements: 78,
+      branches: 64,
+      lines: 78,
+      functions: 78,
     },
   },
 };
