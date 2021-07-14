@@ -28,6 +28,8 @@ const syncOptions = {
   maxReconnectMs: 3000,
 };
 
+const initialStaticValue = '["~#iL",[["~#iM",["ops",["^0",[["^1",["action","makeList","obj","d773c7d9-291d-4550-90a9-a6212a40ac64"]],["^1",["action","link","obj","00000000-0000-0000-0000-000000000000","key","value","value","d773c7d9-291d-4550-90a9-a6212a40ac64"]]]],"actor","e304e70a-81dc-4806-87ce-462f68f4771d","seq",1,"deps",["^1",[]],"message","Initialization","undoable",false]]]]';
+
 const optionsToTest = [
   {
     useLocalStoreEvents: false,
@@ -42,6 +44,7 @@ describe('sync', () => {
     const globalSyncs: Sync<Model>[] = [];
     const replicas: Replica<Model>[] = [];
     const subscriptions: Subscription[] = [];
+    const replicaObservedValues = new Array(replicaCount);
     let websocketServer: WebSocketServer;
     let deciWebsocketServer = null;
 
@@ -60,8 +63,7 @@ describe('sync', () => {
             sendChangesDebounceMs,
             createIfAbsent: true,
             initialValue: [],
-            initialStaticValue:
-              '["~#iL",[["~#iM",["ops",["^0",[["^1",["action","makeList","obj","d773c7d9-291d-4550-90a9-a6212a40ac64"]],["^1",["action","link","obj","00000000-0000-0000-0000-000000000000","key","value","value","d773c7d9-291d-4550-90a9-a6212a40ac64"]]]],"actor","e304e70a-81dc-4806-87ce-462f68f4771d","seq",1,"deps",["^1",[]],"message","Initialization","undoable",false]]]]',
+            initialStaticValue,
             ...replicaOptions,
           })
         );
@@ -77,16 +79,6 @@ describe('sync', () => {
         );
       });
     });
-
-    // beforeAll(() => {
-    //   replicas.forEach((replica, replicaIndex) => {
-    //     subscriptions.push(
-    //       replica.syncStatus.subscribe((status) => {
-    //         console.log(`replica ${replicaIndex} sync status: ${syncStatusDesc(status)}`);
-    //       })
-    //     );
-    //   });
-    // });
 
     beforeAll(() => {
       websocketServer = new WebSocketServer('ws://localhost:3333/ws');
@@ -147,6 +139,20 @@ describe('sync', () => {
       expect(websocket.readyState).toBe(WebSocket.CONNECTING);
     });
 
+    it('tracks observed changes', () => {
+      // Create a side-channel where we watch remote and local changes
+      replicas.forEach((replica, replicaIndex) => {
+        replica.observable.subscribe(({ loading, error, data }) => {
+          if (error) {
+            throw error;
+          }
+          if (!loading) {
+            replicaObservedValues[replicaIndex] = data;
+          }
+        })
+      });
+    });
+
     it('gets the replica contents', async () => {
       let first;
       for (const rep of replicas) {
@@ -177,6 +183,11 @@ describe('sync', () => {
         1000
       );
     }, 40000);
+
+    it('observed values match', () => {
+      const values = replicas.map((r) => toJS(r.getValue()));
+      expect(values).toMatchObject(replicaObservedValues.map(toJS));
+    })
   });
 });
 

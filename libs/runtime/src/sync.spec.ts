@@ -7,6 +7,7 @@ import { Subscription } from 'rxjs';
 import { Editor, createEditor, Operation, Node } from 'slate';
 import { PadEditor } from './pad-editor';
 import randomChar from './utils/random-char';
+import { toJS } from './utils/to-js';
 import { apiServer, createWebsocketServer, timeout } from '@decipad/testutils';
 
 waitForExpect.defaults.interval = 500;
@@ -14,7 +15,7 @@ waitForExpect.defaults.interval = 500;
 const fetchPrefix = 'http://localhost:3333';
 const maxTinyTimeout = 50;
 const maxSmallTimeout = 500;
-const replicaCount = 1;
+const replicaCount = 2;
 
 describe('sync', () => {
   const replicas: DeciRuntime[] = [];
@@ -116,41 +117,33 @@ describe('sync', () => {
     await randomChangesToEditors(padEditors, 100);
   }, 90000);
 
-  it('all converges', async () => {
+  it('waits a bit', () => timeout(3000));
+
+  it('pad contents converge', async () => {
     await waitForExpect(
       () => {
-        let editorIndex = -1;
-        for (const editor1 of padEditors) {
-          editorIndex += 1;
-
-          // test if contents are in sync with editor
-          expect(editor1.children).toMatchObject(
-            padContents[editorIndex].getValue()
-          );
-
-          // test if editors are in sync with each other
-          for (const editor2 of padEditors) {
-            if (editor1 === editor2) {
-              continue;
-            }
-            expect(editor1.children).toMatchObject(editor2.children);
-          }
-        }
-
-        // test if contents are in sync with each other
-        for (const content1 of padContents) {
-          for (const content2 of padContents) {
-            if (content1 === content2) {
-              continue;
-            }
-            expect(content1.getValue()).toMatchObject(content2.getValue());
-          }
-        }
+        const expectedValue = padContents[0].getValue();
+        const expectedValues = padContents.map(() => toJS(expectedValue));
+        const values = padContents.map((pc) => toJS(pc.getValue()));
+        console.log(values);
+        expect(values).toMatchObject(expectedValues);
       },
-      120000,
-      5000
+      30000,
+      2000
     );
-  }, 130000);
+  }, 31000);
+
+  it('no more pending ops', () => {
+    padContents.forEach((pc) => {
+      expect(pc.queue.pendingCount()).toBe(0);
+    });
+  });
+
+  it('pad contents match each editor content', () => {
+    const expectedValues = padContents.map((pc) => pc.getValue());
+    const values = padEditors.map((pe) => toJS(pe.children));
+    expect(values).toMatchObject(expectedValues);
+  });
 
   afterAll(() => {
     for (const sub of padSubscriptions) {
@@ -183,6 +176,7 @@ function wireEditor(editor: Editor, content: PadEditor) {
   editor.onChange = () => {
     const ops = editor.operations;
     if (ops && ops.length) {
+      editor.operations = [];
       content.sendSlateOperations(ops);
     }
   };

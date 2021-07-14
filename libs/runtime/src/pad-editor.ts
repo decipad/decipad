@@ -22,8 +22,6 @@ const fetchPrefix = process.env.DECI_API_URL || '';
 
 const initialValue = toSync([
   {
-    // children: [
-    //   {
     type: 'p',
     children: [
       {
@@ -31,8 +29,6 @@ const initialValue = toSync([
       },
     ],
     id: '000000000000000000000',
-    //   },
-    // ],
   },
 ]) as SyncPadDoc;
 
@@ -83,7 +79,7 @@ class PadEditor {
     this.changesSubscription = this.replica.remoteChanges.subscribe(
       ({ diffs, doc, before }) => {
         const ops = toSlateOps(diffs, doc, before).map(remoteOp);
-        this.queue.push(() => this.applySlateOps(ops));
+        this.queue.push(() => this.applyRemoteSlateOps(ops));
       }
     );
   }
@@ -96,7 +92,7 @@ class PadEditor {
     return this.slateOpsObservable;
   }
 
-  applySlateOps(ops: ExtendedSlate.ExtendedSlateOperation[]) {
+  private applyRemoteSlateOps(ops: ExtendedSlate.ExtendedSlateOperation[]) {
     const p = (this.pendingApplyPromise = new Promise((resolve) => {
       this.pendingApplyResolve = resolve;
       if (ops.length > 0) {
@@ -123,11 +119,14 @@ class PadEditor {
         }
       }
     }
-    const operations = ops.filter(isNotRemoteOp);
-    if (operations.length > 0) {
-      this.slateOpQueue = this.slateOpQueue.concat(operations);
-      this.debouncedProcessSlateOps();
+    const localOperations = ops.filter(isNotRemoteOp);
+    if (localOperations.length > 0) {
+      this.pushLocalSlateOps(localOperations);
     }
+  }
+
+  flush() {
+    this.processSlateOps();
   }
 
   stop() {
@@ -137,7 +136,13 @@ class PadEditor {
     this.replica.stop();
   }
 
-  processSlateOps() {
+  private pushLocalSlateOps(ops: ExtendedSlate.ExtendedSlateOperation[]) {
+    this.slateOpQueue = this.slateOpQueue.concat(ops)
+    //this.debouncedProcessSlateOps();
+    this.processSlateOps();
+  }
+
+  private processSlateOps() {
     const ops = this.slateOpQueue;
     if (ops.length === 0) {
       return;
@@ -146,17 +151,16 @@ class PadEditor {
     let applied = false;
     this.replica.mutate((doc) => {
       for (const op of ops) {
-        if (op.isRemote === true) {
-          continue;
-        }
-        const applyOp = fromSlateOpType(
-          (op as unknown as ExtendedSlate.ExtendedSlateOperation)
-            .type as SupportedSlateOpTypes
-        );
+        if (!op.isRemote) {
+          const applyOp = fromSlateOpType(
+            (op as unknown as ExtendedSlate.ExtendedSlateOperation)
+              .type as SupportedSlateOpTypes
+          );
 
-        if (applyOp) {
-          applyOp(doc as SyncPadValue, op);
-          applied = true;
+          if (applyOp) {
+            applyOp(doc as SyncPadValue, op);
+            applied = true;
+          }
         }
       }
     });
@@ -165,9 +169,6 @@ class PadEditor {
     }
   }
 
-  flush() {
-    this.processSlateOps();
-  }
 }
 
 function remoteOp(op: SlateOperation): ExtendedSlate.ExtendedSlateOperation {
