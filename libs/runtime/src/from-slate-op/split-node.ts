@@ -1,5 +1,7 @@
 import { getParent, getChildren } from '../utils/path';
 import { cloneNode } from '../utils/clone-node';
+import { toSync } from '../utils/to-sync';
+import { Text } from 'automerge';
 
 function splitNode(
   doc: SyncPadValue,

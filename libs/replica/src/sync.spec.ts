@@ -8,9 +8,12 @@ import { createReplica, Replica } from './replica';
 import { Sync } from './sync';
 import randomChar from './utils/random-char';
 import { toJS } from './utils/to-js';
+import { cloneNode } from './utils/clone-node';
 import { apiServer, createWebsocketServer, timeout } from '@decipad/testutils';
 
-type Model = List<Text>;
+type BaseNode = { type: string, id: string, children: TextNode[]};
+type TextNode = { text: Text};
+type Model = List<BaseNode>;
 
 waitForExpect.defaults.interval = 500;
 
@@ -28,7 +31,8 @@ const syncOptions = {
   maxReconnectMs: 3000,
 };
 
-const initialStaticValue = '["~#iL",[["~#iM",["ops",["^0",[["^1",["action","makeList","obj","d773c7d9-291d-4550-90a9-a6212a40ac64"]],["^1",["action","link","obj","00000000-0000-0000-0000-000000000000","key","value","value","d773c7d9-291d-4550-90a9-a6212a40ac64"]]]],"actor","e304e70a-81dc-4806-87ce-462f68f4771d","seq",1,"deps",["^1",[]],"message","Initialization","undoable",false]]]]';
+const initialStaticValue =
+  '["~#iL",[["~#iM",["ops",["^0",[["^1",["action","makeList","obj","982602ad-8ccc-406a-bd96-39df0b1a71c5"]],["^1",["action","ins","obj","982602ad-8ccc-406a-bd96-39df0b1a71c5","key","_head","elem",1]],["^1",["action","makeMap","obj","73fce065-0465-4547-8270-dcd75cb37bfb"]],["^1",["action","set","obj","73fce065-0465-4547-8270-dcd75cb37bfb","key","type","value","p"]],["^1",["action","makeList","obj","0055603a-6e3f-4e1d-87cb-9c9aec848906"]],["^1",["action","ins","obj","0055603a-6e3f-4e1d-87cb-9c9aec848906","key","_head","elem",1]],["^1",["action","makeMap","obj","1758ff95-f7ca-484c-a2fa-401397b65d8d"]],["^1",["action","makeText","obj","5778df97-5560-4410-a7c3-ba364d339ac9"]],["^1",["action","link","obj","1758ff95-f7ca-484c-a2fa-401397b65d8d","key","text","value","5778df97-5560-4410-a7c3-ba364d339ac9"]],["^1",["action","link","obj","0055603a-6e3f-4e1d-87cb-9c9aec848906","key","starter:1","value","1758ff95-f7ca-484c-a2fa-401397b65d8d"]],["^1",["action","link","obj","73fce065-0465-4547-8270-dcd75cb37bfb","key","children","value","0055603a-6e3f-4e1d-87cb-9c9aec848906"]],["^1",["action","set","obj","73fce065-0465-4547-8270-dcd75cb37bfb","key","id","value","000000000000000000000"]],["^1",["action","link","obj","982602ad-8ccc-406a-bd96-39df0b1a71c5","key","starter:1","value","73fce065-0465-4547-8270-dcd75cb37bfb"]],["^1",["action","link","obj","00000000-0000-0000-0000-000000000000","key","value","value","982602ad-8ccc-406a-bd96-39df0b1a71c5"]]]],"actor","starter","seq",1,"deps",["^1",[]],"message","Initialization","undoable",false]]]]';
 
 const optionsToTest = [
   {
@@ -214,7 +218,9 @@ function randomChangeToReplica(replica: Replica<Model>) {
   const value = replica.getValue();
   const candidates = value!;
   const candidateIndex = pickRandomIndex(candidates);
-  const candidate = candidates[candidateIndex];
+  const candidateNode = candidates[candidateIndex];
+  const candidate = candidateNode.children[0].text;
+
   if (!candidate || candidate.length < 6) {
     return randomInsert(replica, candidateIndex);
   }
@@ -226,11 +232,7 @@ function randomChangeToReplica(replica: Replica<Model>) {
 
 function randomInsert(replica: Replica<Model>, index: number) {
   replica.mutate((model) => {
-    let text = model[index] as Text;
-    if (text === undefined) {
-      text = new Text();
-      model[index] = text;
-    }
+    let text = model[index].children[0]?.text;
     const pos = pickRandomIndex(text);
     text!.insertAt!(pos, randomChar());
   });
@@ -238,7 +240,7 @@ function randomInsert(replica: Replica<Model>, index: number) {
 
 function randomRemove(replica: Replica<Model>, index: number) {
   replica.mutate((model) => {
-    const text = model[index] as Text;
+    const text = model[index].children[0].text;
     const pos = pickRandomIndex(text);
     text!.deleteAt!(pos);
   });
@@ -246,11 +248,17 @@ function randomRemove(replica: Replica<Model>, index: number) {
 
 function randomSplit(replica: Replica<Model>, index: number) {
   replica.mutate((model) => {
-    const text = model[index] as Text;
+    const node = model[index];
+    const text = node.children[0].text;
     const pos = pickRandomIndex(text);
-    const rest = new Text(text!.slice(pos).join(''));
-    model[index] = new Text(text.slice(0, pos).join(''));
-    model!.insertAt!(index + 1, rest);
+    const copy = cloneNode(node) as BaseNode;
+
+    text!.deleteAt(pos, text!.length - pos);
+    if (pos > 0) {
+      copy!.children[0].text!.deleteAt!(0, pos);
+    }
+
+    model!.insertAt!(index + 1, copy);
   });
 }
 

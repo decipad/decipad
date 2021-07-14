@@ -1,6 +1,6 @@
 import Automerge from 'automerge';
 
-function toSync(node) {
+export function toSync(node) {
   if (!node) {
     return node;
   }
@@ -23,5 +23,3 @@ function toSync(node) {
 
   return node;
 }
-
-export { toSync };

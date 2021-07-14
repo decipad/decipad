@@ -138,8 +138,7 @@ class PadEditor {
 
   private pushLocalSlateOps(ops: ExtendedSlate.ExtendedSlateOperation[]) {
     this.slateOpQueue = this.slateOpQueue.concat(ops)
-    //this.debouncedProcessSlateOps();
-    this.processSlateOps();
+    this.debouncedProcessSlateOps();
   }
 
   private processSlateOps() {
