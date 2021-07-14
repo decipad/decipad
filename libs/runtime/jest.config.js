@@ -5,6 +5,7 @@ module.exports = {
   setupFiles: ['./jest.setup.js'],
   collectCoverageFrom: ['src/**/*.ts'],
   maxWorkers: 1,
+  bail: true,
   coverageThreshold: {
     global: {
       statements: 96,

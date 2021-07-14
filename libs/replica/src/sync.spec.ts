@@ -6,11 +6,10 @@ import fetch from 'jest-fetch-mock';
 import { Text, List } from 'automerge';
 import { createReplica, Replica } from './replica';
 import { Sync } from './sync';
-import { timeout } from './utils/timeout';
+import { timeout } from '@decipad/timeout';
 import randomChar from './utils/random-char';
 import { toJS } from './utils/to-js';
-import { apiServer } from './utils/sync-api-server';
-import { createWebsocketServer } from './utils/ws-server';
+import { apiServer, createWebsocketServer } from '@decipad/testutils';
 
 type Model = List<Text>;
 

@@ -398,6 +398,27 @@
           }
         }
       }
+    },
+    "testutils": {
+      "root": "libs/testutils",
+      "sourceRoot": "libs/testutils/src",
+      "projectType": "library",
+      "targets": {
+        "lint": {
+          "executor": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": ["libs/testutils/**/*.{ts,tsx,js,jsx}"]
+          }
+        },
+        "test": {
+          "executor": "@nrwl/jest:jest",
+          "outputs": ["coverage/libs/testutils"],
+          "options": {
+            "jestConfig": "libs/testutils/jest.config.js",
+            "passWithNoTests": true
+          }
+        }
+      }
     }
   }
 }

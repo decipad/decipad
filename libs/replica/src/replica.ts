@@ -260,7 +260,12 @@ export class Replica<T> {
       return;
     }
 
-    const newDoc = Automerge.merge(oldDoc, remoteDoc);
+    let newDoc;
+    try {
+      newDoc = Automerge.merge(oldDoc, remoteDoc);
+    } catch (err) {
+      newDoc = remoteDoc;
+    }
     const c = Automerge.getChanges(oldDoc, newDoc);
     if (c.length > 0) {
       this.doc = Automerge.applyChanges(oldDoc!, c) as Doc<{ value: T }>;
