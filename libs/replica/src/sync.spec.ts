@@ -6,10 +6,9 @@ import fetch from 'jest-fetch-mock';
 import { Text, List } from 'automerge';
 import { createReplica, Replica } from './replica';
 import { Sync } from './sync';
-import { timeout } from '@decipad/timeout';
 import randomChar from './utils/random-char';
 import { toJS } from './utils/to-js';
-import { apiServer, createWebsocketServer } from '@decipad/testutils';
+import { apiServer, createWebsocketServer, timeout } from '@decipad/testutils';
 
 type Model = List<Text>;
 
@@ -29,145 +28,156 @@ const syncOptions = {
   maxReconnectMs: 3000,
 };
 
+const optionsToTest = [
+  {
+    useLocalStoreEvents: false,
+  },
+  {
+    useLocalStoreEvents: true,
+  },
+];
+
 describe('sync', () => {
-  const globalSyncs: Sync<Model>[] = [];
-  const replicas: Replica<Model>[] = [];
-  const subscriptions: Subscription[] = [];
-  let websocketServer: WebSocketServer;
-  let deciWebsocketServer = null;
+  describe.each(optionsToTest)('options = %j', (replicaOptions) => {
+    const globalSyncs: Sync<Model>[] = [];
+    const replicas: Replica<Model>[] = [];
+    const subscriptions: Subscription[] = [];
+    let websocketServer: WebSocketServer;
+    let deciWebsocketServer = null;
 
-  beforeAll(() => {
-    for (let i = 0; i < replicaCount; i++) {
-      const sync = new Sync<Model>(syncOptions);
-      globalSyncs.push(sync);
-      replicas.push(
-        createReplica<Model>({
-          name: 'shared1',
-          userId: nanoid(),
-          actorId: nanoid(),
-          sync,
-          fetchPrefix,
-          maxRetryIntervalMs,
-          sendChangesDebounceMs,
-          createIfAbsent: true,
-          initialValue: [],
-          initialStaticValue:
-            '["~#iL",[["~#iM",["ops",["^0",[["^1",["action","makeList","obj","d773c7d9-291d-4550-90a9-a6212a40ac64"]],["^1",["action","link","obj","00000000-0000-0000-0000-000000000000","key","value","value","d773c7d9-291d-4550-90a9-a6212a40ac64"]]]],"actor","e304e70a-81dc-4806-87ce-462f68f4771d","seq",1,"deps",["^1",[]],"message","Initialization","undoable",false]]]]',
-          useLocalStoreEvents: false, // do not use
-        })
-      );
-    }
-  });
+    beforeAll(() => {
+      for (let i = 0; i < replicaCount; i++) {
+        const sync = new Sync<Model>(syncOptions);
+        globalSyncs.push(sync);
+        replicas.push(
+          createReplica<Model>({
+            name: 'shared1',
+            userId: nanoid(),
+            actorId: nanoid(),
+            sync,
+            fetchPrefix,
+            maxRetryIntervalMs,
+            sendChangesDebounceMs,
+            createIfAbsent: true,
+            initialValue: [],
+            initialStaticValue:
+              '["~#iL",[["~#iM",["ops",["^0",[["^1",["action","makeList","obj","d773c7d9-291d-4550-90a9-a6212a40ac64"]],["^1",["action","link","obj","00000000-0000-0000-0000-000000000000","key","value","value","d773c7d9-291d-4550-90a9-a6212a40ac64"]]]],"actor","e304e70a-81dc-4806-87ce-462f68f4771d","seq",1,"deps",["^1",[]],"message","Initialization","undoable",false]]]]',
+            ...replicaOptions,
+          })
+        );
+      }
+    });
 
-  beforeAll(() => {
-    replicas.forEach((replica) => {
-      subscriptions.push(
-        replica.observable.subscribe(() => {
-          // do nothing
-        })
+    beforeAll(() => {
+      replicas.forEach((replica) => {
+        subscriptions.push(
+          replica.observable.subscribe(() => {
+            // do nothing
+          })
+        );
+      });
+    });
+
+    // beforeAll(() => {
+    //   replicas.forEach((replica, replicaIndex) => {
+    //     subscriptions.push(
+    //       replica.syncStatus.subscribe((status) => {
+    //         console.log(`replica ${replicaIndex} sync status: ${syncStatusDesc(status)}`);
+    //       })
+    //     );
+    //   });
+    // });
+
+    beforeAll(() => {
+      websocketServer = new WebSocketServer('ws://localhost:3333/ws');
+      deciWebsocketServer = createWebsocketServer();
+      websocketServer.on('connection', deciWebsocketServer.socketHandler);
+
+      fetch.mockIf(
+        () => true,
+        apiServer(deciWebsocketServer, { fetchPrefix, maxTinyTimeout })
       );
     });
-  });
 
-  // beforeAll(() => {
-  //   replicas.forEach((replica, replicaIndex) => {
-  //     subscriptions.push(
-  //       replica.syncStatus.subscribe((status) => {
-  //         console.log(`replica ${replicaIndex} sync status: ${syncStatusDesc(status)}`);
-  //       })
-  //     );
-  //   });
-  // });
-
-  beforeAll(() => {
-    websocketServer = new WebSocketServer('ws://localhost:3333/ws');
-    deciWebsocketServer = createWebsocketServer();
-    websocketServer.on('connection', deciWebsocketServer.socketHandler);
-
-    fetch.mockIf(
-      () => true,
-      apiServer(deciWebsocketServer, { fetchPrefix, maxTinyTimeout })
-    );
-  });
-
-  afterAll(() => {
-    for (const sync of globalSyncs) {
-      sync.stop();
-    }
-  });
-
-  afterAll(() => {
-    for (const replica of replicas) {
-      replica.stop();
-    }
-  });
-
-  afterAll(() => {
-    for (const subscription of subscriptions) {
-      subscription.unsubscribe();
-    }
-  });
-
-  afterAll((done) => {
-    websocketServer.stop(done);
-  });
-
-  it('can send and receive extraneous websocket messages', (done) => {
-    const sync = globalSyncs[0];
-    const WebsocketClass = sync.websocketImpl();
-    const websocket = new WebsocketClass('bogus url');
-    websocket.onopen = (event: Event) => {
-      expect(event).toBeDefined();
-      expect(websocket.binaryType).toBe('blob');
-      expect(websocket.extensions).toBe(undefined);
-      expect(websocket.protocol).toBe('thisisagreattokenjustforyou');
-      expect(websocket.url).toBe('ws://localhost:3333/ws');
-
-      websocket.onclose = () => done();
-
-      websocket.onmessage = (event: MessageEvent) => {
-        const m = JSON.parse(event.data.toString());
-        expect(m).toMatchObject({ type: 'pong' });
-        websocket.close();
-      };
-      done();
-    };
-
-    websocket.send(JSON.stringify({ type: 'ping' }));
-
-    expect(websocket.readyState).toBe(WebSocket.CONNECTING);
-  });
-
-  it('gets the replica contents', async () => {
-    let first;
-    for (const rep of replicas) {
-      const content = await toJS(rep.getValue());
-      if (!first) {
-        first = content;
-      } else {
-        expect(content).toMatchObject(first);
+    afterAll(() => {
+      for (const sync of globalSyncs) {
+        sync.stop();
       }
-    }
-  }, 10000);
+    });
 
-  it('makes random changes to the replicas', async () => {
-    await randomChangesToReplicas(replicas, randomChangeCountPerReplica);
-  }, 90000);
+    afterAll(() => {
+      for (const replica of replicas) {
+        replica.stop();
+      }
+    });
 
-  // it('waits a bit', async () => await timeout(10000), 11000);
+    afterAll(() => {
+      for (const subscription of subscriptions) {
+        subscription.unsubscribe();
+      }
+    });
 
-  it('all converges', async () => {
-    await waitForExpect(
-      () => {
-        const expectedValue = toJS(replicas[0].getValue());
-        const expectedValues = replicas.map(() => toJS(expectedValue));
-        const values = replicas.map((r) => toJS(r.getValue()));
-        expect(values).toMatchObject(expectedValues);
-      },
-      30000,
-      1000
-    );
-  }, 40000);
+    afterAll((done) => {
+      websocketServer.stop(done);
+    });
+
+    it('can send and receive extraneous websocket messages', (done) => {
+      const sync = globalSyncs[0];
+      const WebsocketClass = sync.websocketImpl();
+      const websocket = new WebsocketClass('bogus url');
+      websocket.onopen = (event: Event) => {
+        expect(event).toBeDefined();
+        expect(websocket.binaryType).toBe('blob');
+        expect(websocket.extensions).toBe(undefined);
+        expect(websocket.protocol).toBe('thisisagreattokenjustforyou');
+        expect(websocket.url).toBe('ws://localhost:3333/ws');
+
+        websocket.onclose = () => done();
+
+        websocket.onmessage = (event: MessageEvent) => {
+          const m = JSON.parse(event.data.toString());
+          expect(m).toMatchObject({ type: 'pong' });
+          websocket.close();
+        };
+        done();
+      };
+
+      websocket.send(JSON.stringify({ type: 'ping' }));
+
+      expect(websocket.readyState).toBe(WebSocket.CONNECTING);
+    });
+
+    it('gets the replica contents', async () => {
+      let first;
+      for (const rep of replicas) {
+        const content = await toJS(rep.getValue());
+        if (!first) {
+          first = content;
+        } else {
+          expect(content).toMatchObject(first);
+        }
+      }
+    }, 10000);
+
+    it('makes random changes to the replicas', async () => {
+      await randomChangesToReplicas(replicas, randomChangeCountPerReplica);
+    }, 90000);
+
+    // it('waits a bit', async () => await timeout(10000), 11000);
+
+    it('all converges', async () => {
+      await waitForExpect(
+        () => {
+          const expectedValue = toJS(replicas[0].getValue());
+          const expectedValues = replicas.map(() => toJS(expectedValue));
+          const values = replicas.map((r) => toJS(r.getValue()));
+          expect(values).toMatchObject(expectedValues);
+        },
+        30000,
+        1000
+      );
+    }, 40000);
+  });
 });
 
 async function randomChangesToReplicas(

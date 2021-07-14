@@ -2,23 +2,19 @@ import { nanoid } from 'nanoid';
 import { Server as WebSocketServer, WebSocket } from 'mock-socket';
 import waitForExpect from 'wait-for-expect';
 import { DeciRuntime } from './';
-import { timeout } from '@decipad/testutils';
 import fetch from 'jest-fetch-mock';
-import Automerge from 'automerge';
 import { Subscription } from 'rxjs';
-import assert from 'assert';
 import { Editor, createEditor, Operation, Node } from 'slate';
 import { PadEditor } from './pad-editor';
 import randomChar from './utils/random-char';
-import { apiServer, createWebsocketServer } from '@decipad/testutils';
+import { apiServer, createWebsocketServer, timeout } from '@decipad/testutils';
 
 waitForExpect.defaults.interval = 500;
 
-const maxTinyTimeout = 50;
 const fetchPrefix = 'http://localhost:3333';
-
-const replicaCount = 3;
+const maxTinyTimeout = 50;
 const maxSmallTimeout = 500;
+const replicaCount = 3;
 
 describe('sync', () => {
   const replicas: DeciRuntime[] = [];
@@ -46,7 +42,7 @@ describe('sync', () => {
     }));
   });
 
-  it('can send and receive extraneous websocket messages', (done) => {
+  it.skip('can send and receive extraneous websocket messages', (done) => {
     const runtime = replicas[0];
     const WebsocketClass = runtime.websocketImpl();
     const websocket = new WebsocketClass('bogus url');
@@ -284,10 +280,6 @@ function randomSmallTimeout() {
   return timeout(Math.floor(Math.random() * maxSmallTimeout));
 }
 
-function randomTinyTimeout() {
-  return timeout(Math.floor(Math.random() * maxTinyTimeout));
-}
-
 function pickRandom(arr: Array<any>): any {
   const index = pickRandomIndex(arr);
   return arr[index];
@@ -295,9 +287,4 @@ function pickRandom(arr: Array<any>): any {
 
 function pickRandomIndex(arr: Array<any> | string): number {
   return Math.floor(Math.random() * arr.length);
-}
-
-interface DeciWebsocketServer {
-  socketHandler(socket: WebSocket): void;
-  notify(topic: string, message: string): void;
 }

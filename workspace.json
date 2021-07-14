@@ -410,12 +410,10 @@
             "lintFilePatterns": ["libs/testutils/**/*.{ts,tsx,js,jsx}"]
           }
         },
-        "test": {
-          "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/testutils"],
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
           "options": {
-            "jestConfig": "libs/testutils/jest.config.js",
-            "passWithNoTests": true
+            "command": "yarn tsc -b libs/testutils"
           }
         }
       }

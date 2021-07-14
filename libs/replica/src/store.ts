@@ -17,6 +17,7 @@ export class Store<T> {
   private createIfAbsent: boolean;
   private onChange: () => void;
   private stopped = false;
+  private lastStaticValue: string | null = null;
 
   constructor(options: IStoreOptions<T>) {
     this.key = options.key;
@@ -31,7 +32,8 @@ export class Store<T> {
   }
 
   public put(doc: Doc<T>) {
-    global.localStorage.setItem(this.key, Automerge.save(doc));
+    const staticValue = this.lastStaticValue = Automerge.save(doc);
+    global.localStorage.setItem(this.key, staticValue);
   }
 
   public delete() {
@@ -40,7 +42,8 @@ export class Store<T> {
 
   public get(): Doc<T> | null {
     let doc: Doc<T> | null = null;
-    const localStr = global.localStorage.getItem(this.key);
+    const localStr = this.lastStaticValue = global.localStorage.getItem(this.key);
+
     let str = localStr;
     if (localStr == null) {
       str = this.initialStaticValue;
@@ -54,10 +57,19 @@ export class Store<T> {
       const toBeSaved = Automerge.save(doc);
       if (toBeSaved !== localStr) {
         global.localStorage.setItem(this.key, toBeSaved);
+        this.lastStaticValue = toBeSaved;
       }
     }
 
     return doc;
+  }
+
+  public getIfChanged(): Doc<T> | null {
+    const newStaticValue = global.localStorage.getItem(this.key);
+    if (this.lastStaticValue !== null && newStaticValue !== this.lastStaticValue) {
+      return this.get();
+    }
+    return null;
   }
 
   public stop() {

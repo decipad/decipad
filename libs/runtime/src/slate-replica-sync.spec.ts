@@ -8,7 +8,7 @@ import {
 import { LoremIpsum } from 'lorem-ipsum';
 import { nanoid } from 'nanoid';
 import { PadEditor } from './pad-editor';
-import { timeout } from './utils/timeout';
+import { timeout } from '@decipad/testutils';
 
 const lorem = new LoremIpsum({
   sentencesPerParagraph: {

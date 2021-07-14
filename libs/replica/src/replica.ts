@@ -69,7 +69,7 @@ export class Replica<T> {
     sync: globalSync,
     initialValue = null,
     createIfAbsent = false,
-    useLocalStoreEvents = true,
+    useLocalStoreEvents = false,
     initialStaticValue = null,
     startReplicaSync = true,
     maxRetryIntervalMs,
@@ -238,7 +238,7 @@ export class Replica<T> {
   }
 
   private async handleStorageEvent() {
-    if (!this.isActive()) {
+    if (!this.isActive() && !this.stopped) {
       this.loadDoc();
       this.observable.next({
         loading: false,
@@ -246,7 +246,7 @@ export class Replica<T> {
         data: this.doc!.value as T,
       });
     } else {
-      const newDoc = this.store.get();
+      const newDoc = this.store.getIfChanged();
       if (newDoc !== null) {
         this.mergeRemoteDoc(newDoc);
       }
@@ -260,12 +260,12 @@ export class Replica<T> {
       return;
     }
 
-    let newDoc;
-    try {
-      newDoc = Automerge.merge(oldDoc, remoteDoc);
-    } catch (err) {
-      newDoc = remoteDoc;
-    }
+    // let newDoc;
+    // try {
+      const newDoc = Automerge.merge(oldDoc, remoteDoc);
+    // } catch (err) {
+    //   newDoc = remoteDoc;
+    // }
     const c = Automerge.getChanges(oldDoc, newDoc);
     if (c.length > 0) {
       this.doc = Automerge.applyChanges(oldDoc!, c) as Doc<{ value: T }>;
