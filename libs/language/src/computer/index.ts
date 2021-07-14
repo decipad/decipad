@@ -61,8 +61,14 @@ const distinctMap = <In, Out>(
     distinctUntilChanged(dequal)
   );
 
+type ComputerRet = ComputeResponse | ComputePanic;
+export interface MakeComputerOptions {
+  pipeErrors?: () => (
+    inObs: Observable<ComputerRet>
+  ) => Observable<ComputerRet>;
+}
 export const makeComputer =
-  () =>
+  ({ pipeErrors = () => delay(2000) }: MakeComputerOptions = {}) =>
   (in$: ReqsWithCursor$): Res$ => {
     const computer = new Computer();
 
@@ -80,7 +86,7 @@ export const makeComputer =
       // blockId$)
       switchMap(([computeRes, blockId]) => {
         if (getShouldDelayResponse(computeRes, blockId)) {
-          return of(computeRes).pipe(delay(2000));
+          return of(computeRes).pipe(pipeErrors());
         } else {
           return of(computeRes);
         }

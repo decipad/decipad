@@ -1,25 +1,18 @@
-jest.mock('rxjs/operators', () => {
-  const module = jest.requireActual('rxjs/operators');
-  return {
-    ...module,
-    delay: jest.fn(() => module.tap(() => {})),
-  };
-});
-
 import { lastValueFrom, from } from 'rxjs';
-import { map, toArray, delay } from 'rxjs/operators';
+import { map, toArray } from 'rxjs/operators';
 import {
   ComputeRequest,
   ComputeResponse,
   InBlockResult,
   ValueLocation,
 } from './types';
-import { getShouldDelayResponse, makeComputer } from '.';
+import { getShouldDelayResponse, makeComputer, MakeComputerOptions } from '.';
 import { simplifyComputeResponse } from './testutils';
 
 const runThroughMock = async (
   things: string[],
-  cursorPositions?: (ValueLocation | null)[]
+  cursorPositions?: (ValueLocation | null)[],
+  computerOptions?: MakeComputerOptions
 ): Promise<string[][]> => {
   const reqs: ComputeRequest[] = things.map((source) => ({
     type: 'compute-request',
@@ -31,7 +24,7 @@ const runThroughMock = async (
       t,
       cursorPositions?.[index] ?? null,
     ]),
-    makeComputer(),
+    makeComputer(computerOptions),
     map(([res]) => {
       return simplifyComputeResponse(res);
     }),
@@ -49,13 +42,14 @@ it('can run requests through a computer', async () => {
 });
 
 it('delays requests which are errored and under the cursor', async () => {
-  expect(await runThroughMock(['Syntax ---- / --- Error'], [null])).toEqual([
-    ['block-0 -> Syntax Error'],
-  ]);
-  expect(delay).not.toHaveBeenCalled();
+  const options: MakeComputerOptions = {
+    pipeErrors: jest.fn(() => (x) => x),
+  };
+  await runThroughMock(['Syntax ---- / --- Error'], [null], options);
+  expect(options.pipeErrors).not.toHaveBeenCalled();
 
-  await runThroughMock(['Syntax ---- / --- Error'], [['block-0', 1]]);
-  expect(delay).toHaveBeenCalled();
+  await runThroughMock(['Syntax ---- / --- Error'], [['block-0', 1]], options);
+  expect(options.pipeErrors).toHaveBeenCalled();
 });
 
 it('getShouldDelayResponse returns true for if there is an error under the cursor', async () => {
