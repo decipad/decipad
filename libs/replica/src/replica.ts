@@ -69,7 +69,7 @@ export class Replica<T> {
     sync: globalSync,
     initialValue = null,
     createIfAbsent = false,
-    useLocalStoreEvents = false,
+    useLocalStoreEvents = true,
     initialStaticValue = null,
     startReplicaSync = true,
     maxRetryIntervalMs,
@@ -260,12 +260,12 @@ export class Replica<T> {
       return;
     }
 
-    // let newDoc;
-    // try {
-      const newDoc = Automerge.merge(oldDoc, remoteDoc);
-    // } catch (err) {
-    //   newDoc = remoteDoc;
-    // }
+    let newDoc;
+    try {
+      newDoc = Automerge.merge(oldDoc, remoteDoc);
+    } catch (err) {
+      newDoc = remoteDoc;
+    }
     const c = Automerge.getChanges(oldDoc, newDoc);
     if (c.length > 0) {
       this.doc = Automerge.applyChanges(oldDoc!, c) as Doc<{ value: T }>;
