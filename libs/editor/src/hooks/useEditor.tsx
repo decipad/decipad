@@ -10,7 +10,7 @@ import { captureException } from '@sentry/react';
 import { PadEditor } from '@decipad/runtime';
 import { makeResultsContextValue, ResultsContextValue } from '@decipad/ui';
 import { ComputeRequest, makeComputer } from '@decipad/language';
-import { RuntimeContext } from '../Contexts/Runtime';
+import { RuntimeContext } from '../contexts/Runtime';
 
 interface IUseRuntimeEditor {
   padId: string;

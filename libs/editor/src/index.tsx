@@ -4,16 +4,16 @@ import styled from '@emotion/styled';
 import { SlatePlugins, pipe, withSlatePlugins } from '@udecode/slate-plugins';
 import { Box, Container } from '@chakra-ui/react';
 import { ResultsContextProvider } from '@decipad/ui';
-import { SideFormattingMenu } from './Components/SideFormattingMenu';
-import { DropFile } from './Components/DropFile';
+import { SideFormattingMenu } from './components/SideFormattingMenu';
+import { DropFile } from './components/DropFile';
 import { components, options, plugins } from './configuration';
 import {
   SlashCommandsSelect,
   useSlashCommandsPlugin,
-} from './Plugins/SlashCommands';
-import { useEditor } from './Hooks/useEditor';
+} from './plugins/SlashCommands';
+import { useEditor } from './hooks/useEditor';
 
-export { RuntimeProvider, AnonymousRuntimeProvider } from './Contexts/Runtime';
+export { RuntimeProvider, AnonymousRuntimeProvider } from './contexts/Runtime';
 
 const Wrapper = styled('div')`
   padding-top: 25px;
