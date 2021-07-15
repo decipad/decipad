@@ -23,7 +23,7 @@ const DEBOUNCE_PROCESS_SLATE_OPS =
 const MAX_RETRY_INTERVAL_MS =
   Number(process.env.DECI_MAX_RETRY_INTERVAL_MS) || 10000;
 const SEND_CHANGES_DEBOUNCE_MS =
-  Number(process.env.DECI_SEND_CHANGES_DEBOUNCE_MS) || 3000;
+  Number(process.env.DECI_SEND_CHANGES_DEBOUNCE_MS) || 0;
 const fetchPrefix = process.env.DECI_API_URL || '';
 
 // we have to initialize a static value because randomization of ids by automerge will lead to initial divergence and we don't want that.

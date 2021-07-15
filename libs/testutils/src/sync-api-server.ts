@@ -57,9 +57,10 @@ export function apiServer(
 
         // websocket notify subscribers
         if (changes.length > 0) {
+          const topic = decode(key);
           deciWebsocketServer.notify(
-            key,
-            JSON.stringify({ o: 'c', t: key, c: changes })
+            topic,
+            JSON.stringify({ o: 'c', t: topic, c: changes })
           );
         }
 
@@ -92,9 +93,10 @@ export function apiServer(
       // websocket notify subscribers
       const changes = Automerge.getChanges(before, after);
       if (changes.length > 0) {
+        const topic = decode(key);
         deciWebsocketServer.notify(
-          key,
-          JSON.stringify({ o: 'c', t: key, c: changes })
+          topic,
+          JSON.stringify({ o: 'c', t: topic, c: changes })
         );
       }
 
@@ -130,4 +132,12 @@ export function apiServer(
   function randomTinyTimeout() {
     return timeout(Math.floor(Math.random() * maxTinyTimeout));
   }
+}
+
+export function decode(id: string | undefined): string {
+  let newId = (id || '').replace(/:/g, '/');
+  if (!newId.startsWith('/')) {
+    newId = '/' + newId;
+  }
+  return newId;
 }

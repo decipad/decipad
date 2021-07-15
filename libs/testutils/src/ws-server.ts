@@ -5,7 +5,6 @@ export interface DeciWebsocketServer {
   notify(topic: string, message: string): void;
 }
 
-
 export function createWebsocketServer(): DeciWebsocketServer {
   const subscriptions = new Map<string, WebSocket[]>();
 
@@ -63,6 +62,7 @@ export function createWebsocketServer(): DeciWebsocketServer {
 
   function notify(topic: string, message: string) {
     const sockets = subscriptions.get(topic) || [];
+    // console.log(`notifying ${sockets.length} sockets on topic`, topic);
     for (const socket of sockets) {
       try {
         socket.send(message);

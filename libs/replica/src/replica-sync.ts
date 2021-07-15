@@ -217,7 +217,10 @@ export class ReplicaSync<T> {
         this.tryReconcile();
       }
     } catch (err) {
-      console.error(err);
+      if (!(err instanceof RangeError)) {
+        console.error(err);
+      }
+
       this.syncStatus.next(SyncStatus.Errored);
       this.scheduleRecoverReconcile();
     }
@@ -347,10 +350,21 @@ export class ReplicaSync<T> {
   }
 
   private remoteUrl(): string {
-    return this.fetchPrefix + '/api/syncdoc/' + encodeURIComponent(this.topic);
+    return this.fetchPrefix + '/api/syncdoc/' + encode(this.topic);
   }
 
   private randomRetryTimeout() {
     return Math.ceil(Math.random() * this.maxRetryIntervalMs);
   }
+}
+
+// apparently AWS API Gateway does not allow some characters as part of the id
+// or it's an architect problem... not sure...
+// anyway, we need to replace "/" characters with ":".
+function encode(uri: string): string {
+  let ret = uri.replace(/\//g, ':');
+  if (ret[0] !== ':') {
+    ret = ':' + ret;
+  }
+  return ret;
 }
