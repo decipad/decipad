@@ -2,7 +2,6 @@ import { Observable, Subscription, Subject, BehaviorSubject } from 'rxjs';
 import Automerge, { Change, Doc } from 'automerge';
 import debounce from 'lodash.debounce';
 import { Sync } from './sync';
-import { encode } from './utils/resource';
 import { Mutation, RemoteOp, SyncStatus } from './types';
 
 export type { Mutation };
@@ -58,7 +57,6 @@ export class ReplicaSync<T> {
     this.maxRetryIntervalMs = maxRetryIntervalMs;
     this.sendChangesDebounceMs = sendChangesDebounceMs;
     this.fetchPrefix = fetchPrefix;
-
     this.topic = topic;
 
     this.sync = sync;
@@ -203,7 +201,10 @@ export class ReplicaSync<T> {
       this.syncStatus.next(SyncStatus.Errored);
       this.reconciling = false;
       if (!this.stopped && !this.recoveringReconcile) {
-        console.error(err);
+        if (!(err instanceof RangeError)) {
+          // do not print merge errors
+          console.error(err);
+        }
         this.scheduleRecoverReconcile();
       }
     }
@@ -351,19 +352,13 @@ export class ReplicaSync<T> {
       } else {
         this.needsReconcile = true;
       }
-      // if (this.latest !== null) {
-      //   this.latest = Automerge.applyChanges(
-      //     this.latest,
-      //     changes
-      //   );
-      // }
       this.tryReconcile();
       this.remoteChanges.next(changes);
     }
   }
 
   private remoteUrl(): string {
-    return this.fetchPrefix + '/api/syncdoc/' + encode(this.topic);
+    return this.fetchPrefix + '/api/syncdoc/' + this.topic;
   }
 
   private randomRetryTimeout() {

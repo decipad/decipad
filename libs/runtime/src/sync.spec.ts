@@ -8,14 +8,20 @@ import { Editor, createEditor, Operation, Node } from 'slate';
 import { PadEditor } from './pad-editor';
 import randomChar from './utils/random-char';
 import { toJS } from './utils/to-js';
-import { apiServer, createWebsocketServer, timeout, TestStorage } from '@decipad/testutils';
+import {
+  apiServer,
+  createWebsocketServer,
+  timeout,
+  TestStorage,
+} from '@decipad/testutils';
 
 waitForExpect.defaults.interval = 500;
 
 const fetchPrefix = 'http://localhost:3333';
 const maxTinyTimeout = 50;
 const maxSmallTimeout = 500;
-const replicaCount = 2;
+const replicaCount = 3;
+const randomChangeCountPerReplica = 100;
 
 describe('sync', () => {
   const replicas: DeciRuntime[] = [];
@@ -37,13 +43,16 @@ describe('sync', () => {
     deciWebsocketServer = createWebsocketServer();
     websocketServer.on('connection', deciWebsocketServer.socketHandler);
 
-    fetch.mockIf(() => true, apiServer(deciWebsocketServer, {
-      fetchPrefix,
-      maxTinyTimeout,
-    }));
+    fetch.mockIf(
+      () => true,
+      apiServer(deciWebsocketServer, {
+        fetchPrefix,
+        maxTinyTimeout,
+      })
+    );
   });
 
-  it.skip('can send and receive extraneous websocket messages', (done) => {
+  it('can send and receive extraneous websocket messages', (done) => {
     const runtime = replicas[0];
     const WebsocketClass = runtime.websocketImpl();
     const websocket = new WebsocketClass('bogus url');
@@ -83,7 +92,7 @@ describe('sync', () => {
   it('creates a pad on one of the replicas', async () => {
     const replica = replicas[0];
     const content = replica.startPadEditor(padId, {
-      storage: new TestStorage(),
+      storage: new TestStorage(), // separate local storage for tests
     });
     padContents.push(content);
 
@@ -95,7 +104,7 @@ describe('sync', () => {
   it('creates other replicas', async () => {
     for (let i = 1; i < replicaCount; i++) {
       const content = replicas[i].startPadEditor(padId, {
-        storage: new TestStorage(),
+        storage: new TestStorage(), // separate local storage for tests
       });
       padContents.push(content);
 
@@ -105,22 +114,16 @@ describe('sync', () => {
     }
   });
 
-  it('gets the pad contents', async () => {
-    let first;
-    for (const rep of padContents) {
-      const content = await rep.getValue();
-      if (!first) {
-        first = content;
-      } else {
-        expect(content).toMatchObject(first);
-      }
-    }
+  it('all pad contents match initially', async () => {
+    const expectedValue = padContents[0].getValue();
+    const expectedValues = padContents.map(() => toJS(expectedValue));
+    const values = padContents.map((pc) => pc.getValue());
+    expect(values).toMatchObject(expectedValues);
   }, 10000);
 
   it('makes random changes to the editors', async () => {
-    await randomChangesToEditors(padEditors, 100);
-    console.log('---------');
-  }, 90000);
+    await randomChangesToEditors(padEditors, randomChangeCountPerReplica);
+  }, 1200000);
 
   it('pad contents converge', async () => {
     await waitForExpect(
@@ -128,28 +131,12 @@ describe('sync', () => {
         const expectedValue = padContents[0].getValue();
         const expectedValues = padContents.map(() => toJS(expectedValue));
         const values = padContents.map((pc) => pc.getValue());
-
-        // for (const value of values) {
-        //   console.log(JSON.stringify(value));
-        // }
-
         expect(values).toMatchObject(expectedValues);
       },
-      30000,
+      60000,
       2000
     );
-  }, 40000);
-
-  it('pad internals are equal', () => {
-    const externalValues = padContents.map((pc) => pc.getValue());
-    const internalValues = padContents.map((pc) => toJS(pc.replica.sync.lastFromRemote.value));
-
-    for (const value of internalValues) {
-      console.log(JSON.stringify(value));
-    }
-
-    expect(externalValues).toMatchObject(internalValues);
-  });
+  }, 70000);
 
   it('pad contents match each editor content', () => {
     const expectedValues = padContents.map((pc) => pc.getValue());
@@ -173,7 +160,6 @@ describe('sync', () => {
     websocketServer.stop(done);
   });
 });
-
 
 function wireEditor(editor: Editor, content: PadEditor) {
   const sub = content.slateOps().subscribe((ops) => {
@@ -226,7 +212,7 @@ function randomChangeToEditor(editor: Editor): Operation[] {
   }
 
   // TODO: random merge
-  const candidateOp = pickRandom([randomInsert/*, randomRemove, randomSplit*/]);
+  const candidateOp = pickRandom([randomInsert, randomRemove, randomSplit]);
 
   return candidateOp(candidateIndex, text, candidate);
 }

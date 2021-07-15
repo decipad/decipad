@@ -13,8 +13,8 @@ import { cloneNode } from './utils/clone-node';
 import { apiServer, createWebsocketServer, timeout } from '@decipad/testutils';
 import { TestStorage } from '@decipad/testutils';
 
-type BaseNode = { type: string, id: string, children: TextNode[]};
-type TextNode = { text: Text};
+type BaseNode = { type: string; id: string; children: TextNode[] };
+type TextNode = { text: Text };
 type Model = List<BaseNode>;
 
 waitForExpect.defaults.interval = 500;
@@ -77,7 +77,7 @@ describe('sync', () => {
         ]) as Model;
 
         const replica = createReplica<Model>({
-          name: 'shared1',
+          name: '/pads/shared1',
           userId: nanoid(),
           actorId: nanoid(),
           sync,
@@ -88,7 +88,9 @@ describe('sync', () => {
           initialValue,
           initialStaticValue,
           ...replicaOptions,
-          storage: replicaOptions.useLocalStoreEvents ? global.localStorage : new TestStorage(),
+          storage: replicaOptions.useLocalStoreEvents
+            ? global.localStorage
+            : new TestStorage(),
           // beforeRemoteChanges: async () => {
           //   // console.trace('*');
           //   await randomTinyTimeout();
@@ -181,7 +183,7 @@ describe('sync', () => {
           if (!loading) {
             replicaObservedValues[replicaIndex] = data;
           }
-        })
+        });
       });
     });
 
@@ -216,7 +218,7 @@ describe('sync', () => {
     it('observed values match', () => {
       const values = replicas.map((r) => toJS(r.getValue()));
       expect(values).toMatchObject(replicaObservedValues.map(toJS));
-    })
+    });
   });
 });
 
@@ -239,11 +241,6 @@ async function randomChangesToReplica(
   }
 }
 
-function randomChangeToRandomReplica(replicas: Replica<Model>[]) {
-  const replica = pickRandom(replicas);
-  randomChangeToReplica(replica);
-}
-
 function randomChangeToReplica(replica: Replica<Model>) {
   const value = replica.getValue();
   const candidates = value!;
@@ -262,7 +259,7 @@ function randomChangeToReplica(replica: Replica<Model>) {
 
 function randomInsert(replica: Replica<Model>, index: number) {
   replica.mutate((model) => {
-    let text = model[index].children[0]?.text;
+    const text = model[index].children[0]?.text;
     const pos = pickRandomIndex(text);
     text!.insertAt!(pos, randomChar());
   });
@@ -294,10 +291,6 @@ function randomSplit(replica: Replica<Model>, index: number) {
 
 function randomSmallTimeout() {
   return timeout(Math.floor(Math.random() * maxSmallTimeout));
-}
-
-function randomTinyTimeout() {
-  return timeout(Math.floor(Math.random() * maxTinyTimeout));
 }
 
 function randomMicroTimeout() {

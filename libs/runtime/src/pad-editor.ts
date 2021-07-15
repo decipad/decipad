@@ -4,7 +4,7 @@ import { Operation as SlateOperation } from 'slate';
 import { nanoid } from 'nanoid';
 import assert from 'assert';
 import { Runtime } from './runtime';
-import { createReplica, Replica } from '@decipad/replica';
+import { createReplica, Replica, ChangeEvent } from '@decipad/replica';
 import { fromSlateOpType, SupportedSlateOpTypes } from './from-slate-op';
 import { toSlateOps } from './to-slate-ops';
 import { toJS } from './utils/to-js';
@@ -14,8 +14,8 @@ import { observeSubscriberCount } from './utils/observe-subscriber-count';
 import { uri } from './utils/uri';
 
 export interface PadEditorOptions {
-  startReplicaSync?: boolean,
-  storage?: Storage,
+  startReplicaSync?: boolean;
+  storage?: Storage;
 }
 
 const DEBOUNCE_PROCESS_SLATE_OPS =
@@ -81,7 +81,9 @@ class PadEditor {
       beforeRemoteChanges: this.beforeRemoteChanges.bind(this),
     });
 
-    this.changesSubscription = this.replica.remoteChanges.subscribe(this.onRemoteChange.bind(this));
+    this.changesSubscription = this.replica.remoteChanges.subscribe(
+      this.onRemoteChange.bind(this)
+    );
   }
 
   getValue(): SyncPadValue {
@@ -92,21 +94,35 @@ class PadEditor {
     return this.slateOpsObservable;
   }
 
-  private onRemoteChange({ diffs, doc, before }) {
-    const ops = toSlateOps(diffs, doc, before).map(remoteOp);
-    this.queue.push(() => this.applyRemoteSlateOps(ops));
+  flush() {
+    this.processLocalSlateOps();
   }
 
-  private beforeRemoteChanges() {
+  stop() {
+    this.flush();
+    this.slateOpsObservable.complete();
+    this.changesSubscription.unsubscribe();
+    this.replica.stop();
+  }
+
+  /**************************/
+  /*** remote changes *******/
+  /**************************/
+
+  private beforeRemoteChanges(): Promise<undefined> | void {
     this.processLocalSlateOps();
     if (this.pendingApplyPromise) {
       return this.pendingApplyPromise.then(() => undefined);
     }
   }
 
+  private onRemoteChange({ diffs, doc, before }: ChangeEvent<SyncPadDoc>) {
+    const ops = toSlateOps(diffs, doc, before).map(remoteOp);
+    this.queue.push(() => this.applyRemoteSlateOps(ops));
+  }
+
   private applyRemoteSlateOps(ops: ExtendedSlate.ExtendedSlateOperation[]) {
     const p = (this.pendingApplyPromise = new Promise((resolve) => {
-      assert(this.pendingApplyResolve === null, 'should not have pending apply resolve');
       this.pendingApplyResolve = resolve;
       if (ops.length > 0) {
         for (const op of ops) {
@@ -141,21 +157,13 @@ class PadEditor {
     }
   }
 
-  flush() {
-    this.processLocalSlateOps();
-  }
-
-  stop() {
-    this.flush();
-    this.slateOpsObservable.complete();
-    this.changesSubscription.unsubscribe();
-    this.replica.stop();
-  }
+  /*************************/
+  /*** local changes *******/
+  /*************************/
 
   private pushLocalSlateOps(ops: ExtendedSlate.ExtendedSlateOperation[]) {
-    this.slateOpQueue = this.slateOpQueue.concat(ops)
-    //this.debouncedProcessLocalSlateOps();
-    this.processLocalSlateOps();
+    this.slateOpQueue = this.slateOpQueue.concat(ops);
+    this.debouncedProcessLocalSlateOps();
   }
 
   private processLocalSlateOps() {
@@ -184,7 +192,6 @@ class PadEditor {
       this.replica.flush();
     }
   }
-
 }
 
 function remoteOp(op: SlateOperation): ExtendedSlate.ExtendedSlateOperation {

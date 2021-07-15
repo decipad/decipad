@@ -15,6 +15,7 @@ import { observeSubscriberCount } from './utils/observe-subscriber-count';
 import { AsyncSubject, Mutation, SyncStatus } from './types';
 import { Store } from './store';
 import assert from 'assert';
+import { encode } from './utils/resource';
 
 export type ICreateReplicaOptions<T> = {
   name: string;
@@ -29,9 +30,9 @@ export type ICreateReplicaOptions<T> = {
   sendChangesDebounceMs: number;
   fetchPrefix: string;
   useLocalStoreEvents?: boolean;
-  beforeRemoteChanges?: () => (Promise<void> | void);
-  storage?: Storage,
-}
+  beforeRemoteChanges?: () => Promise<void> | void;
+  storage?: Storage;
+};
 
 export interface ChangeEvent<T> {
   diffs: Diff[];
@@ -47,7 +48,7 @@ export class Replica<T> {
   private userId: string;
   private store: Store<{ value: T }>;
   private useLocalStoreEvents: boolean;
-  private beforeRemoteChanges: () => (Promise<void> | void);
+  private beforeRemoteChanges: () => Promise<void> | void;
 
   private stopped = false;
   private queue = fnQueue();
@@ -101,11 +102,11 @@ export class Replica<T> {
         this.observable.next({ loading: true, error: null, data: null });
 
         try {
-          this.doc = this.getDoc();
-          if (this.doc !== null) {
+          const doc = this.getDoc();
+          if (doc !== null) {
             this.observable.next({
               loading: false,
-              data: this.doc.value as T,
+              data: doc.value as T,
               error: null,
             });
           }
@@ -139,7 +140,7 @@ export class Replica<T> {
     // Sync
 
     this.sync = new ReplicaSync<T>({
-      topic: name,
+      topic: encode(name),
       sync: globalSync,
       localChangesObservable: this.localChanges,
       subscriptionCountObservable,
@@ -261,7 +262,7 @@ export class Replica<T> {
     }
   }
 
-  private async mergeLocalDoc(localDoc: Doc<{value: T}>) {
+  private async mergeLocalDoc(localDoc: Doc<{ value: T }>) {
     await this.beforeRemoteChanges();
     const oldDoc = this.doc;
     if (oldDoc == null) {
