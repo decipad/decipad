@@ -1,8 +1,7 @@
 import { chakra } from '@chakra-ui/system';
 import { Box, Table, Thead, Tbody, Tr, Th, Td } from '@chakra-ui/react';
-import { Type, InBlockResult } from '@decipad/language';
-import { ReactNode } from 'react';
-import { format as dateFormat, formatISO as formatDateISO } from 'date-fns';
+import { Type, InBlockResult, Interpreter } from '@decipad/language';
+import { format as dateFormat } from 'date-fns';
 import { FiCalendar, FiHash, FiType, FiHelpCircle } from 'react-icons/fi';
 import { useResults } from '@decipad/ui';
 import { ValueLocation } from 'libs/language/src/computer/types';
@@ -30,6 +29,12 @@ export const ResultStyles = chakra(Box, {
     color: 'black',
     ...commonStyles,
     w: '100%',
+  },
+});
+
+const UnselectableCommaStyles = chakra(Box, {
+  baseStyle: {
+    userSelect: 'none',
   },
 });
 
@@ -76,12 +81,6 @@ const TableCell = chakra(Td, {
   },
 });
 
-const commaSeparated = (list: ReactNode[]) =>
-  list.flatMap((item, i) => {
-    if (i === list.length - 1) return [item];
-    else return [item, ', '];
-  });
-
 // Cannot be imported from @decipad/runtime
 interface ComputationError {
   message: string;
@@ -99,44 +98,27 @@ interface ResultContentProps extends Pick<ComputationResult, 'type' | 'value'> {
   depth?: number;
 }
 
-const ResultContent = (props: ResultContentProps) => {
-  const { type, value, depth = 0 } = props;
+export const ResultContent = (props: ResultContentProps) => {
+  const { type, value } = props;
   if (type == null) return null;
 
-  if (type.type === 'number' || type.type === 'boolean') {
+  if (type.type === 'number') {
     return (
       <>
-        {String(value)}
+        <ResultNumber value={value} />
         {type.unit ? ` ${type.toString()}` : ''}
       </>
     );
+  } else if (type.type === 'boolean' || type.type === 'string') {
+    return <>{String(value)}</>;
   } else if (type.date) {
     return <DateResult {...props} />;
-  } else if (type.type === 'string') {
-    return value;
   } else if (type.tupleTypes != null) {
     return TableResult(props);
   } else if (type.columnSize != null && Array.isArray(value)) {
-    const columnItems = commaSeparated(
-      value.map((item, i) => (
-        <ResultContent
-          key={i}
-          type={type.reduced()}
-          value={item}
-          depth={depth + 1}
-        />
-      ))
-    );
-
-    return (
-      <>
-        {'[ '}
-        {columnItems}
-        {' ]'}
-      </>
-    );
+    return <ColumnResult {...props} />;
   } else if (type.functionness) {
-    return 'ƒ';
+    return <>ƒ</>;
   } else {
     return null;
   }
@@ -194,6 +176,64 @@ export const Result = ({
   }
 };
 
+const commatizeEveryThreeDigits = (digits: string) => {
+  const numLeadingDigits = digits.length % 3 || 3;
+
+  const segments = [];
+
+  if (numLeadingDigits > 0) {
+    segments.push(digits.slice(0, numLeadingDigits));
+  }
+
+  for (let i = numLeadingDigits; i < digits.length; i += 3) {
+    const threeDigits = digits.slice(i, i + 3);
+
+    segments.push(
+      <UnselectableCommaStyles as="span" key={i}>
+        ,
+      </UnselectableCommaStyles>
+    );
+    segments.push(threeDigits);
+  }
+
+  return segments;
+};
+
+export const ResultNumber = ({ value }: { value: number }) => {
+  const asString = String(value);
+
+  // Numbers' toString isn't always formatted like [-]####.###
+  const basicNumberMatch = asString.match(/^(-?)(\d+)(\.\d+)?$/);
+  if (basicNumberMatch != null) {
+    const [, sign, integerPart, decimalPart] = basicNumberMatch;
+
+    if (integerPart.length > 3) {
+      return (
+        <>
+          {sign}
+          {commatizeEveryThreeDigits(integerPart)}
+          {decimalPart}
+        </>
+      );
+    }
+  }
+
+  // eslint-disable-next-line react/jsx-no-useless-fragment
+  return <>{asString}</>;
+};
+
+/**
+ * date-fns does not support UTC, however decilang timestamps are UTC.
+ * To trick it into always displaying dates in UTC, we need to remove
+ * the timezone offset (in minutes) from the date.
+ */
+const secondsInMinute = 60 * 1000;
+const formatUTCDate = (date: Date, format: string) => {
+  const distanceFromUtc = date.getTimezoneOffset() * secondsInMinute;
+  const artificiallyOffsetDate = new Date(Number(date) + distanceFromUtc);
+  return dateFormat(artificiallyOffsetDate, format);
+};
+
 function DateResult({ type, value }: ResultContentProps) {
   const date = new Date(Array.isArray(value) ? value[0] : value);
   let format;
@@ -210,9 +250,15 @@ function DateResult({ type, value }: ResultContentProps) {
       format = 'MMM do uuuu';
       break;
     }
+    case 'time': {
+      if (date.getUTCSeconds() === 0 && date.getUTCMilliseconds() === 0) {
+        format = 'MMM do uuuu kk:mm';
+      }
+      break;
+    }
   }
 
-  const string = format ? dateFormat(date, format) : formatDateISO(date);
+  const string = format ? formatUTCDate(date, format) : date.toISOString();
   return <span>{string}</span>;
 }
 
@@ -243,13 +289,13 @@ function TableResult({
   depth = 0,
 }: ResultContentProps): JSX.Element {
   const table = tableByRows(type.tupleNames!, value, type.tupleTypes!);
-
   const border = {
     borderTopRadius: 6,
     borderCollapse: true,
     border: '1px',
     borderColor: 'gray.100',
   };
+
   return (
     <Box {...border}>
       <ResultTable>
@@ -267,7 +313,7 @@ function TableResult({
                   }
                 : {};
               return (
-                <TableHeader {...headerProps}>
+                <TableHeader key={colIndex} {...headerProps}>
                   <IconForType type={t} />
                   &nbsp;{columnName}
                 </TableHeader>
@@ -295,7 +341,11 @@ function TableResult({
                       }
                     : {};
                   return (
-                    <TableCell isNumeric={t.type === 'number'} {...cellProps}>
+                    <TableCell
+                      key={index}
+                      isNumeric={t.type === 'number'}
+                      {...cellProps}
+                    >
                       <ResultContent
                         key={index}
                         type={t!}
@@ -305,6 +355,51 @@ function TableResult({
                     </TableCell>
                   );
                 })}
+              </TableRow>
+            );
+          })}
+        </Tbody>
+      </ResultTable>
+    </Box>
+  );
+}
+
+function ColumnResult({
+  type,
+  value,
+  depth = 0,
+}: ResultContentProps): JSX.Element {
+  const border = {
+    borderTopRadius: 6,
+    borderCollapse: true,
+    border: '1px',
+    borderColor: 'gray.100',
+  };
+
+  return (
+    <Box {...border}>
+      <ResultTable>
+        {/* TODO: Column caption should say the name of the variable (if there is one. */}
+        <Tbody>
+          {(value as Interpreter.ResultColumn).map((row, rowIndex) => {
+            const lastRow = value.length === rowIndex + 1;
+            const rowProps = lastRow
+              ? {
+                  borderBottom: 0,
+                }
+              : {};
+            return (
+              <TableRow key={rowIndex} {...rowProps}>
+                <TableCell
+                  isNumeric={type.cellType!.type === 'number'}
+                  borderRight={0}
+                >
+                  <ResultContent
+                    type={type.cellType!}
+                    value={row}
+                    depth={depth + 1}
+                  />
+                </TableCell>
               </TableRow>
             );
           })}
