@@ -226,6 +226,7 @@ export class ReplicaSync<T> {
   private async reconcile() {
     let error: Error | null = null;
     do {
+      error = null;
       try {
         await this.attemptSendChanges();
       } catch (err) {
