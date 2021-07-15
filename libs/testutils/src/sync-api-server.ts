@@ -8,7 +8,10 @@ interface IApiServerOptions {
   maxTinyTimeout: number;
 }
 
-export function apiServer(deciWebsocketServer: DeciWebsocketServer, { fetchPrefix, maxTinyTimeout }: IApiServerOptions) {
+export function apiServer(
+  deciWebsocketServer: DeciWebsocketServer,
+  { fetchPrefix, maxTinyTimeout }: IApiServerOptions
+) {
   const store = new Map<string, string>();
   return async (req: Request) => {
     assert(req.url.startsWith(fetchPrefix));
@@ -42,9 +45,8 @@ export function apiServer(deciWebsocketServer: DeciWebsocketServer, { fetchPrefi
   async function changes(req: Request) {
     try {
       const prefixLength = (fetchPrefix + '/api/syncdoc/').length;
-      const key = req.url.substring(
-        prefixLength,
-        req.url.length - '/changes'.length
+      const key = decodeURIComponent(
+        req.url.substring(prefixLength, req.url.length - '/changes'.length)
       );
       if (store.has(key)) {
         const before = Automerge.load(store.get(key)!);
@@ -78,7 +80,7 @@ export function apiServer(deciWebsocketServer: DeciWebsocketServer, { fetchPrefi
   async function put(req: Request) {
     try {
       const prefixLength = (fetchPrefix + '/api/syncdoc/').length;
-      const key = req.url.substring(prefixLength);
+      const key = decodeURIComponent(req.url.substring(prefixLength));
       const remoteText = await req.text();
       const before = Automerge.load(store.get(key) || remoteText);
       const remote = Automerge.load(remoteText);
@@ -108,7 +110,7 @@ export function apiServer(deciWebsocketServer: DeciWebsocketServer, { fetchPrefi
   async function get(req: Request) {
     try {
       const prefixLength = (fetchPrefix + '/api/syncdoc/').length;
-      const key = req.url.substring(prefixLength);
+      const key = decodeURIComponent(req.url.substring(prefixLength));
       if (store.has(key)) {
         return {
           status: 200,

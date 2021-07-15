@@ -5,8 +5,12 @@ interface RuntimeConstructorOptions {
   userId: string;
   actorId: string;
   isSynced?: boolean;
-  storage?: Storage,
+  storage?: Storage;
 }
+
+const defaultPadEditorOptions = {
+  startReplicaSync: true,
+};
 
 const maxReconnectMs = Number(process.env.DECI_MAX_RECONNECT_MS) || 10000;
 const fetchPrefix = process.env.DECI_API_URL || '';
@@ -26,7 +30,10 @@ class Runtime {
     this.sync = new Sync({ start: isSynced, maxReconnectMs, fetchPrefix });
   }
 
-  startPadEditor(padId: Id, options: PadEditorOptions = {}) {
+  startPadEditor(
+    padId: Id,
+    options: PadEditorOptions = defaultPadEditorOptions
+  ) {
     let editor = this.editors.get(padId);
     if (editor === undefined) {
       const editorOptions = {

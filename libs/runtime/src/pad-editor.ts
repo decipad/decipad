@@ -64,7 +64,7 @@ class PadEditor {
       },
     ]) as SyncPadDoc;
 
-    this.replica = createReplica<SyncPadDoc>({
+    const replicaOptions = {
       name: uri('pads', padId, 'content'),
       actorId: runtime.actorId,
       userId: runtime.userId,
@@ -72,13 +72,14 @@ class PadEditor {
       initialValue,
       initialStaticValue,
       createIfAbsent: true,
-      startReplicaSync: options.startReplicaSync,
       maxRetryIntervalMs: MAX_RETRY_INTERVAL_MS,
       sendChangesDebounceMs: SEND_CHANGES_DEBOUNCE_MS,
       fetchPrefix,
       storage: options.storage || global.localStorage,
       beforeRemoteChanges: this.beforeRemoteChanges.bind(this),
-    });
+      startReplicaSync: options.startReplicaSync,
+    };
+    this.replica = createReplica<SyncPadDoc>(replicaOptions);
 
     this.changesSubscription = this.replica.remoteChanges.subscribe(
       this.onRemoteChange.bind(this)

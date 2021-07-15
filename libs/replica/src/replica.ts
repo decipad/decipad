@@ -15,7 +15,6 @@ import { observeSubscriberCount } from './utils/observe-subscriber-count';
 import { AsyncSubject, Mutation, SyncStatus } from './types';
 import { Store } from './store';
 import assert from 'assert';
-import { encode } from './utils/resource';
 
 export type ICreateReplicaOptions<T> = {
   name: string;
@@ -140,7 +139,7 @@ export class Replica<T> {
     // Sync
 
     this.sync = new ReplicaSync<T>({
-      topic: encode(name),
+      topic: name,
       sync: globalSync,
       localChangesObservable: this.localChanges,
       subscriptionCountObservable,

@@ -63,9 +63,8 @@ export class ReplicaSync<T> {
     this.localChangesObservable = localChangesObservable;
     this.subscriptionCountObservable = subscriptionCountObservable;
 
-    this.tryReconcile = this.tryReconcile.bind(this);
     this.debouncedTryReconcile = debounce(
-      this.tryReconcile,
+      this.tryReconcile.bind(this),
       this.sendChangesDebounceMs
     );
 
@@ -89,17 +88,6 @@ export class ReplicaSync<T> {
         if (after === this.latest) {
           return;
         }
-        // if (this.latest && after) {
-        //   try {
-        //     const changes = Automerge.getChanges(this.latest, after);
-        //     this.latest = Automerge.applyChanges(this.latest, changes);
-        //   } catch (err) {
-        //     // dirverged, let's merge
-        //     this.latest = Automerge.merge(this.latest, after);
-        //   }
-        // } else {
-        //   this.latest = after;
-        // }
         this.latest = after;
 
         this.syncStatus.next(SyncStatus.LocalChanged);
@@ -358,7 +346,7 @@ export class ReplicaSync<T> {
   }
 
   private remoteUrl(): string {
-    return this.fetchPrefix + '/api/syncdoc/' + this.topic;
+    return this.fetchPrefix + '/api/syncdoc/' + encodeURIComponent(this.topic);
   }
 
   private randomRetryTimeout() {
