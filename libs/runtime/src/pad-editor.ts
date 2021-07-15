@@ -47,9 +47,8 @@ class PadEditor {
   private queue = fnQueue();
 
   constructor(public padId: Id, runtime: Runtime, options: PadEditorOptions) {
-    this.processLocalSlateOps = this.processLocalSlateOps.bind(this);
     this.debouncedProcessLocalSlateOps = debounce(
-      this.processLocalSlateOps,
+      this.processLocalSlateOps.bind(this),
       DEBOUNCE_PROCESS_SLATE_OPS
     );
 
@@ -79,20 +78,10 @@ class PadEditor {
       fetchPrefix,
       useLocalStoreEvents: false,
       storage: options.storage || global.localStorage,
-      beforeRemoteChanges: () => {
-        this.processLocalSlateOps();
-        if (this.pendingApplyPromise) {
-          return this.pendingApplyPromise.then(() => undefined);
-        }
-      },
+      beforeRemoteChanges: this.beforeRemoteChanges.bind(this),
     });
 
-    this.changesSubscription = this.replica.remoteChanges.subscribe(
-      ({ diffs, doc, before }) => {
-        const ops = toSlateOps(diffs, doc, before).map(remoteOp);
-        this.queue.push(() => this.applyRemoteSlateOps(ops));
-      }
-    );
+    this.changesSubscription = this.replica.remoteChanges.subscribe(this.onRemoteChange.bind(this));
   }
 
   getValue(): SyncPadValue {
@@ -101,6 +90,18 @@ class PadEditor {
 
   slateOps(): Observable<ExtendedSlate.ExtendedSlateOperation[]> {
     return this.slateOpsObservable;
+  }
+
+  private onRemoteChange({ diffs, doc, before }) {
+    const ops = toSlateOps(diffs, doc, before).map(remoteOp);
+    this.queue.push(() => this.applyRemoteSlateOps(ops));
+  }
+
+  private beforeRemoteChanges() {
+    this.processLocalSlateOps();
+    if (this.pendingApplyPromise) {
+      return this.pendingApplyPromise.then(() => undefined);
+    }
   }
 
   private applyRemoteSlateOps(ops: ExtendedSlate.ExtendedSlateOperation[]) {

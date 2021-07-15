@@ -144,6 +144,10 @@ describe('sync', () => {
     const externalValues = padContents.map((pc) => pc.getValue());
     const internalValues = padContents.map((pc) => toJS(pc.replica.sync.lastFromRemote.value));
 
+    for (const value of internalValues) {
+      console.log(JSON.stringify(value));
+    }
+
     expect(externalValues).toMatchObject(internalValues);
   });
 

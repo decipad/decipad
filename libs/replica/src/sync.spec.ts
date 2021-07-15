@@ -77,7 +77,6 @@ describe('sync', () => {
         ]) as Model;
 
         const replica = createReplica<Model>({
-          storage: new TestStorage(),
           name: 'shared1',
           userId: nanoid(),
           actorId: nanoid(),
