@@ -76,7 +76,6 @@ class PadEditor {
       maxRetryIntervalMs: MAX_RETRY_INTERVAL_MS,
       sendChangesDebounceMs: SEND_CHANGES_DEBOUNCE_MS,
       fetchPrefix,
-      useLocalStoreEvents: false,
       storage: options.storage || global.localStorage,
       beforeRemoteChanges: this.beforeRemoteChanges.bind(this),
     });

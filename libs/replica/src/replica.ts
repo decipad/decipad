@@ -239,14 +239,14 @@ export class Replica<T> {
   private onStoreChange() {
     if (this.useLocalStoreEvents) {
       this.queue
-        .push(() => this.handleStorageEvent())
+        .push(() => this.handleStoreChange())
         .catch((err) => {
           console.error(err);
         });
     }
   }
 
-  private async handleStorageEvent() {
+  private async handleStoreChange() {
     if (!this.isActive() && !this.stopped) {
       this.loadDoc();
       this.observable.next({
@@ -264,18 +264,24 @@ export class Replica<T> {
 
   private async mergeLocalDoc(localDoc: Doc<{ value: T }>) {
     await this.beforeRemoteChanges();
+    let hasChanges = false;
     const oldDoc = this.doc;
     if (oldDoc == null) {
+      hasChanges = true;
       this.doc = localDoc;
     } else {
       let newDoc;
       try {
         newDoc = Automerge.merge(oldDoc, localDoc);
       } catch (err) {
+        if (!(err instanceof RangeError)) {
+          console.error(err);
+        }
         newDoc = localDoc;
       }
       const c = Automerge.getChanges(oldDoc, newDoc);
       if (c.length > 0) {
+        hasChanges = true;
         this.doc = Automerge.applyChanges(oldDoc!, c) as Doc<{ value: T }>;
         this.remoteChanges.next({
           diffs: Automerge.diff(oldDoc!, this.doc),
@@ -285,7 +291,7 @@ export class Replica<T> {
       }
     }
 
-    if (this.doc !== null) {
+    if (this.doc !== null && hasChanges) {
       this.observable.next({
         loading: false,
         error: null,
@@ -293,7 +299,7 @@ export class Replica<T> {
       });
     }
 
-    if (oldDoc !== this.doc) {
+    if (hasChanges) {
       this.needsFlush = true;
       this.flush();
     }
@@ -302,13 +308,16 @@ export class Replica<T> {
   private async mergeRemoteDoc(remoteDoc: Doc<{ value: T }>) {
     await this.beforeRemoteChanges();
     const oldDoc = this.doc;
+    let hasChanges = false;
     if (oldDoc == null) {
+      hasChanges = true;
       this.doc = remoteDoc;
     } else {
       const newDoc = Automerge.merge(oldDoc, remoteDoc);
       this.doc = newDoc;
       const c = Automerge.getChanges(oldDoc, newDoc);
       if (c.length > 0) {
+        hasChanges = true;
         this.remoteChanges.next({
           diffs: Automerge.diff(oldDoc!, newDoc),
           doc: this.doc!,
@@ -317,7 +326,7 @@ export class Replica<T> {
       }
     }
 
-    if (this.doc !== null) {
+    if (this.doc !== null && hasChanges) {
       this.observable.next({
         loading: false,
         error: null,
@@ -325,7 +334,7 @@ export class Replica<T> {
       });
     }
 
-    if (oldDoc !== this.doc) {
+    if (hasChanges) {
       this.needsFlush = true;
       this.flush();
     }

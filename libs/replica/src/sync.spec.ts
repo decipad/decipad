@@ -52,6 +52,7 @@ const optionsToTest = [
 
 describe('sync', () => {
   describe.each(optionsToTest)('options = %j', (replicaOptions) => {
+    const name = `/pads/${nanoid()}`;
     const globalSyncs: Sync<Model>[] = [];
     const replicas: Replica<Model>[] = [];
     const subscriptions: Subscription[] = [];
@@ -77,7 +78,7 @@ describe('sync', () => {
         ]) as Model;
 
         const replica = createReplica<Model>({
-          name: '/pads/shared1',
+          name,
           userId: nanoid(),
           actorId: nanoid(),
           sync,
@@ -91,13 +92,6 @@ describe('sync', () => {
           storage: replicaOptions.useLocalStoreEvents
             ? global.localStorage
             : new TestStorage(),
-          // beforeRemoteChanges: async () => {
-          //   // console.trace('*');
-          //   await randomTinyTimeout();
-          //   if (Math.random() > 0.5) {
-          //     randomChangeToReplica(replica);
-          //   }
-          // }
         });
 
         replicas.push(replica);
