@@ -91,7 +91,19 @@ export class ReplicaSync<T> {
         if (after === this.latest) {
           return;
         }
+        // if (this.latest && after) {
+        //   try {
+        //     const changes = Automerge.getChanges(this.latest, after);
+        //     this.latest = Automerge.applyChanges(this.latest, changes);
+        //   } catch (err) {
+        //     // dirverged, let's merge
+        //     this.latest = Automerge.merge(this.latest, after);
+        //   }
+        // } else {
+        //   this.latest = after;
+        // }
         this.latest = after;
+
         this.syncStatus.next(SyncStatus.LocalChanged);
         this.needsReconcile = true;
         this.debouncedTryReconcile();
@@ -151,6 +163,7 @@ export class ReplicaSync<T> {
               try {
                 this.integrateRemoteChanges(remoteOp.changes!);
               } catch (err) {
+                console.error(err);
                 this.needsReconcile = true;
                 this.tryReconcile();
               }
@@ -190,6 +203,7 @@ export class ReplicaSync<T> {
       this.syncStatus.next(SyncStatus.Errored);
       this.reconciling = false;
       if (!this.stopped && !this.recoveringReconcile) {
+        console.error(err);
         this.scheduleRecoverReconcile();
       }
     }
@@ -214,6 +228,7 @@ export class ReplicaSync<T> {
         this.tryReconcile();
       }
     } catch (err) {
+      console.error(err);
       this.syncStatus.next(SyncStatus.Errored);
       this.scheduleRecoverReconcile();
     }
@@ -247,7 +262,9 @@ export class ReplicaSync<T> {
 
   private async attemptSendChanges() {
     if (this.stopped || this.latest === null) {
-      throw new Error('nothing to send');
+      if (!this.stopped) {
+        throw new Error('nothing to send');
+      }
     }
     if (this.lastFromRemote === null) {
       await this.attemptSendEverything();
@@ -262,6 +279,7 @@ export class ReplicaSync<T> {
     try {
       newRemoteDoc = Automerge.merge(this.latest!, lastRemoteDoc);
     } catch (err) {
+      console.error(err);
       newRemoteDoc = lastRemoteDoc;
     }
     const changes = Automerge.getChanges(lastRemoteDoc, newRemoteDoc);
@@ -300,7 +318,7 @@ export class ReplicaSync<T> {
       const message = `Failed to send data to remote: ${await response.text()}`;
       throw new Error(message);
     }
-    this.lastFromRemote = latest;
+    // this.lastFromRemote = latest;
     this.lastSentChangeCount = 0; // should be Infinity
   }
 
@@ -318,9 +336,6 @@ export class ReplicaSync<T> {
     if (doc.length > 0) {
       const remoteDoc = Automerge.load(doc) as Doc<{ value: T }>;
       this.lastFromRemote = remoteDoc;
-      if (this.latest === null) {
-        this.latest = remoteDoc;
-      }
       this.remoteDoc.next(remoteDoc);
     }
   }
@@ -336,6 +351,12 @@ export class ReplicaSync<T> {
       } else {
         this.needsReconcile = true;
       }
+      // if (this.latest !== null) {
+      //   this.latest = Automerge.applyChanges(
+      //     this.latest,
+      //     changes
+      //   );
+      // }
       this.tryReconcile();
       this.remoteChanges.next(changes);
     }

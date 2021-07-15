@@ -8,7 +8,7 @@ import { Editor, createEditor, Operation, Node } from 'slate';
 import { PadEditor } from './pad-editor';
 import randomChar from './utils/random-char';
 import { toJS } from './utils/to-js';
-import { apiServer, createWebsocketServer, timeout } from '@decipad/testutils';
+import { apiServer, createWebsocketServer, timeout, TestStorage } from '@decipad/testutils';
 
 waitForExpect.defaults.interval = 500;
 
@@ -82,7 +82,9 @@ describe('sync', () => {
 
   it('creates a pad on one of the replicas', async () => {
     const replica = replicas[0];
-    const content = replica.startPadEditor(padId);
+    const content = replica.startPadEditor(padId, {
+      storage: new TestStorage(),
+    });
     padContents.push(content);
 
     const editor = createEditor();
@@ -92,7 +94,9 @@ describe('sync', () => {
 
   it('creates other replicas', async () => {
     for (let i = 1; i < replicaCount; i++) {
-      const content = replicas[i].startPadEditor(padId);
+      const content = replicas[i].startPadEditor(padId, {
+        storage: new TestStorage(),
+      });
       padContents.push(content);
 
       const editor = createEditor();
@@ -115,6 +119,7 @@ describe('sync', () => {
 
   it('makes random changes to the editors', async () => {
     await randomChangesToEditors(padEditors, 100);
+    console.log('---------');
   }, 90000);
 
   it('pad contents converge', async () => {
@@ -124,16 +129,23 @@ describe('sync', () => {
         const expectedValues = padContents.map(() => toJS(expectedValue));
         const values = padContents.map((pc) => pc.getValue());
 
-        for (const value of values) {
-          console.log(JSON.stringify(value));
-        }
+        // for (const value of values) {
+        //   console.log(JSON.stringify(value));
+        // }
 
         expect(values).toMatchObject(expectedValues);
       },
       30000,
       2000
     );
-  }, 31000);
+  }, 40000);
+
+  it('pad internals are equal', () => {
+    const externalValues = padContents.map((pc) => pc.getValue());
+    const internalValues = padContents.map((pc) => toJS(pc.replica.sync.lastFromRemote.value));
+
+    expect(externalValues).toMatchObject(internalValues);
+  });
 
   it('pad contents match each editor content', () => {
     const expectedValues = padContents.map((pc) => pc.getValue());

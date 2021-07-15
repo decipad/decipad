@@ -1,10 +1,11 @@
-import { PadEditor } from './pad-editor';
+import { PadEditor, PadEditorOptions } from './pad-editor';
 import { Sync } from '@decipad/replica';
 
 interface RuntimeConstructorOptions {
   userId: string;
   actorId: string;
   isSynced?: boolean;
+  storage?: Storage,
 }
 
 const maxReconnectMs = Number(process.env.DECI_MAX_RECONNECT_MS) || 10000;
@@ -25,10 +26,14 @@ class Runtime {
     this.sync = new Sync({ start: isSynced, maxReconnectMs, fetchPrefix });
   }
 
-  startPadEditor(padId: Id) {
+  startPadEditor(padId: Id, options: PadEditorOptions = {}) {
     let editor = this.editors.get(padId);
     if (editor === undefined) {
-      editor = new PadEditor(padId, this, this.isSynced);
+      const editorOptions = {
+        startReplicaSync: this.isSynced,
+        storage: options.storage || global.localStorage,
+      };
+      editor = new PadEditor(padId, this, editorOptions);
       let hadSubscribers = false;
       editor.slateOpsCountObservable.subscribe((subscriptionCount) => {
         if (subscriptionCount === 0) {

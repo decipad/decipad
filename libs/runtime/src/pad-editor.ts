@@ -13,6 +13,11 @@ import { fnQueue } from './utils/fn-queue';
 import { observeSubscriberCount } from './utils/observe-subscriber-count';
 import { uri } from './utils/uri';
 
+export interface PadEditorOptions {
+  startReplicaSync?: boolean,
+  storage?: Storage,
+}
+
 const DEBOUNCE_PROCESS_SLATE_OPS =
   Number(process.env.DECI_DEBOUNCE_PROCESS_SLATE_OPS) || 500;
 const MAX_RETRY_INTERVAL_MS =
@@ -20,18 +25,6 @@ const MAX_RETRY_INTERVAL_MS =
 const SEND_CHANGES_DEBOUNCE_MS =
   Number(process.env.DECI_SEND_CHANGES_DEBOUNCE_MS) || 3000;
 const fetchPrefix = process.env.DECI_API_URL || '';
-
-const initialValue = toSync([
-  {
-    type: 'p',
-    children: [
-      {
-        text: '',
-      },
-    ],
-    id: '000000000000000000000',
-  },
-]) as SyncPadDoc;
 
 // we have to initialize a static value because randomization of ids by automerge will lead to initial divergence and we don't want that.
 const initialStaticValue =
@@ -53,12 +46,24 @@ class PadEditor {
   private pendingApplyPromise: Promise<unknown> | null = null;
   private queue = fnQueue();
 
-  constructor(public padId: Id, runtime: Runtime, startReplicaSync = true) {
+  constructor(public padId: Id, runtime: Runtime, options: PadEditorOptions) {
     this.processLocalSlateOps = this.processLocalSlateOps.bind(this);
     this.debouncedProcessLocalSlateOps = debounce(
       this.processLocalSlateOps,
       DEBOUNCE_PROCESS_SLATE_OPS
     );
+
+    const initialValue = toSync([
+      {
+        type: 'p',
+        children: [
+          {
+            text: '',
+          },
+        ],
+        id: '000000000000000000000',
+      },
+    ]) as SyncPadDoc;
 
     this.replica = createReplica<SyncPadDoc>({
       name: uri('pads', padId, 'content'),
@@ -68,15 +73,20 @@ class PadEditor {
       initialValue,
       initialStaticValue,
       createIfAbsent: true,
-      startReplicaSync,
+      startReplicaSync: options.startReplicaSync,
       maxRetryIntervalMs: MAX_RETRY_INTERVAL_MS,
       sendChangesDebounceMs: SEND_CHANGES_DEBOUNCE_MS,
       fetchPrefix,
+      useLocalStoreEvents: false,
+      storage: options.storage || global.localStorage,
+      beforeRemoteChanges: () => {
+        this.processLocalSlateOps();
+        if (this.pendingApplyPromise) {
+          return this.pendingApplyPromise.then(() => undefined);
+        }
+      },
     });
-    this.replica.beforeRemoteChanges = () => {
-      this.processLocalSlateOps();
-      return this.pendingApplyPromise;
-    };
+
     this.changesSubscription = this.replica.remoteChanges.subscribe(
       ({ diffs, doc, before }) => {
         const ops = toSlateOps(diffs, doc, before).map(remoteOp);
