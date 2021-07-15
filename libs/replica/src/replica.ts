@@ -16,7 +16,7 @@ import { AsyncSubject, Mutation, SyncStatus } from './types';
 import { Store } from './store';
 import assert from 'assert';
 
-export type ICreateReplicaOptions<T> = {
+export interface ICreateReplicaOptions<T> {
   name: string;
   actorId: string;
   userId: string;
@@ -31,7 +31,7 @@ export type ICreateReplicaOptions<T> = {
   useLocalStoreEvents?: boolean;
   beforeRemoteChanges?: () => Promise<void> | void;
   storage?: Storage;
-};
+}
 
 export interface ChangeEvent<T> {
   diffs: Diff[];
