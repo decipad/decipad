@@ -1,10 +1,11 @@
 import { chakra } from '@chakra-ui/system';
+import { format as formatDate, utcToZonedTime } from 'date-fns-tz';
 import { Box, Table, Thead, Tbody, Tr, Th, Td } from '@chakra-ui/react';
-import { Type, InBlockResult, Interpreter } from '@decipad/language';
-import { format as dateFormat } from 'date-fns';
+
 import { FiCalendar, FiHash, FiType, FiHelpCircle } from 'react-icons/fi';
+import { Type, InBlockResult, Interpreter } from '@decipad/language';
 import { useResults } from '@decipad/ui';
-import { ValueLocation } from 'libs/language/src/computer/types';
+import { ValueLocation } from '@decipad/language';
 
 const commonStyles = {
   py: 2,
@@ -52,6 +53,9 @@ const TableHeader = chakra(Th, {
     color: 'black',
     wordWrap: 'no-wrap',
     bg: 'transparent',
+    _last: {
+      borderRight: 0,
+    },
   },
 });
 
@@ -67,6 +71,9 @@ const TableRow = chakra(Tr, {
   baseStyle: {
     borderBottom: '1px',
     borderBottomColor: 'gray.100',
+    _last: {
+      borderBottom: 0,
+    },
   },
 });
 
@@ -78,6 +85,9 @@ const TableCell = chakra(Td, {
     px: 3,
     py: 2.5,
     borderBottom: 0,
+    _last: {
+      borderRight: 0,
+    },
   },
 });
 
@@ -218,20 +228,12 @@ export const ResultNumber = ({ value }: { value: number }) => {
     }
   }
 
-  // eslint-disable-next-line react/jsx-no-useless-fragment
   return <>{asString}</>;
 };
 
-/**
- * date-fns does not support UTC, however decilang timestamps are UTC.
- * To trick it into always displaying dates in UTC, we need to remove
- * the timezone offset (in minutes) from the date.
- */
-const secondsInMinute = 60 * 1000;
-const formatUTCDate = (date: Date, format: string) => {
-  const distanceFromUtc = date.getTimezoneOffset() * secondsInMinute;
-  const artificiallyOffsetDate = new Date(Number(date) + distanceFromUtc);
-  return dateFormat(artificiallyOffsetDate, format);
+export const formatUTCDate = (date: Date, form: string): string => {
+  const zonedDate = utcToZonedTime(date, 'UTC');
+  return formatDate(zonedDate, form, { timeZone: 'UTC' });
 };
 
 function DateResult({ type, value }: ResultContentProps) {
@@ -306,14 +308,9 @@ function TableResult({
               const t =
                 type.tupleTypes![colIndex].cellType ||
                 type.tupleTypes![colIndex];
-              const lastColumn = table.columnNames.length === colIndex + 1;
-              const headerProps = lastColumn
-                ? {
-                    borderRight: 0,
-                  }
-                : {};
+
               return (
-                <TableHeader key={colIndex} {...headerProps}>
+                <TableHeader key={colIndex}>
                   <IconForType type={t} />
                   &nbsp;{columnName}
                 </TableHeader>
@@ -323,29 +320,13 @@ function TableResult({
         </Thead>
         <Tbody>
           {table.rows.map((row, rowIndex) => {
-            const lastRow = table.rows.length === rowIndex + 1;
-            const rowProps = lastRow
-              ? {
-                  borderBottom: 0,
-                }
-              : {};
             return (
-              <TableRow key={rowIndex} {...rowProps}>
+              <TableRow key={rowIndex}>
                 {row.map((cell, index) => {
-                  const lastCell = row.length === index + 1;
                   const t =
                     type.tupleTypes![index].cellType || type.tupleTypes![index];
-                  const cellProps = lastCell
-                    ? {
-                        borderRight: 0,
-                      }
-                    : {};
                   return (
-                    <TableCell
-                      key={index}
-                      isNumeric={t.type === 'number'}
-                      {...cellProps}
-                    >
+                    <TableCell key={index} isNumeric={t.type === 'number'}>
                       <ResultContent
                         key={index}
                         type={t!}
@@ -381,28 +362,17 @@ function ColumnResult({
       <ResultTable>
         {/* TODO: Column caption should say the name of the variable (if there is one. */}
         <Tbody>
-          {(value as Interpreter.ResultColumn).map((row, rowIndex) => {
-            const lastRow = value.length === rowIndex + 1;
-            const rowProps = lastRow
-              ? {
-                  borderBottom: 0,
-                }
-              : {};
-            return (
-              <TableRow key={rowIndex} {...rowProps}>
-                <TableCell
-                  isNumeric={type.cellType!.type === 'number'}
-                  borderRight={0}
-                >
-                  <ResultContent
-                    type={type.cellType!}
-                    value={row}
-                    depth={depth + 1}
-                  />
-                </TableCell>
-              </TableRow>
-            );
-          })}
+          {(value as Interpreter.ResultColumn).map((row, rowIndex) => (
+            <TableRow key={rowIndex}>
+              <TableCell isNumeric={type.cellType!.type === 'number'}>
+                <ResultContent
+                  type={type.cellType!}
+                  value={row}
+                  depth={depth + 1}
+                />
+              </TableCell>
+            </TableRow>
+          ))}
         </Tbody>
       </ResultTable>
     </Box>
