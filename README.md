@@ -117,7 +117,7 @@ Sometimes you may neeed to develop a feature from end to end, or you may want to
 
 The GraphQL API is divided up into separate realms in [`apps/backend/lib/graphql`](apps/backend/lib/graphql). This is mainly to keep things organized, as it's all put together at compile and run time.
 
-You'll need to search and spot the ream you want to add or change something. If there's no suited realm, you can create one. (If you do, don't forget to add it to `apps/backend/lib/graphql/modules.ts`).
+You'll need to search and spot the realm you want to add or change something. If there's no suited realm, you can create one. (If you do, don't forget to add it to `apps/backend/lib/graphql/modules.ts`).
 
 Then you will need to change or add the typedef with the GraphQL interface and the implement or change the resolvers for that interface.
 
@@ -132,7 +132,7 @@ $ nx serve backend
 $ nx serve client
 ```
 
-You should also run the following command to generate the back-end from your typescripts:
+You should also run the following watch in a separate window to generate the back-end from your typescripts:
 
 ```bash
 $ npm run build:backend:watch
