@@ -62,9 +62,11 @@ The backend code structure is roughly the following:
     - **ws**: Websocket lambdas (connect, disconnect, message)
   - **auth-flow**: authentication adaptation of next-auth, jwts, validation, ...
   - **email-templates**: only text for now
-  - **graphql**: graphql, separated by domain. Each domain has:
-    - typedefs.ts : graphql typedefs
-    - resolvers.ts: the respective resolvers
+  - **graphql**: graphql, separated by domain.
+    - **pagination**: pagination helpers
+    - Each domain has:
+      - typedefs.ts : graphql typedefs
+      - resolvers.ts: the respective resolvers
   - **pads**: some shared business logic for handling pads
   - **pubsub**: subscription and notification mechanisms. Used mainly for handling graphql subscriptions.
   - **queues**: shared code for queue handlers
