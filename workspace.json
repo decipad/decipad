@@ -397,6 +397,25 @@
           }
         }
       }
+    },
+    "lru-storage": {
+      "root": "libs/lru-storage",
+      "sourceRoot": "libs/lru-storage/src",
+      "projectType": "library",
+      "targets": {
+        "lint": {
+          "executor": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": ["libs/lru-storage/**/*.{ts,tsx,js,jsx}"]
+          }
+        },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": {
+            "command": "yarn tsc -b libs/lru-storage"
+          }
+        }
+      }
     }
   }
 }

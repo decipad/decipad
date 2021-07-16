@@ -10,5 +10,6 @@ module.exports = {
     '<rootDir>/libs/queries',
     '<rootDir>/libs/replica',
     '<rootDir>/libs/testutils',
+    '<rootDir>/libs/lru-storage',
   ],
 };
