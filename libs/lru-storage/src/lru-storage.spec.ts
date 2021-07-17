@@ -1,5 +1,12 @@
 import { LRUStorage } from './lru-storage';
-import { TestStorage } from '@decipad/testutils';
+import { timeout, TestStorage, LimitedTestStorage } from '@decipad/testutils';
+
+const exceededQuotaExceptionGenerators = [
+  () => ({ code: 22 }),
+  () => ({ code: 1014 }),
+  () => ({ name: 'QuotaExceededError' }),
+  () => ({ name: 'NS_ERROR_DOM_QUOTA_REACHED' }),
+];
 
 describe('LRU Storage', () => {
   it('can be constructed with default store', () => {
@@ -17,4 +24,31 @@ describe('LRU Storage', () => {
     expect(s1.getItem('key')).toBe('value1');
     expect(s2.getItem('key')).toBe('value2');
   });
+
+  it.each(exceededQuotaExceptionGenerators)(
+    'handles storage exceeded exception %# by removing older elements',
+    async (getQuotaExceededException) => {
+      const ls = new LimitedTestStorage({
+        itemCountLimit: 2 * 2, // 2 items + 2 metadata elements
+        getQuotaExceededException,
+      });
+      const s = new LRUStorage(ls);
+
+      s.setItem('k1', 'v1');
+      await timeout(50);
+      s.setItem('k2', 'v2');
+      await timeout(50);
+      s.setItem('k3', 'v3');
+
+      expect(s.getItem('k1')).toBe(null);
+      expect(s.getItem('k2')).toBe('v2');
+      expect(s.getItem('k3')).toBe('v3');
+
+      await timeout(50);
+      s.setItem('k1', 'v1');
+      expect(s.getItem('k1')).toBe('v1');
+      expect(s.getItem('k2')).toBe(null);
+      expect(s.getItem('k3')).toBe('v3');
+    }
+  );
 });
