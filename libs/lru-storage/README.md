@@ -1,4 +1,5 @@
 # lru-storage
 
-This library was generated with [Nx](https://nx.dev).
+Least-recently **Updated** local store.
 
+Evicts oldest-updated elements when running out of space.
