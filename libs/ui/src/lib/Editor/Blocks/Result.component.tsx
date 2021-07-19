@@ -293,7 +293,6 @@ function TableResult({
   const table = tableByRows(type.tupleNames!, value, type.tupleTypes!);
   const border = {
     borderTopRadius: 6,
-    borderCollapse: true,
     border: '1px',
     borderColor: 'gray.100',
   };
@@ -352,14 +351,13 @@ function ColumnResult({
 }: ResultContentProps): JSX.Element {
   const border = {
     borderTopRadius: 6,
-    borderCollapse: true,
     border: '1px',
     borderColor: 'gray.100',
   };
 
   return (
     <Box {...border}>
-      <ResultTable>
+      <ResultTable role="table">
         {/* TODO: Column caption should say the name of the variable (if there is one. */}
         <Tbody>
           {(value as Interpreter.ResultColumn).map((row, rowIndex) => (

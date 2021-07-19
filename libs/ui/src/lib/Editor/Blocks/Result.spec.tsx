@@ -19,7 +19,7 @@ describe('Result', () => {
     const { container } = render(
       <ResultContent type={Type.Number} value={123} />
     );
-    expect(container).toMatchSnapshot();
+    expect(container.textContent).toEqual('123');
   });
 
   it('renders numbers with units', () => {
@@ -29,32 +29,37 @@ describe('Result', () => {
           type: 'number',
           unit: meters,
         })}
-        value={123}
+        value={1}
       />
     );
 
-    expect(container).toMatchSnapshot();
+    expect(container.textContent).toEqual('1 meter');
   });
 
   it('renders strings', () => {
     const { container } = render(
-      <ResultContent type={Type.String} value={'hello world'} />
+      <ResultContent type={Type.String} value="hello world" />
     );
-    expect(container).toMatchSnapshot();
+    expect(container.textContent).toEqual('hello world');
   });
 
-  it('renders columns', () => {
-    const { container } = render(
+  it('renders columns', async () => {
+    const colContents = [1, 2, 3];
+    const result = render(
       <ResultContent
         type={Type.buildColumn(Type.Number, 3)}
-        value={[1, 2, 3]}
+        value={colContents}
       />
     );
-    expect(container).toMatchSnapshot();
+
+    const rows = await result.findAllByRole('row');
+
+    expect(rows).toHaveLength(3);
+    expect(rows.map((el) => el.textContent)).toEqual(colContents.map(String));
   });
 
-  it('renders tables', () => {
-    const { container } = render(
+  it('renders tables', async () => {
+    const result = render(
       <ResultContent
         type={Type.buildTuple(
           [Type.buildColumn(Type.String, 3), Type.buildColumn(Type.Number, 3)],
@@ -66,7 +71,20 @@ describe('Result', () => {
         ]}
       />
     );
-    expect(container).toMatchSnapshot();
+
+    const [header, ...rows] = await result.findAllByRole('row');
+
+    const trimText = (elm: Element) => elm.textContent?.trim();
+
+    const headerCells = [...header.querySelectorAll('th')];
+    expect(headerCells.map(trimText)).toEqual(['Name', 'Bananas']);
+
+    const tabulatedRows = rows.map((row) => [...row.children].map(trimText));
+    expect(tabulatedRows).toEqual([
+      ['Sam', '1.23'],
+      ['Fred', '100'],
+      ['Sue', '50'],
+    ]);
   });
 });
 
@@ -79,7 +97,7 @@ describe('ResultNumber', () => {
     [1000000, '1,000,000'],
     [1000.1234, '1,000.1234'],
     [1e69, '1e+69'],
-  ])('Can render %s', (num, expected) => {
+  ])('Commatizes %s', (num, expected) => {
     const { container } = render(<ResultNumber value={num} />);
     expect(container.textContent).toEqual(expected);
   });
