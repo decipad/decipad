@@ -71,11 +71,16 @@ describe('Result', () => {
 });
 
 describe('ResultNumber', () => {
-  it.each([100, 1000, 10000, 100000, 1000000, 1000.1234, 1e69])(
-    'Can render %s',
-    (num) => {
-      const { container } = render(<ResultNumber value={num} />);
-      expect(container).toMatchSnapshot();
-    }
-  );
+  it.each([
+    [100, '100'],
+    [1000, '1,000'],
+    [10000, '10,000'],
+    [100000, '100,000'],
+    [1000000, '1,000,000'],
+    [1000.1234, '1,000.1234'],
+    [1e69, '1e+69'],
+  ])('Can render %s', (num, expected) => {
+    const { container } = render(<ResultNumber value={num} />);
+    expect(container.textContent).toEqual(expected);
+  });
 });

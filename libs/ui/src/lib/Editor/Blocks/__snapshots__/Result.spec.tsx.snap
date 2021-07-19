@@ -19,6 +19,10 @@ exports[`Result renders columns 1`] = `
   border-bottom-color: var(--chakra-colors-gray-100);
 }
 
+.emotion-3:last-of-type {
+  border-bottom: 0;
+}
+
 .emotion-4 {
   text-align: start;
   -webkit-padding-start: var(--chakra-space-6);
@@ -31,7 +35,7 @@ exports[`Result renders columns 1`] = `
   border-bottom: var(--chakra-borders-1px);
   border-color: var(--chakra-colors-gray-100);
   background: var(--chakra-colors-white);
-  border-right: 0;
+  border-right: var(--chakra-borders-1px);
   border-color: var(--chakra-colors-gray-100);
   -webkit-padding-start: var(--chakra-space-3);
   padding-inline-start: var(--chakra-space-3);
@@ -46,9 +50,8 @@ exports[`Result renders columns 1`] = `
   text-align: end;
 }
 
-.emotion-7 {
-  border-bottom: 0;
-  border-bottom-color: var(--chakra-colors-gray-100);
+.emotion-4:last-of-type {
+  border-right: 0;
 }
 
 <div>
@@ -89,7 +92,7 @@ exports[`Result renders columns 1`] = `
           </td>
         </tr>
         <tr
-          class="emotion-7"
+          class="emotion-3"
           role="row"
         >
           <td
@@ -146,6 +149,10 @@ exports[`Result renders tables 1`] = `
   border-bottom-color: var(--chakra-colors-gray-100);
 }
 
+.emotion-3:last-of-type {
+  border-bottom: 0;
+}
+
 .emotion-4 {
   font-family: var(--chakra-fonts-heading);
   font-weight: var(--chakra-fontWeights-bold);
@@ -177,41 +184,14 @@ exports[`Result renders tables 1`] = `
   text-align: end;
 }
 
+.emotion-4:last-of-type {
+  border-right: 0;
+}
+
 .emotion-5 {
   display: inline;
   color: var(--chakra-colors-gray-500);
   margin-right: 0.5em;
-}
-
-.emotion-6 {
-  font-family: var(--chakra-fonts-heading);
-  font-weight: var(--chakra-fontWeights-bold);
-  text-transform: uppercase;
-  letter-spacing: var(--chakra-letterSpacings-wider);
-  text-align: start;
-  -webkit-padding-start: var(--chakra-space-6);
-  padding-inline-start: var(--chakra-space-6);
-  -webkit-padding-end: var(--chakra-space-6);
-  padding-inline-end: var(--chakra-space-6);
-  padding-top: var(--chakra-space-3);
-  padding-bottom: var(--chakra-space-3);
-  line-height: var(--chakra-lineHeights-4);
-  font-size: var(--chakra-fontSizes-xs);
-  color: var(--chakra-colors-gray-600);
-  border-bottom: var(--chakra-borders-1px);
-  border-color: var(--chakra-colors-gray-100);
-  text-transform: none;
-  font-size: var(--chakra-fontSizes-md);
-  border-top: 0;
-  border-right: 0;
-  border-color: var(--chakra-colors-gray-100);
-  color: var(--chakra-colors-black);
-  word-wrap: no-wrap;
-  background: var(--chakra-colors-transparent);
-}
-
-.emotion-6[data-is-numeric=true] {
-  text-align: end;
 }
 
 .emotion-10 {
@@ -241,36 +221,8 @@ exports[`Result renders tables 1`] = `
   text-align: end;
 }
 
-.emotion-11 {
-  text-align: start;
-  -webkit-padding-start: var(--chakra-space-6);
-  padding-inline-start: var(--chakra-space-6);
-  -webkit-padding-end: var(--chakra-space-6);
-  padding-inline-end: var(--chakra-space-6);
-  padding-top: var(--chakra-space-4);
-  padding-bottom: var(--chakra-space-4);
-  line-height: var(--chakra-lineHeights-5);
-  border-bottom: var(--chakra-borders-1px);
-  border-color: var(--chakra-colors-gray-100);
-  background: var(--chakra-colors-white);
+.emotion-10:last-of-type {
   border-right: 0;
-  border-color: var(--chakra-colors-gray-100);
-  -webkit-padding-start: var(--chakra-space-3);
-  padding-inline-start: var(--chakra-space-3);
-  -webkit-padding-end: var(--chakra-space-3);
-  padding-inline-end: var(--chakra-space-3);
-  padding-top: var(--chakra-space-2\\.5);
-  padding-bottom: var(--chakra-space-2\\.5);
-  border-bottom: 0;
-}
-
-.emotion-11[data-is-numeric=true] {
-  text-align: end;
-}
-
-.emotion-15 {
-  border-bottom: 0;
-  border-bottom-color: var(--chakra-colors-gray-100);
 }
 
 <div>
@@ -327,7 +279,7 @@ exports[`Result renders tables 1`] = `
             Name
           </th>
           <th
-            class="emotion-6"
+            class="emotion-4"
           >
             <div
               class="emotion-5"
@@ -390,7 +342,7 @@ exports[`Result renders tables 1`] = `
             Sam
           </td>
           <td
-            class="emotion-11"
+            class="emotion-10"
             data-is-numeric="true"
             role="gridcell"
           >
@@ -410,7 +362,7 @@ exports[`Result renders tables 1`] = `
             Fred
           </td>
           <td
-            class="emotion-11"
+            class="emotion-10"
             data-is-numeric="true"
             role="gridcell"
           >
@@ -419,7 +371,7 @@ exports[`Result renders tables 1`] = `
           </td>
         </tr>
         <tr
-          class="emotion-15"
+          class="emotion-3"
           role="row"
         >
           <td
@@ -430,7 +382,7 @@ exports[`Result renders tables 1`] = `
             Sue
           </td>
           <td
-            class="emotion-11"
+            class="emotion-10"
             data-is-numeric="true"
             role="gridcell"
           >
@@ -441,124 +393,5 @@ exports[`Result renders tables 1`] = `
       </tbody>
     </table>
   </div>
-</div>
-`;
-
-exports[`ResultNumber Can render 1e+69 1`] = `
-<div>
-  1e+69
-</div>
-`;
-
-exports[`ResultNumber Can render 100 1`] = `
-<div>
-  100
-</div>
-`;
-
-exports[`ResultNumber Can render 1000 1`] = `
-.emotion-0 {
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  user-select: none;
-}
-
-<div>
-  
-  1
-  <span
-    class="emotion-0"
-  >
-    ,
-  </span>
-  000
-</div>
-`;
-
-exports[`ResultNumber Can render 1000.1234 1`] = `
-.emotion-0 {
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  user-select: none;
-}
-
-<div>
-  
-  1
-  <span
-    class="emotion-0"
-  >
-    ,
-  </span>
-  000
-  .1234
-</div>
-`;
-
-exports[`ResultNumber Can render 10000 1`] = `
-.emotion-0 {
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  user-select: none;
-}
-
-<div>
-  
-  10
-  <span
-    class="emotion-0"
-  >
-    ,
-  </span>
-  000
-</div>
-`;
-
-exports[`ResultNumber Can render 100000 1`] = `
-.emotion-0 {
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  user-select: none;
-}
-
-<div>
-  
-  100
-  <span
-    class="emotion-0"
-  >
-    ,
-  </span>
-  000
-</div>
-`;
-
-exports[`ResultNumber Can render 1000000 1`] = `
-.emotion-0 {
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  user-select: none;
-}
-
-<div>
-  
-  1
-  <span
-    class="emotion-0"
-  >
-    ,
-  </span>
-  000
-  <span
-    class="emotion-0"
-  >
-    ,
-  </span>
-  000
 </div>
 `;

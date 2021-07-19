@@ -124,7 +124,7 @@ export const ResultContent = (props: ResultContentProps) => {
   } else if (type.date) {
     return <DateResult {...props} />;
   } else if (type.tupleTypes != null) {
-    return TableResult(props);
+    return <TableResult {...props} />;
   } else if (type.columnSize != null && Array.isArray(value)) {
     return <ColumnResult {...props} />;
   } else if (type.functionness) {
