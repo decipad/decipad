@@ -52,13 +52,16 @@
     "queries": {
       "tags": []
     },
-    "runtime": {
+    "docsync": {
       "tags": []
     },
     "ui": {
       "tags": []
     },
     "replica": {
+      "tags": []
+    },
+    "testutils": {
       "tags": []
     }
   }
