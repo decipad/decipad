@@ -25,6 +25,15 @@ describe('LRU Storage', () => {
     expect(s2.getItem('key')).toBe('value2');
   });
 
+  it('can be cleared and enumerated', () => {
+    const s = new LRUStorage(new TestStorage());
+    s.setItem('key', 'value');
+    expect(s.length).toBe(2); // metadata
+    expect(s.key(0)).toBe('key');
+    s.clear();
+    expect(s.length).toBe(0);
+  });
+
   it.each(exceededQuotaExceptionGenerators)(
     'handles storage exceeded exception %# by removing older elements',
     async (getQuotaExceededException) => {

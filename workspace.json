@@ -414,6 +414,15 @@
           "options": {
             "command": "yarn tsc -b libs/lru-storage"
           }
+        },
+        "test": {
+          "executor": "@nrwl/jest:jest",
+          "outputs": ["coverage/lru-storage/ui"],
+          "options": {
+            "jestConfig": "libs/lru-storage/jest.config.js",
+            "codeCoverage": true,
+            "passWithNoTests": true
+          }
         }
       }
     }

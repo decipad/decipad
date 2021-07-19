@@ -6,5 +6,13 @@ module.exports = {
     '^.+\\.[tj]sx?$': 'babel-jest',
   },
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx'],
-  coverageDirectory: '../../coverage/libs/lru-storage',
+  collectCoverageFrom: ['./src/*.ts'],
+  coverageThreshold: {
+    global: {
+      statements: 95,
+      branches: 80,
+      functions: 100,
+      lines: 95,
+    },
+  },
 };
