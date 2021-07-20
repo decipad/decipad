@@ -44,7 +44,7 @@ export enum SyncStatus {
   Errored,
 }
 
-export interface ReplicaMeta {
-  lastSavedLocally: Date;
-  lastSavedRemotely: Date;
+export enum ReplicationStatus {
+  NeedsRemoteSave = 1,
+  SavedRemotely,
 }
