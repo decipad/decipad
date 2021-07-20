@@ -12,14 +12,11 @@ const Bucket = buckets.pads;
 const s3 = new S3(options);
 
 export function duplicate(id: ID, oldID: ID): Promise<void> {
-  const CopySource =
-    '/' + Bucket + '/' + encodeId(`/pads/${encodeId(oldID)}/content`);
   const options = {
     Bucket,
-    Key: encodeId(`/pads/${encodeId(id)}/content`),
-    CopySource,
+    Key: `/pads/${encodeId(id)}/content`,
+    CopySource: `/pads/${encodeId(oldID)}/content`,
   };
-
   return s3
     .copyObject(options)
     .promise()
