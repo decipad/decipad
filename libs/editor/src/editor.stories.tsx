@@ -1,9 +1,11 @@
 import React from 'react';
-import { Editor } from '.';
+import { NoRuntimeEditor } from './editor.component';
 
 export default {
-  title: 'Editor',
-  component: Editor,
+  title: 'Editor/Examples',
+  component: NoRuntimeEditor,
 };
 
-export const Default = () => <Editor padId="test-pad-id-1" autoFocus />;
+export const Default = () => <NoRuntimeEditor />;
+
+Default.storyName = 'No Runtime';
