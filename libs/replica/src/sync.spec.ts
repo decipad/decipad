@@ -89,9 +89,7 @@ describe('sync', () => {
           initialValue,
           initialStaticValue,
           ...replicaOptions,
-          storage: replicaOptions.useLocalStoreEvents
-            ? global.localStorage
-            : new TestStorage(),
+          storage: new TestStorage(),
         });
 
         replicas.push(replica);

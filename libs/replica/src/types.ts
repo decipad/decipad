@@ -43,8 +43,3 @@ export enum SyncStatus {
   Reconciled,
   Errored,
 }
-
-export enum ReplicationStatus {
-  NeedsRemoteSave = 1,
-  SavedRemotely,
-}

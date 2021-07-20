@@ -64,7 +64,10 @@
     "testutils": {
       "tags": []
     },
-    "lru-storage": {
+    "lrustorage": {
+      "tags": []
+    },
+    "interfaces": {
       "tags": []
     }
   }

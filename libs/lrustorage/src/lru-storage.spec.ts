@@ -1,5 +1,6 @@
 import { LRUStorage } from './lru-storage';
 import { timeout, TestStorage, LimitedTestStorage } from '@decipad/testutils';
+import { ReplicationStatus } from '@decipad/interfaces';
 
 const exceededQuotaExceptionGenerators = [
   () => ({ code: 22 }),
@@ -10,7 +11,7 @@ const exceededQuotaExceptionGenerators = [
 
 describe('LRU Storage', () => {
   it('can be constructed with default store', () => {
-    const s = new LRUStorage();
+    const s = new LRUStorage(new TestStorage());
     s.setItem('key', 'value');
     expect(s.getItem('key')).toBe('value');
   });
@@ -35,7 +36,7 @@ describe('LRU Storage', () => {
   });
 
   it.each(exceededQuotaExceptionGenerators)(
-    'handles storage exceeded exception %# by removing older elements',
+    'handles storage exceeded exception %# by removing older elements that have been replicated',
     async (getQuotaExceededException) => {
       const ls = new LimitedTestStorage({
         itemCountLimit: 2 * 2, // 2 items + 2 metadata elements
@@ -44,10 +45,13 @@ describe('LRU Storage', () => {
       const s = new LRUStorage(ls);
 
       s.setItem('k1', 'v1');
+      s.setReplicationStatus('k1', ReplicationStatus.SavedRemotely);
       await timeout(50);
       s.setItem('k2', 'v2');
+      s.setReplicationStatus('k2', ReplicationStatus.SavedRemotely);
       await timeout(50);
       s.setItem('k3', 'v3');
+      s.setReplicationStatus('k3', ReplicationStatus.SavedRemotely);
 
       expect(s.getItem('k1')).toBe(null);
       expect(s.getItem('k2')).toBe('v2');
@@ -58,6 +62,11 @@ describe('LRU Storage', () => {
       expect(s.getItem('k1')).toBe('v1');
       expect(s.getItem('k2')).toBe(null);
       expect(s.getItem('k3')).toBe('v3');
+
+      // test that LRU does not evict if we haven't set the replication status
+      s.setItem('k4', 'v4');
+      s.setItem('k4', 'v4'); // ok because it's a key that already exists
+      expect(() => s.setItem('k5', 'v5')).toThrow();
     }
   );
 });

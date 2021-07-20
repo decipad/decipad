@@ -1,10 +1,10 @@
 import { Observable } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
-import { SyncStatus, ReplicationStatus } from '../types';
+import { SyncStatus } from '../types';
+import { ReplicationStatus } from '@decipad/interfaces';
 
 const ignoredSyncStatuses = [
   SyncStatus.Errored,
-  SyncStatus.Unknown,
   SyncStatus.RemoteChanged,
   SyncStatus.Reconciling,
 ];

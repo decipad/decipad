@@ -8,10 +8,12 @@ import {
   combineLatest,
 } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { ReplicaStorage, ReplicationStatus } from '@decipad/interfaces';
 import { fnQueue } from './utils/fn-queue';
 import { Sync } from './sync';
 import { ReplicaSync } from './replica-sync';
 import { observeSubscriberCount } from './utils/observe-subscriber-count';
+import { syncStatusToReplicationStatus } from './utils/sync-status-to-replication-status';
 import { AsyncSubject, Mutation, SyncStatus } from './types';
 import { Store } from './store';
 import assert from 'assert';
@@ -30,7 +32,7 @@ export interface ICreateReplicaOptions<T> {
   fetchPrefix: string;
   useLocalStoreEvents?: boolean;
   beforeRemoteChanges?: () => Promise<void> | void;
-  storage?: Storage;
+  storage: ReplicaStorage;
 }
 
 export interface ChangeEvent<T> {
@@ -64,6 +66,7 @@ export class Replica<T> {
   public localChanges = new Subject<Mutation<Doc<{ value: T }>>>();
   public subscriptionCountObservable: Observable<number>;
   public syncStatus: BehaviorSubject<SyncStatus>;
+  public replicationStatus: Observable<ReplicationStatus>;
 
   constructor({
     name,
@@ -79,7 +82,7 @@ export class Replica<T> {
     sendChangesDebounceMs,
     fetchPrefix,
     beforeRemoteChanges = () => {},
-    storage = global.localStorage,
+    storage,
   }: ICreateReplicaOptions<T>) {
     this.userId = userId;
     this.useLocalStoreEvents = useLocalStoreEvents;
@@ -150,6 +153,9 @@ export class Replica<T> {
     });
 
     this.syncStatus = this.sync.syncStatus;
+
+    this.replicationStatus = syncStatusToReplicationStatus(this.syncStatus);
+    this.store.setReplicationStatus(this.replicationStatus);
 
     if (startReplicaSync) {
       this.startReplicaSync();

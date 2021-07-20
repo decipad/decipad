@@ -1,11 +1,17 @@
-type ItemMetadata = [savedAt: number];
+import { ReplicationStatus, ReplicaStorage } from '@decipad/interfaces';
+
+type InternalItemMetadata = [savedAt: number, savedRemotely: boolean];
+interface ItemMetadata {
+  savedAt?: number;
+  savedRemotely?: boolean;
+}
 
 const metaKeyStarter = '@m';
 
-export class LRUStorage implements Storage {
+export class LRUStorage implements ReplicaStorage {
   private store: Storage;
 
-  constructor(extendsStore: Storage = global.localStorage) {
+  constructor(extendsStore: Storage) {
     this.store = extendsStore;
   }
 
@@ -41,9 +47,17 @@ export class LRUStorage implements Storage {
     return this.store.key(n);
   }
 
+  setReplicationStatus(key: string, status: ReplicationStatus) {
+    const meta = this.getMetadata(key);
+    if (meta) {
+      const savedRemotely = status === ReplicationStatus.SavedRemotely;
+      this.mergeMetadata(key, { savedRemotely });
+    }
+  }
+
   private unsafeSetItem(key: string, value: string) {
     this.store.setItem(key, value);
-    this.saveMetadata(key);
+    this.mergeMetadata(key, { savedAt: timestamp() });
   }
 
   private tryClearStorage(): boolean {
@@ -65,8 +79,8 @@ export class LRUStorage implements Storage {
       if (key && !key.startsWith(metaKeyStarter)) {
         const meta = this.getMetadata(key);
         if (meta) {
-          const [savedAt] = meta;
-          if (savedAt < oldestTimestamp) {
+          const { savedAt, savedRemotely = false } = meta;
+          if (savedRemotely && savedAt && savedAt < oldestTimestamp) {
             oldestKey = key;
             oldestTimestamp = savedAt;
           }
@@ -76,14 +90,28 @@ export class LRUStorage implements Storage {
     return oldestKey;
   }
 
-  private saveMetadata(key: string) {
-    const metadata = [timestamp()];
-    this.store.setItem(this.metadataKey(key), JSON.stringify(metadata));
+  private mergeMetadata(key: string, metadata: ItemMetadata) {
+    const m = this.getMetadata(key) || {};
+    this.saveMetadata(key, { ...m, ...metadata });
+  }
+
+  private saveMetadata(key: string, metadata: ItemMetadata) {
+    this.store.setItem(
+      this.metadataKey(key),
+      JSON.stringify([metadata.savedAt, metadata.savedRemotely])
+    );
   }
 
   private getMetadata(key: string): ItemMetadata | null {
     const m = this.getItem(this.metadataKey(key));
-    return m ? JSON.parse(m) : null;
+    const metadata = m ? (JSON.parse(m) as InternalItemMetadata) : null;
+    if (metadata !== null) {
+      return {
+        savedAt: metadata[0],
+        savedRemotely: metadata[1] || false,
+      };
+    }
+    return null;
   }
 
   private removeMetadata(key: string) {
