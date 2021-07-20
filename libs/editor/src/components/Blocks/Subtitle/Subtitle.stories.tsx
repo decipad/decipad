@@ -1,5 +1,5 @@
 import React from 'react';
-import { Subtitle } from '.';
+import { Subtitle } from './Subtitle.component';
 
 export default {
   title: 'Editor/Blocks/Subtitle',

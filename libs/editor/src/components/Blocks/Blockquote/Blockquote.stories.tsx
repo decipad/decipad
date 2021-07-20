@@ -1,6 +1,6 @@
 import { LoremIpsum } from 'lorem-ipsum';
 import React from 'react';
-import { Blockquote } from '.';
+import { Blockquote } from './Blockquote.component';
 
 export default {
   title: 'Editor/Blocks/Blockquote',

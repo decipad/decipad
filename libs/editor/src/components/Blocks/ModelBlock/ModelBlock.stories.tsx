@@ -1,5 +1,5 @@
 import React from 'react';
-import { ModelBlock } from '.';
+import { ModelBlock } from './ModelBlock.component';
 
 export default {
   title: 'Editor/Blocks/Model Block',

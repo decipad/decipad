@@ -1,5 +1,5 @@
 import React from 'react';
-import { Title } from '.';
+import { Title } from './Title.component';
 
 export default {
   title: 'Editor/Blocks/Title',

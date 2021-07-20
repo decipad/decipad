@@ -1,5 +1,5 @@
 import React from 'react';
-import { Paragraph } from '.';
+import { Paragraph } from './Paragraph.component';
 
 export default {
   title: 'Editor/Blocks/Paragraph',

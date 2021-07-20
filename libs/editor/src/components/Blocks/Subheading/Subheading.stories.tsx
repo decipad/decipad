@@ -1,5 +1,5 @@
 import React from 'react';
-import { Subheading } from '.';
+import { Subheading } from './Subheading.component';
 
 export default {
   title: 'Editor/Blocks/Subheading',
