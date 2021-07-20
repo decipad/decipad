@@ -13,11 +13,11 @@ import {
   SlatePluginComponent,
   withProps,
 } from '@udecode/slate-plugins';
-import { Blockquote } from '../components/Blocks/Blockquote';
-import { Paragraph } from '../components/Blocks/Paragraph';
-import { Subheading } from '../components/Blocks/Subheading';
-import { Subtitle } from '../components/Blocks/Subtitle';
-import { Title } from '../components/Blocks/Title';
+import { Blockquote } from '../components/Blocks/Blockquote/Blockquote.component';
+import { Paragraph } from '../components/Blocks/Paragraph/Paragraph.component';
+import { Subheading } from '../components/Blocks/Subheading/Subheading.component';
+import { Subtitle } from '../components/Blocks/Subtitle/Subtitle.component';
+import { Title } from '../components/Blocks/Title/Title.component';
 import { withStyledPlaceHolders } from '../utils/withStyledPlaceholders';
 
 export * from './plugins';
