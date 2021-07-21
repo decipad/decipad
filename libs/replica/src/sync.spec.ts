@@ -4,7 +4,7 @@ import { Server as WebSocketServer, WebSocket } from 'mock-socket';
 import waitForExpect from 'wait-for-expect';
 import fetch from 'jest-fetch-mock';
 import { Text, List } from 'automerge';
-import { createReplica, Replica } from './replica';
+import { createReplica, Replica, SyncStatus } from './';
 import { Sync } from './sync';
 import randomChar from './utils/random-char';
 import { toJS } from './utils/to-js';
@@ -211,7 +211,21 @@ describe('sync', () => {
       expect(values).toMatchObject(replicaObservedValues.map(toJS));
     });
 
-    it.skip('each replica is saved remotely', () => {
+    it("eventually, each replica's sync status is either remote changed or reconciled", async () => {
+      const acceptableEndStatuses = [
+        SyncStatus.RemoteChanged,
+        SyncStatus.Reconciled,
+      ];
+      await waitForExpect(() => {
+        for (const replica of replicas) {
+          expect(acceptableEndStatuses).toContainEqual(
+            replica.syncStatus.getValue()
+          );
+        }
+      });
+    });
+
+    it("each replica's replication status is saved remotely", () => {
       for (const replica of replicas) {
         expect(replica.replicationStatus).toBe(ReplicationStatus.SavedRemotely);
       }

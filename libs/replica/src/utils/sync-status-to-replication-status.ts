@@ -15,7 +15,7 @@ export function syncStatusToReplicationStatus(
   return syncStatus.pipe(
     filter(notRelevant),
     map((state: SyncStatus) =>
-      state === SyncStatus.Reconciled
+      state === SyncStatus.Reconciled || state === SyncStatus.RemoteChanged
         ? ReplicationStatus.SavedRemotely
         : ReplicationStatus.NeedsRemoteSave
     )

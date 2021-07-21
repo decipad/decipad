@@ -60,6 +60,7 @@ export class Replica<T> {
   private subscriptionCountObservables: Subject<number>[] = [];
   private remoteDocSubscription: Subscription | null = null;
   private remoteChangesSubscription: Subscription | null = null;
+  private replicationStatusSubscription: Subscription;
 
   public observable = new Subject<AsyncSubject<T>>();
   public remoteChanges = new Subject<ChangeEvent<T>>();
@@ -68,7 +69,6 @@ export class Replica<T> {
   public syncStatus: BehaviorSubject<SyncStatus>;
   public replicationStatus: ReplicationStatus =
     ReplicationStatus.NeedsRemoteSave;
-  public replicationStatusSubscription: Subscription;
 
   constructor({
     name,
