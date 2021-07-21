@@ -10,13 +10,7 @@ const exceededQuotaExceptionGenerators = [
 ];
 
 describe('LRU Storage', () => {
-  it('can be constructed with default store', () => {
-    const s = new LRUStorage(new TestStorage());
-    s.setItem('key', 'value');
-    expect(s.getItem('key')).toBe('value');
-  });
-
-  it('can be constructed with another store', () => {
+  it('can be constructed from another store', () => {
     const s1 = new LRUStorage(new TestStorage());
     const s2 = new LRUStorage(new TestStorage());
 
