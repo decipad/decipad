@@ -149,7 +149,7 @@ export class LRUStorage implements ReplicaStorage {
     if (!savedMetadata && !inMemMetadata) {
       return null;
     }
-    const metadata = { ...savedMetadata, ...inMemMetadata };
+    const metadata = { ...(savedMetadata || {}), ...(inMemMetadata || {}) };
     return metadata;
   }
 
