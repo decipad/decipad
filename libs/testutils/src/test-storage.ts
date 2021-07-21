@@ -1,4 +1,6 @@
-export class TestStorage implements Storage {
+import { ReplicaStorage, ReplicationStatus } from '@decipad/interfaces';
+
+export class TestStorage implements ReplicaStorage {
   private store = new Map<string, string>();
 
   get length(): number {
@@ -27,11 +29,19 @@ export class TestStorage implements Storage {
     this.store.clear();
   }
 
-  key (n: number): string | null {
-    const value = Array.from(this.store.values())[n];
+  key(n: number): string | null {
+    const value = Array.from(this.store.keys())[n];
     if (value == null) {
       return null;
     }
     return value;
+  }
+
+  setReplicationStatus(_key: string, _status: ReplicationStatus) {
+    // do nothing
+  }
+
+  stop() {
+    // do nothing
   }
 }
