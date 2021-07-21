@@ -1,3 +1,4 @@
+import debounce from 'lodash.debounce';
 import { ReplicationStatus, ReplicaStorage } from '@decipad/interfaces';
 
 type InternalItemMetadata = [savedAt: number, savedRemotely: boolean];
@@ -7,12 +8,24 @@ interface ItemMetadata {
 }
 
 const metaKeyStarter = '@m';
+const defaultOptions = {
+  debouceFlushMetadataMs: 2000,
+};
 
 export class LRUStorage implements ReplicaStorage {
   private store: Storage;
+  private keyStatuses: Map<string, ItemMetadata> = new Map();
+  private debouncedFlushMetadata: {
+    cancel: () => void;
+    (): void;
+  };
 
-  constructor(extendsStore: Storage) {
+  constructor(extendsStore: Storage, options = defaultOptions) {
     this.store = extendsStore;
+    this.debouncedFlushMetadata = debounce(
+      this.flushMetadata.bind(this),
+      options.debouceFlushMetadataMs
+    ).bind(this);
   }
 
   get length(): number {
@@ -55,6 +68,10 @@ export class LRUStorage implements ReplicaStorage {
     }
   }
 
+  stop() {
+    this.flushMetadata();
+  }
+
   private unsafeSetItem(key: string, value: string) {
     this.store.setItem(key, value);
     this.mergeMetadata(key, { savedAt: timestamp() });
@@ -72,10 +89,11 @@ export class LRUStorage implements ReplicaStorage {
   private getOldestKey(): string | null {
     // scan the whole of internal storeage keys to get the oldest key
     // not the fastest of algorithms, but it should do the trick.
+
     let oldestKey: null | string = null;
     let oldestTimestamp = timestamp();
-    for (let i = 0; i < this.store.length; i++) {
-      const key = this.store.key(i);
+
+    const maybeKey = (key: string) => {
       if (key && !key.startsWith(metaKeyStarter)) {
         const meta = this.getMetadata(key);
         if (meta) {
@@ -86,6 +104,14 @@ export class LRUStorage implements ReplicaStorage {
           }
         }
       }
+    };
+
+    for (const key of this.keyStatuses.keys()) {
+      maybeKey(key);
+    }
+
+    for (let i = 0; i < this.store.length; i++) {
+      maybeKey(this.store.key(i)!);
     }
     return oldestKey;
   }
@@ -95,14 +121,39 @@ export class LRUStorage implements ReplicaStorage {
     this.saveMetadata(key, { ...m, ...metadata });
   }
 
+  private flushMetadata() {
+    try {
+      const pendingKeys = this.keyStatuses.keys();
+      for (const key of pendingKeys) {
+        const metadata = this.getMetadata(key)!;
+        this.store.setItem(
+          this.metadataKey(key),
+          JSON.stringify([metadata.savedAt, metadata.savedRemotely])
+        );
+      }
+      this.keyStatuses.clear();
+      this.debouncedFlushMetadata.cancel();
+    } catch (err) {
+      // do nothing
+    }
+  }
+
   private saveMetadata(key: string, metadata: ItemMetadata) {
-    this.store.setItem(
-      this.metadataKey(key),
-      JSON.stringify([metadata.savedAt, metadata.savedRemotely])
-    );
+    this.keyStatuses.set(key, metadata);
+    this.debouncedFlushMetadata();
   }
 
   private getMetadata(key: string): ItemMetadata | null {
+    const savedMetadata = this.getSavedMetadata(key);
+    const inMemMetadata = this.keyStatuses.get(key);
+    if (!savedMetadata && !inMemMetadata) {
+      return null;
+    }
+    const metadata = { ...savedMetadata, ...inMemMetadata };
+    return metadata;
+  }
+
+  private getSavedMetadata(key: string): ItemMetadata | null {
     const m = this.getItem(this.metadataKey(key));
     const metadata = m ? (JSON.parse(m) as InternalItemMetadata) : null;
     if (metadata !== null) {
@@ -115,6 +166,7 @@ export class LRUStorage implements ReplicaStorage {
   }
 
   private removeMetadata(key: string) {
+    this.keyStatuses.delete(key);
     this.store.removeItem(this.metadataKey(key));
   }
 

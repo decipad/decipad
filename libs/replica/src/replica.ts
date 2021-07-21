@@ -66,7 +66,9 @@ export class Replica<T> {
   public localChanges = new Subject<Mutation<Doc<{ value: T }>>>();
   public subscriptionCountObservable: Observable<number>;
   public syncStatus: BehaviorSubject<SyncStatus>;
-  public replicationStatus: Observable<ReplicationStatus>;
+  public replicationStatus: ReplicationStatus =
+    ReplicationStatus.NeedsRemoteSave;
+  public replicationStatusSubscription: Subscription;
 
   constructor({
     name,
@@ -154,8 +156,15 @@ export class Replica<T> {
 
     this.syncStatus = this.sync.syncStatus;
 
-    this.replicationStatus = syncStatusToReplicationStatus(this.syncStatus);
-    this.store.setReplicationStatus(this.replicationStatus);
+    // Update store with replication status so it knows
+    // which elements to evict if it needs to.
+    const replicationStatus$ = syncStatusToReplicationStatus(this.syncStatus);
+    this.replicationStatusSubscription = replicationStatus$.subscribe(
+      (status) => {
+        this.replicationStatus = status;
+      }
+    );
+    this.store.setReplicationStatus(replicationStatus$);
 
     if (startReplicaSync) {
       this.startReplicaSync();
@@ -204,6 +213,7 @@ export class Replica<T> {
     this.stopped = true;
     this.remoteDocSubscription?.unsubscribe();
     this.remoteChangesSubscription?.unsubscribe();
+    this.replicationStatusSubscription.unsubscribe();
     this.sync.stop();
     this.observable.complete();
     this.remoteChanges.complete();

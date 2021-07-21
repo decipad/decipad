@@ -29,7 +29,7 @@ describe('LRU Storage', () => {
   it('can be cleared and enumerated', () => {
     const s = new LRUStorage(new TestStorage());
     s.setItem('key', 'value');
-    expect(s.length).toBe(2); // metadata
+    expect(s.length).toBe(1); // metadata
     expect(s.key(0)).toBe('key');
     s.clear();
     expect(s.length).toBe(0);
@@ -39,7 +39,7 @@ describe('LRU Storage', () => {
     'handles storage exceeded exception %# by removing older elements that have been replicated',
     async (getQuotaExceededException) => {
       const ls = new LimitedTestStorage({
-        itemCountLimit: 2 * 2, // 2 items + 2 metadata elements
+        itemCountLimit: 2,
         getQuotaExceededException,
       });
       const s = new LRUStorage(ls);
@@ -67,6 +67,12 @@ describe('LRU Storage', () => {
       s.setItem('k4', 'v4');
       s.setItem('k4', 'v4'); // ok because it's a key that already exists
       expect(() => s.setItem('k5', 'v5')).toThrow();
+
+      // removing an element makes space for a new one
+      s.removeItem('k4');
+      s.setItem('k5', 'v5');
+
+      s.stop();
     }
   );
 });

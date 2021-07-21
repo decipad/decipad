@@ -5,4 +5,6 @@ export interface ReplicaStorage extends Storage {
     key: string,
     replicationStatus: ReplicationStatus
   ) => void;
+
+  stop: () => void;
 }

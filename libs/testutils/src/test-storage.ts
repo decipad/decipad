@@ -40,4 +40,8 @@ export class TestStorage implements ReplicaStorage {
   setReplicationStatus(_key: string, _status: ReplicationStatus) {
     // do nothing
   }
+
+  stop() {
+    // do nothing
+  }
 }
