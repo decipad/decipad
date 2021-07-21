@@ -225,10 +225,14 @@ describe('sync', () => {
       });
     });
 
-    it("each replica's replication status is saved remotely", () => {
-      for (const replica of replicas) {
-        expect(replica.replicationStatus).toBe(ReplicationStatus.SavedRemotely);
-      }
+    it("each replica's replication status is saved remotely", async () => {
+      await waitForExpect(() => {
+        for (const replica of replicas) {
+          expect(replica.replicationStatus).toBe(
+            ReplicationStatus.SavedRemotely
+          );
+        }
+      });
     });
   });
 });
