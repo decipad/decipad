@@ -13,7 +13,7 @@ export function syncStatusToReplicationStatus(
   syncStatus: Observable<SyncStatus>
 ): Observable<ReplicationStatus> {
   return syncStatus.pipe(
-    filter(notRelevant),
+    filter(relevant),
     map((state: SyncStatus) =>
       state === SyncStatus.Reconciled || state === SyncStatus.RemoteChanged
         ? ReplicationStatus.SavedRemotely
@@ -22,6 +22,6 @@ export function syncStatusToReplicationStatus(
   );
 }
 
-function notRelevant(state: SyncStatus): boolean {
-  return ignoredSyncStatuses.includes(state);
+function relevant(state: SyncStatus): boolean {
+  return !ignoredSyncStatuses.includes(state);
 }
