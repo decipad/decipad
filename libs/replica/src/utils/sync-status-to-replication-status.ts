@@ -23,5 +23,5 @@ export function syncStatusToReplicationStatus(
 }
 
 function notRelevant(state: SyncStatus): boolean {
-  return ignoredSyncStatuses.indexOf(state) === -1;
+  return ignoredSyncStatuses.includes(state);
 }
