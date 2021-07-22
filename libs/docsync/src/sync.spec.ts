@@ -23,7 +23,7 @@ const maxSmallTimeout = 500;
 const replicaCount = 3;
 const randomChangeCountPerReplica = 100;
 
-const FAKE_TIME_TICK_MS = 100;
+const FAKE_TIME_TICK_MS = 50;
 
 describe('sync', () => {
   const replicas: DocSync[] = [];
