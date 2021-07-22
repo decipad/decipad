@@ -12,6 +12,7 @@ import {
   createWebsocketServer,
   timeout,
   TestStorage,
+  tickUntil,
 } from '@decipad/testutils';
 
 waitForExpect.defaults.interval = 500;
@@ -21,6 +22,8 @@ const maxTinyTimeout = 50;
 const maxSmallTimeout = 500;
 const replicaCount = 3;
 const randomChangeCountPerReplica = 100;
+
+const FAKE_TIME_TICK_MS = 100;
 
 describe('sync', () => {
   const replicas: DocSync[] = [];
@@ -49,6 +52,10 @@ describe('sync', () => {
         maxTinyTimeout,
       })
     );
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
   });
 
   it('can send and receive extraneous websocket messages', (done) => {
@@ -121,21 +128,25 @@ describe('sync', () => {
   }, 10000);
 
   it('makes random changes to the editors', async () => {
-    await randomChangesToEditors(docEditors, randomChangeCountPerReplica);
+    jest.useFakeTimers();
+    await tickUntil(
+      randomChangesToEditors(docEditors, randomChangeCountPerReplica),
+      FAKE_TIME_TICK_MS
+    );
   }, 1200000);
 
   it('pad contents converge', async () => {
-    await waitForExpect(
-      () => {
+    jest.useFakeTimers();
+    await tickUntil(
+      waitForExpect(() => {
         const expectedValue = docContents[0].getValue();
         const expectedValues = docContents.map(() => toJS(expectedValue));
         const values = docContents.map((pc) => pc.getValue());
         expect(values).toMatchObject(expectedValues);
-      },
-      60000,
-      2000
+      }),
+      FAKE_TIME_TICK_MS
     );
-  }, 70000);
+  });
 
   it('pad contents match each editor content', () => {
     const expectedValues = docContents.map((pc) => pc.getValue());
