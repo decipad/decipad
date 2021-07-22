@@ -180,8 +180,6 @@ export const useEditor = ({ padId, editor, setValue }: IUseDocSyncEditor) => {
         return;
       }
 
-      console.log('operations', ops);
-
       editor.operations = [];
       syncEditor.sendSlateOperations(ops);
 

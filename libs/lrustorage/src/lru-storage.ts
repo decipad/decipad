@@ -23,7 +23,7 @@ export class LRUStorage implements ReplicaStorage {
   constructor(extendsStore: Storage, options = defaultOptions) {
     this.store = extendsStore;
     this.debouncedFlushMetadata = debounce(
-      () => this.flushMetadata(),
+      this.flushMetadata.bind(this),
       options.debouceFlushMetadataMs
     );
   }
