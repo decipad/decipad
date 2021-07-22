@@ -207,7 +207,7 @@ describe('sync', () => {
         randomChangesToReplicas(replicas, randomChangeCountPerReplica),
         FAKE_TIME_TICK_MS
       );
-    }, 120000);
+    });
 
     // it('waits a bit', async () => await timeout(10000), 11000);
 
@@ -226,7 +226,7 @@ describe('sync', () => {
         ),
         FAKE_TIME_TICK_MS
       );
-    }, 40000);
+    });
 
     it('observed values match', () => {
       const values = replicas.map((r) => toJS(r.getValue()));

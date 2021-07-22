@@ -125,7 +125,7 @@ describe('sync', () => {
     const expectedValues = docContents.map(() => toJS(expectedValue));
     const values = docContents.map((pc) => pc.getValue());
     expect(values).toMatchObject(expectedValues);
-  }, 10000);
+  });
 
   it('makes random changes to the editors', async () => {
     jest.useFakeTimers();
@@ -133,7 +133,7 @@ describe('sync', () => {
       randomChangesToEditors(docEditors, randomChangeCountPerReplica),
       FAKE_TIME_TICK_MS
     );
-  }, 1200000);
+  });
 
   it('pad contents converge', async () => {
     jest.useFakeTimers();
