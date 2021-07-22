@@ -8,7 +8,7 @@ import { DocSync, SyncEditor } from './';
 import randomChar from './utils/random-char';
 import { toJS } from './utils/to-js';
 import {
-  apiServer,
+  syncApiServer,
   createWebsocketServer,
   timeout,
   TestStorage,
@@ -44,7 +44,7 @@ describe('sync', () => {
 
     fetch.mockIf(
       () => true,
-      apiServer(deciWebsocketServer, {
+      syncApiServer(deciWebsocketServer, {
         fetchPrefix,
         maxTinyTimeout,
       })
