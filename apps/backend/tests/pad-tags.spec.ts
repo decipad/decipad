@@ -13,7 +13,7 @@ import createDeciWebsocket from './utils/websocket';
 waitForExpect.defaults.timeout = 14000;
 waitForExpect.defaults.interval = 500;
 
-test('pads', () => {
+test('pad tags', () => {
   let workspace: Workspace;
   let role: Role;
   let invitations: RoleInvitation[];
