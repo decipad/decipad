@@ -6,6 +6,7 @@ const { existsSync: exists, readFileSync: read } = require('fs');
 const {
   arcConfig,
   arcContext,
+  functionPath,
 } = workerData;
 
 const {
@@ -16,8 +17,7 @@ const {
   views,
 } = arcConfig;
 const context = arcContext;
-const handler = './' + handlerFile;
-const fn = require(handler)[handlerFunction];
+const fn = require(functionPath)[handlerFunction];
 const cwd = process.cwd();
 
 /* Enumerate package files */
@@ -102,7 +102,6 @@ function callback (err, result) {
   if (payload) payload.__DEP_ISSUES__ = missing;
   if (payload) payload.__DEP_DEBUG__ = debug;
 
-  console.log('RESULT:', payload);
   parentPort.postMessage(payload);
 }
 

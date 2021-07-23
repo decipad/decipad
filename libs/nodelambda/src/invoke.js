@@ -12,10 +12,10 @@ module.exports = function invokeByRunning (params, callback) {
 
   const event = JSON.parse(request);
 
-  // run the show
   const workerData = {
     arcConfig: JSON.parse(env.__ARC_CONFIG__),
     arcContext: JSON.parse(env.__ARC_CONTEXT__),
+    functionPath,
   };
   const workerOptions = {
     env,
@@ -24,7 +24,8 @@ module.exports = function invokeByRunning (params, callback) {
     stderr: true,
     workerData,
   };
-  const child = new Worker(functionPath, workerOptions)
+  const workerPath = __dirname + '/run.js';
+  const child = new Worker(workerPath, workerOptions)
   const pid = child.threadId
   let sentEventToWorker = false;
   let timedout = false
@@ -68,7 +69,7 @@ module.exports = function invokeByRunning (params, callback) {
       callback(null, {
         statusCode: 500,
         headers,
-        body: `${head}<h1>Timeout Error</h1>
+        body: `<h1>Timeout Error</h1>
         <p>Lambda <code>${cwd}</code> timed out after <b>${timeout / 1000} seconds</b></p>`
       })
     }
@@ -76,7 +77,7 @@ module.exports = function invokeByRunning (params, callback) {
       callback(null, {
         statusCode: 502,
         headers,
-        body: `${head}<h1>Requested function is missing or not defined, or unknown error</h1>
+        body: `<h1>Requested function is missing or not defined, or unknown error</h1>
         <p>${error}</p>
         `
       })
@@ -103,7 +104,7 @@ module.exports = function invokeByRunning (params, callback) {
         callback(null, {
           statusCode: 500,
           headers,
-          body: `${head}<h1>Async error</h1>
+          body: `<h1>Async error</h1>
 <p><strong>Lambda <code>${functionPath}</code> ran without executing the completion callback or returning a value.</strong></p>
 
 <p>Dependency-free functions, or functions that use <code>@architect/functions arc.http.async()</code> must return a correctly formatted response object.</p>
@@ -119,16 +120,16 @@ module.exports = function invokeByRunning (params, callback) {
       callback(null, {
         statusCode: 500,
         headers,
-        body: `${head}<h1>Error</h1>
+        body: `<h1>Error</h1>
         <p>Process exited with ${code}<p>`
       })
     }
   }
 
   child.on('message', (message) => {
-    console.log('message from worker:', message);
     if (message === 'ready') {
-      child.postMessage(request);
+      sentEventToWorker = true;
+      child.postMessage(event);
       return;
     }
 
@@ -142,13 +143,11 @@ module.exports = function invokeByRunning (params, callback) {
 
 
   child.once('error', err => {
-    console.log('child errored', err);
     error = err
     maybeShutdown()
   })
 
   child.once('exit', (code) => {
-    console.log('child exited', code);
     update.debug.status(`${functionPath} (pid ${pid}) emitted 'exit' (code '${code}')`)
     done(code)
   })
