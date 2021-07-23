@@ -5,7 +5,6 @@ import {
   createBasicMarkPlugins,
   createDndPlugin,
   createExitBreakPlugin,
-  createHistoryPlugin,
   createImagePlugin,
   createKbdPlugin,
   createListPlugin,
@@ -27,7 +26,6 @@ import { softBreakOptions } from './softBreakOption';
 
 export const plugins = [
   createReactPlugin(),
-  createHistoryPlugin(),
 
   ...createBasicElementPlugins({ heading: { levels: 3 } }),
   ...createBasicMarkPlugins(),

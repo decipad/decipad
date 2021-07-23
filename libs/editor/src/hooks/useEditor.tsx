@@ -198,10 +198,8 @@ export const useEditor = ({ padId, editor, setValue }: IUseDocSyncEditor) => {
         },
         getCursorPos(editor),
       ]);
-
-      setValue(value as Node[]);
     },
-    [editor, syncEditor, evaluationRequests, setValue]
+    [editor, syncEditor, evaluationRequests]
   );
 
   return { onChangeLanguage, results };
