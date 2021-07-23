@@ -1,15 +1,16 @@
 import { ResultsContextProvider } from '@decipad/ui';
 import styled from '@emotion/styled';
-import { pipe, SlatePlugins, withSlatePlugins } from '@udecode/slate-plugins';
-import { useMemo, useState } from 'react';
+import { SlatePlugins, useStoreEditorRef } from '@udecode/slate-plugins';
+import { nanoid } from 'nanoid';
+import { useMemo } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { createEditor, Node } from 'slate';
 import { DropFile } from './components/DropFile';
 import { FormattingToolbar } from './components/FormattingToolbar';
 import { SideFormattingMenu } from './components/SideFormattingMenu';
 import { components, options, plugins } from './configuration';
-import { useEditor } from './hooks/useEditor';
+import { useDocSyncPlugin } from './plugins/DocSync/useDocSyncPlugin';
+import { useLanguagePlugin } from './plugins/Language/useLanguagePlugin';
 import {
   SlashCommandsSelect,
   useSlashCommandsPlugin,
@@ -34,46 +35,38 @@ export interface EditorProps {
 }
 
 const SlateEditor = ({ padId, autoFocus }: EditorProps) => {
-  const editor = useMemo(() => pipe(createEditor(), withSlatePlugins()), []);
-  const [value, setValue] = useState<Node[] | undefined>(undefined);
+  const editorId = useMemo(nanoid, []);
+  const editor = useStoreEditorRef(editorId);
 
   const { getSlashCommandsProps, plugin: slashCommandsPlugin } =
     useSlashCommandsPlugin();
 
+  const { results, languagePlugin } = useLanguagePlugin();
+
+  const docSyncPlugin = useDocSyncPlugin({ padId, editor });
+
   const editorPlugins = useMemo(
-    () => [...plugins, slashCommandsPlugin],
-    [slashCommandsPlugin]
+    () => [...plugins, slashCommandsPlugin, languagePlugin, docSyncPlugin],
+    [slashCommandsPlugin, languagePlugin, docSyncPlugin]
   );
 
-  const { onChangeLanguage, results } = useEditor({
-    padId,
-    editor,
-    setValue,
-  });
-
   return (
-    <ResultsContextProvider key={padId} value={results}>
+    <ResultsContextProvider value={results}>
       <Wrapper>
         <InnerContent>
-          {value && editor ? (
-            <DropFile editor={editor}>
-              <SlatePlugins
-                value={value}
-                id={padId}
-                editor={editor}
-                plugins={editorPlugins}
-                options={options}
-                components={components}
-                editableProps={{ autoFocus }}
-                onChange={() => onChangeLanguage(editor.children)}
-              />
+          <DropFile editor={editor}>
+            <SlatePlugins
+              id={editorId}
+              plugins={editorPlugins}
+              options={options}
+              components={components}
+              editableProps={{ autoFocus }}
+            >
               <FormattingToolbar />
               <SlashCommandsSelect {...getSlashCommandsProps()} />
               <SideFormattingMenu />
-            </DropFile>
-          ) : (
-            <span>Loading...</span>
-          )}
+            </SlatePlugins>
+          </DropFile>
         </InnerContent>
       </Wrapper>
     </ResultsContextProvider>
@@ -83,7 +76,7 @@ const SlateEditor = ({ padId, autoFocus }: EditorProps) => {
 export const Editor = (props: EditorProps) => {
   return (
     <DndProvider backend={HTML5Backend}>
-      <SlateEditor {...props} />
+      <SlateEditor key={props.padId} {...props} />
     </DndProvider>
   );
 };
