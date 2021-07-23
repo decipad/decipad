@@ -1,25 +1,10 @@
 export const getSafeUsername = (user: User): string => {
-  if (!('provider' in user)) {
-    return user.email;
-  }
-
-  switch (user.provider) {
-    case 'github':
-      return user.name;
-  }
+  return user.name || user.email;
 };
 
-export interface EmailUser {
+export interface User {
   id: string;
   name?: string;
   email: string;
   image?: string;
 }
-export interface GithubUser {
-  provider: 'github';
-  id: string;
-  name: string;
-  email?: string;
-  image?: string;
-}
-export type User = EmailUser | GithubUser;
