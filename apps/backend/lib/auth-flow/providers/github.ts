@@ -13,6 +13,7 @@ export default function GitHub(
     authorizationUrl: 'https://github.com/login/oauth/authorize',
     profileUrl: 'https://api.github.com/user',
     profile(profile: Record<string, string>): GithubUser {
+      console.log('PROFILE:', profile);
       return {
         provider: 'github',
         id: profile.id,
