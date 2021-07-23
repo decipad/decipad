@@ -1,0 +1,120 @@
+/* eslint-disable semi */
+console.log('RUN');
+const { parentPort, workerData } = require('worker_threads');
+const { join, sep } = require('path');
+const { existsSync: exists, readFileSync: read } = require('fs');
+
+const {
+  arcConfig,
+  arcContext,
+  event,
+} = workerData;
+
+const {
+  projectSrc,
+  handlerFile,
+  handlerFunction,
+  shared,
+  views,
+} = arcConfig;
+const context = arcContext;
+const handler = './' + handlerFile;
+const fn = require(handler)[handlerFunction];
+const cwd = process.cwd();
+
+console.log('WORKER DATA;', workerData);
+
+/* Enumerate package files */
+let pkg = dir => exists(join(dir, 'package.json')) && JSON.parse(read(join(dir, 'package.json')));
+let lambdaPackage = pkg(cwd);
+let sharedPackage = shared && pkg(shared.src);
+let viewsPackage = views && pkg(views.src);
+
+let missing = [];
+let warn = {
+  shared: name => missing.push('shared::' + name),
+  views: name => missing.push('views::' + name),
+  lambda: name => missing.push('lambda::' + name),
+  root: name => missing.push('root::' + name),
+};
+let debug = [ { note: 'Execution metadata', cwd, lambdaPackage, shared, sharedPackage, views, viewsPackage } ];
+
+/* Iterate through the require cache looking for dependency issues */
+Object.keys(require.cache).forEach(mod => {
+  let item = require.cache[mod];
+  let loaded = item.loaded;
+  let parent = item.parent;
+  let isSubDep = parent && parent.id.includes('node_modules');
+  let name = item.filename.split('node_modules')[1];
+  if (!name || !loaded || isSubDep) return;
+
+  /* Dependency load location predicates */
+  let loadedInsideShared = shared && parent && parent.filename.startsWith(shared.src);
+  let loadedInsideViews = views && parent && parent.filename.startsWith(views.src);
+  let loadedInsideLambda = item.filename.startsWith(cwd);
+  let rootPath = join(projectSrc, 'node_modules', name);
+  let loadedInsideRoot = require.cache[rootPath] && require.cache[rootPath].loaded === true;
+
+  /* Final dep name */
+  name = name.substr(1).split(sep);
+  name = name[0].startsWith('@') ? name.slice(0, 2).join('/') : name[0];
+
+  debug.push({
+    name,
+    filename: item.filename,
+    parent: item.parent.id,
+    parentPath: item.parent.path,
+    loadedInsideShared,
+    loadedInsideViews,
+    loadedInsideLambda,
+    rootPath,
+    loadedInsideRoot,
+  });
+
+  /**
+   * Dependency warning time
+   */
+  /* Shared deps */
+  let missingSharedDep = sharedPackage && (!sharedPackage.dependencies || !sharedPackage.dependencies[name]);
+  if (loadedInsideShared && missingSharedDep) return warn.shared(name);
+
+  let missingViewsDep = viewsPackage && (!viewsPackage.dependencies || !viewsPackage.dependencies[name]);
+  if (loadedInsideViews && missingViewsDep) return warn.views(name);
+
+  if (loadedInsideShared || loadedInsideViews) {
+    if (lambdaPackage) {
+      if (lambdaPackage.dependencies && lambdaPackage.dependencies[name]) return;
+      else return warn.lambda(name);
+    }
+  }
+
+  /* Lambda + root deps */
+  else if (!loadedInsideLambda) {
+    /* Lambda has a package.json and its dep was loaded from root */
+    if (lambdaPackage) return warn.lambda(name);
+    /* Lambda does NOT have a package.json and its dep was NOT loaded from root */
+    else if (!loadedInsideRoot) return warn.root(name);
+  }
+});
+if (missing.length) missing = [ ... new Set([ ...missing ]) ];
+
+function callback (err, result) {
+  if (err) console.log(err);
+  let payload = err
+    ? { name: err.name, message: err.message, stack: err.stack }
+    : result;
+  if (payload) payload.__DEP_ISSUES__ = missing;
+  if (payload) payload.__DEP_DEBUG__ = debug;
+
+  console.log('RESULT:', payload);
+  parentPort.postMessage(payload);
+}
+
+if (fn.constructor.name === 'AsyncFunction') {
+  fn(event, context, callback).then(function win (result) {
+    callback(null, result);
+  }).catch(callback);
+}
+else {
+  fn(event, context, callback);
+}
