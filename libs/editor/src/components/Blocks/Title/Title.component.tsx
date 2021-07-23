@@ -19,7 +19,7 @@ export const Title: SlatePluginComponent = ({
   children,
   nodeProps,
 }) => {
-  const root = nodeProps && nodeProps.styles.root;
+  const root = nodeProps!.styles.root;
   return (
     <h1 css={[h1Styles, root.css]} {...attributes} {...nodeProps}>
       {children}
