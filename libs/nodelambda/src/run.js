@@ -11,7 +11,6 @@ const {
 
 const {
   projectSrc,
-  handlerFile,
   handlerFunction,
   shared,
   views,
