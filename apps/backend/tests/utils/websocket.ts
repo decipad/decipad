@@ -33,7 +33,6 @@ function createWebsocket(token: string): typeof WebSocket {
     }
 
     send(data: string | ArrayBufferLike | ArrayBufferView | Blob) {
-      console.log('WS: send: ', data);
       return this.client.send(data);
     }
 
@@ -60,7 +59,6 @@ function createWebsocket(token: string): typeof WebSocket {
 
     set onmessage(callback: null | ((ev: MessageEvent<any>) => any)) {
       this.client.onmessage = (ev: MessageEvent<any>) => {
-        console.log('WS: onmessage: ', ev.data);
         return callback?.(ev);
       };
     }
