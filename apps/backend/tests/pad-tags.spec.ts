@@ -151,11 +151,13 @@ test('pad tags', () => {
   });
 
   it('admin subscribes to tag changes', async () => {
+    console.log('subscribing...');
     await subscribe('test user id 1', workspace.id, adminTags, subscriptions);
   }, 10000);
 
   it('guest subscribes to tag changes', async () => {
     await subscribe('test user id 2', workspace.id, guestTags, subscriptions);
+    console.log('subscribed.');
   }, 10000);
 
   it('other user has no tags yet', async () => {
