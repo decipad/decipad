@@ -1,5 +1,4 @@
 /* eslint-disable semi */
-console.log('RUN');
 const { parentPort, workerData } = require('worker_threads');
 const { join, sep } = require('path');
 const { existsSync: exists, readFileSync: read } = require('fs');
@@ -7,7 +6,6 @@ const { existsSync: exists, readFileSync: read } = require('fs');
 const {
   arcConfig,
   arcContext,
-  event,
 } = workerData;
 
 const {
@@ -21,8 +19,6 @@ const context = arcContext;
 const handler = './' + handlerFile;
 const fn = require(handler)[handlerFunction];
 const cwd = process.cwd();
-
-console.log('WORKER DATA;', workerData);
 
 /* Enumerate package files */
 let pkg = dir => exists(join(dir, 'package.json')) && JSON.parse(read(join(dir, 'package.json')));
@@ -110,11 +106,15 @@ function callback (err, result) {
   parentPort.postMessage(payload);
 }
 
-if (fn.constructor.name === 'AsyncFunction') {
-  fn(event, context, callback).then(function win (result) {
-    callback(null, result);
-  }).catch(callback);
-}
-else {
-  fn(event, context, callback);
-}
+parentPort.on('message', (event) => {
+  if (fn.constructor.name === 'AsyncFunction') {
+    fn(event, context, callback).then(function win (result) {
+      callback(null, result);
+    }).catch(callback);
+  }
+  else {
+    fn(event, context, callback);
+  }
+});
+
+parentPort.postMessage('ready');

@@ -4,18 +4,18 @@ module.exports = function invokeByRunning (params, callback) {
   const { options, request, timeout, update } = params
   const { env, cwd } = options;
   const functionPath = cwd + '/index.js';
-  console.log('FUNCTION PATH:', functionPath);
   const headers = {
     'content-type': 'text/html; charset=utf8;',
     'cache-control': 'no-cache, no-store, must-revalidate, max-age=0, s-maxage=0'
   }
   const apiType = process.env.ARC_API_TYPE
 
+  const event = JSON.parse(request);
+
   // run the show
   const workerData = {
     arcConfig: JSON.parse(env.__ARC_CONFIG__),
     arcContext: JSON.parse(env.__ARC_CONTEXT__),
-    event: JSON.parse(request),
   };
   const workerOptions = {
     env,
@@ -24,9 +24,9 @@ module.exports = function invokeByRunning (params, callback) {
     stderr: true,
     workerData,
   };
-  console.log('worker options', workerOptions);
   const child = new Worker(functionPath, workerOptions)
   const pid = child.threadId
+  let sentEventToWorker = false;
   let timedout = false
   let returned = false
   let output
@@ -125,8 +125,16 @@ module.exports = function invokeByRunning (params, callback) {
     }
   }
 
-  child.once('message', (message) => {
-    console.log('child message', message);
+  child.on('message', (message) => {
+    console.log('message from worker:', message);
+    if (message === 'ready') {
+      child.postMessage(request);
+      return;
+    }
+
+    if (!sentEventToWorker) {
+      throw new Error('Got message from worker without sending any event');
+    }
     output = message;
     returned = true;
     maybeShutdown();
