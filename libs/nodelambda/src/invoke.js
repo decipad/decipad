@@ -1,5 +1,43 @@
 const { Worker } = require('worker_threads');
 
+const functions = new Map();
+
+module.exports = function invoke(params, callback) {
+  const { options, request, timeout, update } = params
+  const { env, cwd } = options;
+  const functionPath = cwd + '/index.js';
+
+  const runner = runnerFor(functionPath);
+}
+
+function runnerFor(functionName) {
+  let fn = functions.get(functionName);
+  if (!fn) {
+    const workerData = {
+      arcConfig: JSON.parse(env.__ARC_CONFIG__),
+      arcContext: JSON.parse(env.__ARC_CONTEXT__),
+      functionPath,
+    };
+
+    const workerOptions = {
+      env,
+      stdin: true,
+      stdout: true,
+      stderr: true,
+      workerData,
+    };
+
+    fn = {
+      worker: new Worker(functionName, workerOptions),
+      ready: false,
+    };
+
+    functions.set(functionName, fn);
+  }
+
+  return fn;
+}
+
 module.exports = function invokeByRunning (params, callback) {
   const { options, request, timeout, update } = params
   const { env, cwd } = options;
@@ -12,18 +50,7 @@ module.exports = function invokeByRunning (params, callback) {
 
   const event = JSON.parse(request);
 
-  const workerData = {
-    arcConfig: JSON.parse(env.__ARC_CONFIG__),
-    arcContext: JSON.parse(env.__ARC_CONTEXT__),
-    functionPath,
-  };
-  const workerOptions = {
-    env,
-    stdin: true,
-    stdout: true,
-    stderr: true,
-    workerData,
-  };
+
   const workerPath = __dirname + '/run.js';
   const child = new Worker(workerPath, workerOptions)
   const pid = child.threadId

@@ -36,7 +36,7 @@ const maxTinyTimeout = 50;
 const maxMicroTimeout = 10;
 const maxRetryIntervalMs = 3000;
 const sendChangesDebounceMs = 1;
-const FAKE_TIME_TICK_MS = 50;
+const FAKE_TIME_TICK_MS = 25;
 
 const syncOptions = {
   start: true,
