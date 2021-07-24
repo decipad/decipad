@@ -1,9 +1,11 @@
 const { Worker } = require('worker_threads');
 const assert = require('assert');
+const watch = require('node-watch');
+
 const workerPath = __dirname + '/run.js';
 const workers = new Map();
 
-function createWorkerFor(functionName, env) {
+function createWorkerFor(functionName, env, update) {
   const workQueue = [];
   const replyQueue = [];
 
@@ -28,6 +30,12 @@ function createWorkerFor(functionName, env) {
     work,
   };
 
+  const w = watch(functionName, () => {
+    update.status(`function ${functionName} changed`);
+    w.close();
+    fn.worker.terminate();
+  });
+
   fn.worker.on('message', (message) => {
     if (message === 'ready') {
       assert(!fn.ready, 'worker is already ready');
@@ -35,26 +43,28 @@ function createWorkerFor(functionName, env) {
       maybeWork();
       return;
     }
-    assert(fn.working, 'worker should be working when getting a response message');
+    assert(
+      fn.working,
+      'worker should be working when getting a response message'
+    );
     replyWith(null, message);
   });
 
-  fn.worker.once('error', err => {
-    while(replyQueue.length > 0) {
+  fn.worker.once('error', (err) => {
+    while (replyQueue.length > 0) {
       replyWith(err);
     }
   });
 
   fn.worker.once('exit', () => {
-    console.log('worker exited', functionName);
+    update.status(`worker exited: ${functionName} `, functionName);
     workers.delete(functionName);
   });
-
 
   return fn;
 
   function maybeWork() {
-    if ((workQueue.length === 0) || fn.working) {
+    if (workQueue.length === 0 || fn.working) {
       return;
     }
     fn.working = true;
@@ -76,12 +86,12 @@ function createWorkerFor(functionName, env) {
   }
 }
 
-module.exports.workerFor = function workerFor(functionName, env) {
+module.exports.workerFor = function workerFor(functionName, env, update) {
   let fn = workers.get(functionName);
   if (!fn) {
-    fn = createWorkerFor(functionName, env);
+    fn = createWorkerFor(functionName, env, update);
     workers.set(functionName, fn);
   }
 
   return fn;
-}
+};
