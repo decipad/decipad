@@ -1,6 +1,9 @@
-require('isomorphic-fetch');
 const rimraf = require('rimraf');
 const path = require('path');
+require('isomorphic-fetch');
+const WebSocket = require('ws');
+
+global.WebSocket = WebSocket;
 
 process.chdir(__dirname);
 

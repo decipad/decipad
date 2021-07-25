@@ -3,7 +3,6 @@ const { setupFiles = [], ...baseConfig } = require('../../jest-base.config.js');
 const config = {
   ...baseConfig,
   displayName: 'backend',
-  testEnvironment: 'jsdom',
   setupFiles: [...setupFiles, './jest.setup.js'],
   testTimeout: 10000,
 };
