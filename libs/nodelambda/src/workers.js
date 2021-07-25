@@ -58,6 +58,10 @@ function createWorkerFor(functionName, env, update) {
 
   fn.worker.once('exit', () => {
     update.status(`worker exited: ${functionName} `, functionName);
+    const err = new Error('Worker exited prematurely');
+    while (replyQueue.length > 0) {
+      replyWith(err);
+    }
     workers.delete(functionName);
   });
 
