@@ -149,7 +149,7 @@
     ],
     "*.{js,jsx,ts,tsx}": [
       "eslint --cache --fix",
-      "jest --passWithNoTests --testTimeout=10000"
+      "jest --passWithNoTests"
     ]
   },
   "dependencies": {
