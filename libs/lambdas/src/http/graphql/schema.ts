@@ -1,4 +1,4 @@
-import { makeExecutableSchema } from 'apollo-server-lambda';
+import { makeExecutableSchema } from 'graphql-tools';
 import resolvers from './resolvers';
 import typeDefs from './typedefs';
 
