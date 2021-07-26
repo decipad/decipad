@@ -30,7 +30,8 @@
   },
   "projects": {
     "backend": {
-      "tags": []
+      "tags": [],
+      "implicitDependencies": ["nodelambda", "lambdas"]
     },
     "client": {
       "tags": [],
@@ -71,6 +72,9 @@
       "tags": []
     },
     "nodelambda": {
+      "tags": []
+    },
+    "lambdas": {
       "tags": []
     }
   }
