@@ -1,3 +1,4 @@
+import { TableRecordChanges, FileAttachmentRecord } from '../../types';
 import assert from 'assert';
 import handle from '../handle';
 import { remove } from '../../services/blobs/attachments';
@@ -7,16 +8,10 @@ export const handler = handle(attachmentsChangesHandler);
 async function attachmentsChangesHandler(
   event: TableRecordChanges<FileAttachmentRecord>
 ) {
-  const { table, action, recordBeforeDelete } = event;
-
+  const { table } = event;
   assert.equal(table, 'fileattachments');
-  if (action !== 'delete') {
-    return;
-  }
 
-  if (!recordBeforeDelete) {
-    return;
+  if (event.action === 'delete') {
+    await remove(event.recordBeforeDelete.filename);
   }
-
-  await remove(recordBeforeDelete.filename);
 }

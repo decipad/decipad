@@ -1,8 +1,8 @@
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import Automerge from 'automerge';
 import arc from '@architect/functions';
-import { authenticate } from '../../../services/auth';
 import tables from '../../../services/tables';
+import { authenticate } from '../../../services/authentication';
 import { isAuthorized } from '../../../services/authorization';
 import { decode } from '../../../common/resource';
 import { get, put } from '../../../services/blobs/pads';

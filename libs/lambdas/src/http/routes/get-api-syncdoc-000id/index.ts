@@ -1,6 +1,6 @@
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import { authenticate } from '../../../services/authentication';
-import { isAuthorized } from '../../../serices/authorization';
+import { isAuthorized } from '../../../services/authorization';
 import { get } from '../../../services/blobs/pads';
 import { decode } from '../../../common/resource';
 import handle from '../../handle';

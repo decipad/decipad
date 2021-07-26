@@ -1,7 +1,7 @@
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import arc from '@architect/functions';
 import Automerge from 'automerge';
-import tables from '../../../common/tables';
+import tables from '../../../services/tables';
 import { authenticate } from '../../../services/authentication';
 import { isAuthorized } from '../../../services/authorization';
 import { get, put } from '../../../services/blobs/pads';
@@ -10,7 +10,7 @@ import handle from '../../handle';
 
 export const handler = handle(async (event: APIGatewayProxyEvent) => {
   const id = decode(event.pathParameters?.id);
-  const { user } = await auth(event);
+  const { user } = await authenticate(event);
 
   if (!user || !(await isAuthorized(id, user, 'WRITE'))) {
     return {

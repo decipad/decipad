@@ -1,3 +1,7 @@
+import {
+  TableRecordChanges,
+  UserKeyRecord,
+} from '../../types';
 import arc from '@architect/functions';
 import assert from 'assert';
 import { nanoid } from 'nanoid';
@@ -10,15 +14,15 @@ export const handler = handle(userKeyChangesHandler);
 const { userKeyValidationExpirationSeconds } = authConfig();
 const { urlBase } = appConfig();
 
-async function userKeyChangesHandler(event: TableRecordChanges<UserKey>) {
-  const { table, action, args } = event;
+async function userKeyChangesHandler(event: TableRecordChanges<UserKeyRecord>) {
+  const { table } = event;
 
   assert.equal(table, 'userkeys');
-  if (action === 'delete') {
+  if (event.action !== 'put') {
     return;
   }
 
-  assert.equal(action, 'put');
+  const args = event.args;
 
   if (!args.id.startsWith('email:')) {
     return;
@@ -29,9 +33,7 @@ async function userKeyChangesHandler(event: TableRecordChanges<UserKey>) {
   }
 
   const data = await arc.tables();
-
   const user = await data.users.get({ id: args.user_id });
-
   if (!user) {
     return;
   }

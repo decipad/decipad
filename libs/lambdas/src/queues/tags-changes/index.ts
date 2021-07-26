@@ -1,21 +1,29 @@
+import {
+  TagRecord,
+  TableRecordChanges,
+  TableRecordIdentifier,
+  Resource,
+} from '../../types';
 import assert from 'assert';
 import tables from '../../services/tables';
 import allPages from '../../services/tables/all-pages';
 import parseResourceUri from '../../common/resource/parse-uri';
 import handle from '../handle';
 
+interface ResourceWithTag extends Resource {
+  tag: string;
+};
+
 export const handler = handle(tagsChangesHandler);
 
 async function tagsChangesHandler(event: TableRecordChanges<TagRecord>) {
-  const { table, action, args } = event;
-
+  const { table } = event;
   assert.equal(table, 'tags');
 
-  if (action === 'put') {
-    await handleTagCreate(args);
-  }
-  if (action === 'delete') {
-    await handleTagDelete(args);
+  if (event.action === 'put') {
+    await handleTagCreate(event.args);
+  } else if (event.action === 'delete') {
+    await handleTagDelete(event.args);
   }
 }
 
@@ -85,7 +93,7 @@ async function handleTagDelete({ id }: TableRecordIdentifier) {
   }
 }
 
-function parseTagId(id: string): Resource & { tag: string } {
+function parseTagId(id: string): ResourceWithTag {
   const parts = id.split('/');
   let resource: string | undefined = undefined;
   const idParts = [];

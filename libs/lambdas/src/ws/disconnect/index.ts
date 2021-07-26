@@ -1,3 +1,4 @@
+import { WSRequest } from '../../types';
 import { HttpResponse } from '@architect/functions';
 import tables from '../../services/tables';
 import { wrapHandler } from '../../services/monitor';

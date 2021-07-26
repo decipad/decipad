@@ -1,12 +1,13 @@
+import { WSRequest } from '../../types';
 import { HttpResponse } from '@architect/functions';
 import tables from '../../services/tables';
-import auth from '../../services/authentication';
+import { authenticate } from '../../services/authentication';
 import { wrapHandler } from '../../services/monitor';
 
 export const handler = wrapHandler(async function ws(
   event: WSRequest
 ): Promise<HttpResponse> {
-  const { user, token, gotFromSecProtocolHeader } = await auth(event);
+  const { user, token, gotFromSecProtocolHeader } = await authenticate(event);
   if (!user) {
     return {
       statusCode: 403,

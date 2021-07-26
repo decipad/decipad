@@ -1,3 +1,4 @@
+import { Changes, TableRecord } from '../../types';
 import arc from '@architect/functions';
 import tables from '../../services/tables';
 import handle from '../handle';
@@ -5,7 +6,7 @@ import handle from '../handle';
 type NotifySubscriptionsArgs = {
   userIds: string[],
   type: string,
-  changes: Changes<any>
+  changes: Changes<TableRecord>
 };
 
 const inTesting = !!process.env.JEST_WORKER_ID;
@@ -66,8 +67,8 @@ async function notifySubscriptions(args: NotifySubscriptionsArgs) {
 function applyFilter(changes: Changes<any>, filterObject: Record<string, any>): Changes<any> {
   const filter = passesFilter(filterObject);
   return {
-    added: changes.added.filter(filter),
-    updated: changes.updated.filter(filter),
+    added: changes.added?.filter(filter),
+    updated: changes.updated?.filter(filter),
     removed: changes.removed,
   };
 }
@@ -85,8 +86,8 @@ function passesFilter(filterObject: Record<string, any>) {
 
 function emptyChanges(changes: Changes<any>) {
   return (
-    changes.added.length === 0 &&
-    changes.updated.length === 0 &&
-    changes.removed.length === 0
+    (!changes.added || changes.added.length === 0) &&
+    (!changes.updated || changes.updated.length === 0) &&
+    (!changes.removed || changes.removed.length === 0)
   );
 }

@@ -1,7 +1,7 @@
 import { Handler } from 'aws-lambda';
 import { AWSLambda as SentryAWSLambda } from '@sentry/serverless';
 import { monitor as monitorConfig } from '../../config';
-import { version } from '../../../../package.json';
+import meta from '@decipad/meta';
 
 interface WrapOptions {
   rethrow: boolean;
@@ -16,7 +16,7 @@ if (sentryDSN) {
     dsn: sentryDSN,
     tracesSampleRate: 1.0,
     environment: process.env.NODE_ENV,
-    release: version,
+    release: meta().version,
   });
 }
 

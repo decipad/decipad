@@ -1,9 +1,16 @@
+import {
+  ID,
+  TableRecordChanges,
+  TableRecordIdentifier,
+  PermissionRecord,
+  DynamoDbQuery,
+} from '../../types';
 import assert from 'assert';
 import handle from '../handle';
 import { isAuthorized } from '../../services/authorization';
 import { notifyOne } from '../../services/pubsub';
-import tables from '../../common/tables';
-import allPages from '../../common/tables/all-pages';
+import tables from '../../services/tables';
+import allPages from '../../services/tables/all-pages';
 
 type ParsedPermission = {
   userId: ID;
@@ -17,12 +24,13 @@ export const handler = handle(permissionsChangesHandler);
 async function permissionsChangesHandler(
   event: TableRecordChanges<PermissionRecord>
 ) {
-  const { table, action, args } = event;
-
+  const { table } = event;
   assert.equal(table, 'permissions');
-  const parsedPermission = parsePermissionId(args.id);
+  const parsedPermission = parsePermissionId(event.args.id);
   const { userId, resourceType } = parsedPermission;
-  if (action === 'put') {
+
+  if (event.action === 'put') {
+    const args = event.args;
     if (
       (args.resource_type === 'workspaces' || resourceType === 'workspaces') &&
       (args.user_id !== 'null' || userId !== 'null')
@@ -51,7 +59,7 @@ async function permissionsChangesHandler(
     } else if (resourceType === 'workspaces' && userId !== 'null') {
       await handleDeleteWorkspaceWithUser(parsedPermission);
     }
-    await handleDelete(args);
+    await handleDelete(event.args);
   }
 }
 
@@ -207,9 +215,11 @@ async function handlePutWorkspaces(
 
   const data = await tables();
   const workspace = await data.workspaces.get({ id: resourceId });
-  await notifyOne(user, 'workspacesChanged', {
-    added: [workspace],
-  });
+  if (workspace) {
+    await notifyOne(user, 'workspacesChanged', {
+      added: [workspace],
+    });
+  }
 }
 
 async function handleDeleteWorkspaceWithUser(perm: ParsedPermission) {
@@ -227,6 +237,9 @@ async function handleDeleteWorkspaceWithUser(perm: ParsedPermission) {
 async function handlePutPadsWithUser(
   event: TableRecordChanges<PermissionRecord>
 ) {
+  if (event.action !== 'put') {
+    return;
+  }
   const { args: perm } = event;
   const resourceUri = `/${perm.resource_type}/${perm.resource_id}`;
   const user = { id: perm.user_id };

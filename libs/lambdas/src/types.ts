@@ -32,13 +32,6 @@ export type UserWithSecret = User & {
   accessToken?: string;
 };
 
-type UserKey = {
-  id: ID;
-  user_id: string;
-  validated_at?: number;
-  validation_msg_sent_at?: number;
-};
-
 type Role = {
   id: ID;
   name: string;
@@ -49,13 +42,6 @@ type Role = {
 export type RoleInput = {
   name: string;
   workspaceId: ID;
-};
-
-type RoleInvitation = {
-  id: ID;
-  role: Role;
-  user: User;
-  expires_at: Date;
 };
 
 export type Workspace = {
@@ -111,7 +97,7 @@ export type PermissionType = 'READ' | 'WRITE' | 'ADMIN';
 export type Changes<T extends TableRecord> = {
   added?: Array<T>;
   updated?: Array<T>;
-  removed?: string[];
+  removed?: Array<string | T>;
 };
 
 export type Resource = {
@@ -130,6 +116,13 @@ export type Attachment = {
   createdAt: number;
   fileSize: number;
 };
+
+export type Tag = {
+  tag: string;
+  workspaceId: ID;
+}
+
+export type VirtualRecord = Tag; // other virtual record types here
 
 /* Pagination */
 
@@ -155,20 +148,20 @@ export interface TableRecordBase extends TableRecordIdentifier {
   createdAt?: number;
 }
 
-type TableRecordDelete<T> = {
+type TableRecordDelete<T extends TableRecord> = {
   table: string;
   action: 'delete';
   args: TableRecordIdentifier;
   recordBeforeDelete: T;
 };
 
-type TableRecordPut<T> = {
+type TableRecordPut<T extends TableRecord> = {
   table: string;
-  action: 'put' | 'delete';
+  action: 'put';
   args: T;
 };
 
-export type TableRecordChanges<T> = TableRecordPut<T> | TableRecordDelete<T>;
+export type TableRecordChanges<T extends TableRecord> = TableRecordPut<T> | TableRecordDelete<T>;
 
 export interface UserRecord extends TableRecordBase {
   name: string;
@@ -178,10 +171,15 @@ export interface UserRecord extends TableRecordBase {
   secret: string;
 }
 
-interface UserKeyRecord extends TableRecordBase  {
+export interface UserKeyRecord extends TableRecordBase  {
   user_id: ID;
   validated_at?: number;
   validation_msg_sent_at?: number
+}
+
+interface UserKeyValidationRecord extends TableRecordBase {
+  userkey_id: ID;
+  expires_at: number;
 }
 
 export interface PermissionRecord extends TableRecordBase {
@@ -223,7 +221,7 @@ export interface WorkspaceRecord extends TableRecordBase {
   name: string;
 }
 
-interface TagRecord extends TableRecordBase {
+export interface TagRecord extends TableRecordBase {
   tag: string;
   resource_uri: string;
 }
@@ -235,7 +233,7 @@ export interface UserTaggedResourceRecord extends TableRecordBase {
   resource_uri: string;
 }
 
-interface UserTagRecord extends TableRecordBase {
+export interface UserTagRecord extends TableRecordBase {
   workspace_id: ID;
   user_id: ID;
   tag: string;
@@ -309,6 +307,17 @@ interface SubscriptionRecord extends TableRecordBase {
   filter?: string;
 }
 
+interface CollabRecord extends TableRecordBase {
+  user_id: ID;
+  room: string;
+  conn: string;
+}
+
+interface ConnectionRecord extends TableRecordBase {
+  user_id: ID;
+  gqlstate?: string;
+}
+
 export type SharedResource = {
   gqlType?: string;
   resource: string;
@@ -351,9 +360,12 @@ export interface DataTables extends EnhancedDataTables {
   usertags: DataTable<UserTagRecord>;
   verificationrequests: DataTable<VerificationRequestRecord>;
   subscriptions: DataTable<SubscriptionRecord>;
+  userkeyvalidations: DataTable<UserKeyValidationRecord>;
+  collabs: DataTable<CollabRecord>;
+  connections: DataTable<ConnectionRecord>
 }
 
-export type TableRecord =
+type ConcreteRecord =
   UserRecord
   | UserKeyRecord
   | PermissionRecord
@@ -369,6 +381,8 @@ export type TableRecord =
   | VerificationRequestRecord
   | SubscriptionRecord;
 
+export type TableRecord = VirtualRecord | ConcreteRecord;
+
 export interface DynamoDbQuery {
   IndexName: string;
   KeyConditionExpression: string;
@@ -381,7 +395,7 @@ export interface DynamoDbQuery {
 
 /* Lambda */
 
-type WSRequest = import('aws-lambda').APIGatewayProxyEventV2 & {
+export type WSRequest = import('aws-lambda').APIGatewayProxyEventV2 & {
   requestContext: {
     connectionId: string;
   };

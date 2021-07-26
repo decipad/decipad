@@ -1,3 +1,8 @@
+import {
+  TableRecordChanges,
+  TableRecordIdentifier,
+  Pad,
+} from '../../types';
 import assert from 'assert';
 import tables from '../../services/tables';
 import allPages from '../../services/tables/all-pages';

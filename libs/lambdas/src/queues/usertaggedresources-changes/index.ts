@@ -1,3 +1,10 @@
+import {
+  TableRecordChanges,
+  TableRecordIdentifier,
+  Tag,
+  UserTaggedResourceRecord,
+  UserTagRecord,
+} from '../../types';
 import assert from 'assert';
 import tables from '../../services/tables';
 import handle from '../handle';
@@ -8,13 +15,13 @@ export const handler = handle(userTaggedResourcesChangesHandler);
 async function userTaggedResourcesChangesHandler(
   event: TableRecordChanges<UserTaggedResourceRecord>
 ) {
-  const { table, action, args } = event;
+  const { table  } = event;
   assert.equal(table, 'usertaggedresources');
 
-  if (action === 'put') {
-    await handleUserTaggedResourceCreate(args);
-  } else if (action === 'delete') {
-    await handleUserTaggedResourceDelete(args);
+  if (event.action === 'put') {
+    await handleUserTaggedResourceCreate(event.args);
+  } else if (event.action === 'delete') {
+    await handleUserTaggedResourceDelete(event.args);
   }
 }
 
@@ -42,7 +49,7 @@ async function handleUserTaggedResourceCreate(
       id: userTaggedResource.user_id,
     };
 
-    await notifyOne(user, 'tagsChanged', {
+    await notifyOne<Tag>(user, 'tagsChanged', {
       added: [
         {
           tag: newUserTag.tag,
@@ -81,12 +88,12 @@ async function handleUserTaggedResourceDelete({ id }: TableRecordIdentifier) {
       id: userTag.user_id,
     };
 
-    await notifyOne(user, 'tagsChanged', {
+    await notifyOne<Tag>(user, 'tagsChanged', {
       removed: [
         {
           tag: userTag.tag,
           workspaceId: userTag.workspace_id,
-        },
+        } as Tag,
       ],
     });
   }

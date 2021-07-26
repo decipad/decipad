@@ -3,9 +3,10 @@
   "compilerOptions": {
     "lib": ["esnext", "dom"]
   },
-  "include": ["src", "../../package.json"],
+  "include": ["src"],
   "references": [
     { "path": "../../libs/interfaces" },
-    { "path": "../../libs/kafka-lite" }
+    { "path": "../../libs/emails" },
+    { "path": "../../libs/meta" }
   ]
 }

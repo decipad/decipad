@@ -1,3 +1,7 @@
+import {
+  WSRequest,
+  UserWithSecret,
+} from '../../types';
 import arc, { HttpResponse } from '@architect/functions';
 import { nanoid } from 'nanoid';
 import { makeServer } from 'graphql-ws';
@@ -80,9 +84,9 @@ async function handleGraphql(
             return;
           }
           if (m.type === 'connection_ack') {
-            if (connection.gqlstate !== 'acknowledged') {
-              connection.gqlstate = 'acknowledged';
-              await data.connections.put(connection);
+            if (connection!.gqlstate !== 'acknowledged') {
+              connection!.gqlstate = 'acknowledged';
+              await data.connections.put(connection!);
 
               await arc.ws.send({
                 id: connId,
@@ -117,9 +121,9 @@ async function handleGraphql(
           try {
             const m = JSON.parse(message);
             if (m.type !== 'connection_init') {
-              if (connection.gqlstate !== 'acknowledged') {
-                connection.gqlstate = 'acknowledged';
-                await data.connections.put(connection);
+              if (connection!.gqlstate !== 'acknowledged') {
+                connection!.gqlstate = 'acknowledged';
+                await data.connections.put(connection!);
               }
 
               // Sending connection init because already acknowledged.

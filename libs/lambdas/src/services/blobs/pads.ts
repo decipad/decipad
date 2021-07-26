@@ -1,3 +1,4 @@
+import { ID } from '../../types';
 import S3 from 'aws-sdk/clients/s3';
 import { s3 as s3Config } from '../../config';
 

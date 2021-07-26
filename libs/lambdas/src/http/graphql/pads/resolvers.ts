@@ -25,7 +25,8 @@ import {
 import by from '../utils/by';
 import paginate from '../utils/paginate';
 import { notifyAllWithAccessTo, subscribe } from '../../../services/pubsub';
-import { create as createPad2, duplicate } from '../../../services/pads';
+import { create as createPad2 } from '../../../services/pads';
+import { duplicate as duplicatePadContent } from '../../../services/blobs/pads';
 import { create as createUser } from '../../../services/users';
 import timestamp from '../../../common/timestamp';
 import { auth as authConfig, app as appConfig } from '../../../config';
@@ -114,7 +115,7 @@ const resolvers = {
         user
       );
 
-      await duplicate(clonedPad.id, id);
+      await duplicatePadContent(clonedPad.id, id);
 
       return clonedPad;
     },

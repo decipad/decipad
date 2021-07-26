@@ -76,6 +76,12 @@
     },
     "lambdas": {
       "tags": []
+    },
+    "emails": {
+      "tags": []
+    },
+    "meta": {
+      "tags": []
     }
   }
 }
