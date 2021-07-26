@@ -1,4 +1,5 @@
 import { createHash } from 'crypto';
+import { User, UserWithSecret } from '../../types';
 import tables from '../../services/tables';
 import timestamp from '../../common/timestamp';
 

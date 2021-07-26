@@ -22,7 +22,7 @@ export type UserInput = {
   providerId?: string;
 };
 
-type UserWithSecret = User & {
+export type UserWithSecret = User & {
   secret: string;
   accessToken?: string;
 };
@@ -291,6 +291,12 @@ interface FileAttachmentRecord extends FutureFileAttachmentRecord {
   filesize: number;
 }
 
+interface VerificationRequestRecord extends TableRecord {
+  identifier: string;
+  token: string;
+  expires: number;
+}
+
 type SharedResource = {
   gqlType?: string;
   resource: string;
@@ -331,6 +337,7 @@ export interface DataTables extends EnhancedDataTables {
   tags: DataTable<TagRecord>;
   usertaggedresources: DataTable<UserTaggedResourceRecord>;
   usertags: DataTable<UserTagRecord>;
+  verificationrequests: DataTable<VerificationRequestRecord>
 }
 
 export interface DynamoDbQuery {
