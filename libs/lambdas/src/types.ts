@@ -365,7 +365,7 @@ export interface DataTables extends EnhancedDataTables {
   connections: DataTable<ConnectionRecord>
 }
 
-type ConcreteRecord =
+export type ConcreteRecord =
   UserRecord
   | UserKeyRecord
   | PermissionRecord
@@ -382,6 +382,8 @@ type ConcreteRecord =
   | SubscriptionRecord;
 
 export type TableRecord = VirtualRecord | ConcreteRecord;
+
+export type ConcreteDataTable = DataTable<ConcreteRecord>;
 
 export interface DynamoDbQuery {
   IndexName: string;

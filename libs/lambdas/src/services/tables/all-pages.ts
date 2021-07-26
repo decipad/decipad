@@ -1,9 +1,9 @@
 import {
-  TableRecord,
+  ConcreteRecord,
   DataTable,
   DynamoDbQuery,
 } from '../../types';
-export default async function* allPages<T extends TableRecord, T2 = T>(
+export default async function* allPages<T extends ConcreteRecord, T2 = T>(
   table: DataTable<T>,
   query: DynamoDbQuery,
   map: (rec: T) => T2 | Promise<T2 | undefined> = identity

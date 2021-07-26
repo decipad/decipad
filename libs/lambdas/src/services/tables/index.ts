@@ -1,9 +1,10 @@
 import arc from '@architect/functions';
 import {
-  DataTable,
   DataTables,
   EnhancedDataTables,
-  TableRecord,
+  ConcreteRecord,
+  ConcreteDataTable,
+  DataTable,
   TableRecordIdentifier
 } from '../../types';
 import timestamp from '../../common/timestamp';
@@ -55,7 +56,7 @@ export default async function tables(): Promise<DataTables> {
 }
 
 function observe(tables: DataTables, tableName: keyof DataTables) {
-  const table = tables[tableName];
+  const table = tables[tableName] as ConcreteDataTable;
   if (!table) {
     throw new Error('No table named ' + tableName);
   }
@@ -69,7 +70,7 @@ function observe(tables: DataTables, tableName: keyof DataTables) {
   Object.assign(table, { put, delete: del });
 }
 
-function putReplacer<T extends TableRecord>(
+function putReplacer<T extends ConcreteRecord>(
   table: DataTable<T>,
   tableName: keyof DataTables,
   method: (doc: T) => Promise<void>
@@ -90,7 +91,7 @@ function putReplacer<T extends TableRecord>(
   };
 }
 
-function deleteReplacer<T extends TableRecord>(
+function deleteReplacer<T extends ConcreteRecord>(
   table: DataTable<T>,
   tableName: keyof DataTables,
   method: (id: TableRecordIdentifier) => Promise<void>
