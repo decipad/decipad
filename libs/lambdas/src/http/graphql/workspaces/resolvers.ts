@@ -1,3 +1,13 @@
+import {
+  ID,
+  GraphqlContext,
+  WorkspaceRecord,
+  WorkspaceInput,
+  Workspace,
+  PageInput,
+  PermissionRecord,
+  PadRecord,
+} from '../../../types';
 import assert from 'assert';
 import { UserInputError } from 'apollo-server-lambda';
 import tables from '../../../services/tables';
@@ -83,7 +93,7 @@ export default {
       const newWorkspace = { ...previousWorkspace, ...workspace };
       await data.workspaces.put(newWorkspace);
 
-      await notifyAllWithAccessTo(resource, 'workspacesChanged', {
+      await notifyAllWithAccessTo<WorkspaceRecord>(resource, 'workspacesChanged', {
         updated: [
           {
             id,

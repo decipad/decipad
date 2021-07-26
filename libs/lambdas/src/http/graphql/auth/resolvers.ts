@@ -1,3 +1,4 @@
+import { ID, GraphqlContext } from '../../../types';
 import assert from 'assert';
 import { UserInputError, ForbiddenError } from 'apollo-server-lambda';
 import NextAuthJWT, { JWTEncodeParams } from 'next-auth/jwt';
@@ -9,7 +10,7 @@ const inTesting = process.env.ARC_ENV === 'testing';
 
 export default {
   Mutation: {
-    async pretendUser(_: any, { userId }: { userId: string }, context: GraphqlContext) {
+    async pretendUser(_: any, { userId }: { userId: ID }, context: GraphqlContext) {
       if (!inTesting) {
         throw new ForbiddenError('Forbidden');
       }

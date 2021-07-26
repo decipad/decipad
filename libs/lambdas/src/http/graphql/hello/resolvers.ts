@@ -1,3 +1,6 @@
+import {
+  GraphqlContext,
+} from '../../../types';
 import { requireUser } from '../authorization';
 
 export default {

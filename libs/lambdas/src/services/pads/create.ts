@@ -1,3 +1,9 @@
+import {
+  ID,
+  PadInput,
+  TableRecordIdentifier,
+  PadRecord,
+} from '../../types';
 import { nanoid } from 'nanoid';
 import tables from '../tables';
 import { create as createResourcePermission } from '../permissions';

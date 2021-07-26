@@ -1,3 +1,5 @@
+import { Resource } from '../../types';
+
 export default function parseResourceUri(uri: string): Resource {
   const parts = uri.split('/');
   return {

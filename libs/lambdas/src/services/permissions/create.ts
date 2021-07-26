@@ -1,3 +1,6 @@
+import {
+  PermissionType,
+} from '../../types';
 import tables from '../tables';
 
 interface ResourceCreateArgs {

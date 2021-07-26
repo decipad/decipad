@@ -1,5 +1,9 @@
 import { createHash } from 'crypto';
-import { User, UserWithSecret } from '../../types';
+import {
+  User,
+  UserRecord,
+  VerificationRequestRecord,
+} from '../../types';
 import tables from '../../services/tables';
 import timestamp from '../../common/timestamp';
 
@@ -61,7 +65,7 @@ export default function createAdapter() {
       return user;
     }
 
-    async function updateUser(user: UserWithSecret) {
+    async function updateUser(user: UserRecord & { emailVerified?: Date}) {
       if (user.emailVerified) {
         const verifiedAt = new Date(user.emailVerified);
         const userkey = await data.userkeys.get({
@@ -76,7 +80,7 @@ export default function createAdapter() {
       }
 
       const previousUser = data.users.get({ id: user.id });
-      const newUser = Object.assign(previousUser, user);
+      const newUser = Object.assign(previousUser, user) as User;
       await data.users.put(user);
       return newUser;
     }
@@ -179,12 +183,10 @@ export default function createAdapter() {
       identifier: string,
       token: string,
       secret: string
-    ): Promise<VerificationRequest> {
+    ): Promise<VerificationRequestRecord | undefined> {
       const hashedToken = hashToken(token);
       const id = hashToken(`${identifier}:${hashedToken}:${secret}`);
-      const verificationRequest = await data.verificationrequests.get({ id });
-
-      return verificationRequest;
+      return await data.verificationrequests.get({ id });
     }
 
     async function deleteVerificationRequest(

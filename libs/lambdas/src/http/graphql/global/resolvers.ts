@@ -1,3 +1,8 @@
+import {
+  GraphqlContext,
+  PermissionRecord,
+  User,
+} from '../../../types';
 import tables from '../../../services/tables';
 
 export default {

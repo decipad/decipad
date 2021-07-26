@@ -1,6 +1,7 @@
+import { DynamoDbQuery } from '../../types';
 import tables from '../tables';
 
-export default async function removeAllPermissionsFor(resource: string): Promise<void> {
+export async function removeAllPermissionsFor(resource: string): Promise<void> {
   const data = await tables();
   let lastKey;
 

@@ -1,9 +1,13 @@
+import {
+  UserInput,
+  UserRecord,
+} from '../../types';
 import tables from '../tables';
 
 export async function maybeEnrich(
-  existingUser: UserWithSecret,
+  existingUser: UserRecord,
   newUserProps: Partial<UserInput>
-): Promise<UserWithSecret> {
+): Promise<UserRecord> {
   let update = false;
   const updateUser = { ...existingUser };
 

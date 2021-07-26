@@ -1,3 +1,5 @@
+import { GithubUser } from '../../../types';
+
 export default function GitHub(
   options: Record<string, any>
 ): Record<string, any> {
@@ -13,7 +15,7 @@ export default function GitHub(
     profile(profile: Record<string, string>): GithubUser {
       return {
         provider: 'github',
-        id: profile.id,
+        providerId: profile.id,
         name: profile.name || profile.login,
         email: profile.email,
         image: profile.avatar_url,

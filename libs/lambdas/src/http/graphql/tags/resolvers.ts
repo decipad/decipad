@@ -1,8 +1,16 @@
+import {
+  ID,
+  GraphqlContext,
+  PageInput,
+  UserTaggedResourceRecord,
+  PadRecord,
+  Pad,
+} from '../../../types';
 import assert from 'assert';
 import tables from '../../../services/tables';
 import { requireUser, check } from '../authorization';
 import paginate from '../utils/paginate';
-import { parseResourceUri } from '../../../common/resource/parse-uri';
+import parseResourceUri from '../../../common/resource/parse-uri';
 import allPages from '../../../services/tables/all-pages';
 import { subscribe } from '../../../services/pubsub';
 

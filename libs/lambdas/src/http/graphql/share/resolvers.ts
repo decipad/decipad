@@ -1,10 +1,25 @@
+import {
+  ID,
+  URI,
+  GraphqlContext,
+  SharedWithUserRecord,
+  PermissionRecord,
+  SharedResource,
+  SharedWith,
+  SharedWithRoleRecord,
+  Resource,
+  PageInput,
+  PagedResult,
+  PermissionType,
+} from '../../../types';
 import arc from '@architect/functions';
 import { nanoid } from 'nanoid';
 import tables from '../../../services/tables';
-import { requireUser, check } from '../authorization';
-import createResourcePermission from '../../../services/permissions/create';
+import { create as createResourcePermission } from '../../../services/permissions';
+import { create as createUser } from '../../../services/users';
 import paginate from '../utils/paginate';
 import timestamp from '../../../common/timestamp';
+import { requireUser, check } from '../authorization';
 import { auth as authConfig, app as appConfig } from '../../../config';
 
 const { urlBase } = appConfig();
@@ -198,20 +213,10 @@ const resolvers = {
         );
       }
 
-      const newUser = {
-        id: nanoid(),
-        name: '',
-        last_login: null,
-        email: email,
-        secret: nanoid(),
-      };
-      await data.users.put(newUser);
-
-      const newUserKey = {
-        id: emailKeyId,
-        user_id: newUser.id,
-      };
-      await data.userkeys.put(newUserKey);
+      const newUser = await createUser({
+        name: email,
+        email,
+      })
 
       const parsedResource = parseResource(resource);
       const newInvite = {

@@ -15,43 +15,47 @@ const hasSentry = !!sentryDSN;
 
 export default {
   requestDidStart() {
-    return {
+    return Promise.resolve({
       didEncounterErrors(rc) {
-        if (!hasSentry) {
-          return;
-        }
-        withScope((scope) => {
-          scope.clear();
-          scope.addEventProcessor((event) =>
-            Handlers.parseRequest(event, (rc.context as any).event)
-          );
-
-          const userId = (rc.context as any).user?.id;
-          if (userId) {
-            scope.setUser({
-              id: userId,
-            });
+        return new Promise((resolve) => {
+          if (!hasSentry) {
+            return resolve();
           }
+          withScope((scope) => {
+            scope.clear();
+            scope.addEventProcessor((event) =>
+              Handlers.parseRequest(event, (rc.context as any).event)
+            );
 
-          scope.setTags({
-            graphql: rc.operation?.operation || 'parse_err',
-            graphqlName:
-              (rc.operationName as any) || (rc.request.operationName as any),
-          });
-
-          rc.errors.forEach((error) => {
-            if (error.path || error.name !== 'GraphQLError') {
-              scope.setExtras({
-                path: error.path,
+            const userId = (rc.context as any).user?.id;
+            if (userId) {
+              scope.setUser({
+                id: userId,
               });
-              captureException(error, scope);
-            } else {
-              scope.setExtras({});
-              captureMessage(`GraphQLWrongQuery: ${error.message}`, scope);
             }
+
+            scope.setTags({
+              graphql: rc.operation?.operation || 'parse_err',
+              graphqlName:
+                (rc.operationName as any) || (rc.request.operationName as any),
+            });
+
+            rc.errors.forEach((error) => {
+              if (error.path || error.name !== 'GraphQLError') {
+                scope.setExtras({
+                  path: error.path,
+                });
+                captureException(error, scope);
+              } else {
+                scope.setExtras({});
+                captureMessage(`GraphQLWrongQuery: ${error.message}`, scope);
+              }
+            });
+
+            resolve();
           });
         });
       },
-    };
+    });
   },
 } as ApolloServerPlugin;

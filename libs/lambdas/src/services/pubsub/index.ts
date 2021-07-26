@@ -3,7 +3,8 @@ import {
   ID,
   URI,
   DynamoDbQuery,
-  TableRecordChanges,
+  Changes,
+  TableRecord,
   TableRecordIdentifier
 } from '../../types';
 import tables from '../tables';
@@ -16,7 +17,7 @@ type SubscribeArguments = {
   filter?: string
 };
 
-async function subscribe({subscriptionId, connectionId, user, type, filter }: SubscribeArguments): Promise<AsyncIterable<TableRecordChanges<any>>> {
+async function subscribe<T extends TableRecord>({subscriptionId, connectionId, user, type, filter }: SubscribeArguments): Promise<AsyncIterable<Changes<T>>> {
   const data = await tables();
   const newSubscription = {
     id: subscriptionId,
@@ -32,11 +33,11 @@ async function subscribe({subscriptionId, connectionId, user, type, filter }: Su
   return fakeAsyncIterable();
 }
 
-async function notifyOne(user: TableRecordIdentifier, type: string, changes: TableRecordChanges<any>) {
+async function notifyOne<T extends TableRecord>(user: TableRecordIdentifier, type: string, changes: Changes<T>) {
   await notifyMany([user.id], type, changes);
 }
 
-async function notifyMany(userIds: ID[], type: string, changes: TableRecordChanges<any>) {
+async function notifyMany<T extends TableRecord>(userIds: ID[], type: string, changes: Changes<T>) {
   changes = canonifyChanges(changes);
   await arc.queues.publish({
     name: `notify-subscriptions`,
@@ -48,8 +49,8 @@ async function notifyMany(userIds: ID[], type: string, changes: TableRecordChang
   });
 }
 
-async function notifyAllWithAccessTo(resource: URI, type: string, changes: TableRecordChanges<any>) {
-  changes = canonifyChanges(changes);
+async function notifyAllWithAccessTo<T extends TableRecord>(resource: URI, type: string, _changes: Changes<T>) {
+  const changes = canonifyChanges(_changes);
   const data = await tables();
 
   let lastKey;
@@ -77,7 +78,7 @@ async function notifyAllWithAccessTo(resource: URI, type: string, changes: Table
   } while (lastKey);
 }
 
-function fakeAsyncIterable(): AsyncIterable<TableRecordChanges<any>> {
+function fakeAsyncIterable<T extends TableRecord>(): AsyncIterable<Changes<T>> {
   return {
     [Symbol.asyncIterator]() {
       return {
@@ -91,7 +92,7 @@ function fakeAsyncIterable(): AsyncIterable<TableRecordChanges<any>> {
   };
 }
 
-function canonifyChanges(changes: TableRecordChanges<T>): TableRecordChanges<T> {
+function canonifyChanges<T extends TableRecord>(changes: Changes<T>): Changes<T> {
   if (!changes.added) {
     changes.added = [];
   }

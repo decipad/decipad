@@ -1,4 +1,9 @@
 import { nanoid } from 'nanoid';
+import {
+  WorkspaceInput,
+  TableRecordIdentifier,
+  WorkspaceRecord,
+} from '../../types';
 import tables from '../tables';
 import { create as createResourcePermission } from '../permissions/create';
 

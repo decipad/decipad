@@ -1,4 +1,12 @@
-export default async function paginate<T1, T2>(
+import {
+  DataTable,
+  DynamoDbQuery,
+  PageInput,
+  PagedResult,
+   TableRecord,
+} from '../../../types';
+
+export default async function paginate<T1 extends TableRecord, T2>(
   table: DataTable<T1>,
   query: DynamoDbQuery,
   page: PageInput,

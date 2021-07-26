@@ -1,3 +1,10 @@
+import {
+  User,
+  UserInput,
+  UserWithSecret,
+  GithubUser,
+} from '../../types';
+
 import { HttpHandler } from '@architect/functions';
 import NextAuth, { TokenSet } from 'next-auth';
 import tables from '../../services/tables';
@@ -77,9 +84,9 @@ export default function createAuthHandler(): HttpHandler {
   return adaptReqRes(NextAuth(options));
 }
 
-async function signInGithub(user: UserWithSecret, account: any, metadata: any) {
+async function signInGithub(user: UserWithSecret, _account: any, metadata: GithubUser) {
   const githubUser = {
-    id: metadata.id,
+    id: metadata.providerId,
     login: metadata.login,
     name: metadata.name,
     image: metadata.avatar_url,
@@ -88,7 +95,7 @@ async function signInGithub(user: UserWithSecret, account: any, metadata: any) {
 
   let existingUser;
   const data = await tables();
-  const userKeyId = `${account.provider}:${githubUser.id}`;
+  const userKeyId = `github:${githubUser.id}`;
   const userKey = await data.userkeys.get({ id: userKeyId });
 
   if (userKey) {
@@ -96,10 +103,10 @@ async function signInGithub(user: UserWithSecret, account: any, metadata: any) {
   }
 
   const userInput = {
-    name: githubUser.name || githubUser.login,
+    name: (githubUser.name || githubUser.login)!,
     image: githubUser.image,
     email: githubUser.email,
-    provider: account.provider,
+    provider: 'github',
     providerId: githubUser.id,
   };
 

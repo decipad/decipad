@@ -1,3 +1,17 @@
+import {
+  ID,
+  GraphqlContext,
+  PageInput,
+  PermissionRecord,
+  PadInput,
+  Pad,
+  PadRecord,
+  PermissionType,
+  PadAccessRecord,
+  WorkspaceRecord,
+  RoleRecord,
+  User,
+} from '../../../types';
 import assert from 'assert';
 import arc from '@architect/functions';
 import { nanoid } from 'nanoid';
@@ -11,9 +25,9 @@ import {
 import by from '../utils/by';
 import paginate from '../utils/paginate';
 import { notifyAllWithAccessTo, subscribe } from '../../../services/pubsub';
-import createPad2 from '../../pads/create';
+import { create as createPad2, duplicate } from '../../../services/pads';
+import { create as createUser } from '../../../services/users';
 import timestamp from '../../../common/timestamp';
-import { duplicate } from '../../../services/pads';
 import { auth as authConfig, app as appConfig } from '../../../config';
 
 const { urlBase } = appConfig();
@@ -276,20 +290,10 @@ const resolvers = {
         );
       }
 
-      const newUser = {
-        id: nanoid(),
-        name: '',
-        last_login: null,
+      const newUser = await createUser({
+        name: email,
         email: email,
-        secret: nanoid(),
-      };
-      await data.users.put(newUser);
-
-      const newUserKey = {
-        id: emailKeyId,
-        user_id: newUser.id,
-      };
-      await data.userkeys.put(newUserKey);
+      });
 
       const newInvite = {
         id: nanoid(),

@@ -1,3 +1,9 @@
+import {
+  TableRecordIdentifier,
+  PermissionType,
+  PermissionRecord,
+} from '../../types';
+
 import tables from '../tables';
 
 export async function isAuthorized(resource: string, user: TableRecordIdentifier, permissionType: PermissionType = 'READ'): Promise<boolean> {

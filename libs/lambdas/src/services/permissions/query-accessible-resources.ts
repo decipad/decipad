@@ -1,3 +1,8 @@
+import {
+  Resource,
+  DynamoDbQuery,
+  PermissionRecord,
+} from '../../types';
 import uniqBy from 'lodash.uniqby';
 import tables from '../tables';
 

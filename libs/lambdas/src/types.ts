@@ -10,16 +10,21 @@ export type User = {
   name: string;
   email?: string;
   image?: string;
-  emailVerified?: number | Date;
   createdAt?: number | Date;
 };
 
-export type UserInput = {
+export interface UserInput {
   name: string;
-  email: string;
+  email?: string;
   image?: string;
   provider?: string;
   providerId?: string;
+};
+
+export interface GithubUser extends UserInput {
+  provider: 'github';
+  login?: string;
+  avatar_url?: string;
 };
 
 export type UserWithSecret = User & {
@@ -53,13 +58,13 @@ type RoleInvitation = {
   expires_at: Date;
 };
 
-type Workspace = {
+export type Workspace = {
   id: ID;
   name: string;
   roles: Role[];
 };
 
-type WorkspaceInput = {
+export type WorkspaceInput = {
   name: string;
 };
 
@@ -80,7 +85,7 @@ type PadAccess = {
   users: UserAccess[];
 };
 
-type Pad = {
+export type Pad = {
   id: ID;
   name: string;
   access?: PadAccess;
@@ -89,11 +94,11 @@ type Pad = {
   attachments?: Attachment[];
 };
 
-type PadInput = {
+export type PadInput = {
   name: string;
 };
 
-type VerificationRequest = {
+export type VerificationRequest = {
   id: ID;
   identifier: string;
   token: string;
@@ -103,18 +108,18 @@ type VerificationRequest = {
 
 export type PermissionType = 'READ' | 'WRITE' | 'ADMIN';
 
-type Changes<T> = {
-  added: Array<T>;
-  updated: Array<T>;
-  removed: string[];
+export type Changes<T extends TableRecord> = {
+  added?: Array<T>;
+  updated?: Array<T>;
+  removed?: string[];
 };
 
-type Resource = {
+export type Resource = {
   type: string;
   id: string;
 };
 
-type Attachment = {
+export type Attachment = {
   id: ID;
   fileName: string;
   fileType: string;
@@ -128,12 +133,12 @@ type Attachment = {
 
 /* Pagination */
 
-type PageInput = {
+export type PageInput = {
   cursor?: string;
   maxItems: number;
 };
 
-type PagedResult<T> = {
+export type PagedResult<T> = {
   items: Array<T>;
   count: number;
   hasNextPage: boolean;
@@ -146,7 +151,7 @@ export interface TableRecordIdentifier {
   id: ID;
 }
 
-export interface TableRecord extends TableRecordIdentifier {
+export interface TableRecordBase extends TableRecordIdentifier {
   createdAt?: number;
 }
 
@@ -165,7 +170,7 @@ type TableRecordPut<T> = {
 
 export type TableRecordChanges<T> = TableRecordPut<T> | TableRecordDelete<T>;
 
-interface UserRecord extends TableRecord {
+export interface UserRecord extends TableRecordBase {
   name: string;
   last_login?: number;
   image?: string;
@@ -173,13 +178,13 @@ interface UserRecord extends TableRecord {
   secret: string;
 }
 
-interface UserKeyRecord extends TableRecord  {
+interface UserKeyRecord extends TableRecordBase  {
   user_id: ID;
   validated_at?: number;
   validation_msg_sent_at?: number
 }
 
-export interface PermissionRecord extends TableRecord {
+export interface PermissionRecord extends TableRecordBase {
   resource_type: string;
   resource_uri: URI;
   resource_id: ID;
@@ -204,67 +209,67 @@ type RoleAccessRecord = {
   canComment: boolean;
 };
 
-type PadAccessRecord = {
+export type PadAccessRecord = {
   roles: RoleAccessRecord[];
   users: UserAccessRecord[];
 };
 
-interface PadRecord extends TableRecord {
+export interface PadRecord extends TableRecordBase {
   name: string;
   workspace_id: ID;
 }
 
-interface WorkspaceRecord extends TableRecord {
+export interface WorkspaceRecord extends TableRecordBase {
   name: string;
 }
 
-interface TagRecord extends TableRecordIdentifier {
+interface TagRecord extends TableRecordBase {
   tag: string;
   resource_uri: string;
 }
 
-interface UserTaggedResourceRecord extends TableRecordIdentifier {
+export interface UserTaggedResourceRecord extends TableRecordBase {
   user_id: ID;
   tag: string;
   workspace_id: ID;
   resource_uri: string;
 }
 
-interface UserTagRecord extends TableRecordIdentifier {
+interface UserTagRecord extends TableRecordBase {
   workspace_id: ID;
   user_id: ID;
   tag: string;
 }
 
-export interface RoleRecord extends TableRecord {
+export interface RoleRecord extends TableRecordBase {
   name: string;
   workspace_id: ID;
   system?: boolean;
 }
 
-type SharedWithUserRecord = {
+export type SharedWithUserRecord = {
   user_id: ID;
   permissionType: PermissionType;
   canComment: boolean;
 };
 
-type SharedWithRoleRecord = {
+export type SharedWithRoleRecord = {
   role_id: ID;
   permissionType: PermissionType;
   canComment: boolean;
 };
 
-type SharedWith = {
+export type SharedWith = {
   users: SharedWithUserRecord[];
   roles: SharedWithRoleRecord[];
   pendingInvitations: ShareInvitation[];
 };
 
-interface ShareInvitation extends TableRecord {
+interface ShareInvitation extends TableRecordBase {
   email: string;
 }
 
-interface InviteRecord extends TableRecord {
+interface InviteRecord extends TableRecordBase {
   permission_id: ID;
   resource_type: string;
   resource_id: string;
@@ -279,7 +284,7 @@ interface InviteRecord extends TableRecord {
   expires_at: number;
 }
 
-interface FutureFileAttachmentRecord extends TableRecord {
+interface FutureFileAttachmentRecord extends TableRecordBase {
   user_id: ID;
   resource_uri: string;
   user_filename: string;
@@ -287,24 +292,31 @@ interface FutureFileAttachmentRecord extends TableRecord {
   filetype: string;
 }
 
-interface FileAttachmentRecord extends FutureFileAttachmentRecord {
+export interface FileAttachmentRecord extends FutureFileAttachmentRecord {
   filesize: number;
 }
 
-interface VerificationRequestRecord extends TableRecord {
+export interface VerificationRequestRecord extends TableRecordBase {
   identifier: string;
   token: string;
   expires: number;
 }
 
-type SharedResource = {
+interface SubscriptionRecord extends TableRecordBase {
+  connection_id: string;
+  user_id: ID;
+  gqltype: string;
+  filter?: string;
+}
+
+export type SharedResource = {
   gqlType?: string;
   resource: string;
   permission: PermissionType;
   canComment: boolean;
 };
 
-export interface DataTable<T extends TableRecordIdentifier> {
+export interface DataTable<T extends TableRecordBase> {
   delete(key: TableRecordIdentifier): Promise<void>;
   get(key: TableRecordIdentifier): Promise<T | undefined>;
   create(doc: T): Promise<void>;
@@ -317,7 +329,7 @@ export interface DataTable<T extends TableRecordIdentifier> {
   __deci_observed__?: boolean;
 }
 
-interface EnhancedDataTable<T extends TableRecordIdentifier> extends DataTable<T> {
+interface EnhancedDataTable<T extends TableRecordBase> extends DataTable<T> {
   create(doc: T): Promise<void>;
 }
 
@@ -337,8 +349,25 @@ export interface DataTables extends EnhancedDataTables {
   tags: DataTable<TagRecord>;
   usertaggedresources: DataTable<UserTaggedResourceRecord>;
   usertags: DataTable<UserTagRecord>;
-  verificationrequests: DataTable<VerificationRequestRecord>
+  verificationrequests: DataTable<VerificationRequestRecord>;
+  subscriptions: DataTable<SubscriptionRecord>;
 }
+
+export type TableRecord =
+  UserRecord
+  | UserKeyRecord
+  | PermissionRecord
+  | WorkspaceRecord
+  | PadRecord
+  | RoleRecord
+  | InviteRecord
+  | FutureFileAttachmentRecord
+  | FutureFileAttachmentRecord
+  | TagRecord
+  | UserTaggedResourceRecord
+  | UserTagRecord
+  | VerificationRequestRecord
+  | SubscriptionRecord;
 
 export interface DynamoDbQuery {
   IndexName: string;
@@ -369,7 +398,7 @@ export type GraphqlContext = {
 
 /* Attachments */
 
-interface CreateAttachmentFormResult {
+export interface CreateAttachmentFormResult {
   url: URI;
   fileName: string;
   fileType: string;

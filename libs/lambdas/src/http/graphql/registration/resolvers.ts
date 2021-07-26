@@ -1,3 +1,4 @@
+import { User } from '../../../types';
 import { nanoid } from 'nanoid';
 import { UserInputError } from 'apollo-server-lambda';
 import tables from '../../../services/tables';

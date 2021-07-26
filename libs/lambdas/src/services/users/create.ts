@@ -1,17 +1,13 @@
+import {
+  UserInput,
+  User,
+  UserWithSecret,
+} from '../../types';
 import { nanoid } from 'nanoid';
-import { ID } from '../../types';
 import tables from '../tables';
 import { create as createWorkspace } from '../workspaces/create';
 import { create as createPad } from '../pads/create';
 import timestamp from '../../common/timestamp';
-
-type UserInput = {
-  name: string;
-  image?: string;
-  email?: string;
-  provider: string;
-  providerId?: ID;
-};
 
 export async function create(
   user: UserInput

@@ -6,7 +6,7 @@ import {
 } from 'aws-lambda';
 import { HttpHandler } from '@architect/functions';
 import createServer from './server';
-import { wrapHandler } from '../../serviecs/monitor';
+import { wrapHandler } from '../../services/monitor';
 
 type AdditionalContext = {
   additionalHeaders?: Map<string, string>;

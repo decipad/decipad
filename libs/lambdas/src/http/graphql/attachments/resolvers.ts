@@ -1,3 +1,10 @@
+import {
+  GraphqlContext,
+  Pad,
+  User,
+  Attachment,
+  FileAttachmentRecord,
+} from '../../../types';
 import { nanoid } from 'nanoid';
 import { UserInputError, ForbiddenError } from 'apollo-server-lambda';
 import { equal as expectEqual } from 'assert';
@@ -6,10 +13,10 @@ import {
   getCreateAttachmentForm as getForm,
   getSize,
   getURL,
-} from '../../s3/attachments';
-import tables from '../../tables';
-import allPages from '../../tables/all-pages';
-import parseResourceUri from '../../utils/parse-resource-uri';
+} from '../../../services/blobs/attachments';
+import tables from '../../../services/tables';
+import allPages from '../../../services/tables/all-pages';
+import parseResourceUri from '../../../common/resource/parse-uri';
 
 export interface ICreateAttachmentFormParams {
   padId: string;

@@ -30,7 +30,7 @@ const purposes: Record<string, Partial<JWTEncodeParams>> = {
 };
 
 export const handler = handle(async (event: APIGatewayProxyEvent): Promise<HttpResponse | string> => {
-  const { user, secret } = await auth(event);
+  const { user, secret } = await authenticate(event);
 
   if (user && event.queryStringParameters?.for) {
     const purposeName = event.queryStringParameters.for;
