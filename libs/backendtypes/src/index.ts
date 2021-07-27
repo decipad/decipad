@@ -19,13 +19,14 @@ export interface UserInput {
   image?: string;
   provider?: string;
   providerId?: string;
-};
+}
 
 export interface GithubUser extends UserInput {
   provider: 'github';
+  id: number | string;
   login?: string;
   avatar_url?: string;
-};
+}
 
 export type UserWithSecret = User & {
   secret: string;
@@ -49,7 +50,7 @@ export type RoleInvitation = {
   role: Role;
   user: User;
   expires_at: Date | number;
-}
+};
 
 export type Workspace = {
   id: ID;
@@ -127,7 +128,7 @@ export type Attachment = {
 export type Tag = {
   tag: string;
   workspaceId: ID;
-}
+};
 
 export type VirtualRecord = Tag; // other virtual record types here
 
@@ -168,7 +169,9 @@ type TableRecordPut<T extends TableRecord> = {
   args: T;
 };
 
-export type TableRecordChanges<T extends TableRecord> = TableRecordPut<T> | TableRecordDelete<T>;
+export type TableRecordChanges<T extends TableRecord> =
+  | TableRecordPut<T>
+  | TableRecordDelete<T>;
 
 export interface UserRecord extends TableRecordBase {
   name: string;
@@ -178,10 +181,10 @@ export interface UserRecord extends TableRecordBase {
   secret: string;
 }
 
-export interface UserKeyRecord extends TableRecordBase  {
+export interface UserKeyRecord extends TableRecordBase {
   user_id: ID;
   validated_at?: number;
-  validation_msg_sent_at?: number
+  validation_msg_sent_at?: number;
 }
 
 interface UserKeyValidationRecord extends TableRecordBase {
@@ -369,11 +372,11 @@ export interface DataTables extends EnhancedDataTables {
   subscriptions: DataTable<SubscriptionRecord>;
   userkeyvalidations: DataTable<UserKeyValidationRecord>;
   collabs: DataTable<CollabRecord>;
-  connections: DataTable<ConnectionRecord>
+  connections: DataTable<ConnectionRecord>;
 }
 
 export type ConcreteRecord =
-  UserRecord
+  | UserRecord
   | UserKeyRecord
   | PermissionRecord
   | WorkspaceRecord

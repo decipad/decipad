@@ -37,8 +37,8 @@ export default function createAdapter() {
       return await createUser2(profile as UserInput);
     }
 
-    function getUser(id: string): Promise<User | undefined> {
-      return data.users.get({ id });
+    async function getUser(id: string): Promise<User | undefined> {
+      return await data.users.get({ id });
     }
 
     async function getUserByEmail(email: string): Promise<User | undefined> {
@@ -66,7 +66,7 @@ export default function createAdapter() {
       return user;
     }
 
-    async function updateUser(user: UserRecord & { emailVerified?: Date}) {
+    async function updateUser(user: UserRecord & { emailVerified?: Date }) {
       if (user.emailVerified) {
         const verifiedAt = new Date(user.emailVerified);
         const userkey = await data.userkeys.get({
@@ -100,7 +100,16 @@ export default function createAdapter() {
       accessTokenExpires: Date
     ) {
       // already linked, you don't have to do a thing
-      console.log('linkAccount', { userId, providerId, providerType, providerAccountId, refreshToken, accessToken, accessTokenExpires });
+      console.log('linkAccount', {
+        userId,
+        providerId,
+        providerType,
+        providerAccountId,
+        refreshToken,
+        accessToken,
+        accessTokenExpires,
+      });
+      return Promise.resolve(true);
     }
 
     async function unlinkAccount(
@@ -126,8 +135,8 @@ export default function createAdapter() {
       return null;
     }
 
-    async function getSession(sessionToken: string) {
-      console.log('getSession', sessionToken);
+    async function getSession(_sessionToken: string) {
+      // console.log('getSession', sessionToken);
       return null;
     }
 

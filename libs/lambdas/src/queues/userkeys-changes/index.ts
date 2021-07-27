@@ -1,10 +1,7 @@
 import assert from 'assert';
 import { nanoid } from 'nanoid';
 import arc from '@architect/functions';
-import {
-  TableRecordChanges,
-  UserKeyRecord,
-} from '@decipad/backendtypes';
+import { TableRecordChanges, UserKeyRecord } from '@decipad/backendtypes';
 import { auth as authConfig, app as appConfig } from '@decipad/config';
 import timestamp from '../../common/timestamp';
 import handle from '../handle';

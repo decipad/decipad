@@ -84,9 +84,13 @@ export default function createAuthHandler(): HttpHandler {
   return adaptReqRes(NextAuth(options));
 }
 
-async function signInGithub(user: UserWithSecret, account: any, metadata: GithubUser) {
+async function signInGithub(
+  user: UserWithSecret & { provider?: string; providerId?: string },
+  account: any,
+  metadata: GithubUser
+) {
   const githubUser = {
-    id: metadata.providerId,
+    id: metadata.id,
     login: metadata.login,
     name: metadata.name,
     image: metadata.avatar_url,
@@ -107,7 +111,7 @@ async function signInGithub(user: UserWithSecret, account: any, metadata: Github
     image: githubUser.image,
     email: githubUser.email,
     provider: 'github',
-    providerId: githubUser.id,
+    providerId: '' + githubUser.id,
   };
 
   if (existingUser) {
@@ -120,9 +124,12 @@ async function signInGithub(user: UserWithSecret, account: any, metadata: Github
     existingUser = await createUser(userInput);
   }
 
+  // let's make next-auth happy:
   user.accessToken = existingUser.secret;
+  user.provider = 'github';
+  user.providerId = '' + githubUser.id;
 
-  account.id = existingUser.id;
+  account.id = githubUser.id;
 
   return true;
 }

@@ -15,10 +15,10 @@ export default function GitHub(
     profile(profile: Record<string, string>): GithubUser {
       return {
         provider: 'github',
-        providerId: profile.id,
+        id: profile.id,
         name: profile.name || profile.login,
         email: profile.email,
-        image: profile.avatar_url,
+        avatar_url: profile.avatar_url,
       };
     },
     ...options,
