@@ -14,11 +14,11 @@ We use [Architect](https://arc.codes) to develop the backend. It allows us to ru
 
 But Architect is Javascript and we like TypeScript.
 
-So we do our Typescript development inside the `lib` folder, which we compile and bundle into the `src` folder, where Architect can use it.
+So we do our Typescript development inside the `/libs/*` folders (mainly the `services`, `lambdas` and `graphql` libs), which we compile and bundle into the `apps/backend/src` folder, where Architect can use it.
 
 We don't rely in Architect's bundler (which zips each lambda an it's dependencies into an archive and deploys it). Instead, we bundle ech lambda's typescript source and bundle it using [esbuild](https://esbuild.github.io).
 
-So, to change, remove or add a lambda or some of the functions, you should bundle it using, from the root folder:
+To change, remove or add a lambda or some of the functions, you should bundle it using, from the root folder:
 
 ```bash
 $ npm run build:backend
@@ -49,43 +49,6 @@ $ nx serve client
 ```
 
 Now you can use the GraphQL playground by accessing [http://localhost:4200/graphql](http://localhost:4200/graphql).
-
-
-## Code structure
-
-The backend code structure is roughly the following:
-
-- **lib**
-  - **architect**
-    - **http**: HTTP endpoint lambdas (auth, sync, validation, invites, graphql entry points)
-    - **queues**: - Queue lambdas that perform async work
-    - **ws**: Websocket lambdas (connect, disconnect, message)
-  - **auth-flow**: authentication adaptation of next-auth, jwts, validation, ...
-  - **email-templates**: only text for now
-  - **graphql**: graphql, separated by realm
-    - **pagination**: pagination helpers
-    - **modules.ts**: puts together all graphql realms
-    - Each ream has:
-      - typedefs.ts : graphql typedefs
-      - resolvers.ts: the respective resolvers
-  - **pads**: some shared business logic for handling pads
-  - **pubsub**: subscription and notification mechanisms. Used mainly for handling graphql subscriptions.
-  - **queues**: shared code for queue handlers
-  - **resource**: resource url encoding and decoding
-  - **resource-permissions**: resource-based permission mechanisms
-  - **s3**: we keep pad attachments and pad contents in S3
-  - **services**: external services. Only send email for now.
-  - **tables**: shared library for database-related stuff.
-  - **users**: some user management business logic.
-  - **workspaces**: some workspace shared business logic
-  - **auth.ts**: shared authentication mechanisms
-  - **authorization.ts**: shared authoritzation mechanisms
-  - **config.ts**: concentrates backend config, roughly divided by realm.
-  - **monitor.ts**: error reporting and tracing.
-- **src**: generated src files (compiled from Typescript in `lib`) for architect.
-- **tests**: back-end integration tests
-- **types**: some typescript types for: Graphql, Database and Lambdas
-- **app.arc**: infrastructure configuration
 
 
 ## File attachments
