@@ -7,7 +7,6 @@ import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { DropFile } from './components/DropFile';
 import { FormattingToolbar } from './components/FormattingToolbar';
-import { SideFormattingMenu } from './components/SideFormattingMenu';
 import { components, options, plugins } from './configuration';
 import { useDocSyncPlugin } from './plugins/DocSync/useDocSyncPlugin';
 import { useLanguagePlugin } from './plugins/Language/useLanguagePlugin';
@@ -15,6 +14,7 @@ import {
   SlashCommandsSelect,
   useSlashCommandsPlugin,
 } from './plugins/SlashCommands';
+import { useNotebookTitlePlugin } from './plugins/Title/useNotebookTitlePlugin';
 
 export { AnonymousDocSyncProvider, DocSyncProvider } from './contexts/DocSync';
 
@@ -45,9 +45,17 @@ const SlateEditor = ({ padId, autoFocus }: EditorProps) => {
 
   const docSyncPlugin = useDocSyncPlugin({ padId, editor });
 
+  const { plugin: notebookTitlePlugin } = useNotebookTitlePlugin({ padId });
+
   const editorPlugins = useMemo(
-    () => [...plugins, slashCommandsPlugin, languagePlugin, docSyncPlugin],
-    [slashCommandsPlugin, languagePlugin, docSyncPlugin]
+    () => [
+      ...plugins,
+      slashCommandsPlugin,
+      languagePlugin,
+      docSyncPlugin,
+      notebookTitlePlugin,
+    ],
+    [slashCommandsPlugin, languagePlugin, docSyncPlugin, notebookTitlePlugin]
   );
 
   return (
@@ -64,7 +72,6 @@ const SlateEditor = ({ padId, autoFocus }: EditorProps) => {
             >
               <FormattingToolbar />
               <SlashCommandsSelect {...getSlashCommandsProps()} />
-              <SideFormattingMenu />
             </SlatePlugins>
           </DropFile>
         </InnerContent>

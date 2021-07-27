@@ -1,14 +1,8 @@
-import {
-  createNormalizeTypesPlugin,
-  ELEMENT_H1,
-  SlatePlugins,
-  SlatePluginsProps,
-} from '@udecode/slate-plugins';
+import { SlatePlugins, SlatePluginsProps } from '@udecode/slate-plugins';
 import { useMemo } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { FormattingToolbar } from './components/FormattingToolbar';
-import { SideFormattingMenu } from './components/SideFormattingMenu';
 import { components, options, plugins } from './configuration';
 import {
   SlashCommandsSelect,
@@ -20,13 +14,7 @@ export const Editor = (props: SlatePluginsProps) => {
     useSlashCommandsPlugin();
 
   const editorPlugins = useMemo(
-    () => [
-      ...plugins,
-      createNormalizeTypesPlugin({
-        rules: [{ path: [0], strictType: ELEMENT_H1 }],
-      }),
-      slashCommandsPlugin,
-    ],
+    () => [...plugins, slashCommandsPlugin],
     [slashCommandsPlugin]
   );
 
@@ -41,7 +29,6 @@ export const Editor = (props: SlatePluginsProps) => {
     >
       <FormattingToolbar />
       <SlashCommandsSelect {...getSlashCommandsProps()} />
-      <SideFormattingMenu />
     </SlatePlugins>
   );
 };
