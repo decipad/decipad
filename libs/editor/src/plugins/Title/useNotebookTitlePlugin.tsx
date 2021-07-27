@@ -53,7 +53,7 @@ export const useNotebookTitlePlugin = ({
           variables: { padId, name: newTitle },
         }).then(() => {
           addToast('Pad title successfully updated', {
-            appearance: 'success',
+            appearance: 'info',
           });
         });
       }
