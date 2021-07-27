@@ -18,7 +18,7 @@
     "lint": "nx workspace-lint && nx run-many --target=lint --all",
     "typecheck": "tsc -b libs/* apps/*",
     "typecheck:watch": "npm run typecheck -- -w",
-    "test": "nx run-many --target=test --all",
+    "test": "npm run build:backend && nx run-many --target=test --all",
     "test:coverage": "nx run-many --target=test --all --code-coverage",
     "e2e": "nx run client-e2e:e2e",
     "deploy": "./scripts/deploy.sh",

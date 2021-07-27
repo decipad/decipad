@@ -27,7 +27,7 @@
         "serve": {
           "executor": "@nrwl/workspace:run-commands",
           "options": {
-            "commands": ["./node_modules/.bin/arc sandbox"],
+            "commands": ["./scripts/sandbox.sh"],
             "cwd": "apps/backend"
           }
         },
