@@ -82,7 +82,6 @@ export const SlashCommandsSelect = ({
       const domRange = ReactEditor.toDOMRange(editor, at);
       const rect = domRange.getBoundingClientRect();
       const top = rect.top + window.pageYOffset + 24;
-      console.log(rect);
       if (el) {
         if (rect.y < window.innerHeight / 2) {
           el.style.top = top + 'px';
