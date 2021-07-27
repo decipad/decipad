@@ -22,6 +22,8 @@ const {
   jwt: jwtConfig,
 } = authConfig();
 
+console.log(githubConfig);
+
 export default function createAuthHandler(): HttpHandler {
   const providers = [Github(githubConfig), Email()];
 

@@ -11,7 +11,6 @@ const {
 const {
   handlerFunction,
   shared,
-  views,
 } = arcConfig;
 const context = arcContext;
 const cwd = process.cwd();
@@ -20,10 +19,8 @@ const fn = loadFunction()
 /* Enumerate package files */
 let pkg = dir => exists(join(dir, 'package.json')) && JSON.parse(read(join(dir, 'package.json')));
 let lambdaPackage = pkg(cwd);
-let sharedPackage = shared && pkg(shared.src);
-let viewsPackage = views && pkg(views.src);
 
-let debug = [ { note: 'Execution metadata', cwd, lambdaPackage, shared, sharedPackage, views, viewsPackage } ];
+let debug = [ { note: 'Execution metadata', cwd, lambdaPackage, shared } ];
 
 function callback (err, result) {
   if (err) console.log(err);

@@ -17,10 +17,9 @@ function createWorkerFor(functionName, env, update) {
 
   const workerOptions = {
     env,
-    stdin: true,
+    workerData,
     stdout: true,
     stderr: true,
-    workerData,
   };
 
   const fn = {
@@ -76,6 +75,13 @@ function createWorkerFor(functionName, env, update) {
       replyWith(err);
     }
     workers.delete(functionName);
+  });
+
+  fn.worker.stderr.on('data', (d) => {
+    update.error(`${functionName}:\n${d}`);
+  });
+  fn.worker.stdout.on('data', (d) => {
+    update.status(`${functionName}:\n${d}`);
   });
 
   return fn;
