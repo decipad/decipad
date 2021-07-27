@@ -19,7 +19,7 @@
     "typecheck": "tsc -b libs/* apps/*",
     "typecheck:watch": "npm run typecheck -- -w",
     "test": "npm run build:backend && nx run-many --target=test --all",
-    "test:coverage": "nx run-many --target=test --all --code-coverage",
+    "test:coverage": "npm run build:backend && nx run-many --target=test --all --code-coverage",
     "e2e": "nx run client-e2e:e2e",
     "deploy": "./scripts/deploy.sh",
     "deploy:private": "./scripts/deploy-private.sh",
