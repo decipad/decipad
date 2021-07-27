@@ -234,3 +234,6 @@ prefs.arc
 
 # Private deployment config
 .private-deploy.env
+
+# Backend lambda bundles
+apps/backend/src/*/*/index.js

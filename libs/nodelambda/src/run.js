@@ -1,51 +1,57 @@
-/* eslint-disable semi */
-const { parentPort, workerData } = require('worker_threads');
-const { join } = require('path');
-const { existsSync: exists, readFileSync: read } = require('fs');
+try {
+  const { parentPort, workerData } = require('worker_threads');
+  const { join } = require('path');
+  const { existsSync: exists, readFileSync: read } = require('fs');
 
-const {
-  arcConfig,
-  arcContext,
-  functionPath,
-} = workerData;
+  const {
+    arcConfig,
+    arcContext,
+    functionPath,
+  } = workerData;
 
-const {
-  handlerFunction,
-  shared,
-  views,
-} = arcConfig;
-const context = arcContext;
-const fn = require(functionPath)[handlerFunction];
-const cwd = process.cwd();
+  const {
+    handlerFunction,
+    shared,
+    views,
+  } = arcConfig;
+  const context = arcContext;
+  let fn;
+    fn = require(functionPath)[handlerFunction];
 
-/* Enumerate package files */
-let pkg = dir => exists(join(dir, 'package.json')) && JSON.parse(read(join(dir, 'package.json')));
-let lambdaPackage = pkg(cwd);
-let sharedPackage = shared && pkg(shared.src);
-let viewsPackage = views && pkg(views.src);
+  const cwd = process.cwd();
 
-let debug = [ { note: 'Execution metadata', cwd, lambdaPackage, shared, sharedPackage, views, viewsPackage } ];
+  /* Enumerate package files */
+  let pkg = dir => exists(join(dir, 'package.json')) && JSON.parse(read(join(dir, 'package.json')));
+  let lambdaPackage = pkg(cwd);
+  let sharedPackage = shared && pkg(shared.src);
+  let viewsPackage = views && pkg(views.src);
 
-function callback (err, result) {
-  if (err) console.log(err);
-  let payload = err
-    ? { name: err.name, message: err.message, stack: err.stack }
-    : result;
-  if (payload) payload.__DEP_ISSUES__ = [];
-  if (payload) payload.__DEP_DEBUG__ = debug;
+  let debug = [ { note: 'Execution metadata', cwd, lambdaPackage, shared, sharedPackage, views, viewsPackage } ];
 
-  parentPort.postMessage(payload);
+  function callback (err, result) {
+    if (err) console.log(err);
+    let payload = err
+      ? { name: err.name, message: err.message, stack: err.stack }
+      : result;
+    if (payload) payload.__DEP_ISSUES__ = [];
+    if (payload) payload.__DEP_DEBUG__ = debug;
+
+    parentPort.postMessage(payload);
+  }
+
+  parentPort.on('message', (event) => {
+    if (fn.constructor.name === 'AsyncFunction') {
+      fn(event, context, callback).then(function win (result) {
+        callback(null, result);
+      }).catch(callback);
+    }
+    else {
+      fn(event, context, callback);
+    }
+  });
+
+  parentPort.postMessage('ready');
+} catch (err) {
+  console.error(err);
+  throw err;
 }
-
-parentPort.on('message', (event) => {
-  if (fn.constructor.name === 'AsyncFunction') {
-    fn(event, context, callback).then(function win (result) {
-      callback(null, result);
-    }).catch(callback);
-  }
-  else {
-    fn(event, context, callback);
-  }
-});
-
-parentPort.postMessage('ready');

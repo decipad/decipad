@@ -63,7 +63,6 @@
       "@decipad/services/pubsub": ["libs/services/src/pubsub"],
       "@decipad/services/pads": ["libs/services/src/pads"],
       "@decipad/services/tables": ["libs/services/src/tables"],
-      "@decipad/services/tables": ["libs/services/src/tables"],
       "@decipad/services/users": ["libs/services/src/users"],
       "@decipad/services/workspaces": ["libs/services/src/workspaces"]
     }

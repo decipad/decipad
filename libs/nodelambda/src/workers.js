@@ -27,12 +27,14 @@ function createWorkerFor(functionName, env, update) {
     worker: new Worker(workerPath, workerOptions),
     ready: false,
     working: false,
+    terminating: false,
     work,
   };
 
   const w = watch(functionName, () => {
     update.status(`function ${functionName} changed`);
     w.close();
+    fn.worker.terminating = true;
     fn.worker.terminate();
   });
 
@@ -51,16 +53,21 @@ function createWorkerFor(functionName, env, update) {
   });
 
   fn.worker.once('error', (err) => {
+    update.error(`worker ${functionName} error:\n${err.stack}`);
     while (replyQueue.length > 0) {
       replyWith(err);
     }
   });
 
   fn.worker.once('exit', () => {
-    update.status(`worker exited: ${functionName} `, functionName);
-    const err = new Error('Worker exited prematurely');
-    while (replyQueue.length > 0) {
-      replyWith(err);
+    if (!fn.exiting) {
+      update.error(`worker exited prematurely: ${functionName} `, functionName);
+      const err = new Error('Worker exited prematurely');
+      while (replyQueue.length > 0) {
+        replyWith(err);
+      }
+    } else {
+      update.status(`worker exited: ${functionName} `, functionName);
     }
     workers.delete(functionName);
   });
