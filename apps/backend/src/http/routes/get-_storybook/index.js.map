@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["../../../../../../libs/lambdas/src/http/routes/get-_storybook/index.ts"],
-  "sourcesContent": ["import { HttpHandler } from '@architect/functions';\n\nexport const handler: HttpHandler = async () => {\n  return {\n    statusCode: 301,\n    headers: {\n      location: '/.storybook/index.html',\n    },\n  };\n};\n"],
-  "mappings": ";;;;;;;;;;AAAA;AAAA;AAAA;AAEO,IAAM,UAAuB,mCAAY;AAC9C,SAAO;AAAA,IACL,YAAY;AAAA,IACZ,SAAS;AAAA,MACP,UAAU;AAAA;AAAA;AAAA,GAJoB;",
-  "names": []
-}
