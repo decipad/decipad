@@ -1,7 +1,7 @@
-import { TableRecordChanges, FileAttachmentRecord } from '../../types';
 import assert from 'assert';
+import { TableRecordChanges, FileAttachmentRecord } from '@decipad/backendtypes';
+import { remove } from '@decipad/services/blobs/attachments';
 import handle from '../handle';
-import { remove } from '../../services/blobs/attachments';
 
 export const handler = handle(attachmentsChangesHandler);
 

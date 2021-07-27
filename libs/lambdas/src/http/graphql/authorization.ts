@@ -1,6 +1,6 @@
 import { ForbiddenError } from 'apollo-server-lambda';
-import { ID, PermissionType } from '../../types';
-import { isAuthorized as isAuthorizedBase} from '../../services/authorization';
+import { ID, PermissionType } from '@decipad/backendtypes';
+import { isAuthorized as isAuthorizedBase} from '@decipad/services/authorization';
 
 type Context = {
   user?: {

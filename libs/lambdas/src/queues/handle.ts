@@ -1,4 +1,4 @@
-import { wrapHandler } from '../services/monitor';
+import { wrapHandler } from '@decipad/services/monitor';
 
 type Handler = (payload: any) => Promise<void>;
 

@@ -1,12 +1,11 @@
+import assert from 'assert';
 import {
   TagRecord,
   TableRecordChanges,
   TableRecordIdentifier,
   Resource,
-} from '../../types';
-import assert from 'assert';
-import tables from '../../services/tables';
-import allPages from '../../services/tables/all-pages';
+} from '@decipad/backendtypes';
+import tables, { allPages } from '@decipad/services/tables';
 import parseResourceUri from '../../common/resource/parse-uri';
 import handle from '../handle';
 

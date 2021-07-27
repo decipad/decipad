@@ -4,7 +4,7 @@ import {
   UserRecord,
   VerificationRequestRecord,
 } from '../../types';
-import tables from '../../services/tables';
+import tables from '@decipad/services/tables';
 import timestamp from '../../common/timestamp';
 
 // Next-Auth does not expose some types

@@ -5,7 +5,7 @@ import {
   captureException,
   captureMessage,
 } from '@sentry/serverless';
-import { monitor as monitorConfig } from '../../config';
+import { monitor as monitorConfig } from '@decipad/config';
 
 const {
   sentry: { dsn: sentryDSN },

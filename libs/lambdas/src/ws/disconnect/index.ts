@@ -1,7 +1,7 @@
-import { WSRequest } from '../../types';
 import { HttpResponse } from '@architect/functions';
-import tables from '../../services/tables';
-import { wrapHandler } from '../../services/monitor';
+import { WSRequest } from '@decipad/backendtypes';
+import tables from '@decipad/services/tables';
+import { wrapHandler } from '@decipad/services/monitor';
 
 export const handler = wrapHandler(async function ws(
   event: WSRequest

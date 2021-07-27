@@ -1,6 +1,6 @@
 import {
   GraphqlContext,
-} from '../../../types';
+} from '@decipad/backendtypes';
 import { requireUser } from '../authorization';
 
 export default {

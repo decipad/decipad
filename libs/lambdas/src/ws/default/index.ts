@@ -1,15 +1,15 @@
+import { nanoid } from 'nanoid';
+import { makeServer } from 'graphql-ws';
+import arc, { HttpResponse } from '@architect/functions';
 import {
   WSRequest,
   UserWithSecret,
-} from '../../types';
-import arc, { HttpResponse } from '@architect/functions';
-import { nanoid } from 'nanoid';
-import { makeServer } from 'graphql-ws';
-import tables from '../../services/tables';
-import { isAuthorized } from '../../services/authorization';
+} from '@decipad/backendtypes';
+import tables from '@decipad/services/tables';
+import { isAuthorized } from '@decipad/services/authorization';
+import { wrapHandler } from '@decipad/services/monitor';
 import createSchema from '../../http/graphql/schema';
 import graphqlResolvers from '../../http/graphql/resolvers';
-import { wrapHandler } from '../../services/monitor';
 
 const schema = createSchema();
 

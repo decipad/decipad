@@ -7,12 +7,11 @@ import { ID,
   RoleRecord,
   PermissionType,
   PermissionRecord,
-} from '../../../types';
-import tables from '../../../services/tables';
-import allPages from '../../../services/tables/all-pages';
+} from '@decipad/backendtypes';
+import tables, { allPages } from '@decipad/services/tables';
+import { auth as authConfig, app as appConfig } from '@decipad/config';
 import { check, isAuthorized } from '../authorization';
 import timestamp from '../../../common/timestamp';
-import { auth as authConfig, app as appConfig } from '../../../config';
 
 const { urlBase } = appConfig();
 const { inviteExpirationSeconds } = authConfig();

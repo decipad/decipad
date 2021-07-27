@@ -1,5 +1,5 @@
 import templates from '@decipad/emails';
-import { sendEmail } from '../../services/email';
+import { sendEmail } from '@decipad/services/email';
 import handle from '../handle';
 
 type SendEmailArgs = {

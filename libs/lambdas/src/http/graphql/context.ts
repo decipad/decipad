@@ -1,4 +1,4 @@
-import { authenticate } from '../../services/authentication';
+import { authenticate } from '@decipad/services/authentication';
 
 export default () =>
   async ({ context }: { context: any }) => {

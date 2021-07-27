@@ -1,12 +1,11 @@
+import assert from 'assert';
 import {
   TableRecordChanges,
   TableRecordIdentifier,
   Pad,
-} from '../../types';
-import assert from 'assert';
-import tables from '../../services/tables';
-import allPages from '../../services/tables/all-pages';
-import { remove } from '../../services/blobs/pads';
+} from '@decipad/backendtypes';
+import tables, { allPages } from '@decipad/services/tables';
+import { remove } from '@decipad/services/blobs/pads';
 import handle from '../handle';
 
 export const handler = handle(padsChangesHandler);

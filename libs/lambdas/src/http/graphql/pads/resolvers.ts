@@ -11,25 +11,25 @@ import {
   WorkspaceRecord,
   RoleRecord,
   User,
-} from '../../../types';
+} from '@decipad/backendtypes';
 import assert from 'assert';
 import arc from '@architect/functions';
 import { nanoid } from 'nanoid';
 import { UserInputError } from 'apollo-server-lambda';
-import tables from '../../../services/tables';
-import { requireUser, check } from '../authorization';
+import tables from '@decipad/services/tables';
 import {
   create as createResourcePermission,
   removeAllPermissionsFor
-} from '../../../services/permissions';
+} from '@decipad/services/permissions';
+import { requireUser, check } from '../authorization';
 import by from '../utils/by';
 import paginate from '../utils/paginate';
-import { notifyAllWithAccessTo, subscribe } from '../../../services/pubsub';
-import { create as createPad2 } from '../../../services/pads';
-import { duplicate as duplicatePadContent } from '../../../services/blobs/pads';
-import { create as createUser } from '../../../services/users';
+import { notifyAllWithAccessTo, subscribe } from '@decipad/services/pubsub';
+import { create as createPad2 } from '@decipad/services/pads';
+import { duplicate as duplicatePadContent } from '@decipad/services/blobs/pads';
+import { create as createUser } from '@decipad/services/users';
 import timestamp from '../../../common/timestamp';
-import { auth as authConfig, app as appConfig } from '../../../config';
+import { auth as authConfig, app as appConfig } from '@decipad/config';
 
 const { urlBase } = appConfig();
 const { inviteExpirationSeconds } = authConfig();

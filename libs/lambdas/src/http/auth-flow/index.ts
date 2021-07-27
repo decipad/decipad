@@ -1,19 +1,18 @@
+import { HttpHandler } from '@architect/functions';
+import NextAuth, { TokenSet } from 'next-auth';
 import {
   User,
   UserInput,
   UserWithSecret,
   GithubUser,
-} from '../../types';
-
-import { HttpHandler } from '@architect/functions';
-import NextAuth, { TokenSet } from 'next-auth';
-import tables from '../../services/tables';
-import { jwt } from '../../services/authentication';
+} from '@decipad/backendtypes';
+import tables from '@decipad/services/tables';
+import { jwt } from '@decipad/services/authentication';
 import {
   create as createUser,
   maybeEnrich as maybeEnrichUser,
-} from '../../services/users';
-import { auth as authConfig } from '../../config';
+} from '@decipad/services/users';
+import { auth as authConfig } from '@decipad/config';
 import { Github, Email } from './providers';
 import adaptReqRes from './adapt-req-res';
 import createDbAdapter from './db-adapter';

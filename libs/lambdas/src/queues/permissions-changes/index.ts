@@ -1,16 +1,15 @@
+import assert from 'assert';
 import {
   ID,
   TableRecordChanges,
   TableRecordIdentifier,
   PermissionRecord,
   DynamoDbQuery,
-} from '../../types';
-import assert from 'assert';
+} from '@decipad/backendtypes';
+import { isAuthorized } from '@decipad/services/authorization';
+import { notifyOne } from '@decipad/services/pubsub';
+import tables, { allPages } from '@decipad/services/tables';
 import handle from '../handle';
-import { isAuthorized } from '../../services/authorization';
-import { notifyOne } from '../../services/pubsub';
-import tables from '../../services/tables';
-import allPages from '../../services/tables/all-pages';
 
 type ParsedPermission = {
   userId: ID;

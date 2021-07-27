@@ -1,3 +1,5 @@
+import arc from '@architect/functions';
+import { nanoid } from 'nanoid';
 import {
   ID,
   URI,
@@ -11,16 +13,14 @@ import {
   PageInput,
   PagedResult,
   PermissionType,
-} from '../../../types';
-import arc from '@architect/functions';
-import { nanoid } from 'nanoid';
-import tables from '../../../services/tables';
-import { create as createResourcePermission } from '../../../services/permissions';
-import { create as createUser } from '../../../services/users';
+} from '@decipad/backendtypes';
+import tables from '@decipad/services/tables';
+import { create as createResourcePermission } from '@decipad/services/permissions';
+import { create as createUser } from '@decipad/services/users';
+import { auth as authConfig, app as appConfig } from '@decipad/config';
 import paginate from '../utils/paginate';
 import timestamp from '../../../common/timestamp';
 import { requireUser, check } from '../authorization';
-import { auth as authConfig, app as appConfig } from '../../../config';
 
 const { urlBase } = appConfig();
 const { inviteExpirationSeconds } = authConfig();

@@ -1,6 +1,6 @@
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import { HttpResponse } from '@architect/functions';
-import { wrapHandler } from '../services/monitor';
+import { wrapHandler } from '@decipad/services/monitor';
 
 type Handler = (req: APIGatewayProxyEvent) => Promise<string | HttpResponse>;
 

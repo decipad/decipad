@@ -4,7 +4,7 @@ import {
   User,
   Attachment,
   FileAttachmentRecord,
-} from '../../../types';
+} from '@decipad/backendtypes';
 import { nanoid } from 'nanoid';
 import { UserInputError, ForbiddenError } from 'apollo-server-lambda';
 import { equal as expectEqual } from 'assert';
@@ -13,9 +13,8 @@ import {
   getCreateAttachmentForm as getForm,
   getSize,
   getURL,
-} from '../../../services/blobs/attachments';
-import tables from '../../../services/tables';
-import allPages from '../../../services/tables/all-pages';
+} from '@decipad/services/blobs/attachments';
+import tables, { allPages } from '@decipad/services/tables';
 import parseResourceUri from '../../../common/resource/parse-uri';
 
 export interface ICreateAttachmentFormParams {

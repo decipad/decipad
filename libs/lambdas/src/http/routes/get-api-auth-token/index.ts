@@ -1,7 +1,7 @@
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import { HttpResponse } from '@architect/functions';
 import NextAuthJWT from 'next-auth/jwt';
-import { authenticate, jwt as jwtConf } from '../../../services/authentication';
+import { authenticate, jwt as jwtConf } from '@decipad/services/authentication';
 import handle from '../../handle';
 
 interface DefaultJWT extends Record<string, unknown> {

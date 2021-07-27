@@ -1,7 +1,7 @@
-import { User } from '../../../types';
 import { nanoid } from 'nanoid';
 import { UserInputError } from 'apollo-server-lambda';
-import tables from '../../../services/tables';
+import { User } from '@decipad/backendtypes';
+import tables from '@decipad/services/tables';
 import timestamp from '../../../common/timestamp';
 
 export default {

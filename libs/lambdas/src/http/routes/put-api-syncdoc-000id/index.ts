@@ -1,11 +1,11 @@
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import Automerge from 'automerge';
 import arc from '@architect/functions';
-import tables from '../../../services/tables';
-import { authenticate } from '../../../services/authentication';
-import { isAuthorized } from '../../../services/authorization';
+import tables from '@decipad/services/tables';
+import { authenticate } from '@decipad/services/authentication';
+import { isAuthorized } from '@decipad/services/authorization';
+import { get, put } from '@decipad/services/blobs/pads';
 import { decode } from '../../../common/resource';
-import { get, put } from '../../../services/blobs/pads';
 import handle from '../../handle';
 
 export const handler = handle(async (event: APIGatewayProxyEvent) => {

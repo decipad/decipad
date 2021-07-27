@@ -1,6 +1,6 @@
-import { Changes, TableRecord } from '../../types';
 import arc from '@architect/functions';
-import tables from '../../services/tables';
+import { Changes, TableRecord } from '@decipad/backendtypes';
+import tables from '@decipad/services/tables';
 import handle from '../handle';
 
 type NotifySubscriptionsArgs = {

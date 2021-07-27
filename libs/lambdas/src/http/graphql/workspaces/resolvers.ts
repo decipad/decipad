@@ -1,3 +1,5 @@
+import assert from 'assert';
+import { UserInputError } from 'apollo-server-lambda';
 import {
   ID,
   GraphqlContext,
@@ -7,16 +9,14 @@ import {
   PageInput,
   PermissionRecord,
   PadRecord,
-} from '../../../types';
-import assert from 'assert';
-import { UserInputError } from 'apollo-server-lambda';
-import tables from '../../../services/tables';
+} from '@decipad/backendtypes';
+import tables from '@decipad/services/tables';
 import {
   queryAccessibleResources,
   removeAllPermissionsFor,
-} from '../../../services/permissions';
-import { notifyAllWithAccessTo, subscribe } from '../../../services/pubsub';
-import { create as createWorkspace2 } from '../../../services/workspaces';
+} from '@decipad/services/permissions';
+import { notifyAllWithAccessTo, subscribe } from '@decipad/services/pubsub';
+import { create as createWorkspace2 } from '@decipad/services/workspaces';
 import { requireUser, check, isAuthorized } from '../authorization';
 import by from '../utils/by';
 import paginate from '../utils/paginate';

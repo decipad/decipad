@@ -1,6 +1,6 @@
 import { AuthenticationError } from 'apollo-server-lambda';
-import { UserInput, User, GraphqlContext } from '../../../types';
-import tables from '../../../services/tables';
+import { UserInput, User, GraphqlContext } from '@decipad/backendtypes';
+import tables from '@decipad/services/tables';
 import { requireUser } from '../authorization';
 
 export default {

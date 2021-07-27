@@ -1,14 +1,14 @@
+import assert from 'assert';
 import {
   TableRecordChanges,
   TableRecordIdentifier,
   Tag,
   UserTaggedResourceRecord,
   UserTagRecord,
-} from '../../types';
-import assert from 'assert';
-import tables from '../../services/tables';
+} from '@decipad/backendtypes';
+import tables from '@decipad/services/tables';
+import { notifyOne } from '@decipad/services/pubsub';
 import handle from '../handle';
-import { notifyOne } from '../../services/pubsub';
 
 export const handler = handle(userTaggedResourcesChangesHandler);
 

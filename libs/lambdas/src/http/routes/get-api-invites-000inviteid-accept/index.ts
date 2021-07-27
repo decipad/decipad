@@ -1,9 +1,9 @@
-import { PermissionType } from '../../../types';
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import { HttpResponse } from '@architect/functions';
-import tables from '../../../services/tables';
+import { PermissionType } from '@decipad/backendtypes';
+import tables from '@decipad/services/tables';
+import { authenticate } from '@decipad/services/authentication';
 import handle from '../../handle';
-import { authenticate } from '../../../services/authentication';
 
 const permissionTypesToLevels = {
   READ: 0,

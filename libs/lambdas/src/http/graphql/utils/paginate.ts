@@ -4,7 +4,7 @@ import {
   PageInput,
   PagedResult,
   ConcreteRecord,
-} from '../../../types';
+} from '@decipad/backendtypes';
 
 export default async function paginate<T1 extends ConcreteRecord, T2>(
   table: DataTable<T1>,

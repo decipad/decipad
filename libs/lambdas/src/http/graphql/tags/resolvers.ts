@@ -5,14 +5,14 @@ import {
   UserTaggedResourceRecord,
   PadRecord,
   Pad,
-} from '../../../types';
+} from '@decipad/backendtypes';
 import assert from 'assert';
-import tables from '../../../services/tables';
+import tables from '@decipad/services/tables';
+import { allPages } from '@decipad/services/tables';
+import { subscribe } from '@decipad/services/pubsub';
 import { requireUser, check } from '../authorization';
 import paginate from '../utils/paginate';
 import parseResourceUri from '../../../common/resource/parse-uri';
-import allPages from '../../../services/tables/all-pages';
-import { subscribe } from '../../../services/pubsub';
 
 const resolvers = {
   Query: {
