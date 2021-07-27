@@ -2,9 +2,11 @@ import { createHash } from 'crypto';
 import {
   User,
   UserRecord,
+  UserInput,
   VerificationRequestRecord,
 } from '@decipad/backendtypes';
 import tables from '@decipad/services/tables';
+import { create as createUser2 } from '@decipad/services/users';
 import timestamp from '../common/timestamp';
 
 // Next-Auth does not expose some types
@@ -31,8 +33,8 @@ export default function createAdapter() {
     const { secret, ...appOptions } = options;
     const data = await tables();
 
-    async function createUser(_profile: any) {
-      return null;
+    async function createUser(profile: any) {
+      return await createUser2(profile as UserInput);
     }
 
     function getUser(id: string): Promise<User | undefined> {
@@ -40,8 +42,7 @@ export default function createAdapter() {
     }
 
     async function getUserByEmail(email: string): Promise<User | undefined> {
-      const id = `email:${email}`;
-      const key = await data.userkeys.get({ id });
+      const key = await data.userkeys.get({ id: `email:${email}` });
       let user;
       if (key) {
         user = await data.users.get({ id: key.user_id });
@@ -98,16 +99,8 @@ export default function createAdapter() {
       accessToken: string,
       accessTokenExpires: Date
     ) {
-      console.log('linkAccount', {
-        userId,
-        providerId,
-        providerType,
-        providerAccountId,
-        refreshToken,
-        accessToken,
-        accessTokenExpires,
-      });
-      return null;
+      // already linked, you don't have to do a thing
+      console.log('linkAccount', { userId, providerId, providerType, providerAccountId, refreshToken, accessToken, accessTokenExpires });
     }
 
     async function unlinkAccount(

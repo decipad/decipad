@@ -22,8 +22,6 @@ const {
   jwt: jwtConfig,
 } = authConfig();
 
-console.log(githubConfig);
-
 export default function createAuthHandler(): HttpHandler {
   const providers = [Github(githubConfig), Email()];
 
@@ -79,13 +77,14 @@ export default function createAuthHandler(): HttpHandler {
     callbacks,
     jwt,
     adapter: createDbAdapter(),
+    debug: !!process.env.DEBUG,
   };
 
   // @ts-expect-error Because next-auth types are apparently mistaken
   return adaptReqRes(NextAuth(options));
 }
 
-async function signInGithub(user: UserWithSecret, _account: any, metadata: GithubUser) {
+async function signInGithub(user: UserWithSecret, account: any, metadata: GithubUser) {
   const githubUser = {
     id: metadata.providerId,
     login: metadata.login,
@@ -122,6 +121,8 @@ async function signInGithub(user: UserWithSecret, _account: any, metadata: Githu
   }
 
   user.accessToken = existingUser.secret;
+
+  account.id = existingUser.id;
 
   return true;
 }
