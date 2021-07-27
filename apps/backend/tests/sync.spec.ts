@@ -5,7 +5,7 @@ import { withAuth } from './utils/call-simple';
 import auth from './utils/auth';
 import Automerge from 'automerge';
 import { encode } from './utils/resource';
-import { create as createResourcePermission } from '@decipad/services/permissions';
+import { create as createResourcePermission } from './utils/permissions';
 
 test('sync docs', () => {
   let call: ReturnType<typeof withAuth>;

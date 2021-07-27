@@ -5,7 +5,7 @@ import test from './utils/test-with-sandbox';
 import { withAuth, gql } from './utils/call-graphql';
 import { withAuth as callWithAuth } from './utils/call-simple';
 import auth from './utils/auth';
-import { create as createResourcePermission } from '@decipad/services/permissions';
+import { create as createResourcePermission } from './utils/permissions';
 
 test('share with email', () => {
   let targetUserId: string;

@@ -1,7 +1,7 @@
 /* eslint-env jest */
 
 import waitForExpect from 'wait-for-expect';
-import { create as createResourcePermission } from '@decipad/services/permissions';
+import { create as createResourcePermission } from './utils/permissions';
 import test from './utils/test-with-sandbox';
 import { withAuth, gql } from './utils/call-graphql';
 import auth from './utils/auth';
