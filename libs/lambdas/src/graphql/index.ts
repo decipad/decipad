@@ -50,7 +50,7 @@ export default function createHandler(): HttpHandler {
       event.path = (
         event.requestContext as unknown as { http: { path: string } }
       ).http.path;
-      handler(event, context, callback);
+      return handler(event, context, callback);
     }
   ) as HttpHandler;
 }

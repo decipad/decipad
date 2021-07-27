@@ -15,10 +15,8 @@ try {
     views,
   } = arcConfig;
   const context = arcContext;
-  let fn;
-    fn = require(functionPath)[handlerFunction];
-
   const cwd = process.cwd();
+  const fn = loadFunction()
 
   /* Enumerate package files */
   let pkg = dir => exists(join(dir, 'package.json')) && JSON.parse(read(join(dir, 'package.json')));
@@ -40,17 +38,25 @@ try {
   }
 
   parentPort.on('message', (event) => {
-    if (fn.constructor.name === 'AsyncFunction') {
-      fn(event, context, callback).then(function win (result) {
-        callback(null, result);
-      }).catch(callback);
-    }
-    else {
-      fn(event, context, callback);
+    const result = fn(event, context, callback);
+    if ((typeof result === 'object' ) && result.then) {
+      // is a promise
+      result
+        .then((result) => callback(null, result))
+        .catch((err) => callback(err));
     }
   });
 
   parentPort.postMessage('ready');
+
+  function loadFunction() {
+    const fn = require(functionPath)[handlerFunction];
+    if (typeof fn !== 'function') {
+      throw new Error(`${functionPath} is not a function: ${typeof fn}, ${fn}`);
+    }
+
+    return fn;
+  }
 } catch (err) {
   console.error(err);
   throw err;

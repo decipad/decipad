@@ -34,17 +34,21 @@ function createWorkerFor(functionName, env, update) {
   const w = watch(functionName, () => {
     update.status(`function ${functionName} changed`);
     w.close();
-    fn.worker.terminating = true;
+    fn.terminating = true;
     fn.worker.terminate();
   });
 
   fn.worker.on('message', (message) => {
     if (message === 'ready') {
       assert(!fn.ready, 'worker is already ready');
+      update.status(`worker ${functionName} is ready`);
       fn.ready = true;
       maybeWork();
       return;
     }
+    assert(
+      fn.ready,
+      'should be ready when getting a response message');
     assert(
       fn.working,
       'worker should be working when getting a response message'
@@ -60,14 +64,16 @@ function createWorkerFor(functionName, env, update) {
   });
 
   fn.worker.once('exit', () => {
-    if (!fn.exiting) {
+    let err;
+    if (!fn.terminating) {
       update.error(`worker exited prematurely: ${functionName} `, functionName);
-      const err = new Error('Worker exited prematurely');
-      while (replyQueue.length > 0) {
-        replyWith(err);
-      }
+      err = new Error('Worker exited prematurely');
     } else {
+      err = new Error('Worker exited without reply');
       update.status(`worker exited: ${functionName} `, functionName);
+    }
+    while (replyQueue.length > 0) {
+      replyWith(err);
     }
     workers.delete(functionName);
   });
@@ -75,7 +81,7 @@ function createWorkerFor(functionName, env, update) {
   return fn;
 
   function maybeWork() {
-    if (workQueue.length === 0 || fn.working) {
+    if ((workQueue.length === 0) || (!fn.ready) || fn.working) {
       return;
     }
     fn.working = true;
