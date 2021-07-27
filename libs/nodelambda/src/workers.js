@@ -40,7 +40,6 @@ function createWorkerFor(functionName, env, update) {
   fn.worker.on('message', (message) => {
     if (message === 'ready') {
       assert(!fn.ready, 'worker is already ready');
-      update.status(`worker ${functionName} is ready`);
       fn.ready = true;
       maybeWork();
       return;
