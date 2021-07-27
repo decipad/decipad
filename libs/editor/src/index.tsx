@@ -2,7 +2,7 @@ import { ResultsContextProvider } from '@decipad/ui';
 import styled from '@emotion/styled';
 import { SlatePlugins, useStoreEditorRef } from '@udecode/slate-plugins';
 import { nanoid } from 'nanoid';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { DropFile } from './components/DropFile';
@@ -35,7 +35,7 @@ export interface EditorProps {
 }
 
 const SlateEditor = ({ padId, autoFocus }: EditorProps) => {
-  const editorId = useMemo(nanoid, []);
+  const [editorId] = useState(nanoid);
   const editor = useStoreEditorRef(editorId);
 
   const { getSlashCommandsProps, plugin: slashCommandsPlugin } =
