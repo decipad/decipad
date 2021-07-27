@@ -1,15 +1,18 @@
+import { ELEMENT_H1, ELEMENT_PARAGRAPH } from '@udecode/slate-plugins';
+import { v4 } from 'uuid';
 import { toSync } from './to-sync';
 
 function live(): SyncDocDoc {
   return toSync([
     {
-      type: 'p',
-      children: [
-        {
-          text: '',
-        },
-      ],
-      id: '000000000000000000000',
+      id: v4(),
+      type: ELEMENT_H1,
+      children: [{ text: '' }],
+    },
+    {
+      id: v4(),
+      type: ELEMENT_PARAGRAPH,
+      children: [{ text: '' }],
     },
   ]) as SyncDocDoc;
 }
