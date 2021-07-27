@@ -467,12 +467,12 @@ describe('Dimensions', () => {
     it('supports the previous function', async () => {
       expect(await runWithCol(c('+', l(2), c('previous', l(-1)))))
         .toMatchInlineSnapshot(`
-        Array [
-          1,
-          3,
-          5,
-        ]
-      `);
+          Array [
+            1,
+            3,
+            5,
+          ]
+        `);
     });
 
     it('supports the previous function in tables', async () => {
