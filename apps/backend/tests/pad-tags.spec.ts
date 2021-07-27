@@ -2,6 +2,7 @@
 
 import { ObservableSubscription } from '@apollo/client';
 import waitForExpect from 'wait-for-expect';
+import { Workspace, Pad, Role, RoleInvitation } from '@decipad/backendtypes';
 import test from './utils/test-with-sandbox';
 import { withAuth, gql } from './utils/call-graphql';
 import { withAuth as callWithAuth } from './utils/call-simple';

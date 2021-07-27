@@ -1,6 +1,6 @@
 /* eslint-env jest */
-
 import waitForExpect from 'wait-for-expect';
+import { Workspace, Pad } from '@decipad/backendtypes';
 import test from './utils/test-with-sandbox';
 import { timeout } from './utils/timeout';
 import { withAuth, gql } from './utils/call-graphql';

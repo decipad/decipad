@@ -3,9 +3,11 @@
   "compilerOptions": {
     "lib": ["esnext", "dom"]
   },
-  "include": ["tests", "package.json"],
+  "include": ["tests"],
   "references": [
     { "path": "../../libs/interfaces" },
-    { "path": "../../libs/kafka-lite" }
+    { "path": "../../libs/kafka-lite" },
+    { "path": "../../libs/services" },
+    { "path": "../../libs/backendtypes" }
   ]
 }

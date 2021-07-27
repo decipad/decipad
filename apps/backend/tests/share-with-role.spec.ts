@@ -1,9 +1,10 @@
 /* eslint-env jest */
 
+import { Workspace, Role } from '@decipad/backendtypes';
 import test from './utils/test-with-sandbox';
 import { withAuth, gql } from './utils/call-graphql';
 import auth from './utils/auth';
-import createResourcePermission from '../lib/resource-permissions/create';
+import { create as createResourcePermission } from '@decipad/services/permissions';
 import waitForExpect from 'wait-for-expect';
 
 waitForExpect.defaults.timeout = 10000;

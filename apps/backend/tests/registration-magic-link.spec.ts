@@ -2,6 +2,7 @@
 
 import arc from '@architect/functions';
 import { parse as parseCookie } from 'simple-cookie';
+import { User } from '@decipad/backendtypes';
 import test from './utils/test-with-sandbox';
 import { withAuth, withoutAuth, gql } from './utils/call-graphql';
 import { timeout } from './utils/timeout';

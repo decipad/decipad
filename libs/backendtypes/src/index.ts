@@ -32,7 +32,7 @@ export type UserWithSecret = User & {
   accessToken?: string;
 };
 
-type Role = {
+export type Role = {
   id: ID;
   name: string;
   workspace: Workspace;
@@ -43,6 +43,13 @@ export type RoleInput = {
   name: string;
   workspaceId: ID;
 };
+
+export type RoleInvitation = {
+  id: ID;
+  role: Role;
+  user: User;
+  expires_at: Date | number;
+}
 
 export type Workspace = {
   id: ID;

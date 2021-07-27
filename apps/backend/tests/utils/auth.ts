@@ -1,6 +1,7 @@
 import assert from 'assert';
 import NextAuthJWT from 'next-auth/jwt';
 import arc from '@architect/functions';
+import { User} from '@decipad/backendtypes';
 
 async function auth(userId = 'test user id 1') {
   const { encode: encodeJWT } = NextAuthJWT;

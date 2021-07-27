@@ -35,7 +35,6 @@
           "executor": "@nrwl/linter:eslint",
           "options": {
             "lintFilePatterns": [
-              "apps/backend/lib/**/*.ts",
               "apps/backend/tests/**/*.ts"
             ]
           }
