@@ -11,7 +11,7 @@ import { ID,
 import tables, { allPages } from '@decipad/services/tables';
 import { auth as authConfig, app as appConfig } from '@decipad/config';
 import { check, isAuthorized } from '../authorization';
-import timestamp from '../../common/timestamp';
+import timestamp from '../utils/timestamp';
 
 const { urlBase } = appConfig();
 const { inviteExpirationSeconds } = authConfig();

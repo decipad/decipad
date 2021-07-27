@@ -1,3 +1,3 @@
-import createGraphqlHandler from '../../graphql';
+import createGraphqlHandler from '@decipad/graphqlserver';
 
 export const handler = createGraphqlHandler();

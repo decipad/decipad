@@ -26,7 +26,7 @@ import { create as createPad2 } from '@decipad/services/pads';
 import { duplicate as duplicatePadContent } from '@decipad/services/blobs/pads';
 import { create as createUser } from '@decipad/services/users';
 import { auth as authConfig, app as appConfig } from '@decipad/config';
-import timestamp from '../../common/timestamp';
+import timestamp from '../utils/timestamp';
 import { requireUser, check } from '../authorization';
 import by from '../utils/by';
 import paginate from '../utils/paginate';

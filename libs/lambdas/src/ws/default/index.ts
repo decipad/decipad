@@ -8,8 +8,8 @@ import {
 import tables from '@decipad/services/tables';
 import { isAuthorized } from '@decipad/services/authorization';
 import { wrapHandler } from '@decipad/services/monitor';
-import createSchema from '../../graphql/schema';
-import graphqlResolvers from '../../graphql/resolvers';
+import createSchema from '@decipad/graphqlserver/schema';
+import graphqlResolvers from '@decipad/graphqlserver/resolvers';
 
 const schema = createSchema();
 

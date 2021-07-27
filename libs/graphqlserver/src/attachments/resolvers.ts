@@ -15,7 +15,7 @@ import {
   getURL,
 } from '@decipad/services/blobs/attachments';
 import tables, { allPages } from '@decipad/services/tables';
-import parseResourceUri from '../../common/resource/parse-uri';
+import parseResourceUri from '../utils/resource/parse-uri';
 
 export interface ICreateAttachmentFormParams {
   padId: string;

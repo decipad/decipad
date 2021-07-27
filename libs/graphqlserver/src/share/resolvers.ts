@@ -19,7 +19,7 @@ import { create as createResourcePermission } from '@decipad/services/permission
 import { create as createUser } from '@decipad/services/users';
 import { auth as authConfig, app as appConfig } from '@decipad/config';
 import paginate from '../utils/paginate';
-import timestamp from '../../common/timestamp';
+import timestamp from '../utils/timestamp';
 import { requireUser, check } from '../authorization';
 
 const { urlBase } = appConfig();

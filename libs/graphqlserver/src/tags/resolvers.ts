@@ -12,7 +12,7 @@ import { allPages } from '@decipad/services/tables';
 import { subscribe } from '@decipad/services/pubsub';
 import { requireUser, check } from '../authorization';
 import paginate from '../utils/paginate';
-import parseResourceUri from '../../common/resource/parse-uri';
+import parseResourceUri from '../utils/resource/parse-uri';
 
 const resolvers = {
   Query: {

@@ -9,6 +9,7 @@
     { "path": "../../libs/emails" },
     { "path": "../../libs/meta" },
     { "path": "../../libs/backendtypes" },
-    { "path": "../../libs/services" }
+    { "path": "../../libs/services" },
+    { "path": "../../libs/graphqlserver" }
   ]
 }

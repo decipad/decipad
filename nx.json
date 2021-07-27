@@ -91,6 +91,9 @@
     },
     "services": {
       "tags": []
+    },
+    "graphqlserver": {
+      "tags": []
     }
   }
 }
