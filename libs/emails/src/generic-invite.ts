@@ -1,6 +1,12 @@
 import salutation from './utils/salutation';
 
-export default ({ from, to, resource, resourceName, inviteAcceptLink }: Record<string, any>) => ({
+export default ({
+  from,
+  to,
+  resource,
+  resourceName,
+  inviteAcceptLink,
+}: Record<string, any>) => ({
   subject: `${from.name} invites you to a ${resource.type}`,
   body: `${salutation(to)},
 

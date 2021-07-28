@@ -51,7 +51,6 @@ export const handler = handle(async (event: APIGatewayProxyEvent) => {
     await put(id, doc);
   }
 
-
   // publish changes
 
   if (changes.length > 0) {

@@ -120,4 +120,3 @@ async function findUserByAccessToken(
 
   return foundUsers.Items[0];
 }
-

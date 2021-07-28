@@ -1,7 +1,8 @@
 import arc from '@architect/functions';
 import { nanoid } from 'nanoid';
 import { ForbiddenError, UserInputError } from 'apollo-server-lambda';
-import { ID,
+import {
+  ID,
   GraphqlContext,
   RoleInput,
   RoleRecord,

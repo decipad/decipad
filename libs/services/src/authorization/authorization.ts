@@ -6,7 +6,11 @@ import {
 
 import tables from '../tables';
 
-export async function isAuthorized(resource: string, user: TableRecordIdentifier, permissionType: PermissionType = 'READ'): Promise<boolean> {
+export async function isAuthorized(
+  resource: string,
+  user: TableRecordIdentifier,
+  permissionType: PermissionType = 'READ'
+): Promise<boolean> {
   const data = await tables();
   const permissions: PermissionRecord[] = (
     await data.permissions.query({
@@ -39,7 +43,7 @@ function isEnoughPermissionFor(requiredPermissionType: PermissionType) {
 }
 
 function canonizeResource(resource: string): string {
-  const [type, id] = resource.split('/').filter(notEmpty)
+  const [type, id] = resource.split('/').filter(notEmpty);
   return `/${type}/${id}`;
 }
 

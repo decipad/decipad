@@ -1,5 +1,8 @@
 import assert from 'assert';
-import { TableRecordChanges, FileAttachmentRecord } from '@decipad/backendtypes';
+import {
+  TableRecordChanges,
+  FileAttachmentRecord,
+} from '@decipad/backendtypes';
 import { remove } from '@decipad/services/blobs/attachments';
 import handle from '../handle';
 

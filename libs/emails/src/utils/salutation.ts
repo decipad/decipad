@@ -5,4 +5,4 @@ export default function salutation(user: User) {
     return 'Hi,';
   }
   return `Dear ${user.name}`;
-};
+}

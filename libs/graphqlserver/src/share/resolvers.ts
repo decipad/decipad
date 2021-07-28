@@ -216,7 +216,7 @@ const resolvers = {
       const newUser = await createUser({
         name: email,
         email,
-      })
+      });
 
       const parsedResource = parseResource(resource);
       const newInvite = {

@@ -1,6 +1,11 @@
 import salutation from './utils/salutation';
 
-export default ({ from, to, workspace, inviteAcceptLink }: Record<string, any>) => ({
+export default ({
+  from,
+  to,
+  workspace,
+  inviteAcceptLink,
+}: Record<string, any>) => ({
   subject: `${from.name} invites you to workspace "${workspace.name}"`,
   body: `${salutation(to)},
 

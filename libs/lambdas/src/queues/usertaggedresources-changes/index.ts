@@ -15,7 +15,7 @@ export const handler = handle(userTaggedResourcesChangesHandler);
 async function userTaggedResourcesChangesHandler(
   event: TableRecordChanges<UserTaggedResourceRecord>
 ) {
-  const { table  } = event;
+  const { table } = event;
   assert.equal(table, 'usertaggedresources');
 
   if (event.action === 'put') {

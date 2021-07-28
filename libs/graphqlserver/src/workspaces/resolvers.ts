@@ -93,14 +93,18 @@ export default {
       const newWorkspace = { ...previousWorkspace, ...workspace };
       await data.workspaces.put(newWorkspace);
 
-      await notifyAllWithAccessTo<WorkspaceRecord>(resource, 'workspacesChanged', {
-        updated: [
-          {
-            id,
-            ...workspace,
-          },
-        ],
-      });
+      await notifyAllWithAccessTo<WorkspaceRecord>(
+        resource,
+        'workspacesChanged',
+        {
+          updated: [
+            {
+              id,
+              ...workspace,
+            },
+          ],
+        }
+      );
 
       return newWorkspace;
     },

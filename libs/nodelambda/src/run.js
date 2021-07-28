@@ -2,27 +2,22 @@ const { parentPort, workerData } = require('worker_threads');
 const { join } = require('path');
 const { existsSync: exists, readFileSync: read } = require('fs');
 
-const {
-  arcConfig,
-  arcContext,
-  functionPath,
-} = workerData;
+const { arcConfig, arcContext, functionPath } = workerData;
 
-const {
-  handlerFunction,
-  shared,
-} = arcConfig;
+const { handlerFunction, shared } = arcConfig;
 const context = arcContext;
 const cwd = process.cwd();
-const fn = loadFunction()
+const fn = loadFunction();
 
 /* Enumerate package files */
-let pkg = dir => exists(join(dir, 'package.json')) && JSON.parse(read(join(dir, 'package.json')));
+let pkg = (dir) =>
+  exists(join(dir, 'package.json')) &&
+  JSON.parse(read(join(dir, 'package.json')));
 let lambdaPackage = pkg(cwd);
 
-let debug = [ { note: 'Execution metadata', cwd, lambdaPackage, shared } ];
+let debug = [{ note: 'Execution metadata', cwd, lambdaPackage, shared }];
 
-function callback (err, result) {
+function callback(err, result) {
   if (err) console.log(err);
   let payload = err
     ? { name: err.name, message: err.message, stack: err.stack }
@@ -40,7 +35,7 @@ parentPort.on('message', (event) => {
       calledback = true;
       callback(err, result);
     }
-  }
+  };
   const result = fn(event, context, callbackGuard);
   if (result instanceof Promise) {
     result

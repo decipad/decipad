@@ -1,7 +1,4 @@
-import {
-  UserInput,
-  UserRecord,
-} from '@decipad/backendtypes';
+import { UserInput, UserRecord } from '@decipad/backendtypes';
 import tables from '../tables';
 
 export async function maybeEnrich(

@@ -1,6 +1,4 @@
-import {
-  PermissionType,
-} from '@decipad/backendtypes';
+import { PermissionType } from '@decipad/backendtypes';
 import tables from '../tables';
 
 interface ResourceCreateArgs {

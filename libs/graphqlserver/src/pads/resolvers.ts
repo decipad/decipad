@@ -19,7 +19,7 @@ import {
 import tables from '@decipad/services/tables';
 import {
   create as createResourcePermission,
-  removeAllPermissionsFor
+  removeAllPermissionsFor,
 } from '@decipad/services/permissions';
 import { notifyAllWithAccessTo, subscribe } from '@decipad/services/pubsub';
 import { create as createPad2 } from '@decipad/services/pads';

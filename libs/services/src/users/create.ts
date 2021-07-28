@@ -1,17 +1,11 @@
-import {
-  UserInput,
-  User,
-  UserWithSecret,
-} from '@decipad/backendtypes';
+import { UserInput, User, UserWithSecret } from '@decipad/backendtypes';
 import { nanoid } from 'nanoid';
 import tables from '../tables';
 import { create as createWorkspace } from '../workspaces/create';
 import { create as createPad } from '../pads/create';
 import timestamp from '../common/timestamp';
 
-export async function create(
-  user: UserInput
-): Promise<UserWithSecret> {
+export async function create(user: UserInput): Promise<UserWithSecret> {
   const data = await tables();
 
   const newUser = {

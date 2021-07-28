@@ -10,7 +10,11 @@ const inTesting = process.env.ARC_ENV === 'testing';
 
 export default {
   Mutation: {
-    async pretendUser(_: any, { userId }: { userId: ID }, context: GraphqlContext) {
+    async pretendUser(
+      _: any,
+      { userId }: { userId: ID },
+      context: GraphqlContext
+    ) {
       if (!inTesting) {
         throw new ForbiddenError('Forbidden');
       }
@@ -37,7 +41,10 @@ export default {
   },
 };
 
-async function generateToken(userSecret: string, options: Partial<JWTEncodeParams>) {
+async function generateToken(
+  userSecret: string,
+  options: Partial<JWTEncodeParams>
+) {
   return await NextAuthJWT.encode({
     ...jwtConf,
     token: { accessToken: userSecret },

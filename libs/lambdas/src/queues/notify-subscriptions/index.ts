@@ -4,9 +4,9 @@ import tables from '@decipad/services/tables';
 import handle from '../handle';
 
 type NotifySubscriptionsArgs = {
-  userIds: string[],
-  type: string,
-  changes: Changes<TableRecord>
+  userIds: string[];
+  type: string;
+  changes: Changes<TableRecord>;
 };
 
 const inTesting = !!process.env.JEST_WORKER_ID;
@@ -64,7 +64,10 @@ async function notifySubscriptions(args: NotifySubscriptionsArgs) {
   }
 }
 
-function applyFilter(changes: Changes<any>, filterObject: Record<string, any>): Changes<any> {
+function applyFilter(
+  changes: Changes<any>,
+  filterObject: Record<string, any>
+): Changes<any> {
   const filter = passesFilter(filterObject);
   return {
     added: changes.added?.filter(filter),

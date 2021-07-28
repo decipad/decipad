@@ -1,10 +1,7 @@
 import { nanoid } from 'nanoid';
 import { makeServer } from 'graphql-ws';
 import arc, { HttpResponse } from '@architect/functions';
-import {
-  WSRequest,
-  UserWithSecret,
-} from '@decipad/backendtypes';
+import { WSRequest, UserWithSecret } from '@decipad/backendtypes';
 import tables from '@decipad/services/tables';
 import { isAuthorized } from '@decipad/services/authorization';
 import { wrapHandler } from '@decipad/services/monitor';

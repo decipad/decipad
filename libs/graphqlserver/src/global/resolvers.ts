@@ -1,8 +1,4 @@
-import {
-  GraphqlContext,
-  PermissionRecord,
-  User,
-} from '@decipad/backendtypes';
+import { GraphqlContext, PermissionRecord, User } from '@decipad/backendtypes';
 import tables from '@decipad/services/tables';
 
 export default {

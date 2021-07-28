@@ -5,22 +5,22 @@ import { authenticate, jwt as jwtConf } from '@decipad/services/authentication';
 import handle from '../handle';
 
 interface DefaultJWT extends Record<string, unknown> {
-  name?: string | null
-  email?: string | null
-  picture?: string | null
-  sub?: string
+  name?: string | null;
+  email?: string | null;
+  picture?: string | null;
+  sub?: string;
 }
 
 interface JWT extends Record<string, unknown>, DefaultJWT {}
 
 interface JWTEncodeParams {
-  token?: JWT
-  maxAge?: number
-  secret: string | Buffer
-  signingKey?: string
-  encryptionKey?: string
-  encryptionOptions?: Record<string, unknown>
-  encryption?: boolean
+  token?: JWT;
+  maxAge?: number;
+  secret: string | Buffer;
+  signingKey?: string;
+  encryptionKey?: string;
+  encryptionOptions?: Record<string, unknown>;
+  encryption?: boolean;
 }
 
 const purposes: Record<string, Partial<JWTEncodeParams>> = {
@@ -29,7 +29,9 @@ const purposes: Record<string, Partial<JWTEncodeParams>> = {
   },
 };
 
-export const handler = handle(async (event: APIGatewayProxyEvent): Promise<HttpResponse | string> => {
+export const handler = handle(async (event: APIGatewayProxyEvent): Promise<
+  HttpResponse | string
+> => {
   const { user, secret } = await authenticate(event);
 
   if (user && event.queryStringParameters?.for) {
@@ -49,7 +51,10 @@ export const handler = handle(async (event: APIGatewayProxyEvent): Promise<HttpR
   }
 });
 
-async function generateToken(secret: string, options: Partial<JWTEncodeParams>): Promise<string> {
+async function generateToken(
+  secret: string,
+  options: Partial<JWTEncodeParams>
+): Promise<string> {
   return await NextAuthJWT.encode({
     ...jwtConf,
     token: { accessToken: secret },

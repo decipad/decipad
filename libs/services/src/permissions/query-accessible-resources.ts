@@ -7,9 +7,9 @@ import uniqBy from 'lodash.uniqby';
 import tables from '../tables';
 
 type QueryAccessibleResourcesParams = {
-  userId: string
-  resourceType: string,
-  parentResourceUri: string | null,
+  userId: string;
+  resourceType: string;
+  parentResourceUri: string | null;
 };
 
 export async function queryAccessibleResources({

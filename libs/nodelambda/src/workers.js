@@ -44,9 +44,7 @@ function createWorkerFor(functionName, env, update) {
       maybeWork();
       return;
     }
-    assert(
-      fn.ready,
-      'should be ready when getting a response message');
+    assert(fn.ready, 'should be ready when getting a response message');
     assert(
       fn.working,
       'worker should be working when getting a response message'
@@ -86,7 +84,7 @@ function createWorkerFor(functionName, env, update) {
   return fn;
 
   function maybeWork() {
-    if ((workQueue.length === 0) || (!fn.ready) || fn.working) {
+    if (workQueue.length === 0 || !fn.ready || fn.working) {
       return;
     }
     fn.working = true;

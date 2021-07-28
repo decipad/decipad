@@ -11,7 +11,11 @@ export default {
   },
 
   Mutation: {
-    async updateSelf(_: any, { props }: { props: Partial<UserInput> }, context: GraphqlContext): Promise<User> {
+    async updateSelf(
+      _: any,
+      { props }: { props: Partial<UserInput> },
+      context: GraphqlContext
+    ): Promise<User> {
       const user = requireUser(context);
 
       const data = await tables();

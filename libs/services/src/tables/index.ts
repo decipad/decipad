@@ -5,7 +5,7 @@ import {
   ConcreteRecord,
   ConcreteDataTable,
   DataTable,
-  TableRecordIdentifier
+  TableRecordIdentifier,
 } from '@decipad/backendtypes';
 import timestamp from '../common/timestamp';
 import allPages from './all-pages';

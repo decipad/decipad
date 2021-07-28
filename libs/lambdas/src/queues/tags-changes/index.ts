@@ -11,7 +11,7 @@ import handle from '../handle';
 
 interface ResourceWithTag extends Resource {
   tag: string;
-};
+}
 
 export const handler = handle(tagsChangesHandler);
 

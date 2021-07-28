@@ -5,19 +5,25 @@ import {
   DynamoDbQuery,
   Changes,
   TableRecord,
-  TableRecordIdentifier
+  TableRecordIdentifier,
 } from '@decipad/backendtypes';
 import tables from '../tables';
 
 type SubscribeArguments = {
-  subscriptionId: ID
-  connectionId: ID
-  user: TableRecordIdentifier,
-  type: string,
-  filter?: string
+  subscriptionId: ID;
+  connectionId: ID;
+  user: TableRecordIdentifier;
+  type: string;
+  filter?: string;
 };
 
-async function subscribe<T extends TableRecord>({subscriptionId, connectionId, user, type, filter }: SubscribeArguments): Promise<AsyncIterable<Changes<T>>> {
+async function subscribe<T extends TableRecord>({
+  subscriptionId,
+  connectionId,
+  user,
+  type,
+  filter,
+}: SubscribeArguments): Promise<AsyncIterable<Changes<T>>> {
   const data = await tables();
   const newSubscription = {
     id: subscriptionId,
@@ -33,11 +39,19 @@ async function subscribe<T extends TableRecord>({subscriptionId, connectionId, u
   return fakeAsyncIterable();
 }
 
-async function notifyOne<T extends TableRecord>(user: TableRecordIdentifier, type: string, changes: Changes<T>) {
+async function notifyOne<T extends TableRecord>(
+  user: TableRecordIdentifier,
+  type: string,
+  changes: Changes<T>
+) {
   await notifyMany([user.id], type, changes);
 }
 
-async function notifyMany<T extends TableRecord>(userIds: ID[], type: string, changes: Changes<T>) {
+async function notifyMany<T extends TableRecord>(
+  userIds: ID[],
+  type: string,
+  changes: Changes<T>
+) {
   changes = canonifyChanges(changes);
   await arc.queues.publish({
     name: `notify-subscriptions`,
@@ -49,7 +63,11 @@ async function notifyMany<T extends TableRecord>(userIds: ID[], type: string, ch
   });
 }
 
-async function notifyAllWithAccessTo<T extends TableRecord>(resource: URI, type: string, _changes: Changes<T>) {
+async function notifyAllWithAccessTo<T extends TableRecord>(
+  resource: URI,
+  type: string,
+  _changes: Changes<T>
+) {
   const changes = canonifyChanges(_changes);
   const data = await tables();
 
@@ -87,12 +105,14 @@ function fakeAsyncIterable<T extends TableRecord>(): AsyncIterable<Changes<T>> {
             // do nothing
           });
         },
-      }
-    }
+      };
+    },
   };
 }
 
-function canonifyChanges<T extends TableRecord>(changes: Changes<T>): Changes<T> {
+function canonifyChanges<T extends TableRecord>(
+  changes: Changes<T>
+): Changes<T> {
   if (!changes.added) {
     changes.added = [];
   }

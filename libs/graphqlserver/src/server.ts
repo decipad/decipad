@@ -13,7 +13,7 @@ export default function createServer() {
     context,
     plugins: [
       monitor,
-      ApolloServerPluginLandingPageGraphQLPlayground(playground)
+      ApolloServerPluginLandingPageGraphQLPlayground(playground),
     ],
   });
 }
