@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -euo pipefai
+set -euo pipefail
 
 cd ../..
 npm run build:backend
