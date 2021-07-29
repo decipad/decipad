@@ -11,7 +11,7 @@ import {
 } from '../utils';
 import { getDateFromAstForm } from '../date';
 
-import { callBuiltin } from './callBuiltin';
+import { callBuiltinFunctor } from '../builtins';
 import { Context, makeContext } from './context';
 import { inferSequence } from './sequence';
 import { findBadColumn, unifyColumnSizes, getLargestColumn } from './table';
@@ -163,7 +163,7 @@ export const inferExpression = withErrorSource(
         if (functionDefinition != null) {
           return await inferFunction(ctx, functionDefinition, givenArguments);
         } else {
-          return callBuiltin(expr, fName, ...givenArguments);
+          return callBuiltinFunctor(expr, fName, ...givenArguments);
         }
       }
       case 'given': {

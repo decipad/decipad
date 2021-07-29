@@ -1,9 +1,9 @@
 import { AST } from '..';
-import { builtins, hasBuiltin } from '../builtins';
 import { Type } from '../type';
 import { automapTypes } from '../dimtools';
+import { builtins, hasBuiltin } from '.';
 
-export const callBuiltin = (
+export const callBuiltinFunctor = (
   callExpr: AST.FunctionCall,
   builtinName: string,
   ...givenArguments: Type[]

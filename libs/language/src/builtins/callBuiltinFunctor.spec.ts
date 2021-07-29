@@ -2,7 +2,7 @@ import { AST } from '..';
 import { l } from '../utils';
 import { Type, ExtendArgs } from '../type';
 
-import { callBuiltin } from './callBuiltin';
+import { callBuiltinFunctor } from './callBuiltinFunctor';
 
 const testNode = l('test-node');
 
@@ -31,7 +31,7 @@ const second: AST.Unit = {
 };
 
 // @ts-expect-error testNode type not specific enough TODO fix
-const testFunctor = callBuiltin.bind(null, testNode);
+const testFunctor = callBuiltinFunctor.bind(null, testNode);
 
 describe('callBuiltin', () => {
   it('dateCmpFunctor', () => {

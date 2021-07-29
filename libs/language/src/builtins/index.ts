@@ -3,6 +3,9 @@ import { getDefined, getInstanceof } from '../utils';
 import { addTimeQuantity, sortSpecificities } from '../date';
 import { AnyValue, Date, TimeQuantity } from '../interpreter/Value';
 
+export { callBuiltinFunctor } from './callBuiltinFunctor';
+export { callBuiltin } from './callBuiltin';
+
 export interface BuiltinSpec {
   name: string;
   argCount: number;
