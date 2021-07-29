@@ -44,15 +44,13 @@ const prettyPrint = (node: AST.Node, indent: number) => {
     }
   }
 
-  let argsStr;
   if (perLine) {
-    argsStr =
-      '\n' + printedArgs.map((a) => '  '.repeat(indent + 1) + a).join('\n');
-  } else {
-    argsStr = printedArgs.join(' ');
-  }
+    const args = printedArgs.map((a) => '  '.repeat(indent + 1) + a);
 
-  return `(${fname} ${argsStr})`;
+    return `(${fname}\n${args.join('\n')})`;
+  } else {
+    return `(${fname} ${printedArgs.join(' ')})`;
+  }
 };
 
 export const prettyPrintAST = (ast: AST.Node) => prettyPrint(ast, 0);
