@@ -32,6 +32,20 @@ const withErrorSource =
     }
   };
 
+/** Push the stack and set Context.hasPrevious for the duration of `fn` */
+const pushStackAndPrevious = async (
+  ctx: Context,
+  fn: () => Promise<Type>
+): Promise<Type> => {
+  const savedHasPrevious = ctx.hasPrevious;
+  ctx.hasPrevious = true;
+  try {
+    return await ctx.stack.withPush(fn);
+  } finally {
+    ctx.hasPrevious = savedHasPrevious;
+  }
+};
+
 /*
  Walk depth-first into an expanded AST.Expression, collecting the type of things beneath and checking it against the current iteration's constraints.
 
@@ -98,9 +112,7 @@ export const inferExpression = withErrorSource(
       case 'table': {
         const columns = expr.args;
 
-        ctx.hasPrevious = true;
-
-        const tableType = await ctx.stack.withPush(async () => {
+        const tableType = await pushStackAndPrevious(ctx, async () => {
           const columnDefs = [];
           const columnNames = [];
 
@@ -118,8 +130,6 @@ export const inferExpression = withErrorSource(
 
           return Type.buildTuple(columnDefs, columnNames);
         });
-
-        ctx.hasPrevious = false;
 
         return tableType.mapType(() => {
           const unified =
@@ -177,7 +187,7 @@ export const inferExpression = withErrorSource(
         const largestColumn =
           tupleTypes != null ? getLargestColumn(tupleTypes) : null;
 
-        return await ctx.stack.withPush(async () => {
+        return await pushStackAndPrevious(ctx, async () => {
           if (cellType != null && columnSize != null) {
             ctx.stack.set(refName, cellType);
 
