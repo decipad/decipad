@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { parse as parseDotEnv } from 'dotenv';
@@ -48,6 +49,27 @@ export function createSandboxEnv(workerId: number): ISandboxEnvReturn {
   };
 
   // this is the only configuration that the tests should need to know:
+=======
+import { Config } from './config';
+
+export type Env = Record<string, string>;
+
+type ISandboxEnvReturn = [Env, Config];
+
+export function createSandboxEnv(workerId: number): ISandboxEnvReturn {
+  const portBase = '' + (3333 + workerId * 100 - Math.ceil(Math.random() * 50));
+  const tablesPort = portBase + '2'; // string concat, just like Architect does
+  const env = {
+    ...process.env,
+    PORT: portBase,
+    DECI_PORT: portBase,
+    NEXTAUTH_URL: `http://localhost:${portBase}/api/auth`,
+    ARC_EVENTS_PORT: portBase + '1', // string concat, just like Architect does
+    ARC_TABLES_PORT: tablesPort,
+    DECI_S3_ENDPOINT: `localhost:${portBase + '3'}`,
+  };
+
+>>>>>>> WIP
   const remoteConfig = {
     apiPort: Number(portBase),
     tablesPort: Number(tablesPort),
@@ -55,7 +77,11 @@ export function createSandboxEnv(workerId: number): ISandboxEnvReturn {
 
   // set some local environment variables
   // that some libraries need.
+<<<<<<< HEAD
   Object.assign(process.env, appConfig);
+=======
+  process.env.ARC_TABLES_PORT = tablesPort;
+>>>>>>> WIP
 
   return [env, remoteConfig];
 }
