@@ -1,13 +1,15 @@
 /* eslint-env jest */
 
 import arc from '@architect/functions';
-import test from './utils/test-with-sandbox';
-import { withAuth, gql } from './utils/call-graphql';
-import { withAuth as callWithAuth } from './utils/call-simple';
-import auth from './utils/auth';
+import test from './sandbox/test';
 import { create as createResourcePermission } from './utils/permissions';
 
-test('share with email', () => {
+test('share with email', ({
+  graphql: { withAuth },
+  gql,
+  http: { withAuth: callWithAuth },
+  auth,
+}) => {
   let targetUserId: string;
 
   beforeAll(async () => {

@@ -5,13 +5,15 @@ import { createReadStream } from 'fs';
 import { readFile } from 'fs/promises';
 import { join } from 'path';
 import { Workspace, Pad, Attachment } from '@decipad/backendtypes';
-import test from './utils/test-with-sandbox';
-import { withAuth, withoutAuth, gql } from './utils/call-graphql';
-import call from './utils/call-simple';
-import auth from './utils/auth';
+import test from './sandbox/test';
 import { timeout } from './utils/timeout';
 
-test('attach files', () => {
+test('attach files', ({
+  graphql: { withAuth, withoutAuth },
+  gql,
+  http: { call },
+  auth,
+}) => {
   let workspace: Workspace;
   let pad: Pad;
   let fileHandle: string | undefined;
