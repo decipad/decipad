@@ -98,7 +98,7 @@ export const inferExpression = withErrorSource(
       case 'table': {
         const columns = expr.args;
 
-        ctx.inTable = true;
+        ctx.hasPrevious = true;
 
         const tableType = await ctx.stack.withPush(async () => {
           const columnDefs = [];
@@ -118,7 +118,8 @@ export const inferExpression = withErrorSource(
 
           return Type.buildTuple(columnDefs, columnNames);
         });
-        ctx.inTable = false;
+
+        ctx.hasPrevious = false;
 
         return tableType.mapType(() => {
           const unified =
@@ -154,7 +155,7 @@ export const inferExpression = withErrorSource(
           fArgs.map((arg) => () => inferExpression(ctx, arg))
         );
 
-        if (ctx.inTable && fName === 'previous') {
+        if (ctx.hasPrevious && fName === 'previous') {
           return givenArguments[0];
         }
 
@@ -163,7 +164,7 @@ export const inferExpression = withErrorSource(
         if (functionDefinition != null) {
           return await inferFunction(ctx, functionDefinition, givenArguments);
         } else {
-          return callBuiltinFunctor(expr, fName, ...givenArguments);
+          return callBuiltinFunctor(fName, ...givenArguments);
         }
       }
       case 'given': {
