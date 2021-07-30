@@ -3,7 +3,6 @@
 import waitForExpect from 'wait-for-expect';
 import test from './sandbox';
 import { create as createResourcePermission } from './utils/permissions';
-import test from './sandbox/test';
 
 test('share with user', ({ test: it, graphql: { withAuth }, gql, auth }) => {
   beforeAll(async () => {
