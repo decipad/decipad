@@ -1,6 +1,5 @@
 import { spawn, ChildProcess } from 'child_process';
 import assert from 'assert';
-import dotenv from 'dotenv';
 import { join } from 'path';
 import lockingFile from './locking-file';
 import { Env } from './sandbox-env';
@@ -9,10 +8,6 @@ import { Config } from './config';
 let child: ChildProcess | undefined;
 let started = false;
 let stoppedResolve: (code: number | null) => void;
-
-dotenv.config({
-  path: join(__dirname, '..', '..', '.env'),
-});
 
 const workerId = Number(process.env.JEST_WORKER_ID);
 assert(!!workerId, 'need JEST_WORKER_ID env var to be defined');

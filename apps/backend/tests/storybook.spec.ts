@@ -5,7 +5,7 @@ import path from 'path';
 import { sync as mkdirp } from 'mkdirp';
 import test from './sandbox';
 
-test('the storybook handler', ({ http: { call } }) => {
+test('the storybook handler', ({ http: { call: fetch } }) => {
   beforeAll(() => {
     const storyBookEntryFolder = path.join(
       __dirname,
@@ -26,7 +26,7 @@ test('the storybook handler', ({ http: { call } }) => {
   it.each(['/.storybook/', '/.storybook'])(
     'redirects %s to the storybook index.html',
     async (path) => {
-      const resp = await call(path);
+      const resp = await fetch(path);
       expect(resp.redirected).toBe(true);
       expect(new URL(resp.url).pathname).toBe('/.storybook/index.html');
     }
