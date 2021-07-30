@@ -4,6 +4,8 @@ import fs from 'fs';
 import path from 'path';
 import { sync as mkdirp } from 'mkdirp';
 import test from './sandbox';
+import fs from 'fs';
+import path from 'path';
 
 test('the storybook handler', ({ test: it, http: { call: fetch } }) => {
   beforeAll(() => {
