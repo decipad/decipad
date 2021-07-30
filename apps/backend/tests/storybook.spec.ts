@@ -1,19 +1,24 @@
 /* eslint-env jest */
 
-import test from './sandbox';
 import fs from 'fs';
 import path from 'path';
+import { sync as mkdirp } from 'mkdirp';
+import test from './sandbox';
 
 test('the storybook handler', ({ http: { call } }) => {
   beforeAll(() => {
-    const storyBookEntryFilePath = path.join(
+    const storyBookEntryFolder = path.join(
       __dirname,
       '..',
       'public',
-      '.storybook',
+      '.storybook'
+    );
+    const storyBookEntryFilePath = path.join(
+      storyBookEntryFolder,
       'index.html'
     );
     if (!fs.existsSync(storyBookEntryFilePath)) {
+      mkdirp(storyBookEntryFolder);
       fs.writeFileSync(storyBookEntryFilePath, 'hello');
     }
   });
