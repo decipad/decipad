@@ -1,7 +1,7 @@
 /* eslint-env jest */
 
 import { Workspace, Pad } from '@decipad/backendtypes';
-import test from './sandbox/test';
+import test from './sandbox';
 import { encode } from './utils/resource';
 
 test('duplicate pads', ({

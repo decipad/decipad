@@ -1,7 +1,7 @@
 /* eslint-env jest */
 
 import { ApolloClient, StoreObject } from '@apollo/client';
-import test from './sandbox/test';
+import test from './sandbox';
 
 test('graphql subscriptions', ({ subscriptionClient: createClient, gql }) => {
   let client: ApolloClient<StoreObject>;

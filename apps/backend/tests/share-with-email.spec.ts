@@ -1,7 +1,7 @@
 /* eslint-env jest */
 
 import arc from '@architect/functions';
-import test from './sandbox/test';
+import test from './sandbox';
 import { create as createResourcePermission } from './utils/permissions';
 
 test('share with email', ({
@@ -160,7 +160,7 @@ test('share with email', ({
 
     expect(invites).toHaveLength(1);
     const invite = invites[0];
-    const inviteAcceptLink = `http://localhost:${process.env.PORT}/api/invites/${invite.id}/accept`;
+    const inviteAcceptLink = `/api/invites/${invite.id}/accept`;
 
     const call = callWithAuth((await auth(targetUserId)).token);
     await call(inviteAcceptLink);

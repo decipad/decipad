@@ -1,7 +1,7 @@
 /* eslint-env jest */
 
 import arc from '@architect/functions';
-import test from './sandbox/test';
+import test from './sandbox';
 import { Workspace, Pad, Role, RoleInvitation } from '@decipad/backendtypes';
 import { timeout } from './utils/timeout';
 

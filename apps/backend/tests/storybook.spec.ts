@@ -1,6 +1,6 @@
 /* eslint-env jest */
 
-import test from './sandbox/test';
+import test from './sandbox';
 
 test('the storybook handler', ({ http: { call } }) => {
   it.each(['/.storybook/', '/.storybook'])(

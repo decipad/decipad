@@ -2,7 +2,7 @@
 
 import Automerge from 'automerge';
 import { encode } from './utils/resource';
-import test from './sandbox/test';
+import test from './sandbox';
 import { create as createResourcePermission } from './utils/permissions';
 
 test('sync docs', ({ http: { withAuth }, auth }) => {

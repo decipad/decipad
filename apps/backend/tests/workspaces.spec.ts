@@ -1,7 +1,7 @@
 /* eslint-env jest */
 
 import { Workspace, Role, RoleInvitation } from '@decipad/backendtypes';
-import test from './sandbox/test';
+import test from './sandbox';
 
 test('workspaces', ({
   graphql: { withAuth, withoutAuth },
