@@ -28,7 +28,6 @@ export async function create(args: ResourceCreateArgs) {
   let resourceType = _resourceType;
   let resourceId = _resourceId;
 
-  console.log('arc tables port is ', process.env.ARC_TABLES_PORT);
   const data = await arc.tables();
 
   const resource = resourceUri
