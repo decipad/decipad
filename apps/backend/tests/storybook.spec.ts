@@ -19,7 +19,7 @@ test('the storybook handler', ({ test: it, http: { call: fetch } }) => {
     );
     if (!fs.existsSync(storyBookEntryFilePath)) {
       mkdirp(storyBookEntryFolder);
-      fs.writeFileSync(storyBookEntryFilePath, 'hello');
+      fs.writeFileSync(storyBookEntryFilePath, '');
     }
   });
 
