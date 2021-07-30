@@ -29,14 +29,15 @@ export function createSandboxEnv(workerId: number): ISandboxEnvReturn {
 
   // configure Architect's ports
   const portBase = '' + (3333 + workerId * 100 - Math.ceil(Math.random() * 50));
-  const tablesPort = portBase + '2'; // string concat, just like Architect does
   const eventsPort = portBase + '1'; // string concat, just like Architect does
+  const tablesPort = portBase + '2'; // string concat, just like Architect does
+  const s3Port = portBase + '3';
   const appConfig = {
     PORT: portBase,
     NEXTAUTH_URL: new URL('api/auth', baseUrl(portBase)).href,
     ARC_EVENTS_PORT: eventsPort,
     ARC_TABLES_PORT: tablesPort,
-    DECI_S3_ENDPOINT: `localhost:${portBase + '3'}`,
+    DECI_S3_ENDPOINT: `localhost:${s3Port}`,
   };
 
   // the final sandbox environment:
