@@ -1,7 +1,7 @@
 /* eslint-env jest */
 import waitForExpect from 'wait-for-expect';
 import { Workspace, Pad } from '@decipad/backendtypes';
-import test from './sandbox/test';
+import test from './sandbox';
 import { timeout } from './utils/timeout';
 import { ObservableSubscription } from '@apollo/client';
 

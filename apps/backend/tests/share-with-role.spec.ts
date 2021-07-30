@@ -2,7 +2,7 @@
 
 import waitForExpect from 'wait-for-expect';
 import { Workspace, Role } from '@decipad/backendtypes';
-import test from './sandbox/test';
+import test from './sandbox';
 import { create as createResourcePermission } from './utils/permissions';
 
 waitForExpect.defaults.timeout = 10000;

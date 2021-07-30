@@ -5,7 +5,7 @@ import { createReadStream } from 'fs';
 import { readFile } from 'fs/promises';
 import { join } from 'path';
 import { Workspace, Pad, Attachment } from '@decipad/backendtypes';
-import test from './sandbox/test';
+import test from './sandbox';
 import { timeout } from './utils/timeout';
 
 test('attach files', ({

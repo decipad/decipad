@@ -6,7 +6,7 @@ import {
   parse as parseCookies,
 } from 'simple-cookie';
 import { encode as qsEncode } from 'querystring';
-import test from './sandbox/test';
+import test from './sandbox';
 
 waitForExpect.defaults.interval = 250;
 

@@ -3,7 +3,7 @@
 import waitForExpect from 'wait-for-expect';
 import { ObservableSubscription } from '@apollo/client';
 import { Workspace, Role, RoleInvitation } from '@decipad/backendtypes';
-import test from './sandbox/test';
+import test from './sandbox';
 import { timeout } from './utils/timeout';
 
 waitForExpect.defaults.interval = 250;
@@ -151,7 +151,7 @@ test('workspaces changes', ({
 
   it('allows receiving user to accept invitation for role', async () => {
     const invitesForUrl = invites.map((i) => i.id).join(',');
-    const inviteAcceptLink = `http://localhost:${process.env.PORT}/api/invites/${invitesForUrl}/accept`;
+    const inviteAcceptLink = `/api/invites/${invitesForUrl}/accept`;
     const call = callSimpleWithAuth((await auth('test user id 2')).token);
     await call(inviteAcceptLink);
 
