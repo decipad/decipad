@@ -48,7 +48,6 @@ export function createSandboxEnv(workerId: number): ISandboxEnvReturn {
   };
 
   // this is the only configuration that the tests should need to know:
-
   const remoteConfig = {
     apiPort: Number(portBase),
     tablesPort: Number(tablesPort),
