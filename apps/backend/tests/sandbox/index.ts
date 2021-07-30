@@ -1,7 +1,6 @@
 /* eslint-env jest */
 
 import sandbox from './sandbox';
-import { timeout } from '../utils/timeout';
 import { createSandboxEnv } from './sandbox-env';
 import callGraphql, { gql } from './call-graphql';
 import call from './call-simple';
@@ -40,7 +39,6 @@ function testWithSandbox(description: string, fn: (args: TestGoodies) => void) {
 
     afterAll(async () => {
       await sandbox.stop();
-      await timeout(4000);
     });
 
     fn(testGoodies);
