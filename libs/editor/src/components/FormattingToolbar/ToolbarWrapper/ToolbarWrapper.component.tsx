@@ -33,7 +33,7 @@ export const ToolbarWrapper: FC = ({ children }) => {
 
   useEffect(() => {
     const el = ref.current;
-    if (editor) {
+    if (editor && el) {
       const { selection } = editor;
 
       const whiteList = [ELEMENT_PARAGRAPH, ELEMENT_H2, ELEMENT_H3];
@@ -48,10 +48,6 @@ export const ToolbarWrapper: FC = ({ children }) => {
         }
         return;
       };
-
-      if (!el) {
-        return;
-      }
 
       if (
         !selection ||
@@ -69,9 +65,9 @@ export const ToolbarWrapper: FC = ({ children }) => {
         const domRange = domSelection.getRangeAt(0);
         const rect = domRange.getBoundingClientRect();
         el.style.opacity = '1';
-        el.style.top = `${rect.top + window.pageYOffset - el.offsetHeight}px`;
+        el.style.top = `${rect.top + window.scrollY - el.offsetHeight}px`;
         el.style.left = `${
-          rect.left + window.pageXOffset - el.offsetWidth / 2 + rect.width / 2
+          rect.left + window.scrollX - el.offsetWidth / 2 + rect.width / 2
         }px`;
       }
 
