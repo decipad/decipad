@@ -19,6 +19,8 @@ echo "Building storybook..."
 npm run build:storybook
 cp -r dist/storybook/ui/. apps/backend/public/.storybook
 
+echo "Building backend..."
+npm run build:backend
 
 echo "Deploying \"$DEPLOY_NAME\"...";
 cd apps/backend
