@@ -1,10 +1,10 @@
+import { produce } from 'immer';
 import { Type, build as t } from '../type';
 import { getDefined, getInstanceof } from '../utils';
 import { addTimeQuantity, sortSpecificities } from '../date';
 import { AnyValue, Date, Scalar, TimeQuantity } from '../interpreter/Value';
 
 import { overloadBuiltin } from './overloadBuiltin';
-import produce from 'immer';
 export { callBuiltinFunctor } from './callBuiltinFunctor';
 export { callBuiltin } from './callBuiltin';
 
@@ -164,9 +164,7 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
         initial.isScalar('number'),
         growthRate.isScalar('number'),
         period.isColumn()
-      ).mapType(() =>
-        t.column(t.number(), getDefined(period.columnSize))
-      ),
+      ).mapType(() => t.column(t.number(), getDefined(period.columnSize))),
   },
   transpose: {
     argCount: 1,
