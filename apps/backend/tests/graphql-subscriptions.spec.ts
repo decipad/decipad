@@ -3,7 +3,11 @@
 import { ApolloClient, StoreObject } from '@apollo/client';
 import test from './sandbox';
 
-test('graphql subscriptions', ({ subscriptionClient: createClient, gql }) => {
+test('graphql subscriptions', ({
+  test: it,
+  subscriptionClient: createClient,
+  gql,
+}) => {
   let client: ApolloClient<StoreObject>;
 
   it('can create client', async () => {

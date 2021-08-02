@@ -9,6 +9,7 @@ import { timeout } from './utils/timeout';
 waitForExpect.defaults.interval = 250;
 
 test('pad tags', ({
+  test: it,
   subscriptionClient: createClient,
   graphql: { withAuth },
   gql,

@@ -10,7 +10,7 @@ import test from './sandbox';
 
 waitForExpect.defaults.interval = 250;
 
-test('sign-in via magic link', ({ http: { call } }) => {
+test('sign-in via magic link', ({ test: it, http: { call } }) => {
   it('requests sign-in email', async () => {
     const csrfTokenResp = await call(`/api/auth/csrf`);
     const cookies = csrfTokenResp.headers.get('set-cookie');

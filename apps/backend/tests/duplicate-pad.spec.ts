@@ -5,6 +5,7 @@ import test from './sandbox';
 import { encode } from './utils/resource';
 
 test('duplicate pads', ({
+  test: it,
   graphql: { withAuth },
   gql,
   http: { withAuth: restWithAuth },

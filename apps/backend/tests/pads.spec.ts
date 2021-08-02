@@ -6,6 +6,7 @@ import { Workspace, Pad, Role, RoleInvitation } from '@decipad/backendtypes';
 import { timeout } from './utils/timeout';
 
 test('pads', ({
+  test: it,
   graphql: { withAuth, withoutAuth },
   gql,
   http: { withAuth: callWithAuth },

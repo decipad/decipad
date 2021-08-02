@@ -8,6 +8,7 @@ import auth from './auth';
 import subscriptionClient from './subscription-client';
 
 export interface TestGoodies {
+  test: typeof it;
   graphql: ReturnType<typeof callGraphql>;
   http: ReturnType<typeof call>;
   subscriptionClient: ReturnType<typeof subscriptionClient>;
@@ -16,6 +17,7 @@ export interface TestGoodies {
 }
 
 function testWithSandbox(description: string, fn: (args: TestGoodies) => void) {
+  let shownEnv = false;
   const workerId = process.env.JEST_WORKER_ID;
   if (typeof workerId === 'undefined') {
     throw new Error(
@@ -24,25 +26,91 @@ function testWithSandbox(description: string, fn: (args: TestGoodies) => void) {
   }
   const [env, config] = createSandboxEnv(Number(workerId));
 
+  // enrich test function with jest test helper functions
+  test.only = wrapTestHelper(it.only);
+  test.skip = wrapTestHelper(it.skip);
+  test.todo = it.todo;
+  test.concurrent = wrapTestHelper(it.concurrent);
+  test.each = (collection: Array<any>) => wrapTestHelper(it.each(collection));
+
   const testGoodies = {
     graphql: callGraphql(config),
     http: call(config),
     subscriptionClient: subscriptionClient(config),
     auth: auth(config),
     gql,
+    test,
   };
 
   return describe(description, () => {
     beforeAll(async () => {
-      await sandbox.start(env, config);
+      try {
+        await sandbox.start(env, config);
+      } catch (err) {
+        showEnv();
+      }
     }, 20000);
 
     afterAll(async () => {
       await sandbox.stop();
     });
 
-    fn(testGoodies);
+    fn(testGoodies as TestGoodies);
   });
+
+  function test(description: string, fn: () => Promise<any> | void) {
+    return it(description, wrap(fn));
+  }
+
+  function wrap(
+    fn: (_done?: (err?: Error) => void) => Promise<any> | void
+  ): any {
+    return (...args: [cb?: (err?: Error) => void]) => {
+      const callback = args[0] as (err?: Error) => void | undefined;
+      try {
+        const ret = fn(done);
+        if (ret instanceof Promise) {
+          return ret.catch((err) => {
+            showEnv();
+            throw err;
+          });
+        }
+        return ret;
+      } catch (err) {
+        done(err);
+        showEnv();
+        throw err;
+      }
+
+      function done(err?: Error) {
+        if (err) {
+          showEnv();
+        }
+        if (callback) {
+          callback(err);
+        }
+      }
+    };
+  }
+
+  function wrapTestHelper(targetFn: (desc: string, fn: () => any) => any) {
+    return (desc: string, fn: () => any) => {
+      targetFn(desc, wrap(fn));
+    };
+  }
+
+  function showEnv() {
+    if (!shownEnv) {
+      shownEnv = true;
+      console.log(
+        `Printing sandbox environment because an error happened:\n${JSON.stringify(
+          env,
+          null,
+          '\t'
+        )}`
+      );
+    }
+  }
 }
 
 export default testWithSandbox;

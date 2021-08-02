@@ -4,7 +4,7 @@ import waitForExpect from 'wait-for-expect';
 import test from './sandbox';
 import { create as createResourcePermission } from './utils/permissions';
 
-test('share with user', ({ graphql: { withAuth }, gql, auth }) => {
+test('share with user', ({ test: it, graphql: { withAuth }, gql, auth }) => {
   beforeAll(async () => {
     // create a permission to a resource to share
     await createResourcePermission({
