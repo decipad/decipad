@@ -4,6 +4,7 @@ import { Workspace, Role, RoleInvitation } from '@decipad/backendtypes';
 import test from './sandbox';
 
 test('workspaces', ({
+  test: it,
   graphql: { withAuth, withoutAuth },
   gql,
   http: { withAuth: callWithAuth },

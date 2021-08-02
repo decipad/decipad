@@ -8,7 +8,7 @@ import { create as createResourcePermission } from './utils/permissions';
 waitForExpect.defaults.timeout = 10000;
 waitForExpect.defaults.interval = 500;
 
-test('share with role', ({ graphql: { withAuth }, gql, auth }) => {
+test('share with role', ({ test: it, graphql: { withAuth }, gql, auth }) => {
   let workspace: Workspace;
   let role: Role;
 

@@ -15,6 +15,7 @@ type UserKeyValidation = {
 };
 
 test('registration via magic link', ({
+  test: it,
   graphql: { withAuth, withoutAuth },
   http: { call: fetch },
   gql,

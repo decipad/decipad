@@ -5,6 +5,7 @@ import test from './sandbox';
 import { create as createResourcePermission } from './utils/permissions';
 
 test('share with email', ({
+  test: it,
   graphql: { withAuth },
   gql,
   http: { withAuth: callWithAuth },

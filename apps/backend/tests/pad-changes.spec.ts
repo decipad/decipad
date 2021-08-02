@@ -8,6 +8,7 @@ import { ObservableSubscription } from '@apollo/client';
 waitForExpect.defaults.interval = 250;
 
 test('pad changes', ({
+  test: it,
   subscriptionClient: createClient,
   graphql: { withAuth },
   gql,

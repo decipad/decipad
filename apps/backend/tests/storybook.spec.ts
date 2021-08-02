@@ -5,7 +5,7 @@ import path from 'path';
 import { sync as mkdirp } from 'mkdirp';
 import test from './sandbox';
 
-test('the storybook handler', ({ http: { call: fetch } }) => {
+test('the storybook handler', ({ test: it, http: { call: fetch } }) => {
   beforeAll(() => {
     const storyBookEntryFolder = path.join(
       __dirname,

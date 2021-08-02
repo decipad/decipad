@@ -5,7 +5,7 @@ import { encode } from './utils/resource';
 import test from './sandbox';
 import { create as createResourcePermission } from './utils/permissions';
 
-test('sync docs', ({ http: { withAuth }, auth }) => {
+test('sync docs', ({ test: it, http: { withAuth }, auth }) => {
   let call: ReturnType<typeof withAuth>;
   const pad = {
     value: {
