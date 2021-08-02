@@ -62,22 +62,50 @@ function testWithSandbox(description: string, fn: (args: TestGoodies) => void) {
     return it(description, wrap(fn));
   }
 
+<<<<<<< HEAD
   function wrap(fn: (arg?: any) => Promise<any> | void): any {
     return (...args: [firstArg?: any]) => {
       const firstArg = args[0];
       try {
         const ret = firstArg !== undefined ? fn(firstArg) : fn();
+=======
+  function wrap(
+    fn: (_done?: (err?: Error) => void) => Promise<any> | void
+  ): any {
+    return (...args: [cb?: (err?: Error) => void]) => {
+      const callback = args[0] as (err?: Error) => void | undefined;
+      try {
+        const ret = fn(done);
+>>>>>>> backend tests: adds test wrapper that prints sandbox env
         if (ret instanceof Promise) {
           return ret.catch((err) => {
             showEnv();
             throw err;
           });
         }
+<<<<<<< HEAD
         return;
       } catch (err) {
         showEnv();
         throw err;
       }
+=======
+        return ret;
+      } catch (err) {
+        done(err);
+        showEnv();
+        throw err;
+      }
+
+      function done(err?: Error) {
+        if (err) {
+          showEnv();
+        }
+        if (callback) {
+          callback(err);
+        }
+      }
+>>>>>>> backend tests: adds test wrapper that prints sandbox env
     };
   }
 
