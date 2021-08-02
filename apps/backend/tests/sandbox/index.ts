@@ -62,33 +62,21 @@ function testWithSandbox(description: string, fn: (args: TestGoodies) => void) {
     return it(description, wrap(fn));
   }
 
-  function wrap(
-    fn: (_done?: (err?: Error) => void) => Promise<any> | void
-  ): any {
-    return (...args: [cb?: (err?: Error) => void]) => {
-      const callback = args[0] as (err?: Error) => void | undefined;
+  function wrap(fn: (arg?: any) => Promise<any> | void): any {
+    return (...args: [firstArg?: any]) => {
+      const firstArg = args[0];
       try {
-        const ret = fn(done);
+        const ret = firstArg !== undefined ? fn(firstArg) : fn();
         if (ret instanceof Promise) {
           return ret.catch((err) => {
             showEnv();
             throw err;
           });
         }
-        return ret;
+        return;
       } catch (err) {
-        done(err);
         showEnv();
         throw err;
-      }
-
-      function done(err?: Error) {
-        if (err) {
-          showEnv();
-        }
-        if (callback) {
-          callback(err);
-        }
       }
     };
   }
