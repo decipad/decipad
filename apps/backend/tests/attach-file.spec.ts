@@ -108,8 +108,8 @@ test('attach files', ({
     ).rejects.toThrow('Forbidden');
   });
 
-  it('authenticated user can upload an attachment', () => {
-    return new Promise((resolve, reject) => {
+  it('authenticated user can upload an attachment', async () => {
+    await new Promise((resolve, reject) => {
       (async () => {
         const client = withAuth(await auth());
 
