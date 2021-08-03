@@ -33,7 +33,7 @@ export const ToolbarWrapper: FC = ({ children }) => {
 
   useEffect(() => {
     const el = ref.current;
-    if (editor && el) {
+    if (editor) {
       const { selection } = editor;
 
       const whiteList = [ELEMENT_PARAGRAPH, ELEMENT_H2, ELEMENT_H3];
@@ -44,35 +44,30 @@ export const ToolbarWrapper: FC = ({ children }) => {
             editor,
             Path.parent(selection.anchor.path)
           );
-          return !whiteList.includes((node as any).type);
+          return whiteList.includes((node as any).type);
         }
         return false;
       };
 
       if (
-        !selection ||
-        !ReactEditor.isFocused(editor) ||
-        isCollapsed(selection) ||
-        Editor.string(editor, selection) === '' ||
+        selection &&
+        ReactEditor.isFocused(editor) &&
+        !isCollapsed(selection) &&
+        Editor.string(editor, selection) !== '' &&
         isInCompatibleBlocks()
       ) {
-        el.removeAttribute('style');
-        return;
-      }
-
-      const domSelection = window.getSelection();
-      if (domSelection) {
-        const domRange = domSelection.getRangeAt(0);
+        const domSelection = window.getSelection();
+        const domRange = domSelection!.getRangeAt(0);
         const rect = domRange.getBoundingClientRect();
-        el.style.opacity = '1';
-        el.style.top = `${rect.top + window.scrollY - el.offsetHeight}px`;
-        el.style.left = `${
-          rect.left + window.scrollX - el.offsetWidth / 2 + rect.width / 2
+        el!.style.opacity = '1';
+        el!.style.top = `${rect.top + window.scrollY - el!.offsetHeight}px`;
+        el!.style.left = `${
+          rect.left + window.scrollX - el!.offsetWidth / 2 + rect.width / 2
         }px`;
       }
-
-      return;
     }
+
+    return () => el!.removeAttribute('style');
   });
 
   return (
