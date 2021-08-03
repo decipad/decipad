@@ -38,7 +38,7 @@ export const ToolbarWrapper: FC = ({ children }) => {
 
       const whiteList = [ELEMENT_PARAGRAPH, ELEMENT_H2, ELEMENT_H3];
 
-      const isInCompatibleBlocks = (): boolean | undefined => {
+      const isInCompatibleBlocks = (): boolean => {
         if (selection) {
           const [node] = Editor.node(
             editor,
@@ -46,7 +46,7 @@ export const ToolbarWrapper: FC = ({ children }) => {
           );
           return !whiteList.includes((node as any).type);
         }
-        return;
+        return false;
       };
 
       if (
