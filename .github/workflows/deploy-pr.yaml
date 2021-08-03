@@ -6,9 +6,11 @@ on:
       - main
 
 jobs:
-  prepare:
+  deploy:
     runs-on: ubuntu-latest
     steps:
+      #### Prepare
+
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v1
         with:
@@ -46,11 +48,8 @@ jobs:
           restore-keys: |
             nx-node-modules-cache-
 
-  test:
-    needs:
-      - prepare
-    if: ${{ success() }}
-    steps:
+      #### Test
+
       - run: npm run lint
       - run: npm run typecheck
 
@@ -63,12 +62,8 @@ jobs:
       - name: Run end-to-end tests
         run: ./scripts/e2e.sh
 
-  deploy:
-    needs:
-      - prepare
-      - test
-    if: ${{ success() }}
-    steps:
+      #### Deploy
+
       - name: Name PR custom domain
         run: export DECI_CUSTOM_DOMAIN="pr-${{github.event.issue.number}}.dev.decipad.com"
 
@@ -101,11 +96,8 @@ jobs:
           npm run deploy
           scripts/push-sam.sh
 
-  notify:
-    name: Discord Notification
-    needs: # make sure the notification is sent AFTER the jobs you want included have completed
-      - deploy
-    steps:
+      #### Notify
+
       - name: Notify success
         if: ${{ success() }}
         uses: nobrayner/discord-webhook@v1
@@ -113,6 +105,7 @@ jobs:
           description: 'https://${{ env.DECI_CUSTOM_DOMAIN }} deployed'
           github-token: ${{ secrets.github_token }}
           discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
+
       - name: Notify failure
         if: ${{ failure() }}
         uses: nobrayner/discord-webhook@v1
