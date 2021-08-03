@@ -7,6 +7,10 @@ mkdir -p apps/backend/public
 npm run build:storybook
 cp -rT dist/storybook/ui/. apps/backend/public/.storybook
 
+echo "Building frontend..."
+npm run build:frontend
+cp -r dist/apps/client/exported/. apps/backend/public
+
 echo "Building the backend..."
 npm run build:backend
 

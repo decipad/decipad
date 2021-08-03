@@ -66,8 +66,8 @@ jobs:
 
       - name: Deploy
         env:
-          DEPLOY_NAME: "${{ github.event.pull_request.number }}"
-          DECI_CUSTOM_DOMAIN: "${{ github.event.pull_request.number }}.dev.decipad.com"
+          DEPLOY_NAME: '${{ github.event.pull_request.number }}'
+          DECI_CUSTOM_DOMAIN: '${{ github.event.pull_request.number }}.dev.decipad.com'
         run: |
           export SAM_LOCATION="s3://decipad-backend-sam/${{env.DECI_CUSTOM_DOMAIN}}"
 
@@ -107,6 +107,7 @@ jobs:
       - name: Notify
         uses: nobrayner/discord-webhook@v1
         with:
+          title: 'Deployment of PR ${{github.event.pull_request.number}} {{STATUS}}'
           description: 'https://${{  github.event.pull_request.number  }}.dev.decipad.com'
           github-token: ${{ secrets.github_token }}
           discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
