@@ -1,4 +1,4 @@
-name: Test and Deploy PR
+name: Deploy PR
 
 on:
   pull_request:
@@ -47,20 +47,6 @@ jobs:
           key: nx-node-modules-cache-${{ hashFiles('package-lock.json') }}
           restore-keys: |
             nx-node-modules-cache-
-
-      #### Test
-
-      - run: npm run lint
-      - run: npm run typecheck
-
-      - name: Make sure the frontend can be built
-        run: npm run build:frontend
-
-      #- name: Run tests
-      #  run: npm run test:coverage
-
-      #- name: Run end-to-end tests
-      #  run: ./scripts/e2e.sh
 
       #### Deploy
 
