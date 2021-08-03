@@ -1,5 +1,3 @@
-'use strict';
-
 // These values will be hard-coded for now so that we don't depend on flaky env vars
 // There are no secrets in these, so it's ok, you can relax.
 const CertificateArn = 'arn:aws:acm:eu-west-2:974894071214:certificate/98cb3526-6405-4341-80d1-6695b096ab05';
