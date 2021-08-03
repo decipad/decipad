@@ -96,24 +96,18 @@ jobs:
           npm run deploy:pr
           scripts/push-sam.sh
 
-      #### Notify
+  #### Notify
 
-      - name: Notify success
-        if: ${{ success() }}
+  notify:
+    name: Discord Notification
+    runs-on: ubuntu-latest
+    needs: # make sure the notification is sent AFTER the jobs you want included have completed
+      - deploy
+    steps:
+      - name: Notify
         uses: nobrayner/discord-webhook@v1
-        env:
-          DECI_CUSTOM_DOMAIN: '${{github.event.issue.number}}.dev.decipad.com'
         with:
-          description: 'https://${{ env.DECI_CUSTOM_DOMAIN }} deployed'
+          description: 'https://${{ github.event.issue.number }}.dev.decipad.com'
           github-token: ${{ secrets.github_token }}
           discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
-
-      - name: Notify failure
-        if: ${{ failure() }}
-        uses: nobrayner/discord-webhook@v1
-        env:
-          DECI_CUSTOM_DOMAIN: '${{github.event.issue.number}}.dev.decipad.com'
-        with:
-          description: 'https://${{ env.DECI_CUSTOM_DOMAIN }} failed to deploy'
-          github-token: ${{ secrets.github_token }}
-          discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
+          include-details: true

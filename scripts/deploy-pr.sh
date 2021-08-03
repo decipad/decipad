@@ -3,6 +3,7 @@
 set -euo pipefail
 
 echo "Building storybook..."
+mkdir -p apps/backend/public
 npm run build:storybook
 cp -rT dist/storybook/ui/. apps/backend/public/.storybook
 
