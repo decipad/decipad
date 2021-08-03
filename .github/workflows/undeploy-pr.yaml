@@ -36,12 +36,10 @@ jobs:
           aws-region: eu-west-2
 
       - name: Undeploy
-        env:
-          PR: ${{ github.event.pull_request.number }}
         run: |
-          export SAM_LOCATION="s3://decipad-backend-sam/{PR}.dev.decipad.com"
+          export SAM_LOCATION="s3://decipad-backend-sam/${{ github.event.pull_request.number }}.dev.decipad.com"
 
-          npm run undeploy:pr -- $PR --name decipad-backend
+          npm run undeploy:pr -- ${{ github.event.pull_request.number }} --name decipad-backend --force
           scripts/destroy-sam.sh
 
       - name: Notify
