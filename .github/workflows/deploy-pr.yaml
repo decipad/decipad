@@ -1,4 +1,4 @@
-name: Deploy
+name: Test and Deploy PR
 
 on:
   pull_request:
