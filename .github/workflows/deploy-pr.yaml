@@ -66,6 +66,7 @@ jobs:
 
       - name: Deploy
         env:
+          DEPLOY_NAME: '${{github.event.issue.number}}'
           DECI_CUSTOM_DOMAIN: '${{github.event.issue.number}}.dev.decipad.com'
         run: |
           export SAM_LOCATION="s3://decipad-backend-sam/${{env.DECI_CUSTOM_DOMAIN}}"
@@ -92,7 +93,7 @@ jobs:
 
           ./node_modules/.bin/arc env staging NODE_OPTIONS --enable-source-maps
           cd ../..
-          npm run deploy
+          npm run deploy:pr
           scripts/push-sam.sh
 
       #### Notify
