@@ -1,0 +1,126 @@
+name: Deploy
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: eu-west-2
+
+      - uses: actions/checkout@v2
+      - name: Use Node.js
+        uses: actions/setup-node@v2
+        with:
+          node-version: 14
+
+      - name: Cache NPM
+        uses: actions/cache@v2
+        with:
+          path: |
+            ~/.npm
+            ~/.cache
+          key: npm-and-cypress-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            npm-and-cypress-
+
+      - name: Install
+        run: npm ci
+
+      - name: Cache NX things
+        id: node-modules-nx-cache
+        uses: actions/cache@v2
+        with:
+          path: |
+            node_modules/.cache
+            dist
+          key: nx-node-modules-cache-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            nx-node-modules-cache-
+
+  test:
+    runs-on: ubuntu-latest
+    needs:
+      - prepare
+    if: ${{ success() }}
+    steps:
+      - run: npm run lint
+      - run: npm run typecheck
+
+      - name: Make sure the frontend can be built
+        run: npm run build:frontend
+
+      - name: Run tests
+        run: npm run test:coverage
+
+      - name: Run end-to-end tests
+        run: ./scripts/e2e.sh
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs:
+      - prepare
+      - test
+    if: ${{ success() }}
+    steps:
+      - name: Name PR custom domain
+        run: export DECI_CUSTOM_DOMAIN="pr-${{github.event.issue.number}}.dev.decipad.com"
+
+      - name: Deploy
+        run: |
+          export SAM_LOCATION="s3://decipad-backend-sam/${{env.DECI_CUSTOM_DOMAIN}}"
+
+          scripts/pull-sam.sh
+          cd apps/backend
+          ./node_modules/.bin/arc env staging JWT_SIGNING_PRIVATE_KEY ${{secrets.JWT_SIGNING_PRIVATE_KEY}}
+          ./node_modules/.bin/arc env staging NEXTAUTH_URL https://dev.decipad.com/api/auth
+          ./node_modules/.bin/arc env staging GITHUB_CLIENT_ID ${{secrets.DECI_GITHUB_CLIENT_ID}}
+          ./node_modules/.bin/arc env staging GITHUB_CLIENT_SECRET ${{secrets.DECI_GITHUB_CLIENT_SECRET}}
+          ./node_modules/.bin/arc env staging JWT_SECRET ${{secrets.JWT_SECRET}}
+          ./node_modules/.bin/arc env staging SENTRY_DSN ${{secrets.SENTRY_DSN}}
+          ./node_modules/.bin/arc env staging DECI_SES_ACCESS_KEY_ID '${{secrets.DECI_SES_ACCESS_KEY_ID}}'
+          ./node_modules/.bin/arc env staging DECI_SES_SECRET_ACCESS_KEY '${{secrets.DECI_SES_SECRET_ACCESS_KEY}}'
+          ./node_modules/.bin/arc env staging DECI_INVITE_EXPIRATION_SECONDS '${{secrets.DECI_INVITE_EXPIRATION_SECONDS}}'
+          ./node_modules/.bin/arc env staging DECI_KEY_VALIDATION_EXPIRATION_SECONDS '${{secrets.DECI_KEY_VALIDATION_EXPIRATION_SECONDS}}'
+          ./node_modules/.bin/arc env staging DECI_FROM_EMAIL_ADDRESS '${{secrets.DECI_FROM_EMAIL_ADDRESS}}'
+          ./node_modules/.bin/arc env staging DECI_APP_URL_BASE https://dev.decipad.com
+          ./node_modules/.bin/arc env staging DECI_S3_ENDPOINT 's3.eu-west-2.amazonaws.com'
+          ./node_modules/.bin/arc env staging DECI_S3_ACCESS_KEY_ID '${{secrets.DECI_S3_ACCESS_KEY_ID}}'
+          ./node_modules/.bin/arc env staging DECI_S3_SECRET_ACCESS_KEY '${{secrets.DECI_S3_SECRET_ACCESS_KEY}}'
+          ./node_modules/.bin/arc env staging DECI_S3_PADS_BUCKET '${{secrets.DECI_S3_PADS_BUCKET}}'
+          ./node_modules/.bin/arc env staging DECI_S3_ATTACHMENTS_BUCKET '${{secrets.DECI_S3_ATTACHMENTS_BUCKET}}'
+
+          ./node_modules/.bin/arc env staging NODE_OPTIONS --enable-source-maps
+          cd ../..
+          npm run deploy
+          scripts/push-sam.sh
+
+  notify:
+    name: Discord Notification
+    runs-on: ubuntu-latest
+    needs: # make sure the notification is sent AFTER the jobs you want included have completed
+      - deploy
+    steps:
+      - name: Notify success
+        if: ${{ success() }}
+        uses: nobrayner/discord-webhook@v1
+        with:
+          description: 'https://${{ env.DECI_CUSTOM_DOMAIN }} deployed'
+          github-token: ${{ secrets.github_token }}
+          discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
+      - name: Notify failure
+        if: ${{ failure() }}
+        uses: nobrayner/discord-webhook@v1
+        with:
+          description: 'https://${{ env.DECI_CUSTOM_DOMAIN }} failed to deploy'
+          github-token: ${{ secrets.github_token }}
+          discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
