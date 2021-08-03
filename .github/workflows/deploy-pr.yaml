@@ -64,10 +64,9 @@ jobs:
 
       #### Deploy
 
-      - name: Name PR custom domain
-        run: export DECI_CUSTOM_DOMAIN="pr-${{github.event.issue.number}}.dev.decipad.com"
-
       - name: Deploy
+        env:
+          DECI_CUSTOM_DOMAIN: '${{github.event.issue.number}}.dev.decipad.com'
         run: |
           export SAM_LOCATION="s3://decipad-backend-sam/${{env.DECI_CUSTOM_DOMAIN}}"
 
@@ -101,6 +100,8 @@ jobs:
       - name: Notify success
         if: ${{ success() }}
         uses: nobrayner/discord-webhook@v1
+        env:
+          DECI_CUSTOM_DOMAIN: '${{github.event.issue.number}}.dev.decipad.com'
         with:
           description: 'https://${{ env.DECI_CUSTOM_DOMAIN }} deployed'
           github-token: ${{ secrets.github_token }}
@@ -109,6 +110,8 @@ jobs:
       - name: Notify failure
         if: ${{ failure() }}
         uses: nobrayner/discord-webhook@v1
+        env:
+          DECI_CUSTOM_DOMAIN: '${{github.event.issue.number}}.dev.decipad.com'
         with:
           description: 'https://${{ env.DECI_CUSTOM_DOMAIN }} failed to deploy'
           github-token: ${{ secrets.github_token }}
