@@ -6,19 +6,15 @@ const HostedZoneId = 'Z03939041TD6X5Z4MAXDZ';
 function package({ arc, cloudformation, stage='staging', inventory, createFunction }) {
 
   const customDomain = process.env.DECI_CUSTOM_DOMAIN;
+  console.log(`Custom domain: stage = ${stage}, custom domain = ${customDomain}`);
   if (stage === 'staging' && customDomain) {
-    const url = new URL(customDomain);
-    if (url.host !== url.hostname) {
-      throw new Error('invalid host name in process.env.DECI_APP_URL_BASE: ${urlBase}');
-    }
-    const origin = url.hostname;
-    console.log(`Configuring domain name in deploy: ${origin}`);
+    console.log(`Configuring domain name in deploy: ${customDomain}`);
     cloudformation.Resources.HTTP.Properties.Domain = {
-      DomainName: origin,
+      DomainName: customDomain,
       CertificateArn,
       Route53: {
         HostedZoneId,
-        DistributionDomainName: origin,
+        DistributionDomainName: customDomain,
       }
     };
   }
