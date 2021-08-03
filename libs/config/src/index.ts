@@ -2,7 +2,7 @@ import { fail } from 'assert';
 
 export function s3() {
   return {
-    endpoint: env('DECI_S3_ENDPOINT', 'localhost:4568'),
+    endpoint: env('DECI_S3_ENDPOINT'),
     accessKeyId: env('DECI_S3_ACCESS_KEY_ID'),
     secretAccessKey: env('DECI_S3_SECRET_ACCESS_KEY'),
     buckets: {
