@@ -56,11 +56,11 @@ jobs:
       - name: Make sure the frontend can be built
         run: npm run build:frontend
 
-      - name: Run tests
-        run: npm run test:coverage
+      #- name: Run tests
+      #  run: npm run test:coverage
 
-      - name: Run end-to-end tests
-        run: ./scripts/e2e.sh
+      #- name: Run end-to-end tests
+      #  run: ./scripts/e2e.sh
 
       #### Deploy
 
