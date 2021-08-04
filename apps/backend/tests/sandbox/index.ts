@@ -67,19 +67,16 @@ function testWithSandbox(description: string, fn: (args: TestGoodies) => void) {
       const firstArg = args[0];
       try {
         const ret = firstArg !== undefined ? fn(firstArg) : fn();
+        if (ret instanceof Promise) {
+          return ret.catch((err) => {
+            showEnv();
+            err;
+          });
+        }
         return;
       } catch (err) {
         showEnv();
         throw err;
-      }
-
-      function done(err?: Error) {
-        if (err) {
-          showEnv();
-        }
-        if (callback) {
-          callback(err);
-        }
       }
     };
   }
