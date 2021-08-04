@@ -20,7 +20,7 @@ cd apps/backend
 cd ../..
 WSS=`grep -Eo "wss://[^/\"]+" ./tmp/deploy/result.txt`
 echo "Found WSS address: ${WSS}"
-echo "NEXT_PUBLIC_DECI_WS_URL=${WSS}" > apps/client/.env.production
+echo "NEXT_PUBLIC_DECI_WS_URL=${WSS}/staging" > apps/client/.env.production
 
 echo "Building frontend..."
 npm run build:frontend
