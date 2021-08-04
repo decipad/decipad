@@ -70,7 +70,7 @@ function testWithSandbox(description: string, fn: (args: TestGoodies) => void) {
         if (ret instanceof Promise) {
           return ret.catch((err) => {
             showEnv();
-            err;
+            throw err;
           });
         }
         return;
