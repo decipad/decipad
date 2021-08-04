@@ -32,7 +32,7 @@ export const ToolbarWrapper: FC = ({ children }) => {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const el = ref.current;
+    const el = ref.current!;
     if (editor) {
       const { selection } = editor;
 
@@ -59,15 +59,15 @@ export const ToolbarWrapper: FC = ({ children }) => {
         const domSelection = window.getSelection();
         const domRange = domSelection!.getRangeAt(0);
         const rect = domRange.getBoundingClientRect();
-        el!.style.opacity = '1';
-        el!.style.top = `${rect.top + window.scrollY - el!.offsetHeight}px`;
-        el!.style.left = `${
-          rect.left + window.scrollX - el!.offsetWidth / 2 + rect.width / 2
+        el.style.opacity = '1';
+        el.style.top = `${rect.top + window.scrollY - el.offsetHeight}px`;
+        el.style.left = `${
+          rect.left + window.scrollX - el.offsetWidth / 2 + rect.width / 2
         }px`;
       }
     }
 
-    return () => el!.removeAttribute('style');
+    return () => el.removeAttribute('style');
   });
 
   return (
