@@ -135,7 +135,7 @@
       "sourceRoot": "apps/client-e2e/src",
       "projectType": "application",
       "targets": {
-        "test": {
+        "e2e": {
           "executor": "@nrwl/jest:jest",
           "options": {
             "jestConfig": "apps/client-e2e/jest.config.js",

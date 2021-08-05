@@ -8,4 +8,4 @@ export PATH="${PWD}/node_modules/.bin:${PATH}"
 
 services_setup
 
-cd apps/client-e2e && nx test client-e2e $@
+cd apps/client-e2e && nx e2e client-e2e $@

@@ -14,4 +14,4 @@ The tests are structured like regular ol' jest tests.
 
 ## Run them tests
 
-`nx test client-e2e` (assumes frontend and backend are up!)
+`nx e2e client-e2e` (assumes frontend and backend are up!)
