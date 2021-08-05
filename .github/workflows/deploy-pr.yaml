@@ -56,28 +56,28 @@ jobs:
           DECI_CUSTOM_DOMAIN: '${{ github.event.pull_request.number }}.dev.decipad.com'
         run: |
           export SAM_LOCATION="s3://decipad-backend-sam/${{env.DECI_CUSTOM_DOMAIN}}"
-
           scripts/pull-sam.sh
-          cd apps/backend
-          ./node_modules/.bin/arc env staging JWT_SIGNING_PRIVATE_KEY ${{secrets.JWT_SIGNING_PRIVATE_KEY}}
-          ./node_modules/.bin/arc env staging NEXTAUTH_URL "https://${{ github.event.pull_request.number }}.dev.decipad.com/api/auth"
-          ./node_modules/.bin/arc env staging GITHUB_CLIENT_ID ${{secrets.DECI_GITHUB_CLIENT_ID}}
-          ./node_modules/.bin/arc env staging GITHUB_CLIENT_SECRET ${{secrets.DECI_GITHUB_CLIENT_SECRET}}
-          ./node_modules/.bin/arc env staging JWT_SECRET ${{secrets.JWT_SECRET}}
-          ./node_modules/.bin/arc env staging SENTRY_DSN ${{secrets.SENTRY_DSN}}
-          ./node_modules/.bin/arc env staging DECI_SES_ACCESS_KEY_ID '${{secrets.DECI_SES_ACCESS_KEY_ID}}'
-          ./node_modules/.bin/arc env staging DECI_SES_SECRET_ACCESS_KEY '${{secrets.DECI_SES_SECRET_ACCESS_KEY}}'
-          ./node_modules/.bin/arc env staging DECI_INVITE_EXPIRATION_SECONDS '${{secrets.DECI_INVITE_EXPIRATION_SECONDS}}'
-          ./node_modules/.bin/arc env staging DECI_KEY_VALIDATION_EXPIRATION_SECONDS '${{secrets.DECI_KEY_VALIDATION_EXPIRATION_SECONDS}}'
-          ./node_modules/.bin/arc env staging DECI_FROM_EMAIL_ADDRESS '${{secrets.DECI_FROM_EMAIL_ADDRESS}}'
-          ./node_modules/.bin/arc env staging DECI_APP_URL_BASE "https://${{ github.event.pull_request.number }}.dev.decipad.com"
-          ./node_modules/.bin/arc env staging DECI_S3_ENDPOINT 's3.eu-west-2.amazonaws.com'
-          ./node_modules/.bin/arc env staging DECI_S3_ACCESS_KEY_ID '${{secrets.DECI_S3_ACCESS_KEY_ID}}'
-          ./node_modules/.bin/arc env staging DECI_S3_SECRET_ACCESS_KEY '${{secrets.DECI_S3_SECRET_ACCESS_KEY}}'
-          ./node_modules/.bin/arc env staging DECI_S3_PADS_BUCKET '${{secrets.DECI_S3_PADS_BUCKET}}'
-          ./node_modules/.bin/arc env staging DECI_S3_ATTACHMENTS_BUCKET '${{secrets.DECI_S3_ATTACHMENTS_BUCKET}}'
 
-          ./node_modules/.bin/arc env staging NODE_OPTIONS --enable-source-maps
+          cd apps/backend
+          export PATH=./node_modules/.bin:${{ env.PATH }}
+          arc env staging JWT_SIGNING_PRIVATE_KEY ${{secrets.JWT_SIGNING_PRIVATE_KEY}}
+          arc env staging NEXTAUTH_URL "https://${{ github.event.pull_request.number }}.dev.decipad.com/api/auth"
+          arc env staging GITHUB_CLIENT_ID ${{secrets.DECI_GITHUB_CLIENT_ID}}
+          arc env staging GITHUB_CLIENT_SECRET ${{secrets.DECI_GITHUB_CLIENT_SECRET}}
+          arc env staging JWT_SECRET ${{secrets.JWT_SECRET}}
+          arc env staging SENTRY_DSN ${{secrets.SENTRY_DSN}}
+          arc env staging DECI_SES_ACCESS_KEY_ID '${{secrets.DECI_SES_ACCESS_KEY_ID}}'
+          arc env staging DECI_SES_SECRET_ACCESS_KEY '${{secrets.DECI_SES_SECRET_ACCESS_KEY}}'
+          arc env staging DECI_INVITE_EXPIRATION_SECONDS '${{secrets.DECI_INVITE_EXPIRATION_SECONDS}}'
+          arc env staging DECI_KEY_VALIDATION_EXPIRATION_SECONDS '${{secrets.DECI_KEY_VALIDATION_EXPIRATION_SECONDS}}'
+          arc env staging DECI_FROM_EMAIL_ADDRESS '${{secrets.DECI_FROM_EMAIL_ADDRESS}}'
+          arc env staging DECI_APP_URL_BASE "https://${{ github.event.pull_request.number }}.dev.decipad.com"
+          arc env staging DECI_S3_ENDPOINT 's3.eu-west-2.amazonaws.com'
+          arc env staging DECI_S3_ACCESS_KEY_ID '${{secrets.DECI_S3_ACCESS_KEY_ID}}'
+          arc env staging DECI_S3_SECRET_ACCESS_KEY '${{secrets.DECI_S3_SECRET_ACCESS_KEY}}'
+          arc env staging DECI_S3_PADS_BUCKET '${{secrets.DECI_S3_PADS_BUCKET}}'
+          arc env staging DECI_S3_ATTACHMENTS_BUCKET '${{secrets.DECI_S3_ATTACHMENTS_BUCKET}}'
+          arc env staging NODE_OPTIONS --enable-source-maps
           cd ../..
           npm run deploy:pr
           scripts/push-sam.sh
