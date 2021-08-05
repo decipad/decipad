@@ -11,7 +11,7 @@ import {
   ELEMENT_TODO_LI,
   ELEMENT_UL,
   withDraggables,
-} from '@udecode/slate-plugins';
+} from '@udecode/plate';
 import { GrDrag } from 'react-icons/gr';
 
 const GrabberTooltipContent = () => (

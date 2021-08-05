@@ -1,7 +1,7 @@
 import { CodeBlock } from '@decipad/ui';
 import {
-  createSlatePluginsComponents,
-  createSlatePluginsOptions,
+  createPlateComponents,
+  createPlateOptions,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CODE_BLOCK,
   ELEMENT_H1,
@@ -14,9 +14,9 @@ import {
   MARK_ITALIC,
   MARK_STRIKETHROUGH,
   MARK_UNDERLINE,
-  SlatePluginComponent,
+  PlatePluginComponent,
   withProps,
-} from '@udecode/slate-plugins';
+} from '@udecode/plate';
 import { Blockquote } from '../components/Blocks/Blockquote/Blockquote.component';
 import { Paragraph } from '../components/Blocks/Paragraph/Paragraph.component';
 import { Subheading } from '../components/Blocks/Subheading/Subheading.component';
@@ -32,7 +32,7 @@ import { withStyledPlaceHolders } from '../utils/withStyledPlaceholders';
 export * from './plugins';
 export { components };
 
-let components = createSlatePluginsComponents({
+let components = createPlateComponents({
   [ELEMENT_H1]: Title,
   [ELEMENT_H2]: Subtitle,
   [ELEMENT_H3]: Subheading,
@@ -46,7 +46,7 @@ let components = createSlatePluginsComponents({
       },
     },
   }),
-  [ELEMENT_CODE_BLOCK]: CodeBlock as unknown as SlatePluginComponent,
+  [ELEMENT_CODE_BLOCK]: CodeBlock as unknown as PlatePluginComponent,
   [MARK_BOLD]: Bold,
   [MARK_ITALIC]: Italic,
   [MARK_UNDERLINE]: Underline,
@@ -56,4 +56,4 @@ let components = createSlatePluginsComponents({
 components = withStyledPlaceHolders(components);
 components = withStyledDraggables(components);
 
-export const options = createSlatePluginsOptions();
+export const options = createPlateOptions();

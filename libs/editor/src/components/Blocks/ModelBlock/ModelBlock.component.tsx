@@ -1,5 +1,5 @@
 import styled from '@emotion/styled';
-import { SlatePluginComponent } from '@udecode/slate-plugins';
+import { PlatePluginComponent } from '@udecode/plate';
 
 const Element = styled('div')({
   borderRadius: '16px',
@@ -16,6 +16,6 @@ const Element = styled('div')({
   },
 });
 
-export const ModelBlock: SlatePluginComponent = ({ attributes, children }) => {
+export const ModelBlock: PlatePluginComponent = ({ attributes, children }) => {
   return <Element {...attributes}>{children}</Element>;
 };

@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { SlatePluginComponent } from '@udecode/slate-plugins';
+import { PlatePluginComponent } from '@udecode/plate';
 
 const pStyles = css({
   lineHeight: '1.75',
@@ -11,7 +11,7 @@ const pStyles = css({
   },
 });
 
-export const Paragraph: SlatePluginComponent = ({
+export const Paragraph: PlatePluginComponent = ({
   attributes,
   children,
   nodeProps,

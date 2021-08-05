@@ -5,7 +5,7 @@ import {
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_PARAGRAPH,
-} from '@udecode/slate-plugins';
+} from '@udecode/plate';
 import { v4 } from 'uuid';
 import { NoDocSyncEditor } from './NoDocSyncEditor.component';
 

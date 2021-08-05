@@ -1,5 +1,5 @@
 import styled from '@emotion/styled';
-import { SlatePluginComponent } from '@udecode/slate-plugins-core';
+import { PlatePluginComponent } from '@udecode/plate';
 
 const Element = styled('h2')({
   fontSize: '24px',
@@ -12,6 +12,6 @@ const Element = styled('h2')({
   },
 });
 
-export const Subtitle: SlatePluginComponent = ({ attributes, children }) => {
+export const Subtitle: PlatePluginComponent = ({ attributes, children }) => {
   return <Element {...attributes}>{children}</Element>;
 };

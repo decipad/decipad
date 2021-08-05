@@ -1,10 +1,10 @@
 import styled from '@emotion/styled';
-import { SlatePluginComponent } from '@udecode/slate-plugins';
+import { PlatePluginComponent } from '@udecode/plate';
 
 const Leaf = styled('span')({
   textDecoration: 'underline',
 });
 
-export const Underline: SlatePluginComponent = ({ attributes, children }) => {
+export const Underline: PlatePluginComponent = ({ attributes, children }) => {
   return <Leaf {...attributes}>{children}</Leaf>;
 };

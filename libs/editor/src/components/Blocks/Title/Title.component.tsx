@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { SlatePluginComponent } from '@udecode/slate-plugins-core';
+import { PlatePluginComponent } from '@udecode/plate';
 
 const h1Styles = css({
   fontSize: '2rem',
@@ -14,7 +14,7 @@ const h1Styles = css({
   },
 });
 
-export const Title: SlatePluginComponent = ({
+export const Title: PlatePluginComponent = ({
   attributes,
   children,
   nodeProps,

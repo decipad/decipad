@@ -1,5 +1,5 @@
 import { Box } from '@chakra-ui/react';
-import { CodeBlockElement, withProps } from '@udecode/slate-plugins';
+import { CodeBlockElement, withProps } from '@udecode/plate';
 import { RenderElementProps } from 'slate-react';
 import { Result } from './Result.component';
 

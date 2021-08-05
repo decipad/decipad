@@ -7,7 +7,7 @@ import {
   RenamePadVariables,
   RENAME_PAD,
 } from '@decipad/queries';
-import { isCollapsed, OnChange } from '@udecode/slate-plugins';
+import { isCollapsed, OnChange } from '@udecode/plate';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useToasts } from 'react-toast-notifications';
 import { Editor } from 'slate';

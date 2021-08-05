@@ -1,11 +1,11 @@
 import styled from '@emotion/styled';
-import { SlatePluginComponent } from '@udecode/slate-plugins';
+import { PlatePluginComponent } from '@udecode/plate';
 
 const Leaf = styled('span')({
   textDecoration: 'line-through',
 });
 
-export const Strikethrough: SlatePluginComponent = ({
+export const Strikethrough: PlatePluginComponent = ({
   attributes,
   children,
 }) => {

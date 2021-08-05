@@ -19,7 +19,7 @@ import {
   ELEMENT_H1,
   ELEMENT_PARAGRAPH,
   WithAutoformatOptions,
-} from '@udecode/slate-plugins';
+} from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { createBubblePlugin } from '../plugins/Bubbles/createBubblePlugin';
 import { optionsAutoformat } from './autoFormatOptions';

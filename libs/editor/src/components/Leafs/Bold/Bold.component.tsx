@@ -1,10 +1,10 @@
 import styled from '@emotion/styled';
-import { SlatePluginComponent } from '@udecode/slate-plugins';
+import { PlatePluginComponent } from '@udecode/plate';
 
 const Leaf = styled('span')({
   fontWeight: 'bold',
 });
 
-export const Bold: SlatePluginComponent = ({ attributes, children }) => {
+export const Bold: PlatePluginComponent = ({ attributes, children }) => {
   return <Leaf {...attributes}>{children}</Leaf>;
 };

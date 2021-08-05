@@ -1,5 +1,5 @@
 import styled from '@emotion/styled';
-import { SlatePluginComponent } from '@udecode/slate-plugins';
+import { PlatePluginComponent } from '@udecode/plate';
 
 const Element = styled('div')({
   color: 'rgba(0,0,0,0.5)',
@@ -14,6 +14,6 @@ const Element = styled('div')({
   },
 });
 
-export const Blockquote: SlatePluginComponent = ({ attributes, children }) => {
+export const Blockquote: PlatePluginComponent = ({ attributes, children }) => {
   return <Element {...attributes}>{children}</Element>;
 };
