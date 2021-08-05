@@ -4,6 +4,6 @@ beforeAll(async () => {
   await setUp();
 }, 60 * 1000);
 
-test('should display correct browser', async () => {
+test('Should display welcome message', async () => {
   expect(await getTagLine()).toMatchInlineSnapshot(`"MAKE BETTER DECISIONS"`);
 });
