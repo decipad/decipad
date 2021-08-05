@@ -1,8 +1,13 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "isolatedModules": false,
-    "types": ["cypress", "node"]
+    "lib": ["dom"],
+    "types": ["jest", "node"],
+    "allowJs": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  "files": [
+    "../../node_modules/jest-playwright-preset/types/global.d.ts",
+    "../../node_modules/expect-playwright/global.d.ts"
+  ]
 }
