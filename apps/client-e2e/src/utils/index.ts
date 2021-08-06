@@ -1,2 +1,3 @@
 export * from './users';
+export * from './with-new-user';
 export * from './auth';

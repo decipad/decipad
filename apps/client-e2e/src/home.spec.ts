@@ -1,12 +1,16 @@
-import { setUp, getTagLine } from './page-utils/Home';
 import { newRandomUser, credentials } from './utils';
+import waitForExpect from 'wait-for-expect';
+import { getPageText } from './page-utils';
+import { setUp } from './page-utils/Home';
 
 beforeAll(async () => {
   await setUp();
-}, 60 * 1000);
+});
 
 test('Should display welcome message', async () => {
-  expect(await getTagLine()).toMatchInlineSnapshot(`"MAKE BETTER DECISIONS"`);
+  await waitForExpect(async () => {
+    expect(await getPageText()).toMatch(/make better decisions/i);
+  });
 });
 
 test('should redirect to workspace if authenticated', async () => {

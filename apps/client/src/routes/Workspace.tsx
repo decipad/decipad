@@ -9,23 +9,22 @@ import {
   HStack,
   Icon,
   Square,
-  Text,
+  Text
 } from '@chakra-ui/react';
-import { useToasts } from 'react-toast-notifications';
 import {
-  GetWorkspaceById,
+  DuplicatePad,
+  DuplicatePadVariables,
+  DUPLICATE_PAD, GetWorkspaceById,
   GetWorkspaceByIdVariables,
   GET_WORKSPACE_BY_ID,
   RemovePad,
   RemovePadVariables,
-  REMOVE_PAD,
-  DuplicatePad,
-  DuplicatePadVariables,
-  DUPLICATE_PAD,
+  REMOVE_PAD
 } from '@decipad/queries';
 import { HelpButton, LoadingSpinnerPage } from '@decipad/ui';
-import { FiFile, FiTrash2, FiCopy } from 'react-icons/fi';
+import { FiCopy, FiFile, FiTrash2 } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
+import { useToasts } from 'react-toast-notifications';
 import { SideMenu } from '../components/SideMenu';
 import { Topbar } from '../components/Topbar';
 import { encode as encodeVanityUrlComponent } from '../lib/vanityUrlComponent';
@@ -57,7 +56,7 @@ export function Workspace({ workspaceId }: { workspaceId: string }) {
   }
 
   return (
-    <Grid gridTemplateRows="auto 1fr" minH="100vh">
+    <Grid className="test-workspace"  gridTemplateRows="auto 1fr" minH="100vh">
       <Topbar workspaceId={workspaceId} />
       <Grid
         gridTemplateColumns="272px 1fr"

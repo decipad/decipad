@@ -1,22 +1,8 @@
-import { getPadList } from './page-utils/Workspace';
-import { newRandomUser, credentials } from './utils';
+import { setUp, getPadList } from './page-utils/Workspace';
 
 describe('Default workspace', () => {
-  let user;
-
   beforeEach(async () => {
-    await page.goto('/');
-    user = await newRandomUser();
-    const { cookies } = await credentials(user, {
-      domain: new URL(page.url()).host,
-      secure: true,
-      sameSite: 'Lax',
-    });
-    context.clearCookies();
-    await context.addCookies(cookies);
-    await page.goto('/');
-    await page.waitForNavigation({ url: '**/workspaces/**' });
-    await page.waitForSelector('[class$="NotebookListHeader"]');
+    await setUp();
   });
 
   test('should display one initial notebook', async () => {
