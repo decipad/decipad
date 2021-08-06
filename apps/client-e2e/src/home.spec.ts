@@ -1,4 +1,5 @@
-import { setUp, getPageText } from './page-utils/Home';
+import { getPageText } from './page-utils';
+import { setUp } from './page-utils/Home';
 
 beforeAll(async () => {
   await setUp();
