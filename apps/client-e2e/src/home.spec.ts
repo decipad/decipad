@@ -1,5 +1,5 @@
-import { newRandomUser, credentials } from './utils';
 import waitForExpect from 'wait-for-expect';
+import { withNewUser } from './utils/with-new-user';
 import { getPageText } from './page-utils';
 import { setUp } from './page-utils/Home';
 
@@ -14,14 +14,7 @@ test('Should display welcome message', async () => {
 });
 
 test('should redirect to workspace if authenticated', async () => {
-  const user = await newRandomUser();
-  const { cookies } = await credentials(user, {
-    domain: new URL(page.url()).host,
-    secure: true,
-    sameSite: 'Lax',
-  });
-  await context.addCookies(cookies);
+  await withNewUser();
   await page.goto('/');
   await page.waitForNavigation({ url: '**/workspaces/**' });
-  expect(page.url()).toMatch(/\/workspaces\/.+/);
 });
