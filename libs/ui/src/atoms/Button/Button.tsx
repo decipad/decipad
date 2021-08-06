@@ -41,18 +41,22 @@ type ButtonProps = {
 
   readonly children: TextChildren;
   readonly onClick?: () => void;
+
+  readonly className?: string;
 };
 
 export const Button = ({
   primary,
   extraSlim = false,
   submit = primary,
+  className,
 
   children,
   onClick = noop,
 }: ButtonProps): ReturnType<React.FC> => {
   return (
     <button
+      className={className}
       type={submit ? 'submit' : 'button'}
       css={[styles, primary && primaryStyles, extraSlim && extraSlimStyles]}
       onClick={onClick}

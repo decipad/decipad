@@ -9,17 +9,18 @@ import {
   HStack,
   Icon,
   Square,
-  Text
+  Text,
 } from '@chakra-ui/react';
 import {
   DuplicatePad,
   DuplicatePadVariables,
-  DUPLICATE_PAD, GetWorkspaceById,
+  DUPLICATE_PAD,
+  GetWorkspaceById,
   GetWorkspaceByIdVariables,
   GET_WORKSPACE_BY_ID,
   RemovePad,
   RemovePadVariables,
-  REMOVE_PAD
+  REMOVE_PAD,
 } from '@decipad/queries';
 import { HelpButton, LoadingSpinnerPage } from '@decipad/ui';
 import { FiCopy, FiFile, FiTrash2 } from 'react-icons/fi';
@@ -56,7 +57,7 @@ export function Workspace({ workspaceId }: { workspaceId: string }) {
   }
 
   return (
-    <Grid className="test-workspace"  gridTemplateRows="auto 1fr" minH="100vh">
+    <Grid className="test-workspace" gridTemplateRows="auto 1fr" minH="100vh">
       <Topbar workspaceId={workspaceId} />
       <Grid
         gridTemplateColumns="272px 1fr"
@@ -105,6 +106,7 @@ export function Workspace({ workspaceId }: { workspaceId: string }) {
               </Box>
               <Flex alignItems="center">
                 <Button
+                  className="test-duplicate-pad"
                   onClick={() =>
                     duplicatePad({
                       variables: { id: item.id },
@@ -124,6 +126,7 @@ export function Workspace({ workspaceId }: { workspaceId: string }) {
                   <Icon as={FiCopy} />
                 </Button>
                 <Button
+                  className="test-remove-pad"
                   onClick={() =>
                     removePad({
                       variables: { id: item.id },

@@ -1,13 +1,61 @@
-import { setUp } from './page-utils/Workspace';
+import {
+  setUp,
+  navigateToWorkspacePage,
+  clickNewPadButton,
+  getPadList,
+  removePad,
+  duplicatePad,
+} from './page-utils/Workspace';
+import waitForExpect from 'wait-for-expect';
 
 describe('Workspace', () => {
   beforeAll(async () => {
     await setUp();
   });
 
-  test('can create a new pad', async () => {});
-  test.todo('can list pads');
-  test.todo('can remove pad');
-  test.todo('can duplicate pad');
-  test.todo('can navigate to pad detail');
+  beforeEach(async () => {
+    // make sure we are in the workspace page
+    await navigateToWorkspacePage();
+  });
+
+  test('creates a new pad and navigates to pad detail', async () => {
+    await clickNewPadButton();
+    await page.waitForNavigation({ url: '/workspaces/*/pads/*' });
+    await page.goBack();
+  });
+
+  test('can list pads', async () => {
+    const pads = await getPadList();
+    expect(pads).toHaveLength(2);
+  });
+
+  test('can remove pad', async () => {
+    await removePad(1);
+    await waitForExpect(async () => {
+      const pads = await getPadList();
+      expect(pads).toHaveLength(1);
+    });
+  });
+
+  test('can duplicate pad', async () => {
+    await duplicatePad(0);
+    await waitForExpect(async () => {
+      const pads = await getPadList();
+      expect(pads).toHaveLength(2);
+    });
+    const pads = await getPadList();
+    const copyIndex = pads.findIndex((pad) => pad.name!.startsWith('Copy of'));
+    expect(copyIndex).toBeGreaterThanOrEqual(0);
+    const originalIndex = (copyIndex + 1) % pads.length;
+    expect(pads[copyIndex].name).toBe(`Copy of ${pads[originalIndex].name}`);
+  });
+
+  test('can navigate to pad detail', async () => {
+    const pads = await getPadList();
+    expect(pads.length).toBeGreaterThanOrEqual(0);
+    const pad = pads[0];
+    await pad.anchor.click();
+    expect(page.url()).toMatch(/\/workspaces\/[^/]+\/pads\/[^/]+/);
+    await page.goBack();
+  });
 });

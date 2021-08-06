@@ -2,19 +2,46 @@ import { withNewUser } from '../utils';
 
 export async function setUp() {
   await withNewUser();
-  await page.goto('/');
-  await page.waitForNavigation({ url: '**/workspaces/**' });
+  await navigateToWorkspacePage();
+}
+
+export async function navigateToWorkspacePage() {
+  if (!new URL(page.url()).pathname.match(/\/workspaces\/[^/]+/)) {
+    await page.goto('/');
+    await page.waitForNavigation({ url: '/workspaces/*' });
+  }
   await page.waitForSelector('.test-workspace');
 }
 
 export async function getPadList() {
-  const links = await page.$$('a[href*="/pads/"]');
+  const anchors = await page.$$('a[href*="/pads/"]');
   const pads = [];
-  for (const link of links) {
+  for (const anchor of anchors) {
     pads.push({
-      name: await link.textContent(),
-      href: await link.getAttribute('href'),
+      anchor,
+      name: await anchor.textContent(),
+      href: await anchor.getAttribute('href'),
     });
   }
   return pads;
+}
+
+export async function clickNewPadButton() {
+  const createNewPadButton = await page.$('button.test-create-new-pad');
+  expect(createNewPadButton).toBeDefined();
+  await createNewPadButton!.click();
+}
+
+export async function removePad(index = 0) {
+  const removeButtons = await page.$$('button.test-remove-pad');
+  expect(removeButtons.length).toBeGreaterThanOrEqual(index);
+  const removeButton = removeButtons[index];
+  await Promise.all([page.waitForRequest('/graphql'), removeButton.click()]);
+}
+
+export async function duplicatePad(index = 0) {
+  const duplicateButtons = await page.$$('button.test-duplicate-pad');
+  expect(duplicateButtons.length).toBeGreaterThanOrEqual(index);
+  const duplicateButton = duplicateButtons[index];
+  await Promise.all([page.waitForRequest('/graphql'), duplicateButton.click()]);
 }
