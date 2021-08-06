@@ -2,6 +2,7 @@ const {
   setupFilesAfterEnv = [],
   ...baseConfig
 } = require('../../jest-base.config.js');
+const { baseUrl } = require('./testConfig');
 
 module.exports = {
   ...baseConfig,
@@ -11,7 +12,7 @@ module.exports = {
   testEnvironmentOptions: {
     'jest-playwright': {
       contextOptions: {
-        baseURL: process.env.TEST_BASE_URL || 'http://localhost:4200/',
+        baseURL: baseUrl,
       },
     },
   },

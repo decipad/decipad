@@ -1,10 +1,10 @@
 import { newRandomUser, credentials } from './';
+import { baseUrl } from '../../testConfig';
 
 export async function withNewUser() {
-  await page.goto('/');
   const user = await newRandomUser();
   const { cookies } = await credentials(user, {
-    domain: new URL(page.url()).host,
+    domain: new URL(baseUrl).host,
     secure: true,
     sameSite: 'Lax',
   });
