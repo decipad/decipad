@@ -80,6 +80,7 @@
     "@testing-library/user-event": "^13.1.9",
     "@types/architect__functions": "^3.13.4",
     "@types/graphql-iso-date": "^3.4.0",
+    "@types/isomorphic-fetch": "0.0.35",
     "@types/jest": "26.0.23",
     "@types/lodash.debounce": "^4.0.6",
     "@types/lodash.merge": "^4.6.6",
