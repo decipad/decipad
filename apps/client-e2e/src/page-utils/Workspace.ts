@@ -1,4 +1,13 @@
+import { ElementHandle } from 'playwright';
 import { withNewUser } from '../utils';
+
+interface Pad {
+  anchor: ElementHandle;
+  name: string | null;
+  href: string | null;
+}
+
+type PadList = Pad[];
 
 export async function setUp() {
   await withNewUser();
@@ -13,9 +22,9 @@ export async function navigateToWorkspacePage() {
   await page.waitForSelector('.test-workspace');
 }
 
-export async function getPadList() {
+export async function getPadList(): Promise<PadList> {
   const anchors = await page.$$('a[href*="/pads/"]');
-  const pads = [];
+  const pads: PadList = [];
   for (const anchor of anchors) {
     pads.push({
       anchor,
