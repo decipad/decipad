@@ -12,7 +12,7 @@ test('Should display welcome message', async () => {
 test('should redirect to workspace if authenticated', async () => {
   const user = await newRandomUser();
   const { cookies } = await credentials(user, {
-    domain: 'localhost:4200',
+    domain: new URL(page.url()).host,
     secure: true,
     sameSite: 'Lax',
   });
