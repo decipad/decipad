@@ -1,15 +1,19 @@
-import Fakerator from 'fakerator';
 import { users } from '@decipad/services';
 import { UserInput } from '@decipad/backendtypes';
 
-const fake = Fakerator();
-
 export async function newRandomUser() {
   const userInput: UserInput = {
-    name: fake.names.name(),
-    email: fake.internet.email(),
-    image: fake.internet.avatar(),
+    name: 'John Doe',
+    email: randomEmail(),
   };
 
   return await users.create(userInput);
+}
+
+function randomEmail() {
+  return `${randomNumber()}-${Date.now()}@decipadusers.test`;
+}
+
+function randomNumber(max = 100000) {
+  return Math.round(Math.random() * max);
 }
