@@ -46,7 +46,4 @@ describe('Pad name', () => {
     await waitForEditorToLoad();
     expect(await getPadName()).toBe('hello world again!');
   });
-
-  test.todo('can type on pad body');
-  test.todo('body got saved');
 });
