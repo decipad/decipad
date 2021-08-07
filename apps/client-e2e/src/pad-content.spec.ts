@@ -1,8 +1,8 @@
 import {
+  focusOnBody,
+  getPadContent,
   setUp,
   waitForEditorToLoad,
-  getPadContent,
-  focusOnBody,
 } from './page-utils/Pad';
 
 describe('pad content', () => {

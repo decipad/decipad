@@ -1,7 +1,7 @@
 import waitForExpect from 'wait-for-expect';
-import { withNewUser } from './utils/with-new-user';
 import { getPageText } from './page-utils';
 import { setUp } from './page-utils/Home';
+import { withNewUser } from './utils/with-new-user';
 
 beforeAll(async () => {
   await setUp();

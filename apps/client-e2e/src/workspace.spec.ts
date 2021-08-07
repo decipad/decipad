@@ -1,12 +1,12 @@
-import {
-  setUp,
-  navigateToWorkspacePage,
-  clickNewPadButton,
-  getPadList,
-  removePad,
-  duplicatePad,
-} from './page-utils/Workspace';
 import waitForExpect from 'wait-for-expect';
+import {
+  clickNewPadButton,
+  duplicatePad,
+  getPadList,
+  navigateToWorkspacePage,
+  removePad,
+  setUp,
+} from './page-utils/Workspace';
 
 describe('Workspace', () => {
   beforeAll(async () => {

@@ -1,4 +1,4 @@
-import { setUp, getPadList } from './page-utils/Workspace';
+import { getPadList, setUp } from './page-utils/Workspace';
 
 describe('Default workspace', () => {
   beforeEach(async () => {

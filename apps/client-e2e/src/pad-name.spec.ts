@@ -1,4 +1,4 @@
-import { setUp, getPadName, waitForEditorToLoad } from './page-utils/Pad';
+import { getPadName, setUp, waitForEditorToLoad } from './page-utils/Pad';
 
 describe('Pad name', () => {
   beforeAll(async () => {
