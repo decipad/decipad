@@ -23,21 +23,27 @@ export async function waitForEditorToLoad() {
 }
 
 export async function getPadName() {
-  const name = await page.$('h1[data-slate-node="element"]');
-  expect(name).toBeDefined();
-  return (await name!.textContent())!.trim();
+  const $name = await page.$('h1[data-slate-node="element"]');
+  expect($name).toBeDefined();
+  return (await $name!.textContent())!.trim();
 }
 
 export async function getPadContent() {
   const $padValue = await page.$('[data-slate-node="value"]');
   expect($padValue).toBeDefined();
-  const elements = await $padValue!.$$('[data-slate-node="element"]');
+  const $elements = await $padValue!.$$('[data-slate-node="element"]');
   const padContent: PadContent = [];
-  for (const element of elements) {
+  for (const $element of $elements) {
     padContent.push({
-      type: (await getTagName(element)).toLowerCase(),
-      text: (await element.innerText()).trim(),
+      type: (await getTagName($element)).toLowerCase(),
+      text: (await $element.innerText()).trim(),
     });
   }
   return padContent;
+}
+
+export async function focusOnBody() {
+  const $firstP = await page.$('p[data-slate-node="element"]');
+  expect($firstP).toBeDefined();
+  await $firstP!.click();
 }
