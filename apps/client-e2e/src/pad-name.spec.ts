@@ -11,8 +11,10 @@ describe('Pad name', () => {
 
   test('can type pad name', async () => {
     await page.keyboard.type('hello world!');
-    await page.keyboard.press('Enter');
-    await page.waitForRequest('/graphql');
+    await Promise.all([
+      page.keyboard.press('Enter'),
+      page.waitForRequest('/graphql'),
+    ]);
     expect(await getPadName()).toBe('hello world!');
   });
 
@@ -32,8 +34,10 @@ describe('Pad name', () => {
     }
     await page.keyboard.press('Backspace');
     await page.keyboard.type(' again!');
-    await page.keyboard.press('Enter');
-    await page.waitForRequest('/graphql');
+    await Promise.all([
+      page.keyboard.press('Enter'),
+      page.waitForRequest('/graphql'),
+    ]);
     expect(await getPadName()).toBe('hello world again!');
   });
 
