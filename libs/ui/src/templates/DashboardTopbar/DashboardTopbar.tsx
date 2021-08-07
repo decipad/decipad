@@ -74,12 +74,7 @@ export const DashboardTopbar = ({
         />
       </div>
       <div css={rightStyles}>
-        <Button
-          className="test-create-new-pad"
-          primary
-          extraSlim
-          onClick={onCreateNotebook}
-        >
+        <Button primary extraSlim onClick={onCreateNotebook}>
           Create New
         </Button>
         <div css={{ position: 'relative' }}>

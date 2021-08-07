@@ -1,5 +1,6 @@
 import { ElementHandle } from 'playwright';
 import { withNewUser } from '../utils';
+import { URL } from 'url';
 
 interface Pad {
   anchor: ElementHandle;
@@ -19,7 +20,7 @@ export async function navigateToWorkspacePage() {
     await page.goto('/');
     await page.waitForNavigation({ url: '/workspaces/*' });
   }
-  await page.waitForSelector('.test-workspace');
+  await page.waitForSelector('text=workspace');
 }
 
 export async function getPadList(): Promise<PadList> {
@@ -36,20 +37,20 @@ export async function getPadList(): Promise<PadList> {
 }
 
 export async function clickNewPadButton() {
-  const createNewPadButton = await page.$('button.test-create-new-pad');
+  const createNewPadButton = await page.$('text=create new');
   expect(createNewPadButton).toBeDefined();
   await createNewPadButton!.click();
 }
 
 export async function removePad(index = 0) {
-  const removeButtons = await page.$$('button.test-remove-pad');
+  const removeButtons = await page.$$('[alt*="Remove Notebook"]');
   expect(removeButtons.length).toBeGreaterThanOrEqual(index);
   const removeButton = removeButtons[index];
   await Promise.all([page.waitForRequest('/graphql'), removeButton.click()]);
 }
 
 export async function duplicatePad(index = 0) {
-  const duplicateButtons = await page.$$('button.test-duplicate-pad');
+  const duplicateButtons = await page.$$('[alt*="Duplicate Notebook"]');
   expect(duplicateButtons.length).toBeGreaterThanOrEqual(index);
   const duplicateButton = duplicateButtons[index];
   await Promise.all([page.waitForRequest('/graphql'), duplicateButton.click()]);

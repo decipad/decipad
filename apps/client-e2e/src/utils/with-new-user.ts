@@ -1,5 +1,6 @@
 import { newRandomUser, credentials } from './';
 import { baseUrl } from '../../testConfig';
+import { URL } from 'url';
 
 export async function withNewUser() {
   const user = await newRandomUser();

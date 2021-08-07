@@ -106,7 +106,7 @@ export function Workspace({ workspaceId }: { workspaceId: string }) {
               </Box>
               <Flex alignItems="center">
                 <Button
-                  className="test-duplicate-pad"
+                  alt="Duplicate Notebook"
                   onClick={() =>
                     duplicatePad({
                       variables: { id: item.id },
@@ -126,7 +126,7 @@ export function Workspace({ workspaceId }: { workspaceId: string }) {
                   <Icon as={FiCopy} />
                 </Button>
                 <Button
-                  className="test-remove-pad"
+                  alt="Remove Notebook"
                   onClick={() =>
                     removePad({
                       variables: { id: item.id },
