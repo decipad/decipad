@@ -1,5 +1,4 @@
 import {
-  BalloonToolbar,
   getPlatePluginType,
   MARK_CODE,
   ToolbarMark,
