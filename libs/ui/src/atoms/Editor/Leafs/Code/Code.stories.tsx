@@ -1,12 +1,12 @@
-import { Bold } from './Bold.component';
+import { CodeLeaf } from './Code.component';
 
 export default {
-  title: 'Editor/Leafs/Bold',
-  component: Bold,
+  title: 'Atoms/Editor/Leafs/Code',
+  component: CodeLeaf,
 };
 
 export const Default = (args: { text: string }) => (
-  <Bold
+  <CodeLeaf
     leaf={{ attributes: {}, text: '' }}
     element={{ children: [{ text: '' }] }}
     text={{ text: '' }}
@@ -17,11 +17,11 @@ export const Default = (args: { text: string }) => (
     }}
   >
     {args.text}
-  </Bold>
+  </CodeLeaf>
 );
 
 Default.args = {
-  text: 'Bold',
+  text: '10 apples',
 };
 
-Default.storyName = 'Bold';
+Default.storyName = 'Code';

@@ -5,7 +5,7 @@ import { cssVar } from '../../../../primitives';
 const styles = css({
   fontSize: '1.5rem',
   fontWeight: 'bold',
-  padding: '8px 0',
+  padding: '16px 0',
   color: cssVar('strongTextColor'),
 });
 

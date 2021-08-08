@@ -9,11 +9,11 @@ import { FormattingToolbar } from './components/FormattingToolbar';
 import { components, options, plugins } from './configuration';
 import { useDocSyncPlugin } from './plugins/DocSync/useDocSyncPlugin';
 import { useLanguagePlugin } from './plugins/Language/useLanguagePlugin';
+import { useNotebookTitlePlugin } from './plugins/NotebookTitle/useNotebookTitlePlugin';
 import {
   SlashCommandsSelect,
   useSlashCommandsPlugin,
 } from './plugins/SlashCommands';
-import { useNotebookTitlePlugin } from './plugins/Title/useNotebookTitlePlugin';
 
 export { AnonymousDocSyncProvider, DocSyncProvider } from './contexts/DocSync';
 
