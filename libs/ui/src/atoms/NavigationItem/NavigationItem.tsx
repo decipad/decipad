@@ -7,39 +7,35 @@ const containerStyles = css({
   display: 'grid',
   gridTemplateRows: 'minmax(32px, min-content)',
 });
+
+const activeStyles = css({
+  backgroundColor: cssVar('highlightColor'),
+  boxShadow: `0px 0px 0px 8px ${cssVar('highlightColor')}`,
+});
 const styles = css(p12Regular, {
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
 
   display: 'flex',
   alignItems: 'center',
-  columnGap: '8px',
 
-  ':hover, :focus': {
-    backgroundColor: cssVar('highlightColor'),
-    boxShadow: `0px 0px 0px 8px ${cssVar('highlightColor')}`,
-    clipPath: 'inset(0 -8px 0 -8px round 8px)',
-  },
+  clipPath: 'inset(0 -8px 0 -8px round 8px)',
+  ':hover, :focus': activeStyles,
 });
+
 const iconStyles = css({
   height: 0,
   minHeight: '50%',
-  aspectRatio: '1 / 1',
 
   display: 'flex',
-  alignItems: 'center',
+  flexDirection: 'column',
+  justifyContent: 'center',
+  // essentially 50% padding-right
+  aspectRatio: '1.5 / 1',
+  alignItems: 'start',
 
-  '@supports not (aspect-ratio: 1 / 1)': {
-    position: 'relative',
-    paddingTop: '8px',
-    paddingBottom: '8px',
-    minWidth: '16px',
-    '> *': {
-      position: 'absolute',
-      top: 0,
-      right: 0,
-      bottom: 0,
-      width: '100%',
-    },
+  '@supports not (aspect-ratio: 1.5 / 1)': {
+    minWidth: '24px',
+    paddingRight: '8px',
   },
 });
 
@@ -49,18 +45,23 @@ export type NavigationItemProps = {
 } & (
   | {
       readonly href: string;
+      readonly exact?: boolean;
       readonly onClick?: undefined;
     }
   | {
       readonly onClick: () => void;
       readonly href?: undefined;
+      readonly exact?: undefined;
     }
 );
 
 export const NavigationItem = ({
   children,
-  href,
   icon,
+
+  href,
+  exact,
+
   onClick,
 }: NavigationItemProps): ReturnType<FC> => {
   const styledIcon = icon && <span css={iconStyles}>{icon}</span>;
@@ -72,7 +73,12 @@ export const NavigationItem = ({
           {children}
         </button>
       ) : (
-        <Anchor css={styles} href={href}>
+        <Anchor
+          css={styles}
+          activeStyles={activeStyles}
+          href={href}
+          exact={exact}
+        >
           {styledIcon}
           {children}
         </Anchor>
