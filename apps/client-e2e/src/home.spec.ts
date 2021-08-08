@@ -15,6 +15,8 @@ test('Should display welcome message', async () => {
 
 test('should redirect to workspace if authenticated', async () => {
   await withNewUser();
-  await page.goto('/');
-  await page.waitForNavigation({ url: '**/workspaces/**' });
+  await Promise.all([
+    page.goto('/'),
+    page.waitForNavigation({ url: '**/workspaces/*' }),
+  ]);
 });
