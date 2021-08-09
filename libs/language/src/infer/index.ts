@@ -105,7 +105,17 @@ export const inferExpression = withErrorSource(
           expr.args[0].map((a) => () => inferExpression(ctx, a))
         );
 
-        return t.listLike(cellTypes);
+        if (cellTypes.length === 0) {
+          return t.impossible(InferError.unexpectedEmptyColumn());
+        } else {
+          const unified = cellTypes.reduce((a, b) => b.sameAs(a));
+
+          if (unified.errorCause) {
+            return unified;
+          } else {
+            return t.column(unified, cellTypes.length);
+          }
+        }
       }
       case 'table': {
         const columns = expr.args;
