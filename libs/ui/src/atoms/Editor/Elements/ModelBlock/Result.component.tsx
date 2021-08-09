@@ -209,6 +209,22 @@ const commatizeEveryThreeDigits = (digits: string) => {
   return segments;
 };
 
+const removeFpArtifacts = (decimalPart: string) => {
+  if (decimalPart.length > 8) {
+    // Round to 8 places. If the rounding ends in zeroes,
+    // that's a heuristic telling us that the FP error has
+    // probably been eliminated
+    const rounded = Number('0' + decimalPart).toFixed(8);
+
+    const [_, digits, zeroes] = rounded.match(/0\.(\d+?)(0+)$/) ?? [];
+    if (digits && zeroes) {
+      return `.${digits}`;
+    }
+  }
+
+  return decimalPart;
+};
+
 export const ResultNumber = ({ value }: { value: number }) => {
   const asString = String(value);
 
@@ -217,15 +233,18 @@ export const ResultNumber = ({ value }: { value: number }) => {
   if (basicNumberMatch != null) {
     const [, sign, integerPart, decimalPart] = basicNumberMatch;
 
-    if (integerPart.length > 3) {
-      return (
-        <>
-          {sign}
-          {commatizeEveryThreeDigits(integerPart)}
-          {decimalPart}
-        </>
-      );
-    }
+    const formattedIntegerPart =
+      integerPart.length > 3
+        ? commatizeEveryThreeDigits(integerPart)
+        : integerPart;
+
+    return (
+      <>
+        {sign}
+        {formattedIntegerPart}
+        {decimalPart && removeFpArtifacts(decimalPart)}
+      </>
+    );
   }
 
   return <>{asString}</>;

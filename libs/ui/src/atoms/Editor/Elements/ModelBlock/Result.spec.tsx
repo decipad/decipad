@@ -1,5 +1,5 @@
 import { render } from 'test-utils';
-import { Type, AST, buildType } from '@decipad/language';
+import { AST, buildType } from '@decipad/language';
 import { ResultContent, ResultNumber } from './Result.component';
 
 const nullPos = null as any;
@@ -56,11 +56,8 @@ describe('Result', () => {
     const result = render(
       <ResultContent
         type={buildType.table({
-          length: 2,
-          columns: [
-            buildType.column(buildType.string(), 3),
-            buildType.column(buildType.number(), 3),
-          ],
+          length: 3,
+          columns: [buildType.string(), buildType.number()],
           columnNames: ['Name', 'Bananas'],
         })}
         value={[
@@ -96,6 +93,14 @@ describe('ResultNumber', () => {
     [1000.1234, '1,000.1234'],
     [1e69, '1e+69'],
   ])('Commatizes %s', (num, expected) => {
+    const { container } = render(<ResultNumber value={num} />);
+    expect(container.textContent).toEqual(expected);
+  });
+
+  it.each([
+    [0.1 + 0.2, '0.3'],
+    [0.123456789, '0.123456789'],
+  ])('Removes ugly FP rounding error in %s', (num, expected) => {
     const { container } = render(<ResultNumber value={num} />);
     expect(container.textContent).toEqual(expected);
   });
