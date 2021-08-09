@@ -3,7 +3,6 @@
   "compilerOptions": {
     "allowJs": true
   },
-  "lib": ["esnext", "dom"],
   "include": ["src"],
   "files": ["./testConfig.js"],
   "references": [

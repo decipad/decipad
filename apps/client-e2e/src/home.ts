@@ -6,7 +6,7 @@ beforeAll(async () => {
 });
 
 test('Should display welcome message', async () => {
-  await page.waitForSelector('text=make better decisions');
+  await page.$('text=/make better decisions/i');
 });
 
 test('should redirect to workspace if authenticated', async () => {
