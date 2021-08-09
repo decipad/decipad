@@ -1,4 +1,4 @@
-import parseCSV, { Options as ParseCSVOptions } from 'csv-parse';
+import parseCSV from 'csv-parse';
 import { TabularData } from './TabularData';
 import * as ExternalData from './external-data-types';
 import { cast } from './cast';
@@ -50,10 +50,7 @@ export async function resolveCsv(
 ): Promise<TabularData> {
   return new Promise((resolve, reject) => {
     const data = new TabularData();
-    const options: ParseCSVOptions = {
-      cast,
-    };
-    const parser = parseCSV(options);
+    const parser = parseCSV({ cast });
     let parserEnded = false;
     let isDone = false;
     let hadFirstRow = false;

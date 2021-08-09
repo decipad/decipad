@@ -25,10 +25,6 @@ it('can set column names', () => {
     `"set column names: expected column count to be 3"`
   );
 
-  expect(() => table.setColumnNames([])).toThrowErrorMatchingInlineSnapshot(
-    `"set column names: expected column count to be 3"`
-  );
-
   table.setColumnNames(['One', 'Two', 'Three']);
 
   expect(table.columnNames).toEqual(['One', 'Two', 'Three']);
