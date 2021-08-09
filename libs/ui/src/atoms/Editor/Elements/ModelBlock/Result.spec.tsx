@@ -1,5 +1,5 @@
 import { render } from 'test-utils';
-import { Type, AST } from '@decipad/language';
+import { Type, AST, buildType } from '@decipad/language';
 import { ResultContent, ResultNumber } from './Result.component';
 
 const nullPos = null as any;
@@ -24,13 +24,7 @@ describe('Result', () => {
 
   it('renders numbers with units', () => {
     const { container } = render(
-      <ResultContent
-        type={Type.build({
-          type: 'number',
-          unit: meters,
-        })}
-        value={1}
-      />
+      <ResultContent type={buildType.number(meters)} value={1} />
     );
 
     expect(container.textContent).toEqual('1 meter');
@@ -47,7 +41,7 @@ describe('Result', () => {
     const colContents = [1, 2, 3];
     const result = render(
       <ResultContent
-        type={Type.buildColumn(Type.Number, 3)}
+        type={buildType.column(Type.Number, 3)}
         value={colContents}
       />
     );
@@ -61,10 +55,14 @@ describe('Result', () => {
   it('renders tables', async () => {
     const result = render(
       <ResultContent
-        type={Type.buildTuple(
-          [Type.buildColumn(Type.String, 3), Type.buildColumn(Type.Number, 3)],
-          ['Name', 'Bananas']
-        )}
+        type={buildType.table({
+          length: 2,
+          columns: [
+            buildType.column(Type.String, 3),
+            buildType.column(Type.Number, 3),
+          ],
+          columnNames: ['Name', 'Bananas'],
+        })}
         value={[
           ['Sam', 'Fred', 'Sue'],
           [1.23, 100, 50],
