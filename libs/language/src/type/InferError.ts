@@ -22,6 +22,11 @@ type ErrSpec =
       errType: 'unexpectedEmptyColumn';
     }
   | {
+      errType: 'columnContainsInconsistentType';
+      cellType: Type;
+      got: Type;
+    }
+  | {
       errType: 'badOverloadedBuiltinCall';
       functionName: string;
       gotArgTypes: OverloadTypeName[];
@@ -51,6 +56,10 @@ function specToString(spec: ErrSpec) {
     }
     case 'unexpectedEmptyColumn': {
       return `Unexpected empty column`;
+    }
+    case 'columnContainsInconsistentType': {
+      const { cellType, got } = spec;
+      return `Column of ${cellType} should only have ${cellType}, but there's a ${got}`;
     }
     case 'badOverloadedBuiltinCall': {
       const gotArgTypes = spec.gotArgTypes
@@ -103,6 +112,16 @@ export class InferError {
     const error = new InferError();
     error.spec = {
       errType: 'unexpectedEmptyColumn',
+    };
+    return error;
+  }
+
+  static columnContainsInconsistentType(cellType: Type, got: Type) {
+    const error = new InferError();
+    error.spec = {
+      errType: 'columnContainsInconsistentType',
+      cellType,
+      got,
     };
     return error;
   }

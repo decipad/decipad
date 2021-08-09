@@ -108,13 +108,18 @@ export const inferExpression = withErrorSource(
         if (cellTypes.length === 0) {
           return t.impossible(InferError.unexpectedEmptyColumn());
         } else {
-          const unified = cellTypes.reduce((a, b) => b.sameAs(a));
+          const [cellType, ...hopefullyConsistentTypes] = cellTypes;
 
-          if (unified.errorCause) {
-            return unified;
-          } else {
-            return t.column(unified, cellTypes.length);
+          for (const furtherCell of hopefullyConsistentTypes) {
+            const unified = furtherCell.sameAs(cellType);
+            if (unified.errorCause) {
+              return t.impossible(
+                InferError.columnContainsInconsistentType(cellType, furtherCell)
+              );
+            }
           }
+
+          return t.column(cellType, cellTypes.length);
         }
       }
       case 'table': {
