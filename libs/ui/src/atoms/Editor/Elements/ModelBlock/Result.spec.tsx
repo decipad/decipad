@@ -17,7 +17,7 @@ const meters: AST.Unit[] = [
 describe('Result', () => {
   it('renders numbers', () => {
     const { container } = render(
-      <ResultContent type={Type.Number} value={123} />
+      <ResultContent type={buildType.number()} value={123} />
     );
     expect(container.textContent).toEqual('123');
   });
@@ -32,7 +32,7 @@ describe('Result', () => {
 
   it('renders strings', () => {
     const { container } = render(
-      <ResultContent type={Type.String} value="hello world" />
+      <ResultContent type={buildType.string()} value="hello world" />
     );
     expect(container.textContent).toEqual('hello world');
   });
@@ -41,7 +41,7 @@ describe('Result', () => {
     const colContents = [1, 2, 3];
     const result = render(
       <ResultContent
-        type={buildType.column(Type.Number, 3)}
+        type={buildType.column(buildType.number(), 3)}
         value={colContents}
       />
     );
@@ -58,8 +58,8 @@ describe('Result', () => {
         type={buildType.table({
           length: 2,
           columns: [
-            buildType.column(Type.String, 3),
-            buildType.column(Type.Number, 3),
+            buildType.column(buildType.string(), 3),
+            buildType.column(buildType.number(), 3),
           ],
           columnNames: ['Name', 'Bananas'],
         })}
