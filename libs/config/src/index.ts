@@ -70,6 +70,16 @@ export function email() {
   };
 }
 
+export function thirdParty() {
+  return {
+    google: {
+      sheets: {
+        apiKey: env('DECI_GOOGLESHEETS_API_KEY'),
+      },
+    },
+  };
+}
+
 function env(name: SupportedEnvKey): string {
   let value = process.env[name];
   if (value == null) {

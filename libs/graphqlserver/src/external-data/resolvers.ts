@@ -1,0 +1,72 @@
+import {
+  ExternalDataSourceCreateInput,
+  ExternalDataSourceRecord,
+  GraphqlContext,
+  ID,
+} from '@decipad/backendtypes';
+import { create as createPermission } from '@decipad/services/permissions';
+import tables from '@decipad/services/tables';
+import { UserInputError } from 'apollo-server-lambda';
+import { nanoid } from 'nanoid';
+import { check, requireUser } from '../authorization';
+
+export default {
+  Query: {
+    async getExternalDataSource(
+      _: any,
+      { id }: { id: ID },
+      context: GraphqlContext
+    ) {
+      await check(`externaldatasources/${id}`, context, 'READ');
+      const data = await tables();
+      const dataSource = await data.externaldatasources.get({ id });
+      if (!dataSource) {
+        throw new UserInputError('No such external data source');
+      }
+
+      return {
+        ...dataSource,
+        dataPath: dataPathFor(dataSource),
+      };
+    },
+    // getExternalDataSources(_: any, { page }: { page: PageInput }, context: GraphqlContext) {
+    //   const user = requireUser(context);
+    // }
+  },
+
+  Mutation: {
+    async createExternalDataSource(
+      _: any,
+      { dataSource }: { dataSource: ExternalDataSourceCreateInput },
+      context: GraphqlContext
+    ) {
+      const user = requireUser(context);
+      const data = await tables();
+
+      const newExternalDataSource = {
+        id: nanoid(),
+        name: dataSource.name,
+        provider: dataSource.provider,
+        externalId: dataSource.externalId,
+      };
+      await data.externaldatasources.create(newExternalDataSource);
+
+      await createPermission({
+        userId: user.id,
+        givenByUserId: user.id,
+        resourceType: 'externaldatasources',
+        resourceId: newExternalDataSource.id,
+        type: 'ADMIN',
+      });
+
+      return {
+        ...newExternalDataSource,
+        dataPath: dataPathFor(newExternalDataSource),
+      };
+    },
+  },
+};
+
+function dataPathFor(externalDataSource: ExternalDataSourceRecord): string {
+  return `/externaldatasources/${externalDataSource.id}`;
+}
