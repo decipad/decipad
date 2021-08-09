@@ -181,7 +181,7 @@
         symbols: ['boolean$string$1'],
         postprocess: (d, l) => ({
           type: 'literal',
-          args: ['boolean', true],
+          args: ['boolean', true, null],
           location: l,
           length: lengthOf(d),
         }),
@@ -204,7 +204,7 @@
         symbols: ['boolean$string$2'],
         postprocess: (d, l) => ({
           type: 'literal',
-          args: ['boolean', false],
+          args: ['boolean', false, null],
           location: l,
           length: lengthOf(d),
         }),
