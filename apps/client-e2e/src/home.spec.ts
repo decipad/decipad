@@ -1,5 +1,3 @@
-import waitForExpect from 'wait-for-expect';
-import { getPageText } from './page-utils';
 import { setUp } from './page-utils/Home';
 
 beforeAll(async () => {
@@ -7,7 +5,5 @@ beforeAll(async () => {
 });
 
 it('displays a welcome message', async () => {
-  await waitForExpect(async () => {
-    expect(await getPageText()).toMatch(/make better decisions/i);
-  });
+  await page.$('text=/make better decisions/i');
 });
