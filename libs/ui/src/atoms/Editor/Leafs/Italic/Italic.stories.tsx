@@ -1,4 +1,4 @@
-import { ItalicLeaf } from './Italic.component';
+import { ItalicLeaf } from './Italic';
 
 export default {
   title: 'Atoms/Editor/Leafs/Italic',

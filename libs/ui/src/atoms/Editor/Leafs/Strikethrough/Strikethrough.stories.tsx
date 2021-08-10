@@ -1,4 +1,4 @@
-import { StrikethroughLeaf } from './Strikethrough.component';
+import { StrikethroughLeaf } from './Strikethrough';
 
 export default {
   title: 'Atoms/Editor/Leafs/Strikethrough',

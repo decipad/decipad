@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react';
-import { TitleElement } from './Title.component';
+import { TitleElement } from './Title';
 
 describe('Editor Title Element', () => {
   it('renders the text', () => {

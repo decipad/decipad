@@ -1,4 +1,4 @@
-import { SubtitleElement } from './Subtitle.component';
+import { SubtitleElement } from './Subtitle';
 
 export default {
   title: 'Atoms/Editor/Elements/Subtitle',

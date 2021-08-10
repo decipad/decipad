@@ -1,4 +1,4 @@
-import { UnderlineLeaf } from './Underline.component';
+import { UnderlineLeaf } from './Underline';
 
 export default {
   title: 'Atoms/Editor/Leafs/Underline',

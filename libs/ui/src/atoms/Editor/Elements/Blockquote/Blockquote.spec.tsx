@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react';
-import { BlockquoteElement } from './Blockquote.component';
+import { BlockquoteElement } from './Blockquote';
 
 describe('Editor Blockquote Element', () => {
   it('renders the text', () => {

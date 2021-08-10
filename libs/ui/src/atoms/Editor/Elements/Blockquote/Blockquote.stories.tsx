@@ -1,4 +1,4 @@
-import { BlockquoteElement } from './Blockquote.component';
+import { BlockquoteElement } from './Blockquote';
 
 export default {
   title: 'Atoms/Editor/Elements/Blockquote',

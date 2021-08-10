@@ -1,4 +1,4 @@
-import { CodeLeaf } from './Code.component';
+import { CodeLeaf } from './Code';
 
 export default {
   title: 'Atoms/Editor/Leafs/Code',

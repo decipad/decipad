@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react';
-import { SubtitleElement } from './Subtitle.component';
+import { SubtitleElement } from './Subtitle';
 
 describe('Editor Subtitle Element', () => {
   it('renders the text', () => {

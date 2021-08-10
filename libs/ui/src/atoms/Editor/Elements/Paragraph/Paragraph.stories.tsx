@@ -1,4 +1,4 @@
-import { ParagraphElement } from './Paragraph.component';
+import { ParagraphElement } from './Paragraph';
 
 export default {
   title: 'Atoms/Editor/Elements/Paragraph',

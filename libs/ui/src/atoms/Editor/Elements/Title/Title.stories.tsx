@@ -1,4 +1,4 @@
-import { TitleElement } from './Title.component';
+import { TitleElement } from './Title';
 
 export default {
   title: 'Atoms/Editor/Elements/Title',

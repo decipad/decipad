@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react';
-import { ParagraphElement } from './Paragraph.component';
+import { ParagraphElement } from './Paragraph';
 
 describe('Editor Paragraph Element', () => {
   it('renders the text', () => {

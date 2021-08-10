@@ -1,4 +1,4 @@
-import { BoldLeaf } from './Bold.component';
+import { BoldLeaf } from './Bold';
 
 export default {
   title: 'Atoms/Editor/Leafs/Bold',

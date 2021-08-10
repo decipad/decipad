@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react';
-import { SubheadingElement } from './Subheading.component';
+import { SubheadingElement } from './Subheading';
 
 describe('Editor Subheading Element', () => {
   it('renders the text', () => {

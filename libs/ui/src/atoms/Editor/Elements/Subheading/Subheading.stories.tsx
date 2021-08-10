@@ -1,4 +1,4 @@
-import { SubheadingElement } from './Subheading.component';
+import { SubheadingElement } from './Subheading';
 
 export default {
   title: 'Atoms/Editor/Elements/Subheading',
