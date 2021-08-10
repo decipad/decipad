@@ -59,7 +59,7 @@ function specToString(spec: ErrSpec) {
     }
     case 'columnContainsInconsistentType': {
       const { cellType, got } = spec;
-      return `Column of ${cellType} should only have ${cellType}, but there's a ${got}`;
+      return `Column cannot contain both ${cellType} and ${got}`;
     }
     case 'badOverloadedBuiltinCall': {
       const gotArgTypes = spec.gotArgTypes
