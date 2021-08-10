@@ -15,7 +15,7 @@ const Wrapper = styled('div')({
   position: 'relative',
 });
 
-const Button = styled('button')({
+const Button = styled('div')({
   border: 'none',
   backgroundColor: '#fff',
   display: 'flex',
@@ -83,7 +83,10 @@ export const BlockTypeButton = () => {
   return (
     <Wrapper>
       <Button
-        onClick={() => setActive((prev) => !prev)}
+        onMouseDown={(e) => {
+          e.preventDefault();
+          setActive((prev) => !prev);
+        }}
         onBlur={() => setActive(false)}
       >
         <span>Text size</span>
