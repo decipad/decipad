@@ -132,9 +132,13 @@ export type Tag = {
 
 export type VirtualRecord = Tag; // other virtual record types here
 
-export interface ExternalDataSourceCreateInput {
-  id: ID;
+export interface ExternalDataSourceUpdateInput {
   name: string;
+}
+
+export interface ExternalDataSourceCreateInput
+  extends ExternalDataSourceUpdateInput {
+  id: ID;
   provider: ExternalDataSourceProvider;
   externalId: string;
 }

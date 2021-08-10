@@ -18,7 +18,7 @@ export default gql`
     status: ExternalKeyStatus!
     lastError: String
     createdAt: DateTime!
-    expiresAt: DateTime!
+    expiresAt: DateTime
     lastUsedAt: DateTime
   }
 
@@ -30,7 +30,6 @@ export default gql`
 
   input ExternalDataSourceUpdateInput {
     name: String
-    provider: ExternalProvider
   }
 
   type ExternalDataSourceAccess {
@@ -57,10 +56,37 @@ export default gql`
     createExternalDataSource(
       dataSource: ExternalDataSourceCreateInput!
     ): ExternalDataSource
+
     removeExternalDataSource(id: ID!): Boolean
+
     updateExternalDataSource(
       id: ID!
       dataSource: ExternalDataSourceUpdateInput!
     ): ExternalDataSource
+
+    shareExternalDataSourceWithRole(
+      externalDataSourceId: ID!
+      roleId: ID!
+      permissionType: PermissionType!
+    ): Boolean
+
+    unshareExternalDataSourceWithRole(padId: ID!, roleId: ID!): Boolean
+
+    shareExternalDataSourceWithUser(
+      externalDataSourceId: ID!
+      userId: ID!
+      permissionType: PermissionType!
+    ): Boolean
+
+    unshareExternalDataSourceWithUser(
+      externalDataSourceId: ID!
+      userId: ID!
+    ): Boolean
+
+    shareExternalDataSourceWithEmail(
+      externalDataSourceId: ID!
+      email: String
+      permissionType: PermissionType!
+    ): Boolean
   }
 `;
