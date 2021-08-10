@@ -10,7 +10,9 @@ describe('pad content', () => {
 
   beforeEach(async () => await waitForEditorToLoad());
 
-  beforeEach(async () => await page.waitForTimeout(250));
+  // TODO: uncomment this if we get some flakyness in these tests,
+  // specifically if we get detached errors.
+  // beforeEach(async () => await page.waitForTimeout(250));
 
   it('starts with an empty title and an empty body', async () => {
     expect(await getPadContent()).toMatchObject([

@@ -5,26 +5,24 @@ describe('Pad name', () => {
     await setUp();
   });
 
-  test('pad name starts empty', async () => {
+  test('starts empty', async () => {
     expect(await getPadName()).toBe('');
   });
 
-  test('can type pad name', async () => {
+  test('can be typed', async () => {
     await page.keyboard.type('hello world!');
-    await Promise.all([
-      page.keyboard.press('Enter'),
-      page.waitForRequest('/graphql'),
-    ]);
+    await page.keyboard.press('Enter');
     expect(await getPadName()).toBe('hello world!');
+    await page.waitForLoadState('networkidle');
   });
 
-  test('pad name got saved', async () => {
+  test('got saved', async () => {
     await page.reload();
     await waitForEditorToLoad();
     expect(await getPadName()).toBe('hello world!');
   });
 
-  test('can change name', async () => {
+  test('can be changed', async () => {
     await page.reload();
     await waitForEditorToLoad();
     const padName = await getPadName();
@@ -34,14 +32,12 @@ describe('Pad name', () => {
     }
     await page.keyboard.press('Backspace');
     await page.keyboard.type(' again!');
-    await Promise.all([
-      page.keyboard.press('Enter'),
-      page.waitForRequest('/graphql'),
-    ]);
+    await page.keyboard.press('Enter');
     expect(await getPadName()).toBe('hello world again!');
+    await page.waitForLoadState('networkidle');
   });
 
-  test('pad name got renamed', async () => {
+  test('can get renamed', async () => {
     await page.reload();
     await waitForEditorToLoad();
     expect(await getPadName()).toBe('hello world again!');

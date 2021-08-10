@@ -1,6 +1,6 @@
 import { ElementHandle } from 'playwright';
-import { withNewUser } from '../utils';
 import { URL } from 'url';
+import { withNewUser } from '../utils';
 
 interface Pad {
   anchor: ElementHandle;
@@ -38,7 +38,7 @@ export async function getPadList(): Promise<PadList> {
 
 export async function clickNewPadButton() {
   const createNewPadButton = await page.$('text=create new');
-  expect(createNewPadButton).toBeDefined();
+  expect(createNewPadButton).not.toBeNull();
   await createNewPadButton!.click();
 }
 

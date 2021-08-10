@@ -1,6 +1,7 @@
+import { ElementHandle } from 'playwright';
 import { withNewUser } from '../utils';
-import { navigateToWorkspacePage, clickNewPadButton } from './Workspace';
 import { getTagName } from './Page';
+import { clickNewPadButton, navigateToWorkspacePage } from './Workspace';
 
 interface PadElement {
   type: string;
@@ -24,13 +25,17 @@ export async function waitForEditorToLoad() {
 
 export async function getPadName() {
   const $name = await page.$('h1[data-slate-node="element"]');
-  expect($name).toBeDefined();
+  expect($name).not.toBeNull();
   return (await $name!.textContent())!.trim();
 }
 
+export async function getPadRoot(): Promise<ElementHandle | null> {
+  return await page.$('[data-slate-node="value"]');
+}
+
 export async function getPadContent() {
-  const $padValue = await page.$('[data-slate-node="value"]');
-  expect($padValue).toBeDefined();
+  const $padValue = await getPadRoot();
+  expect($padValue).not.toBeNull();
   const $elements = await $padValue!.$$('[data-slate-node="element"]');
   const padContent: PadContent = [];
   for (const $element of $elements) {
@@ -44,6 +49,6 @@ export async function getPadContent() {
 
 export async function focusOnBody() {
   const $firstP = await page.$('p[data-slate-node="element"]');
-  expect($firstP).toBeDefined();
+  expect($firstP).not.toBeNull();
   await $firstP!.click();
 }
