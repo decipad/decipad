@@ -9,7 +9,7 @@ interface ArgsType {
   children: string;
 }
 
-export const Default = (args: ArgsType) => (
+export const Normal = (args: ArgsType) => (
   <SubtitleElement
     attributes={{ 'data-slate-leaf': true, 'data-slate-node': 'element' }}
     leaf={{ text: '' }}
@@ -20,8 +20,8 @@ export const Default = (args: ArgsType) => (
   </SubtitleElement>
 );
 
-Default.storyName = 'Subtitle';
+Normal.storyName = 'Subtitle';
 
-Default.args = {
+Normal.args = {
   children: 'Subtitle Element',
 };

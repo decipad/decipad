@@ -5,7 +5,7 @@ export default {
   component: ItalicLeaf,
 };
 
-export const Default = (args: { text: string }) => (
+export const Normal = (args: { text: string }) => (
   <ItalicLeaf
     leaf={{ attributes: {}, text: '' }}
     element={{ children: [{ text: '' }] }}
@@ -20,8 +20,8 @@ export const Default = (args: { text: string }) => (
   </ItalicLeaf>
 );
 
-Default.args = {
+Normal.args = {
   text: 'Italic text',
 };
 
-Default.storyName = 'Italic';
+Normal.storyName = 'Italic';

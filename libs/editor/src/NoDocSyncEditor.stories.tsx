@@ -14,7 +14,7 @@ export default {
   component: NoDocSyncEditor,
 };
 
-export const Default = () => (
+export const Normal = () => (
   <div style={{ maxWidth: '1140px', margin: '25px auto' }}>
     <NoDocSyncEditor
       initialValue={[
@@ -146,4 +146,4 @@ export const Default = () => (
   </div>
 );
 
-Default.storyName = 'No Doc Sync';
+Normal.storyName = 'No Doc Sync';

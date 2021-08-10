@@ -5,7 +5,7 @@ export default {
   component: UnderlineLeaf,
 };
 
-export const Default = (args: { text: string }) => (
+export const Normal = (args: { text: string }) => (
   <UnderlineLeaf
     leaf={{ attributes: {}, text: '' }}
     element={{ children: [{ text: '' }] }}
@@ -20,8 +20,8 @@ export const Default = (args: { text: string }) => (
   </UnderlineLeaf>
 );
 
-Default.args = {
+Normal.args = {
   text: 'Underlined text',
 };
 
-Default.storyName = 'Underline';
+Normal.storyName = 'Underline';

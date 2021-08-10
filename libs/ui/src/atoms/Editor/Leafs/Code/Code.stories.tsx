@@ -5,7 +5,7 @@ export default {
   component: CodeLeaf,
 };
 
-export const Default = (args: { text: string }) => (
+export const Normal = (args: { text: string }) => (
   <CodeLeaf
     leaf={{ attributes: {}, text: '' }}
     element={{ children: [{ text: '' }] }}
@@ -20,8 +20,8 @@ export const Default = (args: { text: string }) => (
   </CodeLeaf>
 );
 
-Default.args = {
+Normal.args = {
   text: '10 apples',
 };
 
-Default.storyName = 'Code';
+Normal.storyName = 'Code';

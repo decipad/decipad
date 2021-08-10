@@ -9,7 +9,7 @@ interface ArgsType {
   children: string;
 }
 
-export const Default = (args: ArgsType) => (
+export const Normal = (args: ArgsType) => (
   <SubheadingElement
     attributes={{ 'data-slate-leaf': true, 'data-slate-node': 'element' }}
     leaf={{ text: '' }}
@@ -20,8 +20,8 @@ export const Default = (args: ArgsType) => (
   </SubheadingElement>
 );
 
-Default.storyName = 'Subheading';
+Normal.storyName = 'Subheading';
 
-Default.args = {
+Normal.args = {
   children: 'Subheading Element',
 };

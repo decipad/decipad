@@ -5,7 +5,7 @@ export default {
   component: StrikethroughLeaf,
 };
 
-export const Default = (args: { text: string }) => (
+export const Normal = (args: { text: string }) => (
   <StrikethroughLeaf
     leaf={{ attributes: {}, text: '' }}
     element={{ children: [{ text: '' }] }}
@@ -20,8 +20,8 @@ export const Default = (args: { text: string }) => (
   </StrikethroughLeaf>
 );
 
-Default.args = {
+Normal.args = {
   text: 'This text is crossed out',
 };
 
-Default.storyName = 'Strikethrough';
+Normal.storyName = 'Strikethrough';

@@ -9,7 +9,7 @@ interface ArgTypes {
   children: string;
 }
 
-export const Default = (args: ArgTypes) => (
+export const Normal = (args: ArgTypes) => (
   <TitleElement
     attributes={{ 'data-slate-leaf': true, 'data-slate-node': 'element' }}
     leaf={{ text: '' }}
@@ -20,8 +20,8 @@ export const Default = (args: ArgTypes) => (
   </TitleElement>
 );
 
-Default.storyName = 'Title';
+Normal.storyName = 'Title';
 
-Default.args = {
+Normal.args = {
   children: 'Notebook Title',
 };

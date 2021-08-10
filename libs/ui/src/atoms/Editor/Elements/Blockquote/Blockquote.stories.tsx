@@ -9,7 +9,7 @@ interface ArgsType {
   children: string;
 }
 
-export const Default = (args: ArgsType) => (
+export const Normal = (args: ArgsType) => (
   <BlockquoteElement
     attributes={{ 'data-slate-leaf': true, 'data-slate-node': 'element' }}
     leaf={{ text: '' }}
@@ -20,8 +20,8 @@ export const Default = (args: ArgsType) => (
   </BlockquoteElement>
 );
 
-Default.storyName = 'Blockquote';
+Normal.storyName = 'Blockquote';
 
-Default.args = {
+Normal.args = {
   children: 'Blockquote Element',
 };

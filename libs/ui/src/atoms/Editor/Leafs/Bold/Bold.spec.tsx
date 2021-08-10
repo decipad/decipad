@@ -1,9 +1,9 @@
 import { render } from '@testing-library/react';
-import { Default } from './Bold.stories';
+import { Normal } from './Bold.stories';
 
 describe('Bold Leaf', () => {
   it('renders the text', () => {
-    const { getByText } = render(<Default text="Bold" />);
+    const { getByText } = render(<Normal text="Bold" />);
     getByText('Bold');
   });
 });

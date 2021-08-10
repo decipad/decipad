@@ -5,7 +5,7 @@ export default {
   component: BoldLeaf,
 };
 
-export const Default = (args: { text: string }) => (
+export const Normal = (args: { text: string }) => (
   <BoldLeaf
     leaf={{ attributes: {}, text: '' }}
     element={{ children: [{ text: '' }] }}
@@ -20,8 +20,8 @@ export const Default = (args: { text: string }) => (
   </BoldLeaf>
 );
 
-Default.args = {
+Normal.args = {
   text: 'Bold text',
 };
 
-Default.storyName = 'Bold';
+Normal.storyName = 'Bold';
