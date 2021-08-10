@@ -161,6 +161,48 @@ export default {
         id: `/users/${userId}/roles/null${resource}`,
       });
     },
+
+    async shareExternalDataSourceWithRole(
+      _: any,
+      {
+        externalDataSourceId,
+        roleId,
+        permissionType,
+      }: {
+        externalDataSourceId: ID;
+        roleId: ID;
+        permissionType: PermissionType;
+      },
+      context: GraphqlContext
+    ) {
+      const resource = `/externaldatasources/${externalDataSourceId}`;
+      const actorUser = await check(resource, context, 'ADMIN');
+      await createResourcePermission({
+        roleId,
+        givenByUserId: actorUser.id,
+        resourceUri: resource,
+        type: permissionType,
+      });
+    },
+
+    async unshareExternalDataSourceWithRole(
+      _: any,
+      {
+        externalDataSourceId,
+        roleId,
+      }: {
+        externalDataSourceId: ID;
+        roleId: ID;
+      },
+      context: GraphqlContext
+    ) {
+      const resource = `/externaldatasources/${externalDataSourceId}`;
+      await check(resource, context, 'ADMIN');
+      const data = await tables();
+      await data.permissions.delete({
+        id: `/users/null/roles/${roleId}${resource}`,
+      });
+    },
   },
 };
 

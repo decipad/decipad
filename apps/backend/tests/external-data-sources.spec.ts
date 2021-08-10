@@ -9,6 +9,7 @@ test('external data sources', ({
   auth,
 }) => {
   let externalDataSource: ExternalDataSource | undefined;
+
   it('can be created', async () => {
     const client = withAuth(await auth());
 
@@ -85,19 +86,19 @@ test('external data sources', ({
     const dataSource = (
       await client.mutate({
         mutation: gql`
-        mutation {
-          updateExternalDataSource(id: "${
-            externalDataSource!.id
-          }", dataSource: {
-            name: "test data source 1 name modified"
-          }) {
-            id
-            name
-            provider
-            externalId
-            dataPath
+          mutation {
+            updateExternalDataSource(id: "${
+              externalDataSource!.id
+            }", dataSource: {
+              name: "test data source 1 name modified"
+            }) {
+              id
+              name
+              provider
+              externalId
+              dataPath
+            }
           }
-        }
       `,
       })
     ).data.updateExternalDataSource;
@@ -115,19 +116,19 @@ test('external data sources', ({
     await expect(
       client.mutate({
         mutation: gql`
-        mutation {
-          updateExternalDataSource(id: "${
-            externalDataSource!.id
-          }", dataSource: {
-            name: "test data source 1 name modified"
-          }) {
-            id
-            name
-            provider
-            externalId
-            dataPath
+          mutation {
+            updateExternalDataSource(id: "${
+              externalDataSource!.id
+            }", dataSource: {
+              name: "test data source 1 name modified"
+            }) {
+              id
+              name
+              provider
+              externalId
+              dataPath
+            }
           }
-        }
       `,
       })
     ).rejects.toThrow('Forbidden');
@@ -212,9 +213,9 @@ test('external data sources', ({
         (
           await client.query({
             query: gql`
-            query {
-              getExternalDataSource(id: "${externalDataSource!.id}") { id }
-            }
+              query {
+                getExternalDataSource(id: "${externalDataSource!.id}") { id }
+              }
           `,
           })
         ).data.getExternalDataSource.id
@@ -249,7 +250,66 @@ test('external data sources', ({
       ).rejects.toThrow('Forbidden');
     });
   });
-  it.todo('can be shared with another role');
+
+  it('can be shared with another role', async () => {
+    const client = withAuth(await auth());
+
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          shareExternalDataSourceWithRole(
+            externalDataSourceId: "${externalDataSource!.id}"
+            roleId: "roleid1"
+            permissionType: READ
+          )
+        }
+      `,
+    });
+
+    await waitForExpect(async () => {
+      const client = withAuth(await auth('test user id 2'));
+      expect(
+        (
+          await client.query({
+            query: gql`
+              query {
+                getExternalDataSource(id: "${externalDataSource!.id}") { id }
+              }
+          `,
+          })
+        ).data.getExternalDataSource.id
+      ).toBe(externalDataSource!.id);
+    });
+  });
+
+  it('can be unshared with role', async () => {
+    const client = withAuth(await auth());
+
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          unshareExternalDataSourceWithRole(
+            externalDataSourceId: "${externalDataSource!.id}"
+            roleId: "roleid1"
+          )
+        }
+      `,
+    });
+
+    await waitForExpect(async () => {
+      const client = withAuth(await auth('test user id 2'));
+      await expect(
+        client.query({
+          query: gql`
+            query {
+              getExternalDataSource(id: "${externalDataSource!.id}") { id }
+            }
+          `,
+        })
+      ).rejects.toThrow('Forbidden');
+    });
+  });
+
   it.todo('can be shared with another e-mail address');
   it.todo('can be fetched by participating user');
   it.todo('cannot be modified by user that has read-only access');
