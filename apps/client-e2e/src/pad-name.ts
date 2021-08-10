@@ -12,8 +12,8 @@ describe('Pad name', () => {
   test('can be typed', async () => {
     await page.keyboard.type('hello world!');
     await page.keyboard.press('Enter');
-    expect(await getPadName()).toBe('hello world!');
     await page.waitForLoadState('networkidle');
+    expect(await getPadName()).toBe('hello world!');
   });
 
   test('got saved', async () => {
@@ -33,8 +33,8 @@ describe('Pad name', () => {
     await page.keyboard.press('Backspace');
     await page.keyboard.type(' again!');
     await page.keyboard.press('Enter');
-    expect(await getPadName()).toBe('hello world again!');
     await page.waitForLoadState('networkidle');
+    expect(await getPadName()).toBe('hello world again!');
   });
 
   test('can get renamed', async () => {
