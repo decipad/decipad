@@ -23,7 +23,7 @@ export default {
       { id }: { id: ID },
       context: GraphqlContext
     ) {
-      await check(`externaldatasources/${id}`, context, 'READ');
+      await check(`/externaldatasources/${id}`, context, 'READ');
       const data = await tables();
       const dataSource = await data.externaldatasources.get({ id });
       if (!dataSource) {
@@ -76,7 +76,7 @@ export default {
       { id, dataSource }: { id: ID; dataSource: ExternalDataSourceUpdateInput },
       context: GraphqlContext
     ) {
-      await check(`externaldatasources/${id}`, context, 'WRITE');
+      await check(`/externaldatasources/${id}`, context, 'WRITE');
       const data = await tables();
       const oldDataSource = await data.externaldatasources.get({ id });
       if (!dataSource) {
@@ -102,7 +102,7 @@ export default {
       { id }: { id: ID },
       context: GraphqlContext
     ) {
-      const resource = `externaldatasources/${id}`;
+      const resource = `/externaldatasources/${id}`;
       await check(resource, context, 'ADMIN');
       const data = await tables();
       await Promise.all([
@@ -124,7 +124,7 @@ export default {
       },
       context: GraphqlContext
     ) {
-      const resource = `externaldatasources/${externalDataSourceId}`;
+      const resource = `/externaldatasources/${externalDataSourceId}`;
       const actorUser = await check(resource, context, 'ADMIN');
 
       const data = await tables();
@@ -140,6 +140,25 @@ export default {
         givenByUserId: actorUser.id,
         resourceUri: resource,
         type: permissionType,
+      });
+    },
+
+    async unshareExternalDataSourceWithUser(
+      _: any,
+      {
+        externalDataSourceId,
+        userId,
+      }: {
+        externalDataSourceId: ID;
+        userId: ID;
+      },
+      context: GraphqlContext
+    ) {
+      const resource = `/externaldatasources/${externalDataSourceId}`;
+      await check(resource, context, 'ADMIN');
+      const data = await tables();
+      await data.permissions.delete({
+        id: `/users/${userId}/roles/null${resource}`,
       });
     },
   },

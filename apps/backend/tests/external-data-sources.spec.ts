@@ -160,7 +160,7 @@ test('external data sources', ({
           }
         `,
       })
-    ).rejects.toThrow('No such external data source');
+    ).rejects.toThrow();
   });
 
   it('can be recreated', async () => {
@@ -207,6 +207,7 @@ test('external data sources', ({
     });
 
     await waitForExpect(async () => {
+      const client = withAuth(await auth('test user id 2'));
       expect(
         (
           await client.query({
@@ -221,6 +222,33 @@ test('external data sources', ({
     });
   });
 
+  it('can be unshared with another user', async () => {
+    const client = withAuth(await auth());
+
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          unshareExternalDataSourceWithUser(
+            externalDataSourceId: "${externalDataSource!.id}"
+            userId: "test user id 2"
+          )
+        }
+      `,
+    });
+
+    await waitForExpect(async () => {
+      const client = withAuth(await auth('test user id 2'));
+      await expect(
+        client.query({
+          query: gql`
+            query {
+              getExternalDataSource(id: "${externalDataSource!.id}") { id }
+            }
+          `,
+        })
+      ).rejects.toThrow('Forbidden');
+    });
+  });
   it.todo('can be shared with another role');
   it.todo('can be shared with another e-mail address');
   it.todo('can be fetched by participating user');
