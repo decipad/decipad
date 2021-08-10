@@ -52,3 +52,11 @@ export async function focusOnBody() {
   expect($firstP).not.toBeNull();
   await $firstP!.click();
 }
+
+export async function waitForSaveFlush() {
+  await Promise.all([
+    page.waitForLoadState('networkidle'),
+    // TODO: this is bad. Should wait for local storage to flush instead.
+    page.waitForTimeout(500),
+  ]);
+}
