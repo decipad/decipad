@@ -1,13 +1,13 @@
 import { css } from '@emotion/react';
 import { PlatePluginComponent } from '@udecode/plate';
-import { cssVar } from '../../../../primitives';
+import { cssVar, setCssVar } from '../../../../primitives';
 
 const styles = css({
+  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   fontSize: '2.25rem',
   fontWeight: 'bold',
   borderBottom: '1px solid',
   borderColor: cssVar('highlightColor'),
-  color: cssVar('strongTextColor'),
   paddingBottom: '24px',
   marginBottom: '16px',
 });

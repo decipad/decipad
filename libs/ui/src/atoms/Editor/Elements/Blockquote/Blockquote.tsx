@@ -1,9 +1,9 @@
 import { css } from '@emotion/react';
 import { PlatePluginComponent } from '@udecode/plate';
-import { cssVar, p16Regular } from '../../../../primitives';
+import { cssVar, p16Regular, setCssVar } from '../../../../primitives';
 
 const styles = css(p16Regular, {
-  color: cssVar('weakTextColor'),
+  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
   lineHeight: '1.75',
   borderLeft: '5px solid #332942',
   padding: '8px 24px',

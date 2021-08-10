@@ -1,12 +1,12 @@
 import { css } from '@emotion/react';
 import { PlatePluginComponent } from '@udecode/plate';
-import { cssVar } from '../../../../primitives';
+import { cssVar, setCssVar } from '../../../../primitives';
 
 const styles = css({
+  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   fontSize: '1.25rem',
   fontWeight: 'bold',
   padding: '16px 0',
-  color: cssVar('strongTextColor'),
 });
 
 export const SubheadingElement: PlatePluginComponent = ({
