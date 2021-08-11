@@ -6,6 +6,7 @@ import {
 import { getById } from './get-by-id';
 import { create } from './create';
 import { update } from './update';
+import { remove } from './remove';
 
 export interface Resource<
   DataTableType extends ConcreteRecord,
@@ -40,5 +41,6 @@ export default function <
     getById: getById(resourceType),
     create: create(resourceType),
     update: update(resourceType),
+    remove: remove(resourceType),
   };
 }

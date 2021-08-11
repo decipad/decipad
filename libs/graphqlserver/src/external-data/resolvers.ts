@@ -9,10 +9,7 @@ import {
   PermissionType,
 } from '@decipad/backendtypes';
 import tables from '@decipad/services/tables';
-import {
-  create as createResourcePermission,
-  removeAllPermissionsFor,
-} from '@decipad/services/permissions';
+import { create as createResourcePermission } from '@decipad/services/permissions';
 import { create as createUser } from '@decipad/services/users';
 import { create as createInvite } from '@decipad/services/invites';
 import Resource from '@decipad/graphqlresource';
@@ -54,20 +51,7 @@ const resolvers = {
   Mutation: {
     createExternalDataSource: externalDataResource.create,
     updateExternalDataSource: externalDataResource.update,
-
-    async removeExternalDataSource(
-      _: any,
-      { id }: { id: ID },
-      context: GraphqlContext
-    ) {
-      const resource = `/externaldatasources/${id}`;
-      await check(resource, context, 'ADMIN');
-      const data = await tables();
-      await Promise.all([
-        data.externaldatasources.delete({ id }),
-        removeAllPermissionsFor(resource),
-      ]);
-    },
+    removeExternalDataSource: externalDataResource.remove,
 
     async shareExternalDataSourceWithUser(
       _: any,
