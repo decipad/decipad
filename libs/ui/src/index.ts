@@ -6,7 +6,4 @@ export * from './lib/theme';
 
 export * from './templates';
 
-// TODO temporary until whole template finished
-export { WorkspaceMenu } from './organisms';
-
-export * from './atoms';
+export * from './atoms/Editor';
