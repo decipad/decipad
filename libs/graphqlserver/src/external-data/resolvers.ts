@@ -9,7 +9,6 @@ import {
   PermissionType,
 } from '@decipad/backendtypes';
 import tables from '@decipad/services/tables';
-import { create as createResourcePermission } from '@decipad/services/permissions';
 import { create as createUser } from '@decipad/services/users';
 import { create as createInvite } from '@decipad/services/invites';
 import Resource from '@decipad/graphqlresource';
@@ -53,48 +52,8 @@ const resolvers = {
     updateExternalDataSource: externalDataResource.update,
     removeExternalDataSource: externalDataResource.remove,
     shareExternalDataSourceWithUser: externalDataResource.shareWithUser,
-
-    async unshareExternalDataSourceWithUser(
-      _: any,
-      {
-        externalDataSourceId,
-        userId,
-      }: {
-        externalDataSourceId: ID;
-        userId: ID;
-      },
-      context: GraphqlContext
-    ) {
-      const resource = `/externaldatasources/${externalDataSourceId}`;
-      await check(resource, context, 'ADMIN');
-      const data = await tables();
-      await data.permissions.delete({
-        id: `/users/${userId}/roles/null${resource}`,
-      });
-    },
-
-    async shareExternalDataSourceWithRole(
-      _: any,
-      {
-        externalDataSourceId,
-        roleId,
-        permissionType,
-      }: {
-        externalDataSourceId: ID;
-        roleId: ID;
-        permissionType: PermissionType;
-      },
-      context: GraphqlContext
-    ) {
-      const resource = `/externaldatasources/${externalDataSourceId}`;
-      const actorUser = await check(resource, context, 'ADMIN');
-      await createResourcePermission({
-        roleId,
-        givenByUserId: actorUser.id,
-        resourceUri: resource,
-        type: permissionType,
-      });
-    },
+    unshareExternalDataSourceWithUser: externalDataResource.unshareWithUser,
+    shareExternalDataSourceWithRole: externalDataResource.shareWithRole,
 
     async unshareExternalDataSourceWithRole(
       _: any,

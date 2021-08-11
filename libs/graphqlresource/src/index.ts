@@ -8,6 +8,8 @@ import { create } from './create';
 import { update } from './update';
 import { remove } from './remove';
 import { shareWithUser } from './share-with-user';
+import { unshareWithUser } from './unshare-with-user';
+import { shareWithRole } from './share-with-role';
 
 export interface Resource<
   DataTableType extends ConcreteRecord,
@@ -44,5 +46,7 @@ export default function <
     update: update(resourceType),
     remove: remove(resourceType),
     shareWithUser: shareWithUser(resourceType),
+    unshareWithUser: unshareWithUser(resourceType),
+    shareWithRole: shareWithRole(resourceType),
   };
 }

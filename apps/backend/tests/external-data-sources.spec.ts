@@ -230,7 +230,7 @@ test('external data sources', ({
       mutation: gql`
         mutation {
           unshareExternalDataSourceWithUser(
-            externalDataSourceId: "${externalDataSource!.id}"
+            id: "${externalDataSource!.id}"
             userId: "test user id 2"
           )
         }
@@ -258,7 +258,7 @@ test('external data sources', ({
       mutation: gql`
         mutation {
           shareExternalDataSourceWithRole(
-            externalDataSourceId: "${externalDataSource!.id}"
+            id: "${externalDataSource!.id}"
             roleId: "roleid1"
             permissionType: READ
           )
@@ -364,5 +364,6 @@ test('external data sources', ({
     ).rejects.toThrow('Forbidden');
   });
 
+  it.todo('can be left by self');
   it.todo('data can be fetched');
 });
