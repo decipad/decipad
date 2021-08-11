@@ -42,7 +42,7 @@ export function shareWithRole<
     const data = await resourceType.dataTable();
     const record = await data.get({ id: args.id });
     if (!record) {
-      throw new UserInputError(`no such ${resourceType.resourceTypeName}`);
+      throw new UserInputError(`no such ${resourceType.humanName}`);
     }
 
     await createResourcePermission({

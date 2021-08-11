@@ -1,21 +1,15 @@
-import { UserInputError } from 'apollo-server-lambda';
 import { nanoid } from 'nanoid';
 import {
   ExternalDataSourceCreateInput,
   ExternalDataSourceUpdateInput,
   ExternalDataSourceRecord,
-  GraphqlContext,
-  ID,
-  PermissionType,
 } from '@decipad/backendtypes';
 import tables from '@decipad/services/tables';
-import { create as createUser } from '@decipad/services/users';
-import { create as createInvite } from '@decipad/services/invites';
 import Resource from '@decipad/graphqlresource';
-import { check } from '../authorization';
 
 const externalDataResource = Resource({
   resourceTypeName: 'externaldatasources',
+  humanName: 'external data source',
   dataTable: async () => (await tables()).externaldatasources,
   toGraphql: (d: ExternalDataSourceRecord) => ({
     ...d,
@@ -55,60 +49,7 @@ const resolvers = {
     unshareExternalDataSourceWithUser: externalDataResource.unshareWithUser,
     shareExternalDataSourceWithRole: externalDataResource.shareWithRole,
     unshareExternalDataSourceWithRole: externalDataResource.unshareWithRole,
-
-    async shareExternalDataSourceWithEmail(
-      _: any,
-      {
-        externalDataSourceId,
-        email,
-        permissionType,
-      }: {
-        externalDataSourceId: ID;
-        email: string;
-        permissionType: PermissionType;
-      },
-      context: GraphqlContext
-    ) {
-      const resource = `/externaldatasources/${externalDataSourceId}`;
-      const actingUser = await check(resource, context, 'ADMIN');
-      const data = await tables();
-      const dataSource = await data.externaldatasources.get({
-        id: externalDataSourceId,
-      });
-      if (!dataSource) {
-        throw new UserInputError('No such workspace');
-      }
-
-      const emailKeyId = `email:${email}`;
-      const emailKey = await data.userkeys.get({ id: emailKeyId });
-      if (emailKey) {
-        return await resolvers.Mutation.shareExternalDataSourceWithUser(
-          _,
-          {
-            id: externalDataSourceId,
-            userId: emailKey.user_id,
-            permissionType,
-          },
-          context
-        );
-      }
-
-      const newUser = await createUser({
-        name: email,
-        email: email,
-      });
-
-      await createInvite({
-        resourceType: 'externaldatasources',
-        resourceId: externalDataSourceId,
-        resourceName: dataSource.name,
-        user: newUser,
-        email,
-        invitedByUser: actingUser,
-        permission: permissionType,
-        canComment: false,
-      });
-    },
+    shareExternalDataSourceWithEmail: externalDataResource.shareWithEmail,
   },
 };
 

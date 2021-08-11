@@ -317,7 +317,7 @@ test('external data sources', ({
       mutation: gql`
         mutation {
           shareExternalDataSourceWithEmail(
-            externalDataSourceId: "${externalDataSource!.id}"
+            id: "${externalDataSource!.id}"
             email: "test2@decipad.com"
             permissionType: READ
           )

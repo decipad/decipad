@@ -81,7 +81,7 @@ export default gql`
     unshareExternalDataSourceWithUser(id: ID!, userId: ID!): Boolean
 
     shareExternalDataSourceWithEmail(
-      externalDataSourceId: ID!
+      id: ID!
       email: String
       permissionType: PermissionType!
     ): Boolean

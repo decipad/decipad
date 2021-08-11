@@ -11,6 +11,7 @@ import { shareWithUser } from './share-with-user';
 import { unshareWithUser } from './unshare-with-user';
 import { shareWithRole } from './share-with-role';
 import { unshareWithRole } from './unshare-with-role';
+import { shareWithEmail } from './share-with-email';
 
 export interface Resource<
   DataTableType extends ConcreteRecord,
@@ -19,6 +20,7 @@ export interface Resource<
   UpdateInputType
 > {
   resourceTypeName: string;
+  humanName: string;
   dataTable: () => Promise<DataTable<DataTableType>>;
   toGraphql: (d: DataTableType) => GraphqlType;
   newRecordFrom: (d: CreateInputType) => DataTableType;
@@ -41,14 +43,16 @@ export default function <
     UpdateInputType
   >
 ) {
+  const shareWithUserFn = shareWithUser(resourceType);
   return {
     getById: getById(resourceType),
     create: create(resourceType),
     update: update(resourceType),
     remove: remove(resourceType),
-    shareWithUser: shareWithUser(resourceType),
+    shareWithUser: shareWithUserFn,
     unshareWithUser: unshareWithUser(resourceType),
     shareWithRole: shareWithRole(resourceType),
     unshareWithRole: unshareWithRole(resourceType),
+    shareWithEmail: shareWithEmail(resourceType)(shareWithUserFn),
   };
 }

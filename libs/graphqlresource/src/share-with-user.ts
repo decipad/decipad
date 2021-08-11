@@ -39,9 +39,9 @@ export function shareWithUser<
     const actorUser = await check(resource, context, 'ADMIN');
 
     const data = await resourceType.dataTable();
-    const externalDataSource = await data.get({ id: args.id });
-    if (!externalDataSource) {
-      throw new UserInputError('no such external data source');
+    const record = await data.get({ id: args.id });
+    if (!record) {
+      throw new UserInputError(`no such ${resourceType.humanName}`);
     }
 
     await createResourcePermission({
