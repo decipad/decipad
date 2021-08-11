@@ -16,8 +16,9 @@ export type GetByIdFunction<GraphqlT extends GraphqlObjectType> = (
 
 export function getById<
   RecordT extends ConcreteRecord,
-  GraphqlT extends GraphqlObjectType
->(resource: Resource<RecordT, GraphqlT>): GetByIdFunction<GraphqlT> {
+  GraphqlT extends GraphqlObjectType,
+  CreateT
+>(resource: Resource<RecordT, GraphqlT, CreateT>): GetByIdFunction<GraphqlT> {
   return async function (_: any, { id }: { id: ID }, context: GraphqlContext) {
     await check(`/${resource.resourceTypeName}/${id}`, context, 'READ');
     const data = await resource.dataTable();

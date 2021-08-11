@@ -8,7 +8,6 @@ import {
   ID,
   PermissionType,
 } from '@decipad/backendtypes';
-import { create as createPermission } from '@decipad/services/permissions';
 import tables from '@decipad/services/tables';
 import {
   create as createResourcePermission,
@@ -17,7 +16,7 @@ import {
 import { create as createUser } from '@decipad/services/users';
 import { create as createInvite } from '@decipad/services/invites';
 import Resource from '@decipad/graphqlresource';
-import { check, requireUser } from '../authorization';
+import { check } from '../authorization';
 
 const externalDataResource = Resource({
   resourceTypeName: 'externaldatasources',
@@ -25,6 +24,16 @@ const externalDataResource = Resource({
   toGraphql: (d: ExternalDataSourceRecord) => ({
     ...d,
     dataPath: dataPathFor(d),
+  }),
+  newRecordFrom: ({
+    dataSource,
+  }: {
+    dataSource: ExternalDataSourceCreateInput;
+  }) => ({
+    id: nanoid(),
+    name: dataSource.name,
+    provider: dataSource.provider,
+    externalId: dataSource.externalId,
   }),
 });
 
@@ -34,35 +43,7 @@ const resolvers = {
   },
 
   Mutation: {
-    async createExternalDataSource(
-      _: any,
-      { dataSource }: { dataSource: ExternalDataSourceCreateInput },
-      context: GraphqlContext
-    ) {
-      const user = requireUser(context);
-      const data = await tables();
-
-      const newExternalDataSource = {
-        id: nanoid(),
-        name: dataSource.name,
-        provider: dataSource.provider,
-        externalId: dataSource.externalId,
-      };
-      await data.externaldatasources.create(newExternalDataSource);
-
-      await createPermission({
-        userId: user.id,
-        givenByUserId: user.id,
-        resourceType: 'externaldatasources',
-        resourceId: newExternalDataSource.id,
-        type: 'ADMIN',
-      });
-
-      return {
-        ...newExternalDataSource,
-        dataPath: dataPathFor(newExternalDataSource),
-      };
-    },
+    createExternalDataSource: externalDataResource.create,
 
     async updateExternalDataSource(
       _: any,
