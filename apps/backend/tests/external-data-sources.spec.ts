@@ -341,7 +341,28 @@ test('external data sources', ({
     });
   });
 
-  it.todo('can be fetched by participating user');
-  it.todo('cannot be modified by user that has read-only access');
+  it('cannot be modified by user that has read-only access', async () => {
+    const client = withAuth(await auth('test user id 2'));
+    await expect(
+      client.mutate({
+        mutation: gql`
+          mutation {
+            updateExternalDataSource(id: "${
+              externalDataSource!.id
+            }", dataSource: {
+              name: "test data source 1 name modified"
+            }) {
+              id
+              name
+              provider
+              externalId
+              dataPath
+            }
+          }
+      `,
+      })
+    ).rejects.toThrow('Forbidden');
+  });
+
   it.todo('data can be fetched');
 });
