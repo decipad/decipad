@@ -76,7 +76,7 @@ export default gql`
     ): Boolean
 
     shareExternalDataSourceWithUser(
-      externalDataSourceId: ID!
+      id: ID!
       userId: ID!
       permissionType: PermissionType!
     ): Boolean

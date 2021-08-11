@@ -7,6 +7,7 @@ import { getById } from './get-by-id';
 import { create } from './create';
 import { update } from './update';
 import { remove } from './remove';
+import { shareWithUser } from './share-with-user';
 
 export interface Resource<
   DataTableType extends ConcreteRecord,
@@ -42,5 +43,6 @@ export default function <
     create: create(resourceType),
     update: update(resourceType),
     remove: remove(resourceType),
+    shareWithUser: shareWithUser(resourceType),
   };
 }

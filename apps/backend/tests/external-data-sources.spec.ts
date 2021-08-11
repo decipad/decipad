@@ -199,7 +199,7 @@ test('external data sources', ({
       mutation: gql`
         mutation {
           shareExternalDataSourceWithUser(
-            externalDataSourceId: "${externalDataSource!.id}"
+            id: "${externalDataSource!.id}"
             userId: "test user id 2"
             permissionType: READ
           )

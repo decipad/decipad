@@ -52,38 +52,7 @@ const resolvers = {
     createExternalDataSource: externalDataResource.create,
     updateExternalDataSource: externalDataResource.update,
     removeExternalDataSource: externalDataResource.remove,
-
-    async shareExternalDataSourceWithUser(
-      _: any,
-      {
-        externalDataSourceId,
-        userId,
-        permissionType,
-      }: {
-        externalDataSourceId: ID;
-        userId: ID;
-        permissionType: PermissionType;
-      },
-      context: GraphqlContext
-    ) {
-      const resource = `/externaldatasources/${externalDataSourceId}`;
-      const actorUser = await check(resource, context, 'ADMIN');
-
-      const data = await tables();
-      const externalDataSource = await data.externaldatasources.get({
-        id: externalDataSourceId,
-      });
-      if (!externalDataSource) {
-        throw new UserInputError('no such external data source');
-      }
-
-      await createResourcePermission({
-        userId,
-        givenByUserId: actorUser.id,
-        resourceUri: resource,
-        type: permissionType,
-      });
-    },
+    shareExternalDataSourceWithUser: externalDataResource.shareWithUser,
 
     async unshareExternalDataSourceWithUser(
       _: any,
@@ -175,7 +144,7 @@ const resolvers = {
         return await resolvers.Mutation.shareExternalDataSourceWithUser(
           _,
           {
-            externalDataSourceId,
+            id: externalDataSourceId,
             userId: emailKey.user_id,
             permissionType,
           },
