@@ -3,9 +3,12 @@ import { CodeLeaf } from './Code';
 export default {
   title: 'Atoms/Editor/Leafs/Code',
   component: CodeLeaf,
+  args: {
+    text: '10 apples',
+  },
 };
 
-export const Normal = (args: { text: string }) => (
+export const Code = (args: { text: string }) => (
   <CodeLeaf
     leaf={{ attributes: {}, text: '' }}
     element={{ children: [{ text: '' }] }}
@@ -19,9 +22,3 @@ export const Normal = (args: { text: string }) => (
     {args.text}
   </CodeLeaf>
 );
-
-Normal.args = {
-  text: '10 apples',
-};
-
-Normal.storyName = 'Code';

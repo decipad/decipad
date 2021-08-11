@@ -3,9 +3,12 @@ import { ItalicLeaf } from './Italic';
 export default {
   title: 'Atoms/Editor/Leafs/Italic',
   component: ItalicLeaf,
+  args: {
+    text: 'Italic text',
+  },
 };
 
-export const Normal = (args: { text: string }) => (
+export const Italic = (args: { text: string }) => (
   <ItalicLeaf
     leaf={{ attributes: {}, text: '' }}
     element={{ children: [{ text: '' }] }}
@@ -19,9 +22,3 @@ export const Normal = (args: { text: string }) => (
     {args.text}
   </ItalicLeaf>
 );
-
-Normal.args = {
-  text: 'Italic text',
-};
-
-Normal.storyName = 'Italic';

@@ -1,11 +1,15 @@
 import { css } from '@emotion/react';
 import { PlatePluginComponent } from '@udecode/plate';
-import { cssVar, p16Regular, setCssVar } from '../../../../primitives';
+import {
+  blockquote,
+  cssVar,
+  p16Regular,
+  setCssVar,
+} from '../../../../primitives';
 
 const styles = css(p16Regular, {
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
-  lineHeight: '1.75',
-  borderLeft: '5px solid #332942',
+  borderLeft: `5px solid ${blockquote.rgb}`,
   padding: '8px 24px',
   margin: '16px 0',
 });

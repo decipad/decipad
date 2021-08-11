@@ -3,9 +3,12 @@ import { BoldLeaf } from './Bold';
 export default {
   title: 'Atoms/Editor/Leafs/Bold',
   component: BoldLeaf,
+  children: {
+    text: 'Bold text',
+  },
 };
 
-export const Normal = (args: { text: string }) => (
+export const Bold = (args: { text: string }) => (
   <BoldLeaf
     leaf={{ attributes: {}, text: '' }}
     element={{ children: [{ text: '' }] }}
@@ -19,9 +22,3 @@ export const Normal = (args: { text: string }) => (
     {args.text}
   </BoldLeaf>
 );
-
-Normal.args = {
-  text: 'Bold text',
-};
-
-Normal.storyName = 'Bold';

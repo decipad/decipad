@@ -3,9 +3,12 @@ import { StrikethroughLeaf } from './Strikethrough';
 export default {
   title: 'Atoms/Editor/Leafs/Strikethrough',
   component: StrikethroughLeaf,
+  args: {
+    text: 'This text is crossed out',
+  },
 };
 
-export const Normal = (args: { text: string }) => (
+export const Strikethrough = (args: { text: string }) => (
   <StrikethroughLeaf
     leaf={{ attributes: {}, text: '' }}
     element={{ children: [{ text: '' }] }}
@@ -19,9 +22,3 @@ export const Normal = (args: { text: string }) => (
     {args.text}
   </StrikethroughLeaf>
 );
-
-Normal.args = {
-  text: 'This text is crossed out',
-};
-
-Normal.storyName = 'Strikethrough';

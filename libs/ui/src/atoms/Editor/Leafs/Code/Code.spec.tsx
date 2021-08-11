@@ -1,9 +1,9 @@
 import { render } from '@testing-library/react';
-import { Normal } from './Code.stories';
+import { Code } from './Code.stories';
 
 describe('Code Leaf', () => {
   it('renders the text', () => {
-    const { getByText } = render(<Normal text="Code" />);
+    const { getByText } = render(<Code text="Code" />);
     getByText('Code');
   });
 });

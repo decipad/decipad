@@ -3,13 +3,16 @@ import { TitleElement } from './Title';
 export default {
   title: 'Atoms/Editor/Elements/Title',
   component: TitleElement,
+  args: {
+    children: 'Notebook Title',
+  },
 };
 
 interface ArgTypes {
   children: string;
 }
 
-export const Normal = (args: ArgTypes) => (
+export const Title = (args: ArgTypes) => (
   <TitleElement
     attributes={{ 'data-slate-leaf': true, 'data-slate-node': 'element' }}
     leaf={{ text: '' }}
@@ -19,9 +22,3 @@ export const Normal = (args: ArgTypes) => (
     {args.children}
   </TitleElement>
 );
-
-Normal.storyName = 'Title';
-
-Normal.args = {
-  children: 'Notebook Title',
-};

@@ -3,13 +3,16 @@ import { SubheadingElement } from './Subheading';
 export default {
   title: 'Atoms/Editor/Elements/Subheading',
   component: SubheadingElement,
+  args: {
+    children: 'Subheading Element',
+  },
 };
 
 interface ArgsType {
   children: string;
 }
 
-export const Normal = (args: ArgsType) => (
+export const Subheading = (args: ArgsType) => (
   <SubheadingElement
     attributes={{ 'data-slate-leaf': true, 'data-slate-node': 'element' }}
     leaf={{ text: '' }}
@@ -19,9 +22,3 @@ export const Normal = (args: ArgsType) => (
     {args.children}
   </SubheadingElement>
 );
-
-Normal.storyName = 'Subheading';
-
-Normal.args = {
-  children: 'Subheading Element',
-};

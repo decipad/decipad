@@ -1,10 +1,9 @@
 import { css } from '@emotion/react';
 import { PlatePluginComponent } from '@udecode/plate';
-import { cssVar } from '../../../../primitives';
+import { code, cssVar } from '../../../../primitives';
 
-const codeStyles = css({
-  borderRadius: '100px',
-  fontFamily: 'monospace',
+const codeStyles = css(code, {
+  borderRadius: '100vh',
   backgroundColor: cssVar('highlightColor'),
   padding: '6px 12px',
   margin: '0 6px',

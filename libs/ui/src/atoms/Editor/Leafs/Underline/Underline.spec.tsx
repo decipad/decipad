@@ -1,9 +1,9 @@
 import { render } from '@testing-library/react';
-import { Normal } from './Underline.stories';
+import { Underline } from './Underline.stories';
 
 describe('Underline Leaf', () => {
   it('renders the text', () => {
-    const { getByText } = render(<Normal text="Underline" />);
+    const { getByText } = render(<Underline text="Underline" />);
     getByText('Underline');
   });
 });

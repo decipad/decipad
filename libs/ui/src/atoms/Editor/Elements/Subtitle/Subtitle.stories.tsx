@@ -3,13 +3,14 @@ import { SubtitleElement } from './Subtitle';
 export default {
   title: 'Atoms/Editor/Elements/Subtitle',
   component: SubtitleElement,
+  args: { children: 'Subtitle Element' },
 };
 
 interface ArgsType {
   children: string;
 }
 
-export const Normal = (args: ArgsType) => (
+export const Subtitle = (args: ArgsType) => (
   <SubtitleElement
     attributes={{ 'data-slate-leaf': true, 'data-slate-node': 'element' }}
     leaf={{ text: '' }}
@@ -19,9 +20,3 @@ export const Normal = (args: ArgsType) => (
     {args.children}
   </SubtitleElement>
 );
-
-Normal.storyName = 'Subtitle';
-
-Normal.args = {
-  children: 'Subtitle Element',
-};

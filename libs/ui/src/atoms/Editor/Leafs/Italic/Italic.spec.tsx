@@ -1,9 +1,9 @@
 import { render } from '@testing-library/react';
-import { Normal } from './Italic.stories';
+import { Italic } from './Italic.stories';
 
 describe('Italic Leaf', () => {
   it('renders the text', () => {
-    const { getByText } = render(<Normal text="Italic" />);
+    const { getByText } = render(<Italic text="Italic" />);
     getByText('Italic');
   });
 });

@@ -3,9 +3,12 @@ import { UnderlineLeaf } from './Underline';
 export default {
   title: 'Atoms/Editor/Leafs/Underline',
   component: UnderlineLeaf,
+  args: {
+    text: 'Underlined text',
+  },
 };
 
-export const Normal = (args: { text: string }) => (
+export const Underline = (args: { text: string }) => (
   <UnderlineLeaf
     leaf={{ attributes: {}, text: '' }}
     element={{ children: [{ text: '' }] }}
@@ -19,9 +22,3 @@ export const Normal = (args: { text: string }) => (
     {args.text}
   </UnderlineLeaf>
 );
-
-Normal.args = {
-  text: 'Underlined text',
-};
-
-Normal.storyName = 'Underline';
