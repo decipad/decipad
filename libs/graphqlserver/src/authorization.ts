@@ -1,14 +1,12 @@
 import { ForbiddenError } from 'apollo-server-lambda';
-import { ID, PermissionType } from '@decipad/backendtypes';
+import { PermissionType, User } from '@decipad/backendtypes';
 import { isAuthorized as isAuthorizedBase } from '@decipad/services/authorization';
 
 type Context = {
-  user?: {
-    id: ID;
-  };
+  user?: User;
 };
 
-export function requireUser(context: Context) {
+export function requireUser(context: Context): User {
   if (!context.user) {
     throw new ForbiddenError('Forbidden');
   }
@@ -19,7 +17,7 @@ export async function isAuthorized(
   resource: string,
   context: Context,
   permissionType: PermissionType = 'READ'
-) {
+): Promise<boolean> {
   const user = requireUser(context);
   return await isAuthorizedBase(resource, user, permissionType);
 }
@@ -28,7 +26,7 @@ export async function check(
   resource: string,
   context: Context,
   permissionType: PermissionType
-) {
+): Promise<User> {
   const user = requireUser(context);
   if (!(await isAuthorized(resource, context, permissionType))) {
     throw new ForbiddenError('Forbidden');

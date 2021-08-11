@@ -655,7 +655,7 @@ test('pads', ({
         mutation {
           sharePadWithEmail (
             padId: "${pad.id}"
-            email: "test3@decipad.com"
+            email: "test100@decipad.com"
             permissionType: READ
             canComment: true)
         }
@@ -666,7 +666,7 @@ test('pads', ({
   it('unregistered user can accept invite', async () => {
     const data = await arc.tables();
 
-    const key = await data.userkeys.get({ id: `email:test3@decipad.com` });
+    const key = await data.userkeys.get({ id: `email:test100@decipad.com` });
     expect(key).toBeDefined();
 
     targetUserId = key.user_id;

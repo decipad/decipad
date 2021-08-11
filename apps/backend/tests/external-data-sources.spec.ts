@@ -310,7 +310,37 @@ test('external data sources', ({
     });
   });
 
-  it.todo('can be shared with another e-mail address');
+  it('can be shared with another e-mail address', async () => {
+    const client = withAuth(await auth());
+
+    await client.mutate({
+      mutation: gql`
+        mutation {
+          shareExternalDataSourceWithEmail(
+            externalDataSourceId: "${externalDataSource!.id}"
+            email: "test2@decipad.com"
+            permissionType: READ
+          )
+        }
+      `,
+    });
+
+    await waitForExpect(async () => {
+      const client = withAuth(await auth('test user id 2'));
+      expect(
+        (
+          await client.query({
+            query: gql`
+              query {
+                getExternalDataSource(id: "${externalDataSource!.id}") { id }
+              }
+          `,
+          })
+        ).data.getExternalDataSource.id
+      ).toBe(externalDataSource!.id);
+    });
+  });
+
   it.todo('can be fetched by participating user');
   it.todo('cannot be modified by user that has read-only access');
   it.todo('data can be fetched');
