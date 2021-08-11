@@ -289,7 +289,7 @@ test('external data sources', ({
       mutation: gql`
         mutation {
           unshareExternalDataSourceWithRole(
-            externalDataSourceId: "${externalDataSource!.id}"
+            id: "${externalDataSource!.id}"
             roleId: "roleid1"
           )
         }

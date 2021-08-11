@@ -54,25 +54,7 @@ const resolvers = {
     shareExternalDataSourceWithUser: externalDataResource.shareWithUser,
     unshareExternalDataSourceWithUser: externalDataResource.unshareWithUser,
     shareExternalDataSourceWithRole: externalDataResource.shareWithRole,
-
-    async unshareExternalDataSourceWithRole(
-      _: any,
-      {
-        externalDataSourceId,
-        roleId,
-      }: {
-        externalDataSourceId: ID;
-        roleId: ID;
-      },
-      context: GraphqlContext
-    ) {
-      const resource = `/externaldatasources/${externalDataSourceId}`;
-      await check(resource, context, 'ADMIN');
-      const data = await tables();
-      await data.permissions.delete({
-        id: `/users/null/roles/${roleId}${resource}`,
-      });
-    },
+    unshareExternalDataSourceWithRole: externalDataResource.unshareWithRole,
 
     async shareExternalDataSourceWithEmail(
       _: any,

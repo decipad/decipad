@@ -70,10 +70,7 @@ export default gql`
       permissionType: PermissionType!
     ): Boolean
 
-    unshareExternalDataSourceWithRole(
-      externalDataSourceId: ID!
-      roleId: ID!
-    ): Boolean
+    unshareExternalDataSourceWithRole(id: ID!, roleId: ID!): Boolean
 
     shareExternalDataSourceWithUser(
       id: ID!
