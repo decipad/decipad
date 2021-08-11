@@ -446,6 +446,8 @@ export type GraphqlContext = {
   connectionId?: ID;
 };
 
+export type GraphqlObjectType = TableRecord | ExternalDataSource; // add others here
+
 /* Attachments */
 
 export interface CreateAttachmentFormResult {

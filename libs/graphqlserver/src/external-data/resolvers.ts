@@ -16,30 +16,21 @@ import {
 } from '@decipad/services/permissions';
 import { create as createUser } from '@decipad/services/users';
 import { create as createInvite } from '@decipad/services/invites';
+import Resource from '@decipad/graphqlresource';
 import { check, requireUser } from '../authorization';
+
+const externalDataResource = Resource({
+  resourceTypeName: 'externaldatasources',
+  dataTable: async () => (await tables()).externaldatasources,
+  toGraphql: (d: ExternalDataSourceRecord) => ({
+    ...d,
+    dataPath: dataPathFor(d),
+  }),
+});
 
 const resolvers = {
   Query: {
-    async getExternalDataSource(
-      _: any,
-      { id }: { id: ID },
-      context: GraphqlContext
-    ) {
-      await check(`/externaldatasources/${id}`, context, 'READ');
-      const data = await tables();
-      const dataSource = await data.externaldatasources.get({ id });
-      if (!dataSource) {
-        throw new UserInputError('No such external data source');
-      }
-
-      return {
-        ...dataSource,
-        dataPath: dataPathFor(dataSource),
-      };
-    },
-    // getExternalDataSources(_: any, { page }: { page: PageInput }, context: GraphqlContext) {
-    //   const user = requireUser(context);
-    // }
+    getExternalDataSource: externalDataResource.getById,
   },
 
   Mutation: {

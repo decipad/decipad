@@ -52,6 +52,7 @@
       "@decipad/meta": ["libs/meta/src/index.ts"],
       "@decipad/backendtypes": ["libs/backendtypes/src/index.ts"],
       "@decipad/config": ["libs/config/src/index.ts"],
+      "@decipad/graphqlresource": ["libs/graphqlresource/src/index.ts"],
       "@decipad/graphqlserver": ["libs/graphqlserver/src/index.ts"],
       "@decipad/graphqlserver/schema": ["libs/graphqlserver/src/schema.ts"],
       "@decipad/graphqlserver/resolvers": [
