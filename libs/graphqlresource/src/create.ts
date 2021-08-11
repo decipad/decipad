@@ -19,9 +19,10 @@ export type CreateFunction<
 export function create<
   RecordT extends ConcreteRecord,
   GraphqlT extends GraphqlObjectType,
-  CreateInputT
+  CreateInputT,
+  UpdateT
 >(
-  resourceType: Resource<RecordT, GraphqlT, CreateInputT>
+  resourceType: Resource<RecordT, GraphqlT, CreateInputT, UpdateT>
 ): CreateFunction<GraphqlT, CreateInputT> {
   return async function (_: any, input: CreateInputT, context: GraphqlContext) {
     const user = requireUser(context);

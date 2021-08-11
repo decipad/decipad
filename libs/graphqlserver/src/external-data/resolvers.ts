@@ -35,6 +35,15 @@ const externalDataResource = Resource({
     provider: dataSource.provider,
     externalId: dataSource.externalId,
   }),
+  updateRecordFrom: (
+    record: ExternalDataSourceRecord,
+    { dataSource }: { dataSource: ExternalDataSourceUpdateInput }
+  ) => {
+    return {
+      ...record,
+      ...dataSource,
+    };
+  },
 });
 
 const resolvers = {
@@ -44,32 +53,7 @@ const resolvers = {
 
   Mutation: {
     createExternalDataSource: externalDataResource.create,
-
-    async updateExternalDataSource(
-      _: any,
-      { id, dataSource }: { id: ID; dataSource: ExternalDataSourceUpdateInput },
-      context: GraphqlContext
-    ) {
-      await check(`/externaldatasources/${id}`, context, 'WRITE');
-      const data = await tables();
-      const oldDataSource = await data.externaldatasources.get({ id });
-      if (!dataSource) {
-        throw new UserInputError('No such external data source');
-      }
-
-      const updatedDataSource = {
-        ...oldDataSource,
-        ...dataSource,
-      };
-      await data.externaldatasources.put(
-        updatedDataSource as ExternalDataSourceRecord
-      );
-
-      return {
-        ...updatedDataSource,
-        dataPath: dataPathFor(updatedDataSource as ExternalDataSourceRecord),
-      };
-    },
+    updateExternalDataSource: externalDataResource.update,
 
     async removeExternalDataSource(
       _: any,
