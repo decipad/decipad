@@ -14,6 +14,7 @@ export type ShareWithRoleArgs = {
   id: ID;
   roleId: ID;
   permissionType: PermissionType;
+  canComment?: boolean;
 };
 
 export type ShareWithRoleFunction = (
@@ -45,11 +46,18 @@ export function shareWithRole<
       throw new UserInputError(`no such ${resourceType.humanName}`);
     }
 
-    await createResourcePermission({
+    const permission: Parameters<typeof createResourcePermission>[0] = {
       roleId: args.roleId,
       givenByUserId: actorUser.id,
       resourceUri: resource,
       type: args.permissionType,
-    });
+      canComment: !!args.canComment,
+    };
+    if (resourceType.parentResourceUriFromRecord) {
+      permission.parentResourceUri =
+        resourceType.parentResourceUriFromRecord(record);
+    }
+
+    await createResourcePermission(permission);
   };
 }

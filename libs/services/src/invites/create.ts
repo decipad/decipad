@@ -14,11 +14,12 @@ export interface ICreateInviteArguments {
   invitedByUser: User;
   permission: PermissionType;
   canComment: boolean;
+  parentResourceUri?: string;
 }
 
 export async function create(args: ICreateInviteArguments) {
   const data = await tables();
-  const resource = `/${args.resourceType}/${args.resourceType}`;
+  const resource = `/${args.resourceType}/${args.resourceId}`;
   const { inviteExpirationSeconds } = authConfig();
   const newInvite = {
     id: nanoid(),
@@ -26,6 +27,7 @@ export async function create(args: ICreateInviteArguments) {
     resource_uri: resource,
     resource_type: args.resourceType,
     resource_id: args.resourceId,
+    parent_resource_uri: args.parentResourceUri,
     user_id: args.user.id,
     role_id: 'null',
     invited_by_user_id: args.invitedByUser.id,

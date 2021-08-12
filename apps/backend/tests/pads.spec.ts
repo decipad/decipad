@@ -247,7 +247,7 @@ test('pads', ({
       mutation: gql`
         mutation {
           sharePadWithRole (
-            padId: "${pad.id}"
+            id: "${pad.id}"
             roleId: "${role.id}"
             permissionType: READ
             canComment: true)
@@ -373,7 +373,7 @@ test('pads', ({
         mutation: gql`
           mutation {
             sharePadWithRole (
-              padId: "${pad.id}"
+              id: "${pad.id}"
               roleId: "${role.id}"
               permissionType: WRITE
               canComment: true)
@@ -389,7 +389,7 @@ test('pads', ({
     await client.mutate({
       mutation: gql`
         mutation {
-          unsharePadWithRole(padId: "${pad.id}" roleId: "${role.id}")
+          unsharePadWithRole(id: "${pad.id}" roleId: "${role.id}")
         }
       `,
     });
@@ -428,7 +428,7 @@ test('pads', ({
       mutation: gql`
         mutation {
           sharePadWithUser (
-            padId: "${pad.id}"
+            id: "${pad.id}"
             userId: "test user id 2"
             permissionType: READ
             canComment: true)
@@ -514,7 +514,7 @@ test('pads', ({
       mutation: gql`
         mutation {
           unsharePadWithUser (
-            padId: "${pad.id}"
+            id: "${pad.id}"
             userId: "test user id 2"
           )
         }
@@ -553,7 +553,7 @@ test('pads', ({
       mutation: gql`
         mutation {
           sharePadWithEmail (
-            padId: "${pad.id}"
+            id: "${pad.id}"
             email: "test2@decipad.com"
             permissionType: READ
             canComment: true)
@@ -639,7 +639,7 @@ test('pads', ({
       mutation: gql`
         mutation {
           unsharePadWithUser (
-            padId: "${pad.id}"
+            id: "${pad.id}"
             userId: "test user id 2"
           )
         }
@@ -654,7 +654,7 @@ test('pads', ({
       mutation: gql`
         mutation {
           sharePadWithEmail (
-            padId: "${pad.id}"
+            id: "${pad.id}"
             email: "test100@decipad.com"
             permissionType: READ
             canComment: true)

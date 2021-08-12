@@ -5,6 +5,7 @@ import {
   ConcreteRecord,
   GraphqlObjectType,
 } from '@decipad/backendtypes';
+import { notifyAllWithAccessTo } from '@decipad/services/pubsub';
 import { check } from './authorization';
 import { Resource } from './';
 
@@ -44,6 +45,13 @@ export function update<
 
     const updatedRecord = resourceType.updateRecordFrom(oldRecord, input);
     await data.put(updatedRecord);
+
+    if (resourceType.pubSubChangeTopic) {
+      await notifyAllWithAccessTo(resource, resourceType.pubSubChangeTopic, {
+        updated: [updatedRecord],
+      });
+    }
+
     return resourceType.toGraphql(updatedRecord);
   };
 }

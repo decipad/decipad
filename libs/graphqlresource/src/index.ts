@@ -2,6 +2,7 @@ import {
   DataTable,
   ConcreteRecord,
   GraphqlObjectType,
+  GraphqlContext,
 } from '@decipad/backendtypes';
 import { getById } from './get-by-id';
 import { create } from './create';
@@ -28,6 +29,13 @@ export interface Resource<
     old: DataTableType,
     input: UpdateInputType
   ) => DataTableType;
+  beforeCreate?: (
+    args: CreateInputType,
+    context: GraphqlContext
+  ) => Promise<void>;
+  parentResourceUriFromCreateInput?: (args: CreateInputType) => string;
+  parentResourceUriFromRecord?: (args: DataTableType) => string;
+  pubSubChangeTopic?: string;
 }
 
 export default function <

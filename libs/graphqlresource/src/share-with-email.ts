@@ -17,6 +17,7 @@ export type ShareWithEmailArgs = {
   id: ID;
   email: string;
   permissionType: PermissionType;
+  canComment?: boolean;
 };
 
 export type ShareWithEmailFunction = (
@@ -54,6 +55,7 @@ export function shareWithEmail<
             id: args.id,
             userId: emailKey.user_id,
             permissionType: args.permissionType,
+            canComment: args.canComment,
           },
           context
         );
@@ -64,7 +66,7 @@ export function shareWithEmail<
         email: args.email,
       });
 
-      await createInvite({
+      const invite: Parameters<typeof createInvite>[0] = {
         resourceType: resourceType.resourceTypeName,
         resourceId: args.id,
         resourceName: resourceType.humanName,
@@ -72,7 +74,12 @@ export function shareWithEmail<
         email: args.email,
         invitedByUser: actingUser,
         permission: args.permissionType,
-        canComment: false,
-      });
+        canComment: !!args.canComment,
+      };
+      if (resourceType.parentResourceUriFromRecord) {
+        invite.parentResourceUri =
+          resourceType.parentResourceUriFromRecord(record);
+      }
+      await createInvite(invite);
     };
 }

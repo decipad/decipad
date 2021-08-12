@@ -25,19 +25,28 @@ export function create<
   resourceType: Resource<RecordT, GraphqlT, CreateInputT, UpdateT>
 ): CreateFunction<GraphqlT, CreateInputT> {
   return async function (_: any, input: CreateInputT, context: GraphqlContext) {
+    if (resourceType.beforeCreate) {
+      await resourceType.beforeCreate(input, context);
+    }
     const user = requireUser(context);
     const data = await resourceType.dataTable();
     const newRecord = resourceType.newRecordFrom(input);
 
     await data.create(newRecord);
 
-    await createPermission({
+    const permission: Parameters<typeof createPermission>[0] = {
       userId: user.id,
       givenByUserId: user.id,
       resourceType: resourceType.resourceTypeName,
       resourceId: newRecord.id,
       type: 'ADMIN',
-    });
+      canComment: true,
+    };
+    if (resourceType.parentResourceUriFromCreateInput) {
+      permission.parentResourceUri =
+        resourceType.parentResourceUriFromCreateInput(input);
+    }
+    await createPermission(permission);
 
     return resourceType.toGraphql(newRecord);
   };
