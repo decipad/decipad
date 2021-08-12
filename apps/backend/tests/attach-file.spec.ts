@@ -275,7 +275,7 @@ test('attach files', ({
         id: attachment!.id,
         fileName: 'filename',
         fileType: 'text/csv',
-        fileSize: 244,
+        fileSize: 233,
         uploadedBy: {
           id: 'test user id 1',
         },
