@@ -224,7 +224,7 @@ identifier -> %identifier                               {%
 ### Conditional ###
 ###################
 
-expression -> %ifKw __ expression __ %thenKw __ expression __ %elseKw __ expression {%
+expression -> "if" __ expression __ "then" __ expression __ "else" __ expression {%
                                                         (d) => addArrayLoc({
                                                           type: 'function-call',
                                                           args: [
