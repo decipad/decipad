@@ -1,4 +1,4 @@
-import { Meta } from '@storybook/react';
+import { Meta, Story } from '@storybook/react';
 import * as colors from './color';
 import { OpaqueColor } from './color';
 
@@ -14,9 +14,12 @@ const colorNames: Record<ColorId, string> = {
   grey300: 'Grey 300',
   grey400: 'Grey 400',
   offWhite: 'Off-White',
+
   purple100: 'Purple 100',
   electricGreen100: 'Electric Green 100',
   electricGreen200: 'Electric Green 200',
+
+  blockquote: 'Blockquote',
 };
 export default {
   title: 'Primitives / Color',
@@ -30,7 +33,7 @@ export default {
   },
 } as Meta;
 
-export const Normal = ({ color }: { color: OpaqueColor }) => (
+export const Normal: Story<{ color: OpaqueColor }> = ({ color }) => (
   <div
     role="presentation"
     css={{

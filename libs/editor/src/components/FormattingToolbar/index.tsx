@@ -1,10 +1,11 @@
 import {
-  getSlatePluginType,
+  getPlatePluginType,
   MARK_CODE,
   ToolbarMark,
   useEventEditorId,
   useStoreEditorRef,
-} from '@udecode/slate-plugins';
+} from '@udecode/plate';
+import { FC } from 'react';
 import { FiCode } from 'react-icons/fi';
 import { BlockTypeButton } from './BlockTypeButton';
 import { Divider } from './Divider';
@@ -13,7 +14,7 @@ import { toolbarButtonStyles } from './toolbarButtonStyles';
 import { ToolbarWrapper } from './ToolbarWrapper/ToolbarWrapper.component';
 import { tooltip } from './tooltipOptions';
 
-export const FormattingToolbar = () => {
+export const FormattingToolbar = (): ReturnType<FC> => {
   const editor = useStoreEditorRef(useEventEditorId('focus'));
 
   return (
@@ -23,7 +24,7 @@ export const FormattingToolbar = () => {
       <TextFormattingOptions />
       <Divider />
       <ToolbarMark
-        type={getSlatePluginType(editor, MARK_CODE)}
+        type={getPlatePluginType(editor, MARK_CODE)}
         icon={<FiCode />}
         tooltip={{ content: 'Inline Code', ...tooltip }}
         styles={toolbarButtonStyles}

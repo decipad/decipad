@@ -1,5 +1,5 @@
-import { SlatePlugins, SlatePluginsProps } from '@udecode/slate-plugins';
-import { useMemo } from 'react';
+import { Plate, PlateProps } from '@udecode/plate';
+import { FC, useMemo } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { FormattingToolbar } from './components/FormattingToolbar';
@@ -9,7 +9,7 @@ import {
   useSlashCommandsPlugin,
 } from './plugins/SlashCommands';
 
-export const Editor = (props: SlatePluginsProps) => {
+export const Editor = (props: PlateProps): ReturnType<FC> => {
   const { getSlashCommandsProps, plugin: slashCommandsPlugin } =
     useSlashCommandsPlugin();
 
@@ -19,7 +19,7 @@ export const Editor = (props: SlatePluginsProps) => {
   );
 
   return (
-    <SlatePlugins
+    <Plate
       id="no-doc-sync"
       plugins={editorPlugins}
       options={options}
@@ -29,11 +29,11 @@ export const Editor = (props: SlatePluginsProps) => {
     >
       <FormattingToolbar />
       <SlashCommandsSelect {...getSlashCommandsProps()} />
-    </SlatePlugins>
+    </Plate>
   );
 };
 
-export const NoDocSyncEditor = (props: SlatePluginsProps) => {
+export const NoDocSyncEditor = (props: PlateProps): ReturnType<FC> => {
   return (
     <DndProvider backend={HTML5Backend}>
       <Editor {...props} />

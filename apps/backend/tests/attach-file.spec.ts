@@ -1,4 +1,6 @@
 /* eslint-env jest */
+// existing sequential test "story" very granular
+/* eslint-disable jest/expect-expect */
 
 import waitForExpect from 'wait-for-expect';
 import FormData from 'form-data';
@@ -144,7 +146,8 @@ test('attach files', ({
 
         form.submit(formData.url, (err, res) => {
           if (err) {
-            return reject(err);
+            reject(err);
+            return;
           }
           expect(res.statusCode).toBeGreaterThanOrEqual(200);
           expect(res.statusCode).toBeLessThan(300);
@@ -184,7 +187,7 @@ test('attach files', ({
       fileType: 'text/csv',
     });
 
-    expect(attachment!.fileSize).toBe(244);
+    expect(attachment!.fileSize).toBe(233);
     expect(attachment!.uploadedBy).toMatchObject({ id: 'test user id 1' });
     expect(attachment!.pad).toMatchObject({ id: pad.id });
   });

@@ -3,12 +3,12 @@ import {
   ELEMENT_H2,
   ELEMENT_H3,
   ELEMENT_PARAGRAPH,
-  getSlatePluginType,
+  getPlatePluginType,
   ToolbarElement,
   useEventEditorId,
   useStoreEditorRef,
-} from '@udecode/slate-plugins';
-import { useState } from 'react';
+} from '@udecode/plate';
+import { FC, useState } from 'react';
 import { FiChevronDown } from 'react-icons/fi';
 
 const Wrapper = styled('div')({
@@ -77,7 +77,7 @@ const OptionsLabel = styled('span')({
   fontSize: '14px',
 });
 
-export const BlockTypeButton = () => {
+export const BlockTypeButton = (): ReturnType<FC> => {
   const editor = useStoreEditorRef(useEventEditorId('focus'));
   const [active, setActive] = useState(false);
   return (
@@ -94,7 +94,7 @@ export const BlockTypeButton = () => {
       <OptionsWrapper active={active}>
         <OptionsLabel>Turn into:</OptionsLabel>
         <ToolbarElement
-          type={getSlatePluginType(editor, ELEMENT_H2)}
+          type={getPlatePluginType(editor, ELEMENT_H2)}
           styles={{ root: { width: '100%', marginTop: '1rem', color: '#111' } }}
           icon={
             <OptionWrapper>
@@ -106,7 +106,7 @@ export const BlockTypeButton = () => {
           }
         />
         <ToolbarElement
-          type={getSlatePluginType(editor, ELEMENT_H3)}
+          type={getPlatePluginType(editor, ELEMENT_H3)}
           styles={{ root: { width: '100%', marginTop: '1rem', color: '#111' } }}
           icon={
             <OptionWrapper>
@@ -118,7 +118,7 @@ export const BlockTypeButton = () => {
           }
         />
         <ToolbarElement
-          type={getSlatePluginType(editor, ELEMENT_PARAGRAPH)}
+          type={getPlatePluginType(editor, ELEMENT_PARAGRAPH)}
           styles={{ root: { width: '100%', marginTop: '1rem', color: '#111' } }}
           icon={
             <OptionWrapper>

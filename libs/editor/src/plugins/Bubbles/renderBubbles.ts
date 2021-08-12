@@ -1,4 +1,4 @@
-import { ELEMENT_CODE_LINE } from '@udecode/slate-plugins';
+import { ELEMENT_CODE_LINE } from '@udecode/plate';
 import { Editor, Node, Path, Range, Text } from 'slate';
 
 export const renderBubble =
@@ -9,6 +9,9 @@ export const renderBubble =
     if (node === editor) return ranges;
 
     const [parentNode] = Editor.parent(editor, path);
+
+    // TODO fix node types
+    /* eslint-disable @typescript-eslint/no-explicit-any */
 
     if (!parentNode || (parentNode as any).type !== ELEMENT_CODE_LINE) {
       return ranges;

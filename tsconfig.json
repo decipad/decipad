@@ -49,6 +49,7 @@
       "@decipad/interfaces": ["libs/interfaces/src/index.ts"],
       "@decipad/lrustorage": ["libs/lrustorage/src/index.ts"],
       "@decipad/emails": ["libs/emails/src/index.ts"],
+      "@decipad/eslint-config-decipad": ["libs/eslint-config-decipad/index.js"],
       "@decipad/meta": ["libs/meta/src/index.ts"],
       "@decipad/backendtypes": ["libs/backendtypes/src/index.ts"],
       "@decipad/config": ["libs/config/src/index.ts"],

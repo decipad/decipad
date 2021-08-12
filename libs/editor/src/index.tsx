@@ -1,7 +1,7 @@
 import { ResultsContextProvider } from '@decipad/ui';
-import { SlatePlugins, useStoreEditorRef } from '@udecode/slate-plugins';
+import { Plate, useStoreEditorRef } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { useMemo, useState } from 'react';
+import { FC, useMemo, useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { DropFile } from './components/DropFile';
@@ -9,11 +9,11 @@ import { FormattingToolbar } from './components/FormattingToolbar';
 import { components, options, plugins } from './configuration';
 import { useDocSyncPlugin } from './plugins/DocSync/useDocSyncPlugin';
 import { useLanguagePlugin } from './plugins/Language/useLanguagePlugin';
+import { useNotebookTitlePlugin } from './plugins/NotebookTitle/useNotebookTitlePlugin';
 import {
   SlashCommandsSelect,
   useSlashCommandsPlugin,
 } from './plugins/SlashCommands';
-import { useNotebookTitlePlugin } from './plugins/Title/useNotebookTitlePlugin';
 
 export { AnonymousDocSyncProvider, DocSyncProvider } from './contexts/DocSync';
 
@@ -33,7 +33,7 @@ const SlateEditor = ({ padId, autoFocus }: EditorProps) => {
 
   const docSyncPlugin = useDocSyncPlugin({ padId, editor });
 
-  const { plugin: notebookTitlePlugin } = useNotebookTitlePlugin({ padId });
+  const notebookTitlePlugin = useNotebookTitlePlugin({ padId });
 
   const editorPlugins = useMemo(
     () => [
@@ -49,7 +49,7 @@ const SlateEditor = ({ padId, autoFocus }: EditorProps) => {
   return (
     <ResultsContextProvider value={results}>
       <DropFile editor={editor}>
-        <SlatePlugins
+        <Plate
           id={editorId}
           plugins={editorPlugins}
           options={options}
@@ -58,13 +58,13 @@ const SlateEditor = ({ padId, autoFocus }: EditorProps) => {
         >
           <FormattingToolbar />
           <SlashCommandsSelect {...getSlashCommandsProps()} />
-        </SlatePlugins>
+        </Plate>
       </DropFile>
     </ResultsContextProvider>
   );
 };
 
-export const Editor = (props: EditorProps) => {
+export const Editor = (props: EditorProps): ReturnType<FC> => {
   return (
     <DndProvider backend={HTML5Backend}>
       <SlateEditor key={props.padId} {...props} />

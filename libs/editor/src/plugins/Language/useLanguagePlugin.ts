@@ -1,6 +1,6 @@
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
-import { SlatePlugin } from '@udecode/slate-plugins';
+import { PlatePlugin } from '@udecode/plate';
 import { useEffect, useMemo, useState } from 'react';
 import { dequal } from 'dequal';
 import { captureException } from '@sentry/react';
@@ -16,7 +16,7 @@ interface SlateNode {
 }
 
 interface UseLanguagePluginRet {
-  languagePlugin: SlatePlugin;
+  languagePlugin: PlatePlugin;
   results: ResultsContextValue;
 }
 
@@ -97,7 +97,6 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
 function getCodeFromBlock(block: SlateNode): string {
   if (block.text) {
     return block.text;
-  } else {
-    return (block.children || []).map(getCodeFromBlock).join('\n');
   }
+  return (block.children || []).map(getCodeFromBlock).join('\n');
 }

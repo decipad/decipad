@@ -1,3 +1,4 @@
+import { Meta, Story } from '@storybook/react';
 import {
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CODE_BLOCK,
@@ -5,16 +6,16 @@ import {
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_PARAGRAPH,
-} from '@udecode/slate-plugins';
+} from '@udecode/plate';
 import { v4 } from 'uuid';
 import { NoDocSyncEditor } from './NoDocSyncEditor.component';
 
 export default {
   title: 'Editor/Examples',
   component: NoDocSyncEditor,
-};
+} as Meta;
 
-export const Default = () => (
+export const Normal: Story = () => (
   <div style={{ maxWidth: '1140px', margin: '25px auto' }}>
     <NoDocSyncEditor
       initialValue={[
@@ -146,4 +147,4 @@ export const Default = () => (
   </div>
 );
 
-Default.storyName = 'No Doc Sync';
+Normal.storyName = 'No Doc Sync';

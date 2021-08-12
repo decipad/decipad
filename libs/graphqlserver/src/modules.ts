@@ -1,5 +1,6 @@
 import attachments from './attachments';
 import auth from './auth';
+import { DocumentNode } from 'graphql';
 import base from './base';
 import date from './date';
 import externalData from './external-data';
@@ -15,8 +16,8 @@ import users from './users';
 import workspaces from './workspaces';
 
 type GraphqlModule = {
-  typedefs: any;
-  resolvers?: any;
+  typedefs: DocumentNode;
+  resolvers?: unknown;
 };
 const modules: GraphqlModule[] = [
   base,

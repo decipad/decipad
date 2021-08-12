@@ -68,7 +68,7 @@ const resolvers = {
     getPadById: padResource.getById,
 
     async pads(
-      _: any,
+      _: unknown,
       { page, workspaceId }: { page: PageInput; workspaceId: ID },
       context: GraphqlContext
     ) {
@@ -87,7 +87,7 @@ const resolvers = {
         },
       };
 
-      return await paginate<PermissionRecord, PadRecord>(
+      return paginate<PermissionRecord, PadRecord>(
         data.permissions,
         query,
         page,
@@ -109,7 +109,7 @@ const resolvers = {
     sharePadWithEmail: padResource.shareWithEmail,
 
     async duplicatePad(
-      _: any,
+      _: unknown,
       { id }: { id: ID },
       context: GraphqlContext
     ): Promise<Pad> {
@@ -123,7 +123,7 @@ const resolvers = {
         throw new UserInputError('No such pad');
       }
 
-      previousPad.name = 'Copy of ' + previousPad.name;
+      previousPad.name = `Copy of ${previousPad.name}`;
 
       const workspaceResource = `/workspaces/${previousPad.workspace_id}`;
       const user = await check(workspaceResource, context, 'WRITE');
@@ -142,16 +142,16 @@ const resolvers = {
   Subscription: {
     padsChanged: {
       async subscribe(
-        _: any,
+        _: unknown,
         { workspaceId }: { workspaceId: ID },
         context: GraphqlContext
       ) {
         const user = requireUser(context);
         assert(context.subscriptionId, 'no subscriptionId in context');
         assert(context.connectionId, 'no connectionId in context');
-        return await subscribe({
-          subscriptionId: context.subscriptionId!,
-          connectionId: context.connectionId!,
+        return subscribe({
+          subscriptionId: context.subscriptionId,
+          connectionId: context.connectionId,
           user,
           type: 'padsChanged',
           filter: JSON.stringify({ workspace_id: workspaceId }),
@@ -198,26 +198,25 @@ const resolvers = {
       };
     },
 
-    async workspace(
-      pad: PadRecord,
-      _: any
-    ): Promise<WorkspaceRecord | undefined> {
+    async workspace(pad: PadRecord): Promise<WorkspaceRecord | undefined> {
       const data = await tables();
-      return await data.workspaces.get({ id: pad.workspace_id });
+      return data.workspaces.get({ id: pad.workspace_id });
     },
   },
+
+  /* eslint-disable camelcase */
 
   RoleAccess: {
     async role({ role_id }: { role_id: ID }): Promise<RoleRecord | undefined> {
       const data = await tables();
-      return await data.workspaceroles.get({ id: role_id });
+      return data.workspaceroles.get({ id: role_id });
     },
   },
 
   UserAccess: {
     async user({ user_id }: { user_id: ID }): Promise<User | undefined> {
       const data = await tables();
-      return await data.users.get({ id: user_id });
+      return data.users.get({ id: user_id });
     },
   },
 };
