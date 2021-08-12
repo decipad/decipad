@@ -3,8 +3,19 @@ import { walk, zip } from '../utils';
 import { prettyPrintSolutions, prettyPrintAST } from './utils';
 import { parse } from './';
 
+const walkWithUnits = (ast, fn) => {
+    walk(ast, (node, path) => {
+      fn(node, path)
+      if (node.type === 'literal' && node.args[2] != null) {
+        node.args[2].forEach((unit, i) => {
+          fn(unit, [...path, i])
+        })
+      }
+  });
+}
+
 function cleanSourceMap(ast) {
-  walk(ast, (node) => {
+  walkWithUnits(ast, (node) => {
     delete node.end;
     delete node.start;
   });
@@ -20,7 +31,7 @@ function simplifySourceMaps(gots, expecteds) {
     const simplifiedStart = new Set();
     const simplifiedEnd = new Set();
 
-    walk(expected, (node, path) => {
+    walkWithUnits(expected, (node, path) => {
       const pathStr = path.toString();
       if (typeof node.start === 'number') {
         simplifiedStart.add(pathStr);
@@ -30,7 +41,7 @@ function simplifySourceMaps(gots, expecteds) {
       }
     });
 
-    walk(got, (node, path) => {
+    walkWithUnits(got, (node, path) => {
       const pathStr = path.toString();
       if (simplifiedStart.has(pathStr)) {
         node.start = node.start.char;
@@ -53,8 +64,8 @@ function getCleanSolution(results, source, sourceMap, ast) {
 
   if (result.solutions.length > 1) {
     throw new Error(
-      `Ambiguous results.\nSource:\n  ${source}\nAlternatives:\n${prettyPrintSolutions(
-        result.solutions
+      `Ambiguous results.\nSource:\n  ${source}\nAlternatives:\n${JSON.stringify(
+        result.solutions, null, 2
       )}`
     );
   }

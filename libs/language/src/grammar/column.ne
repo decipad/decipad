@@ -1,19 +1,20 @@
+@lexer lexer
+
 ##############
 ### Column ###
 ##############
 
 column       -> "[" _ "]"                               {%
-                                                        (d, l) => ({
+                                                        (d) => addLoc({
                                                           type: 'column',
                                                           args: [
                                                             []
                                                           ],
-                                                          location: l,
-                                                          length: lengthOf(d)
-                                                        })
+                                                        }, d[0], d[2])
                                                         %}
+
 column       -> "[" _ expression (_ "," _ expression):* _ "]" {%
-                                                        (d, l, reject) => {
+                                                        (d, _l, reject) => {
 
                                                         const exp1 = d[2]
                                                         const elems = [exp1]
@@ -36,13 +37,9 @@ column       -> "[" _ expression (_ "," _ expression):* _ "]" {%
                                                           return reject
                                                         }
 
-                                                        return {
+                                                        return addArrayLoc({
                                                           type: 'column',
-                                                          args: [
-                                                            elems
-                                                          ],
-                                                          location: l,
-                                                          length
-                                                        }
+                                                          args: [ elems ],
+                                                        }, d)
                                                       }
                                                       %}
