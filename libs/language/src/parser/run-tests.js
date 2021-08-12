@@ -1,18 +1,18 @@
 import assert from 'assert';
 import { walk, zip } from '../utils';
-import { prettyPrintSolutions, prettyPrintAST } from './utils';
-import { parse } from './';
+import { prettyPrintAST, prettyPrintSolutions } from './utils';
+import { parse } from '.';
 
 const walkWithUnits = (ast, fn) => {
-    walk(ast, (node, path) => {
-      fn(node, path)
-      if (node.type === 'literal' && node.args[2] != null) {
-        node.args[2].forEach((unit, i) => {
-          fn(unit, [...path, i])
-        })
-      }
+  walk(ast, (node, path) => {
+    fn(node, path);
+    if (node.type === 'literal' && node.args[2] != null) {
+      node.args[2].forEach((unit, i) => {
+        fn(unit, [...path, i]);
+      });
+    }
   });
-}
+};
 
 function cleanSourceMap(ast) {
   walkWithUnits(ast, (node) => {
@@ -64,8 +64,8 @@ function getCleanSolution(results, source, sourceMap, ast) {
 
   if (result.solutions.length > 1) {
     throw new Error(
-      `Ambiguous results.\nSource:\n  ${source}\nAlternatives:\n${JSON.stringify(
-        result.solutions, null, 2
+      `Ambiguous results.\nSource:\n  ${source}\nAlternatives:\n${prettyPrintSolutions(
+        result.solutions
       )}`
     );
   }
@@ -92,10 +92,11 @@ export function runTests(tests) {
       skip = false,
       only = false,
     } = spec;
-    let testFunction = skip ? test.skip : only ? test.only : test;
+    const testFunction = skip ? test.skip : only ? test.only : test;
 
     testFunction(name, () => {
-      let results, parseError;
+      let results;
+      let parseError;
       try {
         results = parse([
           {
@@ -111,7 +112,7 @@ export function runTests(tests) {
         (result) => result.errors.length > 0
       );
       if ((resultsWithErrors?.length ?? 0) > 0) {
-        parseError = resultsWithErrors[0].errors[0];
+        [parseError] = resultsWithErrors[0].errors;
       }
 
       if (parseError) {

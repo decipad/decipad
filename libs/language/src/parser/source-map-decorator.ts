@@ -33,17 +33,17 @@ export function sourceMapDecorator(
   return decorateNode;
 
   function decorateNode(node: ParserNode): AST.Node {
-    const line = findBorder(locationToLine, node.start as any as number);
+    const line = findBorder(locationToLine, node.start as unknown as number);
     const column =
-      (node.start as any as number) - findBorder(lineToLocation, line) + 1;
+      (node.start as unknown as number) - findBorder(lineToLocation, line) + 1;
 
     node.start = {
-      char: node.start as any as number,
+      char: node.start as unknown as number,
       line,
       column,
     };
 
-    const endChar = node.end as any as number;
+    const endChar = node.end as unknown as number;
     const endLine = findBorder(locationToLine, endChar);
     const endColumn = endChar - findBorder(lineToLocation, endLine) + 1;
     node.end = {
