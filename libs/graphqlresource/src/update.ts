@@ -35,7 +35,7 @@ export function update<
     input: UpdateArgs<UpdateInputT>,
     context: GraphqlContext
   ) {
-    const resource = `${resourceType.resourceTypeName}/${input.id}`;
+    const resource = `/${resourceType.resourceTypeName}/${input.id}`;
     await check(resource, context, 'WRITE');
     const data = await resourceType.dataTable();
     const oldRecord = await data.get({ id: input.id });
@@ -45,13 +45,15 @@ export function update<
 
     const updatedRecord = resourceType.updateRecordFrom(oldRecord, input);
     await data.put(updatedRecord);
+    const graphqlReturn = resourceType.toGraphql(updatedRecord);
 
     if (resourceType.pubSubChangeTopic) {
+      console.log('notifying', resourceType.pubSubChangeTopic);
       await notifyAllWithAccessTo(resource, resourceType.pubSubChangeTopic, {
-        updated: [updatedRecord],
+        updated: [graphqlReturn],
       });
     }
 
-    return resourceType.toGraphql(updatedRecord);
+    return graphqlReturn;
   };
 }
