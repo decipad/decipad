@@ -14,14 +14,14 @@ literal     -> date                                     {% id %}
 literal     -> range                                    {% id %}
 literal     -> sequence                                 {% id %}
 
-boolean     -> %trueKw                                  {%
+boolean     -> "true"                                   {%
                                                         (d) => addLoc({
                                                           type: 'literal',
                                                           args: ['boolean', true, null],
                                                         }, d[0])
                                                         %}
 
-boolean     -> %falseKw                                 {%
+boolean     -> "false"                                  {%
                                                         (d) => addLoc({
                                                           type: 'literal',
                                                           args: ['boolean', false, null],

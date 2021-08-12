@@ -1,5 +1,23 @@
 import moo from 'moo';
 
+const keywords = moo.keywords(
+  Object.fromEntries(
+    [
+      'if',
+      'then',
+      'else',
+      'true',
+      'false',
+      'and',
+      'in',
+      'by',
+      'date',
+      'through',
+      'import_data',
+    ].map((kw) => [`${kw} keyword`, kw])
+  )
+);
+
 export const lexer = moo.states({
   main: {
     ws: { match: /[ \t\n\v\f]+/, lineBreaks: true },
@@ -40,19 +58,7 @@ export const lexer = moo.states({
 
     identifier: {
       match: /[a-zA-Z$][a-zA-Z0-9_$]*/,
-      type: moo.keywords({
-        ifKw: 'if',
-        thenKw: 'then',
-        elseKw: 'else',
-        trueKw: 'true',
-        falseKw: 'false',
-        andKw: 'and',
-        inKw: 'in',
-        byKw: 'by',
-        dateKw: 'date',
-        throughKw: 'through',
-        importDataKw: 'import_data',
-      }),
+      type: keywords,
     },
     number: /[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/,
     string: {

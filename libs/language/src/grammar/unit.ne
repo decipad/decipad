@@ -95,14 +95,14 @@ units -> unit                                           {%
                                                           addLoc({ units: [u] }, u)
                                                         %}
 
-units -> unit ( "*" ) units                             {%
+units -> unit "*" units                                 {%
                                                         (d) =>
                                                           addArrayLoc({
                                                             units: [d[0], ...d[2].units],
                                                           }, d)
                                                         %}
 
-units -> unit ("/" | __ "per" __) units                 {%
+units -> unit "/" units                                 {%
                                                         (d) => {
                                                           const [second, ...rest] = d[2].units
 
