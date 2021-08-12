@@ -112,7 +112,6 @@ test('pad changes', ({
   });
 
   it('notifies you when you update a pad', async () => {
-    console.log('------------');
     const client = withAuth(await auth());
     await client.mutate({
       mutation: gql`
