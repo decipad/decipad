@@ -56,11 +56,10 @@
     "emails": {
       "tags": []
     },
-<<<<<<< HEAD
     "graphqlresource": {
-=======
+      "tags": []
+    },
     "eslint-config-decipad": {
->>>>>>> main
       "tags": []
     },
     "graphqlserver": {
