@@ -59,7 +59,9 @@ const padResource = Resource({
 
   parentResourceUriFromCreateInput: ({ workspaceId }: { workspaceId: ID }) =>
     `/workspaces/${workspaceId}`,
+  /* eslint-disable camelcase */
   parentResourceUriFromRecord: ({ workspace_id }: { workspace_id: ID }) =>
+    /* eslint-disable camelcase */
     `/workspaces/${workspace_id}`,
 });
 

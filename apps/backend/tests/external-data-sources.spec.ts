@@ -143,10 +143,7 @@ test('external data sources', ({
         }
       `,
     });
-  });
 
-  it('fetching unexistent errors', async () => {
-    const client = withAuth(await auth());
     await expect(
       client.query({
         query: gql`
@@ -162,11 +159,8 @@ test('external data sources', ({
         `,
       })
     ).rejects.toThrow();
-  });
 
-  it('can be recreated', async () => {
-    const client = withAuth(await auth());
-
+    // recreate
     const newDataSource = (
       await client.mutate({
         mutation: gql`
@@ -208,10 +202,10 @@ test('external data sources', ({
     });
 
     await waitForExpect(async () => {
-      const client = withAuth(await auth('test user id 2'));
+      const client2 = withAuth(await auth('test user id 2'));
       expect(
         (
-          await client.query({
+          await client2.query({
             query: gql`
               query {
                 getExternalDataSource(id: "${externalDataSource!.id}") { id }
@@ -238,9 +232,9 @@ test('external data sources', ({
     });
 
     await waitForExpect(async () => {
-      const client = withAuth(await auth('test user id 2'));
+      const client2 = withAuth(await auth('test user id 2'));
       await expect(
-        client.query({
+        client2.query({
           query: gql`
             query {
               getExternalDataSource(id: "${externalDataSource!.id}") { id }
@@ -267,10 +261,10 @@ test('external data sources', ({
     });
 
     await waitForExpect(async () => {
-      const client = withAuth(await auth('test user id 2'));
+      const client2 = withAuth(await auth('test user id 2'));
       expect(
         (
-          await client.query({
+          await client2.query({
             query: gql`
               query {
                 getExternalDataSource(id: "${externalDataSource!.id}") { id }
@@ -297,9 +291,9 @@ test('external data sources', ({
     });
 
     await waitForExpect(async () => {
-      const client = withAuth(await auth('test user id 2'));
+      const client2 = withAuth(await auth('test user id 2'));
       await expect(
-        client.query({
+        client2.query({
           query: gql`
             query {
               getExternalDataSource(id: "${externalDataSource!.id}") { id }
@@ -326,10 +320,10 @@ test('external data sources', ({
     });
 
     await waitForExpect(async () => {
-      const client = withAuth(await auth('test user id 2'));
+      const client2 = withAuth(await auth('test user id 2'));
       expect(
         (
-          await client.query({
+          await client2.query({
             query: gql`
               query {
                 getExternalDataSource(id: "${externalDataSource!.id}") { id }

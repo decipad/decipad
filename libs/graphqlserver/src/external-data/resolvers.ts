@@ -7,6 +7,10 @@ import {
 import tables from '@decipad/services/tables';
 import Resource from '@decipad/graphqlresource';
 
+function dataPathFor(externalDataSource: ExternalDataSourceRecord): string {
+  return `/externaldatasources/${externalDataSource.id}`;
+}
+
 const externalDataResource = Resource({
   resourceTypeName: 'externaldatasources',
   humanName: 'external data source',
@@ -52,9 +56,5 @@ const resolvers = {
     shareExternalDataSourceWithEmail: externalDataResource.shareWithEmail,
   },
 };
-
-function dataPathFor(externalDataSource: ExternalDataSourceRecord): string {
-  return `/externaldatasources/${externalDataSource.id}`;
-}
 
 export default resolvers;

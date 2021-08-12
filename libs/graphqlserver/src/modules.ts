@@ -1,6 +1,6 @@
+import { DocumentNode } from 'graphql';
 import attachments from './attachments';
 import auth from './auth';
-import { DocumentNode } from 'graphql';
 import base from './base';
 import date from './date';
 import externalData from './external-data';

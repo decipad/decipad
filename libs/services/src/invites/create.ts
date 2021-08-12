@@ -48,7 +48,7 @@ export async function create(args: ICreateInviteArguments) {
       from: args.invitedByUser,
       to: args.user,
       resource,
-      inviteAcceptLink: inviteAcceptLink,
+      inviteAcceptLink,
       resourceName: args.resourceName,
     },
   });
