@@ -17,7 +17,6 @@ divMulOp      -> divMulOp _ additiveOperator _ addSubOp {%
                                                           const left = d[0]
                                                           const op = d[2]
                                                           const right = d[4]
-                                                          const totalLength = lengthOf(d)
 
                                                           if (
                                                             (op.name === '+') &&
@@ -50,7 +49,6 @@ addSubOp     -> addSubOp _ multiplicativeOperator _ primary {%
                                                           const left = d[0]
                                                           const op = d[2]
                                                           const right = d[4]
-                                                          const totalLength = lengthOf(d)
 
                                                           return addArrayLoc({
                                                             type: 'function-call',

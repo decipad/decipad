@@ -166,11 +166,6 @@ function addArrayLoc(node, locArray) {
   }
 }
 
-// TODO delete
-function lengthOf(d) {
-  return 69
-}
-
 %}
 
 ##################
