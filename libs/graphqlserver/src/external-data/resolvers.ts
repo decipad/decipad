@@ -8,7 +8,7 @@ import tables from '@decipad/services/tables';
 import Resource from '@decipad/graphqlresource';
 
 function dataPathFor(externalDataSource: ExternalDataSourceRecord): string {
-  return `/externaldatasources/${externalDataSource.id}`;
+  return `/api/externaldatasources/${externalDataSource.id}`;
 }
 
 const externalDataResource = Resource({
@@ -54,6 +54,23 @@ const resolvers = {
     shareExternalDataSourceWithRole: externalDataResource.shareWithRole,
     unshareExternalDataSourceWithRole: externalDataResource.unshareWithRole,
     shareExternalDataSourceWithEmail: externalDataResource.shareWithEmail,
+  },
+
+  ExternalDataSource: {
+    async keys(externalDataSource: ExternalDataSourceRecord) {
+      const data = await tables();
+      const keys = (
+        await data.externaldatasourcekeys.query({
+          IndexName: 'byExternalDataSourceId',
+          KeyConditionExpression:
+            'externaldatasource_id = :externaldatasource_id',
+          ExpressionAttributeValues: {
+            ':externaldatasource_id': externalDataSource.id,
+          },
+        })
+      ).Items;
+      return keys;
+    },
   },
 };
 

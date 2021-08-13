@@ -43,7 +43,7 @@ export default gql`
     provider: ExternalProvider!
     externalId: String!
     dataPath: String!
-    key: ExternalKey
+    keys: [ExternalKey!]!
     access: ExternalDataSourceAccess!
   }
 

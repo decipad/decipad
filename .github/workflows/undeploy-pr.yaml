@@ -51,7 +51,6 @@ jobs:
       - undeploy
     steps:
       - name: Notify
-        if: ${{ failure() }}
         uses: nobrayner/discord-webhook@v1
         with:
           github-token: ${{ secrets.github_token }}

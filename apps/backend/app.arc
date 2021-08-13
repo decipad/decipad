@@ -174,6 +174,11 @@ fileattachments
 externaldatasources
   id *String
 
+externaldatasourcekeys
+  id *String
+  externaldatasource_id String
+  encrypt true
+
 @indexes
 
 users
@@ -269,6 +274,10 @@ usertaggedresources
 fileattachments
   resource_uri *String
   name byResource
+
+externaldatasourcekeys
+  externaldatasource_id *String
+  name byExternalDataSourceId
 
 @queues
 
