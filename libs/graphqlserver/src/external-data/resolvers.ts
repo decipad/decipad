@@ -57,6 +57,7 @@ const resolvers = {
   },
 
   ExternalDataSource: {
+    access: externalDataResource.access,
     async keys(externalDataSource: ExternalDataSourceRecord) {
       const data = await tables();
       const keys = (
