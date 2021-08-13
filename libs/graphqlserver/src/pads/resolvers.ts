@@ -9,7 +9,6 @@ import {
   PadInput,
   Pad,
   PadRecord,
-  PadAccessRecord,
   WorkspaceRecord,
   RoleRecord,
   User,
@@ -20,7 +19,6 @@ import { create as createPad2 } from '@decipad/services/pads';
 import { duplicate as duplicatePadContent } from '@decipad/services/blobs/pads';
 import Resource from '@decipad/graphqlresource';
 import { requireUser, check } from '../authorization';
-import by from '../utils/by';
 import paginate from '../utils/paginate';
 
 const padResource = Resource({

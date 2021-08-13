@@ -56,7 +56,7 @@ test('external data sources', (ctx) => {
               id: 'test user id 1',
             },
             permission: 'ADMIN',
-            canComment: false,
+            canComment: true,
           },
         ],
       },
@@ -78,6 +78,18 @@ test('external data sources', (ctx) => {
               provider
               externalId
               dataPath
+              keys {
+                id
+              }
+              access {
+                users {
+                  user {
+                    id
+                  }
+                  permission
+                  canComment
+                }
+              }
             }
           }
         `,
@@ -117,6 +129,18 @@ test('external data sources', (ctx) => {
               provider
               externalId
               dataPath
+              keys {
+                id
+              }
+              access {
+                users {
+                  user {
+                    id
+                  }
+                  permission
+                  canComment
+                }
+              }
             }
           }
       `,
@@ -197,6 +221,18 @@ test('external data sources', (ctx) => {
               provider
               externalId
               dataPath
+              keys {
+                id
+              }
+              access {
+                users {
+                  user {
+                    id
+                  }
+                  permission
+                  canComment
+                }
+              }
             }
           }
         `,
