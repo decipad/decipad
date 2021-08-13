@@ -5,6 +5,7 @@ import base from './base';
 import date from './date';
 import externalData from './external-data';
 import glob from './global';
+import hello from './hello';
 import pads from './pads';
 import pagination from './pagination';
 import registration from './registration';
@@ -35,6 +36,7 @@ const modules: GraphqlModule[] = [
 ];
 
 if (process.env.NODE_ENV !== 'production') {
+  modules.push(hello);
   modules.push(auth); // fake auth
 }
 
