@@ -101,9 +101,10 @@ function testWithSandbox(
   function getTestFunction(): typeof global.test {
     const testFn = function testFn(
       description: string,
-      fn: () => Promise<unknown> | void
+      fn: () => Promise<unknown> | void,
+      testTimeout = 10e3
     ) {
-      return it(description, wrap(fn));
+      return it(description, wrap(fn), testTimeout + 10e3);
     };
     testFn.only = wrapTestHelper(it.only);
     testFn.skip = wrapTestHelper(it.skip);
