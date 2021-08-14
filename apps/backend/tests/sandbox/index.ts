@@ -55,7 +55,7 @@ function testWithSandbox(
   } as TestContext;
 
   global.describe(description, () => {
-    beforeAll(() => sandboxStartedPromise, 20e3);
+    global.beforeAll(() => sandboxStartedPromise, 20e3);
 
     global.afterAll(() => sandbox.stop());
 
