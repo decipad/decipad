@@ -25,18 +25,6 @@ test('external data sources', (ctx) => {
               provider
               externalId
               dataPath
-              keys {
-                id
-              }
-              access {
-                users {
-                  user {
-                    id
-                  }
-                  permission
-                  canComment
-                }
-              }
             }
           }
         `,
@@ -48,18 +36,6 @@ test('external data sources', (ctx) => {
       name: 'test data source 1',
       provider: 'other',
       externalId: 'external id',
-      keys: [],
-      access: {
-        users: [
-          {
-            user: {
-              id: 'test user id 1',
-            },
-            permission: 'ADMIN',
-            canComment: true,
-          },
-        ],
-      },
     });
 
     externalDataSource = newDataSource;
@@ -78,18 +54,6 @@ test('external data sources', (ctx) => {
               provider
               externalId
               dataPath
-              keys {
-                id
-              }
-              access {
-                users {
-                  user {
-                    id
-                  }
-                  permission
-                  canComment
-                }
-              }
             }
           }
         `,
@@ -129,18 +93,6 @@ test('external data sources', (ctx) => {
               provider
               externalId
               dataPath
-              keys {
-                id
-              }
-              access {
-                users {
-                  user {
-                    id
-                  }
-                  permission
-                  canComment
-                }
-              }
             }
           }
       `,
@@ -221,18 +173,6 @@ test('external data sources', (ctx) => {
               provider
               externalId
               dataPath
-              keys {
-                id
-              }
-              access {
-                users {
-                  user {
-                    id
-                  }
-                  permission
-                  canComment
-                }
-              }
             }
           }
         `,
