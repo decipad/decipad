@@ -30,6 +30,7 @@ get /api/invites/:inviteid/accept
 
 get /api/userkeyvalidations/:userkeyvalidationid/validate
 
+get /api/externaldatasources/:id
 
 @ws
 

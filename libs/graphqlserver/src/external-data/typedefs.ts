@@ -2,6 +2,7 @@ import { gql } from 'apollo-server-lambda';
 
 export default gql`
   enum ExternalProvider {
+    testdatasource
     googlesheets
     other
   }

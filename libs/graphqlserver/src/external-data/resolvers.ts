@@ -6,9 +6,11 @@ import {
 } from '@decipad/backendtypes';
 import tables from '@decipad/services/tables';
 import Resource from '@decipad/graphqlresource';
+import { app } from '@decipad/config';
 
 function dataPathFor(externalDataSource: ExternalDataSourceRecord): string {
-  return `/api/externaldatasources/${externalDataSource.id}`;
+  const { urlBase, apiPathBase } = app();
+  return `${urlBase}${apiPathBase}/externaldatasources/${externalDataSource.id}`;
 }
 
 const externalDataResource = Resource({

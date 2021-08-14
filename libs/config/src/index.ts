@@ -39,6 +39,7 @@ export function monitor() {
 export function app() {
   return {
     urlBase: env('DECI_APP_URL_BASE'),
+    apiPathBase: `/api`,
     limits: {
       maxAttachmentSize: Number(env('DECI_MAX_ATTACHMENT_SIZE')),
       maxAttachmentUploadTokenExpirationSeconds: Number(
