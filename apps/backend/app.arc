@@ -178,6 +178,7 @@ externaldatasources
 externaldatasourcekeys
   id *String
   externaldatasource_id String
+  statusCode String
   encrypt true
 
 @indexes
@@ -279,6 +280,11 @@ fileattachments
 externaldatasourcekeys
   externaldatasource_id *String
   name byExternalDataSourceId
+
+externaldatasourcekeys
+  externaldatasource_id *String
+  statusCode **String
+  name byExternalDataSourceAndStatus
 
 @queues
 

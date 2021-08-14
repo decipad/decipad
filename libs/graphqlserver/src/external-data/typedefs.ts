@@ -16,7 +16,7 @@ export default gql`
 
   type ExternalKey {
     id: ID!
-    status: ExternalKeyStatus!
+    statusCode: ExternalKeyStatus!
     lastError: String
     createdAt: DateTime!
     expiresAt: DateTime

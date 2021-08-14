@@ -41,7 +41,6 @@ test('external data source', (ctx) => {
   it('fetching one with no keys results in auth error', async () => {
     const fetchOptions = ctx.http.withAuthOptions((await ctx.auth()).token);
     const dataUrl = getDefined(externalDataSource).dataPath;
-    console.log('fetching', dataUrl);
     const response = await global.fetch(dataUrl, fetchOptions);
     expect(response.ok).toBe(false);
     expect(response.status).toBe(401);
