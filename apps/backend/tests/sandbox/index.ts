@@ -64,7 +64,7 @@ function testWithSandbox(
 
   function wrap(
     fn: (arg?: unknown) => void | Promise<unknown>
-  ): (arg?: unknown) => void {
+  ): (arg?: unknown) => Promise<unknown> {
     return async (...args: [firstArg?: unknown]) => {
       const firstArg = args[0];
       await sandboxStartedPromise;
