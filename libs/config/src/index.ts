@@ -91,6 +91,8 @@ export function thirdParty() {
     google: {
       sheets: {
         apiKey: env('DECI_GOOGLESHEETS_API_KEY'),
+        clientId: env('DECI_GOOGLESHEETS_CLIENT_ID'),
+        clientSecret: env('DECI_GOOGLESHEETS_CLIENT_SECRET'),
       },
     },
   };

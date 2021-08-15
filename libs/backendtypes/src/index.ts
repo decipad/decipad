@@ -145,6 +145,7 @@ export interface ExternalDataSourceCreateInput
 
 export interface ExternalDataSource extends ExternalDataSourceCreateInput {
   dataPath: string;
+  authPath: string;
 }
 
 type ExternalDataSourceProvider = 'googlesheets' | 'other';

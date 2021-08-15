@@ -13,6 +13,10 @@ function dataPathFor(externalDataSource: ExternalDataSourceRecord): string {
   return `${urlBase}${apiPathBase}/externaldatasources/${externalDataSource.id}`;
 }
 
+function authPathFor(externalDataSource: ExternalDataSourceRecord): string {
+  return `${dataPathFor(externalDataSource)}/auth`;
+}
+
 const externalDataResource = Resource({
   resourceTypeName: 'externaldatasources',
   humanName: 'external data source',
@@ -20,6 +24,7 @@ const externalDataResource = Resource({
   toGraphql: (d: ExternalDataSourceRecord) => ({
     ...d,
     dataPath: dataPathFor(d),
+    authPath: authPathFor(d),
   }),
   newRecordFrom: ({
     dataSource,

@@ -24,7 +24,7 @@ export default ({ apiPort }: { apiPort: number }) => {
     const separator = cookies.length > 0 ? '; ' : '';
     headers.Cookie = `${cookies}${separator}next-auth.session-token=${token}`;
     options.credentials = 'same-origin';
-    return { ...options, headers };
+    return { ...options, headers: new Headers(headers) };
   }
 
   async function call(url: string, options: RequestInit = {}) {
