@@ -24,6 +24,7 @@ get /api/invites/:inviteid/accept
 get /api/userkeyvalidations/:userkeyvalidationid/validate
 get /api/externaldatasources/:id
 get /api/externaldatasources/:id/auth
+get /api/externaldatasources/:id/callback
 
 @ws
 

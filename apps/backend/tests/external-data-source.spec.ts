@@ -1,4 +1,5 @@
 import fetch from 'jest-fetch-mock';
+import { nanoid } from 'nanoid';
 import { ExternalDataSource } from '@decipad/backendtypes';
 import test from './sandbox';
 import getDefined from './utils/get-defined';
@@ -55,10 +56,13 @@ test('external data source', (ctx) => {
   });
 
   it('client is able to do the oauth dance', async () => {
-    const fetchOptions = ctx.http.withAuthOptions((await ctx.auth()).token);
+    let saveTokenUrl: string | null = null;
+    const fetchWithAuthOptions = ctx.http.withAuthOptions(
+      (await ctx.auth()).token
+    );
     const authUrl = getDefined(externalDataSource).authPath;
     const response = await global.fetch(authUrl, {
-      ...fetchOptions,
+      ...fetchWithAuthOptions,
       redirect: 'manual', // manual redirect because we're mocking auth provider
     });
 
@@ -79,6 +83,7 @@ test('external data source', (ctx) => {
         expect(params.get('redirect_uri')).toMatch(
           /^http:\/\/localhost:[0-9]+\/api\/externaldatasources\/.+\/callback/
         );
+        saveTokenUrl = params.get('redirect_uri');
         expect(params.get('client_id')).toMatch(/^.+$/);
         return {
           body: 'ok',
@@ -88,8 +93,19 @@ test('external data source', (ctx) => {
         };
       }
     );
+
+    // simulate client-side redirect
     const authResponse = await fetch(getDefined(redirectTo));
     expect(authResponse.ok).toBe(true);
+
+    const url = getDefined(saveTokenUrl, 'no save token url');
+    const code = nanoid();
+    const saveToken = new URL(`${url}?code=${code}`);
+    const saveTokenResponse = await global.fetch(
+      saveToken.toString(),
+      fetchWithAuthOptions
+    );
+    expect(saveTokenResponse.ok).toBe(false); //  TODO: make this work on the backend
   });
 
   it.todo('fetching data works after having access token');
