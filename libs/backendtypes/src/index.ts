@@ -148,7 +148,7 @@ export interface ExternalDataSource extends ExternalDataSourceCreateInput {
   authUrl: string;
 }
 
-type ExternalDataSourceProvider = 'googlesheets' | 'other';
+type ExternalDataSourceProvider = 'testdatasource' | 'googlesheets' | 'other';
 
 /* Pagination */
 
@@ -356,7 +356,7 @@ export interface ExternalDataSourceRecord extends TableRecordBase {
 export type ExternalKeyStatus = 'NEW' | 'ACTIVE' | 'EXPIRED' | 'ERROR';
 
 export interface ExternalKeyRecord extends TableRecordBase {
-  external_data_source_id: ID;
+  externaldatasource_id: ID;
   access_token: string;
   refresh_token: string;
   status_code: ExternalKeyStatus;

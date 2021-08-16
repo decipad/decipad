@@ -170,7 +170,7 @@ externaldatasources
 externaldatasourcekeys
   id *String
   externaldatasource_id String
-  statusCode String
+  status_code String
   expiresAt TTL
   encrypt true
 
@@ -275,7 +275,7 @@ externaldatasourcekeys
 
 externaldatasourcekeys
   externaldatasource_id *String
-  statusCode **String
+  status_code **String
   name byExternalDataSourceAndStatus
 
 

@@ -88,18 +88,21 @@ export const handler = handle(
               body: 'authentication with third-party failed: no access token and / or refresh token',
             });
           } else {
-            await data.externaldatasourcekeys.create({
+            const keyRecord: Parameters<
+              typeof data.externaldatasourcekeys.create
+            >[0] = {
               id: nanoid(),
-              external_data_source_id: externalDataSource.id,
+              externaldatasource_id: externalDataSource.id,
               access_token: accessToken,
               refresh_token: refreshToken,
-              status_code: 'NEW',
+              status_code: 'ACTIVE',
               createdAt: timestamp(),
               expiresAt:
                 timestamp() +
                 (Number(results.expires_in) ||
                   thirdPartyConfig().defaultTokenExpirationSeconds),
-            });
+            };
+            await data.externaldatasourcekeys.create(keyRecord);
 
             resolve({
               statusCode: 201,

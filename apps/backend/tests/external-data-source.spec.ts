@@ -157,6 +157,7 @@ test('external data source', (ctx) => {
       getBody(req, { encoding: 'utf-8' }, (err, body) => {
         if (err) {
           res.statusCode = 500;
+          // eslint-disable-next-line no-console
           console.error(err);
           res.end(err.message);
           return;
@@ -188,8 +189,28 @@ test('external data source', (ctx) => {
         )}`,
       },
     });
-    expect(saveTokenResponse.ok).toBe(true); // TODO: fix third party server
+    expect(saveTokenResponse.ok).toBe(true);
   });
 
-  it.todo('fetching data works after having access token');
+  it.skip('fetching data works after having access token', async () => {
+    const fetchOptions = ctx.http.withAuthOptions((await ctx.auth()).token);
+    const { dataUrl } = getDefined(externalDataSource);
+
+    // handle third-party data fetch request
+    thirdPartyServerHandler = (_req, res) => {
+      res.end('here is some test data for you');
+    };
+
+    const response = await fetch(dataUrl, {
+      ...fetchOptions,
+      headers: {
+        ...fetchOptions.headers,
+        'x-use-third-party-test-server': `http://localhost:${getDefined(
+          thirdPartyServerPort
+        )}`,
+      },
+    });
+    expect(response.ok).toBe(true);
+    expect(await response.text()).toBe('here is some test data for you');
+  });
 });
