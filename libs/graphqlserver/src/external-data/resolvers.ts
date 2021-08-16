@@ -8,13 +8,17 @@ import tables from '@decipad/services/tables';
 import Resource from '@decipad/graphqlresource';
 import { app } from '@decipad/config';
 
-function dataPathFor(externalDataSource: ExternalDataSourceRecord): string {
+function baseUrlFor(externalDataSource: ExternalDataSourceRecord): string {
   const { urlBase, apiPathBase } = app();
   return `${urlBase}${apiPathBase}/externaldatasources/${externalDataSource.id}`;
 }
 
-function authPathFor(externalDataSource: ExternalDataSourceRecord): string {
-  return `${dataPathFor(externalDataSource)}/auth`;
+function dataUrlFor(externalDataSource: ExternalDataSourceRecord): string {
+  return `${baseUrlFor(externalDataSource)}/data`;
+}
+
+function authUrlFor(externalDataSource: ExternalDataSourceRecord): string {
+  return `${baseUrlFor(externalDataSource)}/auth`;
 }
 
 const externalDataResource = Resource({
@@ -23,8 +27,8 @@ const externalDataResource = Resource({
   dataTable: async () => (await tables()).externaldatasources,
   toGraphql: (d: ExternalDataSourceRecord) => ({
     ...d,
-    dataPath: dataPathFor(d),
-    authPath: authPathFor(d),
+    dataUrl: dataUrlFor(d),
+    authUrl: authUrlFor(d),
   }),
   newRecordFrom: ({
     dataSource,

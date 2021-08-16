@@ -22,9 +22,9 @@ put /api/syncdoc/:id
 put /api/syncdoc/:id/changes
 get /api/invites/:inviteid/accept
 get /api/userkeyvalidations/:userkeyvalidationid/validate
-get /api/externaldatasources/:id
 get /api/externaldatasources/:id/auth
 get /api/externaldatasources/:id/callback
+get /api/externaldatasources/:id/data
 
 @ws
 

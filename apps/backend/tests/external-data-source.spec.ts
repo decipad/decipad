@@ -1,5 +1,6 @@
-import fetch from 'jest-fetch-mock';
+import { createServer } from 'http';
 import { nanoid } from 'nanoid';
+import getPort from 'get-port';
 import { ExternalDataSource } from '@decipad/backendtypes';
 import test from './sandbox';
 import getDefined from './utils/get-defined';
@@ -7,10 +8,20 @@ import getDefined from './utils/get-defined';
 test('external data source', (ctx) => {
   const { test: it } = ctx;
   let externalDataSource: ExternalDataSource | undefined;
-
-  afterAll(() => {
-    fetch.disableMocks();
-  });
+  let thirdPartyServer: ReturnType<typeof createServer> | undefined;
+  let thirdPartyServerPort: number | undefined;
+  let thirdPartyServerHandler: Parameters<typeof createServer>[1] | undefined;
+  const thirdPartyServerProxy: Parameters<typeof createServer>[1] = (
+    req,
+    res
+  ) => {
+    if (!thirdPartyServerHandler) {
+      res.statusCode = 500;
+      res.end('no thirdPartyServerHandler is defined');
+      return;
+    }
+    thirdPartyServerHandler(req, res);
+  };
 
   beforeAll(async () => {
     const client = ctx.graphql.withAuth(await ctx.auth());
@@ -27,8 +38,8 @@ test('external data source', (ctx) => {
               }
             ) {
               id
-              dataPath
-              authPath
+              dataUrl
+              authUrl
               keys { id }
             }
           }
@@ -38,21 +49,42 @@ test('external data source', (ctx) => {
 
     expect(newDataSource).toMatchObject({
       id: expect.stringMatching(/.+/),
-      dataPath: expect.stringMatching(/http:\/\/.+/),
-      authPath: expect.stringMatching(/http:\/\/.+/),
+      dataUrl: expect.stringMatching(/http:\/\/.+/),
+      authUrl: expect.stringMatching(/http:\/\/.+/),
       keys: [],
     });
 
     externalDataSource = newDataSource;
   });
 
-  it('fetching one with no keys results in authn error', async () => {
+  it('trying to fetch data from one with no keys results in authentication error', async () => {
     const fetchOptions = ctx.http.withAuthOptions((await ctx.auth()).token);
-    const dataUrl = getDefined(externalDataSource).dataPath;
-    const response = await global.fetch(dataUrl, fetchOptions);
+    const { dataUrl } = getDefined(externalDataSource);
+    const response = await fetch(dataUrl, fetchOptions);
     expect(response.ok).toBe(false);
     expect(response.status).toBe(401);
     expect(await response.text()).toMatch(/needs authentication/i);
+  });
+
+  beforeAll((done) => {
+    // Create third-party server
+    thirdPartyServer = createServer(thirdPartyServerProxy);
+
+    getPort()
+      .then((port) => {
+        thirdPartyServerPort = port;
+        getDefined(thirdPartyServer).listen(port, () => done());
+      })
+      .catch(done);
+  });
+
+  afterAll((done) => {
+    // close third-party server
+    if (thirdPartyServer) {
+      thirdPartyServer.close(done);
+    } else {
+      done();
+    }
   });
 
   it('client is able to do the oauth dance', async () => {
@@ -60,9 +92,15 @@ test('external data source', (ctx) => {
     const fetchWithAuthOptions = ctx.http.withAuthOptions(
       (await ctx.auth()).token
     );
-    const authUrl = getDefined(externalDataSource).authPath;
-    const response = await global.fetch(authUrl, {
+    const { authUrl } = getDefined(externalDataSource);
+    const response = await fetch(authUrl, {
       ...fetchWithAuthOptions,
+      headers: {
+        ...fetchWithAuthOptions.headers,
+        'x-use-third-party-test-server': `http://localhost:${getDefined(
+          thirdPartyServerPort
+        )}`,
+      },
       redirect: 'manual', // manual redirect because we're mocking auth provider
     });
 
@@ -70,29 +108,27 @@ test('external data source', (ctx) => {
     expect(response.status).toBe(302);
     const redirectTo = response.headers.get('Location');
     expect(redirectTo).toMatch(
-      /^https:\/\/foo\/testdatasource\/authorization\?.*$/
+      /^http:\/\/localhost:[0-9]+\/testdatasource\/authorization\?.*$/
     );
 
-    fetch.doMockIf(
-      /^https:\/\/foo\/testdatasource\/authorization\?.*$/,
-      async (req) => {
-        expect(req.method).toBe('GET');
-        const url = new URL(req.url);
-        const params = url.searchParams;
-        expect(params.get('scope')).toMatch(/^.+$/);
-        expect(params.get('redirect_uri')).toMatch(
-          /^http:\/\/localhost:[0-9]+\/api\/externaldatasources\/.+\/callback/
-        );
-        saveTokenUrl = params.get('redirect_uri');
-        expect(params.get('client_id')).toMatch(/^.+$/);
-        return {
-          body: 'ok',
-          headers: { ding: 'dang' },
-          status: 201,
-          statusText: 'text',
-        };
-      }
-    );
+    // handle third-party auth request
+    thirdPartyServerHandler = (req, res) => {
+      expect(req.method).toBe('GET');
+      const url = new URL(
+        getDefined(req.url),
+        `http://localhost:${getDefined(thirdPartyServerPort)}`
+      );
+      const params = url.searchParams;
+      expect(params.get('scope')).toMatch(/^.+$/);
+      expect(params.get('redirect_uri')).toMatch(
+        /^http:\/\/localhost:[0-9]+\/api\/externaldatasources\/.+\/callback/
+      );
+      saveTokenUrl = params.get('redirect_uri');
+      expect(params.get('client_id')).toMatch(/^.+$/);
+
+      res.statusCode = 201;
+      res.end('ok');
+    };
 
     // simulate client-side redirect
     const authResponse = await fetch(getDefined(redirectTo));
@@ -101,11 +137,30 @@ test('external data source', (ctx) => {
     const url = getDefined(saveTokenUrl, 'no save token url');
     const code = nanoid();
     const saveToken = new URL(`${url}?code=${code}`);
-    const saveTokenResponse = await global.fetch(
-      saveToken.toString(),
-      fetchWithAuthOptions
-    );
-    expect(saveTokenResponse.ok).toBe(false); //  TODO: make this work on the backend
+
+    // handle third-party token fetch request
+    thirdPartyServerHandler = (req, res) => {
+      // console.log(req);
+      expect(req.method).toBe('POST');
+      const reqUrl = new URL(
+        getDefined(req.url),
+        `http://localhost:${getDefined(thirdPartyServerPort)}`
+      );
+      expect(reqUrl.pathname).toBe('/testdatasource/token');
+      res.end('hey hey');
+    };
+
+    // continue simulating client-side redirect
+    const saveTokenResponse = await fetch(saveToken.toString(), {
+      ...fetchWithAuthOptions,
+      headers: {
+        ...fetchWithAuthOptions.headers,
+        'x-use-third-party-test-server': `http://localhost:${getDefined(
+          thirdPartyServerPort
+        )}`,
+      },
+    });
+    expect(saveTokenResponse.ok).toBe(true);
   });
 
   it.todo('fetching data works after having access token');
