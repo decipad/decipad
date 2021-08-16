@@ -4,6 +4,7 @@ import tables from '@decipad/services/tables';
 import { authenticate } from '@decipad/services/authentication';
 import { isAuthorized } from '@decipad/services/authorization';
 import handle from '../handle';
+import timestamp from '../../common/timestamp';
 
 export const handler = handle(
   async (event: APIGatewayProxyEvent): Promise<HttpResponse> => {
@@ -44,9 +45,11 @@ export const handler = handle(
         IndexName: 'byExternalDataSourceAndStatus',
         KeyConditionExpression:
           'externaldatasource_id = :externaldatasource_id and statusCode = :statusCode',
+        FilterExpression: 'expiresAt < :now',
         ExpressionAttributeValues: {
           ':externaldatasource_id': id,
           ':statusCode': 'ACTIVE',
+          ':now': `${timestamp()}`,
         },
       })
     ).Items;

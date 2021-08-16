@@ -9,6 +9,7 @@ import tables from '@decipad/services/tables';
 import { authenticate } from '@decipad/services/authentication';
 import { isAuthorized } from '@decipad/services/authorization';
 import { provider as externalDataProvider } from '@decipad/services/externaldata';
+import { thirdParty as thirdPartyConfig } from '@decipad/config';
 import handle from '../handle';
 import getDefined from '../../common/get-defined';
 import timestamp from '../../common/timestamp';
@@ -81,29 +82,29 @@ export const handler = handle(
         async (err, accessToken, refreshToken, results) => {
           if (err) {
             reject(err);
+          } else if (!accessToken || !refreshToken) {
+            resolve({
+              statusCode: 401,
+              body: 'authentication with third-party failed: no access token and / or refresh token',
+            });
           } else {
-            console.log('token:', { accessToken, refreshToken, results });
-            if (!accessToken || !refreshToken) {
-              resolve({
-                statusCode: 401,
-                body: 'authentication with third-party failed: no access token and / or refresh token',
-              });
-            } else {
-              await data.externaldatasourcekeys.create({
-                id: nanoid(),
-                external_data_source_id: externalDataSource.id,
-                access_token: accessToken,
-                refresh_token: refreshToken,
-                status_code: 'NEW',
-                createdAt: timestamp(),
-                expiresAt: timestamp(), // TODO: how to know this?
-              });
+            await data.externaldatasourcekeys.create({
+              id: nanoid(),
+              external_data_source_id: externalDataSource.id,
+              access_token: accessToken,
+              refresh_token: refreshToken,
+              status_code: 'NEW',
+              createdAt: timestamp(),
+              expiresAt:
+                timestamp() +
+                (Number(results.expires_in) ||
+                  thirdPartyConfig().defaultTokenExpirationSeconds),
+            });
 
-              resolve({
-                statusCode: 201,
-                body: 'ok',
-              });
-            }
+            resolve({
+              statusCode: 201,
+              body: 'ok',
+            });
           }
         }
       );

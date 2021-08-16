@@ -171,6 +171,7 @@ externaldatasourcekeys
   id *String
   externaldatasource_id String
   statusCode String
+  expiresAt TTL
   encrypt true
 
 @indexes

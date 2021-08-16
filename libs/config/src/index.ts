@@ -95,5 +95,8 @@ export function thirdParty() {
         clientSecret: env('DECI_GOOGLESHEETS_CLIENT_SECRET'),
       },
     },
+    defaultTokenExpirationSeconds: Number(
+      env('DECI_DEFAULT_TOKEN_EXPIRATION_SECONDS')
+    ),
   };
 }

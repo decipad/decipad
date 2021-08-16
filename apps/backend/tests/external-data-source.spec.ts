@@ -149,6 +149,9 @@ test('external data source', (ctx) => {
         `http://localhost:${getDefined(thirdPartyServerPort)}`
       );
       expect(reqUrl.pathname).toBe('/testdatasource/token');
+      expect(req.headers['content-type']).toMatch(
+        /application\/x-www-form-urlencoded/
+      );
 
       // gather body
       getBody(req, { encoding: 'utf-8' }, (err, body) => {
@@ -166,10 +169,11 @@ test('external data source', (ctx) => {
         expect(reqBody.code).toBe(authCode);
 
         const tokenResponse = {
-          accessToken: 'testdatasourcefakeaccesstoken',
-          refreshToken: 'testdatasourcefakerefreshtoken',
+          access_token: 'testdatasourcefakeaccesstoken',
+          refresh_token: 'testdatasourcefakerefreshtoken',
+          expires_in: 42, // seconds
         };
-        res.setHeader('content-type', 'application/json');
+        res.setHeader('Content-Type', 'application/json');
         res.end(JSON.stringify(tokenResponse));
       });
     };
@@ -184,7 +188,7 @@ test('external data source', (ctx) => {
         )}`,
       },
     });
-    expect(saveTokenResponse.ok).toBe(false); // TODO: fix third party server
+    expect(saveTokenResponse.ok).toBe(true); // TODO: fix third party server
   });
 
   it.todo('fetching data works after having access token');
