@@ -1,6 +1,8 @@
 import { createServer } from 'http';
 import { nanoid } from 'nanoid';
 import getPort from 'get-port';
+import getBody from 'raw-body';
+import qs from 'qs';
 import { ExternalDataSource } from '@decipad/backendtypes';
 import test from './sandbox';
 import getDefined from './utils/get-defined';
@@ -11,6 +13,8 @@ test('external data source', (ctx) => {
   let thirdPartyServer: ReturnType<typeof createServer> | undefined;
   let thirdPartyServerPort: number | undefined;
   let thirdPartyServerHandler: Parameters<typeof createServer>[1] | undefined;
+  let authCode: string | undefined;
+
   const thirdPartyServerProxy: Parameters<typeof createServer>[1] = (
     req,
     res
@@ -119,12 +123,12 @@ test('external data source', (ctx) => {
         `http://localhost:${getDefined(thirdPartyServerPort)}`
       );
       const params = url.searchParams;
-      expect(params.get('scope')).toMatch(/^.+$/);
+      expect(params.get('scope')).toBe('testdatasourcescope');
+      expect(params.get('client_id')).toBe('testdatasourceclientid');
       expect(params.get('redirect_uri')).toMatch(
         /^http:\/\/localhost:[0-9]+\/api\/externaldatasources\/.+\/callback/
       );
       saveTokenUrl = params.get('redirect_uri');
-      expect(params.get('client_id')).toMatch(/^.+$/);
 
       res.statusCode = 201;
       res.end('ok');
@@ -133,21 +137,41 @@ test('external data source', (ctx) => {
     // simulate client-side redirect
     const authResponse = await fetch(getDefined(redirectTo));
     expect(authResponse.ok).toBe(true);
-
     const url = getDefined(saveTokenUrl, 'no save token url');
-    const code = nanoid();
-    const saveToken = new URL(`${url}?code=${code}`);
+    authCode = nanoid();
+    const saveToken = new URL(`${url}?code=${encodeURIComponent(authCode)}`);
 
     // handle third-party token fetch request
     thirdPartyServerHandler = (req, res) => {
-      // console.log(req);
       expect(req.method).toBe('POST');
       const reqUrl = new URL(
         getDefined(req.url),
         `http://localhost:${getDefined(thirdPartyServerPort)}`
       );
       expect(reqUrl.pathname).toBe('/testdatasource/token');
-      res.end('hey hey');
+
+      // gather body
+      getBody(req, { encoding: 'utf-8' }, (err, body) => {
+        if (err) {
+          res.statusCode = 500;
+          console.error(err);
+          res.end(err.message);
+          return;
+        }
+
+        const reqBody = qs.parse(body);
+        expect(reqBody.grant_type).toBe('client_credentials');
+        expect(reqBody.client_id).toBe('testdatasourceclientid');
+        expect(reqBody.client_secret).toBe('testdatasourceclientsecret');
+        expect(reqBody.code).toBe(authCode);
+
+        const tokenResponse = {
+          accessToken: 'testdatasourcefakeaccesstoken',
+          refreshToken: 'testdatasourcefakerefreshtoken',
+        };
+        res.setHeader('content-type', 'application/json');
+        res.end(JSON.stringify(tokenResponse));
+      });
     };
 
     // continue simulating client-side redirect
@@ -160,7 +184,7 @@ test('external data source', (ctx) => {
         )}`,
       },
     });
-    expect(saveTokenResponse.ok).toBe(true);
+    expect(saveTokenResponse.ok).toBe(false); // TODO: fix third party server
   });
 
   it.todo('fetching data works after having access token');

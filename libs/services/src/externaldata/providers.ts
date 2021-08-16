@@ -17,7 +17,7 @@ const providers: Record<string, () => Provider> = {
     authorizationUrl: 'https://foo/testdatasource/authorization',
     accessTokenUrl: 'https://foo/testdatasource/token',
     clientId: 'testdatasourceclientid',
-    clientSecret: 'testdatasourcelclientsecret',
+    clientSecret: 'testdatasourceclientsecret',
     scope: 'testdatasourcescope',
     authorizationParams: {},
     headers: {},

@@ -233,6 +233,8 @@
     "playwright": "^1.13.1",
     "postcss": "^8.3.5",
     "prettier": "2.3.0",
+    "qs": "^6.10.1",
+    "raw-body": "^2.4.1",
     "realpath": "^1.1.0",
     "rimraf": "^3.0.2",
     "s3rver": "^3.7.0",

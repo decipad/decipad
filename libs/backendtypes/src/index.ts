@@ -353,22 +353,17 @@ export interface ExternalDataSourceRecord extends TableRecordBase {
 }
 
 // eslint-disable-next-line no-shadow
-export enum ExternalKeyStatus {
-  NEW,
-  ACTIVE,
-  EXPIRED,
-  ERROR,
-}
+export type ExternalKeyStatus = 'NEW' | 'ACTIVE' | 'EXPIRED' | 'ERROR';
 
 export interface ExternalKeyRecord extends TableRecordBase {
   external_data_source_id: ID;
   access_token: string;
   refresh_token: string;
-  status: ExternalKeyStatus;
+  status_code: ExternalKeyStatus;
   lastError?: string;
   createdAt: number;
   expiresAt: number;
-  lastUsedAt: number;
+  lastUsedAt?: number;
 }
 
 export interface DataTable<T extends TableRecordBase> {

@@ -4,12 +4,14 @@ import {
 } from 'aws-lambda';
 import { OAuth2 } from 'oauth';
 import { HttpResponse } from '@architect/functions';
+import { nanoid } from 'nanoid';
 import tables from '@decipad/services/tables';
 import { authenticate } from '@decipad/services/authentication';
 import { isAuthorized } from '@decipad/services/authorization';
 import { provider as externalDataProvider } from '@decipad/services/externaldata';
 import handle from '../handle';
 import getDefined from '../../common/get-defined';
+import timestamp from '../../common/timestamp';
 
 export const handler = handle(
   async (event: APIGatewayProxyEvent): Promise<HttpResponse> => {
@@ -76,15 +78,32 @@ export const handler = handle(
         {
           grant_type: 'client_credentials',
         },
-        (err, accessToken, refreshToken, results) => {
+        async (err, accessToken, refreshToken, results) => {
           if (err) {
             reject(err);
           } else {
             console.log('token:', { accessToken, refreshToken, results });
-            resolve({
-              statusCode: 201,
-              body: 'ok',
-            });
+            if (!accessToken || !refreshToken) {
+              resolve({
+                statusCode: 401,
+                body: 'authentication with third-party failed: no access token and / or refresh token',
+              });
+            } else {
+              await data.externaldatasourcekeys.create({
+                id: nanoid(),
+                external_data_source_id: externalDataSource.id,
+                access_token: accessToken,
+                refresh_token: refreshToken,
+                status_code: 'NEW',
+                createdAt: timestamp(),
+                expiresAt: timestamp(), // TODO: how to know this?
+              });
+
+              resolve({
+                statusCode: 201,
+                body: 'ok',
+              });
+            }
           }
         }
       );
