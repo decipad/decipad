@@ -93,9 +93,7 @@ async function fetchData(
       (res) => {
         res.once('error', reject);
         // TODO: could we please do this streaming?
-        console.log('getting body...');
         getBody(res, { encoding: 'utf-8' }, (err, body: string) => {
-          console.log('got body:', err, body);
           if (err) {
             reject(err);
             return;
@@ -108,6 +106,7 @@ async function fetchData(
       }
     );
     req.once('error', reject);
+    req.end();
   });
 }
 
@@ -135,7 +134,7 @@ export const handler = handle(
       };
     }
 
-    console.log('fetching data...');
-    return fetchData(event, dataSource, keys);
+    const fetchResult = await fetchData(event, dataSource, keys);
+    return fetchResult;
   }
 );

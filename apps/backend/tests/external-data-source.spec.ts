@@ -192,12 +192,15 @@ test('external data source', (ctx) => {
     expect(saveTokenResponse.ok).toBe(true);
   });
 
-  it.skip('fetching data works after having access token', async () => {
+  it('fetching data works after having access token', async () => {
     const fetchOptions = ctx.http.withAuthOptions((await ctx.auth()).token);
     const { dataUrl } = getDefined(externalDataSource);
 
     // handle third-party data fetch request
-    thirdPartyServerHandler = (_req, res) => {
+    thirdPartyServerHandler = (req, res) => {
+      expect(req.headers.authentication).toBe(
+        'Bearer testdatasourcefakeaccesstoken'
+      );
       res.end('here is some test data for you');
     };
 
