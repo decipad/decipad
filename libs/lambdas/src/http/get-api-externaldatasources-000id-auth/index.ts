@@ -67,16 +67,16 @@ export const handler = handle(
     );
 
     const config = app();
-
-    const url = oauth2Client.getAuthorizeUrl({
+    const authorizeUrl = oauth2Client.getAuthorizeUrl({
       scope: provider.scope,
       redirect_uri: `${config.urlBase}${config.apiPathBase}/externaldatasources/${id}/callback`,
     });
 
+    // redirect client to provider authorize url
     return {
       statusCode: 302,
       headers: {
-        Location: url,
+        Location: authorizeUrl,
       },
     };
   }
