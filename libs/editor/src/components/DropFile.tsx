@@ -34,6 +34,10 @@ export function DropFile({ editor, children }: DropFileProps): ReturnType<FC> {
           const varName = varNamify(file.name);
           const code = {
             type: 'code_block',
+            subType: 'import_data',
+            varName,
+            href: dataUrl,
+            mimeType: file.type,
             children: [{ text: `${varName} = import_data "${dataUrl}"` }],
           };
           Transforms.insertNodes(editor, code);
