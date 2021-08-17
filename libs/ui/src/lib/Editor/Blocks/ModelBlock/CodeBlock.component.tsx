@@ -13,9 +13,8 @@ const codeBlockStyles = css({
 });
 
 export const CodeBlockElement: ModelBlockComponent = ({
-  element: _,
-  attributes,
   children,
+  attributes,
 }) => {
   return (
     <div spellCheck={false}>

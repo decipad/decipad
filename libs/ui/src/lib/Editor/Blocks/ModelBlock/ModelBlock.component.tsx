@@ -4,18 +4,18 @@ import { Result } from './Result.component';
 import { CodeBlockElement } from './CodeBlock.component';
 import { ImportDataElement } from './ImportData.component';
 
-export interface ModelBlockArgs {
+export type ModelBlockArgs = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   attributes: any;
   element: {
-    blockId: string;
+    id: string;
     subType: string;
     mimeType: string;
     varName: string;
     href: string;
   };
   children: typeof Children;
-}
+};
 
 export type ModelBlockComponent = (args: ModelBlockArgs) => ReturnType<FC>;
 
