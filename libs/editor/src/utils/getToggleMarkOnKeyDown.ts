@@ -1,6 +1,5 @@
 import {
-  ELEMENT_CODE_BLOCK,
-  ELEMENT_CODE_LINE,
+  ELEMENT_PARAGRAPH,
   getParent,
   getPlatePluginOptions,
   isElement,
@@ -28,11 +27,7 @@ export const getToggleMarkOnKeyDown =
 
       const [node] = parentNode;
 
-      if (
-        isElement(node) &&
-        [ELEMENT_CODE_BLOCK, ELEMENT_CODE_LINE].includes(node.type)
-      )
-        return;
+      if (isElement(node) && ![ELEMENT_PARAGRAPH].includes(node.type)) return;
       toggleMark(editor, type, clear);
     }
   };
