@@ -1,8 +1,10 @@
 import {
   createBoldPlugin,
+  createCodePlugin,
   createItalicPlugin,
   createUnderlinePlugin,
   MARK_BOLD,
+  MARK_CODE,
   MARK_ITALIC,
   MARK_UNDERLINE,
   PlatePlugin,
@@ -24,8 +26,14 @@ const underlinePlugin = (): PlatePlugin => ({
   onKeyDown: getToggleMarkOnKeyDown(MARK_UNDERLINE),
 });
 
+const inlineCodePlugin = (): PlatePlugin => ({
+  ...createCodePlugin(),
+  onKeyDown: getToggleMarkOnKeyDown(MARK_CODE),
+});
+
 export const createMarksPlugin = (): PlatePlugin[] => [
   boldPlugin(),
   italicPlugin(),
   underlinePlugin(),
+  inlineCodePlugin(),
 ];
