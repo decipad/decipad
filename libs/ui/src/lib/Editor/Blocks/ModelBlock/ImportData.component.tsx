@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { css } from '@emotion/react';
 import { ImportDataIconElement } from './ImportDataIcon.component';
-import { CodeBlockElement } from './CodeBlock.component';
+import { NonEditableCodeBlockElement } from './NonEditableCodeBlock.component';
 import { ModelBlockComponent } from './ModelBlock.component';
 
 const styles = css({
@@ -17,19 +18,24 @@ const styles = css({
 export const ImportDataElement: ModelBlockComponent = ({
   attributes,
   element,
-  children,
 }) => {
-  const { varName, href, mimeType } = element;
+  const { varName: initialVarName, href, mimeType } = element;
+  const [varName, setVarName] = useState(initialVarName);
+
+  const code = `${varName} = import_data "${href}"`;
 
   return (
     <div contentEditable={false} css={styles}>
       <ImportDataIconElement mimeType={mimeType} />
+      <input
+        type="text"
+        onChange={(event) => setVarName(event.target.value)}
+        value={varName}
+      />
       <pre {...attributes}>
         Import data ( varName="{varName}" mimeType="{mimeType}" href="
         {href.substring(0, 10)}...")
-        <CodeBlockElement attributes={attributes} element={element}>
-          {children}
-        </CodeBlockElement>
+        <NonEditableCodeBlockElement code={code} />
       </pre>
     </div>
   );
