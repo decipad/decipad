@@ -16,7 +16,6 @@ const activeStyle = css({
   zIndex: 1000,
   width: '100%',
   fontSize: '30px',
-  // size: '10em',
   fontWeight: 'bold',
   borderRadius: '2%',
 });
@@ -36,11 +35,11 @@ export function DropHint({
   return (
     <>
       {isActive ? (
-        <div style={style}>
+        <div css={style}>
           <p>Drop here</p>
         </div>
       ) : null}
-      <div style={childrenStyle}>{children}</div>
+      <div css={childrenStyle}>{children}</div>
     </>
   );
 }

@@ -5,6 +5,8 @@ import { NativeTypes } from 'react-dnd-html5-backend';
 import { useToasts } from 'react-toast-notifications';
 import { Editor, Transforms } from 'slate';
 import slug from 'slug';
+import { nanoid } from 'nanoid';
+import { ELEMENT_IMPORT_DATA } from '@decipad/ui';
 import { DropHint } from './DropHint';
 
 interface DropFileProps {
@@ -32,15 +34,15 @@ export function DropFile({ editor, children }: DropFileProps): ReturnType<FC> {
           // eslint-disable-next-line no-await-in-loop
           const dataUrl = await fileToDataURL(file);
           const varName = varNamify(file.name);
-          const code = {
-            type: 'code_block',
-            subType: 'import_data',
+          const block = {
+            id: nanoid(),
+            type: ELEMENT_IMPORT_DATA,
             varName,
             href: dataUrl,
             mimeType: file.type,
             children: [{ text: `${varName} = import_data "${dataUrl}"` }],
           };
-          Transforms.insertNodes(editor, code);
+          Transforms.insertNodes(editor, block);
           Transforms.move(editor);
           addToast(`File ${file.name} successfully imported`, {
             appearance: 'success',
@@ -77,7 +79,6 @@ async function fileToDataURL(file: File): Promise<string> {
 
 function isFileAcceptable(file: File): boolean {
   if (acceptableFileTypes.indexOf(file.type) < 0) {
-    // TODO: show the user the following error:
     // eslint-disable-next-line no-console
     console.error(`Cannot not import file of type ${file.type}`);
     return false;

@@ -14,6 +14,7 @@ import {
   SlashCommandsSelect,
   useSlashCommandsPlugin,
 } from './plugins/SlashCommands';
+import { useImportDataPlugin } from './plugins/ImportData/useImportDataPlugin';
 
 export { AnonymousDocSyncProvider, DocSyncProvider } from './contexts/DocSync';
 
@@ -35,6 +36,8 @@ const SlateEditor = ({ padId, autoFocus }: EditorProps) => {
 
   const notebookTitlePlugin = useNotebookTitlePlugin({ padId });
 
+  const importDataPlugin = useImportDataPlugin(/* { editor } */);
+
   const editorPlugins = useMemo(
     () => [
       ...plugins,
@@ -42,8 +45,15 @@ const SlateEditor = ({ padId, autoFocus }: EditorProps) => {
       languagePlugin,
       docSyncPlugin,
       notebookTitlePlugin,
+      importDataPlugin,
     ],
-    [slashCommandsPlugin, languagePlugin, docSyncPlugin, notebookTitlePlugin]
+    [
+      slashCommandsPlugin,
+      languagePlugin,
+      docSyncPlugin,
+      notebookTitlePlugin,
+      importDataPlugin,
+    ]
   );
 
   return (

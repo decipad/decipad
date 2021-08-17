@@ -1,8 +1,16 @@
 import { useState } from 'react';
 import { css } from '@emotion/react';
+import { PlatePluginComponent } from '@udecode/plate';
+import { Result } from '../Result/Result.component';
 import { ImportDataIconElement } from './ImportDataIcon.component';
-import { NonEditableCodeBlockElement } from './NonEditableCodeBlock.component';
-import { ModelBlockComponent } from './ModelBlock.component';
+
+interface ImportDataElementArg {
+  id: string;
+  subType: string;
+  mimeType: string;
+  varName: string;
+  href: string;
+}
 
 const styles = css({
   borderRadius: '16px',
@@ -15,14 +23,19 @@ const styles = css({
   boxShadow: '0px 2px 24px -4px rgba(36, 36, 41, 0.06)',
 });
 
-export const ImportDataElement: ModelBlockComponent = ({
+export const ELEMENT_IMPORT_DATA = 'import-data';
+
+export const ImportDataElement: PlatePluginComponent = ({
   attributes,
   element,
 }) => {
-  const { varName: initialVarName, href, mimeType } = element;
+  const {
+    id: blockId,
+    varName: initialVarName,
+    href,
+    mimeType,
+  } = element as ImportDataElementArg;
   const [varName, setVarName] = useState(initialVarName);
-
-  const code = `${varName} = import_data "${href}"`;
 
   return (
     <div contentEditable={false} css={styles}>
@@ -35,8 +48,8 @@ export const ImportDataElement: ModelBlockComponent = ({
       <pre {...attributes}>
         Import data ( varName="{varName}" mimeType="{mimeType}" href="
         {href.substring(0, 10)}...")
-        <NonEditableCodeBlockElement code={code} />
       </pre>
+      {blockId && <Result blockId={blockId} />}
     </div>
   );
 };

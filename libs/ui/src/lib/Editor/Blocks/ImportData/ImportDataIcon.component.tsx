@@ -6,6 +6,8 @@ const style = css({
   marginRight: '1em',
 });
 
+export const ELEMENT_IMPORT_DATA = 'ELEMENT_IMPORT_DATA';
+
 export function ImportDataIconElement({
   mimeType,
 }: {

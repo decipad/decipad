@@ -4,12 +4,14 @@ import {
   CodeLeaf,
   ItalicLeaf,
   ModelBlockElement,
+  ImportDataElement,
   ParagraphElement,
   StrikethroughLeaf,
   SubheadingElement,
   SubtitleElement,
   TitleElement,
   UnderlineLeaf,
+  ELEMENT_IMPORT_DATA,
 } from '@decipad/ui';
 import {
   DefaultPlatePluginKey,
@@ -29,13 +31,13 @@ import {
 import { withStyledDraggables } from './withStyledDraggables';
 import { withStyledPlaceHolders } from './withStyledPlaceholders';
 
+type PluginKey = DefaultPlatePluginKey | typeof ELEMENT_IMPORT_DATA;
+
 // This function creates the editor components
 export const createPlateComponents = (): Partial<
-  Record<DefaultPlatePluginKey, PlatePluginComponent>
+  Record<PluginKey, PlatePluginComponent>
 > => {
-  const components: Partial<
-    Record<DefaultPlatePluginKey, PlatePluginComponent>
-  > = {
+  const components: Partial<Record<PluginKey, PlatePluginComponent>> = {
     // Elements
     [ELEMENT_PARAGRAPH]: ParagraphElement,
     [ELEMENT_H1]: TitleElement,
@@ -43,6 +45,7 @@ export const createPlateComponents = (): Partial<
     [ELEMENT_H3]: SubheadingElement,
     [ELEMENT_BLOCKQUOTE]: BlockquoteElement,
     [ELEMENT_CODE_BLOCK]: ModelBlockElement,
+    [ELEMENT_IMPORT_DATA]: ImportDataElement,
 
     // Marks
     [MARK_BOLD]: BoldLeaf,
@@ -53,5 +56,8 @@ export const createPlateComponents = (): Partial<
   };
 
   // returns the components with placeholders and the drag icon
-  return withStyledPlaceHolders(withStyledDraggables(components));
+  return {
+    ...withStyledPlaceHolders(withStyledDraggables(components)),
+    [ELEMENT_IMPORT_DATA]: ImportDataElement,
+  };
 };

@@ -1,43 +1,32 @@
-import { FC, Children } from 'react';
 import { PlatePluginComponent } from '@udecode/plate';
-import { Result } from './Result.component';
-import { CodeBlockElement } from './CodeBlock.component';
-import { ImportDataElement } from './ImportData.component';
+import { css } from '@emotion/react';
+import { Result } from '../Result/Result.component';
 
-export type ModelBlockArgs = {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  attributes: any;
-  element: {
-    id: string;
-    subType: string;
-    mimeType: string;
-    varName: string;
-    href: string;
-  };
-  children: typeof Children;
-};
-
-export type ModelBlockComponent = (args: ModelBlockArgs) => ReturnType<FC>;
+const codeBlockStyles = css({
+  borderRadius: '16px',
+  padding: '24px',
+  backgroundColor: 'rgba(240, 240, 242, 0.2)',
+  border: '1px solid #F0F0F2',
+  lineHeight: '2.5',
+  margin: '16px 0',
+  fontFamily: 'monospace',
+  boxShadow: '0px 2px 24px -4px rgba(36, 36, 41, 0.06)',
+});
 
 export const ModelBlockElement: PlatePluginComponent = ({
   attributes,
   children,
   element,
 }) => {
-  // TODO fix types
-  const { id: blockId = '', subType } = element;
-  let BlockTypeElement: ModelBlockComponent = CodeBlockElement;
-  switch (subType) {
-    case 'import_data':
-      BlockTypeElement = ImportDataElement;
-      break;
-  }
+  const { id: blockId = '' } = element;
 
   return (
     <div>
-      <BlockTypeElement attributes={attributes} element={element}>
-        {children}
-      </BlockTypeElement>
+      <div spellCheck={false}>
+        <pre css={codeBlockStyles} {...attributes}>
+          {children}
+        </pre>
+      </div>
       {blockId && <Result blockId={blockId} />}
     </div>
   );
