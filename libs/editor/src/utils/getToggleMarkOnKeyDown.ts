@@ -12,14 +12,14 @@ import isHotkey from 'is-hotkey';
 export const getToggleMarkOnKeyDown =
   <T extends SPEditor = SPEditor>(pluginKey: string): KeyboardHandler<T> =>
   (editor) =>
-  (e) => {
+  (event) => {
     const { hotkey, type, clear } = getPlatePluginOptions(editor, pluginKey);
     const { selection } = editor;
 
     if (!hotkey) return;
 
-    if (selection && isHotkey(hotkey, e as unknown as KeyboardEvent)) {
-      e.preventDefault();
+    if (selection && isHotkey(hotkey, event as unknown as KeyboardEvent)) {
+      event.preventDefault();
 
       const parentNode = getParent(editor, selection);
 

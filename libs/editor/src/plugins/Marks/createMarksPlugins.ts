@@ -31,7 +31,7 @@ const inlineCodePlugin = (): PlatePlugin => ({
   onKeyDown: getToggleMarkOnKeyDown(MARK_CODE),
 });
 
-export const createMarksPlugin = (): PlatePlugin[] => [
+export const createMarksPlugins = (): PlatePlugin[] => [
   boldPlugin(),
   italicPlugin(),
   underlinePlugin(),

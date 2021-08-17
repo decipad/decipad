@@ -19,7 +19,7 @@ import {
 import { nanoid } from 'nanoid';
 import { createBubblePlugin } from '../plugins/Bubbles/createBubblePlugin';
 import { createForcedLayoutPlugin } from '../plugins/ForcedLayout/createForcedLayoutPlugin';
-import { createMarksPlugin } from '../plugins/Marks/createMarksPlugin';
+import { createMarksPlugins } from '../plugins/Marks/createMarksPlugins';
 import { optionsAutoformat } from './autoFormatOptions';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
@@ -34,7 +34,7 @@ export const plugins = [
   createHeadingPlugin({ levels: 3 }),
   createCodeBlockPlugin(),
 
-  ...createMarksPlugin(),
+  ...createMarksPlugins(),
 
   createExitBreakPlugin(exitBreakOptions),
   createSoftBreakPlugin(softBreakOptions),
