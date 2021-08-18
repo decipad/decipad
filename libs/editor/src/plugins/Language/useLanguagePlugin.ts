@@ -11,7 +11,7 @@ import {
   ELEMENT_IMPORT_DATA,
 } from '@decipad/ui';
 import { ComputeRequest, makeComputer, Program } from '@decipad/language';
-import { Block, Statement } from 'libs/language/src/parser/ast-types';
+import { Block } from 'libs/language/src/parser/ast-types';
 import { getCursorPos, CursorPos } from './getCursorPos';
 
 interface SlateNode {
