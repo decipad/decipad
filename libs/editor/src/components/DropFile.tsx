@@ -39,10 +39,14 @@ export function DropFile({ editor, children }: DropFileProps): ReturnType<FC> {
             type: ELEMENT_IMPORT_DATA,
             varName,
             href: dataUrl,
-            mimeType: file.type,
-            children: [{ text: `${varName} = import_data "${dataUrl}"` }],
+            contentType: file.type,
+            children: [
+              {
+                text: '', // empty text node
+              },
+            ],
           };
-          Transforms.insertNodes(editor, block);
+          Transforms.insertNodes(editor, [block], { voids: true });
           Transforms.move(editor);
           addToast(`File ${file.name} successfully imported`, {
             appearance: 'success',

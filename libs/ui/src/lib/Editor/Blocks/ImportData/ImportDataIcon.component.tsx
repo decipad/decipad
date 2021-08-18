@@ -9,17 +9,17 @@ const style = css({
 export const ELEMENT_IMPORT_DATA = 'ELEMENT_IMPORT_DATA';
 
 export function ImportDataIconElement({
-  mimeType,
+  contentType,
 }: {
-  mimeType: string;
+  contentType: string;
 }): ReturnType<FC> {
   let Icon: FC;
-  switch (mimeType) {
+  switch (contentType) {
     case 'text/csv':
       Icon = SpreadsheetIcon;
       break;
     default:
-      throw new Error(`unsupported mime type: ${mimeType}`);
+      throw new Error(`unsupported content type: ${contentType}`);
   }
   return (
     <span css={style}>

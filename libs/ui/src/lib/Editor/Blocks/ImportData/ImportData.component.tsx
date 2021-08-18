@@ -7,7 +7,7 @@ import { ImportDataIconElement } from './ImportDataIcon.component';
 interface ImportDataElementArg {
   id: string;
   subType: string;
-  mimeType: string;
+  contentType: string;
   varName: string;
   href: string;
 }
@@ -33,20 +33,20 @@ export const ImportDataElement: PlatePluginComponent = ({
     id: blockId,
     varName: initialVarName,
     href,
-    mimeType,
+    contentType,
   } = element as ImportDataElementArg;
   const [varName, setVarName] = useState(initialVarName);
 
   return (
     <div contentEditable={false} css={styles}>
-      <ImportDataIconElement mimeType={mimeType} />
+      <ImportDataIconElement contentType={contentType} />
       <input
         type="text"
         onChange={(event) => setVarName(event.target.value)}
         value={varName}
       />
       <pre {...attributes}>
-        Import data ( varName="{varName}" mimeType="{mimeType}" href="
+        Import data ( varName="{varName}" contentType="{contentType}" href="
         {href.substring(0, 10)}...")
       </pre>
       {blockId && <Result blockId={blockId} />}

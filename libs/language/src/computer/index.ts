@@ -15,6 +15,7 @@ import type {
   ComputePanic,
   IdentifiedResult,
   InBlockResult,
+  Program,
   ValueLocation,
 } from './types';
 import { Computer } from './Computer';
@@ -31,6 +32,7 @@ export type {
   ComputePanic,
   InBlockResult,
   IdentifiedResult,
+  Program,
   ValueLocation,
 };
 

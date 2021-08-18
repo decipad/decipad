@@ -1,6 +1,11 @@
 import { Parser } from '..';
 import { parseBlock } from '../parser';
-import { IdentifiedBlock, IdentifiedError } from './types';
+import {
+  Program,
+  IdentifiedBlock,
+  IdentifiedError,
+  ParsedBlock,
+} from './types';
 
 export type ParseRet = IdentifiedBlock | IdentifiedError;
 
@@ -35,22 +40,35 @@ export const wrappedParse = ({
   }
 };
 
+const wrapParsed = ({ id, value }: ParsedBlock): ParseRet => ({
+  type: 'identified-block',
+  id,
+  source: '',
+  block: {
+    ...value,
+  },
+});
+
 /**
  * Parse the changed bits of a program
  */
 export const updateParse = (
-  unparsedProgram: Parser.UnparsedBlock[],
+  program: Program,
   previousBlocks: ParseRet[] = []
-) => {
-  return unparsedProgram.map((unparsedBlock) => {
-    const prev = previousBlocks.find((prev) => prev.id === unparsedBlock.id);
+): ParseRet[] => {
+  return program.map((block) => {
+    if (block.type === 'unparsed-block') {
+      const prev = previousBlocks.find((prev) => prev.id === block.id);
 
-    if (prev != null && prev.source === unparsedBlock.source) {
-      // Unchanged block -- do not evict this one
-      return prev;
+      if (prev != null && prev.source === block.source) {
+        // Unchanged block -- do not evict this one
+        return prev;
+      } else {
+        // Block source changed
+        return wrappedParse(block);
+      }
     } else {
-      // Block source changed
-      return wrappedParse(unparsedBlock);
+      return wrapParsed(block);
     }
   });
 };

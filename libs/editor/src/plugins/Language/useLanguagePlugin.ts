@@ -1,11 +1,17 @@
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
-import { PlatePlugin } from '@udecode/plate';
+import { PlatePlugin, ELEMENT_CODE_BLOCK } from '@udecode/plate';
 import { useEffect, useMemo, useState } from 'react';
 import { dequal } from 'dequal';
 import { captureException } from '@sentry/react';
-import { makeResultsContextValue, ResultsContextValue } from '@decipad/ui';
-import { ComputeRequest, makeComputer } from '@decipad/language';
+
+import {
+  makeResultsContextValue,
+  ResultsContextValue,
+  ELEMENT_IMPORT_DATA,
+} from '@decipad/ui';
+import { ComputeRequest, makeComputer, Program } from '@decipad/language';
+import { Block, Statement } from 'libs/language/src/parser/ast-types';
 import { getCursorPos, CursorPos } from './getCursorPos';
 
 interface SlateNode {
@@ -13,6 +19,12 @@ interface SlateNode {
   children?: SlateNode[];
   text?: string;
   id: string;
+}
+
+interface ImportDataNode extends SlateNode {
+  varName: string;
+  href: string;
+  contentType: string;
 }
 
 interface UseLanguagePluginRet {
@@ -78,12 +90,27 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
       () => ({
         onChange: (editor) => () => {
           const value = editor.children as SlateNode[];
-          const codeBlocks = value.filter((node) => node.type === 'code_block');
+          const programBlocks = value.filter(
+            (node) =>
+              node.type === ELEMENT_CODE_BLOCK ||
+              node.type === ELEMENT_IMPORT_DATA
+          );
 
-          const program = codeBlocks.map((block) => ({
-            id: block.id,
-            source: getCodeFromBlock(block),
-          }));
+          const program: Program = programBlocks.map((block) => {
+            if (block.type === ELEMENT_CODE_BLOCK) {
+              return {
+                id: block.id,
+                type: 'unparsed-block',
+                source: getCodeFromBlock(block),
+              };
+            }
+            // block.type === ELEMENT_IMPORT_DATA
+            return {
+              id: block.id,
+              type: 'parsed-block',
+              value: getAstFromImportData(block as ImportDataNode),
+            };
+          });
 
           evaluationRequests.next([{ program }, getCursorPos(editor)]);
         },
@@ -99,4 +126,26 @@ function getCodeFromBlock(block: SlateNode): string {
     return block.text;
   }
   return (block.children || []).map(getCodeFromBlock).join('\n');
+}
+
+function getAstFromImportData(importData: ImportDataNode): Block {
+  return {
+    type: 'block',
+    id: importData.id,
+    args: [
+      {
+        type: 'assign',
+        args: [
+          {
+            type: 'def',
+            args: [importData.varName],
+          },
+          {
+            type: 'imported-data',
+            args: [importData.href, importData.contentType],
+          },
+        ],
+      },
+    ],
+  };
 }
