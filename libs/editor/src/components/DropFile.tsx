@@ -31,15 +31,13 @@ export function DropFile({ editor, children }: DropFileProps): ReturnType<FC> {
       }
       for (const file of item.files) {
         if (isFileAcceptable(file)) {
-          // eslint-disable-next-line no-await-in-loop
-          const dataUrl = await fileToDataURL(file);
-          const varName = varNamify(file.name);
           const block = {
             id: nanoid(),
             type: ELEMENT_IMPORT_DATA,
-            varName,
-            href: dataUrl,
-            contentType: file.type,
+            'data-varname': varNamify(file.name),
+            // eslint-disable-next-line no-await-in-loop
+            'data-href': await fileToDataURL(file),
+            'data-contenttype': file.type,
             children: [
               {
                 text: '', // empty text node

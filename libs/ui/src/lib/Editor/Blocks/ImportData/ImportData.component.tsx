@@ -1,16 +1,21 @@
-import { useState } from 'react';
+import { useContext } from 'react';
 import { css } from '@emotion/react';
-import { PlatePluginComponent } from '@udecode/plate';
+import { SPRenderElementProps, PlatePluginComponent } from '@udecode/plate';
 import { Result } from '../Result/Result.component';
 import { ImportDataIconElement } from './ImportDataIcon.component';
 
-interface ImportDataElementArg {
-  id: string;
-  subType: string;
-  contentType: string;
-  varName: string;
-  href: string;
+import {
+  ProgramBlocksContext,
+  ProgramBlocksContextValue,
+} from '../../../Contexts';
+
+interface ExtendedElementProps {
+  'data-href'?: string;
+  'data-contenttype'?: string;
+  'data-varname'?: string;
 }
+
+export type ImportDataElementProps = SPRenderElementProps<ExtendedElementProps>;
 
 const styles = css({
   borderRadius: '16px',
@@ -25,29 +30,33 @@ const styles = css({
 
 export const ELEMENT_IMPORT_DATA = 'import-data';
 
-export const ImportDataElement: PlatePluginComponent = ({
-  attributes,
-  element,
-}) => {
-  const {
-    id: blockId,
-    varName: initialVarName,
-    href,
-    contentType,
-  } = element as ImportDataElementArg;
-  const [varName, setVarName] = useState(initialVarName);
+export const ImportDataElement: PlatePluginComponent = (props) => {
+  const blocks = useContext<ProgramBlocksContextValue>(ProgramBlocksContext);
 
+  const { attributes, element } = props as ImportDataElementProps;
+  const { id: blockId } = element;
+  const {
+    'data-href': href,
+    'data-contenttype': contentType,
+    'data-varname': varName,
+  } = element;
   return (
-    <div contentEditable={false} css={styles}>
+    <div {...attributes} contentEditable={false} css={styles}>
       <ImportDataIconElement contentType={contentType} />
+      <label htmlFor={`${blockId}:varname`}>var name = </label>
       <input
+        id={`${blockId}:varname`}
         type="text"
-        onChange={(event) => setVarName(event.target.value)}
+        onChange={(event) => {
+          if (blocks && blocks.setBlockVarName) {
+            blocks?.setBlockVarName(blockId, event.target.value);
+          }
+        }}
         value={varName}
       />
       <pre {...attributes}>
         Import data ( varName="{varName}" contentType="{contentType}" href="
-        {href.substring(0, 10)}...")
+        {href && href.substring(0, 10)}...")
       </pre>
       {blockId && <Result blockId={blockId} />}
     </div>

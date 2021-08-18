@@ -4,7 +4,6 @@ import { PlatePlugin, ELEMENT_CODE_BLOCK } from '@udecode/plate';
 import { useEffect, useMemo, useState } from 'react';
 import { dequal } from 'dequal';
 import { captureException } from '@sentry/react';
-
 import {
   makeResultsContextValue,
   ResultsContextValue,
@@ -22,9 +21,9 @@ interface SlateNode {
 }
 
 interface ImportDataNode extends SlateNode {
-  varName: string;
-  href: string;
-  contentType: string;
+  'data-varname': string;
+  'data-href': string;
+  'data-contenttype': string;
 }
 
 interface UseLanguagePluginRet {
@@ -138,11 +137,11 @@ function getAstFromImportData(importData: ImportDataNode): Block {
         args: [
           {
             type: 'def',
-            args: [importData.varName],
+            args: [importData['data-varname']],
           },
           {
             type: 'imported-data',
-            args: [importData.href, importData.contentType],
+            args: [importData['data-href'], importData['data-contenttype']],
           },
         ],
       },

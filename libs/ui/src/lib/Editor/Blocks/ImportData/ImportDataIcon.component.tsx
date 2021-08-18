@@ -11,9 +11,12 @@ export const ELEMENT_IMPORT_DATA = 'ELEMENT_IMPORT_DATA';
 export function ImportDataIconElement({
   contentType,
 }: {
-  contentType: string;
+  contentType?: string;
 }): ReturnType<FC> {
   let Icon: FC;
+  if (!contentType) {
+    return null;
+  }
   switch (contentType) {
     case 'text/csv':
       Icon = SpreadsheetIcon;

@@ -1,3 +1,4 @@
+import { FunctionComponent } from 'react';
 import {
   BlockquoteElement,
   BoldLeaf,
@@ -5,6 +6,7 @@ import {
   ItalicLeaf,
   ModelBlockElement,
   ImportDataElement,
+  ImportDataElementProps,
   ParagraphElement,
   StrikethroughLeaf,
   SubheadingElement,
@@ -26,18 +28,22 @@ import {
   MARK_ITALIC,
   MARK_STRIKETHROUGH,
   MARK_UNDERLINE,
-  PlatePluginComponent,
+  SPRenderElementProps,
+  SPRenderLeafProps,
 } from '@udecode/plate';
 import { withStyledDraggables } from './withStyledDraggables';
 import { withStyledPlaceHolders } from './withStyledPlaceholders';
 
 type PluginKey = DefaultPlatePluginKey | typeof ELEMENT_IMPORT_DATA;
+type PluginComponent = FunctionComponent<
+  SPRenderElementProps | SPRenderLeafProps | ImportDataElementProps
+>;
 
 // This function creates the editor components
 export const createPlateComponents = (): Partial<
-  Record<PluginKey, PlatePluginComponent>
+  Record<PluginKey, PluginComponent>
 > => {
-  const components: Partial<Record<PluginKey, PlatePluginComponent>> = {
+  const components: Partial<Record<PluginKey, PluginComponent>> = {
     // Elements
     [ELEMENT_PARAGRAPH]: ParagraphElement,
     [ELEMENT_H1]: TitleElement,
@@ -56,8 +62,5 @@ export const createPlateComponents = (): Partial<
   };
 
   // returns the components with placeholders and the drag icon
-  return {
-    ...withStyledPlaceHolders(withStyledDraggables(components)),
-    [ELEMENT_IMPORT_DATA]: ImportDataElement,
-  };
+  return withStyledPlaceHolders(withStyledDraggables(components));
 };
