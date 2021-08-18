@@ -4,10 +4,12 @@ import { PlatePlugin, ELEMENT_CODE_BLOCK } from '@udecode/plate';
 import { useEffect, useMemo, useState } from 'react';
 import { dequal } from 'dequal';
 import { captureException } from '@sentry/react';
+import { Editor, Node, Transforms } from 'slate';
 import {
   makeResultsContextValue,
   ResultsContextValue,
   ELEMENT_IMPORT_DATA,
+  ProgramBlocksContextValue,
 } from '@decipad/ui';
 import { ComputeRequest, makeComputer, Program } from '@decipad/language';
 import { Block } from 'libs/language/src/parser/ast-types';
@@ -29,6 +31,11 @@ interface ImportDataNode extends SlateNode {
 interface UseLanguagePluginRet {
   languagePlugin: PlatePlugin;
   results: ResultsContextValue;
+}
+
+interface IdentifiableBlock {
+  type: string;
+  id: string;
 }
 
 export const useLanguagePlugin = (): UseLanguagePluginRet => {
@@ -119,6 +126,41 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
     results,
   };
 };
+
+export function editorProgramBlocks(editor: Editor): ProgramBlocksContextValue {
+  const editorBlocks: Node[] = editor.children;
+  const parsedProgramBlocks = editorBlocks
+    .map((block, index) => {
+      if (
+        (block as unknown as IdentifiableBlock).type === ELEMENT_IMPORT_DATA
+      ) {
+        return {
+          id: (block as unknown as IdentifiableBlock).id,
+          index,
+          varNameListeners: [],
+        };
+      }
+      return undefined;
+    })
+    .filter(Boolean);
+
+  return {
+    setBlockVarName(blockId: string, varName: string): void {
+      const idx = parsedProgramBlocks.findIndex((b) => b && b.id === blockId);
+      if (editor && idx >= 0) {
+        const block = parsedProgramBlocks[idx];
+        if (block) {
+          const location = [block.index];
+          Transforms.setNodes(
+            editor,
+            { 'data-varname': varName } as Partial<Node>,
+            { at: location }
+          );
+        }
+      }
+    },
+  };
+}
 
 function getCodeFromBlock(block: SlateNode): string {
   if (block.text) {

@@ -1,19 +1,20 @@
 import {
   ProgramBlocksContextProvider,
   ResultsContextProvider,
-  ELEMENT_IMPORT_DATA,
 } from '@decipad/ui';
 import { Plate, useStoreEditorRef } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { FC, useMemo, useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { Node, Transforms } from 'slate';
 import { DropFile } from './components/DropFile';
 import { FormattingToolbar } from './components/FormattingToolbar';
 import { components, options, plugins } from './configuration';
 import { useDocSyncPlugin } from './plugins/DocSync/useDocSyncPlugin';
-import { useLanguagePlugin } from './plugins/Language/useLanguagePlugin';
+import {
+  useLanguagePlugin,
+  editorProgramBlocks,
+} from './plugins/Language/useLanguagePlugin';
 import { useNotebookTitlePlugin } from './plugins/NotebookTitle/useNotebookTitlePlugin';
 import {
   SlashCommandsSelect,
@@ -26,11 +27,6 @@ export { AnonymousDocSyncProvider, DocSyncProvider } from './contexts/DocSync';
 export interface EditorProps {
   padId: string;
   autoFocus: boolean;
-}
-
-interface IdentifiableBlock {
-  type: string;
-  id: string;
 }
 
 const SlateEditor = ({ padId, autoFocus }: EditorProps) => {
@@ -66,39 +62,7 @@ const SlateEditor = ({ padId, autoFocus }: EditorProps) => {
     ]
   );
 
-  const editorBlocks = (editor?.children || []) as Node[];
-
-  const parsedProgramBlocks = editorBlocks
-    .map((block, index) => {
-      if (
-        (block as unknown as IdentifiableBlock).type === ELEMENT_IMPORT_DATA
-      ) {
-        return {
-          id: (block as unknown as IdentifiableBlock).id,
-          index,
-          varNameListeners: [],
-        };
-      }
-      return undefined;
-    })
-    .filter(Boolean);
-
-  const programBlocks = {
-    setBlockVarName(blockId: string, varName: string): void {
-      const idx = parsedProgramBlocks.findIndex((b) => b && b.id === blockId);
-      if (editor && idx >= 0) {
-        const block = parsedProgramBlocks[idx];
-        if (block) {
-          const location = [block.index];
-          Transforms.setNodes(
-            editor,
-            { 'data-varname': varName } as Partial<Node>,
-            { at: location }
-          );
-        }
-      }
-    },
-  };
+  const programBlocks = editor ? editorProgramBlocks(editor) : {};
 
   return (
     <ResultsContextProvider value={results}>
