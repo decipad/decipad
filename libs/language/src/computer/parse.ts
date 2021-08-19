@@ -40,7 +40,7 @@ export const wrappedParse = ({
   }
 };
 
-const wrapParsed = ({ id, value }: ParsedBlock): ParseRet => ({
+const asParsed = ({ id, value }: ParsedBlock): ParseRet => ({
   type: 'identified-block',
   id,
   source: '',
@@ -68,7 +68,7 @@ export const updateParse = (
         return wrappedParse(block);
       }
     } else {
-      return wrapParsed(block);
+      return asParsed(block);
     }
   });
 };

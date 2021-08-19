@@ -11,8 +11,7 @@ import {
   ELEMENT_IMPORT_DATA,
   ProgramBlocksContextValue,
 } from '@decipad/ui';
-import { ComputeRequest, makeComputer, Program } from '@decipad/language';
-import { Block } from 'libs/language/src/parser/ast-types';
+import { ComputeRequest, makeComputer, Program, AST } from '@decipad/language';
 import { getCursorPos, CursorPos } from './getCursorPos';
 
 interface SlateNode {
@@ -96,27 +95,7 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
       () => ({
         onChange: (editor) => () => {
           const value = editor.children as SlateNode[];
-          const programBlocks = value.filter(
-            (node) =>
-              node.type === ELEMENT_CODE_BLOCK ||
-              node.type === ELEMENT_IMPORT_DATA
-          );
-
-          const program: Program = programBlocks.map((block) => {
-            if (block.type === ELEMENT_CODE_BLOCK) {
-              return {
-                id: block.id,
-                type: 'unparsed-block',
-                source: getCodeFromBlock(block),
-              };
-            }
-            // block.type === ELEMENT_IMPORT_DATA
-            return {
-              id: block.id,
-              type: 'parsed-block',
-              value: getAstFromImportData(block as ImportDataNode),
-            };
-          });
+          const program = getBlocks(value);
 
           evaluationRequests.next([{ program }, getCursorPos(editor)]);
         },
@@ -162,6 +141,29 @@ export function editorProgramBlocks(editor: Editor): ProgramBlocksContextValue {
   };
 }
 
+function getBlocks(value: SlateNode[]): Program {
+  return value
+    .filter(
+      (block) =>
+        block.type === ELEMENT_CODE_BLOCK || block.type === ELEMENT_IMPORT_DATA
+    )
+    .map((block) => {
+      if (block.type === ELEMENT_CODE_BLOCK) {
+        return {
+          id: block.id,
+          type: 'unparsed-block',
+          source: getCodeFromBlock(block),
+        };
+      }
+      // block.type === ELEMENT_IMPORT_DATA) {
+      return {
+        id: block.id,
+        type: 'parsed-block',
+        value: getAstFromImportData(block as ImportDataNode),
+      };
+    });
+}
+
 function getCodeFromBlock(block: SlateNode): string {
   if (block.text) {
     return block.text;
@@ -169,7 +171,7 @@ function getCodeFromBlock(block: SlateNode): string {
   return (block.children || []).map(getCodeFromBlock).join('\n');
 }
 
-function getAstFromImportData(importData: ImportDataNode): Block {
+function getAstFromImportData(importData: ImportDataNode): AST.Block {
   return {
     type: 'block',
     id: importData.id,

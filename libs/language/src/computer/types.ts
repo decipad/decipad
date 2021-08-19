@@ -26,6 +26,7 @@ export type ParsedBlock = {
   type: 'parsed-block';
   id: string;
   value: AST.Block;
+  source?: string;
 };
 export type ProgramBlock = UnparsedBlock | ParsedBlock;
 export type Program = ProgramBlock[];

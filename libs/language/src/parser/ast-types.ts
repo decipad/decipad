@@ -76,7 +76,7 @@ export interface TimeQuantity {
 
 export interface Range {
   type: 'range';
-  args: [start?: Expression, end?: Expression];
+  args: [start: Expression, end: Expression];
   start?: Pos;
   end?: Pos;
 }
