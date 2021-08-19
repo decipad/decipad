@@ -32,6 +32,7 @@ export const ToolbarWrapper: FC = ({ children }) => {
   const ref = useRef<HTMLDivElement>(null);
   const [isActive, setIsActive] = useState(false);
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     const el = ref.current!;
     if (editor) {
@@ -77,7 +78,7 @@ export const ToolbarWrapper: FC = ({ children }) => {
       }
       setIsActive(false);
     };
-  }, [editor]);
+  });
 
   if (!isActive) return null;
 

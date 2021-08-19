@@ -15,7 +15,7 @@ const Wrapper = styled('div')({
   position: 'relative',
 });
 
-const Button = styled('div')({
+const Button = styled('button')({
   border: 'none',
   backgroundColor: '#fff',
   display: 'flex',
@@ -29,6 +29,9 @@ const Button = styled('div')({
   cursor: 'pointer',
   '&:hover': {
     backgroundColor: '#f0f0f2',
+  },
+  '&:active': {
+    color: '#111',
   },
 });
 
