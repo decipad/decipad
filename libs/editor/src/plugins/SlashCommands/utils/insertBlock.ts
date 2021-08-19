@@ -16,26 +16,21 @@ export const insertBlock = (
   at: Location,
   { pluginKey = ELEMENT_CODE_BLOCK }: PlatePluginKey
 ): void => {
-  if (pluginKey === ELEMENT_CODE_BLOCK) {
-    autoformatBlock(editor, pluginKey, at, {
-      format: (editorToFormat: TEditor) => {
-        if (pluginKey === ELEMENT_CODE_BLOCK) {
-          insertEmptyCodeBlock(editorToFormat as SPEditor, {
-            defaultType: getPlatePluginType(
-              editorToFormat as SPEditor,
-              ELEMENT_DEFAULT
-            ),
-            insertNodesOptions: { select: true },
-          });
-        }
-      },
-      preFormat: (editorToFormat: TEditor) =>
-        unwrapList(editorToFormat as SPEditor),
+  const formatCodeBlock = (editorToFormat: TEditor) => {
+    insertEmptyCodeBlock(editorToFormat as SPEditor, {
+      defaultType: getPlatePluginType(
+        editorToFormat as SPEditor,
+        ELEMENT_DEFAULT
+      ),
+      insertNodesOptions: { select: true },
     });
-  } else {
-    autoformatBlock(editor, pluginKey, at, {
-      preFormat: (editorToFormat: TEditor) =>
-        unwrapList(editorToFormat as SPEditor),
-    });
-  }
+  };
+
+  const preFormat = (editorToFormat: TEditor) =>
+    unwrapList(editorToFormat as SPEditor);
+
+  autoformatBlock(editor, pluginKey, at, {
+    preFormat,
+    format: pluginKey === ELEMENT_CODE_BLOCK ? formatCodeBlock : undefined,
+  });
 };
