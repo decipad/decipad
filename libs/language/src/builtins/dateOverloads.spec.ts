@@ -18,7 +18,7 @@ describe('common functions', () => {
       dateAndTimeQuantityFunctor(t.date('month'), t.timeQuantity(['day']))
         .errorCause
     ).toMatchInlineSnapshot(
-      `InferError { errType: "expectedButGot", expectedButGot: ["A quantity in months","A quantity in days"] }`
+      `InferError.expectedButGot("expectedButGot" => ["a time quantity in months","a time quantity in days"])`
     );
 
     expect(
@@ -63,7 +63,7 @@ it('date + time-quantity', () => {
   expect(
     plus.functor(t.date('month'), t.timeQuantity(['day'])).errorCause
   ).toMatchInlineSnapshot(
-    `InferError { errType: "expectedButGot", expectedButGot: ["A quantity in months","A quantity in days"] }`
+    `InferError.expectedButGot("expectedButGot" => ["a time quantity in months","a time quantity in days"])`
   );
   expect(
     plus.functor(t.date('month'), t.timeQuantity(['year'])).date

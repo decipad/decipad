@@ -13,7 +13,10 @@ import { OverloadedBuiltinSpec } from './overloadBuiltin';
 
 type OverloadSet = Record<string, OverloadedBuiltinSpec[]>;
 
-export const addDateAndTimeQuantity = (date: Date, timeQuantity: TimeQuantity) => {
+export const addDateAndTimeQuantity = (
+  date: Date,
+  timeQuantity: TimeQuantity
+) => {
   const newDate = addTimeQuantity(
     date.timeRange.start.getData() as number,
     timeQuantity
@@ -26,12 +29,15 @@ export const dateAndTimeQuantityFunctor = (date: Type, timeQuantity: Type) =>
   Type.combine(date.isDate(), timeQuantity.isTimeQuantity()).mapType(() => {
     const dateSpecificity = getDefined(date.date);
 
-    const mostSpecificUnit = getMostSpecific(
-      getDefined(timeQuantity.timeUnits)
-    );
+    const lowestUnit = getMostSpecific(getDefined(timeQuantity.timeUnits));
 
-    if (cmpSpecificities(dateSpecificity, mostSpecificUnit) < 0) {
-      return t.impossible(InferError.expectedButGot(`A quantity in ${dateSpecificity}s`, `A quantity in ${mostSpecificUnit}s`));
+    if (cmpSpecificities(dateSpecificity, lowestUnit) < 0) {
+      return t.impossible(
+        InferError.expectedButGot(
+          `a time quantity in ${dateSpecificity}s`,
+          `a time quantity in ${lowestUnit}s`
+        )
+      );
     } else {
       return date;
     }

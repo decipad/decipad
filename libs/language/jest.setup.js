@@ -41,8 +41,11 @@ expect.addSnapshotSerializer({
 
 expect.addSnapshotSerializer({
   test: (v) => v instanceof InferError,
-  print: ({ spec }) =>
-    `InferError { ${Object.entries(spec).map(([ key, value ]) => `${key}: ${JSON.stringify(value)}`).join(', ')} }`,
+  print: ({ spec:  { errType, ...errData } }) => {
+    const errDataString = Object.entries(errData).map(([ key, value ]) => `"${key}" => ${JSON.stringify(value)}`).join(', ')
+
+    return `InferError.${errType}(${errDataString})`
+  }
 });
 
 expect.addSnapshotSerializer({
