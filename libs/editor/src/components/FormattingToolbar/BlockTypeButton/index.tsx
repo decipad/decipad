@@ -27,6 +27,7 @@ const Button = styled('button')({
   borderRadius: '3px',
   transition: 'background-color 0.2s ease-out',
   cursor: 'pointer',
+  color: '#111',
   '&:hover': {
     backgroundColor: '#f0f0f2',
   },

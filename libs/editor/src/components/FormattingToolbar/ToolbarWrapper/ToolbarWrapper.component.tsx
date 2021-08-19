@@ -24,7 +24,7 @@ const Wrapper = styled('div')({
   left: '-9999px',
   top: '-9999px',
   opacity: 0,
-  transition: 'opacity 1s ease-out',
+  transition: 'opacity 0.2s ease-out',
 });
 
 export const ToolbarWrapper: FC = ({ children }) => {
