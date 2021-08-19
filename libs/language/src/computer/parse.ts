@@ -1,3 +1,4 @@
+import { dequal } from 'dequal';
 import { Parser } from '..';
 import { parseBlock } from '../parser';
 import {
@@ -57,9 +58,8 @@ export const updateParse = (
   previousBlocks: ParseRet[] = []
 ): ParseRet[] => {
   return program.map((block) => {
+    const prev = previousBlocks.find((prev) => prev.id === block.id);
     if (block.type === 'unparsed-block') {
-      const prev = previousBlocks.find((prev) => prev.id === block.id);
-
       if (prev != null && prev.source === block.source) {
         // Unchanged block -- do not evict this one
         return prev;
@@ -68,7 +68,12 @@ export const updateParse = (
         return wrappedParse(block);
       }
     } else {
-      return asParsed(block);
+      const newB = asParsed(block);
+      if (prev && dequal(newB, prev)) {
+        return prev;
+      } else {
+        return newB;
+      }
     }
   });
 };
