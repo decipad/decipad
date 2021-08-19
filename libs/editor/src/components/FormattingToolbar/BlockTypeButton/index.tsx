@@ -87,7 +87,6 @@ export const BlockTypeButton = () => {
           e.preventDefault();
           setActive((prev) => !prev);
         }}
-        onBlur={() => setActive(false)}
       >
         <span>Text size</span>
         <IconWrapper>

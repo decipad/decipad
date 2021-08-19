@@ -7,7 +7,7 @@ import {
   PortalBody,
   useStoreEditorState,
 } from '@udecode/plate';
-import { FC, useEffect, useRef } from 'react';
+import { FC, useEffect, useRef, useState } from 'react';
 import { Editor, Path } from 'slate';
 import { ReactEditor } from 'slate-react';
 
@@ -24,12 +24,13 @@ const Wrapper = styled('div')({
   left: '-9999px',
   top: '-9999px',
   opacity: 0,
-  transition: 'opacity 0.2s ease-out',
+  transition: 'opacity 1s ease-out',
 });
 
 export const ToolbarWrapper: FC = ({ children }) => {
   const editor = useStoreEditorState();
   const ref = useRef<HTMLDivElement>(null);
+  const [isActive, setIsActive] = useState(false);
 
   useEffect(() => {
     const el = ref.current!;
@@ -59,16 +60,26 @@ export const ToolbarWrapper: FC = ({ children }) => {
         const domSelection = window.getSelection();
         const domRange = domSelection!.getRangeAt(0);
         const rect = domRange.getBoundingClientRect();
-        el.style.opacity = '1';
-        el.style.top = `${rect.top + window.scrollY - el.offsetHeight}px`;
-        el.style.left = `${
-          rect.left + window.scrollX - el.offsetWidth / 2 + rect.width / 2
-        }px`;
+        setIsActive(true);
+        if (el) {
+          el.style.opacity = '1';
+          el.style.top = `${rect.top + window.scrollY - el.offsetHeight}px`;
+          el.style.left = `${
+            rect.left + window.scrollX - el.offsetWidth / 2 + rect.width / 2
+          }px`;
+        }
       }
     }
 
-    return () => el.removeAttribute('style');
-  });
+    return () => {
+      if (el) {
+        el.removeAttribute('style');
+      }
+      setIsActive(false);
+    };
+  }, [editor]);
+
+  if (!isActive) return null;
 
   return (
     <PortalBody>
