@@ -19,6 +19,7 @@ export default gql`
     fileSize: Int!
     uploadedBy: User
     createdAt: DateTime
+    url: String!
     pad: Pad
   }
 

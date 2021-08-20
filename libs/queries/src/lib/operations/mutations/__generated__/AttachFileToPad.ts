@@ -13,6 +13,7 @@ export interface AttachFileToPad_attachFileToPad {
   fileName: string;
   fileType: string;
   fileSize: number;
+  url: string;
 }
 
 export interface AttachFileToPad {

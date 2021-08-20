@@ -7,6 +7,7 @@ export const ATTACH_FILE_TO_PAD = gql`
       fileName
       fileType
       fileSize
+      url
     }
   }
 `;

@@ -16,6 +16,9 @@ import {
 import tables, { allPages } from '@decipad/services/tables';
 import { requireUser, check } from '../authorization';
 import parseResourceUri from '../utils/resource/parse-uri';
+import timestamp from '../utils/timestamp';
+
+const ONE_DAY_IN_SECONDS = 60 * 60;
 
 export interface ICreateAttachmentFormParams {
   padId: string;
@@ -43,6 +46,7 @@ export default {
         user_filename: userFileName,
         filename: form.fileName,
         filetype: form.fileType,
+        expires_at: timestamp() + ONE_DAY_IN_SECONDS,
       };
       await data.futurefileattachments.create(newFileAttachment);
 
@@ -170,6 +174,10 @@ export default {
     async uploadedBy(attachment: Attachment): Promise<User | undefined> {
       const data = await tables();
       return data.users.get({ id: attachment.uploadedByUserId });
+    },
+
+    async url(attachment: Attachment): Promise<string> {
+      return getURL(attachment.id);
     },
 
     async pad(attachment: Attachment): Promise<Pad | undefined> {

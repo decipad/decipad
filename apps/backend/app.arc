@@ -155,6 +155,7 @@ futurefileattachments
   resource_uri String
   filename String
   filetype String
+  expires_at TTL
 
 fileattachments
   id *String

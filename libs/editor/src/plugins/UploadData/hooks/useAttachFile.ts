@@ -16,6 +16,7 @@ interface UseAttachFileHookReturn {
   uploaded: boolean;
   attaching: boolean;
   attached: boolean;
+  url?: string;
 }
 
 export function useAttachFile(
@@ -84,7 +85,9 @@ export function useAttachFile(
 
         const { handle } = formData;
 
-        await attachFileToPadAction({ variables: { handle } });
+        const { data: attachData } = await attachFileToPadAction({
+          variables: { handle },
+        });
 
         setState({
           loading: false,
@@ -92,6 +95,7 @@ export function useAttachFile(
           uploaded: true,
           attaching: false,
           attached: true,
+          url: attachData?.attachFileToPad?.url,
         });
       } catch (err) {
         setState({
