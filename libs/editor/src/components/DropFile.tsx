@@ -44,7 +44,7 @@ export function DropFile({ editor, children }: DropFileProps): ReturnType<FC> {
               },
             ],
           };
-          Transforms.insertNodes(editor, [block], { voids: true });
+          Transforms.insertNodes(editor, [block]);
           Transforms.move(editor);
           addToast(`File ${file.name} successfully imported`, {
             appearance: 'success',
