@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { nanoid } from 'nanoid';
 import { Transforms } from 'slate';
 import { TEditor } from '@udecode/plate';
@@ -6,11 +6,13 @@ import { useToasts } from 'react-toast-notifications';
 import camelcase from 'camelcase';
 import slug from 'slug';
 import { ELEMENT_IMPORT_DATA } from '@decipad/ui';
-import { fnQueue } from '@decipad/fnqueue';
-import { useAttachFile } from './hooks/useAttachFile';
+import * as upload from './upload';
 
-export interface UploadState {
+export interface OneFileUploadState {
+  file: File;
+  padId: string;
   filename?: string;
+  handling: boolean;
   error?: string;
   loading: boolean;
   uploading: boolean;
@@ -18,6 +20,8 @@ export interface UploadState {
   attaching: boolean;
   attached: boolean;
 }
+
+export type UploadState = OneFileUploadState[];
 
 export interface UploadDataOptions {
   file: File;
@@ -36,72 +40,85 @@ interface UseUploadDataPluginReturn {
 export const useUploadDataPlugin = ({
   editor,
 }: UploadDataPluginOptions): UseUploadDataPluginReturn => {
-  const q = fnQueue();
-  const [uploadState, setUploadState] = useState<UploadState>({
-    loading: false,
-    uploading: false,
-    uploaded: false,
-    attaching: false,
-    attached: false,
-  });
+  const [uploadState, setUploadState] = useState<UploadState>([]);
+  const { addToast } = useToasts();
 
-  const startUpload = (options: UploadDataOptions) => {
-    q.push(() => DoUpload(options));
-  };
+  const startUpload = useCallback(
+    ({ file, padId }: UploadDataOptions) => {
+      const newUploadState = [...uploadState].concat([
+        {
+          file,
+          padId,
+          filename: file.name,
+          handling: false,
+          loading: false,
+          uploading: false,
+          uploaded: false,
+          attaching: false,
+          attached: false,
+        },
+      ]);
+      setUploadState(newUploadState);
+    },
+    [uploadState, setUploadState]
+  );
 
-  function DoUpload({ file, padId }: UploadDataOptions): Promise<void> {
-    let resolve: (() => void) | undefined;
-    let reject: ((err: Error) => void) | undefined;
-    const p = new Promise<void>((_resolve, _reject) => {
-      resolve = _resolve;
-      reject = _reject;
-    });
+  useEffect(() => {
+    (async () => {
+      const needsHandling = uploadState.filter((f) => !f.handling);
+      for (const file of needsHandling) {
+        try {
+          file.handling = true;
+          file.loading = true;
+          setUploadState(uploadState);
 
-    const { addToast } = useToasts();
-    const { error, loading, uploading, uploaded, attaching, attached, url } =
-      useAttachFile(file, padId);
+          // eslint-disable-next-line no-await-in-loop
+          const form = await upload.getCreateForm({
+            padId: file.padId,
+            fileName: file.file.name,
+            fileType: file.file.type,
+          });
+          file.loading = false;
 
-    setUploadState({
-      error: error?.message,
-      loading,
-      uploading,
-      uploaded,
-      attaching,
-      attached,
-    });
+          file.uploading = true;
+          setUploadState(uploadState);
+          // eslint-disable-next-line no-await-in-loop
+          await upload.postForm(file.file, form);
+          file.uploading = false;
 
-    useEffect(() => {
-      if (error) {
-        if (reject) {
-          reject(error);
+          file.uploaded = true;
+          file.attaching = true;
+          setUploadState(uploadState);
+          // eslint-disable-next-line no-await-in-loop
+          const { url } = await upload.attachFile(form);
+          file.attaching = false;
+
+          setUploadState(uploadState);
+          insertFileInDoc(editor, {
+            url,
+            fileName: file.file.name,
+            fileType: file.file.type,
+          });
+        } catch (err) {
+          file.error = err;
         }
-      }
-      if (url && editor) {
-        insertFileInDoc(editor, {
-          url,
-          fileName: file.name,
-          fileType: file.type,
-        });
-        addToast(`File ${file.name} successfully imported`, {
-          appearance: 'success',
-        });
-        if (resolve) {
-          resolve();
+        if (!file.error) {
+          const index = uploadState.findIndex((f) => f === file);
+          if (index >= 0) {
+            uploadState.splice(index, 1);
+          }
         }
+        setUploadState(uploadState);
+        addToast(`File ${file.filename} successfully uploaded`);
       }
-    }, [file, padId, url, addToast, error, reject, resolve]);
+    })();
+  }, [addToast, editor, uploadState]);
 
-    return p;
-  }
-
-  return {
-    uploadState,
-    startUpload,
-  };
+  return { startUpload, uploadState };
 };
 
 function insertFileInDoc(
-  editor: TEditor,
+  editor: TEditor | undefined,
   {
     url,
     fileName,
@@ -120,8 +137,10 @@ function insertFileInDoc(
       },
     ],
   };
-  Transforms.insertNodes(editor, [block]);
-  Transforms.move(editor);
+  if (editor) {
+    Transforms.insertNodes(editor, [block]);
+    Transforms.move(editor);
+  }
 }
 
 function varNamify(fileName: string): string {
