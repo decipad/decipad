@@ -1,0 +1,59 @@
+import { isCollapsed, useStoreEditorState } from '@udecode/plate';
+import { RefObject, useEffect, useRef, useState } from 'react';
+import { Editor } from 'slate';
+import { ReactEditor } from 'slate-react';
+import { isInCompatibleBlocks } from '../utils/isInCompatibleBlocks';
+
+interface UseEditorTooltip {
+  ref: RefObject<HTMLDivElement>;
+  active: boolean;
+}
+
+export const useEditorTooltip = (): UseEditorTooltip => {
+  const editor = useStoreEditorState();
+  const ref = useRef<HTMLDivElement>(null);
+  const [isActive, setIsActive] = useState(false);
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const el = ref.current;
+
+    if (editor) {
+      const { selection } = editor;
+
+      if (
+        selection &&
+        ReactEditor.isFocused(editor) &&
+        !isCollapsed(selection) &&
+        Editor.string(editor, selection) !== '' &&
+        isInCompatibleBlocks(editor)
+      ) {
+        const domSelection = window.getSelection();
+        const domRange = domSelection?.getRangeAt(0);
+        const rect = domRange?.getBoundingClientRect();
+
+        setIsActive(true);
+
+        if (el && rect) {
+          el.style.opacity = '1';
+          el.style.top = `${rect.top + window.scrollY - el.offsetHeight}px`;
+          el.style.left = `${
+            rect.left + window.scrollX - el.offsetWidth / 2 + rect.width / 2
+          }px`;
+        }
+      }
+    }
+
+    return () => {
+      if (el) {
+        el.removeAttribute('style');
+      }
+      setIsActive(false);
+    };
+  });
+
+  return {
+    ref,
+    active: isActive,
+  };
+};
