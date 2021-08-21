@@ -50,9 +50,6 @@ export async function postForm(
 
   await fetch(formData.url, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'multipart/form-data',
-    },
     body: form,
   });
 }

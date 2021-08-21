@@ -100,7 +100,7 @@ export const useUploadDataPlugin = ({
             fileType: file.file.type,
           });
         } catch (err) {
-          file.error = err;
+          file.error = err.message;
         }
         if (!file.error) {
           const index = uploadState.findIndex((f) => f === file);

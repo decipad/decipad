@@ -10,7 +10,7 @@ import {
 } from '@decipad/queries';
 
 interface UseAttachFileHookReturn {
-  error?: Error;
+  error?: string;
   loading: boolean;
   uploading: boolean;
   uploaded: boolean;

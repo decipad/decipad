@@ -29,8 +29,6 @@ export default gql`
       fileName: String!
       fileType: String!
     ): CreateAttachmentForm!
-
-    getAttachmentURL(attachmentId: ID!): String
   }
 
   extend type Mutation {

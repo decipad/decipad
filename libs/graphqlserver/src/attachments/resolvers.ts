@@ -14,6 +14,7 @@ import {
   getURL,
 } from '@decipad/services/blobs/attachments';
 import tables, { allPages } from '@decipad/services/tables';
+import { app as appConfig } from '@decipad/config';
 import { requireUser, check } from '../authorization';
 import parseResourceUri from '../utils/resource/parse-uri';
 import timestamp from '../utils/timestamp';
@@ -24,6 +25,11 @@ export interface ICreateAttachmentFormParams {
   padId: string;
   fileName: string;
   fileType: string;
+}
+
+function attachmentUrl(padId: string, attachmentId: string): string {
+  const config = appConfig();
+  return `${config.urlBase}${config.apiPathBase}/pads/${padId}/attachments/${attachmentId}`;
 }
 
 export default {
@@ -58,22 +64,6 @@ export default {
           value,
         })),
       };
-    },
-
-    async getAttachmentURL(
-      _: unknown,
-      { attachmentId }: { attachmentId: string },
-      context: GraphqlContext
-    ): Promise<string> {
-      const data = await tables();
-      const attachment = await data.fileattachments.get({ id: attachmentId });
-      if (!attachment) {
-        throw new UserInputError('No such attachment was found');
-      }
-
-      await check(attachment.resource_uri, context, 'READ');
-
-      return getURL(attachment.filename);
     },
   },
 
@@ -176,8 +166,8 @@ export default {
       return data.users.get({ id: attachment.uploadedByUserId });
     },
 
-    async url(attachment: Attachment): Promise<string> {
-      return getURL(attachment.id);
+    url(attachment: Attachment): string {
+      return attachmentUrl(attachment.padId, attachment.id);
     },
 
     async pad(attachment: Attachment): Promise<Pad | undefined> {
