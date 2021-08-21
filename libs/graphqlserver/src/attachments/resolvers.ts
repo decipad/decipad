@@ -11,7 +11,6 @@ import { strictEqual as expectEqual } from 'assert';
 import {
   getCreateAttachmentForm as getForm,
   getSize,
-  getURL,
 } from '@decipad/services/blobs/attachments';
 import tables, { allPages } from '@decipad/services/tables';
 import { app as appConfig } from '@decipad/config';

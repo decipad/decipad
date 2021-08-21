@@ -1,10 +1,10 @@
+import { FC } from 'react';
 import { css } from '@emotion/react';
 
 const styles = css({
-  color: '#fff',
-  backgroundColor: '#f55',
+  color: '#f55',
 });
 
-export function Error({ message }: { message: string }) {
-  return <div css={styles}>{message}</div>;
+export function Error({ message }: { message: string }): ReturnType<FC> {
+  return <span css={styles}>Error: {message}</span>;
 }

@@ -45,7 +45,11 @@ const SlateEditor = ({ padId, autoFocus }: EditorProps) => {
   const notebookTitlePlugin = useNotebookTitlePlugin({ padId });
 
   // upload / import data
-  const { startUpload, uploadState } = useUploadDataPlugin({ editor });
+  const {
+    startUpload,
+    uploadState,
+    clearAll: clearAllUploads,
+  } = useUploadDataPlugin({ editor });
   const importDataPlugin = useImportDataPlugin();
 
   const editorPlugins = useMemo(
@@ -81,7 +85,10 @@ const SlateEditor = ({ padId, autoFocus }: EditorProps) => {
           >
             <FormattingToolbar />
             <SlashCommandsSelect {...getSlashCommandsProps()} />
-            <UploadDialogue uploadState={uploadState} />
+            <UploadDialogue
+              uploadState={uploadState}
+              clearAll={clearAllUploads}
+            />
           </Plate>
         </DropFile>
       </ProgramBlocksContextProvider>

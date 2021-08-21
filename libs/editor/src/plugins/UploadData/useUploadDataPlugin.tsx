@@ -35,6 +35,7 @@ interface UploadDataPluginOptions {
 interface UseUploadDataPluginReturn {
   uploadState: UploadState;
   startUpload: (options: UploadDataOptions) => void;
+  clearAll: () => void;
 }
 
 export const useUploadDataPlugin = ({
@@ -62,6 +63,10 @@ export const useUploadDataPlugin = ({
     },
     [uploadState, setUploadState]
   );
+
+  const clearAll = useCallback(() => {
+    setUploadState([]);
+  }, [setUploadState]);
 
   useEffect(() => {
     (async () => {
@@ -114,7 +119,7 @@ export const useUploadDataPlugin = ({
     })();
   }, [addToast, editor, uploadState]);
 
-  return { startUpload, uploadState };
+  return { startUpload, uploadState, clearAll };
 };
 
 function insertFileInDoc(
