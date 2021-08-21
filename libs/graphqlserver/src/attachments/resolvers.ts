@@ -18,7 +18,7 @@ import { requireUser, check } from '../authorization';
 import parseResourceUri from '../utils/resource/parse-uri';
 import timestamp from '../utils/timestamp';
 
-const ONE_DAY_IN_SECONDS = 60 * 60;
+const ONE_HOUR_IN_SECONDS = 60 * 60;
 
 export interface ICreateAttachmentFormParams {
   padId: string;
@@ -51,7 +51,7 @@ export default {
         user_filename: userFileName,
         filename: form.fileName,
         filetype: form.fileType,
-        expires_at: timestamp() + ONE_DAY_IN_SECONDS,
+        expires_at: timestamp() + ONE_HOUR_IN_SECONDS,
       };
       await data.futurefileattachments.create(newFileAttachment);
 
