@@ -1,11 +1,6 @@
 import { css } from '@emotion/react';
-import {
-  getPreventDefaultHandler,
-  toggleNodeType,
-  useEventEditorId,
-  useStoreEditorState,
-} from '@udecode/plate';
 import { FC } from 'react';
+import { useEditorTooltip } from '../../../hooks/useEditorTooltip';
 
 const buttonStyles = css({
   display: 'flex',
@@ -56,7 +51,7 @@ export const ToggleElementButton = ({
   label,
   currentBlockType,
 }: ToggleElementButtonProps): ReturnType<FC> => {
-  const editor = useStoreEditorState(useEventEditorId('focus'));
+  const { toggleElementType } = useEditorTooltip();
 
   const active = currentBlockType === type;
 
@@ -64,12 +59,10 @@ export const ToggleElementButton = ({
     <li>
       <button
         css={[buttonStyles, active && css({ display: 'none' })]}
-        onMouseDown={
-          editor &&
-          getPreventDefaultHandler(toggleNodeType, editor, {
-            activeType: type,
-          })
-        }
+        onMouseDown={(e) => {
+          e.preventDefault();
+          toggleElementType(type);
+        }}
       >
         <span css={iconStyles}>Aa</span>
         {label}

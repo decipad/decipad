@@ -1,7 +1,13 @@
 import { Caret } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { ELEMENT_H2, ELEMENT_H3, ELEMENT_PARAGRAPH } from '@udecode/plate';
-import { FC, MouseEventHandler, useState } from 'react';
+import {
+  Dispatch,
+  FC,
+  MouseEventHandler,
+  SetStateAction,
+  useState,
+} from 'react';
 import { ToggleElementButton } from './ToggleElementButton/ToggleElementButton';
 
 const wrapperStyles = css({
@@ -64,6 +70,7 @@ const iconStyles = css({
 
 interface ElementTypeMenuProps {
   currentBlockType: string | null;
+  setActive: Dispatch<SetStateAction<boolean>>;
 }
 
 export const ElementTypeMenu = ({

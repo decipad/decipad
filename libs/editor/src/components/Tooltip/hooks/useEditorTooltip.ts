@@ -1,5 +1,18 @@
-import { getParent, isCollapsed, useStoreEditorState } from '@udecode/plate';
-import { RefObject, useEffect, useRef, useState } from 'react';
+import {
+  getParent,
+  isCollapsed,
+  toggleNodeType,
+  useStoreEditorState,
+} from '@udecode/plate';
+import {
+  Dispatch,
+  RefObject,
+  SetStateAction,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Editor } from 'slate';
 import { ReactEditor } from 'slate-react';
 import { isInCompatibleBlocks } from '../utils/isInCompatibleBlocks';
@@ -7,7 +20,9 @@ import { isInCompatibleBlocks } from '../utils/isInCompatibleBlocks';
 interface UseEditorTooltip {
   ref: RefObject<HTMLDivElement>;
   active: boolean;
+  setActive: Dispatch<SetStateAction<boolean>>;
   currentBlockType: null | string;
+  toggleElementType: (type: string) => void;
 }
 
 export const useEditorTooltip = (): UseEditorTooltip => {
@@ -64,9 +79,22 @@ export const useEditorTooltip = (): UseEditorTooltip => {
     };
   });
 
+  const toggleElementType = useCallback(
+    (type: string) => {
+      if (editor) {
+        toggleNodeType(editor, { activeType: type });
+        editor.selection = null;
+        setIsActive(false);
+      }
+    },
+    [editor]
+  );
+
   return {
     ref,
     active: isActive,
+    setActive: setIsActive,
     currentBlockType,
+    toggleElementType,
   };
 };
