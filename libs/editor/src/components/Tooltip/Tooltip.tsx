@@ -16,14 +16,14 @@ import { UnderlineIcon } from './icons/UnderlineIcon';
 import { wrapperStyles } from './styles/wrapper';
 
 export const Tooltip = (): ReturnType<FC> => {
-  const { active, ref } = useEditorTooltip();
+  const { active, ref, currentBlockType } = useEditorTooltip();
 
   if (!active) return null;
 
   return (
     <PortalBody>
       <div ref={ref} css={wrapperStyles}>
-        <ElementTypeMenu />
+        <ElementTypeMenu currentBlockType={currentBlockType} />
         <ToggleMarkButton type={MARK_BOLD} icon={<BoldIcon />} divider />
         <ToggleMarkButton type={MARK_ITALIC} icon={<ItalicIcon />} />
         <ToggleMarkButton type={MARK_UNDERLINE} icon={<UnderlineIcon />} />

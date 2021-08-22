@@ -1,4 +1,4 @@
-import { isCollapsed, useStoreEditorState } from '@udecode/plate';
+import { getParent, isCollapsed, useStoreEditorState } from '@udecode/plate';
 import { RefObject, useEffect, useRef, useState } from 'react';
 import { Editor } from 'slate';
 import { ReactEditor } from 'slate-react';
@@ -7,12 +7,14 @@ import { isInCompatibleBlocks } from '../utils/isInCompatibleBlocks';
 interface UseEditorTooltip {
   ref: RefObject<HTMLDivElement>;
   active: boolean;
+  currentBlockType: null | string;
 }
 
 export const useEditorTooltip = (): UseEditorTooltip => {
   const editor = useStoreEditorState();
   const ref = useRef<HTMLDivElement>(null);
   const [isActive, setIsActive] = useState(false);
+  const [currentBlockType, setCurrentBlockType] = useState<null | string>(null);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -28,6 +30,14 @@ export const useEditorTooltip = (): UseEditorTooltip => {
         Editor.string(editor, selection) !== '' &&
         isInCompatibleBlocks(editor)
       ) {
+        const parentEntry = getParent(editor, selection);
+
+        if (parentEntry) {
+          const [node] = parentEntry;
+
+          setCurrentBlockType(node.type);
+        }
+
         const domSelection = window.getSelection();
         const domRange = domSelection?.getRangeAt(0);
         const rect = domRange?.getBoundingClientRect();
@@ -57,5 +67,6 @@ export const useEditorTooltip = (): UseEditorTooltip => {
   return {
     ref,
     active: isActive,
+    currentBlockType,
   };
 };

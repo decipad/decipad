@@ -48,18 +48,22 @@ const iconStyles = css({
 interface ToggleElementButtonProps {
   type: string;
   label: string;
+  currentBlockType: string | null;
 }
 
 export const ToggleElementButton = ({
   type,
   label,
+  currentBlockType,
 }: ToggleElementButtonProps): ReturnType<FC> => {
   const editor = useStoreEditorState(useEventEditorId('focus'));
+
+  const active = currentBlockType === type;
 
   return (
     <li>
       <button
-        css={buttonStyles}
+        css={[buttonStyles, active && css({ display: 'none' })]}
         onMouseDown={
           editor &&
           getPreventDefaultHandler(toggleNodeType, editor, {

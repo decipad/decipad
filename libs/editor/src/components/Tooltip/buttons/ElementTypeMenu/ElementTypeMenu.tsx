@@ -62,7 +62,13 @@ const iconStyles = css({
   },
 });
 
-export const ElementTypeMenu = (): ReturnType<FC> => {
+interface ElementTypeMenuProps {
+  currentBlockType: string | null;
+}
+
+export const ElementTypeMenu = ({
+  currentBlockType,
+}: ElementTypeMenuProps): ReturnType<FC> => {
   const [isActive, setIsActive] = useState(false);
 
   const buttonOnClick: MouseEventHandler<HTMLButtonElement> = (e) => {
@@ -70,19 +76,44 @@ export const ElementTypeMenu = (): ReturnType<FC> => {
     setIsActive((prev) => !prev);
   };
 
+  const blockTypeToName = () => {
+    switch (currentBlockType) {
+      case ELEMENT_H2:
+        return 'Subtitle';
+      case ELEMENT_H3:
+        return 'Subheading';
+      case ELEMENT_PARAGRAPH:
+        return 'Paragraph';
+      default:
+        return 'Font size';
+    }
+  };
+
   return (
     <div css={wrapperStyles}>
       <button css={buttonStyles} onMouseDown={buttonOnClick}>
-        Font size{' '}
+        {blockTypeToName()}{' '}
         <span css={iconStyles}>
           <Caret type={isActive ? 'collapse' : 'expand'} />
         </span>
       </button>
       <ul css={[menuStyles, isActive && activeMenuStyles]}>
         <span css={menuLabelStyles}>Turn into</span>
-        <ToggleElementButton type={ELEMENT_H2} label="Subtitle" />
-        <ToggleElementButton type={ELEMENT_H3} label="Subheading" />
-        <ToggleElementButton type={ELEMENT_PARAGRAPH} label="Paragraph" />
+        <ToggleElementButton
+          currentBlockType={currentBlockType}
+          type={ELEMENT_H2}
+          label="Subtitle"
+        />
+        <ToggleElementButton
+          currentBlockType={currentBlockType}
+          type={ELEMENT_H3}
+          label="Subheading"
+        />
+        <ToggleElementButton
+          currentBlockType={currentBlockType}
+          type={ELEMENT_PARAGRAPH}
+          label="Paragraph"
+        />
       </ul>
     </div>
   );
