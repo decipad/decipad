@@ -36,7 +36,9 @@ export const useEditorTooltip = (): UseEditorTooltip => {
 
         if (el && rect) {
           el.style.opacity = '1';
-          el.style.top = `${rect.top + window.scrollY - el.offsetHeight}px`;
+          el.style.top = `${
+            rect.top + window.scrollY - el.offsetHeight - 10
+          }px`;
           el.style.left = `${
             rect.left + window.scrollX - el.offsetWidth / 2 + rect.width / 2
           }px`;

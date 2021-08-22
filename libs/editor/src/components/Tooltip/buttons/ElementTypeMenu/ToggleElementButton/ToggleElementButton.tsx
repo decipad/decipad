@@ -1,0 +1,75 @@
+import { css } from '@emotion/react';
+import {
+  getPreventDefaultHandler,
+  toggleNodeType,
+  useEventEditorId,
+  useStoreEditorState,
+} from '@udecode/plate';
+import { FC } from 'react';
+
+const buttonStyles = css({
+  display: 'flex',
+  width: '100%',
+  alignItems: 'center',
+  justifyContent: 'flex-start',
+  border: 'none',
+  backgroundColor: 'transparent',
+  padding: '6px',
+  borderRadius: '6px',
+  cursor: 'pointer',
+  gap: '12px',
+  color: '#111',
+  fontSize: '14px',
+  transition: 'background-color 0.2s ease-out',
+  '&:hover': {
+    backgroundColor: '#f0f0f2',
+    '> span': {
+      backgroundColor: 'white',
+    },
+  },
+  '&:active': {
+    color: '#111',
+  },
+});
+
+const iconStyles = css({
+  width: '28px',
+  height: '28px',
+  display: 'grid',
+  placeItems: 'center',
+  backgroundColor: 'transparent',
+  transition: 'background-color 0.2s ease-out',
+  background: '#f0f0f2',
+  borderRadius: '3px',
+  fontSize: '13px',
+  fontWeight: 'bold',
+});
+
+interface ToggleElementButtonProps {
+  type: string;
+  label: string;
+}
+
+export const ToggleElementButton = ({
+  type,
+  label,
+}: ToggleElementButtonProps): ReturnType<FC> => {
+  const editor = useStoreEditorState(useEventEditorId('focus'));
+
+  return (
+    <li>
+      <button
+        css={buttonStyles}
+        onMouseDown={
+          editor &&
+          getPreventDefaultHandler(toggleNodeType, editor, {
+            activeType: type,
+          })
+        }
+      >
+        <span css={iconStyles}>Aa</span>
+        {label}
+      </button>
+    </li>
+  );
+};

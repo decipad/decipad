@@ -8,7 +8,7 @@ export const wrapperStyles = css({
   height: '48px',
   display: 'flex',
   alignItems: 'center',
-  padding: '0 8px',
+  padding: '6px',
   position: 'absolute',
   left: '-9999px',
   top: '-9999px',
