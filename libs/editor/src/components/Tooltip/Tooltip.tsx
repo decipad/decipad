@@ -15,6 +15,29 @@ import { ItalicIcon } from './icons/ItalicIcon';
 import { UnderlineIcon } from './icons/UnderlineIcon';
 import { wrapperStyles } from './styles/wrapper';
 
+const marks = [
+  {
+    type: MARK_BOLD,
+    icon: <BoldIcon />,
+    divider: true,
+  },
+  {
+    type: MARK_ITALIC,
+    icon: <ItalicIcon />,
+    divider: false,
+  },
+  {
+    type: MARK_UNDERLINE,
+    icon: <UnderlineIcon />,
+    divider: false,
+  },
+  {
+    type: MARK_CODE,
+    icon: <InlineCodeIcon />,
+    divider: true,
+  },
+];
+
 export const Tooltip = (): ReturnType<FC> => {
   const { active, ref, currentBlockType, setActive } = useEditorTooltip();
 
@@ -27,10 +50,9 @@ export const Tooltip = (): ReturnType<FC> => {
           setActive={setActive}
           currentBlockType={currentBlockType}
         />
-        <ToggleMarkButton type={MARK_BOLD} icon={<BoldIcon />} divider />
-        <ToggleMarkButton type={MARK_ITALIC} icon={<ItalicIcon />} />
-        <ToggleMarkButton type={MARK_UNDERLINE} icon={<UnderlineIcon />} />
-        <ToggleMarkButton type={MARK_CODE} icon={<InlineCodeIcon />} divider />
+        {marks.map((m) => (
+          <ToggleMarkButton key={m.type} {...m} />
+        ))}
       </div>
     </PortalBody>
   );
