@@ -12,16 +12,16 @@ export const InlineCodeIcon = (): ReturnType<FC> => {
       <path
         d="M10.6667 12L14.6667 8L10.6667 4"
         stroke="#121214"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
       <path
         d="M5.33333 4L1.33333 8L5.33333 12"
         stroke="#121214"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   );
