@@ -39,17 +39,14 @@ const marks = [
 ];
 
 export const Tooltip = (): ReturnType<FC> => {
-  const { active, ref, currentBlockType, setActive } = useEditorTooltip();
+  const { active, ref, currentBlockType } = useEditorTooltip();
 
   if (!active) return null;
 
   return (
     <PortalBody>
       <div ref={ref} css={wrapperStyles}>
-        <ElementTypeMenu
-          setActive={setActive}
-          currentBlockType={currentBlockType}
-        />
+        <ElementTypeMenu currentBlockType={currentBlockType} />
         {marks.map((m) => (
           <ToggleMarkButton key={m.type} {...m} />
         ))}
