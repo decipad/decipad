@@ -1,12 +1,15 @@
 import { createContext } from 'react';
 
+interface AuthenticateOptions {
+  authUrl: string;
+  padId: string;
+  blockId: string;
+  provider: string;
+  externalId: string;
+}
+
 export type ExternalAuthenticationContextValue = {
-  authenticate?: (
-    padId: string,
-    blockId: string,
-    provider: string,
-    externalId: string
-  ) => void;
+  authenticate?: (options: AuthenticateOptions) => void;
 };
 
 export const ExternalAuthenticationContext =

@@ -55,6 +55,7 @@ export const ImportDataElement: PlatePluginComponent = (props) => {
     'data-external-id': externalId,
     'data-external-data-source-id': externalDataSourceId,
     'data-error': error,
+    'data-auth-url': authUrl,
   } = element;
 
   const blockResults = blocksResults && blocksResults[blockId];
@@ -140,22 +141,28 @@ export const ImportDataElement: PlatePluginComponent = (props) => {
           value={varName}
         />
       </div>
+      <div>external data source id = {externalDataSourceId}</div>
       {needsAuthentication && (
         <div>
           <button
             onClick={(ev) => {
               ev.preventDefault();
               // escape synchronicity because of error handling
-              if (authenticate) {
-                authenticate(getDefined(padId), blockId, provider, externalId);
+              if (authenticate && authUrl) {
+                authenticate({
+                  authUrl,
+                  padId: getDefined(padId),
+                  blockId,
+                  provider,
+                  externalId,
+                });
               }
             }}
           >
-            Authenticate
+            Authenticate!
           </button>
         </div>
       )}
-      <div>external data source id = {externalDataSourceId}</div>
       {blockId && <Result blockId={blockId} />}
     </div>
   );

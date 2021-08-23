@@ -11,13 +11,16 @@ interface ExternalDataPluginOptions {
   editor?: TEditor;
 }
 
+interface AuthenticateOptions {
+  authUrl: string;
+  padId: string;
+  blockId: string;
+  provider: string;
+  externalId: string;
+}
+
 interface UseExternalDataPluginReturn {
-  authenticate: (
-    padId: string,
-    blockId: string,
-    provider: string,
-    externalId: string
-  ) => void;
+  authenticate: (options: AuthenticateOptions) => void;
 }
 
 interface OneExternalDataImport {
@@ -28,6 +31,7 @@ interface OneExternalDataImport {
   authenticating: boolean;
   authenticated: boolean;
   error?: string;
+  externalDataSourceId?: string;
 }
 
 type ExternalDataState = OneExternalDataImport[];
@@ -43,14 +47,14 @@ export const useExternalDataPlugin = ({
     (async () => {
       for (const externalDataSource of externalDataState) {
         if (
-          !externalDataSource.authenticated &&
+          !externalDataSource.externalDataSourceId &&
           !externalDataSource.authenticating
         ) {
           externalDataSource.authenticating = true;
           setExternalDataState(externalDataState);
           const { blockId, provider, externalId } = externalDataSource;
           try {
-            const { externalDataSourceId, dataUrl } =
+            const { externalDataSourceId, dataUrl, authUrl } =
               // eslint-disable-next-line no-await-in-loop
               await externalData.createExternalDataSource(
                 `${provider}:${blockId}`,
@@ -59,10 +63,13 @@ export const useExternalDataPlugin = ({
               );
 
             saveToDocState(editor, blockId, {
+              'data-error': '', // remove the error if there was one
+              'data-auth-url': authUrl,
               'data-external-data-source-id': externalDataSourceId,
               'data-href': dataUrl,
             } as Partial<Node>);
 
+            externalDataSource.authenticating = false;
             setExternalDataState(externalDataState);
           } catch (err) {
             saveToDocState(editor, blockId, {
@@ -77,12 +84,7 @@ export const useExternalDataPlugin = ({
   }, [editor, externalDataState]);
 
   const authenticate = useCallback(
-    (
-      padId: string,
-      blockId: string,
-      provider: string,
-      externalId: string
-    ): void => {
+    ({ padId, blockId, provider, externalId }: AuthenticateOptions): void => {
       setExternalDataState([
         ...externalDataState,
         {
