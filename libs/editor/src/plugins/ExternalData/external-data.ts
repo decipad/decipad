@@ -2,6 +2,7 @@ import { ApolloClient, InMemoryCache } from '@apollo/client';
 import { CREATE_EXTERNAL_DATA_SOURCE } from '@decipad/queries';
 
 interface CreateExternalDataSourceResult {
+  externalDataSourceId: string;
   dataUrl: string;
   authUrl: string;
 }
@@ -21,8 +22,8 @@ export async function createExternalDataSource(
     },
   });
 
-  const { dataUrl, authUrl } = data.createExternalDataSource;
-  return { dataUrl, authUrl };
+  const { dataUrl, authUrl, id } = data.createExternalDataSource;
+  return { dataUrl, authUrl, externalDataSourceId: id };
 }
 
 function getClient() {

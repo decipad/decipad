@@ -50,14 +50,16 @@ export const useExternalDataPlugin = ({
           setExternalDataState(externalDataState);
           const { blockId, provider, externalId } = externalDataSource;
           try {
-            // eslint-disable-next-line no-await-in-loop
-            const { dataUrl } = await externalData.createExternalDataSource(
-              `${provider}:${blockId}`,
-              provider,
-              externalId
-            );
+            const { externalDataSourceId, dataUrl } =
+              // eslint-disable-next-line no-await-in-loop
+              await externalData.createExternalDataSource(
+                `${provider}:${blockId}`,
+                provider,
+                externalId
+              );
 
             saveToDocState(editor, blockId, {
+              'data-external-data-source-id': externalDataSourceId,
               'data-href': dataUrl,
             } as Partial<Node>);
 

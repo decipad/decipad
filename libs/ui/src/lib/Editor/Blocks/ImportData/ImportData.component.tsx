@@ -28,7 +28,6 @@ const styles = css({
   border: '1px solid #F0F0F2',
   lineHeight: '2.5',
   margin: '16px 0',
-  fontFamily: 'monospace',
   boxShadow: '0px 2px 24px -4px rgba(36, 36, 41, 0.06)',
 });
 
@@ -43,11 +42,11 @@ const providers = ['internal', 'googlesheets', 'other'];
 
 export const ImportDataElement: PlatePluginComponent = (props) => {
   const blocks = useContext<ProgramBlocksContextValue>(ProgramBlocksContext);
-  const { blockResults } = useResults();
+  const { blockResults: blocksResults } = useResults();
   const { authenticate } = useContext(ExternalAuthenticationContext);
   const { padid: padId } = useRouteParams() as { padid?: string };
 
-  const { attributes, element } = props as ImportDataElementProps;
+  const { attributes, element, children } = props as ImportDataElementProps;
   const { id: blockId } = element;
   const {
     'data-contenttype': contentType,
@@ -58,9 +57,9 @@ export const ImportDataElement: PlatePluginComponent = (props) => {
     'data-error': error,
   } = element;
 
-  const { results } = blockResults[blockId];
-  const firstResultError = results.find(
-    (r) => !r.value && !!error.valueType.errorCause
+  const blockResults = blocksResults && blocksResults[blockId];
+  const firstResultError = blockResults?.results?.find(
+    (r) => !r.value && r?.valueType?.errorCause
   )?.valueType?.errorCause;
   const needsAuthentication =
     padId &&
@@ -69,8 +68,12 @@ export const ImportDataElement: PlatePluginComponent = (props) => {
     (!externalDataSourceId ||
       (firstResultError && firstResultError.message.match(/needs auth/i)));
 
+  // IMPORTANT NOTE: do not remove the children elements from rendering.
+  // Even though they're one element with an empty text property, their absence triggers
+  // an uncaught exception in slate-react.
   return (
     <div {...attributes} contentEditable={false} css={styles}>
+      {children}
       <ImportDataIconElement contentType={contentType} />
       {error && <span css={errorStyles}>{error}</span>}
       <div>
@@ -142,6 +145,7 @@ export const ImportDataElement: PlatePluginComponent = (props) => {
           <button
             onClick={(ev) => {
               ev.preventDefault();
+              // escape synchronicity because of error handling
               if (authenticate) {
                 authenticate(getDefined(padId), blockId, provider, externalId);
               }
@@ -151,6 +155,7 @@ export const ImportDataElement: PlatePluginComponent = (props) => {
           </button>
         </div>
       )}
+      <div>external data source id = {externalDataSourceId}</div>
       {blockId && <Result blockId={blockId} />}
     </div>
   );
