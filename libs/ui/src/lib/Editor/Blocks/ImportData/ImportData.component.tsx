@@ -30,34 +30,86 @@ const styles = css({
 
 export const ELEMENT_IMPORT_DATA = 'import-data';
 
+const providers = ['internal', 'googlespreadsheets', 'other'];
+
 export const ImportDataElement: PlatePluginComponent = (props) => {
   const blocks = useContext<ProgramBlocksContextValue>(ProgramBlocksContext);
 
   const { attributes, element } = props as ImportDataElementProps;
   const { id: blockId } = element;
   const {
-    'data-href': href,
     'data-contenttype': contentType,
     'data-varname': varName,
+    'data-provider': provider,
+    'data-external-id': externalId,
   } = element;
   return (
     <div {...attributes} contentEditable={false} css={styles}>
       <ImportDataIconElement contentType={contentType} />
-      <label htmlFor={`${blockId}:varname`}>var name = </label>
-      <input
-        id={`${blockId}:varname`}
-        type="text"
-        onChange={(event) => {
-          if (blocks && blocks.setBlockVarName) {
-            blocks?.setBlockVarName(blockId, event.target.value);
-          }
-        }}
-        value={varName}
-      />
-      <pre {...attributes}>
-        Import data ( varName="{varName}" contentType="{contentType}" href="
-        {href && href.substring(0, 10)}...")
-      </pre>
+      <div>
+        <label htmlFor={`${blockId}:provider`}>provider = </label>
+        <select
+          id={`${blockId}:provider`}
+          value={provider}
+          onChange={(event) => {
+            const changeTo = event.target.value;
+            if (
+              blockId &&
+              blocks &&
+              blocks.setBlockProvider &&
+              changeTo !== provider
+            ) {
+              blocks?.setBlockProvider(blockId, changeTo);
+            }
+          }}
+        >
+          {providers.map((p) => (
+            <option key={p} value={p}>
+              {p}
+            </option>
+          ))}
+        </select>
+      </div>
+      {provider && provider !== 'internal' && (
+        <div>
+          <label htmlFor={`${blockId}:externalId`}>externalId = </label>
+          <input
+            id={`${blockId}:externalId`}
+            type="text"
+            value={externalId}
+            onChange={(event) => {
+              const changeTo = event.target.value;
+              if (
+                blockId &&
+                blocks &&
+                blocks.setBlockExternalId &&
+                changeTo !== externalId
+              ) {
+                blocks?.setBlockExternalId(blockId, changeTo);
+              }
+            }}
+          ></input>
+        </div>
+      )}
+      <div>
+        <label htmlFor={`${blockId}:varname`}>var name = </label>
+        <input
+          id={`${blockId}:varname`}
+          type="text"
+          onChange={(event) => {
+            const changeTo = event.target.value;
+            if (
+              blockId &&
+              blocks &&
+              blocks.setBlockVarName &&
+              changeTo !== varName
+            ) {
+              blocks?.setBlockVarName(blockId, changeTo);
+            }
+          }}
+          value={varName}
+        />
+      </div>
       {blockId && <Result blockId={blockId} />}
     </div>
   );
