@@ -1,10 +1,11 @@
+import { FC, useMemo, useState } from 'react';
 import {
   ProgramBlocksContextProvider,
   ResultsContextProvider,
+  ExternalAuthenticationContextProvider,
 } from '@decipad/ui';
 import { Plate, useStoreEditorRef } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { FC, useMemo, useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { DropFile } from './components/DropFile';
@@ -23,6 +24,7 @@ import {
 import { useUploadDataPlugin } from './plugins/UploadData/useUploadDataPlugin';
 import { UploadDialogue } from './plugins/UploadData/components/UploadDialogue';
 import { useImportDataPlugin } from './plugins/ImportData/useImportDataPlugin';
+import { useExternalDataPlugin } from './plugins/ExternalData/useExternalDataPlugin';
 
 export { AnonymousDocSyncProvider, DocSyncProvider } from './contexts/DocSync';
 
@@ -51,6 +53,7 @@ const SlateEditor = ({ padId, autoFocus }: EditorProps) => {
     clearAll: clearAllUploads,
   } = useUploadDataPlugin({ editor });
   const importDataPlugin = useImportDataPlugin();
+  const { authenticate } = useExternalDataPlugin({ editor });
 
   const editorPlugins = useMemo(
     () => [
@@ -75,22 +78,24 @@ const SlateEditor = ({ padId, autoFocus }: EditorProps) => {
   return (
     <ResultsContextProvider value={results}>
       <ProgramBlocksContextProvider value={programBlocks}>
-        <DropFile editor={editor} startUpload={startUpload} padId={padId}>
-          <Plate
-            id={editorId}
-            plugins={editorPlugins}
-            options={options}
-            components={components}
-            editableProps={{ autoFocus }}
-          >
-            <FormattingToolbar />
-            <SlashCommandsSelect {...getSlashCommandsProps()} />
-            <UploadDialogue
-              uploadState={uploadState}
-              clearAll={clearAllUploads}
-            />
-          </Plate>
-        </DropFile>
+        <ExternalAuthenticationContextProvider value={{ authenticate }}>
+          <DropFile editor={editor} startUpload={startUpload} padId={padId}>
+            <Plate
+              id={editorId}
+              plugins={editorPlugins}
+              options={options}
+              components={components}
+              editableProps={{ autoFocus }}
+            >
+              <FormattingToolbar />
+              <SlashCommandsSelect {...getSlashCommandsProps()} />
+              <UploadDialogue
+                uploadState={uploadState}
+                clearAll={clearAllUploads}
+              />
+            </Plate>
+          </DropFile>
+        </ExternalAuthenticationContextProvider>
       </ProgramBlocksContextProvider>
     </ResultsContextProvider>
   );

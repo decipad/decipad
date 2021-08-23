@@ -1,12 +1,16 @@
 import { useContext } from 'react';
 import { css } from '@emotion/react';
+import { useParams as useRouteParams } from 'react-router-dom';
 import { SPRenderElementProps, PlatePluginComponent } from '@udecode/plate';
+import { getDefined } from '@decipad/utils';
 import { Result } from '../Result/Result.component';
 import { ImportDataIconElement } from './ImportDataIcon.component';
+import { useResults } from '../../../Contexts/Results';
 
 import {
   ProgramBlocksContext,
   ProgramBlocksContextValue,
+  ExternalAuthenticationContext,
 } from '../../../Contexts';
 
 interface ExtendedElementProps {
@@ -28,12 +32,20 @@ const styles = css({
   boxShadow: '0px 2px 24px -4px rgba(36, 36, 41, 0.06)',
 });
 
+const errorStyles = css({
+  color: '#f55',
+  fontWeight: 'bold',
+});
+
 export const ELEMENT_IMPORT_DATA = 'import-data';
 
-const providers = ['internal', 'googlespreadsheets', 'other'];
+const providers = ['internal', 'googlesheets', 'other'];
 
 export const ImportDataElement: PlatePluginComponent = (props) => {
   const blocks = useContext<ProgramBlocksContextValue>(ProgramBlocksContext);
+  const { blockResults } = useResults();
+  const { authenticate } = useContext(ExternalAuthenticationContext);
+  const { padid: padId } = useRouteParams() as { padid?: string };
 
   const { attributes, element } = props as ImportDataElementProps;
   const { id: blockId } = element;
@@ -42,10 +54,25 @@ export const ImportDataElement: PlatePluginComponent = (props) => {
     'data-varname': varName,
     'data-provider': provider,
     'data-external-id': externalId,
+    'data-external-data-source-id': externalDataSourceId,
+    'data-error': error,
   } = element;
+
+  const { results } = blockResults[blockId];
+  const firstResultError = results.find(
+    (r) => !r.value && !!error.valueType.errorCause
+  )?.valueType?.errorCause;
+  const needsAuthentication =
+    padId &&
+    provider &&
+    provider !== 'internal' &&
+    (!externalDataSourceId ||
+      (firstResultError && firstResultError.message.match(/needs auth/i)));
+
   return (
     <div {...attributes} contentEditable={false} css={styles}>
       <ImportDataIconElement contentType={contentType} />
+      {error && <span css={errorStyles}>{error}</span>}
       <div>
         <label htmlFor={`${blockId}:provider`}>provider = </label>
         <select
@@ -110,6 +137,20 @@ export const ImportDataElement: PlatePluginComponent = (props) => {
           value={varName}
         />
       </div>
+      {needsAuthentication && (
+        <div>
+          <button
+            onClick={(ev) => {
+              ev.preventDefault();
+              if (authenticate) {
+                authenticate(getDefined(padId), blockId, provider, externalId);
+              }
+            }}
+          >
+            Authenticate
+          </button>
+        </div>
+      )}
       {blockId && <Result blockId={blockId} />}
     </div>
   );
