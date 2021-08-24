@@ -1,4 +1,4 @@
-import { Caret } from '@decipad/ui';
+import { Icons } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { ELEMENT_H2, ELEMENT_H3, ELEMENT_PARAGRAPH } from '@udecode/plate';
 import { FC, MouseEventHandler, useState } from 'react';
@@ -94,7 +94,7 @@ export const ElementTypeMenu = ({
       <button css={buttonStyles} onMouseDown={buttonOnClick}>
         {blockTypeToName()}{' '}
         <span css={iconStyles}>
-          <Caret type={isActive ? 'collapse' : 'expand'} />
+          <Icons.Caret type={isActive ? 'collapse' : 'expand'} />
         </span>
       </button>
       <ul css={[menuStyles, isActive && activeMenuStyles]}>
