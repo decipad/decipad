@@ -22,6 +22,7 @@ export const useEditorTooltip = (): UseEditorTooltip => {
   const [isActive, setIsActive] = useState(false);
   const [currentBlockType, setCurrentBlockType] = useState<null | string>(null);
 
+  // As long as we only ever `setIsActive(true)` we don't cause infinite update loops
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     const el = ref.current;
