@@ -22,15 +22,14 @@ const buttonStyles = css({
   '&:hover': {
     backgroundColor: '#f0f0f2',
   },
-  '> svg > path': {
-    stroke: 'rgba(0,0,0,0.7)',
+  '> div > svg > path': {
     transition: 'stroke 0.2s ease-out',
   },
 });
 
 const activeButtonStyles = css({
-  '> svg > path': {
-    stroke: '#111',
+  '> div > svg > path': {
+    stroke: 'rgb(18, 18, 20)',
     strokeWidth: '2',
   },
 });

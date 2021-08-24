@@ -1,3 +1,5 @@
+import { Icons } from '@decipad/ui';
+import { css } from '@emotion/react';
 import {
   MARK_BOLD,
   MARK_CODE,
@@ -9,31 +11,48 @@ import { FC } from 'react';
 import { ElementTypeMenu } from './buttons/ElementTypeMenu/ElementTypeMenu';
 import { ToggleMarkButton } from './buttons/ToggleMarkButton/ToggleMarkButton';
 import { useEditorTooltip } from './hooks/useEditorTooltip';
-import { BoldIcon } from './icons/BoldIcon';
-import { InlineCodeIcon } from './icons/InlineCodeIcon';
-import { ItalicIcon } from './icons/ItalicIcon';
-import { UnderlineIcon } from './icons/UnderlineIcon';
 import { wrapperStyles } from './styles/wrapper';
+
+const iconWrapper = css({
+  width: '16px',
+  height: '16px',
+});
 
 const marks = [
   {
     type: MARK_BOLD,
-    icon: <BoldIcon />,
+    icon: (
+      <div css={iconWrapper}>
+        <Icons.Bold />
+      </div>
+    ),
     divider: true,
   },
   {
     type: MARK_ITALIC,
-    icon: <ItalicIcon />,
+    icon: (
+      <div css={iconWrapper}>
+        <Icons.Italic />
+      </div>
+    ),
     divider: false,
   },
   {
     type: MARK_UNDERLINE,
-    icon: <UnderlineIcon />,
+    icon: (
+      <div css={iconWrapper}>
+        <Icons.Underline />
+      </div>
+    ),
     divider: false,
   },
   {
     type: MARK_CODE,
-    icon: <InlineCodeIcon />,
+    icon: (
+      <div css={iconWrapper}>
+        <Icons.Code />
+      </div>
+    ),
     divider: true,
   },
 ];

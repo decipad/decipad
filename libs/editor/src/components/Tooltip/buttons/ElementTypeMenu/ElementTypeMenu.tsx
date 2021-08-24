@@ -19,6 +19,9 @@ const buttonStyles = css({
   fontSize: '14px',
   transition: 'background-color 0.2s ease-out',
   color: '#111',
+  display: 'flex',
+  alignItems: 'center',
+  gap: '6px',
   '&:hover': {
     backgroundColor: '#f0f0f2',
   },
@@ -54,8 +57,8 @@ const activeMenuStyles = css({
 const iconStyles = css({
   width: '12px',
   height: '12px',
-  display: 'inline-block',
-  marginLeft: '6px',
+  display: 'flex',
+  alignItems: 'center',
   '> svg > path': {
     stroke: '#111',
     strokeWidth: '1',
