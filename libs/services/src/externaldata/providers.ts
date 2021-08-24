@@ -27,13 +27,14 @@ const providers: Record<string, () => Provider> = {
     const config = thirdParty();
     return {
       id: 'googlesheets',
-      authorizationUrl:
-        'https://accounts.google.com/o/oauth2/auth?response_type=code',
+      authorizationUrl: 'https://accounts.google.com/o/oauth2/auth',
       accessTokenUrl: 'https://accounts.google.com/o/oauth2/token',
       clientId: config.google.sheets.clientId,
       clientSecret: config.google.sheets.clientSecret,
       scope: 'https://www.googleapis.com/auth/drive.metadata.readonly',
-      authorizationParams: {},
+      authorizationParams: {
+        response_type: 'code',
+      },
       headers: {},
     };
   },

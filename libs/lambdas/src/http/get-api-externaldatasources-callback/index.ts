@@ -5,11 +5,12 @@ import {
 import { OAuth2 } from 'oauth';
 import { HttpResponse } from '@architect/functions';
 import { nanoid } from 'nanoid';
+import { parse as decodeCookie } from 'simple-cookie';
 import tables from '@decipad/services/tables';
 import { authenticate } from '@decipad/services/authentication';
 import { isAuthorized } from '@decipad/services/authorization';
 import { provider as externalDataProvider } from '@decipad/services/externaldata';
-import { thirdParty as thirdPartyConfig } from '@decipad/config';
+import { thirdParty as thirdPartyConfig, app } from '@decipad/config';
 import handle from '../handle';
 import getDefined from '../../common/get-defined';
 import timestamp from '../../common/timestamp';
@@ -24,7 +25,9 @@ export const handler = handle(
       };
     }
 
-    const { id } = event.pathParameters || {};
+    console.log('cookies:', event.cookies);
+    const cookies = event.cookies?.map((c) => decodeCookie(c));
+    const id = cookies?.find((c) => c.name === 'externaldatasourceid')?.value;
     const { code } =
       event.queryStringParameters as APIGatewayProxyEventQueryStringParameters;
     if (!id || !code) {
@@ -73,19 +76,23 @@ export const handler = handle(
       provider.headers || {}
     );
 
+    const config = app();
     return new Promise((resolve, reject) => {
       oauth2Client.getOAuthAccessToken(
         code,
         {
-          grant_type: 'client_credentials',
+          grant_type: 'authorization_code',
+          scope: provider.scope,
+          redirect_uri: `${config.urlBase}${config.apiPathBase}/externaldatasources/callback`,
         },
         async (err, accessToken, refreshToken, results) => {
           if (err) {
             reject(err);
-          } else if (!accessToken || !refreshToken) {
+          } else if (!accessToken) {
+            console.log('results:', results);
             resolve({
               statusCode: 401,
-              body: 'authentication with third-party failed: no access token and / or refresh token',
+              body: 'authentication with third-party failed: no access token',
             });
           } else {
             const keyRecord: Parameters<
@@ -104,9 +111,16 @@ export const handler = handle(
             };
             await data.externaldatasourcekeys.create(keyRecord);
 
+            const redirectUri = cookies?.find(
+              (c) => c.name === 'redirect_uri'
+            )?.value;
+
+            // redirect user back to where they were
             resolve({
-              statusCode: 201,
-              body: 'ok',
+              statusCode: 302,
+              headers: {
+                Location: decodeURIComponent(redirectUri || '/'),
+              },
             });
           }
         }

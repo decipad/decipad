@@ -142,19 +142,20 @@ export const ImportDataElement: PlatePluginComponent = (props) => {
         />
       </div>
       <div>external data source id = {externalDataSourceId}</div>
-      {needsAuthentication && (
+      {needsAuthentication && externalId && (
         <div>
           <button
             onClick={(ev) => {
               ev.preventDefault();
               // escape synchronicity because of error handling
-              if (authenticate && authUrl) {
+              if (authenticate) {
                 authenticate({
                   authUrl,
                   padId: getDefined(padId),
                   blockId,
                   provider,
                   externalId,
+                  externalDataSourceId,
                 });
               }
             }}

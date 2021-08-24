@@ -6,6 +6,7 @@ interface AuthenticateOptions {
   blockId: string;
   provider: string;
   externalId: string;
+  externalDataSourceId?: string;
 }
 
 export type ExternalAuthenticationContextValue = {
