@@ -3,6 +3,10 @@ import { nanoid } from 'nanoid';
 import getPort from 'get-port';
 import getBody from 'raw-body';
 import qs from 'qs';
+import {
+  parse as decodeCookie,
+  stringify as encodeCookie,
+} from 'simple-cookie';
 import { ExternalDataSource } from '@decipad/backendtypes';
 import test from './sandbox';
 import getDefined from './utils/get-defined';
@@ -114,6 +118,10 @@ test('external data source', (ctx) => {
     expect(redirectTo).toMatch(
       /^http:\/\/localhost:[0-9]+\/testdatasource\/authorization\?.*$/
     );
+    const cookies = response.headers
+      .get('set-cookie')
+      ?.split(',')
+      .map((c) => decodeCookie(c));
 
     // handle third-party auth request
     thirdPartyServerHandler = (req, res) => {
@@ -126,7 +134,7 @@ test('external data source', (ctx) => {
       expect(params.get('scope')).toBe('testdatasourcescope');
       expect(params.get('client_id')).toBe('testdatasourceclientid');
       expect(params.get('redirect_uri')).toMatch(
-        /^http:\/\/localhost:[0-9]+\/api\/externaldatasources\/.+\/callback/
+        /^http:\/\/localhost:[0-9]+\/api\/externaldatasources\/callback/
       );
       saveTokenUrl = params.get('redirect_uri');
 
@@ -139,44 +147,60 @@ test('external data source', (ctx) => {
     expect(authResponse.ok).toBe(true);
     const url = getDefined(saveTokenUrl, 'no save token url');
     authCode = nanoid();
-    const saveToken = new URL(`${url}?code=${encodeURIComponent(authCode)}`);
+    const saveToken = new URL(
+      `${url}?code=${encodeURIComponent(authCode)}&externaldatasourceid=${
+        getDefined(externalDataSource).id
+      }`
+    );
 
     // handle third-party token fetch request
     thirdPartyServerHandler = (req, res) => {
-      expect(req.method).toBe('POST');
-      const reqUrl = new URL(
-        getDefined(req.url),
-        `http://localhost:${getDefined(thirdPartyServerPort)}`
-      );
-      expect(reqUrl.pathname).toBe('/testdatasource/token');
-      expect(req.headers['content-type']).toMatch(
-        /application\/x-www-form-urlencoded/
-      );
+      try {
+        expect(req.method).toBe('POST');
+        const reqUrl = new URL(
+          getDefined(req.url),
+          `http://localhost:${getDefined(thirdPartyServerPort)}`
+        );
+        expect(reqUrl.pathname).toBe('/testdatasource/token');
+        expect(req.headers['content-type']).toMatch(
+          /application\/x-www-form-urlencoded/
+        );
 
-      // gather body
-      getBody(req, { encoding: 'utf-8' }, (err, body) => {
-        if (err) {
-          res.statusCode = 500;
-          // eslint-disable-next-line no-console
-          console.error(err);
-          res.end(err.message);
-          return;
-        }
+        // gather body
+        getBody(req, { encoding: 'utf-8' }, (err, body) => {
+          if (err) {
+            res.statusCode = 500;
+            // eslint-disable-next-line no-console
+            console.error(err);
+            res.end(err.message);
+            return;
+          }
 
-        const reqBody = qs.parse(body);
-        expect(reqBody.grant_type).toBe('client_credentials');
-        expect(reqBody.client_id).toBe('testdatasourceclientid');
-        expect(reqBody.client_secret).toBe('testdatasourceclientsecret');
-        expect(reqBody.code).toBe(authCode);
+          try {
+            const reqBody = qs.parse(body);
+            expect(reqBody.grant_type).toBe('authorization_code');
+            expect(reqBody.client_id).toBe('testdatasourceclientid');
+            expect(reqBody.client_secret).toBe('testdatasourceclientsecret');
+            expect(reqBody.code).toBe(authCode);
 
-        const tokenResponse = {
-          access_token: 'testdatasourcefakeaccesstoken',
-          refresh_token: 'testdatasourcefakerefreshtoken',
-          expires_in: 42, // seconds
-        };
-        res.setHeader('Content-Type', 'application/json');
-        res.end(JSON.stringify(tokenResponse));
-      });
+            const tokenResponse = {
+              access_token: 'testdatasourcefakeaccesstoken',
+              refresh_token: 'testdatasourcefakerefreshtoken',
+              expires_in: 42, // seconds
+            };
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify(tokenResponse));
+          } catch (error) {
+            console.error(error);
+            res.statusCode = 500;
+            res.end(error.message);
+          }
+        });
+      } catch (err) {
+        console.error(err);
+        res.statusCode = 500;
+        res.end(err.message);
+      }
     };
 
     // continue simulating client-side redirect
@@ -187,6 +211,7 @@ test('external data source', (ctx) => {
         'x-use-third-party-test-server': `http://localhost:${getDefined(
           thirdPartyServerPort
         )}`,
+        cookie: cookies?.map((cookie) => encodeCookie(cookie)).join(', ') || '',
       },
     });
     expect(saveTokenResponse.ok).toBe(true);

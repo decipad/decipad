@@ -25,7 +25,6 @@ export const handler = handle(
       };
     }
 
-    console.log('cookies:', event.cookies);
     const cookies = event.cookies?.map((c) => decodeCookie(c));
     const id = cookies?.find((c) => c.name === 'externaldatasourceid')?.value;
     const { code } =
@@ -89,7 +88,6 @@ export const handler = handle(
           if (err) {
             reject(err);
           } else if (!accessToken) {
-            console.log('results:', results);
             resolve({
               statusCode: 401,
               body: 'authentication with third-party failed: no access token',
