@@ -8,7 +8,8 @@ export * from './atoms/Editor';
 
 export * from './templates';
 
-export { Caret } from './icons';
+// TODO temporary while some visual components are not in `ui`
+export * as icons from './icons';
 
 // TODO temporary while template unfinished
 export { EmptyWorkspaceCta } from './organisms';
