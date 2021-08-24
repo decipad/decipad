@@ -65,6 +65,7 @@ export const useExternalDataPlugin = ({
                 externalId
               );
 
+            externalDataSource.authUrl = authUrl;
             externalDataSource.externalDataSourceId = externalDataSourceId;
 
             saveToDocState(editor, blockId, {
@@ -104,35 +105,30 @@ export const useExternalDataPlugin = ({
   }, [editor, externalDataState, location.pathname]);
 
   const authenticate = useCallback(
-    ({
-      blockId,
-      provider,
-      externalId,
-      externalDataSourceId,
-      authUrl,
-    }: AuthenticateOptions): void => {
-      if (blockId && provider && externalId) {
-        const block = externalDataState.find((b) => b.blockId === blockId);
-        if (block) {
-          // force re-authenticating
-          block.authenticating = false;
-          setExternalDataState([...externalDataState]);
-        } else {
-          // we're not processing this block, so let's add it to the state.
-          setExternalDataState([
-            ...externalDataState,
-            {
-              blockId,
-              provider,
-              externalId,
-              externalDataSourceId,
-              authenticating: false,
-              creatingExternalDataSource: false,
-              authenticated: false,
-              authUrl,
-            },
-          ]);
-        }
+    (authOptions: AuthenticateOptions): void => {
+      const block = externalDataState.find(
+        (b) => b.blockId === authOptions.blockId
+      );
+      if (block) {
+        // force re-authenticating
+        Object.assign(block, {
+          ...authOptions,
+          authenticated: false,
+          authenticating: false,
+          creatingExternalDataSource: false,
+        });
+        setExternalDataState([...externalDataState]);
+      } else {
+        // we're not processing this block, so let's add it to the state.
+        setExternalDataState([
+          ...externalDataState,
+          {
+            ...authOptions,
+            authenticating: false,
+            creatingExternalDataSource: false,
+            authenticated: false,
+          },
+        ]);
       }
     },
     [externalDataState, setExternalDataState]

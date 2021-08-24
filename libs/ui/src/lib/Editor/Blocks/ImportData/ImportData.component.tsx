@@ -62,6 +62,7 @@ export const ImportDataElement: PlatePluginComponent = (props) => {
   const firstResultError = blockResults?.results?.find(
     (r) => !r.value && r?.valueType?.errorCause
   )?.valueType?.errorCause;
+  const externalIdEditable = !externalDataSourceId;
   const needsAuthentication =
     padId &&
     provider &&
@@ -101,27 +102,6 @@ export const ImportDataElement: PlatePluginComponent = (props) => {
           ))}
         </select>
       </div>
-      {provider && provider !== 'internal' && (
-        <div>
-          <label htmlFor={`${blockId}:externalId`}>externalId = </label>
-          <input
-            id={`${blockId}:externalId`}
-            type="text"
-            value={externalId}
-            onChange={(event) => {
-              const changeTo = event.target.value;
-              if (
-                blockId &&
-                blocks &&
-                blocks.setBlockExternalId &&
-                changeTo !== externalId
-              ) {
-                blocks?.setBlockExternalId(blockId, changeTo);
-              }
-            }}
-          ></input>
-        </div>
-      )}
       <div>
         <label htmlFor={`${blockId}:varname`}>var name = </label>
         <input
@@ -141,6 +121,31 @@ export const ImportDataElement: PlatePluginComponent = (props) => {
           value={varName}
         />
       </div>
+      {provider && provider !== 'internal' && (
+        <div>
+          <label htmlFor={`${blockId}:externalId`}>externalId = </label>
+          {externalIdEditable ? (
+            <input
+              id={`${blockId}:externalId`}
+              type="text"
+              value={externalId}
+              onChange={(event) => {
+                const changeTo = event.target.value;
+                if (
+                  blockId &&
+                  blocks &&
+                  blocks.setBlockExternalId &&
+                  changeTo !== externalId
+                ) {
+                  blocks?.setBlockExternalId(blockId, changeTo);
+                }
+              }}
+            ></input>
+          ) : (
+            <span>{externalId}</span>
+          )}
+        </div>
+      )}
       <div>external data source id = {externalDataSourceId}</div>
       {needsAuthentication && externalId && (
         <div>

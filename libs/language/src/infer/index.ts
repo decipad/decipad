@@ -245,7 +245,7 @@ export const inferExpression = withErrorSource(
           });
           return inferData(data, ctx);
         } catch (err) {
-          return t.impossible(err);
+          return t.impossible(err.message);
         }
       }
     }
