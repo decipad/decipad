@@ -23,6 +23,7 @@ const buttonStyles = css({
     backgroundColor: '#f0f0f2',
   },
   '> div > svg > path': {
+    stroke: 'rgb(137, 137, 142)',
     transition: 'stroke 0.2s ease-out',
   },
 });

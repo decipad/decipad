@@ -7,14 +7,14 @@ export const Code = (): ReturnType<FC> => {
       <title>Code</title>
       <path
         d="M10.6667 12L14.6667 8L10.6667 4"
-        stroke={cssVar('weakTextColor')}
+        stroke={cssVar('currentTextColor')}
         strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
         d="M5.33333 4L1.33333 8L5.33333 12"
-        stroke={cssVar('weakTextColor')}
+        stroke={cssVar('currentTextColor')}
         strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
