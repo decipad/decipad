@@ -1,17 +1,19 @@
 import {
   APIGatewayProxyEventV2 as APIGatewayProxyEvent,
+  APIGatewayProxyResultV2 as HttpResponse,
   APIGatewayProxyEventQueryStringParameters,
 } from 'aws-lambda';
 import { OAuth2 } from 'oauth';
-import { HttpResponse } from '@architect/functions';
 import { nanoid } from 'nanoid';
 import { parse as decodeCookie } from 'simple-cookie';
+import { ExternalKeyRecord } from '@decipad/backendtypes';
 import tables from '@decipad/services/tables';
 import { authenticate } from '@decipad/services/authentication';
 import { isAuthorized } from '@decipad/services/authorization';
 import { provider as externalDataProvider } from '@decipad/services/externaldata';
 import { thirdParty as thirdPartyConfig, app } from '@decipad/config';
 import handle from '../handle';
+import { HttpError } from '../HttpError';
 import getDefined from '../../common/get-defined';
 import timestamp from '../../common/timestamp';
 
@@ -88,16 +90,29 @@ export const handler = handle(
           if (err) {
             reject(err);
           } else if (!accessToken) {
-            resolve({
-              statusCode: 401,
-              body: 'authentication with third-party failed: no access token',
-            });
+            reject(
+              new HttpError(
+                'authentication with third-party failed: no access token',
+                401
+              )
+            );
           } else {
-            const keyRecord: Parameters<
-              typeof data.externaldatasourcekeys.create
-            >[0] = {
+            // eslint-disable-next-line camelcase
+            const { scope, token_type = 'Bearer' } = results;
+            if (scope && scope !== provider.scope) {
+              reject(
+                new HttpError(
+                  `authentication with third-party failed: scope should be ${provider.scope}`,
+                  401
+                )
+              );
+              return;
+            }
+            const keyRecord: ExternalKeyRecord = {
               id: nanoid(),
               externaldatasource_id: externalDataSource.id,
+              token_type,
+              scope,
               access_token: accessToken,
               refresh_token: refreshToken,
               status_code: 'ACTIVE',

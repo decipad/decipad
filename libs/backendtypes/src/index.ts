@@ -360,6 +360,8 @@ export interface ExternalKeyRecord extends TableRecordBase {
   externaldatasource_id: ID;
   access_token: string;
   refresh_token: string;
+  token_type?: string;
+  scope?: string;
   status_code: ExternalKeyStatus;
   lastError?: string;
   createdAt: number;

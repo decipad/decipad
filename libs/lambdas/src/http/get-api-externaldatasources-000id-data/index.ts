@@ -1,5 +1,3 @@
-import { request } from 'http';
-import getBody from 'raw-body';
 import {
   APIGatewayProxyEventV2 as APIGatewayProxyEvent,
   APIGatewayProxyResultV2,
@@ -11,6 +9,10 @@ import {
 import tables from '@decipad/services/tables';
 import { authenticate } from '@decipad/services/authentication';
 import { isAuthorized } from '@decipad/services/authorization';
+import {
+  provider as getProvider,
+  encodeTable,
+} from '@decipad/services/externaldata';
 import handle from '../handle';
 import getDefined from '../../common/get-defined';
 
@@ -70,43 +72,24 @@ async function fetchExternalDataSource(
 
 async function fetchData(
   event: APIGatewayProxyEvent,
+  id: string,
   source: ExternalDataSourceRecord,
   key: ExternalKeyRecord
 ): Promise<APIGatewayProxyResultV2> {
-  const getThirdPartyUrlFromHeaders =
-    source.provider === 'testdatasource' &&
-    event.headers['x-use-third-party-test-server'];
-  const dataUrl = getThirdPartyUrlFromHeaders
-    ? getDefined(event.headers['x-use-third-party-test-server'])
-    : source.externalId;
+  const options = {
+    useThirdPartyUrl: event.headers['x-use-third-party-test-server'],
+  };
 
-  return new Promise<APIGatewayProxyResultV2>((resolve, reject) => {
-    const req = request(
-      dataUrl,
-      {
-        method: 'GET',
-        headers: {
-          Authentication: `Bearer ${key.access_token}`,
-        },
-      },
-      (res) => {
-        res.once('error', reject);
-        // TODO: could we please do this streaming?
-        getBody(res, { encoding: 'utf-8' }, (err, body: string) => {
-          if (err) {
-            reject(err);
-            return;
-          }
-          resolve({
-            statusCode: 200,
-            body,
-          });
-        });
-      }
-    );
-    req.once('error', reject);
-    req.end();
-  });
+  const provider = getProvider(source.provider);
+  const table = await provider.fetch(source.externalId, key, options);
+  return {
+    statusCode: 200,
+    body: encodeTable(table),
+    isBase64Encoded: true,
+    headers: {
+      'Content-Type': 'application/x-apache-arrow-stream',
+    },
+  };
 }
 
 export const handler = handle(
@@ -133,7 +116,12 @@ export const handler = handle(
       };
     }
 
-    const fetchResult = await fetchData(event, dataSource, getDefined(keys[0]));
+    const fetchResult = await fetchData(
+      event,
+      id,
+      dataSource,
+      getDefined(keys[0])
+    );
     return fetchResult;
   }
 );

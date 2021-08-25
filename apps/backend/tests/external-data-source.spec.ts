@@ -1,4 +1,6 @@
 import { createServer } from 'http';
+import { readFileSync as readFile } from 'fs';
+import { join } from 'path';
 import { nanoid } from 'nanoid';
 import getPort from 'get-port';
 import getBody from 'raw-body';
@@ -223,10 +225,11 @@ test('external data source', (ctx) => {
 
     // handle third-party data fetch request
     thirdPartyServerHandler = (req, res) => {
-      expect(req.headers.authentication).toBe(
+      expect(req.headers.authorization).toBe(
         'Bearer testdatasourcefakeaccesstoken'
       );
-      res.end('here is some test data for you');
+      res.setHeader('content-type', 'text/csv');
+      res.end(readFile(join(__dirname, 'data', 'test1.csv')));
     };
 
     const response = await fetch(dataUrl, {
@@ -239,6 +242,5 @@ test('external data source', (ctx) => {
       },
     });
     expect(response.ok).toBe(true);
-    expect(await response.text()).toBe('here is some test data for you');
   });
 });
