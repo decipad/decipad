@@ -88,6 +88,5 @@ function typeInstanceFromType(type: Type | undefined) {
 }
 
 function typeFromNumber(n: number): Type {
-  console.log('number:', number);
   return Type.Float64;
 }

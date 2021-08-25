@@ -29,7 +29,6 @@ export async function request(
       Referer: config.urlBase, // Google APIs require a referer header
     },
   };
-  console.log('fetch options:', fetchOptions);
   const response = await fetch(url, fetchOptions);
 
   if (!response.ok) {
@@ -51,7 +50,6 @@ async function handleResponseError(response: ReturnType<typeof fetch>) {
   } catch (err) {
     // do nothing
   }
-  console.error(responseBodyJson || responseBodyString);
   const message = responseBodyJson
     ? (responseBodyJson as unknown as ErrorResponseBody)?.error?.message
     : responseBodyString;
