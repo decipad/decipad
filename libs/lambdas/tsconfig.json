@@ -11,6 +11,7 @@
     { "path": "../../libs/backendtypes" },
     { "path": "../../libs/services" },
     { "path": "../../libs/graphqlserver" },
-    { "path": "../../libs/utils" }
+    { "path": "../../libs/utils" },
+    { "path": "../../libs/externaldata" }
   ]
 }

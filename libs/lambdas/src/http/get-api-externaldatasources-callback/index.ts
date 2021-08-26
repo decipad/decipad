@@ -10,7 +10,7 @@ import { ExternalKeyRecord } from '@decipad/backendtypes';
 import tables from '@decipad/services/tables';
 import { authenticate } from '@decipad/services/authentication';
 import { isAuthorized } from '@decipad/services/authorization';
-import { provider as externalDataProvider } from '@decipad/services/externaldata';
+import { provider as externalDataProvider } from '@decipad/externaldata';
 import { thirdParty as thirdPartyConfig, app } from '@decipad/config';
 import handle from '../handle';
 import { HttpError } from '../HttpError';

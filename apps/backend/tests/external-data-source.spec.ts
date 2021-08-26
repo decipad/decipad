@@ -157,52 +157,40 @@ test('external data source', (ctx) => {
 
     // handle third-party token fetch request
     thirdPartyServerHandler = (req, res) => {
-      try {
-        expect(req.method).toBe('POST');
-        const reqUrl = new URL(
-          getDefined(req.url),
-          `http://localhost:${getDefined(thirdPartyServerPort)}`
-        );
-        expect(reqUrl.pathname).toBe('/testdatasource/token');
-        expect(req.headers['content-type']).toMatch(
-          /application\/x-www-form-urlencoded/
-        );
+      expect(req.method).toBe('POST');
+      const reqUrl = new URL(
+        getDefined(req.url),
+        `http://localhost:${getDefined(thirdPartyServerPort)}`
+      );
+      expect(reqUrl.pathname).toBe('/testdatasource/token');
+      expect(req.headers['content-type']).toMatch(
+        /application\/x-www-form-urlencoded/
+      );
 
-        // gather body
-        getBody(req, { encoding: 'utf-8' }, (err, body) => {
-          if (err) {
-            res.statusCode = 500;
-            // eslint-disable-next-line no-console
-            console.error(err);
-            res.end(err.message);
-            return;
-          }
+      // gather body
+      getBody(req, { encoding: 'utf-8' }, (err, body) => {
+        if (err) {
+          res.statusCode = 500;
+          // eslint-disable-next-line no-console
+          console.error(err);
+          res.end(err.message);
+          return;
+        }
 
-          try {
-            const reqBody = qs.parse(body);
-            expect(reqBody.grant_type).toBe('authorization_code');
-            expect(reqBody.client_id).toBe('testdatasourceclientid');
-            expect(reqBody.client_secret).toBe('testdatasourceclientsecret');
-            expect(reqBody.code).toBe(authCode);
+        const reqBody = qs.parse(body);
+        expect(reqBody.grant_type).toBe('authorization_code');
+        expect(reqBody.client_id).toBe('testdatasourceclientid');
+        expect(reqBody.client_secret).toBe('testdatasourceclientsecret');
+        expect(reqBody.code).toBe(authCode);
 
-            const tokenResponse = {
-              access_token: 'testdatasourcefakeaccesstoken',
-              refresh_token: 'testdatasourcefakerefreshtoken',
-              expires_in: 42, // seconds
-            };
-            res.setHeader('Content-Type', 'application/json');
-            res.end(JSON.stringify(tokenResponse));
-          } catch (error) {
-            console.error(error);
-            res.statusCode = 500;
-            res.end(error.message);
-          }
-        });
-      } catch (err) {
-        console.error(err);
-        res.statusCode = 500;
-        res.end(err.message);
-      }
+        const tokenResponse = {
+          access_token: 'testdatasourcefakeaccesstoken',
+          refresh_token: 'testdatasourcefakerefreshtoken',
+          expires_in: 42, // seconds
+        };
+        res.setHeader('Content-Type', 'application/json');
+        res.end(JSON.stringify(tokenResponse));
+      });
     };
 
     // continue simulating client-side redirect

@@ -9,10 +9,7 @@ import {
 import tables from '@decipad/services/tables';
 import { authenticate } from '@decipad/services/authentication';
 import { isAuthorized } from '@decipad/services/authorization';
-import {
-  provider as getProvider,
-  encodeTable,
-} from '@decipad/services/externaldata';
+import { provider as getProvider, encodeTable } from '@decipad/externaldata';
 import handle from '../handle';
 import getDefined from '../../common/get-defined';
 
@@ -82,6 +79,7 @@ async function fetchData(
 
   const provider = getProvider(source.provider);
   const table = await provider.fetch(source.externalId, key, options);
+  console.log('TABLE (arrow):', table);
   return {
     statusCode: 200,
     body: encodeTable(table),

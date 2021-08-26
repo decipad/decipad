@@ -11,7 +11,7 @@ interface ErrorResponseBody {
 }
 
 interface RequestResponse {
-  contentType?: string;
+  contentType?: string | null;
   statusCode?: number;
   body: string | JSON;
 }
@@ -42,7 +42,7 @@ export async function request(
   };
 }
 
-async function handleResponseError(response: ReturnType<typeof fetch>) {
+async function handleResponseError(response: Response) {
   const responseBodyString = await response.text();
   let responseBodyJson: JSON | undefined;
   try {

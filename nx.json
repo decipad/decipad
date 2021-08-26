@@ -56,6 +56,9 @@
     "emails": {
       "tags": []
     },
+    "externaldata": {
+      "tags": []
+    },
     "graphqlresource": {
       "tags": []
     },

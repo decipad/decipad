@@ -1,15 +1,16 @@
 import { stringify as encodeQuery } from 'qs';
-import { Table } from 'apache-arrow';
+import { Table } from '@apache-arrow/es5-cjs';
 import { ExternalKeyRecord } from '@decipad/backendtypes';
 import { thirdParty } from '@decipad/config';
 import { request } from './request';
 import { toTable, Sheet } from '../converters/googlesheets';
+import { Provider } from '.';
 
 async function fetch(id: string, key: ExternalKeyRecord): Promise<Table> {
   const qs = encodeQuery({
     majorDimension: 'COLUMNS',
     valueRenderOption: 'UNFORMATTED_VALUE',
-    dateTimeRenderOption: 'SERIAL_NUMBER',
+    dateTimeRenderOption: 'FORMATTED_STRING',
   });
   const path = id.split(':').map(encodeURIComponent);
   const [sheetId, sheetName = 'Sheet1'] = path;
@@ -19,7 +20,7 @@ async function fetch(id: string, key: ExternalKeyRecord): Promise<Table> {
   return toTable(body as unknown as Sheet);
 }
 
-export const googlesheets = () => {
+export const googlesheets = (): Provider => {
   const config = thirdParty();
   return {
     id: 'googlesheets',

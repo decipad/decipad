@@ -8,7 +8,7 @@ import { stringify as encodeCookie } from 'simple-cookie';
 import tables from '@decipad/services/tables';
 import { authenticate } from '@decipad/services/authentication';
 import { isAuthorized } from '@decipad/services/authorization';
-import { provider as externalDataProvider } from '@decipad/services/externaldata';
+import { provider as externalDataProvider } from '@decipad/externaldata';
 import { app } from '@decipad/config';
 import { getDefined } from '@decipad/utils';
 import handle from '../handle';

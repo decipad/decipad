@@ -1,14 +1,16 @@
 import {
   Table,
-  Field,
-  Struct,
-  Builder,
   Type,
   Utf8,
   Float64,
   Bool,
   DateMillisecond,
-} from 'apache-arrow';
+  Vector,
+  FloatVector,
+  BoolVector,
+  Utf8Vector,
+  DateVector,
+} from '@apache-arrow/es5-cjs';
 import { columnNameFromIndex } from './column-name';
 
 type Value = string | boolean | number;
@@ -20,25 +22,42 @@ export interface Sheet {
 }
 
 export function toTable(data: Sheet): Table {
-  const fields: Field[] = [];
+  const columnNames: string[] = [];
+  const types: Type[] = [];
   const columns = data.values;
   for (let colIndex = 0; colIndex < columns.length; colIndex += 1) {
     const column = columns[colIndex];
-    const type = columnType(column);
-    const nullable = true;
-    fields.push(new Field(columnNameFromIndex(colIndex), type, nullable));
+    columnNames.push(columnNameFromIndex(colIndex));
+    types.push(columnType(column));
   }
 
-  const struct = new Struct(fields);
-  const builder = Builder.new({ type: struct });
-  for (const row of columns) {
-    builder.append(row);
-  }
-  builder.finish();
-  return Table.fromStruct(builder.toVector());
+  const vectors = types.map((type, index) =>
+    columnToArrowVector(type, columns[index])
+  );
+  return Table.new(vectors, columnNames);
 }
 
-function columnType(column: Column) {
+function columnToArrowVector(type: Type, data: Value[]): Vector {
+  switch (type) {
+    case Type.Bool:
+      return BoolVector.from(data);
+    case Type.Float:
+    case Type.Float16:
+    case Type.Float32:
+    case Type.Float64:
+      return FloatVector.from(new Float64Array(data as number[]));
+    case Type.DateMillisecond:
+      return DateVector.from(new Uint32Array(data as number[]));
+    case Type.Utf8:
+      return Utf8Vector.from(data);
+    default:
+      throw new Error(
+        `don't know how to translate arrow type ${type} into a vector`
+      );
+  }
+}
+
+function columnType(column: Column): Type {
   let type: Type | undefined;
   for (const value of column) {
     const t = typeof value;
@@ -48,22 +67,18 @@ function columnType(column: Column) {
     } else if (t === 'string') {
       foundType = Type.Utf8;
     } else if (t === 'number') {
-      foundType = typeFromNumber(value as number);
+      foundType = typeFromNumber(/* value as number */);
     }
     if (foundType !== undefined) {
       type = shouldOverrideWith(type, foundType);
     }
   }
 
-  return typeInstanceFromType(type);
+  return type;
 }
 
 function shouldOverrideWith(oldType: Type | undefined, newType: Type): Type {
-  if (oldType === undefined) {
-    // no old type defined
-    return newType;
-  }
-  if (newType === Type.Utf8) {
+  if (oldType === undefined || newType === Type.Utf8) {
     // string is weaker, so it always overrides
     return newType;
   }
@@ -87,6 +102,6 @@ function typeInstanceFromType(type: Type | undefined) {
   return new Utf8();
 }
 
-function typeFromNumber(n: number): Type {
+function typeFromNumber(): Type {
   return Type.Float64;
 }

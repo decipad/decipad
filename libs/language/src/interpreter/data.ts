@@ -1,32 +1,62 @@
+import { getDefined } from '@decipad/utils';
+import { Type as ArrowType } from '@apache-arrow/es5-cjs';
 import { Realm } from './Realm';
-import { TabularData } from '../data/TabularData';
-import { Column, Value, fromJS, Date as IDate } from './Value';
-import { OneResult } from './interpreter-types';
+import { DataTable } from '../data/DataTable';
+import { Column, Value, SimpleValue } from './Value';
+
+type Scalar = number | string | boolean;
 
 export async function evaluateData(
   realm: Realm,
-  data: TabularData
+  data: DataTable
 ): Promise<Value> {
   return realm.stack.withPush(async () => {
     const colNames: string[] = [];
-    const colValues: Value[] = [];
+    const colValues: SimpleValue[] = [];
 
-    for (const columnName of data.columnNames) {
-      colValues.push(toValue(data.column(columnName)));
-      colNames.push(columnName);
+    console.log('evaluating data...');
+
+    for (let colIndex = 0; colIndex < data.numCols; colIndex += 1) {
+      const column = getDefined(
+        data.getColumnAt(colIndex),
+        `expected column at ${colIndex}`
+      );
+      // TODO: Here we're extracting the values and copying them to a column.
+      // TODO: This is extremely innefficient. We should instead use values in the table directly.
+      const values: Scalar[] = [];
+      for (let rowIndex = 0; rowIndex < column.length; rowIndex += 1) {
+        values.push(fromArrow(column.type, column.get(rowIndex)));
+      }
+      colValues.push({
+        cardinality: values.length,
+        getData: () => values,
+      });
     }
 
     return Column.fromNamedValues(colValues, colNames);
   });
 }
 
-function toValue(values: (OneResult | Date)[]): Value {
-  return Column.fromValues(values.map(fromJSOrDate));
-}
-
-function fromJSOrDate(value: OneResult | Date): Value {
-  if (value instanceof Date) {
-    return IDate.fromDateAndSpecificity(value.getTime(), 'time');
+function fromArrow(_type: ArrowType, arrowValue: Scalar): Scalar {
+  let type: ArrowType | string = _type;
+  if (typeof _type === 'object' && typeof _type.toString === 'function') {
+    type = _type.toString();
   }
-  return fromJS(value);
+  switch (type) {
+    case 'Bool':
+    case ArrowType.Bool:
+    case 'Float':
+    case 'Float16':
+    case 'Float32':
+    case 'Float64':
+    case 'Utf8':
+    case ArrowType.Float:
+    case ArrowType.Float16:
+    case ArrowType.Float32:
+    case ArrowType.Float64:
+    case ArrowType.Utf8:
+      return arrowValue;
+    default:
+      throw new Error(`don't know how to translate arrow type ${type}`);
+  }
 }

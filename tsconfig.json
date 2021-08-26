@@ -77,7 +77,8 @@
       "@decipad/services/workspaces": ["libs/services/src/workspaces"],
       "@decipad/services/invites": ["libs/services/src/invites"],
       "@decipad/services/externaldata": ["libs/services/src/externaldata"],
-      "@decipad/utils": ["libs/utils/src/index.ts"]
+      "@decipad/utils": ["libs/utils/src/index.ts"],
+      "@decipad/externaldata": ["libs/externaldata/src/index.ts"]
     }
   },
   "files": [],

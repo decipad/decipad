@@ -1,6 +1,7 @@
-import { resolve, resolveCsv } from '.';
+import { resolve } from '.';
+import { resolveCsv } from './resolve-csv';
 import { zip } from '../utils';
-import { TabularData } from './TabularData';
+import { DataTable } from './DataTable';
 
 async function* streamAscii(result: string) {
   const bufferSize = 5;
@@ -25,16 +26,22 @@ it('throws for unknown content types', async () => {
 });
 
 describe('resolveCsv', () => {
-  const simplifyTable = (table: TabularData) => {
-    const columns = table.columnNames.map((name) => table.column(name));
-
-    return Object.fromEntries(zip(table.columnNames, columns));
+  const simplifyTable = (table: DataTable) => {
+    const columnNames: string[] = [];
+    const columnValues: unknown[] = [];
+    for (let colIndex = 0; colIndex < table.numCols; colIndex += 1) {
+      const column = table.getColumnAt(colIndex);
+      if (column) {
+        columnNames.push(column.name);
+        columnValues.push(column.data);
+      }
+    }
+    return Object.fromEntries(zip(columnNames, columnValues));
   };
 
   it('can resolve CSVs', async () => {
-    expect(
-      simplifyTable(await resolveCsv(streamAscii('col1,col2\n123,hello'), 2))
-    ).toMatchInlineSnapshot(`
+    expect(simplifyTable(await resolveCsv(streamAscii('col1,col2\n123,hello'))))
+      .toMatchInlineSnapshot(`
       Object {
         "col1": Array [
           123,
@@ -50,8 +57,7 @@ describe('resolveCsv', () => {
     expect(
       (
         await resolveCsv(
-          streamAscii('col1,col2\n123,hello\n456,hello2\n999,ohnooes'),
-          2
+          streamAscii('col1,col2\n123,hello\n456,hello2\n999,ohnooes')
         )
       ).length
     ).toEqual(2);
