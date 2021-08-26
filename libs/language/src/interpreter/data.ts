@@ -14,8 +14,6 @@ export async function evaluateData(
     const colNames: string[] = [];
     const colValues: SimpleValue[] = [];
 
-    console.log('evaluating data...');
-
     for (let colIndex = 0; colIndex < data.numCols; colIndex += 1) {
       const column = getDefined(
         data.getColumnAt(colIndex),
