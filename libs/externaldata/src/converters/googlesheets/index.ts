@@ -1,10 +1,6 @@
 import {
   Table,
   Type,
-  Utf8,
-  Float64,
-  Bool,
-  DateMillisecond,
   Vector,
   FloatVector,
   BoolVector,
@@ -74,7 +70,7 @@ function columnType(column: Column): Type {
     }
   }
 
-  return type;
+  return type || Type.Utf8;
 }
 
 function shouldOverrideWith(oldType: Type | undefined, newType: Type): Type {
@@ -87,19 +83,6 @@ function shouldOverrideWith(oldType: Type | undefined, newType: Type): Type {
     return Type.Utf8;
   }
   return newType;
-}
-
-function typeInstanceFromType(type: Type | undefined) {
-  switch (type) {
-    case Type.Bool:
-      return new Bool();
-    case Type.Float64:
-      return new Float64();
-    case Type.DateMillisecond:
-      return new DateMillisecond();
-  }
-
-  return new Utf8();
 }
 
 function typeFromNumber(): Type {

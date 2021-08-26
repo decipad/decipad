@@ -69,7 +69,6 @@ async function fetchExternalDataSource(
 
 async function fetchData(
   event: APIGatewayProxyEvent,
-  id: string,
   source: ExternalDataSourceRecord,
   key: ExternalKeyRecord
 ): Promise<APIGatewayProxyResultV2> {
@@ -114,12 +113,7 @@ export const handler = handle(
       };
     }
 
-    const fetchResult = await fetchData(
-      event,
-      id,
-      dataSource,
-      getDefined(keys[0])
-    );
+    const fetchResult = await fetchData(event, dataSource, getDefined(keys[0]));
     return fetchResult;
   }
 );

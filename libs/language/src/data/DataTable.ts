@@ -4,10 +4,17 @@ import { Type, build as t } from '../type';
 
 export type DataTable = Table;
 
+interface ToStringable {
+  toString: () => string;
+}
+
 export function toInternalType(_type: ArrowType): Type {
   let type: string | ArrowType = _type;
-  if (typeof _type === 'object' && typeof _type.toString === 'function') {
-    type = _type.toString();
+  if (
+    typeof _type === 'object' &&
+    typeof (_type as ToStringable).toString === 'function'
+  ) {
+    type = (_type as ToStringable).toString();
   }
   switch (type) {
     case 'Bool':

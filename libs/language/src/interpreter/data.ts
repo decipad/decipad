@@ -6,6 +6,10 @@ import { Column, Value, SimpleValue } from './Value';
 
 type Scalar = number | string | boolean;
 
+interface ToStringable {
+  toString: () => string;
+}
+
 export async function evaluateData(
   realm: Realm,
   data: DataTable
@@ -37,8 +41,11 @@ export async function evaluateData(
 
 function fromArrow(_type: ArrowType, arrowValue: Scalar): Scalar {
   let type: ArrowType | string = _type;
-  if (typeof _type === 'object' && typeof _type.toString === 'function') {
-    type = _type.toString();
+  if (
+    typeof _type === 'object' &&
+    typeof (_type as ToStringable).toString === 'function'
+  ) {
+    type = (_type as ToStringable).toString();
   }
   switch (type) {
     case 'Bool':
