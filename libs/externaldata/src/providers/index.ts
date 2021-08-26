@@ -19,6 +19,7 @@ export interface Provider {
   fetch: (
     id: string,
     key: ExternalKeyRecord,
+    provider: Provider,
     options: ProviderOptions
   ) => Promise<Table>;
 }

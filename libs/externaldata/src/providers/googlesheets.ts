@@ -2,11 +2,16 @@ import { stringify as encodeQuery } from 'qs';
 import { Table } from '@apache-arrow/es5-cjs';
 import { ExternalKeyRecord } from '@decipad/backendtypes';
 import { thirdParty } from '@decipad/config';
-import { request } from './request';
+import { request } from '../http/request';
 import { toTable, Sheet } from '../converters/googlesheets';
 import { Provider } from '.';
+import { renewKey } from './renew-key';
 
-async function fetch(id: string, key: ExternalKeyRecord): Promise<Table> {
+async function fetch(
+  id: string,
+  key: ExternalKeyRecord,
+  provider: Provider
+): Promise<Table> {
   const qs = encodeQuery({
     majorDimension: 'COLUMNS',
     valueRenderOption: 'UNFORMATTED_VALUE',
@@ -16,8 +21,19 @@ async function fetch(id: string, key: ExternalKeyRecord): Promise<Table> {
   const [sheetId, sheetName = 'Sheet1'] = path;
   const dataUrl = `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/${sheetName}?${qs}`;
 
-  const { body } = await request(dataUrl, key, true);
-  return toTable(body as unknown as Sheet);
+  try {
+    const { body } = await request(dataUrl, key, true);
+    return toTable(body as unknown as Sheet);
+  } catch (err) {
+    if (err.code === 403) {
+      // try to renew the key and try again
+      const newKey = await renewKey(key, provider);
+      if (newKey) {
+        return fetch(id, newKey, provider);
+      }
+    }
+    throw err;
+  }
 }
 
 export const googlesheets = (): Provider => {

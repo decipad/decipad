@@ -1,12 +1,13 @@
 import { Table } from '@apache-arrow/es5-cjs';
 import { ExternalKeyRecord } from '@decipad/backendtypes';
 import { ProviderOptions, Provider } from '.';
-import { request } from './request';
+import { request } from '../http/request';
 import { toTable } from '../to-table';
 
 async function fetch(
   id: string,
   key: ExternalKeyRecord,
+  _provider: Provider,
   options: ProviderOptions
 ): Promise<Table> {
   const dataUrl = options.useThirdPartyUrl ? options.useThirdPartyUrl : id;

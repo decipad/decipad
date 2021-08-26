@@ -1,12 +1,13 @@
 import fetch from 'isomorphic-fetch';
 import { ExternalKeyRecord } from '@decipad/backendtypes';
 import { app } from '@decipad/config';
+import { HttpError } from '../utils/HttpError';
 
 interface ErrorResponseBody {
-  error?: {
-    code?: number;
-    message?: string;
-    status?: string;
+  error: {
+    code: number;
+    message: string;
+    status: string;
   };
 }
 
@@ -44,14 +45,14 @@ export async function request(
 
 async function handleResponseError(response: Response) {
   const responseBodyString = await response.text();
-  let responseBodyJson: JSON | undefined;
+  let responseBodyJson: ErrorResponseBody | undefined;
   try {
     responseBodyJson = JSON.parse(responseBodyString as string);
   } catch (err) {
     // do nothing
   }
-  const message = responseBodyJson
-    ? (responseBodyJson as unknown as ErrorResponseBody)?.error?.message
-    : responseBodyString;
-  throw new Error(message);
+  const error = responseBodyJson?.error
+    ? HttpError.fromResponse(responseBodyJson?.error)
+    : new Error(responseBodyString);
+  throw error;
 }
