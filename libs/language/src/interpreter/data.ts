@@ -4,7 +4,7 @@ import { Realm } from './Realm';
 import { DataTable } from '../data/DataTable';
 import { Column, Value, SimpleValue } from './Value';
 
-type Scalar = number | string | boolean;
+type Scalar = number | string | boolean | Date;
 
 interface ToStringable {
   toString: () => string;
@@ -61,6 +61,11 @@ function fromArrow(_type: ArrowType, arrowValue: Scalar): Scalar {
     case ArrowType.Float64:
     case ArrowType.Utf8:
       return arrowValue;
+    case 'Date64<MILLISECOND>':
+    case ArrowType.Date:
+    case ArrowType.DateDay:
+    case ArrowType.DateMillisecond:
+      return new Date(arrowValue as number);
     default:
       throw new Error(`don't know how to translate arrow type ${type}`);
   }

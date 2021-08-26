@@ -21,6 +21,8 @@ export function toInternalType(_type: ArrowType): Type {
     case ArrowType.Bool:
       return t.boolean();
     case 'Date':
+    case 'DateMillisecond':
+    case 'Date64<MILLISECOND>':
     case ArrowType.DateMillisecond:
       // TODO: get granularity from date
       return t.date('time');
