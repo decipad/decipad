@@ -1,5 +1,4 @@
 import { Table, Type as ArrowType } from '@apache-arrow/es5-cjs';
-
 import { Type, build as t } from '../type';
 
 export type DataTable = Table;

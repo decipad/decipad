@@ -6,7 +6,6 @@
   },
   "include": ["src", "types"],
   "references": [
-    { "path": "../../libs/externaldata" },
     { "path": "../../libs/utils" }
   ]
 }
