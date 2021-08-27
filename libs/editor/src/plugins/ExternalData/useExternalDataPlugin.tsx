@@ -12,17 +12,20 @@ interface ExternalDataPluginOptions {
   editor?: TEditor;
 }
 
-interface AuthenticateOptions {
+interface CreateOrUpdateExternalDataOptions {
   authUrl: string;
   padId: string;
   blockId: string;
   provider: string;
   externalId: string;
   externalDataSourceId?: string;
+  needsAuthentication: boolean;
 }
 
 interface UseExternalDataPluginReturn {
-  authenticate: (options: AuthenticateOptions) => void;
+  createOrUpdateExternalData: (
+    options: CreateOrUpdateExternalDataOptions
+  ) => void;
 }
 
 interface OneExternalDataImport {
@@ -33,6 +36,7 @@ interface OneExternalDataImport {
   externalDataSourceId?: string;
   authUrl?: string;
   creatingExternalDataSource: boolean;
+  needsAuthentication: boolean;
   authenticating: boolean;
   authenticated: boolean;
   error?: string;
@@ -90,6 +94,7 @@ export const useExternalDataPlugin = ({
           }
         } else if (
           externalDataSource.externalDataSourceId &&
+          externalDataSource.needsAuthentication &&
           !externalDataSource.authenticated &&
           !externalDataSource.authenticating &&
           externalDataSource.authUrl
@@ -110,15 +115,15 @@ export const useExternalDataPlugin = ({
     })();
   }, [editor, externalDataState, location.pathname]);
 
-  const authenticate = useCallback(
-    (authOptions: AuthenticateOptions): void => {
+  const createOrUpdateExternalData = useCallback(
+    (options: CreateOrUpdateExternalDataOptions): void => {
       const block = externalDataState.find(
-        (b) => b.blockId === authOptions.blockId
+        (b) => b.blockId === options.blockId
       );
       if (block) {
         // force re-authenticating
         Object.assign(block, {
-          ...authOptions,
+          ...options,
           authenticated: false,
           authenticating: false,
           creatingExternalDataSource: false,
@@ -130,7 +135,7 @@ export const useExternalDataPlugin = ({
         setExternalDataState([
           ...externalDataState,
           {
-            ...authOptions,
+            ...options,
             authenticating: false,
             creatingExternalDataSource: false,
             authenticated: false,
@@ -142,7 +147,7 @@ export const useExternalDataPlugin = ({
   );
 
   return {
-    authenticate,
+    createOrUpdateExternalData,
   };
 };
 

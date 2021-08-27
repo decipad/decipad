@@ -1,16 +1,19 @@
 import { createContext } from 'react';
 
-interface AuthenticateOptions {
+interface CreateOrUpdateExternalDataOptions {
   authUrl: string;
   padId: string;
   blockId: string;
   provider: string;
   externalId: string;
   externalDataSourceId?: string;
+  needsAuthentication: boolean;
 }
 
 export type ExternalAuthenticationContextValue = {
-  authenticate?: (options: AuthenticateOptions) => void;
+  createOrUpdateExternalData?: (
+    options: CreateOrUpdateExternalDataOptions
+  ) => void;
 };
 
 export const ExternalAuthenticationContext =

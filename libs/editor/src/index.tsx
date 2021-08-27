@@ -53,7 +53,7 @@ const SlateEditor = ({ padId, autoFocus }: EditorProps) => {
     clearAll: clearAllUploads,
   } = useUploadDataPlugin({ editor });
   const importDataPlugin = useImportDataPlugin();
-  const { authenticate } = useExternalDataPlugin({ editor });
+  const { createOrUpdateExternalData } = useExternalDataPlugin({ editor });
 
   const editorPlugins = useMemo(
     () => [
@@ -78,7 +78,9 @@ const SlateEditor = ({ padId, autoFocus }: EditorProps) => {
   return (
     <ResultsContextProvider value={results}>
       <ProgramBlocksContextProvider value={programBlocks}>
-        <ExternalAuthenticationContextProvider value={{ authenticate }}>
+        <ExternalAuthenticationContextProvider
+          value={{ createOrUpdateExternalData }}
+        >
           <DropFile editor={editor} startUpload={startUpload} padId={padId}>
             <Plate
               id={editorId}

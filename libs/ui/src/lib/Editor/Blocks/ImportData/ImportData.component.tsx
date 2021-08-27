@@ -6,6 +6,7 @@ import { getDefined } from '@decipad/utils';
 import { Result } from '../Result/Result.component';
 import { ImportDataIconElement } from './ImportDataIcon.component';
 import { useResults } from '../../../Contexts/Results';
+import { Button } from '../../../../atoms/Button/Button';
 
 import {
   ProgramBlocksContext,
@@ -56,7 +57,9 @@ function padIdFromPadIdURiComponent(
 export const ImportDataElement: PlatePluginComponent = (props) => {
   const blocks = useContext<ProgramBlocksContextValue>(ProgramBlocksContext);
   const { blockResults: blocksResults } = useResults();
-  const { authenticate } = useContext(ExternalAuthenticationContext);
+  const { createOrUpdateExternalData } = useContext(
+    ExternalAuthenticationContext
+  );
   const { padid: padIdUriComponent } = useRouteParams() as { padid?: string };
   const padId = padIdFromPadIdURiComponent(padIdUriComponent);
 
@@ -77,12 +80,19 @@ export const ImportDataElement: PlatePluginComponent = (props) => {
     (r) => !r.value && r?.valueType?.errorCause
   )?.valueType?.errorCause;
   const externalIdEditable = !externalDataSourceId;
-  const needsAuthentication =
+
+  const needsAuthentication: boolean =
+    provider &&
+    provider !== 'internal' &&
+    firstResultError &&
+    firstResultError.message.match(/needs auth/i);
+
+  const needsCreateOrUpdateExternalData: boolean =
+    createOrUpdateExternalData &&
     padId &&
     provider &&
     provider !== 'internal' &&
-    (!externalDataSourceId ||
-      (firstResultError && firstResultError.message.match(/needs auth/i)));
+    (!externalDataSourceId || needsAuthentication);
 
   // IMPORTANT NOTE: do not remove the children elements from rendering.
   // Even though they're one element with an empty text property, their absence triggers
@@ -161,26 +171,26 @@ export const ImportDataElement: PlatePluginComponent = (props) => {
         </div>
       )}
       <div>external data source id = {externalDataSourceId}</div>
-      {needsAuthentication && externalId && (
+      {externalId && needsCreateOrUpdateExternalData && (
         <div>
-          <button
-            onClick={(ev) => {
-              ev.preventDefault();
-              // escape synchronicity because of error handling
-              if (authenticate) {
-                authenticate({
+          <Button
+            primary
+            onClick={() => {
+              if (createOrUpdateExternalData) {
+                createOrUpdateExternalData({
                   authUrl,
                   padId: getDefined(padId),
                   blockId,
                   provider,
                   externalId,
                   externalDataSourceId,
+                  needsAuthentication,
                 });
               }
             }}
           >
-            Authenticate!
-          </button>
+            {needsAuthentication ? 'Authenticate' : 'Create'}
+          </Button>
         </div>
       )}
       {blockId && <Result blockId={blockId} />}
