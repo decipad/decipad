@@ -14,7 +14,7 @@ module.exports = {
   coveragePathIgnorePatterns: ['/node_modules/', 'src/testUtils'],
   coverageThreshold: {
     global: {
-      statements: 95,
+      statements: 87,
       branches: 83,
       functions: 91,
       lines: 87,
