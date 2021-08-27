@@ -13,6 +13,7 @@ export async function renewKey(
   provider: Provider
 ): Promise<ExternalKeyRecord | null> {
   if (!key.refresh_token) {
+    console.log('no refresh token', key);
     return null;
   }
 

@@ -26,6 +26,7 @@ interface UseExternalDataPluginReturn {
 }
 
 interface OneExternalDataImport {
+  padId: string;
   provider: string;
   blockId: string;
   externalId: string;
@@ -34,6 +35,7 @@ interface OneExternalDataImport {
   creatingExternalDataSource: boolean;
   authenticating: boolean;
   authenticated: boolean;
+  error?: string;
 }
 
 type ExternalDataState = OneExternalDataImport[];
@@ -49,8 +51,10 @@ export const useExternalDataPlugin = ({
   useEffect(() => {
     (async () => {
       for (const externalDataSource of externalDataState) {
-        const { blockId, provider, externalId } = externalDataSource;
+        const { padId, blockId, provider, externalId, error } =
+          externalDataSource;
         if (
+          !error && // break auth if we encountered an error
           !externalDataSource.externalDataSourceId &&
           !externalDataSource.creatingExternalDataSource
         ) {
@@ -59,11 +63,12 @@ export const useExternalDataPlugin = ({
           try {
             const { externalDataSourceId, dataUrl, authUrl } =
               // eslint-disable-next-line no-await-in-loop
-              await externalData.createExternalDataSource(
-                `${provider}:${blockId}`,
+              await externalData.createExternalDataSource({
+                name: `${provider}:${blockId}`,
+                padId,
                 provider,
-                externalId
-              );
+                externalId,
+              });
 
             externalDataSource.authUrl = authUrl;
             externalDataSource.externalDataSourceId = externalDataSourceId;
@@ -75,6 +80,7 @@ export const useExternalDataPlugin = ({
               'data-href': dataUrl,
             });
           } catch (err) {
+            externalDataSource.error = err.message;
             saveToDocState(editor, blockId, {
               'data-error': err.message,
             });
@@ -116,6 +122,7 @@ export const useExternalDataPlugin = ({
           authenticated: false,
           authenticating: false,
           creatingExternalDataSource: false,
+          error: undefined,
         });
         setExternalDataState([...externalDataState]);
       } else {

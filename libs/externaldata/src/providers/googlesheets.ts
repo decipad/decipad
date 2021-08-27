@@ -25,8 +25,10 @@ async function fetch(
     const { body } = await request(dataUrl, key, true);
     return toTable(body as unknown as Sheet);
   } catch (err) {
-    if (err.code === 403) {
+    console.log('error:', err.code);
+    if (err.code === 401) {
       // try to renew the key and try again
+      console.log('trying to renew key');
       const newKey = await renewKey(key, provider);
       if (newKey) {
         return fetch(id, newKey, provider);

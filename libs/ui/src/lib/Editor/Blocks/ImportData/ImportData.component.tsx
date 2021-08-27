@@ -40,11 +40,25 @@ export const ELEMENT_IMPORT_DATA = 'import-data';
 
 const providers = ['internal', 'googlesheets', 'other'];
 
+function padIdFromPadIdURiComponent(
+  uriComponent: string | undefined
+): string | undefined {
+  if (!uriComponent) {
+    return uriComponent;
+  }
+  const parts = uriComponent.split(':');
+  if (parts.length > 1) {
+    return parts[1];
+  }
+  return parts[0];
+}
+
 export const ImportDataElement: PlatePluginComponent = (props) => {
   const blocks = useContext<ProgramBlocksContextValue>(ProgramBlocksContext);
   const { blockResults: blocksResults } = useResults();
   const { authenticate } = useContext(ExternalAuthenticationContext);
-  const { padid: padId } = useRouteParams() as { padid?: string };
+  const { padid: padIdUriComponent } = useRouteParams() as { padid?: string };
+  const padId = padIdFromPadIdURiComponent(padIdUriComponent);
 
   const { attributes, element, children } = props as ImportDataElementProps;
   const { id: blockId } = element;

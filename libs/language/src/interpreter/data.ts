@@ -2,7 +2,7 @@ import { getDefined } from '@decipad/utils';
 import { Type as ArrowType } from '@apache-arrow/es5-cjs';
 import { Realm } from './Realm';
 import { DataTable } from '../data/DataTable';
-import { Column, Value, SimpleValue } from './Value';
+import { Column, Value, Date } from './Value';
 
 type Scalar = number | string | boolean | Date;
 
@@ -16,7 +16,7 @@ export async function evaluateData(
 ): Promise<Value> {
   return realm.stack.withPush(async () => {
     const colNames: string[] = [];
-    const colValues: SimpleValue[] = [];
+    const colValues: Value[] = [];
 
     for (let colIndex = 0; colIndex < data.numCols; colIndex += 1) {
       const column = getDefined(
@@ -61,11 +61,13 @@ function fromArrow(_type: ArrowType, arrowValue: Scalar): Scalar {
     case ArrowType.Float64:
     case ArrowType.Utf8:
       return arrowValue;
-    case 'Date64<MILLISECOND>':
-    case ArrowType.Date:
+    // TODO: all the other date specificities
+    case 'Date64<DAY>':
     case ArrowType.DateDay:
+      return Date.fromDateAndSpecificity(arrowValue as number, 'day');
+    case 'Date64<MILLISECOND>':
     case ArrowType.DateMillisecond:
-      return new Date(arrowValue as number);
+      return Date.fromDateAndSpecificity(arrowValue as number, 'time');
     default:
       throw new Error(`don't know how to translate arrow type ${type}`);
   }

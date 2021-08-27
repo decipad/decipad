@@ -37,6 +37,7 @@ const externalDataResource = Resource({
   }) => ({
     id: nanoid(),
     name: dataSource.name,
+    padId: dataSource.padId,
     provider: dataSource.provider,
     externalId: dataSource.externalId,
   }),

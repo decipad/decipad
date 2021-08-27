@@ -56,7 +56,7 @@ export const handler = handle(
 
     const provider = getDefined(
       externalDataProvider(externalDataSource.provider),
-      'no such provider'
+      `no such provider: ${externalDataSource.provider}`
     );
 
     const authorizationUrl = new URL(provider.authorizationUrl);
@@ -97,6 +97,7 @@ export const handler = handle(
               )
             );
           } else {
+            console.log('auth callback:', results);
             // eslint-disable-next-line camelcase
             const { scope, token_type = 'Bearer' } = results;
             if (scope && scope !== provider.scope) {
@@ -110,12 +111,11 @@ export const handler = handle(
             }
             const keyRecord: ExternalKeyRecord = {
               id: nanoid(),
-              externaldatasource_id: externalDataSource.id,
+              resource_uri: `/pads/${externalDataSource.padId}`,
               token_type,
               scope,
               access_token: accessToken,
               refresh_token: refreshToken,
-              status_code: 'ACTIVE',
               createdAt: timestamp(),
               expiresAt:
                 timestamp() +

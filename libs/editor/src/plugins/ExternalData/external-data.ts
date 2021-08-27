@@ -8,16 +8,23 @@ interface CreateExternalDataSourceResult {
   authUrl: string;
 }
 
-export async function createExternalDataSource(
-  name: string,
-  provider: string,
-  externalId: string
-): Promise<CreateExternalDataSourceResult> {
+export async function createExternalDataSource({
+  name,
+  padId,
+  provider,
+  externalId,
+}: {
+  name: string;
+  padId: string;
+  provider: string;
+  externalId: string;
+}): Promise<CreateExternalDataSourceResult> {
   const client = getClient();
   const { data } = await client.mutate({
     mutation: CREATE_EXTERNAL_DATA_SOURCE,
     variables: {
       name,
+      padId,
       provider,
       externalId,
     },

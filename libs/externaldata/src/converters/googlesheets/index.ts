@@ -5,9 +5,11 @@ import {
   FloatVector,
   BoolVector,
   Utf8Vector,
-  DateVector,
+  DateDayVector,
+  DateMillisecondVector,
 } from '@apache-arrow/es5-cjs';
 import { columnNameFromIndex } from './column-name';
+import { parseDate, dateGranularityFromString } from '../date';
 
 type Value = string | boolean | number;
 
@@ -42,8 +44,10 @@ function columnToArrowVector(type: Type, data: Value[]): Vector {
     case Type.Float32:
     case Type.Float64:
       return FloatVector.from(new Float64Array(data as number[]));
+    case Type.DateDay:
+      return DateDayVector.from((data as string[]).map(parseDate));
     case Type.DateMillisecond:
-      return DateVector.from(new Uint32Array(data as number[]));
+      return DateMillisecondVector.from((data as string[]).map(parseDate));
     case Type.Utf8:
       return Utf8Vector.from(data);
     default:
@@ -61,9 +65,9 @@ function columnType(column: Column): Type {
     if (t === 'boolean') {
       foundType = Type.Bool;
     } else if (t === 'string') {
-      foundType = Type.Utf8;
+      foundType = stringTypeFromValue(value as string);
     } else if (t === 'number') {
-      foundType = typeFromNumber(/* value as number */);
+      foundType = Type.Float64;
     }
     if (foundType !== undefined) {
       type = shouldOverrideWith(type, foundType);
@@ -85,6 +89,18 @@ function shouldOverrideWith(oldType: Type | undefined, newType: Type): Type {
   return newType;
 }
 
-function typeFromNumber(): Type {
-  return Type.Float64;
+function stringTypeFromValue(value: string): Type {
+  const date = parseDate(value);
+  if (!date) {
+    return Type.Utf8;
+  }
+  switch (dateGranularityFromString(value)) {
+    // TODO: Apparently arrow only has these 2 types of date granularity:
+    case 'year':
+    case 'month':
+    case 'day':
+      return Type.DateDay;
+    default:
+      return Type.DateMillisecond;
+  }
 }
