@@ -74,13 +74,16 @@ function columnType(column: Column): Type {
     }
   }
 
-  return type || Type.Utf8;
+  return type === undefined ? Type.Utf8 : type;
 }
 
 function shouldOverrideWith(oldType: Type | undefined, newType: Type): Type {
   if (oldType === undefined || newType === Type.Utf8) {
     // string is weaker, so it always overrides
     return newType;
+  }
+  if (oldType === Type.DateMillisecond && newType === Type.DateDay) {
+    return oldType;
   }
   if (oldType !== newType) {
     // default to string when columns have mixed types
@@ -94,7 +97,8 @@ function stringTypeFromValue(value: string): Type {
   if (!date) {
     return Type.Utf8;
   }
-  switch (dateGranularityFromString(value)) {
+  const granularity = dateGranularityFromString(value);
+  switch (granularity) {
     // TODO: Apparently arrow only has these 2 types of date granularity:
     case 'year':
     case 'month':

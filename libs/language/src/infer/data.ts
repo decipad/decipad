@@ -5,21 +5,18 @@ import { Type, build as t } from '../type';
 
 export async function inferData(data: DataTable, ctx: Context): Promise<Type> {
   const tableType = await ctx.stack.withPush(() => {
-    console.log('will infer data...');
     const columns: Type[] = [];
     const columnNames: string[] = [];
+    console.log(data);
     for (let colIndex = 0; colIndex < data.numCols; colIndex += 1) {
       const column = getDefined(data.getColumnAt(colIndex));
-      console.log(column.type);
-      const columnType: Type = toInternalType(column.type);
+      const columnType: Type = toInternalType(column.type.toString());
       columns.push(columnType);
       columnNames.push(column.name);
     }
 
     return t.table({ length: data.length, columns, columnNames });
   });
-
-  console.log('inferred data');
 
   return tableType;
 }

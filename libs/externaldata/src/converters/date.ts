@@ -2,12 +2,12 @@ import { parseISO } from 'date-fns';
 
 type DateGranularity = 'second' | 'minute' | 'hour' | 'day' | 'month' | 'year';
 
-export function parseDate(value: string): Date | null {
+export function parseDate(value: string): number | null {
   const d = parseISO(value);
   if (d.toString() === 'Invalid Date') {
     return null;
   }
-  return d;
+  return d.getTime();
 }
 
 export function dateGranularityFromString(value: string): DateGranularity {

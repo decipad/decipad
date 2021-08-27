@@ -27,7 +27,7 @@ async function sheetNumericIdToSheetName(
   sheetId: number,
   spreadsheetId: string,
   key: ExternalKeyRecord
-): string {
+): Promise<string> {
   const metadataUrl = new URL(
     `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}`
   );
