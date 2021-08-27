@@ -10,11 +10,6 @@ module.exports = {
 
   setupFilesAfterEnv: [...setupFilesAfterEnv, './jest.setup.js'],
 
-  transformIgnorePatterns: [
-    'node_modules/(?!(@apache-arrow/es5-cjs)/)',
-    '\\.pnp\\.[^\\/]+$',
-  ],
-
   collectCoverageFrom: ['src/**/*.ts'],
   coveragePathIgnorePatterns: ['/node_modules/', 'src/testUtils'],
   coverageThreshold: {
