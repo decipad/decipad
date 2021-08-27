@@ -364,6 +364,159 @@ index 49789bd..91ce176 100644
          type: 'bytes',
          async cancel() { await reader.cancel(); },
          async pull(controller) { await next(controller); },
+diff --git a/node_modules/@apache-arrow/es5-cjs/ipc/message.ts b/node_modules/@apache-arrow/es5-cjs/ipc/message.ts
+index 34c0aa3..4b83ddb 100644
+--- a/node_modules/@apache-arrow/es5-cjs/ipc/message.ts
++++ b/node_modules/@apache-arrow/es5-cjs/ipc/message.ts
+@@ -17,7 +17,6 @@
+ 
+ import { MessageHeader } from '../enum';
+ import { flatbuffers } from 'flatbuffers';
+-import ByteBuffer = flatbuffers.ByteBuffer;
+ import { Message } from './metadata/message';
+ import { isFileHandle } from '../util/compat';
+ import { AsyncRandomAccessFile } from '../io/file';
+@@ -25,6 +24,8 @@ import { toUint8Array, ArrayBufferViewInput } from '../util/buffer';
+ import { ByteStream, ReadableSource, AsyncByteStream } from '../io/stream';
+ import { ArrowJSON, ArrowJSONLike, ITERATOR_DONE, FileHandle } from '../io/interfaces';
+ 
++const ByteBuffer = flatbuffers.ByteBuffer;
++
+ /** @ignore */ const invalidMessageType       = (type: MessageHeader) => `Expected ${MessageHeader[type]} Message in stream, but was null or length 0.`;
+ /** @ignore */ const nullMessage              = (type: MessageHeader) => `Header pointer of flatbuffer-encoded ${MessageHeader[type]} Message is null or length 0.`;
+ /** @ignore */ const invalidMessageMetadata   = (expected: number, actual: number) => `Expected to read ${expected} metadata bytes, but only read ${actual}.`;
+diff --git a/node_modules/@apache-arrow/es5-cjs/ipc/metadata/file.ts b/node_modules/@apache-arrow/es5-cjs/ipc/metadata/file.ts
+index 5a1be84..95787cc 100644
+--- a/node_modules/@apache-arrow/es5-cjs/ipc/metadata/file.ts
++++ b/node_modules/@apache-arrow/es5-cjs/ipc/metadata/file.ts
+@@ -24,7 +24,6 @@ import {
+ 
+ import { flatbuffers } from 'flatbuffers';
+ 
+-import Long = flatbuffers.Long;
+ import Builder = flatbuffers.Builder;
+ import ByteBuffer = flatbuffers.ByteBuffer;
+ 
+@@ -33,6 +32,8 @@ import { MetadataVersion } from '../../enum';
+ import { toUint8Array } from '../../util/buffer';
+ import { ArrayBufferViewInput } from '../../util/buffer';
+ 
++const Long = flatbuffers.Long;
++
+ /** @ignore */
+ class Footer_ {
+ 
+@@ -140,6 +141,7 @@ export class FileBlock {
+ 
+     /** @nocollapse */
+     public static decode(block: _Block) {
++        // @ts-ignore
+         return new FileBlock(block.metaDataLength(), block.bodyLength(), block.offset());
+     }
+ 
+@@ -155,6 +157,7 @@ export class FileBlock {
+     public bodyLength: number;
+     public metaDataLength: number;
+ 
++    // @ts-ignore
+     constructor(metaDataLength: number, bodyLength: Long | number, offset: Long | number) {
+         this.metaDataLength = metaDataLength;
+         this.offset = typeof offset === 'number' ? offset : offset.low;
+diff --git a/node_modules/@apache-arrow/es5-cjs/ipc/metadata/message.ts b/node_modules/@apache-arrow/es5-cjs/ipc/metadata/message.ts
+index 2ebb73e..b858dc8 100644
+--- a/node_modules/@apache-arrow/es5-cjs/ipc/metadata/message.ts
++++ b/node_modules/@apache-arrow/es5-cjs/ipc/metadata/message.ts
+@@ -54,7 +54,6 @@ import { MessageHeader, MetadataVersion } from '../../enum';
+ import { instance as typeAssembler } from '../../visitor/typeassembler';
+ import { fieldFromJSON, schemaFromJSON, recordBatchFromJSON, dictionaryBatchFromJSON } from './json';
+ 
+-import Long = flatbuffers.Long;
+ import Builder = flatbuffers.Builder;
+ import ByteBuffer = flatbuffers.ByteBuffer;
+ 
+@@ -65,6 +64,8 @@ import {
+     Bool, Null, Int, Float, Date_, Time, Interval, Timestamp, IntBitWidth, Int32, TKeys,
+ } from '../../type';
+ 
++const Long = flatbuffers.Long;
++
+ /**
+  * @ignore
+  * @private
+@@ -82,6 +83,7 @@ export class Message<T extends MessageHeader = any> {
+     public static decode(buf: ArrayBufferViewInput) {
+         buf = new ByteBuffer(toUint8Array(buf));
+         const _message = _Message.getRootAsMessage(buf);
++        // @ts-ignore
+         const bodyLength: Long = _message.bodyLength()!;
+         const version: MetadataVersion = _message.version();
+         const headerType: MessageHeader = _message.headerType();
+@@ -138,6 +140,7 @@ export class Message<T extends MessageHeader = any> {
+     public isRecordBatch(): this is Message<MessageHeader.RecordBatch> { return this.headerType === MessageHeader.RecordBatch; }
+     public isDictionaryBatch(): this is Message<MessageHeader.DictionaryBatch> { return this.headerType === MessageHeader.DictionaryBatch; }
+ 
++    // @ts-ignore
+     constructor(bodyLength: Long | number, version: MetadataVersion, headerType: T, header?: any) {
+         this._version = version;
+         this._headerType = headerType;
+@@ -158,6 +161,7 @@ export class RecordBatch {
+     public get nodes() { return this._nodes; }
+     public get length() { return this._length; }
+     public get buffers() { return this._buffers; }
++    // @ts-ignore
+     constructor(length: Long | number, nodes: FieldNode[], buffers: BufferRegion[]) {
+         this._nodes = nodes;
+         this._buffers = buffers;
+@@ -181,6 +185,7 @@ export class DictionaryBatch {
+     public get nodes(): FieldNode[] { return this.data.nodes; }
+     public get buffers(): BufferRegion[] { return this.data.buffers; }
+ 
++    // @ts-ignore
+     constructor(data: RecordBatch, id: Long | number, isDelta = false) {
+         this._data = data;
+         this._isDelta = isDelta;
+@@ -195,6 +200,7 @@ export class DictionaryBatch {
+ export class BufferRegion {
+     public offset: number;
+     public length: number;
++    // @ts-ignore
+     constructor(offset: Long | number, length: Long | number) {
+         this.offset = typeof offset === 'number' ? offset : offset.low;
+         this.length = typeof length === 'number' ? length : length.low;
+@@ -208,6 +214,7 @@ export class BufferRegion {
+ export class FieldNode {
+     public length: number;
+     public nullCount: number;
++    // @ts-ignore
+     constructor(length: Long | number, nullCount: Long | number) {
+         this.length = typeof length === 'number' ? length : length.low;
+         this.nullCount = typeof nullCount === 'number' ? nullCount : nullCount.low;
+@@ -302,21 +309,25 @@ function decodeSchema(_schema: _Schema, dictionaries: Map<number, DataType> = ne
+ 
+ /** @ignore */
+ function decodeRecordBatch(batch: _RecordBatch, version = MetadataVersion.V4) {
++    // @ts-ignore
+     return new RecordBatch(batch.length(), decodeFieldNodes(batch), decodeBuffers(batch, version));
+ }
+ 
+ /** @ignore */
+ function decodeDictionaryBatch(batch: _DictionaryBatch, version = MetadataVersion.V4) {
++    // @ts-ignore
+     return new DictionaryBatch(RecordBatch.decode(batch.data()!, version), batch.id(), batch.isDelta());
+ }
+ 
+ /** @ignore */
+ function decodeBufferRegion(b: _Buffer) {
++    // @ts-ignore
+     return new BufferRegion(b.offset(), b.length());
+ }
+ 
+ /** @ignore */
+ function decodeFieldNode(f: _FieldNode) {
++    // @ts-ignore
+     return new FieldNode(f.length(), f.nullCount());
+ }
+ 
 diff --git a/node_modules/@apache-arrow/es5-cjs/ipc/reader.ts b/node_modules/@apache-arrow/es5-cjs/ipc/reader.ts
 index a150ac1..b1a4f8b 100644
 --- a/node_modules/@apache-arrow/es5-cjs/ipc/reader.ts
@@ -408,16 +561,66 @@ index d5e121d..8ff8332 100644
      protected _children?: Column<T[keyof T]>[];
  
      public get schema() { return this._schema; }
+diff --git a/node_modules/@apache-arrow/es5-cjs/type.ts b/node_modules/@apache-arrow/es5-cjs/type.ts
+index 7d5c051..59412fd 100644
+--- a/node_modules/@apache-arrow/es5-cjs/type.ts
++++ b/node_modules/@apache-arrow/es5-cjs/type.ts
+@@ -18,11 +18,9 @@
+ /* eslint-disable @typescript-eslint/naming-convention */
+ 
+ import { Field } from './schema';
+-import { flatbuffers } from 'flatbuffers';
+ import { VectorType as V } from './interfaces';
+ import { TypedArrayConstructor } from './interfaces';
+ 
+-import Long = flatbuffers.Long;
+ import {
+     Type,
+     Precision, UnionMode,
+@@ -197,8 +195,6 @@ export class Float<T extends Floats = Floats> extends DataType<T> {
+             case Precision.SINGLE: return Float32Array;
+             case Precision.DOUBLE: return Float64Array;
+         }
+-        // @ts-ignore
+-        throw new Error(`Unrecognized ${this[Symbol.toStringTag]} type`);
+     }
+     public toString() { return `Float${(this.precision << 5) || 16}`; }
+     protected static [Symbol.toStringTag] = ((proto: Float) => {
+@@ -568,6 +564,7 @@ export class Dictionary<T extends DataType = any, TKey extends TKeys = TKeys> ex
+     public readonly indices: TKey;
+     public readonly dictionary: T;
+     public readonly isOrdered: boolean;
++    // @ts-ignore
+     constructor(dictionary: T, indices: TKey, id?: Long | number | null, isOrdered?: boolean | null) {
+         super();
+         this.indices = indices;
 diff --git a/node_modules/@apache-arrow/es5-cjs/util/buffer.ts b/node_modules/@apache-arrow/es5-cjs/util/buffer.ts
-index 86dae86..691be4b 100644
+index 86dae86..0004bdd 100644
 --- a/node_modules/@apache-arrow/es5-cjs/util/buffer.ts
 +++ b/node_modules/@apache-arrow/es5-cjs/util/buffer.ts
-@@ -86,8 +86,8 @@ export function joinUint8Arrays(chunks: Uint8Array[], size?: number | null): [Ui
+@@ -17,11 +17,12 @@
+ 
+ import { flatbuffers } from 'flatbuffers';
+ import { encodeUtf8 } from '../util/utf8';
+-import ByteBuffer = flatbuffers.ByteBuffer;
+ import { TypedArray, TypedArrayConstructor } from '../interfaces';
+ import { BigIntArray, BigIntArrayConstructor } from '../interfaces';
+ import { isPromise, isIterable, isAsyncIterable, isIteratorResult, BigInt64Array, BigUint64Array } from './compat';
+ 
++const ByteBuffer = flatbuffers.ByteBuffer;
++
+ /** @ignore */
+ const SharedArrayBuf = (typeof SharedArrayBuffer !== 'undefined' ? SharedArrayBuffer : ArrayBuffer);
+ 
+@@ -85,9 +86,11 @@ export function joinUint8Arrays(chunks: Uint8Array[], size?: number | null): [Ui
+ }
  
  /** @ignore */
++// @ts-ignore
  export type ArrayBufferViewInput = ArrayBufferView | ArrayBufferLike | ArrayBufferView | Iterable<number> | ArrayLike<number> | ByteBuffer | string | null | undefined  |
 -                    IteratorResult<ArrayBufferView | ArrayBufferLike | ArrayBufferView | Iterable<number> | ArrayLike<number> | ByteBuffer | string | null | undefined> |
 -          ReadableStreamReadResult<ArrayBufferView | ArrayBufferLike | ArrayBufferView | Iterable<number> | ArrayLike<number> | ByteBuffer | string | null | undefined> ;
++                    // @ts-ignore
 +                    IteratorResult<ArrayBufferView | ArrayBufferLike | ArrayBufferView | Iterable<number> | ArrayLike<number> | ByteBuffer | string | null | undefined>;
 +          // | ReadableStreamReadResult<ArrayBufferView | ArrayBufferLike | ArrayBufferView | Iterable<number> | ArrayLike<number> | ByteBuffer | string | null | undefined> ;
  
@@ -476,3 +679,24 @@ index 9975919..8b6e817 100644
          const child = this.type.children[0] as Field<Struct<{ key: K; value: V }>>;
          return Vector.new(this.data.clone(new List<Struct<{ key: K; value: V }>>(child)));
      }
+diff --git a/node_modules/@apache-arrow/es5-cjs/visitor/typeassembler.ts b/node_modules/@apache-arrow/es5-cjs/visitor/typeassembler.ts
+index 4cd65d9..7bed28d 100644
+--- a/node_modules/@apache-arrow/es5-cjs/visitor/typeassembler.ts
++++ b/node_modules/@apache-arrow/es5-cjs/visitor/typeassembler.ts
+@@ -16,7 +16,6 @@
+ // under the License.
+ 
+ import { flatbuffers } from 'flatbuffers';
+-import Long = flatbuffers.Long;
+ import Builder = flatbuffers.Builder;
+ 
+ import * as type from '../type';
+@@ -43,6 +42,8 @@ import {
+     Map as Map_,
+ } from '../fb/Schema';
+ 
++const Long = flatbuffers.Long;
++
+ /** @ignore */
+ export interface TypeAssembler extends Visitor {
+     visit<T extends type.DataType>(node: T, builder: Builder): number | undefined;
