@@ -1,6 +1,5 @@
 const {
   setupFilesAfterEnv = [],
-  setupFiles = [],
   transform,
   ...baseConfig
 } = require('../../jest-base.config');
