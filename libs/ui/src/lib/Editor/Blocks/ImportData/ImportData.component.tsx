@@ -79,13 +79,11 @@ export const ImportDataElement: PlatePluginComponent = (props) => {
   const firstResultError = blockResults?.results?.find(
     (r) => !r.value && r?.valueType?.errorCause
   )?.valueType?.errorCause;
+
   const externalIdEditable = !externalDataSourceId;
 
   const needsAuthentication: boolean =
-    provider &&
-    provider !== 'internal' &&
-    firstResultError &&
-    firstResultError.message.match(/needs auth/i);
+    provider && provider !== 'internal' && firstResultError;
 
   const needsCreateOrUpdateExternalData: boolean =
     createOrUpdateExternalData &&
@@ -103,7 +101,7 @@ export const ImportDataElement: PlatePluginComponent = (props) => {
       <ImportDataIconElement contentType={contentType} />
       {error && <span css={errorStyles}>{error}</span>}
       <div>
-        <label htmlFor={`${blockId}:provider`}>provider = </label>
+        <label htmlFor={`${blockId}:provider`}>provider: </label>
         <select
           id={`${blockId}:provider`}
           value={provider}
@@ -127,7 +125,7 @@ export const ImportDataElement: PlatePluginComponent = (props) => {
         </select>
       </div>
       <div>
-        <label htmlFor={`${blockId}:varname`}>var name = </label>
+        <label htmlFor={`${blockId}:varname`}>var name: </label>
         <input
           id={`${blockId}:varname`}
           type="text"
@@ -147,7 +145,7 @@ export const ImportDataElement: PlatePluginComponent = (props) => {
       </div>
       {provider && provider !== 'internal' && (
         <div>
-          <label htmlFor={`${blockId}:externalId`}>externalId = </label>
+          <label htmlFor={`${blockId}:externalId`}>URL: </label>
           {externalIdEditable ? (
             <input
               id={`${blockId}:externalId`}
@@ -166,11 +164,12 @@ export const ImportDataElement: PlatePluginComponent = (props) => {
               }}
             ></input>
           ) : (
-            <span>{externalId}</span>
+            <a href="{externalId}" target="_blank">
+              {externalId}
+            </a>
           )}
         </div>
       )}
-      <div>external data source id = {externalDataSourceId}</div>
       {externalId && needsCreateOrUpdateExternalData && (
         <div>
           <Button

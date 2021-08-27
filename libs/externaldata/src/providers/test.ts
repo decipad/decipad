@@ -12,7 +12,7 @@ async function fetch(
 ): Promise<Table> {
   const dataUrl = options.useThirdPartyUrl ? options.useThirdPartyUrl : id;
 
-  const { contentType, body } = await request(dataUrl, key);
+  const { contentType, body } = await request(new URL(dataUrl), key);
   return toTable(contentType, body as string);
 }
 

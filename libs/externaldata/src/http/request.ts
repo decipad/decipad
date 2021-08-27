@@ -18,7 +18,7 @@ interface RequestResponse {
 }
 
 export async function request(
-  url: string,
+  url: URL,
   key: ExternalKeyRecord,
   json = false
 ): Promise<RequestResponse> {
@@ -30,7 +30,7 @@ export async function request(
       Referer: config.urlBase, // Google APIs require a referer header
     },
   };
-  const response = await fetch(url, fetchOptions);
+  const response = await fetch(url.toString(), fetchOptions);
 
   if (!response.ok) {
     await handleResponseError(response);
