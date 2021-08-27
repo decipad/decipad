@@ -77,8 +77,7 @@ async function fetchData(
   };
 
   const provider = getProvider(source.provider);
-  const table = await provider.fetch(source.externalId, key, options);
-  console.log('TABLE (arrow):', table);
+  const table = await provider.fetch(source.externalId, key, provider, options);
   return {
     statusCode: 200,
     body: encodeTable(table),
