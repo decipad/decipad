@@ -9,12 +9,13 @@ import {
   parse as decodeCookie,
   stringify as encodeCookie,
 } from 'simple-cookie';
-import { ExternalDataSource } from '@decipad/backendtypes';
+import { ExternalDataSource, Pad } from '@decipad/backendtypes';
 import test from './sandbox';
 import getDefined from './utils/get-defined';
 
 test('external data source', (ctx) => {
   const { test: it } = ctx;
+  let pad: Pad | undefined;
   let externalDataSource: ExternalDataSource | undefined;
   let thirdPartyServer: ReturnType<typeof createServer> | undefined;
   let thirdPartyServerPort: number | undefined;
@@ -36,12 +37,48 @@ test('external data source', (ctx) => {
   beforeAll(async () => {
     const client = ctx.graphql.withAuth(await ctx.auth());
 
+    const workspace = (
+      await client.mutate({
+        mutation: ctx.gql`
+          mutation {
+            createWorkspace(workspace: { name: "Workspace 1" }) {
+              id
+              name
+            }
+          }
+        `,
+      })
+    ).data.createWorkspace;
+
+    expect(workspace).toMatchObject({ name: 'Workspace 1' });
+
+    pad = (
+      await client.mutate({
+        mutation: ctx.gql`
+          mutation {
+            createPad(
+              workspaceId: "${workspace.id}"
+              pad: { name: "Pad 1" }
+            ) {
+              id
+              name
+            }
+          }
+        `,
+      })
+    ).data.createPad;
+  });
+
+  beforeAll(async () => {
+    const client = ctx.graphql.withAuth(await ctx.auth());
+
     const newDataSource = (
       await client.mutate({
         mutation: ctx.gql`
           mutation {
             createExternalDataSource(
               dataSource: {
+                padId: "${getDefined(pad).id}"
                 name: "test data source 1"
                 provider: testdatasource
                 externalId: "external id"
@@ -50,7 +87,6 @@ test('external data source', (ctx) => {
               id
               dataUrl
               authUrl
-              keys { id }
             }
           }
         `,
@@ -61,7 +97,6 @@ test('external data source', (ctx) => {
       id: expect.stringMatching(/.+/),
       dataUrl: expect.stringMatching(/http:\/\/.+/),
       authUrl: expect.stringMatching(/http:\/\/.+/),
-      keys: [],
     });
 
     externalDataSource = newDataSource;
@@ -98,7 +133,7 @@ test('external data source', (ctx) => {
   });
 
   it('client is able to do the oauth dance', async () => {
-    let saveTokenUrl: string | null = null;
+    let callbackUrl: string | null = null;
     const fetchWithAuthOptions = ctx.http.withAuthOptions(
       (await ctx.auth()).token
     );
@@ -138,7 +173,7 @@ test('external data source', (ctx) => {
       expect(params.get('redirect_uri')).toMatch(
         /^http:\/\/localhost:[0-9]+\/api\/externaldatasources\/callback/
       );
-      saveTokenUrl = params.get('redirect_uri');
+      callbackUrl = params.get('redirect_uri');
 
       res.statusCode = 201;
       res.end('ok');
@@ -147,7 +182,7 @@ test('external data source', (ctx) => {
     // simulate client-side redirect
     const authResponse = await fetch(getDefined(redirectTo));
     expect(authResponse.ok).toBe(true);
-    const url = getDefined(saveTokenUrl, 'no save token url');
+    const url = getDefined(callbackUrl, 'no save token url');
     authCode = nanoid();
     const saveToken = new URL(
       `${url}?code=${encodeURIComponent(authCode)}&externaldatasourceid=${
@@ -194,7 +229,7 @@ test('external data source', (ctx) => {
     };
 
     // continue simulating client-side redirect
-    const saveTokenResponse = await fetch(saveToken.toString(), {
+    await fetch(saveToken.toString(), {
       ...fetchWithAuthOptions,
       headers: {
         ...fetchWithAuthOptions.headers,
@@ -204,7 +239,6 @@ test('external data source', (ctx) => {
         cookie: cookies?.map((cookie) => encodeCookie(cookie)).join(', ') || '',
       },
     });
-    expect(saveTokenResponse.ok).toBe(true);
   });
 
   it('fetching data works after having access token', async () => {
