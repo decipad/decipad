@@ -97,7 +97,6 @@ export const handler = handle(
               )
             );
           } else {
-            console.log('auth callback:', results);
             // eslint-disable-next-line camelcase
             const { scope, token_type = 'Bearer' } = results;
             if (scope && scope !== provider.scope) {

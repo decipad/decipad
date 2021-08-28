@@ -52,18 +52,38 @@ export const useExternalDataPlugin = ({
   );
   const location = useLocation();
 
+  const saveState = useCallback(
+    (
+      importState: OneExternalDataImport,
+      changes: Partial<OneExternalDataImport>
+    ) => {
+      Object.assign(importState, changes);
+      // trigger reference change
+      setExternalDataState([...externalDataState]);
+    },
+    [externalDataState]
+  );
+
   useEffect(() => {
     (async () => {
       for (const externalDataSource of externalDataState) {
         const { padId, blockId, provider, externalId, error } =
           externalDataSource;
-        if (
+
+        const needsDataSourceCreation =
           !error && // break auth if we encountered an error
           !externalDataSource.externalDataSourceId &&
-          !externalDataSource.creatingExternalDataSource
-        ) {
-          externalDataSource.creatingExternalDataSource = true;
-          setExternalDataState([...externalDataState]);
+          !externalDataSource.creatingExternalDataSource;
+
+        const needsAuthentication =
+          externalDataSource.externalDataSourceId &&
+          externalDataSource.needsAuthentication &&
+          !externalDataSource.authenticated &&
+          !externalDataSource.authenticating &&
+          externalDataSource.authUrl;
+
+        if (needsDataSourceCreation) {
+          saveState(externalDataSource, { creatingExternalDataSource: true });
           try {
             const { externalDataSourceId, dataUrl, authUrl } =
               // eslint-disable-next-line no-await-in-loop
@@ -74,8 +94,7 @@ export const useExternalDataPlugin = ({
                 externalId,
               });
 
-            externalDataSource.authUrl = authUrl;
-            externalDataSource.externalDataSourceId = externalDataSourceId;
+            saveState(externalDataSource, { authUrl, externalDataSourceId });
 
             saveToDocState(editor, blockId, {
               'data-error': '', // remove the error if there was one
@@ -84,27 +103,21 @@ export const useExternalDataPlugin = ({
               'data-href': dataUrl,
             });
           } catch (err) {
-            externalDataSource.error = err.message;
+            saveState(externalDataSource, { error: err.message });
             saveToDocState(editor, blockId, {
               'data-error': err.message,
             });
           } finally {
-            externalDataSource.creatingExternalDataSource = false;
-            setExternalDataState([...externalDataState]);
+            saveState(externalDataSource, {
+              creatingExternalDataSource: false,
+            });
           }
-        } else if (
-          externalDataSource.externalDataSourceId &&
-          externalDataSource.needsAuthentication &&
-          !externalDataSource.authenticated &&
-          !externalDataSource.authenticating &&
-          externalDataSource.authUrl
-        ) {
-          externalDataSource.authenticating = true;
+        } else if (needsAuthentication && externalDataSource.authUrl) {
           externalDataState.splice(
             externalDataState.findIndex((b) => b.blockId === blockId),
             1
           );
-          setExternalDataState([...externalDataState]);
+          saveState(externalDataSource, { authenticating: true });
           // eslint-disable-next-line no-await-in-loop
           await externalData.authenticate(
             externalDataSource.authUrl,
@@ -113,7 +126,7 @@ export const useExternalDataPlugin = ({
         }
       }
     })();
-  }, [editor, externalDataState, location.pathname]);
+  }, [editor, externalDataState, location.pathname, saveState]);
 
   const createOrUpdateExternalData = useCallback(
     (options: CreateOrUpdateExternalDataOptions): void => {

@@ -77,7 +77,6 @@ export const handler = handle(
       redirect_uri: `${config.urlBase}${config.apiPathBase}/externaldatasources/callback`,
       cacheBuster: nanoid(),
     });
-    console.log('authorizeUrl:', authorizeUrl);
 
     // set client cookies
     const cookies = [
