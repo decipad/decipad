@@ -6,7 +6,6 @@ const {
 module.exports = {
   ...baseConfig,
   displayName: 'language',
-  // testEnvironment: 'jsdom',
 
   setupFilesAfterEnv: [...setupFilesAfterEnv, './jest.setup.js'],
 
