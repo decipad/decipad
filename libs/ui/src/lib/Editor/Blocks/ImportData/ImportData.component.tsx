@@ -170,9 +170,10 @@ export const ImportDataElement: PlatePluginComponent = (props) => {
           )}
         </div>
       )}
-      {externalId && needsCreateOrUpdateExternalData && (
+      {(!externalDataSourceId || !!error || !!firstResultError) && (
         <div>
           <Button
+            disabled={!needsCreateOrUpdateExternalData}
             primary
             onClick={() => {
               if (createOrUpdateExternalData) {
@@ -183,7 +184,7 @@ export const ImportDataElement: PlatePluginComponent = (props) => {
                   provider,
                   externalId,
                   externalDataSourceId,
-                  needsAuthentication,
+                  error: firstResultError?.toString() || undefined,
                 });
               }
             }}

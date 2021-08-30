@@ -186,7 +186,9 @@ function getBlocks(value: SlateNode[]): Program {
   return value
     .filter(
       (block) =>
-        block.type === ELEMENT_CODE_BLOCK || block.type === ELEMENT_IMPORT_DATA
+        block.type === ELEMENT_CODE_BLOCK ||
+        (block.type === ELEMENT_IMPORT_DATA &&
+          (block as ImportDataNode)['data-href'])
     )
     .map((block) => {
       if (block.type === ELEMENT_CODE_BLOCK) {

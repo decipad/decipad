@@ -7,7 +7,7 @@ interface CreateOrUpdateExternalDataOptions {
   provider: string;
   externalId: string;
   externalDataSourceId?: string;
-  needsAuthentication: boolean;
+  error?: string;
 }
 
 export type ExternalAuthenticationContextValue = {

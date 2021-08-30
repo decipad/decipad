@@ -20,7 +20,6 @@ interface CreateOrUpdateExternalDataOptions {
   provider: string;
   externalId: string;
   externalDataSourceId?: string;
-  needsAuthentication: boolean;
 }
 
 interface UseExternalDataPluginReturn {
@@ -37,7 +36,6 @@ interface OneExternalDataImport {
   externalDataSourceId?: string;
   authUrl?: string;
   creatingExternalDataSource: boolean;
-  needsAuthentication: boolean;
   authenticating: boolean;
   authenticated: boolean;
   error?: string;
@@ -79,8 +77,8 @@ export const useExternalDataPlugin = ({
           !externalDataSource.creatingExternalDataSource;
 
         const needsAuthentication =
+          !!error &&
           externalDataSource.externalDataSourceId &&
-          externalDataSource.needsAuthentication &&
           !externalDataSource.authenticated &&
           !externalDataSource.authenticating &&
           externalDataSource.authUrl;
@@ -137,33 +135,30 @@ export const useExternalDataPlugin = ({
 
   const createOrUpdateExternalData = useCallback(
     (options: CreateOrUpdateExternalDataOptions): void => {
-      const block = externalDataState.find(
-        (b) => b.blockId === options.blockId
+      setExternalDataState(
+        produce((externalDatas) => {
+          const block = externalDatas.find(
+            (b) => b.blockId === options.blockId
+          );
+          if (block) {
+            Object.assign(block, {
+              ...options,
+              authenticated: false,
+              authenticating: false,
+              creatingExternalDataSource: false,
+            });
+          } else {
+            externalDatas.push({
+              ...options,
+              authenticating: false,
+              authenticated: false,
+              creatingExternalDataSource: false,
+            });
+          }
+        })
       );
-      if (block) {
-        // force re-authenticating
-        Object.assign(block, {
-          ...options,
-          authenticated: false,
-          authenticating: false,
-          creatingExternalDataSource: false,
-          error: undefined,
-        });
-        setExternalDataState([...externalDataState]);
-      } else {
-        // we're not processing this block, so let's add it to the state.
-        setExternalDataState([
-          ...externalDataState,
-          {
-            ...options,
-            authenticating: false,
-            creatingExternalDataSource: false,
-            authenticated: false,
-          },
-        ]);
-      }
     },
-    [externalDataState, setExternalDataState]
+    [setExternalDataState]
   );
 
   return {
