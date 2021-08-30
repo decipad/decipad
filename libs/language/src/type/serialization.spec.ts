@@ -6,35 +6,39 @@ import {
   serializeType,
 } from './serialization';
 
-const meter: AST.Unit = { unit: 'meter' } as unknown as AST.Unit;
+const meter: AST.Unit = { unit: 'meter', exp: 1 } as unknown as AST.Unit;
 const errorCause = InferError.expectedButGot('A', 'B');
 
 it('can stringify a type', () => {
   expect(serializeType(t.number())).toMatchInlineSnapshot(`
     Object {
-      "kind": "scalar",
-      "type": "number",
+      "kind": "number",
       "unit": null,
     }
   `);
   expect(serializeType(t.number([meter]))).toMatchInlineSnapshot(`
     Object {
-      "kind": "scalar",
-      "type": "number",
+      "kind": "number",
       "unit": Array [
         Object {
+          "exp": 1,
           "unit": "meter",
         },
       ],
     }
   `);
-  expect(serializeType(t.timeQuantity(['month', 'year', 'day'])))
+  expect(serializeType(t.scalar('string'))).toMatchInlineSnapshot(`
+    Object {
+      "kind": "scalar",
+      "type": "string",
+    }
+  `);
+  expect(serializeType(t.timeQuantity(['month', 'day'])))
     .toMatchInlineSnapshot(`
       Object {
         "kind": "time-quantity",
         "timeUnits": Array [
           "month",
-          "year",
           "day",
         ],
       }
@@ -42,39 +46,23 @@ it('can stringify a type', () => {
   expect(serializeType(t.column(t.number(), 2))).toMatchInlineSnapshot(`
     Object {
       "cellType": Object {
-        "kind": "scalar",
-        "type": "number",
+        "kind": "number",
         "unit": null,
       },
       "columnSize": 2,
       "kind": "column",
     }
   `);
-  expect(
-    serializeType(
-      t.tuple([t.number(), t.column(t.number(), 10)], ['hi', 'bye'])
-    )
-  ).toMatchInlineSnapshot(`
+  expect(serializeType(t.tuple([t.number()], ['hi']))).toMatchInlineSnapshot(`
     Object {
       "kind": "tuple",
       "tupleNames": Array [
         "hi",
-        "bye",
       ],
       "tupleTypes": Array [
         Object {
-          "kind": "scalar",
-          "type": "number",
+          "kind": "number",
           "unit": null,
-        },
-        Object {
-          "cellType": Object {
-            "kind": "scalar",
-            "type": "number",
-            "unit": null,
-          },
-          "columnSize": 10,
-          "kind": "column",
         },
       ],
     }
@@ -91,77 +79,62 @@ it('can stringify a type', () => {
     }
   `);
   expect(serializeType(t.impossible(errorCause))).toMatchInlineSnapshot(`
-Object {
-  "errorCause": ErrSpec:expectedButGot(["A","B"]),
-  "kind": "type-error",
-}
-`);
+    Object {
+      "errorCause": ErrSpec:expectedButGot(["A","B"]),
+      "kind": "type-error",
+    }
+  `);
 });
 
 it('can parse a type', () => {
   const unitlessNumber: SerializedType = {
-    kind: 'scalar',
-    type: 'number',
+    kind: 'number',
     unit: null,
   };
+  const testDeserialize = (x: SerializedType) => deserializeType(x).toString();
 
   expect(
-    deserializeType({
-      kind: 'date',
-      date: 'month',
-    })
-  ).toMatchObject({
-    date: 'month',
-  });
+    testDeserialize({ kind: 'date', date: 'month' })
+  ).toMatchInlineSnapshot(`"month"`);
 
-  expect(deserializeType(unitlessNumber)).toMatchObject({
-    type: 'number',
-    unit: null,
-  });
+  expect(testDeserialize(unitlessNumber)).toMatchInlineSnapshot(`"<number>"`);
 
   expect(
-    deserializeType({
-      kind: 'scalar',
-      type: 'number',
+    testDeserialize({
+      kind: 'number',
       unit: [meter],
     })
-  ).toMatchObject({
-    type: 'number',
-    unit: [meter],
-  });
+  ).toMatchInlineSnapshot(`"meter"`);
 
   expect(
-    deserializeType({
+    testDeserialize({
+      kind: 'scalar',
+      type: 'string',
+    })
+  ).toMatchInlineSnapshot(`"<string>"`);
+
+  expect(
+    testDeserialize({
       kind: 'range',
       rangeOf: unitlessNumber,
     })
-  ).toMatchObject({
-    rangeOf: {
-      type: 'number',
-    },
-  });
+  ).toMatchInlineSnapshot(`"range of <number>"`);
 
   expect(
-    deserializeType({
+    testDeserialize({
       kind: 'column',
       cellType: unitlessNumber,
       columnSize: 123,
     })
-  ).toMatchObject({
-    cellType: { type: 'number' },
-    columnSize: 123,
-  });
+  ).toMatchInlineSnapshot(`"<number> x 123"`);
 
   expect(
-    deserializeType({
+    testDeserialize({
       kind: 'tuple',
       tupleTypes: [unitlessNumber, unitlessNumber],
       tupleNames: ['Hi', 'Hi2'],
     })
-  ).toMatchObject({
-    tupleTypes: [{ type: 'number' }, { type: 'number' }],
-    tupleNames: ['Hi', 'Hi2'],
-  });
+  ).toMatchInlineSnapshot(`"[ Hi = <number>, Hi2 = <number> ]"`);
 
   expect(
     deserializeType({
@@ -173,11 +146,11 @@ it('can parse a type', () => {
   });
 
   expect(
-    deserializeType({
+    testDeserialize({
       kind: 'imported-data',
       dataUrl: 'http://ex.com/1',
     })
-  ).toMatchObject({ dataUrl: 'http://ex.com/1' });
+  ).toMatchInlineSnapshot(`"<data url=\\"http://ex.com/1\\">"`);
 
   expect(deserializeType({ kind: 'function' })).toMatchObject({
     functionness: true,
@@ -185,7 +158,5 @@ it('can parse a type', () => {
 
   expect(
     deserializeType({ kind: 'type-error', errorCause: errorCause.spec })
-  ).toMatchObject({
-    errorCause,
-  });
+  ).toMatchObject({ errorCause });
 });

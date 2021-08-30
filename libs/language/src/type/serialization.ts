@@ -4,7 +4,8 @@ import { Time } from '../date';
 import { ErrSpec, InferError } from './InferError';
 
 export type SerializedType =
-  | { kind: 'scalar'; type: TypeName; unit: AST.Unit[] | null }
+  | { kind: 'number'; unit: AST.Unit[] | null }
+  | { kind: 'scalar'; type: TypeName }
   | { kind: 'date'; date: Time.Specificity }
   | { kind: 'range'; rangeOf: SerializedType }
   | { kind: 'column'; cellType: SerializedType; columnSize: number }
@@ -15,8 +16,10 @@ export type SerializedType =
   | { kind: 'type-error'; errorCause: ErrSpec };
 
 export function serializeType(type: Type): SerializedType {
-  if (type.type) {
-    return { kind: 'scalar', type: type.type, unit: type.unit };
+  if (type.type === 'number') {
+    return { kind: 'number', unit: type.unit };
+  } else if (type.type) {
+    return { kind: 'scalar', type: type.type };
   } else if (type.date) {
     return { kind: 'date', date: type.date };
   } else if (type.timeUnits) {
@@ -49,8 +52,10 @@ export function serializeType(type: Type): SerializedType {
 /* eslint-disable-next-line consistent-return */
 export function deserializeType(type: SerializedType): Type {
   switch (type.kind) {
+    case 'number':
+      return t.number(type.unit);
     case 'scalar':
-      return type.type === 'number' ? t.number(type.unit) : t.scalar(type.type);
+      return t.scalar(type.type);
     case 'date':
       return t.date(type.date);
     case 'range':
