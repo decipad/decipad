@@ -4,7 +4,7 @@ type DateGranularity = 'second' | 'minute' | 'hour' | 'day' | 'month' | 'year';
 
 export function parseDate(value: string): number | null {
   const d = parseISO(value);
-  if (d.toString() === 'Invalid Date') {
+  if (Number.isNaN(d.valueOf())) {
     return null;
   }
   return d.getTime();
