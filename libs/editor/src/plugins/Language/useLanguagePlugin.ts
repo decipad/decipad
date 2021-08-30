@@ -176,12 +176,9 @@ function withBlock(
   blocks: ParsedProgramBlocks,
   fn: (block: ParsedProgramBlock) => void
 ) {
-  const idx = blocks.findIndex((b) => b && b.id === id);
-  if (idx >= 0) {
-    const block = blocks[idx];
-    if (block) {
-      fn(block);
-    }
+  const block = blocks.find((b) => b?.id === id);
+  if (block != null) {
+    fn(block);
   }
 }
 
