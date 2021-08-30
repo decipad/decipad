@@ -14,7 +14,7 @@ import { setUnit } from './utils';
 
 import * as t from './build';
 
-export * from './serialization'
+export * from './serialization';
 export { InferError, inverseExponent, t as build };
 
 export const scalarTypeNames = ['number', 'string', 'boolean'];

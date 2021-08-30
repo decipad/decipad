@@ -56,13 +56,13 @@
     "emails": {
       "tags": []
     },
-    "graphqlresource": {
-      "tags": []
-    },
     "eslint-config-decipad": {
       "tags": []
     },
     "fnqueue": {
+      "tags": []
+    },
+    "graphqlresource": {
       "tags": []
     },
     "graphqlserver": {

@@ -42,7 +42,7 @@ expect.addSnapshotSerializer({
   test: (v) => v != null && typeof v.errType === 'string',
   print: ({ errType, ...errData }) => {
     if (errData[errType] != null && Object.keys(errData).length === 1) {
-      return `ErrSpec:${errType}(${JSON.stringify(errData[errType])})`
+      return `ErrSpec:${errType}(${JSON.stringify(errData[errType])})`;
     } else {
       const errDataString = Object.entries(errData)
         .map(([key, value]) => `"${key}" => ${JSON.stringify(value)}`)
