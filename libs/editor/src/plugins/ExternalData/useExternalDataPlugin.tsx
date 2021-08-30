@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Node, Transforms } from 'slate';
+import { produce } from 'immer';
 import { TEditor } from '@udecode/plate';
 import { useLocation } from 'react-router-dom';
 import * as externalData from './external-data';
@@ -53,15 +54,17 @@ export const useExternalDataPlugin = ({
   const location = useLocation();
 
   const saveState = useCallback(
-    (
-      importState: OneExternalDataImport,
-      changes: Partial<OneExternalDataImport>
-    ) => {
-      Object.assign(importState, changes);
-      // trigger reference change
-      setExternalDataState([...externalDataState]);
+    (blockId: string, changes: Partial<OneExternalDataImport>) => {
+      setExternalDataState(
+        produce((externalDataImports) => {
+          const dataImport = externalDataImports.find(
+            (i) => i.blockId === blockId
+          );
+          Object.assign(dataImport, changes);
+        })
+      );
     },
-    [externalDataState]
+    [setExternalDataState]
   );
 
   useEffect(() => {
@@ -83,7 +86,7 @@ export const useExternalDataPlugin = ({
           externalDataSource.authUrl;
 
         if (needsDataSourceCreation) {
-          saveState(externalDataSource, { creatingExternalDataSource: true });
+          saveState(blockId, { creatingExternalDataSource: true });
           try {
             const { externalDataSourceId, dataUrl, authUrl } =
               // eslint-disable-next-line no-await-in-loop
@@ -94,7 +97,7 @@ export const useExternalDataPlugin = ({
                 externalId,
               });
 
-            saveState(externalDataSource, { authUrl, externalDataSourceId });
+            saveState(blockId, { authUrl, externalDataSourceId });
 
             saveToDocState(editor, blockId, {
               'data-error': '', // remove the error if there was one
@@ -103,21 +106,25 @@ export const useExternalDataPlugin = ({
               'data-href': dataUrl,
             });
           } catch (err) {
-            saveState(externalDataSource, { error: err.message });
+            saveState(blockId, { error: err.message });
             saveToDocState(editor, blockId, {
               'data-error': err.message,
             });
           } finally {
-            saveState(externalDataSource, {
+            saveState(blockId, {
               creatingExternalDataSource: false,
             });
           }
         } else if (needsAuthentication && externalDataSource.authUrl) {
-          externalDataState.splice(
-            externalDataState.findIndex((b) => b.blockId === blockId),
-            1
+          setExternalDataState(
+            produce((dataImports) => {
+              dataImports.splice(
+                externalDataState.findIndex((b) => b.blockId === blockId),
+                1
+              );
+            })
           );
-          saveState(externalDataSource, { authenticating: true });
+
           // eslint-disable-next-line no-await-in-loop
           await externalData.authenticate(
             externalDataSource.authUrl,
