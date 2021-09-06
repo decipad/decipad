@@ -59,7 +59,7 @@ export const createAutoPairsPlugin = (): PlatePlugin => ({
               (p) => p.end === node.children[0].text[cursor.offset]
             );
 
-            if (startPair && end) {
+            if (startPair && end && startPair === end) {
               Transforms.move(editor, { unit: 'offset', distance: 1 });
               Transforms.delete(editor, {
                 unit: 'character',
