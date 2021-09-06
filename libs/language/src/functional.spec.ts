@@ -48,15 +48,13 @@ describe('use of funds document', () => {
         Tech: t.number(),
         FrontEnd: t.number(),
       }),
-      value: [
-        objectToTupleValue({
-          Months: months,
-          Exec: salaryWithBonus,
-          Product: salaryWithBonus.map((salary, i) => (i >= 1 ? salary : 0)),
-          Tech: usualSalary.map((salary, i) => (i >= 2 ? salary : 0)),
-          FrontEnd: salaryWithBonus.map((salary, i) => (i >= 2 ? salary : 0)),
-        }),
-      ],
+      value: objectToTupleValue({
+        Months: months,
+        Exec: salaryWithBonus,
+        Product: salaryWithBonus.map((salary, i) => (i >= 1 ? salary : 0)),
+        Tech: usualSalary.map((salary, i) => (i >= 2 ? salary : 0)),
+        FrontEnd: salaryWithBonus.map((salary, i) => (i >= 2 ? salary : 0)),
+      }),
     });
   });
 
@@ -231,7 +229,7 @@ describe('more models', () => {
         `
       )
     ).toMatchObject({
-      value: [[years, [5200, 5404, 5612.08]]],
+      value: [years, [5200, 5404, 5612.08]],
       type: {
         tableLength: 3,
         columnNames: ['Years', 'Value'],

@@ -25,7 +25,7 @@ describe('basic code', () => {
       `)
     ).toMatchObject({
       type: { cellType: { type: 'number' } },
-      value: [[2, -1, 1, 1.01, 0.25, 16, 4]],
+      value: [2, -1, 1, 1.01, 0.25, 16, 4],
     });
   });
 
@@ -42,14 +42,14 @@ describe('basic code', () => {
       `)
     ).toMatchObject({
       type: { cellType: { type: 'boolean' } },
-      value: [[true, false, true, false, true]],
+      value: [true, false, true, false, true],
     });
   });
 
   it('has correct operator precedence', async () => {
     expect(await runCode('1 + 2 / 4 - 5 ** 2 / 4')).toMatchObject({
       type: { type: 'number' },
-      value: [-4.75],
+      value: -4.75,
     });
   });
 
@@ -62,7 +62,7 @@ describe('basic code', () => {
       `)
     ).toMatchObject({
       type: { type: 'number' },
-      value: [2],
+      value: 2,
     });
   });
 
@@ -75,7 +75,7 @@ describe('basic code', () => {
 
     expect(results).toMatchObject({
       type: { type: 'number' },
-      value: [3],
+      value: 3,
     });
   });
 
@@ -88,7 +88,7 @@ describe('basic code', () => {
 
     expect(results).toMatchObject({
       type: { columnSize: 4, cellType: { type: 'number' } },
-      value: [[0, 2, 4, 12]],
+      value: [0, 2, 4, 12],
     });
   });
 
@@ -121,7 +121,7 @@ describe('basic code', () => {
 
     expect(results).toMatchObject({
       type: { columnSize: 3 },
-      value: [[2, 4, 6]],
+      value: [2, 4, 6],
     });
 
     const results2 = await runCode(`
@@ -131,7 +131,7 @@ describe('basic code', () => {
 
     expect(results2).toMatchObject({
       type: { columnSize: 3 },
-      value: [[2, 1, 0.5]],
+      value: [2, 1, 0.5],
     });
   });
 
@@ -143,7 +143,7 @@ describe('basic code', () => {
 
     expect(results).toMatchObject({
       type: { columnSize: 3, cellType: { type: 'number' } },
-      value: [[2, 4, 6]],
+      value: [2, 4, 6],
     });
   });
 
@@ -155,7 +155,7 @@ describe('basic code', () => {
 
     expect(results).toMatchObject({
       type: { columnSize: 3, cellType: { type: 'number' } },
-      value: [[1, 4, 0]],
+      value: [1, 4, 0],
     });
   });
 
@@ -168,7 +168,7 @@ describe('basic code', () => {
       `)
     ).toMatchObject({
       type: { type: 'number' },
-      value: [1],
+      value: 1,
     });
 
     expect(
@@ -177,7 +177,7 @@ describe('basic code', () => {
       `)
     ).toMatchObject({
       type: { type: 'number' },
-      value: [0],
+      value: 0,
     });
   });
 });
@@ -191,12 +191,10 @@ describe('Tables', () => {
         Column1: t.number(),
         Column2: t.number(),
       }),
-      value: [
-        objectToTupleValue({
-          Column1: [1, 2, 3],
-          Column2: [2, 4, 6],
-        }),
-      ],
+      value: objectToTupleValue({
+        Column1: [1, 2, 3],
+        Column2: [2, 4, 6],
+      }),
     });
   });
 
@@ -213,12 +211,10 @@ describe('Tables', () => {
         Column1: t.number(),
         Column2: t.number(),
       }),
-      value: [
-        objectToTupleValue({
-          Column1: [1, 1, 1],
-          Column2: [1, 2, 3],
-        }),
-      ],
+      value: objectToTupleValue({
+        Column1: [1, 1, 1],
+        Column2: [1, 2, 3],
+      }),
     });
   });
 
@@ -237,13 +233,11 @@ describe('Tables', () => {
         Column2: t.number(),
         Column3: t.boolean(),
       }),
-      value: [
-        objectToTupleValue({
-          Column1: [1, 2, 3],
-          Column2: [0.5, 1, 1.5],
-          Column3: [false, false, true],
-        }),
-      ],
+      value: objectToTupleValue({
+        Column1: [1, 2, 3],
+        Column2: [0.5, 1, 1.5],
+        Column3: [false, false, true],
+      }),
     });
   });
 
@@ -258,7 +252,7 @@ describe('Tables', () => {
       `)
     ).toMatchObject({
       type: t.column(t.number(), 3),
-      value: [[1, 2, 3]],
+      value: [1, 2, 3],
     });
   });
 });
@@ -276,7 +270,7 @@ describe('Units', () => {
           { exp: -1, known: true, multiplier: 1, unit: 'second' },
         ],
       },
-      value: [1],
+      value: 1,
     });
   });
 
@@ -289,7 +283,7 @@ describe('Units', () => {
         Distance / Time
       `)
     ).toMatchObject({
-      value: [1],
+      value: 1,
       type: {
         unit: [
           {
@@ -317,7 +311,7 @@ describe('Units', () => {
         Distance = Speed * 3 second
       `)
     ).toMatchObject({
-      value: [6],
+      value: 6,
       type: { unit: [{ exp: 1, known: true, multiplier: 1, unit: 'meter' }] },
     });
 
@@ -330,7 +324,7 @@ describe('Units', () => {
         Distance = Speed / 3 meter
       `)
     ).toMatchObject({
-      value: [2],
+      value: 2,
       type: { unit: [{ exp: -1, known: true, multiplier: 1, unit: 'second' }] },
     });
   });
@@ -345,7 +339,7 @@ describe('Ranges', () => {
       `)
     ).toMatchObject({
       type: { type: 'boolean' },
-      value: [true],
+      value: true,
     });
   });
 });
@@ -357,7 +351,7 @@ describe('Dates', () => {
         Time = date(2020-10-10 10:30)
       `)
     ).toMatchObject({
-      value: [parseUTCDate('2020-10-10T10:30')],
+      value: parseUTCDate('2020-10-10T10:30'),
     });
   });
 
@@ -370,12 +364,10 @@ describe('Dates', () => {
         }
       `)
     ).toMatchObject({
-      value: [
-        objectToTupleValue({
-          Months: [Date.UTC(2020, 8), Date.UTC(2020, 9), Date.UTC(2020, 10)],
-          Days: [true, false, false],
-        }),
-      ],
+      value: objectToTupleValue({
+        Months: [Date.UTC(2020, 8), Date.UTC(2020, 9), Date.UTC(2020, 10)],
+        Days: [true, false, false],
+      }),
     });
   });
 });
@@ -421,7 +413,7 @@ describe('Given', () => {
         given Col: Col + 1
       `)
     ).toMatchObject({
-      value: [[2, 3, 4]],
+      value: [2, 3, 4],
       type: {
         columnSize: 3,
         cellType: { type: 'number' },
@@ -437,7 +429,7 @@ describe('Given', () => {
         given Col: Col.Ayy - Col.Bee
       `)
     ).toMatchObject({
-      value: [[0, 0, 0]],
+      value: [0, 0, 0],
       type: {
         columnSize: 3,
         cellType: { type: 'number' },
@@ -454,10 +446,8 @@ describe('Given', () => {
       `)
     ).toMatchObject({
       value: [
-        [
-          [1, 2, 3],
-          [4, 5, 6],
-        ],
+        [1, 2, 3],
+        [4, 5, 6],
       ],
       type: {
         tableLength: 3,

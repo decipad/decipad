@@ -36,7 +36,7 @@ export const runCode = async (source: string) => {
   const erroredType = inferResult.errorCause != null ? inferResult : null;
   expect(erroredType).toEqual(null);
 
-  const value = await run(program, [0]);
+  const [value] = await run(program, [0]);
 
   return {
     value,
