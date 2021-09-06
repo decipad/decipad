@@ -7,17 +7,15 @@ const castNumber = (input: string) => {
   const asNumber = Number(input);
   if (!Number.isNaN(asNumber)) {
     return asNumber;
-  } else {
-    return null;
   }
+  return null;
 };
 
 const castBoolean = (input: string) => {
   if (input === 'true' || input === 'false') {
     return input === 'true';
-  } else {
-    return null;
   }
+  return null;
 };
 
 const castDate = (input: string) => {

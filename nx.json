@@ -59,6 +59,9 @@
     "eslint-config-decipad": {
       "tags": []
     },
+    "externaldata": {
+      "tags": []
+    },
     "fnqueue": {
       "tags": []
     },
@@ -102,6 +105,9 @@
       "tags": []
     },
     "ui": {
+      "tags": []
+    },
+    "utils": {
       "tags": []
     }
   }

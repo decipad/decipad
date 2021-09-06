@@ -1,7 +1,6 @@
 import { produce } from 'immer';
 import { dequal } from 'dequal';
 
-import { join as pathJoin } from 'path';
 import { AST } from '..';
 import { InferError, inverseExponent, build as t } from '../type';
 
@@ -20,10 +19,7 @@ import {
   table,
   funcDef,
   prop,
-  importedData,
 } from '../utils';
-
-import { readFile, dataUrl } from '../testUtils';
 
 import { makeContext } from './context';
 import {
@@ -400,6 +396,13 @@ describe('columns', () => {
       t.number()
     );
   });
+
+  it('propagates errors within', async () => {
+    expect(
+      (await inferExpression(nilCtx, col(1, 2, r('MissingVar')))).errorCause
+        ?.message
+    ).toMatch(/MissingVar/);
+  });
 });
 
 describe('tables', () => {
@@ -525,23 +528,29 @@ describe('tables', () => {
       t.tuple([t.string(), t.number()], ['Col1', 'Col2'])
     );
   });
-});
 
-describe('imported data', () => {
-  it('infers imported data from csv', async () => {
-    const contentType = 'text/csv';
-    const url = dataUrl(
-      readFile(pathJoin(__dirname, '..', 'data', 'test1.csv')),
-      contentType
-    );
-    const data = importedData(url, contentType);
-    expect(await inferExpression(nilCtx, data)).toEqual(
-      t.table({
-        length: 10,
-        columns: [t.string(), t.number(), t.date('time')],
-        columnNames: ['Col1', 'Col2', 'Col3'],
-      })
-    );
+  it('Propagates errors in its items', async () => {
+    expect(
+      (
+        await inferStatement(
+          makeContext(),
+          tableDef('Table', {
+            Col1: r('MissingVar'),
+          })
+        )
+      ).errorCause?.message
+    ).toMatch(/MissingVar/);
+
+    expect(
+      (
+        await inferStatement(
+          makeContext(),
+          tableDef('Table', {
+            Col1: col(1, 2, r('MissingVar')),
+          })
+        )
+      ).errorCause?.message
+    ).toMatch(/MissingVar/);
   });
 });
 
@@ -652,6 +661,24 @@ describe('Given', () => {
       (await inferExpression(scopeWithTupleAndNum, given('Num', l(1))))
         .errorCause
     ).not.toBeNull();
+  });
+
+  it('propagates errors in the given variable', async () => {
+    const scopeWithColumn = makeContext([['Errored', t.impossible('oh no')]]);
+
+    expect(
+      (await inferExpression(scopeWithColumn, given('Errored', l(1))))
+        .errorCause
+    ).not.toBeNull();
+  });
+
+  it('propagates errors inside the expression', async () => {
+    const scopeWithColumn = makeContext([['Nums', t.column(t.number(), 3)]]);
+
+    expect(
+      (await inferExpression(scopeWithColumn, given('Nums', r('MissingVar'))))
+        .errorCause?.message
+    ).toMatch(/MissingVar/);
   });
 });
 
