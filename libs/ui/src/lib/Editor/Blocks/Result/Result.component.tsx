@@ -295,26 +295,19 @@ function DateResult({ type, value }: ResultContentProps) {
 }
 
 function tableByRows(
-  columnNames: string[],
-  columnsOrCells: any[],
-  columnTypes: Type[]
+  { columnNames, columnTypes, tableLength }: Type,
+  columnsOrCells: any[]
 ) {
-  const hasMany = columnTypes.length && !!columnTypes[0].cellType;
-  const columns = hasMany
-    ? columnsOrCells
-    : columnsOrCells.map((value) => [value]);
-
-  const refCol = columns[0] || [];
   const rows = [];
-  for (let index = 0; index < refCol.length; index += 1) {
+  for (let index = 0; index < tableLength!; index += 1) {
     const row = [];
-    for (const column of columns) {
+    for (const column of columnsOrCells) {
       row.push(column[index]);
     }
     rows.push(row);
   }
 
-  return { columnNames, rows };
+  return { columnTypes: columnTypes!, columnNames: columnNames!, rows };
 }
 
 function TableResult({
@@ -322,7 +315,7 @@ function TableResult({
   value,
   depth = 0,
 }: ResultContentProps): JSX.Element {
-  const table = tableByRows(type.columnNames!, value, type.columnTypes!);
+  const table = tableByRows(type, value);
   const border = {
     borderTopRadius: 6,
     border: '1px',
@@ -336,9 +329,7 @@ function TableResult({
         <Thead>
           <TableRow>
             {table.columnNames.map((columnName, colIndex) => {
-              const t =
-                type.columnTypes![colIndex].cellType ||
-                type.columnTypes![colIndex];
+              const t = table.columnTypes[colIndex];
 
               return (
                 <TableHeader key={colIndex}>
@@ -354,9 +345,7 @@ function TableResult({
             return (
               <TableRow key={rowIndex}>
                 {row.map((cell, index) => {
-                  const t =
-                    type.columnTypes![index].cellType ||
-                    type.columnTypes![index];
+                  const t = table.columnTypes[index];
                   return (
                     <TableCell key={index} isNumeric={t.type === 'number'}>
                       <ResultContent
