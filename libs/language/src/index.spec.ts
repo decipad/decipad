@@ -4,7 +4,7 @@ import { build as t } from './type';
 import {
   runCode,
   runCodeForVariables,
-  objectToTupleType,
+  objectToTableType,
   objectToTupleValue,
 } from './testUtils';
 import { parseUTCDate } from './date';
@@ -187,9 +187,9 @@ describe('Tables', () => {
     expect(
       await runCode(`Table = { Column1 = [1, 2, 3], Column2 = Column1 * 2 }`)
     ).toMatchObject({
-      type: objectToTupleType({
-        Column1: t.column(t.number(), 3),
-        Column2: t.column(t.number(), 3),
+      type: objectToTableType(3, {
+        Column1: t.number(),
+        Column2: t.number(),
       }),
       value: [
         objectToTupleValue({
@@ -209,9 +209,9 @@ describe('Tables', () => {
         }
       `)
     ).toEqual({
-      type: objectToTupleType({
-        Column1: t.column(t.number(), 3),
-        Column2: t.column(t.number(), 3),
+      type: objectToTableType(3, {
+        Column1: t.number(),
+        Column2: t.number(),
       }),
       value: [
         objectToTupleValue({
@@ -232,10 +232,10 @@ describe('Tables', () => {
         }
       `)
     ).toMatchObject({
-      type: objectToTupleType({
-        Column1: t.column(t.number(), 3),
-        Column2: t.column(t.number(), 3),
-        Column3: t.column(t.boolean(), 3),
+      type: objectToTableType(3, {
+        Column1: t.number(),
+        Column2: t.number(),
+        Column3: t.boolean(),
       }),
       value: [
         objectToTupleValue({
@@ -259,43 +259,6 @@ describe('Tables', () => {
     ).toMatchObject({
       type: t.column(t.number(), 3),
       value: [[1, 2, 3]],
-    });
-  });
-
-  it('Supports simple tuples with one item', async () => {
-    expect(
-      await runCodeForVariables(
-        `
-        Table = {
-          Item1 = 1,
-          Item2 = 2
-        }
-
-        PropAccess = Table.Item2
-      `,
-        ['Table', 'PropAccess']
-      )
-    ).toMatchObject({
-      variables: {
-        Table: [1, 2],
-        PropAccess: 2,
-      },
-      types: {
-        Table: t.tuple([t.number(), t.number()], ['Item1', 'Item2']),
-        PropAccess: t.number(),
-      },
-    });
-  });
-
-  it('Are expressions', async () => {
-    const col1Type = t.column(t.number(), 3);
-    expect(
-      await runCode(`
-        [{ Col1 = [1, 2, 3] }]
-      `)
-    ).toMatchObject({
-      type: t.column(t.tuple([col1Type], ['Col1']), 1),
-      value: [[[[1, 2, 3]]]],
     });
   });
 });
@@ -497,26 +460,9 @@ describe('Given', () => {
         ],
       ],
       type: {
-        tupleNames: ['Ayy', 'Bee'],
-        tupleTypes: [{ columnSize: 3 }, { columnSize: 3 }],
-      },
-    });
-
-    expect(
-      await runCode(`
-        SidewaysTbl = [
-          {Ayy = 1, Bee = 0},
-          {Ayy = 1, Bee = 1},
-          {Ayy = 1, Bee = 2}
-        ]
-
-        given SidewaysTbl: SidewaysTbl.Ayy + SidewaysTbl.Bee
-      `)
-    ).toMatchObject({
-      value: [[1, 2, 3]],
-      type: {
-        columnSize: 3,
-        cellType: { type: 'number' },
+        tableLength: 3,
+        columnNames: ['Ayy', 'Bee'],
+        columnTypes: [{ type: 'number' }, { type: 'number' }],
       },
     });
   });

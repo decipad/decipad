@@ -133,7 +133,7 @@ export const ResultContent = (props: ResultContentProps) => {
   if (type.date) {
     return <DateResult {...props} />;
   }
-  if (type.tupleTypes != null) {
+  if (type.columnTypes != null) {
     return <TableResult {...props} />;
   }
   if (type.columnSize != null && Array.isArray(value)) {
@@ -295,11 +295,11 @@ function DateResult({ type, value }: ResultContentProps) {
 }
 
 function tableByRows(
-  tupleNames: string[],
+  columnNames: string[],
   columnsOrCells: any[],
-  tupleTypes: Type[]
+  columnTypes: Type[]
 ) {
-  const hasMany = tupleTypes.length && !!tupleTypes[0].cellType;
+  const hasMany = columnTypes.length && !!columnTypes[0].cellType;
   const columns = hasMany
     ? columnsOrCells
     : columnsOrCells.map((value) => [value]);
@@ -314,10 +314,7 @@ function tableByRows(
     rows.push(row);
   }
 
-  return {
-    columnNames: tupleNames,
-    rows,
-  };
+  return { columnNames, rows };
 }
 
 function TableResult({
@@ -325,7 +322,7 @@ function TableResult({
   value,
   depth = 0,
 }: ResultContentProps): JSX.Element {
-  const table = tableByRows(type.tupleNames!, value, type.tupleTypes!);
+  const table = tableByRows(type.columnNames!, value, type.columnTypes!);
   const border = {
     borderTopRadius: 6,
     border: '1px',
@@ -340,8 +337,8 @@ function TableResult({
           <TableRow>
             {table.columnNames.map((columnName, colIndex) => {
               const t =
-                type.tupleTypes![colIndex].cellType ||
-                type.tupleTypes![colIndex];
+                type.columnTypes![colIndex].cellType ||
+                type.columnTypes![colIndex];
 
               return (
                 <TableHeader key={colIndex}>
@@ -358,7 +355,8 @@ function TableResult({
               <TableRow key={rowIndex}>
                 {row.map((cell, index) => {
                   const t =
-                    type.tupleTypes![index].cellType || type.tupleTypes![index];
+                    type.columnTypes![index].cellType ||
+                    type.columnTypes![index];
                   return (
                     <TableCell key={index} isNumeric={t.type === 'number'}>
                       <ResultContent
