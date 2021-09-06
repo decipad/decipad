@@ -88,11 +88,11 @@ export const importedData = (url: string) =>
   });
 
 export const functionPlaceholder = () =>
-  produce(impossible(), (fType) => {
+  produce(new Type(), (fType) => {
     fType.functionness = true;
   });
 
-export const impossible = (errorCause?: string | InferError | null) => {
+export const impossible = (errorCause: string | InferError) => {
   const type = produce(number(), (impossibleType) => {
     impossibleType.type = null;
   });
