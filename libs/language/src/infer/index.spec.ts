@@ -572,23 +572,29 @@ describe('Property access', () => {
   it('Property access errors', async () => {
     expect(
       (await inferExpression(scopeWithTable, prop('Table', 'A'))).errorCause
-    ).toMatchInlineSnapshot(
-      `InferError.free-form("message" => "The property A does not exist in Table")`
-    );
+    ).toMatchInlineSnapshot(`
+      InferError {
+        "spec": ErrSpec:free-form("message" => "The property A does not exist in Table"),
+      }
+    `);
 
     expect(
       (await inferExpression(scopeWithTable, prop('NotATable', 'Col')))
         .errorCause
-    ).toMatchInlineSnapshot(
-      `InferError.free-form("message" => "NotATable is not a table")`
-    );
+    ).toMatchInlineSnapshot(`
+      InferError {
+        "spec": ErrSpec:free-form("message" => "NotATable is not a table"),
+      }
+    `);
 
     expect(
       (await inferExpression(scopeWithTable, prop('MissingVar', 'Col')))
         .errorCause
-    ).toMatchInlineSnapshot(
-      `InferError.missingVariable("missingVariable" => ["MissingVar"])`
-    );
+    ).toMatchInlineSnapshot(`
+      InferError {
+        "spec": ErrSpec:missingVariable(["MissingVar"]),
+      }
+    `);
   });
 });
 
