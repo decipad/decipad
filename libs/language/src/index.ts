@@ -18,11 +18,10 @@ export interface Result {
   value: Interpreter.Result;
 }
 
-export type ExternalDataRecord = {
-  [key: string]: {
-    type: Type;
-    value: SimpleValue;
-  };
-};
+export interface InjectableExternalData {
+  type: Type;
+  value: SimpleValue;
+}
+export type ExternalDataMap = Map<string, InjectableExternalData>;
 
 export type { SimpleValue };

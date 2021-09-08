@@ -56,7 +56,7 @@ export async function evaluate(
       return getDefined(realm.stack.get(getIdentifierString(node)));
     }
     case 'externalref': {
-      const { value } = getDefined(realm.externalData[node.args[0]]);
+      const { value } = getDefined(realm.externalData.get(node.args[0]));
       return value;
     }
     case 'function-call': {

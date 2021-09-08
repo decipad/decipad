@@ -1,12 +1,12 @@
 import { readFileSync } from 'fs';
 
-import { AST, Parser, Interpreter, ExternalDataRecord } from '.';
+import { AST, Parser, Interpreter, InjectableExternalData } from '.';
 import { parse } from './parser';
 import { prettyPrintAST } from './parser/utils';
 import { Realm, run } from './interpreter';
 import { Column, fromJS } from './interpreter/Value';
 import { inferTargetStatement, inferProgram, makeContext } from './infer';
-import { zip } from './utils';
+import { zip, AnyMapping } from './utils';
 import { Type, build as t } from './type';
 
 const parseOneBlock = (source: string): AST.Block => {
@@ -27,18 +27,18 @@ const parseOneBlock = (source: string): AST.Block => {
 
 export const runAST = async (
   block: AST.Block,
-  { externalData }: { externalData?: ExternalDataRecord } = {}
+  { externalData }: { externalData?: AnyMapping<InjectableExternalData> } = {}
 ) => {
   const inferResult = await inferTargetStatement(
     [block],
     [0, block.args.length - 1],
-    makeContext(undefined, undefined, externalData)
+    makeContext({ externalData })
   );
 
   const erroredType = inferResult.errorCause != null ? inferResult : null;
   expect(erroredType).toEqual(null);
 
-  const [value] = await run([block], [0], new Realm(undefined, externalData));
+  const [value] = await run([block], [0], new Realm({ externalData }));
 
   return {
     value,
@@ -48,7 +48,7 @@ export const runAST = async (
 
 export const runCode = async (
   source: string,
-  { externalData }: { externalData?: ExternalDataRecord } = {}
+  { externalData }: { externalData?: AnyMapping<InjectableExternalData> } = {}
 ) => {
   const block = parseOneBlock(source);
 
