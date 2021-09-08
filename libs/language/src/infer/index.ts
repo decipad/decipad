@@ -70,6 +70,14 @@ export const inferExpression = withErrorSource(
           return t.impossible(InferError.missingVariable(name));
         }
       }
+      case 'externalref': {
+        const [id] = expr.args;
+        const { type } = getDefined(
+          ctx.externalData[id],
+          `missing external data with ID ${id}`
+        );
+        return type;
+      }
       case 'literal': {
         const [litType, , litUnit] = expr.args;
 

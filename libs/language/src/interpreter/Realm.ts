@@ -1,4 +1,4 @@
-import { AST, ExternalData } from '..';
+import { AST, ExternalData, ExternalDataRecord } from '..';
 import { Stack } from '../stack';
 import { Value } from './Value';
 import defaultFetch from '../data/default-fetch';
@@ -12,8 +12,10 @@ export class Realm {
   functions = new Map<string, AST.FunctionDefinition>();
   previousValue: Value | null = null;
   fetch: ExternalData.FetchFunction;
+  externalData: ExternalDataRecord;
 
-  constructor(fetch = defaultFetch) {
+  constructor(fetch = defaultFetch, externalData = {}) {
     this.fetch = fetch;
+    this.externalData = externalData;
   }
 }
