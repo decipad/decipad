@@ -10,7 +10,6 @@ import {
   InBlockResult,
   IdentifiedBlock,
   ComputeRequest,
-  Program,
 } from './types';
 import { ParseRet, updateParse } from './parse';
 import { ComputationRealm } from './ComputationRealm';
@@ -97,30 +96,29 @@ export class Computer {
   private previousExternalData: ExternalDataMap = new Map();
   private computationRealm = new ComputationRealm();
 
-  private ingestNewBlocks(program: Program, externalData: ExternalDataMap) {
+  private ingestComputeRequest({ program, externalData }: ComputeRequest) {
+    const newExternalData = anyMappingToMap(externalData ?? new Map());
+
     const newParse = updateParse(program, this.previouslyParsed);
 
     this.computationRealm.evictCache({
       oldBlocks: getGoodBlocks(this.previouslyParsed),
       newBlocks: getGoodBlocks(newParse),
       oldExternalData: this.previousExternalData,
-      newExternalData: externalData,
+      newExternalData,
     });
 
-    this.previousExternalData = externalData;
+    this.computationRealm.setExternalData(newExternalData);
+    this.previousExternalData = newExternalData;
     this.previouslyParsed = newParse;
+
     return newParse;
   }
 
-  async compute({
-    program,
-    externalData = new Map(),
-  }: ComputeRequest): Promise<ComputeResponse | ComputePanic> {
+  async compute(req: ComputeRequest): Promise<ComputeResponse | ComputePanic> {
     /* istanbul ignore catch */
     try {
-      const newExternalData = anyMappingToMap(externalData);
-      const blocks = this.ingestNewBlocks(program, newExternalData);
-      this.computationRealm.setExternalData(newExternalData);
+      const blocks = this.ingestComputeRequest(req);
       const goodBlocks = getGoodBlocks(blocks);
       const computeResults = await computeProgram(
         goodBlocks,

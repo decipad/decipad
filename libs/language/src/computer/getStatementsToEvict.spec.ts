@@ -193,17 +193,17 @@ describe('evictCache', () => {
 
   it('evicts blocks if the external data changed', () => {
     const externalDataMap1 = anyMappingToMap({
-      id: 1 as unknown as InjectableExternalData,
+      extDataId: 1 as unknown as InjectableExternalData,
     });
     const externalDataMap2 = anyMappingToMap({
-      id: 2 as unknown as InjectableExternalData,
+      extDataId: 2 as unknown as InjectableExternalData,
     });
 
     const useExternalData: AST.Block[] = [
       {
         id: 'block-0',
         type: 'block',
-        args: [n('externalref', 'id')],
+        args: [n('externalref', 'extDataId')],
       },
     ];
 
