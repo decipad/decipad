@@ -1,6 +1,11 @@
 import {
+  ELEMENT_TABLE,
+  ELEMENT_TH,
+  ELEMENT_TR,
+  getEmptyRowNode,
   getNextIndex,
   getPreviousIndex,
+  insertNodes,
   isCollapsed,
   isPointAtWordEnd,
   KeyboardHandler,
@@ -40,7 +45,44 @@ export const useSlashCommandsPlugin = (): {
     (editor: SPEditor, data: Command) => {
       if (targetRange !== null) {
         Transforms.select(editor, targetRange);
-        insertBlock(editor, targetRange, { pluginKey: data.type });
+        if (data.type === ELEMENT_TABLE) {
+          const tableElement = {
+            type: ELEMENT_TABLE,
+            children: [
+              {
+                type: ELEMENT_TR,
+                children: [
+                  {
+                    type: ELEMENT_TH,
+                    attributes: { colspan: 2, title: true },
+                    children: [{ text: 'Table title' }],
+                  },
+                ],
+              },
+              {
+                type: ELEMENT_TR,
+                children: [
+                  {
+                    type: ELEMENT_TH,
+                    attributes: { colspan: '1' },
+                    children: [{ text: 'Column name' }],
+                  },
+                  {
+                    type: ELEMENT_TH,
+                    attributes: { colspan: '1' },
+                    children: [{ text: 'Column name' }],
+                  },
+                ],
+              },
+              getEmptyRowNode(editor, { header: false, colCount: 2 }),
+              getEmptyRowNode(editor, { header: false, colCount: 2 }),
+              getEmptyRowNode(editor, { header: false, colCount: 2 }),
+            ],
+          };
+          insertNodes(editor, tableElement, { at: targetRange, select: true });
+        } else {
+          insertBlock(editor, targetRange, { pluginKey: data.type });
+        }
       }
     },
     [targetRange]

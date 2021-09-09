@@ -3,6 +3,7 @@ import {
   ELEMENT_CODE_BLOCK,
   ELEMENT_H2,
   ELEMENT_H3,
+  ELEMENT_TABLE,
 } from '@udecode/plate';
 import { ELEMENT_IMPORT_DATA } from '@decipad/ui';
 import { ModelBlock } from './icons/ModelBlock';
@@ -10,6 +11,7 @@ import { ImportData } from './icons/ImportData';
 import { Subheading } from './icons/Subheading';
 import { Subtitle } from './icons/Subtitle';
 import { Zap } from './icons/Zap';
+import { Table } from './icons/Table';
 
 export interface Command {
   type: string;
@@ -24,6 +26,12 @@ export const commands: Command[] = [
     name: 'Model',
     description: 'Formulas, calc and deci language.',
     icon: <ModelBlock />,
+  },
+  {
+    type: ELEMENT_TABLE,
+    name: 'Table',
+    description: 'Insert tabular data.',
+    icon: <Table />,
   },
   {
     type: ELEMENT_IMPORT_DATA,
