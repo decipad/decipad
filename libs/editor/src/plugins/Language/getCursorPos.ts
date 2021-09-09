@@ -38,8 +38,7 @@ export function getCursorPos(editor: Editor): CursorPos | null {
       at: cursor,
       // TODO fix node types
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      match: (node) => (node as unknown as any).type === 'code_block',
-      mode: 'highest',
+      match: (node) => (node as unknown as any).type === 'code_block'
     })?.[0];
 
     const codeText = codeBlock && getCodeFromBlock(codeBlock as unknown as any);
