@@ -1,5 +1,5 @@
 import { isCollapsed } from '@udecode/plate';
-import { Editor, Range } from 'slate';
+import { Editor, Element, Range } from 'slate';
 import { getCodeFromBlock } from './common';
 
 function offsetToLineNumber(codeText: string, offset: number) {
@@ -38,11 +38,11 @@ export function getCursorPos(editor: Editor): CursorPos | null {
       at: cursor,
       // TODO fix node types
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      match: (node) => (node as unknown as any).type === 'code_block'
+      match: (node) => Element.isElement(node) && node.type === 'code_block',
     })?.[0];
 
-    const codeText = codeBlock && getCodeFromBlock(codeBlock as unknown as any);
-    if (codeText) {
+    if (Element.isElement(codeBlock)) {
+      const codeText = getCodeFromBlock(codeBlock);
       const foundLine = offsetToLineNumber(codeText, cursor.offset);
 
       return [(codeBlock as unknown as any).id, foundLine];
