@@ -9,7 +9,7 @@ import {
 import {
   getShouldDelayResponse,
   makeComputeStream,
-  MakeComputerOptions,
+  ComputeStreamOptions,
 } from '.';
 import { getUnparsed, simplifyComputeResponse } from './testutils';
 
@@ -26,7 +26,7 @@ const makeMultiBlockReqs = (things: string[][]): ComputeRequest[] =>
 const runThroughMock = async (
   reqs: ComputeRequest[],
   cursorPositions?: (ValueLocation | null)[],
-  computerOptions?: MakeComputerOptions
+  computerOptions?: ComputeStreamOptions
 ): Promise<string[][]> =>
   lastValueFrom(
     from(reqs).pipe(
@@ -56,7 +56,7 @@ it('Always yields the whole response, even if parts of it did not change', async
 });
 
 it('delays requests which are errored and under the cursor', async () => {
-  const options: MakeComputerOptions = {
+  const options: ComputeStreamOptions = {
     pipeErrors: jest.fn(() => (x) => x),
   };
   await runThroughMock(makeReqs(['Syntax ---- / --- Error']), [null], options);
