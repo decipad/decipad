@@ -1,7 +1,7 @@
 import { inferStatement } from '../infer';
 import { evaluate as evaluateStatement } from '../interpreter';
 
-import { AST } from '..';
+import { AST, ExternalDataMap } from '..';
 import {
   ComputePanic,
   ValueLocation,
@@ -94,16 +94,20 @@ export const computeProgram = async (
 
 export class Computer {
   private previouslyParsed: ParseRet[] = [];
+  private previousExternalData: ExternalDataMap = new Map();
   private computationRealm = new ComputationRealm();
 
-  private ingestNewBlocks(program: Program) {
+  private ingestNewBlocks(program: Program, externalData: ExternalDataMap) {
     const newParse = updateParse(program, this.previouslyParsed);
 
-    this.computationRealm.evictCache(
-      getGoodBlocks(this.previouslyParsed),
-      getGoodBlocks(newParse)
-    );
+    this.computationRealm.evictCache({
+      oldBlocks: getGoodBlocks(this.previouslyParsed),
+      newBlocks: getGoodBlocks(newParse),
+      oldExternalData: this.previousExternalData,
+      newExternalData: externalData,
+    });
 
+    this.previousExternalData = externalData;
     this.previouslyParsed = newParse;
     return newParse;
   }
@@ -114,8 +118,9 @@ export class Computer {
   }: ComputeRequest): Promise<ComputeResponse | ComputePanic> {
     /* istanbul ignore catch */
     try {
-      const blocks = this.ingestNewBlocks(program);
-      this.computationRealm.setExternalData(anyMappingToMap(externalData));
+      const newExternalData = anyMappingToMap(externalData);
+      const blocks = this.ingestNewBlocks(program, newExternalData);
+      this.computationRealm.setExternalData(newExternalData);
       const goodBlocks = getGoodBlocks(blocks);
       const computeResults = await computeProgram(
         goodBlocks,
