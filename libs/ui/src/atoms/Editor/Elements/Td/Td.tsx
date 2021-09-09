@@ -7,6 +7,7 @@ const tdStyles = css({
   padding: '0 12px',
   '> p': {
     fontSize: '14px',
+    padding: '6px 0',
   },
 });
 

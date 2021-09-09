@@ -1,11 +1,35 @@
 import { css } from '@emotion/react';
-import { PlatePluginComponent } from '@udecode/plate';
+import {
+  addRow,
+  getPreventDefaultHandler,
+  PlatePluginComponent,
+  SPEditor,
+  useEventEditorId,
+  useStoreEditorState,
+} from '@udecode/plate';
+import { Create } from 'libs/ui/src/icons';
 
 const tableStyles = css({
   width: '100%',
-  margin: '16px 0',
   borderCollapse: 'collapse',
   borderRadius: '6px',
+});
+
+const addRowButtonStyles = css({
+  display: 'flex',
+  alignItems: 'center',
+  border: '1px solid #ECF0F6',
+  width: '100%',
+  borderTop: 'none',
+  height: '35px',
+  paddingLeft: '12px',
+  fontSize: '14px',
+  color: '#777E89',
+  gap: '6px',
+  '> svg': {
+    fill: '#777E89',
+    stroke: '#777E89',
+  },
 });
 
 export const TableElement: PlatePluginComponent = ({
@@ -13,9 +37,26 @@ export const TableElement: PlatePluginComponent = ({
   children,
   nodeProps,
 }) => {
+  const editor = useStoreEditorState(useEventEditorId('focus'));
   return (
-    <table css={tableStyles} {...attributes} {...nodeProps}>
-      <tbody>{children}</tbody>
-    </table>
+    <div>
+      <table css={tableStyles} {...attributes} {...nodeProps}>
+        <tbody>{children}</tbody>
+      </table>
+
+      {/* 'Add row' button under the table */}
+      <button
+        contentEditable={false}
+        css={addRowButtonStyles}
+        onMouseDown={getPreventDefaultHandler(addRow, editor as SPEditor, {
+          header: false,
+        })}
+      >
+        <span css={{ width: '16px', height: '16px' }}>
+          <Create />
+        </span>{' '}
+        Add row
+      </button>
+    </div>
   );
 };
