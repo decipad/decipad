@@ -43,8 +43,6 @@ export function getCursorPos(editor: Editor): CursorPos | null {
       const codeText = getCodeFromBlock(codeBlock);
       const foundLine = offsetToLineNumber(codeText, cursor.offset);
 
-      // TODO fix node types
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       return [codeBlock.id, foundLine];
     }
   }
