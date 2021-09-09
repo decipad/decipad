@@ -1,6 +1,6 @@
 import { isCollapsed } from '@udecode/plate';
-import { Editor, Element, Range } from 'slate';
-import { getCodeFromBlock } from './common';
+import { Editor, Range } from 'slate';
+import { getCodeFromBlock, isSlateNode } from './common';
 
 function offsetToLineNumber(codeText: string, offset: number) {
   const lines = codeText
@@ -36,16 +36,16 @@ export function getCursorPos(editor: Editor): CursorPos | null {
 
     const codeBlock = Editor.above(editor, {
       at: cursor,
-      match: (node) => Element.isElement(node) && node.type === 'code_block',
+      match: (node) => isSlateNode(node) && node.type === 'code_block',
     })?.[0];
 
-    if (Element.isElement(codeBlock)) {
+    if (isSlateNode(codeBlock)) {
       const codeText = getCodeFromBlock(codeBlock);
       const foundLine = offsetToLineNumber(codeText, cursor.offset);
 
       // TODO fix node types
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      return [(codeBlock as unknown as any).id, foundLine];
+      return [codeBlock.id, foundLine];
     }
   }
 

@@ -1,3 +1,5 @@
+import { Element } from 'slate';
+
 export function getCodeFromBlock(block: SlateNode): string {
   if (block.text) {
     return block.text;
@@ -11,6 +13,11 @@ export interface SlateNode {
   text?: string;
   id: string;
 }
+
+export const isSlateNode = (thing?: unknown): thing is SlateNode => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return typeof (thing as any)?.type === 'string' && Element.isElement(thing);
+};
 
 export interface ImportDataNode extends SlateNode {
   'data-varname': string;
