@@ -76,7 +76,7 @@ export interface MakeComputerOptions {
     inObs: Observable<ComputerRet>
   ) => Observable<ComputerRet>;
 }
-export const makeComputer =
+export const makeComputeStream =
   ({ pipeErrors = () => delay(2000) }: MakeComputerOptions = {}) =>
   (in$: ReqsWithCursor$): Res$ => {
     const computer = new Computer();

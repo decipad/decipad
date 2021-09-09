@@ -6,7 +6,11 @@ import {
   InBlockResult,
   ValueLocation,
 } from './types';
-import { getShouldDelayResponse, makeComputer, MakeComputerOptions } from '.';
+import {
+  getShouldDelayResponse,
+  makeComputeStream,
+  MakeComputerOptions,
+} from '.';
 import { getUnparsed, simplifyComputeResponse } from './testutils';
 
 const makeReqs = (things: string[]): ComputeRequest[] =>
@@ -27,7 +31,7 @@ const runThroughMock = async (
   lastValueFrom(
     from(reqs).pipe(
       map((t, index) => [t, cursorPositions?.[index] ?? null] as const),
-      makeComputer(computerOptions),
+      makeComputeStream(computerOptions),
       map(([res]) => simplifyComputeResponse(res)),
       toArray()
     )
