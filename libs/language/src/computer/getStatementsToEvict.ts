@@ -35,13 +35,11 @@ const getChangedExternalData = (
     (changedKey) => `externaldata:${changedKey}`
   );
 
+const mapify = (blocks: AST.Block[]) => new Map(blocks.map((b) => [b.id, b]));
 export const getChangedBlocks = (
   oldBlocks: AST.Block[],
   newBlocks: AST.Block[]
-) => {
-  const mapify = (blocks: AST.Block[]) => new Map(blocks.map((b) => [b.id, b]));
-  return getChangedMapKeys(mapify(oldBlocks), mapify(newBlocks));
-};
+) => getChangedMapKeys(mapify(oldBlocks), mapify(newBlocks));
 
 /**
  * Find reassigned variables, variables being used before being defined
