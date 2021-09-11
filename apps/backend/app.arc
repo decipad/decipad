@@ -177,6 +177,10 @@ externaldatasourcekeys
   expiresAt TTL
   encrypt true
 
+docsync
+  id *String
+  version String
+
 @indexes
 users
   secret *String

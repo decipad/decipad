@@ -384,7 +384,11 @@ interface EnhancedDataTable<T extends TableRecordBase> extends DataTable<T> {
   create(doc: T): Promise<void>;
 }
 
-export interface EnhancedDataTables {
+export interface BaseDataTables {
+  doc: DynamoDbDocClient;
+}
+
+export interface EnhancedDataTables extends BaseDataTables {
   users: EnhancedDataTable<UserRecord>;
   userkeys: EnhancedDataTable<UserKeyRecord>;
   permissions: EnhancedDataTable<PermissionRecord>;
@@ -407,6 +411,7 @@ export interface DataTables extends EnhancedDataTables {
   userkeyvalidations: DataTable<UserKeyValidationRecord>;
   collabs: DataTable<CollabRecord>;
   connections: DataTable<ConnectionRecord>;
+  docsync: DataTable<DocSyncRecord>;
 }
 
 export type ConcreteRecord =
@@ -429,6 +434,8 @@ export type TableRecord = VirtualRecord | ConcreteRecord;
 
 export type ConcreteDataTable = DataTable<ConcreteRecord>;
 
+/* DynamoDB */
+
 export interface DynamoDbQuery {
   IndexName: string;
   KeyConditionExpression: string;
@@ -437,6 +444,37 @@ export interface DynamoDbQuery {
   FilterExpression?: string;
   Limit?: number;
   Select?: 'COUNT';
+}
+
+export interface DynamoDbDocClient {
+  get: (args: {
+    TableName: string;
+    Key: Record<string, string | number>;
+  }) => Promise<unknown>;
+  put: (args: {
+    TableName: string;
+    Item: unknown;
+    ConditionExpression: string;
+    ExpressionAttributeValues: Record<string, string | number | boolean>;
+  }) => Promise<void>;
+  create: (args: unknown) => Promise<void>;
+}
+
+/* Versioned table records */
+
+export interface VersionedTableRecord extends TableRecordBase {
+  version: number;
+}
+
+export type DocSyncRecord = VersionedTableRecord;
+
+export type VersionedDataTable<T extends VersionedTableRecord> =
+  DataTable<T> & {
+    withLock: (id: string, fn: (record: T) => Promise<T>) => Promise<void>;
+  };
+
+export interface VersionedDataTables {
+  docsync: VersionedDataTable<DocSyncRecord>;
 }
 
 /* Lambda */
