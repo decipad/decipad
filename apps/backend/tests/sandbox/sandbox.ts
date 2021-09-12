@@ -32,7 +32,7 @@ function doStart(env: Env, config: Config): Promise<void> {
       }
 
       child = spawn(
-        './node_modules/.bin/sandbox',
+        '../../node_modules/.bin/sandbox',
         ['--disable-symlinks', '--confirm', '--port', `${config.apiPort}`],
         { stdio: 'pipe', env }
       );

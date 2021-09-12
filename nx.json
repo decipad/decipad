@@ -33,6 +33,9 @@
       "tags": [],
       "implicitDependencies": ["nodelambda", "lambdas"]
     },
+    "backend-test-sandbox": {
+      "tags": []
+    },
     "backendtypes": {
       "tags": []
     },

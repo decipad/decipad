@@ -25,14 +25,22 @@ export async function withLock<RecordType extends VersionedTableRecord>(
       'with lock function must return record'
     );
     newRecord.version = previousVersion + 1;
-    await tables.doc.put({
-      TableName: tableName,
-      Item: newRecord,
-      ConditionExpression:
-        'attribute_not_exists(version) or version = :version',
-      ExpressionAttributeValues: {
-        version: previousVersion,
-      },
-    });
+    try {
+      await tables.doc.put({
+        TableName: tableName,
+        Item: newRecord,
+        ConditionExpression:
+          'attribute_not_exists(version) or version = :version',
+        ExpressionAttributeValues: {
+          version: previousVersion,
+        },
+      });
+    } catch (err) {
+      if (err.code !== 'TODO') {
+        throw err;
+      }
+      // retry
+      await _withLock(id, fn);
+    }
   };
 }
