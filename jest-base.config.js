@@ -3,6 +3,9 @@ module.exports = {
 
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json'],
   resolver: require.resolve('@nrwl/jest/plugins/resolver'),
+  moduleNameMapper: {
+    '@decipad/(.*)': `${__dirname}/libs/$1/src`,
+  },
 
   transform: {
     '^.+\\.[jt]sx?$': 'babel-jest',
@@ -11,7 +14,4 @@ module.exports = {
     'node_modules/(?!(@apache-arrow/es5-cjs)/)',
     '\\.pnp\\.[^\\/]+$',
   ],
-  moduleNameMapper: {
-    '@decipad/(.*)': '<rootDir>/libs/$1',
-  },
 };

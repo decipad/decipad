@@ -17,5 +17,6 @@ module.exports = {
     '<rootDir>/libs/fnqueue',
     '<rootDir>/libs/utils',
     '<rootDir>/libs/backend-test-sandbox',
+    '<rootDir>/libs/dynamodb-lock',
   ],
 };

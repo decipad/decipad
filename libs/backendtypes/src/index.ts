@@ -384,11 +384,7 @@ interface EnhancedDataTable<T extends TableRecordBase> extends DataTable<T> {
   create(doc: T): Promise<void>;
 }
 
-export interface BaseDataTables {
-  doc: DynamoDbDocClient;
-}
-
-export interface EnhancedDataTables extends BaseDataTables {
+export interface EnhancedDataTables {
   users: EnhancedDataTable<UserRecord>;
   userkeys: EnhancedDataTable<UserKeyRecord>;
   permissions: EnhancedDataTable<PermissionRecord>;
@@ -446,31 +442,19 @@ export interface DynamoDbQuery {
   Select?: 'COUNT';
 }
 
-export interface DynamoDbDocClient {
-  get: (args: {
-    TableName: string;
-    Key: Record<string, string | number>;
-  }) => Promise<unknown>;
-  put: (args: {
-    TableName: string;
-    Item: unknown;
-    ConditionExpression: string;
-    ExpressionAttributeValues: Record<string, string | number | boolean>;
-  }) => Promise<void>;
-  create: (args: unknown) => Promise<void>;
-}
-
 /* Versioned table records */
 
 export interface VersionedTableRecord extends TableRecordBase {
   version: number;
 }
 
-export type DocSyncRecord = VersionedTableRecord;
+export interface DocSyncRecord extends VersionedTableRecord {
+  seq?: number[];
+}
 
 export type VersionedDataTable<T extends VersionedTableRecord> =
   DataTable<T> & {
-    withLock: (id: string, fn: (record: T) => Promise<T>) => Promise<void>;
+    // withLock: (id: string, fn: (record: T) => Promise<T>) => Promise<void>;
   };
 
 export interface VersionedDataTables {

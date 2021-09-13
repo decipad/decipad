@@ -7,6 +7,7 @@ import {
   DataTables,
   EnhancedDataTables,
   TableRecordIdentifier,
+  DynamoDbDocClient,
 } from '@decipad/backendtypes';
 import timestamp from '../common/timestamp';
 import allPages from './all-pages';
@@ -47,6 +48,7 @@ export default async function tables(): Promise<DataTables> {
       .tables()
       .then((_tables) => {
         const dataTables = _tables as unknown as DataTables;
+        dataTables.doc = arc.tables.doc as unknown as DynamoDbDocClient;
         for (const enhancedTableName of enhancedTables) {
           enhance(dataTables, enhancedTableName);
         }

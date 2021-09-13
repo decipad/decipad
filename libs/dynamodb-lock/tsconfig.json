@@ -7,6 +7,7 @@
   "references": [
     { "path": "../../libs/backendtypes" },
     { "path": "../../libs/utils" },
-    { "path": "../../libs/backend-test-sandbox" }
+    { "path": "../../libs/backend-test-sandbox" },
+    { "path": "../../libs/services" }
   ]
 }
