@@ -95,7 +95,7 @@ export const withStyledDraggables = (
       key: ELEMENT_TABLE,
       styles: {
         gutterLeft: {
-          padding: '12px 8px 0 0',
+          padding: '16px 8px 0 0',
         },
       },
     },
