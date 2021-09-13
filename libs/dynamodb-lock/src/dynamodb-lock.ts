@@ -7,7 +7,7 @@ import {
 } from '@decipad/backendtypes';
 import { getDefined } from '@decipad/utils';
 
-type WithLockUserFunction<T> = (
+export type WithLockUserFunction<T> = (
   record: T | undefined
 ) => Promise<Omit<T, '_version'>>;
 

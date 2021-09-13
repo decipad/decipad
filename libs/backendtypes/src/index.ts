@@ -454,7 +454,7 @@ export interface DocSyncRecord extends VersionedTableRecord {
 
 export type VersionedDataTable<T extends VersionedTableRecord> =
   DataTable<T> & {
-    // withLock: (id: string, fn: (record: T) => Promise<T>) => Promise<void>;
+    withLock: (id: string, fn: (record: T | undefined) => Promise<T>) => void;
   };
 
 export interface VersionedDataTables {
