@@ -3,7 +3,6 @@
 
 import { spawn, ChildProcess } from 'child_process';
 import assert from 'assert';
-import { join } from 'path';
 import lockingFile from './locking-file';
 import { Env } from './sandbox-env';
 import { Config } from './config';
@@ -17,8 +16,7 @@ assert(!!workerId, 'need JEST_WORKER_ID env var to be defined');
 
 const verbose = !!process.env.DECI_VERBOSE;
 
-const lockPath = join(__dirname, '..', '..', 'app.arc');
-const lockUnlock = lockingFile(lockPath);
+const lockUnlock = lockingFile('app.arc');
 let stopping = false;
 
 async function start(env: Env, config: Config): Promise<void> {

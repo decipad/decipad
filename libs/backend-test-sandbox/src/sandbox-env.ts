@@ -12,10 +12,7 @@ export async function createSandboxEnv(
   workerId: number
 ): Promise<ISandboxEnvReturn> {
   // read the testing env config file
-  // from '../.testing.env'
-  const baseConfig = parseDotEnv(
-    readFileSync(join(__dirname, '..', '.testing.env'))
-  );
+  const baseConfig = parseDotEnv(readFileSync(join('tests', '.testing.env')));
 
   // we have to inject some of these variables into the worker
   // process so that some libraries that run on the tests work.

@@ -11,4 +11,7 @@ module.exports = {
     'node_modules/(?!(@apache-arrow/es5-cjs)/)',
     '\\.pnp\\.[^\\/]+$',
   ],
+  moduleNameMapper: {
+    '@decipad/(.*)': '<rootDir>/libs/$1',
+  },
 };

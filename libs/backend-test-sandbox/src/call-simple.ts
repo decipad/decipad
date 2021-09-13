@@ -1,3 +1,4 @@
+/* eslint-disable no-use-before-define */
 import baseUrl from './base-url';
 
 type IOptions = Parameters<typeof fetch>[1] & {
@@ -5,7 +6,16 @@ type IOptions = Parameters<typeof fetch>[1] & {
   credentials?: string;
 };
 
-export default ({ apiPort }: { apiPort: number }) => {
+interface CallSimple {
+  fetch(url: string, options?: RequestInit): ReturnType<typeof fetch>;
+  call(url: string, options?: RequestInit): ReturnType<typeof fetch>;
+  withAuthOptions(token: string, options?: IOptions): IOptions;
+  withAuth(
+    token: string
+  ): (url: string, options?: IOptions) => ReturnType<typeof fetch>;
+}
+
+export default ({ apiPort }: { apiPort: number }): CallSimple => {
   const origin = baseUrl(apiPort);
   return {
     fetch: justFetch,

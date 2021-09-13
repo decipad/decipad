@@ -1,4 +1,4 @@
-const { setupFiles = [], ...baseConfig } = require('../../jest-base.config.js');
+const { setupFiles = [], ...baseConfig } = require('../../jest-base.config');
 
 const config = {
   ...baseConfig,

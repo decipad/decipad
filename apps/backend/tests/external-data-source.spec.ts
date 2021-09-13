@@ -10,8 +10,8 @@ import {
   stringify as encodeCookie,
 } from 'simple-cookie';
 import { ExternalDataSource, Pad } from '@decipad/backendtypes';
+import { getDefined } from '@decipad/utils';
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
-import getDefined from './utils/get-defined';
 
 test('external data source', (ctx) => {
   const { test: it } = ctx;

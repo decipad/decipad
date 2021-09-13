@@ -1,7 +1,7 @@
 import waitForExpect from 'wait-for-expect';
 import { ExternalDataSource, Pad } from '@decipad/backendtypes';
+import { getDefined } from '@decipad/utils';
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
-import getDefined from './utils/get-defined';
 
 test('external data sources', (ctx) => {
   const { test: it } = ctx;
