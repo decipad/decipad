@@ -445,7 +445,7 @@ export interface DynamoDbQuery {
 /* Versioned table records */
 
 export interface VersionedTableRecord extends TableRecordBase {
-  version: number;
+  _version: number;
 }
 
 export interface DocSyncRecord extends VersionedTableRecord {

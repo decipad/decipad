@@ -59,7 +59,6 @@ export async function createSandboxEnv(
 
   // set some local environment variables
   // that some libraries need.
-  console.log('setting env...', appConfig.ARC_TABLES_PORT);
   Object.assign(process.env, appConfig);
 
   return [env, remoteConfig];

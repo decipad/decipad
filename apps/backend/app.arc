@@ -179,7 +179,7 @@ externaldatasourcekeys
 
 docsync
   id *String
-  version String
+  _version Number
 
 @indexes
 users
