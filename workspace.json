@@ -244,8 +244,7 @@
           "executor": "@nrwl/jest:jest",
           "outputs": ["coverage/libs/dynamodb-lock"],
           "options": {
-            "jestConfig": "libs/dynamodb-lock/jest.config.js",
-            "codeCoverage": true
+            "jestConfig": "libs/dynamodb-lock/jest.config.js"
           }
         },
         "typecheck": {

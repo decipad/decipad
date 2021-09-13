@@ -3,6 +3,7 @@
 
 import { spawn, ChildProcess } from 'child_process';
 import assert from 'assert';
+import { join } from 'path';
 import lockingFile from './locking-file';
 import { Env } from './sandbox-env';
 import { Config } from './config';
@@ -16,7 +17,8 @@ assert(!!workerId, 'need JEST_WORKER_ID env var to be defined');
 
 const verbose = !!process.env.DECI_VERBOSE;
 
-const lockUnlock = lockingFile('app.arc');
+const lockingFilePath = process.env.DECI_SANDBOX_LOCK_FILE_PATH || 'app.arc';
+const lockUnlock = lockingFile(lockingFilePath);
 let stopping = false;
 
 async function start(env: Env, config: Config): Promise<void> {
@@ -30,8 +32,31 @@ function doStart(env: Env, config: Config): Promise<void> {
         throw new Error('already started');
       }
 
+      // change the working dir to apps/backend
+      const sandboxWorkingDirPath = join(
+        __dirname,
+        '..',
+        '..',
+        '..',
+        'apps',
+        'backend'
+      );
+      process.chdir(sandboxWorkingDirPath);
+
+      // define the full path for the sandbox executable
+      const sandboxExecFilePath = join(
+        __dirname,
+        '..',
+        '..',
+        '..',
+        'node_modules',
+        '.bin',
+        'sandbox'
+      );
+
+      // start the sandbox process
       child = spawn(
-        '../../node_modules/.bin/sandbox',
+        sandboxExecFilePath,
         ['--disable-symlinks', '--confirm', '--port', `${config.apiPort}`],
         { stdio: 'pipe', env }
       );
