@@ -41,7 +41,6 @@ function doStart(env: Env, config: Config): Promise<void> {
         'apps',
         'backend'
       );
-      process.chdir(sandboxWorkingDirPath);
 
       // define the full path for the sandbox executable
       const sandboxExecFilePath = join(
@@ -58,7 +57,11 @@ function doStart(env: Env, config: Config): Promise<void> {
       child = spawn(
         sandboxExecFilePath,
         ['--disable-symlinks', '--confirm', '--port', `${config.apiPort}`],
-        { stdio: 'pipe', env }
+        {
+          stdio: 'pipe',
+          env,
+          cwd: sandboxWorkingDirPath,
+        }
       );
 
       child.once('exit', (code) => {
