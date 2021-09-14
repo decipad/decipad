@@ -229,7 +229,7 @@
       }
     },
     "dynamodb-lock": {
-      "root": "libs/docdynamodb-lock",
+      "root": "libs/dynamodb-lock",
       "sourceRoot": "libs/dynamodb-lock/src",
       "projectType": "library",
       "targets": {
