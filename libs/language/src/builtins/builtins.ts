@@ -190,7 +190,6 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
     argCount: 1,
     argCardinalities: [3],
     fn: (twoDee: number[][]) =>
-      // Runtime error for mismatched columns
       Array.from({ length: twoDee[0].length }, (_, y) =>
         Array.from({ length: twoDee.length }, (_, x) =>
           getDefined(twoDee[x][y])
