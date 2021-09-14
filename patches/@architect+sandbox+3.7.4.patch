@@ -1,6 +1,24 @@
+diff --git a/node_modules/@architect/sandbox/src/http/invoke-http/index.js b/node_modules/@architect/sandbox/src/http/invoke-http/index.js
+index dcb3042..69f3a19 100644
+--- a/node_modules/@architect/sandbox/src/http/invoke-http/index.js
++++ b/node_modules/@architect/sandbox/src/http/invoke-http/index.js
+@@ -87,11 +87,11 @@ module.exports = function invokeHTTP (params) {
+ function end (res, body = '') {
+   let MB = 1000 * 1000
+   let itBeChonky = 6 * MB // Max Lambda payload size
+-  if (body.length > itBeChonky) {
++  if (body && body.length > itBeChonky) {
+     let size = `${(body.length / MB).toFixed(2).toLocaleString()}MB (${body.length.toLocaleString()}b) `
+     body = errors.chonky(size)
+     invalid(res, body)
+     res.end(body)
+   }
+-  else res.end(body)
++  else res.end(body || '')
+ }
 diff --git a/node_modules/@architect/sandbox/src/invoke-lambda/nodelambda/invoke.js b/node_modules/@architect/sandbox/src/invoke-lambda/nodelambda/invoke.js
 new file mode 100644
-index 0000000..aca9a7c
+index 0000000..bec49ef
 --- /dev/null
 +++ b/node_modules/@architect/sandbox/src/invoke-lambda/nodelambda/invoke.js
 @@ -0,0 +1,82 @@
@@ -47,7 +65,7 @@ index 0000000..aca9a7c
 +    } else if (returned) {
 +      const apiType = process.env.ARC_API_TYPE;
 +      if (apiType === 'http') {
-+        callback(null, response);
++        callback(null, response || '');
 +      } else if (response) {
 +        // If it's an error pretty print it
 +        if (response.name && response.message && response.stack) {
@@ -161,7 +179,7 @@ index 0000000..017ab7c
 +}
 diff --git a/node_modules/@architect/sandbox/src/invoke-lambda/nodelambda/workers.js b/node_modules/@architect/sandbox/src/invoke-lambda/nodelambda/workers.js
 new file mode 100644
-index 0000000..1df9a08
+index 0000000..f8d87a9
 --- /dev/null
 +++ b/node_modules/@architect/sandbox/src/invoke-lambda/nodelambda/workers.js
 @@ -0,0 +1,117 @@
@@ -216,7 +234,7 @@ index 0000000..1df9a08
 +      fn.working,
 +      'worker should be working when getting a response message'
 +    );
-+    replyWith(null, message);
++    replyWith(null, message || '');
 +  });
 +
 +  fn.worker.once('error', (err) => {
@@ -262,7 +280,7 @@ index 0000000..1df9a08
 +  function replyWith(error, response) {
 +    fn.working = false;
 +    const reply = replyQueue.splice(0, 1)[0];
-+    reply(error, response);
++    reply(error, response || '');
 +    maybeWork();
 +  }
 +

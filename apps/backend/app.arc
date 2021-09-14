@@ -295,6 +295,7 @@ pads-changes
 tags-changes
 usertaggedresources-changes
 fileattachments-changes
+docsync-changes
 
 
 @plugins

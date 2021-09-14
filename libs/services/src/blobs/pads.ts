@@ -3,14 +3,17 @@ import S3 from 'aws-sdk/clients/s3';
 import { ID } from '@decipad/backendtypes';
 import { s3 as s3Config } from '@decipad/config';
 
-export function duplicate(id: ID, oldID: ID): Promise<void> {
+export function duplicate(
+  oldId: ID,
+  oldVersion: number,
+  newId: ID
+): Promise<void> {
   const [client, Bucket] = clientAndBucket();
-  const CopySource = `/${Bucket}/${encodeId(
-    `/pads/${encodeId(oldID)}/content`
-  )}`;
+  const CopySource = `/${Bucket}/${encodeId(oldId, oldVersion)}`;
+  const newVersion = 1;
   const options = {
     Bucket,
-    Key: encodeId(`/pads/${encodeId(id)}/content`),
+    Key: encodeId(newId, newVersion),
     CopySource,
   };
 
@@ -21,16 +24,20 @@ export function duplicate(id: ID, oldID: ID): Promise<void> {
       if (err.statusCode === 404 || err.statusCode === 403) {
         return null;
       }
-      console.log(`Error copying ${id}:`, err);
+      console.log(`Error duplicating pad content ${oldId}:`, err);
       throw err;
     })
     .then(() => undefined);
 }
 
-export function put(id: ID, _body: string): Promise<unknown> {
+export function put(
+  id: ID,
+  version: number,
+  content: string
+): Promise<unknown> {
   const [client, Bucket] = clientAndBucket();
-  const Body = Buffer.from(_body, 'utf-8');
-  const Key = encodeId(id);
+  const Body = Buffer.from(content, 'utf-8');
+  const Key = encodeId(id, version);
   const options = {
     Bucket,
     Key,
@@ -45,11 +52,11 @@ export function put(id: ID, _body: string): Promise<unknown> {
     });
 }
 
-export function get(id: ID): Promise<string | null> {
+export function get(id: ID, version: number): Promise<string | null> {
   const [client, Bucket] = clientAndBucket();
   const options = {
     Bucket,
-    Key: encodeId(id),
+    Key: encodeId(id, version),
   };
   return client
     .getObject(options)
@@ -66,18 +73,18 @@ export function get(id: ID): Promise<string | null> {
     });
 }
 
-export async function remove(id: ID): Promise<void> {
+export async function remove(id: ID, version: number): Promise<void> {
   const [client, Bucket] = clientAndBucket();
   await client
     .deleteObject({
       Bucket,
-      Key: encodeId(id),
+      Key: encodeId(id, version),
     })
     .promise();
 }
 
-function encodeId(id: string): string {
-  return encodeURIComponent(id);
+function encodeId(id: string, version: number): string {
+  return encodeURIComponent([id, version.toString()].join(':'));
 }
 
 function clientAndBucket(): [S3, string] {

@@ -38,6 +38,7 @@ const observedTables: (keyof DataTables)[] = [
   'tags',
   'usertaggedresources',
   'fileattachments',
+  'docsync',
 ];
 
 const versionedTables: (keyof VersionedDataTables)[] = ['docsync'];

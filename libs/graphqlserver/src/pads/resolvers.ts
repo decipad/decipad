@@ -2,6 +2,7 @@ import assert from 'assert';
 import { nanoid } from 'nanoid';
 import { UserInputError } from 'apollo-server-lambda';
 import {
+  DocSyncRecord,
   ID,
   GraphqlContext,
   PageInput,
@@ -127,13 +128,36 @@ const resolvers = {
 
       const workspaceResource = `/workspaces/${previousPad.workspace_id}`;
       const user = await check(workspaceResource, context, 'WRITE');
+
+      console.log('AA');
       const clonedPad = await createPad2(
         previousPad.workspace_id,
         previousPad,
         user
       );
+      console.log('BB');
 
-      await duplicatePadContent(clonedPad.id, id);
+      const oldId = `/pads/${id}/content`;
+      const oldDoc = await data.docsync.get({ id: oldId });
+
+      console.log('CC');
+
+      if (oldDoc) {
+        console.log('DD');
+        const newId = `/pads/${clonedPad.id}/content`;
+        console.log('with lock A');
+        await data.docsync.withLock(
+          newId,
+          async (docSync: DocSyncRecord = { id: newId, _version: 0 }) => {
+            console.log('with lock C');
+            // eslint-disable-next-line no-underscore-dangle
+            await duplicatePadContent(oldDoc.id, oldDoc._version, newId);
+            console.log('with lock D');
+            return docSync;
+          }
+        );
+        console.log('with lock B');
+      }
 
       return clonedPad;
     },

@@ -111,6 +111,7 @@ export type Changes<T extends TableRecord> = {
 export type Resource = {
   type: string;
   id: string;
+  idParts?: string[];
 };
 
 export type Attachment = {
@@ -407,7 +408,7 @@ export interface DataTables extends EnhancedDataTables {
   userkeyvalidations: DataTable<UserKeyValidationRecord>;
   collabs: DataTable<CollabRecord>;
   connections: DataTable<ConnectionRecord>;
-  docsync: DataTable<DocSyncRecord>;
+  docsync: VersionedDataTable<DocSyncRecord>;
 }
 
 export type ConcreteRecord =
@@ -424,7 +425,8 @@ export type ConcreteRecord =
   | UserTaggedResourceRecord
   | UserTagRecord
   | VerificationRequestRecord
-  | SubscriptionRecord;
+  | SubscriptionRecord
+  | DocSyncRecord;
 
 export type TableRecord = VirtualRecord | ConcreteRecord;
 
@@ -454,7 +456,10 @@ export interface DocSyncRecord extends VersionedTableRecord {
 
 export type VersionedDataTable<T extends VersionedTableRecord> =
   DataTable<T> & {
-    withLock: (id: string, fn: (record: T | undefined) => Promise<T>) => void;
+    withLock: (
+      id: string,
+      fn: (record: T | undefined) => Promise<T>
+    ) => Promise<void>;
   };
 
 export interface VersionedDataTables {
