@@ -1,15 +1,16 @@
 import {
-  autoformatBlock,
   ELEMENT_CODE_BLOCK,
   ELEMENT_DEFAULT,
   getPlatePluginType,
   insertEmptyCodeBlock,
   PlatePluginKey,
+  setNodes,
   SPEditor,
   TEditor,
+  TElement,
   unwrapList,
 } from '@udecode/plate';
-import { Location } from 'slate';
+import { Editor, Location, Transforms } from 'slate';
 
 export const insertBlock = (
   editor: SPEditor,
@@ -29,8 +30,16 @@ export const insertBlock = (
   const preFormat = (editorToFormat: TEditor) =>
     unwrapList(editorToFormat as SPEditor);
 
-  autoformatBlock(editor, pluginKey, at, {
-    preFormat,
-    format: pluginKey === ELEMENT_CODE_BLOCK ? formatCodeBlock : undefined,
-  });
+  Transforms.delete(editor, { at });
+  preFormat(editor);
+
+  if (pluginKey === ELEMENT_CODE_BLOCK) {
+    formatCodeBlock(editor);
+  } else {
+    setNodes<TElement>(
+      editor,
+      { type: pluginKey },
+      { match: (n) => Editor.isBlock(editor, n) }
+    );
+  }
 };
