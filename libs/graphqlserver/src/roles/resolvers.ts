@@ -12,7 +12,7 @@ import {
 } from '@decipad/backendtypes';
 import tables, { allPages } from '@decipad/services/tables';
 import { auth as authConfig, app as appConfig } from '@decipad/config';
-import { check, isAuthorized } from '../authorization';
+import { isAuthenticatedAndAuthorized, isAuthorized } from '../authorization';
 import timestamp from '../utils/timestamp';
 
 const { urlBase } = appConfig();
@@ -124,7 +124,7 @@ export default {
       context: GraphqlContext
     ): Promise<RoleRecord> {
       const workspaceResource = `/workspaces/${role.workspaceId}`;
-      await check(workspaceResource, context, 'ADMIN');
+      await isAuthenticatedAndAuthorized(workspaceResource, context, 'ADMIN');
 
       const newRole = {
         id: nanoid(),
@@ -195,7 +195,7 @@ export default {
       }
 
       const workspaceResource = `/workspaces/${role.workspace_id}`;
-      const user = await check(workspaceResource, context, 'ADMIN');
+      const user = await isAuthenticatedAndAuthorized(workspaceResource, context, 'ADMIN');
 
       const invitedUser = await data.users.get({ id: userId });
       if (!invitedUser) {
@@ -291,7 +291,7 @@ export default {
       }
 
       const roleResource = `/roles/${role.id}`;
-      const user = await check(roleResource, context, 'READ');
+      const user = await isAuthenticatedAndAuthorized(roleResource, context, 'READ');
 
       await removeUserFromRole({ role, userId: user.id });
 
@@ -302,7 +302,7 @@ export default {
   Role: {
     async workspace(role: RoleRecord, _: unknown, context: GraphqlContext) {
       const workspaceResource = `/workspaces/${role.workspace_id}`;
-      await check(workspaceResource, context, 'READ');
+      await isAuthenticatedAndAuthorized(workspaceResource, context, 'READ');
 
       const data = await tables();
       return data.workspaces.get({ id: role.workspace_id });

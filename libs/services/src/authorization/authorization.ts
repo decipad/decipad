@@ -8,23 +8,44 @@ import tables from '../tables';
 
 export async function isAuthorized(
   resource: string,
-  user: TableRecordIdentifier,
+  user: TableRecordIdentifier | undefined,
+  secret: string | undefined,
   permissionType: PermissionType = 'READ'
 ): Promise<boolean> {
   const data = await tables();
-  const permissions: PermissionRecord[] = (
-    await data.permissions.query({
-      IndexName: 'byResourceAndUser',
-      KeyConditionExpression:
-        'user_id = :user_id and resource_uri = :resource_uri',
-      ExpressionAttributeValues: {
-        ':user_id': user.id,
-        ':resource_uri': canonizeResource(resource),
-      },
-    })
-  ).Items;
+  const userPermissions: PermissionRecord[] = user
+    ? (
+        await data.permissions.query({
+          IndexName: 'byResourceAndUser',
+          KeyConditionExpression:
+            'user_id = :user_id and resource_uri = :resource_uri',
+          ExpressionAttributeValues: {
+            ':user_id': user.id,
+            ':resource_uri': canonizeResource(resource),
+          },
+        })
+      ).Items
+    : [];
+  const secretPermissions = secret
+    ? (
+        await data.permissions.query({
+          IndexName: 'byResourceAndSecret',
+          KeyConditionExpression:
+            'secret = :secret and resource_uri = :resource_uri',
+          ExpressionAttributeValues: {
+            ':secret': secret,
+            ':resource_uri': canonizeResource(resource),
+          },
+        })
+      ).Items
+    : [];
 
-  return permissions.some(isEnoughPermissionFor(permissionType));
+  console.log(secret);
+  console.log(userPermissions, secretPermissions);
+
+  return [...userPermissions, ...secretPermissions].some(
+    isEnoughPermissionFor(permissionType)
+  );
 }
 
 function isEnoughPermissionFor(requiredPermissionType: PermissionType) {

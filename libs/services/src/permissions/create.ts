@@ -4,6 +4,7 @@ import tables from '../tables';
 interface ResourceCreateArgs {
   userId?: string;
   roleId?: string;
+  secret?: string;
   givenByUserId: string;
   resourceType?: string;
   resourceId?: string;
@@ -17,6 +18,7 @@ export async function create(args: ResourceCreateArgs) {
   const {
     userId = null,
     roleId = null,
+    secret,
     givenByUserId,
     resourceType: _resourceType,
     resourceId: _resourceId,
@@ -47,6 +49,7 @@ export async function create(args: ResourceCreateArgs) {
     resource_id: resourceId!,
     user_id: userId || 'null',
     role_id: roleId || 'null',
+    secret,
     given_by_user_id: givenByUserId,
     parent_resource_uri: parentResourceUri,
     can_comment: canComment,
