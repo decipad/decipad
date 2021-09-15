@@ -13,6 +13,7 @@ const tableStyles = css({
   width: '100%',
   borderCollapse: 'collapse',
   borderRadius: '6px',
+  fontFamily: 'monospace',
 });
 
 const addRowButtonStyles = css({
@@ -21,10 +22,12 @@ const addRowButtonStyles = css({
   border: '1px solid #ECF0F6',
   width: '100%',
   borderTop: 'none',
+  backgroundColor: '#fff',
   height: '35px',
   paddingLeft: '12px',
   fontSize: '14px',
   color: '#777E89',
+  cursor: 'pointer',
   gap: '6px',
   '> svg': {
     fill: '#777E89',

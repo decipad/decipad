@@ -1,8 +1,8 @@
 import {
   ELEMENT_TABLE,
+  ELEMENT_TD,
   ELEMENT_TH,
   ELEMENT_TR,
-  getEmptyRowNode,
   getNextIndex,
   getPreviousIndex,
   insertNodes,
@@ -65,18 +65,60 @@ export const useSlashCommandsPlugin = (): {
                   {
                     type: ELEMENT_TH,
                     attributes: { colspan: '1' },
-                    children: [{ text: 'Column name' }],
+                    children: [{ text: 'First Name' }],
                   },
                   {
                     type: ELEMENT_TH,
                     attributes: { colspan: '1' },
-                    children: [{ text: 'Column name' }],
+                    children: [{ text: 'Last Name' }],
                   },
                 ],
               },
-              getEmptyRowNode(editor, { header: false, colCount: 2 }),
-              getEmptyRowNode(editor, { header: false, colCount: 2 }),
-              getEmptyRowNode(editor, { header: false, colCount: 2 }),
+              {
+                type: ELEMENT_TR,
+                children: [
+                  {
+                    type: ELEMENT_TD,
+                    attributes: { colspan: '1' },
+                    children: [{ text: '' }],
+                  },
+                  {
+                    type: ELEMENT_TD,
+                    attributes: { colspan: '1' },
+                    children: [{ text: '' }],
+                  },
+                ],
+              },
+              {
+                type: ELEMENT_TR,
+                children: [
+                  {
+                    type: ELEMENT_TD,
+                    attributes: { colspan: '1' },
+                    children: [{ text: '' }],
+                  },
+                  {
+                    type: ELEMENT_TD,
+                    attributes: { colspan: '1' },
+                    children: [{ text: '' }],
+                  },
+                ],
+              },
+              {
+                type: ELEMENT_TR,
+                children: [
+                  {
+                    type: ELEMENT_TD,
+                    attributes: { colspan: '1' },
+                    children: [{ text: '' }],
+                  },
+                  {
+                    type: ELEMENT_TD,
+                    attributes: { colspan: '1' },
+                    children: [{ text: '' }],
+                  },
+                ],
+              },
             ],
           };
           insertNodes(editor, tableElement, { at: targetRange, select: true });

@@ -4,11 +4,8 @@ import { PlatePluginComponent } from '@udecode/plate';
 const tdStyles = css({
   border: '1px solid #ECF0F6',
   borderCollapse: 'collapse',
-  padding: '0 12px',
-  '> p': {
-    fontSize: '14px',
-    padding: '6px 0',
-  },
+  fontSize: '14px',
+  padding: '12px 12px',
 });
 
 export const TdElement: PlatePluginComponent = ({
