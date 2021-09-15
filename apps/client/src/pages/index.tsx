@@ -44,11 +44,7 @@ export default withProfiler(Index);
 
 function Index({ pageProps = {} }) {
   const apolloClient = useApollo(pageProps);
-  const [session, loading] = useSession();
-
-  if (loading) {
-    return <LoadingSpinnerPage />;
-  }
+  const [session] = useSession();
 
   if (usingSentry && session?.user) {
     setUser({
@@ -69,7 +65,7 @@ function Index({ pageProps = {} }) {
                 <ChakraProvider theme={theme}>
                   <DocSyncProvider>
                     <BrowserRouter>
-                      <Router session={session} />
+                      <Router />
                     </BrowserRouter>
                   </DocSyncProvider>
                 </ChakraProvider>

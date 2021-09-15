@@ -23,6 +23,7 @@ import { ExtendedSlateOperation, SyncDocValue, SyncValue } from './types';
 
 export interface SyncEditorOptions {
   startReplicaSync?: boolean;
+  headers?: HeadersInit;
   storage?: ReplicaStorage;
 }
 
@@ -57,6 +58,7 @@ export class SyncEditor {
       createIfAbsent: true,
       beforeRemoteChanges: this.beforeRemoteChanges.bind(this),
       startReplicaSync: options.startReplicaSync,
+      headers: options.headers,
       storage: options.storage || new LRUStorage(global.localStorage),
       fetchPrefix: conf.fetchPrefix,
       maxRetryIntervalMs: conf.maxRetryIntervalMs,

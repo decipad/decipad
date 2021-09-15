@@ -12,6 +12,7 @@ export class ReplicaSync<T> {
   private maxRetryIntervalMs: number;
   private sendChangesDebounceMs: number;
   private fetchPrefix: string;
+  private headers?: HeadersInit;
 
   private topic: string;
   private sync: Sync<T>;
@@ -39,6 +40,7 @@ export class ReplicaSync<T> {
     maxRetryIntervalMs,
     sendChangesDebounceMs,
     fetchPrefix,
+    headers,
     topic,
     sync,
     localChangesObservable,
@@ -48,6 +50,7 @@ export class ReplicaSync<T> {
     maxRetryIntervalMs: number;
     sendChangesDebounceMs: number;
     fetchPrefix: string;
+    headers?: HeadersInit;
     topic: string;
     sync: Sync<T>;
     localChangesObservable: Observable<Mutation<Doc<{ value: T }>>>;
@@ -57,6 +60,7 @@ export class ReplicaSync<T> {
     this.maxRetryIntervalMs = maxRetryIntervalMs;
     this.sendChangesDebounceMs = sendChangesDebounceMs;
     this.fetchPrefix = fetchPrefix;
+    this.headers = headers;
     this.topic = topic;
 
     this.sync = sync;
@@ -285,6 +289,7 @@ export class ReplicaSync<T> {
         method: 'PUT',
         body: JSON.stringify(changes),
         headers: {
+          ...this.headers,
           'Content-Type': 'application/json; charset=utf-8',
         },
       });
@@ -304,6 +309,7 @@ export class ReplicaSync<T> {
       method: 'PUT',
       body: Automerge.save(latest),
       headers: {
+        ...this.headers,
         'Content-Type': 'text/plain',
       },
     });
@@ -320,7 +326,7 @@ export class ReplicaSync<T> {
     if (this.stopped) {
       throw new Error('stopped');
     }
-    const resp = await fetch(this.remoteUrl());
+    const resp = await fetch(this.remoteUrl(), { headers: this.headers });
     if (!resp.ok) {
       throw new Error(
         `response was not ok: ${resp.status}: ${await resp.text()}`

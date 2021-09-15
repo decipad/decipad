@@ -30,10 +30,13 @@ export { AnonymousDocSyncProvider, DocSyncProvider } from './contexts/DocSync';
 
 export interface EditorProps {
   padId: string;
+  authSecret?: string;
   autoFocus: boolean;
 }
 
-const SlateEditor = ({ padId, autoFocus }: EditorProps) => {
+// TODO how to figure out when we have read only permissions on the pad
+
+const SlateEditor = ({ padId, authSecret, autoFocus }: EditorProps) => {
   const [editorId] = useState(nanoid);
   const editor = useStoreEditorRef(editorId);
 
@@ -42,7 +45,7 @@ const SlateEditor = ({ padId, autoFocus }: EditorProps) => {
 
   const { results, languagePlugin } = useLanguagePlugin();
 
-  const docSyncPlugin = useDocSyncPlugin({ padId, editor });
+  const docSyncPlugin = useDocSyncPlugin({ padId, authSecret, editor });
 
   const notebookTitlePlugin = useNotebookTitlePlugin({ padId });
 

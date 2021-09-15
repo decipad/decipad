@@ -18,11 +18,13 @@ function ghostApply(editor: Editor, applier: () => void) {
 
 interface IUseDocSyncPlugin {
   padId: string;
+  authSecret?: string;
   editor?: Editor | null;
 }
 
 export const useDocSyncPlugin = ({
   padId,
+  authSecret,
   editor,
 }: IUseDocSyncPlugin): PlatePlugin => {
   const { docsync } = useContext(DocSyncContext);
@@ -30,14 +32,20 @@ export const useDocSyncPlugin = ({
 
   // Create a padEditor
   useEffect(() => {
-    const newSyncEditor = docsync?.edit(padId) ?? null;
+    const newSyncEditor =
+      docsync?.edit(
+        padId,
+        authSecret
+          ? { headers: { authorization: `Bearer ${authSecret}` } }
+          : undefined
+      ) ?? null;
     setSyncEditor(newSyncEditor);
 
     return () => {
       setSyncEditor(null);
       newSyncEditor?.stop();
     };
-  }, [docsync, padId]);
+  }, [authSecret, docsync, padId]);
 
   // Plug the padEditor and the editor
   useEffect(() => {

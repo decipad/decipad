@@ -42,6 +42,7 @@ export class DocSync {
     if (editor === undefined) {
       const editorOptions = {
         startReplicaSync: this.isSynced,
+        headers: options.headers,
         storage: options.storage || new LRUStorage(global.localStorage),
       };
       editor = new SyncEditor(docId, this, editorOptions);
