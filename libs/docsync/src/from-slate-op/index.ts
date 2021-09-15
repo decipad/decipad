@@ -1,4 +1,5 @@
 import { Operation } from 'slate';
+import invariant from 'tiny-invariant';
 import { insertNode } from './insert-node';
 import { insertText } from './insert-text';
 import { mergeNode } from './merge-node';
@@ -7,7 +8,7 @@ import { removeNode } from './remove-node';
 import { removeText } from './remove-text';
 import { setNode } from './set-node';
 import { splitNode } from './split-node';
-import { SyncValue, ExtendedSlateOperation } from '../types';
+import { ExtendedSlateOperation, SharedType } from '../types';
 
 const slateOpTypes = {
   insert_node: insertNode,
@@ -22,7 +23,7 @@ const slateOpTypes = {
 
 export type SupportedSlateOpTypes = keyof typeof slateOpTypes;
 
-type OpApplier = (doc: SyncValue, op: ExtendedSlateOperation) => SyncValue;
+type OpApplier = (doc: SharedType, op: ExtendedSlateOperation) => SharedType;
 
 export function fromSlateOpType(type: SupportedSlateOpTypes): OpApplier | null {
   return (slateOpTypes[type] as OpApplier) ?? null;

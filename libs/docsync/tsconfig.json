@@ -10,6 +10,7 @@
     { "path": "../lrustorage" },
     { "path": "../testutils" },
     { "path": "../interfaces" },
-    { "path": "../fnqueue" }
+    { "path": "../fnqueue" },
+    { "path": "../utils" }
   ]
 }

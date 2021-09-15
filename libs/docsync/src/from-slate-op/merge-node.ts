@@ -1,29 +1,47 @@
-import { getParent, getChildren } from '../utils/path';
-import { toJS } from '../utils/to-js';
-import { cloneNode } from '../utils/clone-node';
-import { ExtendedSlateMergeNodeOperation, SyncValue, SyncNode } from '../types';
+import { getDefined } from '@decipad/utils';
+import { getParent } from '../utils/path';
+import { getChildren } from '../utils/get-children';
+import { getText } from '../utils/get-text';
+import { cloneSyncElement } from '../utils/clone-sync-element';
+import {
+  ExtendedSlateMergeNodeOperation,
+  SharedType,
+  SyncElement,
+} from '../types';
 
 export function mergeNode(
-  doc: SyncValue,
+  doc: SharedType,
   op: ExtendedSlateMergeNodeOperation
-): SyncValue {
-  const [parent, index]: [any, number] = getParent(doc, op.path) as [
-    any,
-    number
-  ];
+): SharedType {
+  const [parent, index] = getParent(doc, op.path);
 
-  const prev = parent[index - 1] || parent.children[index - 1];
-  const next = parent[index] || parent.children[index];
+  const children = getDefined(
+    getChildren(parent as SyncElement),
+    'Parent of element should have children'
+  );
 
-  if (prev.text) {
-    prev.text.insertAt(prev.text.length, ...toJS(next.text).split(''));
+  const prev = children.get(index - 1);
+  const next = children.get(index);
+
+  const prevText = getText(prev);
+  const nextText = getText(next);
+
+  if (prevText && nextText) {
+    prevText.insert(prevText.length, nextText.toString());
   } else {
-    getChildren(next).forEach((n: SyncNode) =>
-      getChildren(prev).push(cloneNode(n))
+    const nextChildren = getDefined(
+      getChildren(next),
+      'Next element should have children'
     );
+    const prevChildren = getDefined(
+      getChildren(prev),
+      'Prev element should have children'
+    );
+
+    const toPush = nextChildren.map(cloneSyncElement);
+    prevChildren.push(toPush);
   }
 
-  getChildren(parent).deleteAt(index, 1);
-
+  children.delete(index, 1);
   return doc;
 }

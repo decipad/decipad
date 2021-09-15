@@ -1,15 +1,22 @@
+import { getDefined } from '@decipad/utils';
 import { getTarget } from '../utils/path';
-import { ExtendedSlateInsertTextOperation, SyncValue } from '../types';
+import { getText } from '../utils/get-text';
+import {
+  ExtendedSlateInsertTextOperation,
+  SharedType,
+  SyncElement,
+} from '../types';
 
 export function insertText(
-  doc: SyncValue,
+  doc: SharedType,
   op: ExtendedSlateInsertTextOperation
-): SyncValue {
-  const node = getTarget(doc, op.path);
-
-  const offset = Math.min(node.text.length, op.offset);
-
-  node.text.insertAt(offset, ...op.text.split(''));
+): SharedType {
+  const node = getTarget(doc, op.path) as SyncElement;
+  const nodeText = getDefined(
+    getText(node),
+    'cannot insert text in non-text node'
+  );
+  nodeText.insert(op.offset, op.text);
 
   return doc;
 }

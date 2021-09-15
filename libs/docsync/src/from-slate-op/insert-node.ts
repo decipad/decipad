@@ -1,14 +1,28 @@
-import { getParent, getChildren } from '../utils/path';
+import { getDefined } from '@decipad/utils';
+import { getParent } from '../utils/path';
 import { toSync } from '../utils/to-sync';
-import { ExtendedSlateInsertNodeOperation, SyncValue } from '../types';
+import { getChildren } from '../utils/get-children';
+import { getText } from '../utils/get-text';
+import {
+  ExtendedSlateInsertNodeOperation,
+  SharedType,
+  SyncElement,
+} from '../types';
 
-export function insertNode(
-  doc: SyncValue,
+export default function insertNode(
+  doc: SharedType,
   op: ExtendedSlateInsertNodeOperation
-): SyncValue {
+): SharedType {
   const [parent, index] = getParent(doc, op.path);
 
-  getChildren(parent).splice(index, 0, toSync(op.node));
+  const children = getDefined(
+    getChildren(parent as SyncElement),
+    'cannot apply insert node operation to text node'
+  );
+  if (getText(parent as SyncElement) !== undefined || !children) {
+    throw new TypeError("Can't insert node into text node");
+  }
 
+  children.insert(index, [toSync(op.node)]);
   return doc;
 }
