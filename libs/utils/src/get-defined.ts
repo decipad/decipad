@@ -3,7 +3,7 @@ export function getDefined<T>(
   message = 'is not defined'
 ): T {
   if (o == null) {
-    throw new Error(message);
+    throw new TypeError(message);
   }
   return o;
 }

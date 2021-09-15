@@ -1,5 +1,4 @@
 import { Operation } from 'slate';
-import invariant from 'tiny-invariant';
 import { insertNode } from './insert-node';
 import { insertText } from './insert-text';
 import { mergeNode } from './merge-node';

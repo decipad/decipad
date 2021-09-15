@@ -1,19 +1,42 @@
-import { cloneNode } from '../utils/clone-node';
-import { getParent, getChildren } from '../utils/path';
-import { ExtendedSlateMoveNodeOperation, SyncValue } from '../types';
+import { getDefined } from '@decipad/utils';
+import { cloneSyncElement } from '../utils/clone-sync-element';
+import { getParent } from '../utils/path';
+import { getChildren } from '../utils/get-children';
+import { getText } from '../utils/get-text';
+import {
+  ExtendedSlateMoveNodeOperation,
+  SharedType,
+  SyncElement,
+} from '../types';
 
 export function moveNode(
-  doc: SyncValue,
+  doc: SharedType,
   op: ExtendedSlateMoveNodeOperation
-): SyncValue {
+): SharedType {
   const [from, fromIndex] = getParent(doc, op.path);
   const [to, toIndex] = getParent(doc, op.newPath);
 
-  getChildren(to).splice(
-    toIndex,
-    0,
-    ...getChildren(from).splice(fromIndex, 1).map(cloneNode)
+  if (
+    getText(from as SyncElement) !== undefined ||
+    getText(to as SyncElement) !== undefined
+  ) {
+    throw new TypeError("Can't move node as child of a text node");
+  }
+
+  const fromChildren = getDefined(
+    getChildren(from as SyncElement),
+    'From element should not be a text node'
   );
+  const toChildren = getDefined(
+    getChildren(to as SyncElement),
+    'To element should not be a text node'
+  );
+
+  const toMove = fromChildren.get(fromIndex);
+  const toInsert = cloneSyncElement(toMove);
+
+  fromChildren.delete(fromIndex);
+  toChildren.insert(Math.min(toIndex, toChildren.length), [toInsert]);
 
   return doc;
 }

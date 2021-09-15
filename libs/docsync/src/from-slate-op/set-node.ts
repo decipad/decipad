@@ -1,21 +1,23 @@
 import { getTarget } from '../utils/path';
-import { ExtendedSlateSetNodeOperation, SyncValue } from '../types';
+import {
+  ExtendedSlateSetNodeOperation,
+  SharedType,
+  SyncElement,
+} from '../types';
 
 export function setNode(
-  doc: SyncValue,
+  doc: SharedType,
   op: ExtendedSlateSetNodeOperation
-): SyncValue {
-  const node = getTarget(doc, op.path);
+): SharedType {
+  const node = getTarget(doc, op.path) as SyncElement;
 
-  const { newProperties } = op;
-
-  for (const [key, value] of Object.entries(newProperties)) {
-    if (value !== undefined) {
-      node[key] = value;
-    } else {
-      delete node[key];
+  Object.entries(op.newProperties).forEach(([key, value]) => {
+    if (key === 'children' || key === 'text') {
+      throw new Error(`Cannot set the "${key}" property of nodes!`);
     }
-  }
+
+    node.set(key, value);
+  });
 
   return doc;
 }

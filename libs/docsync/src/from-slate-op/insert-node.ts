@@ -9,7 +9,7 @@ import {
   SyncElement,
 } from '../types';
 
-export default function insertNode(
+export function insertNode(
   doc: SharedType,
   op: ExtendedSlateInsertNodeOperation
 ): SharedType {

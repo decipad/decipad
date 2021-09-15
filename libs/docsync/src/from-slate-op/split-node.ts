@@ -1,37 +1,55 @@
-import { getParent, getChildren } from '../utils/path';
-import { cloneNode } from '../utils/clone-node';
-import { ExtendedSlateSplitNodeOperation, SyncValue } from '../types';
+import { getDefined } from '@decipad/utils';
+import { getParent } from '../utils/path';
+import { getChildren } from '../utils/get-children';
+import { getText } from '../utils/get-text';
+import { cloneSyncElement } from '../utils/clone-sync-element';
+import {
+  ExtendedSlateSplitNodeOperation,
+  SharedType,
+  SyncNode,
+  SyncElement,
+} from '../types';
 
 export function splitNode(
-  doc: SyncValue,
+  doc: SharedType,
   op: ExtendedSlateSplitNodeOperation
-): SyncValue {
-  const [parent, index]: [any, number] = getParent(doc, op.path) as [
-    any,
-    number
-  ];
+): SharedType {
+  const [parent, index]: [SyncNode, number] = getParent(doc, op.path);
 
-  const target = getChildren(parent)[index];
-  const inject = {
-    ...cloneNode(target),
-    ...op.properties,
-  };
+  const children = getDefined(
+    getChildren(parent as SyncElement),
+    'Parent of node should have children'
+  );
 
-  if (target.text) {
-    if (target.text.length > op.position) {
-      target.text.deleteAt(op.position, target.text.length - op.position);
+  const target = children.get(index);
+  const inject = cloneSyncElement(target);
+  children.insert(index + 1, [inject]);
+
+  Object.entries(op.properties).forEach(([key, value]) =>
+    inject.set(key, value)
+  );
+
+  if (getText(target)) {
+    const targetText = getDefined(getText(target));
+    const injectText = getDefined(getText(inject));
+
+    if (targetText.length > op.position) {
+      targetText.delete(op.position, targetText.length - op.position);
     }
-    if (op.position) {
-      inject.text.deleteAt(0, op.position);
+
+    if (injectText !== undefined && op.position !== undefined) {
+      injectText.delete(0, op.position);
     }
   } else {
-    target.children.splice(op.position, target.children.length - op.position);
-    if (op.position) {
-      inject.children.splice(0, op.position);
+    const targetChildren = getDefined(getChildren(target));
+    const injectChildren = getDefined(getChildren(inject));
+
+    targetChildren.delete(op.position, targetChildren.length - op.position);
+
+    if (op.position !== undefined) {
+      injectChildren.delete(0, op.position);
     }
   }
-
-  getChildren(parent).insertAt(index + 1, inject);
 
   return doc;
 }
