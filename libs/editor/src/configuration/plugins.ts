@@ -15,14 +15,13 @@ import {
   createSoftBreakPlugin,
   createTrailingBlockPlugin,
   ELEMENT_PARAGRAPH,
-  WithAutoformatOptions,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { createAutoPairsPlugin } from '../plugins/AutoPairs/createAutoPairsPlugin';
 import { createBubblePlugin } from '../plugins/Bubbles/createBubblePlugin';
 import { createForcedLayoutPlugin } from '../plugins/ForcedLayout/createForcedLayoutPlugin';
 import { createMarksPlugins } from '../plugins/Marks/createMarksPlugins';
-import { optionsAutoformat } from './autoFormatOptions';
+import { autoFormatOptions } from './autoFormatOptions';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 import { softBreakOptions } from './softBreakOption';
@@ -45,7 +44,7 @@ export const plugins = [
   createExitBreakPlugin(exitBreakOptions),
   createSoftBreakPlugin(softBreakOptions),
   createResetNodePlugin(resetBlockTypeOptions),
-  createAutoformatPlugin(optionsAutoformat as WithAutoformatOptions),
+  createAutoformatPlugin({ rules: [...autoFormatOptions] }),
   createBubblePlugin(),
   createDndPlugin(),
 
