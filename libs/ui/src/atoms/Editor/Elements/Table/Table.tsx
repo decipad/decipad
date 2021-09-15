@@ -7,7 +7,7 @@ import {
   useEventEditorId,
   useStoreEditorState,
 } from '@udecode/plate';
-import { Create } from 'libs/ui/src/icons';
+import { Create } from '../../../../icons';
 
 const tableStyles = css({
   width: '100%',
