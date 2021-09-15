@@ -51,6 +51,7 @@ export const useSlashCommandsPlugin = (): {
             children: [
               {
                 type: ELEMENT_TR,
+                attributes: { isHeader: true },
                 children: [
                   {
                     type: ELEMENT_TH,
@@ -61,6 +62,7 @@ export const useSlashCommandsPlugin = (): {
               },
               {
                 type: ELEMENT_TR,
+                attributes: { isColumnNames: true },
                 children: [
                   {
                     type: ELEMENT_TH,

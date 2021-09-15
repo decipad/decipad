@@ -11,4 +11,9 @@ module.exports = {
     'node_modules/(?!(@apache-arrow/es5-cjs)/)',
     '\\.pnp\\.[^\\/]+$',
   ],
+
+  moduleNameMapper: {
+    '\\.(jpg|jpeg|png|gif|eot|otf|webp|svg|ttf|woff|woff2|mp4|webm|wav|mp3|m4a|aac|oga)$':
+      require.resolve('./libs/testutils/src/fake-file-mock.ts'),
+  },
 };
