@@ -1,4 +1,4 @@
-import Automerge from 'automerge';
+import { Text as YText } from 'yjs';
 
 export function toSync(node) {
   if (!node) {
@@ -12,9 +12,10 @@ export function toSync(node) {
   if (Object.prototype.hasOwnProperty.call(node, 'text')) {
     return {
       ...node,
-      text: new Automerge.Text(node.text),
+      text: new YText(node.text),
     };
-  } else if (node.children) {
+  }
+  if (node.children) {
     return {
       ...node,
       children: node.children.map(toSync),

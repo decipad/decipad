@@ -1,16 +1,15 @@
-import {
-  List as SyncList,
-  Doc as SyncDoc,
-  Change as SyncChange,
-  Diff as SyncDiff,
-  CollectionType as SyncCollectionType,
-} from 'automerge';
-import { Node as SlateNode } from 'slate';
+import { Array as YArray, Doc as YDoc, Map as YMap } from 'yjs';
 
-export type { SyncList, SyncDoc, SyncChange, SyncDiff, SyncCollectionType };
-export type SyncNode = SlateNode & { id: string; type: string };
-export type SyncValue = SyncList<SyncNode>;
-export type SyncDocValue = SyncDoc<SyncValue>;
+/* Sync (Y.js) */
+
+export type SharedType = YArray<SyncNode>;
+export type SyncElement = YMap<any>;
+export type SyncNode = SharedType | SyncElement;
+type TransactUserFunction = (doc: SharedType) => Promise<void>;
+export interface SyncDoc {
+  get(): SharedType;
+  transact: (fn: TransactUserFunction) => Promise<void>;
+}
 
 /* Slate */
 

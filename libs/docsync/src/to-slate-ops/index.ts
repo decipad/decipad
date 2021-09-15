@@ -1,45 +1,25 @@
-import { toJS } from '../utils/to-js';
-import { opInsert } from './insert';
-import { opRemove } from './remove';
-import { opSet } from './set';
-import { opCreate } from './create';
-import {
-  SyncDiff,
-  SyncDoc,
-  SyncDocValue,
-  ExtendedSlateOperation,
-} from '../types';
+import { Editor } from 'slate';
+import { YEvent, YArrayEvent, YMapEvent, YTextEvent } from 'yjs';
+import { ExtendedSlateOperation } from '../types';
+import { fromArrayEvent } from './from-array-event';
+import { fromMapEvent } from './from-map-event';
+import { fromTextEvent } from './from-text-event';
 
-const byAction = {
-  create: opCreate,
-  remove: opRemove,
-  set: opSet,
-  insert: opInsert,
-};
-
-const rootKey = '00000000-0000-0000-0000-000000000000';
-
-export function toSlateOps(
-  ops: SyncDiff[],
-  doc: SyncDoc<{ value: SyncDocValue }>,
-  before: SyncDoc<{ value: SyncDocValue }>
+export default function toSlateOps(
+  editor: Editor,
+  event: YEvent
 ): ExtendedSlateOperation[] {
-  function iterate(acc: [any, any[]], op: SyncDiff): any {
-    const action = byAction[op.action];
-
-    const result = action ? action(op, acc, doc, before) : acc;
-
-    return result;
+  if (event instanceof YArrayEvent) {
+    return fromArrayEvent(editor, event);
   }
 
-  const [tempTree, defer] = ops.reduce(iterate, [
-    {
-      [rootKey]: {},
-    },
-    [],
-  ]);
+  if (event instanceof YMapEvent) {
+    return fromMapEvent(editor, event);
+  }
 
-  const tempDoc = toJS(doc);
+  if (event instanceof YTextEvent) {
+    return fromTextEvent(editor, event);
+  }
 
-  return defer.flatMap((op) => op(tempTree, tempDoc)).filter((op) => op);
+  throw new Error(`Unsupported event type: ${event}`);
 }

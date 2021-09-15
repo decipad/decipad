@@ -8,10 +8,10 @@
   "include": ["src", "storybook"],
   "references": [
     {
-      "path": "../docsync"
+      "path": "../ui"
     },
     {
-      "path": "../ui"
+      "path": "../docsync"
     },
     {
       "path": "../queries"
