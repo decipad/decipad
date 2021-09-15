@@ -1,8 +1,11 @@
-import { AST } from '..';
+import { AST, ExternalDataMap } from '..';
 import { makeContext as makeInferContext } from '../infer';
 import { Realm } from '../interpreter';
 
-import { getStatementsToEvict } from './getStatementsToEvict';
+import {
+  getStatementsToEvict,
+  GetStatementsToEvictArgs,
+} from './getStatementsToEvict';
 import { InBlockResult, ValueLocation } from './types';
 import {
   parseDefName,
@@ -13,17 +16,24 @@ import {
 
 type CacheContents = InBlockResult | null;
 export class ComputationRealm {
-  interpreterRealm = new Realm();
   inferContext = makeInferContext();
+  interpreterRealm = new Realm(this.inferContext);
   locCache = new LocationMap<CacheContents>();
   errorLocs = new LocationSet();
 
-  evictCache(oldBlocks: AST.Block[], newBlocks: AST.Block[]) {
+  setExternalData(externalData: ExternalDataMap) {
+    this.interpreterRealm.externalData = externalData;
+    this.inferContext.externalData = externalData;
+  }
+
+  evictCache({ oldBlocks, ...rest }: GetStatementsToEvictArgs) {
     for (const loc of this.errorLocs) {
       this.evictStatement(oldBlocks, loc);
     }
 
-    for (const loc of getStatementsToEvict(oldBlocks, newBlocks)) {
+    const statementsToEvict = getStatementsToEvict({ oldBlocks, ...rest });
+
+    for (const loc of statementsToEvict) {
       this.evictStatement(oldBlocks, loc);
     }
   }

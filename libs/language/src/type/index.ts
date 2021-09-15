@@ -68,10 +68,10 @@ export class Type {
 
   // Column
   cellType: Type | null = null;
-  columnSize: number | null = null;
+  columnSize: number | 'unknown' | null = null;
 
   // Table
-  tableLength: number | null = null;
+  tableLength: number | 'unknown' | null = null;
   columnTypes: Type[] | null = null;
   columnNames: string[] | null = null;
 
@@ -165,7 +165,7 @@ export class Type {
 
   get cardinality(): number {
     if (this.columnTypes != null) {
-      return 1 + Math.max(...this.columnTypes.map((c) => c.cardinality));
+      return 2 + Math.max(...this.columnTypes.map((c) => c.cardinality));
     } else if (this.rowCellTypes != null) {
       return 1 + Math.max(...this.rowCellTypes.map((c) => c.cardinality));
     } else if (this.cellType != null) {
@@ -264,11 +264,16 @@ export class Type {
     }).call(this, other);
   }
 
-  isColumn(size?: number): Type {
-    return propagate(function propagated(this: Type, size?: number) {
+  isColumn(size?: number | 'unknown'): Type {
+    return propagate(function propagated(
+      this: Type,
+      size?: number | 'unknown'
+    ) {
       if (
         (size === undefined && this.columnSize != null) ||
-        this.columnSize === size
+        this.columnSize === size ||
+        this.columnSize === 'unknown' ||
+        size === 'unknown'
       ) {
         return this;
       } else {
@@ -277,6 +282,16 @@ export class Type {
         );
       }
     }).call(this, size);
+  }
+
+  isTable(): Type {
+    return propagate(function propagated(this: Type) {
+      if (this.columnNames != null && this.columnTypes != null) {
+        return this;
+      } else {
+        return this.expected('table');
+      }
+    }).call(this);
   }
 
   reduced(): Type {
@@ -289,12 +304,16 @@ export class Type {
     }).call(this);
   }
 
-  withColumnSize(columnSize: number | null): Type {
+  withColumnSize(columnSize: number | 'unknown' | null): Type {
     return propagate(function propagated(
       this: Type,
-      columnSize: number | null
+      columnSize: number | 'unknown' | null
     ) {
-      if (this.columnSize === columnSize) {
+      if (
+        this.columnSize === columnSize ||
+        this.columnSize === 'unknown' ||
+        columnSize === 'unknown'
+      ) {
         return this;
       } else {
         return this.withErrorCause(

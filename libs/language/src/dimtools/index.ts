@@ -23,20 +23,19 @@ export const automapTypes = (
   expectedCardinalities = arrayOfOnes(types.length)
 ): Type => {
   function recurse(types: Type[]): Type {
-    if (types.some((t) => t.columnTypes)) {
-      return t.impossible('Unexpected tuple');
-    }
-    if (types.some((t) => t.rowCellTypes)) {
-      return t.impossible('Unexpected row');
-    }
-
     const toMapOver = types.filter(
       (t, i) => t.cardinality > expectedCardinalities[i]
     );
     const mapLength = toMapOver[0]?.columnSize;
 
     if (mapLength != null) {
-      if (allMatch(toMapOver, (a, b) => a.columnSize === b.columnSize)) {
+      if (
+        allMatch(toMapOver, (a, b) =>
+          a.columnSize === 'unknown' || b.columnSize === 'unknown'
+            ? true
+            : a.columnSize === b.columnSize
+        )
+      ) {
         // When an argument is higher-dimensional than expected,
         // the result of the call is also higher dimensional.
         // To achieve this we essentially do .map(fargs => recurse(fargs))
