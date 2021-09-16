@@ -98,6 +98,9 @@
     "services": {
       "tags": []
     },
+    "sync-protocol": {
+      "tags": []
+    },
     "testutils": {
       "tags": []
     },

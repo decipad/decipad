@@ -564,6 +564,35 @@
         }
       }
     },
+    "sync-protocol": {
+      "root": "libs/sync-protocol",
+      "sourceRoot": "libs/sync-protocol/src",
+      "projectType": "library",
+      "targets": {
+        "lint": {
+          "executor": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": ["libs/ui/**/*.ts"],
+            "maxWarnings": 0
+          }
+        },
+        "test": {
+          "executor": "@nrwl/jest:jest",
+          "outputs": ["coverage/libs/sync-protocol"],
+          "options": {
+            "jestConfig": "libs/sync-protocol/jest.config.js",
+            "passWithNoTests": false,
+            "testCoverage": true
+          }
+        },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": {
+            "command": "yarn tsc -b libs/sync-protocol"
+          }
+        }
+      }
+    },
     "testutils": {
       "root": "libs/testutils",
       "sourceRoot": "libs/testutils/src",

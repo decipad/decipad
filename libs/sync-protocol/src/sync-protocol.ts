@@ -1,9 +1,9 @@
-import syncProtocol from 'y-protocols/sync';
-import awarenessProtocol from 'y-protocols/awareness';
-import encoding from 'lib0/encoding';
-import decoding from 'lib0/decoding';
 import { messageSync, messageAwareness, SendFunction } from './shared';
 import { WSSharedDoc } from './shared-doc';
+const encoding = require('lib0/dist/encoding.cjs');
+const decoding = require('lib0/dist/decoding.cjs');
+const syncProtocol = require('y-protocols/dist/sync.cjs');
+const awarenessProtocol = require('y-protocols/dist/awareness.cjs');
 
 export function onConnect(conn: string, doc: WSSharedDoc, send: SendFunction) {
   // send sync step 1
@@ -54,7 +54,7 @@ export function onMessage(
   }
 }
 
-export function onClose(conn: string, doc: WSSharedDoc, send: SendFunction) {
+export function onClose(conn: string, doc: WSSharedDoc) {
   if (doc.conns.has(conn)) {
     const controlledIds: Set<number> = doc.conns.get(conn) || new Set();
     doc.conns.delete(conn);

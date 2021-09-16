@@ -15,6 +15,10 @@ type WithLock<T> = {
   (id: string, fn: WithLockUserFunction<T>): Promise<void>;
 };
 
+type ErrorWithCode = Error & {
+  code?: string;
+};
+
 export function withLock<RecordType extends VersionedTableRecord>(
   docs: DocumentClient,
   tableName: string & keyof VersionedDataTables
@@ -65,7 +69,7 @@ export function withLock<RecordType extends VersionedTableRecord>(
         ExpressionAttributeValues: expressionAttributeValues,
       });
     } catch (err) {
-      if (err.code === 'ConditionalCheckFailedException') {
+      if ((err as ErrorWithCode).code === 'ConditionalCheckFailedException') {
         // retry
         await _withLock(id, fn);
         return;
