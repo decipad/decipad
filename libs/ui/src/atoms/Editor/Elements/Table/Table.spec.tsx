@@ -10,7 +10,11 @@ describe('Editor Table Element', () => {
         text={{ text: '' }}
         nodeProps={{ styles: { root: { css: null } } }}
       >
-        Table Element
+        <tbody>
+          <tr>
+            <td>Table Element</td>
+          </tr>
+        </tbody>
       </TableElement>
     );
 

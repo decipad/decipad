@@ -4,14 +4,21 @@ import { TrElement } from './Tr';
 describe('Editor Tr Element', () => {
   it('renders the text', () => {
     const { getByText } = render(
-      <TrElement
-        attributes={{ 'data-slate-leaf': true, 'data-slate-node': 'element' }}
-        leaf={{ text: '' }}
-        text={{ text: '' }}
-        nodeProps={{ styles: { root: { css: null } } }}
-      >
-        Tr Element
-      </TrElement>
+      <table>
+        <tbody>
+          <TrElement
+            attributes={{
+              'data-slate-leaf': true,
+              'data-slate-node': 'element',
+            }}
+            leaf={{ text: '' }}
+            text={{ text: '' }}
+            nodeProps={{ styles: { root: { css: null } } }}
+          >
+            <td>Tr Element</td>
+          </TrElement>
+        </tbody>
+      </table>
     );
 
     expect(getByText('Tr Element')).toBeVisible();

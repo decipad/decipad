@@ -27,7 +27,7 @@ export const ThElement: PlatePluginComponent = ({
   children,
   element,
 }) => {
-  const title = !!element.attributes.title;
+  const title = !!(element && element.attributes && element.attributes.title);
   return (
     <th
       css={[columnStyles, title && titleStyles]}
