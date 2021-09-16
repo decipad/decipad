@@ -73,6 +73,17 @@ function isColumnNamesTr(row: AnyRow): row is ColumnNamesTR {
     row != null && row.type === 'tr' && (row as any).attributes?.isColumnNames
   );
 }
+
+// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
+export function isInteractiveTable(block: any): block is InteractiveTable {
+  return (
+    block?.type === ELEMENT_TABLE &&
+    Array.isArray(block.children) &&
+    block.children.some(isDataTr) &&
+    block.children.some(isTitleTr) &&
+    block.children.some(isColumnNamesTr)
+  );
+}
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 function getVariableName(rows: AnyRow[]): string | null {
@@ -134,16 +145,4 @@ export function extractTable(block: InteractiveTable): ExtractedTable | null {
     };
   }
   return null;
-}
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-export function isInteractiveTable(block: any): block is InteractiveTable {
-  return (
-    block?.type === ELEMENT_TABLE &&
-    Array.isArray(block.children) &&
-    block.children.some(isDataTr) &&
-    block.children.some(isTitleTr) &&
-    block.children.some(isColumnNamesTr)
-  );
 }
