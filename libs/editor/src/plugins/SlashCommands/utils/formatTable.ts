@@ -19,7 +19,7 @@ const tableElement = {
         {
           type: ELEMENT_TH,
           attributes: { colspan: 2, title: true },
-          children: [{ text: 'Table title' }],
+          children: [{ text: 'Table' }],
         },
       ],
     },
@@ -30,12 +30,12 @@ const tableElement = {
         {
           type: ELEMENT_TH,
           attributes: { colspan: '1' },
-          children: [{ text: 'First Name' }],
+          children: [{ text: 'FirstName' }],
         },
         {
           type: ELEMENT_TH,
           attributes: { colspan: '1' },
-          children: [{ text: 'Last Name' }],
+          children: [{ text: 'LastName' }],
         },
       ],
     },
