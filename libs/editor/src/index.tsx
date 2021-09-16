@@ -11,7 +11,7 @@ import { HTML5Backend } from 'react-dnd-html5-backend';
 import { DropFile } from './components/DropFile';
 import { Tooltip } from './components/Tooltip/Tooltip';
 import { components, options, plugins } from './configuration';
-import { useDocSyncPlugin } from './plugins/DocSync/useDocSyncPlugin';
+import { useDocSync } from './plugins/DocSync/useDocSync';
 import {
   editorProgramBlocks,
   useLanguagePlugin,
@@ -26,8 +26,6 @@ import { useImportDataPlugin } from './plugins/ImportData/useImportDataPlugin';
 import { useExternalDataPlugin } from './plugins/ExternalData/useExternalDataPlugin';
 import { useUploadDataPlugin } from './plugins/UploadData/useUploadDataPlugin';
 
-export { AnonymousDocSyncProvider, DocSyncProvider } from './contexts/DocSync';
-
 export interface EditorProps {
   padId: string;
   autoFocus: boolean;
@@ -35,14 +33,15 @@ export interface EditorProps {
 
 const SlateEditor = ({ padId, autoFocus }: EditorProps) => {
   const [editorId] = useState(nanoid);
-  const editor = useStoreEditorRef(editorId);
+  const editor1 = useStoreEditorRef(editorId);
 
   const { getSlashCommandsProps, plugin: slashCommandsPlugin } =
     useSlashCommandsPlugin();
 
   const { results, languagePlugin } = useLanguagePlugin();
 
-  const docSyncPlugin = useDocSyncPlugin({ padId, editor });
+  const docSync = useDocSync({ padId, editor: editor1 });
+  const editor = docSync && docSync.editor;
 
   const notebookTitlePlugin = useNotebookTitlePlugin({ padId });
 
@@ -60,17 +59,10 @@ const SlateEditor = ({ padId, autoFocus }: EditorProps) => {
       ...plugins,
       slashCommandsPlugin,
       languagePlugin,
-      docSyncPlugin,
       notebookTitlePlugin,
       importDataPlugin,
     ],
-    [
-      slashCommandsPlugin,
-      languagePlugin,
-      docSyncPlugin,
-      notebookTitlePlugin,
-      importDataPlugin,
-    ]
+    [slashCommandsPlugin, languagePlugin, notebookTitlePlugin, importDataPlugin]
   );
 
   const programBlocks = editor ? editorProgramBlocks(editor) : {};

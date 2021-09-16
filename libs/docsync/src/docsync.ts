@@ -1,74 +1,56 @@
-import { ReplicaStorage } from '@decipad/interfaces';
-import { Sync } from '@decipad/replica';
-import { LRUStorage } from '@decipad/lrustorage';
-import { SyncEditor, SyncEditorOptions } from './sync-editor';
-import { SyncValue } from './types';
+import EventEmitter from 'events';
+import { Editor } from 'slate';
+import { Doc as YDoc } from 'yjs';
+import { withCursor, withYjs, SyncElement, useCursors } from 'slate-yjs';
+import { WebsocketProvider } from 'y-websocket';
+import { IndexeddbPersistence } from 'y-indexeddb';
 
-interface ISyncDocConstructorOptions {
-  userId: string;
-  actorId: string;
-  isSynced?: boolean;
-  storage?: ReplicaStorage;
+interface StatusEvent {
+  status: 'connected' | 'disconnected';
 }
 
-const defaultSyncEditorOptions = {
-  startReplicaSync: true,
-};
+export function withDocSync(docId: string, editor: Editor): DocSync {
+  const doc = new YDoc();
+  const wsAddress =
+    process.env.NEXT_PUBLIC_DECI_WS_URL || 'ws://localhost:3333/ws';
+  const room = docId;
+  const ws = new WebsocketProvider(wsAddress, room, doc, {
+    connect: false,
+  });
+  const store = new IndexeddbPersistence(docId, doc);
+  const shared = doc.getArray<SyncElement>('content');
+  const syncEditor = withCursor(withYjs(editor, shared), ws.awareness);
+  useCursors(syncEditor);
 
-const maxReconnectMs = Number(process.env.DECI_MAX_RECONNECT_MS) || 10000;
-const fetchPrefix = process.env.DECI_API_URL || '';
+  return new DocSync(syncEditor, store, ws);
+}
 
-export class DocSync {
-  userId: string;
-  actorId: string;
-  isSynced: boolean;
+export class DocSync extends EventEmitter {
+  private store: IndexeddbPersistence;
+  private ws: WebsocketProvider;
+  public editor: Editor;
 
-  sync: Sync<SyncValue>;
-  editors: Map<string, SyncEditor> = new Map();
-
-  constructor({
-    userId,
-    actorId,
-    isSynced = true,
-  }: ISyncDocConstructorOptions) {
-    this.userId = userId;
-    this.actorId = actorId;
-    this.isSynced = isSynced;
-    this.sync = new Sync({ start: isSynced, maxReconnectMs, fetchPrefix });
+  constructor(
+    editor: Editor,
+    store: IndexeddbPersistence,
+    ws: WebsocketProvider
+  ) {
+    super();
+    this.editor = editor;
+    this.store = store;
+    this.store.on('sync', () => this.emit('loaded', 'database'));
+    this.ws = ws;
+    this.ws.on('sync', () => this.emit('loaded', 'websocket'));
+    this.ws.on('status', (event: StatusEvent) => {
+      if (event.status === 'connected') {
+        this.emit('connected');
+      } else if (event.status === 'disconnected') {
+        this.emit('disconnected');
+      }
+    });
   }
 
-  edit(docId: string, options: SyncEditorOptions = defaultSyncEditorOptions) {
-    let editor = this.editors.get(docId);
-    if (editor === undefined) {
-      const editorOptions = {
-        startReplicaSync: this.isSynced,
-        storage: options.storage || new LRUStorage(global.localStorage),
-      };
-      editor = new SyncEditor(docId, this, editorOptions);
-      let hadSubscribers = false;
-      editor.slateOpsCountObservable.subscribe((subscriptionCount) => {
-        if (subscriptionCount === 0) {
-          if (hadSubscribers) {
-            editor!.stop();
-            this.editors.delete(docId);
-          }
-        } else {
-          hadSubscribers = true;
-        }
-      });
-      this.editors.set(docId, editor);
-    }
-    return editor;
-  }
-
-  websocketImpl(): typeof WebSocket {
-    return this.sync.websocketImpl();
-  }
-
-  stop() {
-    this.sync.stop();
-    for (const editor of this.editors.values()) {
-      editor.stop();
-    }
+  destroy() {
+    this.ws.disconnect();
   }
 }

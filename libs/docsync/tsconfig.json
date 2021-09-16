@@ -6,11 +6,6 @@
   },
   "include": ["src"],
   "references": [
-    { "path": "../replica" },
-    { "path": "../lrustorage" },
-    { "path": "../testutils" },
-    { "path": "../interfaces" },
-    { "path": "../fnqueue" },
-    { "path": "../utils" }
+    { "path": "../testutils" }
   ]
 }

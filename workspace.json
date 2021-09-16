@@ -359,34 +359,6 @@
       "sourceRoot": "libs/eslint-config-decipad",
       "projectType": "library"
     },
-    "fnqueue": {
-      "root": "libs/fnqueue",
-      "sourceRoot": "libs/fnqueue/src",
-      "projectType": "library",
-      "targets": {
-        "lint": {
-          "executor": "@nrwl/linter:eslint",
-          "options": {
-            "lintFilePatterns": ["libs/fnqueue/**/*.ts"],
-            "maxWarnings": 0
-          }
-        },
-        "typecheck": {
-          "executor": "@nrwl/workspace:run-commands",
-          "options": {
-            "command": "yarn tsc -b libs/fnqueue"
-          }
-        },
-        "test": {
-          "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/fnqueue"],
-          "options": {
-            "jestConfig": "libs/fnqueue/jest.config.js",
-            "codeCoverage": true
-          }
-        }
-      }
-    },
     "graphqlresource": {
       "root": "libs/graphqlresource",
       "sourceRoot": "libs/graphqlresource/src",
@@ -516,35 +488,6 @@
         }
       }
     },
-    "lrustorage": {
-      "root": "libs/lrustorage",
-      "sourceRoot": "libs/lrustorage/src",
-      "projectType": "library",
-      "targets": {
-        "lint": {
-          "executor": "@nrwl/linter:eslint",
-          "options": {
-            "lintFilePatterns": ["libs/lrustorage/**/*.{ts,tsx,js,jsx}"],
-            "maxWarnings": 0
-          }
-        },
-        "typecheck": {
-          "executor": "@nrwl/workspace:run-commands",
-          "options": {
-            "command": "yarn tsc -b libs/lrustorage"
-          }
-        },
-        "test": {
-          "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/lrustorage/ui"],
-          "options": {
-            "jestConfig": "libs/lrustorage/jest.config.js",
-            "codeCoverage": true,
-            "passWithNoTests": true
-          }
-        }
-      }
-    },
     "meta": {
       "root": "libs/meta",
       "sourceRoot": "libs/meta/src",
@@ -597,34 +540,6 @@
           "options": {
             "jestConfig": "libs/queries/jest.config.js",
             "passWithNoTests": true
-          }
-        }
-      }
-    },
-    "replica": {
-      "root": "libs/replica",
-      "sourceRoot": "libs/replica/src",
-      "projectType": "library",
-      "targets": {
-        "lint": {
-          "executor": "@nrwl/linter:eslint",
-          "options": {
-            "lintFilePatterns": ["libs/replica/**/*.ts"],
-            "maxWarnings": 0
-          }
-        },
-        "test": {
-          "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/replica"],
-          "options": {
-            "jestConfig": "libs/replica/jest.config.js",
-            "codeCoverage": true
-          }
-        },
-        "typecheck": {
-          "executor": "@nrwl/workspace:run-commands",
-          "options": {
-            "command": "yarn tsc -b libs/replica"
           }
         }
       }

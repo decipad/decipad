@@ -68,9 +68,6 @@
     "externaldata": {
       "tags": []
     },
-    "fnqueue": {
-      "tags": []
-    },
     "graphqlresource": {
       "tags": []
     },
@@ -89,9 +86,6 @@
     "language": {
       "tags": []
     },
-    "lrustorage": {
-      "tags": []
-    },
     "meta": {
       "tags": []
     },
@@ -99,9 +93,6 @@
       "tags": []
     },
     "queries": {
-      "tags": []
-    },
-    "replica": {
       "tags": []
     },
     "services": {

@@ -1,0 +1,67 @@
+import syncProtocol from 'y-protocols/sync';
+import awarenessProtocol from 'y-protocols/awareness';
+import encoding from 'lib0/encoding';
+import decoding from 'lib0/decoding';
+import { messageSync, messageAwareness, SendFunction } from './shared';
+import { WSSharedDoc } from './shared-doc';
+
+export function onConnect(conn: string, doc: WSSharedDoc, send: SendFunction) {
+  // send sync step 1
+  const encoder = encoding.createEncoder();
+  encoding.writeVarUint(encoder, messageSync);
+  syncProtocol.writeSyncStep1(encoder, doc);
+  send(conn, encoding.toUint8Array(encoder));
+  const awarenessStates = doc.awareness.getStates();
+  if (awarenessStates.size > 0) {
+    const encoder = encoding.createEncoder();
+    encoding.writeVarUint(encoder, messageAwareness);
+    encoding.writeVarUint8Array(
+      encoder,
+      awarenessProtocol.encodeAwarenessUpdate(
+        doc.awareness,
+        Array.from(awarenessStates.keys())
+      )
+    );
+    send(conn, encoding.toUint8Array(encoder));
+  }
+}
+
+export function onMessage(
+  conn: string,
+  doc: WSSharedDoc,
+  message: Uint8Array,
+  send: SendFunction
+): void {
+  const encoder = encoding.createEncoder();
+  const decoder = decoding.createDecoder(message);
+  const messageType = decoding.readVarUint(decoder);
+  switch (messageType) {
+    case messageSync:
+      encoding.writeVarUint(encoder, messageSync);
+      syncProtocol.readSyncMessage(decoder, encoder, doc, null);
+      if (encoding.length(encoder) > 1) {
+        send(conn, encoding.toUint8Array(encoder));
+      }
+      break;
+    case messageAwareness: {
+      awarenessProtocol.applyAwarenessUpdate(
+        doc.awareness,
+        decoding.readVarUint8Array(decoder),
+        conn
+      );
+      break;
+    }
+  }
+}
+
+export function onClose(conn: string, doc: WSSharedDoc, send: SendFunction) {
+  if (doc.conns.has(conn)) {
+    const controlledIds: Set<number> = doc.conns.get(conn) || new Set();
+    doc.conns.delete(conn);
+    awarenessProtocol.removeAwarenessStates(
+      doc.awareness,
+      Array.from(controlledIds),
+      null
+    );
+  }
+}
