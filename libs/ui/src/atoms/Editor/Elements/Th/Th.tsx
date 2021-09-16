@@ -4,7 +4,7 @@ import { Table as TableIcon } from '../../../../icons';
 
 const titleStyles = css({
   fontWeight: 'bold',
-  padding: '12px',
+  padding: '16px 12px',
   border: '1px solid #fff',
   backgroundColor: '#fff',
   fontSize: '18px',
@@ -20,6 +20,17 @@ const columnStyles = css({
   color: '#4D5664',
 });
 
+const tableTitleWrapper = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '12px',
+});
+
+const tableIconSize = css({
+  width: '18px',
+  height: '18px',
+});
+
 export const ThElement: PlatePluginComponent = ({
   attributes,
   nodeProps,
@@ -33,9 +44,9 @@ export const ThElement: PlatePluginComponent = ({
       {...attributes}
       {...nodeProps}
     >
-      <div css={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+      <div css={tableTitleWrapper}>
         {title && (
-          <div css={{ width: '18px', height: '18px' }} contentEditable={false}>
+          <div css={tableIconSize} contentEditable={false}>
             <TableIcon />
           </div>
         )}
