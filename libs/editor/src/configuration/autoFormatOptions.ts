@@ -1,19 +1,17 @@
 import {
-  AutoformatBlockRule,
   AutoformatRule,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CODE_BLOCK,
-  ELEMENT_CODE_LINE,
   ELEMENT_DEFAULT,
   ELEMENT_H2,
   ELEMENT_H3,
   ELEMENT_LI,
+  ELEMENT_PARAGRAPH,
   ELEMENT_UL,
   getParent,
   getPlatePluginType,
   insertEmptyCodeBlock,
   isElement,
-  isType,
   MARK_BOLD,
   MARK_CODE,
   MARK_ITALIC,
@@ -22,117 +20,107 @@ import {
   TEditor,
   toggleList,
   unwrapList,
+  WithAutoformatOptions,
 } from '@udecode/plate';
 
-export const preFormat: AutoformatBlockRule['preFormat'] = (editor) =>
-  unwrapList(editor as SPEditor);
-
-const format = (editor: TEditor, customFormatting: () => void) => {
+const preFormat = (editor: SPEditor): void => unwrapList(editor);
+const query = (editor: TEditor): boolean => {
   if (editor.selection) {
     const parentEntry = getParent(editor, editor.selection);
-    if (!parentEntry) return;
+    if (!parentEntry) return false;
+
     const [node] = parentEntry;
-    if (
-      isElement(node) &&
-      !isType(editor as SPEditor, node, ELEMENT_CODE_BLOCK) &&
-      !isType(editor as SPEditor, node, ELEMENT_CODE_LINE)
-    ) {
-      customFormatting();
-    }
+
+    if (isElement(node) && node.type === ELEMENT_PARAGRAPH) return true;
+    return false;
   }
+  return true;
 };
 
-const formatList = (editor: TEditor, elementType: string) => {
-  format(editor, () =>
-    toggleList(editor as SPEditor, {
-      type: elementType,
-    })
-  );
-};
+type Modify<T, R> = Omit<T, keyof R> & R;
 
-export const autoFormatOptions: AutoformatRule[] = [
+type Rule = Modify<
+  AutoformatRule,
   {
-    mode: 'block',
-    type: ELEMENT_H2,
-    match: '## ',
-    preFormat,
-  },
-  {
-    mode: 'block',
-    type: ELEMENT_H3,
-    match: '### ',
-    preFormat,
-  },
-  {
-    mode: 'block',
-    type: ELEMENT_BLOCKQUOTE,
-    match: '> ',
-    preFormat,
-  },
-  {
-    mode: 'block',
-    type: ELEMENT_CODE_BLOCK,
-    match: '```',
-    triggerAtBlockStart: false,
-    preFormat,
-    format: (editor: TEditor): void => {
-      insertEmptyCodeBlock(editor as SPEditor, {
-        defaultType: getPlatePluginType(editor as SPEditor, ELEMENT_DEFAULT),
-        insertNodesOptions: { select: true },
-      });
+    preFormat?: (editor: SPEditor) => void;
+    format?: (editor: SPEditor) => void;
+  }
+>;
+
+type AutoFormatOptions = Modify<WithAutoformatOptions, { rules: Rule[] }>;
+
+export const optionsAutoformat: AutoFormatOptions = {
+  rules: [
+    {
+      type: ELEMENT_H2,
+      markup: '##',
+      preFormat,
     },
-  },
-  {
-    mode: 'block',
-    type: ELEMENT_LI,
-    match: ['* ', '- '],
-    preFormat,
-    format: (editor) => formatList(editor, ELEMENT_UL),
-  },
-
-  {
-    mode: 'mark',
-    type: [MARK_BOLD, MARK_ITALIC],
-    match: '***',
-  },
-  {
-    mode: 'mark',
-    type: [MARK_UNDERLINE, MARK_ITALIC],
-    match: '__*',
-  },
-  {
-    mode: 'mark',
-    type: [MARK_UNDERLINE, MARK_BOLD],
-    match: '__**',
-  },
-  {
-    mode: 'mark',
-    type: [MARK_UNDERLINE, MARK_BOLD, MARK_ITALIC],
-    match: '___***',
-  },
-  {
-    mode: 'mark',
-    type: MARK_BOLD,
-    match: '**',
-  },
-  {
-    mode: 'mark',
-    type: MARK_UNDERLINE,
-    match: '__',
-  },
-  {
-    mode: 'mark',
-    type: MARK_ITALIC,
-    match: '*',
-  },
-  {
-    mode: 'mark',
-    type: MARK_ITALIC,
-    match: '_',
-  },
-  {
-    mode: 'mark',
-    type: MARK_CODE,
-    match: '`',
-  },
-];
+    {
+      type: ELEMENT_H3,
+      markup: '###',
+      preFormat,
+    },
+    {
+      type: ELEMENT_BLOCKQUOTE,
+      markup: ['>'],
+      preFormat,
+    },
+    {
+      type: MARK_BOLD,
+      between: ['**', '**'],
+      mode: 'inline',
+      insertTrigger: true,
+      query,
+    },
+    {
+      type: MARK_BOLD,
+      between: ['__', '__'],
+      mode: 'inline',
+      insertTrigger: true,
+      query,
+    },
+    {
+      type: MARK_ITALIC,
+      between: ['*', '*'],
+      mode: 'inline',
+      insertTrigger: true,
+      query,
+    },
+    {
+      type: MARK_UNDERLINE,
+      between: ['_', '_'],
+      mode: 'inline',
+      insertTrigger: true,
+      query,
+    },
+    {
+      type: MARK_CODE,
+      between: ['`', '`'],
+      mode: 'inline',
+      insertTrigger: true,
+      query,
+    },
+    {
+      type: ELEMENT_CODE_BLOCK,
+      markup: '``',
+      trigger: '`',
+      triggerAtBlockStart: false,
+      preFormat,
+      format: (editor: SPEditor): void => {
+        insertEmptyCodeBlock(editor, {
+          defaultType: getPlatePluginType(editor, ELEMENT_DEFAULT),
+          insertNodesOptions: { select: true },
+        });
+      },
+    },
+    {
+      type: ELEMENT_LI,
+      markup: ['*', '-'],
+      preFormat,
+      format: (editor: TEditor): void => {
+        toggleList(editor as SPEditor, { type: ELEMENT_UL });
+      },
+    },
+  ],
+};
