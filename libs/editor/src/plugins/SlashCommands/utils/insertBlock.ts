@@ -1,8 +1,6 @@
 import {
   ELEMENT_CODE_BLOCK,
-  ELEMENT_DEFAULT,
-  getPlatePluginType,
-  insertEmptyCodeBlock,
+  ELEMENT_TABLE,
   PlatePluginKey,
   setNodes,
   SPEditor,
@@ -11,22 +9,14 @@ import {
   unwrapList,
 } from '@udecode/plate';
 import { Editor, Location, Transforms } from 'slate';
+import { formatCodeBlock } from './formatCodeBlock';
+import { formatTable } from './formatTable';
 
 export const insertBlock = (
   editor: SPEditor,
   at: Location,
   { pluginKey = ELEMENT_CODE_BLOCK }: PlatePluginKey
 ): void => {
-  const formatCodeBlock = (editorToFormat: TEditor) => {
-    insertEmptyCodeBlock(editorToFormat as SPEditor, {
-      defaultType: getPlatePluginType(
-        editorToFormat as SPEditor,
-        ELEMENT_DEFAULT
-      ),
-      insertNodesOptions: { select: true },
-    });
-  };
-
   const preFormat = (editorToFormat: TEditor) =>
     unwrapList(editorToFormat as SPEditor);
 
@@ -35,6 +25,8 @@ export const insertBlock = (
 
   if (pluginKey === ELEMENT_CODE_BLOCK) {
     formatCodeBlock(editor);
+  } else if (pluginKey === ELEMENT_TABLE) {
+    formatTable(editor, at);
   } else {
     setNodes<TElement>(
       editor,

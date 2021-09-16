@@ -1,11 +1,6 @@
 import {
-  ELEMENT_TABLE,
-  ELEMENT_TD,
-  ELEMENT_TH,
-  ELEMENT_TR,
   getNextIndex,
   getPreviousIndex,
-  insertNodes,
   isCollapsed,
   isPointAtWordEnd,
   KeyboardHandler,
@@ -45,88 +40,7 @@ export const useSlashCommandsPlugin = (): {
     (editor: SPEditor, data: Command) => {
       if (targetRange !== null) {
         Transforms.select(editor, targetRange);
-        if (data.type === ELEMENT_TABLE) {
-          const tableElement = {
-            type: ELEMENT_TABLE,
-            children: [
-              {
-                type: ELEMENT_TR,
-                attributes: { isHeader: true },
-                children: [
-                  {
-                    type: ELEMENT_TH,
-                    attributes: { colspan: 2, title: true },
-                    children: [{ text: 'Table title' }],
-                  },
-                ],
-              },
-              {
-                type: ELEMENT_TR,
-                attributes: { isColumnNames: true },
-                children: [
-                  {
-                    type: ELEMENT_TH,
-                    attributes: { colspan: '1' },
-                    children: [{ text: 'First Name' }],
-                  },
-                  {
-                    type: ELEMENT_TH,
-                    attributes: { colspan: '1' },
-                    children: [{ text: 'Last Name' }],
-                  },
-                ],
-              },
-              {
-                type: ELEMENT_TR,
-                children: [
-                  {
-                    type: ELEMENT_TD,
-                    attributes: { colspan: '1' },
-                    children: [{ text: '' }],
-                  },
-                  {
-                    type: ELEMENT_TD,
-                    attributes: { colspan: '1' },
-                    children: [{ text: '' }],
-                  },
-                ],
-              },
-              {
-                type: ELEMENT_TR,
-                children: [
-                  {
-                    type: ELEMENT_TD,
-                    attributes: { colspan: '1' },
-                    children: [{ text: '' }],
-                  },
-                  {
-                    type: ELEMENT_TD,
-                    attributes: { colspan: '1' },
-                    children: [{ text: '' }],
-                  },
-                ],
-              },
-              {
-                type: ELEMENT_TR,
-                children: [
-                  {
-                    type: ELEMENT_TD,
-                    attributes: { colspan: '1' },
-                    children: [{ text: '' }],
-                  },
-                  {
-                    type: ELEMENT_TD,
-                    attributes: { colspan: '1' },
-                    children: [{ text: '' }],
-                  },
-                ],
-              },
-            ],
-          };
-          insertNodes(editor, tableElement, { at: targetRange, select: true });
-        } else {
-          insertBlock(editor, targetRange, { pluginKey: data.type });
-        }
+        insertBlock(editor, targetRange, { pluginKey: data.type });
       }
     },
     [targetRange]
