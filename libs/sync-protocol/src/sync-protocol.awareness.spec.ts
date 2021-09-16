@@ -80,7 +80,41 @@ describe('sync protocol', () => {
     }
   });
 
-  it.todo('changes awareness on user change');
+  it('changes awareness on user change', (done) => {
+    let updateCount = 0;
+
+    doc?.awareness.on('update', function onAwarenessUpdate() {
+      updateCount += 1;
+      if (updateCount === 3) {
+        const states = new Set(doc?.awareness.getStates().values());
+        expect(states).toMatchObject(
+          new Set([
+            {
+              email: 'different email replica1',
+              name: 'different fake user replica1',
+            },
+            {
+              email: 'different email replica 2',
+              name: 'different fake user replica 2',
+            },
+            {
+              email: 'different email replica 3',
+              name: 'different fake user replica 3',
+            },
+          ])
+        );
+        doc?.awareness.off('update', onAwarenessUpdate);
+        done();
+      }
+    });
+
+    for (const replica of Object.values(getDefined(replicas))) {
+      replica.setLocalState({
+        name: `different fake user ${replica.id}`,
+        email: `different email ${replica.id}`,
+      });
+    }
+  });
 
   it.todo('changes awareness on disconnect');
 
