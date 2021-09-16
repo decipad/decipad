@@ -54,7 +54,7 @@ export function onMessage(
   }
 }
 
-export function onClose(conn: string, doc: WSSharedDoc) {
+export function onDisconnect(conn: string, doc: WSSharedDoc) {
   if (doc.conns.has(conn)) {
     const controlledIds: Set<number> = doc.conns.get(conn) || new Set();
     doc.conns.delete(conn);
