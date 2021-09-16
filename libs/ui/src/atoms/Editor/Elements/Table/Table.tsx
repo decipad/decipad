@@ -1,6 +1,5 @@
 import { css } from '@emotion/react';
 import {
-  addRow,
   getPreventDefaultHandler,
   PlatePluginComponent,
   SPEditor,
@@ -8,6 +7,7 @@ import {
   useStoreEditorState,
 } from '@udecode/plate';
 import { Create } from '../../../../icons';
+import { addRow } from './utils/addRow';
 
 const tableStyles = css({
   width: '100%',
@@ -51,9 +51,7 @@ export const TableElement: PlatePluginComponent = ({
       <button
         contentEditable={false}
         css={addRowButtonStyles}
-        onMouseDown={getPreventDefaultHandler(addRow, editor as SPEditor, {
-          header: false,
-        })}
+        onMouseDown={getPreventDefaultHandler(addRow, editor as SPEditor)}
       >
         <span css={{ width: '16px', height: '16px' }}>
           <Create />
