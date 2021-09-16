@@ -11,8 +11,8 @@ describe('sync protocol', () => {
   beforeAll(() => {
     replicas = {
       replica1: new Replica('replica1', 'docname'),
-      replica2: new Replica('replica 2', 'docname'),
-      replica3: new Replica('replica 3', 'docname'),
+      replica2: new Replica('replica2', 'docname'),
+      replica3: new Replica('replica3', 'docname'),
     };
 
     send = async (replicaName: string, message: Uint8Array) => {
@@ -49,12 +49,12 @@ describe('sync protocol', () => {
               name: 'fake user replica1',
             },
             {
-              email: 'email replica 2',
-              name: 'fake user replica 2',
+              email: 'email replica2',
+              name: 'fake user replica2',
             },
             {
-              email: 'email replica 3',
-              name: 'fake user replica 3',
+              email: 'email replica3',
+              name: 'fake user replica3',
             },
           ])
         );
@@ -94,12 +94,12 @@ describe('sync protocol', () => {
               name: 'different fake user replica1',
             },
             {
-              email: 'different email replica 2',
-              name: 'different fake user replica 2',
+              email: 'different email replica2',
+              name: 'different fake user replica2',
             },
             {
-              email: 'different email replica 3',
-              name: 'different fake user replica 3',
+              email: 'different email replica3',
+              name: 'different fake user replica3',
             },
           ])
         );
@@ -116,7 +116,23 @@ describe('sync protocol', () => {
     }
   });
 
-  it.todo('changes awareness on disconnect');
+  it('changes awareness on disconnect', (done) => {
+    let updateCount = 0;
+    doc?.awareness.on('update', function onAwarenessUpdate() {
+      console.log('UPDATE');
+      updateCount += 1;
+      if (updateCount === 3) {
+        const states = doc?.awareness.getStates().values();
+        expect(states).toHaveLength(0);
+        doc?.awareness.off('update', onAwarenessUpdate);
+        done();
+      }
+    });
+
+    for (const replica of Object.values(getDefined(replicas))) {
+      onDisconnect(replica.id, getDefined(doc));
+    }
+  });
 
   it.todo('syncs doc changes');
 });

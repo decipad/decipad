@@ -7,6 +7,7 @@ const awarenessProtocol = require('y-protocols/dist/awareness.cjs');
 
 export function onConnect(conn: string, doc: WSSharedDoc, send: SendFunction) {
   // send sync step 1
+  doc.conns.set(conn, new Set());
   const encoder = encoding.createEncoder();
   encoding.writeVarUint(encoder, messageSync);
   syncProtocol.writeSyncStep1(encoder, doc);
@@ -55,7 +56,9 @@ export function onMessage(
 }
 
 export function onDisconnect(conn: string, doc: WSSharedDoc) {
+  console.log('on disconnect', conn);
   if (doc.conns.has(conn)) {
+    console.log('has conn');
     const controlledIds: Set<number> = doc.conns.get(conn) || new Set();
     doc.conns.delete(conn);
     awarenessProtocol.removeAwarenessStates(

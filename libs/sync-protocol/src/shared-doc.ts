@@ -27,10 +27,13 @@ export class WSSharedDoc extends YDoc {
       { added, updated, removed }: AwarenessChangeEvent,
       conn: string
     ) => {
+      console.log('awarenessChangeHandler', conn);
       const changedClients = added.concat(updated, removed);
       if (conn !== null) {
         const connControlledIDs = this.conns.get(conn);
+        console.log('A', connControlledIDs);
         if (connControlledIDs !== undefined) {
+          console.log('B');
           added.forEach((clientID) => {
             connControlledIDs.add(clientID);
           });
