@@ -20,16 +20,16 @@ describe('sync protocol', () => {
         getDefined(replicas)[replicaName as keyof typeof replicas],
         `no replica named ${replicaName}`
       );
-      onMessage(replicaName, replica.doc, message, send);
+      onMessage(replicaName, replica.doc, message, getDefined(send));
     };
 
     broadcast = async (name: string, message: Uint8Array) => {
       expect(name).toBe('docname');
       for (const replicaName of Object.keys(getDefined(replicas))) {
-        send(replicaName, message);
+        getDefined(send)(replicaName, message);
       }
       // update central replica
-      onMessage('central', getDefined(doc), message, send);
+      onMessage('central', getDefined(doc), message, getDefined(send));
     };
 
     doc = new WSSharedDoc('docname', broadcast);
@@ -38,7 +38,7 @@ describe('sync protocol', () => {
   it('changes awareness on connect', (done) => {
     let updateCount = 0;
 
-    doc?.awareness.on('update', () => {
+    doc?.awareness.on('update', function onAwarenessUpdate() {
       updateCount += 1;
       if (updateCount === 3) {
         const states = new Set(doc?.awareness.getStates().values());
@@ -58,6 +58,7 @@ describe('sync protocol', () => {
             },
           ])
         );
+        doc?.awareness.off('update', onAwarenessUpdate);
         done();
       }
     });
