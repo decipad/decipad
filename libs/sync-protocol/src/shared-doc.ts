@@ -1,6 +1,13 @@
+/* eslint-disable @typescript-eslint/no-var-requires */
 import { Doc as YDoc } from 'yjs';
-import { messageAwareness, BroadcastFunction } from './shared';
+import { Awareness as AwarenessType } from 'y-protocols/awareness';
+import { getDefined } from '@decipad/utils';
+import { messageAwareness, messageSync, BroadcastFunction } from './shared';
+
 const awarenessProtocol = require('y-protocols/dist/awareness.cjs');
+const syncProtocol = require('y-protocols/dist/sync.cjs');
+
+const { Awareness } = awarenessProtocol;
 const encoding = require('lib0/dist/encoding.cjs');
 
 interface AwarenessChangeEvent {
@@ -12,16 +19,16 @@ interface AwarenessChangeEvent {
 export class WSSharedDoc extends YDoc {
   name: string;
   // Maps from conn to set of controlled user ids. Delete all user ids from awareness when this conn is closed
-  conns: Map<Object, Set<number>>;
-  awareness: awarenessProtocol.Awareness;
-  _broadcast: BroadcastFunction | undefined;
+  conns: Map<string, Set<number>>;
+  awareness: AwarenessType;
+  broadcast: BroadcastFunction | undefined;
   constructor(name: string, myConn: string, broadcast?: BroadcastFunction) {
     super();
     this.name = name;
     this.conns = new Map();
-    this.awareness = new awarenessProtocol.Awareness(this);
+    this.awareness = new Awareness(this);
     this.awareness.setLocalState(null);
-    this._broadcast = broadcast;
+    this.broadcast = broadcast;
 
     const awarenessChangeHandler = (
       { added, updated, removed }: AwarenessChangeEvent,
@@ -34,14 +41,14 @@ export class WSSharedDoc extends YDoc {
         }
         const connControlledIDs = this.conns.get(c);
         for (const clientId of added) {
-          connControlledIDs!.add(clientId);
+          getDefined(connControlledIDs).add(clientId);
         }
         for (const clientId of removed) {
-          connControlledIDs!.delete(clientId);
+          getDefined(connControlledIDs).delete(clientId);
         }
       }
 
-      if (this._broadcast) {
+      if (this.broadcast) {
         // broadcast awareness update
         const encoder = encoding.createEncoder();
         encoding.writeVarUint(encoder, messageAwareness);
@@ -53,13 +60,21 @@ export class WSSharedDoc extends YDoc {
           )
         );
         const buff = encoding.toUint8Array(encoder);
-        this._broadcast(myConn, name, buff);
+        this.broadcast(myConn, name, buff);
       }
     };
     this.awareness.on('update', awarenessChangeHandler);
-  }
 
-  set broadcast(broadcast: BroadcastFunction) {
-    this._broadcast = broadcast;
+    const docUpdateHandler = (update: Uint8Array) => {
+      if (this.broadcast) {
+        const encoder = encoding.createEncoder();
+        encoding.writeVarUint(encoder, messageSync);
+        syncProtocol.writeUpdate(encoder, update);
+        const message = encoding.toUint8Array(encoder);
+        this.broadcast(myConn, name, message);
+      }
+    };
+
+    this.on('update', docUpdateHandler);
   }
 }

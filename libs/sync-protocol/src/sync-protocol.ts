@@ -1,5 +1,7 @@
+/* eslint-disable @typescript-eslint/no-var-requires */
 import { messageSync, messageAwareness, SendFunction } from './shared';
 import { WSSharedDoc } from './shared-doc';
+
 const encoding = require('lib0/dist/encoding.cjs');
 const decoding = require('lib0/dist/decoding.cjs');
 const syncProtocol = require('y-protocols/dist/sync.cjs');
@@ -7,23 +9,29 @@ const awarenessProtocol = require('y-protocols/dist/awareness.cjs');
 
 export function onConnect(conn: string, doc: WSSharedDoc, send: SendFunction) {
   // send sync step 1
-  doc.conns.set(conn, new Set());
-  const encoder = encoding.createEncoder();
-  encoding.writeVarUint(encoder, messageSync);
-  syncProtocol.writeSyncStep1(encoder, doc);
-  send(conn, encoding.toUint8Array(encoder));
-  const awarenessStates = doc.awareness.getStates();
-  if (awarenessStates.size > 0) {
+  {
+    doc.conns.set(conn, new Set());
     const encoder = encoding.createEncoder();
-    encoding.writeVarUint(encoder, messageAwareness);
-    encoding.writeVarUint8Array(
-      encoder,
-      awarenessProtocol.encodeAwarenessUpdate(
-        doc.awareness,
-        Array.from(awarenessStates.keys())
-      )
-    );
+    encoding.writeVarUint(encoder, messageSync);
+    syncProtocol.writeSyncStep1(encoder, doc);
     send(conn, encoding.toUint8Array(encoder));
+  }
+
+  // send awareness state to peer
+  {
+    const awarenessStates = doc.awareness.getStates();
+    if (awarenessStates.size > 0) {
+      const encoder = encoding.createEncoder();
+      encoding.writeVarUint(encoder, messageAwareness);
+      encoding.writeVarUint8Array(
+        encoder,
+        awarenessProtocol.encodeAwarenessUpdate(
+          doc.awareness,
+          Array.from(awarenessStates.keys())
+        )
+      );
+      send(conn, encoding.toUint8Array(encoder));
+    }
   }
 }
 

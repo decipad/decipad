@@ -36,34 +36,7 @@ describe('sync awareness protocol', () => {
     doc = new WSSharedDoc('docname', 'local', broadcast);
   });
 
-  it('changes awareness on connect', (done) => {
-    let updateCount = 0;
-
-    doc?.awareness.on('update', function onAwarenessUpdate() {
-      updateCount += 1;
-      if (updateCount === 3) {
-        const states = new Set(doc?.awareness.getStates().values());
-        expect(states).toMatchObject(
-          new Set([
-            {
-              email: 'email replica1',
-              name: 'fake user replica1',
-            },
-            {
-              email: 'email replica2',
-              name: 'fake user replica2',
-            },
-            {
-              email: 'email replica3',
-              name: 'fake user replica3',
-            },
-          ])
-        );
-        doc?.awareness.off('update', onAwarenessUpdate);
-        done();
-      }
-    });
-
+  it('changes awareness on connect', async () => {
     // set the broadcast channel
     for (const replica of Object.values(getDefined(replicas))) {
       replica.broadcast = getDefined(broadcast);
@@ -79,47 +52,61 @@ describe('sync awareness protocol', () => {
         email: `email ${replica.id}`,
       });
     }
+
+    await waitForExpect(() => {
+      const states = new Set(doc?.awareness.getStates().values());
+      expect(states).toMatchObject(
+        new Set([
+          {
+            email: 'email replica1',
+            name: 'fake user replica1',
+          },
+          {
+            email: 'email replica2',
+            name: 'fake user replica2',
+          },
+          {
+            email: 'email replica3',
+            name: 'fake user replica3',
+          },
+        ])
+      );
+    });
   });
 
-  it('changes awareness on user change', (done) => {
-    let updateCount = 0;
-
-    doc?.awareness.on('update', function onAwarenessUpdate() {
-      updateCount += 1;
-      if (updateCount === 3) {
-        const states = new Set(doc?.awareness.getStates().values());
-        expect(states).toMatchObject(
-          new Set([
-            {
-              email: 'different email replica1',
-              name: 'different fake user replica1',
-            },
-            {
-              email: 'different email replica2',
-              name: 'different fake user replica2',
-            },
-            {
-              email: 'different email replica3',
-              name: 'different fake user replica3',
-            },
-          ])
-        );
-        doc?.awareness.off('update', onAwarenessUpdate);
-        done();
-      }
-    });
-
+  it('changes awareness on user change', async () => {
     for (const replica of Object.values(getDefined(replicas))) {
       replica.setLocalState({
         name: `different fake user ${replica.id}`,
         email: `different email ${replica.id}`,
       });
     }
+
+    await waitForExpect(() => {
+      const states = new Set(doc?.awareness.getStates().values());
+      expect(states).toMatchObject(
+        new Set([
+          {
+            email: 'different email replica1',
+            name: 'different fake user replica1',
+          },
+          {
+            email: 'different email replica2',
+            name: 'different fake user replica2',
+          },
+          {
+            email: 'different email replica3',
+            name: 'different fake user replica3',
+          },
+        ])
+      );
+    });
   });
 
   it('changes awareness on disconnect', async () => {
     // since we're now simulating no more connections, broadcast does nothing
-    const newBroadcast = async (_: string, __: string, ___: Uint8Array) => {};
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
+    const newBroadcast = async () => {};
 
     doc!.broadcast = newBroadcast;
 
@@ -128,7 +115,9 @@ describe('sync awareness protocol', () => {
     }
 
     await waitForExpect(() => {
-      const states = Array.from(doc?.awareness.getStates().values());
+      const states = Array.from(
+        getDefined(doc?.awareness.getStates().values())
+      );
       expect(states).toHaveLength(0);
     });
   });
