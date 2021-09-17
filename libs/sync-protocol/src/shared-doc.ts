@@ -1,5 +1,5 @@
 import { Doc as YDoc } from 'yjs';
-import { messageAwareness, SendFunction } from './shared';
+import { messageAwareness, BroadcastFunction } from './shared';
 const awarenessProtocol = require('y-protocols/dist/awareness.cjs');
 const encoding = require('lib0/dist/encoding.cjs');
 
@@ -14,8 +14,8 @@ export class WSSharedDoc extends YDoc {
   // Maps from conn to set of controlled user ids. Delete all user ids from awareness when this conn is closed
   conns: Map<Object, Set<number>>;
   awareness: awarenessProtocol.Awareness;
-  _broadcast: SendFunction | undefined;
-  constructor(name: string, broadcast?: SendFunction) {
+  _broadcast: BroadcastFunction | undefined;
+  constructor(name: string, myConn: string, broadcast?: BroadcastFunction) {
     super();
     this.name = name;
     this.conns = new Map();
@@ -25,21 +25,19 @@ export class WSSharedDoc extends YDoc {
 
     const awarenessChangeHandler = (
       { added, updated, removed }: AwarenessChangeEvent,
-      conn: string
+      c: string | null
     ) => {
-      console.log('awarenessChangeHandler', conn);
       const changedClients = added.concat(updated, removed);
-      if (conn !== null) {
-        const connControlledIDs = this.conns.get(conn);
-        console.log('A', connControlledIDs);
-        if (connControlledIDs !== undefined) {
-          console.log('B');
-          added.forEach((clientID) => {
-            connControlledIDs.add(clientID);
-          });
-          removed.forEach((clientID) => {
-            connControlledIDs.delete(clientID);
-          });
+      if (c) {
+        if (!this.conns.has(c)) {
+          this.conns.set(c, new Set());
+        }
+        const connControlledIDs = this.conns.get(c);
+        for (const clientId of added) {
+          connControlledIDs!.add(clientId);
+        }
+        for (const clientId of removed) {
+          connControlledIDs!.delete(clientId);
         }
       }
 
@@ -55,13 +53,13 @@ export class WSSharedDoc extends YDoc {
           )
         );
         const buff = encoding.toUint8Array(encoder);
-        this._broadcast(this.name, buff);
+        this._broadcast(myConn, name, buff);
       }
     };
     this.awareness.on('update', awarenessChangeHandler);
   }
 
-  set broadcast(broadcast: SendFunction) {
+  set broadcast(broadcast: BroadcastFunction) {
     this._broadcast = broadcast;
   }
 }

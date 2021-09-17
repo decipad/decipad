@@ -1,12 +1,13 @@
+import waitForExpect from 'wait-for-expect';
 import { getDefined } from '@decipad/utils';
 import { onConnect, onMessage, onDisconnect, WSSharedDoc } from '.';
-import { SendFunction } from './shared';
+import { SendFunction, BroadcastFunction } from './shared';
 import { Replica } from './test-utils';
 
-describe('sync protocol', () => {
+describe('sync awareness protocol', () => {
   let doc: WSSharedDoc | undefined;
   let replicas: Record<string, Replica> | undefined;
-  let broadcast: SendFunction | undefined;
+  let broadcast: BroadcastFunction | undefined;
   let send: SendFunction | undefined;
   beforeAll(() => {
     replicas = {
@@ -23,16 +24,16 @@ describe('sync protocol', () => {
       onMessage(replicaName, replica.doc, message, getDefined(send));
     };
 
-    broadcast = async (name: string, message: Uint8Array) => {
+    broadcast = async (from: string, name: string, message: Uint8Array) => {
       expect(name).toBe('docname');
       for (const replicaName of Object.keys(getDefined(replicas))) {
         getDefined(send)(replicaName, message);
       }
       // update central replica
-      onMessage('central', getDefined(doc), message, getDefined(send));
+      onMessage(from, getDefined(doc), message, getDefined(send));
     };
 
-    doc = new WSSharedDoc('docname', broadcast);
+    doc = new WSSharedDoc('docname', 'local', broadcast);
   });
 
   it('changes awareness on connect', (done) => {
@@ -116,23 +117,19 @@ describe('sync protocol', () => {
     }
   });
 
-  it('changes awareness on disconnect', (done) => {
-    let updateCount = 0;
-    doc?.awareness.on('update', function onAwarenessUpdate() {
-      console.log('UPDATE');
-      updateCount += 1;
-      if (updateCount === 3) {
-        const states = doc?.awareness.getStates().values();
-        expect(states).toHaveLength(0);
-        doc?.awareness.off('update', onAwarenessUpdate);
-        done();
-      }
-    });
+  it('changes awareness on disconnect', async () => {
+    // since we're now simulating no more connections, broadcast does nothing
+    const newBroadcast = async (_: string, __: string, ___: Uint8Array) => {};
+
+    doc!.broadcast = newBroadcast;
 
     for (const replica of Object.values(getDefined(replicas))) {
       onDisconnect(replica.id, getDefined(doc));
     }
-  });
 
-  it.todo('syncs doc changes');
+    await waitForExpect(() => {
+      const states = Array.from(doc?.awareness.getStates().values());
+      expect(states).toHaveLength(0);
+    });
+  });
 });

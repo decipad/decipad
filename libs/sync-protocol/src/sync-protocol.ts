@@ -56,15 +56,13 @@ export function onMessage(
 }
 
 export function onDisconnect(conn: string, doc: WSSharedDoc) {
-  console.log('on disconnect', conn);
   if (doc.conns.has(conn)) {
-    console.log('has conn');
     const controlledIds: Set<number> = doc.conns.get(conn) || new Set();
     doc.conns.delete(conn);
     awarenessProtocol.removeAwarenessStates(
       doc.awareness,
       Array.from(controlledIds),
-      null
+      conn
     );
   }
 }
