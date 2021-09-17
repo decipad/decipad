@@ -492,6 +492,21 @@ describe('Given', () => {
 });
 
 describe('Injected external data', () => {
+  it('can stuff', async () => {
+    expect(
+      await runAST(block(n('imported-data', 'http://example.com')), {
+        fetch: async () => ({
+          result: (async function* genCSV() {
+            yield Uint8Array.from(
+              'Col1,Col2\nHello,World'.split('').map((c) => c.charCodeAt(0))
+            );
+          })(),
+          contentType: 'text/csv',
+        }),
+      })
+    ).toMatchInlineSnapshot(`"this test will crash anyway"`);
+  });
+
   it('can be injected into the language', async () => {
     expect(
       await runAST(block(n('externalref', 'random-id')), {

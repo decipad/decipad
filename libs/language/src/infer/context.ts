@@ -14,7 +14,7 @@ export interface Context {
   externalData: ExternalDataMap;
 }
 
-interface MakeContextArgs {
+export interface MakeContextArgs {
   initialGlobalScope: AnyMapping<Type>;
   fetch: ExternalData.FetchFunction;
   externalData: AnyMapping<InjectableExternalData>;

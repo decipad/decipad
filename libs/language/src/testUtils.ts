@@ -1,13 +1,14 @@
 import { readFileSync } from 'fs';
 
-import { AST, Parser, Interpreter, InjectableExternalData } from '.';
+import { AST, Parser, Interpreter } from '.';
 import { parse } from './parser';
 import { prettyPrintAST } from './parser/utils';
 import { Realm, run } from './interpreter';
 import { Column, fromJS } from './interpreter/Value';
 import { inferTargetStatement, inferProgram, makeContext } from './infer';
-import { zip, AnyMapping } from './utils';
+import { zip } from './utils';
 import { Type, build as t } from './type';
+import { MakeContextArgs } from './infer/context';
 
 const parseOneBlock = (source: string): AST.Block => {
   const parserInput: Parser.UnparsedBlock[] = [{ id: 'block-id', source }];
@@ -27,9 +28,9 @@ const parseOneBlock = (source: string): AST.Block => {
 
 export const runAST = async (
   block: AST.Block,
-  { externalData }: { externalData?: AnyMapping<InjectableExternalData> } = {}
+  contextOptions: Partial<MakeContextArgs> = {}
 ) => {
-  const ctx = makeContext({ externalData });
+  const ctx = makeContext(contextOptions);
 
   const inferResult = await inferTargetStatement(
     [block],
@@ -50,11 +51,11 @@ export const runAST = async (
 
 export const runCode = async (
   source: string,
-  { externalData }: { externalData?: AnyMapping<InjectableExternalData> } = {}
+  contextOptions: Partial<MakeContextArgs> = {}
 ) => {
   const block = parseOneBlock(source);
 
-  return runAST(block, { externalData });
+  return runAST(block, contextOptions);
 };
 
 export const runCodeForVariables = async (
