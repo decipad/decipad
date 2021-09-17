@@ -12,6 +12,7 @@
     { "path": "../../libs/services" },
     { "path": "../../libs/graphqlserver" },
     { "path": "../../libs/utils" },
-    { "path": "../../libs/externaldata" }
+    { "path": "../../libs/externaldata" },
+    { "path": "../../libs/sync-protocol" }
   ]
 }
