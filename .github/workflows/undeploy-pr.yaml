@@ -26,7 +26,7 @@ jobs:
             npm-and-cypress-
 
       - name: Install
-        run: yarn ci
+        run: yarn install
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v1
