@@ -40,9 +40,6 @@ export async function isAuthorized(
       ).Items
     : [];
 
-  console.log(secret);
-  console.log(userPermissions, secretPermissions);
-
   return [...userPermissions, ...secretPermissions].some(
     isEnoughPermissionFor(permissionType)
   );

@@ -17,7 +17,11 @@ import {
 } from '@decipad/services/permissions';
 import { notifyAllWithAccessTo, subscribe } from '@decipad/services/pubsub';
 import { create as createWorkspace2 } from '@decipad/services/workspaces';
-import { requireUser, isAuthenticatedAndAuthorized, isAuthorized } from '../authorization';
+import {
+  requireUser,
+  isAuthenticatedAndAuthorized,
+  isAuthorized,
+} from '../authorization';
 import by from '../utils/by';
 import paginate from '../utils/paginate';
 
