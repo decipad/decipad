@@ -85,7 +85,8 @@ export function access<
 
     const secretAccesses = permissions
       .filter(
-        (p) => p.user_id === 'null' && p.role_id === 'null' && p.secret != null
+        (p) =>
+          p.user_id === 'null' && p.role_id === 'null' && p.secret != 'null'
       )
       .map((p) => ({
         secret: p.secret!,
