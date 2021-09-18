@@ -43,6 +43,7 @@ export function put(
     Key,
     Body,
   };
+  console.log(`BLOBS: saving version ${version} of ${id}`);
   return client
     .putObject(options)
     .promise()
@@ -58,6 +59,7 @@ export function get(id: ID, version: number): Promise<string | null> {
     Bucket,
     Key: encodeId(id, version),
   };
+  console.log(`BLOBS: getting version ${version} of ${id}`);
   return client
     .getObject(options)
     .promise()

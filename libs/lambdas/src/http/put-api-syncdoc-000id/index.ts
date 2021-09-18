@@ -37,13 +37,16 @@ export const handler = handle(async (event: APIGatewayProxyEvent) => {
 
   const data = await tables();
   let changes: Automerge.Change[] | undefined;
+  console.log('going to save docsync');
   await data.docsync.withLock(
     id,
     async (docSync: DocSyncRecord = { id, _version: 0 }) => {
       changes = await mergeAndSave(id, docSync._version, body);
+      console.log('merged docsync for version', docSync._version + 1);
       return docSync;
     }
   );
+  console.log('saved docsync');
   if (changes && changes.length > 0) {
     await publishChanges(id, changes);
   }
@@ -60,6 +63,10 @@ async function mergeAndSave(
   let needsCreate = false;
   let changes: Automerge.Change[] = [];
 
+  if (previousVersion > 0 && !doc) {
+    throw new TypeError('Expected previous document version to exist');
+  }
+
   if (!doc) {
     needsCreate = true;
     doc = encodedDoc;
@@ -73,6 +80,9 @@ async function mergeAndSave(
 
   if (changes.length > 0 || needsCreate) {
     await putPadContent(id, previousVersion + 1, doc);
+    console.log(
+      `saved pad content for ${id} and version ${previousVersion + 1}`
+    );
   }
 
   return changes;

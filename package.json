@@ -116,7 +116,6 @@
     "install": "^0.13.0",
     "is-hotkey": "^0.2.0",
     "isomorphic-fetch": "^3.0.0",
-    "kafkajs": "^1.15.0",
     "leftpad": "^0.0.1",
     "lodash.chunk": "^4.2.0",
     "lodash.debounce": "^4.0.8",

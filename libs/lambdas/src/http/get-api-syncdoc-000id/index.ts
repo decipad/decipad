@@ -1,4 +1,5 @@
 /* eslint-disable no-underscore-dangle */
+import Automerge from 'automerge';
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import { authenticate } from '@decipad/services/authentication';
 import { isAuthorized } from '@decipad/services/authorization';
@@ -32,5 +33,8 @@ exports.handler = handle(async (event: APIGatewayProxyEvent) => {
       body: 'Not found',
     };
   }
-  return getPadContent(uri, doc._version);
+  const content = await getPadContent(uri, doc._version);
+  const d = content && Automerge.load(content);
+  console.log(`pad content ${uri} for version ${doc._version} is %j`, d);
+  return content;
 });

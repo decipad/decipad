@@ -44,6 +44,7 @@ export const handler = handle(async (event: APIGatewayProxyEvent) => {
 
   let changes: Automerge.Change[] | undefined;
 
+  console.log('changes: will save docsync...');
   await data.docsync.withLock(
     id,
     async (docsync: DocSyncRecord = { id, _version: 0 }) => {
@@ -60,10 +61,15 @@ export const handler = handle(async (event: APIGatewayProxyEvent) => {
         const newPadContent = Automerge.save(after);
 
         await putPadContent(id, docsync._version + 1, newPadContent);
+        console.log(
+          `saved pad content for ${id} and version ${docsync._version + 1}`
+        );
       }
+      console.log('changes: merged docsync');
       return docsync;
     }
   );
+  console.log('changes: saved docsync...');
 
   if (changes) {
     await notify(id, changes);
