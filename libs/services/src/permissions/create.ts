@@ -40,7 +40,20 @@ export async function create(args: ResourceCreateArgs) {
     [, resourceType] = parts;
     resourceId = parts.splice(2).join('/');
   }
-  const id = `/users/${userId}/roles/${roleId}${resource}`;
+  if (userId && secret) {
+    throw new TypeError(
+      'cannot encode permission with both user id and secret'
+    );
+  }
+  if (roleId && secret) {
+    throw new TypeError(
+      'cannot encode permission with both roleId and secret '
+    );
+  }
+  const roleOrSecretEncodedPart = `/${userId || roleId ? 'roles' : 'secrets'}/${
+    roleId || secret || 'null'
+  }`;
+  const id = `/users/${userId}${roleOrSecretEncodedPart}${resource}`;
   const newPermission = {
     id,
     resource_type: resourceType,
@@ -49,7 +62,7 @@ export async function create(args: ResourceCreateArgs) {
     resource_id: resourceId!,
     user_id: userId || 'null',
     role_id: roleId || 'null',
-    secret,
+    secret: secret || 'null',
     given_by_user_id: givenByUserId,
     parent_resource_uri: parentResourceUri,
     can_comment: canComment,
