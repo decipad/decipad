@@ -7,7 +7,6 @@ module.exports = {
     '<rootDir>/libs/language',
     '<rootDir>/libs/ui',
     '<rootDir>/libs/editor',
-    '<rootDir>/libs/kafka-lite',
     '<rootDir>/libs/docsync',
     '<rootDir>/libs/queries',
     '<rootDir>/libs/replica',

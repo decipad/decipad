@@ -446,28 +446,6 @@
         }
       }
     },
-    "kafka-lite": {
-      "root": "libs/kafka-lite",
-      "sourceRoot": "libs/kafka-lite/src",
-      "projectType": "library",
-      "targets": {
-        "lint": {
-          "executor": "@nrwl/linter:eslint",
-          "options": {
-            "lintFilePatterns": ["libs/kafka-lite/**/*.ts"],
-            "maxWarnings": 0
-          }
-        },
-        "test": {
-          "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/kafka-lite"],
-          "options": {
-            "jestConfig": "libs/kafka-lite/jest.config.js",
-            "passWithNoTests": true
-          }
-        }
-      }
-    },
     "lambdas": {
       "root": "libs/lambdas",
       "sourceRoot": "libs/lambdas/src",

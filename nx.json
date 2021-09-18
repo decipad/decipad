@@ -80,9 +80,6 @@
     "interfaces": {
       "tags": []
     },
-    "kafka-lite": {
-      "tags": []
-    },
     "lambdas": {
       "tags": []
     },
