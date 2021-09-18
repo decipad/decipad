@@ -6,7 +6,7 @@ import {
 import { OAuth2 } from 'oauth';
 import { nanoid } from 'nanoid';
 import { parse as decodeCookie } from 'simple-cookie';
-import Boom from 'boom';
+import Boom from '@hapi/boom';
 import { ExternalKeyRecord } from '@decipad/backendtypes';
 import tables from '@decipad/services/tables';
 import { expectAuthenticated } from '@decipad/services/authentication';

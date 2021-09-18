@@ -1,5 +1,5 @@
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
-import Boom from 'boom';
+import Boom from '@hapi/boom';
 import { expectAuthenticated } from '@decipad/services/authentication';
 import { expectAuthorized } from '@decipad/services/authorization';
 import { getURL } from '@decipad/services/blobs/attachments';

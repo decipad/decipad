@@ -1,5 +1,5 @@
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
-import Boom from 'boom';
+import Boom from '@hapi/boom';
 import { HttpResponse } from '@architect/functions';
 import { PermissionType } from '@decipad/backendtypes';
 import tables from '@decipad/services/tables';

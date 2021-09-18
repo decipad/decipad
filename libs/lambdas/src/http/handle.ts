@@ -1,4 +1,4 @@
-import { boomify } from 'boom';
+import { boomify } from '@hapi/boom';
 import {
   APIGatewayProxyEventV2 as APIGatewayProxyEvent,
   APIGatewayProxyResultV2,
@@ -37,7 +37,7 @@ export default (handler: Handler) => {
         const err = boomify(_err as Error).output;
         return {
           statusCode: err.statusCode,
-          headers: err.headers,
+          headers: getErrorHeaders(err.headers),
           body: JSON.stringify(err.payload),
         };
       }
@@ -59,4 +59,14 @@ function okStatusCodeFor(req: APIGatewayProxyEvent) {
       return 201;
   }
   return 200;
+}
+
+function getErrorHeaders(headers: Record<string, any>): Record<string, string> {
+  const retEntries = new Map<string, string>();
+  for (const [key, value] of Object.entries(headers)) {
+    if (typeof value === 'string') {
+      retEntries.set(key, value);
+    }
+  }
+  return Object.fromEntries(retEntries.entries());
 }

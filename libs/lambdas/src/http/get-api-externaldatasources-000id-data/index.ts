@@ -2,7 +2,7 @@ import {
   APIGatewayProxyEventV2 as APIGatewayProxyEvent,
   APIGatewayProxyResultV2,
 } from 'aws-lambda';
-import Boom from 'boom';
+import Boom from '@hapi/boom';
 import {
   User,
   ExternalDataSourceRecord,
