@@ -227,7 +227,7 @@ async function handleDeleteWorkspaceWithUser(perm: ParsedPermission) {
     perm.resourceId ? `/${perm.resourceId}` : ''
   }`;
   const user = { id: perm.userId };
-  if (!(await isAuthorized(resource, user, undefined))) {
+  if (!(await isAuthorized(resource, user, undefined, 'READ'))) {
     await notifyOne(user, 'workspacesChanged', {
       removed: [perm.resourceId],
     });
@@ -282,7 +282,7 @@ async function handlePutPadsWithUser(
 async function handleDeletePadWithUser(perm: ParsedPermission) {
   const resourceUri = `/${perm.resourceType}/${perm.resourceId}`;
   const user = { id: perm.userId };
-  if (!(await isAuthorized(resourceUri, user, undefined))) {
+  if (!(await isAuthorized(resourceUri, user, undefined, 'READ'))) {
     await notifyOne(user, 'padsChanged', {
       removed: [perm.resourceId],
     });

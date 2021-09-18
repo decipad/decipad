@@ -38,7 +38,7 @@ export const handler = handle(
       };
     }
     const resource = `/externaldatasources/${id}`;
-    if (!(await isAuthorized(resource, user, 'READ'))) {
+    if (!(await isAuthorized(resource, user, undefined, 'READ'))) {
       return {
         statusCode: 403,
         body: 'Needs authorization',

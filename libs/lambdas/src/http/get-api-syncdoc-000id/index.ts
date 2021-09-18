@@ -15,7 +15,7 @@ exports.handler = handle(async (event: APIGatewayProxyEvent) => {
     };
   }
   const id = decode(event.pathParameters.id!);
-  if (!user || !(await isAuthorized(id, user, 'READ'))) {
+  if (!user || !(await isAuthorized(id, user, undefined, 'READ'))) {
     return {
       status: 403,
       body: 'Forbidden',

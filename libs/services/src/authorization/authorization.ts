@@ -10,7 +10,7 @@ export async function isAuthorized(
   resource: string,
   user: TableRecordIdentifier | undefined,
   secret: string | undefined,
-  permissionType: PermissionType = 'READ'
+  permissionType: PermissionType
 ): Promise<boolean> {
   const data = await tables();
   const userPermissions: PermissionRecord[] = user

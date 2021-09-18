@@ -1,4 +1,5 @@
 import { UserInputError } from 'apollo-server-lambda';
+import { nanoid } from 'nanoid';
 import {
   ID,
   GraphqlContext,
@@ -12,7 +13,6 @@ import { Resource } from './';
 
 export type ShareWithSecretArgs = {
   id: ID;
-  secret: string;
   permissionType: PermissionType;
   canComment?: boolean;
 };
@@ -21,7 +21,7 @@ export type ShareWithSecretFunction = (
   _: any,
   args: ShareWithSecretArgs,
   context: GraphqlContext
-) => Promise<void>;
+) => Promise<string>;
 
 export function shareWithSecret<
   RecordT extends ConcreteRecord,
@@ -38,7 +38,11 @@ export function shareWithSecret<
   ) {
     const resource = `/${resourceType.resourceTypeName}/${args.id}`;
 
-    const actorUser = await isAuthenticatedAndAuthorized(resource, context, 'ADMIN');
+    const actorUser = await isAuthenticatedAndAuthorized(
+      resource,
+      context,
+      'ADMIN'
+    );
 
     const data = await resourceType.dataTable();
     const record = await data.get({ id: args.id });
@@ -47,7 +51,7 @@ export function shareWithSecret<
     }
 
     const permission: Parameters<typeof createResourcePermission>[0] = {
-      secret: args.secret,
+      secret: nanoid(),
       givenByUserId: actorUser.id,
       resourceUri: resource,
       type: args.permissionType,
@@ -57,8 +61,7 @@ export function shareWithSecret<
       permission.parentResourceUri =
         resourceType.parentResourceUriFromRecord(record);
     }
-
     await createResourcePermission(permission);
+    return permission.secret!;
   };
 }
-// TODO test

@@ -7,14 +7,14 @@ import tables from '../tables';
 import { jwt as jwtConf } from './jwt';
 
 type AuthResult = {
-  user: User | null;
-  token: string | null | undefined;
-  secret: string | null;
+  user: User | undefined;
+  token: string | undefined;
+  secret: string | undefined;
   gotFromSecProtocolHeader: boolean;
 };
 
 type SessionTokenResult = {
-  token: string | null | undefined;
+  token: string | undefined;
   gotFromSecProtocolHeader: boolean;
 };
 
@@ -31,8 +31,8 @@ export const TOKEN_COOKIE_NAMES = [
 
 export async function authenticate(event: Request): Promise<AuthResult> {
   const { token, gotFromSecProtocolHeader } = getSessionToken(event);
-  let user: User | null = null;
-  let secret: string | null = null;
+  let user: User | undefined;
+  let secret: string | undefined;
   if (token) {
     const { decode: decodeJWT } = NextAuthJWT;
     try {
@@ -52,7 +52,7 @@ export async function authenticate(event: Request): Promise<AuthResult> {
         }
       }
     } catch (err) {
-      console.error(err.message);
+      console.error((err as Error).message);
       // do nothing
     }
   }

@@ -31,7 +31,7 @@
   "projects": {
     "backend": {
       "tags": [],
-      "implicitDependencies": ["nodelambda", "lambdas"]
+      "implicitDependencies": ["nodelambda", "lambdas", "utils", "interfaces", "backendtypes"]
     },
     "backendtypes": {
       "tags": []

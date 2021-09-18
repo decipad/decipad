@@ -23,7 +23,7 @@ exports.handler = handle(async (event: APIGatewayProxyEvent) => {
   }
   const padId = event.pathParameters.padid;
   const resource = `/pads/${padId}`;
-  if (!(await isAuthorized(resource, user, 'READ'))) {
+  if (!(await isAuthorized(resource, user, undefined, 'READ'))) {
     return {
       statusCode: 403,
       body: 'Forbidden',

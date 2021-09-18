@@ -15,7 +15,7 @@ import { getDefined } from '@decipad/utils';
 import handle from '../handle';
 
 async function checkAccess(
-  user: User | null,
+  user: User | undefined,
   externalDataSource: ExternalDataSourceRecord
 ): Promise<void | APIGatewayProxyResultV2> {
   if (!user) {
@@ -26,7 +26,7 @@ async function checkAccess(
   }
 
   const resource = `/pads/${externalDataSource.padId}`;
-  if (!(await isAuthorized(resource, user, 'READ'))) {
+  if (!(await isAuthorized(resource, user, undefined, 'READ'))) {
     return {
       statusCode: 403,
       body: 'Needs authorization',
