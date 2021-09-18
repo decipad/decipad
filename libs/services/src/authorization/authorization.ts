@@ -1,3 +1,4 @@
+import Boom from 'boom';
 import {
   TableRecordIdentifier,
   PermissionType,
@@ -43,6 +44,17 @@ export async function isAuthorized(
   return [...userPermissions, ...secretPermissions].some(
     isEnoughPermissionFor(permissionType)
   );
+}
+
+export async function expectAuthorized(
+  resource: string,
+  user: TableRecordIdentifier | undefined,
+  secret: string | undefined,
+  permissionType: PermissionType
+): Promise<void> {
+  if (!(await isAuthorized(resource, user, secret, permissionType))) {
+    throw Boom.unauthorized('Forbidden');
+  }
 }
 
 function isEnoughPermissionFor(requiredPermissionType: PermissionType) {

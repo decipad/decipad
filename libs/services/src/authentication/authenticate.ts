@@ -1,7 +1,9 @@
 /* eslint-disable no-console */
+import Boom from 'boom';
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import { parse as parseCookie } from 'simple-cookie';
 import NextAuthJWT from 'next-auth/jwt';
+import { getDefined } from '@decipad/utils';
 import { User, UserWithSecret } from '@decipad/backendtypes';
 import tables from '../tables';
 import { jwt as jwtConf } from './jwt';
@@ -12,6 +14,11 @@ type AuthResult = {
   secret: string | undefined;
   gotFromSecProtocolHeader: boolean;
 };
+
+interface AuthenticatedAuthResult extends AuthResult {
+  user: User;
+  token: string;
+}
 
 type SessionTokenResult = {
   token: string | undefined;
@@ -58,6 +65,20 @@ export async function authenticate(event: Request): Promise<AuthResult> {
   }
 
   return { user, token, secret, gotFromSecProtocolHeader };
+}
+
+export async function expectAuthenticated(
+  event: Request
+): Promise<AuthenticatedAuthResult> {
+  const result = await authenticate(event);
+  if (!result.user || !result.token) {
+    throw Boom.forbidden('Forbidden');
+  }
+  return {
+    ...result,
+    user: getDefined(result.user),
+    token: getDefined(result.token),
+  };
 }
 
 function getSessionToken(event: Request): SessionTokenResult {

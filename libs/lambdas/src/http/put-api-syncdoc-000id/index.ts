@@ -1,9 +1,10 @@
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
+import Boom from 'boom';
 import Automerge from 'automerge';
 import arc from '@architect/functions';
 import tables from '@decipad/services/tables';
-import { authenticate } from '@decipad/services/authentication';
-import { isAuthorized } from '@decipad/services/authorization';
+import { expectAuthenticated } from '@decipad/services/authentication';
+import { expectAuthorized } from '@decipad/services/authorization';
 import { get, put } from '@decipad/services/blobs/pads';
 import { decode } from '../../common/resource';
 import handle from '../handle';
@@ -11,19 +12,11 @@ import handle from '../handle';
 export const handler = handle(async (event: APIGatewayProxyEvent) => {
   const id = decode(event.pathParameters?.id);
 
-  const { user } = await authenticate(event);
-  if (!user || !(await isAuthorized(id, user, undefined, 'WRITE'))) {
-    return {
-      status: 403,
-      body: 'Forbidden',
-    };
-  }
+  const { user } = await expectAuthenticated(event);
+  await expectAuthorized(id, user, undefined, 'WRITE');
 
   if (!event.body) {
-    return {
-      status: 401,
-      body: 'no body',
-    };
+    throw Boom.notAcceptable('no body');
   }
 
   const body = event.isBase64Encoded

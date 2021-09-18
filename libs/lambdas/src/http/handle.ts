@@ -1,3 +1,4 @@
+import { boomify } from 'boom';
 import {
   APIGatewayProxyEventV2 as APIGatewayProxyEvent,
   APIGatewayProxyResultV2,
@@ -32,18 +33,12 @@ export default (handler: Handler) => {
           body,
           headers,
         };
-      } catch (err) {
-        console.error(err);
+      } catch (_err) {
+        const err = boomify(_err as Error).output;
         return {
-          statusCode: 500,
-          headers: {
-            'content-type': 'application/json; charset=utf-8',
-          },
-          body: JSON.stringify({
-            name: err.name,
-            message: err.message,
-            stack: err.stack,
-          }),
+          statusCode: err.statusCode,
+          headers: err.headers,
+          body: JSON.stringify(err.payload),
         };
       }
     }
