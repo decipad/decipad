@@ -35,7 +35,7 @@ jobs:
           restore-keys: |
             npm-and-cypress-
 
-      - run: npm ci
+      - run: yarn ci
 
       - name: Cache NX things
         id: node-modules-nx-cache

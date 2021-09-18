@@ -36,7 +36,7 @@ jobs:
             npm-and-cypress-
 
       - name: Install
-        run: npm ci
+        run: yarn ci
 
       - name: Cache NX things
         id: node-modules-nx-cache

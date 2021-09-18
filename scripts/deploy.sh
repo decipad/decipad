@@ -8,15 +8,15 @@ rm -rf apps/backend/public
 mkdir apps/backend/public
 
 echo "Building frontend..."
-npm run build:frontend
+yarn build:frontend
 cp -r dist/apps/client/exported/. apps/backend/public
 
 echo "Building storybook..."
-npm run build:storybook
+yarn build:storybook
 cp -rT dist/storybook/ui/. apps/backend/public/.storybook
 
 echo "Building the backend..."
-npm run build:backend
+yarn build:backend
 
 echo "Deploying..."
 mkdir -p tmp/deploy
@@ -31,7 +31,7 @@ echo "NEXT_PUBLIC_DECI_WS_URL=${WSS}/staging" > apps/client/.env.production
 echo "NEXT_SENTRY_DSN=https://95cb017d05284b08b7b24b6dfe258962@o592547.ingest.sentry.io/5741035" >> apps/client/.env.production
 
 echo "Building frontend..."
-npm run build:frontend
+yarn build:frontend
 cp -r dist/apps/client/exported/. apps/backend/public
 
 echo "Deploying client..."
