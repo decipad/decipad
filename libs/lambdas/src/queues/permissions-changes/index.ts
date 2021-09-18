@@ -32,7 +32,7 @@ async function permissionsChangesHandler(
 
   if (event.action === 'put') {
     const { args } = event;
-    if (args.secret !== 'null') {
+    if (args.secret && args.secret !== 'null') {
       return;
     }
     if (
