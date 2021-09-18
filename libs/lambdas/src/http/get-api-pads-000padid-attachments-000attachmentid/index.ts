@@ -13,7 +13,7 @@ exports.handler = handle(async (event: APIGatewayProxyEvent) => {
   }
   const padId = event.pathParameters.padid;
   const resource = `/pads/${padId}`;
-  await expectAuthorized(resource, user, undefined, 'READ');
+  await expectAuthorized({ resource, user, permissionType: 'READ' });
 
   const attachmentId = event.pathParameters.attachmentid;
   if (!attachmentId) {

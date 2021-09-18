@@ -2,7 +2,7 @@ import {
   APIGatewayProxyEventV2 as APIGatewayProxyEvent,
   APIGatewayProxyResultV2,
 } from 'aws-lambda';
-import Boom from 'boom';
+import Boom from '@hapi/boom';
 import { OAuth2 } from 'oauth';
 import { nanoid } from 'nanoid';
 import { stringify as encodeCookie } from 'simple-cookie';
@@ -22,7 +22,7 @@ export const handler = handle(
       throw Boom.badRequest('missing parameters');
     }
     const resource = `/externaldatasources/${id}`;
-    await expectAuthorized(resource, user, undefined, 'READ');
+    await expectAuthorized({ resource, user, permissionType: 'READ' });
 
     const data = await tables();
     const externalDataSource = await data.externaldatasources.get({ id });

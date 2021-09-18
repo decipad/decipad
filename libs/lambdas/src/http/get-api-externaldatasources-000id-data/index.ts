@@ -24,7 +24,7 @@ async function checkAccess(
   }
 
   const resource = `/pads/${externalDataSource.padId}`;
-  await expectAuthorized(resource, user, undefined, 'READ');
+  await expectAuthorized({ resource, user, permissionType: 'READ' });
 }
 
 async function fetchExternalDataSource(

@@ -1,5 +1,5 @@
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
-import Boom from 'boom';
+import Boom from '@hapi/boom';
 import { expectAuthenticated } from '@decipad/services/authentication';
 import { expectAuthorized } from '@decipad/services/authorization';
 import { get } from '@decipad/services/blobs/pads';
@@ -13,7 +13,7 @@ exports.handler = handle(async (event: APIGatewayProxyEvent) => {
     throw Boom.notAcceptable('missing parameters');
   }
   const id = decode(event.pathParameters.id!);
-  await expectAuthorized(id, user, undefined, 'READ');
+  await expectAuthorized({ resource: id, user, permissionType: 'READ' });
 
   const doc = await get(id);
   if (!doc) {

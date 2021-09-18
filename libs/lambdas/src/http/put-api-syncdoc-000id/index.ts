@@ -1,5 +1,5 @@
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
-import Boom from 'boom';
+import Boom from '@hapi/boom';
 import Automerge from 'automerge';
 import arc from '@architect/functions';
 import tables from '@decipad/services/tables';
@@ -13,7 +13,7 @@ export const handler = handle(async (event: APIGatewayProxyEvent) => {
   const id = decode(event.pathParameters?.id);
 
   const { user } = await expectAuthenticated(event);
-  await expectAuthorized(id, user, undefined, 'WRITE');
+  await expectAuthorized({ resource: id, user, permissionType: 'WRITE' });
 
   if (!event.body) {
     throw Boom.notAcceptable('no body');

@@ -29,7 +29,7 @@ export async function isAuthorized(
 ): Promise<boolean> {
   const user = loadUser(context);
   const secret = loadSecret(context);
-  return isAuthorizedBase(resource, user, secret, permissionType);
+  return isAuthorizedBase({ resource, user, secret, permissionType });
 }
 
 export async function isAuthenticatedAndAuthorized(

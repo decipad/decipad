@@ -1,5 +1,5 @@
 /* eslint-disable no-console */
-import Boom from 'boom';
+import Boom from '@hapi/boom';
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import { parse as parseCookie } from 'simple-cookie';
 import NextAuthJWT from 'next-auth/jwt';

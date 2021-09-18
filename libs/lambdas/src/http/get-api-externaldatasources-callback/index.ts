@@ -33,7 +33,7 @@ export const handler = handle(
       };
     }
     const resource = `/externaldatasources/${id}`;
-    await expectAuthorized(resource, user, undefined, 'READ');
+    await expectAuthorized({ resource, user, permissionType: 'READ' });
 
     const data = await tables();
     const externalDataSource = await data.externaldatasources.get({ id });

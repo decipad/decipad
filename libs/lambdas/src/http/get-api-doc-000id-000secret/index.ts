@@ -21,7 +21,12 @@ exports.handler = handle(async (event: APIGatewayProxyEvent) => {
     };
   }
   const id = decode(event.pathParameters.id!);
-  await expectAuthorized(id, user, event.pathParameters.secret, 'READ');
+  await expectAuthorized({
+    resource: id,
+    user,
+    secret: event.pathParameters.secret,
+    permissionType: 'READ',
+  });
 
   const doc = await get(id);
   if (!doc) {

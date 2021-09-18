@@ -1,4 +1,4 @@
-import Boom from 'boom';
+import Boom from '@hapi/boom';
 import {
   TableRecordIdentifier,
   PermissionType,
@@ -7,12 +7,17 @@ import {
 
 import tables from '../tables';
 
-export async function isAuthorized(
-  resource: string,
-  user: TableRecordIdentifier | undefined,
-  secret: string | undefined,
-  permissionType: PermissionType
-): Promise<boolean> {
+export async function isAuthorized({
+  resource,
+  user,
+  secret,
+  permissionType,
+}: {
+  resource: string;
+  user: TableRecordIdentifier | undefined;
+  secret?: string | undefined;
+  permissionType: PermissionType;
+}): Promise<boolean> {
   const data = await tables();
   const userPermissions: PermissionRecord[] = user
     ? (
@@ -46,13 +51,18 @@ export async function isAuthorized(
   );
 }
 
-export async function expectAuthorized(
-  resource: string,
-  user: TableRecordIdentifier | undefined,
-  secret: string | undefined,
-  permissionType: PermissionType
-): Promise<void> {
-  if (!(await isAuthorized(resource, user, secret, permissionType))) {
+export async function expectAuthorized({
+  resource,
+  user,
+  secret,
+  permissionType,
+}: {
+  resource: string;
+  user: TableRecordIdentifier | undefined;
+  secret?: string | undefined;
+  permissionType: PermissionType;
+}): Promise<void> {
+  if (!(await isAuthorized({ resource, user, secret, permissionType }))) {
     throw Boom.unauthorized('Forbidden');
   }
 }
