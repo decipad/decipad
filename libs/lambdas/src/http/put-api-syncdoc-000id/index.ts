@@ -40,12 +40,10 @@ export const handler = handle(async (event: APIGatewayProxyEvent) => {
   const data = await tables();
   let changes: Automerge.Change[] | undefined;
   let tempFile: string | undefined;
-  console.log('going to save docsync');
   const docSync = await data.docsync.withLock(
     id,
     async (rec: DocSyncRecord = { id, _version: 0 }) => {
       [changes, tempFile] = await mergeAndSave(id, rec._version, body);
-      console.log('merged docsync for version', rec._version + 1);
       return rec;
     }
   );
