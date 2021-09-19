@@ -459,7 +459,7 @@ export type VersionedDataTable<T extends VersionedTableRecord> =
     withLock: (
       id: string,
       fn: (record: T | undefined) => Promise<T>
-    ) => Promise<void>;
+    ) => Promise<T>;
   };
 
 export interface VersionedDataTables {

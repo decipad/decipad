@@ -7,7 +7,8 @@ import { authenticate } from '@decipad/services/authentication';
 import { isAuthorized } from '@decipad/services/authorization';
 import {
   get as getPadContent,
-  put as putPadContent,
+  putTemp as putPadTempContent,
+  commit as commitPadContent,
 } from '@decipad/services/blobs/pads';
 import { DocSyncRecord, ID } from '@decipad/backendtypes';
 import { getDefined } from '@decipad/utils';
@@ -43,9 +44,9 @@ export const handler = handle(async (event: APIGatewayProxyEvent) => {
   }
 
   let changes: Automerge.Change[] | undefined;
+  let tempHandle: string | undefined;
 
-  console.log('changes: will save docsync...');
-  await data.docsync.withLock(
+  const newRecord = await data.docsync.withLock(
     id,
     async (docsync: DocSyncRecord = { id, _version: 0 }) => {
       const content = getDefined(await getPadContent(id, docsync._version));
@@ -60,16 +61,15 @@ export const handler = handle(async (event: APIGatewayProxyEvent) => {
         const after = Automerge.applyChanges(before, changes);
         const newPadContent = Automerge.save(after);
 
-        await putPadContent(id, docsync._version + 1, newPadContent);
-        console.log(
-          `saved pad content for ${id} and version ${docsync._version + 1}`
-        );
+        tempHandle = await putPadTempContent(id, newPadContent);
       }
-      console.log('changes: merged docsync');
       return docsync;
     }
   );
-  console.log('changes: saved docsync...');
+
+  if (tempHandle) {
+    await commitPadContent(tempHandle, id, newRecord._version);
+  }
 
   if (changes) {
     await notify(id, changes);

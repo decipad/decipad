@@ -1,13 +1,15 @@
 /* eslint-disable no-underscore-dangle */
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import Automerge from 'automerge';
+import { getDefined } from '@decipad/utils';
 import arc from '@architect/functions';
 import tables from '@decipad/services/tables';
 import { authenticate } from '@decipad/services/authentication';
 import { isAuthorized } from '@decipad/services/authorization';
 import {
   get as getPadContent,
-  put as putPadContent,
+  putTemp as putPadTempContent,
+  commit as commitPadContent,
 } from '@decipad/services/blobs/pads';
 import { DocSyncRecord } from '@decipad/backendtypes';
 import { decode } from '../../common/resource';
@@ -37,16 +39,21 @@ export const handler = handle(async (event: APIGatewayProxyEvent) => {
 
   const data = await tables();
   let changes: Automerge.Change[] | undefined;
+  let tempFile: string | undefined;
   console.log('going to save docsync');
-  await data.docsync.withLock(
+  const docSync = await data.docsync.withLock(
     id,
-    async (docSync: DocSyncRecord = { id, _version: 0 }) => {
-      changes = await mergeAndSave(id, docSync._version, body);
-      console.log('merged docsync for version', docSync._version + 1);
-      return docSync;
+    async (rec: DocSyncRecord = { id, _version: 0 }) => {
+      [changes, tempFile] = await mergeAndSave(id, rec._version, body);
+      console.log('merged docsync for version', rec._version + 1);
+      return rec;
     }
   );
-  console.log('saved docsync');
+  await commitPadContent(
+    getDefined(tempFile, 'temp file handle is not defined'),
+    id,
+    docSync._version
+  );
   if (changes && changes.length > 0) {
     await publishChanges(id, changes);
   }
@@ -58,7 +65,7 @@ async function mergeAndSave(
   id: string,
   previousVersion: number,
   encodedDoc: string
-): Promise<Automerge.Change[]> {
+): Promise<[Automerge.Change[], string | undefined]> {
   let doc = await getPadContent(id, previousVersion);
   let needsCreate = false;
   let changes: Automerge.Change[] = [];
@@ -78,14 +85,12 @@ async function mergeAndSave(
     changes = Automerge.getChanges(before, after);
   }
 
+  let tempHandle: string | undefined;
   if (changes.length > 0 || needsCreate) {
-    await putPadContent(id, previousVersion + 1, doc);
-    console.log(
-      `saved pad content for ${id} and version ${previousVersion + 1}`
-    );
+    tempHandle = await putPadTempContent(id, doc);
   }
 
-  return changes;
+  return [changes, tempHandle];
 }
 
 async function publishChanges(id: string, changes: Automerge.Change[]) {
