@@ -23,6 +23,7 @@ import { createAutoPairsPlugin } from '../plugins/AutoPairs/createAutoPairsPlugi
 import { createBubblePlugin } from '../plugins/Bubbles/createBubblePlugin';
 import { createForcedLayoutPlugin } from '../plugins/ForcedLayout/createForcedLayoutPlugin';
 import { createMarksPlugins } from '../plugins/Marks/createMarksPlugins';
+import { createDeciTablePlugin } from '../plugins/Table/createDeciTablePlugin';
 import { optionsAutoformat } from './autoFormatOptions';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
@@ -39,6 +40,7 @@ export const plugins = [
 
   createListPlugin(),
   createTablePlugin(),
+  createDeciTablePlugin(),
 
   ...createMarksPlugins(),
 

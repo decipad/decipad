@@ -5,8 +5,8 @@ import {
 } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
 import { ELEMENT_TABLE } from '@udecode/plate';
+import { InteractiveTable } from '../../utils/tableTypes';
 import { SlateNode } from './common';
-import { InteractiveTable } from './extractTable';
 import { slateDocumentToComputeRequest } from './slateDocumentToComputeRequest';
 
 // Can't use apache arrow in jest
@@ -15,7 +15,7 @@ jest.mock('@apache-arrow/es5-cjs', () => ({}));
 const testTableChildren: InteractiveTable['children'] = [
   {
     type: 'tr',
-    attributes: { isHeader: true },
+    attributes: { isTitle: true },
     children: [
       {
         type: 'th',

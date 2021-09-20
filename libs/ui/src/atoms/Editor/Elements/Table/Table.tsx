@@ -7,6 +7,7 @@ const tableStyles = css({
   borderCollapse: 'collapse',
   borderRadius: '6px',
   fontFamily: 'monospace',
+  tableLayout: 'fixed',
 });
 
 export const TableElement: PlatePluginComponent = ({

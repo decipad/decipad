@@ -14,7 +14,7 @@ const tableElement = {
   children: [
     {
       type: ELEMENT_TR,
-      attributes: { isHeader: true },
+      attributes: { isTitle: true },
       children: [
         {
           type: ELEMENT_TH,

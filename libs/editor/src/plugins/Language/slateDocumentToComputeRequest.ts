@@ -6,13 +6,15 @@ import {
   AST,
   ExternalDataMap,
 } from '@decipad/language';
+
+import { isInteractiveTable } from '../../utils/tableTypes';
 import {
   getCodeFromBlock,
   SlateNode,
   ImportDataNode,
   getAssignmentBlock,
 } from './common';
-import { extractTable, isInteractiveTable } from './extractTable';
+import { extractTable } from './extractTable';
 
 export function slateDocumentToComputeRequest(
   slateDoc: SlateNode[]
