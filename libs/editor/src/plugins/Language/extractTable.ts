@@ -16,7 +16,7 @@ import {
 
 function getVariableName(rows: AnyRow[]): string | null {
   const titleTr = rows.find(isTitleTr);
-  const titleTh = titleTr?.children?.find((child) => child.attributes?.title);
+  const titleTh = titleTr?.children?.[0];
 
   if (titleTh) {
     return Node.string(titleTh) || null;
