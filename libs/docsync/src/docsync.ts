@@ -74,6 +74,10 @@ export class DocSync {
     return this.sync.websocketImpl();
   }
 
+  setHeaders(headers: HeadersInit): void {
+    this.sync.setHeaders(headers);
+  }
+
   stop() {
     this.sync.stop();
     for (const editor of this.editors.values()) {

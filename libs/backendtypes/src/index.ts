@@ -355,13 +355,14 @@ interface SubscriptionRecord extends TableRecordBase {
 }
 
 interface CollabRecord extends TableRecordBase {
-  user_id: ID;
+  user_id?: ID;
   room: string;
   conn: string;
 }
 
 interface ConnectionRecord extends TableRecordBase {
-  user_id: ID;
+  user_id?: ID;
+  secret?: string;
   gqlstate?: string;
 }
 

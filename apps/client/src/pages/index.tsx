@@ -63,11 +63,11 @@ function Index({ pageProps = {} }) {
             <ApolloProvider client={apolloClient}>
               <GlobalStyles>
                 <ChakraProvider theme={theme}>
-                  <DocSyncProvider>
-                    <BrowserRouter>
+                  <BrowserRouter>
+                    <DocSyncProvider>
                       <Router />
-                    </BrowserRouter>
-                  </DocSyncProvider>
+                    </DocSyncProvider>
+                  </BrowserRouter>
                 </ChakraProvider>
               </GlobalStyles>
             </ApolloProvider>

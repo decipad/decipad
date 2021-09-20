@@ -4,6 +4,7 @@ import {
   ConcreteRecord,
   GraphqlObjectType,
   GraphqlContext,
+  PermissionType,
 } from '@decipad/backendtypes';
 import { getById } from './get-by-id';
 import { create } from './create';
@@ -22,7 +23,7 @@ import { UnshareWithRoleArgs } from './unshare-with-role';
 import { ShareWithEmailArgs } from './share-with-email';
 import { Access } from './access';
 import { shareWithSecret, ShareWithSecretArgs } from './share-with-secret';
-import { myPermissionType, PermissionType } from './my-permission-type';
+import { myPermissionType } from './my-permission-type';
 
 export interface Resource<
   DataTableType extends ConcreteRecord,
@@ -108,7 +109,7 @@ export interface ResourceResolvers<DataT, GraphqlT, CreateT, UpdateT> {
     parent: DataT,
     _: unknown,
     context: GraphqlContext
-  ) => Promise<PermissionType>;
+  ) => Promise<PermissionType | undefined>;
 }
 
 export default function <
