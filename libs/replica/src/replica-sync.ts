@@ -16,6 +16,7 @@ export class ReplicaSync<T> {
 
   private topic: string;
   private sync: Sync<T>;
+  private readOnly: boolean;
   private localChangesObservable: Observable<Mutation<Doc<{ value: T }>>>;
   private subscriptionCountObservable: Observable<number>;
 
@@ -46,6 +47,7 @@ export class ReplicaSync<T> {
     localChangesObservable,
     subscriptionCountObservable,
     start,
+    readOnly,
   }: {
     maxRetryIntervalMs: number;
     sendChangesDebounceMs: number;
@@ -56,6 +58,7 @@ export class ReplicaSync<T> {
     localChangesObservable: Observable<Mutation<Doc<{ value: T }>>>;
     subscriptionCountObservable: Observable<number>;
     start: boolean;
+    readOnly: boolean;
   }) {
     this.maxRetryIntervalMs = maxRetryIntervalMs;
     this.sendChangesDebounceMs = sendChangesDebounceMs;
@@ -64,6 +67,7 @@ export class ReplicaSync<T> {
     this.topic = topic;
 
     this.sync = sync;
+    this.readOnly = readOnly;
     this.localChangesObservable = localChangesObservable;
     this.subscriptionCountObservable = subscriptionCountObservable;
 
@@ -253,7 +257,7 @@ export class ReplicaSync<T> {
       } catch (err) {
         error = err;
       }
-    } while (!error && this.lastSentChangeCount > 0);
+    } while (!error && !this.readOnly && this.lastSentChangeCount > 0);
     /* eslint-enable no-await-in-loop */
     if (error) {
       throw error;
@@ -261,6 +265,9 @@ export class ReplicaSync<T> {
   }
 
   private async attemptSendChanges() {
+    if (this.readOnly) {
+      return;
+    }
     if (this.latest === null) {
       throw new Error('nothing to send');
     }
@@ -275,6 +282,10 @@ export class ReplicaSync<T> {
     latest: Doc<{ value: T }>,
     lastRemoteDoc: Doc<{ value: T }>
   ) {
+    if (this.readOnly) {
+      return;
+    }
+
     let newRemoteDoc;
     try {
       newRemoteDoc = Automerge.merge(latest, lastRemoteDoc);
@@ -305,6 +316,9 @@ export class ReplicaSync<T> {
   }
 
   private async attemptSendEverything(latest: Doc<{ value: T }>) {
+    if (this.readOnly) {
+      return;
+    }
     const response = await fetch(this.remoteUrl(), {
       method: 'PUT',
       body: Automerge.save(latest),
@@ -348,7 +362,7 @@ export class ReplicaSync<T> {
           changes
         );
         this.syncStatus.next(SyncStatus.RemoteChanged);
-      } else {
+      } else if (!this.readOnly) {
         this.needsReconcile = true;
       }
       this.tryReconcile();

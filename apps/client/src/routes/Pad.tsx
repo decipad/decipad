@@ -178,7 +178,12 @@ export const Pad = ({
       <EditorWrapper>
         <EditorInner>
           {data && data.getPadById && (
-            <Editor padId={data.getPadById.id} authSecret={secret} autoFocus />
+            <Editor
+              padId={data.getPadById.id}
+              readOnly={data.getPadById.myPermissionType === 'READ'}
+              authSecret={secret}
+              autoFocus
+            />
           )}
         </EditorInner>
       </EditorWrapper>

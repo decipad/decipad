@@ -7,7 +7,10 @@ import {
   GraphqlObjectType,
   PermissionType,
 } from '@decipad/backendtypes';
-import { create as createResourcePermission } from '@decipad/services/permissions';
+import {
+  create as createResourcePermission,
+  getSecretPermissions,
+} from '@decipad/services/permissions';
 import { expectAuthenticatedAndAuthorized, requireUser } from './authorization';
 import { Resource } from './';
 
@@ -45,6 +48,15 @@ export function shareWithSecret<
     const record = await data.get({ id: args.id });
     if (!record) {
       throw new UserInputError(`no such ${resourceType.humanName}`);
+    }
+
+    const existingPermissions = await getSecretPermissions({
+      resourceUri: resource,
+      permissionType: args.permissionType,
+    });
+
+    if (existingPermissions.length > 0) {
+      return existingPermissions[0].secret!;
     }
 
     const permission: Parameters<typeof createResourcePermission>[0] = {

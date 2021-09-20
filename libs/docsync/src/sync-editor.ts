@@ -22,6 +22,7 @@ import { config } from './config';
 import { ExtendedSlateOperation, SyncDocValue, SyncValue } from './types';
 
 export interface SyncEditorOptions {
+  readOnly: boolean;
   startReplicaSync?: boolean;
   headers?: HeadersInit;
   storage?: ReplicaStorage;
@@ -53,6 +54,7 @@ export class SyncEditor {
       actorId: docsync.actorId,
       userId: docsync.userId,
       sync: docsync.sync,
+      readOnly: options.readOnly,
       initialValue: initialEditorValue.live(),
       initialStaticValue: initialEditorValue.static,
       createIfAbsent: true,

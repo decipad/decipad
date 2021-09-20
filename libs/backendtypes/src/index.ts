@@ -450,6 +450,7 @@ export interface DynamoDbQuery {
   IndexName: string;
   KeyConditionExpression: string;
   ExpressionAttributeValues: Record<string, string>;
+  ExpressionAttributeNames?: Record<string, string>;
   ExclusiveStartKey?: string;
   FilterExpression?: string;
   Limit?: number;
