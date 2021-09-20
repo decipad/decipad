@@ -1,4 +1,8 @@
 import { gql, useMutation } from '@apollo/client';
+import {
+  SharePadWithEmail,
+  SharePadWithEmailVariables,
+} from './__generated__/SharePadWithEmail';
 
 export const SHARE_PAD_WITH_EMAIL = gql`
   mutation SharePadWithEmail(
@@ -16,8 +20,12 @@ export const SHARE_PAD_WITH_EMAIL = gql`
   }
 `;
 
+// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
 export const useSharePadWithEmail = () =>
-  useMutation<any, any>(SHARE_PAD_WITH_EMAIL, {
-    refetchQueries: [],
-    awaitRefetchQueries: true,
-  });
+  useMutation<SharePadWithEmail, SharePadWithEmailVariables>(
+    SHARE_PAD_WITH_EMAIL,
+    {
+      refetchQueries: [],
+      awaitRefetchQueries: true,
+    }
+  );

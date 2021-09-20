@@ -1,4 +1,8 @@
 import { gql, useMutation } from '@apollo/client';
+import {
+  SharePadWithSecret,
+  SharePadWithSecretVariables,
+} from './__generated__/SharePadWithSecret';
 
 export const SHARE_PAD_WITH_SECRET = gql`
   mutation SharePadWithSecret(
@@ -14,8 +18,12 @@ export const SHARE_PAD_WITH_SECRET = gql`
   }
 `;
 
+// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
 export const useSharePadWithSecret = () =>
-  useMutation<any, any>(SHARE_PAD_WITH_SECRET, {
-    refetchQueries: [],
-    awaitRefetchQueries: true,
-  });
+  useMutation<SharePadWithSecret, SharePadWithSecretVariables>(
+    SHARE_PAD_WITH_SECRET,
+    {
+      refetchQueries: [],
+      awaitRefetchQueries: true,
+    }
+  );
