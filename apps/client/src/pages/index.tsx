@@ -1,7 +1,7 @@
 import { ApolloProvider } from '@apollo/client';
 import { ChakraProvider } from '@chakra-ui/react';
 import { DocSyncProvider } from '@decipad/editor';
-import { GlobalStyles, LoadingSpinnerPage, theme } from '@decipad/ui';
+import { GlobalStyles, theme } from '@decipad/ui';
 import {
   init,
   reactRouterV5Instrumentation,

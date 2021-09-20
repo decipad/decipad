@@ -16,10 +16,9 @@ import {
 } from '@decipad/queries';
 import { LoadingSpinnerPage, NotebookShareMenu } from '@decipad/ui';
 import styled from '@emotion/styled';
-import { nanoid } from 'nanoid';
 import { FC, useState } from 'react';
 import { FiArrowLeft } from 'react-icons/fi';
-import { Link, useLocation, useParams, useRouteMatch } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { getSecretPadLink } from '../lib/secret';
 
 const Wrapper = styled('div')({
