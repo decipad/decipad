@@ -8,6 +8,7 @@ import {
 } from '@chakra-ui/react';
 import { Editor } from '@decipad/editor';
 import {
+  PermissionType,
   GetPadById,
   GetPadByIdVariables,
   GET_PAD_BY_ID,
@@ -130,11 +131,13 @@ export const Pad = ({
                 const response = await sharePadWithSecret({
                   variables: {
                     id: padId,
-                    permissionType: 'READ',
+                    permissionType: PermissionType.READ,
                     canComment: false,
                   },
                 });
-                setShareSecret(response.data.sharePadWithSecret);
+                if (response?.data?.sharePadWithSecret) {
+                  setShareSecret(response.data.sharePadWithSecret);
+                }
               }
             }}
           >
@@ -157,7 +160,9 @@ export const Pad = ({
                       variables: {
                         id: padId,
                         email,
-                        permissionType: write ? 'WRITE' : 'READ',
+                        permissionType: write
+                          ? PermissionType.WRITE
+                          : PermissionType.READ,
                         canComment: true,
                       },
                     });
