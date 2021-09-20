@@ -17,6 +17,7 @@ get /api/auth/providers
 get /api/auth/error
 get /api/auth/token
 get /api/auth/verify-request
+get /api/doc/:id/:secret
 get /api/syncdoc/:id
 put /api/syncdoc/:id
 put /api/syncdoc/:id/changes

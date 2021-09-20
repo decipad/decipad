@@ -97,7 +97,7 @@ export interface ResourceResolvers<DataT, GraphqlT, CreateT, UpdateT> {
     _: unknown,
     args: ShareWithSecretArgs,
     context: GraphqlContext
-  ) => Promise<void>;
+  ) => Promise<string>;
   access: (
     parent: DataT,
     _: unknown,

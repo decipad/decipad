@@ -76,10 +76,9 @@ export default gql`
 
     sharePadWithSecret(
       id: ID!
-      secret: String!
       permissionType: PermissionType!
       canComment: Boolean!
-    ): Boolean
+    ): String!
   }
 
   extend type Subscription {

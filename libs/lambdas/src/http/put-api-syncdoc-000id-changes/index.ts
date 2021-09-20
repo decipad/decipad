@@ -1,39 +1,29 @@
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
+import Boom from '@hapi/boom';
 import arc from '@architect/functions';
 import Automerge from 'automerge';
 import tables from '@decipad/services/tables';
-import { authenticate } from '@decipad/services/authentication';
-import { isAuthorized } from '@decipad/services/authorization';
+import { expectAuthenticated } from '@decipad/services/authentication';
+import { expectAuthorized } from '@decipad/services/authorization';
 import { get, put } from '@decipad/services/blobs/pads';
 import { decode } from '../../common/resource';
 import handle from '../handle';
 
 export const handler = handle(async (event: APIGatewayProxyEvent) => {
   const id = decode(event.pathParameters?.id);
-  const { user } = await authenticate(event);
+  const { user } = await expectAuthenticated(event);
 
-  if (!user || !(await isAuthorized(id, user, 'WRITE'))) {
-    return {
-      status: 403,
-      body: 'Forbidden',
-    };
+  await expectAuthorized({ resource: id, user, permissionType: 'WRITE' });
+
+  if (!event.body) {
+    throw Boom.notAcceptable('Need some changes');
   }
 
   let doc = await get(id);
-
   if (!doc) {
-    return {
-      statusCode: 404,
-    };
+    throw Boom.notFound();
   }
   const before = Automerge.load(doc);
-
-  if (!event.body) {
-    return {
-      statusCode: 401,
-      body: 'Need some changes',
-    };
-  }
   const body = event.isBase64Encoded
     ? Buffer.from(event.body, 'base64').toString()
     : event.body;
@@ -46,7 +36,6 @@ export const handler = handle(async (event: APIGatewayProxyEvent) => {
     await put(id, doc);
 
     // Notify room
-
     const data = await tables();
 
     const collabs = await data.collabs.query({

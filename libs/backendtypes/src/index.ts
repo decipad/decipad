@@ -1,3 +1,5 @@
+import { APIGatewayProxyEventV2 } from 'aws-lambda';
+
 /* Basic */
 
 export type URI = string;
@@ -469,6 +471,7 @@ export type GraphqlContext = {
   user?: User;
   subscriptionId?: ID;
   connectionId?: ID;
+  event: APIGatewayProxyEventV2;
 };
 
 export type GraphqlObjectType = TableRecord | ExternalDataSource; // add others here

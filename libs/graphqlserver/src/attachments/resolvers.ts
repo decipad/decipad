@@ -39,7 +39,11 @@ export default {
       context: GraphqlContext
     ) {
       const padResource = `/pads/${padId}`;
-      const user = await isAuthenticatedAndAuthorized(padResource, context, 'WRITE');
+      const user = await isAuthenticatedAndAuthorized(
+        padResource,
+        context,
+        'WRITE'
+      );
 
       const form = await getForm(padId, userFileName, fileType);
 
@@ -119,7 +123,11 @@ export default {
         throw new UserInputError('No such attachment was found');
       }
 
-      await isAuthenticatedAndAuthorized(attachment.resource_uri, context, 'WRITE');
+      await isAuthenticatedAndAuthorized(
+        attachment.resource_uri,
+        context,
+        'WRITE'
+      );
       await data.fileattachments.delete({ id: attachmentId });
     },
   },
