@@ -128,16 +128,14 @@ export const Pad = ({
             onClick={async () => {
               setShareMenuOpen(!shareMenuOpen);
               if (!shareSecret && !secretLoading) {
-                const newShareSecret = nanoid();
-                await sharePadWithSecret({
+                const response = await sharePadWithSecret({
                   variables: {
                     id: padId,
-                    secret: newShareSecret,
                     permissionType: 'READ',
                     canComment: false,
                   },
                 });
-                setShareSecret(newShareSecret);
+                setShareSecret(response.data.sharePadWithSecret);
               }
             }}
           >
