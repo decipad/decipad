@@ -504,7 +504,7 @@ describe('Injected external data', () => {
           contentType: 'text/csv',
         }),
       })
-    ).toMatchInlineSnapshot(`"this test will crash anyway"`);
+    ).toMatchInlineSnapshot();
   });
 
   it('can be injected into the language', async () => {

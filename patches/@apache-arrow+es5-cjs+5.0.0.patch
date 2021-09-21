@@ -121,6 +121,19 @@ index 86dae86..d2139a7 100644
  /** @ignore */
  const SharedArrayBuf = (typeof SharedArrayBuffer !== 'undefined' ? SharedArrayBuffer : ArrayBuffer);
  
+diff --git a/node_modules/@apache-arrow/es5-cjs/vector/base.ts b/node_modules/@apache-arrow/es5-cjs/vector/base.ts
+index 2ceecdd..5b44503 100644
+--- a/node_modules/@apache-arrow/es5-cjs/vector/base.ts
++++ b/node_modules/@apache-arrow/es5-cjs/vector/base.ts
+@@ -62,7 +62,7 @@ export abstract class BaseVector<T extends DataType = any> extends AbstractVecto
+     public get nullBitmap() { return this.data.nullBitmap; }
+     public get valueOffsets() { return this.data.valueOffsets; }
+ 
+-    public get [Symbol.toStringTag]() { return `${this.VectorName}<${this.type[Symbol.toStringTag]}>`; }
++    public get [Symbol.toStringTag]() { return `${this.VectorName}<${this.type && this.type[Symbol.toStringTag]}>`; }
+ 
+     public clone<R extends DataType = T>(data: Data<R>, children = this._children) {
+         return Vector.new<R>(data, children) as any;
 diff --git a/node_modules/@apache-arrow/es5-cjs/visitor/typeassembler.ts b/node_modules/@apache-arrow/es5-cjs/visitor/typeassembler.ts
 index 4cd65d9..8c2b5b3 100644
 --- a/node_modules/@apache-arrow/es5-cjs/visitor/typeassembler.ts
