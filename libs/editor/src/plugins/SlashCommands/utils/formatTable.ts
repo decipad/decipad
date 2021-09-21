@@ -1,7 +1,6 @@
 import {
   ELEMENT_TABLE,
   ELEMENT_TD,
-  ELEMENT_TH,
   ELEMENT_TR,
   insertNodes,
   SPEditor,
@@ -17,7 +16,7 @@ const tableElement = {
       attributes: { isHeader: true },
       children: [
         {
-          type: ELEMENT_TH,
+          type: ELEMENT_TD,
           attributes: { colspan: 2, title: true },
           children: [{ text: 'Table' }],
         },
@@ -28,12 +27,12 @@ const tableElement = {
       attributes: { isColumnNames: true },
       children: [
         {
-          type: ELEMENT_TH,
+          type: ELEMENT_TD,
           attributes: { colspan: '1' },
           children: [{ text: 'FirstName' }],
         },
         {
-          type: ELEMENT_TH,
+          type: ELEMENT_TD,
           attributes: { colspan: '1' },
           children: [{ text: 'LastName' }],
         },
