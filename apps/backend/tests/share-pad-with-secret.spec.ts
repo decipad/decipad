@@ -1,10 +1,13 @@
 /* eslint-disable jest/expect-expect */
 /* eslint-env jest */
 import { Workspace, Pad } from '@decipad/backendtypes';
+import {
+  testWithSandbox as test,
+  TestContext,
+} from '@decipad/backend-test-sandbox';
 import { encode } from './utils/resource';
-import test from './sandbox';
 
-test('share pad with secret', (ctx) => {
+test('share pad with secret', (ctx: TestContext) => {
   const { test: it } = ctx;
   let workspace: Workspace;
   let pad: Pad;

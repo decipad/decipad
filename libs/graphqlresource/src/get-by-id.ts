@@ -23,7 +23,11 @@ export function getById<
   resource: Resource<RecordT, GraphqlT, CreateT, UpdateT>
 ): GetByIdFunction<GraphqlT> {
   return async function (_: any, { id }: { id: ID }, context: GraphqlContext) {
-    await expectAuthenticatedAndAuthorized(`/${resource.resourceTypeName}/${id}`, context, 'READ');
+    await expectAuthenticatedAndAuthorized(
+      `/${resource.resourceTypeName}/${id}`,
+      context,
+      'READ'
+    );
     const data = await resource.dataTable();
     const record = await data.get({ id });
     if (record == undefined) {

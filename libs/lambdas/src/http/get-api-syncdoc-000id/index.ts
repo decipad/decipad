@@ -1,8 +1,10 @@
+/* eslint-disable no-underscore-dangle */
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import Boom from '@hapi/boom';
 import { authenticate } from '@decipad/services/authentication';
 import { expectAuthorized } from '@decipad/services/authorization';
-import { get } from '@decipad/services/blobs/pads';
+import { get as getPadContent } from '@decipad/services/blobs/pads';
+import tables from '@decipad/services/tables';
 import { decode } from '../../common/resource';
 import handle from '../handle';
 
@@ -21,9 +23,10 @@ exports.handler = handle(async (event: APIGatewayProxyEvent) => {
     permissionType: 'READ',
   });
 
-  const doc = await get(id);
+  const data = await tables();
+  const doc = await data.docsync.get({ id });
   if (!doc) {
     throw Boom.notFound('Not found');
   }
-  return doc;
+  return getPadContent(id, doc._version);
 });
