@@ -1,8 +1,10 @@
+/* eslint-disable no-underscore-dangle */
 import Boom from '@hapi/boom';
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import Automerge from 'automerge';
 import { authenticate } from '@decipad/services/authentication';
 import { expectAuthorized } from '@decipad/services/authorization';
+import tables from '@decipad/services/tables';
 import { get } from '@decipad/services/blobs/pads';
 import { decode } from '../../common/resource';
 import handle from '../handle';
@@ -28,7 +30,12 @@ exports.handler = handle(async (event: APIGatewayProxyEvent) => {
     permissionType: 'READ',
   });
 
-  const doc = await get(id);
+  const data = await tables();
+  const docSync = await data.docsync.get({ id });
+  if (!docSync) {
+    throw Boom.notFound();
+  }
+  const doc = await get(id, docSync._version);
   if (!doc) {
     throw Boom.notFound();
   }

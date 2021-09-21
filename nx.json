@@ -31,7 +31,16 @@
   "projects": {
     "backend": {
       "tags": [],
-      "implicitDependencies": ["nodelambda", "lambdas", "utils", "interfaces", "backendtypes"]
+      "implicitDependencies": [
+        "nodelambda",
+        "lambdas",
+        "utils",
+        "interfaces",
+        "backendtypes"
+      ]
+    },
+    "backend-test-sandbox": {
+      "tags": []
     },
     "backendtypes": {
       "tags": []
@@ -48,6 +57,9 @@
       "tags": []
     },
     "docsync": {
+      "tags": []
+    },
+    "dynamodb-lock": {
       "tags": []
     },
     "editor": {
@@ -72,9 +84,6 @@
       "tags": []
     },
     "interfaces": {
-      "tags": []
-    },
-    "kafka-lite": {
       "tags": []
     },
     "lambdas": {
