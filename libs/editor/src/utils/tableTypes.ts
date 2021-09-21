@@ -50,6 +50,7 @@ export interface InteractiveTableTD {
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 export function isDataTr(row: any): row is DataTR {
   return (
     row?.type === 'tr' &&
@@ -68,7 +69,6 @@ export function isColumnNamesTr(row: any): row is ColumnNamesTR {
   );
 }
 
-// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
 export function isInteractiveTable(block: any): block is InteractiveTable {
   return block?.type === ELEMENT_TABLE && Array.isArray(block.children);
 }
@@ -77,6 +77,7 @@ export const isAnyRow = (row: any): row is AnyRow =>
   isTitleTr(row) || isColumnNamesTr(row) || isDataTr(row);
 
 /* eslint-enable @typescript-eslint/no-explicit-any */
+/* eslint-enable @typescript-eslint/explicit-module-boundary-types */
 
 export const rowToStringType = (
   row: AnyRow
