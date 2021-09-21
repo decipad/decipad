@@ -60,7 +60,6 @@ export const createDeciTablePlugin = (): PlatePlugin => ({
     editor.normalizeNode = (entry) => {
       const [node, path] = entry;
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       if (isInteractiveTable(node)) {
         const changedAnything = normalizeTable(editor, node, path);
         if (changedAnything) return;
