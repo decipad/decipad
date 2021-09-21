@@ -61,16 +61,30 @@ interface ExtractedTable {
   externalData: InjectableExternalData;
 }
 
-export function extractTable(block: InteractiveTable): ExtractedTable | null {
-  const variableName = getVariableName(block.children);
-  const columnNames = extractColumnNames(block.children);
-  const dataRows = block.children.filter(isDataTr);
+const weakMapMemoize = (
+  fn: (arg: InteractiveTable) => ExtractedTable | null
+) => {
+  const cache = new WeakMap<InteractiveTable, ExtractedTable | null>();
 
-  if (variableName && columnNames && dataRows.length) {
-    return {
-      variableName,
-      externalData: getExternalData(dataRows, columnNames),
-    };
+  return (arg: InteractiveTable) => {
+    const cached = cache.get(arg) ?? fn(arg);
+    cache.set(arg, cached);
+    return cached;
+  };
+};
+
+export const extractTable = weakMapMemoize(
+  (block: InteractiveTable): ExtractedTable | null => {
+    const variableName = getVariableName(block.children);
+    const columnNames = extractColumnNames(block.children);
+    const dataRows = block.children.filter(isDataTr);
+
+    if (variableName && dataRows.length && columnNames) {
+      return {
+        variableName,
+        externalData: getExternalData(dataRows, columnNames),
+      };
+    }
+    return null;
   }
-  return null;
-}
+);
