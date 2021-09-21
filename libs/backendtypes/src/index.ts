@@ -1,3 +1,5 @@
+import { APIGatewayProxyEventV2 } from 'aws-lambda';
+
 /* Basic */
 
 export type URI = string;
@@ -62,21 +64,28 @@ export type WorkspaceInput = {
   name: string;
 };
 
-type UserAccess = {
+export type UserAccess = {
   user: User;
   permission: PermissionType;
   canComment: boolean;
 };
 
-type RoleAccess = {
+export type RoleAccess = {
   role_id: ID;
   permission: PermissionType;
   canComment: boolean;
 };
 
-type PadAccess = {
+export type SecretAccess = {
+  secret: string;
+  permission: PermissionType;
+  canComment: boolean;
+};
+
+export type PadAccess = {
   roles: RoleAccess[];
   users: UserAccess[];
+  secrets: SecretAccess[];
 };
 
 export type Pad = {
@@ -111,6 +120,7 @@ export type Changes<T extends TableRecord> = {
 export type Resource = {
   type: string;
   id: string;
+  idParts?: string[];
 };
 
 export type Attachment = {
@@ -220,6 +230,7 @@ export interface PermissionRecord extends TableRecordBase {
   given_by_user_id: ID;
   type: PermissionType;
   role_id: ID;
+  secret?: string;
   parent_resource_uri?: URI;
   parent_permission_id?: ID;
   can_comment: boolean;
@@ -237,9 +248,16 @@ type RoleAccessRecord = {
   canComment: boolean;
 };
 
+type SecretAccessRecord = {
+  secret: string;
+  permission: PermissionType;
+  canComment: boolean;
+};
+
 export type PadAccessRecord = {
   roles: RoleAccessRecord[];
   users: UserAccessRecord[];
+  secrets: SecretAccessRecord[];
 };
 
 export interface PadRecord extends TableRecordBase {
@@ -407,6 +425,7 @@ export interface DataTables extends EnhancedDataTables {
   userkeyvalidations: DataTable<UserKeyValidationRecord>;
   collabs: DataTable<CollabRecord>;
   connections: DataTable<ConnectionRecord>;
+  docsync: VersionedDataTable<DocSyncRecord>;
 }
 
 export type ConcreteRecord =
@@ -423,11 +442,14 @@ export type ConcreteRecord =
   | UserTaggedResourceRecord
   | UserTagRecord
   | VerificationRequestRecord
-  | SubscriptionRecord;
+  | SubscriptionRecord
+  | DocSyncRecord;
 
 export type TableRecord = VirtualRecord | ConcreteRecord;
 
 export type ConcreteDataTable = DataTable<ConcreteRecord>;
+
+/* DynamoDB */
 
 export interface DynamoDbQuery {
   IndexName: string;
@@ -437,6 +459,28 @@ export interface DynamoDbQuery {
   FilterExpression?: string;
   Limit?: number;
   Select?: 'COUNT';
+}
+
+/* Versioned table records */
+
+export interface VersionedTableRecord extends TableRecordBase {
+  _version: number;
+}
+
+export interface DocSyncRecord extends VersionedTableRecord {
+  seq?: number[];
+}
+
+export type VersionedDataTable<T extends VersionedTableRecord> =
+  DataTable<T> & {
+    withLock: (
+      id: string,
+      fn: (record: T | undefined) => Promise<T>
+    ) => Promise<T>;
+  };
+
+export interface VersionedDataTables {
+  docsync: VersionedDataTable<DocSyncRecord>;
 }
 
 /* Lambda */
@@ -454,6 +498,7 @@ export type GraphqlContext = {
   user?: User;
   subscriptionId?: ID;
   connectionId?: ID;
+  event: APIGatewayProxyEventV2;
 };
 
 export type GraphqlObjectType = TableRecord | ExternalDataSource; // add others here
