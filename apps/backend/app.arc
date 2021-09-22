@@ -217,6 +217,10 @@ permissions
   name byResourceAndSecret
 
 permissions
+  secret *String
+  name bySecret
+
+permissions
   user_id *String
   resource_type **String
   name byUserId
