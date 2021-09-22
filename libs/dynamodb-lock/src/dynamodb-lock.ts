@@ -1,4 +1,5 @@
 import { promisify } from 'util';
+// eslint-disable-next-line import/no-extraneous-dependencies
 import { DocumentClient } from 'aws-sdk/clients/dynamodb';
 import { tables } from '@architect/functions';
 import {
@@ -12,12 +13,12 @@ export type WithLockUserFunction<T> = (
 ) => Promise<Omit<T, '_version'>>;
 
 type WithLock<T> = {
-  (id: string, fn: WithLockUserFunction<T>): Promise<void>;
+  (id: string, fn: WithLockUserFunction<T>): Promise<T>;
 };
 
-type ErrorWithCode = Error & {
+interface ErrorWithCode extends Error {
   code?: string;
-};
+}
 
 export function withLock<RecordType extends VersionedTableRecord>(
   docs: DocumentClient,
@@ -29,7 +30,7 @@ export function withLock<RecordType extends VersionedTableRecord>(
   return async function _withLock(
     id: string,
     fn: WithLockUserFunction<RecordType>
-  ): Promise<void> {
+  ): Promise<RecordType> {
     const data = (await tables()) as unknown as {
       reflect: () => Promise<Record<string, string>>;
     };
@@ -68,14 +69,15 @@ export function withLock<RecordType extends VersionedTableRecord>(
         ConditionExpression: conditionExpression,
         ExpressionAttributeValues: expressionAttributeValues,
       });
-    } catch (err) {
-      if ((err as ErrorWithCode).code === 'ConditionalCheckFailedException') {
+    } catch (_err) {
+      const err = _err as ErrorWithCode;
+      if (err.code === 'ConditionalCheckFailedException') {
         // retry
-        await _withLock(id, fn);
-        return;
+        return _withLock(id, fn);
       }
 
       throw err;
     }
+    return newRecord as RecordType;
   };
 }

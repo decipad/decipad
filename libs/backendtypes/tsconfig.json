@@ -1,8 +1,5 @@
 {
   "extends": "../../tsconfig.json",
   "include": ["src"],
-  "references": [
-    { "path": "../../libs/interfaces" },
-    { "path": "../../libs/kafka-lite" }
-  ],
+  "references": [{ "path": "../../libs/interfaces" }]
 }

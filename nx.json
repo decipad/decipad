@@ -7,7 +7,6 @@
     },
     "tsconfig.json": "*",
     "tslint.json": "*",
-    "libs/eslint-config-decipad": "*",
     "nx.json": "*"
   },
   "affected": {
@@ -31,7 +30,16 @@
   "projects": {
     "backend": {
       "tags": [],
-      "implicitDependencies": ["nodelambda", "lambdas"]
+      "implicitDependencies": [
+        "nodelambda",
+        "lambdas",
+        "utils",
+        "interfaces",
+        "backendtypes"
+      ]
+    },
+    "backend-test-sandbox": {
+      "tags": []
     },
     "backend-test-sandbox": {
       "tags": []
@@ -75,9 +83,6 @@
       "tags": []
     },
     "interfaces": {
-      "tags": []
-    },
-    "kafka-lite": {
       "tags": []
     },
     "lambdas": {

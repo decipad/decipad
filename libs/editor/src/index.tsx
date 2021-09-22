@@ -28,10 +28,19 @@ import { useUploadDataPlugin } from './plugins/UploadData/useUploadDataPlugin';
 
 export interface EditorProps {
   padId: string;
+  readOnly: boolean;
+  authSecret?: string;
   autoFocus: boolean;
 }
 
-const SlateEditor = ({ padId, autoFocus }: EditorProps) => {
+// TODO how to figure out when we have read only permissions on the pad
+
+const SlateEditor = ({
+  padId,
+  authSecret,
+  autoFocus,
+  readOnly,
+}: EditorProps) => {
   const [editorId] = useState(nanoid);
   const editor1 = useStoreEditorRef(editorId);
 
@@ -79,7 +88,7 @@ const SlateEditor = ({ padId, autoFocus }: EditorProps) => {
               plugins={editorPlugins}
               options={options}
               components={components}
-              editableProps={{ autoFocus }}
+              editableProps={{ autoFocus, readOnly }}
             >
               <Tooltip />
               <SlashCommandsSelect {...getSlashCommandsProps()} />

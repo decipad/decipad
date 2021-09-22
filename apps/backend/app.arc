@@ -17,6 +17,7 @@ get /api/auth/providers
 get /api/auth/error
 get /api/auth/token
 get /api/auth/verify-request
+get /api/doc/:id/:secret
 get /api/syncdoc/:id
 get /api/invites/:inviteid/accept
 get /api/userkeyvalidations/:userkeyvalidationid/validate
@@ -75,6 +76,7 @@ permissions
   given_by_user_id String
   type String
   role_id String
+  secret String
   parent_resource_uri String
   parent_permission_id String
   can_comment Boolean
@@ -204,8 +206,22 @@ permissions
 
 permissions
   resource_uri *String
+  type **String
+  name byResourceAndType
+
+permissions
+  resource_uri *String
   user_id **String
   name byResourceAndUser
+
+permissions
+  resource_uri *String
+  secret **String
+  name byResourceAndSecret
+
+permissions
+  secret *String
+  name bySecret
 
 permissions
   user_id *String
@@ -277,12 +293,6 @@ fileattachments
 externaldatasourcekeys
   resource_uri *String
   name byResource
-
-externaldatasourcekeys
-  resource_uri *String
-  user_id **String
-  name byResourceAndUser
-
 
 @queues
 sendemail
