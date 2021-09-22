@@ -7,6 +7,7 @@ import {
   Utf8Vector,
   Float64,
   FloatVector,
+  Bool,
   BoolVector,
   DateMillisecond,
   DateMillisecondVector,
@@ -78,6 +79,8 @@ function toTable(columnNames: string[], data: AcceptableType[][]): Table {
     builder.append(rec);
   }
   builder.finish();
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  // @ts-ignore
   return Table.new(
     columnNames.map((_columnName, columnIndex) => column(data, columnIndex)),
     columnNames
