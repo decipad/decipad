@@ -111,3 +111,5 @@ export const Editor = (props: EditorProps): ReturnType<FC> => {
     </DndProvider>
   );
 };
+
+export * from './NoDocSyncEditor.component';

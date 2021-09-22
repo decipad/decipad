@@ -1,18 +1,21 @@
 import { useEffect, useState } from 'react';
 import { Editor } from 'slate';
-import { withDocSync, DocSync } from '@decipad/docsync';
+import { withDocSync, DocSyncEditor } from '@decipad/docsync';
 
 interface IUseDocSync {
   padId: string;
   editor: Editor | undefined;
 }
 
-export const useDocSync = ({ padId, editor }: IUseDocSync): DocSync | null => {
-  const [docSync, setDocSync] = useState<DocSync | undefined>(undefined);
+export const useDocSync = ({
+  padId,
+  editor,
+}: IUseDocSync): DocSyncEditor | undefined => {
+  const [docSync, setDocSync] = useState<DocSyncEditor | undefined>(undefined);
 
   useEffect(() => {
     if (padId && editor) {
-      const ds = withDocSync(padId, editor);
+      const ds = withDocSync(editor, padId);
       setDocSync(ds);
       return () => ds.destroy();
     }

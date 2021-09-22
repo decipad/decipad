@@ -1,4 +1,10 @@
 {
-  "presets": ["@nrwl/web/babel"],
+  "presets": [
+    "@nrwl/web/babel",
+    [
+      "@babel/preset-react",
+      { "runtime": "automatic", "importSource": "@emotion/react" }
+    ]
+  ],
   "plugins": [["@babel/plugin-proposal-private-methods", { "loose": true }]]
 }

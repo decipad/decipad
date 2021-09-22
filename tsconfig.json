@@ -80,7 +80,8 @@
       "@decipad/backend-test-sandbox": [
         "libs/backend-test-sandbox/src/index.ts"
       ],
-      "@decipad/dynamodb-lock": ["libs/dynamodb-lock/src/index.ts"]
+      "@decipad/dynamodb-lock": ["libs/dynamodb-lock/src/index.ts"],
+      "@decipad/sync-protocol": ["libs/sync-protocol/src/index.ts"]
     }
   },
   "files": [],

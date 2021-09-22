@@ -5,12 +5,11 @@ module.exports = {
   displayName: 'docsync',
 
   testEnvironment: 'jsdom',
-  setupFiles: [...setupFiles, './jest.setup.js'],
+  setupFiles: [...setupFiles, './jest.setup.js', 'fake-indexeddb/auto'],
 
-  maxWorkers: 1,
   bail: true,
 
-  collectCoverageFrom: ['src/**/*.ts'],
+  collectCoverageFrom: ['src/**/*.(ts|tsx)'],
   coverageThreshold: {
     global: {
       statements: 96,

@@ -128,16 +128,11 @@ const resolvers = {
       previousPad.name = `Copy of ${previousPad.name}`;
 
       const workspaceResource = `/workspaces/${previousPad.workspace_id}`;
-<<<<<<< HEAD
-      const user = await check(workspaceResource, context, 'WRITE');
-
-=======
       const user = await isAuthenticatedAndAuthorized(
         workspaceResource,
         context,
         'WRITE'
       );
->>>>>>> main
       const clonedPad = await createPad2(
         previousPad.workspace_id,
         previousPad,
