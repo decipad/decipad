@@ -13,6 +13,7 @@ import {
   createReactPlugin,
   createResetNodePlugin,
   createSoftBreakPlugin,
+  createTablePlugin,
   createTrailingBlockPlugin,
   ELEMENT_PARAGRAPH,
 } from '@udecode/plate';
@@ -20,6 +21,7 @@ import { nanoid } from 'nanoid';
 import { createAutoPairsPlugin } from '../plugins/AutoPairs/createAutoPairsPlugin';
 import { createBubblePlugin } from '../plugins/Bubbles/createBubblePlugin';
 import { createForcedLayoutPlugin } from '../plugins/ForcedLayout/createForcedLayoutPlugin';
+import { createInteractiveTablePlugin } from '../plugins/InteractiveTable/createInteractiveTablePlugin';
 import { createMarksPlugins } from '../plugins/Marks/createMarksPlugins';
 import { autoFormatOptions } from './autoFormatOptions';
 import { exitBreakOptions } from './exitBreakOptions';
@@ -36,6 +38,8 @@ export const plugins = [
   createCodeBlockPlugin(),
 
   createListPlugin(),
+  createTablePlugin(),
+  createInteractiveTablePlugin(),
 
   ...createMarksPlugins(),
 

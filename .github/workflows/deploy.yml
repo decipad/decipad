@@ -11,6 +11,10 @@ jobs:
   deploy:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-${{ github.head_ref }}
+      cancel-in-progress: true
+
     steps:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v1
@@ -36,7 +40,7 @@ jobs:
             npm-and-cypress-
 
       - name: Install
-        run: npm ci
+        run: yarn install
 
       - name: Cache NX things
         id: node-modules-nx-cache
@@ -75,8 +79,8 @@ jobs:
           arc env staging DECI_S3_ATTACHMENTS_BUCKET '${{secrets.DECI_S3_ATTACHMENTS_BUCKET}}'
           arc env staging NODE_OPTIONS --enable-source-maps
           cd ../..
-          npm run deploy
           scripts/push-sam.sh
+          yarn deploy
 
   notify:
     name: Discord Notification

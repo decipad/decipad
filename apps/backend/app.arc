@@ -17,6 +17,7 @@ get /api/auth/providers
 get /api/auth/error
 get /api/auth/token
 get /api/auth/verify-request
+get /api/doc/:id/:secret
 get /api/syncdoc/:id
 put /api/syncdoc/:id
 put /api/syncdoc/:id/changes
@@ -77,6 +78,7 @@ permissions
   given_by_user_id String
   type String
   role_id String
+  secret String
   parent_resource_uri String
   parent_permission_id String
   can_comment Boolean
@@ -177,6 +179,10 @@ externaldatasourcekeys
   expiresAt TTL
   encrypt true
 
+docsync
+  id *String
+  _version Number
+
 @indexes
 users
   secret *String
@@ -204,6 +210,15 @@ permissions
   resource_uri *String
   user_id **String
   name byResourceAndUser
+
+permissions
+  resource_uri *String
+  secret **String
+  name byResourceAndSecret
+
+permissions
+  secret *String
+  name bySecret
 
 permissions
   user_id *String
@@ -276,12 +291,6 @@ externaldatasourcekeys
   resource_uri *String
   name byResource
 
-externaldatasourcekeys
-  resource_uri *String
-  user_id **String
-  name byResourceAndUser
-
-
 @queues
 sendemail
 notify-subscriptions
@@ -291,6 +300,7 @@ pads-changes
 tags-changes
 usertaggedresources-changes
 fileattachments-changes
+docsync-changes
 
 
 @plugins

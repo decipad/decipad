@@ -1,4 +1,3 @@
-import { ELEMENT_IMPORT_DATA } from '@decipad/ui';
 import { css } from '@emotion/react';
 import Tippy, { TippyProps } from '@tippyjs/react';
 import {
@@ -9,11 +8,13 @@ import {
   ELEMENT_H3,
   ELEMENT_IMAGE,
   ELEMENT_PARAGRAPH,
+  ELEMENT_TABLE,
   ELEMENT_UL,
   PlatePluginComponent,
   withDraggables,
 } from '@udecode/plate';
 import { GrDrag } from 'react-icons/gr';
+import { ELEMENT_IMPORT_DATA } from './elementTypes';
 
 const GrabberTooltipContent = () => (
   <div style={{ fontSize: 12, textAlign: 'center' }}>
@@ -62,6 +63,7 @@ export const withStyledDraggables = (
         ELEMENT_UL,
         ELEMENT_CODE_BLOCK,
         ELEMENT_IMPORT_DATA,
+        ELEMENT_TABLE,
       ],
       onRenderDragHandle: ({ className, styles }) => {
         return (
@@ -86,6 +88,14 @@ export const withStyledDraggables = (
       styles: {
         gutterLeft: {
           padding: '14px 8px 0 0',
+        },
+      },
+    },
+    {
+      key: ELEMENT_TABLE,
+      styles: {
+        gutterLeft: {
+          padding: '16px 8px 0 0',
         },
       },
     },
