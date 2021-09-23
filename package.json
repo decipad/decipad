@@ -85,7 +85,7 @@
     "@tensorflow/tfjs-core": "^3.6.0",
     "@tippyjs/react": "^4.2.5",
     "@types/proper-lockfile": "^4.1.2",
-    "@udecode/plate": "^3.2.0",
+    "@udecode/plate": "^4.1.0",
     "@udecode/plate-test-utils": "^1.0.0",
     "apollo-server-lambda": "^2.25.2",
     "automerge": "^0.14.2",
