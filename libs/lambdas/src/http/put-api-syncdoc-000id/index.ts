@@ -36,16 +36,13 @@ export const handler = handle(async (event: APIGatewayProxyEvent) => {
   const docSync = await data.docsync.withLock(
     id,
     async (rec: DocSyncRecord = { id, _version: 0 }) => {
-      console.log('REC 1:', rec);
       if (tempFile) {
         await removeTempPadContent(tempFile);
       }
       [changes, tempFile] = await mergeAndSave(id, rec._version, body);
-      console.log('REC 2:', rec);
       return rec;
     }
   );
-  console.log('REC 3:', docSync);
   if (tempFile) {
     await commitPadContent(tempFile, id, docSync._version);
   }
