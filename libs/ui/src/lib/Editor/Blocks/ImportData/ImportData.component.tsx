@@ -37,8 +37,6 @@ const errorStyles = css({
   fontWeight: 'bold',
 });
 
-export const ELEMENT_IMPORT_DATA = 'import-data';
-
 const providers = ['internal', 'googlesheets', 'other'];
 
 function padIdFromPadIdURiComponent(
@@ -170,7 +168,7 @@ export const ImportDataElement: PlatePluginComponent = (props) => {
           )}
         </div>
       )}
-      {(!externalDataSourceId || !!error || !!firstResultError) && (
+      {(!externalDataSourceId || error || firstResultError) && (
         <div>
           <Button
             disabled={!needsCreateOrUpdateExternalData}

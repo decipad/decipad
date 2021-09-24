@@ -34,7 +34,14 @@ export default (handler: Handler) => {
           headers,
         };
       } catch (_err) {
+        console.error('Error caught while processing request', req);
+        console.error((_err as Error).message);
+        console.error((_err as Error).stack);
         const err = boomify(_err as Error).output;
+        console.log(_err);
+        if (err.statusCode === 500) {
+          throw err; // throw error for wrapper to log and handle
+        }
         return {
           statusCode: err.statusCode,
           headers: getErrorHeaders(err.headers),
