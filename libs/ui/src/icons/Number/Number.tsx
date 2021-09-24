@@ -1,5 +1,6 @@
 export const Number = (): ReturnType<React.FC> => (
   <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <title>Number</title>
     <path
       d="M2.8 6h10.4M2.8 10h10.4"
       stroke="#777E89"

@@ -65,12 +65,12 @@ export const MenuButton: React.FC<ButtonProps> = ({
   return (
     <li css={itemStyles}>
       <button css={buttonStyles} onClick={() => onClick(menuItem)}>
-        <span css={iconStyles}>
+        <span role="presentation" css={iconStyles}>
           <Icon />
         </span>
         {text}
         {children && (
-          <span css={arrowStyles}>
+          <span role="presentation" css={arrowStyles}>
             <Icons.TinyArrow />
           </span>
         )}
