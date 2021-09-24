@@ -35,7 +35,7 @@ interface TakesChildren {
   children?: ReactNode;
 }
 
-export const FloatingMenu = ({ children }: TakesChildren) => {
+export const FloatingMenu: React.FC<TakesChildren> = ({ children }) => {
   // Focus the first button
   const wrapperRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
@@ -52,7 +52,7 @@ export const FloatingMenu = ({ children }: TakesChildren) => {
   );
 };
 
-export const DroopyMenu = ({ children }: TakesChildren) => {
+export const DroopyMenu: React.FC<TakesChildren> = ({ children }) => {
   return (
     <nav css={menuStyles} style={{ width: 32 }}>
       <ul>{children}</ul>
