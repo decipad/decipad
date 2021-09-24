@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
-import { Icons } from '@decipad/ui';
-
 import { useCallback, useState } from 'react';
+import * as Icons from '../../icons';
+
 import { p14Regular, setCssVar, cssVar } from '../../primitives';
 import { DroopyMenu, FloatingMenu } from './wrappers';
 
