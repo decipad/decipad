@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import * as Icons from '../../icons';
 
 import { p14Regular, setCssVar, cssVar } from '../../primitives';
+import { noop } from '../../utils';
 import { DroopyMenu, FloatingMenu } from './wrappers';
 
 const itemStyles = css(p14Regular, {
@@ -81,11 +82,11 @@ export const MenuButton: React.FC<ButtonProps> = ({
 };
 
 interface TableColumnMenuProps {
-  onSelect: (item: MenuItem) => void;
+  onSelect?: (item: MenuItem) => void;
 }
 
 export const TableColumnActions: React.FC<TableColumnMenuProps> = ({
-  onSelect,
+  onSelect = noop,
 }) => {
   const [currentlyOpen, setCurrentlyOpen] = useState<MenuItem | null>();
 
