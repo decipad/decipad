@@ -75,9 +75,7 @@ async function mergeAndSave(
 
   let tempHandle: string | undefined;
   if (changes.length > 0 || needsCreate) {
-    console.log('will put temp pad content');
     tempHandle = await putPadTempContent(id, doc);
-    console.log('temp handle is', tempHandle);
   }
 
   return [changes, tempHandle];
