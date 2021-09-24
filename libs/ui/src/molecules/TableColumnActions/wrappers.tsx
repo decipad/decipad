@@ -7,11 +7,10 @@ const menuPadding = 6;
 
 const menuCardStyles = {
   ...card.styles,
-  border: `1px solid ${subtleBorder}`,
-  boxShadow: `0px 1px 2px ${transparency(
-    subtleShadow,
-    0.02
-  )}, 0px 2px 12px ${transparency(subtleShadow, 0.08)}`,
+  border: `1px solid ${subtleBorder.rgb}`,
+  boxShadow: `0px 1px 2px ${
+    transparency(subtleShadow, 0.02).rgba
+  }, 0px 2px 12px ${transparency(subtleShadow, 0.08).rgba}`,
   padding: menuPadding,
   display: 'grid',
   backgroundColor: 'white',
