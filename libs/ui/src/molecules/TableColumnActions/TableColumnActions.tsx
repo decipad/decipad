@@ -2,7 +2,7 @@ import { css } from '@emotion/react';
 import { Icons } from '@decipad/ui';
 
 import { useCallback, useState } from 'react';
-import { p14Regular } from '../../primitives';
+import { p14Regular, setCssVar, cssVar } from '../../primitives';
 import { DroopyMenu, FloatingMenu } from './wrappers';
 
 const itemStyles = css(p14Regular, {
@@ -30,10 +30,13 @@ const arrowStyles = css({
   width: 8,
   height: 8,
   marginLeft: 'auto',
+  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 });
 
 const buttonStyles = css(p14Regular, {
   ...interactibleContentStyles,
+  color: '#4D5664',
+  ...setCssVar('currentTextColor', '#4D5664'),
   height: 30,
   ':hover, :focus': {
     backgroundColor: '#F5F7FA',
