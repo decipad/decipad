@@ -1,4 +1,4 @@
-import { useRef, useEffect, ReactNode } from 'react';
+import { useRef, useEffect } from 'react';
 import { css } from '@emotion/react';
 import { card } from '../../styles';
 
@@ -19,25 +19,20 @@ const menuStyles = css({
   borderTopLeftRadius: 0,
   borderTopRightRadius: 0,
   borderTop: '0 none',
-  minWidth: 195,
+  width: 195,
 });
 
 const floatingMenuStyles = css({
   ...menuCardStyles,
   width: 180,
   position: 'absolute',
-  zIndex: 1,
   left: '100%',
   top: -menuPadding,
 });
 
-interface TakesChildren {
-  children?: ReactNode;
-}
-
-export const FloatingMenu: React.FC<TakesChildren> = ({ children }) => {
+export const FloatingMenu: React.FC = ({ children }) => {
   // Focus the first button
-  const wrapperRef = useRef<HTMLElement | null>(null);
+  const wrapperRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const firstFocusable = wrapperRef.current?.querySelector(
       'button'
@@ -52,9 +47,9 @@ export const FloatingMenu: React.FC<TakesChildren> = ({ children }) => {
   );
 };
 
-export const DroopyMenu: React.FC<TakesChildren> = ({ children }) => {
+export const DroopyMenu: React.FC = ({ children }) => {
   return (
-    <nav css={menuStyles} style={{ width: 32 }}>
+    <nav css={menuStyles}>
       <ul>{children}</ul>
     </nav>
   );
