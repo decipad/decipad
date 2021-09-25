@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { ELEMENT_H1, ELEMENT_PARAGRAPH } from '@udecode/plate';
 import { Editor, createEditor } from 'slate';
 import waitForExpect from 'wait-for-expect';
-import { render, fireEvent, screen } from '@testing-library/react';
+import { render } from '@testing-library/react';
+import { getDefined } from '@decipad/utils';
 import { withDocSync } from '.';
 
 interface TestComponentProps {
@@ -29,22 +30,58 @@ const TestComponent = ({ editor, onChange, onLoaded }: TestComponentProps) => {
 };
 
 describe('pad editor', () => {
+  let editor: Editor | undefined;
+  let onLoadedImpl: (source: string) => void | undefined;
+  const onLoaded = (source: string) => {
+    if (onLoadedImpl) {
+      onLoadedImpl(source);
+    }
+  };
+
+  let onChangeImpl: () => void | undefined;
+  const onChange = () => {
+    if (onChangeImpl) {
+      onChangeImpl();
+    }
+  };
+
+  beforeAll(() => {
+    console.log(typeof global.indexedDB);
+    editor = createEditor();
+  });
+
   test('loads', async () => {
     let loaded = false;
-    const editor = createEditor();
-    const onLoaded = (source: string) => {
+
+    onLoadedImpl = (source: string) => {
       expect(source).toBe('database');
       loaded = true;
     };
-    render(<TestComponent editor={editor} onLoaded={onLoaded} />);
+    render(
+      <TestComponent
+        editor={getDefined(editor)}
+        onLoaded={onLoaded}
+        onChange={onChange}
+      />
+    );
+    await waitForExpect(() => {
+      expect(loaded).toBe(true);
+    });
+  });
 
-    editor.apply({
+  test('allows some changes', async () => {
+    let changed = false;
+    onChangeImpl = () => {
+      changed = true;
+    };
+    const e = getDefined(editor);
+    e.apply({
       type: 'insert_node',
       path: [0],
       node: { children: [{ text: '' }] },
     });
 
-    editor.apply({
+    e.apply({
       type: 'insert_text',
       path: [0, 0],
       offset: 0,
@@ -52,13 +89,13 @@ describe('pad editor', () => {
     });
 
     await waitForExpect(() => {
-      expect(loaded).toBe(true);
+      expect(changed).toBe(true);
     });
   });
 
   test('loads document as was saved', async () => {
-    const editor = createEditor();
-    const syncEditor = withDocSync(editor, 'docid');
+    const editor2 = createEditor();
+    const syncEditor = withDocSync(editor2, 'docid');
 
     expect(syncEditor.children).toMatchObject([
       {

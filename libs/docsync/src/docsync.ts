@@ -11,6 +11,7 @@ import {
 } from 'slate-yjs';
 import { WebsocketProvider } from 'y-websocket';
 import { IndexeddbPersistence } from 'y-indexeddb';
+import { useMemo } from 'react';
 
 interface StatusEvent {
   status: 'connected' | 'disconnected';
@@ -33,6 +34,7 @@ export type DocSyncEditor = Editor &
 
 function docSyncEditor(
   editor: Editor & YjsEditor & CursorEditor,
+  doc: YDoc,
   store: IndexeddbPersistence,
   ws: WebsocketProvider
 ): DocSyncEditor {
@@ -58,25 +60,30 @@ function docSyncEditor(
     onDisconnected: (cb: OnLoadedCallback) => {
       events.on('disconnected', cb);
     },
-    destroy: () => {
-      ws.destroy();
-      store.destroy();
-    },
+    destroy: () => doc.destroy(),
   });
 }
 
 export function withDocSync(editor: Editor, docId: string): DocSyncEditor {
-  const doc = new YDoc();
+  const doc = useMemo(() => new YDoc(), [docId]);
+  const store = useMemo(
+    () => new IndexeddbPersistence(docId, doc),
+    [docId, doc]
+  );
   const wsAddress =
     process.env.NEXT_PUBLIC_DECI_WS_URL || 'ws://localhost:3333/ws';
   const room = docId;
-  const ws = new WebsocketProvider(wsAddress, room, doc, {
-    connect: false,
-  });
-  const store = new IndexeddbPersistence(docId, doc);
+
+  const ws = useMemo(
+    () =>
+      new WebsocketProvider(wsAddress, room, doc, {
+        connect: false,
+      }),
+    [room, doc]
+  );
   const shared = doc.getArray<SyncElement>('content');
   const syncEditor = withCursor(withYjs(editor, shared), ws.awareness);
   useCursors(syncEditor);
 
-  return docSyncEditor(syncEditor, store, ws);
+  return docSyncEditor(syncEditor, doc, store, ws);
 }

@@ -1,21 +1,24 @@
-const { setupFiles = [], ...baseConfig } = require('../../jest-base.config');
+const {
+  setupFilesAfterEnv = [],
+  ...baseConfig
+} = require('../../jest-base.config');
 
 module.exports = {
   ...baseConfig,
-  displayName: 'docsync',
+  displayName: 'docsync:browser',
 
-  testEnvironment: 'jsdom',
-  setupFiles: [...setupFiles, './jest.setup.js', 'fake-indexeddb/auto'],
+  testMatch: ['**/*.browser-{test,spec}.{js,jsx,ts,tsx}'],
 
-  bail: true,
-
-  collectCoverageFrom: ['src/**/*.(ts|tsx)'],
-  coverageThreshold: {
-    global: {
-      statements: 96,
-      branches: 73,
-      functions: 98,
-      lines: 97,
+  preset: 'jest-playwright-jsdom',
+  setupFilesAfterEnv: [
+    ...setupFilesAfterEnv,
+    require.resolve('./jest.setup.js'),
+  ],
+  // defaults, here for ease of tweaking
+  testEnvironmentOptions: {
+    'jest-playwright': {
+      launchOptions: { headless: true },
+      browsers: ['chromium'],
     },
   },
 };
