@@ -24,7 +24,6 @@ export async function duplicate(
     throw Boom.notFound('no doc sync');
   }
   const { path } = docSync;
-  console.log('source path:', path);
   const [client, Bucket] = clientAndBucket();
   const CopySource = `/${Bucket}/${encode ? encodeURIComponent(path) : path}`;
   const newKey = encodeId(newId, nanoid());
