@@ -1,7 +1,12 @@
 import { useRef, useEffect } from 'react';
 import { css } from '@emotion/react';
 import { card } from '../../styles';
-import { subtleBorder, subtleShadow, transparency } from '../../primitives';
+import {
+  subtleBorder,
+  subtleShadow,
+  transparency,
+  white,
+} from '../../primitives';
 
 const menuPadding = 6;
 
@@ -13,7 +18,7 @@ const menuCardStyles = {
   }, 0px 2px 12px ${transparency(subtleShadow, 0.08).rgba}`,
   padding: menuPadding,
   display: 'grid',
-  backgroundColor: 'white',
+  backgroundColor: white.rgb,
 };
 
 const menuStyles = css({
