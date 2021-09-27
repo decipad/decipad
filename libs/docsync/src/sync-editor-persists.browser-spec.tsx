@@ -6,6 +6,9 @@ import { render } from '@testing-library/react';
 import { getDefined } from '@decipad/utils';
 import { withDocSync } from '.';
 
+// USE browserType.launchPersistentContext(userDataDir[, options])
+// SEE https://playwright.dev/docs/api/class-browsertype#browser-type-launch-persistent-context
+
 interface TestComponentProps {
   editor: Editor;
   onLoaded?: (source: string) => void;
@@ -29,7 +32,7 @@ const TestComponent = ({ editor, onChange, onLoaded }: TestComponentProps) => {
   return <pre>{JSON.stringify({ loaded })}</pre>;
 };
 
-describe('pad editor', () => {
+describe('pad editor persistence', () => {
   let editor: Editor | undefined;
   let onLoadedImpl: (source: string) => void | undefined;
   const onLoaded = (source: string) => {
@@ -44,10 +47,12 @@ describe('pad editor', () => {
       onChangeImpl();
     }
   };
-
   beforeAll(() => {
-    console.log(typeof global.indexedDB);
     editor = createEditor();
+  });
+
+  test('indexeddb', () => {
+    expect('indexedDB' in window).toBe(true);
   });
 
   test('loads', async () => {
