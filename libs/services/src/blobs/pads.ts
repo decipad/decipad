@@ -1,9 +1,11 @@
 /* eslint-disable no-console */
 import { nanoid } from 'nanoid';
+import Boom from '@hapi/boom';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import S3 from 'aws-sdk/clients/s3';
 import { ID } from '@decipad/backendtypes';
 import { s3 as s3Config } from '@decipad/config';
+import tables from '@decipad/services/tables';
 
 interface ErrorWithStatusCode extends Error {
   statusCode?: number;
@@ -16,21 +18,25 @@ export async function duplicate(
   newId: ID,
   encode = true
 ): Promise<void> {
+  const data = await tables();
+  const docSync = await data.docsync.get({ id: oldId });
+  if (!docSync || !docSync.path) {
+    throw Boom.notFound('no doc sync');
+  }
+  const { path } = docSync;
+  console.log('source path:', path);
   const [client, Bucket] = clientAndBucket();
-  const CopySource = `/${Bucket}/${
-    encode
-      ? encodeURIComponent(encodeId(oldId, oldVersion))
-      : encodeId(oldId, oldVersion)
-  }`;
-  const newVersion = 1;
+  const CopySource = `/${Bucket}/${encode ? encodeURIComponent(path) : path}`;
+  const newKey = encodeId(newId, nanoid());
   const options = {
     Bucket,
-    Key: encodeId(newId, newVersion),
+    Key: newKey,
     CopySource,
   };
 
   try {
     await client.copyObject(options).promise();
+    await data.docsync.put({ id: newId, _version: 1, path: newKey });
   } catch (err) {
     if ((err as ErrorWithStatusCode).code === 'NoSuchKey' && encode) {
       await duplicate(oldId, oldVersion, newId, false);
