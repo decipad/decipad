@@ -12,7 +12,7 @@ export const Number = (): ReturnType<React.FC> => (
     />
     <path
       d="M10 2.8v10.4M6 2.8v10.4"
-      stroke={cssVar('currentTextColor')}
+      stroke={cssVar('normalTextColor')}
       stroke-width="1.3"
       stroke-linecap="round"
       stroke-linejoin="round"
