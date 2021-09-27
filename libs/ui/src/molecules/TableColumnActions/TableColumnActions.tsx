@@ -2,7 +2,13 @@ import { css } from '@emotion/react';
 import { useCallback, useState } from 'react';
 import * as Icons from '../../icons';
 
-import { p14Regular, setCssVar, cssVar, grey400 } from '../../primitives';
+import {
+  p14Regular,
+  setCssVar,
+  cssVar,
+  grey400,
+  grey100,
+} from '../../primitives';
 import { noop } from '../../utils';
 import { DroopyMenu, FloatingMenu } from './wrappers';
 
@@ -31,6 +37,7 @@ const arrowStyles = css({
   width: 8,
   height: 8,
   marginLeft: 'auto',
+  marginRight: 2,
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 });
 
@@ -40,7 +47,7 @@ const buttonStyles = css(p14Regular, {
   ...setCssVar('currentTextColor', grey400.rgb),
   height: 30,
   ':hover, :focus': {
-    backgroundColor: '#F5F7FA',
+    backgroundColor: grey100.rgb,
   },
 });
 
