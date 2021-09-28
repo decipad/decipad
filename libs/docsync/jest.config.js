@@ -1,5 +1,6 @@
 const {
   setupFilesAfterEnv = [],
+  transform = {},
   ...baseConfig
 } = require('../../jest-base.config');
 
@@ -7,18 +8,17 @@ module.exports = {
   ...baseConfig,
   displayName: 'docsync:browser',
 
-  testMatch: ['**/*.browser-{test,spec}.{js,jsx,ts,tsx}'],
+  transform: {
+    ...transform,
+    '^.+\\.(gif|jpg|png)$': require.resolve(
+      '../testutils/src/filename-transform.js'
+    ),
+  },
 
-  preset: 'jest-playwright-jsdom',
+  testEnvironment: 'jsdom',
   setupFilesAfterEnv: [
     ...setupFilesAfterEnv,
+    'fake-indexeddb/auto',
     require.resolve('./jest.setup.js'),
   ],
-  // defaults, here for ease of tweaking
-  testEnvironmentOptions: {
-    'jest-playwright': {
-      launchOptions: { headless: true },
-      browsers: ['chromium'],
-    },
-  },
 };

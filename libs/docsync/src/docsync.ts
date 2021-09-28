@@ -72,14 +72,13 @@ export function withDocSync(editor: Editor, docId: string): DocSyncEditor {
   );
   const wsAddress =
     process.env.NEXT_PUBLIC_DECI_WS_URL || 'ws://localhost:3333/ws';
-  const room = docId;
 
   const ws = useMemo(
     () =>
-      new WebsocketProvider(wsAddress, room, doc, {
+      new WebsocketProvider(wsAddress, docId, doc, {
         connect: false,
       }),
-    [room, doc]
+    [docId, doc]
   );
   const shared = doc.getArray<SyncElement>('content');
   const syncEditor = withCursor(withYjs(editor, shared), ws.awareness);
