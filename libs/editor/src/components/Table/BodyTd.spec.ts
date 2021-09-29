@@ -2,7 +2,7 @@ import { createEditor } from 'slate';
 import { InteractiveTable } from '../../plugins/InteractiveTable/table';
 import {
   createTableWithTypeAndData,
-  stringifyTable,
+  simplifyTable,
 } from '../../test-utils/table';
 import { validateNumber } from './BodyTd';
 
@@ -18,12 +18,13 @@ describe('validateNumber', () => {
 
     validateNumber(editor, [0, 2, 0, 0]);
 
-    expect(stringifyTable(editor.children[0] as InteractiveTable))
+    expect(simplifyTable(editor.children[0] as InteractiveTable))
       .toMatchInlineSnapshot(`
-        "'Col 1'
-        --
-        ''
-        '123'"
-      `);
+      Array [
+        "Col 1",
+        "",
+        "123",
+      ]
+    `);
   });
 });

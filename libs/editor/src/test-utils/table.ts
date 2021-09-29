@@ -90,22 +90,14 @@ export const createTableWithTypeAndData = (
   ],
 });
 
-export const stringifyTable = (table: InteractiveTable) => {
-  const tdsToString = (tds: (Th | Td)[]) =>
-    tds
-      .map((td) => {
-        let text = `'${td.children[0].text}'`;
-
-        if (td.type === 'th') {
-          text += '\n--';
-        }
-
-        return text;
-      })
-      .join(' | ');
+export const simplifyTable = ({
+  children: [_, thead, tbody],
+}: InteractiveTable) => {
+  const tdsToStrings = (tds: (Th | Td)[]) =>
+    tds.map((td) => td.children[0].text).join(' | ');
 
   return [
-    tdsToString(table.children[1].children[0].children),
-    ...table.children[2].children.map((tr) => tdsToString(tr.children)),
-  ].join('\n');
+    tdsToStrings(thead.children[0].children),
+    ...tbody.children.map((tr) => tdsToStrings(tr.children)),
+  ];
 };
