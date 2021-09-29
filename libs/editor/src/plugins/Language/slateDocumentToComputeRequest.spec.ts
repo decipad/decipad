@@ -1,4 +1,9 @@
-import { ParsedBlock, prettyPrintAST } from '@decipad/language';
+import {
+  buildType,
+  ParsedBlock,
+  prettyPrintAST,
+  serializeType,
+} from '@decipad/language';
 import {
   ELEMENT_TABLE,
   ELEMENT_TD,
@@ -36,6 +41,7 @@ const testTableChildren: InteractiveTable['children'] = [
           {
             type: ELEMENT_TH,
             children: [{ text: 'Col2' }],
+            attributes: { cellType: serializeType(buildType.number()) },
           },
         ],
       },
@@ -53,7 +59,7 @@ const testTableChildren: InteractiveTable['children'] = [
           },
           {
             type: ELEMENT_TD,
-            children: [{ text: 'World' }],
+            children: [{ text: '123' }],
           },
         ],
       },
@@ -62,11 +68,11 @@ const testTableChildren: InteractiveTable['children'] = [
         children: [
           {
             type: ELEMENT_TD,
-            children: [{ text: 'Row 2' }],
+            children: [{ text: 'World' }],
           },
           {
             type: ELEMENT_TD,
-            children: [{ text: 'Row 2 Col 2' }],
+            children: [{ text: '456' }],
           },
         ],
       },
@@ -91,7 +97,7 @@ it('can find tables in the document', () => {
         (assign
           (def TheTitle)
           (table
-            Col1 (column \\"Hello\\" \\"Row 2\\")
-            Col2 (column \\"World\\" \\"Row 2 Col 2\\"))))"
+            Col1 (column \\"Hello\\" \\"World\\")
+            Col2 (column 123 456))))"
     `);
 });

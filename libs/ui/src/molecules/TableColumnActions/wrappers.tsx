@@ -26,7 +26,7 @@ const menuStyles = css({
   borderTopLeftRadius: 0,
   borderTopRightRadius: 0,
   borderTop: '0 none',
-  width: 195,
+  minWidth: 195,
 });
 
 const floatingMenuStyles = css({

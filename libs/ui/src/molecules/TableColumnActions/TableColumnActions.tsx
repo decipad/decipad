@@ -1,3 +1,4 @@
+import { buildType, SerializedType, serializeType } from '@decipad/language';
 import { css } from '@emotion/react';
 import { useCallback, useState } from 'react';
 import * as Icons from '../../icons';
@@ -89,17 +90,26 @@ export const MenuButton: React.FC<ButtonProps> = ({
 };
 
 interface TableColumnMenuProps {
-  onSelect?: (item: MenuItem) => void;
+  onChangeColumnType?: (type: SerializedType) => void;
 }
 
 export const TableColumnActions: React.FC<TableColumnMenuProps> = ({
-  onSelect = noop,
+  onChangeColumnType = noop,
 }) => {
   const [currentlyOpen, setCurrentlyOpen] = useState<MenuItem | null>();
 
   const handleSubmenuClick = useCallback((item: MenuItem) => {
     setCurrentlyOpen((isOpen) => (isOpen ? null : item));
   }, []);
+
+  const handleMenuClick = useCallback(
+    (item: MenuItem) => {
+      const newType =
+        item === 'change-type/number' ? buildType.number() : buildType.string();
+      onChangeColumnType(serializeType(newType));
+    },
+    [onChangeColumnType]
+  );
 
   return (
     <DroopyMenu>
@@ -114,13 +124,13 @@ export const TableColumnActions: React.FC<TableColumnMenuProps> = ({
           <MenuButton
             icon={Icons.Number}
             text="Number"
-            onClick={onSelect}
+            onClick={handleMenuClick}
             menuItem="change-type/number"
           />
           <MenuButton
             icon={Icons.Text}
             text="Text"
-            onClick={onSelect}
+            onClick={handleMenuClick}
             menuItem="change-type/text"
           />
         </FloatingMenu>

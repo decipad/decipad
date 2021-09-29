@@ -1,5 +1,10 @@
 import { Node } from 'slate';
-import { AST } from '@decipad/language';
+import {
+  AST,
+  buildType,
+  SerializedType,
+  serializeType,
+} from '@decipad/language';
 import { ELEMENT_TABLE } from '@udecode/plate';
 import { zip } from '@decipad/utils';
 import { astNode } from './common';
@@ -33,23 +38,38 @@ function getVariableName(table: InteractiveTable): string | null {
   return null;
 }
 
-function extractColumnNames(table: InteractiveTable): string[] | null {
-  const [, thead] = table.children;
-  const [columnNamesTr] = thead.children;
-  const columnNames = columnNamesTr.children.map(
-    (th) => Node.string(th) || null
-  );
-
-  if (columnNames?.every((name) => name != null)) {
-    return columnNames as string[];
-  }
-  return null;
+interface ColSpec {
+  name: string;
+  type: SerializedType;
 }
 
-function getTableNode(columnNames: string[], dataRows: BodyTr[]): AST.Table {
-  const columns: AST.Column[] = columnNames.map((_, columnIndex) => {
+function extractColumnNames(table: InteractiveTable): ColSpec[] | null {
+  const [, thead] = table.children;
+  const [columnNamesTr] = thead.children;
+
+  const cols: ColSpec[] = [];
+
+  for (const th of columnNamesTr.children) {
+    const name = Node.string(th) || null;
+    const type =
+      (th.attributes?.cellType as SerializedType | null) ??
+      serializeType(buildType.string());
+
+    if (!name) return null;
+
+    cols.push({ name, type });
+  }
+
+  return cols;
+}
+
+function getTableNode(columns: ColSpec[], dataRows: BodyTr[]): AST.Table {
+  const columnValues: AST.Column[] = columns.map(({ type }, columnIndex) => {
     const colContents: AST.Expression[] = dataRows.map((row) => {
       const cell = Node.string(row.children[columnIndex]);
+      if (type.kind === 'number') {
+        return astNode('literal', 'number' as const, Number(cell), null);
+      }
       return astNode('literal', 'string' as const, cell, null);
     });
 
@@ -57,8 +77,8 @@ function getTableNode(columnNames: string[], dataRows: BodyTr[]): AST.Table {
   });
 
   const cols: (AST.Column | AST.ColDef)[] = [];
-  for (const [colName, colValue] of zip(columnNames, columns)) {
-    cols.push(astNode('coldef', colName));
+  for (const [{ name }, colValue] of zip(columns, columnValues)) {
+    cols.push(astNode('coldef', name));
     cols.push(colValue);
   }
 
