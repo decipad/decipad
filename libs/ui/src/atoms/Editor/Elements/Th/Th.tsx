@@ -25,19 +25,22 @@ const dropdownStyles = css({
 });
 
 const openerStyles = css({
+  display: 'inline-flex',
   position: 'absolute',
   right: 0,
   top: 0,
   height: '100%',
-  width: 8.5,
-  padding: '0 15.5px',
+  width: openerWidth,
   boxSizing: 'content-box',
   userSelect: 'none',
+  justifyContent: 'center',
+  alignItems: 'center',
 });
 
 const arrowWrapperStyles = css({
   transform: 'rotate(90deg)',
-  display: 'inline-block',
+  width: 8.5,
+  display: 'block',
 });
 
 export const ThElement = ({

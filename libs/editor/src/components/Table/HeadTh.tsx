@@ -1,5 +1,4 @@
 import {
-  SPEditor,
   PlatePluginComponent,
   useEventEditorId,
   useStoreEditorState,
@@ -13,7 +12,7 @@ import { SerializedType } from '@decipad/language';
 import { isInteractiveTable } from '../../plugins/Language/extractTable';
 
 export const changeColumnType = (
-  editor: SPEditor,
+  editor: Editor,
   path: Path,
   cellType: SerializedType
 ): void => {

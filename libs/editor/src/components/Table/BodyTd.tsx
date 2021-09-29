@@ -1,6 +1,5 @@
 import { TdElement } from '@decipad/ui';
 import {
-  SPEditor,
   PlatePluginComponent,
   useEventEditorId,
   useStoreEditorState,
@@ -10,7 +9,7 @@ import { Editor, Path, Transforms } from 'slate';
 import { ReactEditor } from 'slate-react';
 import { useCallback } from 'react';
 
-export const validateNumber = (editor: SPEditor, path: Path): void => {
+export const validateNumber = (editor: Editor, path: Path): void => {
   const cellTextPath = [...path, 0];
   const currentText = Editor.string(editor, path);
 

@@ -1,5 +1,5 @@
 import { useRef, useEffect } from 'react';
-import { css } from '@emotion/react';
+import { css, SerializedStyles } from '@emotion/react';
 import { card } from '../../styles';
 import {
   subtleBorder,
@@ -37,8 +37,10 @@ const floatingMenuStyles = css({
   top: -menuPadding,
 });
 
-export const FloatingMenu: React.FC = ({ children }) => {
-  // Focus the first button
+type WithStyle = { style: SerializedStyles };
+
+const Menu: React.FC<WithStyle> = ({ style, children }) => {
+  // Focus the first button on mount
   const wrapperRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const firstFocusable = wrapperRef.current?.querySelector(
@@ -48,16 +50,16 @@ export const FloatingMenu: React.FC = ({ children }) => {
   }, []);
 
   return (
-    <nav ref={wrapperRef} css={floatingMenuStyles}>
+    <nav ref={wrapperRef} css={style}>
       <ul>{children}</ul>
     </nav>
   );
 };
 
-export const DroopyMenu: React.FC = ({ children }) => {
-  return (
-    <nav css={menuStyles}>
-      <ul>{children}</ul>
-    </nav>
-  );
-};
+export const FloatingMenu: React.FC = ({ children }) => (
+  <Menu style={floatingMenuStyles}>{children}</Menu>
+);
+
+export const DroopyMenu: React.FC = ({ children }) => (
+  <Menu style={menuStyles}>{children}</Menu>
+);
