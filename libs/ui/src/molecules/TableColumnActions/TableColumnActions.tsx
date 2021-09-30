@@ -61,6 +61,7 @@ interface ButtonProps {
   onClick: (item: MenuItem) => void;
   isOpen?: boolean;
   children?: JSX.Element;
+  'data-testid'?: string;
 }
 
 export const MenuButton: React.FC<ButtonProps> = ({
@@ -70,10 +71,15 @@ export const MenuButton: React.FC<ButtonProps> = ({
   onClick,
   isOpen,
   children,
+  'data-testid': testId,
 }) => {
   return (
     <li css={itemStyles}>
-      <button css={buttonStyles} onClick={() => onClick(menuItem)}>
+      <button
+        data-testid={testId}
+        css={buttonStyles}
+        onClick={() => onClick(menuItem)}
+      >
         <span role="presentation" css={iconStyles}>
           <Icon />
         </span>
@@ -91,12 +97,15 @@ export const MenuButton: React.FC<ButtonProps> = ({
 
 interface TableColumnMenuProps {
   onChangeColumnType?: (type: SerializedType) => void;
+  initiallyOpen?: MenuItem | null;
 }
 
 export const TableColumnActions: React.FC<TableColumnMenuProps> = ({
   onChangeColumnType = noop,
+  initiallyOpen: defaultOpen = null,
 }) => {
-  const [currentlyOpen, setCurrentlyOpen] = useState<MenuItem | null>();
+  const [currentlyOpen, setCurrentlyOpen] =
+    useState<MenuItem | null>(defaultOpen);
 
   const handleSubmenuClick = useCallback((item: MenuItem) => {
     setCurrentlyOpen((isOpen) => (isOpen ? null : item));
@@ -119,6 +128,7 @@ export const TableColumnActions: React.FC<TableColumnMenuProps> = ({
         onClick={handleSubmenuClick}
         menuItem="change-type"
         isOpen={currentlyOpen === 'change-type'}
+        data-testid="change-type-button"
       >
         <FloatingMenu>
           <MenuButton
@@ -126,6 +136,7 @@ export const TableColumnActions: React.FC<TableColumnMenuProps> = ({
             text="Number"
             onClick={handleMenuClick}
             menuItem="change-type/number"
+            data-testid="change-type-to-number"
           />
           <MenuButton
             icon={Icons.Text}

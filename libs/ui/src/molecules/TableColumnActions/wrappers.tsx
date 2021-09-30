@@ -43,10 +43,12 @@ const Menu: React.FC<WithStyle> = ({ style, children }) => {
   // Focus the first button on mount
   const wrapperRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    const firstFocusable = wrapperRef.current?.querySelector(
-      'button'
-    ) as HTMLButtonElement | null;
-    firstFocusable?.focus();
+    const firstButton: HTMLButtonElement | null =
+      wrapperRef.current?.querySelector('button') ?? null;
+
+    if (firstButton != null) {
+      firstButton.focus();
+    }
   }, []);
 
   return (
