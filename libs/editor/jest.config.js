@@ -1,4 +1,8 @@
-const { transform, ...baseConfig } = require('../../jest-base.config');
+const {
+  transform,
+  setupFilesAfterEnv = [],
+  ...baseConfig
+} = require('../../jest-base.config');
 
 module.exports = {
   ...baseConfig,
@@ -12,5 +16,10 @@ module.exports = {
   },
 
   testEnvironment: 'jsdom',
+  setupFilesAfterEnv: [
+    ...setupFilesAfterEnv,
+    require.resolve('./src/test-utils/setupTests.ts'),
+  ],
+
   snapshotSerializers: ['@emotion/jest/serializer'],
 };
