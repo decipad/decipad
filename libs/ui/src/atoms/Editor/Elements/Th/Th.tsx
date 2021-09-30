@@ -56,6 +56,14 @@ export const ThElement = ({
     setIsOpen((open) => !open);
   }, []);
 
+  const handleTypeChange = useCallback(
+    (newType) => {
+      setIsOpen(false);
+      onChangeColumnType(newType);
+    },
+    [onChangeColumnType]
+  );
+
   return (
     <th css={columnStyles} {...attributes} {...nodeProps}>
       {children}
@@ -68,12 +76,7 @@ export const ThElement = ({
 
       {isOpen && (
         <div css={dropdownStyles} contentEditable={false}>
-          <TableColumnActions
-            onChangeColumnType={(newType) => {
-              setIsOpen(false);
-              onChangeColumnType(newType);
-            }}
-          />
+          <TableColumnActions onChangeColumnType={handleTypeChange} />
         </div>
       )}
     </th>

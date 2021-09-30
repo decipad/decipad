@@ -92,7 +92,7 @@ export const createTableWithTypeAndData = (
 
 export const simplifyTable = ({
   children: [_, thead, tbody],
-}: InteractiveTable) => {
+}: InteractiveTable): string[] => {
   const tdsToStrings = (tds: (Th | Td)[]) =>
     tds.map((td) => td.children[0].text).join(' | ');
 
