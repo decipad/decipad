@@ -6,17 +6,19 @@ describe('Editor Th Element', () => {
     const { getByText } = render(
       <table>
         <thead>
-          <ThElement
-            attributes={{
-              'data-slate-leaf': true,
-              'data-slate-node': 'element',
-            }}
-            leaf={{ text: '' }}
-            text={{ text: '' }}
-            nodeProps={{ styles: { root: { css: null } } }}
-          >
-            Th Element
-          </ThElement>
+          <tr>
+            <ThElement
+              attributes={{
+                'data-slate-leaf': true,
+                'data-slate-node': 'element',
+              }}
+              leaf={{ text: '' }}
+              text={{ text: '' }}
+              nodeProps={{ styles: { root: { css: null } } }}
+            >
+              Th Element
+            </ThElement>
+          </tr>
         </thead>
       </table>
     );

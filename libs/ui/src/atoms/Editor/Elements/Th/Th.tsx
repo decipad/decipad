@@ -1,8 +1,9 @@
 import { css } from '@emotion/react';
 import { PlatePluginComponent } from '@udecode/plate';
-import { Icons, TableColumnActions } from '@decipad/ui';
 import { ComponentProps, useCallback, useState } from 'react';
 import { noop } from '@decipad/utils';
+import * as Icons from '../../../../icons';
+import { TableColumnActions } from '../../../../molecules';
 
 const openerWidth = 40;
 
