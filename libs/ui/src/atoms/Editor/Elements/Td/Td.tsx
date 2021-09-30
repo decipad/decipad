@@ -21,7 +21,7 @@ export const TdElement: PlatePluginComponent = ({
   onValidateNumber = noop,
 }) => {
   const { kind } =
-    element.attributes?.cellType ?? serializeType(buildType.string());
+    element?.attributes?.cellType ?? serializeType(buildType.string());
   const selected = useSelected();
 
   useEffect(() => {
