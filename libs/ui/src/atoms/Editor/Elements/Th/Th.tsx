@@ -39,7 +39,6 @@ const openerStyles = css({
 });
 
 const arrowWrapperStyles = css({
-  transform: 'rotate(90deg)',
   width: 8.5,
   display: 'block',
 });
@@ -74,7 +73,7 @@ export const ThElement = ({
         onClick={toggleMenuOpen}
       >
         <span css={arrowWrapperStyles}>
-          <Icons.TinyArrow />
+          <Icons.TinyArrow direction="down" />
         </span>
       </button>
 

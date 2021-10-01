@@ -79,7 +79,7 @@ export const MenuButton: React.FC<ButtonProps> = ({
         {text}
         {children && (
           <span role="presentation" css={arrowStyles}>
-            <TinyArrow />
+            <TinyArrow direction="right" />
           </span>
         )}
       </button>
