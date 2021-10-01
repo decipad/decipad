@@ -13,26 +13,27 @@ import { isInteractiveTable } from '../../plugins/Language/extractTable';
 
 export const changeColumnType = (
   editor: Editor,
-  path: Path,
+  thPath: Path,
   cellType: SerializedType
 ): void => {
-  const columnIndex = path[path.length - 1];
+  const columnIndex = thPath[thPath.length - 1];
   const [table, tableLoc] =
     Editor.above(editor, {
-      at: path,
+      at: thPath,
       match: isInteractiveTable,
     }) ?? [];
-  const [th, thLoc] = Editor.node(editor, path) ?? [];
+  const [th, thLoc] = Editor.node(editor, thPath) ?? [];
 
-  if (!table || !tableLoc || !th || !thLoc) return;
+  if (!table || !tableLoc || !th || !thLoc)
+    throw new Error('Cannot find column and table to change column type');
 
   Editor.withoutNormalizing(editor, () => {
     const typeAttributes = {
       attributes: { cellType },
-    } as unknown as Partial<Node>;
+    } as Partial<Node>;
 
     // Change the type in the header
-    Transforms.setNodes(editor, typeAttributes, { at: path });
+    Transforms.setNodes(editor, typeAttributes, { at: thPath });
 
     // Change the cells in this column
     for (

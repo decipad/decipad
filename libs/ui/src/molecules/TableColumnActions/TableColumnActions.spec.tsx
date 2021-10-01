@@ -1,5 +1,6 @@
 import { buildType, serializeType } from '@decipad/language';
 import { render, act } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import { TableColumnActions } from './TableColumnActions';
 
@@ -14,10 +15,10 @@ it('some buttons open (auto-focused) submenus', async () => {
 
   expect(getAllByRole('list').length).toEqual(1);
 
-  const changeTypeButton = getByTitle(/type/i).closest('button');
+  const changeTypeButton = getByTitle(/type/i).closest('button')!;
 
   await act(async () => {
-    changeTypeButton?.click();
+    userEvent.click(changeTypeButton);
   });
 
   expect(getAllByRole('list').length).toEqual(2);
@@ -34,8 +35,8 @@ it('some buttons result in onChangeColumnType when clicked', async () => {
     />
   );
 
-  const numberType = getByTitle(/number/i).closest('button');
-  numberType?.click();
+  const numberType = getByTitle(/number/i).closest('button')!;
+  userEvent.click(numberType);
 
   expect(onChange).toHaveBeenCalledWith(serializeType(buildType.number()));
 });

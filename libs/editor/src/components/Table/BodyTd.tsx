@@ -14,7 +14,7 @@ export const validateNumber = (editor: Editor, cellPath: Path): void => {
   const cellTextPath = [...cellPath, 0];
   const currentText = Editor.string(editor, cellPath);
 
-  if (isNaN(Number(currentText))) {
+  if (Number.isNaN(Number(currentText))) {
     Editor.withoutNormalizing(editor, () => {
       Transforms.removeNodes(editor, { at: cellTextPath });
       Transforms.insertNodes(editor, { text: '' }, { at: cellTextPath });
@@ -32,7 +32,7 @@ export const BodyTd: PlatePluginComponent = ({ element, ...props }) => {
     if (kind === 'number' && selected === false) {
       validateNumber(editor, ReactEditor.findPath(editor, element));
     }
-  }, [kind, selected]);
+  }, [editor, element, kind, selected]);
 
   return <TdElement element={element} {...props} />;
 };

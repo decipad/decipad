@@ -51,9 +51,7 @@ function extractColumnNames(table: InteractiveTable): ColSpec[] | null {
 
   for (const th of columnNamesTr.children) {
     const name = Node.string(th) || null;
-    const type =
-      (th.attributes?.cellType as SerializedType | null) ??
-      serializeType(buildType.string());
+    const type = th.attributes?.cellType ?? serializeType(buildType.string());
 
     if (!name) return null;
 

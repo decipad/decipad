@@ -102,7 +102,7 @@ export const TableColumnActions: React.FC<TableColumnMenuProps> = ({
     useState<MenuItem | null>(defaultOpen);
 
   const handleSubmenuClick = useCallback((item: MenuItem) => {
-    setCurrentlyOpen((isOpen) => (isOpen ? null : item));
+    setCurrentlyOpen((open) => (open === item ? null : item));
   }, []);
 
   const handleMenuClick = useCallback(

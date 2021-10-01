@@ -51,14 +51,14 @@ export const ThElement = ({
   onChangeColumnType = noop,
 }: ComponentProps<PlatePluginComponent> &
   ComponentProps<typeof TableColumnActions>): JSX.Element => {
-  const [isOpen, setIsOpen] = useState(false);
-  const toggleOpen = useCallback(() => {
-    setIsOpen((open) => !open);
+  const [isMenuOpen, setMenuOpen] = useState(false);
+  const toggleMenuOpen = useCallback(() => {
+    setMenuOpen((open) => !open);
   }, []);
 
-  const handleTypeChange = useCallback(
+  const handleChangeColumnType = useCallback(
     (newType) => {
-      setIsOpen(false);
+      setMenuOpen(false);
       onChangeColumnType(newType);
     },
     [onChangeColumnType]
@@ -68,15 +68,19 @@ export const ThElement = ({
     <th css={columnStyles} {...attributes} {...nodeProps}>
       {children}
 
-      <button css={openerStyles} contentEditable={false} onClick={toggleOpen}>
+      <button
+        css={openerStyles}
+        contentEditable={false}
+        onClick={toggleMenuOpen}
+      >
         <span css={arrowWrapperStyles}>
           <Icons.TinyArrow />
         </span>
       </button>
 
-      {isOpen && (
+      {isMenuOpen && (
         <div css={dropdownStyles} contentEditable={false}>
-          <TableColumnActions onChangeColumnType={handleTypeChange} />
+          <TableColumnActions onChangeColumnType={handleChangeColumnType} />
         </div>
       )}
     </th>
