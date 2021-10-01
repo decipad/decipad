@@ -9,17 +9,20 @@ it('auto-focuses the first button in the menu when mounted', async () => {
   expect(getByTitle(/type/i).closest('button')).toHaveFocus();
 });
 
-it('some buttons open (auto-focused) submenus', async () => {
+it('opens and closes (auto-focused) submenus', async () => {
   const { getByTitle, getAllByRole } = render(<TableColumnActions />);
-
   expect(getAllByRole('list').length).toEqual(1);
 
   await act(async () => {
     userEvent.click(getByTitle(/type/i));
   });
-
   expect(getAllByRole('list').length).toEqual(2);
   expect(getByTitle(/number/i).closest('button')).toHaveFocus();
+
+  await act(async () => {
+    userEvent.click(getByTitle(/type/i));
+  });
+  expect(getAllByRole('list').length).toEqual(1);
 });
 
 it('some buttons result in onChangeColumnType when clicked', async () => {
