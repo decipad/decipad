@@ -18,7 +18,7 @@ module.exports = {
   testEnvironment: 'jsdom',
   setupFilesAfterEnv: [
     ...setupFilesAfterEnv,
-    require.resolve('./src/test-utils/setupTests.ts'),
+    require.resolve('../testutils/src/dom-extensions-setup-after-env'),
   ],
 
   snapshotSerializers: ['@emotion/jest/serializer'],
