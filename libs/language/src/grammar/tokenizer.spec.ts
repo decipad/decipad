@@ -1,7 +1,7 @@
-import { tokenizer } from './tokenizer';
+import { tokenize, tokenizer } from './tokenizer';
 
 const testTokenizer = (input: string) =>
-  Array.from(tokenizer.reset(input))
+  tokenize(input)
     .map((t) => `${t.type}(${t.text})`)
     .join(' ');
 
