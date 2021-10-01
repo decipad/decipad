@@ -1,9 +1,5 @@
 import { Node } from 'slate';
-import {
-  AST,
-  buildType,
-  serializeType,
-} from '@decipad/language';
+import { AST, buildType, serializeType } from '@decipad/language';
 import { ELEMENT_TABLE } from '@udecode/plate';
 import { zip } from '@decipad/utils';
 import { astNode } from './common';

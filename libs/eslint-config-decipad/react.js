@@ -10,6 +10,7 @@ module.exports = {
 
     // false positives from testing-lib matchers
     'playwright/missing-playwright-await': 'off',
+    'array-callback-return': 'off',
   },
   overrides: [
     ...overrides,
