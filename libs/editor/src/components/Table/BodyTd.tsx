@@ -10,9 +10,9 @@ import { ReactEditor, useSelected } from 'slate-react';
 import { TdElement } from '@decipad/ui';
 import { getDefined } from '@decipad/utils';
 
-export const validateNumber = (editor: Editor, path: Path): void => {
-  const cellTextPath = [...path, 0];
-  const currentText = Editor.string(editor, path);
+export const validateNumber = (editor: Editor, cellPath: Path): void => {
+  const cellTextPath = [...cellPath, 0];
+  const currentText = Editor.string(editor, cellPath);
 
   if (isNaN(Number(currentText))) {
     Editor.withoutNormalizing(editor, () => {

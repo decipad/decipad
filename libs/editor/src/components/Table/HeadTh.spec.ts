@@ -1,6 +1,6 @@
 import { createEditor } from 'slate';
 import { InteractiveTable } from '../../plugins/InteractiveTable/table';
-import { createTable, simplifyTable } from '../../test-utils/table';
+import { createTable, printTable } from '../../test-utils/table';
 import { changeColumnType } from './HeadTh';
 
 describe('changeColumnType', () => {
@@ -27,7 +27,7 @@ describe('changeColumnType', () => {
 
     changeColumnType(editor, [0, 1, 0, 0], { kind: 'number', unit: null });
 
-    expect(simplifyTable(editor.children[0] as InteractiveTable))
+    expect(printTable(editor.children[0] as InteractiveTable))
       .toMatchInlineSnapshot(`
         Array [
           "Col 1",

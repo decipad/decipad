@@ -90,7 +90,7 @@ export const createTableWithTypeAndData = (
   ],
 });
 
-export const simplifyTable = ({
+export const printTable = ({
   children: [_, thead, tbody],
 }: InteractiveTable): string[] => {
   const tdsToStrings = (tds: (Th | Td)[]) =>

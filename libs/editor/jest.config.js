@@ -20,6 +20,4 @@ module.exports = {
     ...setupFilesAfterEnv,
     require.resolve('../testutils/src/dom-extensions-setup-after-env'),
   ],
-
-  snapshotSerializers: ['@emotion/jest/serializer'],
 };
