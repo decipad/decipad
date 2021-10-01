@@ -1,13 +1,14 @@
-import { TdElement } from '@decipad/ui';
+import { useEffect } from 'react';
 import {
   PlatePluginComponent,
   useEventEditorId,
   useStoreEditorState,
 } from '@udecode/plate';
 import { Editor, Path, Transforms } from 'slate';
+import { ReactEditor, useSelected } from 'slate-react';
 
-import { ReactEditor } from 'slate-react';
-import { useCallback } from 'react';
+import { TdElement } from '@decipad/ui';
+import { getDefined } from '@decipad/utils';
 
 export const validateNumber = (editor: Editor, path: Path): void => {
   const cellTextPath = [...path, 0];
@@ -22,20 +23,16 @@ export const validateNumber = (editor: Editor, path: Path): void => {
 };
 
 export const BodyTd: PlatePluginComponent = ({ element, ...props }) => {
-  const editor = useStoreEditorState(useEventEditorId('focus'));
-  if (!editor) {
-    throw new Error('missing editor');
-  }
+  const editor = getDefined(useStoreEditorState(useEventEditorId('focus')));
 
-  const onValidateNumber = useCallback(() => {
-    validateNumber(editor, ReactEditor.findPath(editor, element));
-  }, [editor, element]);
+  const kind = element?.attributes?.cellType?.kind || 'string';
+  const selected = useSelected();
 
-  return (
-    <TdElement
-      {...props}
-      element={element}
-      onValidateNumber={onValidateNumber}
-    />
-  );
+  useEffect(() => {
+    if (kind === 'number' && selected === false) {
+      validateNumber(editor, ReactEditor.findPath(editor, element));
+    }
+  }, [kind, selected]);
+
+  return <TdElement element={element} {...props} />;
 };
