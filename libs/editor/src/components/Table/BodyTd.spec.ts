@@ -20,11 +20,11 @@ describe('validateNumber', () => {
 
     expect(simplifyTable(editor.children[0] as InteractiveTable))
       .toMatchInlineSnapshot(`
-      Array [
-        "Col 1",
-        "",
-        "123",
-      ]
-    `);
+        Array [
+          "Col 1",
+          "",
+          "123",
+        ]
+      `);
   });
 });

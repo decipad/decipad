@@ -29,11 +29,11 @@ describe('changeColumnType', () => {
 
     expect(simplifyTable(editor.children[0] as InteractiveTable))
       .toMatchInlineSnapshot(`
-      Array [
-        "Col 1",
-        "1234",
-        "",
-      ]
-    `);
+        Array [
+          "Col 1",
+          "1234",
+          "",
+        ]
+      `);
   });
 });
