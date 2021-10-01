@@ -91,15 +91,12 @@ export const MenuButton: React.FC<ButtonProps> = ({
 
 interface TableColumnMenuProps {
   onChangeColumnType?: (type: SerializedType) => void;
-  initiallyOpen?: MenuItem | null;
 }
 
 export const TableColumnActions: React.FC<TableColumnMenuProps> = ({
   onChangeColumnType = noop,
-  initiallyOpen: defaultOpen = null,
 }) => {
-  const [currentlyOpen, setCurrentlyOpen] =
-    useState<MenuItem | null>(defaultOpen);
+  const [currentlyOpen, setCurrentlyOpen] = useState<MenuItem | null>(null);
 
   const handleSubmenuClick = useCallback((item: MenuItem) => {
     setCurrentlyOpen((open) => (open === item ? null : item));

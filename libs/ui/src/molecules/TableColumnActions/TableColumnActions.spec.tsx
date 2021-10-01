@@ -6,8 +6,7 @@ import { TableColumnActions } from './TableColumnActions';
 
 it('auto-focuses the first button in the menu when mounted', async () => {
   const { getByTitle } = render(<TableColumnActions />);
-
-  expect(document.activeElement).toBe(getByTitle(/type/i).closest('button'));
+  expect(getByTitle(/type/i).closest('button')).toHaveFocus();
 });
 
 it('some buttons open (auto-focused) submenus', async () => {
@@ -15,28 +14,23 @@ it('some buttons open (auto-focused) submenus', async () => {
 
   expect(getAllByRole('list').length).toEqual(1);
 
-  const changeTypeButton = getByTitle(/type/i).closest('button')!;
-
   await act(async () => {
-    userEvent.click(changeTypeButton);
+    userEvent.click(getByTitle(/type/i));
   });
 
   expect(getAllByRole('list').length).toEqual(2);
-  expect(document.activeElement).toBe(getByTitle(/number/i).closest('button'));
+  expect(getByTitle(/number/i).closest('button')).toHaveFocus();
 });
 
 it('some buttons result in onChangeColumnType when clicked', async () => {
   const onChange = jest.fn();
-
   const { getByTitle } = render(
-    <TableColumnActions
-      initiallyOpen="change-type"
-      onChangeColumnType={onChange}
-    />
+    <TableColumnActions onChangeColumnType={onChange} />
   );
+  await act(async () => {
+    userEvent.click(getByTitle(/type/i));
+  });
 
-  const numberType = getByTitle(/number/i).closest('button')!;
-  userEvent.click(numberType);
-
+  userEvent.click(getByTitle(/number/i));
   expect(onChange).toHaveBeenCalledWith(serializeType(buildType.number()));
 });
