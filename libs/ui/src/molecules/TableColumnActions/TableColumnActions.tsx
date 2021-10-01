@@ -1,7 +1,6 @@
-import { buildType, SerializedType, serializeType } from '@decipad/language';
 import { css } from '@emotion/react';
-import { useCallback, useState } from 'react';
-import * as Icons from '../../icons';
+import { useState } from 'react';
+import { TinyArrow, DataType, Number, Text } from '../../icons';
 
 import {
   p14Regular,
@@ -80,7 +79,7 @@ export const MenuButton: React.FC<ButtonProps> = ({
         {text}
         {children && (
           <span role="presentation" css={arrowStyles}>
-            <Icons.TinyArrow />
+            <TinyArrow />
           </span>
         )}
       </button>
@@ -89,8 +88,10 @@ export const MenuButton: React.FC<ButtonProps> = ({
   );
 };
 
+type TableCellType = 'string' | 'number';
+
 interface TableColumnMenuProps {
-  onChangeColumnType?: (type: SerializedType) => void;
+  onChangeColumnType?: (type: TableCellType) => void;
 }
 
 export const TableColumnActions: React.FC<TableColumnMenuProps> = ({
@@ -98,39 +99,28 @@ export const TableColumnActions: React.FC<TableColumnMenuProps> = ({
 }) => {
   const [currentlyOpen, setCurrentlyOpen] = useState<MenuItem | null>(null);
 
-  const handleSubmenuClick = useCallback((item: MenuItem) => {
-    setCurrentlyOpen((open) => (open === item ? null : item));
-  }, []);
-
-  const handleMenuClick = useCallback(
-    (item: MenuItem) => {
-      const newType =
-        item === 'change-type/number' ? buildType.number() : buildType.string();
-      onChangeColumnType(serializeType(newType));
-    },
-    [onChangeColumnType]
-  );
-
   return (
     <DroopyMenu>
       <MenuButton
-        icon={Icons.DataType}
+        icon={DataType}
         text="Change type"
-        onClick={handleSubmenuClick}
+        onClick={(item) => {
+          setCurrentlyOpen((open) => (open === item ? null : item));
+        }}
         menuItem="change-type"
         isOpen={currentlyOpen === 'change-type'}
       >
         <FloatingMenu>
           <MenuButton
-            icon={Icons.Number}
+            icon={Number}
             text="Number"
-            onClick={handleMenuClick}
+            onClick={() => onChangeColumnType('number')}
             menuItem="change-type/number"
           />
           <MenuButton
-            icon={Icons.Text}
+            icon={Text}
             text="Text"
-            onClick={handleMenuClick}
+            onClick={() => onChangeColumnType('string')}
             menuItem="change-type/text"
           />
         </FloatingMenu>

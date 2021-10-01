@@ -7,7 +7,7 @@ describe('validateNumber', () => {
   it('clears non-numeric cells if the type is number', () => {
     const editor = createEditor();
     editor.children = [
-      createTableWithTypeAndData({ kind: 'number', unit: null }, [
+      createTableWithTypeAndData('number', [
         'invalidnum',
         '123',
       ]),

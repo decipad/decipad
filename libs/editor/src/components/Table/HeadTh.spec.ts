@@ -8,7 +8,7 @@ describe('changeColumnType', () => {
     const editor = createEditor();
     editor.children = [createTable(1)];
 
-    changeColumnType(editor, [0, 1, 0, 0], { kind: 'number', unit: null });
+    changeColumnType(editor, [0, 1, 0, 0], 'number');
 
     const table = editor.children[0] as InteractiveTable;
 
@@ -25,7 +25,7 @@ describe('changeColumnType', () => {
     createdTable.children[2].children[0].children[0].children[0].text = '1234';
     editor.children = [createdTable];
 
-    changeColumnType(editor, [0, 1, 0, 0], { kind: 'number', unit: null });
+    changeColumnType(editor, [0, 1, 0, 0], 'number');
 
     expect(printTable(editor.children[0] as InteractiveTable))
       .toMatchInlineSnapshot(`

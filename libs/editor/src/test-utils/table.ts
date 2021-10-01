@@ -4,8 +4,12 @@ import {
   ELEMENT_TR,
   ELEMENT_TD,
 } from '@udecode/plate';
-import { SerializedType } from '@decipad/language';
-import { InteractiveTable, Td, Th } from '../plugins/InteractiveTable/table';
+import {
+  InteractiveTable,
+  TableCellType,
+  Td,
+  Th,
+} from '../plugins/InteractiveTable/table';
 import {
   ELEMENT_TABLE_CAPTION,
   ELEMENT_THEAD,
@@ -31,6 +35,7 @@ export const createTable = (numberOfRows: number): InteractiveTable => ({
           children: [
             {
               type: ELEMENT_TH,
+              attributes: { cellType: 'string' },
               children: [{ text: 'Col 1' }],
             },
           ],
@@ -42,7 +47,11 @@ export const createTable = (numberOfRows: number): InteractiveTable => ({
       children: Array.from({ length: numberOfRows }, (_, i) => ({
         type: ELEMENT_TR,
         children: [
-          { type: ELEMENT_TD, children: [{ text: `Col 1 Row ${i + 1}` }] },
+          {
+            type: ELEMENT_TD,
+            attributes: { cellType: 'string' },
+            children: [{ text: `Col 1 Row ${i + 1}` }],
+          },
         ],
       })),
     },
@@ -50,7 +59,7 @@ export const createTable = (numberOfRows: number): InteractiveTable => ({
 });
 
 export const createTableWithTypeAndData = (
-  cellType: SerializedType,
+  cellType: TableCellType,
   data: string[]
 ): InteractiveTable => ({
   type: ELEMENT_TABLE,

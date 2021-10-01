@@ -8,13 +8,13 @@ import { ReactEditor } from 'slate-react';
 import { useCallback } from 'react';
 
 import { ThElement } from '@decipad/ui';
-import { SerializedType } from '@decipad/language';
 import { isInteractiveTable } from '../../plugins/Language/extractTable';
+import { TableCellType } from '../../plugins/InteractiveTable/table';
 
 export const changeColumnType = (
   editor: Editor,
   thPath: Path,
-  cellType: SerializedType
+  cellType: TableCellType
 ): void => {
   const columnIndex = thPath[thPath.length - 1];
   const [table, tableLoc] =
@@ -48,19 +48,19 @@ export const changeColumnType = (
       const cellTextPath = [...cellPath, 0];
       const currentText = Editor.string(editor, cellTextPath);
 
-      let text = '';
-      if (cellType.kind === 'number') {
-        if (!Number.isNaN(Number(currentText))) {
-          text = currentText;
+      const text = (() => {
+        switch (cellType) {
+          case 'number': {
+            return !Number.isNaN(Number(currentText)) ? currentText : '';
+          }
+          case 'string': {
+            return currentText;
+          }
         }
-      } else {
-        text = currentText;
-      }
-
-      const newNode = { text };
+      })();
 
       Transforms.removeNodes(editor, { at: cellTextPath });
-      Transforms.insertNodes(editor, newNode, { at: cellTextPath });
+      Transforms.insertNodes(editor, { text }, { at: cellTextPath });
     }
   });
 };
@@ -72,7 +72,7 @@ export const HeadTh: PlatePluginComponent = ({ element, ...props }) => {
   }
 
   const onChangeColumnType = useCallback(
-    (newType: SerializedType) => {
+    (newType: TableCellType) => {
       changeColumnType(editor, ReactEditor.findPath(editor, element), newType);
     },
     [editor, element]

@@ -1,9 +1,4 @@
-import {
-  buildType,
-  ParsedBlock,
-  prettyPrintAST,
-  serializeType,
-} from '@decipad/language';
+import { ParsedBlock, prettyPrintAST } from '@decipad/language';
 import {
   ELEMENT_TABLE,
   ELEMENT_TD,
@@ -36,12 +31,13 @@ const testTableChildren: InteractiveTable['children'] = [
         children: [
           {
             type: ELEMENT_TH,
+            attributes: { cellType: 'string' },
             children: [{ text: 'Col1' }],
           },
           {
             type: ELEMENT_TH,
             children: [{ text: 'Col2' }],
-            attributes: { cellType: serializeType(buildType.number()) },
+            attributes: { cellType: 'number' },
           },
         ],
       },
@@ -55,10 +51,12 @@ const testTableChildren: InteractiveTable['children'] = [
         children: [
           {
             type: ELEMENT_TD,
+            attributes: { cellType: 'string' },
             children: [{ text: 'Hello' }],
           },
           {
             type: ELEMENT_TD,
+            attributes: { cellType: 'number' },
             children: [{ text: '123' }],
           },
         ],
@@ -68,10 +66,12 @@ const testTableChildren: InteractiveTable['children'] = [
         children: [
           {
             type: ELEMENT_TD,
+            attributes: { cellType: 'string' },
             children: [{ text: 'World' }],
           },
           {
             type: ELEMENT_TD,
+            attributes: { cellType: 'number' },
             children: [{ text: '456' }],
           },
         ],

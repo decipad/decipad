@@ -2,7 +2,6 @@ import { Node } from 'slate';
 import {
   AST,
   buildType,
-  SerializedType,
   serializeType,
 } from '@decipad/language';
 import { ELEMENT_TABLE } from '@udecode/plate';
@@ -13,7 +12,11 @@ import {
   ELEMENT_TBODY,
   ELEMENT_THEAD,
 } from '../../utils/elementTypes';
-import { BodyTr, InteractiveTable } from '../InteractiveTable/table';
+import {
+  BodyTr,
+  InteractiveTable,
+  TableCellType,
+} from '../InteractiveTable/table';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
@@ -40,7 +43,7 @@ function getVariableName(table: InteractiveTable): string | null {
 
 interface ColSpec {
   name: string;
-  type: SerializedType;
+  type: TableCellType;
 }
 
 function extractColumnNames(table: InteractiveTable): ColSpec[] | null {
@@ -65,10 +68,15 @@ function getTableNode(columns: ColSpec[], dataRows: BodyTr[]): AST.Table {
   const columnValues: AST.Column[] = columns.map(({ type }, columnIndex) => {
     const colContents: AST.Expression[] = dataRows.map((row) => {
       const cell = Node.string(row.children[columnIndex]);
-      if (type.kind === 'number') {
-        return astNode('literal', 'number' as const, Number(cell), null);
+
+      switch (type) {
+        case 'number': {
+          return astNode('literal', 'number' as const, Number(cell), null);
+        }
+        case 'string': {
+          return astNode('literal', 'string' as const, cell, null);
+        }
       }
-      return astNode('literal', 'string' as const, cell, null);
     });
 
     return astNode('column', colContents);

@@ -1,4 +1,3 @@
-import { SerializedType } from '@decipad/language';
 import {
   ELEMENT_TABLE,
   ELEMENT_TH,
@@ -16,6 +15,8 @@ export interface InteractiveTable {
   type: typeof ELEMENT_TABLE;
   children: [TableCaption, Thead, Tbody];
 }
+
+export type TableCellType = 'string' | 'number';
 
 export interface TableCaption {
   type: typeof ELEMENT_TABLE_CAPTION;
@@ -38,7 +39,7 @@ export interface HeadTr {
 export interface Th {
   type: typeof ELEMENT_TH;
   children: [{ text: string }];
-  attributes?: { cellType?: SerializedType };
+  attributes: { cellType: TableCellType };
 }
 
 // Table data
@@ -49,5 +50,5 @@ export interface BodyTr {
 export interface Td {
   type: typeof ELEMENT_TD;
   children: [{ text: string }];
-  attributes?: { cellType?: SerializedType };
+  attributes: { cellType: TableCellType };
 }
