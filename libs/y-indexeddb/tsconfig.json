@@ -1,11 +1,11 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "lib": ["esnext", "dom"],
-    "allowJs": true
+    "lib": ["esnext", "dom"]
   },
-  "include": ["src", "types"],
+  "include": ["src"],
   "references": [
-    { "path": "../../libs/utils" }
+    { "path": "../../libs/utils" },
+    { "path": "../../libs/fn-queue" }
   ]
 }

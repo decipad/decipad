@@ -7,6 +7,7 @@ module.exports = {
     '<rootDir>/libs/language',
     '<rootDir>/libs/ui',
     '<rootDir>/libs/editor',
+    '<rootDir>/libs/fnqueue',
     '<rootDir>/libs/docsync',
     '<rootDir>/libs/queries',
     '<rootDir>/libs/testutils',

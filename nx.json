@@ -75,6 +75,9 @@
     "externaldata": {
       "tags": []
     },
+    "fnqueue": {
+      "tags": []
+    },
     "graphqlresource": {
       "tags": []
     },

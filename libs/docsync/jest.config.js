@@ -6,7 +6,7 @@ const {
 
 module.exports = {
   ...baseConfig,
-  displayName: 'docsync:browser',
+  displayName: 'docsync',
 
   transform: {
     ...transform,
