@@ -43,9 +43,6 @@
     "backend-test-sandbox": {
       "tags": []
     },
-    "backend-test-sandbox": {
-      "tags": []
-    },
     "backendtypes": {
       "tags": []
     },
@@ -115,6 +112,9 @@
       "tags": []
     },
     "utils": {
+      "tags": []
+    },
+    "y-indexeddb": {
       "tags": []
     }
   }

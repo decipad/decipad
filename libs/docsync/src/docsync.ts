@@ -10,7 +10,7 @@ import {
   CursorEditor,
 } from 'slate-yjs';
 import { WebsocketProvider } from 'y-websocket';
-import { IndexeddbPersistence } from 'y-indexeddb';
+import { IndexeddbPersistence } from '@decipad/y-indexeddb';
 import { useMemo } from 'react';
 
 interface StatusEvent {
