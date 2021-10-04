@@ -8,40 +8,42 @@ const updatesStoreName = 'updates';
 
 export const PREFERRED_TRIM_SIZE = 500;
 
-/**
- * @param {IndexeddbPersistence} idbPersistence
- */
+function getUpdatesStore(idbPersistence: IndexeddbPersistence, write = false) {
+  const [updatesStore] = idb.transact(
+    getDefined(idbPersistence.db),
+    [updatesStoreName],
+    write ? 'readwrite' : 'readonly'
+  );
+
+  return updatesStore;
+}
+
 export async function fetchUpdates(
   idbPersistence: IndexeddbPersistence
 ): Promise<IDBObjectStore> {
   return await idbPersistence._mux.push(async () => {
-    const [updatesStore] = idb.transact(getDefined(idbPersistence.db), [
-      updatesStoreName,
-    ]); // , 'readonly')
-
+    let updatesStore = getUpdatesStore(idbPersistence);
     const updates = await idb.getAll(
       updatesStore,
       idb.createIDBKeyRangeLowerBound(idbPersistence._dbref, false)
     );
 
-    const lastKey = await idb.getLastKey(updatesStore);
-    idbPersistence._dbref = lastKey + 1;
-
-    const cnt = await idb.count(updatesStore);
-    idbPersistence._dbsize = cnt;
-
     idbPersistence.doc.transact(() =>
       updates.forEach((val) => Y.applyUpdate(idbPersistence.doc, val))
     );
+
+    updatesStore = getUpdatesStore(idbPersistence);
+    const lastKey = await idb.getLastKey(updatesStore);
+    idbPersistence._dbref = lastKey + 1;
+
+    updatesStore = getUpdatesStore(idbPersistence);
+    const cnt = await idb.count(updatesStore);
+    idbPersistence._dbsize = cnt;
 
     return updatesStore;
   });
 }
 
-/**
- * @param {IndexeddbPersistence} idbPersistence
- * @param {boolean} forceStore
- */
 export async function storeState(
   idbPersistence: IndexeddbPersistence,
   forceStore = true
@@ -84,10 +86,6 @@ export class IndexeddbPersistence extends Observable<string> {
   private _storeTimeout = 1000;
   private _storeUpdate: (update: Uint8Array) => Promise<void>;
 
-  /**
-   * @param {string} name
-   * @param {Y.Doc} doc
-   */
   constructor(name: string, doc: Y.Doc) {
     super();
     this.doc = doc;
@@ -95,25 +93,22 @@ export class IndexeddbPersistence extends Observable<string> {
     this._db = idb.openDB(name, (db) =>
       idb.createStores(db, [['updates', { autoIncrement: true }], ['custom']])
     );
-    this.whenSynced = this._db.then((db) => {
+    this.whenSynced = this._db.then(async (db) => {
       this.db = db;
       const currState = Y.encodeStateAsUpdate(doc);
-      return fetchUpdates(this)
-        .then((updatesStore) => idb.addAutoKey(updatesStore, currState))
-        .then(() => {
-          this.emit('synced', [this]);
-          this.synced = true;
-          return this;
-        });
+      await fetchUpdates(this);
+      const updatesStore = getUpdatesStore(this, true);
+      await idb.addAutoKey(updatesStore, currState);
+      this.emit('synced', [this]);
+      this.synced = true;
+      return this;
     });
-    /**
-     * @param {Uint8Array} update
-     */
-    this._storeUpdate = async (update) => {
-      await this._mux.push(() => {
+
+    this._storeUpdate = async (update: Uint8Array) => {
+      await this._mux.push(async () => {
         if (this.db) {
-          const [updatesStore] = idb.transact(this.db, [updatesStoreName]);
-          idb.addAutoKey(updatesStore, update);
+          const updatesStore = getUpdatesStore(this);
+          await idb.addAutoKey(updatesStore, update);
           if (++this._dbsize >= PREFERRED_TRIM_SIZE) {
             // debounce store call
             if (this._storeTimeoutId !== null) {
