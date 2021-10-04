@@ -40,9 +40,13 @@ function docSyncEditor(
 ): DocSyncEditor {
   const events = new EventEmitter();
 
-  store.on('synced', () => events.emit('loaded', 'database'));
-  ws.on('synced', () => events.emit('loaded', 'websocket'));
-  ws.on('status', (event: StatusEvent) => {
+  store.on('synced', function onStoreSynced() {
+    events.emit('loaded', 'database');
+  });
+  ws.on('synced', function onWsSynced() {
+    events.emit('loaded', 'websocket');
+  });
+  ws.on('status', function onWsStatus(event: StatusEvent) {
     if (event.status === 'connected') {
       events.emit('connected');
     } else if (event.status === 'disconnected') {
@@ -51,16 +55,18 @@ function docSyncEditor(
   });
 
   return Object.assign(editor, {
-    onLoaded: (cb: OnLoadedCallback) => {
+    onLoaded(cb: OnLoadedCallback) {
       events.on('loaded', cb);
     },
-    onConnected: (cb: OnLoadedCallback) => {
+    onConnected(cb: OnLoadedCallback) {
       events.on('connected', cb);
     },
-    onDisconnected: (cb: OnLoadedCallback) => {
+    onDisconnected(cb: OnLoadedCallback) {
       events.on('disconnected', cb);
     },
-    destroy: () => doc.destroy(),
+    destroy() {
+      doc.destroy();
+    },
   });
 }
 

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ELEMENT_H1, ELEMENT_PARAGRAPH } from '@udecode/plate';
+import { useEffect, useState } from 'react';
+import { act } from 'react-dom/test-utils';
 import { Editor, createEditor } from 'slate';
 import waitForExpect from 'wait-for-expect';
 import { render } from '@testing-library/react';
@@ -15,22 +15,27 @@ interface TestComponentProps {
 const TestComponent = ({ editor, onChange, onLoaded }: TestComponentProps) => {
   const [loaded, setLoaded] = useState<boolean>(false);
   const syncEditor = withDocSync(editor, 'docid');
-  syncEditor.onLoaded((source: string) => {
-    setLoaded(true);
-    if (onLoaded) {
-      onLoaded(source);
-    }
-  });
-  syncEditor.onChange = () => {
-    if (onChange) {
-      onChange();
-    }
-  };
+  useEffect(() => {
+    syncEditor.onLoaded((source: string) => {
+      setLoaded(true);
+      if (onLoaded) {
+        onLoaded(source);
+      }
+    });
+    syncEditor.onChange = () => {
+      if (onChange) {
+        onChange();
+      }
+    };
+
+    return () => syncEditor.destroy();
+  }, [syncEditor, onLoaded, onChange]);
   return <pre>{JSON.stringify({ loaded })}</pre>;
 };
 
 describe('pad editor persistence', () => {
   let editor: Editor | undefined;
+  let renderResult: ReturnType<typeof render>;
   let onLoadedImpl: (source: string) => void | undefined;
   const onLoaded = (source: string) => {
     if (onLoadedImpl) {
@@ -48,6 +53,14 @@ describe('pad editor persistence', () => {
     editor = createEditor();
   });
 
+  afterAll(() => {
+    act(() => {
+      if (renderResult) {
+        renderResult.unmount();
+      }
+    });
+  });
+
   test('loads', async () => {
     let loaded = false;
 
@@ -55,13 +68,15 @@ describe('pad editor persistence', () => {
       expect(source).toBe('database');
       loaded = true;
     };
-    render(
-      <TestComponent
-        editor={getDefined(editor)}
-        onLoaded={onLoaded}
-        onChange={onChange}
-      />
-    );
+    act(() => {
+      renderResult = render(
+        <TestComponent
+          editor={getDefined(editor)}
+          onLoaded={onLoaded}
+          onChange={onChange}
+        />
+      );
+    });
     await waitForExpect(() => {
       expect(loaded).toBe(true);
     });
@@ -73,45 +88,49 @@ describe('pad editor persistence', () => {
       changed = true;
     };
     const e = getDefined(editor);
-    e.apply({
-      type: 'insert_node',
-      path: [0],
-      node: { children: [{ text: '' }] },
-    });
 
-    e.apply({
-      type: 'insert_text',
-      path: [0, 0],
-      offset: 0,
-      text: 'A new string of text to be inserted.',
+    act(() => {
+      e.apply({
+        type: 'insert_node',
+        path: [0],
+        node: { children: [{ text: '' }] },
+      });
+
+      e.apply({
+        type: 'insert_text',
+        path: [0, 0],
+        offset: 0,
+        text: 'A new string of text to be inserted.',
+      });
     });
 
     await waitForExpect(() => {
       expect(changed).toBe(true);
     });
+
+    expect(e.children).toMatchObject([
+      { children: [{ text: 'A new string of text to be inserted.' }] },
+    ]);
+
+    renderResult.unmount();
   });
 
   test('loads document as was saved', async () => {
     const editor2 = createEditor();
-    const syncEditor = withDocSync(editor2, 'docid');
+    act(() => {
+      renderResult = render(
+        <TestComponent
+          editor={getDefined(editor2)}
+          onLoaded={onLoaded}
+          onChange={onChange}
+        />
+      );
+    });
 
-    expect(syncEditor.children).toMatchObject([
-      {
-        type: ELEMENT_H1,
-        id: '6d1c2bbb-e354-4e73-83d4-77494a43327e',
-        children: [{ text: 'A new string of text to be inserted.' }],
-      },
-      {
-        type: ELEMENT_PARAGRAPH,
-        id: '000000000000000000000',
-        children: [
-          {
-            text: '',
-          },
-        ],
-      },
-    ]);
-
-    syncEditor.destroy();
+    await waitForExpect(() => {
+      expect(editor2.children).toMatchObject([
+        { children: [{ text: 'A new string of text to be inserted.' }] },
+      ]);
+    });
   });
 });
