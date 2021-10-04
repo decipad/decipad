@@ -1,26 +1,31 @@
-import { useEffect } from 'react';
+/* eslint-disable jest/no-done-callback */
+/* eslint-disable jest/expect-expect */
+import { useEffect, useState } from 'react';
+import { act } from 'react-dom/test-utils';
+import { render } from '@testing-library/react';
 import { nanoid } from 'nanoid';
-import { Server as WebSocketServer, WebSocket } from 'mock-socket';
+import { Server as WebSocketServer } from 'mock-socket';
 import waitForExpect from 'wait-for-expect';
-import { Subscription } from 'rxjs';
-import { Editor, createEditor, Operation, Node } from 'slate';
-import { createWebsocketServer, timeout, tickUntil } from '@decipad/testutils';
-import randomChar from './utils/random-char';
+import { Editor, createEditor, Node } from 'slate';
+import { tickUntil } from '@decipad/testutils';
+import { testSyncRoom } from './utils/test-sync-room';
+import { randomChangesToEditors } from './utils/random-changes';
 import { withDocSync } from '.';
 
 waitForExpect.defaults.interval = 500;
 
-const FAKE_TIME_TICK_MS = 50;
+const FAKE_TIME_TICK_MS = 10;
 
-const maxSmallTimeout = 500;
-const replicaCount = 3;
-const randomChangeCountPerReplica = 100;
+const replicaCount = 5;
+const randomChangeCountPerReplica = 200;
 
 interface TestComponentProps {
   editor: Editor;
   onLoaded?: (source: string) => void;
   onChange?: () => void;
 }
+
+type Component = ReturnType<typeof render>;
 
 function TestComponent({ editor, onChange, onLoaded }: TestComponentProps) {
   const [loaded, setLoaded] = useState<boolean>(false);
@@ -45,225 +50,84 @@ function TestComponent({ editor, onChange, onLoaded }: TestComponentProps) {
 }
 
 describe('sync many', () => {
-  const replicas: DocSync[] = [];
+  const replicas: Component[] = [];
+  const editors: Editor[] = [];
+
+  let onLoadedImpl: ((source: string) => void) | undefined;
+  const onLoaded = (source: string) => {
+    act(() => {
+      if (onLoadedImpl) {
+        onLoadedImpl(source);
+      }
+    });
+  };
+
+  let onChangeImpl: (() => void) | undefined;
+  const onChange = () => {
+    act(() => {
+      if (onChangeImpl) {
+        onChangeImpl();
+      }
+    });
+  };
+
   let websocketServer: WebSocketServer;
   const docId = nanoid();
-  const docContents: SyncEditor[] = [];
-  const docSubscriptions: Subscription[] = [];
-  const docEditors: Editor[] = [];
-  let deciWebsocketServer = null;
+  const room = testSyncRoom(docId);
 
   beforeAll(() => {
-    for (let i = 0; i < replicaCount; i += 1) {
-      replicas.push(new DocSync({ userId: nanoid(), actorId: nanoid() }));
-    }
+    act(() => {
+      for (let i = 0; i < replicaCount; i += 1) {
+        const editor = createEditor();
+        editors.push(editor);
+        replicas.push(
+          render(
+            <TestComponent
+              editor={editor}
+              onLoaded={onLoaded}
+              onChange={onChange}
+            />
+          )
+        );
+      }
+    });
   });
 
   beforeAll(() => {
     websocketServer = new WebSocketServer('ws://localhost:3333/ws');
-    deciWebsocketServer = createWebsocketServer();
-    websocketServer.on('connection', deciWebsocketServer.socketHandler);
+    websocketServer.on('connection', room);
   });
 
   afterEach(() => {
     jest.useRealTimers();
   });
 
-  it('creates a pad on one of the replicas', async () => {
-    const replica = replicas[0];
-    const content = replica.edit(docId, {
-      storage: new TestStorage(), // separate local storage for tests
-    });
-    docContents.push(content);
-
-    const editor = createEditor();
-    docEditors.push(editor);
-    docSubscriptions.push(wireEditor(editor, content));
-  });
-
-  it('creates other replicas', async () => {
-    for (let i = 1; i < replicaCount; i += 1) {
-      const content = replicas[i].edit(docId, {
-        storage: new TestStorage(), // separate local storage for tests
-      });
-      docContents.push(content);
-
-      const editor = createEditor();
-      docEditors.push(editor);
-      docSubscriptions.push(wireEditor(editor, content));
-    }
-  });
-
-  it('all pad contents match initially', async () => {
-    const expectedValue = docContents[0].getValue();
-    const expectedValues = docContents.map(() => toJS(expectedValue));
-    const values = docContents.map((pc) => pc.getValue());
-    expect(values).toMatchObject(expectedValues);
-  });
-
-  it('makes random changes to the editors', async () => {
+  it('makes random changes to the editors and pad contents converge', async () => {
+    expect(editors.length).toBeGreaterThan(0);
     jest.useFakeTimers();
     await tickUntil(
-      randomChangesToEditors(docEditors, randomChangeCountPerReplica),
+      randomChangesToEditors(editors, randomChangeCountPerReplica),
       FAKE_TIME_TICK_MS
     );
-  });
 
-  it('pad contents converge', async () => {
-    jest.useFakeTimers();
     await tickUntil(
       waitForExpect(() => {
-        const expectedValue = docContents[0].getValue();
-        const expectedValues = docContents.map(() => toJS(expectedValue));
-        const values = docContents.map((pc) => pc.getValue());
-        expect(values).toMatchObject(expectedValues);
+        for (const editor of editors) {
+          console.log('%j', editor.children);
+          for (const editor2 of editors) {
+            console.log('%j', editor2.children);
+            expect(editor.children).toMatchObject(editor2.children);
+            console.log('SAME');
+          }
+        }
       }),
       FAKE_TIME_TICK_MS
     );
-  });
 
-  it('pad contents match each editor content', () => {
-    const expectedValues = docContents.map((pc) => pc.getValue());
-    const values = docEditors.map((pe) => toJS(pe.children));
-    expect(values).toMatchObject(expectedValues);
-  });
-
-  afterAll(() => {
-    for (const sub of docSubscriptions) {
-      sub.unsubscribe();
-    }
-  });
-
-  afterAll(() => {
-    for (const replica of replicas) {
-      replica.stop();
-    }
+    expect(editors[0].children.length).toBeGreaterThan(0);
   });
 
   afterAll((done) => {
     websocketServer.stop(done);
   });
 });
-
-function wireEditor(editor: Editor, content: SyncEditor) {
-  const sub = content.slateOps().subscribe((ops) => {
-    Editor.withoutNormalizing(editor, () => {
-      for (const op of ops) {
-        editor.apply(op);
-      }
-    });
-  });
-
-  editor.children = content.getValue();
-  editor.onChange = () => {
-    const ops = editor.operations;
-    if (ops && ops.length) {
-      editor.operations = [];
-      content.sendSlateOperations(ops);
-    }
-  };
-
-  return sub;
-}
-
-async function randomChangesToEditors(editors: Editor[], changeCount: number) {
-  await Promise.all(
-    editors.map((editor) => randomChangesToEditor(editor, changeCount))
-  );
-}
-
-async function randomChangesToEditor(editor: Editor, changeCount: number) {
-  for (let i = 0; i < changeCount; i += 1) {
-    // simulation
-    // eslint-disable-next-line no-await-in-loop
-    await randomSmallTimeout();
-    const ops = randomChangeToEditor(editor);
-    Editor.withoutNormalizing(editor, () => {
-      for (const op of ops) {
-        editor.apply(op);
-      }
-    });
-  }
-}
-
-function randomChangeToEditor(editor: Editor): Operation[] {
-  const candidates = editor.children;
-  const candidateIndex = pickRandomIndex(candidates);
-  const candidate = candidates[candidateIndex] as { children: Node[] };
-  const text = ((candidate.children as Node[])[0] as { text: string })
-    .text as string;
-
-  if (text.length < 6) {
-    return randomInsert(candidateIndex, text);
-  }
-
-  // TODO: random merge
-  const candidateOp = pickRandom([randomInsert, randomRemove, randomSplit]);
-
-  return candidateOp(candidateIndex, text, candidate);
-}
-
-function randomInsert(index: number, text: string): Operation[] {
-  const ops: Operation[] = [];
-  const pos = pickRandomIndex(text);
-  ops.push({
-    type: 'insert_text',
-    path: [index, 0],
-    offset: pos,
-    text: randomChar(),
-  });
-
-  return ops;
-}
-
-function randomRemove(index: number, text: string): Operation[] {
-  const ops: Operation[] = [];
-  const pos = pickRandomIndex(text);
-  ops.push({
-    type: 'remove_text',
-    path: [index, 0],
-    offset: pos,
-    text: text[pos],
-  });
-
-  return ops;
-}
-
-function randomSplit(index: number, text: string, node: Element): Operation[] {
-  const ops: Operation[] = [];
-  const pos = pickRandomIndex(text);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { children: _, ...props } = node;
-
-  ops.push({
-    type: 'split_node',
-    path: [index, 0],
-    position: pos,
-    properties: {},
-  });
-
-  ops.push({
-    type: 'split_node',
-    path: [index],
-    position: 1,
-    properties: {
-      ...props,
-      id: nanoid(),
-    } as Partial<SyncNode>,
-  });
-
-  return ops;
-}
-
-function randomSmallTimeout() {
-  return timeout(Math.floor(Math.random() * maxSmallTimeout));
-}
-
-function pickRandom(arr: Array<any>): any {
-  const index = pickRandomIndex(arr);
-  return arr[index];
-}
-
-function pickRandomIndex(arr: Array<any> | string): number {
-  return Math.floor(Math.random() * arr.length);
-}
