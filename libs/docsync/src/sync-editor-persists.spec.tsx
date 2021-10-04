@@ -12,7 +12,7 @@ interface TestComponentProps {
   onChange?: () => void;
 }
 
-const TestComponent = ({ editor, onChange, onLoaded }: TestComponentProps) => {
+function TestComponent({ editor, onChange, onLoaded }: TestComponentProps) {
   const [loaded, setLoaded] = useState<boolean>(false);
   const syncEditor = withDocSync(editor, 'docid');
   useEffect(() => {
@@ -32,7 +32,7 @@ const TestComponent = ({ editor, onChange, onLoaded }: TestComponentProps) => {
     return () => syncEditor.destroy();
   }, [syncEditor, onLoaded, onChange]);
   return <pre>{JSON.stringify({ loaded })}</pre>;
-};
+}
 
 describe('pad editor persistence', () => {
   let editor: Editor | undefined;

@@ -1,35 +1,50 @@
-/* eslint-disable jest/no-done-callback */
-// existing granular tests
-/* eslint-disable jest/expect-expect */
+import { useEffect } from 'react';
 import { nanoid } from 'nanoid';
 import { Server as WebSocketServer, WebSocket } from 'mock-socket';
 import waitForExpect from 'wait-for-expect';
-import fetch from 'jest-fetch-mock';
 import { Subscription } from 'rxjs';
 import { Editor, createEditor, Operation, Node } from 'slate';
-import {
-  syncApiServer,
-  createWebsocketServer,
-  timeout,
-  TestStorage,
-  tickUntil,
-} from '@decipad/testutils';
-import { DocSync, SyncEditor } from '.';
+import { createWebsocketServer, timeout, tickUntil } from '@decipad/testutils';
 import randomChar from './utils/random-char';
-import { toJS } from './utils/to-js';
-import { SyncNode } from './types';
+import { withDocSync } from '.';
 
 waitForExpect.defaults.interval = 500;
 
-const fetchPrefix = 'http://localhost:3333';
-const maxTinyTimeout = 50;
+const FAKE_TIME_TICK_MS = 50;
+
 const maxSmallTimeout = 500;
 const replicaCount = 3;
 const randomChangeCountPerReplica = 100;
 
-const FAKE_TIME_TICK_MS = 50;
+interface TestComponentProps {
+  editor: Editor;
+  onLoaded?: (source: string) => void;
+  onChange?: () => void;
+}
 
-describe('sync', () => {
+function TestComponent({ editor, onChange, onLoaded }: TestComponentProps) {
+  const [loaded, setLoaded] = useState<boolean>(false);
+  const syncEditor = withDocSync(editor, 'docid');
+  useEffect(() => {
+    syncEditor.onLoaded((source: string) => {
+      setLoaded(true);
+
+      if (onLoaded) {
+        onLoaded(source);
+      }
+    });
+    syncEditor.onChange = () => {
+      if (onChange) {
+        onChange();
+      }
+    };
+
+    return () => syncEditor.destroy();
+  }, [syncEditor, onLoaded, onChange]);
+  return <pre>{JSON.stringify({ loaded })}</pre>;
+}
+
+describe('sync many', () => {
   const replicas: DocSync[] = [];
   let websocketServer: WebSocketServer;
   const docId = nanoid();
@@ -48,55 +63,10 @@ describe('sync', () => {
     websocketServer = new WebSocketServer('ws://localhost:3333/ws');
     deciWebsocketServer = createWebsocketServer();
     websocketServer.on('connection', deciWebsocketServer.socketHandler);
-
-    fetch.mockIf(
-      () => true,
-      syncApiServer(deciWebsocketServer, {
-        fetchPrefix,
-        maxTinyTimeout,
-      })
-    );
   });
 
   afterEach(() => {
     jest.useRealTimers();
-  });
-
-  it('can send and receive extraneous websocket messages', (done) => {
-    const docsync = replicas[0];
-    const WebsocketClass = docsync.websocketImpl();
-    const websocket = new WebsocketClass('bogus url');
-    let hadResponse = false;
-    let completed = false;
-    websocket.onopen = (event: Event) => {
-      if (completed) {
-        return;
-      }
-      expect(event).toBeDefined();
-      expect(websocket.binaryType).toBe('blob');
-      expect(websocket.extensions).toBe(undefined);
-      expect(websocket.protocol).toBe('thisisagreattokenjustforyou');
-      expect(websocket.url).toBe('ws://localhost:3333/ws');
-
-      websocket.onclose = (closeEvent: Event) => {
-        expect(closeEvent).toBeDefined();
-        expect(hadResponse).toBe(true);
-        expect(websocket.readyState).toBe(WebSocket.CLOSED);
-        completed = true;
-        done();
-      };
-
-      websocket.onmessage = (messageEvent: MessageEvent) => {
-        const m = JSON.parse(messageEvent.data.toString());
-        expect(m).toMatchObject({ type: 'pong' });
-        hadResponse = true;
-        websocket.close();
-      };
-    };
-
-    websocket.send(JSON.stringify({ type: 'ping' }));
-
-    expect(websocket.readyState).toBe(WebSocket.CONNECTING);
   });
 
   it('creates a pad on one of the replicas', async () => {
