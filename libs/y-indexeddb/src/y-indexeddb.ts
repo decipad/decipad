@@ -107,7 +107,7 @@ export class IndexeddbPersistence extends Observable<string> {
     this._storeUpdate = async (update: Uint8Array) => {
       await this._mux.push(async () => {
         if (this.db) {
-          const updatesStore = getUpdatesStore(this);
+          const updatesStore = getUpdatesStore(this, true);
           await idb.addAutoKey(updatesStore, update);
           if (++this._dbsize >= PREFERRED_TRIM_SIZE) {
             // debounce store call

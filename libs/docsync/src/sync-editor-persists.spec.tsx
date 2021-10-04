@@ -18,6 +18,7 @@ const TestComponent = ({ editor, onChange, onLoaded }: TestComponentProps) => {
   useEffect(() => {
     syncEditor.onLoaded((source: string) => {
       setLoaded(true);
+
       if (onLoaded) {
         onLoaded(source);
       }
@@ -36,19 +37,24 @@ const TestComponent = ({ editor, onChange, onLoaded }: TestComponentProps) => {
 describe('pad editor persistence', () => {
   let editor: Editor | undefined;
   let renderResult: ReturnType<typeof render>;
-  let onLoadedImpl: (source: string) => void | undefined;
+  let onLoadedImpl: ((source: string) => void) | undefined;
   const onLoaded = (source: string) => {
-    if (onLoadedImpl) {
-      onLoadedImpl(source);
-    }
+    act(() => {
+      if (onLoadedImpl) {
+        onLoadedImpl(source);
+      }
+    });
   };
 
-  let onChangeImpl: () => void | undefined;
+  let onChangeImpl: (() => void) | undefined;
   const onChange = () => {
-    if (onChangeImpl) {
-      onChangeImpl();
-    }
+    act(() => {
+      if (onChangeImpl) {
+        onChangeImpl();
+      }
+    });
   };
+
   beforeAll(() => {
     editor = createEditor();
   });
@@ -61,13 +67,18 @@ describe('pad editor persistence', () => {
     });
   });
 
+  afterEach(() => {
+    onLoadedImpl = undefined;
+    onChangeImpl = undefined;
+  });
+
   test('loads', async () => {
     let loaded = false;
-
     onLoadedImpl = (source: string) => {
       expect(source).toBe('database');
       loaded = true;
     };
+
     act(() => {
       renderResult = render(
         <TestComponent
@@ -89,19 +100,17 @@ describe('pad editor persistence', () => {
     };
     const e = getDefined(editor);
 
-    act(() => {
-      e.apply({
-        type: 'insert_node',
-        path: [0],
-        node: { children: [{ text: '' }] },
-      });
+    e.apply({
+      type: 'insert_node',
+      path: [0],
+      node: { children: [{ text: '' }] },
+    });
 
-      e.apply({
-        type: 'insert_text',
-        path: [0, 0],
-        offset: 0,
-        text: 'A new string of text to be inserted.',
-      });
+    e.apply({
+      type: 'insert_text',
+      path: [0, 0],
+      offset: 0,
+      text: 'A new string of text to be inserted.',
     });
 
     await waitForExpect(() => {
@@ -120,7 +129,7 @@ describe('pad editor persistence', () => {
     act(() => {
       renderResult = render(
         <TestComponent
-          editor={getDefined(editor2)}
+          editor={editor2}
           onLoaded={onLoaded}
           onChange={onChange}
         />

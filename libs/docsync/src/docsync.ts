@@ -65,30 +65,25 @@ function docSyncEditor(
       events.on('disconnected', cb);
     },
     destroy() {
+      events.removeAllListeners();
       doc.destroy();
     },
   });
 }
 
 export function withDocSync(editor: Editor, docId: string): DocSyncEditor {
-  const doc = useMemo(() => new YDoc(), [docId]);
-  const store = useMemo(
-    () => new IndexeddbPersistence(docId, doc),
-    [docId, doc]
-  );
+  const doc = new YDoc();
+  const shared = doc.getArray<SyncElement>('content');
+  const store = new IndexeddbPersistence(docId, doc);
   const wsAddress =
     process.env.NEXT_PUBLIC_DECI_WS_URL || 'ws://localhost:3333/ws';
-
-  const ws = useMemo(
-    () =>
-      new WebsocketProvider(wsAddress, docId, doc, {
-        connect: false,
-      }),
-    [docId, doc]
-  );
-  const shared = doc.getArray<SyncElement>('content');
+  const ws = new WebsocketProvider(wsAddress, docId, doc, {
+    connect: false,
+  });
   const syncEditor = withCursor(withYjs(editor, shared), ws.awareness);
   useCursors(syncEditor);
 
-  return docSyncEditor(syncEditor, doc, store, ws);
+  return useMemo(() => {
+    return docSyncEditor(syncEditor, doc, store, ws);
+  }, [docId, editor]);
 }
