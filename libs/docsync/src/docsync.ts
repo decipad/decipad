@@ -40,8 +40,8 @@ function docSyncEditor(
 ): DocSyncEditor {
   const events = new EventEmitter();
 
-  store.on('sync', () => events.emit('loaded', 'database'));
-  ws.on('sync', () => events.emit('loaded', 'websocket'));
+  store.on('synced', () => events.emit('loaded', 'database'));
+  ws.on('synced', () => events.emit('loaded', 'websocket'));
   ws.on('status', (event: StatusEvent) => {
     if (event.status === 'connected') {
       events.emit('connected');
