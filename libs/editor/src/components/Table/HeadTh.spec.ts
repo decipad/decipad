@@ -15,8 +15,8 @@ describe('changeColumnType', () => {
     const th = table.children[1].children[0].children[0];
     const td = table.children[2].children[0].children[0];
 
-    expect(th.attributes?.cellType).toEqual({ kind: 'number', unit: null });
-    expect(td.attributes?.cellType).toEqual({ kind: 'number', unit: null });
+    expect(th.attributes?.cellType).toEqual('number');
+    expect(td.attributes?.cellType).toEqual('number');
   });
 
   it('cleans non-numeric cells', () => {
