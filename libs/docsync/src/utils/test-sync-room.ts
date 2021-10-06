@@ -1,5 +1,5 @@
 import { nanoid } from 'nanoid';
-import { equal } from 'assert';
+import { strictEqual } from 'assert';
 import { applyUpdate, encodeStateAsUpdate } from 'yjs';
 import { timeout } from '@decipad/utils';
 import {
@@ -47,8 +47,9 @@ export function testSyncRoom(room: string) {
     roomId: string,
     message: Uint8Array
   ): Promise<void> {
+    console.log('broadcast');
     await timeout(randomTimeout());
-    equal(room, roomId);
+    strictEqual(room, roomId);
     for (const [conn, socket] of connections) {
       if (fromConn !== conn) {
         socket.send(message);
@@ -57,6 +58,7 @@ export function testSyncRoom(room: string) {
   }
 
   return async function socketHandler(socket: WebSocket) {
+    console.log('socketHandler');
     const conn = nanoid();
     connections.set(conn, socket);
 
@@ -65,6 +67,7 @@ export function testSyncRoom(room: string) {
     };
 
     const send = async (to: string, message: Uint8Array) => {
+      console.log('send to', to);
       const targetSocket = connections.get(to);
       if (targetSocket) {
         await timeout(randomTimeout());
