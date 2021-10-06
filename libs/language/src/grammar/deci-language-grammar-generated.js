@@ -4,7 +4,6 @@ function id(x) {
   return x[0];
 }
 
-// Using require because nearley compiles things into an IIFE
 import { tokenizer } from './tokenizer';
 
 const abbreviatedPrefixes = {
@@ -1239,7 +1238,7 @@ let ParserRules = [
     postprocess: (d) => {
       return addArrayLoc(
         {
-          name: d[0].map((t) => t.value).join(''),
+          name: d[0][0].value,
         },
         d[0]
       );
@@ -1263,11 +1262,7 @@ let ParserRules = [
   },
   {
     name: 'multiplicativeOperator',
-    symbols: [
-      { literal: ' ' },
-      'multiplicativeOperator$subexpression$2',
-      { literal: ' ' },
-    ],
+    symbols: ['__', 'multiplicativeOperator$subexpression$2', '__'],
     postprocess: (d) => {
       return addArrayLoc(
         {
