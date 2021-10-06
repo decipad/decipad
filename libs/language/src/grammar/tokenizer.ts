@@ -26,6 +26,7 @@ export const tokenizer = moo.states({
     equals: '==',
     lessThanOrEquals: '<=',
     greaterThanOrEquals: '>=',
+    arrow: '=>',
     twoStars: '**',
     twoDots: '..',
 
