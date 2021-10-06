@@ -1,29 +1,25 @@
 import { QueryHookOptions, useQuery } from '@apollo/client';
-import {
-  Button,
-  Modal,
-  ModalBody,
-  ModalContent,
-  ModalOverlay,
-} from '@chakra-ui/react';
 import { Editor } from '@decipad/editor';
 import {
-  PermissionType,
   GetPadById,
   GetPadByIdVariables,
+  GetWorkspaceById,
+  GetWorkspaceByIdVariables,
   GET_PAD_BY_ID,
+  GET_WORKSPACE_BY_ID,
+  PermissionType,
   useSharePadWithEmail,
   useSharePadWithSecret,
 } from '@decipad/queries';
-import { LoadingSpinnerPage, NotebookShareMenu } from '@decipad/ui';
+import { LoadingSpinnerPage, PadTopbar } from '@decipad/ui';
 import styled from '@emotion/styled';
+import { signOut, useSession } from 'next-auth/client';
 import { FC, useState } from 'react';
-import { FiArrowLeft } from 'react-icons/fi';
 import { Link, useLocation } from 'react-router-dom';
 import { getSecretPadLink } from '../lib/secret';
 
 const Wrapper = styled('div')({
-  padding: '16px 32px',
+  padding: '16px',
 });
 
 const ErrorWrapper = styled('div')({
@@ -52,16 +48,9 @@ const LinkButton = styled(Link)({
   gap: '0.75rem',
 });
 
-const TopBarWrapper = styled('div')({
-  display: 'flex',
-  width: '100%',
-  justifyContent: 'space-between',
-  alignItems: 'center',
-  paddingBottom: '16px',
-});
-
 const EditorWrapper = styled('div')({
   position: 'relative',
+  marginTop: '2rem',
 });
 
 const EditorInner = styled('div')({
@@ -95,20 +84,37 @@ export const Pad = ({
       ? { headers: { authorization: `Bearer ${secret}` } }
       : undefined,
   });
+
+  const [session] = useSession();
+
+  if (!session || !session.user) {
+    throw new Error(
+      'The dashboard topbar requires an active session and user account'
+    );
+  }
+
+  const {
+    data: workspace,
+    loading: workspaceLoading,
+    error: workspaceError,
+  } = useQuery<GetWorkspaceById, GetWorkspaceByIdVariables>(
+    GET_WORKSPACE_BY_ID,
+    { variables: { id: workspaceId } }
+  );
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
   const [sharePadWithEmail] = useSharePadWithEmail();
   const [sharePadWithSecret, { loading: secretLoading }] =
     useSharePadWithSecret();
   const [shareSecret, setShareSecret] = useState<string>();
 
-  if (loading) {
+  if (loading || workspaceLoading) {
     return <LoadingSpinnerPage />;
   }
 
-  if (error) {
+  if (error || workspaceError) {
     return (
       <ErrorWrapper>
-        <ErrorHeader>Error loading pad: ${error.message}</ErrorHeader>
+        <ErrorHeader>Error loading pad: ${error?.message}</ErrorHeader>
         <LinkButton to={`/workspaces/${workspaceId}`}>
           Back to workspace
         </LinkButton>
@@ -118,68 +124,51 @@ export const Pad = ({
 
   return (
     <Wrapper>
-      <TopBarWrapper>
-        <LinkButton to={`/workspaces/${workspaceId}`}>
-          <FiArrowLeft />
-          Workspace
-        </LinkButton>
-        {enableShare && (
-          <Button
-            onClick={async () => {
-              setShareMenuOpen(!shareMenuOpen);
-              if (!shareSecret && !secretLoading) {
-                const response = await sharePadWithSecret({
-                  variables: {
-                    id: padId,
-                    permissionType: PermissionType.READ,
-                    canComment: false,
-                  },
-                });
-                if (response?.data?.sharePadWithSecret) {
-                  setShareSecret(response.data.sharePadWithSecret);
-                }
-              }
-            }}
-          >
-            Share
-          </Button>
-        )}
-        {shareMenuOpen && (
-          <Modal isOpen onClose={() => setShareMenuOpen(false)}>
-            <ModalOverlay />
-            <ModalBody>
-              <ModalContent>
-                <NotebookShareMenu
-                  link={
-                    shareSecret
-                      ? getSecretPadLink(workspaceId, padId, shareSecret)
-                      : 'Loading...'
-                  }
-                  onShareWithEmail={async (email, write) => {
-                    await sharePadWithEmail({
-                      variables: {
-                        id: padId,
-                        email,
-                        permissionType: write
-                          ? PermissionType.WRITE
-                          : PermissionType.READ,
-                        canComment: true,
-                      },
-                    });
-                  }}
-                />
-              </ModalContent>
-            </ModalBody>
-          </Modal>
-        )}
-        <a
-          href="https://www.notion.so/decipad/What-is-Deci-d140cc627f1e4380bb8be1855272f732"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Documentation
-        </a>
-      </TopBarWrapper>
+      <PadTopbar
+        workspaceId={workspaceId}
+        workspaceName={workspace?.getWorkspaceById?.name ?? ''}
+        padName={
+          data?.getPadById?.name !== ''
+            ? data?.getPadById?.name
+            : '<unnamed-notebook>'
+        }
+        name={session.user.name}
+        email={session.user.email ?? ''}
+        onLogout={signOut}
+        enableShare={enableShare}
+        shareButtonOnClick={async () => {
+          setShareMenuOpen(!shareMenuOpen);
+          if (!shareSecret && !secretLoading) {
+            const response = await sharePadWithSecret({
+              variables: {
+                id: padId,
+                permissionType: PermissionType.READ,
+                canComment: false,
+              },
+            });
+            if (response?.data?.sharePadWithSecret) {
+              setShareSecret(response.data.sharePadWithSecret);
+            }
+          }
+        }}
+        shareMenuLink={
+          shareSecret
+            ? getSecretPadLink(workspaceId, padId, shareSecret)
+            : 'Loading...'
+        }
+        onShareWithEmail={async (email, write) => {
+          await sharePadWithEmail({
+            variables: {
+              id: padId,
+              email,
+              permissionType: write
+                ? PermissionType.WRITE
+                : PermissionType.READ,
+              canComment: true,
+            },
+          });
+        }}
+      />
       <EditorWrapper>
         <EditorInner>
           {data && data.getPadById && (

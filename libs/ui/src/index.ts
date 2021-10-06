@@ -13,4 +13,9 @@ export * from './pages';
 export * as Icons from './icons';
 
 // TODO temporary while templates unfinished
-export { EmptyWorkspaceCta, NotebookShareMenu } from './organisms';
+export {
+  EmptyWorkspaceCta,
+  NotebookShareMenu,
+  AccountAvatarMenu,
+} from './organisms';
+export { Button } from './atoms';

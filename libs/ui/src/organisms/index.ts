@@ -1,3 +1,4 @@
+export { AccountAvatarMenu } from './AccountAvatarMenu/AccountAvatarMenu';
 export { AccountMenu } from './AccountMenu/AccountMenu';
 export { EmptyWorkspaceCta } from './EmptyWorkspaceCta/EmptyWorkspaceCta';
 export { NotebookListItem } from './NotebookListItem/NotebookListItem';

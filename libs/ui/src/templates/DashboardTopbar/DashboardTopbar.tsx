@@ -1,9 +1,9 @@
 import { css } from '@emotion/react';
-import { ComponentProps, useState } from 'react';
-
+import { ComponentProps } from 'react';
 import { Button } from '../../atoms';
-import { NotebookListHeader, AccountAvatar } from '../../molecules';
+import { AccountAvatar, NotebookListHeader } from '../../molecules';
 import { AccountMenu } from '../../organisms';
+import { AccountAvatarMenu } from '../../organisms/AccountAvatarMenu/AccountAvatarMenu';
 import { smallestDesktop, smallestMobile } from '../../primitives';
 import { notebookList } from '../../styles';
 import { noop, viewportCalc } from '../../utils';
@@ -56,7 +56,6 @@ export const DashboardTopbar = ({
   email,
   onLogout,
 }: DashboardTopbarProps): ReturnType<React.FC> => {
-  const [menuOpen, setMenuOpen] = useState(false);
   return (
     <div css={styles}>
       <div css={leftStyles}>
@@ -69,27 +68,7 @@ export const DashboardTopbar = ({
         <Button primary extraSlim onClick={onCreateNotebook}>
           Create New
         </Button>
-        <div css={{ position: 'relative' }}>
-          <AccountAvatar
-            menuOpen={menuOpen}
-            name={name}
-            onClick={() => setMenuOpen(!menuOpen)}
-          />
-          {menuOpen && (
-            <div
-              css={{
-                position: 'absolute',
-                minWidth: '120px',
-                width: 'max-content',
-                maxWidth: '50vw',
-                top: 'calc(100% + 8px)',
-                right: 0,
-              }}
-            >
-              <AccountMenu name={name} email={email} onLogout={onLogout} />
-            </div>
-          )}
-        </div>
+        <AccountAvatarMenu name={name} email={email} onLogout={onLogout} />
       </div>
     </div>
   );

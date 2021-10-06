@@ -1,6 +1,7 @@
 import { css } from '@emotion/react';
 import {
   black,
+  electricGreen200,
   p13SemiBold,
   shortAnimationDuration,
   transparency,
@@ -29,12 +30,18 @@ const primaryStyles = css({
   color: white.rgb,
   boxShadow: `0 0 0 1px ${white.rgb}`,
 });
+
+const secondaryStyles = css({
+  backgroundColor: electricGreen200.rgb,
+  color: black.rgb,
+});
+
 const extraSlimStyles = css({
   padding: '6px 14px',
 });
 
 type ButtonProps = {
-  readonly primary: true; // not all variants implemented yet
+  readonly primary?: boolean;
   readonly extraSlim?: boolean;
 
   readonly submit?: boolean;
@@ -46,7 +53,7 @@ type ButtonProps = {
 };
 
 export const Button = ({
-  primary,
+  primary = false,
   extraSlim = false,
   submit = primary,
   disabled = false,
@@ -58,7 +65,12 @@ export const Button = ({
     <button
       disabled={disabled}
       type={submit ? 'submit' : 'button'}
-      css={[styles, primary && primaryStyles, extraSlim && extraSlimStyles]}
+      css={[
+        styles,
+        secondaryStyles,
+        primary && primaryStyles,
+        extraSlim && extraSlimStyles,
+      ]}
       onClick={(event) => {
         event.preventDefault();
         onClick();
