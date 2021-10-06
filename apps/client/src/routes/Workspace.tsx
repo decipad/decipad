@@ -78,7 +78,7 @@ export function Workspace({
           )}`
         );
       } catch (err) {
-        addToast(`Error creating pad: ${(err as any).message}`, {
+        addToast(`Error creating pad: ${err.message}`, {
           appearance: 'error',
         });
       } finally {
