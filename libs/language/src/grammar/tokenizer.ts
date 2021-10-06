@@ -1,4 +1,4 @@
-import moo from 'moo';
+import moo, { Token } from 'moo';
 
 const keywordStrings = [
   'if',
@@ -17,12 +17,18 @@ const keywords = moo.keywords(
   Object.fromEntries(keywordStrings.map((kw) => [`${kw} keyword`, kw]))
 );
 
-export const lexer = moo.states({
+export const tokenizer = moo.states({
   main: {
     ws: { match: /[ \t\n\v\f]+/, lineBreaks: true },
 
     // Punctuation
-    equalSign: '=',
+    notEquals: '!=',
+    equals: '==',
+    lessThanOrEquals: '<=',
+    greaterThanOrEquals: '>=',
+    arrow: '=>',
+    twoStars: '**',
+    twoDots: '..',
 
     dot: '.',
     bang: '!',
@@ -41,9 +47,8 @@ export const lexer = moo.states({
     lessThan: '<',
     greaterThan: '>',
     colon: ':',
-    equals: '==',
-    notEquals: '!=',
     comma: ',',
+    equalSign: '=',
 
     andSign: '&&',
     orSign: '||',
@@ -78,3 +83,6 @@ export const lexer = moo.states({
     },
   },
 });
+
+export const tokenize = (source: string): Token[] =>
+  Array.from(tokenizer.reset(source));

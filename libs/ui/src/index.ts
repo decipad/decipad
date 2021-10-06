@@ -19,3 +19,4 @@ export {
   AccountAvatarMenu,
 } from './organisms';
 export { Button } from './atoms';
+export { TableColumnActions } from './molecules';
