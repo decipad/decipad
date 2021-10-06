@@ -687,6 +687,15 @@
           "options": {
             "command": "yarn tsc -b libs/fnqueue"
           }
+        },
+        "test": {
+          "executor": "@nrwl/jest:jest",
+          "outputs": ["coverage/libs/fnqueue"],
+          "options": {
+            "jestConfig": "libs/fnqueue/jest.config.js",
+            "passWithNoTests": false,
+            "testCoverage": true
+          }
         }
       }
     },

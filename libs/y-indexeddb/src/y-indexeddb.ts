@@ -1,46 +1,66 @@
 import * as Y from 'yjs';
 import * as idb from 'lib0/indexeddb';
 import { Observable } from 'lib0/observable';
-import { getDefined } from '@decipad/utils';
+import { getDefined, getDefinedPromise } from '@decipad/utils';
 import { fnQueue } from '@decipad/fnqueue';
 
 const updatesStoreName = 'updates';
 
 export const PREFERRED_TRIM_SIZE = 500;
 
-function getUpdatesStore(idbPersistence: IndexeddbPersistence, write = false) {
-  const [updatesStore] = idb.transact(
-    getDefined(idbPersistence.db),
-    [updatesStoreName],
-    write ? 'readwrite' : 'readonly'
-  );
+function getUpdatesStore(
+  idbPersistence: IndexeddbPersistence,
+  write = false
+): IDBObjectStore | null {
+  try {
+    const [updatesStore] = idb.transact(
+      getDefined(idbPersistence.db),
+      [updatesStoreName],
+      write ? 'readwrite' : 'readonly'
+    );
+    return updatesStore;
+  } catch (err) {
+    if ((err as Error).name === 'InvalidStateError') {
+      return null;
+    }
+    throw err;
+  }
+}
 
-  return updatesStore;
+async function maybeWithStore<T>(
+  idbPersistence: IndexeddbPersistence,
+  write: boolean,
+  fn: (store: IDBObjectStore) => Promise<T> | void
+): Promise<T | void> {
+  const store = getUpdatesStore(idbPersistence, write);
+  if (store) {
+    return await fn(store);
+  }
 }
 
 export async function fetchUpdates(
   idbPersistence: IndexeddbPersistence
-): Promise<IDBObjectStore> {
+): Promise<void> {
   return await idbPersistence._mux.push(async () => {
-    let updatesStore = getUpdatesStore(idbPersistence);
-    const updates = await idb.getAll(
-      updatesStore,
-      idb.createIDBKeyRangeLowerBound(idbPersistence._dbref, false)
-    );
+    await maybeWithStore(idbPersistence, false, async (store) => {
+      const updates = await idb.getAll(
+        store,
+        idb.createIDBKeyRangeLowerBound(idbPersistence._dbref, false)
+      );
 
-    idbPersistence.doc.transact(() =>
-      updates.forEach((val) => Y.applyUpdate(idbPersistence.doc, val))
-    );
+      idbPersistence.doc.transact(() =>
+        updates.forEach((val) => Y.applyUpdate(idbPersistence.doc, val))
+      );
 
-    updatesStore = getUpdatesStore(idbPersistence);
-    const lastKey = await idb.getLastKey(updatesStore);
-    idbPersistence._dbref = lastKey + 1;
-
-    updatesStore = getUpdatesStore(idbPersistence);
-    const cnt = await idb.count(updatesStore);
-    idbPersistence._dbsize = cnt;
-
-    return updatesStore;
+      await maybeWithStore(idbPersistence, false, async (store) => {
+        const lastKey = await idb.getLastKey(store);
+        idbPersistence._dbref = lastKey + 1;
+        await maybeWithStore(idbPersistence, false, async (store) => {
+          const cnt = await idb.count(store);
+          idbPersistence._dbsize = cnt;
+        });
+      });
+    });
   });
 }
 
@@ -48,18 +68,21 @@ export async function storeState(
   idbPersistence: IndexeddbPersistence,
   forceStore = true
 ): Promise<void> {
-  const updatesStore = await fetchUpdates(idbPersistence);
+  await fetchUpdates(idbPersistence);
 
   if (forceStore || idbPersistence._dbsize >= PREFERRED_TRIM_SIZE) {
-    await idb.addAutoKey(
-      updatesStore,
-      Y.encodeStateAsUpdate(idbPersistence.doc)
-    );
-    await idb.del(
-      updatesStore,
-      idb.createIDBKeyRangeUpperBound(idbPersistence._dbref, true)
-    );
-    idbPersistence._dbsize = await idb.count(updatesStore);
+    await maybeWithStore(idbPersistence, false, async (store) => {
+      await idb.addAutoKey(store, Y.encodeStateAsUpdate(idbPersistence.doc));
+      await maybeWithStore(idbPersistence, true, async (store) => {
+        await idb.del(
+          store,
+          idb.createIDBKeyRangeUpperBound(idbPersistence._dbref, true)
+        );
+        await maybeWithStore(idbPersistence, false, async (store) => {
+          idbPersistence._dbsize = await idb.count(store);
+        });
+      });
+    });
   }
 }
 
@@ -77,58 +100,80 @@ export class IndexeddbPersistence extends Observable<string> {
   public _dbref = 0;
   public _dbsize = 0;
   public _mux = fnQueue();
+  public _destroyed = false;
 
   private _db: Promise<IDBDatabase>;
-  private _storeTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  private _storeTimeoutId: ReturnType<typeof setTimeout> | undefined;
   /**
    * Timeout in ms untill data is merged and persisted in idb.
    */
   private _storeTimeout = 1000;
-  private _storeUpdate: (update: Uint8Array) => Promise<void>;
 
   constructor(name: string, doc: Y.Doc) {
     super();
     this.doc = doc;
     this.name = name;
     this._db = idb.openDB(name, (db) =>
-      idb.createStores(db, [['updates', { autoIncrement: true }], ['custom']])
+      idb.createStores(db, [['updates', { autoIncrement: true }]])
     );
     this.whenSynced = this._db.then(async (db) => {
       this.db = db;
       const currState = Y.encodeStateAsUpdate(doc);
       await fetchUpdates(this);
-      const updatesStore = getUpdatesStore(this, true);
-      await idb.addAutoKey(updatesStore, currState);
-      this.emit('synced', [this]);
-      this.synced = true;
-      return this;
+      return await maybeWithStore(
+        this,
+        true,
+        async (store): Promise<IndexeddbPersistence> => {
+          await idb.addAutoKey(store, currState);
+          this.emit('synced', [this]);
+          this.synced = true;
+          return this;
+        }
+      ).then((store) => {
+        return new Promise((resolve) => {
+          if (store) {
+            resolve(store);
+          }
+        });
+      });
     });
 
-    this._storeUpdate = async (update: Uint8Array) => {
-      await this._mux.push(async () => {
-        if (this.db) {
-          const updatesStore = getUpdatesStore(this, true);
-          await idb.addAutoKey(updatesStore, update);
-          if (++this._dbsize >= PREFERRED_TRIM_SIZE) {
-            // debounce store call
-            if (this._storeTimeoutId !== null) {
-              clearTimeout(this._storeTimeoutId);
-            }
-            this._storeTimeoutId = setTimeout(() => {
-              storeState(this, false);
-              this._storeTimeoutId = null;
-            }, this._storeTimeout);
-          }
-        }
-      });
-    };
-
-    doc.on('update', this._storeUpdate);
+    this._storeUpdate = this._storeUpdate.bind(this);
     this.destroy = this.destroy.bind(this);
-    doc.on('destroy', this.destroy);
+    doc.on('update', this._storeUpdate.bind(this));
+    doc.on('destroy', this.destroy.bind(this));
+  }
+
+  private async _storeUpdate(update: Uint8Array) {
+    await this._mux.push(async () => {
+      if (this.db) {
+        const store = getUpdatesStore(this, true);
+        if (!store) {
+          return;
+        }
+
+        await idb.addAutoKey(store, update);
+        if (++this._dbsize >= PREFERRED_TRIM_SIZE) {
+          // debounce store call
+          if (this._storeTimeoutId) {
+            clearTimeout(this._storeTimeoutId);
+          }
+          this._storeTimeoutId = setTimeout(async () => {
+            try {
+              await storeState(this, false);
+              this._storeTimeoutId = undefined;
+            } catch (err) {
+              console.error(err);
+              throw err;
+            }
+          }, this._storeTimeout);
+        }
+      }
+    });
   }
 
   async destroy(): Promise<void> {
+    this._destroyed = true;
     if (this._storeTimeoutId) {
       clearTimeout(this._storeTimeoutId);
     }

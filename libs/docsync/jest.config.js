@@ -16,5 +16,9 @@ module.exports = {
   },
 
   testEnvironment: 'jsdom',
-  setupFilesAfterEnv: [...setupFilesAfterEnv, 'fake-indexeddb/auto'],
+  setupFilesAfterEnv: [
+    ...setupFilesAfterEnv,
+    'fake-indexeddb/auto',
+    './jest.setup.js',
+  ],
 };

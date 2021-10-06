@@ -5,7 +5,7 @@
   },
   "include": ["src"],
   "references": [
-    { "path": "../../libs/utils" },
-    { "path": "../../libs/fn-queue" }
+    { "path": "../utils" },
+    { "path": "../fnqueue" }
   ]
 }

@@ -6,18 +6,13 @@ import { render } from '@testing-library/react';
 import { nanoid } from 'nanoid';
 import { Server as WebSocketServer } from 'mock-socket';
 import waitForExpect from 'wait-for-expect';
-import { Editor, createEditor, Node } from 'slate';
+import { Editor, createEditor } from 'slate';
+import { deepStrictEqual } from 'assert';
 import { tickUntil } from '@decipad/testutils';
 import { testSyncRoom } from './utils/test-sync-room';
 import { randomChangesToEditors } from './utils/random-changes';
+import { clone } from './utils/clone';
 import { withDocSync } from '.';
-
-waitForExpect.defaults.interval = 500;
-
-const FAKE_TIME_TICK_MS = 10;
-
-const replicaCount = 5;
-const randomChangeCountPerReplica = 200;
 
 interface TestComponentProps {
   editor: Editor;
@@ -26,6 +21,15 @@ interface TestComponentProps {
 }
 
 type Component = ReturnType<typeof render>;
+
+waitForExpect.defaults.interval = 500;
+const FAKE_TIME_TICK_MS = 10;
+const replicaCount = 5;
+const randomChangeCountPerReplica = 200;
+
+process.on('unhandledRejection', (reason) => {
+  console.log('REJECTION', reason);
+});
 
 function TestComponent({ editor, onChange, onLoaded }: TestComponentProps) {
   const [loaded, setLoaded] = useState<boolean>(false);
@@ -110,19 +114,21 @@ describe('sync many', () => {
       FAKE_TIME_TICK_MS
     );
 
-    await tickUntil(
-      waitForExpect(() => {
-        for (const editor of editors) {
-          console.log('%j', editor.children);
-          for (const editor2 of editors) {
-            console.log('%j', editor2.children);
-            expect(editor.children).toMatchObject(editor2.children);
-            console.log('SAME');
-          }
-        }
-      }),
-      FAKE_TIME_TICK_MS
-    );
+    // await tickUntil(
+    //   waitForExpect(() => {
+    //     const expectedContents = clone(editors[0].children);
+    //     expect(editors.length).toBe(replicaCount);
+    //     for (const editor2 of editors) {
+    //       expect(editor2.children).toMatchObject(expectedContents);
+    //     }
+    //   }),
+    //   FAKE_TIME_TICK_MS
+    // );
+
+    // editors.forEach((editor, index) => {
+    //   console.log('%d: %j', index, editor.children);
+    //   deepStrictEqual(editor.children, editors[0].children);
+    // });
 
     expect(editors[0].children.length).toBeGreaterThan(0);
   });
