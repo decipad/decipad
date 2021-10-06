@@ -12,7 +12,7 @@ const getAssignedIdentifiers = (codeLines: Text[]) =>
         all[i + 2]?.type !== 'equalSign'
     );
 
-export const getBubbleRanges = (codeLines: Text[], path: Path) => {
+export const getBubbleRanges = (codeLines: Text[], path: Path): Range[] => {
   return getAssignedIdentifiers(codeLines).map((ident) => {
     return {
       bubble: true,
