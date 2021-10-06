@@ -1,4 +1,3 @@
-import { buildType, serializeType } from '@decipad/language';
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -29,5 +28,5 @@ it('some buttons result in onChangeColumnType when clicked', async () => {
   userEvent.click(getByTitle(/type/i));
 
   userEvent.click(getByTitle(/number/i));
-  expect(onChange).toHaveBeenCalledWith(serializeType(buildType.number()));
+  expect(onChange).toHaveBeenCalledWith('number');
 });
