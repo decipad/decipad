@@ -1,7 +1,7 @@
 import * as Y from 'yjs';
 import * as idb from 'lib0/indexeddb';
 import { Observable } from 'lib0/observable';
-import { getDefined, getDefinedPromise } from '@decipad/utils';
+import { getDefined } from '@decipad/utils';
 import { fnQueue } from '@decipad/fnqueue';
 
 const updatesStoreName = 'updates';

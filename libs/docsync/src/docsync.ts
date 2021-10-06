@@ -41,12 +41,15 @@ function docSyncEditor(
   const events = new EventEmitter();
 
   store.on('synced', function onStoreSynced() {
+    console.log('store synced');
     events.emit('loaded', 'database');
   });
   ws.on('synced', function onWsSynced() {
+    console.log('ws synced');
     events.emit('loaded', 'websocket');
   });
   ws.on('status', function onWsStatus(event: StatusEvent) {
+    console.log('ws status:', event);
     if (event.status === 'connected') {
       events.emit('connected');
     } else if (event.status === 'disconnected') {
@@ -77,8 +80,9 @@ export function withDocSync(editor: Editor, docId: string): DocSyncEditor {
   const store = new IndexeddbPersistence(docId, doc);
   const wsAddress =
     process.env.NEXT_PUBLIC_DECI_WS_URL || 'ws://localhost:3333/ws';
+
   const ws = new WebsocketProvider(wsAddress, docId, doc, {
-    connect: false,
+    connect: true,
   });
   const syncEditor = withCursor(withYjs(editor, shared), ws.awareness);
   useCursors(syncEditor);

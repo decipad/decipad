@@ -1,5 +1,4 @@
-const process = require('process');
+// eslint-disable-next-line import/no-extraneous-dependencies
+const { WebSocket } = require('mock-socket');
 
-process.on('unhandledRejection', (reason) => {
-  console.log('REJECTION', reason);
-});
+global.WebSocket = WebSocket;

@@ -1,10 +1,10 @@
 /* eslint-disable jest/no-done-callback */
 /* eslint-disable jest/expect-expect */
+import { Server as WebSocketServer } from 'mock-socket';
 import { useEffect, useState } from 'react';
 import { act } from 'react-dom/test-utils';
 import { render } from '@testing-library/react';
 import { nanoid } from 'nanoid';
-import { Server as WebSocketServer } from 'mock-socket';
 import waitForExpect from 'wait-for-expect';
 import { Editor, createEditor } from 'slate';
 import { tickUntil } from '@decipad/testutils';
@@ -22,7 +22,7 @@ interface TestComponentProps {
 type Component = ReturnType<typeof render>;
 
 waitForExpect.defaults.interval = 500;
-const FAKE_TIME_TICK_MS = 10;
+const FAKE_TIME_TICK_MS = 100;
 const replicaCount = 2;
 const randomChangeCountPerReplica = 100;
 
@@ -31,15 +31,15 @@ function TestComponent({ editor, onChange, onLoaded }: TestComponentProps) {
   const syncEditor = withDocSync(editor, 'docid');
   useEffect(() => {
     syncEditor.onLoaded((source: string) => {
-      setLoaded(true);
+      act(() => setLoaded(true));
 
       if (onLoaded) {
-        onLoaded(source);
+        act(() => onLoaded(source));
       }
     });
     syncEditor.onChange = () => {
       if (onChange) {
-        onChange();
+        act(() => onChange());
       }
     };
 
@@ -75,6 +75,12 @@ describe('sync many', () => {
   const room = testSyncRoom(docId);
 
   beforeAll(() => {
+    websocketServer = new WebSocketServer('ws://localhost:3333/ws/docid');
+    websocketServer.on('connection', room);
+    websocketServer.start();
+  });
+
+  beforeAll(() => {
     act(() => {
       for (let i = 0; i < replicaCount; i += 1) {
         const editor = createEditor();
@@ -92,38 +98,21 @@ describe('sync many', () => {
     });
   });
 
-  beforeAll(() => {
-    websocketServer = new WebSocketServer('ws://localhost:3333/ws');
-    websocketServer.on('connection', room);
-  });
-
-  afterEach(() => {
-    jest.useRealTimers();
-  });
-
   it('makes random changes to the editors and pad contents converge', async () => {
     expect(editors.length).toBeGreaterThan(0);
-    jest.useFakeTimers();
 
-    await tickUntil(
-      () => randomChangesToEditors(editors, randomChangeCountPerReplica),
-      FAKE_TIME_TICK_MS
-    );
+    await randomChangesToEditors(editors, randomChangeCountPerReplica);
 
-    await tickUntil(
-      () =>
-        waitForExpect(() => {
-          const expectedContents = clone(editors[0].children);
-          expect(editors.length).toBe(replicaCount);
-          for (const editor2 of editors.slice(1)) {
-            expect(editor2.children).toMatchObject(expectedContents);
-          }
-        }),
-      FAKE_TIME_TICK_MS
-    );
-
+    // eslint-disable-next-line no-unused-expressions
+    await waitForExpect(() => {
+      const expectedContents = clone(editors[0].children);
+      expect(editors.length).toBe(replicaCount);
+      for (const editor2 of editors.slice(1)) {
+        expect(editor2.children).toMatchObject(expectedContents);
+      }
+    }, 29000);
     expect(editors[0].children.length).toBeGreaterThan(0);
-  });
+  }, 30000);
 
   afterAll((done) => {
     websocketServer.stop(done);
