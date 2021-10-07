@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '../../atoms';
 import { TinyArrow } from '../../icons';
 import { AccountAvatarMenu, NotebookShareMenu } from '../../organisms';
+import { grey100, grey300 } from '../../primitives';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -21,7 +22,7 @@ const leftWrapperStyles = css({
 const backButtonStyles = css({
   width: '28px',
   height: '28px',
-  backgroundColor: '#ECF0F6',
+  backgroundColor: grey100.rgb,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -41,7 +42,7 @@ const pathDividerStyles = css({
 });
 
 const grayColorStyles = css({
-  color: '#777E89',
+  color: grey300.rgb,
 });
 
 const rightWrapperStyles = css({
