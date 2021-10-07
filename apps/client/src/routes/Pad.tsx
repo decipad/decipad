@@ -62,6 +62,10 @@ const useGetPadByIdQuery = (
   options: QueryHookOptions<GetPadById, GetPadByIdVariables>
 ) => useQuery<GetPadById, GetPadByIdVariables>(GET_PAD_BY_ID, options);
 
+const useGetWorkspaceByIdQuery = (
+  options: QueryHookOptions<GetWorkspaceById, GetWorkspaceByIdVariables>
+) => useQuery(GET_WORKSPACE_BY_ID, options);
+
 export interface PadProps {
   workspaceId: string;
   padId: string;
@@ -74,17 +78,7 @@ export const Pad = ({
   padId,
   enableShare = true,
 }: PadProps): ReturnType<FC> => {
-  const { search } = useLocation();
-  const secret = new URLSearchParams(search).get('secret') ?? undefined;
-
-  const { data, loading, error } = useGetPadByIdQuery({
-    variables: { id: padId },
-    // TODO share this with other queries, and the docsync authorization header
-    context: secret
-      ? { headers: { authorization: `Bearer ${secret}` } }
-      : undefined,
-  });
-
+  // session handling
   const [session] = useSession();
 
   if (!session || !session.user) {
@@ -93,28 +87,46 @@ export const Pad = ({
     );
   }
 
+  // getting the secret
+  const { search } = useLocation();
+  const secret = new URLSearchParams(search).get('secret') ?? undefined;
+
+  // sharing pad mutations
+  const [sharePadWithEmail] = useSharePadWithEmail();
+  const [sharePadWithSecret, { loading: secretLoading }] =
+    useSharePadWithSecret();
+
+  // states
+  const [shareSecret, setShareSecret] = useState<string>();
+  const [shareMenuOpen, setShareMenuOpen] = useState(false);
+
+  // queries
+  const {
+    data: pad,
+    loading: padLoading,
+    error: padError,
+  } = useGetPadByIdQuery({
+    variables: { id: padId },
+    // TODO share this with other queries, and the docsync authorization header
+    context: secret
+      ? { headers: { authorization: `Bearer ${secret}` } }
+      : undefined,
+  });
+
   const {
     data: workspace,
     loading: workspaceLoading,
     error: workspaceError,
-  } = useQuery<GetWorkspaceById, GetWorkspaceByIdVariables>(
-    GET_WORKSPACE_BY_ID,
-    { variables: { id: workspaceId } }
-  );
-  const [shareMenuOpen, setShareMenuOpen] = useState(false);
-  const [sharePadWithEmail] = useSharePadWithEmail();
-  const [sharePadWithSecret, { loading: secretLoading }] =
-    useSharePadWithSecret();
-  const [shareSecret, setShareSecret] = useState<string>();
+  } = useGetWorkspaceByIdQuery({ variables: { id: workspaceId } });
 
-  if (loading || workspaceLoading) {
+  if (padLoading || workspaceLoading) {
     return <LoadingSpinnerPage />;
   }
 
-  if (error || workspaceError) {
+  if (padError || workspaceError) {
     return (
       <ErrorWrapper>
-        <ErrorHeader>Error loading pad: ${error?.message}</ErrorHeader>
+        <ErrorHeader>Error loading pad: ${padError?.message}</ErrorHeader>
         <LinkButton to={`/workspaces/${workspaceId}`}>
           Back to workspace
         </LinkButton>
@@ -128,8 +140,8 @@ export const Pad = ({
         workspaceId={workspaceId}
         workspaceName={workspace?.getWorkspaceById?.name ?? ''}
         padName={
-          data?.getPadById?.name !== ''
-            ? data?.getPadById?.name
+          pad?.getPadById?.name !== ''
+            ? pad?.getPadById?.name
             : '<unnamed-notebook>'
         }
         name={session.user.name}
@@ -173,10 +185,10 @@ export const Pad = ({
       />
       <EditorWrapper>
         <EditorInner>
-          {data && data.getPadById && (
+          {pad && pad.getPadById && (
             <Editor
-              padId={data.getPadById.id}
-              readOnly={data.getPadById.myPermissionType === 'READ'}
+              padId={pad.getPadById.id}
+              readOnly={pad.getPadById.myPermissionType === 'READ'}
               authSecret={secret}
               autoFocus
             />
