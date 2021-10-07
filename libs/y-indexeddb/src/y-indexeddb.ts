@@ -72,7 +72,9 @@ export async function storeState(
 
   if (forceStore || idbPersistence._dbsize >= PREFERRED_TRIM_SIZE) {
     await maybeWithStore(idbPersistence, false, async (store) => {
+      console.log('saveing...');
       await idb.addAutoKey(store, Y.encodeStateAsUpdate(idbPersistence.doc));
+      idbPersistence.emit('saved', [idbPersistence]);
       await maybeWithStore(idbPersistence, true, async (store) => {
         await idb.del(
           store,
@@ -140,12 +142,14 @@ export class IndexeddbPersistence extends Observable<string> {
 
     this._storeUpdate = this._storeUpdate.bind(this);
     this.destroy = this.destroy.bind(this);
-    doc.on('update', this._storeUpdate.bind(this));
-    doc.on('destroy', this.destroy.bind(this));
+    doc.on('update', this._storeUpdate);
+    doc.on('destroy', this.destroy);
   }
 
   private async _storeUpdate(update: Uint8Array) {
+    console.log('_storeUpdate');
     await this._mux.push(async () => {
+      await this.whenSynced;
       if (this.db) {
         const store = getUpdatesStore(this, true);
         if (!store) {

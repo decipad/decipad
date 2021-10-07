@@ -1,74 +1,22 @@
-/* eslint-disable jest/no-done-callback */
 /* eslint-disable jest/expect-expect */
 import { Server as WebSocketServer } from 'mock-socket';
-import { useEffect, useState } from 'react';
 import { act } from 'react-dom/test-utils';
-import { render } from '@testing-library/react';
 import { nanoid } from 'nanoid';
 import waitForExpect from 'wait-for-expect';
-import { Editor, createEditor } from 'slate';
+import { createEditor } from 'slate';
 import { tickUntil } from '@decipad/testutils';
 import { testSyncRoom } from './utils/test-sync-room';
 import { randomChangesToEditors } from './utils/random-changes';
 import { clone } from './utils/clone';
-import { withDocSync } from '.';
-
-interface TestComponentProps {
-  editor: Editor;
-  onLoaded?: (source: string) => void;
-  onChange?: () => void;
-}
-
-type Component = ReturnType<typeof render>;
+import { withDocSync, DocSyncEditor } from '.';
 
 waitForExpect.defaults.interval = 500;
 const FAKE_TIME_TICK_MS = 100;
 const replicaCount = 2;
 const randomChangeCountPerReplica = 100;
 
-function TestComponent({ editor, onChange, onLoaded }: TestComponentProps) {
-  const [loaded, setLoaded] = useState<boolean>(false);
-  const syncEditor = withDocSync(editor, 'docid');
-  useEffect(() => {
-    syncEditor.onLoaded((source: string) => {
-      act(() => setLoaded(true));
-
-      if (onLoaded) {
-        act(() => onLoaded(source));
-      }
-    });
-    syncEditor.onChange = () => {
-      if (onChange) {
-        act(() => onChange());
-      }
-    };
-
-    return () => syncEditor.destroy();
-  }, [syncEditor, onLoaded, onChange]);
-  return <pre>{JSON.stringify({ loaded })}</pre>;
-}
-
 describe('sync many', () => {
-  const replicas: Component[] = [];
-  const editors: Editor[] = [];
-
-  let onLoadedImpl: ((source: string) => void) | undefined;
-  const onLoaded = (source: string) => {
-    act(() => {
-      if (onLoadedImpl) {
-        onLoadedImpl(source);
-      }
-    });
-  };
-
-  let onChangeImpl: (() => void) | undefined;
-  const onChange = () => {
-    act(() => {
-      if (onChangeImpl) {
-        onChangeImpl();
-      }
-    });
-  };
+  const editors: DocSyncEditor[] = [];
 
   let websocketServer: WebSocketServer;
   const docId = nanoid();
@@ -83,19 +31,31 @@ describe('sync many', () => {
   beforeAll(() => {
     act(() => {
       for (let i = 0; i < replicaCount; i += 1) {
-        const editor = createEditor();
+        const editor = withDocSync(createEditor(), docId);
         editors.push(editor);
-        replicas.push(
-          render(
-            <TestComponent
-              editor={editor}
-              onLoaded={onLoaded}
-              onChange={onChange}
-            />
-          )
-        );
       }
     });
+  });
+
+  afterAll(() => {
+    for (const editor of editors) {
+      editor.destroy();
+    }
+  });
+
+  it('all editors connect', async () => {
+    await Promise.all(
+      editors.map(
+        (editor) =>
+          new Promise<void>((resolve) => {
+            editor.onConnected(resolve);
+          })
+      )
+    );
+
+    for (const editor of editors) {
+      expect(editor.connected).toBe(true);
+    }
   });
 
   it('makes random changes to the editors and pad contents converge', async () => {
@@ -114,6 +74,7 @@ describe('sync many', () => {
     expect(editors[0].children.length).toBeGreaterThan(0);
   }, 30000);
 
+  // eslint-disable-next-line jest/no-done-callback
   afterAll((done) => {
     websocketServer.stop(done);
   });

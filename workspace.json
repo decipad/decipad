@@ -729,16 +729,15 @@
           "options": {
             "lintFilePatterns": ["libs/y-websocket/**/*.ts"],
             "maxWarnings": 0
-          },
-          "typecheck": {
-            "executor": "@nrwl/workspace:run-commands",
-            "options": {
-              "command": "yarn tsc -b libs/y-websocket"
-            }
+          }
+        },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": {
+            "command": "yarn tsc -b libs/y-websocket"
           }
         }
       }
     }
-
   }
 }

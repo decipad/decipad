@@ -18,8 +18,10 @@ interface Options {
   WebSocketPolyfill?: typeof WebSocket;
   resyncInterval?: number;
   protocol?: string;
+  beforeConnect?: (provider: WebsocketProvider) => Promise<void> | void;
 }
 
+type MessageType = 0 | 1 | 2 | 3;
 const messageSync = 0;
 const messageQueryAwareness = 3;
 const messageAwareness = 1;
@@ -32,21 +34,20 @@ interface AwarenessUpdate {
 }
 
 type MessageHandler = (
-  encoder,
+  encoder: encoding.Encoder,
   decoder: decoding.Decoder,
-  provider,
-  emitSynced,
-  messageType
+  provider: WebsocketProvider,
+  emitSynced: boolean,
+  messageType: MessageType
 ) => void;
 
 const messageHandlers: MessageHandler[] = [];
 
 messageHandlers[messageSync] = (
-  encoder,
-  decoder,
-  provider,
-  emitSynced,
-  messageType
+  encoder: encoding.Encoder,
+  decoder: decoding.Decoder,
+  provider: WebsocketProvider,
+  emitSynced: boolean
 ) => {
   encoding.writeVarUint(encoder, messageSync);
   const syncMessageType = syncProtocol.readSyncMessage(
@@ -65,11 +66,10 @@ messageHandlers[messageSync] = (
 };
 
 messageHandlers[messageQueryAwareness] = (
-  encoder,
-  decoder,
-  provider,
-  emitSynced,
-  messageType
+  encoder: encoding.Encoder,
+  _decoder: decoding.Decoder,
+  provider: WebsocketProvider,
+  _emitSynced: boolean
 ) => {
   encoding.writeVarUint(encoder, messageAwareness);
   encoding.writeVarUint8Array(
@@ -82,11 +82,10 @@ messageHandlers[messageQueryAwareness] = (
 };
 
 messageHandlers[messageAwareness] = (
-  encoder,
-  decoder,
-  provider,
-  emitSynced,
-  messageType
+  _encoder: encoding.Encoder,
+  decoder: decoding.Decoder,
+  provider: WebsocketProvider,
+  _emitSynced: boolean
 ) => {
   awarenessProtocol.applyAwarenessUpdate(
     provider.awareness,
@@ -96,11 +95,9 @@ messageHandlers[messageAwareness] = (
 };
 
 messageHandlers[messageAuth] = (
-  encoder,
-  decoder,
-  provider,
-  emitSynced,
-  messageType
+  _encoder: encoding.Encoder,
+  decoder: decoding.Decoder,
+  provider: WebsocketProvider
 ) => {
   authProtocol.readAuthMessage(decoder, provider.doc, permissionDeniedHandler);
 };
@@ -122,8 +119,14 @@ const readMessage = (
   const encoder = encoding.createEncoder();
   const messageType = decoding.readVarUint(decoder);
   const messageHandler = provider.messageHandlers[messageType];
-  if (/** @type {any} */ messageHandler) {
-    messageHandler(encoder, decoder, provider, emitSynced, messageType);
+  if (messageHandler) {
+    messageHandler(
+      encoder,
+      decoder,
+      provider,
+      emitSynced,
+      messageType as MessageType
+    );
   } else {
     console.error('Unable to compute message');
   }
@@ -219,13 +222,9 @@ const setupWS = (provider: WebsocketProvider) => {
   }
 };
 
-/**
- * @param {WebsocketProvider} provider
- * @param {ArrayBuffer} buf
- */
-const broadcastMessage = (provider, buf) => {
+const broadcastMessage = (provider: WebsocketProvider, buf: ArrayBuffer) => {
   if (provider.wsconnected) {
-    /** @type {WebSocket} */ provider.ws.send(buf);
+    provider.ws?.send(buf);
   }
   if (provider.bcconnected) {
     provider.mux(() => {
@@ -248,23 +247,24 @@ const broadcastMessage = (provider, buf) => {
 export class WebsocketProvider extends Observable<string> {
   roomname: string;
   doc: YDoc;
-  protocol: string;
+  protocol: string | undefined;
+  beforeConnect: Options['beforeConnect'];
   _WS: typeof WebSocket;
   awareness: awarenessProtocol.Awareness;
   bcChannel: string;
   url: string;
   shouldConnect: boolean;
-  ws: WebSocket;
+  ws: WebSocket | null = null;
   wsconnected: boolean = false;
   wsconnecting: boolean = false;
   bcconnected: boolean = false;
-  wsLastMessageReceived: number;
+  wsLastMessageReceived = 0;
   wsUnsuccessfulReconnects = 0;
   messageHandlers: MessageHandler[];
   mux: mutex.mutex;
 
   private _synced = false;
-  private _resyncInterval: 0 | ReturnType<typeof setInterval>;
+  private _resyncInterval: 0 | ReturnType<typeof setInterval> = 0;
   private _checkInterval: ReturnType<typeof setInterval> | undefined;
 
   constructor(
@@ -281,6 +281,7 @@ export class WebsocketProvider extends Observable<string> {
       WebSocketPolyfill = WebSocket,
       resyncInterval = -1,
       protocol,
+      beforeConnect,
     } = options;
 
     // ensure that url is always ends with /
@@ -297,22 +298,13 @@ export class WebsocketProvider extends Observable<string> {
     this.roomname = roomname;
     this.doc = doc;
     this.protocol = protocol;
+    this.beforeConnect = beforeConnect;
     this._WS = WebSocketPolyfill;
     this.awareness = awareness;
     this.messageHandlers = messageHandlers.slice();
     this.mux = mutex.createMutex();
-    /**
-     * @type {boolean}
-     */
-    this._synced = false;
-    /**
-     * @type {WebSocket?}
-     */
-    this.ws = null;
-    this.wsLastMessageReceived = 0;
     this.shouldConnect = connect;
 
-    this._resyncInterval = 0;
     if (resyncInterval !== 0) {
       this._resyncInterval = setInterval(() => {
         if (this.ws) {
@@ -327,6 +319,9 @@ export class WebsocketProvider extends Observable<string> {
 
     this._updateHandler = this._updateHandler.bind(this);
     this._beforeUnloadHandler = this._beforeUnloadHandler.bind(this);
+    this._bcSubscriber = this._bcSubscriber.bind(this);
+    this._awarenessUpdateHandler = this._awarenessUpdateHandler.bind(this);
+
     this.doc.on('update', this._updateHandler);
 
     if (typeof window !== 'undefined') {
@@ -343,7 +338,7 @@ export class WebsocketProvider extends Observable<string> {
       ) {
         // no message received in a long time - not even your own awareness
         // updates (which are updated every 15 seconds)
-        /** @type {WebSocket} */ this.ws.close();
+        this.ws?.close();
       }
     }, messageReconnectTimeout / 10);
 
@@ -367,10 +362,11 @@ export class WebsocketProvider extends Observable<string> {
       encoding.writeVarUint(encoder, messageSync);
       syncProtocol.writeUpdate(encoder, update);
       broadcastMessage(this, encoding.toUint8Array(encoder));
+      this.emit('saved', [this]);
     }
   }
 
-  private _awarenessUpdateHandler(changes: AwarenessUpdate, origin) {
+  private _awarenessUpdateHandler(changes: AwarenessUpdate) {
     const { added, updated, removed } = changes;
     const changedClients = added.concat(updated).concat(removed);
     const encoder = encoding.createEncoder();
@@ -406,7 +402,10 @@ export class WebsocketProvider extends Observable<string> {
     if (this._resyncInterval !== 0) {
       clearInterval(this._resyncInterval);
     }
-    clearInterval(this._checkInterval);
+    if (this._checkInterval) {
+      clearInterval(this._checkInterval);
+    }
+
     this.disconnect();
     if (typeof window !== 'undefined') {
       window.removeEventListener('beforeunload', this._beforeUnloadHandler);
@@ -479,9 +478,12 @@ export class WebsocketProvider extends Observable<string> {
     }
   }
 
-  connect() {
+  async connect() {
     this.shouldConnect = true;
     if (!this.wsconnected && this.ws === null) {
+      if (this.beforeConnect) {
+        await this.beforeConnect(this);
+      }
       setupWS(this);
       this.connectBc();
     }

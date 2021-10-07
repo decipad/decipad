@@ -1,4 +1,5 @@
 import { FC, useMemo, useState } from 'react';
+import { useCusors } from 'slate-yjs';
 import {
   ProgramBlocksContextProvider,
   ResultsContextProvider,
@@ -50,6 +51,7 @@ const SlateEditor = ({
   const { results, languagePlugin } = useLanguagePlugin();
 
   const editor = useDocSync({ padId, editor: editor1 });
+  useCusors(editor);
 
   const notebookTitlePlugin = useNotebookTitlePlugin({ padId });
 

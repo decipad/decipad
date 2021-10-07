@@ -1,70 +1,35 @@
-import { useEffect, useState } from 'react';
-import { act } from 'react-dom/test-utils';
-import { Editor, createEditor } from 'slate';
+import { createEditor } from 'slate';
 import waitForExpect from 'wait-for-expect';
-import { render } from '@testing-library/react';
 import { getDefined } from '@decipad/utils';
-import { withDocSync } from '.';
-
-interface TestComponentProps {
-  editor: Editor;
-  onLoaded?: (source: string) => void;
-  onChange?: () => void;
-}
-
-function TestComponent({ editor, onChange, onLoaded }: TestComponentProps) {
-  const [loaded, setLoaded] = useState<boolean>(false);
-  const syncEditor = withDocSync(editor, 'docid');
-  useEffect(() => {
-    syncEditor.onLoaded((source: string) => {
-      setLoaded(true);
-
-      if (onLoaded) {
-        onLoaded(source);
-      }
-    });
-    syncEditor.onChange = () => {
-      if (onChange) {
-        onChange();
-      }
-    };
-
-    return () => syncEditor.destroy();
-  }, [syncEditor, onLoaded, onChange]);
-  return <pre>{JSON.stringify({ loaded })}</pre>;
-}
+import { withDocSync, DocSyncEditor } from '.';
 
 describe('pad editor persistence', () => {
-  let editor: Editor | undefined;
-  let renderResult: ReturnType<typeof render>;
+  let editor: DocSyncEditor | undefined;
   let onLoadedImpl: ((source: string) => void) | undefined;
   const onLoaded = (source: string) => {
-    act(() => {
-      if (onLoadedImpl) {
-        onLoadedImpl(source);
-      }
-    });
+    if (onLoadedImpl) {
+      onLoadedImpl(source);
+    }
+  };
+  let onSavedImpl: ((source: string) => void) | undefined;
+  const onSaved = (source: string) => {
+    if (onSavedImpl) {
+      onSavedImpl(source);
+    }
   };
 
   let onChangeImpl: (() => void) | undefined;
   const onChange = () => {
-    act(() => {
-      if (onChangeImpl) {
-        onChangeImpl();
-      }
-    });
+    if (onChangeImpl) {
+      onChangeImpl();
+    }
   };
 
   beforeAll(() => {
-    editor = createEditor();
-  });
-
-  afterAll(() => {
-    act(() => {
-      if (renderResult) {
-        renderResult.unmount();
-      }
-    });
+    editor = withDocSync(createEditor(), 'docid', { ws: false });
+    editor.onLoaded(onLoaded);
+    editor.onSaved(onSaved);
+    editor.onChange = onChange;
   });
 
   afterEach(() => {
@@ -75,28 +40,20 @@ describe('pad editor persistence', () => {
   test('loads', async () => {
     let loaded = false;
     onLoadedImpl = (source: string) => {
-      expect(source).toBe('database');
+      expect(source).toBe('local');
       loaded = true;
     };
 
-    act(() => {
-      renderResult = render(
-        <TestComponent
-          editor={getDefined(editor)}
-          onLoaded={onLoaded}
-          onChange={onChange}
-        />
-      );
-    });
     await waitForExpect(() => {
       expect(loaded).toBe(true);
     });
   });
 
-  test('allows some changes', async () => {
-    let changed = false;
-    onChangeImpl = () => {
-      changed = true;
+  test('allows some changes that get saved', async () => {
+    let saved = false;
+    onSavedImpl = (source: string) => {
+      expect(source).toBe('local');
+      saved = true;
     };
     const e = getDefined(editor);
 
@@ -114,32 +71,32 @@ describe('pad editor persistence', () => {
     });
 
     await waitForExpect(() => {
-      expect(changed).toBe(true);
+      expect(saved).toBe(true);
     });
 
     expect(e.children).toMatchObject([
       { children: [{ text: 'A new string of text to be inserted.' }] },
     ]);
 
-    renderResult.unmount();
+    e.destroy();
   });
 
   test('loads document as was saved', async () => {
-    const editor2 = createEditor();
-    act(() => {
-      renderResult = render(
-        <TestComponent
-          editor={editor2}
-          onLoaded={onLoaded}
-          onChange={onChange}
-        />
-      );
-    });
+    let loaded = false;
+    const onLoaded2 = (source: string) => {
+      expect(source).toBe('local');
+      loaded = true;
+    };
+    console.log('-------');
+    const editor2 = withDocSync(createEditor(), 'docid', { ws: false });
+    editor2.onLoaded(onLoaded2);
 
     await waitForExpect(() => {
-      expect(editor2.children).toMatchObject([
-        { children: [{ text: 'A new string of text to be inserted.' }] },
-      ]);
+      expect(loaded).toBe(true);
     });
+
+    expect(editor2.children).toMatchObject([
+      { children: [{ text: 'A new string of text to be inserted.' }] },
+    ]);
   });
 });
