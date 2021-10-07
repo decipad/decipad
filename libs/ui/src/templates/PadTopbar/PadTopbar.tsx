@@ -96,6 +96,7 @@ export const PadTopbar = ({
       <div css={rightWrapperStyles}>
         <AccountAvatarMenu name={name} email={email} onLogout={onLogout} />
 
+        {/* Pad Sharing button and menu */}
         {enableShare && (
           <div>
             <Button extraSlim onClick={shareButtonOnClick}>

@@ -2,7 +2,7 @@ import { FC, useState } from 'react';
 import { AccountMenu } from '..';
 import { AccountAvatar } from '../../molecules';
 
-interface AccountAvatarMenuProps {
+export interface AccountAvatarMenuProps {
   name: string;
   email: string;
   onLogout?: () => void;
