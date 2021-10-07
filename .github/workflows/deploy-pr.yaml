@@ -99,7 +99,7 @@ jobs:
       - name: Notify
         uses: nobrayner/discord-webhook@v1
         with:
-          title: "${{ fromJSON(jobs.deploy) }} ${{ env.STATUS == 'Success' && '💚' || '🔴'}} #${{ github.event.pull_request.number }} ${{github.event.pull_request.title }} "
+          title: "${{ jobs.deploy.status == 'Success' && '💚' || '🔴'}} #${{ github.event.pull_request.number }} ${{github.event.pull_request.title }} "
           description: 'https://${{  github.event.pull_request.number  }}.dev.decipad.com'
           github-token: ${{ secrets.github_token }}
           discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
