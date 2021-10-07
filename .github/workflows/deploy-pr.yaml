@@ -100,7 +100,7 @@ jobs:
         uses: nobrayner/discord-webhook@v1
         with:
           title: '${{github.event.pull_request.title}}'
-          avatar-url: ${{ env.STATUS == 'Success' && 'https://singlecolorimage.com/get/d2ec7b/100x100' || 'https://singlecolorimage.com/get/f6dae1/100x100' }}
+          avatar-url: "${{ env.STATUS == 'Success' && 'https://singlecolorimage.com/get/d2ec7b/100x100' || 'https://singlecolorimage.com/get/f6dae1/100x100' }}"
           description: 'https://${{  github.event.pull_request.number  }}.dev.decipad.com'
           github-token: ${{ secrets.github_token }}
           discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
