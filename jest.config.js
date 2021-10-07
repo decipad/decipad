@@ -16,5 +16,7 @@ module.exports = {
     '<rootDir>/libs/backend-test-sandbox',
     '<rootDir>/libs/dynamodb-lock',
     '<rootDir>/libs/sync-protocol',
+    '<rootDir>/libs/y-indexeddb',
+    '<rootDir>/libs/y-websocket',
   ],
 };

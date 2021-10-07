@@ -119,6 +119,9 @@
     },
     "y-indexeddb": {
       "tags": []
+    },
+    "y-websocket": {
+      "tags": []
     }
   }
 }

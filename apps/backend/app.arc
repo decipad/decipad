@@ -58,6 +58,7 @@ userkeyvalidations
 
 connections
   id *String
+  room String
   user_id String
   encrypt true
 
@@ -185,6 +186,10 @@ docsync
 users
   secret *String
   name bySecret
+
+connections
+  room *String
+  name byRoom
 
 collabs
   room *String

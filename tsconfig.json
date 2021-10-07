@@ -83,6 +83,7 @@
       "@decipad/dynamodb-lock": ["libs/dynamodb-lock/src/index.ts"],
       "@decipad/sync-protocol": ["libs/sync-protocol/src/index.ts"],
       "@decipad/y-indexeddb": ["libs/y-indexeddb/src/index.ts"],
+      "@decipad/y-websocket": ["libs/y-websocket/src/index.ts"],
       "@decipad/fnqueue": ["libs/fnqueue/src/index.ts"]
     }
   },

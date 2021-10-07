@@ -363,6 +363,7 @@ interface CollabRecord extends TableRecordBase {
 
 interface ConnectionRecord extends TableRecordBase {
   user_id?: ID;
+  room?: string;
   secret?: string;
   gqlstate?: string;
 }

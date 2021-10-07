@@ -1,3 +1,4 @@
+import Boom from '@hapi/boom';
 import arc, { HttpResponse } from '@architect/functions';
 import { WSRequest } from '@decipad/backendtypes';
 import tables from '@decipad/services/tables';
@@ -6,6 +7,7 @@ import { wrapHandler } from '@decipad/services/monitor';
 import { onConnect, SendFunction } from '@decipad/sync-protocol';
 import { getDefined } from '@decipad/utils';
 import { getSharedDoc } from '@decipad/services/shared-doc';
+import { broadcast } from '../broadcast';
 
 export const handler = wrapHandler(async function ws(
   event: WSRequest
@@ -19,15 +21,23 @@ export const handler = wrapHandler(async function ws(
     };
   }
 
+  const connId = event.requestContext.connectionId;
+  console.log(event);
+  const docId = getDefined(event.queryStringParameters).doc;
+  if (!docId) {
+    throw Boom.notAcceptable('no doc id');
+  }
+
   const data = await tables();
   await data.connections.put({
-    id: event.requestContext.connectionId,
+    id: connId,
+    room: docId,
     user_id: user?.id,
     secret,
   });
 
   const sendPromises: Promise<void>[] = [];
-  const doc = await getSharedDoc(event.rawPath);
+  const doc = await getSharedDoc(docId, connId, broadcast);
   const send: SendFunction = (to: string, message: Uint8Array) => {
     sendPromises.push(
       arc.ws.send({

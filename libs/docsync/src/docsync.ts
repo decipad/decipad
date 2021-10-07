@@ -9,7 +9,7 @@ import {
   YjsEditor,
   CursorEditor,
 } from 'slate-yjs';
-import { WebsocketProvider } from 'y-websocket';
+import { WebsocketProvider } from '@decipad/y-websocket';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
 import { useMemo } from 'react';
 
@@ -78,8 +78,9 @@ export function withDocSync(editor: Editor, docId: string): DocSyncEditor {
   const doc = new YDoc();
   const shared = doc.getArray<SyncElement>('content');
   const store = new IndexeddbPersistence(docId, doc);
-  const wsAddress =
-    process.env.NEXT_PUBLIC_DECI_WS_URL || 'ws://localhost:3333/ws';
+  const wsAddress = `${
+    process.env.NEXT_PUBLIC_DECI_WS_URL || 'ws://localhost:3333/ws'
+  }?doc=`;
 
   const ws = new WebsocketProvider(wsAddress, docId, doc, {
     connect: true,

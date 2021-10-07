@@ -1,4 +1,6 @@
 /* eslint-disable no-console */
+import { Buffer } from 'buffer';
+import { Readable } from 'stream';
 import { nanoid } from 'nanoid';
 import Boom from '@hapi/boom';
 // eslint-disable-next-line import/no-extraneous-dependencies
@@ -47,9 +49,9 @@ export async function duplicate(
   }
 }
 
-export async function put(id: ID, content: string): Promise<string> {
+export async function put(id: ID, content: Uint8Array): Promise<string> {
   const [client, Bucket] = clientAndBucket();
-  const Body = Buffer.from(content, 'utf-8');
+  const Body = content;
   const random = nanoid();
   const Key = encodeId(id, random);
   const options = {
@@ -67,7 +69,7 @@ export async function put(id: ID, content: string): Promise<string> {
   }
 }
 
-export async function get(path: string): Promise<string | null> {
+export async function get(path: string): Promise<Uint8Array | null> {
   const [client, Bucket] = clientAndBucket();
   const options = {
     Bucket,
@@ -75,7 +77,7 @@ export async function get(path: string): Promise<string | null> {
   };
   try {
     const data = await client.getObject(options).promise();
-    return data?.Body ? data.Body.toString('utf-8') : null;
+    return gatherResponseBody(data.Body);
   } catch (_err) {
     const err = _err as ErrorWithStatusCode;
     console.error('S3 error:', _err);
@@ -120,4 +122,27 @@ function clientAndBucket(): [S3, string] {
   };
   const Bucket = buckets.pads;
   return [new S3(options), Bucket];
+}
+
+function gatherResponseBody(
+  body: S3.Body | undefined
+): Promise<Uint8Array | null> {
+  // eslint-disable-next-line consistent-return
+  return new Promise((resolve) => {
+    if (!body) {
+      return resolve(null);
+    }
+    if (Buffer.isBuffer(body)) {
+      return resolve(body);
+    }
+    if (typeof body === 'string') {
+      return resolve(Buffer.from(body, 'base64'));
+    }
+
+    const stream = body as Readable;
+    const chunks: Buffer[] = [];
+
+    stream.on('data', (chunk: Buffer) => chunks.push(chunk));
+    stream.once('end', () => resolve(Buffer.concat(chunks)));
+  });
 }
