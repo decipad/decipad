@@ -137,7 +137,7 @@ export const Pad = ({
         onLogout={signOut}
         enableShare={enableShare}
         shareButtonOnClick={async () => {
-          setShareMenuOpen(!shareMenuOpen);
+          setShareMenuOpen(true);
           if (!shareSecret && !secretLoading) {
             const response = await sharePadWithSecret({
               variables: {
@@ -168,6 +168,8 @@ export const Pad = ({
             },
           });
         }}
+        shareModalOnClose={() => setShareMenuOpen(false)}
+        shareMenuOpen={shareMenuOpen}
       />
       <EditorWrapper>
         <EditorInner>

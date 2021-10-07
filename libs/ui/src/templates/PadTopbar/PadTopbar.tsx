@@ -1,6 +1,6 @@
 import { Modal, ModalBody, ModalContent, ModalOverlay } from '@chakra-ui/react';
 import { css } from '@emotion/react';
-import { FC, useState } from 'react';
+import { FC } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../../atoms';
 import { TinyArrow } from '../../icons';
@@ -61,6 +61,8 @@ interface PadTopbarProps {
   shareMenuLink: string;
   onShareWithEmail?: (email: string, write: boolean) => void | Promise<void>;
   enableShare?: boolean;
+  shareMenuOpen: boolean;
+  shareModalOnClose: () => void;
 }
 
 export const PadTopbar = ({
@@ -74,14 +76,15 @@ export const PadTopbar = ({
   shareMenuLink,
   onShareWithEmail,
   enableShare,
+  shareMenuOpen,
+  shareModalOnClose,
 }: PadTopbarProps): ReturnType<FC> => {
-  const [shareMenuOpen, setShareMenuOpen] = useState(false);
   return (
     <div css={wrapperStyles}>
       <div css={leftWrapperStyles}>
         <Link css={backButtonStyles} to={`/workspaces/${workspaceId}`}>
           <span css={backIconStyles}>
-            <TinyArrow />
+            <TinyArrow direction="right" />
           </span>
         </Link>
         <Link css={grayColorStyles} to={`/workspaces/${workspaceId}`}>
@@ -102,7 +105,7 @@ export const PadTopbar = ({
         )}
 
         {shareMenuOpen && (
-          <Modal isOpen onClose={() => setShareMenuOpen(false)}>
+          <Modal isOpen onClose={shareModalOnClose}>
             <ModalOverlay />
             <ModalBody>
               <ModalContent>
