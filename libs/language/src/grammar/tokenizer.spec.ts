@@ -46,5 +46,5 @@ it('finds identifiers and keywords', () => {
 });
 
 it('does not crash when it sees an invalid token', () => {
-  expect(testTokenizer('"')).toMatchInlineSnapshot(`"error(\\")"`);
+  expect(testTokenizer('"hi')).toMatchInlineSnapshot(`"error(\\"hi)"`);
 });
