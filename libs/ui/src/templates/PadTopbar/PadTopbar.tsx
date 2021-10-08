@@ -1,6 +1,6 @@
 import { Modal, ModalBody, ModalContent, ModalOverlay } from '@chakra-ui/react';
 import { css } from '@emotion/react';
-import { FC } from 'react';
+import { ComponentProps, FC } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../../atoms';
 import { TinyArrow } from '../../icons';
@@ -51,20 +51,17 @@ const rightWrapperStyles = css({
   gap: '12px',
 });
 
-interface PadTopbarProps {
+type PadTopbarProps = ComponentProps<typeof AccountAvatarMenu> & {
   workspaceId: string;
   workspaceName: string;
   padName?: string;
-  name: string;
-  email: string;
-  onLogout?: () => void;
   shareButtonOnClick?: () => void;
   shareMenuLink: string;
   onShareWithEmail?: (email: string, write: boolean) => void | Promise<void>;
   enableShare?: boolean;
   shareMenuOpen: boolean;
   shareModalOnClose: () => void;
-}
+};
 
 export const PadTopbar = ({
   workspaceId,
