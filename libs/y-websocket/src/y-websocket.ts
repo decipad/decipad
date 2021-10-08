@@ -186,6 +186,7 @@ const setupWS = (provider: WebsocketProvider) => {
       );
     };
     websocket.onopen = () => {
+      console.log('OPEN');
       provider.wsLastMessageReceived = time.getUnixTime();
       provider.wsconnecting = false;
       provider.wsconnected = true;

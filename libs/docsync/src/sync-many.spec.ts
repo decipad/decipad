@@ -4,6 +4,7 @@ import { act } from 'react-dom/test-utils';
 import { nanoid } from 'nanoid';
 import waitForExpect from 'wait-for-expect';
 import { createEditor } from 'slate';
+import fetch from 'jest-fetch-mock';
 import { tickUntil } from '@decipad/testutils';
 import { testSyncRoom } from './utils/test-sync-room';
 import { randomChangesToEditors } from './utils/random-changes';
@@ -43,12 +44,28 @@ describe('sync many', () => {
     }
   });
 
+  beforeAll(() => {
+    fetch.doMock();
+    fetch.mockResponse(async (req) => {
+      if (
+        req.method === 'GET' &&
+        req.url === 'http://localhost:4200/api/auth/token?for=pubsub'
+      ) {
+        return 'hereisatokenforyou';
+      }
+      throw new Error(`Invalid URL:${req.url}`);
+    });
+  });
+
   it('all editors connect', async () => {
     await Promise.all(
       editors.map(
         (editor) =>
           new Promise<void>((resolve) => {
-            editor.onConnected(resolve);
+            editor.onConnected(() => {
+              console.log('connected');
+              resolve();
+            });
           })
       )
     );

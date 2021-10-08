@@ -10,6 +10,7 @@ import {
 } from 'slate-yjs';
 import { WebsocketProvider } from '@decipad/y-websocket';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
+import { fetch } from '@decipad/fetch';
 
 interface Options {
   ws?: boolean;
@@ -112,7 +113,7 @@ export function withDocSync(
   const beforeConnect = async (provider: WebsocketProvider) => {
     if ('fetch' in global) {
       provider.protocol = await (
-        await global.fetch(`/api/auth/token?for=pubsub`)
+        await fetch(`/api/auth/token?for=pubsub`)
       ).text();
     }
   };
