@@ -1,6 +1,6 @@
 import { createEditor } from 'slate';
 import waitForExpect from 'wait-for-expect';
-import { getDefined, timeout } from '@decipad/utils';
+import { getDefined } from '@decipad/utils';
 import { withDocSync, DocSyncEditor } from '.';
 
 describe('pad editor persistence', () => {
@@ -18,24 +18,15 @@ describe('pad editor persistence', () => {
     }
   };
 
-  let onChangeImpl: (() => void) | undefined;
-  const onChange = () => {
-    if (onChangeImpl) {
-      onChangeImpl();
-    }
-  };
-
   beforeAll(() => {
     editor = withDocSync(createEditor(), 'docid', { ws: false });
     editor.onLoaded(onLoaded);
     editor.onSaved(onSaved);
-    editor.onChange = onChange;
   });
 
   afterEach(() => {
     onLoadedImpl = undefined;
     onSavedImpl = undefined;
-    onChangeImpl = undefined;
   });
 
   test('loads', async () => {
@@ -53,17 +44,10 @@ describe('pad editor persistence', () => {
   test('allows some changes that get saved', async () => {
     let saved = false;
     onSavedImpl = (source: string) => {
-      console.log('SAVED');
       expect(source).toBe('local');
       saved = true;
     };
     const e = getDefined(editor);
-
-    onChangeImpl = () => {
-      console.log('CHANGED');
-    };
-
-    await timeout(1500);
 
     e.apply({
       type: 'insert_node',
@@ -86,8 +70,6 @@ describe('pad editor persistence', () => {
       { children: [{ text: 'A new string of text to be inserted.' }] },
     ]);
 
-    // await timeout(1500);
-
     e.destroy();
   });
 
@@ -97,7 +79,6 @@ describe('pad editor persistence', () => {
       expect(source).toBe('local');
       loaded = true;
     };
-    console.log('-------');
     const editor2 = withDocSync(createEditor(), 'docid', { ws: false });
     editor2.onLoaded(onLoaded2);
 

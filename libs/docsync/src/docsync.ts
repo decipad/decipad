@@ -39,6 +39,7 @@ export type DocSyncEditor = Editor &
     onDisconnected: (cb: OnDisconnectedCallback) => void;
     destroy: () => void;
     connect: () => void;
+    disconnect: () => void;
     connected: boolean;
   };
 
@@ -46,14 +47,12 @@ function docSyncEditor(
   editor: Editor & YjsEditor & CursorEditor,
   doc: YDoc,
   store: IndexeddbPersistence,
-  ws?: WebsocketProvider,
-  options: Options = {}
+  ws?: WebsocketProvider
 ): DocSyncEditor {
   const events = new EventEmitter();
   let connected = false;
 
   store.on('synced', function onStoreSynced() {
-    console.log('store synced');
     events.emit('loaded', 'local');
   });
   store.on('saved', function onStoreSaved() {
@@ -62,15 +61,12 @@ function docSyncEditor(
 
   if (ws) {
     ws.on('synced', function onWsSynced() {
-      console.log('ws synced');
       events.emit('loaded', 'remote');
     });
     ws.on('saved', function onWsSaved() {
-      console.log('ws saved');
       events.emit('saved', 'remote');
     });
     ws.on('status', function onWsStatus(event: StatusEvent) {
-      console.log('ws status:', event);
       if (event.status === 'connected') {
         connected = true;
         events.emit('connected');
@@ -101,6 +97,9 @@ function docSyncEditor(
     connect() {
       ws.connect();
     },
+    disconnect() {
+      ws.disconnect();
+    },
     get connected() {
       return connected;
     },
@@ -116,10 +115,6 @@ export function withDocSync(
   const doc = new YDoc();
   const shared = doc.getArray<SyncElement>('content');
   const store = new IndexeddbPersistence(docId, doc);
-
-  doc.on('update', () => {
-    console.log('=> doc updated');
-  });
 
   const beforeConnect = async (provider: WebsocketProvider) => {
     if ('fetch' in global) {

@@ -72,7 +72,6 @@ export async function storeState(
 
   if (forceStore || idbPersistence._dbsize >= PREFERRED_TRIM_SIZE) {
     await maybeWithStore(idbPersistence, false, async (store) => {
-      console.log('saveing...');
       await idb.addAutoKey(store, Y.encodeStateAsUpdate(idbPersistence.doc));
       idbPersistence.emit('saved', [idbPersistence]);
       await maybeWithStore(idbPersistence, true, async (store) => {
@@ -123,7 +122,6 @@ export class IndexeddbPersistence extends Observable<string> {
     this.destroy = this.destroy.bind(this);
     doc.on('update', this._storeUpdate);
     doc.on('destroy', this.destroy);
-    console.log('constructed');
   }
 
   private async _init(): Promise<IndexeddbPersistence> {
@@ -149,32 +147,22 @@ export class IndexeddbPersistence extends Observable<string> {
   }
 
   private async _storeUpdate(update: Uint8Array) {
-    console.log('_storeUpdate');
     await this._mux.push(async () => {
       await this.whenSynced;
-      if (this.db) {
-        const store = getUpdatesStore(this, true);
-        if (!store) {
-          return;
-        }
-
+      await maybeWithStore(this, true, async (store) => {
         await idb.addAutoKey(store, update);
+        this.emit('saved', [this]);
         if (++this._dbsize >= PREFERRED_TRIM_SIZE) {
           // debounce store call
           if (this._storeTimeoutId) {
             clearTimeout(this._storeTimeoutId);
           }
           this._storeTimeoutId = setTimeout(async () => {
-            try {
-              await storeState(this, false);
-              this._storeTimeoutId = undefined;
-            } catch (err) {
-              console.error(err);
-              throw err;
-            }
+            await storeState(this, false);
+            this._storeTimeoutId = undefined;
           }, this._storeTimeout);
         }
-      }
+      });
     });
   }
 
