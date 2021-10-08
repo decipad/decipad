@@ -1,6 +1,6 @@
 import { createEditor } from 'slate';
 import waitForExpect from 'wait-for-expect';
-import { getDefined } from '@decipad/utils';
+import { getDefined, timeout } from '@decipad/utils';
 import { withDocSync, DocSyncEditor } from '.';
 
 describe('pad editor persistence', () => {
@@ -63,6 +63,8 @@ describe('pad editor persistence', () => {
       console.log('CHANGED');
     };
 
+    await timeout(1500);
+
     e.apply({
       type: 'insert_node',
       path: [0],
@@ -83,6 +85,8 @@ describe('pad editor persistence', () => {
     expect(e.children).toMatchObject([
       { children: [{ text: 'A new string of text to be inserted.' }] },
     ]);
+
+    // await timeout(1500);
 
     e.destroy();
   });

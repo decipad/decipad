@@ -16,6 +16,7 @@ import { getDefined } from '@decipad/utils';
 
 interface Options {
   ws?: boolean;
+  connect?: boolean;
 }
 
 interface StatusEvent {
@@ -45,7 +46,8 @@ function docSyncEditor(
   editor: Editor & YjsEditor & CursorEditor,
   doc: YDoc,
   store: IndexeddbPersistence,
-  ws?: WebsocketProvider
+  ws?: WebsocketProvider,
+  options: Options = {}
 ): DocSyncEditor {
   const events = new EventEmitter();
   let connected = false;
@@ -108,8 +110,9 @@ function docSyncEditor(
 export function withDocSync(
   editor: Editor,
   docId: string,
-  { ws = true }: Options = {}
+  options: Options = {}
 ): DocSyncEditor {
+  const { ws = true, connect = ws } = options;
   const doc = new YDoc();
   const shared = doc.getArray<SyncElement>('content');
   const store = new IndexeddbPersistence(docId, doc);
@@ -134,6 +137,7 @@ export function withDocSync(
     }?doc=`;
 
     wsp = new WebsocketProvider(wsAddress, docId, doc, {
+      connect,
       beforeConnect,
     });
     awareness = wsp.awareness;
