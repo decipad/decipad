@@ -135,6 +135,11 @@ const readMessage = (
 
 const setupWS = (provider: WebsocketProvider) => {
   if (provider.shouldConnect && provider.ws === null) {
+    console.log(
+      'connecting to %s with protocol',
+      provider.url,
+      provider.protocol
+    );
     const websocket = new provider._WS(provider.url, provider.protocol);
     websocket.binaryType = 'arraybuffer';
     provider.ws = websocket;
@@ -295,6 +300,7 @@ export class WebsocketProvider extends Observable<string> {
       '/' +
       roomname +
       (encodedParams.length === 0 ? '' : '?' + encodedParams);
+    console.log('ws url is ', this.url);
     this.roomname = roomname;
     this.doc = doc;
     this.protocol = protocol;

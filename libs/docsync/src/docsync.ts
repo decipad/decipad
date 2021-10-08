@@ -15,6 +15,7 @@ import { fetch } from '@decipad/fetch';
 import { getDefined } from '@decipad/utils';
 
 interface Options {
+  WebSocketPolyfill?: typeof WebSocket;
   ws?: boolean;
   connect?: boolean;
 }
@@ -111,17 +112,19 @@ export function withDocSync(
   docId: string,
   options: Options = {}
 ): DocSyncEditor {
-  const { ws = true, connect = ws } = options;
+  const { ws = true, connect = ws, WebSocketPolyfill } = options;
   const doc = new YDoc();
   const shared = doc.getArray<SyncElement>('content');
   const store = new IndexeddbPersistence(docId, doc);
 
   const beforeConnect = async (provider: WebsocketProvider) => {
-    if ('fetch' in global) {
-      provider.protocol = await (
-        await fetch(`/api/auth/token?for=pubsub`)
-      ).text();
+    const resp = await fetch(`/api/auth/token?for=pubsub`);
+    console.log('resp:', resp);
+    if (!resp.ok) {
+      throw new Error(`Error fetching token: ${await resp.text()}`);
     }
+    provider.protocol = await resp.text();
+    console.log('provider protocol:', provider.protocol);
   };
 
   let wsp: WebsocketProvider | undefined;
@@ -131,7 +134,9 @@ export function withDocSync(
       process.env.NEXT_PUBLIC_DECI_WS_URL || 'ws://localhost:3333/ws'
     }?doc=`;
 
+    console.log('connect:', connect);
     wsp = new WebsocketProvider(wsAddress, docId, doc, {
+      WebSocketPolyfill,
       connect,
       beforeConnect,
     });

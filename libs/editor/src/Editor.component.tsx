@@ -1,10 +1,12 @@
 import { FC, useMemo, useState } from 'react';
-import { useCusors } from 'slate-yjs';
+import { useCursors } from 'slate-yjs';
 import {
+  withCursor,
   ProgramBlocksContextProvider,
   ResultsContextProvider,
   ExternalAuthenticationContextProvider,
 } from '@decipad/ui';
+import { createEditor } from 'slate';
 import { Plate, useStoreEditorRef } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { DndProvider } from 'react-dnd';
@@ -42,6 +44,7 @@ const SlateEditor = ({
   autoFocus,
   readOnly,
 }: EditorProps) => {
+  // TODO: pass authSecret to docsync
   const [editorId] = useState(nanoid);
   const editor1 = useStoreEditorRef(editorId);
 
@@ -51,7 +54,7 @@ const SlateEditor = ({
   const { results, languagePlugin } = useLanguagePlugin();
 
   const editor = useDocSync({ padId, editor: editor1 });
-  useCusors(editor);
+  useCursors(editor || withCursor(createEditor()));
 
   const notebookTitlePlugin = useNotebookTitlePlugin({ padId });
 

@@ -2,7 +2,6 @@
 import { WebSocket } from 'mock-socket';
 
 const { enableMocks } = require('jest-fetch-mock');
-
 enableMocks();
 const fetch = require('isomorphic-fetch');
 
