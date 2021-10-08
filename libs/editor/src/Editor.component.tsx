@@ -1,12 +1,20 @@
 import { FC, useMemo, useState } from 'react';
-import { useCursors } from 'slate-yjs';
+import { Doc as YDoc } from 'yjs';
 import {
+  useCursors,
   withCursor,
+  withYjs,
+  YjsEditor,
+  CursorEditor,
+  SyncElement,
+} from 'slate-yjs';
+import awareness from 'y-protocols/awareness';
+import {
   ProgramBlocksContextProvider,
   ResultsContextProvider,
   ExternalAuthenticationContextProvider,
 } from '@decipad/ui';
-import { createEditor } from 'slate';
+import { createEditor, EditorBase } from 'slate';
 import { Plate, useStoreEditorRef } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { DndProvider } from 'react-dnd';
@@ -53,8 +61,23 @@ const SlateEditor = ({
 
   const { results, languagePlugin } = useLanguagePlugin();
 
-  const editor = useDocSync({ padId, editor: editor1 });
-  useCursors(editor || withCursor(createEditor()));
+  // DocSync
+  let editor: EditorBase & YjsEditor & CursorEditor = useDocSync({
+    padId,
+    editor: editor1,
+  });
+
+  if (!editor) {
+    // just a fake doc if we have no editor so that we can use the useCursors hook below
+    const doc = new YDoc();
+    const shared = doc.getArray<SyncElement>('content');
+    editor = withCursor(
+      withYjs(createEditor(), shared),
+      new awareness.Awareness(new YDoc())
+    );
+  }
+  // Cursor remote presence
+  useCursors(editor);
 
   const notebookTitlePlugin = useNotebookTitlePlugin({ padId });
 

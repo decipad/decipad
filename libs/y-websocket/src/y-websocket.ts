@@ -135,11 +135,6 @@ const readMessage = (
 
 const setupWS = (provider: WebsocketProvider) => {
   if (provider.shouldConnect && provider.ws === null) {
-    console.log(
-      'connecting to %s with protocol',
-      provider.url,
-      provider.protocol
-    );
     const websocket = new provider._WS(provider.url, provider.protocol);
     websocket.binaryType = 'arraybuffer';
     provider.ws = websocket;
@@ -229,7 +224,13 @@ const setupWS = (provider: WebsocketProvider) => {
 
 const broadcastMessage = (provider: WebsocketProvider, buf: ArrayBuffer) => {
   if (provider.wsconnected) {
-    provider.ws?.send(buf);
+    try {
+      provider.ws?.send(buf);
+    } catch (err) {
+      if (err.message !== 'WebSocket is already in CLOSING or CLOSED state') {
+        throw err;
+      }
+    }
   }
   if (provider.bcconnected) {
     provider.mux(() => {
@@ -300,7 +301,6 @@ export class WebsocketProvider extends Observable<string> {
       '/' +
       roomname +
       (encodedParams.length === 0 ? '' : '?' + encodedParams);
-    console.log('ws url is ', this.url);
     this.roomname = roomname;
     this.doc = doc;
     this.protocol = protocol;
@@ -313,12 +313,20 @@ export class WebsocketProvider extends Observable<string> {
 
     if (resyncInterval !== 0) {
       this._resyncInterval = setInterval(() => {
-        if (this.ws) {
+        if (this.ws && this.wsconnected) {
           // resend sync step 1
           const encoder = encoding.createEncoder();
           encoding.writeVarUint(encoder, messageSync);
           syncProtocol.writeSyncStep1(encoder, doc);
-          this.ws.send(encoding.toUint8Array(encoder));
+          try {
+            this.ws.send(encoding.toUint8Array(encoder));
+          } catch (err) {
+            if (
+              err.message !== 'WebSocket is already in CLOSING or CLOSED state'
+            ) {
+              throw err;
+            }
+          }
         }
       }, resyncInterval);
     }

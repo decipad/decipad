@@ -51,7 +51,7 @@ function docSyncEditor(
   ws?: WebsocketProvider
 ): DocSyncEditor {
   const events = new EventEmitter();
-  let connected = false;
+  let _connected = false;
 
   store.on('synced', function onStoreSynced() {
     events.emit('loaded', 'local');
@@ -69,10 +69,11 @@ function docSyncEditor(
     });
     ws.on('status', function onWsStatus(event: StatusEvent) {
       if (event.status === 'connected') {
-        connected = true;
+        console.log('iz now connected');
+        _connected = true;
         events.emit('connected');
       } else if (event.status === 'disconnected') {
-        connected = false;
+        _connected = false;
         events.emit('disconnected');
       }
     });
@@ -102,7 +103,8 @@ function docSyncEditor(
       ws.disconnect();
     },
     get connected() {
-      return connected;
+      console.log('get connected', _connected);
+      return _connected;
     },
   });
 }
@@ -119,12 +121,10 @@ export function withDocSync(
 
   const beforeConnect = async (provider: WebsocketProvider) => {
     const resp = await fetch(`/api/auth/token?for=pubsub`);
-    console.log('resp:', resp);
     if (!resp.ok) {
       throw new Error(`Error fetching token: ${await resp.text()}`);
     }
     provider.protocol = await resp.text();
-    console.log('provider protocol:', provider.protocol);
   };
 
   let wsp: WebsocketProvider | undefined;
@@ -134,7 +134,6 @@ export function withDocSync(
       process.env.NEXT_PUBLIC_DECI_WS_URL || 'ws://localhost:3333/ws'
     }?doc=`;
 
-    console.log('connect:', connect);
     wsp = new WebsocketProvider(wsAddress, docId, doc, {
       WebSocketPolyfill,
       connect,

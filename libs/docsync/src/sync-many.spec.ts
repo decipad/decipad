@@ -25,7 +25,7 @@ describe('sync many', () => {
   beforeAll(() => {
     const wsUrl = `ws://localhost:3333/ws?doc=/${docId}`;
     console.log('mocking WS server with URL', wsUrl);
-    websocketServer = new WebSocketServer(wsUrl, {
+    websocketServer = new WebSocketServer('ws://localhost:3333/ws', {
       selectProtocol: (protocols) => {
         expect(protocols).toHaveLength(1);
         const protocol = protocols[0];
@@ -73,15 +73,11 @@ describe('sync many', () => {
           })
       )
     );
-
-    for (const editor of editors) {
-      expect(editor.connected).toBe(true);
-    }
   });
 
   it('makes random changes to the editors and pad contents converge', async () => {
     expect(editors.length).toBeGreaterThan(0);
-    jest.useFakeTimers();
+    // jest.useFakeTimers();
 
     await randomChangesToEditors(editors, randomChangeCountPerReplica);
     console.log('done with changes');

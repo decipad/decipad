@@ -63,9 +63,9 @@ export function testSyncRoom(room: string) {
     const conn = nanoid();
     connections.set(conn, socket);
 
-    const getRoomDocument = async (): Promise<WSSharedDoc> => {
+    function getRoomDocument(): Promise<WSSharedDoc> {
       return getDocument(room, conn, broadcast);
-    };
+    }
 
     const send = async (to: string, message: Uint8Array) => {
       console.log('send to', to);
