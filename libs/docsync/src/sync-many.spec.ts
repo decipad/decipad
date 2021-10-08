@@ -11,9 +11,9 @@ import { clone } from './utils/clone';
 import { withDocSync, DocSyncEditor } from '.';
 
 waitForExpect.defaults.interval = 500;
-const FAKE_TIME_TICK_MS = 50;
-const replicaCount = 2;
-const randomChangeCountPerReplica = 20;
+const FAKE_TIME_TICK_MS = 100;
+const replicaCount = 3;
+const randomChangeCountPerReplica = 100;
 
 describe('sync many', () => {
   const editors: DocSyncEditor[] = [];
@@ -66,10 +66,7 @@ describe('sync many', () => {
       editors.map(
         (editor) =>
           new Promise<void>((resolve) => {
-            editor.onConnected(() => {
-              console.log('connected');
-              resolve();
-            });
+            editor.onConnected(resolve);
           })
       )
     );
@@ -77,18 +74,25 @@ describe('sync many', () => {
 
   it('makes random changes to the editors and pad contents converge', async () => {
     expect(editors.length).toBeGreaterThan(0);
-    // jest.useFakeTimers();
+    jest.useFakeTimers();
 
-    await randomChangesToEditors(editors, randomChangeCountPerReplica);
+    await tickUntil(
+      () => randomChangesToEditors(editors, randomChangeCountPerReplica),
+      FAKE_TIME_TICK_MS
+    );
     console.log('done with changes');
 
-    await waitForExpect(async () => {
-      const expectedContents = clone(editors[0].children);
-      expect(editors.length).toBe(replicaCount);
-      for (const editor2 of editors.slice(1)) {
-        expect(editor2.children).toMatchObject(expectedContents);
-      }
-    }, 30000);
+    await tickUntil(
+      () =>
+        waitForExpect(async () => {
+          const expectedContents = clone(editors[0].children);
+          expect(editors.length).toBe(replicaCount);
+          for (const editor2 of editors.slice(1)) {
+            expect(editor2.children).toMatchObject(expectedContents);
+          }
+        }, 30000),
+      FAKE_TIME_TICK_MS
+    );
     expect(editors[0].children.length).toBeGreaterThan(0);
   }, 60000);
 
