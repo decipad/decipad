@@ -34,6 +34,7 @@ describe('pad editor persistence', () => {
 
   afterEach(() => {
     onLoadedImpl = undefined;
+    onSavedImpl = undefined;
     onChangeImpl = undefined;
   });
 
@@ -52,10 +53,15 @@ describe('pad editor persistence', () => {
   test('allows some changes that get saved', async () => {
     let saved = false;
     onSavedImpl = (source: string) => {
+      console.log('SAVED');
       expect(source).toBe('local');
       saved = true;
     };
     const e = getDefined(editor);
+
+    onChangeImpl = () => {
+      console.log('CHANGED');
+    };
 
     e.apply({
       type: 'insert_node',

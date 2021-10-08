@@ -118,32 +118,34 @@ export class IndexeddbPersistence extends Observable<string> {
     this._db = idb.openDB(name, (db) =>
       idb.createStores(db, [['updates', { autoIncrement: true }]])
     );
-    this.whenSynced = this._db.then(async (db) => {
-      this.db = db;
-      const currState = Y.encodeStateAsUpdate(doc);
-      await fetchUpdates(this);
-      return await maybeWithStore(
-        this,
-        true,
-        async (store): Promise<IndexeddbPersistence> => {
-          await idb.addAutoKey(store, currState);
-          this.emit('synced', [this]);
-          this.synced = true;
-          return this;
-        }
-      ).then((store) => {
-        return new Promise((resolve) => {
-          if (store) {
-            resolve(store);
-          }
-        });
-      });
-    });
-
+    this.whenSynced = this._init();
     this._storeUpdate = this._storeUpdate.bind(this);
     this.destroy = this.destroy.bind(this);
     doc.on('update', this._storeUpdate);
     doc.on('destroy', this.destroy);
+    console.log('constructed');
+  }
+
+  private async _init(): Promise<IndexeddbPersistence> {
+    this.db = await this._db;
+    const currState = Y.encodeStateAsUpdate(this.doc);
+    await fetchUpdates(this);
+    return await maybeWithStore(
+      this,
+      true,
+      async (store): Promise<IndexeddbPersistence> => {
+        await idb.addAutoKey(store, currState);
+        this.emit('synced', [this]);
+        this.synced = true;
+        return this;
+      }
+    ).then((store) => {
+      return new Promise((resolve) => {
+        if (store) {
+          resolve(store);
+        }
+      });
+    });
   }
 
   private async _storeUpdate(update: Uint8Array) {

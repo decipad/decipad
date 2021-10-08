@@ -8,9 +8,11 @@ import {
   YjsEditor,
   CursorEditor,
 } from 'slate-yjs';
+import * as awarenessProtocol from 'y-protocols/awareness';
 import { WebsocketProvider } from '@decipad/y-websocket';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
 import { fetch } from '@decipad/fetch';
+import { getDefined } from '@decipad/utils';
 
 interface Options {
   ws?: boolean;
@@ -43,7 +45,7 @@ function docSyncEditor(
   editor: Editor & YjsEditor & CursorEditor,
   doc: YDoc,
   store: IndexeddbPersistence,
-  ws: WebsocketProvider
+  ws?: WebsocketProvider
 ): DocSyncEditor {
   const events = new EventEmitter();
   let connected = false;
@@ -56,24 +58,26 @@ function docSyncEditor(
     events.emit('saved', 'local');
   });
 
-  ws.on('synced', function onWsSynced() {
-    console.log('ws synced');
-    events.emit('loaded', 'remote');
-  });
-  ws.on('saved', function onWsSaved() {
-    console.log('ws saved');
-    events.emit('saved', 'remote');
-  });
-  ws.on('status', function onWsStatus(event: StatusEvent) {
-    console.log('ws status:', event);
-    if (event.status === 'connected') {
-      connected = true;
-      events.emit('connected');
-    } else if (event.status === 'disconnected') {
-      connected = false;
-      events.emit('disconnected');
-    }
-  });
+  if (ws) {
+    ws.on('synced', function onWsSynced() {
+      console.log('ws synced');
+      events.emit('loaded', 'remote');
+    });
+    ws.on('saved', function onWsSaved() {
+      console.log('ws saved');
+      events.emit('saved', 'remote');
+    });
+    ws.on('status', function onWsStatus(event: StatusEvent) {
+      console.log('ws status:', event);
+      if (event.status === 'connected') {
+        connected = true;
+        events.emit('connected');
+      } else if (event.status === 'disconnected') {
+        connected = false;
+        events.emit('disconnected');
+      }
+    });
+  }
 
   return Object.assign(editor, {
     onLoaded(cb: OnLoadedCallback) {
@@ -110,6 +114,10 @@ export function withDocSync(
   const shared = doc.getArray<SyncElement>('content');
   const store = new IndexeddbPersistence(docId, doc);
 
+  doc.on('update', () => {
+    console.log('=> doc updated');
+  });
+
   const beforeConnect = async (provider: WebsocketProvider) => {
     if ('fetch' in global) {
       provider.protocol = await (
@@ -118,14 +126,20 @@ export function withDocSync(
     }
   };
 
-  const wsAddress = `${
-    process.env.NEXT_PUBLIC_DECI_WS_URL || 'ws://localhost:3333/ws'
-  }?doc=`;
+  let wsp: WebsocketProvider | undefined;
+  let awareness: awarenessProtocol.Awareness | undefined;
+  if (ws) {
+    const wsAddress = `${
+      process.env.NEXT_PUBLIC_DECI_WS_URL || 'ws://localhost:3333/ws'
+    }?doc=`;
 
-  const wsp = new WebsocketProvider(wsAddress, docId, doc, {
-    connect: ws,
-    beforeConnect,
-  });
-  const syncEditor = withCursor(withYjs(editor, shared), wsp.awareness);
+    wsp = new WebsocketProvider(wsAddress, docId, doc, {
+      beforeConnect,
+    });
+    awareness = wsp.awareness;
+  } else {
+    awareness = new awarenessProtocol.Awareness(doc);
+  }
+  const syncEditor = withCursor(withYjs(editor, shared), getDefined(awareness));
   return docSyncEditor(syncEditor, doc, store, wsp);
 }
