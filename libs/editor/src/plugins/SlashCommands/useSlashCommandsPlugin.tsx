@@ -13,7 +13,6 @@ import { ComponentProps, useCallback, useMemo, useState } from 'react';
 import { Range, Transforms } from 'slate';
 import { SlashCommandsSelect } from '.';
 import { Command, commands } from './commands';
-import { insertBlock } from './utils/insertBlock';
 
 export const useSlashCommandsPlugin = (): {
   plugin: PlatePlugin;
@@ -30,7 +29,7 @@ export const useSlashCommandsPlugin = (): {
         .filter(
           (c) =>
             c.name.toLowerCase().includes(search.toLowerCase()) ||
-            c.type.toLowerCase().includes(search.toLowerCase())
+            c.description.toLowerCase().includes(search.toLowerCase())
         )
         .slice(0, 5),
     [search]
@@ -40,7 +39,7 @@ export const useSlashCommandsPlugin = (): {
     (editor: SPEditor, data: Command) => {
       if (targetRange !== null) {
         Transforms.select(editor, targetRange);
-        insertBlock(editor, targetRange, { pluginKey: data.type });
+        data.insert(editor, targetRange);
       }
     },
     [targetRange]

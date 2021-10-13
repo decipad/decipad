@@ -19,7 +19,6 @@ import {
   TbodyElement,
 } from '@decipad/ui';
 import {
-  DefaultPlatePluginKey,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CODE_BLOCK,
   ELEMENT_H1,
@@ -46,23 +45,26 @@ import { BodyTd } from '../components/Table/BodyTd';
 import { HeadTr } from '../components/Table/HeadTr';
 import { HeadTh } from '../components/Table/HeadTh';
 import { Table } from '../components/Table/Table';
-import * as elementTypes from './elementTypes';
 import { withStyledDraggables } from './withStyledDraggables';
 import { withStyledPlaceHolders } from './withStyledPlaceholders';
+import {
+  ElementType,
+  ELEMENT_HEAD_TR,
+  ELEMENT_IMPORT_DATA,
+  ELEMENT_TABLE_CAPTION,
+  ELEMENT_TBODY,
+  ELEMENT_THEAD,
+} from './elementTypes';
 
-type PluginKey =
-  | DefaultPlatePluginKey
-  | typeof elementTypes[keyof typeof elementTypes];
-
-type PluginComponent = FunctionComponent<
+type PlateElementComponent = FunctionComponent<
   SPRenderElementProps | SPRenderLeafProps | ImportDataElementProps
 >;
 
 // This function creates the editor components
 export const createPlateComponents = (): Partial<
-  Record<PluginKey, PluginComponent>
+  Record<ElementType, PlateElementComponent>
 > => {
-  const components: Partial<Record<PluginKey, PluginComponent>> = {
+  const components: Partial<Record<ElementType, PlateElementComponent>> = {
     // Plate default elements
     [ELEMENT_PARAGRAPH]: ParagraphElement,
     [ELEMENT_H1]: TitleElement,
@@ -78,12 +80,12 @@ export const createPlateComponents = (): Partial<
     [ELEMENT_TH]: HeadTh,
 
     // Custom elements
-    [elementTypes.ELEMENT_IMPORT_DATA]: ImportDataElement,
+    [ELEMENT_IMPORT_DATA]: ImportDataElement,
 
-    [elementTypes.ELEMENT_TABLE_CAPTION]: CaptionElement,
-    [elementTypes.ELEMENT_THEAD]: TheadElement,
-    [elementTypes.ELEMENT_TBODY]: TbodyElement,
-    [elementTypes.ELEMENT_HEAD_TR]: HeadTr,
+    [ELEMENT_TABLE_CAPTION]: CaptionElement,
+    [ELEMENT_THEAD]: TheadElement,
+    [ELEMENT_TBODY]: TbodyElement,
+    [ELEMENT_HEAD_TR]: HeadTr,
 
     // Marks
     [MARK_BOLD]: BoldLeaf,

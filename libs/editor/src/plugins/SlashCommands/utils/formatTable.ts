@@ -1,20 +1,19 @@
+import { Editor, Location, Transforms } from 'slate';
 import {
   ELEMENT_TABLE,
   ELEMENT_TD,
   ELEMENT_TH,
   ELEMENT_TR,
-  insertNodes,
   SPEditor,
-  TElement,
 } from '@udecode/plate';
 import {
   ELEMENT_THEAD,
   ELEMENT_TBODY,
   ELEMENT_TABLE_CAPTION,
   ELEMENT_HEAD_TR,
-} from 'libs/editor/src/utils/elementTypes';
-import { Editor, Location, Transforms } from 'slate';
+} from '../../../utils/elementTypes';
 import { InteractiveTable } from '../../InteractiveTable/table';
+import { formatBlock } from './formatBlock';
 
 const tableElement: InteractiveTable = {
   type: ELEMENT_TABLE,
@@ -97,12 +96,8 @@ const tableElement: InteractiveTable = {
 };
 
 export const formatTable = (editor: SPEditor, at: Location): void => {
-  // insert a new table into the document
-  insertNodes<TElement>(editor, tableElement, {
-    match: (n) => Editor.isBlock(editor, n),
-    at,
-    select: true,
-  });
-  // Delete the empty paragraph element above the table
+  formatBlock(tableElement)(editor, at);
+
+  // Delete the empty paragraph element above the block
   Transforms.delete(editor, { at: Editor.before(editor, at), unit: 'block' });
 };
