@@ -1,4 +1,3 @@
-import { act } from 'react-dom/test-utils';
 import { nanoid } from 'nanoid';
 import { strictEqual } from 'assert';
 import { applyUpdate, encodeStateAsUpdate } from 'yjs';
@@ -53,7 +52,7 @@ export function testSyncRoom(room: string) {
     strictEqual(room, roomId);
     for (const [conn, socket] of connections) {
       if (fromConn !== conn) {
-        act(() => socket.send(message));
+        socket.send(message);
       }
     }
   }
@@ -72,7 +71,7 @@ export function testSyncRoom(room: string) {
       const targetSocket = connections.get(to);
       if (targetSocket) {
         await timeout(randomTimeout());
-        act(() => targetSocket.send(message));
+        targetSocket.send(message);
       }
     };
 

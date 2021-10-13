@@ -73,6 +73,7 @@ describe('sync many', () => {
   });
 
   it('makes random changes to the editors and pad contents converge', async () => {
+    console.log('-------');
     expect(editors.length).toBeGreaterThan(0);
     jest.useFakeTimers();
 
@@ -90,11 +91,12 @@ describe('sync many', () => {
           for (const editor2 of editors.slice(1)) {
             expect(editor2.children).toMatchObject(expectedContents);
           }
-        }, 30000),
+          console.log('all good');
+        }, 10000),
       FAKE_TIME_TICK_MS
     );
     expect(editors[0].children.length).toBeGreaterThan(0);
-  }, 60000);
+  }, 20000);
 
   // eslint-disable-next-line jest/no-done-callback
   afterAll((done) => {

@@ -1,5 +1,6 @@
 /* eslint-disable import/no-extraneous-dependencies */
 import { WebSocket } from 'mock-socket';
+import process from 'process';
 
 const { enableMocks } = require('jest-fetch-mock');
 enableMocks();
