@@ -7,8 +7,8 @@ import {
   SyncElement,
   YjsEditor,
   CursorEditor,
-} from 'slate-yjs';
-import * as awarenessProtocol from 'y-protocols/awareness';
+} from '@decipad/slate-yjs';
+import { Awareness } from 'y-protocols/awareness';
 import { WebsocketProvider } from '@decipad/y-websocket';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
 import { fetch } from '@decipad/fetch';
@@ -51,7 +51,7 @@ function docSyncEditor(
   ws?: WebsocketProvider
 ): DocSyncEditor {
   const events = new EventEmitter();
-  let _connected = false;
+  let isConnected = false;
 
   store.on('synced', function onStoreSynced() {
     events.emit('loaded', 'local');
@@ -70,10 +70,10 @@ function docSyncEditor(
     ws.on('status', function onWsStatus(event: StatusEvent) {
       if (event.status === 'connected') {
         console.log('iz now connected');
-        _connected = true;
+        isConnected = true;
         events.emit('connected');
       } else if (event.status === 'disconnected') {
-        _connected = false;
+        isConnected = false;
         events.emit('disconnected');
       }
     });
@@ -103,8 +103,8 @@ function docSyncEditor(
       ws.disconnect();
     },
     get connected() {
-      console.log('get connected', _connected);
-      return _connected;
+      console.log('get connected', isConnected);
+      return isConnected;
     },
   });
 }
@@ -128,7 +128,7 @@ export function withDocSync(
   };
 
   let wsp: WebsocketProvider | undefined;
-  let awareness: awarenessProtocol.Awareness | undefined;
+  let awareness: Awareness | undefined;
   if (ws) {
     const wsAddress = `${
       process.env.NEXT_PUBLIC_DECI_WS_URL || 'ws://localhost:3333/ws'
@@ -141,7 +141,7 @@ export function withDocSync(
     });
     awareness = wsp.awareness;
   } else {
-    awareness = new awarenessProtocol.Awareness(doc);
+    awareness = new Awareness(doc);
   }
   const syncEditor = withCursor(withYjs(editor, shared), getDefined(awareness));
   return docSyncEditor(syncEditor, doc, store, wsp);

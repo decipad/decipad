@@ -83,18 +83,16 @@ describe('sync many', () => {
     );
     console.log('done with changes');
 
-    await tickUntil(
-      () =>
-        waitForExpect(async () => {
-          const expectedContents = clone(editors[0].children);
-          expect(editors.length).toBe(replicaCount);
-          for (const editor2 of editors.slice(1)) {
-            expect(editor2.children).toMatchObject(expectedContents);
-          }
-          console.log('all good');
-        }, 10000),
-      FAKE_TIME_TICK_MS
-    );
+    jest.useRealTimers();
+
+    await waitForExpect(async () => {
+      const expectedContents = clone(editors[0].children);
+      expect(editors.length).toBe(replicaCount);
+      for (const editor2 of editors.slice(1)) {
+        expect(editor2.children).toMatchObject(expectedContents);
+      }
+      console.log('all good');
+    }, 10000);
     expect(editors[0].children.length).toBeGreaterThan(0);
   }, 20000);
 
