@@ -39,6 +39,8 @@ const config = {
     ],
   ],
 
+  themes: ['./src/lib/deci-language-live-codeblock'],
+
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
