@@ -1,8 +1,8 @@
 // @ts-check
 // Note: type annotations allow type checking and IDEs autocompletion
 
-const lightCodeTheme = require('prism-react-renderer/themes/github');
-const darkCodeTheme = require('prism-react-renderer/themes/dracula');
+const lightCodeTheme = require('prism-react-renderer/themes/github').default;
+const darkCodeTheme = require('prism-react-renderer/themes/dracula').default;
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -29,8 +29,7 @@ const config = {
         blog: {
           showReadingTime: true,
           // Please change this to your repo.
-          editUrl:
-            'https://github.com/decipad/decipad/edit/main/apps/docs/',
+          editUrl: 'https://github.com/decipad/decipad/edit/main/apps/docs/',
         },
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
@@ -57,7 +56,7 @@ const config = {
             position: 'left',
             label: 'Language',
           },
-          {to: '/product', label: 'Product', position: 'left'},
+          { to: '/product', label: 'Product', position: 'left' },
           {
             href: 'https://github.com/decipad/decipad',
             label: 'GitHub',

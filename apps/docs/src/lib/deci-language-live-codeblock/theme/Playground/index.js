@@ -2,9 +2,11 @@ import React, { useState, Fragment } from 'react';
 import clsx from 'clsx';
 import Editor from 'react-simple-code-editor';
 import Highlight, { Prism } from 'prism-react-renderer';
+// eslint-disable-next-line import/no-unresolved
 import useIsBrowser from '@docusaurus/useIsBrowser';
+// eslint-disable-next-line import/no-unresolved
+import usePrismTheme from '@theme/hooks/usePrismTheme';
 import styles from './styles.module.css';
-import defaultTheme from './default.theme';
 
 function identityFn(o) {
   return o;
@@ -34,21 +36,12 @@ function ResultWithHeader() {
   );
 }
 
-function EditorWithHeaderAndResuts({
-  code,
-  transformCode = identityFn,
-  theme,
-  language
-}) {
+function EditorWithHeaderAndResuts({ code, transformCode = identityFn }) {
   const [codeValue, setCodeValue] = useState(code);
+  const prismTheme = usePrismTheme();
 
   const highlightCode = (c) => (
-    <Highlight
-      Prism={Prism}
-      code={c}
-      theme={theme || defaultTheme}
-      language={language}
-    >
+    <Highlight Prism={Prism} code={c} theme={prismTheme} language="js">
       {({ tokens, getLineProps, getTokenProps }) => (
         <Fragment>
           {tokens.map((line, i) => (
