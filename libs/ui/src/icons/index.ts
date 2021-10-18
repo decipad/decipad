@@ -11,6 +11,7 @@ export { Folder } from './Folder/Folder';
 export { Globe } from './Globe/Globe';
 export { Info } from './Info/Info';
 export { Italic } from './Italic/Italic';
+export { LeftArrow } from './LeftArrow/LeftArrow';
 export { Logout } from './Logout/Logout';
 export { Minus } from './Minus/Minus';
 export { Number } from './Number/Number';
