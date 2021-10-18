@@ -1,26 +1,30 @@
-import * as React from 'react';
-import {LiveProvider, LiveEditor, LiveError, LivePreview} from 'react-live';
+import React, { useState } from 'react';
 import clsx from 'clsx';
-import Translate from '@docusaurus/Translate';
-import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import Editor from 'react-simple-code-editor';
+import { highlight, languages } from "prismjs/components/prism-core";
 import useIsBrowser from '@docusaurus/useIsBrowser';
-import usePrismTheme from '@theme/hooks/usePrismTheme';
 import styles from './styles.module.css';
+
+function identityFn(o) {
+  return o;
+}
 
 function Header({children}) {
   return <div className={clsx(styles.playgroundHeader)}>{children}</div>;
 }
 
+function LivePreview() {
+  return <div>Live Preview</div>;
+}
+
+function LiveError() {
+  return <div>Live Error</div>;
+}
+
 function ResultWithHeader() {
   return (
     <>
-      <Header>
-        <Translate
-          id="theme.Playground.result"
-          description="The result label of the live codeblocks">
-          Result
-        </Translate>
-      </Header>
+      <Header>Result</Header>
       <div className={styles.playgroundPreview}>
         <LivePreview />
         <LiveError />
@@ -29,52 +33,36 @@ function ResultWithHeader() {
   );
 }
 
-function EditorWithHeader() {
+function EditorWithHeaderAndResuts({ code, transformCode = identityFn }) {
+  const [codeValue, setCodeValue] = useState(code);
+  const doHighlight = (c) => highlight(c, languages.plain);
+
+
   return (
     <>
-      <Header>
-        <Translate
-          id="theme.Playground.liveEditor"
-          description="The live editor label of the live codeblocks">
-          Live Editor
-        </Translate>
-      </Header>
-      <LiveEditor className={styles.playgroundEditor} />
+      <Header>Live Editor</Header>
+      <div className={styles.playgroundEditor}>
+        <Editor
+          value={codeValue}
+          onValueChange={(c) => setCodeValue(transformCode(c))}
+          highlight={doHighlight}
+        />
+      </div>
+      <ResultWithHeader code={codeValue} />
     </>
   );
 }
 
-export default function Playground({children, transformCode, ...props}) {
+export default function Playground({children, transformCode}) {
   const isBrowser = useIsBrowser();
-  const {
-    siteConfig: {
-      themeConfig: {
-        liveCodeBlock: {playgroundPosition},
-      },
-    },
-  } = useDocusaurusContext();
-  const prismTheme = usePrismTheme();
-
   return (
     <div className={styles.playgroundContainer}>
-      <LiveProvider
-        key={isBrowser}
-        code={isBrowser ? children.replace(/\n$/, '') : ''}
-        transformCode={transformCode || ((code) => `${code};`)}
-        theme={prismTheme}
-        {...props}>
-        {playgroundPosition === 'top' ? (
-          <>
-            <ResultWithHeader />
-            <EditorWithHeader />
-          </>
-        ) : (
-          <>
-            <EditorWithHeader />
-            <ResultWithHeader />
-          </>
-        )}
-      </LiveProvider>
+      {isBrowser && (
+        <EditorWithHeaderAndResuts
+          code={isBrowser ? children.replace(/\n$/, '') : ''}
+          transformCode={transformCode}
+        />
+      )}
     </div>
   );
 }

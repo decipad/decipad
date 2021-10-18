@@ -25,6 +25,7 @@
     var(--ifm-font-family-monospace) !important;
   /*rtl:ignore*/
   direction: ltr;
+  padding: 0.75rem;
 }
 
 .playgroundPreview {
