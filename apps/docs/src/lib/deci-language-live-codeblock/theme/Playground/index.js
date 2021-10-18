@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, Fragment } from 'react';
 import clsx from 'clsx';
 import Editor from 'react-simple-code-editor';
-import { highlight, languages } from "prismjs/components/prism-core";
+import Highlight, { Prism } from 'prism-react-renderer';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 import styles from './styles.module.css';
+import defaultTheme from './default.theme';
 
 function identityFn(o) {
   return o;
@@ -33,10 +34,36 @@ function ResultWithHeader() {
   );
 }
 
-function EditorWithHeaderAndResuts({ code, transformCode = identityFn }) {
+function EditorWithHeaderAndResuts({
+  code,
+  transformCode = identityFn,
+  theme,
+  language
+}) {
   const [codeValue, setCodeValue] = useState(code);
-  const doHighlight = (c) => highlight(c, languages.plain);
 
+  const highlightCode = (c) => (
+    <Highlight
+      Prism={Prism}
+      code={c}
+      theme={theme || defaultTheme}
+      language={language}
+    >
+      {({ tokens, getLineProps, getTokenProps }) => (
+        <Fragment>
+          {tokens.map((line, i) => (
+            // eslint-disable-next-line react/jsx-key
+            <div {...getLineProps({ line, key: i })}>
+              {line.map((token, key) => (
+                // eslint-disable-next-line react/jsx-key
+                <span {...getTokenProps({ token, key })} />
+              ))}
+            </div>
+          ))}
+        </Fragment>
+      )}
+    </Highlight>
+  );
 
   return (
     <>
@@ -45,7 +72,7 @@ function EditorWithHeaderAndResuts({ code, transformCode = identityFn }) {
         <Editor
           value={codeValue}
           onValueChange={(c) => setCodeValue(transformCode(c))}
-          highlight={doHighlight}
+          highlight={highlightCode}
         />
       </div>
       <ResultWithHeader code={codeValue} />
@@ -53,14 +80,14 @@ function EditorWithHeaderAndResuts({ code, transformCode = identityFn }) {
   );
 }
 
-export default function Playground({children, transformCode}) {
+export default function Playground({ children, ...props }) {
   const isBrowser = useIsBrowser();
   return (
     <div className={styles.playgroundContainer}>
       {isBrowser && (
         <EditorWithHeaderAndResuts
           code={isBrowser ? children.replace(/\n$/, '') : ''}
-          transformCode={transformCode}
+          {...props}
         />
       )}
     </div>
