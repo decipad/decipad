@@ -17,6 +17,7 @@ export { Minus } from './Minus/Minus';
 export { Number } from './Number/Number';
 export { Placeholder } from './Placeholder/Placeholder';
 export { Settings } from './Settings/Settings';
+export { Slash } from './Slash/Slash';
 export { Table } from './Table/Table';
 export { Text } from './Text/Text';
 export { TinyArrow } from './TinyArrow/TinyArrow';
