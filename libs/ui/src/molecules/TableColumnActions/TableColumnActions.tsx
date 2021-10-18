@@ -51,11 +51,20 @@ const buttonStyles = css(p14Regular, {
   },
 });
 
-type MenuItem = 'change-type' | 'change-type/number' | 'change-type/text';
+type MenuItem =
+  | 'change-type'
+  | 'change-type/number'
+  | 'change-type/text'
+  | 'change-type/date'
+  | 'change-type/date/time'
+  | 'change-type/date/day'
+  | 'change-type/date/month'
+  | 'change-type/date/year';
 
 interface ButtonProps {
   menuItem: MenuItem;
   icon: React.FC<React.HTMLProps<HTMLElement>>;
+  iconTitle?: string;
   text: string;
   onClick: (item: MenuItem) => void;
   isOpen?: boolean;
@@ -65,6 +74,7 @@ interface ButtonProps {
 export const MenuButton: React.FC<ButtonProps> = ({
   menuItem,
   icon: Icon,
+  iconTitle,
   text,
   onClick,
   isOpen,
@@ -72,9 +82,15 @@ export const MenuButton: React.FC<ButtonProps> = ({
 }) => {
   return (
     <li css={itemStyles}>
-      <button css={buttonStyles} onClick={() => onClick(menuItem)}>
+      <button
+        css={buttonStyles}
+        onClick={(e) => {
+          e.stopPropagation();
+          onClick(menuItem);
+        }}
+      >
         <span role="presentation" css={iconStyles}>
-          <Icon />
+          <Icon title={iconTitle} />
         </span>
         {text}
         {children && (
@@ -88,7 +104,13 @@ export const MenuButton: React.FC<ButtonProps> = ({
   );
 };
 
-type TableCellType = 'string' | 'number';
+type TableCellType =
+  | 'string'
+  | 'number'
+  | 'date/time'
+  | 'date/day'
+  | 'date/month'
+  | 'date/year';
 
 interface TableColumnMenuProps {
   onChangeColumnType?: (type: TableCellType) => void;
@@ -108,7 +130,7 @@ export const TableColumnActions: React.FC<TableColumnMenuProps> = ({
           setCurrentlyOpen((open) => (open === item ? null : item));
         }}
         menuItem="change-type"
-        isOpen={currentlyOpen === 'change-type'}
+        isOpen={currentlyOpen?.startsWith('change-type')}
       >
         <FloatingMenu>
           <MenuButton
@@ -123,6 +145,47 @@ export const TableColumnActions: React.FC<TableColumnMenuProps> = ({
             onClick={() => onChangeColumnType('string')}
             menuItem="change-type/text"
           />
+          <MenuButton
+            icon={DataType}
+            text="Date"
+            iconTitle="Date"
+            onClick={(item) => {
+              setCurrentlyOpen((open) => (open === item ? null : item));
+            }}
+            menuItem="change-type/date"
+            isOpen={currentlyOpen?.startsWith('change-type/date')}
+          >
+            <FloatingMenu>
+              <MenuButton
+                icon={DataType}
+                iconTitle="Year"
+                text="Year"
+                onClick={() => onChangeColumnType('date/year')}
+                menuItem="change-type/date/year"
+              />
+              <MenuButton
+                icon={DataType}
+                iconTitle="Month"
+                text="Month"
+                onClick={() => onChangeColumnType('date/month')}
+                menuItem="change-type/date/month"
+              />
+              <MenuButton
+                icon={DataType}
+                iconTitle="Day"
+                text="Day"
+                onClick={() => onChangeColumnType('date/day')}
+                menuItem="change-type/date/day"
+              />
+              <MenuButton
+                icon={DataType}
+                iconTitle="Time"
+                text="Time"
+                onClick={() => onChangeColumnType('date/time')}
+                menuItem="change-type/date/time"
+              />
+            </FloatingMenu>
+          </MenuButton>
         </FloatingMenu>
       </MenuButton>
     </DroopyMenu>

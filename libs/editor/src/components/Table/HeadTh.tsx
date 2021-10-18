@@ -10,6 +10,7 @@ import { useCallback } from 'react';
 import { ThElement } from '@decipad/ui';
 import { isInteractiveTable } from '../../plugins/Language/extractTable';
 import { TableCellType } from '../../plugins/InteractiveTable/table';
+import { parseCell } from '../../utils/parseCell';
 
 export const changeColumnType = (
   editor: Editor,
@@ -48,19 +49,10 @@ export const changeColumnType = (
       const cellTextPath = [...cellPath, 0];
       const currentText = Editor.string(editor, cellTextPath);
 
-      const text = (() => {
-        switch (cellType) {
-          case 'number': {
-            return !Number.isNaN(Number(currentText)) ? currentText : '';
-          }
-          case 'string': {
-            return currentText;
-          }
-        }
-      })();
-
-      Transforms.removeNodes(editor, { at: cellTextPath });
-      Transforms.insertNodes(editor, { text }, { at: cellTextPath });
+      if (parseCell(cellType, currentText) == null) {
+        Transforms.removeNodes(editor, { at: cellTextPath });
+        Transforms.insertNodes(editor, { text: '' }, { at: cellTextPath });
+      }
     }
   });
 };

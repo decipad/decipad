@@ -2,7 +2,8 @@ import { Node } from 'slate';
 import { AST, buildType, serializeType } from '@decipad/language';
 import { ELEMENT_TABLE } from '@udecode/plate';
 import { zip } from '@decipad/utils';
-import { astNode } from './common';
+import { astNode } from '../../utils/astNode';
+import { getNullReplacementValue, parseCell } from '../../utils/parseCell';
 import {
   ELEMENT_TABLE_CAPTION,
   ELEMENT_TBODY,
@@ -63,16 +64,9 @@ function extractColumnNames(table: InteractiveTable): ColSpec[] | null {
 function getTableNode(columns: ColSpec[], dataRows: BodyTr[]): AST.Table {
   const columnValues: AST.Column[] = columns.map(({ type }, columnIndex) => {
     const colContents: AST.Expression[] = dataRows.map((row) => {
-      const cell = Node.string(row.children[columnIndex]);
+      const cellText = Node.string(row.children[columnIndex]);
 
-      switch (type) {
-        case 'number': {
-          return astNode('literal', 'number' as const, Number(cell), null);
-        }
-        case 'string': {
-          return astNode('literal', 'string' as const, cell, null);
-        }
-      }
+      return parseCell(type, cellText) ?? getNullReplacementValue(type);
     });
 
     return astNode('column', colContents);

@@ -16,7 +16,13 @@ export interface InteractiveTable {
   children: [TableCaption, Thead, Tbody];
 }
 
-export type TableCellType = 'string' | 'number';
+export type TableCellType =
+  | 'string'
+  | 'number'
+  | 'date/time'
+  | 'date/day'
+  | 'date/month'
+  | 'date/year';
 
 export interface TableCaption {
   type: typeof ELEMENT_TABLE_CAPTION;

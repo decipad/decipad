@@ -8,27 +8,26 @@ import { Editor, Path, Transforms } from 'slate';
 import { ReactEditor, useSelected } from 'slate-react';
 
 import { TdElement } from '@decipad/ui';
-import { getDefined, noop } from '@decipad/utils';
+import { getDefined } from '@decipad/utils';
 import { TableCellType, Td } from '../../plugins/InteractiveTable/table';
+import { parseCell } from '../../utils/parseCell';
 
-export const validateNumber = (editor: Editor, cellPath: Path): void => {
+export const cleanCell = (
+  editor: Editor,
+  cellType: TableCellType,
+  cellPath: Path
+): void => {
   const cellTextPath = [...cellPath, 0];
   const currentText = Editor.string(editor, cellPath);
 
-  if (Number.isNaN(Number(currentText))) {
+  if (parseCell(cellType, currentText) == null) {
+    console.log(editor)
     Editor.withoutNormalizing(editor, () => {
       Transforms.removeNodes(editor, { at: cellTextPath });
       Transforms.insertNodes(editor, { text: '' }, { at: cellTextPath });
     });
+    console.log(editor)
   }
-};
-
-const validators: Record<
-  TableCellType,
-  (editor: Editor, cellPath: Path) => void
-> = {
-  number: validateNumber,
-  string: noop,
 };
 
 export const BodyTd: PlatePluginComponent = ({ element, ...props }) => {
@@ -39,7 +38,7 @@ export const BodyTd: PlatePluginComponent = ({ element, ...props }) => {
 
   useEffect(() => {
     if (selected === false) {
-      validators[cellType](editor, ReactEditor.findPath(editor, element));
+      cleanCell(editor, cellType, ReactEditor.findPath(editor, element));
     }
   }, [editor, element, cellType, selected]);
 
