@@ -1,7 +1,10 @@
 import { produce } from 'immer';
-import { singular, plural } from 'pluralize';
+import { addIrregularRule, singular, plural } from 'pluralize';
 import { AST, Type } from '..';
 import { getDefined } from '../utils';
+
+addIrregularRule('USD', 'USD');
+addIrregularRule('EUR', 'EUR');
 
 const byExp = (u1: AST.Unit, u2: AST.Unit): number => u2.exp - u1.exp;
 
