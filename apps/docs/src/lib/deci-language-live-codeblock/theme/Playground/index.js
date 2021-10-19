@@ -106,19 +106,17 @@ function EditorWithHeaderAndResuts({ code, transformCode = identityFn }) {
 
   const highlightCode = (c) => (
     <Highlight Prism={Prism} code={c} theme={prismTheme} language="js">
-      {({ tokens, getLineProps, getTokenProps }) => (
-        <Fragment>
-          {tokens.map((line, i) => (
-            // eslint-disable-next-line react/jsx-key
-            <div {...getLineProps({ line, key: i })}>
-              {line.map((token, key) => (
-                // eslint-disable-next-line react/jsx-key
-                <span {...getTokenProps({ token, key })} />
-              ))}
-            </div>
-          ))}
-        </Fragment>
-      )}
+      {({ tokens, getLineProps, getTokenProps }) =>
+        tokens.map((line, i) => (
+          // eslint-disable-next-line react/jsx-key
+          <div {...getLineProps({ line, key: i })}>
+            {line.map((token, key) => (
+              // eslint-disable-next-line react/jsx-key
+              <span {...getTokenProps({ token, key })} />
+            ))}
+          </div>
+        ))
+      }
     </Highlight>
   );
 
