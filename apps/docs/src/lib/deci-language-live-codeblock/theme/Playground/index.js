@@ -1,5 +1,4 @@
 import React, { Fragment, useState, useEffect } from 'react';
-import clsx from 'clsx';
 import Editor from 'react-simple-code-editor';
 import Highlight, { Prism } from 'prism-react-renderer';
 // eslint-disable-next-line import/no-unresolved
@@ -33,10 +32,6 @@ const {
 function identityFn(o) {
   return o;
 }
-
-// function Header({ children }) {
-//   return <div className={clsx(styles.playgroundHeader)}>{children}</div>;
-// }
 
 function Preview({ result }) {
   return (
@@ -140,6 +135,7 @@ function EditorWithHeaderAndResuts({ code, transformCode = identityFn }) {
   );
 }
 
+// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
 export default function Playground({ children, ...props }) {
   const isBrowser = useIsBrowser();
   return (
