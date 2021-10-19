@@ -39,3 +39,5 @@ You can use other comparators:
 ```deci live
 10 bananas == (20 bananas / 2)
 ```
+
+> Notice here that we're using parenthesis. This is because we want to make sure that the operation on the right side of the `==` is done **before** we compare it. If you're using many operators at once, use parenthesis to make sure the operations are done in the order you want.
