@@ -120,7 +120,7 @@ export const stringifyUnits = (units: AST.Unit[] | null): string => {
             )
           );
         } else {
-          parts.push(stringifyUnit(unit));
+          parts.push(stringifyUnit(pluralizeUnit(unit)));
         }
         return parts;
       }, [])

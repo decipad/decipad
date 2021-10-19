@@ -24,8 +24,14 @@ Here you can see what happens when you try to add numbers with different units:
 5 apples + 5 oranges
 ```
 
-But if you're adding or subtracting numbers, you can omit the units:
+But if you're adding or subtracting two numbers, you can omit the units in one of them:
 
 ```deci live
 5 apples - 2
+```
+
+Deci tries its best to match plural and singular units:
+
+```deci live
+5 bananas + 1 banana
 ```
