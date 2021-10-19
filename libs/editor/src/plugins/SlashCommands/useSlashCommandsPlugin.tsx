@@ -89,13 +89,13 @@ export const useSlashCommandsPlugin = (): {
       if (selection && isCollapsed(selection)) {
         const cursor = Range.start(selection);
 
-        const isRoot =
+        const isRootParagraph =
           Editor.above(editor, {
             at: cursor,
             match: isParagraph,
           }) != null;
 
-        if (isRoot) {
+        if (isRootParagraph) {
           const { range, match: beforeMatch } = matchesTriggerAndPattern(
             editor,
             {
