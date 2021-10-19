@@ -189,7 +189,7 @@
         "serve": {
           "executor": "@nrwl/workspace:run-commands",
           "options": {
-            "commands": ["yarn docusaurus start"],
+            "commands": ["../../node_modules/.bin/docusaurus start"],
             "cwd": "apps/docs"
           }
         },
