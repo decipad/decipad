@@ -42,23 +42,32 @@ function Preview({ result }) {
   );
 }
 
-function LivePreviewOrError({ code }) {
+function LivePreviewOrError({ code: liveCode }) {
+  const [code, setCode] = useState(null);
   const [result, setResult] = useState(undefined);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     (async () => {
+      if (code !== liveCode) {
+        const timeout = setTimeout(() => {
+          setCode(liveCode);
+        }, 500);
+        return () => clearTimeout(timeout);
+      }
       if (code) {
         try {
           setResult(await runCode(code));
           setError(null);
         } catch (err) {
-          setError(err);
+          const timeout = setTimeout(() => {
+            setError(err);
+          }, 2000);
+          return () => clearTimeout(timeout);
         }
       }
     })();
-
-  }, [code]);
+  }, [liveCode, code, error]);
   if (error) {
     return <LiveError error={error} />;
   }

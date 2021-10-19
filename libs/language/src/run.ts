@@ -16,7 +16,7 @@ export const parseOneBlock = (source: string): AST.Block => {
   if (parsed.solutions.length !== 1) {
     const solutions = parsed.solutions.map((s) => prettyPrintAST(s));
     console.error(`Multiple solutions: \n${solutions.join('\n')}`);
-    throw new Error('Multiple solutions');
+    throw new TypeError('Multiple solutions');
   }
   return parsed.solutions[0];
 };
