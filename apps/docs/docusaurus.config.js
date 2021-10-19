@@ -12,7 +12,7 @@ const config = {
   baseUrl: '/docs/',
   onBrokenLinks: 'warn',
   onBrokenMarkdownLinks: 'warn',
-  favicon: 'img/favicon.ico',
+  favicon: 'img/deci-logo-brand.png',
   organizationName: 'decipad', // Usually your GitHub org/user name.
   projectName: 'decipad', // Usually your repo name.
 
@@ -25,6 +25,7 @@ const config = {
           sidebarPath: require.resolve('./sidebars.js'),
           // Please change this to your repo.
           editUrl: 'https://github.com/decipad/decipad/edit/main/apps/docs/',
+          routeBasePath: '/',
         },
         blog: {
           showReadingTime: true,
@@ -47,14 +48,19 @@ const config = {
         title: 'Deci',
         logo: {
           alt: 'Deci',
-          src: 'img/logo.svg',
+          src: 'img/deci-logo-brand.png',
         },
         items: [
           {
+            href: 'https://dev.decipad.com/playground',
+            label: 'Playground',
+            position: 'left',
+          },
+          {
             type: 'doc',
             docId: 'language',
-            position: 'left',
-            label: 'Language',
+            position: 'right',
+            label: 'Documentation',
           },
           {
             href: 'https://github.com/decipad/decipad',
