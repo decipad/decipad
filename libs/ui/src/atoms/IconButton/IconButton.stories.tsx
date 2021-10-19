@@ -8,3 +8,7 @@ export default {
 } as Meta;
 
 export const RoundedSquare: Story = () => <IconButton>{circleIcon}</IconButton>;
+
+export const Rounded: Story = () => (
+  <IconButton rounded>{circleIcon}</IconButton>
+);
