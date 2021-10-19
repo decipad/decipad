@@ -8,21 +8,7 @@ import usePrismTheme from '@theme/hooks/usePrismTheme';
 import styles from './styles.module.css';
 
 // global shenanigans
-const { Buffer } = require('buffer');
-
-if (!('Buffer' in global)) {
-  global.Buffer = Buffer;
-}
-
-const process = require('process');
-
-if (!('process' in global)) {
-  global.process = process;
-}
-
-if (!('React' in global)) {
-  global.React = React;
-}
+require('./pollute-global');
 
 const { runCode } = require('@decipad/language');
 const {
