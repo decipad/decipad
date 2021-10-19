@@ -35,3 +35,9 @@ Deci tries its best to match plural and singular units:
 ```deci live
 5 bananas + 1 banana
 ```
+
+Other operations, like exponentiation, do their best to compute the correct units:
+
+```deci live
+3 meters ** 2
+```
