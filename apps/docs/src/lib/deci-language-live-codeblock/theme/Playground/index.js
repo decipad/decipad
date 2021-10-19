@@ -34,9 +34,9 @@ function identityFn(o) {
   return o;
 }
 
-function Header({ children }) {
-  return <div className={clsx(styles.playgroundHeader)}>{children}</div>;
-}
+// function Header({ children }) {
+//   return <div className={clsx(styles.playgroundHeader)}>{children}</div>;
+// }
 
 function Preview({ result }) {
   return (

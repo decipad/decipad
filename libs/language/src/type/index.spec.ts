@@ -60,7 +60,7 @@ it('can be stringified', () => {
   expect(t.number([meter]).toString()).toEqual('meter');
   expect(t.number([meter, second]).toString()).toEqual('meter.second');
   expect(t.number([meter, inverseExponent(second)]).toString()).toEqual(
-    'meter.second^-1'
+    'meter/second'
   );
 
   expect(t.range(t.number()).toString()).toEqual('range of <number>');
@@ -93,7 +93,7 @@ it('can be stringified in basic form', () => {
   expect(t.number([meter]).toBasicString()).toEqual('meter');
   expect(t.number([meter, second]).toBasicString()).toEqual('meter.second');
   expect(t.number([meter, inverseExponent(second)]).toBasicString()).toEqual(
-    'meter.second^-1'
+    'meter/second'
   );
 
   expect(t.range(t.number()).toBasicString()).toEqual('range');
