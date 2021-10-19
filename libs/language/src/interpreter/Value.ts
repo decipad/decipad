@@ -1,12 +1,6 @@
 import { AST, Time, Interpreter } from '..';
 import { pairwise, getDefined } from '../utils';
-import {
-  addTimeQuantity,
-  cleanDate,
-  cmpSpecificities,
-  getSpecificity,
-  sortTimeUnits,
-} from '../date';
+import { addTimeQuantity, cleanDate, sortTimeUnits } from '../date';
 
 export interface SimpleValue {
   cardinality: number;
@@ -165,10 +159,6 @@ export class Column implements SimpleValue {
   static fromDateSequence(startD: Date, endD: Date, by: Time.Unit): Column {
     const start = startD.getData();
     const end = endD.getData();
-
-    if (cmpSpecificities(getSpecificity(by), startD.specificity) > 0) {
-      throw new Error('panic: time quantity more specific than the input date');
-    }
 
     const array = [];
 
