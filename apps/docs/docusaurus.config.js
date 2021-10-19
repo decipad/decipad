@@ -71,7 +71,7 @@ const config = {
             items: [
               {
                 label: 'Deci language',
-                to: '/docs/language',
+                to: '/docs/docs/language',
               },
             ],
           },
@@ -91,10 +91,6 @@ const config = {
           {
             title: 'More',
             items: [
-              {
-                label: 'App',
-                to: '/',
-              },
               {
                 label: 'GitHub',
                 href: 'https://github.com/decipad',
