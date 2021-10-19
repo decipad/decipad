@@ -1,4 +1,6 @@
 import {
+  AnyObject,
+  ELEMENT_PARAGRAPH,
   getNextIndex,
   getPreviousIndex,
   isCollapsed,
@@ -8,16 +10,13 @@ import {
   OnChange,
   PlatePlugin,
   SPEditor,
+  TAncestor,
 } from '@udecode/plate';
 import { ComponentProps, useCallback, useMemo, useState } from 'react';
-import { Element, Editor, Node, Range, Transforms } from 'slate';
+import { Editor, Element, Range, Transforms } from 'slate';
 import { SlashCommandsSelect } from '.';
 import { Command, commands } from './commands';
 import { insertBlock } from './utils/insertBlock';
-
-interface Paragraph extends Element {
-  type: 'p';
-}
 
 export const useSlashCommandsPlugin = (): {
   plugin: PlatePlugin;
@@ -83,8 +82,8 @@ export const useSlashCommandsPlugin = (): {
     (editor) => () => {
       const { selection } = editor;
 
-      const isParagraph = (node: Node) =>
-        Editor.isBlock(editor, node) && (node as Paragraph)?.type === 'p';
+      const isParagraph = (node: TAncestor<AnyObject>) =>
+        Element.isElement(node) && node.type === ELEMENT_PARAGRAPH;
 
       if (selection && isCollapsed(selection)) {
         const cursor = Range.start(selection);
@@ -92,7 +91,7 @@ export const useSlashCommandsPlugin = (): {
         const isRootParagraph =
           Editor.above(editor, {
             at: cursor,
-            match: isParagraph,
+            match: (n) => isParagraph(n as TAncestor<AnyObject>),
           }) != null;
 
         if (isRootParagraph) {
