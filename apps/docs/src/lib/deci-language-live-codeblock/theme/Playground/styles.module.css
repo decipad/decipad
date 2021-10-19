@@ -32,7 +32,7 @@
 .playgroundPreview {
   padding: 0.75rem;
   background-color: var(--ifm-pre-background);
-  color: rgb(220, 220, 220);
+  color: var(--ifm-pre-color);
 }
 
 .playgroundError {
