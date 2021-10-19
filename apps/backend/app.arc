@@ -8,6 +8,7 @@ post /graphql
 get /.storybook
 get /docs
 get /docs/:folder/:doc
+get /docs/:folder1/:folder2/:doc
 get /api/auth/signin
 post /api/auth/signin/:provider
 get /api/auth/callback/:provider
