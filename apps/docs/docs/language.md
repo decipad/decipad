@@ -17,8 +17,7 @@ Or **try Docusaurus immediately** with **[docusaurus.new](https://docusaurus.new
 Generate a new Docusaurus site using the **classic template**:
 
 ```js live
-a = 1;
-b = 2;
+1 bananas
 ```
 
 ## Start your site

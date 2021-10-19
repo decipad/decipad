@@ -30,6 +30,7 @@
 }
 
 .playgroundPreview {
+  padding: 0.75rem;
   background-color: var(--ifm-pre-background);
 }
 

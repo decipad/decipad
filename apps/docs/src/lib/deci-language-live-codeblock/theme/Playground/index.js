@@ -35,7 +35,11 @@ function Header({ children }) {
 }
 
 function Preview({ result }) {
-  return <ResultContent {...result} />;
+  return (
+    <div className={styles.playgroundPreview}>
+      <ResultContent {...result} />
+    </div>
+  );
 }
 
 function LivePreviewOrError({ code }) {
@@ -49,7 +53,6 @@ function LivePreviewOrError({ code }) {
           setResult(await runCode(code));
           setError(null);
         } catch (err) {
-          console.log('error:', err);
           setError(err);
         }
       }
@@ -59,7 +62,7 @@ function LivePreviewOrError({ code }) {
   if (error) {
     return <LiveError error={error} />;
   }
-  return <pre>{result}</pre>;
+  return <Preview result={result} />;
 }
 
 function LiveError({ error }) {
@@ -70,7 +73,7 @@ function ResultWithHeader({ code }) {
   return (
     <>
       <Header>Result</Header>
-      <div className={styles.playgroundPreview}>
+      <div>
         <LivePreviewOrError code={code} />
       </div>
     </>
