@@ -17,6 +17,7 @@
     "build:backend:watch": "yarn build:backend --watch",
     "build:graphql:schema": "npx apollo schema:download --endpoint=http://localhost:4200/graphql graphql-schema.json",
     "build:graphql:queries": "cd libs/queries && npx apollo codegen:generate --localSchemaFile=../../graphql-schema.json --target=typescript --tagName=gql",
+    "build:docs": "nx build docs",
     "lint": "nx workspace-lint && nx run-many --target=lint --all",
     "typecheck": "tsc -b libs/*/tsconfig.json apps/*/tsconfig.json",
     "typecheck:watch": "yarn typecheck -w",

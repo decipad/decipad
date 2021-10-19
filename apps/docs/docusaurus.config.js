@@ -10,11 +10,11 @@ const config = {
   tagline: 'Making sense out of numbers',
   url: 'https://decipad.com',
   baseUrl: '/docs/',
-  onBrokenLinks: 'throw',
+  onBrokenLinks: 'warn',
   onBrokenMarkdownLinks: 'warn',
   favicon: 'img/favicon.ico',
-  organizationName: 'facebook', // Usually your GitHub org/user name.
-  projectName: 'docusaurus', // Usually your repo name.
+  organizationName: 'decipad', // Usually your GitHub org/user name.
+  projectName: 'decipad', // Usually your repo name.
 
   presets: [
     [
@@ -56,7 +56,6 @@ const config = {
             position: 'left',
             label: 'Language',
           },
-          { to: '/product', label: 'Product', position: 'left' },
           {
             href: 'https://github.com/decipad/decipad',
             label: 'GitHub',
@@ -71,8 +70,8 @@ const config = {
             title: 'Docs',
             items: [
               {
-                label: 'Tutorial',
-                to: '/docs/intro',
+                label: 'Deci language',
+                to: '/docs/language',
               },
             ],
           },
