@@ -34,19 +34,28 @@ function LivePreviewOrError({ code: liveCode }) {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    (async () => {
-      if (code !== liveCode) {
-        if (code == null) {
-          setNeedsCompute(true);
+    let timeout;
+    if (code !== liveCode) {
+      if (code == null) {
+        setCode(liveCode);
+        setNeedsCompute(true);
+      } else {
+        timeout = setTimeout(() => {
           setCode(liveCode);
-        } else {
-          const timeout = setTimeout(() => {
-            setNeedsCompute(true);
-            setCode(liveCode);
-          }, 500);
-          return () => clearTimeout(timeout);
-        }
+          setNeedsCompute(true);
+        }, 500);
       }
+    }
+    return () => {
+      if (timeout) {
+        clearTimeout(timeout);
+      }
+    };
+  }, [code, liveCode]);
+
+  useEffect(() => {
+    let timeout;
+    (async () => {
       if (code && needsCompute) {
         try {
           setNeedsCompute(false);
@@ -56,15 +65,21 @@ function LivePreviewOrError({ code: liveCode }) {
           if (result == null) {
             setError(err);
           } else {
-            const timeout = setTimeout(() => {
+            timeout = setTimeout(() => {
               setError(err);
             }, 2000);
-            return () => clearTimeout(timeout);
           }
         }
       }
     })();
-  }, [liveCode, code, error, result, needsCompute]);
+
+    return () => {
+      if (timeout) {
+        clearTimeout(timeout);
+      }
+    };
+  }, [code, needsCompute, result]);
+
   if (error) {
     return <LiveError error={error} />;
   }
