@@ -6,7 +6,7 @@ const darkCodeTheme = require('prism-react-renderer/themes/dracula').default;
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
-  title: 'Decipad',
+  title: 'Deci',
   tagline: 'Making sense out of numbers',
   url: 'https://decipad.com',
   baseUrl: '/docs/',
@@ -44,9 +44,9 @@ const config = {
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
       navbar: {
-        title: 'Decipad',
+        title: 'Deci',
         logo: {
-          alt: 'Decipad',
+          alt: 'Deci',
           src: 'img/logo.svg',
         },
         items: [
