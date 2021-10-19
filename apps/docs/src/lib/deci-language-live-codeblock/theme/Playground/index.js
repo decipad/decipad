@@ -6,17 +6,25 @@ import Highlight, { Prism } from 'prism-react-renderer';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 // eslint-disable-next-line import/no-unresolved
 import usePrismTheme from '@theme/hooks/usePrismTheme';
-// import { Result} from '@decipad/ui';
 import styles from './styles.module.css';
 
-// Buffer global shenanigans
+// global shenanigans
 const { Buffer } = require('buffer');
+
 if (!('Buffer' in global)) {
   global.Buffer = Buffer;
 }
 
-const { runCode } = require('../../../../../../../libs/language/src');
+const process = require('process');
 
+if (!('process' in global)) {
+  global.process = process;
+}
+
+const { runCode } = require('@decipad/language');
+const {
+  ResultContent,
+} = require('../../../../../../../libs/ui/src/lib/Editor/Blocks/Result/Result.component');
 
 function identityFn(o) {
   return o;
@@ -26,21 +34,36 @@ function Header({ children }) {
   return <div className={clsx(styles.playgroundHeader)}>{children}</div>;
 }
 
-function LivePreview({ code }) {
+function Preview({ result }) {
+  return <ResultContent {...result} />;
+}
+
+function LivePreviewOrError({ code }) {
   const [result, setResult] = useState(undefined);
+  const [error, setError] = useState(null);
+
   useEffect(() => {
     (async () => {
       if (code) {
-        setResult(await runCode(code));
+        try {
+          setResult(await runCode(code));
+          setError(null);
+        } catch (err) {
+          console.log('error:', err);
+          setError(err);
+        }
       }
     })();
 
   }, [code]);
+  if (error) {
+    return <LiveError error={error} />;
+  }
   return <pre>{result}</pre>;
 }
 
-function LiveError() {
-  return <div>Live Error</div>;
+function LiveError({ error }) {
+  return <div className={styles.playgroundError}>{error.message || error}</div>;
 }
 
 function ResultWithHeader({ code }) {
@@ -48,8 +71,7 @@ function ResultWithHeader({ code }) {
     <>
       <Header>Result</Header>
       <div className={styles.playgroundPreview}>
-        <LivePreview code={code} />
-        <LiveError />
+        <LivePreviewOrError code={code} />
       </div>
     </>
   );
