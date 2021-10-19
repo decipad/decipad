@@ -196,7 +196,7 @@
         "build": {
           "executor": "@nrwl/workspace:run-commands",
           "options": {
-            "commands": ["yarn docusaurus build"],
+            "commands": ["../../node_modules/.bin/docusaurus build"],
             "cwd": "apps/docs"
           }
         },
