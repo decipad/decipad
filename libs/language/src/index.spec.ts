@@ -1,8 +1,8 @@
 // E2e tests
 
 import { build as t } from './type';
+import { runCode } from './run';
 import {
-  runCode,
   runCodeForVariables,
   objectToTableType,
   objectToTupleValue,

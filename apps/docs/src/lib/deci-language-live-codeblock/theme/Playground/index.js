@@ -1,4 +1,4 @@
-import React, { useState, Fragment } from 'react';
+import React, { Fragment, useState, useEffect } from 'react';
 import clsx from 'clsx';
 import Editor from 'react-simple-code-editor';
 import Highlight, { Prism } from 'prism-react-renderer';
@@ -6,30 +6,49 @@ import Highlight, { Prism } from 'prism-react-renderer';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 // eslint-disable-next-line import/no-unresolved
 import usePrismTheme from '@theme/hooks/usePrismTheme';
+// import { Result} from '@decipad/ui';
 import styles from './styles.module.css';
+
+// Buffer global shenanigans
+const { Buffer } = require('buffer');
+if (!('Buffer' in global)) {
+  global.Buffer = Buffer;
+}
+
+const { runCode } = require('../../../../../../../libs/language/src');
+
 
 function identityFn(o) {
   return o;
 }
 
-function Header({children}) {
+function Header({ children }) {
   return <div className={clsx(styles.playgroundHeader)}>{children}</div>;
 }
 
-function LivePreview() {
-  return <div>Live Preview</div>;
+function LivePreview({ code }) {
+  const [result, setResult] = useState(undefined);
+  useEffect(() => {
+    (async () => {
+      if (code) {
+        setResult(await runCode(code));
+      }
+    })();
+
+  }, [code]);
+  return <pre>{result}</pre>;
 }
 
 function LiveError() {
   return <div>Live Error</div>;
 }
 
-function ResultWithHeader() {
+function ResultWithHeader({ code }) {
   return (
     <>
       <Header>Result</Header>
       <div className={styles.playgroundPreview}>
-        <LivePreview />
+        <LivePreview code={code} />
         <LiveError />
       </div>
     </>
