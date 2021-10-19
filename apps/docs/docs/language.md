@@ -2,34 +2,28 @@
 sidebar_position: 1
 ---
 
-# Tutorial Intro
+# Deci language intro
 
-Let's discover **Docusaurus in less than 5 minutes**.
+Let's discover The **Deci language in less than 5 minutes**.
 
-## Getting Started
+In this tutorial you will be able to try the Deci language by typing into our interactive editor and watch the results.
 
-Get started by **creating a new site**.
+## Numbers and units
 
-Or **try Docusaurus immediately** with **[docusaurus.new](https://docusaurus.new)**.
+In Deci you can express simple integer numbers like this:
 
-## Generate a new site
-
-Generate a new Docusaurus site using the **classic template**:
-
-```js live
-1 bananas
+```deci live
+42
 ```
 
-## Start your site
+You can also specify the units of a number:
 
-Run the development server:
-
-```shell
-cd my-website
-
-npx docusaurus start
+```deci live
+12 bananas
 ```
 
-Your site starts at `http://localhost:3000`.
+Quantities can also be fractional:
 
-Open `docs/intro.md` and edit some lines: the site **reloads automatically** and display your changes.
+```deci live
+2.5 coconuts
+```

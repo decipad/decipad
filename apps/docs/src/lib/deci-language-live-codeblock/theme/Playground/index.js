@@ -50,10 +50,14 @@ function LivePreviewOrError({ code: liveCode }) {
   useEffect(() => {
     (async () => {
       if (code !== liveCode) {
-        const timeout = setTimeout(() => {
+        if (code == null) {
           setCode(liveCode);
-        }, 500);
-        return () => clearTimeout(timeout);
+        } else {
+          const timeout = setTimeout(() => {
+            setCode(liveCode);
+          }, 500);
+          return () => clearTimeout(timeout);
+        }
       }
       if (code) {
         try {
@@ -81,7 +85,6 @@ function LiveError({ error }) {
 function ResultWithHeader({ code }) {
   return (
     <>
-      <Header>Result</Header>
       <div>
         <LivePreviewOrError code={code} />
       </div>
@@ -113,7 +116,6 @@ function EditorWithHeaderAndResuts({ code, transformCode = identityFn }) {
 
   return (
     <>
-      <Header>Live Editor</Header>
       <div className={styles.playgroundEditor}>
         <Editor
           value={codeValue}
