@@ -21,6 +21,10 @@ if (!('process' in global)) {
   global.process = process;
 }
 
+if (!('React' in global)) {
+  global.React = React;
+}
+
 const { runCode } = require('@decipad/language');
 const {
   ResultContent,
@@ -64,10 +68,14 @@ function LivePreviewOrError({ code: liveCode }) {
           setResult(await runCode(code));
           setError(null);
         } catch (err) {
-          const timeout = setTimeout(() => {
+          if (result == null) {
             setError(err);
-          }, 2000);
-          return () => clearTimeout(timeout);
+          } else {
+            const timeout = setTimeout(() => {
+              setError(err);
+            }, 2000);
+            return () => clearTimeout(timeout);
+          }
         }
       }
     })();

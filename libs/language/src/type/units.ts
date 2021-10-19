@@ -3,6 +3,8 @@ import { produce } from 'immer';
 import { AST, Type } from '..';
 import { getDefined } from '../utils';
 
+const byExp = (u1: AST.Unit, u2: AST.Unit): number => u2.exp - u1.exp;
+
 const matchUnits = (u1: AST.Unit, u2: AST.Unit) =>
   u1.unit === u2.unit && u1.exp === u2.exp;
 
@@ -83,11 +85,29 @@ const stringifyUnit = (unit: AST.Unit) => {
   return result.join('');
 };
 
-export const stringifyUnits = (unit: AST.Unit[] | null) => {
-  if (unit == null || unit.length === 0) {
+export const stringifyUnits = (units: AST.Unit[] | null): string => {
+  if (units == null || units.length === 0) {
     return 'unitless';
   } else {
-    return unit.map((unit) => stringifyUnit(unit)).join('.');
+    const sortedUnits = produce(units, (units) => units.sort(byExp));
+    return sortedUnits
+      .reduce((parts: string[], unit: AST.Unit): string[] => {
+        if (parts.length > 0) {
+          const op = unit.exp > 0 ? '.' : '/';
+          parts.push(op);
+          parts.push(
+            stringifyUnit(
+              produce(unit, (unit) => {
+                unit.exp = Math.abs(unit.exp);
+              })
+            )
+          );
+        } else {
+          parts.push(stringifyUnit(unit));
+        }
+        return parts;
+      }, [])
+      .join('');
   }
 };
 
