@@ -220,6 +220,11 @@
     http-errors "^1.7.3"
     object-path "^0.11.4"
 
+"@architect/asap@^4.1.0":
+  version "4.1.0"
+  resolved "https://registry.yarnpkg.com/@architect/asap/-/asap-4.1.0.tgz#4040dd8b155820067da220f971d1e9ac86d73e55"
+  integrity sha512-SrPV5lUpjotyj/nIMQWwdTsNe5LwieFHqhrVo8tKKXz7Ht7ila15rH9dyYENOmMI87UVHvKDbsRvx47LK5NMwQ==
+
 "@architect/asap@~3.13.8":
   version "3.13.8"
   resolved "https://registry.yarnpkg.com/@architect/asap/-/asap-3.13.8.tgz#30ec1c2c47146b055fc0d9b1f27b60b02c733cde"
