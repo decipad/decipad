@@ -15,7 +15,6 @@ function theme() {
           alias: {
             stream: 'stream-browserify',
             process: 'browserify-process',
-            buble: path.resolve(__dirname, './custom-buble.js'),
             '@decipad/utils': path.resolve(
               __dirname,
               '../../../../../libs/utils/src'
