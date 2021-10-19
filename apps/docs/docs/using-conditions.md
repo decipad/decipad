@@ -30,3 +30,5 @@ stars = if points > 6
   then 5
   else points / 2
 ```
+
+> If you're wondering, no, you can't have an `if` without the `else`. Id you did, you wouldn't be able to determine the types of an expression, and that can lead to a whole mess of programming errors that may want to avoid 😅.
