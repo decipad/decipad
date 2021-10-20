@@ -67,7 +67,7 @@ In Deci it's easy to travel through time. You can add a time duration to a date:
 
 ```deci live
 start = date(2021-01-01)
-end = start + [1 year and 6 months]
+end = start + [1 year, 6 months and 5 days]
 ```
 
 Or subtract two dates to get a time duration:

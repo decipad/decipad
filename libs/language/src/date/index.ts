@@ -111,9 +111,9 @@ export const cmpSpecificities = (left: string, right: string): number => {
 };
 
 export const sortSpecificities = (specificities: AnyUnit[]) => {
-  const uniqueSpecificities = [
-    ...new Set(specificities.map((s) => getSpecificity(s))),
-  ];
+  const uniqueSpecificities = Array.from(
+    new Set(specificities.map((s) => getSpecificity(s)))
+  );
   return uniqueSpecificities.sort((a, b) => cmpSpecificities(a, b));
 };
 
