@@ -203,132 +203,6 @@ describe('sequences', () => {
   });
 
   describe('sequences of dates', () => {
-    it('infers sequences of dates', async () => {
-      const getSize = async (
-        start: AST.Date,
-        end: AST.Date,
-        by: 'year' | 'quarter' | 'month' | 'day' | 'hour' | 'minute'
-      ) => {
-        const t = await inferExpression(nilCtx, seq(start, end, n('ref', by)));
-
-        return t.errorCause ?? t.columnSize;
-      };
-
-      // Years
-      expect(
-        await getSize(date('2020-01', 'year'), date('2020-01', 'year'), 'year')
-      ).toEqual(1);
-
-      // Quarters
-      expect(
-        await getSize(
-          date('2020-01', 'month'),
-          date('2020-02', 'month'),
-          'quarter'
-        )
-      ).toEqual(1);
-
-      expect(
-        await getSize(
-          date('2020-01', 'month'),
-          date('2020-03', 'month'),
-          'quarter'
-        )
-      ).toEqual(1);
-
-      expect(
-        await getSize(
-          date('2020-01', 'month'),
-          date('2020-04', 'month'),
-          'quarter'
-        )
-      ).toEqual(2);
-
-      expect(
-        await getSize(
-          date('2020-01', 'month'),
-          date('2020-05', 'month'),
-          'quarter'
-        )
-      ).toEqual(2);
-
-      expect(
-        await getSize(
-          date('2020-01', 'month'),
-          date('2021-01', 'month'),
-          'quarter'
-        )
-      ).toEqual(5);
-
-      // Months
-      expect(
-        await getSize(
-          date('2020-01', 'month'),
-          date('2020-01', 'month'),
-          'month'
-        )
-      ).toEqual(1);
-
-      expect(
-        await getSize(
-          date('2020-01', 'month'),
-          date('2020-03', 'month'),
-          'month'
-        )
-      ).toEqual(3);
-
-      // Days
-      expect(
-        await getSize(
-          date('2021-01-01', 'day'),
-          date('2022-01-01', 'day'),
-          'day'
-        )
-      ).toEqual(366);
-
-      expect(
-        await getSize(
-          date('2020-01-01', 'day'),
-          date('2021-01-01', 'day'),
-          'day'
-        )
-      ).toEqual(367);
-
-      expect(
-        await getSize(
-          date('2021-02-01', 'day'),
-          date('2021-03-01', 'day'),
-          'day'
-        )
-      ).toEqual(29);
-
-      // Time
-      expect(
-        await getSize(
-          date('2021-02-01', 'hour'),
-          date('2021-02-02', 'hour'),
-          'hour'
-        )
-      ).toEqual(25);
-
-      // Across DST
-      expect(
-        await getSize(
-          date('2021-03-01', 'hour'),
-          date('2021-03-02', 'hour'),
-          'hour'
-        )
-      ).toEqual(25);
-
-      expect(
-        await getSize(
-          date('2021-02-01', 'hour'),
-          date('2021-02-02', 'hour'),
-          'minute'
-        )
-      ).toEqual(60 * 24 + 1);
-    });
-
     it("infers sequences of dates even if the increment isn't the same as the start/end", async () => {
       expect(
         (
@@ -352,12 +226,40 @@ describe('sequences', () => {
           nilCtx,
           seq(
             date('2020-01', 'year'),
+            date('2020-01', 'year'),
+            n('ref', 'month')
+          )
+        )
+      ).toMatchObject({
+        columnSize: 12,
+        cellType: t.date('month'),
+      });
+
+      expect(
+        await inferExpression(
+          nilCtx,
+          seq(
+            date('2020-01', 'month'),
+            date('2020-01', 'month'),
+            n('ref', 'day')
+          )
+        )
+      ).toMatchObject({
+        columnSize: 31,
+        cellType: t.date('day'),
+      });
+
+      expect(
+        await inferExpression(
+          nilCtx,
+          seq(
+            date('2020-01', 'year'),
             date('2021-01', 'year'),
             n('ref', 'month')
           )
         )
       ).toMatchObject({
-        columnSize: 13,
+        columnSize: 24,
         cellType: t.date('month'),
       });
     });

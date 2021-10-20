@@ -117,12 +117,12 @@ describe('sequences', () => {
     ).toEqual([parseUTCDate('2020-01'), parseUTCDate('2020-02')]);
 
     const dates = (await runOne(
-      seq(date('2020-01', 'year'), date('2021-01', 'year'), n('ref', 'month'))
+      seq(date('2020-01', 'year'), date('2020-01', 'year'), n('ref', 'month'))
     )) as number[];
 
-    expect(dates.length).toEqual(13);
+    expect(dates.length).toEqual(12);
     expect(dates[0]).toEqual(parseUTCDate('2020-01'));
-    expect(dates[12]).toEqual(parseUTCDate('2021-01'));
+    expect(dates[11]).toEqual(parseUTCDate('2020-12'));
   });
 });
 
