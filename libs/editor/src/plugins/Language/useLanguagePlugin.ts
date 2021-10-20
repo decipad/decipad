@@ -1,4 +1,4 @@
-import { Subject } from 'rxjs';
+import { combineLatestWith, Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { PlatePlugin } from '@udecode/plate';
 import { useEffect, useMemo, useState } from 'react';
@@ -48,19 +48,19 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
       .pipe(
         // Debounce to give React an easier time
         debounceTime(100),
-        makeComputeStream()
+        makeComputeStream(),
+        combineLatestWith(evaluationRequests)
       )
       // Catch all errors here
       .subscribe({
-        next: ([res, cursor]) => {
+        next: ([[res, cursor], [_, cursorPos]]) => {
           if (res.type === 'compute-panic') {
             setResults(makeResultsContextValue());
             captureException(new Error(res.message));
           } else {
             setResults((ctx) => {
               const blockResultsKv = res.updates.map((newResult) => {
-                const { blockId } = newResult;
-                const previousResult = ctx.blockResults[blockId];
+                const previousResult = ctx.blockResults[newResult.blockId];
 
                 // Stabilize newResult here -- it'll be equal but not ===
                 // Don't trigger a re-render for results tables and whatnot
@@ -74,6 +74,7 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
               return {
                 cursor: cursor ?? null,
                 blockResults: Object.fromEntries(blockResultsKv),
+                blockId: cursorPos?.[0] ?? null,
               };
             });
           }

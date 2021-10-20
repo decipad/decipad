@@ -5,10 +5,12 @@ export type CursorPos = [string, number];
 export interface ResultsContextValue {
   cursor: CursorPos | null;
   blockResults: { [blockId: string]: IdentifiedResult };
+  blockId: string | null;
 }
 export const makeResultsContextValue = (): ResultsContextValue => ({
   cursor: null,
   blockResults: {},
+  blockId: null,
 });
 
 const ResultsContext = createContext<ResultsContextValue>(

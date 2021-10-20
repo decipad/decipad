@@ -165,7 +165,7 @@ export const Result = ({
 }: {
   blockId: string;
 }): JSX.Element | null => {
-  const { cursor, blockResults } = useResults();
+  const { cursor, blockResults, blockId: highlightedBlockId } = useResults();
 
   const blockResult = blockResults[blockId];
 
@@ -185,6 +185,10 @@ export const Result = ({
         {valueType.errorCause.message}
       </ResultErrorStyles>
     );
+  }
+  if (cursor === null && blockId === highlightedBlockId) {
+    // User is this block but not on a statement line (null cursor), show blank result.
+    return <ResultStyles contentEditable={false}>&nbsp;</ResultStyles>;
   }
   if (value != null) {
     return (
