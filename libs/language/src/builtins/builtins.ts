@@ -290,12 +290,30 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
       }),
   },
   // Range stuff
-  contains: {
-    argCount: 2,
-    fn: ([bStart, bEnd], a) => a >= bStart && a <= bEnd,
-    functor: (a: Type, b: Type) =>
-      Type.combine(b.sameAs(a.getRangeOf()), t.boolean()),
-  },
+  contains: overloadBuiltin('contains', 2, [
+    {
+      argTypes: ['number', 'number'],
+      fnValues: (a, b) => {
+        const [aStart, aEnd] = a.getData() as number[];
+        const bNumber = b.getData() as number;
+        return fromJS(bNumber >= aStart && bNumber <= aEnd);
+      },
+      functor: (a: Type, b: Type): Type =>
+        Type.combine(a.isRange(), b.isScalar('number'), t.boolean()),
+    },
+    {
+      argTypes: ['date', 'date'],
+      fnValues: (a, b) => {
+        const aVal = getInstanceof(a, Date);
+        const bVal = getInstanceof(b, Date);
+        return fromJS(
+          aVal.getData() <= bVal.getData() && aVal.getEnd() >= bVal.getEnd()
+        );
+      },
+      functor: (a: Type, b: Type) =>
+        Type.combine(a.isDate(), b.isDate(), t.boolean()),
+    },
+  ]),
   containsdate: {
     argCount: 2,
     fnValues: (range, date) => {

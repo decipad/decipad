@@ -117,8 +117,8 @@ export const sortSpecificities = (specificities: AnyUnit[]) => {
   return uniqueSpecificities.sort((a, b) => cmpSpecificities(a, b));
 };
 
-export const sortTimeUnits = (toSort: Iterable<Time.Unit>) => {
-  const uniqueUnits = [...new Set(toSort)];
+export const sortTimeUnits = (toSort: Iterable<Time.Unit>): Time.Unit[] => {
+  const uniqueUnits = Array.from(new Set(toSort));
   return uniqueUnits.sort((a, b) =>
     Math.sign(timeUnitToIndex[a] - timeUnitToIndex[b])
   );

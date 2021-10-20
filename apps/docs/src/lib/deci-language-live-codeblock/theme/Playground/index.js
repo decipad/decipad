@@ -35,6 +35,7 @@ function LivePreviewOrError({ code: liveCode }) {
 
   useEffect(() => {
     let timeout;
+
     if (code !== liveCode) {
       if (code == null) {
         setCode(liveCode);
@@ -62,6 +63,7 @@ function LivePreviewOrError({ code: liveCode }) {
           setResult(await runCode(code));
           setError(null);
         } catch (err) {
+          console.error(err);
           if (result == null) {
             setError(err);
           } else {

@@ -68,8 +68,12 @@ describe('callBuiltin', () => {
         'contains',
         t.range(t.number([meter])),
         t.number([second])
-      ).errorCause
-    ).not.toBeNull();
+      )
+    ).toEqual(t.boolean());
+
+    expect(
+      callBuiltinFunctor('contains', t.date('month'), t.date('day'))
+    ).toEqual(t.boolean());
 
     expect(
       callBuiltinFunctor(

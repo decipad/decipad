@@ -67,7 +67,7 @@ const addSingleQuantity = (
 };
 
 export const addTimeQuantity = (date: number, quantities: TimeQuantity) =>
-  [...quantities.timeUnits.entries()].reduce(
+  Array.from(quantities.timeUnits.entries()).reduce(
     (date, [unit, quant]) => addSingleQuantity(date, quant, unit),
     date
   );
