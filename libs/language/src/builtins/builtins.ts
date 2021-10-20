@@ -36,7 +36,7 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
   sqrt: {
     argCount: 1,
     fn: (n) => Math.sqrt(n as number),
-    functor: (n) => n.isScalar('number'),
+    functor: (n) => Type.combine(n.isScalar('number'), n.divideUnit(2)),
   },
   ln: {
     argCount: 1,
