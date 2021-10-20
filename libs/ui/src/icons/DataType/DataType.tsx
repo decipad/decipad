@@ -1,6 +1,7 @@
+import { FC } from 'react';
 import { cssVar } from '../../primitives';
 
-export const DataType = ({ title = 'Data type' }): ReturnType<React.FC> => (
+export const DataType: FC<{ title?: string }> = ({ title = 'Data type' }) => (
   <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
     <title>{title}</title>
     <path

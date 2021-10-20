@@ -28,8 +28,6 @@ const wrap =
     const type = await fn(ctx, thing);
     ctx.nodeTypes.set(thing, type);
 
-    if (thing == null) debugger;
-
     if (type.errorCause != null && type.node == null) {
       return type.inNode(thing);
     } else {
