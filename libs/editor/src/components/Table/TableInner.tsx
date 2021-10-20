@@ -46,7 +46,6 @@ export const TableInner = ({
           onChange={(newVariableName) => {
             onChange(changeVariableName(value, newVariableName));
           }}
-          validate={() => true}
         ></EditableCellContents>
       </CaptionElement>
       <thead>
