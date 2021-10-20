@@ -1,6 +1,7 @@
 // Too much problematic code, hopeless to fix until this component is migrated
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import plural from 'pluralize';
 import { chakra } from '@chakra-ui/system';
 import { format as formatDate, utcToZonedTime } from 'date-fns-tz';
 import { Box, Table, Thead, Tbody, Tr, Th, Td } from '@chakra-ui/react';
@@ -141,7 +142,10 @@ export const ResultContent = (props: ResultContentProps) => {
   if (type.functionness) {
     return <>ƒ</>;
   }
-  return null;
+  if (type.timeUnits) {
+    return <TimeUnitsResult {...props} />;
+  }
+  return value.toString();
 };
 
 const getLineResult = (
@@ -395,6 +399,16 @@ function ColumnResult({
         </Tbody>
       </ResultTable>
     </Box>
+  );
+}
+
+function TimeUnitsResult({ value }: ResultContentProps): JSX.Element {
+  const entries = value as [string, number][];
+  return (
+    <>
+      [ {entries.map(([name, val]) => `${val} ${plural(name, val)}`).join(', ')}{' '}
+      ]
+    </>
   );
 }
 

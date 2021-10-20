@@ -95,7 +95,7 @@ export class TimeQuantity implements SimpleValue {
   }
 
   getData() {
-    return [...this.timeUnits.entries()];
+    return Array.from(this.timeUnits.entries());
   }
 }
 

@@ -26,6 +26,16 @@ Or to the minute:
 date(2022-06-30 16:45)
 ```
 
+In Deci a time value can have any of the following granularities:
+
+- year
+- month
+- day
+- hour
+- minute
+- second
+- milisecond
+
 ## Time containment
 
 You can then inquire if a certain time value is contained inside another:
@@ -45,9 +55,25 @@ For instance, in Deci, a span of 9 weeks and three days can be specified as:
 [9 weeks and 3 days]
 ```
 
+In a time duration you can specify years, months, weeks, days, hours, minutes or seconds. Here's another example:
+
+```deci live
+[3 years, 8 months and 6 weeks]
+```
+
 ## Time traveling
+
+In Deci it's easy to travel through time. You can add a time duration to a date:
 
 ```deci live
 start = date(2021-01-01)
 end = start + [1 year and 6 months]
+```
+
+Or subtract two dates to get a time duration:
+
+```deci live
+start = date(2022-06-30)
+end = date(2022-09-15)
+diff = start - end
 ```
