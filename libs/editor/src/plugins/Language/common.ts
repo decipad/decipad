@@ -1,5 +1,5 @@
 import { Element } from 'slate';
-import { AST } from '@decipad/language'
+import { AST } from '@decipad/language';
 import { astNode } from '../../utils/astNode';
 
 export function getAssignmentBlock(

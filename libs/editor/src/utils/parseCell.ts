@@ -1,7 +1,7 @@
 import { AST } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
 import { parse } from 'date-fns';
-import { TableCellType } from '../plugins/InteractiveTable/table';
+import { TableCellType } from './tableTypes';
 import { astNode } from './astNode';
 
 export function parseCell(
@@ -28,14 +28,16 @@ export function parseCell(
   }
 }
 
-export const getNullReplacementValue = (cellType: TableCellType) => {
+export const getNullReplacementValue = (
+  cellType: TableCellType
+): AST.Expression => {
   if (cellType.startsWith('date/')) {
     return dateToAST(cellType, new Date('2020-01-01'));
-  } else if (cellType === 'number') {
-    return getDefined(parseCell(cellType, '0'));
-  } else {
-    throw new Error('unexpected cell type ' + cellType);
   }
+  if (cellType === 'number') {
+    return getDefined(parseCell(cellType, '0'));
+  }
+  throw new Error(`unexpected cell type ${cellType}`);
 };
 
 function dateToAST(cellType: TableCellType, asDate: Date) {

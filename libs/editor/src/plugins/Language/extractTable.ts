@@ -2,7 +2,7 @@ import { AST } from '@decipad/language';
 import { zip } from '@decipad/utils';
 import { astNode } from '../../utils/astNode';
 import { TABLE_INPUT } from '../../utils/elementTypes';
-import { TableData } from '../../components/Table/types';
+import { TableData } from '../../utils/tableTypes';
 import { getNullReplacementValue, parseCell } from '../../utils/parseCell';
 
 interface InteractiveTableNode {
@@ -23,15 +23,20 @@ export function isInteractiveTable(block: any): block is InteractiveTableNode {
 function getTableNode(tableData: TableData): AST.Table {
   const columnValues: AST.Column[] = tableData.columns.map(
     ({ cellType, cells }) => {
-      return astNode('column', cells.map((cell) => {
-        return parseCell(cellType, cell) ??
-          getNullReplacementValue(cellType)
-      }));
+      return astNode(
+        'column',
+        cells.map((cell) => {
+          return parseCell(cellType, cell) ?? getNullReplacementValue(cellType);
+        })
+      );
     }
   );
 
   const cols: (AST.Column | AST.ColDef)[] = [];
-  for (const [{ columnName }, colValue] of zip(tableData.columns, columnValues)) {
+  for (const [{ columnName }, colValue] of zip(
+    tableData.columns,
+    columnValues
+  )) {
     cols.push(astNode('coldef', columnName));
     cols.push(colValue);
   }
