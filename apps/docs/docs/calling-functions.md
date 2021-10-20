@@ -1,5 +1,5 @@
 ---
-sidebar_position: 6
+sidebar_position: 7
 ---
 
 # Calling functions
@@ -18,3 +18,5 @@ To call a function you must write the name of that function, followed by parenth
 time = -10 days
 time_span = abs(time)
 ```
+
+> [Here you can see some of the built-in functions that Deci has](/docs/built-in%20functions/functions-for-numbers).
