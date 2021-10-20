@@ -33,6 +33,11 @@ const booleanBinopFunctor = (left: Type, right: Type): Type =>
   );
 
 export const builtins: { [fname: string]: BuiltinSpec } = {
+  abs: {
+    argCount: 1,
+    fn: (n) => Math.abs(n as number),
+    functor: (n) => n.isScalar('number'),
+  },
   sqrt: {
     argCount: 1,
     fn: (n) => Math.sqrt(n as number),
