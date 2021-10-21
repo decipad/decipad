@@ -239,6 +239,7 @@ describe('tables', () => {
     const tableContext = makeContext();
 
     const expectedType = t.table({
+      indexName: 'Table',
       length: 3,
       columnTypes: [t.number(), t.number()],
       columnNames: ['Col1', 'Col2'],
@@ -269,12 +270,13 @@ describe('tables', () => {
     );
 
     expect((await inferProgram([block])).variables.get('Col')).toEqual(
-      t.column(t.number(), 3)
+      t.column(t.number(), 3, 'Table')
     );
   });
 
   it('"previous" references', async () => {
     const expectedType = t.table({
+      indexName: 'Table',
       length: 3,
       columnTypes: [t.number(), t.number(), t.string()],
       columnNames: ['Col1', 'Col2', 'Col3'],
@@ -307,6 +309,7 @@ describe('tables', () => {
 
     expect(await inferStatement(makeContext(), table)).toEqual(
       t.table({
+        indexName: 'Table',
         length: 2,
         columnTypes: [t.number(), t.number()],
         columnNames: ['Col1', 'Col2'],
@@ -333,6 +336,7 @@ describe('tables', () => {
 
     expect(await inferStatement(makeContext(), table)).toEqual(
       t.table({
+        indexName: 'Table',
         length: 1,
         columnTypes: [t.string(), t.number()],
         columnNames: ['Col1', 'Col2'],
@@ -348,6 +352,7 @@ describe('tables', () => {
 
     expect(await inferStatement(makeContext(), table)).toEqual(
       t.table({
+        indexName: 'Table',
         length: 1,
         columnTypes: [t.string(), t.number()],
         columnNames: ['Col1', 'Col2'],
@@ -383,7 +388,7 @@ describe('tables', () => {
 describe('Property access', () => {
   const scopeWithTable = makeContext({
     initialGlobalScope: [
-      ['Table', objectToTableType(3, { Col: t.number() })],
+      ['Table', objectToTableType('Table', 3, { Col: t.number() })],
       ['Row', t.row([t.string()], ['Name'])],
       ['NotATable', t.number()],
     ],

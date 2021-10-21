@@ -69,8 +69,10 @@ export class Type {
   // Column
   cellType: Type | null = null;
   columnSize: number | 'unknown' | null = null;
+  indexedBy: string | null = null;
 
   // Table
+  indexName: string | null = null;
   tableLength: number | 'unknown' | null = null;
   columnTypes: Type[] | null = null;
   columnNames: string[] | null = null;
