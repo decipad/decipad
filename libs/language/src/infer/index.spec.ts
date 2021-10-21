@@ -18,6 +18,8 @@ import {
   table,
   funcDef,
   prop,
+  importedData,
+  assign,
 } from '../utils';
 
 import { makeContext } from './context';
@@ -741,5 +743,35 @@ describe('Units', () => {
     expect(
       await inferExpression(nilCtx, c('^', l(1, meters), l(1, degC)))
     ).toEqual(t.number([meters]));
+  });
+});
+
+jest.mock('../data', () => ({
+  // Mock dataTable
+  resolve: jest.fn(() => ({
+    numCols: 0,
+    length: 0,
+  })),
+}));
+
+describe('Data', () => {
+  it('infers imported data', async () => {
+    const ctx = makeContext();
+    expect(
+      await inferStatement(
+        ctx,
+        assign(
+          'IndexName',
+          importedData('http://example.com/data', 'text/whatever')
+        )
+      )
+    ).toEqual(
+      t.table({
+        indexName: 'IndexName',
+        length: 0,
+        columnNames: [],
+        columnTypes: [],
+      })
+    );
   });
 });

@@ -208,6 +208,7 @@ it('can parse a type', () => {
   expect(
     testDeserialize({
       kind: 'imported-data',
+      indexName: null,
       dataUrl: 'http://ex.com/1',
     })
   ).toMatchInlineSnapshot(`"<data url=\\"http://ex.com/1\\">"`);

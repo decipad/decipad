@@ -275,7 +275,7 @@ export const inferExpression = wrap(
             contentType,
             fetch: ctx.fetch,
           });
-          return inferData(data, ctx);
+          return inferData(ctx, ctx.inAssignment, data);
         } catch (err) {
           return t.impossible(err.message);
         }

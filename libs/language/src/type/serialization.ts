@@ -23,7 +23,7 @@ export type SerializedType =
     }
   | { kind: 'row'; rowCellTypes: SerializedType[]; rowCellNames: string[] }
   | { kind: 'time-quantity'; timeUnits: Time.Unit[] }
-  | { kind: 'imported-data'; dataUrl: string }
+  | { kind: 'imported-data'; indexName: string | null; dataUrl: string }
   | { kind: 'function' }
   | { kind: 'type-error'; errorCause: ErrSpec };
 
@@ -60,7 +60,11 @@ export function serializeType(type: Type): SerializedType {
       rowCellNames: type.rowCellNames,
     };
   } else if (type.dataUrl) {
-    return { kind: 'imported-data', dataUrl: type.dataUrl };
+    return {
+      kind: 'imported-data',
+      indexName: type.indexName,
+      dataUrl: type.dataUrl,
+    };
   } else if (type.functionness) {
     return { kind: 'function' };
   } else if (type.errorCause) {
