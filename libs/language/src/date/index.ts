@@ -329,72 +329,6 @@ export const getDateFromAstForm = (
   return [dateNum, dateNodeToSpecificity(segments)];
 };
 
-export const carryToNextUnit = (
-  unit: Time.Unit,
-  _n: number
-): [Partial<Record<Time.Unit, number>>, number] => {
-  let n = _n;
-  const carry: Partial<Record<Time.Unit, number>> = {};
-  const convertDownDenominator = convertTimeUnitToNext[unit];
-  if (convertDownDenominator) {
-    const currentUnitIndex = timeUnitToIndex[unit];
-    const nextUnitIndex = currentUnitIndex - 1;
-    const nextUnit = timeIndexToUnit[nextUnitIndex];
-    if (nextUnit) {
-      const converted = Math.round(n / convertDownDenominator);
-      carry[nextUnit] = (carry[nextUnit] || 0) - converted;
-      n %= convertDownDenominator;
-      carry[unit] = (carry[unit] || 0) - n;
-    }
-  }
-
-  return [carry, n];
-};
-
-export const normalizeTimeQuantityUnit = (
-  unit: Time.Unit,
-  n: number
-): Partial<Record<Time.Unit, number>> => {
-  const acc: Partial<Record<Time.Unit, number>> = {};
-
-  const accumulate = (unit: Time.Unit, n: number) => {
-    acc[unit] = (acc[unit] || 0) + n;
-  };
-
-  const unitNormalMax = timeUnitToNormalMax[unit];
-  let num = n;
-  if (num < 0 || num >= unitNormalMax) {
-    const [accumulator, newNum] = carryToNextUnit(unit, num);
-    for (const [u, n] of Object.entries(accumulator) as [Time.Unit, number][]) {
-      accumulate(u, n);
-    }
-
-    num = newNum;
-  }
-  if (num > 0) {
-    accumulate(unit, n);
-  }
-  return acc;
-};
-
-export const normalizeTimeQuantityUnits = (
-  units: Partial<Record<Time.Unit, number>>
-): Partial<Record<Time.Unit, number>> => {
-  return (Object.entries(units) as [Time.Unit, number][]).reduce(
-    (units: Partial<Record<Time.Unit, number>>, [unit, n]) => {
-      const normalized = normalizeTimeQuantityUnit(unit, n);
-      for (const [u, n] of Object.entries(normalized) as [
-        Time.Unit,
-        number
-      ][]) {
-        units[u] = (units[u] || 0) + n;
-      }
-      return units;
-    },
-    {}
-  );
-};
-
 export const subtractDates = (
   d1: LanguageDate,
   d2: LanguageDate
@@ -408,20 +342,18 @@ export const subtractDates = (
   });
 
   return new TimeQuantity(
-    normalizeTimeQuantityUnits(
-      diff.reduce(
-        (
-          acc: Partial<Record<Time.Unit, number>>,
-          diffPart: number,
-          partIndex: number
-        ) => {
-          if (diffPart !== 0) {
-            acc[jsIndexToUnit[partIndex]] = diffPart;
-          }
-          return acc;
-        },
-        {}
-      )
+    diff.reduce(
+      (
+        acc: Partial<Record<Time.Unit, number>>,
+        diffPart: number,
+        partIndex: number
+      ) => {
+        if (diffPart !== 0) {
+          acc[jsIndexToUnit[partIndex]] = diffPart;
+        }
+        return acc;
+      },
+      {}
     )
   );
 };

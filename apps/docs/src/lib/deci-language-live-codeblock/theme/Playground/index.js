@@ -63,14 +63,7 @@ function LivePreviewOrError({ code: liveCode }) {
           setResult(await runCode(code));
           setError(null);
         } catch (err) {
-          console.error(err);
-          if (result == null) {
-            setError(err);
-          } else {
-            timeout = setTimeout(() => {
-              setError(err);
-            }, 2000);
-          }
+          setError(err);
         }
       }
     })();
@@ -82,10 +75,12 @@ function LivePreviewOrError({ code: liveCode }) {
     };
   }, [code, needsCompute, result]);
 
-  if (error) {
-    return <LiveError error={error} />;
-  }
-  return <Preview result={result} />;
+  return (
+    <>
+      {error && <LiveError error={error} />}
+      {result && <Preview result={result} />}
+    </>
+  );
 }
 
 function LiveError({ error }) {
