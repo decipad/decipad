@@ -333,7 +333,6 @@ export const carryToNextUnit = (
     const nextUnitIndex = currentUnitIndex - 1;
     const nextUnit = timeIndexToUnit[nextUnitIndex];
     if (nextUnit) {
-      console.log('next unit from %s is', unit, nextUnit);
       const converted = Math.round(n / convertDownDenominator);
       carry[nextUnit] = (carry[nextUnit] || 0) - converted;
       n %= convertDownDenominator;
@@ -373,7 +372,6 @@ export const normalizeTimeQuantityUnit = (
 export const normalizeTimeQuantityUnits = (
   units: Partial<Record<Time.Unit, number>>
 ): Partial<Record<Time.Unit, number>> => {
-  console.log('notmalize this', units);
   return (Object.entries(units) as [Time.Unit, number][]).reduce(
     (units: Partial<Record<Time.Unit, number>>, [unit, n]) => {
       const normalized = normalizeTimeQuantityUnit(unit, n);
