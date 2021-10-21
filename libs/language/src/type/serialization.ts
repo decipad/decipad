@@ -8,9 +8,15 @@ export type SerializedType =
   | { kind: 'scalar'; type: TypeName }
   | { kind: 'date'; date: Time.Specificity }
   | { kind: 'range'; rangeOf: SerializedType }
-  | { kind: 'column'; cellType: SerializedType; columnSize: number | 'unknown' }
+  | {
+      kind: 'column';
+      indexedBy: string | null;
+      cellType: SerializedType;
+      columnSize: number | 'unknown';
+    }
   | {
       kind: 'table';
+      indexName: string | null;
       tableLength: number | 'unknown';
       columnTypes: SerializedType[];
       columnNames: string[];
@@ -35,12 +41,14 @@ export function serializeType(type: Type): SerializedType {
   } else if (type.cellType && type.columnSize) {
     return {
       kind: 'column',
+      indexedBy: type.indexedBy,
       cellType: serializeType(type.cellType),
       columnSize: type.columnSize,
     };
   } else if (type.columnTypes && type.columnNames && type.tableLength) {
     return {
       kind: 'table',
+      indexName: type.indexName,
       tableLength: type.tableLength,
       columnTypes: type.columnTypes.map((t) => serializeType(t)),
       columnNames: type.columnNames,
