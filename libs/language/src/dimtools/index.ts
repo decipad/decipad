@@ -40,7 +40,8 @@ export const automapTypes = (
     const toMapOver = types.filter(
       (t, i) => t.cardinality > expectedCardinalities[i]
     );
-    const mapLength = toMapOver[0]?.columnSize;
+    const [firstToMapOver, secondToMapOver, ...restToMapOver] = toMapOver;
+    const mapLength = firstToMapOver?.columnSize;
 
     if (mapLength != null) {
       if (allMatch(toMapOver, compareDimensions)) {
@@ -50,9 +51,29 @@ export const automapTypes = (
         const mappedValues = types.map((t) =>
           toMapOver.includes(t) ? getDefined(t.cellType) : t
         );
-        const idx = toMapOver[0].indexedBy;
+        const idx = firstToMapOver.indexedBy;
 
         return t.column(recurse(mappedValues), mapLength, idx);
+      } else if (
+        firstToMapOver?.indexedBy != null &&
+        secondToMapOver?.indexedBy != null &&
+        secondToMapOver?.columnSize != null
+      ) {
+        // When two or more arguments have non-matching indices
+        // We can raise a dimension by wrapping the results of
+        // the first used dimension in a column
+
+        // TODO incomplete AF
+        return t.column(
+          // first dimension
+          t.column(
+            recurse([secondToMapOver.cellType!, ...restToMapOver]),
+            secondToMapOver.columnSize,
+            secondToMapOver.indexedBy
+          ),
+          mapLength,
+          firstToMapOver.indexedBy
+        );
       } else {
         return t.impossible('Mismatched column lengths');
       }
@@ -71,32 +92,76 @@ export const automapTypes = (
 const getRowCount = (v?: Values.Value) =>
   (v as Values.Column | undefined)?.rowCount ?? null;
 
+type IndexNames = (string | null)[];
+
+const dimensionForProduct = (indexNames: IndexNames) =>
+  indexNames.find((name) => name != null);
+
+const removeDimensionName = (indexNames: IndexNames, dim: string) =>
+  indexNames.map((x) => (x === dim ? null : x));
+
 // Extremely symmetric with the above function
 export const automapValues = (
   values: Values.Value[],
   mapFn: (values: Values.Value[]) => Values.Value,
-  expectedCardinalities = arrayOfOnes(values.length)
+  expectedCardinalities = arrayOfOnes(values.length),
+  indexNames: IndexNames = values.map(() => null)
 ): Values.Value => {
-  function recurse(values: Values.Value[]): Values.Value {
+  function recurse(
+    values: Values.Value[],
+    indexNames: IndexNames
+  ): Values.Value {
+    const firstDimension = dimensionForProduct(indexNames);
+
+    if (firstDimension) {
+      const dimensionLength = (
+        values[indexNames.indexOf(firstDimension)] as Values.Column
+      ).values.length;
+
+      // TODO assuming first arg here is a column of scalars
+      const mappedValues = Array.from(
+        { length: dimensionLength },
+        (_, rowIndex) => {
+          const loweredArguments: Values.SimpleValue[] = values.map(
+            (value, argIndex) =>
+              indexNames[argIndex] === firstDimension
+                ? (value as Values.Column).values[rowIndex]
+                : value
+          );
+
+          return recurse(
+            loweredArguments,
+            removeDimensionName(indexNames, firstDimension)
+          );
+        }
+      );
+
+      return Values.Column.fromValues(mappedValues);
+    }
+
     const toMapOver = values.filter(
       (t, i) => t.cardinality > expectedCardinalities[i]
     );
-    const mapLength = (toMapOver[0] as Values.Column | undefined)?.rowCount;
+    const [firstToMapOver] = toMapOver;
+    const mapLength = (firstToMapOver as Values.Column | undefined)?.rowCount;
 
     if (mapLength != null) {
       if (allMatch(toMapOver, (a, b) => getRowCount(a) === getRowCount(b))) {
         // When an argument is higher-dimensional than expected,
         // the result of the call is also higher dimensional.
         // To achieve this we essentially do .map(fargs => recurse(fargs))
-        const mappedValues = Array.from({ length: mapLength }, (_, i) => {
-          const thisRow = values.map((v) =>
-            toMapOver.includes(v)
-              ? getDefined((v as Values.Column).values?.[i])
-              : v
-          );
+        const mappedValues = Array.from(
+          { length: mapLength },
+          (_, rowIndex) => {
+            const thisRow = values.map((value) =>
+              toMapOver.includes(value)
+                ? (value as Values.Column).values[rowIndex]
+                : value
+            );
 
-          return recurse(thisRow);
-        });
+            return recurse(thisRow, indexNames);
+          }
+        );
 
         return Values.Column.fromValues(mappedValues);
       } else {
@@ -108,7 +173,7 @@ export const automapValues = (
   }
 
   if (validateCardinalities(values, expectedCardinalities)) {
-    return recurse(values);
+    return recurse(values, indexNames);
   } else {
     throw new Error('panic: one or more cardinalities are too low');
   }
