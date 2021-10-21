@@ -11,7 +11,7 @@ export async function inferData(
   const tableType = await ctx.stack.withPush(() => {
     const columnTypes: Type[] = [];
     const columnNames: string[] = [];
-    console.log(data);
+
     for (let colIndex = 0; colIndex < data.numCols; colIndex += 1) {
       const column = getDefined(data.getColumnAt(colIndex));
       const columnType: Type = toInternalType(column.type.toString());
