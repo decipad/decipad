@@ -289,34 +289,6 @@ describe('automapValues', () => {
         `);
       });
 
-      it('supports raising dimensions even if not iterating the first one', () => {
-        expect(
-          automapValues(
-            [
-              Values.fromJS('>'),
-              Values.fromJS(['A', 'B']),
-              Values.fromJS([1, 2, 3]),
-            ],
-            combine,
-            [1, 1, 1],
-            [null, 'DimOne', 'DimTwo']
-          ).getData()
-        ).toMatchInlineSnapshot(`
-          Array [
-            Array [
-              ">A1",
-              ">A2",
-              ">A3",
-            ],
-            Array [
-              ">B1",
-              ">B2",
-              ">B3",
-            ],
-          ]
-        `);
-      });
-
       it('supports raising dims deeply', () => {
         expect(
           automapValues(
@@ -342,28 +314,6 @@ describe('automapValues', () => {
                 "A2b",
                 "A2c",
               ],
-            ],
-          ]
-        `);
-      });
-
-      it('still raises if columns with different dimensions have the same length', () => {
-        expect(
-          automapValues(
-            [Values.fromJS(['A', 'B']), Values.fromJS([1, 2])],
-            combine,
-            [1, 1],
-            ['Index1', 'Index2']
-          ).getData()
-        ).toMatchInlineSnapshot(`
-          Array [
-            Array [
-              "A1",
-              "A2",
-            ],
-            Array [
-              "B1",
-              "B2",
             ],
           ]
         `);
