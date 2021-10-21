@@ -11,7 +11,6 @@ import {
   r,
   col,
   range,
-  seq,
   date,
   timeQuantity,
   given,
@@ -19,6 +18,8 @@ import {
   table,
   funcDef,
   prop,
+  importedData,
+  assign,
 } from '../utils';
 
 import { makeContext } from './context';
@@ -135,180 +136,6 @@ describe('ranges', () => {
   });
 });
 
-describe('sequences', () => {
-  it('infers sequences of numbers', async () => {
-    expect(await inferExpression(nilCtx, seq(l(1), l(1), l(1)))).toEqual(
-      t.column(t.number(), 1)
-    );
-
-    expect(await inferExpression(nilCtx, seq(l(1), l(2), l(1)))).toEqual(
-      t.column(t.number(), 2)
-    );
-
-    expect(await inferExpression(nilCtx, seq(l(1), l(8), l(3)))).toEqual(
-      t.column(t.number(), 3)
-    );
-
-    expect(await inferExpression(nilCtx, seq(l(10), l(1), l(-1)))).toEqual(
-      t.column(t.number(), 10)
-    );
-  });
-
-  it('infers sequences of dates', async () => {
-    const getSize = async (
-      start: AST.Date,
-      end: AST.Date,
-      by: 'year' | 'quarter' | 'month' | 'day' | 'hour' | 'minute'
-    ) => {
-      const t = await inferExpression(nilCtx, seq(start, end, n('ref', by)));
-
-      return t.errorCause ?? t.columnSize;
-    };
-
-    // Years
-    expect(
-      await getSize(date('2020-01', 'year'), date('2020-01', 'year'), 'year')
-    ).toEqual(1);
-
-    // Quarters
-    expect(
-      await getSize(
-        date('2020-01', 'month'),
-        date('2020-02', 'month'),
-        'quarter'
-      )
-    ).toEqual(1);
-
-    expect(
-      await getSize(
-        date('2020-01', 'month'),
-        date('2020-03', 'month'),
-        'quarter'
-      )
-    ).toEqual(1);
-
-    expect(
-      await getSize(
-        date('2020-01', 'month'),
-        date('2020-04', 'month'),
-        'quarter'
-      )
-    ).toEqual(2);
-
-    expect(
-      await getSize(
-        date('2020-01', 'month'),
-        date('2020-05', 'month'),
-        'quarter'
-      )
-    ).toEqual(2);
-
-    expect(
-      await getSize(
-        date('2020-01', 'month'),
-        date('2021-01', 'month'),
-        'quarter'
-      )
-    ).toEqual(5);
-
-    // Months
-    expect(
-      await getSize(date('2020-01', 'month'), date('2020-01', 'month'), 'month')
-    ).toEqual(1);
-
-    expect(
-      await getSize(date('2020-01', 'month'), date('2020-03', 'month'), 'month')
-    ).toEqual(3);
-
-    // Days
-    expect(
-      await getSize(date('2021-01-01', 'day'), date('2022-01-01', 'day'), 'day')
-    ).toEqual(366);
-
-    expect(
-      await getSize(date('2020-01-01', 'day'), date('2021-01-01', 'day'), 'day')
-    ).toEqual(367);
-
-    expect(
-      await getSize(date('2021-02-01', 'day'), date('2021-03-01', 'day'), 'day')
-    ).toEqual(29);
-
-    // Time
-    expect(
-      await getSize(
-        date('2021-02-01', 'hour'),
-        date('2021-02-02', 'hour'),
-        'hour'
-      )
-    ).toEqual(25);
-
-    // Across DST
-    expect(
-      await getSize(
-        date('2021-03-01', 'hour'),
-        date('2021-03-02', 'hour'),
-        'hour'
-      )
-    ).toEqual(25);
-
-    expect(
-      await getSize(
-        date('2021-02-01', 'hour'),
-        date('2021-02-02', 'hour'),
-        'minute'
-      )
-    ).toEqual(60 * 24 + 1);
-  });
-
-  it('catches multiple errors', async () => {
-    const msg = async (start: number, end: number, by: number) =>
-      (await inferExpression(nilCtx, seq(l(start), l(end), l(by)))).errorCause
-        ?.message;
-
-    expect(await msg(10, 1, 1)).toEqual('Divergent sequence');
-    expect(await msg(1, 10, -1)).toEqual('Divergent sequence');
-    expect(await msg(1, 10, 0)).toEqual('Sequence interval must not be zero');
-  });
-
-  it('refuses variable references anywhere in the sequence', async () => {
-    const ctx = makeContext({
-      initialGlobalScope: [
-        ['Bad', t.number()],
-        ['DBad', t.date('month')],
-      ],
-    });
-
-    expect(
-      (await inferExpression(ctx, seq(n('ref', 'Bad'), l(10), l(2)))).errorCause
-    ).not.toBeNull();
-
-    expect(
-      (await inferExpression(ctx, seq(l(10), n('ref', 'Bad'), l(2)))).errorCause
-    ).not.toBeNull();
-
-    expect(
-      (await inferExpression(ctx, seq(l(10), l(2), n('ref', 'Bad')))).errorCause
-    ).not.toBeNull();
-
-    // Dates
-
-    const d = date('2020-01', 'month');
-    expect(
-      (await inferExpression(ctx, seq(n('ref', 'DBad'), d, n('ref', 'month'))))
-        .errorCause
-    ).not.toBeNull();
-
-    expect(
-      (await inferExpression(ctx, seq(d, n('ref', 'DBad'), n('ref', 'month'))))
-        .errorCause
-    ).not.toBeNull();
-
-    expect(
-      (await inferExpression(ctx, seq(d, d, n('ref', 'DBad')))).errorCause
-    ).not.toBeNull();
-  });
-});
-
 describe('dates', () => {
   it('infers dates', async () => {
     expect(await inferExpression(nilCtx, date('2020-01', 'month'))).toEqual(
@@ -414,6 +241,7 @@ describe('tables', () => {
     const tableContext = makeContext();
 
     const expectedType = t.table({
+      indexName: 'Table',
       length: 3,
       columnTypes: [t.number(), t.number()],
       columnNames: ['Col1', 'Col2'],
@@ -444,12 +272,13 @@ describe('tables', () => {
     );
 
     expect((await inferProgram([block])).variables.get('Col')).toEqual(
-      t.column(t.number(), 3)
+      t.column(t.number(), 3, 'Table')
     );
   });
 
   it('"previous" references', async () => {
     const expectedType = t.table({
+      indexName: 'Table',
       length: 3,
       columnTypes: [t.number(), t.number(), t.string()],
       columnNames: ['Col1', 'Col2', 'Col3'],
@@ -482,6 +311,7 @@ describe('tables', () => {
 
     expect(await inferStatement(makeContext(), table)).toEqual(
       t.table({
+        indexName: 'Table',
         length: 2,
         columnTypes: [t.number(), t.number()],
         columnNames: ['Col1', 'Col2'],
@@ -508,6 +338,7 @@ describe('tables', () => {
 
     expect(await inferStatement(makeContext(), table)).toEqual(
       t.table({
+        indexName: 'Table',
         length: 1,
         columnTypes: [t.string(), t.number()],
         columnNames: ['Col1', 'Col2'],
@@ -523,6 +354,7 @@ describe('tables', () => {
 
     expect(await inferStatement(makeContext(), table)).toEqual(
       t.table({
+        indexName: 'Table',
         length: 1,
         columnTypes: [t.string(), t.number()],
         columnNames: ['Col1', 'Col2'],
@@ -558,7 +390,7 @@ describe('tables', () => {
 describe('Property access', () => {
   const scopeWithTable = makeContext({
     initialGlobalScope: [
-      ['Table', objectToTableType(3, { Col: t.number() })],
+      ['Table', objectToTableType('Table', 3, { Col: t.number() })],
       ['Row', t.row([t.string()], ['Name'])],
       ['NotATable', t.number()],
     ],
@@ -879,10 +711,13 @@ describe('Units', () => {
       nilCtx,
       c('*', l(1, meters, inverseExponent(seconds)), l(1, seconds))
     );
-    // const withNullUnit = inferExpression(nilCtx, c('*', l(1, seconds), l(1)))
+    const withNullUnit = await inferExpression(
+      nilCtx,
+      c('*', l(1, seconds), l(1))
+    );
 
     expect(type).toMatchObject(t.number([meters]));
-    // TODO expect(withNullUnit).toEqual(t.number())
+    expect(withNullUnit).toEqual(t.number([seconds]));
   });
 
   it('fills in incompatible unit errors', async () => {
@@ -908,5 +743,35 @@ describe('Units', () => {
     expect(
       await inferExpression(nilCtx, c('^', l(1, meters), l(1, degC)))
     ).toEqual(t.number([meters]));
+  });
+});
+
+jest.mock('../data', () => ({
+  // Mock dataTable
+  resolve: jest.fn(() => ({
+    numCols: 0,
+    length: 0,
+  })),
+}));
+
+describe('Data', () => {
+  it('infers imported data', async () => {
+    const ctx = makeContext();
+    expect(
+      await inferStatement(
+        ctx,
+        assign(
+          'IndexName',
+          importedData('http://example.com/data', 'text/whatever')
+        )
+      )
+    ).toEqual(
+      t.table({
+        indexName: 'IndexName',
+        length: 0,
+        columnNames: [],
+        columnTypes: [],
+      })
+    );
   });
 });

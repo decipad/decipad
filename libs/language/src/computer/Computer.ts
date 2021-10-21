@@ -10,6 +10,7 @@ import {
   InBlockResult,
   IdentifiedBlock,
   ComputeRequest,
+  OptionalValueLocation,
 } from './types';
 import { ParseRet, updateParse } from './parse';
 import { ComputationRealm } from './ComputationRealm';
@@ -29,9 +30,6 @@ const computeStatement = async (
   let result = realm.getFromCache(location);
 
   if (result == null) {
-    const cached = realm.getFromCache(location);
-    if (cached != null) return cached;
-
     const [blockId, statementIndex] = location;
     const statement = getStatement(program, location);
     const valueType = await inferStatement(realm.inferContext, statement);
@@ -142,6 +140,7 @@ export class Computer {
       return {
         type: 'compute-response',
         updates,
+        indexLabels: this.computationRealm.getIndexLabels(),
       };
     } catch (error) {
       console.error(error);
@@ -208,7 +207,7 @@ export class Computer {
    */
   cursorPosToValueLocation(
     cursorPos?: ValueLocation | null
-  ): ValueLocation | null {
+  ): OptionalValueLocation | null {
     if (cursorPos == null) return null;
 
     const [blockId, lineNo] = cursorPos;
@@ -223,9 +222,9 @@ export class Computer {
 
     const statementIndex = block.args.findIndex(
       ({ start, end }) =>
-        start && start.line >= lineNo && end && end.line <= lineNo
+        start && start.line <= lineNo && end && end.line >= lineNo
     );
 
-    return statementIndex !== -1 ? [blockId, statementIndex] : null;
+    return statementIndex !== -1 ? [blockId, statementIndex] : [blockId, null];
   }
 }

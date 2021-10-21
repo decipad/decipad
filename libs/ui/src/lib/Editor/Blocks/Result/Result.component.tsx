@@ -10,7 +10,7 @@ import {
   Type,
   InBlockResult,
   Interpreter,
-  ValueLocation,
+  OptionalValueLocation,
 } from '@decipad/language';
 import { useResults } from '@decipad/ui';
 
@@ -47,7 +47,9 @@ const UnselectableCommaStyles = chakra(Box, {
 });
 
 const ResultTable = chakra(Table, {
-  baseStyle: {},
+  baseStyle: {
+    tableLayout: 'fixed',
+  },
 });
 
 const TableHeader = chakra(Th, {
@@ -98,20 +100,9 @@ const TableCell = chakra(Td, {
   },
 });
 
-// Cannot be imported from @decipad/runtime
-interface ComputationError {
-  message: string;
-  lineNumber?: number;
-  columnNumber?: number;
-}
-
-interface ComputationResult {
+interface ResultContentProps {
   type: Type;
   value: any | any[];
-  errors: ComputationError[];
-}
-
-interface ResultContentProps extends Pick<ComputationResult, 'type' | 'value'> {
   depth?: number;
 }
 
@@ -145,11 +136,15 @@ export const ResultContent = (props: ResultContentProps) => {
   if (type.timeUnits) {
     return <TimeUnitsResult {...props} />;
   }
+  if (type.rangeOf) {
+    return <RangeResult {...props} />;
+  }
   return value.toString();
 };
 
 const getLineResult = (
-  cursor: ValueLocation | null,
+  currentBlockId: string,
+  cursor: OptionalValueLocation | null,
   results: InBlockResult[]
 ) => {
   let underCursor = null;
@@ -161,8 +156,16 @@ const getLineResult = (
     );
   }
 
+  if (currentBlockId === cursor?.[0] && cursor?.[1] === null) {
+    return null;
+  }
+
   return underCursor ?? results[results.length - 1];
 };
+
+const NilResult = () => (
+  <ResultStyles contentEditable={false}>&nbsp;</ResultStyles>
+);
 
 export const Result = ({
   blockId,
@@ -173,31 +176,34 @@ export const Result = ({
 
   const blockResult = blockResults[blockId];
 
-  if (blockResult == null) return null;
+  if (blockResult == null) {
+    return <NilResult />;
+  }
 
   if (blockResult.isSyntaxError) {
     return <ResultErrorStyles contentEditable={false}>Error</ResultErrorStyles>;
   }
 
-  if (blockResult.results.length === 0) return null;
+  if (blockResult.results.length === 0) {
+    return <NilResult />;
+  }
 
-  const { valueType, value } = getLineResult(cursor, blockResult.results);
-
-  if (valueType.errorCause != null) {
+  const lineResult = getLineResult(blockId, cursor, blockResult.results);
+  if (lineResult?.valueType.errorCause != null) {
     return (
       <ResultErrorStyles contentEditable={false}>
-        {valueType.errorCause.message}
+        {lineResult?.valueType.errorCause.message}
       </ResultErrorStyles>
     );
   }
-  if (value != null) {
+  if (lineResult?.value != null) {
     return (
       <ResultStyles contentEditable={false}>
-        <ResultContent type={valueType} value={value} />
+        <ResultContent type={lineResult.valueType} value={lineResult.value} />
       </ResultStyles>
     );
   }
-  return null;
+  return <NilResult />;
 };
 
 const commatizeEveryThreeDigits = (digits: string) => {
@@ -374,6 +380,8 @@ function ColumnResult({
   value,
   depth = 0,
 }: ResultContentProps): JSX.Element {
+  const { indexLabels } = useResults();
+
   const border = {
     borderTopRadius: 6,
     border: '1px',
@@ -385,17 +393,26 @@ function ColumnResult({
       <ResultTable role="table">
         {/* TODO: Column caption should say the name of the variable (if there is one. */}
         <Tbody>
-          {(value as Interpreter.ResultColumn).map((row, rowIndex) => (
-            <TableRow key={rowIndex}>
-              <TableCell isNumeric={type.cellType!.type === 'number'}>
-                <ResultContent
-                  type={type.cellType!}
-                  value={row}
-                  depth={depth + 1}
-                />
-              </TableCell>
-            </TableRow>
-          ))}
+          {(value as Interpreter.ResultColumn).map((row, rowIndex) => {
+            const labels = indexLabels.get(type.indexedBy ?? '');
+
+            return (
+              <TableRow key={rowIndex}>
+                {labels && (
+                  <TableCell isNumeric={false}>
+                    <span style={{ color: 'gray' }}>{labels[rowIndex]}</span>
+                  </TableCell>
+                )}
+                <TableCell isNumeric={type.cellType!.type === 'number'}>
+                  <ResultContent
+                    type={type.cellType!}
+                    value={row}
+                    depth={depth + 1}
+                  />
+                </TableCell>
+              </TableRow>
+            );
+          })}
         </Tbody>
       </ResultTable>
     </Box>
@@ -428,5 +445,26 @@ function IconForType({ type }: { type: Type }): JSX.Element {
     <HeaderIcon>
       <Icon style={{ display: 'inline', verticalAlign: 'text-top' }} />
     </HeaderIcon>
+  );
+}
+
+function RangeResult({ type, value }: ResultContentProps): JSX.Element | null {
+  if (!type.rangeOf) {
+    return null;
+  }
+
+  if (type.rangeOf?.errorCause) {
+    return (
+      <ResultErrorStyles contentEditable={false}>
+        {type.rangeOf?.errorCause.message}
+      </ResultErrorStyles>
+    );
+  }
+
+  return (
+    <>
+      <ResultContent type={type.rangeOf} value={value[0]} /> &rarr;{' '}
+      <ResultContent type={type.rangeOf} value={value[1]} />
+    </>
   );
 }
