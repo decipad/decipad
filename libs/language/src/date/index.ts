@@ -1,5 +1,6 @@
 import { AST } from '..';
 import { n, pairwise, getDefined } from '../utils';
+import { Date as LanguageDate, TimeQuantity } from '../interpreter/Value';
 import * as Time from './time-types';
 
 export * from './time-quantities';
@@ -48,6 +49,16 @@ export const jsUnitToIndex: Record<Time.JSDateUnit, number> = {
   millisecond: 6,
 };
 
+export const jsIndexToUnit: Record<number, Time.JSDateUnit> = {
+  0: 'year',
+  1: 'month',
+  2: 'day',
+  3: 'hour',
+  4: 'minute',
+  5: 'second',
+  6: 'millisecond',
+};
+
 export const timeUnitToIndex: Record<Time.Unit, number> = {
   year: 0,
   quarter: 1,
@@ -58,6 +69,40 @@ export const timeUnitToIndex: Record<Time.Unit, number> = {
   minute: 6,
   second: 7,
   millisecond: 8,
+};
+
+export const timeIndexToUnit: Record<number, Time.Unit> = {
+  0: 'year',
+  1: 'quarter',
+  2: 'month',
+  3: 'week',
+  4: 'day',
+  5: 'hour',
+  6: 'minute',
+  7: 'second',
+  8: 'millisecond',
+};
+
+export const timeUnitToNormalMax: Record<Time.Unit, number> = {
+  year: Infinity,
+  quarter: 4,
+  month: 12,
+  week: Infinity,
+  day: Infinity,
+  hour: 24,
+  minute: 60,
+  second: 60,
+  millisecond: 1000,
+};
+
+export const convertTimeUnitToNext: Partial<Record<Time.Unit, number>> = {
+  quarter: 4,
+  month: 3,
+  day: 7,
+  hour: 24,
+  minute: 60,
+  second: 60,
+  millisecond: 1000,
 };
 
 // Deal with annoying intersections
@@ -274,4 +319,103 @@ export const getDateFromAstForm = (
   ]);
 
   return [dateNum, dateNodeToSpecificity(segments)];
+};
+
+export const carryToNextUnit = (
+  unit: Time.Unit,
+  _n: number
+): [Partial<Record<Time.Unit, number>>, number] => {
+  let n = _n;
+  const carry: Partial<Record<Time.Unit, number>> = {};
+  const convertDownDenominator = convertTimeUnitToNext[unit];
+  if (convertDownDenominator) {
+    const currentUnitIndex = timeUnitToIndex[unit];
+    const nextUnitIndex = currentUnitIndex - 1;
+    const nextUnit = timeIndexToUnit[nextUnitIndex];
+    if (nextUnit) {
+      console.log('next unit from %s is', unit, nextUnit);
+      const converted = Math.round(n / convertDownDenominator);
+      carry[nextUnit] = (carry[nextUnit] || 0) - converted;
+      n %= convertDownDenominator;
+      carry[unit] = (carry[unit] || 0) - n;
+    }
+  }
+
+  return [carry, n];
+};
+
+export const normalizeTimeQuantityUnit = (
+  unit: Time.Unit,
+  n: number
+): Partial<Record<Time.Unit, number>> => {
+  const acc: Partial<Record<Time.Unit, number>> = {};
+
+  const accumulate = (unit: Time.Unit, n: number) => {
+    acc[unit] = (acc[unit] || 0) + n;
+  };
+
+  const unitNormalMax = timeUnitToNormalMax[unit];
+  let num = n;
+  if (num < 0 || num >= unitNormalMax) {
+    const [accumulator, newNum] = carryToNextUnit(unit, num);
+    for (const [u, n] of Object.entries(accumulator) as [Time.Unit, number][]) {
+      accumulate(u, n);
+    }
+
+    num = newNum;
+  }
+  if (num > 0) {
+    accumulate(unit, n);
+  }
+  return acc;
+};
+
+export const normalizeTimeQuantityUnits = (
+  units: Partial<Record<Time.Unit, number>>
+): Partial<Record<Time.Unit, number>> => {
+  console.log('notmalize this', units);
+  return (Object.entries(units) as [Time.Unit, number][]).reduce(
+    (units: Partial<Record<Time.Unit, number>>, [unit, n]) => {
+      const normalized = normalizeTimeQuantityUnit(unit, n);
+      for (const [u, n] of Object.entries(normalized) as [
+        Time.Unit,
+        number
+      ][]) {
+        units[u] = (units[u] || 0) + n;
+      }
+      return units;
+    },
+    {}
+  );
+};
+
+export const subtractDates = (
+  d1: LanguageDate,
+  d2: LanguageDate
+): TimeQuantity => {
+  const d1Parts = dateToArray(d1.getData());
+  const d2Parts = dateToArray(d2.getData());
+
+  const diff = d1Parts.map((part1, partIndex) => {
+    const part2 = d2Parts[partIndex];
+    return part2 - part1;
+  });
+
+  return new TimeQuantity(
+    normalizeTimeQuantityUnits(
+      diff.reduce(
+        (
+          acc: Partial<Record<Time.Unit, number>>,
+          diffPart: number,
+          partIndex: number
+        ) => {
+          if (diffPart !== 0) {
+            acc[jsIndexToUnit[partIndex]] = diffPart;
+          }
+          return acc;
+        },
+        {}
+      )
+    )
+  );
 };
