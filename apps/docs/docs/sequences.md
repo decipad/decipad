@@ -30,7 +30,7 @@ You can have sequences of dates by specifying the step:
 [date(2021-01) .. date(2021-06) by month]
 ```
 
-The step can be any of `year`, `quarter`, `month`, `day`, `hour`, `minute`, `second` or `milisecond`:
+The step can be any of `year`, `quarter`, `month`, `day`, `hour`, `minute`, `second` or `millisecond`:
 
 ```deci live
 [date(2021-03-15) .. date(2021-03-15) by hour]
