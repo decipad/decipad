@@ -238,8 +238,6 @@ export class Type {
   }
 
   sameUnitsAs(other: Type): Type {
-    // Ranges also have units. Probably some other types also do, but
-    // let's solve ranges for now...
     if (!matchUnitArrays(this.unit ?? [], other.unit ?? [])) {
       return this.withErrorCause(
         InferError.expectedUnit(other.unit, this.unit)
