@@ -1,29 +1,17 @@
 import { QueryHookOptions, useQuery } from '@apollo/client';
-import {
-  Button,
-  Modal,
-  ModalBody,
-  ModalContent,
-  ModalOverlay,
-} from '@chakra-ui/react';
 import { Editor } from '@decipad/editor';
 import {
-  PermissionType,
   GetPadById,
   GetPadByIdVariables,
   GET_PAD_BY_ID,
-  useSharePadWithEmail,
-  useSharePadWithSecret,
 } from '@decipad/queries';
-import { LoadingSpinnerPage, organisms } from '@decipad/ui';
+import { LoadingSpinnerPage, PadTopbar } from '@decipad/ui';
 import styled from '@emotion/styled';
-import { FC, useState } from 'react';
-import { FiArrowLeft } from 'react-icons/fi';
+import { FC } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { getSecretPadLink } from '../lib/secret';
 
 const Wrapper = styled('div')({
-  padding: '16px 32px',
+  padding: '16px',
 });
 
 const ErrorWrapper = styled('div')({
@@ -62,6 +50,7 @@ const TopBarWrapper = styled('div')({
 
 const EditorWrapper = styled('div')({
   position: 'relative',
+  marginTop: '32px',
 });
 
 const EditorInner = styled('div')({
@@ -95,11 +84,11 @@ export const Pad = ({
       ? { headers: { authorization: `Bearer ${secret}` } }
       : undefined,
   });
-  const [shareMenuOpen, setShareMenuOpen] = useState(false);
-  const [sharePadWithEmail] = useSharePadWithEmail();
-  const [sharePadWithSecret, { loading: secretLoading }] =
-    useSharePadWithSecret();
-  const [shareSecret, setShareSecret] = useState<string>();
+  // const [shareMenuOpen, setShareMenuOpen] = useState(false);
+  // const [sharePadWithEmail] = useSharePadWithEmail();
+  // const [sharePadWithSecret, { loading: secretLoading }] =
+  //   useSharePadWithSecret();
+  // const [shareSecret, setShareSecret] = useState<string>();
 
   if (loading) {
     return <LoadingSpinnerPage />;
@@ -118,7 +107,7 @@ export const Pad = ({
 
   return (
     <Wrapper>
-      <TopBarWrapper>
+      {/* <TopBarWrapper>
         <LinkButton to={`/workspaces/${workspaceId}`}>
           <FiArrowLeft />
           Workspace
@@ -175,7 +164,8 @@ export const Pad = ({
         <a href="/docs" target="_blank" rel="noreferrer">
           Documentation
         </a>
-      </TopBarWrapper>
+      </TopBarWrapper> */}
+      <PadTopbar />
       <EditorWrapper>
         <EditorInner>
           {data && data.getPadById && (

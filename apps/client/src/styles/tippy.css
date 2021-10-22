@@ -1,0 +1,23 @@
+.tippy-box[data-theme~='deci'] {
+  background-color: #161f2c;
+  font-weight: 600;
+  padding: 6px;
+}
+.tippy-box[data-theme~='deci'][data-placement^='top'] > .tippy-arrow:before {
+  border-top-color: #161f2c;
+}
+.tippy-box[data-theme~='deci'][data-placement^='bottom'] > .tippy-arrow:before {
+  border-bottom-color: #161f2c;
+}
+.tippy-box[data-theme~='deci'][data-placement^='left'] > .tippy-arrow:before {
+  border-left-color: #161f2c;
+}
+.tippy-box[data-theme~='deci'][data-placement^='right'] > .tippy-arrow:before {
+  border-right-color: #161f2c;
+}
+.tippy-box[data-theme~='deci'] > .tippy-backdrop {
+  background-color: #161f2c;
+}
+.tippy-box[data-theme~='deci'] > .tippy-svg-arrow {
+  fill: #161f2c;
+}
