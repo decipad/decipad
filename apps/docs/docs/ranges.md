@@ -43,3 +43,11 @@ Much like a number, a range can have a unit:
 ```deci live
 [10 .. 30 oranges]
 ```
+
+## Ranges of dates
+
+You can have ranges of dates, like this:
+
+```deci live
+[date(2022-01) through date(2022-06)]
+```
