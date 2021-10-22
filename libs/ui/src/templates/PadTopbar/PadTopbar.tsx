@@ -1,8 +1,9 @@
 import { css } from '@emotion/react';
 import { FC, useState } from 'react';
 import { Avatar, Button } from '../../atoms';
+import { BackButton } from '../../atoms/BackButton/BackButton';
 import { PadTopbarTooltip } from '../../atoms/PadTopbarTooltip/PadTopbarTooltip';
-import { LeftArrow, Slash } from '../../icons';
+import { Slash } from '../../icons';
 import {
   cssVar,
   grey100,
@@ -10,6 +11,12 @@ import {
   p14Regular,
   p15Medium,
 } from '../../primitives';
+
+const topbarWrapperStyles = css({
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+});
 
 const workspaceNameStyles = css(p15Medium, {
   marginLeft: '0.5rem',
@@ -37,32 +44,11 @@ const users = [
 
 export const PadTopbar = (): ReturnType<FC> => {
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
+
   return (
-    <div
-      css={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-      }}
-    >
+    <div css={topbarWrapperStyles}>
       <div css={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-        <button
-          css={{
-            width: '32px',
-            height: '32px',
-            backgroundColor: '#ebf0f7',
-            borderRadius: '9999px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <span
-            css={{ width: '20px', height: '20px', display: 'inline-block' }}
-          >
-            <LeftArrow />
-          </span>
-        </button>
+        <BackButton />
         <button css={workspaceNameStyles}>Ahmed's Workspace</button>
         <div
           css={{
