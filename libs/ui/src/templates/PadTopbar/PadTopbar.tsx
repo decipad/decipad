@@ -1,7 +1,8 @@
 import { css } from '@emotion/react';
 import { FC, useState } from 'react';
-import { Avatar, BackButton, Button, PadTopbarTooltip } from '../../atoms';
+import { BackButton, Button } from '../../atoms';
 import { PadPath } from '../../molecules';
+import { PadUsers } from '../../organisms';
 import { grey100, p14Medium, p14Regular } from '../../primitives';
 
 const topbarWrapperStyles = css({
@@ -44,31 +45,12 @@ export const PadTopbar = (): ReturnType<FC> => {
 
       {/* Right side */}
       <div css={topbarSideStyles}>
-        <div>
-          {users.map((user) => (
-            <PadTopbarTooltip
-              name={user.name}
-              permission={user.permission}
-              key={user.name}
-            >
-              <div
-                css={{
-                  width: '28px',
-                  height: '28px',
-                  display: 'inline-block',
-                  marginLeft: '-6px',
-                  borderRadius: '9999px',
-                  border: '1px solid white',
-                }}
-              >
-                <Avatar
-                  name={user.name}
-                  primary={user.permission !== 'Admin'}
-                />
-              </div>
-            </PadTopbarTooltip>
-          ))}
-        </div>
+        <PadUsers
+          users={[
+            { name: 'Doe John', permission: 'Viewer' },
+            { name: 'John Doe', permission: 'Admin' },
+          ]}
+        />
         <div css={{ position: 'relative' }}>
           <Button onClick={() => setShareMenuOpen(!shareMenuOpen)}>
             Share

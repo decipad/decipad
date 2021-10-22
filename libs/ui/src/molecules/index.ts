@@ -8,6 +8,7 @@ export { NavigationList } from './NavigationList/NavigationList';
 export { NotebookListHeader } from './NotebookListHeader/NotebookListHeader';
 export { NotebookListItemActions } from './NotebookListItemActions/NotebookListItemActions';
 export { NotebookListItemPlaceholder } from './NotebookListItemPlaceholder/NotebookListItemPlaceholder';
+export { PadAvatar } from './PadAvatar/PadAvatar';
 export { PadPath } from './PadPath/PadPath';
 export { SlashCommandsMenuGroup } from './SlashCommandsMenuGroup/SlashCommandsMenuGroup';
 export { TableHeaderRow } from './TableHeaderRow/TableHeaderRow';
