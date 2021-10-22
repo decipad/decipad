@@ -32,7 +32,6 @@ export const runAST = async (
     [0, block.args.length - 1],
     ctx
   );
-
   const erroredType = inferResult.errorCause != null ? inferResult : null;
   if (erroredType) {
     throw new TypeError(inferResult.errorCause?.message || 'Type error');
