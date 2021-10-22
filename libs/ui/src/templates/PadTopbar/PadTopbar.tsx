@@ -1,13 +1,11 @@
 import { css } from '@emotion/react';
-import Tippy from '@tippyjs/react';
 import { FC, useState } from 'react';
 import { Avatar, Button } from '../../atoms';
+import { PadTopbarTooltip } from '../../atoms/PadTopbarTooltip/PadTopbarTooltip';
 import { LeftArrow, Slash } from '../../icons';
 import {
   cssVar,
   grey100,
-  p12Bold,
-  p12Regular,
   p14Medium,
   p14Regular,
   p15Medium,
@@ -20,12 +18,6 @@ const workspaceNameStyles = css(p15Medium, {
 
 const padNameStyles = css(p15Medium, {
   color: cssVar('currentTextColor'),
-});
-
-const avatarTooltipRole = css(p12Regular, {
-  opacity: 0.5,
-  marginTop: '3px',
-  color: 'white',
 });
 
 const users = [
@@ -93,15 +85,10 @@ export const PadTopbar = (): ReturnType<FC> => {
       >
         <div>
           {users.map((user) => (
-            <Tippy
+            <PadTopbarTooltip
+              name={user.name}
+              permission={user.permission}
               key={user.name}
-              theme="deci"
-              content={
-                <div css={{ textAlign: 'center' }}>
-                  <h2 css={css(p12Bold, { color: 'white' })}>{user.name}</h2>
-                  <p css={avatarTooltipRole}>{user.permission}</p>
-                </div>
-              }
             >
               <div
                 css={{
@@ -118,7 +105,7 @@ export const PadTopbar = (): ReturnType<FC> => {
                   primary={user.permission !== 'Admin'}
                 />
               </div>
-            </Tippy>
+            </PadTopbarTooltip>
           ))}
         </div>
         <div css={{ position: 'relative' }}>

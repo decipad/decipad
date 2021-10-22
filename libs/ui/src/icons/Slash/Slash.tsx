@@ -8,9 +8,9 @@ export const Slash = (): ReturnType<FC> => {
       <path
         d="M3.11358 12.75L7.11361 3.25002"
         stroke={cssVar('currentTextColor')}
-        stroke-width="1.3"
-        stroke-linecap="round"
-        stroke-linejoin="round"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   );
