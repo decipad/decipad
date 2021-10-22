@@ -1,16 +1,8 @@
 import { css } from '@emotion/react';
 import { FC, useState } from 'react';
-import { Avatar, Button } from '../../atoms';
-import { BackButton } from '../../atoms/BackButton/BackButton';
-import { PadTopbarTooltip } from '../../atoms/PadTopbarTooltip/PadTopbarTooltip';
-import { Slash } from '../../icons';
-import {
-  cssVar,
-  grey100,
-  p14Medium,
-  p14Regular,
-  p15Medium,
-} from '../../primitives';
+import { Avatar, BackButton, Button, PadTopbarTooltip } from '../../atoms';
+import { PadPath } from '../../molecules';
+import { grey100, p14Medium, p14Regular } from '../../primitives';
 
 const topbarWrapperStyles = css({
   display: 'flex',
@@ -18,13 +10,10 @@ const topbarWrapperStyles = css({
   alignItems: 'center',
 });
 
-const workspaceNameStyles = css(p15Medium, {
-  marginLeft: '0.5rem',
-  color: cssVar('weakTextColor'),
-});
-
-const padNameStyles = css(p15Medium, {
-  color: cssVar('currentTextColor'),
+const topbarSideStyles = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '1rem',
 });
 
 const users = [
@@ -47,28 +36,14 @@ export const PadTopbar = (): ReturnType<FC> => {
 
   return (
     <div css={topbarWrapperStyles}>
-      <div css={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+      {/* Left side */}
+      <div css={topbarSideStyles}>
         <BackButton />
-        <button css={workspaceNameStyles}>Ahmed's Workspace</button>
-        <div
-          css={{
-            width: '12px',
-            height: '12px',
-            display: 'inline-block',
-            marginBottom: '6px',
-          }}
-        >
-          <Slash />
-        </div>
-        <h2 css={padNameStyles}>Use of funds</h2>
+        <PadPath workspaceName="John's Workspace" padName="Use of funds" />
       </div>
-      <div
-        css={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '1rem',
-        }}
-      >
+
+      {/* Right side */}
+      <div css={topbarSideStyles}>
         <div>
           {users.map((user) => (
             <PadTopbarTooltip
