@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { FC, useState } from 'react';
-import { BackButton, Button } from '../../atoms';
+import { BackButton, Button, Toggle } from '../../atoms';
 import { PadPath } from '../../molecules';
 import { PadUsers } from '../../organisms';
 import { grey100, p14Medium, p14Regular } from '../../primitives';
@@ -43,6 +43,7 @@ export const PadTopbar = (): ReturnType<FC> => {
           <div
             css={{
               position: 'absolute',
+              zIndex: 999,
               right: 0,
               top: 50,
               background: 'white',
@@ -51,15 +52,20 @@ export const PadTopbar = (): ReturnType<FC> => {
               width: '350px',
               padding: '20px',
               borderRadius: '6px',
-              display: shareMenuOpen ? 'inline-block' : 'none',
+              display: shareMenuOpen ? 'flex' : 'none',
+              alignItems: 'center',
+              justifyContent: 'space-between',
               boxShadow:
                 '0px 1px 2px rgba(119, 126, 137, 0.02), 0px 2px 12px rgba(119, 126, 137, 0.08)',
             }}
           >
-            <p css={css(p14Medium)}>Share public link</p>
-            <p css={css(p14Regular, { marginTop: '6px', opacity: '0.8' })}>
-              Enable to share links with the public
-            </p>
+            <div>
+              <p css={css(p14Medium)}>Share public link</p>
+              <p css={css(p14Regular, { marginTop: '6px', opacity: '0.8' })}>
+                Enable to share links with the public
+              </p>
+            </div>
+            <Toggle />
           </div>
         </div>
       </div>

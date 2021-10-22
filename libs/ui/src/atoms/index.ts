@@ -12,6 +12,7 @@ export { Placeholder } from './Placeholder/Placeholder';
 export { SlashCommandsMenuItem } from './SlashCommandsMenuItem/SlashCommandsMenuItem';
 export { TableData } from './TableData/TableData';
 export { TableHeader } from './TableHeader/TableHeader';
+export { Toggle } from './Toggle/Toggle';
 export { TriggerMenuItem } from './TriggerMenuItem/TriggerMenuItem';
 
 export * from './Editor';
