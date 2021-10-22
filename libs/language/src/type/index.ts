@@ -237,6 +237,21 @@ export class Type {
     }).call(this, type);
   }
 
+  sameUnitsAs(other: Type): Type {
+    // Ranges also have units. Probably some other types also do, but
+    // let's solve ranges for now...
+    if (!matchUnitArrays(this.unit ?? [], other.unit ?? [])) {
+      return this.withErrorCause(
+        InferError.expectedUnit(other.unit, this.unit)
+      );
+    }
+    return this;
+  }
+
+  noUnitsOrSameUnitsAs(other: Type): Type {
+    return !this.unit ? this : this.sameUnitsAs(other);
+  }
+
   sameScalarnessAs(other: Type): Type {
     return propagate(function propagated(this: Type, other: Type) {
       const meScalar = this.type != null;

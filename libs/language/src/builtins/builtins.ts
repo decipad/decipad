@@ -299,7 +299,11 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
         return fromJS(bNumber >= aStart && bNumber <= aEnd);
       },
       functor: (a: Type, b: Type): Type =>
-        Type.combine(a.isRange(), b.isScalar('number'), t.boolean()),
+        Type.combine(
+          a.isRange(),
+          b.isScalar('number').noUnitsOrSameUnitsAs(a.getRangeOf()),
+          t.boolean()
+        ),
     },
     {
       argTypes: ['date', 'date'],
