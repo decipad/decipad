@@ -1,3 +1,4 @@
+/* eslint-disable import/no-extraneous-dependencies */
 import React, { Fragment, useState, useEffect } from 'react';
 import Editor from 'react-simple-code-editor';
 import Highlight, { Prism } from 'prism-react-renderer';
@@ -63,6 +64,8 @@ function LivePreviewOrError({ code: liveCode }) {
           setResult(await runCode(code));
           setError(null);
         } catch (err) {
+          // eslint-disable-next-line no-console
+          console.error(err);
           setError(err);
         }
       }

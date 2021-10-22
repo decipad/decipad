@@ -5,7 +5,6 @@ sidebar_position: 200
 # Playground
 
 ```deci live
-start = date(2022-06-15)
-end = date(2022-07-14)
-diff = start - end
+my_table_name = import_data "https://decipad-packages.s3.eu-west-2.amazonaws.com/static/example-1.csv"
+my_table_name.Col1
 ```
