@@ -72,7 +72,7 @@ describe('callBuiltin', () => {
         'contains',
         t.range(t.number([meter])),
         t.number([second])
-      )
+      ).errorCause
     ).not.toBeNull();
 
     expect(
