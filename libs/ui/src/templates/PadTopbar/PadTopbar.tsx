@@ -17,21 +17,6 @@ const topbarSideStyles = css({
   gap: '1rem',
 });
 
-const users = [
-  {
-    name: 'Fabio Santos',
-    permission: 'Viewer',
-  },
-  {
-    name: 'Nuno Job',
-    permission: 'Viewer',
-  },
-  {
-    name: 'Ahmed Elsakaan',
-    permission: 'Admin',
-  },
-];
-
 export const PadTopbar = (): ReturnType<FC> => {
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
 
