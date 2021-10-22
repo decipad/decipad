@@ -1,11 +1,10 @@
-import { allMatch, getDefined } from '../utils';
+import { allMatch, getDefined, getInstanceof } from '../utils';
 import { Type, build as t } from '../type';
 import * as Values from '../interpreter/Value';
 import { getReductionPlan } from './getReductionPlan';
 import {
   arrayOfOnes,
   validateCardinalities,
-  getRowCount,
   IndexNames,
   compareDimensions,
 } from './common';
@@ -24,7 +23,7 @@ export const automapTypes = (
   argTypes: Type[],
   mapFn: (types: Type[]) => Type,
   expectedCardinalities = arrayOfOnes(argTypes.length),
-  indexNames: IndexNames = argTypes.map((a) => a.indexedBy ?? a.indexName)
+  indexNames: IndexNames = argTypes.map((a) => a.indexedBy)
 ): Type => {
   if (!validateCardinalities(argTypes, expectedCardinalities)) {
     return t.impossible('A column is required');
@@ -49,9 +48,13 @@ export const automapTypes = (
       return t.impossible('Mismatched column lengths');
     }
 
-    const reducedArguments = argTypes.map((type, argIndex) =>
-      whichToReduce[argIndex] ? getDefined(type.cellType) : type
-    );
+    const reducedArguments = argTypes.map((type, argIndex) => {
+      if (whichToReduce[argIndex]) {
+        return getDefined(type.cellType);
+      } else {
+        return type;
+      }
+    });
 
     return t.column(
       recurse(reducedArguments),
@@ -88,17 +91,19 @@ export const automapValues = (
       return mapFn(argValues);
     }
 
-    const length = getRowCount(firstToReduce);
+    const length = getInstanceof(firstToReduce, Values.Column).rowCount;
 
     return Values.Column.fromValues(
       Array.from({ length }, (_, rowIndex) => {
-        return recurse(
-          argValues.map((arg, argIndex) =>
-            whichToReduce[argIndex]
-              ? (arg as Values.Column).values[rowIndex]
-              : arg
-          )
-        );
+        const reducedArguments = argValues.map((arg, argIndex) => {
+          if (whichToReduce[argIndex]) {
+            return getInstanceof(arg, Values.Column).values[rowIndex];
+          } else {
+            return arg;
+          }
+        });
+
+        return recurse(reducedArguments);
       })
     );
   }
