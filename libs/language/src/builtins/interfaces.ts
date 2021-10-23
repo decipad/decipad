@@ -1,4 +1,4 @@
-import { AnyValue } from '../interpreter/Value';
+import { Value, AnyValue } from '../interpreter/Value';
 import { Type } from '../type';
 
 export interface BuiltinSpec {
@@ -11,6 +11,7 @@ export interface BuiltinSpec {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   fn?: (...args: any[]) => any;
   // Variant that operates on Value specifically
+  fnValuesNoAutomap?: (args: Value[]) => AnyValue;
   fnValues?: (...args: AnyValue[]) => AnyValue;
   functor: (...types: Type[]) => Type;
 }

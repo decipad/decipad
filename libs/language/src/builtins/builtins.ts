@@ -2,7 +2,14 @@ import { produce } from 'immer';
 import { dequal } from 'dequal';
 import { Type, build as t } from '../type';
 import { getDefined, getInstanceof, zip } from '../utils';
-import { AnyValue, fromJS, Scalar, Date, Column } from '../interpreter/Value';
+import {
+  Value,
+  AnyValue,
+  fromJS,
+  Scalar,
+  Date,
+  Column,
+} from '../interpreter/Value';
 
 import { overloadBuiltin } from './overloadBuiltin';
 import { BuiltinSpec } from './interfaces';
@@ -166,6 +173,40 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
       Type.combine(a.isScalar('boolean'), c.sameAs(b)),
   },
   // List stuff
+  len: {
+    argCount: 1,
+    fnValuesNoAutomap: (a: Value[]) => {
+      const v = a[0];
+      if (v instanceof Column) {
+        return fromJS(v.rowCount);
+      }
+      return fromJS(1);
+    },
+    functor: () => t.number(),
+  },
+  cat: {
+    argCount: 2,
+    // TODO: make this a varargs function
+    fnValuesNoAutomap: (args: Value[]) => {
+      const [a, b] = args;
+      const aData = a.getData();
+      const aElements = Array.isArray(aData) ? aData : [aData];
+      const bData = b.getData();
+      const bElements = Array.isArray(bData) ? bData : [bData];
+      return fromJS(aElements.concat(bElements));
+    },
+    functor: (a: Type, b: Type) =>
+      Type.combine(a.sameAs(b)).mapType(() => {
+        const resultColumnSize =
+          a.columnSize == null ||
+          b.columnSize == null ||
+          a.columnSize === 'unknown' ||
+          b.columnSize === 'unknown'
+            ? 'unknown'
+            : a.columnSize + b.columnSize;
+        return t.column(a, resultColumnSize);
+      }),
+  },
   stepgrowth: {
     argCount: 1,
     argCardinalities: [2],

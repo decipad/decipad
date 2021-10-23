@@ -11,6 +11,10 @@ export function callBuiltin(funcName: string, args: Value[], argTypes: Type[]) {
     `panic: builtin not found: ${funcName}`
   );
 
+  if (builtin.fnValuesNoAutomap) {
+    return builtin.fnValuesNoAutomap(args);
+  }
+
   return automapValues(
     args,
     (argsLowerDims) => {
