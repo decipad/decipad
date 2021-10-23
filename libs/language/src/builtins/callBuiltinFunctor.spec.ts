@@ -88,6 +88,52 @@ describe('callBuiltin', () => {
     ).not.toBeNull();
   });
 
+  it('cat', () => {
+    expect(
+      callBuiltinFunctor(
+        'cat',
+        t.column(t.number([meter]), 2),
+        t.column(t.number([meter]), 3)
+      )
+    ).toEqual(t.column(t.number([meter]), 5));
+
+    expect(
+      callBuiltinFunctor(
+        'cat',
+        t.number([meter]),
+        t.column(t.number([meter]), 3)
+      )
+    ).toEqual(t.column(t.number([meter]), 4));
+
+    expect(
+      callBuiltinFunctor(
+        'cat',
+        t.column(t.number([meter]), 3),
+        t.number([meter])
+      )
+    ).toEqual(t.column(t.number([meter]), 4));
+  });
+
+  it('first', () => {
+    expect(callBuiltinFunctor('first', t.number([meter]))).toEqual(
+      t.number([meter])
+    );
+
+    expect(callBuiltinFunctor('first', t.column(t.number([meter]), 3))).toEqual(
+      t.number([meter])
+    );
+  });
+
+  it('last', () => {
+    expect(callBuiltinFunctor('last', t.number([meter]))).toEqual(
+      t.number([meter])
+    );
+
+    expect(callBuiltinFunctor('last', t.column(t.number([meter]), 3))).toEqual(
+      t.number([meter])
+    );
+  });
+
   it('errors', () => {
     expect(
       callBuiltinFunctor('unknownFn', t.number()).errorCause

@@ -195,16 +195,13 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
       const bElements = Array.isArray(bData) ? bData : [bData];
       return fromJS(aElements.concat(bElements));
     },
-    functor: (a: Type, b: Type) =>
-      Type.combine(a.sameAs(b)).mapType(() => {
+    functorNoAutomap: (a: Type, b: Type) =>
+      Type.combine(a.reducedOrSelf().sameAs(b.reducedOrSelf())).mapType(() => {
         const resultColumnSize =
-          a.columnSize == null ||
-          b.columnSize == null ||
-          a.columnSize === 'unknown' ||
-          b.columnSize === 'unknown'
+          a.columnSize === 'unknown' || b.columnSize === 'unknown'
             ? 'unknown'
-            : a.columnSize + b.columnSize;
-        return t.column(a, resultColumnSize);
+            : (a.columnSize || 1) + (b.columnSize || 1);
+        return t.column(a.reducedOrSelf(), resultColumnSize);
       }),
   },
   first: {
