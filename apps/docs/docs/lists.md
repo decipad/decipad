@@ -4,7 +4,7 @@ sidebar_position: 13
 
 # Working with lists
 
-In Deci, a tale column is a list. But you can also create lists on their own by placing elements inside square brackets (`[]`) and separating them by commas:
+In Deci, a table column is a list. But you can also create lists on their own by placing elements inside square brackets (`[]`) and separating them by commas:
 
 ```deci live
 [1, 2, 3, 4]
