@@ -322,6 +322,16 @@ export class Type {
     }).call(this);
   }
 
+  reducedOrSelf(): Type {
+    return propagate(function propagated(this: Type) {
+      if (this.cellType != null) {
+        return this.cellType;
+      } else {
+        return this;
+      }
+    }).call(this);
+  }
+
   withColumnSize(columnSize: number | 'unknown' | null): Type {
     return propagate(function propagated(
       this: Type,

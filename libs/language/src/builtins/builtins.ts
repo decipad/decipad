@@ -207,6 +207,26 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
         return t.column(a, resultColumnSize);
       }),
   },
+  first: {
+    argCount: 1,
+    fnValuesNoAutomap: (args: Value[]) => {
+      const [a] = args;
+      const aData = a.getData();
+      const aElements = Array.isArray(aData) ? aData : [aData];
+      return fromJS(aElements[0]);
+    },
+    functorNoAutomap: (a: Type) => Type.combine(a.reducedOrSelf()),
+  },
+  last: {
+    argCount: 1,
+    fnValuesNoAutomap: (args: Value[]) => {
+      const [a] = args;
+      const aData = a.getData();
+      const aElements = Array.isArray(aData) ? aData : [aData];
+      return fromJS(aElements[aElements.length - 1]);
+    },
+    functorNoAutomap: (a: Type) => Type.combine(a.reducedOrSelf()),
+  },
   stepgrowth: {
     argCount: 1,
     argCardinalities: [2],

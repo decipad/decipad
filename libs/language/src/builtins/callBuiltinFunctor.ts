@@ -1,5 +1,6 @@
 import { Type, build as t } from '../type';
 import { automapTypes } from '../dimtools';
+import { getDefined } from '../utils';
 import { builtins } from './builtins';
 
 export const callBuiltinFunctor = (
@@ -17,10 +18,16 @@ export const callBuiltinFunctor = (
       );
     }
 
+    if (builtin.functorNoAutomap) {
+      return builtin.functorNoAutomap(...givenArguments);
+    }
+
     return automapTypes(
       givenArguments,
       (types) =>
-        Type.combine(...types).mapType(() => builtin.functor(...types)),
+        Type.combine(...types).mapType(() =>
+          getDefined(builtin.functor, 'need a builtin functor')(...types)
+        ),
       builtin.argCardinalities
     );
   }

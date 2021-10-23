@@ -13,5 +13,6 @@ export interface BuiltinSpec {
   // Variant that operates on Value specifically
   fnValuesNoAutomap?: (args: Value[]) => AnyValue;
   fnValues?: (...args: AnyValue[]) => AnyValue;
-  functor: (...types: Type[]) => Type;
+  functorNoAutomap?: (...types: Type[]) => Type;
+  functor?: (...types: Type[]) => Type;
 }

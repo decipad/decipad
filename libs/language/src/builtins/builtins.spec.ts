@@ -1,6 +1,7 @@
 import { Column, fromJS } from '../interpreter/Value';
 import { build as t } from '../type';
 import { builtins } from './builtins';
+import { getDefined } from '../utils';
 
 it('concatenates tables', () => {
   expect(
@@ -41,7 +42,9 @@ it('concatenates tables', () => {
       columnTypes: [t.number()],
     });
 
-  expect(builtins.concatenate.functor(tNumber(1), tNumber(2))).toMatchObject({
+  expect(
+    getDefined(builtins.concatenate.functor)(tNumber(1), tNumber(2))
+  ).toMatchObject({
     tableLength: 3,
   });
 });
