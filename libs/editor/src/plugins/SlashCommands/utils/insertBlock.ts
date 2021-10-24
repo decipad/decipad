@@ -11,6 +11,8 @@ import {
   unwrapList,
 } from '@udecode/plate';
 import { Editor, Location, Transforms } from 'slate';
+import { TABLE_INPUT } from '../../../utils/elementTypes';
+import { formatTable } from './formatTable';
 
 export const insertBlock = (
   editor: SPEditor,
@@ -32,6 +34,8 @@ export const insertBlock = (
 
   if (pluginKey === ELEMENT_CODE_BLOCK) {
     formatCodeBlock(editor);
+  } else if (pluginKey === TABLE_INPUT) {
+    formatTable(editor);
   } else {
     setNodes<TElement>(
       editor,

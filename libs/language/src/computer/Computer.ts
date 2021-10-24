@@ -1,7 +1,7 @@
 import { inferStatement } from '../infer';
 import { evaluate as evaluateStatement } from '../interpreter';
 
-import { AST, ExternalDataMap } from '..';
+import { AST, ExternalDataMap, AutocompleteName, serializeType } from '..';
 import {
   ComputePanic,
   ValueLocation,
@@ -10,6 +10,7 @@ import {
   InBlockResult,
   IdentifiedBlock,
   ComputeRequest,
+  OptionalValueLocation,
 } from './types';
 import { ParseRet, updateParse } from './parse';
 import { ComputationRealm } from './ComputationRealm';
@@ -29,9 +30,6 @@ const computeStatement = async (
   let result = realm.getFromCache(location);
 
   if (result == null) {
-    const cached = realm.getFromCache(location);
-    if (cached != null) return cached;
-
     const [blockId, statementIndex] = location;
     const statement = getStatement(program, location);
     const valueType = await inferStatement(realm.inferContext, statement);
@@ -142,6 +140,7 @@ export class Computer {
       return {
         type: 'compute-response',
         updates,
+        indexLabels: this.computationRealm.getIndexLabels(),
       };
     } catch (error) {
       console.error(error);
@@ -161,12 +160,54 @@ export class Computer {
   }
 
   /**
+   * Get names for the autocomplete, and information about them
+   */
+  async getAutocompleteNames([blockId, stmtIdx]: ValueLocation): Promise<
+    AutocompleteName[]
+  > {
+    const program = getGoodBlocks(this.previouslyParsed);
+
+    // Our search stops at this statement
+    const findUntil = program.find((b) => b.id === blockId)?.args[stmtIdx];
+    if (!findUntil) return [];
+
+    const { nodeTypes } = this.computationRealm.inferContext;
+    function* findNames(): Iterable<AutocompleteName> {
+      for (const block of program) {
+        for (const statement of block.args) {
+          const type = nodeTypes.get(statement);
+
+          if (statement.type === 'assign' && type) {
+            yield {
+              kind: 'variable',
+              type: serializeType(type),
+              name: statement.args[0].args[0],
+            };
+          }
+
+          if (statement.type === 'function-definition' && type) {
+            yield {
+              kind: 'function',
+              type: serializeType(type),
+              name: statement.args[0].args[0],
+            };
+          }
+
+          if (statement === findUntil) return;
+        }
+      }
+    }
+
+    return Array.from(findNames());
+  }
+
+  /**
    * Take a cursor position in "editor space" [blockId, lineNo]
    * and turn it into "language space" [blockId, statementIndex]
    */
   cursorPosToValueLocation(
     cursorPos?: ValueLocation | null
-  ): ValueLocation | null {
+  ): OptionalValueLocation | null {
     if (cursorPos == null) return null;
 
     const [blockId, lineNo] = cursorPos;
@@ -181,9 +222,9 @@ export class Computer {
 
     const statementIndex = block.args.findIndex(
       ({ start, end }) =>
-        start && start.line >= lineNo && end && end.line <= lineNo
+        start && start.line <= lineNo && end && end.line >= lineNo
     );
 
-    return statementIndex !== -1 ? [blockId, statementIndex] : null;
+    return statementIndex !== -1 ? [blockId, statementIndex] : [blockId, null];
   }
 }

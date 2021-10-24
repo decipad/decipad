@@ -1,64 +1,43 @@
-import { Node } from 'slate';
 import { AST } from '@decipad/language';
-import { ELEMENT_TABLE } from '@udecode/plate';
 import { zip } from '@decipad/utils';
-import { astNode } from './common';
-import {
-  ELEMENT_TABLE_CAPTION,
-  ELEMENT_TBODY,
-  ELEMENT_THEAD,
-} from '../../utils/elementTypes';
-import { BodyTr, InteractiveTable } from '../InteractiveTable/table';
+import { astNode } from '../../utils/astNode';
+import { TABLE_INPUT } from '../../utils/elementTypes';
+import { TableData } from '../../utils/tableTypes';
+import { getNullReplacementValue, parseCell } from '../../utils/parseCell';
+
+interface InteractiveTableNode {
+  tableData: TableData;
+}
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-export function isInteractiveTable(block: any): block is InteractiveTable {
+export function isInteractiveTable(block: any): block is InteractiveTableNode {
   return (
-    block?.type === ELEMENT_TABLE &&
-    Array.isArray(block.children) &&
-    block.children.length === 3 &&
-    block.children[0].type === ELEMENT_TABLE_CAPTION &&
-    block.children[1].type === ELEMENT_THEAD &&
-    block.children[2].type === ELEMENT_TBODY
+    block?.type === TABLE_INPUT &&
+    typeof block?.tableData?.variableName === 'string'
   );
 }
 /* eslint-enable @typescript-eslint/explicit-module-boundary-types */
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-function getVariableName(table: InteractiveTable): string | null {
-  const [caption] = table.children;
-  if (caption) {
-    return Node.string(caption) || null;
-  }
-  return null;
-}
-
-function extractColumnNames(table: InteractiveTable): string[] | null {
-  const [, thead] = table.children;
-  const [columnNamesTr] = thead.children;
-  const columnNames = columnNamesTr.children.map(
-    (th) => Node.string(th) || null
+function getTableNode(tableData: TableData): AST.Table {
+  const columnValues: AST.Column[] = tableData.columns.map(
+    ({ cellType, cells }) => {
+      return astNode(
+        'column',
+        cells.map((cell) => {
+          return parseCell(cellType, cell) ?? getNullReplacementValue(cellType);
+        })
+      );
+    }
   );
 
-  if (columnNames?.every((name) => name != null)) {
-    return columnNames as string[];
-  }
-  return null;
-}
-
-function getTableNode(columnNames: string[], dataRows: BodyTr[]): AST.Table {
-  const columns: AST.Column[] = columnNames.map((_, columnIndex) => {
-    const colContents: AST.Expression[] = dataRows.map((row) => {
-      const cell = Node.string(row.children[columnIndex]);
-      return astNode('literal', 'string' as const, cell, null);
-    });
-
-    return astNode('column', colContents);
-  });
-
   const cols: (AST.Column | AST.ColDef)[] = [];
-  for (const [colName, colValue] of zip(columnNames, columns)) {
-    cols.push(astNode('coldef', colName));
+  for (const [{ columnName }, colValue] of zip(
+    tableData.columns,
+    columnValues
+  )) {
+    cols.push(astNode('coldef', columnName));
     cols.push(colValue);
   }
 
@@ -71,11 +50,11 @@ export interface ExtractedTable {
 }
 
 const weakMapMemoize = (
-  fn: (arg: InteractiveTable) => ExtractedTable | null
+  fn: (arg: InteractiveTableNode) => ExtractedTable | null
 ) => {
-  const cache = new WeakMap<InteractiveTable, ExtractedTable | null>();
+  const cache = new WeakMap<InteractiveTableNode, ExtractedTable | null>();
 
-  return (arg: InteractiveTable) => {
+  return (arg: InteractiveTableNode) => {
     const cached = cache.get(arg) ?? fn(arg);
     cache.set(arg, cached);
     return cached;
@@ -83,19 +62,13 @@ const weakMapMemoize = (
 };
 
 export const extractTable = weakMapMemoize(
-  (block: InteractiveTable): ExtractedTable | null => {
-    const variableName = getVariableName(block);
+  ({ tableData }: InteractiveTableNode): ExtractedTable | null => {
+    if (!tableData.variableName) return null;
 
-    const [, , tbody] = block.children;
-    const dataRows = tbody.children;
+    const node = getTableNode(tableData);
 
-    const columnNames = extractColumnNames(block);
-
-    if (variableName && dataRows.length && columnNames) {
-      return {
-        name: variableName,
-        node: getTableNode(columnNames, dataRows),
-      };
+    if (node) {
+      return { name: tableData.variableName, node };
     }
     return null;
   }
