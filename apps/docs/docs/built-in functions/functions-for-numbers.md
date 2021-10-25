@@ -8,7 +8,7 @@ Deci has a bunch of built-in functions that operate on numbers. They are:
 
 ## abs
 
-This function gives you the absolute number of a number. If the given number is positive or zero, it gives you that number. If it's negative, it gives you the number multiplied by `-1`.
+This function gives you the absolute value of a number. If the given number is positive or zero, it gives you that number. If it's negative, it gives you the number multiplied by `-1`.
 
 ```deci live
 abs(-10 days)
