@@ -31,10 +31,7 @@ In Deci a time value can have any of the following granularities:
 - year
 - month
 - day
-- hour
-- minute
-- second
-- milisecond
+- time
 
 ## Time containment
 
