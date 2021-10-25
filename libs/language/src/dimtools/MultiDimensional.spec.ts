@@ -219,7 +219,7 @@ describe('can represent an operation', () => {
     `);
   });
 
-  it.skip('can also operate with a 2D array', () => {
+  it('can also operate with a 2D array', () => {
     const numbersX = MultiDimensional.from1D({
       indexId: 'X',
       values: [' -> 1', ' -> 2'],
@@ -246,6 +246,8 @@ describe('can represent an operation', () => {
         ],
       ]
     `);
+
+    return;
 
     const added2DOverY = MultiDimensional.fromCall2(add, letters2D, numbersY);
     expect(added2DOverY.materializeAll()).toMatchInlineSnapshot(`

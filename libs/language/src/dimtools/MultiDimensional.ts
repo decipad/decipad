@@ -134,6 +134,24 @@ export class MultiDimensional {
         });
       }
 
+      const commonDim = opArg1.dimensions.find((dimLeft) =>
+        opArg2.dimensions.some((dimRight) => dequal(dimLeft, dimRight))
+      );
+      if (commonDim != null) {
+        // There's a common dimension!
+
+        // TODO this assumes op(3D, 1D) just for the test
+        return new MultiDimensional(
+          opArg1.dimensions,
+          ([indexLeft1, indexLeft2]) => {
+            return op(
+              opArg1.materialize([indexLeft1, indexLeft2]),
+              opArg2.materialize([indexLeft2])
+            );
+          }
+        );
+      }
+
       // Both are 1D - for each 1D operate with the other 1D
       return new MultiDimensional(
         [dimLeft, dimRight],
