@@ -1,8 +1,7 @@
 import { getDefined } from '@decipad/utils';
 import { dequal } from 'dequal';
-import { immerable } from 'immer';
 
-export interface OneDimensional {
+export interface From1DArgs {
   indexId: string;
   values: string[];
 }
@@ -10,7 +9,6 @@ export interface OneDimensional {
 type ValueType = string;
 type NestedValue = ValueType | ValueType | NestedValue[];
 
-// NEXT: Fix this
 type Materializer = (cursor: readonly number[]) => ValueType;
 
 export interface Dimension {
@@ -19,8 +17,6 @@ export interface Dimension {
 }
 
 export class MultiDimensional {
-  [immerable] = true;
-
   dimensions: Dimension[] = [];
   materialize: Materializer;
 
@@ -46,7 +42,7 @@ export class MultiDimensional {
     return new MultiDimensional([], () => value);
   }
 
-  static from1D({ indexId, values }: OneDimensional) {
+  static from1D({ indexId, values }: From1DArgs) {
     return new MultiDimensional(
       [{ indexName: indexId, indexLength: values.length }],
       ([nth]) => {
@@ -166,26 +162,26 @@ export class MultiDimensional {
   }
 
   materializeAll() {
-    if (this.dimensions.length === 0) {
-      return this.materialize([]) as ValueType;
-    }
-
-    /** Gets mutated and passed to all materialize functions */
+    /**
+     * Gets mutated and passed to materialize functions, which take it as readonly.
+     * Gets .push() and .pop() to raise and lower dimensionality
+     **/
     const cursor: number[] = [];
 
-    const recurse = (dimensions: Dimension[]): ValueType[] | ValueType => {
+    const recurse = (dimensions: Dimension[]): NestedValue => {
       const [firstDim, ...furtherDims] = dimensions;
       if (firstDim == null) {
         return this.materialize(cursor) as ValueType;
       }
 
-      const out: ValueType[] = [];
+      const out: NestedValue = [];
 
       cursor.push(0);
-      const lastDim = cursor.length - 1;
+      const lastCursorItem = cursor.length - 1;
 
-      for (; cursor[lastDim] < firstDim.indexLength; cursor[lastDim] += 1) {
-        out.push(recurse(furtherDims) as ValueType);
+      for (let index = 0; index < firstDim.indexLength; index += 1) {
+        cursor[lastCursorItem] = index;
+        out.push(recurse(furtherDims));
       }
 
       cursor.pop();

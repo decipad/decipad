@@ -1,9 +1,9 @@
-import { OneDimensional, MultiDimensional } from './MultiDimensional';
+import { From1DArgs, MultiDimensional } from './MultiDimensional';
 
 const hiMD = MultiDimensional.fromScalar('Hi');
-const numbers: OneDimensional = { indexId: 'numbers', values: ['1', '2', '3'] };
+const numbers: From1DArgs = { indexId: 'numbers', values: ['1', '2', '3'] };
 const numbersMD = MultiDimensional.from1D(numbers);
-const letters: OneDimensional = { indexId: 'letters', values: ['A', 'B', 'C'] };
+const letters: From1DArgs = { indexId: 'letters', values: ['A', 'B', 'C'] };
 const lettersMD = MultiDimensional.from1D(letters);
 
 const letters2D = MultiDimensional.fromND(

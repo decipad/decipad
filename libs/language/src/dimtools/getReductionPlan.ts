@@ -51,6 +51,6 @@ export const getReductionPlan = <Arg extends Value.Value | Type>(
 
   return {
     whichToReduce,
-    firstToReduce: getFirstToReduce(whichToReduce, args),
+    firstToReduce: getFirstToReduce(whichToReduce, args) as Arg | null,
   };
 };
