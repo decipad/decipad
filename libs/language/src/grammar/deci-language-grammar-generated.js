@@ -1022,8 +1022,6 @@ let ParserRules = [
         right
       );
 
-      console.log('in right:', right);
-
       return addArrayLoc(
         {
           type: 'function-call',

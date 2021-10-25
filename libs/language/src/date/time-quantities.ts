@@ -139,7 +139,6 @@ export const convertTimeQuantityTo = (
   if (timeUnits.size === 0) {
     return 0;
   }
-  console.log('convertTo', convertTo, timeUnits);
   if (timeUnits.size === 1 && timeUnits.has(convertTo)) {
     return timeUnits.get(convertTo) as number;
   }

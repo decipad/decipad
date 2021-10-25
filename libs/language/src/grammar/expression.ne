@@ -23,8 +23,6 @@ inExp         -> expression _ "in" _ identifier         {%
                                                             args: ['string', right.name, null],
                                                           }, right)
 
-                                                          console.log('in right:', right);
-
                                                           return addArrayLoc({
                                                             type: 'function-call',
                                                             args: [

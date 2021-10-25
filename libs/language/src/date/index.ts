@@ -1,5 +1,4 @@
 import differenceInMilliseconds from 'date-fns/differenceInMilliseconds';
-import { breakStatement } from '@babel/types';
 import { AST } from '..';
 import { n, pairwise, getDefined } from '../utils';
 import { Date as LanguageDate, TimeQuantity } from '../interpreter/Value';

@@ -430,10 +430,9 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
         );
       },
       functor: (a: Type, b: Type) =>
-        Type.combine(a.isTimeQuantity(), b.isScalar('string')).mapType(() => {
-          console.log('FUNCTOR in da house!');
-          return t.number();
-        }),
+        Type.combine(a.isTimeQuantity(), b.isScalar('string')).mapType(
+          () => t.number() // TODO: number should have same units as b string runtime value..
+        ),
     },
   ]),
   // Reduce funcs
