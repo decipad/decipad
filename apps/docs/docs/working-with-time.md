@@ -8,7 +8,7 @@ Deci treats time a bit differently from other programming languages. Deci tries 
 
 ## Time granularity
 
-For instance, in Deci, a time value has a granularity, which can be a second, a minute, an hour, a day, a month or a year. For instance, for Deci this time value has the granularity of a day:
+For instance, in Deci, a time value has a granularity, which can be a year, a month, a day, or a specific time. For instance, for Deci this time value has the granularity of a day:
 
 ```deci live
 date(2022-06-30)
