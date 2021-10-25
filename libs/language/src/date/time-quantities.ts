@@ -11,6 +11,15 @@ import {
 import { TimeQuantity } from '../interpreter/Value';
 import { getDefined } from '../utils';
 
+export const convertToMs: Partial<Record<Time.Unit, number>> = {
+  week: 7 * 24 * 60 * 60 * 1000,
+  day: 24 * 60 * 60 * 1000,
+  hour: 60 * 60 * 1000,
+  minute: 60 * 1000,
+  second: 1000,
+  millisecond: 1,
+};
+
 // Strategy taken from date-fns getDaysInMonth -- seems to be timezone agnostic
 const getDaysInMonth = (year: number, month: number) => {
   const d = new Date(0);
@@ -113,4 +122,45 @@ export const timeSpecificityToTimeUnit = (
   timeSpecificity: Time.Specificity
 ): Time.Unit => {
   return timeSpecificity === 'time' ? 'millisecond' : timeSpecificity;
+};
+
+export const convertTimeQuantityTo = (
+  quantity: TimeQuantity,
+  convertTo: Time.Unit
+): number => {
+  if (
+    quantity.timeUnitsDiff &&
+    quantity.timeUnitsDiff.size === 1 &&
+    quantity.timeUnitsDiff.has(convertTo)
+  ) {
+    return quantity.timeUnitsDiff.get(convertTo) as number;
+  }
+  const { timeUnits } = quantity;
+  if (timeUnits.size === 0) {
+    return 0;
+  }
+  console.log('convertTo', convertTo, timeUnits);
+  if (timeUnits.size === 1 && timeUnits.has(convertTo)) {
+    return timeUnits.get(convertTo) as number;
+  }
+
+  let accInMs = BigInt(0);
+  for (const [unit, value] of timeUnits.entries()) {
+    const convertRatio = convertToMs[unit];
+    if (!convertRatio) {
+      throw new TypeError(
+        `time quantity: don't know how to convert from ${unit}`
+      );
+    }
+    accInMs += BigInt(value * convertRatio);
+  }
+
+  const convertRatio = convertToMs[convertTo];
+  if (!convertRatio) {
+    throw new TypeError(
+      `time quantity: don't know how to convert time quantity to ${convertTo}`
+    );
+  }
+
+  return Number(accInMs / BigInt(convertRatio));
 };

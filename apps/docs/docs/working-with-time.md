@@ -52,13 +52,13 @@ In Deci you can specify a time duration, which is a span of time that is not bou
 For instance, in Deci, a span of 9 weeks and three days can be specified as:
 
 ```deci live
-[9 weeks and 3 days]
+[9 weeks, 3 days]
 ```
 
 In a time duration you can specify years, months, weeks, days, hours, minutes or seconds. Here's another example:
 
 ```deci live
-[3 years, 8 months and 6 weeks]
+[3 years, 8 months, 6 weeks]
 ```
 
 ## Time traveling
@@ -67,7 +67,7 @@ In Deci it's easy to travel through time. You can add a time duration to a date:
 
 ```deci live
 start = date(2021-01-01)
-end = start + [1 year, 6 months and 5 days]
+end = start + [1 year, 6 months, 5 days]
 ```
 
 Or subtract two dates to get a time duration:

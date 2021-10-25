@@ -53,3 +53,11 @@ Conversely, if you want to extract the last element of a list, you can use the `
 ```deci live
 last([1 apples, 2 apples, 3 apples])
 ```
+
+## Sum all the elements in a list
+
+You can reduce a list to the sum of all the elements in it:
+
+```deci live
+total([1 apples, 2 apples, 3 apples])
+```

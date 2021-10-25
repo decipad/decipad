@@ -1,5 +1,6 @@
 import { produce } from 'immer';
 import { dequal } from 'dequal';
+import { singular } from 'pluralize';
 import { Type, build as t } from '../type';
 import { getDefined, getInstanceof, zip } from '../utils';
 import {
@@ -9,12 +10,14 @@ import {
   Scalar,
   Date,
   Column,
+  TimeQuantity,
 } from '../interpreter/Value';
 
 import { overloadBuiltin } from './overloadBuiltin';
 import { BuiltinSpec } from './interfaces';
 import { dateOverloads } from './dateOverloads';
 import { approximateSubsetSumIndices } from './table';
+import { convertTimeQuantityTo, Time } from '../date';
 
 const binopFunctor = (a: Type, b: Type) =>
   Type.combine(a.isScalar('number'), b.sameAs(a));
@@ -44,6 +47,15 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
     argCount: 1,
     fn: (n) => Math.abs(n as number),
     functor: (n) => n.isScalar('number'),
+  },
+  round: {
+    argCount: 2,
+    fn: (n, decimalPrecision) => {
+      const factor = 10 ** decimalPrecision;
+      return Math.round(n * factor) / factor;
+    },
+    functor: (n: Type, decimalPrecision: Type) =>
+      Type.combine(decimalPrecision.isScalar('number'), n.isScalar('number')),
   },
   sqrt: {
     argCount: 1,
@@ -156,15 +168,24 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
     fn: (a) => !a,
     functor: (a) => a.isScalar('boolean'),
   },
+  not: {
+    aliasFor: '!',
+  },
   '&&': {
     argCount: 2,
     fn: (a, b) => a && b,
     functor: booleanBinopFunctor,
   },
+  and: {
+    aliasFor: '&&',
+  },
   '||': {
     argCount: 2,
     fn: (a, b) => a || b,
     functor: booleanBinopFunctor,
+  },
+  or: {
+    aliasFor: '||',
   },
   if: {
     argCount: 3,
@@ -397,6 +418,24 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
     fn: (date1, date2) => date1 >= date2,
     functor: dateCmpFunctor,
   },
+  in: overloadBuiltin('in', 2, [
+    {
+      argTypes: ['time-quantity', 'string'],
+      fnValues: (timeQuantity, unit) => {
+        return fromJS(
+          convertTimeQuantityTo(
+            timeQuantity as TimeQuantity,
+            singular(unit.getData() as string) as Time.Unit
+          )
+        );
+      },
+      functor: (a: Type, b: Type) =>
+        Type.combine(a.isTimeQuantity(), b.isScalar('string')).mapType(() => {
+          console.log('FUNCTOR in da house!');
+          return t.number();
+        }),
+    },
+  ]),
   // Reduce funcs
   total: {
     argCount: 1,

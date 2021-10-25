@@ -76,7 +76,7 @@ const config = {
             items: [
               {
                 label: 'Deci language',
-                to: '/docs/docs/language',
+                to: '/',
               },
             ],
           },
