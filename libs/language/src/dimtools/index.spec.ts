@@ -156,10 +156,16 @@ describe('automapValues', () => {
     const scalar = Values.fromJS(2);
 
     const calledOnValues: Values.Value[] = [];
-    const result = automapValues([multiDim, scalar], ([v1, v2]) => {
-      calledOnValues.push(Values.Column.fromValues([v1, v2]));
-      return Values.fromJS((v1.getData() as number) * (v2.getData() as number));
-    });
+    const result = automapValues(
+      [t.column(t.column(t.column(t.number(), 2), 3), 1), t.number()],
+      [multiDim, scalar],
+      ([v1, v2]) => {
+        calledOnValues.push(Values.Column.fromValues([v1, v2]));
+        return Values.fromJS(
+          (v1.getData() as number) * (v2.getData() as number)
+        );
+      }
+    );
 
     expect(result.getData()).toEqual([
       [
@@ -185,7 +191,12 @@ describe('automapValues', () => {
     it('does not reduce the last dimension, leaving the mapfn to it', () => {
       const values = Values.fromJS([1, 2, 4]);
 
-      const result = automapValues([values], sumOne, [2]);
+      const result = automapValues(
+        [t.column(t.number(), 3)],
+        [values],
+        sumOne,
+        [2]
+      );
 
       expect(result.getData()).toEqual(7);
     });
@@ -196,7 +207,12 @@ describe('automapValues', () => {
         [8, 16, 32],
       ]);
 
-      const result = automapValues([deepValues], sumOne, [2]);
+      const result = automapValues(
+        [t.column(t.column(t.number(), 3), 2)],
+        [deepValues],
+        sumOne,
+        [2]
+      );
 
       expect(result.getData()).toEqual([7, 56]);
     });
@@ -206,6 +222,7 @@ describe('automapValues', () => {
 
       const calls: unknown[] = [];
       const result = automapValues(
+        [t.column(t.number(), 2), t.column(t.number(), 3)],
         args,
         ([a1, a2]: Values.SimpleValue[]) => {
           const v1 = a1.getData() as number;
@@ -240,10 +257,10 @@ describe('automapValues', () => {
       it('supports raising a dimension', () => {
         expect(
           automapValues(
+            [t.column(t.string(), 2, 'Dimone'), t.column(t.number(), 3)],
             [Values.fromJS(['A', 'B']), Values.fromJS([1, 2, 3])],
             combine,
-            [1, 1],
-            ['Dimone', null]
+            [1, 1]
           ).getData()
         ).toMatchInlineSnapshot(`
           Array [
@@ -265,13 +282,17 @@ describe('automapValues', () => {
         expect(
           automapValues(
             [
+              t.column(t.string(), 2, 'IndexOne'),
+              t.string(),
+              t.column(t.number(), 3, 'IndexTwo'),
+            ],
+            [
               Values.fromJS(['A', 'B']),
               Values.fromJS('-'),
               Values.fromJS([1, 2, 3]),
             ],
             combine,
-            [1, 1, 1],
-            ['IndexOne', null, 'IndexTwo']
+            [1, 1, 1]
           ).getData()
         ).toMatchInlineSnapshot(`
           Array [
@@ -293,13 +314,17 @@ describe('automapValues', () => {
         expect(
           automapValues(
             [
+              t.column(t.string(), 1, 'DimZero'),
+              t.column(t.number(), 2, 'DimOne'),
+              t.column(t.string(), 3, 'DimTwo'),
+            ],
+            [
               Values.fromJS(['A']),
               Values.fromJS([1, 2]),
               Values.fromJS(['a', 'b', 'c']),
             ],
             combine,
-            [1, 1, 1],
-            ['DimZero', 'DimOne', 'DimTwo']
+            [1, 1, 1]
           ).getData()
         ).toMatchInlineSnapshot(`
           Array [
@@ -323,14 +348,17 @@ describe('automapValues', () => {
         expect(
           automapValues(
             [
+              t.column(t.string(), 2, 'Index1'),
+              t.column(t.string(), 2, 'DiffIndex'),
+              t.column(t.number(), 2, 'Index1'),
+            ],
+            [
               Values.fromJS(['A', 'B']),
               Values.fromJS([',', ';']),
               Values.fromJS([1, 2]),
             ],
-
             combine,
-            [1, 1, 1],
-            ['Index1', 'DiffIndex', 'Index1']
+            [1, 1, 1]
           ).getData()
         ).toMatchInlineSnapshot(`
           Array [
@@ -349,7 +377,7 @@ describe('automapValues', () => {
 
     it('panics with less than 1 dimension', () => {
       expect(() => {
-        automapValues([Values.fromJS(1)], sumOne, [2]);
+        automapValues([t.number()], [Values.fromJS(1)], sumOne, [2]);
       }).toThrow(/Panic/i);
     });
   });

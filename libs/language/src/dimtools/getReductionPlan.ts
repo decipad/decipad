@@ -1,6 +1,6 @@
 import * as Value from '../interpreter/Value';
 import { Type } from '../type';
-import { IndexNames, someTrue } from './common';
+import { IndexNames } from './common';
 
 export const dimensionForProduct = (
   indexNames: IndexNames,
@@ -9,9 +9,6 @@ export const dimensionForProduct = (
 
 export const removeDimensionName = (indexNames: IndexNames, dim: string) =>
   indexNames.map((x) => (x === dim ? null : x));
-
-const getFirstToReduce = <T>(whichToReduce: boolean[], items: T[]): T | null =>
-  items[whichToReduce.indexOf(true)] ?? null;
 
 const isColumn = (arg: Value.Value | Type) =>
   arg instanceof Type ? arg.cellType != null : arg instanceof Value.Column;
@@ -27,18 +24,14 @@ const isColumn = (arg: Value.Value | Type) =>
  * (below in the recursion stack), further calls to getReductionPlan will find
  * where to reduce next.
  */
-export const getReductionPlan = <Arg extends Value.Value | Type>(
-  args: Arg[],
+export const getReductionPlan = (
+  args: Type[],
   targetCardinalities: number[],
   indexNames: IndexNames
 ) => {
   let whichToReduce = args.map(
     (arg, i) => isColumn(arg) && arg.cardinality > targetCardinalities[i]
   );
-
-  if (!someTrue(whichToReduce)) {
-    return { whichToReduce, firstToReduce: null };
-  }
 
   const differentDimension = indexNames.find(
     (indexName, index) => indexName != null && whichToReduce[index]
@@ -49,8 +42,5 @@ export const getReductionPlan = <Arg extends Value.Value | Type>(
     );
   }
 
-  return {
-    whichToReduce,
-    firstToReduce: getFirstToReduce(whichToReduce, args),
-  };
+  return whichToReduce;
 };

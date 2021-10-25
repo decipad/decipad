@@ -7,6 +7,7 @@ import {
   validateCardinalities,
   IndexNames,
   compareDimensions,
+  getFirstToReduce,
 } from './common';
 
 /**
@@ -33,11 +34,12 @@ export const automapTypes = (
     // When an argument is higher-dimensional than expected,
     // the result of the call is also higher dimensional.
     // To achieve this we essentially do .map(fargs => recurse(fargs))
-    const { whichToReduce, firstToReduce } = getReductionPlan(
+    const whichToReduce = getReductionPlan(
       argTypes,
       expectedCardinalities,
       indexNames
     );
+    const firstToReduce = getFirstToReduce(whichToReduce, argTypes);
 
     if (!firstToReduce) {
       return mapFn(argTypes);
@@ -68,30 +70,44 @@ export const automapTypes = (
 
 // Extremely symmetrical with the above function
 export const automapValues = (
+  argTypes: Type[],
   argValues: Values.Value[],
   mapFn: (values: Values.Value[]) => Values.Value,
-  expectedCardinalities = arrayOfOnes(argValues.length),
-  indexNames: IndexNames = argValues.map(() => null)
+  expectedCardinalities = arrayOfOnes(argValues.length)
 ): Values.Value => {
   if (!validateCardinalities(argValues, expectedCardinalities)) {
     throw new Error('panic: one or more cardinalities are too low');
   }
 
-  function recurse(argValues: Values.Value[]): Values.Value {
+  // TODO does not recurse
+  const indexNames = argTypes.map((t) => t.indexedBy);
+
+  function recurse(argTypes: Type[], argValues: Values.Value[]): Values.Value {
     // When an argument is higher-dimensional than expected,
     // the result of the call is also higher dimensional.
     // To achieve this we essentially do .map(fargs => recurse(fargs))
-    const { whichToReduce, firstToReduce } = getReductionPlan(
-      argValues,
+    const whichToReduce = getReductionPlan(
+      argTypes,
       expectedCardinalities,
       indexNames
     );
+
+    const firstToReduce = getFirstToReduce(whichToReduce, argValues);
 
     if (!firstToReduce) {
       return mapFn(argValues);
     }
 
     const length = getInstanceof(firstToReduce, Values.Column).rowCount;
+
+    // TODO maybe the type system can fill this out?
+    const reducedTypes = argTypes.map((type, argIndex) => {
+      if (whichToReduce[argIndex]) {
+        return getDefined(type.cellType);
+      } else {
+        return type;
+      }
+    });
 
     return Values.Column.fromValues(
       Array.from({ length }, (_, rowIndex) => {
@@ -103,10 +119,10 @@ export const automapValues = (
           }
         });
 
-        return recurse(reducedArguments);
+        return recurse(reducedTypes, reducedArguments);
       })
     );
   }
 
-  return recurse(argValues);
+  return recurse(argTypes, argValues);
 };

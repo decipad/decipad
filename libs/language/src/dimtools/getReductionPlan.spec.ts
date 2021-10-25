@@ -15,7 +15,7 @@ const testReduction = (
       },
     });
 
-  const { whichToReduce } = getReductionPlan(
+  const whichToReduce = getReductionPlan(
     cardinalities.map(mockCardinality),
     expectedCardinalities,
     indexNames

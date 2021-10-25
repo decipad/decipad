@@ -12,6 +12,7 @@ export function callBuiltin(funcName: string, args: Value[], argTypes: Type[]) {
   );
 
   return automapValues(
+    argTypes,
     args,
     (argsLowerDims) => {
       if (builtin.fn != null) {
@@ -24,7 +25,6 @@ export function callBuiltin(funcName: string, args: Value[], argTypes: Type[]) {
         throw new Error('unreachable');
       }
     },
-    builtin.argCardinalities,
-    argTypes.map((arg) => arg.indexedBy)
+    builtin.argCardinalities
   );
 }
