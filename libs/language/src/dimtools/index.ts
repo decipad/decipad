@@ -5,7 +5,6 @@ import { getReductionPlan } from './getReductionPlan';
 import {
   arrayOfOnes,
   validateCardinalities,
-  IndexNames,
   compareDimensions,
   getFirstToReduce,
 } from './common';
@@ -23,12 +22,14 @@ import {
 export const automapTypes = (
   argTypes: Type[],
   mapFn: (types: Type[]) => Type,
-  expectedCardinalities = arrayOfOnes(argTypes.length),
-  indexNames: IndexNames = argTypes.map((a) => a.indexedBy)
+  expectedCardinalities = arrayOfOnes(argTypes.length)
 ): Type => {
   if (!validateCardinalities(argTypes, expectedCardinalities)) {
     return t.impossible('A column is required');
   }
+
+  // TODO does not recurse
+  const indexNames = argTypes.map((t) => t.indexedBy);
 
   function recurse(argTypes: Type[]): Type {
     // When an argument is higher-dimensional than expected,

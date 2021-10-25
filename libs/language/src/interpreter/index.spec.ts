@@ -345,13 +345,6 @@ describe('higher dimensions', () => {
       [1, 2, 3],
       [4 / 2, 5 / 2, 6 / 2],
     ]);
-
-    expect(
-      await runOne(c('+', column, col(l(1), col(l(5), l(4), l(3)))))
-    ).toEqual([
-      [2, 3, 4],
-      [9, 9, 9],
-    ]);
   });
 });
 

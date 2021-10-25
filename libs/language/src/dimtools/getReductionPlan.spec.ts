@@ -1,6 +1,6 @@
-import { fromJS } from '../interpreter/Value';
 import { IndexNames } from './common';
 import { getReductionPlan } from './getReductionPlan';
+import { build, Type } from '../type';
 
 const testReduction = (
   cardinalities: number[],
@@ -8,15 +8,18 @@ const testReduction = (
   indexNames: IndexNames
 ) => {
   // getReductionPlan wants something that's instanceof Column
-  const mockCardinality = (cardinality: number) =>
-    Object.create(fromJS([1, 2, 3]), {
-      cardinality: {
-        get: () => cardinality,
-      },
-    });
+  const mockCardinality = (cardinality: number, index: string | null): Type => {
+    if (cardinality === 1) {
+      return build.string();
+    } else {
+      return build.column(mockCardinality(cardinality - 1, null), 123, index);
+    }
+  };
 
   const whichToReduce = getReductionPlan(
-    cardinalities.map(mockCardinality),
+    cardinalities.map((cardinality, index) =>
+      mockCardinality(cardinality, indexNames[index])
+    ),
     expectedCardinalities,
     indexNames
   );
