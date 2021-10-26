@@ -184,3 +184,23 @@ it('date - time-quantity', () => {
     )
   ).toMatchInlineSnapshot(`DeciDate(day 2019-12-02)`);
 });
+
+it('date - date => time-quantity', () => {
+  expect(getDefined(minus.functor)(t.date('day'), t.date('day')).timeUnits)
+    .toMatchInlineSnapshot(`
+    Array [
+      "year",
+      "quarter",
+      "month",
+      "week",
+      "day",
+    ]
+  `);
+
+  expect(
+    minus.fnValues?.(
+      IDate.fromDateAndSpecificity(parseUTCDate('2021-02-01'), 'day'),
+      IDate.fromDateAndSpecificity(parseUTCDate('2021-01-01'), 'day')
+    )
+  ).toMatchInlineSnapshot(`TimeQuantity({ day: 31 })`);
+});

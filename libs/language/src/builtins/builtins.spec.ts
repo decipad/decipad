@@ -1,4 +1,11 @@
-import { Column, fromJS } from '../interpreter/Value';
+import {
+  Column,
+  fromJS,
+  TimeQuantity,
+  Date as LanguageDate,
+  Range,
+  Scalar,
+} from '../interpreter/Value';
 import { build as t } from '../type';
 import { builtins } from './builtins';
 import { getDefined } from '../utils';
@@ -125,6 +132,10 @@ it('concatenates lists', () => {
       ],
     }
   `);
+});
+
+it('calculates columns and scalar lengths', () => {
+  expect(builtins.len.functor?.(t.number())).toMatchObject(t.number());
 
   expect(builtins.len.fnValuesNoAutomap?.([fromJS(2)])).toMatchInlineSnapshot(`
     Scalar {
@@ -133,6 +144,10 @@ it('concatenates lists', () => {
     }
   `);
 
+  expect(builtins.len.functor?.(t.column(t.number(), 3))).toMatchObject(
+    t.number()
+  );
+
   expect(builtins.len.fnValuesNoAutomap?.([fromJS([1, 2, 3])]))
     .toMatchInlineSnapshot(`
     Scalar {
@@ -140,7 +155,9 @@ it('concatenates lists', () => {
       "value": 3,
     }
   `);
+});
 
+it('retrieves the first element of a list', () => {
   expect(builtins.first.fnValuesNoAutomap?.([fromJS(2)]))
     .toMatchInlineSnapshot(`
     Scalar {
@@ -156,7 +173,9 @@ it('concatenates lists', () => {
       "value": 4,
     }
   `);
+});
 
+it('retrieves the last element of a list', () => {
   expect(builtins.last.fnValuesNoAutomap?.([fromJS(2)])).toMatchInlineSnapshot(`
     Scalar {
       "cardinality": 1,
@@ -171,4 +190,93 @@ it('concatenates lists', () => {
       "value": 6,
     }
   `);
+});
+
+it('converts a time quantity into a number', () => {
+  expect(builtins.in.fnValues?.(new TimeQuantity({ year: 2 }), fromJS('years')))
+    .toMatchInlineSnapshot(`
+    Scalar {
+      "cardinality": 1,
+      "value": 2,
+    }
+  `);
+});
+
+it('knows whether a range contains a value', () => {
+  expect(
+    builtins.contains.fnValues?.(
+      new Range({ start: fromJS(1) as Scalar, end: fromJS(2) as Scalar }),
+      fromJS(1)
+    )
+  ).toMatchInlineSnapshot(`
+    Scalar {
+      "cardinality": 1,
+      "value": true,
+    }
+  `);
+
+  expect(
+    builtins.contains.fnValues?.(
+      new Range({ start: fromJS(1) as Scalar, end: fromJS(2) as Scalar }),
+      fromJS(3)
+    )
+  ).toMatchInlineSnapshot(`
+    Scalar {
+      "cardinality": 1,
+      "value": false,
+    }
+  `);
+
+  expect(
+    builtins.contains.fnValues?.(
+      new LanguageDate(new Date('2021-01-01').getTime(), 'month'),
+      new LanguageDate(new Date('2021-01-31').getTime(), 'day')
+    )
+  ).toMatchInlineSnapshot(`
+    Scalar {
+      "cardinality": 1,
+      "value": true,
+    }
+  `);
+
+  expect(
+    builtins.contains.fnValues?.(
+      new LanguageDate(new Date('2021-01-01').getTime(), 'day'),
+      new LanguageDate(new Date('2021-01-31').getTime(), 'month')
+    )
+  ).toMatchInlineSnapshot(`
+    Scalar {
+      "cardinality": 1,
+      "value": false,
+    }
+  `);
+});
+
+it('rounds a number', () => {
+  expect(builtins.round.fn?.(1.127, 2)).toBe(1.13);
+  expect(builtins.round.fn?.(112.7, 0)).toBe(113);
+});
+
+it('calculates sqrt', () => {
+  expect(builtins.sqrt.fn?.(4)).toBe(2);
+});
+
+it("calculates a number's ln", () => {
+  expect(builtins.ln.fn?.(Math.E)).toBe(1);
+});
+
+it('negates a boolean', () => {
+  expect(builtins['!'].functor?.(t.boolean(), t.boolean())).toMatchObject(
+    t.boolean()
+  );
+  expect(builtins['!'].fn?.(true)).toBe(false);
+  expect(builtins['!'].fn?.(false)).toBe(true);
+});
+
+it('ands two booleans', () => {
+  expect(builtins['&&'].functor?.(t.boolean(), t.boolean())).toMatchObject(
+    t.boolean()
+  );
+  expect(builtins['&&'].fn?.(true, true)).toBe(true);
+  expect(builtins['&&'].fn?.(false, true)).toBe(false);
 });
