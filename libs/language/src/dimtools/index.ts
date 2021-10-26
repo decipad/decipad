@@ -28,18 +28,11 @@ export const automapTypes = (
     return t.impossible('A column is required');
   }
 
-  // TODO does not recurse
-  const indexNames = argTypes.map((t) => t.indexedBy);
-
   function recurse(argTypes: Type[]): Type {
     // When an argument is higher-dimensional than expected,
     // the result of the call is also higher dimensional.
     // To achieve this we essentially do .map(fargs => recurse(fargs))
-    const whichToReduce = getReductionPlan(
-      argTypes,
-      expectedCardinalities,
-      indexNames
-    );
+    const [indexName, whichToReduce] = getReductionPlan(argTypes, expectedCardinalities);
     const firstToReduce = getFirstToReduce(whichToReduce, argTypes);
 
     if (!firstToReduce) {
@@ -80,19 +73,11 @@ export const automapValues = (
     throw new Error('panic: one or more cardinalities are too low');
   }
 
-  // TODO does not recurse
-  const indexNames = argTypes.map((t) => t.indexedBy);
-
   function recurse(argTypes: Type[], argValues: Values.Value[]): Values.Value {
     // When an argument is higher-dimensional than expected,
     // the result of the call is also higher dimensional.
     // To achieve this we essentially do .map(fargs => recurse(fargs))
-    const whichToReduce = getReductionPlan(
-      argTypes,
-      expectedCardinalities,
-      indexNames
-    );
-
+    const [indexName, whichToReduce] = getReductionPlan(argTypes, expectedCardinalities);
     const firstToReduce = getFirstToReduce(whichToReduce, argValues);
 
     if (!firstToReduce) {
@@ -101,7 +86,6 @@ export const automapValues = (
 
     const length = getInstanceof(firstToReduce, Values.Column).rowCount;
 
-    // TODO maybe the type system can fill this out?
     const reducedTypes = argTypes.map((type, argIndex) => {
       if (whichToReduce[argIndex]) {
         return getDefined(type.cellType);

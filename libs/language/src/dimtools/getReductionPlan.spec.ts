@@ -16,12 +16,11 @@ const testReduction = (
     }
   };
 
-  const whichToReduce = getReductionPlan(
+  const [_indexName, whichToReduce] = getReductionPlan(
     cardinalities.map((cardinality, index) =>
       mockCardinality(cardinality, indexNames[index])
     ),
-    expectedCardinalities,
-    indexNames
+    expectedCardinalities
   );
 
   return whichToReduce.flatMap((doReduce, index) => (doReduce ? [index] : []));
@@ -32,6 +31,8 @@ it('figures out what to reduce first', () => {
   expect(testReduction([2, 2], [1, 2], [null, null])).toEqual([0]);
 });
 
+// TODO this is faulty, or at least index.ts can't handle it
+// Either way, whether to go for left, right, or both isn't a decision we can make!
 it('given two possible dimensions, picks both', () => {
   expect(testReduction([2, 3], [1, 2], [null, null])).toEqual([0, 1]);
 });
@@ -64,4 +65,82 @@ it('can choose the first index if two different ones are given and available', (
   expect(
     testReduction([2, 1, 2], [1, 1, 1], ['IndexOne', null, 'IndexTwo'])
   ).toEqual([0]);
+});
+
+describe('multi-index arguments', () => {
+  interface OneMockArg {
+    indices: IndexNames;
+    targetCardinality?: number;
+  }
+  const testMultiIndexReduction = (...mockArgs: OneMockArg[]) => {
+    const mockType = (indices: IndexNames): Type => {
+      if (!indices.length) {
+        return build.number();
+      } else {
+        const [index, ...nextIndices] = indices;
+        return build.column(mockType(nextIndices), 123, index);
+      }
+    };
+
+    return getReductionPlan(
+      mockArgs.map((a) => mockType(a.indices)),
+      mockArgs.map((a) => a.targetCardinality ?? 1)
+    );
+  };
+
+  it('Supports arguments with more than one index', () => {
+    expect(testMultiIndexReduction({ indices: ['X', 'Y', 'Z'] }))
+      .toMatchInlineSnapshot(`
+        Array [
+          null,
+          Array [
+            true,
+          ],
+        ]
+      `);
+  });
+
+  it('Finds a common index', () => {
+    expect(
+      testMultiIndexReduction({ indices: ['X', 'Y'] }, { indices: ['X', 'Y'] })
+    ).toMatchInlineSnapshot(`
+      Array [
+        "X",
+        Array [
+          true,
+          true,
+        ],
+      ]
+    `);
+  });
+
+  it('Finds a common index even if it is out of order', () => {
+    expect(
+      testMultiIndexReduction(
+        { indices: ['X', 'Y'] },
+        { indices: ['Rows', 'Y'] }
+      )
+    ).toMatchInlineSnapshot(`
+      Array [
+        "Y",
+        Array [
+          true,
+          true,
+        ],
+      ]
+    `);
+  });
+
+  it('Supports null index names', () => {
+    expect(testMultiIndexReduction({ indices: [null] }, { indices: [null] }))
+      .toMatchInlineSnapshot(`
+        Array [
+          null,
+          Array [
+            true,
+            true,
+          ],
+        ]
+      `);
+  });
 });

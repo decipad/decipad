@@ -235,6 +235,20 @@ export const zip = <K, V>(keys: K[], values: V[]): [K, V][] => {
   return out;
 };
 
+export function* enumerate<T>(items: Iterable<T>): Generator<[number, T]> {
+  let i = 0;
+  const iter = items[Symbol.iterator]();
+
+  while (true) {
+    const { done, value } = iter.next();
+
+    yield [i, value];
+
+    i++;
+    if (done) break;
+  }
+}
+
 export function* pairwise<T1, T2>(array: (T1 | T2)[]) {
   for (let i = 0; i < array.length - 1; i += 2) {
     yield [array[i], array[i + 1]] as [T1, T2];

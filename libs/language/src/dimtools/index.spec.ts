@@ -187,6 +187,15 @@ describe('automapValues', () => {
   describe('automapping', () => {
     const sumOne = ([val]: Values.SimpleValue[]) =>
       Values.fromJS((val.getData() as number[]).reduce((a, b) => a + b));
+    
+      const combine = (values: Values.SimpleValue[]) =>
+        Values.fromJS(
+          values
+            .map((v) => v.getData())
+            .map(String)
+            .join('')
+        );
+
 
     it('does not reduce the last dimension, leaving the mapfn to it', () => {
       const values = Values.fromJS([1, 2, 4]);
@@ -245,15 +254,31 @@ describe('automapValues', () => {
       ]);
     });
 
-    describe('raising a dimension', () => {
-      const combine = (values: Values.SimpleValue[]) =>
-        Values.fromJS(
-          values
-            .map((v) => v.getData())
-            .map(String)
-            .join('')
-        );
+    it.only('can go through a 2D array while picking non-top dimensions', () => {
+      const args = [
+        Values.fromJS([
+          ["1", "2"],
+          ["3", "4"],
+        ]),
+        Values.fromJS(["-a", "-b"]),
+      ];
 
+      const result = automapValues(
+        [
+          t.column(t.column(t.number(), 2, 'X'), 2),
+          t.column(t.number(), 2, 'X'),
+        ],
+        args,
+        combine
+      );
+
+      expect(result.getData()).toEqual([
+        ["1-b", "2-b"],
+        ["1-a", "2-b"],
+      ]);
+    });
+
+    describe('raising a dimension', () => {
       it('supports raising a dimension', () => {
         expect(
           automapValues(
