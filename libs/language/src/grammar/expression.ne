@@ -184,7 +184,7 @@ additiveOperator  -> ("-" | "+" | "&&" | "||" | "or" | "and")  {%
                                                         }
                                                         %}
 
-multiplicativeOperator -> ("**" | ">" | "<" | "<=" | ">=" | "==" | "!=") {%
+multiplicativeOperator -> ("**" | ">" | "<" | "<=" | ">=" | "==" | "!=" | "contains") {%
                                                         (d) => {
                                                           return addArrayLoc({
                                                             name: d[0].map(t => t.value).join(''),

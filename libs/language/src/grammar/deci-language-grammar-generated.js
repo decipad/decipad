@@ -1271,6 +1271,10 @@ let ParserRules = [
     symbols: [{ literal: '!=' }],
   },
   {
+    name: 'multiplicativeOperator$subexpression$1',
+    symbols: [{ literal: 'contains' }],
+  },
+  {
     name: 'multiplicativeOperator',
     symbols: ['multiplicativeOperator$subexpression$1'],
     postprocess: (d) => {

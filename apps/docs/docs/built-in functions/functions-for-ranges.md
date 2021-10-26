@@ -11,5 +11,5 @@ Deci has a bunch of built-in functions that operate on ranges. They are:
 This function gives you whether a range contains a certain value.
 
 ```deci live
-contains([1 through 10], 5)
+[1 through 10] contains 5
 ```
