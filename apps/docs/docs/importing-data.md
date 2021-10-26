@@ -17,8 +17,6 @@ Deci supports the following file types:
 - CSV files (comma-separated text format, which is exportable from most spreadsheet apps)
 - [Arrow files](https://arrow.apache.org)
 
-Yup. Only CSV for now. 😅
-
 ## Name imported data
 
 As usual, you can give a name to imported data like this, so that you can use later:
