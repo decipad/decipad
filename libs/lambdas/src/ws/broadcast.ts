@@ -16,11 +16,12 @@ export async function broadcast(
   });
 
   await Promise.all(
-    conns.Items.filter((conn) => conn.id !== from).map((conn) =>
-      ws.send({
+    conns.Items.filter((conn) => conn.id !== from).map((conn) => {
+      console.log('broadcasting to ', conn.id);
+      return ws.send({
         id: conn.id,
         payload: message,
-      })
-    )
+      });
+    })
   );
 }

@@ -11,6 +11,8 @@ import { createSandboxEnv, Env } from './sandbox-env';
 import callGraphql, { gql } from './call-graphql';
 import call from './call-simple';
 import auth from './auth';
+import { websocketURL } from './websocket-url';
+import { createWebsocket } from './websocket';
 import subscriptionClient from './subscription-client';
 
 export interface TestContext {
@@ -18,6 +20,8 @@ export interface TestContext {
   beforeAll: typeof beforeAll;
   graphql: ReturnType<typeof callGraphql>;
   http: ReturnType<typeof call>;
+  websocketURL: (docId: string) => string;
+  websocket: (docId: string, token: string) => WebSocket;
   subscriptionClient: ReturnType<typeof subscriptionClient>;
   auth: ReturnType<typeof auth>;
   gql: typeof gql;
@@ -27,10 +31,12 @@ export function testWithSandbox(
   description: string,
   spec: (ctx: TestContext) => void
 ): void {
+  console.log('testWithSandbox');
   let shownEnv = false;
   let env: Env;
 
   const sandboxStartedPromise: Promise<void> = new Promise((resolve) => {
+    console.log('testWithSandbox 2');
     const workerId = process.env.JEST_WORKER_ID;
     if (typeof workerId === 'undefined') {
       throw new Error(
@@ -38,6 +44,7 @@ export function testWithSandbox(
       );
     }
     createSandboxEnv(Number(workerId)).then((sandboxEnv) => {
+      console.log('testWithSandbox 3');
       [env] = sandboxEnv;
       const [, config] = sandboxEnv;
 
@@ -45,6 +52,9 @@ export function testWithSandbox(
       testContext.http = call(config);
       testContext.subscriptionClient = subscriptionClient(config);
       testContext.auth = auth(config);
+      testContext.websocketURL = (docId: string) => websocketURL(config, docId);
+      testContext.websocket = (docId: string, token: string) =>
+        createWebsocket(docId, config, token);
 
       sandbox.start(env, config).then(resolve);
     });

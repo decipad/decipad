@@ -308,7 +308,7 @@ tags-changes
 usertaggedresources-changes
 fileattachments-changes
 docsync-changes
-
+sync-after-connect
 
 @plugins
 s3

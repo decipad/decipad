@@ -14,6 +14,10 @@ export interface YjsEditor extends Editor {
   sharedType: SharedType;
 }
 
+export type WithYjsOptions = {
+  synchronizeValue?: boolean;
+};
+
 export const YjsEditor = {
   /**
    * Set the editor value to the content of the to the editor bound shared type.
@@ -130,7 +134,3 @@ export function withYjs<T extends Editor>(
 
   return e;
 }
-
-export type WithYjsOptions = {
-  synchronizeValue?: boolean;
-};

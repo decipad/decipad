@@ -1,8 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
-import { NodeEntry, Path, Range, Text } from 'slate';
+import { NodeEntry, Path, Range, BaseRange, Text } from 'slate';
 import { Cursor } from '../model';
 import { relativePositionToAbsolutePosition } from '../cursor/utils';
 import { CursorEditor } from './cursorEditor';
+
+interface WithData {
+  data: Record<string, unknown>;
+}
+
+type RangeWithData = BaseRange &
+  WithData & {
+    isForward: boolean;
+    isCaret: boolean;
+  };
 
 export const useCursors = (
   editor: CursorEditor
@@ -44,10 +54,10 @@ export const useCursors = (
 
   const decorate = useCallback(
     ([node, path]: NodeEntry) => {
-      const ranges: Range[] = [];
+      const ranges: RangeWithData[] = [];
 
       if (Text.isText(node) && cursors?.length) {
-        cursors.forEach((cursor) => {
+        cursors.forEach((cursor: Cursor) => {
           if (Range.includes(cursor, path)) {
             const { focus, anchor, data } = cursor;
 

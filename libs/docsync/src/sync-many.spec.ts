@@ -24,13 +24,11 @@ describe('sync many', () => {
 
   beforeAll(() => {
     const wsUrl = `ws://localhost:3333/ws?doc=/${docId}`;
-    console.log('mocking WS server with URL', wsUrl);
-    websocketServer = new WebSocketServer('ws://localhost:3333/ws', {
+    websocketServer = new WebSocketServer(wsUrl, {
       selectProtocol: (protocols) => {
         expect(protocols).toHaveLength(1);
         const protocol = protocols[0];
         expect(protocol.length).toBeGreaterThan(0);
-        console.log('protocol:', protocol);
         return protocol;
       },
     });
@@ -73,7 +71,6 @@ describe('sync many', () => {
   });
 
   it('makes random changes to the editors and pad contents converge', async () => {
-    console.log('-------');
     expect(editors.length).toBeGreaterThan(0);
     jest.useFakeTimers();
 
@@ -81,7 +78,6 @@ describe('sync many', () => {
       () => randomChangesToEditors(editors, randomChangeCountPerReplica),
       FAKE_TIME_TICK_MS
     );
-    console.log('done with changes');
 
     jest.useRealTimers();
 
@@ -91,7 +87,6 @@ describe('sync many', () => {
       for (const editor2 of editors.slice(1)) {
         expect(editor2.children).toMatchObject(expectedContents);
       }
-      console.log('all good');
     }, 10000);
     expect(editors[0].children.length).toBeGreaterThan(0);
   }, 20000);

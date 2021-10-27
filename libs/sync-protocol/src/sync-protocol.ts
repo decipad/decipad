@@ -35,12 +35,12 @@ export function onConnect(conn: string, doc: WSSharedDoc, send: SendFunction) {
   }
 }
 
-export function onMessage(
+export async function onMessage(
   conn: string,
   doc: WSSharedDoc,
   message: Uint8Array,
   send: SendFunction
-): void {
+): Promise<void> {
   const encoder = encoding.createEncoder();
   const decoder = decoding.createDecoder(message);
   const messageType = decoding.readVarUint(decoder);
@@ -49,7 +49,7 @@ export function onMessage(
       encoding.writeVarUint(encoder, messageSync);
       syncProtocol.readSyncMessage(decoder, encoder, doc, null);
       if (encoding.length(encoder) > 1) {
-        send(conn, encoding.toUint8Array(encoder));
+        await send(conn, encoding.toUint8Array(encoder));
       }
       break;
     case messageAwareness: {
@@ -61,6 +61,8 @@ export function onMessage(
       break;
     }
   }
+
+  await doc.flush();
 }
 
 export function onDisconnect(conn: string, doc: WSSharedDoc) {

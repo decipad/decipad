@@ -47,7 +47,6 @@ export function testSyncRoom(room: string) {
     roomId: string,
     message: Uint8Array
   ): Promise<void> {
-    console.log('broadcast');
     await timeout(randomTimeout());
     strictEqual(room, roomId);
     for (const [conn, socket] of connections) {
@@ -58,7 +57,6 @@ export function testSyncRoom(room: string) {
   }
 
   return async function socketHandler(socket: WebSocket) {
-    console.log('socketHandler');
     const conn = nanoid();
     connections.set(conn, socket);
 
@@ -67,7 +65,6 @@ export function testSyncRoom(room: string) {
     }
 
     const send = async (to: string, message: Uint8Array) => {
-      console.log('send to', to);
       const targetSocket = connections.get(to);
       if (targetSocket) {
         await timeout(randomTimeout());

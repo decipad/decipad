@@ -1,4 +1,5 @@
 import { RemoveTextOperation } from 'slate';
+import { getDefined } from '@decipad/utils';
 import { SharedType, SyncElement } from '../../model';
 import { getTarget } from '../../path';
 
@@ -13,7 +14,10 @@ export default function removeText(
   op: RemoveTextOperation
 ): SharedType {
   const node = getTarget(doc, op.path) as SyncElement;
-  const nodeText = SyncElement.getText(node)!;
+  const nodeText = getDefined(
+    SyncElement.getText(node),
+    'could not find text in node'
+  );
   nodeText.delete(op.offset, op.text.length);
   return doc;
 }

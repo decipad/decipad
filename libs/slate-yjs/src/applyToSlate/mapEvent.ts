@@ -25,7 +25,10 @@ export default function translateMapEvent(
   );
 
   const properties = Object.fromEntries(
-    keyChanges.map(([key]) => [key, targetElement[key]])
+    keyChanges.map(([key]) => [
+      key,
+      (targetElement as unknown as Record<string, unknown>)[key],
+    ])
   );
 
   return [{ type: 'set_node', newProperties, properties, path: targetPath }];

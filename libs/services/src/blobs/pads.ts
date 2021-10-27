@@ -51,7 +51,11 @@ export async function duplicate(
 
 export async function put(id: ID, content: Uint8Array): Promise<string> {
   const [client, Bucket] = clientAndBucket();
-  const Body = content;
+  const Body = Buffer.from(content);
+
+  if (!Buffer.isBuffer(Body)) {
+    throw new Error('BUFa is not a BUFa');
+  }
   const random = nanoid();
   const Key = encodeId(id, random);
   const options = {

@@ -69,7 +69,6 @@ function docSyncEditor(
     });
     ws.on('status', function onWsStatus(event: StatusEvent) {
       if (event.status === 'connected') {
-        console.log('iz now connected');
         isConnected = true;
         events.emit('connected');
       } else if (event.status === 'disconnected') {
@@ -97,13 +96,12 @@ function docSyncEditor(
       doc.destroy();
     },
     connect() {
-      ws.connect();
+      getDefined(ws, 'no provider').connect();
     },
     disconnect() {
-      ws.disconnect();
+      getDefined(ws, 'no provider').disconnect();
     },
     get connected() {
-      console.log('get connected', isConnected);
       return isConnected;
     },
   });

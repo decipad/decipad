@@ -8,6 +8,34 @@ const updatesStoreName = 'updates';
 
 export const PREFERRED_TRIM_SIZE = 500;
 
+export async function fetchUpdates(
+  idbPersistence: IndexeddbPersistence
+): Promise<void> {
+  return idbPersistence._mux.push(async () => {
+    await maybeWithStore(idbPersistence, false, async (store) => {
+      const updates = await idb.getAll(
+        store,
+        idb.createIDBKeyRangeLowerBound(idbPersistence._dbref, false)
+      );
+
+      idbPersistence.doc.transact(() =>
+        updates.forEach((val) => Y.applyUpdate(idbPersistence.doc, val))
+      );
+
+      await maybeWithStore(idbPersistence, false, async (store2) => {
+        const lastKey = await idb.getLastKey(store2);
+        // eslint-disable-next-line no-param-reassign
+        idbPersistence._dbref = lastKey + 1;
+        await maybeWithStore(idbPersistence, false, async (store3) => {
+          const cnt = await idb.count(store3);
+          // eslint-disable-next-line no-param-reassign
+          idbPersistence._dbsize = cnt;
+        });
+      });
+    });
+  });
+}
+
 function getUpdatesStore(
   idbPersistence: IndexeddbPersistence,
   write = false
@@ -34,34 +62,8 @@ async function maybeWithStore<T>(
 ): Promise<T | void> {
   const store = getUpdatesStore(idbPersistence, write);
   if (store) {
-    return await fn(store);
+    return fn(store);
   }
-}
-
-export async function fetchUpdates(
-  idbPersistence: IndexeddbPersistence
-): Promise<void> {
-  return await idbPersistence._mux.push(async () => {
-    await maybeWithStore(idbPersistence, false, async (store) => {
-      const updates = await idb.getAll(
-        store,
-        idb.createIDBKeyRangeLowerBound(idbPersistence._dbref, false)
-      );
-
-      idbPersistence.doc.transact(() =>
-        updates.forEach((val) => Y.applyUpdate(idbPersistence.doc, val))
-      );
-
-      await maybeWithStore(idbPersistence, false, async (store) => {
-        const lastKey = await idb.getLastKey(store);
-        idbPersistence._dbref = lastKey + 1;
-        await maybeWithStore(idbPersistence, false, async (store) => {
-          const cnt = await idb.count(store);
-          idbPersistence._dbsize = cnt;
-        });
-      });
-    });
-  });
 }
 
 export async function storeState(
@@ -74,13 +76,14 @@ export async function storeState(
     await maybeWithStore(idbPersistence, false, async (store) => {
       await idb.addAutoKey(store, Y.encodeStateAsUpdate(idbPersistence.doc));
       idbPersistence.emit('saved', [idbPersistence]);
-      await maybeWithStore(idbPersistence, true, async (store) => {
+      await maybeWithStore(idbPersistence, true, async (store2) => {
         await idb.del(
-          store,
+          store2,
           idb.createIDBKeyRangeUpperBound(idbPersistence._dbref, true)
         );
-        await maybeWithStore(idbPersistence, false, async (store) => {
-          idbPersistence._dbsize = await idb.count(store);
+        await maybeWithStore(idbPersistence, false, async (store3) => {
+          // eslint-disable-next-line no-param-reassign
+          idbPersistence._dbsize = await idb.count(store3);
         });
       });
     });
@@ -128,7 +131,7 @@ export class IndexeddbPersistence extends Observable<string> {
     this.db = await this._db;
     const currState = Y.encodeStateAsUpdate(this.doc);
     await fetchUpdates(this);
-    return await maybeWithStore(
+    return maybeWithStore(
       this,
       true,
       async (store): Promise<IndexeddbPersistence> => {
@@ -152,7 +155,8 @@ export class IndexeddbPersistence extends Observable<string> {
       await maybeWithStore(this, true, async (store) => {
         await idb.addAutoKey(store, update);
         this.emit('saved', [this]);
-        if (++this._dbsize >= PREFERRED_TRIM_SIZE) {
+        this._dbsize += 1;
+        if (this._dbsize >= PREFERRED_TRIM_SIZE) {
           // debounce store call
           if (this._storeTimeoutId) {
             clearTimeout(this._storeTimeoutId);

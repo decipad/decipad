@@ -22,6 +22,8 @@ export class WSSharedDoc extends YDoc {
   conns: Map<string, Set<number>>;
   awareness: AwarenessType;
   broadcast: BroadcastFunction | undefined;
+  pending: Promise<boolean> = Promise.resolve(true);
+
   constructor(name: string, myConn: string, broadcast?: BroadcastFunction) {
     super();
     this.name = name;
@@ -60,7 +62,7 @@ export class WSSharedDoc extends YDoc {
           )
         );
         const buff = encoding.toUint8Array(encoder);
-        this.broadcast(myConn, name, buff);
+        this.queuePending(this.broadcast(myConn, name, buff));
       }
     };
     this.awareness.on('update', awarenessChangeHandler);
@@ -71,10 +73,18 @@ export class WSSharedDoc extends YDoc {
         encoding.writeVarUint(encoder, messageSync);
         syncProtocol.writeUpdate(encoder, update);
         const message = encoding.toUint8Array(encoder);
-        this.broadcast(myConn, name, message);
+        this.queuePending(this.broadcast(myConn, name, message));
       }
     };
 
     this.on('update', docUpdateHandler);
+  }
+
+  async flush() {
+    await this.pending;
+  }
+
+  queuePending(p: Promise<unknown>): void {
+    this.pending = Promise.all([this.pending, p]).then(() => true);
   }
 }

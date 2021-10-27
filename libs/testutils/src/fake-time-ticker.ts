@@ -18,11 +18,9 @@ export function createFakeTimeTicker(granularity: number) {
     tick();
     return fn()
       .finally(() => {
-        console.log('STOPPEED');
         stopped = true;
       })
       .catch((err) => {
-        console.log('with error');
         throw err;
       });
   };

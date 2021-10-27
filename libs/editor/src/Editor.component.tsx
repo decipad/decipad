@@ -8,13 +8,13 @@ import {
   CursorEditor,
   SyncElement,
 } from 'slate-yjs';
-import awareness from 'y-protocols/awareness';
+import * as awareness from 'y-protocols/awareness';
 import {
   ProgramBlocksContextProvider,
   ResultsContextProvider,
   ExternalAuthenticationContextProvider,
 } from '@decipad/ui';
-import { createEditor, EditorBase } from 'slate';
+import { createEditor, Editor as EditorBase } from 'slate';
 import { Plate, useStoreEditorRef } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { DndProvider } from 'react-dnd';
@@ -48,7 +48,7 @@ export interface EditorProps {
 
 const SlateEditor = ({
   padId,
-  authSecret,
+  // authSecret,
   autoFocus,
   readOnly,
 }: EditorProps) => {
@@ -62,7 +62,7 @@ const SlateEditor = ({
   const { results, languagePlugin } = useLanguagePlugin();
 
   // DocSync
-  let editor: EditorBase & YjsEditor & CursorEditor = useDocSync({
+  let editor: (EditorBase & YjsEditor & CursorEditor) | undefined = useDocSync({
     padId,
     editor: editor1,
   });

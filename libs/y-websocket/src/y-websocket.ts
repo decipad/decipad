@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 import { Doc as YDoc } from 'yjs';
 import * as bc from 'lib0/broadcastchannel';
 import * as time from 'lib0/time';
@@ -27,10 +28,12 @@ const messageQueryAwareness = 3;
 const messageAwareness = 1;
 const messageAuth = 2;
 
+type ClientId = number;
+
 interface AwarenessUpdate {
-  added: any;
-  updated: any;
-  removed: any;
+  added: ClientId[];
+  updated: ClientId[];
+  removed: ClientId[];
 }
 
 type MessageHandler = (
@@ -68,8 +71,7 @@ messageHandlers[messageSync] = (
 messageHandlers[messageQueryAwareness] = (
   encoder: encoding.Encoder,
   _decoder: decoding.Decoder,
-  provider: WebsocketProvider,
-  _emitSynced: boolean
+  provider: WebsocketProvider
 ) => {
   encoding.writeVarUint(encoder, messageAwareness);
   encoding.writeVarUint8Array(
@@ -84,8 +86,7 @@ messageHandlers[messageQueryAwareness] = (
 messageHandlers[messageAwareness] = (
   _encoder: encoding.Encoder,
   decoder: decoding.Decoder,
-  provider: WebsocketProvider,
-  _emitSynced: boolean
+  provider: WebsocketProvider
 ) => {
   awarenessProtocol.applyAwarenessUpdate(
     provider.awareness,
@@ -108,6 +109,7 @@ const maxReconnectTimeout = 2500;
 const messageReconnectTimeout = 30000;
 
 const permissionDeniedHandler = (provider: WebsocketProvider, reason: string) =>
+  // eslint-disable-next-line no-console
   console.warn(`Permission denied to access ${provider.url}.\n${reason}`);
 
 const readMessage = (
@@ -128,6 +130,7 @@ const readMessage = (
       messageType as MessageType
     );
   } else {
+    // eslint-disable-next-line no-console
     console.error('Unable to compute message');
   }
   return encoder;
@@ -143,6 +146,7 @@ const setupWS = (provider: WebsocketProvider) => {
     provider.synced = false;
 
     websocket.onmessage = (event) => {
+      console.log('WS: message', event.data);
       provider.wsLastMessageReceived = time.getUnixTime();
       const encoder = readMessage(provider, new Uint8Array(event.data), true);
       if (encoding.length(encoder) > 1) {
@@ -150,6 +154,7 @@ const setupWS = (provider: WebsocketProvider) => {
       }
     };
     websocket.onclose = () => {
+      console.log('WS: closed');
       provider.ws = null;
       provider.wsconnecting = false;
       if (provider.wsconnected) {
@@ -169,7 +174,7 @@ const setupWS = (provider: WebsocketProvider) => {
           },
         ]);
       } else {
-        provider.wsUnsuccessfulReconnects++;
+        provider.wsUnsuccessfulReconnects += 1;
       }
       // Start with no reconnect timeout and increase timeout by
       // log10(wsUnsuccessfulReconnects).
@@ -186,6 +191,7 @@ const setupWS = (provider: WebsocketProvider) => {
       );
     };
     websocket.onopen = () => {
+      console.log('WS: connected');
       provider.wsLastMessageReceived = time.getUnixTime();
       provider.wsconnecting = false;
       provider.wsconnected = true;
@@ -227,7 +233,10 @@ const broadcastMessage = (provider: WebsocketProvider, buf: ArrayBuffer) => {
     try {
       provider.ws?.send(buf);
     } catch (err) {
-      if (err.message !== 'WebSocket is already in CLOSING or CLOSED state') {
+      if (
+        (err as Error).message !==
+        'WebSocket is already in CLOSING or CLOSED state'
+      ) {
         throw err;
       }
     }
@@ -251,7 +260,6 @@ const broadcastMessage = (provider: WebsocketProvider, buf: ArrayBuffer) => {
  *   const provider = new WebsocketProvider('http://localhost:1234', 'my-document-name', doc)
  */
 export class WebsocketProvider extends Observable<string> {
-  roomname: string;
   doc: YDoc;
   protocol: string | undefined;
   beforeConnect: Options['beforeConnect'];
@@ -261,9 +269,9 @@ export class WebsocketProvider extends Observable<string> {
   url: string;
   shouldConnect: boolean;
   ws: WebSocket | null = null;
-  wsconnected: boolean = false;
-  wsconnecting: boolean = false;
-  bcconnected: boolean = false;
+  wsconnected = false;
+  wsconnecting = false;
+  bcconnected = false;
   wsLastMessageReceived = 0;
   wsUnsuccessfulReconnects = 0;
   messageHandlers: MessageHandler[];
@@ -273,17 +281,11 @@ export class WebsocketProvider extends Observable<string> {
   private _resyncInterval: 0 | ReturnType<typeof setInterval> = 0;
   private _checkInterval: ReturnType<typeof setInterval> | undefined;
 
-  constructor(
-    serverUrl: string,
-    roomname: string,
-    doc: YDoc,
-    options: Options = {}
-  ) {
+  constructor(serverUrl: string, doc: YDoc, options: Options = {}) {
     super();
     const {
       connect = true,
       awareness = new awarenessProtocol.Awareness(doc),
-      params = {},
       WebSocketPolyfill = WebSocket,
       resyncInterval = -1,
       protocol,
@@ -294,14 +296,8 @@ export class WebsocketProvider extends Observable<string> {
     while (serverUrl[serverUrl.length - 1] === '/') {
       serverUrl = serverUrl.slice(0, serverUrl.length - 1);
     }
-    const encodedParams = url.encodeQueryParams(params);
-    this.bcChannel = serverUrl + '/' + roomname;
-    this.url =
-      serverUrl +
-      '/' +
-      roomname +
-      (encodedParams.length === 0 ? '' : '?' + encodedParams);
-    this.roomname = roomname;
+    this.bcChannel = serverUrl;
+    this.url = serverUrl;
     this.doc = doc;
     this.protocol = protocol;
     this.beforeConnect = beforeConnect;
@@ -322,7 +318,8 @@ export class WebsocketProvider extends Observable<string> {
             this.ws.send(encoding.toUint8Array(encoder));
           } catch (err) {
             if (
-              err.message !== 'WebSocket is already in CLOSING or CLOSED state'
+              (err as Error).message !==
+              'WebSocket is already in CLOSING or CLOSED state'
             ) {
               throw err;
             }
@@ -400,11 +397,11 @@ export class WebsocketProvider extends Observable<string> {
     );
   }
 
-  get synced() {
+  get synced(): boolean {
     return this._synced;
   }
 
-  set synced(state) {
+  set synced(state: boolean) {
     if (this._synced !== state) {
       this._synced = state;
       this.emit('synced', [state]);
@@ -412,7 +409,7 @@ export class WebsocketProvider extends Observable<string> {
     }
   }
 
-  destroy() {
+  destroy(): void {
     if (this._resyncInterval !== 0) {
       clearInterval(this._resyncInterval);
     }
@@ -431,7 +428,7 @@ export class WebsocketProvider extends Observable<string> {
     super.destroy();
   }
 
-  connectBc() {
+  connectBc(): void {
     if (!this.bcconnected) {
       bc.subscribe(this.bcChannel, this._bcSubscriber);
       this.bcconnected = true;
@@ -465,7 +462,7 @@ export class WebsocketProvider extends Observable<string> {
     });
   }
 
-  disconnectBc() {
+  disconnectBc(): void {
     // broadcast message with local awareness state set to null (indicating disconnect)
     const encoder = encoding.createEncoder();
     encoding.writeVarUint(encoder, messageAwareness);
@@ -484,7 +481,7 @@ export class WebsocketProvider extends Observable<string> {
     }
   }
 
-  disconnect() {
+  disconnect(): void {
     this.shouldConnect = false;
     this.disconnectBc();
     if (this.ws !== null) {
@@ -492,7 +489,7 @@ export class WebsocketProvider extends Observable<string> {
     }
   }
 
-  async connect() {
+  async connect(): Promise<void> {
     this.shouldConnect = true;
     if (!this.wsconnected && this.ws === null) {
       if (this.beforeConnect) {

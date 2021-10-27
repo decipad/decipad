@@ -1,12 +1,12 @@
 {
+  "extends": "../../tsconfig.json",
   "compilerOptions": {
     "target": "ES6",
-    "outDir": "dist/main",
     "rootDir": "src",
     "moduleResolution": "node",
     "module": "commonjs",
     "declaration": true,
-    "inlineSourceMap": true,
+    "composite": true,
     "skipLibCheck": true,
 
     /* Enables emit interoperability between CommonJS and ES Modules via creation of namespace objects for all imports. Implies 'allowSyntheticDefaultImports'. */
@@ -30,5 +30,6 @@
 
     "lib": ["ES2020", "DOM"]
   },
-  "include": ["src"]
+  "include": ["src"],
+  "references": [{ "path": "../utils" }]
 }
