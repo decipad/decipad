@@ -141,6 +141,20 @@ describe('automapTypes', () => {
       },
     });
   });
+
+  it('can take tables as arguments', () => {
+    const table = t.table({ columnNames: [], columnTypes: [], length: 123 });
+    const callee = jest.fn(([x]: Type[]) => x);
+
+    expect(automapTypes([table], callee)).toEqual(table);
+    expect(callee).toHaveBeenCalledWith([table]);
+    callee.mockClear();
+
+    const col = t.column(table, 123);
+    expect(automapTypes([col], callee)).toEqual(col);
+    expect(callee).toHaveBeenCalledWith([table]);
+    callee.mockClear();
+  });
 });
 
 describe('automapValues', () => {
@@ -404,5 +418,34 @@ describe('automapValues', () => {
         automapValues([t.number()], [Values.fromJS(1)], sumOne, [2]);
       }).toThrow(/Panic/i);
     });
+  });
+
+  it('can take tables as arguments', () => {
+    const table = t.table({
+      columnNames: ['Col'],
+      columnTypes: [t.number()],
+      length: 123,
+    });
+    const tableVal = Values.Column.fromNamedValues(
+      [Values.fromJS([1])],
+      ['Col']
+    );
+    const otherTable = Values.Column.fromNamedValues(
+      [Values.fromJS([2])],
+      ['Col']
+    );
+    const callee = jest.fn(() => otherTable);
+
+    expect(automapValues([table], [tableVal], callee)).toEqual(otherTable);
+    expect(callee).toHaveBeenCalledWith([tableVal]);
+    callee.mockClear();
+
+    const colVal = Values.Column.fromValues([tableVal]);
+    const col = t.column(table, 1);
+    expect(automapValues([col], [colVal], callee)).toEqual(
+      Values.Column.fromValues([otherTable])
+    );
+    expect(callee).toHaveBeenCalledWith([tableVal]);
+    callee.mockClear();
   });
 });

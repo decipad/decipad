@@ -3,6 +3,7 @@ import { produce } from 'immer';
 
 import * as Value from '../interpreter/Value';
 import { Type } from '../type';
+import { getInstanceof } from '../utils';
 
 export const linearizeType = (type: Type): Type[] =>
   type.cellType ? [type, ...linearizeType(type.cellType)] : [type];
@@ -109,13 +110,18 @@ export const sortValueDimensions = (
   const linearTypesWithoutScalar = linearizeType(type).slice(0, -1);
   const [typesOnTop, remainingTypes] = separateTypesForSorting(onTop, type);
 
-  const oldDimensionLengths = (function recurse(value: Value.Column): number[] {
-    if (value.values[0] instanceof Value.Column) {
-      return [value.rowCount, ...recurse(value.values[0])];
+  const oldDimensionLengths = (function recurse(
+    value: Value.Column,
+    index: number
+  ): number[] {
+    const thisType = linearTypes[index];
+    if (thisType.cellType?.cellType) {
+      const firstCell = getInstanceof(value.values[0], Value.Column);
+      return [value.rowCount, ...recurse(firstCell, index + 1)];
     } else {
       return [value.rowCount];
     }
-  })(value);
+  })(value, 0);
 
   const newDimensionLengths = [typesOnTop, remainingTypes]
     .flat()

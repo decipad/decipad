@@ -6,10 +6,18 @@ export const someTrue = (bools: boolean[]) => bools.some((b) => b === true);
 
 export const arrayOfOnes = (length: number) => Array.from({ length }, () => 1);
 
-export const validateCardinalities = <T extends { cardinality: number }>(
-  args: T[],
+export const getCardinality = (type: Type): number => {
+  if (type.cellType != null) {
+    return 1 + getCardinality(type.cellType);
+  } else {
+    return 1;
+  }
+};
+
+export const validateCardinalities = (
+  args: Type[],
   expectedCardinalities: number[]
-) => args.every((arg, i) => arg.cardinality >= expectedCardinalities[i]);
+) => args.every((arg, i) => getCardinality(arg) >= expectedCardinalities[i]);
 
 export const getFirstToReduce = <T>(
   whichToReduce: boolean[],

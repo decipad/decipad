@@ -7,19 +7,16 @@ import {
   sortTimeUnits,
 } from '../date';
 
-export interface SimpleValue {
-  cardinality: number;
+export interface Value {
   getData(): Interpreter.OneResult;
 }
 
 export type NonColumn = Scalar | Range | Date | TimeQuantity;
 export type AnyValue = NonColumn | Column;
 
-export type Value = SimpleValue;
+export type SimpleValue = Value;
 
 export class Scalar implements SimpleValue {
-  cardinality = 1;
-
   value: number | boolean | string;
 
   constructor(value: Scalar['value']) {
@@ -36,8 +33,6 @@ export class Scalar implements SimpleValue {
 }
 
 export class Date implements SimpleValue {
-  cardinality = 1;
-
   specificity: Time.Specificity = 'time';
   moment: number;
 
@@ -72,7 +67,6 @@ export class Date implements SimpleValue {
 }
 
 export class TimeQuantity implements SimpleValue {
-  cardinality = 1;
   timeUnits = new Map<Time.Unit, number>();
   timeUnitsDiff = new Map<Time.Unit, number>();
 
@@ -117,8 +111,6 @@ export class TimeQuantity implements SimpleValue {
 }
 
 export class Range implements SimpleValue {
-  cardinality = 1;
-
   start: Scalar;
   end: Scalar;
 
@@ -199,10 +191,6 @@ export class Column implements SimpleValue {
 
   get rowCount() {
     return this.values.length;
-  }
-
-  get cardinality() {
-    return 1 + Math.max(...this.values.map((v) => v.cardinality));
   }
 
   atIndex(i: number) {

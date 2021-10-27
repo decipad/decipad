@@ -122,6 +122,23 @@ describe('sortValueDimensions', () => {
     ).toMatchInlineSnapshot(`[[1,3,5],[2,4,6]]`);
   });
 
+  it('treats tables as scalar', () => {
+    const table = t.table({
+      columnNames: ['Col'],
+      columnTypes: [t.number()],
+      length: 123,
+    });
+    const tableVal = Value.Column.fromNamedValues([Value.fromJS([1])], ['Col']);
+
+    expect(
+      sortValueDimensions(
+        null,
+        t.column(table, 2),
+        Value.Column.fromValues([tableVal])
+      )
+    ).toEqual(Value.Column.fromValues([tableVal]));
+  });
+
   it('can leave a 3D column as is because the index to iterate is already on top', () => {
     expect(
       sortValueDimensions(

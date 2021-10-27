@@ -31,7 +31,6 @@ it('figures out what to reduce first', () => {
   expect(testReduction([2, 2], [1, 2], [null, null])).toEqual([0]);
 });
 
-// TODO this is faulty, or at least index.ts can't handle it
 it('given two possible, unnamed dimensions, picks both', () => {
   expect(testReduction([2, 3], [1, 2], [null, null])).toEqual([0, 1]);
 });

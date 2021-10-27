@@ -1,6 +1,6 @@
 import { Type } from '../type';
 import { enumerate } from '../utils';
-import { IndexNames } from './common';
+import { getCardinality, IndexNames } from './common';
 
 export const dimensionForProduct = (
   indexNames: IndexNames,
@@ -69,7 +69,7 @@ export const getReductionPlan = (
 ): [indexName: string | null, whichToReduce: boolean[]] => {
   /** Given an arg index, does it have more dimensions than wantedCardinalities? */
   const highCardinality = args.map(
-    (arg, i) => isColumn(arg) && arg.cardinality > wantedCardinalities[i]
+    (arg, i) => isColumn(arg) && getCardinality(arg) > wantedCardinalities[i]
   );
 
   const argIndices = args.map(getIndexNames);

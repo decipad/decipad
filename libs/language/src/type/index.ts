@@ -168,6 +168,7 @@ export class Type {
     throw new Error('toBasicString: unknown type');
   }
 
+  /*
   get cardinality(): number {
     if (this.columnTypes != null) {
       return 2 + Math.max(...this.columnTypes.map((c) => c.cardinality));
@@ -179,6 +180,7 @@ export class Type {
       return 1;
     }
   }
+  */
 
   mapType(fn: (t: Type) => Type) {
     if (this.errorCause) {

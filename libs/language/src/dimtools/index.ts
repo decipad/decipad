@@ -37,7 +37,7 @@ export const automapTypes = (
     const firstToReduce = getFirstToReduce(whichToReduce, argTypes);
 
     if (!firstToReduce) {
-      return mapFn(argTypes);
+      return getDefined(mapFn(argTypes));
     }
 
     const argumentsToReduce = argTypes.filter((_arg, i) => whichToReduce[i]);
@@ -75,7 +75,7 @@ export const automapValues = (
   mapFn: (values: Value.Value[]) => Value.Value,
   expectedCardinalities = arrayOfOnes(argValues.length)
 ): Value.Value => {
-  if (!validateCardinalities(argValues, expectedCardinalities)) {
+  if (!validateCardinalities(argTypes, expectedCardinalities)) {
     throw new Error('panic: one or more cardinalities are too low');
   }
 
@@ -122,8 +122,12 @@ export const automapValues = (
       type.cellType ? sortTypeDimensions(firstIndex, type) : type
     ),
     argValues.map((value, i) =>
-      value instanceof Value.Column
-        ? sortValueDimensions(firstIndex, argTypes[i], value)
+      argTypes[i].cellType
+        ? sortValueDimensions(
+            firstIndex,
+            argTypes[i],
+            getInstanceof(value, Value.Column)
+          )
         : value
     )
   );
