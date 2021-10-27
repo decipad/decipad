@@ -187,15 +187,14 @@ describe('automapValues', () => {
   describe('automapping', () => {
     const sumOne = ([val]: Values.SimpleValue[]) =>
       Values.fromJS((val.getData() as number[]).reduce((a, b) => a + b));
-    
-      const combine = (values: Values.SimpleValue[]) =>
-        Values.fromJS(
-          values
-            .map((v) => v.getData())
-            .map(String)
-            .join('')
-        );
 
+    const combine = (values: Values.SimpleValue[]) =>
+      Values.fromJS(
+        values
+          .map((v) => v.getData())
+          .map(String)
+          .join('')
+      );
 
     it('does not reduce the last dimension, leaving the mapfn to it', () => {
       const values = Values.fromJS([1, 2, 4]);
@@ -254,13 +253,13 @@ describe('automapValues', () => {
       ]);
     });
 
-    it.only('can go through a 2D array while picking non-top dimensions', () => {
+    it('can go through a 2D array while picking non-top dimensions', () => {
       const args = [
         Values.fromJS([
-          ["1", "2"],
-          ["3", "4"],
+          ['1', '2'],
+          ['3', '4'],
         ]),
-        Values.fromJS(["-a", "-b"]),
+        Values.fromJS(['-a', '-b']),
       ];
 
       const result = automapValues(
@@ -273,8 +272,8 @@ describe('automapValues', () => {
       );
 
       expect(result.getData()).toEqual([
-        ["1-b", "2-b"],
-        ["1-a", "2-b"],
+        ['1-a', '3-a'],
+        ['2-b', '4-b'],
       ]);
     });
 

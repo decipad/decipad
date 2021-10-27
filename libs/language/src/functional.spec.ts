@@ -89,7 +89,7 @@ describe('use of funds document', () => {
               CostToBusiness(Months, Salaries.Salary / 12, Salaries.StartDate, Salaries.Bonus)
           }
 
-          TotalsPerMonth = total(transpose(StaffCosts.Costs))
+          TotalsPerMonth = total(StaffCosts.Costs)
 
           function CountWorking(Month StartDate) =>
             total(given StartDate: if IsWorking(Month, StartDate) then 1 else 0)

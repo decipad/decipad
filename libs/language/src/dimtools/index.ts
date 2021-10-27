@@ -1,6 +1,6 @@
 import { allMatch, getDefined, getInstanceof } from '../utils';
 import { Type, build as t } from '../type';
-import * as Values from '../interpreter/Value';
+import * as Value from '../interpreter/Value';
 import { getReductionPlan } from './getReductionPlan';
 import {
   arrayOfOnes,
@@ -8,6 +8,7 @@ import {
   compareDimensions,
   getFirstToReduce,
 } from './common';
+import { sortTypeDimensions, sortValueDimensions } from './dimsort';
 
 /**
  * Takes a function expects a certain cardinality in each argument,
@@ -32,7 +33,7 @@ export const automapTypes = (
     // When an argument is higher-dimensional than expected,
     // the result of the call is also higher dimensional.
     // To achieve this we essentially do .map(fargs => recurse(fargs))
-    const [indexName, whichToReduce] = getReductionPlan(argTypes, expectedCardinalities);
+    const [, whichToReduce] = getReductionPlan(argTypes, expectedCardinalities);
     const firstToReduce = getFirstToReduce(whichToReduce, argTypes);
 
     if (!firstToReduce) {
@@ -59,32 +60,37 @@ export const automapTypes = (
     );
   }
 
-  return recurse(argTypes);
+  const [firstIndex] = getReductionPlan(argTypes, expectedCardinalities);
+  return recurse(
+    argTypes.map((type) =>
+      type.cellType ? sortTypeDimensions(firstIndex, type) : type
+    )
+  );
 };
 
 // Extremely symmetrical with the above function
 export const automapValues = (
   argTypes: Type[],
-  argValues: Values.Value[],
-  mapFn: (values: Values.Value[]) => Values.Value,
+  argValues: Value.Value[],
+  mapFn: (values: Value.Value[]) => Value.Value,
   expectedCardinalities = arrayOfOnes(argValues.length)
-): Values.Value => {
+): Value.Value => {
   if (!validateCardinalities(argValues, expectedCardinalities)) {
     throw new Error('panic: one or more cardinalities are too low');
   }
 
-  function recurse(argTypes: Type[], argValues: Values.Value[]): Values.Value {
+  function recurse(argTypes: Type[], argValues: Value.Value[]): Value.Value {
     // When an argument is higher-dimensional than expected,
     // the result of the call is also higher dimensional.
     // To achieve this we essentially do .map(fargs => recurse(fargs))
-    const [indexName, whichToReduce] = getReductionPlan(argTypes, expectedCardinalities);
+    const [, whichToReduce] = getReductionPlan(argTypes, expectedCardinalities);
     const firstToReduce = getFirstToReduce(whichToReduce, argValues);
 
     if (!firstToReduce) {
       return mapFn(argValues);
     }
 
-    const length = getInstanceof(firstToReduce, Values.Column).rowCount;
+    const length = getInstanceof(firstToReduce, Value.Column).rowCount;
 
     const reducedTypes = argTypes.map((type, argIndex) => {
       if (whichToReduce[argIndex]) {
@@ -94,11 +100,11 @@ export const automapValues = (
       }
     });
 
-    return Values.Column.fromValues(
+    return Value.Column.fromValues(
       Array.from({ length }, (_, rowIndex) => {
         const reducedArguments = argValues.map((arg, argIndex) => {
           if (whichToReduce[argIndex]) {
-            return getInstanceof(arg, Values.Column).values[rowIndex];
+            return getInstanceof(arg, Value.Column).values[rowIndex];
           } else {
             return arg;
           }
@@ -109,5 +115,16 @@ export const automapValues = (
     );
   }
 
-  return recurse(argTypes, argValues);
+  const [firstIndex] = getReductionPlan(argTypes, expectedCardinalities);
+
+  return recurse(
+    argTypes.map((type) =>
+      type.cellType ? sortTypeDimensions(firstIndex, type) : type
+    ),
+    argValues.map((value, i) =>
+      value instanceof Value.Column
+        ? sortValueDimensions(firstIndex, argTypes[i], value)
+        : value
+    )
+  );
 };

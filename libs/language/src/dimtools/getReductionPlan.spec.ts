@@ -16,7 +16,7 @@ const testReduction = (
     }
   };
 
-  const [_indexName, whichToReduce] = getReductionPlan(
+  const [, whichToReduce] = getReductionPlan(
     cardinalities.map((cardinality, index) =>
       mockCardinality(cardinality, indexNames[index])
     ),
@@ -32,8 +32,7 @@ it('figures out what to reduce first', () => {
 });
 
 // TODO this is faulty, or at least index.ts can't handle it
-// Either way, whether to go for left, right, or both isn't a decision we can make!
-it('given two possible dimensions, picks both', () => {
+it('given two possible, unnamed dimensions, picks both', () => {
   expect(testReduction([2, 3], [1, 2], [null, null])).toEqual([0, 1]);
 });
 

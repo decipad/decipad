@@ -97,10 +97,6 @@ export const getReductionPlan = (
     ];
   }
 
-  return [
-    null,
-    args.map(
-      (arg, i) => isColumn(arg) && arg.cardinality > wantedCardinalities[i]
-    ),
-  ];
+  // Iterate all unnamed higher-cardinality columns at once
+  return [null, highCardinality];
 };

@@ -14007,6 +14007,11 @@ indent-string@^4.0.0:
   resolved "https://registry.yarnpkg.com/indent-string/-/indent-string-4.0.0.tgz#624f8f4497d619b2d9768531d58f4122854d7251"
   integrity sha512-EdDDZu4A2OyIK7Lr/2zG+w5jmbuk1DVBnEwREQvBzspBJkCEbRa8GxU1lghYcaGJCnRWibjDXlq779X1/y5xwg==
 
+indices-permutations@^0.2.3:
+  version "0.2.3"
+  resolved "https://registry.yarnpkg.com/indices-permutations/-/indices-permutations-0.2.3.tgz#de61982627d111aef9e05d0e83cdf1aa9175bd6d"
+  integrity sha512-SXKOO4DS2J+sDEr2a0O8iZ21YA07oogooXkszjGtXNOmWgcOV8mcntCM8YMS7A/WdUfHvuUJ4gaI4l6OUdkBrA==
+
 infer-owner@^1.0.3, infer-owner@^1.0.4:
   version "1.0.4"
   resolved "https://registry.yarnpkg.com/infer-owner/-/infer-owner-1.0.4.tgz#c4cefcaa8e51051c2a40ba2ce8a3d27295af9467"
