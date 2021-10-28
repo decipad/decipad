@@ -1,5 +1,5 @@
-import { ws } from '@architect/functions';
 import tables from '@decipad/services/tables';
+import { trySend } from './send';
 
 export async function broadcast(
   from: string,
@@ -17,10 +17,7 @@ export async function broadcast(
 
   await Promise.all(
     conns.Items.filter((conn) => conn.id !== from).map((conn) => {
-      return ws.send({
-        id: conn.id,
-        payload: message,
-      });
+      return trySend(conn.id, message);
     })
   );
 }

@@ -1,6 +1,6 @@
 import { HttpResponse } from '@architect/functions';
 import { boomify } from '@hapi/boom';
-import { Handler } from 'aws-lambda';
+import { Context, Handler } from 'aws-lambda';
 import { AWSLambda as SentryAWSLambda } from '@sentry/serverless';
 import { monitor as monitorConfig } from '@decipad/config';
 import meta from '@decipad/meta';
@@ -8,6 +8,8 @@ import meta from '@decipad/meta';
 interface WrapOptions {
   rethrow: boolean;
 }
+
+type HandlerReturnsPromise<T> = (req: T, ctx: Context) => Promise<HttpResponse>;
 
 const {
   sentry: { dsn: sentryDSN },
@@ -22,7 +24,7 @@ if (sentryDSN) {
   });
 }
 
-function handleError(_err: Error) {
+function handleError(_err: Error): HttpResponse {
   const err = boomify(_err as Error);
   if (!err.isServer) {
     return {
@@ -36,10 +38,11 @@ function handleError(_err: Error) {
 
 function handleUserErrors<T>(
   handler: Handler<T, HttpResponse>
-): Handler<T, HttpResponse> {
+): HandlerReturnsPromise<T> {
   return async (req, ctx) => {
     return new Promise<HttpResponse>((resolve): void => {
       try {
+        // we need to support both callback and promise return styles
         const response = handler(req, ctx, (err, resp) => {
           if (err) {
             try {
@@ -62,11 +65,33 @@ function handleUserErrors<T>(
   };
 }
 
+function printIfServerError<T>(
+  handler: HandlerReturnsPromise<T>
+): Handler<T, HttpResponse> {
+  return async (req, ctx): Promise<HttpResponse> => {
+    try {
+      return (await handler(req, ctx)) as HttpResponse;
+    } catch (_err) {
+      const err = boomify(_err as Error);
+      if (err.isServer) {
+        // eslint-disable-next-line no-console
+        console.error(err.output);
+        throw err;
+      }
+      return {
+        statusCode: err.output.statusCode,
+        body: JSON.stringify(err.output.payload),
+        headers: err.output.headers as HttpResponse['headers'],
+      };
+    }
+  };
+}
+
 export function wrapHandler<T>(
   handler: Handler<T>,
   options: Partial<WrapOptions> = {}
 ) {
-  const handle = handleUserErrors(handler);
+  const handle = printIfServerError(handleUserErrors(handler));
   if (sentryDSN) {
     const { rethrow = true } = options;
     return SentryAWSLambda.wrapHandler(handle, {

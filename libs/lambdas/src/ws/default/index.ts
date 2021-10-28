@@ -1,3 +1,4 @@
+import Boom from '@hapi/boom';
 import { HttpResponse } from '@architect/functions';
 import { WSRequest } from '@decipad/backendtypes';
 import { wrapHandler } from '@decipad/services/monitor';
@@ -7,12 +8,8 @@ export const handler = wrapHandler(async function ws(
   event: WSRequest
 ): Promise<HttpResponse> {
   const connId = event.requestContext.connectionId;
-  console.log('connId:', connId);
   if (!event.body) {
-    return {
-      statusCode: 401,
-      body: 'need a body',
-    };
+    throw Boom.badRequest();
   }
 
   const message = Buffer.from(event.body, 'base64');

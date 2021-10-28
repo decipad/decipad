@@ -10,7 +10,6 @@ import * as awarenessProtocol from 'y-protocols/awareness';
 import * as mutex from 'lib0/mutex';
 import { Observable } from 'lib0/observable';
 import * as math from 'lib0/math';
-import * as url from 'lib0/url';
 
 interface Options {
   connect?: boolean;
@@ -146,11 +145,13 @@ const setupWS = (provider: WebsocketProvider) => {
     provider.synced = false;
 
     websocket.onmessage = (event) => {
-      console.log('WS: message', event.data);
+      console.log('WS: client: message', event.data);
       provider.wsLastMessageReceived = time.getUnixTime();
       const encoder = readMessage(provider, new Uint8Array(event.data), true);
       if (encoding.length(encoder) > 1) {
-        websocket.send(encoding.toUint8Array(encoder));
+        const message = encoding.toUint8Array(encoder);
+        console.log('WS: client: sending message', message);
+        websocket.send(message);
       }
     };
     websocket.onclose = () => {
@@ -191,7 +192,7 @@ const setupWS = (provider: WebsocketProvider) => {
       );
     };
     websocket.onopen = () => {
-      console.log('WS: connected');
+      console.log('WS: client: connected');
       provider.wsLastMessageReceived = time.getUnixTime();
       provider.wsconnecting = false;
       provider.wsconnected = true;
@@ -307,7 +308,7 @@ export class WebsocketProvider extends Observable<string> {
     this.mux = mutex.createMutex();
     this.shouldConnect = connect;
 
-    if (resyncInterval !== 0) {
+    if (resyncInterval > 0) {
       this._resyncInterval = setInterval(() => {
         if (this.ws && this.wsconnected) {
           // resend sync step 1

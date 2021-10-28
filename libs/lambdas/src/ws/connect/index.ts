@@ -18,7 +18,6 @@ export const handler = wrapHandler(async function ws(
   }
 
   const connId = event.requestContext.connectionId;
-  console.log(event);
   const docId = docIdFromPath(
     getDefined(
       getDefined(event.queryStringParameters).doc,
