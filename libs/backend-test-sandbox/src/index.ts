@@ -31,12 +31,10 @@ export function testWithSandbox(
   description: string,
   spec: (ctx: TestContext) => void
 ): void {
-  console.log('testWithSandbox');
   let shownEnv = false;
   let env: Env;
 
   const sandboxStartedPromise: Promise<void> = new Promise((resolve) => {
-    console.log('testWithSandbox 2');
     const workerId = process.env.JEST_WORKER_ID;
     if (typeof workerId === 'undefined') {
       throw new Error(
@@ -44,7 +42,6 @@ export function testWithSandbox(
       );
     }
     createSandboxEnv(Number(workerId)).then((sandboxEnv) => {
-      console.log('testWithSandbox 3');
       [env] = sandboxEnv;
       const [, config] = sandboxEnv;
 

@@ -8,7 +8,6 @@ type ErrorWithCode = Error & {
 export async function send(connId: string, message: Uint8Array): Promise<void> {
   const payload = Buffer.from(message).toString('base64');
   ws.send({ id: connId, payload });
-  console.log(`SENT to ${connId}: `, payload);
 }
 
 export async function trySend(

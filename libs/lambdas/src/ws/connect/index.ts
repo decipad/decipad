@@ -29,7 +29,5 @@ export const handler = wrapHandler(async function ws(
   }
 
   const resource = `/pads/${docId}`;
-  console.log('resource:', resource);
-
   return onConnect(connId, resource, authResult);
 });

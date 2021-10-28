@@ -3,14 +3,12 @@
 /* eslint-env jest */
 import path from 'path';
 import waitForExpect from 'wait-for-expect';
-import { Doc as YDoc, Text as YText } from 'yjs';
+import { Doc as YDoc, Text as YText, Map as YMap } from 'yjs';
 import { Workspace, Pad } from '@decipad/backendtypes';
 import { WebsocketProvider, WSStatus } from '../../y-websocket/src';
 import { testWithSandbox as test } from '../../backend-test-sandbox/src';
 
-interface TextNode {
-  text: YText;
-}
+type TextNode = YMap<YText>;
 
 process.env.DECI_ENV_CONFIG_FILE_PATH = path.join(
   __dirname,
@@ -29,7 +27,7 @@ test('connection', (ctx) => {
   let workspace: Workspace;
   let pad: Pad;
   let doc: YDoc;
-  let provider: WebsocketProvider;
+  let provider: WebsocketProvider | undefined;
 
   beforeAll(async () => {
     const authRes = await ctx.auth();
@@ -91,24 +89,25 @@ test('connection', (ctx) => {
   it('makes some changes', async () => {
     return new Promise((resolve) => {
       const children = doc.getArray<TextNode>('children');
-      const textNode = {
-        text: new YText('hey'),
-      };
+      const textNode = new YMap<YText>();
       children.push([textNode]);
+      textNode.set('text', new YText('hey'));
+      expect(textNode.get('text')?.toString()).toBe('hey');
       provider.once('synced', resolve);
     });
   });
 
   it('can disconnect', () => {
     return new Promise<void>((resolve) => {
-      provider.once('status', (status: WSStatus) => {
+      provider?.once('status', (status: WSStatus) => {
         expect(status).toMatchObject({
           status: 'disconnected',
         });
         resolve();
       });
 
-      provider.destroy();
+      provider?.destroy();
+      provider = undefined;
     });
   });
 
@@ -130,11 +129,13 @@ test('connection', (ctx) => {
 
   it('gets the previous state', async () => {
     await waitForExpect(() => {
-      const children = doc.getArray('children');
+      const children = doc.getArray<TextNode>('children');
       expect(children).toHaveLength(1);
-      const textNode = children.get(0) as YText;
+      const textNode = children.get(0);
       expect(textNode).toBeDefined();
-      expect(textNode.toString()).toBe('hey');
+      const text = textNode.get('text');
+      expect(text).toBeDefined();
+      expect(text?.toString()).toBe('hey');
     });
   });
 });

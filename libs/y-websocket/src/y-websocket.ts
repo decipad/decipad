@@ -1,4 +1,5 @@
 /* eslint-disable no-param-reassign */
+import { Buffer } from 'buffer';
 import { Doc as YDoc } from 'yjs';
 import * as bc from 'lib0/broadcastchannel';
 import * as time from 'lib0/time';
@@ -113,15 +114,12 @@ const permissionDeniedHandler = (provider: WebsocketProvider, reason: string) =>
 
 const readMessage = (
   provider: WebsocketProvider,
-  _buf: Uint8Array,
+  _buf: string | Uint8Array,
   emitSynced: boolean
 ): encoding.Encoder => {
-  console.log('WS: client: received RAW message:', _buf);
-  const buf = Buffer.from(
-    JSON.parse(Buffer.from(_buf).toString('utf8')),
-    'base64'
-  );
-  console.log('WS: client: received message:', buf);
+  const str: string =
+    typeof _buf !== 'string' ? Buffer.from(_buf).toString('utf8') : _buf;
+  const buf = Buffer.from(JSON.parse(str), 'base64');
   const decoder = decoding.createDecoder(buf);
   const encoder = encoding.createEncoder();
   const messageType = decoding.readVarUint(decoder);
@@ -152,7 +150,7 @@ const setupWS = (provider: WebsocketProvider) => {
 
     websocket.onmessage = (event) => {
       provider.wsLastMessageReceived = time.getUnixTime();
-      const encoder = readMessage(provider, new Uint8Array(event.data), true);
+      const encoder = readMessage(provider, event.data, true);
       if (encoding.length(encoder) > 1) {
         const message = encoding.toUint8Array(encoder);
         websocket.send(message);
@@ -184,15 +182,17 @@ const setupWS = (provider: WebsocketProvider) => {
       // log10(wsUnsuccessfulReconnects).
       // The idea is to increase reconnect timeout slowly and have no reconnect
       // timeout at the beginning (log(1) = 0)
-      setTimeout(
-        setupWS,
-        math.min(
-          math.log10(provider.wsUnsuccessfulReconnects + 1) *
-            reconnectTimeoutBase,
-          maxReconnectTimeout
-        ),
-        provider
-      );
+      if (provider.shouldConnect) {
+        setTimeout(
+          setupWS,
+          math.min(
+            math.log10(provider.wsUnsuccessfulReconnects + 1) *
+              reconnectTimeoutBase,
+            maxReconnectTimeout
+          ),
+          provider
+        );
+      }
     };
     websocket.onopen = () => {
       provider.wsLastMessageReceived = time.getUnixTime();
@@ -280,6 +280,7 @@ export class WebsocketProvider extends Observable<string> {
   messageHandlers: MessageHandler[];
   mux: mutex.mutex;
 
+  private _selfAwareness = false;
   private _synced = false;
   private _resyncInterval: 0 | ReturnType<typeof setInterval> = 0;
   private _checkInterval: ReturnType<typeof setInterval> | undefined;
@@ -288,7 +289,7 @@ export class WebsocketProvider extends Observable<string> {
     super();
     const {
       connect = true,
-      awareness = new awarenessProtocol.Awareness(doc),
+      awareness,
       WebSocketPolyfill = WebSocket,
       resyncInterval = -1,
       protocol,
@@ -305,7 +306,14 @@ export class WebsocketProvider extends Observable<string> {
     this.protocol = protocol;
     this.beforeConnect = beforeConnect;
     this._WS = WebSocketPolyfill;
-    this.awareness = awareness;
+
+    if (!awareness) {
+      this.awareness = new awarenessProtocol.Awareness(doc);
+      this._selfAwareness = true;
+    } else {
+      this.awareness = awareness;
+    }
+
     this.messageHandlers = messageHandlers.slice();
     this.mux = mutex.createMutex();
     this.shouldConnect = connect;
@@ -343,7 +351,7 @@ export class WebsocketProvider extends Observable<string> {
     } else if (typeof process !== 'undefined') {
       process.on('exit', () => this._beforeUnloadHandler);
     }
-    awareness.on('update', this._awarenessUpdateHandler);
+    this.awareness.on('update', this._awarenessUpdateHandler);
     this._checkInterval = setInterval(() => {
       if (
         this.wsconnected &&
@@ -427,6 +435,10 @@ export class WebsocketProvider extends Observable<string> {
       process.off('exit', () => this._beforeUnloadHandler);
     }
     this.awareness.off('update', this._awarenessUpdateHandler);
+    if (this._selfAwareness) {
+      this.awareness.destroy();
+    }
+
     this.doc.off('update', this._updateHandler);
     super.destroy();
   }
