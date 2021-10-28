@@ -1,6 +1,7 @@
 import { Column, fromJS, Value, Scalar } from '../interpreter/Value';
 import { objectToMap } from '../testUtils';
 import { getInstanceof } from '../utils';
+import { build as t } from '../type';
 import { DimensionalValue, Hypercube } from './hypercube';
 
 const jsCol = (items: (number | number[] | number[][])[]) =>
@@ -176,5 +177,42 @@ describe('operations', () => {
         )
         .getData()
     ).toEqual([2, 4, 6]);
+  });
+});
+
+describe('can be turned from, and into, Column values', () => {
+  const fromCol = Hypercube.fromColumn(
+    jsCol([
+      [1, 2, 3],
+      [4, 5, 6],
+    ]),
+    t.column(t.column(t.number(), 3, 'X'), 2, 'Y')
+  );
+  it('can be created from a column', () => {
+    expect(fromCol.getData()).toEqual([
+      [1, 2, 3],
+      [4, 5, 6],
+    ]);
+    expect(fromCol.uniqueDimensions).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "dimensionLength": 2,
+          "dimensionName": "Y",
+        },
+        Object {
+          "dimensionLength": 3,
+          "dimensionName": "X",
+        },
+      ]
+    `);
+  });
+
+  it('can be turned back into a column', () => {
+    expect(fromCol.asColumn()).toEqual(
+      jsCol([
+        [1, 2, 3],
+        [4, 5, 6],
+      ])
+    );
   });
 });

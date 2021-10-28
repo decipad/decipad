@@ -4,9 +4,7 @@ import { produce } from 'immer';
 import * as Value from '../interpreter/Value';
 import { Type } from '../type';
 import { getInstanceof } from '../utils';
-
-export const linearizeType = (type: Type): Type[] =>
-  type.cellType ? [type, ...linearizeType(type.cellType)] : [type];
+import { linearizeType } from './common';
 
 export const deLinearizeType = (types: Type[]): Type =>
   types.length === 1

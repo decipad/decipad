@@ -1,9 +1,12 @@
 import { getDefined } from '@decipad/utils';
 import uniqBy from 'lodash.uniqby';
-
 import { produce, enableMapSet } from 'immer';
+
 import { Value, Column } from '../interpreter/Value';
 import { OneResult } from '../interpreter/interpreter-types';
+import { Type } from '..';
+import { linearizeType } from './common';
+import { getInstanceof } from '../utils';
 
 enableMapSet();
 
@@ -62,10 +65,49 @@ export class Hypercube implements Value {
   }
 
   append(fn: OperationFunction, args: (DimensionalValue | Hypercube)[]) {
-    return new Hypercube(
-      this.initialValue,
-      this.operations.concat({ fn, args })
+    return new Hypercube(this, [{ fn, args }]);
+  }
+
+  static fromColumn(column: Column, type: Type) {
+    const linearTypes = linearizeType(type);
+
+    const dimensions = (function recurse(
+      value: Column,
+      index: number
+    ): Dimension[] {
+      const thisType = linearTypes[index];
+
+      const thisDim = {
+        dimensionLength: value.rowCount,
+        dimensionName: thisType.indexedBy,
+      };
+      if (thisType.cellType?.cellType) {
+        const firstCell = getInstanceof(value.values[0], Column);
+        return [thisDim, ...recurse(firstCell, index + 1)];
+      } else {
+        return [thisDim];
+      }
+    })(column, 0);
+
+    const hc = Object.create(
+      new Hypercube({ dimensions: [] } as unknown as Column, []),
+      {
+        dimensions: {
+          value: dimensions,
+        },
+      }
     );
+
+    hc.lowLevelGet = (...keys: number[]) => {
+      let cursor: Value = column;
+      while (keys.length) {
+        const key = getDefined(keys.shift());
+        cursor = getInstanceof(cursor, Column).values[key];
+      }
+      return cursor;
+    };
+
+    return hc;
   }
 
   lowLevelGet(...keys: number[]): Value {
@@ -77,7 +119,7 @@ export class Hypercube implements Value {
         const keysWeNeed = value.dimensions.length;
         const start = keyIndex;
         keyIndex += keysWeNeed;
-        return value.lowLevelGet(...keys.slice(start));
+        return value.lowLevelGet(...keys.slice(start, keyIndex));
       }
     };
 
@@ -89,6 +131,34 @@ export class Hypercube implements Value {
     }
 
     return result;
+  }
+
+  /**
+   * Turn into a column
+   */
+  asColumn() {
+    const dims = uniqBy(this.dimensions, 'dimensionName');
+
+    const recurse = (
+      dims: Dimension[],
+      coordinates: Map<string, number>
+    ): Value => {
+      if (dims.length > 0) {
+        const [firstDim, ...restDims] = dims;
+        return Column.fromValues(
+          Array.from({ length: firstDim.dimensionLength }, (_, i) => {
+            const furtherCoordinates = produce(coordinates, (cursor) => {
+              cursor.set(getDefined(firstDim.dimensionName), i);
+            });
+            return recurse(restDims, furtherCoordinates);
+          })
+        );
+      } else {
+        return this.get(coordinates);
+      }
+    };
+
+    return recurse(dims, new Map());
   }
 
   /**
@@ -114,6 +184,7 @@ export class Hypercube implements Value {
     return this.lowLevelGet(...linearArgs);
   }
 
+  /** Materialize a multi-dimensional hypercube wholesale. Needed to implement the Value interface */
   getData() {
     const dims = uniqBy(this.dimensions, 'dimensionName');
 

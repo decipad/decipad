@@ -33,3 +33,6 @@ export const compareDimensions = (a: Type, b: Type) => {
 
   return false;
 };
+
+export const linearizeType = (type: Type): Type[] =>
+  type.cellType ? [type, ...linearizeType(type.cellType)] : [type];

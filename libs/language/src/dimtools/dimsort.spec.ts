@@ -2,9 +2,9 @@ import { fromJS } from '../interpreter/Value';
 import * as Value from '../interpreter/Value';
 import { build as t, Type } from '../type';
 
+import { linearizeType } from './common';
 import {
   sortTypeDimensions,
-  linearizeType,
   deLinearizeType,
   sortValueDimensions,
   getIndices,
