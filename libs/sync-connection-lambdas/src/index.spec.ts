@@ -2,11 +2,15 @@
 /* eslint-disable jest/no-done-callback */
 /* eslint-env jest */
 import path from 'path';
-import { Doc as YDoc } from 'yjs';
+import waitForExpect from 'wait-for-expect';
+import { Doc as YDoc, Text as YText } from 'yjs';
 import { Workspace, Pad } from '@decipad/backendtypes';
 import { WebsocketProvider, WSStatus } from '../../y-websocket/src';
 import { testWithSandbox as test } from '../../backend-test-sandbox/src';
-import { timeout } from '../../utils/src';
+
+interface TextNode {
+  text: YText;
+}
 
 process.env.DECI_ENV_CONFIG_FILE_PATH = path.join(
   __dirname,
@@ -84,11 +88,18 @@ test('connection', (ctx) => {
     });
   });
 
-  it('can wait a bit', async () => {
-    await timeout(3000);
+  it('makes some changes', async () => {
+    return new Promise((resolve) => {
+      const children = doc.getArray<TextNode>('children');
+      const textNode = {
+        text: new YText('hey'),
+      };
+      children.push([textNode]);
+      provider.once('synced', resolve);
+    });
   });
 
-  it('can disconnect', async () => {
+  it('can disconnect', () => {
     return new Promise<void>((resolve) => {
       provider.once('status', (status: WSStatus) => {
         expect(status).toMatchObject({
@@ -98,6 +109,32 @@ test('connection', (ctx) => {
       });
 
       provider.destroy();
+    });
+  });
+
+  it('can connect back', async () => {
+    const user = await ctx.auth();
+    await new Promise<void>((resolve) => {
+      doc = new YDoc();
+      provider = new WebsocketProvider(ctx.websocketURL(pad.id), doc, {
+        protocol: user.token,
+      });
+      provider.once('status', (status: WSStatus) => {
+        expect(status).toMatchObject({
+          status: 'connected',
+        });
+        resolve();
+      });
+    });
+  });
+
+  it('gets the previous state', async () => {
+    await waitForExpect(() => {
+      const children = doc.getArray('children');
+      expect(children).toHaveLength(1);
+      const textNode = children.get(0) as YText;
+      expect(textNode).toBeDefined();
+      expect(textNode.toString()).toBe('hey');
     });
   });
 });

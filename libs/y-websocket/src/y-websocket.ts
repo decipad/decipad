@@ -113,9 +113,15 @@ const permissionDeniedHandler = (provider: WebsocketProvider, reason: string) =>
 
 const readMessage = (
   provider: WebsocketProvider,
-  buf: Uint8Array,
+  _buf: Uint8Array,
   emitSynced: boolean
 ): encoding.Encoder => {
+  console.log('WS: client: received RAW message:', _buf);
+  const buf = Buffer.from(
+    JSON.parse(Buffer.from(_buf).toString('utf8')),
+    'base64'
+  );
+  console.log('WS: client: received message:', buf);
   const decoder = decoding.createDecoder(buf);
   const encoder = encoding.createEncoder();
   const messageType = decoding.readVarUint(decoder);
@@ -145,17 +151,14 @@ const setupWS = (provider: WebsocketProvider) => {
     provider.synced = false;
 
     websocket.onmessage = (event) => {
-      console.log('WS: client: message', event.data);
       provider.wsLastMessageReceived = time.getUnixTime();
       const encoder = readMessage(provider, new Uint8Array(event.data), true);
       if (encoding.length(encoder) > 1) {
         const message = encoding.toUint8Array(encoder);
-        console.log('WS: client: sending message', message);
         websocket.send(message);
       }
     };
     websocket.onclose = () => {
-      console.log('WS: closed');
       provider.ws = null;
       provider.wsconnecting = false;
       if (provider.wsconnected) {
@@ -192,7 +195,6 @@ const setupWS = (provider: WebsocketProvider) => {
       );
     };
     websocket.onopen = () => {
-      console.log('WS: client: connected');
       provider.wsLastMessageReceived = time.getUnixTime();
       provider.wsconnecting = false;
       provider.wsconnected = true;
@@ -487,6 +489,11 @@ export class WebsocketProvider extends Observable<string> {
     this.disconnectBc();
     if (this.ws !== null) {
       this.ws.close();
+      this.emit('status', [
+        {
+          status: 'disconnected',
+        },
+      ]);
     }
   }
 

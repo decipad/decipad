@@ -88,8 +88,6 @@ export async function get(path: string): Promise<Uint8Array | null> {
     return gatherResponseBody(data.Body);
   } catch (_err) {
     const err = _err as ErrorWithStatusCode;
-    console.error('S3 error:', _err);
-    console.error('S3 getObject options were', options);
     const notFound =
       err.statusCode === 404 ||
       err.statusCode === 403 ||
@@ -97,6 +95,8 @@ export async function get(path: string): Promise<Uint8Array | null> {
     if (notFound) {
       return null;
     }
+    console.error('S3 error:', _err);
+    console.error('S3 getObject options were', options);
     throw err;
   }
 }
