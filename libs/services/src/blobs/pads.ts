@@ -14,6 +14,10 @@ interface ErrorWithStatusCode extends Error {
   code: string;
 }
 
+function encodeId(id: string, version: number | string): string {
+  return encodeURIComponent([id, version.toString()].join(':'));
+}
+
 export async function duplicate(
   oldId: ID,
   oldVersion: number,
@@ -53,9 +57,6 @@ export async function put(id: ID, content: Uint8Array): Promise<string> {
   const [client, Bucket] = clientAndBucket();
   const Body = Buffer.from(content);
 
-  if (!Buffer.isBuffer(Body)) {
-    throw new Error('BUFa is not a BUFa');
-  }
   const random = nanoid();
   const Key = encodeId(id, random);
   const options = {
@@ -74,6 +75,9 @@ export async function put(id: ID, content: Uint8Array): Promise<string> {
 }
 
 export async function get(path: string): Promise<Uint8Array | null> {
+  if (path.startsWith('/')) {
+    path = encodeURIComponent(path);
+  }
   const [client, Bucket] = clientAndBucket();
   const options = {
     Bucket,
@@ -110,10 +114,6 @@ export async function remove(id: ID, version: number): Promise<void> {
     console.log('deleteObject options were', options);
     throw err;
   }
-}
-
-function encodeId(id: string, version: number | string): string {
-  return encodeURIComponent([id, version.toString()].join(':'));
 }
 
 function clientAndBucket(): [S3, string] {
