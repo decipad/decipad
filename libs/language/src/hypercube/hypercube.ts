@@ -1,74 +1,85 @@
 import { getDefined } from '@decipad/utils';
-import { uniqBy } from 'lodash';
+import uniqBy from 'lodash.uniqby';
 
+import { produce, enableMapSet } from 'immer';
 import { Value, Column } from '../interpreter/Value';
 import { OneResult } from '../interpreter/interpreter-types';
-import { produce, enableMapSet } from 'immer';
 
 enableMapSet();
 
-export class DimensionalValue {
+interface Dimension {
   dimensionName: string | null;
+  dimensionLength: number;
+}
+
+export class DimensionalValue {
   column: Column;
-  get dimensionLength() {
-    return this.column.rowCount;
+  dimension: Dimension;
+
+  constructor(column: Column, dimension: Dimension) {
+    this.column = column;
+    this.dimension = dimension;
   }
 
-  constructor(column: Column, dimensionName: string | null) {
-    this.column = column;
-    this.dimensionName = dimensionName;
+  static fromColAndDim(column: Column, dimensionName: string | null) {
+    return new DimensionalValue(column, {
+      dimensionName,
+      dimensionLength: column.rowCount,
+    });
   }
 }
 
 type OperationFunction = (...furtherValue: Value[]) => Value;
 type Operation = {
   fn: OperationFunction;
-  args: DimensionalValue[];
+  args: (DimensionalValue | Hypercube)[];
 };
 
 export class Hypercube implements Value {
-  initialValue: DimensionalValue;
-  operations: Operation[];
+  readonly initialValue: DimensionalValue | Hypercube;
+  readonly operations: Operation[];
 
-  constructor(initialValue: DimensionalValue, operations: Operation[]) {
+  constructor(
+    initialValue: DimensionalValue | Hypercube,
+    operations: Operation[]
+  ) {
     this.initialValue = initialValue;
     this.operations = operations;
   }
 
-  get dimensionsObjects() {
+  get dimensions(): Dimension[] {
+    const dimObjectsOf = (x: DimensionalValue | Hypercube): Dimension[] =>
+      x instanceof Hypercube ? x.dimensions : [x.dimension];
+
     return [
-      this.initialValue,
-      ...this.operations.flatMap((d) => d.args.map((a) => a)),
+      ...dimObjectsOf(this.initialValue),
+      ...this.operations.flatMap((o) => o.args.flatMap(dimObjectsOf)),
     ];
   }
 
-  get dimensionsArray() {
-    return [
-      this.initialValue.dimensionName,
-      ...this.operations.flatMap((d) => d.args.map((a) => a.dimensionName)),
-    ];
+  get uniqueDimensions() {
+    return uniqBy(this.dimensions, 'dimensionName');
   }
 
-  get dimensions() {
-    return new Set(this.dimensionsArray);
-  }
-
-  append(fn: OperationFunction, args: DimensionalValue[]) {
+  append(fn: OperationFunction, args: (DimensionalValue | Hypercube)[]) {
     return new Hypercube(
       this.initialValue,
       this.operations.concat({ fn, args })
     );
   }
 
-  appendMultiD(fn: OperationFunction, args: DimensionalValue[]) {
-    const newOps = [...this.operations, { fn, args }];
-    return new Hypercube(this.initialValue, newOps);
-  }
-
-  _get(...keys: number[]) {
+  lowLevelGet(...keys: number[]): Value {
     let keyIndex = 0;
-    const getNextKey = (value: DimensionalValue) =>
-      value.column.values[getDefined(keys[keyIndex++])];
+    const getNextKey = (value: DimensionalValue | Hypercube): Value => {
+      if (value instanceof DimensionalValue) {
+        return value.column.values[getDefined(keys[keyIndex++])];
+      } else {
+        const keysWeNeed = value.dimensions.length;
+        const start = keyIndex;
+        keyIndex += keysWeNeed;
+        return value.lowLevelGet(...keys.slice(start));
+      }
+    };
 
     let result = getNextKey(this.initialValue);
 
@@ -80,33 +91,35 @@ export class Hypercube implements Value {
     return result;
   }
 
-  get(dimensionsToIndices: Map<string, number>) {
-    if (dimensionsToIndices.size != this.dimensions.size) {
+  /**
+   * Resolves a scalar value given some coordinates
+   */
+  get(coordinates: Map<string, number>) {
+    if (coordinates.size !== this.uniqueDimensions.length) {
       throw new Error(
-        'not enough keys: given ' +
-          [...dimensionsToIndices.keys()] +
-          ' and wanted ' +
-          [...this.dimensions.keys()]
+        `panic: not enough keys: given ${[
+          ...coordinates.keys(),
+        ]} and wanted ${this.uniqueDimensions.map((d) => d.dimensionName)}`
       );
     }
 
-    const linearArgs = this.dimensionsArray.map((dimVal) =>
+    const linearArgs = this.dimensions.map((dimVal) =>
       getDefined(
-        dimensionsToIndices.get(
-          getDefined(dimVal, 'not supported: null indices')
+        coordinates.get(
+          getDefined(dimVal.dimensionName, 'not supported: null indices')
         )
       )
     );
 
-    return this._get(...linearArgs);
+    return this.lowLevelGet(...linearArgs);
   }
 
   getData() {
-    const dims = uniqBy(this.dimensionsObjects, 'dimensionName');
+    const dims = uniqBy(this.dimensions, 'dimensionName');
 
     const recurse = (
-      dims: DimensionalValue[],
-      cursor: Map<string, number>
+      dims: Dimension[],
+      coordinates: Map<string, number>
     ): OneResult => {
       if (dims.length > 0) {
         const [firstDim, ...restDims] = dims;
@@ -115,13 +128,19 @@ export class Hypercube implements Value {
           (_, i) =>
             recurse(
               restDims,
-              produce(cursor, (c) => {
-                c.set(firstDim.dimensionName!, i);
+              produce(coordinates, (cursor) => {
+                cursor.set(
+                  getDefined(
+                    firstDim.dimensionName,
+                    'null dimension names not supported for now'
+                  ),
+                  i
+                );
               })
             ) as number[]
         );
       } else {
-        return this.get(cursor).getData();
+        return this.get(coordinates).getData();
       }
     };
 
