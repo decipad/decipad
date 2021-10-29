@@ -1,9 +1,9 @@
 import { builtins } from './builtins';
 import { automapValues } from '../dimtools';
 
-import { Value, AnyValue, fromJS } from '../interpreter/Value';
+import { Value, AnyValue, fromJS } from '../value';
 import { getDefined } from '../utils';
-import type { Type } from '..';
+import type { Type } from '../type';
 
 export function callBuiltin(
   funcName: string,

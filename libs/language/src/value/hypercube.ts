@@ -2,11 +2,11 @@ import { getDefined } from '@decipad/utils';
 import uniqBy from 'lodash.uniqby';
 import { produce, enableMapSet } from 'immer';
 
-import { Value, Column } from '../interpreter/Value';
+import { Type } from '../type';
+import { Value, Column } from '.';
 import { OneResult } from '../interpreter/interpreter-types';
-import { Type } from '..';
-import { linearizeType } from './common';
 import { getInstanceof } from '../utils';
+import { linearizeType } from '../dimtools/common';
 
 enableMapSet();
 
@@ -90,7 +90,7 @@ export class Hypercube implements Value {
     })(column, 0);
 
     const hc = Object.create(
-      new Hypercube({ dimensions: [] } as unknown as Column, []),
+      new Hypercube({ dimensions: [] } as unknown as Hypercube, []),
       {
         dimensions: {
           value: dimensions,

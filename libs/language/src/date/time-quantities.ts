@@ -8,7 +8,7 @@ import {
   timeUnitToIndex,
   timeIndexToUnit,
 } from '.';
-import { TimeQuantity } from '../interpreter/Value';
+import { TimeQuantity } from '../value';
 import { getDefined } from '../utils';
 
 export const convertToMs: Partial<Record<Time.Unit, number>> = {

@@ -1,6 +1,6 @@
 /* istanbul ignore file: just config and re-export */
 import { Interpreter } from './interpreter';
-import { SimpleValue } from './interpreter/Value';
+import { Value } from './value';
 import { Type, build as t, serializeType, SerializedType } from './type';
 import { builtins } from './builtins';
 
@@ -14,7 +14,7 @@ export {
 export type { Context } from './infer';
 export { Interpreter } from './interpreter';
 export * from './run';
-export { Scalar, Date, Range, TimeQuantity, Column } from './interpreter/Value';
+export { Scalar, Date, Range, TimeQuantity, Column } from './value';
 
 export { prettyPrintAST } from './parser/utils';
 export type { SerializedType } from './type';
@@ -35,11 +35,9 @@ export interface Result {
 
 export interface InjectableExternalData {
   type: Type;
-  value: SimpleValue;
+  value: Value;
 }
 export type ExternalDataMap = Map<string, InjectableExternalData>;
-
-export type { SimpleValue };
 
 export interface AutocompleteName {
   kind: 'function' | 'variable';

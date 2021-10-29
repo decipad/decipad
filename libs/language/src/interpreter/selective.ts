@@ -4,7 +4,7 @@ import { AST } from '..';
 import { getDefined, getIdentifierString } from '../utils';
 import { evaluate } from './evaluate';
 import { Realm } from './Realm';
-import { Scalar, Value } from './Value';
+import { Scalar, Value } from '../value';
 
 // (object identity equality) of the returned statements.
 const desiredTargetsToStatements = (

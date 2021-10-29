@@ -1,6 +1,6 @@
 import { allMatch, getDefined, getInstanceof } from '../utils';
 import { Type, build as t } from '../type';
-import * as Value from '../interpreter/Value';
+import * as Value from '../value';
 import { getReductionPlan } from './getReductionPlan';
 import {
   arrayOfOnes,

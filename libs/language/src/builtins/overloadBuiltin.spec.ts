@@ -1,4 +1,4 @@
-import { Column, Date, fromJS, TimeQuantity } from '../interpreter/Value';
+import { Column, Date, fromJS, TimeQuantity } from '../value';
 import { InferError, build as t } from '../type';
 import { getDefined } from '../utils';
 import {

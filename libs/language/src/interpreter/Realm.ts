@@ -1,4 +1,4 @@
-import { Value } from './Value';
+import { Value } from '../value';
 
 import { AST, ExternalDataMap, Context } from '..';
 import { Stack } from '../stack';

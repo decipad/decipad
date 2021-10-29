@@ -9,7 +9,7 @@ import {
   runAST,
 } from './testUtils';
 import { parseUTCDate } from './date';
-import { Column, Scalar } from './interpreter/Value';
+import { Column, Scalar } from './value';
 import { block, n } from './utils';
 
 describe('basic code', () => {

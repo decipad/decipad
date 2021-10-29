@@ -1,7 +1,8 @@
-import { Column, fromJS, Value, Scalar } from '../interpreter/Value';
 import { objectToMap } from '../testUtils';
 import { getInstanceof } from '../utils';
 import { build as t } from '../type';
+
+import { Column, fromJS, Value, Scalar } from '.';
 import { DimensionalValue, Hypercube } from './hypercube';
 
 const jsCol = (items: (number | number[] | number[][])[]) =>

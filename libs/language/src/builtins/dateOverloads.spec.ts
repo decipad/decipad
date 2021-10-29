@@ -1,5 +1,5 @@
-import { buildType as t } from '..';
-import { TimeQuantity, Date as IDate } from '../interpreter/Value';
+import { build as t } from '../type';
+import { TimeQuantity, Date as IDate } from '../value';
 import { parseUTCDate } from '../date';
 import { getDefined } from '../utils';
 import { overloadBuiltin } from './overloadBuiltin';

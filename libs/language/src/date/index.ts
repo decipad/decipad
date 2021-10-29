@@ -1,7 +1,7 @@
 import differenceInMilliseconds from 'date-fns/differenceInMilliseconds';
 import { AST } from '..';
 import { n, pairwise, getDefined } from '../utils';
-import { Date as LanguageDate, TimeQuantity } from '../interpreter/Value';
+import { Date as LanguageDate, TimeQuantity } from '../value';
 import * as Time from './time-types';
 
 export * from './time-quantities';

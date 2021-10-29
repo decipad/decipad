@@ -1,12 +1,6 @@
 import { BuiltinSpec } from './interfaces';
 import { InferError, Type, build as t } from '../type';
-import {
-  AnyValue,
-  Date,
-  Scalar,
-  TimeQuantity,
-  Range,
-} from '../interpreter/Value';
+import { AnyValue, Date, Scalar, TimeQuantity, Range } from '../value';
 import { getDefined } from '../utils';
 
 export type OverloadTypeName =

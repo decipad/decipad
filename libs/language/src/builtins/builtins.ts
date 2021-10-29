@@ -11,7 +11,7 @@ import {
   Date,
   Column,
   TimeQuantity,
-} from '../interpreter/Value';
+} from '../value';
 
 import { overloadBuiltin } from './overloadBuiltin';
 import { BuiltinSpec } from './interfaces';

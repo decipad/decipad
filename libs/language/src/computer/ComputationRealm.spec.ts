@@ -1,7 +1,7 @@
 // TODO fix types
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { buildType, Column } from '..';
-import { fromJS } from '../interpreter/Value';
+import { fromJS } from '../value';
 import { ComputationRealm } from './ComputationRealm';
 import { program } from './testutils';
 

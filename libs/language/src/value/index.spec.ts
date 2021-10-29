@@ -1,5 +1,5 @@
 import { parseUTCDate } from '../date';
-import { Scalar, Column, Range, Date, TimeQuantity, fromJS } from './Value';
+import { Scalar, Column, Range, Date, TimeQuantity, fromJS } from '.';
 
 it('can get from JS for testing', () => {
   expect(fromJS(1)).toEqual(Scalar.fromValue(1));

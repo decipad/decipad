@@ -1,4 +1,4 @@
-import * as Values from '../interpreter/Value';
+import * as Values from '../value';
 import { Type, build as t } from '../type';
 import { automapTypes, automapValues } from '.';
 
@@ -199,10 +199,10 @@ describe('automapValues', () => {
   });
 
   describe('automapping', () => {
-    const sumOne = ([val]: Values.SimpleValue[]) =>
+    const sumOne = ([val]: Values.Value[]) =>
       Values.fromJS((val.getData() as number[]).reduce((a, b) => a + b));
 
-    const combine = (values: Values.SimpleValue[]) =>
+    const combine = (values: Values.Value[]) =>
       Values.fromJS(
         values
           .map((v) => v.getData())
@@ -246,7 +246,7 @@ describe('automapValues', () => {
       const result = automapValues(
         [t.column(t.number(), 2), t.column(t.number(), 3)],
         args,
-        ([a1, a2]: Values.SimpleValue[]) => {
+        ([a1, a2]: Values.Value[]) => {
           const v1 = a1.getData() as number;
           const v2 = a2.getData() as number[];
 

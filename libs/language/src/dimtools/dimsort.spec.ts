@@ -1,5 +1,5 @@
-import { fromJS } from '../interpreter/Value';
-import * as Value from '../interpreter/Value';
+import { fromJS } from '../value';
+import * as Value from '../value';
 import { build as t, Type } from '../type';
 
 import { linearizeType } from './common';

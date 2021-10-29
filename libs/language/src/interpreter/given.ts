@@ -1,7 +1,7 @@
 import { AST } from '..';
 import { getDefined, getIdentifierString } from '../utils';
 
-import { Column, Value } from './Value';
+import { Column, Value } from '../value';
 import { evaluate } from './evaluate';
 import { Realm } from './Realm';
 

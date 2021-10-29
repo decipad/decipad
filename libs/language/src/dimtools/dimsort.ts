@@ -1,7 +1,7 @@
 import { getDefined } from '@decipad/utils';
 import { produce } from 'immer';
 
-import * as Value from '../interpreter/Value';
+import * as Value from '../value';
 import { Type } from '../type';
 import { getInstanceof } from '../utils';
 import { linearizeType } from './common';

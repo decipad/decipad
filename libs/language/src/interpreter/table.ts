@@ -3,7 +3,7 @@ import { walk, getIdentifierString, isExpression, pairwise } from '../utils';
 import { evaluate } from './evaluate';
 import { mapWithPrevious } from './previous';
 import { Realm } from './Realm';
-import { Column, Value } from './Value';
+import { Column, Value } from '../value';
 
 const isRecursiveReference = (expr: AST.Expression) =>
   expr.type === 'function-call' &&
