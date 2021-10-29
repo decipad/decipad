@@ -5,8 +5,7 @@ export const Minus = (): ReturnType<React.FC> => (
     <title>Minus</title>
     <path
       d="M4 8H12"
-      fill={cssVar('weakTextColor')}
-      stroke={cssVar('strongTextColor')}
+      stroke={cssVar('normalIconColor')}
       strokeWidth="1.4"
       strokeLinecap="round"
       strokeLinejoin="round"

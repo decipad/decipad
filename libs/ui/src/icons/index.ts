@@ -1,11 +1,10 @@
 export { Actions } from './Actions/Actions';
 export { Bold } from './Bold/Bold';
 export { Caret } from './Caret/Caret';
-export { CaretDown } from './CaretDown/CaretDown';
-export { CaretRight } from './CaretRight/CaretRight';
+export { Chevron } from './Chevron/Chevron';
 export { Code } from './Code/Code';
 export { Create } from './Create/Create';
-export { DataType } from './DataType/DataType';
+export { Shapes } from './Shapes/Shapes';
 export { Delete } from './Delete/Delete';
 export { File } from './File/File';
 export { Folder } from './Folder/Folder';
