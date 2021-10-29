@@ -33,6 +33,7 @@ export async function saveSharedDoc(
     const { path: previousPath } = docsync;
     if (previousPath) {
       pathsToRemove.push(previousPath);
+      console.log('pushed previous path to remove', previousPath);
       const previousDoc = await pads.get(previousPath);
       if (previousDoc != null) {
         applyUpdate(doc, previousDoc);
@@ -46,6 +47,7 @@ export async function saveSharedDoc(
   });
 
   if (pathsToRemove.length > 0) {
+    console.log('remove-old-docs', pathsToRemove);
     await queues.publish({
       name: 'remove-old-docs',
       payload: pathsToRemove,

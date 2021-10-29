@@ -130,12 +130,13 @@ export function withDocSync(
   if (ws) {
     const wsAddress = `${
       process.env.NEXT_PUBLIC_DECI_WS_URL || 'ws://localhost:3333/ws'
-    }?doc=`;
+    }?doc=${docId}`;
 
     wsp = new WebsocketProvider(wsAddress, doc, {
       WebSocketPolyfill,
       connect,
       beforeConnect,
+      connectBc: false, // do not connect to BC because <buggy>
     });
     awareness = wsp.awareness;
   } else {

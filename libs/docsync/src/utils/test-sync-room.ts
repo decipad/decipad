@@ -60,7 +60,6 @@ export function testSyncRoom(room: string) {
     roomId: string,
     message: Uint8Array
   ): Promise<void> {
-    console.log('BROADCAST');
     await timeout(randomTimeout());
     strictEqual(room, roomId);
     for (const [conn, socket] of connections) {
@@ -90,7 +89,13 @@ export function testSyncRoom(room: string) {
 
     socket.onmessage = async (event: MessageEvent) => {
       const doc = await getRoomDocument();
-      onMessage(conn, doc, event.data, send);
+      const data = Buffer.from(
+        JSON.parse(Buffer.from(event.data).toString('utf-8')),
+        'base64'
+      );
+      console.log('SERVER: got', data);
+      onMessage(conn, doc, data, send);
+      await doc.flush();
       await saveDocument(room, doc);
     };
 

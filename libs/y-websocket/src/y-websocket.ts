@@ -14,6 +14,7 @@ import * as math from 'lib0/math';
 
 interface Options {
   connect?: boolean;
+  connectBc?: boolean;
   awareness?: awarenessProtocol.Awareness;
   params?: Record<string, string>;
   WebSocketPolyfill?: typeof WebSocket;
@@ -159,6 +160,7 @@ const readMessage = (
 
 const setupWS = (provider: WebsocketProvider) => {
   if (provider.shouldConnect && !provider.ws) {
+    console.log('connecting to %j', provider.url);
     const websocket = new provider._WS(provider.url, provider.protocol);
     websocket.binaryType = 'arraybuffer';
     provider.ws = websocket;
@@ -171,11 +173,11 @@ const setupWS = (provider: WebsocketProvider) => {
       const encoder = readMessage(provider, event.data, true);
       if (encoding.length(encoder) > 1) {
         const message = encoding.toUint8Array(encoder);
-        websocket.send(message);
+        websocket.send(encodeMessage(message));
       }
     };
     websocket.onclose = () => {
-      provider.ws = null;
+      provider.ws = undefined;
       provider.wsconnecting = false;
       if (provider.wsconnected) {
         provider.wsconnected = false;
@@ -194,6 +196,7 @@ const setupWS = (provider: WebsocketProvider) => {
           },
         ]);
       } else {
+        console.log('WS: client: failed to connect to %j', provider.url);
         provider.wsUnsuccessfulReconnects += 1;
       }
       // Start with no reconnect timeout and increase timeout by
@@ -214,6 +217,7 @@ const setupWS = (provider: WebsocketProvider) => {
     };
     websocket.onopen = () => {
       provider.wsLastMessageReceived = time.getUnixTime();
+      console.log('WS: client: connected');
       provider.wsconnecting = false;
       provider.wsconnected = true;
       provider.wsUnsuccessfulReconnects = 0;
@@ -226,7 +230,7 @@ const setupWS = (provider: WebsocketProvider) => {
       const encoder = encoding.createEncoder();
       encoding.writeVarUint(encoder, messageSync);
       syncProtocol.writeSyncStep1(encoder, provider.doc);
-      websocket.send(encoding.toUint8Array(encoder));
+      websocket.send(encodeMessage(encoding.toUint8Array(encoder)));
       // broadcast local awareness state
       if (provider.awareness.getLocalState() !== null) {
         const encoderAwarenessState = encoding.createEncoder();
@@ -237,7 +241,9 @@ const setupWS = (provider: WebsocketProvider) => {
             provider.doc.clientID,
           ])
         );
-        websocket.send(encoding.toUint8Array(encoderAwarenessState));
+        websocket.send(
+          encodeMessage(encoding.toUint8Array(encoderAwarenessState))
+        );
       }
     };
 
@@ -252,7 +258,11 @@ const setupWS = (provider: WebsocketProvider) => {
 const broadcastMessage = (provider: WebsocketProvider, buf: Uint8Array) => {
   if (provider.wsconnected) {
     try {
-      provider.ws?.send(buf);
+      if (!provider.ws) {
+        console.error('no ws');
+      }
+      console.log('WS: client broadcast', buf);
+      provider.ws?.send(encodeMessage(buf));
     } catch (err) {
       if (
         (err as Error).message !==
@@ -269,23 +279,13 @@ const broadcastMessage = (provider: WebsocketProvider, buf: Uint8Array) => {
   }
 };
 
-/**
- * Websocket Provider for Yjs. Creates a websocket connection to sync the shared document.
- * The document name is attached to the provided url. I.e. the following example
- * creates a websocket connection to http://localhost:1234/my-document-name
- *
- * @example
- *   import * as Y from 'yjs'
- *   import { WebsocketProvider } from 'y-websocket'
- *   const doc = new Y.Doc()
- *   const provider = new WebsocketProvider('http://localhost:1234', 'my-document-name', doc)
- */
 export class WebsocketProvider extends Observable<string> {
   doc: YDoc;
   protocol: string | undefined;
   beforeConnect: Options['beforeConnect'];
   _WS: typeof WebSocket;
   awareness: awarenessProtocol.Awareness;
+  willConnectBc: boolean;
   bcChannel: string;
   url: string;
   shouldConnect: boolean;
@@ -307,6 +307,7 @@ export class WebsocketProvider extends Observable<string> {
     super();
     const {
       connect = true,
+      connectBc = true,
       awareness,
       WebSocketPolyfill = WebSocket,
       resyncInterval = -1,
@@ -335,6 +336,7 @@ export class WebsocketProvider extends Observable<string> {
     this.messageHandlers = messageHandlers.slice();
     this.mux = mutex.createMutex();
     this.shouldConnect = connect;
+    this.willConnectBc = connectBc;
 
     if (resyncInterval > 0) {
       this._resyncInterval = setInterval(() => {
@@ -344,7 +346,7 @@ export class WebsocketProvider extends Observable<string> {
           encoding.writeVarUint(encoder, messageSync);
           syncProtocol.writeSyncStep1(encoder, doc);
           try {
-            this.ws.send(encoding.toUint8Array(encoder));
+            this.ws.send(encodeMessage(encoding.toUint8Array(encoder)));
           } catch (err) {
             if (
               (err as Error).message !==
@@ -391,7 +393,10 @@ export class WebsocketProvider extends Observable<string> {
     this.mux(() => {
       const encoder = readMessage(this, new Uint8Array(data), false);
       if (encoding.length(encoder) > 1) {
-        bc.publish(this.bcChannel, encoding.toUint8Array(encoder));
+        bc.publish(
+          this.bcChannel,
+          encodeMessage(encoding.toUint8Array(encoder))
+        );
       }
     });
   }
@@ -546,7 +551,9 @@ export class WebsocketProvider extends Observable<string> {
         await this.beforeConnect(this);
       }
       setupWS(this);
-      this.connectBc();
+      if (this.willConnectBc) {
+        this.connectBc();
+      }
     }
   }
 }

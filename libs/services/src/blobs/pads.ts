@@ -116,11 +116,11 @@ export async function remove(id: ID, version: number): Promise<void> {
   }
 }
 
-export async function removeEncodedKey(key: string): Promise<void> {
+export async function removeVersionedKey(key: string): Promise<void> {
   const [client, Bucket] = clientAndBucket();
   const options = {
     Bucket,
-    Key: key,
+    Key: encodeURIComponent(key),
   };
   await client.deleteObject(options).promise();
 }

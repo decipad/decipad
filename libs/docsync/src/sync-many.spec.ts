@@ -23,7 +23,8 @@ describe('sync many', () => {
   const room = testSyncRoom(docId);
 
   beforeAll(() => {
-    const wsUrl = `ws://localhost:3333/ws?doc=/${docId}`;
+    const wsUrl = `ws://localhost:3333/ws`;
+    console.log('SERVE URL is', wsUrl);
     websocketServer = new WebSocketServer(wsUrl, {
       selectProtocol: (protocols) => {
         expect(protocols).toHaveLength(1);
@@ -72,14 +73,16 @@ describe('sync many', () => {
 
   it('makes random changes to the editors and pad contents converge', async () => {
     expect(editors.length).toBeGreaterThan(0);
-    jest.useFakeTimers();
+    // jest.useFakeTimers();
 
-    await tickUntil(
-      () => randomChangesToEditors(editors, randomChangeCountPerReplica),
-      FAKE_TIME_TICK_MS
-    );
+    // await tickUntil(
+    // () =>
+    await randomChangesToEditors(editors, randomChangeCountPerReplica);
+    console.log('done changing');
+    //   FAKE_TIME_TICK_MS
+    // );
 
-    jest.useRealTimers();
+    // jest.useRealTimers();
 
     await waitForExpect(async () => {
       const expectedContents = clone(editors[0].children);
