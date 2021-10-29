@@ -1,3 +1,4 @@
+import { queues } from '@architect/functions';
 import { nanoid } from 'nanoid';
 import { applyUpdate, encodeStateAsUpdate } from 'yjs';
 import { BroadcastFunction, WSSharedDoc } from '@decipad/sync-protocol';
@@ -26,12 +27,29 @@ export async function saveSharedDoc(
   doc: WSSharedDoc
 ): Promise<void> {
   const data = await tables();
+  const pathsToRemove: string[] = [];
 
-  await data.docsync.withLock(id, async (ds = { id, _version: 0 }) => {
+  await data.docsync.withLock(id, async (docsync = { id, _version: 0 }) => {
+    const { path: previousPath } = docsync;
+    if (previousPath) {
+      pathsToRemove.push(previousPath);
+      const previousDoc = await pads.get(previousPath);
+      if (previousDoc != null) {
+        applyUpdate(doc, previousDoc);
+      }
+    }
     const v = nanoid();
     const path = `${id}/${v}`;
     await pads.put(path, encodeStateAsUpdate(doc));
-    ds.path = path;
-    return ds;
+    docsync.path = path;
+    return docsync;
   });
+
+  if (pathsToRemove.length > 0) {
+    await queues.publish({
+      name: 'remove-old-docs',
+      payload: pathsToRemove,
+      delaySeconds: 60,
+    });
+  }
 }

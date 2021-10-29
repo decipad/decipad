@@ -93,7 +93,7 @@ test('connection', (ctx) => {
       children.push([textNode]);
       textNode.set('text', new YText('hey'));
       expect(textNode.get('text')?.toString()).toBe('hey');
-      provider.once('synced', resolve);
+      provider?.once('synced', resolve);
     });
   });
 

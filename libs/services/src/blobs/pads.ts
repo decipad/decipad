@@ -116,6 +116,15 @@ export async function remove(id: ID, version: number): Promise<void> {
   }
 }
 
+export async function removeEncodedKey(key: string): Promise<void> {
+  const [client, Bucket] = clientAndBucket();
+  const options = {
+    Bucket,
+    Key: key,
+  };
+  await client.deleteObject(options).promise();
+}
+
 function clientAndBucket(): [S3, string] {
   const { buckets, ...config } = s3Config();
   const options = {

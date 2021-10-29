@@ -309,6 +309,7 @@ usertaggedresources-changes
 fileattachments-changes
 docsync-changes
 sync-after-connect
+remove-old-docs
 
 @plugins
 s3
