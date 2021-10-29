@@ -11,186 +11,163 @@ import { linearizeType } from '../dimtools/common';
 enableMapSet();
 
 interface Dimension {
-  dimensionName: string | null;
+  dimensionId: string | number;
   dimensionLength: number;
 }
 
-export class DimensionalValue {
-  column: Column;
-  dimension: Dimension;
+interface HypercubeLike {
+  lowLevelGet: (...indices: number[]) => Value;
+  dimensions: Dimension[];
+}
 
-  constructor(column: Column, dimension: Dimension) {
-    this.column = column;
-    this.dimension = dimension;
+export const uniqDimensions = (dimensions: Dimension[]) =>
+  uniqBy(dimensions, 'dimensionId');
+
+export class DimensionalValue implements HypercubeLike {
+  value: Value;
+  dimensions: Dimension[];
+
+  constructor(column: Value, ...dimensions: Dimension[]) {
+    this.value = column;
+    this.dimensions = dimensions;
   }
 
-  static fromColAndDim(column: Column, dimensionName: string | null) {
+  static fromColAndDim(column: Column, dimensionId: string | number) {
     return new DimensionalValue(column, {
-      dimensionName,
+      dimensionId,
       dimensionLength: column.rowCount,
     });
   }
+
+  static fromValue(value: Value, type: Type) {
+    const linearTypes = linearizeType(type);
+
+    const dimensions = type.cellType
+      ? (function recurse(value: Column, index: number): Dimension[] {
+          const thisType = linearTypes[index];
+
+          const thisDim = {
+            dimensionLength: value.rowCount,
+            dimensionId: thisType.indexedBy ?? index,
+          };
+          if (thisType.cellType?.cellType) {
+            const firstCell = getInstanceof(value.values[0], Column);
+            return [thisDim, ...recurse(firstCell, index + 1)];
+          } else {
+            return [thisDim];
+          }
+        })(value as Column, 0)
+      : [];
+
+    return new DimensionalValue(value, ...dimensions);
+  }
+
+  lowLevelGet(...keys: number[]) {
+    if (keys.length !== this.dimensions.length) {
+      throw new Error(
+        `panic: needed ${this.dimensions.length} keys, got ${keys.length} keys`
+      );
+    }
+    let cursor: Value = this.value;
+    while (keys.length) {
+      const key = getDefined(keys.shift());
+      cursor = getInstanceof(cursor, Column).values[key];
+    }
+    return cursor;
+  }
+
+  materialize() {
+    return this.value.getData();
+  }
+}
+
+function getAt(hc: HypercubeLike, coordinates: Map<string | number, number>) {
+  const uniqueDimensions = uniqDimensions(hc.dimensions);
+  if (coordinates.size !== uniqueDimensions.length) {
+    throw new Error(
+      `panic: not enough keys: given ${[
+        ...coordinates.keys(),
+      ]} and wanted ${uniqueDimensions.map((d) => d.dimensionId)}`
+    );
+  }
+
+  const linearArgs = hc.dimensions.map((dimVal) =>
+    getDefined(coordinates.get(dimVal.dimensionId))
+  );
+
+  return hc.lowLevelGet(...linearArgs);
 }
 
 type OperationFunction = (...furtherValue: Value[]) => Value;
 type Operation = {
   fn: OperationFunction;
-  args: (DimensionalValue | Hypercube)[];
+  args: HypercubeLike[];
 };
 
-export class Hypercube implements Value {
-  readonly initialValue: DimensionalValue | Hypercube;
+export class Hypercube implements HypercubeLike {
+  readonly initialValue: HypercubeLike | null;
   readonly operations: Operation[];
 
-  constructor(
-    initialValue: DimensionalValue | Hypercube,
-    operations: Operation[]
-  ) {
+  constructor(initialValue: HypercubeLike | null, operations: Operation[]) {
     this.initialValue = initialValue;
     this.operations = operations;
   }
 
   get dimensions(): Dimension[] {
-    const dimObjectsOf = (x: DimensionalValue | Hypercube): Dimension[] =>
-      x instanceof Hypercube ? x.dimensions : [x.dimension];
+    const dimsOf = (x: HypercubeLike | null) => x?.dimensions ?? [];
 
     return [
-      ...dimObjectsOf(this.initialValue),
-      ...this.operations.flatMap((o) => o.args.flatMap(dimObjectsOf)),
+      ...dimsOf(this.initialValue),
+      ...this.operations.flatMap((o) => o.args.flatMap(dimsOf)),
     ];
   }
 
-  get uniqueDimensions() {
-    return uniqBy(this.dimensions, 'dimensionName');
-  }
-
-  append(fn: OperationFunction, args: (DimensionalValue | Hypercube)[]) {
+  append(fn: OperationFunction, args: HypercubeLike[]) {
     return new Hypercube(this, [{ fn, args }]);
   }
 
-  static fromColumn(column: Column, type: Type) {
-    const linearTypes = linearizeType(type);
-
-    const dimensions = (function recurse(
-      value: Column,
-      index: number
-    ): Dimension[] {
-      const thisType = linearTypes[index];
-
-      const thisDim = {
-        dimensionLength: value.rowCount,
-        dimensionName: thisType.indexedBy,
-      };
-      if (thisType.cellType?.cellType) {
-        const firstCell = getInstanceof(value.values[0], Column);
-        return [thisDim, ...recurse(firstCell, index + 1)];
-      } else {
-        return [thisDim];
-      }
-    })(column, 0);
-
-    const hc = Object.create(
-      new Hypercube({ dimensions: [] } as unknown as Hypercube, []),
+  static fromFunctionCall(fn: OperationFunction, args: HypercubeLike[]) {
+    return new Hypercube(null, [
       {
-        dimensions: {
-          value: dimensions,
-        },
-      }
-    );
-
-    hc.lowLevelGet = (...keys: number[]) => {
-      let cursor: Value = column;
-      while (keys.length) {
-        const key = getDefined(keys.shift());
-        cursor = getInstanceof(cursor, Column).values[key];
-      }
-      return cursor;
-    };
-
-    return hc;
+        fn,
+        args,
+      },
+    ]);
   }
 
   lowLevelGet(...keys: number[]): Value {
     let keyIndex = 0;
-    const getNextKey = (value: DimensionalValue | Hypercube): Value => {
-      if (value instanceof DimensionalValue) {
-        return value.column.values[getDefined(keys[keyIndex++])];
-      } else {
-        const keysWeNeed = value.dimensions.length;
-        const start = keyIndex;
-        keyIndex += keysWeNeed;
-        return value.lowLevelGet(...keys.slice(start, keyIndex));
-      }
+    const getNextKey = (value: HypercubeLike): Value => {
+      const keysWeNeed = value.dimensions.length;
+      const start = keyIndex;
+      keyIndex += keysWeNeed;
+      return value.lowLevelGet(...keys.slice(start, keyIndex));
     };
 
-    let result = getNextKey(this.initialValue);
+    let result = this.initialValue ? [getNextKey(this.initialValue)] : [];
 
     for (const { fn, args } of this.operations) {
-      const fnArgs = [result, ...args.map(getNextKey)];
-      result = fn(...fnArgs);
+      const fnArgs = result.concat(args.map(getNextKey));
+      result = [fn(...fnArgs)];
     }
 
-    return result;
+    return getDefined(result[0], 'lowLevelGet called with no initial value');
   }
 
   /**
-   * Turn into a column
+   * Shortcut for getAt(thisHypercube, coordinates)
    */
-  asColumn() {
-    const dims = uniqBy(this.dimensions, 'dimensionName');
-
-    const recurse = (
-      dims: Dimension[],
-      coordinates: Map<string, number>
-    ): Value => {
-      if (dims.length > 0) {
-        const [firstDim, ...restDims] = dims;
-        return Column.fromValues(
-          Array.from({ length: firstDim.dimensionLength }, (_, i) => {
-            const furtherCoordinates = produce(coordinates, (cursor) => {
-              cursor.set(getDefined(firstDim.dimensionName), i);
-            });
-            return recurse(restDims, furtherCoordinates);
-          })
-        );
-      } else {
-        return this.get(coordinates);
-      }
-    };
-
-    return recurse(dims, new Map());
-  }
-
-  /**
-   * Resolves a scalar value given some coordinates
-   */
-  get(coordinates: Map<string, number>) {
-    if (coordinates.size !== this.uniqueDimensions.length) {
-      throw new Error(
-        `panic: not enough keys: given ${[
-          ...coordinates.keys(),
-        ]} and wanted ${this.uniqueDimensions.map((d) => d.dimensionName)}`
-      );
-    }
-
-    const linearArgs = this.dimensions.map((dimVal) =>
-      getDefined(
-        coordinates.get(
-          getDefined(dimVal.dimensionName, 'not supported: null indices')
-        )
-      )
-    );
-
-    return this.lowLevelGet(...linearArgs);
+  get(coordinates: Map<string | number, number>) {
+    return getAt(this, coordinates);
   }
 
   /** Materialize a multi-dimensional hypercube wholesale. Needed to implement the Value interface */
-  getData() {
-    const dims = uniqBy(this.dimensions, 'dimensionName');
+  materialize() {
+    const dims = uniqBy(this.dimensions, 'dimensionId');
 
     const recurse = (
       dims: Dimension[],
-      coordinates: Map<string, number>
+      coordinates: Map<string | number, number>
     ): OneResult => {
       if (dims.length > 0) {
         const [firstDim, ...restDims] = dims;
@@ -200,13 +177,7 @@ export class Hypercube implements Value {
             recurse(
               restDims,
               produce(coordinates, (cursor) => {
-                cursor.set(
-                  getDefined(
-                    firstDim.dimensionName,
-                    'null dimension names not supported for now'
-                  ),
-                  i
-                );
+                cursor.set(firstDim.dimensionId, i);
               })
             ) as number[]
         );
@@ -217,4 +188,29 @@ export class Hypercube implements Value {
 
     return recurse(dims, new Map());
   }
+}
+
+export function hypercubeLikeToValue(hc: HypercubeLike): Value {
+  const dims = uniqDimensions(hc.dimensions);
+
+  const recurse = (
+    dims: Dimension[],
+    coordinates: Map<string | number, number>
+  ): Value => {
+    if (dims.length > 0) {
+      const [firstDim, ...restDims] = dims;
+      return Column.fromValues(
+        Array.from({ length: firstDim.dimensionLength }, (_, i) => {
+          const furtherCoordinates = produce(coordinates, (cursor) => {
+            cursor.set(firstDim.dimensionId, i);
+          });
+          return recurse(restDims, furtherCoordinates);
+        })
+      );
+    } else {
+      return getAt(hc, coordinates);
+    }
+  };
+
+  return recurse(dims, new Map());
 }
