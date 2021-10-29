@@ -1,3 +1,4 @@
+import { Buffer } from 'buffer';
 import { nanoid } from 'nanoid';
 import { strictEqual } from 'assert';
 import { applyUpdate, encodeStateAsUpdate } from 'yjs';
@@ -18,14 +19,22 @@ function randomTimeout(): number {
   return Math.floor(Math.random() * maxTimeout);
 }
 
+function encodeMessage(message: Uint8Array): Uint8Array {
+  const retMessage = Buffer.from(
+    JSON.stringify(Buffer.from(message).toString('base64'))
+  );
+  console.log('sending message', retMessage);
+  return retMessage;
+}
+
 async function getDocument(
   room: string,
   connId: string,
   broadcast: BroadcastFunction
 ): Promise<WSSharedDoc> {
   await timeout(randomTimeout());
-  const docBytes = store.get(room);
   const doc = new WSSharedDoc(room, connId, broadcast);
+  const docBytes = store.get(room);
   if (docBytes) {
     applyUpdate(doc, docBytes);
   }
@@ -35,6 +44,10 @@ async function getDocument(
 
 async function saveDocument(room: string, doc: WSSharedDoc): Promise<void> {
   await timeout(randomTimeout());
+  const docBytesBefore = store.get(room);
+  if (docBytesBefore) {
+    applyUpdate(doc, docBytesBefore);
+  }
   const docBytes = encodeStateAsUpdate(doc);
   store.set(room, docBytes);
 }
@@ -47,16 +60,18 @@ export function testSyncRoom(room: string) {
     roomId: string,
     message: Uint8Array
   ): Promise<void> {
+    console.log('BROADCAST');
     await timeout(randomTimeout());
     strictEqual(room, roomId);
     for (const [conn, socket] of connections) {
       if (fromConn !== conn) {
-        socket.send(message);
+        socket.send(encodeMessage(message));
       }
     }
   }
 
   return async function socketHandler(socket: WebSocket) {
+    socket.binaryType = 'arraybuffer';
     const conn = nanoid();
     connections.set(conn, socket);
 
@@ -65,14 +80,14 @@ export function testSyncRoom(room: string) {
     }
 
     const send = async (to: string, message: Uint8Array) => {
+      console.log('SEND');
       const targetSocket = connections.get(to);
       if (targetSocket) {
         await timeout(randomTimeout());
-        targetSocket.send(message);
+        targetSocket.send(encodeMessage(message));
       }
     };
 
-    onConnect(conn, await getDocument(room, conn, broadcast), send);
     socket.onmessage = async (event: MessageEvent) => {
       const doc = await getRoomDocument();
       onMessage(conn, doc, event.data, send);
@@ -83,5 +98,9 @@ export function testSyncRoom(room: string) {
       store.delete(conn);
       onDisconnect(conn, await getRoomDocument());
     };
+
+    const doc = await getDocument(room, conn, broadcast);
+    onConnect(conn, doc, send);
+    await doc.flush();
   };
 }

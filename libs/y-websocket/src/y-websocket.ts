@@ -108,6 +108,14 @@ const maxReconnectTimeout = 2500;
 // @todo - this should depend on awareness.outdatedTime
 const messageReconnectTimeout = 30000;
 
+const encodeMessage = (message: Uint8Array): Uint8Array => {
+  // we have to do this awful encoding because <backendReasons />...
+  return Buffer.from(
+    JSON.stringify(Buffer.from(message).toString('base64')),
+    'utf-8'
+  );
+};
+
 const permissionDeniedHandler = (provider: WebsocketProvider, reason: string) =>
   // eslint-disable-next-line no-console
   console.warn(`Permission denied to access ${provider.url}.\n${reason}`);
@@ -117,10 +125,20 @@ const readMessage = (
   _buf: string | Uint8Array,
   emitSynced: boolean
 ): encoding.Encoder => {
-  const str: string =
-    typeof _buf !== 'string' ? Buffer.from(_buf).toString('utf8') : _buf;
-  const buf = Buffer.from(JSON.parse(str), 'base64');
-  const decoder = decoding.createDecoder(buf);
+  let print: Buffer;
+  try {
+    print = Buffer.from(
+      JSON.parse(Buffer.from(_buf).toString('utf8')),
+      'base64'
+    );
+  } catch (err) {
+    console.error(
+      'Error trying to parse %j',
+      Buffer.from(_buf).toString('utf8')
+    );
+    throw err;
+  }
+  const decoder = decoding.createDecoder(print);
   const encoder = encoding.createEncoder();
   const messageType = decoding.readVarUint(decoder);
   const messageHandler = provider.messageHandlers[messageType];
@@ -140,7 +158,7 @@ const readMessage = (
 };
 
 const setupWS = (provider: WebsocketProvider) => {
-  if (provider.shouldConnect && provider.ws === null) {
+  if (provider.shouldConnect && !provider.ws) {
     const websocket = new provider._WS(provider.url, provider.protocol);
     websocket.binaryType = 'arraybuffer';
     provider.ws = websocket;
@@ -231,7 +249,7 @@ const setupWS = (provider: WebsocketProvider) => {
   }
 };
 
-const broadcastMessage = (provider: WebsocketProvider, buf: ArrayBuffer) => {
+const broadcastMessage = (provider: WebsocketProvider, buf: Uint8Array) => {
   if (provider.wsconnected) {
     try {
       provider.ws?.send(buf);
@@ -246,7 +264,7 @@ const broadcastMessage = (provider: WebsocketProvider, buf: ArrayBuffer) => {
   }
   if (provider.bcconnected) {
     provider.mux(() => {
-      bc.publish(provider.bcChannel, buf);
+      bc.publish(provider.bcChannel, encodeMessage(buf));
     });
   }
 };
@@ -271,7 +289,7 @@ export class WebsocketProvider extends Observable<string> {
   bcChannel: string;
   url: string;
   shouldConnect: boolean;
-  ws: WebSocket | null = null;
+  ws: WebSocket | undefined;
   wsconnected = false;
   wsconnecting = false;
   bcconnected = false;
@@ -454,16 +472,25 @@ export class WebsocketProvider extends Observable<string> {
       const encoderSync = encoding.createEncoder();
       encoding.writeVarUint(encoderSync, messageSync);
       syncProtocol.writeSyncStep1(encoderSync, this.doc);
-      bc.publish(this.bcChannel, encoding.toUint8Array(encoderSync));
+      bc.publish(
+        this.bcChannel,
+        encodeMessage(encoding.toUint8Array(encoderSync))
+      );
       // broadcast local state
       const encoderState = encoding.createEncoder();
       encoding.writeVarUint(encoderState, messageSync);
       syncProtocol.writeSyncStep2(encoderState, this.doc);
-      bc.publish(this.bcChannel, encoding.toUint8Array(encoderState));
+      bc.publish(
+        this.bcChannel,
+        encodeMessage(encoding.toUint8Array(encoderState))
+      );
       // write queryAwareness
       const encoderAwarenessQuery = encoding.createEncoder();
       encoding.writeVarUint(encoderAwarenessQuery, messageQueryAwareness);
-      bc.publish(this.bcChannel, encoding.toUint8Array(encoderAwarenessQuery));
+      bc.publish(
+        this.bcChannel,
+        encodeMessage(encoding.toUint8Array(encoderAwarenessQuery))
+      );
       // broadcast local awareness state
       const encoderAwarenessState = encoding.createEncoder();
       encoding.writeVarUint(encoderAwarenessState, messageAwareness);
@@ -473,7 +500,10 @@ export class WebsocketProvider extends Observable<string> {
           this.doc.clientID,
         ])
       );
-      bc.publish(this.bcChannel, encoding.toUint8Array(encoderAwarenessState));
+      bc.publish(
+        this.bcChannel,
+        encodeMessage(encoding.toUint8Array(encoderAwarenessState))
+      );
     });
   }
 
@@ -499,7 +529,7 @@ export class WebsocketProvider extends Observable<string> {
   disconnect(): void {
     this.shouldConnect = false;
     this.disconnectBc();
-    if (this.ws !== null) {
+    if (this.ws != null) {
       this.ws.close();
       this.emit('status', [
         {
@@ -511,7 +541,7 @@ export class WebsocketProvider extends Observable<string> {
 
   async connect(): Promise<void> {
     this.shouldConnect = true;
-    if (!this.wsconnected && this.ws === null) {
+    if (!this.wsconnected && !this.ws) {
       if (this.beforeConnect) {
         await this.beforeConnect(this);
       }
