@@ -132,7 +132,7 @@ export function withDocSync(
       process.env.NEXT_PUBLIC_DECI_WS_URL || 'ws://localhost:3333/ws'
     }?doc=`;
 
-    wsp = new WebsocketProvider(wsAddress, docId, doc, {
+    wsp = new WebsocketProvider(wsAddress, doc, {
       WebSocketPolyfill,
       connect,
       beforeConnect,

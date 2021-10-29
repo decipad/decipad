@@ -13,7 +13,6 @@ import call from './call-simple';
 import auth from './auth';
 import { websocketURL } from './websocket-url';
 import { createWebsocket } from './websocket';
-import subscriptionClient from './subscription-client';
 
 export interface TestContext {
   test: typeof it;
@@ -22,7 +21,6 @@ export interface TestContext {
   http: ReturnType<typeof call>;
   websocketURL: (docId: string) => string;
   websocket: (docId: string, token: string) => WebSocket;
-  subscriptionClient: ReturnType<typeof subscriptionClient>;
   auth: ReturnType<typeof auth>;
   gql: typeof gql;
 }
@@ -47,7 +45,6 @@ export function testWithSandbox(
 
       testContext.graphql = callGraphql(config);
       testContext.http = call(config);
-      testContext.subscriptionClient = subscriptionClient(config);
       testContext.auth = auth(config);
       testContext.websocketURL = (docId: string) => websocketURL(config, docId);
       testContext.websocket = (docId: string, token: string) =>

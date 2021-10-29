@@ -49,7 +49,7 @@ export async function saveSharedDoc(
     await queues.publish({
       name: 'remove-old-docs',
       payload: pathsToRemove,
-      delaySeconds: 60,
+      delaySeconds: 60, // don't remove immediately, some clients may still need old versions
     });
   }
 }
