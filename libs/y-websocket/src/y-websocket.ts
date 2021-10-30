@@ -109,12 +109,9 @@ const maxReconnectTimeout = 2500;
 // @todo - this should depend on awareness.outdatedTime
 const messageReconnectTimeout = 30000;
 
-const encodeMessage = (message: Uint8Array): Uint8Array => {
+const encodeMessage = (message: Uint8Array): string => {
   // we have to do this awful encoding because <backendReasons />...
-  return Buffer.from(
-    JSON.stringify(Buffer.from(message).toString('base64')),
-    'utf-8'
-  );
+  return Buffer.from(message).toString('base64');
 };
 
 const permissionDeniedHandler = (provider: WebsocketProvider, reason: string) =>
@@ -123,23 +120,14 @@ const permissionDeniedHandler = (provider: WebsocketProvider, reason: string) =>
 
 const readMessage = (
   provider: WebsocketProvider,
-  _buf: string | Uint8Array,
+  buf: string | Uint8Array,
   emitSynced: boolean
 ): encoding.Encoder => {
-  let print: Buffer;
-  try {
-    print = Buffer.from(
-      JSON.parse(Buffer.from(_buf).toString('utf8')),
-      'base64'
-    );
-  } catch (err) {
-    console.error(
-      'Error trying to parse %j',
-      Buffer.from(_buf).toString('utf8')
-    );
-    throw err;
-  }
-  const decoder = decoding.createDecoder(print);
+  const messageString =
+    typeof buf === 'string' ? buf : Buffer.from(buf).toString('utf-8');
+  const message = Buffer.from(messageString, 'base64');
+  console.log('WS: client: received message', message);
+  const decoder = decoding.createDecoder(message);
   const encoder = encoding.createEncoder();
   const messageType = decoding.readVarUint(decoder);
   const messageHandler = provider.messageHandlers[messageType];
@@ -173,9 +161,10 @@ const setupWS = (provider: WebsocketProvider) => {
       const encoder = readMessage(provider, event.data, true);
       if (encoding.length(encoder) > 1) {
         const message = encoding.toUint8Array(encoder);
-        websocket.send(encodeMessage(message));
+        provider.send(message);
       }
     };
+
     websocket.onclose = () => {
       provider.ws = undefined;
       provider.wsconnecting = false;
@@ -215,6 +204,7 @@ const setupWS = (provider: WebsocketProvider) => {
         );
       }
     };
+
     websocket.onopen = () => {
       provider.wsLastMessageReceived = time.getUnixTime();
       console.log('WS: client: connected');
@@ -230,7 +220,7 @@ const setupWS = (provider: WebsocketProvider) => {
       const encoder = encoding.createEncoder();
       encoding.writeVarUint(encoder, messageSync);
       syncProtocol.writeSyncStep1(encoder, provider.doc);
-      websocket.send(encodeMessage(encoding.toUint8Array(encoder)));
+      provider.send(encoding.toUint8Array(encoder));
       // broadcast local awareness state
       if (provider.awareness.getLocalState() !== null) {
         const encoderAwarenessState = encoding.createEncoder();
@@ -241,9 +231,7 @@ const setupWS = (provider: WebsocketProvider) => {
             provider.doc.clientID,
           ])
         );
-        websocket.send(
-          encodeMessage(encoding.toUint8Array(encoderAwarenessState))
-        );
+        provider.send(encoding.toUint8Array(encoderAwarenessState));
       }
     };
 
@@ -262,7 +250,7 @@ const broadcastMessage = (provider: WebsocketProvider, buf: Uint8Array) => {
         console.error('no ws');
       }
       console.log('WS: client broadcast', buf);
-      provider.ws?.send(encodeMessage(buf));
+      provider.send(buf);
     } catch (err) {
       if (
         (err as Error).message !==
@@ -346,7 +334,7 @@ export class WebsocketProvider extends Observable<string> {
           encoding.writeVarUint(encoder, messageSync);
           syncProtocol.writeSyncStep1(encoder, doc);
           try {
-            this.ws.send(encodeMessage(encoding.toUint8Array(encoder)));
+            this.send(encoding.toUint8Array(encoder));
           } catch (err) {
             if (
               (err as Error).message !==
@@ -389,6 +377,13 @@ export class WebsocketProvider extends Observable<string> {
     }
   }
 
+  send(message: Uint8Array): void {
+    if (this.wsconnected && this.ws) {
+      console.log('WS: client: sending message', encodeMessage(message));
+      this.ws.send(encodeMessage(message));
+    }
+  }
+
   private _bcSubscriber(data: ArrayBuffer) {
     this.mux(() => {
       const encoder = readMessage(this, new Uint8Array(data), false);
@@ -403,6 +398,7 @@ export class WebsocketProvider extends Observable<string> {
 
   private _updateHandler(update: Uint8Array, origin: unknown) {
     if (origin !== this) {
+      console.log('have an update from', origin);
       const encoder = encoding.createEncoder();
       encoding.writeVarUint(encoder, messageSync);
       syncProtocol.writeUpdate(encoder, update);

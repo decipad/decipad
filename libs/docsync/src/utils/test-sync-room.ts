@@ -19,10 +19,8 @@ function randomTimeout(): number {
   return Math.floor(Math.random() * maxTimeout);
 }
 
-function encodeMessage(message: Uint8Array): Uint8Array {
-  const retMessage = Buffer.from(
-    JSON.stringify(Buffer.from(message).toString('base64'))
-  );
+function encodeMessage(message: Uint8Array): string {
+  const retMessage = Buffer.from(message).toString('base64');
   console.log('sending message', retMessage);
   return retMessage;
 }
@@ -89,10 +87,7 @@ export function testSyncRoom(room: string) {
 
     socket.onmessage = async (event: MessageEvent) => {
       const doc = await getRoomDocument();
-      const data = Buffer.from(
-        JSON.parse(Buffer.from(event.data).toString('utf-8')),
-        'base64'
-      );
+      const data = Buffer.from(event.data, 'base64');
       console.log('SERVER: got', data);
       onMessage(conn, doc, data, send);
       await doc.flush();
@@ -101,11 +96,15 @@ export function testSyncRoom(room: string) {
 
     socket.onclose = async () => {
       store.delete(conn);
-      onDisconnect(conn, await getRoomDocument());
+      const doc = await getRoomDocument();
+      onDisconnect(conn, doc);
+      await doc.flush();
+      await saveDocument(room, doc);
     };
 
     const doc = await getDocument(room, conn, broadcast);
     onConnect(conn, doc, send);
     await doc.flush();
+    await saveDocument(room, doc);
   };
 }

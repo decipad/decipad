@@ -41,6 +41,7 @@ export async function onMessage(
   message: Uint8Array,
   send: SendFunction
 ): Promise<void> {
+  console.log('got message:', message);
   const encoder = encoding.createEncoder();
   const decoder = decoding.createDecoder(message);
   const messageType = decoding.readVarUint(decoder);
@@ -61,6 +62,8 @@ export async function onMessage(
       break;
     }
   }
+
+  console.log('SERVER ONMESSAGE: NOW DOC IS %j', doc.getArray('children'));
 
   await doc.flush();
 }

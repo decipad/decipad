@@ -117,6 +117,7 @@ test('connection', (ctx) => {
       doc = new YDoc();
       provider = new WebsocketProvider(ctx.websocketURL(pad.id), doc, {
         protocol: user.token,
+        connectBc: false,
       });
       provider.once('status', (status: WSStatus) => {
         expect(status).toMatchObject({
