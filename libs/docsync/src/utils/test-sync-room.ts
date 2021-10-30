@@ -1,4 +1,5 @@
 import { Buffer } from 'buffer';
+import { WebSocket } from 'mock-socket';
 import { nanoid } from 'nanoid';
 import { strictEqual } from 'assert';
 import { applyUpdate, encodeStateAsUpdate } from 'yjs';
@@ -21,7 +22,6 @@ function randomTimeout(): number {
 
 function encodeMessage(message: Uint8Array): string {
   const retMessage = Buffer.from(message).toString('base64');
-  console.log('sending message', retMessage);
   return retMessage;
 }
 
@@ -77,7 +77,6 @@ export function testSyncRoom(room: string) {
     }
 
     const send = async (to: string, message: Uint8Array) => {
-      console.log('SEND');
       const targetSocket = connections.get(to);
       if (targetSocket) {
         await timeout(randomTimeout());
@@ -85,22 +84,27 @@ export function testSyncRoom(room: string) {
       }
     };
 
-    socket.onmessage = async (event: MessageEvent) => {
+    socket.on('message', async (data) => {
+      if (data instanceof Blob) {
+        throw new TypeError('do not support blobs as data');
+      }
       const doc = await getRoomDocument();
-      const data = Buffer.from(event.data, 'base64');
-      console.log('SERVER: got', data);
-      onMessage(conn, doc, data, send);
+      const message =
+        typeof data === 'string'
+          ? Buffer.from(data, 'base64')
+          : Buffer.from(data as ArrayBuffer);
+      onMessage(conn, doc, message, send);
       await doc.flush();
       await saveDocument(room, doc);
-    };
+    });
 
-    socket.onclose = async () => {
+    socket.on('close', async () => {
       store.delete(conn);
       const doc = await getRoomDocument();
       onDisconnect(conn, doc);
       await doc.flush();
       await saveDocument(room, doc);
-    };
+    });
 
     const doc = await getDocument(room, conn, broadcast);
     onConnect(conn, doc, send);

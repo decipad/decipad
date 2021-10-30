@@ -126,7 +126,6 @@ const readMessage = (
   const messageString =
     typeof buf === 'string' ? buf : Buffer.from(buf).toString('utf-8');
   const message = Buffer.from(messageString, 'base64');
-  console.log('WS: client: received message', message);
   const decoder = decoding.createDecoder(message);
   const encoder = encoding.createEncoder();
   const messageType = decoding.readVarUint(decoder);
@@ -148,7 +147,6 @@ const readMessage = (
 
 const setupWS = (provider: WebsocketProvider) => {
   if (provider.shouldConnect && !provider.ws) {
-    console.log('connecting to %j', provider.url);
     const websocket = new provider._WS(provider.url, provider.protocol);
     websocket.binaryType = 'arraybuffer';
     provider.ws = websocket;
@@ -185,7 +183,6 @@ const setupWS = (provider: WebsocketProvider) => {
           },
         ]);
       } else {
-        console.log('WS: client: failed to connect to %j', provider.url);
         provider.wsUnsuccessfulReconnects += 1;
       }
       // Start with no reconnect timeout and increase timeout by
@@ -207,7 +204,6 @@ const setupWS = (provider: WebsocketProvider) => {
 
     websocket.onopen = () => {
       provider.wsLastMessageReceived = time.getUnixTime();
-      console.log('WS: client: connected');
       provider.wsconnecting = false;
       provider.wsconnected = true;
       provider.wsUnsuccessfulReconnects = 0;
@@ -249,7 +245,6 @@ const broadcastMessage = (provider: WebsocketProvider, buf: Uint8Array) => {
       if (!provider.ws) {
         console.error('no ws');
       }
-      console.log('WS: client broadcast', buf);
       provider.send(buf);
     } catch (err) {
       if (
@@ -379,8 +374,8 @@ export class WebsocketProvider extends Observable<string> {
 
   send(message: Uint8Array): void {
     if (this.wsconnected && this.ws) {
-      console.log('WS: client: sending message', encodeMessage(message));
-      this.ws.send(encodeMessage(message));
+      const encodedMessage = encodeMessage(message);
+      this.ws.send(encodedMessage);
     }
   }
 
@@ -398,7 +393,6 @@ export class WebsocketProvider extends Observable<string> {
 
   private _updateHandler(update: Uint8Array, origin: unknown) {
     if (origin !== this) {
-      console.log('have an update from', origin);
       const encoder = encoding.createEncoder();
       encoding.writeVarUint(encoder, messageSync);
       syncProtocol.writeUpdate(encoder, update);
