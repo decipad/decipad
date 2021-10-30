@@ -23,3 +23,4 @@ export { Text } from './Text/Text';
 export { TinyArrow } from './TinyArrow/TinyArrow';
 export { Trash } from './Trash/Trash';
 export { Underline } from './Underline/Underline';
+export { Link } from './Link/Link';
