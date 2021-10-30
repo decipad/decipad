@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import { Editor } from 'slate';
 import { withDocSync, DocSyncEditor } from '@decipad/docsync';
 
+export type { DocSyncEditor };
+
 interface IUseDocSync {
   padId: string;
   editor: Editor | undefined;

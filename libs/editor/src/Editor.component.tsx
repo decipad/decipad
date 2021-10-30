@@ -132,6 +132,7 @@ const SlateEditor = ({
 };
 
 export const Editor = (props: EditorProps): ReturnType<FC> => {
+  console.log('EDITOR:', props);
   return (
     <DndProvider backend={HTML5Backend}>
       <SlateEditor key={props.padId} {...props} />
