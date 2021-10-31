@@ -87,8 +87,8 @@ function printIfServerError<T>(
   };
 }
 
-export function wrapHandler<T>(
-  handler: Handler<T>,
+export function wrapHandler<T, R = void>(
+  handler: Handler<T, R>,
   options: Partial<WrapOptions> = {}
 ) {
   const handle = printIfServerError(handleUserErrors(handler));

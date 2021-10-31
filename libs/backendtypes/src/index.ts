@@ -389,11 +389,12 @@ export interface ExternalKeyRecord extends TableRecordBase {
 
 export interface DataTable<T extends TableRecordBase> {
   delete(
-    key: TableRecordIdentifier | (TableRecordIdentifier & { seq: string })
+    key: TableRecordIdentifier | (TableRecordIdentifier & { seq: string }),
+    noEvents?: boolean
   ): Promise<void>;
   get(key: TableRecordIdentifier): Promise<T | undefined>;
-  create(doc: T): Promise<void>;
-  put(doc: T): Promise<void>;
+  create(doc: T, noEvents?: boolean): Promise<void>;
+  put(doc: T, noEvents?: boolean): Promise<void>;
   query(params: DynamoDbQuery): Promise<{
     Items: Array<T>;
     Count: number;

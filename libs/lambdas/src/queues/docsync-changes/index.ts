@@ -35,14 +35,18 @@ async function handleDocSyncCreate({ id }: DocSyncRecord) {
       applyUpdate(doc, Buffer.from(part.data, 'base64'));
     }
 
-    await data.docsync.put({
-      id,
-      seq: `${Date.now()}:${nanoid()}`,
-      data: Buffer.from(encodeStateAsUpdate(doc)).toString('base64'),
-    });
+    await data.docsync.put(
+      {
+        id,
+        seq: `${Date.now()}:${nanoid()}`,
+        data: Buffer.from(encodeStateAsUpdate(doc)).toString('base64'),
+      },
+      true
+    );
 
     for (const part of parts) {
-      data.docsync.delete({ id: part.id, seq: part.seq });
+      console.log('will delete', { id: part.id, seq: part.seq });
+      data.docsync.delete({ id: part.id, seq: part.seq }, true);
     }
   }
 
