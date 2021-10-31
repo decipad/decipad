@@ -9,3 +9,4 @@ export { TableColumnMenu } from './TableColumnMenu/TableColumnMenu';
 export { WorkspaceMenu } from './WorkspaceMenu/WorkspaceMenu';
 export { WorkspaceNavigation } from './WorkspaceNavigation/WorkspaceNavigation';
 export { WorkspaceSwitcher } from './WorkspaceSwitcher/WorkspaceSwitcher';
+export { PadSharingPopUp } from './PadSharingPopUp/PadSharingPopUp';

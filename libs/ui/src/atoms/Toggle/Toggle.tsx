@@ -50,7 +50,8 @@ export const Toggle = ({ onClick = noop }: ToggleProps): ReturnType<FC> => {
       }}
     >
       <span
-        data-testid="circle"
+        role="checkbox"
+        aria-checked={active}
         css={[toggleSwitchStyles, active && activeSwitchStyles]}
       />
     </button>
