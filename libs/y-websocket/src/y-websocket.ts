@@ -121,10 +121,13 @@ const permissionDeniedHandler = (provider: WebsocketProvider, reason: string) =>
 const readMessage = (
   provider: WebsocketProvider,
   buf: string | Uint8Array,
-  emitSynced: boolean
+  emitSynced: boolean,
+  base64Encoded = false
 ): encoding.Encoder => {
   const messageString =
-    typeof buf === 'string' ? buf : Buffer.from(buf).toString('utf-8');
+    typeof (buf === 'string') || !base64Encoded
+      ? buf
+      : Buffer.from(buf).toString('utf-8');
   const message = Buffer.from(messageString, 'base64');
   const decoder = decoding.createDecoder(message);
   const encoder = encoding.createEncoder();
@@ -257,7 +260,7 @@ const broadcastMessage = (provider: WebsocketProvider, buf: Uint8Array) => {
   }
   if (provider.bcconnected) {
     provider.mux(() => {
-      bc.publish(provider.bcChannel, encodeMessage(buf));
+      bc.publish(provider.bcChannel, buf);
     });
   }
 };
@@ -381,12 +384,9 @@ export class WebsocketProvider extends Observable<string> {
 
   private _bcSubscriber(data: ArrayBuffer) {
     this.mux(() => {
-      const encoder = readMessage(this, new Uint8Array(data), false);
+      const encoder = readMessage(this, new Uint8Array(data), false, true);
       if (encoding.length(encoder) > 1) {
-        bc.publish(
-          this.bcChannel,
-          encodeMessage(encoding.toUint8Array(encoder))
-        );
+        bc.publish(this.bcChannel, encoding.toUint8Array(encoder));
       }
     });
   }
@@ -467,25 +467,16 @@ export class WebsocketProvider extends Observable<string> {
       const encoderSync = encoding.createEncoder();
       encoding.writeVarUint(encoderSync, messageSync);
       syncProtocol.writeSyncStep1(encoderSync, this.doc);
-      bc.publish(
-        this.bcChannel,
-        encodeMessage(encoding.toUint8Array(encoderSync))
-      );
+      bc.publish(this.bcChannel, encoding.toUint8Array(encoderSync));
       // broadcast local state
       const encoderState = encoding.createEncoder();
       encoding.writeVarUint(encoderState, messageSync);
       syncProtocol.writeSyncStep2(encoderState, this.doc);
-      bc.publish(
-        this.bcChannel,
-        encodeMessage(encoding.toUint8Array(encoderState))
-      );
+      bc.publish(this.bcChannel, encoding.toUint8Array(encoderState));
       // write queryAwareness
       const encoderAwarenessQuery = encoding.createEncoder();
       encoding.writeVarUint(encoderAwarenessQuery, messageQueryAwareness);
-      bc.publish(
-        this.bcChannel,
-        encodeMessage(encoding.toUint8Array(encoderAwarenessQuery))
-      );
+      bc.publish(this.bcChannel, encoding.toUint8Array(encoderAwarenessQuery));
       // broadcast local awareness state
       const encoderAwarenessState = encoding.createEncoder();
       encoding.writeVarUint(encoderAwarenessState, messageAwareness);
@@ -495,10 +486,7 @@ export class WebsocketProvider extends Observable<string> {
           this.doc.clientID,
         ])
       );
-      bc.publish(
-        this.bcChannel,
-        encodeMessage(encoding.toUint8Array(encoderAwarenessState))
-      );
+      bc.publish(this.bcChannel, encoding.toUint8Array(encoderAwarenessState));
     });
   }
 

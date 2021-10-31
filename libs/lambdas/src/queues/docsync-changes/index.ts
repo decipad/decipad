@@ -45,7 +45,6 @@ async function handleDocSyncCreate({ id }: DocSyncRecord) {
     );
 
     for (const part of parts) {
-      console.log('will delete', { id: part.id, seq: part.seq });
       data.docsync.delete({ id: part.id, seq: part.seq }, true);
     }
   }
