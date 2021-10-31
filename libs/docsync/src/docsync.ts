@@ -1,6 +1,6 @@
 import EventEmitter from 'events';
 import { Editor } from 'slate';
-import { Doc as YDoc } from 'yjs';
+import { Doc as YDoc, Array as YArray, Map as YMap, Text as YText } from 'yjs';
 import {
   withCursor,
   withYjs,
@@ -13,11 +13,13 @@ import { WebsocketProvider } from '@decipad/y-websocket';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
 import { fetch } from '@decipad/fetch';
 import { getDefined } from '@decipad/utils';
+import * as DocTypes from './types';
 
 interface Options {
   WebSocketPolyfill?: typeof WebSocket;
   ws?: boolean;
   connect?: boolean;
+  connectBc?: boolean;
 }
 
 interface StatusEvent {
@@ -44,8 +46,55 @@ export type DocSyncEditor = Editor &
     connected: boolean;
   };
 
+function ensureInitialDocument(doc: YDoc, root: DocTypes.Doc) {
+  doc.transact(() => {
+    if (root.length < 1) {
+      root.push([new YMap()]);
+    }
+    const h1 = root.get(0);
+    if (!h1.get('type')) {
+      h1.set('type', 'h1');
+    }
+    if (!h1.get('children')) {
+      h1.set('children', new YArray());
+    }
+    const h1Leafs = getDefined(
+      h1.get('children')
+    ) as YArray<DocTypes.LeafElement>;
+    if (h1Leafs.length < 1) {
+      h1Leafs.push([new YMap()]);
+    }
+    const h1Leaf = getDefined(h1Leafs.get(0));
+    if (!h1Leaf.get('text')) {
+      h1Leaf.set('text', new YText());
+    }
+
+    if (root.length < 2) {
+      root.push([new YMap()]);
+    }
+    const p = root.get(1);
+    if (!p.get('type')) {
+      p.set('type', 'p');
+    }
+    if (!p.get('children')) {
+      p.set('children', new YArray());
+    }
+    const pLeafs = getDefined(
+      p.get('children')
+    ) as YArray<DocTypes.LeafElement>;
+    if (pLeafs.length < 1) {
+      pLeafs.push([new YMap()]);
+    }
+    const pLeaf = getDefined(pLeafs.get(0));
+    if (!pLeaf.get('text')) {
+      pLeaf.set('text', new YText());
+    }
+  });
+}
+
 function docSyncEditor(
   editor: Editor & YjsEditor & CursorEditor,
+  shared: YArray<SyncElement>,
   doc: YDoc,
   store: IndexeddbPersistence,
   ws?: WebsocketProvider
@@ -78,7 +127,7 @@ function docSyncEditor(
     });
   }
 
-  return Object.assign(editor, {
+  const useEditor = Object.assign(editor, {
     onLoaded(cb: OnLoadedCallback) {
       events.on('loaded', cb);
     },
@@ -105,6 +154,14 @@ function docSyncEditor(
       return isConnected;
     },
   });
+
+  useEditor.onLoaded((source) => {
+    if (!ws || source === 'remote') {
+      ensureInitialDocument(doc, shared);
+    }
+  });
+
+  return useEditor;
 }
 
 export function withDocSync(
@@ -112,7 +169,12 @@ export function withDocSync(
   docId: string,
   options: Options = {}
 ): DocSyncEditor {
-  const { ws = true, connect = ws, WebSocketPolyfill } = options;
+  const {
+    ws = true,
+    connect = ws,
+    connectBc = true,
+    WebSocketPolyfill,
+  } = options;
   const doc = new YDoc();
   const shared = doc.getArray<SyncElement>('content');
   const store = new IndexeddbPersistence(docId, doc);
@@ -136,12 +198,13 @@ export function withDocSync(
       WebSocketPolyfill,
       connect,
       beforeConnect,
-      connectBc: false, // do not connect to BC because <buggy>
+      connectBc,
     });
     awareness = wsp.awareness;
   } else {
     awareness = new Awareness(doc);
   }
   const syncEditor = withCursor(withYjs(editor, shared), getDefined(awareness));
-  return docSyncEditor(syncEditor, doc, store, wsp);
+  const withDocSyncEditor = docSyncEditor(syncEditor, shared, doc, store, wsp);
+  return withDocSyncEditor;
 }

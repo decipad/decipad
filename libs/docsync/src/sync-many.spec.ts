@@ -4,14 +4,12 @@ import { nanoid } from 'nanoid';
 import waitForExpect from 'wait-for-expect';
 import { createEditor } from 'slate';
 import fetch from 'jest-fetch-mock';
-import { tickUntil } from '@decipad/testutils';
 import { testSyncRoom } from './utils/test-sync-room';
 import { randomChangesToEditors } from './utils/random-changes';
 import { clone } from './utils/clone';
 import { withDocSync, DocSyncEditor } from '.';
 
 waitForExpect.defaults.interval = 500;
-const FAKE_TIME_TICK_MS = 100;
 const replicaCount = 3;
 const randomChangeCountPerReplica = 100;
 
@@ -55,6 +53,7 @@ describe('sync many', () => {
 
     for (let i = 0; i < replicaCount; i += 1) {
       const editor = withDocSync(createEditor(), docId, {
+        connectBc: false,
         WebSocketPolyfill: WebSocket as typeof global.WebSocket,
       });
       editors.push(editor);

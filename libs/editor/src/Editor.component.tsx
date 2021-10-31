@@ -1,5 +1,4 @@
 import { FC, useMemo, useState } from 'react';
-import { Doc as YDoc } from 'yjs';
 import {
   useCursors,
   withCursor,
@@ -62,22 +61,14 @@ const SlateEditor = ({
   const { results, languagePlugin } = useLanguagePlugin();
 
   // DocSync
-  let editor: (EditorBase & YjsEditor & CursorEditor) | undefined = useDocSync({
-    padId,
-    editor: editor1,
-  });
+  const editor: (EditorBase & YjsEditor & CursorEditor) | undefined =
+    useDocSync({
+      padId,
+      editor: editor1,
+    });
 
-  if (!editor) {
-    // just a fake doc if we have no editor so that we can use the useCursors hook below
-    const doc = new YDoc();
-    const shared = doc.getArray<SyncElement>('content');
-    editor = withCursor(
-      withYjs(createEditor(), shared),
-      new awareness.Awareness(new YDoc())
-    );
-  }
   // Cursor remote presence
-  useCursors(editor);
+  // useCursors(editor);
 
   const notebookTitlePlugin = useNotebookTitlePlugin({ padId });
 
@@ -132,7 +123,6 @@ const SlateEditor = ({
 };
 
 export const Editor = (props: EditorProps): ReturnType<FC> => {
-  console.log('EDITOR:', props);
   return (
     <DndProvider backend={HTML5Backend}>
       <SlateEditor key={props.padId} {...props} />
