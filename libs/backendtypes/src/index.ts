@@ -388,7 +388,9 @@ export interface ExternalKeyRecord extends TableRecordBase {
 }
 
 export interface DataTable<T extends TableRecordBase> {
-  delete(key: TableRecordIdentifier): Promise<void>;
+  delete(
+    key: TableRecordIdentifier | (TableRecordIdentifier & { seq: string })
+  ): Promise<void>;
   get(key: TableRecordIdentifier): Promise<T | undefined>;
   create(doc: T): Promise<void>;
   put(doc: T): Promise<void>;
@@ -427,7 +429,7 @@ export interface DataTables extends EnhancedDataTables {
   userkeyvalidations: DataTable<UserKeyValidationRecord>;
   collabs: DataTable<CollabRecord>;
   connections: DataTable<ConnectionRecord>;
-  docsync: VersionedDataTable<DocSyncRecord>;
+  docsync: DataTable<DocSyncRecord>;
 }
 
 export type ConcreteRecord =
@@ -454,7 +456,7 @@ export type ConcreteDataTable = DataTable<ConcreteRecord>;
 /* DynamoDB */
 
 export interface DynamoDbQuery {
-  IndexName: string;
+  IndexName?: string;
   KeyConditionExpression: string;
   ExpressionAttributeValues: Record<string, string>;
   ExpressionAttributeNames?: Record<string, string>;
@@ -470,9 +472,9 @@ export interface VersionedTableRecord extends TableRecordBase {
   _version: number;
 }
 
-export interface DocSyncRecord extends VersionedTableRecord {
-  seq?: number[];
-  path?: string;
+export interface DocSyncRecord extends TableRecordBase {
+  seq: string;
+  data: string;
 }
 
 export type VersionedDataTable<T extends VersionedTableRecord> =
@@ -482,10 +484,6 @@ export type VersionedDataTable<T extends VersionedTableRecord> =
       fn: (record: T | undefined) => Promise<T>
     ) => Promise<T>;
   };
-
-export interface VersionedDataTables {
-  docsync: VersionedDataTable<DocSyncRecord>;
-}
 
 /* Lambda */
 

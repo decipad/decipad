@@ -155,7 +155,7 @@ function docSyncEditor(
     },
   });
 
-  useEditor.onLoaded((source) => {
+  useEditor.onLoaded((source: 'local' | 'remote') => {
     if (!ws || source === 'remote') {
       ensureInitialDocument(doc, shared);
     }

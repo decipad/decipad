@@ -2,10 +2,15 @@ import { HttpResponse } from '@architect/functions';
 import Boom from '@hapi/boom';
 import tables from '@decipad/services/tables';
 import { onMessage as onMessageReceived } from '@decipad/sync-protocol';
-import { getSharedDoc, saveSharedDoc } from '@decipad/services/shared-doc';
-import { getDefined } from '@decipad/utils';
+import { getSharedDoc, saveUpdate } from '@decipad/services/shared-doc';
+import { getDefined, noop } from '@decipad/utils';
 import { trySend } from './send';
 import { broadcast } from './broadcast';
+
+function idFromRoom(room: string): string {
+  const parts = room.split('/');
+  return parts[parts.length - 1];
+}
 
 export async function onMessage(
   connId: string,
@@ -17,9 +22,16 @@ export async function onMessage(
     throw Boom.resourceGone();
   }
   const resource = getDefined(conn.room, 'no room in connection');
+  const id = idFromRoom(resource);
   const doc = await getSharedDoc(resource, connId, broadcast);
+
+  let updates = Promise.resolve();
+  doc.on('update', (update: Uint8Array) => {
+    const newUpdate = saveUpdate(id, update);
+    updates = Promise.all([updates, newUpdate]).then(noop);
+  });
   await onMessageReceived(connId, doc, message, trySend);
   await doc.flush();
-  await saveSharedDoc(resource, doc);
+  await updates;
   return { statusCode: 200 };
 }

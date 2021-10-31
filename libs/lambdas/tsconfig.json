@@ -13,6 +13,7 @@
     { "path": "../../libs/graphqlserver" },
     { "path": "../../libs/utils" },
     { "path": "../../libs/externaldata" },
-    { "path": "../../libs/sync-connection-lambdas" }
+    { "path": "../../libs/sync-connection-lambdas" },
+    { "path": "../../libs/sync-protocol" }
   ]
 }

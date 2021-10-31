@@ -14,7 +14,6 @@ module.exports = {
     '<rootDir>/libs/services',
     '<rootDir>/libs/utils',
     '<rootDir>/libs/backend-test-sandbox',
-    '<rootDir>/libs/dynamodb-lock',
     '<rootDir>/libs/sync-protocol',
     '<rootDir>/libs/sync-connection-lambdas',
   ],

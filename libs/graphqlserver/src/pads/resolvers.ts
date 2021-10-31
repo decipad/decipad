@@ -2,7 +2,6 @@ import assert from 'assert';
 import { nanoid } from 'nanoid';
 import { UserInputError } from 'apollo-server-lambda';
 import {
-  DocSyncRecord,
   ID,
   GraphqlContext,
   PageInput,
@@ -17,7 +16,7 @@ import {
 import tables from '@decipad/services/tables';
 import { subscribe } from '@decipad/services/pubsub';
 import { create as createPad2 } from '@decipad/services/pads';
-import { duplicate as duplicatePadContent } from '@decipad/services/blobs/pads';
+import { duplicateSharedDoc } from '@decipad/services/shared-doc';
 import Resource from '@decipad/graphqlresource';
 import { requireUser, isAuthenticatedAndAuthorized } from '../authorization';
 import paginate from '../utils/paginate';
@@ -140,18 +139,8 @@ const resolvers = {
       );
 
       const oldId = `/pads/${id}/content`;
-      const oldDoc = await data.docsync.get({ id: oldId });
-      if (oldDoc) {
-        const newId = `/pads/${clonedPad.id}/content`;
-        await data.docsync.withLock(
-          newId,
-          async (docSync: DocSyncRecord = { id: newId, _version: 0 }) => {
-            // eslint-disable-next-line no-underscore-dangle
-            await duplicatePadContent(oldDoc.id, oldDoc._version, newId);
-            return docSync;
-          }
-        );
-      }
+      const newId = `/pads/${clonedPad.id}/content`;
+      await duplicateSharedDoc(oldId, newId);
 
       return clonedPad;
     },

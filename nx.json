@@ -60,9 +60,6 @@
     "docsync": {
       "tags": []
     },
-    "dynamodb-lock": {
-      "tags": []
-    },
     "editor": {
       "tags": []
     },

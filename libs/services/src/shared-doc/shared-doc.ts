@@ -1,9 +1,10 @@
-import { queues } from '@architect/functions';
-import { nanoid } from 'nanoid';
-import { applyUpdate, encodeStateAsUpdate } from 'yjs';
+import { applyUpdate } from 'yjs';
 import { BroadcastFunction, WSSharedDoc } from '@decipad/sync-protocol';
-import tables from '../tables';
-import * as pads from '../blobs/pads';
+import tables, { allPages } from '../tables';
+
+function seq() {
+  return `${Date.now()}:${Math.floor(Math.random() * 10000)}`;
+}
 
 export async function getSharedDoc(
   id: string,
@@ -12,44 +13,48 @@ export async function getSharedDoc(
 ): Promise<WSSharedDoc> {
   const data = await tables();
   const doc = new WSSharedDoc(id, myConn, broadcast);
-  const ds = await data.docsync.get({ id });
-  if (ds && ds.path) {
-    const update = await pads.get(ds.path);
-    if (update) {
-      applyUpdate(doc, update);
+
+  for await (const ds of allPages(data.docsync, {
+    KeyConditionExpression: 'id = :id',
+    ExpressionAttributeValues: {
+      ':id': id,
+    },
+  })) {
+    if (ds) {
+      const { data: d } = ds;
+      applyUpdate(doc, Buffer.from(d, 'base64'));
     }
   }
   return doc;
 }
 
-export async function saveSharedDoc(
+export async function saveUpdate(
   id: string,
-  doc: WSSharedDoc
+  update: Uint8Array
 ): Promise<void> {
   const data = await tables();
-  const pathsToRemove: string[] = [];
-
-  await data.docsync.withLock(id, async (docsync = { id, _version: 0 }) => {
-    const { path: previousPath } = docsync;
-    if (previousPath) {
-      pathsToRemove.push(previousPath);
-      const previousDoc = await pads.get(previousPath);
-      if (previousDoc != null) {
-        applyUpdate(doc, previousDoc);
-      }
-    }
-    const v = nanoid();
-    const path = `${id}/${v}`;
-    await pads.put(path, encodeStateAsUpdate(doc));
-    docsync.path = path;
-    return docsync;
+  await data.docsync.put({
+    id,
+    seq: seq(),
+    data: Buffer.from(update).toString('base64'),
   });
+}
 
-  if (pathsToRemove.length > 0) {
-    await queues.publish({
-      name: 'remove-old-docs',
-      payload: pathsToRemove,
-      delaySeconds: 60, // don't remove immediately, some clients may still need old versions
-    });
+export async function duplicateSharedDoc(id: string, newId: string) {
+  const data = await tables();
+
+  for await (const ds of allPages(data.docsync, {
+    KeyConditionExpression: 'id = :id',
+    ExpressionAttributeValues: {
+      ':id': id,
+    },
+  })) {
+    if (ds) {
+      await data.docsync.put({
+        id: newId,
+        seq: ds.seq,
+        data: ds.data,
+      });
+    }
   }
 }

@@ -1,19 +1,15 @@
 import { FC, useMemo, useState } from 'react';
 import {
-  useCursors,
-  withCursor,
-  withYjs,
+  // useCursors,
   YjsEditor,
   CursorEditor,
-  SyncElement,
 } from 'slate-yjs';
-import * as awareness from 'y-protocols/awareness';
 import {
   ProgramBlocksContextProvider,
   ResultsContextProvider,
   ExternalAuthenticationContextProvider,
 } from '@decipad/ui';
-import { createEditor, Editor as EditorBase } from 'slate';
+import { Editor as EditorBase } from 'slate';
 import { Plate, useStoreEditorRef } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { DndProvider } from 'react-dnd';

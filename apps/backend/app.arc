@@ -184,7 +184,7 @@ externaldatasourcekeys
 
 docsync
   id *String
-  _version Number
+  seq **String
 
 @indexes
 users
@@ -309,7 +309,6 @@ usertaggedresources-changes
 fileattachments-changes
 docsync-changes
 sync-after-connect
-remove-old-docs
 
 @plugins
 s3

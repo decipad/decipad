@@ -1,10 +1,12 @@
 /* eslint-disable no-underscore-dangle */
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import Boom from '@hapi/boom';
+import { encodeStateAsUpdate } from 'yjs';
+import { nanoid } from 'nanoid';
 import { authenticate } from '@decipad/services/authentication';
 import { expectAuthorized } from '@decipad/services/authorization';
-import { get as getPadContent } from '@decipad/services/blobs/pads';
-import tables from '@decipad/services/tables';
+import { getSharedDoc } from '@decipad/services/shared-doc';
+import { broadcast } from '@decipad/sync-connection-lambdas';
 import { decode } from '../../common/resource';
 import handle from '../handle';
 
@@ -23,10 +25,9 @@ exports.handler = handle(async (event: APIGatewayProxyEvent) => {
     permissionType: 'READ',
   });
 
-  const data = await tables();
-  const doc = await data.docsync.get({ id });
-  if (!doc || !doc.path) {
-    throw Boom.notFound('Not found');
+  const doc = await getSharedDoc(id, nanoid(), broadcast);
+  if (!doc) {
+    throw Boom.notFound();
   }
-  return getPadContent(doc.path);
+  return Buffer.from(encodeStateAsUpdate(doc)).toString('base64');
 });

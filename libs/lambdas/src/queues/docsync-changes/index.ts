@@ -1,6 +1,10 @@
 import assert from 'assert';
+import { nanoid } from 'nanoid';
 import { TableRecordChanges, DocSyncRecord } from '@decipad/backendtypes';
-import { remove as removeContent } from '@decipad/services/blobs/pads';
+import tables from '@decipad/services/tables';
+import { WSSharedDoc } from '@decipad/sync-protocol';
+import { broadcast } from '@decipad/sync-connection-lambdas';
+import { applyUpdate, encodeStateAsUpdate } from 'yjs';
 import handle from '../handle';
 
 export const handler = handle(docSyncChangesHandler);
@@ -8,21 +12,39 @@ export const handler = handle(docSyncChangesHandler);
 async function docSyncChangesHandler(event: TableRecordChanges<DocSyncRecord>) {
   assert.strictEqual(event.table, 'docsync');
 
-  if (event.action === 'delete') {
-    await handleDocSyncDelete(event.recordBeforeDelete);
-  } else if (event.action === 'put') {
-    await handleDocSyncUpdate(event.args);
+  if (event.action === 'put') {
+    await handleDocSyncCreate(event.args);
   }
 }
 
-async function handleDocSyncUpdate({ id, _version }: DocSyncRecord) {
-  if (_version > 1) {
-    await removeContent(id, _version - 1);
-  }
-}
+async function handleDocSyncCreate({ id }: DocSyncRecord) {
+  // let's try and compact docsync entries
+  const data = await tables();
+  const doc = new WSSharedDoc(id, nanoid(), broadcast);
+  const parts = (
+    await data.docsync.query({
+      KeyConditionExpression: 'id = :id',
+      ExpressionAttributeValues: {
+        ':id': id,
+      },
+    })
+  ).Items;
 
-async function handleDocSyncDelete({ id, _version }: DocSyncRecord) {
-  if (_version > 0) {
-    await removeContent(id, _version - 1);
+  if (parts.length) {
+    for (const part of parts) {
+      applyUpdate(doc, Buffer.from(part.data, 'base64'));
+    }
+
+    await data.docsync.put({
+      id,
+      seq: `${Date.now()}:${nanoid()}`,
+      data: Buffer.from(encodeStateAsUpdate(doc)).toString('base64'),
+    });
+
+    for (const part of parts) {
+      data.docsync.delete({ id: part.id, seq: part.seq });
+    }
   }
+
+  return { statusCode: 200 };
 }

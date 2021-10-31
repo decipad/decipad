@@ -80,14 +80,15 @@
       "@decipad/backend-test-sandbox": [
         "libs/backend-test-sandbox/src/index.ts"
       ],
-      "@decipad/dynamodb-lock": ["libs/dynamodb-lock/src/index.ts"],
       "@decipad/sync-protocol": ["libs/sync-protocol/src/index.ts"],
       "@decipad/y-indexeddb": ["libs/y-indexeddb/src/index.ts"],
       "@decipad/y-websocket": ["libs/y-websocket/src/index.ts"],
       "@decipad/fnqueue": ["libs/fnqueue/src/index.ts"],
       "@decipad/fetch": ["libs/fetch/src/index.ts"],
       "@decipad/slate-yjs": ["libs/slate-yjs/src/index.ts"],
-      "@decipad/sync-connection-lambdas": ["libs/sync-connection-lambdas/src/index.ts"]
+      "@decipad/sync-connection-lambdas": [
+        "libs/sync-connection-lambdas/src/index.ts"
+      ]
     }
   },
   "files": [],

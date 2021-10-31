@@ -9,7 +9,6 @@
     { "path": "../../libs/config" },
     { "path": "../../libs/meta" },
     { "path": "../../libs/utils" },
-    { "path": "../../libs/dynamodb-lock" },
     { "path": "../../libs/sync-protocol" }
   ]
 }
