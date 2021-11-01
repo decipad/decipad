@@ -46,6 +46,7 @@ export async function onMessage(
   const messageType = decoding.readVarUint(decoder);
   switch (messageType) {
     case messageSync:
+      console.log('IZ A MESSAGe SYNC', message);
       encoding.writeVarUint(encoder, messageSync);
       syncProtocol.readSyncMessage(decoder, encoder, doc, null);
       if (encoding.length(encoder) > 1) {

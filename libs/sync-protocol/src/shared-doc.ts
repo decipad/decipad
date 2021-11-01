@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-var-requires */
 import { Doc as YDoc } from 'yjs';
 import { Awareness as AwarenessType } from 'y-protocols/awareness';
-import { getDefined } from '@decipad/utils';
+import { getDefined, noop } from '@decipad/utils';
 import { messageAwareness, messageSync, BroadcastFunction } from './shared';
 
 const awarenessProtocol = require('y-protocols/dist/awareness.cjs');
@@ -22,7 +22,7 @@ export class WSSharedDoc extends YDoc {
   conns: Map<string, Set<number>>;
   awareness: AwarenessType;
   broadcast: BroadcastFunction | undefined;
-  pending: Promise<boolean> = Promise.resolve(true);
+  pending: Promise<void> = Promise.resolve();
 
   constructor(name: string, myConn: string, broadcast?: BroadcastFunction) {
     super();
@@ -69,6 +69,7 @@ export class WSSharedDoc extends YDoc {
 
     const docUpdateHandler = (update: Uint8Array) => {
       if (this.broadcast) {
+        console.log('will broadcast update');
         const encoder = encoding.createEncoder();
         encoding.writeVarUint(encoder, messageSync);
         syncProtocol.writeUpdate(encoder, update);
@@ -85,6 +86,6 @@ export class WSSharedDoc extends YDoc {
   }
 
   queuePending(p: Promise<unknown>): void {
-    this.pending = Promise.all([this.pending, p]).then(() => true);
+    this.pending = Promise.all([this.pending, p]).then(noop);
   }
 }

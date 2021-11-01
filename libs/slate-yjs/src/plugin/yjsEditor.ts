@@ -91,6 +91,10 @@ function applyLocalOperations(editor: YjsEditor): void {
  * Apply Yjs events to slate
  */
 function applyRemoteYjsEvents(editor: YjsEditor, events: Y.YEvent[]): void {
+  console.log(
+    'applyRemoteYjsEvents',
+    events.map((event) => event.transaction.origin)
+  );
   Editor.withoutNormalizing(editor, () =>
     YjsEditor.asRemote(editor, () =>
       applyYjsEvents(

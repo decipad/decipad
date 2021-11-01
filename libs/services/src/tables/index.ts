@@ -1,5 +1,6 @@
 /* eslint-disable no-underscore-dangle */
 // eslint-disable-next-line import/no-extraneous-dependencies
+import { DocumentClient } from 'aws-sdk/clients/dynamodb';
 import arc from '@architect/functions';
 import {
   ConcreteDataTable,
@@ -8,7 +9,11 @@ import {
   DataTables,
   EnhancedDataTables,
   TableRecordIdentifier,
+  VersionedDataTable,
+  VersionedTableRecord,
+  VersionedDataTables,
 } from '@decipad/backendtypes';
+import { withLock, WithLockUserFunction } from '@decipad/dynamodb-lock';
 import timestamp from '../common/timestamp';
 import allPages from './all-pages';
 
@@ -37,6 +42,8 @@ const observedTables: (keyof DataTables)[] = [
   'docsync',
 ];
 
+const versionedTables: (keyof VersionedDataTables)[] = ['docsync'];
+
 let tablesPromise: Promise<DataTables>;
 
 export default async function tables(): Promise<DataTables> {
@@ -54,6 +61,9 @@ export default async function tables(): Promise<DataTables> {
         }
         for (const observedTable of observedTables) {
           observe(dataTables, observedTable);
+        }
+        for (const versionedTable of versionedTables) {
+          withWithVersion(dataTables, arc.tables.doc, versionedTable);
         }
         resolve(dataTables);
       })
@@ -146,4 +156,20 @@ function enhance(dataTables: DataTables, tableName: keyof DataTables) {
 
     return table.put(doc, noEvents);
   };
+}
+
+function withWithVersion(
+  dataTables: DataTables,
+  db: DocumentClient,
+  tableName: keyof VersionedDataTables
+) {
+  const table = dataTables[tableName];
+  if (!table) {
+    throw new Error(`No table named ${tableName}`);
+  }
+  const locking = withLock(db, tableName);
+  (table as VersionedDataTable<VersionedTableRecord>).withLock = (
+    id: string,
+    fn: WithLockUserFunction<VersionedTableRecord>
+  ) => locking(id, fn);
 }

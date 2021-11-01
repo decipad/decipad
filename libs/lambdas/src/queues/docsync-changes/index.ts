@@ -19,35 +19,40 @@ async function docSyncChangesHandler(event: TableRecordChanges<DocSyncRecord>) {
 
 async function handleDocSyncCreate({ id }: DocSyncRecord) {
   // let's try and compact docsync entries
-  const data = await tables();
-  const doc = new WSSharedDoc(id, nanoid(), broadcast);
-  const parts = (
-    await data.docsync.query({
-      KeyConditionExpression: 'id = :id',
-      ExpressionAttributeValues: {
-        ':id': id,
-      },
-    })
-  ).Items;
+  // const data = await tables();
+  // const doc = new WSSharedDoc(id, nanoid(), broadcast);
+  // const parts = (
+  //   await data.docsync.query({
+  //     KeyConditionExpression: 'id = :id',
+  //     ExpressionAttributeValues: {
+  //       ':id': id,
+  //     },
+  //   })
+  // ).Items;
 
-  if (parts.length) {
-    for (const part of parts) {
-      applyUpdate(doc, Buffer.from(part.data, 'base64'));
-    }
+  // if (parts.length > 1) {
+  //   for (const part of parts) {
+  //     applyUpdate(doc, Buffer.from(part.data, 'base64'));
+  //   }
 
-    await data.docsync.put(
-      {
-        id,
-        seq: `${Date.now()}:${nanoid()}`,
-        data: Buffer.from(encodeStateAsUpdate(doc)).toString('base64'),
-      },
-      true
-    );
+  //   await data.docsync.put(
+  //     {
+  //       id,
+  //       seq: `${Date.now()}:${nanoid()}`,
+  //       data: Buffer.from(encodeStateAsUpdate(doc)).toString('base64'),
+  //     },
+  //     true
+  //   );
 
-    for (const part of parts) {
-      data.docsync.delete({ id: part.id, seq: part.seq }, true);
-    }
-  }
+  //   console.log(
+  //     'docsync-changes. now doc is',
+  //     doc.getArray().toJSON()
+  //   );
+
+  //   for (const part of parts) {
+  //     data.docsync.delete({ id: part.id, seq: part.seq }, true);
+  //   }
+  // }
 
   return { statusCode: 200 };
 }

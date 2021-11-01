@@ -430,7 +430,7 @@ export interface DataTables extends EnhancedDataTables {
   userkeyvalidations: DataTable<UserKeyValidationRecord>;
   collabs: DataTable<CollabRecord>;
   connections: DataTable<ConnectionRecord>;
-  docsync: DataTable<DocSyncRecord>;
+  docsync: VersionedDataTable<DocSyncRecord>;
 }
 
 export type ConcreteRecord =
@@ -473,8 +473,7 @@ export interface VersionedTableRecord extends TableRecordBase {
   _version: number;
 }
 
-export interface DocSyncRecord extends TableRecordBase {
-  seq: string;
+export interface DocSyncRecord extends VersionedTableRecord {
   data: string;
 }
 
@@ -485,6 +484,10 @@ export type VersionedDataTable<T extends VersionedTableRecord> =
       fn: (record: T | undefined) => Promise<T>
     ) => Promise<T>;
   };
+
+export interface VersionedDataTables {
+  docsync: VersionedDataTable<DocSyncRecord>;
+}
 
 /* Lambda */
 

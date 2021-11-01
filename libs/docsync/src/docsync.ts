@@ -169,6 +169,7 @@ export function withDocSync(
   docId: string,
   options: Options = {}
 ): DocSyncEditor {
+  console.log('withDocSync');
   const {
     ws = true,
     connect = ws,
@@ -176,7 +177,6 @@ export function withDocSync(
     WebSocketPolyfill,
   } = options;
   const doc = new YDoc();
-  const shared = doc.getArray<SyncElement>('content');
   const store = new IndexeddbPersistence(docId, doc);
 
   const beforeConnect = async (provider: WebsocketProvider) => {
@@ -204,7 +204,10 @@ export function withDocSync(
   } else {
     awareness = new Awareness(doc);
   }
+  const shared = doc.getArray<SyncElement>();
+  doc.on('update', () => {
+    console.log('about to send uypudate', doc.getArray().toJSON());
+  });
   const syncEditor = withCursor(withYjs(editor, shared), getDefined(awareness));
-  const withDocSyncEditor = docSyncEditor(syncEditor, shared, doc, store, wsp);
-  return withDocSyncEditor;
+  return docSyncEditor(syncEditor, shared, doc, store, wsp);
 }

@@ -122,13 +122,26 @@ const readMessage = (
   provider: WebsocketProvider,
   buf: string | Uint8Array,
   emitSynced: boolean,
-  base64Encoded = false
+  isBase64Encoded = false
 ): encoding.Encoder => {
-  const messageString =
-    typeof (buf === 'string') || !base64Encoded
-      ? buf
-      : Buffer.from(buf).toString('utf-8');
-  const message = Buffer.from(messageString, 'base64');
+  if (typeof buf === 'string') {
+    try {
+      buf = JSON.parse(buf);
+      console.log('WAS JSON');
+    } catch (err) {
+      // do nothing
+    }
+  }
+  if (isBase64Encoded && typeof buf !== 'string') {
+    throw new TypeError('Expected string as message');
+  }
+  if (!isBase64Encoded && typeof buf === 'string') {
+    throw new TypeError('Expected buffer as message');
+  }
+  console.log('readMessage', buf);
+  const message = isBase64Encoded
+    ? Buffer.from(buf as string, 'base64')
+    : (buf as Uint8Array);
   const decoder = decoding.createDecoder(message);
   const encoder = encoding.createEncoder();
   const messageType = decoding.readVarUint(decoder);
@@ -159,7 +172,7 @@ const setupWS = (provider: WebsocketProvider) => {
 
     websocket.onmessage = (event) => {
       provider.wsLastMessageReceived = time.getUnixTime();
-      const encoder = readMessage(provider, event.data, true);
+      const encoder = readMessage(provider, event.data, true, true);
       if (encoding.length(encoder) > 1) {
         const message = encoding.toUint8Array(encoder);
         provider.send(message);
@@ -377,14 +390,13 @@ export class WebsocketProvider extends Observable<string> {
 
   send(message: Uint8Array): void {
     if (this.wsconnected && this.ws) {
-      const encodedMessage = encodeMessage(message);
-      this.ws.send(encodedMessage);
+      this.ws.send(encodeMessage(message));
     }
   }
 
   private _bcSubscriber(data: ArrayBuffer) {
     this.mux(() => {
-      const encoder = readMessage(this, new Uint8Array(data), false, true);
+      const encoder = readMessage(this, new Uint8Array(data), false);
       if (encoding.length(encoder) > 1) {
         bc.publish(this.bcChannel, encoding.toUint8Array(encoder));
       }
@@ -396,6 +408,10 @@ export class WebsocketProvider extends Observable<string> {
       const encoder = encoding.createEncoder();
       encoding.writeVarUint(encoder, messageSync);
       syncProtocol.writeUpdate(encoder, update);
+      // console.log(
+      //   'about to send uypudate',
+      //   this.doc.getArray'children').toJSON()
+      // );
       broadcastMessage(this, encoding.toUint8Array(encoder));
       this.emit('saved', [this]);
     }

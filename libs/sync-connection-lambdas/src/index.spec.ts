@@ -88,7 +88,7 @@ test('connection', (ctx) => {
 
   it('makes some changes', async () => {
     return new Promise((resolve) => {
-      const children = doc.getArray<TextNode>('children');
+      const children = doc.getArray<TextNode>();
       const textNode = new YMap<YText>();
       children.push([textNode]);
       textNode.set('text', new YText('hey'));
@@ -130,7 +130,7 @@ test('connection', (ctx) => {
 
   it('gets the previous state', async () => {
     await waitForExpect(() => {
-      const children = doc.getArray<TextNode>('children');
+      const children = doc.getArray<TextNode>();
       expect(children).toHaveLength(1);
       const textNode = children.get(0);
       expect(textNode).toBeDefined();

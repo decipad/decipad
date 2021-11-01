@@ -13,6 +13,7 @@ export async function getSharedDoc(
 ): Promise<WSSharedDoc> {
   const data = await tables();
   const doc = new WSSharedDoc(id, myConn, broadcast);
+  let updateCount = 0;
 
   for await (const ds of allPages(data.docsync, {
     KeyConditionExpression: 'id = :id',
@@ -21,10 +22,12 @@ export async function getSharedDoc(
     },
   })) {
     if (ds) {
-      const { data: d } = ds;
-      applyUpdate(doc, Buffer.from(d, 'base64'));
+      updateCount += 1;
+      doc.transact(() => applyUpdate(doc, Buffer.from(ds.data, 'base64')));
     }
   }
+
+  console.log(`getSharedDoc got ${updateCount} updates`);
   return doc;
 }
 
@@ -33,11 +36,13 @@ export async function saveUpdate(
   update: Uint8Array
 ): Promise<void> {
   const data = await tables();
-  await data.docsync.put({
+  const newDocSyncRecord = {
     id,
     seq: seq(),
     data: Buffer.from(update).toString('base64'),
-  });
+  };
+  await data.docsync.put(newDocSyncRecord);
+  console.log('saved update', newDocSyncRecord);
 }
 
 export async function duplicateSharedDoc(id: string, newId: string) {

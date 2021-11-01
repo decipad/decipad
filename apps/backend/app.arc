@@ -184,6 +184,9 @@ externaldatasourcekeys
 
 docsync
   id *String
+
+docsyncupdates
+  id *String
   seq **String
 
 @indexes

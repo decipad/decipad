@@ -1,15 +1,9 @@
-import { FC, useMemo, useState } from 'react';
-import {
-  // useCursors,
-  YjsEditor,
-  CursorEditor,
-} from 'slate-yjs';
+import { FC, useMemo, useState, useEffect } from 'react';
 import {
   ProgramBlocksContextProvider,
   ResultsContextProvider,
   ExternalAuthenticationContextProvider,
 } from '@decipad/ui';
-import { Editor as EditorBase } from 'slate';
 import { Plate, useStoreEditorRef } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { DndProvider } from 'react-dnd';
@@ -57,11 +51,19 @@ const SlateEditor = ({
   const { results, languagePlugin } = useLanguagePlugin();
 
   // DocSync
-  const editor: (EditorBase & YjsEditor & CursorEditor) | undefined =
-    useDocSync({
-      padId,
-      editor: editor1,
-    });
+  const editor = useDocSync({
+    padId,
+    editor: editor1,
+  });
+
+  useEffect(() => {
+    return () => {
+      if (editor) {
+        editor.disconnect();
+        editor.destroy();
+      }
+    };
+  }, [editor]);
 
   // Cursor remote presence
   // useCursors(editor);
