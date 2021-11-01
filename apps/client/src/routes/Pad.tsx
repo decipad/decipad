@@ -8,7 +8,8 @@ import {
 import { LoadingSpinnerPage, PadTopbar } from '@decipad/ui';
 import styled from '@emotion/styled';
 import { FC } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useHistory, useLocation } from 'react-router-dom';
+import { useGetWorkspaceById } from '../queries/useGetWorkspaceById';
 
 const Wrapper = styled('div')({
   padding: '16px',
@@ -40,14 +41,6 @@ const LinkButton = styled(Link)({
   gap: '0.75rem',
 });
 
-const TopBarWrapper = styled('div')({
-  display: 'flex',
-  width: '100%',
-  justifyContent: 'space-between',
-  alignItems: 'center',
-  paddingBottom: '16px',
-});
-
 const EditorWrapper = styled('div')({
   position: 'relative',
   marginTop: '32px',
@@ -74,6 +67,7 @@ export const Pad = ({
   padId,
   enableShare = true,
 }: PadProps): ReturnType<FC> => {
+  const history = useHistory();
   const { search } = useLocation();
   const secret = new URLSearchParams(search).get('secret') ?? undefined;
 
@@ -84,20 +78,30 @@ export const Pad = ({
       ? { headers: { authorization: `Bearer ${secret}` } }
       : undefined,
   });
+
+  const {
+    data: workspace,
+    loading: workspaceLoading,
+    error: workspaceError,
+  } = useGetWorkspaceById({
+    variables: { id: workspaceId },
+  });
   // const [shareMenuOpen, setShareMenuOpen] = useState(false);
   // const [sharePadWithEmail] = useSharePadWithEmail();
   // const [sharePadWithSecret, { loading: secretLoading }] =
   //   useSharePadWithSecret();
   // const [shareSecret, setShareSecret] = useState<string>();
 
-  if (loading) {
+  if (loading || workspaceLoading) {
     return <LoadingSpinnerPage />;
   }
 
-  if (error) {
+  if (error || workspaceError) {
     return (
       <ErrorWrapper>
-        <ErrorHeader>Error loading pad: ${error.message}</ErrorHeader>
+        <ErrorHeader>
+          Error loading pad: ${error?.message || workspaceError?.message}
+        </ErrorHeader>
         <LinkButton to={`/workspaces/${workspaceId}`}>
           Back to workspace
         </LinkButton>
@@ -165,7 +169,11 @@ export const Pad = ({
           Documentation
         </a>
       </TopBarWrapper> */}
-      <PadTopbar />
+      <PadTopbar
+        workspaceName={workspace?.getWorkspaceById?.name || ''}
+        padName={data?.getPadById?.name || '<unnamed-pad>'}
+        workspaceOnClick={() => history.push(`/workspaces/${workspaceId}`)}
+      />
       <EditorWrapper>
         <EditorInner>
           {data && data.getPadById && (

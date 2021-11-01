@@ -16,13 +16,27 @@ const topbarSideStyles = css({
   gap: '1rem',
 });
 
-export const PadTopbar = (): ReturnType<FC> => {
+export interface PadTopbarProps {
+  workspaceName: string;
+  padName: string;
+  workspaceOnClick: () => void;
+}
+
+export const PadTopbar = ({
+  workspaceName,
+  padName,
+  workspaceOnClick,
+}: PadTopbarProps): ReturnType<FC> => {
   return (
     <div css={topbarWrapperStyles}>
       {/* Left side */}
       <div css={topbarSideStyles}>
-        <BackButton />
-        <PadPath workspaceName="John's Workspace" padName="Use of funds" />
+        <BackButton onClick={workspaceOnClick} />
+        <PadPath
+          workspaceName={workspaceName}
+          padName={padName}
+          workspaceOnClick={workspaceOnClick}
+        />
       </div>
 
       {/* Right side */}
