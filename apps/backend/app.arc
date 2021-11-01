@@ -21,8 +21,6 @@ get /api/auth/providers
 get /api/auth/error
 get /api/auth/token
 get /api/auth/verify-request
-get /api/doc/:id/:secret
-get /api/syncdoc/:id
 get /api/invites/:inviteid/accept
 get /api/userkeyvalidations/:userkeyvalidationid/validate
 get /api/externaldatasources/:id/auth
@@ -310,7 +308,7 @@ pads-changes
 tags-changes
 usertaggedresources-changes
 fileattachments-changes
-docsync-changes
+docsyncupdates-changes
 sync-after-connect
 
 @plugins

@@ -257,6 +257,33 @@
         }
       }
     },
+    "dynamodb-lock": {
+      "root": "libs/dynamodb-lock",
+      "sourceRoot": "libs/dynamodb-lock/src",
+      "projectType": "library",
+      "targets": {
+        "lint": {
+          "executor": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": ["libs/dynamodb-lock/**/*.ts"],
+            "maxWarnings": 0
+          }
+        },
+        "test": {
+          "executor": "@nrwl/jest:jest",
+          "outputs": ["coverage/libs/dynamodb-lock"],
+          "options": {
+            "jestConfig": "libs/dynamodb-lock/jest.config.js"
+          }
+        },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": {
+            "command": "yarn tsc -b libs/dynamodb-lock"
+          }
+        }
+      }
+    },
     "editor": {
       "root": "libs/editor",
       "sourceRoot": "libs/editor/src",
@@ -573,35 +600,6 @@
         }
       }
     },
-    "sync-protocol": {
-      "root": "libs/sync-protocol",
-      "sourceRoot": "libs/sync-protocol/src",
-      "projectType": "library",
-      "targets": {
-        "lint": {
-          "executor": "@nrwl/linter:eslint",
-          "options": {
-            "lintFilePatterns": ["libs/sync-protocol/**/*.ts"],
-            "maxWarnings": 0
-          }
-        },
-        "test": {
-          "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/sync-protocol"],
-          "options": {
-            "jestConfig": "libs/sync-protocol/jest.config.js",
-            "passWithNoTests": false,
-            "testCoverage": true
-          }
-        },
-        "typecheck": {
-          "executor": "@nrwl/workspace:run-commands",
-          "options": {
-            "command": "yarn tsc -b libs/sync-protocol"
-          }
-        }
-      }
-    },
     "testutils": {
       "root": "libs/testutils",
       "sourceRoot": "libs/testutils/src",
@@ -750,6 +748,26 @@
         }
       }
     },
+    "y-dynamodb": {
+      "root": "libs/y-dynamodb",
+      "sourceRoot": "libs/y-dynamodb/src",
+      "projectType": "library",
+      "targets": {
+        "lint": {
+          "executor": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": ["libs/y-dynamodb/**/*.ts"],
+            "maxWarnings": 0
+          },
+          "typecheck": {
+            "executor": "@nrwl/workspace:run-commands",
+            "options": {
+              "command": "yarn tsc -b libs/y-dynamodb"
+            }
+          }
+        }
+      }
+    },
     "y-websocket": {
       "root": "libs/y-websocket",
       "sourceRoot": "libs/y-websocket/src",
@@ -766,6 +784,26 @@
           "executor": "@nrwl/workspace:run-commands",
           "options": {
             "command": "yarn tsc -b libs/y-websocket"
+          }
+        }
+      }
+    },
+    "y-lambdawebsocket": {
+      "root": "libs/y-lambdawebsocket",
+      "sourceRoot": "libs/y-lambdawebsocket/src",
+      "projectType": "library",
+      "targets": {
+        "lint": {
+          "executor": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": ["libs/y-lambdawebsocket/**/*.ts"],
+            "maxWarnings": 0
+          }
+        },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": {
+            "command": "yarn tsc -b libs/y-lambdawebsocket"
           }
         }
       }

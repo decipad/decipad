@@ -1,7 +1,7 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "lib": ["esnext", "dom"],
+    "lib": ["esnext", "dom"]
   },
   "include": ["src"],
   "references": [
@@ -10,7 +10,8 @@
     { "path": "../y-indexeddb" },
     { "path": "../y-websocket" },
     { "path": "../slate-yjs" },
-    { "path": "../sync-protocol" },
-    { "path": "../fetch" }
+    { "path": "../fetch" },
+    { "path": "../sync-connection-lambdas" },
+    { "path": "../backend-test-sandbox" }
   ]
 }

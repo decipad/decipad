@@ -1,10 +1,10 @@
-import Boom from '@hapi/boom';
+import { Doc as YDoc } from 'yjs';
 import { HttpResponse } from '@architect/functions';
+import Boom from '@hapi/boom';
 import tables from '@decipad/services/tables';
-import { onDisconnect as onDisconnecProtocol } from '@decipad/sync-protocol';
-import { getSharedDoc, saveUpdate } from '@decipad/services/shared-doc';
-import { getDefined, noop } from '@decipad/utils';
-import { broadcast } from './broadcast';
+import { DynamodbPersistence } from '@decipad/y-dynamodb';
+import { LambdaWebsocketProvider } from '@decipad/y-lambdawebsocket';
+import { getDefined } from '@decipad/utils';
 
 export async function onDisconnect(connId: string): Promise<HttpResponse> {
   const data = await tables();
@@ -12,17 +12,16 @@ export async function onDisconnect(connId: string): Promise<HttpResponse> {
   if (!conn) {
     throw Boom.resourceGone();
   }
-
   const resource = getDefined(conn.room, 'no room in connection');
-  const doc = await getSharedDoc(resource, connId, broadcast);
-  let updates = Promise.resolve();
-  doc.on('update', (update: Uint8Array) => {
-    updates = Promise.all([updates, saveUpdate(resource, update)]).then(noop);
-  });
-  onDisconnecProtocol(connId, doc);
-  await doc.flush();
-  await updates;
-  await data.connections.delete({ id: connId });
+  const doc = new YDoc();
+  const persistence = new DynamodbPersistence(resource, doc);
+  const comms = new LambdaWebsocketProvider(resource, connId, doc);
+  await persistence.flush();
+
+  await comms.onClose();
+
+  await comms.flush();
+  await persistence.flush();
 
   return { statusCode: 200 };
 }

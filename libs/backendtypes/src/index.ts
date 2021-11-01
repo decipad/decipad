@@ -431,6 +431,7 @@ export interface DataTables extends EnhancedDataTables {
   collabs: DataTable<CollabRecord>;
   connections: DataTable<ConnectionRecord>;
   docsync: VersionedDataTable<DocSyncRecord>;
+  docsyncupdates: DataTable<DocSyncUpdateRecord>;
 }
 
 export type ConcreteRecord =
@@ -448,7 +449,8 @@ export type ConcreteRecord =
   | UserTagRecord
   | VerificationRequestRecord
   | SubscriptionRecord
-  | DocSyncRecord;
+  | DocSyncRecord
+  | DocSyncUpdateRecord;
 
 export type TableRecord = VirtualRecord | ConcreteRecord;
 
@@ -474,9 +476,14 @@ export interface VersionedTableRecord extends TableRecordBase {
 }
 
 export interface DocSyncRecord extends VersionedTableRecord {
-  data: string;
+  data?: string;
+  seq?: number[];
 }
 
+export interface DocSyncUpdateRecord extends TableRecordBase {
+  seq: string;
+  data: string;
+}
 export type VersionedDataTable<T extends VersionedTableRecord> =
   DataTable<T> & {
     withLock: (

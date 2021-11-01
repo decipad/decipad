@@ -74,21 +74,22 @@
       "@decipad/services/workspaces": ["libs/services/src/workspaces"],
       "@decipad/services/invites": ["libs/services/src/invites"],
       "@decipad/services/externaldata": ["libs/services/src/externaldata"],
-      "@decipad/services/shared-doc": ["libs/services/src/shared-doc"],
       "@decipad/utils": ["libs/utils/src/index.ts"],
       "@decipad/externaldata": ["libs/externaldata/src/index.ts"],
       "@decipad/backend-test-sandbox": [
         "libs/backend-test-sandbox/src/index.ts"
       ],
-      "@decipad/sync-protocol": ["libs/sync-protocol/src/index.ts"],
       "@decipad/y-indexeddb": ["libs/y-indexeddb/src/index.ts"],
       "@decipad/y-websocket": ["libs/y-websocket/src/index.ts"],
+      "@decipad/y-lambdawebsocket": ["libs/y-lambdawebsocket/src/index.ts"],
+      "@decipad/y-dynamodb": ["libs/y-dynamodb/src/index.ts"],
       "@decipad/fnqueue": ["libs/fnqueue/src/index.ts"],
       "@decipad/fetch": ["libs/fetch/src/index.ts"],
       "@decipad/slate-yjs": ["libs/slate-yjs/src/index.ts"],
       "@decipad/sync-connection-lambdas": [
         "libs/sync-connection-lambdas/src/index.ts"
-      ]
+      ],
+      "@decipad/dynamodb-lock": ["libs/dynamodb-lock/src/index.ts"]
     }
   },
   "files": [],

@@ -7,9 +7,10 @@
   "references": [
     { "path": "../utils" },
     { "path": "../services" },
-    { "path": "../sync-protocol" },
     { "path": "../backend-test-sandbox" },
     { "path": "../y-websocket" },
+    { "path": "../y-dynamodb" },
+    { "path": "../y-lambdawebsocket" },
     { "path": "../backendtypes" }
   ]
 }

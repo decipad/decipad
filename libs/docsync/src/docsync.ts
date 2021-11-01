@@ -169,7 +169,6 @@ export function withDocSync(
   docId: string,
   options: Options = {}
 ): DocSyncEditor {
-  console.log('withDocSync');
   const {
     ws = true,
     connect = ws,
@@ -205,9 +204,6 @@ export function withDocSync(
     awareness = new Awareness(doc);
   }
   const shared = doc.getArray<SyncElement>();
-  doc.on('update', () => {
-    console.log('about to send uypudate', doc.getArray().toJSON());
-  });
   const syncEditor = withCursor(withYjs(editor, shared), getDefined(awareness));
   return docSyncEditor(syncEditor, shared, doc, store, wsp);
 }

@@ -5,8 +5,8 @@ import path from 'path';
 import waitForExpect from 'wait-for-expect';
 import { Doc as YDoc, Text as YText, Map as YMap } from 'yjs';
 import { Workspace, Pad } from '@decipad/backendtypes';
-import { WebsocketProvider, WSStatus } from '../../y-websocket/src';
-import { testWithSandbox as test } from '../../backend-test-sandbox/src';
+import { WebsocketProvider, WSStatus } from '@decipad/y-websocket';
+import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
 
 type TextNode = YMap<YText>;
 

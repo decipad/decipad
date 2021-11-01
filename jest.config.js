@@ -9,6 +9,7 @@ module.exports = {
     '<rootDir>/libs/editor',
     '<rootDir>/libs/fnqueue',
     '<rootDir>/libs/docsync',
+    '<rootDir>/libs/dynamodb-lock',
     '<rootDir>/libs/queries',
     '<rootDir>/libs/testutils',
     '<rootDir>/libs/services',

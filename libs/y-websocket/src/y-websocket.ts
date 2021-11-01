@@ -12,6 +12,10 @@ import * as mutex from 'lib0/mutex';
 import { Observable } from 'lib0/observable';
 import * as math from 'lib0/math';
 
+export interface WSStatus {
+  status: 'disconnected' | 'connected' | 'connecting';
+}
+
 interface Options {
   connect?: boolean;
   connectBc?: boolean;
@@ -127,7 +131,6 @@ const readMessage = (
   if (typeof buf === 'string') {
     try {
       buf = JSON.parse(buf);
-      console.log('WAS JSON');
     } catch (err) {
       // do nothing
     }
@@ -138,7 +141,6 @@ const readMessage = (
   if (!isBase64Encoded && typeof buf === 'string') {
     throw new TypeError('Expected buffer as message');
   }
-  console.log('readMessage', buf);
   const message = isBase64Encoded
     ? Buffer.from(buf as string, 'base64')
     : (buf as Uint8Array);
@@ -258,9 +260,6 @@ const setupWS = (provider: WebsocketProvider) => {
 const broadcastMessage = (provider: WebsocketProvider, buf: Uint8Array) => {
   if (provider.wsconnected) {
     try {
-      if (!provider.ws) {
-        console.error('no ws');
-      }
       provider.send(buf);
     } catch (err) {
       if (

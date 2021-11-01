@@ -1,64 +1,32 @@
+import { Buffer } from 'buffer';
 import * as Y from 'yjs';
-import * as idb from 'lib0/indexeddb';
 import { Observable } from 'lib0/observable';
-import { getDefined } from '@decipad/utils';
+import { noop } from '@decipad/utils';
 import { fnQueue } from '@decipad/fnqueue';
-import tables from '@decipad/services/tables';
+import tables, { allPages } from '@decipad/services/tables';
+import { DocSyncRecord } from '@decipad/backendtypes';
 
-const updatesStoreName = 'updates';
-
-export const PREFERRED_TRIM_SIZE = 500;
-
-export async function fetchUpdates(
+async function fetchUpdates(
   ddbPersistence: DynamodbPersistence
 ): Promise<void> {
   return ddbPersistence._mux.push(async () => {
-    await maybeWithStore(ddbPersistence, false, async (store) => {
-      const updates = await idb.getAll(
-        store,
-        idb.createIDBKeyRangeLowerBound(ddbPersistence._dbref, false)
-      );
+    const data = await tables();
+    const updates: Uint8Array[] = [];
+    for await (const docsyncUpdate of allPages(data.docsyncupdates, {
+      KeyConditionExpression: 'id = :id',
+      ExpressionAttributeValues: {
+        ':id': ddbPersistence.name,
+      },
+    })) {
+      if (docsyncUpdate) {
+        updates.push(Buffer.from(docsyncUpdate.data, 'base64'));
+      }
+    }
 
-      ddbPersistence.doc.transact(() =>
-        updates.forEach((val) => Y.applyUpdate(ddbPersistence.doc, val))
-      );
-
-      await maybeWithStore(ddbPersistence, false, async (store2) => {
-        const lastKey = await idb.getLastKey(store2);
-        // eslint-disable-next-line no-param-reassign
-        ddbPersistence._dbref = lastKey + 1;
-        await maybeWithStore(ddbPersistence, false, async (store3) => {
-          const cnt = await idb.count(store3);
-          // eslint-disable-next-line no-param-reassign
-          ddbPersistence._dbsize = cnt;
-        });
-      });
-    });
+    ddbPersistence.doc.transact(() =>
+      updates.forEach((val) => Y.applyUpdate(ddbPersistence.doc, val))
+    );
   });
-}
-
-export async function storeState(
-  ddbPersistence: DynamodbPersistence,
-  forceStore = true
-): Promise<void> {
-  await fetchUpdates(ddbPersistence);
-
-  if (forceStore || ddbPersistence._dbsize >= PREFERRED_TRIM_SIZE) {
-    await maybeWithStore(ddbPersistence, false, async (store) => {
-      await idb.addAutoKey(store, Y.encodeStateAsUpdate(ddbPersistence.doc));
-      ddbPersistence.emit('saved', [ddbPersistence]);
-      await maybeWithStore(ddbPersistence, true, async (store2) => {
-        await idb.del(
-          store2,
-          idb.createIDBKeyRangeUpperBound(ddbPersistence._dbref, true)
-        );
-      });
-    });
-  }
-}
-
-export async function clearDocument(name: string): Promise<void> {
-  await idb.deleteDB(name);
 }
 
 export class DynamodbPersistence extends Observable<string> {
@@ -71,15 +39,10 @@ export class DynamodbPersistence extends Observable<string> {
   public _mux = fnQueue();
   public _destroyed = false;
 
-  private _db: Promise<IDBDatabase>;
-
   constructor(name: string, doc: Y.Doc) {
     super();
     this.doc = doc;
     this.name = name;
-    this._db = idb.openDB(name, (db) =>
-      idb.createStores(db, [['updates', { autoIncrement: true }]])
-    );
     this.whenSynced = this._init();
     this._storeUpdate = this._storeUpdate.bind(this);
     this.destroy = this.destroy.bind(this);
@@ -88,36 +51,40 @@ export class DynamodbPersistence extends Observable<string> {
   }
 
   private async _init(): Promise<DynamodbPersistence> {
-    this.db = await this._db;
     const currState = Y.encodeStateAsUpdate(this.doc);
     await fetchUpdates(this);
-    return maybeWithStore(
-      this,
-      true,
-      async (store): Promise<DynamodbPersistence> => {
-        await idb.addAutoKey(store, currState);
-        this.emit('synced', [this]);
-        this.synced = true;
-        return this;
+    const data = await tables();
+    await data.docsync.withLock(
+      this.name,
+      async (
+        docsync = { id: this.name, _version: 0, data: '' }
+      ): Promise<DocSyncRecord> => {
+        return {
+          id: docsync.id,
+          _version: docsync._version + 1,
+          data: Buffer.from(currState).toString('base64'),
+        };
       }
-    ).then((store) => {
-      return new Promise((resolve) => {
-        if (store) {
-          resolve(store);
-        }
-      });
-    });
+    );
+    this.synced = true;
+    return this;
   }
 
   private async _storeUpdate(update: Uint8Array) {
     await this._mux.push(async () => {
       await this.whenSynced;
       const data = await tables();
-      await maybeWithStore(this, true, async (store) => {
-        await idb.addAutoKey(store, update);
-        this.emit('saved', [this]);
+      await data.docsyncupdates.put({
+        id: this.name,
+        seq: `${Date.now()}:${Math.floor(Math.random() * 10000)}`,
+        data: Buffer.from(update).toString('base64'),
       });
+      this.emit('saved', [this]);
     });
+  }
+
+  flush(): Promise<void> {
+    return this._mux.flush().then(noop);
   }
 
   async destroy(): Promise<void> {

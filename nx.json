@@ -60,6 +60,9 @@
     "docsync": {
       "tags": []
     },
+    "dynamodb-lock": {
+      "tags": []
+    },
     "editor": {
       "tags": []
     },
@@ -105,9 +108,6 @@
     "services": {
       "tags": []
     },
-    "sync-protocol": {
-      "tags": []
-    },
     "testutils": {
       "tags": []
     },
@@ -121,6 +121,12 @@
       "tags": []
     },
     "y-websocket": {
+      "tags": []
+    },
+    "y-dynamodb": {
+      "tags": []
+    },
+    "y-lambdawebsocket": {
       "tags": []
     }
   }

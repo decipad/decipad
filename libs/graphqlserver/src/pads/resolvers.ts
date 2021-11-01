@@ -13,13 +13,30 @@ import {
   RoleRecord,
   User,
 } from '@decipad/backendtypes';
-import tables from '@decipad/services/tables';
+import tables, { allPages } from '@decipad/services/tables';
 import { subscribe } from '@decipad/services/pubsub';
 import { create as createPad2 } from '@decipad/services/pads';
-import { duplicateSharedDoc } from '@decipad/services/shared-doc';
 import Resource from '@decipad/graphqlresource';
 import { requireUser, isAuthenticatedAndAuthorized } from '../authorization';
 import paginate from '../utils/paginate';
+
+async function duplicateSharedDoc(oldId: string, newId: string): Promise<void> {
+  const data = await tables();
+  for await (const update of allPages(data.docsyncupdates, {
+    KeyConditionExpression: 'id = :id',
+    ExpressionAttributeValues: {
+      ':id': oldId,
+    },
+  })) {
+    if (update) {
+      await data.docsyncupdates.put({
+        id: newId,
+        seq: update?.seq,
+        data: update?.data,
+      });
+    }
+  }
+}
 
 const padResource = Resource({
   resourceTypeName: 'pads',

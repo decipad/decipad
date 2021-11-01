@@ -1,10 +1,7 @@
-/* eslint-disable import/no-extraneous-dependencies */
-import { WebSocket } from 'mock-socket';
-import process from 'process';
-
-const { enableMocks } = require('jest-fetch-mock');
-enableMocks();
-const fetch = require('isomorphic-fetch');
+require('isomorphic-fetch');
+// eslint-disable-next-line import/no-extraneous-dependencies
+const WebSocket = require('ws');
 
 global.WebSocket = WebSocket;
-global.fetch = fetch;
+
+process.chdir(__dirname);

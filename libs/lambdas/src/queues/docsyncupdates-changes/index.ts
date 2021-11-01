@@ -1,15 +1,12 @@
 import assert from 'assert';
-import { nanoid } from 'nanoid';
-import { TableRecordChanges, DocSyncRecord } from '@decipad/backendtypes';
-import tables from '@decipad/services/tables';
-import { WSSharedDoc } from '@decipad/sync-protocol';
-import { broadcast } from '@decipad/sync-connection-lambdas';
-import { applyUpdate, encodeStateAsUpdate } from 'yjs';
+import { TableRecordChanges, DocSyncUpdateRecord } from '@decipad/backendtypes';
 import handle from '../handle';
 
 export const handler = handle(docSyncChangesHandler);
 
-async function docSyncChangesHandler(event: TableRecordChanges<DocSyncRecord>) {
+async function docSyncChangesHandler(
+  event: TableRecordChanges<DocSyncUpdateRecord>
+) {
   assert.strictEqual(event.table, 'docsync');
 
   if (event.action === 'put') {
@@ -17,7 +14,8 @@ async function docSyncChangesHandler(event: TableRecordChanges<DocSyncRecord>) {
   }
 }
 
-async function handleDocSyncCreate({ id }: DocSyncRecord) {
+async function handleDocSyncCreate({ id }: DocSyncUpdateRecord) {
+  console.log('handleDocSyncCreate', id);
   // let's try and compact docsync entries
   // const data = await tables();
   // const doc = new WSSharedDoc(id, nanoid(), broadcast);
