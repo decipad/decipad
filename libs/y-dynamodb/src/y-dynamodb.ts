@@ -1,45 +1,21 @@
 import { Buffer } from 'buffer';
-import * as Y from 'yjs';
+import { encodeStateAsUpdate, applyUpdate, Doc as YDoc } from 'yjs';
 import { Observable } from 'lib0/observable';
 import { noop } from '@decipad/utils';
 import { fnQueue } from '@decipad/fnqueue';
 import tables, { allPages } from '@decipad/services/tables';
 import { DocSyncRecord } from '@decipad/backendtypes';
 
-async function fetchUpdates(
-  ddbPersistence: DynamodbPersistence
-): Promise<void> {
-  return ddbPersistence._mux.push(async () => {
-    const data = await tables();
-    const updates: Uint8Array[] = [];
-    for await (const docsyncUpdate of allPages(data.docsyncupdates, {
-      KeyConditionExpression: 'id = :id',
-      ExpressionAttributeValues: {
-        ':id': ddbPersistence.name,
-      },
-    })) {
-      if (docsyncUpdate) {
-        updates.push(Buffer.from(docsyncUpdate.data, 'base64'));
-      }
-    }
-
-    ddbPersistence.doc.transact(() =>
-      updates.forEach((val) => Y.applyUpdate(ddbPersistence.doc, val))
-    );
-  });
-}
-
 export class DynamodbPersistence extends Observable<string> {
   public db: IDBDatabase | null = null;
-  public doc: Y.Doc;
+  public doc: YDoc;
   public name: string;
   public synced = false;
   public whenSynced: Promise<DynamodbPersistence>;
 
-  public _mux = fnQueue();
-  public _destroyed = false;
+  private _mux = fnQueue();
 
-  constructor(name: string, doc: Y.Doc) {
+  constructor(name: string, doc: YDoc) {
     super();
     this.doc = doc;
     this.name = name;
@@ -51,8 +27,8 @@ export class DynamodbPersistence extends Observable<string> {
   }
 
   private async _init(): Promise<DynamodbPersistence> {
-    const currState = Y.encodeStateAsUpdate(this.doc);
-    await fetchUpdates(this);
+    const currState = encodeStateAsUpdate(this.doc);
+    await this._fetchUpdates();
     const data = await tables();
     await data.docsync.withLock(
       this.name,
@@ -70,17 +46,68 @@ export class DynamodbPersistence extends Observable<string> {
     return this;
   }
 
-  private async _storeUpdate(update: Uint8Array) {
+  private async _fetchUpdates(): Promise<void> {
+    return this._mux.push(async () => {
+      const data = await tables();
+      const updates: Uint8Array[] = [];
+      for await (const docsyncUpdate of allPages(data.docsyncupdates, {
+        KeyConditionExpression: 'id = :id',
+        ExpressionAttributeValues: {
+          ':id': this.name,
+        },
+      })) {
+        if (docsyncUpdate) {
+          updates.push(Buffer.from(docsyncUpdate.data, 'base64'));
+        }
+      }
+
+      this.doc.transact(() =>
+        updates.forEach((val) =>
+          applyUpdate(this.doc, val, DynamodbPersistence)
+        )
+      );
+    });
+  }
+
+  private async _storeUpdate(update: Uint8Array, origin: unknown) {
+    console.log('store update', origin);
+    if (origin === DynamodbPersistence) {
+      return;
+    }
     await this._mux.push(async () => {
       await this.whenSynced;
       const data = await tables();
-      await data.docsyncupdates.put({
-        id: this.name,
-        seq: `${Date.now()}:${Math.floor(Math.random() * 10000)}`,
-        data: Buffer.from(update).toString('base64'),
-      });
+      await data.docsyncupdates.put(
+        {
+          id: this.name,
+          seq: `${Date.now()}:${Math.floor(Math.random() * 10000)}`,
+          data: Buffer.from(update).toString('base64'),
+        },
+        true
+      );
       this.emit('saved', [this]);
     });
+  }
+
+  async compact(): Promise<void> {
+    // await this.whenSynced;
+    // const data = await tables();
+    // const updates = (
+    //   await data.docsyncupdates.query({
+    //     KeyConditionExpression: 'id = :id',
+    //     ExpressionAttributeValues: {
+    //       ':id': this.name,
+    //     },
+    //   })
+    // ).Items;
+    // if (updates.length > 1) {
+    //   await this._storeUpdate(encodeStateAsUpdate(this.doc), true);
+    //   await Promise.all(
+    //     updates.map((update) =>
+    //       data.docsyncupdates.delete({ id: update.id, seq: update.seq }, true)
+    //     )
+    //   );
+    // }
   }
 
   flush(): Promise<void> {
@@ -88,7 +115,6 @@ export class DynamodbPersistence extends Observable<string> {
   }
 
   async destroy(): Promise<void> {
-    this._destroyed = true;
     this.doc.off('update', this._storeUpdate);
     this.doc.off('destroy', this.destroy);
   }

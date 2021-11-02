@@ -13,7 +13,7 @@ export const handler = wrapHandler(async function ws(
     throw Boom.badRequest();
   }
 
-  console.log('got message', event.body);
   const message = Buffer.from(event.body, 'base64');
+  console.log('got message', message);
   return onMessage(connId, message);
 });

@@ -83,9 +83,8 @@ function observe(dataTables: DataTables, tableName: keyof DataTables) {
   }
   table.__deci_observed__ = true;
 
-  const put = putReplacer(table, tableName, table.put);
-  const del = deleteReplacer(table, tableName, table.delete);
-  Object.assign(table, { put, delete: del });
+  table.put = putReplacer(table, tableName, table.put);
+  table.delete = deleteReplacer(table, tableName, table.delete);
 }
 
 function putReplacer<T extends ConcreteRecord>(

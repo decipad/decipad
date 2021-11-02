@@ -4,7 +4,7 @@ import { nanoid } from 'nanoid';
 import waitForExpect from 'wait-for-expect';
 import { createEditor } from 'slate';
 import fetch from 'jest-fetch-mock';
-import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
+import { testWithSandbox as test } from '../../backend-test-sandbox/src';
 import { randomChangesToEditors } from './utils/random-changes';
 import { clone } from './utils/clone';
 import { withDocSync, DocSyncEditor } from '.';
