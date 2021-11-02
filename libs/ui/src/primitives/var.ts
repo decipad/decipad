@@ -5,6 +5,7 @@ import { black, grey100, grey300, grey400, offWhite, white } from './color';
 
 export interface CssVariables {
   readonly backgroundColor: Property.Color;
+  readonly iconBackgroundColor: Property.Color;
   readonly offColor: Property.Color;
 
   readonly highlightColor: Property.Color;
@@ -13,14 +14,11 @@ export interface CssVariables {
   readonly normalTextColor: Property.Color;
   readonly strongTextColor: Property.Color;
 
-  readonly weakIconBackgroundColor: Property.Color;
-  readonly weakIconColor: Property.Color;
-  readonly normalIconColor: Property.Color;
-
   readonly currentTextColor: Property.Color;
 }
 const defaults: CssVariables = {
   backgroundColor: white.rgb,
+  iconBackgroundColor: grey200.rgb,
   offColor: offWhite.rgb,
 
   highlightColor: grey100.rgb,
@@ -28,10 +26,6 @@ const defaults: CssVariables = {
   weakTextColor: grey300.rgb,
   normalTextColor: grey400.rgb,
   strongTextColor: black.rgb,
-
-  weakIconBackgroundColor: grey200.rgb,
-  weakIconColor: grey300.rgb,
-  normalIconColor: grey400.rgb,
 
   get currentTextColor() {
     return cssVar('normalTextColor');

@@ -15,16 +15,16 @@ export const Placeholder = (): ReturnType<FC> => {
           width="12"
           height="12"
           rx="6"
-          fill={cssVar('weakIconBackgroundColor')}
+          fill={cssVar('iconBackgroundColor')}
         />
         <path
           d="M2 2L14 14"
-          stroke={cssVar('weakIconColor')}
+          stroke={cssVar('weakTextColor')}
           strokeWidth="1.11429"
         />
         <path
           d="M14 2L2 14"
-          stroke={cssVar('normalIconColor')}
+          stroke={cssVar('normalTextColor')}
           strokeWidth="1.11429"
         />
       </g>
@@ -34,7 +34,7 @@ export const Placeholder = (): ReturnType<FC> => {
         width="12"
         height="12"
         rx="6"
-        stroke={cssVar('weakIconColor')}
+        stroke={cssVar('weakTextColor')}
         strokeWidth="1.11429"
         strokeLinecap="round"
         strokeLinejoin="round"
