@@ -10,6 +10,7 @@ const {
 module.exports = {
   ...baseConfig,
   displayName: 'docsync',
+  testTimeout: 15000,
 
   transform: {
     ...transform,
