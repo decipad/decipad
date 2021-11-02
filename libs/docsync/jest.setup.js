@@ -1,6 +1,6 @@
-require('isomorphic-fetch');
-// eslint-disable-next-line import/no-extraneous-dependencies
+/* eslint-disable import/no-extraneous-dependencies */
 const WebSocket = require('ws');
+require('jest-fetch-mock').enableMocks();
 
 global.WebSocket = WebSocket;
 

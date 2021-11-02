@@ -1,22 +1,71 @@
 /* eslint-disable jest/no-done-callback */
 /* eslint-disable jest/expect-expect */
-import { nanoid } from 'nanoid';
+import path from 'path';
 import waitForExpect from 'wait-for-expect';
 import { createEditor } from 'slate';
 import fetch from 'jest-fetch-mock';
+import { Pad } from '@decipad/backendtypes';
 import { testWithSandbox as test } from '../../backend-test-sandbox/src';
 import { randomChangesToEditors } from './utils/random-changes';
 import { clone } from './utils/clone';
 import { withDocSync, DocSyncEditor } from '.';
 
+process.env.DECI_ENV_CONFIG_FILE_PATH = path.join(
+  __dirname,
+  '..',
+  '.testing.env'
+);
+process.env.DECI_SANDBOX_LOCK_FILE_PATH = path.join(
+  __dirname,
+  '..',
+  '.sandboxlock'
+);
+
 waitForExpect.defaults.interval = 500;
 const replicaCount = 3;
-const randomChangeCountPerReplica = 100;
+const randomChangeCountPerReplica = 50;
 
 test('sync many', (ctx) => {
   const editors: DocSyncEditor[] = [];
+  let pad: Pad;
 
-  const docId = nanoid();
+  beforeAll(async () => {
+    fetch.disableMocks();
+    const authRes = await ctx.auth();
+    const client = ctx.graphql.withAuth(authRes);
+    const workspace = (
+      await client.mutate({
+        mutation: ctx.gql`
+          mutation {
+            createWorkspace(workspace: { name: "Workspace 1" }) {
+              id
+              name
+            }
+          }
+        `,
+      })
+    ).data.createWorkspace;
+
+    pad = (
+      await client.mutate({
+        mutation: ctx.gql`
+          mutation {
+            createPad(
+              workspaceId: "${workspace.id}"
+              pad: { name: "Pad 1" }
+            ) {
+              id
+              name
+              workspace {
+                id
+                name
+              }
+            }
+          }
+        `,
+      })
+    ).data.createPad;
+  });
 
   afterAll(() => {
     for (const editor of editors) {
@@ -24,16 +73,13 @@ test('sync many', (ctx) => {
     }
   });
 
-  afterAll(() => {
-    jest.useRealTimers();
-  });
-
   it('all editors connect', async () => {
     const auth = await ctx.auth();
+    fetch.enableMocks();
     fetch.mockResponse(auth.token);
 
     for (let i = 0; i < replicaCount; i += 1) {
-      const editor = withDocSync(createEditor(), docId, {
+      const editor = withDocSync(createEditor(), pad.id, {
         connectBc: false,
       });
       editors.push(editor);
@@ -59,7 +105,7 @@ test('sync many', (ctx) => {
       for (const editor2 of editors.slice(1)) {
         expect(editor2.children).toMatchObject(expectedContents);
       }
-    }, 10000);
+    }, 50000);
     expect(editors[0].children.length).toBeGreaterThan(0);
-  }, 20000);
+  }, 60000);
 });

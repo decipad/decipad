@@ -11,6 +11,7 @@ export const handler = wrapHandler(async function ws(
   event: WSRequest
 ): Promise<HttpResponse> {
   const authResult = await authenticate(event);
+  console.log('auth result:', authResult);
   if (!authResult.user && !authResult.secret) {
     return {
       statusCode: 403,
@@ -27,7 +28,10 @@ export const handler = wrapHandler(async function ws(
   if (!docId) {
     throw Boom.notAcceptable('no doc id');
   }
+  console.log('doc id is', docId);
 
   const resource = `/pads/${docId}`;
+
+  console.log('passed for', resource);
   return onConnect(connId, resource, authResult);
 });

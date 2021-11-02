@@ -185,7 +185,8 @@ export function withDocSync(
     if (!resp.ok) {
       throw new Error(`Error fetching token: ${await resp.text()}`);
     }
-    provider.protocol = await resp.text();
+    const protocol = await resp.text();
+    provider.protocol = protocol;
   };
 
   let wsp: WebsocketProvider | undefined;

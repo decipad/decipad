@@ -1,6 +1,9 @@
+const path = require('path');
+
 const {
   setupFilesAfterEnv = [],
   transform = {},
+  moduleNameMapper = {},
   ...baseConfig
 } = require('../../jest-base.config');
 
@@ -21,4 +24,10 @@ module.exports = {
     'fake-indexeddb/auto',
     './jest.setup.js',
   ],
+  moduleNameMapper: {
+    ...moduleNameMapper,
+    '@decipad/slate-yjs': path.join(__dirname, '../slate-yjs/src'),
+    '@decipad/y-websocket': path.join(__dirname, '../y-websocket/src'),
+    '@decipad/y-indexeddb': path.join(__dirname, '../y-indexeddb/src'),
+  },
 };
