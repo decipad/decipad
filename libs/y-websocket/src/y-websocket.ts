@@ -258,6 +258,9 @@ const setupWS = (provider: WebsocketProvider) => {
 };
 
 const broadcastMessage = (provider: WebsocketProvider, buf: Uint8Array) => {
+  if (provider.destroyed) {
+    return;
+  }
   if (provider.wsconnected) {
     try {
       provider.send(buf);
@@ -295,6 +298,7 @@ export class WebsocketProvider extends Observable<string> {
   wsUnsuccessfulReconnects = 0;
   messageHandlers: MessageHandler[];
   mux: mutex.mutex;
+  destroyed = false;
 
   private _selfAwareness = false;
   private _synced = false;
@@ -407,11 +411,10 @@ export class WebsocketProvider extends Observable<string> {
       const encoder = encoding.createEncoder();
       encoding.writeVarUint(encoder, messageSync);
       syncProtocol.writeUpdate(encoder, update);
-      // console.log(
-      //   'about to send uypudate',
-      //   this.doc.getArray'children').toJSON()
-      // );
-      broadcastMessage(this, encoding.toUint8Array(encoder));
+      if (encoding.length(encoder) > 1) {
+        broadcastMessage(this, encoding.toUint8Array(encoder));
+      }
+
       this.emit('saved', [this]);
     }
   }
@@ -425,7 +428,9 @@ export class WebsocketProvider extends Observable<string> {
       encoder,
       awarenessProtocol.encodeAwarenessUpdate(this.awareness, changedClients)
     );
-    broadcastMessage(this, encoding.toUint8Array(encoder));
+    if (encoding.length(encoder) > 1) {
+      broadcastMessage(this, encoding.toUint8Array(encoder));
+    }
   }
 
   private _beforeUnloadHandler() {
@@ -449,6 +454,7 @@ export class WebsocketProvider extends Observable<string> {
   }
 
   destroy(): void {
+    this.destroyed = true;
     if (this._resyncInterval !== 0) {
       clearInterval(this._resyncInterval);
     }

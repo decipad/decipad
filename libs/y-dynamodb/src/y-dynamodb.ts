@@ -70,7 +70,6 @@ export class DynamodbPersistence extends Observable<string> {
   }
 
   private async _storeUpdate(update: Uint8Array, origin: unknown) {
-    console.log('store update', origin);
     if (origin === DynamodbPersistence) {
       return;
     }
@@ -90,24 +89,24 @@ export class DynamodbPersistence extends Observable<string> {
   }
 
   async compact(): Promise<void> {
-    // await this.whenSynced;
-    // const data = await tables();
-    // const updates = (
-    //   await data.docsyncupdates.query({
-    //     KeyConditionExpression: 'id = :id',
-    //     ExpressionAttributeValues: {
-    //       ':id': this.name,
-    //     },
-    //   })
-    // ).Items;
-    // if (updates.length > 1) {
-    //   await this._storeUpdate(encodeStateAsUpdate(this.doc), true);
-    //   await Promise.all(
-    //     updates.map((update) =>
-    //       data.docsyncupdates.delete({ id: update.id, seq: update.seq }, true)
-    //     )
-    //   );
-    // }
+    await this.whenSynced;
+    const data = await tables();
+    const updates = (
+      await data.docsyncupdates.query({
+        KeyConditionExpression: 'id = :id',
+        ExpressionAttributeValues: {
+          ':id': this.name,
+        },
+      })
+    ).Items;
+    if (updates.length > 1) {
+      await this._storeUpdate(encodeStateAsUpdate(this.doc), true);
+      await Promise.all(
+        updates.map((update) =>
+          data.docsyncupdates.delete({ id: update.id, seq: update.seq }, true)
+        )
+      );
+    }
   }
 
   flush(): Promise<void> {

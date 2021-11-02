@@ -136,8 +136,17 @@ const broadcastMessage = async (
   provider: LambdaWebsocketProvider,
   message: Uint8Array
 ) => {
+  if (provider.destroyed) {
+    return;
+  }
   const from = provider.connId;
   const data = await tables();
+  // are we still alive?
+  const me = await data.connections.get({ id: from });
+  if (!me) {
+    return;
+  }
+
   const conns = (
     await data.connections.query({
       IndexName: 'byRoom',
@@ -186,11 +195,10 @@ export class LambdaWebsocketProvider extends Observable<string> {
   wsUnsuccessfulReconnects = 0;
   messageHandlers: MessageHandler[];
   mux = fnQueue();
+  public destroyed = false;
 
   private _selfAwareness = false;
   private _synced = false;
-  private _resyncInterval: 0 | ReturnType<typeof setInterval> = 0;
-  private _checkInterval: ReturnType<typeof setInterval> | undefined;
 
   constructor(name: string, connId: string, doc: YDoc, options: Options = {}) {
     super();
@@ -223,8 +231,11 @@ export class LambdaWebsocketProvider extends Observable<string> {
     this.awareness.on('update', this._awarenessUpdateHandler);
   }
 
-  private send(message: Uint8Array): Promise<void> {
-    return trySend(this.connId, message);
+  private async send(message: Uint8Array): Promise<void> {
+    if (this.destroyed) {
+      return;
+    }
+    await trySend(this.connId, message);
   }
 
   private async _updateHandler(update: Uint8Array, origin: unknown) {
@@ -233,7 +244,9 @@ export class LambdaWebsocketProvider extends Observable<string> {
         const encoder = encoding.createEncoder();
         encoding.writeVarUint(encoder, messageSync);
         syncProtocol.writeUpdate(encoder, update);
-        await broadcastMessage(this, encoding.toUint8Array(encoder));
+        if (encoding.length(encoder) > 1) {
+          await broadcastMessage(this, encoding.toUint8Array(encoder));
+        }
         this.emit('saved', [this]);
       });
     }
@@ -330,13 +343,7 @@ export class LambdaWebsocketProvider extends Observable<string> {
   }
 
   destroy(): void {
-    if (this._resyncInterval !== 0) {
-      clearInterval(this._resyncInterval);
-    }
-    if (this._checkInterval) {
-      clearInterval(this._checkInterval);
-    }
-
+    this.destroyed = true;
     if (typeof process !== 'undefined') {
       process.off('exit', () => this._beforeUnloadHandler);
     }

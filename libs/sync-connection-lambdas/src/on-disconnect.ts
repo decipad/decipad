@@ -12,6 +12,9 @@ export async function onDisconnect(connId: string): Promise<HttpResponse> {
   if (!conn) {
     throw Boom.resourceGone();
   }
+
+  await data.connections.delete({ id: connId });
+
   const resource = getDefined(conn.room, 'no room in connection');
   const doc = new YDoc();
   const persistence = new DynamodbPersistence(resource, doc);
@@ -22,6 +25,10 @@ export async function onDisconnect(connId: string): Promise<HttpResponse> {
 
   await comms.flush();
   await persistence.flush();
+
+  persistence.destroy();
+  comms.destroy();
+  doc.destroy();
 
   return { statusCode: 200 };
 }

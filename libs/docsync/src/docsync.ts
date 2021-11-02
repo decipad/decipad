@@ -143,6 +143,8 @@ function docSyncEditor(
     destroy() {
       events.removeAllListeners();
       doc.destroy();
+      store.destroy();
+      ws?.destroy();
     },
     connect() {
       getDefined(ws, 'no provider').connect();
