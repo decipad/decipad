@@ -31,7 +31,5 @@ export const handler = wrapHandler(async function ws(
   console.log('doc id is', docId);
 
   const resource = `/pads/${docId}`;
-
-  console.log('passed for', resource);
   return onConnect(connId, resource, authResult);
 });

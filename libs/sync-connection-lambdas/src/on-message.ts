@@ -26,5 +26,9 @@ export async function onMessage(
   await comms.flush();
   await persistence.flush();
 
+  persistence.destroy();
+  comms.destroy();
+  doc.destroy();
+
   return { statusCode: 200 };
 }

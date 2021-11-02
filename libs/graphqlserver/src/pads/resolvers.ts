@@ -22,15 +22,17 @@ import paginate from '../utils/paginate';
 
 async function duplicateSharedDoc(oldId: string, newId: string): Promise<void> {
   const data = await tables();
+  const oldResource = `/pads/${oldId}`;
+  const newResource = `/pads/${newId}`;
   for await (const update of allPages(data.docsyncupdates, {
     KeyConditionExpression: 'id = :id',
     ExpressionAttributeValues: {
-      ':id': oldId,
+      ':id': oldResource,
     },
   })) {
     if (update) {
       await data.docsyncupdates.put({
-        id: newId,
+        id: newResource,
         seq: update?.seq,
         data: update?.data,
       });
@@ -155,9 +157,7 @@ const resolvers = {
         user
       );
 
-      const oldId = `/pads/${id}/content`;
-      const newId = `/pads/${clonedPad.id}/content`;
-      await duplicateSharedDoc(oldId, newId);
+      await duplicateSharedDoc(id, clonedPad.id);
 
       return clonedPad;
     },
