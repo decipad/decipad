@@ -191,8 +191,13 @@ export function withDocSync(
   const store = new IndexeddbPersistence(docId, doc);
 
   const beforeConnect = async (provider: WebsocketProvider) => {
-    const token = authSecret || (await fetchToken());
-    provider.protocol = token;
+    try {
+      const token = authSecret || (await fetchToken());
+      provider.protocol = token;
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.error(err);
+    }
   };
 
   let wsp: WebsocketProvider | undefined;
