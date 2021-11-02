@@ -16,5 +16,6 @@ module.exports = {
     '<rootDir>/libs/utils',
     '<rootDir>/libs/backend-test-sandbox',
     '<rootDir>/libs/sync-connection-lambdas',
+    '<rootDir>/libs/slate-yjs',
   ],
 };

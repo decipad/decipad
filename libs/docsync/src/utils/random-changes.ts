@@ -1,6 +1,6 @@
 import { Editor, Operation, Node } from 'slate';
 import { nanoid } from 'nanoid';
-import { timeout } from '@decipad/utils';
+import { timeout } from '../../../utils/src';
 import { randomChar } from './random-char';
 
 const maxSmallTimeout = 50;

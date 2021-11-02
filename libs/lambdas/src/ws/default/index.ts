@@ -14,6 +14,5 @@ export const handler = wrapHandler(async function ws(
   }
 
   const message = Buffer.from(event.body, 'base64');
-  console.log('%j got message', connId, message);
   return onMessage(connId, message);
 });
