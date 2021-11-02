@@ -30,5 +30,6 @@ module.exports = {
     '@decipad/y-websocket': path.join(__dirname, '../y-websocket/src'),
     '@decipad/y-indexeddb': path.join(__dirname, '../y-indexeddb/src'),
     '@decipad/utils': path.join(__dirname, '../utils/src'),
+    '@decipad/fnqueue': path.join(__dirname, '../fnqueue/src'),
   },
 };

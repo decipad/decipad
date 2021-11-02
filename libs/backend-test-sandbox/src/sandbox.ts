@@ -26,8 +26,6 @@ async function start(env: Env, config: Config): Promise<void> {
 }
 
 function doStart(env: Env, config: Config): Promise<void> {
-  console.log('spawning sandbox');
-
   return new Promise((resolve, reject) => {
     try {
       if (child !== undefined) {
@@ -92,7 +90,6 @@ function doStart(env: Env, config: Config): Promise<void> {
 
       // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
       child.stdout!.on('data', (d) => {
-        console.log(d.toString());
         output += d;
         if (!started) {
           if (output.indexOf('Sandbox startup scripts ran') >= 0) {
