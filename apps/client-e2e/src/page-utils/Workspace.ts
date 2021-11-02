@@ -12,7 +12,7 @@ type PadList = Pad[];
 
 function isOnWorkspacePage(page: Page | URL): boolean {
   const url = page instanceof URL ? page : new URL(page.url());
-  return url.pathname.match(/\/workspaces\/[^/]+/) !== null;
+  return url.pathname.match(/^\/workspaces\/[^/]+/) !== null;
 }
 
 export async function navigateToWorkspacePage() {
