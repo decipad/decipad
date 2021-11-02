@@ -28,5 +28,5 @@ export const handler = wrapHandler(async function ws(
     throw Boom.notAcceptable('no doc id');
   }
   const resource = `/pads/${docId}`;
-  return onConnect(connId, resource, authResult);
+  return onConnect(connId, resource, authResult, event);
 });

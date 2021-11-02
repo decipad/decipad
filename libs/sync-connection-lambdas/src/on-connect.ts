@@ -3,11 +3,14 @@ import Boom from '@hapi/boom';
 import { AuthResult } from '@decipad/services/authentication';
 import { isAuthorized } from '@decipad/services/authorization';
 import tables from '@decipad/services/tables';
+import { WSRequest } from '@decipad/backendtypes';
+import { getDefined } from '@decipad/utils';
 
 export async function onConnect(
   connId: string,
   resource: string,
-  auth: AuthResult
+  auth: AuthResult,
+  event: WSRequest
 ): Promise<HttpResponse> {
   if (
     !(await isAuthorized({
@@ -36,5 +39,15 @@ export async function onConnect(
     },
   });
 
-  return { statusCode: 200 };
+  const wsProtocol = auth.gotFromSecProtocolHeader
+    ? auth.token
+    : event.headers['sec-websocket-protocol'] ||
+      event.headers['Sec-WebSocket-Protocol'];
+
+  return wsProtocol
+    ? {
+        statusCode: 200,
+        headers: { 'Sec-WebSocket-Protocol': getDefined(wsProtocol) },
+      }
+    : { statusCode: 200 };
 }
