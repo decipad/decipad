@@ -32,5 +32,6 @@ module.exports = {
     '@decipad/y-indexeddb': path.join(__dirname, '../y-indexeddb/src'),
     '@decipad/utils': path.join(__dirname, '../utils/src'),
     '@decipad/fnqueue': path.join(__dirname, '../fnqueue/src'),
+    '@decipad/fetch': path.join(__dirname, '../fetch/src'),
   },
 };
