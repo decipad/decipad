@@ -1,9 +1,4 @@
-import {
-  getPadName,
-  setUp,
-  waitForEditorToLoad,
-  waitForSaveFlush,
-} from './page-utils/Pad';
+import { getPadName, setUp, waitForEditorToLoad } from './page-utils/Pad';
 
 describe('Pad name', () => {
   beforeAll(setUp);
@@ -15,7 +10,6 @@ describe('Pad name', () => {
   test('can be typed', async () => {
     await page.keyboard.type('hello world');
     await page.keyboard.press('Enter');
-    await waitForSaveFlush();
     expect(await getPadName()).toBe('hello world');
   });
 

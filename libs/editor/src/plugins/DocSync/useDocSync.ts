@@ -7,15 +7,17 @@ export type { DocSyncEditor };
 interface IUseDocSync {
   padId: string;
   editor: Editor | undefined;
+  authSecret?: string | undefined;
 }
 
 export const useDocSync = ({
   padId,
   editor,
+  authSecret,
 }: IUseDocSync): DocSyncEditor | undefined => {
   const docSync = useMemo<DocSyncEditor | undefined>(
-    () => editor && withDocSync(editor, padId),
-    [padId, editor]
+    () => editor && withDocSync(editor, padId, { authSecret }),
+    [padId, editor, authSecret]
   );
   return docSync;
 };

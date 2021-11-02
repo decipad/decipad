@@ -37,11 +37,10 @@ export interface EditorProps {
 
 const SlateEditor = ({
   padId,
-  // authSecret,
+  authSecret,
   autoFocus,
   readOnly,
 }: EditorProps) => {
-  // TODO: pass authSecret to docsync
   const [editorId] = useState(nanoid);
   const editor1 = useStoreEditorRef(editorId);
 
@@ -54,6 +53,7 @@ const SlateEditor = ({
   const editor = useDocSync({
     padId,
     editor: editor1,
+    authSecret,
   });
 
   useEffect(() => {

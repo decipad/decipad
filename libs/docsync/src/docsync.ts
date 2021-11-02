@@ -16,6 +16,7 @@ import { getDefined } from '@decipad/utils';
 import * as DocTypes from './types';
 
 interface Options {
+  authSecret?: string;
   WebSocketPolyfill?: typeof WebSocket;
   ws?: boolean;
   connect?: boolean;
@@ -166,12 +167,21 @@ function docSyncEditor(
   return useEditor;
 }
 
+async function fetchToken(): Promise<string> {
+  const resp = await fetch(`/api/auth/token?for=pubsub`);
+  if (!resp.ok) {
+    throw new Error(`Error fetching token: ${await resp.text()}`);
+  }
+  return resp.text();
+}
+
 export function withDocSync(
   editor: Editor,
   docId: string,
   options: Options = {}
 ): DocSyncEditor {
   const {
+    authSecret,
     ws = true,
     connect = ws,
     connectBc = true,
@@ -181,12 +191,8 @@ export function withDocSync(
   const store = new IndexeddbPersistence(docId, doc);
 
   const beforeConnect = async (provider: WebsocketProvider) => {
-    const resp = await fetch(`/api/auth/token?for=pubsub`);
-    if (!resp.ok) {
-      throw new Error(`Error fetching token: ${await resp.text()}`);
-    }
-    const protocol = await resp.text();
-    provider.protocol = protocol;
+    const token = authSecret || (await fetchToken());
+    provider.protocol = token;
   };
 
   let wsp: WebsocketProvider | undefined;
