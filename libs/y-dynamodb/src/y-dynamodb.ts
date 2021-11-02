@@ -1,5 +1,10 @@
 import { Buffer } from 'buffer';
-import { encodeStateAsUpdate, applyUpdate, Doc as YDoc } from 'yjs';
+import {
+  encodeStateAsUpdate,
+  applyUpdate,
+  Doc as YDoc,
+  mergeUpdates,
+} from 'yjs';
 import { Observable } from 'lib0/observable';
 import { noop } from '@decipad/utils';
 import { fnQueue } from '@decipad/fnqueue';
@@ -100,7 +105,10 @@ export class DynamodbPersistence extends Observable<string> {
       })
     ).Items;
     if (updates.length > 1) {
-      await this._storeUpdate(encodeStateAsUpdate(this.doc), true);
+      await this._storeUpdate(
+        mergeUpdates(updates.map((u) => Buffer.from(u.data, 'base64'))),
+        DynamodbPersistence
+      );
       await Promise.all(
         updates.map((update) =>
           data.docsyncupdates.delete({ id: update.id, seq: update.seq }, true)
