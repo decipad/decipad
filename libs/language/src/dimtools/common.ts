@@ -1,3 +1,4 @@
+import { produce } from 'immer';
 import type { Type } from '../type';
 
 export type IndexNames = (string | null)[];
@@ -36,3 +37,10 @@ export const compareDimensions = (a: Type, b: Type) => {
 
 export const linearizeType = (type: Type): Type[] =>
   type.cellType ? [type, ...linearizeType(type.cellType)] : [type];
+
+export const deLinearizeType = (types: Type[]): Type =>
+  types.length === 1
+    ? types[0]
+    : produce(types[0], (type) => {
+        type.cellType = deLinearizeType(types.slice(1));
+      });

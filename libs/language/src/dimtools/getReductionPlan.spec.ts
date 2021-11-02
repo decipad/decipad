@@ -66,11 +66,11 @@ it('can choose the first index if two different ones are given and available', (
 });
 
 describe('multi-index arguments', () => {
-  interface OneMockArg {
+  interface MockArg {
     indices: IndexNames;
     targetCardinality?: number;
   }
-  const testMultiIndexReduction = (...mockArgs: OneMockArg[]) => {
+  const testMultiIndexReduction = (...mockArgs: MockArg[]) => {
     const mockType = (indices: IndexNames): Type => {
       if (!indices.length) {
         return build.number();

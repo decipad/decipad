@@ -3,63 +3,57 @@ import { getInstanceof } from '../utils';
 import { build as t } from '../type';
 
 import { Column, fromJS, Value, Scalar } from '.';
+import { Hypercube, createMultidimensionalOperation } from './hypercube';
 import {
-  hypercubeLikeToValue,
   DimensionalValue,
-  Hypercube,
+  hypercubeLikeToValue,
   uniqDimensions,
-} from './hypercube';
+} from './multidimensional-utils';
 
 const jsCol = (items: (number | number[] | number[][])[]) =>
   fromJS(items) as Column;
 
-const op =
-  (simpleCallback: (...args: number[]) => number) =>
-  (...args: Value[]) =>
-    fromJS(
-      simpleCallback(
-        ...args.map((a) => getInstanceof(a, Scalar).getData() as number)
-      )
-    );
+const op = (simpleCallback: (...args: number[]) => number) => (args: Value[]) =>
+  fromJS(
+    simpleCallback(
+      ...args.map((a) => getInstanceof(a, Scalar).getData() as number)
+    )
+  );
 
 const multiDimX = new Hypercube(
-  DimensionalValue.fromColAndDim(jsCol([1, 2, 3]), 'X'),
-  []
+  null,
+  DimensionalValue.fromColAndDim(jsCol([1, 2, 3]), 'X')
 );
 
 const multiDimXTwice = new Hypercube(
+  op((a, b) => a / b),
   DimensionalValue.fromColAndDim(jsCol([1, 2, 3]), 'X'),
-  [
-    {
-      fn: op((a, b) => a / b),
-      args: [DimensionalValue.fromColAndDim(jsCol([2, 4, 6]), 'X')],
-    },
-  ]
+  DimensionalValue.fromColAndDim(jsCol([2, 4, 6]), 'X')
 );
 
 const multidimDivision = new Hypercube(
+  op((a, b) => a / b),
   DimensionalValue.fromColAndDim(jsCol([100, 200, 300]), 'X'),
-  [
-    {
-      fn: op((a, b) => a / b),
-      args: [DimensionalValue.fromColAndDim(jsCol([1, 2, 3]), 'Y')],
-    },
-  ]
+  DimensionalValue.fromColAndDim(jsCol([1, 2, 3]), 'Y')
 );
 
 const anonDimHaver = new Hypercube(
-  DimensionalValue.fromColAndDim(jsCol([1, 2, 3]), 0),
-  []
+  null,
+  DimensionalValue.fromColAndDim(jsCol([1, 2, 3]), 0)
 );
 
 const twoAnonDims = new Hypercube(
+  op((a, b) => a + b),
   DimensionalValue.fromColAndDim(jsCol([1, 2, 3]), 0),
-  [
-    {
-      fn: op((a, b) => a + b),
-      args: [DimensionalValue.fromColAndDim(jsCol([10, 100, 1000]), 1)],
-    },
-  ]
+  DimensionalValue.fromColAndDim(jsCol([10, 100, 1000]), 1)
+);
+
+const multipleOperations = new Hypercube(
+  op((a) => a + 1),
+  new Hypercube(
+    op((a) => a + 1),
+    DimensionalValue.fromColAndDim(jsCol([0, 0, 0]), 0)
+  )
 );
 
 it('uniqDimensions can find out what dimensions are involved and give them to ya', () => {
@@ -181,24 +175,21 @@ describe('materializing', () => {
 });
 
 describe('nesting', () => {
-  it('can _get into nested hypercubes', () => {
-    const nested = new Hypercube(multiDimX, []);
+  it('can lowLevelGet into nested hypercubes', () => {
+    const nested = new Hypercube(null, multiDimX);
     expect(nested.lowLevelGet(0).getData()).toEqual(1);
 
-    const nested2 = new Hypercube(multiDimX, [
-      {
-        fn: op((a) => a + 100),
-        args: [],
-      },
-    ]);
+    const nested2 = new Hypercube(
+      op((a) => a + 100),
+      multiDimX
+    );
     expect(nested2.lowLevelGet(0).getData()).toEqual(101);
 
-    const nested3 = new Hypercube(multiDimX, [
-      {
-        fn: op((a, b) => a * 100 + b),
-        args: [multiDimX],
-      },
-    ]);
+    const nested3 = new Hypercube(
+      op((a, b) => a * 100 + b),
+      multiDimX,
+      multiDimX
+    );
     expect(nested3.lowLevelGet(0, 1).getData()).toEqual(102);
   });
 });
@@ -280,5 +271,113 @@ describe('can be turned from, and into, Column values', () => {
       [1, 2],
       [2, 3],
     ]);
+  });
+});
+
+describe('multiple operations', () => {
+  it('can chain operations', () => {
+    expect(multipleOperations.materialize()).toEqual([2, 2, 2]);
+    expect(
+      multipleOperations
+        .append(
+          op((a, b) => a - b),
+          [multipleOperations]
+        )
+        .materialize()
+    ).toEqual([0, 0, 0]);
+  });
+});
+
+describe('reductions', () => {
+  it('can call 0D -> 0D functions', () => {
+    const reduced = createMultidimensionalOperation(
+      op((x) => x + 1),
+      [1],
+      [t.number()],
+      t.number(),
+      [new DimensionalValue(fromJS(10))]
+    );
+
+    expect(reduced.dimensions).toEqual([]);
+    expect(reduced.lowLevelGet().getData()).toEqual(11);
+  });
+
+  it('can call 0D -> 0D functions with 1D arguments', () => {
+    const fn = op((x) => x + 1);
+    const args = [
+      DimensionalValue.fromValue(jsCol([1, 2, 3]), t.column(t.number(), 3)),
+    ];
+    const reduced = createMultidimensionalOperation(
+      fn,
+      [1],
+      [t.column(t.number(), 3)],
+      t.number(),
+      args
+    );
+
+    expect(reduced).toEqual(new Hypercube(fn, ...args));
+  });
+
+  it('can call 1D functions that return 1D', () => {
+    const reduced = createMultidimensionalOperation(
+      op((x) => x + 1),
+      [1],
+      [t.column(t.number(), 3)],
+      t.number(),
+      [
+        new DimensionalValue(jsCol([1, 2, 3]), {
+          dimensionId: 0,
+          dimensionLength: 3,
+        }),
+      ]
+    );
+
+    expect(reduced.dimensions).toEqual([
+      { dimensionId: 0, dimensionLength: 3 },
+    ]);
+
+    expect(reduced.lowLevelGet(0).getData()).toEqual(2);
+  });
+
+  it('can call higher-dim functions (without reducing)', () => {
+    const reduced = createMultidimensionalOperation(
+      ([col]) => fromJS((col.getData() as number[]).map((x) => x + 1)),
+      [2],
+      [t.column(t.number(), 3)],
+      t.column(t.number(), 3),
+      [
+        new DimensionalValue(jsCol([1, 2, 3]), {
+          dimensionId: 0,
+          dimensionLength: 3,
+        }),
+      ]
+    );
+
+    expect(reduced.dimensions).toEqual([
+      { dimensionId: 0, dimensionLength: 3 },
+    ]);
+
+    expect(reduced.lowLevelGet(0).getData()).toEqual(2);
+  });
+
+  it('can reduce', () => {
+    const reduced = createMultidimensionalOperation(
+      ([col]) =>
+        fromJS(
+          (col.getData() as number[]).reduce((accum, item) => accum + item)
+        ),
+      [2],
+      [t.column(t.number(), 3)],
+      t.number(),
+      [
+        new DimensionalValue(jsCol([1, 2, 3]), {
+          dimensionId: 0,
+          dimensionLength: 3,
+        }),
+      ]
+    );
+
+    expect(reduced.dimensions).toEqual([]);
+    expect(reduced.lowLevelGet().getData()).toEqual(6);
   });
 });

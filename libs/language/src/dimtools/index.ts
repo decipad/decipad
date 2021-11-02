@@ -1,4 +1,4 @@
-import { allMatch, getDefined, getInstanceof } from '../utils';
+import { allMatch, getDefined, zip } from '../utils';
 import { Type, build as t } from '../type';
 import * as Value from '../value';
 import { getReductionPlan } from './getReductionPlan';
@@ -8,7 +8,9 @@ import {
   compareDimensions,
   getFirstToReduce,
 } from './common';
-import { sortTypeDimensions, sortValueDimensions } from './dimsort';
+import { sortTypeDimensions } from './dimsort';
+import { createMultidimensionalOperation } from '../value/hypercube';
+import { DimensionalValue, hypercubeLikeToValue } from '../value/multidimensional-utils';
 
 /**
  * Takes a function expects a certain cardinality in each argument,
@@ -73,62 +75,24 @@ export const automapValues = (
   argTypes: Type[],
   argValues: Value.Value[],
   mapFn: (values: Value.Value[]) => Value.Value,
-  expectedCardinalities = arrayOfOnes(argValues.length)
+  retType: Type,
+  expectedCardinalities = arrayOfOnes(argValues.length),
 ): Value.Value => {
   if (!validateCardinalities(argTypes, expectedCardinalities)) {
     throw new Error('panic: one or more cardinalities are too low');
   }
 
-  function recurse(argTypes: Type[], argValues: Value.Value[]): Value.Value {
-    // When an argument is higher-dimensional than expected,
-    // the result of the call is also higher dimensional.
-    // To achieve this we essentially do .map(fargs => recurse(fargs))
-    const [, whichToReduce] = getReductionPlan(argTypes, expectedCardinalities);
-    const firstToReduce = getFirstToReduce(whichToReduce, argValues);
+  const dimensionalArgs = zip(argTypes, argValues).map(([type, value]) =>
+    DimensionalValue.fromValue(value, type)
+  );
 
-    if (!firstToReduce) {
-      return mapFn(argValues);
-    }
-
-    const length = getInstanceof(firstToReduce, Value.Column).rowCount;
-
-    const reducedTypes = argTypes.map((type, argIndex) => {
-      if (whichToReduce[argIndex]) {
-        return getDefined(type.cellType);
-      } else {
-        return type;
-      }
-    });
-
-    return Value.Column.fromValues(
-      Array.from({ length }, (_, rowIndex) => {
-        const reducedArguments = argValues.map((arg, argIndex) => {
-          if (whichToReduce[argIndex]) {
-            return getInstanceof(arg, Value.Column).values[rowIndex];
-          } else {
-            return arg;
-          }
-        });
-
-        return recurse(reducedTypes, reducedArguments);
-      })
-    );
-  }
-
-  const [firstIndex] = getReductionPlan(argTypes, expectedCardinalities);
-
-  return recurse(
-    argTypes.map((type) =>
-      type.cellType ? sortTypeDimensions(firstIndex, type) : type
-    ),
-    argValues.map((value, i) =>
-      argTypes[i].cellType
-        ? sortValueDimensions(
-            firstIndex,
-            argTypes[i],
-            getInstanceof(value, Value.Column)
-          )
-        : value
+  return hypercubeLikeToValue(
+    createMultidimensionalOperation(
+      mapFn,
+      expectedCardinalities,
+      argTypes,
+      retType,
+      dimensionalArgs
     )
   );
 };

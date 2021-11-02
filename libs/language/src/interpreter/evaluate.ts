@@ -88,7 +88,8 @@ export async function evaluate(
         const argTypes = funcArgs.map((arg) =>
           getDefined(realm.inferContext.nodeTypes.get(arg))
         );
-        return callBuiltin(funcName, args, argTypes);
+        const retType = getDefined(realm.inferContext.nodeTypes.get(node))
+        return callBuiltin(funcName, args, argTypes, retType);
       }
     }
     case 'range': {
@@ -155,7 +156,7 @@ export async function evaluate(
       const [url, contentType] = node.args;
       return evaluateData(
         realm,
-        await resolveData({ url, contentType, fetch: realm.fetch })
+        await resolveData({ url, contentType, fetch: realm.inferContext.fetch })
       );
     }
   }

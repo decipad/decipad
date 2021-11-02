@@ -8,7 +8,8 @@ import type { Type } from '../type';
 export function callBuiltin(
   funcName: string,
   args: Value[],
-  argTypes: Type[]
+  argTypes: Type[],
+  retType: Type
 ): Value {
   const builtin = getDefined(
     builtins[funcName],
@@ -16,7 +17,7 @@ export function callBuiltin(
   );
 
   if (builtin.aliasFor) {
-    return callBuiltin(builtin.aliasFor, args, argTypes);
+    return callBuiltin(builtin.aliasFor, args, argTypes, retType);
   }
 
   if (builtin.fnValuesNoAutomap) {
@@ -37,6 +38,7 @@ export function callBuiltin(
         throw new Error('unreachable');
       }
     },
+    retType,
     builtin.argCardinalities
   );
 }

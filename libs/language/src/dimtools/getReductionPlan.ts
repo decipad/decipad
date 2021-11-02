@@ -2,14 +2,6 @@ import { Type } from '../type';
 import { enumerate } from '../utils';
 import { getCardinality, IndexNames } from './common';
 
-export const dimensionForProduct = (
-  indexNames: IndexNames,
-  whichToReduce: boolean[]
-) => indexNames.find((name, index) => name != null && whichToReduce[index]);
-
-export const removeDimensionName = (indexNames: IndexNames, dim: string) =>
-  indexNames.map((x) => (x === dim ? null : x));
-
 const isColumn = (arg: Type) => arg.cellType != null;
 
 /** Get all the indices in this column */
