@@ -29,5 +29,6 @@ module.exports = {
     '@decipad/slate-yjs': path.join(__dirname, '../slate-yjs/src'),
     '@decipad/y-websocket': path.join(__dirname, '../y-websocket/src'),
     '@decipad/y-indexeddb': path.join(__dirname, '../y-indexeddb/src'),
+    '@decipad/utils': path.join(__dirname, '../utils/src'),
   },
 };

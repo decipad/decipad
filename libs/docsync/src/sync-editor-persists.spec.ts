@@ -66,9 +66,33 @@ describe('pad editor persistence', () => {
       expect(saved).toBe(true);
     });
 
-    expect(e.children).toMatchObject([
-      { children: [{ text: 'A new string of text to be inserted.' }] },
-    ]);
+    expect(e.children).toMatchInlineSnapshot(`
+Array [
+  Object {
+    "children": Array [
+      Object {
+        "text": "A new string of text to be inserted.",
+      },
+    ],
+  },
+  Object {
+    "children": Array [
+      Object {
+        "text": "",
+      },
+    ],
+    "type": "h1",
+  },
+  Object {
+    "children": Array [
+      Object {
+        "text": "",
+      },
+    ],
+    "type": "p",
+  },
+]
+`);
 
     e.destroy();
   });
@@ -86,8 +110,33 @@ describe('pad editor persistence', () => {
       expect(loaded).toBe(true);
     });
 
-    expect(editor2.children).toMatchObject([
-      { children: [{ text: 'A new string of text to be inserted.' }] },
-    ]);
+    expect(editor2.children).toMatchInlineSnapshot(`
+Array [
+  Object {
+    "children": Array [
+      Object {
+        "text": "A new string of text to be inserted.",
+      },
+    ],
+    "type": "h1",
+  },
+  Object {
+    "children": Array [
+      Object {
+        "text": "",
+      },
+    ],
+    "type": "h1",
+  },
+  Object {
+    "children": Array [
+      Object {
+        "text": "",
+      },
+    ],
+    "type": "p",
+  },
+]
+`);
   });
 });
