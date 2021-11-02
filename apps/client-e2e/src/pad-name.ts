@@ -1,3 +1,4 @@
+import { timeout } from '@decipad/utils';
 import { getPadName, setUp, waitForEditorToLoad } from './page-utils/Pad';
 
 describe('Pad name', () => {
@@ -11,6 +12,8 @@ describe('Pad name', () => {
     await page.keyboard.type('hello world');
     await page.keyboard.press('Enter');
     expect(await getPadName()).toBe('hello world');
+    // pause for some time to give a chance to sync
+    await timeout(1000);
   });
 
   test('got saved', async () => {
