@@ -1,4 +1,5 @@
 import uniqBy from 'lodash.uniqby';
+import { produce } from 'immer';
 
 import { Type } from '../type';
 import { linearizeType } from '../dimtools/common';
@@ -6,9 +7,8 @@ import { getDefined, getInstanceof } from '../utils';
 
 import { Value, Column } from '.';
 import type { Dimension, HypercubeLike } from './hypercube';
-import { produce } from 'immer';
 
-export function getDimensions(value: Value, type: Type) {
+function getDimensions(value: Value, type: Type) {
   const linearTypes = linearizeType(type);
 
   return (function recurse(value: Column, index: number): Dimension[] {
@@ -31,12 +31,10 @@ export const uniqDimensions = (dimensions: Dimension[]) =>
   uniqBy(dimensions, 'dimensionId');
 
 export function hypercubeLikeToValue(hc: HypercubeLike): Value {
-  const dims = uniqDimensions(hc.dimensions);
-
-  const recurse = (
+  return (function recurse(
     dims: Dimension[],
     coordinates: Map<string | number, number>
-  ): Value => {
+  ): Value {
     if (dims.length > 0) {
       const [firstDim, ...restDims] = dims;
       return Column.fromValues(
@@ -50,9 +48,7 @@ export function hypercubeLikeToValue(hc: HypercubeLike): Value {
     } else {
       return getAt(hc, coordinates);
     }
-  };
-
-  return recurse(dims, new Map());
+  })(uniqDimensions(hc.dimensions), new Map());
 }
 
 export function getAt(
@@ -115,4 +111,3 @@ export class DimensionalValue implements HypercubeLike {
     return this.value.getData();
   }
 }
-

@@ -9,8 +9,11 @@ import {
   getFirstToReduce,
 } from './common';
 import { sortTypeDimensions } from './dimsort';
-import { createMultidimensionalOperation } from '../value/hypercube';
-import { DimensionalValue, hypercubeLikeToValue } from '../value/multidimensional-utils';
+import { Hypercube } from '../value/hypercube';
+import {
+  DimensionalValue,
+  hypercubeLikeToValue,
+} from '../value/multidimensional-utils';
 
 /**
  * Takes a function expects a certain cardinality in each argument,
@@ -63,11 +66,7 @@ export const automapTypes = (
   }
 
   const [firstIndex] = getReductionPlan(argTypes, expectedCardinalities);
-  return recurse(
-    argTypes.map((type) =>
-      type.cellType ? sortTypeDimensions(firstIndex, type) : type
-    )
-  );
+  return recurse(argTypes.map((type) => sortTypeDimensions(firstIndex, type)));
 };
 
 // Extremely symmetrical with the above function
@@ -75,8 +74,7 @@ export const automapValues = (
   argTypes: Type[],
   argValues: Value.Value[],
   mapFn: (values: Value.Value[]) => Value.Value,
-  retType: Type,
-  expectedCardinalities = arrayOfOnes(argValues.length),
+  expectedCardinalities = arrayOfOnes(argValues.length)
 ): Value.Value => {
   if (!validateCardinalities(argTypes, expectedCardinalities)) {
     throw new Error('panic: one or more cardinalities are too low');
@@ -86,13 +84,16 @@ export const automapValues = (
     DimensionalValue.fromValue(value, type)
   );
 
-  return hypercubeLikeToValue(
-    createMultidimensionalOperation(
-      mapFn,
-      expectedCardinalities,
-      argTypes,
-      retType,
-      dimensionalArgs
-    )
-  );
+  if (expectedCardinalities.every((c) => c === 1)) {
+    return hypercubeLikeToValue(new Hypercube(mapFn, ...dimensionalArgs));
+  } else {
+    const [, whichToReduce] = getReductionPlan(argTypes, expectedCardinalities);
+
+    if (whichToReduce.every((w) => w === false)) {
+      // Reduce nothing -- input dimensions are correct
+      return mapFn(dimensionalArgs.map(hypercubeLikeToValue));
+    } else {
+      throw new Error('Reduction not implemented');
+    }
+  }
 };

@@ -3,9 +3,10 @@ import { getInstanceof } from '../utils';
 import { build as t } from '../type';
 
 import { Column, fromJS, Value, Scalar } from '.';
-import { Hypercube, createMultidimensionalOperation } from './hypercube';
+import { Hypercube } from './hypercube';
 import {
   DimensionalValue,
+  getAt,
   hypercubeLikeToValue,
   uniqDimensions,
 } from './multidimensional-utils';
@@ -48,14 +49,6 @@ const twoAnonDims = new Hypercube(
   DimensionalValue.fromColAndDim(jsCol([10, 100, 1000]), 1)
 );
 
-const multipleOperations = new Hypercube(
-  op((a) => a + 1),
-  new Hypercube(
-    op((a) => a + 1),
-    DimensionalValue.fromColAndDim(jsCol([0, 0, 0]), 0)
-  )
-);
-
 it('uniqDimensions can find out what dimensions are involved and give them to ya', () => {
   expect(uniqDimensions(multiDimX.dimensions)).toEqual([
     { dimensionLength: 3, dimensionId: 'X' },
@@ -66,7 +59,7 @@ it('uniqDimensions can find out what dimensions are involved and give them to ya
   ]);
 });
 
-describe('get', () => {
+describe('getAt', () => {
   it('can get a deep key from the MD', () => {
     expect(multiDimX.lowLevelGet(1).getData()).toEqual(2);
     expect(multidimDivision.lowLevelGet(0, 1).getData()).toEqual(50);
@@ -81,54 +74,28 @@ describe('get', () => {
   });
 
   it('can get a map of dimension names to keys', () => {
-    expect(
-      multiDimX
-        .get(
-          objectToMap({
-            X: 1,
-          })
-        )
-        .getData()
-    ).toEqual(2);
+    expect(getAt(multiDimX, objectToMap({ X: 1 })).getData()).toEqual(2);
   });
 
   it('does not accept incomplete key maps', () => {
-    expect(() => multiDimX.get(new Map())).toThrow();
+    expect(() => getAt(multiDimX, new Map())).toThrow();
   });
 
   it('can get from duplicate dimensions', () => {
-    expect(
-      multiDimXTwice
-        .get(
-          objectToMap({
-            X: 0,
-          })
-        )
-        .getData()
-    ).toEqual(0.5);
-
-    expect(
-      multiDimXTwice
-        .get(
-          objectToMap({
-            X: 2,
-          })
-        )
-        .getData()
-    ).toEqual(0.5);
+    expect(getAt(multiDimXTwice, objectToMap({ X: 0 })).getData()).toEqual(0.5);
+    expect(getAt(multiDimXTwice, objectToMap({ X: 2 })).getData()).toEqual(0.5);
   });
 
   it('accepts unnamed dimensions', () => {
-    expect(anonDimHaver.get(new Map([[0, 1]])).getData()).toEqual(2);
+    expect(getAt(anonDimHaver, new Map([[0, 1]])).getData()).toEqual(2);
     expect(
-      twoAnonDims
-        .get(
-          new Map([
-            [0, 1],
-            [1, 1],
-          ])
-        )
-        .getData()
+      getAt(
+        twoAnonDims,
+        new Map([
+          [0, 1],
+          [1, 1],
+        ])
+      ).getData()
     ).toEqual(102);
   });
 });
@@ -191,19 +158,6 @@ describe('nesting', () => {
       multiDimX
     );
     expect(nested3.lowLevelGet(0, 1).getData()).toEqual(102);
-  });
-});
-
-describe('operations', () => {
-  it('can operate with a further one-d value', () => {
-    expect(
-      multiDimX
-        .append(
-          op((a, b) => a + b),
-          [DimensionalValue.fromColAndDim(jsCol([1, 2, 3]), 'X')]
-        )
-        .materialize()
-    ).toEqual([2, 4, 6]);
   });
 });
 
@@ -271,113 +225,5 @@ describe('can be turned from, and into, Column values', () => {
       [1, 2],
       [2, 3],
     ]);
-  });
-});
-
-describe('multiple operations', () => {
-  it('can chain operations', () => {
-    expect(multipleOperations.materialize()).toEqual([2, 2, 2]);
-    expect(
-      multipleOperations
-        .append(
-          op((a, b) => a - b),
-          [multipleOperations]
-        )
-        .materialize()
-    ).toEqual([0, 0, 0]);
-  });
-});
-
-describe('reductions', () => {
-  it('can call 0D -> 0D functions', () => {
-    const reduced = createMultidimensionalOperation(
-      op((x) => x + 1),
-      [1],
-      [t.number()],
-      t.number(),
-      [new DimensionalValue(fromJS(10))]
-    );
-
-    expect(reduced.dimensions).toEqual([]);
-    expect(reduced.lowLevelGet().getData()).toEqual(11);
-  });
-
-  it('can call 0D -> 0D functions with 1D arguments', () => {
-    const fn = op((x) => x + 1);
-    const args = [
-      DimensionalValue.fromValue(jsCol([1, 2, 3]), t.column(t.number(), 3)),
-    ];
-    const reduced = createMultidimensionalOperation(
-      fn,
-      [1],
-      [t.column(t.number(), 3)],
-      t.number(),
-      args
-    );
-
-    expect(reduced).toEqual(new Hypercube(fn, ...args));
-  });
-
-  it('can call 1D functions that return 1D', () => {
-    const reduced = createMultidimensionalOperation(
-      op((x) => x + 1),
-      [1],
-      [t.column(t.number(), 3)],
-      t.number(),
-      [
-        new DimensionalValue(jsCol([1, 2, 3]), {
-          dimensionId: 0,
-          dimensionLength: 3,
-        }),
-      ]
-    );
-
-    expect(reduced.dimensions).toEqual([
-      { dimensionId: 0, dimensionLength: 3 },
-    ]);
-
-    expect(reduced.lowLevelGet(0).getData()).toEqual(2);
-  });
-
-  it('can call higher-dim functions (without reducing)', () => {
-    const reduced = createMultidimensionalOperation(
-      ([col]) => fromJS((col.getData() as number[]).map((x) => x + 1)),
-      [2],
-      [t.column(t.number(), 3)],
-      t.column(t.number(), 3),
-      [
-        new DimensionalValue(jsCol([1, 2, 3]), {
-          dimensionId: 0,
-          dimensionLength: 3,
-        }),
-      ]
-    );
-
-    expect(reduced.dimensions).toEqual([
-      { dimensionId: 0, dimensionLength: 3 },
-    ]);
-
-    expect(reduced.lowLevelGet(0).getData()).toEqual(2);
-  });
-
-  it('can reduce', () => {
-    const reduced = createMultidimensionalOperation(
-      ([col]) =>
-        fromJS(
-          (col.getData() as number[]).reduce((accum, item) => accum + item)
-        ),
-      [2],
-      [t.column(t.number(), 3)],
-      t.number(),
-      [
-        new DimensionalValue(jsCol([1, 2, 3]), {
-          dimensionId: 0,
-          dimensionLength: 3,
-        }),
-      ]
-    );
-
-    expect(reduced.dimensions).toEqual([]);
-    expect(reduced.lowLevelGet().getData()).toEqual(6);
   });
 });

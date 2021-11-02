@@ -178,8 +178,7 @@ describe('automapValues', () => {
         return Values.fromJS(
           (v1.getData() as number) * (v2.getData() as number)
         );
-      },
-      t.column(t.column(t.column(t.string(), 2), 3), 1)
+      }
     );
 
     expect(result.getData()).toEqual([
@@ -218,7 +217,6 @@ describe('automapValues', () => {
         [t.column(t.number(), 3)],
         [values],
         sumOne,
-        t.number(),
         [2]
       );
 
@@ -235,7 +233,6 @@ describe('automapValues', () => {
         [t.column(t.column(t.number(), 3), 2)],
         [deepValues],
         sumOne,
-        t.column(t.number(), 2),
         [2]
       );
 
@@ -257,7 +254,6 @@ describe('automapValues', () => {
 
           return Values.fromJS(v2.map((v) => v + v1));
         },
-        t.column(t.column(t.string(), 3), 2),
         [1, 2]
       );
 
@@ -286,8 +282,7 @@ describe('automapValues', () => {
           t.column(t.number(), 2, 'X'),
         ],
         args,
-        combine,
-        t.column(t.column(t.string(), 2), 2)
+        combine
       );
 
       expect(result.getData()).toEqual([
@@ -303,7 +298,6 @@ describe('automapValues', () => {
             [t.column(t.string(), 2, 'Dimone'), t.column(t.number(), 3)],
             [Values.fromJS(['A', 'B']), Values.fromJS([1, 2, 3])],
             combine,
-            t.column(t.column(t.string(), 2), 2),
             [1, 1]
           ).getData()
         ).toMatchInlineSnapshot(`
@@ -336,7 +330,6 @@ describe('automapValues', () => {
               Values.fromJS([1, 2, 3]),
             ],
             combine,
-            t.column(t.column(t.string(), 3), 2),
             [1, 1, 1]
           ).getData()
         ).toMatchInlineSnapshot(`
@@ -369,7 +362,6 @@ describe('automapValues', () => {
               Values.fromJS(['a', 'b', 'c']),
             ],
             combine,
-            t.column(t.column(t.column(t.string(), 3), 2), 1),
             [1, 1, 1]
           ).getData()
         ).toMatchInlineSnapshot(`
@@ -404,7 +396,6 @@ describe('automapValues', () => {
               Values.fromJS([1, 2]),
             ],
             combine,
-            t.column(t.column(t.string(), 2), 2),
             [1, 1, 1]
           ).getData()
         ).toMatchInlineSnapshot(`
@@ -424,9 +415,7 @@ describe('automapValues', () => {
 
     it('panics with less than 1 dimension', () => {
       expect(() => {
-        automapValues([t.number()], [Values.fromJS(1)], sumOne, t.number(), [
-          2,
-        ]);
+        automapValues([t.number()], [Values.fromJS(1)], sumOne, [2]);
       }).toThrow(/Panic/i);
     });
   });
@@ -447,15 +436,13 @@ describe('automapValues', () => {
     );
     const callee = jest.fn(() => otherTable);
 
-    expect(automapValues([table], [tableVal], callee, table)).toEqual(
-      otherTable
-    );
+    expect(automapValues([table], [tableVal], callee)).toEqual(otherTable);
     expect(callee).toHaveBeenCalledWith([tableVal]);
     callee.mockClear();
 
     const colVal = Values.Column.fromValues([tableVal]);
     const col = t.column(table, 1);
-    expect(automapValues([col], [colVal], callee, table)).toEqual(
+    expect(automapValues([col], [colVal], callee)).toEqual(
       Values.Column.fromValues([otherTable])
     );
     expect(callee).toHaveBeenCalledWith([tableVal]);
