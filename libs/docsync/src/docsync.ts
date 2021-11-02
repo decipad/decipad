@@ -212,6 +212,7 @@ export function withDocSync(
       connect,
       beforeConnect,
       connectBc,
+      resyncInterval: 5000,
     });
     awareness = wsp.awareness;
   } else {
