@@ -245,8 +245,7 @@
           "executor": "@nrwl/jest:jest",
           "outputs": ["coverage/libs/docsync"],
           "options": {
-            "jestConfig": "libs/docsync/jest.config.js",
-            "codeCoverage": true
+            "jestConfig": "libs/docsync/jest.config.js"
           }
         },
         "typecheck": {
