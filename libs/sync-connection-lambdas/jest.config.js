@@ -5,7 +5,7 @@ const config = {
   displayName: 'backend',
   setupFiles: [...setupFiles, './jest.setup.js'],
   testTimeout: 15000,
-  maxWorkers: 2,
+  maxWorkers: 1,
   bail: true,
 };
 

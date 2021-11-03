@@ -11,6 +11,8 @@ module.exports = {
   ...baseConfig,
   displayName: 'docsync',
   testTimeout: 15000,
+  maxWorkers: 1,
+  bail: true,
 
   transform: {
     ...transform,
