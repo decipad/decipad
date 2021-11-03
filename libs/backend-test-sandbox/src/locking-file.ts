@@ -1,5 +1,5 @@
 import { lock as lockFile } from 'proper-lockfile';
-import { timeout } from '@decipad/utils';
+import { timeout } from '../../utils/src';
 
 const retryLockMs = 1000;
 
