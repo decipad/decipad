@@ -190,6 +190,11 @@ const setupWS = (provider: WebsocketProvider) => {
     provider.wsconnected = false;
     provider.synced = false;
 
+    websocket.onerror = (event) => {
+      // eslint-disable-next-line no-console
+      console.error('Websocket error:', event);
+    };
+
     websocket.onmessage = (event) => {
       provider.wsLastMessageReceived = time.getUnixTime();
       const encoder = readMessage(provider, event.data, true, true);
