@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 /* eslint-disable jest/no-done-callback */
 /* eslint-disable jest/expect-expect */
 import waitForExpect from 'wait-for-expect';
@@ -14,10 +15,12 @@ const replicaCount = 3;
 const randomChangeCountPerReplica = 50;
 
 test('sync many', (ctx) => {
+  console.log('sync many 1');
   const editors: DocSyncEditor[] = [];
   let pad: Pad;
 
   beforeAll(async () => {
+    console.log('sync many 2');
     fetch.disableMocks();
     const authRes = await ctx.auth();
     const client = ctx.graphql.withAuth(authRes);
@@ -33,6 +36,8 @@ test('sync many', (ctx) => {
         `,
       })
     ).data.createWorkspace;
+
+    console.log('sync many 3');
 
     pad = (
       await client.mutate({
@@ -53,6 +58,8 @@ test('sync many', (ctx) => {
         `,
       })
     ).data.createPad;
+
+    console.log('sync many 4');
   });
 
   afterAll(() => {
@@ -62,6 +69,7 @@ test('sync many', (ctx) => {
   });
 
   it('all editors connect', async () => {
+    console.log('sync many 5');
     const auth = await ctx.auth();
     fetch.enableMocks();
     fetch.mockResponse(auth.token);
@@ -81,11 +89,15 @@ test('sync many', (ctx) => {
           })
       )
     );
+    console.log('sync many 6');
   });
 
   it('makes random changes to the editors and pad contents converge', async () => {
+    console.log('sync many 7');
     expect(editors.length).toBeGreaterThan(0);
     await randomChangesToEditors(editors, randomChangeCountPerReplica);
+
+    console.log('sync many 8');
 
     await waitForExpect(async () => {
       const expectedContents = clone(editors[0].children);
@@ -96,4 +108,6 @@ test('sync many', (ctx) => {
     }, 50000);
     expect(editors[0].children.length).toBeGreaterThan(0);
   }, 60000);
+
+  console.log('sync many 9');
 });
