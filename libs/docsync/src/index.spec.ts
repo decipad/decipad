@@ -1,6 +1,5 @@
 /* eslint-disable jest/no-done-callback */
 /* eslint-disable jest/expect-expect */
-import path from 'path';
 import waitForExpect from 'wait-for-expect';
 import { createEditor } from 'slate';
 import fetch from 'jest-fetch-mock';
@@ -9,18 +8,6 @@ import { testWithSandbox as test } from '../../backend-test-sandbox/src';
 import { randomChangesToEditors } from './utils/random-changes';
 import { clone } from './utils/clone';
 import { withDocSync, DocSyncEditor } from '.';
-
-process.env.DECI_ENV_CONFIG_FILE_PATH = path.join(
-  __dirname,
-  '..',
-  '.testing.env'
-);
-process.env.DECI_SANDBOX_LOCK_FILE_PATH = path.join(
-  __dirname,
-  '..',
-  '.sandboxlock',
-  'notempty'
-);
 
 waitForExpect.defaults.interval = 500;
 const replicaCount = 3;
