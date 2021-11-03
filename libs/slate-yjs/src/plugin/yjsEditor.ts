@@ -1,4 +1,5 @@
 import { Editor, Operation } from 'slate';
+import { HistoryEditor } from 'slate-history';
 import invariant from 'tiny-invariant';
 import * as Y from 'yjs';
 import { applyYjsEvents } from '../applyToSlate';
@@ -90,15 +91,23 @@ function applyLocalOperations(editor: YjsEditor): void {
 /**
  * Apply Yjs events to slate
  */
-function applyRemoteYjsEvents(editor: YjsEditor, events: Y.YEvent[]): void {
-  Editor.withoutNormalizing(editor, () =>
-    YjsEditor.asRemote(editor, () =>
-      applyYjsEvents(
-        editor,
-        events.filter((event) => event.transaction.origin !== slateYjsSymbol)
+function applyRemoteYjsEvents(_editor: YjsEditor, events: Y.YEvent[]): void {
+  const apply = (editor: YjsEditor) =>
+    Editor.withoutNormalizing(editor, () =>
+      YjsEditor.asRemote(editor, () =>
+        applyYjsEvents(
+          editor,
+          events.filter((event) => event.transaction.origin !== slateYjsSymbol)
+        )
       )
-    )
-  );
+    );
+  if (HistoryEditor.isHistoryEditor(_editor)) {
+    HistoryEditor.withoutSaving(_editor, () => {
+      apply(_editor);
+    });
+  } else {
+    apply(_editor);
+  }
 }
 
 export function withYjs<T extends Editor>(
