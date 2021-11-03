@@ -10,6 +10,11 @@ import { testWithSandbox as test } from '../../backend-test-sandbox/src';
 
 type TextNode = YMap<YText>;
 
+process.on('uncaughtException', (err) => {
+  // eslint-disable-next-line no-console
+  console.log('uncaught exception', err);
+});
+
 test('connection', (ctx) => {
   const { test: it } = ctx;
 
@@ -128,5 +133,7 @@ test('connection', (ctx) => {
       expect(text).toBeDefined();
       expect(text?.toString()).toBe('hey');
     });
+    // eslint-disable-next-line no-console
+    console.log('DONE HERE');
   });
 });
