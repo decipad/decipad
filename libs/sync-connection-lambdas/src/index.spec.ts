@@ -15,6 +15,11 @@ process.on('uncaughtException', (err) => {
   console.log('uncaught exception', err);
 });
 
+process.on('unhandledRejection', (err) => {
+  // eslint-disable-next-line no-console
+  console.log('unhandled rejection', err);
+});
+
 test('connection', (ctx) => {
   const { test: it } = ctx;
 
