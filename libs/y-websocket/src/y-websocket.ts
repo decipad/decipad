@@ -129,12 +129,22 @@ const readMessage = (
   isBase64Encoded = false
 ): encoding.Encoder => {
   if (isBase64Encoded && typeof buf !== 'string') {
-    return readMessage(
-      provider,
-      Buffer.from(buf).toString('utf-8'),
-      emitSynced,
-      isBase64Encoded
-    );
+    // be extremely defensive about the encoding in these messages
+    try {
+      return readMessage(
+        provider,
+        Buffer.from(buf).toString('utf-8'),
+        emitSynced,
+        isBase64Encoded
+      );
+    } catch (err) {
+      return readMessage(
+        provider,
+        Buffer.from(buf).toString('base64'),
+        emitSynced,
+        isBase64Encoded
+      );
+    }
   }
   if (typeof buf === 'string') {
     try {
