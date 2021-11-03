@@ -4,6 +4,7 @@
 import waitForExpect from 'wait-for-expect';
 import { Doc as YDoc, Text as YText, Map as YMap } from 'yjs';
 import { Workspace, Pad } from '@decipad/backendtypes';
+import { timeout } from '@decipad/utils';
 import { WebsocketProvider, WSStatus } from '../../y-websocket/src';
 import { testWithSandbox as test } from '../../backend-test-sandbox/src';
 
@@ -54,8 +55,9 @@ test('connection', (ctx) => {
     ).data.createPad;
   });
 
-  afterAll(() => {
+  afterAll(async () => {
     provider?.destroy();
+    await timeout(1000);
   });
 
   it('can connect', async () => {

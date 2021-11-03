@@ -23,5 +23,3 @@ process.env.DECI_SANDBOX_LOCK_FILE_PATH = join(
 );
 
 global.WebSocket = WebSocket;
-
-process.chdir(__dirname);

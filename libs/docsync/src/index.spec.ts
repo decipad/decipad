@@ -5,6 +5,7 @@ import waitForExpect from 'wait-for-expect';
 import { createEditor } from 'slate';
 import fetch from 'jest-fetch-mock';
 import { Pad } from '@decipad/backendtypes';
+import { timeout } from '@decipad/utils';
 import { testWithSandbox as test } from '../../backend-test-sandbox/src';
 import { randomChangesToEditors } from './utils/random-changes';
 import { clone } from './utils/clone';
@@ -62,10 +63,11 @@ test('sync many', (ctx) => {
     console.log('sync many 4');
   });
 
-  afterAll(() => {
+  afterAll(async () => {
     for (const editor of editors) {
       editor.destroy();
     }
+    await timeout(1000);
   });
 
   it('all editors connect', async () => {
