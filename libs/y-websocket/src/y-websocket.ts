@@ -128,6 +128,14 @@ const readMessage = (
   emitSynced: boolean,
   isBase64Encoded = false
 ): encoding.Encoder => {
+  if (isBase64Encoded && typeof buf !== 'string') {
+    return readMessage(
+      provider,
+      Buffer.from(buf).toString('utf-8'),
+      emitSynced,
+      isBase64Encoded
+    );
+  }
   if (typeof buf === 'string') {
     try {
       buf = JSON.parse(buf);
