@@ -31,7 +31,7 @@ export const HelpButton = (): ReturnType<React.FC> => {
   return (
     <Anchor
       aria-label="Help"
-      href="https://www.notion.so/decipad/WIP-Deci-101-3f3b513b9a82499080eef6eef87d8179"
+      href="/docs"
       css={styles}
     >
       <span css={innerStyles}>
