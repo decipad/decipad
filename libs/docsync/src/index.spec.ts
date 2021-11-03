@@ -92,7 +92,8 @@ test('sync many', (ctx) => {
     console.log('sync many 6');
   });
 
-  it('makes random changes to the editors and pad contents converge', async () => {
+  // eslint-disable-next-line jest/no-disabled-tests
+  it.skip('makes random changes to the editors and pad contents converge', async () => {
     console.log('sync many 7');
     expect(editors.length).toBeGreaterThan(0);
     await randomChangesToEditors(editors, randomChangeCountPerReplica);
