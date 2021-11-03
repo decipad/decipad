@@ -552,7 +552,13 @@ export class WebsocketProvider extends Observable<string> {
     this.shouldConnect = false;
     this.disconnectBc();
     if (this.ws != null) {
-      this.ws.close();
+      try {
+        this.ws.close();
+      } catch (err) {
+        // eslint-disable-next-line no-console
+        console.error('Error closing websocket:', err);
+      }
+
       this.emit('status', [
         {
           status: 'disconnected',
