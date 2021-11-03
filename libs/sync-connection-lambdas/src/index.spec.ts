@@ -18,7 +18,8 @@ process.env.DECI_ENV_CONFIG_FILE_PATH = path.join(
 process.env.DECI_SANDBOX_LOCK_FILE_PATH = path.join(
   __dirname,
   '..',
-  '.sandboxlock'
+  '.sandboxlock',
+  'notempty'
 );
 
 test('connection', (ctx) => {
