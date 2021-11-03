@@ -62,11 +62,11 @@ test('sync many', (ctx) => {
     console.log('sync many 4');
   });
 
-  // afterAll(() => {
-  //   for (const editor of editors) {
-  //     editor.destroy();
-  //   }
-  // });
+  afterAll(() => {
+    for (const editor of editors) {
+      editor.destroy();
+    }
+  });
 
   it('all editors connect', async () => {
     console.log('sync many 5');
