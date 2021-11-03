@@ -126,6 +126,10 @@ function docSyncEditor(
         events.emit('disconnected');
       }
     });
+    ws.on('error', (err: Error) => {
+      // eslint-disable-next-line no-console
+      console.error('Error caught in websocket:', err);
+    });
   }
 
   const useEditor = Object.assign(editor, {
