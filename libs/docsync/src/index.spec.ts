@@ -106,8 +106,8 @@ test('sync many', (ctx) => {
         expect(editor2.children).toMatchObject(expectedContents);
       }
     }, 50000);
+    console.log('sync many 9');
     expect(editors[0].children.length).toBeGreaterThan(0);
+    console.log('sync many 10');
   }, 60000);
-
-  console.log('sync many 9');
 });
