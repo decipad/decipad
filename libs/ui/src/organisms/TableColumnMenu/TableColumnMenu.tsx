@@ -1,11 +1,15 @@
 import { css } from '@emotion/react';
+import { ComponentProps } from 'react';
+import { cssVar } from '../../primitives';
 import { Caret, Number, Placeholder, Shapes, Text } from '../../icons';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import { MenuList } from '../../molecules';
 import { noop } from '../../utils';
 
 const iconWrapperStyles = css({
+  cursor: 'pointer',
   display: 'grid',
+  outlineColor: cssVar('normalTextColor'),
   height: '16px',
   width: '16px',
 });
@@ -18,18 +22,23 @@ type TableCellType =
   | 'date/month'
   | 'date/year';
 
-interface TableColumnMenuProps {
-  onChangeColumnType?: (type: TableCellType) => void;
+interface TableColumnMenuProps
+  extends Pick<ComponentProps<typeof MenuList>, 'onOpenChange'> {
+  readonly className?: string;
+  readonly onChangeColumnType?: (type: TableCellType) => void;
 }
 
 export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
+  className,
   onChangeColumnType = noop,
+  onOpenChange,
 }) => (
   <MenuList
+    onOpenChange={onOpenChange}
     trigger={
-      <span css={iconWrapperStyles}>
+      <button className={className} css={iconWrapperStyles}>
         <Caret variant="down" />
-      </span>
+      </button>
     }
   >
     <MenuList
