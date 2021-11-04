@@ -16,7 +16,7 @@ const testReduction = (
     }
   };
 
-  const [, whichToReduce] = getReductionPlan(
+  const whichToReduce = getReductionPlan(
     cardinalities.map((cardinality, index) =>
       mockCardinality(cardinality, indexNames[index])
     ),
@@ -83,33 +83,19 @@ describe('multi-index arguments', () => {
     return getReductionPlan(
       mockArgs.map((a) => mockType(a.indices)),
       mockArgs.map((a) => a.targetCardinality ?? 1)
-    );
+    ).join(', ');
   };
 
   it('Supports arguments with more than one index', () => {
-    expect(testMultiIndexReduction({ indices: ['X', 'Y', 'Z'] }))
-      .toMatchInlineSnapshot(`
-        Array [
-          null,
-          Array [
-            true,
-          ],
-        ]
-      `);
+    expect(
+      testMultiIndexReduction({ indices: ['X', 'Y', 'Z'] })
+    ).toMatchInlineSnapshot(`"true"`);
   });
 
   it('Finds a common index', () => {
     expect(
       testMultiIndexReduction({ indices: ['X', 'Y'] }, { indices: ['X', 'Y'] })
-    ).toMatchInlineSnapshot(`
-      Array [
-        "X",
-        Array [
-          true,
-          true,
-        ],
-      ]
-    `);
+    ).toMatchInlineSnapshot(`"true, true"`);
   });
 
   it('Finds a common index even if it is out of order', () => {
@@ -118,27 +104,12 @@ describe('multi-index arguments', () => {
         { indices: ['X', 'Y'] },
         { indices: ['Rows', 'Y'] }
       )
-    ).toMatchInlineSnapshot(`
-      Array [
-        "Y",
-        Array [
-          true,
-          true,
-        ],
-      ]
-    `);
+    ).toMatchInlineSnapshot(`"true, true"`);
   });
 
   it('Supports null index names', () => {
-    expect(testMultiIndexReduction({ indices: [null] }, { indices: [null] }))
-      .toMatchInlineSnapshot(`
-        Array [
-          null,
-          Array [
-            true,
-            true,
-          ],
-        ]
-      `);
+    expect(
+      testMultiIndexReduction({ indices: [null] }, { indices: [null] })
+    ).toMatchInlineSnapshot(`"true, true"`);
   });
 });

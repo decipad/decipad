@@ -44,7 +44,7 @@ export const automapTypes = (
 
     return deLinearizeType([...allDimensions, mapFn(scalarArgs)]);
   } else {
-    const [, whichToReduce] = getReductionPlan(argTypes, expectedCardinalities);
+    const whichToReduce = getReductionPlan(argTypes, expectedCardinalities);
 
     if (whichToReduce.every((w) => w === false)) {
       // Reduce nothing -- input dimensions are correct
@@ -73,7 +73,7 @@ export const automapValues = (
   if (expectedCardinalities.every((c) => c === 1)) {
     return hypercubeLikeToValue(new Hypercube(mapFn, ...dimensionalArgs));
   } else {
-    const [, whichToReduce] = getReductionPlan(argTypes, expectedCardinalities);
+    const whichToReduce = getReductionPlan(argTypes, expectedCardinalities);
 
     if (whichToReduce.every((doReduce) => doReduce === false)) {
       // Reduce nothing -- input dimensions are correct

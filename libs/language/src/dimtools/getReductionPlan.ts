@@ -72,7 +72,7 @@ const findAnyIndex = <T>(
 export const getReductionPlan = (
   args: Type[],
   wantedCardinalities: number[]
-): [indexName: string | null, whichToReduce: boolean[]] => {
+): boolean[] => {
   /** Given an arg index, does it have more dimensions than wantedCardinalities? */
   const highCardinality = args.map(
     (arg, i) => isColumn(arg) && getCardinality(arg) > wantedCardinalities[i]
@@ -84,25 +84,19 @@ export const getReductionPlan = (
     highCardinality
   );
   if (commonIndex) {
-    return [
-      commonIndex,
-      argIndices.map(
-        (indices, i) => indices.includes(commonIndex) && highCardinality[i]
-      ),
-    ];
+    return argIndices.map(
+      (indices, i) => indices.includes(commonIndex) && highCardinality[i]
+    );
   }
 
   // Expand dims when any named index is spotted
   const namedIndex = findAnyIndex(argIndices, highCardinality);
   if (namedIndex) {
-    return [
-      commonIndex,
-      argIndices.map(
-        (indexName, i) => indexName.includes(namedIndex) && highCardinality[i]
-      ),
-    ];
+    return argIndices.map(
+      (indexName, i) => indexName.includes(namedIndex) && highCardinality[i]
+    );
   }
 
   // Iterate all unnamed higher-cardinality columns at once
-  return [null, highCardinality];
+  return highCardinality;
 };
