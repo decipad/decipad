@@ -29,11 +29,7 @@ const innerStyles = css({
 
 export const HelpButton = (): ReturnType<React.FC> => {
   return (
-    <Anchor
-      aria-label="Help"
-      href="/docs"
-      css={styles}
-    >
+    <Anchor aria-label="Help" href="/docs" css={styles}>
       <span css={innerStyles}>
         <Info />
       </span>
