@@ -43,5 +43,17 @@ async function handlePadDelete({ id }: TableRecordIdentifier) {
     }
   }
 
+  for await (const update of allPages(data.docsyncupdates, query)) {
+    if (update) {
+      await data.docsyncupdates.delete({ id: update.id, seq: update.seq });
+    }
+  }
+
+  for await (const ds of allPages(data.docsync, query)) {
+    if (ds) {
+      await data.docsync.delete({ id: ds.id });
+    }
+  }
+
   await data.docsync.delete({ id });
 }
