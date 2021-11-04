@@ -3,7 +3,7 @@ import { produce, enableMapSet } from 'immer';
 
 import { OneResult } from '../interpreter/interpreter-types';
 import { getAt } from './multidimensional-utils';
-import type { Value } from '../value';
+import type { Value } from '../interpreter/Value';
 
 enableMapSet();
 

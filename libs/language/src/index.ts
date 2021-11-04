@@ -1,6 +1,6 @@
 /* istanbul ignore file: just config and re-export */
 import { Interpreter } from './interpreter';
-import { Value } from './value';
+import { Value } from './interpreter/Value';
 import { Type, build as t, serializeType, SerializedType } from './type';
 import { builtins } from './builtins';
 
@@ -14,7 +14,7 @@ export {
 export type { Context } from './infer';
 export { Interpreter } from './interpreter';
 export * from './run';
-export { Scalar, Date, Range, TimeQuantity, Column } from './value';
+export { Scalar, Date, Range, TimeQuantity, Column } from './interpreter/Value';
 
 export { prettyPrintAST } from './parser/utils';
 export type { SerializedType } from './type';

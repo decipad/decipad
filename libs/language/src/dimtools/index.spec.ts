@@ -1,4 +1,4 @@
-import * as Values from '../value';
+import * as Values from '../interpreter/Value';
 import { Type, build as t } from '../type';
 import { automapTypes, automapValues } from '.';
 

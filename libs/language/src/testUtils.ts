@@ -1,6 +1,6 @@
 import { AST, Interpreter, InjectableExternalData } from '.';
 import { Realm, run } from './interpreter';
-import { Column, fromJS } from './value';
+import { Column, fromJS } from './interpreter/Value';
 import { inferTargetStatement, inferProgram, makeContext } from './infer';
 import { zip, AnyMapping } from './utils';
 import { Type, build as t } from './type';

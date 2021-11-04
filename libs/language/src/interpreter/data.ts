@@ -1,7 +1,7 @@
 import { getDefined } from '@decipad/utils';
 import { Realm } from './Realm';
 import { DataTable } from '../data/DataTable';
-import { Column, Value } from '../value';
+import { Column, Value } from './Value';
 
 type Scalar = number | string | boolean;
 

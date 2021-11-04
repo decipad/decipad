@@ -1,4 +1,4 @@
-import { Date, TimeQuantity } from '../value';
+import { Date, TimeQuantity } from '../interpreter/Value';
 
 import {
   addTimeQuantities,

@@ -1,4 +1,4 @@
-import { Value, AnyValue } from '../value';
+import { Value, AnyValue } from '../interpreter/Value';
 import { Type } from '../type';
 
 export interface BuiltinSpec {

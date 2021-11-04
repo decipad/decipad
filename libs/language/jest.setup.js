@@ -3,7 +3,7 @@
 import isoFetch from 'isomorphic-fetch';
 import parseDataUrl from 'data-urls';
 /* eslint-enable import/no-extraneous-dependencies */
-import { Date as IDate, TimeQuantity } from './src/value';
+import { Date as IDate, TimeQuantity } from './src/interpreter/Value';
 import { stringifyDate } from './src/date';
 
 // import { ReadableStream } from "web-streams-polyfill/ponyfill";

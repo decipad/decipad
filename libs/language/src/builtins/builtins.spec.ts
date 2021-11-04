@@ -5,7 +5,7 @@ import {
   Date as LanguageDate,
   Range,
   Scalar,
-} from '../value';
+} from '../interpreter/Value';
 import { build as t } from '../type';
 import { builtins } from './builtins';
 

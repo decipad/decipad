@@ -5,7 +5,7 @@ import type { Type } from '../type';
 import { linearizeType } from './common';
 import { enumerate, getDefined, getInstanceof } from '../utils';
 
-import { Value, Column } from '../value';
+import { Value, Column } from '../interpreter/Value';
 import type { Dimension, HypercubeLike } from './hypercube';
 
 function getDimensions(value: Value, type: Type) {

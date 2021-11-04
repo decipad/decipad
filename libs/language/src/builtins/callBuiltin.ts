@@ -1,7 +1,7 @@
 import { builtins } from './builtins';
 import { automapValues } from '../dimtools';
 
-import { Value, AnyValue, fromJS } from '../value';
+import { Value, AnyValue, fromJS } from '../interpreter/Value';
 import { getDefined } from '../utils';
 import type { Type } from '../type';
 

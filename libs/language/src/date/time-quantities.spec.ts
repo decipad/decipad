@@ -1,5 +1,5 @@
 import { parseUTCDate as d } from '.';
-import { TimeQuantity } from '../value';
+import { TimeQuantity } from '../interpreter/Value';
 import {
   addTimeQuantities,
   addTimeQuantity,

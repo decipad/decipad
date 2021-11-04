@@ -6,7 +6,7 @@ import { getOfType, getDefined, getIdentifierString } from '../utils';
 import { getDateFromAstForm, getTimeUnit } from '../date';
 
 import { Realm } from './Realm';
-import { Scalar, Range, Date, Column, Value, TimeQuantity } from '../value';
+import { Scalar, Range, Date, Column, Value, TimeQuantity } from './Value';
 import { evaluateTable } from './table';
 import { evaluateGiven } from './given';
 import { evaluateData } from './data';
