@@ -2,6 +2,7 @@ import * as Values from '../interpreter/Value';
 import { Type, build as t } from '../type';
 import { automapTypes, automapValues } from '.';
 
+const bool = t.boolean();
 const num = t.number();
 const str = t.string();
 
@@ -88,6 +89,20 @@ describe('automapTypes', () => {
     expect(automapTypes([num], total, [2])).toEqual(
       t.impossible('A column is required')
     );
+  });
+
+  it('Propagates errors from mapFn', () => {
+    const cond = ([a, b, c]: Type[]) =>
+      Type.combine(a.isScalar('boolean'), c.sameAs(b));
+    const card = [1, 1, 1];
+
+    expect(
+      automapTypes(
+        [t.column(bool, 3), t.column(str, 3), t.column(num, 3)],
+        cond,
+        card
+      ).errorCause
+    ).toBeDefined();
   });
 
   it('takes indexedBy of operands into account', () => {
