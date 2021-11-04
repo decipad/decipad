@@ -172,11 +172,7 @@ export const Pad = ({
             </ModalBody>
           </Modal>
         )}
-        <a
-          href="/docs"
-          target="_blank"
-          rel="noreferrer"
-        >
+        <a href="/docs" target="_blank" rel="noreferrer">
           Documentation
         </a>
       </TopBarWrapper>

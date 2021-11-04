@@ -56,11 +56,7 @@ export function Playground(): ReturnType<FC> {
           </HomeButton>
           <h1>Deci Playground</h1>
         </div>
-        <DocumentationButton
-          href="/docs"
-          target="_blank"
-          rel="noreferrer"
-        >
+        <DocumentationButton href="/docs" target="_blank" rel="noreferrer">
           Documentation
         </DocumentationButton>
       </TopBar>
