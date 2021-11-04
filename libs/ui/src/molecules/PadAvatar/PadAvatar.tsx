@@ -25,7 +25,7 @@ export const PadAvatar = ({
   return (
     <PadTopbarTooltip name={name} permission={permission} visible={visible}>
       <div css={avatarStyles}>
-        <Avatar name={name} primary={permission !== 'Admin'} />
+        <Avatar name={name} primary={permission !== 'ADMIN'} />
       </div>
     </PadTopbarTooltip>
   );

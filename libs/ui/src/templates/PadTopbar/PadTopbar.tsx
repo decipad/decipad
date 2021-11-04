@@ -3,6 +3,7 @@ import { FC } from 'react';
 import { BackButton } from '../../atoms';
 import { PadPath } from '../../molecules';
 import { PadSharingPopUp, PadUsers } from '../../organisms';
+import { PadUser } from '../../organisms/PadUsers/PadUsers';
 
 const topbarWrapperStyles = css({
   display: 'flex',
@@ -16,16 +17,26 @@ const topbarSideStyles = css({
   gap: '1rem',
 });
 
+export interface User {
+  user: {
+    id: string;
+    name: string;
+  };
+  permission: string;
+}
+
 export interface PadTopbarProps {
   workspaceName: string;
   padName: string;
   workspaceOnClick: () => void;
+  users: PadUser[];
 }
 
 export const PadTopbar = ({
   workspaceName,
   padName,
   workspaceOnClick,
+  users,
 }: PadTopbarProps): ReturnType<FC> => {
   return (
     <div css={topbarWrapperStyles}>
@@ -41,12 +52,7 @@ export const PadTopbar = ({
 
       {/* Right side */}
       <div css={topbarSideStyles}>
-        <PadUsers
-          users={[
-            { name: 'Doe John', permission: 'Viewer' },
-            { name: 'John Doe', permission: 'Admin' },
-          ]}
-        />
+        <PadUsers users={users} />
         <PadSharingPopUp link="peanut-butter-jelly-time-peanut-" />
       </div>
     </div>

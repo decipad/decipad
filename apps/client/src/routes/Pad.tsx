@@ -1,15 +1,9 @@
-import { QueryHookOptions, useQuery } from '@apollo/client';
 import { Editor } from '@decipad/editor';
-import {
-  GetPadById,
-  GetPadByIdVariables,
-  GET_PAD_BY_ID,
-} from '@decipad/queries';
 import { LoadingSpinnerPage, PadTopbar } from '@decipad/ui';
 import styled from '@emotion/styled';
 import { FC } from 'react';
 import { Link, useHistory, useLocation } from 'react-router-dom';
-import { useGetWorkspaceById } from '../queries/useGetWorkspaceById';
+import { useGetPadById } from '../queries/useGetPadById';
 
 const Wrapper = styled('div')({
   padding: '16px',
@@ -51,57 +45,37 @@ const EditorInner = styled('div')({
   margin: 'auto',
 });
 
-const useGetPadByIdQuery = (
-  options: QueryHookOptions<GetPadById, GetPadByIdVariables>
-) => useQuery<GetPadById, GetPadByIdVariables>(GET_PAD_BY_ID, options);
-
 export interface PadProps {
   workspaceId: string;
   padId: string;
-  // TODO make it so that only admins can share?
-  enableShare?: boolean;
 }
 
-export const Pad = ({
-  workspaceId,
-  padId,
-  enableShare = true,
-}: PadProps): ReturnType<FC> => {
+export const Pad = ({ workspaceId, padId }: PadProps): ReturnType<FC> => {
   const history = useHistory();
   const { search } = useLocation();
   const secret = new URLSearchParams(search).get('secret') ?? undefined;
 
-  const { data, loading, error } = useGetPadByIdQuery({
+  const { data, loading, error } = useGetPadById({
     variables: { id: padId },
-    // TODO share this with other queries, and the docsync authorization header
     context: secret
       ? { headers: { authorization: `Bearer ${secret}` } }
       : undefined,
   });
 
-  const {
-    data: workspace,
-    loading: workspaceLoading,
-    error: workspaceError,
-  } = useGetWorkspaceById({
-    variables: { id: workspaceId },
-  });
   // const [shareMenuOpen, setShareMenuOpen] = useState(false);
   // const [sharePadWithEmail] = useSharePadWithEmail();
   // const [sharePadWithSecret, { loading: secretLoading }] =
   //   useSharePadWithSecret();
   // const [shareSecret, setShareSecret] = useState<string>();
 
-  if (loading || workspaceLoading) {
+  if (loading) {
     return <LoadingSpinnerPage />;
   }
 
-  if (error || workspaceError) {
+  if (error || !data) {
     return (
       <ErrorWrapper>
-        <ErrorHeader>
-          Error loading pad: ${error?.message || workspaceError?.message}
-        </ErrorHeader>
+        <ErrorHeader>Error loading pad: ${error?.message}</ErrorHeader>
         <LinkButton to={`/workspaces/${workspaceId}`}>
           Back to workspace
         </LinkButton>
@@ -170,9 +144,10 @@ export const Pad = ({
         </a>
       </TopBarWrapper> */}
       <PadTopbar
-        workspaceName={workspace?.getWorkspaceById?.name || ''}
-        padName={data?.getPadById?.name || '<unnamed-pad>'}
+        workspaceName={data.getPadById?.workspace.name || ''}
+        padName={data.getPadById?.name || '<unnamed-pad>'}
         workspaceOnClick={() => history.push(`/workspaces/${workspaceId}`)}
+        users={data.getPadById?.access.users || []}
       />
       <EditorWrapper>
         <EditorInner>
