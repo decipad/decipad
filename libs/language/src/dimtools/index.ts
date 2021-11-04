@@ -50,7 +50,7 @@ export const automapTypes = (
       // Reduce nothing -- input dimensions are correct
       return mapFn(argTypes);
     } else {
-      throw new Error('Reductions not supported yet');
+      throw new Error('Selective reduction is not supported yet');
     }
   }
 };
@@ -79,7 +79,7 @@ export const automapValues = (
       // Reduce nothing -- input dimensions are correct
       return mapFn(dimensionalArgs.map(hypercubeLikeToValue));
     } else {
-      throw new Error('Reduction not supported yet');
+      throw new Error('Selective reduction is not supported yet');
     }
   }
 };
