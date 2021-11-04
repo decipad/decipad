@@ -47,6 +47,9 @@ jobs:
             nx-node-modules-cache-
 
       - name: Deploy
+        env:
+          DEPLOY_NAME: 'alpha'
+          DECI_CUSTOM_DOMAIN: 'alpha.dev.decipad.com'
         run: |
           export SAM_LOCATION="s3://decipad-backend-sam/alpha.decipad.com"
           scripts/pull-sam.sh
@@ -78,15 +81,15 @@ jobs:
           scripts/push-sam.sh
 
           export NEXT_PUBLIC_SENTRY_DSN=${{secrets.SENTRY_DSN}}
-          export NEXT_PUBLIC_SENTRY_ENVIRONMENT=production
-          yarn deploy
+          export NEXT_PUBLIC_SENTRY_ENVIRONMENT=alpha
+          yarn deploy:pr
 
   notify:
     name: Discord Notification
     runs-on: ubuntu-latest
     needs: # make sure the notification is sent AFTER the jobs you want included have completed
       - deploy
-    if: ${{ failure() && github.ref == 'refs/heads/main' }}
+    if: ${{ failure() }}
     steps:
       - name: Notify
         uses: nobrayner/discord-webhook@v1
