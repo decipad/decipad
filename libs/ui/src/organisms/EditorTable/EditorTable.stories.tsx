@@ -29,6 +29,8 @@ export default {
     onChangeColumnName: noop,
     onChangeColumnType: noop,
     onChangeCell: noop,
+    onRemoveColumn: noop,
+    onRemoveRow: noop,
     onValidateCell: () => true,
   },
 } as Meta;

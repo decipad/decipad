@@ -7,6 +7,7 @@ import { noop } from '../../utils';
 const defaultProps: ComponentProps<typeof EditableTableHeader> = {
   onChange: noop,
   onChangeColumnType: noop,
+  onRemoveColumn: noop,
   type: 'string',
   value: 'Table Data',
 };

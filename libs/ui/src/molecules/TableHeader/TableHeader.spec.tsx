@@ -7,6 +7,7 @@ const props: ComponentProps<typeof TableHeader> = {
   children: 'Text',
   type: 'string',
   onChangeColumnType: noop,
+  onRemoveColumn: noop,
 };
 
 it('renders the children', () => {

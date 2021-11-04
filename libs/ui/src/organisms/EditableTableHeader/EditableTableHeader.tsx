@@ -16,15 +16,21 @@ type EditableTableHeaderProps = ComponentProps<typeof TableHeader> &
 export const EditableTableHeader: FC<EditableTableHeaderProps> = ({
   onChangeColumnType,
   onChange,
+  onRemoveColumn,
   type,
   value,
 }) => {
   return (
-    <TableHeader onChangeColumnType={onChangeColumnType} type={type}>
+    <TableHeader
+      onChangeColumnType={onChangeColumnType}
+      onRemoveColumn={onRemoveColumn}
+      type={type}
+    >
       <CellInput
         css={textStyles}
         value={value}
         onChange={onChange}
+        placeholder="Column name"
         validate={alwaysValid}
       />
     </TableHeader>

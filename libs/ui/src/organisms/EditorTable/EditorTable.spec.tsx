@@ -26,6 +26,8 @@ const defaultProps: ComponentProps<typeof EditorTable> = {
   onChangeColumnName: noop,
   onChangeColumnType: noop,
   onChangeCell: noop,
+  onRemoveColumn: noop,
+  onRemoveRow: noop,
   onValidateCell: () => true,
 };
 

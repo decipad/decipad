@@ -60,6 +60,8 @@ interface EditorTableProps {
     rowIndex: number,
     newValue: string
   ) => void;
+  onRemoveColumn: (columnIndex: number) => void;
+  onRemoveRow: (rowIndex: number) => void;
   onValidateCell: (column: TableColumn, value: string) => boolean;
 }
 
@@ -71,6 +73,8 @@ export const EditorTable = ({
   onChangeColumnName,
   onChangeColumnType,
   onChangeCell,
+  onRemoveColumn,
+  onRemoveRow,
   onValidateCell,
 }: EditorTableProps): ReturnType<FC> => {
   const tableLength = value.columns[0].cells.length;
@@ -95,6 +99,9 @@ export const EditorTable = ({
                   onChange={(newColumnName) => {
                     onChangeColumnName(columnIndex, newColumnName);
                   }}
+                  onRemoveColumn={() => {
+                    onRemoveColumn(columnIndex);
+                  }}
                 />
               );
             })}
@@ -106,9 +113,9 @@ export const EditorTable = ({
               <TableRow
                 key={rowIndex}
                 rowNumber={rowIndex + 1}
-                // onRemove={() => {
-                //   onChange(removeRow(value, rowIndex));
-                // }}
+                onRemove={() => {
+                  onRemoveRow(rowIndex);
+                }}
               >
                 {value.columns.map((column, colIndex) => {
                   return (

@@ -10,7 +10,11 @@ it('renders a table data', () => {
     <table>
       <tbody>
         <TableHeaderRow onAddColumn={noop}>
-          <TableHeader onChangeColumnType={noop} type="string">
+          <TableHeader
+            onChangeColumnType={noop}
+            onRemoveColumn={noop}
+            type="string"
+          >
             Table Data
           </TableHeader>
         </TableHeaderRow>
@@ -29,6 +33,7 @@ it('renders an editable table data', () => {
           <EditableTableHeader
             onChange={noop}
             onChangeColumnType={noop}
+            onRemoveColumn={noop}
             type="string"
             value="Table Data"
           />
@@ -48,6 +53,7 @@ it('renders the add new column button', () => {
           <EditableTableHeader
             onChange={noop}
             onChangeColumnType={noop}
+            onRemoveColumn={noop}
             type="string"
             value="Table Data"
           />
@@ -66,7 +72,11 @@ describe('onAddColumn prop', () => {
       <table>
         <tbody>
           <TableHeaderRow onAddColumn={onAddColumn}>
-            <TableHeader onChangeColumnType={noop} type="string">
+            <TableHeader
+              onChangeColumnType={noop}
+              onRemoveColumn={noop}
+              type="string"
+            >
               Table Data
             </TableHeader>
           </TableHeaderRow>

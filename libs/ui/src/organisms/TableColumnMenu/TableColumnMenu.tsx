@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { ComponentProps } from 'react';
 import { cssVar } from '../../primitives';
-import { Caret, Number, Placeholder, Shapes, Text } from '../../icons';
+import { Caret, Number, Placeholder, Shapes, Text, Trash } from '../../icons';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import { MenuList } from '../../molecules';
 import { noop } from '../../utils';
@@ -26,12 +26,14 @@ interface TableColumnMenuProps
   extends Pick<ComponentProps<typeof MenuList>, 'onOpenChange'> {
   readonly className?: string;
   readonly onChangeColumnType?: (type: TableCellType) => void;
+  readonly onRemoveColumn?: () => void;
 }
 
 export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
   className,
   onChangeColumnType = noop,
   onOpenChange,
+  onRemoveColumn = noop,
 }) => (
   <MenuList
     onOpenChange={onOpenChange}
@@ -79,5 +81,8 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
         </MenuItem>
       </MenuList>
     </MenuList>
+    <MenuItem icon={<Trash />} onSelect={() => onRemoveColumn()}>
+      Remove column
+    </MenuItem>
   </MenuList>
 );

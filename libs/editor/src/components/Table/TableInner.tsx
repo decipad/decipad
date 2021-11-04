@@ -9,6 +9,8 @@ import {
   changeCell,
   changeColumnName,
   changeColumnType,
+  removeColumn,
+  removeRow,
 } from './actions';
 import { TableData } from '../../utils/tableTypes';
 import { parseCell } from '../../utils/parseCell';
@@ -42,6 +44,12 @@ export const TableInner = ({
       }}
       onChangeColumnName={(columnIndex, newColumnName) => {
         onChange(changeColumnName(value, columnIndex, newColumnName));
+      }}
+      onRemoveColumn={(columnIndex) => {
+        onChange(removeColumn(value, columnIndex));
+      }}
+      onRemoveRow={(rowIndex) => {
+        onChange(removeRow(value, rowIndex));
       }}
       onValidateCell={(column, text) =>
         parseCell(column.cellType, text) != null

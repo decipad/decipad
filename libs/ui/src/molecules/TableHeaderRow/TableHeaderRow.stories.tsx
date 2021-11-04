@@ -11,10 +11,18 @@ export default {
 export const Normal: Story = () => (
   <table>
     <TableHeaderRow onAddColumn={noop}>
-      <TableHeader onChangeColumnType={noop} type="string">
+      <TableHeader
+        onChangeColumnType={noop}
+        onRemoveColumn={noop}
+        type="string"
+      >
         Header1
       </TableHeader>
-      <TableHeader onChangeColumnType={noop} type="number">
+      <TableHeader
+        onChangeColumnType={noop}
+        onRemoveColumn={noop}
+        type="number"
+      >
         Header2
       </TableHeader>
     </TableHeaderRow>

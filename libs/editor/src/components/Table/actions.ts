@@ -44,6 +44,13 @@ export const changeColumnName = produce(
   }
 );
 
+export const removeColumn = produce((data: TableData, columnIndex: number) => {
+  // Can't remove the last standing column
+  if (getTableLength(data) > 1) {
+    data.columns.splice(columnIndex, 1);
+  }
+});
+
 export const removeRow = produce((data: TableData, rowIndex: number) => {
   if (getTableLength(data) === 1) {
     // Remove not the last one

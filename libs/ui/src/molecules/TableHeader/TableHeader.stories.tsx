@@ -9,6 +9,7 @@ export default {
   args: {
     children: 'Column title',
     onChangeColumnType: noop,
+    onRemoveColumn: noop,
     type: 'string',
   },
 } as Meta;

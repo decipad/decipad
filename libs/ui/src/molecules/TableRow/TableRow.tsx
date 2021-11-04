@@ -2,6 +2,7 @@ import { css } from '@emotion/react';
 import { Children, cloneElement, FC, ReactNode } from 'react';
 import { isElement } from 'react-is';
 import { TableData } from '../../atoms';
+import { Minus } from '../../icons';
 import { EditableTableData } from '../index';
 
 const tdStyles = css({
@@ -9,13 +10,35 @@ const tdStyles = css({
   height: '36px',
 });
 
+const buttonStyles = css({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+
+  height: '100%',
+  width: '100%',
+
+  zIndex: 100,
+
+  '&:hover, &:focus': {
+    outline: 0,
+  },
+
+  '& > svg': {
+    height: '20px',
+    width: '20px',
+  },
+});
+
 interface TableRowProps {
   readonly children: ReactNode;
+  readonly onRemove: () => void;
   readonly rowNumber: number;
 }
 
 export const TableRow = ({
   children,
+  onRemove,
   rowNumber,
 }: TableRowProps): ReturnType<FC> => {
   return (
@@ -36,7 +59,11 @@ export const TableRow = ({
         );
         throw new Error('Expected all children to be table data components');
       })}
-      <td css={tdStyles} />
+      <TableData css={tdStyles}>
+        <button css={buttonStyles} onClick={onRemove}>
+          <Minus />
+        </button>
+      </TableData>
     </tr>
   );
 };

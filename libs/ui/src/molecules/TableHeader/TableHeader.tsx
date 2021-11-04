@@ -65,6 +65,7 @@ export const TableHeader = ({
   children,
   type,
   onChangeColumnType,
+  onRemoveColumn,
 }: TableHeaderProps): ReturnType<FC> => {
   const [isMenuOpen, setMenuOpen] = useState(false);
 
@@ -80,6 +81,7 @@ export const TableHeader = ({
         <TableColumnMenu
           css={menuStyles}
           onChangeColumnType={onChangeColumnType}
+          onRemoveColumn={onRemoveColumn}
           onOpenChange={setMenuOpen}
         />
       </div>
