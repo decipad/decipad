@@ -3,8 +3,10 @@ import { TableColumnMenu } from './TableColumnMenu';
 import { noop } from '../../utils';
 
 export default {
-  title: 'Organisms / Table / Column Menu',
+  title: 'Organisms / Table Column Menu',
   component: TableColumnMenu,
 } as Meta;
 
-export const Menu: Story = () => <TableColumnMenu onChangeColumnType={noop} />;
+export const Normal: Story = () => (
+  <TableColumnMenu onChangeColumnType={noop} />
+);

@@ -9,12 +9,14 @@ it('renders trigger icon', () => {
 });
 
 it('renders menu when clicking the trigger icon', async () => {
-  const { getByTitle, findAllByRole } = render(
+  const { getByTitle, findAllByRole, queryAllByRole } = render(
     <TableColumnMenu onChangeColumnType={noop} />
   );
 
+  expect(await queryAllByRole('menuitem')).toHaveLength(0);
+
   // Internally the dropdown uses a pointerdown event.
-  fireEvent.pointerDown(getByTitle(/caret down/i).closest('span')!);
+  fireEvent.pointerDown(getByTitle(/caret down/i).closest('svg')!);
 
   expect(await findAllByRole('menuitem')).not.toHaveLength(0);
 });

@@ -24,7 +24,6 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
   onChangeColumnType,
 }) => (
   <MenuList
-    sideOffset={9}
     trigger={
       <span css={iconWrapperStyles}>
         <Caret variant="down" />

@@ -1,7 +1,7 @@
 import { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
 import { Item } from '@radix-ui/react-dropdown-menu';
-import { white, grey100, p14Regular } from '../../primitives';
+import { cssVar, p14Regular } from '../../primitives';
 
 export const menuItemStyles = css(p14Regular, {
   display: 'flex',
@@ -9,9 +9,10 @@ export const menuItemStyles = css(p14Regular, {
   borderRadius: '6px',
   gap: '4px',
   padding: '6px',
-  backgroundColor: white.rgb,
+
+  backgroundColor: cssVar('backgroundColor'),
   '&:hover': {
-    backgroundColor: grey100.rgb,
+    backgroundColor: cssVar('highlightColor'),
   },
   '&:focus': {
     outline: 0,

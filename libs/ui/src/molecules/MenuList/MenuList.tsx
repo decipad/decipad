@@ -5,7 +5,6 @@ import {
   Content as MenuContent,
   Root as MenuRoot,
   Trigger as MenuTrigger,
-  DropdownMenuContentProps,
   DropdownMenuProps,
 } from '@radix-ui/react-dropdown-menu';
 
@@ -25,23 +24,15 @@ const styles = css({
 });
 
 interface MenuListProps
-  extends Pick<
-      DropdownMenuContentProps,
-      'align' | 'alignOffset' | 'side' | 'sideOffset'
-    >,
-    Pick<DropdownMenuProps, 'open' | 'defaultOpen'> {
+  extends Pick<DropdownMenuProps, 'open' | 'defaultOpen'> {
   readonly children?: ReactNode;
   readonly trigger: ReactNode;
 }
 
 export const MenuList = ({
-  align = 'end',
-  alignOffset,
   children,
   defaultOpen,
   open,
-  side = 'bottom',
-  sideOffset,
   trigger,
 }: MenuListProps): ReturnType<FC> => {
   return (
@@ -51,13 +42,7 @@ export const MenuList = ({
       ) : (
         <MenuTrigger asChild>{trigger}</MenuTrigger>
       )}
-      <MenuContent
-        css={styles}
-        align={align}
-        alignOffset={alignOffset}
-        side={side}
-        sideOffset={sideOffset}
-      >
+      <MenuContent css={styles}>
         {Children.map(children, (child) => {
           if (child == null) {
             return null;
@@ -68,8 +53,13 @@ export const MenuList = ({
           ) {
             return child;
           }
-          console.error('Received child that is not a navigation item', child);
-          throw new Error('Expected all children to be navigation items');
+          console.error(
+            'Received child that is not a menu list or menu item',
+            child
+          );
+          throw new Error(
+            'Expected all children to be menu lists or menu items'
+          );
         })}
       </MenuContent>
     </MenuRoot>
