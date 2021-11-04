@@ -1,9 +1,10 @@
-import { zip } from '../utils';
+import { allMatch, zip } from '../utils';
 import { Type, build as t } from '../type';
 import * as Value from '../interpreter/Value';
 import { getReductionPlan } from './getReductionPlan';
 import {
   arrayOfOnes,
+  compareDimensions,
   deLinearizeType,
   linearizeType,
   validateCardinalities,
@@ -11,7 +12,7 @@ import {
 import { Hypercube } from './hypercube';
 import {
   DimensionalValue,
-  getOneTypeOfEachDimension,
+  groupTypesByDimension,
   hypercubeLikeToValue,
 } from './multidimensional-utils';
 
@@ -38,11 +39,18 @@ export const automapTypes = (
     // Expand dimensions by returning the union of all arguments' dims
     const linearTypedArgs = argTypes.map((t) => linearizeType(t));
     const scalarArgs = linearTypedArgs.map((types) => types[types.length - 1]);
-    const allDimensions = getOneTypeOfEachDimension(
+    const allDimensions = groupTypesByDimension(
       ...linearTypedArgs.map((item) => item.slice(0, -1))
     );
 
-    return deLinearizeType([...allDimensions, mapFn(scalarArgs)]);
+    if (!allDimensions.every((types) => allMatch(types, compareDimensions))) {
+      return t.impossible('Mismatched dimensions');
+    }
+
+    return deLinearizeType([
+      ...allDimensions.map((t) => t[0]),
+      mapFn(scalarArgs),
+    ]);
   } else {
     const whichToReduce = getReductionPlan(argTypes, expectedCardinalities);
 

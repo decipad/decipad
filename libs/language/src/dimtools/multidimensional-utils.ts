@@ -32,11 +32,16 @@ export const uniqDimensions = (dimensions: Dimension[]) =>
 
 const getDimensionId = (type: Type, index: number) => type.indexedBy ?? index;
 
-export function getOneTypeOfEachDimension(...args: Type[][]) {
+export function groupTypesByDimension(...args: Type[][]) {
   const allDimensions = new Map();
   for (const arg of args) {
     for (const [index, type] of enumerate(arg)) {
-      allDimensions.set(getDimensionId(type, index), type);
+      const dimensionId = getDimensionId(type, index);
+      const array = allDimensions.get(dimensionId) ?? [];
+
+      array.push(type);
+
+      allDimensions.set(dimensionId, array);
     }
   }
   return [...allDimensions.values()];
