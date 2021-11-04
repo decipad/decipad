@@ -4,10 +4,11 @@ const getLargestColumn = (columnTypes: Type[]) => {
   const columnSizes = new Set([...columnTypes].map((c) => c.columnSize));
   columnSizes.delete(null);
   columnSizes.delete('unknown');
-  return [...columnSizes][0];
+  return Array.from(columnSizes)[0];
 };
 
 export const unifyColumnSizes = (
+  indexName: string | null,
   types: Type[],
   columnNames: string[]
 ): Type => {
@@ -23,5 +24,5 @@ export const unifyColumnSizes = (
     }
   });
 
-  return t.table({ length, columnTypes, columnNames });
+  return t.table({ indexName, length, columnTypes, columnNames });
 };

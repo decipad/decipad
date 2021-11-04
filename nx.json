@@ -7,6 +7,8 @@
     },
     "tsconfig.json": "*",
     "tslint.json": "*",
+    "libs/eslint-config-decipad/index.js": "*",
+    "libs/eslint-config-decipad/react.js": "*",
     "nx.json": "*"
   },
   "affected": {
@@ -73,6 +75,9 @@
     "externaldata": {
       "tags": []
     },
+    "fetch": {
+      "tags": []
+    },
     "fnqueue": {
       "tags": []
     },
@@ -91,9 +96,6 @@
     "language": {
       "tags": []
     },
-    "lrustorage": {
-      "tags": []
-    },
     "meta": {
       "tags": []
     },
@@ -101,9 +103,6 @@
       "tags": []
     },
     "queries": {
-      "tags": []
-    },
-    "replica": {
       "tags": []
     },
     "services": {
@@ -116,6 +115,21 @@
       "tags": []
     },
     "utils": {
+      "tags": []
+    },
+    "y-indexeddb": {
+      "tags": []
+    },
+    "y-websocket": {
+      "tags": []
+    },
+    "y-dynamodb": {
+      "tags": []
+    },
+    "y-lambdawebsocket": {
+      "tags": []
+    },
+    "slate-yjs": {
       "tags": []
     }
   }

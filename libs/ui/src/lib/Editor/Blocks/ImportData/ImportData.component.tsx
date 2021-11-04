@@ -37,8 +37,6 @@ const errorStyles = css({
   fontWeight: 'bold',
 });
 
-export const ELEMENT_IMPORT_DATA = 'import-data';
-
 const providers = ['internal', 'googlesheets', 'other'];
 
 function padIdFromPadIdURiComponent(
@@ -170,29 +168,30 @@ export const ImportDataElement: PlatePluginComponent = (props) => {
           )}
         </div>
       )}
-      {(!externalDataSourceId || !!error || !!firstResultError) && (
-        <div>
-          <Button
-            disabled={!needsCreateOrUpdateExternalData}
-            primary
-            onClick={() => {
-              if (createOrUpdateExternalData) {
-                createOrUpdateExternalData({
-                  authUrl,
-                  padId: getDefined(padId),
-                  blockId,
-                  provider,
-                  externalId,
-                  externalDataSourceId,
-                  error: firstResultError?.toString() || undefined,
-                });
-              }
-            }}
-          >
-            {needsAuthentication ? 'Authenticate' : 'Create'}
-          </Button>
-        </div>
-      )}
+      {provider !== 'internal' &&
+        (!externalDataSourceId || error || firstResultError) && (
+          <div>
+            <Button
+              disabled={!needsCreateOrUpdateExternalData}
+              primary
+              onClick={() => {
+                if (createOrUpdateExternalData) {
+                  createOrUpdateExternalData({
+                    authUrl,
+                    padId: getDefined(padId),
+                    blockId,
+                    provider,
+                    externalId,
+                    externalDataSourceId,
+                    error: firstResultError?.toString() || undefined,
+                  });
+                }
+              }}
+            >
+              {needsAuthentication ? 'Authenticate' : 'Create'}
+            </Button>
+          </div>
+        )}
       {blockId && <Result blockId={blockId} />}
     </div>
   );

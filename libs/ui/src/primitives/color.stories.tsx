@@ -11,6 +11,8 @@ const colorNames: Record<ColorId, string> = {
   white: 'White',
   grey100: 'Grey 100',
   grey200: 'Grey 200',
+  grey250: 'Grey 250',
+  grey270: 'Grey 270',
   grey300: 'Grey 300',
   grey400: 'Grey 400',
   offWhite: 'Off-White',
@@ -20,6 +22,8 @@ const colorNames: Record<ColorId, string> = {
   electricGreen200: 'Electric Green 200',
 
   blockquote: 'Blockquote',
+  subtleBorder: 'Subtle border',
+  subtleShadow: 'Subtle shadow',
 };
 export default {
   title: 'Primitives / Color',

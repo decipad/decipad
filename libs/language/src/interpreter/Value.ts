@@ -3,7 +3,6 @@ import { pairwise, getDefined } from '../utils';
 import {
   addTimeQuantity,
   cleanDate,
-  cmpSpecificities,
   getSpecificity,
   sortTimeUnits,
 } from '../date';
@@ -75,18 +74,36 @@ export class Date implements SimpleValue {
 export class TimeQuantity implements SimpleValue {
   cardinality = 1;
   timeUnits = new Map<Time.Unit, number>();
+  timeUnitsDiff = new Map<Time.Unit, number>();
 
   constructor(
-    timeUnits: TimeQuantity['timeUnits'] | Partial<Record<Time.Unit, number>>
+    timeUnits: TimeQuantity['timeUnits'] | Partial<Record<Time.Unit, number>>,
+    timeUnitsDiff?:
+      | TimeQuantity['timeUnits']
+      | Partial<Record<Time.Unit, number>>
   ) {
-    const entries =
-      timeUnits instanceof Map
-        ? timeUnits.entries()
-        : (Object.entries(timeUnits) as Iterable<[Time.Unit, number]>);
+    {
+      const entries =
+        timeUnits instanceof Map
+          ? timeUnits.entries()
+          : (Object.entries(timeUnits) as Iterable<[Time.Unit, number]>);
 
-    const unsorted = new Map(entries);
-    for (const unit of sortTimeUnits(unsorted.keys())) {
-      this.timeUnits.set(unit, getDefined(unsorted.get(unit)));
+      const unsorted = new Map(entries);
+      for (const unit of sortTimeUnits(unsorted.keys())) {
+        this.timeUnits.set(unit, getDefined(unsorted.get(unit)));
+      }
+    }
+
+    if (timeUnitsDiff) {
+      const entries =
+        timeUnitsDiff instanceof Map
+          ? timeUnitsDiff.entries()
+          : (Object.entries(timeUnitsDiff) as Iterable<[Time.Unit, number]>);
+
+      const unsorted = new Map(entries);
+      for (const unit of sortTimeUnits(unsorted.keys())) {
+        this.timeUnitsDiff.set(unit, getDefined(unsorted.get(unit)));
+      }
     }
   }
 
@@ -95,7 +112,7 @@ export class TimeQuantity implements SimpleValue {
   }
 
   getData() {
-    return [...this.timeUnits.entries()];
+    return Array.from(this.timeUnits.entries());
   }
 }
 
@@ -164,11 +181,8 @@ export class Column implements SimpleValue {
 
   static fromDateSequence(startD: Date, endD: Date, by: Time.Unit): Column {
     const start = startD.getData();
-    const end = endD.getData();
-
-    if (cmpSpecificities(getSpecificity(by), startD.specificity) > 0) {
-      throw new Error('panic: time quantity more specific than the input date');
-    }
+    const end = endD.getEnd();
+    const spec = getSpecificity(by);
 
     const array = [];
 
@@ -177,7 +191,7 @@ export class Column implements SimpleValue {
       cur <= end;
       cur = addTimeQuantity(cur, new TimeQuantity({ [by]: 1 }))
     ) {
-      array.push(Date.fromDateAndSpecificity(cur, startD.specificity));
+      array.push(Date.fromDateAndSpecificity(cur, spec));
     }
 
     return Column.fromValues(array);

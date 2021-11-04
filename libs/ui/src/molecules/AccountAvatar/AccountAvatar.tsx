@@ -1,10 +1,10 @@
-import { v4 as uuidV4 } from 'uuid';
+import { nanoid } from 'nanoid';
 import { ComponentProps, useState } from 'react';
 import { css } from '@emotion/react';
 
 import { Avatar } from '../../atoms';
 import { noop } from '../../utils';
-import { Caret } from '../../icons';
+import { Chevron } from '../../icons';
 import { p12Bold, shortAnimationDuration } from '../../primitives';
 
 const styles = css(p12Bold, {
@@ -32,13 +32,13 @@ export const AccountAvatar = ({
   onClick = noop,
   ...props
 }: AccountAvatarProps): ReturnType<React.FC> => {
-  const [hoverTargetClassName] = useState(`account-avatar-${uuidV4()}`);
+  const [hoverTargetClassName] = useState(`account-avatar-${nanoid()}`);
   const hoverSelector = menuOpen ? '' : `.${hoverTargetClassName}:hover`;
   return (
     <button onClick={onClick} className={hoverTargetClassName} css={styles}>
       <Avatar hoverSelector={hoverSelector} {...props} />
       <div css={caretStyles(hoverSelector)}>
-        <Caret type={menuOpen ? 'collapse' : 'expand'} />
+        <Chevron type={menuOpen ? 'collapse' : 'expand'} />
       </div>
     </button>
   );

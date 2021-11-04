@@ -8,13 +8,13 @@ import { Editor, Node, Transforms } from 'slate';
 import {
   makeResultsContextValue,
   ResultsContextValue,
-  ELEMENT_IMPORT_DATA,
   ProgramBlocksContextValue,
 } from '@decipad/ui';
 import { ComputeRequest, makeComputeStream } from '@decipad/language';
 import { getCursorPos, CursorPos } from './getCursorPos';
 import { slateDocumentToComputeRequest } from './slateDocumentToComputeRequest';
 import { SlateNode } from './common';
+import { ELEMENT_IMPORT_DATA } from '../../utils/elementTypes';
 
 interface UseLanguagePluginRet {
   languagePlugin: PlatePlugin;
@@ -59,8 +59,7 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
           } else {
             setResults((ctx) => {
               const blockResultsKv = res.updates.map((newResult) => {
-                const { blockId } = newResult;
-                const previousResult = ctx.blockResults[blockId];
+                const previousResult = ctx.blockResults[newResult.blockId];
 
                 // Stabilize newResult here -- it'll be equal but not ===
                 // Don't trigger a re-render for results tables and whatnot
@@ -72,8 +71,9 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
               });
 
               return {
-                cursor: cursor ?? null,
+                cursor,
                 blockResults: Object.fromEntries(blockResultsKv),
+                indexLabels: res.indexLabels,
               };
             });
           }

@@ -1,70 +1,38 @@
 import { ParsedBlock, prettyPrintAST } from '@decipad/language';
-import { ELEMENT_TABLE } from '@udecode/plate';
+import { TableData } from '../../utils/tableTypes';
+import { TABLE_INPUT } from '../../utils/elementTypes';
 import { SlateNode } from './common';
-import { InteractiveTable } from './extractTable';
 import { slateDocumentToComputeRequest } from './slateDocumentToComputeRequest';
 
 // Can't use apache arrow in jest
 jest.mock('@apache-arrow/es5-cjs', () => ({}));
 
-const testTableChildren: InteractiveTable['children'] = [
-  {
-    type: 'tr',
-    attributes: { isHeader: true },
-    children: [
-      {
-        type: 'th',
-        attributes: { title: true },
-        children: [{ text: 'TheTitle' }],
-      },
-    ],
-  },
-  {
-    type: 'tr',
-    attributes: { isColumnNames: true },
-    children: [
-      {
-        type: 'th',
-        children: [{ text: 'Col1' }],
-      },
-      {
-        type: 'th',
-        children: [{ text: 'Col2' }],
-      },
-    ],
-  },
-  {
-    type: 'tr',
-    children: [
-      {
-        type: 'td',
-        children: [{ text: 'Hello' }],
-      },
-      {
-        type: 'td',
-        children: [{ text: 'World' }],
-      },
-    ],
-  },
-  {
-    type: 'tr',
-    children: [
-      {
-        type: 'td',
-        children: [{ text: 'Row 2' }],
-      },
-      {
-        type: 'td',
-        children: [{ text: 'Row 2 Col 2' }],
-      },
-    ],
-  },
-];
+const testTableData: TableData = {
+  variableName: 'TheTitle',
+  columns: [
+    {
+      columnName: 'Col1',
+      cellType: 'string',
+      cells: ['Hello', 'World'],
+    },
+    {
+      columnName: 'Col2',
+      cellType: 'number',
+      cells: ['123', '456'],
+    },
+    {
+      columnName: 'Col3',
+      cellType: 'date/year',
+      cells: ['2020', '2030'],
+    },
+  ],
+};
 
 const table = {
-  type: ELEMENT_TABLE,
+  type: TABLE_INPUT,
   id: 'the-table-id',
-  children: testTableChildren,
+  tableData: testTableData,
+  children: [],
 };
 
 it('can find tables in the document', () => {
@@ -78,7 +46,8 @@ it('can find tables in the document', () => {
         (assign
           (def TheTitle)
           (table
-            Col1 (column \\"Hello\\" \\"Row 2\\")
-            Col2 (column \\"World\\" \\"Row 2 Col 2\\"))))"
+            Col1 (column \\"Hello\\" \\"World\\")
+            Col2 (column 123 456)
+            Col3 (column (date year 2020) (date year 2030)))))"
     `);
 });

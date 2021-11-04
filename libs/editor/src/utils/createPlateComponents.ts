@@ -2,26 +2,19 @@ import {
   BlockquoteElement,
   BoldLeaf,
   CodeLeaf,
-  ELEMENT_IMPORT_DATA,
   ImportDataElement,
   ImportDataElementProps,
   ItalicLeaf,
   ListItemElement,
   ModelBlockElement,
-  ParagraphElement,
   StrikethroughLeaf,
   SubheadingElement,
   SubtitleElement,
-  TableElement,
   TitleElement,
   UnderlineLeaf,
   UnorderedListElement,
-  TrElement,
-  TdElement,
-  ThElement,
 } from '@decipad/ui';
 import {
-  DefaultPlatePluginKey,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CODE_BLOCK,
   ELEMENT_H1,
@@ -29,10 +22,6 @@ import {
   ELEMENT_H3,
   ELEMENT_LI,
   ELEMENT_PARAGRAPH,
-  ELEMENT_TABLE,
-  ELEMENT_TD,
-  ELEMENT_TH,
-  ELEMENT_TR,
   ELEMENT_UL,
   MARK_BOLD,
   MARK_CODE,
@@ -45,20 +34,22 @@ import {
 import { FunctionComponent } from 'react';
 import { withStyledDraggables } from './withStyledDraggables';
 import { withStyledPlaceHolders } from './withStyledPlaceholders';
+import * as elementTypes from './elementTypes';
+import { Paragraph, Table } from '../components';
 
-type PluginKey = DefaultPlatePluginKey | typeof ELEMENT_IMPORT_DATA;
-
-type PluginComponent = FunctionComponent<
+type PlateElementComponent = FunctionComponent<
   SPRenderElementProps | SPRenderLeafProps | ImportDataElementProps
 >;
 
 // This function creates the editor components
 export const createPlateComponents = (): Partial<
-  Record<PluginKey, PluginComponent>
+  Record<elementTypes.ElementType, PlateElementComponent>
 > => {
-  const components: Partial<Record<PluginKey, PluginComponent>> = {
-    // Elements
-    [ELEMENT_PARAGRAPH]: ParagraphElement,
+  const components: Partial<
+    Record<elementTypes.ElementType, PlateElementComponent>
+  > = {
+    // Plate default elements
+    [ELEMENT_PARAGRAPH]: Paragraph,
     [ELEMENT_H1]: TitleElement,
     [ELEMENT_H2]: SubtitleElement,
     [ELEMENT_H3]: SubheadingElement,
@@ -66,13 +57,10 @@ export const createPlateComponents = (): Partial<
     [ELEMENT_CODE_BLOCK]: ModelBlockElement,
     [ELEMENT_UL]: UnorderedListElement,
     [ELEMENT_LI]: ListItemElement,
-    [ELEMENT_TABLE]: TableElement,
-    [ELEMENT_TR]: TrElement,
-    [ELEMENT_TD]: TdElement,
-    [ELEMENT_TH]: ThElement,
 
-    // Import data
-    [ELEMENT_IMPORT_DATA]: ImportDataElement,
+    // Custom elements
+    [elementTypes.ELEMENT_IMPORT_DATA]: ImportDataElement,
+    [elementTypes.TABLE_INPUT]: Table,
 
     // Marks
     [MARK_BOLD]: BoldLeaf,

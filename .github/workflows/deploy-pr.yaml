@@ -62,7 +62,7 @@ jobs:
           scripts/pull-sam.sh
 
           cd apps/backend
-          export PATH=./node_modules/.bin:$PATH
+          export PATH=../../node_modules/.bin:$PATH
           arc env staging JWT_SIGNING_PRIVATE_KEY ${{secrets.JWT_SIGNING_PRIVATE_KEY}}
           arc env staging NEXTAUTH_URL "https://${{ github.event.pull_request.number }}.dev.decipad.com/api/auth"
           arc env staging GITHUB_CLIENT_ID ${{secrets.DECI_GITHUB_CLIENT_ID}}
@@ -80,6 +80,9 @@ jobs:
           arc env staging DECI_S3_SECRET_ACCESS_KEY '${{secrets.DECI_S3_SECRET_ACCESS_KEY}}'
           arc env staging DECI_S3_PADS_BUCKET '${{secrets.DECI_S3_PADS_BUCKET}}'
           arc env staging DECI_S3_ATTACHMENTS_BUCKET '${{secrets.DECI_S3_ATTACHMENTS_BUCKET}}'
+          arc env staging DECI_GOOGLESHEETS_API_KEY '${{secrets.DECI_GOOGLESHEETS_API_KEY}}'
+          arc env staging DECI_GOOGLESHEETS_CLIENT_ID '${{secrets.DECI_GOOGLESHEETS_CLIENT_ID}}'
+          arc env staging DECI_GOOGLESHEETS_CLIENT_SECRET '${{secrets.DECI_GOOGLESHEETS_CLIENT_SECRET}}'
           arc env staging NODE_OPTIONS --enable-source-maps
           cd ../..
           yarn deploy:pr
@@ -96,8 +99,9 @@ jobs:
       - name: Notify
         uses: nobrayner/discord-webhook@v1
         with:
-          title: 'Deployment of PR ${{github.event.pull_request.number}} {{STATUS}}'
-          description: 'https://${{  github.event.pull_request.number  }}.dev.decipad.com'
+          title: "${{ needs.deploy.result == 'failure' && '🔴' || '💚'}} #${{ github.event.pull_request.number }} ${{github.event.pull_request.title }} "
+          description: "https://${{  github.event.pull_request.number  }}.dev.decipad.com"
           github-token: ${{ secrets.github_token }}
+          avatar-url: "https://singlecolorimage.com/get/${{ needs.deploy.result == 'failure' && 'f6dae1' || 'd2ec7b' }}/100x100"
           discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
           include-details: true

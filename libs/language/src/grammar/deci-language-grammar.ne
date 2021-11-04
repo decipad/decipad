@@ -1,13 +1,12 @@
 @preprocessor esmodule
 
 @{%
-// Using require because nearley compiles things into an IIFE
-import { lexer } from './lexer'
+import { tokenizer } from './tokenizer'
 %}
 
-# Defines that the variable "lexer" above is our lexer here.
-# Needs to be used in every .ne file that uses a %tokenReference
-@lexer lexer
+# Defines that the variable "tokenizer" above is our lexer here.
+# Needs to be used in every .ne file
+@lexer tokenizer
 
 @include "./white-space.ne"
 @include "./literal.ne"
@@ -42,6 +41,10 @@ const reservedWords = new Set([
   'through',
   'date',
   'function',
+  'and',
+  'not',
+  'or',
+  'with'
 ])
 
 const monthStrings = new Set([

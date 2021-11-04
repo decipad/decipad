@@ -1,8 +1,7 @@
-import { AnonymousDocSyncProvider, Editor } from '@decipad/editor';
+import { FC, useEffect } from 'react';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
-import { nanoid } from 'nanoid';
-import { FC, useEffect, useMemo } from 'react';
+import { NoDocSyncEditor } from '@decipad/editor';
 import { FiArrowLeft } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 
@@ -41,8 +40,6 @@ const EditorWrapper = styled('div')({
 });
 
 export function Playground(): ReturnType<FC> {
-  const randomId = useMemo(() => nanoid(), []);
-
   useEffect(() => {
     return () => {
       localStorage.clear();
@@ -50,28 +47,26 @@ export function Playground(): ReturnType<FC> {
   }, []);
 
   return (
-    <AnonymousDocSyncProvider>
-      <Wrapper>
-        <TopBar>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <HomeButton to="/" aria-label="Go to home">
-              <FiArrowLeft />
-              Home
-            </HomeButton>
-            <h1>Deci Playground</h1>
-          </div>
-          <DocumentationButton
-            href="/docs"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Documentation
-          </DocumentationButton>
-        </TopBar>
-        <EditorWrapper>
-          <Editor padId={randomId} readOnly={false} autoFocus />
-        </EditorWrapper>
-      </Wrapper>
-    </AnonymousDocSyncProvider>
+    <Wrapper>
+      <TopBar>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          <HomeButton to="/" aria-label="Go to home">
+            <FiArrowLeft />
+            Home
+          </HomeButton>
+          <h1>Deci Playground</h1>
+        </div>
+        <DocumentationButton
+          href="/docs"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Documentation
+        </DocumentationButton>
+      </TopBar>
+      <EditorWrapper>
+        <NoDocSyncEditor />
+      </EditorWrapper>
+    </Wrapper>
   );
 }

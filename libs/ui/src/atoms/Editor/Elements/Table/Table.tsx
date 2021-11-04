@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { PlatePluginComponent } from '@udecode/plate';
+import { ComponentProps, FC } from 'react';
 import { AddRowButton } from './AddRowButton';
 
 const tableStyles = css({
@@ -7,20 +7,18 @@ const tableStyles = css({
   borderCollapse: 'collapse',
   borderRadius: '6px',
   fontFamily: 'monospace',
+  tableLayout: 'fixed',
 });
 
-export const TableElement: PlatePluginComponent = ({
-  attributes,
-  children,
-  nodeProps,
-}) => {
+export const TableElement = ({
+  onAddRow,
+  ...props
+}: ComponentProps<'table'> &
+  ComponentProps<typeof AddRowButton>): ReturnType<FC> => {
   return (
     <div>
-      <table css={tableStyles} {...attributes} {...nodeProps}>
-        <tbody>{children}</tbody>
-      </table>
-
-      <AddRowButton />
+      <table css={tableStyles} {...props} />
+      <AddRowButton onAddRow={onAddRow} />
     </div>
   );
 };

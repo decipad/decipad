@@ -1,6 +1,5 @@
 import { ApolloProvider } from '@apollo/client';
 import { ChakraProvider } from '@chakra-ui/react';
-import { DocSyncProvider } from '@decipad/editor';
 import { GlobalStyles, theme } from '@decipad/ui';
 import {
   init,
@@ -21,11 +20,12 @@ import { Router } from '../routes';
 const inBrowser = typeof window !== 'undefined';
 
 const history = inBrowser ? createBrowserHistory() : null;
-const sentryDSN = process.env.NEXT_SENTRY_DSN;
+const sentryDSN = process.env.NEXT_PUBLIC_SENTRY_DSN;
 const usingSentry = !!sentryDSN;
 
 if (history && usingSentry) {
   init({
+    environment: process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT,
     dsn: sentryDSN,
     integrations: [
       new Integrations.BrowserTracing({
@@ -64,9 +64,7 @@ function Index({ pageProps = {} }) {
               <GlobalStyles>
                 <ChakraProvider theme={theme}>
                   <BrowserRouter>
-                    <DocSyncProvider>
-                      <Router />
-                    </DocSyncProvider>
+                    <Router />
                   </BrowserRouter>
                 </ChakraProvider>
               </GlobalStyles>

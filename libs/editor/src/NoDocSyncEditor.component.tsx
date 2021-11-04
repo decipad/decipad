@@ -2,14 +2,14 @@ import { Plate, PlateProps } from '@udecode/plate';
 import { FC, useMemo } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { Tooltip } from './components/Tooltip/Tooltip';
+import { Tooltip } from './components';
 import { components, options, plugins } from './configuration';
 import {
   SlashCommandsSelect,
   useSlashCommandsPlugin,
 } from './plugins/SlashCommands';
 
-export const Editor = (props: PlateProps): ReturnType<FC> => {
+export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
   const { getSlashCommandsProps, plugin: slashCommandsPlugin } =
     useSlashCommandsPlugin();
 
@@ -36,7 +36,7 @@ export const Editor = (props: PlateProps): ReturnType<FC> => {
 export const NoDocSyncEditor = (props: PlateProps): ReturnType<FC> => {
   return (
     <DndProvider backend={HTML5Backend}>
-      <Editor {...props} />
+      <NoDocSyncEditorBase {...props} />
     </DndProvider>
   );
 };

@@ -1,4 +1,3 @@
-import { ELEMENT_IMPORT_DATA } from '@decipad/ui';
 import { css } from '@emotion/react';
 import Tippy, { TippyProps } from '@tippyjs/react';
 import {
@@ -15,6 +14,7 @@ import {
   withDraggables,
 } from '@udecode/plate';
 import { GrDrag } from 'react-icons/gr';
+import { ELEMENT_IMPORT_DATA } from './elementTypes';
 
 const GrabberTooltipContent = () => (
   <div style={{ fontSize: 12, textAlign: 'center' }}>
@@ -103,7 +103,7 @@ export const withStyledDraggables = (
       keys: [ELEMENT_PARAGRAPH],
       styles: {
         gutterLeft: {
-          padding: '12px 8px 0 0',
+          padding: '8px 8px 0 0',
         },
       },
     },

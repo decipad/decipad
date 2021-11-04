@@ -1,8 +1,8 @@
 // E2e tests
 
 import { build as t } from './type';
+import { runCode } from './run';
 import {
-  runCode,
   runCodeForVariables,
   objectToTableType,
   objectToTupleValue,
@@ -190,7 +190,7 @@ describe('Tables', () => {
     expect(
       await runCode(`Table = { Column1 = [1, 2, 3], Column2 = Column1 * 2 }`)
     ).toMatchObject({
-      type: objectToTableType(3, {
+      type: objectToTableType('Table', 3, {
         Column1: t.number(),
         Column2: t.number(),
       }),
@@ -210,7 +210,7 @@ describe('Tables', () => {
         }
       `)
     ).toEqual({
-      type: objectToTableType(3, {
+      type: objectToTableType('Table', 3, {
         Column1: t.number(),
         Column2: t.number(),
       }),
@@ -231,7 +231,7 @@ describe('Tables', () => {
         }
       `)
     ).toMatchObject({
-      type: objectToTableType(3, {
+      type: objectToTableType('Table', 3, {
         Column1: t.number(),
         Column2: t.number(),
         Column3: t.boolean(),
@@ -254,7 +254,7 @@ describe('Tables', () => {
         Table.Col
       `)
     ).toMatchObject({
-      type: t.column(t.number(), 3),
+      type: t.column(t.number(), 3, 'Table'),
       value: [1, 2, 3],
     });
   });
@@ -270,7 +270,7 @@ describe('Tables', () => {
         Table.Col2
       `)
     ).toMatchObject({
-      type: t.column(t.number(), 3),
+      type: t.column(t.number(), 3, 'Table'),
       value: [1, 1, 1],
     });
 
@@ -284,7 +284,7 @@ describe('Tables', () => {
         Table.Col
       `)
     ).toMatchObject({
-      type: t.column(t.number(), 3),
+      type: t.column(t.number(), 3, 'Table'),
       value: [1, 1, 1],
     });
   });
@@ -323,13 +323,13 @@ describe('Units', () => {
             exp: 1,
             known: true,
             multiplier: 1,
-            unit: 'meter',
+            unit: 'meters',
           },
           {
             exp: -1,
             known: true,
             multiplier: 1,
-            unit: 'second',
+            unit: 'seconds',
           },
         ],
       },
@@ -345,7 +345,7 @@ describe('Units', () => {
       `)
     ).toMatchObject({
       value: 6,
-      type: { unit: [{ exp: 1, known: true, multiplier: 1, unit: 'meter' }] },
+      type: { unit: [{ exp: 1, known: true, multiplier: 1, unit: 'meters' }] },
     });
 
     // TODO internally it's fine but do we actually want to support
@@ -358,7 +358,9 @@ describe('Units', () => {
       `)
     ).toMatchObject({
       value: 2,
-      type: { unit: [{ exp: -1, known: true, multiplier: 1, unit: 'second' }] },
+      type: {
+        unit: [{ exp: -1, known: true, multiplier: 1, unit: 'seconds' }],
+      },
     });
   });
 });
@@ -413,7 +415,7 @@ describe('Time quantities', () => {
         Years = [ 7 years ]
         Quarters = [ 3 quarters ]
         Seconds = [ 999 seconds ]
-        Combined = [ 4 quarters and 3 second and 1 millisecond ]
+        Combined = [ 4 quarters, 3 second, 1 millisecond ]
       `,
         ['Years', 'Quarters', 'Seconds', 'Combined']
       )

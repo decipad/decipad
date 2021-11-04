@@ -253,3 +253,10 @@ apps/backend/public
 
 # Backend lock
 apps/backend/app.arc.lock
+
+# Docs
+.docusaurus
+apps/docs/build
+
+# Tests
+.sandboxlock
