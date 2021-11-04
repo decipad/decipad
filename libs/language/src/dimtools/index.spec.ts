@@ -107,6 +107,34 @@ describe('automapTypes', () => {
         indexedBy: 'Idx2d',
       },
     });
+
+    const indicesTwo = t.column(t.column(str, 1, 'Idx2d'), 5, 'Idx1');
+    expect(automapTypes([indicesTwo], () => str)).toMatchObject({
+      indexedBy: 'Idx1',
+      columnSize: 5,
+      cellType: {
+        columnSize: 1,
+        indexedBy: 'Idx2d',
+      },
+    });
+  });
+
+  it('Can operate on two higher-dimensional types', () => {
+    expect(
+      automapTypes(
+        [
+          t.column(t.column(num, 3, 'Index2'), 2, 'Index1'),
+          t.column(t.column(num, 2, 'Index1'), 3, 'Index2'),
+        ],
+        ([a, b]) => Type.combine(a.sameAs(b).isScalar('number'), str)
+      )
+    ).toMatchObject({
+      indexedBy: 'Index1',
+      cellType: {
+        indexedBy: 'Index2',
+        cellType: str,
+      },
+    });
   });
 
   it('Can heighten dimensions when it sees two index names', () => {
@@ -411,6 +439,43 @@ describe('automapValues', () => {
           ]
         `);
       });
+    });
+
+    it('can operate between two higher-dimensional arguments', () => {
+      expect(
+        automapValues(
+          [
+            t.column(t.column(str, 3, 'Letters'), 2, 'Numbers'),
+            t.column(t.column(str, 2, 'Numbers'), 3, 'Letters'),
+          ],
+          [
+            Values.fromJS([
+              ['a1 ', 'b1 ', 'c1 '],
+              ['a2 ', 'b2 ', 'c2 '],
+            ]),
+            Values.fromJS([
+              ['A1', 'A2'],
+              ['B1', 'B2'],
+              ['C1', 'C2'],
+            ]),
+          ],
+          combine,
+          [1, 1, 1]
+        ).getData()
+      ).toMatchInlineSnapshot(`
+        Array [
+          Array [
+            "a1 A1",
+            "b1 B1",
+            "c1 C1",
+          ],
+          Array [
+            "a2 A2",
+            "b2 B2",
+            "c2 C2",
+          ],
+        ]
+      `);
     });
 
     it('panics with less than 1 dimension', () => {

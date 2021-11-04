@@ -3,8 +3,6 @@ import type { Type } from '../type';
 
 export type IndexNames = (string | null)[];
 
-export const someTrue = (bools: boolean[]) => bools.some((b) => b === true);
-
 export const arrayOfOnes = (length: number) => Array.from({ length }, () => 1);
 
 export const getCardinality = (type: Type): number => {
@@ -20,16 +18,14 @@ export const validateCardinalities = (
   expectedCardinalities: number[]
 ) => args.every((arg, i) => getCardinality(arg) >= expectedCardinalities[i]);
 
-export const getFirstToReduce = <T>(
-  whichToReduce: boolean[],
-  items: T[]
-): T | null => items[whichToReduce.indexOf(true)] ?? null;
-
 export const compareDimensions = (a: Type, b: Type) => {
   if (a.columnSize != null && b.columnSize != null) {
-    return a.columnSize === 'unknown' || b.columnSize === 'unknown'
-      ? true
-      : a.columnSize === b.columnSize;
+    const columnSizesSame =
+      a.columnSize === 'unknown' || b.columnSize === 'unknown'
+        ? true
+        : a.columnSize === b.columnSize;
+
+    return columnSizesSame;
   }
 
   return false;

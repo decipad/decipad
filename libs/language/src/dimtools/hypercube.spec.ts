@@ -2,7 +2,7 @@ import { objectToMap } from '../testUtils';
 import { getInstanceof } from '../utils';
 import { build as t } from '../type';
 
-import { Column, fromJS, Value, Scalar } from '.';
+import { Column, fromJS, Value, Scalar } from '../value';
 import { Hypercube } from './hypercube';
 import {
   DimensionalValue,
@@ -22,7 +22,7 @@ const op = (simpleCallback: (...args: number[]) => number) => (args: Value[]) =>
   );
 
 const multiDimX = new Hypercube(
-  null,
+  op((a) => a),
   DimensionalValue.fromColAndDim(jsCol([1, 2, 3]), 'X')
 );
 
@@ -39,7 +39,7 @@ const multidimDivision = new Hypercube(
 );
 
 const anonDimHaver = new Hypercube(
-  null,
+  op((a) => a),
   DimensionalValue.fromColAndDim(jsCol([1, 2, 3]), 0)
 );
 
@@ -143,9 +143,6 @@ describe('materializing', () => {
 
 describe('nesting', () => {
   it('can lowLevelGet into nested hypercubes', () => {
-    const nested = new Hypercube(null, multiDimX);
-    expect(nested.lowLevelGet(0).getData()).toEqual(1);
-
     const nested2 = new Hypercube(
       op((a) => a + 100),
       multiDimX

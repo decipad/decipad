@@ -236,16 +236,10 @@ export const zip = <K, V>(keys: K[], values: V[]): [K, V][] => {
 };
 
 export function* enumerate<T>(items: Iterable<T>): Generator<[number, T]> {
-  let i = 0;
-  const iter = items[Symbol.iterator]();
-
-  while (true) {
-    const { done, value } = iter.next();
-
-    yield [i, value];
-
-    i++;
-    if (done) break;
+  let index = 0;
+  for (const item of items) {
+    yield [index, item];
+    index++;
   }
 }
 

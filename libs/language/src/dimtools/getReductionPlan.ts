@@ -13,34 +13,48 @@ const getIndexNames = (t: Type): IndexNames => {
   }
 };
 
-const findCommonIndexBetweenArguments = (
-  argIndices: IndexNames[],
-  highCardinality: boolean[]
-) => {
+const findCommonIndexBetweenArguments = <T>(
+  argIndices: T[][],
+  highCardinality: boolean[],
+  exclude = new Set<T>()
+): T | null => {
   const seen = new Set();
 
   for (const [index, arg] of enumerate(argIndices)) {
     if (!highCardinality[index]) continue;
 
     for (const indexName of arg) {
-      if (seen != null && seen.has(indexName)) {
-        return indexName;
+      if (indexName != null) {
+        if (seen.has(indexName) && !exclude.has(indexName)) {
+          return indexName;
+        }
+        seen.add(indexName);
       }
-      seen.add(indexName);
     }
   }
 
   return null;
 };
 
-const findAnyIndex = (argIndices: IndexNames[], highCardinality: boolean[]) => {
+const findAnyIndex = <T>(
+  argIndices: (T | null)[][],
+  highCardinality: boolean[],
+  exclude = new Set<T>()
+) => {
   for (const [index, arg] of enumerate(argIndices)) {
     if (!highCardinality[index]) continue;
 
     for (const indexName of arg) {
-      if (indexName != null) return indexName;
+      if (
+        typeof indexName === 'string' &&
+        !(!indexName.startsWith || indexName.startsWith('\0')) &&
+        !exclude.has(indexName)
+      ) {
+        return indexName;
+      }
     }
   }
+
   return null;
 };
 

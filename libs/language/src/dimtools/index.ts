@@ -1,19 +1,19 @@
-import { allMatch, getDefined, zip } from '../utils';
+import { zip } from '../utils';
 import { Type, build as t } from '../type';
 import * as Value from '../value';
 import { getReductionPlan } from './getReductionPlan';
 import {
   arrayOfOnes,
+  deLinearizeType,
+  linearizeType,
   validateCardinalities,
-  compareDimensions,
-  getFirstToReduce,
 } from './common';
-import { sortTypeDimensions } from './dimsort';
-import { Hypercube } from '../value/hypercube';
+import { Hypercube } from './hypercube';
 import {
   DimensionalValue,
+  getOneTypeOfEachDimension,
   hypercubeLikeToValue,
-} from '../value/multidimensional-utils';
+} from './multidimensional-utils';
 
 /**
  * Takes a function expects a certain cardinality in each argument,
@@ -34,39 +34,25 @@ export const automapTypes = (
     return t.impossible('A column is required');
   }
 
-  function recurse(argTypes: Type[]): Type {
-    // When an argument is higher-dimensional than expected,
-    // the result of the call is also higher dimensional.
-    // To achieve this we essentially do .map(fargs => recurse(fargs))
-    const [, whichToReduce] = getReductionPlan(argTypes, expectedCardinalities);
-    const firstToReduce = getFirstToReduce(whichToReduce, argTypes);
-
-    if (!firstToReduce) {
-      return getDefined(mapFn(argTypes));
-    }
-
-    const argumentsToReduce = argTypes.filter((_arg, i) => whichToReduce[i]);
-    if (!allMatch(argumentsToReduce, compareDimensions)) {
-      return t.impossible('Mismatched column lengths');
-    }
-
-    const reducedArguments = argTypes.map((type, argIndex) => {
-      if (whichToReduce[argIndex]) {
-        return getDefined(type.cellType);
-      } else {
-        return type;
-      }
-    });
-
-    return t.column(
-      recurse(reducedArguments),
-      getDefined(firstToReduce.columnSize),
-      firstToReduce.indexedBy
+  if (expectedCardinalities.every((c) => c === 1)) {
+    // Expand dimensions by returning the union of all arguments' dims
+    const linearTypedArgs = argTypes.map((t) => linearizeType(t));
+    const scalarArgs = linearTypedArgs.map((types) => types[types.length - 1]);
+    const allDimensions = getOneTypeOfEachDimension(
+      ...linearTypedArgs.map((item) => item.slice(0, -1))
     );
-  }
 
-  const [firstIndex] = getReductionPlan(argTypes, expectedCardinalities);
-  return recurse(argTypes.map((type) => sortTypeDimensions(firstIndex, type)));
+    return deLinearizeType([...allDimensions, mapFn(scalarArgs)]);
+  } else {
+    const [, whichToReduce] = getReductionPlan(argTypes, expectedCardinalities);
+
+    if (whichToReduce.every((w) => w === false)) {
+      // Reduce nothing -- input dimensions are correct
+      return mapFn(argTypes);
+    } else {
+      throw new Error('Reductions not supported yet');
+    }
+  }
 };
 
 // Extremely symmetrical with the above function
@@ -89,11 +75,11 @@ export const automapValues = (
   } else {
     const [, whichToReduce] = getReductionPlan(argTypes, expectedCardinalities);
 
-    if (whichToReduce.every((w) => w === false)) {
+    if (whichToReduce.every((doReduce) => doReduce === false)) {
       // Reduce nothing -- input dimensions are correct
       return mapFn(dimensionalArgs.map(hypercubeLikeToValue));
     } else {
-      throw new Error('Reduction not implemented');
+      throw new Error('Reduction not supported yet');
     }
   }
 };

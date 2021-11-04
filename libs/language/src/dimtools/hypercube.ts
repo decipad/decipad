@@ -3,7 +3,7 @@ import { produce, enableMapSet } from 'immer';
 
 import { OneResult } from '../interpreter/interpreter-types';
 import { getAt } from './multidimensional-utils';
-import { Value } from '.';
+import type { Value } from '../value';
 
 enableMapSet();
 
@@ -18,19 +18,11 @@ export interface HypercubeLike {
 }
 
 type OperationFunction = (values: Value[]) => Value;
-
 export class Hypercube implements HypercubeLike {
   readonly op: OperationFunction;
   readonly args: HypercubeLike[];
 
-  constructor(op: OperationFunction | null, ...args: HypercubeLike[]) {
-    if (op == null) {
-      op = (values) => values[0];
-      if (args.length !== 1) {
-        throw new Error('panic: only expected one argument');
-      }
-    }
-
+  constructor(op: OperationFunction, ...args: HypercubeLike[]) {
     this.op = op;
     this.args = args;
   }
@@ -53,7 +45,7 @@ export class Hypercube implements HypercubeLike {
     return op(args.map(getInner));
   }
 
-  /** Materialize a multi-dimensional hypercube wholesale. Needed to implement the Value interface */
+  /** Materialize a multi-dimensional hypercube wholesale. Needed to integrate with Value */
   materialize() {
     const dims = uniqBy(this.dimensions, 'dimensionId');
 

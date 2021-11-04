@@ -1,17 +1,17 @@
 import uniqBy from 'lodash.uniqby';
 import { produce } from 'immer';
 
-import { Type } from '../type';
-import { linearizeType } from '../dimtools/common';
-import { getDefined, getInstanceof } from '../utils';
+import type { Type } from '../type';
+import { linearizeType } from './common';
+import { enumerate, getDefined, getInstanceof } from '../utils';
 
-import { Value, Column } from '.';
+import { Value, Column } from '../value';
 import type { Dimension, HypercubeLike } from './hypercube';
 
 function getDimensions(value: Value, type: Type) {
   const linearTypes = linearizeType(type);
 
-  return (function recurse(value: Column, index: number): Dimension[] {
+  return (function recurse(value: Column, index = 0): Dimension[] {
     const thisType = linearTypes[index];
 
     const thisDim = {
@@ -24,11 +24,23 @@ function getDimensions(value: Value, type: Type) {
     } else {
       return [thisDim];
     }
-  })(value as Column, 0);
+  })(value as Column);
 }
 
 export const uniqDimensions = (dimensions: Dimension[]) =>
   uniqBy(dimensions, 'dimensionId');
+
+const getDimensionId = (type: Type, index: number) => type.indexedBy ?? index;
+
+export function getOneTypeOfEachDimension(...args: Type[][]) {
+  const allDimensions = new Map();
+  for (const arg of args) {
+    for (const [index, type] of enumerate(arg)) {
+      allDimensions.set(getDimensionId(type, index), type);
+    }
+  }
+  return [...allDimensions.values()];
+}
 
 export function hypercubeLikeToValue(hc: HypercubeLike): Value {
   return (function recurse(
