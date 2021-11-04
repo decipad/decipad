@@ -19,12 +19,12 @@ export default {
 } as Meta<Args>;
 
 export const TextOnly: Story<Args> = (args) => (
-  <MenuList defaultOpen open trigger={<span></span>}>
+  <MenuList defaultOpen trigger={<span></span>}>
     <MenuItem onSelect={noop} {...args} />
   </MenuList>
 );
 export const Icon: Story<Args> = (args) => (
-  <MenuList defaultOpen open trigger={<span></span>}>
+  <MenuList defaultOpen trigger={<span></span>}>
     <MenuItem
       onSelect={noop}
       icon={

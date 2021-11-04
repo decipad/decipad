@@ -8,7 +8,7 @@ import { MenuList } from '../../molecules';
 // MenuItem must be created instantiated inside a MenuList
 const renderMenu = (children: React.ReactNode) =>
   render(
-    <MenuList defaultOpen open trigger={<span></span>}>
+    <MenuList defaultOpen trigger={<span></span>}>
       {children}
     </MenuList>
   );

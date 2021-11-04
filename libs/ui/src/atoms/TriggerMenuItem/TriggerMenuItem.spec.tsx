@@ -6,8 +6,8 @@ import { TriggerMenuItem } from './TriggerMenuItem';
 // TriggerMenuItem must be created instantiated inside a nested menu
 const renderMenu = (children: React.ReactNode) =>
   render(
-    <MenuList defaultOpen open trigger={<span></span>}>
-      <MenuList defaultOpen open trigger={children}></MenuList>
+    <MenuList defaultOpen trigger={<span></span>}>
+      <MenuList defaultOpen trigger={children}></MenuList>
     </MenuList>
   );
 

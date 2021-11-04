@@ -2,7 +2,9 @@ import { Meta, Story } from '@storybook/react';
 import { cssVar } from '../../primitives';
 import { sidePadding } from '../../storybook-utils';
 import { MenuList } from '../../molecules';
+import { MenuItem } from '../index';
 import { TriggerMenuItem } from './TriggerMenuItem';
+import { noop } from '../../utils';
 
 interface Args {
   children: string;
@@ -18,14 +20,15 @@ export default {
 } as Meta<Args>;
 
 export const TextOnly: Story<Args> = (args) => (
-  <MenuList defaultOpen open trigger={<span></span>}>
-    <MenuList open={false} trigger={<TriggerMenuItem {...args} />}></MenuList>
+  <MenuList defaultOpen trigger={<span></span>}>
+    <MenuList trigger={<TriggerMenuItem {...args} />}>
+      <MenuItem {...args} onSelect={noop} />
+    </MenuList>
   </MenuList>
 );
 export const Icon: Story<Args> = (args) => (
-  <MenuList defaultOpen open trigger={<span></span>}>
+  <MenuList defaultOpen trigger={<span></span>}>
     <MenuList
-      open={false}
       trigger={
         <TriggerMenuItem
           icon={
@@ -41,6 +44,8 @@ export const Icon: Story<Args> = (args) => (
           {...args}
         />
       }
-    ></MenuList>
+    >
+      <MenuItem {...args} onSelect={noop} />
+    </MenuList>
   </MenuList>
 );
