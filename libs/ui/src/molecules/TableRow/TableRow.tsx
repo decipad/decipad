@@ -3,6 +3,7 @@ import { Children, cloneElement, FC, ReactNode } from 'react';
 import { isElement } from 'react-is';
 import { TableData } from '../../atoms';
 import { Minus } from '../../icons';
+import { noop } from '../../utils';
 import { EditableTableData } from '../index';
 
 const tdStyles = css({
@@ -32,13 +33,13 @@ const buttonStyles = css({
 
 interface TableRowProps {
   readonly children: ReactNode;
-  readonly onRemove: () => void;
+  readonly onRemove?: () => void;
   readonly rowNumber: number;
 }
 
 export const TableRow = ({
   children,
-  onRemove,
+  onRemove = noop,
   rowNumber,
 }: TableRowProps): ReturnType<FC> => {
   return (

@@ -3,20 +3,13 @@ import userEvent from '@testing-library/user-event';
 import { TableHeader } from '..';
 import { EditableTableHeader } from '../../organisms';
 import { TableHeaderRow } from './TableHeaderRow';
-import { noop } from '../../utils';
 
 it('renders a table data', () => {
   const { getByText } = render(
     <table>
       <tbody>
-        <TableHeaderRow onAddColumn={noop}>
-          <TableHeader
-            onChangeColumnType={noop}
-            onRemoveColumn={noop}
-            type="string"
-          >
-            Table Data
-          </TableHeader>
+        <TableHeaderRow>
+          <TableHeader type="string">Table Data</TableHeader>
         </TableHeaderRow>
       </tbody>
     </table>
@@ -29,14 +22,8 @@ it('renders an editable table data', () => {
   const { getByRole } = render(
     <table>
       <tbody>
-        <TableHeaderRow onAddColumn={noop}>
-          <EditableTableHeader
-            onChange={noop}
-            onChangeColumnType={noop}
-            onRemoveColumn={noop}
-            type="string"
-            value="Table Data"
-          />
+        <TableHeaderRow>
+          <EditableTableHeader type="string" value="Table Data" />
         </TableHeaderRow>
       </tbody>
     </table>
@@ -49,14 +36,8 @@ it('renders the add new column button', () => {
   const { getByTitle } = render(
     <table>
       <tbody>
-        <TableHeaderRow onAddColumn={noop}>
-          <EditableTableHeader
-            onChange={noop}
-            onChangeColumnType={noop}
-            onRemoveColumn={noop}
-            type="string"
-            value="Table Data"
-          />
+        <TableHeaderRow>
+          <EditableTableHeader type="string" value="Table Data" />
         </TableHeaderRow>
       </tbody>
     </table>
@@ -72,13 +53,7 @@ describe('onAddColumn prop', () => {
       <table>
         <tbody>
           <TableHeaderRow onAddColumn={onAddColumn}>
-            <TableHeader
-              onChangeColumnType={noop}
-              onRemoveColumn={noop}
-              type="string"
-            >
-              Table Data
-            </TableHeader>
+            <TableHeader type="string">Table Data</TableHeader>
           </TableHeaderRow>
         </tbody>
       </table>

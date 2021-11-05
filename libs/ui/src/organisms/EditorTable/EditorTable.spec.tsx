@@ -2,7 +2,6 @@ import { ComponentProps } from 'react';
 import { render, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { EditorTable } from './EditorTable';
-import { noop } from '../../utils';
 
 const defaultProps: ComponentProps<typeof EditorTable> = {
   value: {
@@ -20,15 +19,6 @@ const defaultProps: ComponentProps<typeof EditorTable> = {
       },
     ],
   },
-  onAddColumn: noop,
-  onAddRow: noop,
-  onChangeCaption: noop,
-  onChangeColumnName: noop,
-  onChangeColumnType: noop,
-  onChangeCell: noop,
-  onRemoveColumn: noop,
-  onRemoveRow: noop,
-  onValidateCell: () => true,
 };
 
 it('renders the table title', () => {

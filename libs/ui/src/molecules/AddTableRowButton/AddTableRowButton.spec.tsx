@@ -2,12 +2,11 @@ import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { AddTableRowButton } from './AddTableRowButton';
-import { noop } from '../../utils';
 
 it('renders the text', () => {
   const { getByText } = render(
     <table>
-      <AddTableRowButton colSpan={1} onAddRow={noop} />
+      <AddTableRowButton colSpan={1} />
     </table>
   );
 

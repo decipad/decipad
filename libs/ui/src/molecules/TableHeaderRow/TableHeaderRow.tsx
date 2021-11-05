@@ -2,6 +2,7 @@ import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { grey100, grey200 } from '../../primitives';
 import { Create } from '../../icons';
+import { noop } from '../../utils';
 
 const thStyles = css({
   backgroundColor: grey100.rgb,
@@ -36,12 +37,12 @@ const iconWrapperStyles = css({
 
 interface TableHeaderRowProps {
   readonly children: ReactNode;
-  readonly onAddColumn: () => void;
+  readonly onAddColumn?: () => void;
 }
 
 export const TableHeaderRow = ({
   children,
-  onAddColumn,
+  onAddColumn = noop,
 }: TableHeaderRowProps): ReturnType<FC> => {
   return (
     <tr>

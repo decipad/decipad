@@ -1,13 +1,10 @@
 import { render } from '@testing-library/react';
 import { ComponentProps } from 'react';
 import { TableHeader, typeIcons } from './TableHeader';
-import { noop } from '../../utils';
 
 const props: ComponentProps<typeof TableHeader> = {
   children: 'Text',
   type: 'string',
-  onChangeColumnType: noop,
-  onRemoveColumn: noop,
 };
 
 it('renders the children', () => {

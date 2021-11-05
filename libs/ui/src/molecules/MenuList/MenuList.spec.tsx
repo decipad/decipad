@@ -70,8 +70,8 @@ describe('onOpenChange prop', () => {
     const onOpenChange = jest.fn();
     const { getByText } = render(
       <MenuList onOpenChange={onOpenChange} trigger={<button>Click me</button>}>
-        <MenuItem onSelect={noop}>Text1</MenuItem>
-        <MenuItem onSelect={noop}>Text2</MenuItem>
+        <MenuItem>Text1</MenuItem>
+        <MenuItem>Text2</MenuItem>
       </MenuList>
     );
 
@@ -85,8 +85,8 @@ describe('onOpenChange prop', () => {
     const onOpenChange = jest.fn();
     const { getByText } = render(
       <MenuList onOpenChange={onOpenChange} trigger={<button>Click me</button>}>
-        <MenuItem onSelect={noop}>Text1</MenuItem>
-        <MenuItem onSelect={noop}>Text2</MenuItem>
+        <MenuItem>Text1</MenuItem>
+        <MenuItem>Text2</MenuItem>
       </MenuList>
     );
 

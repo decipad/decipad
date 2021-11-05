@@ -3,13 +3,12 @@ import userEvent from '@testing-library/user-event';
 import { EditableTableData } from '..';
 import { TableData } from '../../atoms';
 import { TableRow } from './TableRow';
-import { noop } from '../../utils';
 
 it('renders a table data', () => {
   const { getByText } = render(
     <table>
       <tbody>
-        <TableRow onRemove={noop} rowNumber={1}>
+        <TableRow rowNumber={1}>
           <TableData>Table Data</TableData>
         </TableRow>
       </tbody>
@@ -23,12 +22,8 @@ it('renders an editable table data', () => {
   const { getByRole } = render(
     <table>
       <tbody>
-        <TableRow onRemove={noop} rowNumber={1}>
-          <EditableTableData
-            onChange={noop}
-            validate={() => true}
-            value="Table Data"
-          />
+        <TableRow rowNumber={1}>
+          <EditableTableData value="Table Data" />
         </TableRow>
       </tbody>
     </table>
@@ -41,7 +36,7 @@ it('renders the remove row button', () => {
   const { getByTitle } = render(
     <table>
       <tbody>
-        <TableRow onRemove={noop} rowNumber={1}>
+        <TableRow rowNumber={1}>
           <TableData>Table Data</TableData>
         </TableRow>
       </tbody>

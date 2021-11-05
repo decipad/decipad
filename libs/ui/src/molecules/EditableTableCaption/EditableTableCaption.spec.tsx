@@ -2,12 +2,11 @@ import { render, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { EditableTableCaption } from './EditableTableCaption';
-import { noop } from '../../utils';
 
 it('renders the text', () => {
   const { getByRole } = render(
     <table>
-      <EditableTableCaption onChange={noop} value="Table Name" />
+      <EditableTableCaption value="Table Name" />
     </table>
   );
 

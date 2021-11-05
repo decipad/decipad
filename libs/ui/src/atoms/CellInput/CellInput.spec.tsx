@@ -2,15 +2,10 @@ import { render, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { CellInput } from './CellInput';
-import { noop } from '../../utils';
-
-const falsyFn = () => true;
 
 describe('Cell contents', () => {
   it('renders the cell text', () => {
-    const { getByRole } = render(
-      <CellInput onChange={noop} validate={falsyFn} value="Inner text" />
-    );
+    const { getByRole } = render(<CellInput value="Inner text" />);
 
     expect(getByRole('textbox')).toBeVisible();
   });
@@ -18,7 +13,7 @@ describe('Cell contents', () => {
   it('submits a new value when blurring', async () => {
     const onChange = jest.fn();
     const { getByRole } = render(
-      <CellInput validate={falsyFn} value="text" onChange={onChange} />
+      <CellInput value="text" onChange={onChange} />
     );
 
     userEvent.type(getByRole('textbox'), ' newtext');
@@ -31,7 +26,7 @@ describe('Cell contents', () => {
   it('submits a new value when pressing enter', async () => {
     const onChange = jest.fn();
     const { getByRole } = render(
-      <CellInput validate={falsyFn} value="text" onChange={onChange} />
+      <CellInput value="text" onChange={onChange} />
     );
 
     userEvent.type(getByRole('textbox'), ' newtext');
@@ -42,15 +37,13 @@ describe('Cell contents', () => {
   });
 
   it('takes a new value from the props', async () => {
-    const { getByRole, rerender } = render(
-      <CellInput onChange={noop} validate={falsyFn} value="old" />
-    );
+    const { getByRole, rerender } = render(<CellInput value="old" />);
 
     const text = () => (getByRole('textbox') as HTMLInputElement).value;
 
     expect(text()).toEqual('old');
 
-    rerender(<CellInput onChange={noop} validate={falsyFn} value="new" />);
+    rerender(<CellInput value="new" />);
 
     expect(text()).toEqual('new');
   });
@@ -60,7 +53,7 @@ describe('validate prop', () => {
   it('validates the input before submitting', async () => {
     const validate = jest.fn(() => true);
     const { getByRole, rerender } = render(
-      <CellInput onChange={noop} validate={validate} value="" />
+      <CellInput validate={validate} value="" />
     );
 
     userEvent.type(getByRole('textbox'), 'text');
@@ -71,7 +64,7 @@ describe('validate prop', () => {
     expect((getByRole('textbox') as HTMLInputElement).value).toBe('text');
 
     const noValidate = jest.fn(() => false);
-    rerender(<CellInput onChange={noop} validate={noValidate} value="" />);
+    rerender(<CellInput validate={noValidate} value="" />);
 
     userEvent.type(getByRole('textbox'), 'text');
     fireEvent.blur(getByRole('textbox'));

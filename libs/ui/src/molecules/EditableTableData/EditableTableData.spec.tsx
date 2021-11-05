@@ -3,12 +3,9 @@ import { render, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { EditableTableData } from './EditableTableData';
-import { noop } from '../../utils';
 
 const props: ComponentProps<typeof EditableTableData> = {
-  onChange: noop,
   rowNumber: 1,
-  validate: () => true,
   value: 'Table Data',
 };
 

@@ -10,6 +10,7 @@ import {
 } from '../../molecules';
 import { EditableTableHeader } from '../index';
 import { TableCellType, TableColumn, TableData } from './types';
+import { noop } from '../../utils';
 
 const border = `1px solid ${grey250.rgb}`;
 const borderRadius = '6px';
@@ -47,21 +48,23 @@ const tableStyles = css({
   },
 });
 
+const alwaysTrue = () => true;
+
 interface EditorTableProps {
   value: TableData;
-  onAddColumn: () => void;
-  onAddRow: () => void;
-  onChangeCaption: (newValue: string) => void;
-  onChangeColumnName: (columnIndex: number, newColumnName: string) => void;
-  onChangeColumnType: (columnIndex: number, newType: TableCellType) => void;
-  onChangeCell: (
+  onAddColumn?: () => void;
+  onAddRow?: () => void;
+  onChangeCaption?: (newValue: string) => void;
+  onChangeColumnName?: (columnIndex: number, newColumnName: string) => void;
+  onChangeColumnType?: (columnIndex: number, newType: TableCellType) => void;
+  onChangeCell?: (
     columnIndex: number,
     rowIndex: number,
     newValue: string
   ) => void;
-  onRemoveColumn: (columnIndex: number) => void;
-  onRemoveRow: (rowIndex: number) => void;
-  onValidateCell: (column: TableColumn, value: string) => boolean;
+  onRemoveColumn?: (columnIndex: number) => void;
+  onRemoveRow?: (rowIndex: number) => void;
+  onValidateCell?: (column: TableColumn, value: string) => boolean;
 }
 
 export const EditorTable = ({
@@ -69,12 +72,12 @@ export const EditorTable = ({
   onAddColumn,
   onAddRow,
   onChangeCaption,
-  onChangeColumnName,
-  onChangeColumnType,
-  onChangeCell,
-  onRemoveColumn,
-  onRemoveRow,
-  onValidateCell,
+  onChangeColumnName = noop,
+  onChangeColumnType = noop,
+  onChangeCell = noop,
+  onRemoveColumn = noop,
+  onRemoveRow = noop,
+  onValidateCell = alwaysTrue,
 }: EditorTableProps): ReturnType<FC> => {
   const tableLength = value.columns[0].cells.length;
   return (

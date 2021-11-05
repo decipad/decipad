@@ -1,5 +1,6 @@
 import { css } from '@emotion/react';
 import { useRef, useEffect, FC } from 'react';
+import { noop } from '../../utils';
 
 const inputStyles = css({
   width: '100%',
@@ -16,12 +17,14 @@ const inputStyles = css({
   },
 });
 
+const alwaysTrue = () => true;
+
 export interface CellInputProps {
   readonly className?: string;
   readonly placeholder?: string;
   readonly value: string;
-  readonly onChange: (newValue: string) => void;
-  readonly validate: (value: string) => boolean;
+  readonly onChange?: (newValue: string) => void;
+  readonly validate?: (value: string) => boolean;
 }
 
 /** Sort of coupled to tables. Once blurred, commits changes by calling onChange */
@@ -29,8 +32,8 @@ export const CellInput = ({
   className,
   placeholder,
   value,
-  onChange,
-  validate,
+  onChange = noop,
+  validate = alwaysTrue,
 }: CellInputProps): ReturnType<FC> => {
   const inputRef = useRef<HTMLInputElement>(null);
 

@@ -1,6 +1,6 @@
 import { FC } from 'react';
 
-import { EditorTable } from '@decipad/ui';
+import { organisms } from '@decipad/ui';
 
 import {
   changeVariableName,
@@ -26,7 +26,7 @@ export const TableInner = ({
   onChange,
 }: TableInnerProps): ReturnType<FC> => {
   return (
-    <EditorTable
+    <organisms.EditorTable
       onAddColumn={() => {
         onChange(addColumn(value));
       }}

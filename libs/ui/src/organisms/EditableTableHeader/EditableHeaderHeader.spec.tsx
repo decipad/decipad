@@ -2,12 +2,8 @@ import { ComponentProps } from 'react';
 import { render, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { EditableTableHeader } from './EditableTableHeader';
-import { noop } from '../../utils';
 
 const defaultProps: ComponentProps<typeof EditableTableHeader> = {
-  onChange: noop,
-  onChangeColumnType: noop,
-  onRemoveColumn: noop,
   type: 'string',
   value: 'Table Data',
 };

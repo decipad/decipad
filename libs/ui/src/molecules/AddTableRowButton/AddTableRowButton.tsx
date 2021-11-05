@@ -2,6 +2,7 @@ import { css } from '@emotion/react';
 import { FC } from 'react';
 import { cssVar, setCssVar, p13Medium, grey100, white } from '../../primitives';
 import { Create } from '../../icons';
+import { noop } from '../../utils';
 
 const tdStyles = css({
   backgroundColor: white.rgb,
@@ -38,12 +39,12 @@ const iconWrapperStyles = css({
 
 interface AddTableRowButtonProps {
   readonly colSpan: number;
-  readonly onAddRow: () => void;
+  readonly onAddRow?: () => void;
 }
 
 export const AddTableRowButton = ({
   colSpan,
-  onAddRow,
+  onAddRow = noop,
 }: AddTableRowButtonProps): ReturnType<FC> => {
   return (
     <tfoot>
