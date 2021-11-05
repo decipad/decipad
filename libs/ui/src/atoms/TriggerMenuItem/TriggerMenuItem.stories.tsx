@@ -1,6 +1,5 @@
 import { Meta, Story } from '@storybook/react';
 import { cssVar } from '../../primitives';
-import { sidePadding } from '../../storybook-utils';
 import { MenuList } from '../../molecules';
 import { MenuItem } from '../index';
 import { TriggerMenuItem } from './TriggerMenuItem';
@@ -12,7 +11,6 @@ interface Args {
 export default {
   title: 'Atoms / Trigger Menu Item',
   component: TriggerMenuItem,
-  decorators: [sidePadding(8)],
   args: {
     children: 'Text',
   },
