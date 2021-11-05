@@ -3,7 +3,9 @@ import { FC, ComponentProps } from 'react';
 import { p14Medium } from '../../primitives';
 import { CellInput, TableData } from '../../atoms';
 
-const textStyles = css(p14Medium);
+const textStyles = css(p14Medium, {
+  lineHeight: '140%',
+});
 
 type EditableTableDataProps = Omit<
   ComponentProps<typeof TableData>,

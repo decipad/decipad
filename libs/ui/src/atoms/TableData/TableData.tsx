@@ -8,7 +8,6 @@ const tdStyles = css({
 
   '&:focus-within': {
     borderRadius: '6px',
-    // outline: `2px solid ${grey400.rgb}`,
     boxShadow: `0 0 0 1.5px ${grey400.rgb}`,
   },
 
@@ -30,16 +29,18 @@ const tdStyles = css({
 });
 
 export interface TableDataProps {
+  className?: string;
   children?: ReactNode;
   rowNumber?: number;
 }
 
 export const TableData = ({
+  className,
   children,
   rowNumber,
 }: TableDataProps): ReturnType<FC> => {
   return (
-    <td css={tdStyles} data-rownumber={rowNumber}>
+    <td css={tdStyles} className={className} data-rownumber={rowNumber}>
       {children}
     </td>
   );

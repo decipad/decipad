@@ -15,7 +15,6 @@ const border = `1px solid ${grey250.rgb}`;
 const borderRadius = '6px';
 
 const tableStyles = css({
-  width: '100%',
   borderCollapse: 'inherit',
   borderSpacing: '0',
   tableLayout: 'fixed',

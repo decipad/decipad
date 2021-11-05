@@ -10,10 +10,15 @@ const inputStyles = css({
     // input is used.
     outline: 0,
   },
+
+  '::placeholder': {
+    opacity: 0.5,
+  },
 });
 
 export interface CellInputProps {
   readonly className?: string;
+  readonly placeholder?: string;
   readonly value: string;
   readonly onChange: (newValue: string) => void;
   readonly validate: (value: string) => boolean;
@@ -22,6 +27,7 @@ export interface CellInputProps {
 /** Sort of coupled to tables. Once blurred, commits changes by calling onChange */
 export const CellInput = ({
   className,
+  placeholder,
   value,
   onChange,
   validate,
@@ -59,6 +65,7 @@ export const CellInput = ({
           submit();
         }
       }}
+      placeholder={placeholder}
     />
   );
 };

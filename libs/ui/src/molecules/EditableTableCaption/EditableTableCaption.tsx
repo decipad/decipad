@@ -22,19 +22,26 @@ const alwaysValid = () => true;
 
 type EditableTableCaptionProps = Omit<
   ComponentProps<typeof CellInput>,
-  'validate'
+  'className' | 'validate' | 'placeholder'
 >;
 
-export const EditableTableCaption = (
-  props: EditableTableCaptionProps
-): ReturnType<FC> => {
+export const EditableTableCaption = ({
+  onChange,
+  value,
+}: EditableTableCaptionProps): ReturnType<FC> => {
   return (
     <caption>
       <div css={tableTitleWrapper}>
         <div css={tableIconSizeStyles}>
           <TableIcon />
         </div>
-        <CellInput css={titleStyles} validate={alwaysValid} {...props} />
+        <CellInput
+          css={titleStyles}
+          onChange={onChange}
+          placeholder="Table name"
+          value={value}
+          validate={alwaysValid}
+        />
       </div>
     </caption>
   );
