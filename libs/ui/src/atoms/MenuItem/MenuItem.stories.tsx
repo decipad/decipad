@@ -1,8 +1,8 @@
 import { Meta, Story } from '@storybook/react';
+import * as RadixDropdown from '@radix-ui/react-dropdown-menu';
+import { FC } from 'react';
 import { cssVar } from '../../primitives';
-import { sidePadding } from '../../storybook-utils';
 import { noop } from '../../utils';
-import { MenuList } from '../../molecules';
 import { MenuItem } from './MenuItem';
 
 interface Args {
@@ -12,19 +12,25 @@ interface Args {
 export default {
   title: 'Atoms / Menu Item',
   component: MenuItem,
-  decorators: [sidePadding(8)],
   args: {
     children: 'Text',
   },
 } as Meta<Args>;
 
+const Wrapper: FC = ({ children }) => (
+  <RadixDropdown.Root open>
+    <RadixDropdown.Trigger css={{ height: 0 }}>&nbsp;</RadixDropdown.Trigger>
+    <RadixDropdown.Content>{children}</RadixDropdown.Content>
+  </RadixDropdown.Root>
+);
+
 export const TextOnly: Story<Args> = (args) => (
-  <MenuList defaultOpen trigger={<span></span>}>
+  <Wrapper>
     <MenuItem onSelect={noop} {...args} />
-  </MenuList>
+  </Wrapper>
 );
 export const Icon: Story<Args> = (args) => (
-  <MenuList defaultOpen trigger={<span></span>}>
+  <Wrapper>
     <MenuItem
       onSelect={noop}
       icon={
@@ -34,5 +40,5 @@ export const Icon: Story<Args> = (args) => (
       }
       {...args}
     />
-  </MenuList>
+  </Wrapper>
 );
