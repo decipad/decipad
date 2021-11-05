@@ -1,13 +1,13 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { grey100, grey200 } from '../../primitives';
+import { cssVar } from '../../primitives';
 import { Create } from '../../icons';
 import { noop } from '../../utils';
 
 const thStyles = css({
-  backgroundColor: grey100.rgb,
+  backgroundColor: cssVar('highlightColor'),
   '&:hover, &:focus-within': {
-    backgroundColor: grey200.rgb,
+    backgroundColor: cssVar('strongHighlightColor'),
   },
 
   // Each row is as tall as the tallest cell, so our rows are at least this high.

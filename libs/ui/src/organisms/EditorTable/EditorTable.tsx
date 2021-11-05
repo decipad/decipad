@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { grey250 } from '../../primitives';
+import { cssVar, grey250 } from '../../primitives';
 import {
   AddTableRowButton,
   EditableTableCaption,
@@ -12,7 +12,7 @@ import { EditableTableHeader } from '../index';
 import { TableCellType, TableColumn, TableData } from './types';
 import { noop } from '../../utils';
 
-const border = `1px solid ${grey250.rgb}`;
+const border = `1px solid ${cssVar('strongHighlightColor')}`;
 const borderRadius = '6px';
 
 const tableStyles = css({

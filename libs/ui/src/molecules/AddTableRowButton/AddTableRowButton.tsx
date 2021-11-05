@@ -1,13 +1,13 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { cssVar, setCssVar, p13Medium, grey100, white } from '../../primitives';
+import { cssVar, setCssVar, p13Medium } from '../../primitives';
 import { Create } from '../../icons';
 import { noop } from '../../utils';
 
 const tdStyles = css({
-  backgroundColor: white.rgb,
+  backgroundColor: cssVar('backgroundColor'),
   '&:hover, &:focus-within': {
-    backgroundColor: grey100.rgb,
+    backgroundColor: cssVar('highlightColor'),
   },
   height: '36px',
 });

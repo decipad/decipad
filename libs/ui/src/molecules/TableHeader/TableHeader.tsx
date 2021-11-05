@@ -1,17 +1,17 @@
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useState } from 'react';
 import { Number, Text, Placeholder } from '../../icons';
-import { grey100, grey200 } from '../../primitives';
+import { cssVar } from '../../primitives';
 import { TableColumnMenu } from '../../organisms';
 
 const columnStyles = css({
-  backgroundColor: grey100.rgb,
+  backgroundColor: cssVar('highlightColor'),
   paddingLeft: '12px',
   verticalAlign: 'middle',
 
   // Keep hover effect when hovered, focused or the dropdown menu is opened.
   '&:hover, &:focus-within, &[data-menustate="open"]': {
-    backgroundColor: grey200.rgb,
+    backgroundColor: cssVar('strongHighlightColor'),
   },
 
   '& > div > [type="button"]': {

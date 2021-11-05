@@ -6,10 +6,13 @@ import { MenuItem, TriggerMenuItem } from '../../atoms';
 import { MenuList } from '../../molecules';
 import { noop } from '../../utils';
 
-const iconWrapperStyles = css({
+const buttonStyles = css({
   cursor: 'pointer',
-  display: 'grid',
+  display: 'flex',
   outlineColor: cssVar('normalTextColor'),
+});
+
+const iconWrapperStyles = css({
   height: '16px',
   width: '16px',
 });
@@ -38,8 +41,10 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
   <MenuList
     onOpenChange={onOpenChange}
     trigger={
-      <button className={className} css={iconWrapperStyles}>
-        <Caret variant="down" />
+      <button className={className} css={buttonStyles}>
+        <span css={iconWrapperStyles}>
+          <Caret variant="down" />
+        </span>
       </button>
     }
   >
