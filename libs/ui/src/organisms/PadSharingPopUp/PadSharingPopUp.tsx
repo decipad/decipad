@@ -13,6 +13,7 @@ import {
   p14Regular,
   white,
 } from '../../primitives';
+import { noop } from '../../utils';
 
 /**
  * The parent div styles, this handles the position of the pop up relative to the button.
@@ -104,6 +105,7 @@ const padLinkTextStyles = css(p13Regular, {
 
 export interface PadSharingPopUpProps {
   link: string;
+  shareToggleOnClick?: () => void;
 }
 
 /**
@@ -113,6 +115,7 @@ export interface PadSharingPopUpProps {
  */
 export const PadSharingPopUp = ({
   link,
+  shareToggleOnClick = noop,
 }: PadSharingPopUpProps): ReturnType<FC> => {
   const [shareLinkVisible, setShareLinkVisible] = useState(false);
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
@@ -126,7 +129,12 @@ export const PadSharingPopUp = ({
             <p css={css(p14Medium)}>Share public link</p>
             <p css={descriptionStyles}>Enable to share links with the public</p>
           </div>
-          <Toggle onClick={() => setShareLinkVisible((prev) => !prev)} />
+          <Toggle
+            onClick={() => {
+              setShareLinkVisible((prev) => !prev);
+              shareToggleOnClick();
+            }}
+          />
         </div>
 
         <Collapse in={shareLinkVisible}>

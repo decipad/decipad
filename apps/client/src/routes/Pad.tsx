@@ -1,8 +1,10 @@
 import { Editor } from '@decipad/editor';
+import { PermissionType, useSharePadWithSecret } from '@decipad/queries';
 import { LoadingSpinnerPage, PadTopbar } from '@decipad/ui';
 import styled from '@emotion/styled';
-import { FC } from 'react';
+import { FC, useState } from 'react';
 import { Link, useHistory, useLocation } from 'react-router-dom';
+import { getSecretPadLink } from '../lib/secret';
 import { useGetPadById } from '../queries/useGetPadById';
 
 const Wrapper = styled('div')({
@@ -62,11 +64,9 @@ export const Pad = ({ workspaceId, padId }: PadProps): ReturnType<FC> => {
       : undefined,
   });
 
-  // const [shareMenuOpen, setShareMenuOpen] = useState(false);
-  // const [sharePadWithEmail] = useSharePadWithEmail();
-  // const [sharePadWithSecret, { loading: secretLoading }] =
-  //   useSharePadWithSecret();
-  // const [shareSecret, setShareSecret] = useState<string>();
+  const [sharePadWithSecret, { loading: secretLoading }] =
+    useSharePadWithSecret();
+  const [shareSecret, setShareSecret] = useState<string>();
 
   if (loading) {
     return <LoadingSpinnerPage />;
@@ -85,69 +85,31 @@ export const Pad = ({ workspaceId, padId }: PadProps): ReturnType<FC> => {
 
   return (
     <Wrapper>
-      {/* <TopBarWrapper>
-        <LinkButton to={`/workspaces/${workspaceId}`}>
-          <FiArrowLeft />
-          Workspace
-        </LinkButton>
-        {enableShare && (
-          <Button
-            onClick={async () => {
-              setShareMenuOpen(!shareMenuOpen);
-              if (!shareSecret && !secretLoading) {
-                const response = await sharePadWithSecret({
-                  variables: {
-                    id: padId,
-                    permissionType: PermissionType.READ,
-                    canComment: false,
-                  },
-                });
-                if (response?.data?.sharePadWithSecret) {
-                  setShareSecret(response.data.sharePadWithSecret);
-                }
-              }
-            }}
-          >
-            Share
-          </Button>
-        )}
-        {shareMenuOpen && (
-          <Modal isOpen onClose={() => setShareMenuOpen(false)}>
-            <ModalOverlay />
-            <ModalBody>
-              <ModalContent>
-                <organisms.NotebookShareMenu
-                  link={
-                    shareSecret
-                      ? getSecretPadLink(workspaceId, padId, shareSecret)
-                      : 'Loading...'
-                  }
-                  onShareWithEmail={async (email, write) => {
-                    await sharePadWithEmail({
-                      variables: {
-                        id: padId,
-                        email,
-                        permissionType: write
-                          ? PermissionType.WRITE
-                          : PermissionType.READ,
-                        canComment: true,
-                      },
-                    });
-                  }}
-                />
-              </ModalContent>
-            </ModalBody>
-          </Modal>
-        )}
-        <a href="/docs" target="_blank" rel="noreferrer">
-          Documentation
-        </a>
-      </TopBarWrapper> */}
       <PadTopbar
         workspaceName={data.getPadById?.workspace.name || ''}
-        padName={data.getPadById?.name || '<unnamed-pad>'}
+        padName={data.getPadById?.name || '<unnamed notebook>'}
         workspaceOnClick={() => history.push(`/workspaces/${workspaceId}`)}
         users={data.getPadById?.access.users || []}
+        isAdmin={data.getPadById?.myPermissionType === 'ADMIN'}
+        link={
+          shareSecret
+            ? getSecretPadLink(workspaceId, padId, shareSecret)
+            : 'Loading...'
+        }
+        shareToggleOnClick={async () => {
+          if (!shareSecret && !secretLoading) {
+            const response = await sharePadWithSecret({
+              variables: {
+                id: padId,
+                permissionType: PermissionType.READ,
+                canComment: false,
+              },
+            });
+            if (response?.data?.sharePadWithSecret) {
+              setShareSecret(response.data.sharePadWithSecret);
+            }
+          }
+        }}
       />
       <EditorWrapper>
         <EditorInner>

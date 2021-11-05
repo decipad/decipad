@@ -1,16 +1,21 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Slash } from '../../icons';
-import { cssVar, p15Medium } from '../../primitives';
+import { cssVar, p15Medium, setCssVar } from '../../primitives';
 import { noop } from '../../utils';
 
 const workspaceNameStyles = css(p15Medium, {
+  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
   marginLeft: '0.5rem',
-  color: cssVar('weakTextColor'),
+});
+
+const nonLinkWorkspaceStyles = css({
+  cursor: 'initial',
 });
 
 const padNameStyles = css(p15Medium, {
   color: cssVar('currentTextColor'),
+  cursor: 'default',
 });
 
 const iconStyles = css({
@@ -24,20 +29,22 @@ export interface PadPathProps {
   workspaceName: string;
   padName: string;
   workspaceOnClick?: () => void;
+  isAdmin?: boolean;
 }
 
 export const PadPath = ({
   workspaceName,
   padName,
   workspaceOnClick = noop,
+  isAdmin = true,
 }: PadPathProps): ReturnType<FC> => {
   return (
     <div css={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
       <button
-        css={workspaceNameStyles}
+        css={[workspaceNameStyles, !isAdmin && nonLinkWorkspaceStyles]}
         onClick={(e) => {
           e.preventDefault();
-          workspaceOnClick();
+          isAdmin && workspaceOnClick();
         }}
       >
         {workspaceName}

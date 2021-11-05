@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { FC, useState } from 'react';
-import { white } from '../../primitives';
+import { grey400, shortAnimationDuration, white } from '../../primitives';
 import { noop } from '../../utils';
 
 const toggleStyles = css({
@@ -16,7 +16,7 @@ const toggleStyles = css({
 });
 
 const activeToggleStyles = css({
-  backgroundColor: '#4D5664',
+  backgroundColor: grey400.rgb,
 });
 
 const toggleSwitchStyles = css({
@@ -26,7 +26,7 @@ const toggleSwitchStyles = css({
   borderRadius: '9999px',
   position: 'absolute',
   left: '2px',
-  transition: 'left 0.2s ease-out',
+  transition: `left ${shortAnimationDuration} ease-out`,
 });
 
 const activeSwitchStyles = css({

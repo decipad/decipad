@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react';
-import { PadUsers } from './PadUsers';
+import { PadUsers, PermissionType } from './PadUsers';
 
 describe('Pad Avatar', () => {
   it('renders the users names', () => {
@@ -7,8 +7,14 @@ describe('Pad Avatar', () => {
       <PadUsers
         visible
         users={[
-          { name: 'John Doe', permission: 'Admin' },
-          { name: 'Doe John', permission: 'Viewer' },
+          {
+            user: { name: 'John Doe', id: '1' },
+            permission: PermissionType.ADMIN,
+          },
+          {
+            user: { name: 'Doe John', id: '2' },
+            permission: PermissionType.READ,
+          },
         ]}
       />
     );
@@ -22,13 +28,19 @@ describe('Pad Avatar', () => {
       <PadUsers
         visible
         users={[
-          { name: 'John Doe', permission: 'Admin' },
-          { name: 'Doe John', permission: 'Viewer' },
+          {
+            user: { name: 'John Doe', id: '1' },
+            permission: PermissionType.ADMIN,
+          },
+          {
+            user: { name: 'Doe John', id: '2' },
+            permission: PermissionType.READ,
+          },
         ]}
       />
     );
 
     expect(getByText(/admin/i)).toBeVisible();
-    expect(getByText(/viewer/i)).toBeVisible();
+    expect(getByText(/read/i)).toBeVisible();
   });
 });

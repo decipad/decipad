@@ -12,11 +12,11 @@ export default {
   },
 } as Meta;
 
-export const Normal: Story<{ children: string }> = (args) => (
+export const Secondary: Story<{ children: string }> = (args) => (
   <Button {...args} />
 );
 
-export const NormalExtraSlim: Story<{ children: string }> = (args) => (
+export const SecondaryExtraSlim: Story<{ children: string }> = (args) => (
   <Button extraSlim {...args} />
 );
 

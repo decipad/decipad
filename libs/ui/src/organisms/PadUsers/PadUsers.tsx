@@ -2,7 +2,7 @@ import { FC } from 'react';
 import { PadAvatar } from '../../molecules';
 
 // eslint-disable-next-line no-shadow
-enum PermissionType {
+export enum PermissionType {
   ADMIN = 'ADMIN',
   READ = 'READ',
   WRITE = 'WRITE',
