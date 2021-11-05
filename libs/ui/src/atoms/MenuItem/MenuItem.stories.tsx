@@ -28,7 +28,7 @@ export const Icon: Story<Args> = (args) => (
     <MenuItem
       onSelect={noop}
       icon={
-        <svg width="16" height="16" viewBox="0 0 16 16">
+        <svg viewBox="0 0 1 1">
           <circle cx="50%" cy="50%" r="50%" fill={cssVar('currentTextColor')} />
         </svg>
       }
