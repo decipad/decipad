@@ -9,14 +9,14 @@ import {
 } from '@radix-ui/react-dropdown-menu';
 
 import { MenuItem, TriggerMenuItem } from '../../atoms';
-import { grey200, grey300, transparency, white } from '../../primitives';
+import { cssVar, grey300, transparency, white } from '../../primitives';
 
 const shadow1 = transparency(grey300, 0.02).rgba;
 const shadow2 = transparency(grey300, 0.08).rgba;
 const styles = css({
   backgroundColor: white.rgb,
   boxShadow: `0px 1px 2px ${shadow1}, 0px 2px 12px ${shadow2}`,
-  border: `1px solid ${grey200.rgb}`,
+  border: `1px solid ${cssVar('strongHighlightColor')}`,
   borderRadius: '8px',
   padding: '6px',
   minWidth: '180px',

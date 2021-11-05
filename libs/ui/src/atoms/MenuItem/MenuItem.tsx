@@ -11,7 +11,7 @@ export const menuItemStyles = css(p14Regular, {
   padding: '6px',
 
   backgroundColor: cssVar('backgroundColor'),
-  '&:hover': {
+  '&:hover, &:focus': {
     backgroundColor: cssVar('highlightColor'),
   },
   '&:focus': {
