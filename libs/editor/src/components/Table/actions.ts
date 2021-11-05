@@ -10,6 +10,9 @@ export const changeVariableName = produce(
   }
 );
 
+export const getTableColumnsLength = (data: TableData): number =>
+  data.columns.length;
+
 export const getTableLength = (data: TableData): number =>
   data.columns[0].cells.length;
 
@@ -46,7 +49,7 @@ export const changeColumnName = produce(
 
 export const removeColumn = produce((data: TableData, columnIndex: number) => {
   // Can't remove the last standing column
-  if (getTableLength(data) > 1) {
+  if (getTableColumnsLength(data) > 1) {
     data.columns.splice(columnIndex, 1);
   }
 });
