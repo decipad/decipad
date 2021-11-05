@@ -1,7 +1,6 @@
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { noop } from '../../utils';
 import { MenuItem } from './MenuItem';
 import { MenuList } from '../../molecules';
 
@@ -14,7 +13,7 @@ const renderMenu = (children: React.ReactNode) =>
   );
 
 it('renders the children', () => {
-  const { getByText } = renderMenu(<MenuItem onSelect={noop}>Text</MenuItem>);
+  const { getByText } = renderMenu(<MenuItem>Text</MenuItem>);
   expect(getByText('Text')).toBeInTheDocument();
 });
 
@@ -31,7 +30,6 @@ it('is clickable', () => {
 it('renders an optional icon', () => {
   const { getByTitle } = renderMenu(
     <MenuItem
-      onSelect={noop}
       icon={
         <svg>
           <title>Pretty Icon</title>

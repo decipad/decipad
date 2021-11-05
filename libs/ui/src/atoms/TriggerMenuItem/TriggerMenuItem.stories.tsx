@@ -4,7 +4,6 @@ import { sidePadding } from '../../storybook-utils';
 import { MenuList } from '../../molecules';
 import { MenuItem } from '../index';
 import { TriggerMenuItem } from './TriggerMenuItem';
-import { noop } from '../../utils';
 
 interface Args {
   children: string;
@@ -22,7 +21,7 @@ export default {
 export const TextOnly: Story<Args> = (args) => (
   <MenuList defaultOpen trigger={<span></span>}>
     <MenuList trigger={<TriggerMenuItem {...args} />}>
-      <MenuItem {...args} onSelect={noop} />
+      <MenuItem {...args} />
     </MenuList>
   </MenuList>
 );
@@ -45,7 +44,7 @@ export const Icon: Story<Args> = (args) => (
         />
       }
     >
-      <MenuItem {...args} onSelect={noop} />
+      <MenuItem {...args} />
     </MenuList>
   </MenuList>
 );

@@ -1,12 +1,10 @@
 import { render } from '@testing-library/react';
 import { ComponentProps } from 'react';
 import { ThElement } from './Th';
-import { noop } from '../../../../utils';
 
 const props: ComponentProps<typeof ThElement> = {
   children: 'Text',
   type: 'string',
-  onChangeColumnType: noop,
 };
 
 it('renders the children', () => {
