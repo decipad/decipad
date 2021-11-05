@@ -15,7 +15,7 @@ import {
   useSharePadWithEmail,
   useSharePadWithSecret,
 } from '@decipad/queries';
-import { LoadingSpinnerPage, NotebookShareMenu } from '@decipad/ui';
+import { LoadingSpinnerPage, organisms } from '@decipad/ui';
 import styled from '@emotion/styled';
 import { FC, useState } from 'react';
 import { FiArrowLeft } from 'react-icons/fi';
@@ -149,7 +149,7 @@ export const Pad = ({
             <ModalOverlay />
             <ModalBody>
               <ModalContent>
-                <NotebookShareMenu
+                <organisms.NotebookShareMenu
                   link={
                     shareSecret
                       ? getSecretPadLink(workspaceId, padId, shareSecret)
@@ -172,11 +172,7 @@ export const Pad = ({
             </ModalBody>
           </Modal>
         )}
-        <a
-          href="https://www.notion.so/decipad/What-is-Deci-d140cc627f1e4380bb8be1855272f732"
-          target="_blank"
-          rel="noreferrer"
-        >
+        <a href="/docs" target="_blank" rel="noreferrer">
           Documentation
         </a>
       </TopBarWrapper>
