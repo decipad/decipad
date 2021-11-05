@@ -5,6 +5,7 @@ import { MenuList } from '../../molecules';
 import { noop } from '../../utils';
 
 const iconWrapperStyles = css({
+  display: 'grid',
   height: '16px',
   width: '16px',
 });
