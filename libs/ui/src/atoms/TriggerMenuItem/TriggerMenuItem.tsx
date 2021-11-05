@@ -19,7 +19,7 @@ const caretRightWrapper = css({
 });
 
 interface TriggerMenuItemProps {
-  readonly children?: ReactNode;
+  readonly children: ReactNode;
   readonly icon?: ReactNode;
 }
 

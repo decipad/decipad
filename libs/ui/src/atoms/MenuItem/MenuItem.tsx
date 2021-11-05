@@ -29,7 +29,7 @@ const childrenWrapperStyles = css({
 });
 
 export interface MenuItemProps {
-  readonly children?: ReactNode;
+  readonly children: ReactNode;
   readonly icon?: ReactNode;
   readonly onSelect?: () => void;
 }
