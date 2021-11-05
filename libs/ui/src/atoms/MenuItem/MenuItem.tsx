@@ -31,7 +31,7 @@ const childrenWrapperStyles = css({
 export interface MenuItemProps {
   readonly children?: ReactNode;
   readonly icon?: ReactNode;
-  readonly onSelect: () => void;
+  readonly onSelect?: () => void;
 }
 
 export const MenuItem: FC<MenuItemProps> = ({ children, icon, onSelect }) => {

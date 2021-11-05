@@ -2,6 +2,7 @@ import { css } from '@emotion/react';
 import { Caret, Number, Placeholder, Shapes, Text } from '../../icons';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import { MenuList } from '../../molecules';
+import { noop } from '../../utils';
 
 const iconWrapperStyles = css({
   height: '16px',
@@ -17,11 +18,11 @@ type TableCellType =
   | 'date/year';
 
 interface TableColumnMenuProps {
-  onChangeColumnType: (type: TableCellType) => void;
+  onChangeColumnType?: (type: TableCellType) => void;
 }
 
 export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
-  onChangeColumnType,
+  onChangeColumnType = noop,
 }) => (
   <MenuList
     trigger={
