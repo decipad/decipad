@@ -1,13 +1,10 @@
 import { Meta, Story } from '@storybook/react';
 import { cssVar } from '../../primitives';
-import { sidePadding } from '../../storybook-utils';
-import { noop } from '../../utils';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import { MenuList } from './MenuList';
 
 export default {
   title: 'Molecules / Menu List',
-  decorators: [sidePadding(8)],
   component: MenuList,
 } as Meta;
 
@@ -20,16 +17,10 @@ const icon = (
 export const Normal: Story = () => {
   return (
     <MenuList trigger={<button>Click me</button>}>
-      <MenuItem onSelect={noop} icon={icon}>
-        Item 1
-      </MenuItem>
+      <MenuItem icon={icon}>Item 1</MenuItem>
       <MenuList trigger={<TriggerMenuItem icon={icon}>Item 2</TriggerMenuItem>}>
-        <MenuItem onSelect={noop} icon={icon}>
-          Item 2.1
-        </MenuItem>
-        <MenuItem onSelect={noop} icon={icon}>
-          Item 2.2
-        </MenuItem>
+        <MenuItem icon={icon}>Item 2.1</MenuItem>
+        <MenuItem icon={icon}>Item 2.2</MenuItem>
       </MenuList>
     </MenuList>
   );

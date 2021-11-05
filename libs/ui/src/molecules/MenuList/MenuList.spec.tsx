@@ -3,12 +3,11 @@ import { fireEvent, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MenuList } from './MenuList';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
-import { noop } from '../../utils';
 
 it('renders the button', () => {
   const { queryAllByRole, getByText } = render(
     <MenuList trigger={<button>Click me</button>}>
-      <MenuItem onSelect={noop}>Text</MenuItem>
+      <MenuItem>Text</MenuItem>
     </MenuList>
   );
 
@@ -19,8 +18,8 @@ it('renders the button', () => {
 it('renders the dropdown when the button is clicked', async () => {
   const { findAllByRole, getByText } = render(
     <MenuList trigger={<button>Click me</button>}>
-      <MenuItem onSelect={noop}>Text1</MenuItem>
-      <MenuItem onSelect={noop}>Text2</MenuItem>
+      <MenuItem>Text1</MenuItem>
+      <MenuItem>Text2</MenuItem>
     </MenuList>
   );
 
@@ -33,10 +32,10 @@ it('renders the dropdown when the button is clicked', async () => {
 it('renders the dropdown but not the nested dropdown', async () => {
   const { findAllByRole, getByText } = render(
     <MenuList trigger={<button>Click me</button>}>
-      <MenuItem onSelect={noop}>Text1</MenuItem>
+      <MenuItem>Text1</MenuItem>
       <MenuList trigger={<TriggerMenuItem>Text 2</TriggerMenuItem>}>
-        <MenuItem onSelect={noop}>Text 2.1</MenuItem>
-        <MenuItem onSelect={noop}>Text 2.2</MenuItem>
+        <MenuItem>Text 2.1</MenuItem>
+        <MenuItem>Text 2.2</MenuItem>
       </MenuList>
     </MenuList>
   );
@@ -49,10 +48,10 @@ it('renders the dropdown but not the nested dropdown', async () => {
 it('renders the nested dropdown when the trigger item is clicked', async () => {
   const { findAllByRole, findByText, getByText } = render(
     <MenuList trigger={<button>Click me</button>}>
-      <MenuItem onSelect={noop}>Text1</MenuItem>
+      <MenuItem>Text1</MenuItem>
       <MenuList trigger={<TriggerMenuItem>Text 2</TriggerMenuItem>}>
-        <MenuItem onSelect={noop}>Text 2.1</MenuItem>
-        <MenuItem onSelect={noop}>Text 2.2</MenuItem>
+        <MenuItem>Text 2.1</MenuItem>
+        <MenuItem>Text 2.2</MenuItem>
       </MenuList>
     </MenuList>
   );
