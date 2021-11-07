@@ -48,7 +48,9 @@ it('concatenates tables', () => {
       columnTypes: [t.number()],
     });
 
-  expect(builtins.concatenate.functor?.(tNumber(1), tNumber(2))).toMatchObject({
+  expect(
+    builtins.concatenate.functor?.([tNumber(1), tNumber(2)])
+  ).toMatchObject({
     tableLength: 3,
   });
 });
@@ -132,7 +134,7 @@ it('concatenates lists', () => {
 });
 
 it('calculates columns and scalar lengths', () => {
-  expect(builtins.len.functor?.(t.number())).toMatchObject(t.number());
+  expect(builtins.len.functor?.([t.number()])).toMatchObject(t.number());
 
   expect(builtins.len.fnValuesNoAutomap?.([fromJS(2)])).toMatchInlineSnapshot(`
     Scalar {
@@ -141,7 +143,7 @@ it('calculates columns and scalar lengths', () => {
     }
   `);
 
-  expect(builtins.len.functor?.(t.column(t.number(), 3))).toMatchObject(
+  expect(builtins.len.functor?.([t.column(t.number(), 3)])).toMatchObject(
     t.number()
   );
 
@@ -263,7 +265,7 @@ it("calculates a number's ln", () => {
 });
 
 it('negates a boolean', () => {
-  expect(builtins['!'].functor?.(t.boolean(), t.boolean())).toMatchObject(
+  expect(builtins['!'].functor?.([t.boolean(), t.boolean()])).toMatchObject(
     t.boolean()
   );
   expect(builtins['!'].fn?.(true)).toBe(false);
@@ -271,7 +273,7 @@ it('negates a boolean', () => {
 });
 
 it('ands two booleans', () => {
-  expect(builtins['&&'].functor?.(t.boolean(), t.boolean())).toMatchObject(
+  expect(builtins['&&'].functor?.([t.boolean(), t.boolean()])).toMatchObject(
     t.boolean()
   );
   expect(builtins['&&'].fn?.(true, true)).toBe(true);
