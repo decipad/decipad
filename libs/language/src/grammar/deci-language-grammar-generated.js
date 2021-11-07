@@ -131,6 +131,7 @@ const knownUnits = require('./units').knownUnits;
 
 const reservedWords = new Set([
   'in',
+  'as',
   'where',
   'given',
   'per',
@@ -1008,7 +1009,7 @@ let ParserRules = [
   { name: 'nonGivenExp', symbols: ['importData'], postprocess: id },
   {
     name: 'inExp',
-    symbols: ['expression', '_', { literal: 'in' }, '_', 'identifier'],
+    symbols: ['expression', '_', { literal: 'as' }, '_', 'identifier'],
     postprocess: (d, _l, reject) => {
       const left = d[0];
       const op = d[2];
