@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { ComponentProps } from 'react';
-import { cssVar } from '../../primitives';
+import { cssVar, grey400 } from '../../primitives';
 import { Caret, Number, Placeholder, Shapes, Text, Trash } from '../../icons';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import { MenuList } from '../../molecules';
@@ -10,6 +10,11 @@ const buttonStyles = css({
   cursor: 'pointer',
   display: 'flex',
   outlineColor: cssVar('normalTextColor'),
+
+  '&:focus': {
+    borderRadius: '6px',
+    boxShadow: `0 0 0 1.5px ${grey400.rgb}`,
+  },
 });
 
 const iconWrapperStyles = css({
