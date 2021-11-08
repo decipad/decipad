@@ -29,18 +29,25 @@ const removeUnit = produce((t: Type) => {
 
 const exponentiationFunctor = ([a, b]: Type[], values?: AST.Expression[]) => {
   const bValue = getDefined(getDefined(values)[1]);
-  if (bValue.type !== 'literal' || bValue.args[0] !== 'number') {
+  if (
+    a.unit &&
+    a.unit.length > 0 &&
+    (bValue.type !== 'literal' || bValue.args[0] !== 'number')
+  ) {
     return t.impossible('exponent value must be a literal number');
   }
   return binopFunctor([a, removeUnit(b)]).mapType((a) =>
-    produce(a, (arg1) => {
-      arg1.unit = getDefined(arg1.unit).map((u) =>
-        produce(u, (unit) => {
-          unit.exp =
-            (unit.exp || 1) * (getDefined(bValue.args[1]).valueOf() as number);
+    a.unit
+      ? produce(a, (arg1) => {
+          arg1.unit = getDefined(arg1.unit).map((u) =>
+            produce(u, (unit) => {
+              unit.exp =
+                (unit.exp || 1) *
+                (getDefined(bValue.args[1]).valueOf() as number);
+            })
+          );
         })
-      );
-    })
+      : a
   );
 };
 
