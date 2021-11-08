@@ -1,3 +1,35 @@
+import * as LengthUnits from './length-units';
+
+type BaseQuantity =
+  | 'length'
+  | 'volume'
+  | 'pressure'
+  | 'energy'
+  | 'mass'
+  | 'temperature'
+  | 'time'
+  | 'substance'
+  | 'electric current'
+  | 'luminous intensity'
+  | 'information';
+
+export type UnitOfMeasure = {
+  name: string;
+  baseQuantity: BaseQuantity;
+  toBaseQuantity: (n: number) => number;
+  fromBaseQuantity: (n: number) => number;
+};
+
+const allUnits = [...LengthUnits.units];
+
+const mbaseUnits = [LengthUnits.baseUnit];
+
+const knownUnits: UnitOfMeasure[] = [
+  {
+    name: 'inch',
+  },
+];
+
 const baseQuantities = [
   {
     quantity: 'length',
