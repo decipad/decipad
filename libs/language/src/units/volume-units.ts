@@ -4,9 +4,9 @@ export const baseUnit = 'meter';
 
 export const units: UnitOfMeasure[] = [
   {
-    name: 'inch',
-    baseQuantity: 'length',
-    toBaseQuantity: (inches) => inches / 39.37,
+    name: 'liter',
+    baseQuantity: 'volume',
+    toBaseQuantity: (liters) => liters / 39.37,
     fromBaseQuantity: (meters) => meters * 39.37,
   },
   {

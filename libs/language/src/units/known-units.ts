@@ -1,4 +1,13 @@
 import * as LengthUnits from './length-units';
+import * as VolumeUnits from './volume-units';
+import * as PressureUnits from './pressure-units';
+import * as EnergyUnits from './energy-units';
+import * as MassUnits from './mass-units';
+import * as TemperatureUnits from './temperature-units';
+import * as TimeUnits from './time-units';
+import * as InformationUnits from './information-units';
+import * as SubstanceUnits from './substance-units';
+import * as ElectricCurrentUnits from './electric-current-units';
 
 type BaseQuantity =
   | 'length'
@@ -16,13 +25,36 @@ type BaseQuantity =
 export type UnitOfMeasure = {
   name: string;
   baseQuantity: BaseQuantity;
+  abbreviations?: string[];
   toBaseQuantity: (n: number) => number;
   fromBaseQuantity: (n: number) => number;
 };
 
-const allUnits = [...LengthUnits.units];
+const allUnits: UnitOfMeasure[] = [
+  ...LengthUnits.units,
+  ...VolumeUnits.units,
+  ...PressureUnits.units,
+  ...EnergyUnits.units,
+  ...MassUnits.units,
+  ...TemperatureUnits.units,
+  ...TimeUnits.units,
+  ...InformationUnits.units,
+  ...SubstanceUnits.units,
+  ...ElectricCurrentUnits.units,
+];
 
-const mbaseUnits = [LengthUnits.baseUnit];
+const baseUnits: string[] = [
+  LengthUnits.baseUnit,
+  VolumeUnits.baseUnit,
+  PressureUnits.baseUnit,
+  EnergyUnits.baseUnit,
+  MassUnits.baseUnit,
+  TemperatureUnits.baseUnit,
+  TimeUnits.baseUnit,
+  InformationUnits.baseUnit,
+  SubstanceUnits.baseUnit,
+  ElectricCurrentUnits.baseUnit,
+];
 
 const knownUnits: UnitOfMeasure[] = [
   {
@@ -78,88 +110,6 @@ const baseQuantities = [
 ];
 
 const unitConversions = {
-  // length
-  inch: {
-    to: 'meter',
-    convert: (inches) => inches / 39.37,
-  },
-  angstrom: {
-    to: 'meter',
-    convert: (angstroms) => angstroms * 1e-10,
-  },
-
-  // volume
-  quart: {
-    to: 'liter',
-    convert: (quarts) => quarts / 1.05671,
-  },
-  gallon: {
-    to: 'liter',
-    convert: (gallons) => 3.785 * gallons,
-  },
-
-  // pressure
-  atmosphere: {
-    to: 'pascal',
-    convert: (atmospheres) => 101325 * atmospheres,
-  },
-  bar: {
-    to: 'pascal',
-    convert: (bars) => bars * 100000,
-  },
-  mmhg: {
-    to: 'pascal',
-    covert: (mmhg) => mmhg * 133.322,
-  },
-
-  // energy
-  calorie: {
-    to: 'joule',
-    convert: (calories) => 4184 * calories,
-  },
-
-  // mass
-  pound: {
-    to: 'kilogram',
-    convert: (pounds) => pounds / 2.205,
-  },
-  ounce: {
-    to: 'kilogram',
-    convert: (ounces) => ounces / 35.274,
-  },
-  ton: {
-    to: 'kilogram',
-    convert: (tons) => tons / 907,
-  },
-
-  // temperature
-  celcius: {
-    to: 'kelvin',
-    convert: (celcius) => celcius + 273.15,
-  },
-  fahrenheit: {
-    to: 'kelvin',
-    convert: (fahrenheit) => (fahrenheit - 32) * (5 / 9) + 273.15,
-  },
-
-  // time
-  minute: {
-    to: 'second',
-    convert: (minutes) => 60 * minutes,
-  },
-  hour: {
-    to: 'second',
-    convert: (hours) => 3600 * hours,
-  },
-  day: {
-    to: 'second',
-    convert: (days) => 86400 * days,
-  },
-  week: {
-    to: 'second',
-    convert: (weeks) => 604800 * weeks,
-  },
-
   // information
   byte: {
     to: 'bit',
