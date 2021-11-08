@@ -29,10 +29,6 @@ const removeUnit = produce((t: Type) => {
 
 const exponentiationFunctor = ([a, b]: Type[], values?: AST.Expression[]) => {
   const bValue = getDefined(getDefined(values)[1]);
-  console.log(
-    'bValue:',
-    bValue.type !== 'literal' || bValue.args[0] !== 'number'
-  );
   if (bValue.type !== 'literal' || bValue.args[0] !== 'number') {
     return t.impossible('exponent value must be a literal number');
   }

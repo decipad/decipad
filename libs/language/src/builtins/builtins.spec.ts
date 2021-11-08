@@ -281,7 +281,7 @@ it('ands two booleans', () => {
   expect(builtins['&&'].fn?.(false, true)).toBe(false);
 });
 
-it.only('exponentiates number with unit', () => {
+it('exponentiates number with unit', () => {
   expect(
     builtins['**'].functor?.(
       [
@@ -295,7 +295,7 @@ it.only('exponentiates number with unit', () => {
     t.number([{ unit: 'meters', exp: 2, multiplier: 1, known: false }])
   );
 
-  expect(() =>
+  expect(
     builtins['**'].functor?.(
       [
         t.number([{ unit: 'meters', exp: 1, multiplier: 1, known: false }]),
@@ -304,9 +304,9 @@ it.only('exponentiates number with unit', () => {
 
       [n('literal', 'number', 1, []), n('literal', 'string', 'hey', [])]
     )
-  ).toThrow('ouch again');
+  ).toMatchObject(t.impossible('exponent value must be a literal number'));
 
-  expect(() =>
+  expect(
     builtins['**'].functor?.(
       [
         t.number([{ unit: 'meters', exp: 1, multiplier: 1, known: false }]),
@@ -326,5 +326,5 @@ it.only('exponentiates number with unit', () => {
         ),
       ]
     )
-  ).toThrow('ouch');
+  ).toMatchObject(t.impossible('exponent value must be a literal number'));
 });
