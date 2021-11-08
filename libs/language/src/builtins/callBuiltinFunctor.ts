@@ -7,7 +7,7 @@ import { AST } from '../parser';
 export const callBuiltinFunctor = (
   builtinName: string,
   givenArguments: Type[],
-  givenValues?: AST.Expression[]
+  givenValues: AST.Expression[]
 ): Type => {
   const builtin = builtins[builtinName];
 

@@ -18,6 +18,7 @@ import { BuiltinSpec } from './interfaces';
 import { dateOverloads } from './dateOverloads';
 import { approximateSubsetSumIndices } from './table';
 import { convertTimeQuantityTo, Time } from '../date';
+import { AST } from '..';
 
 const binopFunctor = ([a, b]: Type[]) =>
   Type.combine(a.isScalar('number'), b.sameAs(a));
@@ -26,8 +27,26 @@ const removeUnit = produce((t: Type) => {
   if (t.type === 'number') t.unit = null;
 });
 
-const binopWithUnitlessSecondArgFunctor = ([a, b]: Type[]) =>
-  binopFunctor([a, removeUnit(b)]);
+const exponentiationFunctor = ([a, b]: Type[], values?: AST.Expression[]) => {
+  const bValue = getDefined(getDefined(values)[1]);
+  console.log(
+    'bValue:',
+    bValue.type !== 'literal' || bValue.args[0] !== 'number'
+  );
+  if (bValue.type !== 'literal' || bValue.args[0] !== 'number') {
+    return t.impossible('exponent value must be a literal number');
+  }
+  return binopFunctor([a, removeUnit(b)]).mapType((a) =>
+    produce(a, (arg1) => {
+      arg1.unit = getDefined(arg1.unit).map((u) =>
+        produce(u, (unit) => {
+          unit.exp =
+            (unit.exp || 1) * (getDefined(bValue.args[1]).valueOf() as number);
+        })
+      );
+    })
+  );
+};
 
 const dateCmpFunctor = ([left, right]: Type[]): Type =>
   Type.combine(left.isDate(), right.sameAs(left), t.boolean());
@@ -125,12 +144,10 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
   '**': {
     argCount: 2,
     fn: (a, b) => a ** b,
-    functor: binopWithUnitlessSecondArgFunctor,
+    functor: exponentiationFunctor,
   },
   '^': {
-    argCount: 2,
-    fn: (a, b) => a ** b,
-    functor: binopWithUnitlessSecondArgFunctor,
+    aliasFor: '**',
   },
   '<': {
     argCount: 2,

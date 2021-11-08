@@ -8,6 +8,7 @@ import {
 } from '../interpreter/Value';
 import { build as t } from '../type';
 import { builtins } from './builtins';
+import { n } from '../parser';
 
 it('concatenates tables', () => {
   expect(
@@ -278,4 +279,52 @@ it('ands two booleans', () => {
   );
   expect(builtins['&&'].fn?.(true, true)).toBe(true);
   expect(builtins['&&'].fn?.(false, true)).toBe(false);
+});
+
+it.only('exponentiates number with unit', () => {
+  expect(
+    builtins['**'].functor?.(
+      [
+        t.number([{ unit: 'meters', exp: 1, multiplier: 1, known: false }]),
+        t.number(),
+      ],
+
+      [n('literal', 'number', 1, []), n('literal', 'number', 2, [])]
+    )
+  ).toMatchObject(
+    t.number([{ unit: 'meters', exp: 2, multiplier: 1, known: false }])
+  );
+
+  expect(() =>
+    builtins['**'].functor?.(
+      [
+        t.number([{ unit: 'meters', exp: 1, multiplier: 1, known: false }]),
+        t.number(),
+      ],
+
+      [n('literal', 'number', 1, []), n('literal', 'string', 'hey', [])]
+    )
+  ).toThrow('ouch again');
+
+  expect(() =>
+    builtins['**'].functor?.(
+      [
+        t.number([{ unit: 'meters', exp: 1, multiplier: 1, known: false }]),
+        t.number(),
+      ],
+
+      [
+        n('literal', 'number', 1, []),
+        n(
+          'function-call',
+          n('funcref', '+'),
+          n(
+            'argument-list',
+            n('literal', 'number', 2, []),
+            n('literal', 'number', 2, [])
+          )
+        ),
+      ]
+    )
+  ).toThrow('ouch');
 });
