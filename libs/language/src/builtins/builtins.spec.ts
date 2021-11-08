@@ -8,7 +8,7 @@ import {
 } from '../interpreter/Value';
 import { build as t } from '../type';
 import { builtins } from './builtins';
-import { n } from '../parser';
+import { n } from '../utils';
 
 it('concatenates tables', () => {
   expect(
