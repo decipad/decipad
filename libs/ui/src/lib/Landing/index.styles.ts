@@ -4,7 +4,7 @@ export const Wrapper = chakra(Box, {
   baseStyle: {
     minH: '100vh',
     w: '100vw',
-    bgImage: 'url(/assets/landing-wallpaper.png)',
+    bgImage: 'url(/assets/decipad-landing-wallpaper.svg)',
     bgPos: 'center center',
     bgSize: 'cover',
     bgRepeat: 'no-repeat',

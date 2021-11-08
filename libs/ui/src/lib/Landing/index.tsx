@@ -24,7 +24,7 @@ export const Landing = () => {
       <Layout>
         <Box>
           <Image
-            src="/assets/deci-logo-brand.png"
+            src="/assets/decipad-logo-mark-one-color-rgb.svg"
             alt="Logo"
             width="60px"
             height="60px"
@@ -34,14 +34,11 @@ export const Landing = () => {
         <Center justifyContent="flex-start">
           <Box>
             <Heading size="2xl" mb={3}>
-              MAKE BETTER DECISIONS
+              Make sense of numbers
             </Heading>
             <BodyText maxW="70ch">
-              Deci is a way to build, report and model your data. Make better
-              decisions. Use it on its own or with other tools such as Tableau,
-              Power BI, Rapise and Excel. It enables you to construct rich
-              interactive stories that can be analysed using timelines, gauges,
-              maps and pivot tables.
+              A new way to create, collaborate and build anything you want with
+              numbers. No code. No spreadsheets. No fuss.
             </BodyText>
             <HStack
               as="form"
@@ -66,7 +63,7 @@ export const Landing = () => {
                 colorScheme="messenger"
                 size="lg"
               >
-                Sign in
+                Sign in with email
               </Button>
             </HStack>
             <GithubSignInButton
@@ -89,7 +86,7 @@ export const Landing = () => {
             </Link>
           </Box>
         </Center>
-        <BodyText>&copy; Copyright 2021 Deci. All Rights Reserved.</BodyText>
+        <BodyText>&copy; Copyright 2021 N1N Inc. All Rights Reserved</BodyText>
       </Layout>
     </Wrapper>
   );
