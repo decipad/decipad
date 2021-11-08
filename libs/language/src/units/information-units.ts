@@ -9,4 +9,10 @@ export const units: UnitOfMeasure[] = [
     toBaseQuantity: (byte) => byte * 8,
     fromBaseQuantity: (bits) => Math.ceil(bits / 8),
   },
+  {
+    name: 'bit',
+    baseQuantity: 'information',
+    toBaseQuantity: (q) => q,
+    fromBaseQuantity: (q) => q,
+  },
 ];

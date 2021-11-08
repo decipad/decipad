@@ -26,7 +26,7 @@ import { tokenizer } from './tokenizer'
 
 @{%
 
-const knownUnits = require('../units').knownUnits
+const knowsUnit = require('../units').knowsUnit;
 
 const reservedWords = new Set([
   'in',

@@ -4,6 +4,12 @@ export const baseUnit = 'second';
 
 export const units: UnitOfMeasure[] = [
   {
+    name: 'second',
+    baseQuantity: 'time',
+    toBaseQuantity: (q) => q,
+    fromBaseQuantity: (q) => q,
+  },
+  {
     name: 'minute',
     baseQuantity: 'time',
     toBaseQuantity: (minutes) => minutes * 60,

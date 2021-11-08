@@ -4,6 +4,12 @@ export const baseUnit = 'kelvin';
 
 export const units: UnitOfMeasure[] = [
   {
+    name: 'kelvin',
+    baseQuantity: 'temperature',
+    toBaseQuantity: (q) => q,
+    fromBaseQuantity: (q) => q,
+  },
+  {
     name: 'celcius',
     baseQuantity: 'temperature',
     toBaseQuantity: (celcius) => celcius + 273.15,

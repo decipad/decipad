@@ -281,9 +281,9 @@ runTests({
           3,
           [
             {
-              unit: 'kg',
+              unit: 'g',
               exp: 3,
-              multiplier: 1,
+              multiplier: 1000,
               known: true,
               start: {
                 char: 2,
@@ -338,9 +338,9 @@ runTests({
           3,
           [
             {
-              unit: 'kg',
+              unit: 'g',
               exp: 3,
-              multiplier: 1,
+              multiplier: 1000,
               known: true,
               start: {
                 char: 2,

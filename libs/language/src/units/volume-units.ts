@@ -1,18 +1,18 @@
 import { UnitOfMeasure } from './known-units';
 
-export const baseUnit = 'meter';
+export const baseUnit = 'cubicmeter';
 
 export const units: UnitOfMeasure[] = [
   {
-    name: 'liter',
+    name: 'cubicmeter',
     baseQuantity: 'volume',
-    toBaseQuantity: (liters) => liters / 39.37,
-    fromBaseQuantity: (meters) => meters * 39.37,
+    toBaseQuantity: (q) => q,
+    fromBaseQuantity: (q) => q,
   },
   {
-    name: 'angstrom',
-    baseQuantity: 'length',
-    toBaseQuantity: (angstroms) => angstroms * 1e-10,
-    fromBaseQuantity: (meters) => meters / 1e-10,
+    name: 'liter',
+    baseQuantity: 'volume',
+    toBaseQuantity: (liters) => liters / 1000,
+    fromBaseQuantity: (meters) => meters * 1000,
   },
 ];
