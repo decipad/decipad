@@ -7,7 +7,9 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-
+    concurrency:
+      group: deploy-alpha
+      cancel-in-progress: true
     steps:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v1
@@ -49,7 +51,9 @@ jobs:
       - name: Deploy
         env:
           DEPLOY_NAME: 'alpha'
-          DECI_CUSTOM_DOMAIN: 'alpha.dev.decipad.com'
+          DECI_CUSTOM_DOMAIN: 'alpha.decipad.com'
+          DECI_ZONE_ID: '${{secrets.DECI_ZONE_ID}}'
+          DECI_CERTIFICATE_ARN: '${{secrets.DECI_ALPHA_CERTIFICATE_ARN}}'
         run: |
           export SAM_LOCATION="s3://decipad-backend-sam/alpha.decipad.com"
           scripts/pull-sam.sh
@@ -58,8 +62,8 @@ jobs:
           export PATH=./node_modules/.bin:$PATH
           arc env staging JWT_SIGNING_PRIVATE_KEY ${{secrets.ALPHA_JWT_SIGNING_PRIVATE_KEY}}
           arc env staging NEXTAUTH_URL https://alpha.decipad.com/api/auth
-          arc env staging GITHUB_CLIENT_ID ${{secrets.DECI_GITHUB_CLIENT_ID}}
-          arc env staging GITHUB_CLIENT_SECRET ${{secrets.DECI_GITHUB_CLIENT_SECRET}}
+          arc env staging GITHUB_CLIENT_ID ${{secrets.DECI_ALPHA_GITHUB_CLIENT_ID}}
+          arc env staging GITHUB_CLIENT_SECRET ${{secrets.DECI_ALPHA_GITHUB_CLIENT_SECRET}}
           arc env staging JWT_SECRET ${{secrets.ALPHA_JWT_SECRET}}
           arc env staging SENTRY_DSN ${{secrets.SENTRY_DSN}}
           arc env staging DECI_SES_ACCESS_KEY_ID '${{secrets.DECI_SES_ACCESS_KEY_ID}}'
@@ -81,7 +85,7 @@ jobs:
 
           export NEXT_PUBLIC_SENTRY_DSN=${{secrets.SENTRY_DSN}}
           export NEXT_PUBLIC_SENTRY_ENVIRONMENT=alpha
-          yarn deploy:pr
+          yarn deploy:alpha
           scripts/push-sam.sh
 
   # notify:
