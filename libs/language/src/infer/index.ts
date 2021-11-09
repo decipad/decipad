@@ -282,8 +282,8 @@ export const inferExpression = wrap(
         }
       }
       case 'as': {
-        const [e, u] = expr.args;
-        return inferAs(ctx, e, u);
+        const [expr, unit] = expr.args;
+        return inferAs(ctx, expr, unit);
       }
     }
   }
