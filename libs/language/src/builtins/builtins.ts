@@ -407,7 +407,13 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
         throw new RuntimeError(`Could not find row by index "${needleString}"`);
       }
 
-      return table;
+      return Column.fromNamedValues(
+        Array.from(
+          table.values,
+          (column) => (column as Column).values[rowIndex]
+        ),
+        table.valueNames as string[]
+      );
     },
   },
   // Range stuff

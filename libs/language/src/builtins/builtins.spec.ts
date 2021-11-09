@@ -71,8 +71,8 @@ it('looks things up', () => {
     `"row [ Index = <string>, Value = <number> ]"`
   );
   expect(fnValues?.(tableValue, fromJS('The Thing')).getData()).toEqual([
-    ['The Thing'],
-    [12345],
+    'The Thing',
+    12345,
   ]);
   expect(() =>
     fnValues?.(tableValue, fromJS('Not found'))
