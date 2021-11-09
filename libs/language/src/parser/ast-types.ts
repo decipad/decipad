@@ -114,7 +114,7 @@ export interface Date {
 
 export interface As {
   type: 'as';
-  args: [Expression, U];
+  args: [Expression, Units];
   start?: Pos;
   end?: Pos;
 }
