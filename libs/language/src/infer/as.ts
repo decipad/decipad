@@ -25,7 +25,7 @@ export async function inferAs(
     }
   }
 
-  if (expressionType.isScalar('number').errorCause == null) {
+  if (expressionType.type === 'number') {
     const sourceUnits = expressionType.unit;
     if (sourceUnits && sourceUnits.length > 1) {
       return t.impossible(
