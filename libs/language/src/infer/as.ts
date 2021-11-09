@@ -10,10 +10,9 @@ import { stringifyUnits } from '../type/units';
 export async function inferAs(
   ctx: Context,
   expr: AST.Expression,
-  _units: AST.Units
+  { units }: AST.Units
 ): Promise<Type> {
   const expressionType = await inferExpression(ctx, expr);
-  const { units } = _units;
   if (units.length !== 1) {
     return t.impossible(
       `don't know how to convert to unit ${stringifyUnits(units)}`
