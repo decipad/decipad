@@ -67,8 +67,7 @@ type U = Unit[] | null;
 type LitArgs =
   | ['number', number, U]
   | ['boolean', boolean, U]
-  | ['string', string, U]
-  | ['unit', U];
+  | ['string', string, U];
 
 export interface Literal {
   type: 'literal';

@@ -1,3 +1,4 @@
+import { getDefined } from '@decipad/utils';
 import { getUnitByName } from './known-units';
 
 export function areUnitsConvertible(a: string, b: string): boolean {
@@ -26,5 +27,8 @@ export function convertBetweenUnits(
     throw new TypeError(`Don't know how to convert between ${from} and ${to}`);
   }
 
-  const aUnit = getUnitByName(a);
+  const fromUnit = getDefined(getUnitByName(from));
+  const toUnit = getDefined(getUnitByName(to));
+
+  return toUnit.fromBaseQuantity(fromUnit.toBaseQuantity(n));
 }
