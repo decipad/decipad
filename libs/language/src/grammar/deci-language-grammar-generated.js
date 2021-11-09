@@ -1017,7 +1017,7 @@ let ParserRules = [
       return addArrayLoc(
         {
           type: 'as',
-          args: [exp, unit],
+          args: [exp, unit.units],
         },
         d
       );

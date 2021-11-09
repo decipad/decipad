@@ -9,7 +9,7 @@ import { getUnitByName, areUnitsConvertible } from '../units';
 export async function inferAs(
   ctx: Context,
   expr: AST.Expression,
-  { units }: AST.Units
+  units: AST.Unit[]
 ): Promise<Type> {
   const expressionType = await inferExpression(ctx, expr);
   if (units.length !== 1) {

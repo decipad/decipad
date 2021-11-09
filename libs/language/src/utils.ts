@@ -111,6 +111,10 @@ export function r(fName: string) {
   return n('ref', fName);
 }
 
+export function as(left: AST.Expression, units: AST.Unit[]) {
+  return n('as', left, units);
+}
+
 export function funcDef(
   fName: string,
   args: string[],

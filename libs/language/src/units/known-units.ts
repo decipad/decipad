@@ -1,4 +1,4 @@
-import { singular } from 'pluralize';
+import { singular } from './pluralize';
 import * as LengthUnits from './length-units';
 import * as VolumeUnits from './volume-units';
 import * as PressureUnits from './pressure-units';

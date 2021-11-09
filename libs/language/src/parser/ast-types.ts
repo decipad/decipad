@@ -59,13 +59,6 @@ export interface ColDef {
 
 export type Identifier = Ref | FuncRef | ExternalRef | Def | FuncDef | ColDef;
 
-//
-export interface Units {
-  start?: Pos;
-  end?: Pos;
-  units: Unit[];
-}
-
 // Literal number, char, string etc
 
 type U = Unit[] | null;
@@ -118,7 +111,7 @@ export interface Date {
 
 export interface As {
   type: 'as';
-  args: [Expression, Units];
+  args: [Expression, Unit[]];
   start?: Pos;
   end?: Pos;
 }
