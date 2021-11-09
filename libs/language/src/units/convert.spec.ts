@@ -37,6 +37,12 @@ describe('convert', () => {
     expect(convertBetweenUnits(78.7402, 'inches', 'metres')).toBe(2);
     expect(convertBetweenUnits(2, 'meter', 'angstroms')).toBe(2e10);
     expect(convertBetweenUnits(2e10, 'angstroms', 'm')).toBe(2);
+    expect(Math.round(convertBetweenUnits(2000000, 'meters', 'miles'))).toBe(
+      1243
+    );
+    expect(Math.round(convertBetweenUnits(1.243, 'mile', 'meter'))).toBe(2000);
+    expect(Math.round(convertBetweenUnits(2000, 'meter', 'kilometer'))).toBe(2);
+    expect(Math.round(convertBetweenUnits(2, 'km', 'm'))).toBe(2000);
   });
 
   it('converts between volume units', () => {
@@ -53,6 +59,8 @@ describe('convert', () => {
     );
     expect(convertBetweenUnits(2, 'atmosphere', 'bar')).toBe(2.0265);
     expect(convertBetweenUnits(2.0265, 'bar', 'atmosphere')).toBe(2);
+    expect(Math.round(convertBetweenUnits(2, 'atm', 'mmhg'))).toBe(1520);
+    expect(Math.round(convertBetweenUnits(1520, 'mmhg', 'atm'))).toBe(2);
   });
 
   it('converts between energy units', () => {

@@ -1,3 +1,4 @@
+import { identity } from '../utils';
 import { UnitOfMeasure } from './known-units';
 
 export const baseUnit = 'second';
@@ -12,8 +13,8 @@ export const units: UnitOfMeasure[] = [
   {
     name: 'second',
     baseQuantity: 'time',
-    toBaseQuantity: (q) => q,
-    fromBaseQuantity: (q) => q,
+    toBaseQuantity: identity,
+    fromBaseQuantity: identity,
   },
   {
     name: 'minute',

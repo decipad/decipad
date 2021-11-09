@@ -1,3 +1,4 @@
+import { identity } from '../utils';
 import { UnitOfMeasure } from './known-units';
 
 export const baseUnit = 'atmosphere';
@@ -7,8 +8,8 @@ export const units: UnitOfMeasure[] = [
     name: 'atmosphere',
     abbreviations: ['atm'],
     baseQuantity: 'pressure',
-    toBaseQuantity: (q) => q,
-    fromBaseQuantity: (q) => q,
+    toBaseQuantity: identity,
+    fromBaseQuantity: identity,
   },
   {
     name: 'pascal',
@@ -27,7 +28,7 @@ export const units: UnitOfMeasure[] = [
   {
     name: 'mmhg',
     baseQuantity: 'pressure',
-    toBaseQuantity: (mmhg) => mmhg * 133.322,
-    fromBaseQuantity: (atmospheres) => atmospheres / 133.322,
+    toBaseQuantity: (mmhg) => mmhg / 760,
+    fromBaseQuantity: (atmospheres) => atmospheres * 760,
   },
 ];

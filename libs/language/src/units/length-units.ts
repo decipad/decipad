@@ -1,4 +1,5 @@
 import { UnitOfMeasure } from './known-units';
+import { identity } from '../utils';
 
 export const baseUnit = 'meter';
 
@@ -7,8 +8,8 @@ export const units: UnitOfMeasure[] = [
     name: 'meter',
     abbreviations: ['m', 'metre'],
     baseQuantity: 'length',
-    toBaseQuantity: (q) => q,
-    fromBaseQuantity: (q) => q,
+    toBaseQuantity: identity,
+    fromBaseQuantity: identity,
   },
   {
     name: 'inch',

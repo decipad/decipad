@@ -1,4 +1,5 @@
 import { UnitOfMeasure } from './known-units';
+import { identity } from '../utils';
 
 export const baseUnit = 'bit';
 
@@ -12,7 +13,7 @@ export const units: UnitOfMeasure[] = [
   {
     name: 'bit',
     baseQuantity: 'information',
-    toBaseQuantity: (q) => q,
-    fromBaseQuantity: (q) => q,
+    toBaseQuantity: identity,
+    fromBaseQuantity: identity,
   },
 ];

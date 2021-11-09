@@ -1,12 +1,14 @@
 import { UnitOfMeasure } from './known-units';
+import { identity } from '../utils';
 
 export const baseUnit = 'ampere';
 
 export const units: UnitOfMeasure[] = [
   {
     name: 'ampere',
+    abbreviations: ['amp'],
     baseQuantity: 'electric current',
-    toBaseQuantity: (q) => q,
-    fromBaseQuantity: (q) => q,
+    toBaseQuantity: identity,
+    fromBaseQuantity: identity,
   },
 ];

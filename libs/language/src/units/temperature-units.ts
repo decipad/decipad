@@ -1,3 +1,4 @@
+import { identity } from '../utils';
 import { UnitOfMeasure } from './known-units';
 
 export const baseUnit = 'kelvin';
@@ -6,8 +7,8 @@ export const units: UnitOfMeasure[] = [
   {
     name: 'kelvin',
     baseQuantity: 'temperature',
-    toBaseQuantity: (q) => q,
-    fromBaseQuantity: (q) => q,
+    toBaseQuantity: identity,
+    fromBaseQuantity: identity,
   },
   {
     name: 'celcius',

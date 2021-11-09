@@ -1,3 +1,4 @@
+import { identity } from '../utils';
 import { UnitOfMeasure } from './known-units';
 
 export const baseUnit = 'cubicmeter';
@@ -6,8 +7,8 @@ export const units: UnitOfMeasure[] = [
   {
     name: 'cubicmeter',
     baseQuantity: 'volume',
-    toBaseQuantity: (q) => q,
-    fromBaseQuantity: (q) => q,
+    toBaseQuantity: identity,
+    fromBaseQuantity: identity,
   },
   {
     name: 'liter',

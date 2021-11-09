@@ -1,3 +1,4 @@
+import { identity } from '../utils';
 import { UnitOfMeasure } from './known-units';
 
 export const baseUnit = 'gram';
@@ -7,8 +8,8 @@ export const units: UnitOfMeasure[] = [
     name: 'gram',
     abbreviations: ['g', 'gr'],
     baseQuantity: 'mass',
-    toBaseQuantity: (q) => q,
-    fromBaseQuantity: (q) => q,
+    toBaseQuantity: identity,
+    fromBaseQuantity: identity,
   },
   {
     name: 'pound',

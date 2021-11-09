@@ -268,3 +268,7 @@ export const anyMappingToMap = <T>(mapping: AnyMapping<T>): Map<string, T> => {
     return new Map(Object.entries(mapping));
   }
 };
+
+export function identity<T>(o: T): T {
+  return o;
+}

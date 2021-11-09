@@ -1,4 +1,5 @@
 import { UnitOfMeasure } from './known-units';
+import { identity } from '../utils';
 
 export const baseUnit = 'joule';
 
@@ -6,8 +7,8 @@ export const units: UnitOfMeasure[] = [
   {
     name: 'joule',
     baseQuantity: 'energy',
-    toBaseQuantity: (q) => q,
-    fromBaseQuantity: (q) => q,
+    toBaseQuantity: identity,
+    fromBaseQuantity: identity,
   },
   {
     name: 'calorie',
