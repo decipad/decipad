@@ -25,7 +25,6 @@ export async function evaluateAs(
   const expressionType = realm.getTypeAt(expression);
 
   if (expressionType.timeUnits) {
-    console.log('is time quantity');
     return fromJS(
       convertTimeQuantityTo(
         evalResult as TimeQuantity,
