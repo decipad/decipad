@@ -19,6 +19,7 @@ import { dateOverloads } from './dateOverloads';
 import { approximateSubsetSumIndices } from './table';
 import { convertTimeQuantityTo, Time } from '../date';
 import { AST } from '..';
+import { areUnitsConvertible, knowsUnit } from '../units';
 
 const binopFunctor = ([a, b]: Type[]) =>
   Type.combine(a.isScalar('number'), b.sameAs(a));
@@ -447,9 +448,58 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
           )
         );
       },
-      functor: ([a, b]) =>
-        Type.combine(a.isTimeQuantity(), b.isScalar('string')).mapType(
-          () => t.number() // TODO: number should have same units as b string runtime value..
+      functor: ([a, b], values) =>
+        Type.combine(a.isTimeQuantity(), b.isScalar('unit')).mapType(
+          () =>
+            t.number([
+              {
+                unit: getDefined(values)[1].args[1]?.valueOf() as string,
+                exp: 1,
+                multiplier: 1,
+                known: true,
+              },
+            ]) // TODO: number should have same units as b string runtime value..
+        ),
+    },
+    {
+      argTypes: ['number', 'unit'],
+      fnValues: (timeQuantity, unit) => {
+        return fromJS(
+          convertTimeQuantityTo(
+            timeQuantity as TimeQuantity,
+            singular(unit.getData() as string) as Time.Unit
+          )
+        );
+      },
+      functor: ([a, b], values) =>
+        Type.combine(a.isScalar('number'), b.isScalar('string'), a).mapType(
+          (_a) => {
+            const a = getDefined(_a);
+            if ((a.unit?.length || 0) > 1) {
+              return t.impossible('cannot convert composed units');
+            }
+            const baseUnit = a.unit && a.unit[0].unit;
+            const convertTo = getDefined(
+              values
+            )[1].args[1]?.valueOf() as string;
+            if (baseUnit) {
+              if (!areUnitsConvertible(baseUnit, convertTo)) {
+                return t.impossible(
+                  `don't know how to convert between ${baseUnit} and ${convertTo}`
+                );
+              }
+            }
+            return produce(a, (a) => {
+              const baseUnit = a && a.unit && a.unit[0];
+              if (!baseUnit) {
+                a.unit[0] = {
+                  unit: convertTo,
+                  known: knowsUnit(convertTo),
+                };
+              }
+              a.unit[0] = a.unit[0];
+            });
+          }
         ),
     },
   ]),

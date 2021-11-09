@@ -57,6 +57,10 @@ const unitsByName = allUnits.reduce((byName, unit) => {
   return byName;
 }, new Map());
 
+export function getUnitByName(unit: string): UnitOfMeasure | null {
+  return unitsByName.get(singular(unit.toLocaleLowerCase()));
+}
+
 export function knowsUnit(unit: string): boolean {
   return unitsByName.has(singular(unit.toLocaleLowerCase()));
 }

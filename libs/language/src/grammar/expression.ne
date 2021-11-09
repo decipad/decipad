@@ -12,7 +12,7 @@ nonGivenExp   -> divMulOp                               {% id %}
 nonGivenExp   -> table                                  {% id %}
 nonGivenExp   -> importData                             {% id %}
 
-inExp         -> expression _ "in" _ identifier         {%
+inExp         -> expression _ "in" _ unit               {%
                                                         (d, _l, reject) => {
                                                           const left = d[0]
                                                           const op = d[2]
@@ -20,7 +20,7 @@ inExp         -> expression _ "in" _ identifier         {%
 
                                                           const units = addLoc({
                                                             type: 'literal',
-                                                            args: ['string', right.name, null],
+                                                            args: ['unit', right, null],
                                                           }, right)
 
                                                           return addArrayLoc({
