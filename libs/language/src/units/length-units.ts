@@ -25,7 +25,14 @@ export const units: UnitOfMeasure[] = [
   {
     name: 'mile',
     baseQuantity: 'length',
-    toBaseQuantity: (miles) => miles * 1609000,
-    fromBaseQuantity: (meters) => meters / 1609000,
+    toBaseQuantity: (miles) => miles * 1609,
+    fromBaseQuantity: (meters) => meters / 1609,
+  },
+  {
+    name: 'kilometer',
+    abbreviations: ['km', 'kilometre'],
+    baseQuantity: 'length',
+    toBaseQuantity: (kms) => kms * 1000,
+    fromBaseQuantity: (meters) => meters / 1000,
   },
 ];

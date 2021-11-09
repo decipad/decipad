@@ -5,7 +5,7 @@ export const baseUnit = 'gram';
 export const units: UnitOfMeasure[] = [
   {
     name: 'gram',
-    abbreviations: ['g'],
+    abbreviations: ['g', 'gr'],
     baseQuantity: 'mass',
     toBaseQuantity: (q) => q,
     fromBaseQuantity: (q) => q,
