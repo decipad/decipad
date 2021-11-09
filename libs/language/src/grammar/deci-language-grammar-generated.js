@@ -127,7 +127,7 @@ const makeDateFragmentReader =
     }
   };
 
-const knowsUnit = require('../units').knowsUnit;
+import { knowsUnit } from '../units';
 
 const reservedWords = new Set([
   'in',

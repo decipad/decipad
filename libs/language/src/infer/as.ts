@@ -1,11 +1,10 @@
 import { getDefined } from '@decipad/utils';
 import produce from 'immer';
 import { AST } from '../parser';
-import { Type, build as t } from '../type';
+import { Type, build as t, InferError } from '../type';
 import { Context } from './context';
 import { inferExpression } from '.';
 import { getUnitByName, areUnitsConvertible } from '../units';
-import { stringifyUnits } from '../type/units';
 
 export async function inferAs(
   ctx: Context,
@@ -14,9 +13,7 @@ export async function inferAs(
 ): Promise<Type> {
   const expressionType = await inferExpression(ctx, expr);
   if (units.length !== 1) {
-    return t.impossible(
-      `don't know how to convert to unit ${stringifyUnits(units)}`
-    );
+    return t.impossible(InferError.cannotConvertToUnit(units));
   }
 
   const targetUnitName = getDefined(units[0].unit);
@@ -24,21 +21,15 @@ export async function inferAs(
   if (expressionType.timeUnits) {
     const targetUnit = getUnitByName(targetUnitName);
     if (!targetUnit || targetUnit.baseQuantity !== 'time') {
-      return t.impossible(
-        `Don't know how to convert from time quantity to ${targetUnitName}`
-      );
+      return t.impossible(InferError.cannotConvertToUnit(units));
     }
-
-    return t.number(units);
   }
 
   if (expressionType.isScalar('number').errorCause == null) {
     const sourceUnits = expressionType.unit;
     if (sourceUnits && sourceUnits.length > 1) {
       return t.impossible(
-        `Don't know how to convert from composed units ${stringifyUnits(
-          sourceUnits
-        )}`
+        InferError.cannotConvertBetweenUnits(sourceUnits, units)
       );
     }
     if (!sourceUnits || sourceUnits.length === 0) {
@@ -50,7 +41,7 @@ export async function inferAs(
 
     if (!areUnitsConvertible(sourceUnitName, targetUnitName)) {
       return t.impossible(
-        `Don't know how to convert between units ${sourceUnitName} and ${targetUnitName}`
+        InferError.cannotConvertBetweenUnits(sourceUnits, units)
       );
     }
 
