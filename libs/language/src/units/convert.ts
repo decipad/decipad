@@ -23,6 +23,9 @@ export function convertBetweenUnits(
   from: string,
   to: string
 ): number {
+  if (from === to) {
+    return n;
+  }
   if (!areUnitsConvertible(from, to)) {
     throw new TypeError(`Don't know how to convert between ${from} and ${to}`);
   }

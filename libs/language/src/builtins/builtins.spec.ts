@@ -1,7 +1,6 @@
 import {
   Column,
   fromJS,
-  TimeQuantity,
   Date as LanguageDate,
   Range,
   Scalar,

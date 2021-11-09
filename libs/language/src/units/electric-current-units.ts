@@ -10,18 +10,3 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: (q) => q,
   },
 ];
-
-// electric current
-// amperes: 'ampere',
-// a: 'ampere',
-
-// // luminous intensity
-// candelas: 'candela',
-// cd: 'candela',
-
-// // information
-// bits: 'bit',
-// bytes: 'byte',
-
-// // energy per time
-// watts: 'watt',
