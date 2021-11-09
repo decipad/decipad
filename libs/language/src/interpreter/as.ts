@@ -10,18 +10,22 @@ import { convertBetweenUnits } from '../units';
 export async function evaluateAs(
   realm: Realm,
   expression: Expression,
-  units: Units
+  _units: Units
 ): Promise<Value> {
   const evalResult = await evaluate(realm, expression);
+  const { units } = _units;
 
   if (units.length > 1) {
-    throw new TypeError(`Don't know how to convert to composed unit $`);
+    throw new TypeError(
+      `Don't know how to convert to composed unit ${stringifyUnits(units)}`
+    );
   }
 
   const targetUnitAsString = units[0].unit;
   const expressionType = realm.getTypeAt(expression);
 
-  if (expressionType.isTimeQuantity()) {
+  if (expressionType.timeUnits) {
+    console.log('is time quantity');
     return fromJS(
       convertTimeQuantityTo(
         evalResult as TimeQuantity,

@@ -59,7 +59,12 @@ export interface ColDef {
 
 export type Identifier = Ref | FuncRef | ExternalRef | Def | FuncDef | ColDef;
 
-export type Units = Unit[];
+//
+export interface Units {
+  start?: Pos;
+  end?: Pos;
+  units: Unit[];
+}
 
 // Literal number, char, string etc
 

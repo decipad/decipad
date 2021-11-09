@@ -1009,39 +1009,15 @@ let ParserRules = [
   { name: 'nonGivenExp', symbols: ['importData'], postprocess: id },
   {
     name: 'asExp',
-    symbols: ['expression', '_', { literal: 'as' }, '_', 'identifier'],
+    symbols: ['expression', '_', { literal: 'as' }, '_', 'units'],
     postprocess: (d, _l, reject) => {
-      const left = d[0];
-      const op = d[2];
-      const right = d[4];
-
-      const units = addLoc(
-        {
-          type: 'literal',
-          args: ['string', right.name, null],
-        },
-        right
-      );
+      const exp = d[0];
+      const unit = d[4];
 
       return addArrayLoc(
         {
-          type: 'function-call',
-          args: [
-            addLoc(
-              {
-                type: 'funcref',
-                args: [op.value],
-              },
-              op
-            ),
-            addArrayLoc(
-              {
-                type: 'argument-list',
-                args: [left, units],
-              },
-              d
-            ),
-          ],
+          type: 'as',
+          args: [exp, unit],
         },
         d
       );

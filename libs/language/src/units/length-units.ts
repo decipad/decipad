@@ -22,4 +22,10 @@ export const units: UnitOfMeasure[] = [
     toBaseQuantity: (angstroms) => angstroms * 1e-10,
     fromBaseQuantity: (meters) => meters / 1e-10,
   },
+  {
+    name: 'mile',
+    baseQuantity: 'length',
+    toBaseQuantity: (miles) => miles * 1609000,
+    fromBaseQuantity: (meters) => meters / 1609000,
+  },
 ];

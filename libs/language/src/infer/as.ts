@@ -10,10 +10,10 @@ import { stringifyUnits } from '../type/units';
 export async function inferAs(
   ctx: Context,
   expr: AST.Expression,
-  units: AST.Units
+  _units: AST.Units
 ): Promise<Type> {
   const expressionType = await inferExpression(ctx, expr);
-
+  const { units } = _units;
   if (units.length !== 1) {
     return t.impossible(
       `don't know how to convert to unit ${stringifyUnits(units)}`
@@ -22,7 +22,7 @@ export async function inferAs(
 
   const targetUnitName = getDefined(units[0].unit);
 
-  if (expressionType.isTimeQuantity()) {
+  if (expressionType.timeUnits) {
     const targetUnit = getUnitByName(targetUnitName);
     if (!targetUnit || targetUnit.baseQuantity !== 'time') {
       return t.impossible(
@@ -37,7 +37,7 @@ export async function inferAs(
     const sourceUnits = expressionType.unit;
     if (sourceUnits && sourceUnits.length > 1) {
       return t.impossible(
-        `Don't know how to convert from componsed units ${stringifyUnits(
+        `Don't know how to convert from composed units ${stringifyUnits(
           sourceUnits
         )}`
       );
