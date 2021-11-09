@@ -67,7 +67,8 @@ export const evaluateTable = async (
   }
 
   return realm.stack.withPush(async () => {
-    for (const { args: [def, column] } of items) {
+    for (const item of items) {
+      const [def, column] = item.args;
       const colName = getIdentifierString(def);
       // eslint-disable-next-line no-await-in-loop
       const columnData = await evaluateTableColumn(realm, column, tableLength);

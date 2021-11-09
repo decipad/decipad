@@ -90,7 +90,7 @@ export function table(items: Record<string, AST.Expression>): AST.Table {
   const args: AST.Table['args'] = [];
 
   for (const [key, value] of Object.entries(items)) {
-    args.push(n('table-column', n('coldef', key), value))
+    args.push(n('table-column', n('coldef', key), value));
   }
 
   return n('table', ...args);
