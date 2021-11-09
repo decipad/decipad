@@ -1,6 +1,9 @@
 import { produce } from 'immer';
 import { dequal } from 'dequal';
 import { singular } from 'pluralize';
+
+import type { AST } from '../parser';
+import { convertTimeQuantityTo, Time } from '../date';
 import { Type, build as t } from '../type';
 import { getDefined, getInstanceof, zip } from '../utils';
 import {
@@ -12,13 +15,12 @@ import {
   Column,
   TimeQuantity,
 } from '../interpreter/Value';
+import { RuntimeError } from '../interpreter/RuntimeError';
 
 import { overloadBuiltin } from './overloadBuiltin';
 import { BuiltinSpec } from './interfaces';
 import { dateOverloads } from './dateOverloads';
 import { approximateSubsetSumIndices } from './table';
-import { convertTimeQuantityTo, Time } from '../date';
-import { AST } from '..';
 
 const binopFunctor = ([a, b]: Type[]) =>
   Type.combine(a.isScalar('number'), b.sameAs(a));
@@ -384,6 +386,32 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
           });
         }
       }),
+  },
+  lookup: {
+    argCount: 2,
+    functor: ([table, index]) =>
+      Type.combine(
+        table
+          .isTable()
+          .mapType((t) => getDefined(t.columnTypes?.[0]?.isScalar('string'))),
+        index.isScalar('string'),
+        t.row(getDefined(table.columnTypes), getDefined(table.columnNames))
+      ),
+    fnValues: (table, needle) => {
+      table = getInstanceof(table, Column);
+      const needleString = getInstanceof(needle, Scalar).value as string;
+      const firstColumn = getInstanceof(table.values[0], Column);
+
+      const rowIndex = firstColumn.values.findIndex(
+        (value) => value instanceof Scalar && value.value === needleString
+      );
+
+      if (rowIndex === -1) {
+        throw new RuntimeError(`Could not find row by index "${needleString}"`);
+      }
+
+      return table;
+    },
   },
   // Range stuff
   contains: overloadBuiltin('contains', 2, [
