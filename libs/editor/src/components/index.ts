@@ -1,3 +1,4 @@
+export { CodeLine } from './CodeLine';
 export { DropFile } from './DropFile';
 export { DropHint } from './DropHint';
 export { Error } from './Error';

@@ -52,8 +52,7 @@ export const ResultContent = (props: ResultContentProps) => {
   if (type.type === 'number') {
     return (
       <>
-        <NumberResult value={value} />
-        {type.unit ? ` ${type.toString()}` : ''}
+        <NumberResult {...props} />
       </>
     );
   }

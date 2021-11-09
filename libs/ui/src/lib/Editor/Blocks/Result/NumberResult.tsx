@@ -1,5 +1,6 @@
 import { chakra } from '@chakra-ui/system';
 import { Box } from '@chakra-ui/react';
+import { ResultContentProps } from './Result.component';
 
 const UnselectableCommaStyles = chakra(Box, {
   baseStyle: {
@@ -46,7 +47,7 @@ const removeFpArtifacts = (decimalPart: string) => {
   return decimalPart;
 };
 
-export const NumberResult = ({ value }: { value: number }) => {
+export const NumberResult = ({ type, value }: ResultContentProps) => {
   const asString = String(value);
 
   // Numbers' toString isn't always formatted like [-]####.###
@@ -64,6 +65,7 @@ export const NumberResult = ({ value }: { value: number }) => {
         {sign}
         {formattedIntegerPart}
         {decimalPart && removeFpArtifacts(decimalPart)}
+        {type.unit ? ` ${type.toString()}` : ''}
       </>
     );
   }
