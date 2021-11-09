@@ -59,6 +59,8 @@ export interface ColDef {
 
 export type Identifier = Ref | FuncRef | ExternalRef | Def | FuncDef | ColDef;
 
+export type Units = Unit[];
+
 // Literal number, char, string etc
 
 type U = Unit[] | null;
@@ -104,6 +106,15 @@ export interface TZInfo {
 export interface Date {
   type: 'date';
   args: (Time.Unit | number | TZInfo)[];
+  start?: Pos;
+  end?: Pos;
+}
+
+// As
+
+export interface As {
+  type: 'as';
+  args: [Expression, U];
   start?: Pos;
   end?: Pos;
 }
@@ -209,7 +220,8 @@ export type Expression =
   | Date
   | Given
   | Table
-  | ImportedData;
+  | ImportedData
+  | As;
 
 export type Statement = FunctionDefinition | Assign | Expression;
 
@@ -240,4 +252,5 @@ export interface TypeToNode {
   given: Given;
   block: Block;
   'imported-data': ImportedData;
+  as: As;
 }

@@ -1,6 +1,5 @@
 import { produce } from 'immer';
 import { dequal } from 'dequal';
-import { singular } from 'pluralize';
 import { Type, build as t } from '../type';
 import { getDefined, getInstanceof, zip } from '../utils';
 import {
@@ -10,16 +9,13 @@ import {
   Scalar,
   Date,
   Column,
-  TimeQuantity,
 } from '../interpreter/Value';
 
 import { overloadBuiltin } from './overloadBuiltin';
 import { BuiltinSpec } from './interfaces';
 import { dateOverloads } from './dateOverloads';
 import { approximateSubsetSumIndices } from './table';
-import { convertTimeQuantityTo, Time } from '../date';
 import { AST } from '..';
-import { areUnitsConvertible, knowsUnit } from '../units';
 
 const binopFunctor = ([a, b]: Type[]) =>
   Type.combine(a.isScalar('number'), b.sameAs(a));
@@ -437,72 +433,6 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
     fn: (date1, date2) => date1 >= date2,
     functor: dateCmpFunctor,
   },
-  in: overloadBuiltin('in', 2, [
-    {
-      argTypes: ['time-quantity', 'string'],
-      fnValues: (timeQuantity, unit) => {
-        return fromJS(
-          convertTimeQuantityTo(
-            timeQuantity as TimeQuantity,
-            singular(unit.getData() as string) as Time.Unit
-          )
-        );
-      },
-      functor: ([a, b], values) =>
-        Type.combine(a.isTimeQuantity(), b.isScalar('unit')).mapType(
-          () =>
-            t.number([
-              {
-                unit: getDefined(values)[1].args[1]?.valueOf() as string,
-                exp: 1,
-                multiplier: 1,
-                known: true,
-              },
-            ]) // TODO: number should have same units as b string runtime value..
-        ),
-    },
-    {
-      argTypes: ['number', 'unit'],
-      fnValues: (timeQuantity, unit) => {
-        return fromJS(
-          convertTimeQuantityTo(
-            timeQuantity as TimeQuantity,
-            singular(unit.getData() as string) as Time.Unit
-          )
-        );
-      },
-      functor: ([a, b], values) =>
-        Type.combine(a.isScalar('number'), b.isScalar('string'), a).mapType(
-          (_a) => {
-            const a = getDefined(_a);
-            if ((a.unit?.length || 0) > 1) {
-              return t.impossible('cannot convert composed units');
-            }
-            const baseUnit = a.unit && a.unit[0].unit;
-            const convertTo = getDefined(
-              values
-            )[1].args[1]?.valueOf() as string;
-            if (baseUnit) {
-              if (!areUnitsConvertible(baseUnit, convertTo)) {
-                return t.impossible(
-                  `don't know how to convert between ${baseUnit} and ${convertTo}`
-                );
-              }
-            }
-            return produce(a, (a) => {
-              const baseUnit = a && a.unit && a.unit[0];
-              if (!baseUnit) {
-                a.unit[0] = {
-                  unit: convertTo,
-                  known: knowsUnit(convertTo),
-                };
-              }
-              a.unit[0] = a.unit[0];
-            });
-          }
-        ),
-    },
-  ]),
   // Reduce funcs
   total: {
     argCount: 1,

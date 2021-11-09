@@ -16,3 +16,15 @@ export function areUnitsConvertible(a: string, b: string): boolean {
 
   return true;
 }
+
+export function convertBetweenUnits(
+  n: number,
+  from: string,
+  to: string
+): number {
+  if (!areUnitsConvertible(from, to)) {
+    throw new TypeError(`Don't know how to convert between ${from} and ${to}`);
+  }
+
+  const aUnit = getUnitByName(a);
+}

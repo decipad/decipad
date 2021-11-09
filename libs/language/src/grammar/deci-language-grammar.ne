@@ -30,6 +30,7 @@ const knowsUnit = require('../units').knowsUnit;
 
 const reservedWords = new Set([
   'in',
+  'as',
   'where',
   'given',
   'per',
