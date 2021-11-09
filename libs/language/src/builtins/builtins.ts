@@ -310,7 +310,6 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
   // Table stuff
   approximateSubsetSum: {
     argCount: 3,
-    argCardinalities: [1, 3, 1],
     fnValues: (upperBound, table, columnName) => {
       const tableColumn = getInstanceof(table, Column);
       const valueNames = getDefined(tableColumn.valueNames);
