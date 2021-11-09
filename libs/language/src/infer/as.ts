@@ -33,7 +33,7 @@ export async function inferAs(
     return t.number(units);
   }
 
-  if (expressionType.isScalar('number')) {
+  if (expressionType.isScalar('number').errorCause == null) {
     const sourceUnits = expressionType.unit;
     if (sourceUnits && sourceUnits.length > 1) {
       return t.impossible(
