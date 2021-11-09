@@ -351,7 +351,6 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
   },
   concatenate: {
     argCount: 2,
-    argCardinalities: [3, 3],
     fnValues: (tab1, tab2) => {
       const { values: columns1, valueNames } = getInstanceof(tab1, Column);
       const { values: columns2 } = getInstanceof(tab2, Column);
