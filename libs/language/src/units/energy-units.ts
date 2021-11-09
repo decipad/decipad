@@ -11,6 +11,7 @@ export const units: UnitOfMeasure[] = [
   },
   {
     name: 'calorie',
+    abbreviations: ['calory'],
     baseQuantity: 'energy',
     toBaseQuantity: (calories) => calories * 4184,
     fromBaseQuantity: (joules) => joules / 4184,

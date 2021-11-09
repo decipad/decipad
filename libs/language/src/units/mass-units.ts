@@ -13,14 +13,14 @@ export const units: UnitOfMeasure[] = [
   {
     name: 'pound',
     baseQuantity: 'mass',
-    toBaseQuantity: (pounds) => pounds / 2205,
-    fromBaseQuantity: (g) => g * 2205,
+    toBaseQuantity: (pounds) => pounds * 453.5925,
+    fromBaseQuantity: (g) => g / 453.5925,
   },
   {
     name: 'ounce',
     baseQuantity: 'mass',
-    toBaseQuantity: (ounces) => ounces / 35274,
-    fromBaseQuantity: (g) => g * 35274,
+    toBaseQuantity: (ounces) => ounces * 28.3495,
+    fromBaseQuantity: (g) => g / 28.3495,
   },
   {
     name: 'ton',

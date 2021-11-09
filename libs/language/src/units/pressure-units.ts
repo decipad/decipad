@@ -4,16 +4,22 @@ export const baseUnit = 'atmosphere';
 
 export const units: UnitOfMeasure[] = [
   {
+    name: 'atmosphere',
+    baseQuantity: 'pressure',
+    toBaseQuantity: (q) => q,
+    fromBaseQuantity: (q) => q,
+  },
+  {
     name: 'pascal',
     baseQuantity: 'pressure',
-    toBaseQuantity: (pascals) => pascals * 101325,
-    fromBaseQuantity: (atmospheres) => atmospheres / 101325,
+    toBaseQuantity: (pascals) => pascals * 9.86923e-6,
+    fromBaseQuantity: (atmospheres) => atmospheres / 9.86923e-6,
   },
   {
     name: 'bar',
     baseQuantity: 'pressure',
-    toBaseQuantity: (bars) => bars * 100000,
-    fromBaseQuantity: (atmospheres) => atmospheres / 100000,
+    toBaseQuantity: (bars) => bars / 1.01325,
+    fromBaseQuantity: (atmospheres) => atmospheres * 1.01325,
   },
   {
     name: 'mmhg',
