@@ -90,8 +90,7 @@ describe('variables', () => {
     );
 
     expect(
-      (await inferProgram([reassigning])).variables.get('Reassigned')
-        ?.errorCause
+      (await inferProgram([reassigning])).stack.get('Reassigned')?.errorCause
     ).not.toBeNull();
   });
 });
@@ -271,7 +270,7 @@ describe('tables', () => {
       )
     );
 
-    expect((await inferProgram([block])).variables.get('Col')).toEqual(
+    expect((await inferProgram([block])).stack.get('Col')).toEqual(
       t.column(t.number(), 3, 'Table')
     );
   });

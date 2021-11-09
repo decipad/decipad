@@ -37,7 +37,7 @@ export const runCodeForVariables = async (
 
   const inferResult = await inferProgram(program);
 
-  const types = Object.fromEntries(inferResult.variables.entries());
+  const types = Object.fromEntries(inferResult.stack.top.entries());
 
   const erroredType = Object.values(types).find((t) => t.errorCause != null);
   if (erroredType != null) {

@@ -13,13 +13,13 @@ import {
 import { getDateFromAstForm } from '../date';
 
 import { callBuiltinFunctor } from '../builtins';
-import { Context, makeContext, getContextFromProgram } from './context';
+import { Context, makeContext } from './context';
 import { inferSequence } from './sequence';
 import { unifyColumnSizes } from './table';
 import { resolve as resolveData } from '../data';
 import { inferData } from './data';
 
-export { makeContext, getContextFromProgram };
+export { makeContext };
 export type { Context };
 
 const wrap =
@@ -363,7 +363,7 @@ export interface InferProgramResult {
 export const inferProgram = async (
   program: AST.Block[],
   ctx = makeContext()
-): Promise<InferProgramResult> => {
+): Promise<Context> => {
   const blockReturns: Array<Type> = [];
 
   for (const block of program) {
@@ -381,10 +381,7 @@ export const inferProgram = async (
     }
   }
 
-  return {
-    variables: ctx.stack.top,
-    blockReturns,
-  };
+  return ctx;
 };
 
 export const inferTargetStatement = async (
