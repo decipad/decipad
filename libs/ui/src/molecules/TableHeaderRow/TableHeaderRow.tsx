@@ -23,11 +23,6 @@ const buttonStyles = css({
   justifyContent: 'center',
   height: '100%',
   width: '100%',
-
-  '&:focus': {
-    // Focus hint is given by the `thStyles` `backgroundColor` change.
-    outline: 0,
-  },
 });
 
 const iconWrapperStyles = css({

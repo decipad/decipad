@@ -23,11 +23,6 @@ const buttonStyles = css(p13Medium, {
   width: '100%',
   height: '100%',
   padding: '0 12px',
-
-  '&:focus': {
-    // Focus hint is given by the `tdStyles` `backgroundColor` change.
-    outline: 0,
-  },
 });
 
 const iconWrapperStyles = css({

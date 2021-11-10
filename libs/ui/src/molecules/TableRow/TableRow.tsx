@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { Children, cloneElement, FC, ReactNode } from 'react';
+import { Children, FC, ReactNode } from 'react';
 import { isElement } from 'react-is';
 import { TableData } from '../../atoms';
 import { Minus } from '../../icons';
@@ -9,38 +9,30 @@ import { EditableTableData } from '../index';
 const tdStyles = css({
   // Each row is as tall as the tallest cell, so our rows are at least this high.
   height: '36px',
+  padding: 0,
 });
 
 const buttonStyles = css({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-
   height: '100%',
   width: '100%',
+});
 
-  zIndex: 100,
-
-  '&:hover, &:focus': {
-    outline: 0,
-  },
-
-  '& > svg': {
-    height: '20px',
-    width: '20px',
-  },
+const iconWrapperStyles = css({
+  height: '20px',
+  width: '20px',
 });
 
 interface TableRowProps {
   readonly children: ReactNode;
   readonly onRemove?: () => void;
-  readonly rowNumber: number;
 }
 
 export const TableRow = ({
   children,
   onRemove = noop,
-  rowNumber,
 }: TableRowProps): ReturnType<FC> => {
   return (
     <tr>
@@ -52,7 +44,7 @@ export const TableRow = ({
           isElement(child) &&
           (child.type === TableData || child.type === EditableTableData)
         ) {
-          return cloneElement(child, { rowNumber });
+          return child;
         }
         console.error(
           'Received child that is not a table data component',
@@ -62,7 +54,9 @@ export const TableRow = ({
       })}
       <TableData css={tdStyles}>
         <button css={buttonStyles} onClick={onRemove}>
-          <Minus />
+          <span css={iconWrapperStyles}>
+            <Minus />
+          </span>
         </button>
       </TableData>
     </tr>

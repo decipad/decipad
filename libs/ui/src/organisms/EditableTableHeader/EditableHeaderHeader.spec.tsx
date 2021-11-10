@@ -33,12 +33,10 @@ it('renders the updated value', () => {
     </table>
   );
 
-  expect((getByRole('textbox') as HTMLInputElement).value).toBe('Table Data');
+  expect(getByRole('textbox')).toHaveValue('Table Data');
 
   userEvent.type(getByRole('textbox'), ' Edited');
   fireEvent.keyDown(getByRole('textbox'), { key: 'Enter' });
 
-  expect((getByRole('textbox') as HTMLInputElement).value).toBe(
-    'Table Data Edited'
-  );
+  expect(getByRole('textbox')).toHaveValue('Table Data Edited');
 });

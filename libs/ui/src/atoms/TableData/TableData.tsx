@@ -13,14 +13,15 @@ const tdStyles = css({
 
   // Show line numbers on the first cell of each row.
   position: 'relative',
-  '&[data-rownumber]:first-of-type': {
+  '&:first-of-type': {
     paddingLeft: '34px',
   },
-  '&[data-rownumber]:first-of-type::before': {
+  '&:first-of-type::before': {
     ...setCssVar('normalTextColor', cssVar('weakTextColor')),
     ...p12Medium,
     backgroundColor: white.rgb,
-    content: 'attr(data-rownumber)',
+    counterIncrement: 'table',
+    content: 'counter(table)',
     position: 'absolute',
     right: 'calc(100% - 22px)',
     top: '50%',
@@ -31,16 +32,14 @@ const tdStyles = css({
 export interface TableDataProps {
   className?: string;
   children?: ReactNode;
-  rowNumber?: number;
 }
 
 export const TableData = ({
   className,
   children,
-  rowNumber,
 }: TableDataProps): ReturnType<FC> => {
   return (
-    <td css={tdStyles} className={className} data-rownumber={rowNumber}>
+    <td css={tdStyles} className={className}>
       {children}
     </td>
   );

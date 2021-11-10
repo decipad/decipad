@@ -3,50 +3,48 @@ import userEvent from '@testing-library/user-event';
 
 import { CellInput } from './CellInput';
 
-describe('Cell contents', () => {
-  it('renders the cell text', () => {
-    const { getByRole } = render(<CellInput value="Inner text" />);
+it('renders the cell text', () => {
+  const { getByRole } = render(<CellInput value="Inner text" />);
 
-    expect(getByRole('textbox')).toBeVisible();
-  });
+  expect(getByRole('textbox')).toHaveValue('Inner text');
+});
 
-  it('submits a new value when blurring', async () => {
-    const onChange = jest.fn();
-    const { getByRole } = render(
-      <CellInput value="text" onChange={onChange} />
-    );
+it('submits a new value when blurring', async () => {
+  const onChange = jest.fn();
+  const { getByRole } = render(<CellInput value="text" onChange={onChange} />);
 
-    userEvent.type(getByRole('textbox'), ' newtext');
-    fireEvent.blur(getByRole('textbox'));
+  userEvent.type(getByRole('textbox'), ' newtext');
 
-    expect(onChange).toHaveBeenCalledTimes(1);
-    expect(onChange).toHaveBeenCalledWith('text newtext');
-  });
+  expect(onChange).not.toHaveBeenCalled();
 
-  it('submits a new value when pressing enter', async () => {
-    const onChange = jest.fn();
-    const { getByRole } = render(
-      <CellInput value="text" onChange={onChange} />
-    );
+  fireEvent.blur(getByRole('textbox'));
 
-    userEvent.type(getByRole('textbox'), ' newtext');
-    fireEvent.keyDown(getByRole('textbox'), { key: 'Enter' });
+  expect(onChange).toHaveBeenCalledTimes(1);
+  expect(onChange).toHaveBeenCalledWith('text newtext');
+});
 
-    expect(onChange).toHaveBeenCalledTimes(1);
-    expect(onChange).toHaveBeenCalledWith('text newtext');
-  });
+it('submits a new value when pressing enter', async () => {
+  const onChange = jest.fn();
+  const { getByRole } = render(<CellInput value="text" onChange={onChange} />);
 
-  it('takes a new value from the props', async () => {
-    const { getByRole, rerender } = render(<CellInput value="old" />);
+  userEvent.type(getByRole('textbox'), ' newtext');
 
-    const text = () => (getByRole('textbox') as HTMLInputElement).value;
+  expect(onChange).not.toHaveBeenCalled();
 
-    expect(text()).toEqual('old');
+  fireEvent.keyDown(getByRole('textbox'), { key: 'Enter' });
 
-    rerender(<CellInput value="new" />);
+  expect(onChange).toHaveBeenCalledTimes(1);
+  expect(onChange).toHaveBeenCalledWith('text newtext');
+});
 
-    expect(text()).toEqual('new');
-  });
+it('takes a new value from the props', async () => {
+  const { getByRole, rerender } = render(<CellInput value="old" />);
+
+  expect(getByRole('textbox')).toHaveValue('old');
+
+  rerender(<CellInput value="new" />);
+
+  expect(getByRole('textbox')).toHaveValue('new');
 });
 
 describe('validate prop', () => {

@@ -6,11 +6,6 @@ const inputStyles = css({
   width: '100%',
   background: 'transparent',
   border: 0,
-  ':focus': {
-    // The user defines how it wants to present focus state, depending where this
-    // input is used.
-    outline: 0,
-  },
 
   '::placeholder': {
     opacity: 0.5,

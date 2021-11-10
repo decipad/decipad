@@ -4,7 +4,7 @@ import { p14Medium } from '../../primitives';
 import { CellInput, TableData } from '../../atoms';
 
 const textStyles = css(p14Medium, {
-  lineHeight: '140%',
+  padding: '8px 0',
 });
 
 type EditableTableDataProps = Omit<
@@ -14,13 +14,12 @@ type EditableTableDataProps = Omit<
   Omit<ComponentProps<typeof CellInput>, 'className'>;
 
 export const EditableTableData = ({
-  rowNumber,
   onChange,
   validate,
   value,
 }: EditableTableDataProps): ReturnType<FC> => {
   return (
-    <TableData rowNumber={rowNumber}>
+    <TableData>
       <CellInput
         css={textStyles}
         onChange={onChange}

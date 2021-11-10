@@ -46,6 +46,9 @@ const tableStyles = css({
   '> tfoot > tr > td:last-of-type': {
     borderBottomRightRadius: borderRadius,
   },
+
+  // Allows for row counting on the first TableData of each row.
+  counterReset: 'table',
 });
 
 const alwaysTrue = () => true;
@@ -114,7 +117,6 @@ export const EditorTable = ({
             return (
               <TableRow
                 key={rowIndex}
-                rowNumber={rowIndex + 1}
                 onRemove={() => {
                   onRemoveRow(rowIndex);
                 }}

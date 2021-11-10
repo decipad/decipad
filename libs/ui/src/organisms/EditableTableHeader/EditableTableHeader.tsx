@@ -5,7 +5,7 @@ import { TableHeader } from '../../molecules';
 import { CellInput } from '../../atoms';
 
 const textStyles = css(p13Medium, {
-  padding: '0px 6px',
+  padding: '6px',
 });
 
 const alwaysValid = () => true;

@@ -6,7 +6,7 @@ it('renders the text', () => {
     <table>
       <tbody>
         <tr>
-          <TableData rowNumber={1}>Td Element</TableData>
+          <TableData>Td Element</TableData>
         </tr>
       </tbody>
     </table>

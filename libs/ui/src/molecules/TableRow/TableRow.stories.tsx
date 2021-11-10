@@ -9,12 +9,12 @@ export default {
 
 export const Normal: Story = () => (
   <table>
-    <TableRow rowNumber={1}>
+    <TableRow>
       <TableData>Cell 1</TableData>
       <TableData>Cell 2</TableData>
       <TableData>Cell 3</TableData>
     </TableRow>
-    <TableRow rowNumber={2}>
+    <TableRow>
       <TableData>Cell 1</TableData>
       <TableData>Cell 2</TableData>
       <TableData>Cell 3</TableData>

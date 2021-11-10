@@ -5,7 +5,6 @@ import userEvent from '@testing-library/user-event';
 import { EditableTableData } from './EditableTableData';
 
 const props: ComponentProps<typeof EditableTableData> = {
-  rowNumber: 1,
   value: 'Table Data',
 };
 
@@ -21,7 +20,7 @@ it('renders the text', () => {
   );
 
   expect(getByRole('textbox')).toBeVisible();
-  expect((getByRole('textbox') as HTMLInputElement).value).toBe('Table Data');
+  expect(getByRole('textbox')).toHaveValue('Table Data');
 });
 
 describe('onChange prop', () => {
@@ -38,6 +37,9 @@ describe('onChange prop', () => {
     );
 
     userEvent.type(getByRole('textbox'), ' Edited');
+
+    expect(onChange).not.toHaveBeenCalled();
+
     fireEvent.keyDown(getByRole('textbox'), { key: 'Enter' });
 
     expect(onChange).toHaveBeenCalledTimes(1);

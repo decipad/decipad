@@ -11,7 +11,7 @@ it('renders the text', () => {
   );
 
   expect(getByRole('textbox')).toBeVisible();
-  expect((getByRole('textbox') as HTMLInputElement).value).toBe('Table Name');
+  expect(getByRole('textbox')).toHaveValue('Table Name');
 });
 
 describe('onChange prop', () => {
@@ -24,6 +24,9 @@ describe('onChange prop', () => {
     );
 
     userEvent.type(getByRole('textbox'), ' Edited');
+
+    expect(onChange).not.toHaveBeenCalled();
+
     fireEvent.keyDown(getByRole('textbox'), { key: 'Enter' });
 
     expect(onChange).toHaveBeenCalledTimes(1);

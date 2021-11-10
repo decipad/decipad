@@ -8,7 +8,7 @@ it('renders a table data', () => {
   const { getByText } = render(
     <table>
       <tbody>
-        <TableRow rowNumber={1}>
+        <TableRow>
           <TableData>Table Data</TableData>
         </TableRow>
       </tbody>
@@ -22,7 +22,7 @@ it('renders an editable table data', () => {
   const { getByRole } = render(
     <table>
       <tbody>
-        <TableRow rowNumber={1}>
+        <TableRow>
           <EditableTableData value="Table Data" />
         </TableRow>
       </tbody>
@@ -36,7 +36,7 @@ it('renders the remove row button', () => {
   const { getByTitle } = render(
     <table>
       <tbody>
-        <TableRow rowNumber={1}>
+        <TableRow>
           <TableData>Table Data</TableData>
         </TableRow>
       </tbody>
@@ -52,7 +52,7 @@ describe('onRemove prop', () => {
     const { getByTitle } = render(
       <table>
         <tbody>
-          <TableRow onRemove={onRemove} rowNumber={1}>
+          <TableRow onRemove={onRemove}>
             <TableData>Table Data</TableData>
           </TableRow>
         </tbody>

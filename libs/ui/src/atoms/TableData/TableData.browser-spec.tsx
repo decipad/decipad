@@ -12,8 +12,8 @@ it('renders the row number on the first cell', async () => {
     <table>
       <tbody>
         <tr>
-          <TableData rowNumber={1}>Td Element</TableData>
-          <TableData rowNumber={2}>Td Element2</TableData>
+          <TableData>Td Element</TableData>
+          <TableData>Td Element2</TableData>
         </tr>
       </tbody>
     </table>
@@ -26,7 +26,7 @@ it('renders the row number on the first cell', async () => {
     getComputedStyle(elem, ':before')
   );
 
-  expect(content).toBe('"1"');
+  expect(content).toBe('counter(table)');
 });
 
 it('does not render the row number on the second cell', async () => {
@@ -34,8 +34,8 @@ it('does not render the row number on the second cell', async () => {
     <table>
       <tbody>
         <tr>
-          <TableData rowNumber={1}>Td Element</TableData>
-          <TableData rowNumber={2}>Td Element2</TableData>
+          <TableData>Td Element</TableData>
+          <TableData>Td Element2</TableData>
         </tr>
       </tbody>
     </table>
