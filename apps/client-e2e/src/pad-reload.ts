@@ -52,28 +52,28 @@ Array [
     await page.reload();
     await waitForEditorToLoad();
     expect(await getPadContent()).toMatchInlineSnapshot(`
-Array [
-  Object {
-    "text": "",
-    "type": "h1",
-  },
-  Object {
-    "text": "hello world",
-    "type": "p",
-  },
-  Object {
-    "text": "this is the first paragraph",
-    "type": "p",
-  },
-  Object {
-    "text": "this is the second paragraph",
-    "type": "p",
-  },
-  Object {
-    "text": "this is the third paragraph",
-    "type": "p",
-  },
-]
-`);
+      Array [
+        Object {
+          "text": "",
+          "type": "h1",
+        },
+        Object {
+          "text": "hello world",
+          "type": "p",
+        },
+        Object {
+          "text": "this is the first paragraph",
+          "type": "p",
+        },
+        Object {
+          "text": "this is the second paragraph",
+          "type": "p",
+        },
+        Object {
+          "text": "this is the third paragraph",
+          "type": "p",
+        },
+      ]
+    `);
   });
 });
