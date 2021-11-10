@@ -1,26 +1,30 @@
 import { css } from '@emotion/react';
-import { ComponentProps, FC, useState } from 'react';
+import { FC } from 'react';
 import { Number, Text, Placeholder } from '../../icons';
-import { cssVar } from '../../primitives';
-import { TableColumnMenu } from '../../organisms';
+import { cssVar, grey250 } from '../../primitives';
 
 const columnStyles = css({
   backgroundColor: cssVar('highlightColor'),
-  paddingLeft: '12px',
-  verticalAlign: 'middle',
-
   // Keep hover effect when hovered, focused or the dropdown menu is opened.
-  '&:hover, &:focus-within, &[data-menustate="open"]': {
+  '&:hover, &:focus-within, &[data-highlight="true"]': {
     backgroundColor: cssVar('strongHighlightColor'),
   },
 
-  '& > div > [type="button"]': {
+  boxShadow: `inset 0px -2px 0px ${grey250.rgb}`,
+
+  paddingLeft: '12px',
+  paddingRight: '8px',
+  verticalAlign: 'middle',
+});
+
+const hasRightSlotStyles = css({
+  '& > div > div:last-of-type': {
     opacity: 0,
   },
 
-  // Display the dropdown menu icon when hovering the cell, focusing the cell or
+  // Display the right-side slot when hovering the cell, focusing the cell or
   // when the menu itself is opened.
-  '&:hover > div > [type="button"], &:focus-within > div > [type="button"], &[data-menustate="open"] > div > [type="button"]':
+  '&:hover > div > div:last-of-type, &:focus-within > div > div:last-of-type, &[data-highlight="true"] > div > div:last-of-type':
     {
       opacity: 1,
     },
@@ -41,8 +45,8 @@ const columnTypeStyles = css({
   },
 });
 
-const menuStyles = css({
-  padding: '4px',
+const rightSlotStyles = css({
+  marginLeft: 'auto',
 });
 
 export const typeIcons = {
@@ -56,34 +60,31 @@ export const typeIcons = {
 
 type Type = keyof typeof typeIcons;
 
-export interface TableHeaderProps
-  extends ComponentProps<typeof TableColumnMenu> {
-  type: Type;
+export interface TableHeaderProps {
+  children?: React.ReactNode;
+  highlight?: boolean;
+  rightSlot?: React.ReactNode;
+  type?: Type;
 }
 
 export const TableHeader = ({
   children,
-  type,
-  onChangeColumnType,
-  onRemoveColumn,
+  highlight = false,
+  rightSlot,
+  type = 'string',
 }: TableHeaderProps): ReturnType<FC> => {
-  const [isMenuOpen, setMenuOpen] = useState(false);
-
   const Icon = typeIcons[type];
-
   return (
-    <th css={columnStyles} data-menustate={isMenuOpen ? 'open' : 'closed'}>
+    <th
+      css={[columnStyles, rightSlot != null && hasRightSlotStyles]}
+      data-highlight={highlight}
+    >
       <div css={headerWrapperStyles}>
         <span css={columnTypeStyles}>
           <Icon />
         </span>
         {children}
-        <TableColumnMenu
-          css={menuStyles}
-          onChangeColumnType={onChangeColumnType}
-          onRemoveColumn={onRemoveColumn}
-          onOpenChange={setMenuOpen}
-        />
+        {rightSlot != null && <div css={rightSlotStyles}>{rightSlot}</div>}
       </div>
     </th>
   );

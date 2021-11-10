@@ -8,7 +8,6 @@ export default {
   component: EditableTableData,
   args: {
     value: 'Table Cell',
-    rowNumber: 1,
   },
 } as Meta;
 

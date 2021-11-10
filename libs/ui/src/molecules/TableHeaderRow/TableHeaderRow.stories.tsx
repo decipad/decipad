@@ -1,5 +1,5 @@
 import { Meta, Story } from '@storybook/react';
-import { TableHeader } from '..';
+import { TableHeader } from '../../atoms';
 import { TableHeaderRow } from './TableHeaderRow';
 
 export default {

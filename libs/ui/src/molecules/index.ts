@@ -8,7 +8,6 @@ export { NavigationList } from './NavigationList/NavigationList';
 export { NotebookListHeader } from './NotebookListHeader/NotebookListHeader';
 export { NotebookListItemActions } from './NotebookListItemActions/NotebookListItemActions';
 export { NotebookListItemPlaceholder } from './NotebookListItemPlaceholder/NotebookListItemPlaceholder';
-export { TableHeader } from './TableHeader/TableHeader';
 export { TableHeaderRow } from './TableHeaderRow/TableHeaderRow';
 export { TableRow } from './TableRow/TableRow';
 export { WorkspaceItem } from './WorkspaceItem/WorkspaceItem';

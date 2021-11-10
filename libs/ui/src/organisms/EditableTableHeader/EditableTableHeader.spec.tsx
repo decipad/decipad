@@ -40,3 +40,17 @@ it('renders the updated value', () => {
 
   expect(getByRole('textbox')).toHaveValue('Table Data Edited');
 });
+
+it('renders the trigger for the dropdown menu', () => {
+  const { getByTitle } = render(
+    <table>
+      <thead>
+        <tr>
+          <EditableTableHeader {...defaultProps} />
+        </tr>
+      </thead>
+    </table>
+  );
+
+  expect(getByTitle(/caret down/i)).toBeInTheDocument();
+});

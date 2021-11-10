@@ -8,6 +8,7 @@ export { NavigationItem } from './NavigationItem/NavigationItem';
 export { Paragraph } from './Paragraph/Paragraph';
 export { Placeholder } from './Placeholder/Placeholder';
 export { TableData } from './TableData/TableData';
+export { TableHeader } from './TableHeader/TableHeader';
 export { TriggerMenuItem } from './TriggerMenuItem/TriggerMenuItem';
 
 export * from './Editor';

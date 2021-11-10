@@ -16,7 +16,7 @@ const inputStyles = css({
 const headingStyles = css(h2);
 
 const headerStyles = css(p13Medium, {
-  padding: '6px',
+  padding: '6px 0',
 });
 
 const dataStyles = css(p14Medium, {
@@ -28,7 +28,6 @@ const alwaysTrue = () => true;
 type Variant = 'heading' | 'header' | 'data';
 
 export interface CellInputProps {
-  readonly className?: string;
   readonly placeholder?: string;
   readonly variant?: Variant;
   readonly value: string;
@@ -38,7 +37,6 @@ export interface CellInputProps {
 
 /** Sort of coupled to tables. Once blurred, commits changes by calling onChange */
 export const CellInput = ({
-  className,
   placeholder,
   variant = 'data',
   value,
@@ -75,7 +73,6 @@ export const CellInput = ({
         variant === 'data' && dataStyles,
       ]}
       ref={inputRef}
-      className={className}
       defaultValue={value}
       onBlur={submit}
       onKeyDown={(e) => {

@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { ComponentProps } from 'react';
-import { cssVar, grey400 } from '../../primitives';
+import { grey400 } from '../../primitives';
 import { Caret, Number, Placeholder, Shapes, Text, Trash } from '../../icons';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import { MenuList } from '../../molecules';
@@ -9,7 +9,7 @@ import { noop } from '../../utils';
 const buttonStyles = css({
   cursor: 'pointer',
   display: 'flex',
-  outlineColor: cssVar('normalTextColor'),
+  padding: '4px',
 
   '&:focus': {
     borderRadius: '6px',
@@ -32,13 +32,11 @@ type TableCellType =
 
 interface TableColumnMenuProps
   extends Pick<ComponentProps<typeof MenuList>, 'onOpenChange'> {
-  readonly className?: string;
   readonly onChangeColumnType?: (type: TableCellType) => void;
   readonly onRemoveColumn?: () => void;
 }
 
 export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
-  className,
   onChangeColumnType = noop,
   onOpenChange,
   onRemoveColumn = noop,
@@ -46,7 +44,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
   <MenuList
     onOpenChange={onOpenChange}
     trigger={
-      <button className={className} css={buttonStyles}>
+      <button css={buttonStyles}>
         <span css={iconWrapperStyles}>
           <Caret variant="down" />
         </span>

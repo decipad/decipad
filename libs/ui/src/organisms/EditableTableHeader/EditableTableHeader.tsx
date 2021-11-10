@@ -1,10 +1,12 @@
-import { ComponentProps, FC } from 'react';
-import { TableHeader } from '../../molecules';
-import { CellInput } from '../../atoms';
+import { ComponentProps, FC, useState } from 'react';
+import { CellInput, TableHeader } from '../../atoms';
+
+import { TableColumnMenu } from '..';
 
 const alwaysValid = () => true;
 
 type EditableTableHeaderProps = ComponentProps<typeof TableHeader> &
+  ComponentProps<typeof TableColumnMenu> &
   Omit<ComponentProps<typeof CellInput>, 'validate'>;
 
 export const EditableTableHeader: FC<EditableTableHeaderProps> = ({
@@ -14,10 +16,17 @@ export const EditableTableHeader: FC<EditableTableHeaderProps> = ({
   type,
   value,
 }) => {
+  const [isMenuOpen, setMenuOpen] = useState(false);
   return (
     <TableHeader
-      onChangeColumnType={onChangeColumnType}
-      onRemoveColumn={onRemoveColumn}
+      highlight={isMenuOpen}
+      rightSlot={
+        <TableColumnMenu
+          onChangeColumnType={onChangeColumnType}
+          onRemoveColumn={onRemoveColumn}
+          onOpenChange={setMenuOpen}
+        />
+      }
       type={type}
     >
       <CellInput

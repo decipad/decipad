@@ -6,7 +6,6 @@ export default {
   component: TableData,
   args: {
     children: 'Table Data',
-    rowNumber: 1,
   },
 } as Meta;
 

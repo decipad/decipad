@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { cssVar, grey250 } from '../../primitives';
+import { cssVar } from '../../primitives';
 import {
   AddTableRowButton,
   EditableTableCaption,
@@ -27,7 +27,6 @@ const tableStyles = css({
     borderBottom: border,
   },
   '> thead > tr > th': {
-    boxShadow: `inset 0px -2px 0px ${grey250.rgb}`,
     borderTop: border,
   },
   '> thead > tr > th:first-of-type, > tbody > tr > td:first-of-type, > tfoot > tr > td:first-of-type':
