@@ -37,6 +37,7 @@ export const inferTable = (ctx: Context, expr: AST.Table) => {
   return pushStackAndPrevious(ctx, async () => {
     const columnNames: string[] = [];
     const columnTypes: Type[] = [];
+    let indexName = ctx.inAssignment;
 
     const addColumn = (name: string, type: Type) => {
       ctx.stack.set(name, type);
@@ -60,23 +61,25 @@ export const inferTable = (ctx: Context, expr: AST.Table) => {
         addColumn(name, type);
       } else if (tableItem.type === 'table-spread') {
         const ref = getOfType('ref', tableItem.args[0]);
+        [indexName] = ref.args;
 
         // eslint-disable-next-line no-await-in-loop
-        const sourceTable = (await inferExpression(ctx, ref)).isTable();
+        const source = (await inferExpression(ctx, ref)).isTable();
+        const { tableLength, columnNames, columnTypes } = source;
 
-        if (sourceTable.errorCause) {
-          return sourceTable;
+        if (source.errorCause) {
+          return source;
         }
 
         for (const [name, type] of zip(
-          getDefined(sourceTable.columnNames),
-          getDefined(sourceTable.columnTypes)
+          getDefined(columnNames),
+          getDefined(columnTypes)
         )) {
-          addColumn(name, type);
+          addColumn(name, t.column(type, getDefined(tableLength)));
         }
       }
     }
 
-    return unifyColumnSizes(ctx.inAssignment, columnTypes, columnNames);
+    return unifyColumnSizes(indexName, columnTypes, columnNames);
   });
 };

@@ -408,7 +408,7 @@ describe('tables', () => {
 
     it('extending with no new columns is just a copy', async () => {
       expect(await inferBlock(block(base, extend()))).toMatchInlineSnapshot(
-        `table (1) { Idx = <string> }`
+        `table (2) { Idx = <string> }`
       );
     });
 
@@ -443,7 +443,7 @@ describe('tables', () => {
           )
         )
       ).toMatchInlineSnapshot(
-        `table (1) { Idx = <string>, WithPrev = <boolean> }`
+        `table (2) { Idx = <string>, WithPrev = <boolean> }`
       );
     });
   });

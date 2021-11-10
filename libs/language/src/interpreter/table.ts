@@ -1,4 +1,4 @@
-import { getDefined } from '@decipad/utils';
+import { getDefined, zip } from '@decipad/utils';
 import { AST } from '..';
 import {
   walk,
@@ -70,6 +70,17 @@ export const evaluateTable = async (
   }
 
   return realm.stack.withPush(async () => {
+    const addColumn = (name: string, value: Value) => {
+      realm.stack.set(name, value);
+
+      colNames.push(name);
+      colValues.push(
+        value instanceof Column
+          ? value
+          : Column.fromValues(repeat(value, tableLength))
+      );
+    };
+
     for (const item of items) {
       if (item.type === 'table-column') {
         const [def, column] = item.args;
@@ -81,21 +92,15 @@ export const evaluateTable = async (
           tableLength
         );
 
-        realm.stack.set(colName, columnData);
-
-        colValues.push(
-          columnData instanceof Column
-            ? columnData
-            : Column.fromValues(repeat(columnData, tableLength))
-        );
-        colNames.push(colName);
+        addColumn(colName, columnData);
       } else {
         // eslint-disable-next-line no-await-in-loop
         const baseTable = await evaluate(realm, item.args[0]);
 
         const { valueNames, values } = getInstanceof(baseTable, Column);
-        colValues.push(...values);
-        colNames.push(...getDefined(valueNames));
+        for (const [name, value] of zip(getDefined(valueNames), values)) {
+          addColumn(name, value);
+        }
       }
     }
 
