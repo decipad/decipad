@@ -26,7 +26,7 @@ function setTitle(doc: YDoc, newTitle: string): void {
   if (!textNode.get('text')) {
     textNode.set('text', new YText());
   }
-  const text = textNode.get('text') as YText;
+  const text = getDefined(textNode.get('text'));
   const existingText = text.toString();
   if (existingText !== newTitle) {
     if (existingText.length > 0) {
