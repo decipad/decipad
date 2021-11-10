@@ -348,8 +348,6 @@ describe('Tables', () => {
       [1, 1],
     ]);
   });
-
-  it.todo('spreading takes "previous" into account');
 });
 
 describe('higher dimensions', () => {
