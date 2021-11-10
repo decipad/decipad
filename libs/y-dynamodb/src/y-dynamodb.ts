@@ -72,12 +72,8 @@ export class DynamodbPersistence extends Observable<string> {
     });
   }
 
-  async storeUpdate(
-    update: Uint8Array,
-    origin: unknown,
-    force = false
-  ): Promise<void> {
-    if (origin === DynamodbPersistence && !force) {
+  async storeUpdate(update: Uint8Array, origin: unknown): Promise<void> {
+    if (origin === DynamodbPersistence) {
       return;
     }
     await this._mux.push(async () => {
@@ -109,8 +105,7 @@ export class DynamodbPersistence extends Observable<string> {
     if (updates.length > 1) {
       await this.storeUpdate(
         mergeUpdates(updates.map((u) => Buffer.from(u.data, 'base64'))),
-        DynamodbPersistence,
-        true
+        'compaction'
       );
       await Promise.all(
         updates.map((update) =>

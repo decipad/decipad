@@ -22,7 +22,7 @@ describe('Duplicate pad', () => {
     await page.keyboard.type('this is the second paragraph');
     await page.keyboard.press('Enter');
     await page.keyboard.type('this is the third paragraph');
-    await timeout(5000);
+    await timeout(6000);
   }, 15000);
 
   test('go back to workspace', async () => {
