@@ -3,7 +3,7 @@ import { TableHeaderRow } from '../../molecules';
 import { EditableTableHeader } from './EditableTableHeader';
 
 export default {
-  title: 'Molecules / Table Header Row',
+  title: 'Molecules / Editable Table Header ',
   component: TableHeaderRow,
 } as Meta;
 
