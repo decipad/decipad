@@ -9,6 +9,16 @@ export default {
   },
 } as Meta;
 
-export const EditableCellContentsStory: Story<CellInputProps> = (args) => (
-  <CellInput {...args} />
+export const Normal: Story<CellInputProps> = (args) => <CellInput {...args} />;
+
+export const HeadingVariant: Story<CellInputProps> = (args) => (
+  <CellInput variant="heading" {...args} />
+);
+
+export const HeaderVariant: Story<CellInputProps> = (args) => (
+  <CellInput variant="header" {...args} />
+);
+
+export const DataVariant: Story<CellInputProps> = (args) => (
+  <CellInput variant="data" {...args} />
 );

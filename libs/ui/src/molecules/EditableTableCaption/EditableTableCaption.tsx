@@ -2,7 +2,6 @@ import { css } from '@emotion/react';
 import { ComponentProps, FC } from 'react';
 import { Table as TableIcon } from '../../icons';
 import { CellInput } from '../../atoms/CellInput/CellInput';
-import { h2 } from '../../primitives';
 
 const tableTitleWrapper = css({
   alignItems: 'center',
@@ -15,8 +14,6 @@ const tableIconSizeStyles = css({
   width: '16px',
   height: '16px',
 });
-
-const titleStyles = css(h2);
 
 const alwaysValid = () => true;
 
@@ -36,9 +33,9 @@ export const EditableTableCaption = ({
           <TableIcon />
         </div>
         <CellInput
-          css={titleStyles}
           onChange={onChange}
           placeholder="Table name"
+          variant="heading"
           value={value}
           validate={alwaysValid}
         />

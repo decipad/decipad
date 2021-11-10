@@ -1,12 +1,6 @@
-import { css } from '@emotion/react';
 import { ComponentProps, FC } from 'react';
-import { p13Medium } from '../../primitives';
 import { TableHeader } from '../../molecules';
 import { CellInput } from '../../atoms';
-
-const textStyles = css(p13Medium, {
-  padding: '6px',
-});
 
 const alwaysValid = () => true;
 
@@ -27,11 +21,11 @@ export const EditableTableHeader: FC<EditableTableHeaderProps> = ({
       type={type}
     >
       <CellInput
-        css={textStyles}
-        value={value}
         onChange={onChange}
         placeholder="Column name"
         validate={alwaysValid}
+        value={value}
+        variant="header"
       />
     </TableHeader>
   );
