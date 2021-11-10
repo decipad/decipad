@@ -59,7 +59,7 @@ describe('validate prop', () => {
 
     expect(validate).toHaveBeenCalledTimes(1);
     expect(validate).toHaveBeenCalledWith('text');
-    expect((getByRole('textbox') as HTMLInputElement).value).toBe('text');
+    expect(getByRole('textbox')).toHaveValue('text');
 
     const noValidate = jest.fn(() => false);
     rerender(<CellInput validate={noValidate} value="" />);
@@ -68,6 +68,6 @@ describe('validate prop', () => {
     fireEvent.blur(getByRole('textbox'));
 
     expect(noValidate).toHaveBeenCalledTimes(1);
-    expect((getByRole('textbox') as HTMLInputElement).value).toBe('');
+    expect(getByRole('textbox')).toHaveValue('');
   });
 });
