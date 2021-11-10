@@ -2,7 +2,7 @@ import { Meta, Story } from '@storybook/react';
 import { CellInput, CellInputProps } from './CellInput';
 
 export default {
-  title: 'Atoms / Cell Input',
+  title: 'Atoms / Table / Cell Input',
   component: CellInput,
   args: {
     value: 'Edit me',

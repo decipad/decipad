@@ -3,7 +3,7 @@ import { TableHeader } from '..';
 import { TableHeaderRow } from './TableHeaderRow';
 
 export default {
-  title: 'Molecules / Table Header Row',
+  title: 'Molecules / Table / Header Row',
   component: TableHeaderRow,
 } as Meta;
 

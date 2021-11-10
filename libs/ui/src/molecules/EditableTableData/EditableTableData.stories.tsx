@@ -4,7 +4,7 @@ import { Meta, Story } from '@storybook/react';
 import { EditableTableData } from './EditableTableData';
 
 export default {
-  title: 'Molecules / Editable Table Data',
+  title: 'Molecules / Table / Editable Data',
   component: EditableTableData,
   args: {
     value: 'Table Cell',

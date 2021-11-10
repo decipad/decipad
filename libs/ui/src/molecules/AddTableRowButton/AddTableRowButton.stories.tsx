@@ -4,7 +4,7 @@ import { Meta, Story } from '@storybook/react';
 import { AddTableRowButton } from './AddTableRowButton';
 
 export default {
-  title: 'Molecules / Add TableRow Button',
+  title: 'Molecules / Table / Add Row Button',
   component: AddTableRowButton,
   args: {
     colSpan: 1,

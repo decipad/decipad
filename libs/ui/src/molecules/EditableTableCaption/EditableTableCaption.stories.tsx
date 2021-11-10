@@ -4,7 +4,7 @@ import { Meta, Story } from '@storybook/react';
 import { EditableTableCaption } from './EditableTableCaption';
 
 export default {
-  title: 'Molecules / Editable Table Caption',
+  title: 'Molecules / Table / Editable Caption',
   component: EditableTableCaption,
   args: {
     value: 'Table Name',

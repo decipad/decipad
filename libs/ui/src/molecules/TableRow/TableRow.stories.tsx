@@ -3,7 +3,7 @@ import { TableData } from '../../atoms';
 import { TableRow } from './TableRow';
 
 export default {
-  title: 'Molecules / Table Row',
+  title: 'Molecules / Table / Row',
   component: TableRow,
 } as Meta;
 
