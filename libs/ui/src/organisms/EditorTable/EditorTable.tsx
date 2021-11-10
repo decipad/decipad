@@ -10,7 +10,7 @@ import {
 } from '../../molecules';
 import { EditableTableHeader } from '../index';
 import { TableCellType, TableColumn, TableData } from './types';
-import { noop } from '../../utils';
+import { noop, tableRowCounter } from '../../utils';
 
 const border = `1px solid ${cssVar('strongHighlightColor')}`;
 const borderRadius = '6px';
@@ -47,8 +47,7 @@ const tableStyles = css({
     borderBottomRightRadius: borderRadius,
   },
 
-  // Allows for row counting on the first TableData of each row.
-  counterReset: 'table',
+  counterReset: tableRowCounter,
 });
 
 const alwaysTrue = () => true;
@@ -86,10 +85,12 @@ export const EditorTable = ({
   return (
     <div>
       <table css={tableStyles}>
-        <EditableTableCaption
-          value={value.variableName}
-          onChange={onChangeCaption}
-        />
+        <caption>
+          <EditableTableCaption
+            value={value.variableName}
+            onChange={onChangeCaption}
+          />
+        </caption>
         <thead>
           <TableHeaderRow onAddColumn={onAddColumn}>
             {value.columns.map((col, columnIndex) => {
@@ -137,10 +138,12 @@ export const EditorTable = ({
             );
           })}
         </tbody>
-        <AddTableRowButton
-          colSpan={value.columns.length + 1}
-          onAddRow={onAddRow}
-        />
+        <tfoot>
+          <AddTableRowButton
+            colSpan={value.columns.length + 1}
+            onAddRow={onAddRow}
+          />
+        </tfoot>
       </table>
     </div>
   );

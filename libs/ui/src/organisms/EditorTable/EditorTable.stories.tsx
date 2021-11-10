@@ -4,7 +4,7 @@ import { TableHeaderRow } from '../../molecules';
 import { EditorTable } from './EditorTable';
 
 export default {
-  title: 'Molecules / Editor Table',
+  title: 'Organisms / Editor / Table',
   component: TableHeaderRow,
   args: {
     value: {

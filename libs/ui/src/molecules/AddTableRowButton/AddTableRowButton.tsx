@@ -42,17 +42,15 @@ export const AddTableRowButton = ({
   onAddRow = noop,
 }: AddTableRowButtonProps): ReturnType<FC> => {
   return (
-    <tfoot>
-      <tr>
-        <td css={tdStyles} colSpan={colSpan}>
-          <button css={buttonStyles} onClick={onAddRow}>
-            <span css={iconWrapperStyles}>
-              <Create />
-            </span>
-            <span>Add row</span>
-          </button>
-        </td>
-      </tr>
-    </tfoot>
+    <tr>
+      <td css={tdStyles} colSpan={colSpan}>
+        <button css={buttonStyles} onClick={onAddRow}>
+          <span css={iconWrapperStyles}>
+            <Create />
+          </span>
+          <span>Add row</span>
+        </button>
+      </td>
+    </tr>
   );
 };

@@ -6,7 +6,9 @@ import { AddTableRowButton } from './AddTableRowButton';
 it('renders the text', () => {
   const { getByText } = render(
     <table>
-      <AddTableRowButton colSpan={1} />
+      <tbody>
+        <AddTableRowButton colSpan={1} />
+      </tbody>
     </table>
   );
 
@@ -18,7 +20,9 @@ describe('onAddRow prop', () => {
     const onAddRow = jest.fn();
     const { getByText } = render(
       <table>
-        <AddTableRowButton colSpan={1} onAddRow={onAddRow} />
+        <tbody>
+          <AddTableRowButton colSpan={1} onAddRow={onAddRow} />
+        </tbody>
       </table>
     );
 

@@ -1,6 +1,7 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { cssVar, grey400, p12Medium, setCssVar, white } from '../../primitives';
+import { tableRowCounter } from '../../utils';
 
 const tdStyles = css({
   padding: '0 12px',
@@ -20,8 +21,10 @@ const tdStyles = css({
     ...setCssVar('normalTextColor', cssVar('weakTextColor')),
     ...p12Medium,
     backgroundColor: white.rgb,
-    counterIncrement: 'table',
-    content: 'counter(table)',
+
+    counterIncrement: tableRowCounter,
+    content: `counter(${tableRowCounter})`,
+
     position: 'absolute',
     right: 'calc(100% - 22px)',
     top: '50%',

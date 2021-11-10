@@ -26,7 +26,7 @@ it('renders the row number on the first cell', async () => {
     getComputedStyle(elem, ':before')
   );
 
-  expect(content).toBe('counter(table)');
+  expect(content).toMatchInlineSnapshot(`"counter(table-row)"`);
 });
 
 it('does not render the row number on the second cell', async () => {
