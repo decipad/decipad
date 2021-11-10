@@ -1,4 +1,5 @@
 /* eslint-disable jest/expect-expect */
+import { timeout } from '@decipad/utils';
 import waitForExpect from 'wait-for-expect';
 import { setUp, waitForEditorToLoad, getPadContent } from './page-utils/Pad';
 import {
@@ -21,8 +22,8 @@ describe('Duplicate pad', () => {
     await page.keyboard.type('this is the second paragraph');
     await page.keyboard.press('Enter');
     await page.keyboard.type('this is the third paragraph');
-    await page.waitForRequest('/graphql');
-  });
+    await timeout(5000);
+  }, 15000);
 
   test('go back to workspace', async () => {
     await navigateToWorkspacePage();
@@ -57,7 +58,7 @@ describe('Duplicate pad', () => {
     await followPad(padCopyIndex);
     await waitForEditorToLoad();
     await waitForExpect(async () => {
-      expect(await getPadContent()).toMatchObject([
+      expect((await getPadContent()).slice(0, 4)).toMatchObject([
         {
           text: 'pad title here',
           type: 'h1',

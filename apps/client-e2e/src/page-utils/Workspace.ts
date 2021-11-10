@@ -1,4 +1,5 @@
 import { ElementHandle, Page } from 'playwright';
+import { getDefined } from '@decipad/utils';
 import { URL } from 'url';
 import { withNewUser } from '../utils';
 
@@ -64,8 +65,6 @@ export async function duplicatePad(index = 0) {
 }
 
 export async function followPad(index: number) {
-  await Promise.all([
-    page.waitForRequest('/graphql'),
-    page.click(`//main//li[${index + 1}]`),
-  ]);
+  const pads = await getPadList();
+  await page.goto(getDefined(pads[index]?.href));
 }
