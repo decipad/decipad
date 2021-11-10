@@ -84,12 +84,10 @@ export const EditorTable = ({
   return (
     <div>
       <table css={tableStyles}>
-        <caption>
-          <EditableTableCaption
-            value={value.variableName}
-            onChange={onChangeCaption}
-          />
-        </caption>
+        <EditableTableCaption
+          value={value.variableName}
+          onChange={onChangeCaption}
+        />
         <thead>
           <TableHeaderRow onAddColumn={onAddColumn}>
             {value.columns.map((col, columnIndex) => {

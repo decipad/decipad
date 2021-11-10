@@ -27,17 +27,19 @@ export const EditableTableCaption = ({
   value,
 }: EditableTableCaptionProps): ReturnType<FC> => {
   return (
-    <div css={tableTitleWrapper}>
-      <div css={tableIconSizeStyles}>
-        <TableIcon />
+    <caption>
+      <div css={tableTitleWrapper}>
+        <div css={tableIconSizeStyles}>
+          <TableIcon />
+        </div>
+        <CellInput
+          onChange={onChange}
+          placeholder="Table name"
+          variant="heading"
+          value={value}
+          validate={alwaysValid}
+        />
       </div>
-      <CellInput
-        onChange={onChange}
-        placeholder="Table name"
-        variant="heading"
-        value={value}
-        validate={alwaysValid}
-      />
-    </div>
+    </caption>
   );
 };

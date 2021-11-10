@@ -4,17 +4,23 @@ import userEvent from '@testing-library/user-event';
 import { EditableTableCaption } from './EditableTableCaption';
 
 it('renders the text', () => {
-  const { getByRole } = render(<EditableTableCaption value="Table Name" />);
+  const { getByRole } = render(
+    <table>
+      <EditableTableCaption value="Table Name" />
+    </table>
+  );
 
   expect(getByRole('textbox')).toBeVisible();
   expect(getByRole('textbox')).toHaveValue('Table Name');
 });
 
 describe('onChange prop', () => {
-  it('gets called when new text is submitted', () => {
+  it('gets called only when new text is submitted', () => {
     const onChange = jest.fn();
     const { getByRole } = render(
-      <EditableTableCaption onChange={onChange} value="Table Name" />
+      <table>
+        <EditableTableCaption onChange={onChange} value="Table Name" />
+      </table>
     );
 
     userEvent.type(getByRole('textbox'), ' Edited');

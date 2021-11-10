@@ -24,7 +24,7 @@ it('renders the text', () => {
 });
 
 describe('onChange prop', () => {
-  it('gets called when new text is submitted', () => {
+  it('gets called only when new text is submitted', () => {
     const onChange = jest.fn();
     const { getByRole } = render(
       <table>

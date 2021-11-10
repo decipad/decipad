@@ -1,8 +1,11 @@
 import { css } from '@emotion/react';
-import { FC, ReactNode } from 'react';
+import { Children, FC, ReactNode } from 'react';
+import { isElement } from 'react-is';
 import { cssVar, grey250 } from '../../primitives';
 import { Create } from '../../icons';
 import { noop } from '../../utils';
+import { TableHeader } from '../../atoms';
+import { EditableTableHeader } from '../../organisms';
 
 const thStyles = css({
   backgroundColor: cssVar('highlightColor'),
@@ -43,7 +46,22 @@ export const TableHeaderRow = ({
 }: TableHeaderRowProps): ReturnType<FC> => {
   return (
     <tr>
-      {children}
+      {Children.map(children, (child) => {
+        if (child == null) {
+          return null;
+        }
+        if (
+          isElement(child) &&
+          (child.type === TableHeader || child.type === EditableTableHeader)
+        ) {
+          return child;
+        }
+        console.error(
+          'Received child that is not a table header component',
+          child
+        );
+        throw new Error('Expected all children to be table header components');
+      })}
       <th css={thStyles}>
         <button css={buttonStyles} onClick={onAddColumn}>
           <span css={iconWrapperStyles}>

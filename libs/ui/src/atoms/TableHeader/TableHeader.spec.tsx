@@ -37,7 +37,7 @@ describe('type prop', () => {
 });
 
 describe('rightSlot prop', () => {
-  it('should be rendered hidden when provided', () => {
+  it('renders hidden when provided', () => {
     const { getByText } = render(
       <table>
         <thead>
@@ -49,5 +49,6 @@ describe('rightSlot prop', () => {
     );
 
     expect(getByText('Right')).toBeInTheDocument();
+    expect(getByText('Right')).not.toBeVisible();
   });
 });
