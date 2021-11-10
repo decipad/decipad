@@ -22,14 +22,10 @@ describe('Duplicate pad', () => {
     await page.keyboard.type('this is the second paragraph');
     await page.keyboard.press('Enter');
     await page.keyboard.type('this is the third paragraph');
-    await timeout(6000);
-  }, 15000);
-
-  test('go back to workspace', async () => {
+    await timeout(10000);
     await navigateToWorkspacePage();
-  });
 
-  test('pad is there', async () => {
+    // make sure pad is there
     await waitForExpect(async () => {
       const pads = await getPadList();
       expect(pads).toHaveLength(2);
@@ -38,12 +34,11 @@ describe('Duplicate pad', () => {
     });
   });
 
-  test('duplicate pad', async () => {
+  test('duplicates pad', async () => {
     expect(padToCopyIndex).toBeGreaterThanOrEqual(0);
     await duplicatePad(padToCopyIndex);
-  });
 
-  test('pad title was copied', async () => {
+    // pad was copied
     await waitForExpect(async () => {
       const pads = await getPadList();
       padCopyIndex = pads.findIndex(
@@ -51,10 +46,8 @@ describe('Duplicate pad', () => {
       );
       expect(padCopyIndex).toBeGreaterThanOrEqual(0);
     });
-  });
 
-  test('pad content was copied', async () => {
-    expect(padCopyIndex).toBeGreaterThanOrEqual(0);
+    // pad content was copied
     await followPad(padCopyIndex);
     await waitForEditorToLoad();
     await waitForExpect(async () => {
