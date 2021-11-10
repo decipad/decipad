@@ -65,7 +65,7 @@ export function sourceMapDecorator(
     } else if (node.type === 'literal') {
       const { args } = node as unknown as AST.Literal;
       if (args[2]) {
-        args[2] = decorateNode(args[2]) as AST.Units;
+        args[2] = decorateNode(args[2] as unknown as ParserNode) as AST.Units;
       }
     }
 

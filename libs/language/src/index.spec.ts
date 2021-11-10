@@ -344,7 +344,7 @@ describe('Units', () => {
       type: {
         unit: units(
           { exp: 1, known: true, multiplier: 1, unit: 'meter' },
-          { exp: -1, known: true, multiplier: 1, unit: 'second' },
+          { exp: -1, known: true, multiplier: 1, unit: 'second' }
         ),
       },
       value: 1,
@@ -374,7 +374,7 @@ describe('Units', () => {
             known: true,
             multiplier: 1,
             unit: 'seconds',
-          },
+          }
         ),
       },
     });
@@ -389,7 +389,9 @@ describe('Units', () => {
       `)
     ).toMatchObject({
       value: 6,
-      type: { unit: units({ exp: 1, known: true, multiplier: 1, unit: 'meters' }) },
+      type: {
+        unit: units({ exp: 1, known: true, multiplier: 1, unit: 'meters' }),
+      },
     });
 
     // TODO internally it's fine but do we actually want to support

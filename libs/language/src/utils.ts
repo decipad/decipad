@@ -31,7 +31,7 @@ export function n<K extends AST.Node['type'], N extends AST.TypeToNode[K]>(
 export const block = (...contents: AST.Statement[]) => n('block', ...contents);
 
 export const units = (...units: AST.Unit[]) =>
-  units.length > 0 ? n('units', ...units) : null
+  units.length > 0 ? n('units', ...units) : null;
 
 type LitType = number | string | boolean;
 export function l(value: LitType, ...units: AST.Unit[]): AST.Literal {

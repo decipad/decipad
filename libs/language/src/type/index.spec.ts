@@ -285,11 +285,13 @@ describe('divideUnit', () => {
   });
 
   it('divides units even further', () => {
-    expect(t.number([meter, invSecond]).divideUnit(units(dollar)).unit).toEqual(units(
-      setExponent(dollar, -1), // first because of sort
-      meter,
-      invSecond,
-    ));
+    expect(t.number([meter, invSecond]).divideUnit(units(dollar)).unit).toEqual(
+      units(
+        setExponent(dollar, -1), // first because of sort
+        meter,
+        invSecond
+      )
+    );
   });
 
   it('maintains units when one of the operands is unitless', () => {

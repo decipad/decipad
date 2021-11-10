@@ -151,7 +151,7 @@ export const combineUnits = (
       // m * s => m.s
       outputUnits.push(theirUnit);
     } else {
-      // m^2 * m => m^3 
+      // m^2 * m => m^3
       const existingUnitIndex = myUnits.findIndex(
         (u) => u.unit === theirUnit.unit
       );
@@ -165,7 +165,7 @@ export const combineUnits = (
   }
 
   const ret = normalizeUnits(outputUnits);
-  return ret == null ? ret : units(...ret)
+  return ret == null ? ret : units(...ret);
 };
 
 export const multiplyExponent = (myUnits: AST.Units, by: number): AST.Units =>
