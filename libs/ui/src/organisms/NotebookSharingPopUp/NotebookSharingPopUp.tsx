@@ -5,13 +5,11 @@ import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { Button, Toggle } from '../../atoms';
 import { Link } from '../../icons';
 import {
-  grey100,
-  grey300,
-  grey400,
+  cssVar,
   p13Regular,
   p14Medium,
   p14Regular,
-  white,
+  setCssVar,
 } from '../../primitives';
 import { noop } from '../../utils';
 
@@ -23,14 +21,19 @@ const popUpStyles = css({
   zIndex: 999,
   right: 0,
   top: 50,
-  background: white.rgb,
-  border: '1px solid',
-  borderColor: grey100.rgb,
+
   width: '350px',
   padding: '20px',
+
+  background: cssVar('backgroundColor'),
+  border: '1px solid',
+  borderColor: cssVar('highlightColor'),
   borderRadius: '6px',
+  boxShadow: `0px 1px 2px ${cssVar('highlightColor')}, 0px 2px 12px ${cssVar(
+    'highlightColor'
+  )}`,
+
   display: 'none',
-  boxShadow: `0px 1px 2px ${grey100.rgb}, 0px 2px 12px ${grey100.rgb}`,
 });
 
 /**
@@ -63,7 +66,7 @@ const descriptionStyles = css(p14Regular, {
 const clipboardWrapperStyles = css({
   marginTop: '12px',
   border: '1px solid',
-  borderColor: grey100.rgb,
+  borderColor: cssVar('highlightColor'),
   borderRadius: '6px',
   display: 'flex',
   alignItems: 'center',
@@ -78,9 +81,8 @@ const clipboardWrapperStyles = css({
 const copyButtonStyles = css(p13Regular, {
   display: 'flex',
   alignItems: 'center',
-  backgroundColor: grey100.rgb,
+  backgroundColor: cssVar('highlightColor'),
   padding: '6px 12px',
-  color: grey400.rgb,
   borderRadius: '6px',
 });
 
@@ -91,17 +93,20 @@ const copyButtonIconStyles = css({
   width: '18px',
   height: '18px',
   marginRight: '3px',
-  '> svg > path': { stroke: grey400.rgb },
+  '> svg > path': { stroke: cssVar('currentTextColor') },
 });
 
 /**
  * The link text box on the right side of the copy button styles.
  */
-const padLinkTextStyles = css(p13Regular, {
-  width: '100%',
-  overflow: 'hidden',
-  color: grey300.rgb,
-});
+const padLinkTextStyles = css(
+  p13Regular,
+  setCssVar('currentTextColor', cssVar('weakTextColor')),
+  {
+    width: '100%',
+    overflow: 'hidden',
+  }
+);
 
 export interface NotebookSharingPopUpProps {
   link: string;
