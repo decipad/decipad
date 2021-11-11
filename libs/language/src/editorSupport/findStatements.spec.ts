@@ -66,3 +66,37 @@ it("finds regular ol' expressions", () => {
     ]
   `);
 });
+
+it('takes brackets into account', () => {
+  expect(findStatements('(1\n)\n2')).toMatchInlineSnapshot(`
+    Array [
+      expression in line 0,
+      expression in line 2,
+    ]
+  `);
+
+  expect(findStatements('[1,\n(1\n)]\n1')).toMatchInlineSnapshot(`
+    Array [
+      expression in line 0,
+      expression in line 3,
+    ]
+  `);
+});
+
+it('deals with bracket matching errors', () => {
+  expect(findStatements('( }\n1')).toMatchInlineSnapshot(`
+    Array [
+      expression in line 0,
+      expression in line 1,
+    ]
+  `);
+});
+
+it('deals with syntax errors gracefully', () => {
+  expect(findStatements('1#\n2')).toMatchInlineSnapshot(`
+    Array [
+      expression in line 0,
+      expression in line 1,
+    ]
+  `);
+});

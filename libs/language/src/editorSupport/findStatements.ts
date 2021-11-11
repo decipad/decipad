@@ -12,28 +12,39 @@ export interface Statement {
   line: number;
 }
 
+type BracketType = '(' | '[' | '{';
+
 export const findStatements = (source: string): Statement[] => {
   const tokensPerLine = source
     .split('\n')
     .map((line) => tokenize(line).filter((t) => t.type !== 'ws'));
 
-  let inTable = 0;
-  const countCurlyBrackets = (tokens: Token[]) =>
+  const bracketStack: BracketType[] = [];
+  const popBracket = (bracketType: BracketType) => {
+    const popped = bracketStack.pop();
+    if (popped !== bracketType) bracketStack.length = 0;
+  };
+
+  const matchBrackets = (tokens: Token[]) =>
     tokens.forEach((tok) => {
-      if (tok.type === 'leftCurlyBracket') inTable++;
-      if (tok.type === 'rightCurlyBracket') inTable--;
-      if (inTable < 0) inTable = 0;
+      if (tok.type === 'leftCurlyBracket') bracketStack.push('{');
+      if (tok.type === 'rightCurlyBracket') popBracket('{');
+      if (tok.type === 'leftSquareBracket') bracketStack.push('[');
+      if (tok.type === 'rightSquareBracket') popBracket('[');
+      if (tok.type === 'leftParen') bracketStack.push('(');
+      if (tok.type === 'rightParen') popBracket('(');
     });
 
   return tokensPerLine.flatMap((tokens, line): Statement[] => {
-    if (inTable) {
-      countCurlyBrackets(tokens);
+    const inBrackets = bracketStack.length > 0;
+    matchBrackets(tokens);
+
+    if (inBrackets) {
       return [];
     }
 
     if (tokens[0]?.type === 'identifier' && tokens[1]?.text === '=') {
       if (tokens[2]?.type === 'leftCurlyBracket') {
-        countCurlyBrackets(tokens);
         return [{ type: 'table', line }];
       } else {
         return [{ type: 'variable', line }];
