@@ -6,7 +6,6 @@ import { noop } from '../../utils';
 
 interface BackButtonProps {
   onClick?: () => void;
-  disable?: boolean;
 }
 
 const buttonStyles = css({
@@ -27,10 +26,7 @@ const iconStyles = css({
 
 export const BackButton = ({
   onClick = noop,
-  disable = false,
 }: BackButtonProps): ReturnType<FC> => {
-  if (disable) return null;
-
   return (
     <button
       onClick={(e) => {

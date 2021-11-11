@@ -40,7 +40,7 @@ export const NotebookTopbar = ({
     <div css={topbarWrapperStyles}>
       {/* Left side */}
       <div css={topbarSideStyles}>
-        <BackButton onClick={workspaceOnClick} disable={!isAdmin} />
+        {isAdmin && <BackButton onClick={workspaceOnClick} />}
         <NotebookPath
           workspaceName={workspaceName}
           notebookName={notebookName}

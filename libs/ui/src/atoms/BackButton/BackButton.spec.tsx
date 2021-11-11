@@ -7,9 +7,4 @@ describe('Back Button', () => {
 
     expect(getByTitle(/left arrow/i)).toBeInTheDocument();
   });
-
-  it("doesn't render anything when it is disabled", () => {
-    const { container } = render(<BackButton disable />);
-    expect(container.firstChild).toBeNull();
-  });
 });
