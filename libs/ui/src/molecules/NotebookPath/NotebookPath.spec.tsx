@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
-import { PadPath } from '..';
+import { NotebookPath } from '..';
 
 describe('Pad Path', () => {
   it('renders the workspace name', () => {
     const { getByText } = render(
-      <PadPath workspaceName="John's Workspace" padName="Use of funds" />
+      <NotebookPath workspaceName="John's Workspace" notebookName="Use of funds" />
     );
 
     expect(getByText(/john's workspace/i)).toBeVisible();
@@ -12,7 +12,7 @@ describe('Pad Path', () => {
 
   it('renders the pad name', () => {
     const { getByText } = render(
-      <PadPath workspaceName="John's Workspace" padName="Use of funds" />
+      <NotebookPath workspaceName="John's Workspace" notebookName="Use of funds" />
     );
 
     expect(getByText(/use of funds/i)).toBeVisible();

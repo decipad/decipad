@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
-import { PadUsers } from './PadUsers';
+import { NotebookUsers } from './NotebookUsers';
 
 describe('Pad Avatar', () => {
   it('renders the users names', () => {
     const { getByText } = render(
-      <PadUsers
+      <NotebookUsers
         visible
         users={[
           {
@@ -25,7 +25,7 @@ describe('Pad Avatar', () => {
 
   it('renders the users permissions', () => {
     const { getByText } = render(
-      <PadUsers
+      <NotebookUsers
         visible
         users={[
           {

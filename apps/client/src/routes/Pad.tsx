@@ -1,6 +1,6 @@
 import { Editor } from '@decipad/editor';
 import { PermissionType, useSharePadWithSecret } from '@decipad/queries';
-import { LoadingSpinnerPage, PadTopbar } from '@decipad/ui';
+import { LoadingSpinnerPage, NotebookTopbar } from '@decipad/ui';
 import styled from '@emotion/styled';
 import { FC, useState } from 'react';
 import { Link, useHistory, useLocation } from 'react-router-dom';
@@ -85,9 +85,9 @@ export const Pad = ({ workspaceId, padId }: PadProps): ReturnType<FC> => {
 
   return (
     <Wrapper>
-      <PadTopbar
+      <NotebookTopbar
         workspaceName={data.getPadById?.workspace.name || ''}
-        padName={data.getPadById?.name || '<unnamed notebook>'}
+        notebookName={data.getPadById?.name || '<unnamed notebook>'}
         workspaceOnClick={() => history.push(`/workspaces/${workspaceId}`)}
         users={data.getPadById?.access.users || []}
         isAdmin={data.getPadById?.myPermissionType === 'ADMIN'}

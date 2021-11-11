@@ -6,7 +6,7 @@ export { Divider } from './Divider/Divider';
 export { IconButton } from './IconButton/IconButton';
 export { MenuItem } from './MenuItem/MenuItem';
 export { NavigationItem } from './NavigationItem/NavigationItem';
-export { PadTopbarTooltip } from './PadTopbarTooltip/PadTopbarTooltip';
+export { NotebookTopbarTooltip } from './NotebookTopbarTooltip/NotebookTopbarTooltip';
 export { Paragraph } from './Paragraph/Paragraph';
 export { Placeholder } from './Placeholder/Placeholder';
 export { SlashCommandsMenuItem } from './SlashCommandsMenuItem/SlashCommandsMenuItem';

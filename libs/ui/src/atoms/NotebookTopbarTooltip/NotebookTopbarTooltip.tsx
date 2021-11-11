@@ -60,7 +60,7 @@ const permissionStyles = css(p12Regular, {
   color: white.rgb,
 });
 
-export interface PadTopbarTooltipProps {
+export interface NotebookTopbarTooltipProps {
   children: JSX.Element;
   name: string;
   permission: string;
@@ -74,12 +74,12 @@ export interface PadTopbarTooltipProps {
  * @param {JSX} children - React component to render the avatars.
  * @param {boolean} visible - initially render the tooltip or not, useful in testing.
  */
-export const PadTopbarTooltip = ({
+export const NotebookTopbarTooltip = ({
   children,
   name,
   permission,
   visible = undefined,
-}: PadTopbarTooltipProps): ReturnType<FC> => {
+}: NotebookTopbarTooltipProps): ReturnType<FC> => {
   return (
     <div css={tippyDeciThemeStyles}>
       <Global styles={tippyStyles} />

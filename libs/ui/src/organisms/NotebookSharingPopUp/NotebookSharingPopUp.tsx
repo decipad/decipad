@@ -103,7 +103,7 @@ const padLinkTextStyles = css(p13Regular, {
   color: grey300.rgb,
 });
 
-export interface PadSharingPopUpProps {
+export interface NotebookSharingPopUpProps {
   link: string;
   shareToggleOnClick?: () => void;
 }
@@ -113,10 +113,10 @@ export interface PadSharingPopUpProps {
  * @param link The pad link to be rendered in the text box and copied to the clipboard on button click.
  * @returns The pad sharing pop up.
  */
-export const PadSharingPopUp = ({
+export const NotebookSharingPopUp = ({
   link,
   shareToggleOnClick = noop,
-}: PadSharingPopUpProps): ReturnType<FC> => {
+}: NotebookSharingPopUpProps): ReturnType<FC> => {
   const [shareLinkVisible, setShareLinkVisible] = useState(false);
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
   return (

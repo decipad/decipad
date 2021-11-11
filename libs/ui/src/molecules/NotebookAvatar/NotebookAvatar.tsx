@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { Avatar, PadTopbarTooltip } from '../../atoms';
+import { Avatar, NotebookTopbarTooltip } from '../../atoms';
 
 const avatarStyles = css({
   width: '28px',
@@ -11,22 +11,22 @@ const avatarStyles = css({
   border: '1px solid white',
 });
 
-export interface PadAvatarProps {
+export interface NotebookAvatarProps {
   name: string;
   permission: string;
   visible?: boolean;
 }
 
-export const PadAvatar = ({
+export const NotebookAvatar = ({
   name,
   permission,
   visible = undefined,
-}: PadAvatarProps): ReturnType<FC> => {
+}: NotebookAvatarProps): ReturnType<FC> => {
   return (
-    <PadTopbarTooltip name={name} permission={permission} visible={visible}>
+    <NotebookTopbarTooltip name={name} permission={permission} visible={visible}>
       <div css={avatarStyles}>
         <Avatar name={name} primary={permission !== 'ADMIN'} />
       </div>
-    </PadTopbarTooltip>
+    </NotebookTopbarTooltip>
   );
 };

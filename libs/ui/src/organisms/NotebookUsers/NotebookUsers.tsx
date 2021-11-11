@@ -1,9 +1,9 @@
 import { FC } from 'react';
-import { PadAvatar } from '../../molecules';
+import { NotebookAvatar } from '../../molecules';
 
 type PermissionType = 'ADMIN' | 'READ' | 'WRITE';
 
-interface PadUser {
+interface NotebookUser {
   user: {
     id: string;
     name: string;
@@ -11,19 +11,19 @@ interface PadUser {
   permission: PermissionType | null;
 }
 
-interface PadUsersProps {
-  users: PadUser[];
+interface NotebookUsersProps {
+  users: NotebookUser[];
   visible?: boolean;
 }
 
-export const PadUsers = ({
+export const NotebookUsers = ({
   users,
   visible = undefined,
-}: PadUsersProps): ReturnType<FC> => {
+}: NotebookUsersProps): ReturnType<FC> => {
   return (
     <div css={{ display: 'flex', alignItems: 'center' }}>
       {users.map((user) => (
-        <PadAvatar
+        <NotebookAvatar
           key={user.user.name}
           name={user.user.name}
           permission={user.permission || 'VIEWER'}

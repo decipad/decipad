@@ -1,12 +1,12 @@
 import { render } from '@testing-library/react';
-import { PadTopbarTooltip } from './PadTopbarTooltip';
+import { NotebookTopbarTooltip } from './NotebookTopbarTooltip';
 
 describe('PadTopbar Tooltip', () => {
   it('shows the user name', () => {
     const { getByText } = render(
-      <PadTopbarTooltip name="John Doe" permission="Admin" visible>
+      <NotebookTopbarTooltip name="John Doe" permission="Admin" visible>
         <div>tooltip</div>
-      </PadTopbarTooltip>
+      </NotebookTopbarTooltip>
     );
 
     expect(getByText(/john doe/i)).toBeVisible();
@@ -14,9 +14,9 @@ describe('PadTopbar Tooltip', () => {
 
   it('shows the user permission', () => {
     const { getByText } = render(
-      <PadTopbarTooltip name="John Doe" permission="Admin" visible>
+      <NotebookTopbarTooltip name="John Doe" permission="Admin" visible>
         <div>tooltip</div>
-      </PadTopbarTooltip>
+      </NotebookTopbarTooltip>
     );
 
     expect(getByText(/admin/i)).toBeVisible();

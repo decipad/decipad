@@ -3,4 +3,4 @@ export { DashboardTopbar } from './DashboardTopbar/DashboardTopbar';
 export { GlobalStyles } from './GlobalStyles/GlobalStyles';
 export { NotebookList } from './NotebookList/NotebookList';
 export { NotebookListPlaceholder } from './NotebookListPlaceholder/NotebookListPlaceholder';
-export { PadTopbar } from './PadTopbar/PadTopbar';
+export { NotebookTopbar } from './NotebookTopbar/NotebookTopbar';

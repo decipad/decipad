@@ -13,7 +13,7 @@ const nonLinkWorkspaceStyles = css({
   cursor: 'initial',
 });
 
-const padNameStyles = css(p15Medium, {
+const notebookNameStyles = css(p15Medium, {
   color: cssVar('currentTextColor'),
   cursor: 'default',
 });
@@ -25,19 +25,19 @@ const iconStyles = css({
   marginBottom: '6px',
 });
 
-export interface PadPathProps {
+export interface NotebookPathProps {
   workspaceName: string;
-  padName: string;
+  notebookName: string;
   workspaceOnClick?: () => void;
   isAdmin?: boolean;
 }
 
-export const PadPath = ({
+export const NotebookPath = ({
   workspaceName,
-  padName,
+  notebookName,
   workspaceOnClick = noop,
   isAdmin = true,
-}: PadPathProps): ReturnType<FC> => {
+}: NotebookPathProps): ReturnType<FC> => {
   return (
     <div css={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
       <button
@@ -52,7 +52,7 @@ export const PadPath = ({
       <div css={iconStyles}>
         <Slash />
       </div>
-      <h2 css={padNameStyles}>{padName}</h2>
+      <h2 css={notebookNameStyles}>{notebookName}</h2>
     </div>
   );
 };

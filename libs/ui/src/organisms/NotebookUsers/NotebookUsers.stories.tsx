@@ -1,9 +1,9 @@
 import { Meta, Story } from '@storybook/react';
 import { ComponentProps } from 'react';
 import { sidePadding } from '../../storybook-utils';
-import { PadUsers } from './PadUsers';
+import { NotebookUsers } from './NotebookUsers';
 
-const args: ComponentProps<typeof PadUsers> = {
+const args: ComponentProps<typeof NotebookUsers> = {
   users: [
     {
       user: {
@@ -23,10 +23,10 @@ const args: ComponentProps<typeof PadUsers> = {
 };
 
 export default {
-  title: 'Organisms / Pad / Users',
-  component: PadUsers,
+  title: 'Organisms / Notebook / Users',
+  component: NotebookUsers,
   args,
   decorators: [sidePadding(6)],
 } as Meta;
 
-export const Normal: Story<typeof args> = (props) => <PadUsers {...props} />;
+export const Normal: Story<typeof args> = (props) => <NotebookUsers {...props} />;

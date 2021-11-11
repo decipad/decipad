@@ -1,8 +1,8 @@
 import { css } from '@emotion/react';
 import { ComponentProps, FC } from 'react';
 import { BackButton } from '../../atoms';
-import { PadPath } from '../../molecules';
-import { PadSharingPopUp, PadUsers } from '../../organisms';
+import { NotebookPath } from '../../molecules';
+import { NotebookSharingPopUp, NotebookUsers } from '../../organisms';
 import { noop } from '../../utils';
 
 const topbarWrapperStyles = css({
@@ -17,33 +17,33 @@ const topbarSideStyles = css({
   gap: '1rem',
 });
 
-export interface PadTopbarProps {
+export interface NotebookTopbarProps {
   workspaceName: string;
-  padName: string;
+  notebookName: string;
   workspaceOnClick?: () => void;
-  users: ComponentProps<typeof PadUsers>['users'];
+  users: ComponentProps<typeof NotebookUsers>['users'];
   isAdmin: boolean;
   link: string;
   shareToggleOnClick?: () => void;
 }
 
-export const PadTopbar = ({
+export const NotebookTopbar = ({
   workspaceName,
-  padName,
+  notebookName,
   workspaceOnClick = noop,
   users,
   isAdmin,
   shareToggleOnClick = noop,
   link,
-}: PadTopbarProps): ReturnType<FC> => {
+}: NotebookTopbarProps): ReturnType<FC> => {
   return (
     <div css={topbarWrapperStyles}>
       {/* Left side */}
       <div css={topbarSideStyles}>
         <BackButton onClick={workspaceOnClick} disable={!isAdmin} />
-        <PadPath
+        <NotebookPath
           workspaceName={workspaceName}
-          padName={padName}
+          notebookName={notebookName}
           workspaceOnClick={workspaceOnClick}
           isAdmin={isAdmin}
         />
@@ -51,10 +51,10 @@ export const PadTopbar = ({
 
       {/* Right side */}
       <div css={topbarSideStyles}>
-        <PadUsers users={users} />
+        <NotebookUsers users={users} />
         {isAdmin && (
           <div data-testid="pop-up">
-            <PadSharingPopUp
+            <NotebookSharingPopUp
               shareToggleOnClick={shareToggleOnClick}
               link={link}
             />

@@ -1,12 +1,12 @@
 import { render } from '@testing-library/react';
-import { PadTopbar } from './PadTopbar';
+import { NotebookTopbar } from './NotebookTopbar';
 
 describe('Pad Topbar', () => {
   it("doesn't render the sharing button when not admin", () => {
     const { getByTestId } = render(
-      <PadTopbar
+      <NotebookTopbar
         workspaceName="John's Workspace"
-        padName="my first pad"
+        notebookName="my first pad"
         users={[
           {
             user: { id: '1', name: 'john doe' },
