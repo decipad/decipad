@@ -11,7 +11,7 @@ const toggleStyles = css({
   display: 'flex',
   alignItems: 'center',
   padding: '2px',
-  transition: 'background-color 0.2s ease-in-out',
+  transition: `background-color ${shortAnimationDuration} ease-in-out`,
   position: 'relative',
 });
 
