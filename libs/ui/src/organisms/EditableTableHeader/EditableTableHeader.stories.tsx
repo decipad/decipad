@@ -3,15 +3,12 @@ import { TableHeaderRow } from '../../molecules';
 import { EditableTableHeader } from './EditableTableHeader';
 
 export default {
-  title: 'Organisms / Table / Header',
+  title: 'Organisms / Table / Editable Header',
   component: TableHeaderRow,
 } as Meta;
 
 export const Normal: Story = () => (
   <table>
-    <TableHeaderRow>
-      <EditableTableHeader type="string" value="Header1" />
-      <EditableTableHeader type="number" value="Header2" />
-    </TableHeaderRow>
+    <EditableTableHeader type="string" value="Header1" />
   </table>
 );
