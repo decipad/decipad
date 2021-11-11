@@ -1,5 +1,8 @@
 import { Meta, Story } from '@storybook/react';
-import { NotebookSharingPopUp, NotebookSharingPopUpProps } from './NotebookSharingPopUp';
+import {
+  NotebookSharingPopUp,
+  NotebookSharingPopUpProps,
+} from './NotebookSharingPopUp';
 
 export default {
   title: 'Organisms / Notebook / Sharing Pop Up',

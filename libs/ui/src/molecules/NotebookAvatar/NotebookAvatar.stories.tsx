@@ -11,13 +11,17 @@ export default {
   decorators: [sidePadding(6)],
 } as Meta;
 
-export const Normal: Story<NotebookAvatarProps> = (args) => <NotebookAvatar {...args} />;
+export const Normal: Story<NotebookAvatarProps> = (args) => (
+  <NotebookAvatar {...args} />
+);
 
 Normal.args = {
   permission: 'Viewer',
 };
 
-export const Admin: Story<NotebookAvatarProps> = (args) => <NotebookAvatar {...args} />;
+export const Admin: Story<NotebookAvatarProps> = (args) => (
+  <NotebookAvatar {...args} />
+);
 
 Admin.args = {
   permission: 'Admin',

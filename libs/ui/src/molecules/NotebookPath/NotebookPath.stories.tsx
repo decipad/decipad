@@ -10,4 +10,6 @@ export default {
   },
 } as Meta;
 
-export const Normal: Story<NotebookPathProps> = (args) => <NotebookPath {...args} />;
+export const Normal: Story<NotebookPathProps> = (args) => (
+  <NotebookPath {...args} />
+);

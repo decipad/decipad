@@ -29,4 +29,6 @@ export default {
   decorators: [sidePadding(6)],
 } as Meta;
 
-export const Normal: Story<typeof args> = (props) => <NotebookUsers {...props} />;
+export const Normal: Story<typeof args> = (props) => (
+  <NotebookUsers {...props} />
+);

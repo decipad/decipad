@@ -19,4 +19,6 @@ export default {
   args,
 } as Meta;
 
-export const Normal: Story<typeof args> = (props) => <NotebookTopbar {...props} />;
+export const Normal: Story<typeof args> = (props) => (
+  <NotebookTopbar {...props} />
+);
