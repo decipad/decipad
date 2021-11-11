@@ -1,25 +1,34 @@
 import { Meta, Story } from '@storybook/react';
-import { PadUsers, PadUsersProps } from './PadUsers';
+import { ComponentProps } from 'react';
+import { PadUsers } from './PadUsers';
+
+const args: ComponentProps<typeof PadUsers> = {
+  users: [
+    {
+      user: {
+        id: '0',
+        name: 'Doe John',
+      },
+      permission: 'READ',
+    },
+    {
+      user: {
+        id: '0',
+        name: 'John Doe',
+      },
+      permission: 'ADMIN',
+    },
+  ],
+};
 
 export default {
   title: 'Organisms / Pad / Users',
   component: PadUsers,
-  args: {
-    users: [
-      {
-        name: 'Doe John',
-        permission: 'Viewer',
-      },
-      {
-        name: 'John Doe',
-        permission: 'Admin',
-      },
-    ],
-  },
+  args,
 } as Meta;
 
-export const Normal: Story<PadUsersProps> = (args) => (
+export const Normal: Story<typeof args> = (props) => (
   <div css={{ padding: '1rem' }}>
-    <PadUsers {...args} />
+    <PadUsers {...props} />
   </div>
 );

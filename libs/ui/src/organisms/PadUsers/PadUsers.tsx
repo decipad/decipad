@@ -1,14 +1,9 @@
 import { FC } from 'react';
 import { PadAvatar } from '../../molecules';
 
-// eslint-disable-next-line no-shadow
-export enum PermissionType {
-  ADMIN = 'ADMIN',
-  READ = 'READ',
-  WRITE = 'WRITE',
-}
+type PermissionType = 'ADMIN' | 'READ' | 'WRITE';
 
-export interface PadUser {
+interface PadUser {
   user: {
     id: string;
     name: string;
@@ -16,7 +11,7 @@ export interface PadUser {
   permission: PermissionType | null;
 }
 
-export interface PadUsersProps {
+interface PadUsersProps {
   users: PadUser[];
   visible?: boolean;
 }
