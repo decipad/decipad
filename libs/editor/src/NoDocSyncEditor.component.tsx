@@ -4,6 +4,8 @@ import { FC, useMemo, useEffect, useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import {
+  ComputerContextProvider,
+  makeComputerContextValue,
   ProgramBlocksContextProvider,
   ResultsContextProvider,
 } from '@decipad/ui';
@@ -78,7 +80,9 @@ export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
 export const NoDocSyncEditor = (props: PlateProps): ReturnType<FC> => {
   return (
     <DndProvider backend={HTML5Backend}>
-      <NoDocSyncEditorBase {...props} />
+      <ComputerContextProvider value={makeComputerContextValue()}>
+        <NoDocSyncEditorBase {...props} />
+      </ComputerContextProvider>
     </DndProvider>
   );
 };

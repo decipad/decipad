@@ -174,3 +174,10 @@ export const findSymbolsUsed = (stmt: AST.Statement) => {
 
 export const setIntersection = <T>(setA: Set<T>, setB: Set<T>) =>
   new Set([...setA].filter((itemA) => setB.has(itemA)));
+
+export const isLiteralValueOrAssignment = (stmt: AST.Statement): boolean => {
+  return (
+    stmt?.type === 'literal' ||
+    (stmt?.type === 'assign' && stmt.args[1].type === 'literal')
+  );
+};

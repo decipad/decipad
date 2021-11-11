@@ -14,12 +14,17 @@ const codeBlockStyles = css(code, {
 
   padding: '14px 12px',
   margin: '16px 0',
-
-  display: 'grid',
-  gridAutoFlow: 'column',
-  gridGap: '0 5%',
-  gridTemplateColumns: '70% 25%',
 });
+
+function getGridStyles(rows: number) {
+  return css({
+    display: 'grid',
+    gridAutoFlow: 'column',
+    gridGap: '0 5%',
+    gridTemplateColumns: '70% 25%',
+    gridTemplateRows: `repeat(${rows}, min-content)`,
+  });
+}
 
 export const ModelBlockElement: PlatePluginComponent = ({
   attributes,
@@ -30,23 +35,19 @@ export const ModelBlockElement: PlatePluginComponent = ({
   const { blockResults } = useResults();
   const block = blockResults[blockId];
 
-  const lines = Children.count(children);
+  const rows = Children.count(children);
 
   return (
     <div>
       <div spellCheck={false}>
-        <pre
-          css={codeBlockStyles}
-          style={{
-            gridTemplateRows: `repeat(${lines}, 1fr)`,
-          }}
-          {...attributes}
-        >
+        <pre css={[codeBlockStyles, getGridStyles(rows)]} {...attributes}>
           {children}
           {block != null &&
             block.results.map(({ statementIndex, value, valueType }) => (
               <InlineCodeResult
                 key={statementIndex}
+                blockId={blockId}
+                statementIndex={statementIndex}
                 value={value}
                 type={valueType}
               />

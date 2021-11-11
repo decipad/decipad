@@ -1,8 +1,10 @@
 import { FC, useMemo, useState, useEffect } from 'react';
 import {
+  ComputerContextProvider,
   ProgramBlocksContextProvider,
   ResultsContextProvider,
   ExternalAuthenticationContextProvider,
+  makeComputerContextValue,
 } from '@decipad/ui';
 import { Plate, useStoreEditorRef } from '@udecode/plate';
 import { nanoid } from 'nanoid';
@@ -122,7 +124,9 @@ const SlateEditor = ({
 export const Editor = (props: EditorProps): ReturnType<FC> => {
   return (
     <DndProvider backend={HTML5Backend}>
-      <SlateEditor key={props.padId} {...props} />
+      <ComputerContextProvider value={makeComputerContextValue()}>
+        <SlateEditor key={props.padId} {...props} />
+      </ComputerContextProvider>
     </DndProvider>
   );
 };

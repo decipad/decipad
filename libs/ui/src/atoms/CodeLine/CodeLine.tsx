@@ -5,11 +5,9 @@ import { SlateElementProps } from '../../utils';
 
 const styles = css(code, {
   ...setCssVar('normalTextColor', cssVar('strongTextColor')),
-  // overflowWrap: 'break-word',
-  padding: '8.5px 0',
 
-  wordWrap: 'break-all',
-  maxWidth: '100%', // guarantees cell contents don't bleed.
+  lineHeight: '32px',
+  whiteSpace: 'pre-wrap',
 });
 
 interface CodeLineProps extends SlateElementProps {
