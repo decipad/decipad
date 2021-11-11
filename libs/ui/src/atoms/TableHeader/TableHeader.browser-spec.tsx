@@ -20,12 +20,11 @@ describe('rightSlot prop', () => {
     );
 
     const { select } = await domToPlaywright(page, document);
-    const visibility = await page.$eval(
-      select(getByText('Right')),
-      (elem) => getComputedStyle(elem).visibility
+    const { opacity } = await page.$eval(select(getByText('Right')), (elem) =>
+      getComputedStyle(elem)
     );
 
-    expect(visibility).toBe('hidden');
+    expect(opacity).toBe('0');
   });
 
   it('is visible when table header is hovered', async () => {
@@ -43,12 +42,11 @@ describe('rightSlot prop', () => {
 
     await page.hover(select(getByText('Th Element').closest('th')!));
 
-    const visibility = await page.$eval(
-      select(getByText('Right')),
-      (elem) => getComputedStyle(elem).visibility
+    const { opacity } = await page.$eval(select(getByText('Right')), (elem) =>
+      getComputedStyle(elem)
     );
 
-    expect(visibility).toBe('visible');
+    expect(opacity).toBe('1');
   });
 
   it('is visible when table header children are focused', async () => {
@@ -68,11 +66,10 @@ describe('rightSlot prop', () => {
 
     await page.focus(select(getByDisplayValue('Th Element')));
 
-    const visibility = await page.$eval(
-      select(getByText('Right')),
-      (elem) => getComputedStyle(elem).visibility
+    const { opacity } = await page.$eval(select(getByText('Right')), (elem) =>
+      getComputedStyle(elem)
     );
 
-    expect(visibility).toBe('visible');
+    expect(opacity).toBe('1');
   });
 });
