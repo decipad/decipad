@@ -17,15 +17,16 @@ const topbarSideStyles = css({
   gap: '1rem',
 });
 
-export interface NotebookTopbarProps {
-  workspaceName: string;
-  notebookName: string;
-  workspaceOnClick?: () => void;
-  users: ComponentProps<typeof NotebookUsers>['users'];
-  isAdmin: boolean;
-  link: string;
-  onToggleShare?: () => void;
-}
+export type NotebookTopbarProps = Pick<
+  ComponentProps<typeof NotebookPath>,
+  'workspaceName' | 'notebookName'
+> &
+  Pick<ComponentProps<typeof NotebookUsers>, 'users'> & {
+    workspaceOnClick?: () => void;
+    isAdmin: boolean;
+    link: string;
+    onToggleShare?: () => void;
+  };
 
 export const NotebookTopbar = ({
   workspaceName,
