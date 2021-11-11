@@ -30,7 +30,6 @@ const wrap =
     }
   };
 
-
 /*
  Walk depth-first into an expanded AST.Expression, collecting the type of things beneath and checking it against the current iteration's constraints.
 
@@ -118,7 +117,7 @@ export const inferExpression = wrap(
         }
       }
       case 'table': {
-        return inferTable(ctx, expr)
+        return inferTable(ctx, expr);
       }
       case 'property-access': {
         const tableName = getIdentifierString(expr.args[0]);
