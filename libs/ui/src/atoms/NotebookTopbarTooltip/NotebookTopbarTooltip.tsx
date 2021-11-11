@@ -4,7 +4,7 @@ import { FC } from 'react';
 
 import tippyStyles from 'tippy.js/dist/tippy.css?raw';
 
-import { black, p12Bold, p12Regular, white } from '../../primitives';
+import { black, p12Bold, p12Regular, setCssVar, white } from '../../primitives';
 
 const deciThemeName = 'deci';
 const tippyDeciThemeStyles = css`
@@ -47,18 +47,19 @@ const tooltipContentStyles = css({
 /**
  * The user name element styles, it changes the default black color of p12Bold to white.
  */
-const userNameStyles = css(p12Bold, {
-  color: white.rgb,
-});
+const userNameStyles = css(p12Bold, setCssVar('currentTextColor', white.rgb));
 
 /**
  * The user permission element styles.
  */
-const permissionStyles = css(p12Regular, {
-  opacity: 0.5,
-  marginTop: '3px',
-  color: white.rgb,
-});
+const permissionStyles = css(
+  p12Regular,
+  setCssVar('currentTextColor', white.rgb),
+  {
+    opacity: 0.5,
+    marginTop: '3px',
+  }
+);
 
 export interface NotebookTopbarTooltipProps {
   children: JSX.Element;
