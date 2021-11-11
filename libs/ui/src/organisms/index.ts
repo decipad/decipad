@@ -3,7 +3,6 @@ export { EditableTableHeader } from './EditableTableHeader/EditableTableHeader';
 export { EditorTable } from './EditorTable/EditorTable';
 export { EmptyWorkspaceCta } from './EmptyWorkspaceCta/EmptyWorkspaceCta';
 export { NotebookListItem } from './NotebookListItem/NotebookListItem';
-export { NotebookShareMenu } from './NotebookShareMenu/NotebookShareMenu';
 export { PadUsers } from './PadUsers/PadUsers';
 export { TableColumnMenu } from './TableColumnMenu/TableColumnMenu';
 export { WorkspaceMenu } from './WorkspaceMenu/WorkspaceMenu';
