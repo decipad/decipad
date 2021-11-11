@@ -30,13 +30,13 @@ const containerStyles = css(p12Bold, {
 
 const initialBackgroundStyles = (
   hoverSelector = 'svg:hover',
-  primary: boolean
+  greyedOut: boolean
 ) =>
   css({
     transition: `fill ${shortAnimationDuration} ease-in-out`,
-    fill: primary ? grey200.rgb : purple100.rgb,
+    fill: greyedOut ? grey200.rgb : purple100.rgb,
     [`${hoverSelector} &`]: {
-      fill: transparency(primary ? grey200 : purple100, 0.65).rgba,
+      fill: transparency(greyedOut ? grey200 : purple100, 0.65).rgba,
     },
   });
 const initialTextStyles = css(p12Bold, {
@@ -51,14 +51,14 @@ interface AvatarProps {
   readonly roundedSquare?: boolean;
 
   readonly hoverSelector?: string;
-  readonly primary?: boolean;
+  readonly greyedOut?: boolean;
 }
 
 export const Avatar = ({
   name,
   roundedSquare = false,
   hoverSelector,
-  primary = false,
+  greyedOut = false,
 }: AvatarProps): ReturnType<FC> => {
   return (
     <div role="img" aria-label={`Avatar of user ${name}`} css={containerStyles}>
@@ -72,7 +72,7 @@ export const Avatar = ({
         <rect
           width="100%"
           height="100%"
-          css={initialBackgroundStyles(hoverSelector, primary)}
+          css={initialBackgroundStyles(hoverSelector, greyedOut)}
         />
         <text x="50%" y="50%" css={initialTextStyles}>
           {name[0]}

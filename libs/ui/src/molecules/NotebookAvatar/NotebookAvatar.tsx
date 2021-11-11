@@ -23,9 +23,13 @@ export const NotebookAvatar = ({
   visible = undefined,
 }: NotebookAvatarProps): ReturnType<FC> => {
   return (
-    <NotebookTopbarTooltip name={name} permission={permission} visible={visible}>
+    <NotebookTopbarTooltip
+      name={name}
+      permission={permission}
+      visible={visible}
+    >
       <div css={avatarStyles}>
-        <Avatar name={name} primary={permission !== 'ADMIN'} />
+        <Avatar name={name} greyedOut={permission !== 'ADMIN'} />
       </div>
     </NotebookTopbarTooltip>
   );
