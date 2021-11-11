@@ -4,8 +4,11 @@ import { cssVar } from '../../primitives';
 import { noop } from '../../utils';
 
 const styles = css({
-  borderRadius: '6px',
+  borderRadius: '9999px',
   backgroundColor: cssVar('highlightColor'),
+});
+const roundedSquareStyles = css({
+  borderRadius: '6px',
 });
 
 const iconStyles = css({
@@ -20,24 +23,20 @@ const iconStyles = css({
   padding: `20%`,
 });
 
-const roundedStyles = css({
-  borderRadius: '9999px',
-});
-
 interface IconButtonProps {
   readonly children: ReactNode;
-  readonly rounded?: boolean;
+  readonly roundedSquare?: boolean;
   readonly onClick?: () => void;
 }
 
 export const IconButton = ({
   children,
-  rounded = false,
+  roundedSquare = false,
   onClick = noop,
 }: IconButtonProps): ReturnType<FC> => {
   return (
     <button
-      css={[styles, rounded && roundedStyles]}
+      css={[styles, roundedSquare && roundedSquareStyles]}
       onClick={(event) => {
         event.preventDefault();
         onClick();
