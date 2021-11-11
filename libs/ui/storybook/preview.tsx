@@ -2,9 +2,6 @@ import { ChakraProvider } from '@chakra-ui/react';
 import { DecoratorFn, Parameters } from '@storybook/react';
 import { useEffect } from 'react';
 import { useDarkMode } from 'storybook-dark-mode';
-import 'tippy.js/dist/tippy.css';
-import 'tippy.js/themes/light.css';
-import '../../../apps/client/src/styles/tippy.css';
 import { GlobalStyles, theme } from '../src';
 import {
   largestDesktop,
