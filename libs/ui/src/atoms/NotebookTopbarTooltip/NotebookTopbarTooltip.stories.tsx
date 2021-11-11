@@ -4,7 +4,7 @@ import { p16Regular } from '../../primitives';
 import { NotebookTopbarTooltip } from './NotebookTopbarTooltip';
 
 export default {
-  title: 'Atoms / Notebook Topbar Tooltip',
+  title: 'Atoms / Notebook / Topbar Tooltip',
   component: NotebookTopbarTooltip,
 } as Meta;
 
