@@ -96,7 +96,7 @@ export const Pad = ({ workspaceId, padId }: PadProps): ReturnType<FC> => {
             ? getSecretPadLink(workspaceId, padId, shareSecret)
             : 'Loading...'
         }
-        shareToggleOnClick={async () => {
+        onToggleShare={async () => {
           if (!shareSecret && !secretLoading) {
             const response = await sharePadWithSecret({
               variables: {

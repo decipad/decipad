@@ -105,7 +105,7 @@ const padLinkTextStyles = css(p13Regular, {
 
 export interface NotebookSharingPopUpProps {
   link: string;
-  shareToggleOnClick?: () => void;
+  onToggleShare?: () => void;
 }
 
 /**
@@ -115,7 +115,7 @@ export interface NotebookSharingPopUpProps {
  */
 export const NotebookSharingPopUp = ({
   link,
-  shareToggleOnClick = noop,
+  onToggleShare = noop,
 }: NotebookSharingPopUpProps): ReturnType<FC> => {
   const [shareLinkVisible, setShareLinkVisible] = useState(false);
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
@@ -132,7 +132,7 @@ export const NotebookSharingPopUp = ({
           <Toggle
             onClick={() => {
               setShareLinkVisible((prev) => !prev);
-              shareToggleOnClick();
+              onToggleShare();
             }}
           />
         </div>

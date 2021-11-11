@@ -24,7 +24,7 @@ export interface NotebookTopbarProps {
   users: ComponentProps<typeof NotebookUsers>['users'];
   isAdmin: boolean;
   link: string;
-  shareToggleOnClick?: () => void;
+  onToggleShare?: () => void;
 }
 
 export const NotebookTopbar = ({
@@ -33,7 +33,7 @@ export const NotebookTopbar = ({
   workspaceOnClick = noop,
   users,
   isAdmin,
-  shareToggleOnClick = noop,
+  onToggleShare = noop,
   link,
 }: NotebookTopbarProps): ReturnType<FC> => {
   return (
@@ -54,10 +54,7 @@ export const NotebookTopbar = ({
         <NotebookUsers users={users} />
         {isAdmin && (
           <div data-testid="pop-up">
-            <NotebookSharingPopUp
-              shareToggleOnClick={shareToggleOnClick}
-              link={link}
-            />
+            <NotebookSharingPopUp onToggleShare={onToggleShare} link={link} />
           </div>
         )}
       </div>
