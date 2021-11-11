@@ -31,11 +31,11 @@ it('finds function decls', () => {
   `);
   expect(findStatements('function x() => 1\n\nfunction x() => 1'))
     .toMatchInlineSnapshot(`
-    Array [
-      function-declaration in line 0,
-      function-declaration in line 2,
-    ]
-  `);
+      Array [
+        function-declaration in line 0,
+        function-declaration in line 2,
+      ]
+    `);
 });
 
 it('finds tables', () => {
