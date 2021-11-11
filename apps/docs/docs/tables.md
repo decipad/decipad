@@ -113,3 +113,16 @@ flights = {
 
 flights.passenger_count - 100
 ```
+
+## Accessing rows
+
+If you have a table index, you can extract a given row by using the `lookup` function like this:
+
+```deci live
+flights = {
+  number = ["TP123", "BA456", "EJ789"]
+  passenger_count = [100, 150, 200]
+}
+
+lookup(flights, "TP123")
+```
