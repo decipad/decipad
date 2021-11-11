@@ -4,7 +4,7 @@ import { cssVar } from '../../primitives';
 import { noop } from '../../utils';
 
 const styles = css({
-  borderRadius: '9999px',
+  borderRadius: '100vmax',
   backgroundColor: cssVar('highlightColor'),
 });
 const roundedSquareStyles = css({

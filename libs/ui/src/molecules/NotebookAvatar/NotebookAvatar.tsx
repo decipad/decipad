@@ -1,14 +1,15 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Avatar, NotebookTopbarTooltip } from '../../atoms';
+import { white } from '../../primitives';
 
 const avatarStyles = css({
   width: '28px',
   height: '28px',
   display: 'inline-block',
   marginLeft: '-6px',
-  borderRadius: '9999px',
-  border: '1px solid white',
+  borderRadius: '100vmax',
+  border: `1px solid ${white.rgb}`,
 });
 
 export interface NotebookAvatarProps {

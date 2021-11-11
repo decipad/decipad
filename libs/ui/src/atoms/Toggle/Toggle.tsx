@@ -1,13 +1,13 @@
 import { css } from '@emotion/react';
 import { FC, useState } from 'react';
-import { grey400, shortAnimationDuration, white } from '../../primitives';
+import { cssVar, shortAnimationDuration } from '../../primitives';
 import { noop } from '../../utils';
 
 const toggleStyles = css({
-  backgroundColor: '#ECF0F6',
+  backgroundColor: cssVar('strongHighlightColor'),
   width: '34px',
   height: '18px',
-  borderRadius: '9999px',
+  borderRadius: '100vmax',
   display: 'flex',
   alignItems: 'center',
   padding: '2px',
@@ -16,14 +16,14 @@ const toggleStyles = css({
 });
 
 const activeToggleStyles = css({
-  backgroundColor: grey400.rgb,
+  backgroundColor: cssVar('normalTextColor'),
 });
 
 const toggleSwitchStyles = css({
-  backgroundColor: white.rgb,
+  backgroundColor: cssVar('backgroundColor'),
   width: '14px',
   height: '14px',
-  borderRadius: '9999px',
+  borderRadius: '100vmax',
   position: 'absolute',
   left: '2px',
   transition: `left ${shortAnimationDuration} ease-out`,

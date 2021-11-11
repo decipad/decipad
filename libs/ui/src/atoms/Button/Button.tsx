@@ -1,6 +1,7 @@
 import { css } from '@emotion/react';
 import {
   black,
+  cssVar,
   electricGreen200,
   p13SemiBold,
   shortAnimationDuration,
@@ -21,7 +22,7 @@ const styles = css(p13SemiBold, {
 
   backgroundColor: electricGreen200.rgb,
   color: black.rgb,
-  boxShadow: `0 0 0 1px ${white.rgb}`,
+  boxShadow: `0 0 0 1px ${cssVar('backgroundColor')}`,
 
   transition: `box-shadow ${shortAnimationDuration} ease-out`,
   ':hover, :focus': {

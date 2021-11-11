@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { LeftArrow } from '../../icons';
-import { grey100 } from '../../primitives';
+import { cssVar } from '../../primitives';
 import { noop } from '../../utils';
 
 interface BackButtonProps {
@@ -11,8 +11,8 @@ interface BackButtonProps {
 const buttonStyles = css({
   width: '32px',
   height: '32px',
-  backgroundColor: grey100.rgb,
-  borderRadius: '9999px',
+  backgroundColor: cssVar('highlightColor'),
+  borderRadius: '100vmax',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
