@@ -10,8 +10,4 @@ export default {
   },
 } as Meta;
 
-export const Normal: Story<PadPathProps> = (args) => (
-  <div css={{ padding: '1rem' }}>
-    <PadPath {...args} />
-  </div>
-);
+export const Normal: Story<PadPathProps> = (args) => <PadPath {...args} />;

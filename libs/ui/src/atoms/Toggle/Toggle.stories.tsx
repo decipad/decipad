@@ -9,8 +9,4 @@ export default {
   },
 } as Meta;
 
-export const Normal: Story = (args) => (
-  <div css={{ padding: '1rem' }}>
-    <Toggle {...args} />
-  </div>
-);
+export const Normal: Story = (args) => <Toggle {...args} />;

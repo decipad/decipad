@@ -10,7 +10,5 @@ export default {
 } as Meta;
 
 export const Normal: Story<PadSharingPopUpProps> = (args) => (
-  <div css={{ padding: '1rem' }}>
-    <PadSharingPopUp {...args} />
-  </div>
+  <PadSharingPopUp {...args} />
 );
