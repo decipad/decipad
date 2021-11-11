@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react';
-import { PadUsers, PermissionType } from './PadUsers';
+import { PadUsers } from './PadUsers';
 
 describe('Pad Avatar', () => {
   it('renders the users names', () => {
@@ -9,11 +9,11 @@ describe('Pad Avatar', () => {
         users={[
           {
             user: { name: 'John Doe', id: '1' },
-            permission: PermissionType.ADMIN,
+            permission: 'ADMIN',
           },
           {
             user: { name: 'Doe John', id: '2' },
-            permission: PermissionType.READ,
+            permission: 'READ',
           },
         ]}
       />
@@ -30,11 +30,11 @@ describe('Pad Avatar', () => {
         users={[
           {
             user: { name: 'John Doe', id: '1' },
-            permission: PermissionType.ADMIN,
+            permission: 'ADMIN',
           },
           {
             user: { name: 'Doe John', id: '2' },
-            permission: PermissionType.READ,
+            permission: 'READ',
           },
         ]}
       />

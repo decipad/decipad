@@ -1,9 +1,8 @@
 import { css } from '@emotion/react';
-import { FC } from 'react';
+import { ComponentProps, FC } from 'react';
 import { BackButton } from '../../atoms';
 import { PadPath } from '../../molecules';
 import { PadSharingPopUp, PadUsers } from '../../organisms';
-import { PadUser } from '../../organisms/PadUsers/PadUsers';
 import { noop } from '../../utils';
 
 const topbarWrapperStyles = css({
@@ -22,7 +21,7 @@ export interface PadTopbarProps {
   workspaceName: string;
   padName: string;
   workspaceOnClick?: () => void;
-  users: PadUser[];
+  users: ComponentProps<typeof PadUsers>['users'];
   isAdmin: boolean;
   link: string;
   shareToggleOnClick?: () => void;

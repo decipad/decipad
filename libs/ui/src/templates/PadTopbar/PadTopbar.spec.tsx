@@ -1,5 +1,4 @@
 import { render } from '@testing-library/react';
-import { PermissionType } from '../../organisms/PadUsers/PadUsers';
 import { PadTopbar } from './PadTopbar';
 
 describe('Pad Topbar', () => {
@@ -11,7 +10,7 @@ describe('Pad Topbar', () => {
         users={[
           {
             user: { id: '1', name: 'john doe' },
-            permission: PermissionType.ADMIN,
+            permission: 'ADMIN',
           },
         ]}
         isAdmin={false}
