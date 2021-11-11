@@ -7,7 +7,7 @@ sidebar_position: 17
 In Deci, a table is a set of values that can be indexed by name. You can define a table in the UI, but you can also do it in the language.
 
 ```deci live
-{
+my_table = {
   column_A = [1, 2, 3]
   column_B = [4, 5, 6]
 }
@@ -18,7 +18,7 @@ In Deci, a table is a set of values that can be indexed by name. You can define 
 Here, each column is a list with the same length. As with lists, you can specify the units of a given column:
 
 ```deci live
-{
+my_table = {
   column_A = [1 bananas, 2, 3]
   column_B = [4 oranges, 5, 6]
 }
@@ -29,7 +29,7 @@ Here, each column is a list with the same length. As with lists, you can specify
 Since you can define a column as you would normally define a list, you can also declare a column like this:
 
 ```deci live
-{
+my_table = {
   arrival_date = [date(2022-02-20) through date(2022-03-05) by day]
 }
 ```
@@ -39,7 +39,7 @@ Since you can define a column as you would normally define a list, you can also 
 Instead of inputting the values by hand or defining them declaratively, you can base your column off of other columns:
 
 ```deci live
-{
+my_table = {
   arrival_date = [date(2022-02-20) through date(2022-03-05) by day]
   departure_date = arrival_date + [7 days]
 }
@@ -125,4 +125,33 @@ flights = {
 }
 
 lookup(flights, "TP123")
+```
+
+## Augmenting tables
+
+If you have a table, you can copy it to another table using the `...` sign:
+
+```deci live
+flights = {
+  number = ["TP123", "BA456", "EJ789"]
+  passenger_count = [100, 150, 200]
+}
+
+flights2 = {
+  ...flights
+}
+```
+
+Now you can add some columns of their own:
+
+```deci live
+flights = {
+  number = ["TP123", "BA456", "EJ789"]
+  passenger_count = [100, 150, 200]
+}
+
+flights2 = {
+  ...flights
+  accumulated_passenger_count = previous(0) + passenger_count
+}
 ```
