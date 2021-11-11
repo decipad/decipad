@@ -25,7 +25,7 @@ const iconStyles = css({
   marginBottom: '6px',
 });
 
-export interface NotebookPathProps {
+interface NotebookPathProps {
   workspaceName: string;
   notebookName: string;
   workspaceOnClick?: () => void;

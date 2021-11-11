@@ -1,15 +1,16 @@
 import { Meta, Story } from '@storybook/react';
-import { NotebookPath, NotebookPathProps } from './NotebookPath';
+import { NotebookPath } from './NotebookPath';
 
+const args = {
+  workspaceName: "John's workspace",
+  notebookName: 'Use of funds',
+};
 export default {
   title: 'Molecules / Notebook / Path',
   component: NotebookPath,
-  args: {
-    workspaceName: "John's workspace",
-    notebookName: 'Use of funds',
-  },
+  args,
 } as Meta;
 
-export const Normal: Story<NotebookPathProps> = (args) => (
-  <NotebookPath {...args} />
+export const Normal: Story<typeof args> = (props) => (
+  <NotebookPath {...props} />
 );

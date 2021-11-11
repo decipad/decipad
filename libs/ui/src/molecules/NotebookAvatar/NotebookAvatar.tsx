@@ -12,7 +12,7 @@ const avatarStyles = css({
   border: `1px solid ${white.rgb}`,
 });
 
-export interface NotebookAvatarProps {
+interface NotebookAvatarProps {
   name: string;
   permission: string;
   visible?: boolean;

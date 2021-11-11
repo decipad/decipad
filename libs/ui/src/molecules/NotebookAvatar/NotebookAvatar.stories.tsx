@@ -1,6 +1,6 @@
 import { Meta, Story } from '@storybook/react';
 import { sidePadding } from '../../storybook-utils';
-import { NotebookAvatar, NotebookAvatarProps } from './NotebookAvatar';
+import { NotebookAvatar } from './NotebookAvatar';
 
 export default {
   title: 'Molecules / Notebook / Avatar',
@@ -11,18 +11,16 @@ export default {
   decorators: [sidePadding(6)],
 } as Meta;
 
-export const Normal: Story<NotebookAvatarProps> = (args) => (
-  <NotebookAvatar {...args} />
+export const Normal: Story<{ name: string; permission: string }> = (props) => (
+  <NotebookAvatar {...props} />
 );
-
 Normal.args = {
   permission: 'Viewer',
 };
 
-export const Admin: Story<NotebookAvatarProps> = (args) => (
-  <NotebookAvatar {...args} />
+export const Admin: Story<{ name: string; permission: string }> = (props) => (
+  <NotebookAvatar {...props} />
 );
-
 Admin.args = {
   permission: 'Admin',
 };
