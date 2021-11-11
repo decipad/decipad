@@ -1,14 +1,13 @@
 /* istanbul ignore file: just config and re-export */
-import { Interpreter } from './interpreter';
-import { Value } from './interpreter/Value';
-import { Type, build as t, serializeType, SerializedType } from './type';
-import { builtins } from './builtins';
+import type { Interpreter } from './interpreter';
+import type { Value } from './interpreter/Value';
+import type { Type, SerializedType } from './type';
 
 export { tokenize } from './grammar';
 export { parse, AST, Parser } from './parser';
 export { inferBlock, makeContext } from './infer';
 export type { Context } from './infer';
-export { Interpreter } from './interpreter';
+export type { Interpreter } from './interpreter';
 export * from './run';
 export { Scalar, Date, Range, TimeQuantity, Column } from './interpreter/Value';
 
@@ -20,9 +19,10 @@ export {
   deserializeType,
   serializeType,
 } from './type';
-export { Time } from './date';
-export { ExternalData } from './data';
+export type { Time } from './date';
+export type { ExternalData } from './data';
 export * from './computer';
+export * from './editorSupport';
 
 export interface Result {
   type: Type;
@@ -40,17 +40,3 @@ export interface AutocompleteName {
   type: SerializedType;
   name: string;
 }
-
-let cachedBuiltins: AutocompleteName[] | null = null;
-/* Always returns the same array. It's a function, so as to avoid an import cycle */
-export const getBuiltinsForAutocomplete = (): AutocompleteName[] => {
-  if (!cachedBuiltins) {
-    cachedBuiltins = Object.keys(builtins).map((name) => ({
-      kind: 'function',
-      type: serializeType(t.functionPlaceholder()),
-      name,
-    }));
-  }
-
-  return cachedBuiltins;
-};
