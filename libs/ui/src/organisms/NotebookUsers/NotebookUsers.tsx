@@ -24,7 +24,7 @@ export const NotebookUsers = ({
     <div css={{ display: 'flex', alignItems: 'center' }}>
       {users.map((user) => (
         <NotebookAvatar
-          key={user.user.name}
+          key={user.user.id}
           name={user.user.name}
           permission={user.permission || 'VIEWER'}
           visible={visible}
