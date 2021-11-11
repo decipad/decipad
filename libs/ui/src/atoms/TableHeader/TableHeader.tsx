@@ -19,14 +19,14 @@ const columnStyles = css({
 
 const hasRightSlotStyles = css({
   '& > div > div:last-of-type': {
-    opacity: 0,
+    visibility: 'hidden',
   },
 
   // Display the right-side slot when hovering the cell, focusing the cell or
   // when the menu itself is opened.
   '&:hover > div > div:last-of-type, &:focus-within > div > div:last-of-type, &[data-highlight="true"] > div > div:last-of-type':
     {
-      opacity: 1,
+      visibility: 'visible',
     },
 });
 
