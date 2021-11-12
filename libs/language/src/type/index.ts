@@ -12,12 +12,11 @@ import {
   stringifyUnits,
   multiplyExponent,
   setUnit,
-  setCellUnit,
 } from './units';
 
 import * as t from './build';
 
-export { setUnit, setCellUnit };
+export { setUnit };
 export * from './serialization';
 export { InferError, inverseExponent, t as build };
 

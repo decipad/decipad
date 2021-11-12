@@ -186,8 +186,3 @@ export const setUnit = (t: Type, newUnit: AST.Units | null) =>
       t.unit = newUnit;
     }
   });
-
-export const setCellUnit = (t: Type, newUnit: AST.Units | null) =>
-  produce(t, (t) => {
-    t.cellType = setUnit(getDefined(t.cellType, 'expected cell type'), newUnit);
-  });
