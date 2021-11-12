@@ -11,10 +11,11 @@ import { inferStatement, makeContext as makeInferContext } from './infer';
 import { stringifyDate } from './date';
 import { Type } from './type';
 
+type Colorizer = (s: string) => string;
 export const stringifyResult = (
   result: Interpreter.OneResult,
   type: Type,
-  color = chalk.blue
+  color: Colorizer = chalk.blue
 ): string => {
   if (type.rangeOf != null) {
     const [start, end] = result as Interpreter.OneResult[];
