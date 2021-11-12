@@ -56,12 +56,6 @@ export async function inferAs(
       return t.number([resultUnit]);
     }
 
-    // columns
-    if (types.length === 1) {
-      const type = getDefined(types[0]);
-      return type.mapType((expType) => setUnit(expType, unit));
-    }
-
-    return t.impossible(InferError.cannotConvertToUnit(unit));
+    return expressionType.mapType((expType) => setUnit(expType, unit));
   });
 }
