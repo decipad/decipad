@@ -20,11 +20,12 @@ Since Deci understands unit multiplers (`deca` `mili`, `centi`, `h`, `k`), you c
 
 ```deci live
 3431 kJoules as calories
-==> 0.8200286806883366 kcalories
+==> 820.0286806883365 calories
 ```
 
 ```deci live
 30 cm as m
+==> 0.3 m
 ```
 
 Here is a list of all the units Deci knows:

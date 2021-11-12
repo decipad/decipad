@@ -31,7 +31,7 @@ When doing any basic arithmetic operation with two numbers, you can omit the uni
 
 ```deci live
 5 apples - 2
-==> This should fail the build. Does it? And is the color correct?
+==> 3 apples
 ```
 
 Deci tries its best to match plural and singular units:

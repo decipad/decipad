@@ -45,7 +45,8 @@ const snapshotTestingPlugin =
       const { type, lang, meta, value } = node;
       if (type === 'code' && lang === 'deci' && meta === 'live') {
         /** @type string */
-        const [code, snapshot = ''] = value.split(snapshotSeparator);
+        const [code, snapshot = '(no snapshot)'] =
+          value.split(snapshotSeparator);
 
         const actualValue = await runCode(code);
 
@@ -54,19 +55,15 @@ const snapshotTestingPlugin =
           console.error('--\ndifferent result in ' + fileName);
 
           diffLines(snapshot, actualValue).forEach((part) => {
-            const color = part.added
-              ? chalk.green
+            const colorizeLine = part.added
+              ? (s) => chalk.green(`+ ${s}`)
               : part.removed
-              ? chalk.red
-              : (x) => x;
+              ? (s) => chalk.red(`- ${s}`)
+              : (s) => `  ${s}`;
 
-            const lines = part.value.split('\n').map((line) => {
-              const sign = part.added ? '+ ' : part.removed ? '- ' : '  ';
+            const lines = part.value.split('\n').map(colorizeLine).join('\n');
 
-              return color(sign + line);
-            });
-
-            console.error(lines.join('\n'));
+            console.error(lines);
           });
         }
 
