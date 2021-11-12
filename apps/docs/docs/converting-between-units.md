@@ -14,14 +14,8 @@ Deci understands some basic units. To convert between them you can use the `as` 
 2 atm as Pa
 ```
 
-Since Deci understands multipliers (`centi`, `mili`, `deca`, etc.), you can use them too:
-
 ```deci live
 3431 kJoules as calories
-```
-
-```deci live
-300 cm as meters
 ```
 
 Here is a list of all the units Deci knows:
