@@ -13,20 +13,20 @@ import { Type } from './type';
 
 export const stringifyResult = (
   result: Interpreter.OneResult,
-  type: Type
+  type: Type,
+  color = chalk.blue
 ): string => {
   if (type.rangeOf != null) {
     const [start, end] = result as Interpreter.OneResult[];
     return `range [ ${stringifyResult(
       start,
-      type.rangeOf
-    )} through ${stringifyResult(end, type.rangeOf)} ]`;
+      type.rangeOf,
+      color
+    )} through ${stringifyResult(end, type.rangeOf, color)} ]`;
   }
 
   if (type.date != null) {
-    return `${type.date} ${chalk.blue(
-      stringifyDate(result as number, type.date)
-    )}`;
+    return `${type.date} ${color(stringifyDate(result as number, type.date))}`;
   }
 
   if (
@@ -35,7 +35,7 @@ export const stringifyResult = (
     Array.isArray(result)
   ) {
     return `[ ${result
-      .map((item) => stringifyResult(item, getDefined(type.cellType)))
+      .map((item) => stringifyResult(item, getDefined(type.cellType), color))
       .join(', ')} ]`;
   }
 
@@ -51,7 +51,8 @@ export const stringifyResult = (
         ([col, [type, name]]) =>
           `  ${name} = ${stringifyResult(
             col,
-            buildType.column(type, tableLength)
+            buildType.column(type, tableLength),
+            color
           )}`
       )
       .join(',\n');
@@ -64,12 +65,19 @@ export const stringifyResult = (
     Array.isArray(result)
   ) {
     const cols = zip(result, zip(type.rowCellTypes, type.rowCellNames))
-      .map(([col, [type, name]]) => `  ${name} = ${stringifyResult(col, type)}`)
+      .map(
+        ([col, [type, name]]) =>
+          `  ${name} = ${stringifyResult(col, type, color)}`
+      )
       .join(',\n');
     return `{\n${cols}\n}`;
   }
 
-  return [chalk.blue(util.inspect(result)), type?.toString()].join(' ');
+  if (type.type != null && !type.unit) {
+    return color(util.inspect(result));
+  }
+
+  return [color(util.inspect(result)), type?.toString()].join(' ');
 };
 
 const wrappedParse = (source: string): AST.Statement | null => {

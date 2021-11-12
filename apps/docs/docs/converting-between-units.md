@@ -8,65 +8,68 @@ Deci understands some basic units. To convert between them you can use the `as` 
 
 ```deci live
 3 km as miles
+==> 1.8645121193287757 miles
 ```
 
 ```deci live
 2 atm as Pa
+==> 202650.0547661773 Pa
 ```
 
 ```deci live
 3431 kJoules as calories
+==> 0.8200286806883366 kcalories
 ```
 
 Here is a list of all the units Deci knows:
 
 ## Length units
 
-- **meter**, m, metre
-- inch
-- mile
-- angstrom
+*   **meter**, m, metre
+*   inch
+*   mile
+*   angstrom
 
 ## Volume units
 
-- **cubicmeter**
-- liter
+*   **cubicmeter**
+*   liter
 
 ## Pressure units
 
-- **atmosphere**, atm
-- Pascal, Pa
-- Bar, Ba
-- mmHg
+*   **atmosphere**, atm
+*   Pascal, Pa
+*   Bar, Ba
+*   mmHg
 
 ## Energy units
 
-- **joule**
-- calorie
+*   **joule**
+*   calorie
 
 ## Mass units
 
-- **gram**, gr, g
-- pound
-- ouce
-- ton
+*   **gram**, gr, g
+*   pound
+*   ouce
+*   ton
 
 ## Temperature units
 
-- **kelvin**
-- celsius
-- fahrenheit
+*   **kelvin**
+*   celsius
+*   fahrenheit
 
 ## Time units
 
-- **second**
-- milisecond
-- minute
-- hour
-- day
-- week
+*   **second**
+*   milisecond
+*   minute
+*   hour
+*   day
+*   week
 
 ## Information units
 
-- **bit**
-- byte
+*   **bit**
+*   byte
