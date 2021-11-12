@@ -97,6 +97,10 @@ export function table(items: Record<string, AST.Expression>): AST.Table {
   return n('table', ...args);
 }
 
+export function column(items: AST.Expression[]): AST.Column {
+  return n('column', n('column-items', ...items));
+}
+
 export function tableDef(
   name: string,
   columns: Record<string, AST.Expression>

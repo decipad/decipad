@@ -1,7 +1,7 @@
 import { getDefined } from '@decipad/utils';
 import produce from 'immer';
 import { AST } from '../parser';
-import { Type, build as t, InferError } from '../type';
+import { Type, build as t, InferError, setCellUnit } from '../type';
 import { Context } from './context';
 import { inferExpression } from '.';
 import { getUnitByName, areUnitsConvertible } from '../units';
@@ -23,6 +23,7 @@ export async function inferAs(
     if (!targetUnit || targetUnit.baseQuantity !== 'time') {
       return t.impossible(InferError.cannotConvertToUnit(unit));
     }
+    return t.number(unit);
   }
 
   if (expressionType.type === 'number') {
@@ -52,5 +53,10 @@ export async function inferAs(
     return t.number([resultUnit]);
   }
 
-  return t.impossible(`Don't know how to convert`);
+  // columns
+  if (expressionType.columnSize != null) {
+    return expressionType.mapType((expType) => setCellUnit(expType, unit));
+  }
+
+  return t.impossible(InferError.cannotConvertToUnit(unit));
 }
