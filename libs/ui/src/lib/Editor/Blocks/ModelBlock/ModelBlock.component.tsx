@@ -35,7 +35,7 @@ export const ModelBlockElement: PlatePluginComponent = ({
   const { blockResults } = useResults();
   const block = blockResults[blockId];
 
-  const rows = Children.count(children);
+  const rows = Children.count(children) + 1;
 
   return (
     <div>
