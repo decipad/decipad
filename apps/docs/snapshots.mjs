@@ -45,11 +45,11 @@ const snapshotTestingPlugin =
       const { type, lang, meta, value } = node;
       if (type === 'code' && lang === 'deci' && meta === 'live') {
         /** @type string */
-        let [code, snapshot] = value.split(snapshotSeparator);
+        const [code, snapshot = ''] = value.split(snapshotSeparator);
 
         const actualValue = await runCode(code);
 
-        if (snapshot != null && snapshot !== actualValue) {
+        if (snapshot !== actualValue) {
           failures++;
           console.error('--\ndifferent result in ' + fileName);
 
