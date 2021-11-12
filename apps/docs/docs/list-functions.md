@@ -6,6 +6,7 @@ sidebar_position: 15
 
 When you have a list, you can apply some functions that are specific to working with lists. Here are some:
 
+
 ## List length
 
 You can know the number of elements a list has by using the `len` operator:
