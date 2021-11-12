@@ -16,9 +16,15 @@ Deci understands some basic units. To convert between them you can use the `as` 
 ==> 202650.0547661773 Pa
 ```
 
+Since Deci understands unit multiplers (`deca` `mili`, `centi`, `h`, `k`), you can use them as unit prefixes:
+
 ```deci live
 3431 kJoules as calories
 ==> 0.8200286806883366 kcalories
+```
+
+```deci live
+30 cm as m
 ```
 
 Here is a list of all the units Deci knows:
