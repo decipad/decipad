@@ -22,7 +22,6 @@ type BaseQuantity =
   | 'substance'
   | 'electric current'
   | 'power'
-  | 'luminous intensity'
   | 'information';
 
 export type UnitOfMeasure = {
@@ -68,4 +67,22 @@ export function getUnitByName(unit: string): UnitOfMeasure | null {
 
 export function knowsUnit(unit: string): boolean {
   return unitsByName.has(normalizeUnitName(unit));
+}
+
+export function areUnitsCompatible(
+  unitAName: string,
+  unitBName: string
+): boolean {
+  const unitA = getUnitByName(unitAName);
+  const unitB = getUnitByName(unitBName);
+
+  if (!unitA && !unitB) {
+    return normalizeUnitName(unitAName) === normalizeUnitName(unitBName);
+  }
+
+  if (!unitA || !unitB) {
+    return false;
+  }
+
+  return unitA.baseQuantity === unitB.baseQuantity;
 }

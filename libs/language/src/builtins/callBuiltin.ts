@@ -4,8 +4,9 @@ import { automapValues } from '../dimtools';
 import { Value, AnyValue, fromJS } from '../interpreter/Value';
 import { getDefined } from '../utils';
 import type { Type } from '../type';
+import { autoconvertResult, autoconvertArguments } from '../units';
 
-export function callBuiltin(
+function callBuiltinAfterAutoconvert(
   funcName: string,
   args: Value[],
   argTypes: Type[]
@@ -16,7 +17,7 @@ export function callBuiltin(
   );
 
   if (builtin.aliasFor) {
-    return callBuiltin(builtin.aliasFor, args, argTypes);
+    return callBuiltinAfterAutoconvert(builtin.aliasFor, args, argTypes);
   }
 
   if (builtin.fnValuesNoAutomap) {
@@ -38,5 +39,18 @@ export function callBuiltin(
       }
     },
     builtin.argCardinalities
+  );
+}
+
+export function callBuiltin(
+  funcName: string,
+  argsBeforeConvert: Value[],
+  argTypes: Type[],
+  returnType: Type
+): Value {
+  const args = autoconvertArguments(argsBeforeConvert, argTypes);
+  return autoconvertResult(
+    callBuiltinAfterAutoconvert(funcName, args, argTypes),
+    returnType
   );
 }

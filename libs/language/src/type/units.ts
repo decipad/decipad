@@ -2,7 +2,7 @@ import { produce } from 'immer';
 import { addIrregularRule, singular, plural } from 'pluralize';
 import { AST, Type } from '..';
 import { getDefined, units } from '../utils';
-import { knowsUnit } from '../units';
+import { knowsUnit, areUnitsCompatible } from '../units';
 
 addIrregularRule('USD', 'USD');
 addIrregularRule('EUR', 'EUR');
@@ -25,7 +25,7 @@ const pluralizeUnit = (baseUnit: AST.Unit): AST.Unit => {
 };
 
 const matchUnits = (u1: AST.Unit, u2: AST.Unit) =>
-  singular(u1.unit) === singular(u2.unit) && u1.exp === u2.exp;
+  areUnitsCompatible(u1.unit, u2.unit) && u1.exp === u2.exp;
 
 export const matchUnitArrays = (
   units1: AST.Units | null,
