@@ -13,7 +13,7 @@ export async function inferAs(
   unit: AST.Units
 ): Promise<Type> {
   const expressionType = await inferExpression(ctx, expr);
-  return automapTypes([expressionType], (types: Type[]): Type => {
+  return automapTypes([expressionType], ([expressionType]: Type[]): Type => {
     if (unit.args.length !== 1) {
       return t.impossible(InferError.cannotConvertToUnit(unit));
     }
