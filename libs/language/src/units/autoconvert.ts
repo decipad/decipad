@@ -5,6 +5,7 @@ import {
   convertFromBaseUnitIfKnown,
   convertToBaseUnitIfKnown,
 } from './convert';
+import { zip } from '../utils';
 
 export function autoconvertResult(value: Value, type: Type): Value {
   if (type.type === 'number') {
@@ -34,9 +35,7 @@ function autoconvertArgument(value: Value, type: Type): Value {
 }
 
 export function autoconvertArguments(values: Value[], types: Type[]): Value[] {
-  if (values.length !== types.length) {
-    throw new TypeError('values and types should have the same length');
-  }
-
-  return values.map((value, index) => autoconvertArgument(value, types[index]));
+  return zip(values, types).map(([value, type]) =>
+    autoconvertArgument(value, type)
+  );
 }
