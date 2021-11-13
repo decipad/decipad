@@ -7,5 +7,6 @@ sidebar_position: 200
 Here you can freely try the Deci language:
 
 ```deci live
-12 °C + 100 kelvin + 2 fahrenheit
+speed = 4 miles/hours
+distance = speed * 2 hours
 ```

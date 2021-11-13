@@ -11,6 +11,7 @@ import {
 import { parseUTCDate } from './date';
 import { Column, Scalar } from './interpreter/Value';
 import { block, n, units } from './utils';
+import { AST } from '.';
 
 describe('basic code', () => {
   it('runs basic operations', async () => {
@@ -391,13 +392,13 @@ describe('Units', () => {
             exp: 1,
             known: true,
             multiplier: 1,
-            unit: 'meter',
+            unit: 'meters',
           },
           {
             exp: -1,
             known: true,
             multiplier: 1,
-            unit: 'second',
+            unit: 'seconds',
           }
         ),
       },
@@ -414,7 +415,7 @@ describe('Units', () => {
     ).toMatchObject({
       value: 6,
       type: {
-        unit: units({ exp: 1, known: true, multiplier: 1, unit: 'meter' }),
+        unit: units({ exp: 1, known: true, multiplier: 1, unit: 'meters' }),
       },
     });
 
@@ -429,7 +430,7 @@ describe('Units', () => {
     ).toMatchObject({
       value: 2,
       type: {
-        unit: units({ exp: -1, known: true, multiplier: 1, unit: 'second' }),
+        unit: units({ exp: -1, known: true, multiplier: 1, unit: 'seconds' }),
       },
     });
   });
@@ -580,6 +581,205 @@ describe('Injected external data', () => {
     ).toMatchObject({
       value: ['Hello', 'World'],
       type: t.column(t.string(), 2),
+    });
+  });
+});
+
+describe('number units work together', () => {
+  it('handles no units', async () => {
+    expect(
+      await runCode(`
+        1 + 2
+      `)
+    ).toMatchObject({
+      value: 3,
+      type: t.number(),
+    });
+  });
+
+  it('handles unknown units', async () => {
+    expect(
+      await runCode(`
+        1 banana + 2 bananas
+      `)
+    ).toMatchObject({
+      value: 3,
+      type: t.number({
+        type: 'units',
+        args: [
+          {
+            unit: 'bananas',
+            exp: 1,
+            multiplier: 1,
+            known: false,
+          },
+        ],
+      }),
+    });
+  });
+
+  it('handles known units', async () => {
+    expect(
+      await runCode(`
+        1 meter + 2 meters
+      `)
+    ).toMatchObject({
+      value: 3,
+      type: t.number({
+        type: 'units',
+        args: [
+          {
+            unit: 'meters',
+            exp: 1,
+            multiplier: 1,
+            known: true,
+          },
+        ],
+      }),
+    });
+  });
+
+  it('handles known units with multipliers', async () => {
+    expect(
+      await runCode(`
+        10 centimeters + 2 meters
+      `)
+    ).toMatchObject({
+      value: 2.1,
+      type: t.number({
+        type: 'units',
+        args: [
+          {
+            unit: 'meters',
+            exp: 1,
+            multiplier: 1,
+            known: true,
+          },
+        ],
+      }),
+    });
+  });
+
+  it('handles exponentiated known units with multipliers', async () => {
+    expect(
+      await runCode(`
+        1 centimeters^2 + 2 meters^2
+      `)
+    ).toMatchObject({
+      value: 2.0001,
+      type: t.number({
+        type: 'units',
+        args: [
+          {
+            unit: 'meters',
+            exp: 2,
+            multiplier: 1,
+            known: true,
+          },
+        ],
+      }),
+    });
+  });
+
+  it('multiplies units', async () => {
+    expect(
+      await runCode(`
+        10 kilometers * 3 hours
+      `)
+    ).toMatchObject({
+      value: 30000,
+      type: t.number({
+        type: 'units',
+        args: [
+          {
+            unit: 'hours',
+            exp: 1,
+            multiplier: 1,
+            known: true,
+          },
+          {
+            unit: 'meters',
+            exp: 1,
+            multiplier: 1000,
+            known: true,
+          },
+        ],
+      }),
+    });
+  });
+
+  it('can use divided units', async () => {
+    expect(
+      await runCode(`
+        3 kilometers/minute
+      `)
+    ).toMatchObject({
+      value: 3000,
+      type: t.number({
+        type: 'units',
+        args: [
+          {
+            unit: 'meters',
+            exp: 1,
+            multiplier: 1000,
+            known: true,
+          },
+          {
+            unit: 'minute',
+            exp: -1,
+            multiplier: 1,
+            known: true,
+          },
+        ],
+      }),
+    });
+  });
+
+  it('divides two simple units', async () => {
+    expect(
+      await runCode(`
+        3 kilometers / 1 minute
+      `)
+    ).toMatchObject({
+      value: 3000,
+      type: t.number({
+        type: 'units',
+        args: [
+          {
+            unit: 'meters',
+            exp: 1,
+            multiplier: 1000,
+            known: true,
+          },
+          {
+            unit: 'minutes',
+            exp: -1,
+            multiplier: 1,
+            known: true,
+          },
+        ],
+      }),
+    });
+  });
+
+  it('cancels out units', async () => {
+    expect(
+      await runCode(`
+        4 miles/hour * 2 hours
+      `)
+    ).toMatchObject({
+      value: 7.999999999999999,
+      type: t.number({
+        type: 'units',
+        args: [
+          {
+            unit: 'miles',
+            exp: 1,
+            multiplier: 1,
+            known: true,
+          },
+        ],
+      }),
     });
   });
 });
