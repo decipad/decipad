@@ -508,7 +508,9 @@ let ParserRules = [
   {
     name: 'unitName',
     symbols: [
-      tokenizer.has('identifier') ? { type: 'identifier' } : identifier,
+      tokenizer.has('unitNameToken')
+        ? { type: 'unitNameToken' }
+        : unitNameToken,
     ],
     postprocess: ([ident]) => addLoc(parseUnit(ident.value), ident),
   },
