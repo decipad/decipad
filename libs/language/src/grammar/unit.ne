@@ -131,7 +131,7 @@ unitBit -> unit "/" unitBit                             {%
 
 unit -> unitName                                        {% id %}
 
-unitName -> %unitNameToken                              {%
+unitName -> %identifier                                {%
                                                         ([ident]) =>
                                                           addLoc(parseUnit(ident.value), ident)
                                                         %}
