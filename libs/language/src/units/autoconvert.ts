@@ -19,6 +19,7 @@ export function autoconvertResult(value: Value, type: Type): Value {
   }
   return value;
 }
+
 function autoconvertArgument(value: Value, type: Type): Value {
   if (type.type === 'number') {
     const units = (type.unit && type.unit.args) || [];

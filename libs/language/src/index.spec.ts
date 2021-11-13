@@ -11,7 +11,6 @@ import {
 import { parseUTCDate } from './date';
 import { Column, Scalar } from './interpreter/Value';
 import { block, n, units } from './utils';
-import { AST } from '.';
 
 describe('basic code', () => {
   it('runs basic operations', async () => {

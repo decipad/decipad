@@ -7,6 +7,5 @@ sidebar_position: 200
 Here you can freely try the Deci language:
 
 ```deci live
-speed = 4 miles/hours
-distance = speed * 2 hours
+1 °F + 2°C
 ```

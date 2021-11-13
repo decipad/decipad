@@ -46,15 +46,22 @@ const allUnits: UnitOfMeasure[] = [
   ...PowerUnits.units,
 ];
 
+const allSymbols = new Map<string, UnitOfMeasure>();
+
 const unitsByName = allUnits.reduce((byName, unit) => {
   byName.set(unit.name, unit);
   if (unit.abbreviations) {
     for (const abbreviation of unit.abbreviations) {
-      byName.set(abbreviation, unit);
+      allSymbols.set(abbreviation, unit);
+      byName.set(abbreviation.toLowerCase(), unit);
     }
   }
   return byName;
 }, new Map());
+
+export function isKnownSymbol(symbol: string): boolean {
+  return allSymbols.has(symbol.toLowerCase());
+}
 
 export function getUnitByName(unit: string): UnitOfMeasure | null {
   const n = normalizeUnitName(unit);

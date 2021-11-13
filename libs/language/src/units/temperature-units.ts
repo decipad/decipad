@@ -13,14 +13,14 @@ export const units: UnitOfMeasure[] = [
   },
   {
     name: 'celsius',
-    abbreviations: ['°C'],
+    abbreviations: ['°c'],
     baseQuantity: 'temperature',
     toBaseQuantity: (celsius) => celsius + 273.15,
     fromBaseQuantity: (kelvin) => kelvin - 273.15,
   },
   {
     name: 'fahrenheit',
-    abbreviations: ['°F'],
+    abbreviations: ['°f'],
     baseQuantity: 'temperature',
     toBaseQuantity: (fahrenheit) => (fahrenheit - 32) * (5 / 9) + 273.15,
     fromBaseQuantity: (kelvin) => ((kelvin - 273.15) * 9) / 5 + 32,
