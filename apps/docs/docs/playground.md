@@ -7,5 +7,5 @@ sidebar_position: 200
 Here you can freely try the Deci language:
 
 ```deci live
-2 kmeters + 1meters
+12 °C + 100 kelvin + 2 fahrenheit
 ```

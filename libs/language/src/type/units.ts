@@ -2,7 +2,7 @@ import { produce } from 'immer';
 import { addIrregularRule, singular, plural } from 'pluralize';
 import { AST, Type } from '..';
 import { getDefined, units } from '../utils';
-import { knowsUnit, areUnitsCompatible } from '../units';
+import { knowsUnit, areUnitsCompatible, sameUnit } from '../units';
 
 addIrregularRule('USD', 'USD');
 addIrregularRule('EUR', 'EUR');
@@ -135,8 +135,8 @@ export const combineUnits = (
       outputUnits.push(theirUnit);
     } else {
       // m^2 * m => m^3
-      const existingUnitIndex = myUnits.findIndex(
-        (u) => u.unit === theirUnit.unit
+      const existingUnitIndex = myUnits.findIndex((u) =>
+        sameUnit(u.unit, theirUnit.unit)
       );
       outputUnits[existingUnitIndex] = produce(
         outputUnits[existingUnitIndex],

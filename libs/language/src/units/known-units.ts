@@ -1,4 +1,4 @@
-import { singular } from './pluralize';
+import { normalizeUnitName } from './utils';
 import * as LengthUnits from './length-units';
 import * as VolumeUnits from './volume-units';
 import * as PressureUnits from './pressure-units';
@@ -55,10 +55,6 @@ const unitsByName = allUnits.reduce((byName, unit) => {
   }
   return byName;
 }, new Map());
-
-function normalizeUnitName(unit: string): string {
-  return singular(unit.toLocaleLowerCase());
-}
 
 export function getUnitByName(unit: string): UnitOfMeasure | null {
   const n = normalizeUnitName(unit);
