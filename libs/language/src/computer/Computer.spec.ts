@@ -36,7 +36,14 @@ const computeOnTestComputer = async (req: ComputeRequest) => {
 it('computes a thing', async () => {
   const res = await computeOnTestComputer({ program: unparsedProgram });
 
-  expect(res).toMatchSnapshot();
+  expect(res).toMatchInlineSnapshot(`
+Array [
+  "block-AB/0 -> {\\"s\\":1,\\"n\\":0,\\"d\\":1}",
+  "block-AB/1 -> {\\"s\\":1,\\"n\\":1,\\"d\\":1}",
+  "block-C/0 -> {\\"s\\":1,\\"n\\":11,\\"d\\":1}",
+  "block-D/0 -> {\\"s\\":1,\\"n\\":111,\\"d\\":1}",
+]
+`);
 });
 
 it('retrieves syntax errors', async () => {
@@ -55,15 +62,15 @@ it('retrieves syntax errors', async () => {
 
 it('infers+evaluates a deep program', async () => {
   expect(await testCompute(deeperProgram)).toMatchInlineSnapshot(`
-Array [
-  "block-0/0 -> {\\"s\\":1,\\"n\\":1,\\"d\\":1}",
-  "block-0/1 -> {\\"s\\":1,\\"n\\":123,\\"d\\":1}",
-  "block-1/0 -> {\\"s\\":1,\\"n\\":2,\\"d\\":1}",
-  "block-1/1 -> {\\"s\\":1,\\"n\\":2,\\"d\\":1}",
-  "block-1/2 -> {\\"s\\":1,\\"n\\":3,\\"d\\":1}",
-  "block-2/0 -> {\\"s\\":1,\\"n\\":2,\\"d\\":1}",
-  "block-2/1 -> {\\"s\\":1,\\"n\\":2,\\"d\\":1}",
-]
+    Array [
+      "block-0/0 -> {\\"s\\":1,\\"n\\":1,\\"d\\":1}",
+      "block-0/1 -> {\\"s\\":1,\\"n\\":123,\\"d\\":1}",
+      "block-1/0 -> {\\"s\\":1,\\"n\\":2,\\"d\\":1}",
+      "block-1/1 -> {\\"s\\":1,\\"n\\":2,\\"d\\":1}",
+      "block-1/2 -> {\\"s\\":1,\\"n\\":3,\\"d\\":1}",
+      "block-2/0 -> {\\"s\\":1,\\"n\\":2,\\"d\\":1}",
+      "block-2/1 -> {\\"s\\":1,\\"n\\":2,\\"d\\":1}",
+    ]
 `);
 });
 
@@ -92,8 +99,8 @@ describe('caching', () => {
       Array [
         "block-AB/0 -> {\\"s\\":1,\\"n\\":0,\\"d\\":1}",
         "block-AB/1 -> {\\"s\\":1,\\"n\\":1,\\"d\\":1}",
-        "block-C/0 -> {\\"s\\":1,\\"n\\":111,\\"d\\":10}",
-        "block-D/0 -> {\\"s\\":1,\\"n\\":1111,\\"d\\":10}",
+        "block-C/0 -> {\\"s\\":1,\\"n\\":6248744482976563,\\"d\\":562949953421312}",
+        "block-D/0 -> {\\"s\\":1,\\"n\\":3908983739069235,\\"d\\":35184372088832}",
       ]
     `);
 

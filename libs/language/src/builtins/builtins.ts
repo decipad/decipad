@@ -76,7 +76,12 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
   },
   sqrt: {
     argCount: 1,
-    fn: (n: Fraction) => n.pow(0.5),
+    fn: (n: Fraction) => {
+      if (!(n instanceof Fraction)) {
+        throw new TypeError('n should be a fraction');
+      }
+      return n.pow(0.5);
+    },
     functor: ([n]) => Type.combine(n.isScalar('number'), n.divideUnit(2)),
   },
   ln: {
@@ -120,7 +125,12 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
   },
   '*': {
     argCount: 2,
-    fn: (a, b) => a.mul(b),
+    fn: (a, b) => {
+      if (!(a instanceof Fraction)) {
+        throw new Error('a needs to be a fraction');
+      }
+      return a.mul(b);
+    },
     functor: ([a, b]) =>
       Type.combine(
         a.isScalar('number'),
@@ -130,7 +140,12 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
   },
   '/': {
     argCount: 2,
-    fn: (a, b) => a.div(b),
+    fn: (a, b) => {
+      if (!(a instanceof Fraction)) {
+        throw new Error('a needs to be a fraction');
+      }
+      return a.div(b);
+    },
     functor: ([a, b]) =>
       Type.combine(
         a.isScalar('number'),

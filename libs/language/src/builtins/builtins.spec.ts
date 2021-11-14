@@ -1,3 +1,4 @@
+import Fraction from 'fraction.js';
 import {
   Column,
   fromJS,
@@ -309,7 +310,11 @@ it('rounds a number', () => {
 });
 
 it('calculates sqrt', () => {
-  expect(builtins.sqrt.fn?.(4)).toBe(2);
+  expect(builtins.sqrt.fn?.(new Fraction(4))).toMatchObject({
+    d: 1,
+    n: 2,
+    s: 1,
+  });
 });
 
 it("calculates a number's ln", () => {

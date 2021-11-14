@@ -1,9 +1,25 @@
+import Fraction from 'fraction.js';
 import { builtins } from './builtins';
 import { automapValues } from '../dimtools';
 
 import { Value, AnyValue, fromJS } from '../interpreter/Value';
 import { getDefined } from '../utils';
 import type { Type } from '../type';
+import { OneResult } from '../interpreter/interpreter-types';
+
+function requireNonNull<T>(thing: T): T {
+  if (thing == null) {
+    throw new TypeError('null value detected');
+  }
+  return thing;
+}
+
+function coherceNumberIfNumber(thing: OneResult): OneResult {
+  if (typeof thing === 'number') {
+    return new Fraction(thing);
+  }
+  return thing;
+}
 
 export function callBuiltin(
   funcName: string,
@@ -27,8 +43,11 @@ export function callBuiltin(
     argTypes,
     args,
     (argsLowerDims) => {
-      const argData = argsLowerDims.map((a) => a.getData());
       if (builtin.fn != null) {
+        const argData = argsLowerDims
+          .map((a) => a.getData())
+          .map(requireNonNull)
+          .map(coherceNumberIfNumber);
         return fromJS(builtin.fn(...argData));
       } else if (builtin.fnValues != null) {
         return builtin.fnValues(...(argsLowerDims as AnyValue[]));
