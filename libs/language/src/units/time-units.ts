@@ -42,4 +42,16 @@ export const units: UnitOfMeasure[] = [
     toBaseQuantity: (weeks) => weeks * 604800,
     fromBaseQuantity: (seconds) => seconds / 604800,
   },
+  {
+    name: 'month',
+    baseQuantity: 'time',
+    toBaseQuantity: (months) => months * (86400 * 30),
+    fromBaseQuantity: (seconds) => seconds / (86400 * 30),
+  },
+  {
+    name: 'year',
+    baseQuantity: 'time',
+    toBaseQuantity: (months) => months * (86400 * 365),
+    fromBaseQuantity: (seconds) => seconds / (86400 * 365),
+  },
 ];
