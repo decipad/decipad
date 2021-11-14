@@ -259,6 +259,9 @@ export class Column implements Value {
 
 export const fromJS = (thing: Interpreter.OneResult): AnyValue => {
   // TODO this doesn't distinguish Range/Date from Column, and it can't possibly do it!
+  if (thing == null) {
+    throw new TypeError('result cannot be null');
+  }
   if (!Array.isArray(thing)) {
     return Scalar.fromValue(thing);
   } else {

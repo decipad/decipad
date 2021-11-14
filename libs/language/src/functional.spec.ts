@@ -581,12 +581,16 @@ ${'' /* Get capital needed */}
       )
     ).toMatchObject({
       variables: {
-        MonthlyRevenueGrowthRate: 0.05,
+        MonthlyRevenueGrowthRate: {
+          d: 72057594037927940,
+          n: 3602879701896397,
+          s: 1,
+        },
         TimeToProfitability: expect.toRoundEqual(81),
         CumulativeMonthlyRevenue: expect.toRoundEqual(-43395),
         CumulativeMonthlyExpenses: expect.toRoundEqual(10527976),
         CapitalNeeded: expect.toRoundEqual(-10571371),
-        IPOTargetMonthlyRevenue: 10_000_000,
+        IPOTargetMonthlyRevenue: { d: 1, n: 10000000, s: 1 },
         TimeToIPO: expect.toRoundEqual(170),
       },
       types: {

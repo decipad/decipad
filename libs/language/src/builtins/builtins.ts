@@ -160,7 +160,13 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
   },
   '**': {
     argCount: 2,
-    fn: (a: Fraction, b: Fraction) => a.pow(b),
+    fn: (a: Fraction, b: Fraction) => {
+      const result = a.pow(b);
+      if (result == null) {
+        return new Fraction(a.valueOf() ** b.valueOf());
+      }
+      return result;
+    },
     functor: exponentiationFunctor,
   },
   '^': {
