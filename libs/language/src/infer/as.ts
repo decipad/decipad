@@ -23,7 +23,6 @@ export async function inferAs(
 
     if (expressionType.timeUnits) {
       const targetUnitOfMeasure = getUnitByName(targetUnitName);
-      console.log('HERE', targetUnitName);
       if (!targetUnitOfMeasure || targetUnitOfMeasure.baseQuantity !== 'time') {
         return t.impossible(InferError.cannotConvertToUnit(unit));
       }
