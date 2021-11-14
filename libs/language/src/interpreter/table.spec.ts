@@ -34,9 +34,31 @@ describe('evaluateTableColumn', () => {
   };
 
   it('can emulate a quadratic function', async () => {
-    expect(
-      (await testEvaluate(c('*', l(2), c('previous', l(1))), 4)).getData()
-    ).toEqual([2, 4, 8, 16]);
+    expect((await testEvaluate(c('*', l(2), c('previous', l(1))), 4)).getData())
+      .toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "d": 1,
+          "n": 2,
+          "s": 1,
+        },
+        Object {
+          "d": 1,
+          "n": 4,
+          "s": 1,
+        },
+        Object {
+          "d": 1,
+          "n": 8,
+          "s": 1,
+        },
+        Object {
+          "d": 1,
+          "n": 16,
+          "s": 1,
+        },
+      ]
+    `);
   });
 
   it('can be used in a column with inherent size', async () => {
@@ -44,6 +66,29 @@ describe('evaluateTableColumn', () => {
       (
         await testEvaluate(c('*', n('ref', 'numbers'), c('previous', l(1))), 4)
       ).getData()
-    ).toEqual([1, 2, 6, 24]);
+    ).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "d": 1,
+          "n": 1,
+          "s": 1,
+        },
+        Object {
+          "d": 1,
+          "n": 2,
+          "s": 1,
+        },
+        Object {
+          "d": 1,
+          "n": 6,
+          "s": 1,
+        },
+        Object {
+          "d": 1,
+          "n": 24,
+          "s": 1,
+        },
+      ]
+    `);
   });
 });

@@ -225,21 +225,124 @@ describe('automapValues', () => {
       }
     );
 
-    expect(result.getData()).toEqual([
-      [
-        [4, 8],
-        [16, 32],
-        [64, 128],
-      ],
-    ]);
-    expect(calledOnValues.map((v) => v.getData())).toEqual([
-      [2, 2],
-      [4, 2],
-      [8, 2],
-      [16, 2],
-      [32, 2],
-      [64, 2],
-    ]);
+    expect(result.getData()).toMatchInlineSnapshot(`
+Array [
+  Array [
+    Array [
+      Object {
+        "d": 1,
+        "n": 4,
+        "s": 1,
+      },
+      Object {
+        "d": 1,
+        "n": 8,
+        "s": 1,
+      },
+    ],
+    Array [
+      Object {
+        "d": 1,
+        "n": 16,
+        "s": 1,
+      },
+      Object {
+        "d": 1,
+        "n": 32,
+        "s": 1,
+      },
+    ],
+    Array [
+      Object {
+        "d": 1,
+        "n": 64,
+        "s": 1,
+      },
+      Object {
+        "d": 1,
+        "n": 128,
+        "s": 1,
+      },
+    ],
+  ],
+]
+`);
+    expect(calledOnValues.map((v) => v.getData())).toMatchInlineSnapshot(`
+Array [
+  Array [
+    Object {
+      "d": 1,
+      "n": 2,
+      "s": 1,
+    },
+    Object {
+      "d": 1,
+      "n": 2,
+      "s": 1,
+    },
+  ],
+  Array [
+    Object {
+      "d": 1,
+      "n": 4,
+      "s": 1,
+    },
+    Object {
+      "d": 1,
+      "n": 2,
+      "s": 1,
+    },
+  ],
+  Array [
+    Object {
+      "d": 1,
+      "n": 8,
+      "s": 1,
+    },
+    Object {
+      "d": 1,
+      "n": 2,
+      "s": 1,
+    },
+  ],
+  Array [
+    Object {
+      "d": 1,
+      "n": 16,
+      "s": 1,
+    },
+    Object {
+      "d": 1,
+      "n": 2,
+      "s": 1,
+    },
+  ],
+  Array [
+    Object {
+      "d": 1,
+      "n": 32,
+      "s": 1,
+    },
+    Object {
+      "d": 1,
+      "n": 2,
+      "s": 1,
+    },
+  ],
+  Array [
+    Object {
+      "d": 1,
+      "n": 64,
+      "s": 1,
+    },
+    Object {
+      "d": 1,
+      "n": 2,
+      "s": 1,
+    },
+  ],
+]
+`);
   });
 
   describe('automapping', () => {
@@ -275,7 +378,7 @@ describe('automapValues', () => {
         [2]
       );
 
-      expect(result.getData()).toEqual(7);
+      expect(result.getData()).toEqual({ d: 1, n: 7, s: 1 });
     });
 
     /* eslint-disable-next-line jest/no-disabled-tests */

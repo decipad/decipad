@@ -27,8 +27,8 @@ export function callBuiltin(
     argTypes,
     args,
     (argsLowerDims) => {
+      const argData = argsLowerDims.map((a) => a.getData());
       if (builtin.fn != null) {
-        const argData = argsLowerDims.map((a) => a.getData());
         return fromJS(builtin.fn(...argData));
       } else if (builtin.fnValues != null) {
         return builtin.fnValues(...(argsLowerDims as AnyValue[]));

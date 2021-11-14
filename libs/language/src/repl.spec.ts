@@ -20,7 +20,9 @@ it('ignores empty lines', async () => {
 });
 
 it('can evaluate stuff', async () => {
-  expect(await testEval('1 + 1')).toEqual(`${chalk.blue('2')} <number>`);
+  expect(await testEval('1 + 1')).toEqual(
+    `${chalk.blue('{ s: 1, n: 2, d: 1 }')} <number>`
+  );
 });
 
 it('can display type errors', async () => {
