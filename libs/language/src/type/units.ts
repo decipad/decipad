@@ -1,5 +1,5 @@
 import { produce } from 'immer';
-import { addIrregularRule, singular, plural } from 'pluralize';
+import pluralize, { addIrregularRule, singular } from 'pluralize';
 import { AST, Type } from '..';
 import { getDefined, units } from '../utils';
 import { isKnownSymbol, areUnitsCompatible, sameUnit } from '../units';
@@ -9,12 +9,12 @@ addIrregularRule('EUR', 'EUR');
 
 const byExp = (u1: AST.Unit, u2: AST.Unit): number => u2.exp - u1.exp;
 
-const pluralizeUnit = (baseUnit: AST.Unit): AST.Unit => {
+const pluralizeUnit = (baseUnit: AST.Unit, value?: number): AST.Unit => {
   const { unit } = baseUnit;
   if (isKnownSymbol(unit)) {
     return baseUnit;
   }
-  const pluralUnit = plural(unit);
+  const pluralUnit = pluralize(unit, value || 2);
   if (pluralUnit === unit) {
     return baseUnit;
   }
@@ -52,7 +52,9 @@ const normalizeUnits = (units: AST.Unit[] | null) => {
     return null;
   }
 
-  const normalized = units.filter((u) => u.exp !== 0).map(pluralizeUnit);
+  const normalized = units
+    .filter((u) => u.exp !== 0)
+    .map((u) => pluralizeUnit(u));
 
   if (normalized.length === 0) {
     return null;
@@ -86,7 +88,10 @@ const stringifyUnit = (unit: AST.Unit) => {
   return result.join('');
 };
 
-export const stringifyUnits = (units: AST.Units | null): string => {
+export const stringifyUnits = (
+  units: AST.Units | null,
+  value?: number
+): string => {
   if (units == null || units.args.length === 0) {
     return 'unitless';
   } else {
@@ -103,13 +108,13 @@ export const stringifyUnits = (units: AST.Units | null): string => {
               produce(unit, (unit) => {
                 if (unit.exp < 0) {
                   unit.unit = singular(unit.unit);
+                  unit.exp = Math.abs(unit.exp);
                 }
-                unit.exp = Math.abs(unit.exp);
               })
             )
           );
         } else {
-          parts.push(stringifyUnit(pluralizeUnit(unit)));
+          parts.push(stringifyUnit(pluralizeUnit(unit, value)));
         }
         return parts;
       }, [])
