@@ -2,10 +2,10 @@ import { css } from '@emotion/react';
 import { FC } from 'react';
 import { LeftArrow } from '../../icons';
 import { cssVar } from '../../primitives';
-import { noop } from '../../utils';
+import { Anchor } from '../../utils';
 
 interface BackButtonProps {
-  onClick?: () => void;
+  href: string;
 }
 
 const buttonStyles = css({
@@ -24,20 +24,12 @@ const iconStyles = css({
   display: 'inline-block',
 });
 
-export const BackButton = ({
-  onClick = noop,
-}: BackButtonProps): ReturnType<FC> => {
+export const BackButton = ({ href }: BackButtonProps): ReturnType<FC> => {
   return (
-    <button
-      onClick={(e) => {
-        e.preventDefault();
-        onClick();
-      }}
-      css={buttonStyles}
-    >
+    <Anchor href={href} css={buttonStyles}>
       <span css={iconStyles}>
         <LeftArrow />
       </span>
-    </button>
+    </Anchor>
   );
 };

@@ -22,7 +22,7 @@ export type NotebookTopbarProps = Pick<
   'workspaceName' | 'notebookName'
 > &
   Pick<ComponentProps<typeof NotebookUsers>, 'users'> & {
-    workspaceOnClick?: () => void;
+    workspaceHref: string;
     isAdmin: boolean;
     link: string;
     onToggleShare?: () => void;
@@ -31,22 +31,21 @@ export type NotebookTopbarProps = Pick<
 export const NotebookTopbar = ({
   workspaceName,
   notebookName,
-  workspaceOnClick = noop,
   users,
   isAdmin,
   onToggleShare = noop,
   link,
+  workspaceHref,
 }: NotebookTopbarProps): ReturnType<FC> => {
   return (
     <div css={topbarWrapperStyles}>
       {/* Left side */}
       <div css={topbarSideStyles}>
-        {isAdmin && <BackButton onClick={workspaceOnClick} />}
+        {isAdmin && <BackButton href={workspaceHref} />}
         <NotebookPath
           workspaceName={workspaceName}
           notebookName={notebookName}
-          workspaceOnClick={workspaceOnClick}
-          isAdmin={isAdmin}
+          href={workspaceHref}
         />
       </div>
 

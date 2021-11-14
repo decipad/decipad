@@ -88,7 +88,7 @@ export const Pad = ({ workspaceId, padId }: PadProps): ReturnType<FC> => {
       <NotebookTopbar
         workspaceName={data.getPadById?.workspace.name || ''}
         notebookName={data.getPadById?.name || '<unnamed notebook>'}
-        workspaceOnClick={() => history.push(`/workspaces/${workspaceId}`)}
+        workspaceHref={`/workspaces/${workspaceId}`}
         users={data.getPadById?.access.users || []}
         isAdmin={data.getPadById?.myPermissionType === 'ADMIN'}
         link={
