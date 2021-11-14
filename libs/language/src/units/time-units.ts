@@ -45,13 +45,21 @@ export const units: UnitOfMeasure[] = [
   {
     name: 'month',
     baseQuantity: 'time',
-    toBaseQuantity: (months) => months * (86400 * 30),
-    fromBaseQuantity: (seconds) => seconds / (86400 * 30),
+    toBaseQuantity: () => {
+      throw new TypeError(`Don't know how to convert months to seconds`);
+    },
+    fromBaseQuantity: () => {
+      throw new TypeError(`Don't know how to seconds to months`);
+    },
   },
   {
     name: 'year',
     baseQuantity: 'time',
-    toBaseQuantity: (months) => months * (86400 * 365),
-    fromBaseQuantity: (seconds) => seconds / (86400 * 365),
+    toBaseQuantity: () => {
+      throw new TypeError(`Don't know how to convert years to seconds`);
+    },
+    fromBaseQuantity: () => {
+      throw new TypeError(`Don't know how to seconds to years`);
+    },
   },
 ];
