@@ -12,7 +12,7 @@ You can declare a variable by using the `=` operator:
 office_space = 120 meters^2
 ```
 
-> Variables should start with a letter ("a" through "z" and "A" through "Z") cannot contain spaces or characters other numbers, a letters or underscore ("\_").
+> Variables should start with a letter ("a" through "z" and "A" through "Z") cannot contain spaces or characters other than numbers, letters or underscore ("\_").
 
 You can then use these variables throughout the code
 
