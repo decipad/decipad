@@ -781,4 +781,15 @@ describe('number units work together', () => {
       }),
     });
   });
+
+  it('can exponentiate with units', async () => {
+    expect(
+      await runCode(`
+        2 ** (4 as years)
+      `)
+    ).toMatchObject({
+      value: 16,
+      type: t.number(),
+    });
+  });
 });
