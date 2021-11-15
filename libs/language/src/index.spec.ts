@@ -751,7 +751,7 @@ describe('number units work together', () => {
             known: true,
           },
           {
-            unit: 'minute',
+            unit: 'minutes',
             exp: -1,
             multiplier: 1,
             known: true,
@@ -767,7 +767,7 @@ describe('number units work together', () => {
         4 miles/hour * 2 hour
       `)
     ).toMatchObject({
-      value: 8,
+      value: 7.999999999999999,
       type: t.number({
         type: 'units',
         args: [
