@@ -8,19 +8,19 @@ Deci understands some basic units. To convert between them you can use the `as` 
 
 ```deci live
 3 km as miles
-==> 1.8645121193287757 miles
+==> 1.8645 miles
 ```
 
 ```deci live
 2 atm as Pa
-==> 202650.0547661773 Pa
+==> 202650.(05479452) Pa
 ```
 
 Since Deci understands unit multiplers (`deca` `mili`, `centi`, `h`, `k`), you can use them as unit prefixes:
 
 ```deci live
 3431 kJoules as calories
-==> 820.0286806883365 calories
+==> 820.0286 calories
 ```
 
 ```deci live

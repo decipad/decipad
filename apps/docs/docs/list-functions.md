@@ -12,7 +12,7 @@ You can know the number of elements a list has by using the `len` operator:
 
 ```deci live
 len([1, 2, 3])
-==> 3 <number> x 3
+==> 3
 ```
 
 ## Join (concatenate) two lists

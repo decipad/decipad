@@ -21,7 +21,7 @@ abs(-10 days)
 
 ```deci live
 ln(12 steps)
-==> 2.4849066497880004 steps
+==> 2.4849 steps
 ```
 
 ## sqrt

@@ -1,6 +1,7 @@
 import repl from 'repl';
 import util from 'util';
 import chalk from 'chalk';
+import Fraction from 'fraction.js';
 
 import { AST, buildType, Interpreter } from '.';
 import { getDefined, zip } from './utils';
@@ -31,7 +32,13 @@ export const stringifyResult = (
   }
 
   if (type.type === 'number') {
-    return [chalk.blue(result.toString()), type.toString()].join(' ');
+    const numStr = (result as Fraction).toString(4);
+    if (type.unit == null) return color(numStr);
+    return [color(numStr), type.toString()].join(' ');
+  }
+
+  if (type.type === 'string' || type.type === 'boolean') {
+    return color(util.inspect(result));
   }
 
   if (
@@ -76,10 +83,6 @@ export const stringifyResult = (
       )
       .join(',\n');
     return `{\n${cols}\n}`;
-  }
-
-  if (type.type != null && !type.unit) {
-    return color(util.inspect(result));
   }
 
   return [color(util.inspect(result)), type?.toString()].join(' ');

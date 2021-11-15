@@ -7,6 +7,7 @@ import remarkGfm from 'remark-gfm';
 import remarkFrontmatter from 'remark-frontmatter';
 import { spawnSync } from 'child_process';
 import { diffLines } from 'diff';
+import prettier from 'prettier';
 import chalk from 'chalk';
 
 const docsDir = new URL('.', import.meta.url).pathname;
@@ -100,7 +101,12 @@ async function testOneFile(fileName, relativeFileName) {
     .process(theTests);
 
   if (isUpdating) {
-    const newContents = file.toString();
+    const prettierConfig = await prettier.resolveConfig(fileName);
+
+    const newContents = await prettier.format(file.toString(), {
+      ...prettierConfig,
+      filepath: fileName,
+    });
     fs.writeFileSync(fileName, newContents);
   }
 }
