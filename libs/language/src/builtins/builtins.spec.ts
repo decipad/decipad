@@ -27,26 +27,10 @@ it('concatenates tables', () => {
   ).toMatchInlineSnapshot(`
     Array [
       Array [
-        Object {
-          "d": 1,
-          "n": 1,
-          "s": 1,
-        },
-        Object {
-          "d": 1,
-          "n": 2,
-          "s": 1,
-        },
-        Object {
-          "d": 1,
-          "n": 3,
-          "s": 1,
-        },
-        Object {
-          "d": 1,
-          "n": 4,
-          "s": 1,
-        },
+        Fraction(1),
+        Fraction(2),
+        Fraction(3),
+        Fraction(4),
       ],
       Array [
         "Hello",
@@ -104,36 +88,12 @@ it('concatenates lists', () => {
       .getData()
   ).toMatchInlineSnapshot(`
     Array [
-      Object {
-        "d": 1,
-        "n": 1,
-        "s": 1,
-      },
-      Object {
-        "d": 1,
-        "n": 2,
-        "s": 1,
-      },
-      Object {
-        "d": 1,
-        "n": 3,
-        "s": 1,
-      },
-      Object {
-        "d": 1,
-        "n": 4,
-        "s": 1,
-      },
-      Object {
-        "d": 1,
-        "n": 5,
-        "s": 1,
-      },
-      Object {
-        "d": 1,
-        "n": 6,
-        "s": 1,
-      },
+      Fraction(1),
+      Fraction(2),
+      Fraction(3),
+      Fraction(4),
+      Fraction(5),
+      Fraction(6),
     ]
   `);
 
@@ -141,21 +101,9 @@ it('concatenates lists', () => {
     builtins.cat.fnValuesNoAutomap?.([fromJS(1), fromJS([2, 3])]).getData()
   ).toMatchInlineSnapshot(`
     Array [
-      Object {
-        "d": 1,
-        "n": 1,
-        "s": 1,
-      },
-      Object {
-        "d": 1,
-        "n": 2,
-        "s": 1,
-      },
-      Object {
-        "d": 1,
-        "n": 3,
-        "s": 1,
-      },
+      Fraction(1),
+      Fraction(2),
+      Fraction(3),
     ]
   `);
 
@@ -163,21 +111,9 @@ it('concatenates lists', () => {
     builtins.cat.fnValuesNoAutomap?.([fromJS([1, 2]), fromJS(3)]).getData()
   ).toMatchInlineSnapshot(`
     Array [
-      Object {
-        "d": 1,
-        "n": 1,
-        "s": 1,
-      },
-      Object {
-        "d": 1,
-        "n": 2,
-        "s": 1,
-      },
-      Object {
-        "d": 1,
-        "n": 3,
-        "s": 1,
-      },
+      Fraction(1),
+      Fraction(2),
+      Fraction(3),
     ]
   `);
 });
@@ -187,11 +123,7 @@ it('calculates columns and scalar lengths', () => {
 
   expect(builtins.len.fnValuesNoAutomap?.([fromJS(2)])).toMatchInlineSnapshot(`
     FractionValue {
-      "value": Object {
-        "d": 1,
-        "n": 1,
-        "s": 1,
-      },
+      "value": Fraction(1),
     }
   `);
 
@@ -202,11 +134,7 @@ it('calculates columns and scalar lengths', () => {
   expect(builtins.len.fnValuesNoAutomap?.([fromJS([1, 2, 3])]))
     .toMatchInlineSnapshot(`
     FractionValue {
-      "value": Object {
-        "d": 1,
-        "n": 3,
-        "s": 1,
-      },
+      "value": Fraction(3),
     }
   `);
 });
@@ -215,22 +143,14 @@ it('retrieves the first element of a list', () => {
   expect(builtins.first.fnValuesNoAutomap?.([fromJS(2)]))
     .toMatchInlineSnapshot(`
     FractionValue {
-      "value": Object {
-        "d": 1,
-        "n": 2,
-        "s": 1,
-      },
+      "value": Fraction(2),
     }
   `);
 
   expect(builtins.first.fnValuesNoAutomap?.([fromJS([4, 5, 6])]))
     .toMatchInlineSnapshot(`
     FractionValue {
-      "value": Object {
-        "d": 1,
-        "n": 4,
-        "s": 1,
-      },
+      "value": Fraction(4),
     }
   `);
 });
@@ -238,22 +158,14 @@ it('retrieves the first element of a list', () => {
 it('retrieves the last element of a list', () => {
   expect(builtins.last.fnValuesNoAutomap?.([fromJS(2)])).toMatchInlineSnapshot(`
     FractionValue {
-      "value": Object {
-        "d": 1,
-        "n": 2,
-        "s": 1,
-      },
+      "value": Fraction(2),
     }
   `);
 
   expect(builtins.last.fnValuesNoAutomap?.([fromJS([4, 5, 6])]))
     .toMatchInlineSnapshot(`
     FractionValue {
-      "value": Object {
-        "d": 1,
-        "n": 6,
-        "s": 1,
-      },
+      "value": Fraction(6),
     }
   `);
 });

@@ -576,21 +576,9 @@ describe('Dimensions', () => {
       expect(await runWithCol(c('+', l(2), c('previous', l(-1)))))
         .toMatchInlineSnapshot(`
         Array [
-          Object {
-            "d": 1,
-            "n": 1,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 3,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 5,
-            "s": 1,
-          },
+          Fraction(1),
+          Fraction(3),
+          Fraction(5),
         ]
       `);
     });
@@ -599,21 +587,9 @@ describe('Dimensions', () => {
       expect(await runWithTable(c('+', l(1), c('previous', l(-1)))))
         .toMatchInlineSnapshot(`
         Array [
-          Object {
-            "d": 1,
-            "n": 0,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 1,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 2,
-            "s": 1,
-          },
+          Fraction(0),
+          Fraction(1),
+          Fraction(2),
         ]
       `);
 
@@ -621,21 +597,9 @@ describe('Dimensions', () => {
         await runWithTable(c('+', prop('Table', 'Nums'), c('previous', l(-1))))
       ).toMatchInlineSnapshot(`
         Array [
-          Object {
-            "d": 1,
-            "n": 0,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 2,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 5,
-            "s": 1,
-          },
+          Fraction(0),
+          Fraction(2),
+          Fraction(5),
         ]
       `);
     });

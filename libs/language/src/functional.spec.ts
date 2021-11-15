@@ -39,271 +39,79 @@ describe('use of funds document', () => {
     );
 
     expect(result.value).toMatchInlineSnapshot(`
-      Array [
-        Array [
-          1609459200000,
-          1612137600000,
-          1614556800000,
-          1617235200000,
-          1619827200000,
-          1622505600000,
-          1625097600000,
-          1627776000000,
-          1630454400000,
-          1633046400000,
-          1635724800000,
-          1638316800000,
-        ],
-        Array [
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-        ],
-        Array [
-          Object {
-            "d": 1,
-            "n": 0,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-        ],
-        Array [
-          Object {
-            "d": 1,
-            "n": 0,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 0,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 12000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 12000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 12000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 12000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 12000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 12000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 12000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 12000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 12000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 12000,
-            "s": 1,
-          },
-        ],
-        Array [
-          Object {
-            "d": 1,
-            "n": 0,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 0,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-          Object {
-            "d": 1,
-            "n": 14000,
-            "s": 1,
-          },
-        ],
-      ]
-    `);
+Array [
+  Array [
+    1609459200000,
+    1612137600000,
+    1614556800000,
+    1617235200000,
+    1619827200000,
+    1622505600000,
+    1625097600000,
+    1627776000000,
+    1630454400000,
+    1633046400000,
+    1635724800000,
+    1638316800000,
+  ],
+  Array [
+    Fraction(14000),
+    Fraction(14000),
+    Fraction(14000),
+    Fraction(14000),
+    Fraction(14000),
+    Fraction(14000),
+    Fraction(14000),
+    Fraction(14000),
+    Fraction(14000),
+    Fraction(14000),
+    Fraction(14000),
+    Fraction(14000),
+  ],
+  Array [
+    Fraction(0),
+    Fraction(14000),
+    Fraction(14000),
+    Fraction(14000),
+    Fraction(14000),
+    Fraction(14000),
+    Fraction(14000),
+    Fraction(14000),
+    Fraction(14000),
+    Fraction(14000),
+    Fraction(14000),
+    Fraction(14000),
+  ],
+  Array [
+    Fraction(0),
+    Fraction(0),
+    Fraction(12000),
+    Fraction(12000),
+    Fraction(12000),
+    Fraction(12000),
+    Fraction(12000),
+    Fraction(12000),
+    Fraction(12000),
+    Fraction(12000),
+    Fraction(12000),
+    Fraction(12000),
+  ],
+  Array [
+    Fraction(0),
+    Fraction(0),
+    Fraction(14000),
+    Fraction(14000),
+    Fraction(14000),
+    Fraction(14000),
+    Fraction(14000),
+    Fraction(14000),
+    Fraction(14000),
+    Fraction(14000),
+    Fraction(14000),
+    Fraction(14000),
+  ],
+]
+`);
   });
 
   /* eslint-disable-next-line jest/no-disabled-tests */

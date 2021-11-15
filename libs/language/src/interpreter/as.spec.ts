@@ -30,26 +30,18 @@ describe('as', () => {
   it('converts time quantity to number', async () => {
     const b = block(as(timeQuantity({ day: 2 }), n('units', hours)));
     expect(await run([b], [0])).toMatchInlineSnapshot(`
-      Array [
-        Object {
-          "d": 1,
-          "n": 48,
-          "s": 1,
-        },
-      ]
+Array [
+  Fraction(48),
+]
 `);
   });
 
   it('converts number to number', async () => {
     const b = block(as(l(2.5, hours), n('units', minutes)));
     expect(await run([b], [0])).toMatchInlineSnapshot(`
-      Array [
-        Object {
-          "d": 1,
-          "n": 150,
-          "s": 1,
-        },
-      ]
+Array [
+  Fraction(150),
+]
 `);
   });
 });

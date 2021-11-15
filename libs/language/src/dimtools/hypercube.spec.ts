@@ -136,55 +136,19 @@ describe('materializing', () => {
     expect(multidimDivision.materialize()).toMatchInlineSnapshot(`
 Array [
   Array [
-    Object {
-      "d": 1,
-      "n": 100,
-      "s": 1,
-    },
-    Object {
-      "d": 1,
-      "n": 50,
-      "s": 1,
-    },
-    Object {
-      "d": 3,
-      "n": 100,
-      "s": 1,
-    },
+    Fraction(100),
+    Fraction(50),
+    Fraction(33.(3)),
   ],
   Array [
-    Object {
-      "d": 1,
-      "n": 200,
-      "s": 1,
-    },
-    Object {
-      "d": 1,
-      "n": 100,
-      "s": 1,
-    },
-    Object {
-      "d": 3,
-      "n": 200,
-      "s": 1,
-    },
+    Fraction(200),
+    Fraction(100),
+    Fraction(66.(6)),
   ],
   Array [
-    Object {
-      "d": 1,
-      "n": 300,
-      "s": 1,
-    },
-    Object {
-      "d": 1,
-      "n": 150,
-      "s": 1,
-    },
-    Object {
-      "d": 1,
-      "n": 100,
-      "s": 1,
-    },
+    Fraction(300),
+    Fraction(150),
+    Fraction(100),
   ],
 ]
 `);

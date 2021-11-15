@@ -37,26 +37,10 @@ describe('evaluateTableColumn', () => {
     expect((await testEvaluate(c('*', l(2), c('previous', l(1))), 4)).getData())
       .toMatchInlineSnapshot(`
       Array [
-        Object {
-          "d": 1,
-          "n": 2,
-          "s": 1,
-        },
-        Object {
-          "d": 1,
-          "n": 4,
-          "s": 1,
-        },
-        Object {
-          "d": 1,
-          "n": 8,
-          "s": 1,
-        },
-        Object {
-          "d": 1,
-          "n": 16,
-          "s": 1,
-        },
+        Fraction(2),
+        Fraction(4),
+        Fraction(8),
+        Fraction(16),
       ]
     `);
   });
@@ -68,26 +52,10 @@ describe('evaluateTableColumn', () => {
       ).getData()
     ).toMatchInlineSnapshot(`
       Array [
-        Object {
-          "d": 1,
-          "n": 1,
-          "s": 1,
-        },
-        Object {
-          "d": 1,
-          "n": 2,
-          "s": 1,
-        },
-        Object {
-          "d": 1,
-          "n": 6,
-          "s": 1,
-        },
-        Object {
-          "d": 1,
-          "n": 24,
-          "s": 1,
-        },
+        Fraction(1),
+        Fraction(2),
+        Fraction(6),
+        Fraction(24),
       ]
     `);
   });

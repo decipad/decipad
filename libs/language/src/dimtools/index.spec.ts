@@ -229,40 +229,16 @@ describe('automapValues', () => {
 Array [
   Array [
     Array [
-      Object {
-        "d": 1,
-        "n": 4,
-        "s": 1,
-      },
-      Object {
-        "d": 1,
-        "n": 8,
-        "s": 1,
-      },
+      Fraction(4),
+      Fraction(8),
     ],
     Array [
-      Object {
-        "d": 1,
-        "n": 16,
-        "s": 1,
-      },
-      Object {
-        "d": 1,
-        "n": 32,
-        "s": 1,
-      },
+      Fraction(16),
+      Fraction(32),
     ],
     Array [
-      Object {
-        "d": 1,
-        "n": 64,
-        "s": 1,
-      },
-      Object {
-        "d": 1,
-        "n": 128,
-        "s": 1,
-      },
+      Fraction(64),
+      Fraction(128),
     ],
   ],
 ]
@@ -270,76 +246,28 @@ Array [
     expect(calledOnValues.map((v) => v.getData())).toMatchInlineSnapshot(`
 Array [
   Array [
-    Object {
-      "d": 1,
-      "n": 2,
-      "s": 1,
-    },
-    Object {
-      "d": 1,
-      "n": 2,
-      "s": 1,
-    },
+    Fraction(2),
+    Fraction(2),
   ],
   Array [
-    Object {
-      "d": 1,
-      "n": 4,
-      "s": 1,
-    },
-    Object {
-      "d": 1,
-      "n": 2,
-      "s": 1,
-    },
+    Fraction(4),
+    Fraction(2),
   ],
   Array [
-    Object {
-      "d": 1,
-      "n": 8,
-      "s": 1,
-    },
-    Object {
-      "d": 1,
-      "n": 2,
-      "s": 1,
-    },
+    Fraction(8),
+    Fraction(2),
   ],
   Array [
-    Object {
-      "d": 1,
-      "n": 16,
-      "s": 1,
-    },
-    Object {
-      "d": 1,
-      "n": 2,
-      "s": 1,
-    },
+    Fraction(16),
+    Fraction(2),
   ],
   Array [
-    Object {
-      "d": 1,
-      "n": 32,
-      "s": 1,
-    },
-    Object {
-      "d": 1,
-      "n": 2,
-      "s": 1,
-    },
+    Fraction(32),
+    Fraction(2),
   ],
   Array [
-    Object {
-      "d": 1,
-      "n": 64,
-      "s": 1,
-    },
-    Object {
-      "d": 1,
-      "n": 2,
-      "s": 1,
-    },
+    Fraction(64),
+    Fraction(2),
   ],
 ]
 `);
