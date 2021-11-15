@@ -1,5 +1,6 @@
 module.exports = {
   presets: [
+    '@docusaurus/core/lib/babel/preset',
     '@nrwl/web/babel',
     [
       require.resolve('@babel/preset-react'),
