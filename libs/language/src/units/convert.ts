@@ -39,19 +39,24 @@ export function convertBetweenUnits(
 
 export function convertFromBaseUnitIfKnown(
   n: Fraction,
-  from: string
+  from: string,
+  pow: number
 ): Fraction {
   const unit = getUnitByName(from);
   if (unit) {
-    return unit.fromBaseQuantity(n);
+    return n.mul(unit.fromBaseQuantity(new Fraction(1)).pow(pow));
   }
   return n;
 }
 
-export function convertToBaseUnitIfKnown(n: Fraction, to: string): Fraction {
+export function convertToBaseUnitIfKnown(
+  n: Fraction,
+  to: string,
+  pow: number
+): Fraction {
   const unit = getUnitByName(to);
   if (unit) {
-    return unit.toBaseQuantity(n);
+    return n.mul(unit.toBaseQuantity(new Fraction(1)).pow(pow));
   }
   return n;
 }
