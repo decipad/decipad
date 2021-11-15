@@ -751,7 +751,7 @@ describe('number units work together', () => {
             known: true,
           },
           {
-            unit: 'minutes',
+            unit: 'minute',
             exp: -1,
             multiplier: 1,
             known: true,
@@ -764,10 +764,10 @@ describe('number units work together', () => {
   it('cancels out units', async () => {
     expect(
       await runCode(`
-        4 miles/hour * 2 hours
+        4 miles/hour * 2 hour
       `)
     ).toMatchObject({
-      value: 7.999999999999999,
+      value: 8,
       type: t.number({
         type: 'units',
         args: [
@@ -782,7 +782,7 @@ describe('number units work together', () => {
     });
   });
 
-  it('can exponentiate with units', async () => {
+  it('does the right thing when exponentiating with units', async () => {
     expect(
       await runCode(`
         2 ** (4 as years)
@@ -790,6 +790,34 @@ describe('number units work together', () => {
     ).toMatchObject({
       value: 16,
       type: t.number(),
+    });
+  });
+
+  it('exponentiation works with expression as exponent', async () => {
+    expect(
+      await runCode(`
+      Year = [date(2020) .. date(2025) by year]
+
+      BaseFuelPrice = 4 USD/galon
+
+      Fuel = {
+        Year,
+        InterestRateFromYear = 1.08 ** ((Year - date(2020)) as years),
+        Price = round(BaseFuelPrice * InterestRateFromYear, 2)
+      }
+      `)
+    ).toMatchObject({
+      value: [
+        [
+          1577836800000, 1609459200000, 1640995200000, 1672531200000,
+          1704067200000, 1735689600000,
+        ],
+        [
+          1, 1.08, 1.1664, 1.2597120000000004, 1.3604889600000003,
+          1.4693280768000005,
+        ],
+        [4, 4.32, 4.67, 5.04, 5.44, 5.88],
+      ],
     });
   });
 });
