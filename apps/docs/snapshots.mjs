@@ -111,7 +111,9 @@ async function runDocTests() {
   }
 
   if (failures > 0 && !isUpdating) {
-    console.error('There are failed doctests');
+    console.error(
+      'There are failed doctests. Add --update to this command to update the snapshots.'
+    );
     process.exit(1);
   }
 }
