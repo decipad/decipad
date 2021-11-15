@@ -160,7 +160,9 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
     fn: (a: Fraction, b: Fraction) => {
       const result = a.pow(b);
       if (result == null) {
-        return new Fraction(a.valueOf() ** b.valueOf());
+        throw new TypeError(
+          `**: result of applying ${b.toString()} is not rational`
+        );
       }
       return result;
     },
