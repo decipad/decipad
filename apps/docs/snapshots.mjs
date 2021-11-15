@@ -12,8 +12,8 @@ import chalk from 'chalk';
 const docsDir = new URL('.', import.meta.url).pathname;
 
 const snapshotSeparator = '\n==> ';
-const commitMode =
-  process.argv.includes('--commit') || process.argv.includes('--commit=true');
+const isUpdating =
+  process.argv.includes('--update') || process.argv.includes('--update=true');
 
 let failures = 0;
 
@@ -82,7 +82,7 @@ async function testOneFile(fileName, relativeFileName) {
     .use(snapshotTestingPlugin(relativeFileName))
     .process(theTests);
 
-  if (commitMode) {
+  if (isUpdating) {
     const newContents = file.toString();
     fs.writeFileSync(fileName, newContents);
   }
@@ -93,7 +93,7 @@ async function runDocTests() {
     await testOneFile(pathJoin(docsDir, file), file);
   }
 
-  if (failures > 0 && !commitMode) {
+  if (failures > 0 && !isUpdating) {
     console.error('There are failed doctests');
     process.exit(1);
   }
