@@ -45,13 +45,13 @@ export const units: UnitOfMeasure[] = [
   {
     name: 'month',
     baseQuantity: 'time',
-    toBaseQuantity: (months) => months * 259200,
-    fromBaseQuantity: (seconds) => seconds / 259200,
+    toBaseQuantity: (months) => months.mul(259200),
+    fromBaseQuantity: (seconds) => seconds.div(259200),
   },
   {
     name: 'year',
     baseQuantity: 'time',
-    toBaseQuantity: (years) => years * 31536000,
-    fromBaseQuantity: (seconds) => seconds / 31536000,
+    toBaseQuantity: (years) => years.mul(31536000),
+    fromBaseQuantity: (seconds) => seconds.div(31536000),
   },
 ];
