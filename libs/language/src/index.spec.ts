@@ -10,7 +10,7 @@ import {
 } from './testUtils';
 import { parseUTCDate } from './date';
 import { Column, Scalar } from './interpreter/Value';
-import { block, n, units } from './utils';
+import { block, n, units, F } from './utils';
 
 describe('basic code', () => {
   it('runs basic operations', async () => {
@@ -676,7 +676,7 @@ describe('number units work together', () => {
         1 + 2
       `)
     ).toMatchObject({
-      value: 3,
+      value: F(3),
       type: t.number(),
     });
   });
@@ -687,7 +687,7 @@ describe('number units work together', () => {
         1 banana + 2 bananas
       `)
     ).toMatchObject({
-      value: 3,
+      value: F(3),
       type: t.number({
         type: 'units',
         args: [
@@ -708,7 +708,7 @@ describe('number units work together', () => {
         1 meter + 2 meters
       `)
     ).toMatchObject({
-      value: 3,
+      value: F(3),
       type: t.number({
         type: 'units',
         args: [
@@ -729,7 +729,7 @@ describe('number units work together', () => {
         10 centimeters + 2 meters
       `)
     ).toMatchObject({
-      value: 2.1,
+      value: F(21, 10),
       type: t.number({
         type: 'units',
         args: [
@@ -750,7 +750,7 @@ describe('number units work together', () => {
         1 centimeters^2 + 2 meters^2
       `)
     ).toMatchObject({
-      value: 2.0001,
+      value: F(20001, 10000),
       type: t.number({
         type: 'units',
         args: [
@@ -771,7 +771,7 @@ describe('number units work together', () => {
         10 kilometers * 3 hours
       `)
     ).toMatchObject({
-      value: 30000,
+      value: F(243194379878006800000, 8106479329266893),
       type: t.number({
         type: 'units',
         args: [
@@ -798,7 +798,7 @@ describe('number units work together', () => {
         3 kilometers/minute
       `)
     ).toMatchObject({
-      value: 3000,
+      value: F(3458764513820541000, 1152921504606847),
       type: t.number({
         type: 'units',
         args: [
@@ -825,7 +825,7 @@ describe('number units work together', () => {
         3 kilometers / 1 minute
       `)
     ).toMatchObject({
-      value: 3000,
+      value: F(3242591731706757000, 1080863910568919),
       type: t.number({
         type: 'units',
         args: [
@@ -852,7 +852,7 @@ describe('number units work together', () => {
         4 miles/hour * 2 hour
       `)
     ).toMatchObject({
-      value: 7.999999999999999,
+      value: F(8),
       type: t.number({
         type: 'units',
         args: [
@@ -873,7 +873,7 @@ describe('number units work together', () => {
         2 ** (4 as years)
       `)
     ).toMatchObject({
-      value: 16,
+      value: F(16),
       type: t.number(),
     });
   });
@@ -898,10 +898,14 @@ describe('number units work together', () => {
           1704067200000, 1735689600000,
         ],
         [
-          1, 1.08, 1.1664, 1.2597120000000004, 1.3604889600000003,
-          1.4693280768000005,
+          F(1),
+          F(607985949695017, 562949953421312),
+          F(5252998605364947, 4503599627370496),
+          F(177288702931067, 140737488355328),
+          F(6127097573297675, 4503599627370496),
+          F(3308632689580745, 2251799813685248),
         ],
-        [4, 4.32, 4.67, 5.04, 5.44, 5.88],
+        [F(4), F(108, 25), F(467, 100), F(126, 25), F(136, 25), F(147, 25)],
       ],
     });
   });

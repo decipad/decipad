@@ -15,6 +15,7 @@ function requireNonNull<T>(thing: T): T {
 }
 
 function callBuiltinAfterAutoconvert(
+  funcName: string,
   builtin: BuiltinSpec,
   args: Value[],
   argTypes: Type[]
@@ -71,11 +72,16 @@ export function callBuiltin(
   }
 
   if (builtin.noAutoconvert) {
-    return callBuiltinAfterAutoconvert(builtin, argsBeforeConvert, argTypes);
+    return callBuiltinAfterAutoconvert(
+      funcName,
+      builtin,
+      argsBeforeConvert,
+      argTypes
+    );
   }
   const args = autoconvertArguments(argsBeforeConvert, argTypes);
   return autoconvertResult(
-    callBuiltinAfterAutoconvert(builtin, args, argTypes),
+    callBuiltinAfterAutoconvert(funcName, builtin, args, argTypes),
     returnType
   );
 }
