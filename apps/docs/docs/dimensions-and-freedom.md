@@ -69,7 +69,7 @@ Fuel = {
   InterestRateFromYear = 1.08 ** (Year - date(2020) as years),
   Price = round(BaseFuelPrice * InterestRateFromYear, 2)
 }
-==> Don't know how to convert
+==> Cannot convert to unit years
 ```
 
 We can now relate both `Cars.FuelConsumption` and `Fuel.Price` to know how many dollars you need to spend to travel one mile:
@@ -91,5 +91,5 @@ Fuel = {
 }
 
 round(Fuel.Price / Cars.FuelConsumption, 2)
-==> Don't know how to convert
+==> Cannot convert to unit years
 ```
