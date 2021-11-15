@@ -7,6 +7,6 @@ sidebar_position: 200
 Here you can freely try the Deci language:
 
 ```deci live
-2 kmeters + 1meters
-==> 2001 meters
+(date(2022) - date(2020)) as year
+==> 2 year
 ```

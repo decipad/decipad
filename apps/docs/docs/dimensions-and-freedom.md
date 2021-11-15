@@ -69,7 +69,11 @@ Fuel = {
   InterestRateFromYear = 1.08 ** (Year - date(2020) as years),
   Price = round(BaseFuelPrice * InterestRateFromYear, 2)
 }
-==> Cannot convert to unit years
+==> {
+  Year = [ year 2020, year 2021, year 2022, year 2023, year 2024, year 2025 ],
+  InterestRateFromYear = [ 1, 1.08, 1.1664, 1.2597120000000004, 1.3604889600000003, 1.4693280768000005 ],
+  Price = [ 4 USD/galon, 4.32 USD/galon, 4.67 USD/galon, 5.04 USD/galon, 5.44 USD/galon, 5.88 USD/galon ]
+}
 ```
 
 We can now relate both `Cars.FuelConsumption` and `Fuel.Price` to know how many dollars you need to spend to travel one mile:
@@ -91,5 +95,5 @@ Fuel = {
 }
 
 round(Fuel.Price / Cars.FuelConsumption, 2)
-==> Cannot convert to unit years
+==> [ [ 0.17 USD/mile, 0.09 USD/mile, 0.14 USD/mile ], [ 0.19 USD/mile, 0.1 USD/mile, 0.15 USD/mile ], [ 0.2 USD/mile, 0.1 USD/mile, 0.17 USD/mile ], [ 0.22 USD/mile, 0.11 USD/mile, 0.18 USD/mile ], [ 0.24 USD/mile, 0.12 USD/mile, 0.19 USD/mile ], [ 0.26 USD/mile, 0.13 USD/mile, 0.21 USD/mile ] ]
 ```

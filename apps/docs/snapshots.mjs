@@ -20,11 +20,14 @@ let failures = 0;
 // HACK: This function is equivalent to `return await runCode(source)`
 // But I can't import the language and I've already spent hours trying.
 const runCode = (source) => {
-  const { stdout, stderr, error } = spawnSync('babel-node', [
-    '--extensions=.js,.jsx,.ts,.tsx',
-    pathJoin(docsDir, '../../libs/language/src/evaluate.ts'),
-    source,
-  ]);
+  const { stdout, stderr, error } = spawnSync(
+    pathJoin(docsDir, '../../node_modules/.bin/babel-node'),
+    [
+      '--extensions=.js,.jsx,.ts,.tsx',
+      pathJoin(docsDir, '../../libs/language/src/evaluate.ts'),
+      source,
+    ]
+  );
 
   if (stderr && stderr.length) {
     console.error('STDERR: ' + stderr);
