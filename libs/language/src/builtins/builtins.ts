@@ -77,10 +77,7 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
   sqrt: {
     argCount: 1,
     fn: (n: Fraction) => {
-      if (!(n instanceof Fraction)) {
-        throw new TypeError('n should be a fraction');
-      }
-      return n.pow(0.5);
+      return getInstanceof(n, Fraction).pow(0.5);
     },
     functor: ([n]) => Type.combine(n.isScalar('number'), n.divideUnit(2)),
   },
