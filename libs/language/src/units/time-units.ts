@@ -8,8 +8,8 @@ export const units: UnitOfMeasure[] = [
     name: 'millisecond',
     baseQuantity: 'time',
     abbreviations: ['ms'],
-    toBaseQuantity: (ms) => ms / 1000,
-    fromBaseQuantity: (seconds) => seconds * 1000,
+    toBaseQuantity: (ms) => ms.div(1000),
+    fromBaseQuantity: (seconds) => seconds.mul(1000),
   },
   {
     name: 'second',
@@ -21,45 +21,37 @@ export const units: UnitOfMeasure[] = [
   {
     name: 'minute',
     baseQuantity: 'time',
-    toBaseQuantity: (minutes) => minutes * 60,
-    fromBaseQuantity: (seconds) => seconds / 60,
+    toBaseQuantity: (minutes) => minutes.mul(60),
+    fromBaseQuantity: (seconds) => seconds.div(60),
   },
   {
     name: 'hour',
     baseQuantity: 'time',
-    toBaseQuantity: (hours) => hours * 3600,
-    fromBaseQuantity: (seconds) => seconds / 3600,
+    toBaseQuantity: (hours) => hours.mul(3600),
+    fromBaseQuantity: (seconds) => seconds.div(3600),
   },
   {
     name: 'day',
     baseQuantity: 'time',
-    toBaseQuantity: (days) => days * 86400,
-    fromBaseQuantity: (seconds) => seconds / 86400,
+    toBaseQuantity: (days) => days.mul(86400),
+    fromBaseQuantity: (seconds) => seconds.div(86400),
   },
   {
     name: 'week',
     baseQuantity: 'time',
-    toBaseQuantity: (weeks) => weeks * 604800,
-    fromBaseQuantity: (seconds) => seconds / 604800,
+    toBaseQuantity: (weeks) => weeks.mul(604800),
+    fromBaseQuantity: (seconds) => seconds.div(604800),
   },
   {
     name: 'month',
     baseQuantity: 'time',
-    toBaseQuantity: () => {
-      throw new TypeError(`Don't know how to convert months to seconds`);
-    },
-    fromBaseQuantity: () => {
-      throw new TypeError(`Don't know how to seconds to months`);
-    },
+    toBaseQuantity: (months) => months * 259200,
+    fromBaseQuantity: (seconds) => seconds / 259200,
   },
   {
     name: 'year',
     baseQuantity: 'time',
-    toBaseQuantity: () => {
-      throw new TypeError(`Don't know how to convert years to seconds`);
-    },
-    fromBaseQuantity: () => {
-      throw new TypeError(`Don't know how to seconds to years`);
-    },
+    toBaseQuantity: (years) => years * 31536000,
+    fromBaseQuantity: (seconds) => seconds / 31536000,
   },
 ];

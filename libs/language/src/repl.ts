@@ -30,6 +30,10 @@ export const stringifyResult = (
     return `${type.date} ${color(stringifyDate(result as number, type.date))}`;
   }
 
+  if (type.type === 'number') {
+    return [chalk.blue(result.toString()), type.toString()].join(' ');
+  }
+
   if (
     type.columnSize != null &&
     type.cellType != null &&
