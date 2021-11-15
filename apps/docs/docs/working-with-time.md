@@ -31,10 +31,10 @@ date(2022-06-30 16:45)
 
 In Deci a time value can have any of the following granularities:
 
-*   year
-*   month
-*   day
-*   time
+- year
+- month
+- day
+- time
 
 ## Time containment
 

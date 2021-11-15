@@ -12,7 +12,7 @@ if sun_is_down then "dinner👩‍🍳" else "lunch💪"
 ==> 'lunch💪'
 ```
 
-> Here we're using another type of value: the string. "dinner" and "lunch" are strings of text. They're enclosed in quotation marks and can have any character inside except new lines (a new line happens when you press the *Enter* key).
+> Here we're using another type of value: the string. "dinner" and "lunch" are strings of text. They're enclosed in quotation marks and can have any character inside except new lines (a new line happens when you press the _Enter_ key).
 
 You can have more complex values inside `if ... then ... else` expressions, but both expressions must have the same type.
 

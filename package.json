@@ -58,7 +58,7 @@
     }
   },
   "lint-staged": {
-    "*.{js,jsx,ts,tsx,json,yml,yaml}": [
+    "*.{js,jsx,ts,tsx,json,yml,yaml,md}": [
       "prettier --write"
     ],
     "*.{js,jsx,ts,tsx}": [

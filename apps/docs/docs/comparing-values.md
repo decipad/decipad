@@ -33,12 +33,12 @@ This comparison results in a boolean value (`true` in this case).
 
 You can use other comparators:
 
-*   `>`: "greater than"
-*   `<`: "less than"
-*   `>=`: "greater or equal"
-*   `<=`: "less or equal"
-*   `==`: "equals"
-*   `!=`: "different"
+- `>`: "greater than"
+- `<`: "less than"
+- `>=`: "greater or equal"
+- `<=`: "less or equal"
+- `==`: "equals"
+- `!=`: "different"
 
 ```deci live
 10 bananas != (20 bananas / 2)

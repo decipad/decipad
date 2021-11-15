@@ -4,17 +4,17 @@ sidebar_position: 30
 
 # Dimensions and freedom
 
-In Deci, *dimensions* help you model and deal with complexity in a way that you can easily reason about them without having to worry too much about the internals. Let's see how.
+In Deci, _dimensions_ help you model and deal with complexity in a way that you can easily reason about them without having to worry too much about the internals. Let's see how.
 
 ## Degrees of freedom
 
 In Deci, any quantity has a defined number of degrees of freedom.
 
-The space of numbers have *one* degree of freedom. They can vary from -Infinity to +Infinity:
+The space of numbers have _one_ degree of freedom. They can vary from -Infinity to +Infinity:
 
 ![One dimension axis](/img/dimensions-one-axis.svg)
 
-But once you define a numeric value, they have 0 dimensions, since they can no longer vary. For instance, if you create a value of `3 oranges`, *that* value of oranges has 0 degrees of freedom; it cannot change.
+But once you define a numeric value, they have 0 dimensions, since they can no longer vary. For instance, if you create a value of `3 oranges`, _that_ value of oranges has 0 degrees of freedom; it cannot change.
 
 ![Dimensions three](/img/dimensions-three.svg)
 

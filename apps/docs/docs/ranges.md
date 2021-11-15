@@ -32,7 +32,7 @@ contains(range, 5)
 ==> true
 ```
 
-Note that a range contains *every* number between two numbers, so this should be true:
+Note that a range contains _every_ number between two numbers, so this should be true:
 
 ```deci live
 range = [1.4 .. 9.5]

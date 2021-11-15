@@ -15,8 +15,8 @@ import_data "https://decipad-packages.s3.eu-west-2.amazonaws.com/static/example-
 
 Deci supports the following file types:
 
-*   CSV files (comma-separated text format, which is exportable from most spreadsheet apps)
-*   [Arrow files](https://arrow.apache.org)
+- CSV files (comma-separated text format, which is exportable from most spreadsheet apps)
+- [Arrow files](https://arrow.apache.org)
 
 ## Name imported data
 
