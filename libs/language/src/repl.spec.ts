@@ -1,6 +1,7 @@
 import chalk from 'chalk';
 import repl from 'repl';
 
+import { F } from './utils';
 import { build as t } from './type';
 import { replEval, stringifyResult, reset } from './repl';
 
@@ -35,9 +36,9 @@ it('detects unfinished syntax and raises a Recoverable error', async () => {
 
 describe('stringify', () => {
   it('stringifies basic stuff', () => {
-    expect(stringifyResult(10, t.number())).toEqual(`${chalk.blue('10')}`);
+    expect(stringifyResult(F(10), t.number())).toEqual(`${chalk.blue('10')}`);
 
-    expect(stringifyResult([1, 10], t.range(t.number()))).toEqual(
+    expect(stringifyResult([F(1), F(10)], t.range(t.number()))).toEqual(
       `range [ ${chalk.blue('1')} through ${chalk.blue('10')} ]`
     );
 
