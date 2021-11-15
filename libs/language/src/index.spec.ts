@@ -909,4 +909,14 @@ describe('number units work together', () => {
       ],
     });
   });
+
+  it('is hard to overflow', async () => {
+    expect(
+      await runCode(`
+        (date(2020-02-23 17:35:43) - date(2020-01-12 05:23:12)) as milliseconds
+      `)
+    ).toMatchObject({
+      value: F(3672751000),
+    });
+  });
 });
