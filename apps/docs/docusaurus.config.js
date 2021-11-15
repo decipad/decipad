@@ -20,16 +20,17 @@ const config = {
       '@docusaurus/preset-classic',
       /** @type {import('@docusaurus/preset-classic').Options} */
       ({
-        docs: {
+        language: {
           sidebarPath: require.resolve('./sidebars.js'),
           // Please change this to your repo.
           editUrl: 'https://github.com/decipad/decipad/edit/main/apps/docs/',
           routeBasePath: '/',
         },
-        blog: {
-          showReadingTime: true,
+        docs: {
+          sidebarPath: require.resolve('./sidebars.js'),
           // Please change this to your repo.
           editUrl: 'https://github.com/decipad/decipad/edit/main/apps/docs/',
+          routeBasePath: '/',
         },
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
@@ -51,15 +52,14 @@ const config = {
         },
         items: [
           {
+            href: '/docs/language/start',
+            position: 'left',
+            label: 'Language',
+          },
+          {
             href: 'https://dev.decipad.com/playground',
             label: 'Playground',
             position: 'left',
-          },
-          {
-            type: 'doc',
-            docId: 'language',
-            position: 'right',
-            label: 'Documentation',
           },
           {
             href: 'https://github.com/decipad/decipad',
@@ -76,7 +76,7 @@ const config = {
             items: [
               {
                 label: 'Deci language',
-                to: '/',
+                to: '/docs/language/start',
               },
             ],
           },
