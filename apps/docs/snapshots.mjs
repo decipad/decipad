@@ -19,14 +19,20 @@ let failures = 0;
 
 // HACK: This function is equivalent to `return await runCode(source)`
 // But I can't import the language and I've already spent hours trying.
-const runCode = (source) => {
+const runCode = (sources) => {
+  if (sources.length === 0) {
+    return [];
+  }
+
+  // NOTE: this is very slow even when batching all examples in each .md file
+  // But we can load all markdown ASTs into memory and run this subprocess only once.
   const { stdout, stderr, error } = spawnSync(
     pathJoin(docsDir, '../../node_modules/.bin/babel-node'),
     [
       '--extensions=.js,.jsx,.ts,.tsx',
-      pathJoin(docsDir, '../../libs/language/src/evaluate.ts'),
-      source,
-    ]
+      pathJoin(docsDir, '../../libs/language/src/evaluate-docs-examples.ts'),
+    ],
+    { input: JSON.stringify(sources) }
   );
 
   if (stderr && stderr.length) {
@@ -36,7 +42,7 @@ const runCode = (source) => {
   if (error) {
     throw error;
   } else {
-    return (stdout + '').trim();
+    return JSON.parse(stdout + '');
   }
 };
 
@@ -44,34 +50,42 @@ const snapshotTestingPlugin =
   (fileName) =>
   () =>
   async ({ children: topLevelNodes }) => {
-    for (const node of topLevelNodes) {
-      const { type, lang, meta, value } = node;
-      if (type === 'code' && lang === 'deci' && meta === 'live') {
-        /** @type string */
+    const nodes = topLevelNodes
+      .filter(
+        ({ type, lang, meta }) =>
+          type === 'code' && lang === 'deci' && meta === 'live'
+      )
+      .map((node) => {
         const [code, snapshot = '(no snapshot)'] =
-          value.split(snapshotSeparator);
+          node.value.split(snapshotSeparator);
 
-        const actualValue = await runCode(code);
+        return { node, code, snapshot };
+      });
 
-        if (snapshot !== actualValue) {
-          failures++;
-          console.error('--\ndifferent result in ' + fileName);
+    const results = await runCode(nodes.map((n) => n.code));
 
-          diffLines(snapshot, actualValue).forEach((part) => {
-            const colorizeLine = part.added
-              ? (s) => chalk.green(`+ ${s}`)
-              : part.removed
-              ? (s) => chalk.red(`- ${s}`)
-              : (s) => `  ${s}`;
+    for (let i = 0; i < nodes.length; i++) {
+      const { node, code, snapshot } = nodes[i];
+      const actualValue = results[i];
 
-            const lines = part.value.split('\n').map(colorizeLine).join('\n');
+      if (snapshot !== actualValue) {
+        failures++;
+        console.error('--\ndifferent result in ' + fileName);
 
-            console.error(lines);
-          });
-        }
+        diffLines(snapshot, actualValue).forEach((part) => {
+          const colorizeLine = part.added
+            ? (s) => chalk.green(`+ ${s}`)
+            : part.removed
+            ? (s) => chalk.red(`- ${s}`)
+            : (s) => `  ${s}`;
 
-        node.value = code + snapshotSeparator + actualValue;
+          const lines = part.value.split('\n').map(colorizeLine).join('\n');
+
+          console.error(lines);
+        });
       }
+
+      node.value = code + snapshotSeparator + actualValue;
     }
   };
 
