@@ -26,7 +26,7 @@ const runCode = (source) => {
     source,
   ]);
 
-  if (stderr.length) {
+  if (stderr && stderr.length) {
     console.error('STDERR: ' + stderr);
   }
 
