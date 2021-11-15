@@ -164,6 +164,7 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
       }
       return result;
     },
+    noAutoconvert: true,
     functor: exponentiationFunctor,
   },
   '^': {
