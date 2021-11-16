@@ -1,4 +1,3 @@
-import { Collapse } from '@chakra-ui/react';
 import { css } from '@emotion/react';
 import { FC, useState } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
@@ -18,7 +17,6 @@ import { noop } from '../../utils';
  */
 const popUpStyles = css({
   position: 'absolute',
-  zIndex: 999,
   right: 0,
   top: 50,
 
@@ -32,15 +30,6 @@ const popUpStyles = css({
   boxShadow: `0px 1px 2px ${cssVar('highlightColor')}, 0px 2px 12px ${cssVar(
     'highlightColor'
   )}`,
-
-  display: 'none',
-});
-
-/**
- * changes the display style from none to block when the share button is pressed.
- */
-const popUpActiveStyles = css({
-  display: 'block',
 });
 
 /**
@@ -56,8 +45,8 @@ const innerPopUpStyles = css({
  * The styles for the description of the pop up.
  */
 const descriptionStyles = css(p14Regular, {
+  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
   marginTop: '6px',
-  opacity: 0.8,
 });
 
 /**
@@ -128,35 +117,39 @@ export const NotebookSharingPopUp = ({
     <div css={{ position: 'relative' }}>
       <Button onClick={() => setShareMenuOpen(!shareMenuOpen)}>Share</Button>
 
-      <div css={[popUpStyles, shareMenuOpen && popUpActiveStyles]}>
-        <div css={innerPopUpStyles}>
-          <div>
-            <p css={css(p14Medium)}>Share public link</p>
-            <p css={descriptionStyles}>Enable to share links with the public</p>
+      {shareMenuOpen && (
+        <div css={[popUpStyles]}>
+          <div css={innerPopUpStyles}>
+            <div>
+              <p css={css(p14Medium)}>Share public link</p>
+              <p css={descriptionStyles}>
+                Enable to share links with the public
+              </p>
+            </div>
+            <Toggle
+              active={shareLinkVisible}
+              onChange={(active) => {
+                setShareLinkVisible(active);
+                onToggleShare();
+              }}
+            />
           </div>
-          <Toggle
-            active={shareLinkVisible}
-            onChange={(active) => {
-              setShareLinkVisible(active);
-              onToggleShare();
-            }}
-          />
-        </div>
 
-        <Collapse in={shareLinkVisible}>
-          <div css={clipboardWrapperStyles}>
-            <CopyToClipboard text={link}>
-              <button css={copyButtonStyles}>
-                <span css={copyButtonIconStyles}>
-                  <Link />
-                </span>{' '}
-                Copy
-              </button>
-            </CopyToClipboard>
-            <p css={padLinkTextStyles}>{link}</p>
-          </div>
-        </Collapse>
-      </div>
+          {shareLinkVisible && (
+            <div css={clipboardWrapperStyles}>
+              <CopyToClipboard text={link}>
+                <button css={copyButtonStyles}>
+                  <span css={copyButtonIconStyles}>
+                    <Link />
+                  </span>{' '}
+                  Copy
+                </button>
+              </CopyToClipboard>
+              <p css={padLinkTextStyles}>{link}</p>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };

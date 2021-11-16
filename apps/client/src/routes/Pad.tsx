@@ -3,12 +3,33 @@ import { PermissionType, useSharePadWithSecret } from '@decipad/queries';
 import { LoadingSpinnerPage, NotebookTopbar } from '@decipad/ui';
 import styled from '@emotion/styled';
 import { FC, useState } from 'react';
-import { Link, useHistory, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { getSecretPadLink } from '../lib/secret';
 import { useGetPadById } from '../queries/useGetPadById';
 
 const Wrapper = styled('div')({
+  display: 'grid',
+  gridTemplate: `
+    "topbar" auto
+    "editor" 1fr
+    /100%
+  `,
+
   padding: '16px',
+});
+
+const EditorWrapper = styled('main')({
+  gridArea: 'editor',
+  position: 'relative',
+  marginTop: '32px',
+});
+const EditorInner = styled('div')({
+  maxWidth: '120ch',
+  margin: 'auto',
+});
+
+const TopbarWrapper = styled('header')({
+  gridArea: 'topbar',
 });
 
 const ErrorWrapper = styled('div')({
@@ -35,16 +56,6 @@ const LinkButton = styled(Link)({
   display: 'flex',
   alignItems: 'center',
   gap: '0.75rem',
-});
-
-const EditorWrapper = styled('div')({
-  position: 'relative',
-  marginTop: '32px',
-});
-
-const EditorInner = styled('div')({
-  maxWidth: '120ch',
-  margin: 'auto',
 });
 
 export interface PadProps {
@@ -84,32 +95,6 @@ export const Pad = ({ workspaceId, padId }: PadProps): ReturnType<FC> => {
 
   return (
     <Wrapper>
-      <NotebookTopbar
-        workspaceName={data.getPadById?.workspace.name || ''}
-        notebookName={data.getPadById?.name || '<unnamed notebook>'}
-        workspaceHref={`/workspaces/${workspaceId}`}
-        users={data.getPadById?.access.users || []}
-        isAdmin={data.getPadById?.myPermissionType === 'ADMIN'}
-        link={
-          shareSecret
-            ? getSecretPadLink(workspaceId, padId, shareSecret)
-            : 'Loading...'
-        }
-        onToggleShare={async () => {
-          if (!shareSecret && !secretLoading) {
-            const response = await sharePadWithSecret({
-              variables: {
-                id: padId,
-                permissionType: PermissionType.READ,
-                canComment: false,
-              },
-            });
-            if (response?.data?.sharePadWithSecret) {
-              setShareSecret(response.data.sharePadWithSecret);
-            }
-          }
-        }}
-      />
       <EditorWrapper>
         <EditorInner>
           {data && data.getPadById && (
@@ -122,6 +107,34 @@ export const Pad = ({ workspaceId, padId }: PadProps): ReturnType<FC> => {
           )}
         </EditorInner>
       </EditorWrapper>
+      <TopbarWrapper>
+        <NotebookTopbar
+          workspaceName={data.getPadById?.workspace.name || ''}
+          notebookName={data.getPadById?.name || '<unnamed notebook>'}
+          workspaceHref={`/workspaces/${workspaceId}`}
+          users={data.getPadById?.access.users || []}
+          isAdmin={data.getPadById?.myPermissionType === 'ADMIN'}
+          link={
+            shareSecret
+              ? getSecretPadLink(workspaceId, padId, shareSecret)
+              : 'Loading...'
+          }
+          onToggleShare={async () => {
+            if (!shareSecret && !secretLoading) {
+              const response = await sharePadWithSecret({
+                variables: {
+                  id: padId,
+                  permissionType: PermissionType.READ,
+                  canComment: false,
+                },
+              });
+              if (response?.data?.sharePadWithSecret) {
+                setShareSecret(response.data.sharePadWithSecret);
+              }
+            }
+          }}
+        />
+      </TopbarWrapper>
     </Wrapper>
   );
 };
