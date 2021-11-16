@@ -1,18 +1,7 @@
 {
-  "extends": "../../tsconfig.json",
+  // This file is not used in compilation. It is here just for a nice editor experience.
+  "extends": "@tsconfig/docusaurus/tsconfig.json",
   "compilerOptions": {
-    "lib": ["esnext", "dom"],
-    "jsx": "preserve",
-    "noEmit": false
-  },
-  "include": ["src"],
-  "exclude": [],
-  "references": [
-    {
-      "path": "../../libs/ui",
-    },
-    {
-      "path": "../../libs/language"
-    }
-  ]
+    "baseUrl": "."
+  }
 }

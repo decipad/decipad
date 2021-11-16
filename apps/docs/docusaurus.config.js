@@ -20,17 +20,16 @@ const config = {
       '@docusaurus/preset-classic',
       /** @type {import('@docusaurus/preset-classic').Options} */
       ({
-        language: {
-          sidebarPath: require.resolve('./sidebars.js'),
-          // Please change this to your repo.
-          editUrl: 'https://github.com/decipad/decipad/edit/main/apps/docs/',
-          routeBasePath: '/',
-        },
         docs: {
           sidebarPath: require.resolve('./sidebars.js'),
           // Please change this to your repo.
-          editUrl: 'https://github.com/decipad/decipad/edit/main/apps/docs/',
-          routeBasePath: '/',
+          editUrl: 'https://github.com/facebook/docusaurus/edit/main/website/',
+        },
+        blog: {
+          showReadingTime: true,
+          // Please change this to your repo.
+          editUrl:
+            'https://github.com/facebook/docusaurus/edit/main/website/blog/',
         },
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
@@ -48,21 +47,18 @@ const config = {
         title: 'Deci',
         logo: {
           alt: 'Deci',
-          src: 'img/deci-logo-brand.png',
+          src: '/img/deci-logo-brand.png',
         },
         items: [
           {
-            href: '/docs/language/start',
+            type: 'doc',
+            docId: 'language/start',
             position: 'left',
             label: 'Language',
           },
+          { to: '/blog', label: 'Blog', position: 'left' },
           {
-            href: 'https://dev.decipad.com/playground',
-            label: 'Playground',
-            position: 'left',
-          },
-          {
-            href: 'https://github.com/decipad/decipad',
+            href: 'https://github.com/decipad/docs',
             label: 'GitHub',
             position: 'right',
           },
@@ -75,7 +71,7 @@ const config = {
             title: 'Docs',
             items: [
               {
-                label: 'Deci language',
+                label: 'Tutorial',
                 to: '/docs/language/start',
               },
             ],
@@ -84,12 +80,16 @@ const config = {
             title: 'Community',
             items: [
               {
+                label: 'Stack Overflow',
+                href: 'https://stackoverflow.com/questions/tagged/docusaurus',
+              },
+              {
                 label: 'Discord',
-                href: 'https://discordapp.com/invite/HwDMqwbGmc',
+                href: 'https://discordapp.com/invite/docusaurus',
               },
               {
                 label: 'Twitter',
-                href: 'https://twitter.com/decipad',
+                href: 'https://twitter.com/docusaurus',
               },
             ],
           },
@@ -97,8 +97,12 @@ const config = {
             title: 'More',
             items: [
               {
+                label: 'Blog',
+                to: '/blog',
+              },
+              {
                 label: 'GitHub',
-                href: 'https://github.com/decipad',
+                href: 'https://github.com/facebook/docusaurus',
               },
             ],
           },

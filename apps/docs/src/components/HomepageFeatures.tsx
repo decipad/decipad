@@ -1,4 +1,3 @@
-/* eslint-disable import/no-extraneous-dependencies */
 /**
  * Copyright (c) Facebook, Inc. and its affiliates.
  *
@@ -17,33 +16,33 @@ type FeatureItem = {
 
 const FeatureList: FeatureItem[] = [
   {
-    title: 'Examples Gallery',
+    title: 'Easy to Use',
     image: '/docs/img/undraw_docusaurus_mountain.svg',
     description: (
-      <ul>
-        <li>Examples gallery content here</li>
-        <li>Examples gallery content here</li>
-      </ul>
+      <>
+        Docusaurus was designed from the ground up to be easily installed and
+        used to get your website up and running quickly.
+      </>
     ),
   },
   {
-    title: 'Help Articles',
+    title: 'Focus on What Matters',
     image: '/docs/img/undraw_docusaurus_tree.svg',
     description: (
-      <ul>
-        <li>Help articles content here</li>
-        <li>Help articles content here</li>
-      </ul>
+      <>
+        Docusaurus lets you focus on your docs, and we&apos;ll do the chores. Go
+        ahead and move your docs into the <code>docs</code> directory.
+      </>
     ),
   },
   {
-    title: 'Technical docs',
+    title: 'Powered by React',
     image: '/docs/img/undraw_docusaurus_react.svg',
     description: (
-      <ul>
-        <li>Technical docs content here</li>
-        <li>Technical docs content here</li>
-      </ul>
+      <>
+        Extend or customize your website layout by reusing React. Docusaurus can
+        be extended while reusing the same header and footer.
+      </>
     ),
   },
 ];
