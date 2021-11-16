@@ -85,7 +85,7 @@ const config = {
               },
               {
                 label: 'Discord',
-                href: 'https://discord.gg/9DDBAqwA',
+                href: 'https://discordapp.com/invite/HwDMqwbGmc',
               },
               {
                 label: 'Twitter',
