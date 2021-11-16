@@ -62,7 +62,7 @@ export const NumberResult = ({ type, value }: ResultContentProps) => {
         {sign}
         {formattedIntegerPart}
         {decimalPart && removeFpArtifacts(decimalPart)}
-        {type.unit ? ` ${type.toString()}` : ''}
+        {type.unit ? ` ${type.toString(value)}` : ''}
       </>
     );
   }
