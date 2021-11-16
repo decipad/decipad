@@ -56,7 +56,7 @@ const config = {
             position: 'left',
             label: 'Language',
           },
-          { to: '/blog', label: 'Blog', position: 'left' },
+          { to: '/blog', label: 'Articles', position: 'left' },
           {
             href: 'https://github.com/decipad/docs',
             label: 'GitHub',
@@ -68,10 +68,10 @@ const config = {
         style: 'dark',
         links: [
           {
-            title: 'Docs',
+            title: 'Deci Language',
             items: [
               {
-                label: 'Tutorial',
+                label: 'Deci Language',
                 to: '/docs/language/start',
               },
             ],
@@ -97,12 +97,12 @@ const config = {
             title: 'More',
             items: [
               {
-                label: 'Blog',
-                to: '/blog',
+                label: 'Articles',
+                to: '/docs/blog',
               },
               {
                 label: 'GitHub',
-                href: 'https://github.com/facebook/docusaurus',
+                href: 'https://github.com/decipad/docs',
               },
             ],
           },
