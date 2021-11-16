@@ -1,4 +1,6 @@
 const {
+  // intentionally taken out of the config because we have a preset
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   testEnvironment,
   setupFilesAfterEnv = [],
   ...domConfig
