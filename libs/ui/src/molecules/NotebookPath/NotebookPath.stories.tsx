@@ -12,5 +12,5 @@ export default {
 } as Meta;
 
 export const Normal: Story<typeof args> = (props) => (
-  <NotebookPath {...props} />
+  <NotebookPath workspaceHref="" {...props} />
 );
