@@ -9,14 +9,7 @@ import React from 'react';
 import clsx from 'clsx';
 import styles from './HomepageFeatures.module.css';
 
-type FeatureItem = {
-  title: string;
-  image: string;
-  description: JSX.Element;
-  href: string;
-};
-
-const FeatureList: FeatureItem[] = [
+const FeatureList = [
   {
     title: 'Examples Gallery',
     image: '/docs/img/undraw_docusaurus_mountain.svg',
@@ -37,7 +30,7 @@ const FeatureList: FeatureItem[] = [
   },
 ];
 
-function Feature({ title, image, description, href }: FeatureItem) {
+function Feature({ title, image, description, href }) {
   return (
     <div className={clsx('col col--4')}>
       <div className="text--center">
@@ -57,7 +50,8 @@ function Feature({ title, image, description, href }: FeatureItem) {
   );
 }
 
-export default function HomepageFeatures(): JSX.Element {
+// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
+export default function HomepageFeatures() {
   return (
     <section className={styles.features}>
       <div className="container">
