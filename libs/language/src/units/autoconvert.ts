@@ -10,7 +10,6 @@ import { zip } from '../utils';
 
 export function autoconvertResult(value: Value, type: Type): Value {
   if (type.type === 'number') {
-    console.log('convert to', type.unit?.args);
     const units = (type.unit && type.unit.args) || [];
     return fromJS(
       units.reduce(

@@ -28,7 +28,11 @@ export function convertBetweenUnits(
   from: Unit,
   to: Unit
 ): Fraction {
-  if (from === to) {
+  if (
+    from.unit === to.unit &&
+    from.multiplier === to.multiplier &&
+    from.exp === to.exp
+  ) {
     return n;
   }
   if (!areUnitsConvertible(from.unit, to.unit)) {
@@ -39,8 +43,6 @@ export function convertBetweenUnits(
 
   const fromUnit = getDefined(getUnitByName(from.unit));
   const toUnit = getDefined(getUnitByName(to.unit));
-
-  console.log('to unit:', to);
 
   return toUnit
     .fromBaseQuantity(fromUnit.toBaseQuantity(n.mul(from.multiplier)))
