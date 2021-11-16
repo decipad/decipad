@@ -21,7 +21,7 @@ describe('Pad Topbar', () => {
     expect(queryByText(/share/i)).toBeNull();
   });
 
-  it("renders the share button when admin", () => {
+  it('renders the share button when admin', () => {
     const { getByText } = render(
       <NotebookTopbar
         workspaceHref="/workspaces/johndoespad"

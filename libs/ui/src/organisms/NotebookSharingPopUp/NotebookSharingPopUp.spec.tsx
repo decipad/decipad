@@ -27,5 +27,5 @@ describe('Pad Sharing Pop Up', () => {
     );
 
     expect(queryByText('peanut-butter-jelly-time-peanut-')).toBeNull();
-  })
+  });
 });

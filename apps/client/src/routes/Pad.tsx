@@ -53,7 +53,6 @@ export interface PadProps {
 }
 
 export const Pad = ({ workspaceId, padId }: PadProps): ReturnType<FC> => {
-  const history = useHistory();
   const { search } = useLocation();
   const secret = new URLSearchParams(search).get('secret') ?? undefined;
 

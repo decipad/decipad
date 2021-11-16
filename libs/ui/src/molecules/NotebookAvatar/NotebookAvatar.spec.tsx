@@ -9,7 +9,7 @@ describe('Pad Avatar', () => {
 
     expect(queryByText(/john doe/i)).toBeNull();
     expect(queryByText(/admin/i)).toBeNull();
-  })
+  });
 
   it('renders the user name', () => {
     const { getByText } = render(
