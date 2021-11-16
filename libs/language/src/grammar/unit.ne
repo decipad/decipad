@@ -48,6 +48,11 @@ const multiplierPrefixes = {
 }
 
 const trimPrefix = unitName => {
+  for (const fullPrefix of Object.keys(multiplierPrefixes)) {
+    if (unitName.indexOf(fullPrefix) === 0) {
+      return [multiplierPrefixes[fullPrefix], unitName.substring(fullPrefix.length)];
+    }
+  }
   if (unitName.startsWith('da')) {
     return [multiplierPrefixes.deca, unitName.slice(2)]
   } else if (unitName[0] in abbreviatedPrefixes) {
@@ -90,19 +95,27 @@ const parseUnit = unitString => {
 }
 %}
 
-units -> unit                                           {%
+units -> unitBit                                        {%
+                                                        ([units]) =>
+                                                          addLoc({
+                                                            type: 'units',
+                                                            args: units.units
+                                                          }, units)
+                                                        %}
+
+unitBit -> unit                                         {%
                                                         ([u]) =>
                                                           addLoc({ units: [u] }, u)
                                                         %}
 
-units -> unit "*" units                                 {%
+unitBit -> unit "*" unitBit                             {%
                                                         (d) =>
                                                           addArrayLoc({
                                                             units: [d[0], ...d[2].units],
                                                           }, d)
                                                         %}
 
-units -> unit "/" units                                 {%
+unitBit -> unit "/" unitBit                             {%
                                                         (d) => {
                                                           const [second, ...rest] = d[2].units
 

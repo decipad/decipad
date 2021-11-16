@@ -1,3 +1,4 @@
+import Fraction from 'fraction.js';
 import { Class } from 'utility-types';
 import { AST, Time } from '.';
 
@@ -7,8 +8,6 @@ type WalkFn = (node: AST.Node, path: number[]) => void;
 
 export const walk = (node: AST.Node, fn: WalkFn, path: number[] = []) => {
   fn(node, path);
-
-  if (node.type === 'literal') return;
 
   for (let index = 0; index < node.args.length; index++) {
     const arg = node.args[index];
@@ -32,16 +31,26 @@ export function n<K extends AST.Node['type'], N extends AST.TypeToNode[K]>(
 
 export const block = (...contents: AST.Statement[]) => n('block', ...contents);
 
+export const units = (...units: AST.Unit[]) =>
+  units.length > 0 ? n('units', ...units) : null;
+
+const multiplierFromUnit = (units: AST.Unit[]): number => {
+  return units
+    .map((unit) => unit.multiplier ** unit.exp)
+    .reduce((acc, n) => acc * n, 1);
+};
+
 type LitType = number | string | boolean;
 export function l(value: LitType, ...units: AST.Unit[]): AST.Literal {
-  const unitArg = units.length > 0 ? units : null;
+  const unitArg = units.length > 0 ? n('units', ...units) : null;
 
   if (typeof value === 'number') {
-    return n('literal', 'number', value, unitArg);
+    const fraction = new Fraction(value, 1 / multiplierFromUnit(units));
+    return n('literal', 'number', value, unitArg, fraction);
   } else if (typeof value === 'boolean') {
-    return n('literal', 'boolean', value, unitArg);
+    return n('literal', 'boolean', value);
   } else {
-    return n('literal', 'string', value, unitArg);
+    return n('literal', 'string', value);
   }
 }
 
@@ -58,7 +67,10 @@ export function timeQuantity(items: { [unit in Time.Unit]?: number }) {
 export function col(...values: (LitType | AST.Expression)[]): AST.Column {
   return n(
     'column',
-    values.map((value) => (isExpression(value) ? value : l(value)))
+    n(
+      'column-items',
+      ...values.map((value) => (isExpression(value) ? value : l(value)))
+    )
   );
 }
 
@@ -84,13 +96,13 @@ export function range(
 }
 
 export function table(items: Record<string, AST.Expression>): AST.Table {
-  const tableCols = [];
+  const args: AST.Table['args'] = [];
+
   for (const [key, value] of Object.entries(items)) {
-    tableCols.push(n('coldef', key));
-    tableCols.push(value);
+    args.push(n('table-column', n('coldef', key), value));
   }
 
-  return n('table', ...tableCols);
+  return n('table', ...args);
 }
 
 export function tableDef(
@@ -111,7 +123,7 @@ export function r(fName: string) {
   return n('ref', fName);
 }
 
-export function as(left: AST.Expression, units: AST.Unit[]) {
+export function as(left: AST.Expression, units: AST.Units) {
   return n('as', left, units);
 }
 
@@ -132,8 +144,9 @@ export function given(varName: string, body: AST.Expression) {
   return n('given', n('ref', varName), body);
 }
 
-export function prop(varName: string, propName: string) {
-  return n('property-access', n('ref', varName), propName);
+export function prop(thing: string | AST.Expression, propName: string) {
+  const asExp = typeof thing === 'string' ? n('ref', thing) : thing;
+  return n('property-access', asExp, propName);
 }
 
 export function getOfType<
@@ -275,4 +288,8 @@ export const anyMappingToMap = <T>(mapping: AnyMapping<T>): Map<string, T> => {
 
 export function identity<T>(o: T): T {
   return o;
+}
+
+export function F(n: number, d = 1) {
+  return new Fraction(n, d);
 }

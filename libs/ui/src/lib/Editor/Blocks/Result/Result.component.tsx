@@ -50,11 +50,7 @@ export const ResultContent = (props: ResultContentProps) => {
   if (type == null) return null;
 
   if (type.type === 'number') {
-    return (
-      <>
-        <NumberResult {...props} />
-      </>
-    );
+    return <NumberResult {...props} />;
   }
   if (type.type === 'boolean' || type.type === 'string') {
     return <>{String(value)}</>;

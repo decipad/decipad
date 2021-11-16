@@ -6,20 +6,29 @@ export const baseUnit = 'kelvin';
 export const units: UnitOfMeasure[] = [
   {
     name: 'kelvin',
+    abbreviations: ['k'],
     baseQuantity: 'temperature',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
   },
   {
-    name: 'celcius',
+    name: 'celsius',
+    abbreviations: ['°c'],
     baseQuantity: 'temperature',
-    toBaseQuantity: (celcius) => celcius + 273.15,
-    fromBaseQuantity: (kelvin) => kelvin - 273.15,
+    doesNotScaleOnConversion: true,
+    toBaseQuantity: (celsius) => celsius.add(273.15),
+    fromBaseQuantity: (kelvin) => kelvin.sub(273.15),
   },
   {
     name: 'fahrenheit',
+    abbreviations: ['°f'],
     baseQuantity: 'temperature',
-    toBaseQuantity: (fahrenheit) => (fahrenheit - 32) * (5 / 9) + 273.15,
-    fromBaseQuantity: (kelvin) => ((kelvin - 273.15) * 9) / 5 + 32,
+    doesNotScaleOnConversion: true,
+    toBaseQuantity: (fahrenheit) =>
+      fahrenheit
+        .sub(32)
+        .mul(5 / 9)
+        .add(273.15),
+    fromBaseQuantity: (kelvin) => kelvin.sub(273.15).mul(9).div(5).add(32),
   },
 ];

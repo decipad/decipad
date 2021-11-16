@@ -1,8 +1,8 @@
 import { AST } from '..';
 import { stringifyUnits } from '../type/units';
-import { getIdentifierString, isNode, isStatement, pairwise } from '../utils';
+import { getIdentifierString, isNode, isStatement } from '../utils';
 
-const prettyPrint = (node: AST.Node, indent: number) => {
+const prettyPrint = (node: AST.Node, indent: number): string => {
   const perLine = isStatement(node) || ['block', 'table'].includes(node.type);
 
   let printedArgs: string[];
@@ -10,16 +10,18 @@ const prettyPrint = (node: AST.Node, indent: number) => {
 
   switch (node.type) {
     case 'literal': {
-      const [type, value, units] = node.args;
-      if (type === 'number' && units != null && units.length > 0) {
-        return `${value}${stringifyUnits(units)}`;
-      } else {
-        return JSON.stringify(value);
-      }
+      const [, value, units] = node.args;
+      return [
+        JSON.stringify(value),
+        units && prettyPrint(units, indent + 1),
+      ].join('');
+    }
+    case 'units': {
+      return stringifyUnits(node);
     }
     case 'property-access': {
       const [ref, prop] = node.args;
-      return `(prop ${getIdentifierString(ref)}.${prop})`;
+      return `(prop ${prettyPrint(ref, indent + 1)}.${prop})`;
     }
     case 'function-call': {
       [fname] = node.args[0].args;
@@ -30,10 +32,21 @@ const prettyPrint = (node: AST.Node, indent: number) => {
     }
     case 'table': {
       fname = 'table';
-      printedArgs = Array.from(
-        pairwise<AST.ColDef, AST.Expression>(node.args),
-        ([colName, val]) => `${colName.args[0]} ${prettyPrint(val, indent + 1)}`
-      );
+      printedArgs = Array.from(node.args, (item) => {
+        if (item.type === 'table-column') {
+          const [colName, val] = item.args;
+          return `${colName.args[0]} ${prettyPrint(val, indent + 1)}`;
+        } else {
+          return `...${getIdentifierString(item.args[0])}`;
+        }
+      });
+      break;
+    }
+    case 'column': {
+      fname = 'column';
+      printedArgs = Array.from(node.args[0].args, (item) => {
+        return prettyPrint(item, indent + 1);
+      });
       break;
     }
     default: {

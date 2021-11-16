@@ -1,10 +1,13 @@
 export { AccountMenu } from './AccountMenu/AccountMenu';
+export { EditableTableHeader } from './EditableTableHeader/EditableTableHeader';
+export { EditorTable } from './EditorTable/EditorTable';
 export { EmptyWorkspaceCta } from './EmptyWorkspaceCta/EmptyWorkspaceCta';
 export { CodeResult } from './CodeResult/CodeResult';
 export { InlineCodeResult } from './InlineCodeResult/InlineCodeResult';
 export { InlineColumnResult } from './InlineColumnResult/InlineColumnResult';
 export { NotebookListItem } from './NotebookListItem/NotebookListItem';
 export { NotebookShareMenu } from './NotebookShareMenu/NotebookShareMenu';
+export { SlashCommandsMenu } from './SlashCommandsMenu/SlashCommandsMenu';
 export { TableColumnMenu } from './TableColumnMenu/TableColumnMenu';
 export { WorkspaceMenu } from './WorkspaceMenu/WorkspaceMenu';
 export { WorkspaceNavigation } from './WorkspaceNavigation/WorkspaceNavigation';

@@ -1,3 +1,4 @@
+import Fraction from 'fraction.js';
 import { Time } from '..';
 
 export interface Pos {
@@ -11,6 +12,13 @@ export interface Unit {
   exp: number;
   multiplier: number;
   known: boolean;
+  start?: Pos;
+  end?: Pos;
+}
+
+export interface Units {
+  type: 'units';
+  args: Unit[];
   start?: Pos;
   end?: Pos;
 }
@@ -61,11 +69,10 @@ export type Identifier = Ref | FuncRef | ExternalRef | Def | FuncDef | ColDef;
 
 // Literal number, char, string etc
 
-type U = Unit[] | null;
 type LitArgs =
-  | ['number', number, U]
-  | ['boolean', boolean, U]
-  | ['string', string, U];
+  | ['number', number, Units | null, Fraction]
+  | ['boolean', boolean]
+  | ['string', string];
 
 export interface Literal {
   type: 'literal';
@@ -111,29 +118,50 @@ export interface Date {
 
 export interface As {
   type: 'as';
-  args: [Expression, Unit[]];
+  args: [Expression, Units];
   start?: Pos;
   end?: Pos;
 }
 
 // Columns, tables
+export interface ColumnItems {
+  type: 'column-items';
+  args: Expression[];
+  start?: Pos;
+  end?: Pos;
+}
+
 export interface Column {
   type: 'column';
-  args: [contents: Expression[]];
+  args: [items: ColumnItems];
+  start?: Pos;
+  end?: Pos;
+}
+
+export interface TableColumn {
+  type: 'table-column';
+  args: [name: ColDef, column: Expression];
+  start?: Pos;
+  end?: Pos;
+}
+
+export interface TableSpread {
+  type: 'table-spread';
+  args: [spreadTableRef: Ref];
   start?: Pos;
   end?: Pos;
 }
 
 export interface Table {
   type: 'table';
-  args: (ColDef | Expression)[];
+  args: (TableColumn | TableSpread)[];
   start?: Pos;
   end?: Pos;
 }
 
 export interface PropertyAccess {
   type: 'property-access';
-  args: [Ref, string];
+  args: [Expression, string];
   start?: Pos;
   end?: Pos;
 }
@@ -222,9 +250,16 @@ export type Expression =
 
 export type Statement = FunctionDefinition | Assign | Expression;
 
-export type Lists = FunctionArgumentNames | ArgList;
+type Lists = FunctionArgumentNames | ArgList | ColumnItems;
 
-export type Node = Block | Statement | Identifier | Lists;
+export type Node =
+  | Block
+  | Statement
+  | Identifier
+  | Lists
+  | TableColumn
+  | TableSpread
+  | Units;
 
 export interface TypeToNode {
   def: Def;
@@ -240,7 +275,10 @@ export interface TypeToNode {
   range: Range;
   sequence: Sequence;
   date: Date;
+  'column-items': ColumnItems;
   column: Column;
+  'table-column': TableColumn;
+  'table-spread': TableSpread;
   table: Table;
   'property-access': PropertyAccess;
   assign: Assign;
@@ -249,5 +287,6 @@ export interface TypeToNode {
   given: Given;
   block: Block;
   'imported-data': ImportedData;
+  units: Units;
   as: As;
 }

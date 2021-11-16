@@ -1,21 +1,24 @@
 import { produce } from 'immer';
 import { dequal } from 'dequal';
+import Fraction from 'fraction.js';
+
+import type { AST } from '../parser';
 import { Type, build as t } from '../type';
 import { getDefined, getInstanceof, zip } from '../utils';
 import {
   Value,
-  AnyValue,
   fromJS,
   Scalar,
   Date,
   Column,
+  StringValue,
 } from '../interpreter/Value';
+import { RuntimeError } from '../interpreter/RuntimeError';
 
 import { overloadBuiltin } from './overloadBuiltin';
 import { BuiltinSpec } from './interfaces';
 import { dateOverloads } from './dateOverloads';
 import { approximateSubsetSumIndices } from './table';
-import { AST } from '..';
 
 const binopFunctor = ([a, b]: Type[]) =>
   Type.combine(a.isScalar('number'), b.sameAs(a));
@@ -28,23 +31,18 @@ const exponentiationFunctor = ([a, b]: Type[], values?: AST.Expression[]) => {
   const bValue = getDefined(getDefined(values)[1]);
   if (
     a.unit &&
-    a.unit.length > 0 &&
+    a.unit.args.length > 0 &&
     (bValue.type !== 'literal' || bValue.args[0] !== 'number')
   ) {
     return t.impossible('exponent value must be a literal number');
   }
-  return binopFunctor([a, removeUnit(b)]).mapType((a) =>
-    a.unit
-      ? produce(a, (arg1) => {
-          arg1.unit = getDefined(arg1.unit).map((u) =>
-            produce(u, (unit) => {
-              unit.exp =
-                (unit.exp || 1) *
-                (getDefined(bValue.args[1]).valueOf() as number);
-            })
-          );
-        })
-      : a
+  return binopFunctor([a, removeUnit(b)]).mapType(
+    produce((arg1) => {
+      for (const unit of arg1.unit?.args ?? []) {
+        unit.exp =
+          (unit.exp || 1) * (getDefined(bValue.args[1]).valueOf() as number);
+      }
+    })
   );
 };
 
@@ -78,7 +76,9 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
   },
   sqrt: {
     argCount: 1,
-    fn: (n) => Math.sqrt(n as number),
+    fn: (n: Fraction) => {
+      return getInstanceof(n, Fraction).pow(0.5);
+    },
     functor: ([n]) => Type.combine(n.isScalar('number'), n.divideUnit(2)),
   },
   ln: {
@@ -90,13 +90,15 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
     {
       argTypes: ['number', 'number'],
       fnValues: (n1, n2) =>
-        new Scalar(Number(n1.getData()) + Number(n2.getData())),
+        Scalar.fromValue(
+          (n1.getData() as Fraction).add(n2.getData() as Fraction)
+        ),
       functor: binopFunctor,
     },
     {
       argTypes: ['string', 'string'],
       fnValues: (n1, n2) =>
-        new Scalar(String(n1.getData()) + String(n2.getData())),
+        Scalar.fromValue(String(n1.getData()) + String(n2.getData())),
       functor: ([a, b]) =>
         Type.combine(a.isScalar('string'), b.isScalar('string')),
     },
@@ -105,20 +107,27 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
   '-': overloadBuiltin('-', 2, [
     {
       argTypes: ['number', 'number'],
-      fnValues: (a: AnyValue, b: AnyValue) =>
-        fromJS((a.getData() as number) - (b.getData() as number)),
+      fnValues: (a, b) =>
+        Scalar.fromValue(
+          (a.getData() as Fraction).sub(b.getData() as Fraction)
+        ),
       functor: binopFunctor,
     },
     ...dateOverloads['-'],
   ]),
   'unary-': {
     argCount: 1,
-    fn: (a) => -a,
+    fn: (a: Fraction) => a.neg(),
     functor: ([n]) => n.isScalar('number'),
   },
   '*': {
     argCount: 2,
-    fn: (a, b) => a * b,
+    fn: (a, b) => {
+      if (!(a instanceof Fraction)) {
+        throw new Error('a needs to be a fraction');
+      }
+      return a.mul(b);
+    },
     functor: ([a, b]) =>
       Type.combine(
         a.isScalar('number'),
@@ -128,7 +137,12 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
   },
   '/': {
     argCount: 2,
-    fn: (a, b) => a / b,
+    fn: (a, b) => {
+      if (!(a instanceof Fraction)) {
+        throw new Error('a needs to be a fraction');
+      }
+      return a.div(b);
+    },
     functor: ([a, b]) =>
       Type.combine(
         a.isScalar('number'),
@@ -138,12 +152,25 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
   },
   '%': {
     argCount: 2,
-    fn: (a, b) => a % b,
+    fn: (a: Fraction, b: Fraction) => a.mod(b),
     functor: binopFunctor,
   },
   '**': {
     argCount: 2,
-    fn: (a, b) => a ** b,
+    fn: (a: Fraction, b: Fraction) => {
+      const result = a.pow(b);
+      if (result == null) {
+        const resultNumber = a.valueOf() ** b.valueOf();
+        if (Number.isNaN(resultNumber)) {
+          throw new TypeError(
+            `**: result of applying ${b.toString()} is not rational`
+          );
+        }
+        return new Fraction(resultNumber);
+      }
+      return result;
+    },
+    noAutoconvert: true,
     functor: exponentiationFunctor,
   },
   '^': {
@@ -151,32 +178,32 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
   },
   '<': {
     argCount: 2,
-    fn: (a, b) => a < b,
+    fn: (a: Fraction, b: Fraction) => a.compare(b) < 0,
     functor: cmpFunctor,
   },
   '>': {
     argCount: 2,
-    fn: (a, b) => a > b,
+    fn: (a: Fraction, b: Fraction) => a.compare(b) > 0,
     functor: cmpFunctor,
   },
   '<=': {
     argCount: 2,
-    fn: (a, b) => a <= b,
+    fn: (a: Fraction, b: Fraction) => a.compare(b) <= 0,
     functor: cmpFunctor,
   },
   '>=': {
     argCount: 2,
-    fn: (a, b) => a >= b,
+    fn: (a: Fraction, b: Fraction) => a.compare(b) >= 0,
     functor: cmpFunctor,
   },
   '==': {
     argCount: 2,
-    fn: (a, b) => a === b,
+    fn: (a: Fraction, b: Fraction) => a.compare(b) === 0,
     functor: cmpFunctor,
   },
   '!=': {
     argCount: 2,
-    fn: (a, b) => a !== b,
+    fn: (a: Fraction, b: Fraction) => a.compare(b) !== 0,
     functor: cmpFunctor,
   },
   // Boolean ops
@@ -219,7 +246,7 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
       }
       return fromJS(1);
     },
-    functor: () => t.number(),
+    functorNoAutomap: () => t.number(),
   },
   cat: {
     argCount: 2,
@@ -381,6 +408,38 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
           });
         }
       }),
+  },
+  lookup: {
+    argCount: 2,
+    functor: ([table, index]) =>
+      Type.combine(
+        table
+          .isTable()
+          .mapType((t) => getDefined(t.columnTypes?.[0]?.isScalar('string'))),
+        index.isScalar('string'),
+        t.row(getDefined(table.columnTypes), getDefined(table.columnNames))
+      ),
+    fnValues: (table, needle) => {
+      table = getInstanceof(table, Column);
+      const needleString = getInstanceof(needle, StringValue).getData();
+      const firstColumn = getInstanceof(table.values[0], Column);
+
+      const rowIndex = firstColumn.values.findIndex(
+        (value) => value.getData() === needleString
+      );
+
+      if (rowIndex === -1) {
+        throw new RuntimeError(`Could not find row by index "${needleString}"`);
+      }
+
+      return Column.fromNamedValues(
+        Array.from(
+          table.values,
+          (column) => (column as Column).values[rowIndex]
+        ),
+        table.valueNames as string[]
+      );
+    },
   },
   // Range stuff
   contains: overloadBuiltin('contains', 2, [

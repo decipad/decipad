@@ -1,7 +1,7 @@
 import { dequal } from 'dequal';
 
-import { AST } from '..';
-import { InferError, inverseExponent, build as t } from '../type';
+import { AST, inferBlock } from '..';
+import { InferError, Type, inverseExponent, build as t } from '../type';
 
 import {
   l,
@@ -20,6 +20,8 @@ import {
   prop,
   importedData,
   assign,
+  units,
+  block,
 } from '../utils';
 
 import { makeContext } from './context';
@@ -30,6 +32,7 @@ import {
   inferProgram,
 } from './index';
 import { objectToMap, objectToTableType } from '../testUtils';
+import { TableColumn, TableSpread } from '../parser/ast-types';
 
 const nilPos = {
   line: 0,
@@ -38,7 +41,7 @@ const nilPos = {
 };
 let nilCtx = makeContext();
 const degC: AST.Unit = {
-  unit: 'celcius',
+  unit: 'celsius',
   exp: 1,
   multiplier: 1,
   known: true,
@@ -69,6 +72,11 @@ const meters: AST.Unit = {
   start: nilPos,
   end: nilPos,
 };
+
+expect.addSnapshotSerializer({
+  test: (item) => item instanceof Type,
+  serialize: (item: Type) => item.toString(),
+});
 
 afterEach(() => {
   nilCtx.nodeTypes = new Map();
@@ -392,6 +400,53 @@ describe('tables', () => {
       ).errorCause?.message
     ).toMatch(/MissingVar/);
   });
+
+  describe('table spreads', () => {
+    const base = tableDef('Base', { Idx: col('1', '2') });
+    const extend = (...cols: (TableColumn | TableSpread)[]) =>
+      assign('Extended', n('table', n('table-spread', r('Base')), ...cols));
+
+    it('extending with no new columns is just a copy', async () => {
+      expect(await inferBlock(block(base, extend()))).toMatchInlineSnapshot(
+        `table (2) { Idx = <string> }`
+      );
+    });
+
+    it('can add a column', async () => {
+      expect(
+        await inferBlock(
+          block(base, extend(n('table-column', n('coldef', 'New'), col(1, 2))))
+        )
+      ).toMatchInlineSnapshot(`table (2) { Idx = <string>, New = <number> }`);
+    });
+
+    it('needs the source table to be a table', async () => {
+      expect(
+        await inferBlock(block(assign('Base', l(1)), extend()))
+      ).toMatchInlineSnapshot(
+        `Error: This operation requires a table and a number was entered`
+      );
+    });
+
+    it('supports (previous)', async () => {
+      expect(
+        await inferBlock(
+          block(
+            base,
+            extend(
+              n(
+                'table-column',
+                n('coldef', 'WithPrev'),
+                c('previous', l(false))
+              )
+            )
+          )
+        )
+      ).toMatchInlineSnapshot(
+        `table (2) { Idx = <string>, WithPrev = <boolean> }`
+      );
+    });
+  });
 });
 
 describe('Property access', () => {
@@ -416,29 +471,20 @@ describe('Property access', () => {
   it('Property access errors', async () => {
     expect(
       (await inferExpression(scopeWithTable, prop('Table', 'A'))).errorCause
-    ).toMatchInlineSnapshot(`
-      InferError {
-        "spec": ErrSpec:free-form("message" => "The property A does not exist in Table"),
-      }
-    `);
+        ?.spec
+    ).toMatchInlineSnapshot(
+      `ErrSpec:free-form("message" => "The property A does not exist in Table")`
+    );
 
     expect(
       (await inferExpression(scopeWithTable, prop('NotATable', 'Col')))
-        .errorCause
-    ).toMatchInlineSnapshot(`
-      InferError {
-        "spec": ErrSpec:free-form("message" => "NotATable is not a table"),
-      }
-    `);
+        .errorCause?.spec.errType
+    ).toEqual('expectedButGot');
 
     expect(
       (await inferExpression(scopeWithTable, prop('MissingVar', 'Col')))
-        .errorCause
-    ).toMatchInlineSnapshot(`
-      InferError {
-        "spec": ErrSpec:missingVariable(["MissingVar"]),
-      }
-    `);
+        .errorCause?.spec
+    ).toMatchInlineSnapshot(`ErrSpec:missingVariable(["MissingVar"])`);
   });
 });
 
@@ -712,7 +758,7 @@ describe('Units', () => {
     const badUnits = c('+', l(1, degC), l(1, seconds));
     const ctxForError = makeContext();
 
-    const badUnitsError = InferError.expectedUnit([degC], [seconds]);
+    const badUnitsError = InferError.expectedUnit(units(degC), units(seconds));
     expect(await inferExpression(ctxForError, badUnits)).toEqual(
       t.impossible(badUnitsError).inNode(badUnits)
     );
@@ -765,14 +811,28 @@ describe('Data', () => {
 });
 
 describe('as', () => {
+  it('converts time quantity to number', async () => {
+    expect(
+      await inferExpression(
+        nilCtx,
+        as(timeQuantity({ second: 300 }), n('units', seconds))
+      )
+    ).toEqual(t.number([seconds]));
+  });
   it('converts unit-less number to united number', async () => {
-    expect(await inferExpression(nilCtx, as(l(3), [degC]))).toEqual(
+    expect(await inferExpression(nilCtx, as(l(3), n('units', degC)))).toEqual(
       t.number([degC])
     );
   });
   it('converts unit number to other unit number', async () => {
-    expect(await inferExpression(nilCtx, as(l(3, degC), [degF]))).toEqual(
-      t.number([degF])
-    );
+    expect(
+      await inferExpression(nilCtx, as(l(3, degC), n('units', degF)))
+    ).toEqual(t.number([degF]));
+  });
+
+  it('converts unitless column to other unitful column', async () => {
+    expect(
+      await inferExpression(nilCtx, as(col(l(1), l(2)), n('units', degF)))
+    ).toEqual(t.column(t.number([degF]), 2));
   });
 });

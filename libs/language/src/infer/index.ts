@@ -3,19 +3,13 @@ import { produce } from 'immer';
 
 import { AST, Time } from '..';
 import { InferError, Type, build as t } from '../type';
-import {
-  getDefined,
-  zip,
-  getIdentifierString,
-  getOfType,
-  pairwise,
-} from '../utils';
+import { getDefined, zip, getIdentifierString, getOfType } from '../utils';
 import { getDateFromAstForm } from '../date';
 
 import { callBuiltinFunctor } from '../builtins';
-import { Context, makeContext } from './context';
+import { Context, makeContext, pushStackAndPrevious } from './context';
 import { inferSequence } from './sequence';
-import { unifyColumnSizes } from './table';
+import { inferTable } from './table';
 import { resolve as resolveData } from '../data';
 import { inferData } from './data';
 import { inferAs } from './as';
@@ -35,20 +29,6 @@ const wrap =
       return type;
     }
   };
-
-/** Push the stack and set Context.hasPrevious for the duration of `fn` */
-const pushStackAndPrevious = async (
-  ctx: Context,
-  fn: () => Promise<Type>
-): Promise<Type> => {
-  const savedHasPrevious = ctx.hasPrevious;
-  ctx.hasPrevious = true;
-  try {
-    return await ctx.stack.withPush(fn);
-  } finally {
-    ctx.hasPrevious = savedHasPrevious;
-  }
-};
 
 /*
  Walk depth-first into an expanded AST.Expression, collecting the type of things beneath and checking it against the current iteration's constraints.
@@ -113,7 +93,7 @@ export const inferExpression = wrap(
       }
       case 'column': {
         const cellTypes = await pSeries(
-          expr.args[0].map((a) => () => inferExpression(ctx, a))
+          expr.args[0].args.map((a) => () => inferExpression(ctx, a))
         );
 
         const erroredCell = cellTypes.find((cell) => cell.errorCause != null);
@@ -137,52 +117,22 @@ export const inferExpression = wrap(
         }
       }
       case 'table': {
-        const columns = expr.args;
-
-        return pushStackAndPrevious(ctx, async () => {
-          const columnTypes = [];
-          const columnNames = [];
-
-          for (const [colDef, expr] of pairwise<AST.ColDef, AST.Expression>(
-            columns
-          )) {
-            const name = getIdentifierString(colDef);
-            // eslint-disable-next-line no-await-in-loop
-            const type = await inferExpression(ctx, expr);
-
-            // Bail on error
-            if (type.errorCause) {
-              return type;
-            }
-
-            ctx.stack.set(name, type);
-
-            columnTypes.push(type);
-            columnNames.push(name);
-          }
-
-          return unifyColumnSizes(ctx.inAssignment, columnTypes, columnNames);
-        });
+        return inferTable(ctx, expr);
       }
       case 'property-access': {
-        const tableName = getIdentifierString(expr.args[0]);
-        const propName = expr.args[1];
-        const table = ctx.stack.get(tableName);
+        const [thing, propName] = expr.args;
+        const table = (await inferExpression(ctx, thing)).isTableOrRow();
+        const tableName =
+          thing.type === 'ref' ? thing.args[0] : table.indexName;
 
-        const getFromTableOrRow = (names: string[], types: Type[]) => {
-          const index = names.indexOf(propName);
+        const getFromTableOrRow = (names: string[], types: Type[]) =>
+          types[names.indexOf(propName)] ??
+          t.impossible(
+            `The property ${propName} does not exist in ${tableName}`
+          );
 
-          if (index !== -1) {
-            return types[index];
-          } else {
-            return t.impossible(
-              `The property ${propName} does not exist in ${tableName}`
-            );
-          }
-        };
-
-        if (table?.rowCellNames != null && table?.rowCellTypes != null) {
-          return getFromTableOrRow(table.rowCellNames, table.rowCellTypes);
+        if (table.errorCause) {
+          return table;
         } else if (
           table?.columnNames != null &&
           table?.columnTypes != null &&
@@ -193,10 +143,12 @@ export const inferExpression = wrap(
             table.tableLength,
             table.indexName
           );
-        } else if (table != null) {
-          return t.impossible(`${tableName} is not a table`);
         } else {
-          return t.impossible(InferError.missingVariable(tableName));
+          const { rowCellNames, rowCellTypes } = table;
+          return getFromTableOrRow(
+            getDefined(rowCellNames),
+            getDefined(rowCellTypes)
+          );
         }
       }
       case 'function-call': {

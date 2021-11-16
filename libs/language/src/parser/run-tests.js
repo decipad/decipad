@@ -6,8 +6,9 @@ import { parse } from '.';
 const walkWithUnits = (ast, fn) => {
   walk(ast, (node, path) => {
     fn(node, path);
+
     if (node.type === 'literal' && node.args[2] != null) {
-      node.args[2].forEach((unit, i) => {
+      node.args[2].args.forEach((unit, i) => {
         fn(unit, [...path, i]);
       });
     }
@@ -98,12 +99,7 @@ export function runTests(tests) {
       let results;
       let parseError;
       try {
-        results = parse([
-          {
-            id: name,
-            source,
-          },
-        ]);
+        results = parse([{ id: name, source }]);
       } catch (err) {
         parseError = err;
       }
@@ -129,7 +125,7 @@ export function runTests(tests) {
         const solution = getCleanSolution(results, source, sourceMap, ast);
 
         try {
-          expect(solution.args).toStrictEqual(ast);
+          expect(solution.args).toMatchObject(ast);
         } catch (err) {
           console.error(prettyPrintAST(solution));
 
