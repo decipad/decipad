@@ -34,18 +34,19 @@ const activeSwitchStyles = css({
 });
 
 export interface ToggleProps {
-  onClick?: () => void;
+  active?: boolean;
+  onChange?: (newActive: boolean) => void;
 }
 
-export const Toggle = ({ onClick = noop }: ToggleProps): ReturnType<FC> => {
-  const [active, setActive] = useState(false);
-
+export const Toggle = ({
+  active,
+  onChange = noop,
+}: ToggleProps): ReturnType<FC> => {
   return (
     <button
       css={[toggleStyles, active && activeToggleStyles]}
       onClick={(e) => {
-        e.preventDefault();
-        setActive((prev) => !prev);
+        onChange(!active);
         onClick();
       }}
     >

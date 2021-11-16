@@ -1,12 +1,14 @@
 import { Meta, Story } from '@storybook/react';
 import { Toggle } from './Toggle';
 
+const args = {
+  active: false,
+};
+
 export default {
   title: 'Atoms / Toggle',
   component: Toggle,
-  argTypes: {
-    onClick: { action: 'clicked' },
-  },
+  args,
 } as Meta;
 
-export const Normal: Story = (args) => <Toggle {...args} />;
+export const Normal: Story<typeof args> = (props) => <Toggle {...props} />;

@@ -135,8 +135,8 @@ export const NotebookSharingPopUp = ({
             <p css={descriptionStyles}>Enable to share links with the public</p>
           </div>
           <Toggle
-            onClick={() => {
-              setShareLinkVisible((prev) => !prev);
+            onChange={(active) => {
+              setShareLinkVisible(active);
               onToggleShare();
             }}
           />
