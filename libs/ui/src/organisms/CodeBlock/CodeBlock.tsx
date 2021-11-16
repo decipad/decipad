@@ -1,10 +1,11 @@
-import { Children } from 'react';
-import { PlatePluginComponent } from '@udecode/plate';
+import { Children, FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
 import { useResults } from '@decipad/ui';
-import { InlineCodeResult } from '../../../../organisms';
-import { Result } from '../Result/Result.component';
-import { code, cssVar } from '../../../../primitives';
+import { AST } from '@decipad/language';
+import { InlineCodeResult } from '..';
+import { Result } from '../../lib/Editor/Blocks/Result/Result.component';
+import { code, cssVar } from '../../primitives';
+import { SlateElementProps } from '../../utils';
 
 const codeBlockStyles = css(code, {
   backgroundColor: 'rgba(240, 240, 242, 0.2)',
@@ -26,12 +27,18 @@ function getGridStyles(rows: number) {
   });
 }
 
-export const ModelBlockElement: PlatePluginComponent = ({
-  attributes,
+interface CodeBlockProps extends SlateElementProps {
+  readonly blockId: string;
+  readonly children: ReactNode;
+  readonly getStatement?: (statementIndex: number) => AST.Statement | null;
+}
+
+export const CodeBlock = ({
+  blockId,
   children,
-  element,
-}) => {
-  const { id: blockId = '' } = element;
+  getStatement = () => null,
+  slateAttrs,
+}: CodeBlockProps): ReturnType<FC> => {
   const { blockResults } = useResults();
   const block = blockResults[blockId];
 
@@ -40,14 +47,13 @@ export const ModelBlockElement: PlatePluginComponent = ({
   return (
     <div>
       <div spellCheck={false}>
-        <pre css={[codeBlockStyles, getGridStyles(rows)]} {...attributes}>
+        <pre css={[codeBlockStyles, getGridStyles(rows)]} {...slateAttrs}>
           {children}
           {block != null &&
             block.results.map(({ statementIndex, value, valueType }) => (
               <InlineCodeResult
                 key={statementIndex}
-                blockId={blockId}
-                statementIndex={statementIndex}
+                statement={getStatement(statementIndex)}
                 value={value}
                 type={valueType}
               />

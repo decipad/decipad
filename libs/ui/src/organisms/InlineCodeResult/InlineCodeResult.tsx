@@ -1,8 +1,7 @@
 import { css } from '@emotion/react';
-import { InBlockResult, isLiteralValueOrAssignment } from '@decipad/language';
+import { AST, InBlockResult } from '@decipad/language';
 import { cssVar, p12Regular, setCssVar } from '../../primitives';
 import { CodeResult } from '..';
-import { useComputer } from '../../lib/Contexts';
 
 const styles = css(p12Regular, {
   ...setCssVar('normalTextColor', cssVar('weakTextColor')),
@@ -31,21 +30,16 @@ function getRowStyles(
 }
 
 interface InlineCodeResultProps {
-  readonly blockId: string;
-  readonly statementIndex: number;
+  readonly statement: AST.Statement | null;
   readonly value: InBlockResult['value'];
   readonly type: InBlockResult['valueType'];
 }
 
 export const InlineCodeResult = ({
-  blockId,
-  statementIndex,
+  statement,
   value,
   type,
 }: InlineCodeResultProps): ReturnType<React.FC> => {
-  const computer = useComputer();
-
-  const statement = computer.getStatement(blockId, statementIndex);
   if (statement == null) {
     return <Empty />;
   }
@@ -72,3 +66,10 @@ export const InlineCodeResult = ({
 };
 
 const Empty = () => <div css={styles} contentEditable={false} />;
+
+function isLiteralValueOrAssignment(stmt: AST.Statement): boolean {
+  return (
+    stmt?.type === 'literal' ||
+    (stmt?.type === 'assign' && stmt.args[1].type === 'literal')
+  );
+}

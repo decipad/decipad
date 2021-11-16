@@ -25,8 +25,6 @@ import { Computer } from './Computer';
 
 export { Computer };
 
-export { isLiteralValueOrAssignment } from './utils';
-
 type ReqsWithCursor$ = Observable<
   readonly [ComputeRequest, ValueLocation | null]
 >;

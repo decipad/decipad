@@ -4,8 +4,6 @@ import { FC, useMemo, useEffect, useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import {
-  ComputerContextProvider,
-  makeComputerContextValue,
   ProgramBlocksContextProvider,
   ResultsContextProvider,
 } from '@decipad/ui';
@@ -19,6 +17,7 @@ import {
   SlashCommandsSelect,
   useSlashCommandsPlugin,
 } from './plugins/SlashCommands';
+import { ComputerContextProvider } from './contexts/Computer';
 
 export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
   const [editorId] = useState(nanoid);
@@ -80,7 +79,7 @@ export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
 export const NoDocSyncEditor = (props: PlateProps): ReturnType<FC> => {
   return (
     <DndProvider backend={HTML5Backend}>
-      <ComputerContextProvider value={makeComputerContextValue()}>
+      <ComputerContextProvider>
         <NoDocSyncEditorBase {...props} />
       </ComputerContextProvider>
     </DndProvider>

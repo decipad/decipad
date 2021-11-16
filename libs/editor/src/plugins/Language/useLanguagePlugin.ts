@@ -9,13 +9,13 @@ import {
   makeResultsContextValue,
   ResultsContextValue,
   ProgramBlocksContextValue,
-  useComputer,
 } from '@decipad/ui';
 import { ComputeRequest, makeComputeStream } from '@decipad/language';
 import { getCursorPos, CursorPos } from './getCursorPos';
 import { slateDocumentToComputeRequest } from './slateDocumentToComputeRequest';
 import { SlateNode } from './common';
 import { ELEMENT_IMPORT_DATA } from '../../utils/elementTypes';
+import { useComputer } from '../../contexts/Computer';
 
 interface UseLanguagePluginRet {
   languagePlugin: PlatePlugin;

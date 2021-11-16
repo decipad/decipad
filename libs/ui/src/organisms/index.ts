@@ -2,6 +2,7 @@ export { AccountMenu } from './AccountMenu/AccountMenu';
 export { EditableTableHeader } from './EditableTableHeader/EditableTableHeader';
 export { EditorTable } from './EditorTable/EditorTable';
 export { EmptyWorkspaceCta } from './EmptyWorkspaceCta/EmptyWorkspaceCta';
+export { CodeBlock } from './CodeBlock/CodeBlock';
 export { CodeResult } from './CodeResult/CodeResult';
 export { InlineCodeResult } from './InlineCodeResult/InlineCodeResult';
 export { InlineColumnResult } from './InlineColumnResult/InlineColumnResult';
