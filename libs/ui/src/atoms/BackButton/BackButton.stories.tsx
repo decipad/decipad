@@ -6,4 +6,4 @@ export default {
   component: BackButton,
 } as Meta;
 
-export const Normal: Story = (args) => <BackButton href="" />;
+export const Normal: Story = () => <BackButton href="" />;

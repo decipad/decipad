@@ -45,7 +45,7 @@ export const NotebookTopbar = ({
         <NotebookPath
           workspaceName={workspaceName}
           notebookName={notebookName}
-          href={workspaceHref}
+          workspaceHref={workspaceHref}
         />
       </div>
 

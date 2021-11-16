@@ -2,7 +2,7 @@ import { Meta, Story } from '@storybook/react';
 import { ComponentProps } from 'react';
 import { NotebookTopbar } from './NotebookTopbar';
 
-const args: ComponentProps<typeof NotebookTopbar> = {
+const args: Omit<ComponentProps<typeof NotebookTopbar>, 'workspaceHref'> = {
   workspaceName: "John's Workspace",
   notebookName: 'My first pad',
   users: [
@@ -20,5 +20,5 @@ export default {
 } as Meta;
 
 export const Normal: Story<typeof args> = (props) => (
-  <NotebookTopbar {...props} />
+  <NotebookTopbar workspaceHref="" {...props} />
 );

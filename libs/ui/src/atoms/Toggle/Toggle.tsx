@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { FC, useState } from 'react';
+import { FC } from 'react';
 import { cssVar, shortAnimationDuration } from '../../primitives';
 import { noop } from '../../utils';
 
@@ -45,9 +45,8 @@ export const Toggle = ({
   return (
     <button
       css={[toggleStyles, active && activeToggleStyles]}
-      onClick={(e) => {
+      onClick={() => {
         onChange(!active);
-        onClick();
       }}
     >
       <span
