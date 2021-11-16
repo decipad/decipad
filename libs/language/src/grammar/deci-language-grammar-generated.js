@@ -6,6 +6,27 @@ function id(x) {
 
 import { tokenizer } from './tokenizer';
 
+import Fraction from 'fraction.js';
+
+function numberLiteralFromUnits(parentNode, n, units = null) {
+  const mult =
+    (!units && 1) ||
+    units.args
+      .map((unit) => unit.multiplier ** (unit.exp || 1))
+      .reduce((acc, mult) => acc * mult, 1);
+
+  const fraction = new Fraction(n, 1 / mult);
+
+  const node = {
+    type: 'literal',
+    args: ['number', n * mult, units, fraction],
+  };
+  if (Array.isArray(parentNode)) {
+    return addArrayLoc(node, parentNode);
+  }
+  return addLoc(node, parentNode);
+}
+
 const abbreviatedPrefixes = {
   y: 'yocto',
   z: 'zepto',
@@ -53,6 +74,14 @@ const multiplierPrefixes = {
 };
 
 const trimPrefix = (unitName) => {
+  for (const fullPrefix of Object.keys(multiplierPrefixes)) {
+    if (unitName.indexOf(fullPrefix) === 0) {
+      return [
+        multiplierPrefixes[fullPrefix],
+        unitName.substring(fullPrefix.length),
+      ];
+    }
+  }
   if (unitName.startsWith('da')) {
     return [multiplierPrefixes.deca, unitName.slice(2)];
   } else if (unitName[0] in abbreviatedPrefixes) {
@@ -342,7 +371,7 @@ let ParserRules = [
       addLoc(
         {
           type: 'literal',
-          args: ['boolean', true, null],
+          args: ['boolean', true],
         },
         d[0]
       ),
@@ -354,7 +383,7 @@ let ParserRules = [
       addLoc(
         {
           type: 'literal',
-          args: ['boolean', false, null],
+          args: ['boolean', false],
         },
         d[0]
       ),
@@ -363,13 +392,7 @@ let ParserRules = [
     name: 'number',
     symbols: ['unitlessNumber'],
     postprocess: ([n]) => {
-      return addLoc(
-        {
-          type: 'literal',
-          args: ['number', n.n, null],
-        },
-        n
-      );
+      return numberLiteralFromUnits(n, n.n);
     },
   },
   { name: 'number$ebnf$1', symbols: ['___'], postprocess: id },
@@ -384,28 +407,15 @@ let ParserRules = [
     name: 'number',
     symbols: ['unitlessNumber', 'number$ebnf$1', 'units'],
     postprocess: (d) => {
-      const n = d[0];
-      const units = d[2];
-      return addArrayLoc(
-        {
-          type: 'literal',
-          args: ['number', n.n, d[2]],
-        },
-        d
-      );
+      const [n, _, units] = d;
+      return numberLiteralFromUnits(d, n.n, units);
     },
   },
   {
     name: 'percentage',
     symbols: ['decimal', { literal: '%' }],
     postprocess: (d) => {
-      return addArrayLoc(
-        {
-          type: 'literal',
-          args: ['number', d[0].n / 100, null],
-        },
-        d
-      );
+      return numberLiteralFromUnits(d, d[0].n / 100);
     },
   },
   {
@@ -517,7 +527,7 @@ let ParserRules = [
       return addLoc(
         {
           type: 'literal',
-          args: ['string', string.value, null],
+          args: ['string', string.value],
         },
         string
       );
@@ -1155,11 +1165,7 @@ let ParserRules = [
   { name: 'primary', symbols: ['functionCall'], postprocess: id },
   { name: 'primary', symbols: ['literal'], postprocess: id },
   { name: 'primary', symbols: ['ref'], postprocess: id },
-  {
-    name: 'primary',
-    symbols: [{ literal: '(' }, '_', 'expression', '_', { literal: ')' }],
-    postprocess: (d) => addArrayLoc(d[2], d),
-  },
+  { name: 'primary', symbols: ['parenthesizedExpression'], postprocess: id },
   {
     name: 'primary',
     symbols: [{ literal: '-' }, '_', 'expression'],
@@ -1167,6 +1173,7 @@ let ParserRules = [
       const expr = d[2];
       if (expr.type === 'literal' && expr.args[0] === 'number') {
         expr.args[1] = -expr.args[1];
+        expr.args[3] = expr.args[3] ? expr.args[3].neg() : expr.args[3];
         return addArrayLoc(
           {
             type: expr.type,
@@ -1230,17 +1237,31 @@ let ParserRules = [
       );
     },
   },
+  { name: 'primary$subexpression$2', symbols: ['ref'] },
+  { name: 'primary$subexpression$2', symbols: ['functionCall'] },
+  { name: 'primary$subexpression$2', symbols: ['parenthesizedExpression'] },
   {
     name: 'primary',
-    symbols: ['ref', '_', { literal: '.' }, '_', 'ref'],
+    symbols: [
+      'primary$subexpression$2',
+      '_',
+      { literal: '.' },
+      '_',
+      tokenizer.has('identifier') ? { type: 'identifier' } : identifier,
+    ],
     postprocess: (d) =>
       addArrayLoc(
         {
           type: 'property-access',
-          args: [d[0], d[4].args[0]],
+          args: [d[0][0], d[4].value],
         },
         d
       ),
+  },
+  {
+    name: 'parenthesizedExpression',
+    symbols: [{ literal: '(' }, '_', 'expression', '_', { literal: ')' }],
+    postprocess: (d) => addArrayLoc(d[2], d),
   },
   { name: 'additiveOperator$subexpression$1', symbols: [{ literal: '-' }] },
   { name: 'additiveOperator$subexpression$1', symbols: [{ literal: '+' }] },

@@ -16,6 +16,7 @@ import {
 
 import * as t from './build';
 
+export { setUnit };
 export * from './serialization';
 export { InferError, inverseExponent, t as build };
 
@@ -93,13 +94,13 @@ export class Type {
     throw new Error('panic: Type.combine() called with 0 arguments');
   }
 
-  toString(): string {
+  toString(value?: number): string {
     if (this.errorCause != null) {
       return `Error: ${this.errorCause.message}`;
     }
 
     if (this.columnSize != null && this.cellType != null) {
-      return `${this.cellType.toString()} x ${this.columnSize}`;
+      return `${this.cellType.toString(value)} x ${this.columnSize}`;
     }
 
     if (this.columnTypes != null && this.columnNames != null) {
@@ -123,7 +124,7 @@ export class Type {
     }
 
     if (this.unit != null && this.unit.args.length > 0) {
-      return stringifyUnits(this.unit);
+      return stringifyUnits(this.unit, value);
     }
 
     if (this.date != null) {
@@ -283,6 +284,19 @@ export class Type {
         return this;
       } else {
         return this.expected('table');
+      }
+    }).call(this);
+  }
+
+  isTableOrRow(): Type {
+    return propagate(function propagated(this: Type) {
+      if (
+        (this.columnNames != null && this.columnTypes != null) ||
+        (this.rowCellTypes != null && this.rowCellNames != null)
+      ) {
+        return this;
+      } else {
+        return this.expected('table or row');
       }
     }).call(this);
   }

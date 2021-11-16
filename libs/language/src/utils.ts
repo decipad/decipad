@@ -1,3 +1,4 @@
+import Fraction from 'fraction.js';
 import { Class } from 'utility-types';
 import { AST, Time } from '.';
 
@@ -33,16 +34,23 @@ export const block = (...contents: AST.Statement[]) => n('block', ...contents);
 export const units = (...units: AST.Unit[]) =>
   units.length > 0 ? n('units', ...units) : null;
 
+const multiplierFromUnit = (units: AST.Unit[]): number => {
+  return units
+    .map((unit) => unit.multiplier ** unit.exp)
+    .reduce((acc, n) => acc * n, 1);
+};
+
 type LitType = number | string | boolean;
 export function l(value: LitType, ...units: AST.Unit[]): AST.Literal {
   const unitArg = units.length > 0 ? n('units', ...units) : null;
 
   if (typeof value === 'number') {
-    return n('literal', 'number', value, unitArg);
+    const fraction = new Fraction(value, 1 / multiplierFromUnit(units));
+    return n('literal', 'number', value, unitArg, fraction);
   } else if (typeof value === 'boolean') {
-    return n('literal', 'boolean', value, unitArg);
+    return n('literal', 'boolean', value);
   } else {
-    return n('literal', 'string', value, unitArg);
+    return n('literal', 'string', value);
   }
 }
 
@@ -136,8 +144,9 @@ export function given(varName: string, body: AST.Expression) {
   return n('given', n('ref', varName), body);
 }
 
-export function prop(varName: string, propName: string) {
-  return n('property-access', n('ref', varName), propName);
+export function prop(thing: string | AST.Expression, propName: string) {
+  const asExp = typeof thing === 'string' ? n('ref', thing) : thing;
+  return n('property-access', asExp, propName);
 }
 
 export function getOfType<
@@ -279,4 +288,8 @@ export const anyMappingToMap = <T>(mapping: AnyMapping<T>): Map<string, T> => {
 
 export function identity<T>(o: T): T {
   return o;
+}
+
+export function F(n: number, d = 1) {
+  return new Fraction(n, d);
 }

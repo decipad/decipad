@@ -25,6 +25,7 @@ export async function evaluate(
     case 'literal': {
       switch (node.args[0]) {
         case 'number':
+          return Scalar.fromValue(node.args[3]);
         case 'string':
         case 'boolean': {
           return Scalar.fromValue(node.args[1]);
@@ -89,7 +90,8 @@ export async function evaluate(
         const argTypes = funcArgs.map((arg) =>
           getDefined(realm.inferContext.nodeTypes.get(arg))
         );
-        return callBuiltin(funcName, args, argTypes);
+        const returnType = getDefined(realm.inferContext.nodeTypes.get(node));
+        return callBuiltin(funcName, args, argTypes, returnType);
       }
     }
     case 'range': {
@@ -132,10 +134,7 @@ export async function evaluate(
       return evaluateTable(realm, node);
     }
     case 'property-access': {
-      const table = getDefined(
-        realm.stack.get(getIdentifierString(node.args[0]))
-      ) as Column;
-
+      const table = (await evaluate(realm, node.args[0])) as Column;
       const valueIndex = getDefined(table.valueNames?.indexOf(node.args[1]));
 
       return getDefined(table.values[valueIndex]);

@@ -41,7 +41,7 @@ const nilPos = {
 };
 let nilCtx = makeContext();
 const degC: AST.Unit = {
-  unit: 'celcius',
+  unit: 'celsius',
   exp: 1,
   multiplier: 1,
   known: true,
@@ -471,29 +471,20 @@ describe('Property access', () => {
   it('Property access errors', async () => {
     expect(
       (await inferExpression(scopeWithTable, prop('Table', 'A'))).errorCause
-    ).toMatchInlineSnapshot(`
-      InferError {
-        "spec": ErrSpec:free-form("message" => "The property A does not exist in Table"),
-      }
-    `);
+        ?.spec
+    ).toMatchInlineSnapshot(
+      `ErrSpec:free-form("message" => "The property A does not exist in Table")`
+    );
 
     expect(
       (await inferExpression(scopeWithTable, prop('NotATable', 'Col')))
-        .errorCause
-    ).toMatchInlineSnapshot(`
-      InferError {
-        "spec": ErrSpec:free-form("message" => "NotATable is not a table"),
-      }
-    `);
+        .errorCause?.spec.errType
+    ).toEqual('expectedButGot');
 
     expect(
       (await inferExpression(scopeWithTable, prop('MissingVar', 'Col')))
-        .errorCause
-    ).toMatchInlineSnapshot(`
-      InferError {
-        "spec": ErrSpec:missingVariable(["MissingVar"]),
-      }
-    `);
+        .errorCause?.spec
+    ).toMatchInlineSnapshot(`ErrSpec:missingVariable(["MissingVar"])`);
   });
 });
 
@@ -820,6 +811,14 @@ describe('Data', () => {
 });
 
 describe('as', () => {
+  it('converts time quantity to number', async () => {
+    expect(
+      await inferExpression(
+        nilCtx,
+        as(timeQuantity({ second: 300 }), n('units', seconds))
+      )
+    ).toEqual(t.number([seconds]));
+  });
   it('converts unit-less number to united number', async () => {
     expect(await inferExpression(nilCtx, as(l(3), n('units', degC)))).toEqual(
       t.number([degC])
@@ -829,5 +828,11 @@ describe('as', () => {
     expect(
       await inferExpression(nilCtx, as(l(3, degC), n('units', degF)))
     ).toEqual(t.number([degF]));
+  });
+
+  it('converts unitless column to other unitful column', async () => {
+    expect(
+      await inferExpression(nilCtx, as(col(l(1), l(2)), n('units', degF)))
+    ).toEqual(t.column(t.number([degF]), 2));
   });
 });
