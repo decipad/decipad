@@ -11,7 +11,15 @@ describe('Pad Sharing Pop Up', () => {
     expect(getByText('Enable to share links with the public')).toBeTruthy();
   });
 
-  it('renders the share link', () => {
+  it('does not initially render the link', () => {
+    const { queryByText } = render(
+      <NotebookSharingPopUp link="peanut-butter-jelly-time-peanut-" />
+    );
+
+    expect(queryByText('peanut-butter-jelly-time-peanut-')).toBeNull();
+  });
+
+  it('renders the share link after toggling on sharing', () => {
     const { getByText, getByRole } = render(
       <NotebookSharingPopUp link="peanut-butter-jelly-time-peanut-" />
     );
@@ -19,13 +27,5 @@ describe('Pad Sharing Pop Up', () => {
     userEvent.click(getByRole('checkbox'));
 
     expect(getByText('peanut-butter-jelly-time-peanut-')).toBeInTheDocument();
-  });
-
-  it('does not initially render the link', () => {
-    const { queryByText } = render(
-      <NotebookSharingPopUp link="peanut-butter-jelly-time-peanut-" />
-    );
-
-    expect(queryByText('peanut-butter-jelly-time-peanut-')).toBeNull();
   });
 });
