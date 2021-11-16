@@ -11,7 +11,7 @@ import styles from './HomepageFeatures.module.css';
 
 const FeatureList = [
   {
-    title: 'Examples Gallery',
+    title: 'Example Gallery',
     image: '/docs/img/undraw_docusaurus_mountain.svg',
     description: <>Examples gallery text here.</>,
     href: '/docs/docs/examples',
