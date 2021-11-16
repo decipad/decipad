@@ -23,13 +23,12 @@ const config = {
         docs: {
           sidebarPath: require.resolve('./sidebars.js'),
           // Please change this to your repo.
-          editUrl: 'https://github.com/facebook/docusaurus/edit/main/website/',
+          editUrl: 'https://github.com/decipad/decipad/edit/main/apps/docs',
         },
         blog: {
           showReadingTime: true,
           // Please change this to your repo.
-          editUrl:
-            'https://github.com/facebook/docusaurus/edit/main/website/blog/',
+          editUrl: 'https://github.com/decipad/decipad/edit/main/apps/docs',
         },
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
@@ -52,9 +51,15 @@ const config = {
         items: [
           {
             type: 'doc',
+            docId: 'examples/start',
+            position: 'left',
+            label: 'Examples',
+          },
+          {
+            type: 'doc',
             docId: 'language/start',
             position: 'left',
-            label: 'Language',
+            label: 'Technical Docs',
           },
           { to: '/blog', label: 'Articles', position: 'left' },
           {
@@ -68,11 +73,19 @@ const config = {
         style: 'dark',
         links: [
           {
-            title: 'Deci Language',
+            title: 'Docs',
             items: [
               {
-                label: 'Deci Language',
-                to: '/docs/docs',
+                label: 'Examples',
+                to: '/docs/docs/examples',
+              },
+              {
+                label: 'Technical Docs',
+                to: '/docs/docs/language',
+              },
+              {
+                label: 'Help Articles',
+                to: '/docs/blog',
               },
             ],
           },

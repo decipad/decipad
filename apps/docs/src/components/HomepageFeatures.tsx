@@ -1,3 +1,4 @@
+/* eslint-disable import/no-extraneous-dependencies */
 /**
  * Copyright (c) Facebook, Inc. and its affiliates.
  *
@@ -20,7 +21,7 @@ const FeatureList: FeatureItem[] = [
     title: 'Examples Gallery',
     image: '/docs/img/undraw_docusaurus_mountain.svg',
     description: <>Examples gallery text here.</>,
-    href: '/docs/examples',
+    href: '/docs/docs/examples',
   },
   {
     title: 'Help articles',
@@ -32,7 +33,7 @@ const FeatureList: FeatureItem[] = [
     title: 'Technical Docs',
     image: '/docs/img/undraw_docusaurus_react.svg',
     description: <>(In categories)</>,
-    href: '/docs/docs',
+    href: '/docs/docs/language',
   },
 ];
 
