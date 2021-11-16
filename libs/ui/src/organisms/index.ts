@@ -1,5 +1,8 @@
 export { AccountMenu } from './AccountMenu/AccountMenu';
 export { EmptyWorkspaceCta } from './EmptyWorkspaceCta/EmptyWorkspaceCta';
+export { CodeResult } from './CodeResult/CodeResult';
+export { InlineCodeResult } from './InlineCodeResult/InlineCodeResult';
+export { InlineColumnResult } from './InlineColumnResult/InlineColumnResult';
 export { NotebookListItem } from './NotebookListItem/NotebookListItem';
 export { NotebookShareMenu } from './NotebookShareMenu/NotebookShareMenu';
 export { TableColumnMenu } from './TableColumnMenu/TableColumnMenu';

@@ -1,8 +1,8 @@
 import { css } from '@emotion/react';
 import { InBlockResult, isLiteralValueOrAssignment } from '@decipad/language';
 import { cssVar, p12Regular, setCssVar } from '../../primitives';
+import { CodeResult } from '..';
 import { useComputer } from '../../lib/Contexts';
-import { getInlineResultComponent } from '../../lib/results';
 
 const styles = css(p12Regular, {
   ...setCssVar('normalTextColor', cssVar('weakTextColor')),
@@ -45,13 +45,6 @@ export const InlineCodeResult = ({
 }: InlineCodeResultProps): ReturnType<React.FC> => {
   const computer = useComputer();
 
-  const TypeResult = getInlineResultComponent({ type, value });
-  if (TypeResult == null) {
-    console.error('Invalid inline result for type and value:', type, value);
-    // throw new Error('Unexpected result type.');
-    return <Empty />;
-  }
-
   const statement = computer.getStatement(blockId, statementIndex);
   if (statement == null) {
     return <Empty />;
@@ -61,18 +54,21 @@ export const InlineCodeResult = ({
     return <Empty />;
   }
 
+  let result;
+  try {
+    result = <CodeResult value={value} variant="inline" type={type} />;
+  } catch {
+    return <Empty />;
+  }
+
   return (
     <div
       css={[styles, getRowStyles(statement.start?.line, statement.end?.line)]}
       contentEditable={false}
     >
-      <TypeResult type={type} value={value} />
+      {result}
     </div>
   );
 };
 
-const Empty = () => (
-  <div css={styles} contentEditable={false}>
-    &nbsp;
-  </div>
-);
+const Empty = () => <div css={styles} contentEditable={false} />;

@@ -2,7 +2,7 @@ import { Children } from 'react';
 import { PlatePluginComponent } from '@udecode/plate';
 import { css } from '@emotion/react';
 import { useResults } from '@decipad/ui';
-import { InlineCodeResult } from '../../../../atoms';
+import { InlineCodeResult } from '../../../../organisms';
 import { Result } from '../Result/Result.component';
 import { code, cssVar } from '../../../../primitives';
 

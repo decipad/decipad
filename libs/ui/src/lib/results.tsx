@@ -4,12 +4,17 @@ import { NumberResult } from './Editor/Blocks/Result/NumberResult';
 import { DateResult } from './Editor/Blocks/Result/DateResult';
 import { RangeResult } from './Editor/Blocks/Result/RangeResult';
 import { TimeUnitsResult } from './Editor/Blocks/Result/TimeUnitsResult';
-import { TableResult } from './Editor/Blocks/Result/TableResult';
-import { InlineColumnResult } from '../molecules';
+import { InlineColumnResult } from '../organisms/InlineColumnResult/InlineColumnResult';
+
+type Variant = 'block' | 'inline';
 
 export interface ResultTypeProps {
   readonly value: InBlockResult['value'];
   readonly type: InBlockResult['valueType'];
+}
+
+export interface ResultVariantProps extends ResultTypeProps {
+  readonly variant: Variant;
 }
 
 type ResultTypeComponent = (props: ResultTypeProps) => ReturnType<React.FC>;
@@ -20,10 +25,10 @@ interface ResultTypeMatcher {
   match: (props: ResultTypeProps) => boolean;
 }
 
-const DefaultResult = ({ value }: ResultTypeProps): ReturnType<React.FC> => (
-  <>{String(value)}</>
-);
-const FunctionResult = () => <>ƒ</>;
+export const DefaultResult = ({
+  value,
+}: ResultTypeProps): ReturnType<React.FC> => <>{String(value ?? '')}</>;
+export const FunctionResult = () => <>ƒ</>;
 
 const resultTypes: ResultTypeMatcher[] = [
   {
@@ -36,14 +41,7 @@ const resultTypes: ResultTypeMatcher[] = [
     inline: DateResult,
     match: ({ type }) => !!type.date,
   },
-  {
-    inline: () => {
-      console.error('Table inline result is not implemented yet.');
-      return null;
-    },
-    block: TableResult,
-    match: ({ type }) => type.columnTypes != null,
-  },
+  // TODO: add tables
   {
     block: ColumnResult,
     inline: InlineColumnResult,
@@ -71,14 +69,8 @@ const resultTypes: ResultTypeMatcher[] = [
   },
 ];
 
-export function getInlineResultComponent(
-  props: ResultTypeProps
+export function getResultTypeComponent(
+  props: ResultVariantProps
 ): ResultTypeComponent | null {
-  return resultTypes.find(({ match }) => match(props))?.inline ?? null;
-}
-
-export function getBlockResultComponent(
-  props: ResultTypeProps
-): ResultTypeComponent | null {
-  return resultTypes.find(({ match }) => match(props))?.block ?? null;
+  return resultTypes.find(({ match }) => match(props))?.[props.variant] ?? null;
 }

@@ -1,11 +1,8 @@
-import { chakra } from '@chakra-ui/system';
-import { Box } from '@chakra-ui/react';
+import { css } from '@emotion/react';
 import { ResultContentProps } from './Result.component';
 
-const UnselectableCommaStyles = chakra(Box, {
-  baseStyle: {
-    userSelect: 'none',
-  },
+const commaStyles = css({
+  userSelect: 'none',
 });
 
 const commatizeEveryThreeDigits = (digits: string) => {
@@ -21,9 +18,9 @@ const commatizeEveryThreeDigits = (digits: string) => {
     const threeDigits = digits.slice(i, i + 3);
 
     segments.push(
-      <UnselectableCommaStyles as="span" key={i}>
+      <span key={i} css={commaStyles}>
         ,
-      </UnselectableCommaStyles>
+      </span>
     );
     segments.push(threeDigits);
   }

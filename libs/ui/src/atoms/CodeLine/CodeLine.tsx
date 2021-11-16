@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
 import { code, cssVar, setCssVar } from '../../primitives';
-import { SlateElementProps } from '../../utils';
+import { SlateLeafProps } from '../../utils';
 
 const styles = css(code, {
   ...setCssVar('normalTextColor', cssVar('strongTextColor')),
@@ -10,7 +10,7 @@ const styles = css(code, {
   whiteSpace: 'pre-wrap',
 });
 
-interface CodeLineProps extends SlateElementProps {
+interface CodeLineProps extends SlateLeafProps {
   readonly children: ReactNode;
 }
 
