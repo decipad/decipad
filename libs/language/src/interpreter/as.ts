@@ -21,11 +21,10 @@ export async function evaluateAs(
     );
   }
 
-  const targetUnitAsString = units.args[0].unit;
-
   const expressionType = realm.getTypeAt(expression);
   return automapValues([expressionType], [evalResult], ([value]) => {
     if (value instanceof TimeQuantity) {
+      const targetUnitAsString = units.args[0].unit;
       return fromJS(
         convertTimeQuantityTo(
           value as TimeQuantity,
@@ -47,11 +46,7 @@ export async function evaluateAs(
         );
       }
       return fromJS(
-        convertBetweenUnits(
-          value.getData(),
-          sourceUnits.args[0].unit,
-          targetUnitAsString
-        )
+        convertBetweenUnits(value.getData(), sourceUnits.args[0], units.args[0])
       );
     }
 

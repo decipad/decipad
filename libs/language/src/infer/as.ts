@@ -52,8 +52,9 @@ export async function inferAs(
         );
       }
 
-      const resultUnit = produce(sourceUnit, (unit) => {
-        unit.unit = targetUnitName;
+      const resultUnit = produce(sourceUnit, (newUnit) => {
+        newUnit.unit = targetUnitName;
+        newUnit.multiplier = targetUnit.multiplier;
       });
 
       return t.number([resultUnit]);
