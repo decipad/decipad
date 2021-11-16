@@ -72,7 +72,7 @@ const config = {
             items: [
               {
                 label: 'Deci Language',
-                to: '/docs/language/start',
+                to: '/docs/docs',
               },
             ],
           },
@@ -81,15 +81,15 @@ const config = {
             items: [
               {
                 label: 'Stack Overflow',
-                href: 'https://stackoverflow.com/questions/tagged/docusaurus',
+                href: 'https://stackoverflow.com/questions/tagged/deci',
               },
               {
                 label: 'Discord',
-                href: 'https://discordapp.com/invite/docusaurus',
+                href: 'https://discord.gg/9DDBAqwA',
               },
               {
                 label: 'Twitter',
-                href: 'https://twitter.com/docusaurus',
+                href: 'https://twitter.com/decipad',
               },
             ],
           },
