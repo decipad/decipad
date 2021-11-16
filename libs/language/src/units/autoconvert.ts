@@ -14,8 +14,10 @@ export function autoconvertResult(value: Value, type: Type): Value {
     return fromJS(
       units.reduce(
         (acc, unit) =>
-          acc.mul(
-            convertFromBaseUnitIfKnown(new Fraction(1), unit.unit).pow(unit.exp)
+          convertFromBaseUnitIfKnown(
+            acc.div(unit.multiplier),
+            unit.unit,
+            unit.exp || 1
           ),
         value.getData() as Fraction
       )
@@ -30,8 +32,10 @@ function autoconvertArgument(value: Value, type: Type): Value {
     return fromJS(
       units.reduce(
         (acc, unit) =>
-          acc.mul(
-            convertToBaseUnitIfKnown(new Fraction(1), unit.unit).pow(unit.exp)
+          convertToBaseUnitIfKnown(
+            acc.mul(unit.multiplier),
+            unit.unit,
+            unit.exp || 1
           ),
         value.getData() as Fraction
       )
