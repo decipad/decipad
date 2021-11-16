@@ -2,12 +2,12 @@ import type { AST, Type } from '..';
 import type { Value } from '../interpreter';
 
 export interface GetTypeCtx {
-  infer: (exp: AST.Node) => Promise<Type>;
+  infer: (exp: AST.Expression) => Promise<Type>;
 }
 
 export interface GetValueCtx {
-  getNodeType: (exp: AST.Node) => Promise<Type>;
-  evaluate: (exp: AST.Node) => Promise<Value>;
+  getNodeType: (exp: AST.Expression) => Type;
+  evaluate: (exp: AST.Expression) => Promise<Value>;
 }
 
 /**

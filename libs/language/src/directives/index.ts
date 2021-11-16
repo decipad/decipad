@@ -1,12 +1,8 @@
-import { getDefined } from '@decipad/utils';
-
 import type { AST, Context, Type } from '..';
-import { evaluate, Realm, Value } from '../interpreter';
-import { inferExpression } from '../infer';
-import { isExpression } from '../utils';
+import { Realm, Value } from '../interpreter';
 
 import { directives } from './directives';
-import type { GetTypeCtx, GetValueCtx } from './types';
+import * as expand from './expand';
 
 const getDirective = (directiveName: string, argCount: number) => {
   const directive = directives[directiveName];
@@ -25,42 +21,12 @@ export const expandDirectiveToType = (
   ctx: Context,
   name: string,
   args: AST.Node[]
-): Promise<Type> => {
-  const directive = getDirective(name, args.length);
-
-  const directiveContext: GetTypeCtx = {
-    infer(exp) {
-      if (!isExpression(exp)) {
-        throw new Error(`panic: expected expression, got ${exp.type}`);
-      }
-      return inferExpression(ctx, exp);
-    },
-  };
-
-  return directive.getType(directiveContext, ...args);
-};
+): Promise<Type> =>
+  expand.getType(ctx, getDirective(name, args.length).getType, args);
 
 export const expandDirectiveToValue = (
   realm: Realm,
   name: string,
   args: AST.Node[]
-): Promise<Value> => {
-  const directive = getDirective(name, args.length);
-
-  const directiveContext: GetValueCtx = {
-    evaluate(exp) {
-      if (!isExpression(exp)) {
-        throw new Error(`panic: expected expression, got ${exp.type}`);
-      }
-      return evaluate(realm, exp);
-    },
-    async getNodeType(node) {
-      return getDefined(
-        realm.inferContext.nodeTypes.get(node),
-        `panic: Could not find node type for ${node.type}`
-      );
-    },
-  };
-
-  return directive.getValue(directiveContext, ...args);
-};
+): Promise<Value> =>
+  expand.getValue(realm, getDirective(name, args.length).getValue, args);

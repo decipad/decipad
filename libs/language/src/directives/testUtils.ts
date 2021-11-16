@@ -1,9 +1,10 @@
 import type { AST } from '..';
 import { isExpression } from '../utils';
-import { evaluate, Realm } from '../interpreter';
+import { Realm } from '../interpreter';
 import { inferExpression, makeContext } from '../infer';
 
-import { GetTypeCtx, GetValueCtx, Directive } from './types';
+import { Directive } from './types';
+import * as expand from './expand';
 
 export const testGetValue = async (
   getValue: Directive['getValue'],
@@ -20,22 +21,12 @@ export const testGetValue = async (
     }
   }
 
-  const testCtx: GetValueCtx = {
-    getNodeType: (node) => inferExpression(ctx, node as AST.Expression),
-    evaluate: (node) => evaluate(realm, node as AST.Expression),
-  };
-
-  return getValue(testCtx, ...args);
+  return expand.getValue(realm, getValue, args);
 };
 
 export const testGetType = (
   getType: Directive['getType'],
   ...args: AST.Node[]
 ) => {
-  const ctx = makeContext();
-  const testCtx: GetTypeCtx = {
-    infer: (node) => inferExpression(ctx, node as AST.Expression),
-  };
-
-  return getType(testCtx, ...args);
+  return expand.getType(makeContext(), getType, args);
 };
