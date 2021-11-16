@@ -53,9 +53,7 @@ export const NotebookTopbar = ({
       <div css={topbarSideStyles}>
         <NotebookUsers users={users} />
         {isAdmin && (
-          <div data-testid="pop-up">
-            <NotebookSharingPopUp onToggleShare={onToggleShare} link={link} />
-          </div>
+          <NotebookSharingPopUp onToggleShare={onToggleShare} link={link} />
         )}
       </div>
     </div>
