@@ -48,19 +48,12 @@ export const InlineCodeResult = ({
     return <Empty />;
   }
 
-  let result;
-  try {
-    result = <CodeResult value={value} variant="inline" type={type} />;
-  } catch {
-    return <Empty />;
-  }
-
   return (
     <div
       css={[styles, getRowStyles(statement.start?.line, statement.end?.line)]}
       contentEditable={false}
     >
-      {result}
+      <CodeResult value={value} variant="inline" type={type} />
     </div>
   );
 };

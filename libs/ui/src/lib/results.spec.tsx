@@ -3,6 +3,7 @@ import { Type } from '@decipad/language';
 import { DateResult, NumberResult, TimeUnitsResult } from '../atoms';
 import { RangeResult } from '../organisms';
 import { ColumnResult } from './Editor/Blocks/Result/ColumnResult';
+import { TableResult } from './Editor/Blocks/Result/TableResult';
 
 import {
   DefaultResult,
@@ -24,6 +25,14 @@ it('matches date result type', () => {
     type: { date: 'day' } as Type,
   };
   expect(getResultTypeComponent({ ...props })).toBe(DateResult);
+});
+
+it('matches table result type', () => {
+  const props = {
+    value: undefined,
+    type: { columnTypes: {} } as Type,
+  };
+  expect(getResultTypeComponent({ ...props })).toBe(TableResult);
 });
 
 it('matches column result type', () => {

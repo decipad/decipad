@@ -2,6 +2,7 @@ import { InBlockResult } from '@decipad/language';
 import { DateResult, NumberResult, TimeUnitsResult } from '../atoms';
 import { RangeResult } from '../organisms';
 import { ColumnResult } from './Editor/Blocks/Result/ColumnResult';
+import { TableResult } from './Editor/Blocks/Result/TableResult';
 
 type Variant = 'block' | 'inline';
 
@@ -37,7 +38,10 @@ export function getResultTypeComponent(
       component: DateResult,
       match: ({ type }) => !!type.date,
     },
-    // TODO: add tables
+    {
+      component: TableResult,
+      match: ({ type }) => type.columnTypes != null,
+    },
     {
       component: ColumnResult,
       match: ({ type, value }) =>
