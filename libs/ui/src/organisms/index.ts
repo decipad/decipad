@@ -8,6 +8,7 @@ export { InlineCodeResult } from './InlineCodeResult/InlineCodeResult';
 export { InlineColumnResult } from './InlineColumnResult/InlineColumnResult';
 export { NotebookListItem } from './NotebookListItem/NotebookListItem';
 export { NotebookShareMenu } from './NotebookShareMenu/NotebookShareMenu';
+export { RangeResult } from './RangeResult/RangeResult';
 export { SlashCommandsMenu } from './SlashCommandsMenu/SlashCommandsMenu';
 export { TableColumnMenu } from './TableColumnMenu/TableColumnMenu';
 export { WorkspaceMenu } from './WorkspaceMenu/WorkspaceMenu';

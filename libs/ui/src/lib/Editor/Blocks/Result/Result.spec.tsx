@@ -1,7 +1,7 @@
 import { render } from 'test-utils';
 import { AST, buildType, Type } from '@decipad/language';
 import { ResultContent } from './Result.component';
-import { NumberResult } from './NumberResult';
+import { NumberResult } from '../../../../atoms';
 
 const meters: AST.Unit[] = [
   {

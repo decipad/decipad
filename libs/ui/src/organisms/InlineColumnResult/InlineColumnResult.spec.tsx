@@ -4,12 +4,12 @@ import { Type } from '@decipad/language';
 import { InlineColumnResult } from './InlineColumnResult';
 
 it('renders value', () => {
-  const { getByText } = render(
+  const { container } = render(
     <InlineColumnResult
       value={[10, 20, 30]}
       type={{ columnSize: 3, cellType: { type: 'number' } } as Type}
     />
   );
 
-  expect(getByText('10, 20, 30')).toBeVisible();
+  expect(container.textContent).toBe('10, 20, 30');
 });

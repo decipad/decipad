@@ -1,11 +1,8 @@
 import { Type } from '@decipad/language';
 
+import { DateResult, NumberResult, TimeUnitsResult } from '../atoms';
+import { RangeResult } from '../organisms';
 import { ColumnResult } from './Editor/Blocks/Result/ColumnResult';
-import { DateResult } from './Editor/Blocks/Result/DateResult';
-import { InlineColumnResult } from '../organisms/InlineColumnResult/InlineColumnResult';
-import { NumberResult } from './Editor/Blocks/Result/NumberResult';
-import { RangeResult } from './Editor/Blocks/Result/RangeResult';
-import { TimeUnitsResult } from './Editor/Blocks/Result/TimeUnitsResult';
 
 import {
   DefaultResult,
@@ -18,12 +15,7 @@ it('matches number result type', () => {
     value: undefined,
     type: { type: 'number' } as Type,
   };
-  expect(getResultTypeComponent({ ...props, variant: 'inline' })).toBe(
-    NumberResult
-  );
-  expect(getResultTypeComponent({ ...props, variant: 'block' })).toBe(
-    NumberResult
-  );
+  expect(getResultTypeComponent({ ...props })).toBe(NumberResult);
 });
 
 it('matches date result type', () => {
@@ -31,12 +23,7 @@ it('matches date result type', () => {
     value: undefined,
     type: { date: 'day' } as Type,
   };
-  expect(getResultTypeComponent({ ...props, variant: 'inline' })).toBe(
-    DateResult
-  );
-  expect(getResultTypeComponent({ ...props, variant: 'block' })).toBe(
-    DateResult
-  );
+  expect(getResultTypeComponent({ ...props })).toBe(DateResult);
 });
 
 it('matches column result type', () => {
@@ -44,12 +31,7 @@ it('matches column result type', () => {
     value: [10, 20, 30],
     type: { columnSize: 3 } as Type,
   };
-  expect(getResultTypeComponent({ ...props, variant: 'inline' })).toBe(
-    InlineColumnResult
-  );
-  expect(getResultTypeComponent({ ...props, variant: 'block' })).toBe(
-    ColumnResult
-  );
+  expect(getResultTypeComponent({ ...props })).toBe(ColumnResult);
 });
 
 it('matches function result type', () => {
@@ -57,12 +39,7 @@ it('matches function result type', () => {
     value: undefined,
     type: { functionness: true } as Type,
   };
-  expect(getResultTypeComponent({ ...props, variant: 'inline' })).toBe(
-    FunctionResult
-  );
-  expect(getResultTypeComponent({ ...props, variant: 'block' })).toBe(
-    FunctionResult
-  );
+  expect(getResultTypeComponent({ ...props })).toBe(FunctionResult);
 });
 
 it('matches time units result type', () => {
@@ -70,12 +47,7 @@ it('matches time units result type', () => {
     value: undefined,
     type: { timeUnits: ['day'] } as Type,
   };
-  expect(getResultTypeComponent({ ...props, variant: 'inline' })).toBe(
-    TimeUnitsResult
-  );
-  expect(getResultTypeComponent({ ...props, variant: 'block' })).toBe(
-    TimeUnitsResult
-  );
+  expect(getResultTypeComponent({ ...props })).toBe(TimeUnitsResult);
 });
 
 it('matches range result type', () => {
@@ -83,23 +55,26 @@ it('matches range result type', () => {
     value: undefined,
     type: { rangeOf: { type: 'number' } } as Type,
   };
-  expect(getResultTypeComponent({ ...props, variant: 'inline' })).toBe(
-    RangeResult
-  );
-  expect(getResultTypeComponent({ ...props, variant: 'block' })).toBe(
-    RangeResult
-  );
+  expect(getResultTypeComponent({ ...props })).toBe(RangeResult);
 });
 
 it('matches any other types with a default result type', () => {
-  const props = {
-    value: undefined,
-    type: { type: 'boolean' } as Type,
-  };
-  expect(getResultTypeComponent({ ...props, variant: 'inline' })).toBe(
-    DefaultResult
-  );
-  expect(getResultTypeComponent({ ...props, variant: 'block' })).toBe(
-    DefaultResult
-  );
+  expect(
+    getResultTypeComponent({
+      value: undefined,
+      type: { type: 'boolean' } as Type,
+    })
+  ).toBe(DefaultResult);
+  expect(
+    getResultTypeComponent({
+      value: undefined,
+      type: { type: 'string' } as Type,
+    })
+  ).toBe(DefaultResult);
+  expect(
+    getResultTypeComponent({
+      value: undefined,
+      type: { type: 'made-up-type' } as Type,
+    })
+  ).toBe(DefaultResult);
 });

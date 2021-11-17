@@ -1,5 +1,6 @@
+import { FC } from 'react';
 import { css } from '@emotion/react';
-import { ResultContentProps } from './Result.component';
+import { ResultTypeProps } from '../../lib/results';
 
 const commaStyles = css({
   userSelect: 'none',
@@ -44,7 +45,10 @@ const removeFpArtifacts = (decimalPart: string) => {
   return decimalPart;
 };
 
-export const NumberResult = ({ type, value }: ResultContentProps) => {
+export const NumberResult = ({
+  type,
+  value,
+}: ResultTypeProps): ReturnType<FC> => {
   const asString = String(value);
 
   // Numbers' toString isn't always formatted like [-]####.###
@@ -58,14 +62,14 @@ export const NumberResult = ({ type, value }: ResultContentProps) => {
         : integerPart;
 
     return (
-      <>
+      <span>
         {sign}
         {formattedIntegerPart}
         {decimalPart && removeFpArtifacts(decimalPart)}
         {type.unit ? ` ${type.toString(value)}` : ''}
-      </>
+      </span>
     );
   }
 
-  return <>{asString}</>;
+  return <span>{asString}</span>;
 };

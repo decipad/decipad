@@ -39,19 +39,19 @@ it('renders nothing on literal value assignment statements', async () => {
 });
 
 it('renders the result of any other kind of statements', async () => {
-  const { queryByText } = render(
+  const { getByText } = render(
     <InlineCodeResult {...await getPropsForCode(sum)} />
   );
 
-  expect(queryByText('10')).toBeVisible();
+  expect(getByText('10')).toBeVisible();
 });
 
 it('renders multi-line statements result in multiple rows', async () => {
-  const { queryByText } = render(
+  const { getByText } = render(
     <InlineCodeResult {...await getPropsForCode(multiLine)} />
   );
 
-  expect(getComputedStyle(queryByText('10')!)).toHaveProperty(
+  expect(getComputedStyle(getByText('10').closest('div')!)).toHaveProperty(
     'grid-row',
     '1/3'
   );

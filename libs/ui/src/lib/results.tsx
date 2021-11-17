@@ -1,27 +1,20 @@
 import { InBlockResult } from '@decipad/language';
+import { DateResult, NumberResult, TimeUnitsResult } from '../atoms';
+import { RangeResult } from '../organisms';
 import { ColumnResult } from './Editor/Blocks/Result/ColumnResult';
-import { NumberResult } from './Editor/Blocks/Result/NumberResult';
-import { DateResult } from './Editor/Blocks/Result/DateResult';
-import { RangeResult } from './Editor/Blocks/Result/RangeResult';
-import { TimeUnitsResult } from './Editor/Blocks/Result/TimeUnitsResult';
-import { InlineColumnResult } from '../organisms/InlineColumnResult/InlineColumnResult';
 
 type Variant = 'block' | 'inline';
 
 export interface ResultTypeProps {
   readonly value: InBlockResult['value'];
   readonly type: InBlockResult['valueType'];
-}
-
-export interface ResultVariantProps extends ResultTypeProps {
-  readonly variant: Variant;
+  readonly variant?: Variant;
 }
 
 type ResultTypeComponent = (props: ResultTypeProps) => ReturnType<React.FC>;
 
 interface ResultTypeMatcher {
-  block: ResultTypeComponent;
-  inline: ResultTypeComponent;
+  component: ResultTypeComponent;
   match: (props: ResultTypeProps) => boolean;
 }
 
@@ -30,47 +23,48 @@ export const DefaultResult = ({
 }: ResultTypeProps): ReturnType<React.FC> => <>{String(value ?? '')}</>;
 export const FunctionResult = () => <>ƒ</>;
 
-const resultTypes: ResultTypeMatcher[] = [
-  {
-    block: NumberResult,
-    inline: NumberResult,
-    match: ({ type }) => type.type === 'number',
-  },
-  {
-    block: DateResult,
-    inline: DateResult,
-    match: ({ type }) => !!type.date,
-  },
-  // TODO: add tables
-  {
-    block: ColumnResult,
-    inline: InlineColumnResult,
-    match: ({ type, value }) => type.columnSize != null && Array.isArray(value),
-  },
-  {
-    inline: FunctionResult,
-    block: FunctionResult,
-    match: ({ type }) => type.functionness,
-  },
-  {
-    block: TimeUnitsResult,
-    inline: TimeUnitsResult,
-    match: ({ type }) => !!type.timeUnits,
-  },
-  {
-    block: RangeResult,
-    inline: RangeResult,
-    match: ({ type }) => !!type.rangeOf,
-  },
-  {
-    block: DefaultResult,
-    inline: DefaultResult,
-    match: () => true,
-  },
-];
-
 export function getResultTypeComponent(
-  props: ResultVariantProps
-): ResultTypeComponent | null {
-  return resultTypes.find(({ match }) => match(props))?.[props.variant] ?? null;
+  props: ResultTypeProps
+): ResultTypeComponent {
+  // Result types are declared here to avoid dependency cycles of result components also importing
+  // this file.
+  const resultTypes: ResultTypeMatcher[] = [
+    {
+      component: NumberResult,
+      match: ({ type }) => type.type === 'number',
+    },
+    {
+      component: DateResult,
+      match: ({ type }) => !!type.date,
+    },
+    // TODO: add tables
+    {
+      component: ColumnResult,
+      match: ({ type, value }) =>
+        type.columnSize != null && Array.isArray(value),
+    },
+    {
+      component: FunctionResult,
+      match: ({ type }) => type.functionness,
+    },
+    {
+      component: TimeUnitsResult,
+      match: ({ type }) => !!type.timeUnits,
+    },
+    {
+      component: RangeResult,
+      match: ({ type }) => !!type.rangeOf,
+    },
+    {
+      component: DefaultResult,
+      match: () => true,
+    },
+  ];
+
+  // The last element in `resultTypes` is always a match.
+  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  return resultTypes.find(({ match }) => {
+    const trueish = match(props);
+    return trueish;
+  })!.component;
 }
