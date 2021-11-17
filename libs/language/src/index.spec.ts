@@ -399,6 +399,40 @@ describe('Tables', () => {
     });
   });
 
+  it('can call functions with auto-expanded columns as arguments', async () => {
+    expect(
+      await runCode(`
+        Growth = {
+          Period = [1, 2, 3]
+          Profit = 1
+          MoneyInTheBank = stepgrowth(Profit)
+        }
+      `)
+    ).toMatchInlineSnapshot(`
+      Result({
+        Period = [ 1, 2, 3 ],
+        Profit = [ 1, 1, 1 ],
+        MoneyInTheBank = [ 1, 0, 0 ]
+      })
+    `);
+
+    expect(
+      await runCode(`
+        Growth = {
+          Period = [1, 2, 3]
+          Profit = 500 USD + previous(0)
+          MoneyInTheBank = stepgrowth(Profit)
+        }
+      `)
+    ).toMatchInlineSnapshot(`
+      Result({
+        Period = [ 1, 2, 3 ],
+        Profit = [ 500 USD, 1000 USD, 1500 USD ],
+        MoneyInTheBank = [ 500 USD, 500 USD, 500 USD ]
+      })
+    `);
+  });
+
   it('Can spread new tables', async () => {
     expect(
       await runCode(`
@@ -436,6 +470,26 @@ describe('Tables', () => {
     ).toMatchInlineSnapshot(`
       Result({
         ThisOne = [ 1 ]
+      })
+    `);
+  });
+
+  it('Can use a spread table to dictate the tables length', async () => {
+    expect(
+      await runCode(`
+        LengthDictator = {
+          Col = [1, 2, 3]
+        }
+
+        DictatedLength = {
+          ...LengthDictator,
+          Item = 1
+        }
+      `)
+    ).toMatchInlineSnapshot(`
+      Result({
+        Col = [ 1, 2, 3 ],
+        Item = [ 1, 1, 1 ]
       })
     `);
   });
