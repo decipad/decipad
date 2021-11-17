@@ -11,11 +11,12 @@ import {
 import { parseUTCDate } from './date';
 import { Column, Scalar } from './interpreter/Value';
 import { block, n, units, F } from './utils';
+import { stringifyResult } from './repl';
 
 expect.addSnapshotSerializer({
   test: (arg) => arg.type instanceof Type && arg.value != null,
   serialize: ({ type, value }) =>
-    `Result(${JSON.stringify(value)} ${type.toString()})`,
+    `Result(${stringifyResult(value, type, (x) => x)})`,
 });
 
 describe('basic code', () => {
@@ -420,6 +421,23 @@ describe('Tables', () => {
         ['One Apples', 'Two Apples'],
       ],
     });
+  });
+
+  it('can create a new table with a few columns', async () => {
+    expect(
+      await runCode(`
+        SourceTable = {
+          ThisOne = [1],
+          NotThisOne = ["No"]
+        }
+
+        select(SourceTable, ThisOne)
+      `)
+    ).toMatchInlineSnapshot(`
+      Result({
+        ThisOne = [ 1 ]
+      })
+    `);
   });
 });
 
