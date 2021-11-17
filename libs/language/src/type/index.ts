@@ -138,7 +138,7 @@ export class Type {
     return `<${this.type}>`;
   }
 
-  toBasicString() {
+  toBasicString(): string {
     if (this.functionness) return 'function';
 
     if (this.errorCause != null) {

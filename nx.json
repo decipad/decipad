@@ -131,6 +131,10 @@
     },
     "slate-yjs": {
       "tags": []
+    },
+    "live-doc": {
+      "tags": []
     }
+
   }
 }

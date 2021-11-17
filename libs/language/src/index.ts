@@ -1,9 +1,11 @@
 /* istanbul ignore file: just config and re-export */
 import { Interpreter } from './interpreter';
-import { Value } from './interpreter/Value';
+import { Value, FractionValue } from './interpreter/Value';
 import { Type, build as t, serializeType, SerializedType } from './type';
 import { builtins } from './builtins';
 
+export type { Value };
+export { FractionValue };
 export { tokenize } from './grammar';
 export { parse, AST, Parser } from './parser';
 export { inferBlock, makeContext } from './infer';
