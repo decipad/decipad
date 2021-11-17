@@ -42,7 +42,7 @@ export const CodeBlock = ({
   const { blockResults } = useResults();
   const block = blockResults[blockId];
 
-  const rows = Children.count(children) + 1;
+  const rows = Children.count(children);
 
   return (
     <div>
