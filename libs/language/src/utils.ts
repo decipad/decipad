@@ -34,18 +34,12 @@ export const block = (...contents: AST.Statement[]) => n('block', ...contents);
 export const units = (...units: AST.Unit[]) =>
   units.length > 0 ? n('units', ...units) : null;
 
-const multiplierFromUnit = (units: AST.Unit[]): number => {
-  return units
-    .map((unit) => unit.multiplier ** unit.exp)
-    .reduce((acc, n) => acc * n, 1);
-};
-
 type LitType = number | string | boolean;
 export function l(value: LitType, ...units: AST.Unit[]): AST.Literal {
   const unitArg = units.length > 0 ? n('units', ...units) : null;
 
   if (typeof value === 'number') {
-    const fraction = new Fraction(value, 1 / multiplierFromUnit(units));
+    const fraction = new Fraction(value);
     return n('literal', 'number', value, unitArg, fraction);
   } else if (typeof value === 'boolean') {
     return n('literal', 'boolean', value);
@@ -124,7 +118,7 @@ export function r(fName: string) {
 }
 
 export function as(left: AST.Expression, units: AST.Units) {
-  return n('as', left, units);
+  return n('directive', 'as', left, units);
 }
 
 export function funcDef(
@@ -183,7 +177,7 @@ const expressionTypesSet = new Set([
   'sequence',
   'date',
   'given',
-  'as',
+  'directive',
 ]);
 
 export const isExpression = (
@@ -292,4 +286,13 @@ export function identity<T>(o: T): T {
 
 export function F(n: number, d = 1) {
   return new Fraction(n, d);
+}
+
+export function u(unit: string): AST.Unit {
+  return {
+    unit,
+    exp: 1,
+    multiplier: 1,
+    known: true,
+  };
 }
