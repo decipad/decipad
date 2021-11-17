@@ -22,6 +22,7 @@ module.exports = {
         ...setupFilesAfterEnv,
         require.resolve('../testutils/src/dom-extensions-setup-after-env'),
         require.resolve('./src/test-utils/jest/setupTests.ts'),
+        require.resolve('./src/test-utils/jest/setupChakra.ts'),
       ],
     },
     require.resolve('./jest-browser.config.js'),
