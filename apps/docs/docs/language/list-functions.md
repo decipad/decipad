@@ -69,7 +69,7 @@ total([1 apples, 2 apples, 3 apples])
 ==> 6 apples
 ```
 
-## Growth of a list of numbers
+## Find the growth of a list of numbers
 
 If you have a list of numbers, like a profit per month, you might want a list that shows how each item compares to the previous one:
 
