@@ -92,6 +92,8 @@ const padLinkTextStyles = css(
   p13Regular,
   setCssVar('currentTextColor', cssVar('weakTextColor')),
   {
+    userSelect: 'all',
+
     width: '100%',
     overflow: 'hidden',
   }
