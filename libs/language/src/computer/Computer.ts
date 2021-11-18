@@ -235,12 +235,6 @@ export class Computer {
       ) as IdentifiedBlock
     )?.block;
 
-    if (block == null) {
-      return null;
-    }
-
-    const statement = block.args[statementIndex];
-
-    return statement == null ? null : statement;
+    return block?.args[statementIndex] ?? null;
   }
 }
