@@ -26,7 +26,7 @@ const styles = css({
 });
 
 interface MenuListProps
-  extends Pick<DropdownMenuProps, 'defaultOpen' | 'onOpenChange' | 'open'> {
+  extends Pick<DropdownMenuProps, 'defaultOpen' | 'onOpenChange'> {
   readonly children?: ReactNode;
   readonly trigger: ReactNode;
 }
@@ -35,11 +35,10 @@ export const MenuList = ({
   children,
   defaultOpen,
   onOpenChange,
-  open,
   trigger,
 }: MenuListProps): ReturnType<FC> => {
   return (
-    <MenuRoot defaultOpen={defaultOpen} onOpenChange={onOpenChange} open={open}>
+    <MenuRoot defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
       {isElement(trigger) && trigger.type === TriggerMenuItem ? (
         trigger
       ) : (
