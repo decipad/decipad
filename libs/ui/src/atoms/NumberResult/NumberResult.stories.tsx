@@ -1,39 +1,38 @@
-import { ComponentProps } from 'react';
 import { Meta, Story } from '@storybook/react';
 import { Type } from '@decipad/language';
 
 import { NumberResult } from './NumberResult';
 
+const args = {
+  value: 10,
+  type: { type: 'number' } as Type,
+};
+
 export default {
   title: 'Atoms / Editor / Result / Number',
   component: NumberResult,
-  args: {
-    value: 10,
-    type: { type: 'number' },
-  },
+  args,
 } as Meta;
 
-export const Normal: Story<ComponentProps<typeof NumberResult>> = (args) => (
-  <NumberResult {...args} />
+export const Normal: Story<typeof args> = (props) => (
+  <NumberResult {...props} />
 );
 
-export const Formatted: Story<ComponentProps<typeof NumberResult>> = (args) => (
-  <NumberResult {...args} />
+export const Formatted: Story<typeof args> = (props) => (
+  <NumberResult {...props} />
 );
 Formatted.args = {
   value: 10000,
 };
 
-export const Decimal: Story<ComponentProps<typeof NumberResult>> = (args) => (
-  <NumberResult {...args} />
+export const Decimal: Story<typeof args> = (props) => (
+  <NumberResult {...props} />
 );
 Decimal.args = {
   value: 0.1,
 };
 
-export const Unit: Story<ComponentProps<typeof NumberResult>> = (args) => (
-  <NumberResult {...args} />
-);
+export const Unit: Story<typeof args> = (props) => <NumberResult {...props} />;
 Unit.args = {
   type: {
     type: 'number',

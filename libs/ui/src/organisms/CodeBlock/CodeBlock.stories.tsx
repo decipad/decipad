@@ -1,4 +1,3 @@
-import { ComponentProps } from 'react';
 import { Meta, Story } from '@storybook/react';
 import { AST, Type } from '@decipad/language';
 
@@ -13,18 +12,8 @@ function getStatement(): AST.Statement {
 }
 
 export default {
-  title: 'Organisms / Editor / Code',
+  title: 'Organisms / Editor / Code Block',
   component: CodeBlock,
-  args: {
-    blockId: 'block-one',
-    type: {
-      cellType: {
-        type: 'string',
-      },
-      columnSize: 5,
-    },
-    value: ['Lorem', 'Ipsum', 'Dolor', 'Sit', 'Amet'],
-  },
   decorators: [
     withResults({
       'block-one': {
@@ -48,8 +37,8 @@ export default {
   ],
 } as Meta;
 
-export const Normal: Story<ComponentProps<typeof CodeBlock>> = (args) => (
-  <CodeBlock {...args} getStatement={getStatement}>
+export const Normal: Story = (props) => (
+  <CodeBlock {...props} blockId="block-one" getStatement={getStatement}>
     <CodeLine>["Lorem", "Ipsum", "Dolor", "Sit", "Amet"]</CodeLine>
   </CodeBlock>
 );

@@ -4,11 +4,11 @@ import { useResults } from '@decipad/ui';
 import { AST } from '@decipad/language';
 import { InlineCodeResult } from '..';
 import { Result } from '../../lib/Editor/Blocks/Result/Result.component';
-import { code, cssVar } from '../../primitives';
+import { code, cssVar, grey200, transparency } from '../../primitives';
 import { SlateElementProps } from '../../utils';
 
 const codeBlockStyles = css(code, {
-  backgroundColor: 'rgba(240, 240, 242, 0.2)',
+  backgroundColor: transparency(grey200, 0.08).rgba,
 
   border: `1px solid ${cssVar('strongHighlightColor')}`,
   borderRadius: '16px',

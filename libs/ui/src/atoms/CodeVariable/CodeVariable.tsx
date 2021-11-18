@@ -1,12 +1,18 @@
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
-import { code, cssVar, setCssVar } from '../../primitives';
+import {
+  code,
+  codeBubbleBackground,
+  codeBubbleBorder,
+  cssVar,
+  setCssVar,
+} from '../../primitives';
 import { SlateLeafProps } from '../../utils';
 
 const styles = css(code, {
   ...setCssVar('normalTextColor', cssVar('strongTextColor')),
-  background: '#DFFAE9',
-  border: '1px solid #B3E5C6',
+  backgroundColor: codeBubbleBackground.rgb,
+  border: `1px solid ${codeBubbleBorder.rgb}`,
   borderRadius: '8px',
   padding: '4px 8px',
 });
