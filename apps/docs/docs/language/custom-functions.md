@@ -15,7 +15,7 @@ To illustrate, we will create a function to determine if a given number is even.
 ```deci live
 even = n => n % 2 == 0
 even 10
-=> true
+==> true
 ```
 
 Expressions can use references declared in the arguments and also references in the outer scope.
