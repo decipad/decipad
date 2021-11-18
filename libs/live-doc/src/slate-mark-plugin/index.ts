@@ -1,0 +1,51 @@
+import { getLeafDeserializer } from '@udecode/plate-common';
+import {
+  getRenderLeaf,
+  PlatePlugin,
+  Deserialize,
+  getPlatePluginOptions,
+  KeyboardHandler,
+} from '@udecode/plate-core';
+import isHotkey from 'is-hotkey';
+import { getAndUpsertLiveDocMark } from './getAndUpsertLiveDocMark';
+import { WithLiveDocOptions } from './interface';
+import { ELEMENT_DECILIVEDOC } from './defaults';
+
+const pluginKey = '@decipad/live-doc';
+
+const liveDocDeserialize: Deserialize = (editor) => {
+  const options = getPlatePluginOptions(editor, pluginKey);
+
+  return {
+    leaf: getLeafDeserializer({
+      type: options.type,
+      rules: [{ attribute: 'data-deci-live-doc-var-name' }],
+      ...options.deserialize,
+    }),
+  };
+};
+
+const liveDocMarkOnKeyDown =
+  (options?: WithLiveDocOptions): KeyboardHandler =>
+  (editor) =>
+  (event) => {
+    const { hotkey } = getPlatePluginOptions(editor, ELEMENT_DECILIVEDOC);
+
+    if (!hotkey) return;
+
+    if (isHotkey(hotkey, event as any)) {
+      event.preventDefault();
+      event.stopPropagation();
+
+      getAndUpsertLiveDocMark(editor, options?.getVarName);
+    }
+  };
+
+export const createLiveDocMarkPlugin = (
+  options?: WithLiveDocOptions
+): PlatePlugin => ({
+  pluginKeys: pluginKey,
+  renderLeaf: getRenderLeaf(pluginKey),
+  deserialize: liveDocDeserialize,
+  onKeyDown: liveDocMarkOnKeyDown(options),
+});
