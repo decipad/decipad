@@ -196,6 +196,7 @@ export const getIdentifierString = ({ type, args }: AST.Identifier): string => {
     (type !== 'ref' &&
       type !== 'def' &&
       type !== 'funcdef' &&
+      type !== 'generic-identifier' &&
       type !== 'funcref' &&
       type !== 'coldef' &&
       type !== 'externalref') ||
@@ -279,6 +280,13 @@ export const anyMappingToMap = <T>(mapping: AnyMapping<T>): Map<string, T> => {
     return new Map(Object.entries(mapping));
   }
 };
+
+export function equalOrUnknown(a: number | 'unknown', b: number | 'unknown') {
+  if (a === 'unknown' || b === 'unknown') {
+    return true;
+  }
+  return a === b;
+}
 
 export function identity<T>(o: T): T {
   return o;

@@ -90,6 +90,7 @@ ref          -> identifier                              {%
                                                         %}
 
 primary      -> functionCall                            {% id %}
+primary      -> select                                  {% id %}
 
 primary      -> literal                                 {% id %}
 primary      -> ref                                     {% id %}
@@ -145,7 +146,7 @@ primary      -> ("!" | "not") _ expression              {%
                                                         }
                                                         %}
 
-primary      -> (ref | functionCall | parenthesizedExpression) _ "." _ %identifier {%
+primary      -> (ref | functionCall | parenthesizedExpression | select) _ "." _ %identifier {%
                                                         (d) =>
                                                           addArrayLoc({
                                                             type: 'property-access',

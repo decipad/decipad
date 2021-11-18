@@ -13,10 +13,6 @@ import {
 } from './plugins/Language/useLanguagePlugin';
 import { Tooltip } from './components';
 import { components, options, plugins } from './configuration';
-import {
-  SlashCommandsSelect,
-  useSlashCommandsPlugin,
-} from './plugins/SlashCommands';
 import { ComputerContextProvider } from './contexts/Computer';
 
 export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
@@ -49,12 +45,9 @@ export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
   const { results, languagePlugin } = useLanguagePlugin();
   const programBlocks = editor ? editorProgramBlocks(editor) : {};
 
-  const { getSlashCommandsProps, plugin: slashCommandsPlugin } =
-    useSlashCommandsPlugin();
-
   const editorPlugins = useMemo(
-    () => [...plugins, slashCommandsPlugin, languagePlugin],
-    [slashCommandsPlugin, languagePlugin]
+    () => [...plugins, languagePlugin],
+    [languagePlugin]
   );
 
   return (
@@ -69,7 +62,6 @@ export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
           {...props}
         >
           <Tooltip />
-          <SlashCommandsSelect {...getSlashCommandsProps()} />
         </Plate>
       </ProgramBlocksContextProvider>
     </ResultsContextProvider>
