@@ -22,7 +22,7 @@ export const getAndUpsertLiveDocMark = async <T = {}>(
   if (getVarName) {
     varName = await getVarName(prevVarName);
   } else {
-    varName = window.prompt(`Enter the URL of the link:`, prevVarName);
+    varName = window.prompt(`Enter name of the variable:`, prevVarName);
   }
 
   if (!varName) {

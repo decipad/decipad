@@ -58,5 +58,5 @@ export const plugins = [
   createTrailingBlockPlugin({ type: ELEMENT_PARAGRAPH }),
 
   // live doc
-  createLiveDocMarkPlugin({ hotkey: 'mod+d' }),
+  createLiveDocMarkPlugin(),
 ];

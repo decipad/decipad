@@ -1,6 +1,5 @@
 import { getLeafDeserializer } from '@udecode/plate-common';
 import {
-  getRenderLeaf,
   PlatePlugin,
   Deserialize,
   getPlatePluginOptions,
@@ -10,6 +9,9 @@ import isHotkey from 'is-hotkey';
 import { getAndUpsertLiveDocMark } from './getAndUpsertLiveDocMark';
 import { WithLiveDocOptions } from './interface';
 import { ELEMENT_DECILIVEDOC } from './defaults';
+import { renderLiveDocLeaf } from './renderLiveDocLeaf';
+
+export { ELEMENT_DECILIVEDOC };
 
 const pluginKey = '@decipad/live-doc';
 
@@ -45,7 +47,7 @@ export const createLiveDocMarkPlugin = (
   options?: WithLiveDocOptions
 ): PlatePlugin => ({
   pluginKeys: pluginKey,
-  renderLeaf: getRenderLeaf(pluginKey),
+  renderLeaf: renderLiveDocLeaf,
   deserialize: liveDocDeserialize,
   onKeyDown: liveDocMarkOnKeyDown(options),
 });
