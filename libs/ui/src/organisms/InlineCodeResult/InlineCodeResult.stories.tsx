@@ -1,12 +1,12 @@
 import { Meta, Story } from '@storybook/react';
-import { Type } from '@decipad/language';
+import { AST, Type } from '@decipad/language';
 
 import { InlineCodeResult } from './InlineCodeResult';
 
 const args = {
   statement: {
     type: 'column',
-  },
+  } as AST.Statement,
   type: {
     cellType: {
       type: 'string',

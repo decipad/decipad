@@ -11,34 +11,36 @@ function getStatement(): AST.Statement {
   } as AST.Statement;
 }
 
+const block = {
+  blockId: 'block-one',
+  isSyntaxError: false,
+  results: [
+    {
+      blockId: 'block-one',
+      statementIndex: 0,
+      value: ['Lorem', 'Ipsum', 'Dolor', 'Sit', 'Amet'],
+      valueType: {
+        cellType: {
+          type: 'string',
+        } as Type,
+        columnSize: 5,
+      } as Type,
+    },
+  ],
+};
+
 export default {
   title: 'Organisms / Editor / Code Block',
   component: CodeBlock,
   decorators: [
     withResults({
-      'block-one': {
-        blockId: 'block-one',
-        isSyntaxError: false,
-        results: [
-          {
-            blockId: 'block-one',
-            statementIndex: 0,
-            value: ['Lorem', 'Ipsum', 'Dolor', 'Sit', 'Amet'],
-            valueType: {
-              cellType: {
-                type: 'string',
-              } as Type,
-              columnSize: 5,
-            } as Type,
-          },
-        ],
-      },
+      [block.blockId]: block,
     }),
   ],
 } as Meta;
 
 export const Normal: Story = (props) => (
-  <CodeBlock {...props} blockId="block-one" getStatement={getStatement}>
+  <CodeBlock {...props} block={block} getStatement={getStatement}>
     <CodeLine>["Lorem", "Ipsum", "Dolor", "Sit", "Amet"]</CodeLine>
   </CodeBlock>
 );

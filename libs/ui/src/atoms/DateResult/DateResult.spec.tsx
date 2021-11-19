@@ -4,31 +4,31 @@ import { runCode } from '@decipad/language';
 import { DateResult } from './DateResult';
 
 it('renders full date', async () => {
-  const { getByText } = render(
+  const { container } = render(
     <DateResult {...await runCode('date(2021-01-01)')} />
   );
 
-  expect(getByText('Jan 1st 2021')).toBeVisible();
+  expect(container.textContent).toMatchInlineSnapshot(`"Jan 1st 2021"`);
 });
 
 it('renders year date', async () => {
-  const { getByText } = render(<DateResult {...await runCode('date(2021)')} />);
+  const { container } = render(<DateResult {...await runCode('date(2021)')} />);
 
-  expect(getByText('2021')).toBeVisible();
+  expect(container.textContent).toMatchInlineSnapshot(`"2021"`);
 });
 
 it('renders month date', async () => {
-  const { getByText } = render(
+  const { container } = render(
     <DateResult {...await runCode('date(2021-01)')} />
   );
 
-  expect(getByText('Jan 2021')).toBeVisible();
+  expect(container.textContent).toMatchInlineSnapshot(`"Jan 2021"`);
 });
 
 it('renders time', async () => {
-  const { getByText } = render(
+  const { container } = render(
     <DateResult {...await runCode('date(2021-01-01 00:00)')} />
   );
 
-  expect(getByText('Jan 1st 2021 24:00')).toBeVisible();
+  expect(container.textContent).toMatchInlineSnapshot(`"Jan 1st 2021 24:00"`);
 });

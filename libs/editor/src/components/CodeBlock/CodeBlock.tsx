@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { organisms } from '@decipad/ui';
+import { organisms, useResults } from '@decipad/ui';
 import { PlatePluginComponent } from '@udecode/plate';
 import { useComputer } from '../../contexts/Computer';
 
@@ -8,8 +8,16 @@ export const CodeBlock: PlatePluginComponent = ({
   children,
   element,
 }) => {
-  const { id: blockId = '' } = element;
   const computer = useComputer();
+  const { blockResults } = useResults();
+
+  const { id: blockId } = element;
+  if (blockId == null) {
+    console.error('Missing block id in element: ', element);
+    throw new Error('Missing block id.');
+  }
+
+  const block = blockResults[blockId];
 
   // Avoids passing the computer down for just this functionality. Also avoids using `useComputer()`
   // on the ui lib which would create a circular reference.
@@ -26,7 +34,7 @@ export const CodeBlock: PlatePluginComponent = ({
 
   return (
     <organisms.CodeBlock
-      blockId={blockId}
+      block={block}
       getStatement={getStatement}
       slateAttrs={attributes}
     >

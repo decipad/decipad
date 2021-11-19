@@ -1,25 +1,15 @@
 import { createContext, FC, useContext, useState } from 'react';
 import { Computer } from '@decipad/language';
 
-export interface ComputerContextValue {
-  computer: Computer;
-}
+export type ComputerContextValue = Computer;
 
-export const makeComputerContextValue = (
-  computer?: Computer
-): ComputerContextValue => ({
-  computer: computer ?? new Computer(),
-});
-
-const ComputerContext = createContext<ComputerContextValue>(
-  makeComputerContextValue()
-);
+const ComputerContext = createContext<ComputerContextValue>(new Computer());
 
 export const ComputerContextProvider: FC<{ computer?: Computer }> = ({
   children,
   computer,
 }) => {
-  const [value] = useState(() => makeComputerContextValue(computer));
+  const [value] = useState(() => computer ?? new Computer());
   return (
     <ComputerContext.Provider value={value}>
       {children}
@@ -27,4 +17,4 @@ export const ComputerContextProvider: FC<{ computer?: Computer }> = ({
   );
 };
 
-export const useComputer = (): Computer => useContext(ComputerContext).computer;
+export const useComputer = (): Computer => useContext(ComputerContext);

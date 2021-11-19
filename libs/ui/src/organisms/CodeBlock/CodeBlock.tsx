@@ -1,9 +1,8 @@
 import { Children, FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
-import { useResults } from '@decipad/ui';
-import { AST } from '@decipad/language';
+import { AST, IdentifiedResult } from '@decipad/language';
 import { InlineCodeResult } from '..';
-import { Result } from '../../lib/Editor/Blocks/Result/Result.component';
+import { Result as BlockCodeResult } from '../../lib/Editor/Blocks/Result/Result.component';
 import { code, cssVar, grey200, transparency } from '../../primitives';
 import { SlateElementProps } from '../../utils';
 
@@ -28,20 +27,17 @@ function getGridStyles(rows: number) {
 }
 
 interface CodeBlockProps extends SlateElementProps {
-  readonly blockId: string;
-  readonly children: ReactNode;
+  readonly block?: IdentifiedResult;
+  readonly children?: ReactNode;
   readonly getStatement?: (statementIndex: number) => AST.Statement | null;
 }
 
 export const CodeBlock = ({
-  blockId,
+  block,
   children,
   getStatement = () => null,
   slateAttrs,
 }: CodeBlockProps): ReturnType<FC> => {
-  const { blockResults } = useResults();
-  const block = blockResults[blockId];
-
   const rows = Children.count(children);
 
   return (
@@ -50,17 +46,58 @@ export const CodeBlock = ({
         <pre css={[codeBlockStyles, getGridStyles(rows)]} {...slateAttrs}>
           {children}
           {block != null &&
-            block.results.map(({ statementIndex, value, valueType }) => (
-              <InlineCodeResult
-                key={statementIndex}
-                statement={getStatement(statementIndex)}
-                value={value}
-                type={valueType}
-              />
-            ))}
+            block.results.map(({ statementIndex, value, valueType }) => {
+              const statement = getStatement(statementIndex);
+              return (
+                <Result
+                  key={statementIndex}
+                  startLine={statement?.start?.line}
+                  endLine={statement?.end?.line}
+                >
+                  <InlineCodeResult
+                    statement={statement}
+                    value={value}
+                    type={valueType}
+                  />
+                </Result>
+              );
+            })}
         </pre>
       </div>
-      {blockId && <Result blockId={blockId} />}
+      {block != null && <BlockCodeResult blockId={block.blockId} />}
     </div>
   );
 };
+
+const resultStyles = css({
+  justifySelf: 'end',
+  maxWidth: '100%', // guarantees cell contents don't bleed.
+});
+
+function getResultLineStyles(startRow: number, endRow: number) {
+  return css({
+    gridRow: `${startRow} / ${endRow}`,
+  });
+}
+
+const Result = ({
+  children,
+  endLine,
+  startLine,
+}: {
+  children?: React.ReactNode;
+  endLine?: number;
+  startLine?: number;
+}): ReturnType<FC> => (
+  <div
+    css={[
+      resultStyles,
+      startLine != null &&
+        endLine != null &&
+        getResultLineStyles(startLine, endLine),
+    ]}
+    contentEditable={false}
+  >
+    {children}
+  </div>
+);
