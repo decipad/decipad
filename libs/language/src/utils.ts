@@ -68,6 +68,22 @@ export function col(...values: (LitType | AST.Expression)[]): AST.Column {
   );
 }
 
+export const genericIdent = (name: string) => n('generic-identifier', name);
+
+export function indexedCol(
+  indexName: string | null,
+  ...values: (LitType | AST.Expression)[]
+): AST.Column {
+  return n(
+    'column',
+    n(
+      'column-items',
+      ...values.map((value) => (isExpression(value) ? value : l(value)))
+    ),
+    indexName != null ? genericIdent(indexName) : undefined
+  );
+}
+
 export function importedData(url: string, contentType?: string) {
   return n('imported-data', url, contentType);
 }
@@ -196,6 +212,7 @@ export const getIdentifierString = ({ type, args }: AST.Identifier): string => {
     (type !== 'ref' &&
       type !== 'def' &&
       type !== 'funcdef' &&
+      type !== 'generic-identifier' &&
       type !== 'funcref' &&
       type !== 'coldef' &&
       type !== 'externalref') ||
@@ -279,6 +296,13 @@ export const anyMappingToMap = <T>(mapping: AnyMapping<T>): Map<string, T> => {
     return new Map(Object.entries(mapping));
   }
 };
+
+export function equalOrUnknown(a: number | 'unknown', b: number | 'unknown') {
+  if (a === 'unknown' || b === 'unknown') {
+    return true;
+  }
+  return a === b;
+}
 
 export function identity<T>(o: T): T {
   return o;
