@@ -8,7 +8,7 @@ Functions allow you to create your own dialects inside Deci.
 
 They can be defined as follows:
 
-`function name = first argument, ..., last argument => expression`
+`function name (first argument, ..., last argument) => expression`
 
 To illustrate, we will create a function to determine if a given number is even.
 
