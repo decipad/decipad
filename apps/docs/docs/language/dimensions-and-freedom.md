@@ -98,7 +98,7 @@ round(Fuel.Price / Cars.FuelConsumption, 2)
 ==> [ [ 0.17 USD/mile, 0.09 USD/mile, 0.14 USD/mile ], [ 0.19 USD/mile, 0.1 USD/mile, 0.15 USD/mile ], [ 0.2 USD/mile, 0.1 USD/mile, 0.17 USD/mile ], [ 0.22 USD/mile, 0.11 USD/mile, 0.18 USD/mile ], [ 0.24 USD/mile, 0.12 USD/mile, 0.19 USD/mile ], [ 0.26 USD/mile, 0.13 USD/mile, 0.21 USD/mile ] ]
 ```
 
-## Less degrees of freedom
+## Reducing, or: removing degrees of freedom
 
 If you find that your values have too many degrees of freedom, you might want to generalize a bit. For example, by using the `total` function:
 
@@ -121,6 +121,7 @@ Fuel = {
 Consumption = Fuel.Price / Cars.FuelConsumption
 
 total(Consumption)
+==> [ 0.4(056590752242926155969634230503795721187025534851621808143547273982) USD/mile, 0.438(111801242236024844720496894409937888198757763975155279503105590062) USD/mile, 0.4736(069703243616287094547964113181504485852311939268461007591442374051) USD/mile, 0.511(1304347826086956521739) USD/mile, 0.551(696342305037957211870255348516218081435472739820565907522429261559) USD/mile, 0.596(3188405797101449275362) USD/mile ]
 ```
 
 This should display the total on a per-year basis. This is because `Consumption`'s first degree of freedom is based on the Fuel table. But what if we wanted the total cost of ownership for each car? Then we would replace the last line with `total(Consumption over Cars)`, meaning it would calculate the total per car.
@@ -144,4 +145,5 @@ Fuel = {
 Consumption = Fuel.Price / Cars.FuelConsumption
 
 total(Consumption over Cars)
+==> [ 1.27(6086956521739130434782) USD/mile, 0.65(2) USD/mile, 1.0482(142857) USD/mile ]
 ```
