@@ -84,7 +84,6 @@ export const automapValues = (
   } else {
     const whichToReduce = getReductionPlan(argTypes, expectedCardinalities);
 
-    console.log(whichToReduce);
     if (whichToReduce.every((doReduce) => doReduce === false)) {
       // Reduce nothing -- input dimensions are correct
       return mapFn(dimensionalArgs.map(materializeToValue));
