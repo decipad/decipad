@@ -55,7 +55,7 @@ export function TableResult({
   variant = 'block',
 }: ResultTypeProps): JSX.Element | null {
   if (variant === 'inline') {
-    return null;
+    return <span>Table</span>;
   }
 
   if (!columnNames || !columnTypes) return null;
