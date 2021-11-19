@@ -3,9 +3,9 @@ import { Type } from '@decipad/language';
 
 import { RangeResult } from './RangeResult';
 
+const type = { rangeOf: { type: 'number' } } as Type;
 const args = {
   value: [1, 10],
-  type: { rangeOf: { type: 'number' } } as Type,
 };
 
 export default {
@@ -14,4 +14,6 @@ export default {
   args,
 } as Meta;
 
-export const Normal: Story<typeof args> = (props) => <RangeResult {...props} />;
+export const Normal: Story<typeof args> = (props) => (
+  <RangeResult {...props} type={type} />
+);

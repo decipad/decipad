@@ -3,14 +3,15 @@ import { Meta, Story } from '@storybook/react';
 
 import { TimeUnitsResult } from './TimeUnitsResult';
 
+const type = {
+  timeUnits: ['year', 'quarter', 'month', 'week', 'day'],
+} as Type;
+
 const args = {
   value: [
     ['month', 1],
     ['day', 10],
   ],
-  type: {
-    timeUnits: ['year', 'quarter', 'month', 'week', 'day'],
-  } as Type,
 };
 
 export default {
@@ -20,5 +21,5 @@ export default {
 } as Meta;
 
 export const Normal: Story<typeof args> = (props) => (
-  <TimeUnitsResult {...props} />
+  <TimeUnitsResult {...props} type={type} />
 );

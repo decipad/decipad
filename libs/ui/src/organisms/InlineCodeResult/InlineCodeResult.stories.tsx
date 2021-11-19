@@ -19,6 +19,7 @@ const args = {
 export default {
   title: 'Organisms / Editor / Result / Inline',
   component: InlineCodeResult,
+  args,
 } as Meta;
 
 export const Normal: Story<typeof args> = (props) => (
