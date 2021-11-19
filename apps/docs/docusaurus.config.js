@@ -125,11 +125,11 @@ const config = {
         darkTheme: darkCodeTheme,
       },
       algolia: {
-        appId: 'YOUR_APP_ID',
+        appId: 'TV8XZ0RFSZ',
 
         // Public API key: it is safe to commit it
-        apiKey: 'YOUR_SEARCH_API_KEY',
-        indexName: 'YOUR_INDEX_NAME',
+        apiKey: '79605e8d8a0277fe1804b4899df3ce42',
+        indexName: 'docs.decipad.com',
         // Optional: see doc section below
         contextualSearch: true,
 
