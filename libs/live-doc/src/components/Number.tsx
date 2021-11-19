@@ -11,9 +11,15 @@ const NumberComponent: LiveDocReactComponent = (
   props: LiveDocReactComponentProps
 ) => {
   const { value, onChange } = props;
-  const onInputChange = useCallback((event: ChangeEvent) => {
-    onChange(FractionValue.fromValue(new Fraction(event?.target.value)));
-  }, []);
+  const onInputChange = useCallback(
+    (event: ChangeEvent) => {
+      const newValue = event?.target.nodeValue;
+      if (newValue) {
+        onChange(FractionValue.fromValue(new Fraction(newValue)));
+      }
+    },
+    [onChange]
+  );
 
   return (
     <input

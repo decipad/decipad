@@ -9,7 +9,7 @@ import isHotkey from 'is-hotkey';
 import { getAndUpsertLiveDocMark } from './getAndUpsertLiveDocMark';
 import { WithLiveDocOptions } from './interface';
 import { ELEMENT_DECILIVEDOC } from './defaults';
-import { renderLiveDocLeaf } from './renderLiveDocLeaf';
+import { renderLiveDocElement } from './renderLiveDocElement';
 
 export { ELEMENT_DECILIVEDOC };
 
@@ -35,7 +35,7 @@ const liveDocMarkOnKeyDown =
 
     if (!hotkey) return;
 
-    if (isHotkey(hotkey, event as any)) {
+    if (isHotkey(hotkey, event)) {
       event.preventDefault();
       event.stopPropagation();
 
@@ -47,7 +47,7 @@ export const createLiveDocMarkPlugin = (
   options?: WithLiveDocOptions
 ): PlatePlugin => ({
   pluginKeys: pluginKey,
-  renderLeaf: renderLiveDocLeaf,
+  renderElement: renderLiveDocElement,
   deserialize: liveDocDeserialize,
   onKeyDown: liveDocMarkOnKeyDown(options),
 });
