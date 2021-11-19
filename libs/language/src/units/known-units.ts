@@ -27,10 +27,10 @@ type BaseQuantity =
   | 'electric current'
   | 'power'
   | 'information'
-  | 'EUR'
-  | 'USD'
-  | 'GBP'
-  | 'SEK';
+  | '$EUR'
+  | '$USD'
+  | '$GBP'
+  | '$SEK';
 
 export type UnitOfMeasure = {
   name: string;
