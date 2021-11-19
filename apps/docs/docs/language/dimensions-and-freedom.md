@@ -97,3 +97,28 @@ Fuel = {
 round(Fuel.Price / Cars.FuelConsumption, 2)
 ==> [ [ 0.17 USD/mile, 0.09 USD/mile, 0.14 USD/mile ], [ 0.19 USD/mile, 0.1 USD/mile, 0.15 USD/mile ], [ 0.2 USD/mile, 0.1 USD/mile, 0.17 USD/mile ], [ 0.22 USD/mile, 0.11 USD/mile, 0.18 USD/mile ], [ 0.24 USD/mile, 0.12 USD/mile, 0.19 USD/mile ], [ 0.26 USD/mile, 0.13 USD/mile, 0.21 USD/mile ] ]
 ```
+
+## Less degrees of freedom
+
+If you find that your values have too many degrees of freedom, you might want to generalize a bit. For example, by using the `total` function:
+
+```deci live
+Cars = {
+  Type = ["suv", "hybrid", "standard"],
+  FuelConsumption = [ 23 miles/gallon, 45 miles/gallon, 28 miles/gallon]
+}
+
+Year = [date(2020) .. date(2025) by year]
+
+BaseFuelPrice = 4 USD/gallon
+
+Fuel = {
+  Year,
+  InterestRateFromYear = 1.08 ** (Year - date(2020) as years),
+  Price = round(BaseFuelPrice * InterestRateFromYear, 2)
+}
+
+Consumption = Fuel.Price / Cars.FuelConsumption
+
+total(Consumption)
+```
