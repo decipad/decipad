@@ -122,3 +122,26 @@ Consumption = Fuel.Price / Cars.FuelConsumption
 
 total(Consumption)
 ```
+
+This should display the total on a per-year basis. This is because `Consumption`'s first degree of freedom is based on the Fuel table. But what if we wanted the total cost of ownership for each car? Then we would replace the last line with `total(Consumption over Cars)`, meaning it would calculate the total per car.
+
+```deci live
+Cars = {
+  Type = ["suv", "hybrid", "standard"],
+  FuelConsumption = [ 23 miles/gallon, 45 miles/gallon, 28 miles/gallon]
+}
+
+Year = [date(2020) .. date(2025) by year]
+
+BaseFuelPrice = 4 USD/gallon
+
+Fuel = {
+  Year,
+  InterestRateFromYear = 1.08 ** (Year - date(2020) as years),
+  Price = round(BaseFuelPrice * InterestRateFromYear, 2)
+}
+
+Consumption = Fuel.Price / Cars.FuelConsumption
+
+total(Consumption over Cars)
+```
