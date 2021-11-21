@@ -4,7 +4,8 @@ import { IconButton } from '../../atoms';
 import { LeftArrow } from '../../icons';
 import { NotebookPath } from '../../molecules';
 import { NotebookSharingPopUp, NotebookUsers } from '../../organisms';
-import { noop } from '../../utils';
+import { grey400, p14Medium } from '../../primitives';
+import { Anchor, noop } from '../../utils';
 
 const topbarWrapperStyles = css({
   display: 'flex',
@@ -21,7 +22,13 @@ const topbarLeftSideStyles = css({
 
 const topbarRightSideStyles = css({
   display: 'flex',
+  alignItems: 'center',
   gap: '1rem',
+});
+
+const helpButtonStyles = css(p14Medium, {
+  color: grey400.rgb,
+  marginRight: '32px',
 });
 
 export type NotebookTopbarProps = Pick<
@@ -62,6 +69,9 @@ export const NotebookTopbar = ({
 
       {/* Right side */}
       <div css={topbarRightSideStyles}>
+        <Anchor href="/docs" css={helpButtonStyles}>
+          Need help?
+        </Anchor>
         <NotebookUsers users={users} />
         {isAdmin && (
           <NotebookSharingPopUp onToggleShare={onToggleShare} link={link} />
