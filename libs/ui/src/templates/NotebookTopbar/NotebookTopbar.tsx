@@ -69,7 +69,7 @@ export const NotebookTopbar = ({
 
       {/* Right side */}
       <div css={topbarRightSideStyles}>
-        <a href={`${window.location.host}/docs`} css={helpButtonStyles}>
+        <a href="/docs" css={helpButtonStyles}>
           Need help?
         </a>
         <NotebookUsers users={users} />
