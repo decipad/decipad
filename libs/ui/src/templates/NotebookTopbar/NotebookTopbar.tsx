@@ -5,7 +5,7 @@ import { LeftArrow } from '../../icons';
 import { NotebookPath } from '../../molecules';
 import { NotebookSharingPopUp, NotebookUsers } from '../../organisms';
 import { grey400, p14Medium } from '../../primitives';
-import { Anchor, noop } from '../../utils';
+import { noop } from '../../utils';
 
 const topbarWrapperStyles = css({
   display: 'flex',
@@ -69,9 +69,9 @@ export const NotebookTopbar = ({
 
       {/* Right side */}
       <div css={topbarRightSideStyles}>
-        <Anchor href="/docs" css={helpButtonStyles}>
+        <a href={`${window.location.host}/docs`} css={helpButtonStyles}>
           Need help?
-        </Anchor>
+        </a>
         <NotebookUsers users={users} />
         {isAdmin && (
           <NotebookSharingPopUp onToggleShare={onToggleShare} link={link} />
