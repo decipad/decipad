@@ -108,23 +108,26 @@ Cars = {
   FuelConsumption = [ 23 miles/gallon, 45 miles/gallon, 28 miles/gallon]
 }
 
-Year = [date(2020) .. date(2025) by year]
-
 BaseFuelPrice = 4 USD/gallon
 
 Fuel = {
-  Year,
+  Year = [date(2020) .. date(2025) by year],
   InterestRateFromYear = 1.08 ** (Year - date(2020) as years),
   Price = round(BaseFuelPrice * InterestRateFromYear, 2)
 }
 
-Consumption = Fuel.Price / Cars.FuelConsumption
+EstimatedUsage = 100000 miles
 
-total(Consumption)
-==> [ 0.4(056590752242926155969634230503795721187025534851621808143547273982) USD/mile, 0.438(111801242236024844720496894409937888198757763975155279503105590062) USD/mile, 0.4736(069703243616287094547964113181504485852311939268461007591442374051) USD/mile, 0.511(1304347826086956521739) USD/mile, 0.551(696342305037957211870255348516218081435472739820565907522429261559) USD/mile, 0.596(3188405797101449275362) USD/mile ]
+GallonsSpent = (1 / Cars.FuelConsumption) * EstimatedUsage
+DollarsSpentPerYear = Fuel.Price * GallonsSpent
+
+total(DollarsSpentPerYear)
+==> [ 65270545.(203588681849551414768806073153899240855762594893029675638371290545) USD, 70492188.8198 USD, 76203361.5251 USD, 82240886.(9565217391304347826086) USD, 88767941.4768 USD, 95947701.(449273326952663906079167582454235783758504535869497287045157865392218064410119282940088884644471955132143757465277899687731068125466525009251502535297905403649902078024398687445272183768897115567592846815481854064306193485959133286941232068411262466706879396219207593886073451663620283225884826342099848816053445947701) USD ]
 ```
 
-This should display the total on a per-year basis. This is because `Consumption`'s first degree of freedom is based on the Fuel table. But what if we wanted the total cost of ownership for each car? Then we would replace the last line with `total(Consumption over Cars)`, meaning it would calculate the total per car.
+This should display the total on a per-year basis. This is because `Consumption`'s first degree of freedom is based on the Fuel table. But this probably doesn't make sense for us unless we're going to buy all 3 cars.
+
+We want to know how much Then we would replace the last line with `total(Consumption over Cars)`, meaning it would calculate the total per car.
 
 ```deci live
 Cars = {
@@ -132,18 +135,19 @@ Cars = {
   FuelConsumption = [ 23 miles/gallon, 45 miles/gallon, 28 miles/gallon]
 }
 
-Year = [date(2020) .. date(2025) by year]
-
 BaseFuelPrice = 4 USD/gallon
 
 Fuel = {
-  Year,
+  Year = [date(2020) .. date(2025) by year],
   InterestRateFromYear = 1.08 ** (Year - date(2020) as years),
   Price = round(BaseFuelPrice * InterestRateFromYear, 2)
 }
 
-Consumption = Fuel.Price / Cars.FuelConsumption
+EstimatedUsage = 100000 miles
 
-total(Consumption over Cars)
-==> [ 1.27(6086956521739130434782) USD/mile, 0.65(2) USD/mile, 1.0482(142857) USD/mile ]
+GallonsSpent = (1 / Cars.FuelConsumption) * EstimatedUsage
+DollarsSpentPerYear = Fuel.Price * GallonsSpent
+
+total(DollarsSpentPerYear over Cars)
+==> [ 205322391.(3043478260869565217391) USD, 104942555.(5) USD, 168657678.(571428) USD ]
 ```
