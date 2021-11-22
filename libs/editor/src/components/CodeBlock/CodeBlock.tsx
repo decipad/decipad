@@ -20,7 +20,7 @@ export const CodeBlock: PlatePluginComponent = ({
   const block = blockResults[blockId];
 
   // Avoids passing the computer down for just this functionality. Also avoids using `useComputer()`
-  // on the ui lib which would create a circular reference.
+  // on the ui lib which would mean importing the language at runtime (not just types).
   const getStatement = useCallback(
     (statementIndex) => {
       return computer.getStatement(blockId, statementIndex);
