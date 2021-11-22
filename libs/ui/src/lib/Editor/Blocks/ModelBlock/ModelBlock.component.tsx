@@ -1,4 +1,4 @@
-import { PlatePluginComponent } from '@udecode/plate';
+import { PlatePluginComponent, PlateRenderElementProps } from '@udecode/plate';
 import { css } from '@emotion/react';
 import { Result } from '../Result/Result.component';
 
@@ -13,19 +13,17 @@ const codeBlockStyles = css({
   boxShadow: '0px 2px 24px -4px rgba(36, 36, 41, 0.06)',
 });
 
-export const ModelBlockElement: PlatePluginComponent = ({
-  attributes,
-  children,
-  element,
-}) => {
-  const { id: blockId = '' } = element;
+type ModelBlockElementProps = PlateRenderElementProps & {
+  id: string;
+};
+
+export const ModelBlockElement: PlatePluginComponent = (props) => {
+  const { id: blockId = '', children } = props as ModelBlockElementProps;
 
   return (
     <div>
       <div spellCheck={false}>
-        <pre css={codeBlockStyles} {...attributes}>
-          {children}
-        </pre>
+        <pre css={codeBlockStyles}>{children}</pre>
       </div>
       {blockId && <Result blockId={blockId} />}
     </div>

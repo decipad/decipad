@@ -14,12 +14,7 @@ interface ArgsType {
 }
 
 export const Subheading: Story<ArgsType> = (args) => (
-  <SubheadingElement
-    attributes={{ 'data-slate-leaf': true, 'data-slate-node': 'element' }}
-    leaf={{ text: '' }}
-    text={{ text: '' }}
-    nodeProps={{ styles: { root: { css: null } } }}
-  >
+  <SubheadingElement data-slate-leaf={true} data-slate-node="element">
     {args.children}
   </SubheadingElement>
 );

@@ -6,13 +6,6 @@ const styles = css(h2, {
   padding: '16px 0',
 });
 
-export const SubheadingElement: PlatePluginComponent = ({
-  attributes,
-  children,
-}) => {
-  return (
-    <h3 css={styles} {...attributes}>
-      {children}
-    </h3>
-  );
+export const SubheadingElement: PlatePluginComponent = ({ children }) => {
+  return <h3 css={styles}>{children}</h3>;
 };

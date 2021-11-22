@@ -5,10 +5,6 @@ const styles = css({
   fontWeight: 'bold',
 });
 
-export const BoldLeaf: PlatePluginComponent = ({ attributes, children }) => {
-  return (
-    <span css={styles} {...attributes}>
-      {children}
-    </span>
-  );
+export const BoldLeaf: PlatePluginComponent = ({ children }) => {
+  return <span css={styles}>{children}</span>;
 };

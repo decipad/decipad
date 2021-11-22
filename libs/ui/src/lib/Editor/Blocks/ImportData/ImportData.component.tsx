@@ -1,7 +1,7 @@
 import { useContext } from 'react';
 import { css } from '@emotion/react';
 import { useParams as useRouteParams } from 'react-router-dom';
-import { SPRenderElementProps, PlatePluginComponent } from '@udecode/plate';
+import { TRenderElementProps, PlatePluginComponent } from '@udecode/plate';
 import { getDefined } from '@decipad/utils';
 import { Result } from '../Result/Result.component';
 import { ImportDataIconElement } from './ImportDataIcon.component';
@@ -20,7 +20,7 @@ interface ExtendedElementProps {
   'data-varname'?: string;
 }
 
-export type ImportDataElementProps = SPRenderElementProps<ExtendedElementProps>;
+export type ImportDataElementProps = TRenderElementProps<ExtendedElementProps>;
 
 const styles = css({
   borderRadius: '16px',

@@ -7,13 +7,6 @@ const listStyles = css({
   lineHeight: '1.75',
 });
 
-export const UnorderedListElement: PlatePluginComponent = ({
-  children,
-  attributes,
-}) => {
-  return (
-    <ul css={listStyles} {...attributes}>
-      {children}
-    </ul>
-  );
+export const UnorderedListElement: PlatePluginComponent = ({ children }) => {
+  return <ul css={listStyles}>{children}</ul>;
 };

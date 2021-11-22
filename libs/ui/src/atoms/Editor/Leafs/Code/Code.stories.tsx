@@ -10,16 +10,7 @@ export default {
 } as Meta;
 
 export const Code: Story<{ text: string }> = (args) => (
-  <CodeLeaf
-    leaf={{ attributes: {}, text: '' }}
-    element={{ children: [{ text: '' }] }}
-    text={{ text: '' }}
-    attributes={{
-      'data-slate-node': 'element',
-      ref: null,
-      'data-slate-leaf': true,
-    }}
-  >
+  <CodeLeaf data-slate-leaf={true} data-slate-node="element">
     {args.text}
   </CodeLeaf>
 );

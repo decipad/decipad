@@ -5,6 +5,7 @@ import { getPlatePluginOptions, WithOverride } from '@udecode/plate-core';
 import defaults from 'lodash.defaults';
 import { Editor, Node, Range, Transforms } from 'slate';
 import { HistoryEditor } from 'slate-history';
+import { getDefined } from '@decipad/utils';
 import { removeMentionInput } from './transforms/removeMentionInput';
 import {
   COMBOBOX_TRIGGER_MENTION_VARNAME,
@@ -117,7 +118,7 @@ export const withMention =
         }
 
         comboboxStore.set.open({
-          activeId: id!,
+          activeId: getDefined(id),
           text: '',
           targetRange: editor.selection,
         });

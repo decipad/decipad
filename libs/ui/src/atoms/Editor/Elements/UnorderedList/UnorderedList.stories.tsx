@@ -14,12 +14,7 @@ interface ArgTypes {
 }
 
 export const Title: Story<ArgTypes> = (args) => (
-  <UnorderedListElement
-    attributes={{ 'data-slate-leaf': true, 'data-slate-node': 'element' }}
-    leaf={{ text: '' }}
-    text={{ text: '' }}
-    nodeProps={{ styles: { root: { css: null } } }}
-  >
+  <UnorderedListElement data-slate-leaf={true} data-slate-node="element">
     {args.children}
   </UnorderedListElement>
 );

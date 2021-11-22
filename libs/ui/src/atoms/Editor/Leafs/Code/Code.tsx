@@ -9,10 +9,6 @@ const codeStyles = css(code, {
   margin: '0 6px',
 });
 
-export const CodeLeaf: PlatePluginComponent = ({ attributes, children }) => {
-  return (
-    <code css={codeStyles} {...attributes}>
-      {children}
-    </code>
-  );
+export const CodeLeaf: PlatePluginComponent = ({ children }) => {
+  return <code css={codeStyles}>{children}</code>;
 };

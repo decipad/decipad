@@ -5,13 +5,6 @@ const styles = css({
   textDecoration: 'underline',
 });
 
-export const UnderlineLeaf: PlatePluginComponent = ({
-  attributes,
-  children,
-}) => {
-  return (
-    <span css={styles} {...attributes}>
-      {children}
-    </span>
-  );
+export const UnderlineLeaf: PlatePluginComponent = ({ children }) => {
+  return <span css={styles}>{children}</span>;
 };

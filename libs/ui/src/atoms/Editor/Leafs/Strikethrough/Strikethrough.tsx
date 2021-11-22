@@ -5,13 +5,6 @@ const styles = css({
   textDecoration: 'line-through',
 });
 
-export const StrikethroughLeaf: PlatePluginComponent = ({
-  attributes,
-  children,
-}) => {
-  return (
-    <span css={styles} {...attributes}>
-      {children}
-    </span>
-  );
+export const StrikethroughLeaf: PlatePluginComponent = ({ children }) => {
+  return <span css={styles}>{children}</span>;
 };

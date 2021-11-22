@@ -10,16 +10,7 @@ export default {
 } as Meta;
 
 export const Underline: Story<{ text: string }> = (args) => (
-  <UnderlineLeaf
-    leaf={{ attributes: {}, text: '' }}
-    element={{ children: [{ text: '' }] }}
-    text={{ text: '' }}
-    attributes={{
-      'data-slate-node': 'element',
-      ref: null,
-      'data-slate-leaf': true,
-    }}
-  >
+  <UnderlineLeaf data-slate-leaf={true} data-slate-node="element">
     {args.text}
   </UnderlineLeaf>
 );

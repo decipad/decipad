@@ -9,17 +9,8 @@ const styles = css(display, {
   marginBottom: '16px',
 });
 
-export const TitleElement: PlatePluginComponent = ({
-  attributes,
-  children,
-  nodeProps,
-}) => {
+export const TitleElement: PlatePluginComponent = ({ children }) => {
   // TODO type root better and make optional
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-  const { root } = nodeProps!.styles;
-  return (
-    <h1 css={[styles, root.css]} {...attributes} {...nodeProps}>
-      {children}
-    </h1>
-  );
+  return <h1 css={styles}>{children}</h1>;
 };

@@ -12,12 +12,7 @@ interface ArgsType {
 }
 
 export const Subtitle: Story<ArgsType> = (args) => (
-  <SubtitleElement
-    attributes={{ 'data-slate-leaf': true, 'data-slate-node': 'element' }}
-    leaf={{ text: '' }}
-    text={{ text: '' }}
-    nodeProps={{ styles: { root: { css: null } } }}
-  >
+  <SubtitleElement data-slate-leaf={true} data-slate-node="element">
     {args.children}
   </SubtitleElement>
 );

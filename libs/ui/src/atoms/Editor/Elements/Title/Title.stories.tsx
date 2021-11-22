@@ -14,12 +14,7 @@ interface ArgTypes {
 }
 
 export const Title: Story<ArgTypes> = (args) => (
-  <TitleElement
-    attributes={{ 'data-slate-leaf': true, 'data-slate-node': 'element' }}
-    leaf={{ text: '' }}
-    text={{ text: '' }}
-    nodeProps={{ styles: { root: { css: null } } }}
-  >
+  <TitleElement data-slate-leaf={true} data-slate-node="element">
     {args.children}
   </TitleElement>
 );

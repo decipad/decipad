@@ -10,16 +10,7 @@ export default {
 } as Meta;
 
 export const Strikethrough: Story<{ text: string }> = (args) => (
-  <StrikethroughLeaf
-    leaf={{ attributes: {}, text: '' }}
-    element={{ children: [{ text: '' }] }}
-    text={{ text: '' }}
-    attributes={{
-      'data-slate-node': 'element',
-      ref: null,
-      'data-slate-leaf': true,
-    }}
-  >
+  <StrikethroughLeaf data-slate-leaf={true} data-slate-node="element">
     {args.text}
   </StrikethroughLeaf>
 );

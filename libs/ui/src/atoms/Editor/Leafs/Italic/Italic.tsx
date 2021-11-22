@@ -5,10 +5,6 @@ const styles = css({
   fontStyle: 'italic',
 });
 
-export const ItalicLeaf: PlatePluginComponent = ({ attributes, children }) => {
-  return (
-    <span css={styles} {...attributes}>
-      {children}
-    </span>
-  );
+export const ItalicLeaf: PlatePluginComponent = ({ children }) => {
+  return <span css={styles}>{children}</span>;
 };

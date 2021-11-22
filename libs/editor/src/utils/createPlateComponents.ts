@@ -3,7 +3,6 @@ import {
   BoldLeaf,
   CodeLeaf,
   ImportDataElement,
-  ImportDataElementProps,
   ItalicLeaf,
   ListItemElement,
   ModelBlockElement,
@@ -28,25 +27,19 @@ import {
   MARK_ITALIC,
   MARK_STRIKETHROUGH,
   MARK_UNDERLINE,
-  SPRenderElementProps,
-  SPRenderLeafProps,
+  PlatePluginComponent,
 } from '@udecode/plate';
-import { FunctionComponent } from 'react';
 import { withStyledDraggables } from './withStyledDraggables';
 import { withStyledPlaceHolders } from './withStyledPlaceholders';
 import * as elementTypes from './elementTypes';
 import { SlashCommandsParagraph, Table } from '../components';
 
-type PlateElementComponent = FunctionComponent<
-  SPRenderElementProps | SPRenderLeafProps | ImportDataElementProps
->;
-
 // This function creates the editor components
 export const createPlateComponents = (): Partial<
-  Record<elementTypes.ElementType, PlateElementComponent>
+  Record<elementTypes.ElementType, PlatePluginComponent>
 > => {
   const components: Partial<
-    Record<elementTypes.ElementType, PlateElementComponent>
+    Record<elementTypes.ElementType, PlatePluginComponent>
   > = {
     // Plate default elements
     [ELEMENT_PARAGRAPH]: SlashCommandsParagraph,

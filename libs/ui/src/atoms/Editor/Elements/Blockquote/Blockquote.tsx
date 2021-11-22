@@ -14,13 +14,6 @@ const styles = css(p16Regular, {
   margin: '16px 0',
 });
 
-export const BlockquoteElement: PlatePluginComponent = ({
-  attributes,
-  children,
-}) => {
-  return (
-    <blockquote css={styles} {...attributes}>
-      {children}
-    </blockquote>
-  );
+export const BlockquoteElement: PlatePluginComponent = ({ children }) => {
+  return <blockquote css={styles}>{children}</blockquote>;
 };

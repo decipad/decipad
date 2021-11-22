@@ -20,3 +20,10 @@ export interface MentionPluginOptions<TData extends Data = NoData>
   insertSpaceAfterMention?: boolean;
   createMentionNode?: CreateMentionNode<TData>;
 }
+
+export interface MentionVarnamePlugin<TData extends Data = NoData> {
+  createMentionNode?: CreateMentionNode<TData>;
+  id?: string;
+  insertSpaceAfterMention?: boolean;
+  trigger?: string;
+}
