@@ -187,6 +187,9 @@ docsyncupdates
   id *String
   seq **String
 
+allowlist
+  email *String
+
 @indexes
 users
   secret *String

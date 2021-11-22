@@ -392,7 +392,7 @@ export interface DataTable<T extends TableRecordBase> {
     key: TableRecordIdentifier | (TableRecordIdentifier & { seq: string }),
     noEvents?: boolean
   ): Promise<void>;
-  get(key: TableRecordIdentifier): Promise<T | undefined>;
+  get(key: Record<string, string>): Promise<T | undefined>;
   create(doc: T, noEvents?: boolean): Promise<void>;
   put(doc: T, noEvents?: boolean): Promise<void>;
   query(params: DynamoDbQuery): Promise<{
@@ -432,6 +432,7 @@ export interface DataTables extends EnhancedDataTables {
   connections: DataTable<ConnectionRecord>;
   docsync: VersionedDataTable<DocSyncRecord>;
   docsyncupdates: DataTable<DocSyncUpdateRecord>;
+  allowlist: DataTable<AllowListRecord>;
 }
 
 export type ConcreteRecord =
@@ -485,6 +486,11 @@ export interface DocSyncUpdateRecord extends TableRecordBase {
   seq: string;
   data: string;
 }
+
+export interface AllowListRecord extends TableRecordBase {
+  email: string;
+}
+
 export type VersionedDataTable<T extends VersionedTableRecord> =
   DataTable<T> & {
     withLock: (
