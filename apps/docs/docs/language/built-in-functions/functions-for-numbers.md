@@ -32,3 +32,12 @@ This function gives you the square root of a number:
 sqrt(9 meters^2)
 ==> 3 meters
 ```
+
+## round
+
+This function gives you a rounded version of a number, with the specified number of decimals:
+
+```deci live
+round(5.76543, 2)
+==> 5.77
+```
