@@ -17,6 +17,14 @@ const block = {
   results: [
     {
       blockId: 'block-one',
+      statementIndex: 1,
+      value: 42 + 1337,
+      valueType: {
+        type: 'number',
+      } as Type,
+    },
+    {
+      blockId: 'block-one',
       statementIndex: 0,
       value: ['Lorem', 'Ipsum', 'Dolor', 'Sit', 'Amet'],
       valueType: {
@@ -41,6 +49,7 @@ export default {
 
 export const Normal: Story = (props) => (
   <CodeBlock {...props} block={block} getStatement={getStatement}>
+    <CodeLine>42 + 1337</CodeLine>
     <CodeLine>["Lorem", "Ipsum", "Dolor", "Sit", "Amet"]</CodeLine>
   </CodeBlock>
 );
