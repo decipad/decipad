@@ -1,3 +1,4 @@
+import { Buffer } from 'buffer';
 import { fail } from 'assert';
 import { defaultEnv, SupportedEnvKey } from './default';
 
@@ -103,6 +104,7 @@ export function thirdParty() {
 
 export function discord() {
   return {
-    publicKey: env('DISCORD_PUBLIC_KEY'),
+    publicKey: Buffer.from(env('DISCORD_PUBLIC_KEY'), 'base64'),
+    appId: env('DISCORD_APP_ID'),
   };
 }
