@@ -14,7 +14,7 @@ function interaction() {
 
 const signKeyPair = nacl.sign.keyPair();
 process.env.DISCORD_PUBLIC_KEY = Buffer.from(signKeyPair.publicKey).toString(
-  'base64'
+  'hex'
 );
 
 function headersFor(message: string): Record<string, string> {
