@@ -1,0 +1,77 @@
+import { Global } from '@emotion/react';
+import { Position, TooltipPopup, useTooltip } from '@reach/tooltip';
+import tooltipStyles from '@reach/tooltip/styles.css?raw';
+import React, { CSSProperties, FC, ReactElement, ReactNode } from 'react';
+import { Portal } from 'react-portal';
+import { black } from '../../primitives';
+
+const centered: Position = (triggerRect, tooltipRect) => {
+  if (triggerRect && tooltipRect) {
+    const triggerCenter = triggerRect.left + triggerRect.width / 2;
+    const left = triggerCenter - tooltipRect.width / 2;
+    const maxLeft = window.innerWidth - tooltipRect.width - 2;
+    const pos: CSSProperties = {
+      left: Math.min(Math.max(2, left), maxLeft) + window.scrollX,
+      top: triggerRect.bottom + 8 + window.scrollY,
+    };
+    return pos;
+  }
+  return {};
+};
+
+export interface TooltipProps {
+  children: ReactNode;
+  button: ReactNode;
+  'aria-label'?: string;
+}
+
+export const Tooltip = ({
+  children,
+  button,
+  ...props
+}: TooltipProps): ReturnType<FC> => {
+  const [trigger, tooltip] = useTooltip();
+
+  const { isVisible, triggerRect } = tooltip;
+
+  return (
+    <>
+      <Global styles={tooltipStyles} />
+
+      {React.cloneElement(button as ReactElement, trigger)}
+
+      {isVisible && triggerRect && (
+        <Portal>
+          <div
+            css={{
+              position: 'absolute',
+              left:
+                triggerRect && triggerRect.left - 10 + triggerRect.width / 2,
+              top: triggerRect && triggerRect.bottom + window.scrollY,
+              width: 0,
+              height: 0,
+              borderLeft: '10px solid transparent',
+              borderRight: '10px solid transparent',
+              borderBottom: '10px solid',
+              borderBottomColor: black.rgb,
+            }}
+          />
+        </Portal>
+      )}
+
+      <TooltipPopup
+        {...props}
+        {...tooltip}
+        label={children}
+        position={centered}
+        css={{
+          background: black.rgb,
+          color: 'white',
+          border: 'none',
+          borderRadius: '6px',
+          padding: '12px 16px',
+        }}
+      />
+    </>
+  );
+};
