@@ -21,18 +21,11 @@ async function handleRequest(
 }
 
 export const handler = handle(async (event) => {
-  try {
-    const request = (await validate(
-      event
-    )) as Interactions.APIApplicationCommand;
-    const response = await handleRequest(request);
+  const request = (await validate(event)) as Interactions.APIApplicationCommand;
+  const response = await handleRequest(request);
 
-    return {
-      statusCode: 200,
-      body: response,
-    };
-  } catch (err) {
-    console.error(err);
-    throw err;
-  }
+  return {
+    statusCode: 200,
+    body: JSON.stringify(response),
+  };
 });

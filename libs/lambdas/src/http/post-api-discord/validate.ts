@@ -13,7 +13,6 @@ function validateRequestHeaders(
   body: string,
   headers: APIGatewayProxyEventHeaders
 ): void {
-  console.log('validateRequestHeaders', body);
   const { publicKey } = discordConfig();
   if (!publicKey) {
     throw new Error('discord public key is not defined');
@@ -28,10 +27,7 @@ function validateRequestHeaders(
     throw Boom.badRequest('Need X-Signature-Timestamp header');
   }
 
-  console.log('public key is', publicKey.toString('base64'));
-
   const message = timestamp + body;
-  console.log('message:', message);
   const isVerified = nacl.sign.detached.verify(
     Buffer.from(message),
     Buffer.from(signature, 'base64'),

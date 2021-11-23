@@ -40,7 +40,7 @@ test('discord', (ctx) => {
     expect(response.status).toBe(400);
   });
 
-  it.only('allows a ping', async () => {
+  it('allows a ping', async () => {
     const requestBody = JSON.stringify(interaction());
     const response = await ctx.http.fetch('/api/discord', {
       method: 'POST',
@@ -49,6 +49,6 @@ test('discord', (ctx) => {
     });
 
     expect(response.ok).toBe(true);
-    expect(await response.json()).toMatchObject({});
+    expect(await response.json()).toMatchObject({ type: 1 });
   });
 });
