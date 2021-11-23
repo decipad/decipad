@@ -9,6 +9,7 @@ async function handleRequest(
 }
 
 export const handler = handle(async (event) => {
+  console.log('discord hey', event);
   const request = (await validate(event)) as Interactions.APIApplicationCommand;
   const response = await handleRequest(request);
 
