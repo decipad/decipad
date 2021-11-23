@@ -1,5 +1,5 @@
 import { nanoid } from 'nanoid';
-import { Plate, PlateProps, useStoreEditorRef } from '@udecode/plate';
+import { Plate, PlateProps, useEditorRef } from '@udecode/plate';
 import { FC, useMemo, useEffect, useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
@@ -17,7 +17,7 @@ import { components, options, plugins } from './configuration';
 export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
   const [editorId] = useState(nanoid);
 
-  const editor = useStoreEditorRef(editorId);
+  const editor = useEditorRef();
   useEffect(() => {
     if (editor) {
       editor.children = [

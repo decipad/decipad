@@ -1,6 +1,6 @@
-import { TEditor } from '@udecode/plate';
+import { PlateEditor } from '@udecode/plate';
 import { format } from './format';
 
-export const formatText = (editor: TEditor, text: string): void => {
+export const formatText = (editor: PlateEditor, text: string): void => {
   format(editor, () => editor.insertText(text));
 };

@@ -1,7 +1,7 @@
 import { ComponentProps } from 'react';
 import { Path, Transforms } from 'slate';
 import { organisms } from '@decipad/ui';
-import { ELEMENT_H2, ELEMENT_H3, SPEditor } from '@udecode/plate';
+import { ELEMENT_H2, ELEMENT_H3, PlateEditor } from '@udecode/plate';
 
 import { ELEMENT_IMPORT_DATA } from './elementTypes';
 import { insertBlockOfTypeBelow } from './block';
@@ -16,7 +16,7 @@ type SlashCommandHandler = Exclude<
 export type SlashCommand = Parameters<SlashCommandHandler>[0];
 
 export const execute = (
-  editor: SPEditor,
+  editor: PlateEditor,
   path: Path,
   command: SlashCommand
 ): void => {

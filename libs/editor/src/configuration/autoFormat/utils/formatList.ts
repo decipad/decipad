@@ -1,9 +1,9 @@
-import { SPEditor, TEditor, toggleList } from '@udecode/plate';
+import { PlateEditor, toggleList } from '@udecode/plate';
 import { format } from './format';
 
-export const formatList = (editor: TEditor, elementType: string): void => {
+export const formatList = (editor: PlateEditor, elementType: string): void => {
   format(editor, () =>
-    toggleList(editor as SPEditor, {
+    toggleList(editor, {
       type: elementType,
     })
   );

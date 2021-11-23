@@ -4,7 +4,7 @@ import {
   isCollapsed,
   toggleList,
   toggleNodeType,
-  useStoreEditorState,
+  useEditorRef,
 } from '@udecode/plate';
 import { RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { Editor, Element } from 'slate';
@@ -19,7 +19,7 @@ interface UseEditorTooltip {
 }
 
 export const useEditorTooltip = (): UseEditorTooltip => {
-  const editor = useStoreEditorState();
+  const editor = useEditorRef();
   const ref = useRef<HTMLDivElement>(null);
   const [isActive, setIsActive] = useState(false);
   const [currentBlockType, setCurrentBlockType] = useState<null | string>(null);

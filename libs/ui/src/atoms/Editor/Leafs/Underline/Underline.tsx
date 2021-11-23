@@ -1,10 +1,10 @@
+import { FC } from 'react';
 import { css } from '@emotion/react';
-import { PlatePluginComponent } from '@udecode/plate';
 
 const styles = css({
   textDecoration: 'underline',
 });
 
-export const UnderlineLeaf: PlatePluginComponent = ({ children }) => {
+export const UnderlineLeaf: FC = ({ children }) => {
   return <span css={styles}>{children}</span>;
 };

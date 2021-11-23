@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
-import { Editor } from 'slate';
+import { PlateEditor } from '@udecode/plate';
 import { withDocSync, DocSyncEditor } from '@decipad/docsync';
 
 export type { DocSyncEditor };
 
 interface IUseDocSync {
   padId: string;
-  editor: Editor | undefined;
+  editor: PlateEditor;
   authSecret?: string | undefined;
 }
 
@@ -14,10 +14,9 @@ export const useDocSync = ({
   padId,
   editor,
   authSecret,
-}: IUseDocSync): DocSyncEditor | undefined => {
-  const docSync = useMemo<DocSyncEditor | undefined>(
+}: IUseDocSync): DocSyncEditor => {
+  return useMemo<DocSyncEditor>(
     () => editor && withDocSync(editor, padId, { authSecret }),
     [padId, editor, authSecret]
   );
-  return docSync;
 };

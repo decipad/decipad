@@ -1,5 +1,5 @@
 import EventEmitter from 'events';
-import { Editor } from 'slate';
+import { PlateEditor } from '@udecode/plate';
 import { Doc as YDoc, Array as YArray, Map as YMap, Text as YText } from 'yjs';
 import {
   withCursor,
@@ -34,7 +34,7 @@ type OnSavedCallback = (source: Source) => void;
 type OnConnectedCallback = () => void;
 type OnDisconnectedCallback = () => void;
 
-export type DocSyncEditor = Editor &
+export type DocSyncEditor = PlateEditor &
   YjsEditor &
   CursorEditor & {
     onLoaded: (cb: OnLoadedCallback) => void;
@@ -80,7 +80,7 @@ function ensureInitialDocument(doc: YDoc, root: DocTypes.Doc) {
 }
 
 function docSyncEditor(
-  editor: Editor & YjsEditor & CursorEditor,
+  editor: PlateEditor & YjsEditor & CursorEditor,
   shared: YArray<SyncElement>,
   doc: YDoc,
   store: IndexeddbPersistence,
@@ -166,7 +166,7 @@ async function fetchToken(): Promise<string> {
 }
 
 export function withDocSync(
-  editor: Editor,
+  editor: PlateEditor,
   docId: string,
   options: Options = {}
 ): DocSyncEditor {

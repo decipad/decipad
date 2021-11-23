@@ -1,5 +1,5 @@
+import { FC } from 'react';
 import { css } from '@emotion/react';
-import { PlatePluginComponent } from '@udecode/plate';
 import { code, cssVar } from '../../../../primitives';
 
 const codeStyles = css(code, {
@@ -9,6 +9,6 @@ const codeStyles = css(code, {
   margin: '0 6px',
 });
 
-export const CodeLeaf: PlatePluginComponent = ({ children }) => {
+export const CodeLeaf: FC = ({ children }) => {
   return <code css={codeStyles}>{children}</code>;
 };

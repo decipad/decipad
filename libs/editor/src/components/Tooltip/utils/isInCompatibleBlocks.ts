@@ -3,11 +3,11 @@ import {
   ELEMENT_H3,
   ELEMENT_PARAGRAPH,
   getNode,
-  SPEditor,
+  TEditor,
 } from '@udecode/plate';
 import { Path } from 'slate';
 
-export const isInCompatibleBlocks = (editor: SPEditor): boolean => {
+export const isInCompatibleBlocks = (editor: TEditor): boolean => {
   const whitelist = [ELEMENT_PARAGRAPH, ELEMENT_H2, ELEMENT_H3, 'lic'];
   if (editor.selection) {
     const node = getNode(editor, Path.parent(editor.selection.anchor.path));

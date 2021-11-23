@@ -7,30 +7,21 @@ import {
 import { Editor } from 'slate';
 import { useSelected } from 'slate-react';
 
-export const Paragraph: PlatePluginComponent = ({
-  attributes,
-  children,
-  element,
-}) => {
+export const Paragraph: PlatePluginComponent = (props) => {
   const editor = useEditorState();
   const selected = useSelected();
-
-  if ('data-slate-leaf' in attributes) {
-    throw new Error('Paragraph is not a leaf');
-  }
 
   return (
     <atoms.Paragraph
       placeholder={
-        Editor.isEmpty(editor, element) &&
+        Editor.isEmpty(editor, props) &&
         selected &&
         !isSelectionExpanded(editor)
           ? 'Type “/” for commands or write text'
           : undefined
       }
-      slateAttrs={attributes}
     >
-      {children}
+      {props.children}
     </atoms.Paragraph>
   );
 };

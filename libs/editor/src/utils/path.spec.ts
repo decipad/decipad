@@ -1,11 +1,11 @@
 import {
   createEditorPlugins,
   ELEMENT_PARAGRAPH,
-  SPEditor,
+  TEditor,
 } from '@udecode/plate';
 import { getBlockParentPath, getPathBelowBlock } from './path';
 
-let editor: SPEditor;
+let editor: TEditor;
 beforeEach(() => {
   editor = createEditorPlugins();
   editor.children = [{ type: ELEMENT_PARAGRAPH, children: [{ text: '' }] }];

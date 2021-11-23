@@ -12,7 +12,7 @@ export const SlashCommandsParagraph: PlatePluginComponent = (props) => {
   const selected = useSelected();
   const focused = useFocused();
 
-  const elementPath = ReactEditor.findPath(editor, props.element);
+  const elementPath = ReactEditor.findPath(editor, props);
   const text = Editor.string(editor, elementPath);
 
   const [menuSuppressed, setMenuSuppressed] = useState(true);

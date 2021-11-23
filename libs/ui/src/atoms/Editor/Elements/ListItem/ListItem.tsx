@@ -1,5 +1,5 @@
-import { PlatePluginComponent } from '@udecode/plate';
+import { FC } from 'react';
 
-export const ListItemElement: PlatePluginComponent = ({ children }) => {
+export const ListItemElement: FC = ({ children }) => {
   return <li>{children}</li>;
 };

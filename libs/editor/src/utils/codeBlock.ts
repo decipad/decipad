@@ -2,7 +2,7 @@ import {
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
   insertNodes,
-  SPEditor,
+  PlateEditor,
   TDescendant,
 } from '@udecode/plate';
 import { Path } from 'slate';
@@ -18,7 +18,7 @@ const codeBlockElement = {
   ],
 } as const;
 
-export const insertCodeBlockBelow = (editor: SPEditor, path: Path): void => {
+export const insertCodeBlockBelow = (editor: PlateEditor, path: Path): void => {
   insertNodes<TDescendant>(editor, codeBlockElement, {
     at: getPathBelowBlock(editor, path),
   });

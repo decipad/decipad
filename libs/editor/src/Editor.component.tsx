@@ -4,7 +4,7 @@ import {
   ResultsContextProvider,
   ExternalAuthenticationContextProvider,
 } from '@decipad/ui';
-import { Plate, useStoreEditorRef } from '@udecode/plate';
+import { Plate, withPlate, useEditorRef } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
@@ -37,14 +37,13 @@ const SlateEditor = ({
   readOnly,
 }: EditorProps) => {
   const [editorId] = useState(nanoid);
-  const editor1 = useStoreEditorRef(editorId);
-
+  withPlate();
   const { results, languagePlugin } = useLanguagePlugin();
 
   // DocSync
   const editor = useDocSync({
     padId,
-    editor: editor1,
+    editor: useEditorRef(),
     authSecret,
   });
 
@@ -86,6 +85,7 @@ const SlateEditor = ({
         >
           <DropFile editor={editor} startUpload={startUpload} padId={padId}>
             <Plate
+              editor={editor}
               id={editorId}
               plugins={editorPlugins}
               options={options}

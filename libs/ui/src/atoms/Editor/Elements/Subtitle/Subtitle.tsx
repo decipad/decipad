@@ -1,11 +1,11 @@
+import { FC } from 'react';
 import { css } from '@emotion/react';
-import { PlatePluginComponent } from '@udecode/plate';
 import { h1 } from '../../../../primitives';
 
 const styles = css(h1, {
   padding: '16px 0',
 });
 
-export const SubtitleElement: PlatePluginComponent = ({ children }) => {
+export const SubtitleElement: FC = ({ children }) => {
   return <h2 css={styles}>{children}</h2>;
 };

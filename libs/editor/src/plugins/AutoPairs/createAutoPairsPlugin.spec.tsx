@@ -2,11 +2,11 @@ import {
   createEditorPlugins,
   ELEMENT_CODE_LINE,
   ELEMENT_PARAGRAPH,
-  SPEditor,
+  TEditor,
 } from '@udecode/plate';
 import { createAutoPairsPlugin } from './createAutoPairsPlugin';
 
-const insert = (editor: SPEditor, key: string) => {
+const insert = (editor: TEditor, key: string) => {
   const event = new KeyboardEvent('keydown', { key, cancelable: true });
   // @ts-expect-error DOM KeyboardEvent vs React event
   createAutoPairsPlugin().onKeyDown?.(editor)(event);

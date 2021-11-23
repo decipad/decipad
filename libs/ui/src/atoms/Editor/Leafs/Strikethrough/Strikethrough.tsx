@@ -1,10 +1,10 @@
+import { FC } from 'react';
 import { css } from '@emotion/react';
-import { PlatePluginComponent } from '@udecode/plate';
 
 const styles = css({
   textDecoration: 'line-through',
 });
 
-export const StrikethroughLeaf: PlatePluginComponent = ({ children }) => {
+export const StrikethroughLeaf: FC = ({ children }) => {
   return <span css={styles}>{children}</span>;
 };

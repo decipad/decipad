@@ -11,7 +11,6 @@
     { "path": "../docsync" },
     { "path": "../queries" },
     { "path": "../utils" },
-    { "path": "../react-utils" },
-    { "path": "../live-doc" }
+    { "path": "../react-utils" }
   ]
 }

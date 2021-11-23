@@ -17,7 +17,6 @@ import {
   createTrailingBlockPlugin,
   ELEMENT_PARAGRAPH,
 } from '@udecode/plate';
-import { createMentionVarnamePlugin } from '@decipad/live-doc';
 import { createAutoPairsPlugin } from '../plugins/AutoPairs/createAutoPairsPlugin';
 import { createBubblePlugin } from '../plugins/Bubbles/createBubblePlugin';
 import { createForcedLayoutPlugin } from '../plugins/ForcedLayout/createForcedLayoutPlugin';
@@ -56,5 +55,4 @@ export const plugins = [
 
   createForcedLayoutPlugin(),
   createTrailingBlockPlugin({ type: ELEMENT_PARAGRAPH }),
-  createMentionVarnamePlugin(),
 ];

@@ -12,7 +12,7 @@ import {
   ELEMENT_PARAGRAPH,
   createParagraphPlugin,
   PlateProps,
-  SPEditor,
+  TEditor,
   ELEMENT_H2,
 } from '@udecode/plate';
 import { Transforms } from 'slate';
@@ -20,12 +20,11 @@ import { ReactEditor } from 'slate-react';
 import { findDomNodePath } from '../../utils/slateReact';
 import { SlashCommandsParagraph } from './SlashCommandsParagraph';
 
-let editor: SPEditor & ReactEditor;
+let editor: TEditor & ReactEditor;
 let plateProps: PlateProps;
 beforeEach(() => {
   editor = createEditorPlugins();
   plateProps = {
-    editor,
     editableProps: { scrollSelectionIntoView: noop },
     initialValue: [{ type: ELEMENT_PARAGRAPH, children: [{ text: '/' }] }],
     plugins: [createParagraphPlugin()],

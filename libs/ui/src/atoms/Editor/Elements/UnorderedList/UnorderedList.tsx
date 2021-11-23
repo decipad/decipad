@@ -1,5 +1,5 @@
+import { FC } from 'react';
 import { css } from '@emotion/react';
-import { PlatePluginComponent } from '@udecode/plate';
 
 const listStyles = css({
   listStyleType: 'disc',
@@ -7,6 +7,6 @@ const listStyles = css({
   lineHeight: '1.75',
 });
 
-export const UnorderedListElement: PlatePluginComponent = ({ children }) => {
+export const UnorderedListElement: FC = ({ children }) => {
   return <ul css={listStyles}>{children}</ul>;
 };

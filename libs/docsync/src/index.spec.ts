@@ -2,7 +2,7 @@
 /* eslint-disable jest/no-done-callback */
 /* eslint-disable jest/expect-expect */
 import waitForExpect from 'wait-for-expect';
-import { createEditor } from 'slate';
+import { createPlateEditor } from '@udecode/plate-core';
 import fetch from 'jest-fetch-mock';
 import { Pad } from '@decipad/backendtypes';
 import { testWithSandbox as test } from '../../backend-test-sandbox/src';
@@ -68,7 +68,7 @@ test('sync many', (ctx) => {
     fetch.mockResponse(auth.token);
 
     for (let i = 0; i < replicaCount; i += 1) {
-      const editor = withDocSync(createEditor(), pad.id, {
+      const editor = withDocSync(createPlateEditor(), pad.id, {
         connectBc: false,
       });
       editors.push(editor);

@@ -1,5 +1,5 @@
+import { FC } from 'react';
 import { css } from '@emotion/react';
-import { PlatePluginComponent } from '@udecode/plate';
 import {
   blockquote,
   cssVar,
@@ -14,6 +14,6 @@ const styles = css(p16Regular, {
   margin: '16px 0',
 });
 
-export const BlockquoteElement: PlatePluginComponent = ({ children }) => {
+export const BlockquoteElement: FC = ({ children }) => {
   return <blockquote css={styles}>{children}</blockquote>;
 };

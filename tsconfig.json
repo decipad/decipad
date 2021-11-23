@@ -90,8 +90,7 @@
       "@decipad/sync-connection-lambdas": [
         "libs/sync-connection-lambdas/src/index.ts"
       ],
-      "@decipad/dynamodb-lock": ["libs/dynamodb-lock/src/index.ts"],
-      "@decipad/live-doc": ["libs/live-doc/src/index.ts"]
+      "@decipad/dynamodb-lock": ["libs/dynamodb-lock/src/index.ts"]
     }
   },
   "files": [],

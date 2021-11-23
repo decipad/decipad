@@ -4,13 +4,15 @@ import {
   getPlatePluginOptions,
   isElement,
   KeyboardHandler,
-  SPEditor,
+  PlateEditor,
   toggleMark,
 } from '@udecode/plate';
 import isHotkey from 'is-hotkey';
 
 export const getToggleMarkOnKeyDown =
-  <T extends SPEditor = SPEditor>(pluginKey: string): KeyboardHandler<T> =>
+  <T extends PlateEditor = PlateEditor>(
+    pluginKey: string
+  ): KeyboardHandler<T> =>
   (editor) =>
   (event) => {
     const { hotkey, type, clear } = getPlatePluginOptions(editor, pluginKey);
