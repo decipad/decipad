@@ -1,4 +1,4 @@
-import { Global } from '@emotion/react';
+import { css, Global } from '@emotion/react';
 import { Position, TooltipPopup, useTooltip } from '@reach/tooltip';
 import tooltipStyles from '@reach/tooltip/styles.css?raw';
 import React, { CSSProperties, FC, ReactElement, ReactNode } from 'react';
@@ -40,6 +40,18 @@ const trianglePosition = (triggerRect: DOMRect | null) => {
   return {};
 };
 
+const triangleStyles = (triggerRect: DOMRect | null) =>
+  css({
+    ...trianglePosition(triggerRect),
+    position: 'absolute',
+    width: 0,
+    height: 0,
+    borderLeft: '10px solid transparent',
+    borderRight: '10px solid transparent',
+    borderBottom: '10px solid',
+    borderBottomColor: black.rgb,
+  });
+
 export interface TooltipProps {
   children: ReactNode;
   button: ReactNode;
@@ -63,18 +75,7 @@ export const Tooltip = ({
 
       {isVisible && (
         <Portal>
-          <div
-            css={{
-              ...trianglePosition(triggerRect),
-              position: 'absolute',
-              width: 0,
-              height: 0,
-              borderLeft: '10px solid transparent',
-              borderRight: '10px solid transparent',
-              borderBottom: '10px solid',
-              borderBottomColor: black.rgb,
-            }}
-          />
+          <div css={triangleStyles(triggerRect)} />
         </Portal>
       )}
 
