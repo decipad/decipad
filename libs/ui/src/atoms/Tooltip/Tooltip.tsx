@@ -5,6 +5,12 @@ import React, { CSSProperties, FC, ReactElement, ReactNode } from 'react';
 import { Portal } from 'react-portal';
 import { black } from '../../primitives';
 
+/**
+ * This function returns the correct position of the tooltip's box relative to the trigger.
+ * @param triggerRect The trigger or button of the tooltip.
+ * @param tooltipRect The tooltip's box itself.
+ * @returns an object with the left and top positions for the tooltip.
+ */
 const centered: Position = (triggerRect, tooltipRect) => {
   if (triggerRect && tooltipRect) {
     const triggerCenter = triggerRect.left + triggerRect.width / 2;
@@ -15,6 +21,21 @@ const centered: Position = (triggerRect, tooltipRect) => {
       top: triggerRect.bottom + 8 + window.scrollY,
     };
     return pos;
+  }
+  return {};
+};
+
+/**
+ * This function determines the position of the triangle of the tooltip.
+ * @param triggerRect The trigger of the tooltip.
+ * @returns The left and top positions for the triangle of the tooltip.
+ */
+const trianglePosition = (triggerRect: DOMRect | null) => {
+  if (triggerRect) {
+    return {
+      left: triggerRect && triggerRect.left - 10 + triggerRect.width / 2,
+      top: triggerRect && triggerRect.bottom + window.scrollY,
+    };
   }
   return {};
 };
@@ -40,14 +61,12 @@ export const Tooltip = ({
 
       {React.cloneElement(button as ReactElement, trigger)}
 
-      {isVisible && triggerRect && (
+      {isVisible && (
         <Portal>
           <div
             css={{
+              ...trianglePosition(triggerRect),
               position: 'absolute',
-              left:
-                triggerRect && triggerRect.left - 10 + triggerRect.width / 2,
-              top: triggerRect && triggerRect.bottom + window.scrollY,
               width: 0,
               height: 0,
               borderLeft: '10px solid transparent',
