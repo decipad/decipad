@@ -100,3 +100,9 @@ export function thirdParty() {
     ),
   };
 }
+
+export function discord() {
+  return {
+    publicKey: env('DISCORD_PUBLIC_KEY'),
+  };
+}

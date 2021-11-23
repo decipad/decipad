@@ -41,6 +41,8 @@ export const defaultEnvValues = {
   NEXTAUTH_URL: 'http://localhost:4200/api/auth',
 
   SENTRY_DSN: '',
+
+  DISCORD_PUBLIC_KEY: '',
 };
 
 export type SupportedEnvKey = keyof typeof defaultEnvValues;
