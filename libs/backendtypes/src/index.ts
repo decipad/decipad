@@ -432,7 +432,6 @@ export interface DataTables extends EnhancedDataTables {
   connections: DataTable<ConnectionRecord>;
   docsync: VersionedDataTable<DocSyncRecord>;
   docsyncupdates: DataTable<DocSyncUpdateRecord>;
-  allowlist: DataTable<AllowListRecord>;
 }
 
 export type ConcreteRecord =
@@ -485,10 +484,6 @@ export interface DocSyncRecord extends VersionedTableRecord {
 export interface DocSyncUpdateRecord extends TableRecordBase {
   seq: string;
   data: string;
-}
-
-export interface AllowListRecord extends TableRecordBase {
-  email: string;
 }
 
 export type VersionedDataTable<T extends VersionedTableRecord> =
