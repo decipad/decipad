@@ -4,7 +4,7 @@ import { IconButton } from '../../atoms';
 import { LeftArrow } from '../../icons';
 import { NotebookPath } from '../../molecules';
 import { NotebookSharingPopUp, NotebookUsers } from '../../organisms';
-import { grey400, p14Medium } from '../../primitives';
+import { p14Medium } from '../../primitives';
 import { noop } from '../../utils';
 
 const topbarWrapperStyles = css({
@@ -27,7 +27,6 @@ const topbarRightSideStyles = css({
 });
 
 const helpButtonStyles = css(p14Medium, {
-  color: grey400.rgb,
   marginRight: '32px',
 });
 
