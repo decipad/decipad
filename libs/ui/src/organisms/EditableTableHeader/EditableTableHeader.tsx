@@ -4,6 +4,7 @@ import { CellInput, TableHeader } from '../../atoms';
 import { typeIcons } from '../../atoms/TableHeader/TableHeader';
 
 import { TableColumnMenu } from '..';
+import { identifierNamePattern } from '../../utils/language';
 
 const alwaysValid = () => true;
 
@@ -60,7 +61,10 @@ export const EditableTableHeader: FC<EditableTableHeaderProps> = ({
     >
       <CellInput
         onChange={onChange}
-        placeholder="Column name"
+        placeholder="ColumnName"
+        transform={(newValue) =>
+          newValue.match(identifierNamePattern)?.join('') ?? ''
+        }
         validate={alwaysValid}
         value={value}
         variant="header"
