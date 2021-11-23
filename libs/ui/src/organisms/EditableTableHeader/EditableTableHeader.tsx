@@ -52,6 +52,7 @@ export const EditableTableHeader: FC<EditableTableHeaderProps> = ({
           onChangeColumnType={onChangeColumnType}
           onRemoveColumn={onRemoveColumn}
           onOpenChange={setMenuOpen}
+          type={type}
         />
       }
       highlight={isMenuOpen}
