@@ -35,10 +35,7 @@ describe('type', () => {
 
   it.each(types)('selects type %s', async (type, textContent) => {
     const { findByRole, findByText, getByText } = render(
-      <TableColumnMenu
-        trigger={<button>trigger</button>}
-        type={type as TableCellType}
-      />
+      <TableColumnMenu trigger={<button>trigger</button>} type={type} />
     );
 
     fireEvent.pointerDown(getByText('trigger'));
@@ -46,9 +43,8 @@ describe('type', () => {
     userEvent.click(await findByText(/date/i));
 
     const el = await findByRole(
-      (_, element) =>
-        element?.getAttribute('role') === 'menuitem' &&
-        element?.getAttribute('data-selected') === 'true'
+      (role, element) =>
+        role === 'menuitem' && element?.getAttribute('data-selected') === 'true'
     );
     expect(el).toHaveTextContent(textContent);
   });
