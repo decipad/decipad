@@ -154,9 +154,9 @@ lookup(flights, "TP123")
 }
 ```
 
-## Accessing cell values
+## Accessing values
 
-If you have a table index, you can extract a cell value by using the `lookup` function and specifying the column name in which said value is located:
+If you have a table index, you can extract a value by using the `lookup` function and specifying the column name in which said value is located:
 
 ```deci live
 flights = {
