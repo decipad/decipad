@@ -1,6 +1,5 @@
 import { css, Global } from '@emotion/react';
 import { Position, TooltipPopup, useTooltip } from '@reach/tooltip';
-import tooltipStyles from '@reach/tooltip/styles.css?raw';
 import React, { CSSProperties, FC, ReactElement, ReactNode } from 'react';
 import { Portal } from 'react-portal';
 import { black } from '../../primitives';
@@ -39,6 +38,22 @@ const trianglePosition = (triggerRect: DOMRect | null) => {
   }
   return {};
 };
+
+/**
+ * The global styles for the tooltip, replaces the default one that reach ui says to import.
+ */
+const tooltipGlobalStyles = css`
+  :root {
+    --reach-tooltip: 1;
+  }
+
+  [data-reach-tooltip] {
+    z-index: 1;
+    pointer-events: none;
+    position: absolute;
+    white-space: nowrap;
+  }
+`;
 
 /**
  * This function returns an emotion css styles for the triangle of the tooltip.
@@ -92,7 +107,7 @@ export const Tooltip = ({
 
   return (
     <>
-      <Global styles={tooltipStyles} />
+      <Global styles={tooltipGlobalStyles} />
 
       {React.cloneElement(button as ReactElement, trigger)}
 
