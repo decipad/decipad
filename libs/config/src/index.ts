@@ -104,7 +104,7 @@ export function thirdParty() {
 
 export function discord() {
   return {
-    publicKey: Buffer.from(env('DISCORD_PUBLIC_KEY'), 'base64'),
+    publicKey: Buffer.from(env('DISCORD_PUBLIC_KEY'), 'hex'),
     appId: env('DISCORD_APP_ID'),
   };
 }
