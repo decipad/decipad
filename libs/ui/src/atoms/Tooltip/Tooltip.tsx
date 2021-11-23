@@ -40,6 +40,11 @@ const trianglePosition = (triggerRect: DOMRect | null) => {
   return {};
 };
 
+/**
+ * This function returns an emotion css styles for the triangle of the tooltip.
+ * @param triggerRect The trigger of the tooltip.
+ * @returns The necessary styles for the triangle of the tooltip.
+ */
 const triangleStyles = (triggerRect: DOMRect | null) =>
   css({
     ...trianglePosition(triggerRect),
@@ -52,12 +57,30 @@ const triangleStyles = (triggerRect: DOMRect | null) =>
     borderBottomColor: black.rgb,
   });
 
+/**
+ * The tooltip rectangular box styles.
+ */
+const tooltipRectStyles = css({
+  background: black.rgb,
+  color: 'white',
+  border: 'none',
+  borderRadius: '6px',
+  padding: '12px 16px',
+});
+
 export interface TooltipProps {
   children: ReactNode;
   button: ReactNode;
   'aria-label'?: string;
 }
 
+/**
+ * This is a tooltip component that adheres to the deci design system.
+ * @param children The content inside of the tooltip.
+ * @param button The trigger button of the tooltip.
+ * @param 'aria-label' The alternative content of the tooltip for screen readers.
+ * @returns The tooltip component.
+ */
 export const Tooltip = ({
   children,
   button,
@@ -84,13 +107,7 @@ export const Tooltip = ({
         {...tooltip}
         label={children}
         position={centered}
-        css={{
-          background: black.rgb,
-          color: 'white',
-          border: 'none',
-          borderRadius: '6px',
-          padding: '12px 16px',
-        }}
+        css={tooltipRectStyles}
       />
     </>
   );
