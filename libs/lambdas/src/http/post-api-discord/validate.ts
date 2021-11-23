@@ -30,7 +30,7 @@ function validateRequestHeaders(
   const message = timestamp + body;
   const isVerified = nacl.sign.detached.verify(
     Buffer.from(message),
-    Buffer.from(signature, 'base64'),
+    Buffer.from(signature, 'hex'),
     publicKey
   );
 
