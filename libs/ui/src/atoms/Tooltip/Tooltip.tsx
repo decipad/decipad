@@ -1,28 +1,8 @@
-import { css, Global } from '@emotion/react';
-import { Position, TooltipPopup, useTooltip } from '@reach/tooltip';
-import React, { CSSProperties, FC, ReactElement, ReactNode } from 'react';
+import { css } from '@emotion/react';
+import { TooltipPopup, useTooltip } from '@reach/tooltip';
+import React, { FC, ReactElement, ReactNode } from 'react';
 import { Portal } from 'react-portal';
 import { black } from '../../primitives';
-
-/**
- * This function returns the correct position of the tooltip's box relative to the trigger.
- * @param triggerRect The trigger or button of the tooltip.
- * @param tooltipRect The tooltip's box itself.
- * @returns an object with the left and top positions for the tooltip.
- */
-const centered: Position = (triggerRect, tooltipRect) => {
-  if (triggerRect && tooltipRect) {
-    const triggerCenter = triggerRect.left + triggerRect.width / 2;
-    const left = triggerCenter - tooltipRect.width / 2;
-    const maxLeft = window.innerWidth - tooltipRect.width - 2;
-    const pos: CSSProperties = {
-      left: Math.min(Math.max(2, left), maxLeft) + window.scrollX,
-      top: triggerRect.bottom + 8 + window.scrollY,
-    };
-    return pos;
-  }
-  return {};
-};
 
 /**
  * This function determines the position of the triangle of the tooltip.
@@ -38,22 +18,6 @@ const trianglePosition = (triggerRect: DOMRect | null) => {
   }
   return {};
 };
-
-/**
- * The global styles for the tooltip, replaces the default one that reach ui says to import.
- */
-const tooltipGlobalStyles = css`
-  :root {
-    --reach-tooltip: 1;
-  }
-
-  [data-reach-tooltip] {
-    z-index: 1;
-    pointer-events: none;
-    position: absolute;
-    white-space: nowrap;
-  }
-`;
 
 /**
  * This function returns an emotion css styles for the triangle of the tooltip.
@@ -76,11 +40,15 @@ const triangleStyles = (triggerRect: DOMRect | null) =>
  * The tooltip rectangular box styles.
  */
 const tooltipRectStyles = css({
+  position: 'absolute',
+  pointerEvents: 'none',
+  zIndex: 9999,
   background: black.rgb,
   color: 'white',
   border: 'none',
   borderRadius: '6px',
   padding: '12px 16px',
+  margin: '0px 2px',
 });
 
 export interface TooltipProps {
@@ -107,8 +75,6 @@ export const Tooltip = ({
 
   return (
     <>
-      <Global styles={tooltipGlobalStyles} />
-
       {React.cloneElement(button as ReactElement, trigger)}
 
       {isVisible && (
@@ -121,7 +87,6 @@ export const Tooltip = ({
         {...props}
         {...tooltip}
         label={children}
-        position={centered}
         css={tooltipRectStyles}
       />
     </>
