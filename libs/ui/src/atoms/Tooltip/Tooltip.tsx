@@ -113,7 +113,7 @@ export const Tooltip = ({
 
       {isVisible && (
         <Portal>
-          <div css={triangleStyles(triggerRect)} />
+          <div role="presentation" css={triangleStyles(triggerRect)} />
         </Portal>
       )}
 
