@@ -1,8 +1,28 @@
 import { css } from '@emotion/react';
-import { TooltipPopup, useTooltip } from '@reach/tooltip';
-import React, { FC, ReactElement, ReactNode } from 'react';
+import { Position, TooltipPopup, useTooltip } from '@reach/tooltip';
+import React, { CSSProperties, FC, ReactElement, ReactNode } from 'react';
 import { Portal } from 'react-portal';
 import { black } from '../../primitives';
+
+/**
+ * This function returns the correct position of the tooltip's box relative to the trigger.
+ * @param triggerRect The trigger or button of the tooltip.
+ * @param tooltipRect The tooltip's box itself.
+ * @returns an object with the left and top positions for the tooltip.
+ */
+const centered: Position = (triggerRect, tooltipRect) => {
+  if (triggerRect && tooltipRect) {
+    const triggerCenter = triggerRect.left + triggerRect.width / 2;
+    const left = triggerCenter - tooltipRect.width / 2;
+    const maxLeft = window.innerWidth - tooltipRect.width - 2;
+    const pos: CSSProperties = {
+      left: Math.min(Math.max(2, left), maxLeft) + window.scrollX,
+      top: triggerRect.bottom + 8 + window.scrollY,
+    };
+    return pos;
+  }
+  return {};
+};
 
 /**
  * This function determines the position of the triangle of the tooltip.
@@ -87,6 +107,7 @@ export const Tooltip = ({
         {...props}
         {...tooltip}
         label={children}
+        position={centered}
         css={tooltipRectStyles}
       />
     </>
