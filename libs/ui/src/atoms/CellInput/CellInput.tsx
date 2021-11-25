@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { useRef, useEffect, FC } from 'react';
+import { identity, noop } from '@decipad/utils';
 import { h2, p13Medium, p14Medium } from '../../primitives';
-import { identity, noop } from '../../utils';
 
 const inputStyles = css({
   width: '100%',

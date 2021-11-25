@@ -35,12 +35,3 @@ it('renders an optional icon', () => {
   );
   expect(getByTitle('Pretty Icon')).toBeInTheDocument();
 });
-
-describe('selected prop', () => {
-  it('marks the menu item as selected', () => {
-    const { getByRole } = render(<MenuItem selected>Text</MenuItem>, {
-      wrapper,
-    });
-    expect(getByRole('menuitem')).toHaveAttribute('data-selected', 'true');
-  });
-});

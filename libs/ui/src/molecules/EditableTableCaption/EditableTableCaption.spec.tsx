@@ -45,7 +45,7 @@ describe('onChange prop', () => {
     // the `libs/ui/src/utils/language.ts` file.
     userEvent.type(
       getByRole('textbox'),
-      '\u200B\u200C\u200D\u2060\uFEFF!#,...-$Edite   d123'
+      '##123\u200B\u200C\u200D\u2060\uFEFF!#,...-$Edite   d123'
     );
 
     expect(onChange).not.toHaveBeenCalled();
