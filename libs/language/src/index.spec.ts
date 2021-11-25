@@ -1032,4 +1032,25 @@ describe('number units work together', () => {
       }),
     });
   });
+
+  it('handles negative exp unit multipliers when converting', async () => {
+    expect(
+      await runCode(`
+      30 liter/km * 10 km
+      `)
+    ).toMatchObject({
+      value: F(30),
+      type: t.number({
+        type: 'units',
+        args: [
+          {
+            unit: 'liters',
+            multiplier: 1,
+            exp: 1,
+            known: true,
+          },
+        ],
+      }),
+    });
+  });
 });
