@@ -87,21 +87,15 @@ const tooltipRectStyles = css({
 export interface TooltipProps {
   children: ReactNode;
   button: ReactNode;
-  'aria-label'?: string;
 }
 
 /**
  * This is a tooltip component that adheres to the deci design system.
  * @param children The content inside of the tooltip.
  * @param button The trigger button of the tooltip.
- * @param 'aria-label' The alternative content of the tooltip for screen readers.
  * @returns The tooltip component.
  */
-export const Tooltip = ({
-  children,
-  button,
-  ...props
-}: TooltipProps): ReturnType<FC> => {
+export const Tooltip = ({ children, button }: TooltipProps): ReturnType<FC> => {
   const [trigger, tooltip] = useTooltip();
 
   const { isVisible, triggerRect } = tooltip;
@@ -117,7 +111,6 @@ export const Tooltip = ({
       )}
 
       <TooltipPopup
-        {...props}
         {...tooltip}
         label={children}
         position={tooltipPosition}
