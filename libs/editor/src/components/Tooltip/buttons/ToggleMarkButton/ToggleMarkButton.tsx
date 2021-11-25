@@ -56,7 +56,7 @@ export const ToggleMarkButton = ({
         css={[buttonStyles, isActive && activeButtonStyles]}
         onMouseDown={
           editor
-            ? getPreventDefaultHandler(toggleMark, editor, type)
+            ? getPreventDefaultHandler(toggleMark, editor, { key: type })
             : undefined
         }
       >
