@@ -37,5 +37,5 @@ export const units: UnitOfMeasure[] = [
     baseQuantity: 'pressure',
     toBaseQuantity: (psi) => psi.div(14.696),
     fromBaseQuantity: (atmospheres) => atmospheres.mul(14.696),
-  }
+  },
 ];
