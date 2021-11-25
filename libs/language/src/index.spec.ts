@@ -1053,4 +1053,31 @@ describe('number units work together', () => {
       }),
     });
   });
+
+  it('converts between complex units', async () => {
+    expect(
+      await runCode(`
+        100 joules/km as calories/foot
+      `)
+    ).toMatchObject({
+      value: F(82025, 1046),
+      type: t.number({
+        type: 'units',
+        args: [
+          {
+            unit: 'calories',
+            multiplier: 1,
+            exp: 1,
+            known: true,
+          },
+          {
+            unit: 'foot',
+            multiplier: 1,
+            exp: -1,
+            known: true,
+          },
+        ],
+      }),
+    });
+  });
 });

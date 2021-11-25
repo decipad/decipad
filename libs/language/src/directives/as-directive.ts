@@ -28,11 +28,11 @@ export async function getType(
 ): Promise<Type> {
   const expressionType = await infer(expr);
   return automapTypes([expressionType], ([expressionType]: Type[]): Type => {
-    if (unit.args.length !== 1) {
-      return t.impossible(InferError.cannotConvertToUnit(unit));
-    }
-
     if (expressionType.timeUnits) {
+      if (unit.args.length !== 1) {
+        return t.impossible(InferError.cannotConvertToUnit(unit));
+      }
+
       const targetUnit = getDefined(unit.args[0]);
       const targetUnitName = targetUnit.unit;
       const targetUnitOfMeasure = getUnitByName(targetUnitName);
@@ -71,17 +71,16 @@ export async function getValue(
 ): Promise<Value> {
   const evalResult = await evaluate(expression);
 
-  if (units.args.length > 1) {
-    throw new TypeError(
-      `Don't know how to convert to composed unit ${stringifyUnits(units)}`
-    );
-  }
-
-  const targetUnitAsString = units.args[0].unit;
-
   const expressionType = await getNodeType(expression);
   return automapValues([expressionType], [evalResult], ([value]) => {
     if (value instanceof TimeQuantity) {
+      if (units.args.length > 1) {
+        throw new TypeError(
+          `Don't know how to convert to composed unit ${stringifyUnits(units)}`
+        );
+      }
+
+      const targetUnitAsString = units.args[0].unit;
       return fromJS(
         convertTimeQuantityTo(
           value as TimeQuantity,
@@ -94,13 +93,6 @@ export async function getValue(
       const sourceUnits = expressionType.unit;
       if (!sourceUnits || sourceUnits.args.length < 1) {
         return evalResult;
-      }
-      if (sourceUnits.args.length > 1) {
-        throw new TypeError(
-          `Don't know how to convert to composed units ${stringifyUnits(
-            sourceUnits
-          )}`
-        );
       }
       return fromJS(convertBetweenUnits(value.getData(), sourceUnits, units));
     }
