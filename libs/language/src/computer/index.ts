@@ -20,6 +20,7 @@ import type {
   ValueLocation,
   UnparsedBlock,
   OptionalValueLocation,
+  SyntaxError,
 } from './types';
 import { Computer } from './Computer';
 
@@ -42,6 +43,7 @@ export type {
   ValueLocation,
   OptionalValueLocation,
   UnparsedBlock,
+  SyntaxError,
 };
 
 // We need to delay errors which are under the cursor, so the user can stop typing

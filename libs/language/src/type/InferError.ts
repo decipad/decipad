@@ -5,53 +5,65 @@ import { stringifyUnits } from './units';
 export type ErrSpec =
   | {
       errType: 'free-form';
+      url: string;
       message: string;
     }
   | {
       errType: 'missingVariable';
+      url: string;
       missingVariable: [name: string];
     }
   | {
       errType: 'expectedButGot';
+      url: string;
       expectedButGot: [Type | string, Type | string];
     }
   | {
       errType: 'expectedArgCount';
+      url: string;
       expectedArgCount: [string, number, number];
     }
   | {
       errType: 'expectedUnit';
+      url: string;
       expectedUnit: [AST.Units | null, AST.Units | null];
     }
   | {
       errType: 'unexpectedEmptyColumn';
+      url: string;
     }
   | {
       errType: 'mismatchedSpecificity';
+      url: string;
       expectedSpecificity: Time.Specificity;
       gotSpecificity: Time.Specificity;
     }
   | {
       errType: 'columnContainsInconsistentType';
+      url: string;
       cellType: Type;
       got: Type;
     }
   | {
       errType: 'badOverloadedBuiltinCall';
+      url: string;
       functionName: string;
       gotArgTypes: OverloadTypeName[];
     }
   | {
       errType: 'cannotConvertBetweenUnits';
+      url: string;
       fromUnit: AST.Units;
       toUnit: AST.Units;
     }
   | {
       errType: 'cannotConvertToUnit';
+      url: string;
       toUnit: AST.Units;
     }
   | {
       errType: 'unknownCategory';
+      url: string;
       dimensionId: string | number;
     };
 
@@ -117,7 +129,11 @@ export class InferError {
 
   constructor(spec: string | ErrSpec) {
     if (typeof spec === 'string') {
-      this.spec = { errType: 'free-form', message: spec };
+      this.spec = {
+        errType: 'free-form',
+        url: 'https://dev.decipad.com/docs/docs/language',
+        message: spec,
+      };
     } else {
       this.spec = spec;
     }
@@ -126,6 +142,7 @@ export class InferError {
   static missingVariable(varName: string) {
     return new InferError({
       errType: 'missingVariable',
+      url: 'https://dev.decipad.com//docs/docs/language/name-assignment',
       missingVariable: [varName],
     });
   }
@@ -136,6 +153,7 @@ export class InferError {
   ): InferError {
     return new InferError({
       errType: 'expectedButGot',
+      url: 'https://dev.decipad.com/docs/docs/language',
       expectedButGot: [expected, got],
     });
   }
@@ -147,6 +165,7 @@ export class InferError {
   ): InferError {
     return new InferError({
       errType: 'expectedArgCount',
+      url: 'https://dev.decipad.com//docs/docs/language/calling-functions',
       expectedArgCount: [fname, expected, got],
     });
   }
@@ -154,6 +173,7 @@ export class InferError {
   static expectedUnit(expected: AST.Units | null, got: AST.Units | null) {
     return new InferError({
       errType: 'expectedUnit',
+      url: 'https://dev.decipad.com/docs/docs/language/composing-units',
       expectedUnit: [expected, got],
     });
   }
@@ -161,6 +181,7 @@ export class InferError {
   static unexpectedEmptyColumn() {
     return new InferError({
       errType: 'unexpectedEmptyColumn',
+      url: 'https://dev.decipad.com/docs/docs/language/lists',
     });
   }
 
@@ -170,6 +191,7 @@ export class InferError {
   ) {
     return new InferError({
       errType: 'mismatchedSpecificity',
+      url: 'https://dev.decipad.com/docs/docs/language',
       expectedSpecificity,
       gotSpecificity,
     });
@@ -178,6 +200,7 @@ export class InferError {
   static columnContainsInconsistentType(cellType: Type, got: Type) {
     return new InferError({
       errType: 'columnContainsInconsistentType',
+      url: 'https://dev.decipad.com/docs/docs/language/lists#a-list-must-be-coherent',
       cellType,
       got,
     });
@@ -189,6 +212,7 @@ export class InferError {
   ) {
     return new InferError({
       errType: 'badOverloadedBuiltinCall',
+      url: 'https://dev.decipad.com/docs/docs/language',
       functionName,
       gotArgTypes,
     });
@@ -197,6 +221,7 @@ export class InferError {
   static cannotConvertBetweenUnits(fromUnit: AST.Units, toUnit: AST.Units) {
     return new InferError({
       errType: 'cannotConvertBetweenUnits',
+      url: 'https://dev.decipad.com/docs/docs/language/converting-between-units',
       fromUnit,
       toUnit,
     });
@@ -205,6 +230,7 @@ export class InferError {
   static cannotConvertToUnit(toUnit: AST.Units) {
     return new InferError({
       errType: 'cannotConvertToUnit',
+      url: 'https://dev.decipad.com/docs/docs/language/converting-between-units',
       toUnit,
     });
   }
@@ -212,11 +238,16 @@ export class InferError {
   static unknownCategory(dimensionId: number | string) {
     return new InferError({
       errType: 'unknownCategory',
+      url: 'https://dev.decipad.com/docs/docs/language/dimensions-and-freedom',
       dimensionId,
     });
   }
 
   get message() {
     return specToString(this.spec);
+  }
+
+  get url() {
+    return this.spec.url;
   }
 }

@@ -6,6 +6,7 @@ import {
   IdentifiedBlock,
   IdentifiedError,
   ParsedBlock,
+  SyntaxError,
 } from './types';
 
 export type ParseRet = IdentifiedBlock | IdentifiedError;
@@ -36,10 +37,13 @@ export const wrappedParse = ({
       type: 'identified-error',
       id,
       source,
-      error,
+      error: isSyntaxError(error) ? error : (error as Error),
     };
   }
 };
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const isSyntaxError = (error: any): error is SyntaxError => error.token != null;
 
 const asParsed = ({ id, block }: ParsedBlock): ParseRet => ({
   type: 'identified-block',

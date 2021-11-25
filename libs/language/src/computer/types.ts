@@ -2,6 +2,21 @@ import { Type } from '../type';
 import { AST, InjectableExternalData } from '..';
 import { AnyMapping } from '../utils';
 
+interface ErrorToken {
+  col: number;
+  line: number;
+  lineBreaks: number;
+  offset: number;
+  text: string;
+  toString: () => string;
+  type: 'error';
+  value: string;
+}
+export interface SyntaxError extends Error {
+  offset: number;
+  token: ErrorToken;
+}
+
 export interface IdentifiedBlock {
   type: 'identified-block';
   id: string;
@@ -13,7 +28,7 @@ export interface IdentifiedError {
   type: 'identified-error';
   id: string;
   source: string;
-  error: Error;
+  error: Error | SyntaxError;
 }
 
 export type ValueLocation = [blockId: string, statementIdx: number];
@@ -57,7 +72,7 @@ export interface ComputeResponse {
 /** Contains the results  */
 export interface IdentifiedResult {
   blockId: string;
-  error?: Error;
+  error?: Error | SyntaxError;
   isSyntaxError: boolean;
   results: InBlockResult[];
 }

@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { organisms, useResults } from '@decipad/ui';
 import { PlatePluginComponent } from '@udecode/plate';
+import { IdentifiedResult, SyntaxError } from '@decipad/language';
 import { useComputer } from '../../contexts/Computer';
 
 export const CodeBlock: PlatePluginComponent = ({
@@ -36,9 +37,23 @@ export const CodeBlock: PlatePluginComponent = ({
     <organisms.CodeBlock
       block={block}
       getStatement={getStatement}
+      error={getSyntaxError(block)}
       slateAttrs={attributes}
     >
       {children}
     </organisms.CodeBlock>
   );
 };
+
+function getSyntaxError(block: IdentifiedResult) {
+  return block != null && block.isSyntaxError
+    ? {
+        line: isSyntaxError(block.error) ? block?.error?.token?.line + 1 : 1,
+        message: 'Syntax Error',
+        url: 'https://dev.decipad.com/docs/docs/language',
+      }
+    : undefined;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const isSyntaxError = (error: any): error is SyntaxError => error.token != null;
