@@ -4,8 +4,8 @@ import { date } from '../date';
 import { getType, getValue } from './as-directive';
 import { testGetType, testGetValue } from './testUtils';
 
-const hours = u('hour');
-const minute = u('minute');
+const hours = u('hours');
+const minute = u('minutes');
 const year = u('years');
 
 describe('getType', () => {
