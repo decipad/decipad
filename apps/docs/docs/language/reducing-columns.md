@@ -18,6 +18,7 @@ flights = {
 
 
 countif(flights.passenger_count > 100)
+==> { s: 1, n: 2, d: 1 } <number> x 3
 ```
 
 ## sum / total
@@ -31,6 +32,7 @@ flights = {
 }
 
 sum(flights.passenger_count)
+==> 450
 ```
 
 > `total` is the name of the function that does exactly the same as `sum`, so you can use that instead.
