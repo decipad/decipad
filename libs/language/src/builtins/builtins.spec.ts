@@ -173,9 +173,9 @@ it('retrieves the last element of a list', () => {
 });
 
 it('countif: counts the true elements in a list', () => {
-  expect(builtins.countif.functor!([t.column(t.boolean(), 3)])).toMatchObject(
-    t.number()
-  );
+  expect(
+    builtins.countif.functorNoAutomap!([t.column(t.boolean(), 3)])
+  ).toMatchObject(t.number());
 
   expect(builtins.countif.fnValuesNoAutomap?.([fromJS([true, false, true])]))
     .toMatchInlineSnapshot(`

@@ -301,7 +301,7 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
         )
       );
     },
-    functor: ([a]) =>
+    functorNoAutomap: ([a]) =>
       Type.combine(a.reducedOrSelf().isScalar('boolean'), t.number()),
   },
   stepgrowth: {

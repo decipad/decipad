@@ -18,7 +18,7 @@ flights = {
 
 
 countif(flights.passenger_count > 100)
-==> { s: 1, n: 2, d: 1 } <number> x 3
+==> 2
 ```
 
 ## sum / total
