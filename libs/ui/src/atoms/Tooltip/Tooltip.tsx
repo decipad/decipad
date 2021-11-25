@@ -2,7 +2,50 @@ import { css } from '@emotion/react';
 import { Position, TooltipPopup, useTooltip } from '@reach/tooltip';
 import React, { CSSProperties, FC, ReactElement, ReactNode } from 'react';
 import { Portal } from 'react-portal';
-import { black } from '../../primitives';
+import {
+  cssVar,
+  darkTheme,
+  p16Regular,
+  setCssVar,
+  white,
+} from '../../primitives';
+
+const triangleHeight = 10;
+const triangleWidthPerSide = 10;
+/**
+ * This function determines the position of the triangle of the tooltip.
+ * @param triggerRect The trigger of the tooltip.
+ * @returns The left and top positions for the triangle of the tooltip.
+ */
+const trianglePosition = (triggerRect: DOMRect | null) => {
+  if (triggerRect) {
+    return {
+      left:
+        triggerRect &&
+        triggerRect.left - triangleWidthPerSide + triggerRect.width / 2,
+      top: triggerRect && triggerRect.bottom + window.scrollY,
+    };
+  }
+  return {};
+};
+/**
+ * This function returns an emotion css styles for the triangle of the tooltip.
+ * @param triggerRect The trigger of the tooltip.
+ * @returns The necessary styles for the triangle of the tooltip.
+ */
+const triangleStyles = (triggerRect: DOMRect | null) =>
+  css(trianglePosition(triggerRect), {
+    zIndex: 1,
+
+    position: 'absolute',
+    width: 0,
+    height: 0,
+
+    borderLeft: `${triangleWidthPerSide}px solid transparent`,
+    borderRight: `${triangleWidthPerSide}px solid transparent`,
+    borderBottom: `${triangleHeight}px solid`,
+    borderBottomColor: cssVar('strongTextColor'),
+  });
 
 /**
  * This function returns the correct position of the tooltip's box relative to the trigger.
@@ -10,7 +53,7 @@ import { black } from '../../primitives';
  * @param tooltipRect The tooltip's box itself.
  * @returns an object with the left and top positions for the tooltip.
  */
-const centered: Position = (triggerRect, tooltipRect) => {
+const tooltipPosition: Position = (triggerRect, tooltipRect) => {
   if (triggerRect && tooltipRect) {
     const triggerCenter = triggerRect.left + triggerRect.width / 2;
     const left = triggerCenter - tooltipRect.width / 2;
@@ -23,51 +66,21 @@ const centered: Position = (triggerRect, tooltipRect) => {
   }
   return {};
 };
-
-/**
- * This function determines the position of the triangle of the tooltip.
- * @param triggerRect The trigger of the tooltip.
- * @returns The left and top positions for the triangle of the tooltip.
- */
-const trianglePosition = (triggerRect: DOMRect | null) => {
-  if (triggerRect) {
-    return {
-      left: triggerRect && triggerRect.left - 10 + triggerRect.width / 2,
-      top: triggerRect && triggerRect.bottom + window.scrollY,
-    };
-  }
-  return {};
-};
-
-/**
- * This function returns an emotion css styles for the triangle of the tooltip.
- * @param triggerRect The trigger of the tooltip.
- * @returns The necessary styles for the triangle of the tooltip.
- */
-const triangleStyles = (triggerRect: DOMRect | null) =>
-  css({
-    ...trianglePosition(triggerRect),
-    position: 'absolute',
-    width: 0,
-    height: 0,
-    borderLeft: '10px solid transparent',
-    borderRight: '10px solid transparent',
-    borderBottom: '10px solid',
-    borderBottomColor: black.rgb,
-  });
-
 /**
  * The tooltip rectangular box styles.
  */
 const tooltipRectStyles = css({
   position: 'absolute',
   pointerEvents: 'none',
-  zIndex: 9999,
-  background: black.rgb,
-  color: 'white',
-  border: 'none',
+
+  ...darkTheme,
+  background: cssVar('backgroundColor'),
+  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+  ...p16Regular,
+
   borderRadius: '6px',
-  padding: '12px 16px',
+  border: `1px solid ${white.rgb}`,
+  padding: '10px 14px',
   margin: '0px 2px',
 });
 
@@ -107,7 +120,7 @@ export const Tooltip = ({
         {...props}
         {...tooltip}
         label={children}
-        position={centered}
+        position={tooltipPosition}
         css={tooltipRectStyles}
       />
     </>
