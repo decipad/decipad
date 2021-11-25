@@ -57,4 +57,11 @@ export const units: UnitOfMeasure[] = [
     toBaseQuantity: (smoots) => smoots.mul(1.702),
     fromBaseQuantity: (meters) => meters.div(1.702),
   },
+  {
+    name: 'foot',
+    baseQuantity: 'length',
+    abbreviations: ['ft'],
+    toBaseQuantity: (feet) => feet.div(3.281),
+    fromBaseQuantity: (meters) => meters.mul(3.281),
+  },
 ];

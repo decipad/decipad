@@ -1036,7 +1036,7 @@ describe('number units work together', () => {
   it('handles negative exp unit multipliers when converting', async () => {
     expect(
       await runCode(`
-      2 liter/km * 3 km
+        2 liter/km * 3 km
       `)
     ).toMatchObject({
       value: F(6),

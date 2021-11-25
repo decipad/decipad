@@ -1,5 +1,4 @@
 import { getDefined } from '@decipad/utils';
-import produce from 'immer';
 import { singular } from 'pluralize';
 
 import { convertTimeQuantityTo, Time } from '../date';
@@ -33,10 +32,9 @@ export async function getType(
       return t.impossible(InferError.cannotConvertToUnit(unit));
     }
 
-    const targetUnit = getDefined(unit.args[0]);
-    const targetUnitName = targetUnit.unit;
-
     if (expressionType.timeUnits) {
+      const targetUnit = getDefined(unit.args[0]);
+      const targetUnitName = targetUnit.unit;
       const targetUnitOfMeasure = getUnitByName(targetUnitName);
       if (
         !targetUnitOfMeasure ||
@@ -49,30 +47,17 @@ export async function getType(
 
     if (expressionType.type === 'number') {
       const sourceUnits = expressionType.unit;
-      if (sourceUnits && sourceUnits.args.length > 1) {
-        return t.impossible(
-          InferError.cannotConvertBetweenUnits(sourceUnits, unit)
-        );
-      }
       if (!sourceUnits || sourceUnits.args.length === 0) {
         return t.number(unit);
       }
 
-      const sourceUnit = sourceUnits.args[0];
-      const sourceUnitName = sourceUnit.unit;
-
-      if (!areUnitsConvertible(sourceUnitName, targetUnitName)) {
+      if (!areUnitsConvertible(sourceUnits, unit)) {
         return t.impossible(
           InferError.cannotConvertBetweenUnits(sourceUnits, unit)
         );
       }
 
-      const resultUnit = produce(sourceUnit, (unit) => {
-        unit.unit = targetUnitName;
-        unit.multiplier = targetUnit.multiplier;
-      });
-
-      return t.number([resultUnit]);
+      return t.number(unit);
     }
 
     return expressionType.mapType((expType) => setUnit(expType, unit));
@@ -117,9 +102,7 @@ export async function getValue(
           )}`
         );
       }
-      return fromJS(
-        convertBetweenUnits(value.getData(), sourceUnits.args[0], units.args[0])
-      );
+      return fromJS(convertBetweenUnits(value.getData(), sourceUnits, units));
     }
 
     throw new TypeError(
