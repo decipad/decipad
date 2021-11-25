@@ -852,7 +852,7 @@ describe('number units work together', () => {
         1 centimeters^2 + 2 meters^2
       `)
     ).toMatchObject({
-      value: F(201, 100),
+      value: F(20001, 10000),
       type: t.number({
         type: 'units',
         args: [
@@ -1036,10 +1036,10 @@ describe('number units work together', () => {
   it('handles negative exp unit multipliers when converting', async () => {
     expect(
       await runCode(`
-      30 liter/km * 10 km
+      2 liter/km * 3 km
       `)
     ).toMatchObject({
-      value: F(30),
+      value: F(6),
       type: t.number({
         type: 'units',
         args: [
