@@ -1,4 +1,4 @@
-import { css } from '@emotion/react';
+import { css, CSSObject } from '@emotion/react';
 import { Position, TooltipPopup, useTooltip } from '@reach/tooltip';
 import React, { CSSProperties, FC, ReactElement, ReactNode } from 'react';
 import { Portal } from 'react-portal';
@@ -17,13 +17,17 @@ const triangleWidthPerSide = 10;
  * @param triggerRect The trigger of the tooltip.
  * @returns The left and top positions for the triangle of the tooltip.
  */
-const trianglePosition = (triggerRect: DOMRect | null) => {
+export const trianglePosition = (
+  triggerRect: DOMRect | null
+): Pick<CSSObject, 'top' | 'left'> => {
   if (triggerRect) {
     return {
-      left:
-        triggerRect &&
-        triggerRect.left - triangleWidthPerSide + triggerRect.width / 2,
-      top: triggerRect && triggerRect.bottom + window.scrollY,
+      left: Math.max(
+        0,
+        triggerRect.left,
+        triggerRect.left - triangleWidthPerSide + triggerRect.width / 2
+      ),
+      top: triggerRect.bottom + window.scrollY,
     };
   }
   return {};
@@ -53,13 +57,13 @@ const triangleStyles = (triggerRect: DOMRect | null) =>
  * @param tooltipRect The tooltip's box itself.
  * @returns an object with the left and top positions for the tooltip.
  */
-const tooltipPosition: Position = (triggerRect, tooltipRect) => {
+export const tooltipPosition: Position = (triggerRect, tooltipRect) => {
   if (triggerRect && tooltipRect) {
     const triggerCenter = triggerRect.left + triggerRect.width / 2;
     const left = triggerCenter - tooltipRect.width / 2;
-    const maxLeft = window.innerWidth - tooltipRect.width - 2;
+    const maxLeft = window.innerWidth - tooltipRect.width;
     const pos: CSSProperties = {
-      left: Math.min(Math.max(2, left), maxLeft) + window.scrollX,
+      left: Math.max(0, Math.min(left, maxLeft)) + window.scrollX,
       top: triggerRect.bottom + 8 + window.scrollY,
     };
     return pos;
@@ -86,7 +90,7 @@ const tooltipRectStyles = css({
 
 export interface TooltipProps {
   children: ReactNode;
-  button: ReactNode;
+  button: ReactElement;
 }
 
 /**
@@ -102,7 +106,7 @@ export const Tooltip = ({ children, button }: TooltipProps): ReturnType<FC> => {
 
   return (
     <>
-      {React.cloneElement(button as ReactElement, trigger)}
+      {React.cloneElement(button, trigger)}
 
       {isVisible && (
         <Portal>
