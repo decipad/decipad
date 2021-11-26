@@ -1,9 +1,11 @@
 import Fraction from 'fraction.js';
 import { normalizeUnitName } from './utils';
 import * as LengthUnits from './length-units';
+import * as AreaUnits from './area-units';
 import * as VolumeUnits from './volume-units';
 import * as PressureUnits from './pressure-units';
 import * as EnergyUnits from './energy-units';
+import * as ForceUnits from './force-units';
 import * as MassUnits from './mass-units';
 import * as TemperatureUnits from './temperature-units';
 import * as TimeUnits from './time-units';
@@ -13,15 +15,16 @@ import * as ElectricCurrentUnits from './electric-current-units';
 import * as PowerUnits from './power-units';
 import * as CurrencyUnits from './currency-units';
 
-type BaseQuantity =
+export type BaseQuantity =
   | 'length'
+  | 'area'
   | 'volume'
   | 'pressure'
+  | 'force'
   | 'energy'
   | 'mass'
   | 'temperature'
   | 'second'
-  | 'day'
   | 'month'
   | 'substance'
   | 'electric current'
@@ -41,24 +44,30 @@ export type UnitOfMeasure = {
   fromBaseQuantity: (n: Fraction) => Fraction;
 };
 
-const allUnits: UnitOfMeasure[] = [
-  ...LengthUnits.units,
-  ...VolumeUnits.units,
-  ...PressureUnits.units,
-  ...EnergyUnits.units,
-  ...MassUnits.units,
-  ...TemperatureUnits.units,
-  ...TimeUnits.units,
-  ...InformationUnits.units,
-  ...SubstanceUnits.units,
-  ...ElectricCurrentUnits.units,
-  ...PowerUnits.units,
-  ...CurrencyUnits.units,
+const allUnitPackages = [
+  LengthUnits,
+  AreaUnits,
+  VolumeUnits,
+  PressureUnits,
+  EnergyUnits,
+  ForceUnits,
+  MassUnits,
+  TemperatureUnits,
+  TimeUnits,
+  InformationUnits,
+  SubstanceUnits,
+  ElectricCurrentUnits,
+  PowerUnits,
+  CurrencyUnits,
 ];
+
+const allUnits: UnitOfMeasure[] = allUnitPackages.flatMap(
+  (unitPackage) => unitPackage.units
+);
 
 const allSymbols = new Map<string, UnitOfMeasure>();
 
-const unitsByName = allUnits.reduce((byName, unit) => {
+export const unitsByName = allUnits.reduce((byName, unit) => {
   byName.set(unit.name, unit);
   if (unit.abbreviations) {
     for (const abbreviation of unit.abbreviations) {

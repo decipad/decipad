@@ -1077,4 +1077,48 @@ describe('number units work together', () => {
       ),
     });
   });
+
+  it('autocnverts complex units', async () => {
+    expect(
+      await runCode(`
+      1 joule/meter^2 + 2 calories/inch^2
+      `)
+    ).toMatchObject({
+      value: F(3865492626701498, 1932746164339137),
+      type: t.number(U([u('calories'), u('inch', { exp: -2 })])),
+    });
+  });
+
+  it('expands expandable units (1)', async () => {
+    expect(
+      await runCode(`
+        1 squaremeter + 2 m^2
+      `)
+    ).toMatchObject({
+      value: F(3),
+      type: t.number(U('m', { exp: 2 })),
+    });
+  });
+
+  it('expands expandable units (2)', async () => {
+    expect(
+      await runCode(`
+        1 newton/meter^2 + 2 bar
+      `)
+    ).toMatchObject({
+      value: F(12053, 4000),
+      type: t.number(U('bar')),
+    });
+  });
+
+  it.skip('converts to contracted unit', async () => {
+    expect(
+      await runCode(`
+        1 newton/meter^2 as psi
+      `)
+    ).toMatchObject({
+      value: F(3),
+      type: t.number(U('m', { exp: 2 })),
+    });
+  });
 });

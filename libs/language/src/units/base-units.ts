@@ -1,0 +1,26 @@
+import { BaseQuantity } from './known-units';
+
+const baseQuantityToBaseUnit: Record<BaseQuantity, string> = {
+  length: 'meter',
+  area: 'squaremeter',
+  volume: 'cubicmeter',
+  pressure: 'atmosphere',
+  force: 'newton',
+  energy: 'joule',
+  mass: 'gram',
+  temperature: 'kelvin',
+  second: 'second',
+  month: 'month',
+  substance: 'mole',
+  'electric current': 'ampere',
+  power: 'watt',
+  information: 'bit',
+  $EUR: '$EUR',
+  $USD: '$USD',
+  $GBP: '$GBP',
+  $SEK: '$SEK',
+};
+
+export function baseUnitForBaseQuantity(baseQuantity: BaseQuantity): string {
+  return baseQuantityToBaseUnit[baseQuantity];
+}

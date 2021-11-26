@@ -7,6 +7,7 @@ import {
   convertToBaseUnitIfKnown,
 } from './convert';
 import { zip, getInstanceof } from '../utils';
+import { expandUnitsAndValue } from './expand';
 
 export function autoconvertResult(value: Value, type: Type): Value {
   if (type.type === 'number') {
@@ -27,15 +28,17 @@ export function autoconvertResult(value: Value, type: Type): Value {
 function autoconvertArgument(value: Value, type: Type): Value {
   if (type.type === 'number') {
     const units = (type.unit && type.unit.args) || [];
+    const n = getInstanceof(value.getData(), Fraction);
+    const [expandedN, expandedUnits] = expandUnitsAndValue(n, units);
     return fromJS(
-      units.reduce(
+      (expandedUnits || []).reduce(
         (acc, unit) =>
           convertToBaseUnitIfKnown(
             acc.mul(unit.multiplier ** unit.exp),
             unit.unit,
             unit.exp || 1
           ),
-        getInstanceof(value.getData(), Fraction)
+        expandedN
       )
     );
   }
