@@ -64,11 +64,23 @@ describe('convert', () => {
     expect(convertBetweenUnits(F(1.243), U('mile'), U('meter'))).toMatchObject(
       F(2199008961900839, 1099511627776)
     );
-    expect(convertBetweenUnits(F(20), U('feet'), U('m'))).toMatchObject(
-      F(20000, 3281)
+    expect(convertBetweenUnits(F(20), U('feet'), U('miles'))).toMatchObject(
+      F(20000, 5279129)
     );
-    expect(convertBetweenUnits(F(20), U('smoot'), U('m'))).toMatchObject(
-      F(851, 25)
+    expect(
+      convertBetweenUnits(F(20), U('smoot'), U('angstroms'))
+    ).toMatchObject(F(340400000000));
+    expect(convertBetweenUnits(F(20), U('nmi'), U('miles'))).toMatchObject(
+      F(37040, 1609)
+    );
+    expect(convertBetweenUnits(F(20), U('furlong'), U('yard'))).toMatchObject(
+      F(4400)
+    );
+    expect(convertBetweenUnits(F(4400), U('yard'), U('furlong'))).toMatchObject(
+      F(20)
+    );
+    expect(convertBetweenUnits(F(2), U('angstroms'), U('feet'))).toMatchObject(
+      F(3281, 5000000000000)
     );
   });
 
