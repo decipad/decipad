@@ -32,9 +32,9 @@ export const units: UnitOfMeasure[] = [
   },
   {
     name: 'day',
-    baseQuantity: 'day',
-    toBaseQuantity: identity,
-    fromBaseQuantity: identity,
+    baseQuantity: 'second',
+    toBaseQuantity: (days) => days.mul(86400),
+    fromBaseQuantity: (seconds) => seconds.div(86400),
   },
   {
     name: 'week',
