@@ -97,7 +97,7 @@ describe('convert', () => {
       F(1)
     );
     expect(convertBetweenUnits(F(2.9), u('bar'), u('psi'))).toMatchObject(
-      F(42.0609)
+      F(852368, 20265)
     );
   });
 
