@@ -94,6 +94,15 @@ describe('convert', () => {
     expect(convertBetweenUnits(F(1520), U('mmhg'), U('atm'))).toMatchObject(
       F(2)
     );
+    expect(convertBetweenUnits(F(1520), U('torr'), U('atm'))).toMatchObject(
+      F(2)
+    );
+    expect(convertBetweenUnits(F(14.696), U('psi'), U('atm'))).toMatchObject(
+      F(1)
+    );
+    expect(convertBetweenUnits(F(2.9), U('bar'), U('psi'))).toMatchObject(
+      F(852368, 20265)
+    );
   });
 
   it('converts between energy units', () => {
