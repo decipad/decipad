@@ -74,7 +74,7 @@ describe('sequences of dates', () => {
       ).errorCause
     ).toMatchInlineSnapshot(`
       InferError {
-        "spec": ErrSpec:free-form("message" => "An increment clause of year is too broad"),
+        "spec": ErrSpec:free-form("url" => "https://dev.decipad.com/docs/docs/language", "message" => "An increment clause of year is too broad"),
       }
     `);
   });

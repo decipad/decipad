@@ -142,7 +142,7 @@ export class InferError {
   static missingVariable(varName: string) {
     return new InferError({
       errType: 'missingVariable',
-      url: 'https://dev.decipad.com//docs/docs/language/name-assignment',
+      url: 'https://dev.decipad.com/docs/docs/language/name-assignment',
       missingVariable: [varName],
     });
   }

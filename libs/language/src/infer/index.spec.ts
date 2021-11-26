@@ -464,7 +464,7 @@ describe('Property access', () => {
       (await inferExpression(scopeWithTable, prop('Table', 'A'))).errorCause
         ?.spec
     ).toMatchInlineSnapshot(
-      `ErrSpec:free-form("message" => "The property A does not exist in Table")`
+      `ErrSpec:free-form("url" => "https://dev.decipad.com/docs/docs/language", "message" => "The property A does not exist in Table")`
     );
 
     expect(
@@ -475,7 +475,9 @@ describe('Property access', () => {
     expect(
       (await inferExpression(scopeWithTable, prop('MissingVar', 'Col')))
         .errorCause?.spec
-    ).toMatchInlineSnapshot(`ErrSpec:missingVariable(["MissingVar"])`);
+    ).toMatchInlineSnapshot(
+      `ErrSpec:missingVariable("url" => "https://dev.decipad.com/docs/docs/language/name-assignment", "missingVariable" => ["MissingVar"])`
+    );
   });
 });
 

@@ -28,7 +28,7 @@ export interface IdentifiedError {
   type: 'identified-error';
   id: string;
   source: string;
-  error: Error | SyntaxError;
+  error: Error;
 }
 
 export type ValueLocation = [blockId: string, statementIdx: number];
@@ -72,7 +72,7 @@ export interface ComputeResponse {
 /** Contains the results  */
 export interface IdentifiedResult {
   blockId: string;
-  error?: Error | SyntaxError;
+  error?: Error;
   isSyntaxError: boolean;
   results: InBlockResult[];
 }
