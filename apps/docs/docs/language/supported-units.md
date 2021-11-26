@@ -48,7 +48,7 @@ Deci supports the following units, and compositions of them:
 ## Time units
 
 - **second**
-- milisecond
+- millisecond
 - minute
 - hour
 - day
