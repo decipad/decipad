@@ -64,6 +64,12 @@ describe('convert', () => {
     expect(convertBetweenUnits(F(1.243), U('mile'), U('meter'))).toMatchObject(
       F(2199008961900839, 1099511627776)
     );
+    expect(convertBetweenUnits(F(20), U('feet'), U('m'))).toMatchObject(
+      F(20000, 3281)
+    );
+    expect(convertBetweenUnits(F(20), U('smoot'), U('m'))).toMatchObject(
+      F(851, 25)
+    );
   });
 
   it('converts between volume units', () => {
