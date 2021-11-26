@@ -69,9 +69,24 @@ function convertBetweenSimpleUnits(
   const fromUnit = getDefined(getUnitByName(from.unit));
   const toUnit = getDefined(getUnitByName(to.unit));
 
-  return toUnit
-    .fromBaseQuantity(fromUnit.toBaseQuantity(n.mul(from.multiplier)))
-    .div(to.multiplier);
+  const { exp } = to; // equal to from.exp;
+
+  if (fromUnit.doesNotScaleOnConversion || toUnit.doesNotScaleOnConversion) {
+    if (exp === 1) {
+      return toUnit.fromBaseQuantity(fromUnit.toBaseQuantity(n));
+    } else {
+      throw new TypeError(
+        `Don't know how to convert between ${from.unit}^${from.exp} and ${to.unit}^${to.exp}`
+      );
+    }
+  }
+
+  const c1 = fromUnit
+    .toBaseQuantity(new Fraction(1).mul(from.multiplier))
+    .pow(exp);
+  const c2 = toUnit.toBaseQuantity(new Fraction(1).mul(to.multiplier)).pow(exp);
+
+  return n.mul(c1).div(c2);
 }
 
 export function convertBetweenUnits(

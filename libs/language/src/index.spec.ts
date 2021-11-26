@@ -10,7 +10,7 @@ import {
 } from './testUtils';
 import { parseUTCDate } from './date';
 import { Column, Scalar } from './interpreter/Value';
-import { block, n, units, F } from './utils';
+import { block, n, units, F, U, u } from './utils';
 import { stringifyResult } from './repl';
 
 expect.addSnapshotSerializer({
@@ -1060,24 +1060,21 @@ describe('number units work together', () => {
         100 joules/km as calories/foot
       `)
     ).toMatchObject({
-      value: F(82025, 1046),
-      type: t.number({
-        type: 'units',
-        args: [
-          {
-            unit: 'calories',
-            multiplier: 1,
-            exp: 1,
-            known: true,
-          },
-          {
-            unit: 'foot',
-            multiplier: 1,
-            exp: -1,
-            known: true,
-          },
-        ],
-      }),
+      value: F(25, 3431926),
+      type: t.number(U([u('calories'), u('foot', { exp: -1 })])),
+    });
+  });
+
+  it('converts between mixed known and unknown units', async () => {
+    expect(
+      await runCode(`
+        1 bananas/second as bananas/minute
+      `)
+    ).toMatchObject({
+      value: F(60),
+      type: t.number(
+        U([u('bananas', { known: false }), u('minute', { exp: -1 })])
+      ),
     });
   });
 });

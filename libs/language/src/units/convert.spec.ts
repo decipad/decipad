@@ -177,13 +177,33 @@ describe('convert', () => {
     );
   });
 
-  it('can convert complex units', async () => {
+  it('can convert complex units', () => {
     expect(
       convertBetweenUnits(
         F(100),
         U([u('joules'), u('m', { exp: -1 })]),
         U([u('calories'), u('foot', { exp: -1 })])
       )
-    ).toMatchObject(F(3281, 41840));
+    ).toMatchObject(F(12500, 1715963));
+  });
+
+  it('can convert mixed known and unknown units (1)', () => {
+    expect(
+      convertBetweenUnits(
+        F(1),
+        U([u('bananas', { known: false }), u('second', { exp: -1 })]),
+        U([u('bananas', { known: false }), u('minute', { exp: -1 })])
+      )
+    ).toMatchObject(F(60));
+  });
+
+  it('can convert mixed known and unknown units (2)', () => {
+    expect(
+      convertBetweenUnits(
+        F(1),
+        U([u('bananas', { known: false }), u('minute', { exp: -1 })]),
+        U([u('bananas', { known: false }), u('second', { exp: -1 })])
+      )
+    ).toMatchObject(F(1, 60));
   });
 });
