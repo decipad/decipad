@@ -38,9 +38,9 @@ export const units: UnitOfMeasure[] = [
   },
   {
     name: 'week',
-    baseQuantity: 'day',
-    toBaseQuantity: (weeks) => weeks.mul(7),
-    fromBaseQuantity: (seconds) => seconds.div(7),
+    baseQuantity: 'second',
+    toBaseQuantity: (weeks) => weeks.mul(604800),
+    fromBaseQuantity: (seconds) => seconds.div(604800),
   },
   {
     name: 'month',
