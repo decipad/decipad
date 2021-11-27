@@ -25,4 +25,8 @@ export const expansions: Partial<Expansions> = {
     expandedUnits: [{ baseQuantity: 'length', exp: 2 }],
     convertToExpanded: identity,
   },
+  volume: {
+    expandedUnits: [{ baseQuantity: 'length', exp: 3 }],
+    convertToExpanded: identity,
+  },
 };
