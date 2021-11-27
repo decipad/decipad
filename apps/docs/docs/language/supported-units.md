@@ -1,4 +1,8 @@
-# Supported units
+---
+sidebar_position: 390
+---
+
+# Appendix A: Supported units
 
 Deci supports the following units, and compositions of them:
 
