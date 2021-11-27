@@ -12,6 +12,15 @@ async function handleRequest(
         type: 1,
       };
     }
+    case 3: {
+      // Message
+      return {
+        type: 3,
+        data: {
+          content: 'hey',
+        },
+      };
+    }
     default: {
       throw new Error(
         `Don't know how to handle request of type ${request.type}`
