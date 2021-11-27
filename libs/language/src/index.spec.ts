@@ -1111,6 +1111,28 @@ describe('number units work together', () => {
     });
   });
 
+  it('autoconverts expanding expandable units (3)', async () => {
+    expect(
+      await runCode(`
+        2 bar + 1 newton/meter^2
+      `)
+    ).toMatchObject({
+      value: F(200001),
+      type: t.number(U([u('newton'), u('meter', { exp: -2 })])),
+    });
+  });
+
+  it('autoconverts expanding expandable units (4)', async () => {
+    expect(
+      await runCode(`
+        2 bar + 1 newton/inch^2
+      `)
+    ).toMatchObject({
+      value: F(328043627561865200, 2522794228531901),
+      type: t.number(U([u('newton'), u('inch', { exp: -2 })])),
+    });
+  });
+
   it('converts to contracted unit (1)', async () => {
     expect(
       await runCode(`
