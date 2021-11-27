@@ -3,51 +3,70 @@ import { getDefined } from '@decipad/utils';
 import { getUnitByName } from './known-units';
 import { AST } from '../parser';
 import { normalizeUnits } from '../type';
-import { expansions, ExpandTo } from './expansions';
+import { expansions } from './expansions';
 import { baseUnitForBaseQuantity } from './base-units';
+import { identity } from '../utils';
 
 type ExpandResult = [Fraction, AST.Unit[] | null];
+type Converter = (n: Fraction) => Fraction;
+type ExpandUnitResult = [AST.Unit[], Converter];
 
-const reduceBaseUnitsToExpendedResult =
-  (unit: AST.Unit) =>
-  (
-    [expandedN, expandedUnits]: ExpandResult,
-    expandTo: ExpandTo
-  ): ExpandResult => {
-    const baseTargetUnit = baseUnitForBaseQuantity(expandTo.baseQuantity);
-    if (!baseTargetUnit) {
-      return [expandedN, expandedUnits];
-    }
-    return [
-      getDefined(
-        getUnitByName(baseTargetUnit),
-        `could not find unit with name ${baseTargetUnit}`
-      ).fromBaseQuantity(expandedN),
-      [
-        ...(expandedUnits || []),
-        {
-          unit: baseTargetUnit,
-          multiplier: unit.multiplier,
-          exp: unit.exp,
-          known: unit.known,
-        },
-      ],
-    ];
-  };
-
-function expandUnitAndValue(n: Fraction, unit: AST.Unit): ExpandResult {
+function expandUnit(unit: AST.Unit): ExpandUnitResult {
   const knownUnit = getUnitByName(unit.unit);
   if (knownUnit) {
-    const expansion = expansions[knownUnit.baseQuantity];
-    if (expansion) {
-      const convertedN = knownUnit.toBaseQuantity(n);
-      return expansion.expandedUnits.reduce<ExpandResult>(
-        reduceBaseUnitsToExpendedResult(unit),
-        [convertedN, []]
-      );
+    const expandTo = expansions[knownUnit.baseQuantity];
+    if (expandTo) {
+      const unitConverter = getDefined(getUnitByName(unit.unit));
+      const newUnits = expandTo.expandedUnits.map((expandedUnit) => {
+        const targetUnitName = baseUnitForBaseQuantity(
+          expandedUnit.baseQuantity
+        );
+        return {
+          unit: targetUnitName,
+          exp: expandedUnit.exp * unit.exp,
+          multiplier: unit.multiplier,
+          known: true,
+        };
+      });
+
+      const converter: Converter = (n) =>
+        expandTo.convertToExpanded(unitConverter.toBaseQuantity(n));
+      return [newUnits, converter];
     }
   }
-  return [n, [unit]];
+  return [[unit], identity];
+}
+
+export function expandUnits(
+  _units: AST.Unit[]
+): [AST.Unit[] | null, Converter] {
+  let units = _units;
+  let converter: Converter = identity;
+  let beforeCount = units.length;
+  // eslint-disable-next-line no-constant-condition
+  while (true) {
+    const [expandedUnits, newConverter] = units
+      .map(expandUnit)
+      .reduce(
+        ([allExpandedUnits, allConverters], [expandedUnits, converter]) => [
+          [...(allExpandedUnits ?? []), ...expandedUnits],
+          (n) => allConverters(converter(n)),
+        ],
+        [[], converter]
+      );
+    units = normalizeUnits(expandedUnits) ?? [];
+    converter = newConverter;
+    if (units.length === beforeCount) {
+      break;
+    }
+    beforeCount = units.length;
+  }
+  return [units, converter];
+}
+
+function expandUnitAndValue(n: Fraction, unit: AST.Unit): ExpandResult {
+  const [expandedUnits, convert] = expandUnits([unit]) ?? [];
+  return [convert(n), expandedUnits];
 }
 
 function expandUnitsNoNormalize(n: Fraction, units: AST.Unit[]): ExpandResult {
@@ -66,40 +85,4 @@ export function expandUnitsAndValue(
 ): ExpandResult {
   const [newN, newUnits] = expandUnitsNoNormalize(n, units);
   return [newN, normalizeUnits(newUnits)];
-}
-
-function expandUnit(unit: AST.Unit): AST.Unit[] {
-  const knownUnit = getUnitByName(unit.unit);
-  if (knownUnit) {
-    const expandTo = expansions[knownUnit.baseQuantity];
-    if (expandTo) {
-      return expandTo.expandedUnits.map((expandedUnit) => {
-        const targetUnitName = baseUnitForBaseQuantity(
-          expandedUnit.baseQuantity
-        );
-        const toUnit = {
-          unit: targetUnitName,
-          exp: expandedUnit.exp * unit.exp,
-          multiplier: unit.multiplier,
-          known: true,
-        };
-        return toUnit;
-      });
-    }
-  }
-  return [unit];
-}
-
-export function expandUnits(_units: AST.Unit[]): AST.Unit[] | null {
-  let units = _units;
-  let beforeCount = units.length;
-  // eslint-disable-next-line no-constant-condition
-  while (true) {
-    units = normalizeUnits(units.flatMap(expandUnit)) ?? [];
-    if (units.length === beforeCount) {
-      break;
-    }
-    beforeCount = units.length;
-  }
-  return units;
 }

@@ -1078,7 +1078,7 @@ describe('number units work together', () => {
     });
   });
 
-  it('autocnverts complex units', async () => {
+  it('autoconverts complex units', async () => {
     expect(
       await runCode(`
       1 joule/meter^2 + 2 calories/inch^2
@@ -1100,25 +1100,25 @@ describe('number units work together', () => {
     });
   });
 
-  it('expands expandable units (2)', async () => {
+  it('autoconverts expanding expandable units (2)', async () => {
     expect(
       await runCode(`
         1 newton/meter^2 + 2 bar
       `)
     ).toMatchObject({
-      value: F(12053, 4000),
+      value: F(200001, 100000),
       type: t.number(U('bar')),
     });
   });
 
-  it.skip('converts to contracted unit', async () => {
+  it('converts to contracted unit', async () => {
     expect(
       await runCode(`
-        1 newton/meter^2 as psi
+        1 newton/meter^2 in bars
       `)
     ).toMatchObject({
-      value: F(3),
-      type: t.number(U('m', { exp: 2 })),
+      value: F(1, 100000),
+      type: t.number(U('bars')),
     });
   });
 });

@@ -1,3 +1,5 @@
+import Fraction from 'fraction.js';
+import { identity } from '../utils';
 import type { BaseQuantity } from './known-units';
 
 export interface ExpandTo {
@@ -7,6 +9,7 @@ export interface ExpandTo {
 
 type BaseQuantityExpansion = {
   expandedUnits: ExpandTo[];
+  convertToExpanded: (n: Fraction) => Fraction;
 };
 type Expansions = Record<BaseQuantity, BaseQuantityExpansion>;
 
@@ -16,8 +19,10 @@ export const expansions: Partial<Expansions> = {
       { baseQuantity: 'force', exp: 1 },
       { baseQuantity: 'area', exp: -1 },
     ],
+    convertToExpanded: (atmospheres) => atmospheres.mul(101325),
   },
   area: {
     expandedUnits: [{ baseQuantity: 'length', exp: 2 }],
+    convertToExpanded: identity,
   },
 };

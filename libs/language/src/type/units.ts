@@ -57,11 +57,11 @@ export const matchUnitArrays = (
   units1: AST.Units | null,
   units2: AST.Units | null
 ) => {
-  const array1 = expandUnits(units1?.args ?? []) ?? [];
-  const array2 = expandUnits(units2?.args ?? []) ?? [];
+  const [array1] = expandUnits(units1?.args ?? []) ?? [];
+  const [array2] = expandUnits(units2?.args ?? []) ?? [];
 
-  if (array1.length !== array2.length) return false;
-  return array1.every((u1, i) => matchUnits(u1, array2[i]));
+  if ((array1 ?? []).length !== (array2 ?? []).length) return false;
+  return (array1 ?? []).every((u1, i) => matchUnits(u1, (array2 ?? [])[i]));
 };
 
 export const removeSingleUnitless = (a: Type, b: Type) => {
