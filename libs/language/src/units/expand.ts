@@ -7,7 +7,6 @@ import { expansions } from './expansions';
 import { baseUnitForBaseQuantity } from './base-units';
 import { identity } from '../utils';
 
-type ExpandResult = [Fraction, AST.Unit[] | null];
 type Converter = (n: Fraction) => Fraction;
 type ExpandUnitResult = [AST.Unit[], Converter];
 
@@ -62,27 +61,4 @@ export function expandUnits(
     beforeCount = units.length;
   }
   return [units, converter];
-}
-
-function expandUnitAndValue(n: Fraction, unit: AST.Unit): ExpandResult {
-  const [expandedUnits, convert] = expandUnits([unit]) ?? [];
-  return [convert(n), expandedUnits];
-}
-
-function expandUnitsNoNormalize(n: Fraction, units: AST.Unit[]): ExpandResult {
-  return units.reduce<ExpandResult>(
-    ([n, units], unit) => {
-      const [newN, newUnits] = expandUnitAndValue(n, unit);
-      return [newN, [...(units || []), ...(newUnits || [])]];
-    },
-    [n, []]
-  );
-}
-
-export function expandUnitsAndValue(
-  n: Fraction,
-  units: AST.Unit[]
-): ExpandResult {
-  const [newN, newUnits] = expandUnitsNoNormalize(n, units);
-  return [newN, normalizeUnits(newUnits)];
 }
