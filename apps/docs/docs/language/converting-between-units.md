@@ -57,6 +57,11 @@ Deci understands how some units can be decomposed in other units. For instance, 
 ==> 0.0003 bars
 ```
 
+```deci live
+30 bars to newton/m^2
+==> 3000000 newtons/m^2
+```
+
 Or in operations:
 
 ```deci live
