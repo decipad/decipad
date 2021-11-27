@@ -11,14 +11,14 @@ export const units: UnitOfMeasure[] = [
   },
   {
     name: 'acre',
-    baseQuantity: 'length',
+    baseQuantity: 'area',
     toBaseQuantity: (acres) => acres.mul(404686).div(100),
     fromBaseQuantity: (sqm) => sqm.mul(100).div(404686),
   },
   {
     name: 'are',
     abbreviations: ['a'],
-    baseQuantity: 'length',
+    baseQuantity: 'area',
     toBaseQuantity: (ares) => ares.mul(100),
     fromBaseQuantity: (sqm) => sqm.div(100),
   },

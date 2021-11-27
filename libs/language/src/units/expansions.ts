@@ -14,6 +14,14 @@ type BaseQuantityExpansion = {
 type Expansions = Record<BaseQuantity, BaseQuantityExpansion>;
 
 export const expansions: Partial<Expansions> = {
+  force: {
+    expandedUnits: [
+      { baseQuantity: 'mass', exp: 1 },
+      { baseQuantity: 'length', exp: 1 },
+      { baseQuantity: 'second', exp: -2 },
+    ],
+    convertToExpanded: (newton) => newton.mul(1000),
+  },
   pressure: {
     expandedUnits: [
       { baseQuantity: 'force', exp: 1 },

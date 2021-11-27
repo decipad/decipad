@@ -1111,14 +1111,25 @@ describe('number units work together', () => {
     });
   });
 
-  it('converts to contracted unit', async () => {
+  it('converts to contracted unit (1)', async () => {
     expect(
       await runCode(`
-        1 newton/meter^2 in bars
+        1 newtons/meter^2 in bars
       `)
     ).toMatchObject({
       value: F(1, 100000),
       type: t.number(U('bars')),
+    });
+  });
+
+  it('converts to contracted unit (2)', async () => {
+    expect(
+      await runCode(`
+        10 kg*m/sec^2 in newtons
+      `)
+    ).toMatchObject({
+      value: F(10),
+      type: t.number(U('newtons')),
     });
   });
 });
