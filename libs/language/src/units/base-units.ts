@@ -14,6 +14,7 @@ const baseQuantityToBaseUnit: Record<BaseQuantity, string> = {
   substance: 'mole',
   'electric current': 'ampere',
   power: 'watt',
+  frequency: 'hertz',
   information: 'bit',
   $EUR: '$EUR',
   $USD: '$USD',

@@ -37,4 +37,8 @@ export const expansions: Partial<Expansions> = {
     expandedUnits: [{ baseQuantity: 'length', exp: 3 }],
     convertToExpanded: identity,
   },
+  frequency: {
+    expandedUnits: [{ baseQuantity: 'second', exp: -1 }],
+    convertToExpanded: identity,
+  },
 };
