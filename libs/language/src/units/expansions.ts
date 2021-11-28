@@ -91,4 +91,13 @@ export const expansions: Partial<Expansions> = {
     ],
     convertToExpanded: (ohms) => ohms.mul(1000),
   },
+  'electrical conductance': {
+    expandedUnits: [
+      { baseQuantity: 'mass', exp: -1 },
+      { baseQuantity: 'length', exp: -2 },
+      { baseQuantity: 'second', exp: 3 },
+      { baseQuantity: 'electric current', exp: 2 },
+    ],
+    convertToExpanded: (siemens) => siemens.div(1000),
+  },
 };

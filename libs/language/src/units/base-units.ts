@@ -18,6 +18,7 @@ const baseQuantityToBaseUnit: Record<BaseQuantity, string> = {
   power: 'watt',
   'electrical capacitance': 'farad',
   'electrical resistance': 'ohm',
+  'electrical conductance': 'siemens',
   frequency: 'hertz',
   information: 'bit',
   $EUR: '$EUR',
