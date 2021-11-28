@@ -1084,7 +1084,7 @@ describe('number units work together', () => {
       1 joule/meter^2 + 2 calories/inch^2
       `)
     ).toMatchObject({
-      value: F(3865492626701498, 1932746164339137),
+      value: F(7549790286526364, 3774894852224877),
       type: t.number(U([u('calories'), u('inch', { exp: -2 })])),
     });
   });

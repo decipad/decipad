@@ -41,4 +41,12 @@ export const expansions: Partial<Expansions> = {
     expandedUnits: [{ baseQuantity: 'second', exp: -1 }],
     convertToExpanded: identity,
   },
+  energy: {
+    expandedUnits: [
+      { baseQuantity: 'mass', exp: 1 },
+      { baseQuantity: 'length', exp: 2 },
+      { baseQuantity: 'second', exp: -2 },
+    ],
+    convertToExpanded: (joules) => joules.mul(1000),
+  },
 };
