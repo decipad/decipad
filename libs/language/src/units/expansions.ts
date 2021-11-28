@@ -73,4 +73,13 @@ export const expansions: Partial<Expansions> = {
     ],
     convertToExpanded: (volts) => volts.mul(1000),
   },
+  'electrical capacitance': {
+    expandedUnits: [
+      { baseQuantity: 'mass', exp: -1 },
+      { baseQuantity: 'length', exp: -2 },
+      { baseQuantity: 'second', exp: 4 },
+      { baseQuantity: 'electric current', exp: 2 },
+    ],
+    convertToExpanded: (farads) => farads.div(1000),
+  },
 };

@@ -14,6 +14,7 @@ import * as SubstanceUnits from './substance-units';
 import * as ElectricCurrentUnits from './electric-current-units';
 import * as ElectricChargeUnits from './electric-charge-units';
 import * as VoltageUnits from './voltage-units';
+import * as ElectricalCapacitanceUnits from './electrical-capacitance-units';
 import * as PowerUnits from './power-units';
 import * as FrequencyUnits from './frequency-units';
 import * as CurrencyUnits from './currency-units';
@@ -32,6 +33,7 @@ export type BaseQuantity =
   | 'substance'
   | 'electric current'
   | 'electric charge'
+  | 'electrical capacitance'
   | 'voltage'
   | 'power'
   | 'frequency'
@@ -65,6 +67,7 @@ const allUnitPackages = [
   ElectricCurrentUnits,
   ElectricChargeUnits,
   VoltageUnits,
+  ElectricalCapacitanceUnits,
   PowerUnits,
   FrequencyUnits,
   CurrencyUnits,
