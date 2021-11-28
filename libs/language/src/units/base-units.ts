@@ -14,6 +14,7 @@ const baseQuantityToBaseUnit: Record<BaseQuantity, string> = {
   substance: 'mole',
   'electric current': 'ampere',
   'electric charge': 'coulomb',
+  voltage: 'volt',
   power: 'watt',
   frequency: 'hertz',
   information: 'bit',
