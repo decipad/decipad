@@ -11,6 +11,7 @@ import * as awarenessProtocol from 'y-protocols/awareness';
 import * as mutex from 'lib0/mutex';
 import { Observable } from 'lib0/observable';
 import * as math from 'lib0/math';
+import debounce from 'lodash.debounce';
 
 export interface WSStatus {
   status: 'disconnected' | 'connected' | 'connecting';
@@ -112,6 +113,7 @@ const reconnectTimeoutBase = 1200;
 const maxReconnectTimeout = 2500;
 // @todo - this should depend on awareness.outdatedTime
 const messageReconnectTimeout = 30000;
+const debounceBroadcast = 1000;
 
 const encodeMessage = (message: Uint8Array): string => {
   // we have to do this awful encoding because <backendReasons />...
@@ -322,6 +324,11 @@ export class WebsocketProvider extends Observable<string> {
   messageHandlers: MessageHandler[];
   mux: mutex.mutex;
   destroyed = false;
+  outBuffers: Uint8Array[] = [];
+  debouncedBroadcastMessage = debounce(
+    this.broadcastPendingMessages.bind(this),
+    debounceBroadcast
+  );
 
   private _selfAwareness = false;
   private _synced = false;
@@ -435,10 +442,9 @@ export class WebsocketProvider extends Observable<string> {
       encoding.writeVarUint(encoder, messageSync);
       syncProtocol.writeUpdate(encoder, update);
       if (encoding.length(encoder) > 1) {
-        broadcastMessage(this, encoding.toUint8Array(encoder));
+        this.outBuffers.push(encoding.toUint8Array(encoder));
+        this.debouncedBroadcastMessage();
       }
-
-      this.emit('saved', [this]);
     }
   }
 
@@ -462,6 +468,15 @@ export class WebsocketProvider extends Observable<string> {
       [this.doc.clientID],
       'window unload'
     );
+  }
+
+  private broadcastPendingMessages() {
+    const toSend = Array.from(this.outBuffers);
+    this.outBuffers = [];
+    for (const b of toSend) {
+      broadcastMessage(this, b);
+    }
+    this.emit('saved', [this]);
   }
 
   get synced(): boolean {
