@@ -57,4 +57,11 @@ export const expansions: Partial<Expansions> = {
     ],
     convertToExpanded: (watts) => watts.mul(1000),
   },
+  'electric charge': {
+    expandedUnits: [
+      { baseQuantity: 'second', exp: 1 },
+      { baseQuantity: 'electric current', exp: 1 },
+    ],
+    convertToExpanded: (watts) => watts.mul(1000),
+  },
 };

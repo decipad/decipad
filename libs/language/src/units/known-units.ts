@@ -12,6 +12,7 @@ import * as TimeUnits from './time-units';
 import * as InformationUnits from './information-units';
 import * as SubstanceUnits from './substance-units';
 import * as ElectricCurrentUnits from './electric-current-units';
+import * as ElectricChargeUnits from './electric-charge-units';
 import * as PowerUnits from './power-units';
 import * as FrequencyUnits from './frequency-units';
 import * as CurrencyUnits from './currency-units';
@@ -29,6 +30,7 @@ export type BaseQuantity =
   | 'month'
   | 'substance'
   | 'electric current'
+  | 'electric charge'
   | 'power'
   | 'frequency'
   | 'information'
@@ -59,6 +61,7 @@ const allUnitPackages = [
   InformationUnits,
   SubstanceUnits,
   ElectricCurrentUnits,
+  ElectricChargeUnits,
   PowerUnits,
   FrequencyUnits,
   CurrencyUnits,
