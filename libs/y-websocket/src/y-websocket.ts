@@ -1,6 +1,6 @@
 /* eslint-disable no-param-reassign */
 import { Buffer } from 'buffer';
-import { Doc as YDoc } from 'yjs';
+import { Doc as YDoc, mergeUpdates } from 'yjs';
 import * as bc from 'lib0/broadcastchannel';
 import * as time from 'lib0/time';
 import * as encoding from 'lib0/encoding';
@@ -473,9 +473,7 @@ export class WebsocketProvider extends Observable<string> {
   private broadcastPendingMessages() {
     const toSend = Array.from(this.outBuffers);
     this.outBuffers = [];
-    for (const b of toSend) {
-      broadcastMessage(this, b);
-    }
+    broadcastMessage(this, mergeUpdates(toSend));
     this.emit('saved', [this]);
   }
 
