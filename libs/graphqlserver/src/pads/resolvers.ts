@@ -5,7 +5,6 @@ import {
   ID,
   GraphqlContext,
   PageInput,
-  PermissionRecord,
   PadInput,
   Pad,
   PadRecord,
@@ -72,32 +71,19 @@ const resolvers = {
 
     async pads(
       _: unknown,
-      { page, workspaceId }: { page: PageInput; workspaceId: ID },
-      context: GraphqlContext
+      { page, workspaceId }: { page: PageInput; workspaceId: ID }
     ) {
-      const user = requireUser(context);
       const data = await tables();
 
       const query = {
-        IndexName: 'byUserId',
-        KeyConditionExpression:
-          'user_id = :user_id and resource_type = :resource_type',
-        FilterExpression: 'parent_resource_uri = :parent_resource_uri',
+        IndexName: 'byWorkspace',
+        KeyConditionExpression: 'workspace_id = :workspace_id',
         ExpressionAttributeValues: {
-          ':user_id': user.id,
-          ':resource_type': 'pads',
-          ':parent_resource_uri': `/workspaces/${workspaceId}`,
+          ':workspace_id': workspaceId,
         },
       };
 
-      return paginate<PermissionRecord, PadRecord>(
-        data.permissions,
-        query,
-        page,
-        async (permission: PermissionRecord) => {
-          return data.pads.get({ id: permission.resource_id });
-        }
-      );
+      return paginate(data.pads, query, page);
     },
   },
 
