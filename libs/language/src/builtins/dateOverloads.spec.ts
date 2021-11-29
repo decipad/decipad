@@ -19,7 +19,7 @@ describe('common functions', () => {
         .errorCause
     ).toMatchInlineSnapshot(`
       InferError {
-        "spec": ErrSpec:mismatchedSpecificity("url" => "https://dev.decipad.com/docs/docs/language", "expectedSpecificity" => "month", "gotSpecificity" => "day"),
+        "spec": ErrSpec:mismatchedSpecificity("expectedSpecificity" => "month", "gotSpecificity" => "day"),
       }
     `);
 
@@ -77,7 +77,7 @@ it('date + time-quantity', () => {
   expect(plus.functor!([t.date('month'), t.timeQuantity(['day'])]).errorCause)
     .toMatchInlineSnapshot(`
     InferError {
-      "spec": ErrSpec:mismatchedSpecificity("url" => "https://dev.decipad.com/docs/docs/language", "expectedSpecificity" => "month", "gotSpecificity" => "day"),
+      "spec": ErrSpec:mismatchedSpecificity("expectedSpecificity" => "month", "gotSpecificity" => "day"),
     }
   `);
   expect(
