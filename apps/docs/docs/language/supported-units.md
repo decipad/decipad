@@ -27,7 +27,7 @@ Deci supports the following units, and compositions of them:
 
 ## Volume units
 
-- **cubicmeter**, , m^3
+- **cubicmeter**, m^3
 - liter
 
 ## Pressure units
