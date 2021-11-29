@@ -9,6 +9,7 @@ const placeholderStyles = css({
   '::before': {
     ...p16Regular,
     ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+    cursor: 'text',
 
     position: 'absolute',
 
