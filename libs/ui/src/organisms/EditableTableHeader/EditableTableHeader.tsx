@@ -6,8 +6,6 @@ import { typeIcons } from '../../atoms/TableHeader/TableHeader';
 import { TableColumnMenu } from '..';
 import { identifierNamePattern } from '../../utils/language';
 
-const alwaysValid = () => true;
-
 const triggerStyles = css({
   cursor: 'pointer',
   display: 'flex',
@@ -65,7 +63,6 @@ export const EditableTableHeader: FC<EditableTableHeaderProps> = ({
         transform={(newValue) =>
           newValue.match(identifierNamePattern)?.join('') ?? ''
         }
-        validate={alwaysValid}
         value={value}
         variant="header"
       />

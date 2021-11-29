@@ -16,8 +16,6 @@ const tableIconSizeStyles = css({
   height: '16px',
 });
 
-const alwaysValid = () => true;
-
 type EditableTableCaptionProps = Omit<
   ComponentProps<typeof CellInput>,
   'className' | 'validate' | 'placeholder'
@@ -41,7 +39,6 @@ export const EditableTableCaption = ({
           }
           variant="heading"
           value={value}
-          validate={alwaysValid}
         />
       </div>
     </caption>
