@@ -71,8 +71,10 @@ const resolvers = {
 
     async pads(
       _: unknown,
-      { page, workspaceId }: { page: PageInput; workspaceId: ID }
+      { page, workspaceId }: { page: PageInput; workspaceId: ID },
+      context: GraphqlContext
     ) {
+      requireUser(context);
       const data = await tables();
 
       const query = {
