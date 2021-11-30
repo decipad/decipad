@@ -86,10 +86,11 @@ async function maybeStoreMessage(
 async function processMessage(
   resource: string,
   message: Uint8Array,
-  connId: string
+  connId: string,
+  readOnly: boolean
 ): Promise<void> {
   const doc = new YDoc();
-  const persistence = new DynamodbPersistence(resource, doc);
+  const persistence = new DynamodbPersistence(resource, doc, readOnly);
   const comms = new LambdaWebsocketProvider(resource, connId, doc);
   await persistence.flush();
 
@@ -116,19 +117,17 @@ export async function onMessage(
   // let's assume that all messages are an attempt to write
   // and as such, we'll ignore any message coming from a connection
   // that doesn't have that permission.
-  if (
-    conn.authorizationType !== 'WRITE' &&
-    conn.authorizationType !== 'ADMIN'
-  ) {
-    return { statusCode: 200 };
-  }
+  const hasWritePermissions =
+    conn.authorizationType === 'WRITE' || conn.authorizationType === 'ADMIN';
+  const readOnly = !hasWritePermissions;
 
   const resource = getDefined(conn.room, 'no room in connection');
-  await Promise.all([
-    broadcast(resource, message, connId),
-    maybeStoreMessage(resource, message),
-    processMessage(resource, message, connId),
-  ]);
+  const ops = [processMessage(resource, message, connId, readOnly)];
+  if (hasWritePermissions) {
+    ops.push(broadcast(resource, message, connId));
+    ops.push(maybeStoreMessage(resource, message));
+  }
+  await Promise.all(ops);
 
   return { statusCode: 200 };
 }
