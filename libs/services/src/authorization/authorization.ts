@@ -7,17 +7,47 @@ import {
 
 import tables from '../tables';
 
+const permissionTypeToPermissionLevel: Record<PermissionType, number> = {
+  ADMIN: 3,
+  WRITE: 2,
+  READ: 1,
+};
+
+function maximumPermissionIn(
+  permissions: PermissionRecord[]
+): PermissionType | null {
+  let maximumPermissionType: PermissionType | null = null;
+  let maximumPermissionLevel = 0;
+  for (const permission of permissions) {
+    const permissionLevel = permissionTypeToPermissionLevel[permission.type];
+    if (permissionLevel > maximumPermissionLevel) {
+      maximumPermissionType = permission.type;
+      maximumPermissionLevel = permissionLevel;
+    }
+  }
+  return maximumPermissionType;
+}
+
+function canonizeResource(resource: string): string {
+  const [type, id] = resource.split('/').filter(notEmpty);
+  return `/${type}/${id}`;
+}
+
+function notEmpty(str: string): boolean {
+  return str.length > 0;
+}
+
 export async function isAuthorized({
   resource,
   user,
   secret,
-  permissionType,
+  minimumPermissionType,
 }: {
   resource: string;
   user: TableRecordIdentifier | undefined;
   secret?: string | undefined;
-  permissionType: PermissionType;
-}): Promise<boolean> {
+  minimumPermissionType: PermissionType;
+}): Promise<PermissionType | null> {
   const data = await tables();
   const userPermissions: PermissionRecord[] = user
     ? (
@@ -46,9 +76,22 @@ export async function isAuthorized({
       ).Items
     : [];
 
-  return [...userPermissions, ...secretPermissions].some(
-    isEnoughPermissionFor(permissionType)
-  );
+  const maximumPermissionType = maximumPermissionIn([
+    ...userPermissions,
+    ...secretPermissions,
+  ]);
+  if (!maximumPermissionType) {
+    return null;
+  }
+  const minimumPermissionLevel =
+    permissionTypeToPermissionLevel[minimumPermissionType];
+  const maximumPermissionLevel =
+    permissionTypeToPermissionLevel[maximumPermissionType];
+
+  if (minimumPermissionLevel > maximumPermissionLevel) {
+    return null;
+  }
+  return maximumPermissionType;
 }
 
 export async function expectAuthorized({
@@ -62,31 +105,14 @@ export async function expectAuthorized({
   secret?: string | undefined;
   permissionType: PermissionType;
 }): Promise<void> {
-  if (!(await isAuthorized({ resource, user, secret, permissionType }))) {
+  if (
+    !(await isAuthorized({
+      resource,
+      user,
+      secret,
+      minimumPermissionType: permissionType,
+    }))
+  ) {
     throw Boom.unauthorized('Forbidden');
   }
-}
-
-function isEnoughPermissionFor(requiredPermissionType: PermissionType) {
-  return (existingPermission: PermissionRecord): boolean => {
-    if (requiredPermissionType === 'READ') {
-      return true;
-    }
-    if (requiredPermissionType === 'WRITE') {
-      return (
-        existingPermission.type === 'WRITE' ||
-        existingPermission.type === 'ADMIN'
-      );
-    }
-    return existingPermission.type === requiredPermissionType;
-  };
-}
-
-function canonizeResource(resource: string): string {
-  const [type, id] = resource.split('/').filter(notEmpty);
-  return `/${type}/${id}`;
-}
-
-function notEmpty(str: string): boolean {
-  return str.length > 0;
 }

@@ -112,10 +112,20 @@ export async function onMessage(
   if (!conn) {
     throw Boom.resourceGone();
   }
-  const resource = getDefined(conn.room, 'no room in connection');
 
+  // let's assume that all messages are an attempt to write
+  // and as such, we'll ignore any message coming from a connection
+  // that doesn't have that permission.
+  if (
+    conn.authorizationType !== 'WRITE' &&
+    conn.authorizationType !== 'ADMIN'
+  ) {
+    return { statusCode: 200 };
+  }
+
+  const resource = getDefined(conn.room, 'no room in connection');
   await Promise.all([
-    broadcast(getDefined(conn.room), message, connId),
+    broadcast(resource, message, connId),
     maybeStoreMessage(resource, message),
     processMessage(resource, message, connId),
   ]);
