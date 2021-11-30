@@ -1,20 +1,11 @@
+import { Token } from 'moo';
 import { Type } from '../type';
 import { AST, InjectableExternalData } from '..';
 import { AnyMapping } from '../utils';
 
-interface ErrorToken {
-  col: number;
-  line: number;
-  lineBreaks: number;
-  offset: number;
-  text: string;
-  toString: () => string;
-  type: 'error';
-  value: string;
-}
 export interface SyntaxError extends Error {
   offset: number;
-  token: ErrorToken;
+  token: Token;
 }
 
 export interface IdentifiedBlock {
