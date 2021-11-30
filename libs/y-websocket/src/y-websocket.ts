@@ -324,9 +324,14 @@ export class WebsocketProvider extends Observable<string> {
   messageHandlers: MessageHandler[];
   mux: mutex.mutex;
   destroyed = false;
-  outBuffers: Uint8Array[] = [];
-  debouncedBroadcastMessage = debounce(
-    this.broadcastPendingMessages.bind(this),
+  outUpdates: Uint8Array[] = [];
+  debouncedBroadcastUpdateMessage = debounce(
+    this.broadcastPendingUpdateMessages.bind(this),
+    debounceBroadcast
+  );
+  outAwarenessUpdates: number[] = [];
+  debouncedBroadcastAwarenessUpdateMessage = debounce(
+    this.broadcastPendingAwarenessUpdateMessages.bind(this),
     debounceBroadcast
   );
 
@@ -438,27 +443,43 @@ export class WebsocketProvider extends Observable<string> {
 
   private _updateHandler(update: Uint8Array, origin: unknown) {
     if (origin !== this) {
-      const encoder = encoding.createEncoder();
-      encoding.writeVarUint(encoder, messageSync);
-      syncProtocol.writeUpdate(encoder, update);
-      if (encoding.length(encoder) > 1) {
-        this.outBuffers.push(encoding.toUint8Array(encoder));
-        this.debouncedBroadcastMessage();
-      }
+      this.outUpdates.push(update);
+      this.debouncedBroadcastUpdateMessage();
     }
+  }
+
+  private broadcastPendingUpdateMessages() {
+    const toSend = Array.from(this.outUpdates);
+    this.outUpdates = [];
+    const encoder = encoding.createEncoder();
+    encoding.writeVarUint(encoder, messageSync);
+    syncProtocol.writeUpdate(encoder, mergeUpdates(toSend));
+    if (encoding.length(encoder) > 1) {
+      broadcastMessage(this, encoding.toUint8Array(encoder));
+    }
+    this.emit('saved', [this]);
   }
 
   private _awarenessUpdateHandler(changes: AwarenessUpdate) {
     const { added, updated, removed } = changes;
     const changedClients = added.concat(updated).concat(removed);
-    const encoder = encoding.createEncoder();
-    encoding.writeVarUint(encoder, messageAwareness);
-    encoding.writeVarUint8Array(
-      encoder,
-      awarenessProtocol.encodeAwarenessUpdate(this.awareness, changedClients)
-    );
-    if (encoding.length(encoder) > 1) {
-      broadcastMessage(this, encoding.toUint8Array(encoder));
+    this.outAwarenessUpdates.concat(changedClients);
+    this.debouncedBroadcastAwarenessUpdateMessage();
+  }
+
+  private broadcastPendingAwarenessUpdateMessages() {
+    const changedClients = Array.from(this.outAwarenessUpdates);
+    if (changedClients.length > 0) {
+      this.outAwarenessUpdates = [];
+      const update = awarenessProtocol.encodeAwarenessUpdate(
+        this.awareness,
+        changedClients
+      );
+      const encoder = encoding.createEncoder();
+      encoding.writeVarUint8Array(encoder, update);
+      if (encoding.length(encoder) > 1) {
+        broadcastMessage(this, encoding.toUint8Array(encoder));
+      }
     }
   }
 
@@ -468,13 +489,6 @@ export class WebsocketProvider extends Observable<string> {
       [this.doc.clientID],
       'window unload'
     );
-  }
-
-  private broadcastPendingMessages() {
-    const toSend = Array.from(this.outBuffers);
-    this.outBuffers = [];
-    broadcastMessage(this, mergeUpdates(toSend));
-    this.emit('saved', [this]);
   }
 
   get synced(): boolean {
