@@ -14,6 +14,7 @@ import {
 } from '@decipad/backendtypes';
 import tables from '@decipad/services/tables';
 import { expectAuthorized } from '@decipad/services/authorization';
+import { ensurePublicWorkspaceForUser } from '@decipad/services/workspaces';
 import { subscribe } from '@decipad/services/pubsub';
 import {
   create as createPad2,
@@ -21,7 +22,11 @@ import {
 } from '@decipad/services/pads';
 import Resource from '@decipad/graphqlresource';
 
-import { requireUser, isAuthenticatedAndAuthorized } from '../authorization';
+import {
+  loadUser,
+  requireUser,
+  isAuthenticatedAndAuthorized,
+} from '../authorization';
 import paginate from '../utils/paginate';
 
 const padResource = Resource({
@@ -75,13 +80,21 @@ const resolvers = {
       { page, workspaceId }: { page: PageInput; workspaceId: ID },
       context: GraphqlContext
     ) {
-      const user = requireUser(context);
-      await expectAuthorized({
-        resource: `/workspaces/${workspaceId}`,
-        user,
-        permissionType: 'READ',
-      });
       const data = await tables();
+
+      const workspace = await data.workspaces.get({ id: workspaceId });
+      if (!workspace) {
+        throw new UserInputError(`Unknown workspace with id ${workspaceId}`);
+      }
+
+      if (!workspace.public) {
+        const user = loadUser(context);
+        await expectAuthorized({
+          resource: `/workspaces/${workspaceId}`,
+          user,
+          permissionType: 'READ',
+        });
+      }
 
       const query = {
         IndexName: 'byWorkspace',
@@ -138,6 +151,28 @@ const resolvers = {
       await duplicateSharedDoc(id, clonedPad.id, previousPad.name);
 
       return clonedPad;
+    },
+
+    async sharePadWithWorld(
+      _: unknown,
+      { id }: { id: ID },
+      context: GraphqlContext
+    ) {
+      const resource = `/pads/${id}`;
+      await isAuthenticatedAndAuthorized(resource, context, 'ADMIN');
+
+      const data = await tables();
+      const pad = await data.pads.get({ id });
+      if (!pad) {
+        throw new UserInputError('No such pad');
+      }
+
+      const user = requireUser(context);
+      const publicWorkspace = await ensurePublicWorkspaceForUser(user);
+
+      pad.public = true;
+      pad.workspace_id = publicWorkspace.id;
+      await data.pads.put(pad);
     },
   },
 

@@ -14,6 +14,7 @@ export async function create(
   const newWorkspace = {
     id: nanoid(),
     name: workspace.name,
+    public: workspace.public || false,
   };
 
   const data = await tables();

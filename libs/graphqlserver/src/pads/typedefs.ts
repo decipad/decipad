@@ -50,6 +50,8 @@ export default gql`
     removePad(id: ID!): Boolean
     duplicatePad(id: ID!): Pad!
 
+    sharePadWithWorld(id: ID!): Boolean
+
     sharePadWithRole(
       id: ID!
       roleId: ID!
