@@ -7,7 +7,7 @@ import {
   setCssVar,
   p12Regular,
 } from '../../primitives';
-import { HoverTooltip } from '..';
+import { Tooltip } from '..';
 
 const wrapperStyles = css({
   lineHeight: code.lineHeight,
@@ -43,7 +43,7 @@ export const InlineCodeError = ({
 }: InlineCodeErrorProps): ReturnType<FC> => {
   return (
     <div css={wrapperStyles}>
-      <HoverTooltip
+      <Tooltip
         trigger={
           <span css={iconWrapperStyles} title={message}>
             <Info />
@@ -54,7 +54,7 @@ export const InlineCodeError = ({
         <a css={urlStyles} href={url}>
           Check our docs
         </a>
-      </HoverTooltip>
+      </Tooltip>
     </div>
   );
 };

@@ -5,7 +5,6 @@ export { CodeLine } from './CodeLine/CodeLine';
 export { CodeVariable } from './CodeVariable/CodeVariable';
 export { DateResult } from './DateResult/DateResult';
 export { Divider } from './Divider/Divider';
-export { HoverTooltip } from './HoverTooltip/HoverTooltip';
 export { IconButton } from './IconButton/IconButton';
 export { InlineCodeError } from './InlineCodeError/InlineCodeError';
 export { ListItem } from './ListItem/ListItem';
