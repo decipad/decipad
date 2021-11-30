@@ -10,7 +10,7 @@ import {
 } from './testUtils';
 import { parseUTCDate } from './date';
 import { Column, Scalar } from './interpreter/Value';
-import { block, n, units, F } from './utils';
+import { block, n, units, F, U, u } from './utils';
 import { stringifyResult } from './repl';
 
 expect.addSnapshotSerializer({
@@ -852,7 +852,7 @@ describe('number units work together', () => {
         1 centimeters^2 + 2 meters^2
       `)
     ).toMatchObject({
-      value: F(201, 100),
+      value: F(20001, 10000),
       type: t.number({
         type: 'units',
         args: [
@@ -1030,6 +1030,128 @@ describe('number units work together', () => {
           },
         ],
       }),
+    });
+  });
+
+  it('handles negative exp unit multipliers when converting', async () => {
+    expect(
+      await runCode(`
+        2 liter/km * 3 km
+      `)
+    ).toMatchObject({
+      value: F(6),
+      type: t.number({
+        type: 'units',
+        args: [
+          {
+            unit: 'liters',
+            multiplier: 1,
+            exp: 1,
+            known: true,
+          },
+        ],
+      }),
+    });
+  });
+
+  it('converts between complex units', async () => {
+    expect(
+      await runCode(`
+        100 joules/km as calories/foot
+      `)
+    ).toMatchObject({
+      value: F(25, 3431926),
+      type: t.number(U([u('calories'), u('foot', { exp: -1 })])),
+    });
+  });
+
+  it('converts between mixed known and unknown units', async () => {
+    expect(
+      await runCode(`
+        1 bananas/second as bananas/minute
+      `)
+    ).toMatchObject({
+      value: F(60),
+      type: t.number(
+        U([u('bananas', { known: false }), u('minute', { exp: -1 })])
+      ),
+    });
+  });
+
+  it('autoconverts complex units', async () => {
+    expect(
+      await runCode(`
+      1 joule/meter^2 + 2 calories/inch^2
+      `)
+    ).toMatchObject({
+      value: F(7549790286526364, 3774894852224877),
+      type: t.number(U([u('calories'), u('inch', { exp: -2 })])),
+    });
+  });
+
+  it('expands expandable units (1)', async () => {
+    expect(
+      await runCode(`
+        1 squaremeter + 2 m^2
+      `)
+    ).toMatchObject({
+      value: F(3),
+      type: t.number(U('m', { exp: 2 })),
+    });
+  });
+
+  it('autoconverts expanding expandable units (2)', async () => {
+    expect(
+      await runCode(`
+        1 newton/meter^2 + 2 bar
+      `)
+    ).toMatchObject({
+      value: F(200001, 100000),
+      type: t.number(U('bar')),
+    });
+  });
+
+  it('autoconverts expanding expandable units (3)', async () => {
+    expect(
+      await runCode(`
+        2 bar + 1 newton/meter^2
+      `)
+    ).toMatchObject({
+      value: F(200001),
+      type: t.number(U([u('newton'), u('meter', { exp: -2 })])),
+    });
+  });
+
+  it('autoconverts expanding expandable units (4)', async () => {
+    expect(
+      await runCode(`
+        2 bar + 1 newton/inch^2
+      `)
+    ).toMatchObject({
+      value: F(328043627561865200, 2522794228531901),
+      type: t.number(U([u('newton'), u('inch', { exp: -2 })])),
+    });
+  });
+
+  it('converts to contracted unit (1)', async () => {
+    expect(
+      await runCode(`
+        1 newtons/meter^2 in bars
+      `)
+    ).toMatchObject({
+      value: F(1, 100000),
+      type: t.number(U('bars')),
+    });
+  });
+
+  it('converts to contracted unit (2)', async () => {
+    expect(
+      await runCode(`
+        10 kg*m/sec^2 in newtons
+      `)
+    ).toMatchObject({
+      value: F(10),
+      type: t.number(U('newtons')),
     });
   });
 });

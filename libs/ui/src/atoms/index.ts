@@ -8,6 +8,7 @@ export { Divider } from './Divider/Divider';
 export { HoverTooltip } from './HoverTooltip/HoverTooltip';
 export { IconButton } from './IconButton/IconButton';
 export { InlineCodeError } from './InlineCodeError/InlineCodeError';
+export { ListItem } from './ListItem/ListItem';
 export { MenuItem } from './MenuItem/MenuItem';
 export { NavigationItem } from './NavigationItem/NavigationItem';
 export { NotebookTopbarTooltip } from './NotebookTopbarTooltip/NotebookTopbarTooltip';
@@ -20,5 +21,6 @@ export { TableHeader } from './TableHeader/TableHeader';
 export { TimeUnitsResult } from './TimeUnitsResult/TimeUnitsResult';
 export { Toggle } from './Toggle/Toggle';
 export { TriggerMenuItem } from './TriggerMenuItem/TriggerMenuItem';
+export { Tooltip } from './Tooltip/Tooltip';
 
 export * from './Editor';

@@ -1,8 +1,6 @@
 import { UnitOfMeasure } from './known-units';
 import { identity } from '../utils';
 
-export const baseUnit = 'meter';
-
 export const units: UnitOfMeasure[] = [
   {
     name: 'meter',
@@ -17,6 +15,13 @@ export const units: UnitOfMeasure[] = [
     baseQuantity: 'length',
     toBaseQuantity: (inches) => inches.div(39.3701),
     fromBaseQuantity: (meters) => meters.mul(39.3701),
+  },
+  {
+    name: 'foot',
+    abbreviations: ['ft'],
+    baseQuantity: 'length',
+    toBaseQuantity: (inches) => inches.div(3.281),
+    fromBaseQuantity: (meters) => meters.mul(3.281),
   },
   {
     name: 'yard',
@@ -56,5 +61,12 @@ export const units: UnitOfMeasure[] = [
     baseQuantity: 'length',
     toBaseQuantity: (smoots) => smoots.mul(1.702),
     fromBaseQuantity: (meters) => meters.div(1.702),
+  },
+  {
+    name: 'foot',
+    baseQuantity: 'length',
+    abbreviations: ['ft'],
+    toBaseQuantity: (feet) => feet.div(3.281),
+    fromBaseQuantity: (meters) => meters.mul(3.281),
   },
 ];

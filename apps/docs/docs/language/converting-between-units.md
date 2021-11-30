@@ -1,8 +1,10 @@
 ---
-sidebar_position: 16
+sidebar_position: 40
 ---
 
 # Converting between units
+
+## Simple units
 
 Deci understands some basic units. To convert between them you can use the `as` operator like this:
 
@@ -28,55 +30,41 @@ Since Deci understands unit multiplers (`deca` `mili`, `centi`, `h`, `k`), you c
 ==> 0.3 m
 ```
 
-Here is a list of all the units Deci knows:
+[Here is a list of all the units Deci knows](/docs/docs/language/supported-units).
 
-## Length units
+## Complex units
 
-- **meter**, m, metre
-- inch
-- mile
-- angstrom
+You can also convert more complex units. For instance, you may have the number of bananas per unit of area, and you wish to convert to the number of bananas per another unit of area:
 
-## Volume units
+```deci live
+10 bananas/meter^2 to bananas/yard^2
+==> 8.3612 bananas/yard^2
+```
 
-- **cubicmeter**
-- liter
+Or, with more known units:
 
-## Pressure units
+```deci live
+4184 joules/hour to calories/day
+==> 24 calories/day
+```
 
-- **atmosphere**, atm
-- Pascal, Pa
-- Bar, Ba
-- mmHg
+## Expanding and contracting units
 
-## Energy units
+Deci understands how some units can be decomposed in other units. For instance, pressure is force divided by area. So Deci understands this and tries to do the right thing when you mix these units in conversions:
 
-- **joule**
-- calorie
+```deci live
+30 newtons/m^2 to bars
+==> 0.0003 bars
+```
 
-## Mass units
+```deci live
+30 bars to newton/m^2
+==> 3000000 newtons/m^2
+```
 
-- **gram**, gr, g
-- pound
-- ouce
-- ton
+Or in operations:
 
-## Temperature units
-
-- **kelvin**
-- celsius
-- fahrenheit
-
-## Time units
-
-- **second**
-- milisecond
-- minute
-- hour
-- day
-- week
-
-## Information units
-
-- **bit**
-- byte
+```deci live
+30 psi + 1 newton/inch^2
+==> 134.4460 newtons/inch^2
+```
