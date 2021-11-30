@@ -13,6 +13,7 @@ import {
   User,
 } from '@decipad/backendtypes';
 import tables from '@decipad/services/tables';
+import { expectAuthorized } from '@decipad/services/authorization';
 import { subscribe } from '@decipad/services/pubsub';
 import {
   create as createPad2,
@@ -74,7 +75,12 @@ const resolvers = {
       { page, workspaceId }: { page: PageInput; workspaceId: ID },
       context: GraphqlContext
     ) {
-      requireUser(context);
+      const user = requireUser(context);
+      await expectAuthorized({
+        resource: `/workspaces/${workspaceId}`,
+        user,
+        permissionType: 'READ',
+      });
       const data = await tables();
 
       const query = {
