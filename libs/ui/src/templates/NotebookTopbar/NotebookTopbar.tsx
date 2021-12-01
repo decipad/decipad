@@ -2,8 +2,8 @@ import { css } from '@emotion/react';
 import { ComponentProps, FC } from 'react';
 import { IconButton } from '../../atoms';
 import { LeftArrow } from '../../icons';
-import { NotebookPath } from '../../molecules';
-import { NotebookSharingPopUp, NotebookUsers } from '../../organisms';
+import { NotebookPath, NotebookUsers } from '../../molecules';
+import { NotebookSharingPopUp } from '../../organisms';
 import { p14Medium } from '../../primitives';
 import { noop } from '../../utils';
 
@@ -23,11 +23,11 @@ const topbarLeftSideStyles = css({
 const topbarRightSideStyles = css({
   display: 'flex',
   alignItems: 'center',
-  gap: '1rem',
+  gap: '16px',
 });
 
 const helpButtonStyles = css(p14Medium, {
-  marginRight: '32px',
+  marginRight: '16px',
 });
 
 export type NotebookTopbarProps = Pick<
