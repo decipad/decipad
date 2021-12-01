@@ -5,7 +5,6 @@ export { EditableTableData } from './EditableTableData/EditableTableData';
 export { HelpButton } from './HelpButton/HelpButton';
 export { MenuList } from './MenuList/MenuList';
 export { NavigationList } from './NavigationList/NavigationList';
-export { NotebookAvatar } from './NotebookAvatar/NotebookAvatar';
 export { NotebookListHeader } from './NotebookListHeader/NotebookListHeader';
 export { NotebookListItemActions } from './NotebookListItemActions/NotebookListItemActions';
 export { NotebookListItemPlaceholder } from './NotebookListItemPlaceholder/NotebookListItemPlaceholder';
