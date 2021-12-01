@@ -14,7 +14,10 @@ import {
 } from '@decipad/backendtypes';
 import tables from '@decipad/services/tables';
 import { expectAuthorized } from '@decipad/services/authorization';
-import { ensurePublicWorkspaceForUser } from '@decipad/services/workspaces';
+import {
+  ensurePublicWorkspaceForUser,
+  ensurePrivateWorkspaceForUser,
+} from '@decipad/services/workspaces';
 import { subscribe } from '@decipad/services/pubsub';
 import {
   create as createPad2,
@@ -157,7 +160,7 @@ const resolvers = {
       _: unknown,
       { id }: { id: ID },
       context: GraphqlContext
-    ) {
+    ): Promise<Pad> {
       const resource = `/pads/${id}`;
       await isAuthenticatedAndAuthorized(resource, context, 'ADMIN');
 
@@ -173,6 +176,30 @@ const resolvers = {
       pad.public = true;
       pad.workspace_id = publicWorkspace.id;
       await data.pads.put(pad);
+      return pad;
+    },
+
+    async unsharePadWithWorld(
+      _: unknown,
+      { id }: { id: ID },
+      context: GraphqlContext
+    ): Promise<Pad> {
+      const resource = `/pads/${id}`;
+      await isAuthenticatedAndAuthorized(resource, context, 'ADMIN');
+
+      const data = await tables();
+      const pad = await data.pads.get({ id });
+      if (!pad) {
+        throw new UserInputError('No such pad');
+      }
+
+      const user = requireUser(context);
+      const privateWorkspace = await ensurePrivateWorkspaceForUser(user);
+
+      pad.public = false;
+      pad.workspace_id = privateWorkspace.id;
+      await data.pads.put(pad);
+      return pad;
     },
   },
 

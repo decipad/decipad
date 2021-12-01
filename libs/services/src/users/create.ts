@@ -73,3 +73,8 @@ export function publicWorkspaceNameFor(user: User) {
   const firstName = userFirstName(user);
   return firstName ? `${firstName}'s Public Workspace` : 'My Public Workspace';
 }
+
+export function privateWorkspaceNameFor(user: User) {
+  const firstName = userFirstName(user);
+  return firstName ? `${firstName}'s Workspace` : 'My Workspace';
+}
