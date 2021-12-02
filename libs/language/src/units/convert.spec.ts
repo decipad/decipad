@@ -121,6 +121,13 @@ describe('convert', () => {
     expect(
       convertBetweenUnits(F(0.83612736), U('m2'), U('sqyd'))
     ).toMatchObject(F(1));
+    expect(
+      convertBetweenUnits(F(0.09290304), U('m2'), U('sqft'))
+    ).toMatchObject(F(1));
+    expect(convertBetweenUnits(F(1), U('sqyd'), U('sqft'))).toMatchObject(F(9));
+    expect(convertBetweenUnits(F(1), U('sqft'), U('sqin'))).toMatchObject(
+      F(144)
+    );
   });
 
   it('converts between pressure units', () => {

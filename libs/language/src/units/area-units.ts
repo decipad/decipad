@@ -35,6 +35,22 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: (sqm) => sqm.mul(100000000).div(83612736),
   },
   {
+    name: 'squarefoot',
+    abbreviations: ['sqft'],
+    pretty: 'sq ft',
+    baseQuantity: 'area',
+    toBaseQuantity: (sqft) => sqft.mul(9290304).div(100000000),
+    fromBaseQuantity: (sqm) => sqm.mul(100000000).div(9290304),
+  },
+  {
+    name: 'squareinch',
+    abbreviations: ['sqin'],
+    pretty: 'sq in',
+    baseQuantity: 'area',
+    toBaseQuantity: (sqft) => sqft.mul(64516).div(100000000),
+    fromBaseQuantity: (sqm) => sqm.mul(100000000).div(64516),
+  },
+  {
     name: 'acre',
     abbreviations: ['ac'],
     baseQuantity: 'area',
