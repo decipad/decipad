@@ -3,8 +3,11 @@ import { FC, ReactNode } from 'react';
 import { cssVar, grey400, p12Medium, setCssVar } from '../../primitives';
 import { tableRowCounter } from '../../utils';
 
-const tdStyles = css({
-  padding: '0 12px',
+const tdBaseStyles = css({
+  background: cssVar('backgroundColor'),
+  color: cssVar('currentTextColor'),
+
+  height: '36px',
   verticalAlign: 'middle',
 
   '&:focus-within': {
@@ -32,17 +35,28 @@ const tdStyles = css({
   },
 });
 
+const paddingStyles = css({
+  padding: '0 12px',
+});
+
+type Padding = 'none' | 'normal';
+
 export interface TableDataProps {
   className?: string;
   children?: ReactNode;
+  padding?: Padding;
 }
 
 export const TableData = ({
   className,
   children,
+  padding = 'normal',
 }: TableDataProps): ReturnType<FC> => {
   return (
-    <td css={tdStyles} className={className}>
+    <td
+      css={[tdBaseStyles, padding === 'normal' && paddingStyles]}
+      className={className}
+    >
       {children}
     </td>
   );

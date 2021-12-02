@@ -1,12 +1,11 @@
 import { InBlockResult } from '@decipad/language';
 import { DateResult, NumberResult, TimeUnitsResult } from '../atoms';
-import { RangeResult } from '../organisms';
-import { ColumnResult } from './Editor/Blocks/Result/ColumnResult';
-import { TableResult } from './Editor/Blocks/Result/TableResult';
+import { ColumnResult, RangeResult, TableResult } from '../organisms';
 
 type Variant = 'block' | 'inline';
 
 export interface ResultTypeProps {
+  readonly depth?: number;
   readonly value: InBlockResult['value'];
   readonly type: InBlockResult['valueType'];
   readonly variant?: Variant;

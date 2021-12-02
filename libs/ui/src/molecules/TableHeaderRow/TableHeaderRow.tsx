@@ -38,11 +38,13 @@ const iconWrapperStyles = css({
 interface TableHeaderRowProps {
   readonly children: ReactNode;
   readonly onAddColumn?: () => void;
+  readonly readOnly?: boolean;
 }
 
 export const TableHeaderRow = ({
   children,
   onAddColumn = noop,
+  readOnly = false,
 }: TableHeaderRowProps): ReturnType<FC> => {
   return (
     <tr>
@@ -62,13 +64,15 @@ export const TableHeaderRow = ({
         );
         throw new Error('Expected all children to be table header components');
       })}
-      <th css={thStyles}>
-        <button css={buttonStyles} onClick={onAddColumn}>
-          <span css={iconWrapperStyles}>
-            <Create />
-          </span>
-        </button>
-      </th>
+      {!readOnly && (
+        <th css={thStyles}>
+          <button css={buttonStyles} onClick={onAddColumn}>
+            <span css={iconWrapperStyles}>
+              <Create />
+            </span>
+          </button>
+        </th>
+      )}
     </tr>
   );
 };

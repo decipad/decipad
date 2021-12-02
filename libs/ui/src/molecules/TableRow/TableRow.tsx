@@ -28,11 +28,13 @@ const iconWrapperStyles = css({
 interface TableRowProps {
   readonly children: ReactNode;
   readonly onRemove?: () => void;
+  readonly readOnly?: boolean;
 }
 
 export const TableRow = ({
   children,
   onRemove = noop,
+  readOnly = false,
 }: TableRowProps): ReturnType<FC> => {
   return (
     <tr>
@@ -52,13 +54,15 @@ export const TableRow = ({
         );
         throw new Error('Expected all children to be table data components');
       })}
-      <TableData css={tdStyles}>
-        <button css={buttonStyles} onClick={onRemove}>
-          <span css={iconWrapperStyles}>
-            <Minus />
-          </span>
-        </button>
-      </TableData>
+      {!readOnly && (
+        <TableData css={tdStyles}>
+          <button css={buttonStyles} onClick={onRemove}>
+            <span css={iconWrapperStyles}>
+              <Minus />
+            </span>
+          </button>
+        </TableData>
+      )}
     </tr>
   );
 };

@@ -12,6 +12,9 @@ const columnStyles = css({
 
   boxShadow: `inset 0px -2px 0px ${grey250.rgb}`,
 
+  color: cssVar('currentTextColor'),
+
+  height: '32px',
   paddingLeft: '12px',
   paddingRight: '8px',
   verticalAlign: 'middle',
@@ -20,7 +23,7 @@ const columnStyles = css({
 const headerWrapperStyles = css({
   display: 'flex',
   alignItems: 'center',
-  justifyContent: 'center',
+  justifyContent: 'left',
   gap: '6px',
   minHeight: '100%',
 });

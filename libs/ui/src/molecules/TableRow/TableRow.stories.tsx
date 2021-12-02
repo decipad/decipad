@@ -21,3 +21,18 @@ export const Normal: Story = () => (
     </TableRow>
   </table>
 );
+
+export const ReadOnly: Story = () => (
+  <table>
+    <TableRow readOnly>
+      <TableData>Cell 1</TableData>
+      <TableData>Cell 2</TableData>
+      <TableData>Cell 3</TableData>
+    </TableRow>
+    <TableRow readOnly>
+      <TableData>Cell 1</TableData>
+      <TableData>Cell 2</TableData>
+      <TableData>Cell 3</TableData>
+    </TableRow>
+  </table>
+);

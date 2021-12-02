@@ -1,9 +1,7 @@
 import { Type } from '@decipad/language';
 
 import { DateResult, NumberResult, TimeUnitsResult } from '../atoms';
-import { RangeResult } from '../organisms';
-import { ColumnResult } from './Editor/Blocks/Result/ColumnResult';
-import { TableResult } from './Editor/Blocks/Result/TableResult';
+import { ColumnResult, RangeResult, TableResult } from '../organisms';
 
 import {
   DefaultResult,
