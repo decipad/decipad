@@ -1209,7 +1209,7 @@ describe('number units work together', () => {
       `)
     ).toMatchObject({
       value: F(1500),
-      type: t.number(U([u('usd'), u('month', { exp: -1 })])),
+      type: t.number(U([u('months', { exp: -1 }), u('usd')])),
     });
   });
 });
