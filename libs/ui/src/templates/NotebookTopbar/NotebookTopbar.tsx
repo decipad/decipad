@@ -1,7 +1,7 @@
 import { docs } from '@decipad/routing';
 import { css } from '@emotion/react';
 import { ComponentProps, FC } from 'react';
-import { IconButton } from '../../atoms';
+import { Button, IconButton } from '../../atoms';
 import { LeftArrow } from '../../icons';
 import { NotebookPath } from '../../molecules';
 import { NotebookSharingPopUp, NotebookUsers } from '../../organisms';
@@ -40,7 +40,7 @@ export type NotebookTopbarProps = Pick<
 > &
   Pick<ComponentProps<typeof NotebookUsers>, 'users'> & {
     workspaceHref: string;
-    isAdmin: boolean;
+    permission?: string | null;
     link: string;
     onToggleShare?: () => void;
   };
@@ -49,11 +49,13 @@ export const NotebookTopbar = ({
   workspaceName,
   notebookName,
   users,
-  isAdmin,
+  permission,
   onToggleShare = noop,
   link,
   workspaceHref,
 }: NotebookTopbarProps): ReturnType<FC> => {
+  const isAdmin = permission === 'ADMIN';
+  const isNotUser = permission === 'READ';
   return (
     <div css={topbarWrapperStyles}>
       {/* Left side */}
@@ -72,12 +74,21 @@ export const NotebookTopbar = ({
 
       {/* Right side */}
       <div css={topbarRightSideStyles}>
-        <Anchor href={docs({}).$} css={helpButtonStyles}>
-          Need help?
-        </Anchor>
-        <NotebookUsers users={users} />
+        {!isNotUser && (
+          <>
+            <Anchor href={docs({}).$} css={helpButtonStyles}>
+              Need help?
+            </Anchor>
+            <NotebookUsers users={users} />
+          </>
+        )}
         {isAdmin && (
           <NotebookSharingPopUp onToggleShare={onToggleShare} link={link} />
+        )}
+        {isNotUser && (
+          <Button>
+            <Anchor href="/">Try Decipad</Anchor>
+          </Button>
         )}
       </div>
     </div>
