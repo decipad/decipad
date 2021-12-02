@@ -2,7 +2,7 @@ import { produce } from 'immer';
 import pluralize, { addIrregularRule, singular } from 'pluralize';
 import { AST, Type } from '..';
 import { getDefined, units } from '../utils';
-import { isKnownSymbol, areUnitsCompatible, expandUnits } from '../units';
+import { isKnownSymbol, areUnitsCompatible, expandUnitArgs } from '../units';
 
 addIrregularRule('USD', 'USD');
 addIrregularRule('EUR', 'EUR');
@@ -49,8 +49,8 @@ export const matchUnitArrays = (
   units1: AST.Units | null,
   units2: AST.Units | null
 ) => {
-  const [array1] = expandUnits(units1?.args ?? []) ?? [];
-  const [array2] = expandUnits(units2?.args ?? []) ?? [];
+  const [array1] = expandUnitArgs(units1?.args ?? []) ?? [];
+  const [array2] = expandUnitArgs(units2?.args ?? []) ?? [];
   if ((array1 ?? []).length !== (array2 ?? []).length) return false;
 
   const pendingMatch = (array2 && Array.from(array2)) ?? [];
@@ -86,19 +86,44 @@ export const removeSingleUnitless = (a: Type, b: Type) => {
   }
 };
 
-export const normalizeUnits = (units: AST.Unit[] | null) => {
+export const simplifyUnitsArgs = (units: AST.Unit[]): AST.Unit[] => {
+  return units
+    .map((u) => pluralizeUnit(u))
+    .reduce<AST.Unit[]>((units, unit) => {
+      const matchingUnitIndex = units.findIndex(
+        (candidate) => unit.unit === candidate.unit
+      );
+      if (matchingUnitIndex >= 0) {
+        const matchingUnit = units[matchingUnitIndex];
+        units[matchingUnitIndex] = produce(matchingUnit, (match) => {
+          match.exp += unit.exp;
+          match.multiplier *= unit.multiplier ** unit.exp;
+        });
+        return units;
+      } else {
+        return [...units, unit];
+      }
+    }, [])
+    .filter((unit) => unit.exp !== 0);
+};
+
+export const simplifyUnits = (units: AST.Units): AST.Units => {
+  return produce(units, (u) => {
+    u.args = simplifyUnitsArgs(u.args);
+  });
+};
+
+export const normalizeUnits = (units: AST.Unit[] | null): AST.Unit[] | null => {
   if (units == null) {
     return null;
   }
 
-  const normalized = units
-    .filter((u) => u.exp !== 0)
-    .map((u) => pluralizeUnit(u));
+  const simplified = simplifyUnitsArgs(units);
 
-  if (normalized.length === 0) {
+  if (simplified.length === 0) {
     return null;
   } else {
-    return normalized.sort((a, b) => {
+    return simplified.sort((a, b) => {
       if (a.unit > b.unit) {
         return 1;
       } else if (a.unit < b.unit) {
@@ -136,6 +161,33 @@ const stringifyUnit = (unit: AST.Unit) => {
   return result.join('');
 };
 
+export const stringifyUnitArgs = (
+  units: AST.Unit[] | null,
+  value?: number
+): string => {
+  return (units ?? [])
+    .reduce((parts: string[], unit: AST.Unit): string[] => {
+      if (parts.length > 0) {
+        const op = unit.exp > 0 ? '.' : '/';
+        parts.push(op);
+        parts.push(
+          stringifyUnit(
+            produce(unit, (unit) => {
+              if (unit.exp < 0) {
+                unit.unit = singular(unit.unit);
+                unit.exp = Math.abs(unit.exp);
+              }
+            })
+          )
+        );
+      } else {
+        parts.push(stringifyUnit(pluralizeUnit(unit, value)));
+      }
+      return parts;
+    }, [])
+    .join('');
+};
+
 export const stringifyUnits = (
   units: AST.Units | null,
   value?: number
@@ -146,27 +198,7 @@ export const stringifyUnits = (
     const sortedUnits = produce(units, (units) => {
       units.args.sort(byExp);
     });
-    return sortedUnits.args
-      .reduce((parts: string[], unit: AST.Unit): string[] => {
-        if (parts.length > 0) {
-          const op = unit.exp > 0 ? '.' : '/';
-          parts.push(op);
-          parts.push(
-            stringifyUnit(
-              produce(unit, (unit) => {
-                if (unit.exp < 0) {
-                  unit.unit = singular(unit.unit);
-                  unit.exp = Math.abs(unit.exp);
-                }
-              })
-            )
-          );
-        } else {
-          parts.push(stringifyUnit(pluralizeUnit(unit, value)));
-        }
-        return parts;
-      }, [])
-      .join('');
+    return stringifyUnitArgs(sortedUnits.args, value);
   }
 };
 

@@ -571,8 +571,6 @@ describe('Units', () => {
       },
     });
 
-    // TODO internally it's fine but do we actually want to support
-    // calculations that result in a unit^-1?
     expect(
       await runCode(`
         Speed = 6 meter/second
@@ -825,7 +823,70 @@ describe('number units work together', () => {
     });
   });
 
-  it('handles known units with multipliers', async () => {
+  it('handles known units with multipliers (1)', async () => {
+    expect(
+      await runCode(`
+        10 centimeters
+      `)
+    ).toMatchObject({
+      value: F(10),
+      type: t.number({
+        type: 'units',
+        args: [
+          {
+            unit: 'meters',
+            exp: 1,
+            multiplier: 0.01,
+            known: true,
+          },
+        ],
+      }),
+    });
+  });
+
+  it('handles known units without multipliers (2)', async () => {
+    expect(
+      await runCode(`
+        2 meters + 4 meters
+      `)
+    ).toMatchObject({
+      value: F(6),
+      type: t.number({
+        type: 'units',
+        args: [
+          {
+            unit: 'meters',
+            exp: 1,
+            multiplier: 1,
+            known: true,
+          },
+        ],
+      }),
+    });
+  });
+
+  it('handles known units with multipliers (3)', async () => {
+    expect(
+      await runCode(`
+        10 centimeters + 2 centimeters
+      `)
+    ).toMatchObject({
+      value: F(12),
+      type: t.number({
+        type: 'units',
+        args: [
+          {
+            unit: 'meters',
+            exp: 1,
+            multiplier: 0.01,
+            known: true,
+          },
+        ],
+      }),
+    });
+  });
+
+  it('handles known units with multipliers (4)', async () => {
     expect(
       await runCode(`
         10 centimeters + 2 meters
@@ -1019,38 +1080,18 @@ describe('number units work together', () => {
       `)
     ).toMatchObject({
       value: F(50007, 100),
-      type: t.number({
-        type: 'units',
-        args: [
-          {
-            unit: '°F',
-            multiplier: 1,
-            exp: 1,
-            known: true,
-          },
-        ],
-      }),
+      type: t.number(U('°F')),
     });
   });
 
-  it('handles negative exp unit multipliers when converting', async () => {
+  it.only('handles negative exp unit multipliers when converting', async () => {
     expect(
       await runCode(`
         2 liter/km * 3 km
       `)
     ).toMatchObject({
       value: F(6),
-      type: t.number({
-        type: 'units',
-        args: [
-          {
-            unit: 'liters',
-            multiplier: 1,
-            exp: 1,
-            known: true,
-          },
-        ],
-      }),
+      type: t.number(U('liters')),
     });
   });
 
@@ -1221,10 +1262,21 @@ describe('number units work together', () => {
     });
   });
 
-  it('multiplies units correctly (3)', async () => {
+  it('multiplies units correctly (3.1)', async () => {
     expect(
       await runCode(`
         2 usd/watt/hour * 3 watt
+      `)
+    ).toMatchObject({
+      value: F(6),
+      type: t.number(U([u('hours', { exp: -1 }), u('usd')])),
+    });
+  });
+
+  it('multiplies units correctly (3.2)', async () => {
+    expect(
+      await runCode(`
+      3 watt * 2 usd/watt/hour
       `)
     ).toMatchObject({
       value: F(6),

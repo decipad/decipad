@@ -204,7 +204,17 @@ describe('convert', () => {
     );
   });
 
-  it('can convert complex units', () => {
+  it('can convert between known units with negative exponent', () => {
+    expect(
+      convertBetweenUnits(
+        F(100),
+        U('feet', { exp: -1 }),
+        U('meters', { exp: -1 })
+      )
+    ).toMatchObject(F(3281, 10));
+  });
+
+  it.only('can convert between complex units', () => {
     expect(
       convertBetweenUnits(
         F(100),
@@ -232,5 +242,61 @@ describe('convert', () => {
         U([u('bananas', { known: false }), u('second', { exp: -1 })])
       )
     ).toMatchObject(F(1, 60));
+  });
+
+  it('can convert between units with multipliers', () => {
+    expect(
+      convertBetweenUnits(
+        F(1),
+        U([u('meters', { multiplier: 1000 })]),
+        U([u('meters', { multiplier: 1 })])
+      )
+    ).toMatchObject(F(1000));
+  });
+
+  it('can convert between units with multipliers expoentiated', () => {
+    expect(
+      convertBetweenUnits(
+        F(2),
+        U([u('meters', { multiplier: 1000, exp: 2 })]),
+        U([u('meters', { multiplier: 1, exp: 2 })])
+      )
+    ).toMatchObject(F(2_000_000));
+  });
+
+  it('can convert between units with multipliers negatively expoentiated', () => {
+    expect(
+      convertBetweenUnits(
+        F(2),
+        U([u('meters', { multiplier: 1000, exp: -2 })]),
+        U([u('meters', { multiplier: 1, exp: -2 })])
+      )
+    ).toMatchObject(F(2, 1000000));
+  });
+
+  it('can convert complex units with multipliers negatively expoentiated', () => {
+    expect(
+      convertBetweenUnits(
+        F(2),
+        U([u('grams'), u('meter', { exp: -1 }), u('second', { exp: -1 })]),
+        U([u('grams'), u('meter', { exp: -1 }), u('second', { exp: -1 })])
+      )
+    ).toMatchObject(F(2));
+  });
+
+  it('expands on conversion', () => {
+    expect(
+      convertBetweenUnits(
+        F(2),
+        U('newton'),
+        U([u('grams'), u('meter', { exp: 1 }), u('second', { exp: -2 })])
+      )
+    ).toMatchObject(F(2000));
+  });
+
+  it('converts between cubic meters and liters', () => {
+    expect(
+      convertBetweenUnits(F(2), U('meters', { exp: 3 }), U('liters'))
+    ).toMatchObject(F(2000));
   });
 });
