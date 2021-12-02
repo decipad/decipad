@@ -1213,6 +1213,28 @@ describe('number units work together', () => {
   it('multiplies units correctly (2)', async () => {
     expect(
       await runCode(`
+        2 usd/watt * 3 watt
+      `)
+    ).toMatchObject({
+      value: F(6),
+      type: t.number(U([u('usd')])),
+    });
+  });
+
+  it('multiplies units correctly (3)', async () => {
+    expect(
+      await runCode(`
+        2 usd/watt/hour * 3 watt
+      `)
+    ).toMatchObject({
+      value: F(6),
+      type: t.number(U([u('hours', { exp: -1 }), u('usd')])),
+    });
+  });
+
+  it('multiplies units correctly (4)', async () => {
+    expect(
+      await runCode(`
         1500 watt*hours/month * 1 usd/watt/hour
       `)
     ).toMatchObject({
