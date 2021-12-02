@@ -1,14 +1,16 @@
 import { FC } from 'react';
 import { css } from '@emotion/react';
 import { Root, Trigger, Content, Arrow } from '@radix-ui/react-hover-card';
-import { black, white, p12Medium } from '../../primitives';
+import { cssVar, darkTheme, p12Medium } from '../../primitives';
 
 const arrowStyles = css({
-  fill: black.rgb,
+  ...darkTheme,
+  fill: cssVar('backgroundColor'),
 });
 
 const contentWrapperStyles = css({
-  background: black.rgb,
+  ...darkTheme,
+  background: cssVar('backgroundColor'),
 
   borderRadius: '6px',
 
@@ -17,7 +19,8 @@ const contentWrapperStyles = css({
 });
 
 const contentStyles = css(p12Medium, {
-  color: white.rgb,
+  ...darkTheme,
+  color: cssVar('strongTextColor'),
 
   display: 'flex',
   alignItems: 'center',

@@ -112,47 +112,6 @@ function specToString(spec: ErrSpec): string {
   }
 }
 
-function specToDocsURL(spec: ErrSpec): string {
-  switch (spec.errType) {
-    case 'free-form': {
-      return 'https://dev.decipad.com/docs/docs/language';
-    }
-    case 'missingVariable': {
-      return 'https://dev.decipad.com/docs/docs/language/name-assignment';
-    }
-    case 'expectedButGot': {
-      return 'https://dev.decipad.com/docs/docs/language';
-    }
-    case 'expectedUnit': {
-      return 'https://dev.decipad.com/docs/docs/language/composing-units';
-    }
-    case 'expectedArgCount': {
-      return 'https://dev.decipad.com//docs/docs/language/calling-functions';
-    }
-    case 'unexpectedEmptyColumn': {
-      return 'https://dev.decipad.com/docs/docs/language/lists';
-    }
-    case 'mismatchedSpecificity': {
-      return 'https://dev.decipad.com/docs/docs/language';
-    }
-    case 'columnContainsInconsistentType': {
-      return 'https://dev.decipad.com/docs/docs/language/lists#a-list-must-be-coherent';
-    }
-    case 'badOverloadedBuiltinCall': {
-      return 'https://dev.decipad.com/docs/docs/language';
-    }
-    case 'cannotConvertBetweenUnits': {
-      return 'https://dev.decipad.com/docs/docs/language/converting-between-units';
-    }
-    case 'cannotConvertToUnit': {
-      return 'https://dev.decipad.com/docs/docs/language/converting-between-units';
-    }
-    case 'unknownCategory': {
-      return 'https://dev.decipad.com/docs/docs/language/dimensions-and-freedom';
-    }
-  }
-}
-
 export class InferError {
   spec: ErrSpec;
 
@@ -265,6 +224,6 @@ export class InferError {
   }
 
   get url() {
-    return specToDocsURL(this.spec);
+    return `/docs/docs/language/${this.spec.errType}`;
   }
 }
