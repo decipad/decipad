@@ -5,13 +5,16 @@ import { IconButton } from '../../atoms';
 import { LeftArrow } from '../../icons';
 import { NotebookPath } from '../../molecules';
 import { NotebookSharingPopUp, NotebookUsers } from '../../organisms';
-import { p14Medium } from '../../primitives';
+import { cssVar, p14Medium } from '../../primitives';
 import { Anchor, noop } from '../../utils';
 
 const topbarWrapperStyles = css({
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
+  borderBottom: '1px solid',
+  borderColor: cssVar('highlightColor'),
+  paddingBottom: '16px',
 });
 
 const topbarLeftSideStyles = css({
