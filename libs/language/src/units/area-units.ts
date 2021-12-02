@@ -4,18 +4,35 @@ import { identity } from '../utils';
 export const units: UnitOfMeasure[] = [
   {
     name: 'squaremeter',
-    abbreviations: ['m2'],
+    abbreviations: ['m2', 'm²'],
     pretty: 'm²',
     baseQuantity: 'area',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
   },
   {
+    name: 'squarekilometre',
+    abbreviations: ['km2', 'km²'],
+    pretty: 'km²',
+    baseQuantity: 'area',
+    toBaseQuantity: (km2) => km2.mul(1000000),
+    fromBaseQuantity: (sqm) => sqm.div(100000),
+  },
+  {
     name: 'squaremile',
     abbreviations: ['sqmi'],
+    pretty: 'sq mi',
     baseQuantity: 'area',
     toBaseQuantity: (sqmi) => sqmi.mul(2589988110336).div(1000000),
     fromBaseQuantity: (sqm) => sqm.mul(100000).div(2589988110336),
+  },
+  {
+    name: 'squareyard',
+    abbreviations: ['sqyd'],
+    pretty: 'sq yd',
+    baseQuantity: 'area',
+    toBaseQuantity: (sqyd) => sqyd.mul(83612736).div(100000000),
+    fromBaseQuantity: (sqm) => sqm.mul(100000000).div(83612736),
   },
   {
     name: 'acre',
