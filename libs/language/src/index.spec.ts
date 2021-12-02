@@ -1198,4 +1198,18 @@ describe('number units work together', () => {
       type: t.number(U('minutes', { exp: -1 })),
     });
   });
+
+  it('multiplies units correctly', async () => {
+    expect(
+      await runCode(`
+        Rate = 30 watts
+        Consumption = 50 hours/month
+        Price = 1 usd/watt/hour
+        Cost = Rate * Consumption * Price
+      `)
+    ).toMatchObject({
+      value: F(1500),
+      type: t.number(U([u('usd'), u('month', { exp: -1 })])),
+    });
+  });
 });
