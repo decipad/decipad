@@ -15,6 +15,7 @@ function expandUnit(unit: AST.Unit): ExpandUnitResult {
   if (knownUnit) {
     const expandTo = expansions[knownUnit.baseQuantity];
     if (expandTo) {
+      console.log('have expansion for', unit.unit);
       const unitConverter = getDefined(getUnitByName(unit.unit));
       const newUnits = expandTo.expandedUnits.map((expandedUnit) => {
         const targetUnitName = baseUnitForBaseQuantity(

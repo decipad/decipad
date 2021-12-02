@@ -32,8 +32,11 @@ function autoconvertArgument(value: Value, type: Type): Value {
   if (type.type === 'number') {
     const units = (type.unit && type.unit.args) || [];
     const n = getInstanceof(value.getData(), Fraction);
+    console.log('autoconvertArgument', n, units);
     const [expandedUnits, convert] = expandUnits(units);
     const expandedN = convert(n);
+    console.log('expandedUnits:', expandedUnits);
+    console.log('expandedN', expandedN);
     const result = (expandedUnits || []).reduce(
       (acc, unit) =>
         convertToBaseUnitIfKnown(
@@ -43,6 +46,7 @@ function autoconvertArgument(value: Value, type: Type): Value {
         ),
       expandedN
     );
+    console.log('result:', result);
     return fromJS(result);
   }
   return value;

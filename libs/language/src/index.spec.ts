@@ -1199,13 +1199,21 @@ describe('number units work together', () => {
     });
   });
 
-  it('multiplies units correctly', async () => {
+  it('multiplies units correctly (1)', async () => {
     expect(
       await runCode(`
-        Rate = 30 watts
-        Consumption = 50 hours/month
-        Price = 1 usd/watt/hour
-        Cost = Rate * Consumption * Price
+        30 watts * 50 hours/month
+      `)
+    ).toMatchObject({
+      value: F(1500),
+      type: t.number(U([u('hours'), u('months', { exp: -1 }), u('watts')])),
+    });
+  });
+
+  it('multiplies units correctly (2)', async () => {
+    expect(
+      await runCode(`
+        1500 watt*hours/month * 1 usd/watt/hour
       `)
     ).toMatchObject({
       value: F(1500),
