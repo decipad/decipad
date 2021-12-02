@@ -1,5 +1,5 @@
 import { F, U, u } from '../utils';
-import { convertBetweenUnits } from '.';
+import { convertBetweenUnits, normalizeUnitName } from '.';
 
 describe('convert', () => {
   it('throws when from unit is unknown', () => {
@@ -12,6 +12,14 @@ describe('convert', () => {
     expect(() => convertBetweenUnits(F(1), U('meters'), U('jeeters'))).toThrow(
       "Don't know how to convert between meters and jeeters"
     );
+  });
+
+  it('should pluralize', () => {
+    // are is pluralized as `is`
+    // but for us are is a unit of measure
+    expect(normalizeUnitName('are')).toMatch('are');
+    expect(normalizeUnitName('Meter')).toMatch('meter');
+    expect(normalizeUnitName('meters')).toMatch('meter');
   });
 
   it('converts between the same unit', () => {
@@ -91,6 +99,22 @@ describe('convert', () => {
     expect(
       convertBetweenUnits(F(2000), U('liters'), U('cubicmeters'))
     ).toMatchObject(F(2));
+  });
+
+  it('converts areas', () => {
+    expect(convertBetweenUnits(F(1), U('hectare'), U('m2'))).toMatchObject(
+      F(10000)
+    );
+    expect(convertBetweenUnits(F(1), U('acre'), U('m2'))).toMatchObject(
+      F(404686, 100)
+    );
+    expect(convertBetweenUnits(F(100), U('m2'), U('a'))).toMatchObject(F(1));
+    expect(convertBetweenUnits(F(1), U('m2'), U('are'))).toMatchObject(
+      F(1, 100)
+    );
+    expect(
+      convertBetweenUnits(F(2589988.110336), U('m2'), U('sqmi'))
+    ).toMatchObject(F(1));
   });
 
   it('converts between pressure units', () => {
