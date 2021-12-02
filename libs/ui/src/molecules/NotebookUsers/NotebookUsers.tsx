@@ -19,6 +19,22 @@ interface NotebookUser {
   permission: PermissionType | null;
 }
 
+const triggerWrapperStyles = css({
+  width: '24px',
+  height: '24px',
+  cursor: 'default',
+  marginLeft: '-6px',
+});
+
+const tooltipUserNameStyles = css(p13SemiBold, {
+  ...setCssVar('currentTextColor', white.rgb),
+  paddingBottom: '3px',
+});
+
+const tooltipUserPermissionstyles = css(p13Regular, {
+  ...setCssVar('currentTextColor', grey300.rgb),
+});
+
 const defineUserRole = (permission: PermissionType | null) => {
   switch (permission) {
     case 'ADMIN':
@@ -44,14 +60,7 @@ export const NotebookUsers = ({
           key={item.user.id}
           closeDelay={100}
           trigger={
-            <div
-              css={{
-                width: '24px',
-                height: '24px',
-                cursor: 'default',
-                marginLeft: '-6px',
-              }}
-            >
+            <div css={triggerWrapperStyles}>
               <Avatar
                 name={item.user.name}
                 greyedOut={item.permission !== 'ADMIN'}
@@ -60,19 +69,8 @@ export const NotebookUsers = ({
           }
         >
           <div css={{ textAlign: 'center' }}>
-            <p
-              css={css(p13SemiBold, {
-                ...setCssVar('currentTextColor', white.rgb),
-                paddingBottom: '3px',
-              })}
-            >
-              {item.user.name}
-            </p>
-            <p
-              css={css(p13Regular, {
-                ...setCssVar('currentTextColor', grey300.rgb),
-              })}
-            >
+            <p css={tooltipUserNameStyles}>{item.user.name}</p>
+            <p css={tooltipUserPermissionstyles}>
               {defineUserRole(item.permission)}
             </p>
           </div>
