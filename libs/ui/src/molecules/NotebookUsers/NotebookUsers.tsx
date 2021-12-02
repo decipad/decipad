@@ -24,6 +24,8 @@ const triggerWrapperStyles = css({
   height: '24px',
   cursor: 'default',
   marginLeft: '-6px',
+  boxShadow: '0 0 0 2px #fff',
+  borderRadius: '9999px',
 });
 
 const tooltipUserNameStyles = css(p13SemiBold, {
