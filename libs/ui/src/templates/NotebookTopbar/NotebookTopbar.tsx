@@ -17,7 +17,7 @@ const topbarWrapperStyles = css({
 const topbarLeftSideStyles = css({
   height: '32px',
   display: 'grid',
-  gridTemplateColumns: '32px auto',
+  gridTemplateColumns: 'repeat(2, minmax(32px, auto))',
   gap: '1rem',
 });
 
