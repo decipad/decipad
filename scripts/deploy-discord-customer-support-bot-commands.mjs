@@ -2,32 +2,39 @@
 
 import fetch from 'isomorphic-fetch';
 
+process.on('unhandledRejection', (err) => {
+  console.error(err);
+  process.exit(1);
+});
+
 (async () => {
   const url = `https://discord.com/api/v8/applications/${process.env.DISCORD_APP_ID}/commands`;
 
-  // This is an example CHAT_INPUT or Slash Command, with a type of 1
-  const json = {
-    name: 'allowlist-get',
-    type: 1,
-    description: 'get an entry from the allow list',
-    options: [
-      {
-        name: 'email',
-        description: "The email address you're searching for",
-        type: 3,
-        required: true,
-      },
-    ],
-  };
+  const commands = [
+    {
+      name: 'allowlist-get',
+      application_id: process.env.DISCORD_APP_ID,
+      type: 1, // This is an example CHAT_INPUT or Slash Command, with a type of 1
+      description: 'find an entry in the allow list',
+      options: [
+        {
+          name: 'email',
+          description: "The email address you're searching for",
+          type: 1,
+        },
+      ],
+    },
+  ];
 
   // For authorization, you can use either your bot token
   const headers = {
+    'Content-Type': 'application/json',
     Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}`,
   };
 
   const response = await fetch(url, {
     method: 'PUT',
-    body: JSON.stringify(json),
+    body: JSON.stringify(commands),
     headers,
   });
 
