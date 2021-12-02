@@ -9,6 +9,7 @@ export function autoconvertResult(value: Value, type: Type): Value {
   if (type.unit) {
     const n = getInstanceof(value.getData(), Fraction);
     const [reconvertedValue] = fromExpandedBaseQuantity(n, type.unit);
+    console.log('reautoconverted back to', reconvertedValue.toString());
     return fromJS(reconvertedValue);
   }
   return value;
@@ -18,6 +19,7 @@ function autoconvertArgument(value: Value, type: Type): Value {
   if (type.unit) {
     const n = getInstanceof(value.getData(), Fraction);
     const [convertedValue] = toExpandedBaseQuantity(n, type.unit);
+    console.log('autoconverted to', convertedValue.toString());
     return fromJS(convertedValue);
   }
   return value;

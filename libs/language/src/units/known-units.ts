@@ -136,6 +136,7 @@ export function toCanonicalUnitArgs(units: AST.Unit[]): AST.Unit[] {
       if (knownUnit && knownUnit.name !== u.unit) {
         u.unit = knownUnit.name;
       }
+      u.multiplier = 1;
     });
   });
 }

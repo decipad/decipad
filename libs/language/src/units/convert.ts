@@ -6,7 +6,6 @@ import { stringifyUnits } from '../type';
 import { expandUnits } from './expand';
 import { simplifyUnits, stringifyUnitArgs } from '../type/units';
 import { expandUnitArgs } from '.';
-import { canonicalUnitAndValueConversion } from './canonize';
 
 function areSingleUnitsConvertible(a: Unit, b: Unit): boolean {
   if (!a.known && !b.known) {
@@ -95,13 +94,13 @@ function convertBetweenSimpleUnits(
   return n.mul(c1).div(c2);
 }
 
-function convertBetweenCanonicalUnits(
+export function convertBetweenUnitArgs(
   n: Fraction,
   from: Unit[],
   to: Unit[]
 ): Fraction {
   console.log(
-    '(1) converting %s between %s and %s',
+    'convertBetweenUnits: converting %s between %s and %s',
     n.toString(),
     stringifyUnitArgs(from),
     stringifyUnitArgs(to)
@@ -136,34 +135,17 @@ function convertBetweenCanonicalUnits(
     }
   }, n);
 
-  console.log('result:', result);
+  // console.log('result:', result);
 
   return result;
 }
 
 export function convertBetweenUnits(
-  _n: Fraction,
+  n: Fraction,
   from: Units,
   to: Units
 ): Fraction {
-  const [sourceUnits, convertToExpandedSource] = expandUnitArgs(from.args);
-  const [targetUnits, convertToExpandedTarget] = expandUnitArgs(to.args);
-
-  const [canonicalSourceUnits, convertToCanonicalSource] =
-    canonicalUnitAndValueConversion(sourceUnits);
-  const [canonicalTargetUnits, convertToCanonicalTarget] =
-    canonicalUnitAndValueConversion(targetUnits);
-
-  let n = _n;
-  n = convertBetweenCanonicalUnits(
-    convertToCanonicalSource(convertToExpandedSource(n)),
-    canonicalSourceUnits ?? [],
-    canonicalTargetUnits ?? []
-  );
-
-  return n.div(
-    convertToCanonicalTarget(convertToExpandedTarget(new Fraction(1)))
-  );
+  return convertBetweenUnitArgs(n, from.args, to.args);
 }
 
 export function toExpandedBaseQuantity(
@@ -171,12 +153,12 @@ export function toExpandedBaseQuantity(
   sourceUnits: Units
 ): [Fraction, Units] {
   const [targetUnits] = expandUnits(sourceUnits);
-  console.log(
-    'expanded units from %s is %s',
-    stringifyUnits(sourceUnits),
-    stringifyUnits(targetUnits)
-  );
   const canonicalTarget = toCanonicalUnits(targetUnits);
+  console.log(
+    'will expand units from %s to %s',
+    stringifyUnits(sourceUnits),
+    stringifyUnits(canonicalTarget)
+  );
   return [
     convertBetweenUnits(n, simplifyUnits(sourceUnits), canonicalTarget),
     canonicalTarget,
@@ -189,15 +171,15 @@ export function fromExpandedBaseQuantity(
 ): [Fraction, Units] {
   const [sourceUnits] = expandUnits(targetUnits);
   console.log(
-    'expanded units from %s is %s',
+    'expanded units from %s to %s',
     stringifyUnits(sourceUnits),
     stringifyUnits(targetUnits)
   );
   return [
     convertBetweenUnits(
       n,
-      sourceUnits,
-      simplifyUnits(toCanonicalUnits(targetUnits))
+      simplifyUnits(toCanonicalUnits(sourceUnits)),
+      targetUnits
     ),
     targetUnits,
   ];

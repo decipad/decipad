@@ -36,9 +36,17 @@ describe('canonize', () => {
 
   it('takes into account exponent', () => {
     const [units, convert] = canonicalUnitAndValueConversion([
-      u('foot', { exp: -2 }),
+      u('foot', { exp: -1 }),
     ]);
-    expect(units).toMatchObject([u('meters', { exp: -2 })]);
+    expect(units).toMatchObject([u('meters', { exp: -1 })]);
     expect(convert(F(1))).toMatchObject(F(1000, 3281));
+  });
+
+  it('takes into account exponent (2)', () => {
+    const [units, convert] = canonicalUnitAndValueConversion([
+      u('minute', { exp: -1 }),
+    ]);
+    expect(units).toMatchObject([u('seconds', { exp: -1 })]);
+    expect(convert(F(1))).toMatchObject(F(60));
   });
 });

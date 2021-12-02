@@ -211,7 +211,7 @@ describe('convert', () => {
         U('feet', { exp: -1 }),
         U('meters', { exp: -1 })
       )
-    ).toMatchObject(F(3281, 10));
+    ).toMatchObject(F(100000, 3281));
   });
 
   it('can convert between complex units', () => {
@@ -227,21 +227,21 @@ describe('convert', () => {
   it('can convert mixed known and unknown units (1)', () => {
     expect(
       convertBetweenUnits(
-        F(1),
+        F(120),
         U([u('bananas', { known: false }), u('second', { exp: -1 })]),
         U([u('bananas', { known: false }), u('minute', { exp: -1 })])
       )
-    ).toMatchObject(F(60));
+    ).toMatchObject(F(2));
   });
 
   it('can convert mixed known and unknown units (2)', () => {
     expect(
       convertBetweenUnits(
-        F(1),
+        F(2),
         U([u('bananas', { known: false }), u('minute', { exp: -1 })]),
         U([u('bananas', { known: false }), u('second', { exp: -1 })])
       )
-    ).toMatchObject(F(1, 60));
+    ).toMatchObject(F(120));
   });
 
   it('can convert between units with multipliers', () => {

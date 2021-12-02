@@ -8,6 +8,7 @@ import { expansions } from './expansions';
 import { baseUnitForBaseQuantity } from './base-units';
 import { identity } from '../utils';
 import { toCanonicalUnitArgs } from '.';
+import { stringifyUnitArgs } from '../type/units';
 
 type Converter = (n: Fraction) => Fraction;
 type ExpandUnitResult = [AST.Unit[], Converter];
@@ -48,6 +49,7 @@ export function expandUnitArgs(
   let units = _units;
   let converter: Converter = identity;
   let beforeCount = units.length;
+  console.log('expandUnitArgs', stringifyUnitArgs(units));
   // eslint-disable-next-line no-constant-condition
   while (true) {
     const [expandedUnits, newConverter] = units
