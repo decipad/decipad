@@ -297,6 +297,26 @@ describe('Multidimensional operations', () => {
       `)
     ).toMatchInlineSnapshot(`Result([ 1100, 2200, 3300 ])`);
   });
+
+  it('(regression)', async () => {
+    expect(
+      await runCode(
+        `
+        UwU = {
+          U = [1, 2]
+        }
+
+        OwO = {
+          U = [1, 100, 10000]
+        }
+
+        AwA = {
+          X = ([1, 2, 3] * OwO.U * UwU.U) over UwU
+        }
+        `
+      )
+    ).toMatchInlineSnapshot();
+  });
 });
 
 describe('Tables', () => {
