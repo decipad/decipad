@@ -1,13 +1,12 @@
 import Fraction from 'fraction.js';
-import produce from 'immer';
 import { getDefined } from '@decipad/utils';
 import { getUnitByName, toCanonicalUnits } from './known-units';
 import { Unit, Units } from '../parser/ast-types';
 import { stringifyUnits } from '../type';
 import { expandUnits } from './expand';
-import { baseUnitForBaseQuantity } from './base-units';
 import { simplifyUnits, stringifyUnitArgs } from '../type/units';
 import { expandUnitArgs } from '.';
+import { canonicalUnitAndValueConversion } from './canonize';
 
 function areSingleUnitsConvertible(a: Unit, b: Unit): boolean {
   if (!a.known && !b.known) {
@@ -96,32 +95,20 @@ function convertBetweenSimpleUnits(
   return n.mul(c1).div(c2);
 }
 
-export function convertBetweenUnits(
+function convertBetweenCanonicalUnits(
   n: Fraction,
-  from: Units,
-  to: Units
+  from: Unit[],
+  to: Unit[]
 ): Fraction {
   console.log(
     '(1) converting %s between %s and %s',
     n.toString(),
-    stringifyUnits(from),
-    stringifyUnits(to)
+    stringifyUnitArgs(from),
+    stringifyUnitArgs(to)
   );
 
-  const [sourceUnits, convertToExpandedSource] = expandUnitArgs(from.args);
-  const [targetUnits, convertToExpandedTarget] = expandUnitArgs(
-    Array.from(to.args)
-  );
-
-  console.log(
-    '(1) converting %s between %s and %s',
-    n.toString(),
-    stringifyUnitArgs(sourceUnits),
-    stringifyUnitArgs(targetUnits)
-  );
-
-  const unmatchedUnits = new Set<Unit>(targetUnits ?? []);
-  const result = (sourceUnits ?? []).reduce<Fraction>((result, sourceUnit) => {
+  const unmatchedUnits = new Set<Unit>(to);
+  const result = from.reduce<Fraction>((result, sourceUnit) => {
     let matchedUnit: Unit | undefined;
     for (const targetUnit of unmatchedUnits ?? []) {
       if (areSingleUnitsConvertible(sourceUnit, targetUnit)) {
@@ -135,9 +122,9 @@ export function convertBetweenUnits(
     } else {
       throw new TypeError(
         `Don't know how to convert between ${stringifyUnitArgs(
-          sourceUnits
+          from
         )} and ${stringifyUnitArgs(
-          targetUnits
+          to
         )}.\nMore specifically, unit ${stringifyUnitArgs([
           sourceUnit,
         ])} has no match to convert to. Candidates were: [${Array.from(
@@ -147,34 +134,43 @@ export function convertBetweenUnits(
           .join(', ')}]`
       );
     }
-  }, convertToExpandedSource(n).div(convertToExpandedTarget(new Fraction(1))));
+  }, n);
 
   console.log('result:', result);
 
   return result;
 }
 
-function toBaseUnitsWithNoMultiplier(units: Units): Units {
-  return produce(units, (units) => {
-    units.args = units.args.map((unit) => {
-      return produce(unit, (u) => {
-        const knownUnit = getUnitByName(u.unit);
-        if (knownUnit) {
-          const baseUnit = baseUnitForBaseQuantity(knownUnit.baseQuantity);
-          u.unit = baseUnit;
-          u.multiplier = 1;
-        }
-        return u;
-      });
-    });
-  });
+export function convertBetweenUnits(
+  _n: Fraction,
+  from: Units,
+  to: Units
+): Fraction {
+  const [sourceUnits, convertToExpandedSource] = expandUnitArgs(from.args);
+  const [targetUnits, convertToExpandedTarget] = expandUnitArgs(to.args);
+
+  const [canonicalSourceUnits, convertToCanonicalSource] =
+    canonicalUnitAndValueConversion(sourceUnits);
+  const [canonicalTargetUnits, convertToCanonicalTarget] =
+    canonicalUnitAndValueConversion(targetUnits);
+
+  let n = _n;
+  n = convertBetweenCanonicalUnits(
+    convertToCanonicalSource(convertToExpandedSource(n)),
+    canonicalSourceUnits ?? [],
+    canonicalTargetUnits ?? []
+  );
+
+  return n.div(
+    convertToCanonicalTarget(convertToExpandedTarget(new Fraction(1)))
+  );
 }
 
 export function toExpandedBaseQuantity(
   n: Fraction,
   sourceUnits: Units
 ): [Fraction, Units] {
-  const [targetUnits] = expandUnits(toBaseUnitsWithNoMultiplier(sourceUnits));
+  const [targetUnits] = expandUnits(sourceUnits);
   console.log(
     'expanded units from %s is %s',
     stringifyUnits(sourceUnits),
@@ -191,7 +187,7 @@ export function fromExpandedBaseQuantity(
   n: Fraction,
   targetUnits: Units
 ): [Fraction, Units] {
-  const [sourceUnits] = expandUnits(toBaseUnitsWithNoMultiplier(targetUnits));
+  const [sourceUnits] = expandUnits(targetUnits);
   console.log(
     'expanded units from %s is %s',
     stringifyUnits(sourceUnits),

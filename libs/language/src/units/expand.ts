@@ -7,7 +7,6 @@ import { normalizeUnits } from '../type';
 import { expansions } from './expansions';
 import { baseUnitForBaseQuantity } from './base-units';
 import { identity } from '../utils';
-import { simplifyUnitsArgs } from '../type/units';
 import { toCanonicalUnitArgs } from '.';
 
 type Converter = (n: Fraction) => Fraction;
