@@ -48,7 +48,7 @@ type ButtonProps = {
 
   readonly disabled?: boolean; // TODO styles
 
-  readonly children: TextChildren;
+  readonly children: JSX.Element | TextChildren;
   readonly onClick?: () => void;
 };
 
