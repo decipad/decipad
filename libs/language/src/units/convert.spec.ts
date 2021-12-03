@@ -45,12 +45,10 @@ describe('convert', () => {
     );
   });
 
-  it.only('converts between length units', () => {
+  it('converts between length units', () => {
     expect(convertBetweenUnits(F(2), U('meters'), U('inches'))).toMatchObject(
       F(393701, 5000)
     );
-  });
-  it('converts between length units (2)', () => {
     expect(
       convertBetweenUnits(F(78.7402), U('inches'), U('metres'))
     ).toMatchObject(F(2));
@@ -216,7 +214,37 @@ describe('convert', () => {
     ).toMatchObject(F(3281, 10));
   });
 
-  it('can convert between complex units', () => {
+  it('can convert between known units with negative exponent (2)', () => {
+    expect(
+      convertBetweenUnits(
+        F(120),
+        U('minute', { exp: -1 }),
+        U('second', { exp: -1 })
+      )
+    ).toMatchObject(F(2));
+  });
+
+  it('can convert between known units with negative exponent (3)', () => {
+    expect(
+      convertBetweenUnits(
+        F(2),
+        U('second', { exp: -1 }),
+        U('minute', { exp: -1 })
+      )
+    ).toMatchObject(F(120));
+  });
+
+  it('can convert between known units with negative exponent (4)', () => {
+    expect(
+      convertBetweenUnits(
+        F(2),
+        U('minute', { exp: -1 }),
+        U('minute', { exp: -1 })
+      )
+    ).toMatchObject(F(2));
+  });
+
+  it.only('can convert between complex units', () => {
     expect(
       convertBetweenUnits(
         F(100),

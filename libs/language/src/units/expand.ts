@@ -41,6 +41,10 @@ function expandUnit(unit: AST.Unit): ExpandUnitResult {
           );
         return [newUnits, converter];
       }
+      const unitWithBetterName = produce(unit, (u) => {
+        u.unit = knownUnit.name;
+      });
+      return [[unitWithBetterName], identity];
     }
   }
   return [[unit], identity];

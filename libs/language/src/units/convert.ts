@@ -1,147 +1,65 @@
 import Fraction from 'fraction.js';
 import { getDefined } from '@decipad/utils';
+import produce from 'immer';
 import { getUnitByName } from './known-units';
 import { Unit, Units } from '../parser/ast-types';
-import { expandToCanonicalUnits, expandFromCanonicalUnits } from './expand';
-import { stringifyUnitArgs } from '../type/units';
-import { expandUnitArgs } from '.';
+import {
+  expandToCanonicalUnits,
+  expandFromCanonicalUnits,
+  expandUnitArgs,
+} from './expand';
+import {
+  simplifyUnitsArgs,
+  stringifyUnitArgs,
+  stringifyUnits,
+} from '../type/units';
 
-function areSingleUnitsConvertible(a: Unit, b: Unit): boolean {
-  if (!a.known && !b.known) {
-    return (
-      a.multiplier === b.multiplier && a.exp === b.exp && a.unit === b.unit
-    );
-  }
-  const aUnit = getUnitByName(a.unit);
-  if (!aUnit) {
-    return false;
-  }
-  const bUnit = getUnitByName(b.unit);
-  if (!bUnit) {
-    return false;
-  }
+function areQuantityUnitsCompatible(a: Unit, b: Unit): boolean {
+  return a.unit === b.unit && a.exp === b.exp && a.multiplier === b.multiplier;
+}
 
-  return aUnit.baseQuantity === bUnit.baseQuantity && a.exp === b.exp;
+function baseQuantityUnits(units: Unit[]): Unit[] {
+  return simplifyUnitsArgs(
+    units.map((unit) => {
+      return produce(unit, (unit) => {
+        const knownUnit = getUnitByName(unit.unit);
+        return produce(unit, (unit) => {
+          unit.unit = knownUnit ? knownUnit.baseQuantity : unit.unit;
+        });
+      });
+    })
+  );
 }
 
 export function areUnitsConvertible(unitsA: Units, unitsB: Units): boolean {
   const [sourceUnits] = expandUnitArgs(unitsA.args);
-  const [pendingMatchUnits] = expandUnitArgs(Array.from(unitsB.args));
+  console.log(
+    `areUnitsConvertible: sourceUnits: ${stringifyUnitArgs(sourceUnits)}`
+  );
+  const [targetUnits] = expandUnitArgs(Array.from(unitsB.args));
+  console.log(
+    `areUnitsConvertible: targetUnits: ${stringifyUnitArgs(targetUnits)}`
+  );
 
-  if ((sourceUnits ?? []).length !== (pendingMatchUnits ?? []).length) {
+  const baseQuantitySourceUnits = baseQuantityUnits(sourceUnits ?? []);
+  const baseQuantityTargetUnits = baseQuantityUnits(targetUnits ?? []);
+
+  if (baseQuantitySourceUnits.length !== baseQuantityTargetUnits.length) {
     return false;
   }
 
-  for (const oneSourceUnit of sourceUnits ?? []) {
-    let convertibleTo: Unit | undefined;
-    for (const oneTargetUnit of pendingMatchUnits ?? []) {
-      if (areSingleUnitsConvertible(oneSourceUnit, oneTargetUnit)) {
-        convertibleTo = oneTargetUnit;
+  const pendingMatchUnits = new Set(baseQuantityTargetUnits);
+  for (const baseQuantitySourceUnit of baseQuantitySourceUnits) {
+    for (const pendingMatchUnit of pendingMatchUnits) {
+      if (
+        areQuantityUnitsCompatible(baseQuantitySourceUnit, pendingMatchUnit)
+      ) {
+        pendingMatchUnits.delete(pendingMatchUnit);
         break;
       }
     }
-    if (convertibleTo) {
-      getDefined(pendingMatchUnits).splice(
-        getDefined(pendingMatchUnits).indexOf(convertibleTo),
-        1
-      );
-    }
   }
-
-  // are every source unit matched to target unit?
-  return (pendingMatchUnits ?? []).length === 0;
-}
-
-function convertBetweenSimpleUnits(
-  n: Fraction,
-  from: Unit,
-  to: Unit
-): Fraction {
-  if (
-    from.unit === to.unit &&
-    from.multiplier === to.multiplier &&
-    from.exp === to.exp
-  ) {
-    return n;
-  }
-  if (!areSingleUnitsConvertible(from, to)) {
-    throw new TypeError(
-      `Don't know how to convert between ${from.unit} and ${to.unit}`
-    );
-  }
-
-  const fromUnit = getDefined(getUnitByName(from.unit));
-  const toUnit = getDefined(getUnitByName(to.unit));
-
-  const { exp } = to; // same as from.exp
-
-  if (fromUnit.doesNotScaleOnConversion || toUnit.doesNotScaleOnConversion) {
-    if (from.exp === 1) {
-      return toUnit.fromBaseQuantity(fromUnit.toBaseQuantity(n));
-    } else {
-      throw new TypeError(
-        `Don't know how to convert between ${from.unit}^${from.exp} and ${to.unit}^${to.exp}`
-      );
-    }
-  }
-
-  console.log(
-    `convertBetweenSimpleUnits ${n.toString()} ${stringifyUnitArgs([
-      from,
-    ])} and ${stringifyUnitArgs([to])}`
-  );
-
-  const c1 = fromUnit.toBaseQuantity(
-    new Fraction(1).mul(from.multiplier).pow(exp)
-  );
-
-  const c2 = toUnit.fromBaseQuantity(
-    new Fraction(1).mul(to.multiplier).pow(exp)
-  );
-  return n.mul(c1).div(c2);
-}
-
-function convertBetweenUnitArgs(
-  n: Fraction,
-  from: Unit[],
-  to: Unit[]
-): Fraction {
-  const unmatchedUnits = new Set<Unit>(to);
-  return from.reduce<Fraction>((result, sourceUnit) => {
-    let matchedUnit: Unit | undefined;
-    for (const targetUnit of unmatchedUnits ?? []) {
-      if (areSingleUnitsConvertible(sourceUnit, targetUnit)) {
-        matchedUnit = targetUnit;
-        break;
-      }
-    }
-    if (matchedUnit) {
-      unmatchedUnits.delete(matchedUnit);
-      return convertBetweenSimpleUnits(result, sourceUnit, matchedUnit);
-    } else {
-      throw new TypeError(
-        `Don't know how to convert between ${stringifyUnitArgs(
-          from
-        )} and ${stringifyUnitArgs(
-          to
-        )}.\nMore specifically, unit ${stringifyUnitArgs([
-          sourceUnit,
-        ])} has no match to convert to. Candidates were: [${Array.from(
-          unmatchedUnits
-        )
-          .map((u) => stringifyUnitArgs([u]))
-          .join(', ')}]`
-      );
-    }
-  }, n);
-}
-
-export function convertBetweenUnits(
-  n: Fraction,
-  from: Units,
-  to: Units
-): Fraction {
-  return convertBetweenUnitArgs(n, from.args, to.args);
+  return pendingMatchUnits.size === 0;
 }
 
 export function toExpandedBaseQuantity(
@@ -159,4 +77,29 @@ export function fromExpandedBaseQuantity(
 ): [Fraction, Units] {
   const [, convertFromCanonicalUnits] = expandFromCanonicalUnits(targetUnits);
   return [convertFromCanonicalUnits(n), targetUnits];
+}
+
+export function convertBetweenUnits(
+  n: Fraction,
+  from: Units,
+  to: Units
+): Fraction {
+  if (!areUnitsConvertible(from, to)) {
+    throw new TypeError(
+      `Don't know how to convert between ${stringifyUnits(
+        from
+      )} and ${stringifyUnits(to)}`
+    );
+  }
+  const [expandedN, expandedUnits] = toExpandedBaseQuantity(n, from);
+  console.log(
+    `converted to expanded units: ${expandedN.toString()} ${stringifyUnits(
+      expandedUnits
+    )}`
+  );
+  const [revertedN, outputUnits] = fromExpandedBaseQuantity(expandedN, to);
+  console.log(
+    `reverted to: ${revertedN.toString()} ${stringifyUnits(outputUnits)}`
+  );
+  return revertedN;
 }
