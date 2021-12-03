@@ -7,7 +7,6 @@ import { normalizeUnits } from '../type';
 import { expansions } from './expansions';
 import { baseUnitForBaseQuantity } from './base-units';
 import { identity } from '../utils';
-import { stringifyUnitArgs } from '../type/units';
 
 type Converter = (n: Fraction) => Fraction;
 type ExpandUnitResult = [AST.Unit[], Converter];
@@ -16,7 +15,6 @@ type ExpandUnitResult = [AST.Unit[], Converter];
 
 function expandUnit(unit: AST.Unit): ExpandUnitResult {
   if (unit.unit) {
-    console.log('expandUnit', unit);
     const knownUnit = getUnitByName(unit.unit);
     if (knownUnit) {
       const expandTo = expansions[knownUnit.baseQuantity];
@@ -37,8 +35,6 @@ function expandUnit(unit: AST.Unit): ExpandUnitResult {
           };
         });
 
-        console.log('new units', newUnits);
-
         const converter: Converter = (n) =>
           expandTo.convertToExpanded(
             unitConverter.toBaseQuantity(n.mul(unit.multiplier ** unit.exp))
@@ -47,7 +43,6 @@ function expandUnit(unit: AST.Unit): ExpandUnitResult {
       }
     }
   }
-  console.log('new units:', unit);
   return [[unit], identity];
 }
 
@@ -57,7 +52,6 @@ export function expandUnitArgs(
   let units = _units;
   let converter: Converter = identity;
   let beforeCount = units.length;
-  console.log('expandUnitArgs', stringifyUnitArgs(units));
   // eslint-disable-next-line no-constant-condition
   while (true) {
     const [expandedUnits, newConverter] = units
@@ -81,7 +75,6 @@ export function expandUnitArgs(
 
 export function expandUnits(units: AST.Units): [AST.Units, Converter] {
   const [unitArgs, converter] = expandUnitArgs(units.args);
-  console.log('expandUnits: expanded to', unitArgs);
   return [
     produce(units, (u) => {
       u.args = unitArgs ?? [];
@@ -93,9 +86,7 @@ export function expandUnits(units: AST.Units): [AST.Units, Converter] {
 /* expandToCanonicalUnits */
 
 function expandToNoMultiplierUnits(units: AST.Units): [AST.Units, Converter] {
-  console.log('expandToNoMultiplierUnits', units);
   const [expandedUnits, converter] = expandUnits(units);
-  console.log('expandToNoMultiplierUnits', expandedUnits);
   const [canonicalExpandedUnits, newConverter] = expandedUnits.args.reduce(
     ([expandedUnits, convert], maybeCanonicalUnit) => {
       if (maybeCanonicalUnit.multiplier !== 1 || maybeCanonicalUnit.exp !== 1) {
@@ -108,7 +99,6 @@ function expandToNoMultiplierUnits(units: AST.Units): [AST.Units, Converter] {
         const canonicalUnit = produce(maybeCanonicalUnit, (unit) => {
           unit.multiplier = 1;
         });
-        console.log('new converter for', maybeCanonicalUnit);
         const newConverter = (n: Fraction): Fraction =>
           convert(n).mul(
             maybeCanonicalUnit.multiplier ** maybeCanonicalUnit.exp
@@ -119,7 +109,6 @@ function expandToNoMultiplierUnits(units: AST.Units): [AST.Units, Converter] {
     },
     [[], converter] as ExpandUnitResult
   );
-  console.log('expandToNoMultiplierUnits (2)', canonicalExpandedUnits);
   return [
     produce(units, (units) => {
       units.args = canonicalExpandedUnits;
@@ -135,10 +124,6 @@ function toBaseUnitsOf(units: AST.Units): [AST.Units, Converter] {
       if (knownUnit) {
         const baseUnitName = baseUnitForBaseQuantity(knownUnit.baseQuantity);
         if (knownUnit.name !== baseUnitName) {
-          console.log(
-            'going to convert using',
-            knownUnit.toBaseQuantity.toString()
-          );
           const newConvert = (n: Fraction): Fraction =>
             convert(n).mul(
               knownUnit
@@ -149,7 +134,6 @@ function toBaseUnitsOf(units: AST.Units): [AST.Units, Converter] {
           const newUnit = produce(maybeBaseUnit, (unit) => {
             unit.unit = baseUnitName;
           });
-          console.log('toBaseUnitsOf: new unit is', newUnit);
           return [[...expandedUnits, newUnit], newConvert];
         }
       }
