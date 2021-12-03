@@ -98,8 +98,8 @@ describe('convert', () => {
       convertBetweenUnits(F(2), U('atmosphere'), U('pascal'))
     ).toMatchObject(F(202650, 1));
     expect(
-      convertBetweenUnits(F(202650.0547661773), U('pascal'), U('atmosphere'))
-    ).toMatchObject(F(3504386867060551, 1752192960000000));
+      convertBetweenUnits(F(202650), U('pascal'), U('atmosphere'))
+    ).toMatchObject(F(2));
     expect(convertBetweenUnits(F(2), U('atmosphere'), U('bar'))).toMatchObject(
       F(4053, 2000)
     );
@@ -211,7 +211,7 @@ describe('convert', () => {
         U('feet', { exp: -1 }),
         U('meters', { exp: -1 })
       )
-    ).toMatchObject(F(100000, 3281));
+    ).toMatchObject(F(3281, 10));
   });
 
   it('can convert between complex units', () => {
@@ -221,7 +221,7 @@ describe('convert', () => {
         U([u('joules'), u('m', { exp: -1 })]),
         U([u('calories'), u('foot', { exp: -1 })])
       )
-    ).toMatchObject(F(3281, 41840));
+    ).toMatchObject(F(728489, 100000));
   });
 
   it('can convert mixed known and unknown units (1)', () => {

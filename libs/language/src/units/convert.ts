@@ -85,11 +85,19 @@ function convertBetweenSimpleUnits(
     }
   }
 
-  const c1 = fromUnit
-    .toBaseQuantity(new Fraction(1).mul(from.multiplier))
-    .pow(exp);
-  const c2 = toUnit.toBaseQuantity(new Fraction(1).mul(to.multiplier)).pow(exp);
+  console.log(
+    `convertBetweenSimpleUnits ${n.toString()} ${stringifyUnitArgs([
+      from,
+    ])} and ${stringifyUnitArgs([to])}`
+  );
 
+  const c1 = fromUnit.toBaseQuantity(
+    new Fraction(1).mul(from.multiplier).pow(exp)
+  );
+
+  const c2 = toUnit.fromBaseQuantity(
+    new Fraction(1).mul(to.multiplier).pow(exp)
+  );
   return n.mul(c1).div(c2);
 }
 
