@@ -2,7 +2,6 @@ import Fraction from 'fraction.js';
 import { getDefined } from '@decipad/utils';
 import { getUnitByName } from './known-units';
 import { Unit, Units } from '../parser/ast-types';
-import { stringifyUnits } from '../type';
 import { expandToCanonicalUnits, expandFromCanonicalUnits } from './expand';
 import { stringifyUnitArgs } from '../type/units';
 import { expandUnitArgs } from '.';
@@ -143,11 +142,6 @@ export function toExpandedBaseQuantity(
 ): [Fraction, Units] {
   const [canonicalTarget, convertToExpandedUnits] =
     expandToCanonicalUnits(sourceUnits);
-  console.log(
-    'will expand units from %s to %s',
-    stringifyUnits(sourceUnits),
-    stringifyUnits(canonicalTarget)
-  );
   return [convertToExpandedUnits(n), canonicalTarget];
 }
 
