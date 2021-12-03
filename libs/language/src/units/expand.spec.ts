@@ -147,6 +147,12 @@ describe('expand to canonical units', () => {
     expect(resultUnits).toMatchObject(U('meter', { exp: 2 }));
     expect(convert(F(2))).toMatchObject(F(20000000000, 10764961));
   });
+
+  it('expands non-scalar unit', () => {
+    const [resultUnits, convert] = expandToCanonicalUnits(U('celsius'));
+    expect(resultUnits).toMatchObject(U('kelvin'));
+    expect(convert(F(2))).toMatchObject(F(27515, 100));
+  });
 });
 
 describe('expand from canonical units', () => {
@@ -182,7 +188,7 @@ describe('expand from canonical units', () => {
     expect(convert(F(200000, 3281))).toMatchObject(F(2));
   });
 
-  it('expands to simple known and non-standard unit with exp and no multiplier', () => {
+  it('expands from simple known and non-standard unit with exp and no multiplier', () => {
     const [resultUnits, convert] = expandFromCanonicalUnits(
       U('feet', { exp: 2 })
     );
@@ -190,11 +196,17 @@ describe('expand from canonical units', () => {
     expect(convert(F(2000000, 10764961))).toMatchObject(F(2));
   });
 
-  it('expands to simple known and non-standard unit with exp and multiplier', () => {
+  it('expands from simple known and non-standard unit with exp and multiplier', () => {
     const [resultUnits, convert] = expandFromCanonicalUnits(
       U('feet', { exp: 2, multiplier: 100 })
     );
     expect(resultUnits).toMatchObject(U('feet', { exp: 2, multiplier: 100 }));
     expect(convert(F(20000000000, 10764961))).toMatchObject(F(2));
+  });
+
+  it('expands from non-scalar unit', () => {
+    const [resultUnits, convert] = expandFromCanonicalUnits(U('celsius'));
+    expect(resultUnits).toMatchObject(U('celsius'));
+    expect(convert(F(27515, 100))).toMatchObject(F(2));
   });
 });
