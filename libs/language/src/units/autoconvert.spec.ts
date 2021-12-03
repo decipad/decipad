@@ -43,9 +43,9 @@ describe('autoconvert arguments', () => {
   });
 
   it('autoconverts non-scalar units', () => {
-    expect(autoconvertResult(fromJS(2), number(U('fahrenheit')))).toMatchObject(
-      fromJS(F(256483, 1000))
-    );
+    expect(
+      autoconvertArguments([fromJS(2)], [number(U('celsius'))])
+    ).toMatchObject([fromJS(F(27515, 100))]);
   });
 });
 
@@ -68,7 +68,7 @@ describe('autoconvert result', () => {
     ).toMatchObject(fromJS(F(1, 50)));
   });
 
-  it('autoconverts from expandable (but standard) units (2)', () => {
+  it.only('autoconverts from expandable (but standard) units (2)', () => {
     // 1 newton/meter^2 + 2 bar
     expect(
       autoconvertResult(fromJS(200_000_000), number(U('bar')))
@@ -77,7 +77,7 @@ describe('autoconvert result', () => {
 
   it('autoconverts non-scalar units', () => {
     expect(
-      autoconvertResult(fromJS(F(256483, 1000)), number(U('fahrenheit')))
+      autoconvertResult(fromJS(F(27515, 100)), number(U('celsius')))
     ).toMatchObject(fromJS(F(2)));
   });
 });
