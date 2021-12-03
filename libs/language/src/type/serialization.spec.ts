@@ -134,11 +134,11 @@ it('can stringify a type', () => {
     }
   `);
   expect(serializeType(t.impossible(errorCause))).toMatchInlineSnapshot(`
-Object {
-  "errorCause": ErrSpec:expectedButGot(["A","B"]),
-  "kind": "type-error",
-}
-`);
+    Object {
+      "errorCause": ErrSpec:expectedButGot(["A","B"]),
+      "kind": "type-error",
+    }
+  `);
 });
 
 it('can parse a type', () => {
