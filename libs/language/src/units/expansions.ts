@@ -27,7 +27,7 @@ export const expansions: Partial<Expansions> = {
       { baseQuantity: 'force', exp: 1 },
       { baseQuantity: 'area', exp: -1 },
     ],
-    convertToExpanded: (atmospheres) => atmospheres.mul(101325),
+    convertToExpanded: (atmospheres) => atmospheres.mul(101325), // atmosphere to Pa
   },
   area: {
     expandedUnits: [{ baseQuantity: 'length', exp: 2 }],

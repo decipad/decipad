@@ -35,7 +35,6 @@ function expandUnit(unit: AST.Unit): ExpandUnitResult {
             known: true,
           };
         });
-
         const converter: Converter = (n) =>
           expandTo.convertToExpanded(
             unitConverter.toBaseQuantity(n.mul(unit.multiplier ** unit.exp))
@@ -90,7 +89,7 @@ function expandToNoMultiplierUnits(units: AST.Units): [AST.Units, Converter] {
   const [expandedUnits, converter] = expandUnits(units);
   const [canonicalExpandedUnits, newConverter] = expandedUnits.args.reduce(
     ([expandedUnits, convert], maybeCanonicalUnit) => {
-      if (maybeCanonicalUnit.multiplier !== 1 || maybeCanonicalUnit.exp !== 1) {
+      if (maybeCanonicalUnit.multiplier ** maybeCanonicalUnit.exp !== 1) {
         const knownUnit = getUnitByName(maybeCanonicalUnit.unit);
         if (knownUnit && knownUnit.doesNotScaleOnConversion) {
           throw new TypeError(
@@ -140,6 +139,7 @@ function toBaseUnitsOf(units: AST.Units): [AST.Units, Converter] {
               knownUnit.toBaseQuantity(convert(n));
             return [[...expandedUnits, newUnit], nonScalarConvert];
           }
+
           const newConvert: Converter = (n) =>
             convert(n).mul(
               knownUnit
@@ -178,36 +178,9 @@ export function expandToCanonicalUnits(
 /* expandFromCanonicalUnits */
 
 function expandFromUnit(unit: AST.Unit): ExpandUnitResult {
-  if (unit.unit) {
-    const knownUnit = getUnitByName(unit.unit);
-    if (knownUnit) {
-      const expandTo = expansions[knownUnit.baseQuantity];
-      if (expandTo) {
-        const unitConverter = getDefined(
-          getUnitByName(unit.unit),
-          `panic: could not find unit with name ${unit.unit}`
-        );
-        const newUnits = expandTo.expandedUnits.map((expandedUnit) => {
-          const targetUnitName = baseUnitForBaseQuantity(
-            expandedUnit.baseQuantity
-          );
-          return {
-            unit: targetUnitName,
-            exp: expandedUnit.exp * unit.exp,
-            multiplier: 1,
-            known: true,
-          };
-        });
-
-        const converter: Converter = (n) =>
-          expandTo.convertToExpanded(
-            unitConverter.fromBaseQuantity(n.mul(unit.multiplier ** unit.exp))
-          );
-        return [newUnits, converter];
-      }
-    }
-  }
-  return [[unit], identity];
+  const [expandedUnits, convert] = expandUnit(unit);
+  const invertedConvert: Converter = (n) => n.div(convert(new Fraction(1)));
+  return [expandedUnits, invertedConvert];
 }
 
 export function expandFromUnitArgs(
@@ -251,7 +224,7 @@ function expandFromNoMultiplierUnits(units: AST.Units): [AST.Units, Converter] {
   const [expandedUnits, converter] = expandFromUnits(units);
   const [canonicalExpandedUnits, newConverter] = expandedUnits.args.reduce(
     ([expandedUnits, convert], maybeCanonicalUnit) => {
-      if (maybeCanonicalUnit.multiplier !== 1 || maybeCanonicalUnit.exp !== 1) {
+      if (maybeCanonicalUnit.multiplier ** maybeCanonicalUnit.exp !== 1) {
         const knownUnit = getUnitByName(maybeCanonicalUnit.unit);
         if (knownUnit && knownUnit.doesNotScaleOnConversion) {
           throw new TypeError(
@@ -261,6 +234,13 @@ function expandFromNoMultiplierUnits(units: AST.Units): [AST.Units, Converter] {
         const canonicalUnit = produce(maybeCanonicalUnit, (unit) => {
           unit.multiplier = 1;
         });
+        console.log(
+          `expandFromNoMultiplierUnits: converting to ${stringifyUnitArgs([
+            maybeCanonicalUnit,
+          ])} dividing by ${
+            maybeCanonicalUnit.multiplier ** maybeCanonicalUnit.exp
+          }`
+        );
         const newConverter = (n: Fraction): Fraction =>
           convert(n).div(
             maybeCanonicalUnit.multiplier ** maybeCanonicalUnit.exp
@@ -290,17 +270,23 @@ function fromBaseUnitsOf(units: AST.Units): [AST.Units, Converter] {
             unit.unit = baseUnitName;
           });
           if (knownUnit.doesNotScaleOnConversion) {
-            if (maybeBaseUnit.exp !== 1 || maybeBaseUnit.exp !== 1) {
+            if (maybeBaseUnit.multiplier ** maybeBaseUnit.exp !== 1) {
               throw new TypeError(
                 `Don't know how to convert to base units of ${stringifyUnitArgs(
                   [maybeBaseUnit]
                 )}`
               );
             }
+            console.log(
+              `fromBaseUnitsOf: converting ${stringifyUnitArgs([
+                maybeBaseUnit,
+              ])} using converter ${knownUnit.fromBaseQuantity.toString()}`
+            );
             const nonScalarConvert: Converter = (n) =>
               knownUnit.fromBaseQuantity(convert(n));
             return [[...expandedUnits, newUnit], nonScalarConvert];
           }
+
           const newConvert: Converter = (n) =>
             convert(n).div(
               knownUnit

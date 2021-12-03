@@ -68,8 +68,7 @@ describe('autoconvert result', () => {
     ).toMatchObject(fromJS(F(1, 50)));
   });
 
-  it.only('autoconverts from expandable (but standard) units (2)', () => {
-    // 1 newton/meter^2 + 2 bar
+  it('autoconverts from expandable (but standard) units (2)', () => {
     expect(
       autoconvertResult(fromJS(200_000_000), number(U('bar')))
     ).toMatchObject(fromJS(F(2)));

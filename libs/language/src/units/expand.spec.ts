@@ -153,6 +153,14 @@ describe('expand to canonical units', () => {
     expect(resultUnits).toMatchObject(U('kelvin'));
     expect(convert(F(2))).toMatchObject(F(27515, 100));
   });
+
+  it('expands to expandable (but standard) units', () => {
+    const [resultUnits, convert] = expandToCanonicalUnits(U('atmosphere'));
+    expect(resultUnits).toMatchObject(
+      U([u('grams'), u('meters', { exp: -1 }), u('seconds', { exp: -2 })])
+    );
+    expect(convert(F(2))).toMatchObject(F(2 * 1000 * 101325));
+  });
 });
 
 describe('expand from canonical units', () => {
@@ -208,5 +216,11 @@ describe('expand from canonical units', () => {
     const [resultUnits, convert] = expandFromCanonicalUnits(U('celsius'));
     expect(resultUnits).toMatchObject(U('celsius'));
     expect(convert(F(27515, 100))).toMatchObject(F(2));
+  });
+
+  it('expands from expandable (but standard) units', () => {
+    const [resultUnits, convert] = expandFromCanonicalUnits(U('atmosphere'));
+    expect(resultUnits).toMatchObject(U('atmosphere'));
+    expect(convert(F(2 * 1000 * 101325))).toMatchObject(F(2));
   });
 });
