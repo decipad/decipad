@@ -1,10 +1,10 @@
 import Fraction from 'fraction.js';
 import { getDefined } from '@decipad/utils';
-import { getUnitByName, toCanonicalUnits } from './known-units';
+import { getUnitByName } from './known-units';
 import { Unit, Units } from '../parser/ast-types';
 import { stringifyUnits } from '../type';
-import { expandUnits } from './expand';
-import { simplifyUnits, stringifyUnitArgs } from '../type/units';
+import { expandToCanonicalUnits, expandFromCanonicalUnits } from './expand';
+import { stringifyUnitArgs } from '../type/units';
 import { expandUnitArgs } from '.';
 
 function areSingleUnitsConvertible(a: Unit, b: Unit): boolean {
@@ -94,7 +94,7 @@ function convertBetweenSimpleUnits(
   return n.mul(c1).div(c2);
 }
 
-export function convertBetweenUnitArgs(
+function convertBetweenUnitArgs(
   n: Fraction,
   from: Unit[],
   to: Unit[]
@@ -152,35 +152,25 @@ export function toExpandedBaseQuantity(
   n: Fraction,
   sourceUnits: Units
 ): [Fraction, Units] {
-  const [targetUnits] = expandUnits(sourceUnits);
-  const canonicalTarget = toCanonicalUnits(targetUnits);
+  const [canonicalTarget, convertToExpandedUnits] =
+    expandToCanonicalUnits(sourceUnits);
   console.log(
     'will expand units from %s to %s',
     stringifyUnits(sourceUnits),
     stringifyUnits(canonicalTarget)
   );
-  return [
-    convertBetweenUnits(n, simplifyUnits(sourceUnits), canonicalTarget),
-    canonicalTarget,
-  ];
+  return [convertToExpandedUnits(n), canonicalTarget];
 }
 
 export function fromExpandedBaseQuantity(
   n: Fraction,
   targetUnits: Units
 ): [Fraction, Units] {
-  const [sourceUnits] = expandUnits(targetUnits);
-  console.log(
-    'expanded units from %s to %s',
-    stringifyUnits(sourceUnits),
-    stringifyUnits(targetUnits)
-  );
-  return [
-    convertBetweenUnits(
-      n,
-      simplifyUnits(toCanonicalUnits(sourceUnits)),
-      targetUnits
-    ),
-    targetUnits,
-  ];
+  const [, convertFromCanonicalUnits] = expandFromCanonicalUnits(targetUnits);
+  // console.log(
+  //   'expanded units from %s to %s',
+  //   stringifyUnits(sourceUnits),
+  //   stringifyUnits(targetUnits)
+  // );
+  return [convertFromCanonicalUnits(n), targetUnits];
 }

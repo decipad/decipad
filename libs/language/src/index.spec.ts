@@ -1084,7 +1084,7 @@ describe('number units work together', () => {
     });
   });
 
-  it.only('handles negative exp unit multipliers when converting', async () => {
+  it('handles negative exp unit multipliers when converting', async () => {
     expect(
       await runCode(`
         2 liter/km * 3 km
