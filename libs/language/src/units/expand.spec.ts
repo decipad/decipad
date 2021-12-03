@@ -168,33 +168,33 @@ describe('expand from canonical units', () => {
     expect(convert(F(20000))).toMatchObject(F(2));
   });
 
-  it.only('expands from simple known and non-standard unit with no exp or multiplier', () => {
+  it('expands from simple known and non-standard unit with no exp or multiplier', () => {
     const [resultUnits, convert] = expandFromCanonicalUnits(U('feet'));
     expect(resultUnits).toMatchObject(U('feet'));
-    expect(convert(F(2000, 3281))).toMatchObject(F(2));
+    expect(convert(F(2))).toMatchObject(F(3281, 500));
   });
 
-  // it('expands to simple known and non-standard unit with multiplier and no exp', () => {
-  //   const [resultUnits, convert] = expandToCanonicalUnits(
-  //     U('feet', { multiplier: 100 })
-  //   );
-  //   expect(resultUnits).toMatchObject(U('meter'));
-  //   expect(convert(F(2))).toMatchObject(F(200000, 3281));
-  // });
+  it('expands from simple known and non-standard unit with multiplier and no exp', () => {
+    const [resultUnits, convert] = expandFromCanonicalUnits(
+      U('feet', { multiplier: 100 })
+    );
+    expect(resultUnits).toMatchObject(U('feet', { multiplier: 100 }));
+    expect(convert(F(200000, 3281))).toMatchObject(F(2));
+  });
 
-  // it('expands to simple known and non-standard unit with exp and no multiplier', () => {
-  //   const [resultUnits, convert] = expandToCanonicalUnits(
-  //     U('feet', { exp: 2 })
-  //   );
-  //   expect(resultUnits).toMatchObject(U('meter', { exp: 2 }));
-  //   expect(convert(F(2))).toMatchObject(F(2000000, 10764961));
-  // });
+  it('expands to simple known and non-standard unit with exp and no multiplier', () => {
+    const [resultUnits, convert] = expandFromCanonicalUnits(
+      U('feet', { exp: 2 })
+    );
+    expect(resultUnits).toMatchObject(U('feet', { exp: 2 }));
+    expect(convert(F(2000000, 10764961))).toMatchObject(F(2));
+  });
 
-  // it('expands to simple known and non-standard unit with exp and multiplier', () => {
-  //   const [resultUnits, convert] = expandToCanonicalUnits(
-  //     U('feet', { exp: 2, multiplier: 100 })
-  //   );
-  //   expect(resultUnits).toMatchObject(U('meter', { exp: 2 }));
-  //   expect(convert(F(2))).toMatchObject(F(20000000000, 10764961));
-  // });
+  it('expands to simple known and non-standard unit with exp and multiplier', () => {
+    const [resultUnits, convert] = expandFromCanonicalUnits(
+      U('feet', { exp: 2, multiplier: 100 })
+    );
+    expect(resultUnits).toMatchObject(U('feet', { exp: 2, multiplier: 100 }));
+    expect(convert(F(20000000000, 10764961))).toMatchObject(F(2));
+  });
 });

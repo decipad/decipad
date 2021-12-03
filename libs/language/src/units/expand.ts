@@ -21,7 +21,10 @@ function expandUnit(unit: AST.Unit): ExpandUnitResult {
     if (knownUnit) {
       const expandTo = expansions[knownUnit.baseQuantity];
       if (expandTo) {
-        const unitConverter = getDefined(getUnitByName(unit.unit));
+        const unitConverter = getDefined(
+          getUnitByName(unit.unit),
+          `panic: could not find unit with name ${unit.unit}`
+        );
         const newUnits = expandTo.expandedUnits.map((expandedUnit) => {
           const targetUnitName = baseUnitForBaseQuantity(
             expandedUnit.baseQuantity
@@ -174,106 +177,10 @@ export function expandToCanonicalUnits(
 
 /* expandFromCanonicalUnits */
 
-function fromExpandedUnitOf(unit: AST.Unit): ExpandUnitResult {
-  if (unit.unit) {
-    console.log('fromExpandedUnitOf', unit);
-    const knownUnit = getUnitByName(unit.unit);
-    if (knownUnit) {
-      const expandTo = expansions[knownUnit.baseQuantity];
-      if (expandTo) {
-        const unitConverter = getDefined(getUnitByName(unit.unit));
-        const newUnits = expandTo.expandedUnits.map((expandedUnit) => {
-          const targetUnitName = baseUnitForBaseQuantity(
-            expandedUnit.baseQuantity
-          );
-          return {
-            unit: targetUnitName,
-            exp: expandedUnit.exp * unit.exp,
-            multiplier: unit.multiplier,
-            known: true,
-          };
-        });
-
-        console.log('new units', newUnits);
-
-        const converter: Converter = (n) =>
-          expandTo.convertToExpanded(unitConverter.fromBaseQuantity(n));
-        return [newUnits, converter];
-      }
-    }
-  }
-  console.log('new units:', unit);
-  return [[unit], identity];
-}
-
-function fromExpandedUnitsOfArgs(_units: AST.Unit[]): ExpandUnitResult {
-  let units = _units;
-  let converter: Converter = identity;
-  let beforeCount = units.length;
-  console.log('fromExpandedUnitsOfArgs', stringifyUnitArgs(units));
-  // eslint-disable-next-line no-constant-condition
-  while (true) {
-    const [expandedUnits, newConverter] = units
-      .map(fromExpandedUnitOf)
-      .reduce(
-        ([allExpandedUnits, allConverters], [expandedUnits, converter]) => [
-          [...(allExpandedUnits ?? []), ...expandedUnits],
-          (n) => allConverters(converter(n)),
-        ],
-        [[], converter]
-      );
-    units = normalizeUnits(expandedUnits) ?? [];
-    converter = newConverter;
-    if (units.length === beforeCount) {
-      break;
-    }
-    beforeCount = units.length;
-  }
-  return [units, converter];
-}
-
-function fromExpandedUnitsOf(units: AST.Units): [AST.Units, Converter] {
-  const [expandedUnits, convert] = fromExpandedUnitsOfArgs(units.args);
-  return [
-    produce(units, (units) => {
-      units.args = expandedUnits;
-    }),
-    convert,
-  ];
-}
-
-function expandFromNoMultiplierUnitsOf(
+export function expandFromCanonicalUnits(
   units: AST.Units
 ): [AST.Units, Converter] {
-  const [noMultiplierUnits, convert] = units.args.reduce(
-    ([units, convert], unit) => {
-      const newConvert: Converter = (n) =>
-        convert(n).div(unit.multiplier ** unit.exp);
-      return [[...units, unit], newConvert];
-    },
-    [[], identity] as ExpandUnitResult
-  );
-  return [
-    produce(units, (units) => {
-      units.args = noMultiplierUnits;
-    }),
-    convert,
-  ];
-}
-
-function fromBaseUnitsOf(units: AST.Units): [AST.Units, Converter] {
-  return expandFromNoMultiplierUnitsOf(units);
-}
-
-export function expandFromCanonicalUnits(
-  targetUnits: AST.Units
-): [AST.Units, Converter] {
-  const [targetExpandedUnits, convertFromExpandedUnits] =
-    fromExpandedUnitsOf(targetUnits);
-  const [canonicalExpandedUnits, convertFromBaseUnits] =
-    fromBaseUnitsOf(targetExpandedUnits);
-
-  const newConvert: Converter = (n) =>
-    convertFromBaseUnits(convertFromExpandedUnits(n));
-  return [canonicalExpandedUnits, newConvert];
+  const [, convert] = expandToCanonicalUnits(units);
+  const invertConvert: Converter = (n) => n.div(convert(new Fraction(1)));
+  return [units, invertConvert];
 }

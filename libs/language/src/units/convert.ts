@@ -99,15 +99,8 @@ function convertBetweenUnitArgs(
   from: Unit[],
   to: Unit[]
 ): Fraction {
-  console.log(
-    'convertBetweenUnits: converting %s between %s and %s',
-    n.toString(),
-    stringifyUnitArgs(from),
-    stringifyUnitArgs(to)
-  );
-
   const unmatchedUnits = new Set<Unit>(to);
-  const result = from.reduce<Fraction>((result, sourceUnit) => {
+  return from.reduce<Fraction>((result, sourceUnit) => {
     let matchedUnit: Unit | undefined;
     for (const targetUnit of unmatchedUnits ?? []) {
       if (areSingleUnitsConvertible(sourceUnit, targetUnit)) {
@@ -134,10 +127,6 @@ function convertBetweenUnitArgs(
       );
     }
   }, n);
-
-  // console.log('result:', result);
-
-  return result;
 }
 
 export function convertBetweenUnits(
@@ -167,10 +156,5 @@ export function fromExpandedBaseQuantity(
   targetUnits: Units
 ): [Fraction, Units] {
   const [, convertFromCanonicalUnits] = expandFromCanonicalUnits(targetUnits);
-  // console.log(
-  //   'expanded units from %s to %s',
-  //   stringifyUnits(sourceUnits),
-  //   stringifyUnits(targetUnits)
-  // );
   return [convertFromCanonicalUnits(n), targetUnits];
 }
