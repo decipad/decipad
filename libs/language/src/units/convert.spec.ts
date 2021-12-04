@@ -17,9 +17,9 @@ describe('convert', () => {
   it('should pluralize', () => {
     // are is pluralized as `is`
     // but for us are is a unit of measure
-    expect(normalizeUnitName('are')).toMatch('are');
-    expect(normalizeUnitName('Meter')).toMatch('meter');
-    expect(normalizeUnitName('meters')).toMatch('meter');
+    expect(normalizeUnitName('are')).toEqual('are');
+    expect(normalizeUnitName('Meter')).toEqual('meter');
+    expect(normalizeUnitName('meters')).toEqual('meter');
   });
 
   it('converts between the same unit', () => {
