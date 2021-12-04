@@ -1,5 +1,4 @@
 import Fraction from 'fraction.js';
-import { getDefined } from '@decipad/utils';
 import produce from 'immer';
 import { getUnitByName } from './known-units';
 import { Unit, Units } from '../parser/ast-types';
