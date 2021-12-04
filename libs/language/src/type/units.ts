@@ -1,12 +1,8 @@
 import { produce } from 'immer';
-import pluralize, { addIrregularRule, singular } from 'pluralize';
+import pluralize, { singular } from 'pluralize';
 import { AST, Type } from '..';
 import { getDefined, units } from '../utils';
 import { isKnownSymbol, areUnitsCompatible, expandUnits } from '../units';
-
-addIrregularRule('USD', 'USD');
-addIrregularRule('EUR', 'EUR');
-addIrregularRule('are', 'are');
 
 const multipliersToPrefixes: Record<number, string> = {
   1e-18: 'a',
