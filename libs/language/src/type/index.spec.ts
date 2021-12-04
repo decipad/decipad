@@ -45,9 +45,6 @@ it('can be stringified', () => {
 
   const nestedCol = t.column(t.column(t.string(), 4), 6);
   expect(nestedCol.toString()).toEqual('<string> x 4 x 6');
-
-  const importedData = t.importedData('data:someurl');
-  expect(importedData.toString()).toEqual('<data url="data:someurl">');
 });
 
 it('can be stringified in basic form', () => {
@@ -79,9 +76,6 @@ it('can be stringified in basic form', () => {
 
   const col = t.column(t.string(), 4);
   expect(col.toBasicString()).toEqual('column');
-
-  const importedData = t.importedData('data:someurl');
-  expect(importedData.toBasicString()).toEqual('imported data');
 
   expect(() => t.number().withErrorCause('').toBasicString()).toThrow();
 });
@@ -387,17 +381,15 @@ describe('dates', () => {
   it('can be compared with other types', () => {
     expect(month.sameAs(month)).toEqual(month);
 
-    expect(month.sameDatenessAs(month)).toEqual(month);
-
     // Differing dateness
-    expect(t.number().sameDatenessAs(day)).toEqual(t.number().expected(day));
+    expect(t.number().sameAs(day)).toEqual(t.number().expected(day));
 
-    expect(day.sameDatenessAs(t.number())).toEqual(day.expected(t.number()));
+    expect(day.sameAs(t.number())).toEqual(day.expected(t.number()));
 
     // Differing specificity
-    expect(month.sameDatenessAs(day)).toEqual(month.expected(day));
+    expect(month.sameAs(day)).toEqual(month.expected(day));
 
-    expect(month.sameDatenessAs(day)).toEqual(month.sameAs(day));
+    expect(month.sameAs(day)).toEqual(month.sameAs(day));
   });
 });
 
