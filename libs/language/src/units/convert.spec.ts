@@ -102,32 +102,24 @@ describe('convert', () => {
   });
 
   it('converts areas', () => {
-    expect(convertBetweenUnits(F(1), U('hectare'), U('m2'))).toEqual(
-      F(10000)
-    );
+    expect(convertBetweenUnits(F(1), U('hectare'), U('m2'))).toEqual(F(10000));
     expect(convertBetweenUnits(F(1), U('acre'), U('m2'))).toEqual(
       F(404686, 100)
     );
     expect(convertBetweenUnits(F(100), U('m2'), U('a'))).toEqual(F(1));
-    expect(convertBetweenUnits(F(1), U('m2'), U('are'))).toEqual(
-      F(1, 100)
-    );
-    expect(
-      convertBetweenUnits(F(2589988.110336), U('m2'), U('sqmi'))
-    ).toEqual(F(1));
-    expect(convertBetweenUnits(F(1000000), U('m²'), U('km²'))).toEqual(
+    expect(convertBetweenUnits(F(1), U('m2'), U('are'))).toEqual(F(1, 100));
+    expect(convertBetweenUnits(F(2589988.110336), U('m2'), U('sqmi'))).toEqual(
       F(1)
     );
-    expect(
-      convertBetweenUnits(F(0.83612736), U('m2'), U('sqyd'))
-    ).toEqual(F(1));
-    expect(
-      convertBetweenUnits(F(0.09290304), U('m2'), U('sqft'))
-    ).toEqual(F(1));
-    expect(convertBetweenUnits(F(1), U('sqyd'), U('sqft'))).toEqual(F(9));
-    expect(convertBetweenUnits(F(1), U('sqft'), U('sqin'))).toEqual(
-      F(144)
+    expect(convertBetweenUnits(F(1000000), U('m²'), U('km²'))).toEqual(F(1));
+    expect(convertBetweenUnits(F(0.83612736), U('m2'), U('sqyd'))).toEqual(
+      F(1)
     );
+    expect(convertBetweenUnits(F(0.09290304), U('m2'), U('sqft'))).toEqual(
+      F(1)
+    );
+    expect(convertBetweenUnits(F(1), U('sqyd'), U('sqft'))).toEqual(F(9));
+    expect(convertBetweenUnits(F(1), U('sqft'), U('sqin'))).toEqual(F(144));
   });
 
   it('converts between pressure units', () => {
