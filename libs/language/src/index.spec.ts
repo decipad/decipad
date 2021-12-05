@@ -1030,8 +1030,8 @@ describe('number units work together', () => {
   });
 
   it('converts between complex units', async () => {
-    expect(await runCode(`100 joules/km as calories/foot`)).toMatchObject({
-      value: F(25, 3431926),
+    expect(await runCode(`100 joules/km to calories/foot`)).toMatchObject({
+      value: F(12500, 1715963),
       type: t.number(U([u('calories'), u('foot', { exp: -1 })])),
     });
   });
@@ -1046,9 +1046,13 @@ describe('number units work together', () => {
   });
 
   it('autoconverts complex units', async () => {
-    expect(await runCode(`1 joule/meter^2 + 2 calories/inch^2`)).toMatchObject({
-      value: F(7549790286526364, 3774894852224877),
-      type: t.number(U([u('calories'), u('inch', { exp: -2 })])),
+    expect(
+      await runCode(`1 joule/meter^2 + 2 calories/inch^2 as kg/second^2`)
+    ).toMatchObject({
+      value: F(12355223382040881000, 952494359199781),
+      type: t.number(
+        U([u('g', { multiplier: 1000 }), u('second', { exp: -2 })])
+      ),
     });
   });
 
@@ -1074,9 +1078,9 @@ describe('number units work together', () => {
   });
 
   it('autoconverts expanding expandable units (4)', async () => {
-    expect(await runCode(`2 bar + 1 newton/inch^2`)).toMatchObject({
-      value: F(328043627561865200, 2522794228531901),
-      type: t.number(U([u('newton'), u('inch', { exp: -2 })])),
+    expect(await runCode(`2 bar + 1 newton/inch^2 as Pa`)).toMatchObject({
+      value: F(1691245835821442000, 8391197200505),
+      type: t.number(U('Pa')),
     });
   });
 

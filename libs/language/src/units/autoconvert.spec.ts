@@ -22,7 +22,7 @@ describe('autoconvert arguments', () => {
         [fromJS(F(2))],
         [number(U('meter', { multiplier: 100 }))]
       )
-    ).toMatchObject([fromJS(F(2))]);
+    ).toMatchObject([fromJS(F(200))]);
   });
 
   it('autoconverts expandable (but standard) units', () => {
@@ -64,7 +64,7 @@ describe('autoconvert result', () => {
 
   it('autoconverts unitful (standard unit and multiplier) argument', () => {
     expect(
-      autoconvertResult(fromJS(F(2)), number(U('meter', { multiplier: 100 })))
+      autoconvertResult(fromJS(F(200)), number(U('meter', { multiplier: 100 })))
     ).toMatchObject(fromJS(F(2)));
   });
 

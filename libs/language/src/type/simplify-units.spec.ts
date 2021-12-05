@@ -15,7 +15,6 @@ describe('simplify units', () => {
   });
 
   it('simplifies exponentiated unknown unit (2)', () => {
-    console.log(U('bananas', { exp: 5, known: false }));
     expect(
       simplifyUnits(
         U([
