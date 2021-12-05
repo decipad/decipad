@@ -53,7 +53,7 @@ describe('convert', () => {
     );
   });
 
-  it('converts between length units', () => {
+  it.only('converts between length units', () => {
     expect(convertBetweenUnits(F(2), U('meters'), U('inches'))).toMatchObject(
       F(393701, 5000)
     );
@@ -273,7 +273,19 @@ describe('convert', () => {
     ).toMatchObject(F(2));
   });
 
-  it('can convert between complex units', () => {
+  it('can convert between complex units (1)', () => {
+    expect(convertBetweenUnits(F(100), U('joules'), U('joules'))).toMatchObject(
+      F(100)
+    );
+  });
+
+  it('can convert between complex units (2)', () => {
+    expect(
+      convertBetweenUnits(F(100), U('joules'), U('calories'))
+    ).toMatchObject(F(119503, 5000));
+  });
+
+  it('can convert between complex units (3)', () => {
     expect(
       convertBetweenUnits(
         F(100),
@@ -286,21 +298,21 @@ describe('convert', () => {
   it('can convert mixed known and unknown units (1)', () => {
     expect(
       convertBetweenUnits(
-        F(120),
+        F(2),
         U([u('bananas', { known: false }), u('second', { exp: -1 })]),
         U([u('bananas', { known: false }), u('minute', { exp: -1 })])
       )
-    ).toMatchObject(F(2));
+    ).toMatchObject(F(120));
   });
 
   it('can convert mixed known and unknown units (2)', () => {
     expect(
       convertBetweenUnits(
-        F(2),
+        F(120),
         U([u('bananas', { known: false }), u('minute', { exp: -1 })]),
         U([u('bananas', { known: false }), u('second', { exp: -1 })])
       )
-    ).toMatchObject(F(120));
+    ).toMatchObject(F(2));
   });
 
   it('can convert between units with multipliers', () => {

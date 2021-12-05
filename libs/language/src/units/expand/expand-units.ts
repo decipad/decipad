@@ -1,44 +1,105 @@
-import { getDefined } from '@decipad/utils';
 import { produce } from 'immer';
-import { getUnitByName } from '../known-units';
+import Fraction from 'fraction.js';
+import { getDefined } from '@decipad/utils';
+import { UnitOfMeasure, getUnitByName } from '../known-units';
 import { AST } from '../../parser';
 import { normalizeUnits } from '../../type';
-import { expansions } from '../expansions';
+import { BaseQuantityExpansion, expansions } from './expansions';
 import { baseUnitForBaseQuantity } from '../base-units';
 import { identity } from '../../utils';
 import { Converter, ExpandUnitResult } from '.';
+import { stringifyUnits, stringifyUnitArgs } from '../../type/units';
 
-export function expandUnit(unit: AST.Unit): ExpandUnitResult {
+function nonScalarExpansion(units: AST.Units): [AST.Units, Converter] {
+  const u = units?.args || [];
+  if (u.length !== 1) {
+    throw new TypeError(
+      `Don't know how to expand non-scalar unit ${stringifyUnits(units)}`
+    );
+  }
+  const knownUnit = getDefined(getUnitByName(u[0].unit));
+  const baseUnit = baseUnitForBaseQuantity(knownUnit.baseQuantity);
+  const newUnits = produce(units, (units) => {
+    units.args = units.args.map((u) =>
+      produce(u, (u) => {
+        u.unit = baseUnit;
+      })
+    );
+  });
+
+  return [newUnits, knownUnit.toBaseQuantity];
+}
+
+export function doesNotScaleOnConversion(unit: AST.Unit): boolean {
+  const knownUnit = getUnitByName(unit.unit);
+  if (knownUnit) {
+    return !!knownUnit.doesNotScaleOnConversion;
+  }
+  return false;
+}
+
+function convertingBy(mul: Fraction): Converter {
+  return (n: Fraction) => n.mul(mul);
+}
+
+function expandUnitWith(
+  unit: AST.Unit,
+  expansion: BaseQuantityExpansion
+): AST.Unit[] {
+  return expansion.expandedUnits.map((expandedUnit) => {
+    const targetUnitName = baseUnitForBaseQuantity(expandedUnit.baseQuantity);
+    return {
+      unit: targetUnitName,
+      exp: expandedUnit.exp * unit.exp,
+      multiplier: unit.multiplier ** expandedUnit.exp,
+      known: true,
+    };
+  });
+}
+
+function convertKnownUnitToBase(
+  uom: UnitOfMeasure,
+  unit: AST.Unit
+): [AST.Unit, Converter] {
+  const baseUnit = baseUnitForBaseQuantity(uom.baseQuantity);
+  const newUnit = produce(unit, (unit) => {
+    unit.unit = baseUnit;
+  });
+  const baseConversionFactor = uom
+    .toBaseQuantity(new Fraction(1))
+    .pow(unit.exp);
+  const convert = convertingBy(baseConversionFactor);
+  return [newUnit, convert];
+}
+
+function expandUnit(unit: AST.Unit): ExpandUnitResult {
   if (unit.unit) {
     const knownUnit = getUnitByName(unit.unit);
     if (knownUnit) {
       const expandTo = expansions[knownUnit.baseQuantity];
+      const [baseUnit, convertToBaseUnit] = convertKnownUnitToBase(
+        knownUnit,
+        unit
+      );
+
       if (expandTo) {
-        const unitConverter = getDefined(
-          getUnitByName(unit.unit),
-          `panic: could not find unit with name ${unit.unit}`
-        );
-        const newUnits = expandTo.expandedUnits.map((expandedUnit) => {
-          const targetUnitName = baseUnitForBaseQuantity(
-            expandedUnit.baseQuantity
-          );
-          return {
-            unit: targetUnitName,
-            exp: expandedUnit.exp * unit.exp,
-            multiplier: 1,
-            known: true,
-          };
-        });
-        const converter: Converter = (n) =>
-          expandTo.convertToExpanded(
-            unitConverter.toBaseQuantity(n.mul(unit.multiplier ** unit.exp))
-          );
-        return [newUnits, converter];
+        const newUnits = expandUnitWith(baseUnit, expandTo);
+
+        console.log(`new units: ${stringifyUnitArgs(newUnits)}`);
+
+        const expansionFactor = expandTo
+          .convertToExpanded(new Fraction(1))
+          .pow(unit.exp);
+
+        console.log(`expansion factor:`, expansionFactor.toString());
+
+        const convert: Converter = (n) =>
+          convertToBaseUnit(n).mul(expansionFactor);
+
+        return [newUnits, convert];
       }
-      const unitWithBetterName = produce(unit, (u) => {
-        u.unit = knownUnit.name;
-      });
-      return [[unitWithBetterName], identity];
+
+      return [[baseUnit], identity];
     }
   }
   return [[unit], identity];
@@ -74,6 +135,9 @@ export function expandUnits(
 ): [AST.Units | null, Converter] {
   if (units === null) {
     return [null, identity];
+  }
+  if (units.args.some(doesNotScaleOnConversion)) {
+    return nonScalarExpansion(units);
   }
   const [unitArgs, converter] = expandUnitArgs(units.args);
   return [

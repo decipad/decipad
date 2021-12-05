@@ -2,11 +2,7 @@ import Fraction from 'fraction.js';
 import produce from 'immer';
 import { getUnitByName } from './known-units';
 import { Unit, Units } from '../parser/ast-types';
-import {
-  expandToCanonicalUnits,
-  expandFromCanonicalUnits,
-  expandUnits,
-} from './expand';
+import { expandUnits, contractUnits } from './expand';
 import { simplifyUnits, stringifyUnits } from '../type/units';
 
 function areQuantityUnitsCompatible(a: Unit, b: Unit): boolean {
@@ -24,6 +20,7 @@ function baseQuantityUnits(units: Units | null): Units | null {
           const knownUnit = getUnitByName(unit.unit);
           return produce(unit, (unit) => {
             unit.unit = knownUnit ? knownUnit.baseQuantity : unit.unit;
+            unit.multiplier = 1;
           });
         });
       });
@@ -61,18 +58,17 @@ export function areUnitsConvertible(unitsA: Units, unitsB: Units): boolean {
 export function toExpandedBaseQuantity(
   n: Fraction,
   sourceUnits: Units
-): [Fraction, Units] {
-  const [canonicalTarget, convertToExpandedUnits] =
-    expandToCanonicalUnits(sourceUnits);
-  return [convertToExpandedUnits(n), canonicalTarget];
+): [Units | null, Fraction] {
+  const [expandedUnits, convert] = expandUnits(sourceUnits);
+  return [expandedUnits, convert(n)];
 }
 
 export function fromExpandedBaseQuantity(
   n: Fraction,
   targetUnits: Units
-): [Fraction, Units] {
-  const [, convertFromCanonicalUnits] = expandFromCanonicalUnits(targetUnits);
-  return [convertFromCanonicalUnits(n), targetUnits];
+): [Units | null, Fraction] {
+  const [, convert] = contractUnits(targetUnits);
+  return [targetUnits, convert(n)];
 }
 
 export function convertBetweenUnits(
@@ -92,13 +88,13 @@ export function convertBetweenUnits(
       )} and ${stringifyUnits(to)}`
     );
   }
-  const [expandedN, expandedUnits] = toExpandedBaseQuantity(n, from);
+  const [expandedUnits, expandedN] = toExpandedBaseQuantity(n, from);
   console.log(
     `converted to expanded units: ${expandedN.toString()} ${stringifyUnits(
       expandedUnits
     )}`
   );
-  const [revertedN, outputUnits] = fromExpandedBaseQuantity(expandedN, to);
+  const [outputUnits, revertedN] = fromExpandedBaseQuantity(expandedN, to);
   console.log(
     `reverted to: ${revertedN.toString()} ${stringifyUnits(outputUnits)}`
   );

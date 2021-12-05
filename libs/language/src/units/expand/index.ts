@@ -5,5 +5,4 @@ export type Converter = (n: Fraction) => Fraction;
 export type ExpandUnitResult = [AST.Unit[], Converter];
 
 export * from './expand-units';
-export * from './expand-to';
-export * from './expand-from';
+export * from './contract-units';

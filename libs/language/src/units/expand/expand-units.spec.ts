@@ -21,9 +21,13 @@ describe('expand', () => {
       U('watts', { multiplier: 1000 })
     );
     expect(resultUnits).toMatchObject(
-      U([u('grams'), u('meters', { exp: 2 }), u('seconds', { exp: -3 })])
+      U([
+        u('grams', { multiplier: 1000 }),
+        u('meters', { exp: 2, multiplier: 1000000 }),
+        u('seconds', { exp: -3, multiplier: 0.000000001 }),
+      ])
     );
-    expect(convert(F(2))).toMatchObject(F(2000000));
+    expect(convert(F(2))).toMatchObject(F(2000));
   });
 
   it('expands known negative exp unit to the same unit and value (2)', () => {
@@ -60,12 +64,7 @@ describe('expand', () => {
       ])
     );
     expect(resultUnits).toMatchObject(
-      U([
-        u('grams'),
-        u('hours'),
-        u('meters', { exp: 2 }),
-        u('seconds', { exp: -3 }),
-      ])
+      U([u('grams'), u('meters', { exp: 2 }), u('seconds', { exp: -2 })])
     );
     expect(convert(F(2))).toMatchObject(F(2000));
   });
@@ -88,5 +87,52 @@ describe('expand', () => {
       U('meters', { exp: 2, multiplier: 0.001 })
     );
     expect(convert(F(2))).toMatchObject(F(2));
+  });
+
+  it('expands standard known unit to the correct units', () => {
+    const [resultUnits, convert] = expandUnits(U('calories'));
+
+    expect(resultUnits).toMatchObject(
+      U([
+        u('grams', { exp: 1 }),
+        u('meters', { exp: 2 }),
+        u('seconds', { exp: -2 }),
+      ])
+    );
+    expect(convert(F(2))).toMatchObject(F(8368));
+  });
+
+  it('expands standard known unit with multiplier to the correct units', () => {
+    const [resultUnits, convert] = expandUnits(
+      U('calories', { multiplier: 0.001 })
+    );
+
+    expect(resultUnits).toMatchObject(
+      U([
+        u('grams', { exp: 1, multiplier: 0.001 }),
+        u('meters', { exp: 2, multiplier: 0.000001 }),
+        u('seconds', { exp: -2, multiplier: 1000000 }),
+      ])
+    );
+    expect(convert(F(2))).toMatchObject(F(8368));
+  });
+
+  it('expands standard known unit positive exponent and multiplier to the correct units', () => {
+    const [resultUnits, convert] = expandUnits(U('calories', { exp: 2 }));
+
+    expect(resultUnits).toMatchObject(
+      U([
+        u('grams', { exp: 2 }),
+        u('meters', { exp: 4 }),
+        u('seconds', { exp: -4 }),
+      ])
+    );
+    expect(convert(F(2))).toMatchObject(F(35011712));
+  });
+
+  it('expands non-scalar unit', () => {
+    const [resultUnits, convert] = expandUnits(U('celsius'));
+    expect(resultUnits).toMatchObject(U('kelvin'));
+    expect(convert(F(2))).toMatchObject(F(27515, 100));
   });
 });
