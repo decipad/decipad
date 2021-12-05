@@ -10,6 +10,12 @@ describe('expand', () => {
     expect(convert(F(2))).toMatchObject(F(2));
   });
 
+  it('expands and converts from base unit', () => {
+    const [resultUnits, convert] = contractUnits(U('inches'));
+    expect(resultUnits).toMatchObject(U('inches'));
+    expect(convert(F(130000, 393701))).toMatchObject(F(13));
+  });
+
   it('contracts known unit to the same unit and value', () => {
     const [resultUnits, convert] = contractUnits(U('watts'));
     expect(resultUnits).toMatchObject(U('watts'));
@@ -63,7 +69,7 @@ describe('expand', () => {
         u('hour'),
       ])
     );
-    expect(convert(F(2000))).toMatchObject(F(2));
+    expect(convert(F(2000 * 3600))).toMatchObject(F(2));
   });
 
   it('contracts unknown unit with exp and multiplier to the same units and value', () => {

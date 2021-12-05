@@ -53,7 +53,7 @@ describe('convert', () => {
     );
   });
 
-  it.only('converts between length units', () => {
+  it('converts between length units', () => {
     expect(convertBetweenUnits(F(2), U('meters'), U('inches'))).toMatchObject(
       F(393701, 5000)
     );
@@ -154,10 +154,10 @@ describe('convert', () => {
 
   it('converts between energy units', () => {
     expect(convertBetweenUnits(F(2), U('joules'), U('calories'))).toMatchObject(
-      F(1, 2092)
+      F(250, 523)
     );
     expect(
-      convertBetweenUnits(F(0.0004780114722753346), U('calorie'), U('joule'))
+      convertBetweenUnits(F(0.4780114722753346), U('calorie'), U('joule'))
     ).toMatchObject(F(2));
   });
 
@@ -282,7 +282,7 @@ describe('convert', () => {
   it('can convert between complex units (2)', () => {
     expect(
       convertBetweenUnits(F(100), U('joules'), U('calories'))
-    ).toMatchObject(F(119503, 5000));
+    ).toMatchObject(F(12500, 523));
   });
 
   it('can convert between complex units (3)', () => {
@@ -292,7 +292,7 @@ describe('convert', () => {
         U([u('joules'), u('m', { exp: -1 })]),
         U([u('calories'), u('foot', { exp: -1 })])
       )
-    ).toMatchObject(F(728489, 100000));
+    ).toMatchObject(F(12500000, 1715963));
   });
 
   it('can convert mixed known and unknown units (1)', () => {

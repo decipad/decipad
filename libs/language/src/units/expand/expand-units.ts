@@ -8,7 +8,7 @@ import { BaseQuantityExpansion, expansions } from './expansions';
 import { baseUnitForBaseQuantity } from '../base-units';
 import { identity } from '../../utils';
 import { Converter, ExpandUnitResult } from '.';
-import { stringifyUnits, stringifyUnitArgs } from '../../type/units';
+import { stringifyUnits } from '../../type/units';
 
 function nonScalarExpansion(units: AST.Units): [AST.Units, Converter] {
   const u = units?.args || [];
@@ -46,14 +46,17 @@ function expandUnitWith(
   unit: AST.Unit,
   expansion: BaseQuantityExpansion
 ): AST.Unit[] {
+  let first = true;
   return expansion.expandedUnits.map((expandedUnit) => {
     const targetUnitName = baseUnitForBaseQuantity(expandedUnit.baseQuantity);
-    return {
+    const newUnit = {
       unit: targetUnitName,
       exp: expandedUnit.exp * unit.exp,
-      multiplier: unit.multiplier ** expandedUnit.exp,
+      multiplier: first ? unit.multiplier ** expandedUnit.exp : 1,
       known: true,
     };
+    first = false;
+    return newUnit;
   });
 }
 
@@ -62,6 +65,9 @@ function convertKnownUnitToBase(
   unit: AST.Unit
 ): [AST.Unit, Converter] {
   const baseUnit = baseUnitForBaseQuantity(uom.baseQuantity);
+  if (baseUnit === uom.name) {
+    return [unit, identity];
+  }
   const newUnit = produce(unit, (unit) => {
     unit.unit = baseUnit;
   });
@@ -84,22 +90,16 @@ function expandUnit(unit: AST.Unit): ExpandUnitResult {
 
       if (expandTo) {
         const newUnits = expandUnitWith(baseUnit, expandTo);
-
-        console.log(`new units: ${stringifyUnitArgs(newUnits)}`);
-
         const expansionFactor = expandTo
           .convertToExpanded(new Fraction(1))
           .pow(unit.exp);
-
-        console.log(`expansion factor:`, expansionFactor.toString());
-
         const convert: Converter = (n) =>
           convertToBaseUnit(n).mul(expansionFactor);
 
         return [newUnits, convert];
       }
 
-      return [[baseUnit], identity];
+      return [[baseUnit], convertToBaseUnit];
     }
   }
   return [[unit], identity];

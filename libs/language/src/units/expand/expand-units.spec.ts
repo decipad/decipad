@@ -8,6 +8,12 @@ describe('expand', () => {
     expect(convert(F(2))).toMatchObject(F(2));
   });
 
+  it('converts to base unit on expansionless unit', () => {
+    const [resultUnits, convert] = expandUnits(U('inches'));
+    expect(resultUnits).toMatchObject(U('meters'));
+    expect(convert(F(13))).toMatchObject(F(130000, 393701));
+  });
+
   it('expands known unit to the same unit and value', () => {
     const [resultUnits, convert] = expandUnits(U('watts'));
     expect(resultUnits).toMatchObject(
@@ -23,8 +29,8 @@ describe('expand', () => {
     expect(resultUnits).toMatchObject(
       U([
         u('grams', { multiplier: 1000 }),
-        u('meters', { exp: 2, multiplier: 1000000 }),
-        u('seconds', { exp: -3, multiplier: 0.000000001 }),
+        u('meters', { exp: 2 }),
+        u('seconds', { exp: -3 }),
       ])
     );
     expect(convert(F(2))).toMatchObject(F(2000));
@@ -66,7 +72,7 @@ describe('expand', () => {
     expect(resultUnits).toMatchObject(
       U([u('grams'), u('meters', { exp: 2 }), u('seconds', { exp: -2 })])
     );
-    expect(convert(F(2))).toMatchObject(F(2000));
+    expect(convert(F(2))).toMatchObject(F(2000 * 3600));
   });
 
   it('expands unknown unit with exp and multiplier to the same units and value', () => {
@@ -110,8 +116,8 @@ describe('expand', () => {
     expect(resultUnits).toMatchObject(
       U([
         u('grams', { exp: 1, multiplier: 0.001 }),
-        u('meters', { exp: 2, multiplier: 0.000001 }),
-        u('seconds', { exp: -2, multiplier: 1000000 }),
+        u('meters', { exp: 2 }),
+        u('seconds', { exp: -2 }),
       ])
     );
     expect(convert(F(2))).toMatchObject(F(8368));
