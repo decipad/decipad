@@ -53,7 +53,8 @@ export const units: UnitOfMeasure[] = [
   {
     name: 'angstrom',
     baseQuantity: 'length',
-    pretty: 'Å',
+    abbreviations: ['Å'],
+    pretty: (n) => `${n} Å`,
     toBaseQuantity: (angstroms) => angstroms.div(1e10),
     fromBaseQuantity: (meters) => meters.mul(1e10),
   },
