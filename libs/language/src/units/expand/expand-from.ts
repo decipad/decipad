@@ -56,6 +56,11 @@ function expandFromUnits(units: AST.Units): [AST.Units, Converter] {
 
 function expandFromNoMultiplierUnits(units: AST.Units): [AST.Units, Converter] {
   const [expandedUnits, converter] = expandFromUnits(units);
+  console.log(
+    `expandFromNoMultiplierUnits: expandedFromUnits are: ${stringifyUnits(
+      expandedUnits
+    )}`
+  );
   const [canonicalExpandedUnits, newConverter] = expandedUnits.args.reduce(
     ([expandedUnits, convert], maybeCanonicalUnit) => {
       if (maybeCanonicalUnit.multiplier ** maybeCanonicalUnit.exp !== 1) {
@@ -94,12 +99,14 @@ function expandFromNoMultiplierUnits(units: AST.Units): [AST.Units, Converter] {
 }
 
 function fromBaseUnitsOf(units: AST.Units): [AST.Units, Converter] {
-  const [baseUnits, convert] = units.args.reduce(
+  const [baseUnits, convert] = units.args.reduce<[AST.Unit[], Converter]>(
     ([expandedUnits, convert], maybeBaseUnit) => {
       const knownUnit = getUnitByName(maybeBaseUnit.unit);
       if (knownUnit) {
+        console.log(`fromBaseUnitsOf: knownUnit is ${knownUnit.name}`);
         const baseUnitName = baseUnitForBaseQuantity(knownUnit.baseQuantity);
         if (knownUnit.name !== baseUnitName) {
+          console.log(`fromBaseUnitsOf: baseUnitName is ${baseUnitName}`);
           const newUnit = produce(maybeBaseUnit, (unit) => {
             unit.unit = baseUnitName;
           });
@@ -121,19 +128,25 @@ function fromBaseUnitsOf(units: AST.Units): [AST.Units, Converter] {
             return [[...expandedUnits, newUnit], nonScalarConvert];
           }
 
-          const newConvert: Converter = (n) =>
-            convert(n).div(
-              knownUnit
-                .toBaseQuantity(new Fraction(1))
-                .mul(maybeBaseUnit.multiplier)
-                .pow(maybeBaseUnit.exp)
+          const newConvert: Converter = (n) => {
+            const divideBy = knownUnit
+              .fromBaseQuantity(new Fraction(1))
+              .pow(-maybeBaseUnit.exp)
+              .div(maybeBaseUnit.multiplier);
+            console.log(
+              `to turn ${n.toString()} from base unit of ${baseUnitName} to ${stringifyUnits(
+                units
+              )} I will divide by ${divideBy} (through ${knownUnit.fromBaseQuantity.toString()})`
             );
+
+            return convert(n.div(divideBy));
+          };
           return [[...expandedUnits, newUnit], newConvert];
         }
       }
       return [[...expandedUnits, maybeBaseUnit], convert];
     },
-    [[], identity] as ExpandUnitResult
+    [[], identity]
   );
 
   return [
@@ -147,19 +160,21 @@ function fromBaseUnitsOf(units: AST.Units): [AST.Units, Converter] {
 export function expandFromCanonicalUnits(
   units: AST.Units
 ): [AST.Units, Converter] {
-  const [expandedUnits, convertToNoMultiplierUnits] =
+  const [expandedUnits, convertFromNoMultiplierUnits] =
     expandFromNoMultiplierUnits(units);
-  console.log(
-    `I guess that canonical units were ${stringifyUnits(expandedUnits)}`
-  );
-
   const [baseUnits, convertToBaseUnits] = fromBaseUnitsOf(expandedUnits);
+
+  console.log(
+    `I guess that canonical units were ${stringifyUnits(
+      expandedUnits
+    )} and convertFromNoMultiplierUnits is ${convertFromNoMultiplierUnits.toString()}`
+  );
   console.log(
     `fromBaseUnitsOf ${stringifyUnits(expandedUnits)} is ${stringifyUnits(
       baseUnits
     )} and converter is ${convertToBaseUnits.toString()}`
   );
   const composedConverter = (n: Fraction): Fraction =>
-    convertToBaseUnits(convertToNoMultiplierUnits(n));
+    convertToBaseUnits(convertFromNoMultiplierUnits(n));
   return [units, composedConverter];
 }

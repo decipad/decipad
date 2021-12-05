@@ -67,13 +67,13 @@ function toBaseUnitsOf(units: AST.Units): [AST.Units, Converter] {
             return [[...expandedUnits, newUnit], nonScalarConvert];
           }
 
-          const newConvert: Converter = (n) =>
-            convert(n).mul(
-              knownUnit
-                .toBaseQuantity(new Fraction(1))
-                .mul(maybeBaseUnit.multiplier)
-                .pow(maybeBaseUnit.exp)
-            );
+          const newConvert: Converter = (n) => {
+            const multiplyBy = knownUnit
+              .toBaseQuantity(new Fraction(1))
+              .mul(maybeBaseUnit.multiplier)
+              .pow(maybeBaseUnit.exp);
+            return convert(n).mul(multiplyBy);
+          };
           return [[...expandedUnits, newUnit], newConvert];
         }
       }
