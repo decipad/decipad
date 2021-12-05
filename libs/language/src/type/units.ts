@@ -2,7 +2,7 @@ import { produce } from 'immer';
 import pluralize, { addIrregularRule, singular } from 'pluralize';
 import { AST, Type } from '..';
 import { getDefined, units } from '../utils';
-import { isKnownSymbol, areUnitsCompatible, expandUnitArgs } from '../units';
+import { isKnownSymbol, areUnitsCompatible, expandUnits } from '../units';
 
 addIrregularRule('USD', 'USD');
 addIrregularRule('EUR', 'EUR');
@@ -50,12 +50,16 @@ export const matchUnitArrays = (
   units1: AST.Units | null,
   units2: AST.Units | null
 ) => {
-  const [array1] = expandUnitArgs(units1?.args ?? []) ?? [];
-  const [array2] = expandUnitArgs(units2?.args ?? []) ?? [];
-  if ((array1 ?? []).length !== (array2 ?? []).length) return false;
+  const [expandedUnit1] = expandUnits(units1);
+  const expandedUnits1 = expandedUnit1?.args ?? [];
+  const [expandedUnit2] = expandUnits(units2);
+  const expandedUnits2 = expandedUnit2?.args ?? [];
+  if (expandedUnits1.length !== expandedUnits2.length) {
+    return false;
+  }
 
-  const pendingMatch = (array2 && Array.from(array2)) ?? [];
-  for (const unit of array1 ?? []) {
+  const pendingMatch = Array.from(expandedUnits2);
+  for (const unit of expandedUnits1) {
     let match: AST.Unit | undefined;
     for (const matchingUnit of pendingMatch) {
       if (
@@ -87,7 +91,7 @@ export const removeSingleUnitless = (a: Type, b: Type) => {
   }
 };
 
-export const simplifyUnitsArgs = (units: AST.Unit[]): AST.Unit[] => {
+const simplifyUnitsArgs = (units: AST.Unit[]): AST.Unit[] => {
   return units
     .map((u) => pluralizeUnit(u))
     .reduce<AST.Unit[]>((units, unit) => {
@@ -108,7 +112,10 @@ export const simplifyUnitsArgs = (units: AST.Unit[]): AST.Unit[] => {
     .filter((unit) => unit.exp !== 0);
 };
 
-export const simplifyUnits = (units: AST.Units): AST.Units => {
+export const simplifyUnits = (units: AST.Units | null): AST.Units | null => {
+  if (units == null) {
+    return units;
+  }
   return produce(units, (u) => {
     u.args = simplifyUnitsArgs(u.args);
   });

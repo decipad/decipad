@@ -273,7 +273,7 @@ describe('convert', () => {
     ).toMatchObject(F(2));
   });
 
-  it.only('can convert between complex units', () => {
+  it('can convert between complex units', () => {
     expect(
       convertBetweenUnits(
         F(100),

@@ -5,25 +5,26 @@ import { Unit, Units } from '../parser/ast-types';
 import {
   expandToCanonicalUnits,
   expandFromCanonicalUnits,
-  expandUnitArgs,
+  expandUnits,
 } from './expand';
-import {
-  simplifyUnitsArgs,
-  stringifyUnitArgs,
-  stringifyUnits,
-} from '../type/units';
+import { simplifyUnits, stringifyUnits } from '../type/units';
 
 function areQuantityUnitsCompatible(a: Unit, b: Unit): boolean {
   return a.unit === b.unit && a.exp === b.exp && a.multiplier === b.multiplier;
 }
 
-function baseQuantityUnits(units: Unit[]): Unit[] {
-  return simplifyUnitsArgs(
-    units.map((unit) => {
-      return produce(unit, (unit) => {
-        const knownUnit = getUnitByName(unit.unit);
+function baseQuantityUnits(units: Units | null): Units | null {
+  if (units == null) {
+    return units;
+  }
+  return simplifyUnits(
+    produce(units, (units) => {
+      units.args = units.args.map((unit) => {
         return produce(unit, (unit) => {
-          unit.unit = knownUnit ? knownUnit.baseQuantity : unit.unit;
+          const knownUnit = getUnitByName(unit.unit);
+          return produce(unit, (unit) => {
+            unit.unit = knownUnit ? knownUnit.baseQuantity : unit.unit;
+          });
         });
       });
     })
@@ -31,24 +32,20 @@ function baseQuantityUnits(units: Unit[]): Unit[] {
 }
 
 export function areUnitsConvertible(unitsA: Units, unitsB: Units): boolean {
-  const [sourceUnits] = expandUnitArgs(unitsA.args);
-  console.log(
-    `areUnitsConvertible: sourceUnits: ${stringifyUnitArgs(sourceUnits)}`
-  );
-  const [targetUnits] = expandUnitArgs(Array.from(unitsB.args));
-  console.log(
-    `areUnitsConvertible: targetUnits: ${stringifyUnitArgs(targetUnits)}`
-  );
+  const [sourceUnits] = expandUnits(unitsA);
+  const [targetUnits] = expandUnits(unitsB);
+  const baseQuantitySourceUnits = baseQuantityUnits(sourceUnits);
+  const baseQuantityTargetUnits = baseQuantityUnits(targetUnits);
 
-  const baseQuantitySourceUnits = baseQuantityUnits(sourceUnits ?? []);
-  const baseQuantityTargetUnits = baseQuantityUnits(targetUnits ?? []);
-
-  if (baseQuantitySourceUnits.length !== baseQuantityTargetUnits.length) {
+  if (
+    (baseQuantitySourceUnits?.args ?? []).length !==
+    (baseQuantityTargetUnits?.args ?? []).length
+  ) {
     return false;
   }
 
-  const pendingMatchUnits = new Set(baseQuantityTargetUnits);
-  for (const baseQuantitySourceUnit of baseQuantitySourceUnits) {
+  const pendingMatchUnits = new Set(baseQuantityTargetUnits?.args);
+  for (const baseQuantitySourceUnit of baseQuantitySourceUnits?.args ?? []) {
     for (const pendingMatchUnit of pendingMatchUnits) {
       if (
         areQuantityUnitsCompatible(baseQuantitySourceUnit, pendingMatchUnit)
@@ -83,6 +80,11 @@ export function convertBetweenUnits(
   from: Units,
   to: Units
 ): Fraction {
+  console.log(
+    `convertBetweenUnits: ${n.toString()} from ${stringifyUnits(
+      from
+    )} to ${stringifyUnits(to)}`
+  );
   if (!areUnitsConvertible(from, to)) {
     throw new TypeError(
       `Don't know how to convert between ${stringifyUnits(
