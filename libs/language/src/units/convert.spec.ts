@@ -1,5 +1,5 @@
 import { F, U, u } from '../utils';
-import { convertBetweenUnits } from '.';
+import { convertBetweenUnits, normalizeUnitName, prettyUnits } from '.';
 
 describe('convert', () => {
   it('throws when from unit is unknown', () => {
@@ -12,6 +12,34 @@ describe('convert', () => {
     expect(() => convertBetweenUnits(F(1), U('meters'), U('jeeters'))).toThrow(
       "Don't know how to convert between meters and jeeters"
     );
+  });
+
+  it('should pluralize', () => {
+    // are is pluralized as `is`
+    // but for us are is a unit of measure
+    expect(normalizeUnitName('are')).toMatch('are');
+    expect(normalizeUnitName('Meter')).toMatch('meter');
+    expect(normalizeUnitName('meters')).toMatch('meter');
+    expect(normalizeUnitName('s')).toMatch('s');
+    expect(normalizeUnitName('h')).toMatch('h');
+    expect(normalizeUnitName('seconds')).toMatch('second');
+    expect(normalizeUnitName('sec')).toMatch('sec');
+  });
+
+  it('should be pretty', () => {
+    expect(prettyUnits(F(1), u('meter'))).toMatch('1 m');
+    expect(prettyUnits(F(1), u('squaremeter'))).toMatch('1 m²');
+    expect(prettyUnits(F(1), u('squarekilometre'))).toMatch('1 km²');
+    expect(prettyUnits(F(1), u('squaremile'))).toMatch('1 sq mi');
+    expect(prettyUnits(F(1), u('squareyard'))).toMatch('1 sq yd');
+    expect(prettyUnits(F(1), u('squarefoot'))).toMatch('1 sq ft');
+    expect(prettyUnits(F(1), u('squareinch'))).toMatch('1 sq in');
+    expect(prettyUnits(F(1), u('euro'))).toMatch('1 €');
+    expect(prettyUnits(F(1), u('angstrom'))).toMatch('1 Å');
+    expect(prettyUnits(F(1), u('usdollar'))).toMatch('1 $');
+    expect(prettyUnits(F(1), u('britishpound'))).toMatch('£1');
+    expect(prettyUnits(F(1, 4), u('britishpound'))).toMatch('£0.25');
+    expect(prettyUnits(F(1000000), u('britishpound'))).toMatch('£1000000');
   });
 
   it('converts between the same unit', () => {
@@ -27,6 +55,10 @@ describe('convert', () => {
     expect(convertBetweenUnits(F(1), U('meters'), U('m'))).toMatchObject(F(1));
     expect(convertBetweenUnits(F(1), U('m'), U('meters'))).toMatchObject(F(1));
     expect(convertBetweenUnits(F(1), U('m'), U('metres'))).toMatchObject(F(1));
+    expect(convertBetweenUnits(F(567), U('seconds'), U('sec'))).toMatchObject(
+      F(567)
+    );
+    expect(convertBetweenUnits(F(420), U('s'), U('sec'))).toMatchObject(F(420));
   });
 
   it('converts between unknown units if they are the same', () => {
@@ -91,6 +123,27 @@ describe('convert', () => {
     expect(
       convertBetweenUnits(F(2000), U('liters'), U('cubicmeters'))
     ).toMatchObject(F(2));
+  });
+
+  it('converts areas', () => {
+    expect(convertBetweenUnits(F(1), U('hectare'), U('m2'))).toEqual(F(10000));
+    expect(convertBetweenUnits(F(1), U('acre'), U('m2'))).toEqual(
+      F(404686, 100)
+    );
+    expect(convertBetweenUnits(F(100), U('m2'), U('a'))).toEqual(F(1));
+    expect(convertBetweenUnits(F(1), U('m2'), U('are'))).toEqual(F(1, 100));
+    expect(convertBetweenUnits(F(2589988.110336), U('m2'), U('sqmi'))).toEqual(
+      F(1)
+    );
+    expect(convertBetweenUnits(F(1000000), U('m²'), U('km²'))).toEqual(F(1));
+    expect(convertBetweenUnits(F(0.83612736), U('m2'), U('sqyd'))).toEqual(
+      F(1)
+    );
+    expect(convertBetweenUnits(F(0.09290304), U('m2'), U('sqft'))).toEqual(
+      F(1)
+    );
+    expect(convertBetweenUnits(F(1), U('sqyd'), U('sqft'))).toEqual(F(9));
+    expect(convertBetweenUnits(F(1), U('sqft'), U('sqin'))).toEqual(F(144));
   });
 
   it('converts between pressure units', () => {
@@ -193,6 +246,8 @@ describe('convert', () => {
     expect(convertBetweenUnits(F(1), U('year'), U('months'))).toMatchObject(
       F(12)
     );
+    expect(convertBetweenUnits(F(1), U('h'), U('s'))).toMatchObject(F(3600));
+    expect(convertBetweenUnits(F(1), U('min'), U('sec'))).toMatchObject(F(60));
   });
 
   it('converts between information units', () => {

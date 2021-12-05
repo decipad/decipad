@@ -33,8 +33,7 @@ it('can stringify a type', () => {
   `);
   expect(serializeType(t.scalar('string'))).toMatchInlineSnapshot(`
     Object {
-      "kind": "scalar",
-      "type": "string",
+      "kind": "string",
     }
   `);
   expect(serializeType(t.timeQuantity(['month', 'day'])))
@@ -107,8 +106,7 @@ it('can stringify a type', () => {
             "unit": null,
           },
           Object {
-            "kind": "scalar",
-            "type": "string",
+            "kind": "string",
           },
         ],
       }
@@ -117,15 +115,6 @@ it('can stringify a type', () => {
     Object {
       "date": "month",
       "kind": "date",
-    }
-  `);
-  expect(
-    serializeType(t.importedData('http://example.com/foo.decidata', 'Index'))
-  ).toMatchInlineSnapshot(`
-    Object {
-      "dataUrl": "http://example.com/foo.decidata",
-      "indexName": "Index",
-      "kind": "imported-data",
     }
   `);
   expect(serializeType(t.functionPlaceholder())).toMatchInlineSnapshot(`
@@ -161,12 +150,13 @@ it('can parse a type', () => {
     })
   ).toMatchInlineSnapshot(`"meters"`);
 
-  expect(
-    testDeserialize({
-      kind: 'scalar',
-      type: 'string',
-    })
-  ).toMatchInlineSnapshot(`"<string>"`);
+  expect(testDeserialize({ kind: 'string' })).toMatchInlineSnapshot(
+    `"<string>"`
+  );
+
+  expect(testDeserialize({ kind: 'boolean' })).toMatchInlineSnapshot(
+    `"<boolean>"`
+  );
 
   expect(
     testDeserialize({
@@ -210,14 +200,6 @@ it('can parse a type', () => {
   ).toMatchObject({
     timeUnits: ['day', 'year'],
   });
-
-  expect(
-    testDeserialize({
-      kind: 'imported-data',
-      indexName: null,
-      dataUrl: 'http://ex.com/1',
-    })
-  ).toMatchInlineSnapshot(`"<data url=\\"http://ex.com/1\\">"`);
 
   expect(deserializeType({ kind: 'function' })).toMatchObject({
     functionness: true,
