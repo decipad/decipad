@@ -11,6 +11,10 @@ import {
 import * as decoding from 'lib0/decoding';
 import { getDefined } from '@decipad/utils';
 import { messageYjsSyncStep2, messageYjsUpdate } from 'y-protocols/sync';
+import {
+  hasMinimumPermission,
+  parsePermissionType,
+} from '@decipad/services/authorization';
 
 type ErrorWithCode = Error & {
   code: string;
@@ -117,13 +121,21 @@ export async function onMessage(
   // let's assume that all messages are an attempt to write
   // and as such, we'll ignore any message coming from a connection
   // that doesn't have that permission.
-  const hasWritePermissions =
-    conn.authorizationType === 'WRITE' || conn.authorizationType === 'ADMIN';
-  const readOnly = !hasWritePermissions;
+  const type = conn.authorizationType;
+  if (!type) {
+    return { statusCode: 401 };
+  }
+  const permissions = [{ type: parsePermissionType(type) }];
+  const canRead = hasMinimumPermission('READ')(permissions);
+  if (!canRead) {
+    return { statusCode: 401 };
+  }
+
+  const canWrite = hasMinimumPermission('WRITE')(permissions);
 
   const resource = getDefined(conn.room, 'no room in connection');
-  const ops = [processMessage(resource, message, connId, readOnly)];
-  if (hasWritePermissions) {
+  const ops = [processMessage(resource, message, connId, !!canRead)];
+  if (canWrite) {
     ops.push(broadcast(resource, message, connId));
     ops.push(maybeStoreMessage(resource, message));
   }

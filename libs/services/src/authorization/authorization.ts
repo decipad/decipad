@@ -4,29 +4,8 @@ import {
   PermissionType,
   PermissionRecord,
 } from '@decipad/backendtypes';
-
 import tables from '../tables';
-
-const permissionTypeToPermissionLevel: Record<PermissionType, number> = {
-  ADMIN: 3,
-  WRITE: 2,
-  READ: 1,
-};
-
-function maximumPermissionIn(
-  permissions: PermissionRecord[]
-): PermissionType | null {
-  let maximumPermissionType: PermissionType | null = null;
-  let maximumPermissionLevel = 0;
-  for (const permission of permissions) {
-    const permissionLevel = permissionTypeToPermissionLevel[permission.type];
-    if (permissionLevel > maximumPermissionLevel) {
-      maximumPermissionType = permission.type;
-      maximumPermissionLevel = permissionLevel;
-    }
-  }
-  return maximumPermissionType;
-}
+import { hasMinimumPermission } from './minimum-permission';
 
 function canonizeResource(resource: string): string {
   const [type, id] = resource.split('/').filter(notEmpty);
@@ -76,22 +55,9 @@ export async function isAuthorized({
       ).Items
     : [];
 
-  const maximumPermissionType = maximumPermissionIn([
-    ...userPermissions,
-    ...secretPermissions,
-  ]);
-  if (!maximumPermissionType) {
-    return null;
-  }
-  const minimumPermissionLevel =
-    permissionTypeToPermissionLevel[minimumPermissionType];
-  const maximumPermissionLevel =
-    permissionTypeToPermissionLevel[maximumPermissionType];
-
-  if (minimumPermissionLevel > maximumPermissionLevel) {
-    return null;
-  }
-  return maximumPermissionType;
+  const verify = hasMinimumPermission(minimumPermissionType);
+  const allUserPermissions = [...userPermissions, ...secretPermissions];
+  return verify(allUserPermissions);
 }
 
 export async function expectAuthorized({
