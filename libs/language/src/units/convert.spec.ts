@@ -78,12 +78,12 @@ describe('convert', () => {
   });
 
   it('converts between length units', () => {
-    expect(convertBetweenUnits(F(2), U('meters'), U('inches'))).toMatchObject(
-      F(393701, 5000)
-    );
     expect(
-      convertBetweenUnits(F(78.7402), U('inches'), U('metres'))
-    ).toMatchObject(F(2));
+      convertBetweenUnits(F(0.0254), U('meters'), U('inches'))
+    ).toMatchObject(F(1));
+    expect(convertBetweenUnits(F(1), U('in'), U('yd'))).toMatchObject(F(1, 36));
+    expect(convertBetweenUnits(F(1), U('in'), U('ft'))).toMatchObject(F(1, 12));
+    expect(convertBetweenUnits(F(1), U('ft'), U('in'))).toMatchObject(F(12));
     expect(convertBetweenUnits(F(2), U('meter'), U('angstroms'))).toMatchObject(
       F(2e10)
     );
@@ -91,28 +91,62 @@ describe('convert', () => {
       F(2)
     );
     expect(
-      convertBetweenUnits(F(2000000), U('meters'), U('miles'))
-    ).toMatchObject(F(2000000, 1609));
-    expect(convertBetweenUnits(F(1.243), U('mile'), U('meter'))).toMatchObject(
-      F(2199008961900839, 1099511627776)
-    );
-    expect(convertBetweenUnits(F(20), U('feet'), U('miles'))).toMatchObject(
-      F(20000, 5279129)
+      convertBetweenUnits(F(1609.344), U('meters'), U('miles'))
+    ).toMatchObject(F(1));
+    expect(convertBetweenUnits(F(1), U('mile'), U('ft'))).toMatchObject(
+      F(5280)
     );
     expect(
       convertBetweenUnits(F(20), U('smoot'), U('angstroms'))
     ).toMatchObject(F(340400000000));
-    expect(convertBetweenUnits(F(20), U('nmi'), U('miles'))).toMatchObject(
-      F(37040, 1609)
-    );
+    expect(convertBetweenUnits(F(1), U('nmi'), U('m'))).toMatchObject(F(1852));
     expect(convertBetweenUnits(F(20), U('furlong'), U('yard'))).toMatchObject(
       F(4400)
     );
     expect(convertBetweenUnits(F(4400), U('yard'), U('furlong'))).toMatchObject(
       F(20)
     );
-    expect(convertBetweenUnits(F(2), U('angstroms'), U('feet'))).toMatchObject(
-      F(3281, 5000000000000)
+    expect(
+      convertBetweenUnits(F(100000000), U('angstroms'), U('m'))
+    ).toMatchObject(F(1, 100));
+    expect(convertBetweenUnits(F(1), U('angstroms'), U('fm'))).toMatchObject(
+      F(100000)
+    );
+    /*
+    todo: when precision goes up this can be uncommented
+    expect(convertBetweenUnits(F(1e11), U('a0'), U('m'))).toMatchObject(
+      F('5.29177210903(80)')
+    ); */
+    expect(convertBetweenUnits(F(1), U('chain'), U('feet'))).toMatchObject(
+      F(66)
+    );
+    expect(convertBetweenUnits(F(1), U('ftm'), U('feet'))).toMatchObject(F(6));
+    expect(convertBetweenUnits(F(1), U('fur'), U('mi'))).toMatchObject(F(1, 8));
+    expect(convertBetweenUnits(F(1), U('fur'), U('chain'))).toMatchObject(
+      F(10)
+    );
+    expect(convertBetweenUnits(F(1), U('fur'), U('ft'))).toMatchObject(F(660));
+    expect(convertBetweenUnits(F(1), U('fur'), U('yd'))).toMatchObject(F(220));
+    expect(convertBetweenUnits(F(1), U('ly'), U('m'))).toMatchObject(
+      F(9.4607304725808e15)
+    );
+    expect(
+      convertBetweenUnits(F(2 * 9.4607304725808e15), U('m'), U('ly'))
+    ).toMatchObject(F(2));
+    expect(convertBetweenUnits(F(1), U('lnk'), U('in'))).toMatchObject(
+      F(198, 25)
+    );
+    expect(convertBetweenUnits(F(1), U('marathon'), U('meters'))).toMatchObject(
+      F(42195)
+    );
+    expect(convertBetweenUnits(F(1), U('parsec'), U('m'))).toMatchObject(
+      F(30856775814913700)
+    );
+    expect(convertBetweenUnits(F(72.272), U('point'), U('in'))).toMatchObject(
+      F(1)
+    );
+    expect(convertBetweenUnits(F(1), U('in'), U('twip'))).toMatchObject(
+      F(1440)
     );
   });
 
@@ -261,12 +295,8 @@ describe('convert', () => {
 
   it('can convert between known units with negative exponent', () => {
     expect(
-      convertBetweenUnits(
-        F(100),
-        U('feet', { exp: -1 }),
-        U('meters', { exp: -1 })
-      )
-    ).toMatchObject(F(3281, 10));
+      convertBetweenUnits(F(1), U('ft', { exp: -1 }), U('in', { exp: -1 }))
+    ).toMatchObject(F(1, 12));
   });
 
   it('can convert between known units with negative exponent (2)', () => {
@@ -318,7 +348,7 @@ describe('convert', () => {
         U([u('joules'), u('m', { exp: -1 })]),
         U([u('calories'), u('foot', { exp: -1 })])
       )
-    ).toMatchObject(F(12500000, 1715963));
+    ).toMatchObject(F(3810, 523));
   });
 
   it('can convert mixed known and unknown units (1)', () => {

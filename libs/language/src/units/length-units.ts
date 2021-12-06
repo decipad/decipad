@@ -1,5 +1,9 @@
+import Fraction from 'fraction.js';
 import { UnitOfMeasure } from './known-units';
 import { identity } from '../utils';
+
+const inch = 0.0254;
+const foot = 12 * inch;
 
 export const units: UnitOfMeasure[] = [
   {
@@ -13,15 +17,8 @@ export const units: UnitOfMeasure[] = [
     name: 'inch',
     abbreviations: ['in'],
     baseQuantity: 'length',
-    toBaseQuantity: (inches) => inches.div(39.3701),
-    fromBaseQuantity: (meters) => meters.mul(39.3701),
-  },
-  {
-    name: 'foot',
-    abbreviations: ['ft'],
-    baseQuantity: 'length',
-    toBaseQuantity: (feet) => feet.div(32808399).mul(1000000),
-    fromBaseQuantity: (meters) => meters.mul(32808399).div(1000000),
+    toBaseQuantity: (inches) => inches.mul(inch),
+    fromBaseQuantity: (meters) => meters.div(inch),
   },
   {
     name: 'yard',
@@ -34,14 +31,14 @@ export const units: UnitOfMeasure[] = [
     name: 'furlong',
     baseQuantity: 'length',
     toBaseQuantity: (furlongs) => furlongs.mul(201.168),
-    fromBaseQuantity: (furlongs) => furlongs.div(201.168),
+    fromBaseQuantity: (meters) => meters.div(201.168),
   },
   {
     name: 'mile',
     abbreviations: ['mi'],
     baseQuantity: 'length',
-    toBaseQuantity: (miles) => miles.mul(1609),
-    fromBaseQuantity: (meters) => meters.div(1609),
+    toBaseQuantity: (miles) => miles.mul(1609.344),
+    fromBaseQuantity: (meters) => meters.div(1609.344),
   },
   {
     name: 'nauticalmile',
@@ -59,6 +56,13 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: (meters) => meters.mul(1e10),
   },
   {
+    name: 'fermi',
+    baseQuantity: 'length',
+    abbreviations: ['fm'],
+    toBaseQuantity: (fm) => fm.div(1e15),
+    fromBaseQuantity: (meters) => meters.mul(1e15),
+  },
+  {
     name: 'smoot',
     baseQuantity: 'length',
     toBaseQuantity: (smoots) => smoots.mul(1.702),
@@ -68,7 +72,87 @@ export const units: UnitOfMeasure[] = [
     name: 'foot',
     baseQuantity: 'length',
     abbreviations: ['ft'],
-    toBaseQuantity: (feet) => feet.div(3.281),
-    fromBaseQuantity: (meters) => meters.mul(3.281),
+    toBaseQuantity: (ft) => ft.mul(foot),
+    fromBaseQuantity: (meters) => meters.div(foot),
+  },
+  {
+    name: 'astronomicalunit',
+    abbreviations: ['au'],
+    baseQuantity: 'length',
+    toBaseQuantity: (au) => au.mul(149597870700),
+    fromBaseQuantity: (meters) => meters.div(149597870700),
+  },
+  {
+    // https://physics.nist.gov/cgi-bin/cuu/Value?bohrrada0
+    name: 'bohr',
+    abbreviations: ['a0', 'a₀'],
+    pretty: (n) => `${n} a₀`,
+    baseQuantity: 'length',
+    toBaseQuantity: (a0) =>
+      a0.mul(new Fraction('5.29177210903(80)')).div(10e11),
+    fromBaseQuantity: (meters) =>
+      meters.div(new Fraction('5.29177210903(80)')).mul(10e11),
+  },
+  {
+    name: 'chain',
+    baseQuantity: 'length',
+    abbreviations: ['ch'],
+    toBaseQuantity: (ch) => ch.mul(foot).mul(66),
+    fromBaseQuantity: (meters) => meters.div(foot).div(66),
+  },
+  {
+    name: 'fathom',
+    baseQuantity: 'length',
+    abbreviations: ['ftm'],
+    toBaseQuantity: (ftm) => ftm.mul(foot).mul(6),
+    fromBaseQuantity: (meters) => meters.div(foot).div(6),
+  },
+  {
+    name: 'furlong',
+    baseQuantity: 'length',
+    abbreviations: ['fur'],
+    toBaseQuantity: (fur) => fur.mul(201.168),
+    fromBaseQuantity: (meters) => meters.div(201.168),
+  },
+  {
+    name: 'lightyear',
+    abbreviations: ['ly'],
+    baseQuantity: 'length',
+    toBaseQuantity: (ly) => ly.mul(9.4607304725808e15),
+    fromBaseQuantity: (meters) => meters.div(9.4607304725808e15),
+  },
+  {
+    name: 'link',
+    baseQuantity: 'length',
+    abbreviations: ['lnk'],
+    toBaseQuantity: (lnk) => lnk.mul(foot).mul(0.66),
+    fromBaseQuantity: (meters) => meters.div(foot).div(0.66),
+  },
+  {
+    name: 'marathon',
+    baseQuantity: 'length',
+    toBaseQuantity: (marathon) => marathon.mul(42195),
+    fromBaseQuantity: (meters) => meters.div(42195),
+  },
+  {
+    name: 'parsec',
+    baseQuantity: 'length',
+    abbreviations: ['pc'],
+    toBaseQuantity: (pc) => pc.mul(30856775814913700),
+    fromBaseQuantity: (meters) => meters.div(30856775814913700),
+  },
+  {
+    name: 'point',
+    baseQuantity: 'length',
+    abbreviations: ['pt'],
+    toBaseQuantity: (pt) => pt.mul(inch).div(72.272),
+    fromBaseQuantity: (meters) => meters.div(inch).mul(72.272),
+  },
+  {
+    name: 'twip',
+    baseQuantity: 'length',
+    abbreviations: ['twp'],
+    toBaseQuantity: (twp) => twp.mul(inch).div(1440),
+    fromBaseQuantity: (meters) => meters.div(inch).mul(1440),
   },
 ];
