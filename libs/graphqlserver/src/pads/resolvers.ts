@@ -90,7 +90,7 @@ const resolvers = {
         throw new UserInputError(`Unknown workspace with id ${workspaceId}`);
       }
 
-      if (!workspace.public) {
+      if (!workspace.isPublic) {
         const user = loadUser(context);
         await expectAuthorized({
           resource: `/workspaces/${workspaceId}`,
@@ -156,49 +156,32 @@ const resolvers = {
       return clonedPad;
     },
 
-    async sharePadWithWorld(
+    async setPadPublic(
       _: unknown,
-      { id }: { id: ID },
+      { id, isPublic }: { id: ID; isPublic: boolean },
       context: GraphqlContext
     ): Promise<Pad> {
       const resource = `/pads/${id}`;
+      console.log('hey 1');
       await isAuthenticatedAndAuthorized(resource, context, 'ADMIN');
-
+      console.log('hey 2');
       const data = await tables();
       const pad = await data.pads.get({ id });
       if (!pad) {
         throw new UserInputError('No such pad');
       }
-
+      console.log('hey 3');
       const user = requireUser(context);
-      const publicWorkspace = await ensurePublicWorkspaceForUser(user);
+      console.log('hey 4');
+      const targetWorkspace = await (isPublic
+        ? ensurePublicWorkspaceForUser(user)
+        : ensurePrivateWorkspaceForUser(user));
 
-      pad.public = true;
-      pad.workspace_id = publicWorkspace.id;
+      pad.isPublic = isPublic;
+      pad.workspace_id = targetWorkspace.id;
+      console.log('hey 5');
       await data.pads.put(pad);
-      return pad;
-    },
-
-    async unsharePadWithWorld(
-      _: unknown,
-      { id }: { id: ID },
-      context: GraphqlContext
-    ): Promise<Pad> {
-      const resource = `/pads/${id}`;
-      await isAuthenticatedAndAuthorized(resource, context, 'ADMIN');
-
-      const data = await tables();
-      const pad = await data.pads.get({ id });
-      if (!pad) {
-        throw new UserInputError('No such pad');
-      }
-
-      const user = requireUser(context);
-      const privateWorkspace = await ensurePrivateWorkspaceForUser(user);
-
-      pad.public = false;
-      pad.workspace_id = privateWorkspace.id;
-      await data.pads.put(pad);
+      console.log('pad is', pad);
       return pad;
     },
   },

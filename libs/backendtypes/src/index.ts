@@ -57,13 +57,13 @@ export type RoleInvitation = {
 export type Workspace = {
   id: ID;
   name: string;
-  public?: boolean;
+  isPublic?: boolean;
   roles: Role[];
 };
 
 export type WorkspaceInput = {
   name: string;
-  public?: boolean;
+  isPublic?: boolean;
 };
 
 export type UserAccess = {
@@ -265,12 +265,12 @@ export type PadAccessRecord = {
 export interface PadRecord extends TableRecordBase {
   name: string;
   workspace_id: ID;
-  public?: boolean;
+  isPublic?: boolean;
 }
 
 export interface WorkspaceRecord extends TableRecordBase {
   name: string;
-  public?: boolean;
+  isPublic?: boolean;
 }
 
 export interface TagRecord extends TableRecordBase {

@@ -57,7 +57,7 @@ export async function create(user: UserInput): Promise<UserWithSecret> {
   await createWorkspace(
     {
       name: publicWorkspaceNameFor(newUser),
-      public: true,
+      isPublic: true,
     },
     newUser
   );

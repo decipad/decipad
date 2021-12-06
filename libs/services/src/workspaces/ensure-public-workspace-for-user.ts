@@ -12,11 +12,11 @@ export async function ensurePublicWorkspaceForUser(
       IndexName: 'byUserId',
       KeyConditionExpression:
         'user_id = :user_id AND resource_type = :resource_type',
-      FilterExpression: 'public = :public',
+      FilterExpression: 'isPublic = :isPublic',
       ExpressionAttributeValues: {
         ':user_id': user.id,
         ':resource_type': 'workspaces',
-        ':public': true,
+        ':isPublic': true,
       },
     })
   ).Items;
@@ -27,7 +27,7 @@ export async function ensurePublicWorkspaceForUser(
   return create(
     {
       name: publicWorkspaceNameFor(user),
-      public: true,
+      isPublic: true,
     },
     user
   );

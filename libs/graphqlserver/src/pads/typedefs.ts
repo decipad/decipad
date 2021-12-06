@@ -24,6 +24,7 @@ export default gql`
     myPermissionType: PermissionType
     workspace: Workspace!
     createdAt: DateTime
+    isPublic: Boolean
   }
 
   type PagedPadResult {
@@ -50,8 +51,7 @@ export default gql`
     removePad(id: ID!): Boolean
     duplicatePad(id: ID!): Pad!
 
-    sharePadWithWorld(id: ID!): Pad!
-    unsharePadWithWorld(id: ID!): Pad!
+    setPadPublic(id: ID!, isPublic: Boolean): Pad!
 
     sharePadWithRole(
       id: ID!
