@@ -38,6 +38,7 @@ const padResource = Resource({
   pubSubChangeTopic: 'padsChanged',
   dataTable: async () => (await tables()).pads,
   toGraphql: (d: PadRecord) => d,
+  isPublic: (d: PadRecord) => !!d.isPublic,
 
   newRecordFrom: ({
     workspaceId,
@@ -172,7 +173,7 @@ const resolvers = {
       }
       console.log('hey 3');
       const user = requireUser(context);
-      console.log('hey 4');
+      console.log('hey 4', isPublic);
       const targetWorkspace = await (isPublic
         ? ensurePublicWorkspaceForUser(user)
         : ensurePrivateWorkspaceForUser(user));

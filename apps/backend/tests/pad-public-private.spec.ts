@@ -91,7 +91,7 @@ test('public and private pads', (ctx) => {
     expect(pad).toMatchObject({
       isPublic: true,
       workspace: {
-        name: `Someone's Public Workspace`,
+        name: `Test's Public Workspace`,
         isPublic: true,
       },
     });
