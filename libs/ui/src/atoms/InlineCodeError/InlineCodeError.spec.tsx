@@ -5,7 +5,7 @@ import { InlineCodeError } from './InlineCodeError';
 
 it('renders error icon', () => {
   const { getByTitle } = render(<InlineCodeError message="" url="" />);
-  expect(getByTitle('Info')).toBeInTheDocument();
+  expect(getByTitle(/info/i)).toBeInTheDocument();
 });
 
 it('renders message when hovering the icon', async () => {
@@ -15,7 +15,7 @@ it('renders message when hovering the icon', async () => {
 
   expect(await queryByText('Message')).toBeNull();
 
-  userEvent.hover(getByTitle('Info'));
+  userEvent.hover(getByTitle(/info/i));
 
   expect(await findByText('Message')).toBeInTheDocument();
 });
@@ -25,12 +25,12 @@ it('renders documentation url when hovering the icon', async () => {
     <InlineCodeError message="" url="http://decipad.com" />
   );
 
-  expect(await queryByText(/docs/)).toBeNull();
+  expect(await queryByText(/doc/i)).toBeNull();
 
-  userEvent.hover(getByTitle('Info'));
+  userEvent.hover(getByTitle(/info/i));
 
-  expect(await findByText(/docs/)).toBeInTheDocument();
-  expect(await findByText(/docs/)).toHaveAttribute(
+  expect(await findByText(/doc/i)).toBeInTheDocument();
+  expect(await findByText(/doc/i)).toHaveAttribute(
     'href',
     'http://decipad.com'
   );
