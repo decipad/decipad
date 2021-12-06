@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { organisms, useResults } from '@decipad/ui';
 import { PlatePluginComponent } from '@udecode/plate';
 import { IdentifiedResult, isSyntaxError } from '@decipad/language';
+import { docs } from '@decipad/routing';
 import { useComputer } from '../../contexts/Computer';
 
 export const CodeBlock: PlatePluginComponent = ({
@@ -50,7 +51,7 @@ function getSyntaxError(block: IdentifiedResult) {
     ? {
         line: isSyntaxError(block.error) ? block.error.token.line + 1 : 1,
         message: 'Syntax Error',
-        url: 'https://dev.decipad.com/docs/docs/language',
+        url: `${docs({}).$}/docs/language`,
       }
     : undefined;
 }
