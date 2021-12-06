@@ -148,6 +148,12 @@ describe('convert', () => {
     expect(convertBetweenUnits(F(1), U('in'), U('twip'))).toMatchObject(
       F(1440)
     );
+    expect(convertBetweenUnits(F(1), U('spat'), U('m'))).toMatchObject(F(1e12));
+    expect(convertBetweenUnits(F(1), U('rope'), U('ft'))).toMatchObject(F(20));
+    expect(convertBetweenUnits(F(1), U('rd'), U('ft'))).toMatchObject(F(16.5));
+    expect(convertBetweenUnits(F(1), U('nl'), U('nmi'))).toMatchObject(F(3));
+    expect(convertBetweenUnits(F(0.001), U('fm'), U('am'))).toMatchObject(F(1));
+    expect(convertBetweenUnits(F(1), U('hand'), U('in'))).toMatchObject(F(4));
   });
 
   it('converts between volume units', () => {

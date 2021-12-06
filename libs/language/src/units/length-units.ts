@@ -48,12 +48,26 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: (meters) => meters.div(1852),
   },
   {
+    name: 'nauticalleague',
+    abbreviations: ['nl'],
+    baseQuantity: 'length',
+    toBaseQuantity: (nl) => nl.mul(5556),
+    fromBaseQuantity: (meters) => meters.div(5556),
+  },
+  {
     name: 'angstrom',
     baseQuantity: 'length',
     abbreviations: ['Å'],
     pretty: (n) => `${n} Å`,
     toBaseQuantity: (angstroms) => angstroms.div(1e10),
     fromBaseQuantity: (meters) => meters.mul(1e10),
+  },
+  {
+    name: 'attometre',
+    baseQuantity: 'length',
+    abbreviations: ['am'],
+    toBaseQuantity: (am) => am.div(1e18),
+    fromBaseQuantity: (meters) => meters.mul(1e18),
   },
   {
     name: 'fermi',
@@ -154,5 +168,30 @@ export const units: UnitOfMeasure[] = [
     abbreviations: ['twp'],
     toBaseQuantity: (twp) => twp.mul(inch).div(1440),
     fromBaseQuantity: (meters) => meters.div(inch).mul(1440),
+  },
+  {
+    name: 'spat',
+    baseQuantity: 'length',
+    toBaseQuantity: (x) => x.mul(1e12),
+    fromBaseQuantity: (meters) => meters.div(1e12),
+  },
+  {
+    name: 'rope',
+    baseQuantity: 'length',
+    toBaseQuantity: (x) => x.mul(6.096),
+    fromBaseQuantity: (meters) => meters.div(6.096),
+  },
+  {
+    name: 'rod',
+    baseQuantity: 'length',
+    abbreviations: ['rd'],
+    toBaseQuantity: (x) => x.mul(5.0292),
+    fromBaseQuantity: (meters) => meters.div(5.0292),
+  },
+  {
+    name: 'hand',
+    baseQuantity: 'length',
+    toBaseQuantity: (x) => x.mul(0.1016),
+    fromBaseQuantity: (meters) => meters.div(0.1016),
   },
 ];
