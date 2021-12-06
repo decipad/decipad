@@ -21,7 +21,7 @@ const topbarLeftSideStyles = css({
   height: '32px',
   display: 'grid',
   gridTemplateColumns: 'repeat(2, minmax(32px, auto))',
-  gap: '1rem',
+  gap: '6px',
 });
 
 const topbarRightSideStyles = css({
