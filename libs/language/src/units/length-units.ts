@@ -1,4 +1,3 @@
-import Fraction from 'fraction.js';
 import { UnitOfMeasure } from './known-units';
 import { identity } from '../utils';
 
@@ -97,15 +96,12 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: (meters) => meters.div(149597870700),
   },
   {
-    // https://physics.nist.gov/cgi-bin/cuu/Value?bohrrada0
     name: 'bohr',
     abbreviations: ['a0', 'a₀'],
     pretty: (n) => `${n} a₀`,
     baseQuantity: 'length',
-    toBaseQuantity: (a0) =>
-      a0.mul(new Fraction('5.29177210903(80)')).div(10e11),
-    fromBaseQuantity: (meters) =>
-      meters.div(new Fraction('5.29177210903(80)')).mul(10e11),
+    toBaseQuantity: (a0) => a0.mul(5.29177210903).div(1e11),
+    fromBaseQuantity: (meters) => meters.div(5.29177210903).mul(1e11),
   },
   {
     name: 'chain',

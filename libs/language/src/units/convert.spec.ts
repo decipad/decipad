@@ -112,11 +112,6 @@ describe('convert', () => {
     expect(convertBetweenUnits(F(1), U('angstroms'), U('fm'))).toMatchObject(
       F(100000)
     );
-    /*
-    todo: when precision goes up this can be uncommented
-    expect(convertBetweenUnits(F(1e11), U('a0'), U('m'))).toMatchObject(
-      F('5.29177210903(80)')
-    ); */
     expect(convertBetweenUnits(F(1), U('chain'), U('feet'))).toMatchObject(
       F(66)
     );
@@ -154,6 +149,21 @@ describe('convert', () => {
     expect(convertBetweenUnits(F(1), U('nl'), U('nmi'))).toMatchObject(F(3));
     expect(convertBetweenUnits(F(0.001), U('fm'), U('am'))).toMatchObject(F(1));
     expect(convertBetweenUnits(F(1), U('hand'), U('in'))).toMatchObject(F(4));
+  });
+
+  it.todo('test precision');
+  // todo: when precision goes up this can be uncommented
+  //
+  // you would need to go into the definiton and change the
+  // 1e11 to 1e-11. Then just move it next to the number and remove the operation
+  // that was `mul` or `div` the 1e11
+  //
+  // toBaseQuantity: (a0) => a0.mul(5.291772109031e-11)
+  //
+  it('converts the big numbers', () => {
+    expect(
+      convertBetweenUnits(F(100000000000), U('bohr'), U('m'))
+    ).toMatchObject(F(33672980, 6363271));
   });
 
   it('converts between volume units', () => {
