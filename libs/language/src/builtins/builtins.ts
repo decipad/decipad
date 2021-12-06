@@ -1,6 +1,6 @@
 import { produce } from 'immer';
 import { dequal } from 'dequal';
-import Fraction from 'fraction.js';
+import Fraction from '@decipad/fraction';
 
 import type { AST } from '../parser';
 import { Type, build as t } from '../type';
@@ -39,8 +39,11 @@ const exponentiationFunctor = ([a, b]: Type[], values?: AST.Expression[]) => {
   return binopFunctor([a, removeUnit(b)]).mapType(
     produce((arg1) => {
       for (const unit of arg1.unit?.args ?? []) {
-        unit.exp =
-          (unit.exp || 1) * (getDefined(bValue.args[1]).valueOf() as number);
+        unit.exp = BigInt(
+          new Fraction(unit.exp || 1n)
+            .mul(getDefined(bValue.args[1]).valueOf() as Fraction)
+            .valueOf()
+        );
       }
     })
   );
@@ -239,9 +242,9 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
     fnValuesNoAutomap: (a: Value[]) => {
       const v = a[0];
       if (v instanceof Column) {
-        return fromJS(v.rowCount);
+        return fromJS(new Fraction(v.rowCount));
       }
-      return fromJS(1);
+      return fromJS(new Fraction(1));
     },
     functorNoAutomap: () => t.number(),
   },
@@ -292,9 +295,9 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
       const aData = a.getData();
       const aElements = Array.isArray(aData) ? aData : [aData];
       return fromJS(
-        aElements.reduce<number>(
-          (count, elem) => (elem.valueOf() ? count + 1 : count),
-          0
+        aElements.reduce<Fraction>(
+          (count, elem) => (elem.valueOf() ? count.add(1) : count),
+          new Fraction(0)
         )
       );
     },
@@ -359,7 +362,7 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
       }
 
       const indices = approximateSubsetSumIndices(
-        upperBound.getData() as number,
+        (upperBound.getData() as Fraction).valueOf(),
         table.getData() as unknown[][],
         columnIndex
       );
@@ -459,9 +462,11 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
     {
       argTypes: ['number', 'number'],
       fnValues: (a, b) => {
-        const [aStart, aEnd] = a.getData() as number[];
-        const bNumber = b.getData() as number;
-        return fromJS(bNumber >= aStart && bNumber <= aEnd);
+        const [aStart, aEnd] = a.getData() as Fraction[];
+        const bNumber = b.getData() as Fraction;
+        return fromJS(
+          bNumber.compare(aStart) >= 0 && bNumber.compare(aEnd) <= 0
+        );
       },
       functor: ([a, b]): Type =>
         Type.combine(
@@ -485,9 +490,12 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
   containsdate: {
     argCount: 2,
     fnValues: (range, date) => {
-      const [rStart, rEnd] = range.getData() as number[];
+      const [rStart, rEnd] = range.getData() as Fraction[];
       const dateVal = getInstanceof(date, Date);
-      return fromJS(rStart <= dateVal.getData() && rEnd >= dateVal.getEnd());
+      return fromJS(
+        rStart.compare(new Fraction(dateVal.getData())) <= 0 &&
+          rEnd.compare(new Fraction(dateVal.getEnd())) >= 0
+      );
     },
     functor: ([a, b]) =>
       Type.combine(a.getRangeOf().isDate(), b.isDate(), t.boolean()),

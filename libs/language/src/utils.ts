@@ -1,4 +1,4 @@
-import Fraction from 'fraction.js';
+import Fraction from '@decipad/fraction';
 import { Class } from 'utility-types';
 import { AST, Time } from '.';
 
@@ -40,7 +40,7 @@ export function l(value: LitType, ...units: AST.Unit[]): AST.Literal {
 
   if (typeof value === 'number') {
     const fraction = new Fraction(value);
-    return n('literal', 'number', value, unitArg, fraction);
+    return n('literal', 'number', fraction, unitArg);
   } else if (typeof value === 'boolean') {
     return n('literal', 'boolean', value);
   } else {
@@ -48,7 +48,7 @@ export function l(value: LitType, ...units: AST.Unit[]): AST.Literal {
   }
 }
 
-export function timeQuantity(items: { [unit in Time.Unit]?: number }) {
+export function timeQuantity(items: { [unit in Time.Unit]?: bigint }) {
   return n(
     'time-quantity',
     ...Object.entries(items).flatMap(([k, v]) => [
@@ -303,7 +303,7 @@ export function identity<T>(o: T): T {
   return o;
 }
 
-export function F(n: number, d = 1) {
+export function F(n: number | BigInt, d: number | BigInt = 1n) {
   return new Fraction(n, d);
 }
 
@@ -314,7 +314,7 @@ export function u(
   if (typeof unit === 'string') {
     unit = {
       unit,
-      exp: 1,
+      exp: 1n,
       multiplier: 1,
       known: true,
     };

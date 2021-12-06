@@ -81,7 +81,7 @@ describe('ranges', () => {
 
     expect(await runOne(r)).toEqual([
       { d: 1, n: d('2020-01-01'), s: 1 },
-      { d: 1, n: d('2020-12-01') - 1, s: 1 },
+      { d: 1, n: d('2020-12-01') - 1n, s: 1 },
     ]);
 
     expect(
@@ -111,7 +111,7 @@ describe('ranges', () => {
 
   it('evaluates ranges of dates (2)', async () => {
     expect(
-      await runOne(range(n('date', 'year', 2020), n('date', 'year', 2022)))
+      await runOne(range(n('date', 'year', 2020n), n('date', 'year', 2022n)))
     ).toEqual([
       { d: 1, n: Date.UTC(2020, 0), s: 1 },
       { d: 1, n: Date.UTC(2023, 0) - 1, s: 1 },
@@ -141,7 +141,7 @@ describe('sequences', () => {
 
     const dates = (await runOne(
       seq(date('2020-01', 'year'), date('2020-01', 'year'), n('ref', 'month'))
-    )) as number[];
+    )) as bigint[];
 
     expect(dates.length).toEqual(12);
     expect(dates[0]).toEqual(parseUTCDate('2020-01'));
@@ -269,7 +269,7 @@ describe('dates', () => {
 
 describe('Time quantities', () => {
   it('can be evaluated', async () => {
-    const q = timeQuantity({ year: 4, day: 3 });
+    const q = timeQuantity({ year: 4n, day: 3n });
     expect(await runOne(q)).toEqual([
       ['year', 4],
       ['day', 3],
@@ -517,13 +517,13 @@ it('Can create columns with disparate types / dims', async () => {
 it('can expand directives', async () => {
   const minutes: AST.Unit = {
     unit: 'minutes',
-    exp: 1,
+    exp: 1n,
     multiplier: 1,
     known: true,
   };
   const hours: AST.Unit = {
     unit: 'hours',
-    exp: 1,
+    exp: 1n,
     multiplier: 1,
     known: true,
   };

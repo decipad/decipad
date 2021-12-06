@@ -1,4 +1,4 @@
-import { units } from '../utils';
+import { units, F } from '../utils';
 import { runTests } from './run-tests';
 
 runTests({
@@ -25,7 +25,7 @@ runTests({
             start: 3,
             end: 8,
           },
-          { d: 1, n: 10, s: 1 },
+          F(10),
         ],
         start: {
           char: 0,
@@ -88,7 +88,7 @@ runTests({
             start: 3,
             end: 16,
           },
-          { d: 1, n: 10, s: 1 },
+          F(10),
         ],
         start: {
           char: 0,
@@ -159,7 +159,7 @@ runTests({
               column: 17,
             },
           },
-          { d: 1, n: 10, s: 1 },
+          F(10),
         ],
         start: {
           char: 0,
@@ -190,7 +190,7 @@ runTests({
             multiplier: 1000,
             known: true,
           }),
-          { d: 1, n: 10, s: 1 },
+          F(10),
         ],
       },
     ],
@@ -211,7 +211,7 @@ runTests({
             multiplier: 1e9,
             known: true,
           }),
-          { d: 1, n: 2, s: 1 },
+          F(2),
         ],
       },
     ],
@@ -256,7 +256,7 @@ runTests({
               column: 6,
             },
           },
-          { d: 1, n: 3, s: 1 },
+          F(3),
         ],
         start: {
           char: 0,
@@ -327,7 +327,7 @@ runTests({
               column: 11,
             },
           },
-          { d: 1, n: 3, s: 1 },
+          F(3),
         ],
         start: {
           char: 0,
@@ -414,7 +414,7 @@ runTests({
               column: 17,
             },
           },
-          { d: 1, n: 3, s: 1 },
+          F(3),
         ],
         start: {
           char: 0,

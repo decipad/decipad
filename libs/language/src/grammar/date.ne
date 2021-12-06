@@ -23,16 +23,19 @@ const joinDateParts = (dateParts) => {
 }
 
 const makeDateFragmentReader = (key, len, min, max) => ([{text}], _l, reject) => {
-  const number = parseInt(text)
-  if (
-    text.length !== len ||
-    Number.isNaN(number) ||
-    number < min ||
-    number > max
-  ) {
-    return reject
-  } else {
-    return { [key]: number }
+  try {
+    const number = BigInt(text)
+    if (
+      text.length !== len ||
+      number < min ||
+      number > max
+    ) {
+      return reject
+    } else {
+      return { [key]: number }
+    }
+  } catch (err) {
+    return reject;
   }
 }
 %}
@@ -156,8 +159,8 @@ dateTimeZone -> "Z"                                     {%
 
 dateTimeZone -> ("+" | "-") %digits (":" %digits):?     {%
                                                         ([sign, h, m]) => {
-                                                          let hours = parseInt(h.value)
-                                                          let minutes = m ? parseInt(m[1].value) : 0
+                                                          let hours = BigInt(h.value)
+                                                          let minutes = m ? BigInt(m[1].value) : 0n
 
                                                           if (sign[0].value === "-") {
                                                             hours = -hours

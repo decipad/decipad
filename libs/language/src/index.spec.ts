@@ -1,5 +1,5 @@
 // E2e tests
-
+import Fraction from '@decipad/fraction';
 import { build as t, Type } from './type';
 import { runCode } from './run';
 import {
@@ -309,8 +309,8 @@ describe('Tables', () => {
         Column2: t.number(),
       }),
       value: objectToTupleValue({
-        Column1: [1, 2, 3],
-        Column2: [2, 4, 6],
+        Column1: [1n, 2n, 3n],
+        Column2: [2n, 4n, 6n],
       }),
     });
   });
@@ -329,8 +329,8 @@ describe('Tables', () => {
         Column2: t.number(),
       }),
       value: objectToTupleValue({
-        Column1: [1, 1, 1],
-        Column2: [1, 2, 3],
+        Column1: [1n, 1n, 1n],
+        Column2: [1n, 2n, 3n],
       }),
     });
   });
@@ -351,8 +351,8 @@ describe('Tables', () => {
         Column3: t.boolean(),
       }),
       value: objectToTupleValue({
-        Column1: [1, 2, 3],
-        Column2: [0.5, 1, 1.5],
+        Column1: [1n, 2n, 3n],
+        Column2: [new Fraction(1, 2), 1n, new Fraction(3, 2)],
         Column3: [false, false, true],
       }),
     });
@@ -575,8 +575,8 @@ describe('Units', () => {
     ).toMatchObject({
       type: {
         unit: units(
-          { exp: 1, known: true, multiplier: 1, unit: 'meter' },
-          { exp: -1, known: true, multiplier: 1, unit: 'second' }
+          { exp: 1n, known: true, multiplier: 1, unit: 'meter' },
+          { exp: -1n, known: true, multiplier: 1, unit: 'second' }
         ),
       },
       value: { d: 1, n: 1, s: 1 },
@@ -596,13 +596,13 @@ describe('Units', () => {
       type: {
         unit: units(
           {
-            exp: 1,
+            exp: 1n,
             known: true,
             multiplier: 1,
             unit: 'meters',
           },
           {
-            exp: -1,
+            exp: -1n,
             known: true,
             multiplier: 1,
             unit: 'seconds',
@@ -622,7 +622,7 @@ describe('Units', () => {
     ).toMatchObject({
       value: { d: 1, n: 6, s: 1 },
       type: {
-        unit: units({ exp: 1, known: true, multiplier: 1, unit: 'meters' }),
+        unit: units({ exp: 1n, known: true, multiplier: 1, unit: 'meters' }),
       },
     });
 
@@ -635,7 +635,7 @@ describe('Units', () => {
     ).toMatchObject({
       value: { d: 1, n: 2, s: 1 },
       type: {
-        unit: units({ exp: -1, known: true, multiplier: 1, unit: 'seconds' }),
+        unit: units({ exp: -1n, known: true, multiplier: 1, unit: 'seconds' }),
       },
     });
   });
@@ -763,7 +763,7 @@ describe('number units work together', () => {
         args: [
           {
             unit: 'bananas',
-            exp: 1,
+            exp: 1n,
             multiplier: 1,
             known: false,
           },
@@ -780,7 +780,7 @@ describe('number units work together', () => {
         args: [
           {
             unit: 'meters',
-            exp: 1,
+            exp: 1n,
             multiplier: 1,
             known: true,
           },
@@ -801,7 +801,7 @@ describe('number units work together', () => {
         args: [
           {
             unit: 'meters',
-            exp: 1,
+            exp: 1n,
             multiplier: 0.01,
             known: true,
           },
@@ -822,7 +822,7 @@ describe('number units work together', () => {
         args: [
           {
             unit: 'meters',
-            exp: 1,
+            exp: 1n,
             multiplier: 1,
             known: true,
           },
@@ -843,7 +843,7 @@ describe('number units work together', () => {
         args: [
           {
             unit: 'meters',
-            exp: 1,
+            exp: 1n,
             multiplier: 0.01,
             known: true,
           },
@@ -864,7 +864,7 @@ describe('number units work together', () => {
         args: [
           {
             unit: 'meters',
-            exp: 1,
+            exp: 1n,
             multiplier: 1,
             known: true,
           },
@@ -881,7 +881,7 @@ describe('number units work together', () => {
         args: [
           {
             unit: 'meters',
-            exp: 2,
+            exp: 2n,
             multiplier: 1,
             known: true,
           },
@@ -898,13 +898,13 @@ describe('number units work together', () => {
         args: [
           {
             unit: 'hours',
-            exp: 1,
+            exp: 1n,
             multiplier: 1,
             known: true,
           },
           {
             unit: 'meters',
-            exp: 1,
+            exp: 1n,
             multiplier: 1000,
             known: true,
           },
@@ -921,13 +921,13 @@ describe('number units work together', () => {
         args: [
           {
             unit: 'meters',
-            exp: 1,
+            exp: 1n,
             multiplier: 1000,
             known: true,
           },
           {
             unit: 'minute',
-            exp: -1,
+            exp: -1n,
             multiplier: 1,
             known: true,
           },
@@ -944,13 +944,13 @@ describe('number units work together', () => {
         args: [
           {
             unit: 'meters',
-            exp: 1,
+            exp: 1n,
             multiplier: 1000,
             known: true,
           },
           {
             unit: 'minutes',
-            exp: -1,
+            exp: -1n,
             multiplier: 1,
             known: true,
           },
@@ -967,7 +967,7 @@ describe('number units work together', () => {
         args: [
           {
             unit: 'miles',
-            exp: 1,
+            exp: 1n,
             multiplier: 1,
             known: true,
           },
@@ -1032,7 +1032,7 @@ describe('number units work together', () => {
   it('converts between complex units', async () => {
     expect(await runCode(`100 joules/km to calories/foot`)).toMatchObject({
       value: F(12500, 1715963),
-      type: t.number(U([u('calories'), u('foot', { exp: -1 })])),
+      type: t.number(U([u('calories'), u('foot', { exp: -1n })])),
     });
   });
 
@@ -1040,7 +1040,7 @@ describe('number units work together', () => {
     expect(await runCode(`1 bananas/second as bananas/minute`)).toMatchObject({
       value: F(60),
       type: t.number(
-        U([u('bananas', { known: false }), u('minute', { exp: -1 })])
+        U([u('bananas', { known: false }), u('minute', { exp: -1n })])
       ),
     });
   });
@@ -1051,7 +1051,7 @@ describe('number units work together', () => {
     ).toMatchObject({
       value: F(12355223382040881000, 952494359199781),
       type: t.number(
-        U([u('g', { multiplier: 1000 }), u('second', { exp: -2 })])
+        U([u('g', { multiplier: 1000 }), u('second', { exp: -2n })])
       ),
     });
   });
@@ -1059,7 +1059,7 @@ describe('number units work together', () => {
   it('expands expandable units (1)', async () => {
     expect(await runCode(`1 squaremeter + 2 m^2`)).toMatchObject({
       value: F(3),
-      type: t.number(U('m', { exp: 2 })),
+      type: t.number(U('m', { exp: 2n })),
     });
   });
 
@@ -1073,7 +1073,7 @@ describe('number units work together', () => {
   it('autoconverts expanding expandable units (3)', async () => {
     expect(await runCode(`2 bar + 1 newton/meter^2`)).toMatchObject({
       value: F(200001),
-      type: t.number(U([u('newton'), u('meter', { exp: -2 })])),
+      type: t.number(U([u('newton'), u('meter', { exp: -2n })])),
     });
   });
 
@@ -1122,7 +1122,7 @@ describe('number units work together', () => {
   it('autoconverts time units correctly', async () => {
     expect(await runCode(`1 hour / 3 minutes^2`)).toMatchObject({
       value: F(20),
-      type: t.number(U('minutes', { exp: -1 })),
+      type: t.number(U('minutes', { exp: -1n })),
     });
   });
 
@@ -1133,7 +1133,7 @@ describe('number units work together', () => {
       `)
     ).toMatchObject({
       value: F(1500),
-      type: t.number(U([u('hours'), u('months', { exp: -1 }), u('watts')])),
+      type: t.number(U([u('hours'), u('months', { exp: -1n }), u('watts')])),
     });
   });
 
@@ -1155,7 +1155,7 @@ describe('number units work together', () => {
       `)
     ).toMatchObject({
       value: F(6),
-      type: t.number(U([u('hours', { exp: -1 }), u('usd')])),
+      type: t.number(U([u('hours', { exp: -1n }), u('usd')])),
     });
   });
 
@@ -1166,7 +1166,7 @@ describe('number units work together', () => {
       `)
     ).toMatchObject({
       value: F(6),
-      type: t.number(U([u('hours', { exp: -1 }), u('usd')])),
+      type: t.number(U([u('hours', { exp: -1n }), u('usd')])),
     });
   });
 
@@ -1177,7 +1177,7 @@ describe('number units work together', () => {
       `)
     ).toMatchObject({
       value: F(1500),
-      type: t.number(U([u('months', { exp: -1 }), u('usd')])),
+      type: t.number(U([u('months', { exp: -1n }), u('usd')])),
     });
   });
 });

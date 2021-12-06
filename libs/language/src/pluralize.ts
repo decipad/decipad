@@ -6,6 +6,11 @@ addIrregularRule('USD', 'USD');
 addIrregularRule('EUR', 'EUR');
 addIrregularRule('are', 'are');
 addIrregularRule('s', 's');
+pluralize.addIrregularRule('h', 'h');
 
-export default pluralize;
+function pluralizeBigint(str: string, n: number | bigint = 2n) {
+  return pluralize(str, Number(n));
+}
+
+export default pluralizeBigint;
 export { singular, plural };

@@ -200,7 +200,7 @@ Array [
 describe('more models', () => {
   test('Discounted cash flow (for dogecoin)', async () => {
     const years = Array.from({ length: 4 }, (_, i) =>
-      cleanDate(Date.UTC(2020 + i, 0), 'year')
+      cleanDate(BigInt(Date.UTC(2020 + i, 0)), 'year')
     );
 
     expect(
@@ -282,7 +282,7 @@ describe('more models', () => {
 
   test('retirement model', async () => {
     const years = Array.from({ length: 3 }, (_, i) =>
-      cleanDate(Date.UTC(2020 + i, 0), 'year')
+      cleanDate(BigInt(Date.UTC(2020 + i, 0)), 'year')
     );
 
     expect(

@@ -38,10 +38,10 @@ it('computes a thing', async () => {
 
   expect(res).toMatchInlineSnapshot(`
     Array [
-      "block-AB/0 -> {\\"s\\":1,\\"n\\":0,\\"d\\":1}",
-      "block-AB/1 -> {\\"s\\":1,\\"n\\":1,\\"d\\":1}",
-      "block-C/0 -> {\\"s\\":1,\\"n\\":11,\\"d\\":1}",
-      "block-D/0 -> {\\"s\\":1,\\"n\\":111,\\"d\\":1}",
+      "block-AB/0 -> {\\"s\\":\\"1\\",\\"n\\":\\"0\\",\\"d\\":\\"1\\"}",
+      "block-AB/1 -> {\\"s\\":\\"1\\",\\"n\\":\\"1\\",\\"d\\":\\"1\\"}",
+      "block-C/0 -> {\\"s\\":\\"1\\",\\"n\\":\\"11\\",\\"d\\":\\"1\\"}",
+      "block-D/0 -> {\\"s\\":\\"1\\",\\"n\\":\\"111\\",\\"d\\":\\"1\\"}",
     ]
   `);
 });
@@ -63,26 +63,26 @@ it('retrieves syntax errors', async () => {
 it('infers+evaluates a deep program', async () => {
   expect(await testCompute(deeperProgram)).toMatchInlineSnapshot(`
     Array [
-      "block-0/0 -> {\\"s\\":1,\\"n\\":1,\\"d\\":1}",
-      "block-0/1 -> {\\"s\\":1,\\"n\\":123,\\"d\\":1}",
-      "block-1/0 -> {\\"s\\":1,\\"n\\":2,\\"d\\":1}",
-      "block-1/1 -> {\\"s\\":1,\\"n\\":2,\\"d\\":1}",
-      "block-1/2 -> {\\"s\\":1,\\"n\\":3,\\"d\\":1}",
-      "block-2/0 -> {\\"s\\":1,\\"n\\":2,\\"d\\":1}",
-      "block-2/1 -> {\\"s\\":1,\\"n\\":2,\\"d\\":1}",
+      "block-0/0 -> {\\"s\\":\\"1\\",\\"n\\":\\"1\\",\\"d\\":\\"1\\"}",
+      "block-0/1 -> {\\"s\\":\\"1\\",\\"n\\":\\"123\\",\\"d\\":\\"1\\"}",
+      "block-1/0 -> {\\"s\\":\\"1\\",\\"n\\":\\"2\\",\\"d\\":\\"1\\"}",
+      "block-1/1 -> {\\"s\\":\\"1\\",\\"n\\":\\"2\\",\\"d\\":\\"1\\"}",
+      "block-1/2 -> {\\"s\\":\\"1\\",\\"n\\":\\"3\\",\\"d\\":\\"1\\"}",
+      "block-2/0 -> {\\"s\\":\\"1\\",\\"n\\":\\"2\\",\\"d\\":\\"1\\"}",
+      "block-2/1 -> {\\"s\\":\\"1\\",\\"n\\":\\"2\\",\\"d\\":\\"1\\"}",
     ]
-`);
+  `);
 });
 
 it('returns type errors', async () => {
   expect(await testCompute(programContainingError)).toMatchInlineSnapshot(`
     Array [
-      "block-0/0 -> {\\"s\\":1,\\"n\\":1,\\"d\\":1}",
+      "block-0/0 -> {\\"s\\":\\"1\\",\\"n\\":\\"1\\",\\"d\\":\\"1\\"}",
       "block-0/1 -> Type Error",
-      "block-0/2 -> {\\"s\\":1,\\"n\\":2,\\"d\\":1}",
+      "block-0/2 -> {\\"s\\":\\"1\\",\\"n\\":\\"2\\",\\"d\\":\\"1\\"}",
       "block-0/3 -> Type Error",
     ]
-`);
+  `);
 });
 
 describe('caching', () => {
@@ -97,10 +97,10 @@ describe('caching', () => {
     expect(await computeOnTestComputer({ program: changedC }))
       .toMatchInlineSnapshot(`
       Array [
-        "block-AB/0 -> {\\"s\\":1,\\"n\\":0,\\"d\\":1}",
-        "block-AB/1 -> {\\"s\\":1,\\"n\\":1,\\"d\\":1}",
-        "block-C/0 -> {\\"s\\":1,\\"n\\":111,\\"d\\":10}",
-        "block-D/0 -> {\\"s\\":1,\\"n\\":1111,\\"d\\":10}",
+        "block-AB/0 -> {\\"s\\":\\"1\\",\\"n\\":\\"0\\",\\"d\\":\\"1\\"}",
+        "block-AB/1 -> {\\"s\\":\\"1\\",\\"n\\":\\"1\\",\\"d\\":\\"1\\"}",
+        "block-C/0 -> {\\"s\\":\\"1\\",\\"n\\":\\"111\\",\\"d\\":\\"10\\"}",
+        "block-D/0 -> {\\"s\\":\\"1\\",\\"n\\":\\"1111\\",\\"d\\":\\"10\\"}",
       ]
     `);
 
@@ -112,11 +112,11 @@ describe('caching', () => {
     });
     expect(await computeOnTestComputer({ program: broken }))
       .toMatchInlineSnapshot(`
-        Array [
-          "block-AB/0 -> {\\"s\\":1,\\"n\\":1,\\"d\\":2}",
-          "block-C/0 -> Type Error",
-          "block-D/0 -> Type Error",
-        ]
+      Array [
+        "block-AB/0 -> {\\"s\\":\\"1\\",\\"n\\":\\"1\\",\\"d\\":\\"2\\"}",
+        "block-C/0 -> Type Error",
+        "block-D/0 -> Type Error",
+      ]
     `);
 
     const noD = produce(unparsedProgram, (program) => {
@@ -124,11 +124,11 @@ describe('caching', () => {
     });
     expect(await computeOnTestComputer({ program: noD }))
       .toMatchInlineSnapshot(`
-        Array [
-          "block-AB/0 -> {\\"s\\":1,\\"n\\":0,\\"d\\":1}",
-          "block-AB/1 -> {\\"s\\":1,\\"n\\":1,\\"d\\":1}",
-          "block-C/0 -> {\\"s\\":1,\\"n\\":11,\\"d\\":1}",
-        ]
+      Array [
+        "block-AB/0 -> {\\"s\\":\\"1\\",\\"n\\":\\"0\\",\\"d\\":\\"1\\"}",
+        "block-AB/1 -> {\\"s\\":\\"1\\",\\"n\\":\\"1\\",\\"d\\":\\"1\\"}",
+        "block-C/0 -> {\\"s\\":\\"1\\",\\"n\\":\\"11\\",\\"d\\":\\"1\\"}",
+      ]
     `);
   });
 
@@ -141,8 +141,8 @@ describe('caching', () => {
       await computeOnTestComputer({ program: getUnparsed('A = 1', 'A + 1') })
     ).toMatchInlineSnapshot(`
       Array [
-        "block-0/0 -> {\\"s\\":1,\\"n\\":1,\\"d\\":1}",
-        "block-1/0 -> {\\"s\\":1,\\"n\\":2,\\"d\\":1}",
+        "block-0/0 -> {\\"s\\":\\"1\\",\\"n\\":\\"1\\",\\"d\\":\\"1\\"}",
+        "block-1/0 -> {\\"s\\":\\"1\\",\\"n\\":\\"2\\",\\"d\\":\\"1\\"}",
       ]
     `);
   });
@@ -155,7 +155,7 @@ describe('caching', () => {
       })
     ).toMatchInlineSnapshot(`
       Array [
-        "block-0/0 -> {\\"s\\":1,\\"n\\":1,\\"d\\":1}",
+        "block-0/0 -> {\\"s\\":\\"1\\",\\"n\\":\\"1\\",\\"d\\":\\"1\\"}",
         "block-2/0 -> Type Error",
       ]
     `);
@@ -167,9 +167,9 @@ describe('caching', () => {
       })
     ).toMatchInlineSnapshot(`
       Array [
-        "block-0/0 -> {\\"s\\":1,\\"n\\":1,\\"d\\":1}",
+        "block-0/0 -> {\\"s\\":\\"1\\",\\"n\\":\\"1\\",\\"d\\":\\"1\\"}",
         "block-2/0 -> Type Error",
-        "block-3/0 -> {\\"s\\":1,\\"n\\":1,\\"d\\":1}",
+        "block-3/0 -> {\\"s\\":\\"1\\",\\"n\\":\\"1\\",\\"d\\":\\"1\\"}",
       ]
     `);
   });

@@ -1,4 +1,4 @@
-import Fraction from 'fraction.js';
+import Fraction from '@decipad/fraction';
 import { objectToMap } from '../testUtils';
 import { getInstanceof } from '../utils';
 import { build as t } from '../type';
@@ -13,7 +13,7 @@ import {
 import { materializeToValue } from './materialize';
 
 const jsCol = (
-  items: (Fraction | number | (Fraction | number)[] | (Fraction | number)[][])[]
+  items: (Fraction | bigint | (Fraction | bigint)[] | (Fraction | bigint)[][])[]
 ) => fromJS(items) as Column;
 
 const op =
@@ -26,30 +26,30 @@ const op =
 
 const multiDimX = new Hypercube(
   op((a) => a),
-  DimensionalValue.fromColAndDim(jsCol([1, 2, 3]), 'X')
+  DimensionalValue.fromColAndDim(jsCol([1n, 2n, 3n]), 'X')
 );
 
 const multiDimXTwice = new Hypercube(
   op((a, b) => a.div(b)),
-  DimensionalValue.fromColAndDim(jsCol([1, 2, 3]), 'X'),
-  DimensionalValue.fromColAndDim(jsCol([2, 4, 6]), 'X')
+  DimensionalValue.fromColAndDim(jsCol([1n, 2n, 3n]), 'X'),
+  DimensionalValue.fromColAndDim(jsCol([2n, 4n, 6n]), 'X')
 );
 
 const multidimDivision = new Hypercube(
   op((a, b) => a.div(b)),
-  DimensionalValue.fromColAndDim(jsCol([100, 200, 300]), 'X'),
-  DimensionalValue.fromColAndDim(jsCol([1, 2, 3]), 'Y')
+  DimensionalValue.fromColAndDim(jsCol([100n, 200n, 300n]), 'X'),
+  DimensionalValue.fromColAndDim(jsCol([1n, 2n, 3n]), 'Y')
 );
 
 const anonDimHaver = new Hypercube(
   op((a) => a),
-  DimensionalValue.fromColAndDim(jsCol([1, 2, 3]), 0)
+  DimensionalValue.fromColAndDim(jsCol([1n, 2n, 3n]), 0)
 );
 
 const twoAnonDims = new Hypercube(
   op((a, b) => a.add(b)),
-  DimensionalValue.fromColAndDim(jsCol([1, 2, 3]), 0),
-  DimensionalValue.fromColAndDim(jsCol([10, 100, 1000]), 1)
+  DimensionalValue.fromColAndDim(jsCol([1n, 2n, 3n]), 0),
+  DimensionalValue.fromColAndDim(jsCol([10n, 100n, 1000n]), 1)
 );
 
 it('uniqDimensions can find out what dimensions are involved and give them to ya', () => {
@@ -208,8 +208,8 @@ describe('nesting', () => {
 describe('can be turned from, and into, Column values', () => {
   const fromCol = DimensionalValue.fromValue(
     jsCol([
-      [1, 2, 3],
-      [4, 5, 6],
+      [1n, 2n, 3n],
+      [4n, 5n, 6n],
     ]),
     t.column(t.column(t.number(), 3, 'X'), 2, 'Y')
   );
@@ -237,21 +237,21 @@ describe('can be turned from, and into, Column values', () => {
   it('can be turned back into a column', () => {
     expect(materializeToValue(fromCol)).toEqual(
       jsCol([
-        [1, 2, 3],
-        [4, 5, 6],
+        [1n, 2n, 3n],
+        [4n, 5n, 6n],
       ])
     );
   });
 
   it('can be created and re-columned if dim names are null', () => {
     const oneD = DimensionalValue.fromValue(
-      jsCol([1, 2]),
+      jsCol([1n, 2n]),
       t.column(t.number(), 2, null)
     );
     const twoD = DimensionalValue.fromValue(
       jsCol([
-        [1, 2],
-        [2, 3],
+        [1n, 2n],
+        [2n, 3n],
       ]),
       t.column(t.column(t.number(), 1, null), 2, null)
     );

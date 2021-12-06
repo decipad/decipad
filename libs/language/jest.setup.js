@@ -2,7 +2,7 @@
 /* eslint-disable import/no-extraneous-dependencies */
 import isoFetch from 'isomorphic-fetch';
 import parseDataUrl from 'data-urls';
-import Fraction from 'fraction.js';
+import Fraction from '@decipad/fraction';
 /* eslint-enable import/no-extraneous-dependencies */
 import { Date as IDate, TimeQuantity } from './src/interpreter/Value';
 import { stringifyDate } from './src/date';

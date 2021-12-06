@@ -34,11 +34,11 @@ it('can represent a date', () => {
 it('can represent a time quantity', () => {
   const quantity = TimeQuantity.fromASTArgs([
     'year',
-    10,
+    10n,
     'quarter',
-    3,
+    3n,
     'minute',
-    5,
+    5n,
   ]);
 
   expect(Object.fromEntries(quantity.timeUnits.entries())).toEqual({

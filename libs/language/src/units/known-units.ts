@@ -1,4 +1,4 @@
-import Fraction from 'fraction.js';
+import Fraction from '@decipad/fraction';
 import produce from 'immer';
 import { AST } from '..';
 import { normalizeUnitName } from './utils';
