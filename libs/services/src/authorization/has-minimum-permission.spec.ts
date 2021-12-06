@@ -17,12 +17,24 @@ describe('minimum permission level', () => {
   });
 
   it('verifies correclty against enough permissions (1)', () => {
-    expect(verify([P('ADMIN')])).toBeNull();
+    expect(verify([P('ADMIN')])).toEqual('ADMIN');
   });
 
   it('verifies correclty against enough permissions (2)', () => {
     expect(
       verify([P('READ'), P('WRITE'), P('ADMIN'), P('READ'), P('WRITE')])
-    ).toBeNull();
+    ).toEqual('ADMIN');
+  });
+
+  it('returns the highest permission', () => {
+    expect(
+      hasMinimumPermission('WRITE')([
+        P('READ'),
+        P('WRITE'),
+        P('ADMIN'),
+        P('READ'),
+        P('WRITE'),
+      ])
+    ).toEqual('ADMIN');
   });
 });

@@ -9,16 +9,16 @@ interface PermissionLikeRecord {
 export function minimumPermissionIn(
   permissions: PermissionLikeRecord[]
 ): PermissionType | null {
-  let maximumPermissionType: PermissionType | null = null;
-  let minimumPermissionLevel = 0;
+  let minimumPermissionType: PermissionType | null = null;
+  let minimumPermissionLevel = Infinity;
   for (const permission of permissions) {
     const permissionLevel = permissionLevelFrom(permission.type);
     if (permissionLevel < minimumPermissionLevel) {
-      maximumPermissionType = permission.type;
+      minimumPermissionType = permission.type;
       minimumPermissionLevel = permissionLevel;
     }
   }
-  return maximumPermissionType;
+  return minimumPermissionType;
 }
 
 export const hasMinimumPermission =
