@@ -71,4 +71,10 @@ export const units: UnitOfMeasure[] = [
     toBaseQuantity: (hectares) => hectares.mul(10000),
     fromBaseQuantity: (sqm) => sqm.div(10000),
   },
+  {
+    name: 'barony',
+    baseQuantity: 'area',
+    toBaseQuantity: (x) => x.mul(404686).mul(40),
+    fromBaseQuantity: (sqm) => sqm.div(404686).div(40),
+  },
 ];

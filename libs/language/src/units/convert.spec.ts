@@ -170,6 +170,7 @@ describe('convert', () => {
     expect(convertBetweenUnits(F(1), U('acre'), U('m2'))).toEqual(
       F(404686, 100)
     );
+    expect(convertBetweenUnits(F(1), U('barony'), U('acre'))).toEqual(F(4000));
     expect(convertBetweenUnits(F(100), U('m2'), U('a'))).toEqual(F(1));
     expect(convertBetweenUnits(F(1), U('m2'), U('are'))).toEqual(F(1, 100));
     expect(convertBetweenUnits(F(2589988.110336), U('m2'), U('sqmi'))).toEqual(
