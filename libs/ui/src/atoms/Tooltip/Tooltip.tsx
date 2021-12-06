@@ -1,12 +1,19 @@
 import { FC } from 'react';
 import { css } from '@emotion/react';
 import { Root, Trigger, Content, Arrow } from '@radix-ui/react-hover-card';
-import { cssVar, darkTheme, p12Medium, setCssVar } from '../../primitives';
+import {
+  black,
+  cssVar,
+  darkTheme,
+  p12Medium,
+  setCssVar,
+  white,
+} from '../../primitives';
 
 const contentWrapperStyles = css({
-  ...darkTheme,
-  background: cssVar('backgroundColor'),
+  background: black.rgb,
 
+  outline: `1px solid ${white.rgb}`,
   borderRadius: '6px',
 
   maxWidth: '300px',
@@ -14,6 +21,7 @@ const contentWrapperStyles = css({
 });
 
 const contentStyles = css(p12Medium, {
+  ...darkTheme,
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
 
   display: 'flex',
@@ -23,7 +31,7 @@ const contentStyles = css(p12Medium, {
 });
 
 const arrowStyles = css({
-  fill: cssVar('backgroundColor'),
+  fill: cssVar('strongTextColor'),
 });
 
 interface TooltipProps {
