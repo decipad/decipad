@@ -143,12 +143,17 @@ describe('convert', () => {
     expect(convertBetweenUnits(F(1), U('in'), U('twip'))).toMatchObject(
       F(1440)
     );
-    expect(convertBetweenUnits(F(1), U('spat'), U('m'))).toMatchObject(F(1e12));
     expect(convertBetweenUnits(F(1), U('rope'), U('ft'))).toMatchObject(F(20));
     expect(convertBetweenUnits(F(1), U('rd'), U('ft'))).toMatchObject(F(16.5));
     expect(convertBetweenUnits(F(1), U('nl'), U('nmi'))).toMatchObject(F(3));
     expect(convertBetweenUnits(F(0.001), U('fm'), U('am'))).toMatchObject(F(1));
     expect(convertBetweenUnits(F(1), U('hand'), U('in'))).toMatchObject(F(4));
+    expect(convertBetweenUnits(F(1), U('league'), U('m'))).toMatchObject(
+      F(4828)
+    );
+    expect(convertBetweenUnits(F(1), U('pica'), U('points'))).toMatchObject(
+      F(12)
+    );
   });
 
   it.todo('test precision');
@@ -159,6 +164,9 @@ describe('convert', () => {
   // that was `mul` or `div` the 1e11
   //
   // toBaseQuantity: (a0) => a0.mul(5.291772109031e-11)
+  //
+  // A sample test case that also doesn't work
+  //   1 Å in nm ==> 0.1 nm
   //
   it('converts the big numbers', () => {
     expect(

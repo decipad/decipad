@@ -166,12 +166,6 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: (meters) => meters.div(inch).mul(1440),
   },
   {
-    name: 'spat',
-    baseQuantity: 'length',
-    toBaseQuantity: (x) => x.mul(1e12),
-    fromBaseQuantity: (meters) => meters.div(1e12),
-  },
-  {
     name: 'rope',
     baseQuantity: 'length',
     toBaseQuantity: (x) => x.mul(6.096),
@@ -185,9 +179,22 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: (meters) => meters.div(5.0292),
   },
   {
+    name: 'league',
+    baseQuantity: 'length',
+    abbreviations: ['lea'],
+    toBaseQuantity: (x) => x.mul(4828),
+    fromBaseQuantity: (meters) => meters.div(4828),
+  },
+  {
     name: 'hand',
     baseQuantity: 'length',
     toBaseQuantity: (x) => x.mul(0.1016),
     fromBaseQuantity: (meters) => meters.div(0.1016),
+  },
+  {
+    name: 'pica',
+    baseQuantity: 'length',
+    toBaseQuantity: (pica) => pica.mul(12).mul(inch).div(72.272),
+    fromBaseQuantity: (meters) => meters.div(12).div(inch).mul(72.272),
   },
 ];
