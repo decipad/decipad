@@ -112,9 +112,11 @@ The following are also supported:
 ```
 
 Natural Sciences:
+
 - Barn (`barn`, `b`) = `10e−28 m2`
 
 Surveyor:
+
 - Hectare (`hectare`, `ha`) = `10,000 m2`
 - Are (`are`, `a`) = `100 m2`
 - Acre (`acre`, `ac`) = `4840 sqyd`
@@ -122,8 +124,13 @@ Surveyor:
 
 ## Volume units
 
-- **cubicmeter**, m^3
-- liter
+The default length unit is Square Meter (`cubicmeter`, `m3`, `m²`).
+
+The following are also supported:
+
+- Liter (`liter`, `l`) = `0.001 m3`
+- Barrel (`barrel`, `bl`) = `36 gal`
+- Gallon (`gallon`, `gal`) = `4.54609 liters`
 
 ## Pressure units
 
