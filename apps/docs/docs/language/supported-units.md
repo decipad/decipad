@@ -122,6 +122,11 @@ Surveyor:
 - Acre (`acre`, `ac`) = `4840 sqyd`
 - Barony (`barony`) = `4000 ac`
 
+```deci live
+1 ac in sqyd
+==> 4840 sqyd
+```
+
 ## Volume units
 
 The default length unit is Square Meter (`cubicmeter`, `m3`, `m²`).
@@ -131,6 +136,11 @@ The following are also supported:
 - Liter (`liter`, `l`) = `0.001 m3`
 - Barrel (`barrel`, `bl`) = `36 gal`
 - Gallon (`gallon`, `gal`) = `4.54609 liters`
+
+```deci live
+1 barrel in gallon
+==> 36 gallon
+```
 
 ## Pressure units
 
