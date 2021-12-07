@@ -148,9 +148,9 @@ describe('convert', () => {
     expect(convertBetweenUnits(F(1), U('pica'), U('points'))).toMatchObject(
       F(12)
     );
-    expect(convertBetweenUnits(F(94_607_304_725_808), U('m'), U('ly'))).toMatchObject(
-      F(1, 1e2)
-    );
+    expect(
+      convertBetweenUnits(F(94_607_304_725_808), U('m'), U('ly'))
+    ).toMatchObject(F(1, 1e2));
   });
 
   it.todo('test precision');
@@ -182,18 +182,18 @@ describe('convert', () => {
     expect(
       convertBetweenUnits(F(1), U('liters'), U('cubicmeters'))
     ).toMatchObject(F(1, 1000));
-    expect(
-      convertBetweenUnits(F(1), U('barrel'), U('m3'))
-    ).toMatchObject(F(16365924, 1e8));
-    expect(
-      convertBetweenUnits(F(1), U('gallon'), U('m3'))
-    ).toMatchObject(F(454609, 1e8));
-    expect(
-      convertBetweenUnits(F(1), U('barrel'), U('gallon'))
-    ).toMatchObject(F(36));
-    expect(
-      convertBetweenUnits(F(1), U('gallon'), U('liters'))
-    ).toMatchObject(F(454609, 1e5));
+    expect(convertBetweenUnits(F(1), U('barrel'), U('m3'))).toMatchObject(
+      F(16365924, 1e8)
+    );
+    expect(convertBetweenUnits(F(1), U('gallon'), U('m3'))).toMatchObject(
+      F(454609, 1e8)
+    );
+    expect(convertBetweenUnits(F(1), U('barrel'), U('gallon'))).toMatchObject(
+      F(36)
+    );
+    expect(convertBetweenUnits(F(1), U('gallon'), U('liters'))).toMatchObject(
+      F(454609, 1e5)
+    );
   });
 
   it.todo('test all `fromBaseQuantity`');
