@@ -165,7 +165,7 @@ describe('convert', () => {
   // A sample test case that also doesn't work
   //   1 Å in nm ==> 0.1 nm
   //
-  it.skip('converts the big numbers', () => {
+  it('converts the big numbers', () => {
     expect(
       convertBetweenUnits(F(100_000_000_000), U('bohr'), U('m'))
     ).toMatchObject(F(529_177_210_903, 1e11));
