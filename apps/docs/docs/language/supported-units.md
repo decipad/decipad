@@ -8,7 +8,7 @@ Deci supports the following units, and compositions of them:
 
 ## Length units
 
-The default length unit is `meter`.
+The default length unit is Meter (`meter`, `m`).
 
 The following are also supported:
 
@@ -96,9 +96,29 @@ It takes over 26 horse races to make a marathon.
 
 ## Area units
 
-- **squaremeter**, m^2
-- acre
-- are
+The default length unit is Square Meter (`squaremeter`, `m2`, `m²`).
+
+The following are also supported:
+
+- Square Kilometer (`squarekilometre`, `km2`, `km²`) = `10e6 m2`
+- Square Mile (`squaremile`, `sqmi`) = `2,589,988.110336 m2` = `3,097,600 sqyd`
+- Square Yard (`squareyard`, `sqyd`) = `9 sqft`
+- Square Foot (`squarefoot`, `sqft`) = `144 sqin`
+- Square Inch (`squareinch`, `sqin`) = `0.00064516 m2`
+
+```deci live
+(1 mi * 1mi in m^2) == (1 sqmi in m2)
+==> true
+```
+
+Natural Sciences:
+- Barn (`barn`, `b`) = `10e−28 m2`
+
+Surveyor:
+- Hectare (`hectare`, `ha`) = `10,000 m2`
+- Are (`are`, `a`) = `100 m2`
+- Acre (`acre`, `ac`) = `4840 sqyd`
+- Barony (`barony`) = `4000 ac`
 
 ## Volume units
 

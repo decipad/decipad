@@ -1,8 +1,10 @@
 import { UnitOfMeasure } from './known-units';
 import { identity } from '../utils';
 
-const inch = 0.0254;
-const foot = 12 * inch;
+export const inch = 0.0254;
+export const foot = 12 * inch;
+export const yard = 3 * foot;
+export const mile = 1760 * yard;
 
 export const units: UnitOfMeasure[] = [
   {
@@ -23,8 +25,8 @@ export const units: UnitOfMeasure[] = [
     name: 'yard',
     abbreviations: ['yd'],
     baseQuantity: 'length',
-    toBaseQuantity: (yards) => yards.mul(0.9144),
-    fromBaseQuantity: (meters) => meters.div(0.9144),
+    toBaseQuantity: (yards) => yards.mul(yard),
+    fromBaseQuantity: (meters) => meters.div(yard),
   },
   {
     name: 'furlong',
@@ -36,22 +38,22 @@ export const units: UnitOfMeasure[] = [
     name: 'mile',
     abbreviations: ['mi'],
     baseQuantity: 'length',
-    toBaseQuantity: (miles) => miles.mul(1609.344),
-    fromBaseQuantity: (meters) => meters.div(1609.344),
+    toBaseQuantity: (miles) => miles.mul(mile),
+    fromBaseQuantity: (meters) => meters.div(mile),
   },
   {
     name: 'nauticalmile',
     abbreviations: ['nmi'],
     baseQuantity: 'length',
-    toBaseQuantity: (nauticalMiles) => nauticalMiles.mul(1852),
-    fromBaseQuantity: (meters) => meters.div(1852),
+    toBaseQuantity: (nauticalMiles) => nauticalMiles.mul(1_852),
+    fromBaseQuantity: (meters) => meters.div(1_852),
   },
   {
     name: 'nauticalleague',
     abbreviations: ['nl'],
     baseQuantity: 'length',
-    toBaseQuantity: (nl) => nl.mul(5556),
-    fromBaseQuantity: (meters) => meters.div(5556),
+    toBaseQuantity: (nl) => nl.mul(5_556),
+    fromBaseQuantity: (meters) => meters.div(5_556),
   },
   {
     name: 'angstrom',
@@ -92,8 +94,8 @@ export const units: UnitOfMeasure[] = [
     name: 'astronomicalunit',
     abbreviations: ['au'],
     baseQuantity: 'length',
-    toBaseQuantity: (au) => au.mul(149597870700),
-    fromBaseQuantity: (meters) => meters.div(149597870700),
+    toBaseQuantity: (au) => au.mul(149_597_870_700),
+    fromBaseQuantity: (meters) => meters.div(149_597_870_700),
   },
   {
     name: 'bohr',
@@ -141,15 +143,15 @@ export const units: UnitOfMeasure[] = [
   {
     name: 'marathon',
     baseQuantity: 'length',
-    toBaseQuantity: (marathon) => marathon.mul(42195),
-    fromBaseQuantity: (meters) => meters.div(42195),
+    toBaseQuantity: (marathon) => marathon.mul(42_195),
+    fromBaseQuantity: (meters) => meters.div(42_195),
   },
   {
     name: 'parsec',
     baseQuantity: 'length',
     abbreviations: ['pc'],
-    toBaseQuantity: (pc) => pc.mul(30856775814913700),
-    fromBaseQuantity: (meters) => meters.div(30856775814913700),
+    toBaseQuantity: (pc) => pc.mul(30_856_775_814_913_700),
+    fromBaseQuantity: (meters) => meters.div(30_856_775_814_913_700),
   },
   {
     name: 'point',
@@ -162,8 +164,8 @@ export const units: UnitOfMeasure[] = [
     name: 'twip',
     baseQuantity: 'length',
     abbreviations: ['twp'],
-    toBaseQuantity: (twp) => twp.mul(inch).div(1440),
-    fromBaseQuantity: (meters) => meters.div(inch).mul(1440),
+    toBaseQuantity: (twp) => twp.mul(inch).div(1_440),
+    fromBaseQuantity: (meters) => meters.div(inch).mul(1_440),
   },
   {
     name: 'rope',
@@ -182,8 +184,8 @@ export const units: UnitOfMeasure[] = [
     name: 'league',
     baseQuantity: 'length',
     abbreviations: ['lea'],
-    toBaseQuantity: (x) => x.mul(4828),
-    fromBaseQuantity: (meters) => meters.div(4828),
+    toBaseQuantity: (x) => x.mul(4_828),
+    fromBaseQuantity: (meters) => meters.div(4_828),
   },
   {
     name: 'hand',

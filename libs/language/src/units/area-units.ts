@@ -1,5 +1,8 @@
 import { UnitOfMeasure } from './known-units';
 import { identity } from '../utils';
+import { mile, yard, foot, inch } from './length-units';
+
+const acre = 4_046.8564224;
 
 export const units: UnitOfMeasure[] = [
   {
@@ -15,47 +18,47 @@ export const units: UnitOfMeasure[] = [
     abbreviations: ['km2', 'km²'],
     pretty: (n) => `${n} km²`,
     baseQuantity: 'area',
-    toBaseQuantity: (km2) => km2.mul(1000000),
-    fromBaseQuantity: (sqm) => sqm.div(100000),
+    toBaseQuantity: (km2) => km2.mul(1_000_000),
+    fromBaseQuantity: (sqm) => sqm.div(1_000_000),
   },
   {
     name: 'squaremile',
     abbreviations: ['sqmi'],
     pretty: (n) => `${n} sq mi`,
     baseQuantity: 'area',
-    toBaseQuantity: (sqmi) => sqmi.mul(2589988110336).div(1000000),
-    fromBaseQuantity: (sqm) => sqm.mul(100000).div(2589988110336),
+    toBaseQuantity: (sqmi) => sqmi.mul(mile).mul(mile),
+    fromBaseQuantity: (sqm) => sqm.div(mile).mul(mile),
   },
   {
     name: 'squareyard',
     abbreviations: ['sqyd'],
     pretty: (n) => `${n} sq yd`,
     baseQuantity: 'area',
-    toBaseQuantity: (sqyd) => sqyd.mul(83612736).div(100000000),
-    fromBaseQuantity: (sqm) => sqm.mul(100000000).div(83612736),
+    toBaseQuantity: (sqyd) => sqyd.mul(yard).mul(yard),
+    fromBaseQuantity: (sqm) => sqm.div(yard).mul(yard),
   },
   {
     name: 'squarefoot',
     abbreviations: ['sqft'],
     pretty: (n) => `${n} sq ft`,
     baseQuantity: 'area',
-    toBaseQuantity: (sqft) => sqft.mul(9290304).div(100000000),
-    fromBaseQuantity: (sqm) => sqm.mul(100000000).div(9290304),
+    toBaseQuantity: (sqft) => sqft.mul(foot).mul(foot),
+    fromBaseQuantity: (sqm) => sqm.div(foot).mul(foot),
   },
   {
     name: 'squareinch',
     abbreviations: ['sqin'],
     pretty: (n) => `${n} sq in`,
     baseQuantity: 'area',
-    toBaseQuantity: (sqft) => sqft.mul(64516).div(100000000),
-    fromBaseQuantity: (sqm) => sqm.mul(100000000).div(64516),
+    toBaseQuantity: (sqft) => sqft.mul(inch).mul(inch),
+    fromBaseQuantity: (sqm) => sqm.div(inch).mul(inch),
   },
   {
     name: 'acre',
     abbreviations: ['ac'],
     baseQuantity: 'area',
-    toBaseQuantity: (acres) => acres.mul(404686).div(100),
-    fromBaseQuantity: (sqm) => sqm.mul(100).div(404686),
+    toBaseQuantity: (acres) => acres.mul(acre),
+    fromBaseQuantity: (sqm) => sqm.div(acre),
   },
   {
     name: 'are',
@@ -68,13 +71,20 @@ export const units: UnitOfMeasure[] = [
     name: 'hectare',
     abbreviations: ['ha'],
     baseQuantity: 'area',
-    toBaseQuantity: (hectares) => hectares.mul(10000),
-    fromBaseQuantity: (sqm) => sqm.div(10000),
+    toBaseQuantity: (hectares) => hectares.mul(10_000),
+    fromBaseQuantity: (sqm) => sqm.div(10_000),
   },
   {
     name: 'barony',
     baseQuantity: 'area',
-    toBaseQuantity: (x) => x.mul(404686).mul(40),
-    fromBaseQuantity: (sqm) => sqm.div(404686).div(40),
+    toBaseQuantity: (x) => x.mul(acre).mul(4000),
+    fromBaseQuantity: (sqm) => sqm.div(acre).div(4000),
+  },
+  {
+    name: 'barn',
+    abbreviations: ['b'],
+    baseQuantity: 'area',
+    toBaseQuantity: (x) => x.mul(10).div(1e28),
+    fromBaseQuantity: (sqm) => sqm.div(10).div(1e28),
   },
 ];
