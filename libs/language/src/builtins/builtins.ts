@@ -307,10 +307,10 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
   stepgrowth: {
     argCount: 1,
     argCardinalities: [2],
-    fn: (a: number[]) =>
+    fn: (a: Fraction[]) =>
       a.map((item, index) => {
         const previous = a[index - 1] ?? 0;
-        return item - previous;
+        return item.sub(previous);
       }),
     functor: ([a]) =>
       Type.combine(a.isColumn().reduced().isScalar('number'), a),
@@ -318,10 +318,10 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
   grow: {
     argCount: 3,
     argCardinalities: [1, 1, 2],
-    fn: (initial: number, growthRate: number, { length }: unknown[]) =>
+    fn: (initial: Fraction, growthRate: Fraction, { length }: unknown[]) =>
       Array.from({ length }, (_, i) => {
-        const growth = (1 + growthRate) ** i;
-        return initial * growth;
+        const growth = new Fraction(1).add(growthRate).pow(i);
+        return initial.mul(growth);
       }),
     functor: ([initial, growthRate, period]) =>
       Type.combine(
@@ -333,7 +333,7 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
   transpose: {
     argCount: 1,
     argCardinalities: [3],
-    fn: (twoDee: number[][]) =>
+    fn: (twoDee: Fraction[][]) =>
       Array.from({ length: twoDee[0].length }, (_, y) =>
         Array.from({ length: twoDee.length }, (_, x) =>
           getDefined(twoDee[x][y])
@@ -435,8 +435,8 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
         index.isScalar('string'),
         t.row(getDefined(table.columnTypes), getDefined(table.columnNames))
       ),
-    fnValues: (table, needle) => {
-      table = getInstanceof(table, Column);
+    fnValues: (_table, needle) => {
+      const table = getInstanceof(_table, Column);
       const needleString = getInstanceof(needle, StringValue).getData();
       const firstColumn = getInstanceof(table.values[0], Column);
 
@@ -516,7 +516,7 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
     argCount: 1,
     argCardinalities: [2],
     isReducer: true,
-    fn: (nums: number[]) => nums.reduce((a, b) => a + b, 0),
+    fn: (nums: Fraction[]) => nums.reduce((a, b) => a.add(b), new Fraction(0)),
     functor: ([nums]) => nums.reduced().isScalar('number'),
   },
   sum: {

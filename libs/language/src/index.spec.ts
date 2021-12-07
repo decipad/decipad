@@ -35,15 +35,7 @@ describe('basic code', () => {
       `)
     ).toMatchObject({
       type: { cellType: { type: 'number' } },
-      value: [
-        { d: 1, n: 2, s: 1 },
-        { d: 1, n: 1, s: -1 },
-        { d: 1, n: 1, s: 1 },
-        { d: 100, n: 101, s: 1 },
-        { d: 4, n: 1, s: 1 },
-        { d: 1, n: 16, s: 1 },
-        { d: 1, n: 4, s: 1 },
-      ],
+      value: [F(2), F(-1), F(1), F(101, 100), F(1, 4), F(16), F(4)],
     });
   });
 
@@ -67,7 +59,7 @@ describe('basic code', () => {
   it('has correct operator precedence', async () => {
     expect(await runCode('1 + 2 / 4 - 5 ** 2 / 4')).toMatchObject({
       type: { type: 'number' },
-      value: { d: 4, n: 19, s: -1 },
+      value: F(-19, 4),
     });
   });
 
@@ -80,7 +72,7 @@ describe('basic code', () => {
       `)
     ).toMatchObject({
       type: { type: 'number' },
-      value: { d: 1, n: 2, s: 1 },
+      value: F(2),
     });
   });
 
@@ -93,7 +85,7 @@ describe('basic code', () => {
 
     expect(results).toMatchObject({
       type: { type: 'number' },
-      value: { d: 1, n: 3, s: 1 },
+      value: F(3),
     });
   });
 
@@ -106,12 +98,7 @@ describe('basic code', () => {
 
     expect(results).toMatchObject({
       type: { columnSize: 4, cellType: { type: 'number' } },
-      value: [
-        { d: 1, n: 0, s: 1 },
-        { d: 1, n: 2, s: 1 },
-        { d: 1, n: 4, s: 1 },
-        { d: 1, n: 12, s: 1 },
-      ],
+      value: [F(0), F(2), F(4), F(12)],
     });
   });
 
@@ -130,7 +117,7 @@ describe('basic code', () => {
         Eleven: t.string(),
       },
       variables: {
-        Two: { d: 1, n: 2, s: 1 },
+        Two: F(2),
         Eleven: '11',
       },
     });
@@ -144,11 +131,7 @@ describe('basic code', () => {
 
     expect(results).toMatchObject({
       type: { columnSize: 3 },
-      value: [
-        { d: 1, n: 2, s: 1 },
-        { d: 1, n: 4, s: 1 },
-        { d: 1, n: 6, s: 1 },
-      ],
+      value: [F(2), F(4), F(6)],
     });
 
     const results2 = await runCode(`
@@ -158,11 +141,7 @@ describe('basic code', () => {
 
     expect(results2).toMatchObject({
       type: { columnSize: 3 },
-      value: [
-        { d: 1, n: 2, s: 1 },
-        { d: 1, n: 1, s: 1 },
-        { d: 2, n: 1, s: 1 },
-      ],
+      value: [F(2), F(1), F(1, 2)],
     });
   });
 
@@ -174,11 +153,7 @@ describe('basic code', () => {
 
     expect(results).toMatchObject({
       type: { columnSize: 3, cellType: { type: 'number' } },
-      value: [
-        { d: 1, n: 2, s: 1 },
-        { d: 1, n: 4, s: 1 },
-        { d: 1, n: 6, s: 1 },
-      ],
+      value: [F(2), F(4), F(6)],
     });
   });
 
@@ -190,11 +165,7 @@ describe('basic code', () => {
 
     expect(results).toMatchObject({
       type: { columnSize: 3, cellType: { type: 'number' } },
-      value: [
-        { d: 1, n: 1, s: 1 },
-        { d: 1, n: 4, s: 1 },
-        { d: 1, n: 0, s: 1 },
-      ],
+      value: [F(1), F(4), F(0)],
     });
   });
 
@@ -207,7 +178,7 @@ describe('basic code', () => {
       `)
     ).toMatchObject({
       type: { type: 'number' },
-      value: { d: 1, n: 1, s: 1 },
+      value: F(1),
     });
 
     expect(
@@ -216,7 +187,7 @@ describe('basic code', () => {
       `)
     ).toMatchObject({
       type: { type: 'number' },
-      value: { d: 1, n: 0, s: 1 },
+      value: F(0),
     });
   });
 });
@@ -233,18 +204,9 @@ describe('Multidimensional operations', () => {
     ).toMatchObject({
       type: t.column(t.column(t.number(), 2, 'Y'), 3, 'X'),
       value: [
-        [
-          { d: 10, n: 1011, s: 1 },
-          { d: 10, n: 2011, s: 1 },
-        ],
-        [
-          { d: 5, n: 511, s: 1 },
-          { d: 5, n: 1011, s: 1 },
-        ],
-        [
-          { d: 10, n: 1033, s: 1 },
-          { d: 10, n: 2033, s: 1 },
-        ],
+        [F(1011, 10), F(2011, 10)],
+        [F(511, 5), F(1011, 5)],
+        [F(1033, 10), F(2033, 10)],
       ],
     });
 
@@ -258,18 +220,9 @@ describe('Multidimensional operations', () => {
     ).toMatchObject({
       type: t.column(t.column(t.number(), 2, 'Y'), 3, 'X'),
       value: [
-        [
-          { d: 10, n: 1011, s: 1 },
-          { d: 5, n: 1006, s: 1 },
-        ],
-        [
-          { d: 10, n: 1021, s: 1 },
-          { d: 5, n: 1011, s: 1 },
-        ],
-        [
-          { d: 10, n: 1031, s: 1 },
-          { d: 5, n: 1016, s: 1 },
-        ],
+        [F(1011, 10), F(1006, 5)],
+        [F(1021, 10), F(1011, 5)],
+        [F(1031, 10), F(1016, 5)],
       ],
     });
   });
@@ -302,15 +255,17 @@ describe('Multidimensional operations', () => {
 describe('Tables', () => {
   it('can be created', async () => {
     expect(
-      await runCode(`Table = { Column1 = [1, 2, 3], Column2 = Column1 * 2 }`)
+      await runCode(
+        `Table = { Column1 = [1.1, 2.2, 3.3], Column2 = Column1 * 2 }`
+      )
     ).toMatchObject({
       type: objectToTableType('Table', 3, {
         Column1: t.number(),
         Column2: t.number(),
       }),
       value: objectToTupleValue({
-        Column1: [1n, 2n, 3n],
-        Column2: [2n, 4n, 6n],
+        Column1: [F(11, 10), F(22, 10), F(33, 10)],
+        Column2: [F(22, 10), F(44, 10), F(66, 10)],
       }),
     });
   });
@@ -319,7 +274,7 @@ describe('Tables', () => {
     expect(
       await runCode(`
         Table = {
-          Column1 = [1, 1, 1],
+          Column1 = [1.1, 2.2, 3.3],
           Column2 = Column1 + previous(0)
         }
       `)
@@ -329,8 +284,8 @@ describe('Tables', () => {
         Column2: t.number(),
       }),
       value: objectToTupleValue({
-        Column1: [1n, 1n, 1n],
-        Column2: [1n, 2n, 3n],
+        Column1: [F(11, 10), F(22, 10), F(33, 10)],
+        Column2: [F(11, 10), F(33, 10), F(66, 10)],
       }),
     });
   });
@@ -351,7 +306,7 @@ describe('Tables', () => {
         Column3: t.boolean(),
       }),
       value: objectToTupleValue({
-        Column1: [1n, 2n, 3n],
+        Column1: [F(1), F(2), F(3)],
         Column2: [new Fraction(1, 2), 1n, new Fraction(3, 2)],
         Column3: [false, false, true],
       }),
@@ -369,11 +324,7 @@ describe('Tables', () => {
       `)
     ).toMatchObject({
       type: t.column(t.number(), 3, 'Table'),
-      value: [
-        { d: 1, n: 1, s: 1 },
-        { d: 1, n: 2, s: 1 },
-        { d: 1, n: 3, s: 1 },
-      ],
+      value: [F(1), F(2), F(3)],
     });
   });
 
@@ -389,11 +340,7 @@ describe('Tables', () => {
       `)
     ).toMatchObject({
       type: t.column(t.number(), 3, 'Table'),
-      value: [
-        { d: 1, n: 1, s: 1 },
-        { d: 1, n: 1, s: 1 },
-        { d: 1, n: 1, s: 1 },
-      ],
+      value: [F(1), F(1), F(1)],
     });
 
     expect(
@@ -407,11 +354,7 @@ describe('Tables', () => {
       `)
     ).toMatchObject({
       type: t.column(t.number(), 3, 'Table'),
-      value: [
-        { d: 1, n: 1, s: 1 },
-        { d: 1, n: 1, s: 1 },
-        { d: 1, n: 1, s: 1 },
-      ],
+      value: [F(1), F(1), F(1)],
     });
   });
 
@@ -579,7 +522,7 @@ describe('Units', () => {
           { exp: -1n, known: true, multiplier: 1, unit: 'second' }
         ),
       },
-      value: { d: 1, n: 1, s: 1 },
+      value: F(1),
     });
   });
 
@@ -592,7 +535,7 @@ describe('Units', () => {
         Distance / Time
       `)
     ).toMatchObject({
-      value: { d: 1, n: 1, s: 1 },
+      value: F(1),
       type: {
         unit: units(
           {
@@ -620,7 +563,7 @@ describe('Units', () => {
         Distance = Speed * 3 second
       `)
     ).toMatchObject({
-      value: { d: 1, n: 6, s: 1 },
+      value: F(6),
       type: {
         unit: units({ exp: 1n, known: true, multiplier: 1, unit: 'meters' }),
       },
@@ -633,7 +576,7 @@ describe('Units', () => {
         Distance = Speed / 3 meter
       `)
     ).toMatchObject({
-      value: { d: 1, n: 2, s: 1 },
+      value: F(2),
       type: {
         unit: units({ exp: -1n, known: true, multiplier: 1, unit: 'seconds' }),
       },
@@ -707,13 +650,13 @@ describe('Time quantities', () => {
       )
     ).toEqual({
       variables: {
-        Years: [['year', 7]],
-        Quarters: [['quarter', 3]],
-        Seconds: [['second', 999]],
+        Years: [['year', 7n]],
+        Quarters: [['quarter', 3n]],
+        Seconds: [['second', 999n]],
         Combined: [
-          ['quarter', 4],
-          ['second', 3],
-          ['millisecond', 1],
+          ['quarter', 4n],
+          ['second', 3n],
+          ['millisecond', 1n],
         ],
       },
       types: {
@@ -999,8 +942,12 @@ describe('number units work together', () => {
     ).toMatchObject({
       value: [
         [
-          1577836800000, 1609459200000, 1640995200000, 1672531200000,
-          1704067200000, 1735689600000,
+          1577836800000n,
+          1609459200000n,
+          1640995200000n,
+          1672531200000n,
+          1704067200000n,
+          1735689600000n,
         ],
         [
           F(1),
@@ -1049,7 +996,7 @@ describe('number units work together', () => {
     expect(
       await runCode(`1 joule/meter^2 + 2 calories/inch^2 as kg/second^2`)
     ).toMatchObject({
-      value: F(12355223382040881000, 952494359199781),
+      value: F(81071499680723, 6250000000),
       type: t.number(
         U([u('g', { multiplier: 1000 }), u('second', { exp: -2n })])
       ),
@@ -1079,7 +1026,7 @@ describe('number units work together', () => {
 
   it('autoconverts expanding expandable units (4)', async () => {
     expect(await runCode(`2 bar + 1 newton/inch^2 as Pa`)).toMatchObject({
-      value: F(1691245835821442000, 8391197200505),
+      value: F(20155000477401n, 100000000n),
       type: t.number(U('Pa')),
     });
   });

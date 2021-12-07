@@ -110,8 +110,8 @@ export interface Sequence {
 }
 
 export interface TZInfo {
-  hours: bigint;
-  minutes: bigint;
+  hours: number;
+  minutes: number;
 }
 
 export interface Date {

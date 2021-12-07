@@ -34,17 +34,18 @@ export const block = (...contents: AST.Statement[]) => n('block', ...contents);
 export const units = (...units: AST.Unit[]) =>
   units.length > 0 ? n('units', ...units) : null;
 
-type LitType = number | string | boolean;
+type LitType = number | bigint | string | boolean;
 export function l(value: LitType, ...units: AST.Unit[]): AST.Literal {
   const unitArg = units.length > 0 ? n('units', ...units) : null;
 
-  if (typeof value === 'number') {
-    const fraction = new Fraction(value);
+  const t = typeof value;
+  if (t === 'number' || t === 'bigint') {
+    const fraction = new Fraction(value as number | bigint);
     return n('literal', 'number', fraction, unitArg);
-  } else if (typeof value === 'boolean') {
-    return n('literal', 'boolean', value);
+  } else if (t === 'boolean') {
+    return n('literal', 'boolean', value as boolean);
   } else {
-    return n('literal', 'string', value);
+    return n('literal', 'string', value as string);
   }
 }
 

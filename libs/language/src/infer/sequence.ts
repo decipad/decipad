@@ -138,7 +138,7 @@ export const inferSequence = async (ctx: Context, expr: AST.Sequence) => {
       (n) =>
         n.type === 'literal' &&
         n.args[0] === 'number' &&
-        typeof n.args[1] === 'number'
+        n.args[1] instanceof Fraction
     )
   ) {
     const countOrError = getNumberSequenceCount(

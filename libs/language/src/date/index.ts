@@ -216,7 +216,7 @@ const getDateSegment = (
     thing = BigInt(thing.replace(/^0+/, ''));
   }
 
-  if (typeof thing === 'number') {
+  if (typeof thing === 'bigint') {
     return thing - (isMonth ? 1n : 0n);
   } else {
     return null;
@@ -247,13 +247,13 @@ export function arrayToDate(
     }
   }
 
-  return BigInt(
-    Date.UTC(
-      Number(dateArgs[0]),
-      Number(dateArgs[1] || 0n),
-      ...dateArgs.slice(2).map(Number)
-    )
-  );
+  const utcArgs = [
+    Number(dateArgs[0]),
+    Number(dateArgs[1] || 0n),
+    ...dateArgs.slice(2).map(Number),
+  ];
+  const d = Date.UTC(utcArgs[0], utcArgs[1], ...utcArgs.slice(2));
+  return BigInt(d);
 }
 
 // TODO move the following functions to test utils

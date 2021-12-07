@@ -4,11 +4,7 @@
 import Fraction from '@decipad/fraction';
 
 function numberLiteralFromUnits(parentNode, n, units = null) {
-  const mult = (!units && 1) || units.args
-    .map((unit) => unit.multiplier ** Number(unit.exp || 1n))
-    .reduce((acc, mult) => acc * mult, 1);
-
-  const fraction = new Fraction(n);
+  const fraction = n instanceof Fraction ? n : new Fraction(n);
 
   const node = {
     type: 'literal',

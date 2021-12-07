@@ -7,12 +7,20 @@ import {
   getSpecificity,
   sortTimeUnits,
 } from '../date';
+import { Unknown } from './Unknown';
 
 export interface Value {
   getData(): Interpreter.OneResult;
 }
 
+export const UnknownValue: Value = {
+  getData() {
+    return Unknown;
+  },
+};
+
 export type NonColumn =
+  | typeof UnknownValue
   | FractionValue
   | StringValue
   | BooleanValue
@@ -23,7 +31,7 @@ export type AnyValue = NonColumn | Column;
 
 export class Scalar {
   static fromValue(
-    value: number | bigint | Fraction | boolean | string
+    value: number | bigint | Fraction | boolean | string | symbol
   ): NonColumn {
     if (value instanceof Fraction) {
       return FractionValue.fromValue(value);
@@ -45,6 +53,9 @@ export class FractionValue implements Value {
   constructor(varValue: number | bigint | Fraction) {
     const t = typeof varValue;
     if (t === 'number' || t === 'bigint') {
+      if (Number.isNaN(varValue)) {
+        throw new TypeError('not a number');
+      }
       this.value = new Fraction(varValue as number | bigint);
     } else {
       this.value = varValue as Fraction;

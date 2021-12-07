@@ -138,7 +138,7 @@ unitName -> %identifier                                 {%
 
 unit -> unitName "^" int                                {%
                                                         ([unit, _, exponent]) => {
-                                                          unit.exp *= Number(exponent.n)
+                                                          unit.exp *= BigInt(exponent.n)
                                                           return addLoc(unit, unit, exponent)
                                                         }
                                                         %}
