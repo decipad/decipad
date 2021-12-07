@@ -1,6 +1,6 @@
 import Fraction from '@decipad/fraction';
 import { objectToMap } from '../testUtils';
-import { getInstanceof } from '../utils';
+import { F, getInstanceof } from '../utils';
 import { build as t } from '../type';
 
 import { Column, FractionValue, fromJS, Value } from '../interpreter/Value';
@@ -64,12 +64,8 @@ it('uniqDimensions can find out what dimensions are involved and give them to ya
 
 describe('getAt', () => {
   it('can get a deep key from the MD', () => {
-    expect(multiDimX.lowLevelGet(1).getData()).toEqual({ d: 1, n: 2, s: 1 });
-    expect(multidimDivision.lowLevelGet(0, 1).getData()).toEqual({
-      d: 1,
-      n: 50,
-      s: 1,
-    });
+    expect(multiDimX.lowLevelGet(1).getData()).toEqual(F(2));
+    expect(multidimDivision.lowLevelGet(0, 1).getData()).toEqual(F(50));
 
     expect(() => multidimDivision.lowLevelGet(0, 5).getData()).toThrow();
     expect(() => multidimDivision.lowLevelGet(5, 0).getData()).toThrow();
@@ -81,11 +77,7 @@ describe('getAt', () => {
   });
 
   it('can get a map of dimension names to keys', () => {
-    expect(getAt(multiDimX, objectToMap({ X: 1 })).getData()).toEqual({
-      d: 1,
-      n: 2,
-      s: 1,
-    });
+    expect(getAt(multiDimX, objectToMap({ X: 1 })).getData()).toEqual(F(2));
   });
 
   it('does not accept incomplete key maps', () => {
@@ -93,24 +85,16 @@ describe('getAt', () => {
   });
 
   it('can get from duplicate dimensions', () => {
-    expect(getAt(multiDimXTwice, objectToMap({ X: 0 })).getData()).toEqual({
-      d: 2,
-      n: 1,
-      s: 1,
-    });
-    expect(getAt(multiDimXTwice, objectToMap({ X: 2 })).getData()).toEqual({
-      d: 2,
-      n: 1,
-      s: 1,
-    });
+    expect(getAt(multiDimXTwice, objectToMap({ X: 0 })).getData()).toEqual(
+      F(1, 2)
+    );
+    expect(getAt(multiDimXTwice, objectToMap({ X: 2 })).getData()).toEqual(
+      F(1, 2)
+    );
   });
 
   it('accepts unnamed dimensions', () => {
-    expect(getAt(anonDimHaver, new Map([[0, 1]])).getData()).toEqual({
-      d: 1,
-      n: 2,
-      s: 1,
-    });
+    expect(getAt(anonDimHaver, new Map([[0, 1]])).getData()).toEqual(F(2));
     expect(
       getAt(
         twoAnonDims,
@@ -119,17 +103,13 @@ describe('getAt', () => {
           [1, 1],
         ])
       ).getData()
-    ).toEqual({ d: 1, n: 102, s: 1 });
+    ).toEqual(F(102));
   });
 });
 
 describe('materializing', () => {
   it('can return an interpreter Result with getData()', () => {
-    expect(multiDimX.materialize()).toEqual([
-      { d: 1, n: 1, s: 1 },
-      { d: 1, n: 2, s: 1 },
-      { d: 1, n: 3, s: 1 },
-    ]);
+    expect(multiDimX.materialize()).toEqual([F(1), F(2), F(3)]);
   });
 
   it('can return a 2D array', () => {
@@ -155,35 +135,15 @@ Array [
   });
 
   it('can materialize if 2 dims are the same', () => {
-    expect(multiDimXTwice.materialize()).toEqual([
-      { d: 2, n: 1, s: 1 },
-      { d: 2, n: 1, s: 1 },
-      { d: 2, n: 1, s: 1 },
-    ]);
+    expect(multiDimXTwice.materialize()).toEqual([F(1, 2), F(1, 2), F(1, 2)]);
   });
 
   it('can materialize with anon indices', () => {
-    expect(anonDimHaver.materialize()).toEqual([
-      { s: 1, n: 1, d: 1 },
-      { s: 1, n: 2, d: 1 },
-      { s: 1, n: 3, d: 1 },
-    ]);
+    expect(anonDimHaver.materialize()).toEqual([F(1), F(2), F(3)]);
     expect(twoAnonDims.materialize()).toEqual([
-      [
-        { s: 1, n: 11, d: 1 },
-        { s: 1, n: 101, d: 1 },
-        { s: 1, n: 1001, d: 1 },
-      ],
-      [
-        { s: 1, n: 12, d: 1 },
-        { s: 1, n: 102, d: 1 },
-        { s: 1, n: 1002, d: 1 },
-      ],
-      [
-        { s: 1, n: 13, d: 1 },
-        { s: 1, n: 103, d: 1 },
-        { s: 1, n: 1003, d: 1 },
-      ],
+      [F(11), F(101), F(1001)],
+      [F(12), F(102), F(1002)],
+      [F(13), F(103), F(1003)],
     ]);
   });
 });
@@ -194,14 +154,14 @@ describe('nesting', () => {
       op((a) => a.add(100)),
       multiDimX
     );
-    expect(nested2.lowLevelGet(0).getData()).toEqual({ s: 1, n: 101, d: 1 });
+    expect(nested2.lowLevelGet(0).getData()).toEqual(F(101));
 
     const nested3 = new Hypercube(
       op((a, b) => a.mul(100).add(b)),
       multiDimX,
       multiDimX
     );
-    expect(nested3.lowLevelGet(0, 1).getData()).toEqual({ s: 1, n: 102, d: 1 });
+    expect(nested3.lowLevelGet(0, 1).getData()).toEqual(F(102));
   });
 });
 
@@ -216,16 +176,8 @@ describe('can be turned from, and into, Column values', () => {
 
   it('can be created from a column', () => {
     expect(fromCol.materialize()).toEqual([
-      [
-        { s: 1, n: 1, d: 1 },
-        { s: 1, n: 2, d: 1 },
-        { s: 1, n: 3, d: 1 },
-      ],
-      [
-        { s: 1, n: 4, d: 1 },
-        { s: 1, n: 5, d: 1 },
-        { s: 1, n: 6, d: 1 },
-      ],
+      [F(1), F(2), F(3)],
+      [F(4), F(5), F(6)],
     ]);
 
     expect(uniqDimensions(fromCol.dimensions)).toEqual([
@@ -255,10 +207,7 @@ describe('can be turned from, and into, Column values', () => {
       ]),
       t.column(t.column(t.number(), 1, null), 2, null)
     );
-    expect(materializeToValue(oneD).getData()).toEqual([
-      { s: 1, n: 1, d: 1 },
-      { s: 1, n: 2, d: 1 },
-    ]);
+    expect(materializeToValue(oneD).getData()).toEqual([F(1), F(2)]);
     expect(oneD.dimensions).toEqual([
       {
         dimensionLength: 2,
@@ -277,14 +226,8 @@ describe('can be turned from, and into, Column values', () => {
       },
     ]);
     expect(materializeToValue(twoD).getData()).toEqual([
-      [
-        { s: 1, n: 1, d: 1 },
-        { s: 1, n: 2, d: 1 },
-      ],
-      [
-        { s: 1, n: 2, d: 1 },
-        { s: 1, n: 3, d: 1 },
-      ],
+      [F(1), F(2)],
+      [F(2), F(3)],
     ]);
   });
 });

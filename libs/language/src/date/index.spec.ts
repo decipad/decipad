@@ -43,23 +43,23 @@ it('can sort time units', () => {
 
 it('can parse a date from an array of elements', () => {
   expect(arrayToDate(['2020', 1n, 10n, /* T */ 11n, 30n, 13n, 123n])).toEqual(
-    Date.UTC(2020, 0, 10, 11, 30, 13, 123)
+    BigInt(Date.UTC(2020, 0, 10, 11, 30, 13, 123))
   );
 
   expect(arrayToDate(['2020', 5n, 10n, /* T */ 11n, 30n, 13n, 123n])).toEqual(
-    Date.UTC(2020, 4, 10, 11, 30, 13, 123)
+    BigInt(Date.UTC(2020, 4, 10, 11, 30, 13, 123))
   );
 
-  expect(arrayToDate(['2020'])).toEqual(Date.UTC(2020, 0));
+  expect(arrayToDate(['2020'])).toEqual(BigInt(Date.UTC(2020, 0)));
 
-  expect(arrayToDate([2020n])).toEqual(Date.UTC(2020, 0));
+  expect(arrayToDate([2020n])).toEqual(BigInt(Date.UTC(2020, 0)));
 
-  expect(arrayToDate([2020n, '01'])).toEqual(Date.UTC(2020, 0));
+  expect(arrayToDate([2020n, '01'])).toEqual(BigInt(Date.UTC(2020, 0)));
 });
 
 it('can parse a date', () => {
-  expect(parseUTCDate('2020')).toEqual(Date.UTC(2020, 0, 1));
-  expect(parseUTCDate('2020-01-01')).toEqual(Date.UTC(2020, 0, 1));
+  expect(parseUTCDate('2020')).toEqual(BigInt(Date.UTC(2020, 0, 1)));
+  expect(parseUTCDate('2020-01-01')).toEqual(BigInt(Date.UTC(2020, 0, 1)));
 
   expect(getUTCDateSpecificity('2020')).toEqual('year');
   expect(getUTCDateSpecificity('2020-01-10')).toEqual('day');

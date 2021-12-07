@@ -7,6 +7,7 @@ import {
   automapValues,
   automapValuesForReducer,
 } from './automap';
+import { F } from '../utils';
 
 // needed because JSON.stringify(BigInt) does not work
 (BigInt.prototype as unknown as { toJSON: () => string }).toJSON =
@@ -318,7 +319,7 @@ describe('automapValues', () => {
         [2]
       );
 
-      expect(result.getData()).toEqual({ d: 1, n: 7, s: 1 });
+      expect(result.getData()).toEqual(F(7));
     });
 
     /* eslint-disable-next-line jest/no-disabled-tests */

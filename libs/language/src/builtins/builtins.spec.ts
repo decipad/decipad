@@ -1,4 +1,3 @@
-import Fraction from '@decipad/fraction';
 import {
   Column,
   fromJS,
@@ -72,7 +71,7 @@ it('looks things up', () => {
   );
   expect(fnValues?.(tableValue, fromJS('The Thing')).getData()).toEqual([
     'The Thing',
-    { d: 1, n: 12345, s: 1 },
+    F(12345),
   ]);
   expect(() =>
     fnValues?.(tableValue, fromJS('Not found'))
@@ -232,16 +231,12 @@ it('knows whether a range contains a value', () => {
 });
 
 it('rounds a number', () => {
-  expect(builtins.round.fn?.(F(1.127), F(2)).valueOf()).toBe(1.13);
-  expect(builtins.round.fn?.(F(112.7), F(0)).valueOf()).toBe(113);
+  expect(builtins.round.fn?.(F(1127, 1000), F(2)).valueOf()).toBe(1.13);
+  expect(builtins.round.fn?.(F(1127, 10), F(0)).valueOf()).toBe(113);
 });
 
 it('calculates sqrt', () => {
-  expect(builtins.sqrt.fn?.(new Fraction(4))).toMatchObject({
-    d: 1,
-    n: 2,
-    s: 1,
-  });
+  expect(builtins.sqrt.fn?.(F(4))).toMatchObject(F(2));
 });
 
 it("calculates a number's ln", () => {

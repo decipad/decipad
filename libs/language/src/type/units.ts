@@ -180,7 +180,7 @@ export const stringifyUnitArgs = (
         parts.push(
           stringifyUnit(
             produce(unit, (unit) => {
-              if (unit.exp < 0) {
+              if (unit.exp < 0n) {
                 unit.unit = singular(unit.unit);
                 unit.exp = BigInt(Math.abs(Number(unit.exp)));
               }
