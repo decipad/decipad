@@ -74,4 +74,26 @@ describe('getValue', () => {
       }
     `);
   });
+
+  it('works on columns', async () => {
+    const quantity = col(l(1), l(2), l(3));
+
+    expect(await testGetValue(getValue, quantity, n('units', u('watts'))))
+      .toMatchInlineSnapshot(`
+      Column {
+        "valueNames": null,
+        "values": Array [
+          FractionValue {
+            "value": Fraction(1),
+          },
+          FractionValue {
+            "value": Fraction(2),
+          },
+          FractionValue {
+            "value": Fraction(3),
+          },
+        ],
+      }
+    `);
+  });
 });
