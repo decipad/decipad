@@ -10,7 +10,9 @@ const testParseCell = (type: TableCellType, text: string) =>
   prettyPrintAST(getDefined(parseCell(type, text)));
 
 it('turns cells into AST nodes', () => {
-  expect(testParseCell('number', '123')).toMatchInlineSnapshot(`"123"`);
+  expect(testParseCell('number', '123')).toMatchInlineSnapshot(
+    `"{\\"s\\":\\"1\\",\\"n\\":\\"123\\",\\"d\\":\\"1\\"}"`
+  );
   expect(testParseCell('string', '123')).toMatchInlineSnapshot(`"\\"123\\""`);
   expect(testParseCell('date/year', '2021')).toMatchInlineSnapshot(
     `"(date year 2021)"`
