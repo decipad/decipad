@@ -13,12 +13,4 @@ describe('variant prop', () => {
     expect(cells).toHaveLength(3);
     cells.forEach((cell) => expect(cell).toBeVisible());
   });
-
-  it('renders the inline text', async () => {
-    const { container } = render(
-      <ColumnResult {...await runCode('[1, 2, 3]')} variant="inline" />
-    );
-
-    expect(container.textContent).toMatchInlineSnapshot(`"1, 2, 3"`);
-  });
 });

@@ -1,9 +1,9 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Number, Text, Placeholder } from '../../icons';
-import { cssVar, grey250 } from '../../primitives';
+import { cssVar, grey250, p13Medium } from '../../primitives';
 
-const columnStyles = css({
+const columnStyles = css(p13Medium, {
   backgroundColor: cssVar('highlightColor'),
   // Keep hover effect when hovered, focused or the dropdown menu is opened.
   '&:hover, &:focus-within, &[data-highlight="true"]': {
@@ -11,8 +11,6 @@ const columnStyles = css({
   },
 
   boxShadow: `inset 0px -2px 0px ${grey250.rgb}`,
-
-  color: cssVar('currentTextColor'),
 
   height: '32px',
   paddingLeft: '12px',

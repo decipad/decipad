@@ -1,28 +1,36 @@
 import { FC } from 'react';
 import { css } from '@emotion/react';
-import { Interpreter } from '@decipad/language';
-import { cssVar } from '../../primitives';
+import { Interpreter, Type } from '@decipad/language';
+import { cssVar, setCssVar } from '../../primitives';
 import { TableData } from '../../atoms';
 import { TableRow } from '../../molecules';
-import { CodeResult, InlineColumnResult, Table } from '..';
+import { CodeResult, Table } from '..';
 import { ResultTypeProps } from '../../lib/results';
 import { useResults } from '../../lib/Contexts/Results';
 
+function isNestedColumnOrTable(type: Type | undefined) {
+  return type?.cellType?.cellType != null;
+}
+
 const rowLabelStyles = css({
-  color: cssVar('weakTextColor'),
+  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+  color: cssVar('currentTextColor'),
+});
+
+const cellPaddingStyles = css({
+  padding: '0 12px',
+});
+
+const cellLeftPaddingStyles = css({
+  paddingLeft: '12px',
 });
 
 export const ColumnResult = ({
-  depth = 0,
+  parentType,
   type,
   value,
-  variant = 'block',
 }: ResultTypeProps): ReturnType<FC> => {
   const { indexLabels } = useResults();
-
-  if (variant === 'inline') {
-    return <InlineColumnResult type={type} value={value} />;
-  }
 
   const { indexedBy, cellType } = type;
 
@@ -31,7 +39,10 @@ export const ColumnResult = ({
   }
 
   return (
-    <Table border={depth > 0 ? 'inner' : 'all'} fullWidth>
+    <Table
+      border={isNestedColumnOrTable(parentType) ? 'inner' : 'all'}
+      fullWidth
+    >
       {/* TODO: Column caption should say the name of the variable (if there is one. */}
       <tbody>
         {(value as Interpreter.ResultColumn).map((row, rowIndex) => {
@@ -41,18 +52,28 @@ export const ColumnResult = ({
             <TableRow key={rowIndex} readOnly>
               {labels && (
                 <TableData>
-                  <span css={rowLabelStyles}>{labels[rowIndex]}</span>
+                  <span css={[rowLabelStyles, cellPaddingStyles]}>
+                    {labels[rowIndex]}
+                  </span>
                 </TableData>
               )}
-              <TableData
-                padding={cellType.cellType != null ? 'none' : 'normal'}
-              >
-                <CodeResult
-                  depth={depth + 1}
-                  type={cellType}
-                  value={row}
-                  variant="block"
-                />
+              <TableData>
+                <div
+                  css={[
+                    !isNestedColumnOrTable(type) && cellPaddingStyles,
+                    // In case there is a nested dimension but no labels (ie. the nested dimension
+                    // will render in the first column), we need to give it some space from the row
+                    // number
+                    !labels && cellLeftPaddingStyles,
+                  ]}
+                >
+                  <CodeResult
+                    parentType={type}
+                    type={cellType}
+                    value={row}
+                    variant="block"
+                  />
+                </div>
               </TableData>
             </TableRow>
           );

@@ -1,5 +1,10 @@
+import { css } from '@emotion/react';
 import { FC, ComponentProps } from 'react';
 import { CellInput, TableData } from '../../atoms';
+
+const cellWrapperStyles = css({
+  padding: '0 12px',
+});
 
 type EditableTableDataProps = Omit<
   ComponentProps<typeof TableData>,
@@ -14,12 +19,14 @@ export const EditableTableData = ({
 }: EditableTableDataProps): ReturnType<FC> => {
   return (
     <TableData>
-      <CellInput
-        onChange={onChange}
-        validate={validate}
-        value={value}
-        variant="data"
-      />
+      <div css={cellWrapperStyles}>
+        <CellInput
+          onChange={onChange}
+          validate={validate}
+          value={value}
+          variant="data"
+        />
+      </div>
     </TableData>
   );
 };

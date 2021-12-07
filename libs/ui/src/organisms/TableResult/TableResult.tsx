@@ -1,10 +1,15 @@
 import { FC } from 'react';
+import { css } from '@emotion/react';
 import { Type } from '@decipad/language';
 import { CodeResult, Table } from '..';
 import { ResultTypeProps } from '../../lib/results';
 import { TableCellType } from '../EditorTable/types';
 import { TableData, TableHeader } from '../../atoms';
 import { TableHeaderRow, TableRow } from '../../molecules';
+
+const cellWrapperStyles = css({
+  padding: '0 12px',
+});
 
 export function toTableHeaderType(type: Type): TableCellType {
   switch (true) {
@@ -26,15 +31,10 @@ export function toTableHeaderType(type: Type): TableCellType {
 }
 
 export const TableResult = ({
-  depth = 0,
-  type: { columnNames, columnTypes },
+  type,
   value,
-  variant = 'block',
 }: ResultTypeProps): ReturnType<FC> => {
-  if (variant === 'inline') {
-    return <span>Table</span>;
-  }
-
+  const { columnNames, columnTypes } = type;
   if (!columnNames || !columnTypes) {
     return null;
   }
@@ -64,12 +64,14 @@ export const TableResult = ({
           <TableRow key={rowIndex} readOnly>
             {value.map((column: unknown[], colIndex: number) => (
               <TableData key={colIndex}>
-                <CodeResult
-                  depth={depth + 1}
-                  type={columnTypes[colIndex]}
-                  value={column[rowIndex]}
-                  variant="block"
-                />
+                <div css={cellWrapperStyles}>
+                  <CodeResult
+                    parentType={type}
+                    type={columnTypes[colIndex]}
+                    value={column[rowIndex]}
+                    variant="block"
+                  />
+                </div>
               </TableData>
             ))}
           </TableRow>

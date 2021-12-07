@@ -1,7 +1,12 @@
+import { css } from '@emotion/react';
 import { Meta, Story } from '@storybook/react';
 import { TableData, TableHeader } from '../../atoms';
 import { TableHeaderRow, TableRow } from '../../molecules';
 import { Table } from './Table';
+
+const cellStyles = css({
+  padding: '0 12px',
+});
 
 const headers = (
   <thead>
@@ -14,12 +19,20 @@ const headers = (
 const body = (
   <tbody>
     <TableRow readOnly>
-      <TableData>Cell 1.1</TableData>
-      <TableData>Cell 1.2</TableData>
+      <TableData>
+        <div css={cellStyles}>Cell 1.1</div>
+      </TableData>
+      <TableData>
+        <div css={cellStyles}>Cell 1.2</div>
+      </TableData>
     </TableRow>
     <TableRow readOnly>
-      <TableData>Cell 2.1</TableData>
-      <TableData>Cell 2.2</TableData>
+      <TableData>
+        <div css={cellStyles}>Cell 2.1</div>
+      </TableData>
+      <TableData>
+        <div css={cellStyles}>Cell 2.2</div>
+      </TableData>
     </TableRow>
   </tbody>
 );

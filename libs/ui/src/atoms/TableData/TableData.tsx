@@ -1,11 +1,16 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { cssVar, grey400, p12Medium, setCssVar } from '../../primitives';
+import {
+  cssVar,
+  grey400,
+  p12Medium,
+  p14Medium,
+  setCssVar,
+} from '../../primitives';
 import { tableRowCounter } from '../../utils';
 
-const tdBaseStyles = css({
+const tdBaseStyles = css(p14Medium, {
   background: cssVar('backgroundColor'),
-  color: cssVar('currentTextColor'),
 
   height: '36px',
   verticalAlign: 'middle',
@@ -13,12 +18,13 @@ const tdBaseStyles = css({
   '&:focus-within': {
     borderRadius: '6px',
     boxShadow: `0 0 0 1.5px ${grey400.rgb}`,
+    zIndex: 1,
   },
 
   // Show line numbers on the first cell of each row.
   position: 'relative',
   '&:first-of-type': {
-    paddingLeft: '34px',
+    paddingLeft: '22px',
   },
   '&:first-of-type::before': {
     ...setCssVar('normalTextColor', cssVar('weakTextColor')),
@@ -35,28 +41,17 @@ const tdBaseStyles = css({
   },
 });
 
-const paddingStyles = css({
-  padding: '0 12px',
-});
-
-type Padding = 'none' | 'normal';
-
 export interface TableDataProps {
   className?: string;
   children?: ReactNode;
-  padding?: Padding;
 }
 
 export const TableData = ({
   className,
   children,
-  padding = 'normal',
 }: TableDataProps): ReturnType<FC> => {
   return (
-    <td
-      css={[tdBaseStyles, padding === 'normal' && paddingStyles]}
-      className={className}
-    >
+    <td css={[tdBaseStyles]} className={className}>
       {children}
     </td>
   );

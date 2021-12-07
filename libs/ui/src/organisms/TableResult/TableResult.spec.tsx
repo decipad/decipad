@@ -15,12 +15,4 @@ describe('variant prop', () => {
     expect(cells).toHaveLength(4);
     [...headers, ...cells].forEach((element) => expect(element).toBeVisible());
   });
-
-  it('renders the inline text', async () => {
-    const { container } = render(
-      <TableResult {...await runCode(code)} variant="inline" />
-    );
-
-    expect(container.textContent).toBe('Table');
-  });
 });
