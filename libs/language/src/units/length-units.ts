@@ -5,6 +5,7 @@ export const inch = 0.0254;
 export const foot = 12 * inch;
 export const yard = 3 * foot;
 export const mile = 1_760 * yard;
+const ls = 299_792_458;
 
 export const units: UnitOfMeasure[] = [
   {
@@ -131,6 +132,42 @@ export const units: UnitOfMeasure[] = [
     baseQuantity: 'length',
     toBaseQuantity: (au) => au.mul(149_597_870_700),
     fromBaseQuantity: (meters) => meters.div(149_597_870_700),
+  },
+  {
+    // https://en.wikipedia.org/wiki/Light-second
+    // ≡ 299792458 m
+    name: 'lightsecond',
+    abbreviations: ['ls'],
+    baseQuantity: 'length',
+    toBaseQuantity: (x) => x.mul(ls),
+    fromBaseQuantity: (meters) => meters.div(ls),
+  },
+  {
+    // https://en.wikipedia.org/wiki/Conversion_of_units
+    // ≡ 60 light-seconds
+    name: 'lightminute',
+    abbreviations: ['lm'],
+    baseQuantity: 'length',
+    toBaseQuantity: (x) => x.mul(ls).mul(60),
+    fromBaseQuantity: (meters) => meters.div(ls).mul(60),
+  },
+  {
+    // https://en.wikipedia.org/wiki/Conversion_of_units
+    // ≡ 60 light-minutes
+    name: 'lighthour',
+    abbreviations: ['lh'],
+    baseQuantity: 'length',
+    toBaseQuantity: (x) => x.mul(ls).mul(60).mul(60),
+    fromBaseQuantity: (meters) => meters.div(ls).mul(60).mul(60),
+  },
+  {
+    // https://en.wikipedia.org/wiki/Conversion_of_units
+    // ≡ 24 light-hours
+    name: 'lightday',
+    abbreviations: ['ld'],
+    baseQuantity: 'length',
+    toBaseQuantity: (x) => x.mul(ls).mul(60).mul(60).mul(24),
+    fromBaseQuantity: (meters) => meters.div(ls).mul(60).mul(60).mul(24),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units

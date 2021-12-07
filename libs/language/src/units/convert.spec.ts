@@ -26,6 +26,10 @@ describe('convert', () => {
     expect(normalizeUnitName('sec')).toMatch('sec');
   });
 
+  //
+  // fixme: see https://physics.nist.gov/cuu/Units/checklist.html
+  //
+  it.todo('https://physics.nist.gov/cuu/Units/checklist.html');
   it('should be pretty', () => {
     expect(prettyUnits(F(1), u('meter'))).toMatch('1 m');
     expect(prettyUnits(F(1), u('squaremeter'))).toMatch('1 m²');
@@ -131,6 +135,12 @@ describe('convert', () => {
     expect(convertBetweenUnits(F(1), U('parsec'), U('m'))).toMatchObject(
       F(30_856_775_814_913_673)
     );
+    expect(convertBetweenUnits(F(1), U('lightsecond'), U('m'))).toMatchObject(
+      F(299792458)
+    );
+    expect(convertBetweenUnits(F(1), U('lm'), U('ls'))).toMatchObject(F(60));
+    expect(convertBetweenUnits(F(1), U('lh'), U('lm'))).toMatchObject(F(60));
+    expect(convertBetweenUnits(F(1), U('lh'), U('ls'))).toMatchObject(F(3600));
     expect(convertBetweenUnits(F(72.272), U('point'), U('in'))).toMatchObject(
       F(1)
     );

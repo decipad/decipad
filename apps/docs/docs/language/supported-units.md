@@ -12,10 +12,10 @@ The default length unit is Meter (`meter`, `m`).
 
 The following are also supported:
 
-- International Mile (`mile`, `mi`) = `1609.344 meters` = `1,760 yards`
+- International Mile (`mile`, `mi`) = `1609.344 m` = `1,760 yards`
 - Yard (`yard`, `yd`) = `3 ft`
 - Foot (`foot`, `ft`) = `12 inches`
-- Inch (`inch`, `in`) = `0.0254 meters`
+- Inch (`inch`, `in`) = `0.0254 m`
 
 ```deci live
 1 mile in inches
@@ -35,7 +35,7 @@ Typography & Displays:
 
 Nautical:
 
-- Nautical Mile (`nauticalmile`, `nmi`) = `1852 meters`
+- Nautical Mile (`nauticalmile`, `nmi`) = `1852 m`
 - Nautical League (`nauticalleague`, `nl`) = `3 nmi`
 - Fathom (`fathom`, `ftm`) = `6 ft`
 
@@ -47,9 +47,9 @@ Nautical:
 Natural Sciences:
 
 - Ångström (`angstrom`, `Å`) = `0.1 nm`
-- Attometre (`attometre`, `am`) = `1×10e−18 meters`
+- Attometre (`attometre`, `am`) = `1×10e−18 m`
 - Fermi (`fermi`, `fm`) = `0.000001 nm`
-- Bohr (`bohr`, `a0`, `a₀`) = `5.29177210903e11 meters`
+- Bohr (`bohr`, `a0`, `a₀`) = `5.29177210903e11 m`
 
 ```deci live
 1 angstrom in am
@@ -70,21 +70,25 @@ Surveyor:
 
 Astronomy:
 
-- Astronomical unit (`austronomicalunit`, `au`) = `1.495978707×10e11 meters`
-- Light Year (`lightyear`, `ly`) = `9.4607304725808×10e15 meters`
-- Parsec (`parsec`, `pc`) = `30856775814913700 meters`
+- Astronomical unit (`austronomicalunit`, `au`) = `1.495978707×10e11 m`
+- Light Year (`lightyear`, `ly`) = `9.4607304725808×10e15 m`
+- Light Hour (`lightday`, `ld`) = `24 lh`
+- Light Hour (`lighthour`, `lh`) = `60 lm`
+- Light Minutes (`lightminute`, `lm`) = `60 ls`
+- Light Second (`lightsecond`, `ls`) = `299792458 m`
+- Parsec (`parsec`, `pc`) = `30856775814913700 m`
 
 ```deci live
-63300 au in ly
-==> 1.0009 ly
+1 ls in marathons
+==> 7104.9(284986372792984950823557293518189358928783031164829956155942647233084488683493304893944780187225974641545206778054271833155587154876170162341509657542362839198957222419717976063514634435359639767744993482640123237350396966465220997748548406209266500770233439981040407631235928427538807915629813958999881502547695224552672117549472686337243749259390923095153454200734684204289607773432871193269344709088754591776276810048583955444957933404431804716198601730062803649721530987083777698779476241260812892522810759568669273610617371726507880080578267567247304182960066358573290674250503614172295295651143500414741083066714065647588576845597819646877592131769166962910297428605) marathons
 ```
 
 Fun:
 
-- Rope (`rope`) = `6.096 meters`
+- Rope (`rope`) = `6.096 m`
 - Hand (`hand`) = `4 inches`
-- Smoot (`smoot`) = `1,702 meters`
-- Marathon (`marathon`) = `42195 meters`
+- Smoot (`smoot`) = `1,702 m`
+- Marathon (`marathon`) = `42195 m`
 - League (`league`, `lea`) = `4828 m`
 
 It takes over 26 horse races to make a marathon.
