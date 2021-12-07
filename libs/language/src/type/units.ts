@@ -246,7 +246,14 @@ export const multiplyExponent = (
   normalizeUnitsOf(
     produce(myUnits, (myUnits) => {
       for (const u of myUnits.args) {
-        u.exp *= BigInt(by);
+        try {
+          u.exp = BigInt(Number(u.exp) * Number(by));
+        } catch (err) {
+          const error = new Error(
+            `error multiplying ${u.exp} by ${by}: ${(err as Error).message}`
+          );
+          throw error;
+        }
       }
     })
   );
