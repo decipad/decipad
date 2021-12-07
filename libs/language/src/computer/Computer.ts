@@ -1,5 +1,5 @@
 import { inferStatement } from '../infer';
-import { evaluate as evaluateStatement } from '../interpreter';
+import { evaluate as evaluateStatement, RuntimeError } from '../interpreter';
 
 import { AST, ExternalDataMap, AutocompleteName, serializeType } from '..';
 import {
@@ -144,7 +144,10 @@ export class Computer {
       };
     } catch (error) {
       console.error(error);
-      this.reset();
+      if (!(error instanceof RuntimeError)) {
+        this.reset();
+      }
+
       return {
         type: 'compute-panic',
         message: (error as Error).message,
