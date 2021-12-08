@@ -31,7 +31,6 @@ export const runAST = async (
 
   const erroredType = type.errorCause != null ? type : null;
   if (erroredType) {
-    console.error('%j', erroredType);
     throw new TypeError(type.errorCause?.message || 'Type error');
   }
 

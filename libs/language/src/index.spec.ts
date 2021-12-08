@@ -1012,16 +1012,6 @@ describe('number units work together', () => {
         ],
         [F(4), F(108, 25), F(467, 100), F(126, 25), F(136, 25), F(147, 25)],
       ],
-      type: t.table({
-        indexName: 'Fuel',
-        length: 6,
-        columnTypes: [
-          t.column(t.date('year'), 6),
-          t.column(t.number(), 6),
-          t.column(t.number(U('USD')), 6),
-        ],
-        columnNames: ['Year', 'InterestRateFromYear', 'Price'],
-      }),
     });
   });
 
@@ -1206,12 +1196,27 @@ describe('number units work together', () => {
     expect(
       await runCode(`
         Fuel = {
-          InterestRate = [1],
-          Price = 4 USD/gallon * InterestRate
+          Year = [date(2020) .. date(2025) by year]
+          InterestRate = 1.08 ** ((Year - date(2020)) as years),
+          Price = round(4 USD/gallon * InterestRate, 2)
         }
       `)
     ).toMatchObject({
-      value: [[F(4)], [F(1)], [F(4)]],
+      value: [
+        [
+          1577836800000, 1609459200000, 1640995200000, 1672531200000,
+          1704067200000, 1735689600000,
+        ],
+        [
+          F(1),
+          F(27, 25),
+          F(729, 625),
+          F(19683, 15625),
+          F(531441, 390625),
+          F(14348907, 9765625),
+        ],
+        [F(4), F(108, 25), F(467, 100), F(126, 25), F(136, 25), F(147, 25)],
+      ],
     });
   });
 });
