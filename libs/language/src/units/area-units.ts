@@ -1,8 +1,19 @@
 import { UnitOfMeasure } from './known-units';
-import { identity } from '../utils';
+import { identity, invert } from '../utils';
 import { mile, yard, foot, inch } from './length-units';
 
-const acre = 40_468_564_224;
+const oneAcre = 40_468_564_224;
+
+type Converter = UnitOfMeasure['toBaseQuantity'];
+
+const squarekilometre: Converter = (km2) => km2.mul(1_000_000);
+const squaremile: Converter = (sqmi) => sqmi.mul(mile).mul(mile);
+const squareyard: Converter = (sqyd) => sqyd.mul(yard).mul(yard);
+const squarefoot: Converter = (sqft) => sqft.mul(foot).mul(foot);
+const squareinch: Converter = (sqi) => sqi.mul(inch).mul(inch);
+const acre: Converter = (acres) => acres.mul(oneAcre).div(1e7);
+const barony: Converter = (x) => x.mul(oneAcre).div(1e7).mul(4_000);
+const barn: Converter = (x) => x.mul(10).div(1e27);
 
 export const units: UnitOfMeasure[] = [
   {
@@ -20,8 +31,8 @@ export const units: UnitOfMeasure[] = [
     abbreviations: ['km2', 'km²'],
     pretty: (n) => `${n} km²`,
     baseQuantity: 'area',
-    toBaseQuantity: (km2) => km2.mul(1_000_000),
-    fromBaseQuantity: (sqm) => sqm.div(1_000_000),
+    toBaseQuantity: squarekilometre,
+    fromBaseQuantity: invert(squarekilometre),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -31,8 +42,8 @@ export const units: UnitOfMeasure[] = [
     abbreviations: ['sqmi'],
     pretty: (n) => `${n} sq mi`,
     baseQuantity: 'area',
-    toBaseQuantity: (sqmi) => sqmi.mul(mile).mul(mile),
-    fromBaseQuantity: (sqm) => sqm.div(mile).mul(mile),
+    toBaseQuantity: squaremile,
+    fromBaseQuantity: invert(squaremile),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -42,8 +53,8 @@ export const units: UnitOfMeasure[] = [
     abbreviations: ['sqyd'],
     pretty: (n) => `${n} sq yd`,
     baseQuantity: 'area',
-    toBaseQuantity: (sqyd) => sqyd.mul(yard).mul(yard),
-    fromBaseQuantity: (sqm) => sqm.div(yard).mul(yard),
+    toBaseQuantity: squareyard,
+    fromBaseQuantity: invert(squareyard),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -53,8 +64,8 @@ export const units: UnitOfMeasure[] = [
     abbreviations: ['sqft'],
     pretty: (n) => `${n} sq ft`,
     baseQuantity: 'area',
-    toBaseQuantity: (sqft) => sqft.mul(foot).mul(foot),
-    fromBaseQuantity: (sqm) => sqm.div(foot).mul(foot),
+    toBaseQuantity: squarefoot,
+    fromBaseQuantity: invert(squarefoot),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -64,8 +75,8 @@ export const units: UnitOfMeasure[] = [
     abbreviations: ['sqin'],
     pretty: (n) => `${n} sq in`,
     baseQuantity: 'area',
-    toBaseQuantity: (sqft) => sqft.mul(inch).mul(inch),
-    fromBaseQuantity: (sqm) => sqm.div(inch).mul(inch),
+    toBaseQuantity: squareinch,
+    fromBaseQuantity: invert(squareinch),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -74,8 +85,8 @@ export const units: UnitOfMeasure[] = [
     name: 'acre',
     abbreviations: ['ac'],
     baseQuantity: 'area',
-    toBaseQuantity: (acres) => acres.mul(acre).div(1e7),
-    fromBaseQuantity: (sqm) => sqm.div(acre).mul(10e7),
+    toBaseQuantity: acre,
+    fromBaseQuantity: invert(acre),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -101,8 +112,8 @@ export const units: UnitOfMeasure[] = [
     // ≡ 4000 ac
     name: 'barony',
     baseQuantity: 'area',
-    toBaseQuantity: (x) => x.mul(acre).div(1e7).mul(4_000),
-    fromBaseQuantity: (sqm) => sqm.mul(acre).div(1e7).div(4_000),
+    toBaseQuantity: barony,
+    fromBaseQuantity: invert(barony),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -110,7 +121,7 @@ export const units: UnitOfMeasure[] = [
     name: 'barn',
     abbreviations: ['b'],
     baseQuantity: 'area',
-    toBaseQuantity: (x) => x.mul(10).div(1e28),
-    fromBaseQuantity: (sqm) => sqm.div(10).div(1e28),
+    toBaseQuantity: barn,
+    fromBaseQuantity: invert(barn),
   },
 ];

@@ -178,8 +178,10 @@ describe('convert', () => {
   it('converts the big numbers', () => {
     expect(
       convertBetweenUnits(F(100_000_000_000), U('bohr'), U('m'))
-    ).toMatchObject(F(529_177_210_903, 1e11));
-    expect(convertBetweenUnits(F(10e28), U('barn'), U('m2'))).toEqual(F(1));
+    ).toMatchObject(F(12616567871642112, 2384185791015625));
+    expect(convertBetweenUnits(F(10e28), U('barn'), U('m2'))).toEqual(
+      F(3637978807091712500, 3637978807091713)
+    );
   });
 
   it('converts between volume units', () => {
