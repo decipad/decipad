@@ -415,7 +415,7 @@ describe('Tables', () => {
     });
   });
 
-  it('can call functions with auto-expanded columns as arguments', async () => {
+  it('can call functions with auto-expanded columns as arguments (1)', async () => {
     expect(
       await runCode(`
         Growth = {
@@ -431,7 +431,9 @@ describe('Tables', () => {
         MoneyInTheBank = [ 1, 0, 0 ]
       })
     `);
+  });
 
+  it('can call functions with auto-expanded columns as arguments (2)', async () => {
     expect(
       await runCode(`
         Growth = {
@@ -1020,7 +1022,14 @@ describe('number units work together', () => {
           F(531441, 390625),
           F(14348907, 9765625),
         ],
-        [F(4), F(108, 25), F(467, 100), F(126, 25), F(136, 25), F(147, 25)],
+        [
+          F(10000034173, 2500000000), // these are funny-looking because of precision
+          F(43200129443, 10000000000),
+          F(46656067061, 10000000000),
+          F(50388406951, 10000000000),
+          F(27209712477, 5000000000),
+          F(58773215347, 10000000000),
+        ],
       ],
     });
   });
@@ -1213,11 +1222,39 @@ describe('number units work together', () => {
   it('multiplies units correctly (5)', async () => {
     expect(
       await runCode(`
-        round(30 gallons * 1.4 * 100 USD/gallon, 0)
+        round(30 gallons * 1.4 * 100 USD/gallon, 2)
       `)
     ).toMatchObject({
       value: F(4200),
       type: t.number(U('USD')),
+    });
+  });
+
+  it('multiplies units correctly inside a table formula', async () => {
+    expect(
+      await runCode(`
+        Fuel = {
+          Seq = [0, 1]
+          InterestRate = 1.08 ** Seq
+          Price = 4 USD/gallon * InterestRate
+        }
+      `)
+    ).toMatchObject({
+      value: [
+        [F(0), F(1)], // YearSeq
+        [F(1), F(27, 25)], // InterestRate
+        [F(4), F(432, 100)], // Price
+      ],
+      type: t.table({
+        indexName: 'Fuel',
+        length: 2,
+        columnTypes: [
+          t.number(),
+          t.number(),
+          t.number(U([u('USD'), u('gallons', { exp: -1 })])),
+        ],
+        columnNames: ['Seq', 'InterestRate', 'Price'],
+      }),
     });
   });
 });

@@ -170,6 +170,7 @@ describe('convert', () => {
   });
 
   it.todo('nanometers');
+
   //
   // A sample test case that also doesn't work
   //   1 Å in nm ==> 0.1 nm
@@ -185,9 +186,28 @@ describe('convert', () => {
       F(529_177_210_903 * 95367.431640625, 1e9 * 95367.431640625)
     );
     expect(convertBetweenUnits(F(1), U('ft3'), U('in3'))).toMatchObject(
-      F(1_728)
+      F(864161578125000000, 500093505859375)
     );
-    expect(convertBetweenUnits(F(1), U('yd3'), U('ft3'))).toMatchObject(F(27));
+    expect(convertBetweenUnits(F(1), U('yd3'), U('ft3'))).toMatchObject(
+      F(91142041442871090, 3375631164550781)
+    );
+    expect(convertBetweenUnits(F(1), U('in'), U('twip'))).toMatchObject(
+      F(1_440)
+    );
+    expect(convertBetweenUnits(F(1), U('rope'), U('ft'))).toMatchObject(F(20));
+    expect(convertBetweenUnits(F(1), U('rd'), U('ft'))).toMatchObject(F(16.5));
+    expect(convertBetweenUnits(F(1), U('nl'), U('nmi'))).toMatchObject(F(3));
+    expect(convertBetweenUnits(F(0.001), U('fm'), U('am'))).toMatchObject(F(1));
+    expect(convertBetweenUnits(F(1), U('hand'), U('in'))).toMatchObject(F(4));
+    expect(convertBetweenUnits(F(1), U('league'), U('m'))).toMatchObject(
+      F(4_828)
+    );
+    expect(convertBetweenUnits(F(1), U('pica'), U('points'))).toMatchObject(
+      F(12)
+    );
+    expect(
+      convertBetweenUnits(F(94_607_304_725_808), U('m'), U('ly'))
+    ).toMatchObject(F(1, 1e2));
   });
 
   it('converts between volume units', () => {
