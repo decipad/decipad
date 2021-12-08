@@ -1,11 +1,45 @@
 import { UnitOfMeasure } from './known-units';
-import { identity } from '../utils';
+import { identity, invert } from '../utils';
 
-export const inch = 0.0254;
-export const foot = 12 * inch;
-export const yard = 3 * foot;
-export const mile = 1_760 * yard;
-const ls = 299_792_458;
+export const oneInch = 0.0254;
+export const oneFoot = 12 * oneInch;
+export const oneYard = 3 * oneFoot;
+export const oneMile = 1_760 * oneYard;
+const oneLightsecond = 299_792_458;
+
+type Converter = UnitOfMeasure['toBaseQuantity'];
+
+const inch: Converter = (inches) => inches.mul(oneInch);
+const foot: Converter = (ft) => ft.mul(oneFoot);
+const yard: Converter = (yards) => yards.mul(oneYard);
+const furlong: Converter = (furlongs) => furlongs.mul(201_168).div(1e3);
+const mile: Converter = (miles) => miles.mul(oneMile);
+const nauticalmile: Converter = (nauticalMiles) => nauticalMiles.mul(1_852);
+const nauticalleague: Converter = (nl) => nl.mul(5_556);
+const angstrom: Converter = (angstroms) => angstroms.div(1e10);
+const bohr: Converter = (a0) => a0.mul(529_177_210_903).div(1e22);
+const attometre: Converter = (am) => am.div(1e18);
+const fermi: Converter = (fm) => fm.div(1e15);
+const smoot: Converter = (smoots) => smoots.mul(1_702).div(1e3);
+const astronomicalunit: Converter = (au) => au.mul(149_597_870_700);
+const lightsecond: Converter = (x) => x.mul(oneLightsecond);
+const lightminute: Converter = (x) => lightsecond(x).mul(60);
+const lighthour: Converter = (x) => lightminute(x).mul(60);
+const lightday: Converter = (x) => lighthour(x).mul(24);
+const lightyear: Converter = (ly) => ly.mul(9_460_730_472_580_800);
+const chain: Converter = (ch) => ch.mul(oneFoot).mul(66);
+const fathom: Converter = (ftm) => ftm.mul(oneFoot).mul(6);
+const link: Converter = (lnk) => lnk.mul(oneFoot).mul(66).div(1e2);
+const marathon: Converter = (marathon) => marathon.mul(42_195);
+const parsec: Converter = (pc) => pc.mul(30_856_775_814_913_673);
+const point: Converter = (pt) => pt.mul(oneInch).div(72_272).mul(1e3);
+const twip: Converter = (twp) => twp.mul(oneInch).div(1_440);
+const rope: Converter = (x) => x.mul(6_096).div(1e3);
+const rod: Converter = (x) => x.mul(50_292).div(1e4);
+const league: Converter = (x) => x.mul(4_828);
+const hand: Converter = (x) => x.mul(1_016).div(1e4);
+const pica: Converter = (pica) =>
+  pica.mul(12).mul(oneInch).div(72_272).mul(1e3);
 
 export const units: UnitOfMeasure[] = [
   {
@@ -21,8 +55,8 @@ export const units: UnitOfMeasure[] = [
     name: 'inch',
     abbreviations: ['in'],
     baseQuantity: 'length',
-    toBaseQuantity: (inches) => inches.mul(inch),
-    fromBaseQuantity: (meters) => meters.div(inch),
+    toBaseQuantity: inch,
+    fromBaseQuantity: invert(inch),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -30,8 +64,8 @@ export const units: UnitOfMeasure[] = [
     name: 'foot',
     baseQuantity: 'length',
     abbreviations: ['ft'],
-    toBaseQuantity: (ft) => ft.mul(foot),
-    fromBaseQuantity: (meters) => meters.div(foot),
+    toBaseQuantity: foot,
+    fromBaseQuantity: invert(foot),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -39,8 +73,8 @@ export const units: UnitOfMeasure[] = [
     name: 'yard',
     abbreviations: ['yd'],
     baseQuantity: 'length',
-    toBaseQuantity: (yards) => yards.mul(yard),
-    fromBaseQuantity: (meters) => meters.div(yard),
+    toBaseQuantity: yard,
+    fromBaseQuantity: invert(yard),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -48,8 +82,8 @@ export const units: UnitOfMeasure[] = [
     name: 'furlong',
     abbreviations: ['fur'],
     baseQuantity: 'length',
-    toBaseQuantity: (furlongs) => furlongs.mul(201_168).div(1e3),
-    fromBaseQuantity: (meters) => meters.div(201_168).mul(1e3),
+    toBaseQuantity: furlong,
+    fromBaseQuantity: invert(furlong),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -57,8 +91,8 @@ export const units: UnitOfMeasure[] = [
     name: 'mile',
     abbreviations: ['mi'],
     baseQuantity: 'length',
-    toBaseQuantity: (miles) => miles.mul(mile),
-    fromBaseQuantity: (meters) => meters.div(mile),
+    toBaseQuantity: mile,
+    fromBaseQuantity: invert(mile),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -66,8 +100,8 @@ export const units: UnitOfMeasure[] = [
     name: 'nauticalmile',
     abbreviations: ['nmi'],
     baseQuantity: 'length',
-    toBaseQuantity: (nauticalMiles) => nauticalMiles.mul(1_852),
-    fromBaseQuantity: (meters) => meters.div(1_852),
+    toBaseQuantity: nauticalmile,
+    fromBaseQuantity: invert(nauticalmile),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -75,8 +109,8 @@ export const units: UnitOfMeasure[] = [
     name: 'nauticalleague',
     abbreviations: ['nl'],
     baseQuantity: 'length',
-    toBaseQuantity: (nl) => nl.mul(5_556),
-    fromBaseQuantity: (meters) => meters.div(5_556),
+    toBaseQuantity: nauticalleague,
+    fromBaseQuantity: invert(nauticalleague),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -85,8 +119,8 @@ export const units: UnitOfMeasure[] = [
     baseQuantity: 'length',
     abbreviations: ['Å'],
     pretty: (n) => `${n} Å`,
-    toBaseQuantity: (angstroms) => angstroms.div(1e10),
-    fromBaseQuantity: (meters) => meters.mul(1e10),
+    toBaseQuantity: angstrom,
+    fromBaseQuantity: invert(angstrom),
   },
   {
     // https://physics.nist.gov/cgi-bin/cuu/Value?bohrrada0
@@ -95,8 +129,8 @@ export const units: UnitOfMeasure[] = [
     abbreviations: ['a0', 'a₀'],
     pretty: (n) => `${n} a₀`,
     baseQuantity: 'length',
-    toBaseQuantity: (a0) => a0.mul(529_177_210_903).div(1e22),
-    fromBaseQuantity: (meters) => meters.div(529_177_210_903).mul(1e22),
+    toBaseQuantity: bohr,
+    fromBaseQuantity: invert(bohr),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -104,8 +138,8 @@ export const units: UnitOfMeasure[] = [
     name: 'attometre',
     baseQuantity: 'length',
     abbreviations: ['am'],
-    toBaseQuantity: (am) => am.div(1e18),
-    fromBaseQuantity: (meters) => meters.mul(1e18),
+    toBaseQuantity: attometre,
+    fromBaseQuantity: invert(attometre),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -113,16 +147,16 @@ export const units: UnitOfMeasure[] = [
     name: 'fermi',
     baseQuantity: 'length',
     abbreviations: ['fm'],
-    toBaseQuantity: (fm) => fm.div(1e15),
-    fromBaseQuantity: (meters) => meters.mul(1e15),
+    toBaseQuantity: fermi,
+    fromBaseQuantity: invert(fermi),
   },
   {
     // https://en.wikipedia.org/wiki/Smoot
     // 1.702 m
     name: 'smoot',
     baseQuantity: 'length',
-    toBaseQuantity: (smoots) => smoots.mul(1_702).div(1e3),
-    fromBaseQuantity: (meters) => meters.div(1_702).mul(1e3),
+    toBaseQuantity: smoot,
+    fromBaseQuantity: invert(smoot),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -130,8 +164,8 @@ export const units: UnitOfMeasure[] = [
     name: 'astronomicalunit',
     abbreviations: ['au'],
     baseQuantity: 'length',
-    toBaseQuantity: (au) => au.mul(149_597_870_700),
-    fromBaseQuantity: (meters) => meters.div(149_597_870_700),
+    toBaseQuantity: astronomicalunit,
+    fromBaseQuantity: invert(astronomicalunit),
   },
   {
     // https://en.wikipedia.org/wiki/Light-second
@@ -139,8 +173,8 @@ export const units: UnitOfMeasure[] = [
     name: 'lightsecond',
     abbreviations: ['ls'],
     baseQuantity: 'length',
-    toBaseQuantity: (x) => x.mul(ls),
-    fromBaseQuantity: (meters) => meters.div(ls),
+    toBaseQuantity: lightsecond,
+    fromBaseQuantity: invert(lightsecond),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -148,8 +182,8 @@ export const units: UnitOfMeasure[] = [
     name: 'lightminute',
     abbreviations: ['lm'],
     baseQuantity: 'length',
-    toBaseQuantity: (x) => x.mul(ls).mul(60),
-    fromBaseQuantity: (meters) => meters.div(ls).mul(60),
+    toBaseQuantity: lightminute,
+    fromBaseQuantity: invert(lightminute),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -157,8 +191,8 @@ export const units: UnitOfMeasure[] = [
     name: 'lighthour',
     abbreviations: ['lh'],
     baseQuantity: 'length',
-    toBaseQuantity: (x) => x.mul(ls).mul(60).mul(60),
-    fromBaseQuantity: (meters) => meters.div(ls).mul(60).mul(60),
+    toBaseQuantity: lighthour,
+    fromBaseQuantity: invert(lighthour),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -166,8 +200,8 @@ export const units: UnitOfMeasure[] = [
     name: 'lightday',
     abbreviations: ['ld'],
     baseQuantity: 'length',
-    toBaseQuantity: (x) => x.mul(ls).mul(60).mul(60).mul(24),
-    fromBaseQuantity: (meters) => meters.div(ls).mul(60).mul(60).mul(24),
+    toBaseQuantity: lightday,
+    fromBaseQuantity: invert(lightday),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -175,8 +209,8 @@ export const units: UnitOfMeasure[] = [
     name: 'lightyear',
     abbreviations: ['ly'],
     baseQuantity: 'length',
-    toBaseQuantity: (ly) => ly.mul(9_460_730_472_580_800),
-    fromBaseQuantity: (meters) => meters.div(9_460_730_472_580_800),
+    toBaseQuantity: lightyear,
+    fromBaseQuantity: invert(lightyear),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -185,8 +219,8 @@ export const units: UnitOfMeasure[] = [
     name: 'chain',
     baseQuantity: 'length',
     abbreviations: ['ch'],
-    toBaseQuantity: (ch) => ch.mul(foot).mul(66),
-    fromBaseQuantity: (meters) => meters.div(foot).div(66),
+    toBaseQuantity: chain,
+    fromBaseQuantity: invert(chain),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -195,8 +229,8 @@ export const units: UnitOfMeasure[] = [
     name: 'fathom',
     baseQuantity: 'length',
     abbreviations: ['ftm'],
-    toBaseQuantity: (ftm) => ftm.mul(foot).mul(6),
-    fromBaseQuantity: (meters) => meters.div(foot).div(6),
+    toBaseQuantity: fathom,
+    fromBaseQuantity: invert(fathom),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -205,16 +239,16 @@ export const units: UnitOfMeasure[] = [
     name: 'link',
     baseQuantity: 'length',
     abbreviations: ['lnk'],
-    toBaseQuantity: (lnk) => lnk.mul(foot).mul(66).div(1e2),
-    fromBaseQuantity: (meters) => meters.div(foot).div(66).mul(1e2),
+    toBaseQuantity: link,
+    fromBaseQuantity: invert(link),
   },
   {
     // https://en.wikipedia.org/wiki/Marathon
     // ≡ 42195 m
     name: 'marathon',
     baseQuantity: 'length',
-    toBaseQuantity: (marathon) => marathon.mul(42_195),
-    fromBaseQuantity: (meters) => meters.div(42_195),
+    toBaseQuantity: marathon,
+    fromBaseQuantity: invert(marathon),
   },
   {
     // https://en.wikipedia.org/wiki/Parsec
@@ -222,8 +256,8 @@ export const units: UnitOfMeasure[] = [
     name: 'parsec',
     baseQuantity: 'length',
     abbreviations: ['pc'],
-    toBaseQuantity: (pc) => pc.mul(30_856_775_814_913_673),
-    fromBaseQuantity: (meters) => meters.div(30_856_775_814_913_673),
+    toBaseQuantity: parsec,
+    fromBaseQuantity: invert(parsec),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -232,8 +266,8 @@ export const units: UnitOfMeasure[] = [
     name: 'point',
     baseQuantity: 'length',
     abbreviations: ['pt'],
-    toBaseQuantity: (pt) => pt.mul(inch).div(72_272).mul(1e3),
-    fromBaseQuantity: (meters) => meters.div(inch).mul(72_272).div(1e3),
+    toBaseQuantity: point,
+    fromBaseQuantity: invert(point),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -242,8 +276,8 @@ export const units: UnitOfMeasure[] = [
     name: 'twip',
     baseQuantity: 'length',
     abbreviations: ['twp'],
-    toBaseQuantity: (twp) => twp.mul(inch).div(1_440),
-    fromBaseQuantity: (meters) => meters.div(inch).mul(1_440),
+    toBaseQuantity: twip,
+    fromBaseQuantity: invert(twip),
   },
   {
     // https://en.wikipedia.org/wiki/Rope_(unit)
@@ -251,8 +285,8 @@ export const units: UnitOfMeasure[] = [
     // ≡ 20 ft (US)
     name: 'rope',
     baseQuantity: 'length',
-    toBaseQuantity: (x) => x.mul(6_096).div(1e3),
-    fromBaseQuantity: (meters) => meters.div(6_096).mul(1e3),
+    toBaseQuantity: rope,
+    fromBaseQuantity: invert(rope),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -260,8 +294,8 @@ export const units: UnitOfMeasure[] = [
     name: 'rod',
     baseQuantity: 'length',
     abbreviations: ['rd'],
-    toBaseQuantity: (x) => x.mul(50_292).div(1e4),
-    fromBaseQuantity: (meters) => meters.div(50_292).div(1e4),
+    toBaseQuantity: rod,
+    fromBaseQuantity: invert(rod),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -269,8 +303,8 @@ export const units: UnitOfMeasure[] = [
     name: 'league',
     baseQuantity: 'length',
     abbreviations: ['lea'],
-    toBaseQuantity: (x) => x.mul(4_828),
-    fromBaseQuantity: (meters) => meters.div(4_828),
+    toBaseQuantity: league,
+    fromBaseQuantity: invert(league),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -278,15 +312,15 @@ export const units: UnitOfMeasure[] = [
     // ≡ 4 in (US)
     name: 'hand',
     baseQuantity: 'length',
-    toBaseQuantity: (x) => x.mul(1_016).div(1e4),
-    fromBaseQuantity: (meters) => meters.div(1_016).div(1e4),
+    toBaseQuantity: hand,
+    fromBaseQuantity: invert(hand),
   },
   {
     // https://en.wikipedia.org/wiki/Pica_(typography)
     // ≡ 12 points
     name: 'pica',
     baseQuantity: 'length',
-    toBaseQuantity: (pica) => pica.mul(12).mul(inch).div(72_272).mul(1e3),
-    fromBaseQuantity: (meters) => meters.div(12).div(inch).mul(72_272).div(1e3),
+    toBaseQuantity: pica,
+    fromBaseQuantity: invert(pica),
   },
 ];

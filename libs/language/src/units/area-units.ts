@@ -1,16 +1,16 @@
 import { UnitOfMeasure } from './known-units';
 import { identity, invert } from '../utils';
-import { mile, yard, foot, inch } from './length-units';
+import { oneMile, oneYard, oneFoot, oneInch } from './length-units';
 
 const oneAcre = 40_468_564_224;
 
 type Converter = UnitOfMeasure['toBaseQuantity'];
 
 const squarekilometre: Converter = (km2) => km2.mul(1_000_000);
-const squaremile: Converter = (sqmi) => sqmi.mul(mile).mul(mile);
-const squareyard: Converter = (sqyd) => sqyd.mul(yard).mul(yard);
-const squarefoot: Converter = (sqft) => sqft.mul(foot).mul(foot);
-const squareinch: Converter = (sqi) => sqi.mul(inch).mul(inch);
+const squaremile: Converter = (sqmi) => sqmi.mul(oneMile).mul(oneMile);
+const squareyard: Converter = (sqyd) => sqyd.mul(oneYard).mul(oneYard);
+const squarefoot: Converter = (sqft) => sqft.mul(oneFoot).mul(oneFoot);
+const squareinch: Converter = (sqi) => sqi.mul(oneInch).mul(oneInch);
 const acre: Converter = (acres) => acres.mul(oneAcre).div(1e7);
 const barony: Converter = (x) => x.mul(oneAcre).div(1e7).mul(4_000);
 const barn: Converter = (x) => x.mul(10).div(1e27);
