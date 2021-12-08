@@ -353,10 +353,10 @@ describe('convert', () => {
     expect(
       convertBetweenUnits(F(56.699), U('grams'), U('ounces'))
     ).toMatchObject(F(2));
-    expect(convertBetweenUnits(F(2), U('tons'), U('grams'))).toMatchObject(
+    expect(convertBetweenUnits(F(2), U('tonne'), U('grams'))).toMatchObject(
       F(2e6)
     );
-    expect(convertBetweenUnits(F(2e6), U('grams'), U('tons'))).toMatchObject(
+    expect(convertBetweenUnits(F(2e6), U('grams'), U('tonne'))).toMatchObject(
       F(2)
     );
   });
