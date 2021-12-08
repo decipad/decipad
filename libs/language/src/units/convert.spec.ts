@@ -547,4 +547,21 @@ describe('convert', () => {
       convertBetweenUnits(F(2), U('meters', { exp: 3 }), U('liters'))
     ).toMatchObject(F(2000));
   });
+
+  it('converts ambigious volumes (ounce, etc) into volumes', () => {
+    expect(convertBetweenUnits(F(1), U('ton'), U('grams'))).toMatchObject(
+      F(10160469088, 10e6)
+    );
+    expect(convertBetweenUnits(F(1), U('ton'), U('ft3'))).toMatchObject(F(35));
+  });
+
+  /* 
+  
+  it cannot convert ton(volume) into mass
+  it can convert ton(mass) into grams
+  it converts ambiguous units with expansions
+  it converts ton/s into g/s
+  it converts ounce/m into ft3/h
+  
+  */
 });
