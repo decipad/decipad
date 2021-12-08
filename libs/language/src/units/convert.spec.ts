@@ -191,20 +191,44 @@ describe('convert', () => {
     ).toMatchObject(F(2));
     expect(
       convertBetweenUnits(F(1), U('liters'), U('cubicmeters'))
-    ).toMatchObject(F(1, 1000));
+    ).toMatchObject(F(1, 1_000));
     expect(convertBetweenUnits(F(1), U('barrel'), U('m3'))).toMatchObject(
-      F(16365924, 1e8)
+      F(16_365_924, 1e8)
     );
     expect(convertBetweenUnits(F(1), U('gallon'), U('m3'))).toMatchObject(
-      F(454609, 1e8)
+      F(454_609, 1e8)
+    );
+    expect(convertBetweenUnits(F(1), U('acft'), U('m3'))).toMatchObject(
+      F(123_348_183_754_752, 1e14)
     );
     expect(convertBetweenUnits(F(1), U('barrel'), U('gallon'))).toMatchObject(
       F(36)
     );
     expect(convertBetweenUnits(F(1), U('gallon'), U('liters'))).toMatchObject(
-      F(454609, 1e5)
+      F(454_609, 1e5)
+    );
+    expect(convertBetweenUnits(F(1), U('cup'), U('m3'))).toMatchObject(
+      F(250, 1e6)
+    );
+    expect(convertBetweenUnits(F(1), U('tbsp'), U('cup'))).toMatchObject(
+      F(15, 250)
+    );
+    expect(convertBetweenUnits(F(20), U('tablespoon'), U('cup'))).toMatchObject(
+      F(6, 5)
+    );
+    expect(convertBetweenUnits(F(2), U('tbsp'), U('tsp'))).toMatchObject(F(6));
+    expect(convertBetweenUnits(F(16), U('pinch'), U('teaspoon'))).toMatchObject(
+      F(1)
+    );
+    expect(convertBetweenUnits(F(2), U('dash'), U('pinch'))).toMatchObject(
+      F(1)
+    );
+    expect(convertBetweenUnits(F(8), U('pint'), U('gallon'))).toMatchObject(
+      F(1)
     );
   });
+
+  it.todo('need to test for ounce. floz works, but ounce throws!');
 
   it.todo('test all `fromBaseQuantity`');
 

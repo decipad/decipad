@@ -137,13 +137,35 @@ The default length unit is Square Meter (`cubicmeter`, `m3`, `m²`).
 
 The following are also supported:
 
-- Liter (`liter`, `l`) = `0.001 m3`
+- Acre Foot (`acrefoot`, `acft`) = `1 ac x 1 ft`
 - Barrel (`barrel`, `bl`) = `36 gal`
+- Bushel (`bushel`, `bu`) = `8 gallons`
+- Bucket (`bucket`, `bkt`) = `4 gallons`
 - Gallon (`gallon`, `gal`) = `4.54609 liters`
+- Liter (`liter`, `l`) = `0.001 m3`
 
 ```deci live
 1 barrel in gallon
-==> 36 gallon
+==> 36 gallons
+```
+
+```deci live
+(1 ac * 1 ft) in acft
+==> 1,000.0 acft
+```
+
+Cooking:
+
+- Cup (`cup`) = `250×10e−6 m3`
+- Pint (`pint`) = `≡ 1/8 gal`
+- Table Spoon (`tablespoon`, `tbsp`) = `3 tsp`
+- Tea Spoon (`teaspoon`, `tsp`) = `5×10e−6 m3`
+- Pinch (`pinch`) = `1/16 tsp`
+- Dash (`dash`) = `1/2 pinch`
+
+```deci live
+20 tbsp in cups
+==> 1.2 cups
 ```
 
 ## Pressure units
