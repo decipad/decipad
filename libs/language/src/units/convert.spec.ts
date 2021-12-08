@@ -43,6 +43,12 @@ describe('convert', () => {
     expect(prettyUnits(F(1), u('usdollar'))).toMatch('1 $');
     expect(prettyUnits(F(1), u('britishpound'))).toMatch('£1');
     expect(prettyUnits(F(1, 4), u('britishpound'))).toMatch('£0.25');
+    expect(prettyUnits(F(1), u('a0'))).toMatch('1 a₀');
+    expect(prettyUnits(F(1), u('m3'))).toMatch('1 m³');
+    expect(prettyUnits(F(1), u('in3'))).toMatch('1 in³');
+    expect(prettyUnits(F(1), u('ft3'))).toMatch('1 ft³');
+    expect(prettyUnits(F(1), u('cubicmile'))).toMatch('1 cu mi');
+    expect(prettyUnits(F(1), u('yd3'))).toMatch('1 yd³');
     expect(prettyUnits(F(1000000), u('britishpound'))).toMatch('£1000000');
   });
 

@@ -14,6 +14,8 @@ const squareinch: Converter = (x) => x.mul(oneInch).mul(oneInch);
 const acre: Converter = (x) => x.mul(oneAcre).div(1e7);
 const barony: Converter = (x) => x.mul(oneAcre).div(1e7).mul(4_000);
 const barn: Converter = (x) => x.mul(10).div(1e27);
+const are: Converter = (x) => x.mul(100);
+const ha: Converter = (x) => x.mul(10_000);
 
 export const units: UnitOfMeasure[] = [
   {
@@ -94,8 +96,8 @@ export const units: UnitOfMeasure[] = [
     name: 'are',
     abbreviations: ['a'],
     baseQuantity: 'area',
-    toBaseQuantity: (ares) => ares.mul(100),
-    fromBaseQuantity: (sqm) => sqm.div(100),
+    toBaseQuantity: are,
+    fromBaseQuantity: invert(are),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
@@ -103,8 +105,8 @@ export const units: UnitOfMeasure[] = [
     name: 'hectare',
     abbreviations: ['ha'],
     baseQuantity: 'area',
-    toBaseQuantity: (hectares) => hectares.mul(10_000),
-    fromBaseQuantity: (sqm) => sqm.div(10_000),
+    toBaseQuantity: ha,
+    fromBaseQuantity: invert(ha),
   },
   {
     // https://en.wikipedia.org/wiki/Conversion_of_units
