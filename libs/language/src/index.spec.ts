@@ -1190,6 +1190,17 @@ describe('number units work together', () => {
       type: t.number(U([u('months', { exp: -1 }), u('usd')])),
     });
   });
+
+  it('multiplies units correctly (5)', async () => {
+    expect(
+      await runCode(`
+        round(30 gallons * 1.4 * 100 USD/gallon, 0)
+      `)
+    ).toMatchObject({
+      value: F(4200),
+      type: t.number(U('USD')),
+    });
+  });
 });
 
 describe('units work on columns', () => {
