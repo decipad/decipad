@@ -1012,6 +1012,16 @@ describe('number units work together', () => {
         ],
         [F(4), F(108, 25), F(467, 100), F(126, 25), F(136, 25), F(147, 25)],
       ],
+      type: t.table({
+        indexName: 'Fuel',
+        length: 6,
+        columnTypes: [
+          t.column(t.date('year'), 6),
+          t.column(t.number(), 6),
+          t.column(t.number(U('USD')), 6),
+        ],
+        columnNames: ['Year', 'InterestRateFromYear', 'Price'],
+      }),
     });
   });
 
@@ -1178,6 +1188,30 @@ describe('number units work together', () => {
     ).toMatchObject({
       value: F(1500),
       type: t.number(U([u('months', { exp: -1 }), u('usd')])),
+    });
+  });
+
+  it('multiplies units correctly (5)', async () => {
+    expect(
+      await runCode(`
+        round(30 gallons * 1.4 * 100 USD/gallon, 2)
+      `)
+    ).toMatchObject({
+      value: F(4200),
+      type: t.number(U('USD')),
+    });
+  });
+
+  it('multiplies units correctly inside a table formula', async () => {
+    expect(
+      await runCode(`
+        Fuel = {
+          InterestRate = [1],
+          Price = 4 USD/gallon * InterestRate
+        }
+      `)
+    ).toMatchObject({
+      value: [[F(4)], [F(1)], [F(4)]],
     });
   });
 });

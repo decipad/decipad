@@ -426,11 +426,14 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
     argCount: 2,
     functor: ([table, index]) =>
       Type.combine(
-        table
-          .isTable()
-          .mapType((t) => getDefined(t.columnTypes?.[0]?.isScalar('string'))),
+        table.isTable(),
+        (t) => getDefined(getDefined(t).columnTypes?.[0]?.isScalar('string')),
         index.isScalar('string'),
-        t.row(getDefined(table.columnTypes), getDefined(table.columnNames))
+        () =>
+          t.row(
+            getDefined(table.columnTypes, `no column types in ${table}`),
+            getDefined(table.columnNames, `no column names in ${table}`)
+          )
       ),
     fnValues: (table, needle) => {
       table = getInstanceof(table, Column);
