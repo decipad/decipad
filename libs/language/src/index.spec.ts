@@ -1094,6 +1094,25 @@ describe('number units work together', () => {
     });
   });
 
+  it('volume expanding units', async () => {
+    expect(await runCode(`(1 ft * 1 ft * 1 ft) as ft3`)).toMatchObject({
+      value: F(1),
+      type: t.number(U('ft3')),
+    });
+    expect(await runCode(`(1 inch * 1 inch * 1 inch) as in3`)).toMatchObject({
+      value: F(1),
+      type: t.number(U('in3')),
+    });
+    expect(await runCode(`(1 yd * 1 yd * 1 yd) as yd3`)).toMatchObject({
+      value: F(1),
+      type: t.number(U('yd3')),
+    });
+    expect(await runCode(`(1 mi * 1 mi * 1 mi) as cumi`)).toMatchObject({
+      value: F(1),
+      type: t.number(U('cumi')),
+    });
+  });
+
   it('converts to contracted unit (1)', async () => {
     expect(await runCode(`1 newtons/meter^2 in bars`)).toMatchObject({
       value: F(1, 100000),

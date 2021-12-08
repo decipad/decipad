@@ -228,11 +228,23 @@ describe('convert', () => {
     expect(convertBetweenUnits(F(8), U('pint'), U('gallon'))).toMatchObject(
       F(1)
     );
+    expect(convertBetweenUnits(F(8), U('floz'), U('gallon'))).toMatchObject(
+      F(8, 160)
+    );
+    /*
+    expect(convertBetweenUnits(F(1), U('ft3'), U('in3'))).toMatchObject(
+      F(1_728)
+    );
+    expect(convertBetweenUnits(F(1), U('yd3'), U('ft3'))).toMatchObject(
+      F(27)
+    );
+    expect(convertBetweenUnits(F(1), U('ton'), U('ft3'))).toMatchObject(
+      F(35)
+    );
+    */
   });
 
   it.todo('need to test for ounce. floz works, but ounce throws!');
-
-  it.todo('test all `fromBaseQuantity`');
 
   it('converts areas', () => {
     expect(convertBetweenUnits(F(1), U('hectare'), U('m2'))).toEqual(F(10_000));

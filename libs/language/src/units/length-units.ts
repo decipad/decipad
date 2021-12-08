@@ -9,37 +9,36 @@ const oneLightsecond = 299_792_458;
 
 type Converter = UnitOfMeasure['toBaseQuantity'];
 
-const inch: Converter = (inches) => inches.mul(oneInch);
-const foot: Converter = (ft) => ft.mul(oneFoot);
-const yard: Converter = (yards) => yards.mul(oneYard);
-const furlong: Converter = (furlongs) => furlongs.mul(201_168).div(1e3);
-const mile: Converter = (miles) => miles.mul(oneMile);
-const nauticalmile: Converter = (nauticalMiles) => nauticalMiles.mul(1_852);
-const nauticalleague: Converter = (nl) => nl.mul(5_556);
-const angstrom: Converter = (angstroms) => angstroms.div(1e10);
-const bohr: Converter = (a0) => a0.mul(529_177_210_903).div(1e22);
-const attometre: Converter = (am) => am.div(1e18);
-const fermi: Converter = (fm) => fm.div(1e15);
-const smoot: Converter = (smoots) => smoots.mul(1_702).div(1e3);
-const astronomicalunit: Converter = (au) => au.mul(149_597_870_700);
+const inch: Converter = (x) => x.mul(oneInch);
+const foot: Converter = (x) => x.mul(oneFoot);
+const yard: Converter = (x) => x.mul(oneYard);
+const furlong: Converter = (x) => x.mul(201_168).div(1e3);
+const mile: Converter = (x) => x.mul(oneMile);
+const nauticalmile: Converter = (x) => x.mul(1_852);
+const nauticalleague: Converter = (x) => x.mul(5_556);
+const angstrom: Converter = (x) => x.div(1e10);
+const bohr: Converter = (x) => x.mul(529_177_210_903).div(1e22);
+const attometre: Converter = (x) => x.div(1e18);
+const fermi: Converter = (x) => x.div(1e15);
+const smoot: Converter = (x) => x.mul(1_702).div(1e3);
+const astronomicalunit: Converter = (x) => x.mul(149_597_870_700);
 const lightsecond: Converter = (x) => x.mul(oneLightsecond);
 const lightminute: Converter = (x) => lightsecond(x).mul(60);
 const lighthour: Converter = (x) => lightminute(x).mul(60);
 const lightday: Converter = (x) => lighthour(x).mul(24);
-const lightyear: Converter = (ly) => ly.mul(9_460_730_472_580_800);
-const chain: Converter = (ch) => ch.mul(oneFoot).mul(66);
-const fathom: Converter = (ftm) => ftm.mul(oneFoot).mul(6);
-const link: Converter = (lnk) => lnk.mul(oneFoot).mul(66).div(1e2);
-const marathon: Converter = (marathon) => marathon.mul(42_195);
-const parsec: Converter = (pc) => pc.mul(30_856_775_814_913_673);
-const point: Converter = (pt) => pt.mul(oneInch).div(72_272).mul(1e3);
-const twip: Converter = (twp) => twp.mul(oneInch).div(1_440);
+const lightyear: Converter = (x) => x.mul(9_460_730_472_580_800);
+const chain: Converter = (x) => x.mul(oneFoot).mul(66);
+const fathom: Converter = (x) => x.mul(oneFoot).mul(6);
+const link: Converter = (x) => x.mul(oneFoot).mul(66).div(1e2);
+const marathon: Converter = (x) => x.mul(42_195);
+const parsec: Converter = (x) => x.mul(30_856_775_814_913_673);
+const point: Converter = (x) => x.mul(oneInch).div(72_272).mul(1e3);
+const twip: Converter = (x) => x.mul(oneInch).div(1_440);
 const rope: Converter = (x) => x.mul(6_096).div(1e3);
 const rod: Converter = (x) => x.mul(50_292).div(1e4);
 const league: Converter = (x) => x.mul(4_828);
 const hand: Converter = (x) => x.mul(1_016).div(1e4);
-const pica: Converter = (pica) =>
-  pica.mul(12).mul(oneInch).div(72_272).mul(1e3);
+const pica: Converter = (x) => x.mul(12).mul(oneInch).div(72_272).mul(1e3);
 
 export const units: UnitOfMeasure[] = [
   {
