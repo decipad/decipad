@@ -169,25 +169,25 @@ describe('convert', () => {
     ).toMatchObject(F(1, 1e2));
   });
 
-  it.todo('test precision');
-  // todo: when precision goes up this can be uncommented
-  //
-  // you would need to go into the definiton and change the
-  // 1e11 to 1e-11. Then just move it next to the number and remove the operation
-  // that was `mul` or `div` the 1e11
-  //
-  // toBaseQuantity: (a0) => a0.mul(5.291772109031e-11)
+  it.todo('nanometers');
   //
   // A sample test case that also doesn't work
   //   1 Å in nm ==> 0.1 nm
   //
   it('converts the big numbers', () => {
-    expect(
-      convertBetweenUnits(F(100_000_000_000), U('bohr'), U('m'))
-    ).toMatchObject(F(12616567871642112, 2384185791015625));
-    expect(convertBetweenUnits(F(10e28), U('barn'), U('m2'))).toEqual(
-      F(3637978807091712500, 3637978807091713)
+    expect(convertBetweenUnits(F(10e11), U('bohr'), U('m'))).toMatchObject(
+      //
+      // work-around (fraction.js): this is because fractions
+      // fails to detect earlier fraction and internally finds this
+      //
+      // so we multiply `d` and `n` by `95367.431640625`
+      //
+      F(529_177_210_903 * 95367.431640625, 1e9 * 95367.431640625)
     );
+    expect(convertBetweenUnits(F(1), U('ft3'), U('in3'))).toMatchObject(
+      F(1_728)
+    );
+    expect(convertBetweenUnits(F(1), U('yd3'), U('ft3'))).toMatchObject(F(27));
   });
 
   it('converts between volume units', () => {
@@ -238,12 +238,6 @@ describe('convert', () => {
       F(8, 160)
     );
     /*
-    expect(convertBetweenUnits(F(1), U('ft3'), U('in3'))).toMatchObject(
-      F(1_728)
-    );
-    expect(convertBetweenUnits(F(1), U('yd3'), U('ft3'))).toMatchObject(
-      F(27)
-    );
     expect(convertBetweenUnits(F(1), U('ton'), U('ft3'))).toMatchObject(
       F(35)
     );
@@ -284,6 +278,7 @@ describe('convert', () => {
     );
     expect(convertBetweenUnits(F(1), U('acre'), U('sqyd'))).toEqual(F(4_840));
     expect(convertBetweenUnits(F(1), U('barony'), U('acre'))).toEqual(F(4000));
+    expect(convertBetweenUnits(F(1e29), U('barn'), U('m2'))).toEqual(F(1));
   });
 
   it('converts between pressure units', () => {

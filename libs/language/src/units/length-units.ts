@@ -17,7 +17,7 @@ const mile: Converter = (x) => x.mul(oneMile);
 const nauticalmile: Converter = (x) => x.mul(1_852);
 const nauticalleague: Converter = (x) => x.mul(5_556);
 const angstrom: Converter = (x) => x.div(1e10);
-const bohr: Converter = (x) => x.mul(529_177_210_903).div(1e22);
+const bohr: Converter = (x) => x.mul(529_177_210_903).div(1e21);
 const attometre: Converter = (x) => x.div(1e18);
 const fermi: Converter = (x) => x.div(1e15);
 const smoot: Converter = (x) => x.mul(1_702).div(1e3);

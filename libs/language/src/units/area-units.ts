@@ -13,7 +13,7 @@ const squarefoot: Converter = (x) => x.mul(oneFoot).mul(oneFoot);
 const squareinch: Converter = (x) => x.mul(oneInch).mul(oneInch);
 const acre: Converter = (x) => x.mul(oneAcre).div(1e7);
 const barony: Converter = (x) => x.mul(oneAcre).div(1e7).mul(4_000);
-const barn: Converter = (x) => x.mul(10).div(1e27);
+const barn: Converter = (x) => x.div(1e29);
 const are: Converter = (x) => x.mul(100);
 const ha: Converter = (x) => x.mul(10_000);
 
