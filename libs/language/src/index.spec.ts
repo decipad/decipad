@@ -983,6 +983,16 @@ describe('number units work together', () => {
     });
   });
 
+  it('has common sense about a marathon', async () => {
+    expect(
+      await runCode(`round(26 miles + 385 yards in meters, 1) == 1 marathon`)
+    ).toMatchObject({
+      value: true,
+      type: t.boolean(),
+    });
+  });
+
+  it.todo('is this failing because of gallons? OR because of calcs?');
   it('exponentiation works with expression as exponent', async () => {
     expect(
       await runCode(`
@@ -1031,7 +1041,7 @@ describe('number units work together', () => {
 
   it('converts between complex units', async () => {
     expect(await runCode(`100 joules/km to calories/foot`)).toMatchObject({
-      value: F(12500, 1715963),
+      value: F(381, 52300),
       type: t.number(U([u('calories'), u('foot', { exp: -1 })])),
     });
   });
@@ -1049,7 +1059,7 @@ describe('number units work together', () => {
     expect(
       await runCode(`1 joule/meter^2 + 2 calories/inch^2 as kg/second^2`)
     ).toMatchObject({
-      value: F(12355223382040881000, 952494359199781),
+      value: F(209216129, 16129),
       type: t.number(
         U([u('g', { multiplier: 1000 }), u('second', { exp: -2 })])
       ),
@@ -1079,8 +1089,27 @@ describe('number units work together', () => {
 
   it('autoconverts expanding expandable units (4)', async () => {
     expect(await runCode(`2 bar + 1 newton/inch^2 as Pa`)).toMatchObject({
-      value: F(1691245835821442000, 8391197200505),
+      value: F(3250800000, 16129),
       type: t.number(U('Pa')),
+    });
+  });
+
+  it('volume expanding units', async () => {
+    expect(await runCode(`(1 ft * 1 ft * 1 ft) as ft3`)).toMatchObject({
+      value: F(1),
+      type: t.number(U('ft3')),
+    });
+    expect(await runCode(`(1 inch * 1 inch * 1 inch) as in3`)).toMatchObject({
+      value: F(1),
+      type: t.number(U('in3')),
+    });
+    expect(await runCode(`(1 yd * 1 yd * 1 yd) as yd3`)).toMatchObject({
+      value: F(1),
+      type: t.number(U('yd3')),
+    });
+    expect(await runCode(`(1 mi * 1 mi * 1 mi) as cumi`)).toMatchObject({
+      value: F(1),
+      type: t.number(U('cumi')),
     });
   });
 
