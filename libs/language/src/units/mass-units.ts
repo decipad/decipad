@@ -1,5 +1,11 @@
-import { identity } from '../utils';
 import { UnitOfMeasure } from './known-units';
+import { identity, invert } from '../utils';
+
+type Converter = UnitOfMeasure['toBaseQuantity'];
+const pound: Converter = (x) => x.mul(4_535_925).div(1e4);
+const ounce: Converter = (x) => x.mul(283_495).div(1e4);
+const tonne: Converter = (x) => x.mul(1_000_000);
+const ton: Converter = (x) => x.mul(10_160_469_088).div(1e7);
 
 export const units: UnitOfMeasure[] = [
   {
@@ -12,25 +18,25 @@ export const units: UnitOfMeasure[] = [
   {
     name: 'pound',
     baseQuantity: 'mass',
-    toBaseQuantity: (pounds) => pounds.mul(453.5925),
-    fromBaseQuantity: (g) => g.div(453.5925),
+    toBaseQuantity: pound,
+    fromBaseQuantity: invert(pound),
   },
   {
     name: 'ounce',
     baseQuantity: 'mass',
-    toBaseQuantity: (ounces) => ounces.mul(28.3495),
-    fromBaseQuantity: (g) => g.div(28.3495),
+    toBaseQuantity: ounce,
+    fromBaseQuantity: invert(ounce),
   },
   {
     name: 'tonne',
     baseQuantity: 'mass',
-    toBaseQuantity: (x) => x.mul(1000000),
-    fromBaseQuantity: (x) => x.div(1000000),
+    toBaseQuantity: tonne,
+    fromBaseQuantity: invert(tonne),
   },
   {
     name: 'ton',
     baseQuantity: 'mass',
-    toBaseQuantity: (x) => x.mul(10160469088).div(10e6),
-    fromBaseQuantity: (x) => x.div(10160469088).mul(10e6),
+    toBaseQuantity: ton,
+    fromBaseQuantity: invert(ton),
   },
 ];
