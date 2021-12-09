@@ -1,6 +1,10 @@
 import { UnitOfMeasure } from './known-units';
 import { identity } from '../utils';
 
+type Converter = UnitOfMeasure['toBaseQuantity'];
+const byte: Converter = (x) => x.mul(8);
+const invertbyte: Converter = (x) => x.div(8).ceil();
+
 export const units: UnitOfMeasure[] = [
   {
     name: 'bit',
@@ -11,7 +15,8 @@ export const units: UnitOfMeasure[] = [
   {
     name: 'byte',
     baseQuantity: 'information',
-    toBaseQuantity: (byte) => byte.mul(8),
-    fromBaseQuantity: (bits) => bits.div(8).ceil(),
+    doesNotScaleOnConversion: true,
+    toBaseQuantity: byte,
+    fromBaseQuantity: invertbyte,
   },
 ];

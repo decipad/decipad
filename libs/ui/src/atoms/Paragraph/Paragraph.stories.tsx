@@ -2,7 +2,7 @@ import { Meta, Story } from '@storybook/react';
 import { Paragraph } from './Paragraph';
 
 export default {
-  title: 'Atoms / Paragraph',
+  title: 'Atoms / Editor / Text / Paragraph',
   component: Paragraph,
 } as Meta;
 

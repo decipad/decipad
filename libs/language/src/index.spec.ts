@@ -415,7 +415,7 @@ describe('Tables', () => {
     });
   });
 
-  it('can call functions with auto-expanded columns as arguments', async () => {
+  it('can call functions with auto-expanded columns as arguments (1)', async () => {
     expect(
       await runCode(`
         Growth = {
@@ -431,7 +431,9 @@ describe('Tables', () => {
         MoneyInTheBank = [ 1, 0, 0 ]
       })
     `);
+  });
 
+  it('can call functions with auto-expanded columns as arguments (2)', async () => {
     expect(
       await runCode(`
         Growth = {
@@ -626,8 +628,6 @@ describe('Units', () => {
       },
     });
 
-    // TODO internally it's fine but do we actually want to support
-    // calculations that result in a unit^-1?
     expect(
       await runCode(`
         Speed = 6 meter/second
@@ -791,8 +791,75 @@ describe('number units work together', () => {
     });
   });
 
-  it('handles known units with multipliers', async () => {
-    expect(await runCode(`10 centimeters + 2 meters`)).toMatchObject({
+  it('handles known units with multipliers (1)', async () => {
+    expect(
+      await runCode(`
+        10 centimeters
+      `)
+    ).toMatchObject({
+      value: F(10),
+      type: t.number({
+        type: 'units',
+        args: [
+          {
+            unit: 'meters',
+            exp: 1,
+            multiplier: 0.01,
+            known: true,
+          },
+        ],
+      }),
+    });
+  });
+
+  it('handles known units without multipliers (2)', async () => {
+    expect(
+      await runCode(`
+        2 meters + 4 meters
+      `)
+    ).toMatchObject({
+      value: F(6),
+      type: t.number({
+        type: 'units',
+        args: [
+          {
+            unit: 'meters',
+            exp: 1,
+            multiplier: 1,
+            known: true,
+          },
+        ],
+      }),
+    });
+  });
+
+  it('handles known units with multipliers (3)', async () => {
+    expect(
+      await runCode(`
+        10 centimeters + 2 centimeters
+      `)
+    ).toMatchObject({
+      value: F(12),
+      type: t.number({
+        type: 'units',
+        args: [
+          {
+            unit: 'meters',
+            exp: 1,
+            multiplier: 0.01,
+            known: true,
+          },
+        ],
+      }),
+    });
+  });
+
+  it('handles known units with multipliers (4)', async () => {
+    expect(
+      await runCode(`
+        10 centimeters + 2 meters
+      `)
+    ).toMatchObject({
       value: F(21, 10),
       type: t.number({
         type: 'units',
@@ -918,6 +985,15 @@ describe('number units work together', () => {
     });
   });
 
+  it('has common sense about a marathon', async () => {
+    expect(
+      await runCode(`round(26 miles + 385 yards in meters, 1) == 1 marathon`)
+    ).toMatchObject({
+      value: true,
+      type: t.boolean(),
+    });
+  });
+
   it('exponentiation works with expression as exponent', async () => {
     expect(
       await runCode(`
@@ -953,40 +1029,20 @@ describe('number units work together', () => {
   it('handles non-scalar unit conversions', async () => {
     expect(await runCode(`1K + 2°C + 3°F`)).toMatchObject({
       value: F(50007, 100),
-      type: t.number({
-        type: 'units',
-        args: [
-          {
-            unit: '°F',
-            multiplier: 1,
-            exp: 1,
-            known: true,
-          },
-        ],
-      }),
+      type: t.number(U('°F')),
     });
   });
 
   it('handles negative exp unit multipliers when converting', async () => {
     expect(await runCode(`2 liter/km * 3 km`)).toMatchObject({
       value: F(6),
-      type: t.number({
-        type: 'units',
-        args: [
-          {
-            unit: 'liters',
-            multiplier: 1,
-            exp: 1,
-            known: true,
-          },
-        ],
-      }),
+      type: t.number(U('liters')),
     });
   });
 
   it('converts between complex units', async () => {
-    expect(await runCode(`100 joules/km as calories/foot`)).toMatchObject({
-      value: F(25, 3431926),
+    expect(await runCode(`100 joules/km to calories/foot`)).toMatchObject({
+      value: F(381, 52300),
       type: t.number(U([u('calories'), u('foot', { exp: -1 })])),
     });
   });
@@ -1001,9 +1057,13 @@ describe('number units work together', () => {
   });
 
   it('autoconverts complex units', async () => {
-    expect(await runCode(`1 joule/meter^2 + 2 calories/inch^2`)).toMatchObject({
-      value: F(7549790286526364, 3774894852224877),
-      type: t.number(U([u('calories'), u('inch', { exp: -2 })])),
+    expect(
+      await runCode(`1 joule/meter^2 + 2 calories/inch^2 as kg/second^2`)
+    ).toMatchObject({
+      value: F(209216129, 16129),
+      type: t.number(
+        U([u('g', { multiplier: 1000 }), u('second', { exp: -2 })])
+      ),
     });
   });
 
@@ -1029,9 +1089,28 @@ describe('number units work together', () => {
   });
 
   it('autoconverts expanding expandable units (4)', async () => {
-    expect(await runCode(`2 bar + 1 newton/inch^2`)).toMatchObject({
-      value: F(328043627561865200, 2522794228531901),
-      type: t.number(U([u('newton'), u('inch', { exp: -2 })])),
+    expect(await runCode(`2 bar + 1 newton/inch^2 as Pa`)).toMatchObject({
+      value: F(3250800000, 16129),
+      type: t.number(U('Pa')),
+    });
+  });
+
+  it('volume expanding units', async () => {
+    expect(await runCode(`(1 ft * 1 ft * 1 ft) as ft3`)).toMatchObject({
+      value: F(1),
+      type: t.number(U('ft3')),
+    });
+    expect(await runCode(`(1 inch * 1 inch * 1 inch) as in3`)).toMatchObject({
+      value: F(1),
+      type: t.number(U('in3')),
+    });
+    expect(await runCode(`(1 yd * 1 yd * 1 yd) as yd3`)).toMatchObject({
+      value: F(1),
+      type: t.number(U('yd3')),
+    });
+    expect(await runCode(`(1 mi * 1 mi * 1 mi) as cumi`)).toMatchObject({
+      value: F(1),
+      type: t.number(U('cumi')),
     });
   });
 
@@ -1074,6 +1153,113 @@ describe('number units work together', () => {
     expect(await runCode(`1 hour / 3 minutes^2`)).toMatchObject({
       value: F(20),
       type: t.number(U('minutes', { exp: -1 })),
+    });
+  });
+
+  it('multiplies units correctly (1)', async () => {
+    expect(
+      await runCode(`
+        30 watts * 50 hours/month
+      `)
+    ).toMatchObject({
+      value: F(1500),
+      type: t.number(U([u('hours'), u('months', { exp: -1 }), u('watts')])),
+    });
+  });
+
+  it('multiplies units correctly (2)', async () => {
+    expect(
+      await runCode(`
+        2 usd/watt * 3 watt
+      `)
+    ).toMatchObject({
+      value: F(6),
+      type: t.number(U([u('usd')])),
+    });
+  });
+
+  it('multiplies units correctly (3.1)', async () => {
+    expect(
+      await runCode(`
+        2 usd/watt/hour * 3 watt
+      `)
+    ).toMatchObject({
+      value: F(6),
+      type: t.number(U([u('hours', { exp: -1 }), u('usd')])),
+    });
+  });
+
+  it('multiplies units correctly (3.2)', async () => {
+    expect(
+      await runCode(`
+      3 watt * 2 usd/watt/hour
+      `)
+    ).toMatchObject({
+      value: F(6),
+      type: t.number(U([u('hours', { exp: -1 }), u('usd')])),
+    });
+  });
+
+  it('multiplies units correctly (4)', async () => {
+    expect(
+      await runCode(`
+        1500 watt*hours/month * 1 usd/watt/hour
+      `)
+    ).toMatchObject({
+      value: F(1500),
+      type: t.number(U([u('months', { exp: -1 }), u('usd')])),
+    });
+  });
+
+  it('multiplies units correctly (5)', async () => {
+    expect(
+      await runCode(`
+        round(30 gallons * 1.4 * 100 USD/gallon, 2)
+      `)
+    ).toMatchObject({
+      value: F(4200),
+      type: t.number(U('USD')),
+    });
+  });
+
+  it('multiplies units correctly inside a table formula', async () => {
+    expect(
+      await runCode(`
+        Fuel = {
+          Seq = [0, 1]
+          InterestRate = 1.08 ** Seq
+          Price = 4 USD/gallon * InterestRate
+        }
+      `)
+    ).toMatchObject({
+      value: [
+        [F(0), F(1)], // YearSeq
+        [F(1), F(27, 25)], // InterestRate
+        [F(4), F(432, 100)], // Price
+      ],
+      type: t.table({
+        indexName: 'Fuel',
+        length: 2,
+        columnTypes: [
+          t.number(),
+          t.number(),
+          t.number(U([u('USD'), u('gallons', { exp: -1 })])),
+        ],
+        columnNames: ['Seq', 'InterestRate', 'Price'],
+      }),
+    });
+  });
+});
+
+describe('units work on columns', () => {
+  it('as can be applied to columns', async () => {
+    expect(
+      await runCode(`
+        [1, 2, 3] as watts
+      `)
+    ).toMatchObject({
+      value: [F(1), F(2), F(3)],
+      type: t.column(t.number(U('watts')), 3),
     });
   });
 });
