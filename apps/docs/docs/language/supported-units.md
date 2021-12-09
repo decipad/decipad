@@ -141,7 +141,7 @@ Surveyor:
 
 ## Volume units
 
-The default length unit is Square Meter (`cubicmeter`, `m3`, `m²`).
+The default length unit is Square Meter (`cubicmeter`, `m3`, `m³`).
 
 The following are also supported:
 
@@ -186,11 +186,14 @@ Cooking:
 
 ## Pressure units
 
-- **atmosphere**, atm
-- Pascal, Pa
-- Bar, Ba
-- Torr, mmHg
-- PSI
+The default length unit is Atmosphere (`atmosphere`, `atm`).
+
+The following are also supported:
+
+- Pascal (`pascal`, `pa`) = `1/101325 atm`
+- Bar (`bar`, `ba`) = `105 Pa`
+- Torr (`torr`, `mmHg`) = `1/760 atm`
+- Pound per square inch(\*) (`psi`) =
 
 ## Energy units
 
