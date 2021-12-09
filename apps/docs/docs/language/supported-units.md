@@ -197,8 +197,11 @@ The following are also supported:
 
 ## Energy units
 
-- **joule**
-- calorie
+The default length unit is Joule (`joule`, `j`).
+
+The following are also supported:
+
+- Calorie (`calorie`, `cal`) = `4.1868 J`
 
 ## Force units
 

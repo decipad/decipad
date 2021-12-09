@@ -340,6 +340,9 @@ describe('convert', () => {
     expect(convertBetweenUnits(F(2), U('joules'), U('calories'))).toMatchObject(
       F(250, 523)
     );
+    expect(convertBetweenUnits(F(2), U('j'), U('cal'))).toMatchObject(
+      F(250, 523)
+    );
     expect(
       convertBetweenUnits(F(4780114722753346, 1e16), U('calorie'), U('joule'))
     ).toMatchObject(F(2));

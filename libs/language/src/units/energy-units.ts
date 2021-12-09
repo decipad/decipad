@@ -7,6 +7,7 @@ const calorie: Converter = (x) => x.mul(4184).div(1000);
 export const units: UnitOfMeasure[] = [
   {
     name: 'joule',
+    abbreviations: ['j'],
     baseQuantity: 'energy',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
