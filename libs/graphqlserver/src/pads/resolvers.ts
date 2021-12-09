@@ -24,6 +24,7 @@ import {
   duplicate as duplicateSharedDoc,
 } from '@decipad/services/pads';
 import Resource from '@decipad/graphqlresource';
+import { identity } from '@decipad/utils';
 
 import {
   loadUser,
@@ -35,10 +36,9 @@ import paginate from '../utils/paginate';
 const padResource = Resource({
   resourceTypeName: 'pads',
   humanName: 'notebook',
-  pubSubChangeTopic: 'padsChanged',
   dataTable: async () => (await tables()).pads,
-  toGraphql: (d: PadRecord) => d,
-  isPublic: (d: PadRecord) => !!d.isPublic,
+  toGraphql: identity,
+  isPublic: (d: PadRecord) => Boolean(d.isPublic),
 
   newRecordFrom: ({
     workspaceId,
@@ -163,26 +163,20 @@ const resolvers = {
       context: GraphqlContext
     ): Promise<Pad> {
       const resource = `/pads/${id}`;
-      console.log('hey 1');
       await isAuthenticatedAndAuthorized(resource, context, 'ADMIN');
-      console.log('hey 2');
       const data = await tables();
       const pad = await data.pads.get({ id });
       if (!pad) {
         throw new UserInputError('No such pad');
       }
-      console.log('hey 3');
       const user = requireUser(context);
-      console.log('hey 4', isPublic);
       const targetWorkspace = await (isPublic
         ? ensurePublicWorkspaceForUser(user)
         : ensurePrivateWorkspaceForUser(user));
 
       pad.isPublic = isPublic;
       pad.workspace_id = targetWorkspace.id;
-      console.log('hey 5');
       await data.pads.put(pad);
-      console.log('pad is', pad);
       return pad;
     },
   },

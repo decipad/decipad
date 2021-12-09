@@ -51,7 +51,7 @@ export default gql`
     removePad(id: ID!): Boolean
     duplicatePad(id: ID!): Pad!
 
-    setPadPublic(id: ID!, isPublic: Boolean): Pad!
+    setPadPublic(id: ID!, isPublic: Boolean!): Pad!
 
     sharePadWithRole(
       id: ID!

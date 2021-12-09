@@ -77,6 +77,8 @@ test('public and private pads', (ctx) => {
         mutation: ctx.gql`
           mutation {
             setPadPublic(id: "${pad.id}", isPublic: true) {
+              id
+              name
               isPublic
               workspace {
                 name
@@ -154,7 +156,7 @@ test('public and private pads', (ctx) => {
     expect(pad).toMatchObject({
       isPublic: false,
       workspace: {
-        name: `Someone's Workspace`,
+        name: `Workspace 1`,
         isPublic: false,
       },
     });
@@ -173,6 +175,6 @@ test('public and private pads', (ctx) => {
         }
       `,
       })
-    ).rejects.toThrow('Forbidden');
+    ).rejects.toThrow('No such notebook');
   });
 });
