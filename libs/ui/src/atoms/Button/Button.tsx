@@ -43,15 +43,20 @@ const extraSlimStyles = css({
 type ButtonProps = {
   readonly primary?: boolean;
   readonly extraSlim?: boolean;
-
-  readonly submit?: boolean;
-
-  readonly disabled?: boolean; // TODO styles
-
-  readonly children: JSX.Element | TextChildren;
-  readonly onClick?: () => void;
-  readonly href?: string;
-};
+  readonly children: TextChildren;
+  readonly disabled?: boolean;
+} & (
+  | {
+      readonly href: string;
+      readonly onClick?: undefined;
+      readonly submit?: undefined;
+    }
+  | {
+      readonly href?: undefined;
+      readonly onClick?: () => void;
+      readonly submit?: boolean;
+    }
+);
 
 export const Button = ({
   primary = false,

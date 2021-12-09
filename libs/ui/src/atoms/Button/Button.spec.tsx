@@ -73,4 +73,13 @@ describe('with an href', () => {
     const { getByRole } = render(<Button href="/page">icon</Button>);
     expect(getByRole('link')).toHaveAttribute('href', '/page');
   });
+
+  it('renders a disabled button', () => {
+    const { getByRole } = render(
+      <Button href="/page" disabled>
+        icon
+      </Button>
+    );
+    expect(getByRole('link')).toHaveAttribute('href', '');
+  });
 });
