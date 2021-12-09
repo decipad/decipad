@@ -257,7 +257,7 @@ The default unit is Watt (`watt`, `W`).
 
 ## Substance units
 
-The default unit is Mole (`mole`, `mole`).
+The default unit is Mole (`mole`, `mol`).
 
 ## Electric current units
 
