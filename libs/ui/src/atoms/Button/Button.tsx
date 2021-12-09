@@ -8,7 +8,7 @@ import {
   transparency,
   white,
 } from '../../primitives';
-import { noop, TextChildren } from '../../utils';
+import { Anchor, noop, TextChildren } from '../../utils';
 
 const styles = css(p13SemiBold, {
   flexGrow: 1,
@@ -50,6 +50,7 @@ type ButtonProps = {
 
   readonly children: JSX.Element | TextChildren;
   readonly onClick?: () => void;
+  readonly href?: string;
 };
 
 export const Button = ({
@@ -60,8 +61,20 @@ export const Button = ({
 
   children,
   onClick = noop,
+  href,
 }: ButtonProps): ReturnType<React.FC> => {
-  return (
+  return href ? (
+    <Anchor
+      href={disabled ? '' : href}
+      css={css([
+        styles,
+        primary && primaryStyles,
+        extraSlim && extraSlimStyles,
+      ])}
+    >
+      {children}
+    </Anchor>
+  ) : (
     <button
       disabled={disabled}
       type={submit ? 'submit' : 'button'}

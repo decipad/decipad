@@ -85,11 +85,7 @@ export const NotebookTopbar = ({
         {isAdmin && (
           <NotebookSharingPopUp onToggleShare={onToggleShare} link={link} />
         )}
-        {isNotUser && (
-          <Button>
-            <Anchor href="/">Try Decipad</Anchor>
-          </Button>
-        )}
+        {isNotUser && <Button href="/">Try Decipad</Button>}
       </div>
     </div>
   );
