@@ -34,6 +34,12 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: invert(tonne),
   },
   {
+    name: 'tonne',
+    baseQuantity: 'mass',
+    toBaseQuantity: (x) => x.mul(1000000),
+    fromBaseQuantity: (x) => x.div(1000000),
+  },
+  {
     name: 'ton',
     baseQuantity: 'mass',
     toBaseQuantity: ton,

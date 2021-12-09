@@ -69,6 +69,13 @@ Or in operations:
 ==> 134.4461 newtons/inch^2
 ```
 
+Deci will even auto-convert units when you need the same units for some non-numeric operations:
+
+```deci live
+cat([1 meters, 2], [3 centimeters, 4])
+==> [ 1 meters, 2 meters, 0.03 meters, 0.04 meters ]
+```
+
 ## Conversion Factors
 
 In Decipad the following
