@@ -10,6 +10,5 @@ export function sameUnit(unitA: string, unitB: string): boolean {
 
 export function doNotPluralize(abbr: string): void {
   const aux = abbr.toLocaleLowerCase();
-  console.log(`not pluralising ${aux}`);
   addIrregularRule(aux, aux);
 }

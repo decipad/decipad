@@ -62,16 +62,19 @@ const booleanBinopFunctor = ([left, right]: Type[]): Type =>
 export const builtins: { [fname: string]: BuiltinSpec } = {
   abs: {
     argCount: 1,
+    noAutoconvert: true,
     fn: (n) => Math.abs(n as number),
     functor: ([n]) => n.isScalar('number'),
   },
   round: {
     argCount: 2,
+    noAutoconvert: true,
     fn: (n, decimalPrecision) => n.round(decimalPrecision),
     functor: ([n, decimalPrecision]) =>
       Type.combine(decimalPrecision.isScalar('number'), n.isScalar('number')),
   },
   sqrt: {
+    noAutoconvert: true,
     argCount: 1,
     fn: (n: Fraction) => {
       return getInstanceof(n, Fraction).pow(0.5);
@@ -80,6 +83,7 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
   },
   ln: {
     argCount: 1,
+    noAutoconvert: true,
     fn: (n) => Math.log(n),
     functor: ([n]) => n.isScalar('number'),
   },
@@ -114,6 +118,7 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
   ]),
   'unary-': {
     argCount: 1,
+    noAutoconvert: true,
     fn: (a: Fraction) => a.neg(),
     functor: ([n]) => n.isScalar('number'),
   },
@@ -236,6 +241,7 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
   // List stuff
   len: {
     argCount: 1,
+    noAutoconvert: true,
     fnValuesNoAutomap: (a: Value[]) => {
       const v = a[0];
       if (v instanceof Column) {

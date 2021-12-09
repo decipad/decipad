@@ -138,16 +138,25 @@ The default length unit is Square Meter (`cubicmeter`, `m3`, `m²`).
 The following are also supported:
 
 - Cubic Mile (`cubicmile`, `cumi`) ≡ `4168181825.440579584 m3`
+
 - Cubic Yard (`cubicyard`, `yd3`, `cuyd`) = `27 ft3`
+
 - Cubic Foot (`cubicfoot`, `ft3`, `cuft`) = `1,728 sqin`
+
 - Cubic Inch (`cubicinch`, `in3`, `cuin`) = `16.387064×10e−6 m3`
 
 - Acre Foot (`acrefoot`, `acft`) = `1 ac x 1 ft`
+
 - Ton (`ton`) = `0.99108963072 m3`
+
 - Barrel (`barrel`, `bl`) = `36 gal`
+
 - Bushel (`bushel`, `bu`) = `8 gallons`
+
 - Bucket (`bucket`, `bkt`) = `4 gallons`
+
 - Gallon (`gallon`, `gal`) = `4.54609 liters`
+
 - Liter (`liter`, `l`) = `0.001 m3`
 
 ```deci live
@@ -157,7 +166,7 @@ The following are also supported:
 
 ```deci live
 (1 ac * 1 ft) in acft
-==> 1,000.0 acft
+==> 999.9999 acft
 ```
 
 Cooking:

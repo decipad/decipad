@@ -994,7 +994,6 @@ describe('number units work together', () => {
     });
   });
 
-  it.todo('is this failing because of gallons? OR because of calcs?');
   it('exponentiation works with expression as exponent', async () => {
     expect(
       await runCode(`
@@ -1022,14 +1021,7 @@ describe('number units work together', () => {
           F(531441, 390625),
           F(14348907, 9765625),
         ],
-        [
-          F(10000034173, 2500000000), // these are funny-looking because of precision
-          F(43200129443, 10000000000),
-          F(46656067061, 10000000000),
-          F(50388406951, 10000000000),
-          F(27209712477, 5000000000),
-          F(58773215347, 10000000000),
-        ],
+        [F(4), F(108, 25), F(467, 100), F(126, 25), F(136, 25), F(147, 25)],
       ],
     });
   });
