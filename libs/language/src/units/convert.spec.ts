@@ -329,6 +329,9 @@ describe('convert', () => {
     expect(convertBetweenUnits(F(2.9), U('bar'), U('psi'))).toMatchObject(
       F(852368, 20265)
     );
+    expect(convertBetweenUnits(F(1), U('pascal'), U('bar'))).toMatchObject(
+      F(1, 1e5)
+    );
   });
 
   it('converts between energy units', () => {
