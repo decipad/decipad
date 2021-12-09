@@ -39,6 +39,7 @@ export default {
           });
 
           rc.errors.forEach((error) => {
+            // eslint-disable-next-line no-console
             console.error(error);
             if (error.path || error.name !== 'GraphQLError') {
               scope.setExtras({
