@@ -304,8 +304,19 @@ export function identity<T>(o: T): T {
   return o;
 }
 
-export function F(n: number | BigInt, d: number | BigInt = 1n) {
-  return new Fraction(n, d);
+export function invert(
+  f: (n: Fraction) => Fraction
+): (n: Fraction) => Fraction {
+  const reversingFactor = f(new Fraction(1)).inverse();
+  return (n) => n.mul(reversingFactor);
+}
+
+export function F(n: number | bigint, d?: number | bigint): Fraction;
+export function F(n: string): Fraction;
+export function F(n: number | bigint | string, d: number | bigint = 1n) {
+  return typeof n === 'number' || typeof n === 'bigint'
+    ? new Fraction(n, d)
+    : new Fraction(n);
 }
 
 export function u(

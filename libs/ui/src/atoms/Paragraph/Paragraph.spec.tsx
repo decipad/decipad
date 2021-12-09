@@ -10,7 +10,7 @@ it('assigns a given placeholder', () => {
   const { getByText } = render(
     <Paragraph placeholder="text goes here">text</Paragraph>
   );
-  expect(getByText('text')).toHaveAttribute(
+  expect(getByText('text').closest('p')).toHaveAttribute(
     'aria-placeholder',
     'text goes here'
   );
