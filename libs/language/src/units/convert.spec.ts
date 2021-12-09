@@ -346,7 +346,7 @@ describe('convert', () => {
       F(250, 523)
     );
     expect(
-      convertBetweenUnits(F(4780114722753346, 1e16), U('calorie'), U('joule'))
+      convertBetweenUnits(F(2_000, 4184), U('calorie'), U('joule'))
     ).toMatchObject(F(2));
   });
 
@@ -356,13 +356,17 @@ describe('convert', () => {
     );
     expect(
       convertBetweenUnits(F(907185, 1000), U('grams'), U('pound'))
-    ).toMatchObject(F(2));
-    expect(convertBetweenUnits(F(2), U('ounces'), U('grams'))).toMatchObject(
-      F(56699, 1000)
-    );
+    ).toMatchObject(F(90718500, 45359237));
     expect(
-      convertBetweenUnits(F(56699, 1000), U('grams'), U('ounces'))
+      convertBetweenUnits(
+        F(2_000_000_000, 28_349_523_125),
+        U('ounces'),
+        U('grams')
+      )
     ).toMatchObject(F(2));
+    expect(convertBetweenUnits(F(2), U('grams'), U('ounces'))).toMatchObject(
+      F(2_000_000_000, 28_349_523_125)
+    );
     expect(convertBetweenUnits(F(1), U('ozav'), U('lbav'))).toMatchObject(
       F(1, 16)
     );
