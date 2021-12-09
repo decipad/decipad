@@ -349,20 +349,21 @@ describe('convert', () => {
   });
 
   it('converts between mass units', () => {
-    expect(convertBetweenUnits(F(2), U('pounds'), U('gram'))).toMatchObject(
-      F(181437, 200)
+    expect(convertBetweenUnits(F(1), U('lbav'), U('gram'))).toMatchObject(
+      F(45_359_237, 1e5)
     );
-    expect(
-      convertBetweenUnits(F(907.185), U('grams'), U('pound'))
-    ).toMatchObject(F(2));
-    expect(convertBetweenUnits(F(2), U('ounces'), U('grams'))).toMatchObject(
-      F(56699, 1000)
+    expect(convertBetweenUnits(F(1), U('ozav'), U('lbav'))).toMatchObject(
+      F(1, 16)
     );
-    expect(
-      convertBetweenUnits(F(56.699), U('grams'), U('ounces'))
-    ).toMatchObject(F(2));
     expect(convertBetweenUnits(F(2), U('tonne'), U('grams'))).toMatchObject(
       F(2e6)
+    );
+    expect(convertBetweenUnits(F(1), U('ton'), U('g'))).toMatchObject(
+      F(10_160_469_088, 1e4)
+    );
+    expect(convertBetweenUnits(F(1), U('oz'), U('g'))).toMatchObject(F(26));
+    expect(convertBetweenUnits(F(1), U('ton'), U('lbav'))).toMatchObject(
+      F(2240)
     );
     expect(convertBetweenUnits(F(2e6), U('grams'), U('tonne'))).toMatchObject(
       F(2)

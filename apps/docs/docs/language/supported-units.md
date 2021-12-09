@@ -80,7 +80,7 @@ Astronomy:
 
 - Astronomical unit (`austronomicalunit`, `au`) = `1.495978707×10e11 m`
 - Light Year (`lightyear`, `ly`) = `9.4607304725808×10e15 m`
-- Light Hour (`lightday`, `ld`) = `24 lh`
+- Light Day (`lightday`, `ld`) = `24 lh`
 - Light Hour (`lighthour`, `lh`) = `60 lm`
 - Light Minutes (`lightminute`, `lm`) = `60 ls`
 - Light Second (`lightsecond`, `ls`) = `299792458 m`
@@ -209,27 +209,37 @@ The default unit is Netwon (`newton`, `n`).
 
 ## Mass units
 
-- **gram**, gr, g
-- pound
-- ounce
-- ton
+The default unit is Gram (`g`, `gr`).
+
+The following are also supported:
+
+- Tonne (`tonne`) = `1000 kg`
+- Ton (`ton`) = `2240 lbav`
+- Pound (Imperial) (`lbav`) = `0.45359237 kg`
+- Ounce (Imperial) (`ozav`) = `1⁄16 lbav`
+- Ounce (US food nutrition labelling) (`oz`) = `28 g`
 
 ## Temperature units
 
-- **kelvin**, °K
-- celsius, °C
-- fahrenheit, °F
+The default unit is Kelvin (`kelvin`, `k`).
+
+The following are also supported:
+
+- Celsius (`celsius`, `°c`) = `[K] ≡ [°C] + 273.15`
+- Fahrenheit (`fahrenheit`, `°f`) = `[K] ≡ ([°F] + 459.67) × 5⁄9`
 
 ## Time units
 
-- **second**
-- millisecond
-- minute
-- hour
-- day
-- week
-- month
-- year
+The default unit is Second (`second`, `sec`, `s`).
+
+The following are also supported:
+
+- Year (`year`, `y`) = `12 months`
+- Month (`month`, `m`) = `1/12 year`
+- Week (`day`, `day`) = `7 days`
+- Day (`day`, `day`) = `24 h`
+- Hour (`hour`, `h`) = `60 m`
+- Minutes (`minute`, `m`) = `60 s`
 
 ## Frequency units
 
@@ -237,8 +247,9 @@ The default unit is Netwon (`hertz`, `hz`).
 
 ## Information units
 
-- **bit**
-- byte
+The default unit is Bit (`bit`).
+
+Byte (`byte`) is also available and defined as `8 bits`.
 
 ## Power units
 
@@ -246,7 +257,7 @@ The default unit is Watt (`watt`, `W`).
 
 ## Substance units
 
-- **mole**
+The default unit is Mole (`mole`, `mole`).
 
 ## Electric current units
 

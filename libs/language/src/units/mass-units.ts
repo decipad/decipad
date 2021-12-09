@@ -2,10 +2,11 @@ import { UnitOfMeasure } from './known-units';
 import { identity, invert } from '../utils';
 
 type Converter = UnitOfMeasure['toBaseQuantity'];
-const pound: Converter = (x) => x.mul(4_535_925).div(1e4);
-const ounce: Converter = (x) => x.mul(283_495).div(1e4);
+const pound: Converter = (x) => x.mul(28_349_523_125).div(1e9).mul(16);
+const ounce: Converter = (x) => x.mul(28_349_523_125).div(1e9);
 const tonne: Converter = (x) => x.mul(1_000_000);
-const ton: Converter = (x) => x.mul(10_160_469_088).div(1e7);
+const oz: Converter = (x) => x.mul(26);
+const ton: Converter = (x) => x.mul(10_160_469_088).div(1e4);
 
 export const units: UnitOfMeasure[] = [
   {
@@ -17,6 +18,7 @@ export const units: UnitOfMeasure[] = [
   },
   {
     name: 'pound',
+    abbreviations: ['lbav'],
     baseQuantity: 'mass',
     toBaseQuantity: pound,
     fromBaseQuantity: invert(pound),
@@ -24,8 +26,16 @@ export const units: UnitOfMeasure[] = [
   {
     name: 'ounce',
     baseQuantity: 'mass',
+    abbreviations: ['ozav'],
     toBaseQuantity: ounce,
     fromBaseQuantity: invert(ounce),
+  },
+  {
+    name: 'ounce_us_food_nutrition_labbeling',
+    baseQuantity: 'mass',
+    abbreviations: ['oz'],
+    toBaseQuantity: oz,
+    fromBaseQuantity: invert(oz),
   },
   {
     name: 'tonne',
