@@ -23,17 +23,17 @@ function convertFromNoMultipliers(n: Fraction, units: Units | null): Fraction {
 }
 
 function autoconvertArgument(value: Value, type: Type): Value {
-  const typeLowerDims = type.reducedOrSelf();
-  if (typeLowerDims.unit) {
+  const typeLowestDims = type.reducedToLowest();
+  if (typeLowestDims.unit) {
     return automapValues([type], [value], ([value]) => {
       const n = getInstanceof(value.getData(), Fraction);
       const [, convertedValue] = toExpandedBaseQuantity(
         n,
-        getDefined(typeLowerDims.unit)
+        getDefined(typeLowestDims.unit)
       );
       const convertedToNoMultipliers = convertToNoMultipliers(
         convertedValue,
-        typeLowerDims.unit
+        typeLowestDims.unit
       );
       return fromJS(convertedToNoMultipliers);
     });
@@ -42,17 +42,17 @@ function autoconvertArgument(value: Value, type: Type): Value {
 }
 
 export function autoconvertResult(value: Value, type: Type): Value {
-  const typeLowerDims = type.reducedOrSelf();
-  if (typeLowerDims.unit) {
+  const typeLowestDims = type.reducedToLowest();
+  if (typeLowestDims.unit) {
     return automapValues([type], [value], ([value]) => {
       const n = getInstanceof(value.getData(), Fraction);
       const [, reconvertedValue] = fromExpandedBaseQuantity(
         n,
-        getDefined(typeLowerDims.unit)
+        getDefined(typeLowestDims.unit)
       );
       const convertedFromNoMultipliers = convertFromNoMultipliers(
         reconvertedValue,
-        typeLowerDims.unit
+        typeLowestDims.unit
       );
       return fromJS(convertedFromNoMultipliers);
     });

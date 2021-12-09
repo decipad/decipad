@@ -67,6 +67,7 @@ export const builtins: { [fname: string]: BuiltinSpec } = {
   },
   round: {
     argCount: 2,
+    noAutoconvert: true,
     fn: (n, decimalPrecision) => n.round(decimalPrecision),
     functor: ([n, decimalPrecision]) =>
       Type.combine(decimalPrecision.isScalar('number'), n.isScalar('number')),

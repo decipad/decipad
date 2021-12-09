@@ -17,6 +17,7 @@ import {
   noUnitsOrSameUnitsAs,
   reduced,
   reducedOrSelf,
+  reducedToLowest,
   sameAs,
   sameUnitsAs,
   withColumnSize,
@@ -220,6 +221,10 @@ export class Type {
 
   reducedOrSelf(): Type {
     return reducedOrSelf(this);
+  }
+
+  reducedToLowest(): Type {
+    return reducedToLowest(this);
   }
 
   withColumnSize(columnSize: number | 'unknown' | null): Type {
