@@ -147,12 +147,7 @@ export const NotebookSharingPopUp = ({
                   Copy
                 </button>
               </CopyToClipboard>
-              <input
-                name="notebook-link"
-                css={padLinkTextStyles}
-                value={link}
-                readOnly
-              />
+              <input css={padLinkTextStyles} value={link} readOnly />
             </div>
           )}
         </div>
