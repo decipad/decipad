@@ -16,7 +16,7 @@ Please bear that in mind when using our units. Approximations are marked with a 
 
 ## Length units
 
-The default length unit is Metre (`meter`, `m`).
+The default unit is Metre (`meter`, `m`).
 
 The following are also supported:
 
@@ -108,7 +108,7 @@ It takes over 26 horse races to make a marathon.
 
 ## Area units
 
-The default length unit is Square Meter (`squaremeter`, `m2`, `m²`).
+The default unit is Square Meter (`squaremeter`, `m2`, `m²`).
 
 The following are also supported:
 
@@ -141,7 +141,7 @@ Surveyor:
 
 ## Volume units
 
-The default length unit is Square Meter (`cubicmeter`, `m3`, `m³`).
+The default unit is Square Meter (`cubicmeter`, `m3`, `m³`).
 
 The following are also supported:
 
@@ -186,7 +186,7 @@ Cooking:
 
 ## Pressure units
 
-The default length unit is Atmosphere (`atmosphere`, `atm`).
+The default unit is Atmosphere (`atmosphere`, `atm`).
 
 The following are also supported:
 
@@ -197,7 +197,7 @@ The following are also supported:
 
 ## Energy units
 
-The default length unit is Joule (`joule`, `j`).
+The default unit is Joule (`joule`, `j`).
 
 The following are also supported:
 
@@ -205,7 +205,7 @@ The following are also supported:
 
 ## Force units
 
-- **Newton**, N
+The default unit is Netwon (`newton`, `n`).
 
 ## Mass units
 
@@ -233,7 +233,7 @@ The following are also supported:
 
 ## Frequency units
 
-- **Hertz**, Hz
+The default unit is Netwon (`hertz`, `hz`).
 
 ## Information units
 
@@ -242,7 +242,7 @@ The following are also supported:
 
 ## Power units
 
-- **Watt**, W
+The default unit is Watt (`watt`, `W`).
 
 ## Substance units
 
@@ -250,20 +250,20 @@ The following are also supported:
 
 ## Electric current units
 
-- **Ampere**, amp
+The default unit is Watt (`ampere`, `A`).
 
 ## Electric charge units
 
-- **Coulomb**, C
+The default unit is Coulomb (`coulomb`, `C`).
 
 ## Electrical capacitance
 
-- **Farad**, F
+The default unit is Farad (`farad`, `F`).
 
 ## Electrical resistance
 
-- **Ohm**, Ω
+The default unit is Omh (`omh`, `Ω`).
 
 ## Voltage
 
-- **Volts**, V
+The default unit is Volt (`volt`, `v`).

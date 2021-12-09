@@ -274,7 +274,7 @@ describe('convert', () => {
     expect(convertBetweenUnits(F(83_612_736, 1e8), U('m2'), U('sqyd'))).toEqual(
       F(1)
     );
-    expect(convertBetweenUnits(F(100), U('m2'), U('a'))).toEqual(F(1));
+    expect(convertBetweenUnits(F(100), U('m2'), U('are'))).toEqual(F(1));
     expect(convertBetweenUnits(F(1), U('m2'), U('are'))).toEqual(F(1, 100));
     expect(
       convertBetweenUnits(F(2_589_988.110336), U('m2'), U('sqmi'))
