@@ -1,5 +1,5 @@
 import Fraction from '@decipad/fraction';
-import { normalizeUnitName } from './utils';
+import { normalizeUnitName, doNotPluralize } from './utils';
 import * as LengthUnits from './length-units';
 import * as AreaUnits from './area-units';
 import * as VolumeUnits from './volume-units';
