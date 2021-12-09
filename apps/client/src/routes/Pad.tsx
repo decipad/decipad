@@ -15,7 +15,7 @@ const Wrapper = styled('div')({
     /100%
   `,
 
-  padding: '16px',
+  padding: '0 16px',
 });
 
 const EditorWrapper = styled('main')({

@@ -1,5 +1,6 @@
 import { Meta, Story } from '@storybook/react';
 import { ComponentProps } from 'react';
+import { sidePadding } from '../../storybook-utils';
 import { NotebookTopbar } from './NotebookTopbar';
 
 const args: Omit<ComponentProps<typeof NotebookTopbar>, 'workspaceHref'> = {
@@ -17,6 +18,7 @@ const args: Omit<ComponentProps<typeof NotebookTopbar>, 'workspaceHref'> = {
 export default {
   title: 'Templates / Notebook / Topbar',
   args,
+  decorators: [sidePadding(16)],
 } as Meta;
 
 export const Normal: Story<typeof args> = (props) => (

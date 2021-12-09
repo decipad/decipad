@@ -14,7 +14,7 @@ const topbarWrapperStyles = css({
   alignItems: 'center',
   borderBottom: '1px solid',
   borderColor: cssVar('highlightColor'),
-  paddingBottom: '16px',
+  padding: '16px 0',
 });
 
 const topbarLeftSideStyles = css({
