@@ -8,7 +8,9 @@ it('displays the placeholder text', async () => {
   );
   const { select } = await domToPlaywright(page, document);
 
-  const paragraph = await page.waitForSelector(select(getByText('text')));
+  const paragraph = await page.waitForSelector(
+    select(getByText('text').closest('p')!)
+  );
   const { content } = await paragraph.evaluate((p) =>
     getComputedStyle(p, '::before')
   );

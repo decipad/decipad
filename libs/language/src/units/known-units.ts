@@ -1,5 +1,5 @@
 import Fraction from 'fraction.js';
-import { normalizeUnitName } from './utils';
+import { normalizeUnitName, doNotPluralize } from './utils';
 import * as LengthUnits from './length-units';
 import * as AreaUnits from './area-units';
 import * as VolumeUnits from './volume-units';
@@ -42,15 +42,16 @@ export type BaseQuantity =
   | 'power'
   | 'frequency'
   | 'information'
-  | '$EUR'
-  | '$USD'
-  | '$GBP'
-  | '$SEK';
+  | 'EUR'
+  | 'USD'
+  | 'GBP'
+  | 'SEK';
 
 export type UnitOfMeasure = {
   name: string;
   baseQuantity: BaseQuantity;
   abbreviations?: string[];
+  pretty?: (n: Fraction) => string;
   doesNotScaleOnConversion?: true;
   toBaseQuantity: (n: Fraction) => Fraction;
   fromBaseQuantity: (n: Fraction) => Fraction;
@@ -79,6 +80,30 @@ const allUnitPackages = [
   CurrencyUnits,
 ];
 
+const duplicates: Record<string, string> = {};
+
+const abbreviations: string[] = [];
+
+allUnitPackages.map((x) => {
+  x.units.map((unit) => {
+    if (duplicates[unit.name]) {
+      throw new Error(`Trying to declare twice ${unit.name}`);
+    }
+    duplicates[unit.name] = unit.name;
+    (unit.abbreviations || []).forEach((abbr) => {
+      if (duplicates[abbr]) {
+        throw new Error(`Trying to declare twice ${abbr}`);
+      }
+      abbreviations.push(abbr);
+      duplicates[abbr] = abbr;
+    });
+  });
+});
+
+abbreviations.map((abbr) => {
+  doNotPluralize(abbr);
+});
+
 const allUnits: UnitOfMeasure[] = allUnitPackages.flatMap(
   (unitPackage) => unitPackage.units
 );
@@ -96,8 +121,8 @@ export const unitsByName = allUnits.reduce((byName, unit) => {
   return byName;
 }, new Map());
 
-export function isKnownSymbol(symbol: string): boolean {
-  return allSymbols.has(symbol.toLowerCase());
+export function isKnownSymbol(symbol = ''): boolean {
+  return !!symbol && allSymbols.has(symbol.toLowerCase());
 }
 
 export function getUnitByName(unit: string): UnitOfMeasure | null {
