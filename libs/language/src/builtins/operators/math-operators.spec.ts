@@ -1,4 +1,5 @@
 import Fraction from 'fraction.js';
+import { fromJS } from '../../interpreter/Value';
 import { build as t } from '../../type';
 import { n, l, F } from '../../utils';
 import { mathOperators as operators } from './math-operators';
@@ -7,6 +8,28 @@ describe('math operators', () => {
   it('rounds a number', () => {
     expect(operators.round.fn?.(F(1.127), F(2)).valueOf()).toBe(1.13);
     expect(operators.round.fn?.(F(112.7), F(0)).valueOf()).toBe(113);
+  });
+
+  it('rounds a number and decimal units default to 0', () => {
+    expect(operators.round.fn?.(F(112.7)).valueOf()).toBe(113);
+  });
+
+  it('rounds down a number with decimal units', () => {
+    expect(operators.rounddown.fn?.(F(112.799), F(1)).valueOf()).toBe(112.7);
+  });
+
+  it('rounds down a number', () => {
+    expect(operators.rounddown.fn?.(F(112.7)).valueOf()).toBe(112);
+  });
+
+  it('max of a number is itself', () => {
+    expect(operators.max.fnValuesNoAutomap?.([fromJS(2)])).toEqual(fromJS(2));
+  });
+
+  it('max of a list of numbers works', () => {
+    expect(operators.max.fnValuesNoAutomap?.([fromJS([2, 4, 3])])).toEqual(
+      fromJS(4)
+    );
   });
 
   it('calculates sqrt', () => {
