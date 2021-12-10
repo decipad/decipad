@@ -22,6 +22,7 @@ const baseQuantityToBaseUnit: Record<BaseQuantity, string> = {
   frequency: 'hertz',
   information: 'bit',
   'luminous intensity': 'candela',
+  'luminous flow': 'lumen',
   'solid angle': 'steradian',
   EUR: 'EUR',
   USD: 'USD',

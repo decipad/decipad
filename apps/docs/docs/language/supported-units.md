@@ -82,7 +82,7 @@ Astronomy:
 - Light Year (`lightyear`, `ly`) = `9.4607304725808×10e15 m`
 - Light Day (`lightday`, `ld`) = `24 lh`
 - Light Hour (`lighthour`, `lh`) = `60 lm`
-- Light Minutes (`lightminute`, `lm`) = `60 ls`
+- Light Minutes (`lightminute`) = `60 ls`
 - Light Second (`lightsecond`, `ls`) = `299792458 m`
 - Parsec (`parsec`, `pc`) = `30856775814913700 m`
 
