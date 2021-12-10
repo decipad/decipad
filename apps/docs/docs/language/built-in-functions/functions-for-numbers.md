@@ -91,8 +91,8 @@ max([1, 3, 2])
 This function gives you the minimum value of a list or table column:
 
 ```deci live
-max([3, 1, 2])
-==> 3
+min([3, 1, 2])
+==> 1
 ```
 
 ## sum / total
