@@ -21,6 +21,7 @@ const baseQuantityToBaseUnit: Record<BaseQuantity, string> = {
   'electrical conductance': 'siemens',
   frequency: 'hertz',
   information: 'bit',
+  'luminous intensity': 'candela',
   EUR: 'EUR',
   USD: 'USD',
   GBP: 'GBP',
