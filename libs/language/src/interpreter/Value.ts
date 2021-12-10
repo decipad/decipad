@@ -1,6 +1,6 @@
 import Fraction from 'fraction.js';
 import { AST, Time, Interpreter } from '..';
-import { pairwise, getDefined } from '../utils';
+import { pairwise, getDefined, getInstanceof } from '../utils';
 import {
   addTimeQuantity,
   cleanDate,
@@ -8,9 +8,11 @@ import {
   sortTimeUnits,
 } from '../date';
 import { OneResult } from './interpreter-types';
+import { RuntimeError } from '.';
 
 export interface Value {
   getData(): Interpreter.OneResult;
+  compare(v: Value): number;
 }
 
 export type NonColumn =
@@ -53,6 +55,10 @@ export class FractionValue implements Value {
     return this.value;
   }
 
+  compare(value: Value) {
+    return this.value.compare(getInstanceof(value, FractionValue).value);
+  }
+
   static fromValue(value: number | Fraction): FractionValue {
     return new FractionValue(value);
   }
@@ -62,6 +68,12 @@ export class StringValue implements Value {
   value: string;
   constructor(value: string) {
     this.value = value;
+  }
+
+  compare(o: Value): number {
+    const other = getInstanceof(o, StringValue);
+    const stringValue = this.value;
+    return stringValue === other.value ? 0 : stringValue < other.value ? -1 : 1;
   }
 
   static fromValue(value: string): StringValue {
@@ -77,6 +89,11 @@ export class BooleanValue implements Value {
   value: boolean;
   constructor(value: boolean) {
     this.value = value;
+  }
+
+  compare(o: Value): number {
+    const other = getInstanceof(o, StringValue);
+    return ((this.value && 1) || 0) - ((other.value && 1) || 0);
   }
 
   static fromValue(value: boolean): BooleanValue {
@@ -95,6 +112,15 @@ export class Date implements Value {
   constructor(date: number, specificity: Time.Specificity) {
     this.moment = cleanDate(date, specificity);
     this.specificity = specificity;
+  }
+
+  compare(o: Value): number {
+    const other = getInstanceof(o, Date);
+    return this.moment < other.moment
+      ? -1
+      : this.moment === other.moment
+      ? 0
+      : -1;
   }
 
   static fromDateAndSpecificity(date: number, specificity: Time.Specificity) {
@@ -157,6 +183,10 @@ export class TimeQuantity implements Value {
     }
   }
 
+  compare(): number {
+    throw new RuntimeError('not implemented compare for time quantity');
+  }
+
   static fromASTArgs(args: AST.TimeQuantity['args']): TimeQuantity {
     return new TimeQuantity(new Map(pairwise<Time.Unit, number>(args)));
   }
@@ -173,6 +203,10 @@ export class Range implements Value {
   constructor({ start, end }: Pick<Range, 'start' | 'end'>) {
     this.start = start;
     this.end = end;
+  }
+
+  compare(): number {
+    throw new RuntimeError('not implemented compare for time quantity');
   }
 
   static fromBounds(start: Value, end: Value): Range {
@@ -201,6 +235,9 @@ export class Column implements Value {
 
   constructor(values: Column['values']) {
     this.values = values;
+  }
+  compare(v: Value): number {
+    throw new Error('Method not implemented.');
   }
 
   static fromValues(values: Value[]): Column {
