@@ -74,7 +74,7 @@ describe('with an href', () => {
     expect(getByRole('link')).toHaveAttribute('href', '/page');
   });
 
-  it('renders a disabled button', () => {
+  it('renders a noop href when disabled', () => {
     const { getByRole } = render(
       <Button href="/page" disabled>
         icon
