@@ -1,0 +1,157 @@
+import Fraction from 'fraction.js';
+import produce from 'immer';
+import { getDefined } from '@decipad/utils';
+import { getInstanceof } from '../../utils';
+import { Type, build as t } from '../../type';
+import { Scalar } from '../../interpreter/Value';
+import { AST } from '../../parser';
+import { overloadBuiltin } from '../overloadBuiltin';
+import { dateOverloads } from '../dateOverloads';
+import { BuiltinSpec } from '../interfaces';
+
+const binopFunctor = ([a, b]: Type[]) =>
+  Type.combine(a.isScalar('number'), b.sameAs(a));
+
+const removeUnit = produce((t: Type) => {
+  if (t.type === 'number') t.unit = null;
+});
+
+const exponentiationFunctor = ([a, b]: Type[], values?: AST.Expression[]) => {
+  const bValue = getDefined(getDefined(values)[1]);
+  if (
+    a.unit &&
+    a.unit.args.length > 0 &&
+    (bValue.type !== 'literal' || bValue.args[0] !== 'number')
+  ) {
+    return t.impossible('exponent value must be a literal number');
+  }
+  return binopFunctor([a, removeUnit(b)]).mapType(
+    produce((arg1) => {
+      for (const unit of arg1.unit?.args ?? []) {
+        unit.exp =
+          (unit.exp || 1) * (getDefined(bValue.args[1]).valueOf() as number);
+      }
+    })
+  );
+};
+
+export const mathOperators: Record<string, BuiltinSpec> = {
+  abs: {
+    argCount: 1,
+    noAutoconvert: true,
+    fn: (n) => Math.abs(n as number),
+    functor: ([n]) => n.isScalar('number'),
+  },
+  round: {
+    argCount: 2,
+    noAutoconvert: true,
+    fn: (n, decimalPrecision) => n.round(decimalPrecision),
+    functor: ([n, decimalPrecision]) =>
+      Type.combine(decimalPrecision.isScalar('number'), n.isScalar('number')),
+  },
+  sqrt: {
+    noAutoconvert: true,
+    argCount: 1,
+    fn: (n: Fraction) => {
+      return getInstanceof(n, Fraction).pow(0.5);
+    },
+    functor: ([n]) => Type.combine(n.isScalar('number'), n.divideUnit(2)),
+  },
+  ln: {
+    argCount: 1,
+    noAutoconvert: true,
+    fn: (n) => Math.log(n),
+    functor: ([n]) => n.isScalar('number'),
+  },
+  '+': overloadBuiltin('+', 2, [
+    {
+      argTypes: ['number', 'number'],
+      fnValues: (n1, n2) =>
+        Scalar.fromValue(
+          (n1.getData() as Fraction).add(n2.getData() as Fraction)
+        ),
+      functor: binopFunctor,
+    },
+    {
+      argTypes: ['string', 'string'],
+      fnValues: (n1, n2) =>
+        Scalar.fromValue(String(n1.getData()) + String(n2.getData())),
+      functor: ([a, b]) =>
+        Type.combine(a.isScalar('string'), b.isScalar('string')),
+    },
+    ...dateOverloads['+'],
+  ]),
+  '-': overloadBuiltin('-', 2, [
+    {
+      argTypes: ['number', 'number'],
+      fnValues: (a, b) =>
+        Scalar.fromValue(
+          (a.getData() as Fraction).sub(b.getData() as Fraction)
+        ),
+      functor: binopFunctor,
+    },
+    ...dateOverloads['-'],
+  ]),
+  'unary-': {
+    argCount: 1,
+    noAutoconvert: true,
+    fn: (a: Fraction) => a.neg(),
+    functor: ([n]) => n.isScalar('number'),
+  },
+  '*': {
+    argCount: 2,
+    fn: (a, b) => {
+      if (!(a instanceof Fraction)) {
+        throw new Error('a needs to be a fraction');
+      }
+      return a.mul(b);
+    },
+    functor: ([a, b]) =>
+      Type.combine(
+        a.isScalar('number'),
+        b.isScalar('number'),
+        a.multiplyUnit(b.unit)
+      ),
+  },
+  '/': {
+    argCount: 2,
+    fn: (a, b) => {
+      if (!(a instanceof Fraction)) {
+        throw new Error('a needs to be a fraction');
+      }
+      return a.div(b);
+    },
+    functor: ([a, b]) =>
+      Type.combine(
+        a.isScalar('number'),
+        b.isScalar('number'),
+        a.divideUnit(b.unit)
+      ),
+  },
+  '%': {
+    argCount: 2,
+    fn: (a: Fraction, b: Fraction) => a.mod(b),
+    functor: binopFunctor,
+  },
+  '**': {
+    argCount: 2,
+    fn: (a: Fraction, b: Fraction) => {
+      const result = a.pow(b);
+      if (result == null) {
+        const resultNumber = a.valueOf() ** b.valueOf();
+        if (Number.isNaN(resultNumber)) {
+          throw new TypeError(
+            `**: result of applying ${b.toString()} is not rational`
+          );
+        }
+        return new Fraction(resultNumber);
+      }
+      return result;
+    },
+    noAutoconvert: true,
+    functor: exponentiationFunctor,
+  },
+  '^': {
+    aliasFor: '**',
+  },
+};
