@@ -41,11 +41,9 @@ Array [
   });
 
   test('click share button and extract text', async () => {
-    const linkSelector = 'text=/workspaces/[^/]+/';
     await page.click('text=share');
     await page.click('[aria-checked="false"]');
-    await page.waitForSelector(linkSelector);
-    link = await page.innerText(linkSelector);
+    link = await page.inputValue('input');
   });
 
   test('another browser joins on the given link', async () => {
