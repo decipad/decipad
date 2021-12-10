@@ -354,7 +354,7 @@ export const operators: { [fname: string]: BuiltinSpec } = {
       }),
   },
   // Table stuff
-  approximateSubsetSum: {
+  approximatesubsetsum: {
     argCount: 3,
     fnValues: (upperBound, table, columnName) => {
       const tableColumn = getInstanceof(table, Column);
