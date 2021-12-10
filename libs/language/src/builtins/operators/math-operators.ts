@@ -3,11 +3,16 @@ import produce from 'immer';
 import { getDefined } from '@decipad/utils';
 import { getInstanceof } from '../../utils';
 import { Type, build as t } from '../../type';
-import { Scalar } from '../../interpreter/Value';
+import { AnyValue, fromJS, Scalar, Value } from '../../interpreter/Value';
 import { AST } from '../../parser';
 import { overloadBuiltin } from '../overloadBuiltin';
 import { dateOverloads } from '../dateOverloads';
 import { BuiltinSpec } from '../interfaces';
+import { OneResult } from '../../interpreter/interpreter-types';
+
+const ZERO = new Fraction(0);
+
+const simpleUnaryOpFunctor = ([n]: Type[]) => n.isScalar('number');
 
 const binopFunctor = ([a, b]: Type[]) =>
   Type.combine(a.isScalar('number'), b.sameAs(a));
@@ -35,19 +40,79 @@ const exponentiationFunctor = ([a, b]: Type[], values?: AST.Expression[]) => {
   );
 };
 
+const coherceToFraction = (value: unknown): Fraction => {
+  return getInstanceof(value, Fraction);
+};
+
+const compareFractions = (a: Fraction, b: Fraction): number => a.compare(b);
+
+const sortFractions = (list: Fraction[]): Fraction[] =>
+  list.sort(compareFractions);
+
+const max = ([value]: Value[]): AnyValue => {
+  const originalValue: OneResult = value.getData();
+  const values = Array.isArray(originalValue) ? originalValue : [originalValue];
+  const fractions = values.map(coherceToFraction);
+  const sortedFractions = sortFractions(fractions);
+  return fromJS(sortedFractions[sortedFractions.length - 1]);
+};
+
+const min = ([value]: Value[]): AnyValue => {
+  const originalValue: OneResult = value.getData();
+  const values = Array.isArray(originalValue) ? originalValue : [originalValue];
+  const fractions = values.map(coherceToFraction);
+  const sortedFractions = sortFractions(fractions);
+  return fromJS(sortedFractions[0]);
+};
+
+const roundFunctor: BuiltinSpec['functor'] = ([
+  n,
+  decimalPrecision = t.number(),
+]) => Type.combine(decimalPrecision.isScalar('number'), n.isScalar('number'));
+
 export const mathOperators: Record<string, BuiltinSpec> = {
   abs: {
     argCount: 1,
     noAutoconvert: true,
     fn: (n) => Math.abs(n as number),
-    functor: ([n]) => n.isScalar('number'),
+    functor: simpleUnaryOpFunctor,
   },
   round: {
-    argCount: 2,
+    argCount: [1, 2],
     noAutoconvert: true,
-    fn: (n, decimalPrecision) => n.round(decimalPrecision),
-    functor: ([n, decimalPrecision]) =>
-      Type.combine(decimalPrecision.isScalar('number'), n.isScalar('number')),
+    functor: roundFunctor,
+    fn: (n: Fraction, decimalPrecision: Fraction = ZERO) =>
+      n.round(decimalPrecision.valueOf()),
+  },
+  roundup: {
+    argCount: [1, 2],
+    noAutoconvert: true,
+    functor: roundFunctor,
+    fn: (n: Fraction, decimalPrecision: Fraction = ZERO) =>
+      n.ceil(decimalPrecision.valueOf()),
+  },
+  ceil: {
+    aliasFor: 'roundup',
+  },
+  rounddown: {
+    argCount: [1, 2],
+    noAutoconvert: true,
+    functor: roundFunctor,
+    fn: (n: Fraction, decimalPrecision: Fraction = ZERO) =>
+      n.floor(decimalPrecision.valueOf()),
+  },
+  floor: {
+    aliasFor: 'rounddown',
+  },
+  max: {
+    argCount: 1,
+    functor: ([t]) => Type.combine(t.isScalar('number'), t.reducedOrSelf()),
+    fnValuesNoAutomap: max,
+  },
+  min: {
+    argCount: 1,
+    functor: ([t]) => Type.combine(t.isScalar('number'), t.reducedOrSelf()),
+    fnValuesNoAutomap: min,
   },
   sqrt: {
     noAutoconvert: true,
@@ -61,7 +126,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     argCount: 1,
     noAutoconvert: true,
     fn: (n) => Math.log(n),
-    functor: ([n]) => n.isScalar('number'),
+    functor: simpleUnaryOpFunctor,
   },
   '+': overloadBuiltin('+', 2, [
     {

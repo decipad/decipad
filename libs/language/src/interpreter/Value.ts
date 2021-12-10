@@ -7,6 +7,7 @@ import {
   getSpecificity,
   sortTimeUnits,
 } from '../date';
+import { OneResult } from './interpreter-types';
 
 export interface Value {
   getData(): Interpreter.OneResult;
@@ -252,7 +253,7 @@ export class Column implements Value {
     return getDefined(this.values[i], `index ${i} out of bounds`);
   }
 
-  getData() {
+  getData(): OneResult[] {
     return this.values.map((v) => v.getData());
   }
 }

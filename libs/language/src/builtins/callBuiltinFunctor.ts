@@ -18,7 +18,11 @@ export const callBuiltinFunctor = (
       return callBuiltinFunctor(op.aliasFor, givenArguments, givenValues);
     }
 
-    if (givenArguments.length !== op.argCount) {
+    let { argCount: argCounts = [] } = op;
+    if (typeof argCounts === 'number') {
+      argCounts = [argCounts];
+    }
+    if (argCounts.indexOf(givenArguments.length) < 0) {
       return t.impossible(
         `The function ${opName} requires ${op.argCount} parameters and ${givenArguments.length} parameters were entered`
       );
