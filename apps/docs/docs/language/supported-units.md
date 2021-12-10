@@ -278,3 +278,15 @@ The default unit is Omh (`omh`, `Ω`).
 ## Voltage
 
 The default unit is Volt (`volt`, `v`).
+
+## Luminous Intensity
+
+The default unit is Candela (`candela`, `cd`).
+
+## Luminous Flow
+
+The default unit is Lumen (`lumen`, `lm`).
+
+## Solid Angle
+
+The default unit is Lumen (`steraradian`, `sr`).
