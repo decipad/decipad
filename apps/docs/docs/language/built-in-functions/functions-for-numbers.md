@@ -92,7 +92,7 @@ This function gives you the minimum value of a list or table column:
 
 ```deci live
 max([3, 1, 2])
-==> 1
+==> 3
 ```
 
 ## sum / total
@@ -107,6 +107,15 @@ my_table = {
 
 total(my_table.column_B)
 ==> 15
+```
+
+## average / mean
+
+This function gives you the mean of a list of numbers:
+
+```deci live
+average([1, 2, 3, 4])
+==> 2.5
 ```
 
 ## grow

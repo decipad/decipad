@@ -32,12 +32,20 @@ describe('math operators', () => {
     );
   });
 
+  it('average of a list of numbers', () => {
+    expect(operators.average.fnValuesNoAutomap?.([fromJS([2, 4, 3])])).toEqual(
+      fromJS(3)
+    );
+  });
+
+  it('average of a number is that number', () => {
+    expect(operators.average.fnValuesNoAutomap?.([fromJS(2)])).toEqual(
+      fromJS(2)
+    );
+  });
+
   it('calculates sqrt', () => {
-    expect(operators.sqrt.fn?.(new Fraction(4))).toMatchObject({
-      d: 1,
-      n: 2,
-      s: 1,
-    });
+    expect(operators.sqrt.fn?.(new Fraction(4))).toMatchObject(F(2));
   });
 
   it("calculates a number's ln", () => {

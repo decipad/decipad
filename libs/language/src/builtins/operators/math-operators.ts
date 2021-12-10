@@ -8,7 +8,7 @@ import { AST } from '../../parser';
 import { overloadBuiltin } from '../overloadBuiltin';
 import { dateOverloads } from '../dateOverloads';
 import { BuiltinSpec } from '../interfaces';
-import { OneResult } from '../../interpreter/interpreter-types';
+import { RuntimeError } from '../../interpreter';
 
 const ZERO = new Fraction(0);
 
@@ -16,6 +16,9 @@ const simpleUnaryOpFunctor = ([n]: Type[]) => n.isScalar('number');
 
 const binopFunctor = ([a, b]: Type[]) =>
   Type.combine(a.isScalar('number'), b.sameAs(a));
+
+const numberReducerFunctor = ([t]: Type[]) =>
+  Type.combine(t.reducedOrSelf().isScalar('number'));
 
 const removeUnit = produce((t: Type) => {
   if (t.type === 'number') t.unit = null;
@@ -40,35 +43,46 @@ const exponentiationFunctor = ([a, b]: Type[], values?: AST.Expression[]) => {
   );
 };
 
+const roundFunctor: BuiltinSpec['functor'] = ([
+  n,
+  decimalPrecision = t.number(),
+]) => Type.combine(decimalPrecision.isScalar('number'), n.isScalar('number'));
+
 const coherceToFraction = (value: unknown): Fraction => {
   return getInstanceof(value, Fraction);
 };
 
+const coherceToArray = <T>(value: T | T[]): T[] => {
+  return Array.isArray(value) ? value : [value];
+};
 const compareFractions = (a: Fraction, b: Fraction): number => a.compare(b);
 
 const sortFractions = (list: Fraction[]): Fraction[] =>
   list.sort(compareFractions);
 
 const max = ([value]: Value[]): AnyValue => {
-  const originalValue: OneResult = value.getData();
-  const values = Array.isArray(originalValue) ? originalValue : [originalValue];
-  const fractions = values.map(coherceToFraction);
+  const fractions = coherceToArray(value.getData()).map(coherceToFraction);
   const sortedFractions = sortFractions(fractions);
   return fromJS(sortedFractions[sortedFractions.length - 1]);
 };
 
 const min = ([value]: Value[]): AnyValue => {
-  const originalValue: OneResult = value.getData();
-  const values = Array.isArray(originalValue) ? originalValue : [originalValue];
-  const fractions = values.map(coherceToFraction);
+  const fractions = coherceToArray(value.getData()).map(coherceToFraction);
   const sortedFractions = sortFractions(fractions);
   return fromJS(sortedFractions[0]);
 };
 
-const roundFunctor: BuiltinSpec['functor'] = ([
-  n,
-  decimalPrecision = t.number(),
-]) => Type.combine(decimalPrecision.isScalar('number'), n.isScalar('number'));
+const average = ([value]: Value[]): AnyValue => {
+  const fractions = coherceToArray(value.getData()).map(coherceToFraction);
+  if (fractions.length === 0) {
+    throw new RuntimeError();
+  }
+  return fromJS(
+    fractions
+      .reduce((acc, n) => acc.add(n), new Fraction(0))
+      .div(fractions.length)
+  );
+};
 
 export const mathOperators: Record<string, BuiltinSpec> = {
   abs: {
@@ -106,14 +120,21 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   },
   max: {
     argCount: 1,
-    functor: ([t]) => Type.combine(t.isScalar('number'), t.reducedOrSelf()),
+    functorNoAutomap: numberReducerFunctor,
     fnValuesNoAutomap: max,
   },
   min: {
     argCount: 1,
-    functor: ([t]) => Type.combine(t.isScalar('number'), t.reducedOrSelf()),
+    functorNoAutomap: numberReducerFunctor,
     fnValuesNoAutomap: min,
   },
+  average: {
+    argCount: 1,
+    functorNoAutomap: numberReducerFunctor,
+    fnValuesNoAutomap: average,
+  },
+  avg: { aliasFor: 'average' },
+  mean: { aliasFor: 'average' },
   sqrt: {
     noAutoconvert: true,
     argCount: 1,
@@ -180,12 +201,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   },
   '/': {
     argCount: 2,
-    fn: (a, b) => {
-      if (!(a instanceof Fraction)) {
-        throw new Error('a needs to be a fraction');
-      }
-      return a.div(b);
-    },
+    fn: (a, b) => getInstanceof(a, Fraction).div(b),
     functor: ([a, b]) =>
       Type.combine(
         a.isScalar('number'),
