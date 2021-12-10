@@ -2,9 +2,9 @@ import { produce } from 'immer';
 import { dequal } from 'dequal';
 import Fraction from 'fraction.js';
 
-import type { AST } from '../parser';
-import { Type, build as t } from '../type';
-import { getDefined, getInstanceof, zip } from '../utils';
+import type { AST } from '../../parser';
+import { Type, build as t } from '../../type';
+import { getDefined, getInstanceof, zip } from '../../utils';
 import {
   Value,
   fromJS,
@@ -12,13 +12,13 @@ import {
   Date,
   Column,
   StringValue,
-} from '../interpreter/Value';
-import { RuntimeError } from '../interpreter/RuntimeError';
+} from '../../interpreter/Value';
+import { RuntimeError } from '../../interpreter/RuntimeError';
 
-import { overloadBuiltin } from './overloadBuiltin';
-import { BuiltinSpec } from './interfaces';
-import { dateOverloads } from './dateOverloads';
-import { approximateSubsetSumIndices } from './table';
+import { overloadBuiltin } from '../overloadBuiltin';
+import { BuiltinSpec } from '../interfaces';
+import { dateOverloads } from '../dateOverloads';
+import { approximateSubsetSumIndices } from '../table';
 
 const binopFunctor = ([a, b]: Type[]) =>
   Type.combine(a.isScalar('number'), b.sameAs(a));
@@ -59,7 +59,7 @@ const booleanBinopFunctor = ([left, right]: Type[]): Type =>
     t.boolean()
   );
 
-export const builtins: { [fname: string]: BuiltinSpec } = {
+export const operators: { [fname: string]: BuiltinSpec } = {
   abs: {
     argCount: 1,
     noAutoconvert: true,

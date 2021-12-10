@@ -4,14 +4,14 @@ import {
   fromJS,
   Date as LanguageDate,
   Range,
-} from '../interpreter/Value';
-import { build as t } from '../type';
-import { builtins } from './builtins';
-import { n, l, F } from '../utils';
+} from '../../interpreter/Value';
+import { build as t } from '../../type';
+import { n, l, F } from '../../utils';
+import { operators } from '.';
 
 it('concatenates tables', () => {
   expect(
-    builtins.concatenate
+    operators.concatenate
       .fnValues?.(
         Column.fromNamedValues(
           [fromJS([1, 2, 3]), fromJS(['Hello', 'World', 'Sup'])],
@@ -49,7 +49,7 @@ it('concatenates tables', () => {
     });
 
   expect(
-    builtins.concatenate.functor?.([tNumber(1), tNumber(2)])
+    operators.concatenate.functor?.([tNumber(1), tNumber(2)])
   ).toMatchObject({
     tableLength: 3,
   });
@@ -65,7 +65,7 @@ it('looks things up', () => {
     [fromJS(['The Thing']), fromJS([12345])],
     ['Index', 'Value']
   );
-  const { functor, fnValues } = builtins.lookup;
+  const { functor, fnValues } = operators.lookup;
 
   expect(functor?.([tableType, t.string()]).toString()).toMatchInlineSnapshot(
     `"row [ Index = <string>, Value = <number> ]"`
@@ -83,7 +83,7 @@ it('looks things up', () => {
 
 it('concatenates lists', () => {
   expect(
-    builtins.cat
+    operators.cat
       .fnValuesNoAutomap?.([fromJS([1, 2, 3]), fromJS([4, 5, 6])])
       .getData()
   ).toMatchInlineSnapshot(`
@@ -98,7 +98,7 @@ it('concatenates lists', () => {
   `);
 
   expect(
-    builtins.cat.fnValuesNoAutomap?.([fromJS(1), fromJS([2, 3])]).getData()
+    operators.cat.fnValuesNoAutomap?.([fromJS(1), fromJS([2, 3])]).getData()
   ).toMatchInlineSnapshot(`
     Array [
       Fraction(1),
@@ -108,7 +108,7 @@ it('concatenates lists', () => {
   `);
 
   expect(
-    builtins.cat.fnValuesNoAutomap?.([fromJS([1, 2]), fromJS(3)]).getData()
+    operators.cat.fnValuesNoAutomap?.([fromJS([1, 2]), fromJS(3)]).getData()
   ).toMatchInlineSnapshot(`
     Array [
       Fraction(1),
@@ -119,21 +119,21 @@ it('concatenates lists', () => {
 });
 
 it('calculates columns and scalar lengths', () => {
-  expect(builtins.len.functorNoAutomap?.([t.number()])).toMatchObject(
+  expect(operators.len.functorNoAutomap?.([t.number()])).toMatchObject(
     t.number()
   );
 
-  expect(builtins.len.fnValuesNoAutomap?.([fromJS(2)])).toMatchInlineSnapshot(`
+  expect(operators.len.fnValuesNoAutomap?.([fromJS(2)])).toMatchInlineSnapshot(`
     FractionValue {
       "value": Fraction(1),
     }
   `);
 
   expect(
-    builtins.len.functorNoAutomap?.([t.column(t.number(), 3)])
+    operators.len.functorNoAutomap?.([t.column(t.number(), 3)])
   ).toMatchObject(t.number());
 
-  expect(builtins.len.fnValuesNoAutomap?.([fromJS([1, 2, 3])]))
+  expect(operators.len.fnValuesNoAutomap?.([fromJS([1, 2, 3])]))
     .toMatchInlineSnapshot(`
     FractionValue {
       "value": Fraction(3),
@@ -142,14 +142,14 @@ it('calculates columns and scalar lengths', () => {
 });
 
 it('retrieves the first element of a list', () => {
-  expect(builtins.first.fnValuesNoAutomap?.([fromJS(2)]))
+  expect(operators.first.fnValuesNoAutomap?.([fromJS(2)]))
     .toMatchInlineSnapshot(`
     FractionValue {
       "value": Fraction(2),
     }
   `);
 
-  expect(builtins.first.fnValuesNoAutomap?.([fromJS([4, 5, 6])]))
+  expect(operators.first.fnValuesNoAutomap?.([fromJS([4, 5, 6])]))
     .toMatchInlineSnapshot(`
     FractionValue {
       "value": Fraction(4),
@@ -158,13 +158,14 @@ it('retrieves the first element of a list', () => {
 });
 
 it('retrieves the last element of a list', () => {
-  expect(builtins.last.fnValuesNoAutomap?.([fromJS(2)])).toMatchInlineSnapshot(`
+  expect(operators.last.fnValuesNoAutomap?.([fromJS(2)]))
+    .toMatchInlineSnapshot(`
     FractionValue {
       "value": Fraction(2),
     }
   `);
 
-  expect(builtins.last.fnValuesNoAutomap?.([fromJS([4, 5, 6])]))
+  expect(operators.last.fnValuesNoAutomap?.([fromJS([4, 5, 6])]))
     .toMatchInlineSnapshot(`
     FractionValue {
       "value": Fraction(6),
@@ -174,10 +175,10 @@ it('retrieves the last element of a list', () => {
 
 it('countif: counts the true elements in a list', () => {
   expect(
-    builtins.countif.functorNoAutomap!([t.column(t.boolean(), 3)])
+    operators.countif.functorNoAutomap!([t.column(t.boolean(), 3)])
   ).toMatchObject(t.number());
 
-  expect(builtins.countif.fnValuesNoAutomap?.([fromJS([true, false, true])]))
+  expect(operators.countif.fnValuesNoAutomap?.([fromJS([true, false, true])]))
     .toMatchInlineSnapshot(`
     FractionValue {
       "value": Fraction(2),
@@ -187,7 +188,7 @@ it('countif: counts the true elements in a list', () => {
 
 it('knows whether a range contains a value', () => {
   expect(
-    builtins.contains.fnValues?.(
+    operators.contains.fnValues?.(
       new Range({ start: fromJS(1), end: fromJS(2) }),
       fromJS(1)
     )
@@ -198,7 +199,7 @@ it('knows whether a range contains a value', () => {
   `);
 
   expect(
-    builtins.contains.fnValues?.(
+    operators.contains.fnValues?.(
       new Range({ start: fromJS(1), end: fromJS(2) }),
       fromJS(3)
     )
@@ -209,7 +210,7 @@ it('knows whether a range contains a value', () => {
   `);
 
   expect(
-    builtins.contains.fnValues?.(
+    operators.contains.fnValues?.(
       new LanguageDate(new Date('2021-01-01').getTime(), 'month'),
       new LanguageDate(new Date('2021-01-31').getTime(), 'day')
     )
@@ -220,7 +221,7 @@ it('knows whether a range contains a value', () => {
   `);
 
   expect(
-    builtins.contains.fnValues?.(
+    operators.contains.fnValues?.(
       new LanguageDate(new Date('2021-01-01').getTime(), 'day'),
       new LanguageDate(new Date('2021-01-31').getTime(), 'month')
     )
@@ -232,12 +233,12 @@ it('knows whether a range contains a value', () => {
 });
 
 it('rounds a number', () => {
-  expect(builtins.round.fn?.(F(1.127), F(2)).valueOf()).toBe(1.13);
-  expect(builtins.round.fn?.(F(112.7), F(0)).valueOf()).toBe(113);
+  expect(operators.round.fn?.(F(1.127), F(2)).valueOf()).toBe(1.13);
+  expect(operators.round.fn?.(F(112.7), F(0)).valueOf()).toBe(113);
 });
 
 it('calculates sqrt', () => {
-  expect(builtins.sqrt.fn?.(new Fraction(4))).toMatchObject({
+  expect(operators.sqrt.fn?.(new Fraction(4))).toMatchObject({
     d: 1,
     n: 2,
     s: 1,
@@ -245,28 +246,28 @@ it('calculates sqrt', () => {
 });
 
 it("calculates a number's ln", () => {
-  expect(builtins.ln.fn?.(Math.E)).toBe(1);
+  expect(operators.ln.fn?.(Math.E)).toBe(1);
 });
 
 it('negates a boolean', () => {
-  expect(builtins['!'].functor?.([t.boolean(), t.boolean()])).toMatchObject(
+  expect(operators['!'].functor?.([t.boolean(), t.boolean()])).toMatchObject(
     t.boolean()
   );
-  expect(builtins['!'].fn?.(true)).toBe(false);
-  expect(builtins['!'].fn?.(false)).toBe(true);
+  expect(operators['!'].fn?.(true)).toBe(false);
+  expect(operators['!'].fn?.(false)).toBe(true);
 });
 
 it('ands two booleans', () => {
-  expect(builtins['&&'].functor?.([t.boolean(), t.boolean()])).toMatchObject(
+  expect(operators['&&'].functor?.([t.boolean(), t.boolean()])).toMatchObject(
     t.boolean()
   );
-  expect(builtins['&&'].fn?.(true, true)).toBe(true);
-  expect(builtins['&&'].fn?.(false, true)).toBe(false);
+  expect(operators['&&'].fn?.(true, true)).toBe(true);
+  expect(operators['&&'].fn?.(false, true)).toBe(false);
 });
 
 it('exponentiates number with unit', () => {
   expect(
-    builtins['**'].functor?.(
+    operators['**'].functor?.(
       [
         t.number([{ unit: 'meters', exp: 1, multiplier: 1, known: false }]),
         t.number(),
@@ -279,7 +280,7 @@ it('exponentiates number with unit', () => {
   );
 
   expect(
-    builtins['**'].functor?.(
+    operators['**'].functor?.(
       [
         t.number([{ unit: 'meters', exp: 1, multiplier: 1, known: false }]),
         t.number(),
@@ -290,7 +291,7 @@ it('exponentiates number with unit', () => {
   ).toMatchObject(t.impossible('exponent value must be a literal number'));
 
   expect(
-    builtins['**'].functor?.(
+    operators['**'].functor?.(
       [
         t.number([{ unit: 'meters', exp: 1, multiplier: 1, known: false }]),
         t.number(),
