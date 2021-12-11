@@ -2,8 +2,8 @@ import { Column, fromJS } from '../../interpreter/Value';
 import { build as t } from '../../type';
 import { tableGroupingOperators as operators } from './table-grouping-operators';
 
-describe('table grouping operators', () => {
-  it('groupby column', () => {
+describe('table splitting and grouping operators', () => {
+  it('splitby column', () => {
     const groupByColumnType = t.column(t.number(), 3);
     const tableType = t.table({
       length: 3,
@@ -34,63 +34,62 @@ describe('table grouping operators', () => {
       groupByColumn,
     ]);
     expect(result?.getData()).toMatchInlineSnapshot(`
-Array [
-  Array [
-    Fraction(1),
-    Fraction(2),
-    Fraction(3),
-    Fraction(4),
-    Fraction(5),
-  ],
-  Array [
-    Array [
       Array [
-        "a",
-        "c",
-      ],
-      Array [
-        Fraction(1),
-        Fraction(1),
-      ],
-    ],
-    Array [
-      Array [
-        "e",
-        "f",
-      ],
-      Array [
-        Fraction(2),
-        Fraction(2),
-      ],
-    ],
-    Array [
-      Array [
-        "d",
-      ],
-      Array [
-        Fraction(3),
-      ],
-    ],
-    Array [
-      Array [
-        "b",
-        "g",
-      ],
-      Array [
-        Fraction(4),
-        Fraction(4),
-      ],
-    ],
-    Array [
-      Array [
-        "h",
-      ],
-      Array [
-        Fraction(5),
-      ],
-    ],
-  ],
-]
-`);
+        Array [
+          Fraction(1),
+          Fraction(2),
+          Fraction(3),
+          Fraction(4),
+          Fraction(5),
+        ],
+        Array [
+          Array [
+            Array [
+              "a",
+              "c",
+            ],
+            Array [
+              Fraction(1),
+              Fraction(1),
+            ],
+          ],
+          Array [
+            Array [
+              "e",
+              "f",
+            ],
+            Array [
+              Fraction(2),
+              Fraction(2),
+            ],
+          ],
+          Array [
+            Array [
+              "d",
+            ],
+            Array [
+              Fraction(3),
+            ],
+          ],
+          Array [
+            Array [
+              "b",
+              "g",
+            ],
+            Array [
+              Fraction(4),
+              Fraction(4),
+            ],
+          ],
+          Array [
+            Array [
+              "h",
+            ],
+            Array [
+              Fraction(5),
+            ],
+          ],
+        ],
+      ]`);
   });
 });

@@ -18,8 +18,11 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
             const columnIndex = table.columnTypes?.indexOf(column) || -1;
             const columnName = table.columnNames?.[columnIndex] || 'index';
             t.tableLength = 'unknown';
-            t.columnNames = [columnName, 'values']; // TODO: infer this
-            t.columnTypes = [getDefined(table.columnTypes?.[0]), table];
+            t.columnNames = [columnName, 'values'];
+            t.columnTypes = [
+              getDefined(table.columnTypes?.[columnIndex]),
+              table,
+            ];
           })
       ),
     fnValuesNoAutomap: ([_table, _byColumn]) => {
