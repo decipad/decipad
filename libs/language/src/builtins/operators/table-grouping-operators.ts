@@ -11,9 +11,8 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
     argCount: 2,
     functorNoAutomap: ([table, column]) =>
       Type.combine(
-        table.isTableOrRow(),
+        table.isTableOrRow().withMinimumColumnCount(1),
         column.isColumn().withColumnSize(table.tableLength),
-        table.withMinimumColumnCount(1),
         (table) =>
           produce(table, (t) => {
             if (column.atParentIndex == null) {
@@ -60,6 +59,30 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
         Column.fromValues(slicedTables),
       ];
       return Column.fromValues(columnsForNewTable);
+    },
+  },
+
+  groupby: {
+    argCount: 3,
+    functorNoAutomap: ([column, outputColumn, aggregationFn]) =>
+      Type.combine(
+        outputColumn.isColumn(),
+        column.isColumn().withColumnSize(outputColumn.columnSize),
+        aggregationFn.isFunction() // TODO: infer function type given arguments
+      ),
+    fnValuesNoAutomap: ([_byColumn, _outputColumn, _aggregationFn]) => {
+      const byColumn = getInstanceof(_byColumn, Column);
+      const outputColumn = getInstanceof(_outputColumn, Column);
+      const aggregationFn = getInstanceof(_aggregationFn, Function);
+
+      const sortMap = byColumn.sortMap();
+      const sortedColumn = byColumn.applyMap(sortMap);
+      const sliceMaps = sortedColumn.contiguousSlices();
+      const uniqueIndexes = sliceMaps.map(([uniqueIndex]) => uniqueIndex);
+      const slices = sliceMaps.map(([start, end]) => outputColumn.slice(start, end);
+      const uniqueSortedColumn = sortedColumn.applyMap(uniqueIndexes);
+      const aggregated = slices.map(aggregationFn);
+      return Column.fromValues([uniqueSortedColumn, Column.fromValues(aggregated)]);
     },
   },
 };

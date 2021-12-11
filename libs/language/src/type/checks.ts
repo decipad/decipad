@@ -238,6 +238,14 @@ export const isDate = checker((me: Type, specificity?: Time.Specificity) => {
   }
 });
 
+export const isFunction = checker((me: Type) => {
+  if (me.functionness) {
+    return me;
+  } else {
+    return me.expected('function');
+  }
+});
+
 export const sameDatenessAs = checker((me: Type, other: Type) => {
   if (me.date === other.date) {
     return me;

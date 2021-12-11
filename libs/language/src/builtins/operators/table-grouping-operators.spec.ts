@@ -75,4 +75,35 @@ describe('table splitting and grouping operators', () => {
       ]
       `);
   });
+
+  it('groupby', () => {
+    const groupByColumnType = t.column(t.number(), 3, undefined, 1);
+    const outputColumnType = t.column(t.number(), 3, undefined, 1);
+    const aggregationFunction = (a) => a;
+
+    expect(
+      operators.splitby.functorNoAutomap?.([
+        groupByColumnType,
+        outputColumnType,
+        aggregationFunction,
+      ])
+    ).toMatchObject({
+      columnNames: ['index', 'output'],
+      errorCause: null,
+      tableLength: 'unknown',
+    });
+
+    const groupByColumn = Column.fromValues(
+      [1, 4, 1, 3, 2, 2, 4, 5].map(fromJS)
+    );
+    const outputColumn = Column.fromValues(
+      ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map(fromJS)
+    );
+    const result = operators.splitby.fnValuesNoAutomap?.([
+      groupByColumn,
+      outputColumn,
+      aggregationFunction,
+    ]);
+    expect(result?.getData()).toMatchInlineSnapshot();
+  });
 });

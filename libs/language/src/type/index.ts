@@ -13,6 +13,7 @@ import {
   isTable,
   isTableOrRow,
   isTimeQuantity,
+  isFunction,
   multiplyUnit,
   noUnitsOrSameUnitsAs,
   reduced,
@@ -251,6 +252,10 @@ export class Type {
 
   isDate(specificity?: Time.Specificity): Type {
     return isDate(this, specificity);
+  }
+
+  isFunction(): Type {
+    return isFunction(this);
   }
 
   multiplyUnit(withUnits: AST.Units | null): Type {
