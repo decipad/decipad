@@ -23,6 +23,10 @@ export type ErrSpec =
       errType: 'expectedUnit';
       expectedUnit: [AST.Units | null, AST.Units | null];
     }
+  | {
+      errType: 'expectedColumnContained';
+      expectedColumn: Type;
+    }
   | { errType: 'unexpectedEmptyColumn' }
   | { errType: 'unexpectedEmptyTable' }
   | {
@@ -79,6 +83,9 @@ function specToString(spec: ErrSpec): string {
       const [fname, expected, got] = spec.expectedArgCount;
 
       return `The function ${fname} requires ${expected} parameters and ${got} parameters were entered`;
+    }
+    case 'expectedColumnContained': {
+      return `expected table to contain column: ${spec.expectedColumn}`;
     }
     case 'unexpectedEmptyColumn': {
       return `Unexpected empty column`;
@@ -153,6 +160,13 @@ export class InferError {
     return new InferError({
       errType: 'expectedArgCount',
       expectedArgCount: [fname, expected, got],
+    });
+  }
+
+  static expectedColumnContained(column: Type) {
+    return new InferError({
+      errType: 'expectedColumnContained',
+      expectedColumn: column,
     });
   }
 

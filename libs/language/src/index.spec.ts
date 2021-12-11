@@ -231,7 +231,7 @@ describe('Multidimensional operations', () => {
         (X.Col + Y.Col) + (X.Col / 10)
       `)
     ).toMatchObject({
-      type: t.column(t.column(t.number(), 2, 'Y'), 3, 'X'),
+      type: t.column(t.column(t.number(), 2, 'Y', 0), 3, 'X', 0),
       value: [
         [
           { d: 10, n: 1011, s: 1 },
@@ -256,7 +256,7 @@ describe('Multidimensional operations', () => {
         (X.Col + Y.Col) + (Y.Col / 1000)
       `)
     ).toMatchObject({
-      type: t.column(t.column(t.number(), 2, 'Y'), 3, 'X'),
+      type: t.column(t.column(t.number(), 2, 'Y', 0), 3, 'X', 0),
       value: [
         [
           { d: 10, n: 1011, s: 1 },
@@ -368,7 +368,7 @@ describe('Tables', () => {
         Table.Col
       `)
     ).toMatchObject({
-      type: t.column(t.number(), 3, 'Table'),
+      type: t.column(t.number(), 3, 'Table', 0),
       value: [
         { d: 1, n: 1, s: 1 },
         { d: 1, n: 2, s: 1 },
@@ -388,7 +388,7 @@ describe('Tables', () => {
         Table.Col2
       `)
     ).toMatchObject({
-      type: t.column(t.number(), 3, 'Table'),
+      type: t.column(t.number(), 3, 'Table', 1),
       value: [
         { d: 1, n: 1, s: 1 },
         { d: 1, n: 1, s: 1 },
@@ -406,7 +406,7 @@ describe('Tables', () => {
         Table.Col
       `)
     ).toMatchObject({
-      type: t.column(t.number(), 3, 'Table'),
+      type: t.column(t.number(), 3, 'Table', 0),
       value: [
         { d: 1, n: 1, s: 1 },
         { d: 1, n: 1, s: 1 },

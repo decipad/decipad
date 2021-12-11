@@ -282,7 +282,7 @@ describe('tables', () => {
     );
 
     expect((await inferProgram([block])).stack.get('Col')).toEqual(
-      t.column(t.number(), 3, 'Table')
+      t.column(t.number(), 3, 'Table', 0)
     );
   });
 

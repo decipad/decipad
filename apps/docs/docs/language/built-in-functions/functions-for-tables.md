@@ -12,22 +12,19 @@ This function splits the table into several different tables, splitted by the un
 
 ```deci live
 flights = {
-  company = ["EJ", "TAP", "BA", "TAP", "BA", "EJ", "TAP"]
-  flight_number = ["EJ123", "TP456", "BA789", "TAP098", "BA765", "EJ432", "TAP210"]
+  company = ["EZJ", "TAP", "BA", "TAP", "BA", "EZJ", "TAP"]
+  flight_number = ["EZJ123", "TP456", "BA789", "TP098", "BA765", "EZJ432", "TP210"]
 }
 
 splitby(flights, flights.company)
 ==> {
-  index = [ 'BA', 'EJ', 'TAP' ],
+  company = [ 'BA' <string> x unknown, 'EZJ' <string> x unknown, 'TAP' <string> x unknown ],
   values = [ {
-  company = [ 'BA', 'BA' ],
   flight_number = [ 'BA789', 'BA765' ]
 }, {
-  company = [ 'EJ', 'EJ' ],
-  flight_number = [ 'EJ123', 'EJ432' ]
+  flight_number = [ 'EZJ123', 'EZJ432' ]
 }, {
-  company = [ 'TAP', 'TAP', 'TAP' ],
-  flight_number = [ 'TP456', 'TAP098', 'TAP210' ]
+  flight_number = [ 'TP456', 'TP098', 'TP210' ]
 } ]
 }
 ```

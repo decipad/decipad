@@ -4,6 +4,7 @@ import { BuiltinSpec } from '../interfaces';
 import { Type } from '../../type';
 import { Column } from '../../interpreter/Value';
 import { getInstanceof } from '../../utils';
+import { RuntimeError } from '../../interpreter';
 
 export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
   splitby: {
@@ -13,16 +14,30 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
         table.isTableOrRow(),
         column.isColumn().withColumnSize(table.tableLength),
         table.withMinimumColumnCount(1),
-        () =>
+        (table) =>
           produce(table, (t) => {
-            const columnIndex = table.columnTypes?.indexOf(column) || -1;
-            const columnName = table.columnNames?.[columnIndex] || 'index';
+            if (column.atParentIndex == null) {
+              throw new RuntimeError('column must belong to a parent table');
+            }
+            const columnIndex = getDefined(column.atParentIndex);
+            const columnName = table.columnNames?.[columnIndex] ?? 'index';
             t.tableLength = 'unknown';
             t.columnNames = [columnName, 'values'];
-            t.columnTypes = [
-              getDefined(table.columnTypes?.[columnIndex]),
-              table,
-            ];
+            const tableWithout = produce(table, (table) => {
+              table.columnTypes =
+                table.columnTypes?.filter(
+                  (_ct, index) => index !== columnIndex
+                ) ?? null;
+              table.columnNames =
+                table.columnNames?.filter(
+                  (_, index) => index !== columnIndex
+                ) ?? null;
+            });
+
+            const newIndexColumn = produce(column, (column) => {
+              column.columnSize = 'unknown';
+            });
+            t.columnTypes = [newIndexColumn, tableWithout];
           })
       ),
     fnValuesNoAutomap: ([_table, _byColumn]) => {
@@ -33,7 +48,8 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
       const sortedColumn = byColumn.applyMap(sortMap);
       const slices = sortedColumn.contiguousSlices();
       const slicedTables = slices.map(([sliceStartIndex, sliceEndIndex]) => {
-        return table
+        const filteredTable = table.filter((col) => col !== byColumn);
+        return filteredTable
           .applyMapToEach(sortMap)
           .sliceEach(sliceStartIndex, sliceEndIndex);
       });

@@ -4,7 +4,7 @@ import { tableGroupingOperators as operators } from './table-grouping-operators'
 
 describe('table splitting and grouping operators', () => {
   it('splitby column', () => {
-    const groupByColumnType = t.column(t.number(), 3);
+    const groupByColumnType = t.column(t.number(), 3, undefined, 1);
     const tableType = t.table({
       length: 3,
       columnNames: ['initial_index', 'other_column'],
@@ -48,27 +48,16 @@ describe('table splitting and grouping operators', () => {
               "a",
               "c",
             ],
-            Array [
-              Fraction(1),
-              Fraction(1),
-            ],
           ],
           Array [
             Array [
               "e",
               "f",
             ],
-            Array [
-              Fraction(2),
-              Fraction(2),
-            ],
           ],
           Array [
             Array [
               "d",
-            ],
-            Array [
-              Fraction(3),
             ],
           ],
           Array [
@@ -76,20 +65,14 @@ describe('table splitting and grouping operators', () => {
               "b",
               "g",
             ],
-            Array [
-              Fraction(4),
-              Fraction(4),
-            ],
           ],
           Array [
             Array [
               "h",
             ],
-            Array [
-              Fraction(5),
-            ],
           ],
         ],
-      ]`);
+      ]
+      `);
   });
 });

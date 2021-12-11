@@ -307,6 +307,19 @@ export class Column implements Value {
     return this.values.map((v) => v.getData());
   }
 
+  filter(fn: (value: Value, index?: number) => boolean): Column {
+    const names = this.valueNames;
+    const newNames: string[] = [];
+    const newValues = this.values.filter((value, index) => {
+      const accept = fn(value, index);
+      if (accept && names) {
+        newNames.push(names[index]);
+      }
+      return accept;
+    });
+    return Column.fromNamedValues(newValues, names ? newNames : null);
+  }
+
   sortMap(): number[] {
     const unsortedIndexes = new Array(this._values.length);
     for (let i = 0; i < this._values.length; i += 1) {
