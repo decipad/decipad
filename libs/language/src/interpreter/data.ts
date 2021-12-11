@@ -5,6 +5,10 @@ import { Column, Value } from './Value';
 
 type Scalar = number | string | boolean;
 
+const notImplemented = () => {
+  throw new Error('not implemented');
+};
+
 export async function evaluateData(
   realm: Realm,
   data: DataTable
@@ -25,9 +29,11 @@ export async function evaluateData(
       for (let rowIndex = 0; rowIndex < column.length; rowIndex += 1) {
         values.push(column.get(rowIndex));
       }
-      colValues.push({
+      const value: Value = {
         getData: () => values,
-      });
+        compare: notImplemented,
+      };
+      colValues.push(value);
     }
 
     return Column.fromNamedValues(colValues, colNames);

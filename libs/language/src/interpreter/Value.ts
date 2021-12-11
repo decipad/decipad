@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 import Fraction from 'fraction.js';
 import { AST, Time, Interpreter } from '..';
 import { pairwise, getDefined, getInstanceof } from '../utils';
@@ -229,22 +230,26 @@ export class Range implements Value {
   }
 }
 
+const compareValues = (a: Value, b: Value): number => {
+  return a.compare(b);
+};
+
+export type SliceRange = [start: number, end: number];
+export type SlicesMap = SliceRange[];
+
 export class Column implements Value {
-  values: Value[];
+  _values: Value[];
   valueNames: string[] | null = null;
 
   constructor(values: Column['values']) {
-    this.values = values;
-  }
-  compare(v: Value): number {
-    throw new Error('Method not implemented.');
+    this._values = values;
   }
 
   static fromValues(values: Value[]): Column {
     return new Column(values);
   }
 
-  static fromNamedValues(values: Value[], names: string[]): Column {
+  static fromNamedValues(values: Value[], names: string[] | null): Column {
     const column = Column.fromValues(values);
     column.valueNames = names;
     return column;
@@ -282,6 +287,14 @@ export class Column implements Value {
     return Column.fromValues(array);
   }
 
+  get values() {
+    return this._values;
+  }
+
+  compare(): number {
+    throw new RuntimeError('column compare not implemented');
+  }
+
   get rowCount() {
     return this.values.length;
   }
@@ -292,6 +305,100 @@ export class Column implements Value {
 
   getData(): OneResult[] {
     return this.values.map((v) => v.getData());
+  }
+
+  sort(): Column {
+    const unsortedIndexes = new Array(this._values.length);
+    for (let i = 0; i < this._values.length; i += 1) {
+      unsortedIndexes[i] = i;
+    }
+    const sortedIndexes = unsortedIndexes.sort((aIndex, bIndex) => {
+      return compareValues(this._values[aIndex], this._values[bIndex]);
+    });
+    return MappedColumn.fromColumnAndMap(this, sortedIndexes);
+  }
+
+  unique(): Column {
+    const sorted = this.sort();
+    const slices = sorted.contiguousSlices().map(([index]) => index);
+    return sorted.applyMap(slices);
+  }
+
+  slice(begin: number, end: number): ColumnSlice {
+    return ColumnSlice.fromColumnAndRange(this, begin, end);
+  }
+
+  sliceEach(begin: number, end: number): Column {
+    return Column.fromNamedValues(
+      this.values.map((value) =>
+        value instanceof Column ? value.slice(begin, end) : value
+      ),
+      this.valueNames
+    );
+  }
+
+  applyMap(map: number[]): Column {
+    return MappedColumn.fromColumnAndMap(this, map);
+  }
+
+  contiguousSlices(): SlicesMap {
+    const slices: SlicesMap = [];
+    let lastValue: undefined | Value;
+    let nextSliceBeginsAt = 0;
+    this.values.forEach((currentValue, index) => {
+      if (lastValue && lastValue.compare(currentValue) !== 0) {
+        // at the beginning of a new slice
+        slices.push([nextSliceBeginsAt, index - 1]);
+        nextSliceBeginsAt = index;
+      }
+      lastValue = currentValue;
+    });
+
+    if (nextSliceBeginsAt <= this.values.length - 1) {
+      slices.push([nextSliceBeginsAt, this.values.length - 1]);
+    }
+
+    return slices;
+  }
+}
+
+export class ColumnSlice extends Column {
+  begin: number;
+  end: number;
+
+  constructor(values: Column['values'], begin: number, end: number) {
+    super(values);
+    this.begin = begin;
+    this.end = end;
+  }
+
+  static fromColumnAndRange(column: Column, begin: number, end: number) {
+    const newColumn = new ColumnSlice(column.values, begin, end);
+    newColumn.valueNames = column.valueNames;
+    return newColumn;
+  }
+
+  get values(): Value[] {
+    return this._values.slice(this.begin, this.end + 1);
+  }
+}
+
+export class MappedColumn extends Column {
+  private map: number[];
+
+  constructor(values: Column['values'], map: number[]) {
+    super(values);
+    this.map = map;
+  }
+
+  get values(): Value[] {
+    return this.map.map((index) => this._values[index]);
+  }
+
+  static fromColumnAndMap(column: Column, map: number[]): MappedColumn {
+    const newColumn = new MappedColumn(column.values, map);
+    newColumn.valueNames = column.valueNames;
+    return newColumn;
   }
 }
 

@@ -147,6 +147,23 @@ export const withColumnSize = checker(
   }
 );
 
+export const withMinimumColumnCount = checker(
+  (me: Type, minimumColumnSize: number | 'unknown' | null) => {
+    const columnCount = (me.columnTypes ?? []).length;
+    if (
+      minimumColumnSize === 'unknown' ||
+      minimumColumnSize === null ||
+      (minimumColumnSize !== null && columnCount >= minimumColumnSize)
+    ) {
+      return me;
+    } else {
+      return me.withErrorCause(
+        `Incompatible minimum column count: ${me.columnSize} and ${minimumColumnSize}`
+      );
+    }
+  }
+);
+
 export const sameColumnessAs = checker((me: Type, other: Type) => {
   return me.withColumnSize(other.columnSize).mapType((t) => {
     if (t.columnSize) {
