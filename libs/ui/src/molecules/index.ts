@@ -8,7 +8,6 @@ export { NavigationList } from './NavigationList/NavigationList';
 export { NotebookListHeader } from './NotebookListHeader/NotebookListHeader';
 export { NotebookListItemActions } from './NotebookListItemActions/NotebookListItemActions';
 export { NotebookListItemPlaceholder } from './NotebookListItemPlaceholder/NotebookListItemPlaceholder';
-export { NotebookAvatar } from './NotebookAvatar/NotebookAvatar';
 export { NotebookPath } from './NotebookPath/NotebookPath';
 export { OrderedList } from './OrderedList/OrderedList';
 export { SlashCommandsMenuGroup } from './SlashCommandsMenuGroup/SlashCommandsMenuGroup';
