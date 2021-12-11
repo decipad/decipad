@@ -6,7 +6,7 @@ import { Column } from '../../interpreter/Value';
 import { getInstanceof } from '../../utils';
 
 export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
-  groupby: {
+  splitby: {
     argCount: 2,
     functorNoAutomap: ([table, column]) =>
       Type.combine(
@@ -26,10 +26,13 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
       const table = getInstanceof(_table, Column);
       const byColumn = getInstanceof(_byColumn, Column);
 
-      const sortedColumn = byColumn.sort();
+      const sortMap = byColumn.sortMap();
+      const sortedColumn = byColumn.applyMap(sortMap);
       const slices = sortedColumn.contiguousSlices();
       const slicedTables = slices.map(([sliceStartIndex, sliceEndIndex]) => {
-        return table.sliceEach(sliceStartIndex, sliceEndIndex);
+        return table
+          .applyMapToEach(sortMap)
+          .sliceEach(sliceStartIndex, sliceEndIndex);
       });
       const uniqueIndexes = slices.map(([uniqueIndex]) => uniqueIndex);
       const uniqueSortedColumn = sortedColumn.applyMap(uniqueIndexes);

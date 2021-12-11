@@ -307,15 +307,18 @@ export class Column implements Value {
     return this.values.map((v) => v.getData());
   }
 
-  sort(): Column {
+  sortMap(): number[] {
     const unsortedIndexes = new Array(this._values.length);
     for (let i = 0; i < this._values.length; i += 1) {
       unsortedIndexes[i] = i;
     }
-    const sortedIndexes = unsortedIndexes.sort((aIndex, bIndex) => {
+    return unsortedIndexes.sort((aIndex, bIndex) => {
       return compareValues(this._values[aIndex], this._values[bIndex]);
     });
-    return MappedColumn.fromColumnAndMap(this, sortedIndexes);
+  }
+
+  sort(): Column {
+    return MappedColumn.fromColumnAndMap(this, this.sortMap());
   }
 
   unique(): Column {
@@ -339,6 +342,15 @@ export class Column implements Value {
 
   applyMap(map: number[]): Column {
     return MappedColumn.fromColumnAndMap(this, map);
+  }
+
+  applyMapToEach(map: number[]): Column {
+    return Column.fromNamedValues(
+      this.values.map((value) =>
+        value instanceof Column ? value.applyMap(map) : value
+      ),
+      this.valueNames
+    );
   }
 
   contiguousSlices(): SlicesMap {

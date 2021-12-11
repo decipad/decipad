@@ -12,7 +12,7 @@ describe('table grouping operators', () => {
     });
 
     expect(
-      operators.groupby.functorNoAutomap?.([tableType, groupByColumnType])
+      operators.splitby.functorNoAutomap?.([tableType, groupByColumnType])
     ).toMatchObject({
       columnNames: ['other_column', 'values'],
       errorCause: null,
@@ -29,68 +29,68 @@ describe('table grouping operators', () => {
       [initialIndexColumn, groupByColumn],
       ['initial_index', 'other_column']
     );
-    const result = operators.groupby.fnValuesNoAutomap?.([
+    const result = operators.splitby.fnValuesNoAutomap?.([
       table,
       groupByColumn,
     ]);
     expect(result?.getData()).toMatchInlineSnapshot(`
+Array [
+  Array [
+    Fraction(1),
+    Fraction(2),
+    Fraction(3),
+    Fraction(4),
+    Fraction(5),
+  ],
+  Array [
+    Array [
       Array [
-        Array [
-          Fraction(1),
-          Fraction(2),
-          Fraction(3),
-          Fraction(4),
-          Fraction(5),
-        ],
-        Array [
-          Array [
-            Array [
-              "a",
-              "b",
-            ],
-            Array [
-              Fraction(1),
-              Fraction(4),
-            ],
-          ],
-          Array [
-            Array [
-              "c",
-              "d",
-            ],
-            Array [
-              Fraction(1),
-              Fraction(3),
-            ],
-          ],
-          Array [
-            Array [
-              "e",
-            ],
-            Array [
-              Fraction(2),
-            ],
-          ],
-          Array [
-            Array [
-              "f",
-              "g",
-            ],
-            Array [
-              Fraction(2),
-              Fraction(4),
-            ],
-          ],
-          Array [
-            Array [
-              "h",
-            ],
-            Array [
-              Fraction(5),
-            ],
-          ],
-        ],
-      ]
-      `);
+        "a",
+        "c",
+      ],
+      Array [
+        Fraction(1),
+        Fraction(1),
+      ],
+    ],
+    Array [
+      Array [
+        "e",
+        "f",
+      ],
+      Array [
+        Fraction(2),
+        Fraction(2),
+      ],
+    ],
+    Array [
+      Array [
+        "d",
+      ],
+      Array [
+        Fraction(3),
+      ],
+    ],
+    Array [
+      Array [
+        "b",
+        "g",
+      ],
+      Array [
+        Fraction(4),
+        Fraction(4),
+      ],
+    ],
+    Array [
+      Array [
+        "h",
+      ],
+      Array [
+        Fraction(5),
+      ],
+    ],
+  ],
+]
+`);
   });
 });
