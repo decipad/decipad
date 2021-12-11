@@ -150,10 +150,6 @@ export function funcDef(
   );
 }
 
-export function given(varName: string, body: AST.Expression) {
-  return n('given', n('ref', varName), body);
-}
-
 export function prop(thing: string | AST.Expression, propName: string) {
   const asExp = typeof thing === 'string' ? n('ref', thing) : thing;
   return n('property-access', asExp, propName);
@@ -192,7 +188,6 @@ const expressionTypesSet = new Set([
   'range',
   'sequence',
   'date',
-  'given',
   'directive',
 ]);
 
@@ -308,8 +303,15 @@ export function identity<T>(o: T): T {
   return o;
 }
 
-export function F(n: number, d = 1) {
-  return new Fraction(n, d);
+export function invert(
+  f: (n: Fraction) => Fraction
+): (n: Fraction) => Fraction {
+  const reversingFactor = f(new Fraction(1)).inverse();
+  return (n) => n.mul(reversingFactor);
+}
+
+export function F(n: number | string, d = 1) {
+  return typeof n === 'number' ? new Fraction(n, d) : new Fraction(n);
 }
 
 export function u(
@@ -331,9 +333,9 @@ export function U(
   units: string | AST.Unit | AST.Unit[],
   opts?: Partial<AST.Unit>
 ): AST.Units {
-  const unitsA = Array.isArray(units) ? units : [units];
+  const unitsArr = Array.isArray(units) ? units : [units];
   return {
     type: 'units',
-    args: unitsA.map((unit) => u(unit, opts)),
+    args: unitsArr.map((unit) => u(unit, opts)),
   };
 }

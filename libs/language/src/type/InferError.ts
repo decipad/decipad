@@ -23,9 +23,8 @@ export type ErrSpec =
       errType: 'expectedUnit';
       expectedUnit: [AST.Units | null, AST.Units | null];
     }
-  | {
-      errType: 'unexpectedEmptyColumn';
-    }
+  | { errType: 'unexpectedEmptyColumn' }
+  | { errType: 'unexpectedEmptyTable' }
   | {
       errType: 'mismatchedSpecificity';
       expectedSpecificity: Time.Specificity;
@@ -83,6 +82,9 @@ function specToString(spec: ErrSpec): string {
     }
     case 'unexpectedEmptyColumn': {
       return `Unexpected empty column`;
+    }
+    case 'unexpectedEmptyTable': {
+      return `Unexpected empty table`;
     }
     case 'mismatchedSpecificity': {
       const { expectedSpecificity, gotSpecificity } = spec;
@@ -208,6 +210,12 @@ export class InferError {
     });
   }
 
+  static unexpectedEmptyTable() {
+    return new InferError({
+      errType: 'unexpectedEmptyTable',
+    });
+  }
+
   static mismatchedSpecificity(
     expectedSpecificity: Time.Specificity,
     gotSpecificity: Time.Specificity
@@ -265,6 +273,10 @@ export class InferError {
   }
 
   get url() {
+<<<<<<< HEAD
     return specToDocsURL(this.spec);
+=======
+    return `/docs/docs/language/${this.spec.errType}`;
+>>>>>>> origin
   }
 }
