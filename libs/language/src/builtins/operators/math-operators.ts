@@ -15,6 +15,7 @@ import { overloadBuiltin } from '../overloadBuiltin';
 import { dateOverloads } from '../dateOverloads';
 import { BuiltinSpec } from '../interfaces';
 import { RuntimeError } from '../../interpreter';
+import { compare } from '../../interpreter/compare-values';
 
 const ZERO = new Fraction(0);
 
@@ -73,7 +74,7 @@ const max = ([value]: Value[]): Value => {
   for (let i = 0; i < value.rowCount; i += 1) {
     const cellValue = value.atIndex(i);
     if (max) {
-      if (cellValue.compare(max) > 0) {
+      if (compare(cellValue, max) > 0) {
         max = cellValue;
       }
     } else {
@@ -94,7 +95,7 @@ const min = ([value]: Value[]): Value => {
   for (let i = 0; i < value.rowCount; i += 1) {
     const cellValue = value.atIndex(i);
     if (min) {
-      if (cellValue.compare(min) < 0) {
+      if (compare(cellValue, min) < 0) {
         min = cellValue;
       }
     } else {
