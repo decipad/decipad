@@ -198,6 +198,7 @@ export class Range implements Value {
 export class Column implements Value {
   values: Value[];
   valueNames: string[] | null = null;
+  private cachedRowCount: number | undefined;
 
   constructor(values: Column['values']) {
     this.values = values;
@@ -246,7 +247,11 @@ export class Column implements Value {
   }
 
   get rowCount() {
-    return this.values.length;
+    // we cache the rowcount because getting this.values may envolve computation
+    if (this.cachedRowCount === null) {
+      this.cachedRowCount = this.values.length;
+    }
+    return this.cachedRowCount;
   }
 
   atIndex(i: number) {

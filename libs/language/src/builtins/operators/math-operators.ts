@@ -3,7 +3,13 @@ import produce from 'immer';
 import { getDefined } from '@decipad/utils';
 import { getInstanceof } from '../../utils';
 import { Type, build as t } from '../../type';
-import { AnyValue, fromJS, Scalar, Value } from '../../interpreter/Value';
+import {
+  Column,
+  AnyValue,
+  fromJS,
+  Scalar,
+  Value,
+} from '../../interpreter/Value';
 import { AST } from '../../parser';
 import { overloadBuiltin } from '../overloadBuiltin';
 import { dateOverloads } from '../dateOverloads';
@@ -61,6 +67,18 @@ const sortFractions = (list: Fraction[]): Fraction[] =>
   list.sort(compareFractions);
 
 const max = ([value]: Value[]): AnyValue => {
+  let max: Value | undefined;
+  if (!(value instanceof Column)) {
+    return fromJS(value.getData());
+  }
+  for (let i = 0; i < value.rowCount; i += 1) {
+    const cellValue = value.atIndex(i);
+    if (max != null && cellValue.compare(max) > 0) {
+      max = value;
+    } else {
+      max = value;
+    }
+  }
   const fractions = coherceToArray(value.getData()).map(coherceToFraction);
   const sortedFractions = sortFractions(fractions);
   return fromJS(sortedFractions[sortedFractions.length - 1]);
@@ -120,12 +138,12 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   },
   max: {
     argCount: 1,
-    functorNoAutomap: numberReducerFunctor,
+    functorNoAutomap: ([t]) => t,
     fnValuesNoAutomap: max,
   },
   min: {
     argCount: 1,
-    functorNoAutomap: numberReducerFunctor,
+    functorNoAutomap: ([t]) => t,
     fnValuesNoAutomap: min,
   },
   average: {
