@@ -54,6 +54,9 @@ const roundFunctor: BuiltinSpec['functor'] = ([
   decimalPrecision = t.number(),
 ]) => Type.combine(decimalPrecision.isScalar('number'), n.isScalar('number'));
 
+const firstArgumentReducedOrSelfFunctor = ([t]: Type[]): Type =>
+  t.reducedOrSelf();
+
 const coherceToFraction = (value: unknown): Fraction => {
   return getInstanceof(value, Fraction);
 };
@@ -61,9 +64,6 @@ const coherceToFraction = (value: unknown): Fraction => {
 const coherceToArray = <T>(value: T | T[]): T[] => {
   return Array.isArray(value) ? value : [value];
 };
-
-const firstArgumentReducedOrSelfFunctor = ([t]: Type[]): Type =>
-  t.reducedOrSelf();
 
 const max = ([value]: Value[]): Value => {
   let max: Value | undefined;
@@ -84,10 +84,6 @@ const max = ([value]: Value[]): Value => {
     throw new RuntimeError('max: no elements');
   }
   return max;
-};
-
-const valueToResult = (fn: ([value]: Value[]) => Value) => {
-  return (values: Value[]): AnyValue => fromJS(fn(values).getData());
 };
 
 const min = ([value]: Value[]): Value => {
@@ -111,10 +107,14 @@ const min = ([value]: Value[]): Value => {
   return min;
 };
 
+const valueToResult = (fn: ([value]: Value[]) => Value) => {
+  return (values: Value[]): AnyValue => fromJS(fn(values).getData());
+};
+
 const average = ([value]: Value[]): AnyValue => {
   const fractions = coherceToArray(value.getData()).map(coherceToFraction);
   if (fractions.length === 0) {
-    throw new RuntimeError();
+    throw new RuntimeError('average needs at least one element');
   }
   return fromJS(
     fractions
