@@ -237,11 +237,11 @@ export class Range implements Value {
 }
 
 export class Column implements Value {
-  _values: Value[];
+  readonly values: Value[];
   valueNames: string[] | null = null;
 
   constructor(values: Column['values']) {
-    this._values = values;
+    this.values = values;
   }
 
   static fromValues(values: Value[]): Column {
@@ -284,10 +284,6 @@ export class Column implements Value {
     }
 
     return Column.fromValues(array);
-  }
-
-  get values() {
-    return this._values;
   }
 
   compare(): number {
