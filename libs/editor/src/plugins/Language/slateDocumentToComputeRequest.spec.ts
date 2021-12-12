@@ -47,7 +47,7 @@ it('can find tables in the document', () => {
         (def TheTitle)
         (table
           Col1 (column \\"Hello\\" \\"World\\")
-          Col2 (column {\\"s\\":\\"1\\",\\"n\\":\\"123\\",\\"d\\":\\"1\\"} {\\"s\\":\\"1\\",\\"n\\":\\"456\\",\\"d\\":\\"1\\"})
+          Col2 (column 123 456)
           Col3 (column (date year 2020) (date year 2030)))))"
   `);
 });
