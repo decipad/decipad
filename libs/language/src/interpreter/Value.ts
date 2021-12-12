@@ -213,7 +213,7 @@ export class Range implements Value {
   }
 
   compare(): number {
-    throw new RuntimeError('not implemented compare for time quantity');
+    throw new RuntimeError('not implemented compare for range');
   }
 
   static fromBounds(start: Value, end: Value): Range {
