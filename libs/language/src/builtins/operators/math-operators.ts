@@ -61,33 +61,54 @@ const coherceToFraction = (value: unknown): Fraction => {
 const coherceToArray = <T>(value: T | T[]): T[] => {
   return Array.isArray(value) ? value : [value];
 };
-const compareFractions = (a: Fraction, b: Fraction): number => a.compare(b);
 
-const sortFractions = (list: Fraction[]): Fraction[] =>
-  list.sort(compareFractions);
+const firstArgumentReducedOrSelfFunctor = ([t]: Type[]): Type =>
+  t.reducedOrSelf();
 
-const max = ([value]: Value[]): AnyValue => {
+const max = ([value]: Value[]): Value => {
   let max: Value | undefined;
   if (!(value instanceof Column)) {
-    return fromJS(value.getData());
+    return value;
   }
   for (let i = 0; i < value.rowCount; i += 1) {
     const cellValue = value.atIndex(i);
-    if (max != null && cellValue.compare(max) > 0) {
-      max = value;
+    if (max) {
+      if (cellValue.compare(max) > 0) {
+        max = cellValue;
+      }
     } else {
-      max = value;
+      max = cellValue;
     }
   }
-  const fractions = coherceToArray(value.getData()).map(coherceToFraction);
-  const sortedFractions = sortFractions(fractions);
-  return fromJS(sortedFractions[sortedFractions.length - 1]);
+  if (max == null) {
+    throw new RuntimeError('max: no elements');
+  }
+  return max;
 };
 
-const min = ([value]: Value[]): AnyValue => {
-  const fractions = coherceToArray(value.getData()).map(coherceToFraction);
-  const sortedFractions = sortFractions(fractions);
-  return fromJS(sortedFractions[0]);
+const valueToResult = (fn: ([value]: Value[]) => Value) => {
+  return (values: Value[]): AnyValue => fromJS(fn(values).getData());
+};
+
+const min = ([value]: Value[]): Value => {
+  let min: Value | undefined;
+  if (!(value instanceof Column)) {
+    return value;
+  }
+  for (let i = 0; i < value.rowCount; i += 1) {
+    const cellValue = value.atIndex(i);
+    if (min) {
+      if (cellValue.compare(min) < 0) {
+        min = cellValue;
+      }
+    } else {
+      min = cellValue;
+    }
+  }
+  if (min == null) {
+    throw new RuntimeError('min: no elements');
+  }
+  return min;
 };
 
 const average = ([value]: Value[]): AnyValue => {
@@ -138,13 +159,13 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   },
   max: {
     argCount: 1,
-    functorNoAutomap: ([t]) => t,
-    fnValuesNoAutomap: max,
+    functorNoAutomap: firstArgumentReducedOrSelfFunctor,
+    fnValuesNoAutomap: valueToResult(max),
   },
   min: {
     argCount: 1,
-    functorNoAutomap: ([t]) => t,
-    fnValuesNoAutomap: min,
+    functorNoAutomap: firstArgumentReducedOrSelfFunctor,
+    fnValuesNoAutomap: valueToResult(min),
   },
   average: {
     argCount: 1,

@@ -81,8 +81,7 @@ describe('getValue', () => {
     expect(await testGetValue(getValue, quantity, n('units', u('watts'))))
       .toMatchInlineSnapshot(`
       Column {
-        "valueNames": null,
-        "values": Array [
+        "_values": Array [
           FractionValue {
             "value": Fraction(1),
           },
@@ -93,6 +92,7 @@ describe('getValue', () => {
             "value": Fraction(3),
           },
         ],
+        "valueNames": null,
       }
     `);
   });
@@ -104,8 +104,7 @@ describe('getValue', () => {
     expect(await testGetValue(getValue, quantity, n('units', u('miles'))))
       .toMatchInlineSnapshot(`
       Column {
-        "valueNames": null,
-        "values": Array [
+        "_values": Array [
           FractionValue {
             "value": Fraction(0.6(213711922373339696174341843633182215859381)),
           },
@@ -116,6 +115,7 @@ describe('getValue', () => {
             "value": Fraction(1.8(641135767120019088523025530899546647578143)),
           },
         ],
+        "valueNames": null,
       }
     `);
   });

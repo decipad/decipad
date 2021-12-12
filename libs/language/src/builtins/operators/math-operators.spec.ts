@@ -26,9 +26,19 @@ describe('math operators', () => {
     expect(operators.max.fnValuesNoAutomap?.([fromJS(2)])).toEqual(fromJS(2));
   });
 
-  it('max of a list of numbers works', () => {
+  it('max of a list of numbers', () => {
     expect(operators.max.fnValuesNoAutomap?.([fromJS([2, 4, 3])])).toEqual(
       fromJS(4)
+    );
+  });
+
+  it('min of a number is itself', () => {
+    expect(operators.min.fnValuesNoAutomap?.([fromJS(2)])).toEqual(fromJS(2));
+  });
+
+  it('min of a list of numbers', () => {
+    expect(operators.min.fnValuesNoAutomap?.([fromJS([2, 4, 3])])).toEqual(
+      fromJS(2)
     );
   });
 

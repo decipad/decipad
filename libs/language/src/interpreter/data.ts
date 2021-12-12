@@ -2,6 +2,7 @@ import { getDefined } from '@decipad/utils';
 import { Realm } from './Realm';
 import { DataTable } from '../data/DataTable';
 import { Column, Value } from './Value';
+import { RuntimeError } from '.';
 
 type Scalar = number | string | boolean;
 
@@ -27,6 +28,9 @@ export async function evaluateData(
       }
       colValues.push({
         getData: () => values,
+        compare() {
+          throw new RuntimeError('not implemented');
+        },
       });
     }
 
