@@ -123,7 +123,7 @@ describe('expand', () => {
     expect(convert(F(2))).toMatchObject(F(8368));
   });
 
-  it('expands standard known unit positive exponent and multiplier to the correct units', () => {
+  it('expands standard known unit positive exponent and multiplier to the correct unit', () => {
     const [resultUnits, convert] = expandUnits(U('calories', { exp: 2n }));
 
     expect(resultUnits).toMatchObject(
