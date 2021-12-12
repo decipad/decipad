@@ -1,3 +1,4 @@
+import Fraction from '@decipad/fraction';
 import { AST } from '..';
 import { stringifyUnits } from '../type/units';
 import { getIdentifierString, isNode, isStatement } from '../utils';
@@ -12,7 +13,7 @@ const prettyPrint = (node: AST.Node, indent: number): string => {
     case 'literal': {
       const [, value, units] = node.args;
       return [
-        JSON.stringify(value),
+        value instanceof Fraction ? value.toString() : JSON.stringify(value),
         units && prettyPrint(units, indent + 1),
       ].join('');
     }

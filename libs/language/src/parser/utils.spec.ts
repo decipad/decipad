@@ -15,8 +15,8 @@ it('can pretty print the AST', () => {
     "(block
       (assign
         (def A)
-        (+ {\\"s\\":\\"1\\",\\"n\\":\\"1\\",\\"d\\":\\"1\\"} {\\"s\\":\\"1\\",\\"n\\":\\"2\\",\\"d\\":\\"1\\"}))
-      (column {\\"s\\":\\"1\\",\\"n\\":\\"1\\",\\"d\\":\\"1\\"} {\\"s\\":\\"1\\",\\"n\\":\\"2\\",\\"d\\":\\"1\\"})
+        (+ 1 2))
+      (column 1 2)
       (prop (ref Foo).Bar))"
   `);
 });
@@ -30,9 +30,7 @@ const meters = {
 it('can pretty print units', () => {
   expect(
     prettyPrintAST(as(l(10, meters), getDefined(units(meters))))
-  ).toMatchInlineSnapshot(
-    `"(directive as {\\"s\\":\\"1\\",\\"n\\":\\"10\\",\\"d\\":\\"1\\"}meters meters)"`
-  );
+  ).toMatchInlineSnapshot(`"(directive as 10meters meters)"`);
 });
 
 it('can pretty print tables', () => {
@@ -45,18 +43,18 @@ it('can pretty print tables', () => {
     )
   ).toMatchInlineSnapshot(`
     "(table
-      Col1 (column {\\"s\\":\\"1\\",\\"n\\":\\"1\\",\\"d\\":\\"1\\"} {\\"s\\":\\"1\\",\\"n\\":\\"2\\",\\"d\\":\\"1\\"} {\\"s\\":\\"1\\",\\"n\\":\\"3\\",\\"d\\":\\"1\\"})
-      Col2 {\\"s\\":\\"1\\",\\"n\\":\\"1\\",\\"d\\":\\"1\\"})"
+      Col1 (column 1 2 3)
+      Col2 1)"
   `);
 });
 
 it('can print multiple parsed solutions', () => {
   expect(prettyPrintSolutions([l(1), l(2)])).toMatchInlineSnapshot(`
     "Result:
-    {\\"s\\":\\"1\\",\\"n\\":\\"1\\",\\"d\\":\\"1\\"}
+    1
     -------
     Result:
-    {\\"s\\":\\"1\\",\\"n\\":\\"2\\",\\"d\\":\\"1\\"}
+    2
     -------
     "
   `);
