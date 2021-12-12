@@ -39,7 +39,7 @@ describe('expand', () => {
   it('expands 1 lm === 1 cd⋅sr', () => {
     const [resultUnits, convert] = expandUnits(U('lumens'));
     expect(resultUnits).toMatchObject(
-      U([u('candelas', { exp: 1 }), u('steradians', { exp: 1 })])
+      U([u('candelas', { exp: 1n }), u('steradians', { exp: 1n })])
     );
     expect(convert(F(1))).toMatchObject(F(1));
   });
