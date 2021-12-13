@@ -48,7 +48,7 @@ export class Scalar {
 }
 
 export class FractionValue implements Value {
-  value: Fraction;
+  readonly value: Fraction;
 
   constructor(varValue: number | bigint | Fraction) {
     const t = typeof varValue;
@@ -105,7 +105,7 @@ export class Date implements Value {
   specificity: Time.Specificity = 'time';
   moment: bigint;
 
-  constructor(date: bigint, specificity: Time.Specificity) {
+  constructor(date: bigint | number, specificity: Time.Specificity) {
     this.moment = cleanDate(date, specificity);
     this.specificity = specificity;
   }
@@ -209,7 +209,7 @@ export class Range implements Value {
 }
 
 export class Column implements Value {
-  values: Value[];
+  readonly values: Value[];
   valueNames: string[] | null = null;
 
   constructor(values: Column['values']) {
@@ -220,7 +220,7 @@ export class Column implements Value {
     return new Column(values);
   }
 
-  static fromNamedValues(values: Value[], names: string[]): Column {
+  static fromNamedValues(values: Value[], names: string[] | null): Column {
     const column = Column.fromValues(values);
     column.valueNames = names;
     return column;
@@ -266,7 +266,7 @@ export class Column implements Value {
     return getDefined(this.values[i], `index ${i} out of bounds`);
   }
 
-  getData() {
+  getData(): Interpreter.OneResult[] {
     return this.values.map((v) => v.getData());
   }
 }
