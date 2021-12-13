@@ -21,6 +21,8 @@ const genRole = (permission: PermissionType | null) => {
       return 'Can Edit';
     case 'READ':
       return 'View Only';
+    case null:
+      throw new Error('Missing permission type');
   }
 };
 
