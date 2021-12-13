@@ -37,16 +37,14 @@ const arrowStyles = css({
 interface TooltipProps {
   readonly children?: React.ReactNode;
   readonly trigger?: React.ReactNode;
-  readonly closeDelay?: number;
 }
 
 export const Tooltip = ({
   children,
   trigger,
-  closeDelay = 300,
 }: TooltipProps): ReturnType<FC> => {
   return (
-    <Root openDelay={100} closeDelay={closeDelay}>
+    <Root openDelay={100} closeDelay={100}>
       <Trigger asChild>{trigger}</Trigger>
       <Content css={contentWrapperStyles}>
         <Arrow css={arrowStyles} width={18} height={9} offset={6} />
