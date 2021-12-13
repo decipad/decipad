@@ -38,7 +38,7 @@ export type NotebookTopbarProps = Pick<
   ComponentProps<typeof NotebookPath>,
   'workspaceName' | 'notebookName'
 > &
-  Pick<ComponentProps<typeof NotebookAvatars>, 'avatars'> & {
+  Pick<ComponentProps<typeof NotebookAvatars>, 'usersWithAccess'> & {
     workspaceHref: string;
     permission?: string | null;
     link: string;
@@ -49,7 +49,7 @@ export const NotebookTopbar = ({
   workspaceName,
   notebookName,
   onToggleShare = noop,
-  avatars,
+  usersWithAccess,
   permission,
   link,
   workspaceHref,
@@ -77,7 +77,7 @@ export const NotebookTopbar = ({
         <Anchor href={docs({}).$} css={helpButtonStyles}>
           Need help?
         </Anchor>
-        <NotebookAvatars avatars={avatars} />
+        <NotebookAvatars usersWithAccess={usersWithAccess} />
         {isAdmin && (
           <NotebookSharingPopUp onToggleShare={onToggleShare} link={link} />
         )}

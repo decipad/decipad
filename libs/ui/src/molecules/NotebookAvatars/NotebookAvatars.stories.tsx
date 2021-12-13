@@ -4,7 +4,7 @@ import { sidePadding } from '../../storybook-utils';
 import { NotebookAvatars } from './NotebookAvatars';
 
 const args: ComponentProps<typeof NotebookAvatars> = {
-  avatars: [
+  usersWithAccess: [
     {
       user: {
         id: '0',

@@ -47,15 +47,15 @@ const tooltipRoleStyles = css({
 });
 
 export interface NotebookAvatarsProps {
-  avatars: NotebookAvatar[];
+  usersWithAccess: NotebookAvatar[];
 }
 
 export const NotebookAvatars = ({
-  avatars,
+  usersWithAccess,
 }: NotebookAvatarsProps): ReturnType<FC> => {
   return (
     <div css={avatarsWrapperStyles}>
-      {avatars.map((avatar) => (
+      {usersWithAccess.map((avatar) => (
         <Tooltip
           key={avatar.user.id}
           trigger={

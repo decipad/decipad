@@ -8,7 +8,7 @@ describe('Notebook Topbar', () => {
         workspaceHref="/workspaces/johndoespad"
         workspaceName="John's Workspace"
         notebookName="my first pad"
-        avatars={[
+        usersWithAccess={[
           {
             user: { id: '1', name: 'john doe' },
             permission: 'ADMIN',
@@ -27,7 +27,7 @@ describe('Notebook Topbar', () => {
         workspaceHref="/workspaces/johndoespad"
         workspaceName="John's Workspace"
         notebookName="my first notebook"
-        avatars={[
+        usersWithAccess={[
           {
             user: { id: '1', name: 'john doe' },
             permission: 'ADMIN',
