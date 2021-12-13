@@ -8,9 +8,15 @@ import {
   Date as DateValue,
 } from './Value';
 
-export function compare(a: Value | Fraction, b: Value | Fraction): number {
+export function compare(
+  a: Value | string | Fraction,
+  b: Value | string | Fraction
+): number {
   if (a instanceof Fraction && b instanceof Fraction) {
     return a.compare(b);
+  }
+  if (typeof a === 'string' && typeof b === 'string') {
+    return a > b ? 1 : a === b ? 0 : -1;
   }
   if (a instanceof FractionValue && b instanceof FractionValue) {
     return a.value.compare(b.value);
