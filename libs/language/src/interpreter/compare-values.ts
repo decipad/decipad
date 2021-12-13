@@ -9,14 +9,17 @@ import {
 } from './Value';
 
 export function compare(
-  a: Value | string | Fraction,
-  b: Value | string | Fraction
+  a: Value | string | number | Fraction,
+  b: Value | string | number | Fraction
 ): number {
   if (a instanceof Fraction && b instanceof Fraction) {
     return a.compare(b);
   }
   if (typeof a === 'string' && typeof b === 'string') {
     return a > b ? 1 : a === b ? 0 : -1;
+  }
+  if (typeof a === 'number' && typeof b === 'number') {
+    return a - b;
   }
   if (a instanceof FractionValue && b instanceof FractionValue) {
     return a.value.compare(b.value);
