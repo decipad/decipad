@@ -5,7 +5,7 @@ import { Button, IconButton } from '../../atoms';
 import { LeftArrow } from '../../icons';
 import { NotebookAvatars, NotebookPath } from '../../molecules';
 import { NotebookSharingPopUp } from '../../organisms';
-import { p14Medium } from '../../primitives';
+import { cssVar, p14Medium } from '../../primitives';
 import { Anchor, noop } from '../../utils';
 
 const topbarWrapperStyles = css({
@@ -48,9 +48,9 @@ export type NotebookTopbarProps = Pick<
 export const NotebookTopbar = ({
   workspaceName,
   notebookName,
-  isAdmin,
   onToggleShare = noop,
   avatars,
+  permission,
   link,
   workspaceHref,
 }: NotebookTopbarProps): ReturnType<FC> => {
