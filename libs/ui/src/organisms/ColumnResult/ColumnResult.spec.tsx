@@ -3,8 +3,8 @@ import {
   render,
   getAllByRole as getAllDescendantsByRole,
 } from '@testing-library/react';
-import { runCode } from '@decipad/language';
 import { findParentWithStyle } from '@decipad/dom-test-utils';
+import { runCode } from '../../test-utils';
 
 import { ColumnResult } from '..';
 import {

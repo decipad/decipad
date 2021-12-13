@@ -12,6 +12,7 @@ import type { Value } from './Value';
 
 export type { Value };
 export { RuntimeError } from './RuntimeError';
+export * from './serialization';
 export { Realm, Interpreter, evaluate };
 
 export const run = async (

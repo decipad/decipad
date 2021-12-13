@@ -258,4 +258,29 @@ export class Computer {
 
     return block?.args[statementIndex] ?? null;
   }
+
+  // TODO: test
+  isLiteralValueOrAssignment(stmt: AST.Statement | null): boolean;
+  isLiteralValueOrAssignment(blockId: string, statementIndex: number): boolean;
+  isLiteralValueOrAssignment(
+    blockIdOrStatement: unknown,
+    statementIndex?: number
+  ): boolean {
+    console.log({ blockIdOrStatement });
+    if (blockIdOrStatement == null) {
+      return false;
+    }
+
+    let stmt: AST.Statement | null;
+    if (typeof blockIdOrStatement === 'string') {
+      stmt = this.getStatement(blockIdOrStatement, statementIndex ?? 0);
+    }
+    stmt = blockIdOrStatement as AST.Statement;
+
+    console.log(stmt.type);
+    return (
+      stmt?.type === 'literal' ||
+      (stmt?.type === 'assign' && stmt.args[1].type === 'literal')
+    );
+  }
 }

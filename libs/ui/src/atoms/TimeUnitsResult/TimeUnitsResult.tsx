@@ -1,11 +1,11 @@
 import { FC } from 'react';
 import plural from 'pluralize';
 
-import { ResultTypeProps } from '../../lib/results';
+import { ResultProps } from '../../lib/results';
 
 export const TimeUnitsResult = ({
   value: entries,
-}: ResultTypeProps): ReturnType<FC> => {
+}: ResultProps<'time-quantity'>): ReturnType<FC> => {
   return (
     <span>
       {(entries as [string, number][])

@@ -2,7 +2,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { chakra } from '@chakra-ui/system';
 import { Box } from '@chakra-ui/react';
-import { InBlockResult, OptionalValueLocation } from '@decipad/language';
+import {
+  InBlockResult,
+  OptionalValueLocation,
+  serializeType,
+  serializeValue,
+} from '@decipad/language';
 import { useResults } from '@decipad/ui';
 
 import { CodeResult } from '../../../../organisms';
@@ -94,8 +99,8 @@ export const Result = ({
   if (lineResult?.value != null) {
     const result = (
       <CodeResult
-        type={lineResult.valueType}
-        value={lineResult.value}
+        type={serializeType(lineResult.valueType)}
+        value={serializeValue(lineResult.value)}
         variant="block"
       />
     );

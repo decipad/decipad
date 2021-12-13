@@ -1,5 +1,3 @@
-import { Type } from '@decipad/language';
-
 import { DateResult, NumberResult, TimeUnitsResult } from '../atoms';
 import {
   ColumnResult,
@@ -7,107 +5,99 @@ import {
   RangeResult,
   TableResult,
 } from '../organisms';
-
 import {
+  getResultComponent,
   DefaultResult,
-  getResultTypeComponent,
   FunctionResult,
+  ResultProps,
   InlineTableResult,
+  Variant,
+  ResultComponent,
 } from './results';
 
 it('matches number result type', () => {
-  const props = {
-    value: undefined,
-    type: { type: 'number' } as Type,
-  } as const;
-  expect(getResultTypeComponent(props)).toBe(NumberResult);
+  expect(
+    getResultComponent({
+      type: { kind: 'number', unit: null },
+      value: { d: 1, n: 1, s: 1 },
+    })
+  ).toBe(NumberResult);
+});
+
+it('matces scalar result type', () => {
+  expect(
+    getResultComponent({
+      type: { kind: 'scalar', type: 'boolean' },
+      value: true,
+    })
+  ).toBe(DefaultResult);
 });
 
 it('matches date result type', () => {
-  const props = {
-    value: undefined,
-    type: { date: 'day' } as Type,
-  } as const;
-  expect(getResultTypeComponent(props)).toBe(DateResult);
-});
-
-it('matches table result type', () => {
-  const props = {
-    value: undefined,
-    variant: 'block',
-    type: { columnTypes: {} } as Type,
-  } as const;
-  expect(getResultTypeComponent(props)).toBe(TableResult);
-});
-
-it('matches column result type', () => {
-  const props = {
-    value: [10, 20, 30],
-    variant: 'block',
-    type: { columnSize: 3 } as Type,
-  } as const;
-  expect(getResultTypeComponent(props)).toBe(ColumnResult);
-});
-
-it('matches inline table result type', () => {
-  const props = {
-    value: undefined,
-    variant: 'inline',
-    type: { columnTypes: {} } as Type,
-  } as const;
-  expect(getResultTypeComponent(props)).toBe(InlineTableResult);
-});
-
-it('matches inline column result type', () => {
-  const props = {
-    value: [10, 20, 30],
-    variant: 'inline',
-    type: { columnSize: 3 } as Type,
-  } as const;
-  expect(getResultTypeComponent(props)).toBe(InlineColumnResult);
-});
-
-it('matches function result type', () => {
-  const props = {
-    value: undefined,
-    type: { functionness: true } as Type,
-  } as const;
-  expect(getResultTypeComponent(props)).toBe(FunctionResult);
-});
-
-it('matches time units result type', () => {
-  const props = {
-    value: undefined,
-    type: { timeUnits: ['day'] } as Type,
-  } as const;
-  expect(getResultTypeComponent(props)).toBe(TimeUnitsResult);
+  expect(
+    getResultComponent({ type: { kind: 'date', date: 'day' }, value: 0 })
+  ).toBe(DateResult);
 });
 
 it('matches range result type', () => {
-  const props = {
-    value: undefined,
-    type: { rangeOf: { type: 'number' } } as Type,
-  } as const;
-  expect(getResultTypeComponent(props)).toBe(RangeResult);
+  expect(
+    getResultComponent({
+      type: { kind: 'range', rangeOf: { kind: 'number', unit: null } },
+      value: [1, 2],
+    })
+  ).toBe(RangeResult);
 });
 
-it('matches any other types with a default result type', () => {
+describe('column result', () => {
+  const result: ResultProps<'column'> = {
+    type: {
+      kind: 'column',
+      cellType: { kind: 'number', unit: null },
+      columnSize: 1,
+      indexedBy: 'foo',
+    },
+    value: [1],
+  };
+
+  it.each<[Variant, ResultComponent<'column'>]>([
+    ['block', ColumnResult],
+    ['inline', InlineColumnResult],
+  ])('matches %s result type', (variant, Component) => {
+    expect(getResultComponent({ ...result, variant })).toBe(Component);
+  });
+});
+
+describe('table result', () => {
+  const result: ResultProps<'table'> = {
+    type: {
+      kind: 'table',
+      columnNames: ['A'],
+      columnTypes: [{ kind: 'number', unit: null }],
+      indexName: 'foo',
+      tableLength: 1,
+    },
+    value: [[1]],
+  };
+
+  it.each<[Variant, ResultComponent<'table'>]>([
+    ['block', TableResult],
+    ['inline', InlineTableResult],
+  ])('matches %s result type', (variant, Component) => {
+    expect(getResultComponent({ ...result, variant })).toBe(Component);
+  });
+});
+
+it('matches time units result type', () => {
   expect(
-    getResultTypeComponent({
-      value: undefined,
-      type: { type: 'boolean' } as Type,
+    getResultComponent({
+      type: { kind: 'time-quantity', timeUnits: ['day'] },
+      value: 0,
     })
-  ).toBe(DefaultResult);
-  expect(
-    getResultTypeComponent({
-      value: undefined,
-      type: { type: 'string' } as Type,
-    })
-  ).toBe(DefaultResult);
-  expect(
-    getResultTypeComponent({
-      value: undefined,
-      type: { type: 'made-up-type' } as Type,
-    })
-  ).toBe(DefaultResult);
+  ).toBe(TimeUnitsResult);
+});
+
+it('matches function result type', () => {
+  expect(getResultComponent({ type: { kind: 'function' }, value: [] })).toBe(
+    FunctionResult
+  );
 });
