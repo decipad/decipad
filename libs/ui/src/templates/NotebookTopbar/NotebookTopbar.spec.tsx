@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { NotebookTopbar } from './NotebookTopbar';
 
-describe('Pad Topbar', () => {
+describe('Notebook Topbar', () => {
   it("doesn't render the sharing button when not admin", () => {
     const { queryByText } = render(
       <NotebookTopbar

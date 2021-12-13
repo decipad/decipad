@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { NotebookUsers } from './NotebookUsers';
 
-describe('Pad Avatar', () => {
+describe('Notebook Avatar', () => {
   it('renders the users names', () => {
     const { getByText } = render(
       <NotebookUsers

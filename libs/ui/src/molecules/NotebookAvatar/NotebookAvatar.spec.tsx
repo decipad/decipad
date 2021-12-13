@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { NotebookAvatar } from './NotebookAvatar';
 
-describe('Pad Avatar', () => {
+describe('Notebook Avatar', () => {
   it('does not render the user name or permission when not visible', () => {
     const { queryByText } = render(
       <NotebookAvatar name="John Doe" permission="Admin" />
