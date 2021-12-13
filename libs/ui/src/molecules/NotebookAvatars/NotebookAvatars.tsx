@@ -1,0 +1,78 @@
+import { css } from '@emotion/react';
+import { FC } from 'react';
+import { Avatar, Tooltip } from '../../atoms';
+import { p12Regular, p13SemiBold } from '../../primitives';
+
+type PermissionType = 'ADMIN' | 'READ' | 'WRITE';
+
+interface NotebookAvatar {
+  user: {
+    id: string;
+    name: string;
+  };
+  permission: PermissionType | null;
+}
+
+const genRole = (permission: PermissionType | null) => {
+  switch (permission) {
+    case 'ADMIN':
+      return 'Owner';
+    case 'WRITE':
+      return 'Can Edit';
+    default:
+      return 'View Only';
+  }
+};
+
+const avatarsWrapperStyles = css({
+  display: 'flex',
+  alignItems: 'center',
+  marginLeft: '6px',
+});
+
+const avatarStyles = css({
+  width: '24px',
+  height: '24px',
+  marginLeft: '-6px',
+});
+
+const tooltipNameStyles = css({
+  ...p13SemiBold,
+  marginBottom: '3px',
+});
+
+const tooltipRoleStyles = css({
+  ...p12Regular,
+  opacity: 0.7,
+});
+
+export interface NotebookAvatarsProps {
+  avatars: NotebookAvatar[];
+}
+
+export const NotebookAvatars = ({
+  avatars,
+}: NotebookAvatarsProps): ReturnType<FC> => {
+  return (
+    <div css={avatarsWrapperStyles}>
+      {avatars.map((avatar) => (
+        <Tooltip
+          key={avatar.user.id}
+          trigger={
+            <div css={avatarStyles}>
+              <Avatar
+                name={avatar.user.name}
+                greyedOut={avatar.permission !== 'ADMIN'}
+              />
+            </div>
+          }
+        >
+          <div css={{ textAlign: 'center' }}>
+            <p css={tooltipNameStyles}>{avatar.user.name}</p>
+            <p css={tooltipRoleStyles}>{genRole(avatar.permission)}</p>
+          </div>
+        </Tooltip>
+      ))}
+    </div>
+  );
+};
