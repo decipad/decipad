@@ -44,8 +44,8 @@ Array [
 
   test('click share button and extract text', async () => {
     const linkSelector = 'text=/workspaces/[^/]+/';
-    await page.click('button.share');
-    await page.click('button.toggle');
+    await page.click('button.share', { force: true }); // because it may be behind a toaster
+    await page.click('button.toggle', { force: true }); // because it may be behind a toaster
     await page.waitForSelector(linkSelector);
     link = await page.innerText(linkSelector);
     expect(link.length).toBeGreaterThan(0);
