@@ -34,9 +34,7 @@ describe('Pad Sharing Pop Up', () => {
     userEvent.click(getByRole('checkbox'));
 
     await waitFor(() => {
-      expect(getByRole('textbox')).toHaveDisplayValue(
-        'peanut-butter-jelly-time-peanut-'
-      );
+      expect(getByText('peanut-butter-jelly-time-peanut-')).toBeVisible();
     });
   });
 });
