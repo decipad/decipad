@@ -14,7 +14,7 @@ describe('Pad Topbar', () => {
             permission: 'ADMIN',
           },
         ]}
-        isAdmin={false}
+        permission="READ"
         link=""
       />
     );
@@ -26,14 +26,14 @@ describe('Pad Topbar', () => {
       <NotebookTopbar
         workspaceHref="/workspaces/johndoespad"
         workspaceName="John's Workspace"
-        notebookName="my first pad"
+        notebookName="my first notebook"
         users={[
           {
             user: { id: '1', name: 'john doe' },
             permission: 'ADMIN',
           },
         ]}
-        isAdmin
+        permission="ADMIN"
         link=""
       />
     );

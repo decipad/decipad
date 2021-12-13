@@ -26,9 +26,19 @@ describe('math operators', () => {
     expect(operators.max.fnValuesNoAutomap?.([fromJS(2)])).toEqual(fromJS(2));
   });
 
-  it('max of a list of numbers works', () => {
+  it('max of a list of numbers', () => {
     expect(operators.max.fnValuesNoAutomap?.([fromJS([2, 4, 3])])).toEqual(
       fromJS(4)
+    );
+  });
+
+  it('min of a number is itself', () => {
+    expect(operators.min.fnValuesNoAutomap?.([fromJS(2)])).toEqual(fromJS(2));
+  });
+
+  it('min of a list of numbers', () => {
+    expect(operators.min.fnValuesNoAutomap?.([fromJS([2, 4, 3])])).toEqual(
+      fromJS(2)
     );
   });
 
@@ -42,6 +52,26 @@ describe('math operators', () => {
     expect(operators.average.fnValuesNoAutomap?.([fromJS(2)])).toEqual(
       fromJS(2)
     );
+  });
+
+  it('averageif: averages the elements against boolean elements in a second list', () => {
+    expect(
+      operators.averageif.functorNoAutomap!([
+        t.column(t.number(), 3),
+        t.column(t.boolean(), 3),
+      ])
+    ).toMatchObject(t.number());
+
+    expect(
+      operators.averageif.fnValuesNoAutomap?.([
+        fromJS([1, 2, 3]),
+        fromJS([true, false, true]),
+      ])
+    ).toMatchInlineSnapshot(`
+    FractionValue {
+      "value": Fraction(2),
+    }
+  `);
   });
 
   it('calculates sqrt', () => {

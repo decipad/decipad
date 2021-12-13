@@ -1,7 +1,7 @@
 /* eslint-disable no-underscore-dangle */
 import Fraction from 'fraction.js';
 import { AST, Time, Interpreter } from '..';
-import { pairwise, getDefined, getInstanceof } from '../utils';
+import { pairwise, getDefined } from '../utils';
 import {
   addTimeQuantity,
   cleanDate,
@@ -9,11 +9,10 @@ import {
   sortTimeUnits,
 } from '../date';
 import { OneResult } from './interpreter-types';
-import { RuntimeError } from '.';
+import { compare } from './compare-values';
 
 export interface Value {
   getData(): Interpreter.OneResult;
-  compare(v: Value): number;
 }
 
 export type NonColumn =
@@ -42,7 +41,7 @@ export class Scalar {
 }
 
 export class FractionValue implements Value {
-  value: Fraction;
+  readonly value: Fraction;
 
   constructor(varValue: number | Fraction) {
     if (typeof varValue === 'number') {
@@ -56,10 +55,6 @@ export class FractionValue implements Value {
     return this.value;
   }
 
-  compare(value: Value) {
-    return this.value.compare(getInstanceof(value, FractionValue).value);
-  }
-
   static fromValue(value: number | Fraction): FractionValue {
     return new FractionValue(value);
   }
@@ -69,12 +64,6 @@ export class StringValue implements Value {
   value: string;
   constructor(value: string) {
     this.value = value;
-  }
-
-  compare(o: Value): number {
-    const other = getInstanceof(o, StringValue);
-    const stringValue = this.value;
-    return stringValue === other.value ? 0 : stringValue < other.value ? -1 : 1;
   }
 
   static fromValue(value: string): StringValue {
@@ -90,11 +79,6 @@ export class BooleanValue implements Value {
   value: boolean;
   constructor(value: boolean) {
     this.value = value;
-  }
-
-  compare(o: Value): number {
-    const other = getInstanceof(o, StringValue);
-    return ((this.value && 1) || 0) - ((other.value && 1) || 0);
   }
 
   static fromValue(value: boolean): BooleanValue {
@@ -113,15 +97,6 @@ export class Date implements Value {
   constructor(date: number, specificity: Time.Specificity) {
     this.moment = cleanDate(date, specificity);
     this.specificity = specificity;
-  }
-
-  compare(o: Value): number {
-    const other = getInstanceof(o, Date);
-    return this.moment < other.moment
-      ? -1
-      : this.moment === other.moment
-      ? 0
-      : -1;
   }
 
   static fromDateAndSpecificity(date: number, specificity: Time.Specificity) {
@@ -184,10 +159,6 @@ export class TimeQuantity implements Value {
     }
   }
 
-  compare(): number {
-    throw new RuntimeError('not implemented compare for time quantity');
-  }
-
   static fromASTArgs(args: AST.TimeQuantity['args']): TimeQuantity {
     return new TimeQuantity(new Map(pairwise<Time.Unit, number>(args)));
   }
@@ -204,10 +175,6 @@ export class Range implements Value {
   constructor({ start, end }: Pick<Range, 'start' | 'end'>) {
     this.start = start;
     this.end = end;
-  }
-
-  compare(): number {
-    throw new RuntimeError('not implemented compare for time quantity');
   }
 
   static fromBounds(start: Value, end: Value): Range {
@@ -230,15 +197,11 @@ export class Range implements Value {
   }
 }
 
-const compareValues = (a: Value, b: Value): number => {
-  return a.compare(b);
-};
-
 export type SliceRange = [start: number, end: number];
 export type SlicesMap = SliceRange[];
 
 export class Column implements Value {
-  _values: Value[];
+  readonly _values: Value[];
   valueNames: string[] | null = null;
 
   constructor(values: Column['values']) {
@@ -291,10 +254,6 @@ export class Column implements Value {
     return this._values;
   }
 
-  compare(): number {
-    throw new RuntimeError('column compare not implemented');
-  }
-
   get rowCount() {
     return this.values.length;
   }
@@ -321,12 +280,12 @@ export class Column implements Value {
   }
 
   sortMap(): number[] {
-    const unsortedIndexes = new Array(this._values.length);
-    for (let i = 0; i < this._values.length; i += 1) {
+    const unsortedIndexes = new Array(this.values.length);
+    for (let i = 0; i < this.values.length; i += 1) {
       unsortedIndexes[i] = i;
     }
     return unsortedIndexes.sort((aIndex, bIndex) => {
-      return compareValues(this._values[aIndex], this._values[bIndex]);
+      return compare(this.values[aIndex], this.values[bIndex]);
     });
   }
 
@@ -371,7 +330,7 @@ export class Column implements Value {
     let lastValue: undefined | Value;
     let nextSliceBeginsAt = 0;
     this.values.forEach((currentValue, index) => {
-      if (lastValue && lastValue.compare(currentValue) !== 0) {
+      if (lastValue && compare(lastValue, currentValue) !== 0) {
         // at the beginning of a new slice
         slices.push([nextSliceBeginsAt, index - 1]);
         nextSliceBeginsAt = index;

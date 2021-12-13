@@ -4,14 +4,14 @@ import { NotebookTopbar } from './NotebookTopbar';
 
 const args: Omit<ComponentProps<typeof NotebookTopbar>, 'workspaceHref'> = {
   workspaceName: "John's Workspace",
-  notebookName: 'My first pad',
+  notebookName: 'My first notebook',
   users: [
     {
       user: { id: '1', name: 'John Doe' },
       permission: 'ADMIN',
     },
   ],
-  isAdmin: true,
+  permission: 'ADMIN',
   link: 'peanut-butter-jelly-',
 };
 export default {

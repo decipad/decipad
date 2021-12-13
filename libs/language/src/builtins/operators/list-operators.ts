@@ -58,6 +58,14 @@ export const listOperators: Record<string, BuiltinSpec> = {
     },
     functorNoAutomap: ([a]) => Type.combine(a.reducedOrSelf()),
   },
+  count: {
+    argCount: 1,
+    fnValuesNoAutomap: ([a]: Value[]) => {
+      const aData = a.getData();
+      return fromJS(Array.isArray(aData) ? aData.length : 1);
+    },
+    functorNoAutomap: () => t.number(),
+  },
   countif: {
     argCount: 1,
     fnValuesNoAutomap: (args: Value[]) => {
