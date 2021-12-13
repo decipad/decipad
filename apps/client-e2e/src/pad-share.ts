@@ -40,7 +40,7 @@ Array [
   },
 ]
 `);
-  });
+  }, 60000);
 
   test('click share button and extract text', async () => {
     const linkSelector = 'text=/workspaces/[^/]+/';
@@ -49,7 +49,7 @@ Array [
     await page.waitForSelector(linkSelector);
     link = await page.innerText(linkSelector);
     expect(link.length).toBeGreaterThan(0);
-  });
+  }, 60000);
 
   test('another browser joins on the given link', async () => {
     const context = await browser.newContext();
