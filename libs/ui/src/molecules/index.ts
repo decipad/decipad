@@ -15,3 +15,4 @@ export { TableHeaderRow } from './TableHeaderRow/TableHeaderRow';
 export { TableRow } from './TableRow/TableRow';
 export { UnorderedList } from './UnorderedList/UnorderedList';
 export { WorkspaceItem } from './WorkspaceItem/WorkspaceItem';
+export { NotebookAvatars } from './NotebookAvatars/NotebookAvatars';

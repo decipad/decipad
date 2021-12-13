@@ -3,7 +3,7 @@ import { css } from '@emotion/react';
 import { ComponentProps, FC } from 'react';
 import { IconButton } from '../../atoms';
 import { LeftArrow } from '../../icons';
-import { NotebookPath } from '../../molecules';
+import { NotebookAvatars, NotebookPath } from '../../molecules';
 import { NotebookSharingPopUp } from '../../organisms';
 import { p14Medium } from '../../primitives';
 import { Anchor, noop } from '../../utils';
@@ -28,24 +28,26 @@ const topbarRightSideStyles = css({
 });
 
 const helpButtonStyles = css(p14Medium, {
-  marginRight: '32px',
+  marginRight: '16px',
 });
 
 export type NotebookTopbarProps = Pick<
   ComponentProps<typeof NotebookPath>,
   'workspaceName' | 'notebookName'
-> & {
-  workspaceHref: string;
-  isAdmin: boolean;
-  link: string;
-  onToggleShare?: () => void;
-};
+> &
+  Pick<ComponentProps<typeof NotebookAvatars>, 'avatars'> & {
+    workspaceHref: string;
+    isAdmin: boolean;
+    link: string;
+    onToggleShare?: () => void;
+  };
 
 export const NotebookTopbar = ({
   workspaceName,
   notebookName,
   isAdmin,
   onToggleShare = noop,
+  avatars,
   link,
   workspaceHref,
 }: NotebookTopbarProps): ReturnType<FC> => {
@@ -70,6 +72,7 @@ export const NotebookTopbar = ({
         <Anchor href={docs({}).$} css={helpButtonStyles}>
           Need help?
         </Anchor>
+        <NotebookAvatars avatars={avatars} />
         {isAdmin && (
           <NotebookSharingPopUp onToggleShare={onToggleShare} link={link} />
         )}
