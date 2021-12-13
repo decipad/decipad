@@ -54,6 +54,26 @@ describe('math operators', () => {
     );
   });
 
+  it('averageif: averages the elements against boolean elements in a second list', () => {
+    expect(
+      operators.averageif.functorNoAutomap!([
+        t.column(t.number(), 3),
+        t.column(t.boolean(), 3),
+      ])
+    ).toMatchObject(t.number());
+
+    expect(
+      operators.averageif.fnValuesNoAutomap?.([
+        fromJS([1, 2, 3]),
+        fromJS([true, false, true]),
+      ])
+    ).toMatchInlineSnapshot(`
+    FractionValue {
+      "value": Fraction(2),
+    }
+  `);
+  });
+
   it('calculates sqrt', () => {
     expect(operators.sqrt.fn?.(new Fraction(4))).toMatchObject(F(2));
   });
