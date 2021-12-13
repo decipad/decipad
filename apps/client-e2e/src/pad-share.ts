@@ -44,7 +44,7 @@ Array [
 
   test('click share button and extract text', async () => {
     const linkSelector = 'text=/workspaces/[^/]+/';
-    await page.click('text=Share');
+    await page.click('button.share');
     await page.click('button.toggle');
     await page.waitForSelector(linkSelector);
     link = await page.innerText(linkSelector);
