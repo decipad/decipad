@@ -79,10 +79,15 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
       const sortedColumn = byColumn.applyMap(sortMap);
       const sliceMaps = sortedColumn.contiguousSlices();
       const uniqueIndexes = sliceMaps.map(([uniqueIndex]) => uniqueIndex);
-      const slices = sliceMaps.map(([start, end]) => outputColumn.slice(start, end);
+      const slices = sliceMaps.map(([start, end]) =>
+        outputColumn.slice(start, end)
+      );
       const uniqueSortedColumn = sortedColumn.applyMap(uniqueIndexes);
       const aggregated = slices.map(aggregationFn);
-      return Column.fromValues([uniqueSortedColumn, Column.fromValues(aggregated)]);
+      return Column.fromValues([
+        uniqueSortedColumn,
+        Column.fromValues(aggregated),
+      ]);
     },
   },
 };
