@@ -6,6 +6,17 @@ sidebar_position: 190
 
 In Deci, a has columns, and you may want to reduce the number of columns to a given value.
 
+## count
+
+You may simply want to count number of entries on a list or column:
+
+```deci live
+errands = ["make bread", "walk dog", "do homework"]
+
+count(errands)
+==> 3
+```
+
 ## countif
 
 You may simply want to count the number of entries that respect a certain condition:
