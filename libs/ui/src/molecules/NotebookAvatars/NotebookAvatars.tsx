@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Avatar, Tooltip } from '../../atoms';
-import { p12Regular, p13SemiBold } from '../../primitives';
+import { cssVar, p12Regular, p13SemiBold, setCssVar } from '../../primitives';
 
 type PermissionType = 'ADMIN' | 'READ' | 'WRITE';
 
@@ -19,7 +19,7 @@ const genRole = (permission: PermissionType | null) => {
       return 'Owner';
     case 'WRITE':
       return 'Can Edit';
-    default:
+    case 'READ':
       return 'View Only';
   }
 };
@@ -43,7 +43,7 @@ const tooltipNameStyles = css({
 
 const tooltipRoleStyles = css({
   ...p12Regular,
-  opacity: 0.7,
+  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 });
 
 export interface NotebookAvatarsProps {
