@@ -15,7 +15,7 @@ const Wrapper = styled('div')({
     /100%
   `,
 
-  padding: '16px',
+  padding: '0 16px',
 });
 
 const EditorWrapper = styled('main')({
@@ -111,8 +111,8 @@ export const Pad = ({ workspaceId, padId }: PadProps): ReturnType<FC> => {
           workspaceName={data.getPadById?.workspace.name || ''}
           notebookName={data.getPadById?.name || '<unnamed notebook>'}
           workspaceHref={`/workspaces/${workspaceId}`}
-          users={data.getPadById?.access.users || []}
-          isAdmin={data.getPadById?.myPermissionType === 'ADMIN'}
+          usersWithAccess={data.getPadById?.access.users || []}
+          permission={data.getPadById?.myPermissionType}
           link={
             shareSecret
               ? getSecretPadLink(workspaceId, padId, shareSecret)

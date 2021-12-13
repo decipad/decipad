@@ -109,13 +109,27 @@ total(my_table.column_B)
 ==> 15
 ```
 
-## average / mean
+## average / mean / avg
 
 This function gives you the mean of a list of numbers:
 
 ```deci live
 average([1, 2, 3, 4])
 ==> 2.5
+```
+
+## averageif / meanif / avgif
+
+This function gives you the mean of a list of numbers that respect a certain condition:
+
+```deci live
+my_table = {
+  column_A = [1, 2, 3]
+  column_B = [4, 5, 6]
+}
+
+averageif(my_table.column_A, my_table.column_B < 6)
+==> 1.5
 ```
 
 ## grow

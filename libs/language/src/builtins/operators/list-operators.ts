@@ -1,3 +1,4 @@
+import Fraction from '@decipad/fraction';
 import { getDefined } from '@decipad/utils';
 import { Value, Column, fromJS } from '../../interpreter/Value';
 import { Type, build as t } from '../../type';
@@ -57,6 +58,14 @@ export const listOperators: Record<string, BuiltinSpec> = {
       return fromJS(aElements[aElements.length - 1]);
     },
     functorNoAutomap: ([a]) => Type.combine(a.reducedOrSelf()),
+  },
+  count: {
+    argCount: 1,
+    fnValuesNoAutomap: ([a]: Value[]) => {
+      const aData = a.getData();
+      return fromJS(Array.isArray(aData) ? aData.length : 1);
+    },
+    functorNoAutomap: () => t.number(),
   },
   countif: {
     argCount: 1,
@@ -132,7 +141,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
       }
 
       const indices = approximateSubsetSumIndices(
-        upperBound.getData() as number,
+        upperBound.getData() as Fraction,
         table.getData() as unknown[][],
         columnIndex
       );

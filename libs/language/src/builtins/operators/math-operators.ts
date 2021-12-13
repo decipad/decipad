@@ -1,14 +1,22 @@
-import Fraction from 'fraction.js';
+/* eslint-disable no-underscore-dangle */
 import produce from 'immer';
+import Fraction from '@decipad/fraction';
 import { getDefined } from '@decipad/utils';
 import { getInstanceof } from '../../utils';
 import { Type, build as t } from '../../type';
-import { AnyValue, fromJS, Scalar, Value } from '../../interpreter/Value';
+import {
+  Column,
+  AnyValue,
+  fromJS,
+  Scalar,
+  Value,
+} from '../../interpreter/Value';
 import { AST } from '../../parser';
 import { overloadBuiltin } from '../overloadBuiltin';
 import { dateOverloads } from '../dateOverloads';
 import { BuiltinSpec } from '../interfaces';
 import { RuntimeError } from '../../interpreter';
+import { compare } from '../../interpreter/compare-values';
 
 const ZERO = new Fraction(0);
 
@@ -37,7 +45,8 @@ const exponentiationFunctor = ([a, b]: Type[], values?: AST.Expression[]) => {
     produce((arg1) => {
       for (const unit of arg1.unit?.args ?? []) {
         unit.exp =
-          (unit.exp || 1) * (getDefined(bValue.args[1]).valueOf() as number);
+          (unit.exp || 1n) *
+          BigInt(getDefined(bValue.args[1]).valueOf() as number);
       }
     })
   );
@@ -48,6 +57,9 @@ const roundFunctor: BuiltinSpec['functor'] = ([
   decimalPrecision = t.number(),
 ]) => Type.combine(decimalPrecision.isScalar('number'), n.isScalar('number'));
 
+const firstArgumentReducedOrSelfFunctor = ([t]: Type[]): Type =>
+  t.reducedOrSelf();
+
 const coherceToFraction = (value: unknown): Fraction => {
   return getInstanceof(value, Fraction);
 };
@@ -55,27 +67,57 @@ const coherceToFraction = (value: unknown): Fraction => {
 const coherceToArray = <T>(value: T | T[]): T[] => {
   return Array.isArray(value) ? value : [value];
 };
-const compareFractions = (a: Fraction, b: Fraction): number => a.compare(b);
 
-const sortFractions = (list: Fraction[]): Fraction[] =>
-  list.sort(compareFractions);
-
-const max = ([value]: Value[]): AnyValue => {
-  const fractions = coherceToArray(value.getData()).map(coherceToFraction);
-  const sortedFractions = sortFractions(fractions);
-  return fromJS(sortedFractions[sortedFractions.length - 1]);
+const max = ([value]: Value[]): Value => {
+  let max: Value | undefined;
+  if (!(value instanceof Column)) {
+    return value;
+  }
+  for (let i = 0; i < value.rowCount; i += 1) {
+    const cellValue = value.atIndex(i);
+    if (max) {
+      if (compare(cellValue, max) > 0) {
+        max = cellValue;
+      }
+    } else {
+      max = cellValue;
+    }
+  }
+  if (max == null) {
+    throw new RuntimeError('max: no elements');
+  }
+  return max;
 };
 
-const min = ([value]: Value[]): AnyValue => {
-  const fractions = coherceToArray(value.getData()).map(coherceToFraction);
-  const sortedFractions = sortFractions(fractions);
-  return fromJS(sortedFractions[0]);
+const min = ([value]: Value[]): Value => {
+  let min: Value | undefined;
+  if (!(value instanceof Column)) {
+    return value;
+  }
+  for (let i = 0; i < value.rowCount; i += 1) {
+    const cellValue = value.atIndex(i);
+    if (min) {
+      if (compare(cellValue, min) < 0) {
+        min = cellValue;
+      }
+    } else {
+      min = cellValue;
+    }
+  }
+  if (min == null) {
+    throw new RuntimeError('min: no elements');
+  }
+  return min;
+};
+
+const valueToResult = (fn: ([value]: Value[]) => Value) => {
+  return (values: Value[]): AnyValue => fromJS(fn(values).getData());
 };
 
 const average = ([value]: Value[]): AnyValue => {
   const fractions = coherceToArray(value.getData()).map(coherceToFraction);
   if (fractions.length === 0) {
-    throw new RuntimeError();
+    throw new RuntimeError('average needs at least one element');
   }
   return fromJS(
     fractions
@@ -120,13 +162,13 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   },
   max: {
     argCount: 1,
-    functorNoAutomap: numberReducerFunctor,
-    fnValuesNoAutomap: max,
+    functorNoAutomap: firstArgumentReducedOrSelfFunctor,
+    fnValuesNoAutomap: valueToResult(max),
   },
   min: {
     argCount: 1,
-    functorNoAutomap: numberReducerFunctor,
-    fnValuesNoAutomap: min,
+    functorNoAutomap: firstArgumentReducedOrSelfFunctor,
+    fnValuesNoAutomap: valueToResult(min),
   },
   average: {
     argCount: 1,
@@ -135,6 +177,40 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   },
   avg: { aliasFor: 'average' },
   mean: { aliasFor: 'average' },
+  averageif: {
+    argCount: 2,
+    noAutoconvert: true,
+    fnValuesNoAutomap: (args: Value[]) => {
+      const [__numbers, __bools] = args;
+      const _numbers = __numbers.getData();
+      const numbers = Array.isArray(_numbers) ? _numbers : [_numbers];
+      const _bools = __bools.getData();
+      const bools = Array.isArray(_bools) ? _bools : [_bools];
+      if (numbers.length === 0) {
+        throw new RuntimeError(
+          'average: cannot compute average on zero elements'
+        );
+      }
+      const res = numbers.reduce<[Fraction, number]>(
+        (acc, elem, index) => {
+          if (bools[index]) {
+            return [acc[0].add(elem as Fraction), acc[1] + 1];
+          } else {
+            return acc;
+          }
+        },
+        [new Fraction(0), 0]
+      );
+      return fromJS(res[0].div(res[1]));
+    },
+    functorNoAutomap: ([numbers, booleans]) =>
+      Type.combine(
+        booleans.reducedOrSelf().isScalar('boolean'),
+        numbers.reducedOrSelf().isScalar('number')
+      ),
+  },
+  avgif: { aliasFor: 'averageif' },
+  meanif: { aliasFor: 'averageif' },
   sqrt: {
     noAutoconvert: true,
     argCount: 1,

@@ -1,4 +1,4 @@
-import Fraction from 'fraction.js';
+import Fraction from '@decipad/fraction';
 import { identity } from '../../utils';
 import type { BaseQuantity } from '../known-units';
 
@@ -61,6 +61,13 @@ export const expansions: Partial<Expansions> = {
     expandedUnits: [
       { baseQuantity: 'second', exp: 1 },
       { baseQuantity: 'electric current', exp: 1 },
+    ],
+    convertToExpanded: identity,
+  },
+  'luminous flow': {
+    expandedUnits: [
+      { baseQuantity: 'luminous intensity', exp: 1 },
+      { baseQuantity: 'solid angle', exp: 1 },
     ],
     convertToExpanded: identity,
   },
