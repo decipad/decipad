@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 import Fraction from 'fraction.js';
 import produce from 'immer';
 import { getDefined } from '@decipad/utils';
@@ -175,6 +176,40 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   },
   avg: { aliasFor: 'average' },
   mean: { aliasFor: 'average' },
+  averageif: {
+    argCount: 2,
+    noAutoconvert: true,
+    fnValuesNoAutomap: (args: Value[]) => {
+      const [__numbers, __bools] = args;
+      const _numbers = __numbers.getData();
+      const numbers = Array.isArray(_numbers) ? _numbers : [_numbers];
+      const _bools = __bools.getData();
+      const bools = Array.isArray(_bools) ? _bools : [_bools];
+      if (numbers.length === 0) {
+        throw new RuntimeError(
+          'average: cannot compute average on zero elements'
+        );
+      }
+      const res = numbers.reduce<[Fraction, number]>(
+        (acc, elem, index) => {
+          if (bools[index]) {
+            return [acc[0].add(elem as Fraction), acc[1] + 1];
+          } else {
+            return acc;
+          }
+        },
+        [new Fraction(0), 0]
+      );
+      return fromJS(res[0].div(res[1]));
+    },
+    functorNoAutomap: ([numbers, booleans]) =>
+      Type.combine(
+        booleans.reducedOrSelf().isScalar('boolean'),
+        numbers.reducedOrSelf().isScalar('number')
+      ),
+  },
+  avgif: { aliasFor: 'averageif' },
+  meanif: { aliasFor: 'averageif' },
   sqrt: {
     noAutoconvert: true,
     argCount: 1,
