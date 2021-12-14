@@ -2,7 +2,7 @@ import produce from 'immer';
 import { getDefined } from '@decipad/utils';
 import { BuiltinSpec } from '../interfaces';
 import { Type } from '../../type';
-import { Column, FunctionValue } from '../../interpreter/Value';
+import { Column, fromJS, FunctionValue } from '../../interpreter/Value';
 import { getInstanceof } from '../../utils';
 import { RuntimeError } from '../../interpreter';
 
@@ -90,14 +90,18 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
       const uniqueSortedColumn = sortedColumn.applyMap(uniqueIndexes);
       const aggFn = aggregationFn.fn;
       const aggregated = await Promise.all(
-        slices.map((slice) =>
-          slice.getData().reduce(async (acc, elem) => aggFn(await acc, elem))
-        )
+        slices.map((slice) => {
+          const data = slice.getData();
+          if (data.length === 0) {
+            return [];
+          }
+          const firstElement = Promise.resolve(data[0]);
+          return data.slice(1).reduce(async (acc, elem) => {
+            return (await aggFn(await acc, elem)).getData();
+          }, firstElement);
+        })
       );
-      return Column.fromValues([
-        uniqueSortedColumn,
-        Column.fromValues(aggregated),
-      ]);
+      return Column.fromValues([uniqueSortedColumn, fromJS(aggregated)]);
     },
   },
 };

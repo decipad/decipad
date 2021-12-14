@@ -176,17 +176,25 @@ export class Type {
     }
   }
 
+  mapTypeSync(fn: (t: Type) => Type): Type {
+    if (this.errorCause) {
+      return this;
+    } else {
+      return fn(this);
+    }
+  }
+
   inNode(node: AST.Node) {
     return produce(this, (newType) => {
       newType.node = node;
     });
   }
 
-  withErrorCause(error: InferError | string): Type | Promise<Type> {
+  withErrorCause(error: InferError | string): Type {
     if (typeof error === 'string') {
       return this.withErrorCause(new InferError(error));
     }
-    return this.mapType(() => {
+    return this.mapTypeSync(() => {
       return produce(this, (newType) => {
         newType.type = null;
         newType.unit = null;
@@ -195,42 +203,42 @@ export class Type {
     });
   }
 
-  expected(expected: Type | string): Type | Promise<Type> {
-    return this.mapType(() =>
+  expected(expected: Type | string): Type {
+    return this.mapTypeSync(() =>
       this.withErrorCause(InferError.expectedButGot(expected, this))
     );
   }
 
   // Type assertions -- these return a new type possibly with an error
-  sameAs(other: Type): Type | Promise<Type> {
+  sameAs(other: Type): Type {
     return sameAs(this, other);
   }
 
-  isScalar(type: TypeName): Type | Promise<Type> {
+  isScalar(type: TypeName): Type {
     return isScalar(this, type);
   }
 
-  sameUnitsAs(other: Type): Type | Promise<Type> {
+  sameUnitsAs(other: Type): Type {
     return sameUnitsAs(this, other);
   }
 
-  noUnitsOrSameUnitsAs(other: Type): Type | Promise<Type> {
+  noUnitsOrSameUnitsAs(other: Type): Type {
     return noUnitsOrSameUnitsAs(this, other);
   }
 
-  isColumn(size?: number | 'unknown'): Type | Promise<Type> {
+  isColumn(size?: number | 'unknown'): Type {
     return isColumn(this, size);
   }
 
-  isTable(): Type | Promise<Type> {
+  isTable(): Type {
     return isTable(this);
   }
 
-  isTableOrRow(): Type | Promise<Type> {
+  isTableOrRow(): Type {
     return isTableOrRow(this);
   }
 
-  reduced(): Type | Promise<Type> {
+  reduced(): Type {
     return reduced(this);
   }
 
@@ -242,7 +250,7 @@ export class Type {
     return reducedToLowest(this);
   }
 
-  withColumnSize(columnSize: number | 'unknown' | null): Type | Promise<Type> {
+  withColumnSize(columnSize: number | 'unknown' | null): Type {
     return withColumnSize(this, columnSize);
   }
 

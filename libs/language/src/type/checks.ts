@@ -1,7 +1,7 @@
 import { dequal } from 'dequal';
 
 import type { AST, Time } from '..';
-import { equalOrUnknown, getDefined, identity, units, zip } from '../utils';
+import { equalOrUnknown, getDefined, units, zip } from '../utils';
 import { TypeName, Type } from '.';
 import * as t from './build';
 import { InferError } from './InferError';
@@ -15,7 +15,7 @@ import {
 } from './units';
 
 const checker = <Args extends unknown[]>(
-  fn: (...args: Args) => Type | Promise<Type>
+  fn: (...args: Args) => Type
 ): typeof fn => {
   return function typeChecker(...args: Args) {
     if (args.some((a) => a instanceof Type && a.functionness)) {
@@ -49,7 +49,7 @@ export const noUnitsOrSameUnitsAs = checker((me: Type, other: Type) => {
   return !me.unit ? me : me.sameUnitsAs(other);
 });
 
-export const sameScalarnessAs = checker((me: Type, other: Type) => {
+export const sameScalarnessAs = checker((me: Type, other: Type): Type => {
   const meScalar = me.type != null;
   const theyScalar = me.type != null;
 
@@ -165,13 +165,14 @@ export const withMinimumColumnCount = (
   }
 };
 
-export const sameColumnessAs = checker(async (me: Type, other: Type) => {
-  return (await me.withColumnSize(other.columnSize)).mapType(async (t) => {
+export const sameColumnessAs = checker((me: Type, other: Type) => {
+  return me.withColumnSize(other.columnSize).mapTypeSync((t) => {
     if (t.columnSize) {
       // Recurse to make sure it's a colummn of the same size
-      return (await (await t.reduced()).sameAs(await other.reduced())).mapType(
-        () => t
-      );
+      return t
+        .reduced()
+        .sameAs(other.reduced())
+        .mapTypeSync(() => t);
     } else {
       return t;
     }
@@ -190,9 +191,9 @@ export const getRangeOf = checker((me: Type) => {
   return me.rangeOf ?? me.expected('range');
 });
 
-export const sameRangenessAs = checker(async (me: Type, other: Type) => {
+export const sameRangenessAs = checker((me: Type, other: Type): Type => {
   if (me.rangeOf != null && other.rangeOf != null) {
-    return (await me.rangeOf.sameAs(other.rangeOf)).mapType(() => me);
+    return me.rangeOf.sameAs(other.rangeOf).mapTypeSync(() => me);
   } else if (me.rangeOf == null && other.rangeOf == null) {
     return me;
   } else {
@@ -200,18 +201,13 @@ export const sameRangenessAs = checker(async (me: Type, other: Type) => {
   }
 });
 
-export const sameTablenessAs = checker(async (me: Type, other: Type) => {
+export const sameTablenessAs = checker((me: Type, other: Type) => {
   if (me.columnTypes != null && other.columnTypes != null) {
     if (
       dequal(me.columnNames, other.columnNames) &&
-      (
-        await Promise.all(
-          zip(me.columnTypes, other.columnTypes).map(
-            async ([myT, otherT]) =>
-              (await myT.sameAs(otherT)).errorCause == null
-          )
-        )
-      ).every(identity) &&
+      zip(me.columnTypes, other.columnTypes).every(
+        ([myT, otherT]) => myT.sameAs(otherT).errorCause == null
+      ) &&
       me.indexName === other.indexName &&
       equalOrUnknown(getDefined(me.tableLength), getDefined(other.tableLength))
     ) {
@@ -278,7 +274,7 @@ export const divideUnit = checker(
   }
 );
 
-export const sameAs = checker(async (me: Type, other: Type) => {
+export const sameAs = checker((me: Type, other: Type) => {
   const ensurers = [
     sameScalarnessAs,
     sameColumnessAs,
@@ -290,7 +286,7 @@ export const sameAs = checker(async (me: Type, other: Type) => {
   let type = me;
   for (const cmp of ensurers) {
     // eslint-disable-next-line no-await-in-loop
-    type = await cmp(type, other);
+    type = cmp(type, other);
     if (type.errorCause) return type;
   }
 

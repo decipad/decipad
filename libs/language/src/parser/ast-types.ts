@@ -76,7 +76,7 @@ export type Identifier =
 
 // Literal number, char, string etc
 
-type LitArgs =
+export type LitArgs =
   | ['number', Fraction, Units | null]
   | ['boolean', boolean]
   | ['string', string];

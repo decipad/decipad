@@ -244,7 +244,7 @@ describe('tables', () => {
   it('infers table defs', async () => {
     const tableContext = makeContext();
 
-    const expectedType = t.table({
+    const expectedType = await t.table({
       indexName: 'Table',
       length: 3,
       columnTypes: [t.number(), t.number()],
@@ -282,7 +282,7 @@ describe('tables', () => {
     );
 
     expect((await inferProgram([block])).stack.get('Col')).toEqual(
-      t.column(t.number(), 3, 'Table', 0)
+      await t.column(t.number(), 3, 'Table', 0)
     );
   });
 
@@ -310,7 +310,7 @@ describe('tables', () => {
     });
 
     expect(await inferStatement(makeContext(), table)).toEqual(
-      t.table({
+      await t.table({
         indexName: 'Table',
         length: 2,
         columnTypes: [t.number(), t.number()],
@@ -337,7 +337,7 @@ describe('tables', () => {
     });
 
     expect(await inferStatement(makeContext(), table)).toEqual(
-      t.table({
+      await t.table({
         indexName: 'Table',
         length: 1,
         columnTypes: [t.string(), t.number()],
@@ -353,7 +353,7 @@ describe('tables', () => {
     });
 
     expect(await inferStatement(makeContext(), table)).toEqual(
-      t.table({
+      await t.table({
         indexName: 'Table',
         length: 1,
         columnTypes: [t.string(), t.number()],

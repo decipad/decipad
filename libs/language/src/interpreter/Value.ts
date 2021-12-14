@@ -12,6 +12,8 @@ import { RuntimeError } from './RuntimeError';
 import { Unknown } from './Unknown';
 import { compare } from './compare-values';
 import { evaluate } from './evaluate';
+import { Realm } from './Realm';
+import { OneResult, ResultScalar } from './interpreter-types';
 
 export interface Value {
   getData(): Interpreter.OneResult;
@@ -428,20 +430,79 @@ export class MappedColumn extends Column {
   }
 }
 
-export class FunctionValue implements Value {
-  private readonly node: AST.Node;
+const resultToLiteralArg = (result: ResultScalar): AST.LitArgs => {
+  if (typeof result === 'boolean') {
+    return ['boolean', result];
+  }
+  if (typeof result === 'string') {
+    return ['string', result];
+  }
+  if (result instanceof Fraction) {
+    return ['number', result, null];
+  }
+  throw new RuntimeError(
+    `cannot convert ${result.toString()} result to function argument`
+  );
+};
 
-  constructor(node: AST.Node) {
-    this.node = node;
+const getFunctionCallArgumentFromResult = (
+  result: OneResult
+): AST.Literal | AST.Column => {
+  if (Array.isArray(result)) {
+    return {
+      type: 'column',
+      args: [
+        {
+          type: 'column-items',
+          args: result.map(getFunctionCallArgumentFromResult),
+        },
+      ],
+    };
   }
 
-  static fromAST(node: AST.Node): FunctionValue {
-    return new FunctionValue(node);
+  return {
+    type: 'literal',
+    args: resultToLiteralArg(result),
+  };
+};
+
+export class FunctionValue implements Value {
+  private readonly def: AST.FunctionDefinition;
+  private readonly realm: Realm;
+
+  constructor(def: AST.FunctionDefinition, realm: Realm) {
+    this.def = def;
+    this.realm = realm;
+  }
+
+  static fromASTAndRealm(
+    node: AST.FunctionDefinition,
+    realm: Realm
+  ): FunctionValue {
+    return new FunctionValue(node, realm);
   }
 
   get fn() {
-    return (...args: Value[]): Promise<Value> =>
-      evaluate(this.realm, this.node);
+    return (...args: OneResult[]): Promise<Value> => {
+      const funcName = this.def.args[0].args[0];
+      const callArguments = args.map((value) =>
+        getFunctionCallArgumentFromResult(value)
+      );
+
+      return evaluate(this.realm, {
+        type: 'function-call',
+        args: [
+          {
+            type: 'funcref',
+            args: [funcName],
+          },
+          {
+            type: 'argument-list',
+            args: callArguments,
+          },
+        ],
+      });
+    };
   }
 
   getData() {

@@ -1,7 +1,7 @@
 import Fraction from '@decipad/fraction';
 import { Value } from './Value';
 
-type ValueFunction = (...args: Value[]) => Result | Promise<Value>;
+type ValueFunction = (...args: Result[]) => Promise<Value>;
 
 export type ResultScalar =
   | bigint
