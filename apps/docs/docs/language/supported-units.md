@@ -18,6 +18,11 @@ Please bear that in mind when using our units. Approximations are marked with a 
 
 The standard [metric unit prefixes](https://en.wikipedia.org/wiki/Metric_prefix) are available in Decipad.
 
+```deci live
+1 metre in cm
+==> 100 cm
+```
+
 ## Length units
 
 The default unit is Metre (`meter`, `m`).

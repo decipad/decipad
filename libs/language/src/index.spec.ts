@@ -1068,6 +1068,52 @@ describe('number units work together', () => {
     });
   });
 
+  it('should convert 1cm into mm', async () => {
+    const run = await runCode(`1 cm in mm`);
+
+    expect(run).toMatchObject({
+      value: F(10),
+      type: t.number(U([u('m', { multiplier: 0.001 })])),
+    });
+  });
+
+  it('should convert 1 decimetre into centimetre', async () => {
+    const run = await runCode(`1 decimetre in centimetre`);
+
+    expect(run).toMatchObject({
+      value: F(10),
+      type: t.number(U([u('metre', { multiplier: 0.01 })])),
+    });
+  });
+
+  //
+  // > (new Fraction(1)).div(new Fraction(10).mul(9))
+  // { s: 1n, n: 1n, d: 90n }
+  // first we need to change the muiltipliers to be fractions instead of JS numbers
+  // (change the type)
+  // then, change the way we create multipliers in unit.ne
+  // then, compile the grammar
+  // then, run the typechecker
+  // and fix the errors
+  //
+  it('should convert 1mm into nm', async () => {
+    const run = await runCode(`1 mm in nm`);
+
+    expect(run).toMatchObject({
+      value: F(1_000_000),
+      type: t.number(U([u('m', { multiplier: 1e-9 })])),
+    });
+  });
+
+  it('should convert 1mm into μm', async () => {
+    const run = await runCode(`1 mm in μm`);
+
+    expect(run).toMatchObject({
+      value: F(1_000),
+      type: t.number(U([u('m', { multiplier: 1e-6 })])),
+    });
+  });
+
   it('converts to contracted unit (2)', async () => {
     expect(await runCode(`10 kg*m/sec^2 in newtons`)).toMatchObject({
       value: F(10),
