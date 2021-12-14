@@ -63,7 +63,7 @@ describe('callBuiltin', () => {
     ).toEqual(t.column(t.boolean(), 3));
 
     expect(
-      callBuiltinFunctor('contains', [
+      await callBuiltinFunctor('contains', [
         t.range(t.number([meter])),
         await t.column(t.number([meter]), 3),
       ])
@@ -79,7 +79,7 @@ describe('callBuiltin', () => {
     ).not.toBeNull();
 
     expect(
-      callBuiltinFunctor('contains', [t.date('month'), t.date('day')])
+      await callBuiltinFunctor('contains', [t.date('month'), t.date('day')])
     ).toEqual(t.boolean());
 
     expect(
@@ -131,7 +131,7 @@ describe('callBuiltin', () => {
     );
 
     expect(
-      callBuiltinFunctor('last', [await t.column(t.number([meter]), 3)])
+      await callBuiltinFunctor('last', [await t.column(t.number([meter]), 3)])
     ).toEqual(t.number([meter]));
   });
 
@@ -157,7 +157,7 @@ type Test = (
   build2: Builder,
   build3: Builder,
   buildOut: Builder
-) => void;
+) => Promise<void>;
 
 const typeDimTests: Record<string, Test> = {
   binopFunctor: async (build, build2, _, buildOut) => {
@@ -165,24 +165,24 @@ const typeDimTests: Record<string, Test> = {
     const n2 = await build2({ type: 'number' });
     const out = await buildOut({ type: 'number' });
 
-    expect(callBuiltinFunctor('+', [n, n2])).toEqual(out);
+    expect(await callBuiltinFunctor('+', [n, n2])).toEqual(out);
   },
   cmpFunctor: async (build, build2, _, buildOut) => {
     const n = await build({ type: 'number' });
     const n2 = await build2({ type: 'number' });
     const out = await buildOut({ type: 'boolean' });
 
-    expect(callBuiltinFunctor('>', [n, n2])).toEqual(out);
+    expect(await callBuiltinFunctor('>', [n, n2])).toEqual(out);
 
     expect(
-      callBuiltinFunctor('>', [
+      await callBuiltinFunctor('>', [
         await build({ type: 'number', unit: [meter] }),
         await build2({ type: 'number', unit: [meter] }),
       ])
     ).toEqual(out);
 
     expect(
-      callBuiltinFunctor('>', [
+      await callBuiltinFunctor('>', [
         await build({ type: 'number', unit: [meter] }),
         await build2({ type: 'number', unit: null }),
       ])
@@ -234,32 +234,32 @@ for (const [testName, testFn] of Object.entries(typeDimTests)) {
     t.column(await build2D(args), 42);
 
   /* eslint-disable jest/expect-expect */
-  it(`${testName} - Scalar`, () => {
-    testFn(buildScalar, buildScalar, buildScalar, buildScalar);
+  it(`${testName} - Scalar`, async () => {
+    await testFn(buildScalar, buildScalar, buildScalar, buildScalar);
   });
 
   it(`${testName} - 1D`, async () => {
-    testFn(build1D, build1D, build1D, build1D);
+    await testFn(build1D, build1D, build1D, build1D);
   });
 
   it(`${testName} - Scalar mixed with 1D`, async () => {
-    testFn(buildScalar, build1D, build1D, build1D);
+    await testFn(buildScalar, build1D, build1D, build1D);
   });
 
   it(`${testName} - 2D`, async () => {
-    testFn(build2D, build2D, build2D, build2D);
+    await testFn(build2D, build2D, build2D, build2D);
   });
 
   it(`${testName} - Scalar mixed with 2D`, async () => {
-    testFn(buildScalar, build2D, build2D, build2D);
+    await testFn(buildScalar, build2D, build2D, build2D);
   });
 
   it(`${testName} - Scalar mixed with 3D`, async () => {
-    testFn(buildScalar, build3D, build3D, build3D);
+    await testFn(buildScalar, build3D, build3D, build3D);
   });
 
   it(`${testName} - 1D mixed with 3D`, async () => {
-    testFn(build1D, build3D, build3D, build3D);
+    await testFn(build1D, build3D, build3D, build3D);
   });
   /* eslint-enable jest/expect-expect */
 }

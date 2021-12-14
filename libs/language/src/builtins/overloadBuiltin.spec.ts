@@ -68,6 +68,6 @@ describe('utils', () => {
 
     await expect(async () =>
       getOverloadedTypeFromType(await t.column(t.number(), 123))
-    ).toThrow();
+    ).rejects.toThrow();
   });
 });
