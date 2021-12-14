@@ -1,6 +1,6 @@
 import { AST } from '@decipad/language';
 import { Realm } from '../../interpreter';
-import { makeContext } from '../../infer';
+import { inferFunction, makeContext } from '../../infer';
 import { Column, FunctionValue, fromJS } from '../../interpreter/Value';
 import { build as t } from '../../type';
 import { tableGroupingOperators as operators } from './table-grouping-operators';
@@ -117,14 +117,17 @@ describe('table splitting and grouping operators', () => {
         },
       ],
     };
-    const aggregationFunctionType = t.functionPlaceholder(functionAST);
+    const ctx = makeContext();
+    const aggregationFunctionType = t.funktion(functionAST, ctx);
+    const argumentTypes = [
+      groupByColumnType,
+      outputColumnType,
+      aggregationFunctionType,
+    ];
+    await inferFunction(ctx, functionAST, argumentTypes);
 
     expect(
-      await operators.groupby.functorNoAutomap?.([
-        groupByColumnType,
-        outputColumnType,
-        aggregationFunctionType,
-      ])
+      await operators.groupby.functorNoAutomap!(argumentTypes)
     ).toMatchObject({
       columnNames: ['index', 'output'],
       errorCause: null,
@@ -139,7 +142,7 @@ describe('table splitting and grouping operators', () => {
     );
     const aggregationFunction = FunctionValue.fromASTAndRealm(
       functionAST,
-      new Realm(makeContext())
+      new Realm(ctx)
     );
     const result = await operators.splitby.fnValuesNoAutomap?.([
       groupByColumn,

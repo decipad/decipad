@@ -117,7 +117,7 @@ it('can stringify a type', async () => {
       "kind": "date",
     }
   `);
-  expect(serializeType(t.functionPlaceholder())).toMatchInlineSnapshot(`
+  expect(serializeType(t.funktion())).toMatchInlineSnapshot(`
     Object {
       "kind": "function",
     }

@@ -48,7 +48,7 @@ it('can be stringified', async () => {
 });
 
 it('can be stringified in basic form', async () => {
-  expect(t.functionPlaceholder().toBasicString()).toEqual('function');
+  expect(t.funktion().toBasicString()).toEqual('function');
   expect(t.number().toBasicString()).toEqual('number');
   expect(t.number([meter]).toBasicString()).toEqual('meters');
   expect(t.number(units(meter, second)).toBasicString()).toEqual(

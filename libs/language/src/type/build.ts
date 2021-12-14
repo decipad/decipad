@@ -2,6 +2,7 @@ import produce from 'immer';
 import { AST, Time } from '..';
 import { InferError, Type, TypeName } from '.';
 import { getDefined, units } from '../utils';
+import { Context } from '../infer';
 
 // "scalar" is a legacy name
 export const scalar = (type: TypeName) =>
@@ -96,12 +97,14 @@ export const column = (
   }
 };
 
-export const functionPlaceholder = (node?: AST.FunctionDefinition) =>
+export const funktion = (node?: AST.FunctionDefinition, ctx?: Context) =>
   produce(new Type(), (fType) => {
     fType.functionness = true;
     if (node) {
       fType.node = node;
     }
+
+    fType.context = ctx;
   });
 
 export const impossible = (errorCause: string | InferError) => {
