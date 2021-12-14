@@ -60,28 +60,21 @@ const allBorderStyles = css(innerBorderStyles, {
     },
 });
 
-const fullWidthStyles = css({
-  width: '100%',
-});
-
 type Border = 'all' | 'inner';
 
 interface TableProps {
   border?: Border;
   children?: ReactNode;
-  fullWidth?: boolean;
 }
 
 export const Table = ({
   border: b = 'all',
   children,
-  fullWidth,
 }: TableProps): ReturnType<FC> => (
   <table
     css={[
       tableBaseStyles,
       borderRadiusStyles,
-      fullWidth && fullWidthStyles,
       b === 'all' && allBorderStyles,
       b === 'inner' && innerBorderStyles,
     ]}

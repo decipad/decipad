@@ -39,10 +39,7 @@ export const ColumnResult = ({
   }
 
   return (
-    <Table
-      border={isNestedColumnOrTable(parentType) ? 'inner' : 'all'}
-      fullWidth
-    >
+    <Table border={isNestedColumnOrTable(parentType) ? 'inner' : 'all'}>
       {/* TODO: Column caption should say the name of the variable (if there is one. */}
       <tbody>
         {(value as Interpreter.ResultColumn).map((row, rowIndex) => {
@@ -60,6 +57,7 @@ export const ColumnResult = ({
               <TableData>
                 <div
                   css={[
+                    { display: 'grid' },
                     !isNestedColumnOrTable(type) && cellPaddingStyles,
                     // In case there is a nested dimension but no labels (ie. the nested dimension
                     // will render in the first column), we need to give it some space from the row

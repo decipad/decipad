@@ -30,6 +30,8 @@ export const DefaultResultStyles = chakra(Box, {
     color: 'black',
     ...commonStyles,
     w: '100%',
+
+    display: 'grid',
   },
 });
 

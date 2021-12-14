@@ -4,13 +4,13 @@ import {
   getAllByRole as getAllDescendantsByRole,
 } from '@testing-library/react';
 import { runCode } from '@decipad/language';
+import { findParentWithStyle } from '@decipad/dom-test-utils';
 
 import { ColumnResult } from '..';
 import {
   ResultsContextProvider,
   ResultsContextValue,
 } from '../../lib/Contexts';
-import { findParentWithStyle } from '@decipad/dom-test-utils';
 
 function withResultContextWrapper(value: Partial<ResultsContextValue>): FC {
   return ({ children }) => {

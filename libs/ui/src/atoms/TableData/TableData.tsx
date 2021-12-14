@@ -7,12 +7,17 @@ import {
   p14Medium,
   setCssVar,
 } from '../../primitives';
+import { table } from '../../styles';
 import { tableRowCounter } from '../../utils';
 
 const tdBaseStyles = css(p14Medium, {
+  display: 'grid',
+  overflowX: 'hidden',
+  alignItems: 'center',
+
   background: cssVar('backgroundColor'),
 
-  height: '36px',
+  minHeight: table.tdMinHeight,
   verticalAlign: 'middle',
 
   '&:focus-within': {

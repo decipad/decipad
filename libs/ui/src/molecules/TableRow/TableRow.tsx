@@ -3,12 +3,13 @@ import { Children, FC, ReactNode } from 'react';
 import { isElement } from 'react-is';
 import { TableData } from '../../atoms';
 import { Minus } from '../../icons';
+import { table } from '../../styles';
 import { noop } from '../../utils';
 import { EditableTableData } from '../index';
 
 const tdStyles = css({
   // Each row is as tall as the tallest cell, so our rows are at least this high.
-  height: '36px',
+  minHeight: table.tdMinHeight,
   padding: 0,
 });
 
@@ -37,7 +38,15 @@ export const TableRow = ({
   readOnly = false,
 }: TableRowProps): ReturnType<FC> => {
   return (
-    <tr>
+    <tr
+      css={{
+        display: 'grid',
+        gridTemplate: table.rowTemplate(
+          Children.toArray(children).length,
+          readOnly
+        ),
+      }}
+    >
       {Children.map(children, (child) => {
         if (child == null) {
           return null;

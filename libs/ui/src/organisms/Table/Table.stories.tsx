@@ -51,13 +51,4 @@ export const NormalWithHeaders: Story = () => (
   </Table>
 );
 
-export const FullWidth: Story = () => <Table fullWidth>{body}</Table>;
-
-export const FullWidthWithHeaders: Story = () => (
-  <Table fullWidth>
-    {headers}
-    {body}
-  </Table>
-);
-
 export const InnerBorders: Story = () => <Table border="inner">{body}</Table>;

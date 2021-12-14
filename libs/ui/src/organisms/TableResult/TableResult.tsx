@@ -8,7 +8,8 @@ import { TableData, TableHeader } from '../../atoms';
 import { TableHeaderRow, TableRow } from '../../molecules';
 
 const cellWrapperStyles = css({
-  padding: '0 12px',
+  overflowX: 'hidden',
+  padding: '2px 12px',
 });
 
 export function toTableHeaderType(type: Type): TableCellType {
@@ -46,7 +47,7 @@ export const TableResult = ({
   const tableLength = value[0].length;
 
   return (
-    <Table fullWidth>
+    <Table>
       <thead>
         <TableHeaderRow readOnly>
           {columnNames?.map((columnName, index) => (

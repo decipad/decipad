@@ -1,7 +1,6 @@
 import { render } from '@testing-library/react';
 import { TableData } from '../../atoms';
 import { TableRow } from '../../molecules';
-import { findParentWithStyle } from '../../test-utils';
 import { Table } from './Table';
 
 const body = (
@@ -26,19 +25,4 @@ it('renders children', () => {
   expect(rows).toHaveLength(2);
   expect(cells).toHaveLength(4);
   [...rows, ...cells].forEach((element) => expect(element).toBeVisible());
-});
-
-describe('fullWidth prop', () => {
-  it('should render table at full width', () => {
-    const { getByRole, rerender } = render(<Table>{body}</Table>);
-
-    expect(findParentWithStyle(getByRole('table'), 'width')).toBeNull();
-
-    rerender(<Table fullWidth>{body}</Table>);
-
-    expect(findParentWithStyle(getByRole('table'), 'width')).toHaveProperty(
-      'width',
-      '100%'
-    );
-  });
 });
