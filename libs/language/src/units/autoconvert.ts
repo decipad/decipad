@@ -24,8 +24,8 @@ function convertFromNoMultipliers(n: Fraction, units: Units | null): Fraction {
   );
 }
 
-function autoconvertArgument(value: Value, type: Type): Value {
-  const typeLowestDims = type.reducedToLowest();
+async function autoconvertArgument(value: Value, type: Type): Promise<Value> {
+  const typeLowestDims = await type.reducedToLowest();
   if (typeLowestDims.unit) {
     return automapValues([type], [value], ([value]) => {
       const n = getInstanceof(value.getData(), Fraction);
@@ -43,8 +43,11 @@ function autoconvertArgument(value: Value, type: Type): Value {
   return value;
 }
 
-export function autoconvertResult(value: Value, type: Type): Value {
-  const typeLowestDims = type.reducedToLowest();
+export async function autoconvertResult(
+  value: Value,
+  type: Type
+): Promise<Value> {
+  const typeLowestDims = await type.reducedToLowest();
   if (typeLowestDims.unit) {
     return automapValues([type], [value], ([value]) => {
       const n = getInstanceof(value.getData(), Fraction);
@@ -62,7 +65,10 @@ export function autoconvertResult(value: Value, type: Type): Value {
   return value;
 }
 
-export function autoconvertArguments(values: Value[], types: Type[]): Value[] {
+export function autoconvertArguments(
+  values: Value[],
+  types: Type[]
+): Promise<Value[]> {
   return zip(values, types).map(([value, type]) =>
     autoconvertArgument(value, type)
   );

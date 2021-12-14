@@ -202,7 +202,7 @@ describe('Multidimensional operations', () => {
         (X.Col + Y.Col) + (X.Col / 10)
       `)
     ).toMatchObject({
-      type: t.column(t.column(t.number(), 2, 'Y', 0), 3, 'X', 0),
+      type: t.column(await t.column(t.number(), 2, 'Y', 0), 3, 'X', 0),
       value: [
         [F(1011, 10), F(2011, 10)],
         [F(511, 5), F(1011, 5)],
@@ -218,7 +218,7 @@ describe('Multidimensional operations', () => {
         (X.Col + Y.Col) + (Y.Col / 1000)
       `)
     ).toMatchObject({
-      type: t.column(t.column(t.number(), 2, 'Y', 0), 3, 'X', 0),
+      type: t.column(await t.column(t.number(), 2, 'Y', 0), 3, 'X', 0),
       value: [
         [F(1011, 10), F(1006, 5)],
         [F(1021, 10), F(1011, 5)],
@@ -677,7 +677,7 @@ describe('Injected external data', () => {
       await runAST(block(n('externalref', 'random-id')), {
         externalData: {
           'random-id': {
-            type: t.column(t.string(), 2),
+            type: await t.column(t.string(), 2),
             value: Column.fromValues([
               Scalar.fromValue('Hello'),
               Scalar.fromValue('World'),

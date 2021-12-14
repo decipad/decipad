@@ -4,10 +4,10 @@ import { tableOperators as operators } from './table-operators';
 import { F } from '../../utils';
 
 describe('table operators', () => {
-  it('concatenates tables', () => {
+  it('concatenates tables', async () => {
     expect(
-      operators.concatenate
-        .fnValues?.(
+      (
+        await operators.concatenate.fnValues!(
           Column.fromNamedValues(
             [fromJS([1, 2, 3]), fromJS(['Hello', 'World', 'Sup'])],
             ['Numbers', 'Strings']
@@ -18,7 +18,7 @@ describe('table operators', () => {
             ['Numbers', 'Strings']
           )
         )
-        ?.getData()
+      ).getData()
     ).toMatchInlineSnapshot(`
       Array [
         Array [
@@ -44,14 +44,14 @@ describe('table operators', () => {
       });
 
     expect(
-      operators.concatenate.functor?.([tNumber(1), tNumber(2)])
+      operators.concatenate.functor?.([await tNumber(1), await tNumber(2)])
     ).toMatchObject({
       tableLength: 3,
     });
   });
 
-  it('looks things up', () => {
-    const tableType = t.table({
+  it('looks things up', async () => {
+    const tableType = await t.table({
       length: 123,
       columnNames: ['Index', 'Value'],
       columnTypes: [t.string(), t.number()],
@@ -65,10 +65,9 @@ describe('table operators', () => {
     expect(functor?.([tableType, t.string()]).toString()).toMatchInlineSnapshot(
       `"row [ Index = <string>, Value = <number> ]"`
     );
-    expect(fnValues?.(tableValue, fromJS('The Thing')).getData()).toEqual([
-      'The Thing',
-      F(12345),
-    ]);
+    expect(
+      (await fnValues!(tableValue, fromJS('The Thing'))).getData()
+    ).toEqual(['The Thing', F(12345)]);
     expect(() =>
       fnValues?.(tableValue, fromJS('Not found'))
     ).toThrowErrorMatchingInlineSnapshot(

@@ -24,7 +24,7 @@ export const miscOperators: Record<string, BuiltinSpec> = {
           compare(bNumber, aStart) >= 0 && compare(bNumber, aEnd) <= 0
         );
       },
-      functor: ([a, b]): Type =>
+      functor: ([a, b]) =>
         Type.combine(
           a.isRange(),
           b.isScalar('number').noUnitsOrSameUnitsAs(a.getRangeOf()),

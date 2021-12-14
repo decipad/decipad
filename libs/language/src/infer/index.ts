@@ -74,7 +74,7 @@ export const inferExpression = wrap(
           expr.args.map((expr) => () => inferExpression(ctx, getDefined(expr)))
         );
 
-        return Type.combine(start, end).mapType(() => {
+        return (await Type.combine(start, end)).mapType(() => {
           const rangeOf =
             start.date != null
               ? start.sameAs(end)
@@ -125,14 +125,14 @@ export const inferExpression = wrap(
         const tableName =
           thing.type === 'ref' ? thing.args[0] : table.indexName;
 
-        const getFromTableOrRow = (
+        const getFromTableOrRow = async (
           names: string[],
           types: Type[]
-        ): [Type, number] => {
+        ): Promise<[Type, number]> => {
           const index = names.indexOf(propName);
           if (index < 0) {
             return [
-              t.impossible(
+              await t.impossible(
                 `The property ${propName} does not exist in ${tableName}`
               ),
               index,
@@ -148,7 +148,7 @@ export const inferExpression = wrap(
           table?.columnTypes != null &&
           table?.tableLength != null
         ) {
-          const [column, columnIndex] = getFromTableOrRow(
+          const [column, columnIndex] = await getFromTableOrRow(
             table.columnNames,
             table.columnTypes
           );
@@ -160,7 +160,7 @@ export const inferExpression = wrap(
           );
         } else {
           const { rowCellNames, rowCellTypes } = table;
-          const [type] = getFromTableOrRow(
+          const [type] = await getFromTableOrRow(
             getDefined(rowCellNames),
             getDefined(rowCellTypes)
           );

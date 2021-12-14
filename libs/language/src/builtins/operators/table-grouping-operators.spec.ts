@@ -1,14 +1,15 @@
-import { Column, fromJS } from '../../interpreter/Value';
+import { AST } from '@decipad/language';
+import { Column, FunctionValue, fromJS } from '../../interpreter/Value';
 import { build as t } from '../../type';
 import { tableGroupingOperators as operators } from './table-grouping-operators';
 
 describe('table splitting and grouping operators', () => {
-  it('splitby column', () => {
-    const groupByColumnType = t.column(t.number(), 3, undefined, 1);
-    const tableType = t.table({
+  it('splitby column', async () => {
+    const groupByColumnType = await t.column(t.number(), 3, undefined, 1);
+    const tableType = await t.table({
       length: 3,
       columnNames: ['initial_index', 'other_column'],
-      columnTypes: [t.column(t.string(), 3), groupByColumnType],
+      columnTypes: [await t.column(t.string(), 3), groupByColumnType],
     });
 
     expect(
@@ -29,7 +30,7 @@ describe('table splitting and grouping operators', () => {
       [initialIndexColumn, groupByColumn],
       ['initial_index', 'other_column']
     );
-    const result = operators.splitby.fnValuesNoAutomap?.([
+    const result = await operators.splitby.fnValuesNoAutomap?.([
       table,
       groupByColumn,
     ]);
@@ -76,16 +77,51 @@ describe('table splitting and grouping operators', () => {
       `);
   });
 
-  it('groupby', () => {
-    const groupByColumnType = t.column(t.number(), 3, undefined, 1);
-    const outputColumnType = t.column(t.number(), 3, undefined, 1);
-    const aggregationFunction = (a) => a;
+  it('groupby', async () => {
+    const groupByColumnType = await t.column(t.number(), 3, undefined, 1);
+    const outputColumnType = await t.column(t.number(), 3, undefined, 1);
+    const functionAST: AST.FunctionDefinition = {
+      type: 'function-definition',
+      args: [
+        { type: 'funcdef', args: ['mysum'] },
+        {
+          type: 'argument-names',
+          args: [
+            { type: 'def', args: ['a'] },
+            { type: 'def', args: ['b'] },
+          ],
+        },
+        {
+          type: 'block',
+          id: 'id',
+          args: [
+            {
+              type: 'function-call',
+              args: [
+                {
+                  type: 'funcref',
+                  args: ['+'],
+                },
+                {
+                  type: 'argument-list',
+                  args: [
+                    { type: 'ref', args: ['a'] },
+                    { type: 'ref', args: ['b'] },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const aggregationFunctionType = t.functionPlaceholder(functionAST);
 
     expect(
-      operators.splitby.functorNoAutomap?.([
+      operators.groupby.functorNoAutomap?.([
         groupByColumnType,
         outputColumnType,
-        aggregationFunction,
+        aggregationFunctionType,
       ])
     ).toMatchObject({
       columnNames: ['index', 'output'],
@@ -99,7 +135,8 @@ describe('table splitting and grouping operators', () => {
     const outputColumn = Column.fromValues(
       ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map(fromJS)
     );
-    const result = operators.splitby.fnValuesNoAutomap?.([
+    const aggregationFunction = FunctionValue.fromAST(functionAST);
+    const result = await operators.splitby.fnValuesNoAutomap?.([
       groupByColumn,
       outputColumn,
       aggregationFunction,

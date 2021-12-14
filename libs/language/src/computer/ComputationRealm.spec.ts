@@ -26,10 +26,10 @@ it('evictStatement', () => {
   expect(realm.inferContext.stack.has('A')).toBe(false);
 });
 
-it('getIndexLabels', () => {
+it('getIndexLabels', async () => {
   realm.inferContext.stack.set(
     'DimName',
-    buildType.table({
+    await buildType.table({
       indexName: 'DimName',
       length: 1,
       columnTypes: [buildType.string(), buildType.number()],
@@ -55,10 +55,10 @@ it('getIndexLabels', () => {
   `);
 });
 
-it('getIndexLabels with numbers', () => {
+it('getIndexLabels with numbers', async () => {
   realm.inferContext.stack.set(
     'Diabetes',
-    buildType.table({
+    await buildType.table({
       indexName: 'Diabetes',
       length: 1,
       columnTypes: [buildType.number()],
@@ -81,10 +81,10 @@ it('getIndexLabels with numbers', () => {
   `);
 });
 
-it('getIndexLabels with dates', () => {
+it('getIndexLabels with dates', async () => {
   realm.inferContext.stack.set(
     'Dates',
-    buildType.table({
+    await buildType.table({
       indexName: 'Dates',
       length: 1,
       columnTypes: [buildType.date('month')],

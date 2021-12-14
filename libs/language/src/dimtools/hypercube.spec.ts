@@ -166,13 +166,17 @@ describe('nesting', () => {
 });
 
 describe('can be turned from, and into, Column values', () => {
-  const fromCol = DimensionalValue.fromValue(
-    jsCol([
-      [1n, 2n, 3n],
-      [4n, 5n, 6n],
-    ]),
-    t.column(t.column(t.number(), 3, 'X'), 2, 'Y')
-  );
+  let fromCol: DimensionalValue;
+
+  beforeAll(async () => {
+    fromCol = DimensionalValue.fromValue(
+      jsCol([
+        [1n, 2n, 3n],
+        [4n, 5n, 6n],
+      ]),
+      await t.column(await t.column(t.number(), 3, 'X'), 2, 'Y')
+    );
+  });
 
   it('can be created from a column', () => {
     expect(fromCol.materialize()).toEqual([
@@ -195,17 +199,17 @@ describe('can be turned from, and into, Column values', () => {
     );
   });
 
-  it('can be created and re-columned if dim names are null', () => {
+  it('can be created and re-columned if dim names are null', async () => {
     const oneD = DimensionalValue.fromValue(
       jsCol([1n, 2n]),
-      t.column(t.number(), 2, null)
+      await t.column(t.number(), 2, null)
     );
     const twoD = DimensionalValue.fromValue(
       jsCol([
         [1n, 2n],
         [2n, 3n],
       ]),
-      t.column(t.column(t.number(), 1, null), 2, null)
+      await t.column(await t.column(t.number(), 1, null), 2, null)
     );
     expect(materializeToValue(oneD).getData()).toEqual([F(1), F(2)]);
     expect(oneD.dimensions).toEqual([

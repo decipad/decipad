@@ -2,7 +2,7 @@ import produce from 'immer';
 import { getDefined } from '@decipad/utils';
 import { BuiltinSpec } from '../interfaces';
 import { Type } from '../../type';
-import { Column } from '../../interpreter/Value';
+import { Column, FunctionValue } from '../../interpreter/Value';
 import { getInstanceof } from '../../utils';
 import { RuntimeError } from '../../interpreter';
 
@@ -64,16 +64,20 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
 
   groupby: {
     argCount: 3,
-    functorNoAutomap: ([column, outputColumn, aggregationFn]) =>
-      Type.combine(
+    functorNoAutomap: async ([column, outputColumn, aggregationFn]) => {
+      const reducerArgType = outputColumn.reduced();
+      return Type.combine(
         outputColumn.isColumn(),
         column.isColumn().withColumnSize(outputColumn.columnSize),
-        aggregationFn.isFunction() // TODO: infer function type given arguments
-      ),
-    fnValuesNoAutomap: ([_byColumn, _outputColumn, _aggregationFn]) => {
+        await aggregationFn
+          .isFunction()
+          .returnTypefromArgTypes([reducerArgType, reducerArgType])
+      );
+    },
+    fnValuesNoAutomap: async ([_byColumn, _outputColumn, _aggregationFn]) => {
       const byColumn = getInstanceof(_byColumn, Column);
       const outputColumn = getInstanceof(_outputColumn, Column);
-      const aggregationFn = getInstanceof(_aggregationFn, Function);
+      const aggregationFn = getInstanceof(_aggregationFn, FunctionValue);
 
       const sortMap = byColumn.sortMap();
       const sortedColumn = byColumn.applyMap(sortMap);
@@ -83,7 +87,12 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
         outputColumn.slice(start, end)
       );
       const uniqueSortedColumn = sortedColumn.applyMap(uniqueIndexes);
-      const aggregated = slices.map(aggregationFn);
+      const aggFn = aggregationFn.fn;
+      const aggregated = await Promise.all(
+        slices.map((slice) =>
+          slice.getData().reduce(async (acc, elem) => aggFn(await acc, elem))
+        )
+      );
       return Column.fromValues([
         uniqueSortedColumn,
         Column.fromValues(aggregated),

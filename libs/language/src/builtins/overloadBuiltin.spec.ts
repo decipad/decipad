@@ -1,6 +1,5 @@
 import { Column, Date, fromJS, TimeQuantity } from '../interpreter/Value';
 import { InferError, build as t } from '../type';
-import { getDefined } from '../utils';
 import {
   getOverloadedTypeFromType,
   getOverloadedTypeFromValue,
@@ -29,14 +28,10 @@ it('chooses the correct overload for a value', () => {
   expect(() => plus.fnValues!(fromJS('notnumberpls'), fromJS(1))).toThrow();
 });
 
-it('chooses the correct overload for a type', () => {
-  expect(getDefined(plus.functor)([t.number(), t.number()])).toEqual(
-    t.number()
-  );
-  expect(getDefined(plus.functor)([t.string(), t.string()])).toEqual(
-    t.string()
-  );
-  expect(getDefined(plus.functor)([t.number(), t.string()]).errorCause).toEqual(
+it('chooses the correct overload for a type', async () => {
+  expect(await plus.functor!([t.number(), t.number()])).toEqual(t.number());
+  expect(await plus.functor!([t.string(), t.string()])).toEqual(t.string());
+  expect((await plus.functor!([t.number(), t.string()])).errorCause).toEqual(
     InferError.badOverloadedBuiltinCall('+', ['number', 'string'])
   );
 });
@@ -54,7 +49,7 @@ describe('utils', () => {
     expect(() => getOverloadedTypeFromValue(new Column([fromJS(1)]))).toThrow();
   });
 
-  it('getOverloadTypeFromType', () => {
+  it('getOverloadTypeFromType', async () => {
     expect(getOverloadedTypeFromType(t.string())).toEqual('string');
     expect(getOverloadedTypeFromType(t.number())).toEqual('number');
     expect(getOverloadedTypeFromType(t.boolean())).toEqual('boolean');
@@ -62,17 +57,17 @@ describe('utils', () => {
     expect(getOverloadedTypeFromType(t.timeQuantity([]))).toEqual(
       'time-quantity'
     );
-    expect(() =>
+    await expect(async () =>
       getOverloadedTypeFromType(
-        t.table({ length: 1, columnTypes: [], columnNames: [] })
+        await t.table({ length: 1, columnTypes: [], columnNames: [] })
       )
-    ).toThrow();
-    expect(() =>
-      getOverloadedTypeFromType(t.row([t.string()], ['A']))
-    ).toThrow();
+    ).rejects.toThrow();
+    await expect(async () =>
+      getOverloadedTypeFromType(await t.row([t.string()], ['A']))
+    ).rejects.toThrow();
 
-    expect(() =>
-      getOverloadedTypeFromType(t.column(t.number(), 123))
+    await expect(async () =>
+      getOverloadedTypeFromType(await t.column(t.number(), 123))
     ).toThrow();
   });
 });

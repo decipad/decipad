@@ -452,12 +452,18 @@ describe('tables', () => {
 });
 
 describe('Property access', () => {
-  const scopeWithTable = makeContext({
-    initialGlobalScope: [
-      ['Table', objectToTableType('Table', 3, { Col: t.number() })],
-      ['Row', t.row([t.string()], ['Name'])],
-      ['NotATable', t.number()],
-    ],
+  let scopeWithTable: ReturnType<typeof makeContext>;
+  beforeAll(async () => {
+    scopeWithTable = makeContext({
+      initialGlobalScope: [
+        [
+          'Table',
+          await objectToTableType('Table', 3, { Col: await t.number() }),
+        ],
+        ['Row', await t.row([t.string()], ['Name'])],
+        ['NotATable', await t.number()],
+      ],
+    });
   });
 
   it('Accesses columns in tables', async () => {
@@ -497,9 +503,9 @@ it('infers refs', async () => {
   expect(await inferExpression(scopeWithVariable, r('N'))).toEqual(t.number());
 
   expect(await inferExpression(scopeWithVariable, r('MissingVar'))).toEqual(
-    t
-      .impossible(InferError.missingVariable('MissingVar'))
-      .inNode(r('MissingVar'))
+    (await t.impossible(InferError.missingVariable('MissingVar'))).inNode(
+      r('MissingVar')
+    )
   );
 });
 
@@ -647,7 +653,7 @@ describe('Units', () => {
 
     const badUnitsError = InferError.expectedUnit(units(degC), units(seconds));
     expect(await inferExpression(ctxForError, badUnits)).toEqual(
-      t.impossible(badUnitsError).inNode(badUnits)
+      (await t.impossible(badUnitsError)).inNode(badUnits)
     );
   });
 

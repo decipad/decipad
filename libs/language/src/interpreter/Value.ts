@@ -8,9 +8,10 @@ import {
   getSpecificity,
   sortTimeUnits,
 } from '../date';
-import { RuntimeError } from '.';
+import { RuntimeError } from './RuntimeError';
 import { Unknown } from './Unknown';
 import { compare } from './compare-values';
+import { evaluate } from './evaluate';
 
 export interface Value {
   getData(): Interpreter.OneResult;
@@ -427,6 +428,27 @@ export class MappedColumn extends Column {
   }
 }
 
+export class FunctionValue implements Value {
+  private readonly node: AST.Node;
+
+  constructor(node: AST.Node) {
+    this.node = node;
+  }
+
+  static fromAST(node: AST.Node): FunctionValue {
+    return new FunctionValue(node);
+  }
+
+  get fn() {
+    return (...args: Value[]): Promise<Value> =>
+      evaluate(this.realm, this.node);
+  }
+
+  getData() {
+    return this.fn;
+  }
+}
+
 type FromJSOneArg = Interpreter.OneResult | number;
 type FromJSArg = FromJSOneArg | FromJSOneArg[];
 
@@ -434,6 +456,9 @@ export const fromJS = (thing: FromJSArg): AnyValue => {
   // TODO this doesn't distinguish Range/Date from Column, and it can't possibly do it!
   if (thing == null) {
     throw new TypeError('result cannot be null');
+  }
+  if (typeof thing === 'function') {
+    throw new TypeError('value cannot be function');
   }
   if (!Array.isArray(thing)) {
     return Scalar.fromValue(thing);

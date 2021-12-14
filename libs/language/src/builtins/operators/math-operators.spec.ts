@@ -55,11 +55,11 @@ describe('math operators', () => {
     );
   });
 
-  it('averageif: averages the elements against boolean elements in a second list', () => {
+  it('averageif: averages the elements against boolean elements in a second list', async () => {
     expect(
       operators.averageif.functorNoAutomap!([
-        t.column(t.number(), 3),
-        t.column(t.boolean(), 3),
+        await t.column(t.number(), 3),
+        await t.column(t.boolean(), 3),
       ])
     ).toMatchObject(t.number());
 

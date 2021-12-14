@@ -71,7 +71,7 @@ export function serializeType(type: Type): SerializedType {
 }
 
 /* eslint-disable-next-line consistent-return */
-export function deserializeType(type: SerializedType): Type {
+export async function deserializeType(type: SerializedType): Promise<Type> {
   switch (type.kind) {
     case 'number':
       return t.number(type.unit);
@@ -82,19 +82,21 @@ export function deserializeType(type: SerializedType): Type {
     case 'date':
       return t.date(type.date);
     case 'range':
-      return t.range(deserializeType(type.rangeOf));
+      return t.range(await deserializeType(type.rangeOf));
     case 'column':
-      return t.column(deserializeType(type.cellType), type.columnSize);
+      return t.column(await deserializeType(type.cellType), type.columnSize);
     case 'table':
       const { tableLength, columnTypes, columnNames } = type;
       return t.table({
         length: tableLength,
-        columnTypes: columnTypes.map((t) => deserializeType(t)),
+        columnTypes: await Promise.all(
+          columnTypes.map((t) => deserializeType(t))
+        ),
         columnNames,
       });
     case 'row':
       return t.row(
-        type.rowCellTypes.map((t) => deserializeType(t)),
+        await Promise.all(type.rowCellTypes.map((t) => deserializeType(t))),
         type.rowCellNames
       );
     case 'time-quantity':

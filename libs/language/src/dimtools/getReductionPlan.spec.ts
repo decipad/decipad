@@ -2,23 +2,32 @@ import { IndexNames } from './common';
 import { getReductionPlan } from './getReductionPlan';
 import { build, Type } from '../type';
 
-const testReduction = (
+const testReduction = async (
   cardinalities: number[],
   expectedCardinalities: number[],
   indexNames: IndexNames
 ) => {
   // getReductionPlan wants something that's instanceof Column
-  const mockCardinality = (cardinality: number, index: string | null): Type => {
+  const mockCardinality = async (
+    cardinality: number,
+    index: string | null
+  ): Promise<Type> => {
     if (cardinality === 1) {
       return build.string();
     } else {
-      return build.column(mockCardinality(cardinality - 1, null), 123, index);
+      return build.column(
+        await mockCardinality(cardinality - 1, null),
+        123,
+        index
+      );
     }
   };
 
   const whichToReduce = getReductionPlan(
-    cardinalities.map((cardinality, index) =>
-      mockCardinality(cardinality, indexNames[index])
+    await Promise.all(
+      cardinalities.map((cardinality, index) =>
+        mockCardinality(cardinality, indexNames[index])
+      )
     ),
     expectedCardinalities
   );
@@ -70,18 +79,18 @@ describe('multi-index arguments', () => {
     indices: IndexNames;
     targetCardinality?: number;
   }
-  const testMultiIndexReduction = (...mockArgs: MockArg[]) => {
-    const mockType = (indices: IndexNames): Type => {
+  const testMultiIndexReduction = async (...mockArgs: MockArg[]) => {
+    const mockType = async (indices: IndexNames): Promise<Type> => {
       if (!indices.length) {
         return build.number();
       } else {
         const [index, ...nextIndices] = indices;
-        return build.column(mockType(nextIndices), 123, index);
+        return build.column(await mockType(nextIndices), 123, index);
       }
     };
 
     return getReductionPlan(
-      mockArgs.map((a) => mockType(a.indices)),
+      await Promise.all(mockArgs.map((a) => mockType(a.indices))),
       mockArgs.map((a) => a.targetCardinality ?? 1)
     ).join(', ');
   };

@@ -6,8 +6,8 @@ import { materializeToValue } from './materialize';
 import { DimensionalValue } from './multidimensional-utils';
 import { SwappedHypercube } from './SwappedHypercube';
 
-export const dimSwapTypes = (dominantIndexName: string, type: Type) => {
-  return type.isColumn().mapType((matrix) => {
+export const dimSwapTypes = async (dominantIndexName: string, type: Type) => {
+  return (await type.isColumn()).mapType((matrix) => {
     const types = linearizeType(matrix);
     const scalarTip = getDefined(types.pop());
 

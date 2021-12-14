@@ -35,7 +35,7 @@ it('detects unfinished syntax and raises a Recoverable error', async () => {
 });
 
 describe('stringify', () => {
-  it('stringifies basic stuff', () => {
+  it('stringifies basic stuff', async () => {
     expect(stringifyResult(F(10), t.number())).toEqual(`${chalk.blue('10')}`);
 
     expect(stringifyResult([F(1), F(10)], t.range(t.number()))).toEqual(
@@ -46,7 +46,7 @@ describe('stringify', () => {
       `month ${chalk.blue('2020-01')}`
     );
 
-    expect(stringifyResult([1n, 2n], t.column(t.number(), 2))).toEqual(
+    expect(stringifyResult([1n, 2n], await t.column(t.number(), 2))).toEqual(
       `[ ${chalk.blue('1')}, ${chalk.blue('2')} ]`
     );
 
@@ -56,7 +56,7 @@ describe('stringify', () => {
           [1n, 2n],
           ['hi', 'lol'],
         ],
-        t.table({
+        await t.table({
           length: 2,
           columnTypes: [t.number(), t.string()],
           columnNames: ['Numbers', 'Strings'],

@@ -219,7 +219,7 @@ it('can pass on injected data', async () => {
   injectedBlock.id = 'blockid';
   const externalData: AnyMapping<InjectableExternalData> = {
     'external-reference-id': {
-      type: t.column(t.string(), 2),
+      type: await t.column(t.string(), 2),
       value: Column.fromValues([
         Scalar.fromValue('Hello'),
         Scalar.fromValue('World'),

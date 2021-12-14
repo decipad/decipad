@@ -15,7 +15,7 @@ import {
 } from './units';
 
 const checker = <Args extends unknown[]>(
-  fn: (...args: Args) => Type
+  fn: (...args: Args) => Type | Promise<Type>
 ): typeof fn => {
   return function typeChecker(...args: Args) {
     if (args.some((a) => a instanceof Type && a.functionness)) {
@@ -274,7 +274,7 @@ export const divideUnit = checker(
   }
 );
 
-export const sameAs = checker((me: Type, other: Type) => {
+export const sameAs = checker(async (me: Type, other: Type) => {
   const ensurers = [
     sameScalarnessAs,
     sameColumnessAs,
@@ -285,7 +285,8 @@ export const sameAs = checker((me: Type, other: Type) => {
 
   let type = me;
   for (const cmp of ensurers) {
-    type = cmp(type, other);
+    // eslint-disable-next-line no-await-in-loop
+    type = await cmp(type, other);
     if (type.errorCause) return type;
   }
 

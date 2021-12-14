@@ -74,16 +74,16 @@ const resultsToUpdates = (results: InBlockResult[]) => {
   return ret;
 };
 
-const resultFromRuntimeError = (
+const resultFromRuntimeError = async (
   error: RuntimeError,
   location: ValueLocation
-): InBlockResult => {
+): Promise<InBlockResult> => {
   const [blockId, statementIndex] = location;
   return {
     blockId,
     statementIndex,
     value: null,
-    valueType: t.impossible(error.message),
+    valueType: await t.impossible(error.message),
   };
 };
 
@@ -100,7 +100,8 @@ export const computeProgram = async (
       results.push(result);
     } catch (err) {
       if (err instanceof RuntimeError) {
-        results.push(resultFromRuntimeError(err, location));
+        // eslint-disable-next-line no-await-in-loop
+        results.push(await resultFromRuntimeError(err, location));
       } else {
         throw err;
       }

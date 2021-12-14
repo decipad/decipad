@@ -3,11 +3,11 @@ import { build as t } from '../../type';
 import { reducerOperators as operators } from './reducer-operators';
 
 describe('reducer operators', () => {
-  it('sumif: sums the elements against boolean elements in a second list', () => {
+  it('sumif: sums the elements against boolean elements in a second list', async () => {
     expect(
       operators.sumif.functorNoAutomap!([
-        t.column(t.number(), 3),
-        t.column(t.boolean(), 3),
+        await t.column(t.number(), 3),
+        await t.column(t.boolean(), 3),
       ])
     ).toMatchObject(t.number());
 

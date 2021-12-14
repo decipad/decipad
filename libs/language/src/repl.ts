@@ -13,11 +13,11 @@ import { stringifyDate } from './date';
 import { Type } from './type';
 
 type Colorizer = (s: string) => string;
-export const stringifyResult = (
+export const stringifyResult = async (
   result: Interpreter.OneResult,
   type: Type,
   color: Colorizer = chalk.blue
-): string => {
+): Promise<string> => {
   if (type.rangeOf != null) {
     const [start, end] = result as Interpreter.OneResult[];
     return `range [ ${stringifyResult(
@@ -60,10 +60,10 @@ export const stringifyResult = (
     const { tableLength } = type;
     const cols = zip(result, zip(type.columnTypes, type.columnNames))
       .map(
-        ([col, [type, name]]) =>
+        async ([col, [type, name]]) =>
           `  ${name} = ${stringifyResult(
             col,
-            buildType.column(type, tableLength),
+            await buildType.column(type, tableLength),
             color
           )}`
       )

@@ -27,11 +27,11 @@ import { materializeToValue } from './materialize';
  * [[a], [b]] calls the function with (a, b)
  * [[a, b], [c, d]] calls the function with (a, c) and (b, d)
  * */
-export const automapTypes = (
+export const automapTypes = async (
   argTypes: Type[],
-  mapFn: (types: Type[]) => Type,
+  mapFn: (types: Type[]) => Type | Promise<Type>,
   expectedCardinalities = arrayOfOnes(argTypes.length)
-): Type => {
+): Promise<Type> => {
   if (!validateCardinalities(argTypes, expectedCardinalities)) {
     return t.impossible('A column is required');
   }
@@ -50,7 +50,7 @@ export const automapTypes = (
 
     return deLinearizeType([
       ...allDimensions.map((t) => t[0]),
-      mapFn(scalarArgs),
+      await mapFn(scalarArgs),
     ]);
   } else {
     const whichToReduce = getReductionPlan(argTypes, expectedCardinalities);
@@ -93,10 +93,10 @@ export const automapValues = (
   }
 };
 
-export const automapTypesForReducer = (
+export const automapTypesForReducer = async (
   argType: Type,
-  mapFn: (types: Type[]) => Type
-): Type => {
+  mapFn: (types: Type[]) => Promise<Type> | Type
+): Promise<Type> => {
   if (!validateCardinalities([argType], [2])) {
     return t.impossible('A column is required');
   }
@@ -105,7 +105,7 @@ export const automapTypesForReducer = (
     return mapFn([argType]);
   } else if (argType.columnSize != null) {
     return t.column(
-      automapTypesForReducer(argType.reduced(), mapFn),
+      await automapTypesForReducer(await argType.reduced(), mapFn),
       argType.columnSize,
       argType.indexedBy
     );
@@ -114,11 +114,11 @@ export const automapTypesForReducer = (
   }
 };
 
-export const automapValuesForReducer = (
+export const automapValuesForReducer = async (
   argType: Type,
   argValue: Value.Column,
   mapFn: (values: Value.Value[]) => Value.Value
-): Value.Value => {
+): Promise<Value.Value> => {
   if (!validateCardinalities([argType], [2])) {
     throw new Error('panic: cardinality is too low');
   }
@@ -127,11 +127,13 @@ export const automapValuesForReducer = (
     return mapFn([argValue]);
   } else {
     return Value.Column.fromValues(
-      argValue.values.map((v) =>
-        automapValuesForReducer(
-          argType.reduced(),
-          getInstanceof(v, Value.Column),
-          mapFn
+      await Promise.all(
+        argValue.values.map(async (v) =>
+          automapValuesForReducer(
+            await argType.reduced(),
+            getInstanceof(v, Value.Column),
+            mapFn
+          )
         )
       )
     );

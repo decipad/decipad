@@ -61,8 +61,8 @@ export const inferTable = async (ctx: Context, table: AST.Table) => {
     const columnNames: string[] = [];
     const columnTypes: Type[] = [];
 
-    const addColumn = (name: string, type: Type) => {
-      type = coerceIndices(type, indexName, tableLength);
+    const addColumn = async (name: string, _type: Type) => {
+      const type = await coerceIndices(_type, indexName, tableLength);
 
       ctx.stack.set(name, type);
 
@@ -98,7 +98,11 @@ export const inferTable = async (ctx: Context, table: AST.Table) => {
           getDefined(columnNames),
           getDefined(columnTypes)
         )) {
-          addColumn(name, t.column(type, getDefined(tableLength), indexName));
+          addColumn(
+            name,
+            // eslint-disable-next-line no-await-in-loop
+            await t.column(type, getDefined(tableLength), indexName)
+          );
         }
       }
     }
@@ -108,7 +112,7 @@ export const inferTable = async (ctx: Context, table: AST.Table) => {
     } else {
       const [firstType, ...rest] = columnTypes.map((col) => col.reduced());
 
-      return Type.combine(firstType, ...rest).mapType(() =>
+      return (await Type.combine(firstType, ...rest)).mapType(() =>
         t.table({
           indexName,
           length: tableLength,

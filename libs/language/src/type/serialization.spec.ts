@@ -10,7 +10,7 @@ import {
 const meter: AST.Unit = { unit: 'meter', exp: 1n } as unknown as AST.Unit;
 const errorCause = InferError.expectedButGot('A', 'B');
 
-it('can stringify a type', () => {
+it('can stringify a type', async () => {
   expect(serializeType(t.number())).toMatchInlineSnapshot(`
     Object {
       "kind": "number",
@@ -55,7 +55,7 @@ it('can stringify a type', () => {
       },
     }
   `);
-  expect(serializeType(t.column(t.number(), 2, 'Index')))
+  expect(serializeType(await t.column(t.number(), 2, 'Index')))
     .toMatchInlineSnapshot(`
     Object {
       "cellType": Object {
@@ -69,7 +69,7 @@ it('can stringify a type', () => {
   `);
   expect(
     serializeType(
-      t.table({
+      await t.table({
         indexName: 'Idx',
         length: 123,
         columnTypes: [t.number()],
@@ -92,7 +92,7 @@ it('can stringify a type', () => {
       "tableLength": 123,
     }
   `);
-  expect(serializeType(t.row([t.number(), t.string()], ['Num', 'S'])))
+  expect(serializeType(await t.row([t.number(), t.string()], ['Num', 'S'])))
     .toMatchInlineSnapshot(`
       Object {
         "kind": "row",
@@ -122,7 +122,7 @@ it('can stringify a type', () => {
       "kind": "function",
     }
   `);
-  expect(serializeType(t.impossible(errorCause))).toMatchInlineSnapshot(`
+  expect(serializeType(await t.impossible(errorCause))).toMatchInlineSnapshot(`
     Object {
       "errorCause": ErrSpec:expectedButGot(["A","B"]),
       "kind": "type-error",

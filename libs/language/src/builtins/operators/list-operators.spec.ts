@@ -3,11 +3,14 @@ import { build as t } from '../../type';
 import { listOperators as operators } from './list-operators';
 
 describe('list operators', () => {
-  it('concatenates lists', () => {
+  it('concatenates lists', async () => {
     expect(
-      operators.cat
-        .fnValuesNoAutomap?.([fromJS([1, 2, 3]), fromJS([4, 5, 6])])
-        .getData()
+      (
+        await operators.cat.fnValuesNoAutomap!([
+          fromJS([1, 2, 3]),
+          fromJS([4, 5, 6]),
+        ])
+      ).getData()
     ).toMatchInlineSnapshot(`
     Array [
       Fraction(1),
@@ -20,7 +23,9 @@ describe('list operators', () => {
   `);
 
     expect(
-      operators.cat.fnValuesNoAutomap?.([fromJS(1), fromJS([2, 3])]).getData()
+      (
+        await operators.cat.fnValuesNoAutomap!([fromJS(1), fromJS([2, 3])])
+      ).getData()
     ).toMatchInlineSnapshot(`
     Array [
       Fraction(1),
@@ -30,7 +35,9 @@ describe('list operators', () => {
   `);
 
     expect(
-      operators.cat.fnValuesNoAutomap?.([fromJS([1, 2]), fromJS(3)]).getData()
+      (
+        await operators.cat.fnValuesNoAutomap!([fromJS([1, 2]), fromJS(3)])
+      ).getData()
     ).toMatchInlineSnapshot(`
     Array [
       Fraction(1),
@@ -40,7 +47,7 @@ describe('list operators', () => {
   `);
   });
 
-  it('calculates columns and scalar lengths', () => {
+  it('calculates columns and scalar lengths', async () => {
     expect(operators.len.functorNoAutomap?.([t.number()])).toMatchObject(
       t.number()
     );
@@ -53,7 +60,7 @@ describe('list operators', () => {
   `);
 
     expect(
-      operators.len.functorNoAutomap?.([t.column(t.number(), 3)])
+      operators.len.functorNoAutomap?.([await t.column(t.number(), 3)])
     ).toMatchObject(t.number());
 
     expect(operators.len.fnValuesNoAutomap?.([fromJS([1, 2, 3])]))
@@ -96,9 +103,9 @@ describe('list operators', () => {
   `);
   });
 
-  it('count: counts the number of elements in a list', () => {
+  it('count: counts the number of elements in a list', async () => {
     expect(
-      operators.count.functorNoAutomap!([t.column(t.number(), 3)])
+      operators.count.functorNoAutomap!([await t.column(t.number(), 3)])
     ).toMatchObject(t.number());
 
     expect(operators.countif.fnValuesNoAutomap?.([fromJS([1, 2, 3])]))
@@ -109,9 +116,9 @@ describe('list operators', () => {
   `);
   });
 
-  it('countif: counts the true elements in a list', () => {
+  it('countif: counts the true elements in a list', async () => {
     expect(
-      operators.countif.functorNoAutomap!([t.column(t.boolean(), 3)])
+      operators.countif.functorNoAutomap!([await t.column(t.boolean(), 3)])
     ).toMatchObject(t.number());
 
     expect(operators.countif.fnValuesNoAutomap?.([fromJS([true, false, true])]))

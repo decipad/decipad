@@ -16,7 +16,7 @@ const numberInMeter = t.number([meter]);
 const numberInMeterBySecond = t.number([meter, second]);
 const numberInMeterPerSecond = t.number([meter, invSecond]);
 
-it('can be stringified', () => {
+it('can be stringified', async () => {
   expect(t.number().toString()).toEqual('<number>');
   expect(t.number([meter]).toString()).toEqual('meters');
   expect(t.number(units(meter, second)).toString()).toEqual('meters.seconds');
@@ -43,11 +43,11 @@ it('can be stringified', () => {
   const col = t.column(t.string(), 4);
   expect(col.toString()).toEqual('<string> x 4');
 
-  const nestedCol = t.column(t.column(t.string(), 4), 6);
+  const nestedCol = await t.column(await t.column(t.string(), 4), 6);
   expect(nestedCol.toString()).toEqual('<string> x 4 x 6');
 });
 
-it('can be stringified in basic form', () => {
+it('can be stringified in basic form', async () => {
   expect(t.functionPlaceholder().toBasicString()).toEqual('function');
   expect(t.number().toBasicString()).toEqual('number');
   expect(t.number([meter]).toBasicString()).toEqual('meters');
@@ -64,24 +64,26 @@ it('can be stringified in basic form', () => {
 
   expect(t.date('month').toBasicString()).toEqual('date(month)');
 
-  const table = t.table({
+  const table = await t.table({
     length: 123,
     columnTypes: [t.number([meter]), t.string()],
     columnNames: ['Col1', 'Col2'],
   });
   expect(table.toBasicString()).toEqual('table');
 
-  const row = t.row([t.number([meter]), t.string()], ['Col1', 'Col2']);
+  const row = await t.row([t.number([meter]), t.string()], ['Col1', 'Col2']);
   expect(row.toBasicString()).toEqual('row');
 
-  const col = t.column(t.string(), 4);
+  const col = await t.column(t.string(), 4);
   expect(col.toBasicString()).toEqual('column');
 
-  expect(() => t.number().withErrorCause('').toBasicString()).toThrow();
+  expect(async () =>
+    (await t.number().withErrorCause('')).toBasicString()
+  ).toThrow();
 });
 
 describe('sameAs', () => {
-  it('checks if the types are completely equal', () => {
+  it('checks if the types are completely equal', async () => {
     const sameAsItself = (t: Type) => {
       expect(t.sameAs(t)).toEqual(t);
     };
@@ -90,22 +92,24 @@ describe('sameAs', () => {
     sameAsItself(t.string());
     sameAsItself(t.number([meter]));
     sameAsItself(t.number([second, meter]));
-    sameAsItself(t.column(t.number(), 6));
-    sameAsItself(t.column(t.row([t.number(), t.string()], ['A', 'B']), 6));
+    sameAsItself(await t.column(t.number(), 6));
     sameAsItself(
-      t.table({
+      await t.column(await t.row([t.number(), t.string()], ['A', 'B']), 6)
+    );
+    sameAsItself(
+      await t.table({
         length: 123,
         columnNames: ['A', 'B'],
-        columnTypes: [t.number([meter]), t.column(t.boolean(), 10)],
+        columnTypes: [t.number([meter]), await t.column(t.boolean(), 10)],
       })
     );
   });
 
-  it('checks scalar types and lack thereof', () => {
+  it('checks scalar types and lack thereof', async () => {
     expect(t.number().sameAs(t.string()).errorCause).not.toBeNull();
 
     expect(
-      t.number().sameAs(t.column(t.string(), 1)).errorCause
+      t.number().sameAs(await t.column(t.string(), 1)).errorCause
     ).not.toBeNull();
   });
 
@@ -131,11 +135,11 @@ describe('sameAs', () => {
     expect(n().sameAs(n(meter))).toEqual(n(meter));
   });
 
-  it('checks tables are the same', () => {
-    const table = t.table({
+  it('checks tables are the same', async () => {
+    const table = await t.table({
       length: 123,
       columnNames: ['A', 'B'],
-      columnTypes: [t.number([meter]), t.column(t.boolean(), 10)],
+      columnTypes: [t.number([meter]), await t.column(t.boolean(), 10)],
       indexName: 'Table1',
     });
 
@@ -180,48 +184,54 @@ describe('Type.combine', () => {
     expect(Type.combine(t.number(), t.string())).toEqual(t.string());
   });
 
-  it('returns any error in the args', () => {
-    const badType = t.impossible('');
+  it('returns any error in the args', async () => {
+    const badType = await t.impossible('');
     expect(Type.combine(t.number(), badType)).toEqual(badType);
     expect(Type.combine(badType, t.number())).toEqual(badType);
   });
 });
 
 describe('new columns and tables', () => {
-  it('Can reduce one dimension off the top', () => {
-    expect(t.column(t.string(), 3).reduced()).toEqual(t.string());
-    expect(t.column(t.column(t.string(), 3), 1).reduced()).toEqual(
-      t.column(t.string(), 3)
-    );
+  it('Can reduce one dimension off the top', async () => {
+    expect((await t.column(t.string(), 3)).reduced()).toEqual(t.string());
+    expect(
+      (await t.column(await t.column(t.string(), 3), 1)).reduced()
+    ).toEqual(t.column(t.string(), 3));
 
     expect(t.string().reduced().errorCause).not.toBeNull();
     expect(
-      t
-        .table({
+      (
+        await t.table({
           length: 1,
           columnNames: ['A'],
           columnTypes: [t.number()],
         })
-        .reduced().errorCause
+      ).reduced().errorCause
     ).not.toBeNull();
 
-    expect(t.row([t.string()], ['X']).reduced().errorCause).not.toBeNull();
+    expect(
+      (await t.row([t.string()], ['X'])).reduced().errorCause
+    ).not.toBeNull();
   });
 
-  it('can have unknown lengths', () => {
+  it('can have unknown lengths', async () => {
     expect(
-      t.column(t.string(), 'unknown').sameAs(t.column(t.string(), 3)).toString()
+      (await t.column(t.string(), 'unknown'))
+        .sameAs(await t.column(t.string(), 3))
+        .toString()
     ).toMatchInlineSnapshot(`"<string> x unknown"`);
     expect(
-      t.column(t.string(), 3).sameAs(t.column(t.string(), 'unknown')).toString()
+      (await t.column(t.string(), 3))
+        .sameAs(await t.column(t.string(), 'unknown'))
+        .toString()
     ).toMatchInlineSnapshot(`"<string> x 3"`);
 
-    const fixedTable = t.table({
+    const fixedTable = await t.table({
       length: 3,
       columnTypes: [t.string()],
       columnNames: ['Hi'],
     });
-    const unknownLengthTable = t.table({
+    const unknownLengthTable = await t.table({
       length: 'unknown',
       columnTypes: [t.string()],
       columnNames: ['Hi'],
@@ -249,9 +259,9 @@ describe('Impossible types', () => {
     );
   });
 
-  it('propagates impossibility', () => {
-    const imp = t.impossible('imp 1');
-    const imp2 = t.impossible('imp 2');
+  it('propagates impossibility', async () => {
+    const imp = await t.impossible('imp 1');
+    const imp2 = await t.impossible('imp 2');
 
     expect(imp.sameAs(imp2)).toEqual(imp);
     expect(t.number().sameAs(imp2)).toEqual(imp2);

@@ -1,4 +1,5 @@
 import { immerable, produce } from 'immer';
+import { getDefined } from '@decipad/utils';
 import { Time } from '..';
 import * as AST from '../parser/ast-types';
 import { zip } from '../utils';
@@ -31,6 +32,7 @@ import {
   setUnit,
   stringifyUnits,
 } from './units';
+import { inferFunction, Context } from '../infer';
 
 export * from './serialization';
 export { setUnit, stringifyUnits, normalizeUnits };
@@ -45,6 +47,7 @@ type CombineArg = Type | ((t: Type) => Type);
 export class Type {
   [immerable] = true;
 
+  context: Context | undefined;
   node: AST.Node | null = null;
   errorCause: InferError | null = null;
 
@@ -78,15 +81,24 @@ export class Type {
   // Functions are impossible types with functionness = true
   functionness = false;
 
+  constructor(context?: Context) {
+    this.context = context;
+  }
+
   // Return the first type that has an error, or the last one.
-  static combine(initialType: Type, ...types: CombineArg[]): Type {
+  static async combine(
+    initialType: Type,
+    ...types: CombineArg[]
+  ): Promise<Type> {
     let lastNonErrorType = initialType;
     if (lastNonErrorType.errorCause != null) {
       return lastNonErrorType;
     }
     for (const type of types) {
-      const resultingType =
-        typeof type === 'function' ? lastNonErrorType.mapType(type) : type;
+      // eslint-disable-next-line no-await-in-loop
+      const resultingType = await (typeof type === 'function'
+        ? lastNonErrorType.mapType(type)
+        : type);
       if (resultingType.errorCause != null) {
         return resultingType;
       }
@@ -156,7 +168,7 @@ export class Type {
     throw new Error('toBasicString: unknown type');
   }
 
-  mapType(fn: (t: Type) => Type) {
+  mapType(fn: (t: Type) => Type | Promise<Type>): Type | Promise<Type> {
     if (this.errorCause) {
       return this;
     } else {
@@ -170,7 +182,7 @@ export class Type {
     });
   }
 
-  withErrorCause(error: InferError | string): Type {
+  withErrorCause(error: InferError | string): Type | Promise<Type> {
     if (typeof error === 'string') {
       return this.withErrorCause(new InferError(error));
     }
@@ -183,86 +195,96 @@ export class Type {
     });
   }
 
-  expected(expected: Type | string): Type {
+  expected(expected: Type | string): Type | Promise<Type> {
     return this.mapType(() =>
       this.withErrorCause(InferError.expectedButGot(expected, this))
     );
   }
 
   // Type assertions -- these return a new type possibly with an error
-  sameAs(other: Type): Type {
+  sameAs(other: Type): Type | Promise<Type> {
     return sameAs(this, other);
   }
 
-  isScalar(type: TypeName): Type {
+  isScalar(type: TypeName): Type | Promise<Type> {
     return isScalar(this, type);
   }
 
-  sameUnitsAs(other: Type): Type {
+  sameUnitsAs(other: Type): Type | Promise<Type> {
     return sameUnitsAs(this, other);
   }
 
-  noUnitsOrSameUnitsAs(other: Type): Type {
+  noUnitsOrSameUnitsAs(other: Type): Type | Promise<Type> {
     return noUnitsOrSameUnitsAs(this, other);
   }
 
-  isColumn(size?: number | 'unknown'): Type {
+  isColumn(size?: number | 'unknown'): Type | Promise<Type> {
     return isColumn(this, size);
   }
 
-  isTable(): Type {
+  isTable(): Type | Promise<Type> {
     return isTable(this);
   }
 
-  isTableOrRow(): Type {
+  isTableOrRow(): Type | Promise<Type> {
     return isTableOrRow(this);
   }
 
-  reduced(): Type {
+  reduced(): Type | Promise<Type> {
     return reduced(this);
   }
 
-  reducedOrSelf(): Type {
+  reducedOrSelf(): Type | Promise<Type> {
     return reducedOrSelf(this);
   }
 
-  reducedToLowest(): Type {
+  reducedToLowest(): Type | Promise<Type> {
     return reducedToLowest(this);
   }
 
-  withColumnSize(columnSize: number | 'unknown' | null): Type {
+  withColumnSize(columnSize: number | 'unknown' | null): Type | Promise<Type> {
     return withColumnSize(this, columnSize);
   }
 
-  withMinimumColumnCount(columnSize: number | 'unknown' | null): Type {
+  withMinimumColumnCount(
+    columnSize: number | 'unknown' | null
+  ): Type | Promise<Type> {
     return withMinimumColumnCount(this, columnSize);
   }
 
-  isRange(): Type {
+  isRange(): Type | Promise<Type> {
     return isRange(this);
   }
 
-  getRangeOf(): Type {
+  getRangeOf(): Type | Promise<Type> {
     return getRangeOf(this);
   }
 
-  isTimeQuantity(): Type {
+  isTimeQuantity(): Type | Promise<Type> {
     return isTimeQuantity(this);
   }
 
-  isDate(specificity?: Time.Specificity): Type {
+  isDate(specificity?: Time.Specificity): Type | Promise<Type> {
     return isDate(this, specificity);
   }
 
-  isFunction(): Type {
+  isFunction(): Type | Promise<Type> {
     return isFunction(this);
   }
 
-  multiplyUnit(withUnits: AST.Units | null): Type {
+  returnTypefromArgTypes(args: Type[]): Promise<Type> {
+    const context = getDefined(
+      this.context,
+      'need a context to infer type of function'
+    );
+    return inferFunction(context, this.node as AST.FunctionDefinition, args);
+  }
+
+  multiplyUnit(withUnits: AST.Units | null): Type | Promise<Type> {
     return multiplyUnit(this, withUnits);
   }
 
-  divideUnit(divideBy: AST.Units | number | null): Type {
+  divideUnit(divideBy: AST.Units | number | null): Type | Promise<Type> {
     return divideUnit(this, divideBy);
   }
 }

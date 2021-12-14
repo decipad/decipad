@@ -73,18 +73,19 @@ describe('common functions', () => {
   });
 });
 
-it('date + time-quantity', () => {
-  expect(plus.functor!([t.date('month'), t.timeQuantity(['day'])]).errorCause)
-    .toMatchInlineSnapshot(`
+it('date + time-quantity', async () => {
+  expect(
+    (await plus.functor!([t.date('month'), t.timeQuantity(['day'])])).errorCause
+  ).toMatchInlineSnapshot(`
     InferError {
       "spec": ErrSpec:mismatchedSpecificity("expectedSpecificity" => "month", "gotSpecificity" => "day"),
     }
   `);
   expect(
-    plus.functor!([t.date('month'), t.timeQuantity(['year'])]).date
+    (await plus.functor!([t.date('month'), t.timeQuantity(['year'])])).date
   ).toMatchInlineSnapshot(`"month"`);
   expect(
-    plus.functor!([t.date('day'), t.timeQuantity(['year', 'day'])]).date
+    (await plus.functor!([t.date('day'), t.timeQuantity(['year', 'day'])])).date
   ).toMatchInlineSnapshot(`"day"`);
 
   expect(
@@ -98,9 +99,9 @@ it('date + time-quantity', () => {
   ).toMatchInlineSnapshot(`DeciDate(day 2020-02-02)`);
 });
 
-it('time-quantity + date', () => {
+it('time-quantity + date', async () => {
   expect(
-    plus.functor!([t.timeQuantity(['month']), t.date('day')]).date
+    (await plus.functor!([t.timeQuantity(['month']), t.date('day')])).date
   ).toMatchInlineSnapshot(`"day"`);
 
   expect(
@@ -114,9 +115,9 @@ it('time-quantity + date', () => {
   ).toMatchInlineSnapshot(`DeciDate(day 2020-02-02)`);
 });
 
-it('time-quantity + time-quantity', () => {
+it('time-quantity + time-quantity', async () => {
   expect(
-    plus.functor!([t.timeQuantity(['month']), t.timeQuantity(['day'])])
+    (await plus.functor!([t.timeQuantity(['month']), t.timeQuantity(['day'])]))
       .timeUnits
   ).toMatchInlineSnapshot(`
     Array [
@@ -125,7 +126,7 @@ it('time-quantity + time-quantity', () => {
     ]
   `);
   expect(
-    plus.functor!([t.timeQuantity(['month']), t.timeQuantity(['year'])])
+    (await plus.functor!([t.timeQuantity(['month']), t.timeQuantity(['year'])]))
       .timeUnits
   ).toMatchInlineSnapshot(`
     Array [
@@ -134,8 +135,12 @@ it('time-quantity + time-quantity', () => {
     ]
   `);
   expect(
-    plus.functor!([t.timeQuantity(['month']), t.timeQuantity(['month'])])
-      .timeUnits
+    (
+      await plus.functor!([
+        t.timeQuantity(['month']),
+        t.timeQuantity(['month']),
+      ])
+    ).timeUnits
   ).toMatchInlineSnapshot(`
     Array [
       "month",
@@ -150,10 +155,14 @@ it('time-quantity + time-quantity', () => {
   ).toMatchInlineSnapshot(`TimeQuantity({ quarter: 1, month: 1, day: 2 })`);
 });
 
-it('time-quantity - time-quantity', () => {
+it('time-quantity - time-quantity', async () => {
   expect(
-    minus.functor!([t.timeQuantity(['month']), t.timeQuantity(['month'])])
-      .timeUnits
+    (
+      await minus.functor!([
+        t.timeQuantity(['month']),
+        t.timeQuantity(['month']),
+      ])
+    ).timeUnits
   ).toMatchInlineSnapshot(`
     Array [
       "month",
@@ -168,9 +177,9 @@ it('time-quantity - time-quantity', () => {
   ).toMatchInlineSnapshot(`TimeQuantity({ quarter: -1, month: 1, day: 0 })`);
 });
 
-it('date - time-quantity', () => {
+it('date - time-quantity', async () => {
   expect(
-    minus.functor!([t.date('day'), t.timeQuantity(['year'])]).date
+    (await minus.functor!([t.date('day'), t.timeQuantity(['year'])])).date
   ).toMatchInlineSnapshot(`"day"`);
 
   expect(
@@ -181,8 +190,8 @@ it('date - time-quantity', () => {
   ).toMatchInlineSnapshot(`DeciDate(day 2019-12-02)`);
 });
 
-it('date - date => time-quantity', () => {
-  expect(minus.functor!([t.date('day'), t.date('day')]).timeUnits)
+it('date - date => time-quantity', async () => {
+  expect((await minus.functor!([t.date('day'), t.date('day')])).timeUnits)
     .toMatchInlineSnapshot(`
     Array [
       "year",

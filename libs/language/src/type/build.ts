@@ -96,9 +96,12 @@ export const column = (
   }
 };
 
-export const functionPlaceholder = () =>
+export const functionPlaceholder = (node?: AST.FunctionDefinition) =>
   produce(new Type(), (fType) => {
     fType.functionness = true;
+    if (node) {
+      fType.node = node;
+    }
   });
 
 export const impossible = (errorCause: string | InferError) => {
