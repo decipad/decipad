@@ -1,5 +1,8 @@
 import { FC } from 'react';
-import { screen, render } from '@testing-library/react';
+import {
+  render,
+  getAllByRole as getAllDescendantsByRole,
+} from '@testing-library/react';
 import { runCode } from '@decipad/language';
 
 import { ColumnResult } from '..';
@@ -8,14 +11,6 @@ import {
   ResultsContextValue,
 } from '../../lib/Contexts';
 import { findParentWithStyle } from '@decipad/dom-test-utils';
-
-function getAllClosestByRole(container: Element, role: string) {
-  return screen.getAllByRole(
-    (content, element) =>
-      content === role &&
-      element?.parentElement?.closest(container.tagName) === container
-  );
-}
 
 function withResultContextWrapper(value: Partial<ResultsContextValue>): FC {
   return ({ children }) => {
@@ -46,10 +41,14 @@ it('renders padding on cells contents', async () => {
     <ColumnResult {...await runCode('[1, 2, 3]')} />
   );
 
-  ['1', '2', '3']
+  const cellPaddings = ['1', '2', '3']
     .map((text) => getByText(text))
-    .map((cell) => findParentWithStyle(cell, 'padding'))
-    .forEach((styles) => expect(styles?.padding).not.toBeNull());
+    .map((cell) => findParentWithStyle(cell, 'padding')!.padding);
+  expect(cellPaddings).toEqual([
+    expect.stringMatching(/.+/),
+    expect.stringMatching(/.+/),
+    expect.stringMatching(/.+/),
+  ]);
 });
 
 describe('dimensions', () => {
@@ -68,8 +67,8 @@ describe('dimensions', () => {
       wrapper: withResultContextWrapper({ indexLabels }),
     });
 
-    const dimensions = getAllClosestByRole(
-      container.firstElementChild!,
+    const dimensions = getAllDescendantsByRole(
+      container.querySelector('table')!,
       'table'
     );
 
@@ -77,21 +76,31 @@ describe('dimensions', () => {
   });
 
   it('renders labels', async () => {
-    const { container } = render(<ColumnResult {...await runCode(code)} />, {
-      wrapper: withResultContextWrapper({ indexLabels }),
-    });
+    const { container, getAllByRole } = render(
+      <ColumnResult {...await runCode(code)} />,
+      {
+        wrapper: withResultContextWrapper({ indexLabels }),
+      }
+    );
 
-    const cells = getAllClosestByRole(container.firstElementChild!, 'cell');
+    const topLevelTable = container.querySelector('table')!;
+    const cells = getAllByRole(
+      (role, element) =>
+        role === 'cell' &&
+        element?.parentElement?.closest('table') === topLevelTable
+    );
 
     expect(cells).toHaveLength(3);
 
-    cells
-      .map((cell) => getAllClosestByRole(cell, 'cell'))
-      .forEach((dimensionCells) => {
-        expect(dimensionCells[0].textContent).toBe('A');
-        expect(dimensionCells[2].textContent).toBe('B');
-        expect(dimensionCells[4].textContent).toBe('C');
-      });
+    expect(cells.map((cell) => getAllDescendantsByRole(cell, 'cell'))).toEqual(
+      Array(3).fill(
+        expect.objectContaining({
+          0: expect.objectContaining({ textContent: 'A' }),
+          2: expect.objectContaining({ textContent: 'B' }),
+          4: expect.objectContaining({ textContent: 'C' }),
+        })
+      )
+    );
   });
 
   it('renders left padding on cells of an unlabelled dimension containing another dimension', async () => {
@@ -99,21 +108,19 @@ describe('dimensions', () => {
       wrapper: withResultContextWrapper({ indexLabels }),
     });
 
-    const dimensions = getAllClosestByRole(
-      container.firstElementChild!,
+    const dimensions = getAllDescendantsByRole(
+      container.querySelector('table')!,
       'table'
     );
 
-    dimensions
-      .map((cell) => ({
-        paddingLeft: findParentWithStyle(cell, 'paddingLeft')?.paddingLeft,
-        padding: findParentWithStyle(cell, 'padding')?.padding,
-      }))
-      .forEach((styles) => {
-        expect(styles?.paddingLeft).not.toBeUndefined();
-        expect(styles?.paddingLeft).not.toBe('0px');
-        expect(styles?.padding).toBeUndefined();
-      });
+    expect(
+      dimensions.map(
+        (cell) => findParentWithStyle(cell, 'paddingLeft')?.paddingLeft
+      )
+    ).toEqual(Array(3).fill(expect.stringMatching(/.+/)));
+    expect(
+      dimensions.map((cell) => findParentWithStyle(cell, 'padding')?.padding)
+    ).toEqual([undefined, undefined, undefined]);
   });
 
   it('renders no padding on cells of a labelled dimension containing another dimension', async () => {
@@ -129,19 +136,18 @@ describe('dimensions', () => {
       wrapper: withResultContextWrapper({ indexLabels }),
     });
 
-    const dimensions = getAllClosestByRole(
-      container.firstElementChild!,
+    const dimensions = getAllDescendantsByRole(
+      container.querySelector('table')!,
       'table'
     );
 
-    dimensions
-      .map((cell) => ({
-        paddingLeft: findParentWithStyle(cell, 'paddingLeft')?.paddingLeft,
-        padding: findParentWithStyle(cell, 'padding')?.padding,
-      }))
-      .forEach((styles) => {
-        expect(styles?.paddingLeft).toBeUndefined();
-        expect(styles?.padding).toBeUndefined();
-      });
+    expect(
+      dimensions.map(
+        (cell) => findParentWithStyle(cell, 'paddingLeft')?.paddingLeft
+      )
+    ).toEqual([undefined, undefined, undefined]);
+    expect(
+      dimensions.map((cell) => findParentWithStyle(cell, 'padding')?.padding)
+    ).toEqual([undefined, undefined, undefined]);
   });
 });
