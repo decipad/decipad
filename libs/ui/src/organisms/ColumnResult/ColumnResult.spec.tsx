@@ -4,7 +4,7 @@ import {
   getAllByRole as getAllDescendantsByRole,
 } from '@testing-library/react';
 import { runCode } from '@decipad/language';
-import { findParentWithStyle } from '../../test-utils';
+import { findParentWithStyle } from '@decipad/dom-test-utils';
 
 import { ColumnResult } from '..';
 import {
