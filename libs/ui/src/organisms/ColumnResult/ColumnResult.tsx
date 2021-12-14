@@ -17,6 +17,14 @@ const rowLabelStyles = css({
   color: cssVar('currentTextColor'),
 });
 
+const cellPaddingStyles = css({
+  padding: '0 12px',
+});
+
+const cellLeftPaddingStyles = css({
+  paddingLeft: '12px',
+});
+
 export const ColumnResult = ({
   parentType,
   type,
@@ -41,16 +49,29 @@ export const ColumnResult = ({
             <TableRow key={rowIndex} readOnly>
               {labels && (
                 <TableData>
-                  <span css={[rowLabelStyles]}>{labels[rowIndex]}</span>
+                  <span css={[rowLabelStyles, cellPaddingStyles]}>
+                    {labels[rowIndex]}
+                  </span>
                 </TableData>
               )}
               <TableData>
-                <CodeResult
-                  parentType={type}
-                  type={cellType}
-                  value={row}
-                  variant="block"
-                />
+                <div
+                  css={[
+                    { display: 'grid' },
+                    !isNestedColumnOrTable(type) && cellPaddingStyles,
+                    // In case there is a nested dimension but no labels (ie. the nested dimension
+                    // will render in the first column), we need to give it some space from the row
+                    // number
+                    !labels && cellLeftPaddingStyles,
+                  ]}
+                >
+                  <CodeResult
+                    parentType={type}
+                    type={cellType}
+                    value={row}
+                    variant="block"
+                  />
+                </div>
               </TableData>
             </TableRow>
           );

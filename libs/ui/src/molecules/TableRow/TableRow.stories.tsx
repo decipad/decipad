@@ -1,6 +1,11 @@
+import { css } from '@emotion/react';
 import { Meta, Story } from '@storybook/react';
 import { TableData } from '../../atoms';
 import { TableRow } from './TableRow';
+
+const cellStyles = css({
+  padding: '0 12px',
+});
 
 export default {
   title: 'Molecules / Table / Row',
@@ -10,9 +15,15 @@ export default {
 export const Normal: Story = () => (
   <table>
     <TableRow>
-      <TableData>Cell 1</TableData>
-      <TableData>Cell 2</TableData>
-      <TableData>Cell 3</TableData>
+      <TableData>
+        <div css={cellStyles}>Cell 1</div>
+      </TableData>
+      <TableData>
+        <div css={cellStyles}>Cell 2</div>
+      </TableData>
+      <TableData>
+        <div css={cellStyles}>Cell 3</div>
+      </TableData>
     </TableRow>
   </table>
 );
@@ -20,9 +31,15 @@ export const Normal: Story = () => (
 export const ReadOnly: Story = () => (
   <table>
     <TableRow readOnly>
-      <TableData>Cell 1</TableData>
-      <TableData>Cell 2</TableData>
-      <TableData>Cell 3</TableData>
+      <TableData>
+        <div css={cellStyles}>Cell 1</div>
+      </TableData>
+      <TableData>
+        <div css={cellStyles}>Cell 2</div>
+      </TableData>
+      <TableData>
+        <div css={cellStyles}>Cell 3</div>
+      </TableData>
     </TableRow>
   </table>
 );
