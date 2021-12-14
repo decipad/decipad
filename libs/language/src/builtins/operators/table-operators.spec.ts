@@ -44,7 +44,10 @@ describe('table operators', () => {
       });
 
     expect(
-      operators.concatenate.functor?.([await tNumber(1), await tNumber(2)])
+      await operators.concatenate.functor?.([
+        await tNumber(1),
+        await tNumber(2),
+      ])
     ).toMatchObject({
       tableLength: 3,
     });
@@ -62,9 +65,9 @@ describe('table operators', () => {
     );
     const { functor, fnValues } = operators.lookup;
 
-    expect(functor?.([tableType, t.string()]).toString()).toMatchInlineSnapshot(
-      `"row [ Index = <string>, Value = <number> ]"`
-    );
+    expect(
+      (await functor!([tableType, t.string()])).toString()
+    ).toMatchInlineSnapshot(`"row [ Index = <string>, Value = <number> ]"`);
     expect(
       (await fnValues!(tableValue, fromJS('The Thing'))).getData()
     ).toEqual(['The Thing', F(12345)]);

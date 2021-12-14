@@ -13,7 +13,7 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
       Type.combine(
         (await table.isTableOrRow()).withMinimumColumnCount(1),
         (await column.isColumn()).withColumnSize(table.tableLength),
-        (table) =>
+        () =>
           produce(table, (t) => {
             if (column.atParentIndex == null) {
               throw new RuntimeError('column must belong to a parent table');

@@ -31,7 +31,7 @@ const second: AST.Unit = {
 describe('callBuiltin', () => {
   it('dateCmpFunctor', async () => {
     expect(
-      callBuiltinFunctor('dateequals', [t.date('month'), t.date('month')])
+      await callBuiltinFunctor('dateequals', [t.date('month'), t.date('month')])
     ).toEqual(t.boolean());
 
     expect(
@@ -42,18 +42,21 @@ describe('callBuiltin', () => {
 
   it('contains', async () => {
     expect(
-      callBuiltinFunctor('contains', [t.range(t.number([meter])), t.number()])
+      await callBuiltinFunctor('contains', [
+        t.range(t.number([meter])),
+        t.number(),
+      ])
     ).toEqual(t.boolean());
 
     expect(
-      callBuiltinFunctor('contains', [
+      await callBuiltinFunctor('contains', [
         t.range(t.number([meter])),
         t.number([meter]),
       ])
     ).toEqual(t.boolean());
 
     expect(
-      callBuiltinFunctor('contains', [
+      await callBuiltinFunctor('contains', [
         await t.column(t.range(t.number([meter])), 3),
         t.number([meter]),
       ])
@@ -91,21 +94,21 @@ describe('callBuiltin', () => {
 
   it('cat', async () => {
     expect(
-      callBuiltinFunctor('cat', [
+      await callBuiltinFunctor('cat', [
         await t.column(t.number([meter]), 2),
         await t.column(t.number([meter]), 3),
       ])
     ).toEqual(t.column(t.number([meter]), 5));
 
     expect(
-      callBuiltinFunctor('cat', [
+      await callBuiltinFunctor('cat', [
         t.number([meter]),
         await t.column(t.number([meter]), 3),
       ])
     ).toEqual(t.column(t.number([meter]), 4));
 
     expect(
-      callBuiltinFunctor('cat', [
+      await callBuiltinFunctor('cat', [
         await t.column(t.number([meter]), 3),
         t.number([meter]),
       ])
@@ -113,17 +116,17 @@ describe('callBuiltin', () => {
   });
 
   it('first', async () => {
-    expect(callBuiltinFunctor('first', [t.number([meter])])).toEqual(
+    expect(await callBuiltinFunctor('first', [t.number([meter])])).toEqual(
       t.number([meter])
     );
 
     expect(
-      callBuiltinFunctor('first', [await t.column(t.number([meter]), 3)])
+      await callBuiltinFunctor('first', [await t.column(t.number([meter]), 3)])
     ).toEqual(t.number([meter]));
   });
 
   it('last', async () => {
-    expect(callBuiltinFunctor('last', [t.number([meter])])).toEqual(
+    expect(await callBuiltinFunctor('last', [t.number([meter])])).toEqual(
       t.number([meter])
     );
 

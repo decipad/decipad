@@ -28,8 +28,8 @@ const twoAnonDims = new Hypercube(
   DimensionalValue.fromColAndDim(jsCol([10, 100]), 1)
 );
 
-it('can swap dimensions of a hypercube', () => {
-  expect(materialize(new SwappedHypercube(twoAnonDims, 1)))
+it('can swap dimensions of a hypercube', async () => {
+  expect(await materialize(new SwappedHypercube(twoAnonDims, 1)))
     .toMatchInlineSnapshot(`
       Array [
         Array [
@@ -44,8 +44,8 @@ it('can swap dimensions of a hypercube', () => {
     `);
 });
 
-it('or left alone', () => {
-  expect(materialize(new SwappedHypercube(twoAnonDims, 0)))
+it('or left alone', async () => {
+  expect(await materialize(new SwappedHypercube(twoAnonDims, 0)))
     .toMatchInlineSnapshot(`
       Array [
         Array [
@@ -84,9 +84,10 @@ const multiDimXTwiceWithOneBefore = new Hypercube(
 );
 
 describe('with dupe dimensions', () => {
-  it('can keep 2 of the same dimensions on top', () => {
-    expect(materialize(new SwappedHypercube(multiDimXTwiceWithOneBefore, 'X')))
-      .toMatchInlineSnapshot(`
+  it('can keep 2 of the same dimensions on top', async () => {
+    expect(
+      await materialize(new SwappedHypercube(multiDimXTwiceWithOneBefore, 'X'))
+    ).toMatchInlineSnapshot(`
         Array [
           Array [
             Fraction(0.25),
@@ -100,9 +101,10 @@ describe('with dupe dimensions', () => {
       `);
   });
 
-  it('can pull another dimension from under 2 of the same', () => {
-    expect(materialize(new SwappedHypercube(multiDimXTwiceWithOneBefore, 'Y')))
-      .toMatchInlineSnapshot(`
+  it('can pull another dimension from under 2 of the same', async () => {
+    expect(
+      await materialize(new SwappedHypercube(multiDimXTwiceWithOneBefore, 'Y'))
+    ).toMatchInlineSnapshot(`
         Array [
           Array [
             Fraction(0.25),

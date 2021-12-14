@@ -4,67 +4,73 @@ import { n, l, F } from '../../utils';
 import { mathOperators as operators } from './math-operators';
 
 describe('math operators', () => {
-  it('rounds a number', () => {
-    expect(operators.round.fn?.(F(1127, 1000), F(2)).valueOf()).toBe(1.13);
-    expect(operators.round.fn?.(F(1127, 10), F(0)).valueOf()).toBe(113);
-  });
-
-  it('rounds a number and decimal units default to 0', () => {
-    expect(operators.round.fn?.(F(1127, 10)).valueOf()).toBe(113);
-  });
-
-  it('rounds down a number with decimal units', () => {
-    expect(operators.rounddown.fn?.(F(112799, 1000), F(1)).valueOf()).toBe(
-      112.7
+  it('rounds a number', async () => {
+    expect(await operators.round.fn?.(F(1127, 1000), F(2)).valueOf()).toBe(
+      1.13
     );
+    expect(await operators.round.fn?.(F(1127, 10), F(0)).valueOf()).toBe(113);
   });
 
-  it('rounds down a number', () => {
-    expect(operators.rounddown.fn?.(F(1127, 10)).valueOf()).toBe(112);
+  it('rounds a number and decimal units default to 0', async () => {
+    expect(await operators.round.fn?.(F(1127, 10)).valueOf()).toBe(113);
   });
 
-  it('max of a number is itself', () => {
-    expect(operators.max.fnValuesNoAutomap?.([fromJS(2)])).toEqual(fromJS(2));
+  it('rounds down a number with decimal units', async () => {
+    expect(
+      await operators.rounddown.fn?.(F(112799, 1000), F(1)).valueOf()
+    ).toBe(112.7);
   });
 
-  it('max of a list of numbers', () => {
-    expect(operators.max.fnValuesNoAutomap?.([fromJS([2, 4, 3])])).toEqual(
-      fromJS(4)
-    );
+  it('rounds down a number', async () => {
+    expect(await operators.rounddown.fn?.(F(1127, 10)).valueOf()).toBe(112);
   });
 
-  it('min of a number is itself', () => {
-    expect(operators.min.fnValuesNoAutomap?.([fromJS(2)])).toEqual(fromJS(2));
-  });
-
-  it('min of a list of numbers', () => {
-    expect(operators.min.fnValuesNoAutomap?.([fromJS([2, 4, 3])])).toEqual(
+  it('max of a number is itself', async () => {
+    expect(await operators.max.fnValuesNoAutomap?.([fromJS(2)])).toEqual(
       fromJS(2)
     );
   });
 
-  it('average of a list of numbers', () => {
-    expect(operators.average.fnValuesNoAutomap?.([fromJS([2, 4, 3])])).toEqual(
-      fromJS(3)
+  it('max of a list of numbers', async () => {
+    expect(
+      await operators.max.fnValuesNoAutomap?.([fromJS([2, 4, 3])])
+    ).toEqual(fromJS(4));
+  });
+
+  it('min of a number is itself', async () => {
+    expect(await operators.min.fnValuesNoAutomap?.([fromJS(2)])).toEqual(
+      fromJS(2)
     );
   });
 
-  it('average of a number is that number', () => {
-    expect(operators.average.fnValuesNoAutomap?.([fromJS(2)])).toEqual(
+  it('min of a list of numbers', async () => {
+    expect(
+      await operators.min.fnValuesNoAutomap?.([fromJS([2, 4, 3])])
+    ).toEqual(fromJS(2));
+  });
+
+  it('average of a list of numbers', async () => {
+    expect(
+      await operators.average.fnValuesNoAutomap?.([fromJS([2, 4, 3])])
+    ).toEqual(fromJS(3));
+  });
+
+  it('average of a number is that number', async () => {
+    expect(await operators.average.fnValuesNoAutomap?.([fromJS(2)])).toEqual(
       fromJS(2)
     );
   });
 
   it('averageif: averages the elements against boolean elements in a second list', async () => {
     expect(
-      operators.averageif.functorNoAutomap!([
+      await operators.averageif.functorNoAutomap!([
         await t.column(t.number(), 3),
         await t.column(t.boolean(), 3),
       ])
     ).toMatchObject(t.number());
 
     expect(
-      operators.averageif.fnValuesNoAutomap?.([
+      await operators.averageif.fnValuesNoAutomap?.([
         fromJS([1, 2, 3]),
         fromJS([true, false, true]),
       ])
@@ -83,9 +89,9 @@ describe('math operators', () => {
     expect(operators.ln.fn?.(Math.E)).toBe(1);
   });
 
-  it('exponentiates number with unit', () => {
+  it('exponentiates number with unit', async () => {
     expect(
-      operators['**'].functor?.(
+      await operators['**'].functor?.(
         [
           t.number([{ unit: 'meters', exp: 1n, multiplier: 1, known: false }]),
           t.number(),
@@ -98,7 +104,7 @@ describe('math operators', () => {
     );
 
     expect(
-      operators['**'].functor?.(
+      await operators['**'].functor?.(
         [
           t.number([{ unit: 'meters', exp: 1n, multiplier: 1, known: false }]),
           t.number(),
@@ -109,7 +115,7 @@ describe('math operators', () => {
     ).toMatchObject(t.impossible('exponent value must be a literal number'));
 
     expect(
-      operators['**'].functor?.(
+      await operators['**'].functor?.(
         [
           t.number([{ unit: 'meters', exp: 1n, multiplier: 1, known: false }]),
           t.number(),

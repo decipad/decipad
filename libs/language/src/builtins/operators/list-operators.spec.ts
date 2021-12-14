@@ -118,7 +118,9 @@ describe('list operators', () => {
 
   it('countif: counts the true elements in a list', async () => {
     expect(
-      operators.countif.functorNoAutomap!([await t.column(t.boolean(), 3)])
+      await operators.countif.functorNoAutomap!([
+        await t.column(t.boolean(), 3),
+      ])
     ).toMatchObject(t.number());
 
     expect(operators.countif.fnValuesNoAutomap?.([fromJS([true, false, true])]))
