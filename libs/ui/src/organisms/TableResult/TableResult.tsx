@@ -9,7 +9,7 @@ import { TableHeaderRow, TableRow } from '../../molecules';
 
 const cellWrapperStyles = css({
   overflowX: 'hidden',
-  padding: '2px 12px',
+  padding: '2px 0',
 });
 
 export function toTableHeaderType(type: Type): TableCellType {

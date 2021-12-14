@@ -18,7 +18,7 @@ const columnStyles = css(p13Medium, {
   boxShadow: `inset 0px -2px 0px ${grey250.rgb}`,
 
   minHeight: table.thMinHeight,
-  paddingLeft: '12px',
+  paddingLeft: table.cellSidePadding,
   paddingRight: '8px',
   verticalAlign: 'middle',
 });
