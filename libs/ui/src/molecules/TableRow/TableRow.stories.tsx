@@ -1,10 +1,11 @@
 import { css } from '@emotion/react';
 import { Meta, Story } from '@storybook/react';
 import { TableData } from '../../atoms';
+import { table } from '../../styles';
 import { TableRow } from './TableRow';
 
 const cellStyles = css({
-  padding: '0 12px',
+  padding: `0 ${table.cellSidePadding}`,
 });
 
 export default {

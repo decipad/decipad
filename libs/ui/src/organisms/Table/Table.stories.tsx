@@ -3,9 +3,10 @@ import { Meta, Story } from '@storybook/react';
 import { TableData, TableHeader } from '../../atoms';
 import { TableHeaderRow, TableRow } from '../../molecules';
 import { Table } from './Table';
+import { table } from '../../styles';
 
 const cellStyles = css({
-  padding: '0 12px',
+  padding: `0 ${table.cellSidePadding}`,
 });
 
 const headers = (

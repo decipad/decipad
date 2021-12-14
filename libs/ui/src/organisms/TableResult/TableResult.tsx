@@ -6,10 +6,11 @@ import { ResultTypeProps } from '../../lib/results';
 import { TableCellType } from '../EditorTable/types';
 import { TableData, TableHeader } from '../../atoms';
 import { TableHeaderRow, TableRow } from '../../molecules';
+import { table } from '../../styles';
 
 const cellWrapperStyles = css({
   overflowX: 'hidden',
-  padding: '2px 12px',
+  padding: `2px ${table.cellSidePadding}`,
 });
 
 export function toTableHeaderType(type: Type): TableCellType {

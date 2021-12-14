@@ -10,6 +10,8 @@ import {
 import { table } from '../../styles';
 import { tableRowCounter } from '../../utils';
 
+const lineNumberWidth = '22px';
+
 const tdBaseStyles = css(p14Medium, {
   display: 'grid',
   overflowX: 'hidden',
@@ -29,7 +31,7 @@ const tdBaseStyles = css(p14Medium, {
   // Show line numbers on the first cell of each row.
   position: 'relative',
   '&:first-of-type': {
-    paddingLeft: '22px',
+    paddingLeft: lineNumberWidth,
   },
   '&:first-of-type::before': {
     ...setCssVar('normalTextColor', cssVar('weakTextColor')),
@@ -40,7 +42,7 @@ const tdBaseStyles = css(p14Medium, {
     content: `counter(${tableRowCounter})`,
 
     position: 'absolute',
-    right: 'calc(100% - 22px)',
+    right: `calc(100% - ${lineNumberWidth})`,
     top: '50%',
     transform: 'translateY(-50%)',
   },

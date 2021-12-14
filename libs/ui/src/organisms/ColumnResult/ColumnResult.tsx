@@ -7,6 +7,7 @@ import { TableRow } from '../../molecules';
 import { CodeResult, Table } from '..';
 import { ResultTypeProps } from '../../lib/results';
 import { useResults } from '../../lib/Contexts/Results';
+import { table } from '../../styles';
 
 function isNestedColumnOrTable(type: Type | undefined) {
   return type?.cellType?.cellType != null;
@@ -18,11 +19,11 @@ const rowLabelStyles = css({
 });
 
 const cellPaddingStyles = css({
-  padding: '0 12px',
+  padding: `0 ${table.cellSidePadding}`,
 });
 
 const cellLeftPaddingStyles = css({
-  paddingLeft: '12px',
+  paddingLeft: table.cellSidePadding,
 });
 
 export const ColumnResult = ({
