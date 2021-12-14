@@ -9,12 +9,12 @@ import {
 
 const numberPlus: OverloadedBuiltinSpec = {
   argTypes: ['number', 'number'],
-  functor: ([a, b]) => a.isScalar('number').sameAs(b),
+  functor: async ([a, b]) => (await a.isScalar('number')).sameAs(b),
   fnValues: (a, b) => fromJS(Number(a.getData()) + Number(b.getData())),
 };
 const stringPlus: OverloadedBuiltinSpec = {
   argTypes: ['string', 'string'],
-  functor: ([a, b]) => a.isScalar('string').sameAs(b),
+  functor: async ([a, b]) => (await a.isScalar('string')).sameAs(b),
   fnValues: (a, b) => fromJS(String(a.getData()) + String(b.getData())),
 };
 

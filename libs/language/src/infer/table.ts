@@ -87,7 +87,7 @@ export const inferTable = async (ctx: Context, table: AST.Table) => {
         const ref = getOfType('ref', tableItem.args[0]);
 
         // eslint-disable-next-line no-await-in-loop
-        const source = (await inferExpression(ctx, ref)).isTable();
+        const source = await (await inferExpression(ctx, ref)).isTable();
         const { tableLength, columnNames, columnTypes } = source;
 
         if (source.errorCause) {
@@ -110,7 +110,9 @@ export const inferTable = async (ctx: Context, table: AST.Table) => {
     if (columnTypes.length === 0) {
       return t.impossible(InferError.unexpectedEmptyTable());
     } else {
-      const [firstType, ...rest] = columnTypes.map((col) => col.reduced());
+      const [firstType, ...rest] = await Promise.all(
+        columnTypes.map((col) => col.reduced())
+      );
 
       return (await Type.combine(firstType, ...rest)).mapType(() =>
         t.table({

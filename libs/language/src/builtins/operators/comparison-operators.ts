@@ -2,7 +2,7 @@ import { BuiltinSpec } from '../interfaces';
 import { Type, build as t } from '../../type';
 import { compare } from '../../interpreter/compare-values';
 
-const cmpFunctor = ([left, right]: Type[]): Type =>
+const cmpFunctor = ([left, right]: Type[]) =>
   Type.combine(right.sameAs(left), t.boolean());
 
 export const comparisonOperators: Record<string, BuiltinSpec> = {

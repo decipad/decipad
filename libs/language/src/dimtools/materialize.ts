@@ -24,20 +24,22 @@ export function getAt(
   return hc.lowLevelGet(...linearArgs);
 }
 
-export function materializeToValue(hc: HypercubeLike): Value {
-  return (function recurse(
+export function materializeToValue(hc: HypercubeLike): Promise<Value> | Value {
+  return (async function recurse(
     dims: Dimension[],
     coordinates: Map<DimensionId, number>
-  ): Value {
+  ): Promise<Value> {
     if (dims.length > 0) {
       const [firstDim, ...restDims] = dims;
       return Column.fromValues(
-        Array.from({ length: firstDim.dimensionLength }, (_, i) => {
-          const innerCoords = produce(coordinates, (cursor) => {
-            cursor.set(firstDim.dimensionId, i);
-          });
-          return recurse(restDims, innerCoords);
-        })
+        await Promise.all(
+          Array.from({ length: firstDim.dimensionLength }, (_, i) => {
+            const innerCoords = produce(coordinates, (cursor) => {
+              cursor.set(firstDim.dimensionId, i);
+            });
+            return recurse(restDims, innerCoords);
+          })
+        )
       );
     } else {
       return getAt(hc, coordinates);
@@ -45,6 +47,6 @@ export function materializeToValue(hc: HypercubeLike): Value {
   })(uniqDimensions(hc.dimensions), new Map());
 }
 
-export function materialize(hc: HypercubeLike) {
-  return materializeToValue(hc).getData();
+export async function materialize(hc: HypercubeLike) {
+  return (await materializeToValue(hc)).getData();
 }

@@ -69,7 +69,7 @@ export function autoconvertArguments(
   values: Value[],
   types: Type[]
 ): Promise<Value[]> {
-  return zip(values, types).map(([value, type]) =>
-    autoconvertArgument(value, type)
+  return Promise.all(
+    zip(values, types).map(([value, type]) => autoconvertArgument(value, type))
   );
 }

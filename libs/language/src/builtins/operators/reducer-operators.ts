@@ -11,7 +11,7 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
     argCardinalities: [2],
     isReducer: true,
     fn: (nums: number[]) => nums.reduce((a, b) => a + b, 0),
-    functor: ([nums]) => nums.reduced().isScalar('number'),
+    functor: async ([nums]) => (await nums.reduced()).isScalar('number'),
   },
   sum: {
     aliasFor: 'total',
@@ -33,10 +33,10 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
         )
       );
     },
-    functorNoAutomap: ([numbers, booleans]) =>
+    functorNoAutomap: async ([numbers, booleans]) =>
       Type.combine(
-        booleans.reducedOrSelf().isScalar('boolean'),
-        numbers.reducedOrSelf().isScalar('number')
+        (await booleans.reducedOrSelf()).isScalar('boolean'),
+        (await numbers.reducedOrSelf()).isScalar('number')
       ),
   },
 };

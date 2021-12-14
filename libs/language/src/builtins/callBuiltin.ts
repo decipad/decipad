@@ -19,12 +19,12 @@ function callBuiltinAfterAutoconvert(
   builtin: BuiltinSpec,
   args: Value[],
   argTypes: Type[]
-): Value {
+): Value | Promise<Value> {
   if (builtin.fnValuesNoAutomap) {
     return builtin.fnValuesNoAutomap(args);
   }
 
-  const lowerDimFn = (argsLowerDims: Value[]) => {
+  const lowerDimFn = (argsLowerDims: Value[]): Value | Promise<Value> => {
     if (builtin.fn != null) {
       const argData = argsLowerDims.map((a) => a.getData()).map(requireNonNull);
       try {
@@ -54,12 +54,12 @@ function callBuiltinAfterAutoconvert(
   return automapValues(argTypes, args, lowerDimFn, builtin.argCardinalities);
 }
 
-export function callBuiltin(
+export async function callBuiltin(
   funcName: string,
   argsBeforeConvert: Value[],
   argTypes: Type[],
   returnType: Type
-): Value {
+): Promise<Value> {
   const op = getDefined(
     getOperatorByName(funcName),
     `panic: builtin not found: ${funcName}`
@@ -71,9 +71,9 @@ export function callBuiltin(
 
   const args = op.noAutoconvert
     ? argsBeforeConvert
-    : autoconvertArguments(argsBeforeConvert, argTypes);
+    : await autoconvertArguments(argsBeforeConvert, argTypes);
 
-  const resultBeforeConvertingBack = callBuiltinAfterAutoconvert(
+  const resultBeforeConvertingBack = await callBuiltinAfterAutoconvert(
     funcName,
     op,
     args,

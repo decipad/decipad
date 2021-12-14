@@ -13,10 +13,14 @@ const plus = overloadBuiltin('+', 2, dateOverloads['+']);
 const minus = overloadBuiltin('-', 2, dateOverloads['-']);
 
 describe('common functions', () => {
-  it('dateAndTimeQuantityFunctor', () => {
+  it('dateAndTimeQuantityFunctor', async () => {
     expect(
-      dateAndTimeQuantityFunctor([t.date('month'), t.timeQuantity(['day'])])
-        .errorCause
+      (
+        await dateAndTimeQuantityFunctor([
+          t.date('month'),
+          t.timeQuantity(['day']),
+        ])
+      ).errorCause
     ).toMatchInlineSnapshot(`
       InferError {
         "spec": ErrSpec:mismatchedSpecificity("expectedSpecificity" => "month", "gotSpecificity" => "day"),
@@ -24,22 +28,32 @@ describe('common functions', () => {
     `);
 
     expect(
-      dateAndTimeQuantityFunctor([t.date('day'), t.timeQuantity(['quarter'])])
-        .date
+      (
+        await dateAndTimeQuantityFunctor([
+          t.date('day'),
+          t.timeQuantity(['quarter']),
+        ])
+      ).date
     ).toMatchInlineSnapshot(`"day"`);
 
     expect(
-      dateAndTimeQuantityFunctor([t.date('time'), t.timeQuantity(['minute'])])
-        .date
+      (
+        await dateAndTimeQuantityFunctor([
+          t.date('time'),
+          t.timeQuantity(['minute']),
+        ])
+      ).date
     ).toMatchInlineSnapshot(`"time"`);
   });
 
-  it('timeQuantityBinopFunctor', () => {
+  it('timeQuantityBinopFunctor', async () => {
     expect(
-      timeQuantityBinopFunctor([
-        t.timeQuantity(['day', 'month']),
-        t.timeQuantity(['quarter']),
-      ]).timeUnits
+      (
+        await timeQuantityBinopFunctor([
+          t.timeQuantity(['day', 'month']),
+          t.timeQuantity(['quarter']),
+        ])
+      ).timeUnits
     ).toMatchInlineSnapshot(`
       Array [
         "day",

@@ -42,7 +42,7 @@ export const scalarTypeNames = ['number', 'string', 'boolean'];
 
 export type TypeName = typeof scalarTypeNames[number];
 
-type CombineArg = Type | ((t: Type) => Type);
+type CombineArg = Type | Promise<Type> | ((t: Type) => Type | Promise<Type>);
 
 export class Type {
   [immerable] = true;
@@ -87,10 +87,10 @@ export class Type {
 
   // Return the first type that has an error, or the last one.
   static async combine(
-    initialType: Type,
+    initialType: Type | Promise<Type>,
     ...types: CombineArg[]
   ): Promise<Type> {
-    let lastNonErrorType = initialType;
+    let lastNonErrorType = await initialType;
     if (lastNonErrorType.errorCause != null) {
       return lastNonErrorType;
     }

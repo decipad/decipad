@@ -3,7 +3,7 @@ import { getInstanceof } from '../../utils';
 import { BuiltinSpec } from '../interfaces';
 import { Type, build as t } from '../../type';
 
-const dateCmpFunctor = ([left, right]: Type[]): Type =>
+const dateCmpFunctor = ([left, right]: Type[]) =>
   Type.combine(left.isDate(), right.sameAs(left), t.boolean());
 
 export const dateOperators: Record<string, BuiltinSpec> = {
@@ -14,8 +14,8 @@ export const dateOperators: Record<string, BuiltinSpec> = {
       const dateVal = getInstanceof(date, Date);
       return fromJS(rStart <= dateVal.getData() && rEnd >= dateVal.getEnd());
     },
-    functor: ([a, b]) =>
-      Type.combine(a.getRangeOf().isDate(), b.isDate(), t.boolean()),
+    functor: async ([a, b]) =>
+      Type.combine((await a.getRangeOf()).isDate(), b.isDate(), t.boolean()),
   },
   // Date stuff (TODO operator overloading)
   dateequals: {

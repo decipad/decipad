@@ -65,12 +65,12 @@ export const automapTypes = async (
 };
 
 // Extremely symmetrical with the above function
-export const automapValues = (
+export const automapValues = async (
   argTypes: Type[],
   argValues: Value.Value[],
-  mapFn: (values: Value.Value[]) => Value.Value,
+  mapFn: (values: Value.Value[]) => Value.AnyValue | Promise<Value.AnyValue>,
   expectedCardinalities = arrayOfOnes(argValues.length)
-): Value.Value => {
+): Promise<Value.Value> => {
   if (!validateCardinalities(argTypes, expectedCardinalities)) {
     throw new Error('panic: one or more cardinalities are too low');
   }
@@ -86,7 +86,7 @@ export const automapValues = (
 
     if (whichToReduce.every((doReduce) => doReduce === false)) {
       // Reduce nothing -- input dimensions are correct
-      return mapFn(dimensionalArgs.map(materializeToValue));
+      return mapFn(await Promise.all(dimensionalArgs.map(materializeToValue)));
     } else {
       throw new Error('Selective reduction is not supported yet');
     }
@@ -117,7 +117,7 @@ export const automapTypesForReducer = async (
 export const automapValuesForReducer = async (
   argType: Type,
   argValue: Value.Column,
-  mapFn: (values: Value.Value[]) => Value.Value
+  mapFn: (values: Value.Value[]) => Value.Value | Promise<Value.Value>
 ): Promise<Value.Value> => {
   if (!validateCardinalities([argType], [2])) {
     throw new Error('panic: cardinality is too low');

@@ -9,10 +9,10 @@ import { RuntimeError } from '../../interpreter';
 export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
   splitby: {
     argCount: 2,
-    functorNoAutomap: ([table, column]) =>
+    functorNoAutomap: async ([table, column]) =>
       Type.combine(
-        table.isTableOrRow().withMinimumColumnCount(1),
-        column.isColumn().withColumnSize(table.tableLength),
+        (await table.isTableOrRow()).withMinimumColumnCount(1),
+        (await column.isColumn()).withColumnSize(table.tableLength),
         (table) =>
           produce(table, (t) => {
             if (column.atParentIndex == null) {
@@ -65,13 +65,14 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
   groupby: {
     argCount: 3,
     functorNoAutomap: async ([column, outputColumn, aggregationFn]) => {
-      const reducerArgType = outputColumn.reduced();
+      const reducerArgType = await outputColumn.reduced();
       return Type.combine(
         outputColumn.isColumn(),
-        column.isColumn().withColumnSize(outputColumn.columnSize),
-        await aggregationFn
-          .isFunction()
-          .returnTypefromArgTypes([reducerArgType, reducerArgType])
+        (await column.isColumn()).withColumnSize(outputColumn.columnSize),
+        (await aggregationFn.isFunction()).returnTypefromArgTypes([
+          reducerArgType,
+          reducerArgType,
+        ])
       );
     },
     fnValuesNoAutomap: async ([_byColumn, _outputColumn, _aggregationFn]) => {

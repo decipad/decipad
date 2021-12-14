@@ -56,8 +56,8 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
         getDefined(valueNames)
       );
     },
-    functor: ([tab1, tab2]) =>
-      Type.combine(tab1.isTable(), tab2.isTable()).mapType(() => {
+    functor: async ([tab1, tab2]) =>
+      (await Type.combine(tab1.isTable(), tab2.isTable())).mapType(() => {
         if (
           !dequal(tab1.columnNames, tab2.columnNames) ||
           !dequal(tab1.columnTypes, tab2.columnTypes)

@@ -74,13 +74,13 @@ export const inferExpression = wrap(
           expr.args.map((expr) => () => inferExpression(ctx, getDefined(expr)))
         );
 
-        return (await Type.combine(start, end)).mapType(() => {
+        return (await Type.combine(start, end)).mapType(async () => {
           const rangeOf =
             start.date != null
               ? start.sameAs(end)
-              : start.isScalar('number').sameAs(end);
+              : (await start.isScalar('number')).sameAs(end);
 
-          return t.range(rangeOf);
+          return t.range(await rangeOf);
         });
       }
       case 'sequence': {
@@ -105,7 +105,8 @@ export const inferExpression = wrap(
           const [cellType, ...hopefullyConsistentTypes] = cellTypes;
 
           for (const furtherCell of hopefullyConsistentTypes) {
-            const unified = furtherCell.sameAs(cellType);
+            // eslint-disable-next-line no-await-in-loop
+            const unified = await furtherCell.sameAs(cellType);
             if (unified.errorCause) {
               return t.impossible(
                 InferError.columnContainsInconsistentType(cellType, furtherCell)
@@ -121,7 +122,7 @@ export const inferExpression = wrap(
       }
       case 'property-access': {
         const [thing, propName] = expr.args;
-        const table = (await inferExpression(ctx, thing)).isTableOrRow();
+        const table = await (await inferExpression(ctx, thing)).isTableOrRow();
         const tableName =
           thing.type === 'ref' ? thing.args[0] : table.indexName;
 

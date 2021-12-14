@@ -1,7 +1,7 @@
 import { BuiltinSpec } from '../interfaces';
 import { Type, build as t } from '../../type';
 
-const booleanBinopFunctor = ([left, right]: Type[]): Type =>
+const booleanBinopFunctor = ([left, right]: Type[]) =>
   Type.combine(
     left.isScalar('boolean'),
     right.isScalar('boolean'),

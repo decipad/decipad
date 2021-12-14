@@ -1,7 +1,7 @@
 import { dequal } from 'dequal';
 
 import type { AST, Time } from '..';
-import { equalOrUnknown, getDefined, units, zip } from '../utils';
+import { equalOrUnknown, getDefined, identity, units, zip } from '../utils';
 import { TypeName, Type } from '.';
 import * as t from './build';
 import { InferError } from './InferError';
@@ -165,14 +165,13 @@ export const withMinimumColumnCount = (
   }
 };
 
-export const sameColumnessAs = checker((me: Type, other: Type) => {
-  return me.withColumnSize(other.columnSize).mapType((t) => {
+export const sameColumnessAs = checker(async (me: Type, other: Type) => {
+  return (await me.withColumnSize(other.columnSize)).mapType(async (t) => {
     if (t.columnSize) {
       // Recurse to make sure it's a colummn of the same size
-      return t
-        .reduced()
-        .sameAs(other.reduced())
-        .mapType(() => t);
+      return (await (await t.reduced()).sameAs(await other.reduced())).mapType(
+        () => t
+      );
     } else {
       return t;
     }
@@ -191,9 +190,9 @@ export const getRangeOf = checker((me: Type) => {
   return me.rangeOf ?? me.expected('range');
 });
 
-export const sameRangenessAs = checker((me: Type, other: Type) => {
+export const sameRangenessAs = checker(async (me: Type, other: Type) => {
   if (me.rangeOf != null && other.rangeOf != null) {
-    return me.rangeOf.sameAs(other.rangeOf).mapType(() => me);
+    return (await me.rangeOf.sameAs(other.rangeOf)).mapType(() => me);
   } else if (me.rangeOf == null && other.rangeOf == null) {
     return me;
   } else {
@@ -201,13 +200,18 @@ export const sameRangenessAs = checker((me: Type, other: Type) => {
   }
 });
 
-export const sameTablenessAs = checker((me: Type, other: Type) => {
+export const sameTablenessAs = checker(async (me: Type, other: Type) => {
   if (me.columnTypes != null && other.columnTypes != null) {
     if (
       dequal(me.columnNames, other.columnNames) &&
-      zip(me.columnTypes, other.columnTypes).every(
-        ([myT, otherT]) => myT.sameAs(otherT).errorCause == null
-      ) &&
+      (
+        await Promise.all(
+          zip(me.columnTypes, other.columnTypes).map(
+            async ([myT, otherT]) =>
+              (await myT.sameAs(otherT)).errorCause == null
+          )
+        )
+      ).every(identity) &&
       me.indexName === other.indexName &&
       equalOrUnknown(getDefined(me.tableLength), getDefined(other.tableLength))
     ) {

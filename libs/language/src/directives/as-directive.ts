@@ -75,7 +75,7 @@ export async function getValue(
   const evalResult = await evaluate(expression);
 
   const expressionType = await getNodeType(expression);
-  const reducedType = expressionType.reducedOrSelf();
+  const reducedType = await expressionType.reducedOrSelf();
   const sourceUnits = reducedType.unit;
   return automapValues([expressionType], [evalResult], ([value]) => {
     if (value instanceof TimeQuantity) {

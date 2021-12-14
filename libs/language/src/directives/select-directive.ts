@@ -35,7 +35,7 @@ export const select: Directive = {
   async getType({ infer }, ...args) {
     const [tableRef, columns] = cleanAST(...args);
 
-    const table = (await infer(tableRef)).isTable();
+    const table = await (await infer(tableRef)).isTable();
 
     return table.mapType((table) => {
       const { indexName, tableLength } = table;

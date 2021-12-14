@@ -172,7 +172,8 @@ describe('automapTypes', () => {
           await t.column(await t.column(num, 3, 'Index2'), 2, 'Index1'),
           await t.column(await t.column(num, 2, 'Index1'), 3, 'Index2'),
         ],
-        async ([a, b]) => Type.combine(a.sameAs(b).isScalar('number'), str)
+        async ([a, b]) =>
+          Type.combine((await a.sameAs(b)).isScalar('number'), str)
       )
     ).toMatchObject({
       indexedBy: 'Index1',
@@ -248,7 +249,7 @@ describe('automapValues', () => {
     const scalar = Values.fromJS(2);
 
     const calledOnValues: Values.Value[] = [];
-    const result = automapValues(
+    const result = await automapValues(
       [
         await t.column(await t.column(await t.column(t.number(), 2), 3), 1),
         t.number(),
@@ -322,8 +323,8 @@ describe('automapValues', () => {
           .join('')
       );
 
-    it('does not map a column, if mapFn already takes that cardinality', () => {
-      const result = automapValues(
+    it('does not map a column, if mapFn already takes that cardinality', async () => {
+      const result = await automapValues(
         [t.number(), t.number()],
         [Values.fromJS(10), Values.fromJS(1)],
         combine,
@@ -336,7 +337,7 @@ describe('automapValues', () => {
     it('does not map a column, if mapFn already takes that cardinality (2D)', async () => {
       const values = Values.fromJS([1, 2, 4]);
 
-      const result = automapValues(
+      const result = await automapValues(
         [await t.column(t.number(), 3)],
         [values],
         sumOne,
@@ -353,7 +354,7 @@ describe('automapValues', () => {
         [8n, 16n, 32n],
       ]);
 
-      const result = automapValues(
+      const result = await automapValues(
         [await t.column(await t.column(t.number(), 3), 2)],
         [deepValues],
         sumOne,
@@ -368,7 +369,7 @@ describe('automapValues', () => {
       const args = [Values.fromJS([1, 2]), Values.fromJS([1, 2, 3])];
 
       const calls: unknown[] = [];
-      const result = automapValues(
+      const result = await automapValues(
         [await t.column(t.number(), 2), await t.column(t.number(), 3)],
         args,
         ([a1, a2]: Values.Value[]) => {
@@ -401,7 +402,7 @@ describe('automapValues', () => {
         Values.fromJS(['-a', '-b']),
       ];
 
-      const result = automapValues(
+      const result = await automapValues(
         [
           await t.column(await t.column(t.number(), 2, 'X'), 2),
           await t.column(t.number(), 2, 'X'),
@@ -419,14 +420,16 @@ describe('automapValues', () => {
     describe('raising a dimension', () => {
       it('supports raising a dimension', async () => {
         expect(
-          automapValues(
-            [
-              await t.column(t.string(), 2, 'Dimone'),
-              await t.column(t.number(), 3),
-            ],
-            [Values.fromJS(['A', 'B']), Values.fromJS([1, 2, 3])],
-            combine,
-            [1, 1]
+          (
+            await automapValues(
+              [
+                await t.column(t.string(), 2, 'Dimone'),
+                await t.column(t.number(), 3),
+              ],
+              [Values.fromJS(['A', 'B']), Values.fromJS([1, 2, 3])],
+              combine,
+              [1, 1]
+            )
           ).getData()
         ).toMatchInlineSnapshot(`
           Array [
@@ -446,19 +449,21 @@ describe('automapValues', () => {
 
       it('supports not raising all the dimensions', async () => {
         expect(
-          automapValues(
-            [
-              await t.column(t.string(), 2, 'IndexOne'),
-              t.string(),
-              await t.column(t.number(), 3, 'IndexTwo'),
-            ],
-            [
-              Values.fromJS(['A', 'B']),
-              Values.fromJS('-'),
-              Values.fromJS([1, 2, 3]),
-            ],
-            combine,
-            [1, 1, 1]
+          (
+            await automapValues(
+              [
+                await t.column(t.string(), 2, 'IndexOne'),
+                t.string(),
+                await t.column(t.number(), 3, 'IndexTwo'),
+              ],
+              [
+                Values.fromJS(['A', 'B']),
+                Values.fromJS('-'),
+                Values.fromJS([1, 2, 3]),
+              ],
+              combine,
+              [1, 1, 1]
+            )
           ).getData()
         ).toMatchInlineSnapshot(`
           Array [
@@ -478,19 +483,21 @@ describe('automapValues', () => {
 
       it('supports raising dims deeply', async () => {
         expect(
-          automapValues(
-            [
-              await t.column(t.string(), 1, 'DimZero'),
-              await t.column(t.number(), 2, 'DimOne'),
-              await t.column(t.string(), 3, 'DimTwo'),
-            ],
-            [
-              Values.fromJS(['A']),
-              Values.fromJS([1, 2]),
-              Values.fromJS(['a', 'b', 'c']),
-            ],
-            combine,
-            [1, 1, 1]
+          (
+            await automapValues(
+              [
+                await t.column(t.string(), 1, 'DimZero'),
+                await t.column(t.number(), 2, 'DimOne'),
+                await t.column(t.string(), 3, 'DimTwo'),
+              ],
+              [
+                Values.fromJS(['A']),
+                Values.fromJS([1, 2]),
+                Values.fromJS(['a', 'b', 'c']),
+              ],
+              combine,
+              [1, 1, 1]
+            )
           ).getData()
         ).toMatchInlineSnapshot(`
           Array [
@@ -512,19 +519,21 @@ describe('automapValues', () => {
 
       it('can raise the same dimension together in 2 different args', async () => {
         expect(
-          automapValues(
-            [
-              await t.column(t.string(), 2, 'Index1'),
-              await t.column(t.string(), 2, 'DiffIndex'),
-              await t.column(t.number(), 2, 'Index1'),
-            ],
-            [
-              Values.fromJS(['A', 'B']),
-              Values.fromJS([',', ';']),
-              Values.fromJS([1, 2]),
-            ],
-            combine,
-            [1, 1, 1]
+          (
+            await automapValues(
+              [
+                await t.column(t.string(), 2, 'Index1'),
+                await t.column(t.string(), 2, 'DiffIndex'),
+                await t.column(t.number(), 2, 'Index1'),
+              ],
+              [
+                Values.fromJS(['A', 'B']),
+                Values.fromJS([',', ';']),
+                Values.fromJS([1, 2]),
+              ],
+              combine,
+              [1, 1, 1]
+            )
           ).getData()
         ).toMatchInlineSnapshot(`
           Array [
@@ -543,24 +552,26 @@ describe('automapValues', () => {
 
     it('can operate between two higher-dimensional arguments', async () => {
       expect(
-        automapValues(
-          [
-            await t.column(await t.column(str, 3, 'Letters'), 2, 'Numbers'),
-            await t.column(await t.column(str, 2, 'Numbers'), 3, 'Letters'),
-          ],
-          [
-            Values.fromJS([
-              ['a1 ', 'b1 ', 'c1 '],
-              ['a2 ', 'b2 ', 'c2 '],
-            ]),
-            Values.fromJS([
-              ['A1', 'A2'],
-              ['B1', 'B2'],
-              ['C1', 'C2'],
-            ]),
-          ],
-          combine,
-          [1, 1, 1]
+        (
+          await automapValues(
+            [
+              await t.column(await t.column(str, 3, 'Letters'), 2, 'Numbers'),
+              await t.column(await t.column(str, 2, 'Numbers'), 3, 'Letters'),
+            ],
+            [
+              Values.fromJS([
+                ['a1 ', 'b1 ', 'c1 '],
+                ['a2 ', 'b2 ', 'c2 '],
+              ]),
+              Values.fromJS([
+                ['A1', 'A2'],
+                ['B1', 'B2'],
+                ['C1', 'C2'],
+              ]),
+            ],
+            combine,
+            [1, 1, 1]
+          )
         ).getData()
       ).toMatchInlineSnapshot(`
         Array [
@@ -618,7 +629,8 @@ describe('automapValues', () => {
 describe('automap for reducers', () => {
   const sum = ([value]: Values.Value[]) =>
     Values.fromJS((value.getData() as Fraction[]).reduce((a, b) => a.add(b)));
-  const sumFunctor = ([type]: Type[]) => type.reduced().isScalar('number');
+  const sumFunctor = async ([type]: Type[]) =>
+    (await type.reduced()).isScalar('number');
 
   it('automapTypesForReducer can call a reducer', async () => {
     const oneDeeType = await t.column(t.number(), 1, 'X');
@@ -657,10 +669,12 @@ describe('automap for reducers', () => {
     const oneDeeValue = Values.fromJS([1, 2]);
 
     expect(
-      automapValuesForReducer(
-        oneDeeType,
-        oneDeeValue as Values.Column,
-        sum
+      (
+        await automapValuesForReducer(
+          oneDeeType,
+          oneDeeValue as Values.Column,
+          sum
+        )
       )?.getData()
     ).toMatchInlineSnapshot(`Fraction(3)`);
   });
@@ -674,10 +688,12 @@ describe('automap for reducers', () => {
     const twoDeeValue = Values.fromJS([[1n], [2n]]);
 
     expect(
-      automapValuesForReducer(
-        twoDeeType,
-        twoDeeValue as Values.Column,
-        sum
+      (
+        await automapValuesForReducer(
+          twoDeeType,
+          twoDeeValue as Values.Column,
+          sum
+        )
       )?.getData()
     ).toMatchInlineSnapshot(`
       Array [
@@ -696,10 +712,12 @@ describe('automap for reducers', () => {
     const twoDeeValue = Values.fromJS([[1n, 2n]]);
 
     expect(
-      automapValuesForReducer(
-        twoDeeType,
-        twoDeeValue as Values.Column,
-        sum
+      (
+        await automapValuesForReducer(
+          twoDeeType,
+          twoDeeValue as Values.Column,
+          sum
+        )
       )?.getData()
     ).toMatchInlineSnapshot(`
       Array [

@@ -30,13 +30,17 @@ export const listOperators: Record<string, BuiltinSpec> = {
       const bElements = Array.isArray(bData) ? bData : [bData];
       return fromJS(aElements.concat(bElements));
     },
-    functorNoAutomap: ([a, b]) =>
-      Type.combine(a.reducedOrSelf().sameAs(b.reducedOrSelf())).mapType(() => {
+    functorNoAutomap: async ([a, b]) =>
+      (
+        await Type.combine(
+          (await a.reducedOrSelf()).sameAs(await b.reducedOrSelf())
+        )
+      ).mapType(async () => {
         const resultColumnSize =
           a.columnSize === 'unknown' || b.columnSize === 'unknown'
             ? 'unknown'
             : (a.columnSize || 1) + (b.columnSize || 1);
-        return t.column(a.reducedOrSelf(), resultColumnSize);
+        return t.column(await a.reducedOrSelf(), resultColumnSize);
       }),
   },
   first: {
@@ -80,8 +84,8 @@ export const listOperators: Record<string, BuiltinSpec> = {
         )
       );
     },
-    functorNoAutomap: ([a]) =>
-      Type.combine(a.reducedOrSelf().isScalar('boolean'), t.number()),
+    functorNoAutomap: async ([a]) =>
+      Type.combine((await a.reducedOrSelf()).isScalar('boolean'), t.number()),
   },
   stepgrowth: {
     argCount: 1,
@@ -91,8 +95,11 @@ export const listOperators: Record<string, BuiltinSpec> = {
         const previous = a[index - 1] ?? 0;
         return item - previous;
       }),
-    functor: ([a]) =>
-      Type.combine(a.isColumn().reduced().isScalar('number'), a),
+    functor: async ([a]) =>
+      Type.combine(
+        (await (await a.isColumn()).reduced()).isScalar('number'),
+        a
+      ),
   },
   grow: {
     argCount: 3,
@@ -102,11 +109,13 @@ export const listOperators: Record<string, BuiltinSpec> = {
         const growth = (1 + growthRate) ** i;
         return initial * growth;
       }),
-    functor: ([initial, growthRate, period]) =>
-      Type.combine(
-        initial.isScalar('number'),
-        growthRate.isScalar('number'),
-        period.isColumn()
+    functor: async ([initial, growthRate, period]) =>
+      (
+        await Type.combine(
+          initial.isScalar('number'),
+          growthRate.isScalar('number'),
+          period.isColumn()
+        )
       ).mapType(() => t.column(t.number(), getDefined(period.columnSize))),
   },
   transpose: {
@@ -118,15 +127,21 @@ export const listOperators: Record<string, BuiltinSpec> = {
           getDefined(twoDee[x][y])
         )
       ),
-    functor: ([twoDee]) =>
-      Type.combine(
-        twoDee.isColumn().reduced().isColumn().reduced().isScalar('number'),
-        twoDee
-      ).mapType((matrix) => {
+    functor: async ([twoDee]) =>
+      (
+        await Type.combine(
+          (
+            await (
+              await (await (await await twoDee.isColumn()).reduced()).isColumn()
+            ).reduced()
+          ).isScalar('number'),
+          twoDee
+        )
+      ).mapType(async (matrix) => {
         const horizontal = getDefined(matrix.columnSize);
-        const vertical = getDefined(matrix.reduced().columnSize);
+        const vertical = getDefined((await matrix.reduced()).columnSize);
 
-        return t.column(t.column(t.number(), horizontal), vertical);
+        return t.column(await t.column(t.number(), horizontal), vertical);
       }),
   },
   // Table stuff
@@ -157,11 +172,13 @@ export const listOperators: Record<string, BuiltinSpec> = {
         getDefined(valueNames)
       );
     },
-    functor: ([upperBound, table, columnName]) =>
-      Type.combine(
-        upperBound.isScalar('number'),
-        table.isTable(),
-        columnName.isScalar('string')
+    functor: async ([upperBound, table, columnName]) =>
+      (
+        await Type.combine(
+          upperBound.isScalar('number'),
+          table.isTable(),
+          columnName.isScalar('string')
+        )
       ).mapType(() =>
         t.table({
           length: 'unknown',

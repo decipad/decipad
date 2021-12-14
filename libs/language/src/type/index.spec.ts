@@ -106,26 +106,26 @@ describe('sameAs', () => {
   });
 
   it('checks scalar types and lack thereof', async () => {
-    expect(t.number().sameAs(t.string()).errorCause).not.toBeNull();
+    expect((await t.number().sameAs(t.string())).errorCause).not.toBeNull();
 
     expect(
-      t.number().sameAs(await t.column(t.string(), 1)).errorCause
+      (await t.number().sameAs(await t.column(t.string(), 1))).errorCause
     ).not.toBeNull();
   });
 
   const n = (...units: AST.Unit[]) => t.number(units.length > 0 ? units : null);
 
-  it('sameAs checks units', () => {
+  it('sameAs checks units', async () => {
     expect(n(meter)).toEqual(numberInMeter);
     expect(n(meter, second)).toEqual(numberInMeterBySecond);
 
     expect(n(meter).sameAs(n(meter))).toEqual(n(meter));
 
     // Mismatched units
-    expect(n(meter).sameAs(n(second)).errorCause).toEqual(
+    expect((await n(meter).sameAs(n(second))).errorCause).toEqual(
       InferError.expectedUnit(units(second), units(meter))
     );
-    expect(n(meter, second).sameAs(n(second)).errorCause).toEqual(
+    expect((await n(meter, second).sameAs(n(second))).errorCause).toEqual(
       InferError.expectedUnit(units(second), units(meter, second))
     );
   });
@@ -143,8 +143,8 @@ describe('sameAs', () => {
       indexName: 'Table1',
     });
 
-    const getError = (recipe: (t: Type) => void) =>
-      table.sameAs(produce(table, recipe)).errorCause;
+    const getError = async (recipe: (t: Type) => void) =>
+      (await table.sameAs(produce(table, recipe))).errorCause;
 
     expect(
       getError((table) => {
@@ -198,19 +198,21 @@ describe('new columns and tables', () => {
       (await t.column(await t.column(t.string(), 3), 1)).reduced()
     ).toEqual(t.column(t.string(), 3));
 
-    expect(t.string().reduced().errorCause).not.toBeNull();
+    expect((await t.string().reduced()).errorCause).not.toBeNull();
     expect(
       (
-        await t.table({
-          length: 1,
-          columnNames: ['A'],
-          columnTypes: [t.number()],
-        })
-      ).reduced().errorCause
+        await (
+          await t.table({
+            length: 1,
+            columnNames: ['A'],
+            columnTypes: [t.number()],
+          })
+        ).reduced()
+      ).errorCause
     ).not.toBeNull();
 
     expect(
-      (await t.row([t.string()], ['X'])).reduced().errorCause
+      (await (await t.row([t.string()], ['X'])).reduced()).errorCause
     ).not.toBeNull();
   });
 
@@ -237,24 +239,24 @@ describe('new columns and tables', () => {
       columnNames: ['Hi'],
     });
     expect(
-      unknownLengthTable.sameAs(fixedTable).tableLength
+      (await unknownLengthTable.sameAs(fixedTable)).tableLength
     ).toMatchInlineSnapshot(`"unknown"`);
     expect(
-      fixedTable.sameAs(unknownLengthTable).tableLength
+      (await fixedTable.sameAs(unknownLengthTable)).tableLength
     ).toMatchInlineSnapshot(`3`);
   });
 });
 
 describe('Impossible types', () => {
-  it('returns an impossible type', () => {
+  it('returns an impossible type', async () => {
     const type = t.string();
 
-    expect(type.isScalar('boolean').errorCause).toEqual(
+    expect((await type.isScalar('boolean')).errorCause).toEqual(
       InferError.expectedButGot(t.boolean(), t.string())
     );
 
     const differentType = t.number();
-    expect(type.sameAs(differentType).errorCause).toEqual(
+    expect((await type.sameAs(differentType)).errorCause).toEqual(
       InferError.expectedButGot(t.number(), t.string())
     );
   });
@@ -296,9 +298,9 @@ describe('divideUnit', () => {
     expect(t.number([meter]).divideUnit(units(meter))).toEqual(t.number());
   });
 
-  it('divides units even further', () => {
+  it('divides units even further', async () => {
     expect(
-      t.number([meter, invSecond]).divideUnit(units(u('USD'))).unit
+      (await t.number([meter, invSecond]).divideUnit(units(u('USD')))).unit
     ).toEqual(
       units(
         setExponent(u('USD'), -1n), // first because of sort
@@ -344,21 +346,21 @@ describe('ranges', () => {
     expect(ranged).toEqual(t.number().expected('range'));
   });
 
-  it('rangeness is checked with sameAs', () => {
+  it('rangeness is checked with sameAs', async () => {
     const nrange = t.range(t.number());
     const srange = t.range(t.string());
 
     expect(nrange.sameAs(nrange)).toEqual(nrange);
 
-    expect(nrange.sameAs(srange).errorCause).toEqual(
+    expect((await nrange.sameAs(srange)).errorCause).toEqual(
       InferError.expectedButGot(t.string(), t.number())
     );
 
-    expect(nrange.sameAs(t.number()).errorCause).toEqual(
+    expect((await nrange.sameAs(t.number())).errorCause).toEqual(
       InferError.expectedButGot(t.number(), nrange)
     );
 
-    expect(t.number().sameAs(nrange).errorCause).toEqual(
+    expect((await t.number().sameAs(nrange)).errorCause).toEqual(
       InferError.expectedButGot(nrange, t.number())
     );
   });
@@ -399,11 +401,11 @@ describe('dates', () => {
   });
 });
 
-it('time quantities', () => {
+it('time quantities', async () => {
   const q = t.timeQuantity(['quarter', 'month']);
   expect(q.timeUnits).toEqual(['quarter', 'month']);
 
   expect(q.isTimeQuantity()).toEqual(q);
 
-  expect(t.number().isTimeQuantity().errorCause).not.toBeNull();
+  expect((await t.number().isTimeQuantity()).errorCause).not.toBeNull();
 });
