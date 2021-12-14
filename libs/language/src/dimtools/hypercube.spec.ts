@@ -67,17 +67,17 @@ describe('getAt', () => {
     expect((await multiDimX.lowLevelGet(1)).getData()).toEqual(F(2));
     expect((await multidimDivision.lowLevelGet(0, 1)).getData()).toEqual(F(50));
 
-    expect(async () =>
+    await expect(async () =>
       (await multidimDivision.lowLevelGet(0, 5)).getData()
-    ).toThrow();
-    expect(async () =>
+    ).rejects.toThrow();
+    await expect(async () =>
       (await multidimDivision.lowLevelGet(5, 0)).getData()
-    ).toThrow();
+    ).rejects.toThrow();
   });
 
-  it('does not accept incomplete key sets', () => {
-    expect(() => multiDimX.lowLevelGet()).toThrow();
-    expect(() => multidimDivision.lowLevelGet()).toThrow();
+  it('does not accept incomplete key sets', async () => {
+    await expect(() => multiDimX.lowLevelGet()).rejects.toThrow();
+    await expect(() => multidimDivision.lowLevelGet()).rejects.toThrow();
   });
 
   it('can get a map of dimension names to keys', async () => {
@@ -118,12 +118,12 @@ describe('getAt', () => {
 });
 
 describe('materializing', () => {
-  it('can return an interpreter Result with getData()', () => {
-    expect(multiDimX.materialize()).toEqual([F(1), F(2), F(3)]);
+  it('can return an interpreter Result with getData()', async () => {
+    expect(await multiDimX.materialize()).toEqual([F(1), F(2), F(3)]);
   });
 
-  it('can return a 2D array', () => {
-    expect(multidimDivision.materialize()).toMatchInlineSnapshot(`
+  it('can return a 2D array', async () => {
+    expect(await multidimDivision.materialize()).toMatchInlineSnapshot(`
 Array [
   Array [
     Fraction(100),
@@ -144,13 +144,17 @@ Array [
 `);
   });
 
-  it('can materialize if 2 dims are the same', () => {
-    expect(multiDimXTwice.materialize()).toEqual([F(1, 2), F(1, 2), F(1, 2)]);
+  it('can materialize if 2 dims are the same', async () => {
+    expect(await multiDimXTwice.materialize()).toEqual([
+      F(1, 2),
+      F(1, 2),
+      F(1, 2),
+    ]);
   });
 
-  it('can materialize with anon indices', () => {
-    expect(anonDimHaver.materialize()).toEqual([F(1), F(2), F(3)]);
-    expect(twoAnonDims.materialize()).toEqual([
+  it('can materialize with anon indices', async () => {
+    expect(await anonDimHaver.materialize()).toEqual([F(1), F(2), F(3)]);
+    expect(await twoAnonDims.materialize()).toEqual([
       [F(11), F(101), F(1001)],
       [F(12), F(102), F(1002)],
       [F(13), F(103), F(1003)],
@@ -200,8 +204,8 @@ describe('can be turned from, and into, Column values', () => {
     ]);
   });
 
-  it('can be turned back into a column', () => {
-    expect(materializeToValue(fromCol)).toEqual(
+  it('can be turned back into a column', async () => {
+    expect(await materializeToValue(fromCol)).toEqual(
       jsCol([
         [1n, 2n, 3n],
         [4n, 5n, 6n],

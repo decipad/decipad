@@ -35,42 +35,42 @@ const testReduction = async (
   return whichToReduce.flatMap((doReduce, index) => (doReduce ? [index] : []));
 };
 
-it('figures out what to reduce first', () => {
-  expect(testReduction([1, 3], [1, 2], [null, null])).toEqual([1]);
-  expect(testReduction([2, 2], [1, 2], [null, null])).toEqual([0]);
+it('figures out what to reduce first', async () => {
+  expect(await testReduction([1, 3], [1, 2], [null, null])).toEqual([1]);
+  expect(await testReduction([2, 2], [1, 2], [null, null])).toEqual([0]);
 });
 
-it('given two possible, unnamed dimensions, picks both', () => {
-  expect(testReduction([2, 3], [1, 2], [null, null])).toEqual([0, 1]);
+it('given two possible, unnamed dimensions, picks both', async () => {
+  expect(await testReduction([2, 3], [1, 2], [null, null])).toEqual([0, 1]);
 });
 
-it('gives priority to indices', () => {
-  expect(testReduction([2, 2], [1, 1], [null, 'Index'])).toEqual([1]);
-  expect(testReduction([2, 2], [1, 1], ['Index', null])).toEqual([0]);
+it('gives priority to indices', async () => {
+  expect(await testReduction([2, 2], [1, 1], [null, 'Index'])).toEqual([1]);
+  expect(await testReduction([2, 2], [1, 1], ['Index', null])).toEqual([0]);
 });
 
-it('iterates two same-named indices at once', () => {
-  expect(testReduction([2, 2], [1, 1], ['Same', 'Same'])).toEqual([0, 1]);
+it('iterates two same-named indices at once', async () => {
+  expect(await testReduction([2, 2], [1, 1], ['Same', 'Same'])).toEqual([0, 1]);
 });
 
-it('can also find nothing to do', () => {
-  expect(testReduction([1, 1], [1, 1], [null, null])).toEqual([]);
-  expect(testReduction([1, 1], [1, 1], ['Idx', 'Idx'])).toEqual([]);
-  expect(testReduction([2, 2], [2, 2], ['Idx', 'Idx'])).toEqual([]);
-  expect(testReduction([2, 2], [2, 2], [null, 'Idx'])).toEqual([]);
+it('can also find nothing to do', async () => {
+  expect(await testReduction([1, 1], [1, 1], [null, null])).toEqual([]);
+  expect(await testReduction([1, 1], [1, 1], ['Idx', 'Idx'])).toEqual([]);
+  expect(await testReduction([2, 2], [2, 2], ['Idx', 'Idx'])).toEqual([]);
+  expect(await testReduction([2, 2], [2, 2], [null, 'Idx'])).toEqual([]);
 });
 
-it('if an index is already fully reduced, goes to the next one', () => {
-  expect(testReduction([2, 3], [2, 2], ['Idx', null])).toEqual([1]);
+it('if an index is already fully reduced, goes to the next one', async () => {
+  expect(await testReduction([2, 3], [2, 2], ['Idx', null])).toEqual([1]);
 });
 
-it('and what if an index can be recursed on one end, but not both?', () => {
-  expect(testReduction([2, 3], [2, 2], ['Idx', 'Idx'])).toEqual([1]);
+it('and what if an index can be recursed on one end, but not both?', async () => {
+  expect(await testReduction([2, 3], [2, 2], ['Idx', 'Idx'])).toEqual([1]);
 });
 
-it('can choose the first index if two different ones are given and available', () => {
+it('can choose the first index if two different ones are given and available', async () => {
   expect(
-    testReduction([2, 1, 2], [1, 1, 1], ['IndexOne', null, 'IndexTwo'])
+    await testReduction([2, 1, 2], [1, 1, 1], ['IndexOne', null, 'IndexTwo'])
   ).toEqual([0]);
 });
 
@@ -95,30 +95,33 @@ describe('multi-index arguments', () => {
     ).join(', ');
   };
 
-  it('Supports arguments with more than one index', () => {
+  it('Supports arguments with more than one index', async () => {
     expect(
-      testMultiIndexReduction({ indices: ['X', 'Y', 'Z'] })
+      await testMultiIndexReduction({ indices: ['X', 'Y', 'Z'] })
     ).toMatchInlineSnapshot(`"true"`);
   });
 
-  it('Finds a common index', () => {
+  it('Finds a common index', async () => {
     expect(
-      testMultiIndexReduction({ indices: ['X', 'Y'] }, { indices: ['X', 'Y'] })
+      await testMultiIndexReduction(
+        { indices: ['X', 'Y'] },
+        { indices: ['X', 'Y'] }
+      )
     ).toMatchInlineSnapshot(`"true, true"`);
   });
 
-  it('Finds a common index even if it is out of order', () => {
+  it('Finds a common index even if it is out of order', async () => {
     expect(
-      testMultiIndexReduction(
+      await testMultiIndexReduction(
         { indices: ['X', 'Y'] },
         { indices: ['Rows', 'Y'] }
       )
     ).toMatchInlineSnapshot(`"true, true"`);
   });
 
-  it('Supports null index names', () => {
+  it('Supports null index names', async () => {
     expect(
-      testMultiIndexReduction({ indices: [null] }, { indices: [null] })
+      await testMultiIndexReduction({ indices: [null] }, { indices: [null] })
     ).toMatchInlineSnapshot(`"true, true"`);
   });
 });

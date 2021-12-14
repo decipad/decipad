@@ -20,10 +20,10 @@ const num = t.number();
 const str = t.string();
 
 describe('automapTypes', () => {
-  it('shallow', () => {
+  it('shallow', async () => {
     const calledOnTypes: Type[][] = [];
 
-    const result = automapTypes([num, str], ([t1, t2]) => {
+    const result = await automapTypes([num, str], ([t1, t2]) => {
       calledOnTypes.push([t1, t2]);
       return t1;
     });
@@ -36,7 +36,7 @@ describe('automapTypes', () => {
     const type = await t.column(str, 10);
 
     const calledOnTypes: Type[][] = [];
-    const result = automapTypes([type, type], ([t1, t2]) => {
+    const result = await automapTypes([type, type], ([t1, t2]) => {
       calledOnTypes.push([t1, t2]);
       return t1;
     });
@@ -52,7 +52,7 @@ describe('automapTypes', () => {
     );
 
     const calledOnTypes: Type[][] = [];
-    const result = automapTypes([type, str], ([t1, t2]) => {
+    const result = await automapTypes([type, str], ([t1, t2]) => {
       calledOnTypes.push([t1, t2]);
       return t1;
     });
@@ -65,7 +65,7 @@ describe('automapTypes', () => {
     const type = await t.column(str, 10);
 
     const calledOnTypes: Type[][] = [];
-    const result = automapTypes([type, str], ([t1, t2]) => {
+    const result = await automapTypes([type, str], ([t1, t2]) => {
       calledOnTypes.push([t1, t2]);
       return t1;
     });
@@ -130,7 +130,7 @@ describe('automapTypes', () => {
 
   it('takes indexedBy of operands into account', async () => {
     expect(
-      automapTypes(
+      await automapTypes(
         [await t.column(num, 5, 'Idx1'), await t.column(num, 5, 'Idx1')],
         () => str
       )
@@ -143,7 +143,7 @@ describe('automapTypes', () => {
       5,
       'Idx1'
     );
-    expect(automapTypes([twoIndices], () => str)).toMatchObject({
+    expect(await automapTypes([twoIndices], () => str)).toMatchObject({
       indexedBy: 'Idx1',
       cellType: {
         indexedBy: 'Idx2d',
@@ -155,7 +155,7 @@ describe('automapTypes', () => {
       5,
       'Idx1'
     );
-    expect(automapTypes([indicesTwo], () => str)).toMatchObject({
+    expect(await automapTypes([indicesTwo], () => str)).toMatchObject({
       indexedBy: 'Idx1',
       columnSize: 5,
       cellType: {
@@ -167,7 +167,7 @@ describe('automapTypes', () => {
 
   it('Can operate on two higher-dimensional types', async () => {
     expect(
-      automapTypes(
+      await automapTypes(
         [
           await t.column(await t.column(num, 3, 'Index2'), 2, 'Index1'),
           await t.column(await t.column(num, 2, 'Index1'), 3, 'Index2'),
@@ -186,7 +186,7 @@ describe('automapTypes', () => {
 
   it('Can heighten dimensions when it sees two index names', async () => {
     expect(
-      automapTypes(
+      await automapTypes(
         [await t.column(num, 2, 'Index1'), await t.column(num, 3, 'Index2')],
         () => str
       )
@@ -198,7 +198,7 @@ describe('automapTypes', () => {
     });
 
     expect(
-      automapTypes(
+      await automapTypes(
         [
           await t.column(num, 2, 'Index1'),
           await t.column(num, 3, 'Index2'),
@@ -225,12 +225,12 @@ describe('automapTypes', () => {
     });
     const callee = jest.fn(([x]: Type[]) => x);
 
-    expect(automapTypes([table], callee)).toEqual(table);
+    expect(await automapTypes([table], callee)).toEqual(table);
     expect(callee).toHaveBeenCalledWith([table]);
     callee.mockClear();
 
     const col = await t.column(table, 123);
-    expect(automapTypes([col], callee)).toEqual(col);
+    expect(await automapTypes([col], callee)).toEqual(col);
     expect(callee).toHaveBeenCalledWith([table]);
     callee.mockClear();
   });
@@ -589,10 +589,10 @@ describe('automapValues', () => {
       `);
     });
 
-    it('panics with less than 1 dimension', () => {
-      expect(() => {
-        automapValues([t.number()], [Values.fromJS(1)], sumOne, [2]);
-      }).toThrow(/Panic/i);
+    it('panics with less than 1 dimension', async () => {
+      await expect(async () => {
+        await automapValues([t.number()], [Values.fromJS(1)], sumOne, [2]);
+      }).rejects.toThrow(/Panic/i);
     });
   });
 
@@ -612,13 +612,15 @@ describe('automapValues', () => {
     );
     const callee = jest.fn(() => otherTable);
 
-    expect(automapValues([table], [tableVal], callee)).toEqual(otherTable);
+    expect(await automapValues([table], [tableVal], callee)).toEqual(
+      otherTable
+    );
     expect(callee).toHaveBeenCalledWith([tableVal]);
     callee.mockClear();
 
     const colVal = Values.Column.fromValues([tableVal]);
     const col = await t.column(table, 1);
-    expect(automapValues([col], [colVal], callee)).toEqual(
+    expect(await automapValues([col], [colVal], callee)).toEqual(
       Values.Column.fromValues([otherTable])
     );
     expect(callee).toHaveBeenCalledWith([tableVal]);
@@ -636,7 +638,7 @@ describe('automap for reducers', () => {
     const oneDeeType = await t.column(t.number(), 1, 'X');
 
     expect(
-      automapTypesForReducer(oneDeeType, sumFunctor).toString()
+      (await automapTypesForReducer(oneDeeType, sumFunctor)).toString()
     ).toMatchInlineSnapshot(`"<number>"`);
   });
 
@@ -648,7 +650,7 @@ describe('automap for reducers', () => {
     );
 
     expect(
-      automapTypesForReducer(twoDeeType, sumFunctor).toString()
+      (await automapTypesForReducer(twoDeeType, sumFunctor)).toString()
     ).toMatchInlineSnapshot(`"<number> x 2"`);
   });
 
@@ -660,7 +662,7 @@ describe('automap for reducers', () => {
     );
 
     expect(
-      automapTypesForReducer(twoDeeType, sumFunctor).toString()
+      (await automapTypesForReducer(twoDeeType, sumFunctor)).toString()
     ).toMatchInlineSnapshot(`"<number> x 1"`);
   });
 

@@ -60,8 +60,8 @@ it('or left alone', async () => {
     `);
 });
 
-it('can swap nothing if the dimension is 1D', () => {
-  expect(materialize(new SwappedHypercube(multiDimX, 'X')))
+it('can swap nothing if the dimension is 1D', async () => {
+  expect(await materialize(new SwappedHypercube(multiDimX, 'X')))
     .toMatchInlineSnapshot(`
       Array [
         Fraction(1),
