@@ -25,7 +25,6 @@ export type ErrSpec =
     }
   | {
       errType: 'expectedColumnContained';
-      expectedColumn: Type;
     }
   | { errType: 'unexpectedEmptyColumn' }
   | { errType: 'unexpectedEmptyTable' }
@@ -85,7 +84,7 @@ function specToString(spec: ErrSpec): string {
       return `The function ${fname} requires ${expected} parameters and ${got} parameters were entered`;
     }
     case 'expectedColumnContained': {
-      return `expected table to contain column: ${spec.expectedColumn}`;
+      return `expected column to belong to table`;
     }
     case 'unexpectedEmptyColumn': {
       return `Unexpected empty column`;
@@ -163,10 +162,9 @@ export class InferError {
     });
   }
 
-  static expectedColumnContained(column: Type) {
+  static expectedColumnContained() {
     return new InferError({
       errType: 'expectedColumnContained',
-      expectedColumn: column,
     });
   }
 

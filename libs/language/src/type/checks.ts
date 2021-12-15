@@ -161,6 +161,17 @@ export const withMinimumColumnCount = (
   }
 };
 
+export const withAtParentIndex = checker((me: Type, atParentIndex?: number) => {
+  if (
+    (atParentIndex == null && me.atParentIndex != null) ||
+    (atParentIndex != null && me.atParentIndex === atParentIndex)
+  ) {
+    return me;
+  } else {
+    return me.withErrorCause(InferError.expectedColumnContained());
+  }
+});
+
 export const sameColumnessAs = checker((me: Type, other: Type) => {
   return me.withColumnSize(other.columnSize).mapTypeSync((t) => {
     if (t.columnSize) {

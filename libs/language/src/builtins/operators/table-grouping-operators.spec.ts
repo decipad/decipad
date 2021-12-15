@@ -78,7 +78,7 @@ describe('table splitting and grouping operators', () => {
       `);
   });
 
-  it.only('groupby', async () => {
+  it('groupby', async () => {
     const tableType = await t.table({
       length: 8,
       columnNames: [],

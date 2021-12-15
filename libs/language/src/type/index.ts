@@ -23,6 +23,7 @@ import {
   sameUnitsAs,
   withColumnSize,
   withMinimumColumnCount,
+  withAtParentIndex,
 } from './checks';
 import { InferError } from './InferError';
 import {
@@ -237,7 +238,7 @@ export class Type {
     return reduced(this);
   }
 
-  reducedOrSelf(): Type | Promise<Type> {
+  reducedOrSelf(): Type {
     return reducedOrSelf(this);
   }
 
@@ -249,9 +250,11 @@ export class Type {
     return withColumnSize(this, columnSize);
   }
 
-  withMinimumColumnCount(
-    columnSize: number | 'unknown' | null
-  ): Type | Promise<Type> {
+  withAtParentIndex(parentIndex?: number): Type {
+    return withAtParentIndex(this, parentIndex);
+  }
+
+  withMinimumColumnCount(columnSize: number | 'unknown' | null): Type {
     return withMinimumColumnCount(this, columnSize);
   }
 

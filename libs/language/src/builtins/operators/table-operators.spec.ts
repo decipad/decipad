@@ -68,9 +68,11 @@ describe('table operators', () => {
     expect(
       (await functor!([tableType, t.string()])).toString()
     ).toMatchInlineSnapshot(`"row [ Index = <string>, Value = <number> ]"`);
+
     expect(
       (await fnValues!(tableValue, fromJS('The Thing'))).getData()
     ).toEqual(['The Thing', F(12345)]);
+
     expect(() =>
       fnValues?.(tableValue, fromJS('Not found'))
     ).toThrowErrorMatchingInlineSnapshot(

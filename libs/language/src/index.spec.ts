@@ -323,7 +323,7 @@ describe('Tables', () => {
         Table.Col
       `)
     ).toMatchObject({
-      type: t.column(t.number(), 3, 'Table'),
+      type: t.column(t.number(), 3, 'Table', 0),
       value: [F(1), F(2), F(3)],
     });
   });
@@ -339,7 +339,7 @@ describe('Tables', () => {
         Table.Col2
       `)
     ).toMatchObject({
-      type: t.column(t.number(), 3, 'Table'),
+      type: t.column(t.number(), 3, 'Table', 1),
       value: [F(1), F(1), F(1)],
     });
 
@@ -353,7 +353,7 @@ describe('Tables', () => {
         Table.Col
       `)
     ).toMatchObject({
-      type: t.column(t.number(), 3, 'Table'),
+      type: t.column(t.number(), 3, 'Table', 0),
       value: [F(1), F(1), F(1)],
     });
   });

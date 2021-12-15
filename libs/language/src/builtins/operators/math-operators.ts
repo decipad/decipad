@@ -64,7 +64,7 @@ const roundFunctor: BuiltinSpec['functor'] = async ([
     await n.isScalar('number')
   );
 
-const firstArgumentReducedOrSelfFunctor = ([t]: Type[]): Promise<Type> | Type =>
+const firstArgumentReducedOrSelfFunctor = ([t]: Type[]): Type =>
   t.reducedOrSelf();
 
 const coherceToFraction = (value: unknown): Fraction => {

@@ -1,7 +1,7 @@
 /* eslint-disable no-underscore-dangle */
 import Fraction from '@decipad/fraction';
 import { AST, Time, Interpreter } from '..';
-import { pairwise, getDefined, getInstanceof } from '../utils';
+import { pairwise, getDefined } from '../utils';
 import {
   addTimeQuantity,
   cleanDate,
@@ -9,11 +9,11 @@ import {
   sortTimeUnits,
 } from '../date';
 import { RuntimeError } from './RuntimeError';
-import { Unknown } from './Unknown';
-import { compare } from './compare-values';
 import { evaluate } from './evaluate';
 import { Realm } from './Realm';
 import { OneResult, ResultScalar } from './interpreter-types';
+import { compare } from './compare-values';
+import { Unknown } from './Unknown';
 
 export interface Value {
   getData(): Interpreter.OneResult;
@@ -83,12 +83,6 @@ export class StringValue implements Value {
     this.value = value;
   }
 
-  compare(o: Value): number {
-    const other = getInstanceof(o, StringValue);
-    const stringValue = this.value;
-    return stringValue === other.value ? 0 : stringValue < other.value ? -1 : 1;
-  }
-
   static fromValue(value: string): StringValue {
     return new StringValue(value);
   }
@@ -102,11 +96,6 @@ export class BooleanValue implements Value {
   value: boolean;
   constructor(value: boolean) {
     this.value = value;
-  }
-
-  compare(o: Value): number {
-    const other = getInstanceof(o, StringValue);
-    return ((this.value && 1) || 0) - ((other.value && 1) || 0);
   }
 
   static fromValue(value: boolean): BooleanValue {
@@ -187,10 +176,6 @@ export class TimeQuantity implements Value {
     }
   }
 
-  compare(): number {
-    throw new RuntimeError('not implemented compare for time quantity');
-  }
-
   static fromASTArgs(args: AST.TimeQuantity['args']): TimeQuantity {
     return new TimeQuantity(new Map(pairwise<Time.Unit, bigint>(args)));
   }
@@ -207,10 +192,6 @@ export class Range implements Value {
   constructor({ start, end }: Pick<Range, 'start' | 'end'>) {
     this.start = start;
     this.end = end;
-  }
-
-  compare(): number {
-    throw new RuntimeError('not implemented compare for time quantity');
   }
 
   static fromBounds(start: Value, end: Value): Range {
@@ -232,10 +213,6 @@ export class Range implements Value {
     return [this.start.getData(), this.end.getData()];
   }
 }
-
-const compareValues = (a: Value, b: Value): number => {
-  return compare(a, b);
-};
 
 export type SliceRange = [start: number, end: number];
 export type SlicesMap = SliceRange[];
@@ -294,10 +271,6 @@ export class Column implements Value {
     return this._values;
   }
 
-  compare(): number {
-    throw new RuntimeError('column compare not implemented');
-  }
-
   get rowCount() {
     return this.values.length;
   }
@@ -324,12 +297,12 @@ export class Column implements Value {
   }
 
   sortMap(): number[] {
-    const unsortedIndexes = new Array(this._values.length);
-    for (let i = 0; i < this._values.length; i += 1) {
-      unsortedIndexes[i] = i;
-    }
+    const unsortedIndexes = Array.from(
+      { length: this.values.length },
+      (_, i) => i
+    );
     return unsortedIndexes.sort((aIndex, bIndex) => {
-      return compareValues(this._values[aIndex], this._values[bIndex]);
+      return compare(this.values[aIndex], this.values[bIndex]);
     });
   }
 

@@ -4,20 +4,17 @@ import { BuiltinSpec } from '../interfaces';
 import { Type, build as t } from '../../type';
 import { Column, fromJS, FunctionValue } from '../../interpreter/Value';
 import { getInstanceof } from '../../utils';
-import { RuntimeError } from '../../interpreter';
 
 export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
   splitby: {
     argCount: 2,
     functorNoAutomap: async ([table, column]) =>
       Type.combine(
-        (await table.isTableOrRow()).withMinimumColumnCount(1),
-        (await column.isColumn()).withColumnSize(table.tableLength),
-        () =>
+        table.isTableOrRow(),
+        column.isColumn().withColumnSize(table.tableLength).withAtParentIndex(),
+        table.withMinimumColumnCount(1),
+        (table) =>
           produce(table, (t) => {
-            if (column.atParentIndex == null) {
-              throw new RuntimeError('column must belong to a parent table');
-            }
             const columnIndex = getDefined(column.atParentIndex);
             const columnName = table.columnNames?.[columnIndex] ?? 'index';
             t.tableLength = 'unknown';

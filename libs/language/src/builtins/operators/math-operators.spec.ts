@@ -31,28 +31,26 @@ describe('math operators', () => {
     );
   });
 
-  it('max of a list of numbers', async () => {
-    expect(
-      await operators.max.fnValuesNoAutomap?.([fromJS([2, 4, 3])])
-    ).toEqual(fromJS(4));
+  it('max of a list of numbers', () => {
+    expect(operators.max.fnValuesNoAutomap?.([fromJS([2, 4, 3])])).toEqual(
+      fromJS(4)
+    );
   });
 
-  it('min of a number is itself', async () => {
-    expect(await operators.min.fnValuesNoAutomap?.([fromJS(2)])).toEqual(
+  it('min of a number is itself', () => {
+    expect(operators.min.fnValuesNoAutomap?.([fromJS(2)])).toEqual(fromJS(2));
+  });
+
+  it('min of a list of numbers', () => {
+    expect(operators.min.fnValuesNoAutomap?.([fromJS([2, 4, 3])])).toEqual(
       fromJS(2)
     );
   });
 
-  it('min of a list of numbers', async () => {
-    expect(
-      await operators.min.fnValuesNoAutomap?.([fromJS([2, 4, 3])])
-    ).toEqual(fromJS(2));
-  });
-
-  it('average of a list of numbers', async () => {
-    expect(
-      await operators.average.fnValuesNoAutomap?.([fromJS([2, 4, 3])])
-    ).toEqual(fromJS(3));
+  it('average of a list of numbers', () => {
+    expect(operators.average.fnValuesNoAutomap?.([fromJS([2, 4, 3])])).toEqual(
+      fromJS(3)
+    );
   });
 
   it('average of a number is that number', async () => {
@@ -64,8 +62,8 @@ describe('math operators', () => {
   it('averageif: averages the elements against boolean elements in a second list', async () => {
     expect(
       await operators.averageif.functorNoAutomap!([
-        await t.column(t.number(), 3),
-        await t.column(t.boolean(), 3),
+        t.column(t.number(), 3),
+        t.column(t.boolean(), 3),
       ])
     ).toMatchObject(t.number());
 
