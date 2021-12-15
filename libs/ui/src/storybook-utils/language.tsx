@@ -12,7 +12,7 @@ export const withCode: CodeDecoratorFactory = (code: string) => (Story) => {
     (async () => {
       setResultProps(await runCode(code));
     })();
-  });
+  }, []);
 
   return resultProps == null ? <div /> : <Story args={resultProps} />;
 };
