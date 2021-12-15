@@ -293,7 +293,10 @@ export class Column implements Value {
   }
 
   sortMap(): number[] {
-    const unsortedIndexes = Array.from({ length: this.values.length }, (_, i) => i);
+    const unsortedIndexes = Array.from(
+      { length: this.values.length },
+      (_, i) => i
+    );
     return unsortedIndexes.sort((aIndex, bIndex) => {
       return compare(this.values[aIndex], this.values[bIndex]);
     });
