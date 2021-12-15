@@ -329,17 +329,6 @@ let ParserRules = [
     postprocess: id,
   },
   {
-    name: '___',
-    symbols: [tokenizer.has('ws') ? { type: 'ws' } : ws],
-    postprocess: (d, _l, reject) => {
-      if (d[0].value.includes('\n') || d[0].length === 0) {
-        return reject;
-      } else {
-        return d[0];
-      }
-    },
-  },
-  {
     name: '__n',
     symbols: [tokenizer.has('ws') ? { type: 'ws' } : ws],
     postprocess: (d, _l, reject) => {
@@ -390,7 +379,7 @@ let ParserRules = [
       return numberLiteralFromUnits(n, n.n);
     },
   },
-  { name: 'number$ebnf$1', symbols: ['___'], postprocess: id },
+  { name: 'number$ebnf$1', symbols: ['__'], postprocess: id },
   {
     name: 'number$ebnf$1',
     symbols: [],
@@ -1634,7 +1623,7 @@ let ParserRules = [
     name: 'functionDef',
     symbols: [
       { literal: 'function' },
-      '___',
+      '__',
       'functionDefName',
       '_',
       'functionDefArgs',
