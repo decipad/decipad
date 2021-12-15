@@ -589,7 +589,7 @@ describe('Units', () => {
     const { type, value } = await runCode(
       '(120 meter^2) * (50 USD/meter^2/month)'
     );
-    expect(type.toString()).toEqual('USD/month');
+    expect(type.toString()).toEqual('USD per month');
     expect(value.valueOf()).toEqual(6000);
   });
 });

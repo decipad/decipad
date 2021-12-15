@@ -1,6 +1,5 @@
 import Fraction from '@decipad/fraction';
 import produce from 'immer';
-import { getDefined } from '@decipad/utils';
 import { getUnitByName } from './known-units';
 import { Unit, Units } from '../parser/ast-types';
 import { expandUnits, contractUnits } from './expand';
@@ -62,28 +61,6 @@ export function toExpandedBaseQuantity(
 ): [Units | null, Fraction] {
   const [expandedUnits, convert] = expandUnits(sourceUnits);
   return [expandedUnits, convert(n)];
-}
-//
-// fixme: once front end specs exist
-// this should be compliant with workspace definitions
-// left simple as a start
-//
-// note: potentially this could auto conform, like
-// 0.10m are 100cm.
-//
-// 1×10^−6 m = 1 μm
-//
-export function prettyUnits(n: Fraction, unit: Unit): string {
-  const unitDefinition = getDefined(getUnitByName(unit.unit));
-
-  if (unitDefinition.pretty) {
-    return unitDefinition.pretty(n);
-  } else {
-    return `${n} ${
-      (unitDefinition.abbreviations && unitDefinition.abbreviations[0]) ||
-      unitDefinition.name
-    }`;
-  }
 }
 
 function convertToOutputMultipliers(
