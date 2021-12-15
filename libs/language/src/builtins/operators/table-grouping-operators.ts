@@ -17,7 +17,7 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
         (table) =>
           produce(table, (t) => {
             if (column.atParentIndex == null) {
-              throw new RuntimeError('column must belong to a parent table');
+              return column.withErrorCause(InferError.expectedColumnContained(column))
             }
             const columnIndex = getDefined(column.atParentIndex);
             const columnName = table.columnNames?.[columnIndex] ?? 'index';
