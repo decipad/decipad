@@ -2,7 +2,7 @@ import { immerable } from 'immer';
 import { AnyMapping, anyMappingToMap } from '../utils';
 
 export class Stack<T> {
-  [immerable] = true;
+  [immerable] = false;
   stack: Array<Map<string, T>>;
 
   constructor(initialGlobalScope: AnyMapping<T> = new Map()) {

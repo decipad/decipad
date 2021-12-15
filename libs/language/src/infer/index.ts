@@ -1,5 +1,6 @@
 import pSeries from 'p-series';
-
+import { produce } from 'immer';
+import { noop } from '@decipad/utils';
 import { AST, Time } from '..';
 import { InferError, Type, build as t } from '../type';
 import { getDefined, zip, getIdentifierString, getOfType } from '../utils';
@@ -182,7 +183,7 @@ export const inferExpression = wrap(
         const functionDefinition = ctx.functionDefinitions.get(fName);
 
         if (functionDefinition != null) {
-          return inferFunction(ctx, functionDefinition, givenArguments);
+          return inferFunctionCall(ctx, functionDefinition, givenArguments);
         } else {
           return callBuiltinFunctor(fName, givenArguments, fArgs);
         }
@@ -211,7 +212,7 @@ export const inferExpression = wrap(
   }
 );
 
-export const inferFunction = async (
+export const inferFunctionCall = async (
   ctx: Context,
   func: AST.FunctionDefinition,
   givenArguments: Type[]
@@ -250,6 +251,13 @@ export const inferFunction = async (
   }
 };
 
+const functor = (ctx: Context, def: AST.FunctionDefinition) => {
+  const context = produce(ctx, noop); // deep clone
+  return (...args: Type[]): Promise<Type> => {
+    return inferFunctionCall(context, def, args);
+  };
+};
+
 export const inferStatement = wrap(
   async (
     /* Mutable! */ ctx: Context,
@@ -275,7 +283,7 @@ export const inferStatement = wrap(
 
         ctx.functionDefinitions.set(fName, statement);
 
-        return t.funktion(statement, ctx);
+        return t.funktion(functor(ctx, statement));
       }
       default: {
         return inferExpression(ctx, statement);

@@ -32,7 +32,6 @@ import {
   setUnit,
   stringifyUnits,
 } from './units';
-import { inferFunction, Context } from '../infer';
 
 export * from './serialization';
 export { setUnit, stringifyUnits, normalizeUnits };
@@ -43,11 +42,11 @@ export const scalarTypeNames = ['number', 'string', 'boolean'];
 export type TypeName = typeof scalarTypeNames[number];
 
 type CombineArg = Type | Promise<Type> | ((t: Type) => Type | Promise<Type>);
+export type Functor = (...args: Type[]) => Promise<Type>;
 
 export class Type {
   [immerable] = true;
 
-  context: Context | undefined;
   node: AST.Node | null = null;
   errorCause: InferError | null = null;
 
@@ -80,10 +79,7 @@ export class Type {
 
   // Functions are impossible types with functionness = true
   functionness = false;
-
-  constructor(context?: Context) {
-    this.context = context;
-  }
+  functor: null | Functor = null;
 
   // Return the first type that has an error, or the last one.
   static async combine(
@@ -276,25 +272,17 @@ export class Type {
     return isDate(this, specificity);
   }
 
-  isFunction(): Type | Promise<Type> {
-    return isFunction(this);
-  }
-
-  returnTypefromArgTypes(args: Type[]): Promise<Type> {
-    const context = getDefined(
-      this.context,
-      'need a context to infer type of function'
-    );
-    return context.stack.withPush(() =>
-      inferFunction(context, this.node as AST.FunctionDefinition, args)
-    );
-  }
-
   multiplyUnit(withUnits: AST.Units | null): Type | Promise<Type> {
     return multiplyUnit(this, withUnits);
   }
 
   divideUnit(divideBy: AST.Units | number | null): Type | Promise<Type> {
     return divideUnit(this, divideBy);
+  }
+
+  // functions
+
+  isFunction(): Type | Promise<Type> {
+    return isFunction(this);
   }
 }

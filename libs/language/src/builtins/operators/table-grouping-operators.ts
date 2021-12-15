@@ -1,7 +1,7 @@
 import produce from 'immer';
 import { getDefined } from '@decipad/utils';
 import { BuiltinSpec } from '../interfaces';
-import { Type } from '../../type';
+import { Type, build as t } from '../../type';
 import { Column, fromJS, FunctionValue } from '../../interpreter/Value';
 import { getInstanceof } from '../../utils';
 import { RuntimeError } from '../../interpreter';
@@ -69,10 +69,9 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
       return Type.combine(
         outputColumn.isColumn(),
         (await column.isColumn()).withColumnSize(outputColumn.columnSize),
-        (await aggregationFn.isFunction()).returnTypefromArgTypes([
-          reducerArgType,
-          reducerArgType,
-        ])
+        await aggregationFn.isFunction(),
+        (func) => getDefined(func.functor)(reducerArgType, reducerArgType),
+        (returnType) => t.column(returnType, 'unknown')
       );
     },
     fnValuesNoAutomap: async ([_byColumn, _outputColumn, _aggregationFn]) => {

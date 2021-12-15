@@ -23,7 +23,7 @@ export type SerializedType =
     }
   | { kind: 'row'; rowCellTypes: SerializedType[]; rowCellNames: string[] }
   | { kind: 'time-quantity'; timeUnits: Time.Unit[] }
-  | { kind: 'function'; def?: AST.FunctionDefinition }
+  | { kind: 'function' }
   | { kind: 'type-error'; errorCause: ErrSpec };
 
 export function serializeType(type: Type): SerializedType {
@@ -61,7 +61,7 @@ export function serializeType(type: Type): SerializedType {
       rowCellNames: type.rowCellNames,
     };
   } else if (type.functionness) {
-    return { kind: 'function', def: type.node as AST.FunctionDefinition };
+    return { kind: 'function' };
   } else if (type.errorCause) {
     return { kind: 'type-error', errorCause: type.errorCause.spec };
   }
@@ -102,7 +102,7 @@ export async function deserializeType(type: SerializedType): Promise<Type> {
     case 'time-quantity':
       return t.timeQuantity(type.timeUnits);
     case 'function':
-      return t.funktion(type.def);
+      return t.funktion();
     case 'type-error':
       return t.impossible(new InferError(type.errorCause));
   }

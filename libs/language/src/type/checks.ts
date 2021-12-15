@@ -235,7 +235,7 @@ export const isDate = checker((me: Type, specificity?: Time.Specificity) => {
 });
 
 export const isFunction = checker((me: Type) => {
-  if (me.functionness) {
+  if (me.functionness && me.functor != null) {
     return me;
   } else {
     return me.expected('function');
