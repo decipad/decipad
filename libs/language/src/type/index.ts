@@ -22,6 +22,7 @@ import {
   sameUnitsAs,
   withColumnSize,
   withMinimumColumnCount,
+  withAtParentIndex,
 } from './checks';
 import { InferError } from './InferError';
 import {
@@ -231,6 +232,10 @@ export class Type {
 
   withColumnSize(columnSize: number | 'unknown' | null): Type {
     return withColumnSize(this, columnSize);
+  }
+
+  withAtParentIndex(parentIndex?: number): Type {
+    return withAtParentIndex(this, parentIndex);
   }
 
   withMinimumColumnCount(columnSize: number | 'unknown' | null): Type {

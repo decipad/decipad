@@ -4,7 +4,6 @@ import { BuiltinSpec } from '../interfaces';
 import { Type } from '../../type';
 import { Column } from '../../interpreter/Value';
 import { getInstanceof } from '../../utils';
-import { RuntimeError } from '../../interpreter';
 
 export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
   splitby: {
@@ -12,13 +11,10 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
     functorNoAutomap: ([table, column]) =>
       Type.combine(
         table.isTableOrRow(),
-        column.isColumn().withColumnSize(table.tableLength),
+        column.isColumn().withColumnSize(table.tableLength).withAtParentIndex(),
         table.withMinimumColumnCount(1),
         (table) =>
           produce(table, (t) => {
-            if (column.atParentIndex == null) {
-              return column.withErrorCause(InferError.expectedColumnContained(column))
-            }
             const columnIndex = getDefined(column.atParentIndex);
             const columnName = table.columnNames?.[columnIndex] ?? 'index';
             t.tableLength = 'unknown';
