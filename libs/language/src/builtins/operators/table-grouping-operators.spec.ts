@@ -2,6 +2,7 @@ import { AST } from '@decipad/language';
 import { inferFunctionCall, makeContext } from '../../infer';
 import { Column, fromJS } from '../../interpreter/Value';
 import { build as t } from '../../type';
+import { U } from '../../utils';
 import { tableGroupingOperators as operators } from './table-grouping-operators';
 
 describe('table splitting and grouping operators', () => {
@@ -81,10 +82,25 @@ describe('table splitting and grouping operators', () => {
   it('groupby', async () => {
     const tableType = await t.table({
       length: 8,
-      columnNames: [],
+      columnNames: ['col1', 'col2', 'col3'],
+      columnTypes: [
+        t.number(U('unit1')),
+        t.number(U('unit2')),
+        t.number(U('unit3')),
+      ],
     });
-    const groupByColumnType = await t.column(t.number(), 3, undefined, 1);
-    const outputColumnType = await t.column(t.number(), 3, undefined, 1);
+    const groupByColumnType = await t.column(
+      t.number(U('unit1')),
+      3,
+      undefined,
+      0
+    );
+    const outputColumnType = await t.column(
+      t.number(U('unit2')),
+      3,
+      undefined,
+      1
+    );
     const functionAST: AST.FunctionDefinition = {
       type: 'function-definition',
       args: [
@@ -135,7 +151,12 @@ describe('table splitting and grouping operators', () => {
     expect(
       await operators.groupby.functorNoAutomap!(argumentTypes)
     ).toMatchObject({
-      columnNames: ['index', 'output'],
+      columnNames: ['col1', 'col2', 'rest'],
+      columnTypes: [
+        t.number(U('unit1')),
+        t.number(U('unit2')),
+        tableType.withColumnSize('unknown'),
+      ],
       errorCause: null,
       tableLength: 'unknown',
     });

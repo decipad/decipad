@@ -60,15 +60,47 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
   },
 
   groupby: {
-    argCount: 3,
-    functorNoAutomap: async ([column, outputColumn, aggregationFn]) => {
-      const reducerArgType = await outputColumn.reduced();
+    argCount: 4,
+    functorNoAutomap: async ([table, column, outputColumn, aggregationFn]) => {
+      const reducerArgType = outputColumn.reduced();
       return Type.combine(
-        outputColumn.isColumn(),
-        (await column.isColumn()).withColumnSize(outputColumn.columnSize),
+        table.isTable(),
+        outputColumn.isColumn().withAtParentIndex(),
+        column
+          .isColumn()
+          .withColumnSize(outputColumn.columnSize)
+          .withAtParentIndex(),
         await aggregationFn.isFunction(),
         (func) => getDefined(func.functor)(reducerArgType, reducerArgType),
-        (returnType) => t.column(returnType, 'unknown')
+        (outputColumnType) => {
+          const indexName =
+            table.columnNames?.find(
+              (_name, index) => index === column.atParentIndex
+            ) ?? 'index';
+          const outputName =
+            table.columnNames?.find(
+              (_name, index) => index === outputColumn.atParentIndex
+            ) ?? 'output';
+          const restTableType = produce(table, (rest) => {
+            rest.columnNames = getDefined(rest.columnNames).filter(
+              (_name, index) =>
+                index !== column.atParentIndex &&
+                index !== outputColumn.atParentIndex
+            );
+            rest.columnTypes = getDefined(rest.columnTypes).filter(
+              (_name, index) =>
+                index !== column.atParentIndex &&
+                index !== outputColumn.atParentIndex
+            );
+          });
+
+          return t.table({
+            length: 'unknown',
+            indexName,
+            columnNames: [indexName, outputName, 'rest'],
+            columnTypes: [column.reduced(), outputColumnType, restTableType],
+          });
+        }
       );
     },
     fnValuesNoAutomap: async ([_byColumn, _outputColumn, _aggregationFn]) => {
