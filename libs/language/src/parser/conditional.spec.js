@@ -47,9 +47,9 @@ runTests({
   },
 
   'chained conditional': {
-    source: `if A
+    source: `(if A
       then B
-      else if C then D else E`,
+      else if C then D else E)`,
     sourceMap: false,
     ast: [c('if', r('A'), r('B'), c('if', r('C'), r('D'), r('E')))],
   },

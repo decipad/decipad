@@ -1,8 +1,11 @@
-import { tokenize } from './tokenizer';
+import { parensCountingTokenizer, tokenize } from './tokenizer';
 
 const testTokenizer = (input: string) =>
-  tokenize(input)
-    .map((t) => `${t.type}(${t.text})`)
+  Array.from(parensCountingTokenizer.reset(input))
+    .map((t) => {
+      if (t.type === 'statementSep') return '/stmt/';
+      return `${t.type}(${t.text})`;
+    })
     .join(' ');
 
 it('finds "==" not two "="', () => {
@@ -54,4 +57,25 @@ it('does not crash when it sees an invalid token in date mode', () => {
   expect(testTokenizer('date(")')).toMatchInlineSnapshot(
     `"beginDate(date() error(\\"))"`
   );
+});
+
+it('finds statement-ending lines', () => {
+  expect(testTokenizer('1\n+\n1')).toMatchInlineSnapshot(
+    `"number(1) /stmt/ plus(+) /stmt/ number(1)"`
+  );
+  expect(testTokenizer('(1\n+\n1)')).toMatchInlineSnapshot(`
+    "leftParen(() number(1) ws(
+    ) plus(+) ws(
+    ) number(1) rightParen())"
+  `);
+  expect(testTokenizer(`X=date(2020-01-01)\nY=10`)).toMatchInlineSnapshot(
+    `"identifier(X) equalSign(=) beginDate(date() digits(2020) punc(-) digits(01) punc(-) digits(01) endDate()) /stmt/ identifier(Y) equalSign(=) number(10)"`
+  );
+});
+
+it('does not let parens count go to zero', () => {
+  expect(testTokenizer('1) \nfn(\n)\n')).toMatchInlineSnapshot(`
+    "number(1) rightParen()) /stmt/ identifier(fn) leftParen(() ws(
+    ) rightParen()) /stmt/"
+  `);
 });
