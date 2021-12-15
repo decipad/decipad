@@ -92,8 +92,8 @@ export const tokenRules = {
 export const tokenizer = moo.states(tokenRules);
 
 const parenTypes = ['Paren', 'SquareBracket', 'CurlyBracket'];
-const openers = parenTypes.map((type) => 'left' + type);
-const closers = parenTypes.map((type) => 'right' + type);
+const openers = parenTypes.map((type) => `left${type}`);
+const closers = parenTypes.map((type) => `right${type}`);
 
 /**
  * Keeps track of open ([{}])
