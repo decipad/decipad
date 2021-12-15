@@ -285,7 +285,9 @@ export class Type {
       this.context,
       'need a context to infer type of function'
     );
-    return inferFunction(context, this.node as AST.FunctionDefinition, args);
+    return context.stack.withPush(() =>
+      inferFunction(context, this.node as AST.FunctionDefinition, args)
+    );
   }
 
   multiplyUnit(withUnits: AST.Units | null): Type | Promise<Type> {

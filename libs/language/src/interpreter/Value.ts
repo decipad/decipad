@@ -474,6 +474,9 @@ export class FunctionValue implements Value {
     this.def = def;
     this.realm = realm;
   }
+  getData(): Interpreter.OneResult {
+    throw new Error('Method not implemented.');
+  }
 
   static fromASTAndRealm(
     node: AST.FunctionDefinition,
@@ -484,29 +487,27 @@ export class FunctionValue implements Value {
 
   get fn() {
     return (...args: OneResult[]): Promise<Value> => {
-      const funcName = this.def.args[0].args[0];
-      const callArguments = args.map((value) =>
-        getFunctionCallArgumentFromResult(value)
-      );
+      return this.realm.stack.withPush(() => {
+        const funcName = this.def.args[0].args[0];
+        const callArguments = args.map((value) =>
+          getFunctionCallArgumentFromResult(value)
+        );
 
-      return evaluate(this.realm, {
-        type: 'function-call',
-        args: [
-          {
-            type: 'funcref',
-            args: [funcName],
-          },
-          {
-            type: 'argument-list',
-            args: callArguments,
-          },
-        ],
+        return evaluate(this.realm, {
+          type: 'function-call',
+          args: [
+            {
+              type: 'funcref',
+              args: [funcName],
+            },
+            {
+              type: 'argument-list',
+              args: callArguments,
+            },
+          ],
+        });
       });
     };
-  }
-
-  getData() {
-    return this.fn;
   }
 }
 

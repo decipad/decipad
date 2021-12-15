@@ -242,6 +242,8 @@ export const inferFunction = async (
       returned = await inferStatement(ctx, statement);
     }
 
+    console.log('inferFunction', returned);
+
     return getDefined(returned, 'panic: function did not return');
   } finally {
     ctx.stack.pop();

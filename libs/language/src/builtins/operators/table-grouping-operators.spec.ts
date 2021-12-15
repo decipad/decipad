@@ -1,7 +1,6 @@
 import { AST } from '@decipad/language';
-import { Realm } from '../../interpreter';
 import { inferFunction, makeContext } from '../../infer';
-import { Column, FunctionValue, fromJS } from '../../interpreter/Value';
+import { Column, fromJS } from '../../interpreter/Value';
 import { build as t } from '../../type';
 import { tableGroupingOperators as operators } from './table-grouping-operators';
 
@@ -79,7 +78,7 @@ describe('table splitting and grouping operators', () => {
       `);
   });
 
-  it('groupby', async () => {
+  it.only('groupby', async () => {
     const groupByColumnType = await t.column(t.number(), 3, undefined, 1);
     const outputColumnType = await t.column(t.number(), 3, undefined, 1);
     const functionAST: AST.FunctionDefinition = {
@@ -118,6 +117,7 @@ describe('table splitting and grouping operators', () => {
       ],
     };
     const ctx = makeContext();
+    ctx.stack.push();
     const aggregationFunctionType = t.funktion(functionAST, ctx);
     const argumentTypes = [
       groupByColumnType,
@@ -134,21 +134,21 @@ describe('table splitting and grouping operators', () => {
       tableLength: 'unknown',
     });
 
-    const groupByColumn = Column.fromValues(
-      [1, 4, 1, 3, 2, 2, 4, 5].map(fromJS)
-    );
-    const outputColumn = Column.fromValues(
-      ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map(fromJS)
-    );
-    const aggregationFunction = FunctionValue.fromASTAndRealm(
-      functionAST,
-      new Realm(ctx)
-    );
-    const result = await operators.splitby.fnValuesNoAutomap?.([
-      groupByColumn,
-      outputColumn,
-      aggregationFunction,
-    ]);
-    expect(result?.getData()).toMatchInlineSnapshot();
+    // const groupByColumn = Column.fromValues(
+    //   [1, 4, 1, 3, 2, 2, 4, 5].map(fromJS)
+    // );
+    // const outputColumn = Column.fromValues(
+    //   ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map(fromJS)
+    // );
+    // const aggregationFunction = FunctionValue.fromASTAndRealm(
+    //   functionAST,
+    //   new Realm(ctx)
+    // );
+    // const result = await operators.splitby.fnValuesNoAutomap?.([
+    //   groupByColumn,
+    //   outputColumn,
+    //   aggregationFunction,
+    // ]);
+    // expect(result?.getData()).toMatchInlineSnapshot();
   });
 });
