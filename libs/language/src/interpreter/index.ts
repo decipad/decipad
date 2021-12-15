@@ -12,14 +12,13 @@ import type { Value } from './Value';
 
 export type { Value };
 export { RuntimeError } from './RuntimeError';
-export * from './serialization';
 export { Realm, Interpreter, evaluate };
 
 export const run = async (
   program: AST.Block[],
   desiredTargets: Array<string | number | [number, number]>,
   realm?: Realm
-): Promise<Interpreter.Result> => {
+): Promise<Interpreter.OneResult[]> => {
   realm = realm ?? new Realm(await inferProgram(program));
 
   return (await evaluateTargets(program, desiredTargets, realm)).map((v) => {

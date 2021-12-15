@@ -7,8 +7,7 @@ export { tokenize, tokenRules } from './grammar';
 export { parse, AST, Parser } from './parser';
 export { inferBlock, makeContext } from './infer';
 export type { Context } from './infer';
-export type { SerializedResultColumn } from './interpreter';
-export { Interpreter, serializeValue } from './interpreter';
+export { Interpreter } from './interpreter';
 export * from './run';
 export { Scalar, Date, Range, TimeQuantity, Column } from './interpreter/Value';
 

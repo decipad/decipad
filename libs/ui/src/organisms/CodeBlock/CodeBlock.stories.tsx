@@ -1,5 +1,5 @@
 import { Meta, Story } from '@storybook/react';
-import { serializeType, serializeValue, Type } from '@decipad/language';
+import { serializeResult, Type } from '@decipad/language';
 import { Statement } from '../../lib/results';
 import { withResults } from '../../storybook-utils/results';
 import { CodeLine } from '../../atoms';
@@ -39,19 +39,13 @@ const statements: Statement[] = [
     displayInline: true,
     startLine: 1,
     endLine: 1,
-    result: {
-      type: serializeType(block.results[0].valueType),
-      value: serializeValue(block.results[0].value),
-    },
+    result: serializeResult(block.results[0].valueType, block.results[0].value),
   },
   {
     displayInline: true,
     startLine: 2,
     endLine: 2,
-    result: {
-      type: serializeType(block.results[1].valueType),
-      value: serializeValue(block.results[1].value),
-    },
+    result: serializeResult(block.results[1].valueType, block.results[1].value),
   },
 ];
 

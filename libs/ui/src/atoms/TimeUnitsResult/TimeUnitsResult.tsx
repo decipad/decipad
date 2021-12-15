@@ -8,9 +8,7 @@ export const TimeUnitsResult = ({
 }: ResultProps<'time-quantity'>): ReturnType<FC> => {
   return (
     <span>
-      {(entries as [string, number][])
-        .map(([name, val]) => `${val} ${plural(name, val)}`)
-        .join(', ')}
+      {entries.map(([name, val]) => `${val} ${plural(name, val)}`).join(', ')}
     </span>
   );
 };

@@ -1,6 +1,6 @@
 import { FC } from 'react';
 import { css } from '@emotion/react';
-import { SerializedResultColumn, SerializedType } from '@decipad/language';
+import { SerializedType } from '@decipad/language';
 import { CodeResult, Table } from '..';
 import { ResultProps } from '../../lib/results';
 import { TableCellType } from '../EditorTable/types';
@@ -37,15 +37,6 @@ export const TableResult = ({
   value,
 }: ResultProps<'table'>): ReturnType<FC> => {
   const { columnNames, columnTypes } = type;
-
-  if (!columnNames || !columnTypes) {
-    return null;
-  }
-
-  if (value == null || value.length === 0) {
-    return null;
-  }
-
   const tableLength = value[0].length;
 
   return (
@@ -65,7 +56,7 @@ export const TableResult = ({
       <tbody>
         {Array.from({ length: tableLength }, (_, rowIndex) => (
           <TableRow key={rowIndex} readOnly>
-            {value.map((column: SerializedResultColumn, colIndex: number) => (
+            {value.map((column, colIndex) => (
               <TableData key={colIndex}>
                 <div css={cellWrapperStyles}>
                   <CodeResult

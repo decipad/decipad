@@ -91,7 +91,7 @@ it('matches time units result type', () => {
   expect(
     getResultComponent({
       type: { kind: 'time-quantity', timeUnits: ['day'] },
-      value: 0,
+      value: [['year', 0]],
     })
   ).toBe(TimeUnitsResult);
 });

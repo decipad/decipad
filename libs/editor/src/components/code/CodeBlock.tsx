@@ -5,8 +5,7 @@ import {
   Computer,
   IdentifiedResult,
   isSyntaxError,
-  serializeType,
-  serializeValue,
+  serializeResult,
 } from '@decipad/language';
 import { useComputer } from '../../contexts/Computer';
 
@@ -53,19 +52,20 @@ function getSyntaxError(block: IdentifiedResult) {
 }
 
 function blockToProps(
-  block: IdentifiedResult,
+  block: IdentifiedResult | undefined,
   computer: Computer
 ): Statement[] {
-  return (block?.results ?? []).map(({ statementIndex, value, valueType }) => {
+  if (block == null) {
+    return [];
+  }
+
+  return block.results.map(({ statementIndex, value, valueType }) => {
     const statement = computer.getStatement(block.blockId, statementIndex);
     return {
       displayInline: !computer.isLiteralValueOrAssignment(statement),
       endLine: statement?.end?.line,
       startLine: statement?.start?.line,
-      result: {
-        value: serializeValue(value),
-        type: serializeType(valueType),
-      },
+      result: serializeResult(valueType, value),
     };
   });
 }

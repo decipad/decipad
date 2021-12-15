@@ -6,7 +6,6 @@ import {
   InBlockResult,
   OptionalValueLocation,
   serializeType,
-  serializeValue,
 } from '@decipad/language';
 import { useResults } from '@decipad/ui';
 
@@ -100,7 +99,7 @@ export const Result = ({
     const result = (
       <CodeResult
         type={serializeType(lineResult.valueType)}
-        value={serializeValue(lineResult.value)}
+        value={lineResult.value}
         variant="block"
       />
     );

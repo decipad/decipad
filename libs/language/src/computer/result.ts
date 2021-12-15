@@ -3,14 +3,7 @@ import {
   SerializedTypeKind,
   serializeType,
 } from '../type/serialization';
-import {
-  SerializedOneResult,
-  SerializedResultColumn,
-  SerializedResultDate,
-  SerializedResultNumber,
-  SerializedResultScalar,
-  serializeValue,
-} from '../interpreter/serialization';
+import { Interpreter } from '../interpreter';
 import { Type } from '..';
 import { OneResult } from '../interpreter/interpreter-types';
 
@@ -18,29 +11,30 @@ import { OneResult } from '../interpreter/interpreter-types';
 // Result<'number'> to represent a specific kind of result value and type.
 export interface Result<T extends SerializedTypeKind = SerializedTypeKind> {
   value: T extends 'column'
-    ? SerializedResultColumn
+    ? Interpreter.ResultColumn
     : T extends 'date'
-    ? SerializedResultDate
+    ? Interpreter.ResultDate
     : T extends 'number'
-    ? SerializedResultNumber
+    ? Interpreter.ResultNumber
     : T extends 'range'
-    ? SerializedResultColumn
+    ? Interpreter.ResultRange
     : T extends 'scalar'
-    ? SerializedResultScalar
+    ? Interpreter.ResultScalar
     : T extends 'table'
-    ? SerializedResultColumn[]
-    : SerializedOneResult;
+    ? Interpreter.ResultTable
+    : T extends 'time-quantity'
+    ? Interpreter.ResultTimeQuantity
+    : Interpreter.OneResult;
   type: T extends SerializedTypeKind ? Extract<SerializedType, { kind: T }> : T;
 }
 
-export function serializeResult(
+export function serializeResult<T extends SerializedTypeKind>(
   type: Type,
   value: OneResult
-): Result<SerializedTypeKind> {
+): Result<T> {
   const serializedType = serializeType(type);
-  const serializedValue = serializeValue(value);
   return {
-    value: serializedValue,
+    value,
     type: serializedType,
-  };
+  } as Result<T>;
 }
