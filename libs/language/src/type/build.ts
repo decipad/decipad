@@ -96,9 +96,12 @@ export const column = (
   }
 };
 
-export const funktion = (functor: Functor) => {
+export const funktion = (functor?: Functor) => {
   return produce(new Type(), (fType) => {
-    fType.functor = functor;
+    fType.functionness = true;
+    if (functor) {
+      fType.functor = functor;
+    }
   });
 };
 

@@ -26,7 +26,7 @@ import { TableColumn, TableSpread } from '../parser/ast-types';
 import {
   inferStatement,
   inferExpression,
-  inferFunction,
+  inferFunctionCall,
   inferProgram,
 } from './index';
 import { makeContext } from './context';
@@ -560,7 +560,7 @@ describe('inferFunction', () => {
     const functionWithSpecificTypes = funcDef('Fn', ['A'], r('A'));
 
     expect(
-      await inferFunction(nilCtx, functionWithSpecificTypes, [t.boolean()])
+      await inferFunctionCall(nilCtx, functionWithSpecificTypes, [t.boolean()])
     ).toEqual(t.boolean());
   });
 
@@ -568,14 +568,14 @@ describe('inferFunction', () => {
     const unaryFn = funcDef('Fn', ['A'], r('A'));
 
     let errorCtx = makeContext();
-    expect((await inferFunction(errorCtx, unaryFn, [])).errorCause).toEqual(
+    expect((await inferFunctionCall(errorCtx, unaryFn, [])).errorCause).toEqual(
       InferError.expectedArgCount('Fn', 1, 0)
     );
 
     errorCtx = makeContext();
     const badArgumentCountError2 = InferError.expectedArgCount('Fn', 1, 2);
     expect(
-      (await inferFunction(errorCtx, unaryFn, [t.boolean(), t.string()]))
+      (await inferFunctionCall(errorCtx, unaryFn, [t.boolean(), t.string()]))
         .errorCause
     ).toEqual(badArgumentCountError2);
   });

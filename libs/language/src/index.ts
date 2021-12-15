@@ -47,7 +47,7 @@ export const getBuiltinsForAutocomplete = (): AutocompleteName[] => {
   if (!cachedBuiltins) {
     cachedBuiltins = builtinsForAutocomplete.map((name) => ({
       kind: 'function',
-      type: serializeType(t.funktion()),
+      type: serializeType(t.funktion()), // TODO: create functor from builtin functor
       name,
     }));
   }

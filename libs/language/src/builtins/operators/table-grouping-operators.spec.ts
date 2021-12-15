@@ -1,5 +1,5 @@
 import { AST } from '@decipad/language';
-import { inferFunction, makeContext } from '../../infer';
+import { inferFunctionCall, makeContext } from '../../infer';
 import { Column, fromJS } from '../../interpreter/Value';
 import { build as t } from '../../type';
 import { tableGroupingOperators as operators } from './table-grouping-operators';
@@ -79,6 +79,10 @@ describe('table splitting and grouping operators', () => {
   });
 
   it.only('groupby', async () => {
+    const tableType = await t.table({
+      length: 8,
+      columnNames: [],
+    });
     const groupByColumnType = await t.column(t.number(), 3, undefined, 1);
     const outputColumnType = await t.column(t.number(), 3, undefined, 1);
     const functionAST: AST.FunctionDefinition = {
@@ -118,13 +122,15 @@ describe('table splitting and grouping operators', () => {
     };
     const ctx = makeContext();
     ctx.stack.push();
-    const aggregationFunctionType = t.funktion(functionAST, ctx);
+    const functor = () => t.number();
+    const aggregationFunctionType = t.funktion(functor);
     const argumentTypes = [
+      tableType,
       groupByColumnType,
       outputColumnType,
       aggregationFunctionType,
     ];
-    await inferFunction(ctx, functionAST, argumentTypes);
+    await inferFunctionCall(ctx, functionAST, argumentTypes);
 
     expect(
       await operators.groupby.functorNoAutomap!(argumentTypes)

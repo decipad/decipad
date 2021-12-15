@@ -1,5 +1,4 @@
 import { immerable, produce } from 'immer';
-import { getDefined } from '@decipad/utils';
 import { Time } from '..';
 import * as AST from '../parser/ast-types';
 import { zip } from '../utils';
@@ -42,7 +41,7 @@ export const scalarTypeNames = ['number', 'string', 'boolean'];
 export type TypeName = typeof scalarTypeNames[number];
 
 type CombineArg = Type | Promise<Type> | ((t: Type) => Type | Promise<Type>);
-export type Functor = (...args: Type[]) => Promise<Type>;
+export type Functor = (...args: Type[]) => Type | Promise<Type>;
 
 export class Type {
   [immerable] = true;
