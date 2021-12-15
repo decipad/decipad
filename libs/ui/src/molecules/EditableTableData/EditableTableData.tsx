@@ -1,9 +1,10 @@
 import { css } from '@emotion/react';
 import { FC, ComponentProps } from 'react';
 import { CellInput, TableData } from '../../atoms';
+import { table } from '../../styles';
 
 const cellWrapperStyles = css({
-  padding: '0 12px',
+  padding: `0 ${table.cellSidePadding}`,
 });
 
 type EditableTableDataProps = Omit<
