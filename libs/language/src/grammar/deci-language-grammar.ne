@@ -15,7 +15,6 @@ import { tokenizer } from './tokenizer'
 @include "./string.ne"
 @include "./date.ne"
 @include "./column.ne"
-@include "./given.ne"
 @include "./table.ne"
 @include "./select.ne"
 @include "./expression.ne"
@@ -32,6 +31,7 @@ import { knowsUnit } from '../units'
 const reservedWords = new Set([
   'in',
   'as',
+  'to',
   'where',
   'given',
   'per',

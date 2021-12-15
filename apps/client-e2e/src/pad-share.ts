@@ -2,6 +2,8 @@
 import waitForExpect from 'wait-for-expect';
 import { getPadContent, setUp } from './page-utils/Pad';
 
+waitForExpect.defaults.interval = 1000;
+
 describe('Share pad', () => {
   let link: string;
   beforeAll(setUp);
@@ -38,19 +40,21 @@ Array [
   },
 ]
 `);
-  });
+  }, 60000);
 
   test('click share button and extract text', async () => {
     const linkSelector = 'text=/workspaces/[^/]+/';
-    await page.click('text=share');
-    await page.click('[aria-checked="false"]');
+    await page.click('button.share');
+    await page.click('button.toggle');
     await page.waitForSelector(linkSelector);
     link = await page.innerText(linkSelector);
-  });
+    expect(link.length).toBeGreaterThan(0);
+  }, 60000);
 
   test('another browser joins on the given link', async () => {
     const context = await browser.newContext();
     const newPage = await context.newPage();
+    expect(link.length).toBeGreaterThan(0);
     await newPage.goto(link);
     await waitForExpect(async () => {
       expect(await getPadContent(newPage)).toMatchObject([
@@ -75,6 +79,6 @@ Array [
           type: 'p',
         },
       ]);
-    }, 12000);
-  }, 15000);
+    });
+  });
 });

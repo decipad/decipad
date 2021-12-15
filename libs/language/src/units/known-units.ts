@@ -1,64 +1,125 @@
-import Fraction from 'fraction.js';
-import { normalizeUnitName } from './utils';
+import Fraction from '@decipad/fraction';
+import { normalizeUnitName, doNotPluralize } from './utils';
 import * as LengthUnits from './length-units';
+import * as AreaUnits from './area-units';
 import * as VolumeUnits from './volume-units';
 import * as PressureUnits from './pressure-units';
 import * as EnergyUnits from './energy-units';
+import * as ForceUnits from './force-units';
 import * as MassUnits from './mass-units';
 import * as TemperatureUnits from './temperature-units';
 import * as TimeUnits from './time-units';
 import * as InformationUnits from './information-units';
 import * as SubstanceUnits from './substance-units';
 import * as ElectricCurrentUnits from './electric-current-units';
+import * as ElectricChargeUnits from './electric-charge-units';
+import * as VoltageUnits from './voltage-units';
+import * as ElectricalCapacitanceUnits from './electrical-capacitance-units';
+import * as ElectricalResistanceUnits from './electrical-resistance-units';
+import * as ElectricalConductanceUnits from './electrical-conductance-units';
+import * as LuminousIntensityUnits from './luminous-intensity-units';
+import * as LuminousFlowUnits from './luminous-flow-units';
+import * as SolidAngleUnits from './solid-angle-units';
 import * as PowerUnits from './power-units';
+import * as FrequencyUnits from './frequency-units';
 import * as CurrencyUnits from './currency-units';
 
-type BaseQuantity =
+export type BaseQuantity =
   | 'length'
+  | 'area'
   | 'volume'
   | 'pressure'
+  | 'force'
   | 'energy'
   | 'mass'
   | 'temperature'
   | 'second'
-  | 'day'
   | 'month'
   | 'substance'
   | 'electric current'
+  | 'electric charge'
+  | 'electrical capacitance'
+  | 'electrical resistance'
+  | 'electrical conductance'
+  | 'luminous intensity'
+  | 'luminous flow'
+  | 'solid angle'
+  | 'voltage'
   | 'power'
+  | 'frequency'
   | 'information'
-  | '$EUR'
-  | '$USD'
-  | '$GBP'
-  | '$SEK';
+  | 'EUR'
+  | 'USD'
+  | 'GBP'
+  | 'SEK';
 
 export type UnitOfMeasure = {
   name: string;
   baseQuantity: BaseQuantity;
   abbreviations?: string[];
+  pretty?: (n: Fraction) => string;
   doesNotScaleOnConversion?: true;
   toBaseQuantity: (n: Fraction) => Fraction;
   fromBaseQuantity: (n: Fraction) => Fraction;
 };
 
-const allUnits: UnitOfMeasure[] = [
-  ...LengthUnits.units,
-  ...VolumeUnits.units,
-  ...PressureUnits.units,
-  ...EnergyUnits.units,
-  ...MassUnits.units,
-  ...TemperatureUnits.units,
-  ...TimeUnits.units,
-  ...InformationUnits.units,
-  ...SubstanceUnits.units,
-  ...ElectricCurrentUnits.units,
-  ...PowerUnits.units,
-  ...CurrencyUnits.units,
+const allUnitPackages = [
+  LengthUnits,
+  AreaUnits,
+  VolumeUnits,
+  PressureUnits,
+  EnergyUnits,
+  ForceUnits,
+  MassUnits,
+  TemperatureUnits,
+  TimeUnits,
+  InformationUnits,
+  SubstanceUnits,
+  ElectricCurrentUnits,
+  ElectricChargeUnits,
+  VoltageUnits,
+  ElectricalCapacitanceUnits,
+  ElectricalResistanceUnits,
+  ElectricalConductanceUnits,
+  PowerUnits,
+  FrequencyUnits,
+  CurrencyUnits,
+  LuminousIntensityUnits,
+  LuminousFlowUnits,
+  SolidAngleUnits,
 ];
+
+const duplicates: Record<string, string> = {};
+
+const abbreviations: string[] = [];
+
+allUnitPackages.map((x) => {
+  x.units.map((unit) => {
+    if (duplicates[unit.name]) {
+      throw new Error(`Trying to declare twice ${unit.name}`);
+    }
+    duplicates[unit.name] = unit.name;
+    (unit.abbreviations || []).forEach((abbr) => {
+      if (duplicates[abbr]) {
+        throw new Error(`Trying to declare twice ${abbr}`);
+      }
+      abbreviations.push(abbr);
+      duplicates[abbr] = abbr;
+    });
+  });
+});
+
+abbreviations.map((abbr) => {
+  doNotPluralize(abbr);
+});
+
+const allUnits: UnitOfMeasure[] = allUnitPackages.flatMap(
+  (unitPackage) => unitPackage.units
+);
 
 const allSymbols = new Map<string, UnitOfMeasure>();
 
-const unitsByName = allUnits.reduce((byName, unit) => {
+export const unitsByName = allUnits.reduce((byName, unit) => {
   byName.set(unit.name, unit);
   if (unit.abbreviations) {
     for (const abbreviation of unit.abbreviations) {
@@ -69,8 +130,8 @@ const unitsByName = allUnits.reduce((byName, unit) => {
   return byName;
 }, new Map());
 
-export function isKnownSymbol(symbol: string): boolean {
-  return allSymbols.has(symbol.toLowerCase());
+export function isKnownSymbol(symbol = ''): boolean {
+  return !!symbol && allSymbols.has(symbol.toLowerCase());
 }
 
 export function getUnitByName(unit: string): UnitOfMeasure | null {

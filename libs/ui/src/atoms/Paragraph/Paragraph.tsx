@@ -4,13 +4,19 @@ import { cssVar, p16Regular, setCssVar } from '../../primitives';
 import { SlateElementProps } from '../../utils';
 
 const placeholderStyles = css({
-  position: 'relative',
+  cursor: 'text',
+
+  // overlap content (blinking caret) and placeholder
+  display: 'grid',
+  '> span, ::before': {
+    gridArea: '1 / 1',
+  },
 
   '::before': {
     ...p16Regular,
     ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 
-    position: 'absolute',
+    pointerEvents: 'none',
 
     content: 'attr(aria-placeholder)',
   },
@@ -37,7 +43,7 @@ export const Paragraph = ({
 }: ParagraphProps): ReturnType<React.FC> => {
   return (
     <p aria-placeholder={placeholder} css={styles} {...slateAttrs}>
-      {children}
+      <span>{children}</span>
     </p>
   );
 };

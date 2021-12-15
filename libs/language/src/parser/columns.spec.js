@@ -1,4 +1,4 @@
-import { col } from '../utils';
+import { F, col } from '../utils';
 import { runTests } from './run-tests';
 
 runTests({
@@ -48,7 +48,7 @@ runTests({
             args: [
               {
                 type: 'literal',
-                args: ['number', 1, null, { d: 1, n: 1, s: 1 }],
+                args: ['number', F(1), null],
                 start: {
                   char: 3,
                   line: 1,
@@ -62,7 +62,7 @@ runTests({
               },
               {
                 type: 'literal',
-                args: ['number', 3, null, { d: 1, n: 3, s: 1 }],
+                args: ['number', F(3), null],
                 start: {
                   char: 5,
                   line: 1,
@@ -101,6 +101,56 @@ runTests({
     ],
   },
 
+  'trailing comma': {
+    source: ' [ 1, ] ',
+    ast: [
+      {
+        type: 'column',
+        args: [
+          {
+            type: 'column-items',
+            args: [
+              {
+                type: 'literal',
+                args: ['number', F(1), null],
+                start: {
+                  char: 3,
+                  line: 1,
+                  column: 4,
+                },
+                end: {
+                  char: 3,
+                  line: 1,
+                  column: 4,
+                },
+              },
+            ],
+            start: {
+              char: 2,
+              line: 1,
+              column: 3,
+            },
+            end: {
+              char: 5,
+              line: 1,
+              column: 6,
+            },
+          },
+        ],
+        start: {
+          char: 1,
+          line: 1,
+          column: 2,
+        },
+        end: {
+          char: 6,
+          line: 1,
+          column: 7,
+        },
+      },
+    ],
+  },
+
   'column with two expressions': {
     source: ' [ 1, 2 + 3 ] ',
     sourceMap: false,
@@ -113,7 +163,7 @@ runTests({
             args: [
               {
                 type: 'literal',
-                args: ['number', 1, null, { d: 1, n: 1, s: 1 }],
+                args: ['number', F(1), null],
               },
               {
                 type: 'function-call',
@@ -127,11 +177,11 @@ runTests({
                     args: [
                       {
                         type: 'literal',
-                        args: ['number', 2, null, { d: 1, n: 2, s: 1 }],
+                        args: ['number', F(2), null],
                       },
                       {
                         type: 'literal',
-                        args: ['number', 3, null, { d: 1, n: 3, s: 1 }],
+                        args: ['number', F(3), null],
                       },
                     ],
                   },

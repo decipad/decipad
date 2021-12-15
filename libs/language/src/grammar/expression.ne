@@ -4,11 +4,9 @@
 ### Expression ###
 ##################
 
-expression    -> nonGivenExp                            {% id %}
-expression    -> given                                  {% id %}
 
-nonGivenExp   -> overExp                                {% id %}
-nonGivenExp   -> importData                             {% id %}
+expression    -> overExp                                {% id %}
+expression    -> importData                             {% id %}
 
 overExp       -> asExp                                  {% id %}
 overExp       -> overExp _ "over" _ genericIdentifier   {%
@@ -21,7 +19,7 @@ overExp       -> overExp _ "over" _ genericIdentifier   {%
                                                         %}
 
 asExp         -> divMulOp                               {% id %}
-asExp         -> asExp _ "as" _ units                   {%
+asExp         -> asExp _ ("as" | "to" | "in") _ units   {%
                                                         (d, _l, reject) => {
                                                           const exp = d[0]
                                                           const unit = d[4]
@@ -114,8 +112,7 @@ primary      -> "-" _ expression                        {%
                                                             expr.type === 'literal' &&
                                                             expr.args[0] === 'number'
                                                           ) {
-                                                            expr.args[1] = -expr.args[1]
-                                                            expr.args[3] = expr.args[3] ? expr.args[3].neg() : expr.args[3]
+                                                            expr.args[1] = expr.args[1].neg();
                                                             return addArrayLoc({
                                                               type: expr.type,
                                                               args: expr.args,

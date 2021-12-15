@@ -18,14 +18,14 @@ import {
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { createAutoPairsPlugin } from '../plugins/AutoPairs/createAutoPairsPlugin';
-import { createBubblePlugin } from '../plugins/Bubbles/createBubblePlugin';
+import { createCodeVariableHighlightingPlugin } from '../plugins/CodeVariableHighlighting/createCodeVariableHighlightingPlugin';
 import { createForcedLayoutPlugin } from '../plugins/ForcedLayout/createForcedLayoutPlugin';
 import { createInteractiveTablePlugin } from '../plugins/InteractiveTable/createInteractiveTablePlugin';
 import { createMarksPlugins } from '../plugins/Marks/createMarksPlugins';
-import { autoFormatRules } from './autoFormat';
+import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
-import { softBreakOptions } from './softBreakOption';
+import { softBreakOptions } from './softBreakOptions';
 
 export const plugins = [
   createReactPlugin(),
@@ -46,8 +46,8 @@ export const plugins = [
   createExitBreakPlugin(exitBreakOptions),
   createSoftBreakPlugin(softBreakOptions),
   createResetNodePlugin(resetBlockTypeOptions),
-  createAutoformatPlugin(autoFormatRules),
-  createBubblePlugin(),
+  createAutoformatPlugin(autoformatRules),
+  createCodeVariableHighlightingPlugin(),
   createDndPlugin(),
 
   createKbdPlugin(),

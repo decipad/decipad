@@ -1,20 +1,22 @@
 import { UnitOfMeasure } from './known-units';
-import { identity } from '../utils';
+import { identity, invert } from '../utils';
 
-export const baseUnit = 'joule';
+type Converter = UnitOfMeasure['toBaseQuantity'];
+const calorie: Converter = (x) => x.mul(4184).div(1000);
 
 export const units: UnitOfMeasure[] = [
   {
     name: 'joule',
+    abbreviations: ['j'],
     baseQuantity: 'energy',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
   },
   {
     name: 'calorie',
-    abbreviations: ['calory'],
+    abbreviations: ['cal'],
     baseQuantity: 'energy',
-    toBaseQuantity: (calories) => calories.mul(4184),
-    fromBaseQuantity: (joules) => joules.div(4184),
+    toBaseQuantity: calorie,
+    fromBaseQuantity: invert(calorie),
   },
 ];

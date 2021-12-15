@@ -17,13 +17,14 @@ const colorNames: Record<ColorId, string> = {
   grey400: 'Grey 400',
   offWhite: 'Off-White',
 
-  purple100: 'Purple 100',
+  purple300: 'Purple 300',
   electricGreen100: 'Electric Green 100',
   electricGreen200: 'Electric Green 200',
 
   blockquote: 'Blockquote',
   codeBubbleBackground: 'Code Bubble Background',
   codeBubbleBorder: 'Code Bubble Border',
+  codeErrorIconFill: 'Code Error Icon Fill',
 };
 export default {
   title: 'Primitives / Color',

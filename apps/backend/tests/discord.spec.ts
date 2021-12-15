@@ -14,7 +14,7 @@ function interaction() {
 
 const signKeyPair = nacl.sign.keyPair();
 process.env.DISCORD_PUBLIC_KEY = Buffer.from(signKeyPair.publicKey).toString(
-  'base64'
+  'hex'
 );
 
 function headersFor(message: string): Record<string, string> {
@@ -24,7 +24,7 @@ function headersFor(message: string): Record<string, string> {
     signKeyPair.secretKey
   );
   return {
-    'X-Signature-Ed25519': Buffer.from(signature).toString('base64'),
+    'X-Signature-Ed25519': Buffer.from(signature).toString('hex'),
     'X-Signature-Timestamp': timestamp,
   };
 }

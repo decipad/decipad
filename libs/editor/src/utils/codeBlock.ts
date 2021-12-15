@@ -2,11 +2,11 @@ import {
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
   insertNodes,
-  SPEditor,
   TDescendant,
+  TEditor,
 } from '@udecode/plate';
-import { Path } from 'slate';
-import { getPathBelowBlock } from './path';
+import { Editor, Path, Transforms } from 'slate';
+import { requireBlockParentPath, requirePathBelowBlock } from './path';
 
 const codeBlockElement = {
   type: ELEMENT_CODE_BLOCK,
@@ -18,8 +18,27 @@ const codeBlockElement = {
   ],
 } as const;
 
-export const insertCodeBlockBelow = (editor: SPEditor, path: Path): void => {
+export const insertCodeBlockBelow = (
+  editor: TEditor,
+  path: Path,
+  select = false
+): void => {
   insertNodes<TDescendant>(editor, codeBlockElement, {
-    at: getPathBelowBlock(editor, path),
+    at: requirePathBelowBlock(editor, path),
+    select,
   });
+};
+
+export const insertCodeBlockBelowOrReplace = (
+  editor: TEditor,
+  path: Path,
+  select = false
+): void => {
+  const blockPath = requireBlockParentPath(editor, path);
+  const isBlockEmpty = !Editor.string(editor, blockPath);
+
+  insertCodeBlockBelow(editor, blockPath, select);
+  if (isBlockEmpty) {
+    Transforms.delete(editor, { at: blockPath });
+  }
 };

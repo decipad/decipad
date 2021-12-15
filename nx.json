@@ -60,6 +60,9 @@
     "docsync": {
       "tags": []
     },
+    "dom-test-utils": {
+      "tags": []
+    },
     "dynamodb-lock": {
       "tags": []
     },
@@ -108,6 +111,9 @@
     "react-utils": {
       "tags": []
     },
+    "routing": {
+      "tags": []
+    },
     "services": {
       "tags": []
     },
@@ -133,6 +139,9 @@
       "tags": []
     },
     "y-websocket": {
+      "tags": []
+    },
+    "fraction": {
       "tags": []
     }
   }

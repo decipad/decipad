@@ -8,7 +8,7 @@ import {
   transparency,
   white,
 } from '../../primitives';
-import { noop, TextChildren } from '../../utils';
+import { Anchor, noop, TextChildren } from '../../utils';
 
 const styles = css(p13SemiBold, {
   flexGrow: 1,
@@ -43,16 +43,24 @@ const extraSlimStyles = css({
 type ButtonProps = {
   readonly primary?: boolean;
   readonly extraSlim?: boolean;
-
-  readonly submit?: boolean;
-
-  readonly disabled?: boolean; // TODO styles
-
   readonly children: TextChildren;
-  readonly onClick?: () => void;
-};
+  readonly disabled?: boolean;
+  readonly role?: string;
+} & (
+  | {
+      readonly href: string;
+      readonly onClick?: undefined;
+      readonly submit?: undefined;
+    }
+  | {
+      readonly href?: undefined;
+      readonly onClick?: () => void;
+      readonly submit?: boolean;
+    }
+);
 
 export const Button = ({
+  role = '',
   primary = false,
   extraSlim = false,
   submit = primary,
@@ -60,9 +68,23 @@ export const Button = ({
 
   children,
   onClick = noop,
+  href,
 }: ButtonProps): ReturnType<React.FC> => {
-  return (
+  return href ? (
+    <Anchor
+      href={disabled ? '' : href}
+      role={role}
+      css={css([
+        styles,
+        primary && primaryStyles,
+        extraSlim && extraSlimStyles,
+      ])}
+    >
+      {children}
+    </Anchor>
+  ) : (
     <button
+      className={role}
       disabled={disabled}
       type={submit ? 'submit' : 'button'}
       css={[styles, primary && primaryStyles, extraSlim && extraSlimStyles]}

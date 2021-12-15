@@ -45,9 +45,6 @@ it('can be stringified', () => {
 
   const nestedCol = t.column(t.column(t.string(), 4), 6);
   expect(nestedCol.toString()).toEqual('<string> x 4 x 6');
-
-  const importedData = t.importedData('data:someurl');
-  expect(importedData.toString()).toEqual('<data url="data:someurl">');
 });
 
 it('can be stringified in basic form', () => {
@@ -79,9 +76,6 @@ it('can be stringified in basic form', () => {
 
   const col = t.column(t.string(), 4);
   expect(col.toBasicString()).toEqual('column');
-
-  const importedData = t.importedData('data:someurl');
-  expect(importedData.toBasicString()).toEqual('imported data');
 
   expect(() => t.number().withErrorCause('').toBasicString()).toThrow();
 });
@@ -191,10 +185,6 @@ describe('Type.combine', () => {
     expect(Type.combine(t.number(), badType)).toEqual(badType);
     expect(Type.combine(badType, t.number())).toEqual(badType);
   });
-
-  it('panicks when called with zero arguments', () => {
-    expect(() => Type.combine()).toThrow();
-  });
 });
 
 describe('new columns and tables', () => {
@@ -284,12 +274,12 @@ describe('divideUnit', () => {
 
   it('exponentiates units', () => {
     expect(t.number([invSecond]).divideUnit(units(second))).toEqual(
-      t.number([setExponent(second, -2)])
+      t.number([setExponent(second, -2n)])
     );
 
     expect(
-      t.number([setExponent(second, -2)]).divideUnit(units(second))
-    ).toEqual(t.number([setExponent(second, -3)]));
+      t.number([setExponent(second, -2n)]).divideUnit(units(second))
+    ).toEqual(t.number([setExponent(second, -3n)]));
   });
 
   it('exponentiation that results in 0-exponent eliminates the unit', () => {
@@ -301,7 +291,7 @@ describe('divideUnit', () => {
       t.number([meter, invSecond]).divideUnit(units(u('USD'))).unit
     ).toEqual(
       units(
-        setExponent(u('USD'), -1), // first because of sort
+        setExponent(u('USD'), -1n), // first because of sort
         meter,
         invSecond
       )
@@ -387,17 +377,15 @@ describe('dates', () => {
   it('can be compared with other types', () => {
     expect(month.sameAs(month)).toEqual(month);
 
-    expect(month.sameDatenessAs(month)).toEqual(month);
-
     // Differing dateness
-    expect(t.number().sameDatenessAs(day)).toEqual(t.number().expected(day));
+    expect(t.number().sameAs(day)).toEqual(t.number().expected(day));
 
-    expect(day.sameDatenessAs(t.number())).toEqual(day.expected(t.number()));
+    expect(day.sameAs(t.number())).toEqual(day.expected(t.number()));
 
     // Differing specificity
-    expect(month.sameDatenessAs(day)).toEqual(month.expected(day));
+    expect(month.sameAs(day)).toEqual(month.expected(day));
 
-    expect(month.sameDatenessAs(day)).toEqual(month.sameAs(day));
+    expect(month.sameAs(day)).toEqual(month.sameAs(day));
   });
 });
 
