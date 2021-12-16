@@ -28,9 +28,9 @@ You can assign the result of an `if ... then ... else` to a variable:
 
 ```deci live
 points = 8
-stars = (if points > 6
+stars = if points > 6
   then 5
-  else points / 2)
+  else points / 2
 ==> 5
 ```
 

@@ -159,10 +159,14 @@ export const parensCountingTokenizer = (() => {
     if (type === 'ws' && text.includes('\n') && openCounter.noBrackets()) {
       // allow "then" and "else" to head the line for breaking up if exprs
       // And allow to break line after "=>" denoting function
-      return (
-        ['then keyword', 'else keyword'].includes(nextTok?.type ?? '') ||
-        prevTok?.type === 'arrow'
-      );
+      if (
+        ['if keyword', 'then keyword', 'else keyword'].includes(
+          nextTok?.type ?? ''
+        )
+      ) {
+        return false;
+      }
+      return prevTok?.type !== 'arrow';
     }
 
     return false;

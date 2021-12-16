@@ -56,10 +56,10 @@ it('perceives the correct precedence between operators', () => {
 it('can parse functions with multiline conditions', () => {
   testParse(
     [
-      'function costtobusiness(salary working bonus) => (',
+      'function costtobusiness(salary working bonus) =>',
       'if working',
       'then salary + (salary * 0.2) + (if bonus then salary * 0.2 else 0)',
-      'else 0)',
+      'else 0',
     ].join('\n'),
     funcDef(
       'costtobusiness',
