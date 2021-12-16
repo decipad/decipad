@@ -30,7 +30,7 @@ export class BracketCounter {
     this.counts[parenType] += isOpen ? 1 : -1;
   }
   noBrackets() {
-    return Object.values(this.counts).every((count) => count !== 0);
+    return Object.values(this.counts).every((count) => count === 0);
   }
 }
 

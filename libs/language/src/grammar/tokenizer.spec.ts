@@ -74,13 +74,6 @@ describe('extended tokenizer', () => {
     );
   });
 
-  it('does not let parens count go below zero', () => {
-    expect(testTokenizer('1) \nfn(\n)\n')).toMatchInlineSnapshot(`
-          "number(1) rightParen()) /stmt/ identifier(fn) leftParen(() ws(
-          ) rightParen()) /stmt/"
-      `);
-  });
-
   it('can peek', () => {
     const tokens = parensCountingTokenizer.reset('.,!');
     expect(tokens.peek()).toMatchObject({ text: '.' });
