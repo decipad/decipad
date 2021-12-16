@@ -1,5 +1,6 @@
 import Fraction from '@decipad/fraction';
 import { getDefined } from '@decipad/utils';
+import produce from 'immer';
 import { Value, Column, fromJS } from '../../interpreter/Value';
 import { Type, build as t } from '../../type';
 import { BuiltinSpec } from '../interfaces';
@@ -136,6 +137,20 @@ export const listOperators: Record<string, BuiltinSpec> = {
     fnValuesNoAutomap: ([_column]) => {
       const column = getInstanceof(_column, Column);
       return column.sort();
+    },
+  },
+
+  unique: {
+    argCount: 1,
+    functorNoAutomap: ([column]) =>
+      Type.combine(column.isColumn(), (column) =>
+        produce(column, (column) => {
+          column.columnSize = 'unknown';
+        })
+      ),
+    fnValuesNoAutomap: ([_column]) => {
+      const column = getInstanceof(_column, Column);
+      return column.unique();
     },
   },
 

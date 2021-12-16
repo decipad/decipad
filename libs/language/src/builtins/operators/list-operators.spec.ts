@@ -137,4 +137,23 @@ describe('list operators', () => {
       ]
     `);
   });
+
+  it('uniques list', () => {
+    expect(
+      operators.unique.functorNoAutomap!([t.column(t.number(U('bananas')), 3)])
+    ).toMatchObject(t.column(t.number(U('bananas')), 'unknown'));
+
+    expect(
+      operators.unique
+        .fnValuesNoAutomap?.([fromJS([1, 3, 2, 1, 3, 4])])
+        .getData()
+    ).toMatchInlineSnapshot(`
+      Array [
+        Fraction(1),
+        Fraction(2),
+        Fraction(3),
+        Fraction(4),
+      ]
+    `);
+  });
 });
