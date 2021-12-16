@@ -41,6 +41,44 @@ runTests({
     ],
   },
 
+  'expression pico meters': {
+    source: '10 μm',
+    ast: [
+      {
+        type: 'literal',
+        args: [
+          'number',
+          F(10),
+          {
+            type: 'units',
+            args: [
+              {
+                unit: 'm',
+                exp: 1n,
+                multiplier: new Fraction(1, 1_000_000),
+                known: true,
+                start: 3,
+                end: 4,
+              },
+            ],
+            start: 3,
+            end: 4,
+          },
+        ],
+        start: {
+          char: 0,
+          line: 1,
+          column: 1,
+        },
+        end: {
+          char: 4,
+          line: 1,
+          column: 5,
+        },
+      },
+    ],
+  },
+
   'expression is number with composed units': {
     source: '10 apples*oranges',
     ast: [
