@@ -129,6 +129,16 @@ export const listOperators: Record<string, BuiltinSpec> = {
         return t.column(t.column(t.number(), horizontal), vertical);
       }),
   },
+
+  sort: {
+    argCount: 1,
+    functorNoAutomap: ([column]) => column.isColumn(),
+    fnValuesNoAutomap: ([_column]) => {
+      const column = getInstanceof(_column, Column);
+      return column.sort();
+    },
+  },
+
   // Table stuff
   approximatesubsetsum: {
     argCount: 3,
