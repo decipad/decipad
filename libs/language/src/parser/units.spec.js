@@ -185,7 +185,7 @@ runTests({
           units({
             unit: 'm',
             exp: 1n,
-            multiplier: 1000,
+            multiplier: new Fraction(1000),
             known: true,
           }),
         ],
@@ -205,7 +205,7 @@ runTests({
           units({
             unit: 'bytes',
             exp: 1n,
-            multiplier: 1000000000,
+            multiplier: new Fraction(1000000000),
             known: true,
           }),
         ],
@@ -227,7 +227,7 @@ runTests({
               {
                 unit: 'm',
                 exp: 2n,
-                multiplier: 1000,
+                multiplier: new Fraction(1000),
                 known: true,
                 start: {
                   char: 2,
@@ -281,7 +281,7 @@ runTests({
               {
                 unit: 'g',
                 exp: 3n,
-                multiplier: 1000,
+                multiplier: new Fraction(1000),
                 known: true,
                 start: {
                   char: 2,
@@ -297,7 +297,7 @@ runTests({
               {
                 unit: 'm',
                 exp: -2n,
-                multiplier: 100,
+                multiplier: new Fraction(100),
                 known: true,
                 start: {
                   char: 7,
@@ -351,7 +351,7 @@ runTests({
               {
                 unit: 'g',
                 exp: 3n,
-                multiplier: 1000,
+                multiplier: new Fraction(1000),
                 known: true,
                 start: {
                   char: 2,
@@ -367,7 +367,7 @@ runTests({
               {
                 unit: 'm',
                 exp: -2n,
-                multiplier: 100,
+                multiplier: new Fraction(100),
                 known: true,
                 start: {
                   char: 7,
@@ -383,7 +383,7 @@ runTests({
               {
                 unit: 'Watt',
                 exp: 1n,
-                multiplier: 1000000,
+                multiplier: new Fraction(1000000),
                 known: true,
                 start: {
                   char: 12,
