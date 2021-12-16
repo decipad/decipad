@@ -2,7 +2,7 @@ import { getDefined } from '@decipad/utils';
 import produce from 'immer';
 import { dequal } from 'dequal';
 import { getInstanceof, zip } from '../../utils';
-import { Column, StringValue } from '../../interpreter/Value';
+import { Column } from '../../interpreter/Value';
 import { RuntimeError } from '../../interpreter/RuntimeError';
 import { BuiltinSpec } from '../interfaces';
 import { Type, build as t } from '../../type';
@@ -29,11 +29,11 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
       if (needle instanceof Column) {
         rowIndex = needle.getData().findIndex(Boolean);
       } else {
-        const needleString = getInstanceof(needle, StringValue).getData();
+        const needleVal = needle.getData();
         const firstColumn = getInstanceof(table.values[0], Column);
 
         rowIndex = firstColumn.values.findIndex(
-          (value) => value.getData() === needleString
+          (value) => value.getData() === needleVal
         );
       }
 
