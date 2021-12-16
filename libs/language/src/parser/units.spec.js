@@ -1,4 +1,3 @@
-import Fraction from '@decipad/fraction';
 import { units, F } from '../utils';
 import { runTests } from './run-tests';
 
@@ -17,7 +16,7 @@ runTests({
               {
                 unit: 'apples',
                 exp: 1n,
-                multiplier: new Fraction(1),
+                multiplier: F(1),
                 known: false,
                 start: 3,
                 end: 8,
@@ -55,7 +54,7 @@ runTests({
               {
                 unit: 'm',
                 exp: 1n,
-                multiplier: new Fraction(1, 1_000_000),
+                multiplier: F(1, 1_000_000),
                 known: true,
                 start: 3,
                 end: 4,
@@ -93,7 +92,7 @@ runTests({
               {
                 unit: 'apples',
                 exp: 1n,
-                multiplier: new Fraction(1),
+                multiplier: F(1),
                 known: false,
                 start: {
                   char: 3,
@@ -109,7 +108,7 @@ runTests({
               {
                 unit: 'oranges',
                 exp: 1n,
-                multiplier: new Fraction(1),
+                multiplier: F(1),
                 known: false,
                 start: {
                   char: 10,
@@ -155,7 +154,7 @@ runTests({
               {
                 unit: 'apples',
                 exp: 1n,
-                multiplier: new Fraction(1),
+                multiplier: F(1),
                 known: false,
                 start: {
                   char: 3,
@@ -171,7 +170,7 @@ runTests({
               {
                 unit: 'oranges',
                 exp: -1n,
-                multiplier: new Fraction(1),
+                multiplier: F(1),
                 known: false,
                 start: {
                   char: 10,
@@ -223,7 +222,7 @@ runTests({
           units({
             unit: 'm',
             exp: 1n,
-            multiplier: new Fraction(1000),
+            multiplier: F(1000),
             known: true,
           }),
         ],
@@ -243,7 +242,7 @@ runTests({
           units({
             unit: 'bytes',
             exp: 1n,
-            multiplier: new Fraction(1000000000),
+            multiplier: F(1000000000),
             known: true,
           }),
         ],
@@ -265,7 +264,7 @@ runTests({
               {
                 unit: 'm',
                 exp: 2n,
-                multiplier: new Fraction(1000),
+                multiplier: F(1000),
                 known: true,
                 start: {
                   char: 2,
@@ -319,7 +318,7 @@ runTests({
               {
                 unit: 'g',
                 exp: 3n,
-                multiplier: new Fraction(1000),
+                multiplier: F(1000),
                 known: true,
                 start: {
                   char: 2,
@@ -335,7 +334,7 @@ runTests({
               {
                 unit: 'm',
                 exp: -2n,
-                multiplier: new Fraction(100),
+                multiplier: F(100),
                 known: true,
                 start: {
                   char: 7,
@@ -389,7 +388,7 @@ runTests({
               {
                 unit: 'g',
                 exp: 3n,
-                multiplier: new Fraction(1000),
+                multiplier: F(1000),
                 known: true,
                 start: {
                   char: 2,
@@ -405,7 +404,7 @@ runTests({
               {
                 unit: 'm',
                 exp: -2n,
-                multiplier: new Fraction(100),
+                multiplier: F(100),
                 known: true,
                 start: {
                   char: 7,
@@ -421,7 +420,7 @@ runTests({
               {
                 unit: 'Watt',
                 exp: 1n,
-                multiplier: new Fraction(1000000),
+                multiplier: F(1000000),
                 known: true,
                 start: {
                   char: 12,

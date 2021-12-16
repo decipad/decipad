@@ -1,4 +1,3 @@
-import Fraction from '@decipad/fraction';
 import { fromJS } from '../../interpreter/Value';
 import { build as t } from '../../type';
 import { n, l, F } from '../../utils';
@@ -92,7 +91,7 @@ describe('math operators', () => {
             {
               unit: 'meters',
               exp: 1n,
-              multiplier: new Fraction(1),
+              multiplier: F(1),
               known: false,
             },
           ]),
@@ -102,9 +101,7 @@ describe('math operators', () => {
         [l(1), l(2)]
       )
     ).toMatchObject(
-      t.number([
-        { unit: 'meters', exp: 2n, multiplier: new Fraction(1), known: false },
-      ])
+      t.number([{ unit: 'meters', exp: 2n, multiplier: F(1), known: false }])
     );
 
     expect(
@@ -114,7 +111,7 @@ describe('math operators', () => {
             {
               unit: 'meters',
               exp: 1n,
-              multiplier: new Fraction(1),
+              multiplier: F(1),
               known: false,
             },
           ]),
@@ -132,7 +129,7 @@ describe('math operators', () => {
             {
               unit: 'meters',
               exp: 1n,
-              multiplier: new Fraction(1),
+              multiplier: F(1),
               known: false,
             },
           ]),

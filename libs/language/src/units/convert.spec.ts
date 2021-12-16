@@ -1,4 +1,3 @@
-import Fraction from '@decipad/fraction';
 import { F, U, u } from '../utils';
 import { convertBetweenUnits, normalizeUnitName } from '.';
 
@@ -502,8 +501,8 @@ describe('convert', () => {
     expect(
       convertBetweenUnits(
         F(1),
-        U([u('meters', { multiplier: new Fraction(1000) })]),
-        U([u('meters', { multiplier: new Fraction(1) })])
+        U([u('meters', { multiplier: F(1000) })]),
+        U([u('meters', { multiplier: F(1) })])
       )
     ).toMatchObject(F(1000));
   });
@@ -512,8 +511,8 @@ describe('convert', () => {
     expect(
       convertBetweenUnits(
         F(2),
-        U([u('meters', { multiplier: new Fraction(1000), exp: 2n })]),
-        U([u('meters', { multiplier: new Fraction(1), exp: 2n })])
+        U([u('meters', { multiplier: F(1000), exp: 2n })]),
+        U([u('meters', { multiplier: F(1), exp: 2n })])
       )
     ).toMatchObject(F(2_000_000));
   });
@@ -522,8 +521,8 @@ describe('convert', () => {
     expect(
       convertBetweenUnits(
         F(2),
-        U([u('meters', { multiplier: new Fraction(1000), exp: -2n })]),
-        U([u('meters', { multiplier: new Fraction(1), exp: -2n })])
+        U([u('meters', { multiplier: F(1000), exp: -2n })]),
+        U([u('meters', { multiplier: F(1), exp: -2n })])
       )
     ).toMatchObject(F(2, 1000000));
   });
