@@ -312,6 +312,15 @@ export class Column implements Value {
     return sorted.applyMap(slices);
   }
 
+  reverseMap() {
+    const length = this.rowCount;
+    return Array.from({ length: this.values.length }, (_, i) => length - i - 1);
+  }
+
+  reverse(): Column {
+    return MappedColumn.fromColumnAndMap(this, this.reverseMap());
+  }
+
   slice(begin: number, end: number): ColumnSlice {
     return ColumnSlice.fromColumnAndRange(this, begin, end);
   }

@@ -154,6 +154,15 @@ export const listOperators: Record<string, BuiltinSpec> = {
     },
   },
 
+  reverse: {
+    argCount: 1,
+    functorNoAutomap: ([column]) => column.isColumn(),
+    fnValuesNoAutomap: ([_column]) => {
+      const column = getInstanceof(_column, Column);
+      return column.reverse();
+    },
+  },
+
   // Table stuff
   approximatesubsetsum: {
     argCount: 3,

@@ -156,4 +156,19 @@ describe('list operators', () => {
       ]
     `);
   });
+
+  it('reverses a list', () => {
+    expect(
+      operators.reverse.functorNoAutomap!([t.column(t.number(U('bananas')), 3)])
+    ).toMatchObject(t.column(t.number(U('bananas')), 3));
+
+    expect(operators.reverse.fnValuesNoAutomap?.([fromJS([1, 2, 3])]).getData())
+      .toMatchInlineSnapshot(`
+      Array [
+        Fraction(3),
+        Fraction(2),
+        Fraction(1),
+      ]
+    `);
+  });
 });

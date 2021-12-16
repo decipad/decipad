@@ -87,6 +87,15 @@ unique([4 USD, 3 USD, 1 USD, 1 USD, 4 USD, 3 USD, 3 USD])
 ==> [ 1 USD, 3 USD, 4 USD ]
 ```
 
+## Reverse a list
+
+You can generate a new list that contains all the elements in the source list in reverse order:
+
+```deci live
+reverse([1 duck, 2 ducks, 3 ducks])
+==> [ 3 ducks, 2 ducks, 1 ducks ]
+```
+
 ## Find the growth of a list of numbers
 
 If you have a list of numbers, like a profit per month, you might want a list that shows how each item compares to the previous one:
