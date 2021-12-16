@@ -318,6 +318,15 @@ export class Column implements Value {
     return MappedColumn.fromColumnAndMap(this, this.reverseMap());
   }
 
+  reverseEach(): Column {
+    return Column.fromNamedValues(
+      this.values.map((value) =>
+        value instanceof Column ? value.reverse() : value
+      ),
+      this.valueNames
+    );
+  }
+
   slice(begin: number, end: number): ColumnSlice {
     return ColumnSlice.fromColumnAndRange(this, begin, end);
   }

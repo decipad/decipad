@@ -45,3 +45,16 @@ sortby(flights, flights.departure_time)
   departure_time = [ time 2022-03-10 10:05, time 2022-03-11 15:20, time 2022-03-11 15:20, time 2022-03-11 16:20, time 2022-03-13 12:20 ]
 }
 ```
+
+## reverse
+
+This function reverses a table:
+
+```deci live
+flights = {
+  company = ["EZJ", "TAP", "BA", "TAP", "BA", "EZJ", "TAP"]
+  flight_number = ["EZJ123", "TP456", "BA789", "TP098", "BA765", "EZJ432", "TP210"]
+}
+
+reverse(flights)
+```

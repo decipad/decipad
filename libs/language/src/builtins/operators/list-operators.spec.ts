@@ -1,4 +1,4 @@
-import { fromJS } from '../../interpreter/Value';
+import { Column, fromJS } from '../../interpreter/Value';
 import { build as t } from '../../type';
 import { U } from '../../utils';
 import { listOperators as operators } from './list-operators';
@@ -158,16 +158,50 @@ describe('list operators', () => {
   });
 
   it('reverses a list', () => {
-    expect(
-      operators.reverse.functorNoAutomap!([t.column(t.number(U('bananas')), 3)])
-    ).toMatchObject(t.column(t.number(U('bananas')), 3));
+    const columnType = t.column(t.number(U('bananas')), 3);
+    expect(operators.reverse.functorNoAutomap!([columnType])).toMatchObject(
+      columnType
+    );
 
-    expect(operators.reverse.fnValuesNoAutomap?.([fromJS([1, 2, 3])]).getData())
-      .toMatchInlineSnapshot(`
+    expect(
+      operators.reverse
+        .fnValuesNoAutomap?.([fromJS([1, 2, 3])], [columnType])
+        .getData()
+    ).toMatchInlineSnapshot(`
       Array [
         Fraction(3),
         Fraction(2),
         Fraction(1),
+      ]
+    `);
+  });
+
+  it('reverses a table', () => {
+    const table = t.table({
+      length: 3,
+      columnNames: ['indexcolumn'],
+      columnTypes: [t.number(U('bananas'))],
+    });
+    expect(operators.reverse.functorNoAutomap!([table])).toMatchObject(table);
+
+    const tableValue = Column.fromValues([
+      fromJS([1, 2, 3]),
+      fromJS([6, 4, 5]),
+    ]);
+    expect(
+      operators.reverse.fnValuesNoAutomap?.([tableValue], [table]).getData()
+    ).toMatchInlineSnapshot(`
+      Array [
+        Array [
+          Fraction(3),
+          Fraction(2),
+          Fraction(1),
+        ],
+        Array [
+          Fraction(5),
+          Fraction(4),
+          Fraction(6),
+        ],
       ]
     `);
   });

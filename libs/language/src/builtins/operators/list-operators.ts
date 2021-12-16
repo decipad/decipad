@@ -156,9 +156,14 @@ export const listOperators: Record<string, BuiltinSpec> = {
 
   reverse: {
     argCount: 1,
-    functorNoAutomap: ([column]) => column.isColumn(),
-    fnValuesNoAutomap: ([_column]) => {
+    functorNoAutomap: ([column]) =>
+      column.isTable().errorCause ? column.isColumn() : column.isTable(),
+    fnValuesNoAutomap: ([_column], columnTypes) => {
       const column = getInstanceof(_column, Column);
+      const columnType = getDefined(getDefined(columnTypes)[0]);
+      if (columnType.isTable().errorCause == null) {
+        return column.reverseEach();
+      }
       return column.reverse();
     },
   },
