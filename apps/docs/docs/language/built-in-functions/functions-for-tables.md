@@ -57,4 +57,8 @@ flights = {
 }
 
 reverse(flights)
+==> {
+  company = [ 'TAP', 'EZJ', 'BA', 'TAP', 'BA', 'TAP', 'EZJ' ],
+  flight_number = [ 'TP210', 'EZJ432', 'BA765', 'TP098', 'BA789', 'TP456', 'EZJ123' ]
+}
 ```
