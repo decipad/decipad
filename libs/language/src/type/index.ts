@@ -96,7 +96,7 @@ export class Type {
     return lastNonErrorType;
   }
 
-  // Return the first non-error type
+  /** Return the first non-error type */
   static either(...types: Type[]): Type {
     const notErrored = types.find((t) => !t.errorCause);
     return notErrored ?? types[0];
