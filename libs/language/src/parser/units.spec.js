@@ -40,7 +40,7 @@ runTests({
     ],
   },
 
-  'expression pico meters': {
+  'expression micrometers': {
     source: '10 μm',
     ast: [
       {

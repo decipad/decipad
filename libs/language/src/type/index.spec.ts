@@ -45,7 +45,7 @@ it('can follow SI rules and style conventions', () => {
   expect(
     t.number([u('m'), u('kg'), inverseExponent(u('s'))]).toBasicString()
   ).toEqual('m·kg·s⁻¹');
-  expect(t.number(units(cm, cm, cm)).toString()).toEqual('cm³');
+  expect(t.number(units(cm, cm, cm)).toString()).toEqual('μm³');
 });
 
 it.todo('support yotta and zetta');

@@ -150,7 +150,9 @@ const simplifyUnitsArgs = (units: AST.Unit[]): AST.Unit[] => {
           //
           // match.multiplier *= unit.multiplier ** Number(unit.exp);
           //
-          match.multiplier.mul(unit.multiplier.pow(Number(unit.exp)));
+          match.multiplier = match.multiplier.mul(
+            unit.multiplier.pow(Number(unit.exp))
+          );
         });
         return units;
       } else {
