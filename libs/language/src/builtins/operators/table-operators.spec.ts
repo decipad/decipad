@@ -1,4 +1,4 @@
-import { Column, fromJS } from '../../interpreter/Value';
+import { Column, Date as DateValue, fromJS } from '../../interpreter/Value';
 import { build as t } from '../../type';
 import { tableOperators as operators } from './table-operators';
 import { F, U } from '../../utils';
@@ -50,7 +50,7 @@ describe('table operators', () => {
     });
   });
 
-  it('looks things up', () => {
+  it('looks things up with a string', () => {
     const tableType = t.table({
       length: 123,
       columnNames: ['Index', 'Value'],
@@ -69,6 +69,41 @@ describe('table operators', () => {
     expect(fnValues?.([tableValue, fromJS('The Thing')]).getData()).toEqual([
       'The Thing',
       F(12345),
+    ]);
+    expect(() =>
+      fnValues?.([tableValue, fromJS('Not found')])
+    ).toThrowErrorMatchingInlineSnapshot(
+      `"Could not find a row with the given condition"`
+    );
+  });
+
+  it('looks things up with a date', () => {
+    const tableType = t.table({
+      length: 123,
+      columnNames: ['Index', 'Value'],
+      columnTypes: [t.string(), t.date('day')],
+    });
+    const tableValue = Column.fromNamedValues(
+      [
+        fromJS(['The Thing']),
+        Column.fromValues([
+          DateValue.fromDateAndSpecificity(
+            BigInt(new Date('2022-03-01').getTime()),
+            'day'
+          ),
+        ]),
+      ],
+      ['Index', 'Value']
+    );
+    const { functorNoAutomap: functor, fnValuesNoAutomap: fnValues } =
+      operators.lookup;
+
+    expect(functor?.([tableType, t.string()]).toString()).toMatchInlineSnapshot(
+      `"row [ Index = <string>, Value = day ]"`
+    );
+    expect(fnValues?.([tableValue, fromJS('The Thing')]).getData()).toEqual([
+      'The Thing',
+      BigInt(new Date('2022-03-01').getTime()),
     ]);
     expect(() =>
       fnValues?.([tableValue, fromJS('Not found')])

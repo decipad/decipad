@@ -13,12 +13,10 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
     functorNoAutomap: ([table, cond]) =>
       Type.combine(
         table.isTable().withMinimumColumnCount(1),
-        cond.isScalar('string').errorCause
-          ? cond.isColumn().reduced().isScalar('boolean')
-          : cond.isScalar('string'),
-        cond.isScalar('string').errorCause
-          ? cond.isColumn()
-          : getDefined(table.columnTypes?.[0]?.isScalar('string')),
+        Type.either(
+          cond.isColumn().reduced().isScalar('boolean'),
+          getDefined(table.columnTypes?.[0]?.sameAs(cond))
+        ),
         () =>
           t.row(
             getDefined(table.columnTypes, `no column types in ${table}`),
