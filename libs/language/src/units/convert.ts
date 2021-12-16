@@ -9,7 +9,7 @@ function areQuantityUnitsCompatible(a: Unit, b: Unit): boolean {
   return (
     a.unit === b.unit &&
     a.exp === b.exp &&
-    a.multiplier.valueOf() === b.multiplier.valueOf()
+    a.multiplier.compare(b.multiplier) === 0
   );
 }
 
