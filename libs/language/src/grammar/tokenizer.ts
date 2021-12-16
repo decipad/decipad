@@ -1,4 +1,5 @@
 import moo, { error, Token } from 'moo';
+import { BracketCounter, doSeparateStatement } from './statementSeparation';
 
 const keywordStrings = [
   'if',
@@ -91,40 +92,6 @@ export const tokenRules = {
 
 export const tokenizer = moo.states(tokenRules);
 
-const parenTypes = ['Paren', 'SquareBracket', 'CurlyBracket'];
-const openers = parenTypes.map((type) => `left${type}`);
-const closers = parenTypes.map((type) => `right${type}`);
-
-/**
- * Keeps track of open ([{}])
- * Helps implement https://xkcd.com/859/
- */
-class BracketCounter {
-  counts: Record<string, number> = {
-    Paren: 0,
-    SquareBracket: 0,
-    CurlyBracket: 0,
-  };
-  feed(tok?: moo.Token) {
-    if (tok?.text.length !== 1) return;
-
-    const opener = openers.indexOf(tok.type ?? '');
-    const closer = closers.indexOf(tok.type ?? '');
-
-    const isOpen = opener >= 0;
-    const isClose = closer >= 0;
-
-    if (!isOpen && !isClose) return;
-
-    const parenType = parenTypes[isOpen ? opener : closer];
-
-    this.counts[parenType] += isOpen ? 1 : -1;
-  }
-  noBrackets() {
-    return Object.values(this.counts).every((count) => count <= 0);
-  }
-}
-
 export interface ParensCountingTokenizer extends moo.Lexer {
   peek: () => moo.Token | undefined;
   prev: () => moo.Token | undefined;
@@ -149,38 +116,28 @@ export const parensCountingTokenizer = (() => {
     return tokenizer.next();
   };
 
-  const doSeparateStatement = (
-    tok: moo.Token,
-    prevTok?: moo.Token,
-    nextTok?: moo.Token
-  ) => {
-    const { type, text } = tok;
-
-    if (type === 'ws' && text.includes('\n') && openCounter.noBrackets()) {
-      // allow "then" and "else" to head the line for breaking up if exprs
-      // And allow to break line after "=>" denoting function
-      if (['then keyword', 'else keyword'].includes(nextTok?.type ?? '')) {
-        return false;
-      }
-      return prevTok?.type !== 'arrow';
-    }
-
-    return false;
-  };
-
   const extendedTokenizer: ParensCountingTokenizer = Object.assign(
     Object.create(tokenizer),
     {
       next() {
         const tok = getNextToken();
-
         openCounter.feed(tok);
 
-        if (tok && doSeparateStatement(tok, this.prev(), this.peek())) {
+        if (
+          tok &&
+          doSeparateStatement({
+            tok,
+            prevTok: this.prev(),
+            nextTok: this.peek(),
+            openCounter,
+          })
+        ) {
           // Clear any negative parens
           openCounter = new BracketCounter();
 
-          prev = { ...tok, type: 'statementSep' };
+          prev = Object.assign(Object.create(tok), {
+            type: 'statementSep',
+          });
         } else {
           prev = tok;
         }
