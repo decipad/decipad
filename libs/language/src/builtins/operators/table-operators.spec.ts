@@ -60,20 +60,47 @@ describe('table operators', () => {
       [fromJS(['The Thing']), fromJS([12345])],
       ['Index', 'Value']
     );
-    const { functor, fnValues } = operators.lookup;
+    const { functorNoAutomap: functor, fnValuesNoAutomap: fnValues } =
+      operators.lookup;
 
     expect(functor?.([tableType, t.string()]).toString()).toMatchInlineSnapshot(
       `"row [ Index = <string>, Value = <number> ]"`
     );
-    expect(fnValues?.(tableValue, fromJS('The Thing')).getData()).toEqual([
+    expect(fnValues?.([tableValue, fromJS('The Thing')]).getData()).toEqual([
       'The Thing',
       F(12345),
     ]);
     expect(() =>
-      fnValues?.(tableValue, fromJS('Not found'))
+      fnValues?.([tableValue, fromJS('Not found')])
     ).toThrowErrorMatchingInlineSnapshot(
-      `"Could not find row by index \\"Not found\\""`
+      `"Could not find a row with the given condition"`
     );
+  });
+
+  it('looks things up with a condition', () => {
+    const tableType = t.table({
+      length: 3,
+      columnNames: ['col1', 'col2'],
+      columnTypes: [t.string(), t.number()],
+    });
+    const tableValue = Column.fromNamedValues(
+      [fromJS(['a', 'b', 'c']), fromJS([1, 2, 3])],
+      ['Index', 'Value']
+    );
+
+    const conditionColumnType = t.column(t.boolean(), 3);
+    const conditionColumnValue = fromJS([false, true, true]);
+
+    const { functorNoAutomap: functor, fnValuesNoAutomap: fnValues } =
+      operators.lookup;
+
+    expect(
+      functor?.([tableType, conditionColumnType]).toString()
+    ).toMatchInlineSnapshot(`"row [ col1 = <string>, col2 = <number> ]"`);
+    expect(fnValues?.([tableValue, conditionColumnValue]).getData()).toEqual([
+      'b',
+      F(2),
+    ]);
   });
 
   it('sorts a table by a column', () => {

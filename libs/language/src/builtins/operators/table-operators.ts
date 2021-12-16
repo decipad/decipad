@@ -10,28 +10,39 @@ import { Type, build as t } from '../../type';
 export const tableOperators: { [fname: string]: BuiltinSpec } = {
   lookup: {
     argCount: 2,
-    functor: ([table, index]) =>
+    functorNoAutomap: ([table, cond]) =>
       Type.combine(
-        table.isTable(),
-        (t) => getDefined(getDefined(t).columnTypes?.[0]?.isScalar('string')),
-        index.isScalar('string'),
+        table.isTable().withMinimumColumnCount(1),
+        cond.isScalar('string').errorCause
+          ? cond.isColumn().reduced().isScalar('boolean')
+          : cond.isScalar('string'),
+        cond.isScalar('string').errorCause
+          ? cond.isColumn()
+          : getDefined(table.columnTypes?.[0]?.isScalar('string')),
         () =>
           t.row(
             getDefined(table.columnTypes, `no column types in ${table}`),
             getDefined(table.columnNames, `no column names in ${table}`)
           )
       ),
-    fnValues: (_table, needle) => {
+    fnValuesNoAutomap: ([_table, needle]) => {
       const table = getInstanceof(_table, Column);
-      const needleString = getInstanceof(needle, StringValue).getData();
-      const firstColumn = getInstanceof(table.values[0], Column);
+      let rowIndex: number;
+      if (needle instanceof StringValue) {
+        const needleString = getInstanceof(needle, StringValue).getData();
+        const firstColumn = getInstanceof(table.values[0], Column);
 
-      const rowIndex = firstColumn.values.findIndex(
-        (value) => value.getData() === needleString
-      );
+        rowIndex = firstColumn.values.findIndex(
+          (value) => value.getData() === needleString
+        );
+      } else if (needle instanceof Column) {
+        rowIndex = needle.getData().findIndex(Boolean);
+      } else {
+        throw new RuntimeError("Don't know how to search using given value");
+      }
 
       if (rowIndex === -1) {
-        throw new RuntimeError(`Could not find row by index "${needleString}"`);
+        throw new RuntimeError(`Could not find a row with the given condition`);
       }
 
       return Column.fromNamedValues(
