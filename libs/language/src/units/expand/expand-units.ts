@@ -52,7 +52,10 @@ function expandUnitWith(
     const newUnit = {
       unit: targetUnitName,
       exp: BigInt(expandedUnit.exp) * unit.exp,
-      multiplier: first ? unit.multiplier ** expandedUnit.exp : 1,
+      // multiplier: first ? unit.multiplier ** expandedUnit.exp : 1,
+      multiplier: first
+        ? unit.multiplier.pow(Number(expandedUnit.exp))
+        : new Fraction(1),
       known: true,
     };
     first = false;

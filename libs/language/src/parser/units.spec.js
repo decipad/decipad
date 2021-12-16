@@ -1,3 +1,4 @@
+import Fraction from '@decipad/fraction';
 import { units, F } from '../utils';
 import { runTests } from './run-tests';
 
@@ -16,7 +17,7 @@ runTests({
               {
                 unit: 'apples',
                 exp: 1n,
-                multiplier: 1,
+                multiplier: new Fraction(1),
                 known: false,
                 start: 3,
                 end: 8,
@@ -54,7 +55,7 @@ runTests({
               {
                 unit: 'apples',
                 exp: 1n,
-                multiplier: 1,
+                multiplier: new Fraction(1),
                 known: false,
                 start: {
                   char: 3,
@@ -70,7 +71,7 @@ runTests({
               {
                 unit: 'oranges',
                 exp: 1n,
-                multiplier: 1,
+                multiplier: new Fraction(1),
                 known: false,
                 start: {
                   char: 10,
@@ -116,7 +117,7 @@ runTests({
               {
                 unit: 'apples',
                 exp: 1n,
-                multiplier: 1,
+                multiplier: new Fraction(1),
                 known: false,
                 start: {
                   char: 3,
@@ -132,7 +133,7 @@ runTests({
               {
                 unit: 'oranges',
                 exp: -1n,
-                multiplier: 1,
+                multiplier: new Fraction(1),
                 known: false,
                 start: {
                   char: 10,
@@ -204,7 +205,7 @@ runTests({
           units({
             unit: 'bytes',
             exp: 1n,
-            multiplier: 1e9,
+            multiplier: 1000000000,
             known: true,
           }),
         ],

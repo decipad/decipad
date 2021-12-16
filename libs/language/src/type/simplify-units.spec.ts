@@ -1,3 +1,4 @@
+import Fraction from '@decipad/fraction';
 import { U, u } from '../utils';
 import { simplifyUnits } from './units';
 
@@ -10,8 +11,12 @@ describe('simplify units', () => {
 
   it('simplifies exponentiated unknown unit', () => {
     expect(
-      simplifyUnits(U('bananas', { multiplier: 1000, exp: 2n, known: false }))
-    ).toMatchObject(U('bananas', { multiplier: 1000, exp: 2n, known: false }));
+      simplifyUnits(
+        U('bananas', { multiplier: new Fraction(1000), exp: 2n, known: false })
+      )
+    ).toMatchObject(
+      U('bananas', { multiplier: new Fraction(1000), exp: 2n, known: false })
+    );
   });
 
   it('simplifies exponentiated unknown unit (2)', () => {

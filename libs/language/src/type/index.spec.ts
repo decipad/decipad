@@ -1,3 +1,4 @@
+import Fraction from '@decipad/fraction';
 import produce from 'immer';
 
 import { AST } from '..';
@@ -8,7 +9,7 @@ import { Type, build as t } from './index';
 
 const meter = u('meters');
 const second = u('seconds');
-const cm = u('m', { multiplier: 1e-2 });
+const cm = u('m', { multiplier: new Fraction(1, 100) });
 
 const invMeter: AST.Unit = inverseExponent(meter);
 const invSecond: AST.Unit = inverseExponent(second);
@@ -22,9 +23,9 @@ it('can follow SI rules and style conventions', () => {
   expect(t.number([second]).toString()).toEqual('seconds');
   // cm = 0.01m
   expect(t.number([cm]).toString()).toEqual('cm');
-  expect(t.number([u('meter', { multiplier: 1e-2 })]).toString()).toEqual(
-    'centimeters'
-  );
+  expect(
+    t.number([u('meter', { multiplier: new Fraction(1, 100) })]).toString()
+  ).toEqual('centimeters');
   expect(t.number([meter, inverseExponent(second)]).toBasicString()).toEqual(
     'meters per second'
   );
@@ -35,9 +36,8 @@ it('can follow SI rules and style conventions', () => {
     'meters·banana'
   );
   // cm3 = 0.01m3
-  expect(t.number([u('m', { multiplier: 1e-2, exp: 3n })]).toString()).toEqual(
-    'cm³'
-  );
+  const cm3 = t.number([u('m', { multiplier: new Fraction(1, 100), exp: 3n })]);
+  expect(cm3.toString()).toEqual('cm³');
   expect(t.number([u('cubicmeter')]).toString()).toEqual('m³');
   expect(t.number([u('lightyear')]).toString()).toEqual('light year');
   expect(t.number([u('ly')]).toString()).toEqual('ly');

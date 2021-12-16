@@ -1,4 +1,5 @@
 import { produce } from 'immer';
+import Fraction from 'fraction.js/bigfraction';
 import pluralize, { singular } from '../pluralize';
 import { AST, Type } from '..';
 import { getDefined, units } from '../utils';
@@ -10,26 +11,47 @@ import {
   prettyForSymbol,
 } from '../units';
 
-const multipliersToPrefixes: Record<number, string[]> = {
+export type AvailablePrefixes =
+  | 1e24
+  | 1e21
+  | 1_000_000_000_000_000_000
+  | 1_000_000_000_000_000
+  | 1_000_000_000_000
+  | 1_000_000_000
+  | 1_000_000
+  | 1_000
+  | 100
+  | 10
+  | 1
+  | 0.1
+  | 0.01
+  | 0.001
+  | 0.000001
+  | 1e-9
+  | 1e-12
+  | 1e-15
+  | 1e-18;
+
+const multipliersToPrefixes: Record<AvailablePrefixes, string[]> = {
   1e-18: ['a', 'atto'],
   1e-15: ['f', 'femto'],
   1e-12: ['p', 'pico'],
   1e-9: ['n', 'nano'],
-  1e-6: ['μ', 'micro'],
-  1e-3: ['m', 'milli'],
-  1e-2: ['c', 'centi'],
-  1e-1: ['d', 'deci'],
+  0.000001: ['μ', 'micro'], // 1e-6
+  0.001: ['m', 'milli'], // 1e-3
+  0.01: ['c', 'centi'], // 1e-2
+  0.1: ['d', 'deci'], // 1e-1
   1: ['', ''],
-  1e1: ['da', 'deca'],
-  1e2: ['h', 'hecto'],
-  1e3: ['k', 'kilo'],
-  1e6: ['M', 'mega'],
-  1e9: ['g', 'giga'],
-  1e12: ['t', 'tera'],
-  1e15: ['p', 'peta'],
-  1e18: ['e', 'exa'],
-  1e21: ['z', 'zetta'],
-  1e24: ['y', 'yotta'],
+  10: ['da', 'deca'], // 1e1
+  100: ['h', 'hecto'], // 1e2
+  1000: ['k', 'kilo'], // 1e3
+  1000000: ['M', 'mega'], // 1e6
+  1000000000: ['G', 'giga'], // 1e9
+  1000000000000: ['T', 'tera'], // 1e12
+  1000000000000000: ['P', 'peta'], // 1e15
+  1000000000000000000: ['E', 'exa'], // 1e18
+  1e21: ['Z', 'zetta'],
+  1e24: ['Y', 'yotta'],
 };
 
 const numberToSubOrSuperscript: Record<string, string[]> = {
@@ -125,7 +147,10 @@ const simplifyUnitsArgs = (units: AST.Unit[]): AST.Unit[] => {
         const matchingUnit = units[matchingUnitIndex];
         units[matchingUnitIndex] = produce(matchingUnit, (match) => {
           match.exp += unit.exp;
-          match.multiplier *= unit.multiplier ** Number(unit.exp);
+          //
+          // match.multiplier *= unit.multiplier ** Number(unit.exp);
+          //
+          match.multiplier.mul(unit.multiplier.pow(Number(unit.exp)));
         });
         return units;
       } else {
@@ -189,7 +214,10 @@ const stringifyUnit = (unit: AST.Unit) => {
   if (!isSymbol && pretty) {
     return pretty;
   } else {
-    const multiplier = multipliersToPrefixes[unit.multiplier || 1];
+    const multiPrefix: AvailablePrefixes = (
+      unit.multiplier ? unit.multiplier.valueOf() : new Fraction(1)
+    ) as AvailablePrefixes;
+    const multiplier = multipliersToPrefixes[multiPrefix];
     const result = [
       unitIsSymbol(symbol) ? multiplier[0] : multiplier[1],
       unit.unit,

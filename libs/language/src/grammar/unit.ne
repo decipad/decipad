@@ -73,7 +73,7 @@ const parseUnit = unitString => {
     return {
       unit: unitString,
       exp: 1n,
-      multiplier: 1,
+      multiplier: new Fraction(1),
       known: true
     }
   } else {
@@ -82,7 +82,7 @@ const parseUnit = unitString => {
 
     if (!known) {
       name = unitString
-      multiplier = 1
+      multiplier = new Fraction(1)
     }
 
     return {

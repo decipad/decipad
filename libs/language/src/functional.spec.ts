@@ -248,7 +248,7 @@ describe('more models', () => {
                 // multiplier/exponent should reflect that
                 unit: 'usd',
                 exp: 1n,
-                multiplier: 0.001,
+                multiplier: 0.001, // doesn't need new Fraction
               },
             ],
           },

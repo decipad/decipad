@@ -6,7 +6,11 @@ import { expandUnits, contractUnits } from './expand';
 import { simplifyUnits, stringifyUnits } from '../type/units';
 
 function areQuantityUnitsCompatible(a: Unit, b: Unit): boolean {
-  return a.unit === b.unit && a.exp === b.exp && a.multiplier === b.multiplier;
+  return (
+    a.unit === b.unit &&
+    a.exp === b.exp &&
+    a.multiplier.valueOf() === b.multiplier.valueOf()
+  );
 }
 
 function baseQuantityUnits(units: Units | null): Units | null {
@@ -20,7 +24,7 @@ function baseQuantityUnits(units: Units | null): Units | null {
           const knownUnit = getUnitByName(unit.unit);
           return produce(unit, (unit) => {
             unit.unit = knownUnit ? knownUnit.baseQuantity : unit.unit;
-            unit.multiplier = 1;
+            unit.multiplier = new Fraction(1);
           });
         });
       });
@@ -68,16 +72,12 @@ function convertToOutputMultipliers(
   fromUnits: Units | null,
   toUnits: Units | null
 ): Fraction {
-  const from = (fromUnits?.args ?? []).reduce(
-    (n, { multiplier, exp }) =>
-      n.mul(new Fraction(multiplier).pow(new Fraction(exp))),
-    n
-  );
-  const to = (toUnits?.args ?? []).reduce(
-    (n, { multiplier, exp }) =>
-      n.div(new Fraction(multiplier).pow(new Fraction(exp))),
-    from
-  );
+  const from = (fromUnits?.args ?? []).reduce((n, { multiplier, exp }) => {
+    return n.mul(multiplier.pow(new Fraction(exp)));
+  }, n);
+  const to = (toUnits?.args ?? []).reduce((n, { multiplier, exp }) => {
+    return n.div(multiplier.pow(new Fraction(exp)));
+  }, from);
   return to;
 }
 

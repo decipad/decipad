@@ -1,3 +1,4 @@
+import Fraction from '@decipad/fraction';
 import { render } from 'test-utils';
 import { AST, buildType, Type } from '@decipad/language';
 import { ResultContent } from './Result.component';
@@ -8,7 +9,7 @@ const meters: AST.Unit[] = [
     unit: 'meter',
     exp: 1n,
     known: true,
-    multiplier: 1,
+    multiplier: new Fraction(1),
     // @ts-expect-error null hopefully ok for test
     start: null,
     // @ts-expect-error null hopefully ok for test
