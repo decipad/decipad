@@ -32,8 +32,8 @@ const getResultFor = async (
     [
       {
         displayInline: true,
-        startLine: stmt.start?.line,
-        endLine: stmt.end?.line,
+        startLine: stmt.start?.line ?? 0,
+        endLine: stmt.end?.line ?? 0,
         result,
       },
     ],

@@ -1,3 +1,4 @@
+import Fraction from '@decipad/fraction';
 import { DateResult, NumberResult, TimeUnitsResult } from '../atoms';
 import {
   ColumnResult,
@@ -19,7 +20,7 @@ it('matches number result type', () => {
   expect(
     getResultComponent({
       type: { kind: 'number', unit: null },
-      value: { d: 1, n: 1, s: 1 },
+      value: new Fraction(1),
     })
   ).toBe(NumberResult);
 });
@@ -27,7 +28,13 @@ it('matches number result type', () => {
 it('matces scalar result type', () => {
   expect(
     getResultComponent({
-      type: { kind: 'scalar', type: 'boolean' },
+      type: { kind: 'boolean' },
+      value: true,
+    })
+  ).toBe(DefaultResult);
+  expect(
+    getResultComponent({
+      type: { kind: 'string' },
       value: true,
     })
   ).toBe(DefaultResult);
@@ -35,15 +42,15 @@ it('matces scalar result type', () => {
 
 it('matches date result type', () => {
   expect(
-    getResultComponent({ type: { kind: 'date', date: 'day' }, value: 0 })
+    getResultComponent({ type: { kind: 'date', date: 'day' }, value: 0n })
   ).toBe(DateResult);
 });
 
 it('matches range result type', () => {
   expect(
     getResultComponent({
-      type: { kind: 'range', rangeOf: { kind: 'number', unit: null } },
-      value: [1, 2],
+      type: { kind: 'range', rangeOf: { kind: 'string' } },
+      value: ['a', 'b'],
     })
   ).toBe(RangeResult);
 });
@@ -52,11 +59,11 @@ describe('column result', () => {
   const result: ResultProps<'column'> = {
     type: {
       kind: 'column',
-      cellType: { kind: 'number', unit: null },
+      cellType: { kind: 'string' },
       columnSize: 1,
       indexedBy: 'foo',
     },
-    value: [1],
+    value: ['a'],
   };
 
   it.each<[Variant, ResultComponent<'column'>]>([
@@ -72,11 +79,11 @@ describe('table result', () => {
     type: {
       kind: 'table',
       columnNames: ['A'],
-      columnTypes: [{ kind: 'number', unit: null }],
+      columnTypes: [{ kind: 'string' }],
       indexName: 'foo',
       tableLength: 1,
     },
-    value: [[1]],
+    value: [['a']],
   };
 
   it.each<[Variant, ResultComponent<'table'>]>([
@@ -91,7 +98,7 @@ it('matches time units result type', () => {
   expect(
     getResultComponent({
       type: { kind: 'time-quantity', timeUnits: ['day'] },
-      value: [['year', 0]],
+      value: [['year', 0n]],
     })
   ).toBe(TimeUnitsResult);
 });

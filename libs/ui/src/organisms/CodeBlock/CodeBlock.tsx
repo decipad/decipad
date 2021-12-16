@@ -5,7 +5,7 @@ import { Result as BlockCodeResult } from '../../lib/Editor/Blocks/Result/Result
 import { code, cssVar, grey200, transparency } from '../../primitives';
 import { Statement } from '../../lib/results';
 import { SlateElementProps } from '../../utils';
-import { InlineCodeError } from '../../atoms';
+import { CodeError } from '../../atoms';
 
 const codeBlockStyles = css(code, {
   backgroundColor: transparency(grey200, 0.08).rgba,
@@ -55,7 +55,7 @@ export const CodeBlock = ({
           {children}
           {error != null && (
             <Result align="end" startLine={1} endLine={error.line}>
-              <InlineCodeError {...error} />
+              <CodeError {...error} />
             </Result>
           )}
           {statements.map(

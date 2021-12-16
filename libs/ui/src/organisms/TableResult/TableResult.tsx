@@ -17,7 +17,7 @@ export function toTableHeaderType(type: SerializedType): TableCellType {
   switch (true) {
     case type.kind === 'number':
       return 'number';
-    case type.kind === 'scalar':
+    case type.kind === 'string':
       return 'string';
     case type.kind === 'date' && type.date === 'time':
       return 'date/time';

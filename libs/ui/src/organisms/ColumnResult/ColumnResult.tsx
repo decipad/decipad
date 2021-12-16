@@ -31,13 +31,8 @@ export const ColumnResult = ({
   type,
   value,
 }: ResultProps<'column'>): ReturnType<FC> => {
-  const { indexLabels } = useResults();
-
   const { indexedBy, cellType } = type;
-
-  if (!cellType) {
-    return null;
-  }
+  const { indexLabels } = useResults();
 
   return (
     <Table border={isNestedColumnOrTable(parentType) ? 'inner' : 'all'}>

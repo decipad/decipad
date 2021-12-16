@@ -1,5 +1,6 @@
 import { Result, SerializedType, SerializedTypeKind } from '@decipad/language';
 import { DateResult, NumberResult, TimeUnitsResult } from '../atoms';
+import { InlineCodeError } from '../molecules';
 import {
   ColumnResult,
   InlineColumnResult,
@@ -24,8 +25,8 @@ interface ResultMatcher {
 
 export interface Statement {
   displayInline: boolean;
-  endLine: number | undefined;
-  startLine: number | undefined;
+  endLine: number;
+  startLine: number;
   result: Result;
 }
 
@@ -82,6 +83,11 @@ export function getResultComponent<T extends SerializedTypeKind>(
     {
       component: RangeResult,
       match: ({ type }) => type.kind === 'range',
+    },
+    {
+      component: InlineCodeError,
+      match: ({ type, variant }) =>
+        type.kind === 'type-error' && variant === 'inline',
     },
     {
       component: DefaultResult,

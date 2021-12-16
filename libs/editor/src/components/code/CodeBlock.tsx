@@ -59,13 +59,18 @@ function blockToProps(
     return [];
   }
 
-  return block.results.map(({ statementIndex, value, valueType }) => {
-    const statement = computer.getStatement(block.blockId, statementIndex);
-    return {
-      displayInline: !computer.isLiteralValueOrAssignment(statement),
-      endLine: statement?.end?.line,
-      startLine: statement?.start?.line,
-      result: serializeResult(valueType, value),
-    };
-  });
+  return block.results
+    .filter(({ statementIndex }) => {
+      const statement = computer.getStatement(block.blockId, statementIndex);
+      return statement?.start?.line != null && statement?.end?.line != null;
+    })
+    .map(({ statementIndex, value, valueType }) => {
+      const statement = computer.getStatement(block.blockId, statementIndex);
+      return {
+        displayInline: !computer.isLiteralValueOrAssignment(statement),
+        endLine: statement?.end?.line ?? 0,
+        startLine: statement?.start?.line ?? 0,
+        result: serializeResult(valueType, value),
+      };
+    });
 }

@@ -17,6 +17,7 @@ export {
   Type,
   build as buildType,
   deserializeType,
+  InferError,
   serializeType,
   stringifyUnits,
 } from './type';

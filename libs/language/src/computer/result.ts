@@ -24,13 +24,15 @@ export interface Result<T extends SerializedTypeKind = SerializedTypeKind> {
     ? Interpreter.ResultTable
     : T extends 'time-quantity'
     ? Interpreter.ResultTimeQuantity
+    : T extends 'type-error'
+    ? null
     : Interpreter.OneResult;
   type: T extends SerializedTypeKind ? Extract<SerializedType, { kind: T }> : T;
 }
 
 export function serializeResult<T extends SerializedTypeKind>(
   type: Type,
-  value: OneResult
+  value: OneResult | null
 ): Result<T> {
   const serializedType = serializeType(type);
   return {
