@@ -105,8 +105,8 @@ class BracketCounter {
     SquareBracket: 0,
     CurlyBracket: 0,
   };
-  feed(tok: moo.Token) {
-    if (tok.text.length !== 1) return;
+  feed(tok?: moo.Token) {
+    if (tok?.text.length !== 1) return;
 
     const opener = openers.indexOf(tok.type ?? '');
     const closer = closers.indexOf(tok.type ?? '');
@@ -125,6 +125,10 @@ class BracketCounter {
   }
 }
 
+export interface ParensCountingTokenizer extends moo.Lexer {
+  peek: () => moo.Token | undefined;
+  prev: () => moo.Token | undefined;
+}
 /**
  * A tokenizer that keeps track of how many parens are open,
  * so that it knows when there's a new statement.
@@ -133,51 +137,74 @@ class BracketCounter {
  */
 export const parensCountingTokenizer = (() => {
   let openCounter = new BracketCounter();
+  let peeked: moo.Token | undefined;
+  let prev: moo.Token | undefined;
 
-  const extendedTokenizer: moo.Lexer = {
-    next() {
-      const tok = tokenizer.next();
+  const getNextToken = () => {
+    if (peeked) {
+      const tok = peeked;
+      peeked = undefined;
+      return tok;
+    }
+    return tokenizer.next();
+  };
 
-      if (tok != null) {
-        const { type, text } = tok;
-        if (type === 'ws' && text.includes('\n') && openCounter.noBrackets()) {
+  const doSeparateStatement = (
+    tok: moo.Token,
+    prevTok?: moo.Token,
+    nextTok?: moo.Token
+  ) => {
+    const { type, text } = tok;
+
+    if (type === 'ws' && text.includes('\n') && openCounter.noBrackets()) {
+      // allow "then" and "else" to head the line for breaking up if exprs
+      // And allow to break line after "=>" denoting function
+      return (
+        ['then keyword', 'else keyword'].includes(nextTok?.type ?? '') ||
+        prevTok?.type === 'arrow'
+      );
+    }
+
+    return false;
+  };
+
+  const extendedTokenizer: ParensCountingTokenizer = Object.assign(
+    Object.create(tokenizer),
+    {
+      next() {
+        const tok = getNextToken();
+
+        openCounter.feed(tok);
+
+        if (tok && doSeparateStatement(tok, this.prev(), this.peek())) {
           // Clear any negative parens
           openCounter = new BracketCounter();
-          return { ...tok, type: 'statementSep' };
+
+          prev = { ...tok, type: 'statementSep' };
         } else {
-          openCounter.feed(tok);
+          prev = tok;
         }
-      }
 
-      return tok;
-    },
-    save() {
-      return tokenizer.save();
-    },
-    reset(code, info) {
-      openCounter = new BracketCounter();
-      tokenizer.reset(code, info);
-      return extendedTokenizer;
-    },
-    formatError(token, message) {
-      return tokenizer.formatError(token, message);
-    },
-    has: () => true,
-    pushState(state) {
-      tokenizer.pushState(state);
-    },
-    popState() {
-      return tokenizer.popState();
-    },
-    setState(state) {
-      tokenizer.setState(state);
-    },
-    *[Symbol.iterator]() {
-      let tok;
+        return prev;
+      },
+      peek() {
+        // if peek() has been called already, don't call next() again
+        if (peeked) return peeked;
 
-      while ((tok = extendedTokenizer.next()) != null) yield tok;
-    },
-  };
+        peeked = tokenizer.next();
+        return peeked;
+      },
+      prev() {
+        return prev;
+      },
+      reset(code: string, info?: moo.LexerState) {
+        openCounter = new BracketCounter();
+        tokenizer.reset(code, info);
+        peeked = undefined;
+        return this;
+      },
+    }
+  );
 
   return extendedTokenizer;
 })();
