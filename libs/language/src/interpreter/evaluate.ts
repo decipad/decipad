@@ -19,6 +19,7 @@ import {
 } from './Value';
 import { evaluateTable } from './table';
 import { evaluateData } from './data';
+import { RuntimeError } from '.';
 
 // Gets a single value from an expanded AST.
 
@@ -70,6 +71,7 @@ export async function evaluate(
         return realm.previousValue ?? args[0];
       } else if (realm.functions.has(funcName)) {
         const customFunc = getDefined(realm.functions.get(funcName));
+        console.log('customFunc:', customFunc, args);
 
         return realm.stack.withPush(async () => {
           for (let i = 0; i < args.length; i++) {
@@ -80,22 +82,34 @@ export async function evaluate(
 
           const funcBody: AST.Block = customFunc.args[2];
 
+          console.log('funcBody:', funcBody);
+
           for (let i = 0; i < funcBody.args.length; i++) {
             // TODO should this be parallel?
             // eslint-disable-next-line no-await-in-loop
             const value = await evaluate(realm, funcBody.args[i]);
+
+            console.log('value:', value);
 
             if (i === funcBody.args.length - 1) {
               return value;
             }
           }
 
-          throw new Error('function is empty');
+          throw new RuntimeError('function is empty');
         });
       } else {
-        const argTypes = funcArgs.map((arg) =>
-          getDefined(realm.inferContext.nodeTypes.get(arg))
-        );
+        const argTypes = funcArgs.map((arg) => {
+          console.log('getting node type for', arg);
+          try {
+            const type = getDefined(realm.inferContext.nodeTypes.get(arg));
+            console.log('got');
+            return type;
+          } catch (err) {
+            console.log('not got', realm.inferContext.nodeTypes);
+            throw err;
+          }
+        });
         const returnType = getDefined(realm.inferContext.nodeTypes.get(node));
         return callBuiltin(funcName, args, argTypes, returnType);
       }

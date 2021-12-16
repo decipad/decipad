@@ -243,7 +243,7 @@ export const inferFunctionCall = async (
       returned = await inferStatement(ctx, statement);
     }
 
-    console.log('inferFunction', returned);
+    console.log('inferFunctionCall', returned);
 
     return getDefined(returned, 'panic: function did not return');
   } finally {
@@ -252,8 +252,10 @@ export const inferFunctionCall = async (
 };
 
 const functor = (ctx: Context, def: AST.FunctionDefinition) => {
+  console.log('functor 1');
   const context = produce(ctx, noop); // deep clone
-  return (...args: Type[]): Promise<Type> => {
+  return (...args: Type[]) => {
+    console.log('functor 2');
     return inferFunctionCall(context, def, args);
   };
 };

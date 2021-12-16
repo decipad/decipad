@@ -4,6 +4,7 @@ import { BuiltinSpec } from '../interfaces';
 import { Type, build as t } from '../../type';
 import { Column, fromJS, FunctionValue } from '../../interpreter/Value';
 import { getInstanceof } from '../../utils';
+import { OneResult } from '../../interpreter/interpreter-types';
 
 export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
   splitby: {
@@ -70,8 +71,11 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
           .isColumn()
           .withColumnSize(outputColumn.columnSize)
           .withAtParentIndex(),
-        await aggregationFn.isFunction(),
-        (func) => getDefined(func.functor)(reducerArgType, reducerArgType),
+        aggregationFn.isFunction(),
+        (func) => {
+          const functor = getDefined(func.functor);
+          return functor(reducerArgType, reducerArgType);
+        },
         (outputColumnType) => {
           const indexName =
             table.columnNames?.find(
@@ -81,19 +85,21 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
             table.columnNames?.find(
               (_name, index) => index === outputColumn.atParentIndex
             ) ?? 'output';
-          const restTableType = produce(table, (rest) => {
-            rest.columnNames = getDefined(rest.columnNames).filter(
-              (_name, index) =>
-                index !== column.atParentIndex &&
-                index !== outputColumn.atParentIndex
-            );
-            rest.columnTypes = getDefined(rest.columnTypes).filter(
-              (_name, index) =>
-                index !== column.atParentIndex &&
-                index !== outputColumn.atParentIndex
-            );
+          const restColumnNames = getDefined(table.columnNames).filter(
+            (_name, index) =>
+              index !== column.atParentIndex &&
+              index !== outputColumn.atParentIndex
+          );
+          const restColumnTypes = getDefined(table.columnTypes).filter(
+            (_name, index) =>
+              index !== column.atParentIndex &&
+              index !== outputColumn.atParentIndex
+          );
+          const restTableType = t.table({
+            length: 'unknown',
+            columnNames: restColumnNames,
+            columnTypes: restColumnTypes,
           });
-
           return t.table({
             length: 'unknown',
             indexName,
@@ -103,7 +109,12 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
         }
       );
     },
-    fnValuesNoAutomap: async ([_byColumn, _outputColumn, _aggregationFn]) => {
+    fnValuesNoAutomap: async (
+      [_table, _byColumn, _outputColumn, _aggregationFn],
+      argTypes,
+      returnType
+    ) => {
+      const table = getInstanceof(_table, Column);
       const byColumn = getInstanceof(_byColumn, Column);
       const outputColumn = getInstanceof(_outputColumn, Column);
       const aggregationFn = getInstanceof(_aggregationFn, FunctionValue);
@@ -112,24 +123,46 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
       const sortedColumn = byColumn.applyMap(sortMap);
       const sliceMaps = sortedColumn.contiguousSlices();
       const uniqueIndexes = sliceMaps.map(([uniqueIndex]) => uniqueIndex);
-      const slices = sliceMaps.map(([start, end]) =>
+      const outputSlices = sliceMaps.map(([start, end]) =>
         outputColumn.slice(start, end)
       );
       const uniqueSortedColumn = sortedColumn.applyMap(uniqueIndexes);
       const aggFn = aggregationFn.fn;
+      console.log(aggFn.toString());
+
       const aggregated = await Promise.all(
-        slices.map((slice) => {
+        outputSlices.map((slice) => {
           const data = slice.getData();
           if (data.length === 0) {
             return [];
           }
           const firstElement = Promise.resolve(data[0]);
-          return data.slice(1).reduce(async (acc, elem) => {
-            return (await aggFn(await acc, elem)).getData();
+          return data.slice(1).reduce<Promise<OneResult>>(async (acc, elem) => {
+            console.log('acc', await acc);
+            const result = await aggFn(
+              getDefined(argTypes),
+              getDefined(returnType),
+              await acc,
+              elem
+            );
+            console.log('result:', result);
+            return result.getData();
           }, firstElement);
         })
       );
-      return Column.fromValues([uniqueSortedColumn, fromJS(aggregated)]);
+      console.log('aggregated:', aggregated);
+      const restTable = table.filter(
+        (column) => column !== byColumn && column !== outputColumn
+      );
+      const sortedRest = restTable.applyMapToEach(sortMap);
+      const restSlices = sliceMaps.map(([start, end]) =>
+        sortedRest.sliceEach(start, end)
+      );
+      return Column.fromValues([
+        uniqueSortedColumn,
+        fromJS(aggregated),
+        Column.fromValues(restSlices),
+      ]);
     },
   },
 };

@@ -18,10 +18,12 @@ function callBuiltinAfterAutoconvert(
   funcName: string,
   builtin: BuiltinSpec,
   args: Value[],
-  argTypes: Type[]
+  argTypes: Type[],
+  returnType: Type
 ): Value | Promise<Value> {
   if (builtin.fnValuesNoAutomap) {
-    return builtin.fnValuesNoAutomap(args);
+    console.log('calling builtin.fnValuesNoAutomap', returnType);
+    return builtin.fnValuesNoAutomap(args, argTypes, returnType);
   }
 
   const lowerDimFn = (argsLowerDims: Value[]): Value | Promise<Value> => {
@@ -77,7 +79,8 @@ export async function callBuiltin(
     funcName,
     op,
     args,
-    argTypes
+    argTypes,
+    returnType
   );
 
   const result = op.noAutoconvert

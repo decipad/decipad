@@ -1,6 +1,6 @@
 /* eslint-disable no-underscore-dangle */
 import Fraction from '@decipad/fraction';
-import { AST, Time, Interpreter } from '..';
+import { AST, Time, Interpreter, Type } from '..';
 import { pairwise, getDefined } from '../utils';
 import {
   addTimeQuantity,
@@ -439,6 +439,25 @@ const getFunctionCallArgumentFromResult = (
   };
 };
 
+const syntheticASTCall = (
+  funcName: string,
+  callArguments: (AST.Literal | AST.Column)[]
+): AST.FunctionCall => {
+  return {
+    type: 'function-call',
+    args: [
+      {
+        type: 'funcref',
+        args: [funcName],
+      },
+      {
+        type: 'argument-list',
+        args: callArguments,
+      },
+    ],
+  };
+};
+
 export class FunctionValue implements Value {
   private readonly def: AST.FunctionDefinition;
   private readonly realm: Realm;
@@ -459,27 +478,33 @@ export class FunctionValue implements Value {
   }
 
   get fn() {
-    return (...args: OneResult[]): Promise<Value> => {
-      return this.realm.stack.withPush(() => {
-        const funcName = this.def.args[0].args[0];
-        const callArguments = args.map((value) =>
-          getFunctionCallArgumentFromResult(value)
+    return (
+      argTypes: Type[],
+      returnType: Type,
+      ...args: OneResult[]
+    ): Promise<Value> => {
+      const funcName = this.def.args[0].args[0];
+      const callArguments = args.map(getFunctionCallArgumentFromResult);
+      const node = syntheticASTCall(funcName, callArguments);
+      // register synthetic AST node on *copy* of realm
+      const { realm } = this; // TODO: copy the realm? This is a synthetic call...
+      realm.inferContext.nodeTypes.set(node, returnType);
+      callArguments.forEach((callArgument, index) => {
+        console.log(
+          'realm.inferContext.nodeTypes seting',
+          callArgument,
+          argTypes[index]
         );
-
-        return evaluate(this.realm, {
-          type: 'function-call',
-          args: [
-            {
-              type: 'funcref',
-              args: [funcName],
-            },
-            {
-              type: 'argument-list',
-              args: callArguments,
-            },
-          ],
-        });
+        realm.inferContext.nodeTypes.set(callArgument, argTypes[index]);
       });
+
+      // produce(this.realm, (realm) => {
+      //   realm.inferContext.nodeTypes.set(node, returnType);
+      // });
+      console.log('funcname:', funcName);
+      console.log('callArguments:', callArguments);
+
+      return evaluate(realm, node);
     };
   }
 }
