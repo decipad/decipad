@@ -258,7 +258,7 @@ export class Type {
     return withMinimumColumnCount(this, columnSize);
   }
 
-  isRange(): Type | Promise<Type> {
+  isRange(): Type {
     return isRange(this);
   }
 

@@ -9,7 +9,7 @@ import { OneResult } from '../../interpreter/interpreter-types';
 export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
   splitby: {
     argCount: 2,
-    functorNoAutomap: async ([table, column]) =>
+    functorNoAutomap: ([table, column]) =>
       Type.combine(
         table.isTableOrRow(),
         column.isColumn().withColumnSize(table.tableLength).withAtParentIndex(),

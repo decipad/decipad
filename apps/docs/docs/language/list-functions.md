@@ -80,7 +80,7 @@ sort([date(2021-03), date(2020-12), date(2023-01)])
 
 ## Retrieve the unique elements in a list
 
-You can generate a new list that contains all the elements in the source list sorted:
+You can generate a new list that contains all the unique elements in the source list sorted:
 
 ```deci live
 unique([4 USD, 3 USD, 1 USD, 1 USD, 4 USD, 3 USD, 3 USD])

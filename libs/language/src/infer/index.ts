@@ -127,14 +127,14 @@ export const inferExpression = wrap(
         const tableName =
           thing.type === 'ref' ? thing.args[0] : table.indexName;
 
-        const getFromTableOrRow = async (
+        const getFromTableOrRow = (
           names: string[],
           types: Type[]
-        ): Promise<[Type, number]> => {
+        ): [Type, number] => {
           const index = names.indexOf(propName);
           if (index < 0) {
             return [
-              await t.impossible(
+              t.impossible(
                 `The property ${propName} does not exist in ${tableName}`
               ),
               index,
@@ -150,7 +150,7 @@ export const inferExpression = wrap(
           table?.columnTypes != null &&
           table?.tableLength != null
         ) {
-          const [column, columnIndex] = await getFromTableOrRow(
+          const [column, columnIndex] = getFromTableOrRow(
             table.columnNames,
             table.columnTypes
           );
@@ -162,7 +162,7 @@ export const inferExpression = wrap(
           );
         } else {
           const { rowCellNames, rowCellTypes } = table;
-          const [type] = await getFromTableOrRow(
+          const [type] = getFromTableOrRow(
             getDefined(rowCellNames),
             getDefined(rowCellTypes)
           );
