@@ -26,17 +26,15 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
     fnValuesNoAutomap: ([_table, needle]) => {
       const table = getInstanceof(_table, Column);
       let rowIndex: number;
-      if (needle instanceof StringValue) {
+      if (needle instanceof Column) {
+        rowIndex = needle.getData().findIndex(Boolean);
+      } else {
         const needleString = getInstanceof(needle, StringValue).getData();
         const firstColumn = getInstanceof(table.values[0], Column);
 
         rowIndex = firstColumn.values.findIndex(
           (value) => value.getData() === needleString
         );
-      } else if (needle instanceof Column) {
-        rowIndex = needle.getData().findIndex(Boolean);
-      } else {
-        throw new RuntimeError("Don't know how to search using given value");
       }
 
       if (rowIndex === -1) {
