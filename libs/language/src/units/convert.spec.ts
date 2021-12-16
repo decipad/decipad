@@ -155,8 +155,6 @@ describe('convert', () => {
     ).toMatchObject(F(1, 1e2));
   });
 
-  it.todo('nanometers');
-
   //
   // A sample test case that also doesn't work
   //   1 Å in nmeter ==> 0.1 nmeter
@@ -246,8 +244,6 @@ describe('convert', () => {
       F(8, 160)
     );
   });
-
-  it.todo('need to test for ounce. floz works, but ounce throws!');
 
   it('converts areas', () => {
     expect(convertBetweenUnits(F(1), U('hectare'), U('m2'))).toEqual(F(10_000));
