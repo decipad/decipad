@@ -297,10 +297,7 @@ export class Column implements Value {
   }
 
   sortMap(): number[] {
-    const unsortedIndexes = Array.from(
-      { length: this.values.length },
-      (_, i) => i
-    );
+    const unsortedIndexes = Array.from({ length: this.rowCount }, (_, i) => i);
     return unsortedIndexes.sort((aIndex, bIndex) => {
       return compare(this.values[aIndex], this.values[bIndex]);
     });
@@ -314,6 +311,24 @@ export class Column implements Value {
     const sorted = this.sort();
     const slices = sorted.contiguousSlices().map(([index]) => index);
     return sorted.applyMap(slices);
+  }
+
+  reverseMap() {
+    const length = this.rowCount;
+    return Array.from({ length: this.values.length }, (_, i) => length - i - 1);
+  }
+
+  reverse(): Column {
+    return MappedColumn.fromColumnAndMap(this, this.reverseMap());
+  }
+
+  reverseEach(): Column {
+    return Column.fromNamedValues(
+      this.values.map((value) =>
+        value instanceof Column ? value.reverse() : value
+      ),
+      this.valueNames
+    );
   }
 
   slice(begin: number, end: number): ColumnSlice {
