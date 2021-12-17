@@ -1,7 +1,7 @@
-import { parensCountingTokenizer, tokenize } from './tokenizer';
+import { tokenizer, tokenize } from './tokenizer';
 
 const testTokenizer = (input: string) =>
-  Array.from(parensCountingTokenizer.reset(input))
+  Array.from(tokenizer.reset(input))
     .map((t) => {
       if (t.type === 'statementSep') return '/stmt/';
       if (t.type?.includes('keyword')) return `<${t.text}>`;
@@ -74,7 +74,7 @@ describe('extended tokenizer', () => {
   });
 
   it('can peek', () => {
-    const tokens = parensCountingTokenizer.reset('.,!');
+    const tokens = tokenizer.reset('.,!');
     expect(tokens.peek()).toMatchObject({ text: '.' });
     expect(tokens.peek()).toMatchObject({ text: '.' });
 
@@ -87,7 +87,7 @@ describe('extended tokenizer', () => {
   });
 
   it('can get the previous tok', () => {
-    const tokens = parensCountingTokenizer.reset('.,!');
+    const tokens = tokenizer.reset('.,!');
     expect(tokens.prev()).toEqual(undefined);
     tokens.next();
     expect(tokens.prev()).toMatchObject({ text: '.' });
