@@ -56,7 +56,7 @@ A string is a data type used to represent text.
 A text block is a paragraph of text with different text styling options.
 
 ### [Unit](docs/docs/language/composing-units)
-A unit is any type of measurement. The Deci language understands units and knows how to convert between units of that same quantity. Units can be simple and composed.
+A unit is any type of measurement. The Deci language understands some units and knows how to convert between units of that same quantity. Units can be simple and composed.
 
 ### [Variable](docs/docs/language/name-assignment.md#declaring-variables)
 A variable is a way to store a value in a name, which can then be used in further calculations. Declaring a variable is assigning it a value using the ` = ` operator.
