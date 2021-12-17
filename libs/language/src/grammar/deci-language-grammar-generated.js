@@ -4,7 +4,7 @@ function id(x) {
   return x[0];
 }
 
-import { tokenizer } from './tokenizer';
+import { parensCountingTokenizer as tokenizer } from './tokenizer';
 
 import Fraction from '@decipad/fraction';
 
@@ -45,26 +45,26 @@ const abbreviatedPrefixes = {
 };
 
 const multiplierPrefixes = {
-  yocto: 1e-24,
-  zepto: 1e-21,
-  atto: 1e-18,
-  femto: 1e-15,
-  pico: 1e-12,
-  nano: 1e-9,
-  micro: 1e-6,
-  milli: 1e-3,
-  centi: 1e-2,
-  deci: 1e-1,
-  deca: 1e1,
-  hecto: 1e2,
-  kilo: 1e3,
-  mega: 1e6,
-  giga: 1e9,
-  tera: 1e12,
-  peta: 1e15,
-  exa: 1e18,
-  zetta: 1e21,
-  yotta: 1e24,
+  yocto: new Fraction(1, 1_000_000_000_000_000_000_000_000), // 1e-24,
+  zepto: new Fraction(1, 1_000_000_000_000_000_000_000), // 1e-21,
+  atto: new Fraction(1, 1_000_000_000_000_000_000), // 1e-18,
+  femto: new Fraction(1, 1_000_000_000_000_000), // 1e-15,
+  pico: new Fraction(1, 1_000_000_000_000), // 1e-12,
+  nano: new Fraction(1, 1_000_000_000), // 1e-9,
+  micro: new Fraction(1, 1_000_000), // 1e-6,
+  milli: new Fraction(1, 1_000), // 1e-3,
+  centi: new Fraction(1, 100), // 1e-2,
+  deci: new Fraction(1, 10), // 1e-1,
+  deca: new Fraction(10), // 1e1,
+  hecto: new Fraction(100), // 1e2,
+  kilo: new Fraction(1_000), // 1e3,
+  mega: new Fraction(1_000_000), // 1e6,
+  giga: new Fraction(1_000_000_000), // 1e9,
+  tera: new Fraction(1_000_000_000_000), // 1e12,
+  peta: new Fraction(1_000_000_000_000_000), // 1e15,
+  exa: new Fraction(1_000_000_000_000_000_000), // 1e18,
+  zetta: new Fraction(1_000_000_000_000_000_000_000), // 1e21,
+  yotta: new Fraction(1_000_000_000_000_000_000_000_000), // 1e24,
 };
 
 const trimPrefix = (unitName) => {
@@ -87,7 +87,7 @@ const trimPrefix = (unitName) => {
         return [multiplier, unitName.slice(prefix.length)];
       }
     }
-    return [1, unitName];
+    return [new Fraction(1), unitName];
   }
 };
 
@@ -96,7 +96,7 @@ const parseUnit = (unitString) => {
     return {
       unit: unitString,
       exp: 1n,
-      multiplier: 1,
+      multiplier: new Fraction(1),
       known: true,
     };
   } else {
@@ -105,7 +105,7 @@ const parseUnit = (unitString) => {
 
     if (!known) {
       name = unitString;
-      multiplier = 1;
+      multiplier = new Fraction(1);
     }
 
     return {
@@ -329,17 +329,6 @@ let ParserRules = [
     postprocess: id,
   },
   {
-    name: '___',
-    symbols: [tokenizer.has('ws') ? { type: 'ws' } : ws],
-    postprocess: (d, _l, reject) => {
-      if (d[0].value.includes('\n') || d[0].length === 0) {
-        return reject;
-      } else {
-        return d[0];
-      }
-    },
-  },
-  {
     name: '__n',
     symbols: [tokenizer.has('ws') ? { type: 'ws' } : ws],
     postprocess: (d, _l, reject) => {
@@ -390,7 +379,7 @@ let ParserRules = [
       return numberLiteralFromUnits(n, n.n);
     },
   },
-  { name: 'number$ebnf$1', symbols: ['___'], postprocess: id },
+  { name: 'number$ebnf$1', symbols: ['__'], postprocess: id },
   {
     name: 'number$ebnf$1',
     symbols: [],
@@ -1634,7 +1623,7 @@ let ParserRules = [
     name: 'functionDef',
     symbols: [
       { literal: 'function' },
-      '___',
+      '__',
       'functionDefName',
       '_',
       'functionDefArgs',
@@ -1825,18 +1814,68 @@ let ParserRules = [
         d
       ),
   },
-  { name: 'block$ebnf$1', symbols: [] },
-  { name: 'block$ebnf$1$subexpression$1', symbols: ['__n', 'statement'] },
+  {
+    name: 'block$ebnf$1$subexpression$1',
+    symbols: [
+      tokenizer.has('statementSep') ? { type: 'statementSep' } : statementSep,
+    ],
+  },
+  {
+    name: 'block$ebnf$1$subexpression$1',
+    symbols: [tokenizer.has('ws') ? { type: 'ws' } : ws],
+  },
   {
     name: 'block$ebnf$1',
-    symbols: ['block$ebnf$1', 'block$ebnf$1$subexpression$1'],
+    symbols: ['block$ebnf$1$subexpression$1'],
+    postprocess: id,
+  },
+  {
+    name: 'block$ebnf$1',
+    symbols: [],
+    postprocess: function (d) {
+      return null;
+    },
+  },
+  { name: 'block$ebnf$2', symbols: [] },
+  {
+    name: 'block$ebnf$2$subexpression$1',
+    symbols: [
+      tokenizer.has('statementSep') ? { type: 'statementSep' } : statementSep,
+      'statement',
+    ],
+  },
+  {
+    name: 'block$ebnf$2',
+    symbols: ['block$ebnf$2', 'block$ebnf$2$subexpression$1'],
     postprocess: function arrpush(d) {
       return d[0].concat([d[1]]);
     },
   },
   {
+    name: 'block$ebnf$3$subexpression$1',
+    symbols: [
+      tokenizer.has('statementSep') ? { type: 'statementSep' } : statementSep,
+    ],
+  },
+  {
+    name: 'block$ebnf$3$subexpression$1',
+    symbols: [tokenizer.has('ws') ? { type: 'ws' } : ws],
+  },
+  {
+    name: 'block$ebnf$3',
+    symbols: ['block$ebnf$3$subexpression$1'],
+    postprocess: id,
+  },
+  {
+    name: 'block$ebnf$3',
+    symbols: [],
+    postprocess: function (d) {
+      return null;
+    },
+  },
+  {
     name: 'block',
-    symbols: ['_', 'statement', 'block$ebnf$1', '_'],
+    symbols: ['block$ebnf$1', 'statement', 'block$ebnf$2', 'block$ebnf$3'],
     postprocess: (d) => {
       const stmt = d[1];
       const repetitions = d[2].map(([__n, stmt]) => stmt);

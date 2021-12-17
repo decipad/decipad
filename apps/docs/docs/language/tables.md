@@ -95,7 +95,7 @@ my_table = {
 }
 
 my_table.column_A / my_table.column_B
-==> [ 0.25 bananas/orange, 0.4 bananas/orange, 0.5 bananas/orange ]
+==> [ 0.25 bananas per orange, 0.4 bananas per orange, 0.5 bananas per orange ]
 ```
 
 ## Index column
@@ -223,3 +223,7 @@ flights2 = select(flights, number, passenger_count)
   passenger_count = [ 100, 150, 200 ]
 }
 ```
+
+## More table operations
+
+[Here is a list of all the operations specific to tables](/docs/docs/language/built-in-functions/functions-for-tables).

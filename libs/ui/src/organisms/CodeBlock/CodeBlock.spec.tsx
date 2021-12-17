@@ -80,7 +80,7 @@ it('renders both inline and block result', async () => {
 
 describe('inline results', () => {
   it('renders multi-line statements result in multiple lines', async () => {
-    const [block, statements] = await getResultFor('9 \n+ \n1');
+    const [block, statements] = await getResultFor('(9 \n+ \n1)');
     const { getByText } = render(
       <CodeBlock blockId={block.blockId} statements={statements}>
         <span>Code</span>
