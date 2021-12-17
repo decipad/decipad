@@ -19,7 +19,7 @@ it('matches number result type', async () => {
   expect(getResultComponent(await runCode('1'))).toBe(NumberResult);
 });
 
-it('matces scalar result type', async () => {
+it('matches scalar result type', async () => {
   expect(getResultComponent(await runCode('true'))).toBe(DefaultResult);
   expect(getResultComponent(await runCode('"foo"'))).toBe(DefaultResult);
 });

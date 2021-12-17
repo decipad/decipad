@@ -89,14 +89,8 @@ export function getResultComponent<T extends SerializedTypeKind>(
       match: ({ type, variant }) =>
         type.kind === 'type-error' && variant === 'inline',
     },
-    {
-      component: DefaultResult,
-      match: () => true,
-    },
   ];
 
-  // The last element in `resultTypes` is always a match.
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-  return resultTypes.find(({ match }) => match(props))!
-    .component as ResultComponent<T>;
+  return (resultTypes.find(({ match }) => match(props))?.component ??
+    DefaultResult) as ResultComponent<T>;
 }
