@@ -96,11 +96,11 @@ export const getDateSequenceLength = (
   }
 };
 
-export const inferSequence = async (ctx: Context, expr: AST.Sequence) => {
+export const inferSequence = (ctx: Context, expr: AST.Sequence) => {
   const [startN, endN, byN] = expr.args;
-  const boundTypes = await (
-    await inferExpression(ctx, startN)
-  ).sameAs(await inferExpression(ctx, endN));
+  const boundTypes = inferExpression(ctx, startN).sameAs(
+    inferExpression(ctx, endN)
+  );
 
   if (boundTypes.errorCause != null) {
     return boundTypes;

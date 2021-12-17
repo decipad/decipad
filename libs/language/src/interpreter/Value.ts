@@ -296,6 +296,10 @@ export class Column implements Value {
     return Column.fromNamedValues(newValues, names ? newNames : null);
   }
 
+  filterMap(fn: (value: Value, index?: number) => boolean): boolean[] {
+    return this.values.map(fn);
+  }
+
   sortMap(): number[] {
     const unsortedIndexes = Array.from({ length: this.rowCount }, (_, i) => i);
     return unsortedIndexes.sort((aIndex, bIndex) => {
@@ -352,6 +356,19 @@ export class Column implements Value {
     return Column.fromNamedValues(
       this.values.map((value) =>
         value instanceof Column ? value.applyMap(map) : value
+      ),
+      this.valueNames
+    );
+  }
+
+  applyFilterMap(map: boolean[]): Column {
+    return FilteredColumn.fromColumnAndMap(this, map);
+  }
+
+  applyFilterMapToEach(map: boolean[]): Column {
+    return Column.fromNamedValues(
+      this.values.map((value) =>
+        value instanceof Column ? value.applyFilterMap(map) : value
       ),
       this.valueNames
     );
@@ -497,7 +514,7 @@ export class FunctionValue implements Value {
       argTypes: Type[],
       returnType: Type,
       ...args: OneResult[]
-    ): Promise<Value> => {
+    ): Value => {
       const funcName = this.def.args[0].args[0];
       const callArguments = args.map(getFunctionCallArgumentFromResult);
       const node = syntheticASTCall(funcName, callArguments);
@@ -521,6 +538,33 @@ export class FunctionValue implements Value {
 
       return evaluate(realm, node);
     };
+  }
+}
+
+export class FilteredColumn extends Column {
+  private map: boolean[];
+
+  constructor(values: Column['values'], map: boolean[]) {
+    super(values);
+    this.map = map;
+  }
+
+  get values(): Value[] {
+    const { map } = this;
+    let cursor = -1;
+    return Array.from({ length: this.map.filter(Boolean).length }, () => {
+      cursor += 1;
+      while (!map[cursor]) {
+        cursor += 1;
+      }
+      return this._values[cursor];
+    });
+  }
+
+  static fromColumnAndMap(column: Column, map: boolean[]): FilteredColumn {
+    const newColumn = new FilteredColumn(column.values, map);
+    newColumn.valueNames = column.valueNames;
+    return newColumn;
   }
 }
 

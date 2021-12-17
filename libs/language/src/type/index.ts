@@ -41,8 +41,8 @@ export const scalarTypeNames = ['number', 'string', 'boolean'];
 
 export type TypeName = typeof scalarTypeNames[number];
 
-type CombineArg = Type | Promise<Type> | ((t: Type) => Type | Promise<Type>);
-export type Functor = (...args: Type[]) => Type | Promise<Type>;
+type CombineArg = Type | ((t: Type) => Type);
+export type Functor = (...args: Type[]) => Type;
 
 export class Type {
   [immerable] = true;
@@ -82,19 +82,15 @@ export class Type {
   functor: null | Functor = null;
 
   // Return the first type that has an error, or the last one.
-  static async combine(
-    initialType: Type | Promise<Type>,
-    ...types: CombineArg[]
-  ): Promise<Type> {
-    let lastNonErrorType = await initialType;
+  static combine(initialType: Type, ...types: CombineArg[]): Type {
+    let lastNonErrorType = initialType;
     if (lastNonErrorType.errorCause != null) {
       return lastNonErrorType;
     }
     for (const type of types) {
       // eslint-disable-next-line no-await-in-loop
-      const resultingType = await (typeof type === 'function'
-        ? lastNonErrorType.mapType(type)
-        : type);
+      const resultingType =
+        typeof type === 'function' ? lastNonErrorType.mapType(type) : type;
       if (resultingType.errorCause != null) {
         return resultingType;
       }
@@ -102,6 +98,12 @@ export class Type {
     }
 
     return lastNonErrorType;
+  }
+
+  /** Return the first non-error type */
+  static either(...types: Type[]): Type {
+    const notErrored = types.find((t) => !t.errorCause);
+    return notErrored ?? types[0];
   }
 
   toString(value?: number): string {
@@ -164,7 +166,7 @@ export class Type {
     throw new Error('toBasicString: unknown type');
   }
 
-  mapType(fn: (t: Type) => Type | Promise<Type>): Type | Promise<Type> {
+  mapType(fn: (t: Type) => Type): Type {
     if (this.errorCause) {
       return this;
     } else {
@@ -242,7 +244,7 @@ export class Type {
     return reducedOrSelf(this);
   }
 
-  reducedToLowest(): Type | Promise<Type> {
+  reducedToLowest(): Type {
     return reducedToLowest(this);
   }
 
@@ -262,29 +264,29 @@ export class Type {
     return isRange(this);
   }
 
-  getRangeOf(): Type | Promise<Type> {
+  getRangeOf(): Type {
     return getRangeOf(this);
   }
 
-  isTimeQuantity(): Type | Promise<Type> {
+  isTimeQuantity(): Type {
     return isTimeQuantity(this);
   }
 
-  isDate(specificity?: Time.Specificity): Type | Promise<Type> {
+  isDate(specificity?: Time.Specificity): Type {
     return isDate(this, specificity);
   }
 
-  multiplyUnit(withUnits: AST.Units | null): Type | Promise<Type> {
+  multiplyUnit(withUnits: AST.Units | null): Type {
     return multiplyUnit(this, withUnits);
   }
 
-  divideUnit(divideBy: AST.Units | number | null): Type | Promise<Type> {
+  divideUnit(divideBy: AST.Units | number | null): Type {
     return divideUnit(this, divideBy);
   }
 
   // functions
 
-  isFunction(): Type | Promise<Type> {
+  isFunction(): Type {
     return isFunction(this);
   }
 }

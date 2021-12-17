@@ -14,8 +14,8 @@ export const dateOperators: Record<string, BuiltinSpec> = {
       const dateVal = getInstanceof(date, Date);
       return fromJS(rStart <= dateVal.getData() && rEnd >= dateVal.getEnd());
     },
-    functor: async ([a, b]) =>
-      Type.combine((await a.getRangeOf()).isDate(), b.isDate(), t.boolean()),
+    functor: ([a, b]) =>
+      Type.combine(a.getRangeOf().isDate(), b.isDate(), t.boolean()),
   },
   // Date stuff (TODO operator overloading)
   dateequals: {

@@ -26,7 +26,7 @@ function callBuiltinAfterAutoconvert(
     return builtin.fnValuesNoAutomap(args, argTypes, returnType);
   }
 
-  const lowerDimFn = (argsLowerDims: Value[]): Value | Promise<Value> => {
+  const lowerDimFn = (argsLowerDims: Value[]): Value => {
     if (builtin.fn != null) {
       const argData = argsLowerDims.map((a) => a.getData()).map(requireNonNull);
       try {

@@ -12,11 +12,11 @@ export interface Dimension {
 }
 
 export interface HypercubeLike {
-  lowLevelGet: (...indices: number[]) => Value | Promise<Value>;
+  lowLevelGet: (...indices: number[]) => Value;
   dimensions: Dimension[];
 }
 
-type OperationFunction = (values: Value[]) => Value | Promise<Value>;
+type OperationFunction = (values: Value[]) => Value;
 export class Hypercube implements HypercubeLike {
   readonly op: OperationFunction;
   readonly args: HypercubeLike[];
@@ -30,9 +30,9 @@ export class Hypercube implements HypercubeLike {
     return this.args.flatMap((arg) => arg.dimensions);
   }
 
-  async lowLevelGet(...keys: number[]): Promise<Value> {
+  lowLevelGet(...keys: number[]): Value {
     let keyIndex = 0;
-    const getInner = async (arg: HypercubeLike): Promise<Value> => {
+    const getInner = (arg: HypercubeLike): Value => {
       const keysWeNeed = arg.dimensions.length;
       const start = keyIndex;
       keyIndex += keysWeNeed;
@@ -41,7 +41,7 @@ export class Hypercube implements HypercubeLike {
     };
 
     const { op, args } = this;
-    return op(await Promise.all(args.map(getInner)));
+    return op(args.map(getInner));
   }
 
   /** Materialize a multi-dimensional hypercube wholesale. Needed to integrate with Value */

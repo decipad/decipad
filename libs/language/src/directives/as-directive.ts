@@ -27,44 +27,41 @@ export async function getType(
   unit: AST.Units
 ): Promise<Type> {
   const expressionType = await infer(expr);
-  return automapTypes(
-    [expressionType],
-    async ([expressionType]: Type[]): Promise<Type> => {
-      if (expressionType.timeUnits) {
-        if (unit.args.length !== 1) {
-          return t.impossible(InferError.cannotConvertToUnit(unit));
-        }
-
-        const targetUnit = getDefined(unit.args[0]);
-        const targetUnitName = targetUnit.unit;
-        const targetUnitOfMeasure = getUnitByName(targetUnitName);
-        if (
-          !targetUnitOfMeasure ||
-          !['month', 'day', 'second'].includes(targetUnitOfMeasure.baseQuantity)
-        ) {
-          return t.impossible(InferError.cannotConvertToUnit(unit));
-        }
-        return t.number(unit);
+  return automapTypes([expressionType], ([expressionType]: Type[]): Type => {
+    if (expressionType.timeUnits) {
+      if (unit.args.length !== 1) {
+        return t.impossible(InferError.cannotConvertToUnit(unit));
       }
 
-      if (expressionType.type === 'number') {
-        const sourceUnits = expressionType.unit;
-        if (!sourceUnits || sourceUnits.args.length === 0) {
-          return t.number(unit);
-        }
-
-        if (!areUnitsConvertible(sourceUnits, unit)) {
-          return t.impossible(
-            InferError.cannotConvertBetweenUnits(sourceUnits, unit)
-          );
-        }
-
-        return t.number(unit);
+      const targetUnit = getDefined(unit.args[0]);
+      const targetUnitName = targetUnit.unit;
+      const targetUnitOfMeasure = getUnitByName(targetUnitName);
+      if (
+        !targetUnitOfMeasure ||
+        !['month', 'day', 'second'].includes(targetUnitOfMeasure.baseQuantity)
+      ) {
+        return t.impossible(InferError.cannotConvertToUnit(unit));
       }
-
-      return expressionType.mapType((expType) => setUnit(expType, unit));
+      return t.number(unit);
     }
-  );
+
+    if (expressionType.type === 'number') {
+      const sourceUnits = expressionType.unit;
+      if (!sourceUnits || sourceUnits.args.length === 0) {
+        return t.number(unit);
+      }
+
+      if (!areUnitsConvertible(sourceUnits, unit)) {
+        return t.impossible(
+          InferError.cannotConvertBetweenUnits(sourceUnits, unit)
+        );
+      }
+
+      return t.number(unit);
+    }
+
+    return expressionType.mapType((expType) => setUnit(expType, unit));
+  });
 }
 
 export async function getValue(

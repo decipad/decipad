@@ -25,13 +25,8 @@ export const addDateAndTimeQuantity = (
   return Date.fromDateAndSpecificity(newDate, date.specificity);
 };
 
-export const dateAndTimeQuantityFunctor = async ([
-  date,
-  timeQuantity,
-]: Type[]) =>
-  (
-    await Type.combine(await date.isDate(), await timeQuantity.isTimeQuantity())
-  ).mapType(() => {
+export const dateAndTimeQuantityFunctor = ([date, timeQuantity]: Type[]) =>
+  Type.combine(date.isDate(), timeQuantity.isTimeQuantity()).mapType(() => {
     const dateSpecificity = getDefined(date.date);
 
     const lowestUnit = getMostSpecific(getDefined(timeQuantity.timeUnits));
@@ -45,10 +40,8 @@ export const dateAndTimeQuantityFunctor = async ([
     }
   });
 
-export const timeQuantityBinopFunctor = async ([t1, t2]: Type[]) =>
-  (
-    await Type.combine(await t1.isTimeQuantity(), await t2.isTimeQuantity())
-  ).mapType(() => {
+export const timeQuantityBinopFunctor = ([t1, t2]: Type[]) =>
+  Type.combine(t1.isTimeQuantity(), t2.isTimeQuantity()).mapType(() => {
     const allTimeUnits = new Set([
       ...getDefined(t1.timeUnits),
       ...getDefined(t2.timeUnits),
@@ -56,7 +49,7 @@ export const timeQuantityBinopFunctor = async ([t1, t2]: Type[]) =>
     return t.timeQuantity(Array.from(allTimeUnits));
   });
 
-export const subtractDatesFunctor = async ([t1, t2]: Type[]) => {
+export const subtractDatesFunctor = ([t1, t2]: Type[]) => {
   const d1Specificity = getDefined(t1.date);
   const d2Specificity = getDefined(t2.date);
   if (cmpSpecificities(d1Specificity, d2Specificity) !== 0) {
@@ -66,8 +59,8 @@ export const subtractDatesFunctor = async ([t1, t2]: Type[]) => {
   }
 
   return Type.combine(
-    await t1.isDate(),
-    await t2.isDate(),
+    t1.isDate(),
+    t2.isDate(),
     t.timeQuantity(timeUnitsUpTo(timeSpecificityToTimeUnit(d1Specificity)))
   );
 };

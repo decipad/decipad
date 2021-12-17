@@ -30,7 +30,7 @@ const coerceIndices = (
   });
 };
 
-export const findTableSize = async (ctx: Context, table: AST.Table) => {
+export const findTableSize = (ctx: Context, table: AST.Table) => {
   const spread = table.args.find((col) => col.type === 'table-spread');
   if (spread) {
     const tableName = getIdentifierString(spread.args[0]);
@@ -39,12 +39,12 @@ export const findTableSize = async (ctx: Context, table: AST.Table) => {
     return [tableName, existingTable?.tableLength ?? 'unknown'] as const;
   }
 
-  return pushStackAndPrevious(ctx, async () => {
+  return pushStackAndPrevious(ctx, () => {
     for (const col of table.args) {
       const expression = getOfType('table-column', col).args[1];
 
       /* eslint-disable-next-line no-await-in-loop */
-      const inferred = await inferExpression(ctx, expression);
+      const inferred = inferExpression(ctx, expression);
       if (inferred.columnSize != null) {
         return [ctx.inAssignment, inferred.columnSize] as const;
       }
@@ -54,8 +54,8 @@ export const findTableSize = async (ctx: Context, table: AST.Table) => {
   });
 };
 
-export const inferTable = async (ctx: Context, table: AST.Table) => {
-  const [indexName, tableLength] = await findTableSize(ctx, table);
+export const inferTable = (ctx: Context, table: AST.Table) => {
+  const [indexName, tableLength] = findTableSize(ctx, table);
 
   return pushStackAndPrevious(ctx, async () => {
     const columnNames: string[] = [];

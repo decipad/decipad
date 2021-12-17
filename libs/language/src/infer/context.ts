@@ -39,10 +39,7 @@ export const makeContext = ({
 };
 
 /** Push the stack and set Context.hasPrevious for the duration of `fn` */
-export const pushStackAndPrevious = async <T>(
-  ctx: Context,
-  fn: () => Promise<T>
-): Promise<T> => {
+export const pushStackAndPrevious = async <T>(ctx: Context, fn: () => T): T => {
   const savedHasPrevious = ctx.hasPrevious;
   ctx.hasPrevious = true;
   try {

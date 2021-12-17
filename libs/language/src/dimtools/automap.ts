@@ -27,11 +27,11 @@ import { materializeToValue } from './materialize';
  * [[a], [b]] calls the function with (a, b)
  * [[a, b], [c, d]] calls the function with (a, c) and (b, d)
  * */
-export const automapTypes = async (
+export const automapTypes = (
   argTypes: Type[],
-  mapFn: (types: Type[]) => Type | Promise<Type>,
+  mapFn: (types: Type[]) => Type,
   expectedCardinalities = arrayOfOnes(argTypes.length)
-): Promise<Type> => {
+): Type => {
   if (!validateCardinalities(argTypes, expectedCardinalities)) {
     return t.impossible('A column is required');
   }
@@ -50,7 +50,7 @@ export const automapTypes = async (
 
     return deLinearizeType([
       ...allDimensions.map((t) => t[0]),
-      await mapFn(scalarArgs),
+      mapFn(scalarArgs),
     ]);
   } else {
     const whichToReduce = getReductionPlan(argTypes, expectedCardinalities);
@@ -65,12 +65,12 @@ export const automapTypes = async (
 };
 
 // Extremely symmetrical with the above function
-export const automapValues = async (
+export const automapValues = (
   argTypes: Type[],
   argValues: Value.Value[],
-  mapFn: (values: Value.Value[]) => Value.AnyValue | Promise<Value.AnyValue>,
+  mapFn: (values: Value.Value[]) => Value.AnyValue,
   expectedCardinalities = arrayOfOnes(argValues.length)
-): Promise<Value.Value> => {
+): Value.Value => {
   if (!validateCardinalities(argTypes, expectedCardinalities)) {
     throw new Error('panic: one or more cardinalities are too low');
   }
@@ -86,17 +86,17 @@ export const automapValues = async (
 
     if (whichToReduce.every((doReduce) => doReduce === false)) {
       // Reduce nothing -- input dimensions are correct
-      return mapFn(await Promise.all(dimensionalArgs.map(materializeToValue)));
+      return mapFn(dimensionalArgs.map(materializeToValue));
     } else {
       throw new Error('Selective reduction is not supported yet');
     }
   }
 };
 
-export const automapTypesForReducer = async (
+export const automapTypesForReducer = (
   argType: Type,
-  mapFn: (types: Type[]) => Promise<Type> | Type
-): Promise<Type> => {
+  mapFn: (types: Type[]) => Type
+): Type => {
   if (!validateCardinalities([argType], [2])) {
     return t.impossible('A column is required');
   }
@@ -105,7 +105,7 @@ export const automapTypesForReducer = async (
     return mapFn([argType]);
   } else if (argType.columnSize != null) {
     return t.column(
-      await automapTypesForReducer(await argType.reduced(), mapFn),
+      automapTypesForReducer(argType.reduced(), mapFn),
       argType.columnSize,
       argType.indexedBy
     );
@@ -114,11 +114,11 @@ export const automapTypesForReducer = async (
   }
 };
 
-export const automapValuesForReducer = async (
+export const automapValuesForReducer = (
   argType: Type,
   argValue: Value.Column,
-  mapFn: (values: Value.Value[]) => Value.Value | Promise<Value.Value>
-): Promise<Value.Value> => {
+  mapFn: (values: Value.Value[]) => Value.Value
+): Value.Value => {
   if (!validateCardinalities([argType], [2])) {
     throw new Error('panic: cardinality is too low');
   }
@@ -127,13 +127,11 @@ export const automapValuesForReducer = async (
     return mapFn([argValue]);
   } else {
     return Value.Column.fromValues(
-      await Promise.all(
-        argValue.values.map(async (v) =>
-          automapValuesForReducer(
-            await argType.reduced(),
-            getInstanceof(v, Value.Column),
-            mapFn
-          )
+      argValue.values.map((v) =>
+        automapValuesForReducer(
+          argType.reduced(),
+          getInstanceof(v, Value.Column),
+          mapFn
         )
       )
     );

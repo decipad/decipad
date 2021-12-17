@@ -22,20 +22,17 @@ const ZERO = new Fraction(0);
 
 const simpleUnaryOpFunctor = ([n]: Type[]) => n.isScalar('number');
 
-const binopFunctor = async ([a, b]: Type[]) =>
-  Type.combine(await a.isScalar('number'), await b.sameAs(a));
+const binopFunctor = ([a, b]: Type[]) =>
+  Type.combine(a.isScalar('number'), b.sameAs(a));
 
-const numberReducerFunctor = async ([t]: Type[]) =>
-  Type.combine(await (await t.reducedOrSelf()).isScalar('number'));
+const numberReducerFunctor = ([t]: Type[]) =>
+  Type.combine(t.reducedOrSelf().isScalar('number'));
 
 const removeUnit = produce((t: Type) => {
   if (t.type === 'number') t.unit = null;
 });
 
-const exponentiationFunctor = async (
-  [a, b]: Type[],
-  values?: AST.Expression[]
-) => {
+const exponentiationFunctor = ([a, b]: Type[], values?: AST.Expression[]) => {
   const bValue = getDefined(getDefined(values)[1]);
   if (
     a.unit &&
@@ -44,7 +41,7 @@ const exponentiationFunctor = async (
   ) {
     return t.impossible('exponent value must be a literal number');
   }
-  return (await binopFunctor([a, removeUnit(b)])).mapType(
+  return binopFunctor([a, removeUnit(b)]).mapType(
     produce((arg1) => {
       for (const unit of arg1.unit?.args ?? []) {
         unit.exp =
@@ -55,14 +52,10 @@ const exponentiationFunctor = async (
   );
 };
 
-const roundFunctor: BuiltinSpec['functor'] = async ([
+const roundFunctor: BuiltinSpec['functor'] = ([
   n,
   decimalPrecision = t.number(),
-]) =>
-  Type.combine(
-    await decimalPrecision.isScalar('number'),
-    await n.isScalar('number')
-  );
+]) => Type.combine(decimalPrecision.isScalar('number'), n.isScalar('number'));
 
 const firstArgumentReducedOrSelfFunctor = ([t]: Type[]): Type =>
   t.reducedOrSelf();
@@ -210,10 +203,10 @@ export const mathOperators: Record<string, BuiltinSpec> = {
       );
       return fromJS(res[0].div(res[1]));
     },
-    functorNoAutomap: async ([numbers, booleans]) =>
+    functorNoAutomap: ([numbers, booleans]) =>
       Type.combine(
-        (await booleans.reducedOrSelf()).isScalar('boolean'),
-        (await numbers.reducedOrSelf()).isScalar('number')
+        booleans.reducedOrSelf().isScalar('boolean'),
+        numbers.reducedOrSelf().isScalar('number')
       ),
   },
   avgif: { aliasFor: 'averageif' },
@@ -224,8 +217,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     fn: (n: Fraction) => {
       return getInstanceof(n, Fraction).pow(0.5);
     },
-    functor: async ([n]) =>
-      Type.combine(await n.isScalar('number'), await n.divideUnit(2)),
+    functor: ([n]) => Type.combine(n.isScalar('number'), n.divideUnit(2)),
   },
   ln: {
     argCount: 1,

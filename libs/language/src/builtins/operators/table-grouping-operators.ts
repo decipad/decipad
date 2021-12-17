@@ -4,7 +4,6 @@ import { BuiltinSpec } from '../interfaces';
 import { Type, build as t } from '../../type';
 import { Column, fromJS, FunctionValue } from '../../interpreter/Value';
 import { getInstanceof } from '../../utils';
-import { OneResult } from '../../interpreter/interpreter-types';
 
 export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
   splitby: {
@@ -62,7 +61,7 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
 
   groupby: {
     argCount: 4,
-    functorNoAutomap: async ([table, column, outputColumn, aggregationFn]) => {
+    functorNoAutomap: ([table, column, outputColumn, aggregationFn]) => {
       const reducerArgType = outputColumn.reduced();
       return Type.combine(
         table.isTable(),
@@ -109,7 +108,7 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
         }
       );
     },
-    fnValuesNoAutomap: async (
+    fnValuesNoAutomap: (
       [_table, _byColumn, _outputColumn, _aggregationFn],
       argTypes,
       returnType
@@ -130,26 +129,24 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
       const aggFn = aggregationFn.fn;
       console.log(aggFn.toString());
 
-      const aggregated = await Promise.all(
-        outputSlices.map((slice) => {
-          const data = slice.getData();
-          if (data.length === 0) {
-            return [];
-          }
-          const firstElement = Promise.resolve(data[0]);
-          return data.slice(1).reduce<Promise<OneResult>>(async (acc, elem) => {
-            console.log('acc', await acc);
-            const result = await aggFn(
-              getDefined(argTypes),
-              getDefined(returnType),
-              await acc,
-              elem
-            );
-            console.log('result:', result);
-            return result.getData();
-          }, firstElement);
-        })
-      );
+      const aggregated = outputSlices.map((slice) => {
+        const data = slice.getData();
+        if (data.length === 0) {
+          return [];
+        }
+        return data.slice(1).reduce((acc, elem) => {
+          console.log('acc', acc);
+          const result = aggFn(
+            getDefined(argTypes),
+            getDefined(returnType),
+            acc,
+            elem
+          );
+          console.log('result:', result);
+          return result.getData();
+        }, data[0]);
+      });
+
       console.log('aggregated:', aggregated);
       const restTable = table.filter(
         (column) => column !== byColumn && column !== outputColumn

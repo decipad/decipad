@@ -19,11 +19,8 @@ export interface BuiltinSpec {
     args: Value[],
     argTypes?: Type[],
     returnType?: Type
-  ) => AnyValue | Promise<AnyValue>;
-  fnValues?: (...args: AnyValue[]) => AnyValue | Promise<AnyValue>;
-  functor?: (types: Type[], values?: AST.Expression[]) => Type | Promise<Type>;
-  functorNoAutomap?: (
-    types: Type[],
-    values?: AST.Expression[]
-  ) => Type | Promise<Type>;
+  ) => AnyValue;
+  fnValues?: (...args: AnyValue[]) => AnyValue;
+  functor?: (types: Type[], values?: AST.Expression[]) => Type;
+  functorNoAutomap?: (types: Type[], values?: AST.Expression[]) => Type;
 }

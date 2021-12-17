@@ -24,12 +24,10 @@ export const miscOperators: Record<string, BuiltinSpec> = {
           compare(bNumber, aStart) >= 0 && compare(bNumber, aEnd) <= 0
         );
       },
-      functor: async ([a, b]) =>
+      functor: ([a, b]) =>
         Type.combine(
           a.isRange(),
-          (await b.isScalar('number')).noUnitsOrSameUnitsAs(
-            await a.getRangeOf()
-          ),
+          b.isScalar('number').noUnitsOrSameUnitsAs(a.getRangeOf()),
           t.boolean()
         ),
     },

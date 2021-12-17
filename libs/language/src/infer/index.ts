@@ -1,4 +1,3 @@
-import pSeries from 'p-series';
 import { produce } from 'immer';
 import { noop } from '@decipad/utils';
 import { AST, Time } from '..';
@@ -18,9 +17,9 @@ export { makeContext };
 export type { Context };
 
 const wrap =
-  <T extends AST.Node>(fn: (ctx: Context, thing: T) => Promise<Type>) =>
-  async (ctx: Context, thing: T): Promise<Type> => {
-    const type = await fn(ctx, thing);
+  <T extends AST.Node>(fn: (ctx: Context, thing: T) => Type) =>
+  (ctx: Context, thing: T): Type => {
+    const type = fn(ctx, thing);
     ctx.nodeTypes.set(thing, type);
 
     if (type.errorCause != null && type.node == null) {
@@ -42,7 +41,7 @@ const wrap =
 export const inferExpression = wrap(
   // exhaustive switch
   // eslint-disable-next-line consistent-return
-  async (ctx: Context, expr: AST.Expression): Promise<Type> => {
+  (ctx: Context, expr: AST.Expression): Type => {
     switch (expr.type) {
       case 'ref': {
         const name = getIdentifierString(expr);
@@ -71,17 +70,17 @@ export const inferExpression = wrap(
         return t.timeQuantity(units);
       }
       case 'range': {
-        const [start, end] = await pSeries(
-          expr.args.map((expr) => () => inferExpression(ctx, getDefined(expr)))
+        const [start, end] = expr.args.map((expr) =>
+          inferExpression(ctx, getDefined(expr))
         );
 
-        return (await Type.combine(start, end)).mapType(async () => {
+        return Type.combine(start, end).mapType(() => {
           const rangeOf =
             start.date != null
               ? start.sameAs(end)
-              : (await start.isScalar('number')).sameAs(end);
+              : start.isScalar('number').sameAs(end);
 
-          return t.range(await rangeOf);
+          return t.range(rangeOf);
         });
       }
       case 'sequence': {
@@ -93,9 +92,7 @@ export const inferExpression = wrap(
       }
       case 'column': {
         const [columnItems, optionalIndex] = expr.args;
-        const cellTypes = await pSeries(
-          columnItems.args.map((a) => () => inferExpression(ctx, a))
-        );
+        const cellTypes = columnItems.args.map((a) => inferExpression(ctx, a));
 
         const erroredCell = cellTypes.find((cell) => cell.errorCause != null);
         if (erroredCell != null) return erroredCell;
@@ -107,7 +104,7 @@ export const inferExpression = wrap(
 
           for (const furtherCell of hopefullyConsistentTypes) {
             // eslint-disable-next-line no-await-in-loop
-            const unified = await furtherCell.sameAs(cellType);
+            const unified = furtherCell.sameAs(cellType);
             if (unified.errorCause) {
               return t.impossible(
                 InferError.columnContainsInconsistentType(cellType, furtherCell)
@@ -123,7 +120,7 @@ export const inferExpression = wrap(
       }
       case 'property-access': {
         const [thing, propName] = expr.args;
-        const table = await (await inferExpression(ctx, thing)).isTableOrRow();
+        const table = inferExpression(ctx, thing).isTableOrRow();
         const tableName =
           thing.type === 'ref' ? thing.args[0] : table.indexName;
 
@@ -172,8 +169,8 @@ export const inferExpression = wrap(
       case 'function-call': {
         const fName = getIdentifierString(expr.args[0]);
         const fArgs = getOfType('argument-list', expr.args[1]).args;
-        const givenArguments: Type[] = await pSeries(
-          fArgs.map((arg) => () => inferExpression(ctx, arg))
+        const givenArguments: Type[] = fArgs.map((arg) =>
+          inferExpression(ctx, arg)
         );
 
         if (ctx.hasPrevious && fName === 'previous') {
@@ -194,7 +191,7 @@ export const inferExpression = wrap(
           return t.impossible('No data URL defined');
         }
         try {
-          const data = await resolveData({
+          const data = resolveData({
             url,
             contentType,
             fetch: ctx.fetch,
@@ -212,11 +209,11 @@ export const inferExpression = wrap(
   }
 );
 
-export const inferFunctionCall = async (
+export const inferFunctionCall = (
   ctx: Context,
   func: AST.FunctionDefinition,
   givenArguments: Type[]
-): Promise<Type> => {
+): Type => {
   try {
     ctx.stack.push();
 
@@ -240,7 +237,7 @@ export const inferFunctionCall = async (
 
     for (const statement of fBody.args) {
       // eslint-disable-next-line no-await-in-loop
-      returned = await inferStatement(ctx, statement);
+      returned = inferStatement(ctx, statement);
     }
 
     console.log('inferFunctionCall', returned);
@@ -261,10 +258,7 @@ const functor = (ctx: Context, def: AST.FunctionDefinition) => {
 };
 
 export const inferStatement = wrap(
-  async (
-    /* Mutable! */ ctx: Context,
-    statement: AST.Statement
-  ): Promise<Type> => {
+  (/* Mutable! */ ctx: Context, statement: AST.Statement): Type => {
     switch (statement.type) {
       case 'assign': {
         const [nName, nValue] = statement.args;
@@ -272,9 +266,9 @@ export const inferStatement = wrap(
         const varName = getIdentifierString(nName);
 
         ctx.inAssignment = varName;
-        const type = await (!ctx.stack.top.has(varName)
+        const type = !ctx.stack.top.has(varName)
           ? inferExpression(ctx, nValue)
-          : t.impossible(`A variable with the name ${varName} already exists`));
+          : t.impossible(`A variable with the name ${varName} already exists`);
         ctx.inAssignment = null;
 
         ctx.stack.set(varName, type);

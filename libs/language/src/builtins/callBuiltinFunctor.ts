@@ -4,11 +4,11 @@ import { getDefined } from '../utils';
 import { getOperatorByName } from './operators';
 import { AST } from '../parser';
 
-export const callBuiltinFunctor = async (
+export const callBuiltinFunctor = (
   opName: string,
   givenArguments: Type[],
   givenValues?: AST.Expression[]
-): Promise<Type> => {
+): Type => {
   const op = getOperatorByName(opName);
 
   if (op == null) {
@@ -38,8 +38,8 @@ export const callBuiltinFunctor = async (
 
     return automapTypes(
       givenArguments,
-      async ([type, ...rest]) =>
-        (await Type.combine(type, ...rest)).mapType(() =>
+      ([type, ...rest]) =>
+        Type.combine(type, ...rest).mapType(() =>
           getDefined(op.functor, 'need a builtin functor')(
             [type, ...rest],
             givenValues

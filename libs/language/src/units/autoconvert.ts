@@ -43,11 +43,8 @@ async function autoconvertArgument(value: Value, type: Type): Promise<Value> {
   return value;
 }
 
-export async function autoconvertResult(
-  value: Value,
-  type: Type
-): Promise<Value> {
-  const typeLowestDims = await type.reducedToLowest();
+export function autoconvertResult(value: Value, type: Type): Value {
+  const typeLowestDims = type.reducedToLowest();
   if (typeLowestDims.unit) {
     return automapValues([type], [value], ([value]) => {
       const n = getInstanceof(value.getData(), Fraction);
