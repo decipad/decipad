@@ -1,6 +1,8 @@
 import moo, { error, Token } from 'moo';
 import { BracketCounter, doSeparateStatement } from './containmentCounting';
 
+export { BracketCounter };
+
 const keywordStrings = [
   'if',
   'then',
