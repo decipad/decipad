@@ -25,7 +25,7 @@ jobs:
           SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
         with:
           environment: staging
-          sourcemaps: './apps/clients/src ./libs/config/src ./libs/editor/src ./libs/graphqlserver/src ./libs/services/src'
+          sourcemaps: 'dist/**/*.map'
 
   notify:
     name: Discord Notification
