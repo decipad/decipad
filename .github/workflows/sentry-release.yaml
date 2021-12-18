@@ -1,15 +1,11 @@
 name: Sentry Release
 
 on:
-  workflow_run:
-    workflows: ['Deploy']
+  push:
     branches: [main]
-    types:
-      - completed
 
 jobs:
   index:
-    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     concurrency:
       group: sentry-release-${{ github.head_ref }}
@@ -17,7 +13,29 @@ jobs:
 
     steps:
       - uses: actions/checkout@v2
-      - name: Create Sentry release
+      - name: Get the Decipad Repo
+        uses: actions/setup-node@v2
+        with:
+          node-version: 14
+
+      - name: Set NPM Cache
+        uses: actions/cache@v2
+        with:
+          path: |
+            ~/.npm
+            ~/.cache
+          key: npm-and-cypress-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            npm-and-cypress-
+
+      - name: Install Dependencies
+        run: yarn install
+
+      - name: Create Source Maps
+        run: scripts/build-source-maps.sh
+
+      - uses: actions/checkout@v2
+      - name: Upload Sourcemaps to Sentry
         uses: getsentry/action-release@v1
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
@@ -25,7 +43,7 @@ jobs:
           SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
         with:
           environment: staging
-          sourcemaps: 'dist/**/*.map'
+          sourcemaps: 'dist/sourcemaps/'
 
   notify:
     name: Discord Notification
@@ -37,5 +55,9 @@ jobs:
       - name: Notify
         uses: nobrayner/discord-webhook@v1
         with:
+          title: 'Sourcemaps'
+          description: 'Sourcemaps uploaded to sentry'
+          avatar-url: 'https://singlecolorimage.com/get/d2ec7b/100x100'
+          include-details: false
           github-token: ${{ secrets.github_token }}
           discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
