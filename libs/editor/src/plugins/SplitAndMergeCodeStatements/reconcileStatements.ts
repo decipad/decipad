@@ -2,6 +2,63 @@
 import { Descendant, Editor, Node, Text, Transforms, Path } from 'slate';
 import { ELEMENT_CODE_LINE } from '@udecode/plate';
 
+function reconcileByMergingWithNext(editor: Editor, path: Path): void {
+  const last = path[path.length - 1];
+  const nextPath = [...path.slice(0, path.length - 2), last + 1];
+  if (Node.has(editor, nextPath)) {
+    Editor.withoutNormalizing(editor, () => {
+      // merge the 2 code_line nodes
+      Transforms.mergeNodes(editor, { at: nextPath });
+
+      const parentCodeLineLocation = [...path.slice(0, path.length - 1)];
+      const textChildren = Array.from(
+        Editor.nodes(editor, { at: parentCodeLineLocation, mode: 'lowest' })
+      );
+      const textNodeCount = textChildren.length;
+      const softBreakPath = [...parentCodeLineLocation, textNodeCount - 1];
+      Transforms.insertNodes(
+        editor,
+        {
+          text: '\n',
+        } as Descendant,
+        { at: softBreakPath }
+      );
+    });
+  }
+}
+
+function reconcileBySplitting(
+  editor: Editor,
+  expectedStatement: string,
+  childText: string,
+  path: Path
+): void {
+  const newNode = {
+    type: ELEMENT_CODE_LINE,
+    children: [
+      {
+        text: expectedStatement,
+      },
+    ],
+  };
+  Transforms.insertNodes(editor, newNode, {
+    at: path.slice(0, path.length - 1),
+  });
+  const newTextPath = [
+    ...path.slice(0, path.length - 2),
+    path[path.length - 2] + 1,
+    path[path.length - 1],
+  ];
+  let remainingText = childText.slice(expectedStatement.length);
+  if (remainingText.startsWith('\n')) {
+    remainingText = remainingText.slice(1);
+  }
+  Transforms.insertText(editor, remainingText, {
+    at: newTextPath,
+  });
+  console.log('AFTER: %j', editor.children);
+}
+
 function reconcileStatement(
   editor: Editor,
   expectedStatement: string,
@@ -9,42 +66,9 @@ function reconcileStatement(
   path: Path
 ): void {
   if (expectedStatement.length < childText.length) {
-    // Transforms.splitNodes(editor, {
-    //   at: [...path],
-    //   offset: expectedStatement.length - 1,
-    // });
+    reconcileBySplitting(editor, expectedStatement, childText, path);
   } else if (expectedStatement.length > childText.length) {
-    console.log('reconcileStatement', expectedStatement, childText);
-    const last = path[path.length - 1];
-    const nextPath = [...path.slice(0, path.length - 2), last + 1];
-    console.log('A', nextPath);
-    if (Node.has(editor, nextPath)) {
-      Editor.withoutNormalizing(editor, () => {
-        console.log('B');
-
-        // merge the 2 code_line nodes
-        Transforms.mergeNodes(editor, { at: nextPath });
-
-        console.log('BEFORE INSERTYING SOFT BREAK %j', editor.children);
-        const parentCodeLineLocation = [...path.slice(0, path.length - 1)];
-        console.log('parentCodeLineLocation:', parentCodeLineLocation);
-        const textChildren = Array.from(
-          Editor.nodes(editor, { at: parentCodeLineLocation, mode: 'lowest' })
-        );
-        console.log('textChildren:', textChildren);
-        const textNodeCount = textChildren.length;
-        console.log('textNodeCount', textNodeCount);
-        const softBreakPath = [...parentCodeLineLocation, textNodeCount - 1];
-        Transforms.insertNodes(
-          editor,
-          {
-            text: '\n',
-          } as Descendant,
-          { at: softBreakPath }
-        );
-        console.log('DONE %j', editor.children);
-      });
-    }
+    reconcileByMergingWithNext(editor, path);
   }
 }
 

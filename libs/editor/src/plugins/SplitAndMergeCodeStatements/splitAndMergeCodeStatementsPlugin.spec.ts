@@ -48,7 +48,6 @@ describe('splitAndMergeCodeStatementsPlugin', () => {
   });
 
   it('keeps next empty line intact', () => {
-    console.log('--------');
     editor.apply({
       type: 'insert_node',
       path: [0, 1],
@@ -125,7 +124,6 @@ describe('splitAndMergeCodeStatementsPlugin', () => {
   });
 
   it('joins two code lines when they belong to the same statement', () => {
-    console.log('-----------------');
     editor.apply({
       type: 'insert_text',
       path: [0, 0, 0],
@@ -153,5 +151,38 @@ b = 2",
 `);
   });
 
-  it.todo('splits two lines when they belong to different statements');
+  it('splits two lines when they belong to different statements', () => {
+    editor.apply({
+      type: 'remove_text',
+      path: [0, 0, 0],
+      offset: 4,
+      text: '(',
+    });
+
+    expect(editor.children).toMatchInlineSnapshot(`
+Array [
+  Object {
+    "children": Array [
+      Object {
+        "children": Array [
+          Object {
+            "text": "a = 1",
+          },
+        ],
+        "type": "code_line",
+      },
+      Object {
+        "children": Array [
+          Object {
+            "text": "b = 2",
+          },
+        ],
+        "type": "code_line",
+      },
+    ],
+    "type": "code_block",
+  },
+]
+`);
+  });
 });

@@ -42,11 +42,8 @@ export const WithSplitAndMergeCodeStatements = (): WithOverride => (editor) => {
       const children = Array.from(Node.children(editor, path)).map(
         ([child]) => child
       );
-      console.log('NORMALIZE %j', children);
       const blockCode = codeFromCodeBlockChildren(children);
-      console.log('blockCode: ', blockCode);
       const statements = splitCodeIntoStatements(blockCode);
-      console.log('statements: ', statements);
       if (
         statements.length &&
         reconcileStatements(editor, statements, children, path)

@@ -20,5 +20,5 @@ export function splitCodeIntoStatements(code: string): string[] {
   if (pending.length) {
     result.push(pending.join(''));
   }
-  return result;
+  return result.filter(Boolean);
 }
