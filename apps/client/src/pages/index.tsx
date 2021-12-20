@@ -40,7 +40,7 @@ if (history && usingSentry) {
   });
 }
 
-if (inBrowser) {
+if (inBrowser && process.env.NEXT_HOTJAR_SITE_ID) {
   // HOTJAR POLLUTION
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (window as any)._hjSettings = {
