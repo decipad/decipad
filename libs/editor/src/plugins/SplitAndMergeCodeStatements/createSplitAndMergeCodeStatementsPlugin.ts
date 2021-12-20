@@ -24,13 +24,8 @@ function codeFromCodeBlockChild(child: Descendant): string {
   throw new Error(`not sure what to do with node${child}`);
 }
 
-function codeFromCodeBlockChildren(
-  children: ReturnType<typeof Node.children>
-): string {
-  return Array.from(children)
-    .map(([child]) => child)
-    .map(codeFromCodeBlockChild)
-    .join('\n');
+function codeFromCodeBlockChildren(children: Descendant[]): string {
+  return children.map(codeFromCodeBlockChild).join('\n');
 }
 
 export const WithSplitAndMergeCodeStatements = (): WithOverride => (editor) => {
@@ -44,10 +39,18 @@ export const WithSplitAndMergeCodeStatements = (): WithOverride => (editor) => {
       Element.isElement(node) &&
       (node as TypedNode).type === ELEMENT_CODE_BLOCK
     ) {
-      const children = Node.children(editor, path);
+      const children = Array.from(Node.children(editor, path)).map(
+        ([child]) => child
+      );
+      console.log('NORMALIZE %j', children);
       const blockCode = codeFromCodeBlockChildren(children);
+      console.log('blockCode: ', blockCode);
       const statements = splitCodeIntoStatements(blockCode);
-      if (reconcileStatements(editor, statements, children, path)) {
+      console.log('statements: ', statements);
+      if (
+        statements.length &&
+        reconcileStatements(editor, statements, children, path)
+      ) {
         return;
       }
     }
