@@ -38,12 +38,7 @@ function reconcileStatement(
         Transforms.insertNodes(
           editor,
           {
-            type: ELEMENT_CODE_LINE,
-            children: [
-              {
-                text: '\n',
-              },
-            ],
+            text: '\n',
           } as Descendant,
           { at: softBreakPath }
         );

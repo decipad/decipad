@@ -134,22 +134,23 @@ describe('splitAndMergeCodeStatementsPlugin', () => {
     });
 
     expect(editor.children).toMatchInlineSnapshot(`
-      Array [
-        Object {
-          "children": Array [
-            Object {
-              "children": Array [
-                Object {
-                  "text": "a = (\nb = 2",
-                },
-              ],
-              "type": "code_line",
-            },
-          ],
-          "type": "code_block",
-        },
-      ]
-    `);
+Array [
+  Object {
+    "children": Array [
+      Object {
+        "children": Array [
+          Object {
+            "text": "a = (1
+b = 2",
+          },
+        ],
+        "type": "code_line",
+      },
+    ],
+    "type": "code_block",
+  },
+]
+`);
   });
 
   it.todo('splits two lines when they belong to different statements');
