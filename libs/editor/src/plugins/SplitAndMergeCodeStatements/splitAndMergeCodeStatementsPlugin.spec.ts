@@ -138,8 +138,7 @@ Array [
       Object {
         "children": Array [
           Object {
-            "text": "a = (1
-b = 2",
+            "text": "a = (1\nb = 2",
           },
         ],
         "type": "code_line",
@@ -160,29 +159,64 @@ b = 2",
     });
 
     expect(editor.children).toMatchInlineSnapshot(`
-Array [
-  Object {
-    "children": Array [
-      Object {
-        "children": Array [
-          Object {
-            "text": "a = 1",
-          },
-        ],
-        "type": "code_line",
-      },
-      Object {
-        "children": Array [
-          Object {
-            "text": "b = 2",
-          },
-        ],
-        "type": "code_line",
-      },
-    ],
-    "type": "code_block",
-  },
-]
-`);
+      Array [
+        Object {
+          "children": Array [
+            Object {
+              "children": Array [
+                Object {
+                  "text": "a = 1",
+                },
+              ],
+              "type": "code_line",
+            },
+            Object {
+              "children": Array [
+                Object {
+                  "text": "b = 2",
+                },
+              ],
+              "type": "code_line",
+            },
+          ],
+          "type": "code_block",
+        },
+      ]
+      `);
+  });
+
+  it('allows removing a bit of the first line', () => {
+    editor.apply({
+      type: 'remove_text',
+      path: [0, 0, 0],
+      offset: 4,
+      text: '1',
+    });
+
+    expect(editor.children).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "children": Array [
+            Object {
+              "children": Array [
+                Object {
+                  "text": "a = ",
+                },
+              ],
+              "type": "code_line",
+            },
+            Object {
+              "children": Array [
+                Object {
+                  "text": "b = 2",
+                },
+              ],
+              "type": "code_line",
+            },
+          ],
+          "type": "code_block",
+        },
+      ]
+      `);
   });
 });

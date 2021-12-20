@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 import { Descendant, Editor, Node, Text, Transforms, Path } from 'slate';
 import { ELEMENT_CODE_LINE } from '@udecode/plate';
 
@@ -6,24 +5,22 @@ function reconcileByMergingWithNext(editor: Editor, path: Path): void {
   const last = path[path.length - 1];
   const nextPath = [...path.slice(0, path.length - 2), last + 1];
   if (Node.has(editor, nextPath)) {
-    Editor.withoutNormalizing(editor, () => {
-      // merge the 2 code_line nodes
-      Transforms.mergeNodes(editor, { at: nextPath });
+    // merge the 2 code_line nodes
+    Transforms.mergeNodes(editor, { at: nextPath });
 
-      const parentCodeLineLocation = [...path.slice(0, path.length - 1)];
-      const textChildren = Array.from(
-        Editor.nodes(editor, { at: parentCodeLineLocation, mode: 'lowest' })
-      );
-      const textNodeCount = textChildren.length;
-      const softBreakPath = [...parentCodeLineLocation, textNodeCount - 1];
-      Transforms.insertNodes(
-        editor,
-        {
-          text: '\n',
-        } as Descendant,
-        { at: softBreakPath }
-      );
-    });
+    const parentCodeLineLocation = [...path.slice(0, path.length - 1)];
+    const textChildren = Array.from(
+      Editor.nodes(editor, { at: parentCodeLineLocation, mode: 'lowest' })
+    );
+    const textNodeCount = textChildren.length;
+    const softBreakPath = [...parentCodeLineLocation, textNodeCount - 1];
+    Transforms.insertNodes(
+      editor,
+      {
+        text: '\n',
+      } as Descendant,
+      { at: softBreakPath }
+    );
   }
 }
 
@@ -56,7 +53,6 @@ function reconcileBySplitting(
   Transforms.insertText(editor, remainingText, {
     at: newTextPath,
   });
-  console.log('AFTER: %j', editor.children);
 }
 
 function reconcileStatement(
@@ -80,7 +76,7 @@ function reconcileChild(
 ): boolean {
   if (Text.isText(child)) {
     const childText = child.text;
-    if (childText.length && childText.length !== expectedStatement.length) {
+    if (childText.length && childText.trim() !== expectedStatement.trim()) {
       reconcileStatement(editor, expectedStatement, childText, path);
       return true;
     }
