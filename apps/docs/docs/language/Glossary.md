@@ -16,9 +16,10 @@ A binary operator is an operator that operates on two operands and manipulates t
 A Boolean is a data type with two possible values: `true` or `false`.
 
 ### Calculation block
-A calculation block is where you can interact and use the Deci language. In the calculation block, you can type numbers, units, variables, functions, as well as create tables.
+The calculation block is the place where you can type numbers and perform operations in a more natural way powered by the Deci language. In the calculation block, you can type numbers, units, variables, functions, as well as create tables.
 ```deci live
-Type Deci Language here
+2 + 2
+==> 4
 ```
 
 ### Condition
@@ -26,12 +27,14 @@ A conditional statement or conditional is an if-then-else statement.
 ```deci live
 sun_is_down = false
 if sun_is_down then "dinner👩‍🍳" else "lunch💪
+==> 'lunch💪'
 ```
 
 ### Deci language
 The Deci language is how you interact and use data in a calculation block.
 ```deci live
-Type Deci Language here
+CurrentSavings = 50000
+==> 50000
 ```
 
 ### Dimension
@@ -41,12 +44,14 @@ A dimension is basically a category that can be broken down into different categ
 Exponentiation is the mathematical operation of raising a quantity to a power.
 ```deci live
 3 meters ** 2
+==> 9 meters²
 ```
 
 ### Expression
 An expression is a combination of numbers, variables, functions such as `+`, `-`, `*`, etc. 
 ```deci live
-2 + 7
+6 / 2
+==> 3
 ```
 
 ### Function
@@ -54,6 +59,7 @@ A function is a special type of value that you can call by passing arguments to 
 ```deci live
 max([1, 3, 2])
 rounddown(2.9)
+==> 2
 ```
 
 ### Integer
@@ -62,6 +68,7 @@ An integer is a whole number, not a fractional number, that can be positive, neg
 21
 - 21
 0
+==> 0
 ```
 
 ### Lookup
@@ -73,10 +80,11 @@ Employees = {
 }
 
 lookup(Employees, "Peter")
+==> Peter, Germany
 ```
 
 ### Notebook
-A notebook is where narrative and data coexist.
+A notebook is a place where narrative and data coexist.
 
 ## Operand
 An operand is a number or quantity upon which a mathematical operation is performed.
@@ -88,6 +96,7 @@ An operator is a symbol used to perform a mathematical operation.
 8 + 6
 10 / 2
 12 * 5
+==> 60
 ```
 
 ### String
@@ -101,6 +110,7 @@ A unit is any type of measurement. The Deci language understands some units and 
 ```deci live
 2 apples
 50 miles/hour
+==> 50 miles per hour
 ```
 
 ### Variable
@@ -109,4 +119,5 @@ A variable is a way to store a value in a name, which can then be used in furthe
 Total_Revenue = 50000 USD
 Total_Costs = 23000 USD
 Yearly_Profit = Total_Revenue - Total_Costs
+==> 27000 USD
 ```
