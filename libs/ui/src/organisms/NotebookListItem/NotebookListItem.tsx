@@ -4,11 +4,13 @@ import { IconButton } from '../../atoms';
 import { Ellipsis, Table } from '../../icons';
 import { NotebookListItemActions } from '../../molecules';
 import {
+  black,
   cssVar,
   p13Regular,
   p14Medium,
   setCssVar,
   shortAnimationDuration,
+  transparency,
 } from '../../primitives';
 import { notebookList } from '../../styles';
 import { Anchor, noop } from '../../utils';
@@ -40,7 +42,7 @@ const iconStyles = css({
   backgroundColor: cssVar('backgroundColor'),
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
 
-  boxShadow: '0px 2px 24px -4px rgba(36, 36, 41, 0.06)',
+  boxShadow: `0px 2px 24px -4px ${transparency(black, 0.08).rgba}`,
 });
 const nameStyles = css({
   gridArea: 'title',
