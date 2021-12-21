@@ -34,8 +34,8 @@ Total_Guests = 300
 
 ### 👉🏽 Step 4 - <3 Tables, tables, tables
 
-Type `/table` and easily add a table to your notebook. Data in a table can be text or numbers. Same as with variables, you can name your table and use it as an input in an operation. Operations are not yet possible on tables, but we're working on it.
-If you prefer, you can always build your own table using the Deci language.
+Type `/table` and easily add a table to your notebook. Data in a table can be text, numbers or dates. Same as with variables, you can name your table and use it as an input in an operation. Operations are not yet possible on tables, but we're working on it 💪
+If you prefer, you can always build your own table using the [Deci language](docs/docs/language/start.md#deci-language-intro).
 
 ```deci live
 Simple_table = {
