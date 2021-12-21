@@ -26,8 +26,17 @@ async function replyToCommand(command: any) {
   const response = await fetch(url, {
     method: 'POST',
     body: JSON.stringify(reply),
+    headers: {
+      'Content-Type': 'application/json',
+    },
   });
-  console.log('RESPONSE:', await response.text());
+  const responseText = await response.text();
+  console.log('RESPONSE:', responseText);
+  if (!response.ok) {
+    throw new Error(
+      `Discord response while trying to post reply message was: ${responseText}`
+    );
+  }
 }
 
 async function handleRequest(
