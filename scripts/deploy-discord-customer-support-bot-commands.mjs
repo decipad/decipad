@@ -19,33 +19,33 @@ process.on('unhandledRejection', (err) => {
       options: [
         {
           name: 'add',
-          description: "adds an entry to the allow list",
+          description: 'adds an entry to the allow list',
           type: 2,
           options: [
             {
               name: 'email',
               description: 'The email address to add to the allow-list',
               required: true,
-              type: 3 // string
-            }
-          ]
+              type: 3, // string
+            },
+          ],
         },
         {
           name: 'remove',
-          description: "removes an entry from the allow list",
+          description: 'removes an entry from the allow list',
           type: 2,
           options: [
             {
               name: 'email',
               description: 'The email address to remove from the allow-list',
               required: true,
-              type: 3 // string
-            }
+              type: 3, // string
+            },
           ],
         },
         {
           name: 'list',
-          description: "lists all entries in the allow list",
+          description: 'lists all entries in the allow list',
           type: 1,
         },
       ],
@@ -72,9 +72,4 @@ process.on('unhandledRejection', (err) => {
   }
 
   console.log(await response.json());
-        {
-          name: 'remove',
-          description: "removes an entry from the allow list",
-          type: 1,
-        },
 })();
