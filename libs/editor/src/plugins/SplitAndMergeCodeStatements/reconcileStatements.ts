@@ -68,6 +68,13 @@ function reconcileStatement(
   }
 }
 
+function getChildText(child: Descendant): string {
+  if (Text.isText(child)) {
+    return child.text;
+  }
+  return child.children.map(getChildText).join('\n');
+}
+
 function reconcileChild(
   editor: Editor,
   child: Descendant,
@@ -100,14 +107,20 @@ export function reconcileStatements(
   children: Descendant[],
   path: Path
 ): boolean {
-  let index = -1;
+  let childIndex = -1;
+  let statementIndex = -1;
   for (const child of children) {
-    index += 1;
-    const expectedText = statements[index] ?? '';
+    childIndex += 1;
+    const childText = getChildText(child).trim();
+    if (!childText) {
+      continue;
+    }
+    statementIndex += 1;
+    const expectedText = statements[statementIndex] ?? '';
     if (
       reconcileChild(editor, child as unknown as Descendant, expectedText, [
         ...path,
-        index,
+        childIndex,
       ])
     ) {
       return true;

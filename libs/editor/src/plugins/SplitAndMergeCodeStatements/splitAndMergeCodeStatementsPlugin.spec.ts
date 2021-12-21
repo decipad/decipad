@@ -225,7 +225,7 @@ Array [
       type: 'insert_node',
       path: [0, 1],
       node: {
-        type: 'code_block',
+        type: 'code_line',
         children: [
           {
             text: '',
@@ -234,6 +234,38 @@ Array [
       } as Descendant,
     });
 
-    expect(editor.children).toMatchInlineSnapshot();
+    expect(editor.children).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "children": Array [
+            Object {
+              "children": Array [
+                Object {
+                  "text": "a = ",
+                },
+              ],
+              "type": "code_line",
+            },
+            Object {
+              "children": Array [
+                Object {
+                  "text": "",
+                },
+              ],
+              "type": "code_line",
+            },
+            Object {
+              "children": Array [
+                Object {
+                  "text": "b = 2",
+                },
+              ],
+              "type": "code_line",
+            },
+          ],
+          "type": "code_block",
+        },
+      ]
+      `);
   });
 });

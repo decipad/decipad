@@ -3,11 +3,15 @@ import {
   STATEMENT_SEP_TOKEN_TYPE,
 } from '@decipad/language';
 
+function trim(s: string): string {
+  return s.trim();
+}
+
 export function splitCodeIntoStatements(code: string): string[] {
   let pending: string[] = [];
-  const result = Array.from(parensCountingTokenizer.reset(code)).reduce<
-    string[]
-  >((statements, token) => {
+  const resultStatements = Array.from(
+    parensCountingTokenizer.reset(code)
+  ).reduce<string[]>((statements, token) => {
     if (token.type === STATEMENT_SEP_TOKEN_TYPE) {
       statements.push(pending.join(''));
       pending = [];
@@ -18,7 +22,7 @@ export function splitCodeIntoStatements(code: string): string[] {
   }, []);
 
   if (pending.length) {
-    result.push(pending.join(''));
+    resultStatements.push(pending.join(''));
   }
-  return result;
+  return resultStatements.filter(Boolean).map(trim); // remove empty statements
 }
