@@ -23,7 +23,11 @@ async function replyToCommand(command: any) {
 
   console.log('replying to %s with', url, reply);
 
-  await fetch(url, { method: 'POST', body: JSON.stringify(reply) });
+  const response = await fetch(url, {
+    method: 'POST',
+    body: JSON.stringify(reply),
+  });
+  console.log('RESPONSE:', await response.text());
 }
 
 async function handleRequest(
