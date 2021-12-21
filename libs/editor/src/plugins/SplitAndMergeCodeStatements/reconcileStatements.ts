@@ -1,7 +1,12 @@
 /* eslint-disable no-console */
 import { Element, Editor, Node, Transforms, Path } from 'slate';
 import { ELEMENT_CODE_LINE } from '@udecode/plate';
-import { getCodeLineText, incrementLastElementOfPath } from './utils';
+import { getDefined } from '@decipad/utils';
+import {
+  cloneSelection,
+  getCodeLineText,
+  incrementLastElementOfPath,
+} from './utils';
 
 type TypedNode = Node & {
   type: string;
@@ -21,6 +26,21 @@ function reconcileByMergingWithNext(
       Transforms.insertText(editor, `${currentCodeLine}\n`, {
         at: codeLinePath,
       });
+      const sel = editor.selection;
+      if (sel) {
+        const codeLineTextLength = getCodeLineText(line).length;
+        const selIsOnCurrentNode = Path.isParent(codeLinePath, sel.anchor.path);
+        console.log('selIsOnCurrentNode:', selIsOnCurrentNode);
+        console.log('codeLineTextLength:', codeLineTextLength);
+        console.log('sel.anchor.offset:', sel.anchor.offset);
+        if (
+          selIsOnCurrentNode &&
+          sel.anchor.offset === codeLineTextLength + 1
+        ) {
+          const newSel = getDefined(cloneSelection(sel));
+          Transforms.setSelection(editor, newSel);
+        }
+      }
     }
     // merge the 2 code_line nodes: the one at next_path with the current one
     Transforms.mergeNodes(editor, { at: nextCodeLinePath });
