@@ -2,7 +2,7 @@ import {
   APIInteraction,
   APIInteractionResponsePong,
   InteractionResponseType,
-} from 'discord-api-types/payloads/v9/interactions';
+} from 'discord-api-types/payloads/v9';
 import fetch from 'isomorphic-fetch';
 import { boomify, Boom } from '@hapi/boom';
 import handle from '../handle';
