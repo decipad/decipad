@@ -9,7 +9,8 @@ const iconWrapperStyles = css({
 
   cursor: 'pointer',
 
-  display: 'flex',
+  alignSelf: 'center',
+  display: 'inline-flex',
   height: '14px',
   width: '14px',
 });
@@ -22,7 +23,7 @@ const urlStyles = css(p12Regular, {
   textDecoration: 'underline',
 });
 
-interface CodeErrorProps {
+export interface CodeErrorProps {
   message: string;
   url: string;
 }

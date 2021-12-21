@@ -1,7 +1,13 @@
 import { inferStatement } from '../infer';
 import { evaluate as evaluateStatement, RuntimeError } from '../interpreter';
 
-import { AST, ExternalDataMap, AutocompleteName, serializeType } from '..';
+import {
+  AST,
+  ExternalDataMap,
+  AutocompleteName,
+  serializeType,
+  serializeResult,
+} from '..';
 import {
   ComputePanic,
   ValueLocation,
@@ -45,7 +51,7 @@ const computeStatement = async (
       value = evaluated.getData();
     }
 
-    result = { blockId, statementIndex, value, valueType };
+    result = { blockId, statementIndex, ...serializeResult(valueType, value) };
   }
 
   realm.addToCache(location, result);
@@ -82,8 +88,7 @@ const resultFromRuntimeError = (
   return {
     blockId,
     statementIndex,
-    value: null,
-    valueType: t.impossible(error.message),
+    ...serializeResult(t.impossible(error.message), null),
   };
 };
 

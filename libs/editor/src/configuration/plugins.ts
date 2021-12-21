@@ -12,7 +12,7 @@ import {
   createParagraphPlugin,
   createReactPlugin,
   createResetNodePlugin,
-  createSoftBreakPlugin,
+  // createSoftBreakPlugin,
   createTrailingBlockPlugin,
   ELEMENT_PARAGRAPH,
 } from '@udecode/plate';
@@ -22,11 +22,11 @@ import { createCodeVariableHighlightingPlugin } from '../plugins/CodeVariableHig
 import { createForcedLayoutPlugin } from '../plugins/ForcedLayout/createForcedLayoutPlugin';
 import { createInteractiveTablePlugin } from '../plugins/InteractiveTable/createInteractiveTablePlugin';
 import { createMarksPlugins } from '../plugins/Marks/createMarksPlugins';
-import { autoformatRules } from './autoformat';
+import { autoformatRules } from './autoFormat';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
-import { softBreakOptions } from './softBreakOptions';
 import { createAutoFormatCodePlugin } from '../plugins/AutoFormatCode/createAutoFormatCodePlugin';
+import { createSoftBreakPlugin } from '../plugins/createSoftBreakPlugin/createSoftBreakPlugin';
 
 export const plugins = [
   createReactPlugin(),
@@ -45,7 +45,7 @@ export const plugins = [
   createAutoPairsPlugin(),
 
   createExitBreakPlugin(exitBreakOptions),
-  createSoftBreakPlugin(softBreakOptions),
+  createSoftBreakPlugin(),
   createResetNodePlugin(resetBlockTypeOptions),
   createAutoformatPlugin(autoformatRules),
   createCodeVariableHighlightingPlugin(),
