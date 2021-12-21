@@ -13,6 +13,7 @@ export function splitCodeIntoStatements(code: string): string[] {
     parensCountingTokenizer.reset(code)
   ).reduce<string[]>((statements, token) => {
     if (token.type === STATEMENT_SEP_TOKEN_TYPE) {
+      pending.push(token.text);
       statements.push(pending.join(''));
       pending = [];
     } else {

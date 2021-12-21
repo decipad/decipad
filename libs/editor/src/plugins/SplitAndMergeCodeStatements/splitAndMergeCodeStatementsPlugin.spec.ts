@@ -268,4 +268,47 @@ Array [
       ]
       `);
   });
+
+  it('allows adding some code to the new line', () => {
+    editor.apply({
+      type: 'insert_text',
+      path: [0, 1, 0],
+      offset: 4,
+      text: 't = {\n\n}',
+    });
+
+    expect(editor.children).toMatchInlineSnapshot(`
+Array [
+  Object {
+    "children": Array [
+      Object {
+        "children": Array [
+          Object {
+            "text": "a = ",
+          },
+        ],
+        "type": "code_line",
+      },
+      Object {
+        "children": Array [
+          Object {
+            "text": "t = {\n\n}",
+          },
+        ],
+        "type": "code_line",
+      },
+      Object {
+        "children": Array [
+          Object {
+            "text": "b = 2",
+          },
+        ],
+        "type": "code_line",
+      },
+    ],
+    "type": "code_block",
+  },
+]
+`);
+  });
 });

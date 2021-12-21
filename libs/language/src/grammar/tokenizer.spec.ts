@@ -120,4 +120,10 @@ describe('extended tokenizer', () => {
       `"if keyword(if) ws( ) number(1) ws( ) then keyword(then) ws( ) number(2) ws( ) else keyword(else) /stmt/"`
     );
   });
+
+  it('parses newlines correctly', () => {
+    expect(testTokenizer('a = 1\nt = {\n}\nb = 2')).toMatchInlineSnapshot(
+      `"identifier(a) ws( ) equalSign(=) ws( ) number(1) /stmt/ identifier(t) ws( ) equalSign(=) ws( ) leftCurlyBracket({) ws(<newline>) rightCurlyBracket(}) /stmt/ identifier(b) ws( ) equalSign(=) ws( ) number(2)"`
+    );
+  });
 });

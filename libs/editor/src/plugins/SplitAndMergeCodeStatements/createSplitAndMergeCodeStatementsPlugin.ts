@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 /* eslint-disable no-param-reassign */
 // TODO fix node types
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -6,27 +7,14 @@ import {
   getPlatePluginWithOverrides,
   WithOverride,
 } from '@udecode/plate';
-import { Descendant, Element, Node, Text } from 'slate';
+import { Element, Node } from 'slate';
 import { splitCodeIntoStatements } from './splitCodeIntoStatements';
 import { reconcileStatements } from './reconcileStatements';
+import { blockChildrenToCode } from './blockChildrenToCode';
 
 type TypedNode = Node & {
   type: string;
 };
-
-function codeFromCodeBlockChild(child: Descendant): string {
-  if (Text.isText(child)) {
-    return child.text;
-  }
-  if (Element.isElement(child)) {
-    return child.children.map(codeFromCodeBlockChild).join('\n');
-  }
-  throw new Error(`not sure what to do with node${child}`);
-}
-
-function codeFromCodeBlockChildren(children: Descendant[]): string {
-  return children.map(codeFromCodeBlockChild).join('\n');
-}
 
 export const WithSplitAndMergeCodeStatements = (): WithOverride => (editor) => {
   const { normalizeNode } = editor;
@@ -42,8 +30,10 @@ export const WithSplitAndMergeCodeStatements = (): WithOverride => (editor) => {
       const children = Array.from(Node.children(editor, path)).map(
         ([child]) => child
       );
-      const blockCode = codeFromCodeBlockChildren(children);
+      const blockCode = blockChildrenToCode(children);
+      console.log('blockCode:', blockCode);
       const statements = splitCodeIntoStatements(blockCode);
+      console.log('statements:', statements);
       if (
         statements.length &&
         reconcileStatements(editor, statements, children, path)
