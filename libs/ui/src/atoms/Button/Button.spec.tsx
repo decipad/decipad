@@ -31,6 +31,42 @@ describe('when primary', () => {
   });
 });
 
+describe('when extra large', () => {
+  it('has larger vertical padding', () => {
+    const { rerender, getByRole } = render(<Button>text</Button>);
+
+    const normalPaddingTop = Number(
+      getComputedStyle(getByRole('button')).paddingTop.replace(/px$/, '')
+    );
+
+    rerender(<Button extraLarge>text</Button>);
+
+    const extraLargePadding = Number(
+      getComputedStyle(getByRole('button')).paddingTop.replace(/px$/, '')
+    );
+
+    expect(extraLargePadding).toBeGreaterThan(normalPaddingTop);
+  });
+});
+
+describe('when disabled', () => {
+  it('has a different background to normal', () => {
+    const { rerender, getByRole } = render(<Button>text</Button>);
+
+    const normalBackground = String(
+      getComputedStyle(getByRole('button')).backgroundColor
+    );
+
+    rerender(<Button disabled>text</Button>);
+
+    const disabledBackground = String(
+      getComputedStyle(getByRole('button')).backgroundColor
+    );
+
+    expect(normalBackground).not.toEqual(disabledBackground);
+  });
+});
+
 describe('when extra slim', () => {
   it('has lower vertical padding', () => {
     const { rerender, getByRole } = render(<Button>text</Button>);

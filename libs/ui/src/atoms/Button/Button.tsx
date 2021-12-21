@@ -3,7 +3,10 @@ import {
   black,
   cssVar,
   electricGreen200,
+  grey200,
+  grey300,
   p13SemiBold,
+  p16Bold,
   shortAnimationDuration,
   transparency,
   white,
@@ -40,9 +43,19 @@ const extraSlimStyles = css({
   padding: '6px 14px',
 });
 
+const disabledStyles = css({
+  backgroundColor: grey200.rgb,
+  color: grey300.rgb,
+});
+
+const extraLargeStyles = css(p16Bold, {
+  padding: '12px 24px',
+});
+
 type ButtonProps = {
   readonly primary?: boolean;
   readonly extraSlim?: boolean;
+  readonly extraLarge?: boolean;
   readonly children: TextChildren;
   readonly disabled?: boolean;
 } & (
@@ -61,6 +74,7 @@ type ButtonProps = {
 export const Button = ({
   primary = false,
   extraSlim = false,
+  extraLarge = false,
   submit = primary,
   disabled = false,
 
@@ -75,6 +89,8 @@ export const Button = ({
         styles,
         primary && primaryStyles,
         extraSlim && extraSlimStyles,
+        extraLarge && extraLargeStyles,
+        disabled && disabledStyles,
       ])}
     >
       {children}
@@ -83,7 +99,13 @@ export const Button = ({
     <button
       disabled={disabled}
       type={submit ? 'submit' : 'button'}
-      css={[styles, primary && primaryStyles, extraSlim && extraSlimStyles]}
+      css={[
+        styles,
+        primary && primaryStyles,
+        extraSlim && extraSlimStyles,
+        extraLarge && extraLargeStyles,
+        disabled && disabledStyles,
+      ]}
       onClick={(event) => {
         event.preventDefault();
         onClick();

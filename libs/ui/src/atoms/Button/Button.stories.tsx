@@ -23,6 +23,19 @@ export const SecondaryExtraSlim: Story<{ children: string }> = (args) => (
 export const Primary: Story<{ children: string }> = (args) => (
   <Button primary {...args} />
 );
+
 export const PrimaryExtraSlim: Story<{ children: string }> = (args) => (
   <Button primary extraSlim {...args} />
+);
+
+export const Disabled: Story<{ children: string }> = (args) => (
+  <Button disabled {...args} />
+);
+
+export const ExtraLarge: Story<{ children: string }> = (args) => (
+  <Button extraLarge {...args} />
+);
+
+export const DisabledExtraLarge: Story<{ children: string }> = (args) => (
+  <Button disabled extraLarge {...args} />
 );
