@@ -36,7 +36,7 @@ export const WithSplitAndMergeCodeStatements = (): WithOverride => (editor) => {
       console.log('statements:', statements);
       if (
         statements.length &&
-        reconcileStatements(editor, statements, children, path)
+        reconcileStatements(editor, statements, children as Element[], path)
       ) {
         return;
       }

@@ -1,26 +1,29 @@
-import { Descendant, Editor, Node, Text, Transforms, Path } from 'slate';
+/* eslint-disable no-console */
+import { Element, Editor, Node, Transforms, Path } from 'slate';
 import { ELEMENT_CODE_LINE } from '@udecode/plate';
+import { getCodeLineText, incrementLastElementOfPath } from './utils';
 
-function reconcileByMergingWithNext(editor: Editor, path: Path): void {
-  const last = path[path.length - 1];
-  const nextPath = [...path.slice(0, path.length - 2), last + 1];
-  if (Node.has(editor, nextPath)) {
-    // merge the 2 code_line nodes
-    Transforms.mergeNodes(editor, { at: nextPath });
+type TypedNode = Node & {
+  type: string;
+};
 
-    const parentCodeLineLocation = [...path.slice(0, path.length - 1)];
-    const textChildren = Array.from(
-      Editor.nodes(editor, { at: parentCodeLineLocation, mode: 'lowest' })
-    );
-    const textNodeCount = textChildren.length;
-    const softBreakPath = [...parentCodeLineLocation, textNodeCount - 1];
-    Transforms.insertNodes(
-      editor,
-      {
-        text: '\n',
-      } as Descendant,
-      { at: softBreakPath }
-    );
+function reconcileByMergingWithNext(
+  editor: Editor,
+  line: Element,
+  codeLinePath: Path
+): void {
+  const nextCodeLinePath = incrementLastElementOfPath(codeLinePath);
+  if (Node.has(editor, nextCodeLinePath)) {
+    const next = Node.get(editor, nextCodeLinePath);
+    const nextCodeLine = getCodeLineText(next as Element);
+    if (!nextCodeLine.startsWith('\n')) {
+      const currentCodeLine = getCodeLineText(line);
+      Transforms.insertText(editor, `${currentCodeLine}\n`, {
+        at: codeLinePath,
+      });
+    }
+    // merge the 2 code_line nodes: the one at next_path with the current one
+    Transforms.mergeNodes(editor, { at: nextCodeLinePath });
   }
 }
 
@@ -28,101 +31,75 @@ function reconcileBySplitting(
   editor: Editor,
   expectedStatement: string,
   childText: string,
-  path: Path
+  codeLinePath: Path
 ): void {
+  // assumptions: code line at path has only one text element
+
+  // insert one new code line after current one with the rest of the s
   const newNode = {
     type: ELEMENT_CODE_LINE,
     children: [
       {
-        text: expectedStatement,
+        text: childText.slice(expectedStatement.length),
       },
     ],
   };
   Transforms.insertNodes(editor, newNode, {
-    at: path.slice(0, path.length - 1),
+    at: incrementLastElementOfPath(codeLinePath),
   });
-  const newTextPath = [
-    ...path.slice(0, path.length - 2),
-    path[path.length - 2] + 1,
-    path[path.length - 1],
-  ];
-  let remainingText = childText.slice(expectedStatement.length);
-  if (remainingText.startsWith('\n')) {
-    remainingText = remainingText.slice(1);
-  }
-  Transforms.insertText(editor, remainingText, {
-    at: newTextPath,
+  Transforms.insertText(editor, expectedStatement, {
+    at: [...codeLinePath, 0],
   });
 }
 
-function reconcileStatement(
+function reconcileLine(
   editor: Editor,
+  line: Element,
   expectedStatement: string,
-  childText: string,
-  path: Path
-): void {
-  if (expectedStatement.length < childText.length) {
-    reconcileBySplitting(editor, expectedStatement, childText, path);
-  } else if (expectedStatement.length > childText.length) {
-    reconcileByMergingWithNext(editor, path);
-  }
-}
-
-function getChildText(child: Descendant): string {
-  if (Text.isText(child)) {
-    return child.text;
-  }
-  return child.children.map(getChildText).join('\n');
-}
-
-function reconcileChild(
-  editor: Editor,
-  child: Descendant,
-  expectedStatement: string,
-  path: Path
+  codeLinePath: Path
 ): boolean {
-  if (Text.isText(child)) {
-    const childText = child.text;
-    if (childText.length && childText.trim() !== expectedStatement.trim()) {
-      reconcileStatement(editor, expectedStatement, childText, path);
-      return true;
-    }
-  } else if (Node.isNode(child)) {
-    let index = -1;
-    for (const grandChild of child.children) {
-      index += 1;
-      if (
-        reconcileChild(editor, grandChild, expectedStatement, [...path, index])
-      ) {
-        return true;
-      }
-    }
+  if (!Node.isNode) {
+    return false;
   }
-  return false;
+  const text = getCodeLineText(line).trim();
+  if (text === expectedStatement) {
+    return false;
+  }
+  if (line.children.length !== 1) {
+    console.warn('child has more than one text node');
+    return false;
+  }
+  if (text.length > expectedStatement.length) {
+    reconcileBySplitting(editor, expectedStatement, text, codeLinePath);
+  } else {
+    reconcileByMergingWithNext(editor, line, codeLinePath);
+  }
+  return true;
 }
 
 export function reconcileStatements(
   editor: Editor,
   statements: string[],
-  children: Descendant[],
+  codeLines: Element[],
   path: Path
 ): boolean {
   let childIndex = -1;
   let statementIndex = -1;
-  for (const child of children) {
+  for (const line of codeLines) {
     childIndex += 1;
-    const childText = getChildText(child).trim();
+    if (!Node.isNode(line)) {
+      continue;
+    }
+    if ((line as TypedNode).type !== ELEMENT_CODE_LINE) {
+      continue;
+    }
+    const childText = getCodeLineText(line as Element).trim();
     if (!childText) {
       continue;
     }
     statementIndex += 1;
     const expectedText = statements[statementIndex] ?? '';
-    if (
-      reconcileChild(editor, child as unknown as Descendant, expectedText, [
-        ...path,
-        childIndex,
-      ])
-    ) {
+    if (reconcileLine(editor, line, expectedText, [...path, childIndex])) {
       return true;
     }
   }
