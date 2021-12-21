@@ -14,7 +14,6 @@ process.on('unhandledRejection', (err) => {
     {
       name: 'allowlist',
       application_id: process.env.DISCORD_APP_ID,
-      type: 1, // This is an example CHAT_INPUT or Slash Command, with a type of 1
       description: 'manage the Deci allow list',
       options: [
         {
