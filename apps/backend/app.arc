@@ -190,10 +190,14 @@ docsyncupdates
   seq **String
 
 allowlist
-  email *String
+  id *String
 
 superadminusers
   user_id *String
+
+superadminactionlogs
+  id *String
+  expiresAt TTL
 
 @indexes
 users
@@ -323,6 +327,7 @@ usertaggedresources-changes
 fileattachments-changes
 docsyncupdates-changes
 sync-after-connect
+allowlist-changes
 
 @plugins
 s3
