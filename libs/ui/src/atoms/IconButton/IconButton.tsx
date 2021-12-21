@@ -8,7 +8,7 @@ const styles = css({
   borderRadius: '100vmax',
   backgroundColor: cssVar('highlightColor'),
 
-  ':hover, &[data-focused="true"]': {
+  ':hover, :focus': {
     backgroundColor: cssVar('strongHighlightColor'),
   },
 });
