@@ -219,4 +219,21 @@ Array [
       ]
       `);
   });
+
+  it('allows enter after first line', () => {
+    editor.apply({
+      type: 'insert_node',
+      path: [0, 1],
+      node: {
+        type: 'code_block',
+        children: [
+          {
+            text: '',
+          },
+        ],
+      } as Descendant,
+    });
+
+    expect(editor.children).toMatchInlineSnapshot();
+  });
 });
