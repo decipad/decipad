@@ -192,6 +192,9 @@ docsyncupdates
 allowlist
   email *String
 
+superadminusers
+  user_id *String
+
 @indexes
 users
   secret *String

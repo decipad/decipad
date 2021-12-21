@@ -438,6 +438,7 @@ export interface DataTables extends EnhancedDataTables {
   docsync: VersionedDataTable<DocSyncRecord>;
   docsyncupdates: DataTable<DocSyncUpdateRecord>;
   allowlist: DataTable<AllowListRecord>;
+  superadminusers: DataTable<SuperAdminUserRecord>;
 }
 
 export type ConcreteRecord =
@@ -492,9 +493,9 @@ export interface DocSyncUpdateRecord extends TableRecordBase {
   data: string;
 }
 
-export interface AllowListRecord extends TableRecordBase {
-  email: string;
-}
+export type AllowListRecord = TableRecordBase;
+
+export type SuperAdminUserRecord = TableRecordBase;
 
 export type VersionedDataTable<T extends VersionedTableRecord> =
   DataTable<T> & {
