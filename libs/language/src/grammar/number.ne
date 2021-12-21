@@ -27,13 +27,6 @@ number       -> unitlessNumber                          {%
                                                           return numberLiteralFromUnits(n, n.n);
                                                         }
                                                         %}
-number      -> unitlessNumber __:? units               {%
-                                                        (d) => {
-                                                          const [n, _, units] = d;
-                                                          return numberLiteralFromUnits(d, n.n, units)
-                                                        }
-                                                        %}
-
 percentage -> decimal "%"                               {%
                                                         (d) => {
                                                           return numberLiteralFromUnits(d, new Fraction(d[0].n, 100))

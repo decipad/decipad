@@ -21,102 +21,6 @@ function numberLiteralFromUnits(parentNode, n, units = null) {
   return addLoc(node, parentNode);
 }
 
-const abbreviatedPrefixes = {
-  y: 'yocto',
-  z: 'zepto',
-  a: 'atto',
-  f: 'femto',
-  p: 'pico',
-  n: 'nano',
-  μ: 'micro',
-  m: 'milli',
-  c: 'centi',
-  d: 'deci',
-  da: 'deca',
-  h: 'hecto',
-  k: 'kilo',
-  M: 'mega',
-  G: 'giga',
-  T: 'tera',
-  P: 'peta',
-  E: 'exa',
-  Z: 'zetta',
-  Y: 'yotta',
-};
-
-const multiplierPrefixes = {
-  yocto: new Fraction(1, 1_000_000_000_000_000_000_000_000), // 1e-24,
-  zepto: new Fraction(1, 1_000_000_000_000_000_000_000), // 1e-21,
-  atto: new Fraction(1, 1_000_000_000_000_000_000), // 1e-18,
-  femto: new Fraction(1, 1_000_000_000_000_000), // 1e-15,
-  pico: new Fraction(1, 1_000_000_000_000), // 1e-12,
-  nano: new Fraction(1, 1_000_000_000), // 1e-9,
-  micro: new Fraction(1, 1_000_000), // 1e-6,
-  milli: new Fraction(1, 1_000), // 1e-3,
-  centi: new Fraction(1, 100), // 1e-2,
-  deci: new Fraction(1, 10), // 1e-1,
-  deca: new Fraction(10), // 1e1,
-  hecto: new Fraction(100), // 1e2,
-  kilo: new Fraction(1_000), // 1e3,
-  mega: new Fraction(1_000_000), // 1e6,
-  giga: new Fraction(1_000_000_000), // 1e9,
-  tera: new Fraction(1_000_000_000_000), // 1e12,
-  peta: new Fraction(1_000_000_000_000_000), // 1e15,
-  exa: new Fraction(1_000_000_000_000_000_000), // 1e18,
-  zetta: new Fraction(1_000_000_000_000_000_000_000), // 1e21,
-  yotta: new Fraction(1_000_000_000_000_000_000_000_000), // 1e24,
-};
-
-const trimPrefix = (unitName) => {
-  for (const fullPrefix of Object.keys(multiplierPrefixes)) {
-    if (unitName.indexOf(fullPrefix) === 0) {
-      return [
-        multiplierPrefixes[fullPrefix],
-        unitName.substring(fullPrefix.length),
-      ];
-    }
-  }
-  if (unitName.startsWith('da')) {
-    return [multiplierPrefixes.deca, unitName.slice(2)];
-  } else if (unitName[0] in abbreviatedPrefixes) {
-    const prefix = abbreviatedPrefixes[unitName[0]];
-    return [multiplierPrefixes[prefix], unitName.slice(1)];
-  } else {
-    for (const [prefix, multiplier] of Object.entries(multiplierPrefixes)) {
-      if (unitName.startsWith(prefix)) {
-        return [multiplier, unitName.slice(prefix.length)];
-      }
-    }
-    return [new Fraction(1), unitName];
-  }
-};
-
-const parseUnit = (unitString) => {
-  if (knowsUnit(unitString)) {
-    return {
-      unit: unitString,
-      exp: 1n,
-      multiplier: new Fraction(1),
-      known: true,
-    };
-  } else {
-    let [multiplier, name] = trimPrefix(unitString);
-    const known = knowsUnit(name);
-
-    if (!known) {
-      name = unitString;
-      multiplier = new Fraction(1);
-    }
-
-    return {
-      unit: name,
-      exp: 1n,
-      multiplier,
-      known,
-    };
-  }
-};
-
 const returnMonth = (month) => () => ({ month });
 
 const joinDateParts = (dateParts) => {
@@ -151,7 +55,7 @@ const makeDateFragmentReader =
 
 import { knowsUnit } from '../units';
 
-const reservedWords = new Set([
+const initialReservedWords = new Set([
   'in',
   'as',
   'to',
@@ -165,8 +69,6 @@ const reservedWords = new Set([
   'else',
   'through',
   'date',
-  'function',
-  'select',
   'and',
   'not',
   'or',
@@ -218,6 +120,12 @@ const timeUnitStrings = new Set([
   'seconds',
   'millisecond',
   'milliseconds',
+]);
+
+const reservedWords = new Set([
+  ...initialReservedWords,
+  ...monthStrings,
+  ...timeUnitStrings,
 ]);
 
 function isReservedWord(str) {
@@ -379,22 +287,6 @@ let ParserRules = [
       return numberLiteralFromUnits(n, n.n);
     },
   },
-  { name: 'number$ebnf$1', symbols: ['__'], postprocess: id },
-  {
-    name: 'number$ebnf$1',
-    symbols: [],
-    postprocess: function (d) {
-      return null;
-    },
-  },
-  {
-    name: 'number',
-    symbols: ['unitlessNumber', 'number$ebnf$1', 'units'],
-    postprocess: (d) => {
-      const [n, _, units] = d;
-      return numberLiteralFromUnits(d, n.n, units);
-    },
-  },
   {
     name: 'percentage',
     symbols: ['decimal', { literal: '%' }],
@@ -444,64 +336,6 @@ let ParserRules = [
           number
         );
       }
-    },
-  },
-  {
-    name: 'units',
-    symbols: ['unitBit'],
-    postprocess: ([units]) =>
-      addLoc(
-        {
-          type: 'units',
-          args: units.units,
-        },
-        units
-      ),
-  },
-  {
-    name: 'unitBit',
-    symbols: ['unit'],
-    postprocess: ([u]) => addLoc({ units: [u] }, u),
-  },
-  {
-    name: 'unitBit',
-    symbols: ['unit', { literal: '*' }, 'unitBit'],
-    postprocess: (d) =>
-      addArrayLoc(
-        {
-          units: [d[0], ...d[2].units],
-        },
-        d
-      ),
-  },
-  {
-    name: 'unitBit',
-    symbols: ['unit', { literal: '/' }, 'unitBit'],
-    postprocess: (d) => {
-      const [second, ...rest] = d[2].units;
-
-      return addArrayLoc(
-        {
-          units: [d[0], { ...second, exp: -second.exp }, ...rest],
-        },
-        d
-      );
-    },
-  },
-  { name: 'unit', symbols: ['unitName'], postprocess: id },
-  {
-    name: 'unitName',
-    symbols: [
-      tokenizer.has('identifier') ? { type: 'identifier' } : identifier,
-    ],
-    postprocess: ([ident]) => addLoc(parseUnit(ident.value), ident),
-  },
-  {
-    name: 'unit',
-    symbols: ['unitName', { literal: '^' }, 'int'],
-    postprocess: ([unit, _, exponent]) => {
-      unit.exp *= BigInt(exponent.n);
-      return addLoc(unit, unit, exponent);
     },
   },
   {
@@ -1172,7 +1006,7 @@ let ParserRules = [
   { name: 'asExp$subexpression$1', symbols: [{ literal: 'in' }] },
   {
     name: 'asExp',
-    symbols: ['asExp', '_', 'asExp$subexpression$1', '_', 'units'],
+    symbols: ['asExp', '_', 'asExp$subexpression$1', '_', 'genericIdentifier'],
     postprocess: (d, _l, reject) => {
       const exp = d[0];
       const unit = d[4];
@@ -1229,6 +1063,34 @@ let ParserRules = [
     },
   },
   { name: 'addSubOp', symbols: ['primary'], postprocess: id },
+  {
+    name: 'addSubOp',
+    symbols: ['addSubOp', '_', 'primary'],
+    postprocess: (d) => {
+      const left = d[0];
+      const right = d[2];
+
+      return addArrayLoc(
+        {
+          type: 'function-call',
+          args: [
+            {
+              type: 'funcref',
+              args: ['*'],
+            },
+            addArrayLoc(
+              {
+                type: 'argument-list',
+                args: [left, right],
+              },
+              d
+            ),
+          ],
+        },
+        d
+      );
+    },
+  },
   {
     name: 'addSubOp',
     symbols: ['addSubOp', '_', 'multiplicativeOperator', '_', 'primary'],

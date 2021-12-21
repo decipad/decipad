@@ -11,7 +11,6 @@ import { parensCountingTokenizer as tokenizer } from './tokenizer'
 @include "./white-space.ne"
 @include "./literal.ne"
 @include "./number.ne"
-@include "./unit.ne"
 @include "./string.ne"
 @include "./date.ne"
 @include "./column.ne"
@@ -26,9 +25,9 @@ import { parensCountingTokenizer as tokenizer } from './tokenizer'
 
 @{%
 
-import { knowsUnit } from '../units'
+import { knowsUnit } from '../units';
 
-const reservedWords = new Set([
+const initialReservedWords = new Set([
   'in',
   'as',
   'to',
@@ -42,13 +41,11 @@ const reservedWords = new Set([
   'else',
   'through',
   'date',
-  'function',
-  'select',
   'and',
   'not',
   'or',
   'with'
-])
+]);
 
 const monthStrings = new Set([
   'Jan',
@@ -74,7 +71,7 @@ const monthStrings = new Set([
   'November',
   'Dec',
   'December'
-])
+]);
 
 const timeUnitStrings = new Set([
   'year',
@@ -95,7 +92,9 @@ const timeUnitStrings = new Set([
   'seconds',
   'millisecond',
   'milliseconds',
-])
+]);
+
+const reservedWords = new Set([...initialReservedWords, ...monthStrings, ...timeUnitStrings]);
 
 function isReservedWord(str) {
   return reservedWords.has(str)

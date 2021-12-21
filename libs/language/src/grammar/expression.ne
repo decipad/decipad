@@ -19,7 +19,7 @@ overExp       -> overExp _ "over" _ genericIdentifier   {%
                                                         %}
 
 asExp         -> divMulOp                               {% id %}
-asExp         -> asExp _ ("as" | "to" | "in") _ units   {%
+asExp         -> asExp _ ("as" | "to" | "in") _ genericIdentifier   {%
                                                         (d, _l, reject) => {
                                                           const exp = d[0]
                                                           const unit = d[4]
@@ -64,6 +64,26 @@ divMulOp      -> divMulOp _ additiveOperator _ addSubOp {%
                                                         %}
 
 addSubOp     -> primary                                 {% id %}
+addSubOp     -> addSubOp _ primary                      {%
+                                                        (d) => {
+                                                          const left = d[0]
+                                                          const right = d[2]
+
+                                                          return addArrayLoc({
+                                                            type: 'function-call',
+                                                            args: [
+                                                              {
+                                                                type: 'funcref',
+                                                                args: ['*'],
+                                                              },
+                                                              addArrayLoc({
+                                                                type: 'argument-list',
+                                                                args: [left, right]
+                                                              }, d)
+                                                            ],
+                                                          }, d)
+                                                        }
+                                                        %}
 addSubOp     -> addSubOp _ multiplicativeOperator _ primary {%
                                                         (d) => {
                                                           const left = d[0]
