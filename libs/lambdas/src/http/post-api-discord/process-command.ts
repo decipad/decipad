@@ -5,7 +5,7 @@ import { Command, CommandReply } from './command';
 import commands from './commands';
 
 async function verifyAuth(command: Command) {
-  const discordUser = getDefined(command.user, 'no command user');
+  const discordUser = getDefined(command.member?.user, 'no command user');
   const userKeyId = `discord:${discordUser.id}`;
 
   const data = await tables();
