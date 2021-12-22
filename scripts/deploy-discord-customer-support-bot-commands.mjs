@@ -20,7 +20,7 @@ process.on('unhandledRejection', (err) => {
         {
           name: 'add',
           description: 'adds an entry to the allow list',
-          type: 2,
+          type: 1,
           options: [
             {
               name: 'email',
@@ -33,7 +33,7 @@ process.on('unhandledRejection', (err) => {
         {
           name: 'remove',
           description: 'removes an entry from the allow list',
-          type: 2,
+          type: 1,
           options: [
             {
               name: 'email',
