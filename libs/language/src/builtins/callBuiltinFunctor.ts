@@ -15,7 +15,7 @@ export const callBuiltinFunctor = (
 ): Type => {
   const error = givenArguments.find(typeHasError);
   if (error) {
-    throw error.errorCause;
+    return error;
   }
 
   const op = getOperatorByName(opName);

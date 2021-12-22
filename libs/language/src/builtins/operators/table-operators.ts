@@ -11,7 +11,6 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
   lookup: {
     argCount: 2,
     functorNoAutomap: ([table, cond]) => {
-      console.log(table);
       return Type.combine(
         table.isTable().withMinimumColumnCount(1),
         Type.either(
