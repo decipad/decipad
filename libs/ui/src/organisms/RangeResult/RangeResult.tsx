@@ -13,8 +13,9 @@ export const RangeResult = ({
 
   return (
     <span>
-      <CodeResult type={rangeOf} value={value[0]} variant={variant} /> &rarr;{' '}
-      <CodeResult type={rangeOf} value={value[1]} variant={variant} />
+      <CodeResult type={rangeOf} value={value && value[0]} variant={variant} />{' '}
+      &rarr;{' '}
+      <CodeResult type={rangeOf} value={value && value[1]} variant={variant} />
     </span>
   );
 };
