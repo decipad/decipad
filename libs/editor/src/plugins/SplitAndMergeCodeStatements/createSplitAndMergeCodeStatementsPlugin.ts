@@ -31,9 +31,7 @@ export const WithSplitAndMergeCodeStatements = (): WithOverride => (editor) => {
         ([child]) => child
       );
       const blockCode = blockChildrenToCode(children);
-      console.log('blockCode:', blockCode);
       const statements = splitCodeIntoStatements(blockCode);
-      console.log('statements:', statements);
       if (
         statements.length &&
         reconcileStatements(editor, statements, children as Element[], path)
