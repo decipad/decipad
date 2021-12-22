@@ -100,7 +100,10 @@ Employees = {
 }
 
 lookup(Employees, "Peter")
-==> Peter, Germany
+==> {
+  name = 'Peter',
+  Office = 'Germany'
+}
 ```
 
 ### Notebook
