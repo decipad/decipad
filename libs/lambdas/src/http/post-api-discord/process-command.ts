@@ -27,11 +27,16 @@ async function verifyAuth(command: Command) {
 async function parseAndReplyToCommand(command: Command): Promise<string> {
   await verifyAuth(command);
   const commandData = getDefined(command.data, 'no command data');
-  const processor = commands[commandData.name];
-  if (!processor) {
-    throw Boom.notFound(`Invalid command name ${commandData.name}`);
+  switch (commandData.name) {
+    case 'allowlist':
+      return commands.allowlist(commandData.options);
+    case 'superadmins':
+      return commands.superadmins(commandData.options);
+    default:
+      throw Boom.notImplemented(
+        `command not recognized: ${(commandData as Command['data'])?.name}`
+      );
   }
-  return processor(commandData.options);
 }
 
 export async function processCommand(command: Command): Promise<CommandReply> {

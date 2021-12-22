@@ -31,7 +31,8 @@ export async function queryAccessibleResources({
 
   if (parentResourceUri) {
     q.FilterExpression = 'parent_resource_uri = :parent_resource_uri';
-    q.ExpressionAttributeValues[':parent_resource_uri'] = parentResourceUri;
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    q.ExpressionAttributeValues![':parent_resource_uri'] = parentResourceUri;
   }
 
   const permissions = (await data.permissions.query(q)).Items;
