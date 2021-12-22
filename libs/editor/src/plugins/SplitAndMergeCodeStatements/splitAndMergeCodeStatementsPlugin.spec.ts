@@ -159,30 +159,31 @@ Array [
     });
 
     expect(editor.children).toMatchInlineSnapshot(`
-      Array [
-        Object {
-          "children": Array [
-            Object {
-              "children": Array [
-                Object {
-                  "text": "a = 1",
-                },
-              ],
-              "type": "code_line",
-            },
-            Object {
-              "children": Array [
-                Object {
-                  "text": "b = 2",
-                },
-              ],
-              "type": "code_line",
-            },
-          ],
-          "type": "code_block",
-        },
-      ]
-      `);
+Array [
+  Object {
+    "children": Array [
+      Object {
+        "children": Array [
+          Object {
+            "text": "a = 1",
+          },
+        ],
+        "type": "code_line",
+      },
+      Object {
+        "children": Array [
+          Object {
+            "text": "
+b = 2",
+          },
+        ],
+        "type": "code_line",
+      },
+    ],
+    "type": "code_block",
+  },
+]
+`);
   });
 
   it('allows removing a bit of the first line', () => {
@@ -194,30 +195,31 @@ Array [
     });
 
     expect(editor.children).toMatchInlineSnapshot(`
-      Array [
-        Object {
-          "children": Array [
-            Object {
-              "children": Array [
-                Object {
-                  "text": "a = ",
-                },
-              ],
-              "type": "code_line",
-            },
-            Object {
-              "children": Array [
-                Object {
-                  "text": "b = 2",
-                },
-              ],
-              "type": "code_line",
-            },
-          ],
-          "type": "code_block",
-        },
-      ]
-      `);
+Array [
+  Object {
+    "children": Array [
+      Object {
+        "children": Array [
+          Object {
+            "text": "a = ",
+          },
+        ],
+        "type": "code_line",
+      },
+      Object {
+        "children": Array [
+          Object {
+            "text": "
+b = 2",
+          },
+        ],
+        "type": "code_line",
+      },
+    ],
+    "type": "code_block",
+  },
+]
+`);
   });
 
   it('allows enter after first line', () => {
@@ -235,38 +237,39 @@ Array [
     });
 
     expect(editor.children).toMatchInlineSnapshot(`
-      Array [
-        Object {
-          "children": Array [
-            Object {
-              "children": Array [
-                Object {
-                  "text": "a = ",
-                },
-              ],
-              "type": "code_line",
-            },
-            Object {
-              "children": Array [
-                Object {
-                  "text": "",
-                },
-              ],
-              "type": "code_line",
-            },
-            Object {
-              "children": Array [
-                Object {
-                  "text": "b = 2",
-                },
-              ],
-              "type": "code_line",
-            },
-          ],
-          "type": "code_block",
-        },
-      ]
-      `);
+Array [
+  Object {
+    "children": Array [
+      Object {
+        "children": Array [
+          Object {
+            "text": "a = ",
+          },
+        ],
+        "type": "code_line",
+      },
+      Object {
+        "children": Array [
+          Object {
+            "text": "",
+          },
+        ],
+        "type": "code_line",
+      },
+      Object {
+        "children": Array [
+          Object {
+            "text": "
+b = 2",
+          },
+        ],
+        "type": "code_line",
+      },
+    ],
+    "type": "code_block",
+  },
+]
+`);
   });
 
   it('allows adding some code to the new line', () => {
@@ -292,7 +295,9 @@ Array [
       Object {
         "children": Array [
           Object {
-            "text": "t = {\n\n}",
+            "text": "t = {
+
+}",
           },
         ],
         "type": "code_line",
@@ -300,7 +305,8 @@ Array [
       Object {
         "children": Array [
           Object {
-            "text": "b = 2",
+            "text": "
+b = 2",
           },
         ],
         "type": "code_line",
