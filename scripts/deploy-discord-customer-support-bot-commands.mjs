@@ -13,6 +13,7 @@ process.on('unhandledRejection', (err) => {
   const commands = [
     {
       name: 'allowlist',
+      type: 1,
       application_id: process.env.DISCORD_APP_ID,
       description: 'manage the Deci allow list',
       options: [
