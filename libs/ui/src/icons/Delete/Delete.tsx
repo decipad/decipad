@@ -18,8 +18,8 @@ export const Delete = (): ReturnType<React.FC> => (
       d="M6.07147 4.14461V3.50182C6.07147 2.55515 6.83887 1.78772 7.78557 1.78772H8.2141C9.16079 1.78772 9.9282 2.55515 9.9282 3.50182V4.14461"
       stroke={cssVar('normalTextColor')}
       strokeWidth="1.28"
-      stroke-linecap="round"
-      stroke-linejoin="round"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     />
     <path
       d="M2.00128 4.35883H14"
