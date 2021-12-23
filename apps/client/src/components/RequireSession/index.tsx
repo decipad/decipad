@@ -27,6 +27,5 @@ export function RequireSession({
     return <>Loading...</>;
   }
 
-  // TODO: we need a login screen. For now, Landing will do.
   return <Landing />;
 }
