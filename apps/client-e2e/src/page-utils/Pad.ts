@@ -85,3 +85,17 @@ export async function writeInTable(text: string) {
   await keyPress('Tab'); // places to add columns and rows
   await page.keyboard.type(text);
 }
+export async function createCalculationBlock(decilang: string) {
+  await keyPress('ArrowDown');
+  await keyPress('Enter'); // And make a new line
+  await page.keyboard.type('/calc');
+  await keyPress('Tab');
+  await keyPress('Enter');
+  await page.keyboard.type(decilang);
+  await keyPress('ArrowDown');
+}
+
+export const emptyPad = [
+  { type: 'h1', text: '' },
+  { type: 'p', text: '' },
+];
