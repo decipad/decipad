@@ -2,6 +2,7 @@ import { ElementHandle } from 'playwright';
 import { withNewUser, timeout } from '../utils';
 import { getTagName } from './Page';
 import { clickNewPadButton, navigateToWorkspacePage } from './Workspace';
+import { navigateToPlayground } from './Playground';
 
 interface PadElement {
   type: string;
@@ -20,6 +21,11 @@ export async function setUp() {
     clickNewPadButton(),
     page.waitForNavigation({ url: '/workspaces/*/pads/*' }),
   ]);
+  await waitForEditorToLoad();
+}
+
+export async function goToPlayground() {
+  await navigateToPlayground();
   await waitForEditorToLoad();
 }
 
