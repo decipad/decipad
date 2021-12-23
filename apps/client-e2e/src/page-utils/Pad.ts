@@ -65,3 +65,17 @@ export async function keyPress(k: string) {
   await page.keyboard.press(k);
   await timeout(500);
 }
+
+export async function createTable() {
+  await keyPress('ArrowDown');
+  await keyPress('Enter'); // And make a new line
+  await page.keyboard.type('/table');
+  await keyPress('Tab');
+  await keyPress('Enter');
+}
+
+export async function writeInTable(text: string) {
+  await keyPress('Tab'); // always two tabs cause there's
+  await keyPress('Tab'); // places to add columns and rows
+  await page.keyboard.type(text);
+}
