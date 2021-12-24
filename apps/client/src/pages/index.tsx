@@ -1,7 +1,7 @@
 /* eslint-disable no-underscore-dangle */
 import { ApolloProvider } from '@apollo/client';
 import { ChakraProvider } from '@chakra-ui/react';
-import { GlobalStyles, theme } from '@decipad/ui';
+import { atoms, GlobalStyles, theme } from '@decipad/ui';
 import {
   init,
   reactRouterV5Instrumentation,
@@ -81,7 +81,11 @@ function Index({ pageProps = {} }) {
           />
         )}
       </Head>
-      <ToastProvider autoDismiss placement="bottom-right">
+      <ToastProvider
+        components={{ Toast: atoms.Toast }}
+        autoDismiss
+        placement="bottom-right"
+      >
         <AuthProvider session={session ?? undefined}>
           <ApolloProvider client={apolloClient}>
             <GlobalStyles>
