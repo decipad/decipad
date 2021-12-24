@@ -187,8 +187,7 @@ export function withDocSync(
   const beforeConnect = async (provider: WebsocketProvider) => {
     try {
       provider.serverUrl = await wsAddress(docId);
-      const token = authSecret || (await fetchToken());
-      provider.protocol = token;
+      provider.protocol = authSecret || (await fetchToken());
     } catch (err) {
       // eslint-disable-next-line no-console
       console.error(err);

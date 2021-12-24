@@ -78,7 +78,7 @@ test('connection', (ctx) => {
         protocol: user.token,
         beforeConnect: (p) => {
           // eslint-disable-next-line no-param-reassign
-          p.serverUrl = ctx.websocketURL(pad.id);
+          p.serverUrl = `${ctx.websocketURL()}?docid=${pad.id}`;
         },
       });
 
@@ -130,7 +130,7 @@ test('connection', (ctx) => {
         connectBc: false,
         beforeConnect: (p) => {
           // eslint-disable-next-line no-param-reassign
-          p.serverUrl = ctx.websocketURL(pad.id);
+          p.serverUrl = `${ctx.websocketURL()}?docid=${pad.id}`;
         },
       });
 
