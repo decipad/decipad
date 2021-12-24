@@ -32,8 +32,7 @@ describe('pad table', () => {
   });
 
   it('can name a table using [tab]s', async () => {
-    await keyPress('Tab'); // Move `p` block
-    await keyPress('Tab');
+    await page.click('[placeholder="TableName"]');
     await page.keyboard.type('A');
     await keyPress('Enter');
     const tableTitle = await page.getAttribute(
@@ -85,6 +84,7 @@ describe('pad table', () => {
     await page.click('text=CreateAdd row');
     const third = await page.$(':nth-match(input, 5)');
     await third?.click();
+
     await keyPress('7');
     await keyPress('Enter');
 
@@ -97,19 +97,11 @@ describe('pad table', () => {
     await page.click('button:has-text("Create")');
     await page.click(':nth-match([placeholder="ColumnName"], 2)');
     await keyPress('Y');
-    await keyPress('Tab');
-    await keyPress('Tab');
-    await keyPress('Tab');
-    await page.keyboard.type('2020-01-01');
-    await keyPress('Tab');
-    await keyPress('Tab');
-    await keyPress('Tab');
-    await page.keyboard.type('2020-02-01');
-    await keyPress('Tab');
-    await keyPress('Tab');
-    await keyPress('Tab');
-    await page.keyboard.type('2020-03-01');
+    await writeInTable('2020-01-01', 2); // 2 columns, more `Tab`
+    await writeInTable('2020-02-01', 2);
+    await writeInTable('2020-03-01', 2);
     await keyPress('Enter');
+
     const inputs = await page.$$('tr input');
 
     expect(await inputs[2].getAttribute('value')).toBe('1');

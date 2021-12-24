@@ -80,11 +80,19 @@ export async function createTable() {
   await keyPress('Enter');
 }
 
-export async function writeInTable(text: string) {
-  await keyPress('Tab'); // always two tabs cause there's
-  await keyPress('Tab'); // places to add columns and rows
+export async function writeInTable(text: string, columns = 1) {
+  //
+  // you need two tabs to get to the next value
+  // when you have one column
+  // spread is just to get a range from 0 to columns + 1
+  //
+  const tabs = [...Array(columns + 1).keys()].map(() => {
+    return keyPress('Tab');
+  });
+  await Promise.all(tabs);
   await page.keyboard.type(text);
 }
+
 export async function createCalculationBlock(decilang: string) {
   await keyPress('ArrowDown');
   await keyPress('Enter'); // And make a new line
