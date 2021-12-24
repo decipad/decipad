@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { Table, Folder, Docs, Link } from '../../icons';
+import { Success, Warning } from '../../icons';
 import { black, transparency, white } from '../../primitives';
 
 type Appearance = 'info' | 'error' | 'success' | 'warning';
@@ -20,10 +20,10 @@ const getAppearanceType = (appearance: Appearance) => {
 
 const getIconType = (appearance: Appearance) => {
   const type = {
-    error: <Docs />,
-    info: <Folder />,
-    success: <Table />,
-    warning: <Link />,
+    error: <Warning />,
+    info: <Success />,
+    success: <Success />,
+    warning: <Warning />,
   };
 
   return type[appearance] || type.info;
