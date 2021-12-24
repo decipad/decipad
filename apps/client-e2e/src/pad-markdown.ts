@@ -1,7 +1,11 @@
 import waitFor from 'wait-for-expect';
-import { focusOnBody, setUp, waitForEditorToLoad } from './page-utils/Pad';
+import {
+  focusOnBody,
+  goToPlayground,
+  waitForEditorToLoad,
+} from './page-utils/Pad';
 
-beforeAll(setUp);
+beforeAll(goToPlayground);
 
 beforeEach(waitForEditorToLoad);
 
