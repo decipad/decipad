@@ -76,13 +76,22 @@ test('connection', (ctx) => {
       doc = new YDoc();
       provider = new WebsocketProvider(doc, {
         protocol: user.token,
+        beforeConnect: (p) => {
+          // eslint-disable-next-line no-param-reassign
+          p.serverUrl = ctx.websocketURL(pad.id);
+        },
       });
-      provider.serverUrl = ctx.websocketURL(pad.id);
-      provider.once('status', (status: WSStatus) => {
-        expect(status).toMatchObject({
-          status: 'connected',
+
+      provider.once('status', (status1: WSStatus) => {
+        expect(status1).toMatchObject({
+          status: 'connecting',
         });
-        resolve();
+        provider!.once('status', (status2: WSStatus) => {
+          expect(status2).toMatchObject({
+            status: 'connected',
+          });
+          resolve();
+        });
       });
     });
   });
@@ -119,13 +128,22 @@ test('connection', (ctx) => {
       provider = new WebsocketProvider(doc, {
         protocol: user.token,
         connectBc: false,
+        beforeConnect: (p) => {
+          // eslint-disable-next-line no-param-reassign
+          p.serverUrl = ctx.websocketURL(pad.id);
+        },
       });
-      provider.serverUrl = ctx.websocketURL(pad.id);
-      provider.once('status', (status: WSStatus) => {
-        expect(status).toMatchObject({
-          status: 'connected',
+
+      provider.once('status', (status1: WSStatus) => {
+        expect(status1).toMatchObject({
+          status: 'connecting',
         });
-        resolve();
+        provider!.once('status', (status2: WSStatus) => {
+          expect(status2).toMatchObject({
+            status: 'connected',
+          });
+          resolve();
+        });
       });
     });
   });
