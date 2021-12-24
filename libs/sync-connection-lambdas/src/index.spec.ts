@@ -74,9 +74,10 @@ test('connection', (ctx) => {
     const user = await ctx.auth();
     await new Promise<void>((resolve) => {
       doc = new YDoc();
-      provider = new WebsocketProvider(ctx.websocketURL(pad.id), doc, {
+      provider = new WebsocketProvider(doc, {
         protocol: user.token,
       });
+      provider.serverUrl = ctx.websocketURL(pad.id);
       provider.once('status', (status: WSStatus) => {
         expect(status).toMatchObject({
           status: 'connected',
@@ -115,10 +116,11 @@ test('connection', (ctx) => {
     const user = await ctx.auth();
     await new Promise<void>((resolve) => {
       doc = new YDoc();
-      provider = new WebsocketProvider(ctx.websocketURL(pad.id), doc, {
+      provider = new WebsocketProvider(doc, {
         protocol: user.token,
         connectBc: false,
       });
+      provider.serverUrl = ctx.websocketURL(pad.id);
       provider.once('status', (status: WSStatus) => {
         expect(status).toMatchObject({
           status: 'connected',
