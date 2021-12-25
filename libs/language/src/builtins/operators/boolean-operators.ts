@@ -11,7 +11,7 @@ const booleanBinopFunctor = ([left, right]: Type[]): Type =>
 export const booleanOperators: Record<string, BuiltinSpec> = {
   '!': {
     argCount: 1,
-    fn: (a) => !a,
+    fn: (a) => an't,
     functor: ([a]) => a.isScalar('boolean'),
   },
   not: {
