@@ -316,7 +316,7 @@ export class WebsocketProvider extends Observable<string> {
   _WS: typeof WebSocket;
   awareness: awarenessProtocol.Awareness;
   willConnectBc: boolean;
-  bcChannel: string | undefined;
+  bcChannel?: string;
   url: string | undefined;
   shouldConnect: boolean;
   ws: WebSocket | undefined;
