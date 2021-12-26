@@ -426,11 +426,9 @@ export class WebsocketProvider extends Observable<string> {
   }
 
   set serverUrl(serverUrl: string) {
-    while (serverUrl[serverUrl.length - 1] === '/') {
-      serverUrl = serverUrl.slice(0, serverUrl.length - 1);
-    }
-    this.bcChannel = serverUrl;
-    this.url = serverUrl;
+    const url = new URL(serverUrl).href;
+    this.bcChannel = url;
+    this.url = url;
   }
 
   send(message: Uint8Array): void {

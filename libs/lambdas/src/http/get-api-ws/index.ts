@@ -6,7 +6,6 @@ export const handler: HttpHandler = async () => {
     process.env.ARC_WSS_URL,
     'need ARC_WSS_URL environment variable to be defined'
   );
-  console.log('wssAddress:', wssAddress);
   return {
     statusCode: 200,
     body: wssAddress,
