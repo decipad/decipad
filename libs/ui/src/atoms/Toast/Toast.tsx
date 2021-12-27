@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
+import { cssVar, p14Regular, black, transparency } from '../../primitives';
 import { Success, Warning } from '../../icons';
-import { black, transparency, white } from '../../primitives';
 
 type Appearance = 'info' | 'error' | 'success' | 'warning';
 type ToastProps = {
@@ -9,9 +9,9 @@ type ToastProps = {
 
 const getAppearanceType = (appearance: Appearance) => {
   const type = {
-    error: warningStyle,
+    error: errorStyle,
     info: infoStyle,
-    success: warningStyle,
+    success: successStyle,
     warning: warningStyle,
   };
 
@@ -29,33 +29,37 @@ const getIconType = (appearance: Appearance) => {
   return type[appearance] || type.info;
 };
 
-const baseStyles = css({
+const baseStyles = css(p14Regular, {
   display: 'grid',
   gridTemplateColumns: 'auto 1fr',
   alignItems: 'center',
 
   borderRadius: '8px',
-  boxShadow: `0px 4px 8px ${transparency(black, 0.08).rgba}`,
+  boxShadow: `0px 2px 24px -4px ${transparency(black, 0.08).rgba}`,
 
   padding: '6px 12px',
   marginBottom: '8px',
   maxWidth: '300px',
 });
 
-const infoStyle = css({
-  backgroundColor: black.rgb,
-  color: white.rgb,
-  border: '1px solid black',
-
-  ...baseStyles,
+const errorStyle = css(baseStyles, {
+  backgroundColor: cssVar('normalDangerColor'),
+  color: cssVar('backgroundColor'),
 });
 
-const warningStyle = css({
-  backgroundColor: white.rgb,
-  color: black.rgb,
-  border: '1px solid black',
+const infoStyle = css(baseStyles, {
+  backgroundColor: cssVar('strongTextColor'),
+  color: cssVar('backgroundColor'),
+});
 
-  ...baseStyles,
+const successStyle = css(baseStyles, {
+  backgroundColor: cssVar('normalBrandColor'),
+  color: cssVar('strongTextColor'),
+});
+
+const warningStyle = css(baseStyles, {
+  backgroundColor: cssVar('normalWarningColor'),
+  color: cssVar('backgroundColor'),
 });
 
 const iconStyles = css({
