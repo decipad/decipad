@@ -29,6 +29,7 @@ async function parseAndReplyToCommand(command: Command): Promise<string> {
   const commandData = getDefined(command.data, 'no command data');
   switch (commandData.name) {
     case 'allowlist': {
+      console.log('HERE', commandData.name);
       return commands.allowlist(commandData.options);
     }
     case 'superadmins': {

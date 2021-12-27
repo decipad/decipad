@@ -71,7 +71,7 @@ process.on('unhandledRejection', (err) => {
         },
         {
           name: 'remove',
-          description: 'removes an entry from the superadmins list',
+          description: 'removes a discord user from the superadmins list',
           type: 1,
           options: [
             {
@@ -85,7 +85,7 @@ process.on('unhandledRejection', (err) => {
         },
         {
           name: 'is',
-          description: 'lists all entries in the superadmins list',
+          description: 'lists all discord users in the superadmins list',
           type: 1,
           options: [
             {
