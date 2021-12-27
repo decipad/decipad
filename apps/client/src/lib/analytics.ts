@@ -13,4 +13,5 @@ export const loadAnalytics = async (): Promise<Analytics | void> => {
   }
   const [response] = await AnalyticsBrowser.load({ writeKey });
   analytics = response;
+  return response;
 };
