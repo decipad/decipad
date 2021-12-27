@@ -1,6 +1,12 @@
 import { Descendant } from 'slate';
 import { blockChildrenToCode } from './blockChildrenToCode';
 
+const codeLine = (text: string): Descendant =>
+  ({
+    type: 'code_line',
+    children: [{ text }],
+  } as Descendant);
+
 describe('blockChildrenToCode', () => {
   it('works on no children', () => {
     const children: Descendant[] = [];
@@ -29,26 +35,11 @@ describe('blockChildrenToCode', () => {
 
   it('concatenates multiple incomplete code_line nodes into different lines', () => {
     const children: Descendant[] = [
-      {
-        type: 'code_line',
-        children: [{ text: 'a = 1' }],
-      } as Descendant,
-      {
-        type: 'code_line',
-        children: [{ text: 't = {' }],
-      } as Descendant,
-      {
-        type: 'code_line',
-        children: [{ text: '' }],
-      } as Descendant,
-      {
-        type: 'code_line',
-        children: [{ text: '}' }],
-      } as Descendant,
-      {
-        type: 'code_line',
-        children: [{ text: 'b = 2' }],
-      } as Descendant,
+      codeLine('a = 1'),
+      codeLine('t = {'),
+      codeLine(''),
+      codeLine('}'),
+      codeLine('b = 2'),
     ];
     expect(blockChildrenToCode(children)).toBe('a = 1\nt = {\n\n}\nb = 2');
   });

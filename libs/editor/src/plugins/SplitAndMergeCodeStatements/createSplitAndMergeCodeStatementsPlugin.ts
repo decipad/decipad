@@ -16,7 +16,7 @@ type TypedNode = Node & {
   type: string;
 };
 
-export const WithSplitAndMergeCodeStatements = (): WithOverride => (editor) => {
+export const withSplitAndMergeCodeStatements = (): WithOverride => (editor) => {
   const { normalizeNode } = editor;
 
   editor.normalizeNode = (entry) => {
@@ -48,4 +48,4 @@ export const WithSplitAndMergeCodeStatements = (): WithOverride => (editor) => {
 };
 
 export const createSplitAndMergeCodeStatementsPlugin =
-  getPlatePluginWithOverrides(WithSplitAndMergeCodeStatements);
+  getPlatePluginWithOverrides(withSplitAndMergeCodeStatements);
