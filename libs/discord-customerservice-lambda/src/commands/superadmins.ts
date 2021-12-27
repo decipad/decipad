@@ -34,7 +34,7 @@ async function add(
   if (exists) {
     return 'User already in the superadmins list';
   }
-  await data.superadminusers.create({ id: userKey.user_id });
+  await data.superadminusers.put({ id: userKey.user_id });
   return `Discord user successfully added to the superadmins list`;
 }
 
