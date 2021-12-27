@@ -58,15 +58,15 @@ const config = {
         items: [
           {
             type: 'doc',
-            docId: 'examples/start',
+            docId: 'language/start',
             position: 'left',
-            label: 'Examples',
+            label: 'Getting started',
           },
           {
             type: 'doc',
-            docId: 'language/start',
+            docId: 'examples/start',
             position: 'left',
-            label: 'Technical Docs',
+            label: 'Examples',
           },
           { to: '/blog', label: 'Articles', position: 'left' },
           {
@@ -77,7 +77,7 @@ const config = {
         ],
       },
       footer: {
-        style: 'dark',
+        style: 'light',
         links: [
           {
             title: 'Docs',
