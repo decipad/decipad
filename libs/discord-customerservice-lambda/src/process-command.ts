@@ -25,14 +25,17 @@ async function verifyAuth(command: Command) {
 }
 
 async function parseAndReplyToCommand(command: Command): Promise<string> {
+  console.log('HERE 1');
   await verifyAuth(command);
+  console.log('HERE 2');
   const commandData = getDefined(command.data, 'no command data');
   switch (commandData.name) {
     case 'allowlist': {
-      console.log('HERE', commandData.name);
+      console.log('HERE 3', commandData.name);
       return commands.allowlist(commandData.options);
     }
     case 'superadmins': {
+      console.log('HERE 4', commandData.name);
       return commands.superadmins(commandData.options);
     }
     default: {
