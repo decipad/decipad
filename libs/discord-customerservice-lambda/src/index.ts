@@ -44,8 +44,6 @@ async function processAndReplyToCommand(command: Command) {
     data: reply,
   };
 
-  console.log('replying to %s with', url, response);
-
   const discordResponse = await fetch(url, {
     method: 'POST',
     body: JSON.stringify(response),
@@ -54,7 +52,6 @@ async function processAndReplyToCommand(command: Command) {
     },
   });
   const responseText = await discordResponse.text();
-  console.log('RESPONSE:', responseText);
   if (!discordResponse.ok) {
     throw new Error(
       `Discord response while trying to post reply message was: ${responseText}`

@@ -47,7 +47,9 @@ async function parseAndReplyToCommand(command: Command): Promise<string> {
 }
 
 export async function processCommand(command: Command): Promise<CommandReply> {
+  console.log('processCommand:', command);
   const replyContent = await parseAndReplyToCommand(command);
+  console.log('reply:', replyContent);
   return {
     tts: false,
     content: replyContent,
