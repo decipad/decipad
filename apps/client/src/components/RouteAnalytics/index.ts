@@ -1,8 +1,7 @@
 import { FC, useState, useEffect } from 'react';
 import { useRouteMatch } from 'react-router-dom';
-import { Analytics, AnalyticsBrowser } from '@segment/analytics-next';
-
-const writeKey = process.env.NEXT_PUBLIC_ANALYTICS_WRITE_KEY;
+import { Analytics } from '@segment/analytics-next';
+import { loadAnalytics } from '../../lib/analytics';
 
 export function RouteAnalytics({
   children,
@@ -10,16 +9,12 @@ export function RouteAnalytics({
   children: JSX.Element;
 }): ReturnType<FC> {
   const [lastMatch, setLastMatch] = useState<string | undefined>();
-  const [analytics, setAnalytics] = useState<Analytics | undefined>(undefined);
+  const [analytics, setAnalytics] = useState<Analytics | void>();
 
   useEffect(() => {
-    if (writeKey) {
-      const loadAnalytics = async () => {
-        const [response] = await AnalyticsBrowser.load({ writeKey });
-        setAnalytics(response);
-      };
-      loadAnalytics();
-    }
+    (async () => {
+      setAnalytics(await loadAnalytics());
+    })();
   }, []);
 
   const notebookMatch = useRouteMatch('/workspaces/:workspaceid/pads/:padid');
