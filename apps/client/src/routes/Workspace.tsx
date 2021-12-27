@@ -26,6 +26,7 @@ import { useToasts } from 'react-toast-notifications';
 import { SideMenu } from '../components/SideMenu';
 import { Topbar } from '../components/Topbar';
 import { encode as encodeVanityUrlComponent } from '../lib/vanityUrlComponent';
+import { useAnalytics } from '../lib/useAnalytics';
 
 export function Workspace({
   workspaceId,
@@ -33,8 +34,8 @@ export function Workspace({
   workspaceId: string;
 }): ReturnType<FC> {
   const history = useHistory();
-
   const { addToast } = useToasts();
+  const analytics = useAnalytics();
 
   const { data } = useQuery<GetWorkspaceById, GetWorkspaceByIdVariables>(
     GET_WORKSPACE_BY_ID,
@@ -57,6 +58,7 @@ export function Workspace({
 
   const [creatingPad, setCreatingPad] = useState(false);
   const handleCreateNotebook = useCallback(async () => {
+    analytics?.track('create notebook');
     if (!creatingPad) {
       setCreatingPad(true);
       try {
@@ -85,7 +87,7 @@ export function Workspace({
         setCreatingPad(false);
       }
     }
-  }, [creatingPad, createPad, workspaceId, addToast, history]);
+  }, [creatingPad, createPad, workspaceId, addToast, history, analytics]);
   const handleDuplicateNotebook = (id: string) =>
     duplicatePad({
       variables: { id },
