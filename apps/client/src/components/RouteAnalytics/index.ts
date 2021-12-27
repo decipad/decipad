@@ -9,6 +9,7 @@ export function RouteAnalytics({
 }: {
   children: JSX.Element;
 }): ReturnType<FC> {
+  const [lastMatch, setLastMatch] = useState<string | undefined>();
   const [analytics, setAnalytics] = useState<Analytics | undefined>(undefined);
 
   useEffect(() => {
@@ -22,14 +23,20 @@ export function RouteAnalytics({
   }, []);
 
   const notebookMatch = useRouteMatch('/workspaces/:workspaceid/pads/:padid');
+  const playgroundMatch = useRouteMatch('/playground');
 
   useEffect(() => {
     if (analytics) {
-      if (notebookMatch) {
+      if (notebookMatch && lastMatch !== notebookMatch.url) {
+        setLastMatch(notebookMatch.url);
         analytics.page('modeling', 'notebook');
       }
+      if (playgroundMatch && lastMatch !== playgroundMatch.url) {
+        setLastMatch(playgroundMatch.url);
+        analytics.page('modeling', 'playground');
+      }
     }
-  }, [analytics, notebookMatch]);
+  }, [analytics, lastMatch, notebookMatch, playgroundMatch]);
 
   return children;
 }
