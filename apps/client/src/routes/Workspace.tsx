@@ -58,7 +58,6 @@ export function Workspace({
 
   const [creatingPad, setCreatingPad] = useState(false);
   const handleCreateNotebook = useCallback(async () => {
-    analytics?.track('create notebook');
     if (!creatingPad) {
       setCreatingPad(true);
       try {
@@ -79,6 +78,7 @@ export function Workspace({
             newPad.id
           )}`
         );
+        analytics?.track('notebook created');
       } catch (err) {
         addToast(`Error creating notebook: ${(err as Error).message}`, {
           appearance: 'error',
@@ -94,7 +94,10 @@ export function Workspace({
       refetchQueries: ['GetWorkspaceById'],
       awaitRefetchQueries: true,
     })
-      .then(() => addToast('Notebook duplicated', { appearance: 'info' }))
+      .then(() => {
+        addToast('Notebook duplicated', { appearance: 'info' });
+        analytics?.track('notebook duplicated');
+      })
       .catch((err) =>
         addToast(`Error duplicating notebook: ${err.message}`, {
           appearance: 'error',
@@ -106,7 +109,10 @@ export function Workspace({
       refetchQueries: ['GetWorkspaceById'],
       awaitRefetchQueries: true,
     })
-      .then(() => addToast('Notebook removed', { appearance: 'info' }))
+      .then(() => {
+        addToast('Notebook removed', { appearance: 'info' });
+        analytics?.track('notebook deleted');
+      })
       .catch((err) =>
         addToast(`Error removing notebook: ${err.message}`, {
           appearance: 'error',

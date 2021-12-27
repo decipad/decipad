@@ -12,19 +12,29 @@ export function RouteAnalytics({
 
   const notebookMatch = useRouteMatch('/workspaces/:workspaceid/pads/:padid');
   const playgroundMatch = useRouteMatch('/playground');
+  // const workspaceMatch = useRouteMatch('/workspaces/:workspaceid');
 
   useEffect(() => {
     if (analytics) {
       if (notebookMatch && lastMatch !== notebookMatch.url) {
         setLastMatch(notebookMatch.url);
-        analytics.page('modeling', 'notebook');
+        analytics.page('notebook');
       }
       if (playgroundMatch && lastMatch !== playgroundMatch.url) {
         setLastMatch(playgroundMatch.url);
-        analytics.page('modeling', 'playground');
+        analytics.page('playground');
       }
+      /* if (workspaceMatch && lastMatch !== workspaceMatch.url) {
+        setLastMatch(workspaceMatch.url);
+        analytics.page('playground');
+      } */
     }
-  }, [analytics, lastMatch, notebookMatch, playgroundMatch]);
+  }, [
+    analytics,
+    lastMatch,
+    notebookMatch,
+    playgroundMatch /* , workspaceMatch */,
+  ]);
 
   return children;
 }
