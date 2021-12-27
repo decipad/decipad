@@ -50,7 +50,7 @@ p {
 
 /* Sidebar */
 .theme-doc-sidebar-item-link {
-  background-color: white;
+  background-color: transparent;
 }
 .menu__link {
   color: var(--ifm-color-primary-light);

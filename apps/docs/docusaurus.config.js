@@ -40,6 +40,15 @@ const config = {
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
+      colorMode: {
+        defaultMode: 'light',
+        disableSwitch: false,
+        respectPrefersColorScheme: false,
+        switchConfig: {
+          darkIcon: ' ',
+          lightIcon: ' ',
+        },
+      },
       navbar: {
         title: 'Decipad',
         logo: {
@@ -63,7 +72,7 @@ const config = {
           {
             href: 'https://github.com/decipad/docs',
             label: 'GitHub',
-            position: 'right',
+            position: 'left',
           },
         ],
       },
