@@ -1,21 +1,14 @@
 import { FC, useState, useEffect } from 'react';
 import { useRouteMatch } from 'react-router-dom';
-import { Analytics } from '@segment/analytics-next';
-import { loadAnalytics } from '../../lib/analytics';
+import { useAnalytics } from '../../lib/useAnalytics';
 
 export function RouteAnalytics({
   children,
 }: {
   children: JSX.Element;
 }): ReturnType<FC> {
+  const analytics = useAnalytics();
   const [lastMatch, setLastMatch] = useState<string | undefined>();
-  const [analytics, setAnalytics] = useState<Analytics | void>();
-
-  useEffect(() => {
-    (async () => {
-      setAnalytics(await loadAnalytics());
-    })();
-  }, []);
 
   const notebookMatch = useRouteMatch('/workspaces/:workspaceid/pads/:padid');
   const playgroundMatch = useRouteMatch('/playground');
