@@ -963,6 +963,34 @@
           }
         }
       }
+    },
+    "discord-customerservice-lambda": {
+      "root": "libs/discord-customerservice-lambda",
+      "sourceRoot": "libs/discord-customerservice-lambda/src",
+      "projectType": "library",
+      "targets": {
+        "lint": {
+          "executor": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": ["libs/discord-customerservice-lambda/**/*.ts"],
+            "maxWarnings": 0
+          }
+        },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": {
+            "command": "yarn tsc -b libs/discord-customerservice-lambda"
+          }
+        },
+        "test": {
+          "executor": "@nrwl/jest:jest",
+          "outputs": ["coverage/libs/discord-customerservice-lambda"],
+          "options": {
+            "jestConfig": "libs/discord-customerservice-lambda/jest.config.js",
+            "passWithNoTests": true
+          }
+        }
+      }
     }
   }
 }

@@ -63,7 +63,13 @@ export type SuperadminsRemoveApplicationCommandDataOption = {
 };
 
 export type SuperadminsListApplicationCommandDataOption = {
-  name: 'list';
+  name: 'is';
+  options: [
+    {
+      name: 'user';
+      value: string;
+    }
+  ];
 };
 
 export type SuperadminsApplicationCommandDataOption =

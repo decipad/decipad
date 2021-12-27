@@ -84,9 +84,17 @@ process.on('unhandledRejection', (err) => {
           ],
         },
         {
-          name: 'list',
+          name: 'is',
           description: 'lists all entries in the superadmins list',
           type: 1,
+          options: [
+            {
+              name: 'user',
+              description: 'The discord user to inquire',
+              required: true,
+              type: 6, // user
+            },
+          ],
         },
       ],
     },
