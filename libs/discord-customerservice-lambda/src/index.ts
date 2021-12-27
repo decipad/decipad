@@ -28,7 +28,7 @@ ${JSON.stringify(error.output.payload, null, '\t')}
   };
 }
 
-async function replyToCommand(command: Command) {
+async function processAndReplyToCommand(command: Command) {
   let reply: CommandReply;
   try {
     reply = await processCommand(command);
@@ -74,7 +74,7 @@ async function handleCommand(
     }
     case 2:
     case 3: {
-      await replyToCommand(request as Command);
+      await processAndReplyToCommand(request as Command);
       break;
     }
     default: {

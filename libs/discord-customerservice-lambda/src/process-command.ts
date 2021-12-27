@@ -28,14 +28,17 @@ async function parseAndReplyToCommand(command: Command): Promise<string> {
   await verifyAuth(command);
   const commandData = getDefined(command.data, 'no command data');
   switch (commandData.name) {
-    case 'allowlist':
+    case 'allowlist': {
       return commands.allowlist(commandData.options);
-    case 'superadmins':
+    }
+    case 'superadmins': {
       return commands.superadmins(commandData.options);
-    default:
+    }
+    default: {
       throw Boom.notImplemented(
         `command not recognized: ${(commandData as Command['data'])?.name}`
       );
+    }
   }
 }
 

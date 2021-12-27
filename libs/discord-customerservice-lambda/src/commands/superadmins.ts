@@ -58,7 +58,7 @@ async function remove(
   }
   await data.superadminusers.delete({ id: userKey.user_id });
 
-  return `Discord user successfully removed from the allow list`;
+  return `Discord user successfully removed from the superadmins list`;
 }
 
 async function is(
@@ -86,7 +86,7 @@ export default function superadmnins(
   options: SuperadminsApplicationCommandDataOption[]
 ): Promise<string> {
   if (options.length !== 1) {
-    throw Boom.notAcceptable('allowlist command should only have one option');
+    throw Boom.notAcceptable('superadmins command should only have one option');
   }
   const option = options[0];
   switch (option.name) {
