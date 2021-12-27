@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import {
   APIInteraction,
@@ -84,7 +85,9 @@ async function handleCommand(
   }
 }
 
-export function handleRequest(event: APIGatewayProxyEvent) {
+export function handleRequest(
+  event: APIGatewayProxyEvent
+): Promise<APIInteractionResponse | void> {
   const command = validate(event);
   return handleCommand(command);
 }

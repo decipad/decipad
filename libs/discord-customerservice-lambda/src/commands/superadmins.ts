@@ -1,4 +1,5 @@
 import Boom from '@hapi/boom';
+import { nanoid } from 'nanoid';
 import tables from '@decipad/services/tables';
 import { getDefined } from '@decipad/utils';
 import {
@@ -6,7 +7,6 @@ import {
   SuperadminsRemoveApplicationCommandDataOption,
   SuperadminsApplicationCommandDataOption,
 } from '../command';
-import { nanoid } from 'nanoid';
 
 async function add(
   options: SuperadminsAddApplicationCommandDataOption['options']
@@ -48,7 +48,7 @@ async function remove(
   const data = await tables();
   const userId = option.value;
   const userKeyString = `discord:${userId}`;
-  let userKey = await data.userkeys.get({ id: userKeyString });
+  const userKey = await data.userkeys.get({ id: userKeyString });
   if (!userKey) {
     throw Boom.notFound('Could not find key for given discord user id');
   }
@@ -71,13 +71,15 @@ async function is(
   const data = await tables();
   const userId = option.value;
   const userKeyString = `discord:${userId}`;
-  let userKey = await data.userkeys.get({ id: userKeyString });
+  const userKey = await data.userkeys.get({ id: userKeyString });
   if (!userKey) {
     return `Given discord user is not registered`;
   }
 
-  const is = await data.superadminusers.get({ id: userKey.user_id });
-  return `Discord user ${is ? 'is' : 'is **not**'} in the superadmins list`;
+  const isSuperAdmin = await data.superadminusers.get({ id: userKey.user_id });
+  return `Discord user ${
+    isSuperAdmin ? 'is' : 'is **not**'
+  } in the superadmins list`;
 }
 
 export default function superadmnins(
