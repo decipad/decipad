@@ -1,6 +1,5 @@
 import Boom from '@hapi/boom';
-import tables, { allPages } from '@decipad/services/tables';
-import { DynamoDbQuery } from '@decipad/backendtypes';
+import tables, { allScanPages } from '@decipad/services/tables';
 import { getDefined } from '@decipad/utils';
 import {
   SuperadminsAddApplicationCommandDataOption,
@@ -43,18 +42,14 @@ async function remove(
 
 async function list(): Promise<string> {
   const data = await tables();
-  const query: DynamoDbQuery = {
-    ExpressionAttributeValues: {},
-    KeyConditionExpression: 'attribute_exists(id)',
-  };
   const entries: string[] = [];
-  for await (const entry of allPages(data.allowlist, query)) {
+  for await (const entry of allScanPages(data.superadminusers)) {
     if (entry) {
       entries.push(entry.id);
     }
   }
 
-  return `Allow list currently consists of:
+  return `Superadmins list currently consists of:
 
 \`\`\`
 ${entries.map((entry) => `${entry}\n`)}
