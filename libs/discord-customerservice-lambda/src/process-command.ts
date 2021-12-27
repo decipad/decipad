@@ -14,9 +14,11 @@ async function verifyAuth(command: Command) {
     throw Boom.forbidden(`Could not find user key with id ${userKeyId}`);
   }
 
+  console.log('userKey', userKey);
   const superAdmin = await data.superadminusers.get({
     id: userKey.user_id,
   });
+  console.log('superAdmin', superAdmin);
   if (!superAdmin) {
     throw Boom.forbidden(
       `Could not find super admin permissions for your user`
