@@ -9,7 +9,7 @@ import { Observable } from 'lib0/observable';
 import { noop } from '@decipad/utils';
 import { fnQueue } from '@decipad/fnqueue';
 import { DocSyncRecord } from '@decipad/backendtypes';
-import tables, { allPages } from '../../services/src/tables';
+import tables, { allPages } from '@decipad/tables';
 
 export class DynamodbPersistence extends Observable<string> {
   public db: IDBDatabase | null = null;

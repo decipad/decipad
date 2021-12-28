@@ -6,6 +6,7 @@
   "include": ["src"],
   "references": [
     { "path": "../backendtypes" },
+    { "path": "../tables" },
     { "path": "../config" },
     { "path": "../dynamodb-lock" },
     { "path": "../meta" },

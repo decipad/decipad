@@ -1,7 +1,7 @@
 import { UserInput, User, UserWithSecret } from '@decipad/backendtypes';
 import { nanoid } from 'nanoid';
 import { initialWorkspace } from '@decipad/initial-workspace';
-import tables from '../tables';
+import tables from '@decipad/tables';
 import { create as createWorkspace } from '../workspaces/create';
 import { create as createPad } from '../pads/create';
 import { create as createContent } from '../pad-content';

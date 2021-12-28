@@ -988,6 +988,12 @@
       "root": "libs/initial-workspace",
       "sourceRoot": "libs/initial-workspace/src",
       "projectType": "library"
+    },
+    "tables": {
+      "root": "libs/tables",
+      "sourceRoot": "libs/tables/src",
+      "projectType": "library"
     }
+
   }
 }

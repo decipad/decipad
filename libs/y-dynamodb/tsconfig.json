@@ -3,6 +3,10 @@
   "compilerOptions": {
     "lib": ["esnext", "dom"]
   },
-  "include": ["src", "../services/src/tables"],
-  "references": [{ "path": "../utils" }, { "path": "../fnqueue" }]
+  "include": ["src"],
+  "references": [
+    { "path": "../utils" },
+    { "path": "../fnqueue" },
+    { "path": "../tables" }
+  ]
 }
