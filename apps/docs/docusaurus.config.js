@@ -151,6 +151,9 @@ const config = {
         apiKey: '79605e8d8a0277fe1804b4899df3ce42',
         indexName: 'docs.decipad.com',
       },
+      segment: {
+        apiKey: process.env.NEXT_PUBLIC_ANALYTICS_WRITE_KEY,
+      },
     }),
 };
 
