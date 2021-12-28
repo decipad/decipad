@@ -35,6 +35,13 @@ const config = {
     ],
   ],
 
+  plugins: [
+    'docusaurus-plugin-segment',
+    {
+      apiKey: process.env.NEXT_PUBLIC_ANALYTICS_WRITE_KEY,
+    },
+  ],
+
   themes: ['./src/lib/deci-language-live-codeblock'],
 
   themeConfig:
