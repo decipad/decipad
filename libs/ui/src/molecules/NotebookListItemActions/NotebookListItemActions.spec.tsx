@@ -6,14 +6,15 @@ it('renders a list of 3 actions', () => {
   const { getAllByRole } = render(
     <NotebookListItemActions href="" exportFileName="" exportHref="" />
   );
-  expect(getAllByRole('listitem')).toHaveLength(3);
+  expect(getAllByRole('listitem')).toHaveLength(4);
 });
 
 it('links to the notebook', () => {
-  const { getByRole } = render(
+  const { getAllByRole } = render(
     <NotebookListItemActions href="/notebook" exportFileName="" exportHref="" />
   );
-  expect(getByRole('link')).toHaveAttribute('href', '/notebook');
+  expect(getAllByRole('link')).toHaveLength(2);
+  expect(getAllByRole('link')[0]).toHaveAttribute('href', '/notebook');
 });
 
 it('can duplicate an notebook', () => {
