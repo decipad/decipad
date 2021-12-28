@@ -1068,10 +1068,21 @@ let ParserRules = [
   { name: 'addSubOp', symbols: ['primary'], postprocess: id },
   {
     name: 'addSubOp',
-    symbols: ['addSubOp', '_', 'primary'],
-    postprocess: (d) => {
+    symbols: ['addSubOp', '__', 'primary'],
+    postprocess: (d, _l, reject) => {
       const left = d[0];
       const right = d[2];
+
+      // disambiguate things like `2 - 1` <- this is not a multiplication!
+      if (right.type === 'function-call') {
+        const funcRef = right.args[0];
+        if (funcRef.type === 'funcref') {
+          const funcName = funcRef.args[0];
+          if (funcName === 'unary-') {
+            return reject;
+          }
+        }
+      }
 
       return addArrayLoc(
         {
@@ -1148,39 +1159,28 @@ let ParserRules = [
     symbols: [{ literal: '-' }, '_', 'expression'],
     postprocess: (d) => {
       const expr = d[2];
-      if (expr.type === 'literal' && expr.args[0] === 'number') {
-        expr.args[1] = expr.args[1].neg();
-        return addArrayLoc(
-          {
-            type: expr.type,
-            args: expr.args,
-          },
-          d
-        );
-      } else {
-        return addArrayLoc(
-          {
-            type: 'function-call',
-            args: [
-              addLoc(
-                {
-                  type: 'funcref',
-                  args: ['unary-'],
-                },
-                d[0]
-              ),
-              addLoc(
-                {
-                  type: 'argument-list',
-                  args: [d[2]],
-                },
-                d[2]
-              ),
-            ],
-          },
-          d
-        );
-      }
+      return addArrayLoc(
+        {
+          type: 'function-call',
+          args: [
+            addLoc(
+              {
+                type: 'funcref',
+                args: ['unary-'],
+              },
+              d[0]
+            ),
+            addLoc(
+              {
+                type: 'argument-list',
+                args: [d[2]],
+              },
+              d[2]
+            ),
+          ],
+        },
+        d
+      );
     },
   },
   { name: 'primary$subexpression$1', symbols: [{ literal: '!' }] },
