@@ -20,7 +20,7 @@ overExp       -> overExp _ "over" _ genericIdentifier   {%
 
 asExp         -> divMulOp                               {% id %}
 asExp         -> asExp _ ("as" | "to" | "in") _ genericIdentifier   {%
-                                                        (d, _l, reject) => {
+                                                        (d) => {
                                                           const exp = d[0]
                                                           const unit = d[4]
 

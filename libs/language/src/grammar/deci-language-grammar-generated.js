@@ -125,11 +125,7 @@ const timeUnitStrings = new Set([
   'milliseconds',
 ]);
 
-const reservedWords = new Set([
-  ...initialReservedWords,
-  ...monthStrings,
-  ...timeUnitStrings,
-]);
+const reservedWords = new Set(initialReservedWords);
 
 function isReservedWord(str) {
   return reservedWords.has(str);
@@ -1013,7 +1009,7 @@ let ParserRules = [
   {
     name: 'asExp',
     symbols: ['asExp', '_', 'asExp$subexpression$1', '_', 'genericIdentifier'],
-    postprocess: (d, _l, reject) => {
+    postprocess: (d) => {
       const exp = d[0];
       const unit = d[4];
 
@@ -1380,15 +1376,15 @@ let ParserRules = [
   },
   {
     name: 'timeQuantityUnit',
-    symbols: ['identifier'],
+    symbols: [
+      tokenizer.has('identifier') ? { type: 'identifier' } : identifier,
+    ],
     postprocess: ([unitIdent], _l, reject) => {
-      const unit = unitIdent.name.replace(/s$/, '');
-      console.log('UNIT:', unit);
-
-      if (timeUnitStrings.has(unit)) {
-        return unit;
-      } else {
+      const identString = unitIdent.value;
+      if (timeUnitStrings.has(identString)) {
         return reject;
+      } else {
+        return addLoc({ name: identString }, unitIdent);
       }
     },
   },

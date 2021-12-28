@@ -24,15 +24,13 @@ timeQuantityDefParcel -> int __ timeQuantityUnit            {%
                                                               [unit, quantity.n]
                                                             %}
 
-timeQuantityUnit -> identifier                              {%
+timeQuantityUnit -> %identifier                             {%
                                                             ([unitIdent], _l, reject) => {
-                                                              const unit = unitIdent.name.replace(/s$/, '')
-                                                              console.log('UNIT:', unit);
-
-                                                              if (timeUnitStrings.has(unit)) {
-                                                                return unit
-                                                              } else {
+                                                              const identString = unitIdent.value
+                                                              if (timeUnitStrings.has(identString)) {
                                                                 return reject
+                                                              } else {
+                                                                return addLoc({ name: identString }, unitIdent)
                                                               }
                                                             }
                                                             %}

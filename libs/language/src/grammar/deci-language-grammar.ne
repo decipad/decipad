@@ -97,7 +97,7 @@ const timeUnitStrings = new Set([
   'milliseconds',
 ]);
 
-const reservedWords = new Set([...initialReservedWords, ...monthStrings, ...timeUnitStrings]);
+const reservedWords = new Set(initialReservedWords);
 
 function isReservedWord(str) {
   return reservedWords.has(str)

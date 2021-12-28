@@ -78,7 +78,7 @@ runTests({
 
   'basic time sequence': {
     sourceMap: false,
-    source: '   [date(2020-10)..date(2020-03) by month]',
+    source: '   [ date(2020-10) .. date(2020-03) by month]',
     ast: [
       {
         type: 'sequence',
