@@ -1,9 +1,34 @@
 import { UserInput, User, UserWithSecret } from '@decipad/backendtypes';
 import { nanoid } from 'nanoid';
+import { initialWorkspace } from '@decipad/initial-workspace';
 import tables from '../tables';
 import { create as createWorkspace } from '../workspaces/create';
 import { create as createPad } from '../pads/create';
+import { create as createContent } from '../pad-content';
 import timestamp from '../common/timestamp';
+
+async function createInitialWorkspace(workspaceName: string, user: User) {
+  const workspace = await createWorkspace(
+    {
+      name: workspaceName,
+    },
+    user
+  );
+
+  await Promise.all(
+    initialWorkspace.notebooks.map(async (notebook) => {
+      const pad = await createPad(
+        workspace.id,
+        {
+          name: notebook.title,
+        },
+        user
+      );
+
+      await createContent(pad.id, notebook.content.children);
+    })
+  );
+}
 
 export async function create(user: UserInput): Promise<UserWithSecret> {
   const data = await tables();
@@ -39,21 +64,8 @@ export async function create(user: UserInput): Promise<UserWithSecret> {
 
   const firstName = userFirstName(newUser);
   const workspaceName = firstName ? `${firstName}'s Workspace` : 'My Workspace';
-  const workspace = await createWorkspace(
-    {
-      name: workspaceName,
-    },
-    newUser
-  );
 
-  await createPad(
-    workspace.id,
-    {
-      name: 'My first notebook',
-    },
-    newUser
-  );
-
+  await createInitialWorkspace(workspaceName, newUser);
   await createWorkspace(
     {
       name: publicWorkspaceNameFor(newUser),

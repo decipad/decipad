@@ -10,6 +10,8 @@
     { "path": "../dynamodb-lock" },
     { "path": "../meta" },
     { "path": "../utils" },
-    { "path": "../dynamodb-lock" }
+    { "path": "../dynamodb-lock" },
+    { "path": "../initial-workspace" },
+    { "path": "../y-dynamodb" }
   ]
 }

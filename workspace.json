@@ -983,6 +983,11 @@
           }
         }
       }
+    },
+    "initial-workspace": {
+      "root": "libs/initial-workspace",
+      "sourceRoot": "libs/initial-workspace/src",
+      "projectType": "library"
     }
   }
 }
