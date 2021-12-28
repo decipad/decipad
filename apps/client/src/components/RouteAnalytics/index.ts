@@ -12,7 +12,7 @@ export function RouteAnalytics({
 
   const notebookMatch = useRouteMatch('/workspaces/:workspaceid/pads/:padid');
   const playgroundMatch = useRouteMatch('/playground');
-  // const workspaceMatch = useRouteMatch('/workspaces/:workspaceid');
+  const workspaceMatch = useRouteMatch('/workspaces/:workspaceid');
 
   useEffect(() => {
     if (analytics) {
@@ -20,21 +20,18 @@ export function RouteAnalytics({
         setLastMatch(notebookMatch.url);
         analytics.page('notebook');
       }
+      else
       if (playgroundMatch && lastMatch !== playgroundMatch.url) {
         setLastMatch(playgroundMatch.url);
         analytics.page('playground');
       }
-      /* if (workspaceMatch && lastMatch !== workspaceMatch.url) {
+      else
+      if (workspaceMatch && lastMatch !== workspaceMatch.url) {
         setLastMatch(workspaceMatch.url);
-        analytics.page('playground');
-      } */
+        analytics.page('workspace');
+      }
     }
-  }, [
-    analytics,
-    lastMatch,
-    notebookMatch,
-    playgroundMatch /* , workspaceMatch */,
-  ]);
+  }, [analytics, lastMatch, notebookMatch, playgroundMatch, workspaceMatch]);
 
   return children;
 }
