@@ -2,7 +2,7 @@ name: Deploy Discord Customer Support Bot
 
 on:
   workflow_run:
-    workflows: ['Run Tests']
+    workflows: ['Deploy']
     branches: [main]
     types:
       - completed
@@ -67,6 +67,7 @@ jobs:
   notify:
     name: Discord Notification
     runs-on: ubuntu-latest
+    if: ${{ failure() }}
     needs: # make sure the notification is sent AFTER the jobs you want included have completed
       - deploy-bot
     steps:

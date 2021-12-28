@@ -291,7 +291,10 @@ let ParserRules = [
     name: 'percentage',
     symbols: ['decimal', { literal: '%' }],
     postprocess: (d) => {
-      return numberLiteralFromUnits(d, new Fraction(d[0].n, 100));
+      return addArrayLoc(
+        numberLiteralFromUnits(d, new Fraction(d[0].n).div(new Fraction(100))),
+        d
+      );
     },
   },
   {
@@ -1484,13 +1487,11 @@ let ParserRules = [
   {
     name: 'functionDef',
     symbols: [
-      { literal: 'function' },
-      '__',
       'functionDefName',
       '_',
       'functionDefArgs',
       '_',
-      { literal: '=>' },
+      { literal: '=' },
       '_',
       'functionBody',
     ],
@@ -1498,7 +1499,7 @@ let ParserRules = [
       addArrayLoc(
         {
           type: 'function-definition',
-          args: [d[2], d[4], d[8]],
+          args: [d[0], d[2], d[6]],
         },
         d
       ),
