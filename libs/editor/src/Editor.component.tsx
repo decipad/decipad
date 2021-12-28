@@ -8,7 +8,7 @@ import { Plate, PlatePluginComponent, useStoreEditorRef } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { components, options, plugins } from './configuration';
+import { createComponents, options, plugins } from './configuration';
 import { useDocSync } from './plugins/DocSync/useDocSync';
 import {
   editorProgramBlocks,
@@ -27,6 +27,7 @@ export interface EditorProps {
   readOnly: boolean;
   authSecret?: string;
   autoFocus: boolean;
+  onCommand: (cmd: string) => void;
 }
 
 const SlateEditor = ({
@@ -34,6 +35,7 @@ const SlateEditor = ({
   authSecret,
   autoFocus,
   readOnly,
+  onCommand,
 }: EditorProps) => {
   const [editorId] = useState(nanoid);
   const editor1 = useStoreEditorRef(editorId);
@@ -76,6 +78,8 @@ const SlateEditor = ({
   );
 
   const programBlocks = editor ? editorProgramBlocks(editor) : {};
+
+  const components = createComponents({ onCommand });
 
   return (
     <ResultsContextProvider value={results}>

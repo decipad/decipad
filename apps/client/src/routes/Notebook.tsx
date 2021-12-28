@@ -6,6 +6,7 @@ import { FC, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { getSecretPadLink } from '../lib/secret';
 import { useGetPadById } from '../queries/useGetPadById';
+import { useAnalytics } from '../lib/useAnalytics';
 
 const Wrapper = styled('div')({
   display: 'grid',
@@ -80,6 +81,8 @@ export const Notebook = ({
     useSharePadWithSecret();
   const [shareSecret, setShareSecret] = useState<string>();
 
+  const analytics = useAnalytics();
+
   if (loading) {
     return <LoadingSpinnerPage />;
   }
@@ -105,6 +108,9 @@ export const Notebook = ({
               readOnly={data.getPadById.myPermissionType === 'READ'}
               authSecret={secret}
               autoFocus
+              onCommand={(command) => {
+                analytics?.track(command);
+              }}
             />
           )}
         </EditorInner>

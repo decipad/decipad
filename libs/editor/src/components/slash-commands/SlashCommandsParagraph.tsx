@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/rules-of-hooks */
 import { organisms } from '@decipad/ui';
 import { useWindowListener } from '@decipad/react-utils';
 import { useEditorState } from '@udecode/plate';
@@ -8,76 +9,84 @@ import { PlateComponent } from '../../utils/components';
 import { execute } from '../../utils/slashCommands';
 import { Paragraph } from '../text';
 
-export const SlashCommandsParagraph: PlateComponent = (props) => {
-  if (!props.element) {
-    throw new Error('SlashCommandsParagraph is not a leaf');
-  }
+type OnExecuteCallback = (command: string) => void;
+type SlashCommandsParagraphProps = { onExecute?: OnExecuteCallback };
 
-  const editor = useEditorState();
-  const selected = useSelected();
-  const focused = useFocused();
-
-  const elementPath = ReactEditor.findPath(editor, props.element);
-  const text = Editor.string(editor, elementPath);
-
-  const [menuSuppressed, setMenuSuppressed] = useState(true);
-  // Show when changing text
-  useEffect(() => {
-    if (selected) {
-      setMenuSuppressed(false);
+export const SlashCommandsParagraph =
+  (slashCommandProps?: SlashCommandsParagraphProps): PlateComponent =>
+  (props) => {
+    if (!props.element) {
+      throw new Error('SlashCommandsParagraph is not a leaf');
     }
-    // intentionally only run when text changes while selected,
-    // but not when only selection changes from false to true
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text]);
-  // Suppress when selection moves out
-  useEffect(() => {
-    if (!selected) {
-      setMenuSuppressed(true);
-    }
-  }, [selected]);
 
-  const search = /^\/([a-z ]*)$/i.exec(text)?.[1];
-  const showSlashCommands =
-    selected && focused && !menuSuppressed && search !== undefined;
+    const editor = useEditorState();
+    const selected = useSelected();
+    const focused = useFocused();
 
-  const onKeyDown = useCallback(
-    (event: KeyboardEvent) => {
-      if (showSlashCommands && !event.shiftKey) {
-        switch (event.key) {
-          case 'Escape':
-            setMenuSuppressed(true);
-            event.stopPropagation();
-            event.preventDefault();
-            break;
-        }
+    const elementPath = ReactEditor.findPath(editor, props.element);
+    const text = Editor.string(editor, elementPath);
+
+    const [menuSuppressed, setMenuSuppressed] = useState(true);
+    // Show when changing text
+    useEffect(() => {
+      if (selected) {
+        setMenuSuppressed(false);
       }
-    },
-    [showSlashCommands]
-  );
-  useWindowListener('keydown', onKeyDown, true);
+      // intentionally only run when text changes while selected,
+      // but not when only selection changes from false to true
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [text]);
+    // Suppress when selection moves out
+    useEffect(() => {
+      if (!selected) {
+        setMenuSuppressed(true);
+      }
+    }, [selected]);
 
-  if (showSlashCommands) {
-    return (
-      <>
-        <Paragraph {...props} />
-        <div
-          contentEditable={false}
-          css={{
-            position: 'absolute',
-            zIndex: 1,
-            // To prevent blurring the editor when clicking around in the menu
-            userSelect: 'none',
-          }}
-        >
-          <organisms.SlashCommandsMenu
-            onExecute={(cmd) => execute(editor, elementPath, cmd)}
-            search={search}
-          />
-        </div>
-      </>
+    const search = /^\/([a-z ]*)$/i.exec(text)?.[1];
+    const showSlashCommands =
+      selected && focused && !menuSuppressed && search !== undefined;
+
+    const onKeyDown = useCallback(
+      (event: KeyboardEvent) => {
+        if (showSlashCommands && !event.shiftKey) {
+          switch (event.key) {
+            case 'Escape':
+              setMenuSuppressed(true);
+              event.stopPropagation();
+              event.preventDefault();
+              break;
+          }
+        }
+      },
+      [showSlashCommands]
     );
-  }
+    useWindowListener('keydown', onKeyDown, true);
 
-  return <Paragraph {...props} />;
-};
+    if (showSlashCommands) {
+      return (
+        <>
+          <Paragraph {...props} />
+          <div
+            contentEditable={false}
+            css={{
+              position: 'absolute',
+              zIndex: 1,
+              // To prevent blurring the editor when clicking around in the menu
+              userSelect: 'none',
+            }}
+          >
+            <organisms.SlashCommandsMenu
+              onExecute={(cmd) => {
+                execute(editor, elementPath, cmd);
+                slashCommandProps?.onExecute?.(cmd);
+              }}
+              search={search}
+            />
+          </div>
+        </>
+      );
+    }
+
+    return <Paragraph {...props} />;
+  };

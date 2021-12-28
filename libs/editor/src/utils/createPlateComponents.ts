@@ -40,14 +40,24 @@ import {
 } from '../components';
 import type { PlateComponent } from './components';
 
-// This function creates the editor components
-export const createPlateComponents = (): Partial<
+export type CreatePlateComponentsProps = {
+  onCommand: (command: string) => void;
+};
+
+export type PlateComponents = Partial<
   Record<elementTypes.ElementType, PlateComponent>
-> => {
+>;
+
+// This function creates the editor components
+export const createPlateComponents = (
+  props: CreatePlateComponentsProps
+): PlateComponents => {
   const components: Partial<Record<elementTypes.ElementType, PlateComponent>> =
     {
       // Plate default elements
-      [ELEMENT_PARAGRAPH]: SlashCommandsParagraph,
+      [ELEMENT_PARAGRAPH]: SlashCommandsParagraph({
+        onExecute: props.onCommand,
+      }),
       [ELEMENT_H1]: Title,
       [ELEMENT_H2]: Heading1,
       [ELEMENT_H3]: Heading2,
