@@ -3,19 +3,28 @@ import userEvent from '@testing-library/user-event';
 import { NotebookListItemActions } from './NotebookListItemActions';
 
 it('renders a list of 3 actions', () => {
-  const { getAllByRole } = render(<NotebookListItemActions href="" />);
+  const { getAllByRole } = render(
+    <NotebookListItemActions href="" exportFileName="" exportHref="" />
+  );
   expect(getAllByRole('listitem')).toHaveLength(3);
 });
 
 it('links to the notebook', () => {
-  const { getByRole } = render(<NotebookListItemActions href="/notebook" />);
+  const { getByRole } = render(
+    <NotebookListItemActions href="/notebook" exportFileName="" exportHref="" />
+  );
   expect(getByRole('link')).toHaveAttribute('href', '/notebook');
 });
 
 it('can duplicate an notebook', () => {
   const handleDuplicate = jest.fn();
   const { getByText } = render(
-    <NotebookListItemActions href="" onDuplicate={handleDuplicate} />
+    <NotebookListItemActions
+      href=""
+      onDuplicate={handleDuplicate}
+      exportFileName=""
+      exportHref=""
+    />
   );
 
   userEvent.click(getByText(/dup/i));
@@ -25,7 +34,12 @@ it('can duplicate an notebook', () => {
 it('can delete an notebook', () => {
   const handleDelete = jest.fn();
   const { getByText } = render(
-    <NotebookListItemActions href="" onDelete={handleDelete} />
+    <NotebookListItemActions
+      href=""
+      onDelete={handleDelete}
+      exportFileName=""
+      exportHref=""
+    />
   );
 
   userEvent.click(getByText(/del|rem/i, { selector: 'button' }));
