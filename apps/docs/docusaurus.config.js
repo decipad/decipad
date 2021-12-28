@@ -35,14 +35,9 @@ const config = {
     ],
   ],
 
-  plugins: [
-    'docusaurus-plugin-segment',
-    {
-      apiKey: process.env.NEXT_PUBLIC_ANALYTICS_WRITE_KEY,
-    },
-  ],
-
   themes: ['./src/lib/deci-language-live-codeblock'],
+
+  plugins: ['docusaurus-plugin-segment'],
 
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
@@ -136,6 +131,9 @@ const config = {
         // Public API key: it is safe to commit it
         apiKey: '79605e8d8a0277fe1804b4899df3ce42',
         indexName: 'docs.decipad.com',
+      },
+      segment: {
+        apiKey: process.env.NEXT_PUBLIC_ANALYTICS_WRITE_KEY,
       },
     }),
 };
