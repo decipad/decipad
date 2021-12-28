@@ -138,7 +138,13 @@ export const Notebook = ({
               });
               if (response?.data?.sharePadWithSecret) {
                 setShareSecret(response.data.sharePadWithSecret);
-                analytics?.track('notebook shared');
+                analytics?.track('notebook shared', {
+                  url: getSecretPadLink(
+                    workspaceId,
+                    notebookId,
+                    shareSecret ?? ''
+                  ),
+                });
               }
             }
           }}
