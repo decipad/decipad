@@ -27,6 +27,7 @@ timeQuantityDefParcel -> int __ timeQuantityUnit            {%
 timeQuantityUnit -> identifier                              {%
                                                             ([unitIdent], _l, reject) => {
                                                               const unit = unitIdent.name.replace(/s$/, '')
+                                                              console.log('UNIT:', unit);
 
                                                               if (timeUnitStrings.has(unit)) {
                                                                 return unit

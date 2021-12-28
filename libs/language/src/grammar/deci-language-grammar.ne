@@ -31,6 +31,7 @@ const initialReservedWords = new Set([
   'in',
   'as',
   'to',
+  'by',
   'where',
   'given',
   'per',
@@ -40,11 +41,13 @@ const initialReservedWords = new Set([
   'then',
   'else',
   'through',
+  'select',
   'date',
   'and',
   'not',
   'or',
-  'with'
+  'with',
+  'over'
 ]);
 
 const monthStrings = new Set([

@@ -59,6 +59,7 @@ const initialReservedWords = new Set([
   'in',
   'as',
   'to',
+  'by',
   'where',
   'given',
   'per',
@@ -68,11 +69,13 @@ const initialReservedWords = new Set([
   'then',
   'else',
   'through',
+  'select',
   'date',
   'and',
   'not',
   'or',
   'with',
+  'over',
 ]);
 
 const monthStrings = new Set([
@@ -1380,6 +1383,7 @@ let ParserRules = [
     symbols: ['identifier'],
     postprocess: ([unitIdent], _l, reject) => {
       const unit = unitIdent.name.replace(/s$/, '');
+      console.log('UNIT:', unit);
 
       if (timeUnitStrings.has(unit)) {
         return unit;

@@ -6,17 +6,41 @@ runTests({
     source: ' -41 ',
     ast: [
       {
-        type: 'literal',
-        args: ['number', F(-41), null],
+        type: 'function-call',
+        args: [
+          {
+            type: 'funcref',
+            args: ['unary-'],
+          },
+          {
+            type: 'argument-list',
+            args: [
+              {
+                type: 'literal',
+                args: ['number', F(41), null],
+                start: {
+                  char: 2,
+                  column: 3,
+                  line: 1,
+                },
+                end: {
+                  char: 3,
+                  column: 4,
+                  line: 1,
+                },
+              },
+            ],
+          },
+        ],
         start: {
           char: 1,
-          line: 1,
           column: 2,
+          line: 1,
         },
         end: {
           char: 3,
-          line: 1,
           column: 4,
+          line: 1,
         },
       },
     ],
@@ -26,17 +50,41 @@ runTests({
     source: '\n\n  -41.5 ',
     ast: [
       {
-        type: 'literal',
-        args: ['number', F(-415, 10), null],
+        type: 'function-call',
+        args: [
+          {
+            type: 'funcref',
+            args: ['unary-'],
+          },
+          {
+            type: 'argument-list',
+            args: [
+              {
+                type: 'literal',
+                args: ['number', F(415, 10), null],
+                start: {
+                  char: 5,
+                  column: 4,
+                  line: 3,
+                },
+                end: {
+                  char: 8,
+                  column: 7,
+                  line: 3,
+                },
+              },
+            ],
+          },
+        ],
         start: {
           char: 4,
-          line: 3,
           column: 3,
+          line: 3,
         },
         end: {
           char: 8,
-          line: 3,
           column: 7,
+          line: 3,
         },
       },
     ],

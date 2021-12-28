@@ -17,10 +17,42 @@ runTests({
     source: ' -190% ',
     ast: [
       {
-        type: 'literal',
-        args: ['number', F(-19, 10), null],
-        start: 1,
-        end: 5,
+        type: 'function-call',
+        args: [
+          {
+            type: 'funcref',
+            args: ['unary-'],
+          },
+          {
+            type: 'argument-list',
+            args: [
+              {
+                type: 'literal',
+                args: ['number', F(19, 10), null],
+                start: {
+                  char: 2,
+                  column: 3,
+                  line: 1,
+                },
+                end: {
+                  char: 5,
+                  column: 6,
+                  line: 1,
+                },
+              },
+            ],
+          },
+        ],
+        start: {
+          char: 1,
+          column: 2,
+          line: 1,
+        },
+        end: {
+          char: 5,
+          column: 6,
+          line: 1,
+        },
       },
     ],
   },
