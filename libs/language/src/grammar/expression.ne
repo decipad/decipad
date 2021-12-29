@@ -165,10 +165,10 @@ primary      -> ("!" | "not") _ expression              {%
                                                         }
                                                         %}
 
-primary     -> primary _ "^" _ expression               {%
+primary     -> primary _ "^" _ int                      {%
                                                         (d) => {
                                                           const left = d[0]
-                                                          const right = d[4]
+                                                          const right = numberLiteralFromUnits(d[4])
 
                                                           return addArrayLoc({
                                                             type: 'function-call',
@@ -219,17 +219,25 @@ additiveOperator  -> ("-" | "+" | "&&" | "||" | "or" | "and")  {%
 
 multOp -> ("**" | ">" | "<" | "<=" | ">=" | "==" | "!=" | "contains" | " %") {%
                                                         (d) => {
+                                                          return addArrayLoc({
+                                                            name: d[0].map(t => t.value).join(''),
+                                                          }, d[0])
+                                                        }
+                                                        %}
+
+multOp -> __ "%"                                        {%
+                                                        (d) => {
                                                           console.log(d);
                                                           return addArrayLoc({
-                                                            name: d[0].map(t => t.value).join('').trim(),
-                                                          }, d[0])
+                                                            name: d[1].value,
+                                                          }, d)
                                                         }
                                                         %}
 
 multOp -> ("*" | "/")                                   {%
                                                         (d) => {
                                                           return addArrayLoc({
-                                                            name: d[0][0].value.trim()
+                                                            name: d[0][0].value
                                                           }, d)
                                                         }
                                                         %}

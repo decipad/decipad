@@ -1199,10 +1199,10 @@ let ParserRules = [
   },
   {
     name: 'primary',
-    symbols: ['primary', '_', { literal: '^' }, '_', 'expression'],
+    symbols: ['primary', '_', { literal: '^' }, '_', 'int'],
     postprocess: (d) => {
       const left = d[0];
-      const right = d[4];
+      const right = numberLiteralFromUnits(d[4]);
 
       return addArrayLoc(
         {
@@ -1284,15 +1284,24 @@ let ParserRules = [
     name: 'multOp',
     symbols: ['multOp$subexpression$1'],
     postprocess: (d) => {
+      return addArrayLoc(
+        {
+          name: d[0].map((t) => t.value).join(''),
+        },
+        d[0]
+      );
+    },
+  },
+  {
+    name: 'multOp',
+    symbols: ['__', { literal: '%' }],
+    postprocess: (d) => {
       console.log(d);
       return addArrayLoc(
         {
-          name: d[0]
-            .map((t) => t.value)
-            .join('')
-            .trim(),
+          name: d[1].value,
         },
-        d[0]
+        d
       );
     },
   },
@@ -1304,7 +1313,7 @@ let ParserRules = [
     postprocess: (d) => {
       return addArrayLoc(
         {
-          name: d[0][0].value.trim(),
+          name: d[0][0].value,
         },
         d
       );
