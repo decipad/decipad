@@ -82,4 +82,14 @@ describe('with an href', () => {
     );
     expect(getByRole('link')).toHaveAttribute('href', '');
   });
+
+  it('renders a blank button when the prop is defined', () => {
+    const { getByRole } = render(
+      <Button blank href="https://decipad.com">
+        icon
+      </Button>
+    );
+
+    expect(getByRole('link')).toHaveAttribute('target', '_blank');
+  });
 });
