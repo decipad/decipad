@@ -7,6 +7,7 @@ import { getDateFromAstForm } from '../date';
 import { callBuiltinFunctor } from '../builtins';
 import { resolve as resolveData } from '../data';
 import { expandDirectiveToType } from '../directives';
+import { parseUnit } from '../units';
 
 import { Context, makeContext } from './context';
 import { inferSequence } from './sequence';
@@ -47,7 +48,7 @@ export const inferExpression = wrap(
         const name = getIdentifierString(expr);
         const value = ctx.stack.get(name);
 
-        return value ?? t.impossible(InferError.missingVariable(name));
+        return value ?? t.number(parseUnit(name));
       }
       case 'externalref': {
         const [id] = expr.args;
