@@ -1,7 +1,7 @@
 import { parseUnit } from './parse';
 import { u, F } from '../utils';
 
-describe('unit parse', () => {
+describe('parses units', () => {
   it('parses plain unknown units', () => {
     expect(parseUnit('bananas')).toMatchObject(u('bananas', { known: false }));
   });

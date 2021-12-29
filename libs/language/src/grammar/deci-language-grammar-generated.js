@@ -1066,45 +1066,6 @@ let ParserRules = [
   { name: 'addSubOp', symbols: ['primary'], postprocess: id },
   {
     name: 'addSubOp',
-    symbols: ['addSubOp', '__', 'primary'],
-    postprocess: (d, _l, reject) => {
-      const left = d[0];
-      const right = d[2];
-
-      // disambiguate things like `2 - 1` <- this is not a multiplication!
-      if (right.type === 'function-call') {
-        const funcRef = right.args[0];
-        if (funcRef.type === 'funcref') {
-          const funcName = funcRef.args[0];
-          if (funcName === 'unary-') {
-            return reject;
-          }
-        }
-      }
-
-      return addArrayLoc(
-        {
-          type: 'function-call',
-          args: [
-            {
-              type: 'funcref',
-              args: ['*'],
-            },
-            addArrayLoc(
-              {
-                type: 'argument-list',
-                args: [left, right],
-              },
-              d
-            ),
-          ],
-        },
-        d
-      );
-    },
-  },
-  {
-    name: 'addSubOp',
     symbols: ['addSubOp', '_', 'multiplicativeOperator', '_', 'primary'],
     postprocess: (d) => {
       const left = d[0];
@@ -1147,13 +1108,57 @@ let ParserRules = [
       }
     },
   },
-  { name: 'primary', symbols: ['functionCall'], postprocess: id },
-  { name: 'primary', symbols: ['select'], postprocess: id },
-  { name: 'primary', symbols: ['literal'], postprocess: id },
-  { name: 'primary', symbols: ['ref'], postprocess: id },
-  { name: 'primary', symbols: ['parenthesizedExpression'], postprocess: id },
+  { name: 'primary', symbols: ['superprimary'], postprocess: id },
   {
     name: 'primary',
+    symbols: ['primary', '__', 'superprimary'],
+    postprocess: (d, _l, reject) => {
+      const left = d[0];
+      const right = d[2];
+
+      // disambiguate things like `2 - 1` <- this is not a multiplication!
+      if (right.type === 'function-call') {
+        const funcRef = right.args[0];
+        if (funcRef.type === 'funcref') {
+          const funcName = funcRef.args[0];
+          if (funcName === 'unary-') {
+            return reject;
+          }
+        }
+      }
+
+      return addArrayLoc(
+        {
+          type: 'function-call',
+          args: [
+            {
+              type: 'funcref',
+              args: ['*'],
+            },
+            addArrayLoc(
+              {
+                type: 'argument-list',
+                args: [left, right],
+              },
+              d
+            ),
+          ],
+        },
+        d
+      );
+    },
+  },
+  { name: 'superprimary', symbols: ['functionCall'], postprocess: id },
+  { name: 'superprimary', symbols: ['select'], postprocess: id },
+  { name: 'superprimary', symbols: ['literal'], postprocess: id },
+  { name: 'superprimary', symbols: ['ref'], postprocess: id },
+  {
+    name: 'superprimary',
+    symbols: ['parenthesizedExpression'],
+    postprocess: id,
+  },
+  {
+    name: 'superprimary',
     symbols: [{ literal: '-' }, '_', 'expression'],
     postprocess: (d) => {
       const expr = d[2];
@@ -1181,11 +1186,11 @@ let ParserRules = [
       );
     },
   },
-  { name: 'primary$subexpression$1', symbols: [{ literal: '!' }] },
-  { name: 'primary$subexpression$1', symbols: [{ literal: 'not' }] },
+  { name: 'superprimary$subexpression$1', symbols: [{ literal: '!' }] },
+  { name: 'superprimary$subexpression$1', symbols: [{ literal: 'not' }] },
   {
-    name: 'primary',
-    symbols: ['primary$subexpression$1', '_', 'expression'],
+    name: 'superprimary',
+    symbols: ['superprimary$subexpression$1', '_', 'expression'],
     postprocess: (d) => {
       return addArrayLoc(
         {
@@ -1211,14 +1216,17 @@ let ParserRules = [
       );
     },
   },
-  { name: 'primary$subexpression$2', symbols: ['ref'] },
-  { name: 'primary$subexpression$2', symbols: ['functionCall'] },
-  { name: 'primary$subexpression$2', symbols: ['parenthesizedExpression'] },
-  { name: 'primary$subexpression$2', symbols: ['select'] },
+  { name: 'superprimary$subexpression$2', symbols: ['ref'] },
+  { name: 'superprimary$subexpression$2', symbols: ['functionCall'] },
   {
-    name: 'primary',
+    name: 'superprimary$subexpression$2',
+    symbols: ['parenthesizedExpression'],
+  },
+  { name: 'superprimary$subexpression$2', symbols: ['select'] },
+  {
+    name: 'superprimary',
     symbols: [
-      'primary$subexpression$2',
+      'superprimary$subexpression$2',
       '_',
       { literal: '.' },
       '_',
@@ -1319,15 +1327,11 @@ let ParserRules = [
   },
   {
     name: 'multiplicativeOperator',
-    symbols: [
-      { literal: ' ' },
-      'multiplicativeOperator$subexpression$2',
-      { literal: ' ' },
-    ],
+    symbols: ['multiplicativeOperator$subexpression$2'],
     postprocess: (d) => {
       return addArrayLoc(
         {
-          name: d[1][0].value,
+          name: d[0][0].value,
         },
         d
       );

@@ -520,8 +520,13 @@ describe('Units', () => {
     ).toMatchObject({
       type: {
         unit: units(
-          { exp: 1n, known: true, multiplier: new Fraction(1), unit: 'meter' },
-          { exp: -1n, known: true, multiplier: new Fraction(1), unit: 'second' }
+          { exp: 1n, known: true, multiplier: new Fraction(1), unit: 'meters' },
+          {
+            exp: -1n,
+            known: true,
+            multiplier: new Fraction(1),
+            unit: 'seconds',
+          }
         ),
       },
       value: F(1),
@@ -557,7 +562,7 @@ describe('Units', () => {
     });
   });
 
-  it('units can be collapsed', async () => {
+  it('units can be collapsed (1)', async () => {
     expect(
       await runCode(`
         Speed = 2 meter/second
@@ -575,7 +580,9 @@ describe('Units', () => {
         }),
       },
     });
+  });
 
+  it('units can be collapsed (2)', async () => {
     expect(
       await runCode(`
         Speed = 6 meter/second

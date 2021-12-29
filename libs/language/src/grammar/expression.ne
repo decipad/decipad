@@ -64,37 +64,6 @@ divMulOp      -> divMulOp _ additiveOperator _ addSubOp {%
                                                         %}
 
 addSubOp     -> primary                                 {% id %}
-addSubOp     -> addSubOp __ primary                     {%
-                                                        (d, _l, reject) => {
-                                                          const left = d[0]
-                                                          const right = d[2]
-
-                                                          // disambiguate things like `2 - 1` <- this is not a multiplication!
-                                                          if (right.type === 'function-call') {
-                                                            const funcRef = right.args[0];
-                                                            if (funcRef.type === 'funcref') {
-                                                              const funcName = funcRef.args[0];
-                                                              if (funcName === 'unary-') {
-                                                                return reject;
-                                                              }
-                                                            }
-                                                          }
-
-                                                          return addArrayLoc({
-                                                            type: 'function-call',
-                                                            args: [
-                                                              {
-                                                                type: 'funcref',
-                                                                args: ['*'],
-                                                              },
-                                                              addArrayLoc({
-                                                                type: 'argument-list',
-                                                                args: [left, right]
-                                                              }, d)
-                                                            ],
-                                                          }, d)
-                                                        }
-                                                        %}
 addSubOp     -> addSubOp _ multiplicativeOperator _ primary {%
                                                         (d) => {
                                                           const left = d[0]
@@ -127,16 +96,49 @@ ref          -> identifier                              {%
                                                           }
                                                         }
                                                         %}
+primary     -> superprimary                            {% id %}
+primary     -> primary __ superprimary                 {%
+                                                        (d, _l, reject) => {
+                                                          const left = d[0]
+                                                          const right = d[2]
 
-primary      -> functionCall                            {% id %}
-primary      -> select                                  {% id %}
+                                                          // disambiguate things like `2 - 1` <- this is not a multiplication!
+                                                          if (right.type === 'function-call') {
+                                                            const funcRef = right.args[0];
+                                                            if (funcRef.type === 'funcref') {
+                                                              const funcName = funcRef.args[0];
+                                                              if (funcName === 'unary-') {
+                                                                return reject;
+                                                              }
+                                                            }
+                                                          }
 
-primary      -> literal                                 {% id %}
-primary      -> ref                                     {% id %}
+                                                          return addArrayLoc({
+                                                            type: 'function-call',
+                                                            args: [
+                                                              {
+                                                                type: 'funcref',
+                                                                args: ['*'],
+                                                              },
+                                                              addArrayLoc({
+                                                                type: 'argument-list',
+                                                                args: [left, right]
+                                                              }, d)
+                                                            ],
+                                                          }, d)
+                                                        }
+                                                        %}
 
-primary      -> parenthesizedExpression                 {% id %}
 
-primary      -> "-" _ expression                        {%
+superprimary      -> functionCall                            {% id %}
+superprimary      -> select                                  {% id %}
+
+superprimary      -> literal                                 {% id %}
+superprimary      -> ref                                     {% id %}
+
+superprimary      -> parenthesizedExpression                 {% id %}
+
+superprimary      -> "-" _ expression                        {%
                                                         (d) => {
                                                           const expr = d[2]
                                                           return addArrayLoc({
@@ -155,7 +157,7 @@ primary      -> "-" _ expression                        {%
                                                         }
                                                         %}
 
-primary      -> ("!" | "not") _ expression              {%
+superprimary      -> ("!" | "not") _ expression              {%
                                                         (d) => {
                                                           return addArrayLoc({
                                                             type: 'function-call',
@@ -173,7 +175,7 @@ primary      -> ("!" | "not") _ expression              {%
                                                         }
                                                         %}
 
-primary      -> (ref | functionCall | parenthesizedExpression | select) _ "." _ %identifier {%
+superprimary      -> (ref | functionCall | parenthesizedExpression | select) _ "." _ %identifier {%
                                                         (d) =>
                                                           addArrayLoc({
                                                             type: 'property-access',
@@ -212,10 +214,10 @@ multiplicativeOperator -> ("**" | ">" | "<" | "<=" | ">=" | "==" | "!=" | "conta
                                                         }
                                                         %}
 
-multiplicativeOperator -> " " ("*" | "/" | "%" | "^") " " {%
+multiplicativeOperator -> ("*" | "/" | "%" | "^") {%
                                                         (d) => {
                                                           return addArrayLoc({
-                                                            name: d[1][0].value
+                                                            name: d[0][0].value
                                                           }, d)
                                                         }
                                                         %}

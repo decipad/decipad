@@ -53,7 +53,8 @@ export async function evaluate(
       return value;
     }
     case 'ref': {
-      return getDefined(realm.stack.get(getIdentifierString(node)));
+      const identifier = getIdentifierString(node);
+      return realm.stack.get(identifier) ?? Scalar.fromValue(1);
     }
     case 'externalref': {
       const { value } = getDefined(realm.externalData.get(node.args[0]));

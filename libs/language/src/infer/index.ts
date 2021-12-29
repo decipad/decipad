@@ -48,7 +48,7 @@ export const inferExpression = wrap(
         const name = getIdentifierString(expr);
         const value = ctx.stack.get(name);
 
-        return value ?? t.number(parseUnit(name));
+        return value ?? t.number([parseUnit(name)]);
       }
       case 'externalref': {
         const [id] = expr.args;
