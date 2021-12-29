@@ -17,7 +17,6 @@ import { parensCountingTokenizer as tokenizer } from './tokenizer'
 @include "./table.ne"
 @include "./select.ne"
 @include "./expression.ne"
-@include "./time-quantity.ne"
 @include "./range.ne"
 @include "./sequence.ne"
 @include "./import-data.ne"
