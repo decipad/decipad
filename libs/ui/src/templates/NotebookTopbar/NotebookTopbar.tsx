@@ -56,6 +56,7 @@ export const NotebookTopbar = ({
 }: NotebookTopbarProps): ReturnType<FC> => {
   const isAdmin = permission === 'ADMIN';
   const isNotUser = permission === 'READ';
+  const isUser = permission === 'WRITE';
   return (
     <div css={topbarWrapperStyles}>
       {/* Left side */}
@@ -81,7 +82,14 @@ export const NotebookTopbar = ({
         {isAdmin && (
           <NotebookSharingPopUp onToggleShare={onToggleShare} link={link} />
         )}
-        {isNotUser && <Button href="/">Try Decipad</Button>}
+
+        {isUser && <Button href="/">Duplicate notebook</Button>}
+
+        {isNotUser && (
+          <Button blank href="https://www.decipad.com/get-early-access">
+            Try Decipad
+          </Button>
+        )}
       </div>
     </div>
   );

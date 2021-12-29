@@ -48,11 +48,13 @@ type ButtonProps = {
 } & (
   | {
       readonly href: string;
+      readonly blank?: boolean;
       readonly onClick?: undefined;
       readonly submit?: undefined;
     }
   | {
       readonly href?: undefined;
+      readonly blank?: undefined;
       readonly onClick?: () => void;
       readonly submit?: boolean;
     }
@@ -67,9 +69,12 @@ export const Button = ({
   children,
   onClick = noop,
   href,
+  blank,
 }: ButtonProps): ReturnType<React.FC> => {
   return href ? (
     <Anchor
+      target={blank ? '_blank' : undefined}
+      rel={blank ? 'noopener noreferrer' : undefined}
       href={disabled ? '' : href}
       css={css([
         styles,
