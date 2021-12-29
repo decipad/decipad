@@ -63,8 +63,8 @@ divMulOp      -> divMulOp _ additiveOperator _ addSubOp {%
                                                         }
                                                         %}
 
-addSubOp     -> primary                                 {% id %}
-addSubOp     -> addSubOp _ multiplicativeOperator _ primary {%
+addSubOp     -> implicitMult                            {% id %}
+addSubOp     -> addSubOp _ multOp _ implicitMult        {%
                                                         (d) => {
                                                           const left = d[0]
                                                           const op = d[2]
@@ -86,23 +86,13 @@ addSubOp     -> addSubOp _ multiplicativeOperator _ primary {%
                                                         }
                                                         %}
 
-ref          -> identifier                              {%
-                                                        (d, _l, reject) => {
-                                                          const name = d[0].name
-                                                          if (reservedWords.has(name)) {
-                                                            return reject
-                                                          } else {
-                                                            return addLoc({ type: 'ref', args: [ name ] }, d[0])
-                                                          }
-                                                        }
-                                                        %}
-primary     -> superprimary                            {% id %}
-primary     -> primary __ superprimary                 {%
+implicitMult  -> primary                                {% id %}
+implicitMult  -> implicitMult __ primary                {%
                                                         (d, _l, reject) => {
                                                           const left = d[0]
                                                           const right = d[2]
 
-                                                          // disambiguate things like `2 - 1` <- this is not a multiplication!
+                                                          // disambiguate things like `2 - 1` <- this is not `2 * (- 1)`!
                                                           if (right.type === 'function-call') {
                                                             const funcRef = right.args[0];
                                                             if (funcRef.type === 'funcref') {
@@ -130,15 +120,15 @@ primary     -> primary __ superprimary                 {%
                                                         %}
 
 
-superprimary      -> functionCall                            {% id %}
-superprimary      -> select                                  {% id %}
+primary      -> functionCall                            {% id %}
+primary      -> select                                  {% id %}
 
-superprimary      -> literal                                 {% id %}
-superprimary      -> ref                                     {% id %}
+primary      -> literal                                 {% id %}
+primary      -> ref                                     {% id %}
 
-superprimary      -> parenthesizedExpression                 {% id %}
+primary      -> parenthesizedExpression                 {% id %}
 
-superprimary      -> "-" _ expression                        {%
+primary      -> "-" _ expression                        {%
                                                         (d) => {
                                                           const expr = d[2]
                                                           return addArrayLoc({
@@ -157,7 +147,7 @@ superprimary      -> "-" _ expression                        {%
                                                         }
                                                         %}
 
-superprimary      -> ("!" | "not") _ expression              {%
+primary      -> ("!" | "not") _ expression              {%
                                                         (d) => {
                                                           return addArrayLoc({
                                                             type: 'function-call',
@@ -175,7 +165,28 @@ superprimary      -> ("!" | "not") _ expression              {%
                                                         }
                                                         %}
 
-superprimary      -> (ref | functionCall | parenthesizedExpression | select) _ "." _ %identifier {%
+primary     -> primary _ "^" _ expression               {%
+                                                        (d) => {
+                                                          const left = d[0]
+                                                          const right = d[4]
+
+                                                          return addArrayLoc({
+                                                            type: 'function-call',
+                                                            args: [
+                                                              {
+                                                                type: 'funcref',
+                                                                args: ['^'],
+                                                              },
+                                                              addArrayLoc({
+                                                                type: 'argument-list',
+                                                                args: [left, right]
+                                                              }, d)
+                                                            ],
+                                                          }, d)
+                                                        }
+                                                        %}
+
+primary -> (ref | functionCall | parenthesizedExpression | select) _ "." _ %identifier {%
                                                         (d) =>
                                                           addArrayLoc({
                                                             type: 'property-access',
@@ -206,18 +217,19 @@ additiveOperator  -> ("-" | "+" | "&&" | "||" | "or" | "and")  {%
                                                         }
                                                         %}
 
-multiplicativeOperator -> ("**" | ">" | "<" | "<=" | ">=" | "==" | "!=" | "contains") {%
+multOp -> ("**" | ">" | "<" | "<=" | ">=" | "==" | "!=" | "contains" | " %") {%
                                                         (d) => {
+                                                          console.log(d);
                                                           return addArrayLoc({
-                                                            name: d[0].map(t => t.value).join(''),
+                                                            name: d[0].map(t => t.value).join('').trim(),
                                                           }, d[0])
                                                         }
                                                         %}
 
-multiplicativeOperator -> ("*" | "/" | "%" | "^") {%
+multOp -> ("*" | "/")                                   {%
                                                         (d) => {
                                                           return addArrayLoc({
-                                                            name: d[0][0].value
+                                                            name: d[0][0].value.trim()
                                                           }, d)
                                                         }
                                                         %}

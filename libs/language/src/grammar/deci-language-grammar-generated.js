@@ -6,55 +6,6 @@ function id(x) {
 
 import { parensCountingTokenizer as tokenizer } from './tokenizer';
 
-import Fraction from '@decipad/fraction';
-
-function numberLiteralFromUnits(parentNode, n, units = null) {
-  const fraction = n instanceof Fraction ? n : new Fraction(n);
-
-  const node = {
-    type: 'literal',
-    args: ['number', fraction, units],
-  };
-  if (Array.isArray(parentNode)) {
-    return addArrayLoc(node, parentNode);
-  }
-  return addLoc(node, parentNode);
-}
-
-const returnMonth = (month) => () => ({ month });
-
-const joinDateParts = (dateParts) => {
-  let parts = dateParts.args;
-
-  if (dateParts.nextDateInner) {
-    parts = parts.concat(joinDateParts(dateParts.nextDateInner));
-  }
-
-  // Timezone is last, always
-  if (dateParts.timezone) {
-    parts = parts.concat(dateParts.timezone);
-  }
-
-  return parts;
-};
-
-const makeDateFragmentReader =
-  (key, len, min, max) =>
-  ([{ text }], _l, reject) => {
-    try {
-      const number = BigInt(text);
-      if (text.length !== len || number < min || number > max) {
-        return reject;
-      } else {
-        return { [key]: number };
-      }
-    } catch (err) {
-      return reject;
-    }
-  };
-
-import { knowsUnit } from '../units';
-
 const initialReservedWords = new Set([
   'in',
   'as',
@@ -215,6 +166,52 @@ function addArrayLoc(node, locArray) {
   }
 }
 
+import Fraction from '@decipad/fraction';
+
+function numberLiteralFromUnits(parentNode, n, units = null) {
+  const fraction = n instanceof Fraction ? n : new Fraction(n);
+
+  const node = {
+    type: 'literal',
+    args: ['number', fraction, units],
+  };
+  if (Array.isArray(parentNode)) {
+    return addArrayLoc(node, parentNode);
+  }
+  return addLoc(node, parentNode);
+}
+
+const returnMonth = (month) => () => ({ month });
+
+const joinDateParts = (dateParts) => {
+  let parts = dateParts.args;
+
+  if (dateParts.nextDateInner) {
+    parts = parts.concat(joinDateParts(dateParts.nextDateInner));
+  }
+
+  // Timezone is last, always
+  if (dateParts.timezone) {
+    parts = parts.concat(dateParts.timezone);
+  }
+
+  return parts;
+};
+
+const makeDateFragmentReader =
+  (key, len, min, max) =>
+  ([{ text }], _l, reject) => {
+    try {
+      const number = BigInt(text);
+      if (text.length !== len || number < min || number > max) {
+        return reject;
+      } else {
+        return { [key]: number };
+      }
+    } catch (err) {
+      return reject;
+    }
+  };
 let Lexer = tokenizer;
 let ParserRules = [
   {
@@ -1063,10 +1060,10 @@ let ParserRules = [
       );
     },
   },
-  { name: 'addSubOp', symbols: ['primary'], postprocess: id },
+  { name: 'addSubOp', symbols: ['implicitMult'], postprocess: id },
   {
     name: 'addSubOp',
-    symbols: ['addSubOp', '_', 'multiplicativeOperator', '_', 'primary'],
+    symbols: ['addSubOp', '_', 'multOp', '_', 'implicitMult'],
     postprocess: (d) => {
       const left = d[0];
       const op = d[2];
@@ -1096,27 +1093,15 @@ let ParserRules = [
       );
     },
   },
+  { name: 'implicitMult', symbols: ['primary'], postprocess: id },
   {
-    name: 'ref',
-    symbols: ['identifier'],
-    postprocess: (d, _l, reject) => {
-      const name = d[0].name;
-      if (reservedWords.has(name)) {
-        return reject;
-      } else {
-        return addLoc({ type: 'ref', args: [name] }, d[0]);
-      }
-    },
-  },
-  { name: 'primary', symbols: ['superprimary'], postprocess: id },
-  {
-    name: 'primary',
-    symbols: ['primary', '__', 'superprimary'],
+    name: 'implicitMult',
+    symbols: ['implicitMult', '__', 'primary'],
     postprocess: (d, _l, reject) => {
       const left = d[0];
       const right = d[2];
 
-      // disambiguate things like `2 - 1` <- this is not a multiplication!
+      // disambiguate things like `2 - 1` <- this is not `2 * (- 1)`!
       if (right.type === 'function-call') {
         const funcRef = right.args[0];
         if (funcRef.type === 'funcref') {
@@ -1148,17 +1133,13 @@ let ParserRules = [
       );
     },
   },
-  { name: 'superprimary', symbols: ['functionCall'], postprocess: id },
-  { name: 'superprimary', symbols: ['select'], postprocess: id },
-  { name: 'superprimary', symbols: ['literal'], postprocess: id },
-  { name: 'superprimary', symbols: ['ref'], postprocess: id },
+  { name: 'primary', symbols: ['functionCall'], postprocess: id },
+  { name: 'primary', symbols: ['select'], postprocess: id },
+  { name: 'primary', symbols: ['literal'], postprocess: id },
+  { name: 'primary', symbols: ['ref'], postprocess: id },
+  { name: 'primary', symbols: ['parenthesizedExpression'], postprocess: id },
   {
-    name: 'superprimary',
-    symbols: ['parenthesizedExpression'],
-    postprocess: id,
-  },
-  {
-    name: 'superprimary',
+    name: 'primary',
     symbols: [{ literal: '-' }, '_', 'expression'],
     postprocess: (d) => {
       const expr = d[2];
@@ -1186,11 +1167,11 @@ let ParserRules = [
       );
     },
   },
-  { name: 'superprimary$subexpression$1', symbols: [{ literal: '!' }] },
-  { name: 'superprimary$subexpression$1', symbols: [{ literal: 'not' }] },
+  { name: 'primary$subexpression$1', symbols: [{ literal: '!' }] },
+  { name: 'primary$subexpression$1', symbols: [{ literal: 'not' }] },
   {
-    name: 'superprimary',
-    symbols: ['superprimary$subexpression$1', '_', 'expression'],
+    name: 'primary',
+    symbols: ['primary$subexpression$1', '_', 'expression'],
     postprocess: (d) => {
       return addArrayLoc(
         {
@@ -1216,17 +1197,42 @@ let ParserRules = [
       );
     },
   },
-  { name: 'superprimary$subexpression$2', symbols: ['ref'] },
-  { name: 'superprimary$subexpression$2', symbols: ['functionCall'] },
   {
-    name: 'superprimary$subexpression$2',
-    symbols: ['parenthesizedExpression'],
+    name: 'primary',
+    symbols: ['primary', '_', { literal: '^' }, '_', 'expression'],
+    postprocess: (d) => {
+      const left = d[0];
+      const right = d[4];
+
+      return addArrayLoc(
+        {
+          type: 'function-call',
+          args: [
+            {
+              type: 'funcref',
+              args: ['^'],
+            },
+            addArrayLoc(
+              {
+                type: 'argument-list',
+                args: [left, right],
+              },
+              d
+            ),
+          ],
+        },
+        d
+      );
+    },
   },
-  { name: 'superprimary$subexpression$2', symbols: ['select'] },
+  { name: 'primary$subexpression$2', symbols: ['ref'] },
+  { name: 'primary$subexpression$2', symbols: ['functionCall'] },
+  { name: 'primary$subexpression$2', symbols: ['parenthesizedExpression'] },
+  { name: 'primary$subexpression$2', symbols: ['select'] },
   {
-    name: 'superprimary',
+    name: 'primary',
     symbols: [
-      'superprimary$subexpression$2',
+      'primary$subexpression$2',
       '_',
       { literal: '.' },
       '_',
@@ -1265,73 +1271,40 @@ let ParserRules = [
       );
     },
   },
+  { name: 'multOp$subexpression$1', symbols: [{ literal: '**' }] },
+  { name: 'multOp$subexpression$1', symbols: [{ literal: '>' }] },
+  { name: 'multOp$subexpression$1', symbols: [{ literal: '<' }] },
+  { name: 'multOp$subexpression$1', symbols: [{ literal: '<=' }] },
+  { name: 'multOp$subexpression$1', symbols: [{ literal: '>=' }] },
+  { name: 'multOp$subexpression$1', symbols: [{ literal: '==' }] },
+  { name: 'multOp$subexpression$1', symbols: [{ literal: '!=' }] },
+  { name: 'multOp$subexpression$1', symbols: [{ literal: 'contains' }] },
+  { name: 'multOp$subexpression$1', symbols: [{ literal: ' %' }] },
   {
-    name: 'multiplicativeOperator$subexpression$1',
-    symbols: [{ literal: '**' }],
-  },
-  {
-    name: 'multiplicativeOperator$subexpression$1',
-    symbols: [{ literal: '>' }],
-  },
-  {
-    name: 'multiplicativeOperator$subexpression$1',
-    symbols: [{ literal: '<' }],
-  },
-  {
-    name: 'multiplicativeOperator$subexpression$1',
-    symbols: [{ literal: '<=' }],
-  },
-  {
-    name: 'multiplicativeOperator$subexpression$1',
-    symbols: [{ literal: '>=' }],
-  },
-  {
-    name: 'multiplicativeOperator$subexpression$1',
-    symbols: [{ literal: '==' }],
-  },
-  {
-    name: 'multiplicativeOperator$subexpression$1',
-    symbols: [{ literal: '!=' }],
-  },
-  {
-    name: 'multiplicativeOperator$subexpression$1',
-    symbols: [{ literal: 'contains' }],
-  },
-  {
-    name: 'multiplicativeOperator',
-    symbols: ['multiplicativeOperator$subexpression$1'],
+    name: 'multOp',
+    symbols: ['multOp$subexpression$1'],
     postprocess: (d) => {
+      console.log(d);
       return addArrayLoc(
         {
-          name: d[0].map((t) => t.value).join(''),
+          name: d[0]
+            .map((t) => t.value)
+            .join('')
+            .trim(),
         },
         d[0]
       );
     },
   },
+  { name: 'multOp$subexpression$2', symbols: [{ literal: '*' }] },
+  { name: 'multOp$subexpression$2', symbols: [{ literal: '/' }] },
   {
-    name: 'multiplicativeOperator$subexpression$2',
-    symbols: [{ literal: '*' }],
-  },
-  {
-    name: 'multiplicativeOperator$subexpression$2',
-    symbols: [{ literal: '/' }],
-  },
-  {
-    name: 'multiplicativeOperator$subexpression$2',
-    symbols: [{ literal: '%' }],
-  },
-  {
-    name: 'multiplicativeOperator$subexpression$2',
-    symbols: [{ literal: '^' }],
-  },
-  {
-    name: 'multiplicativeOperator',
-    symbols: ['multiplicativeOperator$subexpression$2'],
+    name: 'multOp',
+    symbols: ['multOp$subexpression$2'],
     postprocess: (d) => {
       return addArrayLoc(
         {
-          name: d[0][0].value,
+          name: d[0][0].value.trim(),
         },
         d
       );
@@ -1726,6 +1699,18 @@ let ParserRules = [
         },
         d
       );
+    },
+  },
+  {
+    name: 'ref',
+    symbols: ['identifier'],
+    postprocess: (d, _l, reject) => {
+      const name = d[0].name;
+      if (reservedWords.has(name)) {
+        return reject;
+      } else {
+        return addLoc({ type: 'ref', args: [name] }, d[0]);
+      }
     },
   },
   {

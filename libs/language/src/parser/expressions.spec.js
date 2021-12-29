@@ -173,8 +173,8 @@ runTests({
           {
             type: 'funcref',
             args: ['/'],
-            start: 9,
-            end: 11,
+            start: 10,
+            end: 10,
           },
           {
             type: 'argument-list',
@@ -246,14 +246,14 @@ runTests({
                     type: 'funcref',
                     args: ['*'],
                     start: {
-                      char: 5,
+                      char: 6,
                       line: 1,
-                      column: 6,
+                      column: 7,
                     },
                     end: {
-                      char: 7,
+                      char: 6,
                       line: 1,
-                      column: 8,
+                      column: 7,
                     },
                   },
                   {
