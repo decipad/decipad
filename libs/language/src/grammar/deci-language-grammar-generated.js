@@ -1004,11 +1004,10 @@ let ParserRules = [
   { name: 'asExp$subexpression$1', symbols: [{ literal: 'in' }] },
   {
     name: 'asExp',
-    symbols: ['asExp', '_', 'asExp$subexpression$1', '_', 'genericIdentifier'],
+    symbols: ['asExp', '_', 'asExp$subexpression$1', '_', 'divMulOp'],
     postprocess: (d) => {
       const exp = d[0];
       const unit = d[4];
-
       return addArrayLoc(
         {
           type: 'directive',
@@ -1296,7 +1295,6 @@ let ParserRules = [
     name: 'multOp',
     symbols: ['__', { literal: '%' }],
     postprocess: (d) => {
-      console.log(d);
       return addArrayLoc(
         {
           name: d[1].value,

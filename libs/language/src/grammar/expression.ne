@@ -19,11 +19,10 @@ overExp       -> overExp _ "over" _ genericIdentifier   {%
                                                         %}
 
 asExp         -> divMulOp                               {% id %}
-asExp         -> asExp _ ("as" | "to" | "in") _ genericIdentifier   {%
+asExp         -> asExp _ ("as" | "to" | "in") _ divMulOp   {%
                                                         (d) => {
                                                           const exp = d[0]
                                                           const unit = d[4]
-
                                                           return addArrayLoc({
                                                             type: 'directive',
                                                             args: ['as', exp, unit],
@@ -227,7 +226,6 @@ multOp -> ("**" | ">" | "<" | "<=" | ">=" | "==" | "!=" | "contains" | " %") {%
 
 multOp -> __ "%"                                        {%
                                                         (d) => {
-                                                          console.log(d);
                                                           return addArrayLoc({
                                                             name: d[1].value,
                                                           }, d)

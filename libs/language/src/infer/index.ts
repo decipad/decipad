@@ -59,9 +59,9 @@ export const inferExpression = wrap(
         return type;
       }
       case 'literal': {
-        const [litType, , litUnit] = expr.args;
+        const [litType] = expr.args;
 
-        return litType === 'number' ? t.number(litUnit) : t[litType]();
+        return litType === 'number' ? t.number() : t[litType]();
       }
       case 'time-quantity': {
         const units = expr.args.filter(

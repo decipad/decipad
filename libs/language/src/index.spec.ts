@@ -945,7 +945,7 @@ describe('number units work together', () => {
     });
   });
 
-  it.only('has common sense about a marathon', async () => {
+  it('has common sense about a marathon', async () => {
     expect(
       await runCode(`round(26 miles + 385 yards in meters, 1) == 1 marathon`)
     ).toMatchObject({
