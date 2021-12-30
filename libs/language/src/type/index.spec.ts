@@ -1,18 +1,18 @@
 import Fraction from '@decipad/fraction';
 import produce from 'immer';
 
-import { AST } from '..';
-import { l, u, units } from '../utils';
+import { l, u } from '../utils';
 import { InferError } from './InferError';
 import { inverseExponent, setExponent } from './units';
 import { Type, build as t } from './index';
+import { Unit, units } from './unit-type';
 
 const meter = u('meters');
 const second = u('seconds');
 const cm = u('m', { multiplier: new Fraction(1, 100) });
 
-const invMeter: AST.Unit = inverseExponent(meter);
-const invSecond: AST.Unit = inverseExponent(second);
+const invMeter: Unit = inverseExponent(meter);
+const invSecond: Unit = inverseExponent(second);
 
 const numberInMeter = t.number([meter]);
 const numberInMeterBySecond = t.number([meter, second]);
@@ -143,7 +143,7 @@ describe('sameAs', () => {
     ).not.toBeNull();
   });
 
-  const n = (...units: AST.Unit[]) => t.number(units.length > 0 ? units : null);
+  const n = (...units: Unit[]) => t.number(units.length > 0 ? units : null);
 
   it('sameAs checks units', () => {
     expect(n(meter)).toEqual(numberInMeter);

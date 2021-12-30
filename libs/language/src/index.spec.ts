@@ -1,6 +1,6 @@
 // E2e tests
 import Fraction from '@decipad/fraction';
-import { build as t, Type } from './type';
+import { build as t, Type, units } from './type';
 import { runCode } from './run';
 import {
   runCodeForVariables,
@@ -10,7 +10,7 @@ import {
 } from './testUtils';
 import { parseUTCDate } from './date';
 import { Column, Scalar } from './interpreter/Value';
-import { block, n, units, F, U, u } from './utils';
+import { block, n, F, U, u } from './utils';
 import { stringifyResult } from './repl';
 
 expect.addSnapshotSerializer({
@@ -993,7 +993,7 @@ describe('number units work together', () => {
   it('handles non-scalar unit conversions', async () => {
     expect(await runCode(`1K + 2°C + 3°F`)).toMatchObject({
       // 1 + (2 + 273.15) + ((3 - 32) * 5 / 9 + 273.15)
-      // = 1 + 275.15 + 257.3(8) =  533.53(8)
+      // = 1 + 275.15 + 257.03(8) =  533.18(8)
       value: F(50007, 100),
       type: t.number(U('°F')),
     });

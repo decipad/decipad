@@ -174,4 +174,9 @@ describe('parses units', () => {
       u('Watts', { multiplier: F(1_000_000_000_000_000_000_000_000) })
     );
   });
+
+  it('parses ambiguous units', () => {
+    expect(parseUnit('k')).toMatchObject(u('k'));
+    expect(parseUnit('°c')).toMatchObject(u('°c'));
+  });
 });

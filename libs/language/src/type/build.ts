@@ -1,7 +1,8 @@
 import produce from 'immer';
-import { AST, Time } from '..';
+import { Time } from '..';
 import { InferError, Type, TypeName } from '.';
-import { getDefined, units } from '../utils';
+import { getDefined } from '../utils';
+import { Unit, Units, units } from './unit-type';
 
 // "scalar" is a legacy name
 export const scalar = (type: TypeName) =>
@@ -9,7 +10,7 @@ export const scalar = (type: TypeName) =>
     t.type = type;
   });
 
-export const number = (unit: AST.Units | AST.Unit[] | null = null) =>
+export const number = (unit: Units | Unit[] | null = null) =>
   produce(scalar('number'), (t) => {
     t.unit = Array.isArray(unit) ? units(...unit) : unit;
   });

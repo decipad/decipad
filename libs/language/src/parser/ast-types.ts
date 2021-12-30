@@ -7,22 +7,6 @@ export interface Pos {
   char: number;
 }
 
-export interface Unit {
-  unit: string;
-  exp: bigint;
-  multiplier: Fraction;
-  known: boolean;
-  start?: Pos;
-  end?: Pos;
-}
-
-export interface Units {
-  type: 'units';
-  args: Unit[];
-  start?: Pos;
-  end?: Pos;
-}
-
 export interface Def {
   type: 'def';
   args: [varName: string];
@@ -269,8 +253,7 @@ export type Node =
   | Identifier
   | Lists
   | TableColumn
-  | TableSpread
-  | Units;
+  | TableSpread;
 
 export interface TypeToNode {
   directive: Directive;
@@ -300,5 +283,4 @@ export interface TypeToNode {
   'function-definition': FunctionDefinition;
   block: Block;
   'imported-data': ImportedData;
-  units: Units;
 }

@@ -1,7 +1,6 @@
 import Fraction from '@decipad/fraction';
 import { getDefined } from '@decipad/utils';
-import { Units } from '../parser/ast-types';
-import { Type } from '..';
+import { Type, Units } from '..';
 import { Value } from '../interpreter';
 import { fromJS } from '../interpreter/Value';
 import { toExpandedBaseQuantity, fromExpandedBaseQuantity } from './convert';

@@ -1,6 +1,6 @@
 import Fraction from '@decipad/fraction';
-import { AST } from '..';
 import { knowsUnit } from '.';
+import { Unit } from '..';
 
 const abbreviatedPrefixes = {
   y: 'yocto',
@@ -76,7 +76,7 @@ function trimPrefix(unitName: string): [Fraction, string] {
   return [new Fraction(1), unitName];
 }
 
-export function parseUnit(unitString: string): AST.Unit {
+export function parseUnit(unitString: string): Unit {
   if (knowsUnit(unitString)) {
     return {
       unit: unitString,

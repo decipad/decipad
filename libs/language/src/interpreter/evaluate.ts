@@ -1,6 +1,4 @@
 import pSeries from 'p-series';
-
-import Fraction from 'fraction.js/bigfraction';
 import { AST } from '..';
 import { callBuiltin } from '../builtins';
 import { getOfType, getDefined, getIdentifierString } from '../utils';
@@ -20,7 +18,6 @@ import {
 } from './Value';
 import { evaluateTable } from './table';
 import { evaluateData } from './data';
-import { parseUnit } from '../units';
 
 // Gets a single value from an expanded AST.
 

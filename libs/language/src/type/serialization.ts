@@ -1,9 +1,10 @@
-import { buildType as t, Type, AST } from '..';
+import { buildType as t, Type } from '..';
 import { Time } from '../date';
 import { ErrSpec, InferError } from './InferError';
+import { Units } from './unit-type';
 
 export type SerializedType =
-  | { kind: 'number'; unit: AST.Units | null }
+  | { kind: 'number'; unit: Units | null }
   | { kind: 'boolean' }
   | { kind: 'string' }
   | { kind: 'date'; date: Time.Specificity }

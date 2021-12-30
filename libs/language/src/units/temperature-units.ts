@@ -15,7 +15,11 @@ export const units: UnitOfMeasure[] = [
     pretty: '°c',
     baseQuantity: 'temperature',
     doesNotScaleOnConversion: true,
-    toBaseQuantity: (celsius) => celsius.add(273.15),
+    toBaseQuantity: (celsius) => {
+      const result = celsius.add(273.15);
+      console.log(`${celsius} celsius is ${result} kelvin`);
+      return result;
+    },
     fromBaseQuantity: (kelvin) => kelvin.sub(273.15),
   },
   {
@@ -24,8 +28,11 @@ export const units: UnitOfMeasure[] = [
     baseQuantity: 'temperature',
     pretty: '°f',
     doesNotScaleOnConversion: true,
-    toBaseQuantity: (fahrenheit) =>
-      fahrenheit.sub(32).mul(5).div(9).add(273.15),
+    toBaseQuantity: (fahrenheit) => {
+      const result = fahrenheit.sub(32).mul(5).div(9).add(273.15);
+      console.log(`${fahrenheit} fahrenheit is ${result} kelvin`);
+      return result;
+    },
     fromBaseQuantity: (kelvin) => kelvin.sub(273.15).mul(9).div(5).add(32),
   },
 ];

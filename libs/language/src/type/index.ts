@@ -31,9 +31,12 @@ import {
   setUnit,
   stringifyUnits,
 } from './units';
+import { Unit, Units, units } from './unit-type';
+
+export type { Unit, Units };
 
 export * from './serialization';
-export { setUnit, stringifyUnits, normalizeUnits };
+export { setUnit, stringifyUnits, normalizeUnits, units };
 export { InferError, inverseExponent, t as build };
 
 export const scalarTypeNames = ['number', 'string', 'boolean'];
@@ -49,7 +52,7 @@ export class Type {
   errorCause: InferError | null = null;
 
   type: string | null = null;
-  unit: AST.Units | null = null;
+  unit: Units | null = null;
 
   date: Time.Specificity | null = null;
 
@@ -264,11 +267,11 @@ export class Type {
     return isDate(this, specificity);
   }
 
-  multiplyUnit(withUnits: AST.Units | null): Type {
+  multiplyUnit(withUnits: Units | null): Type {
     return multiplyUnit(this, withUnits);
   }
 
-  divideUnit(divideBy: AST.Units | number | null): Type {
+  divideUnit(divideBy: Units | number | null): Type {
     return divideUnit(this, divideBy);
   }
 }

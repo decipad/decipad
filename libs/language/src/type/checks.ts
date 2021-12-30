@@ -1,7 +1,7 @@
 import { dequal } from 'dequal';
 
-import type { AST, Time } from '..';
-import { equalOrUnknown, getDefined, units, zip } from '../utils';
+import type { Time } from '..';
+import { equalOrUnknown, getDefined, zip } from '../utils';
 import { TypeName, Type } from '.';
 import * as t from './build';
 import { InferError } from './InferError';
@@ -13,6 +13,7 @@ import {
   removeSingleUnitless,
   setUnit,
 } from './units';
+import { Units, units } from './unit-type';
 
 const checker = <Args extends unknown[]>(
   fn: (...args: Args) => Type
@@ -257,12 +258,12 @@ export const sameDatenessAs = checker((me: Type, other: Type) => {
   }
 });
 
-export const multiplyUnit = checker((me: Type, withUnits: AST.Units | null) => {
+export const multiplyUnit = checker((me: Type, withUnits: Units | null) => {
   return setUnit(me, combineUnits(me.unit, withUnits));
 });
 
 export const divideUnit = checker(
-  (me: Type, divideBy: AST.Units | number | null) => {
+  (me: Type, divideBy: Units | number | null) => {
     if (typeof divideBy === 'number') {
       const multiplyBy = 1 / divideBy;
       if (me.unit) {

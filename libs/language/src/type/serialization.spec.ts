@@ -1,5 +1,4 @@
-import { buildType as t, AST } from '..';
-import { units } from '../utils';
+import { buildType as t, Unit, units } from '..';
 import { InferError } from './InferError';
 import {
   deserializeType,
@@ -7,7 +6,7 @@ import {
   serializeType,
 } from './serialization';
 
-const meter: AST.Unit = { unit: 'meter', exp: 1n } as unknown as AST.Unit;
+const meter: Unit = { unit: 'meter', exp: 1n } as unknown as Unit;
 const errorCause = InferError.expectedButGot('A', 'B');
 
 it('can stringify a type', () => {

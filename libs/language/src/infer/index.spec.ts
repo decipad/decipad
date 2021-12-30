@@ -1,8 +1,8 @@
 import Fraction from '@decipad/fraction';
 import { dequal } from 'dequal';
 
-import { AST, inferBlock } from '..';
-import { InferError, Type, inverseExponent, build as t } from '../type';
+import { AST, inferBlock, Unit } from '..';
+import { InferError, Type, build as t } from '../type';
 import {
   l,
   c,
@@ -18,7 +18,6 @@ import {
   prop,
   importedData,
   assign,
-  units,
   block,
 } from '../utils';
 import { objectToMap, objectToTableType } from '../testUtils';
@@ -32,37 +31,13 @@ import {
 } from './index';
 import { makeContext } from './context';
 
-const nilPos = {
-  line: 0,
-  column: 0,
-  char: 0,
-};
 let nilCtx = makeContext();
-const degC: AST.Unit = {
+const degC: Unit = {
   unit: 'celsius',
   exp: 1n,
   multiplier: new Fraction(1),
   known: true,
-  start: nilPos,
-  end: nilPos,
 };
-const seconds: AST.Unit = {
-  unit: 'seconds',
-  exp: 1n,
-  multiplier: new Fraction(1),
-  known: true,
-  start: nilPos,
-  end: nilPos,
-};
-const meters: AST.Unit = {
-  unit: 'meters',
-  exp: 1n,
-  multiplier: new Fraction(1),
-  known: true,
-  start: nilPos,
-  end: nilPos,
-};
-
 expect.addSnapshotSerializer({
   test: (item) => item instanceof Type,
   serialize: (item: Type) => item.toString(),
@@ -600,71 +575,6 @@ describe('inferProgram', () => {
         B: t.number(),
       })
     );
-  });
-});
-
-describe('Units', () => {
-  it("infers literals' units", async () => {
-    expect(await inferExpression(nilCtx, l(1))).toEqual(t.number());
-    expect(await inferExpression(nilCtx, l(1, degC))).toEqual(t.number([degC]));
-  });
-
-  it('infers expressions units', async () => {
-    const type = await inferExpression(nilCtx, c('+', l(1, degC), l(1, degC)));
-    expect(type).toMatchObject(t.number([degC]));
-  });
-
-  it('composes units', async () => {
-    const type = await inferExpression(
-      nilCtx,
-      c('/', l(1, degC), l(1, seconds))
-    );
-    const withNullUnit = await inferExpression(
-      nilCtx,
-      c('/', l(1, degC), l(1))
-    );
-
-    expect(type).toMatchObject(t.number([degC, inverseExponent(seconds)]));
-    expect(withNullUnit).toMatchObject(t.number([degC]));
-  });
-
-  it('decomposes units', async () => {
-    const type = await inferExpression(
-      nilCtx,
-      c('*', l(1, meters, inverseExponent(seconds)), l(1, seconds))
-    );
-    const withNullUnit = await inferExpression(
-      nilCtx,
-      c('*', l(1, seconds), l(1))
-    );
-
-    expect(type).toMatchObject(t.number([meters]));
-    expect(withNullUnit).toEqual(t.number([seconds]));
-  });
-
-  it('fills in incompatible unit errors', async () => {
-    const badUnits = c('+', l(1, degC), l(1, seconds));
-    const ctxForError = makeContext();
-
-    const badUnitsError = InferError.expectedUnit(units(degC), units(seconds));
-    expect(await inferExpression(ctxForError, badUnits)).toEqual(
-      t.impossible(badUnitsError).inNode(badUnits)
-    );
-  });
-
-  it('fills in missing units', async () => {
-    expect(await inferExpression(nilCtx, c('+', l(1), l(1, degC)))).toEqual(
-      t.number([degC])
-    );
-    expect(await inferExpression(nilCtx, c('+', l(1, degC), l(1)))).toEqual(
-      t.number([degC])
-    );
-  });
-
-  it('removes units from some functions', async () => {
-    expect(
-      await inferExpression(nilCtx, c('^', l(1, meters), l(1, degC)))
-    ).toEqual(t.number([meters]));
   });
 });
 
