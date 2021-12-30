@@ -76,10 +76,7 @@ export type Identifier =
 
 // Literal number, char, string etc
 
-type LitArgs =
-  | ['number', Fraction, Units | null]
-  | ['boolean', boolean]
-  | ['string', string];
+type LitArgs = ['number', Fraction] | ['boolean', boolean] | ['string', string];
 
 export interface Literal {
   type: 'literal';

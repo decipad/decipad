@@ -888,7 +888,7 @@ describe('number units work together', () => {
             known: true,
           },
           {
-            unit: 'minute',
+            unit: 'minutes',
             exp: -1n,
             multiplier: new Fraction(1),
             known: true,
@@ -945,7 +945,7 @@ describe('number units work together', () => {
     });
   });
 
-  it('has common sense about a marathon', async () => {
+  it.only('has common sense about a marathon', async () => {
     expect(
       await runCode(`round(26 miles + 385 yards in meters, 1) == 1 marathon`)
     ).toMatchObject({

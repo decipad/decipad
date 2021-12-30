@@ -1202,7 +1202,7 @@ let ParserRules = [
     symbols: ['primary', '_', { literal: '^' }, '_', 'int'],
     postprocess: (d) => {
       const left = d[0];
-      const right = numberLiteralFromUnits(d[4]);
+      const right = numberLiteralFromUnits(d, d[4].n);
 
       return addArrayLoc(
         {

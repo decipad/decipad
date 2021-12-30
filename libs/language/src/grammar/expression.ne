@@ -168,7 +168,7 @@ primary      -> ("!" | "not") _ expression              {%
 primary     -> primary _ "^" _ int                      {%
                                                         (d) => {
                                                           const left = d[0]
-                                                          const right = numberLiteralFromUnits(d[4])
+                                                          const right = numberLiteralFromUnits(d, d[4].n)
 
                                                           return addArrayLoc({
                                                             type: 'function-call',

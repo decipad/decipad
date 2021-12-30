@@ -1,5 +1,6 @@
 import pSeries from 'p-series';
 
+import Fraction from 'fraction.js/bigfraction';
 import { AST } from '..';
 import { callBuiltin } from '../builtins';
 import { getOfType, getDefined, getIdentifierString } from '../utils';
@@ -19,6 +20,7 @@ import {
 } from './Value';
 import { evaluateTable } from './table';
 import { evaluateData } from './data';
+import { parseUnit } from '../units';
 
 // Gets a single value from an expanded AST.
 
@@ -54,7 +56,11 @@ export async function evaluate(
     }
     case 'ref': {
       const identifier = getIdentifierString(node);
-      return realm.stack.get(identifier) ?? Scalar.fromValue(1);
+      const value = realm.stack.get(identifier);
+      if (value != null) {
+        return value;
+      }
+      return Scalar.fromValue(1);
     }
     case 'externalref': {
       const { value } = getDefined(realm.externalData.get(node.args[0]));

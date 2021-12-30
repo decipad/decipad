@@ -228,10 +228,11 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   '+': overloadBuiltin('+', 2, [
     {
       argTypes: ['number', 'number'],
-      fnValues: (n1, n2) =>
-        Scalar.fromValue(
+      fnValues: (n1, n2) => {
+        return Scalar.fromValue(
           (n1.getData() as Fraction).add(n2.getData() as Fraction)
-        ),
+        );
+      },
       functor: binopFunctor,
     },
     {
