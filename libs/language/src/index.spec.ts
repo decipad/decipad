@@ -992,6 +992,8 @@ describe('number units work together', () => {
 
   it('handles non-scalar unit conversions', async () => {
     expect(await runCode(`1K + 2°C + 3°F`)).toMatchObject({
+      // 1 + (2 + 273.15) + ((3 - 32) * 5 / 9 + 273.15)
+      // = 1 + 275.15 + 257.3(8) =  533.53(8)
       value: F(50007, 100),
       type: t.number(U('°F')),
     });
@@ -1007,7 +1009,7 @@ describe('number units work together', () => {
   it('converts between complex units', async () => {
     expect(await runCode(`100 joules/km to calories/foot`)).toMatchObject({
       value: F(381, 52300),
-      type: t.number(U([u('calories'), u('foot', { exp: -1n })])),
+      type: t.number(U([u('calories'), u('feet', { exp: -1n })])),
     });
   });
 
@@ -1015,7 +1017,7 @@ describe('number units work together', () => {
     expect(await runCode(`1 bananas/second as bananas/minute`)).toMatchObject({
       value: F(60),
       type: t.number(
-        U([u('bananas', { known: false }), u('minute', { exp: -1n })])
+        U([u('bananas', { known: false }), u('minutes', { exp: -1n })])
       ),
     });
   });
@@ -1028,7 +1030,7 @@ describe('number units work together', () => {
       type: t.number(
         U([
           u('g', { multiplier: new Fraction(1000) }),
-          u('second', { exp: -2n }),
+          u('seconds', { exp: -2n }),
         ])
       ),
     });
@@ -1044,14 +1046,14 @@ describe('number units work together', () => {
   it('autoconverts expanding expandable units (2)', async () => {
     expect(await runCode(`1 newton/meter^2 + 2 bar`)).toMatchObject({
       value: F(200001, 100000),
-      type: t.number(U('bar')),
+      type: t.number(U('bars')),
     });
   });
 
   it('autoconverts expanding expandable units (3)', async () => {
     expect(await runCode(`2 bar + 1 newton/meter^2`)).toMatchObject({
       value: F(200001),
-      type: t.number(U([u('newton'), u('meter', { exp: -2n })])),
+      type: t.number(U([u('meters', { exp: -2n }), u('newtons')])),
     });
   });
 

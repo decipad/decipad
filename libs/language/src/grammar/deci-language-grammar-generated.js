@@ -212,6 +212,42 @@ const makeDateFragmentReader =
       return reject;
     }
   };
+
+const implicitMultHandler = (d, _l, reject) => {
+  const left = d[0];
+  const right = d[2] || d[1];
+
+  // disambiguate things like `2 - 1` <- this is not `2 * (- 1)`!
+  if (right.type === 'function-call') {
+    const funcRef = right.args[0];
+    if (funcRef.type === 'funcref') {
+      const funcName = funcRef.args[0];
+      if (funcName === 'unary-') {
+        return reject;
+      }
+    }
+  }
+
+  return addArrayLoc(
+    {
+      type: 'function-call',
+      args: [
+        {
+          type: 'funcref',
+          args: ['*'],
+        },
+        addArrayLoc(
+          {
+            type: 'argument-list',
+            args: [left, right],
+          },
+          d
+        ),
+      ],
+    },
+    d
+  );
+};
 let Lexer = tokenizer;
 let ParserRules = [
   {
@@ -1095,42 +1131,13 @@ let ParserRules = [
   { name: 'implicitMult', symbols: ['primary'], postprocess: id },
   {
     name: 'implicitMult',
+    symbols: ['implicitMult', 'ref'],
+    postprocess: implicitMultHandler,
+  },
+  {
+    name: 'implicitMult',
     symbols: ['implicitMult', '__', 'primary'],
-    postprocess: (d, _l, reject) => {
-      const left = d[0];
-      const right = d[2];
-
-      // disambiguate things like `2 - 1` <- this is not `2 * (- 1)`!
-      if (right.type === 'function-call') {
-        const funcRef = right.args[0];
-        if (funcRef.type === 'funcref') {
-          const funcName = funcRef.args[0];
-          if (funcName === 'unary-') {
-            return reject;
-          }
-        }
-      }
-
-      return addArrayLoc(
-        {
-          type: 'function-call',
-          args: [
-            {
-              type: 'funcref',
-              args: ['*'],
-            },
-            addArrayLoc(
-              {
-                type: 'argument-list',
-                args: [left, right],
-              },
-              d
-            ),
-          ],
-        },
-        d
-      );
-    },
+    postprocess: implicitMultHandler,
   },
   { name: 'primary', symbols: ['functionCall'], postprocess: id },
   { name: 'primary', symbols: ['select'], postprocess: id },

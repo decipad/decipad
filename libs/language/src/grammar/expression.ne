@@ -1,5 +1,37 @@
 @lexer tokenizer
 
+@{%
+const implicitMultHandler = (d, _l, reject) => {
+  const left = d[0]
+  const right = d[2] || d[1]
+
+  // disambiguate things like `2 - 1` <- this is not `2 * (- 1)`!
+  if (right.type === 'function-call') {
+    const funcRef = right.args[0];
+    if (funcRef.type === 'funcref') {
+      const funcName = funcRef.args[0];
+      if (funcName === 'unary-') {
+        return reject;
+      }
+    }
+  }
+
+  return addArrayLoc({
+    type: 'function-call',
+    args: [
+      {
+        type: 'funcref',
+        args: ['*'],
+      },
+      addArrayLoc({
+        type: 'argument-list',
+        args: [left, right]
+      }, d)
+    ],
+  }, d)
+};
+%}
+
 ##################
 ### Expression ###
 ##################
@@ -86,37 +118,8 @@ addSubOp     -> addSubOp _ multOp _ implicitMult        {%
                                                         %}
 
 implicitMult  -> primary                                {% id %}
-implicitMult  -> implicitMult __ primary                {%
-                                                        (d, _l, reject) => {
-                                                          const left = d[0]
-                                                          const right = d[2]
-
-                                                          // disambiguate things like `2 - 1` <- this is not `2 * (- 1)`!
-                                                          if (right.type === 'function-call') {
-                                                            const funcRef = right.args[0];
-                                                            if (funcRef.type === 'funcref') {
-                                                              const funcName = funcRef.args[0];
-                                                              if (funcName === 'unary-') {
-                                                                return reject;
-                                                              }
-                                                            }
-                                                          }
-
-                                                          return addArrayLoc({
-                                                            type: 'function-call',
-                                                            args: [
-                                                              {
-                                                                type: 'funcref',
-                                                                args: ['*'],
-                                                              },
-                                                              addArrayLoc({
-                                                                type: 'argument-list',
-                                                                args: [left, right]
-                                                              }, d)
-                                                            ],
-                                                          }, d)
-                                                        }
-                                                        %}
+implicitMult  -> implicitMult ref                       {% implicitMultHandler %}
+implicitMult  -> implicitMult __ primary                {% implicitMultHandler %}
 
 
 primary      -> functionCall                            {% id %}
