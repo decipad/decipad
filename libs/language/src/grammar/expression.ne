@@ -30,6 +30,23 @@ const implicitMultHandler = (d, _l, reject) => {
     ],
   }, d)
 };
+
+const unaryMinusHandler = (d) => {
+  const expr = d[2]
+  return addArrayLoc({
+    type: 'function-call',
+    args: [
+      addLoc({
+        type: 'funcref',
+        args: ['unary-'],
+      }, d[0]),
+      addLoc({
+        type: 'argument-list',
+        args: [d[2]],
+      }, d[2])
+    ],
+  }, d)
+};
 %}
 
 ##################
@@ -130,24 +147,8 @@ primary      -> ref                                     {% id %}
 
 primary      -> parenthesizedExpression                 {% id %}
 
-primary      -> "-" _ parenthesizedExpression           {%
-                                                        (d) => {
-                                                          const expr = d[2]
-                                                          return addArrayLoc({
-                                                            type: 'function-call',
-                                                            args: [
-                                                              addLoc({
-                                                                type: 'funcref',
-                                                                args: ['unary-'],
-                                                              }, d[0]),
-                                                              addLoc({
-                                                                type: 'argument-list',
-                                                                args: [d[2]],
-                                                              }, d[2])
-                                                            ],
-                                                          }, d)
-                                                        }
-                                                        %}
+primary      -> "-" _ parenthesizedExpression           {% unaryMinusHandler %}
+primary      -> "-" _ ref                               {% unaryMinusHandler %}
 
 primary      -> ("!" | "not") _ expression              {%
                                                         (d) => {

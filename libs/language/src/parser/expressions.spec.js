@@ -647,19 +647,19 @@ runTests({
   'No ambiguity between negation and subtraction (4)': {
     sourceMap: false,
     source: '100- -1',
-    ast: [c('-', l(100), c('unary-', l(1)))],
+    ast: [c('-', l(100), l(-1))],
   },
 
   'No ambiguity between negation and subtraction (5)': {
     sourceMap: false,
-    source: '100- - 1',
-    ast: [c('-', l(100), c('unary-', l(1)))],
+    source: '100- -1',
+    ast: [c('-', l(100), l(-1))],
   },
 
   'No ambiguity between negation and subtraction (6)': {
     sourceMap: false,
     source: '100 - -1',
-    ast: [c('-', l(100), c('unary-', l(1)))],
+    ast: [c('-', l(100), l(-1))],
   },
 
   'multiply by default': {

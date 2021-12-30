@@ -249,6 +249,32 @@ const implicitMultHandler = (d, _l, reject) => {
     d
   );
 };
+
+const unaryMinusHandler = (d) => {
+  const expr = d[2];
+  return addArrayLoc(
+    {
+      type: 'function-call',
+      args: [
+        addLoc(
+          {
+            type: 'funcref',
+            args: ['unary-'],
+          },
+          d[0]
+        ),
+        addLoc(
+          {
+            type: 'argument-list',
+            args: [d[2]],
+          },
+          d[2]
+        ),
+      ],
+    },
+    d
+  );
+};
 let Lexer = tokenizer;
 let ParserRules = [
   {
@@ -324,6 +350,19 @@ let ParserRules = [
     symbols: [{ literal: '-' }, 'unitlessNumber'],
     postprocess: (d) => {
       return numberLiteralFromUnits(d, new Fraction(d[1].n).neg());
+    },
+  },
+  {
+    name: 'percentage',
+    symbols: [{ literal: '-' }, 'decimal', { literal: '%' }],
+    postprocess: (d) => {
+      return addArrayLoc(
+        numberLiteralFromUnits(
+          d,
+          new Fraction(d[1].n.neg()).div(new Fraction(100))
+        ),
+        d
+      );
     },
   },
   {
@@ -1155,31 +1194,12 @@ let ParserRules = [
   {
     name: 'primary',
     symbols: [{ literal: '-' }, '_', 'parenthesizedExpression'],
-    postprocess: (d) => {
-      const expr = d[2];
-      return addArrayLoc(
-        {
-          type: 'function-call',
-          args: [
-            addLoc(
-              {
-                type: 'funcref',
-                args: ['unary-'],
-              },
-              d[0]
-            ),
-            addLoc(
-              {
-                type: 'argument-list',
-                args: [d[2]],
-              },
-              d[2]
-            ),
-          ],
-        },
-        d
-      );
-    },
+    postprocess: unaryMinusHandler,
+  },
+  {
+    name: 'primary',
+    symbols: [{ literal: '-' }, '_', 'ref'],
+    postprocess: unaryMinusHandler,
   },
   { name: 'primary$subexpression$1', symbols: [{ literal: '!' }] },
   { name: 'primary$subexpression$1', symbols: [{ literal: 'not' }] },

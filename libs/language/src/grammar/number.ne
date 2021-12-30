@@ -32,6 +32,11 @@ number       -> "-" unitlessNumber                      {%
                                                           return numberLiteralFromUnits(d, new Fraction(d[1].n).neg())
                                                         }
                                                         %}
+percentage -> "-" decimal "%"                           {%
+                                                        (d) => {
+                                                          return addArrayLoc(numberLiteralFromUnits(d, new Fraction((d[1].n).neg()).div(new Fraction(100))), d)
+                                                        }
+                                                        %}
 percentage -> decimal "%"                               {%
                                                         (d) => {
                                                           return addArrayLoc(numberLiteralFromUnits(d, new Fraction((d[0].n)).div(new Fraction(100))), d)
