@@ -320,6 +320,13 @@ let ParserRules = [
     },
   },
   {
+    name: 'number',
+    symbols: [{ literal: '-' }, 'unitlessNumber'],
+    postprocess: (d) => {
+      return numberLiteralFromUnits(d, new Fraction(d[1].n).neg());
+    },
+  },
+  {
     name: 'percentage',
     symbols: ['decimal', { literal: '%' }],
     postprocess: (d) => {
@@ -1147,7 +1154,7 @@ let ParserRules = [
   { name: 'primary', symbols: ['parenthesizedExpression'], postprocess: id },
   {
     name: 'primary',
-    symbols: [{ literal: '-' }, '_', 'expression'],
+    symbols: [{ literal: '-' }, '_', 'parenthesizedExpression'],
     postprocess: (d) => {
       const expr = d[2];
       return addArrayLoc(

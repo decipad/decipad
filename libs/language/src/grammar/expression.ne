@@ -130,7 +130,7 @@ primary      -> ref                                     {% id %}
 
 primary      -> parenthesizedExpression                 {% id %}
 
-primary      -> "-" _ expression                        {%
+primary      -> "-" _ parenthesizedExpression           {%
                                                         (d) => {
                                                           const expr = d[2]
                                                           return addArrayLoc({

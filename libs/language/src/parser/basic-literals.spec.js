@@ -6,32 +6,8 @@ runTests({
     source: ' -41 ',
     ast: [
       {
-        type: 'function-call',
-        args: [
-          {
-            type: 'funcref',
-            args: ['unary-'],
-          },
-          {
-            type: 'argument-list',
-            args: [
-              {
-                type: 'literal',
-                args: ['number', F(41)],
-                start: {
-                  char: 2,
-                  column: 3,
-                  line: 1,
-                },
-                end: {
-                  char: 3,
-                  column: 4,
-                  line: 1,
-                },
-              },
-            ],
-          },
-        ],
+        type: 'literal',
+        args: ['number', F(41).neg()],
         start: {
           char: 1,
           column: 2,
@@ -50,32 +26,8 @@ runTests({
     source: '\n\n  -41.5 ',
     ast: [
       {
-        type: 'function-call',
-        args: [
-          {
-            type: 'funcref',
-            args: ['unary-'],
-          },
-          {
-            type: 'argument-list',
-            args: [
-              {
-                type: 'literal',
-                args: ['number', F(415, 10)],
-                start: {
-                  char: 5,
-                  column: 4,
-                  line: 3,
-                },
-                end: {
-                  char: 8,
-                  column: 7,
-                  line: 3,
-                },
-              },
-            ],
-          },
-        ],
+        type: 'literal',
+        args: ['number', F(415, 10).neg()],
         start: {
           char: 4,
           column: 3,
@@ -166,6 +118,34 @@ runTests({
           line: 1,
           column: 5,
         },
+      },
+    ],
+  },
+
+  'expression is negated number with units': {
+    source: '-10 days',
+    ast: [
+      {
+        type: 'function-call',
+        args: [
+          {
+            type: 'funcref',
+            args: ['*'],
+          },
+          {
+            type: 'argument-list',
+            args: [
+              {
+                type: 'literal',
+                args: ['number', F(10).neg()],
+              },
+              {
+                type: 'ref',
+                args: ['days'],
+              },
+            ],
+          },
+        ],
       },
     ],
   },
