@@ -8,6 +8,7 @@ import {
   c,
   n,
   r,
+  ne,
   as,
   col,
   range,
@@ -610,7 +611,7 @@ describe('Data', () => {
 });
 
 it('expands directives such as `as`', async () => {
-  expect(await inferExpression(nilCtx, as(l(3), n('units', degC)))).toEqual(
+  expect(await inferExpression(nilCtx, as(l(3), ne(1, 'celsius')))).toEqual(
     t.number([degC])
   );
 });
