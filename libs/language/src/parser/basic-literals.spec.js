@@ -17,7 +17,7 @@ runTests({
             args: [
               {
                 type: 'literal',
-                args: ['number', F(41), null],
+                args: ['number', F(41)],
                 start: {
                   char: 2,
                   column: 3,
@@ -61,7 +61,7 @@ runTests({
             args: [
               {
                 type: 'literal',
-                args: ['number', F(415, 10), null],
+                args: ['number', F(415, 10)],
                 start: {
                   char: 5,
                   column: 4,
@@ -155,7 +155,7 @@ runTests({
     ast: [
       {
         type: 'literal',
-        args: ['number', F(105, 1000), null],
+        args: ['number', F(105, 1000)],
         start: {
           char: 0,
           line: 1,

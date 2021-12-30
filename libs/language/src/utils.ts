@@ -333,3 +333,20 @@ export function U(units: string | Unit | Unit[], opts?: Partial<Unit>): Units {
     args: unitsArr.map((unit) => u(unit, opts)),
   };
 }
+
+// ne = number expression
+export function ne(n: number, unit: string): AST.Expression {
+  return {
+    type: 'function-call',
+    args: [
+      {
+        type: 'funcref',
+        args: ['*'],
+      },
+      {
+        type: 'argument-list',
+        args: [l(n), r(unit)],
+      },
+    ],
+  };
+}

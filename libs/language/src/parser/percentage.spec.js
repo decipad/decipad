@@ -7,7 +7,7 @@ runTests({
     ast: [
       {
         type: 'literal',
-        args: ['number', F(19, 10), null],
+        args: ['number', F(19, 10)],
         start: 1,
         end: 4,
       },
@@ -28,7 +28,7 @@ runTests({
             args: [
               {
                 type: 'literal',
-                args: ['number', F(19, 10), null],
+                args: ['number', F(19, 10)],
                 start: {
                   char: 2,
                   column: 3,

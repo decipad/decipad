@@ -281,6 +281,7 @@ export const divideUnit = checker(
 export const sameAs = checker((me: Type, other: Type) => {
   const ensurers = [
     sameScalarnessAs,
+    sameUnitsAs,
     sameColumnessAs,
     sameDatenessAs,
     sameRangenessAs,
