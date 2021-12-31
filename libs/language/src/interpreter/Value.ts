@@ -10,6 +10,7 @@ import {
 } from '../date';
 import { compare } from './compare-values';
 import { Unknown } from './Unknown';
+import { RuntimeError } from '.';
 
 export interface Value {
   getData(): Interpreter.OneResult;
@@ -30,6 +31,8 @@ export type NonColumn =
   | Date
   | TimeQuantity;
 export type AnyValue = NonColumn | Column;
+
+const MAX_ITERATIONS = 10_000; // Failsafe
 
 export class Scalar {
   static fromValue(
@@ -237,8 +240,14 @@ export class Column implements Value {
     );
 
     const array = [];
+    let iterations = 0;
 
     for (let i = start; i.compare(end) <= 0; i = i.add(by)) {
+      if (++iterations > MAX_ITERATIONS) {
+        throw new RuntimeError(
+          `A maximum number of ${MAX_ITERATIONS} has been reached in sequence. Check for an unbound sequence in your code.`
+        );
+      }
       array.push(Scalar.fromValue(i));
     }
 

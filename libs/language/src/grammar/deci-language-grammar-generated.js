@@ -14,7 +14,6 @@ const initialReservedWords = new Set([
   'where',
   'given',
   'per',
-  'contains',
   'true',
   'false',
   'if',
