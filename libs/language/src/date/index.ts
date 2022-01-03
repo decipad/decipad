@@ -121,17 +121,20 @@ export const timeUnitFromUnit = (unit: Unit | string): Time.Unit => {
 
 export const getSpecificity = (thing?: string | Unit): Time.Specificity => {
   let unit = typeof thing === 'string' ? thing : thing && thing.unit;
-  if (unit && unit in timeUnitToJSDateUnit) {
-    // Eliminate quarter, week
-    [unit] = timeUnitToJSDateUnit[unit as Time.Unit];
-  }
+  if (unit) {
+    unit = singular(unit);
+    if (unit in timeUnitToJSDateUnit) {
+      // Eliminate quarter, week
+      [unit] = timeUnitToJSDateUnit[unit as Time.Unit];
+    }
 
-  if (unit && dateSpecificities.indexOf(unit as Time.Specificity) >= 0) {
-    return unit as Time.Specificity;
-  }
+    if (unit && dateSpecificities.indexOf(unit as Time.Specificity) >= 0) {
+      return unit as Time.Specificity;
+    }
 
-  if (timeSpecificities.indexOf(unit as string) >= 0) {
-    return 'time';
+    if (timeSpecificities.indexOf(unit as string) >= 0) {
+      return 'time';
+    }
   }
 
   throw new Error(`panic: Expected Time.JSDateUnit, got ${unit}`);

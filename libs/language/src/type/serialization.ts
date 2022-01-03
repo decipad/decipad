@@ -39,7 +39,7 @@ export function serializeType(type: Type): SerializedType {
     return { kind: 'boolean' };
   } else if (type.date) {
     return { kind: 'date', date: type.date };
-  } else if (!type.isTimeQuantity().errorCause) {
+  } else if (type.type === 'time') {
     return {
       kind: 'time-quantity',
       timeUnits: getDefined(
@@ -76,6 +76,7 @@ export function serializeType(type: Type): SerializedType {
   }
 
   /* istanbul ignore next */
+  console.error(type);
   throw new Error(`panic: serializing invalid type ${type.type}`);
 }
 
