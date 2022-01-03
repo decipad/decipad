@@ -1,4 +1,4 @@
-import { Date, TimeQuantity } from '../interpreter/Value';
+import { Date, TimeQuantity, FractionValue } from '../interpreter/Value';
 
 import {
   addTimeQuantities,
@@ -77,12 +77,35 @@ export const dateOverloads: OverloadSet = {
     },
     {
       argTypes: ['date', 'number'],
-      fnValues: ([v1, v2]) =>
+      noAutoconvert: true,
+      fnValues: ([v1, v2], [, t2] = []) =>
         addDateAndTimeQuantity(
           getInstanceof(v1, Date),
-          getInstanceof(v2, TimeQuantity)
+          TimeQuantity.fromUnits(
+            BigInt(getInstanceof(v2, FractionValue).getData().valueOf()),
+            getDefined(t2.unit)
+          )
         ),
-      functor: dateAndTimeQuantityFunctor,
+      functor: ([t1, t2]) =>
+        Type.combine(t2.isTimeQuantity(), () =>
+          dateAndTimeQuantityFunctor([t1, t2])
+        ),
+    },
+    {
+      argTypes: ['number', 'date'],
+      noAutoconvert: true,
+      fnValues: ([v1, v2], [t1] = []) =>
+        addDateAndTimeQuantity(
+          getInstanceof(v2, Date),
+          TimeQuantity.fromUnits(
+            BigInt(getInstanceof(v1, FractionValue).getData().valueOf()),
+            getDefined(t1.unit)
+          )
+        ),
+      functor: ([t1, t2]) =>
+        Type.combine(t2.isTimeQuantity(), () =>
+          dateAndTimeQuantityFunctor([t1, t2])
+        ),
     },
     {
       argTypes: ['time-quantity', 'date'],

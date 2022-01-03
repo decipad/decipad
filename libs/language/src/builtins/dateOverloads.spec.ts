@@ -1,5 +1,9 @@
 import { build as t } from '../type';
-import { TimeQuantity, Date as IDate } from '../interpreter/Value';
+import {
+  TimeQuantity,
+  Date as IDate,
+  FractionValue,
+} from '../interpreter/Value';
 import { parseUTCDate } from '../date';
 import { overloadBuiltin } from './overloadBuiltin';
 import {
@@ -8,6 +12,7 @@ import {
   timeQuantityBinopFunctor,
   addDateAndTimeQuantity,
 } from './dateOverloads';
+import { F, U } from '../utils';
 
 const plus = overloadBuiltin('+', 2, dateOverloads['+']);
 const minus = overloadBuiltin('-', 2, dateOverloads['-']);
@@ -114,6 +119,34 @@ it('date + time-quantity', () => {
       new TimeQuantity({ month: 1n, day: 1n }),
     ])
   ).toMatchInlineSnapshot(`DeciDate(day 2020-02-02)`);
+});
+
+it('date + number', () => {
+  expect(plus.functor!([t.date('month'), t.number(U('day'))]).errorCause)
+    .toMatchInlineSnapshot(`
+    InferError {
+      "spec": ErrSpec:mismatchedSpecificity("expectedSpecificity" => "month", "gotSpecificity" => "day"),
+    }
+  `);
+  expect(
+    plus.functor!([t.date('month'), t.number(U('year'))]).date
+  ).toMatchInlineSnapshot(`"month"`);
+  expect(
+    plus.functor!([t.date('day'), t.number(U('year'))]).date
+  ).toMatchInlineSnapshot(`"day"`);
+
+  expect(
+    plus.fnValues?.(
+      [
+        IDate.fromDateAndSpecificity(
+          BigInt(Number(new Date('2020-01-01'))),
+          'day'
+        ),
+        new FractionValue(F(1)),
+      ],
+      [t.date('day'), t.number(U('month'))]
+    )
+  ).toMatchInlineSnapshot(`DeciDate(day 2020-02-01)`);
 });
 
 it('time-quantity + date', () => {

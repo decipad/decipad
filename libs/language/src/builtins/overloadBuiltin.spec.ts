@@ -1,4 +1,4 @@
-import { Column, Date, fromJS, TimeQuantity } from '../interpreter/Value';
+import { Date, fromJS, TimeQuantity } from '../interpreter/Value';
 import { InferError, build as t } from '../type';
 import { getDefined } from '../utils';
 import {
@@ -51,7 +51,6 @@ describe('utils', () => {
     expect(getOverloadedTypeFromValue(new TimeQuantity(new Map()))).toEqual(
       'time-quantity'
     );
-    expect(() => getOverloadedTypeFromValue(new Column([fromJS(1)]))).toThrow();
   });
 
   it('getOverloadTypeFromType', () => {

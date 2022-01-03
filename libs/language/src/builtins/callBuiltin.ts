@@ -7,6 +7,19 @@ import type { Type } from '../type';
 import { autoconvertResult, autoconvertArguments } from '../units';
 import { BuiltinSpec } from './interfaces';
 
+function isAutoConvert(
+  autoconvert: undefined | boolean | ((values: Value[]) => boolean),
+  values: Value[]
+): boolean {
+  if (autoconvert == null) {
+    return false;
+  }
+  if (typeof autoconvert === 'boolean') {
+    return autoconvert;
+  }
+  return autoconvert(values);
+}
+
 function requireNonNull<T>(thing: T): T {
   if (thing == null) {
     throw new TypeError('null value detected');
@@ -36,7 +49,7 @@ function callBuiltinAfterAutoconvert(
         );
       }
     } else if (builtin.fnValues != null) {
-      return builtin.fnValues(argsLowerDims as AnyValue[]);
+      return builtin.fnValues(argsLowerDims as AnyValue[], argTypes);
     } else {
       /* istanbul ignore next */
       throw new Error('unreachable');
@@ -69,7 +82,8 @@ export function callBuiltin(
     return callBuiltin(op.aliasFor, argsBeforeConvert, argTypes, returnType);
   }
 
-  const args = op.noAutoconvert
+  const autoConvert = isAutoConvert(op.noAutoconvert, argsBeforeConvert);
+  const args = autoConvert
     ? argsBeforeConvert
     : autoconvertArguments(argsBeforeConvert, argTypes);
 
@@ -80,7 +94,7 @@ export function callBuiltin(
     argTypes
   );
 
-  const result = op.noAutoconvert
+  const result = autoConvert
     ? resultBeforeConvertingBack
     : autoconvertResult(resultBeforeConvertingBack, returnType);
 

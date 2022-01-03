@@ -1,6 +1,7 @@
 /* eslint-disable no-underscore-dangle */
 import Fraction from '@decipad/fraction';
-import { Time, Interpreter } from '..';
+import { singular } from 'pluralize';
+import { Time, Interpreter, Units } from '..';
 import { getDefined } from '../utils';
 import {
   addTimeQuantity,
@@ -173,6 +174,16 @@ export class TimeQuantity implements Value {
         this.timeUnitsDiff.set(unit, getDefined(unsorted.get(unit)));
       }
     }
+  }
+
+  static fromUnits(number: bigint, units: Units): TimeQuantity {
+    if (units.args.length !== 1) {
+      throw new RuntimeError(
+        'Cannot construct time quantity from more than one unit of time'
+      );
+    }
+    const unit = singular(units.args[0].unit);
+    return new TimeQuantity({ [unit]: number });
   }
 
   getData() {

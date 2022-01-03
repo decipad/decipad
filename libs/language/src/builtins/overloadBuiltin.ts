@@ -8,6 +8,8 @@ import {
   StringValue,
   BooleanValue,
   FractionValue,
+  Column,
+  fromJS,
 } from '../interpreter/Value';
 import { getDefined } from '../utils';
 import { AST } from '..';
@@ -24,6 +26,7 @@ export interface OverloadedBuiltinSpec {
   argTypes: OverloadTypeName[];
   fnValues: (values: AnyValue[], types?: Type[]) => AnyValue;
   functor: (types: Type[], values?: AST.Expression[]) => Type;
+  noAutoconvert?: boolean;
 }
 
 export const overloadBuiltin = (
@@ -34,15 +37,19 @@ export const overloadBuiltin = (
   const byArgTypes = new Map(
     overloads.map((o) => [argTypesKey(o.argTypes), o])
   );
-  const fnValues = (values: AnyValue[]) => {
+
+  function getOverload(values: AnyValue[]): OverloadedBuiltinSpec {
     const argTypeNames = values.map(getOverloadedTypeFromValue);
-    const overload: OverloadedBuiltinSpec = getDefined(
+    return getDefined(
       byArgTypes.get(argTypesKey(argTypeNames)),
       `panic: did not find version of function ${fName} for arg types ${argTypeNames.join(
         ', '
       )}`
     );
-    return overload.fnValues(values);
+  }
+
+  const fnValues = (values: AnyValue[], types?: Type[]) => {
+    return getOverload(values).fnValues(values, types);
   };
 
   const functor = (types: Type[]) => {
@@ -58,10 +65,15 @@ export const overloadBuiltin = (
     }
   };
 
+  const noAutoconvert = (values: AnyValue[]): boolean => {
+    return getOverload(values).noAutoconvert || false;
+  };
+
   return {
     argCount,
     fnValues,
     functor,
+    noAutoconvert,
   };
 };
 
@@ -81,6 +93,10 @@ export const getOverloadedTypeFromValue = (val: AnyValue): OverloadTypeName => {
     return 'time-quantity';
   } else if (val instanceof Range) {
     return 'number';
+  } else if (val instanceof Column) {
+    const col = val.getData();
+    const item = fromJS(col[0]);
+    return getOverloadedTypeFromValue(item);
   } else {
     throw new Error(
       `Could not call overloaded function on ${
