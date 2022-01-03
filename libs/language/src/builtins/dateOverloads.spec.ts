@@ -106,13 +106,13 @@ it('date + time-quantity', () => {
   ).toMatchInlineSnapshot(`"day"`);
 
   expect(
-    plus.fnValues?.(
+    plus.fnValues?.([
       IDate.fromDateAndSpecificity(
         BigInt(Number(new Date('2020-01-01'))),
         'day'
       ),
-      new TimeQuantity({ month: 1n, day: 1n })
-    )
+      new TimeQuantity({ month: 1n, day: 1n }),
+    ])
   ).toMatchInlineSnapshot(`DeciDate(day 2020-02-02)`);
 });
 
@@ -122,13 +122,13 @@ it('time-quantity + date', () => {
   ).toMatchInlineSnapshot(`"day"`);
 
   expect(
-    plus.fnValues?.(
+    plus.fnValues?.([
       new TimeQuantity({ month: 1n, day: 1n }),
       IDate.fromDateAndSpecificity(
         BigInt(Number(new Date('2020-01-01'))),
         'day'
-      )
-    )
+      ),
+    ])
   ).toMatchInlineSnapshot(`DeciDate(day 2020-02-02)`);
 });
 
@@ -198,10 +198,10 @@ it('time-quantity + time-quantity', () => {
   `);
 
   expect(
-    plus.fnValues?.(
+    plus.fnValues?.([
       new TimeQuantity({ month: 1n, day: 1n }),
-      new TimeQuantity({ quarter: 1n, day: 1n })
-    )
+      new TimeQuantity({ quarter: 1n, day: 1n }),
+    ])
   ).toMatchInlineSnapshot(`TimeQuantity({ quarter: 1, month: 1, day: 2 })`);
 });
 
@@ -229,10 +229,10 @@ it('time-quantity - time-quantity', () => {
   `);
 
   expect(
-    minus.fnValues?.(
+    minus.fnValues?.([
       new TimeQuantity({ month: 1n, day: 1n }),
-      new TimeQuantity({ quarter: 1n, day: 1n })
-    )
+      new TimeQuantity({ quarter: 1n, day: 1n }),
+    ])
   ).toMatchInlineSnapshot(`TimeQuantity({ quarter: -1, month: 1, day: 0 })`);
 });
 
@@ -242,10 +242,10 @@ it('date - time-quantity', () => {
   ).toMatchInlineSnapshot(`"day"`);
 
   expect(
-    minus.fnValues?.(
+    minus.fnValues?.([
       IDate.fromDateAndSpecificity(parseUTCDate('2020-01-01'), 'day'),
-      new TimeQuantity({ month: 1n, day: -1n })
-    )
+      new TimeQuantity({ month: 1n, day: -1n }),
+    ])
   ).toMatchInlineSnapshot(`DeciDate(day 2019-12-02)`);
 });
 
@@ -266,9 +266,9 @@ it('date - date => time-quantity', () => {
   `);
 
   expect(
-    minus.fnValues?.(
+    minus.fnValues?.([
       IDate.fromDateAndSpecificity(parseUTCDate('2021-02-01'), 'day'),
-      IDate.fromDateAndSpecificity(parseUTCDate('2021-01-01'), 'day')
-    )
+      IDate.fromDateAndSpecificity(parseUTCDate('2021-01-01'), 'day'),
+    ])
   ).toMatchInlineSnapshot(`TimeQuantity({ day: 31 })`);
 });

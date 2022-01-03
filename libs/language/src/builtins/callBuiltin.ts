@@ -36,7 +36,7 @@ function callBuiltinAfterAutoconvert(
         );
       }
     } else if (builtin.fnValues != null) {
-      return builtin.fnValues(...(argsLowerDims as AnyValue[]));
+      return builtin.fnValues(argsLowerDims as AnyValue[]);
     } else {
       /* istanbul ignore next */
       throw new Error('unreachable');

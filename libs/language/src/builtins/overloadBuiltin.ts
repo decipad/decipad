@@ -34,7 +34,7 @@ export const overloadBuiltin = (
   const byArgTypes = new Map(
     overloads.map((o) => [argTypesKey(o.argTypes), o])
   );
-  const fnValues = (...values: AnyValue[]) => {
+  const fnValues = (values: AnyValue[]) => {
     const argTypeNames = values.map(getOverloadedTypeFromValue);
     const overload: OverloadedBuiltinSpec = getDefined(
       byArgTypes.get(argTypesKey(argTypeNames)),

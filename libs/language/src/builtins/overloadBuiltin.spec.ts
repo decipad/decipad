@@ -22,11 +22,11 @@ const stringPlus: OverloadedBuiltinSpec = {
 const plus = overloadBuiltin('+', 2, [numberPlus, stringPlus]);
 
 it('chooses the correct overload for a value', () => {
-  expect(plus.fnValues!(fromJS(1), fromJS(2))).toEqual(fromJS(3));
-  expect(plus.fnValues!(fromJS('hello '), fromJS('world'))).toEqual(
+  expect(plus.fnValues!([fromJS(1), fromJS(2)])).toEqual(fromJS(3));
+  expect(plus.fnValues!([fromJS('hello '), fromJS('world')])).toEqual(
     fromJS('hello world')
   );
-  expect(() => plus.fnValues!(fromJS('notnumberpls'), fromJS(1))).toThrow();
+  expect(() => plus.fnValues!([fromJS('notnumberpls'), fromJS(1)])).toThrow();
 });
 
 it('chooses the correct overload for a type', () => {
