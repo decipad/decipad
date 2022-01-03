@@ -151,6 +151,7 @@ export class Type {
 
     if (this.unit != null) return stringifyUnits(this.unit);
     if (this.type != null) return this.type;
+    if (this.isTimeQuantity().errorCause == null) return 'time quantity';
     if (this.date != null) return `date(${this.date})`;
     if (this.rangeOf != null) return 'range';
     if (this.columnSize != null) return 'column';

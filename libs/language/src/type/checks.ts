@@ -234,6 +234,7 @@ export const sameTablenessAs = checker((me: Type, other: Type) => {
 export const isTimeQuantity = checker((me: Type) => {
   if (
     me.unit == null ||
+    me.unit.args.length === 0 ||
     !me.unit.args.every((unit) => timeUnits.has(unit.unit))
   ) {
     return me.expected('time quantity');

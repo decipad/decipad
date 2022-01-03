@@ -1,7 +1,7 @@
 import Fraction from '@decipad/fraction';
 import produce from 'immer';
 
-import { l, u } from '../utils';
+import { l, u, U } from '../utils';
 import { InferError } from './InferError';
 import { inverseExponent, setExponent } from './units';
 import { Type, build as t } from './index';
@@ -94,8 +94,6 @@ it('can be stringified in basic form', () => {
 
   expect(t.range(t.number()).toBasicString()).toEqual('range');
 
-  expect(t.timeQuantity([]).toBasicString()).toEqual('time quantity');
-
   expect(t.date('month').toBasicString()).toEqual('date(month)');
 
   const table = t.table({
@@ -158,11 +156,6 @@ describe('sameAs', () => {
     expect(n(meter, second).sameAs(n(second)).errorCause).toEqual(
       InferError.expectedUnit(units(second), units(meter, second))
     );
-  });
-
-  it('sameAs fills in the gap in two units', () => {
-    expect(n(meter).sameAs(n())).toEqual(n(meter));
-    expect(n().sameAs(n(meter))).toEqual(n(meter));
   });
 
   it('checks tables are the same', () => {
@@ -425,7 +418,7 @@ describe('dates', () => {
 
 it('time quantities', () => {
   const q = t.timeQuantity(['quarter', 'month']);
-  expect(q.unit).toEqual(['quarter', 'month']);
+  expect(q.unit).toEqual(U(['quarter', 'month'].map((unit) => u(unit))));
 
   expect(q.isTimeQuantity()).toEqual(q);
 
