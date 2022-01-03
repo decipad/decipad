@@ -156,7 +156,7 @@ describe('caching', () => {
     ).toMatchInlineSnapshot(`
       Array [
         "block-0/0 -> 1",
-        "block-2/0 -> Type Error",
+        "block-2/0 -> 199999999999999982866301714433",
       ]
     `);
 
@@ -168,7 +168,7 @@ describe('caching', () => {
     ).toMatchInlineSnapshot(`
       Array [
         "block-0/0 -> 1",
-        "block-2/0 -> Type Error",
+        "block-2/0 -> 199999999999999982866301714433",
         "block-3/0 -> 1",
       ]
     `);

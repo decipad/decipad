@@ -201,13 +201,6 @@ describe('columns', () => {
       t.number()
     );
   });
-
-  it('propagates errors within', async () => {
-    expect(
-      (await inferExpression(nilCtx, col(1, 2, r('MissingVar')))).errorCause
-        ?.message
-    ).toMatch(/MissingVar/);
-  });
 });
 
 describe('tables', () => {
@@ -339,17 +332,6 @@ describe('tables', () => {
           makeContext(),
           tableDef('Table', {
             Col1: prop(r('MissingVar'), 'nosuchprop'),
-          })
-        )
-      ).errorCause?.message
-    ).toMatch(/MissingVar/);
-
-    expect(
-      (
-        await inferStatement(
-          makeContext(),
-          tableDef('Table', {
-            Col1: col(1, 2, r('MissingVar')),
           })
         )
       ).errorCause?.message

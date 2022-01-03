@@ -63,7 +63,6 @@ export const sameScalarnessAs = checker((me: Type, other: Type) => {
     } else if (onlyOneHasAUnit != null) {
       return setUnit(me, onlyOneHasAUnit);
     } else {
-      console.log('NOT', me.unit, other.unit);
       return me.withErrorCause(InferError.expectedUnit(other.unit, me.unit));
     }
   } else if (!meScalar && !theyScalar) {

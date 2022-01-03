@@ -617,9 +617,16 @@ describe('Ranges', () => {
     expect(
       await runCode(`
         Range = [1..3]
-        Containment = contains(Range, 3)
+        Containment = Range contains 3
       `)
     ).toMatchObject({
+      type: { type: 'boolean' },
+      value: true,
+    });
+  });
+
+  it('can use contain on range', async () => {
+    expect(await runCode(`[1 through 10] contains 5`)).toMatchObject({
       type: { type: 'boolean' },
       value: true,
     });
