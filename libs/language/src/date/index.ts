@@ -21,6 +21,7 @@ export { Time };
  */
 
 const dateSpecificities = ['year', 'month', 'day', 'time'];
+const timeSpecificities = ['hour', 'minute', 'second', 'millisecond'];
 
 export const timeUnitToJSDateUnit: Record<
   Time.Unit,
@@ -127,6 +128,10 @@ export const getSpecificity = (thing?: string | Unit): Time.Specificity => {
 
   if (unit && dateSpecificities.indexOf(unit as Time.Specificity) >= 0) {
     return unit as Time.Specificity;
+  }
+
+  if (timeSpecificities.indexOf(unit as string) >= 0) {
+    return 'time';
   }
 
   throw new Error(`panic: Expected Time.JSDateUnit, got ${unit}`);
