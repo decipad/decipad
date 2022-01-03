@@ -8,7 +8,7 @@ In Deci, you can calculate a time interval between two dates:
 
 ```deci live
 date(2020-02-23) - date(2020-01-12)
-==> [ [ 'day', 42n ] ] <null>
+==> [ [ 'day', 42n ] ] days
 ```
 
 You can then convert a time interval to, let's say, days:
