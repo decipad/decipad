@@ -150,7 +150,7 @@ describe('time quantities', () => {
   it('can be inferred', async () => {
     expect(
       await inferExpression(nilCtx, col(ne(2020, 'years'), ne(3, 'minutes')))
-    ).toEqual(t.timeQuantity(['year', 'minute']));
+    ).toEqual(t.timeQuantity(['years', 'minutes']));
   });
 });
 
@@ -338,7 +338,7 @@ describe('tables', () => {
         await inferStatement(
           makeContext(),
           tableDef('Table', {
-            Col1: r('MissingVar'),
+            Col1: prop(r('MissingVar'), 'nosuchprop'),
           })
         )
       ).errorCause?.message
@@ -456,7 +456,9 @@ describe('Property access', () => {
     expect(
       (await inferExpression(scopeWithTable, prop('MissingVar', 'Col')))
         .errorCause?.spec
-    ).toMatchInlineSnapshot(`ErrSpec:missingVariable(["MissingVar"])`);
+    ).toMatchInlineSnapshot(
+      `ErrSpec:expectedButGot(["table or row",{"node":null,"errorCause":null,"type":"number","unit":{"type":"units","args":[{"unit":"MissingVar","exp":"1","multiplier":{"s":"1","n":"1","d":"1"},"known":false}]},"date":null,"rangeOf":null,"indexName":null,"indexedBy":null,"cellType":null,"columnSize":null,"atParentIndex":null,"tableLength":null,"columnTypes":null,"columnNames":null,"rowCellTypes":null,"rowCellNames":null,"functionness":false}])`
+    );
   });
 });
 

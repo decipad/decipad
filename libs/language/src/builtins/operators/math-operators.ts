@@ -262,6 +262,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     functor: ([n]) => n.isScalar('number'),
   },
   '*': {
+    noAutoconvert: true,
     argCount: 2,
     fn: (a, b) => {
       if (!(a instanceof Fraction)) {
