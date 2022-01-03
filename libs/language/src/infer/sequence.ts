@@ -30,7 +30,7 @@ export const getNumberSequenceCount = (
   } else if (by.valueOf() < 0) {
     return 'Divergent sequence';
   } else {
-    return end.sub(start).div(by).add(new Fraction(1)).abs().valueOf();
+    return end.sub(start).div(by).add(new Fraction(1)).floor().valueOf();
   }
 };
 
@@ -38,7 +38,7 @@ export const getNumberSequenceCountN = (
   start: number | bigint,
   end: number | bigint,
   by: number | bigint
-) =>
+): number | string =>
   getNumberSequenceCount(
     new Fraction(start),
     new Fraction(end),
