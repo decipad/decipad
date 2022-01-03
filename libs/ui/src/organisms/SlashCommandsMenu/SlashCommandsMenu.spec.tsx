@@ -6,7 +6,7 @@ it('renders menuitems triggering different commands', () => {
   const handleExecute = jest.fn();
   const { getByText } = render(<SlashCommandsMenu onExecute={handleExecute} />);
 
-  userEvent.click(getByText(/import table$/i));
+  userEvent.click(getByText(/import.+csv/i));
   expect(handleExecute).toHaveBeenLastCalledWith(
     expect.stringContaining('import')
   );
@@ -75,19 +75,19 @@ describe('search', () => {
     expect(getAllByRole('group')).toHaveLength(1);
     expect(getAllByRole('menuitem')).toHaveLength(1);
 
-    expect(getByText(/import table$/i)).toBeInTheDocument();
+    expect(getByText(/import.+csv/i)).toBeInTheDocument();
   });
 
   it('shows all group items if the group matches', () => {
     const { getByText, getAllByRole } = render(
-      <SlashCommandsMenu search="table" />
+      <SlashCommandsMenu search="text" />
     );
 
-    expect(getAllByRole('group')).toHaveLength(2);
+    expect(getAllByRole('group')).toHaveLength(1);
     expect(getAllByRole('menuitem')).toHaveLength(2);
 
-    expect(getByText(/input data in a tabular format/i)).toBeInTheDocument();
-    expect(getByText(/import table from csv/i)).toBeInTheDocument();
+    expect(getByText(/heading.+1/i)).toBeInTheDocument();
+    expect(getByText(/heading.+2/i)).toBeInTheDocument();
   });
 
   it('affects arrow key selection', () => {
