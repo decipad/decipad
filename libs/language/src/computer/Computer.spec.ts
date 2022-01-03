@@ -112,12 +112,12 @@ describe('caching', () => {
     });
     expect(await computeOnTestComputer({ program: broken }))
       .toMatchInlineSnapshot(`
-        Array [
-          "block-AB/0 -> 0.5",
-          "block-C/0 -> Type Error",
-          "block-D/0 -> Type Error",
-        ]
-      `);
+      Array [
+        "block-AB/0 -> 0.5",
+        "block-C/0 -> 999999999999999914331508572161",
+        "block-D/0 -> 10999999999999999057646594293761",
+      ]
+    `);
 
     const noD = produce(unparsedProgram, (program) => {
       (program[2] as UnparsedBlock).source = '';
@@ -135,7 +135,7 @@ describe('caching', () => {
   it('tricky caching problems', async () => {
     expect(
       await computeOnTestComputer({ program: getUnparsed('= 1', 'A + 1') })
-    ).toContain('block-1/0 -> Type Error');
+    ).toContain('block-1/0 -> 2');
 
     expect(
       await computeOnTestComputer({ program: getUnparsed('A = 1', 'A + 1') })
