@@ -44,7 +44,12 @@ const groups: ReadonlyArray<SlashCommandGroup> = [
         title: 'Calculations',
         description: 'Play with your data, add inputs and see results',
         icon: <Shapes />,
-        extraSearchTerms: ['language block', 'model block'],
+        extraSearchTerms: [
+          'deci language',
+          'calculation block',
+          'language block',
+          'model block',
+        ],
       },
       {
         command: 'table',
