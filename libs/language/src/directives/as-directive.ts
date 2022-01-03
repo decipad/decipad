@@ -12,7 +12,7 @@ import {
 } from '../interpreter/Value';
 import { AST } from '../parser';
 import { Expression } from '../parser/ast-types';
-import { build as t, InferError, setUnit, Type } from '../type';
+import { build as t, InferError, Type } from '../type';
 import { stringifyUnits } from '../type/units';
 import { areUnitsConvertible, convertBetweenUnits } from '../units';
 
@@ -37,22 +37,18 @@ export async function getType(
     return t.impossible(`in/as right-side expression needs to have units`);
   }
   return automapTypes([expressionType], ([expressionType]: Type[]): Type => {
-    if (expressionType.type === 'number') {
-      const sourceUnits = expressionType.unit;
-      if (!sourceUnits || sourceUnits.args.length === 0) {
-        return t.number(unit);
-      }
-
-      if (!areUnitsConvertible(sourceUnits, unit)) {
-        return t.impossible(
-          InferError.cannotConvertBetweenUnits(sourceUnits, unit)
-        );
-      }
-
+    const sourceUnits = expressionType.unit;
+    if (!sourceUnits || sourceUnits.args.length === 0) {
       return t.number(unit);
     }
 
-    return expressionType.mapType((expType) => setUnit(expType, unit));
+    if (!areUnitsConvertible(sourceUnits, unit)) {
+      return t.impossible(
+        InferError.cannotConvertBetweenUnits(sourceUnits, unit)
+      );
+    }
+
+    return t.number(unit);
   });
 }
 

@@ -12,6 +12,7 @@ import { parseUTCDate } from './date';
 import { Column, Scalar } from './interpreter/Value';
 import { block, n, F, U, u } from './utils';
 import { stringifyResult } from './repl';
+import { number } from './type/build';
 
 expect.addSnapshotSerializer({
   test: (arg) => arg?.type instanceof Type && arg.value != null,
@@ -655,39 +656,6 @@ describe('Dates', () => {
   });
 });
 
-describe('Time quantities', () => {
-  it('evaluates time quantities', async () => {
-    expect(
-      await runCodeForVariables(
-        `
-        Years = [ 7 years ]
-        Quarters = [ 3 quarters ]
-        Seconds = [ 999 seconds ]
-        Combined = [ 4 quarters, 3 second, 1 millisecond ]
-      `,
-        ['Years', 'Quarters', 'Seconds', 'Combined']
-      )
-    ).toEqual({
-      variables: {
-        Years: [['year', 7n]],
-        Quarters: [['quarter', 3n]],
-        Seconds: [['second', 999n]],
-        Combined: [
-          ['quarter', 4n],
-          ['second', 3n],
-          ['millisecond', 1n],
-        ],
-      },
-      types: {
-        Years: t.timeQuantity(['year']),
-        Quarters: t.timeQuantity(['quarter']),
-        Seconds: t.timeQuantity(['second']),
-        Combined: t.timeQuantity(['quarter', 'second', 'millisecond']),
-      },
-    });
-  });
-});
-
 describe('Injected external data', () => {
   it('can be injected into the language', async () => {
     expect(
@@ -951,6 +919,34 @@ describe('number units work together', () => {
     ).toMatchObject({
       value: true,
       type: t.boolean(),
+    });
+  });
+
+  it('calculates date difference', async () => {
+    expect(await runCode(`date(2021) - date(2020)`)).toMatchObject({
+      value: [['day', 366n]],
+      type: t.timeQuantity(['year']),
+    });
+  });
+
+  it('calculates date sequence', async () => {
+    expect(await runCode(`[date(2020) .. date(2025) by year]`)).toMatchObject({
+      value: [
+        1577836800000n,
+        1609459200000n,
+        1640995200000n,
+        1672531200000n,
+        1704067200000n,
+        1735689600000n,
+      ],
+      type: t.column(t.date('year'), 6),
+    });
+  });
+
+  it('calculates number from time quantity', async () => {
+    expect(await runCode(`(date(2021) - date(2020)) as years`)).toMatchObject({
+      value: F(1),
+      type: number(U('years')),
     });
   });
 
