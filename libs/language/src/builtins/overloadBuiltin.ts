@@ -22,7 +22,7 @@ export type OverloadTypeName =
 
 export interface OverloadedBuiltinSpec {
   argTypes: OverloadTypeName[];
-  fnValues: (...args: AnyValue[]) => AnyValue;
+  fnValues: (values: AnyValue[], types?: Type[]) => AnyValue;
   functor: (types: Type[], values?: AST.Expression[]) => Type;
 }
 
@@ -42,7 +42,7 @@ export const overloadBuiltin = (
         ', '
       )}`
     );
-    return overload.fnValues(...values);
+    return overload.fnValues(values);
   };
 
   const functor = (types: Type[]) => {
@@ -82,7 +82,11 @@ export const getOverloadedTypeFromValue = (val: AnyValue): OverloadTypeName => {
   } else if (val instanceof Range) {
     return 'number';
   } else {
-    throw new Error('Could not call overloaded function');
+    throw new Error(
+      `Could not call overloaded function on ${
+        (val as { constructor: { name: string } })?.constructor.name
+      }`
+    );
   }
 };
 

@@ -68,7 +68,16 @@ export const dateOverloads: OverloadSet = {
   '+': [
     {
       argTypes: ['date', 'time-quantity'],
-      fnValues: (v1, v2) =>
+      fnValues: ([v1, v2]) =>
+        addDateAndTimeQuantity(
+          getInstanceof(v1, Date),
+          getInstanceof(v2, TimeQuantity)
+        ),
+      functor: dateAndTimeQuantityFunctor,
+    },
+    {
+      argTypes: ['date', 'number'],
+      fnValues: ([v1, v2]) =>
         addDateAndTimeQuantity(
           getInstanceof(v1, Date),
           getInstanceof(v2, TimeQuantity)
@@ -77,7 +86,7 @@ export const dateOverloads: OverloadSet = {
     },
     {
       argTypes: ['time-quantity', 'date'],
-      fnValues: (v1, v2) =>
+      fnValues: ([v1, v2]) =>
         addDateAndTimeQuantity(
           getInstanceof(v2, Date),
           getInstanceof(v1, TimeQuantity)
@@ -86,7 +95,7 @@ export const dateOverloads: OverloadSet = {
     },
     {
       argTypes: ['time-quantity', 'time-quantity'],
-      fnValues: (v1, v2) =>
+      fnValues: ([v1, v2]) =>
         addTimeQuantities(
           getInstanceof(v1, TimeQuantity),
           getInstanceof(v2, TimeQuantity)
@@ -97,7 +106,7 @@ export const dateOverloads: OverloadSet = {
   '-': [
     {
       argTypes: ['time-quantity', 'time-quantity'],
-      fnValues: (v1, v2) =>
+      fnValues: ([v1, v2]) =>
         addTimeQuantities(
           getInstanceof(v1, TimeQuantity),
           negateTimeQuantity(getInstanceof(v2, TimeQuantity))
@@ -106,7 +115,7 @@ export const dateOverloads: OverloadSet = {
     },
     {
       argTypes: ['date', 'time-quantity'],
-      fnValues: (v1, v2) =>
+      fnValues: ([v1, v2]) =>
         addDateAndTimeQuantity(
           getInstanceof(v1, Date),
           negateTimeQuantity(getInstanceof(v2, TimeQuantity))
@@ -115,7 +124,7 @@ export const dateOverloads: OverloadSet = {
     },
     {
       argTypes: ['date', 'date'],
-      fnValues: (v1, v2) =>
+      fnValues: ([v1, v2]) =>
         subtractDates(getInstanceof(v1, Date), getInstanceof(v2, Date)),
       functor: subtractDatesFunctor,
     },
