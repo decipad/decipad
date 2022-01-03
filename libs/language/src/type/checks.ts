@@ -20,10 +20,6 @@ const checker = <Args extends unknown[]>(
   fn: (...args: Args) => Type
 ): typeof fn => {
   return function typeChecker(...args: Args) {
-    if (args.some((a) => a instanceof Type && a.functionness)) {
-      throw new Error('panic: functions cannot be used');
-    }
-
     const errored = args.find(
       (a) => a instanceof Type && a.errorCause != null
     ) as Type | undefined;

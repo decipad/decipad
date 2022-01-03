@@ -66,6 +66,7 @@ it('can stringify a type', () => {
       "kind": "column",
     }
   `);
+
   expect(
     serializeType(
       t.table({
@@ -196,9 +197,44 @@ it('can parse a type', () => {
       kind: 'time-quantity',
       timeUnits: ['day', 'year'],
     })
-  ).toMatchObject({
-    timeUnits: ['day', 'year'],
-  });
+  ).toMatchInlineSnapshot(`
+    Type {
+      "atParentIndex": null,
+      "cellType": null,
+      "columnNames": null,
+      "columnSize": null,
+      "columnTypes": null,
+      "date": null,
+      "errorCause": null,
+      "functionness": false,
+      "indexName": null,
+      "indexedBy": null,
+      "node": null,
+      "rangeOf": null,
+      "rowCellNames": null,
+      "rowCellTypes": null,
+      "tableLength": null,
+      "type": null,
+      "unit": Object {
+        "args": Array [
+          Object {
+            "exp": 1n,
+            "known": true,
+            "multiplier": Fraction(1),
+            "unit": "day",
+          },
+          Object {
+            "exp": 1n,
+            "known": true,
+            "multiplier": Fraction(1),
+            "unit": "year",
+          },
+        ],
+        "type": "units",
+      },
+      Symbol(immer-draftable): true,
+    }
+  `);
 
   expect(deserializeType({ kind: 'function' })).toMatchObject({
     functionness: true,

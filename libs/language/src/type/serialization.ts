@@ -1,3 +1,4 @@
+import { getDefined } from '@decipad/utils';
 import { buildType as t, Type } from '..';
 import { Time } from '../date';
 import { ErrSpec, InferError } from './InferError';
@@ -38,6 +39,13 @@ export function serializeType(type: Type): SerializedType {
     return { kind: 'boolean' };
   } else if (type.date) {
     return { kind: 'date', date: type.date };
+  } else if (!type.isTimeQuantity().errorCause) {
+    return {
+      kind: 'time-quantity',
+      timeUnits: getDefined(
+        type.unit?.args.map((unit) => unit.unit as Time.Unit)
+      ),
+    };
   } else if (type.rangeOf) {
     return { kind: 'range', rangeOf: serializeType(type.rangeOf) };
   } else if (type.cellType && type.columnSize) {
@@ -68,7 +76,7 @@ export function serializeType(type: Type): SerializedType {
   }
 
   /* istanbul ignore next */
-  throw new Error('panic: serializing invalid type');
+  throw new Error(`panic: serializing invalid type ${type.type}`);
 }
 
 /* eslint-disable-next-line consistent-return */
