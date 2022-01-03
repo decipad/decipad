@@ -111,7 +111,7 @@ export const functionPlaceholder = () =>
     fType.functionness = true;
   });
 
-export const impossible = (errorCause: string | InferError) => {
+export const impossible = (errorCause: string | InferError): Type => {
   const type = produce(number(), (impossibleType) => {
     impossibleType.type = null;
   });

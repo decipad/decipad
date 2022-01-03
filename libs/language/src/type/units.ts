@@ -71,6 +71,8 @@ const numberToSubOrSuperscript: Record<string, string[]> = {
 export const timeUnits = new Set([
   'year',
   'years',
+  'quarter',
+  'quarters',
   'month',
   'months',
   'day',

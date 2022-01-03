@@ -40,7 +40,31 @@ describe('common functions', () => {
         t.timeQuantity(['day', 'month']),
         t.timeQuantity(['quarter']),
       ]).unit
-    ).toMatchInlineSnapshot(`null`);
+    ).toMatchInlineSnapshot(`
+      Object {
+        "args": Array [
+          Object {
+            "exp": 1n,
+            "known": true,
+            "multiplier": Fraction(1),
+            "unit": "day",
+          },
+          Object {
+            "exp": 1n,
+            "known": true,
+            "multiplier": Fraction(1),
+            "unit": "month",
+          },
+          Object {
+            "exp": 1n,
+            "known": true,
+            "multiplier": Fraction(1),
+            "unit": "quarter",
+          },
+        ],
+        "type": "units",
+      }
+    `);
   });
 
   it('addDateAndTimeQuantity', () => {
@@ -111,13 +135,67 @@ it('time-quantity + date', () => {
 it('time-quantity + time-quantity', () => {
   expect(
     plus.functor!([t.timeQuantity(['month']), t.timeQuantity(['day'])]).unit
-  ).toMatchInlineSnapshot();
+  ).toMatchInlineSnapshot(`
+    Object {
+      "args": Array [
+        Object {
+          "exp": 1n,
+          "known": true,
+          "multiplier": Fraction(1),
+          "unit": "month",
+        },
+        Object {
+          "exp": 1n,
+          "known": true,
+          "multiplier": Fraction(1),
+          "unit": "day",
+        },
+      ],
+      "type": "units",
+    }
+  `);
   expect(
     plus.functor!([t.timeQuantity(['month']), t.timeQuantity(['year'])]).unit
-  ).toMatchInlineSnapshot();
+  ).toMatchInlineSnapshot(`
+    Object {
+      "args": Array [
+        Object {
+          "exp": 1n,
+          "known": true,
+          "multiplier": Fraction(1),
+          "unit": "month",
+        },
+        Object {
+          "exp": 1n,
+          "known": true,
+          "multiplier": Fraction(1),
+          "unit": "year",
+        },
+      ],
+      "type": "units",
+    }
+  `);
   expect(
     plus.functor!([t.timeQuantity(['month']), t.timeQuantity(['month'])]).unit
-  ).toMatchInlineSnapshot();
+  ).toMatchInlineSnapshot(`
+    Object {
+      "args": Array [
+        Object {
+          "exp": 1n,
+          "known": true,
+          "multiplier": Fraction(1),
+          "unit": "month",
+        },
+        Object {
+          "exp": 1n,
+          "known": true,
+          "multiplier": Fraction(1),
+          "unit": "month",
+        },
+      ],
+      "type": "units",
+    }
+  `);
 
   expect(
     plus.fnValues?.(
@@ -130,7 +208,25 @@ it('time-quantity + time-quantity', () => {
 it('time-quantity - time-quantity', () => {
   expect(
     minus.functor!([t.timeQuantity(['month']), t.timeQuantity(['month'])]).unit
-  ).toMatchInlineSnapshot();
+  ).toMatchInlineSnapshot(`
+    Object {
+      "args": Array [
+        Object {
+          "exp": 1n,
+          "known": true,
+          "multiplier": Fraction(1),
+          "unit": "month",
+        },
+        Object {
+          "exp": 1n,
+          "known": true,
+          "multiplier": Fraction(1),
+          "unit": "month",
+        },
+      ],
+      "type": "units",
+    }
+  `);
 
   expect(
     minus.fnValues?.(
