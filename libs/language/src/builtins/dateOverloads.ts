@@ -6,7 +6,6 @@ import {
   cmpSpecificities,
   getHighestSpecificity as getMostSpecific,
   negateTimeQuantity,
-  timeUnitsUpTo,
   timeSpecificityToTimeUnit,
   subtractDates,
 } from '../date';
@@ -61,7 +60,7 @@ export const subtractDatesFunctor = ([t1, t2]: Type[]) => {
   return Type.combine(
     t1.isDate(),
     t2.isDate(),
-    t.timeQuantity(timeUnitsUpTo(timeSpecificityToTimeUnit(d1Specificity)))
+    t.timeQuantity([timeSpecificityToTimeUnit(d1Specificity)])
   );
 };
 

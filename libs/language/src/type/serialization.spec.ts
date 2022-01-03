@@ -214,7 +214,7 @@ it('can parse a type', () => {
       "rowCellNames": null,
       "rowCellTypes": null,
       "tableLength": null,
-      "type": null,
+      "type": "time-quantity",
       "unit": Object {
         "args": Array [
           Object {

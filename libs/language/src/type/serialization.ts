@@ -39,7 +39,7 @@ export function serializeType(type: Type): SerializedType {
     return { kind: 'boolean' };
   } else if (type.date) {
     return { kind: 'date', date: type.date };
-  } else if (type.type === 'time') {
+  } else if (type.type === 'time-quantity') {
     return {
       kind: 'time-quantity',
       timeUnits: getDefined(

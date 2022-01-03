@@ -32,7 +32,7 @@ export const date = (specificity: Time.Specificity) =>
 
 export const timeQuantity = (timeUnits: (Unit | string)[]) =>
   produce(new Type(), (t) => {
-    t.type = 'time';
+    t.type = 'time-quantity';
     t.unit = {
       type: 'units',
       args: timeUnits.map((unit) => ({

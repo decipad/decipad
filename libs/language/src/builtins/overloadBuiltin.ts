@@ -91,8 +91,6 @@ export const getOverloadedTypeFromType = (t: Type): OverloadTypeName => {
     return t.type as 'number' | 'string' | 'boolean';
   } else if (t.date != null) {
     return 'date';
-  } else if (!t.isTimeQuantity().errorCause) {
-    return 'time-quantity';
   } else if (t.rangeOf?.type) {
     return t.rangeOf.type as 'number' | 'string' | 'boolean';
   } else {
