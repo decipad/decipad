@@ -95,7 +95,9 @@ export const inferExpression = wrap(
 
         if (cellTypes.length === 0) {
           return t.impossible(InferError.unexpectedEmptyColumn());
-        } else if (cellTypes.every((t) => t.isTimeQuantity())) {
+        } else if (
+          cellTypes.every((t) => t.isTimeQuantity().errorCause == null)
+        ) {
           const timeUnits = cellTypes.flatMap((type) =>
             getDefined(type.unit).args.map((unit) => unit.unit)
           );
