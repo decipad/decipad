@@ -59,7 +59,7 @@ describe('utils', () => {
     expect(getOverloadedTypeFromType(t.number())).toEqual('number');
     expect(getOverloadedTypeFromType(t.boolean())).toEqual('boolean');
     expect(getOverloadedTypeFromType(t.date('day'))).toEqual('date');
-    expect(getOverloadedTypeFromType(t.timeQuantity([]))).toEqual(
+    expect(getOverloadedTypeFromType(t.timeQuantity(['day']))).toEqual(
       'time-quantity'
     );
     expect(() =>
