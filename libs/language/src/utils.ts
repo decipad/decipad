@@ -221,7 +221,7 @@ export const getInstanceof = <T>(
   cls: Class<T>,
   message = `getInstanceof expected an instance of ${
     cls?.name ?? 'a specific class'
-  }`
+  } and got ${(thing as { constructor: { name: string } })?.constructor?.name}`
 ): T => {
   if (thing instanceof cls) {
     return thing as T;

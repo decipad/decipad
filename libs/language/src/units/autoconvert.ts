@@ -46,16 +46,20 @@ export function autoconvertResult(value: Value, type: Type): Value {
   const typeLowestDims = type.reducedToLowest();
   if (typeLowestDims.unit) {
     return automapValues([type], [value], ([value]) => {
-      const n = getInstanceof(value.getData(), Fraction);
-      const [, reconvertedValue] = fromExpandedBaseQuantity(
-        n,
-        getDefined(typeLowestDims.unit)
-      );
-      const convertedFromNoMultipliers = convertFromNoMultipliers(
-        reconvertedValue,
-        typeLowestDims.unit
-      );
-      return fromJS(convertedFromNoMultipliers);
+      const data = value.getData();
+      if (data instanceof Fraction) {
+        const n = data;
+        const [, reconvertedValue] = fromExpandedBaseQuantity(
+          n,
+          getDefined(typeLowestDims.unit)
+        );
+        const convertedFromNoMultipliers = convertFromNoMultipliers(
+          reconvertedValue,
+          typeLowestDims.unit
+        );
+        return fromJS(convertedFromNoMultipliers);
+      }
+      return value;
     });
   }
   return value;
