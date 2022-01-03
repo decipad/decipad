@@ -63,7 +63,7 @@ export const jsIndexToUnit: Record<number, Time.JSDateUnit> = {
   6: 'millisecond',
 };
 
-export const timeUnitToIndex: Record<Time.Unit, number> = {
+const timeUnitToIndex: Record<Time.Unit, number> = {
   year: 0,
   quarter: 1,
   month: 2,
