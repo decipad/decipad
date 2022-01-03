@@ -1,6 +1,6 @@
 import Fraction from '@decipad/fraction';
 import { Class } from 'utility-types';
-import { AST, Time, Unit, Units } from '.';
+import { AST, Unit, Units } from '.';
 
 export { date } from './date';
 
@@ -42,16 +42,6 @@ export function l(value: LitType): AST.Literal {
   } else {
     return n('literal', 'string', value as string);
   }
-}
-
-export function timeQuantity(items: { [unit in Time.Unit]?: bigint }) {
-  return n(
-    'time-quantity',
-    ...Object.entries(items).flatMap(([k, v]) => [
-      k as Time.Unit,
-      getDefined(v),
-    ])
-  );
 }
 
 export function col(...values: (LitType | AST.Expression)[]): AST.Column {

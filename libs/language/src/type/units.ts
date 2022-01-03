@@ -68,6 +68,23 @@ const numberToSubOrSuperscript: Record<string, string[]> = {
   '-': ['₋', '⁻'], // minus
 };
 
+export const timeUnits = new Set([
+  'year',
+  'years',
+  'month',
+  'months',
+  'day',
+  'days',
+  'hour',
+  'hours',
+  'minute',
+  'minutes',
+  'second',
+  'seconds',
+  'millisecond',
+  'milliseconds',
+]);
+
 function scriptFromNumber(n: string) {
   return numberToSubOrSuperscript[n][1];
 }

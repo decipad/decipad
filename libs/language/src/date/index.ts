@@ -1,5 +1,6 @@
 import differenceInMilliseconds from 'date-fns/differenceInMilliseconds';
-import { AST } from '..';
+import { singular } from 'pluralize';
+import { AST, Unit } from '..';
 import { n, pairwise, getDefined } from '../utils';
 import { Date as LanguageDate, TimeQuantity } from '../interpreter/Value';
 import * as Time from './time-types';
@@ -20,7 +21,6 @@ export { Time };
  */
 
 const dateSpecificities = ['year', 'month', 'day', 'time'];
-const timeSpecificities = ['hour', 'minute', 'second', 'millisecond'];
 
 export const timeUnitToJSDateUnit: Record<
   Time.Unit,
@@ -36,6 +36,8 @@ export const timeUnitToJSDateUnit: Record<
   second: ['second', 1n],
   millisecond: ['millisecond', 1n],
 };
+
+const timeUnits = new Set(Object.keys(timeUnitToJSDateUnit));
 
 export const getJSDateUnitAndMultiplier = (unit: Time.Unit) =>
   timeUnitToJSDateUnit[unit];
@@ -108,23 +110,26 @@ export const convertFromMs: Partial<Record<Time.Unit, number>> = {
 // Deal with annoying intersections
 type AnyUnit = Time.Unit | Time.Specificity | Time.JSDateUnit;
 
-export const getSpecificity = (thing?: string): Time.Specificity => {
-  /* istanbul ignore else */
-  if (typeof thing === 'string') {
-    if (thing in timeUnitToJSDateUnit) {
-      // Eliminate quarter, week
-      [thing] = timeUnitToJSDateUnit[thing as Time.Unit];
-    }
+export const timeUnitFromUnit = (unit: Unit | string): Time.Unit => {
+  const u = singular((unit as Unit).unit ?? unit);
+  if (!timeUnits.has(u)) {
+    throw new Error(`Expected time unit and got ${u}`);
+  }
+  return u as Time.Unit;
+};
 
-    if (dateSpecificities.includes(thing)) {
-      return thing as Time.Specificity;
-    }
-    if (timeSpecificities.includes(thing)) {
-      return 'time';
-    }
+export const getSpecificity = (thing?: string | Unit): Time.Specificity => {
+  let unit = typeof thing === 'string' ? thing : thing && thing.unit;
+  if (unit && unit in timeUnitToJSDateUnit) {
+    // Eliminate quarter, week
+    [unit] = timeUnitToJSDateUnit[unit as Time.Unit];
   }
 
-  throw new Error(`panic: expected Time.Specificity, got ${thing}`);
+  if (unit && dateSpecificities.indexOf(unit as Time.Specificity) >= 0) {
+    return unit as Time.Specificity;
+  }
+
+  throw new Error(`panic: Expected Time.JSDateUnit, got ${unit}`);
 };
 
 export const getJSDateUnit = (thing: AnyUnit) => {
@@ -155,21 +160,25 @@ export const cmpSpecificities = (left: string, right: string): number => {
   return Math.sign(leftIdx - rightIdx);
 };
 
-export const sortSpecificities = (specificities: AnyUnit[]) => {
+export const sortSpecificities = (specificities: (Unit | string)[]) => {
   const uniqueSpecificities = Array.from(
     new Set(specificities.map((s) => getSpecificity(s)))
   );
   return uniqueSpecificities.sort((a, b) => cmpSpecificities(a, b));
 };
 
-export const sortTimeUnits = (toSort: Iterable<Time.Unit>): Time.Unit[] => {
+export const sortTimeUnits = <T extends string | Unit>(
+  toSort: Iterable<T>
+): T[] => {
   const uniqueUnits = Array.from(new Set(toSort));
-  return uniqueUnits.sort((a, b) =>
-    Math.sign(timeUnitToIndex[a] - timeUnitToIndex[b])
-  );
+  return uniqueUnits.sort((a, b) => {
+    const tua = timeUnitFromUnit(a);
+    const tub = timeUnitFromUnit(b);
+    return Math.sign(timeUnitToIndex[tua] - timeUnitToIndex[tub]);
+  });
 };
 
-export const getHighestSpecificity = (specificities: AnyUnit[]) =>
+export const getHighestSpecificity = (specificities: Unit[]) =>
   getDefined(sortSpecificities(specificities).pop());
 
 const cmpJSDateUnits = (left: Time.JSDateUnit, right: Time.JSDateUnit) => {

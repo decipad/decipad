@@ -7,7 +7,6 @@ import {
   range,
   seq,
   date,
-  timeQuantity,
   funcDef,
   tableDef,
   table,
@@ -242,16 +241,6 @@ describe('dates', () => {
         c('dateequals', date('2021-10', 'month'), date('2021-10', 'month'))
       )
     ).toEqual(true);
-  });
-});
-
-describe('Time quantities', () => {
-  it('can be evaluated', async () => {
-    const q = timeQuantity({ year: 4n, day: 3n });
-    expect(await runOne(q)).toEqual([
-      ['year', 4n],
-      ['day', 3n],
-    ]);
   });
 });
 

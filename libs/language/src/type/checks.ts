@@ -12,6 +12,7 @@ import {
   multiplyExponent,
   removeSingleUnitless,
   setUnit,
+  timeUnits,
 } from './units';
 import { Units, units } from './unit-type';
 
@@ -235,11 +236,13 @@ export const sameTablenessAs = checker((me: Type, other: Type) => {
 });
 
 export const isTimeQuantity = checker((me: Type) => {
-  if (me.timeUnits != null) {
-    return me;
-  } else {
+  if (
+    me.unit == null ||
+    !me.unit.args.every((unit) => timeUnits.has(unit.unit))
+  ) {
     return me.expected('time quantity');
   }
+  return me;
 });
 
 export const isDate = checker((me: Type, specificity?: Time.Specificity) => {

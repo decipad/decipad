@@ -39,14 +39,8 @@ describe('common functions', () => {
       timeQuantityBinopFunctor([
         t.timeQuantity(['day', 'month']),
         t.timeQuantity(['quarter']),
-      ]).timeUnits
-    ).toMatchInlineSnapshot(`
-      Array [
-        "day",
-        "month",
-        "quarter",
-      ]
-    `);
+      ]).unit
+    ).toMatchInlineSnapshot(`null`);
   });
 
   it('addDateAndTimeQuantity', () => {
@@ -116,31 +110,14 @@ it('time-quantity + date', () => {
 
 it('time-quantity + time-quantity', () => {
   expect(
-    plus.functor!([t.timeQuantity(['month']), t.timeQuantity(['day'])])
-      .timeUnits
-  ).toMatchInlineSnapshot(`
-    Array [
-      "month",
-      "day",
-    ]
-  `);
+    plus.functor!([t.timeQuantity(['month']), t.timeQuantity(['day'])]).unit
+  ).toMatchInlineSnapshot();
   expect(
-    plus.functor!([t.timeQuantity(['month']), t.timeQuantity(['year'])])
-      .timeUnits
-  ).toMatchInlineSnapshot(`
-    Array [
-      "month",
-      "year",
-    ]
-  `);
+    plus.functor!([t.timeQuantity(['month']), t.timeQuantity(['year'])]).unit
+  ).toMatchInlineSnapshot();
   expect(
-    plus.functor!([t.timeQuantity(['month']), t.timeQuantity(['month'])])
-      .timeUnits
-  ).toMatchInlineSnapshot(`
-    Array [
-      "month",
-    ]
-  `);
+    plus.functor!([t.timeQuantity(['month']), t.timeQuantity(['month'])]).unit
+  ).toMatchInlineSnapshot();
 
   expect(
     plus.fnValues?.(
@@ -152,13 +129,8 @@ it('time-quantity + time-quantity', () => {
 
 it('time-quantity - time-quantity', () => {
   expect(
-    minus.functor!([t.timeQuantity(['month']), t.timeQuantity(['month'])])
-      .timeUnits
-  ).toMatchInlineSnapshot(`
-    Array [
-      "month",
-    ]
-  `);
+    minus.functor!([t.timeQuantity(['month']), t.timeQuantity(['month'])]).unit
+  ).toMatchInlineSnapshot();
 
   expect(
     minus.fnValues?.(
@@ -182,15 +154,43 @@ it('date - time-quantity', () => {
 });
 
 it('date - date => time-quantity', () => {
-  expect(minus.functor!([t.date('day'), t.date('day')]).timeUnits)
+  expect(minus.functor!([t.date('day'), t.date('day')]).unit)
     .toMatchInlineSnapshot(`
-    Array [
-      "year",
-      "quarter",
-      "month",
-      "week",
-      "day",
-    ]
+    Object {
+      "args": Array [
+        Object {
+          "exp": 1n,
+          "known": true,
+          "multiplier": Fraction(1),
+          "unit": "year",
+        },
+        Object {
+          "exp": 1n,
+          "known": true,
+          "multiplier": Fraction(1),
+          "unit": "quarter",
+        },
+        Object {
+          "exp": 1n,
+          "known": true,
+          "multiplier": Fraction(1),
+          "unit": "month",
+        },
+        Object {
+          "exp": 1n,
+          "known": true,
+          "multiplier": Fraction(1),
+          "unit": "week",
+        },
+        Object {
+          "exp": 1n,
+          "known": true,
+          "multiplier": Fraction(1),
+          "unit": "day",
+        },
+      ],
+      "type": "units",
+    }
   `);
 
   expect(

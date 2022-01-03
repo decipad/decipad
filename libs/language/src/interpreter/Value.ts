@@ -1,7 +1,7 @@
 /* eslint-disable no-underscore-dangle */
 import Fraction from '@decipad/fraction';
-import { AST, Time, Interpreter } from '..';
-import { pairwise, getDefined } from '../utils';
+import { Time, Interpreter } from '..';
+import { getDefined } from '../utils';
 import {
   addTimeQuantity,
   cleanDate,
@@ -173,10 +173,6 @@ export class TimeQuantity implements Value {
         this.timeUnitsDiff.set(unit, getDefined(unsorted.get(unit)));
       }
     }
-  }
-
-  static fromASTArgs(args: AST.TimeQuantity['args']): TimeQuantity {
-    return new TimeQuantity(new Map(pairwise<Time.Unit, bigint>(args)));
   }
 
   getData() {

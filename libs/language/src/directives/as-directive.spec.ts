@@ -1,5 +1,5 @@
 import { build as t } from '../type';
-import { c, col, l, u, timeQuantity, ne } from '../utils';
+import { c, col, l, u, ne } from '../utils';
 import { date } from '../date';
 import { getType, getValue } from './as-directive';
 import { testGetType, testGetValue } from './testUtils';
@@ -49,28 +49,6 @@ describe('getValue', () => {
           "value": Fraction(2),
         }
       `);
-  });
-
-  it('with fractions (1)', async () => {
-    const quantity = timeQuantity({ day: 1n, hour: 12n });
-
-    expect(await testGetValue(getValue, quantity, ne(1, 'days')))
-      .toMatchInlineSnapshot(`
-      FractionValue {
-        "value": Fraction(1.5),
-      }
-    `);
-  });
-
-  it('with fractions (2)', async () => {
-    const quantity = timeQuantity({ minute: 90n });
-
-    expect(await testGetValue(getValue, quantity, ne(1, 'hours')))
-      .toMatchInlineSnapshot(`
-      FractionValue {
-        "value": Fraction(1.5),
-      }
-    `);
   });
 
   it('works on a unit-less column', async () => {

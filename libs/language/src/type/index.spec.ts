@@ -425,7 +425,7 @@ describe('dates', () => {
 
 it('time quantities', () => {
   const q = t.timeQuantity(['quarter', 'month']);
-  expect(q.timeUnits).toEqual(['quarter', 'month']);
+  expect(q.unit).toEqual(['quarter', 'month']);
 
   expect(q.isTimeQuantity()).toEqual(q);
 

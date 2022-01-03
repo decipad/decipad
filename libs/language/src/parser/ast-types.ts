@@ -69,13 +69,6 @@ export interface Literal {
   end?: Pos;
 }
 
-export interface TimeQuantity {
-  type: 'time-quantity';
-  args: (Time.Unit | bigint)[];
-  start?: Pos;
-  end?: Pos;
-}
-
 export interface Range {
   type: 'range';
   args: [start: Expression, end: Expression];
@@ -234,7 +227,6 @@ export type Expression =
   | ExternalRef
   | PropertyAccess
   | Literal
-  | TimeQuantity
   | Column
   | Range
   | Sequence
@@ -265,7 +257,6 @@ export interface TypeToNode {
   funcdef: FuncDef;
   coldef: ColDef;
   literal: Literal;
-  'time-quantity': TimeQuantity;
   'argument-list': ArgList;
   'function-call': FunctionCall;
   range: Range;

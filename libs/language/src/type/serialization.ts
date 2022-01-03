@@ -38,8 +38,6 @@ export function serializeType(type: Type): SerializedType {
     return { kind: 'boolean' };
   } else if (type.date) {
     return { kind: 'date', date: type.date };
-  } else if (type.timeUnits) {
-    return { kind: 'time-quantity', timeUnits: type.timeUnits };
   } else if (type.rangeOf) {
     return { kind: 'range', rangeOf: serializeType(type.rangeOf) };
   } else if (type.cellType && type.columnSize) {

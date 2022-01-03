@@ -7,15 +7,7 @@ import { resolve as resolveData } from '../data';
 import { expandDirectiveToValue } from '../directives';
 
 import { Realm } from './Realm';
-import {
-  Scalar,
-  Range,
-  Date,
-  Column,
-  Value,
-  TimeQuantity,
-  UnknownValue,
-} from './Value';
+import { Scalar, Range, Date, Column, Value, UnknownValue } from './Value';
 import { evaluateTable } from './table';
 import { evaluateData } from './data';
 
@@ -41,9 +33,6 @@ export async function evaluate(
           );
         }
       }
-    }
-    case 'time-quantity': {
-      return TimeQuantity.fromASTArgs(node.args);
     }
     case 'assign': {
       const varName = getIdentifierString(node.args[0]);

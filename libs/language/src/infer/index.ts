@@ -63,13 +63,6 @@ export const inferExpression = wrap(
 
         return litType === 'number' ? t.number() : t[litType]();
       }
-      case 'time-quantity': {
-        const units = expr.args.filter(
-          (a) => typeof a === 'string'
-        ) as Time.Unit[];
-
-        return t.timeQuantity(units);
-      }
       case 'range': {
         const [start, end] = await pSeries(
           expr.args.map((expr) => () => inferExpression(ctx, getDefined(expr)))
@@ -102,6 +95,11 @@ export const inferExpression = wrap(
 
         if (cellTypes.length === 0) {
           return t.impossible(InferError.unexpectedEmptyColumn());
+        } else if (cellTypes.every((t) => t.isTimeQuantity())) {
+          const timeUnits = cellTypes.flatMap((type) =>
+            getDefined(type.unit).args.map((unit) => unit.unit)
+          );
+          return t.timeQuantity(timeUnits as Time.Unit[]);
         } else {
           const [cellType, ...hopefullyConsistentTypes] = cellTypes;
 

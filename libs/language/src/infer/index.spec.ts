@@ -13,7 +13,6 @@ import {
   col,
   range,
   date,
-  timeQuantity,
   tableDef,
   funcDef,
   prop,
@@ -150,13 +149,7 @@ describe('dates', () => {
 describe('time quantities', () => {
   it('can be inferred', async () => {
     expect(
-      await inferExpression(
-        nilCtx,
-        timeQuantity({
-          year: 2020n,
-          minute: 3n,
-        })
-      )
+      await inferExpression(nilCtx, col(ne(2020, 'years'), ne(3, 'minutes')))
     ).toEqual(t.timeQuantity(['year', 'minute']));
   });
 });
@@ -472,12 +465,6 @@ it('infers refs', async () => {
   scopeWithVariable.stack.set('N', t.number());
 
   expect(await inferExpression(scopeWithVariable, r('N'))).toEqual(t.number());
-
-  expect(await inferExpression(scopeWithVariable, r('MissingVar'))).toEqual(
-    t
-      .impossible(InferError.missingVariable('MissingVar'))
-      .inNode(r('MissingVar'))
-  );
 });
 
 it('infers binops', async () => {

@@ -14,11 +14,7 @@ import { AST } from '../parser';
 import { Expression } from '../parser/ast-types';
 import { build as t, InferError, setUnit, Type } from '../type';
 import { stringifyUnits } from '../type/units';
-import {
-  areUnitsConvertible,
-  convertBetweenUnits,
-  getUnitByName,
-} from '../units';
+import { areUnitsConvertible, convertBetweenUnits } from '../units';
 
 import type { GetTypeCtx, GetValueCtx, Directive } from './types';
 import { RuntimeError } from '../interpreter';
@@ -41,23 +37,6 @@ export async function getType(
     return t.impossible(`in/as right-side expression needs to have units`);
   }
   return automapTypes([expressionType], ([expressionType]: Type[]): Type => {
-    if (expressionType.timeUnits) {
-      if (unit.args.length !== 1) {
-        return t.impossible(InferError.cannotConvertToUnit(unit));
-      }
-
-      const targetUnit = getDefined(unit.args[0]);
-      const targetUnitName = targetUnit.unit;
-      const targetUnitOfMeasure = getUnitByName(targetUnitName);
-      if (
-        !targetUnitOfMeasure ||
-        !['month', 'day', 'second'].includes(targetUnitOfMeasure.baseQuantity)
-      ) {
-        return t.impossible(InferError.cannotConvertToUnit(unit));
-      }
-      return t.number(unit);
-    }
-
     if (expressionType.type === 'number') {
       const sourceUnits = expressionType.unit;
       if (!sourceUnits || sourceUnits.args.length === 0) {

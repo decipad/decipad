@@ -1,4 +1,5 @@
 import produce from 'immer';
+import Fraction from '@decipad/fraction';
 import { Time } from '..';
 import { InferError, Type, TypeName } from '.';
 import { getDefined } from '../utils';
@@ -29,9 +30,17 @@ export const date = (specificity: Time.Specificity) =>
     t.date = specificity;
   });
 
-export const timeQuantity = (timeUnits: Time.Unit[]) =>
+export const timeQuantity = (timeUnits: (Unit | string)[]) =>
   produce(new Type(), (t) => {
-    t.timeUnits = timeUnits;
+    t.unit = {
+      type: 'units',
+      args: timeUnits.map((unit) => ({
+        unit: typeof unit === 'string' ? unit : unit.unit,
+        exp: 1n,
+        multiplier: new Fraction(1),
+        known: true,
+      })),
+    };
   });
 
 interface BuildTableArgs {

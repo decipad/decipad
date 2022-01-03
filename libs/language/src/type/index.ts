@@ -75,9 +75,6 @@ export class Type {
   rowCellTypes: Type[] | null = null;
   rowCellNames: string[] | null = null;
 
-  // Time quantities
-  timeUnits: Time.Unit[] | null = null;
-
   // Functions are impossible types with functionness = true
   functionness = false;
 
@@ -159,7 +156,6 @@ export class Type {
     if (this.columnSize != null) return 'column';
     if (this.columnTypes != null) return 'table';
     if (this.rowCellTypes != null) return 'row';
-    if (this.timeUnits != null) return `time quantity`;
 
     /* istanbul ignore next */
     throw new Error('toBasicString: unknown type');
