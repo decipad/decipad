@@ -8,8 +8,6 @@ import {
   StringValue,
   BooleanValue,
   FractionValue,
-  Column,
-  fromJS,
 } from '../interpreter/Value';
 import { getDefined } from '../utils';
 import { AST } from '..';
@@ -87,10 +85,6 @@ export const getOverloadedTypeFromValue = (val: AnyValue): OverloadTypeName => {
     return 'time-quantity';
   } else if (val instanceof Range) {
     return 'number';
-  } else if (val instanceof Column) {
-    const col = val.getData();
-    const item = fromJS(col[0]);
-    return getOverloadedTypeFromValue(item);
   } else {
     throw new Error(
       `Could not call overloaded function on ${
