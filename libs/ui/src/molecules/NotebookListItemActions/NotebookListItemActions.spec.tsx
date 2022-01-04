@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NotebookListItemActions } from './NotebookListItemActions';
 
-it('renders a list of 3 actions', () => {
+it('renders a list of 4 actions', () => {
   const { getAllByRole } = render(
     <NotebookListItemActions href="" exportFileName="" exportHref="" />
   );
