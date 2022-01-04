@@ -61,7 +61,7 @@ export const inferExpression = wrap(
       case 'literal': {
         const [litType] = expr.args;
 
-        return litType === 'number' ? t.number() : t[litType]();
+        return t[litType]();
       }
       case 'range': {
         const [start, end] = await pSeries(
