@@ -114,8 +114,8 @@ describe('caching', () => {
       .toMatchInlineSnapshot(`
       Array [
         "block-AB/0 -> 0.5",
-        "block-C/0 -> 1099999999999999905764659429376",
-        "block-D/0 -> 109999999999999981152931885885200807299946586551826897698816",
+        "block-C/0 -> 11",
+        "block-D/0 -> 111",
       ]
     `);
 
@@ -156,7 +156,7 @@ describe('caching', () => {
     ).toMatchInlineSnapshot(`
       Array [
         "block-0/0 -> 1",
-        "block-2/0 -> 299999999999999974299452571648",
+        "block-2/0 -> 3",
       ]
     `);
 
@@ -168,7 +168,7 @@ describe('caching', () => {
     ).toMatchInlineSnapshot(`
       Array [
         "block-0/0 -> 1",
-        "block-2/0 -> 299999999999999974299452571648",
+        "block-2/0 -> 3",
         "block-3/0 -> 1",
       ]
     `);

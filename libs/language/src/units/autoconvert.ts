@@ -7,16 +7,6 @@ import { toExpandedBaseQuantity, fromExpandedBaseQuantity } from './convert';
 import { zip } from '../utils';
 import { automapValues } from '../dimtools';
 
-function shouldAutoconvert(types: Type[]): boolean {
-  if (types.length === 2) {
-    const [typeA, typeB] = types;
-    if ((typeA.unit && !typeB.unit) || (typeB.unit && !typeA.unit)) {
-      return false;
-    }
-  }
-  return true;
-}
-
 function convertToNoMultipliers(n: Fraction, units: Units | null): Fraction {
   return (units?.args ?? []).reduce(
     (n, { multiplier, exp }) =>
@@ -79,10 +69,7 @@ export function autoconvertResult(value: Value, type: Type): Value {
 }
 
 export function autoconvertArguments(values: Value[], types: Type[]): Value[] {
-  if (shouldAutoconvert(types)) {
-    return zip(values, types).map(([value, type]) =>
-      autoconvertArgument(value, type)
-    );
-  }
-  return values;
+  return zip(values, types).map(([value, type]) =>
+    autoconvertArgument(value, type)
+  );
 }
