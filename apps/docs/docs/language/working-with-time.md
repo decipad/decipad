@@ -54,7 +54,7 @@ In Deci it's easy to travel through time. You can add a time duration to a date:
 
 ```deci live
 start = date(2021-01-01)
-end = start + 1 year + 5 days
+end = start + 1 year + 6 months + 5 days
 ==> day 2022-07-06
 ```
 
@@ -64,5 +64,5 @@ Or subtract two dates to get a time duration:
 start = date(2022-06-30)
 end = date(2022-09-15)
 diff = end - start
-==> [ [ 'day', 77n ] ] <null>
+==> [ [ 'day', 77n ] ] days
 ```

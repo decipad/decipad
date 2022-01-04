@@ -7,19 +7,6 @@ import type { Type } from '../type';
 import { autoconvertResult, autoconvertArguments } from '../units';
 import { BuiltinSpec } from './interfaces';
 
-function isAutoConvert(
-  autoconvert: undefined | boolean | ((values: Value[]) => boolean),
-  values: Value[]
-): boolean {
-  if (autoconvert == null) {
-    return false;
-  }
-  if (typeof autoconvert === 'boolean') {
-    return autoconvert;
-  }
-  return autoconvert(values);
-}
-
 function requireNonNull<T>(thing: T): T {
   if (thing == null) {
     throw new TypeError('null value detected');
@@ -82,7 +69,7 @@ export function callBuiltin(
     return callBuiltin(op.aliasFor, argsBeforeConvert, argTypes, returnType);
   }
 
-  const autoConvert = isAutoConvert(op.noAutoconvert, argsBeforeConvert);
+  const autoConvert = !!op.noAutoconvert;
   const args = autoConvert
     ? argsBeforeConvert
     : autoconvertArguments(argsBeforeConvert, argTypes);

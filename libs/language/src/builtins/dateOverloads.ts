@@ -77,7 +77,6 @@ export const dateOverloads: OverloadSet = {
     },
     {
       argTypes: ['date', 'number'],
-      noAutoconvert: true,
       fnValues: ([v1, v2], [, t2] = []) =>
         addDateAndTimeQuantity(
           getInstanceof(v1, Date),
@@ -93,7 +92,6 @@ export const dateOverloads: OverloadSet = {
     },
     {
       argTypes: ['number', 'date'],
-      noAutoconvert: true,
       fnValues: ([v1, v2], [t1] = []) =>
         addDateAndTimeQuantity(
           getInstanceof(v2, Date),

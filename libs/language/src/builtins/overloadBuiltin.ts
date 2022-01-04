@@ -26,7 +26,6 @@ export interface OverloadedBuiltinSpec {
   argTypes: OverloadTypeName[];
   fnValues: (values: AnyValue[], types?: Type[]) => AnyValue;
   functor: (types: Type[], values?: AST.Expression[]) => Type;
-  noAutoconvert?: boolean;
 }
 
 export const overloadBuiltin = (
@@ -65,15 +64,10 @@ export const overloadBuiltin = (
     }
   };
 
-  const noAutoconvert = (values: AnyValue[]): boolean => {
-    return getOverload(values).noAutoconvert || false;
-  };
-
   return {
     argCount,
     fnValues,
     functor,
-    noAutoconvert,
   };
 };
 
