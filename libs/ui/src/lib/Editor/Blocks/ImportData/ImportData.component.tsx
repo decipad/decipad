@@ -188,7 +188,7 @@ export const ImportDataElement: PlatePluginComponent = (props) => {
                       firstResultError?.type.kind === 'type-error'
                         ? new InferError(
                             firstResultError?.type.errorCause
-                          )?.toString()
+                          ).toString()
                         : undefined,
                   });
                 }

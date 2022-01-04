@@ -9,10 +9,11 @@ import { Node, NodeEntry } from 'slate';
 export const filterStatementSeparator =
   (editor: TEditor<AnyObject>) =>
   (entry: NodeEntry<TNode>): boolean => {
-    const cursor =
-      editor.selection?.anchor.offset == null
-        ? undefined
-        : editor.selection?.anchor.offset;
+    const cursor = editor.selection?.anchor?.offset;
+
+    if (cursor == null) {
+      return false;
+    }
 
     const openCounter = new BracketCounter();
     const nText = Node.string(entry[0]);

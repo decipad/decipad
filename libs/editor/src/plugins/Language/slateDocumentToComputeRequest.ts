@@ -20,7 +20,7 @@ export function slateDocumentToComputeRequest(
 
   for (const block of slateDoc) {
     if (block.type === ELEMENT_CODE_BLOCK) {
-      // Add each line of a code block as it's own block.
+      // Add each line of a code block as its own block.
       for (const innerBlock of block.children ?? []) {
         if (innerBlock.type === ELEMENT_CODE_LINE) {
           program.push({
