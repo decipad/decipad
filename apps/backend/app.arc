@@ -30,6 +30,7 @@ get /api/externaldatasources/:id/data
 get /api/pads/:padid/attachments/:attachmentid
 post /api/discord
 get /api/ws
+get /api/version
 
 @ws
 
@@ -194,7 +195,7 @@ allowlist
   id *String
 
 superadminusers
-  user_id *String
+  id *String
 
 superadminactionlogs
   id *String
