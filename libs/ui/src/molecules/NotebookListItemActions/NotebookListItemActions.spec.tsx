@@ -10,11 +10,10 @@ it('renders a list of 4 actions', () => {
 });
 
 it('links to the notebook', () => {
-  const { getAllByRole } = render(
+  const { getByText } = render(
     <NotebookListItemActions href="/notebook" exportFileName="" exportHref="" />
   );
-  expect(getAllByRole('link')).toHaveLength(2);
-  expect(getAllByRole('link')[0]).toHaveAttribute('href', '/notebook');
+  expect(getByText(/open/i).toHaveAttribute('href', '/notebook');
 });
 
 it('can duplicate an notebook', () => {
