@@ -67,7 +67,6 @@ export const plugins = [
   // needed for the language integration
   createNodeIdPlugin({ idCreator: nanoid }),
 
-  createForcedLayoutPlugin(),
   createTrailingBlockPlugin({ type: ELEMENT_PARAGRAPH }),
   createSplitAndMergeCodeStatementsPlugin(),
 ];
