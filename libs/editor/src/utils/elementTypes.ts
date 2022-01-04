@@ -6,6 +6,7 @@ type FixedDefaultPlatePluginKey = DefaultPlatePluginKey | typeof ELEMENT_LIC;
 
 export const ELEMENT_IMPORT_DATA = 'import-data';
 export const ELEMENT_TABLE_INPUT = 'table-input';
+export const ELEMENT_CODE_BLOCK = 'code_block';
 
 export type ElementType =
   | FixedDefaultPlatePluginKey
