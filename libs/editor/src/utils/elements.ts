@@ -3,6 +3,7 @@ import {
   ElementType,
   ELEMENT_TABLE_INPUT,
   ELEMENT_CODE_BLOCK,
+  ELEMENT_CODE_LINE,
 } from './elementTypes';
 import { TableData } from './tableTypes';
 
@@ -20,6 +21,7 @@ export interface TableElement extends BaseElement {
   tableData: TableData;
 }
 export interface CodeLineElement extends BaseElement {
+  type: typeof ELEMENT_CODE_LINE;
   children: [Text]; // only one text element per code line allowed
 }
 export interface CodeBlockElement {
