@@ -20,7 +20,7 @@ export interface TableElement extends BaseElement {
   tableData: TableData;
 }
 export interface CodeLineElement extends BaseElement {
-  children: Array<Text>;
+  children: [Text]; // only one text element per code line allowed
 }
 export interface CodeBlockElement {
   type: typeof ELEMENT_CODE_BLOCK;
