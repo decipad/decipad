@@ -86,7 +86,7 @@ export const NotebookTopbar = ({
         {isUser && <Button href="/">Duplicate notebook</Button>}
 
         {isNotUser && (
-          <Button blank href="https://www.decipad.com/get-early-access">
+          <Button href="https://www.decipad.com/get-early-access">
             Try Decipad
           </Button>
         )}
