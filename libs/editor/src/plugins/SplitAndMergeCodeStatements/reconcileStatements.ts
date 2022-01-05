@@ -1,8 +1,7 @@
 /* eslint-disable no-console */
-import { Editor, Node, Transforms, Path } from 'slate';
+import { Editor, Transforms, Path } from 'slate';
 import { getNode } from '@udecode/plate';
 import {
-  cloneSelection,
   getCodeLineText,
   incrementLastElementOfPath,
   setSelection,
@@ -16,22 +15,21 @@ function reconcileByMergingWithNext(
   codeLinePath: Path
 ): void {
   const nextCodeLinePath = incrementLastElementOfPath(codeLinePath);
-  if (Node.has(editor, nextCodeLinePath)) {
-    const next = getNode<CodeLineElement>(editor, nextCodeLinePath);
-    if (next) {
-      const nextCodeLine = getCodeLineText(next);
-      if (!nextCodeLine.startsWith('\n')) {
-        const newSel = cloneSelection(editor.selection);
-        const currentCodeLine = getCodeLineText(line);
-        Transforms.insertText(editor, `${currentCodeLine}\n`, {
-          at: codeLinePath,
-        });
+  const next = getNode<CodeLineElement>(editor, nextCodeLinePath);
+  if (next) {
+    const currentCodeLine = getCodeLineText(line);
+    const nextCodeLine = getCodeLineText(next);
 
-        setSelection(editor, newSel);
-      }
-      // merge the 2 code_line nodes: the one at next_path with the current one
-      Transforms.mergeNodes(editor, { at: nextCodeLinePath });
+    if (!nextCodeLine.startsWith('\n')) {
+      const newSel = editor.selection;
+      Transforms.insertText(editor, `${currentCodeLine}\n`, {
+        at: codeLinePath,
+      });
+
+      setSelection(editor, newSel);
     }
+    // merge the 2 code_line nodes: the one at next_path with the current one
+    Transforms.mergeNodes(editor, { at: nextCodeLinePath });
   }
 }
 
@@ -41,11 +39,9 @@ function reconcileBySplitting(
   childText: string,
   codeLinePath: Path
 ): void {
-  // assumptions: code line at path has only one text element
-
   // insert one new code line after current one with the rest of the s
-  const sel = cloneSelection(editor.selection);
-  const newNode = {
+  const sel = editor.selection;
+  const newNode: CodeLineElement = {
     type: ELEMENT_CODE_LINE,
     children: [
       {
@@ -82,7 +78,7 @@ function reconcileLine(
   }
   if (line.children.length !== 1) {
     console.warn(
-      'child has more than one text node. Please report this to the dev team!'
+      'Code Line has more than one text node. Please report this to the dev team!'
     );
     return false;
   }
