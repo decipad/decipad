@@ -63,9 +63,6 @@ export async function getValue(
   if (!(unitsData instanceof Fraction)) {
     throw new RuntimeError(`units needs to be a number`);
   }
-  if (unitsData.compare(new Fraction(1)) !== 0) {
-    throw new RuntimeError(`units needs to be 1`);
-  }
   const expressionType = await getNodeType(expression);
   const sourceUnits = expressionType.reducedOrSelf().unit;
   const targetUnitsExpressionType = await getNodeType(unitsExpression);
@@ -95,7 +92,7 @@ export async function getValue(
         value.getData(),
         sourceUnits,
         units
-      );
+      ).div(unitsData);
       return fromJS(converted);
     }
 
