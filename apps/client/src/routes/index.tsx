@@ -14,24 +14,24 @@ export function Router(): ReturnType<FC> {
       <Route
         path="/workspaces/:workspaceid/pads/:padid"
         render={({ match }) => (
-          <RouteAnalytics name="notebook">
-            <RequireSession allowSecret>
+          <RequireSession allowSecret>
+            <RouteAnalytics name="notebook">
               <Notebook
                 workspaceId={match.params.workspaceid}
                 notebookId={decodeVanityUrlComponent(match.params.padid)}
               />
-            </RequireSession>
-          </RouteAnalytics>
+            </RouteAnalytics>
+          </RequireSession>
         )}
       />
       <Route
         path="/workspaces/:workspaceid"
         render={({ match }) => (
-          <RouteAnalytics name="workspace">
-            <RequireSession>
+          <RequireSession>
+            <RouteAnalytics name="workspace">
               <Workspace workspaceId={match.params.workspaceid} />
-            </RequireSession>
-          </RouteAnalytics>
+            </RouteAnalytics>
+          </RequireSession>
         )}
       />
       <Route path="/playground">
