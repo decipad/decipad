@@ -1,21 +1,21 @@
 import {
   Path,
-  Element,
-  Text,
+  Text as SlateText,
   Node,
   Selection,
   Editor,
   Transforms,
 } from 'slate';
+import { CodeLineElement, Text } from '../../utils/elements';
 
-function getTextText(node: Node): string {
-  if (!Text.isText(node)) {
-    return getCodeLineText(node);
-  }
+function getTextText(node: Text): string {
   return node.text;
 }
 
-export function getCodeLineText(child: Element): string {
+export function getCodeLineText(child: CodeLineElement | Text): string {
+  if (SlateText.isText(child)) {
+    return getTextText(child);
+  }
   return child.children.map(getTextText).join('\n');
 }
 

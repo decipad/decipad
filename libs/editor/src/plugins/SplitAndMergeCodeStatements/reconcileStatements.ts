@@ -1,37 +1,37 @@
 /* eslint-disable no-console */
-import { Element, Editor, Node, Transforms, Path } from 'slate';
-import { ELEMENT_CODE_LINE } from '@udecode/plate';
+import { Editor, Node, Transforms, Path } from 'slate';
+import { getNode } from '@udecode/plate';
 import {
   cloneSelection,
   getCodeLineText,
   incrementLastElementOfPath,
   setSelection,
 } from './utils';
-
-type TypedNode = Node & {
-  type: string;
-};
+import { CodeLineElement } from '../../utils/elements';
+import { ELEMENT_CODE_LINE } from '../../utils/elementTypes';
 
 function reconcileByMergingWithNext(
   editor: Editor,
-  line: Element,
+  line: CodeLineElement,
   codeLinePath: Path
 ): void {
   const nextCodeLinePath = incrementLastElementOfPath(codeLinePath);
   if (Node.has(editor, nextCodeLinePath)) {
-    const next = Node.get(editor, nextCodeLinePath);
-    const nextCodeLine = getCodeLineText(next as Element);
-    if (!nextCodeLine.startsWith('\n')) {
-      const newSel = cloneSelection(editor.selection);
-      const currentCodeLine = getCodeLineText(line);
-      Transforms.insertText(editor, `${currentCodeLine}\n`, {
-        at: codeLinePath,
-      });
+    const next = getNode<CodeLineElement>(editor, nextCodeLinePath);
+    if (next) {
+      const nextCodeLine = getCodeLineText(next);
+      if (!nextCodeLine.startsWith('\n')) {
+        const newSel = cloneSelection(editor.selection);
+        const currentCodeLine = getCodeLineText(line);
+        Transforms.insertText(editor, `${currentCodeLine}\n`, {
+          at: codeLinePath,
+        });
 
-      setSelection(editor, newSel);
+        setSelection(editor, newSel);
+      }
+      // merge the 2 code_line nodes: the one at next_path with the current one
+      Transforms.mergeNodes(editor, { at: nextCodeLinePath });
     }
-    // merge the 2 code_line nodes: the one at next_path with the current one
-    Transforms.mergeNodes(editor, { at: nextCodeLinePath });
   }
 }
 
@@ -72,13 +72,10 @@ function reconcileBySplitting(
 
 function reconcileLine(
   editor: Editor,
-  line: Element,
+  line: CodeLineElement,
   expectedStatement: string,
   codeLinePath: Path
 ): boolean {
-  if (!Node.isNode) {
-    return false;
-  }
   const text = getCodeLineText(line).trim();
   if (text === expectedStatement) {
     return false;
@@ -100,20 +97,14 @@ function reconcileLine(
 export function reconcileStatements(
   editor: Editor,
   statements: string[],
-  codeLines: Element[],
+  codeLines: CodeLineElement[],
   path: Path
 ): boolean {
   let childIndex = -1;
   let statementIndex = -1;
   for (const line of codeLines) {
     childIndex += 1;
-    if (!Node.isNode(line)) {
-      continue;
-    }
-    if ((line as TypedNode).type !== ELEMENT_CODE_LINE) {
-      continue;
-    }
-    const childText = getCodeLineText(line as Element).trim();
+    const childText = getCodeLineText(line).trim();
     if (!childText) {
       continue;
     }

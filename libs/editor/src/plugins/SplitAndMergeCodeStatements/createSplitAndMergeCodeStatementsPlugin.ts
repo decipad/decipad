@@ -3,38 +3,38 @@
 // TODO fix node types
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import {
-  ELEMENT_CODE_BLOCK,
   getPlatePluginWithOverrides,
   WithOverride,
+  getChildren,
 } from '@udecode/plate';
-import { Element, Node } from 'slate';
+import { Element } from 'slate';
 import { splitCodeIntoStatements } from './splitCodeIntoStatements';
 import { reconcileStatements } from './reconcileStatements';
 import { blockChildrenToCode } from './blockChildrenToCode';
-
-type TypedNode = Node & {
-  type: string;
-};
+import { CodeBlockElement, getElement } from '../../utils/elements';
+import { ELEMENT_CODE_BLOCK } from '../../utils/elementTypes';
 
 export const withSplitAndMergeCodeStatements = (): WithOverride => (editor) => {
   const { normalizeNode } = editor;
 
   editor.normalizeNode = (entry) => {
     const [node, path] = entry;
+    if (!Element.isElement(node)) {
+      return;
+    }
+    const element = getElement(node);
 
     // If the element is a code block, ensure its children are valid.
-    if (
-      Element.isElement(node) &&
-      (node as TypedNode).type === ELEMENT_CODE_BLOCK
-    ) {
-      const children = Array.from(Node.children(editor, path)).map(
-        ([child]) => child
-      );
+    if (element.type === ELEMENT_CODE_BLOCK) {
+      const children = getChildren<CodeBlockElement>([
+        element as CodeBlockElement,
+        path,
+      ]).map(([child]) => child);
       const blockCode = blockChildrenToCode(children);
       const statements = splitCodeIntoStatements(blockCode);
       if (
         statements.length &&
-        reconcileStatements(editor, statements, children as Element[], path)
+        reconcileStatements(editor, statements, children, path)
       ) {
         return;
       }

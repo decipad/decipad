@@ -1,15 +1,15 @@
-import { Descendant, Element, Text } from 'slate';
+import { Text as SlateText } from 'slate';
+import { CodeLineElement, Text } from '../../utils/elements';
 
-function codeFromCodeBlockChild(child: Descendant): string {
-  if (Text.isText(child)) {
-    return child.text;
+function codeFromCodeBlockChild(node: CodeLineElement | Text): string {
+  if (SlateText.isText(node)) {
+    return node.text;
   }
-  if (Element.isElement(child)) {
-    return child.children.map(codeFromCodeBlockChild).join('');
-  }
-  throw new Error(`not sure what to do with node${child}`);
+  return node.children.map(codeFromCodeBlockChild).join('');
 }
 
-export function blockChildrenToCode(children: Descendant[]): string {
+export function blockChildrenToCode(
+  children: (CodeLineElement | Text)[]
+): string {
   return children.map(codeFromCodeBlockChild).join('\n');
 }
