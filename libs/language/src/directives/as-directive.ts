@@ -2,6 +2,7 @@ import { singular } from 'pluralize';
 import { getDefined } from '@decipad/utils';
 import Fraction from '@decipad/fraction';
 
+import produce from 'immer';
 import { convertTimeQuantityTo, Time } from '../date';
 import { automapTypes, automapValues } from '../dimtools';
 import {
@@ -12,12 +13,16 @@ import {
 } from '../interpreter/Value';
 import { AST } from '../parser';
 import { Expression } from '../parser/ast-types';
-import { build as t, InferError, Type } from '../type';
+import { build as t, InferError, Type, Unit, Units } from '../type';
 import { stringifyUnits } from '../type/units';
-import { areUnitsConvertible, convertBetweenUnits } from '../units';
-
+import { areUnitsConvertible, convertBetweenUnits, parseUnit } from '../units';
 import type { GetTypeCtx, GetValueCtx, Directive } from './types';
-import { RuntimeError } from '../interpreter';
+import { getIdentifierString, getInstanceof, U, u } from '../utils';
+
+function isUserUnit(exp: AST.Ref) {
+  const unit = parseUnit(getIdentifierString(exp));
+  return !unit.known;
+}
 
 export async function getType(
   { infer }: GetTypeCtx,
@@ -36,10 +41,16 @@ export async function getType(
   if (unit == null) {
     return t.impossible(`in/as right-side expression needs to have units`);
   }
+  let targetUnit = unit;
+  if (unitExpr.type === 'ref' && isUserUnit(unitExpr)) {
+    targetUnit = U(
+      u(getIdentifierString(unitExpr), { known: false, aliasFor: unit })
+    );
+  }
   return automapTypes([expressionType], ([expressionType]: Type[]): Type => {
     const sourceUnits = expressionType.unit;
     if (!sourceUnits || sourceUnits.args.length === 0) {
-      return t.number(unit);
+      return t.number(targetUnit);
     }
 
     if (!areUnitsConvertible(sourceUnits, unit)) {
@@ -48,7 +59,23 @@ export async function getType(
       );
     }
 
-    return t.number(unit);
+    return t.number(targetUnit);
+  });
+}
+
+function inlineUnitAliases(unit: Units): Units {
+  return produce(unit, (unit) => {
+    unit.args = unit.args.reduce<Unit[]>((units, oneUnit) => {
+      if (oneUnit.aliasFor != null) {
+        const unit = inlineUnitAliases(oneUnit.aliasFor);
+        for (const u of unit.args) {
+          units.push(u);
+        }
+      } else {
+        units.push(oneUnit);
+      }
+      return units;
+    }, []);
   });
 }
 
@@ -59,14 +86,17 @@ export async function getValue(
 ): Promise<Value> {
   const evalResult = await evaluate(expression);
   const unitsEvalResult = await evaluate(unitsExpression);
-  const unitsData = unitsEvalResult.getData();
-  if (!(unitsData instanceof Fraction)) {
-    throw new RuntimeError(`units needs to be a number`);
-  }
+  const unitsData = getInstanceof(
+    unitsEvalResult.getData(),
+    Fraction,
+    `units needs to be a number`
+  );
+
   const expressionType = await getNodeType(expression);
   const sourceUnits = expressionType.reducedOrSelf().unit;
   const targetUnitsExpressionType = await getNodeType(unitsExpression);
-  const units = getDefined(targetUnitsExpressionType.unit);
+  const units = inlineUnitAliases(getDefined(targetUnitsExpressionType.unit));
+
   return automapValues([expressionType], [evalResult], ([value]) => {
     if (value instanceof TimeQuantity) {
       if (units.args.length > 1) {

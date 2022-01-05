@@ -1278,7 +1278,7 @@ describe('number units work together', () => {
   });
 });
 
-describe.only('unit conversion', () => {
+describe('unit conversion', () => {
   it('as can be applied to columns', async () => {
     expect(
       await runCode(`
@@ -1289,16 +1289,31 @@ describe.only('unit conversion', () => {
       type: t.column(t.number(U('watts')), 3),
     });
   });
+});
 
-  it('units can be defined by the user', async () => {
+describe('unser-defined units', () => {
+  it('a unit can be defined by the user', async () => {
     expect(
       await runCode(`
       nuno = 100 kg
-      2 ton in nuno
+      2 tonnes in nuno
     `)
     ).toMatchObject({
-      value: F(20320938176, 1000000000),
-      type: t.number(U('nuno')),
+      value: F(20),
+      type: t.number(U('nuno', { known: false })),
+    });
+  });
+
+  it('a user unit can be defined on another user unit', async () => {
+    expect(
+      await runCode(`
+      nuno = 100 kg
+      fatnuno = 2 nuno
+      2 tonnes in fatnuno
+    `)
+    ).toMatchObject({
+      value: F(10),
+      type: t.number(U('fatnuno', { known: false })),
     });
   });
 });
