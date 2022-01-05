@@ -58,9 +58,9 @@ export type Text = {
 
 export type Node = Element | Text;
 
-export const getElement = (node: SlateNode): BaseElement => {
+export const getElement = (node: SlateNode): BaseElement | null => {
   if (ELEMENT_TYPES.has((node as BaseElement).type)) {
     return node as BaseElement;
   }
-  throw new Error('node is not a base element');
+  return null;
 };

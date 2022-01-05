@@ -25,7 +25,7 @@ export const withSplitAndMergeCodeStatements = (): WithOverride => (editor) => {
     const element = getElement(node);
 
     // If the element is a code block, ensure its children are valid.
-    if (element.type === ELEMENT_CODE_BLOCK) {
+    if (element && element.type === ELEMENT_CODE_BLOCK) {
       const children = getChildren<CodeBlockElement>([
         element as CodeBlockElement,
         path,
