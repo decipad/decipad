@@ -1291,7 +1291,7 @@ describe('unit conversion', () => {
   });
 });
 
-describe('unser-defined units', () => {
+describe('user-defined units', () => {
   it('a unit can be defined by the user', async () => {
     expect(
       await runCode(`
