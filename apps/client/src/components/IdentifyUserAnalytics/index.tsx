@@ -1,11 +1,11 @@
-import { FC, useState, useEffect } from 'react';
+import { FC, useState, useEffect, ReactNode } from 'react';
 import { useSession } from 'next-auth/client';
 import { useAnalytics } from '../../lib/useAnalytics';
 
 export function IdentifyUserAnalytics({
   children,
 }: {
-  children: JSX.Element;
+  children: ReactNode;
 }): ReturnType<FC> {
   const analytics = useAnalytics();
   const [session] = useSession();
@@ -18,5 +18,5 @@ export function IdentifyUserAnalytics({
     }
   }, [analytics, session, userId]);
 
-  return children;
+  return <>{children}</>;
 }
