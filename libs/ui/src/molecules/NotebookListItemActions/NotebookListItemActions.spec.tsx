@@ -2,34 +2,40 @@ import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NotebookListItemActions } from './NotebookListItemActions';
 
+const props: CompProp<typeof NotebookListItemActions> = {
+  href: '',
+  exportFileName: '',
+  exportHref: '',
+};
+
 it('renders a list of 4 actions', () => {
-  const { getAllByRole } = render(
-    <NotebookListItemActions href="" exportFileName="" exportHref="" />
-  );
+  const { getAllByRole } = render(<NotebookListItemActions {...props} />);
   expect(getAllByRole('listitem')).toHaveLength(4);
 });
 
 it('links to the notebook', () => {
   const { getByText } = render(
+    <NotebookListItemActions {...props} href="/notebook" />
+  );
+  expect(getByText(/open/i)).toHaveAttribute('href', '/notebook');
+});
+
+it('links to an export download', () => {
+  const { getByText } = render(
     <NotebookListItemActions
-      href="/notebook"
-      exportFileName=""
+      {...props}
+      exportFileName="export.json"
       exportHref="/exporthref"
     />
   );
-  expect(getByText(/open/i)).toHaveAttribute('href', '/notebook');
   expect(getByText(/export/i)).toHaveAttribute('href', '/exporthref');
+  expect(getByText(/export/i)).toHaveAttribute('download', 'export.json');
 });
 
 it('can duplicate an notebook', () => {
   const handleDuplicate = jest.fn();
   const { getByText } = render(
-    <NotebookListItemActions
-      href=""
-      onDuplicate={handleDuplicate}
-      exportFileName=""
-      exportHref=""
-    />
+    <NotebookListItemActions {...props} onDuplicate={handleDuplicate} />
   );
 
   userEvent.click(getByText(/dup/i));
@@ -39,12 +45,7 @@ it('can duplicate an notebook', () => {
 it('can delete an notebook', () => {
   const handleDelete = jest.fn();
   const { getByText } = render(
-    <NotebookListItemActions
-      href=""
-      onDelete={handleDelete}
-      exportFileName=""
-      exportHref=""
-    />
+    <NotebookListItemActions {...props} onDelete={handleDelete} />
   );
 
   userEvent.click(getByText(/del|rem/i, { selector: 'button' }));
