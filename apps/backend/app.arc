@@ -31,6 +31,7 @@ get /api/pads/:padid/attachments/:attachmentid
 get /api/pads/:padid/export
 post /api/discord
 get /api/ws
+get /api/version
 
 @ws
 

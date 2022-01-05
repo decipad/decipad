@@ -47,6 +47,11 @@ if (inBrowser && process.env.NEXT_PUBLIC_HOTJAR_SITE_ID) {
     hjid: process.env.NEXT_PUBLIC_HOTJAR_SITE_ID,
     hjsv: 6,
   };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (window as any).hj = (...args: unknown[]) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ((window as any).hj.q = (window as any).hj.q || []).push(args);
+  };
 }
 
 export default withProfiler(Index);
@@ -74,10 +79,10 @@ function Index({ pageProps = {} }) {
           href="/assets/decipad-logo-mark-one-color-rgb-864px@72ppi.png"
           rel="apple-touch-icon"
         />
-        {process.env.NEXT_HOTJAR_SITE_ID && (
+        {process.env.NEXT_PUBLIC_HOTJAR_SITE_ID && (
           <script
             async
-            src={`https://static.hotjar.com/c/hotjar-${process.env.NEXT_HOTJAR_SITE_ID}.js?sv=6`}
+            src={`https://static.hotjar.com/c/hotjar-${process.env.NEXT_PUBLIC_HOTJAR_SITE_ID}.js?sv=6`}
           />
         )}
       </Head>
