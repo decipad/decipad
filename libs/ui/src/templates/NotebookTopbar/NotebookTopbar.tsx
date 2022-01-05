@@ -7,6 +7,7 @@ import { NotebookAvatars, NotebookPath } from '../../molecules';
 import { NotebookSharingPopUp } from '../../organisms';
 import { cssVar, p14Medium } from '../../primitives';
 import { Anchor, noop } from '../../utils';
+import { PermissionType } from '../../types';
 
 const topbarWrapperStyles = css({
   display: 'flex',
@@ -40,7 +41,7 @@ export type NotebookTopbarProps = Pick<
 > &
   Pick<ComponentProps<typeof NotebookAvatars>, 'usersWithAccess'> & {
     workspaceHref: string;
-    permission?: string | null;
+    permission?: PermissionType;
     link: string;
     onToggleShare?: () => void;
   };
@@ -79,12 +80,11 @@ export const NotebookTopbar = ({
           Need help?
         </Anchor>
         <NotebookAvatars usersWithAccess={usersWithAccess} />
+
         {isAdmin && (
           <NotebookSharingPopUp onToggleShare={onToggleShare} link={link} />
         )}
-
         {isUser && <Button href="/">Duplicate notebook</Button>}
-
         {isNotUser && (
           <Button href="https://www.decipad.com/get-early-access">
             Try Decipad

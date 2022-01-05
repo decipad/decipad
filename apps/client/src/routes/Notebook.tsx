@@ -115,7 +115,7 @@ export const Notebook = ({
           notebookName={data.getPadById?.name || '<unnamed notebook>'}
           workspaceHref={`/workspaces/${workspaceId}`}
           usersWithAccess={data.getPadById?.access.users || []}
-          permission={data.getPadById?.myPermissionType}
+          permission={data.getPadById?.myPermissionType ?? undefined}
           link={
             shareSecret
               ? getSecretPadLink(workspaceId, notebookId, shareSecret)
