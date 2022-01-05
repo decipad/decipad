@@ -1,8 +1,9 @@
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { ComponentProps } from 'react';
 import { NotebookListItemActions } from './NotebookListItemActions';
 
-const props: CompProp<typeof NotebookListItemActions> = {
+const props: ComponentProps<typeof NotebookListItemActions> = {
   href: '',
   exportFileName: '',
   exportHref: '',
