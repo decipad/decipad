@@ -16,7 +16,6 @@ import { BrowserRouter } from 'react-router-dom';
 import { ToastProvider } from 'react-toast-notifications';
 import { useApollo } from '../lib/apolloClient';
 import { Router } from '../routes';
-import { RouteAnalytics } from '../components/RouteAnalytics';
 import { IdentifyUserAnalytics } from '../components/IdentifyUserAnalytics';
 
 const inBrowser = typeof window !== 'undefined';
@@ -95,9 +94,7 @@ function Index({ pageProps = {} }) {
               <GlobalStyles>
                 <ChakraProvider theme={theme}>
                   <BrowserRouter>
-                    <RouteAnalytics>
-                      <Router />
-                    </RouteAnalytics>
+                    <Router />
                   </BrowserRouter>
                 </ChakraProvider>
               </GlobalStyles>

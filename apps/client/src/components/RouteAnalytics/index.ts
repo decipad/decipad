@@ -1,45 +1,22 @@
-import { FC, useState, useEffect } from 'react';
-import { useRouteMatch } from 'react-router-dom';
+import { FC, useEffect } from 'react';
 import { useAnalytics } from '../../lib/useAnalytics';
+
+interface RouteAnalyticsProps {
+  children: JSX.Element;
+  name: string;
+}
 
 export function RouteAnalytics({
   children,
-}: {
-  children: JSX.Element;
-}): ReturnType<FC> {
+  name,
+}: RouteAnalyticsProps): ReturnType<FC> {
   const analytics = useAnalytics();
-  const [lastMatch, setLastMatch] = useState<string | undefined>();
-
-  const notebookMatch = useRouteMatch({
-    path: '/workspaces/:workspaceid/pads/:padid',
-    exact: true,
-    strict: true,
-  });
-  const playgroundMatch = useRouteMatch({
-    path: '/playground',
-    exact: true,
-    strict: true,
-  });
-  const workspaceMatch = useRouteMatch({
-    path: '/workspaces/:workspaceid',
-    exact: true,
-    strict: true,
-  });
 
   useEffect(() => {
-    if (analytics) {
-      if (notebookMatch && lastMatch !== notebookMatch.url) {
-        setLastMatch(notebookMatch.url);
-        analytics.page('notebook');
-      } else if (playgroundMatch && lastMatch !== playgroundMatch.url) {
-        setLastMatch(playgroundMatch.url);
-        analytics.page('playground');
-      } else if (workspaceMatch && lastMatch !== workspaceMatch.url) {
-        setLastMatch(workspaceMatch.url);
-        analytics.page('workspace');
-      }
+    if (analytics != null) {
+      analytics.page(name);
     }
-  }, [analytics, lastMatch, notebookMatch, playgroundMatch, workspaceMatch]);
+  }, [analytics, name]);
 
   return children;
 }
