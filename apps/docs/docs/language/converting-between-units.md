@@ -95,3 +95,15 @@ KmToMeters = 1000
 SpeedInMetersSecond = SpeedInSeconds * KmToMeters
 ==> 12.4(2)
 ```
+
+## Custom Conversions
+
+An interesting aspect of how units work in Deci is that you can define your own units and customize conversions according to your needs. For instance, different countries have different
+cup sizes and in Deci you accommodate that:
+
+```deci live
+FlourQuantity = 3 CupsUSA
+CupsCanada = 1.04 CupsUSA
+FlourQuantity in CupsCanada
+==> 2.8(846153) CupsCanadas
+```
