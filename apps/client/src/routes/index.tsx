@@ -1,7 +1,7 @@
 import { FC } from 'react';
-import { Route, Switch } from 'react-router-dom';
+import { Route, Switch, useLocation } from 'react-router-dom';
 import { RequireSession } from '../components/RequireSession';
-import { RouteAnalytics } from '../components/RouteAnalytics';
+import { RouteEvents } from '../components/RouteEvents';
 import { decode as decodeVanityUrlComponent } from '../lib/vanityUrlComponent';
 import { Home } from './Home';
 import { Notebook } from './Notebook';
@@ -9,18 +9,19 @@ import { Playground } from './Playground';
 import { Workspace } from './Workspace';
 
 export function Router(): ReturnType<FC> {
+  const location = useLocation();
   return (
     <Switch>
       <Route
         path="/workspaces/:workspaceid/pads/:padid"
         render={({ match }) => (
           <RequireSession allowSecret>
-            <RouteAnalytics name="notebook">
+            <RouteEvents category="notebook" url={location.pathname}>
               <Notebook
                 workspaceId={match.params.workspaceid}
                 notebookId={decodeVanityUrlComponent(match.params.padid)}
               />
-            </RouteAnalytics>
+            </RouteEvents>
           </RequireSession>
         )}
       />
@@ -28,16 +29,16 @@ export function Router(): ReturnType<FC> {
         path="/workspaces/:workspaceid"
         render={({ match }) => (
           <RequireSession>
-            <RouteAnalytics name="workspace">
+            <RouteEvents category="workspace" url={location.pathname}>
               <Workspace workspaceId={match.params.workspaceid} />
-            </RouteAnalytics>
+            </RouteEvents>
           </RequireSession>
         )}
       />
       <Route path="/playground">
-        <RouteAnalytics name="playground">
+        <RouteEvents category="playground" url={location.pathname}>
           <Playground />
-        </RouteAnalytics>
+        </RouteEvents>
       </Route>
       <Route path="/">
         <RequireSession>

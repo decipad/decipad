@@ -21,6 +21,7 @@ import { ToastProvider } from 'react-toast-notifications';
 import { useApollo } from '../lib/apolloClient';
 import { Router } from '../routes';
 import { IdentifyUserAnalytics } from '../components/IdentifyUserAnalytics';
+import { AnalyticsSource } from '../components/AnalyticsSource';
 
 const inBrowser = typeof window !== 'undefined';
 
@@ -92,21 +93,23 @@ function Index({ pageProps = {} }) {
         )}
       </Head>
       <ClientEventsProvider value={makeClientEventsContextValue()}>
-        <ToastProvider autoDismiss placement="bottom-right">
-          <AuthProvider session={session ?? undefined}>
-            <IdentifyUserAnalytics>
-              <ApolloProvider client={apolloClient}>
-                <GlobalStyles>
-                  <ChakraProvider theme={theme}>
-                    <BrowserRouter>
-                      <Router />
-                    </BrowserRouter>
-                  </ChakraProvider>
-                </GlobalStyles>
-              </ApolloProvider>
-            </IdentifyUserAnalytics>
-          </AuthProvider>
-        </ToastProvider>
+        <AnalyticsSource>
+          <ToastProvider autoDismiss placement="bottom-right">
+            <AuthProvider session={session ?? undefined}>
+              <IdentifyUserAnalytics>
+                <ApolloProvider client={apolloClient}>
+                  <GlobalStyles>
+                    <ChakraProvider theme={theme}>
+                      <BrowserRouter>
+                        <Router />
+                      </BrowserRouter>
+                    </ChakraProvider>
+                  </GlobalStyles>
+                </ApolloProvider>
+              </IdentifyUserAnalytics>
+            </AuthProvider>
+          </ToastProvider>
+        </AnalyticsSource>
       </ClientEventsProvider>
     </>
   );

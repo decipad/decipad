@@ -1,12 +1,12 @@
 import { Editor } from '@decipad/editor';
 import { PermissionType, useSharePadWithSecret } from '@decipad/queries';
 import { LoadingSpinnerPage, NotebookTopbar } from '@decipad/ui';
+import { useClientEvents } from '@decipad/client-events';
 import styled from '@emotion/styled';
 import { FC, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { getSecretPadLink } from '../lib/secret';
 import { useGetPadById } from '../queries/useGetPadById';
-import { useAnalytics } from '../lib/useAnalytics';
 
 const Wrapper = styled('div')({
   display: 'grid',
@@ -81,7 +81,7 @@ export const Notebook = ({
     useSharePadWithSecret();
   const [shareSecret, setShareSecret] = useState<string>();
 
-  const analytics = useAnalytics();
+  const { emit } = useClientEvents();
 
   if (loading) {
     return <LoadingSpinnerPage />;
@@ -108,9 +108,6 @@ export const Notebook = ({
               readOnly={data.getPadById.myPermissionType === 'READ'}
               authSecret={secret}
               autoFocus
-              onCommand={(command) => {
-                analytics?.track(command);
-              }}
             />
           )}
         </EditorInner>
@@ -138,12 +135,16 @@ export const Notebook = ({
               });
               if (response?.data?.sharePadWithSecret) {
                 setShareSecret(response.data.sharePadWithSecret);
-                analytics?.track('notebook shared', {
-                  url: getSecretPadLink(
-                    workspaceId,
-                    notebookId,
-                    shareSecret ?? ''
-                  ),
+                emit({
+                  type: 'action',
+                  action: 'notebook shared',
+                  props: {
+                    url: getSecretPadLink(
+                      workspaceId,
+                      notebookId,
+                      shareSecret ?? ''
+                    ),
+                  },
                 });
               }
             }

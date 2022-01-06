@@ -31,7 +31,7 @@ beforeEach(() => {
     initialValue: [{ type: ELEMENT_PARAGRAPH, children: [{ text: '/' }] }],
     plugins: [createParagraphPlugin()],
     components: {
-      [ELEMENT_PARAGRAPH]: SlashCommandsParagraph() as PlatePluginComponent,
+      [ELEMENT_PARAGRAPH]: SlashCommandsParagraph as PlatePluginComponent,
     },
   };
 });

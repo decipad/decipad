@@ -18,7 +18,7 @@ import {
   useLanguagePlugin,
 } from './plugins/Language/useLanguagePlugin';
 import { Tooltip } from './components';
-import { createComponents, options, plugins } from './configuration';
+import { components, options, plugins } from './configuration';
 import { ComputerContextProvider } from './contexts/Computer';
 
 type NoDocSyncProps = PlateProps & {
@@ -62,8 +62,6 @@ export const NoDocSyncEditorBase = ({
     () => [...plugins, languagePlugin],
     [languagePlugin]
   );
-
-  const components = createComponents({ onCommand });
 
   return (
     <ResultsContextProvider value={results}>
