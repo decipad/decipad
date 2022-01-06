@@ -14,14 +14,17 @@ import {
 import { AST } from '../parser';
 import { Expression } from '../parser/ast-types';
 import { build as t, InferError, Type, Unit, Units } from '../type';
-import { stringifyUnits } from '../type/units';
+import { matchUnitArrays, stringifyUnits } from '../type/units';
 import { areUnitsConvertible, convertBetweenUnits, parseUnit } from '../units';
 import type { GetTypeCtx, GetValueCtx, Directive } from './types';
 import { getIdentifierString, getInstanceof, U, u } from '../utils';
 
-function isUserUnit(exp: AST.Ref) {
-  const unit = parseUnit(getIdentifierString(exp));
-  return !unit.known;
+function isUserUnit(exp: AST.Ref, targetUnit: Units) {
+  const unit: Units = {
+    type: 'units',
+    args: [parseUnit(getIdentifierString(exp))],
+  };
+  return !matchUnitArrays(unit, targetUnit);
 }
 
 export async function getType(
@@ -42,7 +45,7 @@ export async function getType(
     return t.impossible(`in/as right-side expression needs to have units`);
   }
   let targetUnit = unit;
-  if (unitExpr.type === 'ref' && isUserUnit(unitExpr)) {
+  if (unitExpr.type === 'ref' && isUserUnit(unitExpr, unit)) {
     targetUnit = U(
       u(getIdentifierString(unitExpr), { known: false, aliasFor: unit })
     );
