@@ -3,6 +3,10 @@ import { ApolloProvider } from '@apollo/client';
 import { ChakraProvider } from '@chakra-ui/react';
 import { GlobalStyles, theme } from '@decipad/ui';
 import {
+  ClientEventsProvider,
+  makeClientEventsContextValue,
+} from '@decipad/client-events';
+import {
   init,
   reactRouterV5Instrumentation,
   setUser,
@@ -87,21 +91,23 @@ function Index({ pageProps = {} }) {
           />
         )}
       </Head>
-      <ToastProvider autoDismiss placement="bottom-right">
-        <AuthProvider session={session ?? undefined}>
-          <IdentifyUserAnalytics>
-            <ApolloProvider client={apolloClient}>
-              <GlobalStyles>
-                <ChakraProvider theme={theme}>
-                  <BrowserRouter>
-                    <Router />
-                  </BrowserRouter>
-                </ChakraProvider>
-              </GlobalStyles>
-            </ApolloProvider>
-          </IdentifyUserAnalytics>
-        </AuthProvider>
-      </ToastProvider>
+      <ClientEventsProvider value={makeClientEventsContextValue()}>
+        <ToastProvider autoDismiss placement="bottom-right">
+          <AuthProvider session={session ?? undefined}>
+            <IdentifyUserAnalytics>
+              <ApolloProvider client={apolloClient}>
+                <GlobalStyles>
+                  <ChakraProvider theme={theme}>
+                    <BrowserRouter>
+                      <Router />
+                    </BrowserRouter>
+                  </ChakraProvider>
+                </GlobalStyles>
+              </ApolloProvider>
+            </IdentifyUserAnalytics>
+          </AuthProvider>
+        </ToastProvider>
+      </ClientEventsProvider>
     </>
   );
 }

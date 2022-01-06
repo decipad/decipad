@@ -8,14 +8,14 @@ describe('useClientEvents hook', () => {
     const unsubscribe = subscribe((event) => {
       events.push(event);
     });
-    emit({ type: 'page', url: 'http://example.com' });
-    emit({ type: 'action', subject: 'bogus', action: 'bogusaction' });
+    emit({ type: 'page', category: 'category', url: 'http://example.com' });
+    emit({ type: 'action', action: 'bogusaction' });
     expect(events).toMatchObject([
-      { type: 'page', url: 'http://example.com' },
-      { type: 'action', subject: 'bogus', action: 'bogusaction' },
+      { type: 'page', category: 'category', url: 'http://example.com' },
+      { type: 'action', action: 'bogusaction' },
     ]);
     unsubscribe();
-    emit({ type: 'action', subject: 'bogus', action: 'bogusaction' });
+    emit({ type: 'action', action: 'bogusaction' });
     expect(events).toHaveLength(2);
   });
 });

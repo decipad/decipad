@@ -1,12 +1,14 @@
 export interface PageEvent {
   type: 'page';
+  category: string;
   url: string;
+  props?: Record<string, string | boolean | number>;
 }
 
 export interface ActionEvent {
   type: 'action';
-  subject: string;
   action: string;
+  props?: Record<string, string | boolean | number>;
 }
 
 export type ClientEvent = PageEvent | ActionEvent;
