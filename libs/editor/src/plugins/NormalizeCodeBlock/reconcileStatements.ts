@@ -106,7 +106,10 @@ export function reconcileStatements(
     }
     statementIndex += 1;
     const expectedText = statements[statementIndex] ?? '';
-    if (reconcileLine(editor, line, expectedText, [...path, childIndex])) {
+    if (
+      expectedText &&
+      reconcileLine(editor, line, expectedText, [...path, childIndex])
+    ) {
       return true;
     }
   }

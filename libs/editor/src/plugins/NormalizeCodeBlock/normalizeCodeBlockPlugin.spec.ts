@@ -1,4 +1,4 @@
-import { createEditor, Descendant, Node } from 'slate';
+import { createEditor, Descendant } from 'slate';
 import { withNormalizeCodeBlock } from './createNormalizeCodeBlockPlugin';
 
 describe('splitAndMergeCodeStatementsPlugin', () => {
@@ -319,17 +319,25 @@ b = 2",
   });
 
   it('allows removing the first line altogether', () => {
-    const node = Node.get(editor, [0, 0]);
     editor.apply({
-      type: 'remove_node',
-      path: [0, 0],
-      node,
+      type: 'remove_text',
+      path: [0, 0, 0],
+      offset: 0,
+      text: 'a = ',
     });
 
     expect(editor.children).toMatchInlineSnapshot(`
 Array [
   Object {
     "children": Array [
+      Object {
+        "children": Array [
+          Object {
+            "text": "",
+          },
+        ],
+        "type": "code_line",
+      },
       Object {
         "children": Array [
           Object {
