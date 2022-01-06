@@ -12,7 +12,6 @@ import {
   ProgramBlocksContextProvider,
   ResultsContextProvider,
 } from '@decipad/ui';
-import { noop } from '@decipad/utils';
 import {
   editorProgramBlocks,
   useLanguagePlugin,
@@ -21,14 +20,7 @@ import { Tooltip } from './components';
 import { components, options, plugins } from './configuration';
 import { ComputerContextProvider } from './contexts/Computer';
 
-type NoDocSyncProps = PlateProps & {
-  onCommand?: (cmd: string) => void;
-};
-
-export const NoDocSyncEditorBase = ({
-  onCommand = noop,
-  ...props
-}: NoDocSyncProps): ReturnType<FC> => {
+export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
   const [editorId] = useState(nanoid);
 
   const editor = useStoreEditorRef(editorId);
@@ -81,7 +73,7 @@ export const NoDocSyncEditorBase = ({
   );
 };
 
-export const NoDocSyncEditor = (props: NoDocSyncProps): ReturnType<FC> => {
+export const NoDocSyncEditor = (props: PlateProps): ReturnType<FC> => {
   return (
     <DndProvider backend={HTML5Backend}>
       <ComputerContextProvider>
