@@ -98,12 +98,28 @@ SpeedInMetersSecond = SpeedInSeconds * KmToMeters
 
 ## Custom Conversions
 
-An interesting aspect of how units work in Deci is that you can define your own units and customize conversions according to your needs. For instance, different countries have different
-cup sizes and in Deci you accommodate that:
+An interesting aspect of how units work in Deci is that you can define your own units and customize conversions according to your needs. 
+For instance, in Deci a cup is equivalent to 0.25 liters, which is the stantard UK metric:
 
 ```deci live
-FlourQuantity = 3 CupsUSA
-CupsCanada = 1.04 CupsUSA
-FlourQuantity in CupsCanada
-==> 2.8(846153) CupsCanadas
+1 cup in L
+==> 0.25 L
+```
+
+But different countries can have different cup sizes, so you can overwrite the default conversion as you wish:
+
+```deci live
+Flour = 0.75 L
+cup = 0.2 L
+Flour in cups
+==> 3 cups
+```
+
+This also means that you can create your own custom units:
+
+```deci live
+Sugar = 1 cups
+MyGlass = 0.33 L
+Sugar in MyGlass
+==> 0.(75) MyGlasses
 ```
