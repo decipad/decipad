@@ -99,7 +99,7 @@ SpeedInMetersSecond = SpeedInSeconds * KmToMeters
 ## Custom Conversions
 
 An interesting aspect of how units work in Deci is that you can define your own units and customize conversions according to your needs. 
-For instance, in Deci a cup is equivalent to 0.25 liters, which is the stantard UK metric:
+For instance, in Deci a cup is equivalent to 0.25 liters, which is the standard UK metric:
 
 ```deci live
 1 cup in L
