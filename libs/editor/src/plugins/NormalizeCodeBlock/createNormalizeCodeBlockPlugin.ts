@@ -7,7 +7,7 @@ import { blockChildrenToCode } from './blockChildrenToCode';
 import { Node } from '../../utils/elements';
 import { ELEMENT_CODE_BLOCK } from '../../utils/elementTypes';
 
-export const withSplitAndMergeCodeStatements = (): WithOverride => (editor) => {
+export const withNormalizeCodeBlock = (): WithOverride => (editor) => {
   const { normalizeNode } = editor;
 
   editor.normalizeNode = (entry) => {
@@ -35,5 +35,6 @@ export const withSplitAndMergeCodeStatements = (): WithOverride => (editor) => {
   return editor;
 };
 
-export const createSplitAndMergeCodeStatementsPlugin =
-  getPlatePluginWithOverrides(withSplitAndMergeCodeStatements);
+export const createNormalizeCodeBlockPlugin = getPlatePluginWithOverrides(
+  withNormalizeCodeBlock
+);

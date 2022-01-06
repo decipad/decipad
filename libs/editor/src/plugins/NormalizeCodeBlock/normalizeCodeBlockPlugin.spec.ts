@@ -1,8 +1,8 @@
 import { createEditor, Descendant } from 'slate';
-import { withSplitAndMergeCodeStatements } from './createSplitAndMergeCodeStatementsPlugin';
+import { withNormalizeCodeBlock } from './createNormalizeCodeBlockPlugin';
 
 describe('splitAndMergeCodeStatementsPlugin', () => {
-  const plugin = withSplitAndMergeCodeStatements();
+  const plugin = withNormalizeCodeBlock();
   const editor = plugin(createEditor());
   editor.children = [
     {

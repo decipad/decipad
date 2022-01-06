@@ -27,7 +27,7 @@ import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 import { softBreakOptions } from './softBreakOptions';
-import { createSplitAndMergeCodeStatementsPlugin } from '../plugins/SplitAndMergeCodeStatements/createSplitAndMergeCodeStatementsPlugin';
+import { createNormalizeCodeBlockPlugin } from '../plugins/NormalizeCodeBlock/createNormalizeCodeBlockPlugin';
 
 export const plugins = [
   // fundamentals
@@ -66,5 +66,5 @@ export const plugins = [
 
   // needed for the language integration
   createNodeIdPlugin({ idCreator: nanoid }),
-  createSplitAndMergeCodeStatementsPlugin(),
+  createNormalizeCodeBlockPlugin(),
 ];
