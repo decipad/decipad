@@ -2,9 +2,10 @@
 import { ApolloProvider } from '@apollo/client';
 import { ChakraProvider } from '@chakra-ui/react';
 import { GlobalStyles, theme } from '@decipad/ui';
-import { setUser, withProfiler } from '@sentry/react';
 import { Provider as AuthProvider, useSession } from 'next-auth/client';
+import { AppProps } from 'next/app';
 import Head from 'next/head';
+import { FC } from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import { ToastProvider } from 'react-toast-notifications';
 import { useApollo } from '../lib/apolloClient';
@@ -26,17 +27,9 @@ if (inBrowser && process.env.NEXT_PUBLIC_HOTJAR_SITE_ID) {
   };
 }
 
-export default withProfiler(Index);
-
-function Index({ pageProps = {} }) {
+const Index = ({ pageProps = {} }: AppProps): ReturnType<FC> => {
   const apolloClient = useApollo(pageProps);
   const [session] = useSession();
-
-  if (session?.user) {
-    setUser({
-      id: session.user.id,
-    });
-  }
 
   return (
     <>
@@ -73,4 +66,6 @@ function Index({ pageProps = {} }) {
       </ToastProvider>
     </>
   );
-}
+};
+
+export default Index;
