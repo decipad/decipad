@@ -8,9 +8,7 @@ const SENTRY_DSN = process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN;
 
 Sentry.init({
   org: 'deci',
-  dsn:
-    SENTRY_DSN ||
-    'https://95cb017d05284b08b7b24b6dfe258962@o592547.ingest.sentry.io/5741035',
+  dsn: SENTRY_DSN,
   // Adjust this value in production, or use tracesSampler for greater control
   tracesSampleRate: 1.0,
   // ...
