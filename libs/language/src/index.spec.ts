@@ -1307,10 +1307,10 @@ describe('user-defined units', () => {
   it('a user unit can be defined on another user unit', async () => {
     expect(
       await runCode(`
-      nuno = 100 kg
-      fatnuno = 2 nuno
-      2 tonnes in fatnuno
-    `)
+        nuno = 100 kg
+        fatnuno = 2 nuno
+        2 tonnes in fatnuno
+      `)
     ).toMatchObject({
       value: F(10),
       type: t.number(U('fatnuno', { known: false })),
