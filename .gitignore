@@ -263,4 +263,4 @@ apps/docs/build
 .sandboxlock
 
 # Sentry
-.sentryclirc
+# .sentryclirc
