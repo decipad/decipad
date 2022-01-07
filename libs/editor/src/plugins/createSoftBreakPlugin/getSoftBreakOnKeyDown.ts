@@ -36,6 +36,11 @@ export interface SoftBreakOnKeyDownOptions {
   rules?: SoftBreakRule[];
 }
 
+// NOTE: this code is pretty similar to
+// https://github.com/udecode/plate/blob/main/packages/editor/break/src/soft-break/onKeyDownSoftBreak.ts
+// except that it allows for the filter function to receive the editor in a
+// curry'd way, eg. (editor: TEditor) => (entry: NodeEntry) => boolean, which
+// was needed for this soft break plugin to work.
 export const getSoftBreakOnKeyDown =
   ({
     rules = [{ hotkey: 'shift+enter' }],
@@ -47,7 +52,7 @@ export const getSoftBreakOnKeyDown =
 
     rules.forEach(({ hotkey, query }) => {
       if (
-        isHotkey(hotkey, event) &&
+        isHotkey(hotkey, { byKey: true }, event) &&
         queryNode(entry, { ...query, filter: query?.filter?.(editor) })
       ) {
         event.preventDefault();

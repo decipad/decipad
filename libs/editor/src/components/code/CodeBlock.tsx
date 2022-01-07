@@ -13,7 +13,8 @@ export const CodeBlock: PlatePluginComponent = ({
     throw new Error('CodeBlock is not a leaf');
   }
 
-  const lastLineId = lines[lines.length - 1]?.id ?? '';
+  // A code block has at least one line.
+  const lastLineId = lines[lines.length - 1].id;
   const lastLine = blockResults?.[lastLineId]?.results?.[0];
   return (
     <organisms.CodeBlock expandedResult={lastLine} slateAttrs={attributes}>

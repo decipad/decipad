@@ -22,7 +22,7 @@ import { createCodeVariableHighlightingPlugin } from '../plugins/CodeVariableHig
 import { createForcedLayoutPlugin } from '../plugins/ForcedLayout/createForcedLayoutPlugin';
 import { createInteractiveTablePlugin } from '../plugins/InteractiveTable/createInteractiveTablePlugin';
 import { createMarksPlugins } from '../plugins/Marks/createMarksPlugins';
-import { autoformatRules } from './autoFormat';
+import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 import { createAutoFormatCodePlugin } from '../plugins/AutoFormatCode/createAutoFormatCodePlugin';

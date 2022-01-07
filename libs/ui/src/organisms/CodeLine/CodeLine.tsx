@@ -9,7 +9,7 @@ import { SlateElementProps } from '../../utils';
 const lineHeight = '240%'; // Equivalent to 34px line height
 
 const styles = css(code, {
-  ...setCssVar('normalTextColor', cssVar('strongTextColor')),
+  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
 
   display: 'grid',
   gridGap: '5%',
@@ -28,7 +28,7 @@ const styles = css(code, {
 });
 
 const inlineStyles = css(p14Regular, {
-  ...setCssVar('normalTextColor', cssVar('weakTextColor')),
+  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 
   justifySelf: 'end',
   maxWidth: '100%',

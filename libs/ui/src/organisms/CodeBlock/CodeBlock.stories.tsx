@@ -1,5 +1,6 @@
 import { Meta, Story } from '@storybook/react';
 import { SerializedType } from '@decipad/language';
+import { docs } from '@decipad/routing';
 import { withResults } from '../../storybook-utils/results';
 import { CodeLine } from '..';
 import { CodeBlock } from './CodeBlock';
@@ -27,7 +28,7 @@ const lines = [
     displayInline: true,
     syntaxError: {
       message: 'SyntaxError',
-      url: 'https://dev.decipad.com/docs',
+      url: docs({}).$,
     },
   },
   {
@@ -40,7 +41,7 @@ const lines = [
 ];
 
 export default {
-  title: 'Organisms / Editor / Code Block',
+  title: 'Organisms / Editor / Code / Block',
   component: CodeBlock,
   decorators: [
     withResults({
@@ -51,7 +52,7 @@ export default {
 
 export const Normal: Story = () => (
   <CodeBlock blockId={block.blockId} expandedResult={block.results[0]}>
-    <CodeLine {...lines[0]}>42 + 1337</CodeLine>
+    <CodeLine {...lines[0]}>42 + 1337;</CodeLine>
     <CodeLine {...lines[1]}>
       ["Lorem", "Ipsum", "Dolor", "Sit", "Amet"]
     </CodeLine>

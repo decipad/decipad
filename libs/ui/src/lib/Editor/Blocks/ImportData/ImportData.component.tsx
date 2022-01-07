@@ -4,7 +4,7 @@ import { useParams as useRouteParams } from 'react-router-dom';
 import { SPRenderElementProps, PlatePluginComponent } from '@udecode/plate';
 import { getDefined } from '@decipad/utils';
 import { InferError } from '@decipad/language';
-import { CodeResult } from 'libs/ui/src/organisms';
+import { CodeResult } from '../../../../organisms';
 import { ImportDataIconElement } from './ImportDataIcon.component';
 import { useResults } from '../../../Contexts/Results';
 import { Button } from '../../../../atoms/Button/Button';

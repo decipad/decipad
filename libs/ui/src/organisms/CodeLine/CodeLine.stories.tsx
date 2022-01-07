@@ -1,11 +1,12 @@
 import { ComponentProps } from 'react';
 import { Meta, Story } from '@storybook/react';
 import { Result } from '@decipad/language';
+import { docs } from '@decipad/routing';
 import { CodeLine } from './CodeLine';
 import { withCode } from '../../storybook-utils';
 
 export default {
-  title: 'Atoms / Editor / Code / Line',
+  title: 'Organisms / Editor / Code / Line',
   component: CodeLine,
   decorators: [withCode('10')],
 } as Meta;
@@ -35,5 +36,5 @@ export const WithError: Story<ComponentProps<typeof CodeLine> & Result> = ({
 }) => <CodeLine {...props} result={{ type, value }} />;
 WithError.args = {
   children: '9 +',
-  syntaxError: { message: 'Syntax Error', url: 'https://dev.decipad.com/docs' },
+  syntaxError: { message: 'Syntax Error', url: docs({}).$ },
 };
