@@ -2,6 +2,7 @@
 const withNx = require('@nrwl/next/plugins/with-nx');
 
 const nextConfig = {
+  productionBrowserSourceMaps: true,
   typescript: {
     ignoreBuildErrors: true,
   },
