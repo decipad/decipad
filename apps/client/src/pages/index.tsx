@@ -2,14 +2,7 @@
 import { ApolloProvider } from '@apollo/client';
 import { ChakraProvider } from '@chakra-ui/react';
 import { GlobalStyles, theme } from '@decipad/ui';
-import {
-  init,
-  reactRouterV5Instrumentation,
-  setUser,
-  withProfiler,
-} from '@sentry/react';
-import { Integrations } from '@sentry/tracing';
-import { createBrowserHistory } from 'history';
+import { setUser, withProfiler } from '@sentry/react';
 import { Provider as AuthProvider, useSession } from 'next-auth/client';
 import Head from 'next/head';
 import { BrowserRouter } from 'react-router-dom';
@@ -18,27 +11,6 @@ import { useApollo } from '../lib/apolloClient';
 import { Router } from '../routes';
 
 const inBrowser = typeof window !== 'undefined';
-
-const history = inBrowser ? createBrowserHistory() : null;
-const sentryDSN = process.env.NEXT_PUBLIC_SENTRY_DSN;
-const usingSentry = !!sentryDSN;
-
-if (history && usingSentry) {
-  init({
-    environment: process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT,
-    dsn: sentryDSN,
-    integrations: [
-      new Integrations.BrowserTracing({
-        routingInstrumentation: reactRouterV5Instrumentation(history),
-      }),
-    ],
-
-    // Set tracesSampleRate to 1.0 to capture 100%
-    // of transactions for performance monitoring.
-    // We recommend adjusting this value in production
-    tracesSampleRate: 0.1,
-  });
-}
 
 if (inBrowser && process.env.NEXT_PUBLIC_HOTJAR_SITE_ID) {
   // HOTJAR POLLUTION
@@ -60,7 +32,7 @@ function Index({ pageProps = {} }) {
   const apolloClient = useApollo(pageProps);
   const [session] = useSession();
 
-  if (usingSentry && session?.user) {
+  if (session?.user) {
     setUser({
       id: session.user.id,
     });
