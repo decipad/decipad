@@ -22,7 +22,7 @@ export const withNormalizeCodeBlock = (): WithOverride => (editor) => {
       const statements = splitCodeIntoStatements(blockCode);
       if (
         statements.length &&
-        reconcileStatements(editor, statements, node.children, path)
+        reconcileStatements(editor, statements, node, path)
       ) {
         return;
       }

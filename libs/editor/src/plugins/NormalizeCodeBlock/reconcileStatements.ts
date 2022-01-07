@@ -1,36 +1,37 @@
 /* eslint-disable no-console */
 import { Editor, Transforms, Path } from 'slate';
 import { getNode } from '@udecode/plate';
-import {
-  getCodeLineText,
-  incrementLastElementOfPath,
-  setSelection,
-} from './utils';
-import { CodeLineElement } from '../../utils/elements';
+import { getCodeLineText, incrementLastElementOfPath } from './utils';
+import { CodeBlockElement, CodeLineElement } from '../../utils/elements';
 import { ELEMENT_CODE_LINE } from '../../utils/elementTypes';
+import { cursorOffsets, reinstateCursor } from './cursorOffsets';
 
 function reconcileByMergingWithNext(
   editor: Editor,
   line: CodeLineElement,
   codeLinePath: Path
-): void {
+): boolean {
   const nextCodeLinePath = incrementLastElementOfPath(codeLinePath);
   const next = getNode<CodeLineElement>(editor, nextCodeLinePath);
   if (next) {
     const currentCodeLine = getCodeLineText(line);
     const nextCodeLine = getCodeLineText(next);
+    let edited = false;
 
-    if (!nextCodeLine.startsWith('\n')) {
-      const newSel = editor.selection;
+    if (nextCodeLine && !nextCodeLine.startsWith('\n')) {
       Transforms.insertText(editor, `${currentCodeLine}\n`, {
         at: codeLinePath,
       });
-
-      setSelection(editor, newSel);
+      edited = true;
     }
     // merge the 2 code_line nodes: the one at next_path with the current one
-    Transforms.mergeNodes(editor, { at: nextCodeLinePath });
+    if (nextCodeLine) {
+      Transforms.mergeNodes(editor, { at: nextCodeLinePath });
+      edited = true;
+    }
+    return edited;
   }
+  return false;
 }
 
 function reconcileBySplitting(
@@ -38,9 +39,8 @@ function reconcileBySplitting(
   expectedStatement: string,
   childText: string,
   codeLinePath: Path
-): void {
-  // insert one new code line after current one with the rest of the s
-  const sel = editor.selection;
+): boolean {
+  // insert one new code line after current one with the rest of the statement
   const newNode: CodeLineElement = {
     type: ELEMENT_CODE_LINE,
     children: [
@@ -55,15 +55,7 @@ function reconcileBySplitting(
   Transforms.insertText(editor, expectedStatement, {
     at: [...codeLinePath, 0],
   });
-  if (sel && Path.isParent(codeLinePath, sel.anchor.path)) {
-    if (sel.anchor.offset > expectedStatement.length) {
-      sel.anchor.offset = expectedStatement.length;
-    }
-    if (sel.focus.offset > expectedStatement.length) {
-      sel.focus.offset = expectedStatement.length;
-    }
-  }
-  setSelection(editor, sel);
+  return true;
 }
 
 function reconcileLine(
@@ -83,14 +75,14 @@ function reconcileLine(
     return false;
   }
   if (text.length > expectedStatement.length) {
-    reconcileBySplitting(editor, expectedStatement, text, codeLinePath);
-  } else {
-    reconcileByMergingWithNext(editor, line, codeLinePath);
+    console.log('reconcileBySplitting');
+    return reconcileBySplitting(editor, expectedStatement, text, codeLinePath);
   }
-  return true;
+  console.log('reconcileByMergingWithNext');
+  return reconcileByMergingWithNext(editor, line, codeLinePath);
 }
 
-export function reconcileStatements(
+function reconcileStatementsWithoutRepositioningSelection(
   editor: Editor,
   statements: string[],
   codeLines: CodeLineElement[],
@@ -105,7 +97,7 @@ export function reconcileStatements(
       continue;
     }
     statementIndex += 1;
-    const expectedText = statements[statementIndex] ?? '';
+    const expectedText = statements[statementIndex];
     if (
       expectedText &&
       reconcileLine(editor, line, expectedText, [...path, childIndex])
@@ -114,4 +106,23 @@ export function reconcileStatements(
     }
   }
   return false;
+}
+
+export function reconcileStatements(
+  editor: Editor,
+  statements: string[],
+  codeBlock: CodeBlockElement,
+  path: Path
+): boolean {
+  const offsets = cursorOffsets(editor, codeBlock, path);
+  const modified = reconcileStatementsWithoutRepositioningSelection(
+    editor,
+    statements,
+    codeBlock.children,
+    path
+  );
+  if (modified && offsets) {
+    reinstateCursor(editor, codeBlock, offsets);
+  }
+  return modified;
 }

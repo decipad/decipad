@@ -110,7 +110,7 @@ describe('pad content', () => {
   it('Get `A.B` from the table', async () => {
     await keyPress('ArrowDown');
     await keyPress('ArrowDown');
-    await keyPress('Alt+Enter');
+    await keyPress('Enter');
     await createCalculationBlock('A.B');
 
     expect(await getPadContent()).toMatchObject([
