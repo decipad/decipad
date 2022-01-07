@@ -41,11 +41,8 @@ export async function getType(
     return unitExpressionType;
   }
   const { unit } = unitExpressionType.reducedOrSelf();
-  if (unit == null) {
-    return t.impossible(`in/as right-side expression needs to have units`);
-  }
   let targetUnit = unit;
-  if (unitExpr.type === 'ref' && isUserUnit(unitExpr, unit)) {
+  if (unitExpr.type === 'ref' && unit && isUserUnit(unitExpr, unit)) {
     targetUnit = U(
       u(getIdentifierString(unitExpr), { known: false, aliasFor: unit })
     );
@@ -56,7 +53,7 @@ export async function getType(
       return t.number(targetUnit);
     }
 
-    if (!areUnitsConvertible(sourceUnits, unit)) {
+    if (unit && !areUnitsConvertible(sourceUnits, unit)) {
       return t.impossible(
         InferError.cannotConvertBetweenUnits(sourceUnits, unit)
       );
@@ -119,7 +116,7 @@ export async function getValue(
 
     if (value instanceof FractionValue) {
       if (!sourceUnits || sourceUnits.args.length < 1) {
-        return value;
+        return fromJS(value.getData().div(unitsData));
       }
       const converted = convertBetweenUnits(
         value.getData(),
