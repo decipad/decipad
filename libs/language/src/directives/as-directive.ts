@@ -1,5 +1,4 @@
 import { singular } from 'pluralize';
-import { getDefined } from '@decipad/utils';
 import Fraction from '@decipad/fraction';
 
 import produce from 'immer';
@@ -95,27 +94,31 @@ export async function getValue(
   const expressionType = await getNodeType(expression);
   const sourceUnits = expressionType.reducedOrSelf().unit;
   const targetUnitsExpressionType = await getNodeType(unitsExpression);
-  const units = inlineUnitAliases(getDefined(targetUnitsExpressionType.unit));
+  const units = targetUnitsExpressionType.unit
+    ? inlineUnitAliases(targetUnitsExpressionType.unit)
+    : undefined;
 
   return automapValues([expressionType], [evalResult], ([value]) => {
     if (value instanceof TimeQuantity) {
-      if (units.args.length > 1) {
+      if (units && units.args.length > 1) {
         throw new TypeError(
           `Don't know how to convert to composed unit ${stringifyUnits(units)}`
         );
       }
 
-      const targetUnitAsString = units.args[0].unit;
+      const targetUnitAsString = singular(
+        (units?.args[0].unit ?? '').toLocaleLowerCase()
+      );
       return fromJS(
         convertTimeQuantityTo(
           value as TimeQuantity,
-          singular(targetUnitAsString.toLocaleLowerCase()) as Time.Unit
+          targetUnitAsString as Time.Unit
         )
       );
     }
 
     if (value instanceof FractionValue) {
-      if (!sourceUnits || sourceUnits.args.length < 1) {
+      if (!units || !sourceUnits || sourceUnits.args.length < 1) {
         return fromJS(value.getData().div(unitsData));
       }
       const converted = convertBetweenUnits(
@@ -127,7 +130,9 @@ export async function getValue(
     }
 
     throw new TypeError(
-      `Don't know how to convert value to ${stringifyUnits(units)}`
+      `Don't know how to convert value to ${
+        (units && stringifyUnits(units)) || value.getData().toString()
+      }`
     );
   });
 }
