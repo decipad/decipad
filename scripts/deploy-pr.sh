@@ -6,6 +6,13 @@ echo "Preparing the public files folder...";
 rm -rf apps/backend/public
 mkdir apps/backend/public
 
+echo "Configuring the client..."
+echo "SENTRY_DSN=${SENTRY_DSN:-}" > apps/client/.env.production
+echo "SENTRY_ORG=${SENTRY_ORG:-}" > apps/client/.env.production
+echo "SENTRY_PROJECT=${SENTRY_PROJECT:-}" > apps/client/.env.production
+echo "SENTRY_AUTH_TOKEN=${SENTRY_AUTH_TOKEN:-}" > apps/client/.env.production
+echo "SENTRY_ENVIRONMENT=${SENTRY_ENVIRONMENT:-}" >> apps/client/.env.production
+
 echo "Building frontend..."
 yarn build:frontend
 cp -r dist/apps/client/exported/. apps/backend/public
