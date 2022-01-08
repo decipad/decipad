@@ -11,6 +11,7 @@ echo "Configuring the client..."
 echo "NEXT_PUBLIC_SENTRY_DSN=${NEXT_PUBLIC_SENTRY_DSN:-}" > apps/client/.env.production
 echo "SENTRY_ORG=${SENTRY_ORG:-}" > ./.env
 echo "SENTRY_PROJECT=${SENTRY_PROJECT:-}" > ./.env
+echo "SENTRY_AUTH_TOKEN=${SENTRY_AUTH_TOKEN:-}" > ./.env
 echo "NEXT_PUBLIC_SENTRY_ENVIRONMENT=${NEXT_PUBLIC_SENTRY_ENVIRONMENT:-}" >> apps/client/.env.production
 
 echo "Building frontend..."
