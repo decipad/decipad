@@ -201,7 +201,15 @@ Array [
       Object {
         "children": Array [
           Object {
-            "text": "a = ",
+            "text": "a =",
+          },
+        ],
+        "type": "code_line",
+      },
+      Object {
+        "children": Array [
+          Object {
+            "text": " ",
           },
         ],
         "type": "code_line",
@@ -243,7 +251,7 @@ Array [
       Object {
         "children": Array [
           Object {
-            "text": "a = ",
+            "text": "a =",
           },
         ],
         "type": "code_line",
@@ -252,6 +260,14 @@ Array [
         "children": Array [
           Object {
             "text": "",
+          },
+        ],
+        "type": "code_line",
+      },
+      Object {
+        "children": Array [
+          Object {
+            "text": " ",
           },
         ],
         "type": "code_line",
@@ -287,7 +303,7 @@ Array [
       Object {
         "children": Array [
           Object {
-            "text": "a = ",
+            "text": "a =",
           },
         ],
         "type": "code_line",
@@ -298,6 +314,14 @@ Array [
             "text": "t = {
 
 }",
+          },
+        ],
+        "type": "code_line",
+      },
+      Object {
+        "children": Array [
+          Object {
+            "text": " ",
           },
         ],
         "type": "code_line",
@@ -351,7 +375,7 @@ Array [
       Object {
         "children": Array [
           Object {
-            "text": "
+            "text": " 
 b = 2",
           },
         ],
