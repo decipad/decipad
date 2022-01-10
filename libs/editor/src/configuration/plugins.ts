@@ -11,7 +11,6 @@ import {
   createParagraphPlugin,
   createReactPlugin,
   createResetNodePlugin,
-  // createSoftBreakPlugin,
   createTrailingBlockPlugin,
   ELEMENT_PARAGRAPH,
 } from '@udecode/plate';
