@@ -18,8 +18,20 @@ it('renders a list of notebooks', () => {
     <NotebookList
       {...props}
       notebooks={[
-        { id: '0', name: 'First', href: '' },
-        { id: '1', name: 'Second', href: '' },
+        {
+          id: '0',
+          name: 'First',
+          href: '',
+          exportFileName: '',
+          exportHref: '',
+        },
+        {
+          id: '1',
+          name: 'Second',
+          href: '',
+          exportFileName: '',
+          exportHref: '',
+        },
       ]}
     />
   );
@@ -36,12 +48,24 @@ it('renders an item with actions open on top', () => {
     <NotebookList
       {...props}
       notebooks={[
-        { id: '0', name: 'First', href: '' },
-        { id: '1', name: 'Second', href: '' },
+        {
+          id: '0',
+          name: 'First',
+          href: '',
+          exportFileName: '',
+          exportHref: '',
+        },
+        {
+          id: '1',
+          name: 'Second',
+          href: '',
+          exportFileName: '',
+          exportHref: '',
+        },
       ]}
     />
   );
-  userEvent.click(getByTitle(getByText('First').closest('li')!, /action/i));
+  userEvent.click(getByTitle(getByText('First').closest('li')!, /ellipsis/i));
 
   expect(
     Number(findParentWithStyle(getByText('First'), 'zIndex')!.zIndex)
@@ -55,13 +79,25 @@ it('only allows one open actions menu at a time', () => {
     <NotebookList
       {...props}
       notebooks={[
-        { id: '0', name: 'First', href: '' },
-        { id: '1', name: 'Second', href: '' },
+        {
+          id: '0',
+          name: 'First',
+          href: '',
+          exportFileName: '',
+          exportHref: '',
+        },
+        {
+          id: '1',
+          name: 'Second',
+          href: '',
+          exportFileName: '',
+          exportHref: '',
+        },
       ]}
     />
   );
-  userEvent.click(getByTitle(getByText('Second').closest('li')!, /action/i));
-  userEvent.click(getByTitle(getByText('First').closest('li')!, /action/i));
+  userEvent.click(getByTitle(getByText('Second').closest('li')!, /ellipsis/i));
+  userEvent.click(getByTitle(getByText('First').closest('li')!, /ellipsis/i));
 
   expect(getByText('First').closest('li')).toContainElement(getByText(/dup/i));
 });
@@ -72,14 +108,26 @@ it('emits duplicate events', () => {
     <NotebookList
       {...props}
       notebooks={[
-        { id: '0', name: 'First', href: '' },
-        { id: '1', name: 'Second', href: '' },
+        {
+          id: '0',
+          name: 'First',
+          href: '',
+          exportFileName: '',
+          exportHref: '',
+        },
+        {
+          id: '1',
+          name: 'Second',
+          href: '',
+          exportFileName: '',
+          exportHref: '',
+        },
       ]}
       onDuplicate={handleDuplicate}
     />
   );
 
-  userEvent.click(getByTitle(getByText('Second').closest('li')!, /action/i));
+  userEvent.click(getByTitle(getByText('Second').closest('li')!, /ellipsis/i));
   userEvent.click(getByText(/dup/i, { selector: 'button' }));
   expect(handleDuplicate).toHaveBeenCalledWith('1');
 });
@@ -89,14 +137,26 @@ it('emits delete events', () => {
     <NotebookList
       {...props}
       notebooks={[
-        { id: '0', name: 'First', href: '' },
-        { id: '1', name: 'Second', href: '' },
+        {
+          id: '0',
+          name: 'First',
+          href: '',
+          exportFileName: '',
+          exportHref: '',
+        },
+        {
+          id: '1',
+          name: 'Second',
+          href: '',
+          exportFileName: '',
+          exportHref: '',
+        },
       ]}
       onDelete={handleDelete}
     />
   );
 
-  userEvent.click(getByTitle(getByText('Second').closest('li')!, /action/i));
+  userEvent.click(getByTitle(getByText('Second').closest('li')!, /ellipsis/i));
   userEvent.click(getByText(/delete|remove/i, { selector: 'button' }));
   expect(handleDelete).toHaveBeenCalledWith('1');
 });

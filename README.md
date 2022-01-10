@@ -60,11 +60,37 @@ $ aws configure
 
 If asked for a _AWS region_, use `eu-west-2`.
 
+## Newer MacOS port setup
+
+In newer MacOS versions (starting from Monterey) Apple runs it’s Airplay Receiver on Port 5000. This directly conflicts with architect running on Port 5000.
+
+To solve this simply run or add `export ARC_TABLES_PORT=6000`to your .bashrc, .zshrc or equivalent script.
+
 ## Environment setup
 
 There are `.env.example` files in the root and in individual projects like the `backend`. These need to be copied to `.env` (without `.example`) and filled with secret values, such as your personal AWS access token, or other secrets that are shared among developers but not included in the repository for security reasons.
 
 ## Important scripts
+
+### Nx CLI
+
+The project is currently maintained by the nx cli, the nx cli is the one to use to test, lint, format and run libraries and apps across the project, here are some of the most common nx cli commands you could use in the project:
+
+`nx test <lib>` # Runs jest on a library or an app.
+
+`nx test <lib> --testFile=<filename.ts>` # Runs jest test on a specific file in a specific library or an application.
+
+`nx test <lib> --watch` # Runs jest on a library or an application in watch mode.
+
+`nx e2e client-e2e` # Runs the e2e tests (headless)
+
+`PWDEBUG=1 nx e2e client-e2e` # Runs the e2e tests (headed)
+
+`nx lint <lib>` # Runs the linter on an app or a library.
+
+`nx typecheck <lib>` # Runs typescript check on an app or library.
+
+You can even use the nx cli to generate libraries, apps, react components, stories and much more. [Check out nx docs](https://nx.dev/l/r/getting-started/nx-cli)
 
 ### Running the project
 

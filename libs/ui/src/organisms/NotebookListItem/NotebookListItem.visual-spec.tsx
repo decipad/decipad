@@ -7,9 +7,11 @@ import { NotebookListItem } from './NotebookListItem';
 const props: ComponentProps<typeof NotebookListItem> = {
   name: 'My Notebook',
   href: '/my-notebook',
+  exportFileName: '',
+  exportHref: '',
 };
 
-describe('without a desciprtion', () => {
+describe('without a description', () => {
   test('the title occupies the combined space', async () => {
     const { getByText, rerender } = render(
       <NotebookListItem
@@ -34,7 +36,7 @@ describe('without a desciprtion', () => {
       select(getByText('My Notebook'))
     ))!.boundingBox())!;
 
-    expect(combinedY).toBeGreaterThanOrEqual(titleY);
+    expect(combinedY).toBeGreaterThan(titleY);
     expect(combinedY).toBeLessThan(descriptionY);
   });
 });
@@ -47,7 +49,7 @@ it('shows the actions menu button on hover', async () => {
 
   expect(
     await page.$eval(
-      select(findParentWithStyle(getByTitle(/actions/i), 'opacity')!.element),
+      select(findParentWithStyle(getByTitle(/ellipsis/i), 'opacity')!.element),
       (button) => getComputedStyle(button).opacity
     )
   ).toBe('0');
@@ -56,7 +58,9 @@ it('shows the actions menu button on hover', async () => {
   await waitFor(async () => {
     expect(
       await page.$eval(
-        select(findParentWithStyle(getByTitle(/actions/i), 'opacity')!.element),
+        select(
+          findParentWithStyle(getByTitle(/ellipsis/i), 'opacity')!.element
+        ),
         (button) => getComputedStyle(button).opacity
       )
     ).toBe('1');
@@ -75,7 +79,7 @@ it('keeps showing the actions menu button when the menu is open', async () => {
   await page.hover(select(getByText('somewhere else')));
   expect(
     await page.$eval(
-      select(findParentWithStyle(getByTitle(/actions/i), 'opacity')!.element),
+      select(findParentWithStyle(getByTitle(/ellipsis/i), 'opacity')!.element),
       (button) => getComputedStyle(button).opacity
     )
   ).toBe('1');

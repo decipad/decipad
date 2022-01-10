@@ -1,12 +1,12 @@
 import { Fragment } from 'react';
 import { Interpreter } from '@decipad/language';
 import { CodeResult } from '..';
-import { ResultTypeProps } from '../../lib/results';
+import { ResultProps } from '../../lib/results';
 
 export const InlineColumnResult = ({
   value,
   type,
-}: ResultTypeProps): ReturnType<React.FC> => {
+}: ResultProps<'column'>): ReturnType<React.FC> => {
   const { cellType } = type;
 
   if (!cellType) {
@@ -16,7 +16,7 @@ export const InlineColumnResult = ({
   const columnValue = value as Interpreter.ResultColumn;
   return (
     <span>
-      {columnValue.map((row, rowIndex) => {
+      {columnValue?.map((row, rowIndex) => {
         return (
           <Fragment key={rowIndex}>
             <CodeResult value={row} variant="inline" type={cellType} />

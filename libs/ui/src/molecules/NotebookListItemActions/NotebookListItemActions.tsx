@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { Divider } from '../../atoms';
 import { Delete } from '../../icons';
-import { cssVar, p14Regular, setCssVar } from '../../primitives';
+import { p14Regular } from '../../primitives';
 import { card } from '../../styles';
 import { Anchor, noop } from '../../utils';
 
@@ -19,11 +19,15 @@ const actionStyles = css(p14Regular, {
 
 interface NotebookListItemActionsProps {
   readonly href: string;
+  readonly exportHref: string;
+  readonly exportFileName: string;
   readonly onDuplicate?: () => void;
   readonly onDelete?: () => void;
 }
 export const NotebookListItemActions = ({
   href,
+  exportHref,
+  exportFileName,
   onDuplicate = noop,
   onDelete = noop,
 }: NotebookListItemActionsProps): ReturnType<React.FC> => {
@@ -32,6 +36,12 @@ export const NotebookListItemActions = ({
       <ul>
         <li css={actionStyles}>
           <Anchor href={href}>Open</Anchor>
+          <Divider />
+        </li>
+        <li css={actionStyles}>
+          <a href={exportHref} download={exportFileName}>
+            Export
+          </a>
           <Divider />
         </li>
         <li css={actionStyles}>
@@ -49,7 +59,6 @@ export const NotebookListItemActions = ({
               css={{
                 height: '16px',
                 width: '16px',
-                ...setCssVar('currentTextColor', cssVar('weakTextColor')),
               }}
             >
               <Delete />
