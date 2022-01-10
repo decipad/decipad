@@ -118,7 +118,7 @@ Flour in cups
 This also means that you can create your own custom units:
 
 ```deci live
-Sugar = 1 cups
+Sugar = 1 cup
 MyGlass = 0.33 L
 Sugar in MyGlass
 ==> 0.(75) MyGlasses
