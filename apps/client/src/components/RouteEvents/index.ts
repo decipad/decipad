@@ -1,22 +1,22 @@
-import { FC, useEffect } from 'react';
+import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
+import { FC, useContext, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useClientEvents } from '@decipad/client-events';
 
 interface RouteAnalyticsProps {
   children: JSX.Element;
-  category: string;
+  category: (ClientEvent & { type: 'page' })['category'];
 }
 
 export function RouteEvents({
   children,
   category,
 }: RouteAnalyticsProps): ReturnType<FC> {
-  const { emit } = useClientEvents();
+  const clientEvent = useContext(ClientEventsContext);
   const location = useLocation();
 
   useEffect(() => {
-    emit({ type: 'page', category, url: location.pathname });
-  }, [emit, category, location]);
+    clientEvent({ type: 'page', category, url: location.pathname });
+  }, [clientEvent, category, location]);
 
   return children;
 }

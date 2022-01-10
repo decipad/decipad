@@ -20,8 +20,8 @@ import {
   REMOVE_PAD,
 } from '@decipad/queries';
 import { Dashboard, NotebookList, NotebookListPlaceholder } from '@decipad/ui';
-import { useClientEvents } from '@decipad/client-events';
-import { FC, useCallback, useState } from 'react';
+import { ClientEventsContext } from '@decipad/client-events';
+import { FC, useCallback, useState, useContext } from 'react';
 import { useHistory } from 'react-router-dom';
 import { useToasts } from 'react-toast-notifications';
 import { SideMenu } from '../components/SideMenu';
@@ -35,7 +35,7 @@ export function Workspace({
 }): ReturnType<FC> {
   const history = useHistory();
   const { addToast } = useToasts();
-  const { emit } = useClientEvents();
+  const clientEvent = useContext(ClientEventsContext);
 
   const { data } = useQuery<GetWorkspaceById, GetWorkspaceByIdVariables>(
     GET_WORKSPACE_BY_ID,
@@ -78,7 +78,7 @@ export function Workspace({
             newPad.id
           )}`
         );
-        emit({ type: 'action', action: 'notebook created' });
+        clientEvent({ type: 'action', action: 'notebook created' });
       } catch (err) {
         addToast(`Error creating notebook: ${(err as Error).message}`, {
           appearance: 'error',
@@ -87,7 +87,7 @@ export function Workspace({
         setCreatingPad(false);
       }
     }
-  }, [creatingPad, createPad, workspaceId, addToast, history, emit]);
+  }, [creatingPad, createPad, workspaceId, addToast, history, clientEvent]);
   const handleDuplicateNotebook = (id: string) =>
     duplicatePad({
       variables: { id },
@@ -96,7 +96,7 @@ export function Workspace({
     })
       .then(() => {
         addToast('Notebook duplicated', { appearance: 'info' });
-        emit({ type: 'action', action: 'notebook duplicated' });
+        clientEvent({ type: 'action', action: 'notebook duplicated' });
       })
       .catch((err) =>
         addToast(`Error duplicating notebook: ${err.message}`, {
@@ -111,7 +111,7 @@ export function Workspace({
     })
       .then(() => {
         addToast('Notebook removed', { appearance: 'info' });
-        emit({ type: 'action', action: 'notebook deleted' });
+        clientEvent({ type: 'action', action: 'notebook deleted' });
       })
       .catch((err) =>
         addToast(`Error removing notebook: ${err.message}`, {

@@ -40,10 +40,6 @@ import {
 } from '../components';
 import type { PlateComponent } from './components';
 
-export type CreatePlateComponentsProps = {
-  onCommand: (command: string) => void;
-};
-
 export type PlateComponents = Partial<
   Record<elementTypes.ElementType, PlateComponent>
 >;
