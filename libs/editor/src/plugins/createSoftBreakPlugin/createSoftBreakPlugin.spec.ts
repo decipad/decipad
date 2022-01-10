@@ -93,12 +93,12 @@ describe('code lines', () => {
   });
 
   describe('selecting text', () => {
-    it('soft breaks inside brackets', () => {
+    it('soft breaks', () => {
       const editor = createEditorPlugins();
       editor.children = getNewEditorState();
       editor.selection = {
-        anchor: { path: [0, 0, 0], offset: 4 },
-        focus: { path: [0, 0, 0], offset: 7 },
+        anchor: { path: [0, 0, 0], offset: 5 },
+        focus: { path: [0, 0, 0], offset: 9 },
       };
 
       const event = new KeyboardEvent('keydown', {
@@ -111,8 +111,8 @@ describe('code lines', () => {
 
       editor.children = getNewEditorState();
       editor.selection = {
-        anchor: { path: [0, 0, 0], offset: 7 },
-        focus: { path: [0, 0, 0], offset: 4 },
+        anchor: { path: [0, 0, 0], offset: 9 },
+        focus: { path: [0, 0, 0], offset: 5 },
       };
 
       // @ts-expect-error DOM KeyboardEvent vs React event
@@ -120,42 +120,6 @@ describe('code lines', () => {
       const backwardSelection = editor.children;
 
       expect(forwardSelection).toEqual(backwardSelection);
-      expect(editor.children).toMatchInlineSnapshot(`
-        Array [
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
-                    "text": "[1, 
-        3]",
-                  },
-                ],
-                "type": "code_line",
-              },
-            ],
-            "type": "code_block",
-          },
-        ]
-      `);
-    });
-
-    it('does not soft break when selecting brackets', () => {
-      const editor = createEditorPlugins();
-      editor.children = getNewEditorState();
-
-      editor.selection = {
-        anchor: { path: [0, 0, 0], offset: 5 },
-        focus: { path: [0, 0, 0], offset: 9 },
-      };
-
-      const event = new KeyboardEvent('keydown', {
-        key: 'enter',
-        cancelable: true,
-      });
-      // @ts-expect-error DOM KeyboardEvent vs React event
-      createSoftBreakPlugin().onKeyDown(editor)(event);
-
       expect(editor.children).toMatchInlineSnapshot(`
         Array [
           Object {
