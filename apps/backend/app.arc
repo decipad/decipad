@@ -28,7 +28,10 @@ get /api/externaldatasources/:id/auth
 get /api/externaldatasources/callback
 get /api/externaldatasources/:id/data
 get /api/pads/:padid/attachments/:attachmentid
+get /api/pads/:padid/export
 post /api/discord
+get /api/ws
+get /api/version
 
 @ws
 
@@ -189,6 +192,16 @@ docsyncupdates
   id *String
   seq **String
 
+allowlist
+  id *String
+
+superadminusers
+  id *String
+
+superadminactionlogs
+  id *String
+  expiresAt TTL
+
 @indexes
 users
   secret *String
@@ -317,6 +330,7 @@ usertaggedresources-changes
 fileattachments-changes
 docsyncupdates-changes
 sync-after-connect
+allowlist-changes
 
 @plugins
 s3

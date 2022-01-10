@@ -14,6 +14,7 @@ import {
   PlateProps,
   SPEditor,
   ELEMENT_H2,
+  PlatePluginComponent,
 } from '@udecode/plate';
 import { Transforms } from 'slate';
 import { ReactEditor } from 'slate-react';
@@ -29,7 +30,9 @@ beforeEach(() => {
     editableProps: { scrollSelectionIntoView: noop },
     initialValue: [{ type: ELEMENT_PARAGRAPH, children: [{ text: '/' }] }],
     plugins: [createParagraphPlugin()],
-    components: { [ELEMENT_PARAGRAPH]: SlashCommandsParagraph },
+    components: {
+      [ELEMENT_PARAGRAPH]: SlashCommandsParagraph as PlatePluginComponent,
+    },
   };
 });
 
@@ -201,6 +204,6 @@ it('uses the text after the slash to search for commands', async () => {
   });
   Transforms.insertText(editor, 'import');
 
-  expect(await findByText(/import data/i)).toBeVisible();
+  expect(await findByText(/import.+csv/i)).toBeVisible();
   expect(queryByText(/heading/i)).not.toBeInTheDocument();
 });

@@ -1,3 +1,4 @@
+export { AuthInput } from './AuthInput/AuthInput';
 export { Avatar } from './Avatar/Avatar';
 export { Blockquote } from './Blockquote/Blockquote';
 export { Bold } from './Bold/Bold';
@@ -13,6 +14,7 @@ export { Heading1 } from './Heading1/Heading1';
 export { Heading2 } from './Heading2/Heading2';
 export { IconButton } from './IconButton/IconButton';
 export { Italic } from './Italic/Italic';
+export { Link } from './Link/Link';
 export { ListItem } from './ListItem/ListItem';
 export { MenuItem } from './MenuItem/MenuItem';
 export { NavigationItem } from './NavigationItem/NavigationItem';

@@ -1,16 +1,16 @@
 import { IdentifiedResult, isSyntaxError } from '@decipad/language';
 import { docs } from '@decipad/routing';
 import { organisms, useResults } from '@decipad/ui';
-import { PlatePluginComponent } from '@udecode/plate';
+import { PlateComponent } from '../../utils/components';
 import { useComputer } from '../../contexts/Computer';
 
-export const CodeLine: PlatePluginComponent = ({
-  attributes,
-  children,
-  element,
-}) => {
+export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const computer = useComputer();
   const { blockResults: lineResults } = useResults();
+
+  if (!element) {
+    throw new Error('CodeBlock is not a leaf');
+  }
 
   const { id: lineId } = element;
   if (lineId == null) {
