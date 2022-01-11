@@ -27,14 +27,14 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
 
-      - name: Npm cache
-        id: npm-cache
+      - name: Cache yarn
+        id: yarn-cache
         uses: actions/cache@v2
         with:
           path: ~/.cache/yarn
-          key: npm-and-cypress-${{ hashFiles('yarn.lock') }}
+          key: yarn-cache-${{ hashFiles('yarn.lock') }}
           restore-keys: |
-            npm-and-cypress-
+            yarn-cache-
 
       - name: Install
         run: yarn install
