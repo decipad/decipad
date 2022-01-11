@@ -1,0 +1,41 @@
+import { createEditor, Editor, Descendant } from 'slate';
+import { CodeLineElement } from '../../utils/elements';
+import { withNormalizeCodeBlock } from './createNormalizeCodeBlockPlugin';
+
+export function codeLine(code: string): CodeLineElement {
+  return {
+    type: 'code_line',
+    children: [
+      {
+        text: code,
+      },
+    ],
+  };
+}
+
+export function createEmptyEditor(): Editor {
+  const plugin = withNormalizeCodeBlock();
+  return plugin(createEditor());
+}
+
+export function createEditorWithEmptyCodeBlock(): Editor {
+  const editor = createEmptyEditor();
+  editor.children = [
+    {
+      type: 'code_block',
+      children: [codeLine('')],
+    } as Descendant,
+  ];
+  return editor;
+}
+
+export function createEditorWithTestNodes(): Editor {
+  const editor = createEmptyEditor();
+  editor.children = [
+    {
+      type: 'code_block',
+      children: [codeLine('a = 1'), codeLine('t = {\n\n}'), codeLine('b = 2')],
+    } as Descendant,
+  ];
+  return editor;
+}
