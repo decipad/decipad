@@ -1,6 +1,5 @@
 import { ElementHandle } from 'playwright';
 import { withNewUser, timeout } from '../utils';
-import { getTagName } from './Page';
 import { clickNewPadButton, navigateToWorkspacePage } from './Workspace';
 import { navigateToPlayground } from './Playground';
 

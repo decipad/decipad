@@ -4,6 +4,7 @@ import {
   ELEMENT_CODE_LINE,
   TNode,
 } from '@udecode/plate';
+import { CodeLineElement } from '../../utils/elements';
 import { createSoftBreakPlugin } from './createSoftBreakPlugin';
 
 const getNewEditorState = () => [
@@ -22,6 +23,17 @@ const getNewEditorState = () => [
   },
 ];
 
+const codeLine = (code: string): CodeLineElement => {
+  return {
+    type: 'code_line',
+    children: [
+      {
+        text: code,
+      },
+    ],
+  };
+};
+
 describe('code lines', () => {
   it('soft breaks inside brackets', () => {
     const editor = createEditorPlugins();
@@ -38,24 +50,12 @@ describe('code lines', () => {
     // @ts-expect-error DOM KeyboardEvent vs React event
     createSoftBreakPlugin().onKeyDown(editor)(event);
 
-    expect(editor.children).toMatchInlineSnapshot(`
-      Array [
-        Object {
-          "children": Array [
-            Object {
-              "children": Array [
-                Object {
-                  "text": "[1, 2, 
-      3]",
-                },
-              ],
-              "type": "code_line",
-            },
-          ],
-          "type": "code_block",
-        },
-      ]
-  `);
+    expect(editor.children).toMatchObject([
+      {
+        type: 'code_block',
+        children: [codeLine('[1, 2, \n3]')],
+      },
+    ]);
   });
 
   it('does not soft break outside brackets', () => {
@@ -73,23 +73,12 @@ describe('code lines', () => {
     // @ts-expect-error DOM KeyboardEvent vs React event
     createSoftBreakPlugin().onKeyDown(editor)(event);
 
-    expect(editor.children).toMatchInlineSnapshot(`
-      Array [
-        Object {
-          "children": Array [
-            Object {
-              "children": Array [
-                Object {
-                  "text": "[1, 2, 3]",
-                },
-              ],
-              "type": "code_line",
-            },
-          ],
-          "type": "code_block",
-        },
-      ]
-  `);
+    expect(editor.children).toMatchObject([
+      {
+        type: 'code_block',
+        children: [codeLine('[1, 2, 3]\n')],
+      },
+    ]);
   });
 
   describe('selecting text', () => {

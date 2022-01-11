@@ -15,7 +15,7 @@ export { units };
 export {
   tokenize,
   tokenRules,
-  parensCountingTokenizer,
+  tokenizer,
   STATEMENT_SEP_TOKEN_TYPE,
 } from './grammar';
 export * from './grammar/containmentCounting';
