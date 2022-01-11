@@ -32,9 +32,9 @@ jobs:
         uses: actions/cache@v2
         with:
           path: |
-            ~/.npm
+            ~/.cache/yarn
             ~/.cache
-          key: npm-and-cypress-${{ hashFiles('package-lock.json') }}
+          key: npm-and-cypress-${{ hashFiles('yarn.lock') }}
           restore-keys: |
             npm-and-cypress-
 
@@ -47,7 +47,7 @@ jobs:
           path: |
             node_modules/.cache
             dist
-          key: nx-node-modules-cache-${{ hashFiles('package-lock.json') }}
+          key: nx-node-modules-cache-${{ hashFiles('yarn.lock') }}
           restore-keys: |
             nx-node-modules-cache-
 
