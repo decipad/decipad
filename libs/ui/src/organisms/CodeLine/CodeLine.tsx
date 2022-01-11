@@ -4,7 +4,6 @@ import { ReactNode } from 'react';
 import { CodeError, CodeErrorProps } from '../../atoms';
 import { CodeResult } from '..';
 import { code, cssVar, p14Regular, setCssVar } from '../../primitives';
-import { SlateElementProps } from '../../utils';
 
 const lineHeight = '240%'; // Equivalent to 34px line height
 
@@ -41,7 +40,7 @@ const inlineStyles = css(p14Regular, {
   whiteSpace: 'nowrap',
 });
 
-interface CodeLineProps extends SlateElementProps {
+interface CodeLineProps {
   readonly children: ReactNode;
   readonly displayInline?: boolean;
   readonly result?: Result;
@@ -52,11 +51,10 @@ export const CodeLine = ({
   children,
   displayInline = false,
   result,
-  slateAttrs,
   syntaxError,
 }: CodeLineProps): ReturnType<React.FC> => {
   return (
-    <div css={styles} {...slateAttrs}>
+    <div css={styles}>
       <div>{children}</div>
       <div css={inlineStyles} contentEditable={false}>
         {!syntaxError && displayInline && result && (

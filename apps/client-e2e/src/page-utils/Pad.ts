@@ -3,12 +3,6 @@ import { withNewUser, timeout } from '../utils';
 import { clickNewPadButton, navigateToWorkspacePage } from './Workspace';
 import { navigateToPlayground } from './Playground';
 
-interface PadElement {
-  type: string;
-  text: string;
-}
-type PadContent = PadElement[];
-
 export async function waitForEditorToLoad() {
   await page.waitForSelector('[contenteditable] h1');
 }
@@ -49,13 +43,10 @@ export async function getTagName(
 export async function getPadContent($page = page) {
   const $padValue = await getPadRoot($page);
   expect($padValue).not.toBeNull();
-  const $elements = await $padValue!.$$('[data-slate-node="element"]');
-  const padContent: PadContent = [];
+  const $elements = await $padValue!.$$('[data-slate-node="element"] > *');
+  const padContent: string[] = [];
   for (const $element of $elements) {
-    padContent.push({
-      type: (await getTagName($element, $page)).toLowerCase(),
-      text: (await $element.innerText()).trim(),
-    });
+    padContent.push((await $element.innerText()).trim());
   }
   return padContent;
 }
