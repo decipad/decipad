@@ -38,7 +38,9 @@ jobs:
           restore-keys: |
             npm-and-cypress-
 
-      - run: yarn install
+      - run: |
+          yarn cache dir
+          yarn install
 
       - name: Cache NX things
         id: node-modules-nx-cache
