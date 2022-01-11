@@ -8,6 +8,7 @@ import {
   serializeType,
   serializeResult,
 } from '..';
+import { captureException } from '../reporting';
 import {
   ComputePanic,
   ValueLocation,
@@ -80,15 +81,24 @@ const resultsToUpdates = (results: InBlockResult[]) => {
   return ret;
 };
 
-const resultFromRuntimeError = (
-  error: RuntimeError,
+export const resultFromError = (
+  error: Error,
   location: ValueLocation
 ): InBlockResult => {
   const [blockId, statementIndex] = location;
+
+  let { message } = error;
+
+  if (!(error instanceof RuntimeError)) {
+    // Not a user-facing error, so let's hide internal details
+    message = 'An internal fatal error has occurred';
+    captureException(error);
+  }
+
   return {
     blockId,
     statementIndex,
-    ...serializeResult(t.impossible(error.message), null),
+    ...serializeResult(t.impossible(message), null),
   };
 };
 
@@ -104,11 +114,7 @@ export const computeProgram = async (
       const result = await computeStatement(program, location, realm);
       results.push(result);
     } catch (err) {
-      if (err instanceof RuntimeError) {
-        results.push(resultFromRuntimeError(err, location));
-      } else {
-        throw err;
-      }
+      results.push(resultFromError(err as Error, location));
     }
   }
 
