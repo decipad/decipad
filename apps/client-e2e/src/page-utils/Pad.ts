@@ -98,7 +98,6 @@ export async function createCalculationBlock(decilang: string) {
   await keyPress('Tab');
   await keyPress('Enter');
   await page.keyboard.type(decilang);
-  await keyPress('ArrowDown');
 }
 
 export const emptyPad = [

@@ -10,7 +10,11 @@ export function splitCodeIntoStatements(code: string): string[] {
   ).reduce<string[]>((statements, token) => {
     pending.push(token.text);
     if (token.type === STATEMENT_SEP_TOKEN_TYPE) {
-      statements.push(pending.join(''));
+      let statement = pending.join('');
+      if (statement.endsWith('\n')) {
+        statement = statement.substring(0, statement.length - 1);
+      }
+      statements.push(statement);
       pending = [];
     }
     return statements;

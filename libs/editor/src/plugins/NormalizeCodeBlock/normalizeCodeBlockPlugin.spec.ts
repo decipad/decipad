@@ -1,26 +1,13 @@
-import { createEditor, Descendant } from 'slate';
-import { withNormalizeCodeBlock } from './createNormalizeCodeBlockPlugin';
+import { Descendant } from 'slate';
+import {
+  createEditorWithEmptyCodeBlock,
+  createEditorWithTestNodes,
+  codeLine,
+} from './testUtils';
 
 describe('splitAndMergeCodeStatementsPlugin', () => {
-  const plugin = withNormalizeCodeBlock();
-  const editor = plugin(createEditor());
-  editor.children = [
-    {
-      type: 'code_block',
-      children: [
-        {
-          type: 'code_line',
-          children: [
-            {
-              text: '',
-            },
-          ],
-        } as Descendant,
-      ],
-    } as Descendant,
-  ];
-
   it('keeps one line intact', () => {
+    const editor = createEditorWithEmptyCodeBlock();
     editor.apply({
       type: 'insert_text',
       path: [0, 0, 0],
@@ -28,102 +15,37 @@ describe('splitAndMergeCodeStatementsPlugin', () => {
       text: 'a = 1',
     });
 
-    expect(editor.children).toMatchInlineSnapshot(`
-      Array [
-        Object {
-          "children": Array [
-            Object {
-              "children": Array [
-                Object {
-                  "text": "a = 1",
-                },
-              ],
-              "type": "code_line",
-            },
-          ],
-          "type": "code_block",
-        },
-      ]
-      `);
+    expect(editor.children).toMatchObject([
+      {
+        type: 'code_block',
+        children: [codeLine('a = 1')],
+      },
+    ]);
   });
 
   it('keeps next empty line intact', () => {
+    const editor = createEditorWithTestNodes();
     editor.apply({
       type: 'insert_node',
-      path: [0, 1],
-      node: {
+      path: [0, 3],
+      node: codeLine(''),
+    });
+
+    expect(editor.children).toMatchObject([
+      {
         type: 'code_block',
         children: [
-          {
-            text: '',
-          },
+          codeLine('a = 1'),
+          codeLine('t = {\n\n}'),
+          codeLine('b = 2'),
+          codeLine(''),
         ],
-      } as Descendant,
-    });
-
-    expect(editor.children).toMatchInlineSnapshot(`
-      Array [
-        Object {
-          "children": Array [
-            Object {
-              "children": Array [
-                Object {
-                  "text": "a = 1",
-                },
-              ],
-              "type": "code_line",
-            },
-            Object {
-              "children": Array [
-                Object {
-                  "text": "",
-                },
-              ],
-              "type": "code_block",
-            },
-          ],
-          "type": "code_block",
-        },
-      ]
-      `);
-  });
-
-  it('keeps next line with code intact', () => {
-    editor.apply({
-      type: 'insert_text',
-      path: [0, 1, 0],
-      offset: 0,
-      text: 'b = 2',
-    });
-
-    expect(editor.children).toMatchInlineSnapshot(`
-      Array [
-        Object {
-          "children": Array [
-            Object {
-              "children": Array [
-                Object {
-                  "text": "a = 1",
-                },
-              ],
-              "type": "code_line",
-            },
-            Object {
-              "children": Array [
-                Object {
-                  "text": "b = 2",
-                },
-              ],
-              "type": "code_block",
-            },
-          ],
-          "type": "code_block",
-        },
-      ]
-      `);
+      },
+    ]);
   });
 
   it('joins two code lines when they belong to the same statement', () => {
+    const editor = createEditorWithTestNodes();
     editor.apply({
       type: 'insert_text',
       path: [0, 0, 0],
@@ -131,26 +53,30 @@ describe('splitAndMergeCodeStatementsPlugin', () => {
       text: '(',
     });
 
-    expect(editor.children).toMatchInlineSnapshot(`
-Array [
-  Object {
-    "children": Array [
-      Object {
-        "children": Array [
-          Object {
-            "text": "a = (1\nb = 2",
-          },
-        ],
-        "type": "code_line",
+    expect(editor.children).toMatchObject([
+      {
+        type: 'code_block',
+        // TODO: remove the first \n
+        children: [codeLine('a = (1\nt = {\n\n}\nb = 2')],
       },
-    ],
-    "type": "code_block",
-  },
-]
-`);
+    ]);
   });
 
-  it('splits two lines when they belong to different statements', () => {
+  it('splits two or more lines when they belong to different statements', () => {
+    const editor = createEditorWithEmptyCodeBlock();
+    editor.apply({
+      type: 'insert_text',
+      path: [0, 0, 0],
+      offset: 0,
+      text: 'a = (1\nt = {\n\n}\nb = 2',
+    });
+    expect(editor.children).toMatchObject([
+      {
+        type: 'code_block',
+        // TODO: remove the first \n
+        children: [codeLine('a = (1\nt = {\n\n}\nb = 2')],
+      },
+    ]);
     editor.apply({
       type: 'remove_text',
       path: [0, 0, 0],
@@ -158,35 +84,20 @@ Array [
       text: '(',
     });
 
-    expect(editor.children).toMatchInlineSnapshot(`
-Array [
-  Object {
-    "children": Array [
-      Object {
-        "children": Array [
-          Object {
-            "text": "a = 1",
-          },
+    expect(editor.children).toMatchObject([
+      {
+        type: 'code_block',
+        children: [
+          codeLine('a = 1'),
+          codeLine('t = {\n\n}'),
+          codeLine('b = 2'),
         ],
-        "type": "code_line",
       },
-      Object {
-        "children": Array [
-          Object {
-            "text": "
-b = 2",
-          },
-        ],
-        "type": "code_line",
-      },
-    ],
-    "type": "code_block",
-  },
-]
-`);
+    ]);
   });
 
   it('allows removing a bit of the first line', () => {
+    const editor = createEditorWithTestNodes();
     editor.apply({
       type: 'remove_text',
       path: [0, 0, 0],
@@ -194,46 +105,19 @@ b = 2",
       text: '1',
     });
 
-    expect(editor.children).toMatchInlineSnapshot(`
-Array [
-  Object {
-    "children": Array [
-      Object {
-        "children": Array [
-          Object {
-            "text": "a =",
-          },
-        ],
-        "type": "code_line",
+    expect(editor.children).toMatchObject([
+      {
+        type: 'code_block',
+        children: [codeLine('a = '), codeLine('t = {\n\n}'), codeLine('b = 2')],
       },
-      Object {
-        "children": Array [
-          Object {
-            "text": " ",
-          },
-        ],
-        "type": "code_line",
-      },
-      Object {
-        "children": Array [
-          Object {
-            "text": "
-b = 2",
-          },
-        ],
-        "type": "code_line",
-      },
-    ],
-    "type": "code_block",
-  },
-]
-`);
+    ]);
   });
 
   it('allows enter after first line', () => {
+    const editor = createEditorWithTestNodes();
     editor.apply({
       type: 'insert_node',
-      path: [0, 1],
+      path: [0, 3],
       node: {
         type: 'code_line',
         children: [
@@ -244,147 +128,66 @@ b = 2",
       } as Descendant,
     });
 
-    expect(editor.children).toMatchInlineSnapshot(`
-Array [
-  Object {
-    "children": Array [
-      Object {
-        "children": Array [
-          Object {
-            "text": "a =",
-          },
+    expect(editor.children).toMatchObject([
+      {
+        type: 'code_block',
+        children: [
+          codeLine('a = 1'),
+          codeLine('t = {\n\n}'),
+          codeLine('b = 2'),
+          codeLine(''),
         ],
-        "type": "code_line",
       },
-      Object {
-        "children": Array [
-          Object {
-            "text": "",
-          },
-        ],
-        "type": "code_line",
-      },
-      Object {
-        "children": Array [
-          Object {
-            "text": " ",
-          },
-        ],
-        "type": "code_line",
-      },
-      Object {
-        "children": Array [
-          Object {
-            "text": "
-b = 2",
-          },
-        ],
-        "type": "code_line",
-      },
-    ],
-    "type": "code_block",
-  },
-]
-`);
+    ]);
   });
 
   it('allows adding some code to the new line', () => {
+    const editor = createEditorWithTestNodes();
+    editor.apply({
+      type: 'insert_node',
+      path: [0, 3],
+      node: {
+        type: 'code_line',
+        children: [
+          {
+            text: '',
+          },
+        ],
+      } as Descendant,
+    });
     editor.apply({
       type: 'insert_text',
-      path: [0, 1, 0],
+      path: [0, 3, 0],
       offset: 4,
-      text: 't = {\n\n}',
+      text: 'g = {\n\n}',
     });
-
-    expect(editor.children).toMatchInlineSnapshot(`
-Array [
-  Object {
-    "children": Array [
-      Object {
-        "children": Array [
-          Object {
-            "text": "a =",
-          },
+    expect(editor.children).toMatchObject([
+      {
+        type: 'code_block',
+        children: [
+          codeLine('a = 1'),
+          codeLine('t = {\n\n}'),
+          codeLine('b = 2'),
+          codeLine('g = {\n\n}'),
         ],
-        "type": "code_line",
       },
-      Object {
-        "children": Array [
-          Object {
-            "text": "t = {
-
-}",
-          },
-        ],
-        "type": "code_line",
-      },
-      Object {
-        "children": Array [
-          Object {
-            "text": " ",
-          },
-        ],
-        "type": "code_line",
-      },
-      Object {
-        "children": Array [
-          Object {
-            "text": "
-b = 2",
-          },
-        ],
-        "type": "code_line",
-      },
-    ],
-    "type": "code_block",
-  },
-]
-`);
+    ]);
   });
 
   it('allows removing the first line altogether', () => {
+    const editor = createEditorWithTestNodes();
     editor.apply({
       type: 'remove_text',
       path: [0, 0, 0],
       offset: 0,
-      text: 'a = ',
+      text: 'a = 1',
     });
 
-    expect(editor.children).toMatchInlineSnapshot(`
-Array [
-  Object {
-    "children": Array [
-      Object {
-        "children": Array [
-          Object {
-            "text": "",
-          },
-        ],
-        "type": "code_line",
+    expect(editor.children).toMatchObject([
+      {
+        type: 'code_block',
+        children: [codeLine(''), codeLine('t = {\n\n}'), codeLine('b = 2')],
       },
-      Object {
-        "children": Array [
-          Object {
-            "text": "t = {
-
-}",
-          },
-        ],
-        "type": "code_line",
-      },
-      Object {
-        "children": Array [
-          Object {
-            "text": " 
-b = 2",
-          },
-        ],
-        "type": "code_line",
-      },
-    ],
-    "type": "code_block",
-  },
-]
-`);
+    ]);
   });
 });

@@ -4,7 +4,6 @@ import {
   setUp,
   waitForEditorToLoad,
   keyPress,
-  createCalculationBlock,
   emptyPad,
 } from './page-utils/Pad';
 
@@ -50,7 +49,7 @@ describe('pad content', () => {
     ]);
   });
 
-  it.skip('allows to go back to the previous paragraph and remove some text', async () => {
+  it('allows to go back to the previous paragraph and remove some text', async () => {
     await keyPress('ArrowUp');
     await keyPress('ArrowRight');
     await keyPress('ArrowRight');
@@ -65,7 +64,7 @@ describe('pad content', () => {
     ]);
   });
 
-  it.skip('allows appending some text to an existing paragraph', async () => {
+  it('allows appending some text to an existing paragraph', async () => {
     page.keyboard.type('para-graph');
     expect(await getPadContent()).toMatchObject([
       { type: 'h1', text: '' },
@@ -75,7 +74,7 @@ describe('pad content', () => {
     ]);
   });
 
-  it.skip('can split a paragraph in two', async () => {
+  it('can split a paragraph in two', async () => {
     for (let i = 0; i < 17; i += 1) {
       await keyPress('ArrowLeft');
     }
@@ -86,69 +85,6 @@ describe('pad content', () => {
       { type: 'p', text: 'this is the content for the' },
       { type: 'p', text: 'second para-graph' },
       { type: 'p', text: 'this is the content for the third paragraph' },
-    ]);
-  });
-
-  it('can create a table using a calculation block', async () => {
-    await keyPress('ArrowDown');
-    await keyPress('ArrowDown');
-    await keyPress('Enter');
-    await createCalculationBlock('A = { B = [1,2,3');
-
-    expect(await getPadContent()).toMatchObject([
-      { type: 'h1', text: '' },
-      { type: 'p', text: 'this is the content for the first paragraph' },
-      { type: 'p', text: 'this is the content for the' },
-      { type: 'p', text: 'second para-graph' },
-      { type: 'p', text: 'this is the content for the third paragraph' },
-      { type: 'pre', text: 'A = { B = [1,2,3]}\nTable' },
-      { type: 'div', text: 'A = { B = [1,2,3]}' },
-      { type: 'p', text: '' },
-    ]);
-  });
-
-  it('Get `A.B` from the table', async () => {
-    await keyPress('ArrowDown');
-    await keyPress('ArrowDown');
-    await keyPress('Enter');
-    await createCalculationBlock('A.B');
-
-    expect(await getPadContent()).toMatchObject([
-      { type: 'h1', text: '' },
-      { type: 'p', text: 'this is the content for the first paragraph' },
-      { type: 'p', text: 'this is the content for the' },
-      { type: 'p', text: 'second para-graph' },
-      { type: 'p', text: 'this is the content for the third paragraph' },
-      { type: 'pre', text: 'A = { B = [1,2,3]}\nTable' },
-      { type: 'div', text: 'A = { B = [1,2,3]}' },
-      { type: 'p', text: '' },
-      { type: 'pre', text: 'A.B\n1, 2, 3' },
-      { type: 'div', text: 'A.B' },
-      { type: 'p', text: '' },
-    ]);
-  });
-
-  it('Get an error from getting column that doesnt exist `A.C`', async () => {
-    await createCalculationBlock('A.C');
-    // errors from language are async
-    await page.waitForTimeout(500);
-    await page.pause();
-
-    expect(await getPadContent()).toMatchObject([
-      { type: 'h1', text: '' },
-      { type: 'p', text: 'this is the content for the first paragraph' },
-      { type: 'p', text: 'this is the content for the' },
-      { type: 'p', text: 'second para-graph' },
-      { type: 'p', text: 'this is the content for the third paragraph' },
-      { type: 'pre', text: 'A = { B = [1,2,3]}\nTable' },
-      { type: 'div', text: 'A = { B = [1,2,3]}' },
-      { type: 'p', text: '' },
-      { type: 'pre', text: 'A.B\n1, 2, 3' },
-      { type: 'div', text: 'A.B' },
-      { type: 'p', text: '' },
-      { type: 'pre', text: 'A.C' },
-      { type: 'div', text: 'A.C' },
-      { type: 'p', text: '' },
     ]);
   });
 });

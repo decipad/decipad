@@ -14,26 +14,16 @@ describe('splitCodeIntoStatements', () => {
   });
 
   it('splits by new line', () => {
-    expect(splitCodeIntoStatements('a = 2\nb = 3\nc = 4'))
-      .toMatchInlineSnapshot(`
-        Array [
-          "a = 2",
-          "b = 3",
-          "c = 4",
-        ]
-      `);
+    expect(splitCodeIntoStatements('a = 2\nb = 3\nc = 4')).toMatchObject([
+      'a = 2',
+      'b = 3',
+      'c = 4',
+    ]);
   });
 
   it('allows multiline statements with parens', () => {
-    expect(splitCodeIntoStatements('a = 1\nb = (2\n  +  \n1)\nc = 3'))
-      .toMatchInlineSnapshot(`
-      Array [
-        "a = 1",
-        "b = (2
-        +  
-      1)",
-        "c = 3",
-      ]
-    `);
+    expect(
+      splitCodeIntoStatements('a = 1\nb = (2\n  +  \n1)\nc = 3')
+    ).toMatchObject(['a = 1', 'b = (2\n  +  \n1)', 'c = 3']);
   });
 });

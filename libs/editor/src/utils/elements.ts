@@ -22,7 +22,7 @@ export interface TableElement extends BaseElement {
 }
 export interface CodeLineElement extends BaseElement {
   type: typeof ELEMENT_CODE_LINE;
-  children: [Text];
+  children: Array<Text>;
 }
 export interface CodeBlockElement {
   type: typeof ELEMENT_CODE_BLOCK;

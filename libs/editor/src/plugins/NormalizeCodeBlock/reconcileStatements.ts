@@ -1,12 +1,12 @@
-/* eslint-disable no-console */
 import { Editor, Transforms, Path } from 'slate';
 import { getNode } from '@udecode/plate';
 import { getDefined } from '@decipad/utils';
 import { getCodeLineText, incrementLastElementOfPath } from './utils';
 import { CodeBlockElement, CodeLineElement } from '../../utils/elements';
 import { ELEMENT_CODE_LINE } from '../../utils/elementTypes';
+import { getCodeBlockOffsets, reinstateOffsets } from './offsets';
 
-function reconcileByMergingWithNext(
+function reconcileCodeLineByMergingWithNext(
   editor: Editor,
   line: CodeLineElement,
   codeLinePath: Path
@@ -15,13 +15,10 @@ function reconcileByMergingWithNext(
   const next = getNode<CodeLineElement>(editor, nextCodeLinePath);
   if (next) {
     const currentCodeLine = getCodeLineText(line);
-    const nextCodeLine = getCodeLineText(next);
     // merge the 2 code_line nodes: the one at next_path with the current one
-    if (currentCodeLine && nextCodeLine) {
-      Transforms.insertText(editor, `${currentCodeLine}\n`, {
-        at: [...codeLinePath],
-      });
-    }
+    Transforms.insertText(editor, `${currentCodeLine}\n`, {
+      at: [...codeLinePath],
+    });
 
     Transforms.mergeNodes(editor, { at: nextCodeLinePath });
     return true;
@@ -29,45 +26,37 @@ function reconcileByMergingWithNext(
   return false;
 }
 
-function reconcileByMergingWithNextUntilComplete(
+function reconcileByMergingWithNext(
   editor: Editor,
   codeLinePath: Path,
   expectedStatement: string
 ): boolean {
-  let changed = false;
   // eslint-disable-next-line no-constant-condition
-  while (true) {
-    const line = getDefined(getNode<CodeLineElement>(editor, codeLinePath));
-    const lineText = getCodeLineText(line);
-    if (lineText.length < expectedStatement.length) {
-      const thisChanged = reconcileByMergingWithNext(
-        editor,
-        line,
-        codeLinePath
-      );
-      changed ||= thisChanged;
-      if (!thisChanged) {
-        break;
-      }
-    } else {
-      break;
-    }
+  const line = getDefined(getNode<CodeLineElement>(editor, codeLinePath));
+  const lineText = getCodeLineText(line);
+  if (lineText.length < expectedStatement.length) {
+    return reconcileCodeLineByMergingWithNext(editor, line, codeLinePath);
   }
-  return changed;
+  return false;
 }
 
 function reconcileBySplitting(
   editor: Editor,
-  expectedStatement: string,
+  _expectedStatement: string,
   childText: string,
   codeLinePath: Path
 ): boolean {
+  const expectedStatement = _expectedStatement;
   // insert one new code line after current one with the rest of the statement
+  let nextLineText = childText.slice(expectedStatement.length);
+  if (nextLineText.startsWith('\n')) {
+    nextLineText = nextLineText.substring(1);
+  }
   const newNode: CodeLineElement = {
     type: ELEMENT_CODE_LINE,
     children: [
       {
-        text: childText.slice(expectedStatement.length),
+        text: nextLineText,
       },
     ],
   };
@@ -87,27 +76,32 @@ function reconcileLine(
   codeLinePath: Path
 ): boolean {
   const text = getCodeLineText(line);
-  if (text === expectedStatement) {
-    return false;
-  }
   if (text.length > expectedStatement.length) {
     return reconcileBySplitting(editor, expectedStatement, text, codeLinePath);
   }
-  return reconcileByMergingWithNextUntilComplete(
-    editor,
-    codeLinePath,
-    expectedStatement
-  );
+  return reconcileByMergingWithNext(editor, codeLinePath, expectedStatement);
+}
+
+function needsReconciliation(
+  line: CodeLineElement,
+  expectedStatement: string
+): boolean {
+  const text = getCodeLineText(line);
+  return text !== expectedStatement;
 }
 
 export function reconcileStatements(
   editor: Editor,
   statements: string[],
-  codeBlock: CodeBlockElement,
-  path: Path
+  codeBlockPath: Path
 ): boolean {
   let childIndex = -1;
   let statementIndex = -1;
+  const codeBlock = getNode<CodeBlockElement>(editor, codeBlockPath);
+  if (!codeBlock) {
+    return false;
+  }
+  const offsets = getCodeBlockOffsets(editor, codeBlockPath);
   for (const line of codeBlock.children) {
     childIndex += 1;
     const childText = getCodeLineText(line);
@@ -116,8 +110,18 @@ export function reconcileStatements(
     }
     statementIndex += 1;
     const expectedText = statements[statementIndex];
-    if (expectedText) {
-      return reconcileLine(editor, line, expectedText, [...path, childIndex]);
+    if (!expectedText) {
+      continue;
+    }
+    if (expectedText && needsReconciliation(line, expectedText)) {
+      const changed = reconcileLine(editor, line, expectedText, [
+        ...codeBlockPath,
+        childIndex,
+      ]);
+      if (changed) {
+        reinstateOffsets(editor, codeBlockPath, offsets);
+        return true;
+      }
     }
   }
   return false;

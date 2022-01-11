@@ -40,6 +40,9 @@ export const plugins = [
   createHeadingPlugin({ levels: 3 }),
   createListPlugin(),
 
+  // needed for the language integration
+  createNodeIdPlugin({ idCreator: nanoid }),
+
   // custom blocks
   createInteractiveTablePlugin(),
   createCodeBlockPlugin(),
@@ -61,10 +64,7 @@ export const plugins = [
 
   // code editing
   createNormalizeCodePlugin(),
+  createNormalizeCodeBlockPlugin(),
   createCodeVariableHighlightingPlugin(),
   createAutoPairsPlugin(),
-
-  // needed for the language integration
-  createNodeIdPlugin({ idCreator: nanoid }),
-  createNormalizeCodeBlockPlugin(),
 ];
