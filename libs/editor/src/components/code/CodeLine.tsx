@@ -27,14 +27,15 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const statement = computer.getStatement(line?.blockId, 0);
 
   return (
-    <organisms.CodeLine
-      displayInline={!computer.isLiteralValueOrAssignment(statement)}
-      result={lineResult}
-      slateAttrs={attributes}
-      syntaxError={getSyntaxError(line)}
-    >
-      {children}
-    </organisms.CodeLine>
+    <div {...attributes}>
+      <organisms.CodeLine
+        displayInline={!computer.isLiteralValueOrAssignment(statement)}
+        result={lineResult}
+        syntaxError={getSyntaxError(line)}
+      >
+        {children}
+      </organisms.CodeLine>
+    </div>
   );
 };
 

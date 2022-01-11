@@ -22,8 +22,10 @@ export const CodeBlock: PlateComponent = ({
   const lastLineId = (lines[lines.length - 1] as Element).id ?? '';
   const lastLine = blockResults?.[lastLineId]?.results?.[0];
   return (
-    <organisms.CodeBlock expandedResult={lastLine} slateAttrs={attributes}>
-      {children}
-    </organisms.CodeBlock>
+    <div {...attributes}>
+      <organisms.CodeBlock expandedResult={lastLine}>
+        {children}
+      </organisms.CodeBlock>
+    </div>
   );
 };

@@ -2,7 +2,6 @@ import { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
 import { Result } from '@decipad/language';
 import { code, cssVar, grey250 } from '../../primitives';
-import { SlateElementProps } from '../../utils';
 import { CodeResult } from '..';
 
 const codeBlockStyles = css(code, {
@@ -25,7 +24,7 @@ const resultStyles = css({
   padding: '8px',
 });
 
-interface CodeBlockProps extends SlateElementProps {
+interface CodeBlockProps {
   readonly blockId?: string;
   readonly expandedResult?: Result;
   readonly children?: ReactNode;
@@ -34,18 +33,17 @@ interface CodeBlockProps extends SlateElementProps {
 export const CodeBlock = ({
   children,
   expandedResult,
-  slateAttrs,
 }: CodeBlockProps): ReturnType<FC> => {
   return (
-    <div css={codeBlockStyles} spellCheck={false}>
-      <pre css={codeStyles} {...slateAttrs}>
-        {children}
-      </pre>
-      {expandedResult?.value != null && (
-        <div css={resultStyles} contentEditable={false}>
-          <CodeResult {...expandedResult} />
-        </div>
-      )}
+    <div>
+      <div css={codeBlockStyles} spellCheck={false}>
+        <pre css={codeStyles}>{children}</pre>
+        {expandedResult?.value != null && (
+          <div css={resultStyles} contentEditable={false}>
+            <CodeResult {...expandedResult} />
+          </div>
+        )}
+      </div>
     </div>
   );
 };

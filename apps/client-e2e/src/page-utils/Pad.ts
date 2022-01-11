@@ -11,7 +11,7 @@ interface PadElement {
 type PadContent = PadElement[];
 
 export async function waitForEditorToLoad() {
-  await page.waitForSelector('h1[data-slate-node="element"]');
+  await page.waitForSelector('[contenteditable] h1');
 }
 
 export async function setUp() {
@@ -30,13 +30,21 @@ export async function goToPlayground() {
 }
 
 export async function getPadName() {
-  const $name = await page.$('h1[data-slate-node="element"]');
+  const $name = await page.$('[contenteditable] h1');
+  await page.pause();
   expect($name).not.toBeNull();
   return (await $name!.textContent())!.trim();
 }
 
 export async function getPadRoot($page = page): Promise<ElementHandle | null> {
   return $page.$('[data-slate-node="value"]');
+}
+
+export async function getTagName(
+  element: ElementHandle<Element>,
+  $page = page
+): Promise<string> {
+  return $page.evaluate(({ tagName }) => tagName, element);
 }
 
 export async function getPadContent($page = page) {
@@ -54,7 +62,7 @@ export async function getPadContent($page = page) {
 }
 
 export async function focusOnBody() {
-  const $firstP = await page.$('p[data-slate-node="element"]');
+  const $firstP = await page.$('[contenteditable] p');
   expect($firstP).not.toBeNull();
   await $firstP!.click();
 }
@@ -99,8 +107,3 @@ export async function createCalculationBlock(decilang: string) {
   await keyPress('Enter');
   await page.keyboard.type(decilang);
 }
-
-export const emptyPad = [
-  { type: 'h1', text: '' },
-  { type: 'p', text: '' },
-];
