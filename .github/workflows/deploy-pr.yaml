@@ -31,9 +31,7 @@ jobs:
         id: npm-cache
         uses: actions/cache@v2
         with:
-          path: |
-            ~/.cache/yarn
-            ~/.cache
+          path: ~/.cache/yarn
           key: npm-and-cypress-${{ hashFiles('yarn.lock') }}
           restore-keys: |
             npm-and-cypress-
