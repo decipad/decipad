@@ -127,8 +127,8 @@ The following are also supported:
 - Knot (`knot`) = `1 nmi/hour` = `1.852 kilometer/hour`
 
 ```deci live
-1 kph in m/s
-==> true
+3.6 kph in m/s
+==> 1 m/s
 ```
 
 ## Area units
