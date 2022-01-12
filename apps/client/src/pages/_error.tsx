@@ -15,7 +15,6 @@ export type ErrorProps = {
 
 const ErrorPage = (props: ErrorPageProps): JSX.Element => {
   const { statusCode, isReadyToRender, err, children = null } = props;
-  // eslint-disable-next-line no-debugger
 
   if (process.env.NEXT_PUBLIC_APP_STAGE !== 'development') {
     // eslint-disable-next-line no-console
