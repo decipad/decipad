@@ -12,13 +12,15 @@ interface NotebookAvatar {
   permission: PermissionType | null;
 }
 
-const genRole = (permission: PermissionType) => {
+const genRole = (permission: PermissionType | null) => {
   switch (permission) {
     case 'ADMIN':
       return 'Owner';
     case 'WRITE':
       return 'Can Edit';
     case 'READ':
+      return 'View Only';
+    case null:
       return 'View Only';
   }
 };
