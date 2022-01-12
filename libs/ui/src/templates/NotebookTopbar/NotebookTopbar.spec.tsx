@@ -16,27 +16,17 @@ const props: ComponentProps<typeof NotebookTopbar> = {
 };
 
 describe('Notebook Topbar', () => {
-  it('renders button to the early access form when user has only read permission', () => {
+  it('renders the try decipad button for non auth owners', () => {
     const { getByText, queryByText, rerender } = render(
-      <NotebookTopbar {...props} permission="WRITE" />
+      <NotebookTopbar {...props} permission="ADMIN" />
     );
     expect(queryByText(/try decipad/i)).not.toBeInTheDocument();
 
-    rerender(<NotebookTopbar {...props} permission="READ" />);
+    rerender(<NotebookTopbar {...props} permission="WRITE" />);
     expect(getByText(/try decipad/i)).toHaveAttribute(
       'href',
       expect.stringMatching(/early.*access/i)
     );
-  });
-
-  it('renders button back to workspace only for edit permission users', () => {
-    const { getByText, queryByText, rerender } = render(
-      <NotebookTopbar {...props} permission="READ" />
-    );
-    expect(queryByText(/duplicate notebook/i)).not.toBeInTheDocument();
-
-    rerender(<NotebookTopbar {...props} permission="WRITE" />);
-    expect(getByText(/duplicate notebook/i)).toHaveAttribute('href', '/');
   });
 
   it('renders the share button only when admin', () => {
