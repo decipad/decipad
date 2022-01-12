@@ -17,7 +17,7 @@ We're still at the beginning of our journey, but that’s our goal - **we want t
 We’re working hard to get there 💪 but for now, you can start by exploring:
 
 - **The Notebook** - having text and data together ❤️
-
+- **The Decipad language** - using a more human way to make sense of numbers. Don’t be shy and take a look at our [language docs](docs/docs/introduction/introduction-to-the-language) 👀
 
 ## 👉🏽 A few tips before you get started
 
