@@ -11,8 +11,10 @@ const iconWrapperStyles = css({
 
   alignSelf: 'center',
   display: 'inline-flex',
-  height: '14px',
-  width: '14px',
+  '> svg': {
+    height: '14px',
+    width: '14px',
+  },
 });
 
 const messageStyles = css({
