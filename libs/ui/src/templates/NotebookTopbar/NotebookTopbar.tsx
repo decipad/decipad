@@ -1,5 +1,6 @@
 import { docs } from '@decipad/routing';
 import { css } from '@emotion/react';
+import { useSession } from 'next-auth/client';
 import { ComponentProps, FC } from 'react';
 import { Button, IconButton } from '../../atoms';
 import { LeftArrow } from '../../icons';
@@ -57,6 +58,7 @@ export const NotebookTopbar = ({
   link,
   workspaceHref,
 }: NotebookTopbarProps): ReturnType<FC> => {
+  const [session] = useSession();
   const isAdmin = permission === 'ADMIN';
   const isUser = permission === 'READ' || permission === 'WRITE';
   return (
@@ -86,12 +88,12 @@ export const NotebookTopbar = ({
         {isAdmin && (
           <NotebookSharingPopUp onToggleShare={onToggleShare} link={link} />
         )}
-        {isUser && (
+        {session?.user && !isAdmin && (
           <Button onClick={() => onDuplicateNotebook()}>
             Duplicate notebook
           </Button>
         )}
-        {!isAdmin && !isUser && (
+        {!session?.user && !isAdmin && (
           <Button href="https://www.decipad.com/get-early-access">
             Try Decipad
           </Button>
