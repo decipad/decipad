@@ -113,13 +113,16 @@ export class Date implements Value {
   specificity: Time.Specificity = 'time';
   moment: bigint;
 
-  constructor(date: bigint | number, specificity: Time.Specificity) {
-    this.moment = cleanDate(date, specificity);
+  constructor(moment: bigint, specificity: Time.Specificity) {
+    this.moment = moment;
     this.specificity = specificity;
   }
 
-  static fromDateAndSpecificity(date: bigint, specificity: Time.Specificity) {
-    return new Date(date, specificity);
+  static fromDateAndSpecificity(
+    date: bigint | number,
+    specificity: Time.Specificity
+  ) {
+    return new Date(cleanDate(date, specificity), specificity);
   }
 
   getData() {
@@ -140,6 +143,11 @@ export class Date implements Value {
         ) - 1n
       );
     }
+  }
+
+  getEndDate() {
+    const moment = this.getEnd();
+    return new Date(moment, this.specificity);
   }
 }
 
@@ -204,10 +212,10 @@ export class Range implements Value {
 
   static fromBounds(start: Value, end: Value): Range {
     if (start instanceof Date && end instanceof Date) {
-      return Range.fromBounds(
-        Scalar.fromValue(start.moment),
-        Scalar.fromValue(end.getEnd())
-      );
+      return new Range({
+        start,
+        end: end.getEndDate(),
+      });
     } else if (start instanceof FractionValue && end instanceof FractionValue) {
       return new Range({ start, end });
     } else {
