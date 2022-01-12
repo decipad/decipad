@@ -10,25 +10,29 @@ import { timeUnits } from '../type/units';
 // Can be used as Result to represent the entire spectrum of possible result values and types or
 // Result<'number'> to represent a specific kind of result value and type.
 export interface Result<T extends SerializedTypeKind = SerializedTypeKind> {
-  value: T extends 'column'
-    ? Interpreter.ResultColumn
+  value: T extends 'number'
+    ? Interpreter.ResultNumber
+    : T extends 'boolean'
+    ? Interpreter.ResultBoolean
+    : T extends 'string'
+    ? Interpreter.ResultString
     : T extends 'date'
     ? Interpreter.ResultDate
-    : T extends 'number'
-    ? Interpreter.ResultNumber
     : T extends 'range'
     ? Interpreter.ResultRange
-    : T extends 'scalar'
-    ? Interpreter.ResultScalar
+    : T extends 'column'
+    ? Interpreter.ResultColumn
     : T extends 'table'
     ? Interpreter.ResultTable
     : T extends 'row'
     ? Interpreter.ResultRow
     : T extends 'time-quantity'
     ? Interpreter.ResultTimeQuantity
+    : T extends 'function'
+    ? Interpreter.ResultUnknown | null
     : T extends 'type-error'
-    ? null
-    : Interpreter.OneResult;
+    ? Interpreter.ResultUnknown | null
+    : never;
   type: T extends SerializedTypeKind ? Extract<SerializedType, { kind: T }> : T;
 }
 
