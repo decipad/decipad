@@ -60,7 +60,6 @@ export const NotebookTopbar = ({
 }: NotebookTopbarProps): ReturnType<FC> => {
   const [session] = useSession();
   const isAdmin = permission === 'ADMIN';
-  const isUser = permission === 'READ' || permission === 'WRITE';
   return (
     <div css={topbarWrapperStyles}>
       {/* Left side */}
