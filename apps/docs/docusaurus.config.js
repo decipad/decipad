@@ -56,7 +56,7 @@ const config = {
         items: [
           {
             type: 'doc',
-            docId: 'language/introduction/introduction-to-the-language',
+            docId: '/docs/docs/language/getting-started',
             position: 'left',
             label: 'Getting started',
           },
@@ -70,7 +70,7 @@ const config = {
             items: [
               {
                 label: 'Getting started',
-                to: '/docs/docs/introduction/introduction-to-the-language',
+                to: '/docs/docs/language/getting-started',
               },
             ],
           },
