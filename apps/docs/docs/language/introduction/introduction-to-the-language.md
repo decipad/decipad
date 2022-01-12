@@ -3,7 +3,7 @@ sidebar_position: 10
 slug: /introduction/introduction-to-the-language
 ---
 
-# Introduction to the language
+# Introduction
 
 Let's discover The **Decipad language in less than 5 minutes**.
 
