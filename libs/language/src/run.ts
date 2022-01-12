@@ -29,10 +29,7 @@ export const runAST = async (
 
   const [value] = await run([block], [0], new Realm(ctx));
 
-  return {
-    value,
-    type,
-  };
+  return { type, value };
 };
 
 export const runCode = async (
