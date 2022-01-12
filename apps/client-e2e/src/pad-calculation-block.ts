@@ -1,11 +1,13 @@
 import {
   focusOnBody,
-  getPadContent,
   setUp,
   waitForEditorToLoad,
   keyPress,
-  createCalculationBlock,
 } from './page-utils/Pad';
+import {
+  createCalculationBlock,
+  getCalculationBlocks,
+} from './page-utils/CalculationBlock';
 
 describe('pad content', () => {
   beforeAll(setUp);
@@ -26,12 +28,15 @@ describe('pad content', () => {
     await keyPress('ArrowUp');
     await createCalculationBlock('A = { B = [1,2,3');
 
-    expect(await getPadContent()).toMatchObject([
-      '',
-      '',
-      'A = { B = [1,2,3]}',
-      'A = { B = [1,2,3]}',
-      '',
+    expect(await getCalculationBlocks()).toMatchObject([
+      {
+        lines: [
+          {
+            code: 'A = { B = [1,2,3]}',
+          },
+        ],
+        result: 'NumberB123',
+      },
     ]);
   });
 
@@ -41,14 +46,23 @@ describe('pad content', () => {
     await keyPress('ArrowUp');
     await createCalculationBlock('A.B');
 
-    expect(await getPadContent()).toMatchObject([
-      '',
-      '',
-      'A = { B = [1,2,3]}\nTable',
-      'A = { B = [1,2,3]}\nTable',
-      'A.B',
-      'A.B',
-      '',
+    expect(await getCalculationBlocks()).toMatchObject([
+      {
+        lines: [
+          {
+            code: 'A = { B = [1,2,3]}',
+          },
+        ],
+        result: 'NumberB123',
+      },
+      {
+        lines: [
+          {
+            code: 'A.B',
+          },
+        ],
+        result: '112233',
+      },
     ]);
   });
 
@@ -58,15 +72,31 @@ describe('pad content', () => {
     await keyPress('ArrowUp');
     await createCalculationBlock('A.C');
 
-    expect(await getPadContent()).toMatchObject([
-      { type: 'h1', text: '' },
-      { type: 'pre', text: 'A = { B = [1,2,3]}\nTable' },
-      { type: 'div', text: 'A = { B = [1,2,3]}\nTable' },
-      { type: 'pre', text: 'A.B\n1, 2, 3' },
-      { type: 'div', text: 'A.B\n1, 2, 3' },
-      { type: 'pre', text: 'A.C' },
-      { type: 'div', text: 'A.C' },
-      { type: 'p', text: '' },
+    expect(await getCalculationBlocks()).toMatchObject([
+      {
+        lines: [
+          {
+            code: 'A = { B = [1,2,3]}',
+          },
+        ],
+        result: 'NumberB123',
+      },
+      {
+        lines: [
+          {
+            code: 'A.B',
+          },
+        ],
+        result: '112233',
+      },
+      {
+        lines: [
+          {
+            code: 'A.C',
+          },
+        ],
+        result: '',
+      },
     ]);
   });
 });

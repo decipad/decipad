@@ -92,6 +92,7 @@ export const resultFromError = (
   if (!(error instanceof RuntimeError)) {
     // Not a user-facing error, so let's hide internal details
     message = 'An internal fatal error has occurred';
+    console.error(error);
     captureException(error);
   }
 

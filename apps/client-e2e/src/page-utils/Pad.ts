@@ -29,26 +29,11 @@ export async function getPadName() {
   return (await $name!.textContent())!.trim();
 }
 
-export async function getPadRoot($page = page): Promise<ElementHandle | null> {
-  return $page.$('[data-slate-node="value"]');
-}
-
 export async function getTagName(
   element: ElementHandle<Element>,
   $page = page
 ): Promise<string> {
   return $page.evaluate(({ tagName }) => tagName, element);
-}
-
-export async function getPadContent($page = page) {
-  const $padValue = await getPadRoot($page);
-  expect($padValue).not.toBeNull();
-  const $elements = await $padValue!.$$('[data-slate-node="element"] > *');
-  const padContent: string[] = [];
-  for (const $element of $elements) {
-    padContent.push((await $element.innerText()).trim());
-  }
-  return padContent;
 }
 
 export async function focusOnBody() {
@@ -89,11 +74,4 @@ export async function writeInTable(text: string, columns = 1) {
   });
   await Promise.all(tabs);
   await page.keyboard.type(text);
-}
-
-export async function createCalculationBlock(decilang: string) {
-  await page.keyboard.type('/calc');
-  await keyPress('Tab');
-  await keyPress('Enter');
-  await page.keyboard.type(decilang);
 }
