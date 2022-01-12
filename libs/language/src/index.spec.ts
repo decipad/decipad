@@ -5,7 +5,7 @@ import { runCode } from './run';
 import {
   runCodeForVariables,
   objectToTableType,
-  objectToTupleValue,
+  objectToTableValue,
   runAST,
 } from './testUtils';
 import { parseUTCDate } from './date';
@@ -264,7 +264,7 @@ describe('Tables', () => {
         Column1: t.number(),
         Column2: t.number(),
       }),
-      value: objectToTupleValue({
+      value: objectToTableValue({
         Column1: [F(11, 10), F(22, 10), F(33, 10)],
         Column2: [F(22, 10), F(44, 10), F(66, 10)],
       }),
@@ -284,7 +284,7 @@ describe('Tables', () => {
         Column1: t.number(),
         Column2: t.number(),
       }),
-      value: objectToTupleValue({
+      value: objectToTableValue({
         Column1: [F(11, 10), F(22, 10), F(33, 10)],
         Column2: [F(11, 10), F(33, 10), F(66, 10)],
       }),
@@ -306,7 +306,7 @@ describe('Tables', () => {
         Column2: t.number(),
         Column3: t.boolean(),
       }),
-      value: objectToTupleValue({
+      value: objectToTableValue({
         Column1: [F(1), F(2), F(3)],
         Column2: [new Fraction(1, 2), 1n, new Fraction(3, 2)],
         Column3: [false, false, true],
@@ -374,6 +374,20 @@ describe('Tables', () => {
         Profit = [ 1, 1, 1 ],
         MoneyInTheBank = [ 1, 0, 0 ]
       })
+    `);
+  });
+
+  it('Regression: tables inside tables', async () => {
+    expect(
+      await runCode(`
+        A = { B = [1,2,3] }
+        C = { A = A }
+        C.A
+      `)
+    ).toMatchInlineSnapshot(`
+      Result([ {
+        B = [ 1, 2, 3 ]
+      } ])
     `);
   });
 
@@ -1278,7 +1292,7 @@ describe('number units work together', () => {
   });
 });
 
-describe('units work on columns', () => {
+describe('unit conversion', () => {
   it('as can be applied to columns', async () => {
     expect(
       await runCode(`
@@ -1287,6 +1301,33 @@ describe('units work on columns', () => {
     ).toMatchObject({
       value: [F(1), F(2), F(3)],
       type: t.column(t.number(U('watts')), 3),
+    });
+  });
+});
+
+describe('user-defined units', () => {
+  it('a unit can be defined by the user', async () => {
+    expect(
+      await runCode(`
+      nuno = 100 kg
+      2 tonnes in nuno
+    `)
+    ).toMatchObject({
+      value: F(20),
+      type: t.number(U('nuno', { known: false })),
+    });
+  });
+
+  it('a user unit can be defined on another user unit', async () => {
+    expect(
+      await runCode(`
+        nuno = 100 kg
+        fatnuno = 2 nuno
+        2 tonnes in fatnuno
+      `)
+    ).toMatchObject({
+      value: F(10),
+      type: t.number(U('fatnuno', { known: false })),
     });
   });
 });
