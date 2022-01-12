@@ -9,7 +9,7 @@ interface NotebookAvatar {
     id: string;
     name: string;
   };
-  permission: PermissionType;
+  permission: PermissionType | null;
 }
 
 const genRole = (permission: PermissionType) => {
