@@ -65,7 +65,7 @@ export const getShouldDelayResponse = (
 
   return (
     updateUnderCursor.isSyntaxError ||
-    updateUnderCursor.results.some(({ type }) => type?.kind !== 'type-error')
+    updateUnderCursor.results.some(({ type }) => type?.kind === 'type-error')
   );
 };
 
