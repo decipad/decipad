@@ -36,14 +36,14 @@ export const CodeBlock = ({
 }: CodeBlockProps): ReturnType<FC> => {
   return (
     <div>
-      <div css={codeBlockStyles} spellCheck={false}>
+      <section css={codeBlockStyles} spellCheck={false}>
         <pre css={codeStyles}>{children}</pre>
         {expandedResult?.value != null && (
-          <div css={resultStyles} contentEditable={false}>
+          <output css={resultStyles} contentEditable={false}>
             <CodeResult {...expandedResult} />
-          </div>
+          </output>
         )}
-      </div>
+      </section>
     </div>
   );
 };

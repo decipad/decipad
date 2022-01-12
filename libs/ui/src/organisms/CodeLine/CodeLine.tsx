@@ -55,13 +55,13 @@ export const CodeLine = ({
 }: CodeLineProps): ReturnType<React.FC> => {
   return (
     <div css={styles}>
-      <div>{children}</div>
-      <div css={inlineStyles} contentEditable={false}>
+      <code>{children}</code>
+      <output css={inlineStyles} contentEditable={false}>
         {!syntaxError && displayInline && result && (
           <CodeResult {...result} variant="inline" />
         )}
         {syntaxError && <CodeError {...syntaxError} />}
-      </div>
+      </output>
     </div>
   );
 };
