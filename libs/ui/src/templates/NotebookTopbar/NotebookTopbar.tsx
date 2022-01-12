@@ -6,8 +6,8 @@ import { LeftArrow } from '../../icons';
 import { NotebookAvatars, NotebookPath } from '../../molecules';
 import { NotebookSharingPopUp } from '../../organisms';
 import { cssVar, p14Medium } from '../../primitives';
-import { Anchor, noop } from '../../utils';
 import { PermissionType } from '../../types';
+import { Anchor, noop } from '../../utils';
 
 const topbarWrapperStyles = css({
   display: 'flex',
@@ -44,18 +44,21 @@ export type NotebookTopbarProps = Pick<
     permission?: PermissionType;
     link: string;
     onToggleShare?: () => void;
+    onDuplicateNotebook?: () => void;
   };
 
 export const NotebookTopbar = ({
   workspaceName,
   notebookName,
   onToggleShare = noop,
+  onDuplicateNotebook = noop,
   usersWithAccess,
   permission,
   link,
   workspaceHref,
 }: NotebookTopbarProps): ReturnType<FC> => {
   const isAdmin = permission === 'ADMIN';
+  const isUser = permission === 'READ' || permission === 'WRITE';
   return (
     <div css={topbarWrapperStyles}>
       {/* Left side */}
@@ -83,7 +86,12 @@ export const NotebookTopbar = ({
         {isAdmin && (
           <NotebookSharingPopUp onToggleShare={onToggleShare} link={link} />
         )}
-        {!isAdmin && (
+        {isUser && (
+          <Button onClick={() => onDuplicateNotebook()}>
+            Duplicate notebook
+          </Button>
+        )}
+        {!isAdmin && !isUser && (
           <Button href="https://www.decipad.com/get-early-access">
             Try Decipad
           </Button>

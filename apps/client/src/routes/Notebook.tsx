@@ -1,9 +1,19 @@
+import { useMutation, useQuery } from '@apollo/client';
 import { Editor } from '@decipad/editor';
-import { PermissionType, useSharePadWithSecret } from '@decipad/queries';
+import {
+  DuplicatePad,
+  DuplicatePadVariables,
+  DUPLICATE_PAD,
+  GetWorkspaces,
+  GET_WORKSPACES,
+  PermissionType,
+  useSharePadWithSecret,
+} from '@decipad/queries';
 import { LoadingSpinnerPage, NotebookTopbar } from '@decipad/ui';
 import styled from '@emotion/styled';
 import { FC, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useHistory, useLocation } from 'react-router-dom';
+import { useToasts } from 'react-toast-notifications';
 import { getSecretPadLink } from '../lib/secret';
 import { useGetPadById } from '../queries/useGetPadById';
 
@@ -66,7 +76,9 @@ export const Notebook = ({
   workspaceId,
   notebookId,
 }: NotebookProps): ReturnType<FC> => {
+  const history = useHistory();
   const { search } = useLocation();
+  const { addToast } = useToasts();
   const secret = new URLSearchParams(search).get('secret') ?? undefined;
 
   const { data, loading, error } = useGetPadById({
@@ -79,6 +91,31 @@ export const Notebook = ({
   const [sharePadWithSecret, { loading: secretLoading }] =
     useSharePadWithSecret();
   const [shareSecret, setShareSecret] = useState<string>();
+
+  const { data: workspaces } = useQuery<GetWorkspaces>(GET_WORKSPACES);
+
+  const [duplicatePad] =
+    useMutation<DuplicatePad, DuplicatePadVariables>(DUPLICATE_PAD);
+  const handleDuplicateNotebook = (id: string) =>
+    duplicatePad({
+      variables: {
+        id,
+        targetWorkspace: workspaces?.workspaces[0].id,
+      },
+      context: {
+        headers: {
+          authorization: `Bearer ${secret}`,
+        },
+      },
+      refetchQueries: ['GetWorkspaceById'],
+      awaitRefetchQueries: true,
+    })
+      .then(() => history.push(`/workspaces/${workspaces?.workspaces[0].id}`))
+      .catch((err) =>
+        addToast(`Error duplicating notebook: ${err.message}`, {
+          appearance: 'error',
+        })
+      );
 
   if (loading) {
     return <LoadingSpinnerPage />;
@@ -134,6 +171,9 @@ export const Notebook = ({
                 setShareSecret(response.data.sharePadWithSecret);
               }
             }
+          }}
+          onDuplicateNotebook={async () => {
+            await handleDuplicateNotebook(data.getPadById?.id || '');
           }}
         />
       </TopbarWrapper>
