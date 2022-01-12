@@ -77,6 +77,9 @@ export function validateResult(
   };
 
   switch (type.kind) {
+    case 'number': {
+      return getTrue(value instanceof Fraction, 'panic: expected bigint');
+    }
     case 'boolean':
     case 'string': {
       return getTrue(
@@ -84,8 +87,17 @@ export function validateResult(
         `panic: expected ${type.kind}`
       );
     }
-    case 'number': {
-      return getTrue(value instanceof Fraction, 'panic: expected bigint');
+    case 'date': {
+      return (
+        getTrue(
+          getSpecificity(type.date) === type.date,
+          `invalid date specificity ${type.date}`
+        ) &&
+        getTrue(
+          typeof value === 'bigint',
+          'expected date to be represented as a bigint'
+        )
+      );
     }
     case 'range': {
       const values = getArray(value as Interpreter.ResultRange);
@@ -102,34 +114,10 @@ export function validateResult(
         validateResult(rangeType, values[1])
       );
     }
-    case 'date': {
-      return (
-        getTrue(
-          getSpecificity(type.date) === type.date,
-          `invalid date specificity ${type.date}`
-        ) &&
-        getTrue(
-          typeof value === 'bigint',
-          'expected date to be represented as a bigint'
-        )
-      );
-    }
-    case 'time-quantity': {
-      return getArray(value as Interpreter.ResultTimeQuantity).every(
-        ([timeUnit, howMuch]) =>
-          timeUnits.has(timeUnit) && typeof howMuch === 'bigint'
-      );
-    }
     case 'column': {
       const array = getArray(value as Interpreter.ResultColumn);
       equalOrUnknown(array.length, type.columnSize);
       return array.every((cell) => validateResult(type.cellType, cell));
-    }
-    case 'row': {
-      return zip(
-        type.rowCellTypes,
-        getArray(value as Interpreter.ResultRow)
-      ).every(([type, value]) => validateResult(type, value));
     }
     case 'table': {
       return zip(
@@ -145,8 +133,20 @@ export function validateResult(
         return validateResult(implicitColumn, value);
       });
     }
-    case 'type-error':
-    case 'function': {
+    case 'row': {
+      return zip(
+        type.rowCellTypes,
+        getArray(value as Interpreter.ResultRow)
+      ).every(([type, value]) => validateResult(type, value));
+    }
+    case 'time-quantity': {
+      return getArray(value as Interpreter.ResultTimeQuantity).every(
+        ([timeUnit, howMuch]) =>
+          timeUnits.has(timeUnit) && typeof howMuch === 'bigint'
+      );
+    }
+    case 'function':
+    case 'type-error': {
       return getTrue(value == null || value === Unknown, 'expected no value');
     }
   }
