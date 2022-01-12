@@ -4,6 +4,7 @@ import { equalOrUnknown } from '../utils';
 import { Type } from '..';
 import { getSpecificity } from '../date';
 import { Interpreter } from '../interpreter';
+import { Unknown } from '../interpreter/Unknown';
 import { SerializedType, SerializedTypeKind, serializeType } from '../type';
 import { timeUnits } from '../type/units';
 
@@ -146,7 +147,7 @@ export function validateResult(
     }
     case 'type-error':
     case 'function': {
-      return getTrue(value == null, 'expected no value');
+      return getTrue(value == null || value === Unknown, 'expected no value');
     }
   }
 }
