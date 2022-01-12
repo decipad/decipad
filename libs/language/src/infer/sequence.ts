@@ -1,4 +1,5 @@
 import Fraction from '@decipad/fraction';
+import { getDefined } from '@decipad/utils';
 import { AST, Time, Date as IDate } from '..';
 import { getIdentifierString, getOfType } from '../utils';
 import { build as t, Type } from '../type';
@@ -14,7 +15,6 @@ import {
 } from '../date';
 import { inferExpression } from './index';
 import { Context } from './context';
-import { getDefined } from '@decipad/utils';
 
 const millisecondsInDay = 24 * 60 * 60 * 1000;
 

@@ -106,8 +106,12 @@ export async function evaluate(
       const end = await evaluate(realm, getDefined(node.args[1]));
 
       if (start instanceof Date && end instanceof Date) {
-        const startUnit = dateNodeToTimeUnit(getOfType('date', node.args[0]).args);
-        const endUnit = dateNodeToTimeUnit(getOfType('date', node.args[1]).args);
+        const startUnit = dateNodeToTimeUnit(
+          getOfType('date', node.args[0]).args
+        );
+        const endUnit = dateNodeToTimeUnit(
+          getOfType('date', node.args[1]).args
+        );
 
         return Column.fromDateSequence(
           start,

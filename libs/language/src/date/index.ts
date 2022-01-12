@@ -331,8 +331,7 @@ export function stringifyDate(
 
 export const dateNodeToSpecificity = (
   nodeArgs: AST.Date['args']
-): Time.Specificity =>
-  getSpecificity(dateNodeToTimeUnit(nodeArgs));
+): Time.Specificity => getSpecificity(dateNodeToTimeUnit(nodeArgs));
 
 export const dateNodeToTimeUnit = (nodeArgs: AST.Date['args']): Time.Unit => {
   let lowestSegment: Time.Unit = 'year';
