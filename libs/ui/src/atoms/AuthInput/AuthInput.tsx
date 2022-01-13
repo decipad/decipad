@@ -18,11 +18,13 @@ const inputStyles = css({
 export type AuthInputProps = {
   readonly placeholder: string;
   readonly value: string;
-  readonly onChange?: (newValue: string) => void;
+  readonly onChange?: (newValue: string, valid: boolean) => void;
+  readonly type?: string;
 };
 
 export const AuthInput = ({
   placeholder,
+  type = 'text',
   value,
   onChange = noop,
 }: AuthInputProps): ReturnType<FC> => {
@@ -31,7 +33,10 @@ export const AuthInput = ({
       css={inputStyles}
       placeholder={placeholder}
       value={value}
-      onChange={(event) => onChange(event.currentTarget.value)}
+      type={type}
+      onChange={(event) =>
+        onChange(event.currentTarget.value, event.currentTarget.checkValidity())
+      }
     />
   );
 };

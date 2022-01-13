@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { ChangeEventHandler, FC, useState } from 'react';
+import { FC, useState } from 'react';
 import { AuthInput, Button } from '../../atoms';
 import { AuthContent } from '../../molecules';
 
@@ -19,15 +19,13 @@ export const LoginPage = ({ formOnSubmit }: LoginPageProps): ReturnType<FC> => {
   const [formValid, setFormValid] = useState(false);
   const [inputValue, setInputValue] = useState('');
 
-  const onChange: ChangeEventHandler<HTMLInputElement> = (e) => {
-    e.preventDefault();
+  const onChange = (newValue: string, isValid: boolean) => {
+    setInputValue(newValue);
 
-    setInputValue(e.target.value);
-
-    if (e.target.value === '') {
+    if (newValue === '') {
       setFormValid(false);
     } else {
-      setFormValid(e.target.checkValidity());
+      setFormValid(isValid);
     }
   };
 
@@ -53,7 +51,7 @@ export const LoginPage = ({ formOnSubmit }: LoginPageProps): ReturnType<FC> => {
         />
         <Button
           submit
-          extraLarge
+          size="extraLarge"
           disabled={!formValid}
           onClick={() => formOnSubmit(inputValue)}
         >
