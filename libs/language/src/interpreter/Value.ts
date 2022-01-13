@@ -2,12 +2,19 @@
 import Fraction from '@decipad/fraction';
 import { singular } from 'pluralize';
 import { Time, Interpreter, Units } from '..';
-import { filterUnzipped, getDefined, getInstanceof } from '../utils';
+import {
+  AnyMapping,
+  anyMappingToMap,
+  filterUnzipped,
+  getDefined,
+  getInstanceof,
+} from '../utils';
 import {
   addTimeQuantity,
   cleanDate,
   getSpecificity,
   sortTimeUnits,
+  timeUnitFromUnit,
 } from '../date';
 import { compare } from './compare-values';
 import { Unknown } from './Unknown';
@@ -169,7 +176,10 @@ export class TimeQuantity implements Value {
 
       const unsorted = new Map(entries);
       for (const unit of sortTimeUnits(unsorted.keys())) {
-        this.timeUnits.set(unit, getDefined(unsorted.get(unit)));
+        this.timeUnits.set(
+          timeUnitFromUnit(unit),
+          getDefined(unsorted.get(unit))
+        );
       }
     }
 
@@ -181,9 +191,16 @@ export class TimeQuantity implements Value {
 
       const unsorted = new Map(entries);
       for (const unit of sortTimeUnits(unsorted.keys())) {
-        this.timeUnitsDiff.set(unit, getDefined(unsorted.get(unit)));
+        this.timeUnitsDiff.set(
+          timeUnitFromUnit(unit),
+          getDefined(unsorted.get(unit))
+        );
       }
     }
+  }
+
+  static fromMapping(mapping: AnyMapping<bigint>) {
+    return new TimeQuantity(anyMappingToMap(mapping) as Map<Time.Unit, bigint>);
   }
 
   static fromUnits(number: bigint, units: Units): TimeQuantity {
