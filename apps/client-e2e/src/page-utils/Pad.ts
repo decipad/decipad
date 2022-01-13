@@ -3,18 +3,26 @@ import { withNewUser, timeout } from '../utils';
 import { clickNewPadButton, navigateToWorkspacePage } from './Workspace';
 import { navigateToPlayground } from './Playground';
 
+interface SetupOptions {
+  createAndNavigateToNewPad?: boolean;
+}
+
 export async function waitForEditorToLoad() {
   await page.waitForSelector('[contenteditable] h1');
 }
 
-export async function setUp() {
-  await withNewUser();
+export async function setUp(options: SetupOptions = {}) {
+  const newUser = await withNewUser();
   await navigateToWorkspacePage();
-  await Promise.all([
-    clickNewPadButton(),
-    page.waitForNavigation({ url: '/workspaces/*/pads/*' }),
-  ]);
-  await waitForEditorToLoad();
+  if (options.createAndNavigateToNewPad) {
+    await Promise.all([
+      clickNewPadButton(),
+      page.waitForNavigation({ url: '/workspaces/*/pads/*' }),
+    ]);
+    await waitForEditorToLoad();
+  }
+
+  return newUser;
 }
 
 export async function goToPlayground() {
@@ -81,4 +89,12 @@ export async function createCalculationBlock(decilang: string) {
   await keyPress('Enter');
   await page.keyboard.type(decilang);
   await keyPress('ArrowDown');
+}
+
+export async function navigateToNotebook(
+  workspaceId: string,
+  notebookId: string
+) {
+  await page.goto(`/workspaces/${workspaceId}/pads/pad-title:${notebookId}`);
+  await page.pause();
 }

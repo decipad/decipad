@@ -1,11 +1,21 @@
-import { UserInput, User, UserWithSecret } from '@decipad/backendtypes';
+import {
+  UserInput,
+  User,
+  UserWithSecret,
+  WorkspaceRecord,
+} from '@decipad/backendtypes';
 import { nanoid } from 'nanoid';
 import tables from '../tables';
 import { create as createWorkspace } from '../workspaces/create';
 import { create as createPad } from '../pads/create';
 import timestamp from '../common/timestamp';
 
-export async function create(user: UserInput): Promise<UserWithSecret> {
+export interface UserCreationResult {
+  user: UserWithSecret;
+  workspaces: WorkspaceRecord[];
+}
+
+export async function create(user: UserInput): Promise<UserCreationResult> {
   const data = await tables();
 
   const newUser = {
@@ -54,15 +64,10 @@ export async function create(user: UserInput): Promise<UserWithSecret> {
     newUser
   );
 
-  await createWorkspace(
-    {
-      name: publicWorkspaceNameFor(newUser),
-      isPublic: true,
-    },
-    newUser
-  );
-
-  return newUser;
+  return {
+    user: newUser,
+    workspaces: [workspace],
+  };
 }
 
 export function userFirstName(user: User): string {
