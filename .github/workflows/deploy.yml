@@ -67,6 +67,7 @@ jobs:
           arc env staging SENTRY_DSN ${{secrets.SENTRY_DSN}}
           arc env staging SENTRY_ORG ${{secrets.SENTRY_ORG}}
           arc env staging SENTRY_PROJECT ${{secrets.SENTRY_PROJECT}}
+          arc env staging SENTRY_ENVIRONMENT staging
           arc env staging DECI_SES_ACCESS_KEY_ID '${{secrets.DECI_SES_ACCESS_KEY_ID}}'
           arc env staging DECI_SES_SECRET_ACCESS_KEY '${{secrets.DECI_SES_SECRET_ACCESS_KEY}}'
           arc env staging DECI_INVITE_EXPIRATION_SECONDS '${{secrets.DECI_INVITE_EXPIRATION_SECONDS}}'
