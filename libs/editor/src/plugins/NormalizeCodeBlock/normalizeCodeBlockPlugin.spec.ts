@@ -113,7 +113,7 @@ describe('splitAndMergeCodeStatementsPlugin', () => {
     ]);
   });
 
-  it('allows enter after first line', () => {
+  it('allows enter after last line', () => {
     const editor = createEditorWithTestNodes();
     editor.apply({
       type: 'insert_node',
@@ -174,7 +174,7 @@ describe('splitAndMergeCodeStatementsPlugin', () => {
     ]);
   });
 
-  it('allows removing the first line altogether', () => {
+  it('allows completely removing the content of the first line', () => {
     const editor = createEditorWithTestNodes();
     editor.apply({
       type: 'remove_text',
