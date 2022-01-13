@@ -6,7 +6,7 @@ const config = {
   title: 'Decipad',
   tagline: 'Make sense of numbers',
   url: 'https://decipad.com',
-  baseUrl: '/docs/',
+  baseUrl: '/',
   onBrokenLinks: 'warn',
   onBrokenMarkdownLinks: 'warn',
   favicon: 'img/deci-logo-brand.png',
@@ -56,7 +56,7 @@ const config = {
         items: [
           {
             type: 'doc',
-            docId: 'language/introduction/introduction-to-the-language',
+            docId: 'essentials/getting-started-with-decipad',
             position: 'left',
             label: 'Getting started',
           },
@@ -70,7 +70,7 @@ const config = {
             items: [
               {
                 label: 'Getting started',
-                to: '/docs/docs/introduction/introduction-to-the-language',
+                to: '/docs/essentials/getting-started-with-decipad',
               },
             ],
           },
