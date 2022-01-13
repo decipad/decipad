@@ -5,7 +5,7 @@ export default {
   title: 'Pages / Login Page',
   component: LoginPage,
   argTypes: {
-    formOnSubmit: {
+    onSubmit: {
       action: 'submitted',
     },
   },

@@ -27,5 +27,5 @@ export function RequireSession({
     return <>Loading...</>;
   }
 
-  return <LoginPage formOnSubmit={(email) => signIn('email', { email })} />;
+  return <LoginPage onSubmit={(email) => signIn('email', { email })} />;
 }

@@ -12,10 +12,10 @@ const wrapperStyles = css({
 });
 
 export interface LoginPageProps {
-  formOnSubmit: (email: string) => void;
+  onSubmit: (email: string) => void;
 }
 
-export const LoginPage = ({ formOnSubmit }: LoginPageProps): ReturnType<FC> => {
+export const LoginPage = ({ onSubmit }: LoginPageProps): ReturnType<FC> => {
   const [formValid, setFormValid] = useState(false);
   const [inputValue, setInputValue] = useState('');
 
@@ -37,14 +37,14 @@ export const LoginPage = ({ formOnSubmit }: LoginPageProps): ReturnType<FC> => {
       />
       <div
         css={{
-          paddingTop: '24px',
           display: 'grid',
-          '& :first-of-child': { marginBottom: '12px' },
+          minWidth: '374px',
+          paddingTop: '24px',
+          gridGap: '12px',
         }}
       >
         <AuthInput
           value={inputValue}
-          css={{ marginBottom: '12px' }}
           placeholder="Your Email"
           type="email"
           onChange={onChange}
@@ -53,7 +53,7 @@ export const LoginPage = ({ formOnSubmit }: LoginPageProps): ReturnType<FC> => {
           submit
           size="extraLarge"
           disabled={!formValid}
-          onClick={() => formOnSubmit(inputValue)}
+          onClick={() => onSubmit(inputValue)}
         >
           Continue
         </Button>

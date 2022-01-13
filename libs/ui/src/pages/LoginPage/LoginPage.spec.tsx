@@ -4,7 +4,7 @@ import { LoginPage } from './LoginPage';
 
 describe('Login page', () => {
   it('renders the email input', () => {
-    const { getByRole } = render(<LoginPage formOnSubmit={jest.fn()} />);
+    const { getByRole } = render(<LoginPage onSubmit={jest.fn()} />);
 
     const input = getByRole('textbox');
     expect(input).toHaveAttribute('type', 'email');
@@ -14,7 +14,7 @@ describe('Login page', () => {
   });
 
   it('disables the button when the input value is not a valid email', () => {
-    const { getByRole } = render(<LoginPage formOnSubmit={jest.fn()} />);
+    const { getByRole } = render(<LoginPage onSubmit={jest.fn()} />);
 
     const input = getByRole('textbox');
     const submitButton = getByRole('button');
