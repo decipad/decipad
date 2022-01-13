@@ -4,7 +4,7 @@ sidebar_position: 390
 
 # Appendix A: Supported units
 
-Deci supports the following units, and compositions of them. Unless stated, units default to the international standard.
+Decipad supports the following units, and compositions of them. Unless stated, units default to the international standard.
 
 For example, when we say Inch we mean Inch (International), i.e. `0.0254 m`.
 
@@ -58,7 +58,7 @@ Nautical:
 
 ```deci live
 3 nmi in nl
-==> 1 nl
+==> 1 nautical league
 ```
 
 Natural Sciences:
@@ -115,11 +115,27 @@ It takes over 26 horse races to make a marathon.
 ==> 26.2187(574564543068480076354092102123598186590312) furlongs
 ```
 
+## Speed units
+
+The default unit is Kilometer per hour (`kph`).
+
+Kilometer per hour can be expressed as `kilometer/hour` and we support expanding (or contracting) any area unit to si units, i.e. `meters/second`.
+
+The following are also supported:
+
+- Mile per hour (`mph`)
+- Knot (`knot`) = `1 nmi/hour` = `1.852 kilometer/hour`
+
+```deci live
+3.6 kph in m/s
+==> 1 m/s
+```
+
 ## Area units
 
 The default unit is Square Meter (`squaremeter`, `m2`, `m²`).
 
-Square inch can be expressed as `m2` and we support expanding (or contracting) any area unit to si units.
+Square meter can be expressed as `m2` and we support expanding (or contracting) any area unit to si units.
 
 The following are also supported:
 
@@ -147,7 +163,7 @@ Surveyor:
 
 ```deci live
 1 ac in sqyd
-==> 4840 sqyd
+==> 4840 yd²
 ```
 
 ## Volume units
