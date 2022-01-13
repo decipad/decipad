@@ -7,6 +7,8 @@ sidebar_position: 1000
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
+:::tip Contact our support
+
 <Tabs>
   <TabItem value="discord" label="Discord (Preferred)" default>
     Lorem Ipsum
