@@ -61,6 +61,12 @@ const config = {
             position: 'left',
             label: 'Getting started',
           },
+          {
+            type: 'doc',
+            docId: 'essentials/help-and-support',
+            position: 'left',
+            label: 'Help',
+          },
         ],
       },
       footer: {
