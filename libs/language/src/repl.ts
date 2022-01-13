@@ -10,6 +10,7 @@ import { runOne, Realm } from './interpreter';
 import { inferStatement, makeContext as makeInferContext } from './infer';
 import { stringifyDate } from './date';
 import { Type } from './type';
+import { validateResult } from './result';
 
 type Colorizer = (s: string) => string;
 export const stringifyResult = (
@@ -17,13 +18,15 @@ export const stringifyResult = (
   type: Type,
   color: Colorizer = chalk.blue
 ): string => {
+  validateResult(type, result);
+
   if (type.rangeOf != null) {
     const [start, end] = result as Interpreter.OneResult[];
-    return `range [ ${stringifyResult(
+    return `range(${stringifyResult(
       start,
       type.rangeOf,
       color
-    )} through ${stringifyResult(end, type.rangeOf, color)} ]`;
+    )} to ${stringifyResult(end, type.rangeOf, color)})`;
   }
 
   if (type.date != null) {
