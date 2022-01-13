@@ -72,6 +72,14 @@ const config = {
                 label: 'Getting started',
                 to: '/docs/essentials/getting-started-with-decipad',
               },
+              {
+                label: 'Help & Support',
+                to: '/docs/essentials/help-and-support',
+              },
+              {
+                label: 'Technical Documentation',
+                to: '/docs/language/introduction-to-the-language',
+              },
             ],
           },
           {
@@ -100,7 +108,7 @@ const config = {
               },
               {
                 label: 'GitHub',
-                href: 'https://github.com/decipad/docs',
+                href: 'https://github.com/decipad/documentation',
               },
             ],
           },
