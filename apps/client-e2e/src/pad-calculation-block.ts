@@ -14,14 +14,6 @@ describe('pad content', () => {
 
   beforeEach(waitForEditorToLoad);
 
-  // TODO: uncomment this if we get some flakyness in these tests,
-  // specifically if we get detached errors.
-  // beforeEach(async () => await page.waitForTimeout(250));
-  it('starts with an empty title and an empty body', async () => {
-    expect((await page.textContent('[contenteditable] h1'))!.trim()).toBe('');
-    expect((await page.textContent('[contenteditable] p'))!.trim()).toBe('');
-  });
-
   it('can create a table using a calculation block', async () => {
     await focusOnBody();
     await keyPress('Enter');
