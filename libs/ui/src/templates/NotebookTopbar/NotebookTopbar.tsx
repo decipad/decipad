@@ -84,15 +84,15 @@ export const NotebookTopbar = ({
         </Anchor>
         <NotebookAvatars usersWithAccess={usersWithAccess} />
 
-        {isAdmin && (
-          <NotebookSharingPopUp onToggleShare={onToggleShare} link={link} />
-        )}
-        {session?.user && !isAdmin && (
-          <Button onClick={() => onDuplicateNotebook()}>
-            Duplicate notebook
-          </Button>
-        )}
-        {!session?.user && !isAdmin && (
+        {session?.user ? (
+          isAdmin ? (
+            <NotebookSharingPopUp onToggleShare={onToggleShare} link={link} />
+          ) : (
+            <Button onClick={() => onDuplicateNotebook()}>
+              Duplicate notebook
+            </Button>
+          )
+        ) : (
           <Button href="https://www.decipad.com/get-early-access">
             Try Decipad
           </Button>
