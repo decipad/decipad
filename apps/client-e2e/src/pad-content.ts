@@ -7,8 +7,12 @@ import {
 
 describe('pad content', () => {
   beforeAll(setUp);
+  beforeAll(waitForEditorToLoad);
 
-  beforeEach(waitForEditorToLoad);
+  it('starts empty', async () => {
+    expect((await page.textContent('[contenteditable] h1'))!.trim()).toBe('');
+    expect((await page.textContent('[contenteditable] p'))!.trim()).toBe('');
+  });
 
   it('allows changing the first paragraph on the body', async () => {
     await focusOnBody();

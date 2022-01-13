@@ -11,8 +11,12 @@ import {
 
 describe('pad content', () => {
   beforeAll(setUp);
+  beforeAll(waitForEditorToLoad);
 
-  beforeEach(waitForEditorToLoad);
+  it('starts empty', async () => {
+    expect((await page.textContent('[contenteditable] h1'))!.trim()).toBe('');
+    expect((await page.textContent('[contenteditable] p'))!.trim()).toBe('');
+  });
 
   it('can create a table using a calculation block', async () => {
     await focusOnBody();

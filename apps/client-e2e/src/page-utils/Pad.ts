@@ -1,15 +1,10 @@
 import { ElementHandle } from 'playwright';
-import waitForExpect from 'wait-for-expect';
 import { withNewUser, timeout } from '../utils';
 import { clickNewPadButton, navigateToWorkspacePage } from './Workspace';
 import { navigateToPlayground } from './Playground';
 
 export async function waitForEditorToLoad() {
   await page.waitForSelector('[contenteditable] h1');
-  await waitForExpect(async () => {
-    expect((await page.textContent('[contenteditable] h1'))!.trim()).toBe('');
-    expect((await page.textContent('[contenteditable] p'))!.trim()).toBe('');
-  });
 }
 
 export async function setUp() {
