@@ -24,10 +24,6 @@ export const SecondaryExtraLarge: Story<{ children: string }> = (args) => (
   <Button size="extraLarge" {...args} />
 );
 
-export const SecondaryExtraLarge: Story<{ children: string }> = (args) => (
-  <Button extraLarge {...args} />
-);
-
 export const Primary: Story<{ children: string }> = (args) => (
   <Button primary {...args} />
 );
@@ -50,20 +46,4 @@ export const DisabledExtraSlim: Story<{ children: string }> = (args) => (
 
 export const DisabledExtraLarge: Story<{ children: string }> = (args) => (
   <Button disabled size="extraLarge" {...args} />
-);
-
-export const PrimaryExtraLarge: Story<{ children: string }> = (args) => (
-  <Button primary extraLarge {...args} />
-);
-
-export const Disabled: Story<{ children: string }> = (args) => (
-  <Button disabled {...args} />
-);
-
-export const DisabledExtraSlim: Story<{ children: string }> = (args) => (
-  <Button disabled extraSlim {...args} />
-);
-
-export const DisabledExtraLarge: Story<{ children: string }> = (args) => (
-  <Button disabled extraLarge {...args} />
 );
