@@ -675,6 +675,12 @@ describe('Dates', () => {
       })
     `);
   });
+
+  it('can get the max of a list of dates', async () => {
+    expect(
+      await runCode(`max([date(2050-Jan-01), date(2025-Jun-01)])`)
+    ).toMatchInlineSnapshot(`Result(day 2050-01-01)`);
+  });
 });
 
 describe('Injected external data', () => {
