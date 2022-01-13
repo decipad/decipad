@@ -20,13 +20,11 @@ const config = {
       ({
         docs: {
           sidebarPath: require.resolve('./sidebars.js'),
-          // Please change this to your repo.
-          editUrl: 'https://github.com/decipad/decipad/edit/main/apps/docs',
+          editUrl: 'https://github.com/decipad/documentation/edit/main',
         },
         blog: {
           showReadingTime: true,
-          // Please change this to your repo.
-          editUrl: 'https://github.com/decipad/decipad/edit/main/apps/docs',
+          editUrl: 'https://github.com/decipad/documentation/edit/main',
         },
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
@@ -40,6 +38,15 @@ const config = {
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
+      colorMode: {
+        defaultMode: 'light',
+        disableSwitch: false,
+        respectPrefersColorScheme: false,
+        switchConfig: {
+          darkIcon: ' ',
+          lightIcon: ' ',
+        },
+      },
       navbar: {
         title: 'Decipad',
         logo: {
@@ -49,41 +56,21 @@ const config = {
         items: [
           {
             type: 'doc',
-            docId: 'examples/start',
+            docId: 'language/introduction/introduction-to-the-language',
             position: 'left',
-            label: 'Examples',
-          },
-          {
-            type: 'doc',
-            docId: 'language/start',
-            position: 'left',
-            label: 'Technical Docs',
-          },
-          { to: '/blog', label: 'Articles', position: 'left' },
-          {
-            href: 'https://github.com/decipad/docs',
-            label: 'GitHub',
-            position: 'right',
+            label: 'Getting started',
           },
         ],
       },
       footer: {
-        style: 'dark',
+        style: 'light',
         links: [
           {
-            title: 'Docs',
+            title: 'Documentation',
             items: [
               {
-                label: 'Examples',
-                to: '/docs/docs/examples',
-              },
-              {
-                label: 'Technical Docs',
-                to: '/docs/docs/language',
-              },
-              {
-                label: 'Help Articles',
-                to: '/docs/blog',
+                label: 'Getting started',
+                to: '/docs/docs/introduction/introduction-to-the-language',
               },
             ],
           },
@@ -92,7 +79,7 @@ const config = {
             items: [
               {
                 label: 'Stack Overflow',
-                href: 'https://stackoverflow.com/questions/tagged/deci',
+                href: 'https://stackoverflow.com/questions/tagged/decipad',
               },
               {
                 label: 'Discord',
@@ -108,8 +95,8 @@ const config = {
             title: 'More',
             items: [
               {
-                label: 'Articles',
-                to: '/docs/blog',
+                label: 'Website',
+                to: 'https://decipad.com',
               },
               {
                 label: 'GitHub',

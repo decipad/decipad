@@ -1,17 +1,18 @@
 // E2e tests
 import Fraction from '@decipad/fraction';
-import { build as t, Type } from './type';
+import { build as t, Type, units } from './type';
 import { runCode } from './run';
 import {
   runCodeForVariables,
   objectToTableType,
-  objectToTupleValue,
+  objectToTableValue,
   runAST,
 } from './testUtils';
 import { parseUTCDate } from './date';
 import { Column, Scalar } from './interpreter/Value';
-import { block, n, units, F, U, u } from './utils';
+import { block, n, F, U, u } from './utils';
 import { stringifyResult } from './repl';
+import { number } from './type/build';
 
 expect.addSnapshotSerializer({
   test: (arg) => arg?.type instanceof Type && arg.value != null,
@@ -28,8 +29,8 @@ describe('basic code', () => {
           -1,
           55 % 2,
           101%,
-          1 / 4,
-          2 ^ 4,
+          1/4,
+          2^4,
           sqrt(16)
         ]
       `)
@@ -263,7 +264,7 @@ describe('Tables', () => {
         Column1: t.number(),
         Column2: t.number(),
       }),
-      value: objectToTupleValue({
+      value: objectToTableValue({
         Column1: [F(11, 10), F(22, 10), F(33, 10)],
         Column2: [F(22, 10), F(44, 10), F(66, 10)],
       }),
@@ -283,7 +284,7 @@ describe('Tables', () => {
         Column1: t.number(),
         Column2: t.number(),
       }),
-      value: objectToTupleValue({
+      value: objectToTableValue({
         Column1: [F(11, 10), F(22, 10), F(33, 10)],
         Column2: [F(11, 10), F(33, 10), F(66, 10)],
       }),
@@ -305,7 +306,7 @@ describe('Tables', () => {
         Column2: t.number(),
         Column3: t.boolean(),
       }),
-      value: objectToTupleValue({
+      value: objectToTableValue({
         Column1: [F(1), F(2), F(3)],
         Column2: [new Fraction(1, 2), 1n, new Fraction(3, 2)],
         Column3: [false, false, true],
@@ -373,6 +374,20 @@ describe('Tables', () => {
         Profit = [ 1, 1, 1 ],
         MoneyInTheBank = [ 1, 0, 0 ]
       })
+    `);
+  });
+
+  it('Regression: tables inside tables', async () => {
+    expect(
+      await runCode(`
+        A = { B = [1,2,3] }
+        C = { A = A }
+        C.A
+      `)
+    ).toMatchInlineSnapshot(`
+      Result([ {
+        B = [ 1, 2, 3 ]
+      } ])
     `);
   });
 
@@ -520,8 +535,13 @@ describe('Units', () => {
     ).toMatchObject({
       type: {
         unit: units(
-          { exp: 1n, known: true, multiplier: new Fraction(1), unit: 'meter' },
-          { exp: -1n, known: true, multiplier: new Fraction(1), unit: 'second' }
+          { exp: 1n, known: true, multiplier: new Fraction(1), unit: 'meters' },
+          {
+            exp: -1n,
+            known: true,
+            multiplier: new Fraction(1),
+            unit: 'seconds',
+          }
         ),
       },
       value: F(1),
@@ -557,7 +577,7 @@ describe('Units', () => {
     });
   });
 
-  it('units can be collapsed', async () => {
+  it('units can be collapsed (1)', async () => {
     expect(
       await runCode(`
         Speed = 2 meter/second
@@ -575,7 +595,9 @@ describe('Units', () => {
         }),
       },
     });
+  });
 
+  it('units can be collapsed (2)', async () => {
     expect(
       await runCode(`
         Speed = 6 meter/second
@@ -608,13 +630,24 @@ describe('Ranges', () => {
   it('Evaluates and types ranges', async () => {
     expect(
       await runCode(`
-        Range = [1..3]
-        Containment = contains(Range, 3)
+        Range = range(1..3)
+        Containment = Range contains 3
       `)
     ).toMatchObject({
       type: { type: 'boolean' },
       value: true,
     });
+  });
+
+  it('can use contain on range', async () => {
+    expect(await runCode(`(range(1 .. 10)) contains 5`)).toMatchObject({
+      type: { type: 'boolean' },
+      value: true,
+    });
+  });
+
+  it('reserves the word "range"', async () => {
+    await expect(runCode('range + 1')).rejects.toBeDefined();
   });
 });
 
@@ -645,39 +678,6 @@ describe('Dates', () => {
         Days = [ true, false, false ]
       })
     `);
-  });
-});
-
-describe('Time quantities', () => {
-  it('evaluates time quantities', async () => {
-    expect(
-      await runCodeForVariables(
-        `
-        Years = [ 7 years ]
-        Quarters = [ 3 quarters ]
-        Seconds = [ 999 seconds ]
-        Combined = [ 4 quarters, 3 second, 1 millisecond ]
-      `,
-        ['Years', 'Quarters', 'Seconds', 'Combined']
-      )
-    ).toEqual({
-      variables: {
-        Years: [['year', 7n]],
-        Quarters: [['quarter', 3n]],
-        Seconds: [['second', 999n]],
-        Combined: [
-          ['quarter', 4n],
-          ['second', 3n],
-          ['millisecond', 1n],
-        ],
-      },
-      types: {
-        Years: t.timeQuantity(['year']),
-        Quarters: t.timeQuantity(['quarter']),
-        Seconds: t.timeQuantity(['second']),
-        Combined: t.timeQuantity(['quarter', 'second', 'millisecond']),
-      },
-    });
   });
 });
 
@@ -881,7 +881,7 @@ describe('number units work together', () => {
             known: true,
           },
           {
-            unit: 'minute',
+            unit: 'minutes',
             exp: -1n,
             multiplier: new Fraction(1),
             known: true,
@@ -947,6 +947,34 @@ describe('number units work together', () => {
     });
   });
 
+  it('calculates date difference', async () => {
+    expect(await runCode(`date(2021) - date(2020)`)).toMatchObject({
+      value: [['day', 366n]],
+      type: t.timeQuantity(['year']),
+    });
+  });
+
+  it('calculates date sequence', async () => {
+    expect(await runCode(`[date(2020) .. date(2025) by year]`)).toMatchObject({
+      value: [
+        1577836800000n,
+        1609459200000n,
+        1640995200000n,
+        1672531200000n,
+        1704067200000n,
+        1735689600000n,
+      ],
+      type: t.column(t.date('year'), 6),
+    });
+  });
+
+  it('calculates number from time quantity', async () => {
+    expect(await runCode(`(date(2021) - date(2020)) as years`)).toMatchObject({
+      value: F(1),
+      type: number(U('years')),
+    });
+  });
+
   it('exponentiation works with expression as exponent', async () => {
     expect(
       await runCode(`
@@ -985,6 +1013,8 @@ describe('number units work together', () => {
 
   it('handles non-scalar unit conversions', async () => {
     expect(await runCode(`1K + 2°C + 3°F`)).toMatchObject({
+      // 1 + (2 + 273.15) + ((3 - 32) * 5 / 9 + 273.15)
+      // = 1 + 275.15 + 257.03(8) =  533.18(8)
       value: F(50007, 100),
       type: t.number(U('°F')),
     });
@@ -1000,7 +1030,7 @@ describe('number units work together', () => {
   it('converts between complex units', async () => {
     expect(await runCode(`100 joules/km to calories/foot`)).toMatchObject({
       value: F(381, 52300),
-      type: t.number(U([u('calories'), u('foot', { exp: -1n })])),
+      type: t.number(U([u('calories'), u('feet', { exp: -1n })])),
     });
   });
 
@@ -1008,7 +1038,7 @@ describe('number units work together', () => {
     expect(await runCode(`1 bananas/second as bananas/minute`)).toMatchObject({
       value: F(60),
       type: t.number(
-        U([u('bananas', { known: false }), u('minute', { exp: -1n })])
+        U([u('bananas', { known: false }), u('minutes', { exp: -1n })])
       ),
     });
   });
@@ -1021,7 +1051,7 @@ describe('number units work together', () => {
       type: t.number(
         U([
           u('g', { multiplier: new Fraction(1000) }),
-          u('second', { exp: -2n }),
+          u('seconds', { exp: -2n }),
         ])
       ),
     });
@@ -1037,14 +1067,14 @@ describe('number units work together', () => {
   it('autoconverts expanding expandable units (2)', async () => {
     expect(await runCode(`1 newton/meter^2 + 2 bar`)).toMatchObject({
       value: F(200001, 100000),
-      type: t.number(U('bar')),
+      type: t.number(U('bars')),
     });
   });
 
   it('autoconverts expanding expandable units (3)', async () => {
     expect(await runCode(`2 bar + 1 newton/meter^2`)).toMatchObject({
       value: F(200001),
-      type: t.number(U([u('newton'), u('meter', { exp: -2n })])),
+      type: t.number(U([u('meters', { exp: -2n }), u('newtons')])),
     });
   });
 
@@ -1126,6 +1156,24 @@ describe('number units work together', () => {
     expect(run).toMatchObject({
       value: F(1_000),
       type: t.number(U([u('m', { multiplier: new Fraction(0.000001) })])),
+    });
+  });
+
+  it('should calculate 1cF + 1cF', async () => {
+    const run = await runCode(`1 cF + 1 cF`);
+
+    expect(run).toMatchObject({
+      value: F(2),
+      type: t.number(U([u('F', { multiplier: new Fraction(1, 100) })])),
+    });
+  });
+
+  it('should calculate 1 centifarad + 1 centifarad', async () => {
+    const run = await runCode(`1 centifarad + 1 centifarad`);
+
+    expect(run).toMatchObject({
+      value: F(2),
+      type: t.number(U([u('farads', { multiplier: new Fraction(1, 100) })])),
     });
   });
 
@@ -1230,6 +1278,13 @@ describe('number units work together', () => {
     });
   });
 
+  it('autoconverts units', async () => {
+    expect(await runCode(`30 psi + 1 newton/inch^2`)).toMatchObject({
+      value: F(197582111, 1469600),
+      type: t.number(U([u('inches', { exp: -2n }), u('newtons')])),
+    });
+  });
+
   it('multiplies units correctly inside a table formula', async () => {
     expect(
       await runCode(`
@@ -1259,7 +1314,7 @@ describe('number units work together', () => {
   });
 });
 
-describe('units work on columns', () => {
+describe('unit conversion', () => {
   it('as can be applied to columns', async () => {
     expect(
       await runCode(`
@@ -1272,10 +1327,37 @@ describe('units work on columns', () => {
   });
 });
 
+describe('user-defined units', () => {
+  it('a unit can be defined by the user', async () => {
+    expect(
+      await runCode(`
+      nuno = 100 kg
+      2 tonnes in nuno
+    `)
+    ).toMatchObject({
+      value: F(20),
+      type: t.number(U('nuno', { known: false })),
+    });
+  });
+
+  it('a user unit can be defined on another user unit', async () => {
+    expect(
+      await runCode(`
+        nuno = 100 kg
+        fatnuno = 2 nuno
+        2 tonnes in fatnuno
+      `)
+    ).toMatchObject({
+      value: F(10),
+      type: t.number(U('fatnuno', { known: false })),
+    });
+  });
+});
+
 describe('wat', () => {
   it('runs', async () => {
     await expect(() => runCode(`1 m * 1 m * 1 cm in ya`)).rejects.toThrowError(
-      "Don't know how to convert between units cm³ and 1.0000000000000001e-24a"
+      "Don't know how to convert between units cm³ and 1.0000000000000001e-24A"
     );
   });
 });

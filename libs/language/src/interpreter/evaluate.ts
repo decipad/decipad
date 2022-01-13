@@ -1,24 +1,16 @@
 import pSeries from 'p-series';
-
 import { AST } from '..';
 import { callBuiltin } from '../builtins';
 import { getOfType, getDefined, getIdentifierString } from '../utils';
-import { getDateFromAstForm, getTimeUnit } from '../date';
+import { dateNodeToTimeUnit, getDateFromAstForm } from '../date';
 import { resolve as resolveData } from '../data';
 import { expandDirectiveToValue } from '../directives';
 
 import { Realm } from './Realm';
-import {
-  Scalar,
-  Range,
-  Date,
-  Column,
-  Value,
-  TimeQuantity,
-  UnknownValue,
-} from './Value';
-import { evaluateTable } from './table';
+import { Scalar, Range, Date, Column, Value, UnknownValue } from './Value';
+import { evaluateTable, getProperty } from './table';
 import { evaluateData } from './data';
+import { getDateSequenceIncrement } from '../infer/sequence';
 
 // Gets a single value from an expanded AST.
 
@@ -43,9 +35,6 @@ export async function evaluate(
         }
       }
     }
-    case 'time-quantity': {
-      return TimeQuantity.fromASTArgs(node.args);
-    }
     case 'assign': {
       const varName = getIdentifierString(node.args[0]);
       const value = await evaluate(realm, node.args[1]);
@@ -53,7 +42,12 @@ export async function evaluate(
       return value;
     }
     case 'ref': {
-      return getDefined(realm.stack.get(getIdentifierString(node)));
+      const identifier = getIdentifierString(node);
+      const value = realm.stack.get(identifier);
+      if (value != null) {
+        return value;
+      }
+      return Scalar.fromValue(1);
     }
     case 'externalref': {
       const { value } = getDefined(realm.externalData.get(node.args[0]));
@@ -112,16 +106,23 @@ export async function evaluate(
       const end = await evaluate(realm, getDefined(node.args[1]));
 
       if (start instanceof Date && end instanceof Date) {
+        const startUnit = dateNodeToTimeUnit(
+          getOfType('date', node.args[0]).args
+        );
+        const endUnit = dateNodeToTimeUnit(
+          getOfType('date', node.args[1]).args
+        );
+
         return Column.fromDateSequence(
           start,
           end,
-          getTimeUnit(getIdentifierString(node.args[2] as AST.Ref))
+          getDateSequenceIncrement(node.args[2], startUnit, endUnit)
         );
       } else {
         return Column.fromSequence(
           start,
           end,
-          await evaluate(realm, node.args[2])
+          node.args[2] ? await evaluate(realm, node.args[2]) : undefined
         );
       }
     }
@@ -140,10 +141,8 @@ export async function evaluate(
       return evaluateTable(realm, node);
     }
     case 'property-access': {
-      const table = (await evaluate(realm, node.args[0])) as Column;
-      const valueIndex = getDefined(table.valueNames?.indexOf(node.args[1]));
-
-      return getDefined(table.values[valueIndex]);
+      const tableOrRow = await evaluate(realm, node.args[0]);
+      return getProperty(tableOrRow, node.args[1]);
     }
     case 'function-definition': {
       const funcName = getIdentifierString(getDefined(node.args[0]));

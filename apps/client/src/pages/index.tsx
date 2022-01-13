@@ -7,6 +7,7 @@ import {
   reactRouterV5Instrumentation,
   setUser,
   withProfiler,
+  captureException,
 } from '@sentry/react';
 import { Integrations } from '@sentry/tracing';
 import { createBrowserHistory } from 'history';
@@ -14,6 +15,7 @@ import { Provider as AuthProvider, useSession } from 'next-auth/client';
 import Head from 'next/head';
 import { BrowserRouter } from 'react-router-dom';
 import { ToastProvider } from 'react-toast-notifications';
+import { setErrorReporter } from '@decipad/language';
 import { useApollo } from '../lib/apolloClient';
 import { Router } from '../routes';
 
@@ -38,6 +40,7 @@ if (history && usingSentry) {
     // We recommend adjusting this value in production
     tracesSampleRate: 0.1,
   });
+  setErrorReporter(captureException);
 }
 
 if (inBrowser && process.env.NEXT_PUBLIC_HOTJAR_SITE_ID) {
@@ -46,6 +49,11 @@ if (inBrowser && process.env.NEXT_PUBLIC_HOTJAR_SITE_ID) {
   (window as any)._hjSettings = {
     hjid: process.env.NEXT_PUBLIC_HOTJAR_SITE_ID,
     hjsv: 6,
+  };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (window as any).hj = (...args: unknown[]) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ((window as any).hj.q = (window as any).hj.q || []).push(args);
   };
 }
 
@@ -74,10 +82,10 @@ function Index({ pageProps = {} }) {
           href="/assets/decipad-logo-mark-one-color-rgb-864px@72ppi.png"
           rel="apple-touch-icon"
         />
-        {process.env.NEXT_HOTJAR_SITE_ID && (
+        {process.env.NEXT_PUBLIC_HOTJAR_SITE_ID && (
           <script
             async
-            src={`https://static.hotjar.com/c/hotjar-${process.env.NEXT_HOTJAR_SITE_ID}.js?sv=6`}
+            src={`https://static.hotjar.com/c/hotjar-${process.env.NEXT_PUBLIC_HOTJAR_SITE_ID}.js?sv=6`}
           />
         )}
       </Head>
