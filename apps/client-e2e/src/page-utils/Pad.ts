@@ -1,4 +1,7 @@
 import { ElementHandle } from 'playwright';
+import { nanoid } from 'nanoid';
+import { Pad, User, WorkspaceRecord } from '@decipad/backendtypes';
+import { pads, tables } from '@decipad/services';
 import { withNewUser, timeout } from '../utils';
 import { clickNewPadButton, navigateToWorkspacePage } from './Workspace';
 import { navigateToPlayground } from './Playground';
@@ -35,6 +38,12 @@ export async function getPadName() {
   await page.pause();
   expect($name).not.toBeNull();
   return (await $name!.textContent())!.trim();
+}
+
+export async function getPadContent(): Promise<(string | null)[]> {
+  return Promise.all(
+    (await page.$$('[contenteditable]')).map((element) => element.textContent())
+  );
 }
 
 export async function getPadRoot($page = page): Promise<ElementHandle | null> {
@@ -97,4 +106,24 @@ export async function navigateToNotebook(
 ) {
   await page.goto(`/workspaces/${workspaceId}/pads/pad-title:${notebookId}`);
   await page.pause();
+}
+
+export async function createPadFromUpdates(
+  updates: string[],
+  user: User,
+  workspace: WorkspaceRecord
+): Promise<Pad> {
+  const newPad = await pads.create(workspace.id, { name: 'test pad' }, user);
+  const data = await tables();
+  await Promise.all(
+    updates.map((update) =>
+      data.docsyncupdates.put({
+        id: `/pads/${newPad.id}`,
+        seq: `${Date.now()}:${nanoid()}`,
+        data: update,
+      })
+    )
+  );
+
+  return newPad;
 }

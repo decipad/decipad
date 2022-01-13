@@ -3,6 +3,7 @@ import {
   User,
   UserWithSecret,
   WorkspaceRecord,
+  PadRecord,
 } from '@decipad/backendtypes';
 import { nanoid } from 'nanoid';
 import tables from '../tables';
@@ -13,6 +14,7 @@ import timestamp from '../common/timestamp';
 export interface UserCreationResult {
   user: UserWithSecret;
   workspaces: WorkspaceRecord[];
+  notebooks: PadRecord[];
 }
 
 export async function create(user: UserInput): Promise<UserCreationResult> {
@@ -56,7 +58,7 @@ export async function create(user: UserInput): Promise<UserCreationResult> {
     newUser
   );
 
-  await createPad(
+  const introPad = await createPad(
     workspace.id,
     {
       name: 'My first notebook',
@@ -67,6 +69,7 @@ export async function create(user: UserInput): Promise<UserCreationResult> {
   return {
     user: newUser,
     workspaces: [workspace],
+    notebooks: [introPad],
   };
 }
 
