@@ -121,7 +121,8 @@ export const Notebook = ({
     return <LoadingSpinnerPage />;
   }
 
-  if (error || !data) {
+  const { getPadById } = data ?? {};
+  if (error || !data || !getPadById) {
     return (
       <ErrorWrapper>
         <ErrorHeader>Error loading pad: ${error?.message}</ErrorHeader>
@@ -136,23 +137,21 @@ export const Notebook = ({
     <Wrapper>
       <EditorWrapper>
         <EditorInner>
-          {data && data.getPadById && (
-            <Editor
-              padId={data.getPadById.id}
-              readOnly={data.getPadById.myPermissionType === 'READ'}
-              authSecret={secret}
-              autoFocus
-            />
-          )}
+          <Editor
+            padId={getPadById.id}
+            readOnly={getPadById.myPermissionType === 'READ'}
+            authSecret={secret}
+            autoFocus
+          />
         </EditorInner>
       </EditorWrapper>
       <TopbarWrapper>
         <NotebookTopbar
-          workspaceName={data.getPadById?.workspace.name || ''}
-          notebookName={data.getPadById?.name || '<unnamed notebook>'}
+          workspaceName={getPadById.workspace.name || ''}
+          notebookName={getPadById.name || '<unnamed notebook>'}
           workspaceHref={`/workspaces/${workspaceId}`}
-          usersWithAccess={data.getPadById?.access.users ?? []}
-          permission={data.getPadById?.myPermissionType ?? undefined}
+          usersWithAccess={getPadById.access.users ?? []}
+          permission={getPadById.myPermissionType ?? undefined}
           link={
             shareSecret
               ? getSecretPadLink(workspaceId, notebookId, shareSecret)
@@ -173,7 +172,7 @@ export const Notebook = ({
             }
           }}
           onDuplicateNotebook={async () => {
-            await handleDuplicateNotebook(data.getPadById?.id || '');
+            await handleDuplicateNotebook(getPadById.id);
           }}
         />
       </TopbarWrapper>
