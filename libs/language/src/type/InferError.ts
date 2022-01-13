@@ -244,6 +244,6 @@ export class InferError {
   }
 
   get url() {
-    return `/docs/docs/language/${this.spec.errType}`;
+    return `/docs/search?q=${this.spec.errType}`;
   }
 }

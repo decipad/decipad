@@ -17,10 +17,10 @@ We're still at the beginning of our journey, but that’s our goal - **we want t
 We’re working hard to get there 💪 but for now, you can start by exploring:
 
 - **The Notebook** - having text and data together ❤️
-- **The Decipad language** - using a more human way to make sense of numbers. Don’t be shy and take a look at our [language docs](docs/docs/language/introduction/introduction-to-the-language) 👀
+- **The Decipad language** - using a more human way to make sense of numbers. Don’t be shy and take a look at our [language docs](/docs/language/introduction-to-the-language) 👀
 
 ## 👉🏽 A few tips before you get started
 
 - Decipad works best in chromium based desktop browsers. We recommend you use a browser like Brave, Edge, Chrome, or similar.
-- It's early, you may run into some bugs or glitches 🐞. Just report them to our team on our [Discord channel](https://t.co/fJDR4AVWeY?amp=1) or use the Feedback button on Decipad
+- It's early, you may run into some bugs or glitches 🐞. Just report them to our team on our [Discord channel](https://discord.gg/HwDMqwbGmc) or use the Feedback button on Decipad
 - You can access Decipad on Safari, Firefox, or a mobile phone, but the experience might not be the best yet. We're working on it.

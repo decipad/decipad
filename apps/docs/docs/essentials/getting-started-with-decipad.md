@@ -10,7 +10,7 @@ Think of a notebook as a place where narrative and data coexist. In a notebook, 
 
 ## Step 2 - How much is `2+2`
 
-If what you are looking for is to play with numbers, then you'll have fun with the `/calculation block`. The calculation block is the place where you can type numbers and perform operations in a more natural way powered by the [Decipad language](docs/docs/language/introduction/introduction-to-the-language).
+If what you are looking for is to play with numbers, then you'll have fun with the `/calculation block`. The calculation block is the place where you can type numbers and perform operations in a more natural way powered by the [Decipad language](/docs/language/introduction-to-the-language).
 
 ```deci live
 2 + 2
@@ -19,7 +19,7 @@ If what you are looking for is to play with numbers, then you'll have fun with t
 
 ## Step 3 - Name your data
 
-In a calculation block, you can assign a name to your data by using the `=` operator - we call it creating [variables](docs/docs/language/introduction/variables). This is a useful way to quickly reuse data throughout your notebook as you build your model. For now, variables can't use spaces, symbols or emoji, and are also case sensitive.
+In a calculation block, you can assign a name to your data by using the `=` operator - we call it creating [variables](/docs/language/variables). This is a useful way to quickly reuse data throughout your notebook as you build your model. For now, variables can't use spaces, symbols or emoji, and are also case sensitive.
 
 ```deci live
 NameSomethingInDecipad = 300
@@ -32,15 +32,15 @@ Type `/table` and easily add a table to your notebook. Data in a table can be te
 
 ![tables](https://user-images.githubusercontent.com/76447845/146926068-463a1bc4-e70d-443d-a05b-6f49dcecf310.gif)
 
-If you prefer, you can always build your table using the [Decipad language](docs/docs/language/introduction/introduction-to-the-language).
+If you prefer, you can always build your table using the [Decipad language](/docs/organising-your-data/tables).
 
 ```deci live
 SimpleTable = {
-  column_A = [1, 2, 3]
-  column_B = [4, 5, 6]
+  columnA = [1, 2, 3]
+  columnB = [4, 5, 6]
 }
 ==> {
-  column_A = [ 1, 2, 3 ],
-  column_B = [ 4, 5, 6 ]
+  columnA = [ 1, 2, 3 ],
+  columnB = [ 4, 5, 6 ]
 }
 ```

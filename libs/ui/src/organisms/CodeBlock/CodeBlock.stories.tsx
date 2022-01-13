@@ -16,7 +16,7 @@ const block = {
       valueType: {
         errorCause: {
           message: 'This operation requires matching units',
-          url: 'https://dev.decipad.com/docs/docs/language/composing-units',
+          url: 'https://dev.decipad.com/docs/language/units',
         },
       } as Type,
     },
