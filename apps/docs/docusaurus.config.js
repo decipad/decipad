@@ -6,10 +6,10 @@ const config = {
   title: 'Decipad',
   tagline: 'Make sense of numbers',
   url: 'https://decipad.com',
-  baseUrl: '/',
+  baseUrl: '/docs/',
   onBrokenLinks: 'warn',
   onBrokenMarkdownLinks: 'warn',
-  favicon: 'img/deci-logo-brand.png',
+  favicon: '../img/deci-logo-brand.png',
   organizationName: 'decipad', // Usually your GitHub org/user name.
   projectName: 'decipad', // Usually your repo name.
 
@@ -19,6 +19,7 @@ const config = {
       /** @type {import('@docusaurus/preset-classic').Options} */
       ({
         docs: {
+          routeBasePath: '/',
           sidebarPath: require.resolve('./sidebars.js'),
           editUrl: 'https://github.com/decipad/documentation/edit/main',
         },
@@ -51,7 +52,7 @@ const config = {
         title: 'Decipad',
         logo: {
           alt: 'Decipad',
-          src: '/img/deci-logo-brand.png',
+          src: '../img/deci-logo-brand.png',
         },
         items: [
           {
