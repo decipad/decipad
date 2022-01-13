@@ -1,8 +1,9 @@
 import { lenientZip as zip } from '@decipad/utils';
 import { ElementHandle } from 'playwright';
 import { keyPress } from './Pad';
+import { parseHTML, SimpleNode, simplifyHTML } from '../utils/html';
 
-type Result = string | null;
+type Result = string | SimpleNode | null;
 
 interface CalculationBlockLine {
   code: string | null;
@@ -21,8 +22,15 @@ export async function createCalculationBlock(decilang: string) {
   await page.keyboard.type(decilang);
 }
 
-function fetchResult(handle: ElementHandle): Promise<Result> {
-  return handle.textContent();
+async function fetchResult(handle: ElementHandle): Promise<SimpleNode | null> {
+  const nodes = await parseHTML(await handle.innerHTML());
+  if (nodes.length === 1) {
+    return simplifyHTML(nodes[0]);
+  }
+  if (nodes.length === 0) {
+    return null;
+  }
+  throw new Error(`fetch result: extracted ${nodes.length}. Expected 0 or 1.`);
 }
 
 async function fetchCodeLineAndResult(

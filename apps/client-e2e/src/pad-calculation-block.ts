@@ -28,15 +28,50 @@ describe('pad content', () => {
     await keyPress('ArrowUp');
     await createCalculationBlock('A = { B = [1,2,3');
 
-    expect(await getCalculationBlocks()).toMatchObject([
-      {
-        lines: [
-          {
-            code: 'A = { B = [1,2,3]}',
-          },
+    const blocks = await getCalculationBlocks();
+    expect(blocks).toHaveLength(1);
+    const block = blocks[0];
+    expect(block).toMatchObject({
+      lines: [
+        {
+          code: 'A = { B = [1,2,3]}',
+        },
+      ],
+    });
+    expect(block.result).toMatchObject([
+      'table',
+      [
+        [
+          'thead',
+          [
+            [
+              'tr',
+              [
+                [
+                  'th',
+                  [
+                    [
+                      'div',
+                      [
+                        ['svg', [['title', [['text', 'Number']]]]],
+                        ['text', 'B'],
+                      ],
+                    ],
+                  ],
+                ],
+              ],
+            ],
+          ],
         ],
-        result: 'NumberB123',
-      },
+        [
+          'tbody',
+          [
+            ['tr', [['td', [['text', '1']]]]],
+            ['tr', [['td', [['text', '2']]]]],
+            ['tr', [['td', [['text', '3']]]]],
+          ],
+        ],
+      ],
     ]);
   });
 
@@ -46,14 +81,14 @@ describe('pad content', () => {
     await keyPress('ArrowUp');
     await createCalculationBlock('A.B');
 
-    expect(await getCalculationBlocks()).toMatchObject([
+    const blocks = await getCalculationBlocks();
+    expect(blocks).toMatchObject([
       {
         lines: [
           {
             code: 'A = { B = [1,2,3]}',
           },
         ],
-        result: 'NumberB123',
       },
       {
         lines: [
@@ -61,8 +96,40 @@ describe('pad content', () => {
             code: 'A.B',
           },
         ],
-        result: '112233',
       },
+    ]);
+
+    const secondResult = blocks[1].result;
+    expect(secondResult).toMatchObject([
+      'table',
+      [
+        [
+          'tbody',
+          [
+            [
+              'tr',
+              [
+                ['td', [['text', '1']]],
+                ['td', [['text', '1']]],
+              ],
+            ],
+            [
+              'tr',
+              [
+                ['td', [['text', '2']]],
+                ['td', [['text', '2']]],
+              ],
+            ],
+            [
+              'tr',
+              [
+                ['td', [['text', '3']]],
+                ['td', [['text', '3']]],
+              ],
+            ],
+          ],
+        ],
+      ],
     ]);
   });
 
@@ -72,14 +139,14 @@ describe('pad content', () => {
     await keyPress('ArrowUp');
     await createCalculationBlock('A.C');
 
-    expect(await getCalculationBlocks()).toMatchObject([
+    const blocks = await getCalculationBlocks();
+    expect(blocks).toMatchObject([
       {
         lines: [
           {
             code: 'A = { B = [1,2,3]}',
           },
         ],
-        result: 'NumberB123',
       },
       {
         lines: [
@@ -87,7 +154,6 @@ describe('pad content', () => {
             code: 'A.B',
           },
         ],
-        result: '112233',
       },
       {
         lines: [
@@ -95,7 +161,7 @@ describe('pad content', () => {
             code: 'A.C',
           },
         ],
-        result: '',
+        result: null,
       },
     ]);
   });
