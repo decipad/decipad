@@ -25,6 +25,7 @@ import { useHistory } from 'react-router-dom';
 import { useToasts } from 'react-toast-notifications';
 import { SideMenu } from '../components/SideMenu';
 import { Topbar } from '../components/Topbar';
+import { DropHandler } from '../components/DropHandler';
 import { encode as encodeVanityUrlComponent } from '../lib/vanityUrlComponent';
 
 export function Workspace({
@@ -112,40 +113,45 @@ export function Workspace({
       );
 
   return (
-    <Dashboard
-      topbar={
-        <Topbar
-          workspaceId={workspaceId}
-          onCreateNotebook={handleCreateNotebook}
-        />
-      }
-      sidebar={<SideMenu workspaceId={workspaceId} />}
-      notebookList={
-        data ? (
-          data.getWorkspaceById ? (
-            <NotebookList
-              Heading="h1"
-              notebooks={data.getWorkspaceById.pads.items.map((notebook) => ({
-                ...notebook,
-                href: `/workspaces/${
-                  // checked a couple lines earlier
-                  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-                  data.getWorkspaceById!.id
-                }/pads/${encodeVanityUrlComponent(notebook.name, notebook.id)}`,
-                exportHref: `/api/pads/${notebook.id}/export`,
-                exportFileName: `notebook-${notebook.id}.json`,
-              }))}
-              onCreateNotebook={handleCreateNotebook}
-              onDuplicate={handleDuplicateNotebook}
-              onDelete={handleDeleteNotebook}
-            />
+    <DropHandler>
+      <Dashboard
+        topbar={
+          <Topbar
+            workspaceId={workspaceId}
+            onCreateNotebook={handleCreateNotebook}
+          />
+        }
+        sidebar={<SideMenu workspaceId={workspaceId} />}
+        notebookList={
+          data ? (
+            data.getWorkspaceById ? (
+              <NotebookList
+                Heading="h1"
+                notebooks={data.getWorkspaceById.pads.items.map((notebook) => ({
+                  ...notebook,
+                  href: `/workspaces/${
+                    // checked a couple lines earlier
+                    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                    data.getWorkspaceById!.id
+                  }/pads/${encodeVanityUrlComponent(
+                    notebook.name,
+                    notebook.id
+                  )}`,
+                  exportHref: `/api/pads/${notebook.id}/export`,
+                  exportFileName: `notebook-${notebook.id}.json`,
+                }))}
+                onCreateNotebook={handleCreateNotebook}
+                onDuplicate={handleDuplicateNotebook}
+                onDelete={handleDeleteNotebook}
+              />
+            ) : (
+              'Workspace not found'
+            )
           ) : (
-            'Workspace not found'
+            <NotebookListPlaceholder />
           )
-        ) : (
-          <NotebookListPlaceholder />
-        )
-      }
-    />
+        }
+      />
+    </DropHandler>
   );
 }
