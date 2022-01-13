@@ -2,18 +2,30 @@ import { fireEvent, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { applyCssVars, findParentWithStyle } from '@decipad/dom-test-utils';
 import { mockConsoleWarn } from '@decipad/testutils';
-import { TableCellType, TableColumnMenu } from './TableColumnMenu';
+import {
+  getDateType,
+  getNumberType,
+  getStringType,
+  TableCellType,
+} from '../../lib/table';
+import { TableColumnMenu } from './TableColumnMenu';
 
 it('renders trigger icon', () => {
   const { getByText } = render(
-    <TableColumnMenu trigger={<button>trigger</button>} type="string" />
+    <TableColumnMenu
+      trigger={<button>trigger</button>}
+      type={getStringType()}
+    />
   );
   expect(getByText('trigger')).toBeInTheDocument();
 });
 
 it('renders menu when clicking the trigger icon', async () => {
   const { getByText, findAllByRole, queryAllByRole } = render(
-    <TableColumnMenu trigger={<button>trigger</button>} type="string" />
+    <TableColumnMenu
+      trigger={<button>trigger</button>}
+      type={getStringType()}
+    />
   );
 
   expect(queryAllByRole('menuitem')).toHaveLength(0);
@@ -28,15 +40,15 @@ mockConsoleWarn();
 let cleanup: undefined | (() => void);
 afterEach(() => cleanup?.());
 
-const types: [TableCellType, string][] = [
-  ['string', 'Text'],
-  ['number', 'Number'],
-  ['date/time', 'Time'],
-  ['date/day', 'Day'],
-  ['date/month', 'Month'],
-  ['date/year', 'Year'],
+const types: [string, TableCellType, string][] = [
+  ['string', getStringType(), 'Text'],
+  ['number', getNumberType(), 'Number'],
+  ['date time', getDateType('time'), 'Time'],
+  ['date day', getDateType('day'), 'Day'],
+  ['date month', getDateType('month'), 'Month'],
+  ['date year', getDateType('year'), 'Year'],
 ];
-it.each(types)('highlights selected type %s', async (type, textContent) => {
+it.each(types)('highlights selected type %s', async (_, type, textContent) => {
   const { findByRole, findAllByRole, findByText, getByText } = render(
     <TableColumnMenu trigger={<button>trigger</button>} type={type} />
   );

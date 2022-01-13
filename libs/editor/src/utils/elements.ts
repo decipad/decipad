@@ -1,6 +1,6 @@
 import { ELEMENT_LINK } from '@udecode/plate';
+import { TableData } from '@decipad/ui';
 import { ElementType, ELEMENT_TABLE_INPUT } from './elementTypes';
-import { TableData } from './tableTypes';
 
 export interface BaseElement {
   type: ElementType;

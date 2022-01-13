@@ -3,7 +3,7 @@ import { css } from '@emotion/react';
 import { SerializedType } from '@decipad/language';
 import { CodeResult, Table } from '..';
 import { ResultProps } from '../../lib/results';
-import { TableCellType } from '../EditorTable/types';
+import { TableCellType } from '../../lib/table';
 import { TableData, TableHeader } from '../../atoms';
 import { TableHeaderRow, TableRow } from '../../molecules';
 import { table } from '../../styles';
@@ -13,22 +13,16 @@ const cellWrapperStyles = css({
   padding: `2px ${table.cellSidePadding}`,
 });
 
-export function toTableHeaderType(type: SerializedType): TableCellType {
-  switch (true) {
-    case type.kind === 'number':
-      return 'number';
-    case type.kind === 'string':
-      return 'string';
-    case type.kind === 'date' && type.date === 'time':
-      return 'date/time';
-    case type.kind === 'date' && type.date === 'day':
-      return 'date/day';
-    case type.kind === 'date' && type.date === 'month':
-      return 'date/month';
-    case type.kind === 'date' && type.date === 'year':
-      return 'date/year';
+export function toTableHeaderType(
+  type: SerializedType
+): TableCellType | undefined {
+  switch (type.kind) {
+    case 'number':
+    case 'string':
+    case 'date':
+      return type;
     default:
-      return 'string' as never;
+      return undefined as never;
   }
 }
 

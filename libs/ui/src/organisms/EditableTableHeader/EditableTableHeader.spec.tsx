@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { EditableTableHeader } from './EditableTableHeader';
 
 const defaultProps: ComponentProps<typeof EditableTableHeader> = {
-  type: 'string',
+  type: { kind: 'string' },
   value: 'TableHeader',
 };
 

@@ -1,7 +1,7 @@
 import { ComponentProps, FC, useState } from 'react';
 import { css } from '@emotion/react';
 import { CellInput, TableHeader } from '../../atoms';
-import { typeIcons } from '../../atoms/TableHeader/TableHeader';
+import { getStringType, getTypeIcon } from '../../lib/table';
 
 import { TableColumnMenu } from '..';
 import { identifierNamePattern } from '../../utils/language';
@@ -32,12 +32,12 @@ export const EditableTableHeader: FC<EditableTableHeaderProps> = ({
   onChangeColumnType,
   onChange,
   onRemoveColumn,
-  type = 'string',
+  type = getStringType(),
   value,
 }) => {
   const [isMenuOpen, setMenuOpen] = useState(false);
 
-  const Icon = typeIcons[type];
+  const Icon = getTypeIcon(type);
 
   return (
     <TableHeader

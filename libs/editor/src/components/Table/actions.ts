@@ -1,6 +1,6 @@
 import { produce } from 'immer';
+import type { TableCellType, TableData } from '@decipad/ui';
 import { parseCell } from '../../utils/parseCell';
-import type { TableCellType, TableData } from '../../utils/tableTypes';
 
 // We'll be reassigning parameters this entire file, since it's all immer.
 /* eslint-disable no-param-reassign */
@@ -19,7 +19,7 @@ export const getTableLength = (data: TableData): number =>
 export const addColumn = produce((data: TableData) => {
   data.columns.push({
     columnName: '',
-    cellType: 'string',
+    cellType: { kind: 'string' },
     cells: Array.from({ length: getTableLength(data) }, () => ''),
   });
 });

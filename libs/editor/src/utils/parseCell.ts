@@ -1,15 +1,15 @@
 import Fraction from '@decipad/fraction';
 import { AST } from '@decipad/language';
+import { TableCellType } from '@decipad/ui';
 import { getDefined } from '@decipad/utils';
 import { parse } from 'date-fns';
-import { TableCellType } from './tableTypes';
 import { astNode } from './astNode';
 
 export function parseCell(
   cellType: TableCellType,
   text: string
 ): AST.Expression | null {
-  switch (cellType) {
+  switch (cellType.kind) {
     case 'number': {
       const n = Number(text);
       if (!Number.isNaN(n)) {
@@ -33,10 +33,10 @@ export function parseCell(
 export const getNullReplacementValue = (
   cellType: TableCellType
 ): AST.Expression => {
-  if (cellType.startsWith('date/')) {
+  if (cellType.kind === 'date') {
     return dateToAST(cellType, new Date('2020-01-01'));
   }
-  if (cellType === 'number') {
+  if (cellType.kind === 'number') {
     return getDefined(parseCell(cellType, '0'));
   }
   throw new Error(`unexpected cell type ${cellType}`);
@@ -47,13 +47,13 @@ function dateToAST(cellType: TableCellType, asDate: Date) {
 
   (() => {
     parts.push('year', BigInt(asDate.getUTCFullYear()));
-    if (cellType === 'date/year') return;
+    if (cellType.kind === 'date' && cellType.date === 'year') return;
 
     parts.push('month', BigInt(asDate.getUTCMonth() + 1));
-    if (cellType === 'date/month') return;
+    if (cellType.kind === 'date' && cellType.date === 'month') return;
 
     parts.push('day', BigInt(asDate.getUTCDate()));
-    if (cellType === 'date/day') return;
+    if (cellType.kind === 'date' && cellType.date === 'day') return;
 
     parts.push('hour', BigInt(asDate.getUTCHours()));
     parts.push('minute', BigInt(asDate.getUTCMinutes()));
@@ -100,20 +100,21 @@ const dateTimeFormats = [
 ];
 
 export function parseDate(cellType: TableCellType, text: string): Date | null {
-  switch (cellType) {
-    case 'date/year': {
+  if (cellType.kind !== 'date') {
+    throw new Error(`unknown cell type kind ${cellType.kind}`);
+  }
+  switch (cellType.date) {
+    case 'year': {
       return dateFormats(text, yearFormats);
     }
-    case 'date/month': {
+    case 'month': {
       return dateFormats(text, monthFormats);
     }
-    case 'date/day': {
+    case 'day': {
       return dateFormats(text, dayFormats);
     }
-    case 'date/time': {
+    case 'time': {
       return dateFormats(text, dateTimeFormats);
     }
-    default:
-      throw new Error(`unknown cell type ${cellType}`);
   }
 }

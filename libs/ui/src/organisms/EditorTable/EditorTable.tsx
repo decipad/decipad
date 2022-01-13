@@ -7,7 +7,7 @@ import {
   TableRow,
 } from '../../molecules';
 import { EditableTableHeader, Table } from '..';
-import { TableCellType, TableColumn, TableData } from './types';
+import { TableCellType, TableColumn, TableData } from '../../lib/table';
 import { noop } from '../../utils';
 
 const alwaysTrue = () => true;

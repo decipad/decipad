@@ -1,4 +1,5 @@
 import { Meta, Story } from '@storybook/react';
+import { getNumberType } from '../../lib/table';
 import { TableColumnMenu } from './TableColumnMenu';
 
 export default {
@@ -7,5 +8,5 @@ export default {
 } as Meta;
 
 export const Normal: Story = () => (
-  <TableColumnMenu trigger={<button>click me</button>} type="number" />
+  <TableColumnMenu trigger={<button>click me</button>} type={getNumberType()} />
 );
