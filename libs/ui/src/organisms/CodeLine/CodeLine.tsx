@@ -5,7 +5,7 @@ import { CodeError } from '../../atoms';
 import { CodeResult } from '..';
 import { code, cssVar, p14Regular, setCssVar } from '../../primitives';
 
-const lineHeight = '240%'; // Equivalent to 34px line height
+const lineHeight = 34 / 14;
 
 const styles = css(code, {
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
