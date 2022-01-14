@@ -86,8 +86,8 @@ describe('code lines', () => {
       const editor = createEditorPlugins();
       editor.children = getNewEditorState();
       editor.selection = {
-        anchor: { path: [0, 0, 0], offset: 5 },
-        focus: { path: [0, 0, 0], offset: 9 },
+        anchor: { path: [0, 0, 0], offset: '[1, 2'.length },
+        focus: { path: [0, 0, 0], offset: '[1, 2, 3]'.length },
       };
 
       const event = new KeyboardEvent('keydown', {
@@ -96,12 +96,18 @@ describe('code lines', () => {
       });
       // @ts-expect-error DOM KeyboardEvent vs React event
       createSoftBreakPlugin().onKeyDown(editor)(event);
+      expect(editor.children).toMatchObject([
+        {
+          type: 'code_block',
+          children: [codeLine('[1, 2\n')],
+        },
+      ]);
       const forwardSelection = editor.children;
 
       editor.children = getNewEditorState();
       editor.selection = {
-        anchor: { path: [0, 0, 0], offset: 9 },
-        focus: { path: [0, 0, 0], offset: 5 },
+        anchor: { path: [0, 0, 0], offset: '[1, 2, 3]'.length },
+        focus: { path: [0, 0, 0], offset: '[1, 2'.length },
       };
 
       // @ts-expect-error DOM KeyboardEvent vs React event
@@ -109,24 +115,6 @@ describe('code lines', () => {
       const backwardSelection = editor.children;
 
       expect(forwardSelection).toEqual(backwardSelection);
-      expect(editor.children).toMatchInlineSnapshot(`
-        Array [
-          Object {
-            "children": Array [
-              Object {
-                "children": Array [
-                  Object {
-                    "text": "[1, 2
-        ",
-                  },
-                ],
-                "type": "code_line",
-              },
-            ],
-            "type": "code_block",
-          },
-        ]
-      `);
     });
   });
 });

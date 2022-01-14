@@ -37,7 +37,7 @@ export interface SoftBreakOnKeyDownOptions {
 }
 
 // NOTE: this code is pretty similar to
-// https://github.com/udecode/plate/blob/main/packages/editor/break/src/soft-break/onKeyDownSoftBreak.ts
+// https://github.com/udecode/plate/blob/cbbf813229567b066ff6f7f52537cea4a6841b3d/packages/editor/break/src/soft-break/onKeyDownSoftBreak.ts
 // except that it allows for the filter function to receive the editor in a
 // curry'd way, eg. (editor: TEditor) => (entry: NodeEntry) => boolean, which
 // was needed for this soft break plugin to work.
