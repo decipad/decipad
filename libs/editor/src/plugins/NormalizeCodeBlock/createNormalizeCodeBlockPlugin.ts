@@ -7,9 +7,7 @@ import { codeBlockToCode } from './codeBlockToCode';
 import { Node } from '../../utils/elements';
 import { ELEMENT_CODE_BLOCK } from '../../utils/elementTypes';
 
-const MAX_ITERATIONS = 10_000;
-
-export const withNormalizeCodeBlock = (): WithOverride => (editor) => {
+const withNormalizeCodeBlock = (): WithOverride => (editor) => {
   const { normalizeNode } = editor;
 
   editor.normalizeNode = (entry) => {
@@ -20,21 +18,7 @@ export const withNormalizeCodeBlock = (): WithOverride => (editor) => {
       const blockCode = codeBlockToCode(node);
       const statements = splitCodeIntoStatements(blockCode);
       if (statements.length) {
-        let changed = false;
-        // eslint-disable-next-line no-constant-condition
-        let i = 0;
-        while (i < MAX_ITERATIONS) {
-          i += 1;
-          const thisChanged = reconcileStatements(editor, statements, path);
-          changed ||= thisChanged;
-          if (!thisChanged) {
-            break;
-          }
-        }
-        if (i === MAX_ITERATIONS) {
-          throw new Error(`max iterations of ${MAX_ITERATIONS} reached`);
-        }
-        if (changed) {
+        if (reconcileStatements(editor, statements, path)) {
           return;
         }
       }

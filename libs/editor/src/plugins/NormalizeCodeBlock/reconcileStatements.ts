@@ -31,7 +31,6 @@ function reconcileByMergingWithNext(
   codeLinePath: Path,
   expectedStatement: string
 ): boolean {
-  // eslint-disable-next-line no-constant-condition
   const line = getDefined(getNode<CodeLineElement>(editor, codeLinePath));
   const lineText = getCodeLineText(line);
   if (lineText.length < expectedStatement.length) {
