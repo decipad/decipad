@@ -1,4 +1,5 @@
 import pSeries from 'p-series';
+
 import { AST } from '..';
 import { callBuiltin } from '../builtins';
 import { getOfType, getDefined, getIdentifierString } from '../utils';
