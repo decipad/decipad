@@ -32,7 +32,7 @@ Type `/table` and easily add a table to your notebook. Data in a table can be te
 
 ![tables](https://user-images.githubusercontent.com/76447845/146926068-463a1bc4-e70d-443d-a05b-6f49dcecf310.gif)
 
-If you prefer, you can always build your table using the [Decipad language](/docs/organising-your-data/tables).
+If you're a builder 🏗, you can always build your table using the [Decipad language](/docs/organising-your-data/tables).
 
 ```deci live
 SimpleTable = {
