@@ -24,7 +24,6 @@ export async function goToPlayground() {
 
 export async function getPadName() {
   const $name = await page.$('[contenteditable] h1');
-  await page.pause();
   expect($name).not.toBeNull();
   return (await $name!.textContent())!.trim();
 }

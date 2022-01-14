@@ -1,18 +1,14 @@
-import { lenientZip as zip } from '@decipad/utils';
 import { ElementHandle } from 'playwright';
 import { keyPress } from './Pad';
-import { parseHTML, SimpleNode, simplifyHTML } from '../utils/html';
-
-type Result = string | SimpleNode | null;
 
 interface CalculationBlockLine {
-  code: string | null;
-  result: Result;
+  code: string;
+  result: string | null;
 }
 
 interface CalculationBlock {
   lines: CalculationBlockLine[];
-  result: Result;
+  result: ElementHandle | null;
 }
 
 export async function createCalculationBlock(decilang: string) {
@@ -22,45 +18,42 @@ export async function createCalculationBlock(decilang: string) {
   await page.keyboard.type(decilang);
 }
 
-async function fetchResult(handle: ElementHandle): Promise<SimpleNode | null> {
-  const nodes = await parseHTML(await handle.innerHTML());
-  if (nodes.length === 1) {
-    return simplifyHTML(nodes[0]);
-  }
-  if (nodes.length === 0) {
-    return null;
-  }
-  throw new Error(`fetch result: extracted ${nodes.length}. Expected 0 or 1.`);
-}
-
-async function fetchCodeLineAndResult(
-  handles: [ElementHandle | undefined, ElementHandle | undefined]
-): Promise<CalculationBlockLine> {
-  const [codeLineHandle, lineResultHandle] = handles;
+async function stringifyCodeLineAndResult([codeLine, lineResult]: Readonly<
+  [ElementHandle, ElementHandle | null]
+>): Promise<CalculationBlockLine> {
   return {
-    code: (await codeLineHandle?.textContent()) ?? null,
-    result: (await lineResultHandle?.textContent()) ?? null,
+    code: (await codeLine.textContent()) ?? '',
+    result: (await lineResult?.textContent()) ?? null,
   };
 }
 
 async function fetchCalculationBlock(
-  codeBlockHandle: ElementHandle
+  codeBlock: ElementHandle
 ): Promise<CalculationBlock> {
-  const codeLines = await codeBlockHandle.$$('code');
-  const results = await codeBlockHandle.$$('output');
-  const finalResult = results[results.length - 1];
-  const codeLineResults = results.slice(0, results.length - 1);
-  const codeLineAndResult = zip(codeLines, codeLineResults);
+  // wait for the results to show up
+  await codeBlock.waitForSelector('output');
+
+  const codeLines = await codeBlock.$$('code');
+  const codeLinesWithResults = await Promise.all(
+    codeLines.map(
+      async (codeLine) =>
+        [codeLine, await codeLine.$('//following::output')] as const
+    )
+  );
+
+  const blockResult = await codeBlock.$('xpath=/output');
+
   return {
-    lines: await Promise.all(codeLineAndResult.map(fetchCodeLineAndResult)),
-    result: await fetchResult(finalResult),
+    lines: await Promise.all(
+      codeLinesWithResults.map(stringifyCodeLineAndResult)
+    ),
+    result: blockResult,
   };
 }
 
 export async function getCalculationBlocks(): Promise<CalculationBlock[]> {
-  // we're waiting because results take some time to show up.
-  await page.waitForTimeout(500);
-
-  const calculationBlocks = await page.$$('[contenteditable] section');
+  const calculationBlocks = await page.$$(
+    '//*[@contenteditable]//section[//code]'
+  );
   return Promise.all(calculationBlocks.map(fetchCalculationBlock));
 }

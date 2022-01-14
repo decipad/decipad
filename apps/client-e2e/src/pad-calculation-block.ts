@@ -25,59 +25,6 @@ describe('pad content', () => {
     await createCalculationBlock('A = { B = [1,2,3');
 
     const blocks = await getCalculationBlocks();
-    expect(blocks).toHaveLength(1);
-    const block = blocks[0];
-    expect(block).toMatchObject({
-      lines: [
-        {
-          code: 'A = { B = [1,2,3]}',
-        },
-      ],
-    });
-    expect(block.result).toMatchObject([
-      'table',
-      [
-        [
-          'thead',
-          [
-            [
-              'tr',
-              [
-                [
-                  'th',
-                  [
-                    [
-                      'div',
-                      [
-                        ['svg', [['title', [['text', 'Number']]]]],
-                        ['text', 'B'],
-                      ],
-                    ],
-                  ],
-                ],
-              ],
-            ],
-          ],
-        ],
-        [
-          'tbody',
-          [
-            ['tr', [['td', [['text', '1']]]]],
-            ['tr', [['td', [['text', '2']]]]],
-            ['tr', [['td', [['text', '3']]]]],
-          ],
-        ],
-      ],
-    ]);
-  });
-
-  it('Get `A.B` from the table', async () => {
-    await keyPress('ArrowDown');
-    await keyPress('Enter');
-    await keyPress('ArrowUp');
-    await createCalculationBlock('A.B');
-
-    const blocks = await getCalculationBlocks();
     expect(blocks).toMatchObject([
       {
         lines: [
@@ -86,6 +33,34 @@ describe('pad content', () => {
           },
         ],
       },
+    ]);
+
+    const [{ result }] = blocks;
+    const rows = await result!.$$('table tr');
+    expect(rows).toHaveLength(4);
+
+    const [headerRow, ...bodyRows] = rows;
+    const headerCell = await headerRow.$('th');
+    expect(await headerCell!.innerText()).toBe('B');
+
+    const rowTexts = await Promise.all(
+      bodyRows.map(async (bodyRow) => {
+        const cell = await bodyRow.$('td');
+        return cell!.innerText();
+      })
+    );
+    expect(rowTexts).toEqual(['1', '2', '3']);
+  });
+
+  it('Get the column `A.B` from the table', async () => {
+    await keyPress('ArrowDown');
+    await keyPress('Enter');
+    await keyPress('ArrowUp');
+    await createCalculationBlock('A.B');
+
+    const blocks = await getCalculationBlocks();
+    expect(blocks).toMatchObject([
+      expect.any(Object),
       {
         lines: [
           {
@@ -94,39 +69,17 @@ describe('pad content', () => {
         ],
       },
     ]);
+    const [, { result }] = blocks;
+    const rows = await result!.$$('tr');
+    expect(rows).toHaveLength(3);
 
-    const secondResult = blocks[1].result;
-    expect(secondResult).toMatchObject([
-      'table',
-      [
-        [
-          'tbody',
-          [
-            [
-              'tr',
-              [
-                ['td', [['text', '1']]],
-                ['td', [['text', '1']]],
-              ],
-            ],
-            [
-              'tr',
-              [
-                ['td', [['text', '2']]],
-                ['td', [['text', '2']]],
-              ],
-            ],
-            [
-              'tr',
-              [
-                ['td', [['text', '3']]],
-                ['td', [['text', '3']]],
-              ],
-            ],
-          ],
-        ],
-      ],
-    ]);
+    const rowTexts = await Promise.all(
+      rows.map(async (bodyRow) => {
+        const cell = await bodyRow.$('td');
+        return cell!.innerText();
+      })
+    );
+    expect(rowTexts).toEqual(['1', '2', '3']);
   });
 
   it('Get an error from getting column that doesnt exist `A.C`', async () => {
@@ -137,20 +90,8 @@ describe('pad content', () => {
 
     const blocks = await getCalculationBlocks();
     expect(blocks).toMatchObject([
-      {
-        lines: [
-          {
-            code: 'A = { B = [1,2,3]}',
-          },
-        ],
-      },
-      {
-        lines: [
-          {
-            code: 'A.B',
-          },
-        ],
-      },
+      expect.any(Object),
+      expect.any(Object),
       {
         lines: [
           {
