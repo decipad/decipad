@@ -5,7 +5,7 @@ import { runCode } from './run';
 import {
   runCodeForVariables,
   objectToTableType,
-  objectToTupleValue,
+  objectToTableValue,
   runAST,
 } from './testUtils';
 import { parseUTCDate } from './date';
@@ -264,7 +264,7 @@ describe('Tables', () => {
         Column1: t.number(),
         Column2: t.number(),
       }),
-      value: objectToTupleValue({
+      value: objectToTableValue({
         Column1: [F(11, 10), F(22, 10), F(33, 10)],
         Column2: [F(22, 10), F(44, 10), F(66, 10)],
       }),
@@ -284,7 +284,7 @@ describe('Tables', () => {
         Column1: t.number(),
         Column2: t.number(),
       }),
-      value: objectToTupleValue({
+      value: objectToTableValue({
         Column1: [F(11, 10), F(22, 10), F(33, 10)],
         Column2: [F(11, 10), F(33, 10), F(66, 10)],
       }),
@@ -306,7 +306,7 @@ describe('Tables', () => {
         Column2: t.number(),
         Column3: t.boolean(),
       }),
-      value: objectToTupleValue({
+      value: objectToTableValue({
         Column1: [F(1), F(2), F(3)],
         Column2: [new Fraction(1, 2), 1n, new Fraction(3, 2)],
         Column3: [false, false, true],
@@ -374,6 +374,20 @@ describe('Tables', () => {
         Profit = [ 1, 1, 1 ],
         MoneyInTheBank = [ 1, 0, 0 ]
       })
+    `);
+  });
+
+  it('Regression: tables inside tables', async () => {
+    expect(
+      await runCode(`
+        A = { B = [1,2,3] }
+        C = { A = A }
+        C.A
+      `)
+    ).toMatchInlineSnapshot(`
+      Result([ {
+        B = [ 1, 2, 3 ]
+      } ])
     `);
   });
 
@@ -616,7 +630,7 @@ describe('Ranges', () => {
   it('Evaluates and types ranges', async () => {
     expect(
       await runCode(`
-        Range = [1..3]
+        Range = range(1..3)
         Containment = Range contains 3
       `)
     ).toMatchObject({
@@ -626,10 +640,14 @@ describe('Ranges', () => {
   });
 
   it('can use contain on range', async () => {
-    expect(await runCode(`[1 through 10] contains 5`)).toMatchObject({
+    expect(await runCode(`(range(1 .. 10)) contains 5`)).toMatchObject({
       type: { type: 'boolean' },
       value: true,
     });
+  });
+
+  it('reserves the word "range"', async () => {
+    await expect(runCode('range + 1')).rejects.toBeDefined();
   });
 });
 
@@ -660,6 +678,12 @@ describe('Dates', () => {
         Days = [ true, false, false ]
       })
     `);
+  });
+
+  it('can get the max of a list of dates', async () => {
+    expect(
+      await runCode(`max([date(2050-Jan-01), date(2025-Jun-01)])`)
+    ).toMatchInlineSnapshot(`Result(day 2050-01-01)`);
   });
 });
 
@@ -1141,6 +1165,24 @@ describe('number units work together', () => {
     });
   });
 
+  it('should calculate 1cF + 1cF', async () => {
+    const run = await runCode(`1 cF + 1 cF`);
+
+    expect(run).toMatchObject({
+      value: F(2),
+      type: t.number(U([u('F', { multiplier: new Fraction(1, 100) })])),
+    });
+  });
+
+  it('should calculate 1 centifarad + 1 centifarad', async () => {
+    const run = await runCode(`1 centifarad + 1 centifarad`);
+
+    expect(run).toMatchObject({
+      value: F(2),
+      type: t.number(U([u('farads', { multiplier: new Fraction(1, 100) })])),
+    });
+  });
+
   it('converts to contracted unit (2)', async () => {
     expect(await runCode(`10 kg*m/sec^2 in newtons`)).toMatchObject({
       value: F(10),
@@ -1278,7 +1320,7 @@ describe('number units work together', () => {
   });
 });
 
-describe('units work on columns', () => {
+describe('unit conversion', () => {
   it('as can be applied to columns', async () => {
     expect(
       await runCode(`
@@ -1291,10 +1333,37 @@ describe('units work on columns', () => {
   });
 });
 
+describe('user-defined units', () => {
+  it('a unit can be defined by the user', async () => {
+    expect(
+      await runCode(`
+      nuno = 100 kg
+      2 tonnes in nuno
+    `)
+    ).toMatchObject({
+      value: F(20),
+      type: t.number(U('nuno', { known: false })),
+    });
+  });
+
+  it('a user unit can be defined on another user unit', async () => {
+    expect(
+      await runCode(`
+        nuno = 100 kg
+        fatnuno = 2 nuno
+        2 tonnes in fatnuno
+      `)
+    ).toMatchObject({
+      value: F(10),
+      type: t.number(U('fatnuno', { known: false })),
+    });
+  });
+});
+
 describe('wat', () => {
   it('runs', async () => {
     await expect(() => runCode(`1 m * 1 m * 1 cm in ya`)).rejects.toThrowError(
-      "Don't know how to convert between units cm³ and 1.0000000000000001e-24a"
+      "Don't know how to convert between units cm³ and 1.0000000000000001e-24A"
     );
   });
 });

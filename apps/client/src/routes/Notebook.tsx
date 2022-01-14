@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from '@apollo/client';
+import { ClientEventsContext } from '@decipad/client-events';
 import { Editor } from '@decipad/editor';
 import {
   DuplicatePad,
@@ -11,7 +12,7 @@ import {
 } from '@decipad/queries';
 import { LoadingSpinnerPage, NotebookTopbar } from '@decipad/ui';
 import styled from '@emotion/styled';
-import { FC, useState } from 'react';
+import { FC, useContext, useState } from 'react';
 import { Link, useHistory, useLocation } from 'react-router-dom';
 import { useToasts } from 'react-toast-notifications';
 import { getSecretPadLink } from '../lib/secret';
@@ -116,6 +117,7 @@ export const Notebook = ({
           appearance: 'error',
         })
       );
+  const clientEvent = useContext(ClientEventsContext);
 
   if (loading) {
     return <LoadingSpinnerPage />;
@@ -168,6 +170,17 @@ export const Notebook = ({
               });
               if (response?.data?.sharePadWithSecret) {
                 setShareSecret(response.data.sharePadWithSecret);
+                clientEvent({
+                  type: 'action',
+                  action: 'notebook shared',
+                  props: {
+                    url: getSecretPadLink(
+                      workspaceId,
+                      notebookId,
+                      shareSecret ?? ''
+                    ),
+                  },
+                });
               }
             }
           }}
