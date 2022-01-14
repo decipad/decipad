@@ -44,7 +44,7 @@ function resultsContextFromComputerResult(blockId, result) {
           blockResults: {
             [blockId]: {
               isSyntaxError: update.isSyntaxError,
-              results: update.results,
+              results: [update.results[update.results.length - 1]],
             },
           },
           indexLabels: result.indexLabels,
