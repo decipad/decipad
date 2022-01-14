@@ -16,9 +16,10 @@ export async function waitForEditorToLoad() {
 }
 
 export async function setUp(options: SetupOptions = {}) {
+  const { createAndNavigateToNewPad = true } = options;
   const newUser = await withNewUser();
   await navigateToWorkspacePage();
-  if (options.createAndNavigateToNewPad) {
+  if (createAndNavigateToNewPad) {
     await Promise.all([
       clickNewPadButton(),
       page.waitForNavigation({ url: '/workspaces/*/pads/*' }),
