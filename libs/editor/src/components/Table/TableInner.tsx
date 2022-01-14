@@ -13,6 +13,7 @@ import {
   removeRow,
 } from './actions';
 import { parseCell } from '../../utils/parseCell';
+import { useComputer } from '../../contexts/Computer';
 
 interface TableInnerProps {
   value: TableData;
@@ -24,6 +25,7 @@ export const TableInner = ({
   value,
   onChange,
 }: TableInnerProps): ReturnType<FC> => {
+  const computer = useComputer();
   return (
     <organisms.EditorTable
       onAddColumn={() => {
@@ -53,6 +55,7 @@ export const TableInner = ({
       onValidateCell={(column, text) =>
         parseCell(column.cellType, text) != null
       }
+      parseUnit={computer.getUnitFromText.bind(computer)}
       value={value}
     />
   );

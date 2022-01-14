@@ -1,7 +1,14 @@
-import { inferStatement } from '../infer';
+import { inferExpression, inferStatement } from '../infer';
 import { evaluate as evaluateStatement, RuntimeError } from '../interpreter';
 
-import { AST, ExternalDataMap, AutocompleteName, serializeType } from '..';
+import {
+  AST,
+  ExternalDataMap,
+  AutocompleteName,
+  serializeType,
+  parseOneBlock,
+  Units,
+} from '..';
 import { captureException } from '../reporting';
 import {
   ComputePanic,
@@ -17,7 +24,7 @@ import { ParseRet, updateParse } from './parse';
 import { ComputationRealm } from './ComputationRealm';
 import { build as t } from '../type';
 import { getAllBlockLocations, getGoodBlocks, getStatement } from './utils';
-import { anyMappingToMap } from '../utils';
+import { anyMappingToMap, isExpression } from '../utils';
 
 /*
  - Skip cached stuff
@@ -273,5 +280,17 @@ export class Computer {
       (stmt.type === 'literal' ||
         (stmt.type === 'assign' && stmt.args[1].type === 'literal'))
     );
+  }
+
+  async getUnitFromText(text: string): Promise<Units | null> {
+    const ast = parseOneBlock(text);
+    if (!isExpression(ast.args[0])) {
+      return null;
+    }
+    const expr = await inferExpression(
+      this.computationRealm.inferContext,
+      ast.args[0]
+    );
+    return expr.unit;
   }
 }

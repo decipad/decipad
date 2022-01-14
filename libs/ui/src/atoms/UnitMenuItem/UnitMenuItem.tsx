@@ -1,0 +1,117 @@
+import { FC, useEffect, useReducer } from 'react';
+import { css } from '@emotion/react';
+import { noop } from '@decipad/utils';
+import { Item } from '@radix-ui/react-dropdown-menu';
+import { Units } from '@decipad/language';
+import {
+  cssVar,
+  grey250,
+  grey270,
+  p12Medium,
+  p13Medium,
+  setCssVar,
+} from '../../primitives';
+
+const menuItemStyles = css({
+  border: `1px solid ${grey250.rgb}`,
+  borderRadius: '6px',
+  ':focus-within': {
+    borderColor: `${grey270.rgb}`,
+  },
+
+  display: 'flex',
+});
+
+const inputStyles = css(p13Medium, {
+  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+  ':focus-within': {
+    ...setCssVar('currentTextColor', cssVar('normalTextColor')),
+  },
+
+  borderRadius: '6px',
+  minWidth: 0,
+  padding: '6px 12px',
+});
+
+const buttonStyles = css(p12Medium, {
+  background: cssVar('highlightColor'),
+  ':hover, :focus': {
+    background: cssVar('strongHighlightColor'),
+  },
+
+  borderRadius: '6px',
+  margin: '2px',
+  padding: '4px 8px',
+});
+
+type Unit = Units | null;
+
+type UnitsAction =
+  | { type: 'text'; value: string }
+  | { type: 'unit'; value: Unit };
+
+interface UnitsState {
+  text: string;
+  unit: Unit;
+}
+
+const initialState: UnitsState = {
+  text: '',
+  unit: null,
+};
+
+function reducer(state: UnitsState, action: UnitsAction): UnitsState {
+  switch (action.type) {
+    case 'text':
+      return { ...state, text: action.value };
+    case 'unit':
+      return { ...state, unit: action.value };
+  }
+}
+
+interface UnitMenuItemProps {
+  readonly onSelect?: (unit: Unit) => void;
+  readonly parseUnit?: (value: string) => Promise<Unit>;
+}
+
+export const UnitMenuItem = ({
+  onSelect = noop,
+  parseUnit = () => Promise.resolve(null),
+}: UnitMenuItemProps): ReturnType<FC> => {
+  // TODO: logic for focusing on arrow key and not blurring when user has written something
+  const [state, dispatch] = useReducer(reducer, initialState);
+  useEffect(() => {
+    if (state.text.length > 0) {
+      (async () => {
+        try {
+          const unit = await parseUnit(state.text);
+          dispatch({ type: 'unit', value: unit });
+        } catch {
+          dispatch({ type: 'unit', value: null });
+        }
+      })();
+    }
+  }, [state.text, parseUnit]);
+  return (
+    <Item css={menuItemStyles} onSelect={() => onSelect(state.unit)}>
+      <input
+        css={inputStyles}
+        defaultValue=""
+        onClick={(e) => {
+          // Prevent propagation to the MenuItem which will try to select itself
+          // as an option and close the dropdown
+          e.stopPropagation();
+        }}
+        onChange={(e) => {
+          dispatch({ type: 'text', value: e.target.value });
+        }}
+        placeholder="Create a custom unit"
+      />
+      {state.unit != null && (
+        <button css={buttonStyles} onClick={() => onSelect(state.unit)}>
+          Add new
+        </button>
+      )}
+    </Item>
+  );
+};

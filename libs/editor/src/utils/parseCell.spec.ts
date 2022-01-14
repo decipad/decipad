@@ -1,3 +1,4 @@
+import Fraction from '@decipad/fraction';
 import { prettyPrintAST } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
 import { TableCellType } from '@decipad/ui';
@@ -13,6 +14,60 @@ it('turns cells into AST nodes', () => {
   expect(
     testParseCell({ kind: 'number', unit: null }, '123')
   ).toMatchInlineSnapshot(`"123"`);
+  expect(
+    testParseCell(
+      {
+        kind: 'number',
+        unit: {
+          type: 'units',
+          args: [
+            {
+              exp: 1n,
+              known: false,
+              multiplier: new Fraction(1, 1),
+              unit: 'bananas',
+            },
+
+            {
+              exp: -2n,
+              known: true,
+              multiplier: new Fraction(1000, 1),
+              unit: 'm',
+            },
+          ],
+        },
+      },
+
+      '123'
+    )
+  ).toMatchInlineSnapshot(`"(* 123 (/ (ref bananas) (^ (ref km) 2)))"`);
+  expect(
+    testParseCell(
+      {
+        kind: 'number',
+        unit: {
+          type: 'units',
+          args: [
+            {
+              exp: 1n,
+              known: true,
+              multiplier: new Fraction(1, 1),
+              unit: 'm',
+            },
+
+            {
+              exp: 1n,
+              known: true,
+              multiplier: new Fraction(1, 1),
+              unit: 's',
+            },
+          ],
+        },
+      },
+
+      '123'
+    )
+  ).toMatchInlineSnapshot(`"(* 123 (* (ref m) (ref s)))"`);
   expect(testParseCell({ kind: 'string' }, '123')).toMatchInlineSnapshot(
     `"\\"123\\""`
   );

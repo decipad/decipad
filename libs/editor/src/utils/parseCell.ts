@@ -1,5 +1,5 @@
 import Fraction from '@decipad/fraction';
-import { AST } from '@decipad/language';
+import { AST, getMultiplier, parseOneBlock } from '@decipad/language';
 import { TableCellType } from '@decipad/ui';
 import { getDefined } from '@decipad/utils';
 import { parse } from 'date-fns';
@@ -12,10 +12,26 @@ export function parseCell(
   switch (cellType.kind) {
     case 'number': {
       const n = Number(text);
-      if (!Number.isNaN(n)) {
-        return astNode('literal', 'number' as const, new Fraction(n || 0));
+      if (Number.isNaN(n)) {
+        return null;
       }
-      return null;
+
+      const literal = astNode(
+        'literal',
+        'number' as const,
+        new Fraction(n || 0)
+      );
+      const unit = unitToAST(cellType.unit);
+
+      if (unit == null) {
+        return literal;
+      }
+
+      return astNode(
+        'function-call',
+        astNode('funcref', '*'),
+        astNode('argument-list', literal, unit)
+      );
     }
     case 'string': {
       return astNode('literal', 'string' as const, text);
@@ -27,6 +43,41 @@ export function parseCell(
 
       return dateToAST(cellType, asDate);
     }
+  }
+}
+
+function unitToAST(
+  unit: Extract<TableCellType, { kind: 'number' }>['unit']
+): AST.Expression | null {
+  if (unit == null) {
+    return null;
+  }
+
+  // NOTE: Until we can have negative exponents (see
+  // https://linear.app/decipad/issue/ENG-251/negative-exponents-throw-a-syntax-error) we need to
+  // invert unit expressions (i.e. turn `miles*hour^-1` into `miles/hour`).
+  const stringifiedUnit = unit?.args
+    .map(
+      (arg) =>
+        `${getMultiplier(arg)[0]}${arg.unit}${
+          arg.exp !== 1n ? `^${arg.exp < 0n ? arg.exp * -1n : arg.exp}` : ''
+        }`
+    )
+    .reduce(
+      (rest, current, index) =>
+        index === 0
+          ? current
+          : `${rest}${unit.args[index].exp > 0n ? '*' : '/'}${current}`,
+      ''
+    );
+
+  try {
+    // NOTE: seems more error prone to generate an AST from the Units object than to stringify the
+    // units back to the language and parse the AST.
+    const ast = parseOneBlock(stringifiedUnit);
+    return ast.args.length > 0 ? (ast.args[0] as AST.Expression) : null;
+  } catch {
+    return null;
   }
 }
 

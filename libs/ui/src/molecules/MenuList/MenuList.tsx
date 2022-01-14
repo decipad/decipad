@@ -8,7 +8,7 @@ import {
   DropdownMenuProps,
 } from '@radix-ui/react-dropdown-menu';
 
-import { MenuItem, TriggerMenuItem } from '../../atoms';
+import { UnitMenuItem, MenuItem, TriggerMenuItem } from '../../atoms';
 import { cssVar, grey300, transparency } from '../../primitives';
 
 const shadow1 = transparency(grey300, 0.02).rgba;
@@ -51,7 +51,9 @@ export const MenuList = ({
           }
           if (
             isElement(child) &&
-            (child.type === MenuItem || child.type === MenuList)
+            (child.type === MenuItem ||
+              child.type === UnitMenuItem ||
+              child.type === MenuList)
           ) {
             return child;
           }

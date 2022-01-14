@@ -225,6 +225,11 @@ export const setExponent = (unit: Unit, newExponent: bigint) =>
 
 export const inverseExponent = (unit: Unit) => setExponent(unit, -unit.exp);
 
+export const getMultiplier = (unit: Unit): string[] => {
+  const multiPrefix = unit.multiplier ? unit.multiplier.valueOf() : 1;
+  return multipliersToPrefixes[multiPrefix as AvailablePrefixes];
+};
+
 const stringifyUnit = (unit: Unit) => {
   const symbol = singular(unit.unit);
   const pretty = prettyForSymbol[symbol];

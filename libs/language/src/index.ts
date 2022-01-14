@@ -37,6 +37,7 @@ export {
   Type,
   build as buildType,
   deserializeType,
+  getMultiplier,
   InferError,
   serializeType,
   stringifyUnits,

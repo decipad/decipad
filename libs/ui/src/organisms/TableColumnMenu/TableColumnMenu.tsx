@@ -1,6 +1,7 @@
 import { ComponentProps, ReactNode } from 'react';
-import { Number, Placeholder, Shapes, Text, Trash } from '../../icons';
-import { MenuItem, TriggerMenuItem } from '../../atoms';
+import { stringifyUnits } from '@decipad/language';
+import { All, Number, Placeholder, Shapes, Text, Trash } from '../../icons';
+import { UnitMenuItem, MenuItem, TriggerMenuItem } from '../../atoms';
 import { MenuList } from '../../molecules';
 import { noop } from '../../utils';
 import {
@@ -11,7 +12,8 @@ import {
 } from '../../lib/table';
 
 interface TableColumnMenuProps
-  extends Pick<ComponentProps<typeof MenuList>, 'onOpenChange'> {
+  extends Pick<ComponentProps<typeof MenuList>, 'onOpenChange'>,
+    Pick<ComponentProps<typeof UnitMenuItem>, 'parseUnit'> {
   readonly onChangeColumnType?: (type: TableCellType) => void;
   readonly onRemoveColumn?: () => void;
   readonly trigger: ReactNode;
@@ -22,6 +24,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
   onChangeColumnType = noop,
   onOpenChange,
   onRemoveColumn = noop,
+  parseUnit,
   trigger,
   type,
 }) => (
@@ -29,6 +32,17 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
     <MenuList
       trigger={<TriggerMenuItem icon={<Shapes />}>Change type</TriggerMenuItem>}
     >
+      <UnitMenuItem
+        onSelect={(unit) => {
+          onChangeColumnType({ kind: 'number', unit });
+        }}
+        parseUnit={parseUnit}
+      />
+      {type.kind === 'number' && type.unit != null && (
+        <MenuItem icon={<All />} selected>
+          {stringifyUnits(type.unit, 1)}
+        </MenuItem>
+      )}
       <MenuItem
         icon={<Number />}
         onSelect={() => onChangeColumnType(getNumberType())}
