@@ -4,7 +4,7 @@ import { CodeError } from './CodeError';
 
 const args = {
   message: 'This operation requires matching units',
-  url: 'https://dev.decipad.com/docs/docs/language/composing-units',
+  url: 'https://dev.decipad.com/docs/language/errors#expected-unit',
 };
 
 export default {
