@@ -76,7 +76,7 @@ function specToString(spec: ErrSpec): string {
       return `This operation requires a ${expected} and a ${got} was entered`;
     }
     case 'expected-unit': {
-      return 'This operation requires matching units';
+      return 'This operation requires compatible units';
     }
     case 'expected-arg-count': {
       const [fname, expected, got] = spec.expectedArgCount;

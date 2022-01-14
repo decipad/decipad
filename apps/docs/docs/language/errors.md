@@ -47,19 +47,38 @@ Fruits = {
     Oranges = [1 orange],
     Pears = [2 pears]
 }
+==> {
+    Oranges = [1 orange],
+    Pears = [2 pears]
+}
 ```
 
 ## Expected unit
 
 :::caution `expected-unit`
-This operation requires matching units
+This operation requires compatible units
 :::
 
 You cannot add incompatible types.
 
 ```deci live
 5 apples + 5 oranges
-==> This operation requires matching units
+==> This operation requires compatible units
+```
+
+You can also get this error if you try to perform an operation in incompatible units
+
+```deci live
+1 month + 1 day
+==> This operation requires compatible units
+```
+
+This is because different months have different amount of days.
+
+```deci live
+DaysInMonth = 31 days
+DaysInMonth + 1 day
+==> 32 days
 ```
 
 ## Expected but got
@@ -116,5 +135,40 @@ You can fix it by providing fixing the typo:
 ```deci live
 Date = date(2025)
 Date + 1 year
-==> 2026
+==> year 2026
+```
+
+## Mismatched Specificity
+
+:::caution `mismatched-specificity`
+Expected time specific up to the year, but got day
+:::
+
+You are trying to do an operation on a date with a different granularity.
+
+```deci live
+date(2022) + 1 day
+==> Expected time specific up to the year, but got day
+```
+
+But adding a year works:
+
+```deci live
+date(2022) + 1 year
+==> year 2023
+```
+
+If you want to add a day you need to define the granularity of your date at that level:
+
+```deci live
+date(2022-06-30) + 1 day
+==> day 2022-07-01
+```
+
+You can fix it by providing fixing the typo:
+
+```deci live
+Date = date(2025)
+Date + 1 year
+==> year 2026
 ```
