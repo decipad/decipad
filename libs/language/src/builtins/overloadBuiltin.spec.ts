@@ -37,7 +37,7 @@ it('chooses the correct overload for a type', () => {
     t.string()
   );
   expect(getDefined(plus.functor)([t.number(), t.string()]).errorCause).toEqual(
-    InferError.badOverloadedBuiltinCall('+', ['number', 'string'])
+    InferError.badOverloadedBuiltinCall('+', [t.number(), t.string()])
   );
 });
 
