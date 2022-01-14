@@ -1,7 +1,7 @@
 import { Result } from '@decipad/language';
 import { css } from '@emotion/react';
-import { ReactNode } from 'react';
-import { CodeError, CodeErrorProps } from '../../atoms';
+import { ComponentProps, ReactNode } from 'react';
+import { CodeError } from '../../atoms';
 import { CodeResult } from '..';
 import { code, cssVar, p14Regular, setCssVar } from '../../primitives';
 
@@ -44,7 +44,7 @@ interface CodeLineProps {
   readonly children: ReactNode;
   readonly displayInline?: boolean;
   readonly result?: Result;
-  readonly syntaxError?: CodeErrorProps;
+  readonly syntaxError?: ComponentProps<typeof CodeError>;
 }
 
 export const CodeLine = ({

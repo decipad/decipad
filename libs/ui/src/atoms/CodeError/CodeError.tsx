@@ -25,7 +25,7 @@ const urlStyles = css(p12Regular, {
   textDecoration: 'underline',
 });
 
-export interface CodeErrorProps {
+interface CodeErrorProps {
   message: string;
   url: string;
 }
