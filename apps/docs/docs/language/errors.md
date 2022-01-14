@@ -48,8 +48,8 @@ Fruits = {
     Pears = [2 pears]
 }
 ==> {
-    Oranges = [1 orange],
-    Pears = [2 pears]
+  Oranges = [ 1 oranges ],
+  Pears = [ 2 pears ]
 }
 ```
 
