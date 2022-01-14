@@ -9,7 +9,7 @@ const config = {
   baseUrl: '/docs/',
   onBrokenLinks: 'warn',
   onBrokenMarkdownLinks: 'warn',
-  favicon: '../img/deci-logo-brand.png',
+  favicon: '/img/deci-logo-brand.png',
   organizationName: 'decipad', // Usually your GitHub org/user name.
   projectName: 'decipad', // Usually your repo name.
 
@@ -52,7 +52,7 @@ const config = {
         title: 'Decipad',
         logo: {
           alt: 'Decipad',
-          src: '../img/deci-logo-brand.png',
+          src: '/img/deci-logo-brand.png',
         },
         items: [
           {
