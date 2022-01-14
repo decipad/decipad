@@ -27,15 +27,14 @@ jobs:
         with:
           node-version: 14
 
-      - name: Cache NPM
+      - name: Cache yarn
+        id: yarn-cache
         uses: actions/cache@v2
         with:
-          path: |
-            ~/.npm
-            ~/.cache
-          key: npm-and-cypress-${{ hashFiles('package-lock.json') }}
+          path: ~/.cache/yarn
+          key: yarn-cache-${{ hashFiles('yarn.lock') }}
           restore-keys: |
-            npm-and-cypress-
+            yarn-cache-
 
       - name: Install
         run: yarn install
@@ -47,7 +46,7 @@ jobs:
           path: |
             node_modules/.cache
             dist
-          key: nx-node-modules-cache-${{ hashFiles('package-lock.json') }}
+          key: nx-node-modules-cache-${{ hashFiles('yarn.lock') }}
           restore-keys: |
             nx-node-modules-cache-
 
@@ -89,6 +88,9 @@ jobs:
           arc env staging DISCORD_APP_ID '${{secrets.DISCORD_APP_ID}}'
           arc env staging NODE_OPTIONS --enable-source-maps
           cd ../..
+
+          export NEXT_PUBLIC_ANALYTICS_WRITE_KEY=${{secrets.DEV_ANALYTICS_WRITE_KEY}}
+
           yarn deploy:pr
           scripts/push-sam.sh
 

@@ -15,10 +15,16 @@
       "path": "../../libs/interfaces"
     },
     {
+      "path": "../../libs/language"
+    },
+    {
       "path": "../../libs/ui"
     },
     {
       "path": "../../libs/queries"
+    },
+    {
+      "path": "../../libs/client-events"
     }
   ]
 }

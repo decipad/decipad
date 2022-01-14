@@ -5,12 +5,12 @@ import Fraction from '@decipad/fraction';
 
 import { AST, buildType, Interpreter } from '.';
 import { getDefined, zip } from './utils';
-import { parse } from './parser';
-import { prettyPrintAST } from './parser/utils';
+import { parseBlock } from './parser';
 import { runOne, Realm } from './interpreter';
 import { inferStatement, makeContext as makeInferContext } from './infer';
 import { stringifyDate } from './date';
 import { Type } from './type';
+import { validateResult } from './result';
 
 type Colorizer = (s: string) => string;
 export const stringifyResult = (
@@ -18,13 +18,15 @@ export const stringifyResult = (
   type: Type,
   color: Colorizer = chalk.blue
 ): string => {
+  validateResult(type, result);
+
   if (type.rangeOf != null) {
     const [start, end] = result as Interpreter.OneResult[];
-    return `range [ ${stringifyResult(
+    return `range(${stringifyResult(
       start,
       type.rangeOf,
       color
-    )} through ${stringifyResult(end, type.rangeOf, color)} ]`;
+    )} to ${stringifyResult(end, type.rangeOf, color)})`;
   }
 
   if (type.date != null) {
@@ -89,23 +91,7 @@ export const stringifyResult = (
 };
 
 const wrappedParse = (source: string): AST.Statement | null => {
-  const parsed = parse([
-    {
-      id: '<repl>',
-      source,
-    },
-  ])[0];
-
-  /* istanbul ignore if */
-  if (parsed.solutions.length > 1) {
-    console.error('Ambiguous parsed syntax!');
-
-    for (let i = 0; i < parsed.solutions.length; i++) {
-      console.error(`Solution ${i + 1}: `, prettyPrintAST(parsed.solutions[i]));
-    }
-
-    return null;
-  }
+  const parsed = parseBlock({ id: '<repl>', source });
 
   return parsed.solutions[0]?.args?.[0] ?? null;
 };

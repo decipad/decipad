@@ -149,6 +149,9 @@
     },
     "initial-workspace": {
       "tags": []
+    },
+    "client-events": {
+      "tags": []
     }
   }
 }
