@@ -5,10 +5,8 @@ import {
   waitForEditorToLoad,
   createPadFromUpdates,
   getPadName,
-  getPadContent,
 } from './page-utils/Pad';
 import docUpdateData from './__fixtures__/001-notebook-encoded-update.json';
-import docRenderedData from './__fixtures__/001-notebook-rendered.json';
 
 describe('load notebook', () => {
   let user: User;
@@ -34,6 +32,14 @@ describe('load notebook', () => {
       'Negotiating your VC first priced round as a founder'
     );
 
-    expect(await getPadContent()).toMatchObject(docRenderedData);
+    const textNode = await page.$(
+      'text=You can change the participation and multiplier above, and it will be reflected in the calculation below'
+    );
+    expect(textNode).not.toBeNull();
+
+    await page.pause();
+
+    const cellNode = await page.$('text=1,024,000,000');
+    expect(cellNode).not.toBeNull();
   });
 });

@@ -37,7 +37,6 @@ export async function goToPlayground() {
 
 export async function getPadName() {
   const $name = await page.$('[contenteditable] h1');
-  await page.pause();
   expect($name).not.toBeNull();
   return (await $name!.textContent())!.trim();
 }
@@ -119,7 +118,6 @@ export async function navigateToNotebook(
   notebookId: string
 ) {
   await page.goto(`/workspaces/${workspaceId}/pads/pad-title:${notebookId}`);
-  await page.pause();
 }
 
 export async function createPadFromUpdates(
