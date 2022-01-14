@@ -2,13 +2,7 @@
 import Fraction from '@decipad/fraction';
 import { singular } from 'pluralize';
 import { Time, Interpreter, Units } from '..';
-import {
-  AnyMapping,
-  anyMappingToMap,
-  filterUnzipped,
-  getDefined,
-  getInstanceof,
-} from '../utils';
+import { filterUnzipped, getDefined, getInstanceof } from '../utils';
 import {
   addTimeQuantity,
   cleanDate,
@@ -197,10 +191,6 @@ export class TimeQuantity implements Value {
         );
       }
     }
-  }
-
-  static fromMapping(mapping: AnyMapping<bigint>) {
-    return new TimeQuantity(anyMappingToMap(mapping) as Map<Time.Unit, bigint>);
   }
 
   static fromUnits(number: bigint, units: Units): TimeQuantity {
