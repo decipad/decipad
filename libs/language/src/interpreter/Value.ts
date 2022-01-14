@@ -111,7 +111,7 @@ export class BooleanValue implements Value {
 }
 
 export class Date implements Value {
-  specificity: Time.Specificity = 'time';
+  specificity: Time.Specificity;
   moment: bigint;
 
   constructor(moment: bigint, specificity: Time.Specificity) {
@@ -134,16 +134,12 @@ export class Date implements Value {
    * Dates such as month, day and year, have a start and end. getData() gets us the first millisecond of that range. getEnd gets us the last.
    */
   getEnd() {
-    if (this.specificity === 'time') {
-      return this.moment;
-    } else {
-      return (
-        addTimeQuantity(
-          this.moment,
-          new TimeQuantity({ [this.specificity]: 1 })
-        ) - 1n
-      );
-    }
+    return (
+      addTimeQuantity(
+        this.moment,
+        new TimeQuantity({ [this.specificity]: 1 })
+      ) - 1n
+    );
   }
 
   getEndDate() {
