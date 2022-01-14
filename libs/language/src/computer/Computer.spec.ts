@@ -281,7 +281,7 @@ it('creates a result from an error', () => {
   expect(resultFromError(new Error('panic: Message!'), ['blockid', 3]).type)
     .toMatchInlineSnapshot(`
     Object {
-      "errorCause": ErrSpec:free-form("message" => "An internal fatal error has occurred"),
+      "errorCause": ErrSpec:free-form("message" => "Internal Error: Message!. Please contact support"),
       "kind": "type-error",
     }
   `);
