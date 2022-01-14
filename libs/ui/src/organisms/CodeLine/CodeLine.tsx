@@ -4,8 +4,9 @@ import { ComponentProps, ReactNode } from 'react';
 import { CodeError } from '../../atoms';
 import { CodeResult } from '..';
 import { code, cssVar, p14Regular, setCssVar } from '../../primitives';
+import { codeBlock } from '../../styles';
 
-const lineHeight = 34 / 14;
+const { lineHeight } = codeBlock;
 
 const styles = css(code, {
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
@@ -26,7 +27,7 @@ const styles = css(code, {
   },
 });
 
-const inlineStyles = css(p14Regular, {
+const inlineResultStyles = css(p14Regular, {
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 
   justifySelf: 'end',
@@ -56,7 +57,7 @@ export const CodeLine = ({
   return (
     <div css={styles}>
       <code>{children}</code>
-      <output css={inlineStyles} contentEditable={false}>
+      <output css={inlineResultStyles} contentEditable={false}>
         {!syntaxError && displayInline && result && (
           <CodeResult {...result} variant="inline" />
         )}
