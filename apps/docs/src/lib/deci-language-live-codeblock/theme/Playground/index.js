@@ -12,7 +12,7 @@ import styles from './styles.module.css';
 // global shenanigans
 require('./pollute-global');
 
-const { Computer } = require('@decipad/language');
+const { Computer, InferError } = require('@decipad/language');
 const {
   CodeResult,
 } = require('../../../../../../../libs/ui/src/organisms/CodeResult/CodeResult');
@@ -36,7 +36,7 @@ function resultsContextFromComputerResult(blockId, result) {
           (res) => res.type.errorCause != null
         );
         if (resultWithError) {
-          error = resultWithError.type.errorCause.errType;
+          error = new InferError(resultWithError.type.errorCause).message;
         }
       }
       const lastResult = update.results[update.results.length - 1];
