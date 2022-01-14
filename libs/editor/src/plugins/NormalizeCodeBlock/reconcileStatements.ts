@@ -4,7 +4,7 @@ import { getDefined } from '@decipad/utils';
 import { getCodeLineText, incrementLastElementOfPath } from './utils';
 import { CodeBlockElement, CodeLineElement } from '../../utils/elements';
 import { ELEMENT_CODE_LINE } from '../../utils/elementTypes';
-import { getCodeBlockOffsets, reinstateOffsets } from './offsets';
+import { getCodeBlockOffsets, reinstateCursorOffsets } from './offsets';
 
 function reconcileCodeLineByMergingWithNext(
   editor: Editor,
@@ -119,7 +119,7 @@ export function reconcileStatements(
         childIndex,
       ]);
       if (changed) {
-        reinstateOffsets(editor, codeBlockPath, offsets);
+        reinstateCursorOffsets(editor, codeBlockPath, offsets);
         return true;
       }
     }

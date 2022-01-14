@@ -1,5 +1,8 @@
 import { createEditor, Descendant, Location, Transforms } from 'slate';
-import { getCodeBlockOffsets, reinstateOffsets } from './offsets';
+import {
+  getCodeBlockOffsets,
+  reinstateCursorOffsets as reinstateOffsets,
+} from './offsets';
 
 describe('offsets', () => {
   it('works getting offset from an editor with no selection', () => {

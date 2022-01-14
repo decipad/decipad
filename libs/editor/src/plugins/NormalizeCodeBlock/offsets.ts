@@ -116,7 +116,7 @@ function getSelectionFromOffsets(
   return sel;
 }
 
-export function reinstateOffsets(
+export function reinstateCursorOffsets(
   editor: Editor,
   codeBlockPath: Path,
   offsets: Offsets
