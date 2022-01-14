@@ -23,11 +23,7 @@ test('should show confirmation email on login attempt', async () => {
   await page.waitForSelector('text=/continue/i');
   await page.click('text=/continue/i');
 
-  await expect(
-    page.waitForNavigation({
-      url: '/verifyEmail',
-    })
-  ).resolves.not.toThrow();
+  await page.waitForNavigation({ url: '/verifyEmail' })
 
   expect(await page.isVisible('text=/check your email/i')).toBe(true);
 });
