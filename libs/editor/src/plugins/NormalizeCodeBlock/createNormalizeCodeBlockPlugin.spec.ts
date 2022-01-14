@@ -1,8 +1,11 @@
-import { Descendant } from 'slate';
+import { Descendant, Editor } from 'slate';
+import { Element } from '../../utils/elements';
+import { ELEMENT_CODE_BLOCK } from '../../utils/elementTypes';
 import {
   createEditorWithEmptyCodeBlock,
   createEditorWithTestNodes,
   codeLine,
+  createEmptyEditor,
 } from './testUtils';
 
 describe('splitAndMergeCodeStatementsPlugin', () => {
@@ -185,6 +188,24 @@ describe('splitAndMergeCodeStatementsPlugin', () => {
       {
         type: 'code_block',
         children: [codeLine(''), codeLine('t = {\n\n}'), codeLine('b = 2')],
+      },
+    ]);
+  });
+
+  it('applies a split and a merge at once', () => {
+    const editor = createEmptyEditor();
+    editor.children = [
+      {
+        type: ELEMENT_CODE_BLOCK,
+        children: [codeLine('123\n(42 +'), codeLine('1337)')],
+      } as Element,
+    ];
+    Editor.normalize(editor, { force: true });
+
+    expect(editor.children).toMatchObject([
+      {
+        type: 'code_block',
+        children: [codeLine('123'), codeLine('(42 +\n1337)')],
       },
     ]);
   });

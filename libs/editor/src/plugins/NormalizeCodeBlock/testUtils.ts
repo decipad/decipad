@@ -1,6 +1,7 @@
-import { createEditor, Editor, Descendant } from 'slate';
+import { createEditorPlugins } from '@udecode/plate';
+import { Editor, Descendant } from 'slate';
 import { CodeLineElement } from '../../utils/elements';
-import { withNormalizeCodeBlock } from './createNormalizeCodeBlockPlugin';
+import { createNormalizeCodeBlockPlugin } from './createNormalizeCodeBlockPlugin';
 
 export function codeLine(code: string): CodeLineElement {
   return {
@@ -14,8 +15,8 @@ export function codeLine(code: string): CodeLineElement {
 }
 
 export function createEmptyEditor(): Editor {
-  const plugin = withNormalizeCodeBlock();
-  return plugin(createEditor());
+  const plugin = createNormalizeCodeBlockPlugin();
+  return createEditorPlugins({ plugins: [plugin] });
 }
 
 export function createEditorWithEmptyCodeBlock(): Editor {
