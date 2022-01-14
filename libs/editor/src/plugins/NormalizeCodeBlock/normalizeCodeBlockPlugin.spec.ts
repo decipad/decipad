@@ -56,7 +56,6 @@ describe('splitAndMergeCodeStatementsPlugin', () => {
     expect(editor.children).toMatchObject([
       {
         type: 'code_block',
-        // TODO: remove the first \n
         children: [codeLine('a = (1\nt = {\n\n}\nb = 2')],
       },
     ]);
@@ -73,7 +72,6 @@ describe('splitAndMergeCodeStatementsPlugin', () => {
     expect(editor.children).toMatchObject([
       {
         type: 'code_block',
-        // TODO: remove the first \n
         children: [codeLine('a = (1\nt = {\n\n}\nb = 2')],
       },
     ]);
