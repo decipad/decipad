@@ -12,7 +12,7 @@ import styles from './styles.module.css';
 // global shenanigans
 require('./pollute-global');
 
-const { Computer, InferError } = require('@decipad/language');
+const { Computer } = require('@decipad/language');
 const {
   CodeResult,
 } = require('../../../../../../../libs/ui/src/organisms/CodeResult/CodeResult');
@@ -30,21 +30,23 @@ function identityFn(o) {
 function resultsContextFromComputerResult(blockId, result) {
   for (const update of result.updates) {
     if (update.blockId === blockId) {
-      let error = update.isSyntaxError ? new TypeError(update.error) : null;
-      if (
-        update.results.length > 0 &&
-        update.results[0].type.kind === 'type-error'
-      ) {
-        error = update.results[0].type.errorCause;
-        update.results = [];
+      let error = update.error && update.error.message;
+      if (!error) {
+        const resultWithError = update.results.find(
+          (res) => res.type.errorCause != null
+        );
+        if (resultWithError) {
+          error = resultWithError.type.errorCause.errType;
+        }
       }
+      const lastResult = update.results[update.results.length - 1];
       return [
         error,
         {
           blockResults: {
             [blockId]: {
               isSyntaxError: update.isSyntaxError,
-              results: [update.results[update.results.length - 1]],
+              results: [lastResult],
             },
           },
           indexLabels: result.indexLabels,
@@ -121,7 +123,7 @@ function LivePreviewOrError({ code: liveCode }) {
           const [computerError, contextValue] =
             resultsContextFromComputerResult(blockId, result);
           if (computerError) {
-            setError(new InferError(computerError));
+            setError(computerError);
           } else {
             setError(null);
           }
