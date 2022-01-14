@@ -2,9 +2,9 @@ import { NextPage } from 'next';
 
 const NotFound: NextPage = () => {
   return (
-    <div>
+    <main>
       <h1>Not found</h1>
-    </div>
+    </main>
   );
 };
 
