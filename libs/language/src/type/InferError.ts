@@ -98,7 +98,7 @@ function specToString(spec: ErrSpec): string {
     }
     case 'columnContainsInconsistentType': {
       const { cellType, got } = spec;
-      return `Column cannot contain both ${cellType.toBasicString()} and ${got.toBasicString()}`;
+      return `Column cannot contain both ${cellType.toBasicString()} and ${got.toBasicString()} #9wqi`;
     }
     case 'badOverloadedBuiltinCall': {
       const gotArgTypes = spec.gotArgTypes
@@ -109,7 +109,7 @@ function specToString(spec: ErrSpec): string {
     case 'cannotConvertBetweenUnits': {
       return `Don't know how to convert between units ${stringifyUnits(
         spec.fromUnit
-      )} and ${stringifyUnits(spec.toUnit)}`;
+      )} and ${stringifyUnits(spec.toUnit)} #2iy7`;
     }
     case 'cannotConvertToUnit': {
       return `Cannot convert to unit ${stringifyUnits(spec.toUnit)}`;

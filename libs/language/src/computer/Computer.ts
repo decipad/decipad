@@ -90,6 +90,10 @@ export const resultFromError = (
 ): InBlockResult => {
   const [blockId, statementIndex] = location;
 
+  error.message.replace(
+    /^panic: (.+)$/,
+    'Internal Error: $1. Please contact support'
+  );
   let { message } = error;
 
   if (!(error instanceof RuntimeError)) {
