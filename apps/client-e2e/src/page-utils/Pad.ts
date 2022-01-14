@@ -5,6 +5,7 @@ import { pads, tables } from '@decipad/services';
 import { withNewUser, timeout } from '../utils';
 import { clickNewPadButton, navigateToWorkspacePage } from './Workspace';
 import { navigateToPlayground } from './Playground';
+import { parseHTML, simplifyHTML } from '../utils/html';
 
 interface SetupOptions {
   createAndNavigateToNewPad?: boolean;
@@ -40,10 +41,22 @@ export async function getPadName() {
   return (await $name!.textContent())!.trim();
 }
 
-export async function getPadContent(): Promise<(string | null)[]> {
-  return Promise.all(
-    (await page.$$('[contenteditable]')).map((element) => element.textContent())
-  );
+export async function getPadContent() {
+  return (
+    await Promise.all(
+      await (
+        await Promise.all(
+          await Promise.all(
+            (
+              await page.$$('[contenteditable]')
+            ).map((element) => element.innerHTML())
+          )
+        )
+      ).map(parseHTML)
+    )
+  )
+    .flat()
+    .map(simplifyHTML);
 }
 
 export async function getPadRoot($page = page): Promise<ElementHandle | null> {
