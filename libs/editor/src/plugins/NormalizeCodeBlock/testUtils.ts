@@ -1,11 +1,12 @@
 import { createEditorPlugins } from '@udecode/plate';
 import { Editor, Descendant } from 'slate';
 import { CodeLineElement } from '../../utils/elements';
+import { ELEMENT_CODE_LINE } from '../../utils/elementTypes';
 import { createNormalizeCodeBlockPlugin } from './createNormalizeCodeBlockPlugin';
 
 export function codeLine(code: string): CodeLineElement {
   return {
-    type: 'code_line',
+    type: ELEMENT_CODE_LINE,
     children: [
       {
         text: code,

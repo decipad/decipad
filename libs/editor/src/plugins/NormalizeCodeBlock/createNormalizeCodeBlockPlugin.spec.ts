@@ -8,7 +8,7 @@ import {
   createEmptyEditor,
 } from './testUtils';
 
-describe('splitAndMergeCodeStatementsPlugin', () => {
+describe('the normalize code block plugin', () => {
   it('keeps one line intact', () => {
     const editor = createEditorWithEmptyCodeBlock();
     editor.apply({
