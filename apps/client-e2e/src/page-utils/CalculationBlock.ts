@@ -3,7 +3,7 @@ import { keyPress } from './Pad';
 
 interface CalculationBlockLine {
   code: string;
-  result: string | null;
+  result: string;
 }
 
 interface CalculationBlock {
@@ -19,11 +19,11 @@ export async function createCalculationBlock(decilang: string) {
 }
 
 async function stringifyCodeLineAndResult([codeLine, lineResult]: Readonly<
-  [ElementHandle, ElementHandle | null]
+  [ElementHandle, ElementHandle]
 >): Promise<CalculationBlockLine> {
   return {
     code: (await codeLine.textContent()) ?? '',
-    result: (await lineResult?.textContent()) ?? null,
+    result: (await lineResult.textContent()) ?? '',
   };
 }
 
@@ -37,7 +37,7 @@ async function fetchCalculationBlock(
   const codeLinesWithResults = await Promise.all(
     codeLines.map(
       async (codeLine) =>
-        [codeLine, await codeLine.$('//following::output')] as const
+        [codeLine, (await codeLine.$('//following::output'))!] as const
     )
   );
 
