@@ -23,4 +23,3 @@ Having issues with Decipad? Couldn't find what you needed? We've got you! Join o
 - Decipad works best in chromium based desktop browsers. We recommend you use a browser like Brave, Edge, Chrome, or similar.
 - It's early, you may run into some bugs or glitches 🐞. Just report them to our team on our [Discord channel](https://t.co/fJDR4AVWeY?amp=1) or use the Feedback button on Decipad
 - You can access Decipad on Safari, Firefox, or a mobile phone, but the experience might not be the best yet. We're working on it 💪
-- 
