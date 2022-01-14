@@ -11,10 +11,10 @@ Here you can get an overview of Decipad and learn how to use it.
 Decipad is an interactive document to gather information, build models in minutes and bring data-driven ideas to life.
 
 ## Looking for a quick start?
-Check out our 5 easy steps and <get started>
+Check out our 5 easy steps and _get started_
 
 ## Discover the Decipad language
-Learn how to use a more human way to make sense of numbers. Don’t be shy and explore our <language docs>
+Learn how to use a more human way to make sense of numbers. Don’t be shy and explore our _language docs_
 
 ## Get more help
 Having issues with Decipad? Couldn't find what you needed? We've got you! Join our [Discord channel](https://t.co/fJDR4AVWeY?amp=1) and ask the team for help, we can't wait to talk to you.
