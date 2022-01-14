@@ -14,12 +14,9 @@ export const withNormalizeCodeBlock = (): WithOverride => (editor) => {
 
   editor.normalizeNode = (entry) => {
     const [node, path] = entry as NodeEntry<Node>;
-    if (!Element.isElement(node)) {
-      return;
-    }
 
     // If the element is a code block, ensure its children are valid.
-    if (node && node.type === ELEMENT_CODE_BLOCK) {
+    if (Element.isElement(node) && node.type === ELEMENT_CODE_BLOCK) {
       const blockCode = codeBlockToCode(node);
       const statements = splitCodeIntoStatements(blockCode);
       if (statements.length) {
