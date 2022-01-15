@@ -15,11 +15,8 @@ it('can add composite quantities', () => {
   ).toEqual(d('2020-05-01'));
 
   expect(
-    addTimeQuantity(
-      d('2020-01-01'),
-      new TimeQuantity({ decade: 1n, month: 1n })
-    )
-  ).toEqual(d('2030-05-01'));
+    addTimeQuantity(d('2020'), new TimeQuantity({ decade: 1n, year: 1n }))
+  ).toEqual(d('2031'));
 });
 
 it('can add time quantities to a date', () => {

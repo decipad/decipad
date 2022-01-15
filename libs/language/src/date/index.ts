@@ -140,6 +140,10 @@ export const getSpecificity = (thing?: string | Unit): Time.Specificity => {
   if (unit) {
     unit = singular(unit);
 
+    if (unit === 'millennium') return 'year';
+    if (unit === 'century') return 'year';
+    if (unit === 'decade') return 'year';
+
     if (unit === 'quarter') return 'month';
 
     if (unit === 'week') return 'day';
