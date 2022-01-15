@@ -69,13 +69,13 @@ const config = {
         items: [
           {
             type: 'doc',
-            docId: 'essentials/getting-started-with-decipad',
+            docId: 'quick-start/get-started-with-decipad',
             position: 'left',
             label: 'Getting started',
           },
           {
             type: 'doc',
-            docId: 'essentials/help-and-support',
+            docId: 'quick-start/help-and-support',
             position: 'left',
             label: 'Help',
           },
@@ -89,11 +89,11 @@ const config = {
             items: [
               {
                 label: 'Getting started',
-                to: '/docs/essentials/getting-started-with-decipad',
+                to: '/docs/quick-start/get-started-with-decipad',
               },
               {
                 label: 'Help & Support',
-                to: '/docs/essentials/help-and-support',
+                to: '/docs/quick-start/help-and-support',
               },
               {
                 label: 'Technical Documentation',

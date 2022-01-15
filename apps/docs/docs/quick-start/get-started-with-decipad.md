@@ -4,7 +4,7 @@ sidebar_position: 5
 
 # Get started with Decipad
 
-## Step 1 - Create your first notebook 📓
+## Step 1 - Create your first notebook
 
 Think of a notebook as a place where narrative and data coexist. In a notebook, you can type text as well as type `/`to create calculation blocks and tables and easily move all of these up and down.
 
@@ -28,11 +28,11 @@ NameSomethingInDecipad = 300
 
 ## Step 4 - Use tables to add more data
 
-Type `/table` and easily add a table to your notebook. Data in a table can be text, numbers or dates. Same as with variables, you can name your table and use it as an input in an operation. Operations are not yet possible on tables, but we're working on it 💪
+Type `/table` and easily add a table to your notebook. Data in a table can be text, numbers or dates. Same as with variables, you can name your table and use it as an input in an operation.
 
 ![tables](https://user-images.githubusercontent.com/76447845/146926068-463a1bc4-e70d-443d-a05b-6f49dcecf310.gif)
 
-If you're a builder 🏗, you can always build your table using the [Decipad language](/docs/organising-your-data/tables).
+If you're a builder, you can always build your table using the [Decipad language](/docs/organising-your-data/tables).
 
 ```deci live
 SimpleTable = {
@@ -45,6 +45,6 @@ SimpleTable = {
 }
 ```
 
-## Step 5 - Share your work 👐🏻
-You've done it! You created your first notebook and now you can share it with the world. Click on the `Share` button on the right corner of your notebook to generate a public link that you can then copy and share it with anyone.
+## Step 5 - Share your work
 
+You've done it! You created your first notebook and now you can share it with the world. Click on the `Share` button on the right corner of your notebook to generate a public link that you can then copy and share it with anyone.
