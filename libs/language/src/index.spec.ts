@@ -1004,6 +1004,20 @@ describe('number units work together', () => {
     });
   });
 
+  it('calculates number from time quantity decade', async () => {
+    expect(await runCode(`(date(2031) - date(2030)) as decade`)).toMatchObject({
+      value: F(10),
+      type: number(U('years')),
+    });
+  });
+
+  it('calculates number from time quantity century', async () => {
+    expect(await runCode(`(date(2131) - date(2030)) as century`)).toMatchObject({
+      value: F(100),
+      type: number(U('years')),
+    });
+  });
+
   it('exponentiation works with expression as exponent', async () => {
     expect(
       await runCode(`
