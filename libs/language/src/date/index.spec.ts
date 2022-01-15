@@ -35,7 +35,8 @@ it('can sort specificities', () => {
 });
 
 it('can sort time units', () => {
-  expect(sortTimeUnits(['minute', 'month', 'day'])).toEqual([
+  expect(sortTimeUnits(['minute', 'month', 'day', 'century'])).toEqual([
+    'century',
     'month',
     'day',
     'minute',

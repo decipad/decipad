@@ -70,6 +70,12 @@ const numberToSubOrSuperscript: Record<string, string[]> = {
 };
 
 export const timeUnits = new Set([
+  'millennium',
+  'millenniums',
+  'century',
+  'centuries',
+  'decade',
+  'decades',
   'year',
   'years',
   'quarter',

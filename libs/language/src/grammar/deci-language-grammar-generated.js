@@ -58,7 +58,14 @@ const monthStrings = new Set([
   'December',
 ]);
 
+// fixme: duplicate, once again
 const timeUnitStrings = new Set([
+  'millennium',
+  'millenniums',
+  'century',
+  'centuries',
+  'decade',
+  'decades',
   'year',
   'years',
   'quarter',
