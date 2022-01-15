@@ -1,4 +1,10 @@
-import { UserInput, User, UserWithSecret } from '@decipad/backendtypes';
+import {
+  UserInput,
+  User,
+  UserWithSecret,
+  WorkspaceRecord,
+  PadRecord,
+} from '@decipad/backendtypes';
 import { nanoid } from 'nanoid';
 import { initialWorkspace } from '@decipad/initial-workspace';
 import tables from '@decipad/tables';
@@ -7,7 +13,16 @@ import { create as createPad } from '../pads/create';
 import { create as createContent } from '../pad-content';
 import timestamp from '../common/timestamp';
 
-async function createInitialWorkspace(workspaceName: string, user: User) {
+export interface UserCreationResult {
+  user: UserWithSecret;
+  workspaces: WorkspaceRecord[];
+  notebooks: PadRecord[];
+}
+
+async function createInitialWorkspace(
+  workspaceName: string,
+  user: User
+): Promise<Omit<UserCreationResult, 'user'>> {
   const workspace = await createWorkspace(
     {
       name: workspaceName,
@@ -15,7 +30,7 @@ async function createInitialWorkspace(workspaceName: string, user: User) {
     user
   );
 
-  await Promise.all(
+  const notebooks = await Promise.all(
     initialWorkspace.notebooks.map(async (notebook) => {
       const pad = await createPad(
         workspace.id,
@@ -26,11 +41,17 @@ async function createInitialWorkspace(workspaceName: string, user: User) {
       );
 
       await createContent(pad.id, notebook.content.children);
+      return pad;
     })
   );
+
+  return {
+    workspaces: [workspace],
+    notebooks,
+  };
 }
 
-export async function create(user: UserInput): Promise<UserWithSecret> {
+export async function create(user: UserInput): Promise<UserCreationResult> {
   const data = await tables();
 
   const newUser = {
@@ -65,7 +86,10 @@ export async function create(user: UserInput): Promise<UserWithSecret> {
   const firstName = userFirstName(newUser);
   const workspaceName = firstName ? `${firstName}'s Workspace` : 'My Workspace';
 
-  await createInitialWorkspace(workspaceName, newUser);
+  const { workspaces, notebooks } = await createInitialWorkspace(
+    workspaceName,
+    newUser
+  );
   await createWorkspace(
     {
       name: publicWorkspaceNameFor(newUser),
@@ -74,7 +98,11 @@ export async function create(user: UserInput): Promise<UserWithSecret> {
     newUser
   );
 
-  return newUser;
+  return {
+    user: newUser,
+    workspaces,
+    notebooks,
+  };
 }
 
 export function userFirstName(user: User): string {
