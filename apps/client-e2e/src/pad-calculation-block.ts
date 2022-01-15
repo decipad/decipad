@@ -10,7 +10,7 @@ import {
 } from './page-utils/CalculationBlock';
 
 describe('pad content', () => {
-  beforeAll(setUp);
+  beforeAll(() => setUp());
   beforeAll(waitForEditorToLoad);
 
   it('starts empty', async () => {
