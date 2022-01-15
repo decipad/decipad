@@ -119,7 +119,7 @@ add(5,10)
 ## Bad overloaded builtin call
 
 :::caution `bad-overloaded-builtin-call`
-The function + cannot be called with (string, number)
+The function + cannot be called with (string, years)
 :::
 
 You probably made an error while typing, and Decipad cannot calculate that operation:
@@ -127,7 +127,7 @@ You probably made an error while typing, and Decipad cannot calculate that opera
 ```deci live
 Date = date(2025)
 "Date" + 1 year
-==> The function + cannot be called with (string, number)
+==> The function + cannot be called with (string, years)
 ```
 
 You can fix it by providing fixing the typo:
