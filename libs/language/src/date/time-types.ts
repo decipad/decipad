@@ -28,12 +28,9 @@ export type JSDateUnit =
   | 'millisecond';
 
 /**
- * Specificity of a date in the language. quarter, week get turned into months, days. hours, minutes etc get turned into "time" because to the language all the time of day is the same type.
+ * Specificity of a date in the language. quarter, week, decade, century, millennium get turned into months, days. hours, minutes etc get turned into "time" because to the language all the time of day is the same type.
  */
 export type Specificity =
-  | 'millennium'
-  | 'century'
-  | 'decade'
   | 'year'
   | 'month'
   | 'day'
