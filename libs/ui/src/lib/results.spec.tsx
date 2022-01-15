@@ -1,4 +1,4 @@
-import { DateResult, NumberResult, TimeUnitsResult } from '../atoms';
+import { DateResult, NumberResult } from '../atoms';
 import {
   ColumnResult,
   InlineColumnResult,
@@ -55,10 +55,6 @@ describe('table result', () => {
       })
     ).toBe(Component);
   });
-});
-
-it('matches time units result type', async () => {
-  expect(getResultComponent(await runCode('[10 days]'))).toBe(TimeUnitsResult);
 });
 
 it('matches function result type', async () => {
