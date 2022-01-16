@@ -100,7 +100,7 @@ describe('sequence counts', () => {
   it('gets the size of a sequence of dates', () => {
     // We've got stars directing our fate
     // And we're praying it's not too late
-    // Millennium 
+    // Millennium
     expect(dateSeqSize('2000', '3000', 'millennium')).toEqual(2);
     expect(dateSeqSize('2000', '5000', 'millennium')).toEqual(4);
 
