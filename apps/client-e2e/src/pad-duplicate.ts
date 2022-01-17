@@ -12,7 +12,7 @@ import {
 describe('Duplicate pad', () => {
   let padToCopyIndex = -1;
   let padCopyIndex = -1;
-  beforeAll(setUp);
+  beforeAll(() => setUp());
 
   beforeAll(async () => {
     await page.keyboard.type('pad title here');
@@ -22,6 +22,7 @@ describe('Duplicate pad', () => {
     await page.keyboard.type('this is the second paragraph');
     await page.keyboard.press('Enter');
     await page.keyboard.type('this is the third paragraph');
+    await page.pause();
     expect(await page.$$('[contenteditable] p')).toHaveLength(4);
 
     await timeout(10000);
@@ -30,7 +31,7 @@ describe('Duplicate pad', () => {
     // make sure pad is there
     await waitForExpect(async () => {
       const pads = await getPadList();
-      expect(pads).toHaveLength(2);
+      expect(pads).toHaveLength(5);
       padToCopyIndex = pads.findIndex((pad) => pad.name === 'pad title here');
       expect(padToCopyIndex).toBeGreaterThanOrEqual(0);
     });

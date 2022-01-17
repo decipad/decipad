@@ -16,11 +16,11 @@ import {
   duplicate as duplicateSharedDoc,
 } from '@decipad/services/pads';
 import { subscribe } from '@decipad/services/pubsub';
-import tables from '@decipad/services/tables';
 import {
   ensurePrivateWorkspaceForUser,
   ensurePublicWorkspaceForUser,
 } from '@decipad/services/workspaces';
+import tables from '@decipad/tables';
 import { identity } from '@decipad/utils';
 import { UserInputError } from 'apollo-server-lambda';
 import assert from 'assert';

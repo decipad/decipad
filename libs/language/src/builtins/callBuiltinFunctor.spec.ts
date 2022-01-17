@@ -1,18 +1,19 @@
 import Fraction from '@decipad/fraction';
 import { Type, build as t, Unit, units } from '../type';
+import { U, F } from '../utils';
 
 import { callBuiltinFunctor } from './callBuiltinFunctor';
 
 const meter: Unit = {
   unit: 'meter',
-  exp: 1n,
+  exp: F(1),
   multiplier: new Fraction(1),
   known: true,
 };
 
 const second: Unit = {
   unit: 'second',
-  exp: 1n,
+  exp: F(1),
   multiplier: new Fraction(1),
   known: true,
 };
@@ -97,20 +98,12 @@ describe('callBuiltin', () => {
   });
 
   it('first', () => {
-    expect(callBuiltinFunctor('first', [t.number([meter])])).toEqual(
-      t.number([meter])
-    );
-
     expect(
       callBuiltinFunctor('first', [t.column(t.number([meter]), 3)])
     ).toEqual(t.number([meter]));
   });
 
   it('last', () => {
-    expect(callBuiltinFunctor('last', [t.number([meter])])).toEqual(
-      t.number([meter])
-    );
-
     expect(
       callBuiltinFunctor('last', [t.column(t.number([meter]), 3)])
     ).toEqual(t.number([meter]));
@@ -126,7 +119,7 @@ describe('callBuiltin', () => {
 });
 
 interface TestBuilderArgs {
-  type: 'string' | 'boolean' | 'number';
+  type: 'string' | 'boolean' | 'number' | 'month' | 'year';
   unit?: Unit[] | null;
 }
 type Builder = (a: TestBuilderArgs) => Type;
@@ -191,12 +184,58 @@ const typeDimTests: Record<string, Test> = {
       ]).errorCause
     ).not.toBeNull();
   },
+  '+': (build, build2, _, buildOut) => {
+    expect(
+      callBuiltinFunctor('+', [
+        build({ type: 'number' }),
+        build2({ type: 'number' }),
+      ])
+    ).toEqual(buildOut({ type: 'number' }));
+
+    expect(
+      callBuiltinFunctor('+', [
+        build({ type: 'month' }),
+        build2({ type: 'number', unit: U('month').args }),
+      ])
+    ).toEqual(buildOut({ type: 'month' }));
+
+    expect(
+      callBuiltinFunctor('+', [
+        build2({ type: 'number', unit: U('month').args }),
+        build({ type: 'month' }),
+      ])
+    ).toEqual(buildOut({ type: 'month' }));
+  },
+  '-': (build, build2, _, buildOut) => {
+    expect(
+      callBuiltinFunctor('-', [
+        build({ type: 'number' }),
+        build2({ type: 'number' }),
+      ])
+    ).toEqual(buildOut({ type: 'number' }));
+
+    expect(
+      callBuiltinFunctor('-', [
+        build({ type: 'month' }),
+        build2({ type: 'number', unit: U('month').args }),
+      ])
+    ).toEqual(buildOut({ type: 'month' }));
+
+    expect(
+      callBuiltinFunctor('-', [
+        build2({ type: 'number', unit: U('month').args }),
+        build({ type: 'month' }),
+      ]).errorCause
+    ).not.toBeNull();
+  },
 };
 
 for (const [testName, testFn] of Object.entries(typeDimTests)) {
   const buildScalar = ({ type, unit }: TestBuilderArgs) => {
     if (type === 'number') {
       return t.number(unit);
+    } else if (type === 'month' || type === 'year') {
+      return t.date(type);
     } else {
       return t[type]();
     }
