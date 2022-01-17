@@ -112,12 +112,12 @@ export const ElementTypeMenu = ({
         <ToggleElementButton
           currentBlockType={currentBlockType}
           type={ELEMENT_H2}
-          label="Subtitle"
+          label="Heading 1"
         />
         <ToggleElementButton
           currentBlockType={currentBlockType}
           type={ELEMENT_H3}
-          label="Subheading"
+          label="Heading 2"
         />
         <ToggleElementButton
           currentBlockType={currentBlockType}
