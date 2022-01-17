@@ -115,7 +115,7 @@ export const Notebook = ({
       <TopbarWrapper>
         <NotebookTopbar
           workspaceName={data.getPadById?.workspace.name || ''}
-          notebookName={data.getPadById?.name || '<unnamed notebook>'}
+          notebookName={data.getPadById?.name || 'My notebook title'}
           workspaceHref={`/workspaces/${workspaceId}`}
           usersWithAccess={data.getPadById?.access.users || []}
           permission={data.getPadById?.myPermissionType}
