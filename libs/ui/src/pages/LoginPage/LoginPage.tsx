@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { FC, useState } from 'react';
+import { FC, useRef, useState } from 'react';
 import { AuthInput, Button } from '../../atoms';
 import { AuthContent } from '../../molecules';
 
@@ -16,13 +16,16 @@ export interface LoginPageProps {
 }
 
 export const LoginPage = ({ onSubmit }: LoginPageProps): ReturnType<FC> => {
+  const formRef = useRef<HTMLFormElement>(null);
   const [formValid, setFormValid] = useState(false);
-  const [inputValue, setInputValue] = useState('');
+  const [email, setEmail] = useState('');
 
-  const onChangeEmail = (newValue: string, isValid: boolean) => {
-    setInputValue(newValue);
+  const onChangeEmail = (newEmail: string) => {
+    setEmail(newEmail);
 
-    setFormValid(!!newValue && isValid);
+    // ref must be set here
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    setFormValid(formRef.current!.checkValidity());
   };
 
   return (
@@ -31,7 +34,8 @@ export const LoginPage = ({ onSubmit }: LoginPageProps): ReturnType<FC> => {
         title="Log in to Decipad"
         description="A new way to make sense of numbers"
       />
-      <div
+      <form
+        ref={formRef}
         css={{
           display: 'grid',
           minWidth: '374px',
@@ -40,20 +44,21 @@ export const LoginPage = ({ onSubmit }: LoginPageProps): ReturnType<FC> => {
         }}
       >
         <AuthInput
-          value={inputValue}
           placeholder="Your Email"
           type="email"
+          required
+          value={email}
           onChange={onChangeEmail}
         />
         <Button
           submit
           size="extraLarge"
           disabled={!formValid}
-          onClick={() => onSubmit(inputValue)}
+          onClick={() => onSubmit(email)}
         >
           Continue
         </Button>
-      </div>
+      </form>
     </div>
   );
 };
