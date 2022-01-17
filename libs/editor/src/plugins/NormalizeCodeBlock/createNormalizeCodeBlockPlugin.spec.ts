@@ -233,7 +233,6 @@ describe('the normalize code block plugin', () => {
           codeLine('a = 1'),
           codeLine('t = {\n\n}'),
           codeLine('b = 2'),
-          codeLine('g = {\n\n}'),
         ],
       },
     ]);
