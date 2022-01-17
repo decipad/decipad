@@ -2,7 +2,7 @@
 sidebar_position: 390
 ---
 
-# Appendix A: Supported units
+# Supported units
 
 Decipad supports the following units, and compositions of them. Unless stated, units default to the international standard.
 
