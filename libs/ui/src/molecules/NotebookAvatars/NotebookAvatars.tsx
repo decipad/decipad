@@ -9,18 +9,16 @@ interface NotebookAvatar {
     id: string;
     name: string;
   };
-  permission: PermissionType | null;
+  permission: PermissionType;
 }
 
-const genRole = (permission: PermissionType | null) => {
+const genRole = (permission: PermissionType) => {
   switch (permission) {
     case 'ADMIN':
       return 'Owner';
     case 'WRITE':
       return 'Can Edit';
     case 'READ':
-      return 'View Only';
-    case null:
       return 'View Only';
   }
 };
