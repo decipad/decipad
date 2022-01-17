@@ -39,7 +39,7 @@ export const LoginPage = ({ onSubmit }: LoginPageProps): ReturnType<FC> => {
         css={{
           display: 'grid',
           minWidth: '374px',
-          paddingTop: '24px',
+          padding: '24px 0',
           gridGap: '12px',
         }}
       >
