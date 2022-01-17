@@ -1,19 +1,19 @@
 import Fraction from '@decipad/fraction';
 import { Type, build as t, Unit, units } from '../type';
-import { U } from '../utils';
+import { U, F } from '../utils';
 
 import { callBuiltinFunctor } from './callBuiltinFunctor';
 
 const meter: Unit = {
   unit: 'meter',
-  exp: 1n,
+  exp: F(1),
   multiplier: new Fraction(1),
   known: true,
 };
 
 const second: Unit = {
   unit: 'second',
-  exp: 1n,
+  exp: F(1),
   multiplier: new Fraction(1),
   known: true,
 };
@@ -98,20 +98,12 @@ describe('callBuiltin', () => {
   });
 
   it('first', () => {
-    expect(callBuiltinFunctor('first', [t.number([meter])])).toEqual(
-      t.number([meter])
-    );
-
     expect(
       callBuiltinFunctor('first', [t.column(t.number([meter]), 3)])
     ).toEqual(t.number([meter]));
   });
 
   it('last', () => {
-    expect(callBuiltinFunctor('last', [t.number([meter])])).toEqual(
-      t.number([meter])
-    );
-
     expect(
       callBuiltinFunctor('last', [t.column(t.number([meter]), 3)])
     ).toEqual(t.number([meter]));
