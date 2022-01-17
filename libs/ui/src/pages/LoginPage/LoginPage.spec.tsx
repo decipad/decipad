@@ -19,9 +19,9 @@ describe('Login page', () => {
     const input = getByRole('textbox');
     const submitButton = getByRole('button');
 
-    expect(submitButton).toHaveAttribute('disabled', '');
+    expect(submitButton).toHaveAttribute('disabled');
 
     userEvent.type(input, 'johndoe@gmail.com');
-    expect(submitButton).not.toHaveAttribute('disabled', '');
+    expect(submitButton).not.toHaveAttribute('disabled');
   });
 });
