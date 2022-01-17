@@ -710,6 +710,9 @@ describe('Dates', () => {
       `Result(month 2021-01)`
     );
     expect(
+      await runCode(`[ date(2020-01) ] + [ 1 year ]`)
+    ).toMatchInlineSnapshot(`Result([ month 2021-01 ])`);
+    expect(
       await runCode(`date(2020-01-01T10:30:16) - 16 seconds`)
     ).toMatchInlineSnapshot(`Result(second 2020-01-01 10:30)`);
   });
@@ -1317,6 +1320,11 @@ describe('number units work together', () => {
       value: F(197582111, 1469600),
       type: t.number(U([u('inches', { exp: F(-2) }), u('newtons')])),
     });
+
+    expect(await runCode(`30 bar + 100000 N/m^2`)).toMatchObject({
+      value: F(3100000),
+      type: t.number(U([u('N'), u('m', { exp: F(-2) })])),
+    });
   });
 
   it('multiplies units correctly inside a table formula', async () => {
@@ -1396,6 +1404,27 @@ describe('user-defined units', () => {
     ).toMatchObject({
       value: F(200),
       type: t.number(U('g')),
+    });
+  });
+});
+
+describe('math operators', () => {
+  it('rounds number', async () => {
+    expect(await runCode(`round(1.7 grams)`)).toMatchObject({
+      value: F(2),
+      type: t.number(U('grams')),
+    });
+  });
+  it('rounds a list of numbers', async () => {
+    expect(await runCode(`round([1.7 grams, 3.4 grams])`)).toMatchObject({
+      value: [F(2), F(3)],
+      type: t.column(t.number(U('grams')), 2),
+    });
+  });
+  it('rounds a list of lists of numbers', async () => {
+    expect(await runCode(`round([[1.7 grams, 3.4 grams]])`)).toMatchObject({
+      value: [[F(2), F(3)]],
+      type: t.column(t.column(t.number(U('grams')), 2), 1),
     });
   });
 });
