@@ -113,7 +113,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
         initial.isScalar('number'),
         growthRate.isScalar('number'),
         period.isColumn()
-      ).mapType(() => t.column(t.number(), getDefined(period.columnSize))),
+      ).mapType(() => t.column(initial, getDefined(period.columnSize))),
   },
   transpose: {
     argCount: 1,
