@@ -28,11 +28,10 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
             table.columnNames?.splice(columnIndex, 1);
           });
 
-          return produce(table, (t) => {
-            t.indexName = null;
-            t.tableLength = 'unknown';
-            t.columnNames = [columnName, 'Values'];
-            t.columnTypes = [getDefined(column.cellType), tableWithout];
+          return t.table({
+            length: 'unknown',
+            columnNames: [columnName, 'Values'],
+            columnTypes: [getDefined(column.cellType), tableWithout],
           });
         }
       ),
