@@ -1,7 +1,7 @@
 import produce from 'immer';
 import { getDefined } from '@decipad/utils';
 import { BuiltinSpec } from '../interfaces';
-import { Type, build as t } from '../../type';
+import { Type, build as t, InferError } from '../../type';
 import { Column, Table } from '../../interpreter/Value';
 import { getInstanceof } from '../../utils';
 
@@ -16,7 +16,7 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
         (table) => {
           if (column.indexedBy !== table.indexName) {
             return t.impossible(
-              'splitby needs a table, and one of its columns'
+              InferError.expectedTableAndAssociatedColumn(table, column)
             );
           }
 
