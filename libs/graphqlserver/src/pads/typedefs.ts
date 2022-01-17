@@ -21,7 +21,7 @@ export default gql`
     id: ID!
     name: String!
     access: PadAccess!
-    myPermissionType: PermissionType
+    myPermissionType: PermissionType!
     workspace: Workspace!
     createdAt: DateTime
     isPublic: Boolean
