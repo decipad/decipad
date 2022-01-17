@@ -228,14 +228,6 @@ describe('Multidimensional operations', () => {
     });
   });
 
-  it('Can error during runtime if the dimensions are wrong', async () => {
-    await expect(
-      runCode(`
-        [ [1, 2], [3, 4], [5, 6] ] + [ [100, 300, 500], [200, 400, 600] ]
-      `)
-    ).rejects.toBeInstanceOf(Error);
-  });
-
   it('can run Total over multiple dims', async () => {
     expect(
       await runCode(`
@@ -679,6 +671,43 @@ describe('Dates', () => {
       })
     `);
   });
+
+  it('can get the max of a list of dates', async () => {
+    expect(
+      await runCode(`max([date(2050-Jan-01), date(2025-Jun-01)])`)
+    ).toMatchInlineSnapshot(`Result(day 2050-01-01)`);
+  });
+
+  it('can operate between dates', async () => {
+    expect(await runCode(`date(2020) - date(2010)`)).toMatchInlineSnapshot(
+      `Result(10 years)`
+    );
+    expect(
+      await runCode(`date(2020-01) - date(2010-01)`)
+    ).toMatchInlineSnapshot(`Result(120 months)`);
+    expect(
+      await runCode(`date(2020-01-01) - date(2010-01-01)`)
+    ).toMatchInlineSnapshot(`Result(3652 days)`);
+    expect(
+      await runCode(`date(2020-01-01T10:30) - date(2020-01-01T09:30)`)
+    ).toMatchInlineSnapshot(`Result(60 minutes)`);
+    expect(
+      await runCode(`date(2020-01-01T10:30:16) - date(2020-01-01T10:30:00)`)
+    ).toMatchInlineSnapshot(`Result(16 seconds)`);
+
+    expect(await runCode(`1 year + date(2020)`)).toMatchInlineSnapshot(
+      `Result(year 2021)`
+    );
+    expect(await runCode(`date(2020-01) + 12 months`)).toMatchInlineSnapshot(
+      `Result(month 2021-01)`
+    );
+    expect(await runCode(`date(2020-01) + 1 year`)).toMatchInlineSnapshot(
+      `Result(month 2021-01)`
+    );
+    expect(
+      await runCode(`date(2020-01-01T10:30:16) - 16 seconds`)
+    ).toMatchInlineSnapshot(`Result(second 2020-01-01 10:30)`);
+  });
 });
 
 describe('Injected external data', () => {
@@ -949,8 +978,8 @@ describe('number units work together', () => {
 
   it('calculates date difference', async () => {
     expect(await runCode(`date(2021) - date(2020)`)).toMatchObject({
-      value: [['day', 366n]],
-      type: t.timeQuantity(['year']),
+      value: new Fraction(1),
+      type: t.number(U('year')),
     });
   });
 
@@ -1352,12 +1381,16 @@ describe('user-defined units', () => {
       type: t.number(U('fatnuno', { known: false })),
     });
   });
-});
 
-describe('wat', () => {
-  it('runs', async () => {
-    await expect(() => runCode(`1 m * 1 m * 1 cm in ya`)).rejects.toThrowError(
-      "Don't know how to convert between units cm³ and 1.0000000000000001e-24A"
-    );
+  it('user-defined units auto-convert', async () => {
+    expect(
+      await runCode(`
+        FlourDensity = 0.8 g/ml
+        FlourDensity * 1 cup
+      `)
+    ).toMatchObject({
+      value: F(200),
+      type: t.number(U('g')),
+    });
   });
 });

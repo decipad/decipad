@@ -8,6 +8,7 @@ import {
   cleanDate,
   getSpecificity,
   sortTimeUnits,
+  timeUnitFromUnit,
 } from '../date';
 import { compare } from './compare-values';
 import { Unknown } from './Unknown';
@@ -110,16 +111,19 @@ export class BooleanValue implements Value {
 }
 
 export class Date implements Value {
-  specificity: Time.Specificity = 'time';
+  specificity: Time.Specificity;
   moment: bigint;
 
-  constructor(date: bigint | number, specificity: Time.Specificity) {
-    this.moment = cleanDate(date, specificity);
+  constructor(moment: bigint, specificity: Time.Specificity) {
+    this.moment = moment;
     this.specificity = specificity;
   }
 
-  static fromDateAndSpecificity(date: bigint, specificity: Time.Specificity) {
-    return new Date(date, specificity);
+  static fromDateAndSpecificity(
+    date: bigint | number,
+    specificity: Time.Specificity
+  ) {
+    return new Date(cleanDate(date, specificity), specificity);
   }
 
   getData() {
@@ -130,16 +134,17 @@ export class Date implements Value {
    * Dates such as month, day and year, have a start and end. getData() gets us the first millisecond of that range. getEnd gets us the last.
    */
   getEnd() {
-    if (this.specificity === 'time') {
-      return this.moment;
-    } else {
-      return (
-        addTimeQuantity(
-          this.moment,
-          new TimeQuantity({ [this.specificity]: 1 })
-        ) - 1n
-      );
-    }
+    return (
+      addTimeQuantity(
+        this.moment,
+        new TimeQuantity({ [this.specificity]: 1 })
+      ) - 1n
+    );
+  }
+
+  getEndDate() {
+    const moment = this.getEnd();
+    return new Date(moment, this.specificity);
   }
 }
 
@@ -161,7 +166,10 @@ export class TimeQuantity implements Value {
 
       const unsorted = new Map(entries);
       for (const unit of sortTimeUnits(unsorted.keys())) {
-        this.timeUnits.set(unit, getDefined(unsorted.get(unit)));
+        this.timeUnits.set(
+          timeUnitFromUnit(unit),
+          getDefined(unsorted.get(unit))
+        );
       }
     }
 
@@ -173,7 +181,10 @@ export class TimeQuantity implements Value {
 
       const unsorted = new Map(entries);
       for (const unit of sortTimeUnits(unsorted.keys())) {
-        this.timeUnitsDiff.set(unit, getDefined(unsorted.get(unit)));
+        this.timeUnitsDiff.set(
+          timeUnitFromUnit(unit),
+          getDefined(unsorted.get(unit))
+        );
       }
     }
   }
@@ -204,10 +215,10 @@ export class Range implements Value {
 
   static fromBounds(start: Value, end: Value): Range {
     if (start instanceof Date && end instanceof Date) {
-      return Range.fromBounds(
-        Scalar.fromValue(start.moment),
-        Scalar.fromValue(end.getEnd())
-      );
+      return new Range({
+        start,
+        end: end.getEndDate(),
+      });
     } else if (start instanceof FractionValue && end instanceof FractionValue) {
       return new Range({ start, end });
     } else {
