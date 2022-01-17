@@ -209,7 +209,7 @@ export const inferFunction = async (
   func: AST.FunctionDefinition,
   givenArguments: Type[]
 ): Promise<Type> => {
-  return ctx.stack.withPush(async () => {
+  return ctx.stack.withPushCall(async () => {
     const [fName, fArgs, fBody] = func.args;
 
     if (givenArguments.length !== fArgs.args.length) {
@@ -227,7 +227,6 @@ export const inferFunction = async (
     }
 
     let returned;
-
     for (const statement of fBody.args) {
       // eslint-disable-next-line no-await-in-loop
       returned = await inferStatement(ctx, statement);
