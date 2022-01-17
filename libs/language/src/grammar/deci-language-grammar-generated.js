@@ -63,6 +63,7 @@ const monthStrings = new Set([
 const timeUnitStrings = new Set([
   'millennium',
   'millenniums',
+  'millennia',
   'century',
   'centuries',
   'decade',

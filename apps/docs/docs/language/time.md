@@ -80,7 +80,7 @@ That means that Decipad cannot convert months into weeks:
 ==> Don't know how to convert between units months and weeks
 ```
 
-You can create a custom unit, case you know how many days the specific month has:
+You can create a custom unit, in case you know how many days the specific month has:
 
 ```deci live
 month = 31 days

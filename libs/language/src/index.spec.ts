@@ -1020,6 +1020,24 @@ describe('number units work together', () => {
     );
   });
 
+  it('calculates number from time quantity millennia', async () => {
+    expect(await runCode(`(date(4000) - date(1000)) as millennia`)).toMatchObject(
+      {
+        value: F(3),
+        type: number(U('millennia')),
+      }
+    );
+  });
+
+  it('calculates number from time quantity millenniums', async () => {
+    expect(await runCode(`(date(8000) - date(1000)) as millenniums`)).toMatchObject(
+      {
+        value: F(7),
+        type: number(U('millenniums')),
+      }
+    );
+  });
+
   it('exponentiation works with expression as exponent', async () => {
     expect(
       await runCode(`

@@ -81,6 +81,7 @@ export const units: UnitOfMeasure[] = [
   },
   {
     name: 'millennium',
+    abbreviations: ['millenniums'],
     baseQuantity: 'month',
     toBaseQuantity: millennium,
     fromBaseQuantity: invert(millennium),
