@@ -131,7 +131,6 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   },
   round: {
     argCount: [1, 2],
-    argCardinalities: [1, 1],
     noAutoconvert: true,
     functor: roundFunctor,
     fn: (n: Fraction, decimalPrecision: Fraction = ZERO) =>
@@ -139,7 +138,6 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   },
   roundup: {
     argCount: [1, 2],
-    argCardinalities: [1, 1],
     noAutoconvert: true,
     functor: roundFunctor,
     fn: (n: Fraction, decimalPrecision: Fraction = ZERO) =>
