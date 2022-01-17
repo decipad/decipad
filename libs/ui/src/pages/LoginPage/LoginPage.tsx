@@ -4,7 +4,7 @@ import { AuthInput, Button } from '../../atoms';
 import { AuthContent } from '../../molecules';
 
 const wrapperStyles = css({
-  minHeight: '100vh',
+  height: '100%',
   display: 'grid',
   justifyContent: 'center',
   justifyItems: 'center',
