@@ -1312,15 +1312,15 @@ describe('number units work together', () => {
     });
   });
 
-  it.only('autoconverts units', async () => {
-    // expect(await runCode(`30 psi + 1 newton/inch^2`)).toMatchObject({
-    //   value: F(197582111, 1469600),
-    //   type: t.number(U([u('inches', { exp: F(-2) }), u('newtons')])),
-    // });
-
-    expect(await runCode(`30 psi + 1 N/m^2`)).toMatchObject({
+  it('autoconverts units', async () => {
+    expect(await runCode(`30 psi + 1 newton/inch^2`)).toMatchObject({
       value: F(197582111, 1469600),
-      type: t.number(U([u('N'), u('inches', { exp: F(-2) })])),
+      type: t.number(U([u('inches', { exp: F(-2) }), u('newtons')])),
+    });
+
+    expect(await runCode(`30 bar + 100000 N/m^2`)).toMatchObject({
+      value: F(3100000),
+      type: t.number(U([u('N'), u('m', { exp: F(-2) })])),
     });
   });
 
