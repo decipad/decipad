@@ -7,11 +7,11 @@ import {
 } from '@decipad/backendtypes';
 import { auth as authConfig } from '@decipad/config';
 import { jwt } from '@decipad/services/authentication';
-import tables from '@decipad/services/tables';
 import {
   create as createUser,
   maybeEnrich as maybeEnrichUser,
 } from '@decipad/services/users';
+import tables from '@decipad/tables';
 import NextAuth, { TokenSet } from 'next-auth';
 import adaptReqRes from './adapt-req-res';
 import createDbAdapter from './db-adapter';
@@ -129,7 +129,7 @@ async function signInGithub(
     // In the future, we might want to redirect the user
     // to a registration page by defining next-auth options.pages.newUser.
 
-    existingUser = await createUser(userInput);
+    existingUser = (await createUser(userInput)).user;
   }
 
   // let's make next-auth happy:
@@ -168,11 +168,13 @@ async function signInEmail(user: UserWithSecret, account: any, metadata: any) {
     // In the future, we might want to redirect the user
     // to a registration page by defining next-auth options.pages.newUser.
 
-    existingUser = await createUser({
-      name: metadata.email,
-      email: metadata.email as string,
-      provider: account.provider,
-    });
+    existingUser = (
+      await createUser({
+        name: metadata.email,
+        email: metadata.email as string,
+        provider: account.provider,
+      })
+    ).user;
   }
 
   user.accessToken = existingUser.secret;

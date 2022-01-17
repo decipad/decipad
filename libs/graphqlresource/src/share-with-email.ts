@@ -8,7 +8,7 @@ import {
 } from '@decipad/backendtypes';
 import { create as createInvite } from '@decipad/services/invites';
 import { create as createUser } from '@decipad/services/users';
-import tables from '@decipad/services/tables';
+import tables from '@decipad/tables';
 import { expectAuthenticatedAndAuthorized, requireUser } from './authorization';
 import { Resource } from './';
 import { ShareWithUserFunction } from './share-with-user';
@@ -62,10 +62,12 @@ export function shareWithEmail<
         );
       }
 
-      const newUser = await createUser({
-        name: args.email,
-        email: args.email,
-      });
+      const newUser = (
+        await createUser({
+          name: args.email,
+          email: args.email,
+        })
+      ).user;
 
       const invite: Parameters<typeof createInvite>[0] = {
         resourceType: resourceType.resourceTypeName,

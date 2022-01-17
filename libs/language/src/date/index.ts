@@ -1,8 +1,13 @@
-import differenceInMilliseconds from 'date-fns/differenceInMilliseconds';
+// eslint-disable-next-line import/no-duplicates
+import differenceInMonths from 'date-fns/differenceInMonths';
+// eslint-disable-next-line import/no-duplicates
+import differenceInYears from 'date-fns/differenceInYears';
+
 import { singular } from 'pluralize';
+import Fraction from '@decipad/fraction';
 import { AST, Unit } from '..';
 import { n, pairwise, getDefined } from '../utils';
-import { Date as LanguageDate, TimeQuantity } from '../interpreter/Value';
+import { Date as LanguageDate } from '../interpreter/Value';
 import * as Time from './time-types';
 
 export * from './time-quantities';
@@ -20,8 +25,15 @@ export { Time };
  * For now, here's some nonsense about turning dates into arrays and back:
  */
 
-const dateSpecificities = ['year', 'month', 'day', 'time'];
-const timeSpecificities = ['hour', 'minute', 'second', 'millisecond'];
+const specificities: Time.Specificity[] = [
+  'year',
+  'month',
+  'day',
+  'hour',
+  'minute',
+  'second',
+  'millisecond',
+];
 
 export const timeUnitToJSDateUnit: Record<
   Time.Unit,
@@ -99,15 +111,6 @@ export const timeUnitToNormalMax: Record<Time.Unit, number> = {
   millisecond: 999,
 };
 
-const convertFromMsSpecificityOrder = ['day', 'hour', 'minute', 'second'];
-
-export const convertFromMs: Partial<Record<Time.Unit, number>> = {
-  day: 24 * 60 * 60 * 1000,
-  hour: 60 * 60 * 1000,
-  minute: 60 * 1000,
-  second: 1000,
-};
-
 // Deal with annoying intersections
 type AnyUnit = Time.Unit | Time.Specificity | Time.JSDateUnit;
 
@@ -123,17 +126,13 @@ export const getSpecificity = (thing?: string | Unit): Time.Specificity => {
   let unit = typeof thing === 'string' ? thing : thing && thing.unit;
   if (unit) {
     unit = singular(unit);
-    if (unit in timeUnitToJSDateUnit) {
-      // Eliminate quarter, week
-      [unit] = timeUnitToJSDateUnit[unit as Time.Unit];
-    }
 
-    if (unit && dateSpecificities.indexOf(unit as Time.Specificity) >= 0) {
+    if (unit === 'quarter') return 'month';
+
+    if (unit === 'week') return 'day';
+
+    if (specificities.includes(unit as Time.Specificity)) {
       return unit as Time.Specificity;
-    }
-
-    if (timeSpecificities.indexOf(unit as string) >= 0) {
-      return 'time';
     }
   }
 
@@ -162,8 +161,8 @@ export const getTimeUnit = (thing: string) => {
 };
 
 export const cmpSpecificities = (left: string, right: string): number => {
-  const leftIdx = dateSpecificities.indexOf(getSpecificity(left));
-  const rightIdx = dateSpecificities.indexOf(getSpecificity(right));
+  const leftIdx = specificities.indexOf(getSpecificity(left));
+  const rightIdx = specificities.indexOf(getSpecificity(right));
 
   return Math.sign(leftIdx - rightIdx);
 };
@@ -198,12 +197,9 @@ const cmpJSDateUnits = (left: Time.JSDateUnit, right: Time.JSDateUnit) => {
 
 // Dates are ranges -- this function cuts up a date to its closest specificity
 export const cleanDate = (
-  _date: bigint | number,
+  date: bigint | number,
   specificity: Time.Specificity
 ): bigint => {
-  const date = BigInt(_date);
-  if (specificity === 'time') return date;
-
   const necessarySegments = dateToArray(date).slice(
     0,
     jsUnitToIndex[specificity] + 1
@@ -248,10 +244,10 @@ export function arrayToDate(
     ['year', segments[0]],
     ['month', segments[1]],
     ['day', segments[2]],
-    ['time', segments[3]],
-    ['time', segments[4]],
-    ['time', segments[5]],
-    ['time', segments[6]],
+    ['hour', segments[3]],
+    ['minute', segments[4]],
+    ['second', segments[5]],
+    ['millisecond', segments[6]],
   ];
 
   const dateArgs: bigint[] = [];
@@ -284,8 +280,7 @@ export function parseUTCDate(iso: string) {
 export function getUTCDateSpecificity(iso: string): Time.Specificity {
   const segmentCount = getDefined(iso.match(/(\d+)/g)?.length);
 
-  if (segmentCount >= dateSpecificities.length) return 'time';
-  return dateSpecificities[segmentCount - 1] as Time.Specificity;
+  return specificities[segmentCount - 1] as Time.Specificity;
 }
 
 export function date(
@@ -358,74 +353,25 @@ export const getDateFromAstForm = (
   return [dateNum, dateNodeToSpecificity(segments)];
 };
 
-function subtractDatesPlainDiff(
-  d1: LanguageDate,
-  d2: LanguageDate
-): Partial<Record<Time.Unit, bigint>> {
-  const diffMs = differenceInMilliseconds(
-    Number(d1.getData()),
-    Number(d2.getData())
-  );
-  const timeQuantities: Partial<Record<Time.Unit, bigint>> = {};
-
-  let diffCarryMs = diffMs;
-
-  // eslint-disable-next-line no-underscore-dangle
-  for (const _specificity of convertFromMsSpecificityOrder) {
-    const specificity = _specificity as Time.Unit;
-    const divideBy = convertFromMs[specificity];
-    if (!divideBy) {
-      break;
-    }
-
-    // Have to convert to absolute value before applying Math.floor
-    // (because Math.floor is symmetrical around the 0, which we don't want).
-    let nextUnitValue =
-      Math.floor(Math.abs(diffCarryMs) / divideBy) * Math.sign(diffCarryMs);
-    const max = timeUnitToNormalMax[specificity];
-    if (nextUnitValue > max) {
-      nextUnitValue = max;
-    }
-    if (nextUnitValue !== 0) {
-      timeQuantities[specificity] = BigInt(nextUnitValue);
-    }
-    diffCarryMs -= nextUnitValue * divideBy;
-  }
-
-  if (diffCarryMs !== 0) {
-    timeQuantities.millisecond = BigInt(diffCarryMs);
-  }
-
-  return timeQuantities;
-}
-
-function subtractDatesDiff(
-  d1: LanguageDate,
-  d2: LanguageDate
-): Partial<Record<Time.Unit, bigint>> {
-  const d1Parts = dateToArray(d1.getData());
-  const d2Parts = dateToArray(d2.getData());
-  const diff = d1Parts.map((part1, partIndex) => {
-    const part2 = d2Parts[partIndex];
-    return part1 - part2;
-  });
-  return diff.reduce(
-    (
-      acc: Partial<Record<Time.Unit, bigint>>,
-      diffPart: bigint,
-      partIndex: number
-    ) => {
-      if (diffPart !== 0n) {
-        acc[jsIndexToUnit[partIndex]] = diffPart;
-      }
-      return acc;
-    },
-    {}
-  );
-}
-
 export const subtractDates = (
   d1: LanguageDate,
-  d2: LanguageDate
-): TimeQuantity =>
-  new TimeQuantity(subtractDatesPlainDiff(d1, d2), subtractDatesDiff(d1, d2));
+  d2: LanguageDate,
+  specificity: Time.Specificity
+): Fraction => {
+  const ms1 = Number(d1.getData());
+  const ms2 = Number(d2.getData());
+
+  switch (specificity) {
+    case 'year': {
+      return new Fraction(differenceInYears(ms1, ms2) * 12);
+    }
+    case 'month': {
+      return new Fraction(differenceInMonths(ms1, ms2));
+    }
+    default: {
+      const msDifference = d1.getData() - d2.getData();
+
+      return new Fraction(msDifference, 1000n);
+    }
+  }
+};

@@ -1,6 +1,6 @@
 import * as users from './users';
 import * as authentication from './authentication';
-import tables from './tables';
 import * as permissions from './permissions';
+import * as pads from './pads';
 
-export { users, authentication, tables, permissions };
+export { users, authentication, permissions, pads };

@@ -1,18 +1,19 @@
 import Fraction from '@decipad/fraction';
 import { produce } from 'immer';
 import { getDefined } from '@decipad/utils';
+import { RuntimeError } from '../../interpreter';
 import { UnitOfMeasure, getUnitByName } from '../known-units';
 import { normalizeUnits, Unit, Units } from '../../type';
 import { BaseQuantityExpansion, expansions } from './expansions';
 import { baseUnitForBaseQuantity } from '../base-units';
 import { identity, F } from '../../utils';
 import { Converter, ExpandUnitResult } from '.';
-import { stringifyUnits } from '../../type/units';
+import { normalizeUnitNames, stringifyUnits } from '../../type/units';
 
 function nonScalarExpansion(units: Units): [Units, Converter] {
   const u = units?.args || [];
   if (u.length !== 1) {
-    throw new TypeError(
+    throw new RuntimeError(
       `Don't know how to expand non-scalar unit ${stringifyUnits(units)}`
     );
   }
@@ -47,7 +48,7 @@ function expandUnitWith(unit: Unit, expansion: BaseQuantityExpansion): Unit[] {
     const targetUnitName = baseUnitForBaseQuantity(expandedUnit.baseQuantity);
     const newUnit = {
       unit: targetUnitName,
-      exp: BigInt(expandedUnit.exp) * unit.exp,
+      exp: expandedUnit.exp.mul(unit.exp),
       // multiplier: first ? unit.multiplier ** expandedUnit.exp : 1,
       multiplier: first ? unit.multiplier.pow(Number(expandedUnit.exp)) : F(1),
       known: true,
@@ -132,7 +133,8 @@ export function expandUnits(units: Units | null): [Units | null, Converter] {
   if (units.args.some(doesNotScaleOnConversion)) {
     return nonScalarExpansion(units);
   }
-  const [unitArgs, converter] = expandUnitArgs(units.args);
+  const [unitArgs, converter] = expandUnitArgs(normalizeUnitNames(units.args));
+
   return [
     produce(units, (u) => {
       u.args = unitArgs ?? [];

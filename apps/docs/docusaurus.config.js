@@ -1,6 +1,24 @@
 const lightCodeTheme = require('prism-react-renderer/themes/github').default;
 const darkCodeTheme = require('prism-react-renderer/themes/dracula').default;
 
+const plugins = [];
+if (
+  typeof process !== 'undefined' &&
+  process.env.NEXT_PUBLIC_ANALYTICS_WRITE_KEY
+) {
+  plugins.push([
+    'docusaurus-plugin-segment',
+    {
+      apiKey: process.env.NEXT_PUBLIC_ANALYTICS_WRITE_KEY,
+    },
+  ]);
+}
+
+const algoliaIndexName =
+  typeof window !== 'undefined'
+    ? `docs.${window?.location?.hostname || 'dev.decipad.com'}`
+    : 'docs.dev.decipad.com';
+
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'Decipad',
@@ -9,7 +27,7 @@ const config = {
   baseUrl: '/docs/',
   onBrokenLinks: 'warn',
   onBrokenMarkdownLinks: 'warn',
-  favicon: 'img/deci-logo-brand.png',
+  favicon: '/img/deci-logo-brand.png',
   organizationName: 'decipad', // Usually your GitHub org/user name.
   projectName: 'decipad', // Usually your repo name.
 
@@ -19,6 +37,7 @@ const config = {
       /** @type {import('@docusaurus/preset-classic').Options} */
       ({
         docs: {
+          routeBasePath: '/',
           sidebarPath: require.resolve('./sidebars.js'),
           editUrl: 'https://github.com/decipad/documentation/edit/main',
         },
@@ -32,6 +51,8 @@ const config = {
       }),
     ],
   ],
+
+  plugins,
 
   themes: ['./src/lib/deci-language-live-codeblock'],
 
@@ -56,9 +77,15 @@ const config = {
         items: [
           {
             type: 'doc',
-            docId: 'language/introduction/introduction-to-the-language',
+            docId: 'quick-start/get-started-with-decipad',
             position: 'left',
             label: 'Getting started',
+          },
+          {
+            type: 'doc',
+            docId: 'quick-start/help-and-support',
+            position: 'left',
+            label: 'Help',
           },
         ],
       },
@@ -70,7 +97,15 @@ const config = {
             items: [
               {
                 label: 'Getting started',
-                to: '/docs/docs/introduction/introduction-to-the-language',
+                to: '/docs/quick-start/get-started-with-decipad',
+              },
+              {
+                label: 'Help & Support',
+                to: '/docs/quick-start/help-and-support',
+              },
+              {
+                label: 'Technical Documentation',
+                to: '/docs/language/introduction-to-the-language',
               },
             ],
           },
@@ -100,7 +135,7 @@ const config = {
               },
               {
                 label: 'GitHub',
-                href: 'https://github.com/decipad/docs',
+                href: 'https://github.com/decipad/documentation',
               },
             ],
           },
@@ -115,7 +150,7 @@ const config = {
         appId: 'TV8XZ0RFSZ',
         // Public API key: it is safe to commit it
         apiKey: '79605e8d8a0277fe1804b4899df3ce42',
-        indexName: 'docs.decipad.com',
+        indexName: algoliaIndexName,
       },
     }),
 };

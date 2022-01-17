@@ -2,7 +2,8 @@
 import produce from 'immer';
 import Fraction from '@decipad/fraction';
 import { getDefined } from '@decipad/utils';
-import { getInstanceof } from '../../utils';
+import { RuntimeError } from '../../interpreter';
+import { F, getInstanceof } from '../../utils';
 import { Type, build as t } from '../../type';
 import {
   Column,
@@ -15,7 +16,6 @@ import { AST } from '../../parser';
 import { overloadBuiltin } from '../overloadBuiltin';
 import { dateOverloads } from '../dateOverloads';
 import { BuiltinSpec } from '../interfaces';
-import { RuntimeError } from '../../interpreter';
 import { compare } from '../../interpreter/compare-values';
 
 const ZERO = new Fraction(0);
@@ -44,9 +44,9 @@ const exponentiationFunctor = ([a, b]: Type[], values?: AST.Expression[]) => {
   return binopFunctor([a, removeUnit(b)]).mapType(
     produce((arg1) => {
       for (const unit of arg1.unit?.args ?? []) {
-        unit.exp =
-          (unit.exp || 1n) *
-          BigInt(getDefined(bValue.args[1]).valueOf() as number);
+        unit.exp = (unit.exp || F(1)).mul(
+          getDefined(bValue.args[1]) as Fraction
+        );
       }
     })
   );
@@ -110,10 +110,6 @@ const min = ([value]: Value[]): Value => {
   return min;
 };
 
-const valueToResult = (fn: ([value]: Value[]) => Value) => {
-  return (values: Value[]): AnyValue => fromJS(fn(values).getData());
-};
-
 const average = ([value]: Value[]): AnyValue => {
   const fractions = coherceToArray(value.getData()).map(coherceToFraction);
   if (fractions.length === 0) {
@@ -163,12 +159,12 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   max: {
     argCount: 1,
     functorNoAutomap: firstArgumentReducedOrSelfFunctor,
-    fnValuesNoAutomap: valueToResult(max),
+    fnValuesNoAutomap: max,
   },
   min: {
     argCount: 1,
     functorNoAutomap: firstArgumentReducedOrSelfFunctor,
-    fnValuesNoAutomap: valueToResult(min),
+    fnValuesNoAutomap: min,
   },
   average: {
     argCount: 1,
@@ -262,14 +258,8 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     functor: ([n]) => n.isScalar('number'),
   },
   '*': {
-    noAutoconvert: true,
     argCount: 2,
-    fn: (a, b) => {
-      if (!(a instanceof Fraction)) {
-        throw new Error('a needs to be a fraction');
-      }
-      return a.mul(b);
-    },
+    fn: (a, b) => getInstanceof(a, Fraction).mul(b),
     functor: ([a, b]) =>
       Type.combine(
         a.isScalar('number'),
@@ -299,8 +289,8 @@ export const mathOperators: Record<string, BuiltinSpec> = {
       if (result == null) {
         const resultNumber = a.valueOf() ** b.valueOf();
         if (Number.isNaN(resultNumber)) {
-          throw new TypeError(
-            `**: result of applying ${b.toString()} is not rational`
+          throw new RuntimeError(
+            `**: result of raising to ${b.toString()} is not rational`
           );
         }
         return new Fraction(resultNumber);

@@ -1,6 +1,7 @@
 import Fraction from '@decipad/fraction';
 import { getDefined } from '@decipad/utils';
 import produce from 'immer';
+import { RuntimeError } from '../../interpreter';
 import { Value, Column, Table, fromJS } from '../../interpreter/Value';
 import { Type, build as t } from '../../type';
 import { getInstanceof } from '../../utils';
@@ -42,35 +43,39 @@ export const listOperators: Record<string, BuiltinSpec> = {
   },
   first: {
     argCount: 1,
-    fnValuesNoAutomap: (args: Value[]) => {
+    argCardinalities: [2],
+    fnValues: (args: Value[]) => {
       const [a] = args;
       const aData = a.getData();
       const aElements = Array.isArray(aData) ? aData : [aData];
       return fromJS(aElements[0]);
     },
-    functorNoAutomap: ([a]) => Type.combine(a.reducedOrSelf()),
+    functor: ([a]) => Type.combine(a.reducedOrSelf()),
   },
   last: {
     argCount: 1,
-    fnValuesNoAutomap: (args: Value[]) => {
+    argCardinalities: [2],
+    fnValues: (args: Value[]) => {
       const [a] = args;
       const aData = a.getData();
       const aElements = Array.isArray(aData) ? aData : [aData];
       return fromJS(aElements[aElements.length - 1]);
     },
-    functorNoAutomap: ([a]) => Type.combine(a.reducedOrSelf()),
+    functor: ([a]) => Type.combine(a.reducedOrSelf()),
   },
   count: {
     argCount: 1,
-    fnValuesNoAutomap: ([a]: Value[]) => {
+    argCardinalities: [2],
+    fnValues: ([a]: Value[]) => {
       const aData = a.getData();
       return fromJS(Array.isArray(aData) ? aData.length : 1);
     },
-    functorNoAutomap: () => t.number(),
+    functor: () => t.number(),
   },
   countif: {
     argCount: 1,
-    fnValuesNoAutomap: (args: Value[]) => {
+    argCardinalities: [2],
+    fnValues: (args: Value[]) => {
       const [a] = args;
       const aData = a.getData();
       const aElements = Array.isArray(aData) ? aData : [aData];
@@ -81,7 +86,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
         )
       );
     },
-    functorNoAutomap: ([a]) =>
+    functor: ([a]) =>
       Type.combine(a.reducedOrSelf().isScalar('boolean'), t.number()),
   },
   stepgrowth: {
@@ -174,7 +179,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
       const { columnNames } = table;
       const columnIndex = columnNames.indexOf(columnName.getData() as string);
       if (columnIndex < 0) {
-        throw new Error(`Column ${columnName} does not exist`);
+        throw new RuntimeError(`Column ${columnName} does not exist`);
       }
 
       const indices = approximateSubsetSumIndices(
