@@ -1,4 +1,4 @@
-import { Type, build as t } from '../type';
+import { Type, build as t, stringifyUnits } from '../type';
 import { automapTypes, automapTypesForReducer } from '../dimtools';
 import { getDefined } from '../utils';
 import { getOperatorByName } from './operators';
@@ -13,6 +13,10 @@ export const callBuiltinFunctor = (
   givenArguments: Type[],
   givenValues?: AST.Expression[]
 ): Type => {
+  console.log(
+    'callBuiltinFunctor',
+    givenArguments.map((t) => stringifyUnits(t.unit))
+  );
   const error = givenArguments.find(typeHasError);
   if (error) {
     return error;
@@ -45,7 +49,7 @@ export const callBuiltinFunctor = (
       return op.functorNoAutomap(givenArguments, givenValues);
     }
 
-    return automapTypes(
+    const result = automapTypes(
       givenArguments,
       ([type, ...rest]) =>
         Type.combine(type, ...rest).mapType(() =>
@@ -56,5 +60,9 @@ export const callBuiltinFunctor = (
         ),
       op.argCardinalities
     );
+
+    console.log('callBuiltinFunctor RESULT', stringifyUnits(result.unit));
+
+    return result;
   }
 };
