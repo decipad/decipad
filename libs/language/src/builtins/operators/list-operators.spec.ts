@@ -66,14 +66,13 @@ describe('list operators', () => {
   });
 
   it('retrieves the first element of a list', () => {
-    expect(operators.first.fnValuesNoAutomap?.([fromJS(2)]))
-      .toMatchInlineSnapshot(`
+    expect(operators.first.fnValues?.([fromJS(2)])).toMatchInlineSnapshot(`
           FractionValue {
             "value": Fraction(2),
           }
       `);
 
-    expect(operators.first.fnValuesNoAutomap?.([fromJS([4, 5, 6])]))
+    expect(operators.first.fnValues?.([fromJS([4, 5, 6])]))
       .toMatchInlineSnapshot(`
           FractionValue {
             "value": Fraction(4),
@@ -98,9 +97,9 @@ describe('list operators', () => {
   });
 
   it('count: counts the number of elements in a list', () => {
-    expect(
-      operators.count.functorNoAutomap!([t.column(t.number(), 3)])
-    ).toMatchObject(t.number());
+    expect(operators.count.functor!([t.column(t.number(), 3)])).toMatchObject(
+      t.number()
+    );
 
     expect(operators.countif.fnValuesNoAutomap?.([fromJS([1, 2, 3])]))
       .toMatchInlineSnapshot(`
@@ -112,7 +111,7 @@ describe('list operators', () => {
 
   it('countif: counts the true elements in a list', () => {
     expect(
-      operators.countif.functorNoAutomap!([t.column(t.boolean(), 3)])
+      operators.countif.functor!([t.column(t.boolean(), 3)])
     ).toMatchObject(t.number());
 
     expect(operators.countif.fnValuesNoAutomap?.([fromJS([true, false, true])]))
