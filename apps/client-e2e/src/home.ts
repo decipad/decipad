@@ -24,7 +24,7 @@ test('should show confirmation email on login attempt', async () => {
 
   await expect(
     page.waitForNavigation({
-      url: '/api/auth/verify-request?provider=email&type=email',
+      url: /auth/,
     })
   ).resolves.not.toThrow();
 
