@@ -156,7 +156,6 @@ export async function evaluate(
     case 'imported-data': {
       const [url, contentType] = node.args;
       return evaluateData(
-        realm,
         await resolveData({ url, contentType, fetch: realm.inferContext.fetch })
       );
     }
