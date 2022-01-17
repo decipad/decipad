@@ -90,6 +90,19 @@ describe('basic code', () => {
     });
   });
 
+  it('supports lexical scoping', async () => {
+    expect(
+      await runCode(`
+        Variable = "expect this"
+
+        Function(Arg) = Variable == "expect this"
+        OnceRemoved(Variable) = Function(1)
+
+        [Variable == "expect this", OnceRemoved("do not expect this")]
+      `)
+    ).toMatchInlineSnapshot(`Result([ true, true ])`);
+  });
+
   it('Can perform operations between columns', async () => {
     const results = await runCode(`
       Column = [ 0, 1, 2, 4 ]
@@ -1012,6 +1025,40 @@ describe('number units work together', () => {
     });
   });
 
+  it('calculates number from time quantity decade', async () => {
+    expect(await runCode(`(date(2040) - date(2030)) as decade`)).toMatchObject({
+      value: F(1),
+      type: number(U('decade')),
+    });
+  });
+
+  it('calculates number from time quantity century', async () => {
+    expect(await runCode(`(date(2130) - date(2030)) as century`)).toMatchObject(
+      {
+        value: F(1),
+        type: number(U('century')),
+      }
+    );
+  });
+
+  it('calculates number from time quantity millennia', async () => {
+    expect(
+      await runCode(`(date(4000) - date(1000)) as millennia`)
+    ).toMatchObject({
+      value: F(3),
+      type: number(U('millennia')),
+    });
+  });
+
+  it('calculates number from time quantity millenniums', async () => {
+    expect(
+      await runCode(`(date(8000) - date(1000)) as millenniums`)
+    ).toMatchObject({
+      value: F(7),
+      type: number(U('millenniums')),
+    });
+  });
+
   it('exponentiation works with expression as exponent', async () => {
     expect(
       await runCode(`
@@ -1425,6 +1472,12 @@ describe('math operators', () => {
     expect(await runCode(`round([[1.7 grams, 3.4 grams]])`)).toMatchObject({
       value: [[F(2), F(3)]],
       type: t.column(t.column(t.number(U('grams')), 2), 1),
+    });
+  });
+  it('sqrt works on units', async () => {
+    expect(await runCode(`sqrt(1 banana)`)).toMatchObject({
+      value: F(1),
+      type: t.number(U('bananas', { known: false, exp: F(1, 2) })),
     });
   });
 });
