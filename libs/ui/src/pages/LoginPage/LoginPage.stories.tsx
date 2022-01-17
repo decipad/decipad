@@ -2,7 +2,7 @@ import { Meta, Story } from '@storybook/react';
 import { LoginPage, LoginPageProps } from './LoginPage';
 
 export default {
-  title: 'Pages / Login Page',
+  title: 'Pages / Login',
   component: LoginPage,
   argTypes: {
     onSubmit: {

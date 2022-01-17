@@ -19,13 +19,12 @@ test('should allow the user to type their email for login', async () => {
 });
 
 test('should show confirmation email on login attempt', async () => {
-  await page.fill('[placeholder="Your Email"]', 'johndoe123@gmail.com');
-  await page.waitForSelector('text=/continue/i');
+  await page.fill('[placeholder~="email" i]', 'johndoe123@gmail.com');
   await page.click('text=/continue/i');
 
   await page.waitForNavigation({ url: '/verifyEmail' });
 
-  expect(await page.isVisible('text=/check your email/i')).toBe(true);
+  expect(await page.isVisible('text=/check.+email/i')).toBe(true);
 });
 
 test('should redirect to workspace if authenticated', async () => {

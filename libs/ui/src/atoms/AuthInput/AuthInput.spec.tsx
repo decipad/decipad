@@ -26,6 +26,6 @@ describe('Auth Input', () => {
     const input = getByRole('textbox');
     userEvent.type(input, 'x');
 
-    expect(onChange).toHaveBeenLastCalledWith('x', true);
+    expect(onChange).toHaveBeenLastCalledWith('x');
   });
 });
