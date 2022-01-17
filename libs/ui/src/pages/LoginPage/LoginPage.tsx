@@ -19,14 +19,10 @@ export const LoginPage = ({ onSubmit }: LoginPageProps): ReturnType<FC> => {
   const [formValid, setFormValid] = useState(false);
   const [inputValue, setInputValue] = useState('');
 
-  const onChange = (newValue: string, isValid: boolean) => {
+  const onChangeEmail = (newValue: string, isValid: boolean) => {
     setInputValue(newValue);
 
-    if (newValue === '') {
-      setFormValid(false);
-    } else {
-      setFormValid(isValid);
-    }
+    setFormValid(!!newValue && isValid);
   };
 
   return (
@@ -47,7 +43,7 @@ export const LoginPage = ({ onSubmit }: LoginPageProps): ReturnType<FC> => {
           value={inputValue}
           placeholder="Your Email"
           type="email"
-          onChange={onChange}
+          onChange={onChangeEmail}
         />
         <Button
           submit
