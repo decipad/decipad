@@ -1,9 +1,9 @@
-import Fraction from '@decipad/fraction';
 import { dequal } from 'dequal';
 
 import { AST, inferBlock, Unit } from '..';
 import { InferError, Type, build as t } from '../type';
 import {
+  F,
   l,
   c,
   n,
@@ -34,8 +34,8 @@ import { makeContext } from './context';
 let nilCtx = makeContext();
 const degC: Unit = {
   unit: 'celsius',
-  exp: 1n,
-  multiplier: new Fraction(1),
+  exp: F(1),
+  multiplier: F(1),
   known: true,
 };
 expect.addSnapshotSerializer({
@@ -143,14 +143,6 @@ describe('dates', () => {
         )
       ).errorCause
     ).not.toBeNull();
-  });
-});
-
-describe('time quantities', () => {
-  it('can be inferred', async () => {
-    expect(
-      await inferExpression(nilCtx, col(ne(2020, 'years'), ne(3, 'minutes')))
-    ).toEqual(t.timeQuantity(['years', 'minutes']));
   });
 });
 
@@ -433,13 +425,13 @@ describe('Property access', () => {
     expect(
       (await inferExpression(scopeWithTable, prop('NotATable', 'Col')))
         .errorCause?.spec.errType
-    ).toEqual('expectedButGot');
+    ).toEqual('expected-but-got');
 
     expect(
       (await inferExpression(scopeWithTable, prop('MissingVar', 'Col')))
         .errorCause?.spec
     ).toMatchInlineSnapshot(
-      `ErrSpec:expectedButGot(["table or row",{"node":null,"errorCause":null,"type":"number","unit":{"type":"units","args":[{"unit":"MissingVar","exp":"1","multiplier":{"s":"1","n":"1","d":"1"},"known":false}]},"date":null,"rangeOf":null,"indexName":null,"indexedBy":null,"cellType":null,"columnSize":null,"atParentIndex":null,"tableLength":null,"columnTypes":null,"columnNames":null,"rowCellTypes":null,"rowCellNames":null,"functionness":false}])`
+      `ErrSpec:expected-but-got("expectedButGot" => ["table or row",{"node":null,"errorCause":null,"type":"number","unit":{"type":"units","args":[{"unit":"MissingVar","exp":{"s":"1","n":"1","d":"1"},"multiplier":{"s":"1","n":"1","d":"1"},"known":false}]},"date":null,"rangeOf":null,"indexName":null,"indexedBy":null,"cellType":null,"columnSize":null,"atParentIndex":null,"tableLength":null,"columnTypes":null,"columnNames":null,"rowCellTypes":null,"rowCellNames":null,"functionness":false}])`
     );
   });
 });
@@ -520,6 +512,19 @@ describe('inferFunction', () => {
       (await inferFunction(errorCtx, unaryFn, [t.boolean(), t.string()]))
         .errorCause
     ).toEqual(badArgumentCountError2);
+  });
+
+  it("gets a separate stack so as to not see another function's arg", async () => {
+    const funcs = block(
+      funcDef('ShouldFail', [], r('OtherFunctionsArgument')),
+      funcDef('Func', ['OtherFunctionsArgument'], c('ShouldFail')),
+      c('Func', l('string'))
+    );
+
+    const ctx = makeContext();
+    expect((await inferBlock(funcs, ctx)).toString()).toMatch(
+      /OtherFunctionsArgument/
+    );
   });
 });
 

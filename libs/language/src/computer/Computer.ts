@@ -6,6 +6,7 @@ import {
   ExternalDataMap,
   AutocompleteName,
   serializeType,
+  serializeResult,
   parseOneBlock,
   Units,
 } from '..';
@@ -25,6 +26,7 @@ import { ComputationRealm } from './ComputationRealm';
 import { build as t } from '../type';
 import { getAllBlockLocations, getGoodBlocks, getStatement } from './utils';
 import { anyMappingToMap, isExpression } from '../utils';
+import { validateResult } from '../result';
 
 /*
  - Skip cached stuff
@@ -53,7 +55,9 @@ const computeStatement = async (
       value = evaluated.getData();
     }
 
-    result = { blockId, statementIndex, value, valueType };
+    validateResult(valueType, value);
+
+    result = { blockId, statementIndex, ...serializeResult(valueType, value) };
   }
 
   realm.addToCache(location, result);
@@ -88,19 +92,20 @@ export const resultFromError = (
 ): InBlockResult => {
   const [blockId, statementIndex] = location;
 
-  let { message } = error;
+  // Not a user-facing error, so let's hide internal details
+  const message = error.message.replace(
+    /^panic: (.+)$/,
+    'Internal Error: $1. Please contact support'
+  );
 
   if (!(error instanceof RuntimeError)) {
-    // Not a user-facing error, so let's hide internal details
-    message = 'An internal fatal error has occurred';
     captureException(error);
   }
 
   return {
     blockId,
     statementIndex,
-    value: null,
-    valueType: t.impossible(message),
+    ...serializeResult(t.impossible(message), null),
   };
 };
 

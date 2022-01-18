@@ -48,8 +48,8 @@ export class ComputationRealm {
       const [type, name] = parseDefName(sym);
 
       if (type === 'var') {
-        this.interpreterRealm.stack.delete(name);
-        this.inferContext.stack.delete(name);
+        this.interpreterRealm.stack.globalVariables.delete(name);
+        this.inferContext.stack.globalVariables.delete(name);
       } else {
         this.interpreterRealm.functions.delete(name);
         this.inferContext.functionDefinitions.delete(name);
@@ -92,7 +92,7 @@ export class ComputationRealm {
   }
 
   addToCache(loc: ValueLocation, result: CacheContents) {
-    if (result?.valueType?.errorCause == null) {
+    if (result?.type?.kind !== 'type-error') {
       this.locCache.set(loc, result);
     } else {
       this.errorLocs.add(loc);

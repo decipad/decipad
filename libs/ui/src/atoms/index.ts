@@ -6,7 +6,6 @@ export { Button } from './Button/Button';
 export { CellInput } from './CellInput/CellInput';
 export { Code } from './Code/Code';
 export { CodeError } from './CodeError/CodeError';
-export { CodeLine } from './CodeLine/CodeLine';
 export { CodeVariable } from './CodeVariable/CodeVariable';
 export { DateResult } from './DateResult/DateResult';
 export { Display } from './Display/Display';
@@ -26,7 +25,6 @@ export { SlashCommandsMenuItem } from './SlashCommandsMenuItem/SlashCommandsMenu
 export { Strikethrough } from './Strikethrough/Strikethrough';
 export { TableData } from './TableData/TableData';
 export { TableHeader } from './TableHeader/TableHeader';
-export { TimeUnitsResult } from './TimeUnitsResult/TimeUnitsResult';
 export { Toggle } from './Toggle/Toggle';
 export { Tooltip } from './Tooltip/Tooltip';
 export { TriggerMenuItem } from './TriggerMenuItem/TriggerMenuItem';

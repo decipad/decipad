@@ -18,6 +18,8 @@ import { ToastProvider } from 'react-toast-notifications';
 import { setErrorReporter } from '@decipad/language';
 import { useApollo } from '../lib/apolloClient';
 import { Router } from '../routes';
+import { IdentifyUserAnalytics } from '../components/IdentifyUserAnalytics';
+import { ClientEventsAnalytics } from '../components/ClientEventsAnalytics';
 
 const inBrowser = typeof window !== 'undefined';
 
@@ -72,16 +74,13 @@ function Index({ pageProps = {} }) {
   return (
     <>
       <Head>
-        <title>Decipad</title>
+        <title>Decipad — Make sense of numbers</title>
         <link
-          href="/assets/decipad-logo-mark-one-color-rgb-864px@72ppi.png"
+          href="/assets/favicon.png"
           rel="shortcut icon"
           type="image/x-icon"
         />
-        <link
-          href="/assets/decipad-logo-mark-one-color-rgb-864px@72ppi.png"
-          rel="apple-touch-icon"
-        />
+        <link href="/assets/favicon.png" rel="apple-touch-icon" />
         {process.env.NEXT_PUBLIC_HOTJAR_SITE_ID && (
           <script
             async
@@ -89,19 +88,23 @@ function Index({ pageProps = {} }) {
           />
         )}
       </Head>
-      <ToastProvider autoDismiss placement="bottom-right">
-        <AuthProvider session={session ?? undefined}>
-          <ApolloProvider client={apolloClient}>
-            <GlobalStyles>
-              <ChakraProvider theme={theme}>
-                <BrowserRouter>
-                  <Router />
-                </BrowserRouter>
-              </ChakraProvider>
-            </GlobalStyles>
-          </ApolloProvider>
-        </AuthProvider>
-      </ToastProvider>
+      <ClientEventsAnalytics>
+        <ToastProvider autoDismiss placement="bottom-right">
+          <AuthProvider session={session ?? undefined}>
+            <IdentifyUserAnalytics>
+              <ApolloProvider client={apolloClient}>
+                <GlobalStyles>
+                  <ChakraProvider theme={theme}>
+                    <BrowserRouter>
+                      <Router />
+                    </BrowserRouter>
+                  </ChakraProvider>
+                </GlobalStyles>
+              </ApolloProvider>
+            </IdentifyUserAnalytics>
+          </AuthProvider>
+        </ToastProvider>
+      </ClientEventsAnalytics>
     </>
   );
 }

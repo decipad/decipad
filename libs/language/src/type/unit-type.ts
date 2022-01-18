@@ -1,17 +1,20 @@
 import Fraction from '@decipad/fraction';
 
-export interface Unit {
+export interface TUnit<TNumberType = Fraction> {
   unit: string;
-  exp: bigint;
-  multiplier: Fraction;
+  exp: TNumberType;
+  multiplier: TNumberType;
   known: boolean;
   aliasFor?: Units;
 }
 
-export interface Units {
+export interface TUnits<TNumberType = Fraction> {
   type: 'units';
-  args: Unit[];
+  args: TUnit<TNumberType>[];
 }
+
+export type Units = TUnits<Fraction>;
+export type Unit = TUnit<Fraction>;
 
 export const units = (...args: Unit[]): Units => {
   return {
