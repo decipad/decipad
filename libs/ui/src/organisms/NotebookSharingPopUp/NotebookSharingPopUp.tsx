@@ -149,7 +149,10 @@ export const NotebookSharingPopUp = ({
                       text={link}
                       onCopy={() => {
                         setCopiedStatusVisible(true);
-                        setTimeout(() => setCopiedStatusVisible(false), 1000);
+                        setTimeout(() => {
+                          setCopiedStatusVisible(false);
+                          setShareMenuOpen(false);
+                        }, 1000);
                       }}
                     >
                       <button css={copyButtonStyles}>
