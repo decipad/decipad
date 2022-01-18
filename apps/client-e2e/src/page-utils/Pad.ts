@@ -2,6 +2,7 @@ import { nanoid } from 'nanoid';
 import { Pad, User, WorkspaceRecord } from '@decipad/backendtypes';
 import { pads } from '@decipad/services';
 import tables from '@decipad/tables';
+import { Page } from 'playwright';
 import { withNewUser, timeout } from '../utils';
 import { clickNewPadButton, navigateToWorkspacePage } from './Workspace';
 import { navigateToPlayground } from './Playground';
@@ -10,8 +11,9 @@ interface SetupOptions {
   createAndNavigateToNewPad?: boolean;
 }
 
-export async function waitForEditorToLoad() {
-  await page.waitForSelector('[contenteditable] h1');
+export async function waitForEditorToLoad(newPage?: Page) {
+  const newPage2 = newPage || page;
+  await newPage2.waitForSelector('[contenteditable] h1');
 }
 
 export async function setUp(options: SetupOptions = {}) {
