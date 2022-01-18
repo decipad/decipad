@@ -2,8 +2,6 @@ import { FC } from 'react';
 
 import { organisms, TableData } from '@decipad/ui';
 
-import { deserializeUnit, stringifyUnits } from '@decipad/language';
-import Fraction from '@decipad/fraction';
 import {
   changeVariableName,
   addColumn,
@@ -16,6 +14,7 @@ import {
 } from './actions';
 import { parseCell } from '../../utils/parseCell';
 import { useComputer } from '../../contexts/Computer';
+import { formatCell } from '../../utils/formatCell';
 
 interface TableInnerProps {
   value: TableData;
@@ -30,14 +29,7 @@ export const TableInner = ({
   const computer = useComputer();
   return (
     <organisms.EditorTable
-      formatValue={(column, text) =>
-        column.cellType.kind === 'number' && column.cellType.unit != null
-          ? `${text} ${stringifyUnits(
-              deserializeUnit(column.cellType.unit),
-              new Fraction(text)
-            )}`
-          : text
-      }
+      formatValue={(column, text) => formatCell(column.cellType, text)}
       onAddColumn={() => {
         onChange(addColumn(value));
       }}
