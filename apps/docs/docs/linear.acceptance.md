@@ -4,5 +4,5 @@
 
 ```deci live
 [1 cm, 1m]
-==> Error: Column cannot contain both cm and m
+==> Column cannot contain both cm and m
 ```
