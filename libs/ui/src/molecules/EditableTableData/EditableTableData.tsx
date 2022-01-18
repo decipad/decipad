@@ -7,13 +7,13 @@ const cellWrapperStyles = css({
   padding: `0 ${table.cellSidePadding}`,
 });
 
-type EditableTableDataProps = Omit<
-  ComponentProps<typeof TableData>,
-  'children'
-> &
-  Omit<ComponentProps<typeof CellInput>, 'className'>;
+type EditableTableDataProps = Pick<
+  ComponentProps<typeof CellInput>,
+  'format' | 'onChange' | 'validate' | 'value'
+>;
 
 export const EditableTableData = ({
+  format,
   onChange,
   validate,
   value,
@@ -22,6 +22,7 @@ export const EditableTableData = ({
     <TableData>
       <div css={cellWrapperStyles}>
         <CellInput
+          format={format}
           onChange={onChange}
           validate={validate}
           value={value}

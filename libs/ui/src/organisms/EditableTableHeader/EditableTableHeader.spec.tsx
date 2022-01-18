@@ -36,7 +36,6 @@ it('renders the updated value', () => {
   expect(getByRole('textbox')).toHaveValue('TableHeader');
 
   userEvent.type(getByRole('textbox'), 'Edited');
-  fireEvent.keyDown(getByRole('textbox'), { key: 'Enter' });
 
   expect(getByRole('textbox')).toHaveValue('TableHeaderEdited');
 });

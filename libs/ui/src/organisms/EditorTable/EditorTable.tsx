@@ -15,6 +15,7 @@ const alwaysTrue = () => true;
 
 interface EditorTableProps {
   readonly value: TableData;
+  readonly formatValue?: (column: TableColumn, text: string) => string;
   readonly onAddColumn?: () => void;
   readonly onAddRow?: () => void;
   readonly onChangeCaption?: (newValue: string) => void;
@@ -39,6 +40,7 @@ interface EditorTableProps {
 
 export const EditorTable = ({
   value,
+  formatValue = (_, text) => text,
   onAddColumn,
   onAddRow,
   onChangeCaption,
@@ -94,6 +96,7 @@ export const EditorTable = ({
                   return (
                     <EditableTableData
                       key={colIndex}
+                      format={(text) => formatValue(column, text)}
                       value={column.cells[rowIndex]}
                       onChange={(newValue) => {
                         onChangeCell(colIndex, rowIndex, newValue);
