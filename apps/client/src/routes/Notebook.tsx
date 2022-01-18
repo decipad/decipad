@@ -12,6 +12,7 @@ import {
 } from '@decipad/queries';
 import { LoadingSpinnerPage, NotebookTopbar } from '@decipad/ui';
 import styled from '@emotion/styled';
+import Head from 'next/head';
 import { FC, useContext, useState } from 'react';
 import { Link, useHistory, useLocation } from 'react-router-dom';
 import { useToasts } from 'react-toast-notifications';
@@ -137,6 +138,9 @@ export const Notebook = ({
 
   return (
     <Wrapper>
+      <Head>
+        <title>{data.getPadById?.name} - Decipad</title>
+      </Head>
       <EditorWrapper>
         <EditorInner>
           <Editor
