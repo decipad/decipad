@@ -8,6 +8,7 @@ const props: ComponentProps<typeof NotebookTopbar> = {
   workspaceHref: '/workspaces/johndoespad',
   workspaceName: "John's Workspace",
   notebookName: 'My first notebook',
+  permission: 'ADMIN',
   usersWithAccess: [
     {
       user: { id: '1', name: 'John Doe' },

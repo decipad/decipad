@@ -42,7 +42,7 @@ export type NotebookTopbarProps = Pick<
 > &
   Pick<ComponentProps<typeof NotebookAvatars>, 'usersWithAccess'> & {
     workspaceHref: string;
-    permission?: PermissionType;
+    permission: PermissionType;
     link: string;
     onToggleShare?: () => void;
     onDuplicateNotebook?: () => void;
