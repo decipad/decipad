@@ -10,16 +10,6 @@ import { testWithSandbox as test } from '../../backend-test-sandbox/src';
 
 type TextNode = YMap<YText>;
 
-process.on('uncaughtException', (err) => {
-  // eslint-disable-next-line no-console
-  console.log('uncaught exception', err);
-});
-
-process.on('unhandledRejection', (err) => {
-  // eslint-disable-next-line no-console
-  console.log('unhandled rejection', err);
-});
-
 test('connection', (ctx) => {
   const { test: it } = ctx;
 

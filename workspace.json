@@ -975,6 +975,14 @@
           "options": {
             "command": "yarn tsc -b libs/discord-customerservice-lambda"
           }
+        },
+        "test": {
+          "executor": "@nrwl/jest:jest",
+          "outputs": ["coverage/libs/discord-customerservice-lambda"],
+          "options": {
+            "jestConfig": "libs/discord-customerservice-lambda/jest.config.js",
+            "passWithNoTests": true
+          }
         }
       }
     },

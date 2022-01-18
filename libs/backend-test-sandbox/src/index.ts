@@ -18,6 +18,7 @@ export interface TestContext {
   test: typeof it;
   beforeAll: typeof beforeAll;
   graphql: ReturnType<typeof callGraphql>;
+  apiBase: URL;
   http: ReturnType<typeof call>;
   websocketURL: () => string;
   websocket: (docId: string, token: string) => WebSocket;
@@ -43,6 +44,7 @@ export function testWithSandbox(
       [env] = sandboxEnv;
       const [, config] = sandboxEnv;
 
+      testContext.apiBase = new URL(`http://localhost:${config.apiPort}/api`);
       testContext.graphql = callGraphql(config);
       testContext.http = call(config);
       testContext.auth = auth(config);
