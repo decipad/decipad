@@ -5,7 +5,7 @@
 import * as Sentry from '@sentry/nextjs';
 
 const SENTRY_DSN =
-  process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN || null;
+  process.env.SENTRY_DSN || null;
 
 Sentry.init({
   dsn: SENTRY_DSN,
