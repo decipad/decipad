@@ -93,7 +93,7 @@ const allUnitPackages = [
   SolidAngleUnits,
 ];
 
-const duplicates: Record<string, string> = {};
+const duplicates: Set<string> = new Set();
 
 const symbols: string[] = [];
 export const prettyForSymbol: Record<string, string> = {};
@@ -106,24 +106,24 @@ function makePrettyRecord(symbol: string, prty: string | undefined) {
 
 allUnitPackages.map((x) => {
   x.units.map((unit) => {
-    if (duplicates[unit.name]) {
+    if (duplicates.has(unit.name)) {
       throw new Error(`Trying to declare twice ${unit.name}`);
     }
-    duplicates[unit.name] = unit.name;
+    duplicates.add(unit.name);
     makePrettyRecord(unit.name, unit.pretty);
     (unit.aliases || []).forEach((alias) => {
-      if (duplicates[alias]) {
+      if (duplicates.has(alias)) {
         throw new Error(`Trying to declare twice ${alias}`);
       }
-      duplicates[alias] = alias;
+      duplicates.add(alias);
       makePrettyRecord(alias, unit.pretty);
     });
     (unit.symbols || []).forEach((symbol) => {
-      if (duplicates[symbol]) {
+      if (duplicates.has(symbol)) {
         throw new Error(`Trying to declare twice ${symbol}`);
       }
       symbols.push(symbol);
-      duplicates[symbol] = symbol;
+      duplicates.add(symbol);
       makePrettyRecord(symbol, unit.pretty);
     });
   });
