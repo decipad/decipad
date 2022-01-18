@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { FC, useState } from 'react';
+import { FC, useEffect, useRef, useState } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { Button, Toggle, Tooltip } from '../../atoms';
 import { Link } from '../../icons';
@@ -116,12 +116,27 @@ export const NotebookSharingPopUp = ({
   const [copiedStatusVisible, setCopiedStatusVisible] = useState(false);
   const [shareLinkVisible, setShareLinkVisible] = useState(false);
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
+  const popUpRef = useRef<HTMLDivElement>(null);
+
+  const handleClick = (e: Event) => {
+    if (!popUpRef.current?.contains(e.target as Node | null)) {
+      setShareMenuOpen(false);
+    }
+  };
+
+  useEffect(() => {
+    document.addEventListener('mousedown', handleClick);
+    return () => {
+      document.removeEventListener('mousedown', handleClick);
+    };
+  }, []);
+
   return (
     <div css={{ position: 'relative' }}>
       <Button onClick={() => setShareMenuOpen(!shareMenuOpen)}>Share</Button>
 
       {shareMenuOpen && (
-        <div css={[popUpStyles]}>
+        <div css={[popUpStyles]} ref={popUpRef}>
           <div css={innerPopUpStyles}>
             <div>
               <p css={css(p14Medium)}>Share public link</p>
