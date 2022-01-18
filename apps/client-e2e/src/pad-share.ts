@@ -43,17 +43,11 @@ describe('Share pad', () => {
     await withNewUser(context);
     await newPage.goto(link);
 
-    expect(await newPage.textContent('text=Duplicate notebook')).toBe(
-      'Duplicate notebook'
-    );
+    await newPage.waitForSelector('text=Duplicate notebook');
 
     await newPage.click('text=Duplicate notebook');
-    await newPage.waitForNavigation();
 
-    expect(await newPage.textContent('text=Copy of hello world')).toBe(
-      'Copy of hello world'
-    );
-
+    await newPage.waitForSelector('text=Copy of hello world');
     await newPage.click('text=Copy of hello world');
 
     await waitForEditorToLoad(newPage);
