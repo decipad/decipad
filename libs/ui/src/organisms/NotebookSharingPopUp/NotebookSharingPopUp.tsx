@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { FC, useState } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
-import { Button, Toggle } from '../../atoms';
+import { Button, Toggle, Tooltip } from '../../atoms';
 import { Link } from '../../icons';
 import {
   cssVar,
@@ -113,6 +113,7 @@ export const NotebookSharingPopUp = ({
   link,
   onToggleShare = noop,
 }: NotebookSharingPopUpProps): ReturnType<FC> => {
+  const [copiedStatusVisible, setCopiedStatusVisible] = useState(false);
   const [shareLinkVisible, setShareLinkVisible] = useState(false);
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
   return (
@@ -139,14 +140,30 @@ export const NotebookSharingPopUp = ({
 
           {shareLinkVisible && (
             <div css={clipboardWrapperStyles}>
-              <CopyToClipboard text={link}>
-                <button css={copyButtonStyles}>
-                  <span css={copyButtonIconStyles}>
-                    <Link />
-                  </span>{' '}
-                  Copy
-                </button>
-              </CopyToClipboard>
+              <Tooltip
+                variant="small"
+                open={copiedStatusVisible}
+                trigger={
+                  <div>
+                    <CopyToClipboard
+                      text={link}
+                      onCopy={() => {
+                        setCopiedStatusVisible(true);
+                        setTimeout(() => setCopiedStatusVisible(false), 1000);
+                      }}
+                    >
+                      <button css={copyButtonStyles}>
+                        <span css={copyButtonIconStyles}>
+                          <Link />
+                        </span>{' '}
+                        Copy
+                      </button>
+                    </CopyToClipboard>
+                  </div>
+                }
+              >
+                <p>Copied!</p>
+              </Tooltip>
               <p css={padLinkTextStyles}>{link}</p>
             </div>
           )}
