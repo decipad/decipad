@@ -7,7 +7,7 @@ import {
   getNumberType,
   getStringType,
   TableCellType,
-} from '../../lib/table';
+} from '../../utils';
 import { TableColumnMenu } from './TableColumnMenu';
 
 it('renders trigger icon', () => {

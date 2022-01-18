@@ -2,7 +2,7 @@ import { ComponentProps } from 'react';
 import { render, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { EditorTable } from './EditorTable';
-import { getNumberType, getStringType } from '../../lib/table';
+import { getNumberType, getStringType } from '../../utils';
 
 const defaultProps: ComponentProps<typeof EditorTable> = {
   value: {

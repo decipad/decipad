@@ -1,16 +1,16 @@
 import { ComponentProps, ReactNode } from 'react';
 import { deserializeUnit, stringifyUnits } from '@decipad/language';
 import Fraction from '@decipad/fraction';
+import { noop } from '@decipad/utils';
 import { All, Number, Placeholder, Shapes, Text, Trash } from '../../icons';
 import { UnitMenuItem, MenuItem, TriggerMenuItem } from '../../atoms';
 import { MenuList } from '../../molecules';
-import { noop } from '../../utils';
 import {
   getDateType,
   getNumberType,
   getStringType,
   TableCellType,
-} from '../../lib/table';
+} from '../../utils';
 
 interface TableColumnMenuProps
   extends Pick<ComponentProps<typeof MenuList>, 'onOpenChange'>,

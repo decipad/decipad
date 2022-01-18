@@ -5,7 +5,7 @@ import {
   getDateType,
   getNumberType,
   getStringType,
-} from '../../lib/table';
+} from '../../utils';
 
 it('renders the children', () => {
   const { getByText } = render(

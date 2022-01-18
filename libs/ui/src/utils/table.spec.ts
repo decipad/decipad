@@ -3,12 +3,14 @@ import { All, Number, Placeholder, Text } from '../icons';
 import { getTypeIcon } from './table';
 
 describe('getTypeIcon()', () => {
-  it('should return an icon for type date', () => {
-    expect(getTypeIcon({ kind: 'date', date: 'day' })).toBe(Placeholder);
-    expect(getTypeIcon({ kind: 'date', date: 'month' })).toBe(Placeholder);
-    expect(getTypeIcon({ kind: 'date', date: 'year' })).toBe(Placeholder);
-    expect(getTypeIcon({ kind: 'date', date: 'minute' })).toBe(Placeholder);
-  });
+  it.each(['day', 'month', 'year', 'minute'] as const)(
+    'should return an icon for type date and specificity %s',
+    (specificity) => {
+      expect(getTypeIcon({ kind: 'date', date: specificity })).toBe(
+        Placeholder
+      );
+    }
+  );
 
   it('should return an icon for type number', () => {
     expect(getTypeIcon({ kind: 'number', unit: null })).toBe(Number);

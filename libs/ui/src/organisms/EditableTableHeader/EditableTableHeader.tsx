@@ -1,7 +1,7 @@
 import { ComponentProps, FC, useState } from 'react';
 import { css } from '@emotion/react';
 import { CellInput, TableHeader } from '../../atoms';
-import { getStringType, getTypeIcon } from '../../lib/table';
+import { getStringType, getTypeIcon } from '../../utils';
 
 import { TableColumnMenu } from '..';
 import { identifierNamePattern } from '../../utils/language';

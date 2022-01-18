@@ -1,5 +1,6 @@
 import { FC } from 'react';
 import { SerializedUnits } from '@decipad/language';
+import { noop } from '@decipad/utils';
 import {
   AddTableRowButton,
   EditableTableCaption,
@@ -8,8 +9,7 @@ import {
   TableRow,
 } from '../../molecules';
 import { EditableTableHeader, Table } from '..';
-import { TableCellType, TableColumn, TableData } from '../../lib/table';
-import { noop } from '../../utils';
+import { TableCellType, TableColumn, TableData } from '../../utils';
 
 const alwaysTrue = () => true;
 

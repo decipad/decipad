@@ -1,8 +1,7 @@
 import { ComponentProps } from 'react';
 import { Meta, Story } from '@storybook/react';
 import { TableHeader } from './TableHeader';
-import {} from '../../storybook-utils';
-import { getNumberType } from '../../lib/table';
+import { getNumberType } from '../../utils';
 
 export default {
   title: 'Atoms / Table / Header',

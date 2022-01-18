@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { getStringType, getTypeIcon, TableCellType } from '../../lib/table';
+import { getStringType, getTypeIcon, TableCellType } from '../../utils';
 import { cssVar, grey250, p13Medium } from '../../primitives';
 import { table } from '../../styles';
 

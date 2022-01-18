@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { TableHeader } from '../../atoms';
-import { getStringType } from '../../lib/table';
+import { getStringType } from '../../utils';
 import { EditableTableHeader } from '../../organisms';
 import { TableHeaderRow } from './TableHeaderRow';
 

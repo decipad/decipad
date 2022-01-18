@@ -1,5 +1,5 @@
 import { Meta, Story } from '@storybook/react';
-import { getNumberType } from '../../lib/table';
+import { getNumberType } from '../../utils';
 import { TableColumnMenu } from './TableColumnMenu';
 
 export default {

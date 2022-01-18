@@ -1,5 +1,5 @@
 import { Meta, Story } from '@storybook/react';
-import { getStringType } from '../../lib/table';
+import { getStringType } from '../../utils';
 import { TableHeaderRow } from '../../molecules';
 import { EditableTableHeader } from './EditableTableHeader';
 
