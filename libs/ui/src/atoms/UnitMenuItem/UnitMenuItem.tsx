@@ -29,8 +29,11 @@ const inputStyles = css(p13Medium, {
   },
 
   borderRadius: '6px',
-  minWidth: 0,
   padding: '6px 12px',
+
+  // Make input adjust alongside button
+  width: 0, // Override vendor default width
+  flex: '1 1 0px',
 });
 
 const buttonStyles = css(p12Medium, {
@@ -78,7 +81,6 @@ export const UnitMenuItem = ({
   onSelect = noop,
   parseUnit = () => Promise.resolve(null),
 }: UnitMenuItemProps): ReturnType<FC> => {
-  // TODO: logic for focusing on arrow key and not blurring when user has written something
   const [state, dispatch] = useReducer(reducer, initialState);
   useEffect(() => {
     if (state.text.length > 0) {
@@ -104,6 +106,13 @@ export const UnitMenuItem = ({
         }}
         onChange={(e) => {
           dispatch({ type: 'text', value: e.target.value });
+        }}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter' && e.key !== 'Escape') {
+            // Prevent propagation to the MenuItem which can lead to focus/blur
+            // state changes that will mess up the user writing experience.
+            e.stopPropagation();
+          }
         }}
         placeholder="Create a custom unit"
       />
