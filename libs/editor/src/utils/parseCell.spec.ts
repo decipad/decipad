@@ -1,4 +1,3 @@
-import Fraction from '@decipad/fraction';
 import { prettyPrintAST } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
 import { TableCellType } from '@decipad/ui';
@@ -22,16 +21,16 @@ it('turns cells into AST nodes', () => {
           type: 'units',
           args: [
             {
-              exp: 1n,
+              exp: '1',
               known: false,
-              multiplier: new Fraction(1, 1),
+              multiplier: '1',
               unit: 'bananas',
             },
 
             {
-              exp: -2n,
+              exp: '-2',
               known: true,
-              multiplier: new Fraction(1000, 1),
+              multiplier: '1000',
               unit: 'm',
             },
           ],
@@ -40,7 +39,7 @@ it('turns cells into AST nodes', () => {
 
       '123'
     )
-  ).toMatchInlineSnapshot(`"(* 123 (/ (ref bananas) (^ (ref km) 2)))"`);
+  ).toMatchInlineSnapshot(`"(* 123 (* (ref banana) (^ (ref km) -2)))"`);
   expect(
     testParseCell(
       {
@@ -49,16 +48,16 @@ it('turns cells into AST nodes', () => {
           type: 'units',
           args: [
             {
-              exp: 1n,
+              exp: '1',
               known: true,
-              multiplier: new Fraction(1, 1),
+              multiplier: '1',
               unit: 'm',
             },
 
             {
-              exp: 1n,
+              exp: '1',
               known: true,
-              multiplier: new Fraction(1, 1),
+              multiplier: '1',
               unit: 's',
             },
           ],
@@ -78,7 +77,7 @@ it('turns cells into AST nodes', () => {
     testParseCell({ kind: 'date', date: 'day' }, '2021-12-13')
   ).toMatchInlineSnapshot(`"(date year 2021 month 12 day 13)"`);
   expect(
-    testParseCell({ kind: 'date', date: 'time' }, '2021-12-13 10:30')
+    testParseCell({ kind: 'date', date: 'minute' }, '2021-12-13 10:30')
   ).toMatchInlineSnapshot(
     `"(date year 2021 month 12 day 13 hour 10 minute 30)"`
   );
@@ -103,9 +102,13 @@ describe('dates', () => {
     ['14-10-2020', { kind: 'date', date: 'day' }, '2020-10-14'],
     ['2020-10-13', { kind: 'date', date: 'day' }, '2020-10-13'],
     ['2020/10/13', { kind: 'date', date: 'day' }, '2020-10-13'],
-    ['2020/10/13 10:30', { kind: 'date', date: 'time' }, '2020-10-13T10:30Z'],
-    ['2020-10-13 1:30', { kind: 'date', date: 'time' }, '2020-10-13T01:30Z'],
-    ['2020/10/13 1:30 AM', { kind: 'date', date: 'time' }, '2020-10-13T01:30Z'],
+    ['2020/10/13 10:30', { kind: 'date', date: 'minute' }, '2020-10-13T10:30Z'],
+    ['2020-10-13 1:30', { kind: 'date', date: 'minute' }, '2020-10-13T01:30Z'],
+    [
+      '2020/10/13 1:30 AM',
+      { kind: 'date', date: 'minute' },
+      '2020-10-13T01:30Z',
+    ],
   ] as ValidateTest[])('%s is a good %s', (format, type, result) => {
     expect(parseDate(type, format)).toEqual(new Date(result));
   });
@@ -118,7 +121,7 @@ describe('dates', () => {
     ['32/10/2020', { kind: 'date', date: 'day' }],
     ['10/13/2020', { kind: 'date', date: 'day' }],
     ['10/13/2020 10:30', { kind: 'date', date: 'day' }],
-    ['10/13/2020', { kind: 'date', date: 'time' }],
+    ['10/13/2020', { kind: 'date', date: 'minute' }],
   ] as NoValidateTest[])('%s is not a %s', (format, type) => {
     expect(parseDate(type, format)).toEqual(null);
   });

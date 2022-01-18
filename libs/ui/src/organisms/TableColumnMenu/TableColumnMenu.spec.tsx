@@ -43,7 +43,7 @@ afterEach(() => cleanup?.());
 const types: [string, TableCellType, string][] = [
   ['string', getStringType(), 'Text'],
   ['number', getNumberType(), 'Number'],
-  ['date time', getDateType('time'), 'Time'],
+  ['date time', getDateType('minute'), 'Time'],
   ['date day', getDateType('day'), 'Day'],
   ['date month', getDateType('month'), 'Month'],
   ['date year', getDateType('year'), 'Year'],

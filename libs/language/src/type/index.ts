@@ -27,7 +27,6 @@ import {
 } from './checks';
 import { InferError } from './InferError';
 import {
-  getMultiplier,
   inverseExponent,
   normalizeUnits,
   setUnit,
@@ -38,7 +37,7 @@ import { Unit, Units, units } from './unit-type';
 export type { Unit, Units };
 
 export * from './serialization';
-export { getMultiplier, setUnit, stringifyUnits, normalizeUnits, units };
+export { setUnit, stringifyUnits, normalizeUnits, units };
 export { InferError, inverseExponent, t as build };
 
 export const scalarTypeNames = ['number', 'string', 'boolean'];

@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { Units } from '@decipad/language';
+import { SerializedUnits } from '@decipad/language';
 import {
   AddTableRowButton,
   EditableTableCaption,
@@ -34,7 +34,7 @@ interface EditorTableProps {
   readonly onRemoveColumn?: (columnIndex: number) => void;
   readonly onRemoveRow?: (rowIndex: number) => void;
   readonly onValidateCell?: (column: TableColumn, value: string) => boolean;
-  readonly parseUnit?: (value: string) => Promise<Units | null>;
+  readonly parseUnit?: (value: string) => Promise<SerializedUnits | null>;
 }
 
 export const EditorTable = ({

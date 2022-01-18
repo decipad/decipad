@@ -1,4 +1,4 @@
-import { Units } from '@decipad/language';
+import { SerializedUnits } from '@decipad/language';
 import { All, Number, Placeholder, Text } from '../icons';
 import { getTypeIcon } from './table';
 
@@ -7,7 +7,7 @@ describe('getTypeIcon()', () => {
     expect(getTypeIcon({ kind: 'date', date: 'day' })).toBe(Placeholder);
     expect(getTypeIcon({ kind: 'date', date: 'month' })).toBe(Placeholder);
     expect(getTypeIcon({ kind: 'date', date: 'year' })).toBe(Placeholder);
-    expect(getTypeIcon({ kind: 'date', date: 'time' })).toBe(Placeholder);
+    expect(getTypeIcon({ kind: 'date', date: 'minute' })).toBe(Placeholder);
   });
 
   it('should return an icon for type number', () => {
@@ -16,7 +16,10 @@ describe('getTypeIcon()', () => {
 
   it('should return an icon for type number with unit', () => {
     expect(
-      getTypeIcon({ kind: 'number', unit: { type: 'units' } as Units })
+      getTypeIcon({
+        kind: 'number',
+        unit: { type: 'units' } as SerializedUnits,
+      })
     ).toBe(All);
   });
 

@@ -42,7 +42,7 @@ describe('type prop', () => {
     ['date day', getDateType('day'), getTypeIcon(getDateType('day'))],
     ['date month', getDateType('month'), getTypeIcon(getDateType('month'))],
     ['date year', getDateType('year'), getTypeIcon(getDateType('year'))],
-    ['date time', getDateType('time'), getTypeIcon(getDateType('time'))],
+    ['date time', getDateType('minute'), getTypeIcon(getDateType('minute'))],
     ['number', getNumberType(), getTypeIcon(getNumberType())],
     ['string', getStringType(), getTypeIcon(getStringType())],
   ])('renders icon for type %s', (_, type, Icon) => {

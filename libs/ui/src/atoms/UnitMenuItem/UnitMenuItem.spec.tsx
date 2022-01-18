@@ -1,4 +1,4 @@
-import { Units } from '@decipad/language';
+import { SerializedUnits } from '@decipad/language';
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MenuWrapper as wrapper } from '../../test-utils';
@@ -25,7 +25,9 @@ it('renders a button when parse is successful', async () => {
   await expect(findByRole('button')).rejects.toThrow();
 
   // Parse always succedes.
-  rerender(<UnitMenuItem parseUnit={() => Promise.resolve({} as Units)} />);
+  rerender(
+    <UnitMenuItem parseUnit={() => Promise.resolve({} as SerializedUnits)} />
+  );
 
   expect(await findByRole('button')).toBeInTheDocument();
 });
@@ -36,7 +38,7 @@ describe('onSelect prop', () => {
     const { getByRole, findByRole } = render(
       <UnitMenuItem
         onSelect={onSelect}
-        parseUnit={() => Promise.resolve({} as Units)}
+        parseUnit={() => Promise.resolve({} as SerializedUnits)}
       />,
       {
         wrapper,
@@ -55,7 +57,7 @@ describe('onSelect prop', () => {
     const { getByRole, findByRole } = render(
       <UnitMenuItem
         onSelect={onSelect}
-        parseUnit={() => Promise.resolve({} as Units)}
+        parseUnit={() => Promise.resolve({} as SerializedUnits)}
       />,
       {
         wrapper,

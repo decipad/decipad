@@ -6,9 +6,10 @@ import {
   ExternalDataMap,
   AutocompleteName,
   serializeType,
+  serializeUnit,
   serializeResult,
   parseOneBlock,
-  Units,
+  SerializedUnits,
 } from '..';
 import { captureException } from '../reporting';
 import {
@@ -287,7 +288,7 @@ export class Computer {
     );
   }
 
-  async getUnitFromText(text: string): Promise<Units | null> {
+  async getUnitFromText(text: string): Promise<SerializedUnits | null> {
     const ast = parseOneBlock(text);
     if (!isExpression(ast.args[0])) {
       return null;
@@ -296,6 +297,6 @@ export class Computer {
       this.computationRealm.inferContext,
       ast.args[0]
     );
-    return expr.unit;
+    return serializeUnit(expr.unit);
   }
 }

@@ -1,5 +1,6 @@
 import { ComponentProps, ReactNode } from 'react';
-import { stringifyUnits } from '@decipad/language';
+import { deserializeUnit, stringifyUnits } from '@decipad/language';
+import Fraction from '@decipad/fraction';
 import { All, Number, Placeholder, Shapes, Text, Trash } from '../../icons';
 import { UnitMenuItem, MenuItem, TriggerMenuItem } from '../../atoms';
 import { MenuList } from '../../molecules';
@@ -40,7 +41,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
       />
       {type.kind === 'number' && type.unit != null && (
         <MenuItem icon={<All />} selected>
-          {stringifyUnits(type.unit, 1)}
+          {stringifyUnits(deserializeUnit(type.unit), new Fraction(1))}
         </MenuItem>
       )}
       <MenuItem
@@ -83,8 +84,8 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
         </MenuItem>
         <MenuItem
           icon={<Placeholder />}
-          onSelect={() => onChangeColumnType(getDateType('time'))}
-          selected={type.kind === 'date' && type.date === 'time'}
+          onSelect={() => onChangeColumnType(getDateType('minute'))}
+          selected={type.kind === 'date' && type.date === 'minute'}
         >
           Time
         </MenuItem>

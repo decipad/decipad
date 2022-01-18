@@ -2,7 +2,7 @@ import { FC, useEffect, useReducer } from 'react';
 import { css } from '@emotion/react';
 import { noop } from '@decipad/utils';
 import { Item } from '@radix-ui/react-dropdown-menu';
-import { Units } from '@decipad/language';
+import { SerializedUnits } from '@decipad/language';
 import {
   cssVar,
   grey250,
@@ -44,7 +44,7 @@ const buttonStyles = css(p12Medium, {
   padding: '4px 8px',
 });
 
-type Unit = Units | null;
+type Unit = SerializedUnits | null;
 
 type UnitsAction =
   | { type: 'text'; value: string }

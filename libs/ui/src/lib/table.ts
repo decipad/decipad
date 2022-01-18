@@ -1,5 +1,5 @@
 import { FunctionComponent } from 'react';
-import { SerializedType, Time, Units } from '@decipad/language';
+import { SerializedType, Time, SerializedUnits } from '@decipad/language';
 import { All, Number, Placeholder, Text } from '../icons';
 
 export type TableCellType =
@@ -36,7 +36,7 @@ export function getDateType(
 }
 
 export function getNumberType(
-  unit?: Units
+  unit?: SerializedUnits
 ): Extract<SerializedType, { kind: 'number' }> {
   return { kind: 'number', unit: unit ?? null };
 }
