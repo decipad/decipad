@@ -3,7 +3,7 @@ name: Deploy Discord Customer Support Bot
 on:
   workflow_run:
     workflows: ['Deploy']
-    branches: [main]
+    branches: [discord-import]
     types:
       - completed
 
