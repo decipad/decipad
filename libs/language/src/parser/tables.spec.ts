@@ -593,7 +593,7 @@ runTests({
   },
 
   'table with formula': {
-    source: ' Table = { Col = [1], Formula(row) = row.Col } ',
+    source: ' Table = { Col = [1], Formula(currentRow) = currentRow.Col } ',
     sourceMap: false,
     ast: [
       assign('Table', {
@@ -607,8 +607,8 @@ runTests({
             type: 'table-formula',
             args: [
               { type: 'coldef', args: ['Formula'] },
-              { type: 'argument-names', args: [n('def', 'row')] },
-              block(n('property-access', n('ref', 'row'), 'Col')),
+              n('def', 'currentRow'),
+              block(n('property-access', n('ref', 'currentRow'), 'Col')),
             ],
           },
         ],

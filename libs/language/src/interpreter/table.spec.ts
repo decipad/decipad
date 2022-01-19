@@ -74,13 +74,14 @@ describe('evaluateTableFormula', () => {
 
     // Evaluate first line, to inject "numbers"
     await evaluate(realm, testBlock.args[0]);
+
     const result = await evaluateTableFormula(
       realm,
       objectToMap({ OtherColumn: fromJS([1, 2, 3]) as Column }),
       n(
         'table-formula',
         n('coldef', 'Formula'),
-        n('argument-names', n('def', 'currentRow')),
+        n('def', 'currentRow'),
         block(testBlock.args[1] as AST.Expression)
       ),
       rowCount

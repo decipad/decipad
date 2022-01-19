@@ -3,7 +3,7 @@ import { AST } from '..';
 import { table, col, n, c, l, block, r } from '../utils';
 import { build as t } from '../type';
 import { objectToMap } from '../testUtils';
-import { evaluateTableFormula, findTableSize } from './table';
+import { inferTableFormula, findTableSize } from './table';
 
 const nilCtx = makeContext({
   inAssignment: 'TableName',
@@ -67,13 +67,13 @@ it('gets the table size from a spread', async () => {
 
 describe('table with formulae', () => {
   const testFormula = (expression: AST.Expression) =>
-    evaluateTableFormula(
+    inferTableFormula(
       makeContext(),
       objectToMap({ OtherColumn: t.column(t.number(), 3) }),
       n(
         'table-formula',
         n('coldef', 'Formula'),
-        n('argument-names', n('def', 'currentRow')),
+        n('def', 'currentRow'),
         block(expression)
       ),
       3
@@ -113,32 +113,5 @@ describe('table with formulae', () => {
         )
       ).errorCause
     ).not.toBeNull();
-  });
-
-  it('makes sure there is only one argument', async () => {
-    expect(
-      (
-        await evaluateTableFormula(
-          makeContext(),
-          objectToMap({ OtherColumn: t.column(t.number(), 3) }),
-          n(
-            'table-formula',
-            n('coldef', 'Formula'),
-            n(
-              'argument-names',
-              n('def', 'currentRow'),
-              n('def', 'another'),
-              n('def', 'tooMany')
-            ),
-            block(l('will not return'))
-          ),
-          3
-        )
-      ).errorCause
-    ).toMatchInlineSnapshot(`
-      InferError {
-        "spec": ErrSpec:too-many-parameters("expectedParameters" => 1, "gotParameters" => 3),
-      }
-    `);
   });
 });

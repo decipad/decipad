@@ -132,7 +132,7 @@ export interface TableColumn {
 
 export interface TableFormula {
   type: 'table-formula';
-  args: [name: ColDef, arguments: FunctionArgumentNames, body: Block];
+  args: [name: ColDef, currentRowDef: Def, body: Block];
   start?: Pos;
   end?: Pos;
 }

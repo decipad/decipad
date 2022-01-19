@@ -974,14 +974,14 @@ let ParserRules = [
     symbols: [
       'identifier',
       '_',
-      'functionDefArgs',
+      'tableFormulaArg',
       '_',
       { literal: '=' },
       '_',
       'expression',
     ],
     postprocess: (d) => {
-      const [theDef, , argumentNames, , , , body] = d;
+      const [theDef, , rowArgName, , , , body] = d;
 
       const colDef = addLoc(
         {
@@ -996,7 +996,7 @@ let ParserRules = [
           type: 'table-formula',
           args: [
             colDef,
-            argumentNames,
+            rowArgName,
             addArrayLoc(
               {
                 type: 'block',
@@ -1007,6 +1007,20 @@ let ParserRules = [
           ],
         },
         d
+      );
+    },
+  },
+  {
+    name: 'tableFormulaArg',
+    symbols: [{ literal: '(' }, '_', 'identifier', '_', { literal: ')' }],
+    postprocess: (d) => {
+      const ident = d[2];
+      return addLoc(
+        {
+          type: 'def',
+          args: [ident.name],
+        },
+        ident
       );
     },
   },

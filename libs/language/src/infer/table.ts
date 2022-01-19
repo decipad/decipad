@@ -84,7 +84,7 @@ export const inferTable = async (ctx: Context, table: AST.Table) => {
         const name = getIdentifierString(tableItem.args[0]);
 
         // eslint-disable-next-line no-await-in-loop
-        const type = await evaluateTableFormula(
+        const type = await inferTableFormula(
           ctx,
           columns,
           tableItem,
@@ -134,31 +134,23 @@ export const inferTable = async (ctx: Context, table: AST.Table) => {
   });
 };
 
-export async function evaluateTableFormula(
+export async function inferTableFormula(
   ctx: Context,
   otherColumns: Map<string, Type>,
-  { args: [, argNames, body] }: AST.TableFormula,
+  { args: [, argName, body] }: AST.TableFormula,
   tableLength: number | 'unknown'
 ) {
-  if (argNames.args.length > 1) {
-    throw new Error('TODO');
-  }
-
-  const currentRowArg = argNames.args[0]
-    ? getIdentifierString(argNames.args[0])
-    : null;
+  const currentRowArg = getIdentifierString(argName);
 
   const cellType = await pushStackAndPrevious(ctx, async () => {
-    if (currentRowArg != null) {
-      const [rowCellNames, columns] = unzip(otherColumns.entries());
+    const [rowCellNames, columns] = unzip(otherColumns.entries());
 
-      // Turn column types into cell types
-      const rowCellTypes = columns.map((col) => col.reduced());
+    // Turn column types into cell types
+    const rowCellTypes = columns.map((col) => col.reduced());
 
-      const currentRowType = t.row(rowCellTypes, rowCellNames);
+    const currentRowType = t.row(rowCellTypes, rowCellNames);
 
-      ctx.stack.top.set(currentRowArg, currentRowType);
-    }
+    ctx.stack.top.set(currentRowArg, currentRowType);
 
     return inferBlock(body, ctx);
   });

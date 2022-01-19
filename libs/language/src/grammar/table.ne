@@ -64,9 +64,9 @@ tableItem -> identifier _ "=" _ expression              {%
                                                         }
                                                         %}
 
-tableItem -> identifier _ functionDefArgs _ "=" _ expression  {%
+tableItem -> identifier _ tableFormulaArg _ "=" _ expression  {%
                                                         (d) => {
-                                                          const [theDef, , argumentNames, , , , body] = d
+                                                          const [theDef, , rowArgName, , , , body] = d
 
                                                           const colDef = addLoc({
                                                             type: 'coldef',
@@ -77,13 +77,23 @@ tableItem -> identifier _ functionDefArgs _ "=" _ expression  {%
                                                             type: 'table-formula',
                                                             args: [
                                                               colDef,
-                                                              argumentNames,
+                                                              rowArgName,
                                                               addArrayLoc({
                                                                 type: 'block',
                                                                 args: [body]
                                                               }, body)
                                                             ]
                                                           }, d)
+                                                        }
+                                                        %}
+
+tableFormulaArg -> "(" _ identifier _ ")"               {%
+                                                        (d) => {
+                                                          const ident = d[2]
+                                                          return addLoc({
+                                                            type: 'def',
+                                                            args: [ident.name]
+                                                          }, ident)
                                                         }
                                                         %}
 

@@ -1,4 +1,4 @@
-import { getDefined, zip } from '@decipad/utils';
+import { getDefined, unzip, zip } from '@decipad/utils';
 import { AST } from '..';
 import {
   walk,
@@ -54,34 +54,24 @@ export const evaluateTableColumn = async (
 };
 
 const nthRow = (columns: Map<string, Column>, rowIndex: number) => {
-  const cellNames = [];
-  const cells = [];
-  for (const [colName, column] of columns.entries()) {
-    cellNames.push(colName);
-    cells.push(column.atIndex(rowIndex));
-  }
+  const [cellNames, columnValues] = unzip(columns.entries());
+  const cellValues = columnValues.map((col) => col.atIndex(rowIndex));
 
-  return Row.fromNamedCells(cells, cellNames);
+  return Row.fromNamedCells(cellValues, cellNames);
 };
 
 export const evaluateTableFormula = async (
   realm: Realm,
   otherColumns: Map<string, Column>,
-  column: AST.TableFormula,
+  { args: [, currentRowArg, body] }: AST.TableFormula,
   rowCount: number
 ): Promise<Column> =>
   realm.stack.withPush(async () => {
-    const [, formulaArgs, body] = column.args;
-
-    const currentCellName = formulaArgs.args[0]
-      ? getIdentifierString(formulaArgs.args[0])
-      : null;
+    const currentRowName = getIdentifierString(currentRowArg);
 
     const cells = await mapWithPrevious(realm, async function* mapper() {
       for (let index = 0; index < rowCount; index++) {
-        if (currentCellName) {
-          realm.stack.top.set(currentCellName, nthRow(otherColumns, index));
-        }
+        realm.stack.top.set(currentRowName, nthRow(otherColumns, index));
 
         // eslint-disable-next-line no-await-in-loop
         yield evaluateBlock(realm, body);
