@@ -211,7 +211,12 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     noAutoconvert: true,
     argCount: 1,
     fn: (n: Fraction) => {
-      return getInstanceof(n, Fraction).pow(0.5);
+      let result = getInstanceof(n, Fraction).pow(0.5);
+      if (result == null) {
+        const nonRationalResult = n.valueOf() ** 0.5;
+        result = new Fraction(nonRationalResult);
+      }
+      return result;
     },
     functor: ([n]) => Type.combine(n.isScalar('number'), n.divideUnit(2)),
   },
