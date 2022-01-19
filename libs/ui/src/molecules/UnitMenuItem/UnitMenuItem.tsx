@@ -11,7 +11,7 @@ import {
   setCssVar,
   white,
 } from '../../primitives';
-import { MenuItem } from '..';
+import { MenuItem } from '../../atoms';
 
 const menuItemStyles = css({
   background: white.rgb,
