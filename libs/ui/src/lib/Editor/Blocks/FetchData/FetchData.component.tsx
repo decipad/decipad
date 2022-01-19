@@ -5,7 +5,7 @@ import { SPRenderElementProps, PlatePluginComponent } from '@udecode/plate';
 import { getDefined } from '@decipad/utils';
 import { InferError } from '@decipad/language';
 import { CodeResult } from '../../../../organisms';
-import { ImportDataIconElement } from './ImportDataIcon.component';
+import { FetchDataIconElement } from './FetchDataIcon.component';
 import { useResults } from '../../../Contexts/Results';
 import { Button } from '../../../../atoms/Button/Button';
 
@@ -21,7 +21,7 @@ interface ExtendedElementProps {
   'data-varname'?: string;
 }
 
-export type ImportDataElementProps = SPRenderElementProps<ExtendedElementProps>;
+export type fetchDataElementProps = SPRenderElementProps<ExtendedElementProps>;
 
 const styles = css({
   borderRadius: '16px',
@@ -53,7 +53,7 @@ function padIdFromPadIdURiComponent(
   return parts[0];
 }
 
-export const ImportDataElement: PlatePluginComponent = (props) => {
+export const FetchDataElement: PlatePluginComponent = (props) => {
   const blocks = useContext<ProgramBlocksContextValue>(ProgramBlocksContext);
   const { blockResults: blocksResults } = useResults();
   const { createOrUpdateExternalData } = useContext(
@@ -62,7 +62,7 @@ export const ImportDataElement: PlatePluginComponent = (props) => {
   const { padid: padIdUriComponent } = useRouteParams() as { padid?: string };
   const padId = padIdFromPadIdURiComponent(padIdUriComponent);
 
-  const { attributes, element, children } = props as ImportDataElementProps;
+  const { attributes, element, children } = props as fetchDataElementProps;
   const { id: blockId } = element;
   const {
     'data-contenttype': contentType,
@@ -97,7 +97,7 @@ export const ImportDataElement: PlatePluginComponent = (props) => {
   return (
     <div {...attributes} contentEditable={false} css={styles}>
       {children}
-      <ImportDataIconElement contentType={contentType} />
+      <FetchDataIconElement contentType={contentType} />
       {error && <span css={errorStyles}>{error}</span>}
       <div>
         <label htmlFor={`${blockId}:provider`}>provider: </label>

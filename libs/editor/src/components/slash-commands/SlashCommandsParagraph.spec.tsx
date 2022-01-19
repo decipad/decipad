@@ -202,8 +202,8 @@ it('uses the text after the slash to search for commands', async () => {
     path: findDomNodePath(editor, getByText('/')),
     offset: '/'.length,
   });
-  Transforms.insertText(editor, 'import');
+  Transforms.insertText(editor, 'fetch');
 
-  expect(await findByText(/import.+csv/i)).toBeVisible();
+  expect(await findByText(/fetch.+csv/i)).toBeVisible();
   expect(queryByText(/heading/i)).not.toBeInTheDocument();
 });

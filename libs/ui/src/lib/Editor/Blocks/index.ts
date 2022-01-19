@@ -1,1 +1,1 @@
-export * from './ImportData/ImportData.component';
+export * from './FetchData/FetchData.component';

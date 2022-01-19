@@ -6,9 +6,9 @@ const style = css({
   marginRight: '1em',
 });
 
-export const ELEMENT_IMPORT_DATA = 'ELEMENT_IMPORT_DATA';
+export const ELEMENT_FETCH = 'ELEMENT_FETCH';
 
-export function ImportDataIconElement({
+export function FetchDataIconElement({
   contentType,
 }: {
   contentType?: string;

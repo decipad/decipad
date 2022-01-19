@@ -33,7 +33,7 @@ export const isSlateNode = (thing?: unknown): thing is SlateNode => {
   return typeof (thing as any)?.type === 'string' && Element.isElement(thing);
 };
 
-export interface ImportDataNode extends SlateNode {
+export interface fetchDataNode extends SlateNode {
   'data-varname': string;
   'data-href': string;
   'data-contenttype': string;

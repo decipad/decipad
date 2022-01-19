@@ -6,9 +6,9 @@ it('renders menuitems triggering different commands', () => {
   const handleExecute = jest.fn();
   const { getByText } = render(<SlashCommandsMenu onExecute={handleExecute} />);
 
-  userEvent.click(getByText(/import.+csv/i));
+  userEvent.click(getByText(/fetch.+csv/i));
   expect(handleExecute).toHaveBeenLastCalledWith(
-    expect.stringContaining('import')
+    expect.stringContaining('fetch')
   );
 
   userEvent.click(getByText(/heading.*1/i));
@@ -75,7 +75,7 @@ describe('search', () => {
     expect(getAllByRole('group')).toHaveLength(1);
     expect(getAllByRole('menuitem')).toHaveLength(1);
 
-    expect(getByText(/import.+csv/i)).toBeInTheDocument();
+    expect(getByText(/fetch.+csv/i)).toBeInTheDocument();
   });
 
   it('shows all group items if the group matches', () => {

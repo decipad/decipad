@@ -18,7 +18,7 @@ const SLASH_COMMANDS = [
   'table',
   'heading1',
   'heading2',
-  'import-data',
+  'fetch',
 ] as const;
 type SlashCommand = typeof SLASH_COMMANDS[number];
 
@@ -80,19 +80,20 @@ const groups: ReadonlyArray<SlashCommandGroup> = [
     ],
   },
   {
-    title: 'Import',
+    title: 'Fetch',
     items: [
       {
-        command: 'import-data',
-        title: 'Import Table',
-        description: 'Import table from CSV file or Google Sheets',
+        command: 'fetch',
+        title: 'Fetch',
+        description: 'Fetch from CSV file or Google Sheets',
         icon: <Table />,
         extraSearchTerms: [
-          'import csv',
-          'import gsheets',
-          'import google sheets',
-          'import sheet',
-          'import spreadsheet',
+          'fetch csv',
+          'fetch gsheets',
+          'fetch google sheets',
+          'fetch sheet',
+          'fetch spreadsheet',
+          'fetch arrow',
         ],
       },
     ],
