@@ -8,7 +8,7 @@ interface Args {
 }
 
 export default {
-  title: 'Atoms / Table / Units Menu Item',
+  title: 'Molecules / Table / Units Menu Item',
   component: UnitMenuItem,
   decorators: [inMenu],
 } as Meta<Args>;

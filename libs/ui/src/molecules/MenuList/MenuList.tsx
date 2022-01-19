@@ -8,7 +8,8 @@ import {
   DropdownMenuProps,
 } from '@radix-ui/react-dropdown-menu';
 
-import { UnitMenuItem, MenuItem, TriggerMenuItem } from '../../atoms';
+import { MenuItem, TriggerMenuItem } from '../../atoms';
+import { UnitMenuItem } from '..';
 import { cssVar, grey300, transparency } from '../../primitives';
 
 const shadow1 = transparency(grey300, 0.02).rgba;

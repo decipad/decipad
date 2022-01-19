@@ -1,7 +1,6 @@
 import { FC, useEffect, useReducer } from 'react';
 import { css } from '@emotion/react';
 import { noop } from '@decipad/utils';
-import { Item } from '@radix-ui/react-dropdown-menu';
 import { SerializedUnits } from '@decipad/language';
 import {
   cssVar,
@@ -10,16 +9,22 @@ import {
   p12Medium,
   p13Medium,
   setCssVar,
+  white,
 } from '../../primitives';
+import { MenuItem } from '..';
 
 const menuItemStyles = css({
+  background: white.rgb,
   border: `1px solid ${grey250.rgb}`,
   borderRadius: '6px',
-  ':focus-within': {
+  ':hover, :focus-within': {
     borderColor: `${grey270.rgb}`,
   },
 
   display: 'flex',
+
+  // Makes up for the MenuItem's padding.
+  margin: '-6px',
 });
 
 const inputStyles = css(p13Medium, {
@@ -95,32 +100,34 @@ export const UnitMenuItem = ({
     }
   }, [state.text, parseUnit]);
   return (
-    <Item css={menuItemStyles} onSelect={() => onSelect(state.unit)}>
-      <input
-        css={inputStyles}
-        defaultValue=""
-        onClick={(e) => {
-          // Prevent propagation to the MenuItem which will try to select itself
-          // as an option and close the dropdown
-          e.stopPropagation();
-        }}
-        onChange={(e) => {
-          dispatch({ type: 'text', value: e.target.value });
-        }}
-        onKeyDown={(e) => {
-          if (e.key !== 'Enter' && e.key !== 'Escape') {
-            // Prevent propagation to the MenuItem which can lead to focus/blur
-            // state changes that will mess up the user writing experience.
+    <MenuItem onSelect={() => onSelect(state.unit)}>
+      <div css={menuItemStyles}>
+        <input
+          css={inputStyles}
+          defaultValue=""
+          onClick={(e) => {
+            // Prevent propagation to the MenuItem which will try to select itself
+            // as an option and close the dropdown
             e.stopPropagation();
-          }
-        }}
-        placeholder="Create a custom unit"
-      />
-      {state.unit != null && (
-        <button css={buttonStyles} onClick={() => onSelect(state.unit)}>
-          Add new
-        </button>
-      )}
-    </Item>
+          }}
+          onChange={(e) => {
+            dispatch({ type: 'text', value: e.target.value });
+          }}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter' && e.key !== 'Escape') {
+              // Prevent propagation to the MenuItem which can lead to focus/blur
+              // state changes that will mess up the user writing experience.
+              e.stopPropagation();
+            }
+          }}
+          placeholder="Create a custom unit"
+        />
+        {state.unit != null && (
+          <button css={buttonStyles} onClick={() => onSelect(state.unit)}>
+            Add new
+          </button>
+        )}
+      </div>
+    </MenuItem>
   );
 };

@@ -3,8 +3,8 @@ import { deserializeUnit, stringifyUnits } from '@decipad/language';
 import Fraction from '@decipad/fraction';
 import { noop } from '@decipad/utils';
 import { All, Number, Placeholder, Shapes, Text, Trash } from '../../icons';
-import { UnitMenuItem, MenuItem, TriggerMenuItem } from '../../atoms';
-import { MenuList } from '../../molecules';
+import { MenuItem, TriggerMenuItem } from '../../atoms';
+import { MenuList, UnitMenuItem } from '../../molecules';
 import {
   getDateType,
   getNumberType,
