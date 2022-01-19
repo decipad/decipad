@@ -69,7 +69,7 @@ it('focuses menuitems using tab and shift+tab', () => {
 describe('search', () => {
   it('filters out non-matching groups and items', () => {
     const { getByText, getAllByRole } = render(
-      <SlashCommandsMenu search="port table" />
+      <SlashCommandsMenu search="fetc" />
     );
 
     expect(getAllByRole('group')).toHaveLength(1);
@@ -93,7 +93,7 @@ describe('search', () => {
   it('affects arrow key selection', () => {
     const handleExecute = jest.fn();
     const { getAllByRole } = render(
-      <SlashCommandsMenu search="port table" onExecute={handleExecute} />
+      <SlashCommandsMenu search="fetch" onExecute={handleExecute} />
     );
 
     expect(getAllByRole('menuitem')).toHaveLength(1);
