@@ -51,6 +51,7 @@ tableItem -> "..." ref                                  {%
 tableItem -> identifier _ "=" _ expression              {%
                                                         (d) => {
                                                           const ref = d[0]
+
                                                           const colDef = addLoc({
                                                             type: 'coldef',
                                                             args: [ref.name],
@@ -63,5 +64,27 @@ tableItem -> identifier _ "=" _ expression              {%
                                                         }
                                                         %}
 
+tableItem -> identifier _ functionDefArgs _ "=" _ expression  {%
+                                                        (d) => {
+                                                          const [theDef, , argumentNames, , , , body] = d
+
+                                                          const colDef = addLoc({
+                                                            type: 'coldef',
+                                                            args: [theDef.name],
+                                                          }, theDef)
+
+                                                          return addArrayLoc({
+                                                            type: 'table-formula',
+                                                            args: [
+                                                              colDef,
+                                                              argumentNames,
+                                                              addArrayLoc({
+                                                                type: 'block',
+                                                                args: [body]
+                                                              }, body)
+                                                            ]
+                                                          }, d)
+                                                        }
+                                                        %}
 
 tableSep -> (__n | _ "," _)                             {% id %}

@@ -951,6 +951,7 @@ let ParserRules = [
     symbols: ['identifier', '_', { literal: '=' }, '_', 'expression'],
     postprocess: (d) => {
       const ref = d[0];
+
       const colDef = addLoc(
         {
           type: 'coldef',
@@ -963,6 +964,47 @@ let ParserRules = [
         {
           type: 'table-column',
           args: [colDef, d[4]],
+        },
+        d
+      );
+    },
+  },
+  {
+    name: 'tableItem',
+    symbols: [
+      'identifier',
+      '_',
+      'functionDefArgs',
+      '_',
+      { literal: '=' },
+      '_',
+      'expression',
+    ],
+    postprocess: (d) => {
+      const [theDef, , argumentNames, , , , body] = d;
+
+      const colDef = addLoc(
+        {
+          type: 'coldef',
+          args: [theDef.name],
+        },
+        theDef
+      );
+
+      return addArrayLoc(
+        {
+          type: 'table-formula',
+          args: [
+            colDef,
+            argumentNames,
+            addArrayLoc(
+              {
+                type: 'block',
+                args: [body],
+              },
+              body
+            ),
+          ],
         },
         d
       );
