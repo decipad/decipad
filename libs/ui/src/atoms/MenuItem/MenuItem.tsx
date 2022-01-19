@@ -2,6 +2,7 @@ import { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
 import { Item } from '@radix-ui/react-dropdown-menu';
 import { cssVar, p14Regular } from '../../primitives';
+import { menu } from '../../styles';
 
 export const menuItemStyles = css(p14Regular, {
   cursor: 'pointer',
@@ -9,7 +10,7 @@ export const menuItemStyles = css(p14Regular, {
   alignItems: 'center',
   gap: '4px',
 
-  padding: '6px',
+  padding: menu.itemPadding,
   borderRadius: '6px',
 
   backgroundColor: cssVar('backgroundColor'),

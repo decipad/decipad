@@ -12,6 +12,7 @@ import {
   white,
 } from '../../primitives';
 import { MenuItem } from '../../atoms';
+import { menu } from '../../styles';
 
 const menuItemStyles = css({
   background: white.rgb,
@@ -23,8 +24,7 @@ const menuItemStyles = css({
 
   display: 'flex',
 
-  // Makes up for the MenuItem's padding.
-  margin: '-6px',
+  margin: `calc(-1 * ${menu.itemPadding})`,
 });
 
 const inputStyles = css(p13Medium, {
