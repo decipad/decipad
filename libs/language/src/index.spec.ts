@@ -1450,7 +1450,7 @@ describe('unit conversion', () => {
       Hours = sum(Race.Distance / Animals.Speed over Animals) in hours
       `)
     ).toMatchObject({
-      value: [F(61534375, 134112), F(61534375, 268224)],
+      value: [F(12306875, 268224), F(12306875, 536448)],
       type: t.column(t.number(U('hours')), 2, 'Animals'),
     });
   });
