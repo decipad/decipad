@@ -6,10 +6,10 @@ it('renders menuitems triggering different commands', () => {
   const handleExecute = jest.fn();
   const { getByText } = render(<SlashCommandsMenu onExecute={handleExecute} />);
 
-  userEvent.click(getByText(/fetch.+csv/i));
-  expect(handleExecute).toHaveBeenLastCalledWith(
-    expect.stringContaining('fetch')
-  );
+  // userEvent.click(getByText(/import.+csv/i));
+  // expect(handleExecute).toHaveBeenLastCalledWith(
+  //   expect.stringContaining('import')
+  // );
 
   userEvent.click(getByText(/heading.*1/i));
   expect(handleExecute).toHaveBeenLastCalledWith(
@@ -67,16 +67,17 @@ it('focuses menuitems using tab and shift+tab', () => {
 });
 
 describe('search', () => {
-  it('filters out non-matching groups and items', () => {
-    const { getByText, getAllByRole } = render(
-      <SlashCommandsMenu search="fetc" />
-    );
-
-    expect(getAllByRole('group')).toHaveLength(1);
-    expect(getAllByRole('menuitem')).toHaveLength(1);
-
-    expect(getByText(/fetch.+csv/i)).toBeInTheDocument();
-  });
+  // eslint-disable-next-line jest/no-commented-out-tests
+  // it('filters out non-matching groups and items', () => {
+  //   const { getByText, getAllByRole } = render(
+  //     <SlashCommandsMenu search="impor" />
+  //   );
+  //
+  //   expect(getAllByRole('group')).toHaveLength(1);
+  //   expect(getAllByRole('menuitem')).toHaveLength(1);
+  //
+  //   expect(getByText(/import.+csv/i)).toBeInTheDocument();
+  // });
 
   it('shows all group items if the group matches', () => {
     const { getByText, getAllByRole } = render(
@@ -93,7 +94,7 @@ describe('search', () => {
   it('affects arrow key selection', () => {
     const handleExecute = jest.fn();
     const { getAllByRole } = render(
-      <SlashCommandsMenu search="fetch" onExecute={handleExecute} />
+      <SlashCommandsMenu search="calc" onExecute={handleExecute} />
     );
 
     expect(getAllByRole('menuitem')).toHaveLength(1);

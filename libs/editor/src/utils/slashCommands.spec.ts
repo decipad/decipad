@@ -17,7 +17,7 @@ const expectedTypes: Record<SlashCommand, ElementType> = {
   table: ELEMENT_TABLE_INPUT,
   heading1: ELEMENT_H2,
   heading2: ELEMENT_H3,
-  fetch: ELEMENT_FETCH,
+  import: ELEMENT_FETCH,
   'calculation-block': ELEMENT_CODE_BLOCK,
 };
 

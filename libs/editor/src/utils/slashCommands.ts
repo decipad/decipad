@@ -27,7 +27,7 @@ export const execute = (
     case 'table':
       insertTableBelow(editor, path);
       break;
-    case 'fetch':
+    case 'import':
       insertBlockOfTypeBelow(editor, path, ELEMENT_FETCH);
       break;
     case 'heading1':
