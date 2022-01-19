@@ -1,5 +1,6 @@
 import { produce } from 'immer';
 import Fraction from '@decipad/fraction';
+import { lenientZip } from '@decipad/utils';
 import pluralize, { singular } from '../pluralize';
 import { Type } from '..';
 import { F, getDefined } from '../utils';
@@ -10,6 +11,7 @@ import {
   expandUnits,
   unitIsSymbol,
   prettyForSymbol,
+  getUnitByName,
 } from '../units';
 
 export type AvailablePrefixes =
@@ -67,9 +69,18 @@ const numberToSubOrSuperscript: Record<string, string[]> = {
   '8': ['₈', '⁸'],
   '9': ['₉', '⁹'],
   '-': ['₋', '⁻'], // minus
+  '.': ['·', '˙'], // dot
+  '/': ['/', 'ᐟ'], // slash
 };
 
 export const timeUnits = new Set([
+  'millennium',
+  'millenniums',
+  'millennia',
+  'century',
+  'centuries',
+  'decade',
+  'decades',
   'year',
   'years',
   'quarter',
@@ -88,8 +99,8 @@ export const timeUnits = new Set([
   'milliseconds',
 ]);
 
-function scriptFromNumber(n: string) {
-  return numberToSubOrSuperscript[n][1];
+function scriptFromNumber(n: string): string {
+  return numberToSubOrSuperscript[n]?.[1] || n;
 }
 
 const byExp = (u1: Unit, u2: Unit): number => Number(u2.exp.sub(u1.exp));
@@ -142,6 +153,30 @@ export const matchUnitArrays = (
   return pendingMatch.length === 0;
 };
 
+export const matchUnitArraysForColumn = (
+  _units1: Units | null,
+  _units2: Units | null
+) => {
+  const units1 = normalizeUnits(_units1?.args ?? []) ?? [];
+  const units2 = normalizeUnits(_units2?.args ?? []) ?? [];
+
+  if ((units1.length === 0) !== (units2.length === 0)) {
+    return true;
+  }
+
+  return lenientZip(units1, units2).every(([left, right]) => {
+    if (left == null || right == null) {
+      return false;
+    }
+
+    return (
+      left.unit === right.unit &&
+      left.multiplier.compare(right.multiplier) === 0 &&
+      left.exp.compare(right.exp) === 0
+    );
+  });
+};
+
 export const removeSingleUnitless = (a: Type, b: Type) => {
   const bothNumbers = a.type === 'number' && b.type === 'number';
   const oneIsUnitless = (a.unit == null) !== (b.unit == null);
@@ -188,6 +223,20 @@ export const simplifyUnits = (units: Units | null): Units | null => {
   });
 };
 
+export const normalizeUnitName = (unit: Unit): Unit => {
+  const symbolUnit = getUnitByName(unit.unit);
+  if (symbolUnit) {
+    return produce(unit, (unit) => {
+      unit.unit = symbolUnit.name;
+    });
+  }
+  return unit;
+};
+
+export const normalizeUnitNames = (units: Unit[]): Unit[] => {
+  return units.map(normalizeUnitName);
+};
+
 export const normalizeUnits = (units: Unit[] | null): Unit[] | null => {
   if (units == null) {
     return null;
@@ -227,6 +276,10 @@ export const setExponent = (unit: Unit, newExponent: Fraction) =>
 export const inverseExponent = (unit: Unit) =>
   setExponent(unit, unit.exp.neg());
 
+const isInteger = (f: Fraction): boolean => {
+  return Number(f.d) === 1;
+};
+
 const stringifyUnit = (unit: Unit) => {
   const symbol = singular(unit.unit);
   const pretty = prettyForSymbol[symbol];
@@ -249,9 +302,15 @@ const stringifyUnit = (unit: Unit) => {
     baseUnitName,
   ];
 
-  if (unit.exp.compare(F(1)) !== 0) {
-    const exp = `${unit.exp}`.replace(/./g, scriptFromNumber);
-    result.push(exp);
+  const { exp } = unit;
+  if (exp.compare(F(1)) !== 0) {
+    const strExp = isInteger(exp)
+      ? exp.toString()
+      : `${[Math.sign(Number(exp.s)) === -1 && '-', exp.n, '/', exp.d]
+          .filter(Boolean)
+          .join('')}`;
+    const showExp = strExp.replace(/./g, scriptFromNumber);
+    result.push(showExp);
   }
 
   return result.join('');

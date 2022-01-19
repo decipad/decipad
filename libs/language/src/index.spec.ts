@@ -8,9 +8,9 @@ import {
   objectToTableValue,
   runAST,
 } from './testUtils';
-import { parseUTCDate } from './date';
+import { date, parseUTCDate } from './date';
 import { Column, Scalar } from './interpreter/Value';
-import { block, n, F, U, u } from './utils';
+import { block, n, F, U, u, c } from './utils';
 import { stringifyResult } from './repl';
 import { number } from './type/build';
 
@@ -57,6 +57,12 @@ describe('basic code', () => {
     });
   });
 
+  it('boolean ops support dates', async () => {
+    const eq = c('==', date('2021-01', 'month'), date('2021-01', 'month'));
+
+    expect(await runAST(block(eq))).toMatchInlineSnapshot(`Result(true)`);
+  });
+
   it('has correct operator precedence', async () => {
     expect(await runCode('1 + 2 / 4 - 5 ** 2 / 4')).toMatchObject({
       type: { type: 'number' },
@@ -88,6 +94,19 @@ describe('basic code', () => {
       type: { type: 'number' },
       value: F(3),
     });
+  });
+
+  it('supports lexical scoping', async () => {
+    expect(
+      await runCode(`
+        Variable = "expect this"
+
+        Function(Arg) = Variable == "expect this"
+        OnceRemoved(Variable) = Function(1)
+
+        [Variable == "expect this", OnceRemoved("do not expect this")]
+      `)
+    ).toMatchInlineSnapshot(`Result([ true, true ])`);
   });
 
   it('Can perform operations between columns', async () => {
@@ -175,7 +194,7 @@ describe('basic code', () => {
   it('supports conditions', async () => {
     expect(
       await runCode(`
-        A = if 1 < 3 then 1 else 0
+        if 1 < 3 then 1 else 0
       `)
     ).toMatchObject({
       type: { type: 'number' },
@@ -184,12 +203,26 @@ describe('basic code', () => {
 
     expect(
       await runCode(`
-        A = if 1 > 3 then 1 else 0
+        if 1 > 3 then 1 else 0
       `)
     ).toMatchObject({
       type: { type: 'number' },
       value: F(0),
     });
+  });
+
+  it('conditions branches can be of any type', async () => {
+    expect(
+      await runCode(`
+        TableCorrect = { Correct = [true] }
+        TableWrong = { Correct = [false] }
+        if 1 < 3 then TableCorrect else TableWrong
+      `)
+    ).toMatchInlineSnapshot(`
+      Result({
+        Correct = [ true ]
+      })
+    `);
   });
 });
 
@@ -710,6 +743,9 @@ describe('Dates', () => {
       `Result(month 2021-01)`
     );
     expect(
+      await runCode(`[ date(2020-01) ] + [ 1 year ]`)
+    ).toMatchInlineSnapshot(`Result([ month 2021-01 ])`);
+    expect(
       await runCode(`date(2020-01-01T10:30:16) - 16 seconds`)
     ).toMatchInlineSnapshot(`Result(second 2020-01-01 10:30)`);
   });
@@ -1009,6 +1045,40 @@ describe('number units work together', () => {
     });
   });
 
+  it('calculates number from time quantity decade', async () => {
+    expect(await runCode(`(date(2040) - date(2030)) as decade`)).toMatchObject({
+      value: F(1),
+      type: number(U('decade')),
+    });
+  });
+
+  it('calculates number from time quantity century', async () => {
+    expect(await runCode(`(date(2130) - date(2030)) as century`)).toMatchObject(
+      {
+        value: F(1),
+        type: number(U('century')),
+      }
+    );
+  });
+
+  it('calculates number from time quantity millennia', async () => {
+    expect(
+      await runCode(`(date(4000) - date(1000)) as millennia`)
+    ).toMatchObject({
+      value: F(3),
+      type: number(U('millennia')),
+    });
+  });
+
+  it('calculates number from time quantity millenniums', async () => {
+    expect(
+      await runCode(`(date(8000) - date(1000)) as millenniums`)
+    ).toMatchObject({
+      value: F(7),
+      type: number(U('millenniums')),
+    });
+  });
+
   it('exponentiation works with expression as exponent', async () => {
     expect(
       await runCode(`
@@ -1163,16 +1233,15 @@ describe('number units work together', () => {
     });
   });
 
-  //
-  // > (new Fraction(1)).div(new Fraction(10).mul(9))
-  // { s: 1n, n: 1n, d: 90n }
-  // first we need to change the muiltipliers to be fractions instead of JS numbers
-  // (change the type)
-  // then, change the way we create multipliers in unit.ne
-  // then, compile the grammar
-  // then, run the typechecker
-  // and fix the errors
-  //
+  it('should convert 1 cm into millimetre', async () => {
+    const run = await runCode(`1 cm in millimetre`);
+
+    expect(run).toMatchObject({
+      value: F(10),
+      type: t.number(U([u('metre', { multiplier: new Fraction(1, 1000) })])),
+    });
+  });
+
   it('should convert 1mm into nm', async () => {
     const run = await runCode(`1 mm in nm`);
 
@@ -1317,6 +1386,11 @@ describe('number units work together', () => {
       value: F(197582111, 1469600),
       type: t.number(U([u('inches', { exp: F(-2) }), u('newtons')])),
     });
+
+    expect(await runCode(`30 bar + 100000 N/m^2`)).toMatchObject({
+      value: F(3100000),
+      type: t.number(U([u('N'), u('m', { exp: F(-2) })])),
+    });
   });
 
   it('multiplies units correctly inside a table formula', async () => {
@@ -1396,6 +1470,33 @@ describe('user-defined units', () => {
     ).toMatchObject({
       value: F(200),
       type: t.number(U('g')),
+    });
+  });
+});
+
+describe('math operators', () => {
+  it('rounds number', async () => {
+    expect(await runCode(`round(1.7 grams)`)).toMatchObject({
+      value: F(2),
+      type: t.number(U('grams')),
+    });
+  });
+  it('rounds a list of numbers', async () => {
+    expect(await runCode(`round([1.7 grams, 3.4 grams])`)).toMatchObject({
+      value: [F(2), F(3)],
+      type: t.column(t.number(U('grams')), 2),
+    });
+  });
+  it('rounds a list of lists of numbers', async () => {
+    expect(await runCode(`round([[1.7 grams, 3.4 grams]])`)).toMatchObject({
+      value: [[F(2), F(3)]],
+      type: t.column(t.column(t.number(U('grams')), 2), 1),
+    });
+  });
+  it('sqrt works on units', async () => {
+    expect(await runCode(`sqrt(1 banana)`)).toMatchObject({
+      value: F(1),
+      type: t.number(U('bananas', { known: false, exp: F(1, 2) })),
     });
   });
 });
