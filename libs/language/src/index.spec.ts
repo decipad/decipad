@@ -1438,7 +1438,7 @@ describe('unit conversion', () => {
     expect(
       await runCode(`
       Animals = {
-      Name = ["Person", "Falcon"]
+        Name = ["Person", "Falcon"]
         Speed = [1 mph, 2 mph]
       }
 
