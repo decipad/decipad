@@ -216,6 +216,9 @@ export const mathOperators: Record<string, BuiltinSpec> = {
         // TODO: fraction.js gives us a null result when the result is non-rational
         // TODO: this is an approximation, so we should warn the user
         const nonRationalResult = n.valueOf() ** 0.5;
+        if (Number.isNaN(nonRationalResult)) {
+          throw new RuntimeError('Result is not a number');
+        }
         result = new Fraction(nonRationalResult);
       }
       return result;
