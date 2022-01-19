@@ -213,6 +213,8 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     fn: (n: Fraction) => {
       let result = getInstanceof(n, Fraction).pow(0.5);
       if (result == null) {
+        // TODO: fraction.js gives us a null result when the result is non-rational
+        // TODO: this is an approximation, so we should warn the user
         const nonRationalResult = n.valueOf() ** 0.5;
         result = new Fraction(nonRationalResult);
       }
