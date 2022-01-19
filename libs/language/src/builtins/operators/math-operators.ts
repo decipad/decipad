@@ -217,7 +217,9 @@ export const mathOperators: Record<string, BuiltinSpec> = {
         // TODO: this is an approximation, so we should warn the user
         const nonRationalResult = n.valueOf() ** 0.5;
         if (Number.isNaN(nonRationalResult)) {
-          throw new RuntimeError('Result is not a number');
+          throw new RuntimeError(
+            `square root of ${n.toString()} is not a number`
+          );
         }
         result = new Fraction(nonRationalResult);
       }
