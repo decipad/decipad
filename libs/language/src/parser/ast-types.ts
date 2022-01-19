@@ -256,6 +256,7 @@ export type Node =
   | Identifier
   | Lists
   | TableColumn
+  | TableFormula
   | TableSpread;
 
 export interface TypeToNode {
