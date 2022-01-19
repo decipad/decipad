@@ -1438,8 +1438,8 @@ describe('unit conversion', () => {
     expect(
       await runCode(`
       Animals = {
-        Name = ["Person", "Falcon"]
-        Speed = [1 mph, 2 mph]
+        Name = ["Person", "Falcon", "Turtle"]
+        Speed = [27.33 mph, 55 mph, 22 mph]
       }
 
       Race = {
@@ -1450,8 +1450,12 @@ describe('unit conversion', () => {
       Hours = sum(Race.Distance / Animals.Speed over Animals) in hours
       `)
     ).toMatchObject({
-      value: [F(12306875, 268224), F(12306875, 536448)],
-      type: t.column(t.number(U('hours')), 2, 'Animals'),
+      value: [
+        F(307671875, 183264048),
+        F(2461375, 2950464),
+        F(12306875, 5900928),
+      ],
+      type: t.column(t.number(U('hours')), 3, 'Animals'),
     });
   });
 });
