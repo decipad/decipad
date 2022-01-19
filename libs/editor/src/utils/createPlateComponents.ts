@@ -1,4 +1,4 @@
-import { FetchDataElement } from '@decipad/ui';
+import { ImportDataElement } from '@decipad/ui';
 import {
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CODE_BLOCK,
@@ -64,7 +64,7 @@ export const createPlateComponents = (): PlateComponents => {
       [ELEMENT_LINK]: Link,
 
       // Custom elements
-      [elementTypes.ELEMENT_FETCH]: FetchDataElement as PlateComponent, // TODO rewrite with editor/UI separation
+      [elementTypes.ELEMENT_FETCH]: ImportDataElement as PlateComponent, // TODO rewrite with editor/UI separation
       [elementTypes.ELEMENT_TABLE_INPUT]: Table,
 
       // Marks
