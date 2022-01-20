@@ -1,12 +1,19 @@
 import { IdentifiedResult, isSyntaxError } from '@decipad/language';
 import { docs } from '@decipad/routing';
 import { organisms, useResults } from '@decipad/ui';
+import { useState } from 'react';
+import { useSelected } from 'slate-react';
 import { PlateComponent } from '../../utils/components';
 import { useComputer } from '../../contexts/Computer';
+import { useCodeBlock } from '../../contexts/CodeBlock';
+import { isTabularType } from '../../utils/isTabularType';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
+  const codeBlock = useCodeBlock();
   const computer = useComputer();
+  const selected = useSelected();
   const { blockResults: lineResults } = useResults();
+  const [isExpanded, setExpanded] = useState<boolean | null>(null);
 
   if (!element) {
     throw new Error('CodeBlock is not a leaf');
@@ -22,16 +29,24 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     throw new Error('CodeLine is not a leaf');
   }
 
-  const line = lineResults[lineId];
-  const lineResult = line?.results[0];
-  const statement = computer.getStatement(line?.blockId, 0);
+  const isLastLineOfParentBlock =
+    codeBlock.children[codeBlock.children.length - 1]?.id === lineId;
+
+  const lineResult = lineResults[lineId];
+  const result = lineResult?.results[0];
+  const statement = computer.getStatement(lineId, 0);
 
   return (
     <div {...attributes}>
       <organisms.CodeLine
         displayInline={!computer.isLiteralValueOrAssignment(statement)}
-        result={lineResult}
-        syntaxError={getSyntaxError(line)}
+        displayExpanded={isTabularType(result?.type)}
+        // Whatever is the user's preference or last line of the block.
+        expand={isExpanded ?? (isLastLineOfParentBlock && !selected)}
+        highlight={selected}
+        onChangeExpand={setExpanded}
+        result={result}
+        syntaxError={getSyntaxError(lineResult)}
       >
         {children}
       </organisms.CodeLine>

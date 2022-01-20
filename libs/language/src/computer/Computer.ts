@@ -284,4 +284,13 @@ export class Computer {
         (stmt.type === 'assign' && stmt.args[1].type === 'literal'))
     );
   }
+
+  isTabular(stmt: AST.Statement | AST.Expression | null): boolean {
+    return (
+      stmt != null &&
+      (stmt.type === 'table' ||
+        stmt.type === 'column' ||
+        (stmt.type === 'assign' && this.isTabular(stmt.args[1])))
+    );
+  }
 }

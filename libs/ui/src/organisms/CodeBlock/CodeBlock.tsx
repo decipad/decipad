@@ -1,8 +1,6 @@
 import { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
-import { Result } from '@decipad/language';
 import { code, cssVar, grey250 } from '../../primitives';
-import { CodeResult } from '..';
 
 const codeBlockStyles = css(code, {
   border: `1px solid ${grey250.rgb}`,
@@ -15,34 +13,23 @@ const codeBlockStyles = css(code, {
 
 const codeStyles = css(code, {
   backgroundColor: cssVar('backgroundColor'),
-  padding: '4px 8px',
-});
 
-const resultStyles = css({
-  backgroundColor: cssVar('highlightColor'),
   display: 'grid',
-  padding: '8px',
+  gridGap: '4px',
+
+  padding: '4px 8px',
 });
 
 interface CodeBlockProps {
   readonly blockId?: string;
-  readonly expandedResult?: Result;
   readonly children?: ReactNode;
 }
 
-export const CodeBlock = ({
-  children,
-  expandedResult,
-}: CodeBlockProps): ReturnType<FC> => {
+export const CodeBlock = ({ children }: CodeBlockProps): ReturnType<FC> => {
   return (
     <div>
       <section css={codeBlockStyles} spellCheck={false}>
         <pre css={codeStyles}>{children}</pre>
-        {expandedResult?.value != null && (
-          <output css={resultStyles} contentEditable={false}>
-            <CodeResult {...expandedResult} />
-          </output>
-        )}
       </section>
     </div>
   );

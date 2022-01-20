@@ -1,35 +1,52 @@
+import React, { ComponentProps, ReactNode } from 'react';
 import { Result } from '@decipad/language';
 import { css } from '@emotion/react';
-import { ComponentProps, ReactNode } from 'react';
+import { noop } from '@decipad/utils';
 import { CodeError } from '../../atoms';
 import { CodeResult } from '..';
 import { code, cssVar, p14Regular, setCssVar } from '../../primitives';
 import { codeBlock } from '../../styles';
+import { Caret } from '../../icons';
 
 const { lineHeight } = codeBlock;
 
-const styles = css(code, {
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+const highlightedLineStyles = {
+  background: cssVar('highlightColor'),
+  borderRadius: '10px',
+  boxShadow: `4px 0px 0px 0px ${cssVar(
+    'highlightColor'
+  )}, -4px 0px 0px 0px ${cssVar('highlightColor')}`,
+};
 
+const codeLineStyles = css({
+  ':hover': highlightedLineStyles,
+});
+
+const codeWrapperStyles = css({
   display: 'grid',
   gridGap: '5%',
   gridTemplateColumns: '70% 25%',
+});
 
+const codeStyles = css(code, {
+  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   lineHeight,
   whiteSpace: 'pre-wrap',
+});
 
-  ':hover': {
-    background: cssVar('highlightColor'),
-    borderRadius: '10px',
-    boxShadow: `4px 0px 0px 0px ${cssVar(
-      'highlightColor'
-    )}, -4px 0px 0px 0px ${cssVar('highlightColor')}`,
+const caretButtonStyles = css({
+  justifySelf: 'baseline',
+  '> svg': {
+    width: '16px',
+    height: '16px',
   },
 });
 
 const inlineResultStyles = css(p14Regular, {
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 
+  display: 'flex',
+  gap: '8px',
   justifySelf: 'end',
   maxWidth: '100%',
 
@@ -41,9 +58,18 @@ const inlineResultStyles = css(p14Regular, {
   whiteSpace: 'nowrap',
 });
 
+const expandedResultStyles = css({
+  display: 'grid',
+  padding: '8px',
+});
+
 interface CodeLineProps {
   readonly children: ReactNode;
   readonly displayInline?: boolean;
+  readonly displayExpanded?: boolean;
+  readonly expand?: boolean;
+  readonly highlight?: boolean;
+  readonly onChangeExpand?: (isExpanded: boolean) => void;
   readonly result?: Result;
   readonly syntaxError?: ComponentProps<typeof CodeError>;
 }
@@ -51,18 +77,43 @@ interface CodeLineProps {
 export const CodeLine = ({
   children,
   displayInline = false,
+  displayExpanded = false,
+  expand = false,
+  highlight = false,
+  onChangeExpand = noop,
   result,
   syntaxError,
 }: CodeLineProps): ReturnType<React.FC> => {
+  const isExpanded = expand && displayExpanded;
   return (
-    <div css={styles}>
-      <code>{children}</code>
-      <output css={inlineResultStyles} contentEditable={false}>
-        {!syntaxError && displayInline && result && (
-          <CodeResult {...result} variant="inline" />
-        )}
-        {syntaxError && <CodeError {...syntaxError} />}
-      </output>
+    <div
+      css={[codeLineStyles, (isExpanded || highlight) && highlightedLineStyles]}
+    >
+      <div css={codeWrapperStyles}>
+        <code css={codeStyles}>{children}</code>
+        <output css={inlineResultStyles} contentEditable={false}>
+          {!syntaxError && displayInline && result && (
+            <CodeResult {...result} variant="inline" />
+          )}
+          {syntaxError && <CodeError {...syntaxError} />}
+
+          {displayExpanded && (
+            <button
+              css={caretButtonStyles}
+              onClick={() => {
+                onChangeExpand(!expand);
+              }}
+            >
+              <Caret variant={expand ? 'up' : 'down'} />
+            </button>
+          )}
+        </output>
+      </div>
+      {isExpanded && result && (
+        <div css={expandedResultStyles} contentEditable={false}>
+          <CodeResult {...result} variant="block" />
+        </div>
+      )}
     </div>
   );
 };
