@@ -455,7 +455,7 @@ describe('Tables', () => {
       await runCode(`
         Table = {
           Column = [1, 2, 0, 0, 3, -3, -3]
-          CumulativeSum(currentRow) = currentRow.Column + previous(0)
+          CumulativeSum = Column + previous(0)
         }
       `)
     ).toMatchInlineSnapshot(`
@@ -469,7 +469,7 @@ describe('Tables', () => {
       runCode(`
         Table = {
           Index = [1,2,3]
-          CannotAccessNextCol(currentRow) = currentRow.NotYet
+          CannotAccessNextCol = NotYet + 1 meter
           NotYet = [1, 2, 3]
         }
       `)

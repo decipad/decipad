@@ -4,7 +4,7 @@ import { produce } from 'immer';
 import type { AST } from '..';
 import { Type, build as t, InferError } from '../type';
 import { equalOrUnknown, getIdentifierString, getOfType, walk } from '../utils';
-import { inferBlock, inferExpression } from '.';
+import { inferExpression } from '.';
 import { Context, pushStackAndPrevious } from './context';
 import { linearizeType } from '../dimtools/common';
 
@@ -104,21 +104,6 @@ export const inferTable = async (ctx: Context, table: AST.Table) => {
         if (type.errorCause) return type;
 
         addColumn(name, type);
-      } else if (tableItem.type === 'table-formula') {
-        const name = getIdentifierString(tableItem.args[0]);
-
-        // eslint-disable-next-line no-await-in-loop
-        const type = await inferTableFormula(
-          ctx,
-          columns,
-          tableItem,
-          tableLength
-        );
-
-        // Bail on error
-        if (type.errorCause) return type;
-
-        addColumn(name, type);
       } else if (tableItem.type === 'table-spread') {
         const ref = getOfType('ref', tableItem.args[0]);
 
@@ -143,31 +128,6 @@ export const inferTable = async (ctx: Context, table: AST.Table) => {
   });
 };
 
-export async function inferTableFormula(
-  ctx: Context,
-  otherColumns: Map<string, Type>,
-  { args: [, argName, body] }: AST.TableFormula,
-  tableLength: number | 'unknown'
-) {
-  const currentRowArg = getIdentifierString(argName);
-
-  const cellType = await pushStackAndPrevious(ctx, async () => {
-    const [rowCellNames, columns] = unzip(otherColumns.entries());
-
-    // Turn column types into cell types
-    const rowCellTypes = columns.map((col) => col.reduced());
-
-    const currentRowType = t.row(rowCellTypes, rowCellNames);
-
-    turnOtherCellsIntoVariables(ctx, otherColumns);
-    ctx.stack.top.set(currentRowArg, currentRowType);
-
-    return inferBlock(body, ctx);
-  });
-
-  return t.column(cellType, tableLength);
-}
-
 export async function inferTableColumnPerCell(
   ctx: Context,
   otherColumns: Map<string, Type>,
@@ -175,21 +135,15 @@ export async function inferTableColumnPerCell(
   tableLength: number | 'unknown'
 ) {
   const cellType = await pushStackAndPrevious(ctx, async () => {
-    turnOtherCellsIntoVariables(ctx, otherColumns);
+    // Make other cells in this row available
+    for (const [otherColumnName, otherColumn] of otherColumns.entries()) {
+      ctx.stack.top.set(otherColumnName, otherColumn.reduced());
+    }
 
     return inferExpression(ctx, columnAst);
   });
 
   return t.column(cellType, tableLength);
-}
-
-function turnOtherCellsIntoVariables(
-  ctx: Context,
-  otherColumns: Map<string, Type>
-) {
-  for (const [otherColumnName, otherColumn] of otherColumns.entries()) {
-    ctx.stack.top.set(otherColumnName, otherColumn.reduced());
-  }
 }
 
 export function refersToOtherColumnsByName(

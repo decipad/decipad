@@ -1,4 +1,4 @@
-import { getDefined, unzip, zip } from '@decipad/utils';
+import { getDefined, zip } from '@decipad/utils';
 import { AST } from '..';
 import { refersToOtherColumnsByName } from '../infer/table';
 import {
@@ -7,7 +7,7 @@ import {
   isExpression,
   getInstanceof,
 } from '../utils';
-import { evaluate, evaluateBlock } from './evaluate';
+import { evaluate } from './evaluate';
 import { mapWithPrevious } from './previous';
 import { Realm } from './Realm';
 import { Column, Row, Table, Value } from './Value';
@@ -50,46 +50,6 @@ export const evaluateTableColumn = async (
   return evaluate(realm, column);
 };
 
-const nthRow = (columns: Map<string, Column>, rowIndex: number) => {
-  const [cellNames, columnValues] = unzip(columns.entries());
-  const cellValues = columnValues.map((col) => col.atIndex(rowIndex));
-
-  return Row.fromNamedCells(cellValues, cellNames);
-};
-
-function makeOtherCellsAvailable(
-  realm: Realm,
-  otherColumns: Map<string, Column>,
-  index: number
-) {
-  for (const [otherColName, otherCol] of otherColumns) {
-    realm.stack.top.set(otherColName, otherCol.atIndex(index));
-  }
-}
-
-export const evaluateTableFormula = async (
-  realm: Realm,
-  otherColumns: Map<string, Column>,
-  { args: [, currentRowArg, body] }: AST.TableFormula,
-  rowCount: number
-): Promise<Column> =>
-  realm.stack.withPush(async () => {
-    const currentRowName = getIdentifierString(currentRowArg);
-
-    const cells = await mapWithPrevious(realm, async function* mapper() {
-      for (let index = 0; index < rowCount; index++) {
-        // Make the formula arg, as well as other cells, visible
-        realm.stack.top.set(currentRowName, nthRow(otherColumns, index));
-        makeOtherCellsAvailable(realm, otherColumns, index);
-
-        // eslint-disable-next-line no-await-in-loop
-        yield evaluateBlock(realm, body);
-      }
-    });
-
-    return Column.fromValues(cells);
-  });
-
 export const evaluateTableColumnIteratively = async (
   realm: Realm,
   otherColumns: Map<string, Column>,
@@ -99,8 +59,10 @@ export const evaluateTableColumnIteratively = async (
   realm.stack.withPush(async () => {
     const cells = await mapWithPrevious(realm, async function* mapper() {
       for (let index = 0; index < rowCount; index++) {
-        makeOtherCellsAvailable(realm, otherColumns, index);
-
+        // Make other cells available
+        for (const [otherColName, otherCol] of otherColumns) {
+          realm.stack.top.set(otherColName, otherCol.atIndex(index));
+        }
         // eslint-disable-next-line no-await-in-loop
         yield evaluate(realm, column);
       }
@@ -144,18 +106,6 @@ export const evaluateTable = async (
           realm,
           tableColumns,
           column,
-          tableLength
-        );
-
-        addColumn(colName, columnData);
-      } else if (item.type === 'table-formula') {
-        const colName = getIdentifierString(item.args[0]);
-
-        // eslint-disable-next-line no-await-in-loop
-        const columnData = await evaluateTableFormula(
-          realm,
-          tableColumns,
-          item,
           tableLength
         );
 
