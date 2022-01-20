@@ -1469,19 +1469,19 @@ describe('unit conversion', () => {
     });
   });
 
-  it('can work accross multi-dimensional operations', async () => {
+  it('can work accross multi-dimensional operations (1)', async () => {
     expect(
       await runCode(`
         Animals = {
           Name = ["Person", "Falcon", "Turtle"]
           Speed = [27.33 mph, 55 mph, 22 mph]
         }
-  
+
         Race = {
           Name = ["Quarter", "Half", "Marathon"]
           Distance = [0.25 marathon, 0.5 marathon, 1 marathon]
         }
-  
+
         Hours = sum(Race.Distance / Animals.Speed over Animals) in hours
       `)
     ).toMatchObject({
@@ -1492,6 +1492,29 @@ describe('unit conversion', () => {
       ],
       type: t.column(t.number(U('hours')), 3, 'Animals'),
     });
+  });
+
+  it('can work accross multi-dimensional operations (2)', async () => {
+    expect(
+      await runCode(`
+        Routes = {
+          Name = ["Ocean", "River"]
+          Distance = [5 km, 6.4 km]
+        }
+
+        TargetSpeed = 5 minutes/kilometer
+
+        Goals = {
+          Week = [1,2,3,4]
+          Speed = grow(TargetSpeed, 5%, Week) in seconds/meter
+          TargetTime = Speed * Routes.Distance in minutes
+        }
+
+        Goals.TargetTime
+    `)
+    ).toMatchInlineSnapshot(
+      `Result([ [ 25 minutes, 32 minutes ], [ 26.25 minutes, 33.6 minutes ], [ 27.5625 minutes, 35.28 minutes ], [ 28.9406 minutes, 37.044 minutes ] ])`
+    );
   });
 });
 
