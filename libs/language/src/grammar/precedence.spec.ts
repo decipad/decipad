@@ -53,21 +53,17 @@ async function check(sourceCode: string) {
       '\n\n'
     );
 
-  let langResult = NaN;
-  let jsResult = NaN;
+  let langResult = -1;
+  let jsResult = -1;
   try {
     langResult = Number(await evaluateInLanguage(sourceCode));
-    jsResult = evaluateInJs(sourceCode);
+    jsResult = Number(evaluateInJs(sourceCode));
   } catch (e) {
     throw new Error(`${codeMsg()}\ncrashed with:\n${String(e)}`);
   }
 
-  if (typeof langResult === 'number') {
-    langResult = Math.round(langResult * 10) / 10;
-  }
-  if (typeof jsResult === 'number') {
-    jsResult = Math.round(jsResult * 10) / 10;
-  }
+  langResult = Math.round(langResult * 10) / 10;
+  jsResult = Math.round(jsResult * 10) / 10;
 
   if (langResult !== jsResult) {
     throw new Error(
