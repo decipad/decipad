@@ -1,5 +1,6 @@
 import { getDefined, unzip, zip } from '@decipad/utils';
 import { AST } from '..';
+import { refersToOtherColumnsByName } from '../infer/table';
 import {
   walk,
   getIdentifierString,
@@ -27,30 +28,26 @@ export const usesRecursion = (expr: AST.Expression) => {
   return result;
 };
 
-const atIndex = (v: Value, index: number): Value => {
-  if (!(v instanceof Column)) return v;
-
-  return v.atIndex(index);
-};
-
 export const evaluateTableColumn = async (
   realm: Realm,
+  tableColumns: Map<string, Column>,
   column: AST.Expression,
   rowCount: number
 ): Promise<Value> => {
-  if (!usesRecursion(column)) {
-    return evaluate(realm, column);
+  if (
+    refersToOtherColumnsByName(column, tableColumns) ||
+    usesRecursion(column)
+  ) {
+    return evaluateTableColumnIteratively(
+      realm,
+      tableColumns,
+      column,
+      rowCount
+    );
   }
 
-  const rows = await mapWithPrevious(realm, async function* mapper() {
-    for (let i = 0; i < rowCount; i++) {
-      // TODO should this be parallel?
-      // eslint-disable-next-line no-await-in-loop
-      yield atIndex(await evaluate(realm, column), i);
-    }
-  });
-
-  return Column.fromValues(rows);
+  // Evaluate the column as a whole
+  return evaluate(realm, column);
 };
 
 const nthRow = (columns: Map<string, Column>, rowIndex: number) => {
@@ -59,6 +56,16 @@ const nthRow = (columns: Map<string, Column>, rowIndex: number) => {
 
   return Row.fromNamedCells(cellValues, cellNames);
 };
+
+function makeOtherCellsAvailable(
+  realm: Realm,
+  otherColumns: Map<string, Column>,
+  index: number
+) {
+  for (const [otherColName, otherCol] of otherColumns) {
+    realm.stack.top.set(otherColName, otherCol.atIndex(index));
+  }
+}
 
 export const evaluateTableFormula = async (
   realm: Realm,
@@ -71,10 +78,31 @@ export const evaluateTableFormula = async (
 
     const cells = await mapWithPrevious(realm, async function* mapper() {
       for (let index = 0; index < rowCount; index++) {
+        // Make the formula arg, as well as other cells, visible
         realm.stack.top.set(currentRowName, nthRow(otherColumns, index));
+        makeOtherCellsAvailable(realm, otherColumns, index);
 
         // eslint-disable-next-line no-await-in-loop
         yield evaluateBlock(realm, body);
+      }
+    });
+
+    return Column.fromValues(cells);
+  });
+
+export const evaluateTableColumnIteratively = async (
+  realm: Realm,
+  otherColumns: Map<string, Column>,
+  column: AST.Expression,
+  rowCount: number
+): Promise<Column> =>
+  realm.stack.withPush(async () => {
+    const cells = await mapWithPrevious(realm, async function* mapper() {
+      for (let index = 0; index < rowCount; index++) {
+        makeOtherCellsAvailable(realm, otherColumns, index);
+
+        // eslint-disable-next-line no-await-in-loop
+        yield evaluate(realm, column);
       }
     });
 
@@ -90,7 +118,7 @@ export const evaluateTable = async (
 ): Promise<Table> => {
   const tableColumns = new Map<string, Column>();
   const { args: items } = table;
-  const { tableLength } = realm.getTypeAt(table);
+  const { tableLength, indexName } = realm.getTypeAt(table);
 
   if (typeof tableLength !== 'number') {
     throw new Error('panic: unknown table length');
@@ -102,9 +130,9 @@ export const evaluateTable = async (
         value = Column.fromValues(repeat(value, tableLength));
       }
 
-      realm.stack.set(name, value);
-
       tableColumns.set(name, value as Column);
+      realm.stack.set(name, value);
+      realm.stack.set(getDefined(indexName), Table.fromMapping(tableColumns));
     };
 
     for (const item of items) {
@@ -114,6 +142,7 @@ export const evaluateTable = async (
         // eslint-disable-next-line no-await-in-loop
         const columnData = await evaluateTableColumn(
           realm,
+          tableColumns,
           column,
           tableLength
         );
@@ -145,10 +174,7 @@ export const evaluateTable = async (
       }
     }
 
-    return Table.fromNamedColumns(
-      [...tableColumns.values()],
-      [...tableColumns.keys()]
-    );
+    return Table.fromMapping(tableColumns);
   });
 };
 

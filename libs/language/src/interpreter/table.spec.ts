@@ -1,15 +1,11 @@
-import { AST, Column } from '..';
+import { AST, Column, runAST } from '..';
 import { inferProgram } from '../infer';
 import { objectToMap } from '../testUtils';
-import { n, c, l, block, assign, col, r } from '../utils';
+import { n, c, l, block, assign, col, r, tableDef } from '../utils';
 import { evaluate } from './evaluate';
 
 import { Realm } from './Realm';
-import {
-  usesRecursion,
-  evaluateTableColumn,
-  evaluateTableFormula,
-} from './table';
+import { usesRecursion, evaluateTableFormula } from './table';
 import { fromJS } from './Value';
 
 it('can find a previous symbol', () => {
@@ -21,26 +17,21 @@ it('can find a previous symbol', () => {
 });
 
 describe('evaluateTableColumn', () => {
-  const testEvaluate = async (exp: AST.Expression, rowCount: number) => {
-    const testBlock = block(assign('numbers', col(1, 2, 3, 4)), exp);
-    const realm = new Realm(await inferProgram([testBlock]));
-
-    // Evaluate first line, to inject "numbers"
-    await evaluate(realm, testBlock.args[0]);
-    const result = await evaluateTableColumn(
-      realm,
-      testBlock.args[1] as AST.Expression,
-      rowCount
+  const testEvaluate = async (exp: AST.Expression) => {
+    const testBlock = block(
+      assign('numbers', col(1, 2, 3, 4)),
+      tableDef('Table', {
+        numbers: col(1, 2, 3, 4),
+        theTestColumn: exp,
+      }),
+      n('property-access', r('Table'), 'theTestColumn')
     );
 
-    // Should be cleaned
-    expect(realm.previousValue).toEqual(null);
-
-    return result;
+    return (await runAST(testBlock)).value;
   };
 
   it('can emulate a quadratic function', async () => {
-    expect((await testEvaluate(c('*', l(2), c('previous', l(1))), 4)).getData())
+    expect(await testEvaluate(c('*', l(2), c('previous', l(1)))))
       .toMatchInlineSnapshot(`
         Array [
           Fraction(2),
@@ -52,11 +43,8 @@ describe('evaluateTableColumn', () => {
   });
 
   it('can be used in a column with inherent size', async () => {
-    expect(
-      (
-        await testEvaluate(c('*', n('ref', 'numbers'), c('previous', l(1))), 4)
-      ).getData()
-    ).toMatchInlineSnapshot(`
+    expect(await testEvaluate(c('*', n('ref', 'numbers'), c('previous', l(1)))))
+      .toMatchInlineSnapshot(`
       Array [
         Fraction(1),
         Fraction(2),
