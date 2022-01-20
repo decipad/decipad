@@ -1519,23 +1519,35 @@ describe('unit conversion', () => {
   it('can work accross multi-dimensional operations (2)', async () => {
     expect(
       await runCode(`
-        Routes = {
-          Name = ["Ocean", "River"]
-          Distance = [5 km, 6.4 km]
+        Animals = {
+          Name = ["Person", "Falcon"]
+          Speed = [27.33 miles/hour, 55 miles/hour]
         }
 
-        TargetSpeed = 5 minutes/kilometer
-
-        Goals = {
-          Week = [1,2,3,4]
-          Speed = grow(TargetSpeed, 5%, Week)
-          TargetTime = Speed * Routes.Distance in minutes
+        Animals2 = {
+          Name = Animals.Name
+          Speed = [27.33 mph, 55 mph]
         }
 
-        Goals.TargetTime
+        Animals3 = {
+          Name = Animals.Name
+          Speed = [27.33 miles/hour in kilometer/second, 55 miles/hour in kilometer/second]
+        }
+
+        Race = {
+          Name = ["Quarter", "Half", "Marathon"]
+          Distance = [0.25 marathon, 0.5 marathon, 1 marathon]
+        }
+
+        Hours = round(sum(1/(Animals.Speed / Race.Distance) in hours), 2)
+        Hours2 = round(sum(1/(Animals2.Speed / Race.Distance) in hours), 2)
+        Hours3 = round(sum(1/(Animals3.Speed / Race.Distance) in hours), 2)
+
+
+        [Hours, Hours2, Hours3]
     `)
     ).toMatchInlineSnapshot(
-      `Result([ [ 25 minutes, 32 minutes ], [ 26.25 minutes, 33.6 minutes ], [ 27.5625 minutes, 35.28 minutes ], [ 28.9406 minutes, 37.044 minutes ] ])`
+      `Result([ [ 1.68 hours, 0.83 hours ], [ 1.68 hours, 0.83 hours ], [ 1.68 hours, 0.83 hours ] ])`
     );
   });
 });
