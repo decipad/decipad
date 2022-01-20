@@ -1,22 +1,7 @@
 {
-  "index_name": "docs.decipad.com",
-  "start_urls": [
-    {
-      "url": "https://dev.decipad.com/docs/docs/language",
-      "selectors_key": "language",
-      "tags": ["language"]
-    },
-    {
-      "url": "https://dev.decipad.com/docs/docs/examples",
-      "selectors_key": "examples",
-      "tags": ["examples"]
-    },
-    {
-      "url": "https://dev.decipad.com/docs/blog",
-      "selectors_key": "articles",
-      "tags": ["articles"]
-    }
-  ],
+  "index_name": "docs.dev.decipad.com",
+  "start_urls": ["https://dev.decipad.com/docs"],
+  "sitemap_urls": ["https://dev.decipad.com/docs/sitemap.xml"],
   "selectors": {
     "default": {
       "lvl0": {
@@ -29,7 +14,7 @@
       "lvl3": "article h3",
       "lvl4": "article h4",
       "lvl5": "article h5",
-      "text": "article p, article li",
+      "text": "article p, article li, article pre",
       "lang": {
         "selector": "/html/@lang",
         "type": "xpath",
@@ -44,7 +29,7 @@
       "lvl3": "article h4",
       "lvl4": "article h5",
       "lvl5": "article td:first-child",
-      "text": "article p, article li, article td:nth-child(2)",
+      "text": "article p, article li, article pre, article td:nth-child(2)",
       "lang": {
         "selector": "/html/@lang",
         "type": "xpath",

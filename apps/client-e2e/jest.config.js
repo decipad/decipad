@@ -4,6 +4,8 @@ const {
 } = require('../../jest-base.config');
 const { baseUrl } = require('./testConfig');
 
+const debug = process.env.DEBUG === 'true';
+
 module.exports = {
   ...baseConfig,
   rootDir: __dirname,
@@ -15,12 +17,17 @@ module.exports = {
       contextOptions: {
         baseURL: baseUrl,
         acceptDownloads: true,
+        strictSelectors: true,
       },
-      // defaults, here for ease of tweaking
-      launchOptions: { headless: true },
+      actionTimeout: 2_000,
+      navigationTimeout: 10_000,
+
+      launchOptions: { headless: !debug },
       browsers: ['chromium'],
     },
   },
+
   testRegex: 'src/[^/]*\\.ts$',
-  testTimeout: 45000,
+
+  testTimeout: debug ? 0 : 60_000,
 };

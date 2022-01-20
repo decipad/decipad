@@ -37,7 +37,7 @@ it('chooses the correct overload for a type', () => {
     t.string()
   );
   expect(getDefined(plus.functor)([t.number(), t.string()]).errorCause).toEqual(
-    InferError.badOverloadedBuiltinCall('+', ['number', 'string'])
+    InferError.badOverloadedBuiltinCall('+', [t.number(), t.string()])
   );
 });
 
@@ -46,7 +46,7 @@ describe('utils', () => {
     expect(getOverloadedTypeFromValue(fromJS('hi'))).toEqual('string');
     expect(getOverloadedTypeFromValue(fromJS(10))).toEqual('number');
     expect(
-      getOverloadedTypeFromValue(Date.fromDateAndSpecificity(0n, 'time'))
+      getOverloadedTypeFromValue(Date.fromDateAndSpecificity(0n, 'hour'))
     ).toEqual('date');
     expect(getOverloadedTypeFromValue(new TimeQuantity(new Map()))).toEqual(
       'time-quantity'
@@ -61,17 +61,12 @@ describe('utils', () => {
     expect(getOverloadedTypeFromType(t.timeQuantity(['day']))).toEqual(
       'time-quantity'
     );
-    expect(() =>
+    expect(
       getOverloadedTypeFromType(
         t.table({ length: 1, columnTypes: [], columnNames: [] })
       )
-    ).toThrow();
-    expect(() =>
-      getOverloadedTypeFromType(t.row([t.string()], ['A']))
-    ).toThrow();
-
-    expect(() =>
-      getOverloadedTypeFromType(t.column(t.number(), 123))
-    ).toThrow();
+    ).toEqual(null);
+    expect(getOverloadedTypeFromType(t.row([t.string()], ['A']))).toEqual(null);
+    expect(getOverloadedTypeFromType(t.column(t.number(), 123))).toEqual(null);
   });
 });

@@ -1,20 +1,48 @@
-import { ElementHandle } from 'playwright';
-import { withNewUser, timeout } from '../utils';
-import { clickNewPadButton, navigateToWorkspacePage } from './Workspace';
+import retry from 'p-retry';
+import { Pad, User, WorkspaceRecord } from '@decipad/backendtypes';
+import { pads } from '@decipad/services';
+import tables from '@decipad/tables';
+import { nanoid } from 'nanoid';
+import { timeout, withNewUser } from '../utils';
 import { navigateToPlayground } from './Playground';
+import { clickNewPadButton, navigateToWorkspacePage } from './Workspace';
 
-export async function waitForEditorToLoad() {
-  await page.waitForSelector('[contenteditable] h1');
+interface SetupOptions {
+  createAndNavigateToNewPad?: boolean;
 }
 
-export async function setUp() {
-  await withNewUser();
-  await navigateToWorkspacePage();
-  await Promise.all([
-    clickNewPadButton(),
-    page.waitForNavigation({ url: '/workspaces/*/pads/*' }),
-  ]);
-  await waitForEditorToLoad();
+export async function waitForEditorToLoad(browserPage = page) {
+  await browserPage.waitForSelector('[contenteditable] h1');
+  try {
+    await browserPage.waitForSelector('[contenteditable] h1', {
+      timeout: 20_000,
+    });
+  } catch {
+    browserPage.reload();
+    await browserPage.waitForSelector('[contenteditable] h1', {
+      timeout: 20_000,
+    });
+  }
+}
+
+export async function setUp(options: SetupOptions = {}) {
+  const { createAndNavigateToNewPad = true } = options;
+  const newUser = await withNewUser();
+  await retry(
+    async () => {
+      await navigateToWorkspacePage();
+      if (createAndNavigateToNewPad) {
+        await Promise.all([
+          clickNewPadButton(),
+          page.waitForNavigation({ url: '/workspaces/*/pads/*' }),
+        ]);
+        await waitForEditorToLoad();
+      }
+    },
+    { retries: 3 }
+  );
+
+  return newUser;
 }
 
 export async function goToPlayground() {
@@ -24,32 +52,24 @@ export async function goToPlayground() {
 
 export async function getPadName() {
   const $name = await page.$('[contenteditable] h1');
-  await page.pause();
   expect($name).not.toBeNull();
   return (await $name!.textContent())!.trim();
 }
 
-export async function getPadRoot($page = page): Promise<ElementHandle | null> {
-  return $page.$('[data-slate-node="value"]');
-}
-
 export async function focusOnBody() {
-  const $firstP = await page.$('[contenteditable] p');
-  expect($firstP).not.toBeNull();
-  await $firstP!.click();
+  const firstP = await page.waitForSelector('[contenteditable] p >> nth=0');
+  await firstP.click();
 }
 
 export async function waitForSaveFlush() {
-  await Promise.all([
-    page.waitForLoadState('networkidle'),
-    // TODO: this is bad. Should wait for local storage to flush instead.
-    page.waitForTimeout(500),
-  ]);
+  await page.waitForTimeout(1000);
+  // TODO: this is bad. Should wait for local storage to flush instead.
+  await page.waitForLoadState('networkidle');
 }
 
 export async function keyPress(k: string) {
   await page.keyboard.press(k);
-  await timeout(500);
+  await timeout(100);
 }
 
 export async function createTable() {
@@ -73,12 +93,29 @@ export async function writeInTable(text: string, columns = 1) {
   await page.keyboard.type(text);
 }
 
-export async function createCalculationBlock(decilang: string) {
-  await keyPress('ArrowDown');
-  await keyPress('Enter'); // And make a new line
-  await page.keyboard.type('/calc');
-  await keyPress('Tab');
-  await keyPress('Enter');
-  await page.keyboard.type(decilang);
-  await keyPress('ArrowDown');
+export async function navigateToNotebook(
+  workspaceId: string,
+  notebookId: string
+) {
+  await page.goto(`/workspaces/${workspaceId}/pads/pad-title:${notebookId}`);
+}
+
+export async function createPadFromUpdates(
+  updates: string[],
+  user: User,
+  workspace: WorkspaceRecord
+): Promise<Pad> {
+  const newPad = await pads.create(workspace.id, { name: 'test pad' }, user);
+  const data = await tables();
+  await Promise.all(
+    updates.map((update) =>
+      data.docsyncupdates.put({
+        id: `/pads/${newPad.id}`,
+        seq: `${Date.now()}:${nanoid()}`,
+        data: update,
+      })
+    )
+  );
+
+  return newPad;
 }
