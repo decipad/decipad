@@ -23,10 +23,7 @@ export function splitCodeIntoStatements(code: string): string[] {
       if (token.type === STATEMENT_SEP_TOKEN_TYPE) {
         const [beginning, rest] = splitSeparationTokenText(token.text);
         pending.push(beginning);
-        let statement = pending.join('');
-        if (statement.endsWith('\n')) {
-          statement = statement.substring(0, statement.length - 1);
-        }
+        const statement = pending.join('');
         statements.push(statement);
         pending = [rest];
       } else {
