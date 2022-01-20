@@ -1,10 +1,9 @@
 import { FC } from 'react';
-import { format as formatDate, utcToZonedTime } from 'date-fns-tz';
+import { format as formatDate } from 'date-fns-tz';
 import { ResultProps } from '../../lib/results';
 
 export const formatUTCDate = (date: Date, form: string): string => {
-  const zonedDate = utcToZonedTime(date, 'UTC');
-  return formatDate(zonedDate, form, { timeZone: 'UTC' });
+  return formatDate(date, form);
 };
 
 export const DateResult = ({
@@ -28,7 +27,7 @@ export const DateResult = ({
     }
     default: {
       if (date.getUTCSeconds() === 0 && date.getUTCMilliseconds() === 0) {
-        format = 'MMM do uuuu kk:mm';
+        format = 'MMM do uuuu HH:mm';
       }
       break;
     }
