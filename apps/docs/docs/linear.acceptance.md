@@ -75,3 +75,28 @@ grow(Speed, 10%, [1, 2, 3])
 transpose([[5$],[10$],[15$]])
 ==> [ [ 5 $, 10 $, 15 $ ] ]
 ```
+
+## [ENG-286](https://linear.app/decipad/issue/ENG-286)
+
+```deci live
+Animals = {
+  Name = ["Person", "Falcon"]
+  Speed = [27.33 miles/hour, 55 miles/hour]
+}
+
+Animals2 = {
+ Name = ["Person", "Falcon"]
+  Speed = [27.33 mph, 55 mph]
+}
+
+Race = {
+  Name = ["Quarter", "Half", "Marathon"]
+  Distance = [0.25 marathon, 0.5 marathon, 1 marathon]
+}
+
+Hours2 = sum(1/(Animals2.Speed / Race.Distance))
+Hours = sum(1/(Animals.Speed / Race.Distance))
+
+assert(Hours==Hours2)
+==> true
+```
