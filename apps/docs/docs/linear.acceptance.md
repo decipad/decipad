@@ -85,8 +85,13 @@ Animals = {
 }
 
 Animals2 = {
- Name = ["Person", "Falcon"]
+  Name = Animals.Name
   Speed = [27.33 mph, 55 mph]
+}
+
+Animals3 = {
+  Name = Animals.Name
+  Speed = [27.33 miles/hour in kilometer/second, 55 miles/hour in kilometer/second]
 }
 
 Race = {
@@ -94,9 +99,20 @@ Race = {
   Distance = [0.25 marathon, 0.5 marathon, 1 marathon]
 }
 
-Hours2 = sum(1/(Animals2.Speed / Race.Distance))
-Hours = sum(1/(Animals.Speed / Race.Distance))
+Hours = round(sum(1/(Animals.Speed / Race.Distance)), 2)
+Hours2 = round(sum(1/(Animals2.Speed / Race.Distance)), 2)
+Hours3 = round(sum(1/(Animals3.Speed / Race.Distance)), 2)
 
-assert(Hours==Hours2)
-==> true
+
+[Hours, Hours2, Hours3]
+==> [ [ 1.68 hours, 0.83 hours ], [ 1.68 hours, 0.83 hours ], [ 1.68 hours, 0.83 hours ] ]
+```
+
+Why?
+
+```deci live
+Distance = 1.75 marathons in miles
+Speed = [27.33 miles/hour, 55 miles/hour]
+round(1/(Speed / Distance), 2)
+==> [ 1.68 hours, 0.83 hours ]
 ```
