@@ -100,7 +100,9 @@ export const CodeLine = ({
       <div css={codeWrapperStyles}>
         <code css={codeStyles}>{children}</code>
         <output css={inlineResultStyles} contentEditable={false}>
-          {renderInlineResult && <CodeResult {...result} variant="inline" />}
+          {renderInlineResult && result && (
+            <CodeResult {...result} variant="inline" />
+          )}
           {syntaxError && <CodeError {...syntaxError} />}
 
           {displayExpanded && (
