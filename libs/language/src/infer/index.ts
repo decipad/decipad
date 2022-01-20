@@ -105,7 +105,10 @@ export const inferExpression = wrap(
               .sameAs(firstCell.reducedToLowest());
             if (
               unified.errorCause ||
-              !matchUnitArraysForColumn(firstCell.unit, restCell.unit)
+              !matchUnitArraysForColumn(
+                firstCell.reducedToLowest().unit,
+                restCell.reducedToLowest().unit
+              )
             ) {
               return t.impossible(
                 InferError.columnContainsInconsistentType(firstCell, restCell)
