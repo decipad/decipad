@@ -48,9 +48,9 @@ function resolveForContentType(
   contentType: string,
   maxRows: number
 ): Promise<DataTable> {
-  const resolveKey = Object.keys(resolvers).filter((x) =>
+  const resolveKey = Object.keys(resolvers).find((x) =>
     contentType.includes(x)
-  )[0];
+  );
   const resolve = resolvers[resolveKey];
   if (!resolve) {
     throw new Error(`don't know how to handle content of type ${contentType}`);
