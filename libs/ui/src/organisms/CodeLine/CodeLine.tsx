@@ -84,17 +84,23 @@ export const CodeLine = ({
   result,
   syntaxError,
 }: CodeLineProps): ReturnType<React.FC> => {
-  const isExpanded = expand && displayExpanded;
+  const renderInlineResult =
+    !syntaxError &&
+    result &&
+    (displayInline || result.type.kind === 'type-error');
+  const renderExpandedResult = expand && displayExpanded;
+
   return (
     <div
-      css={[codeLineStyles, (isExpanded || highlight) && highlightedLineStyles]}
+      css={[
+        codeLineStyles,
+        (renderExpandedResult || highlight) && highlightedLineStyles,
+      ]}
     >
       <div css={codeWrapperStyles}>
         <code css={codeStyles}>{children}</code>
         <output css={inlineResultStyles} contentEditable={false}>
-          {!syntaxError && displayInline && result && (
-            <CodeResult {...result} variant="inline" />
-          )}
+          {renderInlineResult && <CodeResult {...result} variant="inline" />}
           {syntaxError && <CodeError {...syntaxError} />}
 
           {displayExpanded && (
@@ -109,7 +115,7 @@ export const CodeLine = ({
           )}
         </output>
       </div>
-      {isExpanded && result && (
+      {renderExpandedResult && result && (
         <div css={expandedResultStyles} contentEditable={false}>
           <CodeResult {...result} variant="block" />
         </div>
