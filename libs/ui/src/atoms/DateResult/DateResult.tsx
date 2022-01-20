@@ -7,7 +7,7 @@ export const formatUTCDate = (
   form: string,
   fullUTC = false
 ): string => {
-  return formatDate(date, form) + (fullUTC ? ' UTC' : '');
+  return formatDate(date, form, { timeZone: 'UTC' }) + (fullUTC ? ' UTC' : '');
 };
 
 export const DateResult = ({
