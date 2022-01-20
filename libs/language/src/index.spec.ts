@@ -434,6 +434,32 @@ describe('Tables', () => {
     `);
   });
 
+  it('can create per-cell formulae', async () => {
+    expect(
+      await runCode(`
+        Table = {
+          Column = [1, 2, 0, 0, 3, -3, -3]
+          CumulativeSum(currentRow) = currentRow.Column + previous(0)
+        }
+      `)
+    ).toMatchInlineSnapshot(`
+      Result({
+        Column = [ 1, 2, 0, 0, 3, -3, -3 ],
+        CumulativeSum = [ 1, 3, 3, 3, 6, 3, 0 ]
+      })
+    `);
+
+    await expect(
+      runCode(`
+        Table = {
+          Index = [1,2,3]
+          CannotAccessNextCol(currentRow) = currentRow.NotYet
+          NotYet = [1, 2, 3]
+        }
+      `)
+    ).rejects.not.toBeNull();
+  });
+
   it('Can spread new tables', async () => {
     expect(
       await runCode(`
@@ -1420,6 +1446,15 @@ describe('number units work together', () => {
       }),
     });
   });
+
+  it("nonscalar unit conversions don't get in the way", async () => {
+    expect(await runCode(`44 zettabytes/year`)).toMatchObject({
+      value: F(44),
+      type: t.number(
+        U([u('bytes', { multiplier: F(1e21) }), u('years', { exp: F(-1) })])
+      ),
+    });
+  });
 });
 
 describe('unit conversion', () => {
@@ -1431,6 +1466,31 @@ describe('unit conversion', () => {
     ).toMatchObject({
       value: [F(1), F(2), F(3)],
       type: t.column(t.number(U('watts')), 3),
+    });
+  });
+
+  it('can work accross multi-dimensional operations', async () => {
+    expect(
+      await runCode(`
+        Animals = {
+          Name = ["Person", "Falcon", "Turtle"]
+          Speed = [27.33 mph, 55 mph, 22 mph]
+        }
+  
+        Race = {
+          Name = ["Quarter", "Half", "Marathon"]
+          Distance = [0.25 marathon, 0.5 marathon, 1 marathon]
+        }
+  
+        Hours = sum(Race.Distance / Animals.Speed over Animals) in hours
+      `)
+    ).toMatchObject({
+      value: [
+        F(307671875, 183264048),
+        F(2461375, 2950464),
+        F(12306875, 5900928),
+      ],
+      type: t.column(t.number(U('hours')), 3, 'Animals'),
     });
   });
 });
@@ -1497,6 +1557,12 @@ describe('math operators', () => {
     expect(await runCode(`sqrt(1 banana)`)).toMatchObject({
       value: F(1),
       type: t.number(U('bananas', { known: false, exp: F(1, 2) })),
+    });
+  });
+  it('sqrt works on non-rational results by approximation', async () => {
+    expect(await runCode(`sqrt(60 m / 9.8m / s^2)`)).toMatchObject({
+      value: F(9032400, 3650401),
+      type: t.number(U('s', { exp: F(-1) })),
     });
   });
 });
