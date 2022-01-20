@@ -37,7 +37,7 @@ lookup(Flights, "BA456").PassengerCount
 
 ## Cashflow positive for the month
 
-For Financial planning and analys models you often need to:
+For Financial planning and analysis models you often need to:
 
 - Calculate growth based on previous months
 - Find the point in your model where you break even
