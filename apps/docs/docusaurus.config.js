@@ -1,15 +1,42 @@
 const lightCodeTheme = require('prism-react-renderer/themes/github').default;
 const darkCodeTheme = require('prism-react-renderer/themes/dracula').default;
 
+const plugins = [];
+
+// Reverse the sidebar items ordering (including nested category items)
+function removeAcceptanceTests(items) {
+  return items.filter((item) => {
+    return (
+      item.type === 'category' ||
+      (item.type === 'doc' && !/\.acceptance/.test(item.id))
+    );
+  });
+}
+
+if (
+  typeof process !== 'undefined' &&
+  process.env.NEXT_PUBLIC_ANALYTICS_WRITE_KEY
+) {
+  plugins.push([
+    'docusaurus-plugin-segment',
+    {
+      apiKey: process.env.NEXT_PUBLIC_ANALYTICS_WRITE_KEY,
+    },
+  ]);
+}
+
+const algoliaConfig = require('./algolia.config');
+const baseName = require('./base.config');
+
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'Decipad',
   tagline: 'Make sense of numbers',
-  url: 'https://decipad.com',
+  url: baseName(),
   baseUrl: '/docs/',
   onBrokenLinks: 'warn',
   onBrokenMarkdownLinks: 'warn',
-  favicon: 'img/deci-logo-brand.png',
+  favicon: '/img/deci-logo-brand.png',
   organizationName: 'decipad', // Usually your GitHub org/user name.
   projectName: 'decipad', // Usually your repo name.
 
@@ -19,14 +46,20 @@ const config = {
       /** @type {import('@docusaurus/preset-classic').Options} */
       ({
         docs: {
+          routeBasePath: '/',
           sidebarPath: require.resolve('./sidebars.js'),
-          // Please change this to your repo.
-          editUrl: 'https://github.com/decipad/decipad/edit/main/apps/docs',
+          editUrl: 'https://github.com/decipad/documentation/edit/main',
+          async sidebarItemsGenerator({
+            defaultSidebarItemsGenerator,
+            ...args
+          }) {
+            const sidebarItems = await defaultSidebarItemsGenerator(args);
+            return removeAcceptanceTests(sidebarItems);
+          },
         },
         blog: {
           showReadingTime: true,
-          // Please change this to your repo.
-          editUrl: 'https://github.com/decipad/decipad/edit/main/apps/docs',
+          editUrl: 'https://github.com/decipad/documentation/edit/main',
         },
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
@@ -35,11 +68,22 @@ const config = {
     ],
   ],
 
+  plugins,
+
   themes: ['./src/lib/deci-language-live-codeblock'],
 
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
+      colorMode: {
+        defaultMode: 'light',
+        disableSwitch: false,
+        respectPrefersColorScheme: false,
+        switchConfig: {
+          darkIcon: ' ',
+          lightIcon: ' ',
+        },
+      },
       navbar: {
         title: 'Decipad',
         logo: {
@@ -49,41 +93,35 @@ const config = {
         items: [
           {
             type: 'doc',
-            docId: 'examples/start',
+            docId: 'quick-start/get-started-with-decipad',
             position: 'left',
-            label: 'Examples',
+            label: 'Getting started',
           },
           {
             type: 'doc',
-            docId: 'language/start',
+            docId: 'quick-start/help-and-support',
             position: 'left',
-            label: 'Technical Docs',
-          },
-          { to: '/blog', label: 'Articles', position: 'left' },
-          {
-            href: 'https://github.com/decipad/docs',
-            label: 'GitHub',
-            position: 'right',
+            label: 'Help',
           },
         ],
       },
       footer: {
-        style: 'dark',
+        style: 'light',
         links: [
           {
-            title: 'Docs',
+            title: 'Documentation',
             items: [
               {
-                label: 'Examples',
-                to: '/docs/docs/examples',
+                label: 'Getting started',
+                to: '/docs/quick-start/get-started-with-decipad',
               },
               {
-                label: 'Technical Docs',
-                to: '/docs/docs/language',
+                label: 'Help & Support',
+                to: '/docs/quick-start/help-and-support',
               },
               {
-                label: 'Help Articles',
-                to: '/docs/blog',
+                label: 'Technical Documentation',
+                to: '/docs/language/introduction-to-the-language',
               },
             ],
           },
@@ -92,7 +130,7 @@ const config = {
             items: [
               {
                 label: 'Stack Overflow',
-                href: 'https://stackoverflow.com/questions/tagged/deci',
+                href: 'https://stackoverflow.com/questions/tagged/decipad',
               },
               {
                 label: 'Discord',
@@ -108,12 +146,12 @@ const config = {
             title: 'More',
             items: [
               {
-                label: 'Articles',
-                to: '/docs/blog',
+                label: 'Website',
+                to: 'https://decipad.com',
               },
               {
                 label: 'GitHub',
-                href: 'https://github.com/decipad/docs',
+                href: 'https://github.com/decipad/documentation',
               },
             ],
           },
@@ -124,13 +162,11 @@ const config = {
         theme: lightCodeTheme,
         darkTheme: darkCodeTheme,
       },
-      algolia: {
-        appId: 'TV8XZ0RFSZ',
-        // Public API key: it is safe to commit it
-        apiKey: '79605e8d8a0277fe1804b4899df3ce42',
-        indexName: 'docs.decipad.com',
-      },
+      algolia: algoliaConfig(),
     }),
 };
+
+// eslint-disable-next-line no-console
+console.log('algolia config:', config.themeConfig.algolia);
 
 module.exports = config;

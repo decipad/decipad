@@ -19,6 +19,7 @@ const colorNames: Record<ColorId, string> = {
 
   electricGreen100: 'Electric Green 100',
   electricGreen200: 'Electric Green 200',
+  electricGreen500: 'Electric Green 500',
 
   red100: 'Red 100',
   red200: 'Red 200',
@@ -38,8 +39,11 @@ const colorNames: Record<ColorId, string> = {
 
   blockquote: 'Blockquote',
   codeBubbleBackground: 'Code Bubble Background',
-  codeBubbleBorder: 'Code Bubble Border',
+  codeBubbleText: 'Code Bubble Text',
   codeErrorIconFill: 'Code Error Icon Fill',
+
+  logoSecondColor: 'Logo Second Color',
+  logoThirdColor: 'Logo Third Color',
 };
 export default {
   title: 'Primitives / Color',

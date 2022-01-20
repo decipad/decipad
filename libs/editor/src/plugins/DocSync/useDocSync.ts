@@ -4,20 +4,22 @@ import { withDocSync, DocSyncEditor } from '@decipad/docsync';
 
 export type { DocSyncEditor };
 
-interface IUseDocSync {
+interface IUseDocSync<E extends Editor> {
   padId: string;
-  editor: Editor | undefined;
+  editor: E | undefined;
   authSecret?: string | undefined;
+  onError?: (event: Error | Event) => void;
 }
 
-export const useDocSync = ({
+export const useDocSync = <E extends Editor>({
   padId,
   editor,
   authSecret,
-}: IUseDocSync): DocSyncEditor | undefined => {
-  const docSync = useMemo<DocSyncEditor | undefined>(
-    () => editor && withDocSync(editor, padId, { authSecret }),
-    [padId, editor, authSecret]
+  onError,
+}: IUseDocSync<E>): DocSyncEditor<E> | undefined => {
+  const docSync = useMemo<DocSyncEditor<E> | undefined>(
+    () => editor && withDocSync(editor, padId, { authSecret, onError }),
+    [padId, editor, authSecret, onError]
   );
   return docSync;
 };

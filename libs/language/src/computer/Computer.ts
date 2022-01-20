@@ -1,7 +1,14 @@
 import { inferStatement } from '../infer';
 import { evaluate as evaluateStatement, RuntimeError } from '../interpreter';
 
-import { AST, ExternalDataMap, AutocompleteName, serializeType } from '..';
+import {
+  AST,
+  ExternalDataMap,
+  AutocompleteName,
+  serializeType,
+  serializeResult,
+} from '..';
+import { captureException } from '../reporting';
 import {
   ComputePanic,
   ValueLocation,
@@ -17,6 +24,7 @@ import { ComputationRealm } from './ComputationRealm';
 import { build as t } from '../type';
 import { getAllBlockLocations, getGoodBlocks, getStatement } from './utils';
 import { anyMappingToMap } from '../utils';
+import { validateResult } from '../result';
 
 /*
  - Skip cached stuff
@@ -45,7 +53,9 @@ const computeStatement = async (
       value = evaluated.getData();
     }
 
-    result = { blockId, statementIndex, value, valueType };
+    validateResult(valueType, value);
+
+    result = { blockId, statementIndex, ...serializeResult(valueType, value) };
   }
 
   realm.addToCache(location, result);
@@ -74,16 +84,26 @@ const resultsToUpdates = (results: InBlockResult[]) => {
   return ret;
 };
 
-const resultFromRuntimeError = (
-  error: RuntimeError,
+export const resultFromError = (
+  error: Error,
   location: ValueLocation
 ): InBlockResult => {
   const [blockId, statementIndex] = location;
+
+  // Not a user-facing error, so let's hide internal details
+  const message = error.message.replace(
+    /^panic: (.+)$/,
+    'Internal Error: $1. Please contact support'
+  );
+
+  if (!(error instanceof RuntimeError)) {
+    captureException(error);
+  }
+
   return {
     blockId,
     statementIndex,
-    value: null,
-    valueType: t.impossible(error.message),
+    ...serializeResult(t.impossible(message), null),
   };
 };
 
@@ -99,11 +119,7 @@ export const computeProgram = async (
       const result = await computeStatement(program, location, realm);
       results.push(result);
     } catch (err) {
-      if (err instanceof RuntimeError) {
-        results.push(resultFromRuntimeError(err, location));
-      } else {
-        throw err;
-      }
+      results.push(resultFromError(err as Error, location));
     }
   }
 

@@ -1,7 +1,5 @@
-import Fraction from '@decipad/fraction';
-import { getDefined } from '@decipad/utils';
-import { as, assign, block, c, col, l, prop, table, units } from '../utils';
-import { prettyPrintAST, prettyPrintSolutions } from './utils';
+import { assign, block, c, col, l, prop, table } from '../utils';
+import { prettyPrintAST } from './utils';
 
 it('can pretty print the AST', () => {
   expect(
@@ -22,18 +20,6 @@ it('can pretty print the AST', () => {
   `);
 });
 
-const meters = {
-  exp: 1n,
-  known: true,
-  multiplier: new Fraction(1),
-  unit: 'meters',
-};
-it('can pretty print units', () => {
-  expect(
-    prettyPrintAST(as(l(10, meters), getDefined(units(meters))))
-  ).toMatchInlineSnapshot(`"(directive as 10meters meters)"`);
-});
-
 it('can pretty print tables', () => {
   expect(
     prettyPrintAST(
@@ -46,17 +32,5 @@ it('can pretty print tables', () => {
     "(table
       Col1 (column 1 2 3)
       Col2 1)"
-  `);
-});
-
-it('can print multiple parsed solutions', () => {
-  expect(prettyPrintSolutions([l(1), l(2)])).toMatchInlineSnapshot(`
-    "Result:
-    1
-    -------
-    Result:
-    2
-    -------
-    "
   `);
 });

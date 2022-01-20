@@ -1,7 +1,7 @@
 /* eslint-disable jest/expect-expect */
 import { timeout } from '@decipad/utils';
 import waitForExpect from 'wait-for-expect';
-import { setUp, waitForEditorToLoad, getPadContent } from './page-utils/Pad';
+import { setUp, waitForEditorToLoad } from './page-utils/Pad';
 import {
   navigateToWorkspacePage,
   duplicatePad,
@@ -12,7 +12,7 @@ import {
 describe('Duplicate pad', () => {
   let padToCopyIndex = -1;
   let padCopyIndex = -1;
-  beforeAll(setUp);
+  beforeAll(() => setUp());
 
   beforeAll(async () => {
     await page.keyboard.type('pad title here');
@@ -22,13 +22,16 @@ describe('Duplicate pad', () => {
     await page.keyboard.type('this is the second paragraph');
     await page.keyboard.press('Enter');
     await page.keyboard.type('this is the third paragraph');
+    await page.pause();
+    expect(await page.$$('[contenteditable] p')).toHaveLength(4);
+
     await timeout(10000);
     await navigateToWorkspacePage();
 
     // make sure pad is there
     await waitForExpect(async () => {
       const pads = await getPadList();
-      expect(pads).toHaveLength(2);
+      expect(pads).toHaveLength(5);
       padToCopyIndex = pads.findIndex((pad) => pad.name === 'pad title here');
       expect(padToCopyIndex).toBeGreaterThanOrEqual(0);
     });
@@ -51,24 +54,10 @@ describe('Duplicate pad', () => {
     await followPad(padCopyIndex);
     await waitForEditorToLoad();
     await waitForExpect(async () => {
-      expect((await getPadContent()).slice(0, 4)).toMatchObject([
-        {
-          text: 'Copy of pad title here',
-          type: 'h1',
-        },
-        {
-          text: 'this is the first paragraph',
-          type: 'p',
-        },
-        {
-          text: 'this is the second paragraph',
-          type: 'p',
-        },
-        {
-          text: 'this is the third paragraph',
-          type: 'p',
-        },
-      ]);
+      expect(await page.textContent('[contenteditable] h1')).toBe(
+        'Copy of pad title here'
+      );
+      expect(await page.$$('[contenteditable] p')).toHaveLength(4);
     });
   });
 });

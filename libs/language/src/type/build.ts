@@ -1,7 +1,10 @@
 import produce from 'immer';
+import Fraction from '@decipad/fraction';
 import { AST, Time } from '..';
 import { InferError, Type, TypeName } from '.';
-import { getDefined, units } from '../utils';
+import { getDefined } from '../utils';
+import { Unit, Units, units } from './unit-type';
+import { timeUnitFromUnit } from '../date';
 
 // "scalar" is a legacy name
 export const scalar = (type: TypeName) =>
@@ -9,7 +12,7 @@ export const scalar = (type: TypeName) =>
     t.type = type;
   });
 
-export const number = (unit: AST.Units | AST.Unit[] | null = null) =>
+export const number = (unit: Units | Unit[] | null = null) =>
   produce(scalar('number'), (t) => {
     t.unit = Array.isArray(unit) ? units(...unit) : unit;
   });
@@ -28,9 +31,18 @@ export const date = (specificity: Time.Specificity) =>
     t.date = specificity;
   });
 
-export const timeQuantity = (timeUnits: Time.Unit[]) =>
+export const timeQuantity = (timeUnits: (Unit | string)[]) =>
   produce(new Type(), (t) => {
-    t.timeUnits = timeUnits;
+    t.type = 'time-quantity';
+    t.unit = {
+      type: 'units',
+      args: timeUnits.map((unit) => ({
+        unit: timeUnitFromUnit(typeof unit === 'string' ? unit : unit.unit),
+        exp: new Fraction(1),
+        multiplier: new Fraction(1),
+        known: true,
+      })),
+    };
   });
 
 interface BuildTableArgs {
@@ -101,13 +113,17 @@ export const functionPlaceholder = () =>
     fType.functionness = true;
   });
 
-export const impossible = (errorCause: string | InferError) => {
-  const type = produce(number(), (impossibleType) => {
-    impossibleType.type = null;
+export const impossible = (
+  errorCause: string | InferError,
+  inNode: AST.Node | null = null
+): Type =>
+  produce(new Type(), (impossibleType) => {
+    if (typeof errorCause === 'string') {
+      errorCause = new InferError(errorCause);
+    }
+
+    impossibleType.errorCause = errorCause;
+    if (inNode) {
+      impossibleType.node = inNode;
+    }
   });
-  if (errorCause != null) {
-    return type.withErrorCause(errorCause);
-  } else {
-    return type;
-  }
-};

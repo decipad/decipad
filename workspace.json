@@ -334,8 +334,7 @@
           "executor": "@nrwl/jest:jest",
           "outputs": ["coverage/libs/editor"],
           "options": {
-            "jestConfig": "libs/editor/jest.config.js",
-            "passWithNoTests": true
+            "jestConfig": "libs/editor/jest.config.js"
           }
         },
         "typecheck": {
@@ -464,9 +463,7 @@
           "executor": "@nrwl/jest:jest",
           "outputs": ["coverage/libs/fnqueue"],
           "options": {
-            "jestConfig": "libs/fnqueue/jest.config.js",
-            "passWithNoTests": false,
-            "testCoverage": true
+            "jestConfig": "libs/fnqueue/jest.config.js"
           }
         }
       }
@@ -744,9 +741,7 @@
           "executor": "@nrwl/jest:jest",
           "outputs": ["coverage/libs/sync-connection-lambdas"],
           "options": {
-            "jestConfig": "libs/sync-connection-lambdas/jest.config.js",
-            "passWithNoTests": false,
-            "testCoverage": true
+            "jestConfig": "libs/sync-connection-lambdas/jest.config.js"
           }
         },
         "typecheck": {
@@ -793,8 +788,7 @@
           "executor": "@nrwl/jest:jest",
           "outputs": ["coverage/libs/ui"],
           "options": {
-            "jestConfig": "libs/ui/jest.config.js",
-            "passWithNoTests": true
+            "jestConfig": "libs/ui/jest.config.js"
           }
         },
         "typecheck": {
@@ -959,6 +953,94 @@
           "outputs": ["coverage/libs/fraction"],
           "options": {
             "jestConfig": "libs/fraction/jest.config.js",
+            "passWithNoTests": true
+          }
+        }
+      }
+    },
+    "discord-customerservice-lambda": {
+      "root": "libs/discord-customerservice-lambda",
+      "sourceRoot": "libs/discord-customerservice-lambda/src",
+      "projectType": "library",
+      "targets": {
+        "lint": {
+          "executor": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": ["libs/discord-customerservice-lambda/**/*.ts"],
+            "maxWarnings": 0
+          }
+        },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": {
+            "command": "yarn tsc -b libs/discord-customerservice-lambda"
+          }
+        }
+      }
+    },
+    "initial-workspace": {
+      "root": "libs/initial-workspace",
+      "sourceRoot": "libs/initial-workspace/src",
+      "projectType": "library",
+      "targets": {
+        "lint": {
+          "executor": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": ["libs/client-events/**/*.ts"],
+            "maxWarnings": 0
+          }
+        },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": {
+            "command": "yarn tsc -b libs/client-events"
+          }
+        }
+      }
+    },
+    "tables": {
+      "root": "libs/tables",
+      "sourceRoot": "libs/tables/src",
+      "projectType": "library",
+      "targets": {
+        "lint": {
+          "executor": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": ["libs/client-events/**/*.ts"],
+            "maxWarnings": 0
+          }
+        },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": {
+            "command": "yarn tsc -b libs/client-events"
+          }
+        }
+      }
+    },
+    "client-events": {
+      "root": "libs/client-events",
+      "sourceRoot": "libs/client-events/src",
+      "projectType": "library",
+      "targets": {
+        "lint": {
+          "executor": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": ["libs/client-events/**/*.ts"],
+            "maxWarnings": 0
+          }
+        },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": {
+            "command": "yarn tsc -b libs/client-events"
+          }
+        },
+        "test": {
+          "executor": "@nrwl/jest:jest",
+          "outputs": ["coverage/libs/client-events"],
+          "options": {
+            "jestConfig": "libs/client-events/jest.config.js",
             "passWithNoTests": true
           }
         }

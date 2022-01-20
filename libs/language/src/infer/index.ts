@@ -1,12 +1,14 @@
 import pSeries from 'p-series';
 
-import { AST, Time } from '..';
+import { AST } from '..';
 import { InferError, Type, build as t } from '../type';
+import { matchUnitArraysForColumn } from '../type/units';
 import { getDefined, zip, getIdentifierString, getOfType } from '../utils';
 import { getDateFromAstForm } from '../date';
 import { callBuiltinFunctor } from '../builtins';
 import { resolve as resolveData } from '../data';
 import { expandDirectiveToType } from '../directives';
+import { parseUnit } from '../units';
 
 import { Context, makeContext } from './context';
 import { inferSequence } from './sequence';
@@ -47,7 +49,7 @@ export const inferExpression = wrap(
         const name = getIdentifierString(expr);
         const value = ctx.stack.get(name);
 
-        return value ?? t.impossible(InferError.missingVariable(name));
+        return value ?? t.number([parseUnit(name)]);
       }
       case 'externalref': {
         const [id] = expr.args;
@@ -58,16 +60,9 @@ export const inferExpression = wrap(
         return type;
       }
       case 'literal': {
-        const [litType, , litUnit] = expr.args;
+        const [litType] = expr.args;
 
-        return litType === 'number' ? t.number(litUnit) : t[litType]();
-      }
-      case 'time-quantity': {
-        const units = expr.args.filter(
-          (a) => typeof a === 'string'
-        ) as Time.Unit[];
-
-        return t.timeQuantity(units);
+        return t[litType]();
       }
       case 'range': {
         const [start, end] = await pSeries(
@@ -102,18 +97,21 @@ export const inferExpression = wrap(
         if (cellTypes.length === 0) {
           return t.impossible(InferError.unexpectedEmptyColumn());
         } else {
-          const [cellType, ...hopefullyConsistentTypes] = cellTypes;
+          const [firstCell, ...hopefullyConsistentRest] = cellTypes;
 
-          for (const furtherCell of hopefullyConsistentTypes) {
-            const unified = furtherCell.sameAs(cellType);
-            if (unified.errorCause) {
+          for (const restCell of hopefullyConsistentRest) {
+            const unified = restCell.sameAs(firstCell);
+            if (
+              unified.errorCause ||
+              !matchUnitArraysForColumn(firstCell.unit, restCell.unit)
+            ) {
               return t.impossible(
-                InferError.columnContainsInconsistentType(cellType, furtherCell)
+                InferError.columnContainsInconsistentType(firstCell, restCell)
               );
             }
           }
 
-          return t.column(cellType, cellTypes.length, optionalIndex?.args[0]);
+          return t.column(firstCell, cellTypes.length, optionalIndex?.args[0]);
         }
       }
       case 'table': {
@@ -197,7 +195,7 @@ export const inferExpression = wrap(
             contentType,
             fetch: ctx.fetch,
           });
-          return inferData(ctx, ctx.inAssignment, data);
+          return inferData(ctx.inAssignment, data);
         } catch (err) {
           return t.impossible((err as Error).message);
         }
@@ -215,9 +213,7 @@ export const inferFunction = async (
   func: AST.FunctionDefinition,
   givenArguments: Type[]
 ): Promise<Type> => {
-  try {
-    ctx.stack.push();
-
+  return ctx.stack.withPushCall(async () => {
     const [fName, fArgs, fBody] = func.args;
 
     if (givenArguments.length !== fArgs.args.length) {
@@ -235,16 +231,13 @@ export const inferFunction = async (
     }
 
     let returned;
-
     for (const statement of fBody.args) {
       // eslint-disable-next-line no-await-in-loop
       returned = await inferStatement(ctx, statement);
     }
 
     return getDefined(returned, 'panic: function did not return');
-  } finally {
-    ctx.stack.pop();
-  }
+  });
 };
 
 export const inferStatement = wrap(
@@ -261,7 +254,9 @@ export const inferStatement = wrap(
         ctx.inAssignment = varName;
         const type = await (!ctx.stack.top.has(varName)
           ? inferExpression(ctx, nValue)
-          : t.impossible(`A variable with the name ${varName} already exists`));
+          : t.impossible(
+              `The name ${varName} is already being used. You cannot have duplicate names`
+            ));
         ctx.inAssignment = null;
 
         ctx.stack.set(varName, type);

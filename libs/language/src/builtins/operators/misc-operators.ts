@@ -9,15 +9,16 @@ import { compare } from '../../interpreter/compare-values';
 export const miscOperators: Record<string, BuiltinSpec> = {
   if: {
     argCount: 3,
-    fn: (a, b, c) => (a ? b : c),
-    functor: ([a, b, c]) => Type.combine(a.isScalar('boolean'), c.sameAs(b)),
+    fnValues: ([cond, then, otherwise]) => (cond.getData() ? then : otherwise),
+    functor: ([cond, then, otherwise]) =>
+      Type.combine(cond.isScalar('boolean'), otherwise.sameAs(then)),
   },
 
   // Range stuff
   contains: overloadBuiltin('contains', 2, [
     {
       argTypes: ['number', 'number'],
-      fnValues: (a, b) => {
+      fnValues: ([a, b]) => {
         const [aStart, aEnd] = a.getData() as Fraction[];
         const bNumber = b.getData() as Fraction;
         return fromJS(
@@ -33,7 +34,7 @@ export const miscOperators: Record<string, BuiltinSpec> = {
     },
     {
       argTypes: ['date', 'date'],
-      fnValues: (a, b) => {
+      fnValues: ([a, b]) => {
         const aVal = getInstanceof(a, Date);
         const bVal = getInstanceof(b, Date);
         return fromJS(

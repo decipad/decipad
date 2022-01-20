@@ -1,4 +1,4 @@
-import { Column, fromJS } from '../../interpreter/Value';
+import { Column, Table, fromJS } from '../../interpreter/Value';
 import { build as t } from '../../type';
 import { tableGroupingOperators as operators } from './table-grouping-operators';
 
@@ -8,13 +8,13 @@ describe('table splitting and grouping operators', () => {
     const tableType = t.table({
       length: 3,
       columnNames: ['initial_index', 'other_column'],
-      columnTypes: [t.column(t.string(), 3), groupByColumnType],
+      columnTypes: [t.string(), groupByColumnType],
     });
 
     expect(
       operators.splitby.functorNoAutomap?.([tableType, groupByColumnType])
     ).toMatchObject({
-      columnNames: ['other_column', 'values'],
+      columnNames: ['other_column', 'Values'],
       errorCause: null,
       tableLength: 'unknown',
     });
@@ -25,7 +25,7 @@ describe('table splitting and grouping operators', () => {
     const initialIndexColumn = Column.fromValues(
       ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map(fromJS)
     );
-    const table = Column.fromNamedValues(
+    const table = Table.fromNamedColumns(
       [initialIndexColumn, groupByColumn],
       ['initial_index', 'other_column']
     );

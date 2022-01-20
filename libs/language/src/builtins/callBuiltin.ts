@@ -3,15 +3,19 @@ import { automapValues, automapValuesForReducer } from '../dimtools';
 
 import { Value, AnyValue, Column, fromJS } from '../interpreter/Value';
 import { getDefined, getInstanceof } from '../utils';
+import { RuntimeError } from '../interpreter';
 import type { Type } from '../type';
 import { autoconvertResult, autoconvertArguments } from '../units';
 import { BuiltinSpec } from './interfaces';
 
-function requireNonNull<T>(thing: T): T {
-  if (thing == null) {
-    throw new TypeError('null value detected');
+function shouldAutoconvert(types: Type[]): boolean {
+  if (types.length === 2) {
+    const [typeA, typeB] = types.map((t) => t.reducedToLowest());
+    if ((typeA.unit && !typeB.unit) || (typeB.unit && !typeA.unit)) {
+      return false;
+    }
   }
-  return thing;
+  return true;
 }
 
 function callBuiltinAfterAutoconvert(
@@ -24,19 +28,22 @@ function callBuiltinAfterAutoconvert(
     return builtin.fnValuesNoAutomap(args, argTypes);
   }
 
-  const lowerDimFn = (argsLowerDims: Value[]) => {
+  const lowerDimFn = (argsLowerDims: Value[], typesLowerDims: Type[]) => {
     if (builtin.fn != null) {
-      const argData = argsLowerDims.map((a) => a.getData()).map(requireNonNull);
+      const argData = argsLowerDims.map((a) => getDefined(a.getData()));
       try {
         return fromJS(builtin.fn(...argData));
       } catch (err) {
+        if (err instanceof RuntimeError) {
+          throw err;
+        }
         console.error(err);
         throw new TypeError(
           `Error calling builtin ${funcName}: ${(err as Error).message}`
         );
       }
     } else if (builtin.fnValues != null) {
-      return builtin.fnValues(...(argsLowerDims as AnyValue[]));
+      return builtin.fnValues(argsLowerDims as AnyValue[], typesLowerDims);
     } else {
       /* istanbul ignore next */
       throw new Error('unreachable');
@@ -69,9 +76,10 @@ export function callBuiltin(
     return callBuiltin(op.aliasFor, argsBeforeConvert, argTypes, returnType);
   }
 
-  const args = op.noAutoconvert
-    ? argsBeforeConvert
-    : autoconvertArguments(argsBeforeConvert, argTypes);
+  const autoConvert = !op.noAutoconvert && shouldAutoconvert(argTypes);
+  const args = autoConvert
+    ? autoconvertArguments(argsBeforeConvert, argTypes)
+    : argsBeforeConvert;
 
   const resultBeforeConvertingBack = callBuiltinAfterAutoconvert(
     funcName,
@@ -80,9 +88,9 @@ export function callBuiltin(
     argTypes
   );
 
-  const result = op.noAutoconvert
-    ? resultBeforeConvertingBack
-    : autoconvertResult(resultBeforeConvertingBack, returnType);
+  const result = autoConvert
+    ? autoconvertResult(resultBeforeConvertingBack, returnType)
+    : resultBeforeConvertingBack;
 
   return result;
 }

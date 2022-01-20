@@ -1,15 +1,10 @@
 import { atoms } from '@decipad/ui';
-import { PlatePluginComponent } from '@udecode/plate';
+import { PlateComponent } from '../../utils/components';
 
-export const CodeVariable: PlatePluginComponent = ({
-  attributes,
-  children,
-}) => {
-  if (!('data-slate-leaf' in attributes)) {
-    throw new Error('CodeVariable is a leaf');
-  }
-
+export const CodeVariable: PlateComponent = ({ attributes, children }) => {
   return (
-    <atoms.CodeVariable slateAttrs={attributes}>{children}</atoms.CodeVariable>
+    <span {...attributes}>
+      <atoms.CodeVariable>{children}</atoms.CodeVariable>
+    </span>
   );
 };

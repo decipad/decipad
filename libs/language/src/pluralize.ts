@@ -6,7 +6,12 @@ addIrregularRule('USD', 'USD');
 addIrregularRule('EUR', 'EUR');
 addIrregularRule('are', 'ares');
 addIrregularRule('s', 's');
-pluralize.addIrregularRule('h', 'h');
+addIrregularRule('h', 'h');
+addIrregularRule('psi', 'psi');
+addIrregularRule('kph', 'kph');
+addIrregularRule('mph', 'mph');
+addIrregularRule('u', 'u');
+addIrregularRule('lumen', 'lumen');
 
 function pluralizeBigint(str: string, n: number | bigint = 2n) {
   return pluralize(str, Number(n));

@@ -1,76 +1,31 @@
-import { organisms, useResults, Statement } from '@decipad/ui';
-import { PlatePluginComponent } from '@udecode/plate';
-import { docs } from '@decipad/routing';
-import {
-  Computer,
-  IdentifiedResult,
-  isSyntaxError,
-  serializeResult,
-} from '@decipad/language';
-import { useComputer } from '../../contexts/Computer';
+import { organisms, useResults } from '@decipad/ui';
+import { PlateComponent } from '../../utils/components';
+import { Element } from '../../utils/elements';
 
-export const CodeBlock: PlatePluginComponent = ({
+export const CodeBlock: PlateComponent = ({
   attributes,
   children,
   element,
 }) => {
-  const computer = useComputer();
-  const { blockResults } = useResults();
-
-  const { id: blockId } = element;
-  if (blockId == null) {
-    console.error('Missing block id in element: ', element);
-    throw new Error('Missing block id.');
+  if (!element) {
+    throw new Error('CodeBlock is not a leaf');
   }
+
+  const { blockResults } = useResults();
+  const { children: lines } = element;
 
   if ('data-slate-leaf' in attributes) {
     throw new Error('CodeBlock is not a leaf');
   }
 
-  const block = blockResults[blockId];
-
+  // A code block has at least one line.
+  const lastLineId = (lines[lines.length - 1] as Element).id ?? '';
+  const lastLine = blockResults?.[lastLineId]?.results?.[0];
   return (
-    <organisms.CodeBlock
-      blockId={blockId}
-      error={getSyntaxError(block)}
-      statements={blockToProps(block, computer)}
-      slateAttrs={attributes}
-    >
-      {children}
-    </organisms.CodeBlock>
+    <div {...attributes}>
+      <organisms.CodeBlock expandedResult={lastLine}>
+        {children}
+      </organisms.CodeBlock>
+    </div>
   );
 };
-
-function getSyntaxError(block: IdentifiedResult) {
-  return block != null && block.isSyntaxError
-    ? {
-        line: isSyntaxError(block.error) ? block.error.token.line + 1 : 1,
-        message: 'Syntax Error',
-        url: `${docs({}).$}/docs/language`,
-      }
-    : undefined;
-}
-
-function blockToProps(
-  block: IdentifiedResult | undefined,
-  computer: Computer
-): Statement[] {
-  if (block == null) {
-    return [];
-  }
-
-  return block.results
-    .filter(({ statementIndex }) => {
-      const statement = computer.getStatement(block.blockId, statementIndex);
-      return statement?.start?.line != null && statement?.end?.line != null;
-    })
-    .map(({ statementIndex, value, valueType }) => {
-      const statement = computer.getStatement(block.blockId, statementIndex);
-      return {
-        displayInline: !computer.isLiteralValueOrAssignment(statement),
-        endLine: statement?.end?.line ?? 0,
-        startLine: statement?.start?.line ?? 0,
-        result: serializeResult(valueType, value),
-      };
-    });
-}

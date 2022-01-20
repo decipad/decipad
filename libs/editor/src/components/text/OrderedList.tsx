@@ -1,14 +1,10 @@
 import { molecules } from '@decipad/ui';
-import { PlatePluginComponent } from '@udecode/plate';
+import { PlateComponent } from '../../utils/components';
 
-export const OrderedList: PlatePluginComponent = ({ attributes, children }) => {
-  if ('data-slate-leaf' in attributes) {
-    throw new Error('OrderedList is not a leaf');
-  }
-
+export const OrderedList: PlateComponent = ({ attributes, children }) => {
   return (
-    <molecules.OrderedList slateAttrs={attributes}>
-      {children}
-    </molecules.OrderedList>
+    <div {...attributes}>
+      <molecules.OrderedList>{children}</molecules.OrderedList>
+    </div>
   );
 };

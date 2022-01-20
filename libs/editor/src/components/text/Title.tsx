@@ -1,32 +1,44 @@
 import { atoms } from '@decipad/ui';
-import { PlatePluginComponent, useEditorState } from '@udecode/plate';
-import { Editor } from 'slate';
+import { ELEMENT_H1, useEditorState } from '@udecode/plate';
+import { useEffect, useState } from 'react';
+import { Editor, Transforms } from 'slate';
+import { ReactEditor } from 'slate-react';
+import { PlateComponent } from '../../utils/components';
 
 // TODO Title should probably not be a part of the editor in the first place
 
-export const Title: PlatePluginComponent = ({
-  attributes,
-  children,
-  element,
-}) => {
-  const editor = useEditorState();
-
-  if ('data-slate-leaf' in attributes) {
+export const Title: PlateComponent = ({ attributes, children, element }) => {
+  if (!element || element.type !== ELEMENT_H1) {
     throw new Error('Title is not a leaf');
   }
 
+  const editor = useEditorState();
+  const [shouldAutofocus, setShouldAutofocus] = useState(true);
+
+  useEffect(() => {
+    if (shouldAutofocus) {
+      Transforms.select(editor, {
+        path: ReactEditor.findPath(editor, element.children[0]),
+        offset: 0,
+      });
+      ReactEditor.focus(editor);
+      setShouldAutofocus(false);
+    }
+  }, [editor, element, shouldAutofocus]);
+
   return (
-    <>
+    <div {...attributes}>
       <atoms.Display
         Heading="h1"
-        placeholder={Editor.isEmpty(editor, element) ? 'Untitled' : undefined}
-        slateAttrs={attributes}
+        placeholder={
+          Editor.isEmpty(editor, element) ? 'My notebook title' : undefined
+        }
       >
         {children}
       </atoms.Display>
       <div contentEditable={false} css={{ paddingBottom: '16px' }}>
         <atoms.Divider />
       </div>
-    </>
+    </div>
   );
 };

@@ -1,11 +1,13 @@
 import { FC, ReactNode, Children } from 'react';
 import { css } from '@emotion/react';
-import { listItemCounter, SlateElementProps } from '../../utils';
+import { listItemCounter } from '../../utils';
 import { cssVar, p16Regular, setCssVar } from '../../primitives';
+
+// Note on counters: This could just be counter-reset on the ol, counter-increment on the li::before, but Safari can't handle pseudo elements
 
 const styles = css({
   display: 'grid',
-  gridTemplateColumns: 'minmax(24px, auto) 1fr',
+  gridTemplateColumns: 'minmax(24px, auto) 1fr 0px',
   gridAutoFlow: 'row',
 
   padding: '6px 0',
@@ -16,6 +18,7 @@ const styles = css({
   columnGap: '8px',
 
   counterReset: listItemCounter,
+  counterIncrement: listItemCounter,
 });
 
 const itemStyles = css({
@@ -26,20 +29,20 @@ const itemStyles = css({
     ...setCssVar('currentTextColor', cssVar('weakTextColor')),
     textAlign: 'center',
 
-    counterIncrement: listItemCounter,
     content: `counter(${listItemCounter}) "."`,
+  },
+  '::after': {
+    counterIncrement: listItemCounter,
+    content: '" "',
   },
 });
 
-type OrderedListProps = SlateElementProps & {
+type OrderedListProps = {
   readonly children?: ReactNode;
 };
-export const OrderedList = ({
-  children,
-  slateAttrs,
-}: OrderedListProps): ReturnType<FC> => {
+export const OrderedList = ({ children }: OrderedListProps): ReturnType<FC> => {
   return (
-    <ol css={styles} {...slateAttrs}>
+    <ol css={styles}>
       {Children.map(children, (child) => (
         <li css={itemStyles}>{child}</li>
       ))}

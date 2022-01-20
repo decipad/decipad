@@ -1,12 +1,13 @@
 /* eslint-disable jest/expect-expect */
 import waitForExpect from 'wait-for-expect';
-import { getPadContent, setUp } from './page-utils/Pad';
+import { setUp, waitForEditorToLoad } from './page-utils/Pad';
+import { withNewUser } from './utils';
 
 waitForExpect.defaults.interval = 1000;
+let link: string;
 
 describe('Share pad', () => {
-  let link: string;
-  beforeAll(setUp);
+  beforeAll(() => setUp());
 
   beforeAll(async () => {
     await page.keyboard.type('hello world');
@@ -16,30 +17,8 @@ describe('Share pad', () => {
     await page.keyboard.type('this is the second paragraph');
     await page.keyboard.press('Enter');
     await page.keyboard.type('this is the third paragraph');
-    expect(await getPadContent()).toMatchInlineSnapshot(`
-Array [
-  Object {
-    "text": "hello world",
-    "type": "h1",
-  },
-  Object {
-    "text": "this is the first paragraph",
-    "type": "p",
-  },
-  Object {
-    "text": "this is the second paragraph",
-    "type": "p",
-  },
-  Object {
-    "text": "this is the third paragraph",
-    "type": "p",
-  },
-  Object {
-    "text": "",
-    "type": "p",
-  },
-]
-`);
+
+    expect(await page.$$('[contenteditable] p')).toHaveLength(4);
   }, 60000);
 
   test('click share button and extract text', async () => {
@@ -47,6 +26,7 @@ Array [
     await page.click('text=share');
     await page.click('[aria-checked="false"]');
     await page.waitForSelector(linkSelector);
+
     link = await page.innerText(linkSelector);
     expect(link.length).toBeGreaterThan(0);
   }, 60000);
@@ -55,30 +35,22 @@ Array [
     const context = await browser.newContext();
     const newPage = await context.newPage();
     expect(link.length).toBeGreaterThan(0);
+
+    //
+    // meet bob, a new user
+    // bob, go do your thing
+    //
+    await withNewUser(context);
     await newPage.goto(link);
-    await waitForExpect(async () => {
-      expect(await getPadContent(newPage)).toMatchObject([
-        {
-          text: 'hello world',
-          type: 'h1',
-        },
-        {
-          text: 'this is the first paragraph',
-          type: 'p',
-        },
-        {
-          text: 'this is the second paragraph',
-          type: 'p',
-        },
-        {
-          text: 'this is the third paragraph',
-          type: 'p',
-        },
-        {
-          text: '',
-          type: 'p',
-        },
-      ]);
-    });
+
+    await newPage.waitForSelector('text=Duplicate notebook');
+
+    await newPage.click('text=Duplicate notebook');
+
+    await newPage.waitForSelector('text=Copy of hello world');
+    await newPage.click('text=Copy of hello world');
+
+    await waitForEditorToLoad(newPage);
+    expect(await newPage.$$('[contenteditable] p')).toHaveLength(4);
   });
 });

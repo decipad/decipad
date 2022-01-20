@@ -23,7 +23,7 @@ const usualRemPxs = 16;
 // heading
 
 const hFontFamily: TypographyStyles['fontFamily'] =
-  '"Neue Haas Grotesk Display Pro", Helvetica, "Open Sans", sans-serif';
+  '"Neue Haas Grotesk Display Pro", Inter, Helvetica, "Open Sans", sans-serif';
 
 const hDefault: TypographyStyles = {
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
@@ -137,6 +137,11 @@ export const p16Bold: TypographyStyles = {
   letterSpacing: '-0.004em',
   fontFeatureSettings: "'ss04' on, 'ss02' on",
 };
+export const p24Bold: TypographyStyles = {
+  ...pDefault,
+  fontWeight: 600,
+  fontSize: `${24 / usualRemPxs}rem`,
+};
 
 // monospace
 
@@ -149,8 +154,8 @@ export const code: TypographyStyles = {
   fontFamily: mFontFamily,
   fontStyle: 'normal',
   fontWeight: 'normal',
-  fontSize: `${12 / usualRemPxs}rem`,
-  lineHeight: '125%',
+  fontSize: `${14 / usualRemPxs}rem`,
+  lineHeight: '140%',
   letterSpacing: '0.01em',
   fontFeatureSettings: 'unset',
 };

@@ -1,10 +1,11 @@
 import Fraction from '@decipad/fraction';
 import { getDefined } from '@decipad/utils';
 import produce from 'immer';
-import { Value, Column, fromJS } from '../../interpreter/Value';
+import { RuntimeError } from '../../interpreter';
+import { Value, Column, Table, fromJS } from '../../interpreter/Value';
 import { Type, build as t } from '../../type';
-import { BuiltinSpec } from '../interfaces';
 import { getInstanceof } from '../../utils';
+import { BuiltinSpec } from '../interfaces';
 import { approximateSubsetSumIndices } from '../table';
 
 export const listOperators: Record<string, BuiltinSpec> = {
@@ -42,35 +43,39 @@ export const listOperators: Record<string, BuiltinSpec> = {
   },
   first: {
     argCount: 1,
-    fnValuesNoAutomap: (args: Value[]) => {
+    argCardinalities: [2],
+    fnValues: (args: Value[]) => {
       const [a] = args;
       const aData = a.getData();
       const aElements = Array.isArray(aData) ? aData : [aData];
       return fromJS(aElements[0]);
     },
-    functorNoAutomap: ([a]) => Type.combine(a.reducedOrSelf()),
+    functor: ([a]) => Type.combine(a.reducedOrSelf()),
   },
   last: {
     argCount: 1,
-    fnValuesNoAutomap: (args: Value[]) => {
+    argCardinalities: [2],
+    fnValues: (args: Value[]) => {
       const [a] = args;
       const aData = a.getData();
       const aElements = Array.isArray(aData) ? aData : [aData];
       return fromJS(aElements[aElements.length - 1]);
     },
-    functorNoAutomap: ([a]) => Type.combine(a.reducedOrSelf()),
+    functor: ([a]) => Type.combine(a.reducedOrSelf()),
   },
   count: {
     argCount: 1,
-    fnValuesNoAutomap: ([a]: Value[]) => {
+    argCardinalities: [2],
+    fnValues: ([a]: Value[]) => {
       const aData = a.getData();
       return fromJS(Array.isArray(aData) ? aData.length : 1);
     },
-    functorNoAutomap: () => t.number(),
+    functor: () => t.number(),
   },
   countif: {
     argCount: 1,
-    fnValuesNoAutomap: (args: Value[]) => {
+    argCardinalities: [2],
+    fnValues: (args: Value[]) => {
       const [a] = args;
       const aData = a.getData();
       const aElements = Array.isArray(aData) ? aData : [aData];
@@ -81,7 +86,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
         )
       );
     },
-    functorNoAutomap: ([a]) =>
+    functor: ([a]) =>
       Type.combine(a.reducedOrSelf().isScalar('boolean'), t.number()),
   },
   stepgrowth: {
@@ -108,27 +113,35 @@ export const listOperators: Record<string, BuiltinSpec> = {
         initial.isScalar('number'),
         growthRate.isScalar('number'),
         period.isColumn()
-      ).mapType(() => t.column(t.number(), getDefined(period.columnSize))),
+      ).mapType(() => t.column(initial, getDefined(period.columnSize))),
   },
   transpose: {
     argCount: 1,
     argCardinalities: [3],
-    fn: (twoDee: number[][]) =>
-      Array.from({ length: twoDee[0].length }, (_, y) =>
-        Array.from({ length: twoDee.length }, (_, x) =>
-          getDefined(twoDee[x][y])
-        )
-      ),
-    functor: ([twoDee]) =>
-      Type.combine(
-        twoDee.isColumn().reduced().isColumn().reduced().isScalar('number'),
-        twoDee
-      ).mapType((matrix) => {
-        const horizontal = getDefined(matrix.columnSize);
-        const vertical = getDefined(matrix.reduced().columnSize);
+    fnValues: ([_matrix]) => {
+      const matrix = getInstanceof(_matrix, Column);
+      const matrixWidth = matrix.rowCount;
+      const matrixHeight = getInstanceof(matrix.values[0], Column).rowCount;
 
-        return t.column(t.column(t.number(), horizontal), vertical);
-      }),
+      return Column.fromValues(
+        Array.from({ length: matrixHeight }, (_, y) =>
+          Column.fromValues(
+            Array.from({ length: matrixWidth }, (_, x) =>
+              getDefined((matrix.values[x] as Column).values[y])
+            )
+          )
+        )
+      );
+    },
+    functor: ([matrix]) =>
+      Type.combine(matrix.isColumn().reduced().isColumn().reduced()).mapType(
+        (cell) => {
+          const horizontal = getDefined(matrix.columnSize);
+          const vertical = getDefined(matrix.reduced().columnSize);
+
+          return t.column(t.column(cell, horizontal), vertical);
+        }
+      ),
   },
 
   sort: {
@@ -157,26 +170,24 @@ export const listOperators: Record<string, BuiltinSpec> = {
   reverse: {
     argCount: 1,
     functorNoAutomap: ([column]) =>
-      column.isTable().errorCause ? column.isColumn() : column.isTable(),
-    fnValuesNoAutomap: ([_column], columnTypes) => {
-      const column = getInstanceof(_column, Column);
-      const columnType = getDefined(getDefined(columnTypes)[0]);
-      if (columnType.isTable().errorCause == null) {
-        return column.reverseEach();
+      Type.either(column.isColumn(), column.isTable()),
+    fnValuesNoAutomap: ([column]) => {
+      if (column instanceof Table) {
+        return column.mapColumns((column) => column.reverse());
       }
-      return column.reverse();
+      return getInstanceof(column, Column).reverse();
     },
   },
 
   // Table stuff
   approximatesubsetsum: {
     argCount: 3,
-    fnValues: (upperBound, table, columnName) => {
-      const tableColumn = getInstanceof(table, Column);
-      const valueNames = getDefined(tableColumn.valueNames);
-      const columnIndex = valueNames.indexOf(columnName.getData() as string);
+    fnValues: ([upperBound, _table, columnName]) => {
+      const table = getInstanceof(_table, Table);
+      const { columnNames } = table;
+      const columnIndex = columnNames.indexOf(columnName.getData() as string);
       if (columnIndex < 0) {
-        throw new Error(`Column ${columnName} does not exist`);
+        throw new RuntimeError(`Column ${columnName} does not exist`);
       }
 
       const indices = approximateSubsetSumIndices(
@@ -185,15 +196,8 @@ export const listOperators: Record<string, BuiltinSpec> = {
         columnIndex
       );
 
-      return Column.fromNamedValues(
-        tableColumn.values.map((column) =>
-          Column.fromValues(
-            getInstanceof(column, Column).values.filter((_, i) =>
-              indices.includes(i)
-            )
-          )
-        ),
-        getDefined(valueNames)
+      return table.mapColumns((column) =>
+        Column.fromValues(column.values.filter((_, i) => indices.includes(i)))
       );
     },
     functor: ([upperBound, table, columnName]) =>

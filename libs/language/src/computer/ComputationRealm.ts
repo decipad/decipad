@@ -1,4 +1,4 @@
-import { AST, Column, ExternalDataMap } from '..';
+import { AST, Table, ExternalDataMap } from '..';
 import { stringifyDate } from '../date';
 import { makeContext as makeInferContext } from '../infer';
 import { Realm } from '../interpreter';
@@ -48,8 +48,8 @@ export class ComputationRealm {
       const [type, name] = parseDefName(sym);
 
       if (type === 'var') {
-        this.interpreterRealm.stack.delete(name);
-        this.inferContext.stack.delete(name);
+        this.interpreterRealm.stack.globalVariables.delete(name);
+        this.inferContext.stack.globalVariables.delete(name);
       } else {
         this.interpreterRealm.functions.delete(name);
         this.inferContext.functionDefinitions.delete(name);
@@ -71,8 +71,8 @@ export class ComputationRealm {
         const table = this.interpreterRealm.stack.top.get(name);
         const [colType] = type.columnTypes;
 
-        if (table instanceof Column && table.values[0] instanceof Column) {
-          const data = table.values[0].getData();
+        if (table instanceof Table) {
+          const data = table.columns[0].getData();
 
           if (colType.type === 'string' || colType.type === 'number') {
             labels = (data as string[]).map((s) => String(s));
@@ -92,7 +92,7 @@ export class ComputationRealm {
   }
 
   addToCache(loc: ValueLocation, result: CacheContents) {
-    if (result?.valueType?.errorCause == null) {
+    if (result?.type?.kind !== 'type-error') {
       this.locCache.set(loc, result);
     } else {
       this.errorLocs.add(loc);

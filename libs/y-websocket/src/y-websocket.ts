@@ -12,6 +12,7 @@ import * as mutex from 'lib0/mutex';
 import { Observable } from 'lib0/observable';
 import * as math from 'lib0/math';
 import debounce from 'lodash.debounce';
+import { getDefined } from '@decipad/utils';
 
 export interface WSStatus {
   status: 'disconnected' | 'connected' | 'connecting';
@@ -26,6 +27,7 @@ interface Options {
   resyncInterval?: number;
   protocol?: string;
   beforeConnect?: (provider: WebsocketProvider) => Promise<void> | void;
+  onError?: (err: Error | Event) => void;
 }
 
 type MessageType = 0 | 1 | 2 | 3;
@@ -155,15 +157,7 @@ const readMessage = (
       // do nothing
     }
   }
-  if (isBase64Encoded && typeof buf !== 'string') {
-    throw new TypeError('Expected string as message');
-  }
-  if (!isBase64Encoded && typeof buf === 'string') {
-    throw new TypeError('Expected buffer as message');
-  }
-  const message = isBase64Encoded
-    ? Buffer.from(buf as string, 'base64')
-    : (buf as Uint8Array);
+  const message = Buffer.from(buf as string, 'base64');
   const decoder = decoding.createDecoder(message);
   const encoder = encoding.createEncoder();
   const messageType = decoding.readVarUint(decoder);
@@ -185,7 +179,10 @@ const readMessage = (
 
 const setupWS = (provider: WebsocketProvider) => {
   if (provider.shouldConnect && !provider.ws) {
-    const websocket = new provider._WS(provider.url, provider.protocol);
+    const websocket = new provider._WS(
+      getDefined(provider.url),
+      provider.protocol
+    );
     websocket.binaryType = 'arraybuffer';
     provider.ws = websocket;
     provider.wsconnecting = true;
@@ -195,14 +192,29 @@ const setupWS = (provider: WebsocketProvider) => {
     websocket.onerror = (event) => {
       // eslint-disable-next-line no-console
       console.error('Websocket error:', event);
+      if (provider.onError) {
+        provider.onError(event);
+      }
     };
 
     websocket.onmessage = (event) => {
       provider.wsLastMessageReceived = time.getUnixTime();
-      const encoder = readMessage(provider, event.data, true, true);
-      if (encoding.length(encoder) > 1) {
-        const message = encoding.toUint8Array(encoder);
-        provider.send(message);
+      try {
+        const encoder = readMessage(provider, event.data, true, true);
+        if (encoding.length(encoder) > 1) {
+          const message = encoding.toUint8Array(encoder);
+          provider.send(message);
+        }
+      } catch (err) {
+        // eslint-disable-next-line no-console
+        console.error(
+          'An error was detected while reading a message from a websocket'
+        );
+        // eslint-disable-next-line no-console
+        console.error(err);
+        if (provider.onError) {
+          provider.onError(err);
+        }
       }
     };
 
@@ -300,7 +312,7 @@ const broadcastMessage = (provider: WebsocketProvider, buf: Uint8Array) => {
   }
   if (provider.bcconnected) {
     provider.mux(() => {
-      bc.publish(provider.bcChannel, buf);
+      bc.publish(getDefined(provider.bcChannel), buf);
     });
   }
 };
@@ -312,9 +324,10 @@ export class WebsocketProvider extends Observable<string> {
   _WS: typeof WebSocket;
   awareness: awarenessProtocol.Awareness;
   willConnectBc: boolean;
-  bcChannel: string;
-  url: string;
+  bcChannel?: string;
+  url?: string;
   shouldConnect: boolean;
+  onError?: Options['onError'];
   ws: WebSocket | undefined;
   wsconnected = false;
   wsconnecting = false;
@@ -340,7 +353,7 @@ export class WebsocketProvider extends Observable<string> {
   private _resyncInterval: 0 | ReturnType<typeof setInterval> = 0;
   private _checkInterval: ReturnType<typeof setInterval> | undefined;
 
-  constructor(serverUrl: string, doc: YDoc, options: Options = {}) {
+  constructor(doc: YDoc, options: Options = {}) {
     super();
     const {
       connect = true,
@@ -350,18 +363,15 @@ export class WebsocketProvider extends Observable<string> {
       resyncInterval = -1,
       protocol,
       beforeConnect,
+      onError,
     } = options;
 
     // ensure that url is always ends with /
-    while (serverUrl[serverUrl.length - 1] === '/') {
-      serverUrl = serverUrl.slice(0, serverUrl.length - 1);
-    }
-    this.bcChannel = serverUrl;
-    this.url = serverUrl;
     this.doc = doc;
     this.protocol = protocol;
     this.beforeConnect = beforeConnect;
     this._WS = WebSocketPolyfill;
+    this.onError = onError;
 
     if (!awareness) {
       this.awareness = new awarenessProtocol.Awareness(doc);
@@ -426,6 +436,12 @@ export class WebsocketProvider extends Observable<string> {
     }
   }
 
+  set serverUrl(serverUrl: string) {
+    const url = new URL(serverUrl).href;
+    this.bcChannel = url;
+    this.url = url;
+  }
+
   send(message: Uint8Array): void {
     if (this.wsconnected && this.ws) {
       this.ws.send(encodeMessage(message));
@@ -436,7 +452,7 @@ export class WebsocketProvider extends Observable<string> {
     this.mux(() => {
       const encoder = readMessage(this, new Uint8Array(data), false);
       if (encoding.length(encoder) > 1) {
-        bc.publish(this.bcChannel, encoding.toUint8Array(encoder));
+        bc.publish(getDefined(this.bcChannel), encoding.toUint8Array(encoder));
       }
     });
   }
@@ -529,7 +545,7 @@ export class WebsocketProvider extends Observable<string> {
 
   connectBc(): void {
     if (!this.bcconnected) {
-      bc.subscribe(this.bcChannel, this._bcSubscriber);
+      bc.subscribe(getDefined(this.bcChannel), this._bcSubscriber);
       this.bcconnected = true;
     }
     // send sync step1 to bc
@@ -538,16 +554,25 @@ export class WebsocketProvider extends Observable<string> {
       const encoderSync = encoding.createEncoder();
       encoding.writeVarUint(encoderSync, messageSync);
       syncProtocol.writeSyncStep1(encoderSync, this.doc);
-      bc.publish(this.bcChannel, encoding.toUint8Array(encoderSync));
+      bc.publish(
+        getDefined(this.bcChannel),
+        encoding.toUint8Array(encoderSync)
+      );
       // broadcast local state
       const encoderState = encoding.createEncoder();
       encoding.writeVarUint(encoderState, messageSync);
       syncProtocol.writeSyncStep2(encoderState, this.doc);
-      bc.publish(this.bcChannel, encoding.toUint8Array(encoderState));
+      bc.publish(
+        getDefined(this.bcChannel),
+        encoding.toUint8Array(encoderState)
+      );
       // write queryAwareness
       const encoderAwarenessQuery = encoding.createEncoder();
       encoding.writeVarUint(encoderAwarenessQuery, messageQueryAwareness);
-      bc.publish(this.bcChannel, encoding.toUint8Array(encoderAwarenessQuery));
+      bc.publish(
+        getDefined(this.bcChannel),
+        encoding.toUint8Array(encoderAwarenessQuery)
+      );
       // broadcast local awareness state
       const encoderAwarenessState = encoding.createEncoder();
       encoding.writeVarUint(encoderAwarenessState, messageAwareness);
@@ -557,7 +582,10 @@ export class WebsocketProvider extends Observable<string> {
           this.doc.clientID,
         ])
       );
-      bc.publish(this.bcChannel, encoding.toUint8Array(encoderAwarenessState));
+      bc.publish(
+        getDefined(this.bcChannel),
+        encoding.toUint8Array(encoderAwarenessState)
+      );
     });
   }
 
@@ -575,27 +603,32 @@ export class WebsocketProvider extends Observable<string> {
     );
     broadcastMessage(this, encoding.toUint8Array(encoder));
     if (this.bcconnected) {
-      bc.unsubscribe(this.bcChannel, this._bcSubscriber);
+      bc.unsubscribe(getDefined(this.bcChannel), this._bcSubscriber);
       this.bcconnected = false;
     }
   }
 
   disconnect(): void {
-    this.shouldConnect = false;
-    this.disconnectBc();
-    if (this.ws != null) {
-      try {
-        this.ws.close();
-      } catch (err) {
-        // eslint-disable-next-line no-console
-        console.error('Error closing websocket:', err);
-      }
+    try {
+      this.shouldConnect = false;
+      this.disconnectBc();
+      if (this.ws != null) {
+        try {
+          this.ws.close();
+        } catch (err) {
+          // eslint-disable-next-line no-console
+          console.error('Error closing websocket:', err);
+        }
 
-      this.emit('status', [
-        {
-          status: 'disconnected',
-        },
-      ]);
+        this.emit('status', [
+          {
+            status: 'disconnected',
+          },
+        ]);
+      }
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.error('Error closing websocket:', err);
     }
   }
 

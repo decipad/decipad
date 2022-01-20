@@ -18,6 +18,7 @@ import * as DocTypes from './types';
 interface Options {
   authSecret?: string;
   WebSocketPolyfill?: typeof WebSocket;
+  onError?: (event: Error | Event) => void;
   ws?: boolean;
   connect?: boolean;
   connectBc?: boolean;
@@ -34,7 +35,7 @@ type OnSavedCallback = (source: Source) => void;
 type OnConnectedCallback = () => void;
 type OnDisconnectedCallback = () => void;
 
-export type DocSyncEditor = Editor &
+export type DocSyncEditor<E extends Editor = Editor> = E &
   YjsEditor &
   CursorEditor & {
     onLoaded: (cb: OnLoadedCallback) => void;
@@ -79,13 +80,13 @@ function ensureInitialDocument(doc: YDoc, root: DocTypes.Doc) {
   });
 }
 
-function docSyncEditor(
-  editor: Editor & YjsEditor & CursorEditor,
+function docSyncEditor<E extends Editor>(
+  editor: E & YjsEditor & CursorEditor,
   shared: YArray<SyncElement>,
   doc: YDoc,
   store: IndexeddbPersistence,
   ws?: WebsocketProvider
-): DocSyncEditor {
+): E & DocSyncEditor {
   const events = new EventEmitter();
   let isConnected = false;
 
@@ -165,13 +166,18 @@ async function fetchToken(): Promise<string> {
   return resp.text();
 }
 
-export function withDocSync(
-  editor: Editor,
+async function wsAddress(docId: string): Promise<string> {
+  return `${await (await fetch('/api/ws')).text()}?doc=${docId}`;
+}
+
+export function withDocSync<E extends Editor>(
+  editor: E,
   docId: string,
   options: Options = {}
-): DocSyncEditor {
+): E & DocSyncEditor {
   const {
     authSecret,
+    onError,
     ws = true,
     connect = ws,
     connectBc = true,
@@ -182,8 +188,8 @@ export function withDocSync(
 
   const beforeConnect = async (provider: WebsocketProvider) => {
     try {
-      const token = authSecret || (await fetchToken());
-      provider.protocol = token;
+      provider.serverUrl = await wsAddress(docId);
+      provider.protocol = authSecret || (await fetchToken());
     } catch (err) {
       // eslint-disable-next-line no-console
       console.error(err);
@@ -193,16 +199,13 @@ export function withDocSync(
   let wsp: WebsocketProvider | undefined;
   let awareness: Awareness | undefined;
   if (ws) {
-    const wsAddress = `${
-      process.env.NEXT_PUBLIC_DECI_WS_URL || 'ws://localhost:3333/ws'
-    }?doc=${docId}`;
-
-    wsp = new WebsocketProvider(wsAddress, doc, {
+    wsp = new WebsocketProvider(doc, {
       WebSocketPolyfill,
       connect,
       beforeConnect,
       connectBc,
       resyncInterval: 60000,
+      onError,
     });
     awareness = wsp.awareness;
   } else {

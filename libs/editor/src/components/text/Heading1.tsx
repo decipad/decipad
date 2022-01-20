@@ -1,14 +1,10 @@
 import { atoms } from '@decipad/ui';
-import { PlatePluginComponent } from '@udecode/plate';
+import { PlateComponent } from '../../utils/components';
 
-export const Heading1: PlatePluginComponent = ({ attributes, children }) => {
-  if ('data-slate-leaf' in attributes) {
-    throw new Error('Heading1 is not a leaf');
-  }
-
+export const Heading1: PlateComponent = ({ attributes, children }) => {
   return (
-    <atoms.Heading1 Heading="h2" slateAttrs={attributes}>
-      {children}
-    </atoms.Heading1>
+    <div {...attributes}>
+      <atoms.Heading1 Heading="h2">{children}</atoms.Heading1>
+    </div>
   );
 };

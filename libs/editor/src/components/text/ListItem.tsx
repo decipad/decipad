@@ -1,10 +1,10 @@
 import { atoms } from '@decipad/ui';
-import { PlatePluginComponent } from '@udecode/plate';
+import { PlateComponent } from '../../utils/components';
 
-export const ListItem: PlatePluginComponent = ({ attributes, children }) => {
-  if ('data-slate-leaf' in attributes) {
-    throw new Error('ListItem is not a leaf');
-  }
-
-  return <atoms.ListItem slateAttrs={attributes}>{children}</atoms.ListItem>;
+export const ListItem: PlateComponent = ({ attributes, children }) => {
+  return (
+    <div {...attributes}>
+      <atoms.ListItem>{children}</atoms.ListItem>
+    </div>
+  );
 };

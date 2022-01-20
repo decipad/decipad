@@ -22,7 +22,7 @@ export type OverloadTypeName =
 
 export interface OverloadedBuiltinSpec {
   argTypes: OverloadTypeName[];
-  fnValues: (...args: AnyValue[]) => AnyValue;
+  fnValues: (values: AnyValue[], types?: Type[]) => AnyValue;
   functor: (types: Type[], values?: AST.Expression[]) => Type;
 }
 
@@ -34,15 +34,19 @@ export const overloadBuiltin = (
   const byArgTypes = new Map(
     overloads.map((o) => [argTypesKey(o.argTypes), o])
   );
-  const fnValues = (...values: AnyValue[]) => {
+
+  function getOverload(values: AnyValue[]): OverloadedBuiltinSpec {
     const argTypeNames = values.map(getOverloadedTypeFromValue);
-    const overload: OverloadedBuiltinSpec = getDefined(
+    return getDefined(
       byArgTypes.get(argTypesKey(argTypeNames)),
       `panic: did not find version of function ${fName} for arg types ${argTypeNames.join(
         ', '
       )}`
     );
-    return overload.fnValues(...values);
+  }
+
+  const fnValues = (values: AnyValue[], types?: Type[]) => {
+    return getOverload(values).fnValues(values, types);
   };
 
   const functor = (types: Type[]) => {
@@ -50,9 +54,7 @@ export const overloadBuiltin = (
     const overload = byArgTypes.get(argTypesKey(argTypeNames));
 
     if (overload == null) {
-      return t.impossible(
-        InferError.badOverloadedBuiltinCall(fName, argTypeNames)
-      );
+      return t.impossible(InferError.badOverloadedBuiltinCall(fName, types));
     } else {
       return overload.functor(types);
     }
@@ -66,9 +68,11 @@ export const overloadBuiltin = (
 };
 
 // for string Maps
-const argTypesKey = (types: OverloadTypeName[]) => types.join(';');
+const argTypesKey = (types: (OverloadTypeName | null)[]) => types.join(';');
 
-export const getOverloadedTypeFromValue = (val: AnyValue): OverloadTypeName => {
+export const getOverloadedTypeFromValue = (
+  val: AnyValue
+): OverloadTypeName | null => {
   if (val instanceof StringValue) {
     return 'string';
   } else if (val instanceof BooleanValue) {
@@ -82,20 +86,18 @@ export const getOverloadedTypeFromValue = (val: AnyValue): OverloadTypeName => {
   } else if (val instanceof Range) {
     return 'number';
   } else {
-    throw new Error('Could not call overloaded function');
+    return null;
   }
 };
 
-export const getOverloadedTypeFromType = (t: Type): OverloadTypeName => {
+export const getOverloadedTypeFromType = (t: Type): OverloadTypeName | null => {
   if (t.type != null) {
     return t.type as 'number' | 'string' | 'boolean';
   } else if (t.date != null) {
     return 'date';
-  } else if (t.timeUnits != null) {
-    return 'time-quantity';
   } else if (t.rangeOf?.type) {
     return t.rangeOf.type as 'number' | 'string' | 'boolean';
   } else {
-    throw new Error('Could not call overloaded function');
+    return null;
   }
 };

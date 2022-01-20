@@ -1,4 +1,3 @@
-import { AST } from '..';
 import {
   F,
   c,
@@ -8,7 +7,6 @@ import {
   range,
   seq,
   date,
-  timeQuantity,
   funcDef,
   tableDef,
   table,
@@ -16,7 +14,6 @@ import {
   block,
   assign,
   r,
-  as,
 } from '../utils';
 import { parseUTCDate } from '../date';
 import { runAST } from '../testUtils';
@@ -77,10 +74,7 @@ describe('ranges', () => {
 
     const r = range(date('2020-01', 'month'), date('2020-11', 'month'));
 
-    expect(await runOne(r)).toEqual([
-      F(d('2020-01-01')),
-      F(d('2020-12-01') - 1n),
-    ]);
+    expect(await runOne(r)).toEqual([d('2020-01-01'), d('2020-12-01') - 1n]);
 
     expect(
       await runOne(c('containsdate', r, date('2020-01', 'month')))
@@ -110,7 +104,7 @@ describe('ranges', () => {
   it('evaluates ranges of dates (2)', async () => {
     expect(
       await runOne(range(n('date', 'year', 2020n), n('date', 'year', 2022n)))
-    ).toEqual([F(Date.UTC(2020, 0)), F(Date.UTC(2023, 0) - 1)]);
+    ).toEqual([parseUTCDate('2020'), parseUTCDate('2023') - 1n]);
   });
 });
 
@@ -141,6 +135,14 @@ describe('sequences', () => {
     expect(dates.length).toEqual(12);
     expect(dates[0]).toEqual(parseUTCDate('2020-01'));
     expect(dates[11]).toEqual(parseUTCDate('2020-12'));
+  });
+
+  it('can omit the increment', async () => {
+    expect(
+      await runOne(seq(date('2020-01', 'month'), date('2020-02', 'month')))
+    ).toEqual([parseUTCDate('2020-01'), parseUTCDate('2020-02')]);
+
+    expect(await runOne(seq(l(1), l(3)))).toEqual([F(1), F(2), F(3)]);
   });
 });
 
@@ -244,16 +246,6 @@ describe('dates', () => {
         c('dateequals', date('2021-10', 'month'), date('2021-10', 'month'))
       )
     ).toEqual(true);
-  });
-});
-
-describe('Time quantities', () => {
-  it('can be evaluated', async () => {
-    const q = timeQuantity({ year: 4n, day: 3n });
-    expect(await runOne(q)).toEqual([
-      ['year', 4n],
-      ['day', 3n],
-    ]);
   });
 });
 
@@ -415,22 +407,4 @@ it('Can create columns with disparate types / dims', async () => {
     [F(1), F(2), F(3)],
     ['s', F(5), false, [F(1)]],
   ]);
-});
-
-it('can expand directives', async () => {
-  const minutes: AST.Unit = {
-    unit: 'minutes',
-    exp: 1n,
-    multiplier: F(1),
-    known: true,
-  };
-  const hours: AST.Unit = {
-    unit: 'hours',
-    exp: 1n,
-    multiplier: F(1),
-    known: true,
-  };
-  expect(
-    await runOne(as(l(1, hours), n('units', minutes)))
-  ).toMatchInlineSnapshot(`Fraction(60)`);
 });

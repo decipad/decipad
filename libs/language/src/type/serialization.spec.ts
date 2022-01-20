@@ -1,14 +1,29 @@
-import { buildType as t, AST } from '..';
-import { units } from '../utils';
+import { buildType as t, Unit } from '..';
+import { F } from '../utils';
 import { InferError } from './InferError';
 import {
   deserializeType,
   SerializedType,
   serializeType,
+  SerializedUnit,
+  SerializedUnits,
 } from './serialization';
 
-const meter: AST.Unit = { unit: 'meter', exp: 1n } as unknown as AST.Unit;
+const meter: Unit = { unit: 'meter', exp: F(1), multiplier: F(1), known: true };
+const smeter: SerializedUnit = {
+  unit: 'meter',
+  exp: '1',
+  multiplier: '1',
+  known: true,
+};
 const errorCause = InferError.expectedButGot('A', 'B');
+
+function units(unit: SerializedUnit): SerializedUnits {
+  return {
+    type: 'units',
+    args: [unit],
+  };
+}
 
 it('can stringify a type', () => {
   expect(serializeType(t.number())).toMatchInlineSnapshot(`
@@ -23,15 +38,17 @@ it('can stringify a type', () => {
       "unit": Object {
         "args": Array [
           Object {
-            "exp": 1n,
+            "exp": "1",
+            "known": true,
+            "multiplier": "1",
             "unit": "meter",
           },
         ],
         "type": "units",
       },
     }
-  `);
-  expect(serializeType(t.scalar('string'))).toMatchInlineSnapshot(`
+`);
+  expect(serializeType(t.string())).toMatchInlineSnapshot(`
     Object {
       "kind": "string",
     }
@@ -67,6 +84,7 @@ it('can stringify a type', () => {
       "kind": "column",
     }
   `);
+
   expect(
     serializeType(
       t.table({
@@ -124,7 +142,7 @@ it('can stringify a type', () => {
   `);
   expect(serializeType(t.impossible(errorCause))).toMatchInlineSnapshot(`
     Object {
-      "errorCause": ErrSpec:expectedButGot(["A","B"]),
+      "errorCause": ErrSpec:expected-but-got("expectedButGot" => ["A","B"]),
       "kind": "type-error",
     }
   `);
@@ -146,7 +164,7 @@ it('can parse a type', () => {
   expect(
     testDeserialize({
       kind: 'number',
-      unit: units(meter),
+      unit: units(smeter),
     })
   ).toMatchInlineSnapshot(`"meters"`);
 
@@ -197,9 +215,44 @@ it('can parse a type', () => {
       kind: 'time-quantity',
       timeUnits: ['day', 'year'],
     })
-  ).toMatchObject({
-    timeUnits: ['day', 'year'],
-  });
+  ).toMatchInlineSnapshot(`
+    Type {
+      "atParentIndex": null,
+      "cellType": null,
+      "columnNames": null,
+      "columnSize": null,
+      "columnTypes": null,
+      "date": null,
+      "errorCause": null,
+      "functionness": false,
+      "indexName": null,
+      "indexedBy": null,
+      "node": null,
+      "rangeOf": null,
+      "rowCellNames": null,
+      "rowCellTypes": null,
+      "tableLength": null,
+      "type": "time-quantity",
+      "unit": Object {
+        "args": Array [
+          Object {
+            "exp": Fraction(1),
+            "known": true,
+            "multiplier": Fraction(1),
+            "unit": "day",
+          },
+          Object {
+            "exp": Fraction(1),
+            "known": true,
+            "multiplier": Fraction(1),
+            "unit": "year",
+          },
+        ],
+        "type": "units",
+      },
+      Symbol(immer-draftable): true,
+    }
+  `);
 
   expect(deserializeType({ kind: 'function' })).toMatchObject({
     functionness: true,

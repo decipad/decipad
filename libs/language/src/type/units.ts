@@ -1,13 +1,17 @@
 import { produce } from 'immer';
+import Fraction from '@decipad/fraction';
+import { lenientZip } from '@decipad/utils';
 import pluralize, { singular } from '../pluralize';
-import { AST, Type } from '..';
-import { getDefined, units } from '../utils';
+import { Type } from '..';
+import { F, getDefined } from '../utils';
+import { Unit, Units, units } from './unit-type';
 import {
   isKnownSymbol,
   areUnitsCompatible,
   expandUnits,
   unitIsSymbol,
   prettyForSymbol,
+  getUnitByName,
 } from '../units';
 
 export type AvailablePrefixes =
@@ -65,18 +69,43 @@ const numberToSubOrSuperscript: Record<string, string[]> = {
   '8': ['₈', '⁸'],
   '9': ['₉', '⁹'],
   '-': ['₋', '⁻'], // minus
+  '.': ['·', '˙'], // dot
+  '/': ['/', 'ᐟ'], // slash
 };
 
-function scriptFromNumber(n: string) {
-  return numberToSubOrSuperscript[n][1];
+export const timeUnits = new Set([
+  'millennium',
+  'millenniums',
+  'millennia',
+  'century',
+  'centuries',
+  'decade',
+  'decades',
+  'year',
+  'years',
+  'quarter',
+  'quarters',
+  'month',
+  'months',
+  'day',
+  'days',
+  'hour',
+  'hours',
+  'minute',
+  'minutes',
+  'second',
+  'seconds',
+  'millisecond',
+  'milliseconds',
+]);
+
+function scriptFromNumber(n: string): string {
+  return numberToSubOrSuperscript[n]?.[1] || n;
 }
 
-const byExp = (u1: AST.Unit, u2: AST.Unit): number => Number(u2.exp - u1.exp);
+const byExp = (u1: Unit, u2: Unit): number => Number(u2.exp.sub(u1.exp));
 
-const pluralizeUnit = (
-  baseUnit: AST.Unit,
-  value: bigint | number = 2n
-): AST.Unit => {
+const pluralizeUnit = (baseUnit: Unit, value: bigint | number = 2n): Unit => {
   const { unit } = baseUnit;
   if (isKnownSymbol(unit)) {
     return baseUnit;
@@ -91,9 +120,9 @@ const pluralizeUnit = (
 };
 
 export const matchUnitArrays = (
-  units1: AST.Units | null,
-  units2: AST.Units | null
-) => {
+  units1: Units | null,
+  units2: Units | null
+): boolean => {
   const [expandedUnit1] = expandUnits(units1);
   const expandedUnits1 = expandedUnit1?.args ?? [];
   const [expandedUnit2] = expandUnits(units2);
@@ -104,10 +133,10 @@ export const matchUnitArrays = (
 
   const pendingMatch = Array.from(expandedUnits2);
   for (const unit of expandedUnits1) {
-    let match: AST.Unit | undefined;
+    let match: Unit | undefined;
     for (const matchingUnit of pendingMatch) {
       if (
-        unit.exp === matchingUnit.exp &&
+        unit.exp.compare(matchingUnit.exp) === 0 &&
         areUnitsCompatible(unit.unit, matchingUnit.unit)
       ) {
         match = matchingUnit;
@@ -124,6 +153,30 @@ export const matchUnitArrays = (
   return pendingMatch.length === 0;
 };
 
+export const matchUnitArraysForColumn = (
+  _units1: Units | null,
+  _units2: Units | null
+) => {
+  const units1 = normalizeUnits(_units1?.args ?? []) ?? [];
+  const units2 = normalizeUnits(_units2?.args ?? []) ?? [];
+
+  if ((units1.length === 0) !== (units2.length === 0)) {
+    return true;
+  }
+
+  return lenientZip(units1, units2).every(([left, right]) => {
+    if (left == null || right == null) {
+      return false;
+    }
+
+    return (
+      left.unit === right.unit &&
+      left.multiplier.compare(right.multiplier) === 0 &&
+      left.exp.compare(right.exp) === 0
+    );
+  });
+};
+
 export const removeSingleUnitless = (a: Type, b: Type) => {
   const bothNumbers = a.type === 'number' && b.type === 'number';
   const oneIsUnitless = (a.unit == null) !== (b.unit == null);
@@ -135,22 +188,22 @@ export const removeSingleUnitless = (a: Type, b: Type) => {
   }
 };
 
-const simplifyUnitsArgs = (units: AST.Unit[]): AST.Unit[] => {
+const simplifyUnitsArgs = (units: Unit[]): Unit[] => {
   return units
     .map((u) => pluralizeUnit(u))
-    .reduce<AST.Unit[]>((units, unit) => {
+    .reduce<Unit[]>((units, unit) => {
       const matchingUnitIndex = units.findIndex(
         (candidate) => unit.unit === candidate.unit
       );
       if (matchingUnitIndex >= 0) {
         const matchingUnit = units[matchingUnitIndex];
         units[matchingUnitIndex] = produce(matchingUnit, (match) => {
-          match.exp += unit.exp;
+          match.exp = match.exp.add(unit.exp);
           //
           // match.multiplier *= unit.multiplier ** Number(unit.exp);
           //
           match.multiplier = match.multiplier.mul(
-            unit.multiplier.pow(Number(unit.exp))
+            unit.multiplier.pow(unit.exp)
           );
         });
         return units;
@@ -158,10 +211,10 @@ const simplifyUnitsArgs = (units: AST.Unit[]): AST.Unit[] => {
         return [...units, unit];
       }
     }, [])
-    .filter((unit) => unit.exp !== 0n);
+    .filter((unit) => unit.exp.compare(F(0)) !== 0);
 };
 
-export const simplifyUnits = (units: AST.Units | null): AST.Units | null => {
+export const simplifyUnits = (units: Units | null): Units | null => {
   if (units == null) {
     return units;
   }
@@ -170,7 +223,21 @@ export const simplifyUnits = (units: AST.Units | null): AST.Units | null => {
   });
 };
 
-export const normalizeUnits = (units: AST.Unit[] | null): AST.Unit[] | null => {
+export const normalizeUnitName = (unit: Unit): Unit => {
+  const symbolUnit = getUnitByName(unit.unit);
+  if (symbolUnit) {
+    return produce(unit, (unit) => {
+      unit.unit = symbolUnit.name;
+    });
+  }
+  return unit;
+};
+
+export const normalizeUnitNames = (units: Unit[]): Unit[] => {
+  return units.map(normalizeUnitName);
+};
+
+export const normalizeUnits = (units: Unit[] | null): Unit[] | null => {
   if (units == null) {
     return null;
   }
@@ -192,7 +259,7 @@ export const normalizeUnits = (units: AST.Unit[] | null): AST.Unit[] | null => {
   }
 };
 
-export const normalizeUnitsOf = (unit: AST.Units | null): AST.Units | null => {
+export const normalizeUnitsOf = (unit: Units | null): Units | null => {
   if (unit == null) {
     return null;
   }
@@ -201,55 +268,69 @@ export const normalizeUnitsOf = (unit: AST.Units | null): AST.Units | null => {
   });
 };
 
-export const setExponent = (unit: AST.Unit, newExponent: bigint) =>
+export const setExponent = (unit: Unit, newExponent: Fraction) =>
   produce(unit, (unit) => {
     unit.exp = newExponent;
   });
 
-export const inverseExponent = (unit: AST.Unit) => setExponent(unit, -unit.exp);
+export const inverseExponent = (unit: Unit) =>
+  setExponent(unit, unit.exp.neg());
 
-const stringifyUnit = (unit: AST.Unit) => {
-  const symbol = singular(unit.unit);
-  const pretty = prettyForSymbol[symbol];
-  const isSymbol = unitIsSymbol(symbol);
-  if (!isSymbol && pretty) {
-    return pretty;
-  } else {
-    const multiPrefix = unit.multiplier ? unit.multiplier.valueOf() : 1;
-    const multiplier = multipliersToPrefixes[multiPrefix as AvailablePrefixes];
-    const result = [
-      multiplier != null
-        ? unitIsSymbol(symbol)
-          ? multiplier[0]
-          : multiplier[1]
-        : multiPrefix.toString(),
-      unit.unit,
-    ];
-
-    if (unit.exp !== 1n) {
-      const exp = `${unit.exp}`.replace(/./g, scriptFromNumber);
-      result.push(exp);
-    }
-
-    return result.join('');
-  }
+const isInteger = (f: Fraction): boolean => {
+  return Number(f.d) === 1;
 };
 
-function produceExp(unit: AST.Unit, makePositive: boolean): AST.Unit {
+const stringifyUnit = (unit: Unit) => {
+  const symbol = singular(unit.unit);
+  const pretty = prettyForSymbol[symbol];
+  let isSymbol = unitIsSymbol(symbol);
+  let baseUnitName = unit.unit;
+
+  if (pretty) {
+    isSymbol = true;
+    baseUnitName = pretty;
+  }
+
+  const multiPrefix = unit.multiplier ? unit.multiplier.valueOf() : 1;
+  const prefix = multipliersToPrefixes[multiPrefix as AvailablePrefixes];
+  const result = [
+    prefix != null
+      ? isSymbol
+        ? prefix[0]
+        : prefix[1]
+      : multiPrefix.toString(),
+    baseUnitName,
+  ];
+
+  const { exp } = unit;
+  if (exp.compare(F(1)) !== 0) {
+    const strExp = isInteger(exp)
+      ? exp.toString()
+      : `${[Math.sign(Number(exp.s)) === -1 && '-', exp.n, '/', exp.d]
+          .filter(Boolean)
+          .join('')}`;
+    const showExp = strExp.replace(/./g, scriptFromNumber);
+    result.push(showExp);
+  }
+
+  return result.join('');
+};
+
+function produceExp(unit: Unit, makePositive: boolean): Unit {
   return produce(unit, (unit) => {
     unit.unit = singular(unit.unit);
     if (makePositive) {
-      unit.exp = BigInt(Math.abs(Number(unit.exp)));
+      unit.exp = unit.exp.abs();
     }
   });
 }
 
 export const stringifyUnitArgs = (
-  units: AST.Unit[] | null,
-  value?: number
+  units: Unit[] | null,
+  value?: Fraction
 ): string => {
   return (units ?? [])
-    .reduce((parts: string[], unit: AST.Unit): string[] => {
+    .reduce((parts: string[], unit: Unit): string[] => {
       if (parts.length > 0) {
         let prefix: string;
         //
@@ -258,7 +339,7 @@ export const stringifyUnitArgs = (
         // but when you have more
         // you use international system like `m.s-1`
         //
-        if (units?.length === 2 && unit.exp === -1n) {
+        if (units?.length === 2 && unit.exp.compare(F(-1)) === 0) {
           prefix = unitIsSymbol(unit.unit) ? '/' : ' per ';
           parts.push(prefix);
           parts.push(stringifyUnit(produceExp(unit, true)));
@@ -273,7 +354,10 @@ export const stringifyUnitArgs = (
         //
         parts.push(
           stringifyUnit(
-            pluralizeUnit(unit, units && units.length > 2 ? 1n : value)
+            pluralizeUnit(
+              unit,
+              units && units.length > 2 ? 2 : value?.valueOf() || 2
+            )
           )
         );
       }
@@ -283,8 +367,8 @@ export const stringifyUnitArgs = (
 };
 
 export const stringifyUnits = (
-  units: AST.Units | null,
-  value?: number
+  units: Units | null,
+  value?: Fraction
 ): string => {
   if (units == null || units.args.length === 0) {
     return 'unitless';
@@ -298,13 +382,13 @@ export const stringifyUnits = (
 };
 
 export const combineUnits = (
-  myUnitsObj: AST.Units | null,
-  theirUnitsObj: AST.Units | null
-): AST.Units | null => {
+  myUnitsObj: Units | null,
+  theirUnitsObj: Units | null
+): Units | null => {
   const myUnits = normalizeUnits(myUnitsObj?.args ?? null) ?? [];
   const theirUnits = normalizeUnits(theirUnitsObj?.args ?? null) ?? [];
 
-  const outputUnits: AST.Unit[] = [...theirUnits];
+  const outputUnits: Unit[] = [...theirUnits];
 
   // Combine their units in
   for (const myUnit of myUnits) {
@@ -315,7 +399,7 @@ export const combineUnits = (
       outputUnits[existingUnitIndex] = produce(
         outputUnits[existingUnitIndex],
         (inversed) => {
-          inversed.exp += myUnit.exp;
+          inversed.exp = inversed.exp.add(myUnit.exp);
         }
       );
     } else {
@@ -327,15 +411,12 @@ export const combineUnits = (
   return ret == null ? ret : units(...ret);
 };
 
-export const multiplyExponent = (
-  myUnits: AST.Units,
-  by: bigint | number
-): AST.Units | null =>
+export const multiplyExponent = (myUnits: Units, by: number): Units | null =>
   normalizeUnitsOf(
     produce(myUnits, (myUnits) => {
       for (const u of myUnits.args) {
         try {
-          u.exp = BigInt(Number(u.exp) * Number(by));
+          u.exp = u.exp.mul(by);
         } catch (err) {
           const error = new Error(
             `error multiplying ${u.exp} by ${by}: ${(err as Error).message}`
@@ -346,7 +427,7 @@ export const multiplyExponent = (
     })
   );
 
-export const setUnit = (t: Type, newUnit: AST.Units | null) =>
+export const setUnit = (t: Type, newUnit: Units | null) =>
   produce(t, (t) => {
     if (t.type === 'number') {
       t.unit = newUnit;

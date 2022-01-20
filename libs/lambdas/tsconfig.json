@@ -11,10 +11,13 @@
     { "path": "../meta" },
     { "path": "../backendtypes" },
     { "path": "../services" },
+    { "path": "../tables" },
     { "path": "../graphqlserver" },
     { "path": "../utils" },
     { "path": "../externaldata" },
     { "path": "../sync-connection-lambdas" },
-    { "path": "../config" }
+    { "path": "../config" },
+    { "path": "../discord-customerservice-lambda" },
+    { "path": "../y-dynamodb" }
   ]
 }

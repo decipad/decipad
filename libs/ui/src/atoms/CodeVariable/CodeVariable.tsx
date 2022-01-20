@@ -1,33 +1,20 @@
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
-import {
-  code,
-  codeBubbleBackground,
-  codeBubbleBorder,
-  cssVar,
-  setCssVar,
-} from '../../primitives';
-import { SlateLeafProps } from '../../utils';
+import { code, codeBubbleBackground, codeBubbleText } from '../../primitives';
 
 const styles = css(code, {
-  ...setCssVar('normalTextColor', cssVar('strongTextColor')),
+  color: codeBubbleText.rgb,
   backgroundColor: codeBubbleBackground.rgb,
-  border: `1px solid ${codeBubbleBorder.rgb}`,
   borderRadius: '8px',
   padding: '4px 8px',
 });
 
-interface CodeVariableProps extends SlateLeafProps {
+interface CodeVariableProps {
   readonly children: ReactNode;
 }
 
 export const CodeVariable = ({
   children,
-  slateAttrs,
 }: CodeVariableProps): ReturnType<React.FC> => {
-  return (
-    <span css={styles} {...slateAttrs}>
-      {children}
-    </span>
-  );
+  return <span css={styles}>{children}</span>;
 };

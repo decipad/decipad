@@ -1,25 +1,23 @@
-import {
-  PlatePluginComponent,
-  useEventEditorId,
-  useStoreEditorState,
-} from '@udecode/plate';
 import { FC, useCallback } from 'react';
 import { Node, Transforms } from 'slate';
 import { ReactEditor } from 'slate-react';
-import { getDefined } from '@decipad/utils';
+import { useEditorState } from '@udecode/plate';
 
 import { TableData } from '../../utils/tableTypes';
 import { TableInner } from './TableInner';
+import { PlateComponent } from '../../utils/components';
+import { ELEMENT_TABLE_INPUT } from '../../utils/elementTypes';
 
-export const Table: PlatePluginComponent = ({
+export const Table: PlateComponent = ({
   children,
   element,
   attributes,
 }): ReturnType<FC> => {
-  const editor = getDefined(
-    useStoreEditorState(useEventEditorId('focus')),
-    'missing editor'
-  );
+  if (element?.type !== ELEMENT_TABLE_INPUT) {
+    throw new Error('Table is meant to render table elements');
+  }
+
+  const editor = useEditorState();
 
   const onChange = useCallback(
     (newValue: TableData) => {
@@ -32,15 +30,19 @@ export const Table: PlatePluginComponent = ({
     [editor, element]
   );
 
-  const value = element.tableData as TableData;
+  const value = element.tableData;
 
   // IMPORTANT NOTE: do not remove the children elements from rendering.
   // Even though they're one element with an empty text property, their absence triggers
   // an uncaught exception in slate-react.
+  // Also, be careful with the element structure:
+  // https://github.com/ianstormtaylor/slate/issues/3930#issuecomment-723288696
   return (
-    <div contentEditable={false} {...attributes}>
-      {children}
-      <TableInner value={value} onChange={onChange} />
+    <div {...attributes}>
+      <div contentEditable={false}>
+        {children}
+        <TableInner value={value} onChange={onChange} />
+      </div>
     </div>
   );
 };

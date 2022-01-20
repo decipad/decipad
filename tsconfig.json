@@ -78,7 +78,6 @@
       "@decipad/services/pads": ["libs/services/src/pads"],
       "@decipad/services/permissions": ["libs/services/src/permissions"],
       "@decipad/services/pubsub": ["libs/services/src/pubsub"],
-      "@decipad/services/tables": ["libs/services/src/tables"],
       "@decipad/services/users": ["libs/services/src/users"],
       "@decipad/services/workspaces": ["libs/services/src/workspaces"],
       "@decipad/slate-yjs": ["libs/slate-yjs/src/index.ts"],
@@ -93,7 +92,13 @@
       "@decipad/y-lambdawebsocket": ["libs/y-lambdawebsocket/src/index.ts"],
       "@decipad/y-websocket": ["libs/y-websocket/src/index.ts"],
       "@decipad/fraction": ["libs/fraction/src/index.ts"],
-      "test-utils": ["libs/ui/src/lib/utils/test-utils.tsx"]
+      "test-utils": ["libs/ui/src/lib/utils/test-utils.tsx"],
+      "@decipad/discord-customerservice-lambda": [
+        "libs/discord-customerservice-lambda/src/index.ts"
+      ],
+      "@decipad/initial-workspace": ["libs/initial-workspace/src/index.ts"],
+      "@decipad/tables": ["libs/tables/src"],
+      "@decipad/client-events": ["libs/client-events/src/index.ts"]
     }
   },
   "files": [],

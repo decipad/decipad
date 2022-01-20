@@ -2,35 +2,27 @@ import Fraction from '@decipad/fraction';
 import { produce } from 'immer';
 import { getDefined } from '@decipad/utils';
 import { UnitOfMeasure, getUnitByName } from '../known-units';
-import { AST } from '../../parser';
-import { normalizeUnits } from '../../type';
+import { normalizeUnits, Unit, Units } from '../../type';
 import { BaseQuantityExpansion, expansions } from './expansions';
 import { baseUnitForBaseQuantity } from '../base-units';
 import { identity, F } from '../../utils';
 import { Converter, ExpandUnitResult } from '.';
-import { stringifyUnits } from '../../type/units';
+import { normalizeUnitNames } from '../../type/units';
 
-function nonScalarExpansion(units: AST.Units): [AST.Units, Converter] {
-  const u = units?.args || [];
-  if (u.length !== 1) {
-    throw new TypeError(
-      `Don't know how to expand non-scalar unit ${stringifyUnits(units)}`
-    );
-  }
-  const knownUnit = getDefined(getUnitByName(u[0].unit));
+export type NonScalarExpansion = (u: Unit) => [Unit, Converter];
+export type ScaleConverter = (convert: Converter) => Converter;
+
+function nonScalarExpansionFromBaseQuantity(u: Unit): [Unit, Converter] {
+  const knownUnit = getDefined(getUnitByName(u.unit));
   const baseUnit = baseUnitForBaseQuantity(knownUnit.baseQuantity);
-  const newUnits = produce(units, (units) => {
-    units.args = units.args.map((u) =>
-      produce(u, (u) => {
-        u.unit = baseUnit;
-      })
-    );
+  const newUnits = produce(u, (unit) => {
+    unit.unit = baseUnit;
   });
 
   return [newUnits, knownUnit.toBaseQuantity];
 }
 
-export function doesNotScaleOnConversion(unit: AST.Unit): boolean {
+export function doesNotScaleOnConversion(unit: Unit): boolean {
   const knownUnit = getUnitByName(unit.unit);
   if (knownUnit) {
     return !!knownUnit.doesNotScaleOnConversion;
@@ -42,16 +34,13 @@ function convertingBy(mul: Fraction): Converter {
   return (n: Fraction) => n.mul(mul);
 }
 
-function expandUnitWith(
-  unit: AST.Unit,
-  expansion: BaseQuantityExpansion
-): AST.Unit[] {
+function expandUnitWith(unit: Unit, expansion: BaseQuantityExpansion): Unit[] {
   let first = true;
   return expansion.expandedUnits.map((expandedUnit) => {
     const targetUnitName = baseUnitForBaseQuantity(expandedUnit.baseQuantity);
     const newUnit = {
       unit: targetUnitName,
-      exp: BigInt(expandedUnit.exp) * unit.exp,
+      exp: expandedUnit.exp.mul(unit.exp),
       // multiplier: first ? unit.multiplier ** expandedUnit.exp : 1,
       multiplier: first ? unit.multiplier.pow(Number(expandedUnit.exp)) : F(1),
       known: true,
@@ -63,8 +52,8 @@ function expandUnitWith(
 
 function convertKnownUnitToBase(
   uom: UnitOfMeasure,
-  unit: AST.Unit
-): [AST.Unit, Converter] {
+  unit: Unit
+): [Unit, Converter] {
   const baseUnit = baseUnitForBaseQuantity(uom.baseQuantity);
   if (baseUnit === uom.name) {
     return [unit, identity];
@@ -77,10 +66,19 @@ function convertKnownUnitToBase(
   return [newUnit, convert];
 }
 
-function expandUnit(unit: AST.Unit): ExpandUnitResult {
+export function expandUnit(
+  unit: Unit,
+  nonScalarExpansion: NonScalarExpansion = nonScalarExpansionFromBaseQuantity,
+  scale: ScaleConverter = identity
+): ExpandUnitResult {
   if (unit.unit) {
     const knownUnit = getUnitByName(unit.unit);
     if (knownUnit) {
+      if (doesNotScaleOnConversion(unit)) {
+        const [baseUnit, convertToBaseUnit] = nonScalarExpansion(unit);
+        return [[baseUnit], convertToBaseUnit];
+      }
+
       const expandTo = expansions[knownUnit.baseQuantity];
       const [baseUnit, convertToBaseUnit] = convertKnownUnitToBase(
         knownUnit,
@@ -95,23 +93,27 @@ function expandUnit(unit: AST.Unit): ExpandUnitResult {
         const convert: Converter = (n) =>
           convertToBaseUnit(n).mul(expansionFactor);
 
-        return [newUnits, convert];
+        return [newUnits, scale(convert)];
       }
 
-      return [[baseUnit], convertToBaseUnit];
+      return [[baseUnit], scale(convertToBaseUnit)];
     }
   }
   return [[unit], identity];
 }
 
-function expandUnitArgs(_units: AST.Unit[]): [AST.Unit[] | null, Converter] {
+function expandUnitArgs(
+  _units: Unit[],
+  nonScalarExpansion: NonScalarExpansion = nonScalarExpansionFromBaseQuantity,
+  scale: ScaleConverter = identity
+): [Unit[] | null, Converter] {
   let units = _units;
   let converter: Converter = identity;
   let beforeCount = units.length;
   // eslint-disable-next-line no-constant-condition
   while (true) {
     const [expandedUnits, newConverter] = units
-      .map(expandUnit)
+      .map((u) => expandUnit(u, nonScalarExpansion, scale))
       .reduce(
         ([allExpandedUnits, allConverters], [expandedUnits, converter]) => [
           [...(allExpandedUnits ?? []), ...expandedUnits],
@@ -130,15 +132,19 @@ function expandUnitArgs(_units: AST.Unit[]): [AST.Unit[] | null, Converter] {
 }
 
 export function expandUnits(
-  units: AST.Units | null
-): [AST.Units | null, Converter] {
+  units: Units | null,
+  nonScalarExpansion: NonScalarExpansion = nonScalarExpansionFromBaseQuantity,
+  scale: ScaleConverter = identity
+): [Units | null, Converter] {
   if (units === null) {
     return [null, identity];
   }
-  if (units.args.some(doesNotScaleOnConversion)) {
-    return nonScalarExpansion(units);
-  }
-  const [unitArgs, converter] = expandUnitArgs(units.args);
+  const [unitArgs, converter] = expandUnitArgs(
+    normalizeUnitNames(units.args),
+    nonScalarExpansion,
+    scale
+  );
+
   return [
     produce(units, (u) => {
       u.args = unitArgs ?? [];

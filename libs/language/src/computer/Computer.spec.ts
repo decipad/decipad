@@ -7,6 +7,8 @@ import {
   Scalar,
   Column,
 } from '..';
+import { AnyMapping, assign, n } from '../utils';
+import { RuntimeError } from '../interpreter';
 import {
   unparsedProgram,
   deeperProgram,
@@ -16,9 +18,8 @@ import {
   getUnparsed,
 } from './testutils';
 import { ComputationRealm } from './ComputationRealm';
-import { computeProgram, Computer } from './Computer';
+import { computeProgram, Computer, resultFromError } from './Computer';
 import { ComputeRequest, UnparsedBlock, ValueLocation } from './types';
-import { AnyMapping, assign, n } from '../utils';
 
 let computer: Computer;
 beforeEach(() => {
@@ -112,12 +113,12 @@ describe('caching', () => {
     });
     expect(await computeOnTestComputer({ program: broken }))
       .toMatchInlineSnapshot(`
-        Array [
-          "block-AB/0 -> 0.5",
-          "block-C/0 -> Type Error",
-          "block-D/0 -> Type Error",
-        ]
-      `);
+      Array [
+        "block-AB/0 -> 0.5",
+        "block-C/0 -> 11",
+        "block-D/0 -> 111",
+      ]
+    `);
 
     const noD = produce(unparsedProgram, (program) => {
       (program[2] as UnparsedBlock).source = '';
@@ -135,7 +136,7 @@ describe('caching', () => {
   it('tricky caching problems', async () => {
     expect(
       await computeOnTestComputer({ program: getUnparsed('= 1', 'A + 1') })
-    ).toContain('block-1/0 -> Type Error');
+    ).toContain('block-1/0 -> 2');
 
     expect(
       await computeOnTestComputer({ program: getUnparsed('A = 1', 'A + 1') })
@@ -156,7 +157,7 @@ describe('caching', () => {
     ).toMatchInlineSnapshot(`
       Array [
         "block-0/0 -> 1",
-        "block-2/0 -> Type Error",
+        "block-2/0 -> 3",
       ]
     `);
 
@@ -168,7 +169,7 @@ describe('caching', () => {
     ).toMatchInlineSnapshot(`
       Array [
         "block-0/0 -> 1",
-        "block-2/0 -> Type Error",
+        "block-2/0 -> 3",
         "block-3/0 -> 1",
       ]
     `);
@@ -266,4 +267,22 @@ describe('tooling data', () => {
       },
     ]);
   });
+});
+
+it('creates a result from an error', () => {
+  expect(resultFromError(new RuntimeError('Message!'), ['blockid', 3]).type)
+    .toMatchInlineSnapshot(`
+    Object {
+      "errorCause": ErrSpec:free-form("message" => "Message!"),
+      "kind": "type-error",
+    }
+  `);
+
+  expect(resultFromError(new Error('panic: Message!'), ['blockid', 3]).type)
+    .toMatchInlineSnapshot(`
+    Object {
+      "errorCause": ErrSpec:free-form("message" => "Internal Error: Message!. Please contact support"),
+      "kind": "type-error",
+    }
+  `);
 });

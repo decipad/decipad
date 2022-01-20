@@ -1,22 +1,22 @@
 import { HttpHandler } from '@architect/functions';
-import NextAuth, { TokenSet } from 'next-auth';
 import {
+  GithubUser,
   User,
   UserInput,
   UserWithSecret,
-  GithubUser,
 } from '@decipad/backendtypes';
-import tables from '@decipad/services/tables';
+import { auth as authConfig } from '@decipad/config';
 import { jwt } from '@decipad/services/authentication';
 import {
   create as createUser,
   maybeEnrich as maybeEnrichUser,
 } from '@decipad/services/users';
-import { auth as authConfig } from '@decipad/config';
-import { Github, Email } from './providers';
+import tables from '@decipad/tables';
+import NextAuth, { TokenSet } from 'next-auth';
 import adaptReqRes from './adapt-req-res';
 import createDbAdapter from './db-adapter';
 import { isAllowedToLogIn } from './is-allowed';
+import { Email, Github } from './providers';
 
 const {
   providers: { github: githubConfig },
@@ -79,6 +79,9 @@ export default function createAuthHandler(): HttpHandler {
     jwt,
     adapter: createDbAdapter(),
     debug: !!process.env.DEBUG,
+    pages: {
+      verifyRequest: '/verifyEmail',
+    },
   };
 
   // @ts-expect-error Because next-auth types are apparently mistaken
@@ -126,7 +129,7 @@ async function signInGithub(
     // In the future, we might want to redirect the user
     // to a registration page by defining next-auth options.pages.newUser.
 
-    existingUser = await createUser(userInput);
+    existingUser = (await createUser(userInput)).user;
   }
 
   // let's make next-auth happy:
@@ -165,11 +168,13 @@ async function signInEmail(user: UserWithSecret, account: any, metadata: any) {
     // In the future, we might want to redirect the user
     // to a registration page by defining next-auth options.pages.newUser.
 
-    existingUser = await createUser({
-      name: metadata.email,
-      email: metadata.email as string,
-      provider: account.provider,
-    });
+    existingUser = (
+      await createUser({
+        name: metadata.email,
+        email: metadata.email as string,
+        provider: account.provider,
+      })
+    ).user;
   }
 
   user.accessToken = existingUser.secret;

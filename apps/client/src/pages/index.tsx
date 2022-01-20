@@ -1,8 +1,10 @@
 /* eslint-disable no-underscore-dangle */
 import { ApolloProvider } from '@apollo/client';
 import { ChakraProvider } from '@chakra-ui/react';
+import { setErrorReporter } from '@decipad/language';
 import { atoms, GlobalStyles, theme } from '@decipad/ui';
 import {
+  captureException,
   init,
   reactRouterV5Instrumentation,
   setUser,
@@ -14,6 +16,7 @@ import { Provider as AuthProvider, useSession } from 'next-auth/client';
 import Head from 'next/head';
 import { BrowserRouter } from 'react-router-dom';
 import { ToastProvider } from 'react-toast-notifications';
+import { ClientEventsAnalytics } from '../components/ClientEventsAnalytics';
 import { useApollo } from '../lib/apolloClient';
 import { Router } from '../routes';
 
@@ -38,6 +41,7 @@ if (history && usingSentry) {
     // We recommend adjusting this value in production
     tracesSampleRate: 0.1,
   });
+  setErrorReporter(captureException);
 }
 
 if (inBrowser && process.env.NEXT_PUBLIC_HOTJAR_SITE_ID) {
@@ -46,6 +50,11 @@ if (inBrowser && process.env.NEXT_PUBLIC_HOTJAR_SITE_ID) {
   (window as any)._hjSettings = {
     hjid: process.env.NEXT_PUBLIC_HOTJAR_SITE_ID,
     hjsv: 6,
+  };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (window as any).hj = (...args: unknown[]) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ((window as any).hj.q = (window as any).hj.q || []).push(args);
   };
 }
 
@@ -64,40 +73,39 @@ function Index({ pageProps = {} }) {
   return (
     <>
       <Head>
-        <title>Decipad</title>
+        <title>Decipad — Make sense of numbers</title>
         <link
-          href="/assets/decipad-logo-mark-one-color-rgb-864px@72ppi.png"
+          href="/assets/favicon.png"
           rel="shortcut icon"
           type="image/x-icon"
         />
-        <link
-          href="/assets/decipad-logo-mark-one-color-rgb-864px@72ppi.png"
-          rel="apple-touch-icon"
-        />
-        {process.env.NEXT_HOTJAR_SITE_ID && (
+        <link href="/assets/favicon.png" rel="apple-touch-icon" />
+        {process.env.NEXT_PUBLIC_HOTJAR_SITE_ID && (
           <script
             async
-            src={`https://static.hotjar.com/c/hotjar-${process.env.NEXT_HOTJAR_SITE_ID}.js?sv=6`}
+            src={`https://static.hotjar.com/c/hotjar-${process.env.NEXT_PUBLIC_HOTJAR_SITE_ID}.js?sv=6`}
           />
         )}
       </Head>
-      <ToastProvider
-        components={{ Toast: atoms.Toast }}
-        autoDismiss
-        placement="bottom-right"
-      >
-        <AuthProvider session={session ?? undefined}>
-          <ApolloProvider client={apolloClient}>
-            <GlobalStyles>
-              <ChakraProvider theme={theme}>
-                <BrowserRouter>
-                  <Router />
-                </BrowserRouter>
-              </ChakraProvider>
-            </GlobalStyles>
-          </ApolloProvider>
-        </AuthProvider>
-      </ToastProvider>
+      <ClientEventsAnalytics>
+        <ToastProvider
+          components={{ Toast: atoms.Toast }}
+          autoDismiss
+          placement="bottom-right"
+        >
+          <AuthProvider session={session ?? undefined}>
+            <ApolloProvider client={apolloClient}>
+              <GlobalStyles>
+                <ChakraProvider theme={theme}>
+                  <BrowserRouter>
+                    <Router />
+                  </BrowserRouter>
+                </ChakraProvider>
+              </GlobalStyles>
+            </ApolloProvider>
+          </AuthProvider>
+        </ToastProvider>
+      </ClientEventsAnalytics>
     </>
   );
 }

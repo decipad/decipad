@@ -1,25 +1,32 @@
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useState } from 'react';
+import { WorkspaceMenu } from '..';
 import { Avatar, NavigationItem } from '../../atoms';
 import { Chevron } from '../../icons';
-import { p15Medium } from '../../primitives';
-import { WorkspaceMenu } from '..';
+import { cssVar, p15Medium, setCssVar } from '../../primitives';
 
 const nameStyles = css(p15Medium, {
   height: '40px',
+  maxWidth: '200px',
   padding: '12px 0',
+  whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
 });
 
-const caretStyles = css({
-  boxSizing: 'content-box',
-  width: '9px',
-  paddingLeft: `${4 + (16 - 9) / 2}px`,
-  paddingRight: `${(16 - 9) / 2}px`,
+const chevronStyles = css(
+  setCssVar('currentTextColor', cssVar('weakTextColor')),
+  {
+    boxSizing: 'content-box',
+    width: '9px',
+    paddingLeft: `${4 + (16 - 9) / 2}px`,
+    paddingRight: `${(16 - 9) / 2}px`,
 
-  verticalAlign: 'middle',
+    verticalAlign: 'middle',
 
-  display: 'inline-grid',
-});
+    display: 'inline-grid',
+  }
+);
 
 type WorkspaceSwitcherProps = ComponentProps<typeof WorkspaceMenu>;
 
@@ -35,7 +42,7 @@ export const WorkspaceSwitcher = (
       >
         <strong css={nameStyles}>
           {props.activeWorkspace.name}
-          <span css={caretStyles}>
+          <span css={chevronStyles}>
             <Chevron type={menuOpen ? 'collapse' : 'expand'} />
           </span>
         </strong>

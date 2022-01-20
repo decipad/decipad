@@ -6,6 +6,7 @@ export { Chat } from './Chat/Chat';
 export { Chevron } from './Chevron/Chevron';
 export { Code } from './Code/Code';
 export { Create } from './Create/Create';
+export { Deci } from './Deci/Deci';
 export { Delete } from './Delete/Delete';
 export { Docs } from './Docs/Docs';
 export { Ellipsis } from './Ellipsis/Ellipsis';

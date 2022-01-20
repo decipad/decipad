@@ -7,22 +7,6 @@ export interface Pos {
   char: number;
 }
 
-export interface Unit {
-  unit: string;
-  exp: bigint;
-  multiplier: Fraction;
-  known: boolean;
-  start?: Pos;
-  end?: Pos;
-}
-
-export interface Units {
-  type: 'units';
-  args: Unit[];
-  start?: Pos;
-  end?: Pos;
-}
-
 export interface Def {
   type: 'def';
   args: [varName: string];
@@ -76,21 +60,11 @@ export type Identifier =
 
 // Literal number, char, string etc
 
-type LitArgs =
-  | ['number', Fraction, Units | null]
-  | ['boolean', boolean]
-  | ['string', string];
+type LitArgs = ['number', Fraction] | ['boolean', boolean] | ['string', string];
 
 export interface Literal {
   type: 'literal';
   args: LitArgs;
-  start?: Pos;
-  end?: Pos;
-}
-
-export interface TimeQuantity {
-  type: 'time-quantity';
-  args: (Time.Unit | bigint)[];
   start?: Pos;
   end?: Pos;
 }
@@ -102,9 +76,13 @@ export interface Range {
   end?: Pos;
 }
 
+type SequenceArgs =
+  | [start: Expression, end: Expression, by: Expression]
+  | [start: Expression, end: Expression];
+
 export interface Sequence {
   type: 'sequence';
-  args: [start: Expression, end: Expression, by: Expression];
+  args: SequenceArgs;
   start?: Pos;
   end?: Pos;
 }
@@ -152,6 +130,13 @@ export interface TableColumn {
   end?: Pos;
 }
 
+export interface TableFormula {
+  type: 'table-formula';
+  args: [name: ColDef, currentRowDef: Def, body: Block];
+  start?: Pos;
+  end?: Pos;
+}
+
 export interface TableSpread {
   type: 'table-spread';
   args: [spreadTableRef: Ref];
@@ -161,7 +146,7 @@ export interface TableSpread {
 
 export interface Table {
   type: 'table';
-  args: (TableColumn | TableSpread)[];
+  args: (TableColumn | TableFormula | TableSpread)[];
   start?: Pos;
   end?: Pos;
 }
@@ -253,7 +238,6 @@ export type Expression =
   | ExternalRef
   | PropertyAccess
   | Literal
-  | TimeQuantity
   | Column
   | Range
   | Sequence
@@ -272,8 +256,8 @@ export type Node =
   | Identifier
   | Lists
   | TableColumn
-  | TableSpread
-  | Units;
+  | TableFormula
+  | TableSpread;
 
 export interface TypeToNode {
   directive: Directive;
@@ -285,7 +269,6 @@ export interface TypeToNode {
   funcdef: FuncDef;
   coldef: ColDef;
   literal: Literal;
-  'time-quantity': TimeQuantity;
   'argument-list': ArgList;
   'function-call': FunctionCall;
   range: Range;
@@ -295,6 +278,7 @@ export interface TypeToNode {
   column: Column;
   'generic-list': GenericList;
   'table-column': TableColumn;
+  'table-formula': TableFormula;
   'table-spread': TableSpread;
   table: Table;
   'property-access': PropertyAccess;
@@ -303,5 +287,4 @@ export interface TypeToNode {
   'function-definition': FunctionDefinition;
   block: Block;
   'imported-data': ImportedData;
-  units: Units;
 }

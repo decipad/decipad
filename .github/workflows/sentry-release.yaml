@@ -9,6 +9,7 @@ on:
 
 jobs:
   index:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     concurrency:
       group: sentry-release-${{ github.head_ref }}
@@ -21,15 +22,14 @@ jobs:
         with:
           node-version: 14
 
-      - name: Set NPM Cache
+      - name: Cache yarn
+        id: yarn-cache
         uses: actions/cache@v2
         with:
-          path: |
-            ~/.npm
-            ~/.cache
-          key: npm-and-cypress-${{ hashFiles('package-lock.json') }}
+          path: ~/.cache/yarn
+          key: yarn-cache-${{ hashFiles('yarn.lock') }}
           restore-keys: |
-            npm-and-cypress-
+            yarn-cache-
 
       - name: Install Dependencies
         run: yarn install

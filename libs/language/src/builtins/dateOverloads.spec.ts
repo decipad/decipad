@@ -1,6 +1,10 @@
 import { build as t } from '../type';
-import { TimeQuantity, Date as IDate } from '../interpreter/Value';
-import { parseUTCDate } from '../date';
+import {
+  TimeQuantity,
+  Date as IDate,
+  FractionValue,
+} from '../interpreter/Value';
+import { parseUTCDate, Time } from '../date';
 import { overloadBuiltin } from './overloadBuiltin';
 import {
   dateOverloads,
@@ -8,6 +12,7 @@ import {
   timeQuantityBinopFunctor,
   addDateAndTimeQuantity,
 } from './dateOverloads';
+import { F, U } from '../utils';
 
 const plus = overloadBuiltin('+', 2, dateOverloads['+']);
 const minus = overloadBuiltin('-', 2, dateOverloads['-']);
@@ -19,7 +24,7 @@ describe('common functions', () => {
         .errorCause
     ).toMatchInlineSnapshot(`
       InferError {
-        "spec": ErrSpec:mismatchedSpecificity("expectedSpecificity" => "month", "gotSpecificity" => "day"),
+        "spec": ErrSpec:mismatched-specificity("expectedSpecificity" => "month", "gotSpecificity" => "day"),
       }
     `);
 
@@ -29,9 +34,14 @@ describe('common functions', () => {
     ).toMatchInlineSnapshot(`"day"`);
 
     expect(
-      dateAndTimeQuantityFunctor([t.date('time'), t.timeQuantity(['minute'])])
+      dateAndTimeQuantityFunctor([t.date('second'), t.timeQuantity(['minute'])])
         .date
-    ).toMatchInlineSnapshot(`"time"`);
+    ).toMatchInlineSnapshot(`"second"`);
+
+    expect(
+      dateAndTimeQuantityFunctor([t.date('second'), t.timeQuantity(['minute'])])
+        .date
+    ).toMatchInlineSnapshot(`"second"`);
   });
 
   it('timeQuantityBinopFunctor', () => {
@@ -39,13 +49,31 @@ describe('common functions', () => {
       timeQuantityBinopFunctor([
         t.timeQuantity(['day', 'month']),
         t.timeQuantity(['quarter']),
-      ]).timeUnits
+      ]).unit
     ).toMatchInlineSnapshot(`
-      Array [
-        "day",
-        "month",
-        "quarter",
-      ]
+      Object {
+        "args": Array [
+          Object {
+            "exp": Fraction(1),
+            "known": true,
+            "multiplier": Fraction(1),
+            "unit": "day",
+          },
+          Object {
+            "exp": Fraction(1),
+            "known": true,
+            "multiplier": Fraction(1),
+            "unit": "month",
+          },
+          Object {
+            "exp": Fraction(1),
+            "known": true,
+            "multiplier": Fraction(1),
+            "unit": "quarter",
+          },
+        ],
+        "type": "units",
+      }
     `);
   });
 
@@ -66,137 +94,138 @@ describe('common functions', () => {
 
     expect(
       addDateAndTimeQuantity(
-        IDate.fromDateAndSpecificity(parseUTCDate('2020-01-01 10:30'), 'time'),
+        IDate.fromDateAndSpecificity(
+          parseUTCDate('2020-01-01 10:30'),
+          'minute'
+        ),
         new TimeQuantity({ hour: 1n })
       ).getData()
     ).toEqual(parseUTCDate('2020-01-01 11:30'));
   });
 });
 
-it('date + time-quantity', () => {
-  expect(plus.functor!([t.date('month'), t.timeQuantity(['day'])]).errorCause)
+it('date + number', () => {
+  expect(plus.functor!([t.date('month'), t.number(U('day'))]).errorCause)
     .toMatchInlineSnapshot(`
     InferError {
-      "spec": ErrSpec:mismatchedSpecificity("expectedSpecificity" => "month", "gotSpecificity" => "day"),
+      "spec": ErrSpec:mismatched-specificity("expectedSpecificity" => "month", "gotSpecificity" => "day"),
     }
   `);
   expect(
-    plus.functor!([t.date('month'), t.timeQuantity(['year'])]).date
+    plus.functor!([t.date('month'), t.number(U('year'))]).date
   ).toMatchInlineSnapshot(`"month"`);
   expect(
-    plus.functor!([t.date('day'), t.timeQuantity(['year', 'day'])]).date
+    plus.functor!([t.date('day'), t.number(U('year'))]).date
   ).toMatchInlineSnapshot(`"day"`);
 
   expect(
     plus.fnValues?.(
-      IDate.fromDateAndSpecificity(
-        BigInt(Number(new Date('2020-01-01'))),
-        'day'
-      ),
-      new TimeQuantity({ month: 1n, day: 1n })
+      [
+        IDate.fromDateAndSpecificity(
+          BigInt(Number(new Date('2020-01-01'))),
+          'day'
+        ),
+        new FractionValue(F(1)),
+      ],
+      [t.date('day'), t.number(U('month'))]
     )
-  ).toMatchInlineSnapshot(`DeciDate(day 2020-02-02)`);
+  ).toMatchInlineSnapshot(`DeciDate(day 2020-02-01)`);
 });
 
-it('time-quantity + date', () => {
+it('date - number', () => {
   expect(
-    plus.functor!([t.timeQuantity(['month']), t.date('day')]).date
-  ).toMatchInlineSnapshot(`"day"`);
-
-  expect(
-    plus.fnValues?.(
-      new TimeQuantity({ month: 1n, day: 1n }),
-      IDate.fromDateAndSpecificity(
-        BigInt(Number(new Date('2020-01-01'))),
-        'day'
-      )
-    )
-  ).toMatchInlineSnapshot(`DeciDate(day 2020-02-02)`);
-});
-
-it('time-quantity + time-quantity', () => {
-  expect(
-    plus.functor!([t.timeQuantity(['month']), t.timeQuantity(['day'])])
-      .timeUnits
-  ).toMatchInlineSnapshot(`
-    Array [
-      "month",
-      "day",
-    ]
-  `);
-  expect(
-    plus.functor!([t.timeQuantity(['month']), t.timeQuantity(['year'])])
-      .timeUnits
-  ).toMatchInlineSnapshot(`
-    Array [
-      "month",
-      "year",
-    ]
-  `);
-  expect(
-    plus.functor!([t.timeQuantity(['month']), t.timeQuantity(['month'])])
-      .timeUnits
-  ).toMatchInlineSnapshot(`
-    Array [
-      "month",
-    ]
-  `);
-
-  expect(
-    plus.fnValues?.(
-      new TimeQuantity({ month: 1n, day: 1n }),
-      new TimeQuantity({ quarter: 1n, day: 1n })
-    )
-  ).toMatchInlineSnapshot(`TimeQuantity({ quarter: 1, month: 1, day: 2 })`);
-});
-
-it('time-quantity - time-quantity', () => {
-  expect(
-    minus.functor!([t.timeQuantity(['month']), t.timeQuantity(['month'])])
-      .timeUnits
-  ).toMatchInlineSnapshot(`
-    Array [
-      "month",
-    ]
-  `);
-
-  expect(
-    minus.fnValues?.(
-      new TimeQuantity({ month: 1n, day: 1n }),
-      new TimeQuantity({ quarter: 1n, day: 1n })
-    )
-  ).toMatchInlineSnapshot(`TimeQuantity({ quarter: -1, month: 1, day: 0 })`);
-});
-
-it('date - time-quantity', () => {
-  expect(
-    minus.functor!([t.date('day'), t.timeQuantity(['year'])]).date
+    minus.functor!([t.date('day'), t.number(U('day'))]).date
   ).toMatchInlineSnapshot(`"day"`);
 
   expect(
     minus.fnValues?.(
-      IDate.fromDateAndSpecificity(parseUTCDate('2020-01-01'), 'day'),
-      new TimeQuantity({ month: 1n, day: -1n })
+      [
+        IDate.fromDateAndSpecificity(
+          parseUTCDate('2020-01-01T10:30'),
+          'minute'
+        ),
+
+        FractionValue.fromValue(60),
+      ],
+
+      [t.date('minute'), t.number(U('minute'))]
     )
-  ).toMatchInlineSnapshot(`DeciDate(day 2019-12-02)`);
+  ).toMatchInlineSnapshot(`DeciDate(minute 2020-01-01 09:30)`);
 });
 
 it('date - date => time-quantity', () => {
-  expect(minus.functor!([t.date('day'), t.date('day')]).timeUnits)
+  expect(minus.functor!([t.date('day'), t.date('day')]).unit)
     .toMatchInlineSnapshot(`
-    Array [
-      "year",
-      "quarter",
-      "month",
-      "week",
-      "day",
-    ]
+    Object {
+      "args": Array [
+        Object {
+          "exp": Fraction(1),
+          "known": true,
+          "multiplier": Fraction(1),
+          "unit": "day",
+        },
+      ],
+      "type": "units",
+    }
+  `);
+  expect(minus.functor!([t.date('minute'), t.date('minute')]).unit)
+    .toMatchInlineSnapshot(`
+    Object {
+      "args": Array [
+        Object {
+          "exp": Fraction(1),
+          "known": true,
+          "multiplier": Fraction(1),
+          "unit": "minute",
+        },
+      ],
+      "type": "units",
+    }
   `);
 
+  const testDateMinus = (
+    date1: string,
+    date1Specificity: Time.Specificity,
+    date2: string,
+    date2Specificity: Time.Specificity
+  ) =>
+    (
+      minus.fnValues?.([
+        IDate.fromDateAndSpecificity(parseUTCDate(date1), date1Specificity),
+        IDate.fromDateAndSpecificity(parseUTCDate(date2), date2Specificity),
+      ]) as FractionValue
+    ).value;
+
   expect(
-    minus.fnValues?.(
-      IDate.fromDateAndSpecificity(parseUTCDate('2021-02-01'), 'day'),
-      IDate.fromDateAndSpecificity(parseUTCDate('2021-01-01'), 'day')
+    testDateMinus('2021-01', 'year', '2021-01', 'year')
+  ).toMatchInlineSnapshot(`Fraction(0)`);
+
+  expect(
+    testDateMinus('2022-01', 'year', '2021-01', 'year')
+  ).toMatchInlineSnapshot(`Fraction(12)`);
+
+  expect(
+    testDateMinus('2021-02', 'month', '2021-01', 'month')
+  ).toMatchInlineSnapshot(`Fraction(1)`);
+
+  expect(
+    testDateMinus('2022-02', 'month', '2021-01', 'month')
+  ).toMatchInlineSnapshot(`Fraction(13)`);
+
+  expect(
+    testDateMinus('2021-02-01', 'day', '2021-01-01', 'day')
+  ).toMatchInlineSnapshot(`Fraction(2678400)`);
+
+  expect(
+    testDateMinus('2021-02-01', 'day', '2022-01-01', 'day')
+  ).toMatchInlineSnapshot(`Fraction(-28857600)`);
+
+  expect(
+    testDateMinus(
+      '2021-02-01T10:30',
+      'millisecond',
+      '2021-02-01T10:31',
+      'millisecond'
     )
-  ).toMatchInlineSnapshot(`TimeQuantity({ day: 31 })`);
+  ).toMatchInlineSnapshot(`Fraction(-60)`);
 });

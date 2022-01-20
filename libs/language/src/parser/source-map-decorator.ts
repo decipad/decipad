@@ -12,6 +12,7 @@ const typesWithArgs = new Set([
   'column-items',
   'table',
   'table-column',
+  'table-formula',
   'table-spread',
   'generic-list',
   'range',
@@ -21,7 +22,7 @@ const typesWithArgs = new Set([
 
 export function sourceMapDecorator(
   source: string
-): (nodes: ParserNode) => AST.Node {
+): (nodes: ParserNode) => AST.Block {
   const lines: string[] = source.split('\n');
   const locationToLine: Array<[number, number]> = [];
   const lineToLocation: Array<[number, number]> = [];
@@ -35,7 +36,7 @@ export function sourceMapDecorator(
     locationToLine.push([location - 1, line]);
   }
 
-  return decorateNode;
+  return (block: ParserNode) => decorateNode(block) as AST.Block;
 
   function decorateNode(node: ParserNode): AST.Node {
     const line = findBorder(locationToLine, node.start as unknown as number);
@@ -63,11 +64,6 @@ export function sourceMapDecorator(
       ) as ParserNode[];
     } else if (node.type === 'property-access') {
       node.args[0] = decorateNode(node.args[0] as ParserNode);
-    } else if (node.type === 'literal') {
-      const { args } = node as AST.Literal;
-      if (args[2]) {
-        args[2] = decorateNode(args[2] as unknown as ParserNode) as AST.Units;
-      }
     } else if (node.type === 'directive') {
       const [type, ...rest] = node.args as ParserNode[];
       node.args = [type, ...rest.map(decorateNode)] as AST.Node[];

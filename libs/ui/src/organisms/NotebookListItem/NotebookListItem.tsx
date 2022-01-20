@@ -92,6 +92,8 @@ interface NotebookListItemProps {
   readonly description?: string;
 
   readonly href: string;
+  readonly exportHref: string;
+  readonly exportFileName: string;
 
   readonly actionsOpen?: boolean;
   readonly toggleActionsOpen?: () => void;
@@ -102,6 +104,8 @@ export const NotebookListItem = ({
   name,
   description,
   href,
+  exportHref,
+  exportFileName,
   actionsOpen = false,
   toggleActionsOpen = noop,
   onDuplicate = noop,
@@ -122,7 +126,7 @@ export const NotebookListItem = ({
             description || noDescriptionNameStyles,
           ]}
         >
-          {name || '<unnamed notebook>'}
+          {name || 'My notebook title'}
         </strong>
         <div css={descriptionStyles}>{description}</div>
         <div
@@ -152,6 +156,8 @@ export const NotebookListItem = ({
         >
           <NotebookListItemActions
             href={href}
+            exportHref={exportHref}
+            exportFileName={exportFileName}
             onDuplicate={onDuplicate}
             onDelete={onDelete}
           />
