@@ -2,7 +2,7 @@
 import { ApolloProvider } from '@apollo/client';
 import { ChakraProvider } from '@chakra-ui/react';
 import { setErrorReporter } from '@decipad/language';
-import { atoms, GlobalStyles, theme } from '@decipad/ui';
+import { GlobalStyles, theme, ToastDisplay } from '@decipad/ui';
 import {
   captureException,
   init,
@@ -15,7 +15,6 @@ import { createBrowserHistory } from 'history';
 import { Provider as AuthProvider, useSession } from 'next-auth/client';
 import Head from 'next/head';
 import { BrowserRouter } from 'react-router-dom';
-import { ToastProvider } from 'react-toast-notifications';
 import { ClientEventsAnalytics } from '../components/ClientEventsAnalytics';
 import { useApollo } from '../lib/apolloClient';
 import { Router } from '../routes';
@@ -88,11 +87,7 @@ function Index({ pageProps = {} }) {
         )}
       </Head>
       <ClientEventsAnalytics>
-        <ToastProvider
-          components={{ Toast: atoms.Toast }}
-          autoDismiss
-          placement="bottom-right"
-        >
+        <ToastDisplay>
           <AuthProvider session={session ?? undefined}>
             <ApolloProvider client={apolloClient}>
               <GlobalStyles>
@@ -104,7 +99,7 @@ function Index({ pageProps = {} }) {
               </GlobalStyles>
             </ApolloProvider>
           </AuthProvider>
-        </ToastProvider>
+        </ToastDisplay>
       </ClientEventsAnalytics>
     </>
   );
