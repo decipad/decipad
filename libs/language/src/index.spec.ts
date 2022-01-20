@@ -1506,7 +1506,7 @@ describe('unit conversion', () => {
 
         Goals = {
           Week = [1,2,3,4]
-          Speed = grow(TargetSpeed, 5%, Week) in seconds/meter
+          Speed = grow(TargetSpeed, 5%, Week)
           TargetTime = Speed * Routes.Distance in minutes
         }
 
