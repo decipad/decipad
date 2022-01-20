@@ -1,13 +1,13 @@
 import { css } from '@emotion/react';
-import { cssVar, p14Regular, black, transparency } from '../../primitives';
+import { AppearanceTypes } from 'react-toast-notifications';
 import { Success, Warning } from '../../icons';
+import { black, cssVar, p14Regular, transparency } from '../../primitives';
 
-type Appearance = 'info' | 'error' | 'success' | 'warning';
 type ToastProps = {
-  readonly appearance: Appearance;
+  readonly appearance: AppearanceTypes;
 };
 
-const getAppearanceType = (appearance: Appearance) => {
+const getAppearanceType = (appearance: AppearanceTypes) => {
   const type = {
     error: errorStyle,
     info: infoStyle,
@@ -18,7 +18,7 @@ const getAppearanceType = (appearance: Appearance) => {
   return type[appearance] || type.info;
 };
 
-const getIconType = (appearance: Appearance) => {
+const getIconType = (appearance: AppearanceTypes) => {
   const type = {
     error: <Warning />,
     info: <Success />,
