@@ -79,25 +79,6 @@ const groups: ReadonlyArray<SlashCommandGroup> = [
       },
     ],
   },
-  //  {
-  //    title: 'Import dataset',
-  //    items: [
-  //      {
-  //        command: 'import',
-  //        title: 'Import',
-  //        description: 'Import a dataset from csv file or Google Sheets',
-  //        icon: <Table />,
-  //        extraSearchTerms: [
-  //          'import csv',
-  //          'import gsheets',
-  //          'import google sheets',
-  //          'import sheet',
-  //          'import spreadsheet',
-  //          'import arrow',
-  //        ],
-  //      },
-  //    ],
-  //  },
 ];
 
 const styles = css({

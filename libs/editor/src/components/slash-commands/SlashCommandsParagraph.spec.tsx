@@ -190,21 +190,20 @@ it('executes a command on click', async () => {
   });
 });
 
-// eslint-disable-next-line jest/no-commented-out-tests
-// it('uses the text after the slash to search for commands', async () => {
-//   const { getByText, queryByText, findByText } = render(
-//     <Plate {...plateProps} />
-//   );
-//
-//   act(() => {
-//     ReactEditor.focus(editor);
-//   });
-//   Transforms.select(editor, {
-//     path: findDomNodePath(editor, getByText('/')),
-//     offset: '/'.length,
-//   });
-//   Transforms.insertText(editor, 'fetch');
-//
-//   expect(await findByText(/import.+csv/i)).toBeVisible();
-//   expect(queryByText(/heading/i)).not.toBeInTheDocument();
-// });
+it('uses the text after the slash to search for commands', async () => {
+  const { getByText, queryByText, findByText } = render(
+    <Plate {...plateProps} />
+  );
+
+  act(() => {
+    ReactEditor.focus(editor);
+  });
+  Transforms.select(editor, {
+    path: findDomNodePath(editor, getByText('/')),
+    offset: '/'.length,
+  });
+  Transforms.insertText(editor, 'secondary');
+
+  expect(await findByText(/secondary.+heading/i)).toBeVisible();
+  expect(queryByText(/calculation/i)).not.toBeInTheDocument();
+});
