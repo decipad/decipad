@@ -2,7 +2,7 @@
 sidebar_position: 10
 ---
 
-# Help & Support
+# Support
 
 Decipad works best in chromium based desktop browsers. We recommend you use a browser like Brave, Edge, Chrome, or similar. You can access Decipad on Safari, Firefox, or a mobile phone, but the experience might not be the best yet.
 
