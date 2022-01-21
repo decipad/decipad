@@ -3,7 +3,7 @@ import { ComputeRequest, Program, AST } from '@decipad/language';
 import {
   getCodeFromBlock,
   SlateNode,
-  fetchDataNode,
+  FetchDataNode,
   getAssignmentBlock,
 } from './common';
 import {
@@ -32,11 +32,11 @@ export function slateDocumentToComputeRequest(
       }
     }
 
-    if (block.type === ELEMENT_FETCH && (block as fetchDataNode)['data-href']) {
+    if (block.type === ELEMENT_FETCH && (block as FetchDataNode)['data-href']) {
       program.push({
         id: block.id,
         type: 'parsed-block',
-        block: getAstFromFetchData(block as fetchDataNode),
+        block: getAstFromFetchData(block as FetchDataNode),
       });
     }
 
@@ -56,7 +56,7 @@ export function slateDocumentToComputeRequest(
   return { program };
 }
 
-function getAstFromFetchData(fetchData: fetchDataNode): AST.Block {
+function getAstFromFetchData(fetchData: FetchDataNode): AST.Block {
   return getAssignmentBlock(fetchData.id, fetchData['data-varname'], {
     type: 'fetch-data',
     args: [fetchData['data-href'], fetchData['data-contenttype']],

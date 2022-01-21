@@ -20,7 +20,7 @@ interface ExtendedElementProps {
   'data-varname'?: string;
 }
 
-export type importDataElementProps = SPRenderElementProps<ExtendedElementProps>;
+export type ImportDataElementProps = SPRenderElementProps<ExtendedElementProps>;
 
 const styles = css({
   borderRadius: '16px',
@@ -61,7 +61,7 @@ export const ImportDataElement: PlatePluginComponent = (props) => {
   const { padid: padIdUriComponent } = useRouteParams() as { padid?: string };
   const padId = padIdFromPadIdURiComponent(padIdUriComponent);
 
-  const { attributes, element, children } = props as importDataElementProps;
+  const { attributes, element, children } = props as ImportDataElementProps;
   const { id: blockId } = element;
   const {
     'data-contenttype': contentType,

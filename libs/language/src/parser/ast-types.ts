@@ -169,7 +169,7 @@ export interface GenericList {
 
 // Imported data
 
-export interface fetchData {
+export interface FetchData {
   type: 'fetch-data';
   args: [string, string?];
   start?: Pos;
@@ -236,7 +236,7 @@ export type Expression =
   | Sequence
   | Date
   | Table
-  | fetchData
+  | FetchData
   | Directive;
 
 export type Statement = FunctionDefinition | Assign | Expression;
@@ -277,5 +277,5 @@ export interface TypeToNode {
   'argument-names': FunctionArgumentNames;
   'function-definition': FunctionDefinition;
   block: Block;
-  'fetch-data': fetchData;
+  'fetch-data': FetchData;
 }
