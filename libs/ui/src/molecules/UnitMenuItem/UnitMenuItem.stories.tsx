@@ -14,7 +14,5 @@ export default {
 } as Meta<Args>;
 
 export const Normal: Story = () => (
-  <div css={{ width: '200px' }}>
-    <UnitMenuItem parseUnit={() => Promise.resolve({} as SerializedUnits)} />
-  </div>
+  <UnitMenuItem parseUnit={() => Promise.resolve({} as SerializedUnits)} />
 );
