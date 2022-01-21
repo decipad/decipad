@@ -38,10 +38,10 @@ You can also declare a column like this:
 
 ```deci live
 MyTable = {
-  ArrivalDate = [date(2022-02-20) through date(2022-03-05) by day]
+  ArrivalDate = [date(2022-02-20) through date(2022-02-24) by day]
 }
 ==> {
-  ArrivalDate = [ day 2022-02-20, day 2022-02-21, day 2022-02-22, day 2022-02-23, day 2022-02-24, day 2022-02-25, day 2022-02-26, day 2022-02-27, day 2022-02-28, day 2022-03-01, day 2022-03-02, day 2022-03-03, day 2022-03-04, day 2022-03-05 ]
+  ArrivalDate = [ day 2022-02-20, day 2022-02-21, day 2022-02-22, day 2022-02-23, day 2022-02-24 ]
 }
 ```
 
@@ -51,12 +51,12 @@ Instead of manually inputting values, each column's cell can be based on the out
 
 ```deci live
 MyTable = {
-  ArrivalDate = [date(2022-02-20) through date(2022-03-05) by day]
+  ArrivalDate = [date(2022-02-20) through date(2022-02-24) by day]
   DepartureDate = ArrivalDate + 7 days
 }
 ==> {
-  ArrivalDate = [ day 2022-02-20, day 2022-02-21, day 2022-02-22, day 2022-02-23, day 2022-02-24, day 2022-02-25, day 2022-02-26, day 2022-02-27, day 2022-02-28, day 2022-03-01, day 2022-03-02, day 2022-03-03, day 2022-03-04, day 2022-03-05 ],
-  DepartureDate = [ day 2022-02-27, day 2022-02-28, day 2022-03-01, day 2022-03-02, day 2022-03-03, day 2022-03-04, day 2022-03-05, day 2022-03-06, day 2022-03-07, day 2022-03-08, day 2022-03-09, day 2022-03-10, day 2022-03-11, day 2022-03-12 ]
+  ArrivalDate = [ day 2022-02-20, day 2022-02-21, day 2022-02-22, day 2022-02-23, day 2022-02-24 ],
+  DepartureDate = [ day 2022-02-27, day 2022-02-28, day 2022-03-01, day 2022-03-02, day 2022-03-03 ]
 }
 ```
 
