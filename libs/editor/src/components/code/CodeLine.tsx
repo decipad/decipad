@@ -31,6 +31,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
 
   const isLastLineOfParentBlock =
     codeBlock.children[codeBlock.children.length - 1]?.id === lineId;
+  const shouldExpand = isExpanded ?? isLastLineOfParentBlock; // Whatever is the user's preference or last line of the block.
 
   const lineResult = lineResults[lineId];
   const result = lineResult?.results[0];
@@ -39,10 +40,11 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   return (
     <div {...attributes}>
       <organisms.CodeLine
-        displayInline={!computer.isLiteralValueOrAssignment(statement)}
+        displayInline={
+          !computer.isLiteralValueOrAssignment(statement) && !shouldExpand
+        }
         displayExpanded={isTabularType(result?.type)}
-        // Whatever is the user's preference or last line of the block.
-        expand={isExpanded ?? (isLastLineOfParentBlock && !selected)}
+        expand={shouldExpand}
         highlight={selected}
         onChangeExpand={setExpanded}
         result={result}

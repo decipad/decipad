@@ -22,33 +22,28 @@ const codeLineStyles = css({
   ':hover': highlightedLineStyles,
 });
 
-const codeWrapperStyles = css({
+const gridStyles = css({
   display: 'grid',
   gridGap: '5%',
   gridTemplateColumns: '70% 25%',
 });
 
-const codeStyles = css(code, {
+const codeColumnStyles = css(code, {
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   lineHeight,
   whiteSpace: 'pre-wrap',
 });
 
-const caretButtonStyles = css({
-  justifySelf: 'baseline',
-  '> svg': {
-    width: '16px',
-    height: '16px',
-  },
+const inlineColumnStyles = css(p14Regular, {
+  display: 'flex',
+  gap: '8px',
+  justifySelf: 'end',
+  height: 'fit-content',
+  maxWidth: '100%',
 });
 
 const inlineResultStyles = css(p14Regular, {
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
-
-  display: 'flex',
-  gap: '8px',
-  justifySelf: 'end',
-  maxWidth: '100%',
 
   lineHeight,
 
@@ -56,6 +51,18 @@ const inlineResultStyles = css(p14Regular, {
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
+});
+
+const caretButtonStyles = css({
+  padding: '7px 0',
+  '> svg': {
+    width: '16px',
+    height: '16px',
+  },
+});
+
+const syntaxErrorStyles = css({
+  padding: '7px 0',
 });
 
 const expandedResultStyles = css({
@@ -97,13 +104,19 @@ export const CodeLine = ({
         (renderExpandedResult || highlight) && highlightedLineStyles,
       ]}
     >
-      <div css={codeWrapperStyles}>
-        <code css={codeStyles}>{children}</code>
-        <output css={inlineResultStyles} contentEditable={false}>
+      <div css={gridStyles}>
+        <code css={codeColumnStyles}>{children}</code>
+        <output css={inlineColumnStyles} contentEditable={false}>
           {renderInlineResult && result && (
-            <CodeResult {...result} variant="inline" />
+            <div css={inlineResultStyles}>
+              <CodeResult {...result} variant="inline" />
+            </div>
           )}
-          {syntaxError && <CodeError {...syntaxError} />}
+          {syntaxError && (
+            <div css={syntaxErrorStyles}>
+              <CodeError {...syntaxError} />
+            </div>
+          )}
 
           {displayExpanded && (
             <button
