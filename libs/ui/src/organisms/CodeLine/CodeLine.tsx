@@ -4,9 +4,17 @@ import { css } from '@emotion/react';
 import { noop } from '@decipad/utils';
 import { CodeError } from '../../atoms';
 import { CodeResult } from '..';
-import { code, cssVar, p14Regular, setCssVar } from '../../primitives';
+import {
+  code,
+  cssVar,
+  grey270,
+  p14Medium,
+  p14Regular,
+  setCssVar,
+} from '../../primitives';
 import { codeBlock } from '../../styles';
 import { Caret } from '../../icons';
+import { isTabularType } from '../../utils/results';
 
 const { lineHeight } = codeBlock;
 
@@ -65,9 +73,18 @@ const syntaxErrorStyles = css({
   padding: '7px 0',
 });
 
-const expandedResultStyles = css({
+const expandedResultStyles = css(p14Medium, {
   display: 'grid',
   padding: '8px',
+});
+
+const nonTabularResultStyles = css({
+  display: 'flex',
+  gap: '8px',
+});
+
+const equalStyles = css({
+  color: grey270.rgb,
 });
 
 interface CodeLineProps {
@@ -131,7 +148,14 @@ export const CodeLine = ({
         </output>
       </div>
       {renderExpandedResult && result && (
-        <div css={expandedResultStyles} contentEditable={false}>
+        <div
+          css={[
+            expandedResultStyles,
+            !isTabularType(result?.type) && nonTabularResultStyles,
+          ]}
+          contentEditable={false}
+        >
+          {!isTabularType(result?.type) && <span css={equalStyles}>=</span>}
           <CodeResult {...result} variant="block" />
         </div>
       )}

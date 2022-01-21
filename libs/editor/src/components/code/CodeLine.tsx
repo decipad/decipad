@@ -43,7 +43,11 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
         displayInline={
           !computer.isLiteralValueOrAssignment(statement) && !shouldExpand
         }
-        displayExpanded={isTabularType(result?.type)}
+        displayExpanded={
+          isTabularType(result?.type) ||
+          (isLastLineOfParentBlock &&
+            !computer.isLiteralValueOrAssignment(statement))
+        }
         expand={shouldExpand}
         highlight={selected}
         onChangeExpand={setExpanded}
