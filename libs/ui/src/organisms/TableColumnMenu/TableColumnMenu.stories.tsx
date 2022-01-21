@@ -8,5 +8,9 @@ export default {
 } as Meta;
 
 export const Normal: Story = () => (
-  <TableColumnMenu trigger={<button>click me</button>} type={getNumberType()} />
+  <TableColumnMenu
+    open
+    trigger={<button>anchor</button>}
+    type={getNumberType()}
+  />
 );

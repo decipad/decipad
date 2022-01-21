@@ -5,7 +5,10 @@ import { AuthContent } from '../../molecules';
 
 const wrapperStyles = css({
   height: '100%',
+
   display: 'grid',
+  gridTemplateColumns: 'min(374px, 100%)',
+
   justifyContent: 'center',
   justifyItems: 'center',
   alignContent: 'center',
@@ -37,9 +40,10 @@ export const LoginPage = ({ onSubmit }: LoginPageProps): ReturnType<FC> => {
       <form
         ref={formRef}
         css={{
+          justifySelf: 'stretch',
+          padding: '24px 8px',
+
           display: 'grid',
-          minWidth: '374px',
-          padding: '24px 0',
           gridGap: '12px',
         }}
       >

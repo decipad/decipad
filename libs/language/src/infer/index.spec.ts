@@ -170,6 +170,22 @@ describe('columns', () => {
     });
   });
 
+  it('does not mangle units', async () => {
+    expect(
+      await inferExpression(
+        nilCtx,
+        col(c('*', l(1), r('cm')), c('*', l(1), r('m')))
+      )
+    ).toMatchInlineSnapshot(`Error: Column cannot contain both cm and m`);
+
+    expect(
+      await inferExpression(
+        nilCtx,
+        col(c('*', l(1), r('cm')), c('*', l(1), r('ft')))
+      )
+    ).toMatchInlineSnapshot(`Error: Column cannot contain both cm and ft`);
+  });
+
   it('column-ness is infectious', async () => {
     expect(await inferExpression(nilCtx, c('+', col(1, 2, 3), l(1)))).toEqual(
       t.column(t.number(), 3)
@@ -392,6 +408,22 @@ describe('tables', () => {
         `table (2) { Idx = <string>, WithPrev = <boolean> }`
       );
     });
+  });
+
+  it('Evaluates iteratively when it sees a plain reference to another column', async () => {
+    const block = n(
+      'block',
+      tableDef('Table', {
+        MaybeNegative: col(1, -2, 3),
+        Positive: c('min', col(r('MaybeNegative'), 0)),
+      })
+    );
+
+    expect(
+      (await inferProgram([block])).stack.get('Table')?.toString()
+    ).toMatchInlineSnapshot(
+      `"table (3) { MaybeNegative = <number>, Positive = <number> }"`
+    );
   });
 });
 

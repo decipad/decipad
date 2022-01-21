@@ -51,6 +51,7 @@ tableItem -> "..." ref                                  {%
 tableItem -> identifier _ "=" _ expression              {%
                                                         (d) => {
                                                           const ref = d[0]
+
                                                           const colDef = addLoc({
                                                             type: 'coldef',
                                                             args: [ref.name],
@@ -62,6 +63,5 @@ tableItem -> identifier _ "=" _ expression              {%
                                                           }, d)
                                                         }
                                                         %}
-
 
 tableSep -> (__n | _ "," _)                             {% id %}
