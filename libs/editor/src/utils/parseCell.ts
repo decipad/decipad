@@ -17,7 +17,7 @@ export function parseCell(
   switch (cellType.kind) {
     case 'number': {
       const n = Number(text);
-      if (Number.isNaN(n)) {
+      if (Number.isNaN(n) || !Number.isFinite(n)) {
         return null;
       }
 
