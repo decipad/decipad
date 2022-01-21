@@ -3,29 +3,65 @@ import produce from 'immer';
 import { dequal } from 'dequal';
 import { getInstanceof, zip } from '../../utils';
 import { Column, Table, Row } from '../../interpreter/Value';
+import { Realm } from '../../interpreter';
+import { compare } from '../../interpreter/compare-values';
 import { RuntimeError } from '../../interpreter/RuntimeError';
 import { BuiltinSpec } from '../interfaces';
-import { Type, build as t } from '../../type';
+import { Type, build as t, InferError } from '../../type';
 
 export const tableOperators: { [fname: string]: BuiltinSpec } = {
   lookup: {
     argCount: 2,
-    functorNoAutomap: ([table, cond]) => {
-      return table
-        .isTable()
-        .withMinimumColumnCount(1)
-        .mapType((table) => {
-          const columnTypes = getDefined(table.columnTypes);
-          const columnNames = getDefined(table.columnNames);
+    functorNoAutomap: ([table, cond], _values, context) => {
+      const isBoolColumn = cond.isColumn().reduced().isScalar('boolean');
 
-          return Type.either(
-            cond.isColumn().reduced().isScalar('boolean'),
-            columnTypes[0].sameAs(cond)
-          ).mapType(() => t.row(columnTypes, columnNames));
+      const whenTable = (table: Type) =>
+        table
+          .isTable()
+          .withMinimumColumnCount(1)
+          .mapType((table) => {
+            const columnTypes = getDefined(table.columnTypes);
+            const columnNames = getDefined(table.columnNames);
+
+            return Type.either(
+              isBoolColumn,
+              columnTypes[0].sameAs(cond)
+            ).mapType(() => t.row(columnTypes, columnNames));
+          });
+
+      if (table.cellType != null) {
+        return table.isColumn().mapType((col) => {
+          if (!isBoolColumn.errorCause) {
+            return col.reduced();
+          }
+
+          const { indexedBy } = col;
+          if (!indexedBy) {
+            return t.impossible(InferError.expectedAssociatedColumn(col));
+          }
+
+          const table = getDefined(
+            getDefined(context).stack.globalVariables.get(indexedBy)
+          );
+          return whenTable(table);
         });
+      } else {
+        return whenTable(table);
+      }
     },
-    fnValuesNoAutomap: ([_table, needle]) => {
-      const table = getInstanceof(_table, Table);
+    fnValuesNoAutomap: ([_table, needle], [tableType] = [], realm?: Realm) => {
+      let table: Table;
+      if (_table instanceof Column) {
+        table = getInstanceof(
+          getDefined(realm).stack.globalVariables.get(
+            getDefined(tableType.indexedBy)
+          ),
+          Table
+        );
+      } else {
+        table = getInstanceof(_table, Table);
+      }
+
       let rowIndex: number;
       if (needle instanceof Column) {
         rowIndex = needle.getData().findIndex(Boolean);
@@ -34,7 +70,8 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
         const firstColumn = table.columns[0];
 
         rowIndex = firstColumn.values.findIndex(
-          (value) => value.getData() === needleVal
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (value) => compare(value.getData() as any, needleVal as any) === 0
         );
       }
 

@@ -1,12 +1,14 @@
+import { makeContext } from '@decipad/language';
 import {
   Column,
   Table,
   Date as DateValue,
   fromJS,
 } from '../../interpreter/Value';
-import { build as t } from '../../type';
+import { build as t, Type } from '../../type';
 import { tableOperators as operators } from './table-operators';
 import { F, U } from '../../utils';
+import { Realm } from '../../interpreter';
 
 describe('table operators', () => {
   it('concatenates tables', () => {
@@ -115,6 +117,49 @@ describe('table operators', () => {
     ).toThrowErrorMatchingInlineSnapshot(
       `"Could not find a row with the given condition"`
     );
+  });
+
+  it('can lookup a column', () => {
+    const table = t.table({
+      length: 3,
+      columnNames: ['indexcolumn', 'booooleans'],
+      columnTypes: [t.number(U('bananas')), t.boolean()],
+    });
+    const column = t.column(table.columnTypes?.[1] as Type, 3, 'TheTable');
+    const context = makeContext({
+      initialGlobalScope: { TheTable: table },
+    });
+
+    expect(
+      operators.lookup.functorNoAutomap!(
+        [column, t.number()],
+        [],
+        context
+      ).toString()
+    ).toMatchInlineSnapshot(
+      `"row [ indexcolumn = bananas, booooleans = <boolean> ]"`
+    );
+
+    const tableValue = Table.fromNamedColumns(
+      [
+        fromJS([1, 2, 3, 4, 5, 6]),
+        fromJS([false, true, true, false, false, true]),
+      ],
+      ['Nums', 'Bools']
+    );
+    const columnValue = tableValue.getColumn('Bools');
+    const preloadedRealm = new Realm(context);
+    preloadedRealm.stack.set('TheTable', tableValue);
+    expect(
+      operators.lookup
+        .fnValuesNoAutomap?.([columnValue, fromJS(3)], [column], preloadedRealm)
+        .getData()
+    ).toMatchInlineSnapshot(`
+      Array [
+        Fraction(3),
+        true,
+      ]
+    `);
   });
 
   it('looks things up with a condition', () => {
