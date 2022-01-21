@@ -2,6 +2,7 @@ import { FC } from 'react';
 
 import { organisms } from '@decipad/ui';
 
+import { useReadOnly } from 'slate-react';
 import {
   changeVariableName,
   addColumn,
@@ -28,6 +29,7 @@ export const TableInner = ({
   onChange,
 }: TableInnerProps): ReturnType<FC> => {
   const computer = useComputer();
+  const readOnly = useReadOnly();
   return (
     <organisms.EditorTable
       formatValue={(column, text) => formatCell(column.cellType, text)}
@@ -59,6 +61,7 @@ export const TableInner = ({
         parseCell(column.cellType, text) != null
       }
       parseUnit={computer.getUnitFromText.bind(computer)}
+      readOnly={readOnly}
       value={value}
     />
   );

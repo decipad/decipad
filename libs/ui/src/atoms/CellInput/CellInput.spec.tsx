@@ -67,6 +67,17 @@ describe('format prop', () => {
   });
 });
 
+describe('readOnly prop', () => {
+  it('disables the ability to input text', () => {
+    const { getByRole } = render(<CellInput readOnly value="text" />);
+
+    userEvent.type(getByRole('textbox'), 'foo');
+    fireEvent.blur(getByRole('textbox'));
+
+    expect(getByRole('textbox')).toHaveValue('text');
+  });
+});
+
 describe('transform prop', () => {
   it('transforms the input before submitting', () => {
     const onChange = jest.fn(() => 'transformed');

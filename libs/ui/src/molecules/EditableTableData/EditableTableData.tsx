@@ -9,12 +9,13 @@ const cellWrapperStyles = css({
 
 type EditableTableDataProps = Pick<
   ComponentProps<typeof CellInput>,
-  'format' | 'onChange' | 'validate' | 'value'
+  'format' | 'onChange' | 'readOnly' | 'validate' | 'value'
 >;
 
 export const EditableTableData = ({
   format,
   onChange,
+  readOnly,
   validate,
   value,
 }: EditableTableDataProps): ReturnType<FC> => {
@@ -27,6 +28,7 @@ export const EditableTableData = ({
           validate={validate}
           value={value}
           variant="data"
+          readOnly={readOnly}
         />
       </div>
     </TableData>

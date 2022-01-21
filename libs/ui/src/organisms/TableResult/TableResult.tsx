@@ -2,11 +2,10 @@ import { FC } from 'react';
 import { css } from '@emotion/react';
 import { SerializedType } from '@decipad/language';
 import { CodeResult, Table } from '..';
-import { ResultProps } from '../../lib/results';
 import { TableData, TableHeader } from '../../atoms';
 import { TableHeaderRow, TableRow } from '../../molecules';
 import { table } from '../../styles';
-import { TableCellType } from '../../types';
+import { CodeResultProps, TableCellType } from '../../types';
 
 const cellWrapperStyles = css({
   overflowX: 'hidden',
@@ -29,7 +28,7 @@ export function toTableHeaderType(
 export const TableResult = ({
   type,
   value,
-}: ResultProps<'table'>): ReturnType<FC> => {
+}: CodeResultProps<'table'>): ReturnType<FC> => {
   const { columnNames, columnTypes } = type;
   const tableLength = value[0].length;
 

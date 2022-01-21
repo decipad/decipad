@@ -29,6 +29,7 @@ type Variant = 'heading' | 'header' | 'data';
 
 export interface CellInputProps {
   readonly placeholder?: string;
+  readonly readOnly?: boolean;
   readonly variant?: Variant;
   readonly value: string;
   readonly format?: (value: string) => string;
@@ -40,6 +41,7 @@ export interface CellInputProps {
 /** Sort of coupled to tables. Once blurred, commits changes by calling onChange */
 export const CellInput = ({
   placeholder,
+  readOnly = false,
   variant = 'data',
   value,
   format = identity,
@@ -93,6 +95,7 @@ export const CellInput = ({
         }
       }}
       placeholder={placeholder}
+      readOnly={readOnly}
       value={displayValue}
     />
   );
