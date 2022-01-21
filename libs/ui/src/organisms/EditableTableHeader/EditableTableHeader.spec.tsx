@@ -116,7 +116,7 @@ describe('readOnly prop', () => {
       <table>
         <thead>
           <tr>
-            <EditableTableHeader {...defaultProps} />
+            <EditableTableHeader {...defaultProps} readOnly={false} />
           </tr>
         </thead>
       </table>
