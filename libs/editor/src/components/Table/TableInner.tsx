@@ -1,6 +1,6 @@
 import { FC } from 'react';
 
-import { organisms, TableData } from '@decipad/ui';
+import { organisms } from '@decipad/ui';
 
 import {
   changeVariableName,
@@ -12,6 +12,7 @@ import {
   removeColumn,
   removeRow,
 } from './actions';
+import { TableData } from '../../utils/tableTypes';
 import { parseCell } from '../../utils/parseCell';
 import { useComputer } from '../../contexts/Computer';
 import { formatCell } from '../../utils/formatCell';

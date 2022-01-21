@@ -5,9 +5,9 @@ import {
   parseOneBlock,
   stringifyUnits,
 } from '@decipad/language';
-import { TableCellType } from '@decipad/ui';
 import { getDefined } from '@decipad/utils';
 import { parse } from 'date-fns';
+import { TableCellType } from './tableTypes';
 import { astNode } from './astNode';
 
 export function parseCell(
@@ -133,7 +133,9 @@ const dateTimeFormats = [
 
 export function parseDate(cellType: TableCellType, text: string): Date | null {
   if (cellType.kind !== 'date') {
-    throw new Error(`unknown cell type kind ${cellType.kind}`);
+    throw new Error(
+      `Expected cell type kind 'date', received ${cellType.kind}`
+    );
   }
   switch (cellType.date) {
     case 'year': {

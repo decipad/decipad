@@ -1,4 +1,3 @@
-import { TableData } from '@decipad/ui';
 import {
   changeVariableName,
   getTableLength,
@@ -9,6 +8,7 @@ import {
   changeCell,
   changeColumnType,
 } from './actions';
+import { TableData } from '../../utils/tableTypes';
 
 expect.addSnapshotSerializer({
   test: (val) =>

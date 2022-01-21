@@ -1,7 +1,7 @@
 import { Meta, Story } from '@storybook/react';
 import { useState } from 'react';
-import { TableData } from '@decipad/ui';
 import { TableInner } from './TableInner';
+import { TableData } from '../../utils/tableTypes';
 
 export default {
   title: 'Legacy/Editor/Table',

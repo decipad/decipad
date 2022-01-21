@@ -1,6 +1,6 @@
 import { prettyPrintAST } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
-import { TableCellType } from '@decipad/ui';
+import { TableCellType } from './tableTypes';
 import { parseCell, parseDate } from './parseCell';
 
 type ValidateTest = [string, TableCellType, string];

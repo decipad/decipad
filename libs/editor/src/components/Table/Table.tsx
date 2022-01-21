@@ -3,8 +3,8 @@ import { FC, useCallback } from 'react';
 import { Node, Transforms } from 'slate';
 import { ReactEditor } from 'slate-react';
 import { getDefined } from '@decipad/utils';
-import { TableData } from '@decipad/ui';
 
+import { TableData } from '../../utils/tableTypes';
 import { TableInner } from './TableInner';
 import { PlateComponent } from '../../utils/components';
 import { ELEMENT_TABLE_INPUT } from '../../utils/elementTypes';

@@ -1,5 +1,5 @@
 import { ParsedBlock, prettyPrintAST } from '@decipad/language';
-import { TableData } from '@decipad/ui';
+import { TableData } from '../../utils/tableTypes';
 import { ELEMENT_TABLE_INPUT } from '../../utils/elementTypes';
 import { SlateNode } from './common';
 import { slateDocumentToComputeRequest } from './slateDocumentToComputeRequest';

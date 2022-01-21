@@ -14,7 +14,6 @@ export * from './lib/theme';
 export * from './lib/shared';
 
 export * from './lib/results';
-export type { TableCellType, TableColumn, TableData } from './utils';
 
 // TODO temporary while some visual components are not in `ui`
 export * as icons from './icons';
