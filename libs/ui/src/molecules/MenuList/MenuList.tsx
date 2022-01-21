@@ -103,6 +103,9 @@ export const MenuList = ({
         <div css={dropdown || undropdownifyContentStyles}>
           <RadixDropdownMenu.Content css={styles} portalled={dropdown}>
             {Children.map(children, (child) => {
+              if (child == null) {
+                return null;
+              }
               if (
                 isElement(child) &&
                 (child.type === MenuItem ||
