@@ -252,7 +252,7 @@ quid = 800000 £
 ## Duplicated name
 
 :::caution `duplicated-name`
-The function + cannot be called with (string, years)
+The name VariableName is already being used. You cannot have duplicate names
 :::
 
 You named two variables with the same name. One of the biggest advantages of Decipad is how descriptive it is. Your reader will probably feel like they can trully understand your thought process.
