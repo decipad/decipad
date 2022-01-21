@@ -7,8 +7,8 @@ export function formatCell(cellType: TableCellType, text: string): string {
     return text;
   }
 
-  // Fraction will throw is `text` is not a valid number.
   const n = Number(text);
+  // Fraction will throw if `text` is not a valid number.
   const f = new Fraction(Number.isNaN(n) ? 0 : n);
   return `${f.toString()} ${stringifyUnits(deserializeUnit(cellType.unit), f)}`;
 }

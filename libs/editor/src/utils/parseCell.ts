@@ -21,11 +21,7 @@ export function parseCell(
         return null;
       }
 
-      const literal = astNode(
-        'literal',
-        'number' as const,
-        new Fraction(n || 0)
-      );
+      const literal = astNode('literal', 'number' as const, new Fraction(0));
       const unit = unitToAST(cellType.unit);
 
       if (unit == null) {
