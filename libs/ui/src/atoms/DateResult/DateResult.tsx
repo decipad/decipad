@@ -1,6 +1,6 @@
 import { FC } from 'react';
 import { format as formatDate } from 'date-fns-tz';
-import { ResultProps } from '../../lib/results';
+import { CodeResultProps } from '../../types';
 
 export const formatUTCDate = (
   date: Date,
@@ -13,7 +13,7 @@ export const formatUTCDate = (
 export const DateResult = ({
   type,
   value,
-}: ResultProps<'date'>): ReturnType<FC> => {
+}: CodeResultProps<'date'>): ReturnType<FC> => {
   const date = new Date(Number(value));
   let fullUTC = false;
   let format;

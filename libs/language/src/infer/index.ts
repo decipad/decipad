@@ -100,10 +100,15 @@ export const inferExpression = wrap(
           const [firstCell, ...hopefullyConsistentRest] = cellTypes;
 
           for (const restCell of hopefullyConsistentRest) {
-            const unified = restCell.sameAs(firstCell);
+            const unified = restCell
+              .reducedToLowest()
+              .sameAs(firstCell.reducedToLowest());
             if (
               unified.errorCause ||
-              !matchUnitArraysForColumn(firstCell.unit, restCell.unit)
+              !matchUnitArraysForColumn(
+                firstCell.reducedToLowest().unit,
+                restCell.reducedToLowest().unit
+              )
             ) {
               return t.impossible(
                 InferError.columnContainsInconsistentType(firstCell, restCell)
@@ -254,9 +259,7 @@ export const inferStatement = wrap(
         ctx.inAssignment = varName;
         const type = await (!ctx.stack.top.has(varName)
           ? inferExpression(ctx, nValue)
-          : t.impossible(
-              `The name ${varName} is already being used. You cannot have duplicate names`
-            ));
+          : t.impossible(InferError.duplicatedName(varName)));
         ctx.inAssignment = null;
 
         ctx.stack.set(varName, type);
