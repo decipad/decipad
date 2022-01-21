@@ -7,8 +7,10 @@ describe('Default workspace', () => {
   test('should display one initial notebook', async () => {
     await waitForExpect(async () => {
       const pads = await getPadList();
-      expect(pads).toHaveLength(4);
-      const pad = pads.find((p) => p.name.match('Getting Started'));
+      expect(pads).toHaveLength(1);
+      const pad = pads.find((p) =>
+        p.name.match('👋 Meet Decipad! Learn the basics')
+      );
       expect(pad).toBeDefined();
     });
   });
