@@ -1,8 +1,9 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { getStringType, getTypeIcon, TableCellType } from '../../utils';
+import { getStringType, getTypeIcon } from '../../utils';
 import { cssVar, grey250, p13Medium } from '../../primitives';
 import { table } from '../../styles';
+import { TableCellType } from '../../types';
 
 const columnStyles = css(p13Medium, {
   display: 'grid',

@@ -5,12 +5,8 @@ import { noop } from '@decipad/utils';
 import { All, Number, Placeholder, Shapes, Text, Trash } from '../../icons';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import { MenuList, UnitMenuItem } from '../../molecules';
-import {
-  getDateType,
-  getNumberType,
-  getStringType,
-  TableCellType,
-} from '../../utils';
+import { getDateType, getNumberType, getStringType } from '../../utils';
+import { TableCellType } from '../../types';
 
 interface TableColumnMenuProps
   extends Pick<ComponentProps<typeof MenuList>, 'open' | 'onChangeOpen'>,

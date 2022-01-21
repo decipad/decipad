@@ -3,10 +3,10 @@ import { css } from '@emotion/react';
 import { SerializedType } from '@decipad/language';
 import { CodeResult, Table } from '..';
 import { ResultProps } from '../../lib/results';
-import { TableCellType } from '../../utils';
 import { TableData, TableHeader } from '../../atoms';
 import { TableHeaderRow, TableRow } from '../../molecules';
 import { table } from '../../styles';
+import { TableCellType } from '../../types';
 
 const cellWrapperStyles = css({
   overflowX: 'hidden',

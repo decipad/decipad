@@ -9,7 +9,7 @@ import {
   TableRow,
 } from '../../molecules';
 import { EditableTableHeader, Table } from '..';
-import { TableCellType, TableColumn, TableData } from '../../utils';
+import { TableCellType, TableColumn, TableData } from '../../types';
 
 const alwaysTrue = () => true;
 
