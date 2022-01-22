@@ -46,21 +46,25 @@ describe('list operators', () => {
       t.number()
     );
 
-    expect(operators.len.fnValuesNoAutomap?.([fromJS(2)]))
-      .toMatchInlineSnapshot(`
-          FractionValue {
-            "value": Fraction(1),
-          }
-      `);
-
     expect(
       operators.len.functorNoAutomap?.([t.column(t.number(), 3)])
     ).toMatchObject(t.number());
+
+    expect(operators.len.functorNoAutomap?.([t.date('year')])).toMatchObject(
+      t.number(U('year'))
+    );
 
     expect(operators.len.fnValuesNoAutomap?.([fromJS([1, 2, 3])]))
       .toMatchInlineSnapshot(`
           FractionValue {
             "value": Fraction(3),
+          }
+      `);
+
+    expect(operators.len.fnValuesNoAutomap?.([fromJS(2)]))
+      .toMatchInlineSnapshot(`
+          FractionValue {
+            "value": Fraction(1),
           }
       `);
   });

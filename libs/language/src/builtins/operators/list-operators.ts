@@ -4,7 +4,7 @@ import produce from 'immer';
 import { RuntimeError } from '../../interpreter';
 import { Value, Column, Table, fromJS } from '../../interpreter/Value';
 import { Type, build as t } from '../../type';
-import { getInstanceof } from '../../utils';
+import { getInstanceof, U } from '../../utils';
 import { BuiltinSpec } from '../interfaces';
 import { approximateSubsetSumIndices } from '../table';
 
@@ -19,7 +19,14 @@ export const listOperators: Record<string, BuiltinSpec> = {
       }
       return fromJS(1);
     },
-    functorNoAutomap: () => t.number(),
+    functorNoAutomap: ([a]) =>
+      Type.either(
+        Type.combine(a.isDate(), (a) => t.number(U(getDefined(a.date)))),
+        Type.combine(a.isColumn(), a.reduced().isDate(), (a) =>
+          t.number(U(getDefined(a.reduced().date)))
+        ),
+        t.number()
+      ),
   },
   cat: {
     argCount: 2,
