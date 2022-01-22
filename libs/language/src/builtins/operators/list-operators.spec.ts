@@ -121,19 +121,6 @@ describe('list operators', () => {
       `);
   });
 
-  it('count: counts the number of elements in a list', () => {
-    expect(operators.count.functor!([t.column(t.number(), 3)])).toMatchObject(
-      t.number()
-    );
-
-    expect(operators.countif.fnValues?.([fromJS([1, 2, 3])]))
-      .toMatchInlineSnapshot(`
-          FractionValue {
-            "value": Fraction(3),
-          }
-      `);
-  });
-
   it('countif: counts the true elements in a list', () => {
     expect(
       operators.countif.functor!([t.column(t.boolean(), 3)])

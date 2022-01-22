@@ -64,13 +64,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
     functor: ([a]) => Type.combine(a.reducedOrSelf()),
   },
   count: {
-    argCount: 1,
-    argCardinalities: [2],
-    fnValues: ([a]: Value[]) => {
-      const aData = a.getData();
-      return fromJS(Array.isArray(aData) ? aData.length : 1);
-    },
-    functor: () => t.number(),
+    aliasFor: 'len',
   },
   countif: {
     argCount: 1,
