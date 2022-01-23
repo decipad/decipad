@@ -1,15 +1,38 @@
 import type { Property } from 'csstype';
-import { grey200 } from '.';
-
-import { black, grey100, grey300, grey400, offWhite, white } from './color';
+import {
+  black,
+  electricGreen200,
+  grey100,
+  grey200,
+  grey300,
+  grey400,
+  offWhite,
+  orange500,
+  red500,
+  white,
+} from './color';
 
 export interface CssVariables {
+  // Accent
+
+  readonly brandColor: Property.Color;
+
+  readonly successColor: Property.Color;
+  readonly dangerColor: Property.Color;
+  readonly warningColor: Property.Color;
+
+  // Fill
+
   readonly backgroundColor: Property.Color;
   readonly iconBackgroundColor: Property.Color;
   readonly offColor: Property.Color;
 
+  // Highlighting
+
   readonly highlightColor: Property.Color;
   readonly strongHighlightColor: Property.Color;
+
+  // Text
 
   readonly weakTextColor: Property.Color;
   readonly normalTextColor: Property.Color;
@@ -18,6 +41,14 @@ export interface CssVariables {
   readonly currentTextColor: Property.Color;
 }
 const defaults: CssVariables = {
+  brandColor: electricGreen200.rgb,
+
+  get successColor() {
+    return cssVar('brandColor');
+  },
+  dangerColor: red500.rgb,
+  warningColor: orange500.rgb,
+
   backgroundColor: white.rgb,
   iconBackgroundColor: grey200.rgb,
   offColor: offWhite.rgb,

@@ -16,7 +16,7 @@ import {
   tableDef,
   funcDef,
   prop,
-  importedData,
+  fetchData,
   assign,
   block,
 } from '../utils';
@@ -168,6 +168,22 @@ describe('columns', () => {
     expect(await inferExpression(nilCtx, emptyCol)).toMatchObject({
       errorCause: InferError.unexpectedEmptyColumn(),
     });
+  });
+
+  it('does not mangle units', async () => {
+    expect(
+      await inferExpression(
+        nilCtx,
+        col(c('*', l(1), r('cm')), c('*', l(1), r('m')))
+      )
+    ).toMatchInlineSnapshot(`Error: Column cannot contain both cm and m`);
+
+    expect(
+      await inferExpression(
+        nilCtx,
+        col(c('*', l(1), r('cm')), c('*', l(1), r('ft')))
+      )
+    ).toMatchInlineSnapshot(`Error: Column cannot contain both cm and ft`);
   });
 
   it('column-ness is infectious', async () => {
@@ -393,6 +409,22 @@ describe('tables', () => {
       );
     });
   });
+
+  it('Evaluates iteratively when it sees a plain reference to another column', async () => {
+    const block = n(
+      'block',
+      tableDef('Table', {
+        MaybeNegative: col(1, -2, 3),
+        Positive: c('min', col(r('MaybeNegative'), 0)),
+      })
+    );
+
+    expect(
+      (await inferProgram([block])).stack.get('Table')?.toString()
+    ).toMatchInlineSnapshot(
+      `"table (3) { MaybeNegative = <number>, Positive = <number> }"`
+    );
+  });
 });
 
 describe('Property access', () => {
@@ -556,7 +588,7 @@ describe('inferProgram', () => {
 });
 
 jest.mock('../data', () => ({
-  // Mock dataTable
+  // Mock fetchData
   resolve: jest.fn(() => ({
     numCols: 0,
     length: 0,
@@ -572,7 +604,7 @@ describe('Data', () => {
         ctx,
         assign(
           'IndexName',
-          importedData('http://example.com/data', 'text/whatever')
+          fetchData('http://example.com/data', 'text/whatever')
         )
       )
     ).toEqual(

@@ -1,7 +1,9 @@
 import { makeContext } from '.';
-import { table, col, n, c, l } from '../utils';
-import { findTableSize } from './table';
+import { AST } from '..';
+import { table, col, n, c, l, r } from '../utils';
 import { build as t } from '../type';
+import { objectToMap } from '../testUtils';
+import { findTableSize, inferTableColumnPerCell } from './table';
 
 const nilCtx = makeContext({
   inAssignment: 'TableName',
@@ -61,4 +63,39 @@ it('gets the table size from a spread', async () => {
     n('table-spread', n('ref', 'SomeExistingTable'))
   );
   expect(await findTableSize(nilCtx, tbl)).toEqual(['SomeExistingTable', 1234]);
+});
+
+describe('table with formulae', () => {
+  const testComputed = (expression: AST.Expression) =>
+    inferTableColumnPerCell(
+      makeContext(),
+      objectToMap({ OtherColumn: t.column(t.number(), 3) }),
+      expression,
+      3
+    );
+
+  it('can run a formula', async () => {
+    expect(await testComputed(l('a string'))).toEqual(t.column(t.string(), 3));
+    expect(await testComputed(col('one', 'two'))).toEqual(
+      t.column(t.column(t.string(), 2), 3)
+    );
+  });
+
+  it('can run a formula with previous', async () => {
+    expect(await testComputed(c('previous', l('hello')))).toEqual(
+      t.column(t.string(), 3)
+    );
+  });
+
+  it('can use another column', async () => {
+    expect(await testComputed(c('+', r('OtherColumn'), l(1)))).toEqual(
+      t.column(t.number(), 3)
+    );
+  });
+
+  it('propagates errors', async () => {
+    expect(
+      (await testComputed(c('+', r('seconds'), r('meters')))).errorCause
+    ).not.toBeNull();
+  });
 });

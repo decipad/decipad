@@ -8,9 +8,9 @@ import {
   objectToTableValue,
   runAST,
 } from './testUtils';
-import { parseUTCDate } from './date';
+import { date, parseUTCDate } from './date';
 import { Column, Scalar } from './interpreter/Value';
-import { block, n, F, U, u } from './utils';
+import { block, n, F, U, u, c } from './utils';
 import { stringifyResult } from './repl';
 import { number } from './type/build';
 
@@ -55,6 +55,24 @@ describe('basic code', () => {
       type: { cellType: { type: 'boolean' } },
       value: [true, false, true, false, true],
     });
+  });
+
+  it('boolean ops support dates', async () => {
+    const eq = c('==', date('2021-01', 'month'), date('2021-01', 'month'));
+
+    expect(await runAST(block(eq))).toMatchInlineSnapshot(`Result(true)`);
+  });
+
+  it('boolean ops support booleans', async () => {
+    expect(
+      await runCode(`
+        [
+          true == true,
+          false != true,
+          false == false
+        ]
+      `)
+    ).toMatchInlineSnapshot(`Result([ true, true, true ])`);
   });
 
   it('has correct operator precedence', async () => {
@@ -310,6 +328,22 @@ describe('Tables', () => {
     });
   });
 
+  it('can refer to another column as a cell', async () => {
+    expect(
+      await runCode(`
+        Table = {
+          Index = [1, 2, 3, 4]
+          Cell = max([Index, 2])
+        }
+      `)
+    ).toMatchInlineSnapshot(`
+      Result({
+        Index = [ 1, 2, 3, 4 ],
+        Cell = [ 2, 2, 3, 4 ]
+      })
+    `);
+  });
+
   it('can perform calculations between columns', async () => {
     expect(
       await runCode(`
@@ -384,7 +418,7 @@ describe('Tables', () => {
         Growth = {
           Period = [1, 2, 3]
           Profit = 1
-          MoneyInTheBank = stepgrowth(Profit)
+          MoneyInTheBank = stepgrowth(Growth.Profit)
         }
       `)
     ).toMatchInlineSnapshot(`
@@ -416,7 +450,7 @@ describe('Tables', () => {
         Growth = {
           Period = [1, 2, 3]
           Profit = 500 USD + previous(0)
-          MoneyInTheBank = stepgrowth(Profit)
+          MoneyInTheBank = stepgrowth(Growth.Profit)
         }
       `)
     ).toMatchInlineSnapshot(`
@@ -426,6 +460,32 @@ describe('Tables', () => {
         MoneyInTheBank = [ 500 USD, 500 USD, 500 USD ]
       })
     `);
+  });
+
+  it('can create per-cell formulae', async () => {
+    expect(
+      await runCode(`
+        Table = {
+          Column = [1, 2, 0, 0, 3, -3, -3]
+          CumulativeSum = Column + previous(0)
+        }
+      `)
+    ).toMatchInlineSnapshot(`
+      Result({
+        Column = [ 1, 2, 0, 0, 3, -3, -3 ],
+        CumulativeSum = [ 1, 3, 3, 3, 6, 3, 0 ]
+      })
+    `);
+
+    await expect(
+      runCode(`
+        Table = {
+          Index = [1,2,3]
+          CannotAccessNextCol = NotYet + 1 meter
+          NotYet = [1, 2, 3]
+        }
+      `)
+    ).rejects.not.toBeNull();
   });
 
   it('Can spread new tables', async () => {
@@ -499,7 +559,7 @@ describe('Tables', () => {
       }
     `;
 
-    const result = await runCode(fuelTable('Years * Cars.Num'));
+    const result = await runCode(fuelTable('Fuel.Years * Cars.Num'));
     expect(result).toMatchInlineSnapshot(`
       Result({
         Years = [ 1, 2, 3 ],
@@ -510,7 +570,9 @@ describe('Tables', () => {
       `"table (3) { Years = <number>, Cost = <number> x 2 }"`
     );
 
-    const resultInvertedDims = await runCode(fuelTable('Cars.Num * Years'));
+    const resultInvertedDims = await runCode(
+      fuelTable('Cars.Num * Fuel.Years')
+    );
     expect(resultInvertedDims).toMatchInlineSnapshot(`
       Result({
         Years = [ 1, 2, 3 ],
@@ -521,7 +583,9 @@ describe('Tables', () => {
       `"table (3) { Years = <number>, Cost = <number> x 3 }"`
     );
 
-    const resultExtraDim = await runCode(fuelTable('Cars.Num * Years * [1]'));
+    const resultExtraDim = await runCode(
+      fuelTable('Cars.Num * Fuel.Years * [1]')
+    );
     expect(resultExtraDim).toMatchInlineSnapshot(`
       Result({
         Years = [ 1, 2, 3 ],
@@ -532,7 +596,9 @@ describe('Tables', () => {
       `"table (3) { Years = <number>, Cost = <number> x 1 x 3 }"`
     );
 
-    const resultExtraDim2 = await runCode(fuelTable('Cars.Num * [1] * Years'));
+    const resultExtraDim2 = await runCode(
+      fuelTable('Cars.Num * [1] * Fuel.Years')
+    );
     expect(resultExtraDim2).toMatchInlineSnapshot(`
       Result({
         Years = [ 1, 2, 3 ],
@@ -1414,6 +1480,15 @@ describe('number units work together', () => {
       }),
     });
   });
+
+  it("nonscalar unit conversions don't get in the way", async () => {
+    expect(await runCode(`44 zettabytes/year`)).toMatchObject({
+      value: F(44),
+      type: t.number(
+        U([u('bytes', { multiplier: F(1e21) }), u('years', { exp: F(-1) })])
+      ),
+    });
+  });
 });
 
 describe('unit conversion', () => {
@@ -1426,6 +1501,66 @@ describe('unit conversion', () => {
       value: [F(1), F(2), F(3)],
       type: t.column(t.number(U('watts')), 3),
     });
+  });
+
+  it('can work accross multi-dimensional operations (1)', async () => {
+    expect(
+      await runCode(`
+        Animals = {
+          Name = ["Person", "Falcon", "Turtle"]
+          Speed = [27.33 mph, 55 mph, 22 mph]
+        }
+
+        Race = {
+          Name = ["Quarter", "Half", "Marathon"]
+          Distance = [0.25 marathon, 0.5 marathon, 1 marathon]
+        }
+
+        Hours = sum(Race.Distance / Animals.Speed over Animals) in hours
+      `)
+    ).toMatchObject({
+      value: [
+        F(307671875, 183264048),
+        F(2461375, 2950464),
+        F(12306875, 5900928),
+      ],
+      type: t.column(t.number(U('hours')), 3, 'Animals'),
+    });
+  });
+
+  it('can work accross multi-dimensional operations (2)', async () => {
+    expect(
+      await runCode(`
+        Animals = {
+          Name = ["Person", "Falcon"]
+          Speed = [27.33 miles/hour, 55 miles/hour]
+        }
+
+        Animals2 = {
+          Name = Animals.Name
+          Speed = [27.33 mph, 55 mph]
+        }
+
+        Animals3 = {
+          Name = Animals.Name
+          Speed = [27.33 miles/hour in kilometer/second, 55 miles/hour in kilometer/second]
+        }
+
+        Race = {
+          Name = ["Quarter", "Half", "Marathon"]
+          Distance = [0.25 marathon, 0.5 marathon, 1 marathon]
+        }
+
+        Hours = round(sum(1/(Animals.Speed / Race.Distance) in hours), 2)
+        Hours2 = round(sum(1/(Animals2.Speed / Race.Distance) in hours), 2)
+        Hours3 = round(sum(1/(Animals3.Speed / Race.Distance) in hours), 2)
+
+
+        [Hours, Hours2, Hours3]
+    `)
+    ).toMatchInlineSnapshot(
+      `Result([ [ 1.68 hours, 0.83 hours ], [ 1.68 hours, 0.83 hours ], [ 1.68 hours, 0.83 hours ] ])`
+    );
   });
 });
 
@@ -1491,6 +1626,12 @@ describe('math operators', () => {
     expect(await runCode(`sqrt(1 banana)`)).toMatchObject({
       value: F(1),
       type: t.number(U('bananas', { known: false, exp: F(1, 2) })),
+    });
+  });
+  it('sqrt works on non-rational results by approximation', async () => {
+    expect(await runCode(`sqrt(60 m / 9.8m / s^2)`)).toMatchObject({
+      value: F(9032400, 3650401),
+      type: t.number(U('s', { exp: F(-1) })),
     });
   });
 });

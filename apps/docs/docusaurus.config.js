@@ -2,6 +2,17 @@ const lightCodeTheme = require('prism-react-renderer/themes/github').default;
 const darkCodeTheme = require('prism-react-renderer/themes/dracula').default;
 
 const plugins = [];
+
+// Reverse the sidebar items ordering (including nested category items)
+function removeAcceptanceTests(items) {
+  return items.filter((item) => {
+    return (
+      item.type === 'category' ||
+      (item.type === 'doc' && !/\.acceptance/.test(item.id))
+    );
+  });
+}
+
 if (
   typeof process !== 'undefined' &&
   process.env.NEXT_PUBLIC_ANALYTICS_WRITE_KEY
@@ -15,12 +26,13 @@ if (
 }
 
 const algoliaConfig = require('./algolia.config');
+const baseName = require('./base.config');
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'Decipad',
   tagline: 'Make sense of numbers',
-  url: 'https://decipad.com',
+  url: baseName(),
   baseUrl: '/docs/',
   onBrokenLinks: 'warn',
   onBrokenMarkdownLinks: 'warn',
@@ -37,6 +49,13 @@ const config = {
           routeBasePath: '/',
           sidebarPath: require.resolve('./sidebars.js'),
           editUrl: 'https://github.com/decipad/documentation/edit/main',
+          async sidebarItemsGenerator({
+            defaultSidebarItemsGenerator,
+            ...args
+          }) {
+            const sidebarItems = await defaultSidebarItemsGenerator(args);
+            return removeAcceptanceTests(sidebarItems);
+          },
         },
         blog: {
           showReadingTime: true,
