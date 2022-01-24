@@ -136,21 +136,21 @@ implicitMult  -> primary                                {% id %}
 implicitMult  -> implicitMult ref                       {% implicitMultHandler %}
 implicitMult  -> implicitMult __ nonLitPrimary          {% implicitMultHandler %}
 
-primary            -> nonLitPrimary     {% id %}
-primary            -> literal           {% id %}
+primary            -> nonLitPrimary                     {% id %}
+primary            -> literal                           {% id %}
 
-nonLitPrimary      -> functionCall                            {% id %}
-nonLitPrimary      -> select                                  {% id %}
+nonLitPrimary      -> functionCall                      {% id %}
+nonLitPrimary      -> select                            {% id %}
 
-#nonLitPrimary      -> literal                                 {% id %}
-nonLitPrimary      -> ref                                     {% id %}
 
-nonLitPrimary      -> parenthesizedExpression                 {% id %}
+nonLitPrimary      -> ref                               {% id %}
 
-nonLitPrimary      -> "-" _ parenthesizedExpression           {% unaryMinusHandler %}
-nonLitPrimary      -> "-" _ ref                               {% unaryMinusHandler %}
+nonLitPrimary      -> parenthesizedExpression           {% id %}
 
-nonLitPrimary      -> ("!" | "not") _ expression              {%
+nonLitPrimary      -> "-" _ parenthesizedExpression     {% unaryMinusHandler %}
+nonLitPrimary      -> "-" _ ref                         {% unaryMinusHandler %}
+
+nonLitPrimary      -> ("!" | "not") _ expression        {%
                                                         (d) => {
                                                           return addArrayLoc({
                                                             type: 'function-call',
@@ -168,7 +168,7 @@ nonLitPrimary      -> ("!" | "not") _ expression              {%
                                                         }
                                                         %}
 
-nonLitPrimary     -> primary _ "^" _ int                      {%
+nonLitPrimary     -> primary _ "^" _ int                {%
                                                         (d) => {
                                                           const left = d[0]
                                                           const right = makeNumber(d, d[4].n)
