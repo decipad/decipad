@@ -28,7 +28,7 @@ Want to add a note or make a statement? You can add a **quote** `< >` too.
 
 Add a `/calculation block` onto your notebook and you'll be able to use the [Decipad language](/docs/language/introduction-to-the-language) to play with numbers.
 
-
+![calcBlock2](https://user-images.githubusercontent.com/61380949/150771744-edbe5396-6c36-4d1d-ab54-0ac1e68bbbd2.gif)
 
 The results of your calculations will always be displayed per line except for the result of your last operation, which will be expanded below the block by default.
 
@@ -38,6 +38,7 @@ To exit the calculations block and go back to text mode, simply click outside of
 
 Add a `/table` to input data in a tabular format to your notebook without using the language.
 
+![tableBlock](https://user-images.githubusercontent.com/61380949/150771780-ec82f2ef-dc64-4122-842f-c305072484f8.gif)
 
 Data in a table can be text, numbers or dates. You can also define the unit of your numbers. Like with numbers in calculations blocks, you can name your table and reuse it across your notebook.
 
@@ -61,5 +62,3 @@ Besides the menu styling menu that pops-up when you select text, Decipad support
 * Wrap words between `~~` and `~~` for **strikethrough**
 * Use the notation `[link name](url)` to insert a **link**
 * Wrap words between ` and ` for **inline code**
-
-
