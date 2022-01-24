@@ -1,19 +1,16 @@
 import { ComponentProps, ReactNode } from 'react';
-import { Number, Placeholder, Shapes, Text, Trash } from '../../icons';
+import { deserializeUnit, stringifyUnits } from '@decipad/language';
+import Fraction from '@decipad/fraction';
+import { noop } from '@decipad/utils';
+import { All, Number, Placeholder, Shapes, Text, Trash } from '../../icons';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
-import { MenuList } from '../../molecules';
-import { noop } from '../../utils';
-
-export type TableCellType =
-  | 'string'
-  | 'number'
-  | 'date/time'
-  | 'date/day'
-  | 'date/month'
-  | 'date/year';
+import { MenuList, UnitMenuItem } from '../../molecules';
+import { getDateType, getNumberType, getStringType } from '../../utils';
+import { TableCellType } from '../../types';
 
 interface TableColumnMenuProps
-  extends Pick<ComponentProps<typeof MenuList>, 'onOpenChange'> {
+  extends Pick<ComponentProps<typeof MenuList>, 'open' | 'onChangeOpen'>,
+    Pick<ComponentProps<typeof UnitMenuItem>, 'parseUnit'> {
   readonly onChangeColumnType?: (type: TableCellType) => void;
   readonly onRemoveColumn?: () => void;
   readonly trigger: ReactNode;
@@ -21,58 +18,85 @@ interface TableColumnMenuProps
 }
 
 export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
+  open,
+  onChangeOpen,
   onChangeColumnType = noop,
-  onOpenChange,
   onRemoveColumn = noop,
+  parseUnit,
   trigger,
   type,
 }) => (
-  <MenuList onOpenChange={onOpenChange} trigger={trigger}>
+  <MenuList
+    root
+    dropdown
+    open={open}
+    onChangeOpen={onChangeOpen}
+    trigger={trigger}
+  >
     <MenuList
-      trigger={<TriggerMenuItem icon={<Shapes />}>Change type</TriggerMenuItem>}
+      itemTrigger={
+        <TriggerMenuItem icon={<Shapes />}>
+          <div css={{ minWidth: '132px' }}>Change type</div>
+        </TriggerMenuItem>
+      }
     >
+      <UnitMenuItem
+        onSelect={(unit) => {
+          onChangeColumnType({ kind: 'number', unit });
+        }}
+        parseUnit={parseUnit}
+      />
+      {type.kind === 'number' && type.unit != null && (
+        <MenuItem icon={<All />} selected>
+          {stringifyUnits(deserializeUnit(type.unit), new Fraction(1))}
+        </MenuItem>
+      )}
       <MenuItem
         icon={<Number />}
-        onSelect={() => onChangeColumnType('number')}
-        selected={type === 'number'}
+        onSelect={() => onChangeColumnType(getNumberType())}
+        selected={type.kind === 'number' && type.unit == null}
       >
         Number
       </MenuItem>
       <MenuItem
         icon={<Text />}
-        onSelect={() => onChangeColumnType('string')}
-        selected={type === 'string'}
+        onSelect={() => onChangeColumnType(getStringType())}
+        selected={type.kind === 'string'}
       >
         Text
       </MenuItem>
       <MenuList
-        trigger={<TriggerMenuItem icon={<Placeholder />}>Date</TriggerMenuItem>}
+        itemTrigger={
+          <TriggerMenuItem icon={<Placeholder />}>
+            <div css={{ minWidth: '116px' }}>Date</div>
+          </TriggerMenuItem>
+        }
       >
         <MenuItem
           icon={<Placeholder />}
-          onSelect={() => onChangeColumnType('date/year')}
-          selected={type === 'date/year'}
+          onSelect={() => onChangeColumnType(getDateType('year'))}
+          selected={type.kind === 'date' && type.date === 'year'}
         >
           Year
         </MenuItem>
         <MenuItem
           icon={<Placeholder />}
-          onSelect={() => onChangeColumnType('date/month')}
-          selected={type === 'date/month'}
+          onSelect={() => onChangeColumnType(getDateType('month'))}
+          selected={type.kind === 'date' && type.date === 'month'}
         >
           Month
         </MenuItem>
         <MenuItem
           icon={<Placeholder />}
-          onSelect={() => onChangeColumnType('date/day')}
-          selected={type === 'date/day'}
+          onSelect={() => onChangeColumnType(getDateType('day'))}
+          selected={type.kind === 'date' && type.date === 'day'}
         >
           Day
         </MenuItem>
         <MenuItem
           icon={<Placeholder />}
-          onSelect={() => onChangeColumnType('date/time')}
-          selected={type === 'date/time'}
+          onSelect={() => onChangeColumnType(getDateType('minute'))}
+          selected={type.kind === 'date' && type.date === 'minute'}
         >
           Time
         </MenuItem>

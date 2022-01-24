@@ -59,6 +59,14 @@ export type ErrSpec =
       errType: 'expected-table-and-associated-column';
       gotTable: Type;
       gotColumn: Type;
+    }
+  | {
+      errType: 'duplicated-name';
+      duplicatedName: string;
+    }
+  | {
+      errType: 'expected-associated-column';
+      gotColumn: Type;
     };
 
 // exhaustive switch
@@ -123,6 +131,12 @@ function specToString(spec: ErrSpec): string {
     }
     case 'expected-table-and-associated-column': {
       return `Expected table and associated column`;
+    }
+    case 'duplicated-name': {
+      return `The name ${spec.duplicatedName} is already being used. You cannot have duplicate names`;
+    }
+    case 'expected-associated-column': {
+      return `Expected a column associated to a table`;
     }
   }
 }
@@ -247,6 +261,20 @@ export class InferError {
     return new InferError({
       errType: 'expected-table-and-associated-column',
       gotTable,
+      gotColumn,
+    });
+  }
+
+  static duplicatedName(duplicatedName: string) {
+    return new InferError({
+      errType: 'duplicated-name',
+      duplicatedName,
+    });
+  }
+
+  static expectedAssociatedColumn(gotColumn: Type) {
+    return new InferError({
+      errType: 'expected-associated-column',
       gotColumn,
     });
   }

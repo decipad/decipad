@@ -13,6 +13,7 @@ import { Buffer } from 'buffer';
 import { cast } from './cast';
 import { DataTable } from './DataTable';
 import { bufferBody } from './buffer-body';
+import { RuntimeError } from '../interpreter';
 
 export async function resolveCsv(
   bodyStream: AsyncIterable<ArrayBuffer>
@@ -23,7 +24,16 @@ export async function resolveCsv(
 
 type AcceptableType = number | boolean | string | Date;
 
-export function csv(source: string): Promise<Table> {
+export async function csv(source: string): Promise<Table> {
+  const [columnNames, data] = await csvToData(source);
+  return toTable(columnNames, data);
+}
+
+const MAX_ROWS = 10_000;
+
+export function csvToData(
+  source: string
+): Promise<[string[], AcceptableType[][]]> {
   return new Promise((resolve, reject) => {
     let columnNames: string[];
     const data: AcceptableType[][] = [];
@@ -38,6 +48,11 @@ export function csv(source: string): Promise<Table> {
             columnNames = row.map((value) => value.toString());
             hadFirstRow = true;
           } else {
+            if (data.length >= MAX_ROWS) {
+              throw new RuntimeError(
+                `Maximum row size of ${MAX_ROWS} exceeded`
+              );
+            }
             data.push(row);
           }
         }
@@ -45,7 +60,7 @@ export function csv(source: string): Promise<Table> {
     });
     parser.once('end', () => {
       isDone = true;
-      resolve(toTable(columnNames, data));
+      resolve([columnNames, data]);
     });
     parser.once('error', reject);
     parser.end(source);
@@ -68,7 +83,7 @@ function toTable(columnNames: string[], data: AcceptableType[][]): Table {
   return Table.fromStruct(builder.toVector());
 }
 
-function columnType(data: AcceptableType[][], columnIndex: number) {
+export function columnType(data: AcceptableType[][], columnIndex: number) {
   for (let rowIndex = 0; rowIndex < data.length; rowIndex += 1) {
     const row = data[rowIndex] || [];
     const cell = row[columnIndex];
