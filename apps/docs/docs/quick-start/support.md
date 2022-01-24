@@ -4,9 +4,9 @@ sidebar_position: 10
 
 # Support
 
-Decipad works best in chromium based desktop browsers. We recommend you use a browser like Brave, Edge, Chrome, or similar. You can access Decipad on Safari, Firefox, or a mobile phone, but the experience might not be the best yet.
+Decipad works best in chromium-based desktop browsers. We recommend you use a browser like Brave, Edge, Chrome, or similar. You can access Decipad on Safari, Firefox, or a mobile phone, but the experience might not be the best yet.
 
-For information about an error you seen make sure you read our errors page.
+For information about an error you saw make sure you read our errors page.
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';

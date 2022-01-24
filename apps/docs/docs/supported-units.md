@@ -4,7 +4,7 @@ sidebar_position: 390
 
 # Supported units
 
-Decipad supports the following units, and compositions of them. Unless stated, units default to the international standard.
+Decipad supports the following units and compositions of them. Unless stated, units default to the international standard.
 
 For example, when we say Inch we mean Inch (International), i.e. `0.0254 m`.
 
@@ -135,7 +135,7 @@ The following are also supported:
 
 The default unit is Square Meter (`squaremeter`, `m2`, `m²`).
 
-Square meter can be expressed as `m2` and we support expanding (or contracting) any area unit to si units.
+Square meters can be expressed as `m2` and we support expanding (or contracting) any area unit to si units.
 
 The following are also supported:
 
@@ -300,31 +300,31 @@ The default unit is Mole (`mole`, `mol`).
 
 The default unit is Watt (`ampere`, `A`).
 
-Watt can be expressed as `kg⋅m2⋅s−3⋅A−2` and we support expanding (or contracting) any eletrical current unit to si units.
+Watt can be expressed as `kg⋅m2⋅s−3⋅A−2` and we support expanding (or contracting) any electrical current unit to si units.
 
 ## Electric charge units
 
 The default unit is Coulomb (`coulomb`, `C`).
 
-Coulomb can be expressed as `s⋅A` and we support expanding (or contracting) any eletric charge unit to si units.
+Coulomb can be expressed as `s⋅A` and we support expanding (or contracting) any electric charge unit to si units.
 
 ## Electrical capacitance
 
 The default unit is Farad (`farad`, `F`).
 
-Farad can be expressed as `kg−1⋅m−2⋅s4⋅A2` and we support expanding (or contracting) any eletrical capacitance unit to si units.
+Farad can be expressed as `kg−1⋅m−2⋅s4⋅A2` and we support expanding (or contracting) any electrical capacitance unit to si units.
 
 ## Electrical resistance
 
 The default unit is Omh (`omh`, `Ω`).
 
-Ohm can be expressed as `kg⋅m2⋅s−3⋅A−2` and we support expanding (or contracting) any eletrical resistance unit to si units.
+Ohm can be expressed as `kg⋅m2⋅s−3⋅A−2` and we support expanding (or contracting) any electrical resistance unit to si units.
 
 ## Electrical conductance
 
 The default unit is Siemen (`siemen`).
 
-Siemen can be expressed as `kg−1⋅m−2⋅s3⋅A2` and we support expanding (or contracting) any eletrical conductance unit to si units.
+Siemen can be expressed as `kg−1⋅m−2⋅s3⋅A2` and we support expanding (or contracting) any electrical conductance unit to si units.
 
 ## Voltage
 

@@ -18,9 +18,7 @@ Add any element by typing its name or scrolling to the one you want to and press
 
 ## Writing and styling basics
 
-Start writing in your notebook anywhere. Highlight any text and a menu of text styling options appears to you. Using the menu, you can convert your text into a **paragraph**, **heading 1** or **heading 2**. And you can also style it in **bold** `B`, _italics_ `I` and **underlined** `U`.
-
-Want to add a note or make a statement? You can add a **quote** `< >` too.
+Start writing in your notebook anywhere. Highlight any text and a menu of text styling options appears to you. Using the menu, you can convert your text into a **paragraph**, **heading 1** or **heading 2**. And you can also style it in **bold** `B`, _italics_ `I`, **underlined** `U` or `monospace code``<>`.
 
 ![Jan-17-2022 11-59-58](https://user-images.githubusercontent.com/76447845/149757797-ffd467a6-9a37-4322-970d-437ec71ff0e8.gif)
 
@@ -46,7 +44,7 @@ For more complex operations with tables, like augmenting them with formulas in c
 
 ## Markdown Support
 
-Besides the menu styling menu that pops-up when you select text, Decipad supports a number of markdown style shortcuts to make editing and writing faster for those of you who prefer these. Supported elements are:
+Besides the menu styling menu that pops up when you select text, Decipad supports a number of markdown style shortcuts to make editing and writing faster for those of you who prefer these. Supported elements are:
 
 ### Full Block Commands
 * `##` followed by a `space` to create an **heading 1**
