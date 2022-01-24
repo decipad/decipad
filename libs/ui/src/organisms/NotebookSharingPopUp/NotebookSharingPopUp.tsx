@@ -117,18 +117,15 @@ export const NotebookSharingPopUp = ({
   const [copiedStatusVisible, setCopiedStatusVisible] = useState(false);
   const [shareLinkVisible, setShareLinkVisible] = useState(false);
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
-  const popUpRef = useRef<HTMLDivElement>(null);
 
-  const handleClick = (e: Event) => {
-    if (!popUpRef.current?.contains(e.target as Node)) {
-      setShareMenuOpen(false);
-    }
+  const handleClickOutside = () => {
+    setShareMenuOpen(false);
   };
 
-  useWindowListener('mousedown', handleClick, true);
+  useWindowListener('click', handleClickOutside);
 
   return (
-    <div ref={popUpRef} css={{ position: 'relative' }}>
+    <div css={{ position: 'relative' }} onClick={(e) => e.stopPropagation()}>
       <Button onClick={() => setShareMenuOpen(!shareMenuOpen)}>Share</Button>
 
       <div>
