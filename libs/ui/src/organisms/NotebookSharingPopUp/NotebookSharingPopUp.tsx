@@ -1,6 +1,6 @@
 import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
-import { FC, useRef, useState } from 'react';
+import { FC, useState } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { Button, Toggle, Tooltip } from '../../atoms';
 import { Link } from '../../icons';
