@@ -19,14 +19,23 @@ export const listOperators: Record<string, BuiltinSpec> = {
       }
       return fromJS(1);
     },
-    functorNoAutomap: ([a]) =>
-      Type.either(
-        Type.combine(a.isDate(), (a) => t.number(U(getDefined(a.date)))),
-        Type.combine(a.isColumn(), a.reduced().isDate(), (a) =>
-          t.number(U(getDefined(a.reduced().date)))
+    functorNoAutomap: ([a]) => {
+      const reduced = a.reduced();
+      return Type.either(
+        Type.combine(
+          a.isColumn(),
+          reduced.isDate(),
+          t.number(reduced.date && U(reduced.date))
+        ),
+        Type.combine(a.isDate(), a.date ? t.number(U(a.date)) : t.number()),
+        Type.combine(
+          a.isColumn(),
+          reduced.isDate(),
+          reduced.date ? t.number(U(reduced.date)) : t.number()
         ),
         t.number()
-      ),
+      );
+    },
   },
   cat: {
     argCount: 2,

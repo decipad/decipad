@@ -61,6 +61,23 @@ describe('list operators', () => {
           }
       `);
 
+    expect(operators.len.fnValuesNoAutomap?.([fromJS([])]))
+      .toMatchInlineSnapshot(`
+        FractionValue {
+          "value": Fraction(0),
+        }
+      `);
+
+    expect(
+      operators.len.fnValuesNoAutomap?.([
+        fromJS([new Date(), new Date(), new Date()]),
+      ])
+    ).toMatchInlineSnapshot(`
+      FractionValue {
+        "value": Fraction(3),
+      }
+    `);
+
     expect(operators.len.fnValuesNoAutomap?.([fromJS(2)]))
       .toMatchInlineSnapshot(`
           FractionValue {
