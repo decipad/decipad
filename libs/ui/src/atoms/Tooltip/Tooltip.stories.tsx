@@ -40,7 +40,7 @@ export const Small: Story<typeof args> = (props) => (
           textAlign: 'center',
         })}
       >
-        Hover me, i'm small
+        Hover me, I'm smol
       </div>
     }
   />
