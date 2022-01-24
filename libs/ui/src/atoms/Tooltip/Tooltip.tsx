@@ -41,16 +41,18 @@ const arrowStyles = css({
 interface TooltipProps {
   readonly children?: React.ReactNode;
   readonly trigger?: React.ReactNode;
-  readonly open?: boolean;
+
   readonly variant?: 'normal' | 'small';
-  readonly onOpenChange?: (open: boolean) => void;
+
+  readonly open?: boolean;
+  readonly onChangeOpen?: (open: boolean) => void;
 }
 
 export const Tooltip = ({
   children,
   trigger,
   open,
-  onOpenChange,
+  onChangeOpen,
   variant,
 }: TooltipProps): ReturnType<FC> => {
   return (
@@ -58,7 +60,7 @@ export const Tooltip = ({
       openDelay={100}
       closeDelay={100}
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={onChangeOpen}
     >
       <Trigger asChild>{trigger}</Trigger>
       <Content
