@@ -43,16 +43,23 @@ interface TooltipProps {
   readonly trigger?: React.ReactNode;
   readonly open?: boolean;
   readonly variant?: 'normal' | 'small';
+  readonly onOpenChange?: (open: boolean) => void;
 }
 
 export const Tooltip = ({
   children,
   trigger,
   open,
+  onOpenChange,
   variant,
 }: TooltipProps): ReturnType<FC> => {
   return (
-    <Root openDelay={100} closeDelay={100} open={open}>
+    <Root
+      openDelay={100}
+      closeDelay={100}
+      open={open}
+      onOpenChange={onOpenChange}
+    >
       <Trigger asChild>{trigger}</Trigger>
       <Content
         css={[contentWrapperStyles, variant === 'small' && smallVariantStyles]}
