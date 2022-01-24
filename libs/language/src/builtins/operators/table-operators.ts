@@ -7,12 +7,12 @@ import { Realm } from '../../interpreter';
 import { compare } from '../../interpreter/compare-values';
 import { RuntimeError } from '../../interpreter/RuntimeError';
 import { BuiltinSpec } from '../interfaces';
-import { Type, build as t, InferError } from '../../type';
+import { Type, build as t } from '../../type';
 
 export const tableOperators: { [fname: string]: BuiltinSpec } = {
   lookup: {
     argCount: 2,
-    functorNoAutomap: ([table, cond], _values, context) => {
+    functorNoAutomap: ([table, cond]) => {
       const isBoolColumn = cond.isColumn().reduced().isScalar('boolean');
 
       const whenTable = (table: Type) =>
@@ -30,49 +30,52 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
           });
 
       if (table.cellType != null) {
-        return table.isColumn().mapType((col) => {
-          if (!isBoolColumn.errorCause) {
-            return col.reduced();
-          }
-
-          const { indexedBy } = col;
-          if (!indexedBy) {
-            return t.impossible(InferError.expectedAssociatedColumn(col));
-          }
-
-          const table = getDefined(
-            getDefined(context).stack.globalVariables.get(indexedBy)
-          );
-          return whenTable(table);
-        });
+        return table.isColumn().reduced();
       } else {
         return whenTable(table);
       }
     },
-    fnValuesNoAutomap: ([_table, needle], [tableType] = [], realm?: Realm) => {
-      let table: Table;
-      if (_table instanceof Column) {
-        table = getInstanceof(
+    fnValuesNoAutomap: (
+      [tableOrColumn, needle],
+      [tableType] = [],
+      realm?: Realm
+    ) => {
+      const getNeedleIndexAtTable = (table: Table) => {
+        const needleVal = needle.getData();
+        const firstColumn = table.columns[0];
+
+        return firstColumn.values.findIndex(
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (value) => compare(value.getData() as any, needleVal as any) === 0
+        );
+      };
+
+      if (tableOrColumn instanceof Column) {
+        const originalTable = getInstanceof(
           getDefined(realm).stack.globalVariables.get(
             getDefined(tableType.indexedBy)
           ),
           Table
         );
-      } else {
-        table = getInstanceof(_table, Table);
+
+        const lookedUp =
+          tableOrColumn.values[getNeedleIndexAtTable(originalTable)];
+        if (!lookedUp) {
+          throw new RuntimeError(
+            `Could not find a row with the given condition`
+          );
+        }
+
+        return lookedUp;
       }
+
+      const table = getInstanceof(tableOrColumn, Table);
 
       let rowIndex: number;
       if (needle instanceof Column) {
         rowIndex = needle.getData().findIndex(Boolean);
       } else {
-        const needleVal = needle.getData();
-        const firstColumn = table.columns[0];
-
-        rowIndex = firstColumn.values.findIndex(
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          (value) => compare(value.getData() as any, needleVal as any) === 0
-        );
+        rowIndex = getNeedleIndexAtTable(table);
       }
 
       if (rowIndex === -1) {

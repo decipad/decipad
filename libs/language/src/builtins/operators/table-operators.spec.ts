@@ -8,7 +8,7 @@ import {
 import { build as t, Type } from '../../type';
 import { tableOperators as operators } from './table-operators';
 import { F, U } from '../../utils';
-import { Realm } from '../../interpreter';
+import { Realm, RuntimeError } from '../../interpreter';
 
 describe('table operators', () => {
   it('concatenates tables', () => {
@@ -126,19 +126,10 @@ describe('table operators', () => {
       columnTypes: [t.number(U('bananas')), t.boolean()],
     });
     const column = t.column(table.columnTypes?.[1] as Type, 3, 'TheTable');
-    const context = makeContext({
-      initialGlobalScope: { TheTable: table },
-    });
 
     expect(
-      operators.lookup.functorNoAutomap!(
-        [column, t.number()],
-        [],
-        context
-      ).toString()
-    ).toMatchInlineSnapshot(
-      `"row [ indexcolumn = bananas, booooleans = <boolean> ]"`
-    );
+      operators.lookup.functorNoAutomap!([column, t.number()]).toString()
+    ).toMatchInlineSnapshot(`"<boolean>"`);
 
     const tableValue = Table.fromNamedColumns(
       [
@@ -148,18 +139,25 @@ describe('table operators', () => {
       ['Nums', 'Bools']
     );
     const columnValue = tableValue.getColumn('Bools');
-    const preloadedRealm = new Realm(context);
+    const preloadedRealm = new Realm(
+      makeContext({
+        initialGlobalScope: { TheTable: table },
+      })
+    );
     preloadedRealm.stack.set('TheTable', tableValue);
     expect(
       operators.lookup
         .fnValuesNoAutomap?.([columnValue, fromJS(3)], [column], preloadedRealm)
         .getData()
-    ).toMatchInlineSnapshot(`
-      Array [
-        Fraction(3),
-        true,
-      ]
-    `);
+    ).toMatchInlineSnapshot(`true`);
+
+    expect(() =>
+      operators.lookup.fnValuesNoAutomap?.(
+        [columnValue, fromJS(404)],
+        [column],
+        preloadedRealm
+      )
+    ).toThrow(RuntimeError);
   });
 
   it('looks things up with a condition', () => {
