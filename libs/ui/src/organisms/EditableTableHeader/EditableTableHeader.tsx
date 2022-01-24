@@ -1,7 +1,7 @@
 import { ComponentProps, FC, useState } from 'react';
 import { css } from '@emotion/react';
 import { CellInput, TableHeader } from '../../atoms';
-import { typeIcons } from '../../atoms/TableHeader/TableHeader';
+import { getStringType, getTypeIcon } from '../../utils';
 
 import { TableColumnMenu } from '..';
 import { identifierNamePattern } from '../../utils/language';
@@ -18,42 +18,53 @@ const triggerStyles = css({
   },
 });
 
+const triggerReadOnlyStyles = css({
+  cursor: 'auto',
+});
+
 type EditableTableHeaderProps = Pick<
   ComponentProps<typeof TableHeader>,
   'type'
 > &
   Pick<
     ComponentProps<typeof TableColumnMenu>,
-    'onChangeColumnType' | 'onRemoveColumn'
+    'onChangeColumnType' | 'onRemoveColumn' | 'parseUnit'
   > &
-  Pick<ComponentProps<typeof CellInput>, 'onChange' | 'value'>;
+  Pick<ComponentProps<typeof CellInput>, 'onChange' | 'readOnly' | 'value'>;
 
 export const EditableTableHeader: FC<EditableTableHeaderProps> = ({
   onChangeColumnType,
   onChange,
   onRemoveColumn,
-  type = 'string',
+  parseUnit,
+  type = getStringType(),
+  readOnly = false,
   value,
 }) => {
   const [isMenuOpen, setMenuOpen] = useState(false);
 
-  const Icon = typeIcons[type];
-
+  const IconComponent = getTypeIcon(type);
+  const icon = (
+    <button css={[triggerStyles, readOnly && triggerReadOnlyStyles]}>
+      <IconComponent />
+    </button>
+  );
   return (
     <TableHeader
       icon={
-        <TableColumnMenu
-          trigger={
-            <button css={triggerStyles}>
-              <Icon />
-            </button>
-          }
-          open={isMenuOpen}
-          onChangeOpen={setMenuOpen}
-          onChangeColumnType={onChangeColumnType}
-          onRemoveColumn={onRemoveColumn}
-          type={type}
-        />
+        readOnly ? (
+          icon
+        ) : (
+          <TableColumnMenu
+            trigger={icon}
+            open={isMenuOpen}
+            onChangeOpen={setMenuOpen}
+            onChangeColumnType={onChangeColumnType}
+            onRemoveColumn={onRemoveColumn}
+            parseUnit={parseUnit}
+            type={type}
+          />
+        )
       }
       highlight={isMenuOpen}
       type={type}
@@ -61,6 +72,7 @@ export const EditableTableHeader: FC<EditableTableHeaderProps> = ({
       <CellInput
         onChange={onChange}
         placeholder="ColumnName"
+        readOnly={readOnly}
         transform={(newValue) =>
           newValue.match(identifierNamePattern)?.join('') ?? ''
         }
