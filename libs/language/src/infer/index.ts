@@ -2,6 +2,7 @@ import pSeries from 'p-series';
 
 import { AST } from '..';
 import { InferError, Type, build as t } from '../type';
+import { matchUnitArraysForColumn } from '../type/units';
 import { getDefined, zip, getIdentifierString, getOfType } from '../utils';
 import { getDateFromAstForm } from '../date';
 import { callBuiltinFunctor } from '../builtins';
@@ -96,18 +97,26 @@ export const inferExpression = wrap(
         if (cellTypes.length === 0) {
           return t.impossible(InferError.unexpectedEmptyColumn());
         } else {
-          const [cellType, ...hopefullyConsistentTypes] = cellTypes;
+          const [firstCell, ...hopefullyConsistentRest] = cellTypes;
 
-          for (const furtherCell of hopefullyConsistentTypes) {
-            const unified = furtherCell.sameAs(cellType);
-            if (unified.errorCause) {
+          for (const restCell of hopefullyConsistentRest) {
+            const unified = restCell
+              .reducedToLowest()
+              .sameAs(firstCell.reducedToLowest());
+            if (
+              unified.errorCause ||
+              !matchUnitArraysForColumn(
+                firstCell.reducedToLowest().unit,
+                restCell.reducedToLowest().unit
+              )
+            ) {
               return t.impossible(
-                InferError.columnContainsInconsistentType(cellType, furtherCell)
+                InferError.columnContainsInconsistentType(firstCell, restCell)
               );
             }
           }
 
-          return t.column(cellType, cellTypes.length, optionalIndex?.args[0]);
+          return t.column(firstCell, cellTypes.length, optionalIndex?.args[0]);
         }
       }
       case 'table': {
@@ -180,7 +189,7 @@ export const inferExpression = wrap(
           return callBuiltinFunctor(fName, givenArguments, fArgs);
         }
       }
-      case 'imported-data': {
+      case 'fetch-data': {
         const [url, contentType] = expr.args;
         if (!url) {
           return t.impossible('No data URL defined');
@@ -191,7 +200,7 @@ export const inferExpression = wrap(
             contentType,
             fetch: ctx.fetch,
           });
-          return inferData(ctx, ctx.inAssignment, data);
+          return inferData(ctx.inAssignment, data);
         } catch (err) {
           return t.impossible((err as Error).message);
         }
@@ -209,9 +218,7 @@ export const inferFunction = async (
   func: AST.FunctionDefinition,
   givenArguments: Type[]
 ): Promise<Type> => {
-  try {
-    ctx.stack.push();
-
+  return ctx.stack.withPushCall(async () => {
     const [fName, fArgs, fBody] = func.args;
 
     if (givenArguments.length !== fArgs.args.length) {
@@ -229,16 +236,13 @@ export const inferFunction = async (
     }
 
     let returned;
-
     for (const statement of fBody.args) {
       // eslint-disable-next-line no-await-in-loop
       returned = await inferStatement(ctx, statement);
     }
 
     return getDefined(returned, 'panic: function did not return');
-  } finally {
-    ctx.stack.pop();
-  }
+  });
 };
 
 export const inferStatement = wrap(
@@ -255,9 +259,7 @@ export const inferStatement = wrap(
         ctx.inAssignment = varName;
         const type = await (!ctx.stack.top.has(varName)
           ? inferExpression(ctx, nValue)
-          : t.impossible(
-              `The name ${varName} is already being used. You cannot have duplicate names`
-            ));
+          : t.impossible(InferError.duplicatedName(varName)));
         ctx.inAssignment = null;
 
         ctx.stack.set(varName, type);

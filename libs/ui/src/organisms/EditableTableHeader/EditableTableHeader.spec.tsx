@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { EditableTableHeader } from './EditableTableHeader';
 
 const defaultProps: ComponentProps<typeof EditableTableHeader> = {
-  type: 'string',
+  type: { kind: 'string' },
   value: 'TableHeader',
 };
 
@@ -36,7 +36,6 @@ it('renders the updated value', () => {
   expect(getByRole('textbox')).toHaveValue('TableHeader');
 
   userEvent.type(getByRole('textbox'), 'Edited');
-  fireEvent.keyDown(getByRole('textbox'), { key: 'Enter' });
 
   expect(getByRole('textbox')).toHaveValue('TableHeaderEdited');
 });
@@ -107,5 +106,38 @@ describe('onChange prop', () => {
 
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledWith('$Edited123');
+  });
+});
+
+describe('readOnly prop', () => {
+  it('does not render the column menu', () => {
+    const { queryAllByRole, rerender } = render(
+      <table>
+        <thead>
+          <tr>
+            <EditableTableHeader {...defaultProps} readOnly={false} />
+          </tr>
+        </thead>
+      </table>
+    );
+    const getPopupButton = () =>
+      queryAllByRole(
+        (content, element) =>
+          content === 'button' && element?.getAttribute('aria-haspopup')
+      );
+
+    expect(getPopupButton()).toHaveLength(1);
+    expect(getPopupButton()[0]).toBeVisible();
+
+    rerender(
+      <table>
+        <thead>
+          <tr>
+            <EditableTableHeader {...defaultProps} readOnly />
+          </tr>
+        </thead>
+      </table>
+    );
+    expect(getPopupButton()).toHaveLength(0);
   });
 });

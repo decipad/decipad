@@ -5,13 +5,13 @@ import {
   keyPress,
 } from './page-utils/Pad';
 import {
-  createCalculationBlock,
+  createCalculationBlockBelow,
   getCalculationBlocks,
 } from './page-utils/CalculationBlock';
 
 describe('pad content', () => {
   beforeAll(() => setUp());
-  beforeAll(waitForEditorToLoad);
+  beforeAll(() => waitForEditorToLoad());
 
   it('starts empty', async () => {
     expect((await page.textContent('[contenteditable] h1'))!.trim()).toBe('');
@@ -20,16 +20,14 @@ describe('pad content', () => {
 
   it('can create a table using a calculation block', async () => {
     await focusOnBody();
-    await keyPress('Enter');
-    await keyPress('ArrowUp');
-    await createCalculationBlock('A = { B = [1,2,3');
+    await createCalculationBlockBelow('A = { B = [1,2,3] }');
 
-    const blocks = await getCalculationBlocks();
+    const blocks = await getCalculationBlocks(true);
     expect(blocks).toMatchObject([
       {
         lines: [
           {
-            code: 'A = { B = [1,2,3]}',
+            code: 'A = { B = [1,2,3] }',
           },
         ],
       },
@@ -54,11 +52,9 @@ describe('pad content', () => {
 
   it('Get the column `A.B` from the table', async () => {
     await keyPress('ArrowDown');
-    await keyPress('Enter');
-    await keyPress('ArrowUp');
-    await createCalculationBlock('A.B');
+    await createCalculationBlockBelow('A.B');
 
-    const blocks = await getCalculationBlocks();
+    const blocks = await getCalculationBlocks(true);
     expect(blocks).toMatchObject([
       expect.any(Object),
       {
@@ -75,7 +71,7 @@ describe('pad content', () => {
 
     const rowTexts = await Promise.all(
       rows.map(async (bodyRow) => {
-        const cell = await bodyRow.$('td');
+        const cell = await bodyRow.$('td:first-of-type');
         return cell!.innerText();
       })
     );
@@ -84,9 +80,7 @@ describe('pad content', () => {
 
   it('Get an error from getting column that doesnt exist `A.C`', async () => {
     await keyPress('ArrowDown');
-    await keyPress('Enter');
-    await keyPress('ArrowUp');
-    await createCalculationBlock('A.C');
+    await createCalculationBlockBelow('A.C');
 
     const blocks = await getCalculationBlocks();
     expect(blocks).toMatchObject([
@@ -96,6 +90,7 @@ describe('pad content', () => {
         lines: [
           {
             code: 'A.C',
+            result: expect.stringMatching(/err|info/i),
           },
         ],
         result: null,

@@ -54,6 +54,15 @@ export type ErrSpec =
   | {
       errType: 'unknown-category';
       dimensionId: string | number;
+    }
+  | {
+      errType: 'expected-table-and-associated-column';
+      gotTable: Type;
+      gotColumn: Type;
+    }
+  | {
+      errType: 'duplicated-name';
+      duplicatedName: string;
     };
 
 // exhaustive switch
@@ -115,6 +124,12 @@ function specToString(spec: ErrSpec): string {
     }
     case 'unknown-category': {
       return `Unknown category ${spec.dimensionId}`;
+    }
+    case 'expected-table-and-associated-column': {
+      return `Expected table and associated column`;
+    }
+    case 'duplicated-name': {
+      return `The name ${spec.duplicatedName} is already being used. You cannot have duplicate names`;
     }
   }
 }
@@ -232,6 +247,21 @@ export class InferError {
     return new InferError({
       errType: 'unknown-category',
       dimensionId,
+    });
+  }
+
+  static expectedTableAndAssociatedColumn(gotTable: Type, gotColumn: Type) {
+    return new InferError({
+      errType: 'expected-table-and-associated-column',
+      gotTable,
+      gotColumn,
+    });
+  }
+
+  static duplicatedName(duplicatedName: string) {
+    return new InferError({
+      errType: 'duplicated-name',
+      duplicatedName,
     });
   }
 

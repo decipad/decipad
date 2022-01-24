@@ -1,9 +1,9 @@
-import Fraction from '@decipad/fraction';
 import { dequal } from 'dequal';
 
 import { AST, inferBlock, Unit } from '..';
 import { InferError, Type, build as t } from '../type';
 import {
+  F,
   l,
   c,
   n,
@@ -16,7 +16,7 @@ import {
   tableDef,
   funcDef,
   prop,
-  importedData,
+  fetchData,
   assign,
   block,
 } from '../utils';
@@ -34,8 +34,8 @@ import { makeContext } from './context';
 let nilCtx = makeContext();
 const degC: Unit = {
   unit: 'celsius',
-  exp: 1n,
-  multiplier: new Fraction(1),
+  exp: F(1),
+  multiplier: F(1),
   known: true,
 };
 expect.addSnapshotSerializer({
@@ -168,6 +168,22 @@ describe('columns', () => {
     expect(await inferExpression(nilCtx, emptyCol)).toMatchObject({
       errorCause: InferError.unexpectedEmptyColumn(),
     });
+  });
+
+  it('does not mangle units', async () => {
+    expect(
+      await inferExpression(
+        nilCtx,
+        col(c('*', l(1), r('cm')), c('*', l(1), r('m')))
+      )
+    ).toMatchInlineSnapshot(`Error: Column cannot contain both cm and m`);
+
+    expect(
+      await inferExpression(
+        nilCtx,
+        col(c('*', l(1), r('cm')), c('*', l(1), r('ft')))
+      )
+    ).toMatchInlineSnapshot(`Error: Column cannot contain both cm and ft`);
   });
 
   it('column-ness is infectious', async () => {
@@ -393,6 +409,22 @@ describe('tables', () => {
       );
     });
   });
+
+  it('Evaluates iteratively when it sees a plain reference to another column', async () => {
+    const block = n(
+      'block',
+      tableDef('Table', {
+        MaybeNegative: col(1, -2, 3),
+        Positive: c('min', col(r('MaybeNegative'), 0)),
+      })
+    );
+
+    expect(
+      (await inferProgram([block])).stack.get('Table')?.toString()
+    ).toMatchInlineSnapshot(
+      `"table (3) { MaybeNegative = <number>, Positive = <number> }"`
+    );
+  });
 });
 
 describe('Property access', () => {
@@ -431,7 +463,7 @@ describe('Property access', () => {
       (await inferExpression(scopeWithTable, prop('MissingVar', 'Col')))
         .errorCause?.spec
     ).toMatchInlineSnapshot(
-      `ErrSpec:expected-but-got("expectedButGot" => ["table or row",{"node":null,"errorCause":null,"type":"number","unit":{"type":"units","args":[{"unit":"MissingVar","exp":"1","multiplier":{"s":"1","n":"1","d":"1"},"known":false}]},"date":null,"rangeOf":null,"indexName":null,"indexedBy":null,"cellType":null,"columnSize":null,"atParentIndex":null,"tableLength":null,"columnTypes":null,"columnNames":null,"rowCellTypes":null,"rowCellNames":null,"functionness":false}])`
+      `ErrSpec:expected-but-got("expectedButGot" => ["table or row",{"node":null,"errorCause":null,"type":"number","unit":{"type":"units","args":[{"unit":"MissingVar","exp":{"s":"1","n":"1","d":"1"},"multiplier":{"s":"1","n":"1","d":"1"},"known":false}]},"date":null,"rangeOf":null,"indexName":null,"indexedBy":null,"cellType":null,"columnSize":null,"atParentIndex":null,"tableLength":null,"columnTypes":null,"columnNames":null,"rowCellTypes":null,"rowCellNames":null,"functionness":false}])`
     );
   });
 });
@@ -513,6 +545,19 @@ describe('inferFunction', () => {
         .errorCause
     ).toEqual(badArgumentCountError2);
   });
+
+  it("gets a separate stack so as to not see another function's arg", async () => {
+    const funcs = block(
+      funcDef('ShouldFail', [], r('OtherFunctionsArgument')),
+      funcDef('Func', ['OtherFunctionsArgument'], c('ShouldFail')),
+      c('Func', l('string'))
+    );
+
+    const ctx = makeContext();
+    expect((await inferBlock(funcs, ctx)).toString()).toMatch(
+      /OtherFunctionsArgument/
+    );
+  });
 });
 
 describe('inferProgram', () => {
@@ -543,7 +588,7 @@ describe('inferProgram', () => {
 });
 
 jest.mock('../data', () => ({
-  // Mock dataTable
+  // Mock fetchData
   resolve: jest.fn(() => ({
     numCols: 0,
     length: 0,
@@ -559,7 +604,7 @@ describe('Data', () => {
         ctx,
         assign(
           'IndexName',
-          importedData('http://example.com/data', 'text/whatever')
+          fetchData('http://example.com/data', 'text/whatever')
         )
       )
     ).toEqual(

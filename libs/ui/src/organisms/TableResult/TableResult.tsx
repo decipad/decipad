@@ -2,40 +2,33 @@ import { FC } from 'react';
 import { css } from '@emotion/react';
 import { SerializedType } from '@decipad/language';
 import { CodeResult, Table } from '..';
-import { ResultProps } from '../../lib/results';
-import { TableCellType } from '../EditorTable/types';
 import { TableData, TableHeader } from '../../atoms';
 import { TableHeaderRow, TableRow } from '../../molecules';
 import { table } from '../../styles';
+import { CodeResultProps, TableCellType } from '../../types';
 
 const cellWrapperStyles = css({
   overflowX: 'hidden',
   padding: `2px ${table.cellSidePadding}`,
 });
 
-export function toTableHeaderType(type: SerializedType): TableCellType {
-  switch (true) {
-    case type.kind === 'number':
-      return 'number';
-    case type.kind === 'string':
-      return 'string';
-    case type.kind === 'date' && type.date === 'day':
-      return 'date/day';
-    case type.kind === 'date' && type.date === 'month':
-      return 'date/month';
-    case type.kind === 'date' && type.date === 'year':
-      return 'date/year';
-    case type.kind === 'date':
-      return 'date/time';
+export function toTableHeaderType(
+  type: SerializedType
+): TableCellType | undefined {
+  switch (type.kind) {
+    case 'number':
+    case 'string':
+    case 'date':
+      return type;
     default:
-      return 'string' as never;
+      return undefined as never;
   }
 }
 
 export const TableResult = ({
   type,
   value,
-}: ResultProps<'table'>): ReturnType<FC> => {
+}: CodeResultProps<'table'>): ReturnType<FC> => {
   const { columnNames, columnTypes } = type;
   const tableLength = value[0].length;
 

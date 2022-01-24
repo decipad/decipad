@@ -1,32 +1,46 @@
-import { ElementHandle } from 'playwright';
-import { nanoid } from 'nanoid';
+import retry from 'p-retry';
 import { Pad, User, WorkspaceRecord } from '@decipad/backendtypes';
 import { pads } from '@decipad/services';
 import tables from '@decipad/tables';
-import { withNewUser, timeout } from '../utils';
-import { clickNewPadButton, navigateToWorkspacePage } from './Workspace';
+import { nanoid } from 'nanoid';
+import { timeout, withNewUser } from '../utils';
 import { navigateToPlayground } from './Playground';
-import { parseHTML, simplifyHTML } from '../utils/html';
+import { clickNewPadButton, navigateToWorkspacePage } from './Workspace';
 
 interface SetupOptions {
   createAndNavigateToNewPad?: boolean;
 }
 
-export async function waitForEditorToLoad() {
-  await page.waitForSelector('[contenteditable] h1');
+export async function waitForEditorToLoad(browserPage = page) {
+  await browserPage.waitForSelector('[contenteditable] h1');
+  try {
+    await browserPage.waitForSelector('[contenteditable] h1', {
+      timeout: 20_000,
+    });
+  } catch {
+    browserPage.reload();
+    await browserPage.waitForSelector('[contenteditable] h1', {
+      timeout: 20_000,
+    });
+  }
 }
 
 export async function setUp(options: SetupOptions = {}) {
   const { createAndNavigateToNewPad = true } = options;
   const newUser = await withNewUser();
-  await navigateToWorkspacePage();
-  if (createAndNavigateToNewPad) {
-    await Promise.all([
-      clickNewPadButton(),
-      page.waitForNavigation({ url: '/workspaces/*/pads/*' }),
-    ]);
-    await waitForEditorToLoad();
-  }
+  await retry(
+    async () => {
+      await navigateToWorkspacePage();
+      if (createAndNavigateToNewPad) {
+        await Promise.all([
+          clickNewPadButton(),
+          page.waitForNavigation({ url: '/workspaces/*/pads/*' }),
+        ]);
+        await waitForEditorToLoad();
+      }
+    },
+    { retries: 3 }
+  );
 
   return newUser;
 }
@@ -42,45 +56,21 @@ export async function getPadName() {
   return (await $name!.textContent())!.trim();
 }
 
-export async function getPadContent() {
-  return (
-    await Promise.all(
-      await (
-        await Promise.all(
-          await Promise.all(
-            (
-              await page.$$('[contenteditable]')
-            ).map((element) => element.innerHTML())
-          )
-        )
-      ).map(parseHTML)
-    )
-  )
-    .flat()
-    .map(simplifyHTML);
-}
-
-export async function getPadRoot($page = page): Promise<ElementHandle | null> {
-  return $page.$('[data-slate-node="value"]');
-}
-
 export async function focusOnBody() {
-  const $firstP = await page.$('[contenteditable] p');
-  expect($firstP).not.toBeNull();
-  await $firstP!.click();
+  const firstP = await page.waitForSelector('[contenteditable] p >> nth=0');
+  await firstP.click();
 }
 
 export async function waitForSaveFlush() {
-  await Promise.all([
-    page.waitForLoadState('networkidle'),
-    // TODO: this is bad. Should wait for local storage to flush instead.
-    page.waitForTimeout(500),
-  ]);
+  // TODO: this is bad. Should wait for local storage to flush instead.
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(5_010);
+  await page.waitForLoadState('networkidle');
 }
 
 export async function keyPress(k: string) {
   await page.keyboard.press(k);
-  await timeout(250);
+  await timeout(200);
 }
 
 export async function createTable() {

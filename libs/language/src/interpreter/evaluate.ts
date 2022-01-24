@@ -66,7 +66,7 @@ export async function evaluate(
       } else if (realm.functions.has(funcName)) {
         const customFunc = getDefined(realm.functions.get(funcName));
 
-        return realm.stack.withPush(async () => {
+        return realm.stack.withPushCall(async () => {
           for (let i = 0; i < args.length; i++) {
             const argName = getIdentifierString(customFunc.args[1].args[i]);
 
@@ -153,10 +153,9 @@ export async function evaluate(
       // but we want to always return something
       return UnknownValue;
     }
-    case 'imported-data': {
+    case 'fetch-data': {
       const [url, contentType] = node.args;
       return evaluateData(
-        realm,
         await resolveData({ url, contentType, fetch: realm.inferContext.fetch })
       );
     }
@@ -165,4 +164,17 @@ export async function evaluate(
       return expandDirectiveToValue(realm, name, args);
     }
   }
+}
+
+export async function evaluateBlock(
+  realm: Realm,
+  block: AST.Block
+): Promise<Value> {
+  let previous;
+  for (const statement of block.args) {
+    // eslint-disable-next-line no-await-in-loop
+    previous = await evaluate(realm, statement);
+  }
+
+  return getDefined(previous, 'panic: Unexpected empty block');
 }

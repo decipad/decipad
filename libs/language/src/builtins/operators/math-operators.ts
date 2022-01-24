@@ -3,7 +3,7 @@ import produce from 'immer';
 import Fraction from '@decipad/fraction';
 import { getDefined } from '@decipad/utils';
 import { RuntimeError } from '../../interpreter';
-import { getInstanceof } from '../../utils';
+import { F, getInstanceof } from '../../utils';
 import { Type, build as t } from '../../type';
 import {
   Column,
@@ -44,9 +44,9 @@ const exponentiationFunctor = ([a, b]: Type[], values?: AST.Expression[]) => {
   return binopFunctor([a, removeUnit(b)]).mapType(
     produce((arg1) => {
       for (const unit of arg1.unit?.args ?? []) {
-        unit.exp =
-          (unit.exp || 1n) *
-          BigInt(getDefined(bValue.args[1]).valueOf() as number);
+        unit.exp = (unit.exp || F(1)).mul(
+          getDefined(bValue.args[1]) as Fraction
+        );
       }
     })
   );
@@ -211,7 +211,19 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     noAutoconvert: true,
     argCount: 1,
     fn: (n: Fraction) => {
-      return getInstanceof(n, Fraction).pow(0.5);
+      let result = getInstanceof(n, Fraction).pow(0.5);
+      if (result == null) {
+        // TODO: fraction.js gives us a null result when the result is non-rational
+        // TODO: this is an approximation, so we should warn the user
+        const nonRationalResult = n.valueOf() ** 0.5;
+        if (Number.isNaN(nonRationalResult)) {
+          throw new RuntimeError(
+            `square root of ${n.toString()} is not a number`
+          );
+        }
+        result = new Fraction(nonRationalResult);
+      }
+      return result;
     },
     functor: ([n]) => Type.combine(n.isScalar('number'), n.divideUnit(2)),
   },

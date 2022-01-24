@@ -1,10 +1,11 @@
 import { FC, useMemo, useState, useEffect } from 'react';
 import { captureException } from '@sentry/react';
+import { identity } from '@decipad/utils';
 import {
   ProgramBlocksContextProvider,
-  ResultsContextProvider,
   ExternalAuthenticationContextProvider,
 } from '@decipad/ui';
+import { ResultsContext } from '@decipad/react-contexts';
 import { Plate, PlatePluginComponent, useStoreEditorRef } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { DndProvider } from 'react-dnd';
@@ -17,7 +18,7 @@ import {
 } from './plugins/Language/useLanguagePlugin';
 import { useNotebookTitlePlugin } from './plugins/NotebookTitle/useNotebookTitlePlugin';
 import { UploadDialogue } from './plugins/UploadData/components/UploadDialogue';
-import { useImportDataPlugin } from './plugins/ImportData/useImportDataPlugin';
+import { useFetchDataPlugin } from './plugins/fetchData/useFetchDataPlugin';
 import { useExternalDataPlugin } from './plugins/ExternalData/useExternalDataPlugin';
 import { useUploadDataPlugin } from './plugins/UploadData/useUploadDataPlugin';
 import { DropFile, Tooltip } from './components';
@@ -27,71 +28,80 @@ export interface EditorProps {
   padId: string;
   readOnly: boolean;
   authSecret?: string;
-  autoFocus: boolean;
 }
 
-const SlateEditor = ({
-  padId,
-  authSecret,
-  autoFocus,
-  readOnly,
-}: EditorProps) => {
+const LoadingEditable = (): ReturnType<FC> => <>Loading editor...</>;
+const renderLoadingEditable = () => <LoadingEditable />;
+
+const EditorInternal = ({ padId, authSecret, readOnly }: EditorProps) => {
   const [editorId] = useState(nanoid);
-  const editor1 = useStoreEditorRef(editorId);
+  const [editorLoaded, setEditorLoaded] = useState(false);
+  const editor = useStoreEditorRef(editorId);
 
   const { results, languagePlugin } = useLanguagePlugin();
 
   // DocSync
-  const editor = useDocSync({
+  const docsyncEditor = useDocSync({
     padId,
-    editor: editor1,
+    editor,
     authSecret,
     onError: captureException,
   });
 
   useEffect(() => {
-    return () => {
-      if (editor) {
-        editor.disconnect();
-        editor.destroy();
-      }
-    };
-  }, [editor]);
+    if (docsyncEditor) {
+      docsyncEditor.onLoaded(() => {
+        setEditorLoaded(true);
+      });
+      return () => {
+        docsyncEditor.disconnect();
+        docsyncEditor.destroy();
+      };
+    }
+    return undefined;
+  }, [docsyncEditor]);
 
   // Cursor remote presence
   // useCursors(editor);
 
   const notebookTitlePlugin = useNotebookTitlePlugin({ padId });
 
-  // upload / import data
+  // upload / fetchdata
   const {
     startUpload,
     uploadState,
     clearAll: clearAllUploads,
   } = useUploadDataPlugin({ editor });
-  const importDataPlugin = useImportDataPlugin();
-  const { createOrUpdateExternalData } = useExternalDataPlugin({ editor });
+  const fetchDataPlugin = useFetchDataPlugin();
+  const { createOrUpdateExternalData } = useExternalDataPlugin({
+    editor: docsyncEditor,
+  });
 
   const editorPlugins = useMemo(
-    () => [...plugins, languagePlugin, notebookTitlePlugin, importDataPlugin],
-    [languagePlugin, notebookTitlePlugin, importDataPlugin]
+    () => [...plugins, languagePlugin, notebookTitlePlugin, fetchDataPlugin],
+    [languagePlugin, notebookTitlePlugin, fetchDataPlugin]
   );
 
-  const programBlocks = editor ? editorProgramBlocks(editor) : {};
+  const programBlocks = docsyncEditor ? editorProgramBlocks(docsyncEditor) : {};
 
   return (
-    <ResultsContextProvider value={results}>
+    <ResultsContext.Provider value={results}>
       <ProgramBlocksContextProvider value={programBlocks}>
         <ExternalAuthenticationContextProvider
           value={{ createOrUpdateExternalData }}
         >
-          <DropFile editor={editor} startUpload={startUpload} padId={padId}>
+          <DropFile
+            editor={docsyncEditor}
+            startUpload={startUpload}
+            padId={padId}
+          >
             <Plate
               id={editorId}
+              renderEditable={editorLoaded ? identity : renderLoadingEditable}
               plugins={editorPlugins}
               options={options}
               components={components as Record<string, PlatePluginComponent>}
-              editableProps={{ autoFocus, readOnly }}
+              editableProps={{ readOnly }}
             >
               <Tooltip />
               <UploadDialogue
@@ -102,7 +112,7 @@ const SlateEditor = ({
           </DropFile>
         </ExternalAuthenticationContextProvider>
       </ProgramBlocksContextProvider>
-    </ResultsContextProvider>
+    </ResultsContext.Provider>
   );
 };
 
@@ -110,7 +120,7 @@ export const Editor = (props: EditorProps): ReturnType<FC> => {
   return (
     <DndProvider backend={HTML5Backend}>
       <ComputerContextProvider>
-        <SlateEditor key={props.padId} {...props} />
+        <EditorInternal key={props.padId} {...props} />
       </ComputerContextProvider>
     </DndProvider>
   );

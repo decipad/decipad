@@ -1,12 +1,7 @@
 {
-  "index_name": "docs.decipad.com",
-  "start_urls": [
-    {
-      "url": "https://dev.decipad.com/docs",
-      "selectors_key": "language",
-      "tags": ["language"]
-    }
-  ],
+  "index_name": "docs.dev.decipad.com",
+  "start_urls": ["https://dev.decipad.com/docs"],
+  "sitemap_urls": ["https://dev.decipad.com/docs/sitemap.xml"],
   "selectors": {
     "default": {
       "lvl0": {

@@ -8,10 +8,13 @@ import {
   Date as DateValue,
 } from './Value';
 
-export function compare(
-  a: Value | string | number | Fraction,
-  b: Value | string | number | Fraction
-): number {
+export type CompareResult = -1 | 0 | 1;
+
+/** Returns the sign of a comparison between two things, whatever they may be */
+export function compareToNumber(
+  a: Value | string | number | BigInt | Fraction,
+  b: Value | string | number | BigInt | Fraction
+): number | bigint {
   if (a instanceof Fraction && b instanceof Fraction) {
     return a.compare(b);
   }
@@ -19,6 +22,9 @@ export function compare(
     return a > b ? 1 : a === b ? 0 : -1;
   }
   if (typeof a === 'number' && typeof b === 'number') {
+    return a - b;
+  }
+  if (typeof a === 'bigint' && typeof b === 'bigint') {
     return a - b;
   }
   if (a instanceof FractionValue && b instanceof FractionValue) {
@@ -34,4 +40,18 @@ export function compare(
     return a.moment < b.moment ? -1 : a.moment === b.moment ? 0 : 1;
   }
   throw new RuntimeError(`Don't know how to compare ${a} against ${b}`);
+}
+
+const sign = (diff: number | BigInt): CompareResult => {
+  if (typeof diff === 'number') {
+    return diff > 0 ? 1 : diff < 0 ? -1 : 0;
+  }
+  return diff > 0n ? 1 : diff < 0n ? -1 : 0;
+};
+
+export function compare(
+  a: Value | string | number | BigInt | Fraction,
+  b: Value | string | number | BigInt | Fraction
+): CompareResult {
+  return sign(compareToNumber(a, b));
 }

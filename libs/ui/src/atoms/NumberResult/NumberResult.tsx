@@ -1,8 +1,8 @@
 import { FC } from 'react';
 import { css } from '@emotion/react';
-import { stringifyUnits } from '@decipad/language';
+import { stringifyUnits, deserializeUnit } from '@decipad/language';
 import Fraction from '@decipad/fraction';
-import { ResultProps } from '../../lib/results';
+import { CodeResultProps } from '../../types';
 
 const commaStyles = css({
   userSelect: 'none',
@@ -50,13 +50,15 @@ const removeFpArtifacts = (decimalPart: string) => {
 export const NumberResult = ({
   type,
   value,
-}: ResultProps<'number'>): ReturnType<FC> => {
+}: CodeResultProps<'number'>): ReturnType<FC> => {
   const fraction = new Fraction(value);
   const asString = fraction.toString();
 
   // Numbers' toString isn't always formatted like [-]####.###
   const basicNumberMatch = asString.match(/^(-?)(\d+)(\.\d+)?$/);
-  const unitPart = type.unit ? ` ${stringifyUnits(type.unit, fraction)}` : '';
+  const unitPart = type.unit
+    ? ` ${stringifyUnits(deserializeUnit(type.unit), fraction)}`
+    : '';
   if (basicNumberMatch != null) {
     const [, sign, integerPart, decimalPart] = basicNumberMatch;
 
