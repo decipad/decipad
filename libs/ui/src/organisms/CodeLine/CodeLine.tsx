@@ -1,7 +1,6 @@
-import React, { ComponentProps, ReactNode } from 'react';
+import React, { ComponentProps, ReactNode, useState } from 'react';
 import { Result } from '@decipad/language';
 import { css } from '@emotion/react';
-import { noop } from '@decipad/utils';
 import { CodeError } from '../../atoms';
 import { CodeResult } from '..';
 import {
@@ -81,19 +80,18 @@ const expandedResultStyles = css(p14Medium, {
 const nonTabularResultStyles = css({
   display: 'flex',
   gap: '8px',
-});
 
-const equalStyles = css({
-  color: grey270.rgb,
+  ':before': {
+    color: grey270.rgb,
+    content: '"="',
+  },
 });
 
 interface CodeLineProps {
   readonly children: ReactNode;
   readonly displayInline?: boolean;
-  readonly displayExpanded?: boolean;
-  readonly expand?: boolean;
   readonly highlight?: boolean;
-  readonly onChangeExpand?: (isExpanded: boolean) => void;
+  readonly isLastLine?: boolean;
   readonly result?: Result;
   readonly syntaxError?: ComponentProps<typeof CodeError>;
 }
@@ -101,18 +99,25 @@ interface CodeLineProps {
 export const CodeLine = ({
   children,
   displayInline = false,
-  displayExpanded = false,
-  expand = false,
   highlight = false,
-  onChangeExpand = noop,
+  isLastLine = false,
   result,
   syntaxError,
 }: CodeLineProps): ReturnType<React.FC> => {
+  const [isExpanded, setExpanded] = useState<boolean | null>(null);
+
+  const hasResult = result != null;
+  const hasTypeError = result != null && result.type.kind === 'type-error';
+  const hasSyntaxError = syntaxError != null;
+  const hasError = hasSyntaxError || hasTypeError;
+
+  const isTableOrColumn = isTabularType(result?.type);
+
+  const canExpand = !hasError && hasResult && (isTableOrColumn || isLastLine);
+
+  const renderExpandedResult = canExpand && (isExpanded ?? isLastLine);
   const renderInlineResult =
-    !syntaxError &&
-    result &&
-    (displayInline || result.type.kind === 'type-error');
-  const renderExpandedResult = expand && displayExpanded;
+    hasResult && (hasTypeError || (!renderExpandedResult && displayInline));
 
   return (
     <div
@@ -123,41 +128,42 @@ export const CodeLine = ({
     >
       <div css={gridStyles}>
         <code css={codeColumnStyles}>{children}</code>
-        <output css={inlineColumnStyles} contentEditable={false}>
-          {renderInlineResult && result && (
-            <div css={inlineResultStyles}>
-              <CodeResult {...result} variant="inline" />
-            </div>
-          )}
-          {syntaxError && (
+        <div css={inlineColumnStyles} contentEditable={false}>
+          {renderInlineResult &&
+            !hasSyntaxError &&
+            result && ( // The typescript gods demand me to this
+              <output css={inlineResultStyles}>
+                <CodeResult {...result} variant="inline" />
+              </output>
+            )}
+          {syntaxError && ( // The typescript gods punish me for using hasSyntaxError here
             <div css={syntaxErrorStyles}>
               <CodeError {...syntaxError} />
             </div>
           )}
 
-          {displayExpanded && (
+          {canExpand && (
             <button
               css={caretButtonStyles}
               onClick={() => {
-                onChangeExpand(!expand);
+                setExpanded(!renderExpandedResult);
               }}
             >
-              <Caret variant={expand ? 'up' : 'down'} />
+              <Caret variant={renderExpandedResult ? 'up' : 'down'} />
             </button>
           )}
-        </output>
+        </div>
       </div>
       {renderExpandedResult && result && (
-        <div
+        <output
           css={[
             expandedResultStyles,
-            !isTabularType(result?.type) && nonTabularResultStyles,
+            !isTableOrColumn && nonTabularResultStyles,
           ]}
           contentEditable={false}
         >
-          {!isTabularType(result?.type) && <span css={equalStyles}>=</span>}
           <CodeResult {...result} variant="block" />
-        </div>
+        </output>
       )}
     </div>
   );

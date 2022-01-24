@@ -2,19 +2,17 @@ import { IdentifiedResult, isSyntaxError } from '@decipad/language';
 import { useResults } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
 import { organisms } from '@decipad/ui';
-import { useState } from 'react';
 import { useSelected } from 'slate-react';
+import { useEditorState } from '@udecode/plate';
 import { PlateComponent } from '../../utils/components';
 import { useComputer } from '../../contexts/Computer';
-import { useCodeBlock } from '../../contexts/CodeBlock';
-import { isTabularType } from '../../utils/isTabularType';
+import { isLastLineOfCodeBlock } from '../../utils/codeBlock';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
-  const codeBlock = useCodeBlock();
   const computer = useComputer();
+  const editor = useEditorState();
   const selected = useSelected();
   const { blockResults: lineResults } = useResults();
-  const [isExpanded, setExpanded] = useState<boolean | null>(null);
 
   if (!element) {
     throw new Error('CodeBlock is not a leaf');
@@ -30,9 +28,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     throw new Error('CodeLine is not a leaf');
   }
 
-  const isLastLineOfParentBlock =
-    codeBlock.children[codeBlock.children.length - 1]?.id === lineId;
-  const shouldExpand = isExpanded ?? isLastLineOfParentBlock; // Whatever is the user's preference or last line of the block.
+  const isLastLineOfParentBlock = isLastLineOfCodeBlock(editor, element);
 
   const lineResult = lineResults[lineId];
   const result = lineResult?.results[0];
@@ -41,17 +37,9 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   return (
     <div {...attributes}>
       <organisms.CodeLine
-        displayInline={
-          !computer.isLiteralValueOrAssignment(statement) && !shouldExpand
-        }
-        displayExpanded={
-          isTabularType(result?.type) ||
-          (isLastLineOfParentBlock &&
-            !computer.isLiteralValueOrAssignment(statement))
-        }
-        expand={shouldExpand}
+        displayInline={!computer.isLiteralValueOrAssignment(statement)}
         highlight={selected}
-        onChangeExpand={setExpanded}
+        isLastLine={isLastLineOfParentBlock}
         result={result}
         syntaxError={getSyntaxError(lineResult)}
       >
