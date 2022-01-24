@@ -240,6 +240,10 @@ const implicitMultHandler = (d, _l, reject) => {
     }
   }
 
+  if (right.type === 'literal' && right.args[0] === 'number') {
+    return reject;
+  }
+
   return addArrayLoc(
     {
       type: 'function-call',
