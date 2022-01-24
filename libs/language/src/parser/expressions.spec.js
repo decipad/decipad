@@ -680,11 +680,11 @@ runTests({
 
 
 it('multiply by default only accepts number in the first position', async () => {
-  const errors = getDefined(parseBlock({ id: '', source: 'a 25' });
+  const errors = getDefined(parseBlock({ id: '', source: 'a 25' }).errors);
   expect(errors).toHaveLength(1);
 });
 
 it('multiply by default only accepts one number', async () => {
-  const errors = getDefined(parseBlock({ id: '', source: '100 200' });
+  const errors = getDefined(parseBlock({ id: '', source: '100 200' }).errors);
   expect(errors).toHaveLength(1);
 });
