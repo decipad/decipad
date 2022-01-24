@@ -1,6 +1,7 @@
-import { Date, fromJS, TimeQuantity } from '../interpreter/Value';
+import { Date, fromJS } from '../interpreter/Value';
 import { InferError, build as t } from '../type';
 import { getDefined } from '../utils';
+import { TimeQuantity } from '../date';
 import {
   getOverloadedTypeFromType,
   getOverloadedTypeFromValue,
