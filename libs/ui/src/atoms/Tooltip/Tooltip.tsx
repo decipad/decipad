@@ -1,4 +1,4 @@
-import { css, keyframes } from '@emotion/react';
+import { css } from '@emotion/react';
 import { Arrow, Content, Root, Trigger } from '@radix-ui/react-hover-card';
 import { FC } from 'react';
 import {
@@ -7,14 +7,8 @@ import {
   darkTheme,
   p12Medium,
   setCssVar,
-  shortAnimationDuration,
   white,
 } from '../../primitives';
-
-const fadeIn = keyframes({
-  '0%': { opacity: 0 },
-  '100%': { opacity: 1 },
-});
 
 const contentWrapperStyles = css({
   background: black.rgb,
@@ -24,8 +18,6 @@ const contentWrapperStyles = css({
 
   maxWidth: '300px',
   padding: '12px 16px',
-  transformOrigin: 'var(--radix-hover-card-content-transform-origin)',
-  animation: `${fadeIn} ${shortAnimationDuration} ease-out`,
 });
 
 const smallVariantStyles = css({
