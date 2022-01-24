@@ -5,45 +5,20 @@ import { RuntimeError } from '../interpreter';
 import { getDefined } from '../utils';
 import { sortTimeUnits, timeUnitFromUnit } from '.';
 
+type TimeUnitInit = Map<Time.Unit, bigint> | Partial<Record<Time.Unit, bigint>>;
+
 export class TimeQuantity {
   timeUnits = new Map<Time.Unit, bigint>();
   timeUnitsDiff = new Map<Time.Unit, bigint>();
 
   constructor(
-    timeUnits: TimeQuantity['timeUnits'] | Partial<Record<Time.Unit, bigint>>,
-    timeUnitsDiff?:
-      | TimeQuantity['timeUnits']
-      | Partial<Record<Time.Unit, bigint>>
+    timeUnits: TimeUnitInit,
+    timeUnitsDiff: TimeUnitInit = new Map()
   ) {
-    {
-      const entries =
-        timeUnits instanceof Map
-          ? timeUnits.entries()
-          : (Object.entries(timeUnits) as Iterable<[Time.Unit, bigint]>);
-
-      const unsorted = new Map(entries);
-      for (const unit of sortTimeUnits(unsorted.keys())) {
-        this.timeUnits.set(
-          timeUnitFromUnit(unit),
-          getDefined(unsorted.get(unit))
-        );
-      }
-    }
-
-    if (timeUnitsDiff) {
-      const entries =
-        timeUnitsDiff instanceof Map
-          ? timeUnitsDiff.entries()
-          : (Object.entries(timeUnitsDiff) as Iterable<[Time.Unit, bigint]>);
-
-      const unsorted = new Map(entries);
-      for (const unit of sortTimeUnits(unsorted.keys())) {
-        this.timeUnitsDiff.set(
-          timeUnitFromUnit(unit),
-          getDefined(unsorted.get(unit))
-        );
-      }
-    }
+    this.timeUnits = toTimeUnitMap(timeUnits);
+    this.timeUnitsDiff = timeUnitsDiff
+      ? toTimeUnitMap(timeUnitsDiff)
+      : new Map();
   }
 
   static fromUnits(number: bigint, units: Units): TimeQuantity {
@@ -55,8 +30,20 @@ export class TimeQuantity {
     const unit = singular(units.args[0].unit);
     return new TimeQuantity({ [unit]: number });
   }
+}
 
-  getData() {
-    return Array.from(this.timeUnits.entries());
+function toTimeUnitMap(timeUnits: TimeUnitInit) {
+  const ret = new Map();
+
+  const entries =
+    timeUnits instanceof Map
+      ? timeUnits.entries()
+      : (Object.entries(timeUnits) as Iterable<[Time.Unit, bigint]>);
+
+  const unsorted = new Map(entries);
+  for (const unit of sortTimeUnits(unsorted.keys())) {
+    ret.set(timeUnitFromUnit(unit), getDefined(unsorted.get(unit)));
   }
+
+  return ret;
 }
