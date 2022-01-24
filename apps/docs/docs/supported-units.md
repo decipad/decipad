@@ -135,7 +135,7 @@ The following are also supported:
 
 The default unit is Square Meter (`squaremeter`, `m2`, `m²`).
 
-Square meters can be expressed as `m2` and we support expanding (or contracting) any area unit to si units.
+Square meter can be expressed as `m2` and we support expanding (or contracting) any area unit to si units.
 
 The following are also supported:
 

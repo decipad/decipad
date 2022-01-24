@@ -2,7 +2,7 @@
 sidebar_position: 5
 ---
 
-# Notebook
+# What is a notebook?
 
 In a Decipad notebook, you can bring together your thoughts, data and calculations.
 
@@ -18,7 +18,7 @@ Add any element by typing its name or scrolling to the one you want to and press
 
 ## Writing and styling basics
 
-Start writing in your notebook anywhere. Highlight any text and a menu of text styling options appears to you. Using the menu, you can convert your text into a **paragraph**, **heading 1** or **heading 2**. And you can also style it in **bold** `B`, _italics_ `I`, **underlined** `U` or `monospace code``<>`.
+Start writing in your notebook anywhere. Highlight any text and a menu of text styling options appears to you. Using the menu, you can convert your text into a **paragraph**, **heading 1** or **heading 2**. And you can also style it in **bold** `B`, _italics_ `I`, **underlined** `U` or ` monospace code``<> `.
 
 ![Jan-17-2022 11-59-58](https://user-images.githubusercontent.com/76447845/149757797-ffd467a6-9a37-4322-970d-437ec71ff0e8.gif)
 
@@ -47,16 +47,18 @@ For more complex operations with tables, like augmenting them with formulas in c
 Besides the menu styling menu that pops up when you select text, Decipad supports a number of markdown style shortcuts to make editing and writing faster for those of you who prefer these. Supported elements are:
 
 ### Full Block Commands
-* `##` followed by a `space` to create an **heading 1**
-* `###` followed by a `space` to create an **heading 2**
-* ````` followed by a `space` to create a **calculations block**
-* `-` or `*` followed by a `space` to create a **bullet list**
-* `1.` followed by a `space` to create a **numbered list**
-* `>` followed by a `space` to create a **block quote**
+
+- `##` followed by a `space` to create an **heading 1**
+- `###` followed by a `space` to create an **heading 2**
+- `````followed by a`space` to create a **calculations block**
+- `-` or `*` followed by a `space` to create a **bullet list**
+- `1.` followed by a `space` to create a **numbered list**
+- `>` followed by a `space` to create a **block quote**
 
 ### Inline Text Formatting Commands
-* Wrap words between `*` and `*` or `_` and `_` for **italic**
-* Wrap words between `**` and `**` for **bold**
-* Wrap words between `~~` and `~~` for **strikethrough**
-* Use the notation `[link name](url)` to insert a **link**
-* Wrap words between ` and ` for **inline code**
+
+- Wrap words between `*` and `*` or `_` and `_` for **italic**
+- Wrap words between `**` and `**` for **bold**
+- Wrap words between `~~` and `~~` for **strikethrough**
+- Use the notation `[link name](url)` to insert a **link**
+- Wrap words between `and` for **inline code**
