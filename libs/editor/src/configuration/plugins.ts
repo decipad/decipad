@@ -19,9 +19,9 @@ import { createAutoPairsPlugin } from '../plugins/AutoPairs/createAutoPairsPlugi
 import { createCodeVariableHighlightingPlugin } from '../plugins/CodeVariableHighlighting/createCodeVariableHighlightingPlugin';
 import { createForcedLayoutPlugin } from '../plugins/ForcedLayout/createForcedLayoutPlugin';
 import { createInteractiveTablePlugin } from '../plugins/InteractiveTable/createInteractiveTablePlugin';
+import { createSentryBreadcrumbsPlugin } from '../plugins/SentryBreadcrumbsPlugin/createSentryBreadcrumbsPlugin';
 import { createMarksPlugins } from '../plugins/Marks/createMarksPlugins';
 import { createLinkPlugin } from '../plugins/Link/createLinkPlugin';
-import { createNormalizeCodePlugin } from '../plugins/NormalizeCode/createNormalizeCodePlugin';
 import { createNormalizeCodeBlockPlugin } from '../plugins/NormalizeCodeBlock/createNormalizeCodeBlockPlugin';
 import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
@@ -32,6 +32,9 @@ export const plugins = [
   // fundamentals
   createReactPlugin(),
   createHistoryPlugin(),
+
+  // Sentry plugin
+  createSentryBreadcrumbsPlugin(),
 
   // basic blocks
   createParagraphPlugin(),
@@ -62,7 +65,6 @@ export const plugins = [
   createLinkPlugin(),
 
   // code editing
-  createNormalizeCodePlugin(),
   createNormalizeCodeBlockPlugin(),
   createCodeVariableHighlightingPlugin(),
   createAutoPairsPlugin(),

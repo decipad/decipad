@@ -11,7 +11,7 @@ import {
 import { date, parseUTCDate } from './date';
 import { Column, Scalar } from './interpreter/Value';
 import { block, n, F, U, u, c } from './utils';
-import { stringifyResult } from './repl';
+import { stringifyResult } from './result';
 import { number } from './type/build';
 
 expect.addSnapshotSerializer({
@@ -1632,6 +1632,19 @@ describe('math operators', () => {
     expect(await runCode(`sqrt(60 m / 9.8m / s^2)`)).toMatchObject({
       value: F(9032400, 3650401),
       type: t.number(U('s', { exp: F(-1) })),
+    });
+  });
+});
+
+describe('len', () => {
+  it('len a column of dates', async () => {
+    expect(await runCode(`len(date(2020))`)).toMatchObject({
+      value: F(1),
+      type: t.number(U('year')),
+    });
+    expect(await runCode(`len([date(2020), date(2021)])`)).toMatchObject({
+      value: F(2),
+      type: t.number(U('year')),
     });
   });
 });
