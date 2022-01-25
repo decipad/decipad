@@ -57,6 +57,23 @@ export const Anchor: React.FC<AnchorProps> = ({
   exact,
   ...props
 }) => {
+  /*
+   * Logic table (please keep updated along with tests!):
+   * href                 | hasRouter | activeStyles || anchor impl | target  | rel
+   * internal             | false     | no           || a           | default | default
+   * internal             | false     | yes          || a           | default | default
+   * internal             | true      | no           || HashLink    |         |
+   * internal             | true      | yes          || NavHashLink |         |
+   * internal server-side | false     | no           || a           | _blank  | default
+   * internal server-side | false     | yes          || a           | _blank  | default
+   * internal server-side | true      | no           || a           | _blank  | default
+   * internal server-side | true      | yes          || a           | _blank  | default
+   * external             | false     | no           || a           | _blank  | secure
+   * external             | false     | yes          || a           | _blank  | secure
+   * external             | true      | no           || a           | _blank  | secure
+   * external             | true      | yes          || a           | _blank  | secure
+   */
+
   const hasRouter = useHasRouter();
   const { internal = false, resolved = href } = href ? resolveHref(href) : {};
 
