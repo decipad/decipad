@@ -26,7 +26,9 @@ export function parseBlock({
     }
 
     try {
-      const solutions = languageParse(source.trimEnd()).map(ensureId);
+      const solutions = (languageParse(source.trimEnd()) as AST.Block[]).map(
+        ensureId
+      );
 
       return { id, solutions, errors: [] };
     } catch (err) {
@@ -50,10 +52,12 @@ function fromParseError(blockId: string, err: Error): Parser.ParserError {
     token: (err as unknown as { token?: moo.Token }).token,
   };
   if (err instanceof SyntaxError) {
+    resultError.detailMessage = err.detailMessage;
     resultError.line = err.line;
     resultError.column = err.column;
     resultError.expected = err.expected;
     resultError.source = err.source;
+    resultError.expected = err.expected;
   }
   return resultError;
 }

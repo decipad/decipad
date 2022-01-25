@@ -2,7 +2,7 @@ import { Token } from 'moo';
 
 export interface ISyntaxError {
   message: string;
-  token: Token;
+  token?: Token;
   detailMessage?: string;
   source?: string;
   line?: number;
@@ -13,7 +13,7 @@ export interface ISyntaxError {
 
 export class SyntaxError extends Error implements ISyntaxError {
   readonly detailMessage?: string;
-  readonly token: Token;
+  readonly token?: Token;
   readonly source?: string;
   readonly line?: number;
   readonly column?: number;

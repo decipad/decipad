@@ -41,15 +41,20 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
 };
 
 function getSyntaxError(line: IdentifiedResult) {
+  if (!line) {
+    return undefined;
+  }
   const { error } = line;
   if (!error) {
     return undefined;
   }
-  return line != null && line.isSyntaxError
+  return line != null && line.isSyntaxError && isSyntaxError(error)
     ? {
-        line: isSyntaxError(error) ? error.token.line + 1 : 1,
-        column: isSyntaxError(error) ? error.token.col + 1 : 1,
-        message: line.error?.message ?? 'Syntax Error',
+        line: isSyntaxError(error) && error.line != null ? error.line : 1,
+        column: isSyntaxError(error) && error.column != null ? error.column : 1,
+        message: error.message,
+        detailMessage: error.detailMessage,
+        expected: error.expected,
         url: `${docs({}).$}/errors#syntax-error`,
       }
     : undefined;
