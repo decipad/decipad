@@ -3,14 +3,33 @@ import { compiledGrammar } from '../grammar';
 import { ParserNode } from './types';
 import { sourceMapDecorator } from './source-map-decorator';
 import { AST, prettyPrintAST } from '..';
-import { SyntaxError } from './SyntaxError';
+import { ISyntaxError, SyntaxError } from './SyntaxError';
 
 const grammar = nearley.Grammar.fromCompiled(compiledGrammar);
 
+function lineColFromLexerMessage(
+  message: string
+): [number | undefined, number | undefined] {
+  const match = message.match(/line (\d+) col (\d+)/);
+  if (!match) {
+    return [undefined, undefined];
+  }
+  const [, line, col] = match;
+  return [Number(line), Number(col)];
+}
+
 export class Parser extends NearleyParser {
-  reportErrorCommon(this: Parser, lexerMessage: string, tokenDisplay): string {
-    const lines: string[] = [];
-    lines.push(lexerMessage);
+  reportErrorCommon(
+    this: Parser,
+    lexerMessage: string,
+    tokenDisplay: string
+  ): string {
+    const [message, , source, posistionedCaret] = lexerMessage.split('\n');
+    const error: ISyntaxError = {
+      message: 'Syntax error',
+      source,
+      posistionedCaret,
+    };
     const lastColumnIndex = this.table.length - 2;
     const lastColumn = this.table[lastColumnIndex];
     const expectantStates = lastColumn.states.filter((state) => {
@@ -18,15 +37,17 @@ export class Parser extends NearleyParser {
       return nextSymbol && typeof nextSymbol !== 'string';
     });
 
+    const [line, column] = lineColFromLexerMessage(message);
+    error.line = line;
+    error.column = column;
+
     if (expectantStates.length === 0) {
-      lines.push(
-        `Unexpected ${tokenDisplay}. I did not expect any more input. Here is the state of my parse table:\n`
-      );
+      error.detailMessage = `Unexpected ${tokenDisplay}. I did not expect any more input. Here is the state of my parse table:\n`;
+      const lines: string[] = [];
       this.displayStateStack(lastColumn.states, lines);
+      error.detailMessage += lines.join('\n');
     } else {
-      lines.push(
-        `Unexpected ${tokenDisplay}. Instead, I was expecting to see one of the following:\n`
-      );
+      error.detailMessage = `Unexpected ${tokenDisplay}. Instead, I was expecting to see one of the following:`;
       // Display a "state stack" for each expectant state
       // - which shows you how this state came to be, step by step.
       // If there is more than one derivation, we only display the first one.
@@ -34,19 +55,13 @@ export class Parser extends NearleyParser {
         return this.buildFirstStateStack(state, []) || [state];
       }, this);
       // Display each state that is expecting a terminal symbol next.
-      lines.push(
-        stateStacks
-          .map((stateStack) => {
-            const state = stateStack[0];
-            const nextSymbol = state.rule.symbols[state.dot];
-            return this.getSymbolDisplay(nextSymbol);
-          })
-          .join(', ')
-      );
+      error.expected = stateStacks.map((stateStack) => {
+        const state = stateStack[0];
+        const nextSymbol = state.rule.symbols[state.dot];
+        return this.getSymbolDisplay(nextSymbol);
+      });
     }
-    lines.push('');
-    console.log(lines);
-    return lines.join('\n');
+    return JSON.stringify(error);
   }
 }
 
@@ -65,11 +80,11 @@ function tryParse(source: string): ParserNode[] {
     });
 
     // If this ever happens, it's a problem with the grammar
-    throw new SyntaxError('panic: multiple solutions');
+    throw new SyntaxError({ message: 'panic: multiple solutions' });
   }
 
   if (solutions.length === 0) {
-    throw new SyntaxError('No solutions');
+    throw new SyntaxError({ message: 'No solutions' });
   }
 
   return solutions;
@@ -80,7 +95,16 @@ export function parse(source: string): ParserNode[] {
     return tryParse(source);
   } catch (err) {
     if (!(err instanceof SyntaxError)) {
-      throw SyntaxError.from(err as Error);
+      let syntaxError: ISyntaxError | undefined;
+      try {
+        syntaxError = JSON.parse((err as Error).message);
+      } catch (err2) {
+        console.warn('Error trying to parse', (err as Error).message);
+        console.warn(err2);
+      }
+      if (syntaxError) {
+        throw SyntaxError.fromNearleySyntaxError(syntaxError);
+      }
     }
     throw err;
   }

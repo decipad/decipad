@@ -11,6 +11,10 @@ export interface ParserError {
   message: string;
   bracketError?: BracketError;
   token?: moo.Token;
+  line?: number;
+  column?: number;
+  expected?: string[];
+  source?: string;
 }
 
 export interface ParsedBlock {

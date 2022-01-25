@@ -3,9 +3,9 @@ import * as AST from './ast-types';
 import * as Parser from './parser-types';
 import { tokenizer, BracketCounter } from '../grammar/tokenizer';
 import { parse as languageParse } from './parser';
+import { SyntaxError } from './SyntaxError';
 
-export { SyntaxError } from './SyntaxError';
-export { AST, Parser, n };
+export { AST, Parser, n, SyntaxError };
 
 export function parseBlock({
   source,
@@ -44,11 +44,18 @@ export function parse(blocks: Parser.UnparsedBlock[]): Parser.ParsedBlock[] {
 }
 
 function fromParseError(blockId: string, err: Error): Parser.ParserError {
-  return {
+  const resultError: Parser.ParserError = {
     blockId,
     message: err.message,
     token: (err as unknown as { token?: moo.Token }).token,
   };
+  if (err instanceof SyntaxError) {
+    resultError.line = err.line;
+    resultError.column = err.column;
+    resultError.expected = err.expected;
+    resultError.source = err.source;
+  }
+  return resultError;
 }
 
 function validateBrackets(source: string) {
