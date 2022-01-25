@@ -97,20 +97,20 @@ describe('expanding results', () => {
 
       expect(queryByRole('table')).toBeVisible();
       expect(queryByTitle(/caret down/i)).toBeNull();
-      expect(queryByTitle(/caret up/i)?.closest('button')).toBeVisible();
+      expect(queryByTitle(/caret up/i)!.closest('button')).toBeVisible();
 
       userEvent.click(getByTitle(/caret up/i).closest('button')!);
 
       expect(queryByRole('table')).toBeNull();
       expect(queryByTitle(/caret up/i)).toBeNull();
-      expect(queryByTitle(/caret down/i)?.closest('button')).toBeVisible();
+      expect(queryByTitle(/caret down/i)!.closest('button')).toBeVisible();
     });
   });
 
   describe('when result is non-tabular', () => {
     it('should not render a caret down button', () => {
       const { queryByTitle } = render(<CodeLine {...nonTabularProps} />);
-      expect(queryByTitle(/caret down/i)?.closest('button')).toBeUndefined();
+      expect(queryByTitle(/caret down/i)).not.toBeInTheDocument();
     });
 
     it('should collapse expanded result if it is no longer the last line', () => {
@@ -122,7 +122,7 @@ describe('expanding results', () => {
         queryByRole(
           (content, element) =>
             content === 'status' &&
-            element?.textContent === nonTabularProps.result?.value?.toString()
+            element!.textContent === nonTabularProps.result!.value!.toString()
         );
 
       // Close and open again so the component controls the expand state.
@@ -159,7 +159,7 @@ describe('expanding results', () => {
         userEvent.click(getByTitle(/caret up/i).closest('button')!);
 
         expect(queryByRole('status')).toBeNull();
-        expect(getByTitle(/caret down/i)?.closest('button')).toBeVisible();
+        expect(getByTitle(/caret down/i)!.closest('button')).toBeVisible();
       });
     });
 
@@ -169,7 +169,7 @@ describe('expanding results', () => {
           <CodeLine {...typeErrorProps} isLastLine />
         );
         expect(getAllByRole('status')).toHaveLength(1);
-        expect(queryByTitle(/info/i)?.closest('svg')).toBeVisible();
+        expect(queryByTitle(/info/i)!.closest('svg')).toBeVisible();
         expect(queryByTitle(/caret up/i)).toBeNull();
       });
     });
@@ -191,7 +191,7 @@ describe('expanding results', () => {
       const queryInlineResultElement = () =>
         queryByRole(
           (content, element) =>
-            content === 'status' && element?.textContent === '1, 2, 3'
+            content === 'status' && element!.textContent === '1, 2, 3'
         );
 
       expect(queryInlineResultElement()).toBeVisible();
@@ -223,7 +223,7 @@ describe('syntaxError prop', () => {
       queryByRole(
         (content, element) =>
           content === 'status' &&
-          element?.textContent === nonTabularProps.result?.value?.toString()
+          element!.textContent === nonTabularProps.result!.value!.toString()
       )
     ).toBeNull();
   });
@@ -234,7 +234,7 @@ describe('syntaxError prop', () => {
         <CodeLine syntaxError={syntaxError}>10</CodeLine>
       );
 
-      expect(queryByTitle(/caret down/i)?.closest('button')).toBeUndefined();
+      expect(queryByTitle(/caret down/i)).not.toBeInTheDocument();
     });
   });
 });
