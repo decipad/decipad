@@ -2,11 +2,11 @@ import { IdentifiedResult, isSyntaxError } from '@decipad/language';
 import { useResults } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
 import { organisms } from '@decipad/ui';
-import { useSelected } from 'slate-react';
+import { ReactEditor, useSelected } from 'slate-react';
 import { useEditorState } from '@udecode/plate';
 import { PlateComponent } from '../../utils/components';
 import { useComputer } from '../../contexts/Computer';
-import { isLastLineOfCodeBlock } from '../../utils/codeBlock';
+import { isInLastLineOfCodeBlock } from '../../utils/codeBlock';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const computer = useComputer();
@@ -28,7 +28,10 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     throw new Error('CodeLine is not a leaf');
   }
 
-  const isLastLineOfParentBlock = isLastLineOfCodeBlock(editor, element);
+  const isLastLine = isInLastLineOfCodeBlock(
+    editor,
+    ReactEditor.findPath(editor, element)
+  );
 
   const lineResult = lineResults[lineId];
   const result = lineResult?.results[0];
@@ -39,7 +42,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
       <organisms.CodeLine
         displayInline={!computer.isLiteralValueOrAssignment(statement)}
         highlight={selected}
-        isLastLine={isLastLineOfParentBlock}
+        isLastLine={isLastLine}
         result={result}
         syntaxError={getSyntaxError(lineResult)}
       >

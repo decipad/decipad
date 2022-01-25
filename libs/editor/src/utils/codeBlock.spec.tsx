@@ -1,26 +1,21 @@
-import { render } from '@testing-library/react';
 import {
-  createCodeBlockPlugin,
   createEditorPlugins,
-  createReactPlugin,
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
   ELEMENT_PARAGRAPH,
-  Plate,
   SPEditor,
+  TElement,
 } from '@udecode/plate';
-import { ReactEditor } from 'slate-react';
+import { mockConsoleError } from '@decipad/testutils';
 import {
   insertCodeBlockBelow,
   insertCodeBlockBelowOrReplace,
-  isLastLineOfCodeBlock,
+  isInLastLineOfCodeBlock,
 } from './codeBlock';
 
-let editor: ReactEditor & SPEditor;
+let editor: SPEditor;
 beforeEach(() => {
-  editor = createEditorPlugins({
-    plugins: [createReactPlugin(), createCodeBlockPlugin()],
-  });
+  editor = createEditorPlugins();
   editor.children = [{ type: ELEMENT_PARAGRAPH, children: [{ text: '' }] }];
 });
 
@@ -62,44 +57,34 @@ describe('insertCodeBlockBelowOrReplace', () => {
   });
 });
 
-describe('isLastLineOfCodeBlock', () => {
+describe('isInLastLineOfCodeBlock', () => {
+  mockConsoleError();
+
   beforeEach(() => {
-    // Note that isLastLineOfCodeBlock uses ReactEditor.findNode() which requires actual React
-    // components to be mounted for it to work.
-    render(
-      <Plate
-        editor={editor}
-        initialValue={[
-          {
-            type: ELEMENT_CODE_BLOCK,
-            children: [
-              { type: ELEMENT_CODE_LINE, children: [{ text: '0' }] },
-              { type: ELEMENT_CODE_LINE, children: [{ text: '1' }] },
-            ],
-          },
-        ]}
-      />
-    );
+    editor.children = [
+      {
+        type: ELEMENT_CODE_BLOCK,
+        children: [
+          { type: ELEMENT_CODE_LINE, children: [{ text: '0' }] },
+          { type: ELEMENT_CODE_LINE, children: [{ text: '1' }] },
+        ],
+      } as TElement,
+    ];
   });
 
-  it('returns true when code_line is the last one in the code_block', () => {
-    expect(isLastLineOfCodeBlock(editor, editor.children[0].children[1])).toBe(
-      true
-    );
+  it('returns true for the path of the last code line in the block', () => {
+    expect(isInLastLineOfCodeBlock(editor, [0, 1])).toBe(true);
   });
 
-  it('returns false when code_line is not the last one in the code_block', () => {
-    expect(isLastLineOfCodeBlock(editor, editor.children[0].children[0])).toBe(
-      false
-    );
+  it('returns true for a path inside the last code line in the block', () => {
+    expect(isInLastLineOfCodeBlock(editor, [0, 1, 0])).toBe(true);
   });
 
-  it('returns false when code_line is not on the state', () => {
-    expect(
-      isLastLineOfCodeBlock(editor, {
-        type: ELEMENT_CODE_LINE,
-        children: [{ text: '' }],
-      })
-    ).toBe(false);
+  it('returns false for the path of another code line in the block', () => {
+    expect(isInLastLineOfCodeBlock(editor, [0, 0])).toBe(false);
+  });
+
+  it('throws for a path that is not inside a code block', () => {
+    expect(() => isInLastLineOfCodeBlock(editor, [0])).toThrow(/block/i);
   });
 });

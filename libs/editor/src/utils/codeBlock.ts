@@ -4,10 +4,10 @@ import {
   insertNodes,
   TDescendant,
   TEditor,
+  getAbove,
 } from '@udecode/plate';
 import { Editor, Path, Transforms } from 'slate';
-import { ReactEditor } from 'slate-react';
-import { CodeBlockElement, Element, BaseElement } from './elements';
+import { CodeBlockElement } from './elements';
 import { requireBlockParentPath, requirePathBelowBlock } from './path';
 
 const codeBlockElement = {
@@ -45,24 +45,24 @@ export const insertCodeBlockBelowOrReplace = (
   }
 };
 
-export const isLastLineOfCodeBlock = (
-  editor: ReactEditor,
-  element: Element
+/**
+ * @returns `true` if the path is in the last line of a code block
+ * @returns `false` if the path is in another line of a code block
+ * @throws if the path is not inside a code block
+ */
+export const isInLastLineOfCodeBlock = (
+  editor: TEditor,
+  path: Path
 ): boolean => {
-  try {
-    const path = ReactEditor.findPath(editor, element);
-    const codeBlock =
-      Editor.above<CodeBlockElement>(editor, {
-        at: path,
-        match: (node) =>
-          'type' in node && (node as BaseElement).type === ELEMENT_CODE_BLOCK,
-      })?.[0] ?? null;
-    return (
-      codeBlock != null &&
-      element != null &&
-      codeBlock.children[codeBlock.children.length - 1] === element
-    );
-  } catch {
-    return false;
+  const codeBlock = getAbove<CodeBlockElement>(editor, {
+    at: path,
+    match: (node) => node.type === ELEMENT_CODE_BLOCK,
+  });
+  if (!codeBlock) {
+    console.error('Path is not in a code block', path);
+    throw new Error('Path is not in a code block');
   }
+
+  const [codeBlockNode, codeBlockPath] = codeBlock;
+  return path[codeBlockPath.length] === codeBlockNode.children.length - 1;
 };
