@@ -8,8 +8,8 @@ describe('isTabularType function', () => {
   });
 
   it('should be false for other types', () => {
-    expect(isTabularType({ kind: 'number' } as SerializedType)).toBe(true);
-    expect(isTabularType({ kind: 'date' } as SerializedType)).toBe(true);
-    expect(isTabularType({ kind: 'function' } as SerializedType)).toBe(true);
+    expect(isTabularType({ kind: 'number' } as SerializedType)).toBe(false);
+    expect(isTabularType({ kind: 'date' } as SerializedType)).toBe(false);
+    expect(isTabularType({ kind: 'function' } as SerializedType)).toBe(false);
   });
 });
