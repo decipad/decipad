@@ -66,6 +66,7 @@ describe('Anchor', () => {
       linkDescription                | href
       ${'external link'}             | ${'https://example.com/'}
       ${'internal server-side link'} | ${docs({}).$}
+      ${'internal server-side link'} | ${docs({}).page({ name: 'example' }).$}
       ${'internal link'}             | ${'/'}
     `("for an $linkDescription to '$href'", ({ href }) => {
       it('applies the href to the anchor', () => {
@@ -91,6 +92,7 @@ describe('Anchor', () => {
     linkDescription                | href
     ${'external link'}             | ${'https://example.com/'}
     ${'internal server-side link'} | ${docs({}).$}
+    ${'internal server-side link'} | ${docs({}).page({ name: 'example' }).$}
   `('for an $linkDescription to $href', ({ href }) => {
     it('sets the anchor target to open in a new page', () => {
       const { getByRole } = render(<Anchor href={href}>text</Anchor>);
