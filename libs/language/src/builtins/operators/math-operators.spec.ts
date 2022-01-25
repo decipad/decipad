@@ -1,6 +1,6 @@
 import { fromJS } from '../../interpreter/Value';
 import { build as t } from '../../type';
-import { n, l, F, U } from '../../utils';
+import { col, c, n, l, F, U } from '../../utils';
 import { mathOperators as operators } from './math-operators';
 
 describe('math operators', () => {
@@ -149,5 +149,50 @@ describe('math operators', () => {
         ]
       )
     ).toMatchObject(t.impossible('exponent value must be a literal number'));
+  });
+
+  it('allows simple expressions as exponents of unit-ed values ', () => {
+    // (30 m)**(1/2)  // this should be ok
+    expect(
+      operators['**'].functor?.(
+        [
+          t.number([
+            {
+              unit: 'meters',
+              exp: F(1),
+              multiplier: F(1),
+              known: false,
+            },
+          ]),
+          t.number(),
+        ],
+        [
+          l(30),
+          c('/', l(1), l(2)),
+        ]
+      )
+    ).toEqual(t.number());
+  });
+
+  it('does not allow >0 dimensioned functions as exponents of unit-ed values ', () => {
+    expect(
+      operators['**'].functor?.(
+        [
+          t.number([
+            {
+              unit: 'meters',
+              exp: F(1),
+              multiplier: F(1),
+              known: false,
+            },
+          ]),
+          t.column(t.number(), 3)
+        ],
+        [
+          l(30),
+          c('*', col(1, 2, 3), l(2))
+        ]
+      )
+    ).toMatchObject(t.impossible('exponent value must be a simple expression'));
   });
 });

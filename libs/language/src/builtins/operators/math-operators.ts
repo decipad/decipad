@@ -17,6 +17,7 @@ import { overloadBuiltin } from '../overloadBuiltin';
 import { dateOverloads } from '../dateOverloads';
 import { BuiltinSpec } from '../interfaces';
 import { compare } from '../../interpreter/compare-values';
+import {SimpleExpressionEvaluate} from '../../interpreter/simple-expression-evaluate';
 
 const ZERO = new Fraction(0);
 
@@ -34,12 +35,11 @@ const removeUnit = produce((t: Type) => {
 
 const exponentiationFunctor = ([a, b]: Type[], values?: AST.Expression[]) => {
   const bValue = getDefined(getDefined(values)[1]);
-  if (
-    a.unit &&
-    a.unit.args.length > 0 &&
-    (bValue.type !== 'literal' || bValue.args[0] !== 'number')
-  ) {
-    return t.impossible('exponent value must be a literal number');
+  try {
+    SimpleExpressionEvaluate(bValue);
+  }
+  catch(err){
+    return t.impossible('exponent value must be a simple expression');
   }
   return binopFunctor([a, removeUnit(b)]).mapType(
     produce((arg1) => {
