@@ -1,4 +1,8 @@
-import { IdentifiedResult, isSyntaxError } from '@decipad/language';
+import {
+  IdentifiedResult,
+  isSyntaxError,
+  isBracketError,
+} from '@decipad/language';
 import { useResults } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
 import { organisms } from '@decipad/ui';
@@ -26,13 +30,16 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const line = lineResults[lineId];
   const lineResult = line?.results[0];
   const statement = computer.getStatement(line?.blockId, 0);
+  console.log('line:', line);
+  const syntaxError = getSyntaxError(line);
+  console.log('syntaxError', syntaxError);
 
   return (
     <div {...attributes}>
       <organisms.CodeLine
         displayInline={!computer.isLiteralValueOrAssignment(statement)}
         result={lineResult}
-        syntaxError={getSyntaxError(line)}
+        syntaxError={syntaxError}
       >
         {children}
       </organisms.CodeLine>
@@ -41,14 +48,17 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
 };
 
 function getSyntaxError(line: IdentifiedResult) {
-  if (!line) {
+  if (!line || !line.error) {
     return undefined;
   }
   const { error } = line;
-  if (!error) {
-    return undefined;
+  if (!line.isSyntaxError) {
+    return {
+      message: error.message,
+      url: `${docs({}).$}/errors`,
+    };
   }
-  return line != null && line.isSyntaxError && isSyntaxError(error)
+  return isSyntaxError(error)
     ? {
         line: isSyntaxError(error) && error.line != null ? error.line : 1,
         column: isSyntaxError(error) && error.column != null ? error.column : 1,
@@ -57,5 +67,14 @@ function getSyntaxError(line: IdentifiedResult) {
         expected: error.expected,
         url: `${docs({}).$}/errors#syntax-error`,
       }
-    : undefined;
+    : isBracketError(error.bracketError)
+    ? {
+        message: 'Bracket error',
+        bracketError: error.bracketError,
+        url: `${docs({}).$}/errors#syntax-error`,
+      }
+    : {
+        message: error.message,
+        url: `${docs({}).$}/errors`,
+      };
 }
