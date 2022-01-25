@@ -88,7 +88,9 @@ export const NotebookTopbar = ({
       {/* Right side */}
       <div css={topbarRightSideStyles}>
         <em css={helpButtonStyles}>
-          <Anchor href={docs({}).$}>Need help?</Anchor>
+          <Anchor href={docs({}).$} target="_blank">
+            Need help?
+          </Anchor>
         </em>
         <NotebookAvatars usersWithAccess={usersWithAccess} />
 

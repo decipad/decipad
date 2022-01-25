@@ -40,7 +40,7 @@ export const CodeError = ({ message, url }: CodeErrorProps): ReturnType<FC> => {
       }
     >
       <span css={messageStyles}>{message}</span>
-      <a css={urlStyles} href={url}>
+      <a css={urlStyles} href={url} target="_blank" rel="noreferrer">
         Check our docs
       </a>
     </Tooltip>

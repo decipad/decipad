@@ -30,7 +30,7 @@ export const WorkspaceNavigation = ({
       </NavigationList>
       <Divider />
       <NavigationList>
-        <NavigationItem href={docs({}).$} icon={<Docs />}>
+        <NavigationItem href={docs({}).$} icon={<Docs />} target="_blank">
           <span css={itemTextStyles}>Check the docs</span>
         </NavigationItem>
         <NavigationItem href="https://discord.gg/HwDMqwbGmc" icon={<Chat />}>

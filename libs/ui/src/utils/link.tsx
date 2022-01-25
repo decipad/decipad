@@ -42,10 +42,7 @@ type AnchorProps = {
   | ({
       readonly activeStyles?: undefined;
       readonly exact?: undefined;
-    } & Omit<
-      AnchorHTMLAttributes<HTMLAnchorElement>,
-      'href' | 'target' | 'rel'
-    >)
+    } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'rel'>)
 );
 // ESLint does not understand the abstraction
 /* eslint-disable jsx-a11y/anchor-has-content */
@@ -55,6 +52,7 @@ export const Anchor: React.FC<AnchorProps> = ({
   href,
   activeStyles,
   exact,
+  target,
   ...props
 }) => {
   const hasRouter = useHasRouter();
@@ -89,7 +87,7 @@ export const Anchor: React.FC<AnchorProps> = ({
     <a
       {...props}
       href={resolved}
-      target={internal ? undefined : '_blank'}
+      target={target || (internal ? undefined : '_blank')}
       rel={internal ? undefined : 'noreferrer noopener'}
     />
   );

@@ -45,6 +45,7 @@ const iconStyles = css(
 export type NavigationItemProps = {
   readonly children: ReactNode;
   readonly icon?: React.ReactNode;
+  readonly target?: string;
 } & (
   | {
       readonly href: string;
@@ -61,7 +62,7 @@ export type NavigationItemProps = {
 export const NavigationItem = ({
   children,
   icon,
-
+  target,
   href,
   exact,
 
@@ -81,6 +82,7 @@ export const NavigationItem = ({
           activeStyles={activeStyles}
           href={href}
           exact={exact}
+          target={target}
         >
           {styledIcon}
           {children}
