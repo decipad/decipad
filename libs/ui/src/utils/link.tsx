@@ -61,35 +61,34 @@ export const Anchor: React.FC<AnchorProps> = ({
   const { internal = false, resolved = href } = href ? resolveHref(href) : {};
 
   // like href, resolved can still be falsy from here, indicating an empty href that does not navigate
-  if (resolved) {
-    if (
-      hasRouter &&
-      internal &&
-      SERVER_SIDE_ROUTES.every(
-        (route) => matchPath(resolved, { path: route.template }) == null
-      )
-    ) {
-      if (activeStyles) {
-        return (
-          <NavHashLink
-            {...props}
-            activeClassName={activeClassName}
-            css={[props.css, { [`&.${activeClassName}`]: activeStyles }]}
-            to={resolved}
-            exact={exact}
-            smooth
-          />
-        );
-      }
-      return <HashLink {...props} to={resolved} smooth />;
-    }
+
+  const sameApp =
+    resolved &&
+    internal &&
+    SERVER_SIDE_ROUTES.every(
+      (route) => matchPath(resolved, { path: route.template }) == null
+    );
+
+  if (hasRouter && resolved && sameApp) {
+    return activeStyles ? (
+      <NavHashLink
+        {...props}
+        activeClassName={activeClassName}
+        css={[props.css, { [`&.${activeClassName}`]: activeStyles }]}
+        to={resolved}
+        exact={exact}
+        smooth
+      />
+    ) : (
+      <HashLink {...props} to={resolved} smooth />
+    );
   }
 
   return (
     <a
       {...props}
       href={resolved}
-      target={internal ? undefined : '_blank'}
+      target={sameApp ? undefined : '_blank'}
       rel={internal ? undefined : 'noreferrer noopener'}
     />
   );
