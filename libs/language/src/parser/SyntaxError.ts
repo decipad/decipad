@@ -1,5 +1,8 @@
+import { Token } from 'moo';
+
 export interface ISyntaxError {
   message: string;
+  token: Token;
   detailMessage?: string;
   source?: string;
   line?: number;
@@ -8,8 +11,9 @@ export interface ISyntaxError {
   expected?: string[];
 }
 
-export class SyntaxError extends Error {
+export class SyntaxError extends Error implements ISyntaxError {
   readonly detailMessage?: string;
+  readonly token: Token;
   readonly source?: string;
   readonly line?: number;
   readonly column?: number;
@@ -18,8 +22,16 @@ export class SyntaxError extends Error {
 
   constructor(args: ISyntaxError) {
     super(args.message);
-    const { detailMessage, source, line, column, posistionedCaret, expected } =
-      args;
+    const {
+      detailMessage,
+      source,
+      line,
+      column,
+      posistionedCaret,
+      expected,
+      token,
+    } = args;
+    this.token = token;
     this.detailMessage = detailMessage;
     this.source = source;
     this.line = line;
