@@ -44,7 +44,7 @@ function getSyntaxError(line: IdentifiedResult) {
   return line != null && line.isSyntaxError
     ? {
         line: isSyntaxError(line.error) ? line.error.token.line + 1 : 1,
-        message: 'Syntax Error',
+        message: line.error?.message ?? 'Syntax Error',
         url: `${docs({}).$}/errors#syntax-error`,
       }
     : undefined;

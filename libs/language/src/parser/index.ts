@@ -1,17 +1,11 @@
-import nearley from 'nearley';
-
 import { n } from '../utils';
 import * as AST from './ast-types';
 import * as Parser from './parser-types';
-import { compiledGrammar } from '../grammar';
 import { tokenizer, BracketCounter } from '../grammar/tokenizer';
-import { ParserNode } from './types';
-import { sourceMapDecorator } from './source-map-decorator';
-import { prettyPrintAST } from '..';
+import { parse as languageParse } from './parser';
 
+export { SyntaxError } from './SyntaxError';
 export { AST, Parser, n };
-
-const grammar = nearley.Grammar.fromCompiled(compiledGrammar);
 
 export function parseBlock({
   source,
@@ -32,26 +26,7 @@ export function parseBlock({
     }
 
     try {
-      const parser = new nearley.Parser(grammar);
-      parser.feed(source.trimEnd());
-      parser.finish();
-
-      const solutions = (parser.results as ParserNode[])
-        .map(sourceMapDecorator(source))
-        .map(ensureId);
-
-      if (solutions.length > 1) {
-        solutions.forEach((solution) => {
-          console.error(prettyPrintAST(solution));
-        });
-
-        // If this ever happens, it's a problem with the grammar
-        throw new Error('panic: multiple solutions');
-      }
-
-      if (solutions.length === 0) {
-        throw new Error('No solutions');
-      }
+      const solutions = languageParse(source.trimEnd()).map(ensureId);
 
       return { id, solutions, errors: [] };
     } catch (err) {

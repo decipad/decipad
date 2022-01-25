@@ -39,7 +39,7 @@ export const CodeError = ({ message, url }: CodeErrorProps): ReturnType<FC> => {
         </span>
       }
     >
-      <span css={messageStyles}>{message}</span>
+      <p css={messageStyles}>{message}</p>
       <a css={urlStyles} href={url}>
         Check our docs
       </a>
