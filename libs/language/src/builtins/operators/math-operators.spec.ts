@@ -1,7 +1,9 @@
 import { fromJS } from '../../interpreter/Value';
-import { build as t } from '../../type';
+import { InferError, build as t } from '../../type';
 import { col, c, n, l, F, U } from '../../utils';
 import { mathOperators as operators } from './math-operators';
+import { makeContext } from '../../infer';
+import { inferExpression } from '../../infer';
 
 describe('math operators', () => {
   it('rounds a number', () => {
@@ -151,8 +153,13 @@ describe('math operators', () => {
     ).toMatchObject(t.impossible('exponent value must be a literal number'));
   });
 
-  it('allows simple expressions as exponents of unit-ed values ', () => {
+  it('allows simple expressions as exponents of unit-ed values ', async () => {
     // (30 m)**(1/2)  // this should be ok
+    const ctx = makeContext();
+
+    const expArg = c('/', l(1), l(2));
+    await inferExpression(ctx, expArg);
+
     expect(
       operators['**'].functor?.(
         [
@@ -168,13 +175,26 @@ describe('math operators', () => {
         ],
         [
           l(30),
-          c('/', l(1), l(2)),
-        ]
+          expArg
+        ],
+        ctx
       )
-    ).toEqual(t.number());
+    ).toEqual(t.number([
+            {
+              unit: 'meters',
+              exp: F(1,2),
+              multiplier: F(1),
+              known: false,
+            },
+          ]));
   });
 
-  it('does not allow >0 dimensioned functions as exponents of unit-ed values ', () => {
+  it('does not allow >0 dimensioned functions as exponents of unit-ed values ', async () => {
+    const ctx = makeContext();
+
+    const expArg = c('*', col(1, 2, 3), l(2));
+    await inferExpression(ctx, expArg);
+
     expect(
       operators['**'].functor?.(
         [
@@ -190,9 +210,10 @@ describe('math operators', () => {
         ],
         [
           l(30),
-          c('*', col(1, 2, 3), l(2))
-        ]
+          expArg
+        ],
+        ctx
       )
-    ).toMatchObject(t.impossible('exponent value must be a simple expression'));
+    ).toMatchObject(t.impossible(InferError.complexExpressionExponent()));
   });
 });

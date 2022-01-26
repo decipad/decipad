@@ -1,17 +1,17 @@
-import pSeries from 'p-series';
-
 import { AST } from '..';
 import { callBuiltin } from '../builtins';
 import { getOfType, getDefined, getIdentifierString } from '../utils';
 
 import { Realm } from './Realm';
-import { Scalar, Value, UnknownValue, FractionValue } from './Value';
+import { FractionValue } from './Value';
 
-// Gets a single value from an expanded AST.
+import { InferError } from '../type';
 
-// exhaustive switch
+// Gets a single value from a simple expression (literals and
+// zero-dimension builtin functions only) expanded AST.
+
 // eslint-disable-next-line consistent-return
-export function SimpleExpressionEvaluate(
+export function simpleExpressionEvaluate(
   realm: Realm,
   node: AST.Statement | AST.Expression
 ): FractionValue {
@@ -23,7 +23,7 @@ export function SimpleExpressionEvaluate(
         }
         default: {
           throw new Error(
-            `not implemented: literals with type ${node.args[0]}`
+            `only number literals are supported in exponent expressions but got ${node.args[0]}`
           );
         }
       }
@@ -31,16 +31,19 @@ export function SimpleExpressionEvaluate(
     case 'function-call': {
       const funcName = getIdentifierString(node.args[0]);
       const funcArgs = getOfType('argument-list', node.args[1]).args;
-      const args = funcArgs.map((arg) => SimpleExpressionEvaluate(realm, arg));
+      const args = funcArgs.map((arg) => simpleExpressionEvaluate(realm, arg));
       const argTypes = funcArgs.map((arg) =>
-        getDefined(realm.inferContext.nodeTypes.get(arg))
+        getDefined(realm.inferContext.nodeTypes.get(arg), 'exponent type should be defined')
       );
       const returnType = getDefined(realm.inferContext.nodeTypes.get(node));
       const res = callBuiltin(realm, funcName, args, argTypes, returnType);
       if(!(res instanceof FractionValue)){
-        throw new Error('complex expression');
+        throw InferError.complexExpressionExponent();
       }
       return res;
+    }
+    default: {
+      throw InferError.complexExpressionExponent();
     }
   }
 }

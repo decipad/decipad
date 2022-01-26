@@ -4,10 +4,11 @@ import Fraction from '@decipad/fraction';
 import { getDefined } from '@decipad/utils';
 import { RuntimeError } from '../../interpreter';
 import { F, getInstanceof } from '../../utils';
-import { Type, build as t } from '../../type';
+import { Type, InferError, build as t } from '../../type';
 import {
   Column,
   AnyValue,
+  FractionValue,
   fromJS,
   Scalar,
   Value,
@@ -17,7 +18,9 @@ import { overloadBuiltin } from '../overloadBuiltin';
 import { dateOverloads } from '../dateOverloads';
 import { BuiltinSpec } from '../interfaces';
 import { compare } from '../../interpreter/compare-values';
-import {SimpleExpressionEvaluate} from '../../interpreter/simple-expression-evaluate';
+import { Context } from '../../infer';
+import { Realm } from '../../interpreter';
+import {simpleExpressionEvaluate} from '../../interpreter/simple-expression-evaluate';
 
 const ZERO = new Fraction(0);
 
@@ -33,20 +36,25 @@ const removeUnit = produce((t: Type) => {
   if (t.type === 'number') t.unit = null;
 });
 
-const exponentiationFunctor = ([a, b]: Type[], values?: AST.Expression[]) => {
-  const bValue = getDefined(getDefined(values)[1]);
+const exponentiationFunctor = ([a, b]: Type[], values?: AST.Expression[], context?: Context) => {
+  const bValue = getDefined((values)?.[1]);
+  const ctx = getDefined(context, 'context should be defined');
+
+  let u: FractionValue;
   try {
-    SimpleExpressionEvaluate(bValue);
+    const realm = new Realm(ctx);
+    u = simpleExpressionEvaluate(realm, bValue);
   }
   catch(err){
-    return t.impossible('exponent value must be a simple expression');
+    if(err.spec.errType === 'complex-expression-exponent'){
+      return t.impossible(InferError.complexExpressionExponent());
+    }
+    throw err;
   }
   return binopFunctor([a, removeUnit(b)]).mapType(
     produce((arg1) => {
       for (const unit of arg1.unit?.args ?? []) {
-        unit.exp = (unit.exp || F(1)).mul(
-          getDefined(bValue.args[1]) as Fraction
-        );
+        unit.exp = (unit.exp || F(1)).mul(u.getData());
       }
     })
   );
