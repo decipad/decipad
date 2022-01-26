@@ -8,6 +8,8 @@ const commaStyles = css({
   userSelect: 'none',
 });
 
+const DEFAULT_DECIMAL_PRECISION = 8;
+
 const commatizeEveryThreeDigits = (digits: string) => {
   const numLeadingDigits = digits.length % 3 || 3;
 
@@ -31,17 +33,47 @@ const commatizeEveryThreeDigits = (digits: string) => {
   return segments;
 };
 
+const firstIndexOfNonZero = (n: string): number => {
+  return n.split('').findIndex((c) => c !== '.' && c !== '0');
+};
+
+const removeFpArtifacts = (decimalPart: string) => {
+  if (decimalPart.length > 8) {
+    const firstNonZeroIndex = firstIndexOfNonZero(decimalPart);
+    const decimalPrecision =
+      firstNonZeroIndex < 0
+        ? DEFAULT_DECIMAL_PRECISION
+        : Math.max(DEFAULT_DECIMAL_PRECISION, firstNonZeroIndex);
+    const rounded = Number(`0${decimalPart}`).toFixed(
+      Math.min(decimalPrecision)
+    );
+
+    const [, digits, zeroes] = rounded.match(/0\.(\d+?)(0+)$/) ?? [];
+    if (digits && zeroes) {
+      return `.${digits}`;
+    }
+  }
+
+  return decimalPart;
+};
+
+const toString = (f: Fraction, decimalPlaces = 15): string => {
+  const s = f.toString(decimalPlaces);
+  if (firstIndexOfNonZero(s) < 0) {
+    return toString(f, decimalPlaces + 1);
+  }
+  return s;
+};
+
 export const NumberResult = ({
   type,
   value,
 }: CodeResultProps<'number'>): ReturnType<FC> => {
   const fraction = new Fraction(value);
-  const asString = fraction.toString();
-  console.log('VALUE:', asString);
+  const asString = toString(fraction);
 
   // Numbers' toString isn't always formatted like [-]####.###
   const basicNumberMatch = asString.match(/^(-?)(\d+)(\.\d+)?$/);
-  console.log('basicNumberMatch', basicNumberMatch);
   const unitPart = type.unit
     ? ` ${stringifyUnits(deserializeUnit(type.unit), fraction)}`
     : '';
@@ -57,7 +89,7 @@ export const NumberResult = ({
       <span>
         {sign}
         {formattedIntegerPart}
-        {decimalPart}
+        {decimalPart && removeFpArtifacts(decimalPart)}
         {unitPart}
       </span>
     );
