@@ -124,3 +124,34 @@ A = 3
 SQRTZ = sqrt(A * 3)
 ==> 3
 ```
+
+## [ENG-297](https://linear.app/decipad/issue/ENG-297)
+
+```deci live
+A = {
+  B = ["Foo",  "Bar"]
+  C = [1,2]
+}
+X = {
+  Y = ["Baz", "Lady"]
+  Z = [3,4]
+}
+Table = {
+  One = A.C * X.Z
+}
+splitby(Table, Table.One)
+==> The result of your comparison was not true or false
+```
+
+```deci live
+People = {
+  Names = ["Peter", "Paul", "Mary"]
+  Origin = ["US", "UK", "US"]
+}
+
+ByOrigin = splitby(People, People.Origin)
+UKOrigin = lookup(ByOrigin, ByOrigin.Origin=="UK")
+
+UKOrigin.Names
+==> Paul
+```
