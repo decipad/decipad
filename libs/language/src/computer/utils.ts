@@ -179,7 +179,6 @@ export const isSyntaxError = (error: unknown): error is SyntaxError =>
   error instanceof Object && 'message' in error && 'token' in error;
 
 export const isBracketError = (error: unknown): error is BracketError => {
-  console.log('isBracketError', error);
   return (
     error instanceof Object &&
     'type' in error &&
