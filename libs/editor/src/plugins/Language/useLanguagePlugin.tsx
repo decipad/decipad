@@ -1,18 +1,24 @@
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
-import { PlatePlugin } from '@udecode/plate';
+import { getText, PlatePlugin, TDescendant } from '@udecode/plate';
 import { ContextType, useEffect, useMemo, useState } from 'react';
 import { dequal } from 'dequal';
 import { captureException } from '@sentry/react';
-import { Editor, Node, Transforms } from 'slate';
+import { Editor, Node, NodeEntry, Transforms } from 'slate';
 import { ProgramBlocksContextValue } from '@decipad/ui';
 import { ResultsContext, useResults } from '@decipad/react-contexts';
-import { ComputeRequest, makeComputeStream } from '@decipad/language';
+import {
+  ComputeRequest,
+  isSyntaxError,
+  makeComputeStream,
+} from '@decipad/language';
+import { logMissingFieldErrors } from '@apollo/client/core/ObservableQuery';
 import { getCursorPos, CursorPos } from './getCursorPos';
 import { slateDocumentToComputeRequest } from './slateDocumentToComputeRequest';
 import { SlateNode } from './common';
-import { ELEMENT_FETCH } from '../../utils/elementTypes';
+import { ELEMENT_CODE_LINE, ELEMENT_FETCH } from '../../utils/elementTypes';
 import { useComputer } from '../../contexts/Computer';
+import { CodeErrorHighlight } from '../../components';
 
 interface UseLanguagePluginRet {
   languagePlugin: PlatePlugin;
@@ -93,8 +99,52 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
 
           evaluationRequests.next([computeRequest, getCursorPos(editor)]);
         },
+        decorate:
+          (editor) =>
+          ([node, path]: NodeEntry<TDescendant>) => {
+            if (node.type !== ELEMENT_CODE_LINE) {
+              return [];
+            }
+
+            const lineResult = results.blockResults[node.id];
+
+            if (lineResult == null) {
+              return [];
+            }
+
+            if (lineResult.isSyntaxError && lineResult.error != null) {
+              const token =
+                lineResult.error.bracketError != null
+                  ? lineResult.error.bracketError.open ||
+                    lineResult.error.bracketError.closed
+                  : lineResult.error.token;
+              console.log({ error: lineResult.error, token });
+              return token
+                ? [
+                    {
+                      anchor: { path, offset: token?.offset },
+                      focus: {
+                        path,
+                        offset: token.offset + 1,
+                      },
+                      error: true,
+                    },
+                  ]
+                : [];
+            }
+
+            return [];
+          },
+        renderLeaf: (_editor) => (props) => {
+          console.log(props.leaf);
+          return props.leaf.error ? (
+            <CodeErrorHighlight {...props} />
+          ) : (
+            props.children
+          );
+        },
       }),
-      [evaluationRequests]
+      [evaluationRequests, results]
     ),
     results,
   };
