@@ -30,9 +30,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const line = lineResults[lineId];
   const lineResult = line?.results[0];
   const statement = computer.getStatement(line?.blockId, 0);
-  console.log('line:', line);
   const syntaxError = getSyntaxError(line);
-  console.log('syntaxError', syntaxError);
 
   return (
     <div {...attributes}>

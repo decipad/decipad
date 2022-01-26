@@ -18,20 +18,44 @@ function lineColFromLexerMessage(
   return [Number(line), Number(col)];
 }
 
+interface NearleyState {
+  dot: number;
+  rule: {
+    symbols: string[];
+  };
+}
+
+interface NearleyColumn {
+  states: NearleyState[];
+}
+
+interface NearleyParserInternals {
+  table: NearleyColumn[];
+  displayStateStack: (states: NearleyState[], lines: string[]) => void;
+  buildFirstStateStack: (
+    state: NearleyState,
+    lines: string[]
+  ) => NearleyState[];
+  getSymbolDisplay: (symbol: string) => string;
+}
+
 export class Parser extends NearleyParser {
+  // this extends nearley and replaces the error string generation when a
+  // parse error occurs.
   reportErrorCommon(
     this: Parser,
     lexerMessage: string,
     tokenDisplay: string
   ): string {
+    const self = this as unknown as NearleyParserInternals;
     const [message, , source, posistionedCaret] = lexerMessage.split('\n');
     const error: ISyntaxError = {
       message: 'Syntax error',
       source,
       posistionedCaret,
     };
-    const lastColumnIndex = this.table.length - 2;
-    const lastColumn = this.table[lastColumnIndex];
+    const lastColumnIndex = self.table.length - 2;
+    const lastColumn = self.table[lastColumnIndex];
     const expectantStates = lastColumn.states.filter((state) => {
       const nextSymbol = state.rule.symbols[state.dot];
       return nextSymbol && typeof nextSymbol !== 'string';
@@ -44,7 +68,7 @@ export class Parser extends NearleyParser {
     if (expectantStates.length === 0) {
       error.detailMessage = `Unexpected ${tokenDisplay}. I did not expect any more input. Here is the state of my parse table:\n`;
       const lines: string[] = [];
-      this.displayStateStack(lastColumn.states, lines);
+      self.displayStateStack(lastColumn.states, lines);
       error.detailMessage += lines.join('\n');
     } else {
       error.detailMessage = `Unexpected ${tokenDisplay}. Instead, I was expecting to see one of the following:`;
@@ -52,13 +76,13 @@ export class Parser extends NearleyParser {
       // - which shows you how this state came to be, step by step.
       // If there is more than one derivation, we only display the first one.
       const stateStacks = expectantStates.map((state) => {
-        return this.buildFirstStateStack(state, []) || [state];
-      }, this);
+        return self.buildFirstStateStack(state, []) || [state];
+      }, self);
       // Display each state that is expecting a terminal symbol next.
       error.expected = stateStacks.map((stateStack) => {
         const state = stateStack[0];
         const nextSymbol = state.rule.symbols[state.dot];
-        return this.getSymbolDisplay(nextSymbol);
+        return self.getSymbolDisplay(nextSymbol);
       });
     }
     return JSON.stringify(error);
