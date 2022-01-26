@@ -4,11 +4,10 @@ import Fraction from '@decipad/fraction';
 import { getDefined } from '@decipad/utils';
 import { RuntimeError, Realm } from '../../interpreter';
 import { F, getInstanceof } from '../../utils';
-import { Type, build as t } from '../../type';
+import { InferError, Type, build as t } from '../../type';
 import {
   Column,
   AnyValue,
-  FractionValue,
   fromJS,
   Scalar,
   Value,
@@ -44,24 +43,28 @@ const exponentiationFunctor = (
   const bValue = getDefined(values?.[1]);
   const ctx = getDefined(context, 'context should be defined');
 
-  let u: FractionValue;
+  let u: Fraction;
   if (a.unit && a.unit.args.length > 0) {
     const realm = new Realm(ctx);
     try {
-      u = simpleExpressionEvaluate(realm, bValue);
+      u = simpleExpressionEvaluate(realm, bValue).getData();
     } catch (err) {
-      return t.impossible(err);
-    }
-  } else {
-    [, u] = bValue.args;
-  }
-  return binopFunctor([a, removeUnit(b)]).mapType(
-    produce((arg1) => {
-      for (const unit of arg1.unit?.args ?? []) {
-        unit.exp = (unit.exp || F(1)).mul(u.getData());
+      if (err instanceof InferError) {
+        return t.impossible(err);
+      } else {
+        throw err;
       }
-    })
-  );
+    }
+    return binopFunctor([a, removeUnit(b)]).mapType(
+      produce((arg1) => {
+        for (const unit of arg1.unit?.args ?? []) {
+          unit.exp = (unit.exp || F(1)).mul(u);
+        }
+      })
+    );
+  } else {
+    return binopFunctor([a, removeUnit(b)]);
+  }
 };
 
 const roundFunctor: BuiltinSpec['functor'] = ([
