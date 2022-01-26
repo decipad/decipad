@@ -31,31 +31,17 @@ const commatizeEveryThreeDigits = (digits: string) => {
   return segments;
 };
 
-const removeFpArtifacts = (decimalPart: string) => {
-  if (decimalPart.length > 8) {
-    // Round to 8 places. If the rounding ends in zeroes,
-    // that's a heuristic telling us that the FP error has
-    // probably been eliminated
-    const rounded = Number(`0${decimalPart}`).toFixed(8);
-
-    const [, digits, zeroes] = rounded.match(/0\.(\d+?)(0+)$/) ?? [];
-    if (digits && zeroes) {
-      return `.${digits}`;
-    }
-  }
-
-  return decimalPart;
-};
-
 export const NumberResult = ({
   type,
   value,
 }: CodeResultProps<'number'>): ReturnType<FC> => {
   const fraction = new Fraction(value);
   const asString = fraction.toString();
+  console.log('VALUE:', asString);
 
   // Numbers' toString isn't always formatted like [-]####.###
   const basicNumberMatch = asString.match(/^(-?)(\d+)(\.\d+)?$/);
+  console.log('basicNumberMatch', basicNumberMatch);
   const unitPart = type.unit
     ? ` ${stringifyUnits(deserializeUnit(type.unit), fraction)}`
     : '';
@@ -71,7 +57,7 @@ export const NumberResult = ({
       <span>
         {sign}
         {formattedIntegerPart}
-        {decimalPart && removeFpArtifacts(decimalPart)}
+        {decimalPart}
         {unitPart}
       </span>
     );
