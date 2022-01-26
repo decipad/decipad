@@ -9,6 +9,7 @@ import {
   p12Bold,
 } from '../../primitives';
 import { Tooltip } from '..';
+import { Anchor } from '../../utils';
 
 const iconWrapperStyles = css({
   ...setCssVar('currentTextColor', codeErrorIconFill.rgb),
@@ -101,15 +102,15 @@ export const CodeError = ({
         </span>
       }
     >
-      <p css={messageStyles}>{userMessage}</p>
+      <span css={messageStyles}>{userMessage}</span>
       {detailMessage && <p css={detailMessageStyles}>{detailMessage}</p>}
       {expected && <p css={expectedStyles}>{expected.join(', ')}</p>}
       {bracketError && (
         <p css={bracketErrorStyles}>{bracketErrorMessage(bracketError)}</p>
       )}
-      <a css={urlStyles} href={url}>
+      <Anchor css={urlStyles} href={url}>
         Check our docs
-      </a>
+      </Anchor>
     </Tooltip>
   );
 };
