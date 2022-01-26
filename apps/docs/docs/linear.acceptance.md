@@ -124,3 +124,10 @@ A = 3
 SQRTZ = sqrt(A * 3)
 ==> 3
 ```
+
+## [ENG-307](https://linear.app/decipad/issue/ENG-307)
+
+```deci live
+1 cm^3 in cm3
+==> 1 cm3
+```
