@@ -46,10 +46,7 @@ const exponentiationFunctor = ([a, b]: Type[], values?: AST.Expression[], contex
     u = simpleExpressionEvaluate(realm, bValue);
   }
   catch(err){
-    if(err.spec.errType === 'complex-expression-exponent'){
-      return t.impossible(InferError.complexExpressionExponent());
-    }
-    throw err;
+    return t.impossible(err);
   }
   return binopFunctor([a, removeUnit(b)]).mapType(
     produce((arg1) => {

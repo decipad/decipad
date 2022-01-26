@@ -22,9 +22,7 @@ export function simpleExpressionEvaluate(
           return FractionValue.fromValue(node.args[1]);
         }
         default: {
-          throw new Error(
-            `only number literals are supported in exponent expressions but got ${node.args[0]}`
-          );
+          throw InferError.expectedButGot('number', node.args[0]);
         }
       }
     }

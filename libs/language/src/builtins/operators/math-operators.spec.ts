@@ -92,7 +92,12 @@ describe('math operators', () => {
     expect(operators.ln.fn?.(Math.E)).toBe(1);
   });
 
-  it('exponentiates number with unit', () => {
+  it('exponentiates number with unit', async () => {
+    const ctx = makeContext();
+    let expArg;
+
+    expArg = l(2);
+    await inferExpression(ctx, expArg);
     expect(
       operators['**'].functor?.(
         [
@@ -106,13 +111,15 @@ describe('math operators', () => {
           ]),
           t.number(),
         ],
-
-        [l(1), l(2)]
+        [l(1), expArg],
+        ctx
       )
     ).toMatchObject(
       t.number([{ unit: 'meters', exp: F(2), multiplier: F(1), known: false }])
     );
 
+    expArg = l('hey');
+    await inferExpression(ctx, expArg);
     expect(
       operators['**'].functor?.(
         [
@@ -126,11 +133,14 @@ describe('math operators', () => {
           ]),
           t.number(),
         ],
-
-        [l(1), l('hey')]
+        [l(1), expArg],
+        ctx
       )
-    ).toMatchObject(t.impossible('exponent value must be a literal number'));
+    //).toMatchObject(t.impossible('This operation requires a number and a string was entered'));
+    ).toMatchObject(t.impossible(InferError.expectedButGot('number', 'string')));
 
+    expArg = n('function-call', n('funcref', '+'), n('argument-list', l(2), l(2)));
+    await inferExpression(ctx, expArg);
     expect(
       operators['**'].functor?.(
         [
@@ -144,13 +154,20 @@ describe('math operators', () => {
           ]),
           t.number(),
         ],
-
         [
           l(1),
-          n('function-call', n('funcref', '+'), n('argument-list', l(2), l(2))),
-        ]
+          expArg
+        ],
+        ctx
       )
-    ).toMatchObject(t.impossible('exponent value must be a literal number'));
+    ).toEqual(t.number([
+            {
+              unit: 'meters',
+              exp: F(4),
+              multiplier: F(1),
+              known: false,
+            },
+          ]));
   });
 
   it('allows simple expressions as exponents of unit-ed values ', async () => {
