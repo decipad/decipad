@@ -24,6 +24,20 @@ it('renders decimal value', async () => {
   expect(container.textContent).toMatchInlineSnapshot(`"0.1"`);
 });
 
+it('renders super small decimal value', async () => {
+  const { container } = render(
+    <NumberResult {...await runCode(`0.0000000000000000000001`)} />
+  );
+  expect(container.textContent).toMatchInlineSnapshot(
+    `"0.0000000000000000000001"`
+  );
+});
+
+it('renders repetitive decimal', async () => {
+  const { container } = render(<NumberResult {...await runCode(`1/3`)} />);
+  expect(container.textContent).toMatchInlineSnapshot(`"0.(3)"`);
+});
+
 describe('units', () => {
   it('renders unit', async () => {
     const { container } = render(
