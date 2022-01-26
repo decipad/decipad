@@ -287,7 +287,7 @@ export class InferError {
 
   static complexExpressionExponent() {
     return new InferError({
-      errType: 'complex-expression-exponent'
+      errType: 'complex-expression-exponent',
     });
   }
 

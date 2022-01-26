@@ -31,11 +31,14 @@ export function simpleExpressionEvaluate(
       const funcArgs = getOfType('argument-list', node.args[1]).args;
       const args = funcArgs.map((arg) => simpleExpressionEvaluate(realm, arg));
       const argTypes = funcArgs.map((arg) =>
-        getDefined(realm.inferContext.nodeTypes.get(arg), 'exponent type should be defined')
+        getDefined(
+          realm.inferContext.nodeTypes.get(arg),
+          'exponent type should be defined'
+        )
       );
       const returnType = getDefined(realm.inferContext.nodeTypes.get(node));
       const res = callBuiltin(realm, funcName, args, argTypes, returnType);
-      if(!(res instanceof FractionValue)){
+      if (!(res instanceof FractionValue)) {
         throw InferError.complexExpressionExponent();
       }
       return res;
@@ -45,4 +48,3 @@ export function simpleExpressionEvaluate(
     }
   }
 }
-

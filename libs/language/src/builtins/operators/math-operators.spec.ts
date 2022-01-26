@@ -95,11 +95,11 @@ describe('math operators', () => {
   const exponentTestHelper = async (expArg: AST.Expression) => {
     const ctx = makeContext();
     await inferExpression(ctx, expArg);
-    return {ctx, expArg}
+    return { ctx, expArg };
   };
 
   it('exponentiates number with unit (1)', async () => {
-    const {ctx, expArg} = await exponentTestHelper(l(2));
+    const { ctx, expArg } = await exponentTestHelper(l(2));
     expect(
       operators['**'].functor?.(
         [
@@ -122,7 +122,7 @@ describe('math operators', () => {
   });
 
   it('exponentiates number with unit (2)', async () => {
-    const {ctx, expArg} = await exponentTestHelper(l('hey'));
+    const { ctx, expArg } = await exponentTestHelper(l('hey'));
     expect(
       operators['**'].functor?.(
         [
@@ -139,11 +139,15 @@ describe('math operators', () => {
         [l(1), expArg],
         ctx
       )
-    ).toMatchObject(t.impossible(InferError.expectedButGot('number', 'string')));
+    ).toMatchObject(
+      t.impossible(InferError.expectedButGot('number', 'string'))
+    );
   });
 
   it('exponentiates number with unit (3)', async () => {
-    const {ctx, expArg} = await exponentTestHelper(n('function-call', n('funcref', '+'), n('argument-list', l(2), l(2))));
+    const { ctx, expArg } = await exponentTestHelper(
+      n('function-call', n('funcref', '+'), n('argument-list', l(2), l(2)))
+    );
     expect(
       operators['**'].functor?.(
         [
@@ -157,24 +161,23 @@ describe('math operators', () => {
           ]),
           t.number(),
         ],
-        [
-          l(1),
-          expArg
-        ],
+        [l(1), expArg],
         ctx
       )
-    ).toEqual(t.number([
-            {
-              unit: 'meters',
-              exp: F(4),
-              multiplier: F(1),
-              known: false,
-            },
-          ]));
+    ).toEqual(
+      t.number([
+        {
+          unit: 'meters',
+          exp: F(4),
+          multiplier: F(1),
+          known: false,
+        },
+      ])
+    );
   });
 
-  it('exponentiation allows simple expressions as exponents of unit-ed values ', async () => {
-    const {ctx, expArg} = await exponentTestHelper(c('/', l(1), l(2)));
+  it('exponentiation allows simple expressions as exponents of unit-ed values', async () => {
+    const { ctx, expArg } = await exponentTestHelper(c('/', l(1), l(2)));
     expect(
       operators['**'].functor?.(
         [
@@ -188,24 +191,25 @@ describe('math operators', () => {
           ]),
           t.number(),
         ],
-        [
-          l(30),
-          expArg
-        ],
+        [l(30), expArg],
         ctx
       )
-    ).toEqual(t.number([
-            {
-              unit: 'meters',
-              exp: F(1,2),
-              multiplier: F(1),
-              known: false,
-            },
-          ]));
+    ).toEqual(
+      t.number([
+        {
+          unit: 'meters',
+          exp: F(1, 2),
+          multiplier: F(1),
+          known: false,
+        },
+      ])
+    );
   });
 
-  it('exponentiation does not allow >0 dimensioned functions as exponents of unit-ed values ', async () => {
-    const {ctx, expArg} = await exponentTestHelper(c('*', col(1, 2, 3), l(2)));
+  it('exponentiation does not allow >0 dimensioned functions as exponents of unit-ed values', async () => {
+    const { ctx, expArg } = await exponentTestHelper(
+      c('*', col(1, 2, 3), l(2))
+    );
     expect(
       operators['**'].functor?.(
         [
@@ -217,12 +221,9 @@ describe('math operators', () => {
               known: false,
             },
           ]),
-          t.column(t.number(), 3)
+          t.column(t.number(), 3),
         ],
-        [
-          l(30),
-          expArg
-        ],
+        [l(30), expArg],
         ctx
       )
     ).toMatchObject(t.impossible(InferError.complexExpressionExponent()));
