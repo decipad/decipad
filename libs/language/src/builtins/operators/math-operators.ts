@@ -2,9 +2,9 @@
 import produce from 'immer';
 import Fraction from '@decipad/fraction';
 import { getDefined } from '@decipad/utils';
-import { RuntimeError } from '../../interpreter';
+import { RuntimeError, Realm } from '../../interpreter';
 import { F, getInstanceof } from '../../utils';
-import { Type, InferError, build as t } from '../../type';
+import { Type, build as t } from '../../type';
 import {
   Column,
   AnyValue,
@@ -19,8 +19,8 @@ import { dateOverloads } from '../dateOverloads';
 import { BuiltinSpec } from '../interfaces';
 import { compare } from '../../interpreter/compare-values';
 import { Context } from '../../infer';
-import { Realm } from '../../interpreter';
-import {simpleExpressionEvaluate} from '../../interpreter/simple-expression-evaluate';
+
+import { simpleExpressionEvaluate } from '../../interpreter/simple-expression-evaluate';
 
 const ZERO = new Fraction(0);
 
@@ -36,17 +36,24 @@ const removeUnit = produce((t: Type) => {
   if (t.type === 'number') t.unit = null;
 });
 
-const exponentiationFunctor = ([a, b]: Type[], values?: AST.Expression[], context?: Context) => {
-  const bValue = getDefined((values)?.[1]);
+const exponentiationFunctor = (
+  [a, b]: Type[],
+  values?: AST.Expression[],
+  context?: Context
+) => {
+  const bValue = getDefined(values?.[1]);
   const ctx = getDefined(context, 'context should be defined');
 
   let u: FractionValue;
-  try {
+  if (a.unit && a.unit.args.length > 0) {
     const realm = new Realm(ctx);
-    u = simpleExpressionEvaluate(realm, bValue);
-  }
-  catch(err){
-    return t.impossible(err);
+    try {
+      u = simpleExpressionEvaluate(realm, bValue);
+    } catch (err) {
+      return t.impossible(err);
+    }
+  } else {
+    [, u] = bValue.args;
   }
   return binopFunctor([a, removeUnit(b)]).mapType(
     produce((arg1) => {

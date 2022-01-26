@@ -2,8 +2,8 @@ import { fromJS } from '../../interpreter/Value';
 import { InferError, build as t } from '../../type';
 import { col, c, n, l, F, U } from '../../utils';
 import { mathOperators as operators } from './math-operators';
-import { makeContext } from '../../infer';
-import { inferExpression } from '../../infer';
+import { makeContext, inferExpression } from '../../infer';
+import { AST } from '../../parser';
 
 describe('math operators', () => {
   it('rounds a number', () => {
@@ -92,7 +92,7 @@ describe('math operators', () => {
     expect(operators.ln.fn?.(Math.E)).toBe(1);
   });
 
-  const exponentTestHelper = async (expArg) => {
+  const exponentTestHelper = async (expArg: AST.Expression) => {
     const ctx = makeContext();
     await inferExpression(ctx, expArg);
     return {ctx, expArg}
