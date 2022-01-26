@@ -82,7 +82,6 @@ export function parseUnit(unitString: string): Unit {
     return {
       unit: unitString,
       exp: F(1),
-      multiplier: F(1),
       known: true,
     };
   } else {
@@ -93,7 +92,6 @@ export function parseUnit(unitString: string): Unit {
 
     if (!known && smallPrefix) {
       name = unitString;
-      multiplier = F(1);
     }
 
     return {

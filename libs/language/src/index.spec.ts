@@ -1562,6 +1562,13 @@ describe('unit conversion', () => {
       `Result([ [ 1.68 hours, 0.83 hours ], [ 1.68 hours, 0.83 hours ], [ 1.68 hours, 0.83 hours ] ])`
     );
   });
+
+  it.only('converts autoexpanding units correctly', async () => {
+    expect(await runCode(`1000 milliliters in liters`)).toMatchObject({
+      value: F(1),
+      type: t.number(U('liters')),
+    });
+  });
 });
 
 describe('user-defined units', () => {

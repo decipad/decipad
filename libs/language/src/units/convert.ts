@@ -7,11 +7,7 @@ import { Unit, Units } from '../type/unit-type';
 import { simplifyUnits, stringifyUnits } from '../type/units';
 
 function areQuantityUnitsCompatible(a: Unit, b: Unit): boolean {
-  return (
-    a.unit === b.unit &&
-    a.exp.compare(b.exp) === 0 &&
-    a.multiplier.compare(b.multiplier) === 0
-  );
+  return a.unit === b.unit && a.exp.compare(b.exp) === 0;
 }
 
 function baseQuantityUnits(units: Units | null): Units | null {
@@ -25,7 +21,6 @@ function baseQuantityUnits(units: Units | null): Units | null {
           const knownUnit = getUnitByName(unit.unit);
           return produce(unit, (unit) => {
             unit.unit = knownUnit ? knownUnit.baseQuantity : unit.unit;
-            unit.multiplier = new Fraction(1);
           });
         });
       });
@@ -68,20 +63,6 @@ export function toExpandedBaseQuantity(
   return [expandedUnits, convert(n)];
 }
 
-function convertToOutputMultipliers(
-  n: Fraction,
-  fromUnits: Units | null,
-  toUnits: Units | null
-): Fraction {
-  const from = (fromUnits?.args ?? []).reduce((n, { multiplier, exp }) => {
-    return n.mul(multiplier.pow(new Fraction(exp)));
-  }, n);
-  const to = (toUnits?.args ?? []).reduce((n, { multiplier, exp }) => {
-    return n.div(multiplier.pow(new Fraction(exp)));
-  }, from);
-  return to;
-}
-
 export function fromExpandedBaseQuantity(
   n: Fraction,
   targetUnits: Units
@@ -103,13 +84,11 @@ export function convertBetweenUnits(
     );
   }
   const [expandedUnits, expandedN] = toExpandedBaseQuantity(n, from);
-  const [outputUnits, revertedN] = fromExpandedBaseQuantity(expandedN, to);
-
-  const convertedN = convertToOutputMultipliers(
-    revertedN,
-    expandedUnits,
-    outputUnits
+  console.log(
+    `(1) ${n.toString()} ${stringifyUnits(
+      from
+    )} = ${expandedN.toString()} ${stringifyUnits(expandedUnits)}`
   );
-
-  return convertedN;
+  const [, revertedN] = fromExpandedBaseQuantity(expandedN, to);
+  return revertedN;
 }
