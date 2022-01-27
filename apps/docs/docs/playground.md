@@ -7,6 +7,11 @@ sidebar_position: 350
 Here you can freely try the Decipad:
 
 ```deci live
+nuno = 10 kg
+nuno in g
+```
+
+```deci live
 nuno = 100 kg
-2 tonnes in nuno
+10 nuno in nuno
 ```

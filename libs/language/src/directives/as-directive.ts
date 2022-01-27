@@ -30,6 +30,15 @@ function multiplyUnitMultipliers(units: Units | null | undefined): Fraction {
   );
 }
 
+function multiplyUnitMultipliersIfNeedsEnforcing(
+  units: Units | null | undefined
+): Fraction {
+  return (units?.args || []).reduce(
+    (acc, unit) => (unit.enforceMultiplier ? acc.mul(unit.multiplier) : acc),
+    F(1)
+  );
+}
+
 export async function getType(
   { infer }: GetTypeCtx,
   expr: AST.Expression,
@@ -46,30 +55,31 @@ export async function getType(
   const { unit } = unitExpressionType.reducedToLowest();
   let targetUnit = unit;
   if (unitExpr.type === 'ref' && unit && isUserUnit(unitExpr, unit)) {
-    console.log(
-      'user unit',
-      stringifyUnits(unit),
-      multiplyUnitMultipliers(unit).toString()
-    );
+    console.log('is user unit');
     targetUnit = U(getIdentifierString(unitExpr), {
       known: false,
       aliasFor: unit,
     });
   }
-  return automapTypes([expressionType], ([expressionType]: Type[]): Type => {
-    const sourceUnits = expressionType.unit;
-    if (!sourceUnits || sourceUnits.args.length === 0) {
+  const ret = automapTypes(
+    [expressionType],
+    ([expressionType]: Type[]): Type => {
+      const sourceUnits = expressionType.unit;
+      if (!sourceUnits || sourceUnits.args.length === 0) {
+        return t.number(targetUnit);
+      }
+
+      if (unit && !areUnitsConvertible(sourceUnits, unit)) {
+        return t.impossible(
+          InferError.cannotConvertBetweenUnits(sourceUnits, unit)
+        );
+      }
+
       return t.number(targetUnit);
     }
-
-    if (unit && !areUnitsConvertible(sourceUnits, unit)) {
-      return t.impossible(
-        InferError.cannotConvertBetweenUnits(sourceUnits, unit)
-      );
-    }
-
-    return t.number(targetUnit);
-  });
+  );
+  console.log('getType returns', ret.unit);
+  return ret;
 }
 
 function inlineUnitAliases(units: Units | null): Units | undefined {
@@ -79,9 +89,15 @@ function inlineUnitAliases(units: Units | null): Units | undefined {
   return produce(units, (units) => {
     units.args = units.args.reduce<Unit[]>((units, oneUnit) => {
       if (oneUnit.aliasFor != null) {
+        console.log('ALIAS HERE');
         const unit = getDefined(inlineUnitAliases(oneUnit.aliasFor));
         for (const u of unit.args) {
-          units.push(u);
+          units.push(
+            produce(u, (unit) => {
+              console.log('ENFORCING MULTIPLIER');
+              unit.enforceMultiplier = true;
+            })
+          );
         }
       } else {
         units.push(oneUnit);
@@ -104,10 +120,16 @@ export async function getValue(
     `units needs to be a number`
   );
 
+  console.log('unitsData:', unitsData.toString());
+
   const expressionType = await getNodeType(expression);
+
   const sourceUnits = expressionType.reducedToLowest().unit;
   const targetUnitsExpressionType = await getNodeType(unitsExpression);
-  const units = inlineUnitAliases(targetUnitsExpressionType.unit);
+  console.log('targetUnitsExpressionType.unit', targetUnitsExpressionType.unit);
+  const units = targetUnitsExpressionType.unit;
+
+  console.log('units:', units?.args);
 
   return automapValues([expressionType], [evalResult], ([value]) => {
     if (value instanceof TimeQuantity) {
@@ -129,6 +151,7 @@ export async function getValue(
     }
 
     if (value instanceof FractionValue) {
+      isUserUnit(unitsExpression, units);
       const unitDivFactor = unitsData.div(multiplyUnitMultipliers(units));
       if (!units || !sourceUnits || sourceUnits.args.length < 1) {
         return fromJS(value.getData().div(unitDivFactor));

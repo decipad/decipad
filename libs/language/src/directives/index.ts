@@ -18,6 +18,7 @@ const getDirective = (directiveName: string, argCount: number) => {
 };
 
 export const expandDirectiveToType = (
+  root: AST.Expression,
   ctx: Context,
   name: string,
   args: AST.Node[]

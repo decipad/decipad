@@ -1498,7 +1498,7 @@ describe('unit conversion', () => {
 });
 
 describe('user-defined units', () => {
-  it.only('a unit can be defined by the user', async () => {
+  it('a unit can be defined by the user', async () => {
     expect(
       await runCode(`
       nuno = 100 kg
@@ -1506,7 +1506,7 @@ describe('user-defined units', () => {
     `)
     ).toMatchObject({
       value: F(20),
-      type: t.number(U('nuno', { known: false })),
+      type: t.number(U('nuno', { known: false, multiplier: F(1, 1000) })),
     });
   });
 
