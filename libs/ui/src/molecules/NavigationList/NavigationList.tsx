@@ -1,9 +1,8 @@
 import { css } from '@emotion/react';
-import { ReactNode, Children, FC } from 'react';
+import { Children, FC, ReactNode } from 'react';
 import { isElement } from 'react-is';
-
-import { NavigationItem } from '../../atoms';
 import { WorkspaceItem } from '..';
+import { Divider, NavigationItem } from '../../atoms';
 
 const styles = css({
   display: 'grid',
@@ -25,7 +24,9 @@ export const NavigationList = ({
         }
         if (
           isElement(child) &&
-          (child.type === NavigationItem || child.type === WorkspaceItem)
+          (child.type === NavigationItem ||
+            child.type === WorkspaceItem ||
+            child.type === Divider)
         ) {
           return <li>{child}</li>;
         }

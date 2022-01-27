@@ -1,6 +1,6 @@
-import { FC } from 'react';
-import { css } from '@emotion/react';
 import { docs } from '@decipad/routing';
+import { css } from '@emotion/react';
+import { FC } from 'react';
 import { Divider, NavigationItem } from '../../atoms';
 import { Chat, Docs, Folder, Settings } from '../../icons';
 import { NavigationList } from '../../molecules';
@@ -36,6 +36,7 @@ export const WorkspaceNavigation = ({
         <NavigationItem href="https://discord.gg/HwDMqwbGmc" icon={<Chat />}>
           <span css={itemTextStyles}>Join our Discord</span>
         </NavigationItem>
+        <Divider />
         <NavigationItem href={preferencesHref} icon={<Settings />}>
           <span css={itemTextStyles}>Preferences</span>
         </NavigationItem>
