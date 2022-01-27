@@ -31,6 +31,10 @@ const topbarLeftSideStyles = css({
   gap: '6px',
 });
 
+const sharedTopbarLeftSideStyles = css(topbarLeftSideStyles, {
+  gridTemplateColumns: 'auto auto',
+});
+
 const topbarRightSideStyles = css({
   flexGrow: 1,
 
@@ -71,7 +75,7 @@ export const NotebookTopbar = ({
   return (
     <div css={topbarWrapperStyles}>
       {/* Left side */}
-      <div css={topbarLeftSideStyles}>
+      <div css={[topbarLeftSideStyles, !isAdmin && sharedTopbarLeftSideStyles]}>
         {isAdmin && (
           <IconButton href={workspaceHref}>
             <LeftArrow />
