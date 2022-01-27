@@ -880,18 +880,8 @@ describe('number units work together', () => {
         10 centimeters
       `)
     ).toMatchObject({
-      value: F(10),
-      type: t.number({
-        type: 'units',
-        args: [
-          {
-            unit: 'meters',
-            exp: F(1),
-            multiplier: new Fraction(0.01),
-            known: true,
-          },
-        ],
-      }),
+      value: F(10, 100),
+      type: t.number(U('meters', { multiplier: F(1, 100) })),
     });
   });
 
@@ -902,17 +892,7 @@ describe('number units work together', () => {
       `)
     ).toMatchObject({
       value: F(6),
-      type: t.number({
-        type: 'units',
-        args: [
-          {
-            unit: 'meters',
-            exp: F(1),
-            multiplier: new Fraction(1),
-            known: true,
-          },
-        ],
-      }),
+      type: t.number(U('meters')),
     });
   });
 
@@ -922,7 +902,7 @@ describe('number units work together', () => {
         10 centimeters + 2 centimeters
       `)
     ).toMatchObject({
-      value: F(12),
+      value: F(12, 100),
       type: t.number({
         type: 'units',
         args: [
@@ -944,17 +924,7 @@ describe('number units work together', () => {
       `)
     ).toMatchObject({
       value: F(21, 10),
-      type: t.number({
-        type: 'units',
-        args: [
-          {
-            unit: 'meters',
-            exp: F(1),
-            multiplier: new Fraction(1),
-            known: true,
-          },
-        ],
-      }),
+      type: t.number(U('meters')),
     });
   });
 
@@ -977,70 +947,26 @@ describe('number units work together', () => {
 
   it('multiplies units', async () => {
     expect(await runCode(`10 kilometers * 3 hours`)).toMatchObject({
-      value: F(30, 1),
-      type: t.number({
-        type: 'units',
-        args: [
-          {
-            unit: 'hours',
-            exp: F(1),
-            multiplier: new Fraction(1),
-            known: true,
-          },
-          {
-            unit: 'meters',
-            exp: F(1),
-            multiplier: new Fraction(1000),
-            known: true,
-          },
-        ],
-      }),
+      value: F(30000, 1),
+      type: t.number(U([u('hours'), u('meters', { multiplier: F(1000) })])),
     });
   });
 
   it('can use divided units', async () => {
     expect(await runCode(`3 kilometers/minute`)).toMatchObject({
-      value: F(3, 1),
-      type: t.number({
-        type: 'units',
-        args: [
-          {
-            unit: 'meters',
-            exp: F(1),
-            multiplier: new Fraction(1000),
-            known: true,
-          },
-          {
-            unit: 'minutes',
-            exp: F(-1),
-            multiplier: new Fraction(1),
-            known: true,
-          },
-        ],
-      }),
+      value: F(3000),
+      type: t.number(
+        U([u('meters', { multiplier: F(1000) }), u('minutes', { exp: F(-1) })])
+      ),
     });
   });
 
   it('divides two simple units', async () => {
     expect(await runCode(`3 kilometers / 1 minute`)).toMatchObject({
-      value: F(3, 1),
-      type: t.number({
-        type: 'units',
-        args: [
-          {
-            unit: 'meters',
-            exp: F(1),
-            multiplier: new Fraction(1000),
-            known: true,
-          },
-          {
-            unit: 'minutes',
-            exp: F(-1),
-            multiplier: new Fraction(1),
-            known: true,
-          },
-        ],
-      }),
+      value: F(3000, 1),
+      type: t.number(
+        U([u('meters', { multiplier: F(1000) }), u('minutes', { exp: F(-1) })])
+      ),
     });
   });
 
@@ -1211,7 +1137,7 @@ describe('number units work together', () => {
     expect(
       await runCode(`1 joule/meter^2 + 2 calories/inch^2 as kg/second^2`)
     ).toMatchObject({
-      value: F(209216129, 16129),
+      value: F(209216129000, 16129),
       type: t.number(
         U([
           u('g', { multiplier: new Fraction(1000) }),
@@ -1279,7 +1205,7 @@ describe('number units work together', () => {
     const run = await runCode(`1 cm in mm`);
 
     expect(run).toMatchObject({
-      value: F(10),
+      value: F(1, 100),
       type: t.number(U([u('m', { multiplier: new Fraction(0.001) })])),
     });
   });
@@ -1288,7 +1214,7 @@ describe('number units work together', () => {
     const run = await runCode(`1 decimetre in centimetre`);
 
     expect(run).toMatchObject({
-      value: F(10),
+      value: F(1, 10),
       type: t.number(U([u('metre', { multiplier: new Fraction(0.01) })])),
     });
   });
@@ -1297,7 +1223,7 @@ describe('number units work together', () => {
     const run = await runCode(`1 cm in millimetre`);
 
     expect(run).toMatchObject({
-      value: F(10),
+      value: F(1, 100),
       type: t.number(U([u('metre', { multiplier: new Fraction(1, 1000) })])),
     });
   });
@@ -1306,7 +1232,7 @@ describe('number units work together', () => {
     const run = await runCode(`1 mm in nm`);
 
     expect(run).toMatchObject({
-      value: F(1_000_000),
+      value: F(1, 1000),
       type: t.number(
         U([u('m', { multiplier: new Fraction(1, 1_000_000_000) })])
       ),
@@ -1317,7 +1243,7 @@ describe('number units work together', () => {
     const run = await runCode(`1 mm in μm`);
 
     expect(run).toMatchObject({
-      value: F(1_000),
+      value: F(1, 1000),
       type: t.number(U([u('m', { multiplier: new Fraction(0.000001) })])),
     });
   });
@@ -1326,7 +1252,7 @@ describe('number units work together', () => {
     const run = await runCode(`1 cF + 1 cF`);
 
     expect(run).toMatchObject({
-      value: F(2),
+      value: F(2, 100),
       type: t.number(U([u('F', { multiplier: new Fraction(1, 100) })])),
     });
   });
@@ -1335,7 +1261,7 @@ describe('number units work together', () => {
     const run = await runCode(`1 centifarad + 1 centifarad`);
 
     expect(run).toMatchObject({
-      value: F(2),
+      value: F(2, 100),
       type: t.number(U([u('farads', { multiplier: new Fraction(1, 100) })])),
     });
   });
@@ -1483,7 +1409,7 @@ describe('number units work together', () => {
 
   it("nonscalar unit conversions don't get in the way", async () => {
     expect(await runCode(`44 zettabytes/year`)).toMatchObject({
-      value: F(44),
+      value: F(44000000000000000000000),
       type: t.number(
         U([u('bytes', { multiplier: F(1e21) }), u('years', { exp: F(-1) })])
       ),
@@ -1563,7 +1489,7 @@ describe('unit conversion', () => {
     );
   });
 
-  it.only('converts autoexpanding units correctly', async () => {
+  it('converts autoexpanding units correctly', async () => {
     expect(await runCode(`1000 milliliters in liters`)).toMatchObject({
       value: F(1),
       type: t.number(U('liters')),

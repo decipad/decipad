@@ -3,6 +3,7 @@ import Fraction from '@decipad/fraction';
 export interface TUnit<TNumberType = Fraction> {
   unit: string;
   exp: TNumberType;
+  multiplier: TNumberType;
   known: boolean;
   aliasFor?: Units;
 }

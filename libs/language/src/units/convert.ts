@@ -83,12 +83,12 @@ export function convertBetweenUnits(
       )} and ${stringifyUnits(to)}`
     );
   }
-  const [expandedUnits, expandedN] = toExpandedBaseQuantity(n, from);
-  console.log(
-    `(1) ${n.toString()} ${stringifyUnits(
-      from
-    )} = ${expandedN.toString()} ${stringifyUnits(expandedUnits)}`
-  );
+  const [, expandedN] = toExpandedBaseQuantity(n, from);
+  // console.log(
+  //   `(1) ${n.toString()} ${stringifyUnits(
+  //     from
+  //   )} = ${expandedN.toString()} ${stringifyUnits(expandedUnits)}`
+  // );
   const [, revertedN] = fromExpandedBaseQuantity(expandedN, to);
   return revertedN;
 }

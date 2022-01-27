@@ -82,16 +82,20 @@ export function parseUnit(unitString: string): Unit {
     return {
       unit: unitString,
       exp: F(1),
+      multiplier: F(1),
       known: true,
     };
   } else {
-    let [multiplier, name] = trimPrefix(unitString);
+    const trimResult = trimPrefix(unitString);
+    let multiplier = trimResult[0];
+    let name = trimResult[1];
     const known = knowsUnit(name);
 
     const smallPrefix = unitString.length - name.length < 3;
 
     if (!known && smallPrefix) {
       name = unitString;
+      multiplier = F(1);
     }
 
     return {

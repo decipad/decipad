@@ -35,13 +35,16 @@ function convertingBy(mul: Fraction): Converter {
 }
 
 function expandUnitWith(unit: Unit, expansion: BaseQuantityExpansion): Unit[] {
+  let first = true;
   return expansion.expandedUnits.map((expandedUnit) => {
     const targetUnitName = baseUnitForBaseQuantity(expandedUnit.baseQuantity);
     const newUnit = {
       unit: targetUnitName,
       exp: expandedUnit.exp.mul(unit.exp),
+      multiplier: first ? unit.multiplier.pow(Number(expandedUnit.exp)) : F(1),
       known: true,
     };
+    first = false;
     return newUnit;
   });
 }

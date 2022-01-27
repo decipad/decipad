@@ -169,11 +169,7 @@ export const matchUnitArraysForColumn = (
       return false;
     }
 
-    return (
-      left.unit === right.unit &&
-      left.multiplier.compare(right.multiplier) === 0 &&
-      left.exp.compare(right.exp) === 0
-    );
+    return left.unit === right.unit && left.exp.compare(right.exp) === 0;
   });
 };
 
@@ -283,24 +279,13 @@ const isInteger = (f: Fraction): boolean => {
 const stringifyUnit = (unit: Unit, prettify = true) => {
   const symbol = singular(unit.unit);
   const pretty = prettyForSymbol[symbol];
-  let isSymbol = unitIsSymbol(symbol);
   let baseUnitName = unit.unit;
 
   if (prettify && pretty) {
-    isSymbol = true;
     baseUnitName = pretty;
   }
 
-  const multiPrefix = unit.multiplier ? unit.multiplier.valueOf() : 1;
-  const prefix = multipliersToPrefixes[multiPrefix as AvailablePrefixes];
-  const result = [
-    prefix != null
-      ? isSymbol
-        ? prefix[0]
-        : prefix[1]
-      : multiPrefix.toString(),
-    baseUnitName,
-  ];
+  const result = [baseUnitName];
 
   const { exp } = unit;
   if (exp.compare(F(1)) !== 0) {

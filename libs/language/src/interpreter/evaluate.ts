@@ -2,7 +2,7 @@ import pSeries from 'p-series';
 
 import { AST } from '..';
 import { callBuiltin } from '../builtins';
-import { getOfType, getDefined, getIdentifierString } from '../utils';
+import { getOfType, getDefined, getIdentifierString, F } from '../utils';
 import { dateNodeToTimeUnit, getDateFromAstForm } from '../date';
 import { resolve as resolveData } from '../data';
 import { expandDirectiveToValue } from '../directives';
@@ -48,7 +48,11 @@ export async function evaluate(
       if (value != null) {
         return value;
       }
-      return Scalar.fromValue(1);
+      const type = realm.getTypeAt(node);
+      const unit = getDefined(type.unit);
+      return Scalar.fromValue(
+        unit.args.reduce((acc, unit) => unit.multiplier.mul(acc), F(1))
+      );
     }
     case 'externalref': {
       const { value } = getDefined(realm.externalData.get(node.args[0]));

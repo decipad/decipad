@@ -12,7 +12,7 @@ import { build as t, InferError, Type, Unit, Units } from '../type';
 import { matchUnitArrays, stringifyUnits } from '../type/units';
 import { areUnitsConvertible, convertBetweenUnits, parseUnit } from '../units';
 import type { GetTypeCtx, GetValueCtx, Directive } from './types';
-import { getIdentifierString, getInstanceof, U, u } from '../utils';
+import { F, getIdentifierString, getInstanceof, U, u } from '../utils';
 
 function isUserUnit(exp: AST.Ref, targetUnit: Units) {
   const unit: Units = {
@@ -74,6 +74,13 @@ function inlineUnitAliases(unit: Units): Units {
   });
 }
 
+function multiplyUnitsMultipliers(units: Units | null): Fraction {
+  if (!units) {
+    return F(1);
+  }
+  return units.args.reduce((acc, unit) => acc.mul(unit.multiplier), F(1));
+}
+
 export async function getValue(
   { evaluate, getNodeType }: GetValueCtx,
   expression: Expression,
@@ -115,13 +122,13 @@ export async function getValue(
 
     if (value instanceof FractionValue) {
       if (!units || !sourceUnits || sourceUnits.args.length < 1) {
-        return fromJS(value.getData().div(unitsData));
+        return fromJS(value.getData());
       }
-      const converted = convertBetweenUnits(
-        value.getData(),
-        sourceUnits,
-        units
-      ).div(unitsData);
+
+      const converted = convertBetweenUnits(value.getData(), sourceUnits, units)
+        .div(unitsData)
+        .mul(multiplyUnitsMultipliers(targetUnitsExpressionType.unit));
+      console.log(`converted = ${converted.toString()}`);
       return fromJS(converted);
     }
 
