@@ -19,17 +19,25 @@ it('renders formatted value', async () => {
   expect(container.textContent).toMatchInlineSnapshot(`"10,000"`);
 });
 
+it('renders zero', async () => {
+  const { container } = render(<NumberResult {...await runCode(`0`)} />);
+  expect(container.textContent).toMatchInlineSnapshot(`"0"`);
+});
+
+it('renders 0.0', async () => {
+  const { container } = render(<NumberResult {...await runCode(`0.0`)} />);
+  expect(container.textContent).toMatchInlineSnapshot(`"0"`);
+});
+
 it('renders decimal value', async () => {
   const { container } = render(<NumberResult {...await runCode(`0.1`)} />);
   expect(container.textContent).toMatchInlineSnapshot(`"0.1"`);
 });
 
 it('renders super small decimal value', async () => {
-  const { container } = render(
-    <NumberResult {...await runCode(`0.0000000000000000000001`)} />
-  );
+  const { container } = render(<NumberResult {...await runCode(`10^-20`)} />);
   expect(container.textContent).toMatchInlineSnapshot(
-    `"0.0000000000000000000001"`
+    `"0.00000000000000000001"`
   );
 });
 

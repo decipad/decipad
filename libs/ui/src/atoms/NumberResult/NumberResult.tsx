@@ -59,6 +59,9 @@ const removeFpArtifacts = (decimalPart: string) => {
 
 const toString = (f: Fraction, decimalPlaces = 15): string => {
   const s = f.toString(decimalPlaces);
+  if (s === '0') {
+    return s;
+  }
   if (firstIndexOfNonZero(s) < 0) {
     return toString(f, decimalPlaces + 1);
   }
