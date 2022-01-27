@@ -13,7 +13,10 @@ function multipliersFor(units: Units | SerializedUnits): Fraction {
 
 export function convertToMultiplierUnit(
   n: Fraction,
-  units: Units | SerializedUnits
+  units: Units | SerializedUnits | null
 ): Fraction {
+  if (!units) {
+    return n;
+  }
   return n.div(multipliersFor(units));
 }
