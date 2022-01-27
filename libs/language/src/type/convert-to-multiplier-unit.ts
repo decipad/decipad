@@ -1,11 +1,19 @@
 import Fraction from '@decipad/fraction';
-import { Units } from '../type';
+import { Units, SerializedUnits } from '.';
 import { F } from '../utils';
 
-function multipliersFor(units: Units): Fraction {
-  return units.args.reduce((acc, unit) => acc.mul(unit.multiplier), F(1));
+function multipliersFor(units: Units | SerializedUnits): Fraction {
+  let acc = F(1);
+  for (const unit of units.args) {
+    acc = acc.mul(new Fraction(unit.multiplier as Fraction));
+  }
+
+  return acc;
 }
 
-export function convertToMultiplierUnit(n: Fraction, units: Units): Fraction {
+export function convertToMultiplierUnit(
+  n: Fraction,
+  units: Units | SerializedUnits
+): Fraction {
   return n.div(multipliersFor(units));
 }

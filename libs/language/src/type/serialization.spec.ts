@@ -12,8 +12,8 @@ import {
 const meter: Unit = { unit: 'meter', exp: F(1), multiplier: F(1), known: true };
 const smeter: SerializedUnit = {
   unit: 'meter',
-  exp: '1',
-  multiplier: '1',
+  exp: { n: 1, d: 1, s: 1 },
+  multiplier: { n: 1, d: 1, s: 1 },
   known: true,
 };
 const errorCause = InferError.expectedButGot('A', 'B');
