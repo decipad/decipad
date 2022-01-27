@@ -7,5 +7,6 @@ sidebar_position: 350
 Here you can freely try the Decipad:
 
 ```deci live
-1 km in centimeters
+nuno = 100 kg
+2 tonnes in nuno
 ```

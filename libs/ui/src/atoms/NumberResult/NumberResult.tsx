@@ -37,11 +37,9 @@ export const NumberResult = ({
 }: CodeResultProps<'number'>): ReturnType<FC> => {
   const fraction = new Fraction(value);
   const asString = fraction.toString();
-  console.log('VALUE:', asString);
 
   // Numbers' toString isn't always formatted like [-]####.###
   const basicNumberMatch = asString.match(/^(-?)(\d+)(\.\d+)?$/);
-  console.log('basicNumberMatch', basicNumberMatch);
   const unitPart = type.unit
     ? ` ${stringifyUnits(deserializeUnit(type.unit), fraction)}`
     : '';

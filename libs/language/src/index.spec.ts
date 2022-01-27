@@ -1498,7 +1498,7 @@ describe('unit conversion', () => {
 });
 
 describe('user-defined units', () => {
-  it('a unit can be defined by the user', async () => {
+  it.only('a unit can be defined by the user', async () => {
     expect(
       await runCode(`
       nuno = 100 kg
