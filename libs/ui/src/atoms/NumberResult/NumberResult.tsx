@@ -8,6 +8,8 @@ const commaStyles = css({
   userSelect: 'none',
 });
 
+const DECIMAL_PLACES_TEST_JUMP = 10;
+
 const commatizeEveryThreeDigits = (digits: string) => {
   const numLeadingDigits = digits.length % 3 || 3;
 
@@ -35,15 +37,29 @@ const firstIndexOfNonZero = (n: string): number => {
   return n.split('').findIndex((c) => c !== '.' && c !== '0');
 };
 
+const roundIfNeeded = (f: Fraction, decimalPlaces: number): string => {
+  let s = f.toString(decimalPlaces);
+  const morePrecise = f.toString(decimalPlaces + 1);
+  if (morePrecise !== s) {
+    const nextNumber = Number(morePrecise[morePrecise.length - 1]);
+    if (nextNumber >= 5) {
+      const lastNumber = Number(s[s.length - 1]) + 1;
+      s = s.slice(0, s.length - 1) + lastNumber;
+    }
+    return `${s}...`;
+  }
+  return s;
+};
+
 const toString = (f: Fraction, decimalPlaces = 15): string => {
   const s = f.toString(decimalPlaces);
   if (s === '0') {
     return s;
   }
   if (firstIndexOfNonZero(s) < 0) {
-    return toString(f, decimalPlaces + 1);
+    return toString(f, decimalPlaces + DECIMAL_PLACES_TEST_JUMP);
   }
-  return s;
+  return roundIfNeeded(f, decimalPlaces);
 };
 
 export const NumberResult = ({
