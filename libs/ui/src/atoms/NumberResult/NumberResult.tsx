@@ -46,7 +46,7 @@ const roundIfNeeded = (f: Fraction, decimalPlaces: number): string => {
       const lastNumber = Number(s[s.length - 1]) + 1;
       s = s.slice(0, s.length - 1) + lastNumber;
     }
-    return `${s}...`;
+    return `${s}(...)`;
   }
   return s;
 };
