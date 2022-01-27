@@ -41,6 +41,13 @@ it('renders super small decimal value', async () => {
   );
 });
 
+it('renders super super small decimal value', async () => {
+  const { container } = render(<NumberResult {...await runCode(`10^-101`)} />);
+  expect(container.textContent).toMatchInlineSnapshot(
+    `"0.00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001"`
+  );
+});
+
 it('renders repetitive decimal', async () => {
   const { container } = render(<NumberResult {...await runCode(`1/3`)} />);
   expect(container.textContent).toMatchInlineSnapshot(`"0.(3)"`);

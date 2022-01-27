@@ -8,8 +8,6 @@ const commaStyles = css({
   userSelect: 'none',
 });
 
-const DEFAULT_DECIMAL_PRECISION = 8;
-
 const commatizeEveryThreeDigits = (digits: string) => {
   const numLeadingDigits = digits.length % 3 || 3;
 
@@ -35,26 +33,6 @@ const commatizeEveryThreeDigits = (digits: string) => {
 
 const firstIndexOfNonZero = (n: string): number => {
   return n.split('').findIndex((c) => c !== '.' && c !== '0');
-};
-
-const removeFpArtifacts = (decimalPart: string) => {
-  if (decimalPart.length > 8) {
-    const firstNonZeroIndex = firstIndexOfNonZero(decimalPart);
-    const decimalPrecision =
-      firstNonZeroIndex < 0
-        ? DEFAULT_DECIMAL_PRECISION
-        : Math.max(DEFAULT_DECIMAL_PRECISION, firstNonZeroIndex);
-    const rounded = Number(`0${decimalPart}`).toFixed(
-      Math.min(decimalPrecision)
-    );
-
-    const [, digits, zeroes] = rounded.match(/0\.(\d+?)(0+)$/) ?? [];
-    if (digits && zeroes) {
-      return `.${digits}`;
-    }
-  }
-
-  return decimalPart;
 };
 
 const toString = (f: Fraction, decimalPlaces = 15): string => {
@@ -92,7 +70,7 @@ export const NumberResult = ({
       <span>
         {sign}
         {formattedIntegerPart}
-        {decimalPart && removeFpArtifacts(decimalPart)}
+        {decimalPart}
         {unitPart}
       </span>
     );
