@@ -207,7 +207,7 @@ export const inferExpression = wrap(
       }
       case 'directive': {
         const [name, ...args] = expr.args;
-        return expandDirectiveToType(ctx, name, args);
+        return expandDirectiveToType(expr, ctx, name, args);
       }
     }
   }

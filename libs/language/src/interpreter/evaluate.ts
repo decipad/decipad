@@ -165,7 +165,7 @@ export async function evaluate(
     }
     case 'directive': {
       const [name, ...args] = node.args;
-      return expandDirectiveToValue(realm, name, args);
+      return expandDirectiveToValue(node, realm, name, args);
     }
   }
 }

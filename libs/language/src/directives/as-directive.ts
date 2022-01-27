@@ -8,14 +8,16 @@ import { convertTimeQuantityTo, Time, TimeQuantity } from '../date';
 import { automapTypes, automapValues } from '../dimtools';
 import { FractionValue, fromJS, Value } from '../interpreter/Value';
 import { AST } from '../parser';
-import { Expression } from '../parser/ast-types';
 import { build as t, InferError, Type, Unit, Units } from '../type';
 import { matchUnitArrays, stringifyUnits } from '../type/units';
 import { areUnitsConvertible, convertBetweenUnits, parseUnit } from '../units';
 import type { GetTypeCtx, GetValueCtx, Directive } from './types';
 import { F, getIdentifierString, getInstanceof, U } from '../utils';
 
-function isUserUnit(exp: AST.Ref, targetUnit: Units) {
+function isUserUnit(exp: AST.Expression, targetUnit: Units) {
+  if (exp.type !== 'ref') {
+    return false;
+  }
   const unit: Units = {
     type: 'units',
     args: [parseUnit(getIdentifierString(exp))],
@@ -40,6 +42,7 @@ function multiplyUnitMultipliersIfNeedsEnforcing(
 }
 
 export async function getType(
+  _: AST.Expression,
   { infer }: GetTypeCtx,
   expr: AST.Expression,
   unitExpr: AST.Expression
@@ -55,7 +58,6 @@ export async function getType(
   const { unit } = unitExpressionType.reducedToLowest();
   let targetUnit = unit;
   if (unitExpr.type === 'ref' && unit && isUserUnit(unitExpr, unit)) {
-    console.log('is user unit');
     targetUnit = U(getIdentifierString(unitExpr), {
       known: false,
       aliasFor: unit,
@@ -78,7 +80,6 @@ export async function getType(
       return t.number(targetUnit);
     }
   );
-  console.log('getType returns', ret.unit);
   return ret;
 }
 
@@ -89,12 +90,10 @@ function inlineUnitAliases(units: Units | null): Units | undefined {
   return produce(units, (units) => {
     units.args = units.args.reduce<Unit[]>((units, oneUnit) => {
       if (oneUnit.aliasFor != null) {
-        console.log('ALIAS HERE');
         const unit = getDefined(inlineUnitAliases(oneUnit.aliasFor));
         for (const u of unit.args) {
           units.push(
             produce(u, (unit) => {
-              console.log('ENFORCING MULTIPLIER');
               unit.enforceMultiplier = true;
             })
           );
@@ -108,9 +107,10 @@ function inlineUnitAliases(units: Units | null): Units | undefined {
 }
 
 export async function getValue(
+  root: AST.Expression,
   { evaluate, getNodeType }: GetValueCtx,
-  expression: Expression,
-  unitsExpression: Expression
+  expression: AST.Expression,
+  unitsExpression: AST.Expression
 ): Promise<Value> {
   const evalResult = await evaluate(expression);
   const unitsEvalResult = await evaluate(unitsExpression);
@@ -120,16 +120,15 @@ export async function getValue(
     `units needs to be a number`
   );
 
-  console.log('unitsData:', unitsData.toString());
+  const returnExpressionType = await getNodeType(root);
+  const returnUnit = inlineUnitAliases(returnExpressionType.unit);
+  const returnTypeDivider = multiplyUnitMultipliersIfNeedsEnforcing(returnUnit);
 
   const expressionType = await getNodeType(expression);
 
   const sourceUnits = expressionType.reducedToLowest().unit;
   const targetUnitsExpressionType = await getNodeType(unitsExpression);
-  console.log('targetUnitsExpressionType.unit', targetUnitsExpressionType.unit);
   const units = targetUnitsExpressionType.unit;
-
-  console.log('units:', units?.args);
 
   return automapValues([expressionType], [evalResult], ([value]) => {
     if (value instanceof TimeQuantity) {
@@ -151,22 +150,17 @@ export async function getValue(
     }
 
     if (value instanceof FractionValue) {
-      isUserUnit(unitsExpression, units);
       const unitDivFactor = unitsData.div(multiplyUnitMultipliers(units));
       if (!units || !sourceUnits || sourceUnits.args.length < 1) {
         return fromJS(value.getData().div(unitDivFactor));
       }
-      console.log('unitDivFactor', unitDivFactor.toString());
-
       const converted = convertBetweenUnits(
         value.getData(),
         sourceUnits,
         units
       );
 
-      console.log('converted:', converted.toString());
-
-      return fromJS(converted.div(unitDivFactor));
+      return fromJS(converted.div(unitDivFactor).div(returnTypeDivider));
     }
 
     throw new RuntimeError(

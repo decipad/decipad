@@ -1506,7 +1506,7 @@ describe('user-defined units', () => {
     `)
     ).toMatchObject({
       value: F(20),
-      type: t.number(U('nuno', { known: false, multiplier: F(1, 1000) })),
+      type: t.number(U('nuno', { known: false })),
     });
   });
 
