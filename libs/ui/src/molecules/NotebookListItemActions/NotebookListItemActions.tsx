@@ -1,4 +1,5 @@
 import { css } from '@emotion/react';
+import { useToasts } from 'react-toast-notifications';
 import { Divider } from '../../atoms';
 import { Delete } from '../../icons';
 import { p14Regular } from '../../primitives';
@@ -23,14 +24,19 @@ interface NotebookListItemActionsProps {
   readonly exportFileName: string;
   readonly onDuplicate?: () => void;
   readonly onDelete?: () => void;
+  readonly actionsOpen?: boolean;
+  readonly toggleActionsOpen?: () => void;
 }
+
 export const NotebookListItemActions = ({
   href,
   exportHref,
   exportFileName,
   onDuplicate = noop,
   onDelete = noop,
+  toggleActionsOpen = noop,
 }: NotebookListItemActionsProps): ReturnType<React.FC> => {
+  const { addToast } = useToasts();
   return (
     <nav css={styles}>
       <ul>
@@ -39,7 +45,14 @@ export const NotebookListItemActions = ({
           <Divider />
         </li>
         <li css={actionStyles}>
-          <a href={exportHref} download={exportFileName}>
+          <a
+            href={exportHref}
+            download={exportFileName}
+            onClick={() => {
+              addToast('Downloading Notebook', { appearance: 'info' });
+              toggleActionsOpen();
+            }}
+          >
             Export
           </a>
           <Divider />

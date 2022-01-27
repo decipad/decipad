@@ -160,6 +160,7 @@ export const NotebookListItem = ({
             exportFileName={exportFileName}
             onDuplicate={onDuplicate}
             onDelete={onDelete}
+            toggleActionsOpen={toggleActionsOpen}
           />
         </div>
       )}
