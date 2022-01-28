@@ -176,7 +176,7 @@ describe('columns', () => {
         nilCtx,
         col(c('*', l(1), r('cm')), c('*', l(1), r('ft')))
       )
-    ).toMatchInlineSnapshot(`Error: Column cannot contain both m and ft`);
+    ).toMatchInlineSnapshot(`Error: Column cannot contain both cm and ft`);
   });
 
   it('column-ness is infectious', async () => {
