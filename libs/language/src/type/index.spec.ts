@@ -22,10 +22,10 @@ it('can follow SI rules and style conventions', () => {
   expect(t.number([u('s')]).toString()).toEqual('s');
   expect(t.number([second]).toString()).toEqual('seconds');
   // cm = 0.01m
-  expect(t.number([cm]).toString()).toEqual('m');
+  expect(t.number([cm]).toString()).toEqual('cm');
   expect(
     t.number([u('meter', { multiplier: new Fraction(1, 100) })]).toString()
-  ).toEqual('meters');
+  ).toEqual('centimeters');
   expect(t.number([meter, inverseExponent(second)]).toBasicString()).toEqual(
     'meters per second'
   );
@@ -39,7 +39,7 @@ it('can follow SI rules and style conventions', () => {
   const cm3 = t.number([
     u('m', { multiplier: new Fraction(1, 100), exp: F(3) }),
   ]);
-  expect(cm3.toString()).toEqual('m³');
+  expect(cm3.toString()).toEqual('cm³');
   expect(t.number([u('cubicmeter')]).toString()).toEqual('m³');
   expect(t.number([u('lightyear')]).toString()).toEqual('light year');
   expect(t.number([u('ly')]).toString()).toEqual('light year');
@@ -47,25 +47,25 @@ it('can follow SI rules and style conventions', () => {
   expect(
     t.number([u('m'), u('kg'), inverseExponent(u('s'))]).toBasicString()
   ).toEqual('m·kg·s⁻¹');
-  expect(t.number(units(cm, cm, cm)).toString()).toEqual('m³');
+  expect(t.number(units(cm, cm, cm)).toString()).toEqual('μm³');
   expect(
     t.number([u('f', { multiplier: new Fraction(1, 100) })]).toString()
-  ).toEqual('F');
+  ).toEqual('cF');
   expect(
     t.number([u('m2', { multiplier: new Fraction(1, 100) })]).toString()
-  ).toEqual('m²');
+  ).toEqual('cm²');
   expect(
     t.number([u('sqmi', { multiplier: new Fraction(1, 100) })]).toString()
-  ).toEqual('mi²');
+  ).toEqual('cmi²');
   expect(
     t.number([u('sqyd', { multiplier: new Fraction(1, 100) })]).toString()
-  ).toEqual('yd²');
+  ).toEqual('cyd²');
   expect(
     t.number([u('sqft', { multiplier: new Fraction(1, 100) })]).toString()
-  ).toEqual('ft²');
+  ).toEqual('cft²');
   expect(
     t.number([u('sqin', { multiplier: new Fraction(1, 100) })]).toString()
-  ).toEqual('in²');
+  ).toEqual('cin²');
 });
 
 it.todo('support yotta and zetta');

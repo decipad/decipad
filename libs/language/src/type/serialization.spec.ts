@@ -38,9 +38,9 @@ it('can stringify a type', () => {
       "unit": Object {
         "args": Array [
           Object {
-            "exp": "1",
+            "exp": Fraction(1),
             "known": true,
-            "multiplier": "1",
+            "multiplier": Fraction(1),
             "unit": "meter",
           },
         ],
