@@ -172,6 +172,10 @@ describe('sequence counts', () => {
       10
     );
 
+    expect((await inferSequence(nilCtx, seq(l(10), l(1)))).columnSize).toEqual(
+      10
+    );
+
     expect(getDateSequenceIncrement(undefined, 'month', 'month')).toEqual(
       'month'
     );

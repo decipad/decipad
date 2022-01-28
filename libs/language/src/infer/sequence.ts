@@ -26,12 +26,12 @@ export const getNumberSequenceCount = (
   const diff = start.compare(end);
   if (diff === 0) {
     return 1;
+  } else if (Math.sign(diff) === by.compare(0)) {
+    return 'Divergent sequence';
   } else if (diff > 0) {
     return getNumberSequenceCount(end, start, by.neg());
   } else if (by.equals(0)) {
     return 'Sequence interval must not be zero';
-  } else if (by.valueOf() < 0) {
-    return 'Divergent sequence';
   } else {
     return end.sub(start).div(by).add(new Fraction(1)).floor().valueOf();
   }
@@ -172,14 +172,20 @@ export const inferSequence = async (
     }
     const start = tryGetNumber(startN);
     const end = tryGetNumber(endN);
-    const by = byN ? tryGetNumber(byN) : new Fraction(1n);
-    if (start && end && by) {
-      const countOrError = getNumberSequenceCount(start, end, by);
-      return typeof countOrError === 'string'
-        ? t.impossible(countOrError)
-        : t.column(boundTypes, countOrError);
-    } else {
-      return t.column(boundTypes, 'unknown');
+
+    if (start && end) {
+      const by = byN
+        ? tryGetNumber(byN)
+        : start.compare(end) < 0
+        ? new Fraction(1n)
+        : new Fraction(-1n);
+      if (by) {
+        const countOrError = getNumberSequenceCount(start, end, by);
+        return typeof countOrError === 'string'
+          ? t.impossible(countOrError)
+          : t.column(boundTypes, countOrError);
+      }
     }
+    return t.column(boundTypes, 'unknown');
   }
 };

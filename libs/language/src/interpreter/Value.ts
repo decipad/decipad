@@ -200,14 +200,14 @@ export class Column implements Value {
     return new Column(values);
   }
 
-  static fromSequence(
-    startV: Value,
-    endV: Value,
-    byV: Value = Scalar.fromValue(1)
-  ): Column {
-    const [start, end, by] = [startV, endV, byV].map(
-      (val) => val.getData() as Fraction
-    );
+  static fromSequence(startV: Value, endV: Value, byV?: Value): Column {
+    const [start, end] = [startV, endV].map((val) => val.getData() as Fraction);
+
+    const by = byV
+      ? (byV.getData() as Fraction)
+      : start.compare(end) < 0
+      ? new Fraction(1)
+      : new Fraction(-1);
 
     const array = [];
     let iterations = 0;

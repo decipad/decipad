@@ -152,6 +152,7 @@ describe('sequences', () => {
     ).toEqual([parseUTCDate('2020-01'), parseUTCDate('2020-02')]);
 
     expect(await runOne(seq(l(1), l(3)))).toEqual([F(1), F(2), F(3)]);
+    expect(await runOne(seq(l(3), l(1)))).toEqual([F(3), F(2), F(1)]);
   });
 });
 
