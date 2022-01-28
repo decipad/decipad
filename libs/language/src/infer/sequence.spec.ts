@@ -16,6 +16,10 @@ it('infers sequences of numbers', async () => {
   expect(await inferSequence(nilCtx, seq(l(1), l(10), l(1)))).toEqual(
     t.column(t.number(), 10)
   );
+
+  expect(await inferSequence(nilCtx, seq(l(10), l(1), l(-1)))).toEqual(
+    t.column(t.number(), 10)
+  );
 });
 
 it('catches multiple errors', async () => {

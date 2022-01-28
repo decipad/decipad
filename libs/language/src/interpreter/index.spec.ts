@@ -119,6 +119,14 @@ describe('sequences', () => {
       F(5),
     ]);
 
+    expect(await runOne(seq(l(5), l(1), l(-1)))).toEqual([
+      F(5),
+      F(4),
+      F(3),
+      F(2),
+      F(1),
+    ]);
+
     expect(
       await runOne(
         seq(

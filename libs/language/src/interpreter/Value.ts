@@ -212,7 +212,12 @@ export class Column implements Value {
     const array = [];
     let iterations = 0;
 
-    for (let i = start; i.compare(end) <= 0; i = i.add(by)) {
+    // helper to allow decreasing sequences
+    const cmpFn = (s: Fraction, e: Fraction, i: Fraction) => {
+      return s.compare(e) < 0 ? i.compare(e) <= 0 : i.compare(e) >= 0;
+    };
+
+    for (let i = start; cmpFn(start, end, i); i = i.add(by)) {
       if (++iterations > MAX_ITERATIONS) {
         throw new RuntimeError(
           `A maximum number of ${MAX_ITERATIONS} has been reached in sequence. Check for an unbound sequence in your code.`
