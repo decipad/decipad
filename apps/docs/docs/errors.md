@@ -27,6 +27,32 @@ FlourDensity = 0.8 g/ml
 ==> 200 g
 ```
 
+## Column contains inconsistent type
+
+:::caution `column-contains-inconsistent-type`
+Column cannot contain both oranges and pears
+:::
+
+We don't support having multiple types in the same column.
+
+```deci live
+[1 orange, 2 pears]
+==> Column cannot contain both oranges and pears
+```
+
+You can organise them in different columns:
+
+```deci live
+Fruits = {
+    Oranges = [1 orange],
+    Pears = [2 pears]
+}
+==> {
+  Oranges = [ 1 oranges ],
+  Pears = [ 2 pears ]
+}
+```
+
 ## Expected unit
 
 :::caution `expected-unit`
@@ -66,6 +92,19 @@ You are calling a function with a wrong argument. For instance in the function b
 ```deci live
 containsdate(5, date(2050-Feb-02 15:30))
 ==> This operation requires a range and a number was entered
+```
+
+## Complex expression in exponent
+
+:::caution `complex-expression-exponent`
+The exponent must be a simple expression
+:::
+
+The power component in an exponentiation can only be a simple expression (a number or expression composed of built-in functions).
+
+```deci live
+(30 m)**([1,2,3])
+==> Complex expressions not supported in exponents
 ```
 
 ## Expected arg count

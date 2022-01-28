@@ -1589,4 +1589,12 @@ describe('type cohercion', () => {
       type: t.column(t.number(U('grams', { multiplier: F(1, 100) })), 2),
     });
   });
+
+  // eslint-disable-next-line jest/no-disabled-tests
+  it.skip('can coherce the arguments of an autoconverted function', async () => {
+    expect(await runCode(`1 centigram + 2`)).toMatchObject({
+      value: F(3, 100),
+      type: t.number(U('grams', { multiplier: F(1, 100) })),
+    });
+  });
 });

@@ -369,3 +369,17 @@ export function ne(n: number, unit: string): AST.Expression {
     ],
   };
 }
+
+export function multiplyMultipliers(
+  units: Units | undefined | null,
+  start: Fraction = F(1)
+): Fraction {
+  if (!units) {
+    return start;
+  }
+  let acc = start;
+  for (const unit of units.args) {
+    acc = acc.mul(unit.multiplier);
+  }
+  return acc;
+}
