@@ -8,7 +8,6 @@ import { NavigationList } from '../../molecules';
 const styles = css({
   display: 'grid',
   gridTemplateRows: 'auto 1fr auto',
-  rowGap: '24px',
 });
 
 const itemTextStyles = css({ padding: '8px 0' });
@@ -36,7 +35,11 @@ export const WorkspaceNavigation = ({
         <NavigationItem href="https://discord.gg/HwDMqwbGmc" icon={<Chat />}>
           <span css={itemTextStyles}>Join our Discord</span>
         </NavigationItem>
+      </NavigationList>
+      <div css={{ paddingTop: '3px', paddingBottom: '3px' }}>
         <Divider />
+      </div>
+      <NavigationList>
         <NavigationItem href={preferencesHref} icon={<Settings />}>
           <span css={itemTextStyles}>Preferences</span>
         </NavigationItem>
