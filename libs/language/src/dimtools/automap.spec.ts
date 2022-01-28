@@ -533,7 +533,7 @@ describe('automapValues', () => {
             ]),
           ],
           combine,
-          [1, 1, 1]
+          [1, 1]
         ).getData()
       ).toMatchInlineSnapshot(`
         Array [
@@ -551,10 +551,13 @@ describe('automapValues', () => {
       `);
     });
 
-    it('panics with less than 1 dimension', () => {
-      expect(() => {
-        automapValues([t.number()], [Values.fromJS(1)], sumOne, [2]);
-      }).toThrow(/Panic/i);
+    it('heightens dimensions if needed', () => {
+      expect(automapValues([t.number()], [Values.fromJS(1)], sumOne, [2]))
+        .toMatchInlineSnapshot(`
+          FractionValue {
+            "value": Fraction(1),
+          }
+        `);
     });
   });
 

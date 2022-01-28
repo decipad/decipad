@@ -9,6 +9,8 @@ import {
   getCardinality,
   linearizeType,
   validateCardinalities,
+  heightenValueDimensionsIfNecessary,
+  heightenDimensionsIfNecessary,
 } from './common';
 import { Hypercube } from './hypercube';
 import {
@@ -32,6 +34,8 @@ export const automapTypes = (
   mapFn: (types: Type[]) => Type,
   expectedCardinalities = arrayOfOnes(argTypes.length)
 ): Type => {
+  argTypes = heightenDimensionsIfNecessary(argTypes, expectedCardinalities);
+
   if (!validateCardinalities(argTypes, expectedCardinalities)) {
     return t.impossible('A column is required');
   }
@@ -73,6 +77,12 @@ export const automapValues = (
   mapFn: (values: Value.Value[], types: Type[]) => Value.Value,
   expectedCardinalities = arrayOfOnes(argValues.length)
 ): Value.Value => {
+  [argTypes, argValues] = heightenValueDimensionsIfNecessary(
+    argTypes,
+    argValues,
+    expectedCardinalities
+  );
+
   if (!validateCardinalities(argTypes, expectedCardinalities)) {
     throw new Error('panic: one or more cardinalities are too low');
   }

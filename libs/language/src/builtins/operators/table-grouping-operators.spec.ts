@@ -12,7 +12,7 @@ describe('table splitting and grouping operators', () => {
     });
 
     expect(
-      operators.splitby.functorNoAutomap?.([tableType, groupByColumnType])
+      operators.splitby.functor?.([tableType, groupByColumnType])
     ).toMatchObject({
       columnNames: ['other_column', 'Values'],
       errorCause: null,
@@ -29,10 +29,7 @@ describe('table splitting and grouping operators', () => {
       [initialIndexColumn, groupByColumn],
       ['initial_index', 'other_column']
     );
-    const result = operators.splitby.fnValuesNoAutomap?.([
-      table,
-      groupByColumn,
-    ]);
+    const result = operators.splitby.fnValues?.([table, groupByColumn]);
     expect(result?.getData()).toMatchInlineSnapshot(`
       Array [
         Array [

@@ -8,7 +8,8 @@ import { getInstanceof } from '../../utils';
 export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
   splitby: {
     argCount: 2,
-    functorNoAutomap: ([table, column]) =>
+    argCardinalities: [1, 2],
+    functor: ([table, column]) =>
       Type.combine(
         table.isTableOrRow(),
         column.isColumn().withColumnSize(table.tableLength).withAtParentIndex(),
@@ -35,7 +36,7 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
           });
         }
       ),
-    fnValuesNoAutomap: ([_table, _byColumn]) => {
+    fnValues: ([_table, _byColumn]) => {
       const table = getInstanceof(_table, Table);
       const byColumn = getInstanceof(_byColumn, Column);
 
