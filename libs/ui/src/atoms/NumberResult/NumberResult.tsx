@@ -96,5 +96,9 @@ export const NumberResult = ({
     );
   }
 
-  return <span>{[asString, unitPart].filter(Boolean).join(' ')}</span>;
+  return (
+    <span css={numberResultStyles}>
+      {[asString, unitPart].filter(Boolean).join(' ')}
+    </span>
+  );
 };
