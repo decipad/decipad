@@ -8,6 +8,10 @@ const commaStyles = css({
   userSelect: 'none',
 });
 
+const numberResultStyles = css({
+  wordBreak: 'break-all',
+});
+
 const DECIMAL_PLACES_TEST_JUMP = 10;
 
 const commatizeEveryThreeDigits = (digits: string) => {
@@ -83,7 +87,7 @@ export const NumberResult = ({
         : integerPart;
 
     return (
-      <span>
+      <span css={numberResultStyles}>
         {sign}
         {formattedIntegerPart}
         {decimalPart}
