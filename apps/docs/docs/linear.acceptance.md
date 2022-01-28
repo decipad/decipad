@@ -143,3 +143,7 @@ nuno = 100 kg
 1 nuno + 1 kg
 ==> 101 kg
 ```
+
+```deci live
+[1 kg, 4]
+```

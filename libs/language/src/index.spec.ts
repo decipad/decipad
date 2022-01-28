@@ -1581,3 +1581,12 @@ describe('len', () => {
     });
   });
 });
+
+describe('type cohercion', () => {
+  it('can type coherce column cells to the same unit', async () => {
+    expect(await runCode(`[1 centigram, 2]`)).toMatchObject({
+      value: [F(1, 100), F(2, 100)],
+      type: t.column(t.number(U('grams', { multiplier: F(1, 100) })), 2),
+    });
+  });
+});

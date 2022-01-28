@@ -1,5 +1,5 @@
+import Fraction from '@decipad/fraction';
 import pSeries from 'p-series';
-
 import { AST } from '..';
 import { callBuiltin } from '../builtins';
 import { getOfType, getDefined, getIdentifierString, F } from '../utils';
@@ -12,6 +12,14 @@ import { Scalar, Range, Date, Column, Value, UnknownValue } from './Value';
 import { evaluateTable, getProperty } from './table';
 import { evaluateData } from './data';
 import { getDateSequenceIncrement } from '../infer/sequence';
+import { Units } from '../type';
+
+function multiplyBy(units: Units | undefined, f: Fraction = F(1)): Fraction {
+  if (!units) {
+    return f;
+  }
+  return units.args.reduce((acc, unit) => unit.multiplier.mul(acc), f);
+}
 
 // Gets a single value from an expanded AST.
 
@@ -24,7 +32,13 @@ export async function evaluate(
   switch (node.type) {
     case 'literal': {
       switch (node.args[0]) {
-        case 'number':
+        case 'number': {
+          const type = realm.getTypeAt(node);
+          if (type.unit) {
+            return Scalar.fromValue(multiplyBy(type.unit, node.args[1]));
+          }
+          return Scalar.fromValue(node.args[1]);
+        }
         case 'string':
         case 'boolean': {
           return Scalar.fromValue(node.args[1]);
@@ -50,9 +64,7 @@ export async function evaluate(
       }
       const type = realm.getTypeAt(node);
       const unit = getDefined(type.unit);
-      return Scalar.fromValue(
-        unit.args.reduce((acc, unit) => unit.multiplier.mul(acc), F(1))
-      );
+      return Scalar.fromValue(multiplyBy(unit));
     }
     case 'externalref': {
       const { value } = getDefined(realm.externalData.get(node.args[0]));

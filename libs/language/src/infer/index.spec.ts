@@ -158,10 +158,7 @@ describe('columns', () => {
 
     const mixedCol = col(l(1), l('hi'));
     expect(await inferExpression(nilCtx, mixedCol)).toMatchObject({
-      errorCause: InferError.columnContainsInconsistentType(
-        t.number(),
-        t.string()
-      ),
+      errorCause: InferError.expectedButGot(t.number(), t.string()),
     });
 
     const emptyCol = col();

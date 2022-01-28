@@ -101,7 +101,7 @@ Decipad will even auto-convert units when you need the same units for some non-n
 
 ```deci live
 cat([1 meters, 2], [3 centimeters, 4])
-==> [ 1 meters, 2 meters, 0.03 meters, 4 meters ]
+==> [ 1 meters, 2 meters, 0.03 meters, 0.04 meters ]
 ```
 
 ### Conversion factors

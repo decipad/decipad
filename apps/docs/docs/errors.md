@@ -27,32 +27,6 @@ FlourDensity = 0.8 g/ml
 ==> 200 g
 ```
 
-## Column contains inconsistent type
-
-:::caution `column-contains-inconsistent-type`
-Column cannot contain both oranges and pears
-:::
-
-We don't support having multiple types in the same column.
-
-```deci live
-[1 orange, 2 pears]
-==> Column cannot contain both oranges and pears
-```
-
-You can organise them in different columns:
-
-```deci live
-Fruits = {
-    Oranges = [1 orange],
-    Pears = [2 pears]
-}
-==> {
-  Oranges = [ 1 oranges ],
-  Pears = [ 2 pears ]
-}
-```
-
 ## Expected unit
 
 :::caution `expected-unit`
