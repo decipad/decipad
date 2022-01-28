@@ -124,3 +124,22 @@ A = 3
 SQRTZ = sqrt(A * 3)
 ==> 3
 ```
+
+## [ENG-311](https://linear.app/decipad/issue/ENG-311)
+
+```deci live
+1000 milliliters in liters
+==> 1 liters
+```
+
+```deci live
+nuno = 100 kg
+2 tonnes in nuno
+==> 20 nunos
+```
+
+```deci live
+nuno = 100 kg
+1 nuno + 1 kg
+==> 101 kg
+```

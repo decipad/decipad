@@ -227,7 +227,7 @@ You may have miss-spelled something, or even tried to insert data in a way that 
 
     Final Cost = 8000 €
     Final_Cost = 8000 €
-    
+
 doesn't work because variables for now can't use spaces, symbols, and they are case sensitive.
 
     1==2 ? 10 : 20
