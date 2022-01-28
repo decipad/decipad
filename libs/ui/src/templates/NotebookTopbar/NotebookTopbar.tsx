@@ -25,14 +25,9 @@ const topbarWrapperStyles = css({
 const topbarLeftSideStyles = css({
   flexGrow: 999,
 
-  display: 'grid',
-  gridTemplateColumns: '32px auto',
+  display: 'flex',
   alignItems: 'center',
   gap: '6px',
-});
-
-const sharedTopbarLeftSideStyles = css(topbarLeftSideStyles, {
-  gridTemplateColumns: 'auto auto',
 });
 
 const topbarRightSideStyles = css({
@@ -75,11 +70,13 @@ export const NotebookTopbar = ({
   return (
     <div css={topbarWrapperStyles}>
       {/* Left side */}
-      <div css={[topbarLeftSideStyles, !isAdmin && sharedTopbarLeftSideStyles]}>
+      <div css={topbarLeftSideStyles}>
         {isAdmin && (
-          <IconButton href={workspaceHref}>
-            <LeftArrow />
-          </IconButton>
+          <div css={{ width: '32px', display: 'grid' }}>
+            <IconButton href={workspaceHref}>
+              <LeftArrow />
+            </IconButton>
+          </div>
         )}
         <NotebookPath
           isAdmin={isAdmin}
