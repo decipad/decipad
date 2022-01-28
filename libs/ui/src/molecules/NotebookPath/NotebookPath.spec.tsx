@@ -32,7 +32,7 @@ describe('Notebook Path', () => {
   });
 
   it("doesn't render the workspace name when shared", () => {
-    const { queryByText } = render(
+    const { queryByText, queryByRole } = render(
       <NotebookPath
         isAdmin={false}
         workspaceName="John's Workspace"
@@ -41,6 +41,7 @@ describe('Notebook Path', () => {
       />
     );
 
+    expect(queryByRole('link')).not.toBeInTheDocument();
     expect(queryByText("John's Workspace")).not.toBeInTheDocument();
   });
 
