@@ -23,7 +23,7 @@ it('render side padding on cells with non-tabular content', async () => {
 
   const cellPaddings = ['1', '2', 'A', 'B']
     .map((text) => getByText(text))
-    .map((cell) => findParentWithStyle(cell, 'paddingLeft')!.paddingLeft);
+    .map((cell) => findParentWithStyle(cell, 'padding')!.padding);
 
   expect(cellPaddings).toEqual(Array(4).fill(expect.stringMatching(/.+/)));
 });
@@ -64,22 +64,10 @@ describe('dimensions', () => {
     );
 
     expect(
-      dimensions
-        .map((cell) => findParentWithStyle(cell, 'paddingLeft')?.paddingLeft)
-        .filter(Boolean)
-    ).toEqual([expect.stringMatching(/.+/)]);
-  });
-
-  it('renders no padding on other cells containing another dimension', async () => {
-    const { container } = render(
-      <TableResult {...await runCode(dimensionalCode)} />
-    );
-
-    const dimensions = getAllDescendantsByRole(
-      container.querySelector('table')!,
-      'table'
-    );
-
+      dimensions.map(
+        (cell) => findParentWithStyle(cell, 'paddingLeft')?.paddingLeft
+      )
+    ).toEqual([expect.stringMatching(/.+/), undefined]);
     expect(
       dimensions.map((cell) => findParentWithStyle(cell, 'padding')?.padding)
     ).toEqual([undefined, undefined]);
