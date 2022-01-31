@@ -40,12 +40,16 @@ export const TableResult = ({
   value,
 }: CodeResultProps<'table'>): ReturnType<FC> => {
   const { columnNames, columnTypes } = type;
-  //
-  // ideally this should output an error
-  // but the logic changes could be extensive and out of my reach
-  // in react land
-  //
-  const tableLength = value[0]?.length || 0;
+  if (!columnNames.length) {
+    throw new Error('Cannot render table with zero columns');
+  }
+  if (value.length !== columnNames.length) {
+    throw new Error(
+      `There are ${columnNames.length} column names. Expected values for ${columnNames.length} columns, but received values for ${value.length} columns.`
+    );
+  }
+
+  const tableLength = value[0].length;
 
   return (
     <Table border={isTabularType(parentType) ? 'inner' : 'all'}>
