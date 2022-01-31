@@ -144,6 +144,16 @@ SQRTZ = sqrt(A * 3)
 ==> 3600 kJ
 ```
 
+```deci live
+1 wh in j
+==> 3600 J
+```
+
+```deci live
+1 kwh in wh
+==> 1000 Wh
+```
+
 ## [ENG-327](https://linear.app/decipad/issue/ENG-327)
 
 ```deci live

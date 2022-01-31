@@ -3,7 +3,7 @@ import { identity, invert } from '../utils';
 
 type Converter = UnitOfMeasure['toBaseQuantity'];
 const calorie: Converter = (x) => x.mul(4184).div(1000);
-const kwh: Converter = (x) => x.mul(3_600_000);
+const wh: Converter = (x) => x.mul(3_600);
 
 export const units: UnitOfMeasure[] = [
   {
@@ -22,11 +22,11 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: invert(calorie),
   },
   {
-    name: 'kilowatthour',
-    symbols: ['kwh'],
-    pretty: 'kWh',
+    name: 'watthour',
+    symbols: ['wh'],
+    pretty: 'Wh',
     baseQuantity: 'energy',
-    toBaseQuantity: kwh,
-    fromBaseQuantity: invert(kwh),
+    toBaseQuantity: wh,
+    fromBaseQuantity: invert(wh),
   },
 ];
