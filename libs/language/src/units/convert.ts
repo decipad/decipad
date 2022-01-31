@@ -5,12 +5,25 @@ import { expandUnits, contractUnits } from './expand';
 import { RuntimeError } from '../interpreter';
 import { Unit, Units } from '../type/unit-type';
 import { simplifyUnits, stringifyUnits } from '../type/units';
+import { zip } from '../utils';
 
 function areQuantityUnitsCompatible(a: Unit, b: Unit): boolean {
   return (
     a.unit === b.unit &&
     a.exp.compare(b.exp) === 0 &&
     a.multiplier.compare(b.multiplier) === 0
+  );
+}
+
+function areQuantityUnitsReversible(a: Units | null, b: Units | null): boolean {
+  if (!a || !b) {
+    return false;
+  }
+  return (
+    a.args.length == b.args.length &&
+    zip(a.args, b.args).every(
+      ([a, b]) => a.unit === b.unit && a.exp.equals(b.exp.neg())
+    )
   );
 }
 
@@ -44,6 +57,12 @@ export function areUnitsConvertible(unitsA: Units, unitsB: Units): boolean {
     (baseQuantityTargetUnits?.args ?? []).length
   ) {
     return false;
+  }
+
+  if (
+    areQuantityUnitsReversible(baseQuantitySourceUnits, baseQuantityTargetUnits)
+  ) {
+    return true;
   }
 
   const pendingMatchUnits = new Set(baseQuantityTargetUnits?.args);
@@ -103,7 +122,11 @@ export function convertBetweenUnits(
     );
   }
   const [expandedUnits, expandedN] = toExpandedBaseQuantity(n, from);
-  const [outputUnits, revertedN] = fromExpandedBaseQuantity(expandedN, to);
+  let [outputUnits, revertedN] = fromExpandedBaseQuantity(expandedN, to);
+
+  if (areQuantityUnitsReversible(expandedUnits, outputUnits)) {
+    revertedN = revertedN.inverse();
+  }
 
   const convertedN = convertToOutputMultipliers(
     revertedN,

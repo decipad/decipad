@@ -154,7 +154,7 @@ select(Table, B, A)
 ==> The selected column does not exist in the reference table
 ```
 
-## [ENG-297](https://linear.app/decipad/issue/ENG-327)
+## [ENG-297](https://linear.app/decipad/issue/ENG-297)
 
 Part 1: splitby was malfunctioning
 
@@ -171,4 +171,16 @@ lookup(Countries, Countries.Origin == "UK")
   Name = [ 'Paul' ]
 }
 }
+```
+
+## [ENG-332](https://linear.app/decipad/issue/ENG-332)
+
+```deci live
+10 minutes/km in km/hour
+==> 6 km/hour
+```
+
+```deci live
+10 bananas/minute/km in minutes/banana/km
+==> 0.1 minutes/banana/km
 ```

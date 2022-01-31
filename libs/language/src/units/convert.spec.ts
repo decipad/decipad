@@ -1,5 +1,5 @@
 import { F, U, u } from '../utils';
-import { convertBetweenUnits, normalizeUnitName } from '.';
+import { compoundRuleOfThree, convertBetweenUnits, normalizeUnitName } from '.';
 
 describe('convert', () => {
   it('throws when from unit is unknown', () => {
