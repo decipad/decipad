@@ -30,7 +30,7 @@ export const select: Directive = {
 
       if (columns.length !== columnNames.length) {
         return t.impossible(
-          'One of the selected columns does not exist in the original table'
+          'The selected column does not exist in the reference table'
         );
       }
 
