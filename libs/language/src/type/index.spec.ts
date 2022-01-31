@@ -19,7 +19,7 @@ const numberInMeter = t.number([meter]);
 const numberInMeterBySecond = t.number([meter, second]);
 const numberInMeterPerSecond = t.number([meter, invSecond]);
 
-it('can follow SI unit rules and style conventions', () => {
+it('can follow SI units rules and style conventions', () => {
   expect(t.number([u('s')]).toString()).toEqual('s');
   expect(t.number([second]).toString()).toEqual('seconds');
   // cm = 0.01m
@@ -73,6 +73,12 @@ it('can follow SI unit rules and style conventions', () => {
   expect(
     t.number([u('sqin', { multiplier: new Fraction(1, 100) })]).toString()
   ).toEqual('cin²');
+  expect(
+    t.number([u('wh', { multiplier: new Fraction(1000) })]).toString()
+  ).toEqual('kWh');
+  expect(
+    t.number([u('Wh', { multiplier: new Fraction(1000) })]).toString()
+  ).toEqual('kWh');
 });
 
 it.todo('support yotta and zetta');

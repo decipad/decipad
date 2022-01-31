@@ -23,7 +23,7 @@ export const units: UnitOfMeasure[] = [
   },
   {
     name: 'watthour',
-    symbols: ['wh'],
+    symbols: ['wh', 'Wh'],
     pretty: 'Wh',
     baseQuantity: 'energy',
     toBaseQuantity: wh,
