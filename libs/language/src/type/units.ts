@@ -239,7 +239,7 @@ export const normalizeUnitNames = (units: Unit[]): Unit[] => {
 
 export const normalizeUnits = (
   units: Unit[] | null,
-  mult = false
+  { mult = false }: { mult?: boolean } = {}
 ): Unit[] | null => {
   if (units == null) {
     return null;
@@ -397,10 +397,11 @@ export const stringifyUnits = (
 export const combineUnits = (
   myUnitsObj: Units | null,
   theirUnitsObj: Units | null,
-  mult = false
+  { mult = false }: { mult?: boolean } = {}
 ): Units | null => {
-  const myUnits = normalizeUnits(myUnitsObj?.args ?? null, mult) ?? [];
-  const theirUnits = normalizeUnits(theirUnitsObj?.args ?? null, mult) ?? [];
+  const myUnits = normalizeUnits(myUnitsObj?.args ?? null, { mult }) ?? [];
+  const theirUnits =
+    normalizeUnits(theirUnitsObj?.args ?? null, { mult }) ?? [];
 
   const outputUnits: Unit[] = mult ? [...myUnits] : [...theirUnits];
   const sourceUnits: Unit[] = mult ? theirUnits : myUnits;
@@ -422,7 +423,7 @@ export const combineUnits = (
     }
   }
 
-  const ret = normalizeUnits(outputUnits, mult);
+  const ret = normalizeUnits(outputUnits, { mult });
   return ret == null ? ret : units(...ret);
 };
 
