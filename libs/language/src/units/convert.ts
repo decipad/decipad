@@ -4,7 +4,7 @@ import { getUnitByName } from './known-units';
 import { expandUnits, contractUnits } from './expand';
 import { RuntimeError } from '../interpreter';
 import { Unit, Units } from '../type/unit-type';
-import { simplifyUnits, stringifyUnits } from '../type/units';
+import { normalizeUnits, simplifyUnits, stringifyUnits } from '../type/units';
 import { zip } from '../utils';
 
 function areQuantityUnitsCompatible(a: Unit, b: Unit): boolean {
@@ -19,9 +19,18 @@ function areQuantityUnitsReversible(a: Units | null, b: Units | null): boolean {
   if (!a || !b) {
     return false;
   }
+
+  const sortedA = normalizeUnits(
+    baseQuantityUnits(a)?.args as Unit[]
+  ) as Unit[];
+  const sortedB = normalizeUnits(
+    baseQuantityUnits(b)?.args as Unit[]
+  ) as Unit[];
+
   return (
-    a.args.length == b.args.length &&
-    zip(a.args, b.args).every(
+    sortedA.length === sortedB.length &&
+    sortedA.length === 2 &&
+    zip(sortedA, sortedB).every(
       ([a, b]) => a.unit === b.unit && a.exp.equals(b.exp.neg())
     )
   );
@@ -59,9 +68,7 @@ export function areUnitsConvertible(unitsA: Units, unitsB: Units): boolean {
     return false;
   }
 
-  if (
-    areQuantityUnitsReversible(baseQuantitySourceUnits, baseQuantityTargetUnits)
-  ) {
+  if (areQuantityUnitsReversible(sourceUnits, targetUnits)) {
     return true;
   }
 
@@ -122,17 +129,43 @@ export function convertBetweenUnits(
     );
   }
   const [expandedUnits, expandedN] = toExpandedBaseQuantity(n, from);
-  let [outputUnits, revertedN] = fromExpandedBaseQuantity(expandedN, to);
+  const [outputUnits, revertedN] = fromExpandedBaseQuantity(expandedN, to);
 
+  let convertedN;
   if (areQuantityUnitsReversible(expandedUnits, outputUnits)) {
-    revertedN = revertedN.inverse();
+    const [, revertedNReversed] = fromExpandedBaseQuantity(
+      expandedN.inverse(),
+      to
+    );
+    convertedN = convertToOutputMultipliers(
+      revertedNReversed,
+      invertMultiplier(expandedUnits),
+      outputUnits
+    );
+  } else {
+    convertedN = convertToOutputMultipliers(
+      revertedN,
+      expandedUnits,
+      outputUnits
+    );
   }
-
-  const convertedN = convertToOutputMultipliers(
-    revertedN,
-    expandedUnits,
-    outputUnits
-  );
-
   return convertedN;
+}
+
+function invertMultiplier(units: Units | null): Units | null {
+  let returnedUnits: Units | null;
+  const invertedArgs = (units?.args ?? []).map((partialUnit) => {
+    const { exp, known, unit } = partialUnit;
+    const multiplier = partialUnit.multiplier.inverse();
+    return { exp, multiplier, known, unit };
+  });
+  if (units && invertedArgs.length > 0) {
+    returnedUnits = {
+      type: 'units',
+      args: invertedArgs,
+    } as Units;
+  } else {
+    returnedUnits = units;
+  }
+  return returnedUnits;
 }

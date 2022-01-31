@@ -177,10 +177,15 @@ lookup(Countries, Countries.Origin == "UK")
 
 ```deci live
 10 minutes/km in km/hour
-==> 6 km/hour
+==> 6 km per hour
 ```
 
 ```deci live
-10 bananas/minute/km in minutes/banana/km
-==> 0.1 minutes/banana/km
+10 s/km in km/s
+==> 0.1 km/s
+```
+
+```deci live
+10 s/m in m/s
+==> 0.1 m/s
 ```
