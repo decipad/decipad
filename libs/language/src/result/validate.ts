@@ -6,7 +6,6 @@ import { getSpecificity } from '../date';
 import { Interpreter } from '../interpreter';
 import { Unknown } from '../interpreter/Unknown';
 import { SerializedType, SerializedTypeKind, serializeType } from '../type';
-import { timeUnits } from '../type/units';
 
 function validate(
   type: SerializedType,
@@ -87,12 +86,6 @@ function validate(
         type.rowCellTypes,
         getArray(value as Interpreter.ResultRow)
       ).every(([type, value]) => validate(type, value));
-    }
-    case 'time-quantity': {
-      return getArray(value as Interpreter.ResultTimeQuantity).every(
-        ([timeUnit, howMuch]) =>
-          timeUnits.has(timeUnit) && typeof howMuch === 'bigint'
-      );
     }
     case 'function':
     case 'type-error': {
