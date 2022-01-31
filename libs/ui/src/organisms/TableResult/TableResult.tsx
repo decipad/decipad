@@ -40,7 +40,12 @@ export const TableResult = ({
   value,
 }: CodeResultProps<'table'>): ReturnType<FC> => {
   const { columnNames, columnTypes } = type;
-  const tableLength = value[0].length;
+  //
+  // ideally this should output an error
+  // but the logic changes could be extensive and out of my reach
+  // in react land
+  //
+  const tableLength = value[0]?.length || 0;
 
   return (
     <Table border={isTabularType(parentType) ? 'inner' : 'all'}>

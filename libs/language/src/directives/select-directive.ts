@@ -28,6 +28,12 @@ export const select: Directive = {
         (key) => columns.includes(key)
       );
 
+      if (columns.length !== columnNames.length) {
+        return t.impossible(
+          'One of the selected columns does not exist in the original table'
+        );
+      }
+
       return t.table({
         indexName,
         length: getDefined(tableLength),
