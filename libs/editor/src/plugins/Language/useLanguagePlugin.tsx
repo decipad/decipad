@@ -16,7 +16,7 @@ import { logMissingFieldErrors } from '@apollo/client/core/ObservableQuery';
 import { getCursorPos, CursorPos } from './getCursorPos';
 import { slateDocumentToComputeRequest } from './slateDocumentToComputeRequest';
 import { SlateNode } from './common';
-import { ELEMENT_CODE_LINE, ELEMENT_FETCH } from '../../utils/elementTypes';
+import { ELEMENT_FETCH } from '../../elements';
 import { useComputer } from '../../contexts/Computer';
 import { CodeErrorHighlight } from '../../components';
 
