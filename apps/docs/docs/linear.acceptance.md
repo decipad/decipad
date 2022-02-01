@@ -32,6 +32,13 @@ grow(Offer, Step, Duration)
 ==> 4 bars
 ```
 
+## [ENG-140](https://linear.app/decipad/issue/ENG-140)
+
+```deci live
+(900*m**2)**(1/2)
+==> 30 m
+```
+
 ## [ENG-263](https://linear.app/decipad/issue/ENG-263)
 
 ```deci live
@@ -123,4 +130,67 @@ round(1/(Speed / Distance), 2)
 A = 3
 SQRTZ = sqrt(A * 3)
 ==> 3
+```
+
+## [ENG-326](https://linear.app/decipad/issue/ENG-139)
+
+```deci live
+3600 kj in kw h
+==> 1 kW·h
+```
+
+```deci live
+1 kwh in kj
+==> 3600 kJ
+```
+
+```deci live
+1 wh in j
+==> 3600 J
+```
+
+```deci live
+1 kwh in wh
+==> 1000 Wh
+```
+
+## [ENG-327](https://linear.app/decipad/issue/ENG-327)
+
+```deci live
+Table = { A = 1 }
+select(Table, B)
+==> The selected column does not exist in the reference table
+```
+
+```deci live
+Table = { A = 1 }
+select(Table, A)
+==> {
+  A = [ 1 ]
+}
+```
+
+```deci live
+Table = { A = 1 }
+select(Table, B, A)
+==> The selected column does not exist in the reference table
+```
+
+## [ENG-297](https://linear.app/decipad/issue/ENG-327)
+
+Part 1: splitby was malfunctioning
+
+```deci live
+People = {
+  Name = ["Peter", "Paul", "Mary"]
+  Origin = ["US", "UK", "US"]
+}
+Countries = splitby(People, People.Origin)
+lookup(Countries, Countries.Origin == "UK")
+==> {
+  Origin = 'UK',
+  Values = {
+  Name = [ 'Paul' ]
+}
+}
 ```
