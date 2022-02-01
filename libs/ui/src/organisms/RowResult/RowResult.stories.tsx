@@ -1,6 +1,5 @@
-import { ComponentProps } from 'react';
 import { Meta, Story } from '@storybook/react';
-import { withCode } from '../../storybook-utils';
+import { withCode, WithCodeProps } from '../../storybook-utils';
 import { RowResult } from './RowResult';
 
 const code = `
@@ -19,6 +18,6 @@ export default {
   decorators: [withCode(code)],
 } as Meta;
 
-export const Normal: Story<ComponentProps<typeof RowResult>> = (props) => {
+export const Normal: Story<WithCodeProps<'row'>> = (props) => {
   return <RowResult {...props} />;
 };

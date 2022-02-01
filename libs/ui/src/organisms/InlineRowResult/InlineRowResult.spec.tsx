@@ -15,5 +15,5 @@ const code = `
 it('renders value', async () => {
   const { container } = render(<InlineRowResult {...await runCode(code)} />);
 
-  expect(container.textContent).toBe('Adam, 2030');
+  expect(container.textContent).toMatchInlineSnapshot(`"Adam, 2030"`);
 });

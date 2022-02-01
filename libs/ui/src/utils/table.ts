@@ -39,6 +39,6 @@ export function toTableHeaderType(
     case 'date':
       return type;
     default:
-      return undefined as never;
+      return undefined;
   }
 }

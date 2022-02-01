@@ -17,7 +17,7 @@ export const RowResult = ({
     <Table border={isTabularType(parentType) ? 'inner' : 'all'}>
       <thead>
         <TableHeaderRow readOnly>
-          {rowCellNames?.map((columnName, colIndex) => (
+          {rowCellNames.map((columnName, colIndex) => (
             <TableHeader
               key={colIndex}
               type={toTableHeaderType(rowCellTypes[colIndex])}
