@@ -964,7 +964,7 @@ describe('number units work together', () => {
   it('multiplies units', async () => {
     expect(await runCode(`10 kilometers * 3 hours`)).toMatchObject({
       value: F(30000, 1),
-      type: t.number(U([u('hours'), u('meters', { multiplier: F(1000) })])),
+      type: t.number(U([u('meters', { multiplier: F(1000) }), u('hours')])),
     });
   });
 
@@ -1221,7 +1221,7 @@ describe('number units work together', () => {
     const run = await runCode(`3600 kj in kw h`);
 
     expect(run).toMatchObject({
-      value: F(1),
+      value: F(1000),
       type: t.number(U([u('w', { multiplier: new Fraction(1000) }), u('h')])),
     });
   });

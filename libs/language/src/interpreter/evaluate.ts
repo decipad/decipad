@@ -29,8 +29,8 @@ export async function evaluate(
     case 'literal': {
       switch (node.args[0]) {
         case 'number': {
-          const type = realm.getTypeAt(node);
-          if (type.unit) {
+          const type = realm.maybeGetTypeAt(node);
+          if (type && type.unit) {
             return Scalar.fromValue(
               multiplyMultipliers(type.unit, node.args[1])
             );
