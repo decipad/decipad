@@ -12,6 +12,12 @@ const commaStyles = css({
   userSelect: 'none',
 });
 
+const numberResultStyles = css({
+  wordBreak: 'break-all',
+});
+
+const DECIMAL_PLACES_TEST_JUMP = 10;
+
 const commatizeEveryThreeDigits = (digits: string) => {
   const numLeadingDigits = digits.length % 3 || 3;
 
@@ -35,6 +41,35 @@ const commatizeEveryThreeDigits = (digits: string) => {
   return segments;
 };
 
+const firstIndexOfNonZero = (n: string): number => {
+  return n.split('').findIndex((c) => c !== '.' && c !== '0');
+};
+
+const roundIfNeeded = (f: Fraction, decimalPlaces: number): string => {
+  let s = f.toString(decimalPlaces);
+  const morePrecise = f.toString(decimalPlaces + 1);
+  if (morePrecise !== s) {
+    const nextNumber = Number(morePrecise[morePrecise.length - 1]);
+    if (nextNumber >= 5) {
+      const lastNumber = Number(s[s.length - 1]) + 1;
+      s = s.slice(0, s.length - 1) + lastNumber;
+    }
+    return `${s}(...)`;
+  }
+  return s;
+};
+
+const toString = (f: Fraction, decimalPlaces = 15): string => {
+  const s = f.toString(decimalPlaces);
+  if (s === '0') {
+    return s;
+  }
+  if (firstIndexOfNonZero(s) < 0) {
+    return toString(f, decimalPlaces + DECIMAL_PLACES_TEST_JUMP);
+  }
+  return roundIfNeeded(f, decimalPlaces);
+};
+
 export const NumberResult = ({
   type,
   value,
@@ -43,7 +78,7 @@ export const NumberResult = ({
   if (type.unit) {
     fraction = convertToMultiplierUnit(fraction, type.unit);
   }
-  const asString = fraction.toString();
+  const asString = toString(fraction);
 
   // Numbers' toString isn't always formatted like [-]####.###
   const basicNumberMatch = asString.match(/^(-?)(\d+)(\.\d+)?$/);
@@ -59,7 +94,7 @@ export const NumberResult = ({
         : integerPart;
 
     return (
-      <span>
+      <span css={numberResultStyles}>
         {sign}
         {formattedIntegerPart}
         {decimalPart}
@@ -68,5 +103,9 @@ export const NumberResult = ({
     );
   }
 
-  return <span>{[asString, unitPart].filter(Boolean).join(' ')}</span>;
+  return (
+    <span css={numberResultStyles}>
+      {[asString, unitPart].filter(Boolean).join(' ')}
+    </span>
+  );
 };
