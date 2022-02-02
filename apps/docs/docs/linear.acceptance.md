@@ -153,6 +153,7 @@ nuno = 100 kg
 
 ```deci live
 [1 kg, 4]
+==> [ 1 kg, 4 kg ]
 ```
 
 ## [ENG-307](https://linear.app/decipad/issue/ENG-307)
@@ -169,7 +170,7 @@ nuno = 100 kg
 
 ```deci live
 (cm * cm * cm) in cm^3
-==> 1 cm3
+==> 1 cm³
 ```
 
 ```deci live
@@ -184,17 +185,17 @@ nuno = 100 kg
 
 ```deci live
 (1 km * 1 km)
-==> 1 km^2
+==> 1 km²
 ```
 
 ```deci live
 (1 km * 1 km) in m^2
-==> 1000000 m^2
+==> 1000000 m²
 ```
 
 ```deci live
 (1 km * 1 km) in cm^2
-==> 10000000000 cm^2
+==> 10000000000 cm²
 ```
 
 ````deci live
