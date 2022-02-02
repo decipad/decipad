@@ -8,8 +8,7 @@ import { getInstanceof } from '../../utils';
 export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
   splitby: {
     argCount: 2,
-    argCardinalities: [1, 2],
-    functor: ([table, column]) =>
+    functorNoAutomap: ([table, column]) =>
       Type.combine(
         table.isTableOrRow(),
         column.isColumn().withColumnSize(table.tableLength).withAtParentIndex(),
@@ -21,8 +20,7 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
             );
           }
 
-          const columnIndex = getDefined(column.atParentIndex);
-          const columnName = getDefined(table.columnNames?.[columnIndex]);
+          const [columnIndex, columnName] = columnIndexAndName(table, column);
 
           const tableWithout = produce(table, (table) => {
             table.columnTypes?.splice(columnIndex, 1);
@@ -36,7 +34,7 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
           });
         }
       ),
-    fnValues: ([_table, _byColumn]) => {
+    fnValuesNoAutomap: ([_table, _byColumn], [tableType, colType] = []) => {
       const table = getInstanceof(_table, Table);
       const byColumn = getInstanceof(_byColumn, Column);
 
@@ -56,7 +54,16 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
         uniqueSortedColumn,
         Column.fromValues(slicedTables),
       ];
-      return Column.fromValues(columnsForNewTable);
+
+      const [, columnName] = columnIndexAndName(tableType, colType);
+      return Table.fromNamedColumns(columnsForNewTable, [columnName, 'Values']);
     },
   },
+};
+
+const columnIndexAndName = (tableType: Type, colType: Type) => {
+  const columnIndex = getDefined(colType.atParentIndex);
+  const columnName = getDefined(tableType.columnNames?.[columnIndex]);
+
+  return [columnIndex, columnName] as const;
 };

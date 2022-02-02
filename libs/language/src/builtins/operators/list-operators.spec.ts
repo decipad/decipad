@@ -128,10 +128,14 @@ describe('list operators', () => {
 
   it('reverses a list', () => {
     const columnType = t.column(t.number(U('bananas')), 3);
-    expect(operators.reverse.functor!([columnType])).toMatchObject(columnType);
+    expect(operators.reverse.functorNoAutomap?.([columnType])).toMatchObject(
+      columnType
+    );
 
     expect(
-      operators.reverse.fnValues?.([fromJS([1, 2, 3])], [columnType]).getData()
+      operators.reverse
+        .fnValuesNoAutomap?.([fromJS([1, 2, 3])], [columnType])
+        .getData()
     ).toMatchInlineSnapshot(`
       Array [
         Fraction(3),
@@ -146,7 +150,7 @@ describe('list operators', () => {
       [fromJS([1, 2, 3]), fromJS([6, 4, 5])],
       ['A', 'B']
     );
-    expect(operators.reverse.fnValues?.([tableValue]).getData())
+    expect(operators.reverse.fnValuesNoAutomap?.([tableValue]).getData())
       .toMatchInlineSnapshot(`
       Array [
         Array [

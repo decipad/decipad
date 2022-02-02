@@ -138,17 +138,15 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
 
   filter: {
     argCount: 2,
-    argCardinalities: [2],
-    functor: ([table, column]) =>
+    functorNoAutomap: ([table, column]) =>
       Type.combine(
         column.isColumn().reduced().isScalar('boolean'),
         table.isTable(),
-        (table) =>
-          produce(table, (table) => {
-            table.tableLength = 'unknown';
-          })
+        produce((table) => {
+          table.tableLength = 'unknown';
+        })
       ),
-    fnValues: ([_table, _column]) => {
+    fnValuesNoAutomap: ([_table, _column]) => {
       const filterMap = getInstanceof(_column, Column).getData() as boolean[];
       const table = getInstanceof(_table, Table);
       return table.mapColumns((col) => col.applyFilterMap(filterMap));

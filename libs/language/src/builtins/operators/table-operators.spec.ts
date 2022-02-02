@@ -224,7 +224,7 @@ describe('table operators', () => {
       columnTypes: [t.number(U('bananas')), t.boolean()],
     });
     const column = t.column(t.boolean(), 3, undefined, 1);
-    expect(operators.filter.functor!([table, column])).toMatchObject(
+    expect(operators.filter.functorNoAutomap?.([table, column])).toMatchObject(
       t.table({
         length: 'unknown',
         columnNames: ['indexcolumn', 'booooleans'],
@@ -240,8 +240,9 @@ describe('table operators', () => {
       ['Nums', 'Bools']
     );
     const columnValue = tableValue.getColumn('Bools');
-    expect(operators.filter.fnValues?.([tableValue, columnValue]).getData())
-      .toMatchInlineSnapshot(`
+    expect(
+      operators.filter.fnValuesNoAutomap?.([tableValue, columnValue]).getData()
+    ).toMatchInlineSnapshot(`
       Array [
         Array [
           Fraction(2),

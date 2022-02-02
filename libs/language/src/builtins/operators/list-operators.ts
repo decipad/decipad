@@ -11,6 +11,7 @@ import { approximateSubsetSumIndices } from '../table';
 export const listOperators: Record<string, BuiltinSpec> = {
   len: {
     argCount: 1,
+    isReducer: true,
     noAutoconvert: true,
     argCardinalities: [2],
     fnValues: ([col]: Value[]) => fromJS(getInstanceof(col, Column).rowCount),
@@ -149,9 +150,9 @@ export const listOperators: Record<string, BuiltinSpec> = {
 
   reverse: {
     argCount: 1,
-    argCardinalities: [2],
-    functor: ([column]) => Type.either(column.isColumn(), column.isTable()),
-    fnValues: ([column]) => {
+    functorNoAutomap: ([column]) =>
+      Type.either(column.isColumn(), column.isTable()),
+    fnValuesNoAutomap: ([column]) => {
       if (column instanceof Table) {
         return column.mapColumns((column) => column.reverse());
       } else {
