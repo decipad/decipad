@@ -198,15 +198,17 @@ nuno = 100 kg
 ==> 10000000000 cm²
 ```
 
-````deci live
+```deci live
 (1 km * 1 km) in cm2
 ==> 10000000000 cm2
+```
+
 ## [ENG-326](https://linear.app/decipad/issue/ENG-139)
 
 ```deci live
 3600 kj in kw h
 ==> 1 kW·h
-````
+```
 
 ```deci live
 1 kwh in kj
