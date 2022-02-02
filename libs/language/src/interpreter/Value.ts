@@ -234,16 +234,29 @@ export class Column implements Value {
     endD: DateValue,
     by: Time.Unit
   ): Column {
-    const start = startD.getData();
-    const end = endD.getEnd();
+    let start = startD.getData();
+    let end = endD.getData();
+    if (end >= start) {
+      end = endD.getEnd();
+    } else {
+      start = startD.getEnd();
+    }
+
     const spec = getSpecificity(by);
 
     const array = [];
 
+    // helper to allow decreasing date sequences
+    const cmpFn = (s: bigint, e: bigint, i: bigint) => {
+      return s < e ? i <= e : i >= e;
+    };
+
+    const signal = start < end ? 1 : -1;
+    const add = new TimeQuantity({ [by]: 1 * signal });
     for (
       let cur = start;
-      cur <= end;
-      cur = addTimeQuantity(cur, new TimeQuantity({ [by]: 1 }))
+      cmpFn(start, end, cur);
+      cur = addTimeQuantity(cur, add)
     ) {
       array.push(DateValue.fromDateAndSpecificity(cur, spec));
     }

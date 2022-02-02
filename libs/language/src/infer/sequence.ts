@@ -67,6 +67,9 @@ export const getDateSequenceLength = (
   end = IDate.fromDateAndSpecificity(end, boundsSpecificity).getEnd();
 
   let [stepUnit, steps] = getJSDateUnitAndMultiplier(by);
+  if (start > end) {
+    steps = -steps;
+  }
 
   if (stepUnit in toSimpleTimeUnit) {
     const [newUnit, multiplier] = toSimpleTimeUnit[stepUnit];
