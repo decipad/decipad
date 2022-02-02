@@ -15,18 +15,19 @@ import {
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { ELEMENT_PARAGRAPH } from '../elements';
-import { autoformatRules } from './autoformat';
-import { exitBreakOptions } from './exitBreakOptions';
-import { resetBlockTypeOptions } from './resetBlockTypeOptions';
+import { createAutoFormatCodeBlockPlugin } from '../plugins/AutoFormatCodeBlockPlugin/autoFormatCodeBlockPlugin';
 import { createAutoPairsPlugin } from '../plugins/AutoPairs/createAutoPairsPlugin';
 import { createCodeVariableHighlightingPlugin } from '../plugins/CodeVariableHighlighting/createCodeVariableHighlightingPlugin';
 import { createInteractiveTablePlugin } from '../plugins/InteractiveTable/createInteractiveTablePlugin';
-import { createSentryBreadcrumbsPlugin } from '../plugins/SentryBreadcrumbsPlugin/createSentryBreadcrumbsPlugin';
-import { createMarksPlugins } from '../plugins/Marks/createMarksPlugins';
 import { createLinkPlugin } from '../plugins/Link/createLinkPlugin';
+import { createMarksPlugins } from '../plugins/Marks/createMarksPlugins';
 import { createNormalizeCodeBlockPlugin } from '../plugins/NormalizeCodeBlock/createNormalizeCodeBlockPlugin';
-import { createSoftBreakPlugin } from '../plugins/SoftBreakPlugin/createSoftBreakPlugin';
 import { createNormalizeEditorPlugin } from '../plugins/NormalizeEditor/createNormalizeEditorPlugin';
+import { createSentryBreadcrumbsPlugin } from '../plugins/SentryBreadcrumbsPlugin/createSentryBreadcrumbsPlugin';
+import { createSoftBreakPlugin } from '../plugins/SoftBreakPlugin/createSoftBreakPlugin';
+import { autoformatRules } from './autoformat';
+import { exitBreakOptions } from './exitBreakOptions';
+import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 
 export const plugins = [
   // fundamentals
@@ -68,4 +69,6 @@ export const plugins = [
   // code editing
   createCodeVariableHighlightingPlugin(),
   createAutoPairsPlugin(),
+
+  createAutoFormatCodeBlockPlugin(),
 ];

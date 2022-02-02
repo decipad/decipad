@@ -1,28 +1,28 @@
-import { FC, useMemo, useState, useEffect } from 'react';
-import { captureException } from '@sentry/react';
-import { identity } from '@decipad/utils';
-import {
-  ProgramBlocksContextProvider,
-  ExternalAuthenticationContextProvider,
-} from '@decipad/ui';
 import { ResultsContext } from '@decipad/react-contexts';
+import {
+  ExternalAuthenticationContextProvider,
+  ProgramBlocksContextProvider,
+} from '@decipad/ui';
+import { identity } from '@decipad/utils';
+import { captureException } from '@sentry/react';
 import { Plate, PlatePluginComponent, useStoreEditorRef } from '@udecode/plate';
 import { nanoid } from 'nanoid';
+import { FC, useEffect, useMemo, useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
+import { DropFile, Tooltip } from './components';
 import { components, options, plugins } from './configuration';
+import { ComputerContextProvider } from './contexts/Computer';
 import { useDocSync } from './plugins/DocSync/useDocSync';
+import { useExternalDataPlugin } from './plugins/ExternalData/useExternalDataPlugin';
+import { useFetchDataPlugin } from './plugins/FetchData/useFetchDataPlugin';
 import {
   editorProgramBlocks,
   useLanguagePlugin,
 } from './plugins/Language/useLanguagePlugin';
 import { useNotebookTitlePlugin } from './plugins/NotebookTitle/useNotebookTitlePlugin';
 import { UploadDialogue } from './plugins/UploadData/components/UploadDialogue';
-import { useFetchDataPlugin } from './plugins/FetchData/useFetchDataPlugin';
-import { useExternalDataPlugin } from './plugins/ExternalData/useExternalDataPlugin';
 import { useUploadDataPlugin } from './plugins/UploadData/useUploadDataPlugin';
-import { DropFile, Tooltip } from './components';
-import { ComputerContextProvider } from './contexts/Computer';
 
 export interface EditorProps {
   padId: string;
