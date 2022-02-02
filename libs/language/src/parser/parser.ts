@@ -119,16 +119,7 @@ export function parse(source: string): ParserNode[] {
     return tryParse(source);
   } catch (err) {
     if (!(err instanceof SyntaxError)) {
-      let syntaxError: ISyntaxError | undefined;
-      try {
-        syntaxError = JSON.parse((err as Error).message);
-      } catch (err2) {
-        console.warn('Error trying to parse', (err as Error).message);
-        console.warn(err2);
-      }
-      if (syntaxError) {
-        throw SyntaxError.fromNearleySyntaxError(syntaxError);
-      }
+      throw SyntaxError.fromNearleySyntaxError(err as Error);
     }
     throw err;
   }

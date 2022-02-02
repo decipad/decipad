@@ -1,21 +1,16 @@
-import { atoms } from '@decipad/ui';
-import { PlateComponent } from '../../utils/components';
+import { molecules } from '@decipad/ui';
+import { PlateComponent } from '../../types';
 
 export const CodeErrorHighlight: PlateComponent = ({
   attributes,
   children,
+  leaf,
 }) => {
   return (
-    <span
-      {...attributes}
-      style={{
-        // textDecoration: 'underline',
-        // textDecorationColor: 'red',
-        // textDecorationStyle: 'wavy',
-        borderBottom: '1px solid red',
-      }}
-    >
-      {children}
+    <span {...attributes}>
+      <molecules.CodeSyntaxErrorHighlight kind={leaf.kind}>
+        {children}
+      </molecules.CodeSyntaxErrorHighlight>
     </span>
   );
 };
