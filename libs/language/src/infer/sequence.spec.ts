@@ -27,9 +27,13 @@ it('catches multiple errors', async () => {
     (await inferSequence(nilCtx, seq(l(start), l(end), l(by)))).errorCause
       ?.message;
 
-  expect(await msg(10, 1, 1)).toEqual('Divergent sequence');
-  expect(await msg(1, 10, -1)).toEqual('Divergent sequence');
-  expect(await msg(1, 10, 0)).toEqual('Sequence interval must not be zero');
+  expect(await msg(10, 1, 1)).toEqual(
+    'Invalid step in sequence: sequence is descending but step is positive'
+  );
+  expect(await msg(1, 10, -1)).toEqual(
+    'Invalid step in sequence: sequence is ascending but step is negative'
+  );
+  expect(await msg(1, 10, 0)).toEqual('Sequence step must not be zero');
 });
 
 describe('sequences of dates', () => {
