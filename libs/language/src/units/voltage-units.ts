@@ -4,7 +4,7 @@ import { identity } from '../utils';
 export const units: UnitOfMeasure[] = [
   {
     name: 'volt',
-    symbols: ['V'],
+    symbols: ['v'],
     baseQuantity: 'voltage',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
