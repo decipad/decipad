@@ -1,11 +1,17 @@
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
-import { code, cssVar, p16Regular } from '../../primitives';
+import {
+  code,
+  codeBubbleBackground,
+  codeBubbleText,
+  p16Regular,
+} from '../../primitives';
 
 const styles = css(code, {
-  backgroundColor: cssVar('highlightColor'),
-  borderRadius: '100vmax',
-  padding: `calc((${p16Regular.fontSize} - ${code.fontSize}) / 2)`,
+  color: codeBubbleText.rgb,
+  backgroundColor: codeBubbleBackground.rgb,
+  padding: `calc((${p16Regular.fontSize} - ${code.fontSize}))`,
+  borderRadius: '4px',
   margin: '0 6px',
 });
 

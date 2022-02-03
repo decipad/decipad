@@ -1,9 +1,11 @@
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
-import { h2 } from '../../primitives';
+import { grey400, h2 } from '../../primitives';
 
 const styles = css(h2, {
-  padding: '12px 0',
+  padding: '18px 0 8px 0',
+  marginBottom: '4px',
+  color: grey400.rgb,
 });
 
 interface Heading2Props {

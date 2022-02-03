@@ -36,6 +36,7 @@ export function transparency(
 
 export const electricGreen100 = color(205, 251, 137);
 export const electricGreen200 = color(193, 250, 107);
+export const electricGreen500 = color(193, 250, 107);
 
 export const red100 = color(252, 218, 218);
 export const red200 = color(249, 181, 181);
@@ -52,7 +53,6 @@ export const orange500 = color(255, 140, 25);
 export const orange600 = color(238, 125, 13);
 
 export const purple300 = color(171, 165, 252);
-export const electricGreen500 = color(193, 250, 107);
 
 export const white = color(255, 255, 255);
 export const offWhite = color(249, 249, 250);
@@ -65,8 +65,8 @@ export const grey400 = color(77, 86, 100);
 export const black = color(22, 31, 44);
 
 export const blockquote = color(51, 41, 66);
-export const codeBubbleBackground = color(230, 237, 255);
-export const codeBubbleText = color(50, 102, 245);
+export const codeBubbleBackground = color(242, 250, 249);
+export const codeBubbleText = color(21, 185, 165);
 export const codeErrorIconFill = color(253, 101, 101);
 export const logoSecondColor = color(207, 253, 136);
 export const logoThirdColor = color(175, 245, 72);
