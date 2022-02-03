@@ -422,6 +422,9 @@ describe('convert', () => {
     expect(convertBetweenUnits(F(16), U('bits'), U('byte'))).toMatchObject(
       F(2)
     );
+    expect(convertBetweenUnits(F(20), U('bits'), U('byte'))).toMatchObject(
+      F(5, 2)
+    );
   });
 
   it('can convert between known units with negative exponent', () => {
