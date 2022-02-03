@@ -5,6 +5,7 @@ export const units: UnitOfMeasure[] = [
   {
     name: 'volt',
     symbols: ['v'],
+    pretty: 'V',
     baseQuantity: 'voltage',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,

@@ -112,6 +112,12 @@ it('can follow SI units rules and style conventions', () => {
   expect(
     t.number([u('SEK', { multiplier: new Fraction(1) })]).toString()
   ).toEqual('kr');
+  expect(
+    t.number([u('v', { multiplier: new Fraction(1) })]).toString()
+  ).toEqual('V');
+  expect(
+    t.number([u('V', { multiplier: new Fraction(1) })]).toString()
+  ).toEqual('V');
 });
 
 it.todo('support yotta and zetta');
