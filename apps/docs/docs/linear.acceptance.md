@@ -219,5 +219,5 @@ lookup(Countries, Countries.Origin == "UK")
 
 ```deci live
 [10 .. 11 by -2]
-==> Invalid sequence step: sequence is ascending but step is negative
+==> Invalid step in sequence: sequence is ascending but step is negative
 ```

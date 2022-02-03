@@ -130,8 +130,7 @@ you specify a step for a descending sequence, it must be negative.
 
 ```deci live
 [1 .. 3 by -1]
-==> Invalid step in sequence: sequence is ascending but step is
-negative
+==> Invalid step in sequence: sequence is ascending but step is negative
 ```
 
 ## Expected arg count
