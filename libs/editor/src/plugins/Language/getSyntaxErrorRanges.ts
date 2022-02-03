@@ -32,14 +32,18 @@ export function getSyntaxErrorRanges(
     ];
   }
 
-  if (isBracketError(lineResult.error?.bracketError)) {
+  if (
+    isBracketError(lineResult.error?.bracketError) &&
+    lineResult.error?.bracketError != null
+  ) {
+    const { bracketError } = lineResult.error;
     return [
-      (lineResult.error?.bracketError.type === 'mismatched-brackets' ||
-        lineResult.error?.bracketError.type === 'never-closed') &&
-        lineResult.error?.bracketError.open,
-      (lineResult.error?.bracketError.type === 'mismatched-brackets' ||
-        lineResult.error?.bracketError.type === 'never-opened') &&
-        lineResult.error?.bracketError.close,
+      (bracketError.type === 'mismatched-brackets' ||
+        bracketError.type === 'never-closed') &&
+        bracketError.open,
+      (bracketError.type === 'mismatched-brackets' ||
+        bracketError.type === 'never-opened') &&
+        bracketError.close,
     ]
       .filter((tok): tok is moo.Token => !!tok)
       .map((token) => ({

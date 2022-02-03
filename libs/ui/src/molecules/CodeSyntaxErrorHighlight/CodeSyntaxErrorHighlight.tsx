@@ -20,9 +20,9 @@ export const CodeSyntaxErrorHighlight = ({
   return (
     <Tooltip trigger={<span css={highlightStyles}>{children}</span>}>
       {kind === 'never-closed' &&
-        'Did you forgot the closing bracket or typed a bracket too much?'}
+        'Did you forget the closing bracket "]" or typed one too many brackets?'}
       {kind === 'never-opened' &&
-        'Did you forgot the opening bracket or typed a bracket too much?'}
+        'Did you forget the opening bracket "[" or typed one too many brackets?'}
       {kind === 'mismatched-brackets' &&
         'This bracket does not match the other one.'}
       {kind == null && 'This character is invalid here'}
