@@ -94,7 +94,7 @@ export const withStyledDraggables = (
       key: ELEMENT_TABLE_INPUT,
       styles: {
         gutterLeft: {
-          padding: '16px 8px 0 0',
+          padding: '12px 8px 0 0',
         },
       },
     },
@@ -110,7 +110,7 @@ export const withStyledDraggables = (
       key: ELEMENT_BLOCKQUOTE,
       styles: {
         gutterLeft: {
-          padding: '28px 8px 0 0',
+          padding: '6px 8px 0 0',
         },
       },
     },
@@ -118,7 +118,7 @@ export const withStyledDraggables = (
       key: ELEMENT_CODE_BLOCK,
       styles: {
         gutterLeft: {
-          padding: '42px 8px 0 0',
+          padding: '16px 8px 0 0',
         },
       },
     },
