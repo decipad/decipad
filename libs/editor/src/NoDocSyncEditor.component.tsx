@@ -17,6 +17,7 @@ import {
 import { Tooltip } from './components';
 import { components, options, plugins } from './configuration';
 import { ComputerContextProvider } from './contexts/Computer';
+import { Editor } from './elements';
 
 export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
   const [editorId] = useState(nanoid);
@@ -489,7 +490,7 @@ export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
           ],
           type: 'p',
         },
-      ];
+      ] as Editor['children'];
     }
   }, [editor]);
 

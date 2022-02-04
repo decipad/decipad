@@ -138,22 +138,23 @@ type BlockElement =
 type InlineElement = LinkElement;
 export type Element = BlockElement | InlineElement;
 
-export type Editor = SPEditor &
-  ReactEditor & {
-    children: [H1Element] &
-      Array<
-        | H1Element
-        | H2Element
-        | H3Element
-        | TableElement
-        | ParagraphElement
-        | BlockquoteElement
-        | CodeBlockElement
-        | UnorderedListElement
-        | OrderedListElement
-        | FetchElement
-      >;
-  };
+export type Editor = Omit<SPEditor & ReactEditor, 'children'> & {
+  children: [
+    H1Element,
+    ...Array<
+      | H1Element
+      | H2Element
+      | H3Element
+      | TableElement
+      | ParagraphElement
+      | BlockquoteElement
+      | CodeBlockElement
+      | UnorderedListElement
+      | OrderedListElement
+      | FetchElement
+    >
+  ];
+};
 
 type InlineDescendant = InlineElement | RichText;
 type Descendant = Element | RichText;
