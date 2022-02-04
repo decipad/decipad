@@ -3,8 +3,7 @@ import { ReactNode } from 'react';
 import { grey600, h2 } from '../../primitives';
 
 const styles = css(h2, {
-  padding: '18px 0 8px 0',
-  marginBottom: '4px',
+  padding: '18px 0 16px 0',
   color: grey600.rgb,
 });
 

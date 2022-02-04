@@ -32,4 +32,5 @@ export const darkTheme: Record<
   ...setCssVar('strongTextColor', white.rgb),
 
   ...setCssVar('currentTextColor', cssVar('normalTextColor')),
+  ...setCssVar('currentBackgroundColor', cssVar('backgroundColor')),
 };

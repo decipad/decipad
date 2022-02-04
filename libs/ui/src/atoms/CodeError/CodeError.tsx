@@ -1,13 +1,20 @@
 import { FC } from 'react';
 import { css } from '@emotion/react';
 import { BracketError } from '@decipad/language';
-import { Info } from '../../icons';
-import { red400, setCssVar, p12Regular, p12Bold } from '../../primitives';
+import { Warning } from '../../icons';
+import {
+  red600,
+  setCssVar,
+  p12Regular,
+  p12Bold,
+  red200,
+} from '../../primitives';
 import { Tooltip } from '..';
 import { Anchor } from '../../utils';
 
 const iconWrapperStyles = css({
-  ...setCssVar('currentTextColor', red400.rgb),
+  ...setCssVar('currentBackgroundColor', red200.rgb),
+  ...setCssVar('currentTextColor', red600.rgb),
 
   cursor: 'pointer',
 
@@ -93,7 +100,7 @@ export const CodeError = ({
     <Tooltip
       trigger={
         <span css={iconWrapperStyles} title={message}>
-          <Info />
+          <Warning />
         </span>
       }
     >

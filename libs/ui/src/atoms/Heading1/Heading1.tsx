@@ -3,8 +3,7 @@ import { ReactNode } from 'react';
 import { h1 } from '../../primitives';
 
 const styles = css(h1, {
-  padding: '18px 0 8px 0',
-  marginBottom: '8px',
+  padding: '18px 0 16px 0',
 });
 
 interface Heading1Props {

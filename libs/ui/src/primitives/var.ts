@@ -39,6 +39,7 @@ export interface CssVariables {
   readonly strongTextColor: Property.Color;
 
   readonly currentTextColor: Property.Color;
+  readonly currentBackgroundColor: Property.Color;
 }
 const defaults: CssVariables = {
   brandColor: brand500.rgb,
@@ -62,6 +63,9 @@ const defaults: CssVariables = {
 
   get currentTextColor() {
     return cssVar('normalTextColor');
+  },
+  get currentBackgroundColor() {
+    return cssVar('backgroundColor');
   },
 };
 

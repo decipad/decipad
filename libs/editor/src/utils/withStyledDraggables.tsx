@@ -78,7 +78,7 @@ export const withStyledDraggables = (
       key: ELEMENT_H2,
       styles: {
         gutterLeft: {
-          padding: '16px 8px 0 0',
+          padding: '18px 8px 0 0',
         },
       },
     },
@@ -86,7 +86,7 @@ export const withStyledDraggables = (
       key: ELEMENT_H3,
       styles: {
         gutterLeft: {
-          padding: '14px 8px 0 0',
+          padding: '18px 8px 0 0',
         },
       },
     },
