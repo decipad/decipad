@@ -19,7 +19,7 @@ import {
 } from './kinds';
 import { TableData } from '../types';
 import { ANNOTATION_SYNTAX_ERROR } from '../annotations';
-import * as marks from '../marks';
+import { MarkKind } from '../marks';
 
 // Annotations
 
@@ -93,12 +93,14 @@ export interface ListItemContentElement {
 // Inline
 export interface LinkElement extends BaseElement {
   type: typeof ELEMENT_LINK;
+  children: Array<RichText>;
   url: string;
 }
 
 // Special elements
 export interface TableElement extends BaseElement {
   type: typeof ELEMENT_TABLE_INPUT;
+  children: [EmptyText];
   tableData: TableData;
 }
 export interface FetchElement extends BaseElement {
@@ -120,7 +122,7 @@ type EmptyText = {
   text: '';
 };
 type PlainText = EmptyText | { text: string };
-type RichText = PlainText & Partial<Record<keyof typeof marks, true>>;
+type RichText = PlainText & Partial<Record<MarkKind, true>>;
 type AnnotatedPlainText = PlainText & (PlainText | SyntaxErrorAnnotation);
 export type AnnotatedRichText = AnnotatedPlainText & RichText;
 
@@ -129,7 +131,6 @@ type BlockElement =
   | H1Element
   | H2Element
   | H3Element
-  | TableElement
   // Text blocks
   | ParagraphElement
   | BlockquoteElement
@@ -141,10 +142,9 @@ type BlockElement =
   | OrderedListElement
   | ListItemElement
   | ListItemContentElement
-  // Inline
-  | InlineElement
   // Special elements
-  | FetchElement;
+  | FetchElement
+  | TableElement;
 type InlineElement = LinkElement;
 export type Element = BlockElement | InlineElement;
 
@@ -155,13 +155,13 @@ export type Editor = SPEditor &
         | H1Element
         | H2Element
         | H3Element
-        | TableElement
         | ParagraphElement
         | BlockquoteElement
         | CodeBlockElement
         | UnorderedListElement
         | OrderedListElement
         | FetchElement
+        | TableElement
       >;
   };
 
