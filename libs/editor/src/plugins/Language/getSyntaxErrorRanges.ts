@@ -4,11 +4,8 @@ import {
   isSyntaxError,
 } from '@decipad/language';
 import { Path, Range } from 'slate';
-
-type SyntaxErrorAnnotation = {
-  syntaxError: boolean;
-  kind?: 'mismatched-brackets' | 'never-closed' | 'never-opened';
-};
+import { ANNOTATION_SYNTAX_ERROR } from '../../annotations';
+import { SyntaxErrorAnnotation } from '../../elements';
 
 export function getSyntaxErrorRanges(
   path: Path,
@@ -27,7 +24,7 @@ export function getSyntaxErrorRanges(
           path,
           offset: token.offset + 1,
         },
-        syntaxError: true,
+        type: ANNOTATION_SYNTAX_ERROR,
       },
     ];
   }
@@ -52,8 +49,8 @@ export function getSyntaxErrorRanges(
           path,
           offset: token.offset + 1,
         },
-        syntaxError: true,
-        kind: lineResult.error?.bracketError?.type,
+        type: ANNOTATION_SYNTAX_ERROR,
+        variant: bracketError.type,
       }));
   }
 

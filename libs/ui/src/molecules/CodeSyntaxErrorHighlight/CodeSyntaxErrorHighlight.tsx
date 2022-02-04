@@ -10,22 +10,22 @@ const highlightStyles = css({
 
 interface CodeSyntaxErrorHighlightProps {
   children: ReactNode;
-  kind?: 'mismatched-brackets' | 'never-closed' | 'never-opened';
+  variant?: 'mismatched-brackets' | 'never-closed' | 'never-opened';
 }
 
 export const CodeSyntaxErrorHighlight = ({
   children,
-  kind,
+  variant,
 }: CodeSyntaxErrorHighlightProps): ReturnType<FC> => {
   return (
     <Tooltip trigger={<span css={highlightStyles}>{children}</span>}>
-      {kind === 'never-closed' &&
-        'Did you forget the closing bracket "]" or typed one too many brackets?'}
-      {kind === 'never-opened' &&
-        'Did you forget the opening bracket "[" or typed one too many brackets?'}
-      {kind === 'mismatched-brackets' &&
+      {variant === 'never-closed' &&
+        'This bracket was never closed. Did you forget the closing bracket "]" or typed too many brackets?'}
+      {variant === 'never-opened' &&
+        'This bracket was never opened. Did you forget the opening bracket "[" or typed too many brackets?'}
+      {variant === 'mismatched-brackets' &&
         'This bracket does not match the other one.'}
-      {kind == null && 'This character is invalid here'}
+      {variant == null && 'This character is invalid here'}
     </Tooltip>
   );
 };

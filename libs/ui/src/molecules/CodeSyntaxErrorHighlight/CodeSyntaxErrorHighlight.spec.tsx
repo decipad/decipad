@@ -11,23 +11,24 @@ it('renders children', () => {
   expect(getByText('text')).toBeVisible();
 });
 
-it.each<[ComponentProps<typeof CodeSyntaxErrorHighlight>['kind'], string]>([
-  ['mismatched-brackets', 'does not match'],
-  ['never-closed', 'closing bracket'],
-  ['never-opened', 'opening bracket'],
+it.each<[ComponentProps<typeof CodeSyntaxErrorHighlight>['variant'], RegExp]>([
+  ['mismatched-brackets', /not.+match/i],
+  ['never-closed', /never.+closed/i],
+  ['never-opened', /never.+opened/i],
 ])(
   'renders a message for a %s error when hovering the text',
-  async (kind, message) => {
-    const messageRegex = new RegExp(message, 'i');
+  async (variant, message) => {
     const { findByText, getByText, queryByText } = render(
-      <CodeSyntaxErrorHighlight kind={kind}>text</CodeSyntaxErrorHighlight>
+      <CodeSyntaxErrorHighlight variant={variant}>
+        text
+      </CodeSyntaxErrorHighlight>
     );
 
-    expect(await queryByText(messageRegex)).toBeNull();
+    expect(await queryByText(message)).toBeNull();
 
     userEvent.hover(getByText('text'));
 
-    expect(await findByText(messageRegex)).toBeInTheDocument();
+    expect(await findByText(message)).toBeInTheDocument();
   }
 );
 

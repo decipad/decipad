@@ -15,6 +15,7 @@ import { ELEMENT_CODE_LINE, ELEMENT_FETCH } from '../../elements';
 import { useComputer } from '../../contexts/Computer';
 import { CodeErrorHighlight } from '../../components';
 import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
+import { ANNOTATION_SYNTAX_ERROR } from '../../annotations';
 
 interface UseLanguagePluginRet {
   languagePlugin: PlatePlugin;
@@ -107,11 +108,12 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
             return getSyntaxErrorRanges(path, lineResult);
           },
         renderLeaf: (_editor) => (props) => {
-          return props.leaf.syntaxError ? (
-            <CodeErrorHighlight {...props} />
-          ) : (
-            props.children
-          );
+          switch (props.leaf.type) {
+            case ANNOTATION_SYNTAX_ERROR:
+              return <CodeErrorHighlight {...props} />;
+            default:
+              return props.children;
+          }
         },
       }),
       [evaluationRequests, results]

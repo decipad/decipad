@@ -1,4 +1,5 @@
 import { IdentifiedResult } from '@decipad/language';
+import { ANNOTATION_SYNTAX_ERROR } from '../../annotations';
 import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
 
 const path = [0];
@@ -49,7 +50,7 @@ describe('when it is a syntax error', () => {
       {
         anchor: { offset, path },
         focus: { offset: offset + 1, path },
-        syntaxError: true,
+        type: ANNOTATION_SYNTAX_ERROR,
       },
     ]);
   });
@@ -75,14 +76,14 @@ describe('when it is a bracket error', () => {
       {
         anchor: { offset, path },
         focus: { offset: offset + 1, path },
-        kind: 'mismatched-brackets',
-        syntaxError: true,
+        type: ANNOTATION_SYNTAX_ERROR,
+        variant: 'mismatched-brackets',
       },
       {
         anchor: { offset: offset2, path },
         focus: { offset: offset2 + 1, path },
-        kind: 'mismatched-brackets',
-        syntaxError: true,
+        type: ANNOTATION_SYNTAX_ERROR,
+        variant: 'mismatched-brackets',
       },
     ]);
   });
@@ -90,7 +91,7 @@ describe('when it is a bracket error', () => {
   it.each([
     ['never-closed', 'open'],
     ['never-opened', 'close'],
-  ])('should return a range for a %s error', (kind, errorProp) => {
+  ])('should return a range for a %s error', (variant, errorProp) => {
     expect(
       getSyntaxErrorRanges(path, {
         isSyntaxError: true,
@@ -98,7 +99,7 @@ describe('when it is a bracket error', () => {
           blockId: '123',
           message: 'some error',
           bracketError: {
-            type: kind,
+            type: variant,
             [errorProp]: { offset },
           },
         },
@@ -107,8 +108,8 @@ describe('when it is a bracket error', () => {
       {
         anchor: { offset, path },
         focus: { offset: offset + 1, path },
-        kind,
-        syntaxError: true,
+        type: ANNOTATION_SYNTAX_ERROR,
+        variant,
       },
     ]);
   });
