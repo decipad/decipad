@@ -2,17 +2,12 @@ import { FC } from 'react';
 import { css } from '@emotion/react';
 import { BracketError } from '@decipad/language';
 import { Info } from '../../icons';
-import {
-  codeErrorIconFill,
-  setCssVar,
-  p12Regular,
-  p12Bold,
-} from '../../primitives';
+import { red400, setCssVar, p12Regular, p12Bold } from '../../primitives';
 import { Tooltip } from '..';
 import { Anchor } from '../../utils';
 
 const iconWrapperStyles = css({
-  ...setCssVar('currentTextColor', codeErrorIconFill.rgb),
+  ...setCssVar('currentTextColor', red400.rgb),
 
   cursor: 'pointer',
 
