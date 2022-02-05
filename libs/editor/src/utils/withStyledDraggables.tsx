@@ -123,6 +123,22 @@ export const withStyledDraggables = (
       },
     },
     {
+      key: ELEMENT_OL,
+      styles: {
+        gutterLeft: {
+          padding: '6px 8px 0 0',
+        },
+      },
+    },
+    {
+      key: ELEMENT_UL,
+      styles: {
+        gutterLeft: {
+          padding: '8px 8px 0 0',
+        },
+      },
+    },
+    {
       key: ELEMENT_FETCH,
       styles: {
         gutterLeft: {

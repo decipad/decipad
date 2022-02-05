@@ -8,7 +8,7 @@ const Wrapper = styled('div')({
 });
 
 const EditorWrapper = styled('div')({
-  maxWidth: '102ch',
+  maxWidth: '90ch',
   margin: '0 auto',
 });
 

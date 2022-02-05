@@ -85,7 +85,7 @@ export const NoDocSyncEditorInitialValue = [
         text: '🤩 What can I do with it?',
       },
     ],
-    type: 'h2',
+    type: 'h3',
   },
   {
     children: [
@@ -175,15 +175,6 @@ export const NoDocSyncEditorInitialValue = [
               },
             ],
             type: 'lic',
-          },
-          {
-            children: [
-              {
-                text: '',
-              },
-            ],
-            type: 'lic',
-            id: 'PjkkhC7xUUPLtNZLI_bA_',
           },
         ],
         type: 'li',
@@ -393,14 +384,6 @@ export const NoDocSyncEditorInitialValue = [
         },
       ],
     },
-  },
-  {
-    children: [
-      {
-        text: '',
-      },
-    ],
-    type: 'p',
   },
   {
     children: [

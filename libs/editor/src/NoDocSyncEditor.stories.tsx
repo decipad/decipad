@@ -7,7 +7,7 @@ export default {
 } as Meta;
 
 export const Normal: Story = () => (
-  <div style={{ maxWidth: '102ch', margin: '25px auto' }}>
+  <div style={{ maxWidth: '90ch', margin: '25px auto' }}>
     <NoDocSyncEditor />
   </div>
 );
