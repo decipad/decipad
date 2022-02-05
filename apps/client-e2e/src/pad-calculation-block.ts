@@ -90,7 +90,7 @@ describe('pad content', () => {
         lines: [
           {
             code: 'A.C',
-            result: expect.stringMatching(/err|info/i),
+            result: expect.stringMatching(/err|info|Warning/i),
           },
         ],
         result: null,
