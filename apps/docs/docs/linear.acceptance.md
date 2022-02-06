@@ -132,6 +132,35 @@ SQRTZ = sqrt(A * 3)
 ==> 3
 ```
 
+## [ENG-308](https://linear.app/decipad/issue/ENG-308)
+
+```deci live
+round(1/2 pint in ml)
+==> 284 ml
+```
+
+## [ENG-326](https://linear.app/decipad/issue/ENG-326)
+
+```deci live
+3600 kj in kw h
+==> 1 kW·h
+```
+
+```deci live
+1 kwh in kj
+==> 3600 kJ
+```
+
+```deci live
+1 wh in j
+==> 3600 J
+```
+
+```deci live
+1 kwh in wh
+==> 1000 Wh
+```
+
 ## [ENG-327](https://linear.app/decipad/issue/ENG-327)
 
 ```deci live
@@ -188,4 +217,41 @@ lookup(Countries, Countries.Origin == "UK")
 ```deci live
 10 s/m in m/s
 ==> 0.1 m/s
+```
+
+```deci live
+10 s/km^2 in km^2/s
+==> 0.1 km²/s
+```
+
+```deci live
+10 banana/s/m in banana/m/s
+==> 10 bananas·m⁻¹·s⁻¹
+```
+
+## [ENG-281](https://linear.app/decipad/issue/ENG-281)
+
+```deci live
+[10 .. 1 by -2]
+==> [ 10, 8, 6, 4, 2 ]
+```
+
+```deci live
+[10 .. 5]
+==> [ 10, 9, 8, 7, 6, 5 ]
+```
+
+```deci live
+[date(2003) .. date(2000) by month]
+==> [ month 2003-12, month 2003-11, month 2003-10, month 2003-09, month 2003-08, month 2003-07, month 2003-06, month 2003-05, month 2003-04, month 2003-03, month 2003-02, month 2003-01, month 2002-12, month 2002-11, month 2002-10, month 2002-09, month 2002-08, month 2002-07, month 2002-06, month 2002-05, month 2002-04, month 2002-03, month 2002-02, month 2002-01, month 2001-12, month 2001-11, month 2001-10, month 2001-09, month 2001-08, month 2001-07, month 2001-06, month 2001-05, month 2001-04, month 2001-03, month 2001-02, month 2001-01, month 2000-12, month 2000-11, month 2000-10, month 2000-09, month 2000-08, month 2000-07, month 2000-06, month 2000-05, month 2000-04, month 2000-03, month 2000-02, month 2000-01 ]
+```
+
+```deci live
+[date(2003) .. date(2000)]
+==> [ year 2003, year 2002, year 2001, year 2000 ]
+```
+
+```deci live
+[10 .. 11 by -2]
+==> Invalid step in sequence: sequence is ascending but step is negative
 ```

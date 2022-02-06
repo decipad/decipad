@@ -1,38 +1,11 @@
 import { FC } from 'react';
 import { css } from '@emotion/react';
-import { SerializedType } from '@decipad/language';
 import { CodeResult, Table } from '..';
 import { TableData, TableHeader } from '../../atoms';
 import { TableHeaderRow, TableRow } from '../../molecules';
 import { table } from '../../styles';
-import { CodeResultProps, TableCellType } from '../../types';
-import { isTabularType } from '../../utils';
-
-const cellWrapperStyles = css({
-  overflowX: 'hidden',
-  display: 'grid',
-});
-
-const cellSidePadding = css({
-  padding: `2px ${table.cellSidePadding}`,
-});
-
-const cellLeftPaddingStyles = css({
-  paddingLeft: table.cellSidePadding,
-});
-
-export function toTableHeaderType(
-  type: SerializedType
-): TableCellType | undefined {
-  switch (type.kind) {
-    case 'number':
-    case 'string':
-    case 'date':
-      return type;
-    default:
-      return undefined as never;
-  }
-}
+import { CodeResultProps } from '../../types';
+import { isTabularType, toTableHeaderType } from '../../utils';
 
 export const TableResult = ({
   parentType,
@@ -72,9 +45,8 @@ export const TableResult = ({
               <TableData key={colIndex}>
                 <div
                   css={[
-                    cellWrapperStyles,
-                    !isTabularType(columnTypes[colIndex]) && cellSidePadding,
-                    colIndex === 0 && cellLeftPaddingStyles,
+                    css(table.getCellWrapperStyles(columnTypes[colIndex])),
+                    colIndex === 0 && table.cellLeftPaddingStyles,
                   ]}
                 >
                   <CodeResult

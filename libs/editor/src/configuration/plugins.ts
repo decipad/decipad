@@ -14,19 +14,22 @@ import {
   createTrailingBlockPlugin,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
+import { ELEMENT_PARAGRAPH } from '../elements';
+import { autoformatRules } from './autoformat';
+import { exitBreakOptions } from './exitBreakOptions';
+import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 import { createAutoPairsPlugin } from '../plugins/AutoPairs/createAutoPairsPlugin';
 import { createCodeVariableHighlightingPlugin } from '../plugins/CodeVariableHighlighting/createCodeVariableHighlightingPlugin';
-import { createForcedLayoutPlugin } from '../plugins/ForcedLayout/createForcedLayoutPlugin';
 import { createInteractiveTablePlugin } from '../plugins/InteractiveTable/createInteractiveTablePlugin';
 import { createSentryBreadcrumbsPlugin } from '../plugins/SentryBreadcrumbsPlugin/createSentryBreadcrumbsPlugin';
 import { createMarksPlugins } from '../plugins/Marks/createMarksPlugins';
 import { createLinkPlugin } from '../plugins/Link/createLinkPlugin';
 import { createNormalizeCodeBlockPlugin } from '../plugins/NormalizeCodeBlock/createNormalizeCodeBlockPlugin';
 import { createSoftBreakPlugin } from '../plugins/SoftBreakPlugin/createSoftBreakPlugin';
-import { autoformatRules } from './autoformat';
-import { exitBreakOptions } from './exitBreakOptions';
-import { resetBlockTypeOptions } from './resetBlockTypeOptions';
-import { ELEMENT_PARAGRAPH } from '../elements';
+import { createNormalizeEditorPlugin } from '../plugins/NormalizeEditor/createNormalizeEditorPlugin';
+import { createNormalizeRichTextBlockPlugin } from '../plugins/NormalizeRichTextBlock/createNormalizeRichTextBlockPlugin';
+import { createNormalizePlainTextBlockPlugin } from '../plugins/NormalizePlainTextBlock/createNormalizePlainTextBlockPlugin';
+import { createNormalizeTextPlugin } from '../plugins/NormalizeText/createNormalizeTextPlugin';
 
 export const plugins = [
   // fundamentals
@@ -50,7 +53,19 @@ export const plugins = [
   createCodeBlockPlugin(),
 
   // structure enforcement
-  createForcedLayoutPlugin(),
+  createNormalizeEditorPlugin(),
+
+  // TODO void block plugin (table/fetch)
+
+  createNormalizeRichTextBlockPlugin(),
+  createNormalizePlainTextBlockPlugin(),
+  createNormalizeCodeBlockPlugin(),
+  // TODO NormalizeListPlugin
+
+  // TODO NormalizeLinkPlugin for props and only rich text
+
+  createNormalizeTextPlugin(),
+
   createTrailingBlockPlugin({ type: ELEMENT_PARAGRAPH }),
 
   // block manipulation
@@ -65,7 +80,6 @@ export const plugins = [
   createLinkPlugin(),
 
   // code editing
-  createNormalizeCodeBlockPlugin(),
   createCodeVariableHighlightingPlugin(),
   createAutoPairsPlugin(),
 ];
