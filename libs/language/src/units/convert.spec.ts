@@ -582,4 +582,22 @@ describe('convert', () => {
       convertBetweenUnits(F(1), U('ton_displacement'), U('ft3')).valueOf()
     ).toBe(35);
   });
+
+  it('can convert between invertible units', () => {
+    expect(
+      convertBetweenUnits(
+        F(1),
+        U([u('bananas'), u('second', { exp: F(-1) })]),
+        U([u('second'), u('banana', { exp: F(-1) })])
+      )
+    ).toMatchObject(F(1));
+
+    expect(
+      convertBetweenUnits(
+        F(1),
+        U([u('second'), u('banana', { exp: F(-1) })]),
+        U([u('banana'), u('minute', { exp: F(-1) })])
+      )
+    ).toMatchObject(F(60));
+  });
 });
