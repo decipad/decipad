@@ -153,19 +153,15 @@ export function convertBetweenUnits(
 }
 
 function invertMultiplier(units: Units | null): Units | null {
-  let returnedUnits: Units | null;
-  const invertedArgs = (units?.args ?? []).map((partialUnit) => {
-    const { exp, known, unit } = partialUnit;
-    const multiplier = partialUnit.multiplier.inverse();
-    return { exp, multiplier, known, unit };
-  });
-  if (units && invertedArgs.length > 0) {
-    returnedUnits = {
-      type: 'units',
-      args: invertedArgs,
-    } as Units;
-  } else {
-    returnedUnits = units;
+  if (!units) {
+    return units;
   }
-  return returnedUnits;
+  const invertedArgs = (units?.args ?? []).map(
+    produce((partialUnit) => {
+      partialUnit.multiplier = partialUnit.multiplier.inverse();
+    })
+  );
+  return produce(units, (units) => {
+    units.args = invertedArgs;
+  });
 }
