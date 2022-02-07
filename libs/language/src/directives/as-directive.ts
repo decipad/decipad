@@ -29,7 +29,7 @@ function isUserUnit(exp: AST.Expression, targetUnit: Units) {
 
 function multiplyUnitMultipliers(units: Units | null | undefined): Fraction {
   return (units?.args || []).reduce(
-    (acc, unit) => acc.mul(unit.multiplier).pow(unit.exp),
+    (acc, unit) => acc.mul(unit.multiplier.pow(unit.exp)),
     F(1)
   );
 }
@@ -39,7 +39,7 @@ function multiplyUnitMultipliersIfNeedsEnforcing(
 ): Fraction {
   return (units?.args || []).reduce(
     (acc, unit) =>
-      unit.enforceMultiplier ? acc.mul(unit.multiplier).pow(unit.exp) : acc,
+      unit.enforceMultiplier ? acc.mul(unit.multiplier.pow(unit.exp)) : acc,
     F(1)
   );
 }
@@ -86,9 +86,9 @@ export async function getType(
   return ret;
 }
 
-function inlineUnitAliases(units: Units | null): Units | undefined {
+function inlineUnitAliases(units: Units | null): Units | null {
   if (!units) {
-    return undefined;
+    return null;
   }
   return produce(units, (units) => {
     units.args = units.args.reduce<Unit[]>((units, oneUnit) => {
@@ -116,33 +116,43 @@ export async function getValue(
   unitsExpression: AST.Expression
 ): Promise<Value> {
   const evalResult = await evaluate(expression);
-  const unitsEvalResult = await evaluate(unitsExpression);
-  const unitsData = getInstanceof(
-    unitsEvalResult.getData(),
+  const targetUnitsEvalResult = await evaluate(unitsExpression);
+  const targetUnitsData = getInstanceof(
+    targetUnitsEvalResult.getData(),
     Fraction,
     `units needs to be a number`
   );
 
   const returnExpressionType = await getNodeType(root);
-  const returnUnit = inlineUnitAliases(returnExpressionType.unit);
-  const returnTypeDivider = multiplyUnitMultipliersIfNeedsEnforcing(returnUnit);
+  const returnTypeDivider = multiplyUnitMultipliersIfNeedsEnforcing(
+    inlineUnitAliases(returnExpressionType.unit)
+  );
 
   const expressionType = await getNodeType(expression);
 
-  const sourceUnits = expressionType.reducedToLowest().unit;
+  const sourceUnits = inlineUnitAliases(expressionType.reducedToLowest().unit);
   const targetUnitsExpressionType = await getNodeType(unitsExpression);
-  const units = targetUnitsExpressionType.unit;
+  const targetUnits = inlineUnitAliases(targetUnitsExpressionType.unit);
+
+  const targetUnitsMultiplier = multiplyUnitMultipliers(targetUnits);
+  const targetMultiplierConversionRate = targetUnitsData.div(
+    targetUnitsMultiplier
+  );
+
+  const conversionRate = targetMultiplierConversionRate.mul(returnTypeDivider);
 
   return automapValues([expressionType], [evalResult], ([value]) => {
     if (value instanceof TimeQuantity) {
-      if (units && units.args.length > 1) {
+      if (targetUnits && targetUnits.args.length > 1) {
         throw new RuntimeError(
-          `Don't know how to convert to composed unit ${stringifyUnits(units)}`
+          `Don't know how to convert to composed unit ${stringifyUnits(
+            targetUnits
+          )}`
         );
       }
 
       const targetUnitAsString = singular(
-        (units?.args[0].unit ?? '').toLocaleLowerCase()
+        (targetUnits?.args[0].unit ?? '').toLocaleLowerCase()
       );
       return fromJS(
         convertTimeQuantityTo(
@@ -153,27 +163,23 @@ export async function getValue(
     }
 
     if (value instanceof FractionValue) {
-      const unitDivFactor = unitsData.div(multiplyUnitMultipliers(units));
-      if (!units || !sourceUnits || sourceUnits.args.length < 1) {
-        return fromJS(value.getData().div(unitDivFactor));
+      if (!targetUnits || !sourceUnits || sourceUnits.args.length < 1) {
+        return fromJS(value.getData().div(conversionRate));
       }
 
       const converted = convertBetweenUnits(
         value.getData(),
         sourceUnits,
-        units
+        targetUnits
       );
 
-      if (returnTypeDivider.compare(ONE) !== 0) {
-        return fromJS(converted.div(unitDivFactor).div(returnTypeDivider));
-      } else {
-        return fromJS(converted);
-      }
+      return fromJS(converted.div(conversionRate));
     }
 
     throw new RuntimeError(
       `Don't know how to convert value to ${
-        (units && stringifyUnits(units)) || value.getData().toString()
+        (targetUnits && stringifyUnits(targetUnits)) ||
+        value.getData().toString()
       }`
     );
   });

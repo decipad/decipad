@@ -1150,11 +1150,6 @@ describe('number units work together', () => {
   });
 
   it('converts between exponentiated and non-exponentiated but expandable to same', async () => {
-    expect(await runCode('1 cm^3')).toMatchObject({
-      value: F(1, 1000000),
-      type: t.number(U('m', { exp: F(3), multiplier: F(1, 100) })),
-    });
-
     expect(await runCode('1 cm^3 in cm3')).toMatchObject({
       value: F(1, 1000000),
       type: t.number(U('m', { exp: F(3), multiplier: F(1, 100) })),
@@ -1578,6 +1573,18 @@ describe('user-defined units', () => {
     ).toMatchObject({
       value: F(200),
       type: t.number(U('g')),
+    });
+  });
+
+  it('can derive custom units', async () => {
+    expect(
+      await runCode(`
+      Sugar = 1 cup
+      Glass = 0.33 L
+      Sugar in Glass`)
+    ).toMatchObject({
+      value: F(25, 33),
+      type: t.number(U('Glass', { known: false })),
     });
   });
 });
