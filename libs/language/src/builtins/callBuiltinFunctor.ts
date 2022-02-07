@@ -55,7 +55,7 @@ export const callBuiltinFunctor = (
       return op.functorNoAutomap(givenArguments, givenValues, context);
     }
 
-    const ret = automapTypes(
+    return automapTypes(
       givenArguments,
       ([type, ...rest]) =>
         Type.combine(type, ...rest).mapType(() =>
@@ -67,7 +67,5 @@ export const callBuiltinFunctor = (
         ),
       op.argCardinalities
     );
-
-    return ret;
   }
 };

@@ -110,17 +110,7 @@ export function convertBetweenUnits(
   }
 
   const [expandedUnits, expandedN] = toExpandedBaseQuantity(n, from);
-  // console.log(
-  //   `(1) ${n.toString()} ${stringifyUnits(
-  //     from
-  //   )} = ${expandedN.toString()} ${stringifyUnits(expandedUnits)}`
-  // );
   const [outputUnits, revertedN] = fromExpandedBaseQuantity(expandedN, to);
-  // console.log(
-  //   `(2) ${n.toString()} ${stringifyUnits(
-  //     from
-  //   )} = ${revertedN.toString()} ${stringifyUnits(expandedUnits)}`
-  // );
 
   if (areQuantityUnitsReversible(expandedUnits, outputUnits)) {
     const [, revertedNReversed] = fromExpandedBaseQuantity(
