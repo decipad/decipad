@@ -328,3 +328,13 @@ lookup(Countries, Countries.Origin == "UK")
 [10 .. 11 by -2]
 ==> Invalid step in sequence: sequence is ascending but step is negative
 ```
+
+## [ENG-336](https://linear.app/decipad/issue/ENG-336)
+
+```deci live
+Datez = { Year = [date(2021) .. date(2025)] }
+DatezA = last(Datez.Year)
+DatezFoo = date(2025)
+DatezA == DatezFoo
+==> true
+```
