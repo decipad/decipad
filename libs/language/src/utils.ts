@@ -379,7 +379,7 @@ export function multiplyMultipliers(
   }
   let acc = start;
   for (const unit of units.args) {
-    acc = acc.mul(unit.multiplier);
+    acc = acc.mul(unit.multiplier.pow(unit.exp));
   }
   return acc;
 }
