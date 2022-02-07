@@ -1149,6 +1149,18 @@ describe('number units work together', () => {
     });
   });
 
+  it('converts between exponentiated and non-exponentiated but expandable to same', async () => {
+    expect(await runCode('1 cm^3')).toMatchObject({
+      value: F(1, 1000000),
+      type: t.number(U('m', { exp: F(3), multiplier: F(1, 100) })),
+    });
+
+    expect(await runCode('1 cm^3 in cm3')).toMatchObject({
+      value: F(1, 1000000),
+      type: t.number(U('m', { exp: F(3), multiplier: F(1, 100) })),
+    });
+  });
+
   it('autoconverts complex units', async () => {
     expect(
       await runCode(`1 joule/meter^2 + 2 calories/inch^2 as kg/second^2`)

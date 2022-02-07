@@ -15,10 +15,7 @@ Quote = {
   Name = ["Bhakta Construction", "Precido Builders", "MBD Firm"],
   Price = [750 £/sqft, 900 £/sqft, 435 £/sqft]
 }
-==> {
-  Name = [ 'Bhakta Construction', 'Precido Builders', 'MBD Firm' ],
-  Price = [ 750 £/ft², 900 £/ft², 435 £/ft² ]
-}
+==> Bracket error
 ```
 
 The final price will depend on how big the kitchen is:

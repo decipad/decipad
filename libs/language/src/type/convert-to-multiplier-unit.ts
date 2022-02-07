@@ -5,7 +5,9 @@ import { F } from '../utils';
 function multipliersFor(units: Units | SerializedUnits): Fraction {
   let acc = F(1);
   for (const unit of units.args) {
-    acc = acc.mul(new Fraction(unit.multiplier as Fraction));
+    acc = acc.mul(
+      new Fraction(unit.multiplier as Fraction).pow(unit.exp as Fraction)
+    );
   }
 
   return acc;
