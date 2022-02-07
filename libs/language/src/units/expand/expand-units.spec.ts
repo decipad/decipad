@@ -46,6 +46,32 @@ describe('expand', () => {
     expect(convert(F(18))).toMatchObject(F(5));
   });
 
+  it('expands electrical resistance units', () => {
+    const [resultUnits, convert] = expandUnits(U('ohm'));
+    expect(resultUnits).toMatchObject(
+      U([
+        u('amperes', { exp: F(-2) }),
+        u('grams'),
+        u('meters', { exp: F(2) }),
+        u('seconds', { exp: F(-3) }),
+      ])
+    );
+    expect(convert(F(1))).toMatchObject(F(1000));
+  });
+
+  it('expands electrical conductance units', () => {
+    const [resultUnits, convert] = expandUnits(U('siemens'));
+    expect(resultUnits).toMatchObject(
+      U([
+        u('amperes', { exp: F(2) }),
+        u('grams', { exp: F(-1) }),
+        u('meters', { exp: F(-2) }),
+        u('seconds', { exp: F(3) }),
+      ])
+    );
+    expect(convert(F(1))).toMatchObject(F(1, 1000));
+  });
+
   it('expands known negative exp unit to the same unit and value (2)', () => {
     const [resultUnits, convert] = expandUnits(U('second', { exp: F(-1) }));
     expect(resultUnits).toMatchObject(U('seconds', { exp: F(-1) }));
