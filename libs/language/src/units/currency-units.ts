@@ -4,7 +4,7 @@ import { identity } from '../utils';
 export const units: UnitOfMeasure[] = [
   {
     name: 'euro',
-    symbols: ['€', 'eur', 'EUR'],
+    symbols: ['€', 'eur'],
     baseQuantity: 'EUR',
     pretty: '€',
     toBaseQuantity: identity,
@@ -12,7 +12,7 @@ export const units: UnitOfMeasure[] = [
   },
   {
     name: 'usdollar',
-    symbols: ['$', 'usd', 'USD'],
+    symbols: ['$', 'usd'],
     aliases: ['dollar'],
     baseQuantity: 'USD',
     pretty: '$',
@@ -21,7 +21,7 @@ export const units: UnitOfMeasure[] = [
   },
   {
     name: 'britishpound',
-    symbols: ['£', 'gbp', 'GBP'],
+    symbols: ['£', 'gbp'],
     baseQuantity: 'GBP',
     pretty: '£',
     toBaseQuantity: identity,
@@ -29,7 +29,7 @@ export const units: UnitOfMeasure[] = [
   },
   {
     name: 'swedishkrona',
-    symbols: ['sek', 'SEK'],
+    symbols: ['sek'],
     baseQuantity: 'SEK',
     pretty: 'kr',
     toBaseQuantity: identity,
@@ -37,7 +37,7 @@ export const units: UnitOfMeasure[] = [
   },
   {
     name: 'scarab',
-    symbols: ['¤', 'xxx', 'XXX'],
+    symbols: ['¤', 'xxx'],
     baseQuantity: 'XXX',
     pretty: '¤',
     toBaseQuantity: identity,
