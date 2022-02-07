@@ -116,8 +116,14 @@ export function convertBetweenUnits(
   //   )} = ${expandedN.toString()} ${stringifyUnits(expandedUnits)}`
   // );
   const [outputUnits, revertedN] = fromExpandedBaseQuantity(expandedN, to);
+  // console.log(
+  //   `(2) ${n.toString()} ${stringifyUnits(
+  //     from
+  //   )} = ${revertedN.toString()} ${stringifyUnits(expandedUnits)}`
+  // );
 
   if (areQuantityUnitsReversible(expandedUnits, outputUnits)) {
+    console.log('quantities are reversible');
     const [, revertedNReversed] = fromExpandedBaseQuantity(
       expandedN.inverse(),
       to

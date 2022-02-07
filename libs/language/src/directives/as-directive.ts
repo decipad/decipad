@@ -36,7 +36,8 @@ function multiplyUnitMultipliersIfNeedsEnforcing(
   units: Units | null | undefined
 ): Fraction {
   return (units?.args || []).reduce(
-    (acc, unit) => (unit.enforceMultiplier ? acc.mul(unit.multiplier) : acc),
+    (acc, unit) =>
+      unit.enforceMultiplier ? acc.mul(unit.multiplier).pow(unit.exp) : acc,
     F(1)
   );
 }
