@@ -33,6 +33,7 @@ import { createNormalizeTextPlugin } from '../plugins/NormalizeText/createNormal
 import { createNormalizeListPlugin } from '../plugins/NormalizeListPlugin/createNormalizeListPlugin';
 import { createNormalizeVoidPlugin } from '../plugins/NormalizeVoidPlugin/createNormalizeVoidPlugin';
 import { createNormalizeLinkPlugin } from '../plugins/NormalizeLinkPlugin/createNormalizeLinkPlugin';
+import { createInteractiveInputPlugin } from '../plugins/InteractiveInput/createInteractiveInputPlugin';
 
 export const plugins = [
   // fundamentals
@@ -52,6 +53,7 @@ export const plugins = [
   createNodeIdPlugin({ idCreator: nanoid }),
 
   // custom blocks
+  createInteractiveInputPlugin(),
   createInteractiveTablePlugin(),
   createCodeBlockPlugin(),
 

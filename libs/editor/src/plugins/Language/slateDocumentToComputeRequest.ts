@@ -15,6 +15,11 @@ import {
   ELEMENT_CODE_LINE,
   ELEMENT_FETCH,
 } from '../../elements';
+import {
+  ExtractedInput,
+  extractInput,
+  isInteractiveInput,
+} from './extractInput';
 
 export function slateDocumentToComputeRequest(
   slateDoc: SlateNode[]
@@ -54,8 +59,20 @@ export function slateDocumentToComputeRequest(
         });
       }
     }
-  }
 
+    if (isInteractiveInput(block)) {
+      const inputData = extractInput(block);
+
+      if (inputData != null) {
+        program.push({
+          id: block.id,
+          type: 'parsed-block',
+          block: getAstFromInteractiveInput(block.id, inputData),
+        });
+      }
+    }
+  }
+  console.log({ program });
   return { program };
 }
 
@@ -69,6 +86,13 @@ function getAstFromFetchData(fetchData: FetchDataNode): AST.Block {
 function getAstFromInteractiveTable(
   id: string,
   { name, node }: ExtractedTable
+): AST.Block {
+  return getAssignmentBlock(id, name, node);
+}
+
+function getAstFromInteractiveInput(
+  id: string,
+  { name, node }: ExtractedInput
 ): AST.Block {
   return getAssignmentBlock(id, name, node);
 }
