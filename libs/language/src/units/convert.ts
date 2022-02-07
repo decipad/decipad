@@ -4,10 +4,31 @@ import { getUnitByName } from './known-units';
 import { expandUnits, contractUnits } from './expand';
 import { RuntimeError } from '../interpreter';
 import { Unit, Units } from '../type/unit-type';
-import { simplifyUnits, stringifyUnits } from '../type/units';
+import { normalizeUnits, simplifyUnits, stringifyUnits } from '../type/units';
+import { zip } from '../utils';
 
 function areQuantityUnitsCompatible(a: Unit, b: Unit): boolean {
   return a.unit === b.unit && a.exp.compare(b.exp) === 0;
+}
+
+function areQuantityUnitsReversible(a: Units | null, b: Units | null): boolean {
+  if (!a || !b) {
+    return false;
+  }
+
+  const sortedA = normalizeUnits(
+    baseQuantityUnits(a)?.args as Unit[]
+  ) as Unit[];
+  const sortedB = normalizeUnits(
+    baseQuantityUnits(b)?.args as Unit[]
+  ) as Unit[];
+
+  return (
+    sortedA.length === sortedB.length &&
+    zip(sortedA, sortedB).every(
+      ([a, b]) => a.unit === b.unit && a.exp.equals(b.exp.neg())
+    )
+  );
 }
 
 function baseQuantityUnits(units: Units | null): Units | null {
@@ -39,6 +60,10 @@ export function areUnitsConvertible(unitsA: Units, unitsB: Units): boolean {
     (baseQuantityTargetUnits?.args ?? []).length
   ) {
     return false;
+  }
+
+  if (areQuantityUnitsReversible(sourceUnits, targetUnits)) {
+    return true;
   }
 
   const pendingMatchUnits = new Set(baseQuantityTargetUnits?.args);
@@ -83,12 +108,23 @@ export function convertBetweenUnits(
       )} and ${stringifyUnits(to)}`
     );
   }
-  const [, expandedN] = toExpandedBaseQuantity(n, from);
+
+  const [expandedUnits, expandedN] = toExpandedBaseQuantity(n, from);
   // console.log(
   //   `(1) ${n.toString()} ${stringifyUnits(
   //     from
   //   )} = ${expandedN.toString()} ${stringifyUnits(expandedUnits)}`
   // );
-  const [, revertedN] = fromExpandedBaseQuantity(expandedN, to);
+  const [outputUnits, revertedN] = fromExpandedBaseQuantity(expandedN, to);
+
+  if (areQuantityUnitsReversible(expandedUnits, outputUnits)) {
+    const [, revertedNReversed] = fromExpandedBaseQuantity(
+      expandedN.inverse(),
+      to
+    );
+
+    return revertedNReversed;
+  }
+
   return revertedN;
 }

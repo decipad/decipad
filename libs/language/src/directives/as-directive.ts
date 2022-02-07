@@ -154,6 +154,7 @@ export async function getValue(
       if (!units || !sourceUnits || sourceUnits.args.length < 1) {
         return fromJS(value.getData().div(unitDivFactor));
       }
+
       const converted = convertBetweenUnits(
         value.getData(),
         sourceUnits,
