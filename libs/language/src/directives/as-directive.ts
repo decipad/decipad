@@ -14,6 +14,8 @@ import { areUnitsConvertible, convertBetweenUnits, parseUnit } from '../units';
 import type { GetTypeCtx, GetValueCtx, Directive } from './types';
 import { F, getIdentifierString, getInstanceof, U } from '../utils';
 
+const ONE = F(1);
+
 function isUserUnit(exp: AST.Expression, targetUnit: Units) {
   if (exp.type !== 'ref') {
     return false;
@@ -162,7 +164,11 @@ export async function getValue(
         units
       );
 
-      return fromJS(converted.div(unitDivFactor).div(returnTypeDivider));
+      if (returnTypeDivider.compare(ONE) !== 0) {
+        return fromJS(converted.div(unitDivFactor).div(returnTypeDivider));
+      } else {
+        return fromJS(converted);
+      }
     }
 
     throw new RuntimeError(

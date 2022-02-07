@@ -123,7 +123,6 @@ export function convertBetweenUnits(
   // );
 
   if (areQuantityUnitsReversible(expandedUnits, outputUnits)) {
-    console.log('quantities are reversible');
     const [, revertedNReversed] = fromExpandedBaseQuantity(
       expandedN.inverse(),
       to

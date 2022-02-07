@@ -1165,7 +1165,7 @@ describe('number units work together', () => {
     expect(
       await runCode(`1 joule/meter^2 + 2 calories/inch^2 as kg/second^2`)
     ).toMatchObject({
-      value: F(209216129, 16129000000),
+      value: F(209216129000, 16129),
       type: t.number(
         U([
           u('g', { multiplier: new Fraction(1000) }),
@@ -1455,7 +1455,16 @@ describe('number units work together', () => {
 });
 
 describe('unit conversion', () => {
-  it('as can be applied to columns', async () => {
+  it('does not loose precision when chained', async () => {
+    expect(
+      await runCode('27.33 miles/hour in kilometer/second in mph')
+    ).toMatchObject({
+      value: F(2733, 100),
+      type: t.number(U('mph')),
+    });
+  });
+
+  it('can be applied to columns', async () => {
     expect(
       await runCode(`
         [1, 2, 3] as watts
@@ -1516,7 +1525,7 @@ describe('unit conversion', () => {
 
         Hours = round(sum(1/(Animals.Speed / Race.Distance) in hours), 2)
         Hours2 = round(sum(1/(Animals2.Speed / Race.Distance) in hours), 2)
-        Hours3 = sum(1/(Animals3.Speed / Race.Distance) in hours)
+        Hours3 = round(sum(1/(Animals3.Speed / Race.Distance) in hours), 2)
 
 
         [Hours, Hours2, Hours3]
