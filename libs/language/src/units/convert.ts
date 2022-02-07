@@ -29,7 +29,6 @@ function areQuantityUnitsReversible(a: Units | null, b: Units | null): boolean {
 
   return (
     sortedA.length === sortedB.length &&
-    sortedA.length === 2 &&
     zip(sortedA, sortedB).every(
       ([a, b]) => a.unit === b.unit && a.exp.equals(b.exp.neg())
     )
