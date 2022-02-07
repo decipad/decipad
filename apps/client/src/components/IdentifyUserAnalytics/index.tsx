@@ -16,8 +16,7 @@ export function IdentifyUserAnalytics({
     if (
       analytics &&
       session?.user &&
-      session.user.id !== userId &&
-      session.user.email !== userEmail
+      (session.user.id !== userId || session.user.email !== userEmail)
     ) {
       setUserId(session.user.id);
       setUserEmail(session.user.email);
