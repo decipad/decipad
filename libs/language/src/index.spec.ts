@@ -1165,7 +1165,7 @@ describe('number units work together', () => {
     expect(
       await runCode(`1 joule/meter^2 + 2 calories/inch^2 as kg/second^2`)
     ).toMatchObject({
-      value: F(209216129000, 16129),
+      value: F(209216129, 16129000000),
       type: t.number(
         U([
           u('g', { multiplier: new Fraction(1000) }),
@@ -1516,7 +1516,7 @@ describe('unit conversion', () => {
 
         Hours = round(sum(1/(Animals.Speed / Race.Distance) in hours), 2)
         Hours2 = round(sum(1/(Animals2.Speed / Race.Distance) in hours), 2)
-        Hours3 = round(sum(1/(Animals3.Speed / Race.Distance) in hours), 2)
+        Hours3 = sum(1/(Animals3.Speed / Race.Distance) in hours)
 
 
         [Hours, Hours2, Hours3]

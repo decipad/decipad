@@ -27,7 +27,7 @@ function isUserUnit(exp: AST.Expression, targetUnit: Units) {
 
 function multiplyUnitMultipliers(units: Units | null | undefined): Fraction {
   return (units?.args || []).reduce(
-    (acc, unit) => acc.mul(unit.multiplier),
+    (acc, unit) => acc.mul(unit.multiplier).pow(unit.exp),
     F(1)
   );
 }

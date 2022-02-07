@@ -7,5 +7,5 @@ sidebar_position: 350
 Here you can freely try the Decipad:
 
 ```deci live
-1 cm^3
+27.33 miles/hour in kilometer/second in mph
 ```
