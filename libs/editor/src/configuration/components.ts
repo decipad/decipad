@@ -8,6 +8,7 @@ import {
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
+  ELEMENT_INPUT,
   ELEMENT_LI,
   ELEMENT_LINK,
   ELEMENT_OL,
@@ -44,6 +45,7 @@ import {
 } from '../components';
 import { withStyledDraggables } from '../utils/withStyledDraggables';
 import { PlateComponent } from '../types';
+import { Input } from '../components/Input/Input';
 
 export type PlateComponents = Partial<
   Record<ElementKind | MarkKind, PlateComponent>
@@ -73,6 +75,7 @@ export const components: PlateComponents = withStyledDraggables({
   // Special elements
   [ELEMENT_FETCH]: ImportDataElement as PlateComponent, // TODO kill/rewrite with editor/UI separation
   [ELEMENT_TABLE_INPUT]: Table,
+  [ELEMENT_INPUT]: Input,
 
   // Marks
   [MARK_BOLD]: Bold,

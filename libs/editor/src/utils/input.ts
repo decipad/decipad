@@ -1,0 +1,17 @@
+import Fraction from '@decipad/fraction';
+import { insertNodes, TDescendant, TEditor } from '@udecode/plate';
+import { Path } from 'slate';
+import { ELEMENT_INPUT } from '../elements';
+import { requirePathBelowBlock } from './path';
+
+const tableElement = {
+  type: ELEMENT_INPUT,
+  value: new Fraction(0),
+  children: [],
+} as const;
+
+export const insertInputBelow = (editor: TEditor, path: Path): void => {
+  insertNodes<TDescendant>(editor, tableElement, {
+    at: requirePathBelowBlock(editor, path),
+  });
+};
