@@ -1,9 +1,9 @@
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
-import { code, teal50, teal500 } from '../../primitives';
+import { code, teal50, teal600 } from '../../primitives';
 
 const styles = css(code, {
-  color: teal500.rgb,
+  color: teal600.rgb,
   backgroundColor: teal50.rgb,
   padding: `4px`,
   borderRadius: '4px',
