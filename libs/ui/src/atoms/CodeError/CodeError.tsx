@@ -32,7 +32,6 @@ const messageStyles = css(p12Medium, {
 
 const urlStyles = css(p12Regular, {
   textDecoration: 'underline',
-  margin: '0.5rem',
 });
 
 interface CodeErrorProps {
