@@ -977,8 +977,8 @@ describe('number units work together', () => {
     });
   });
 
-  it.only('divides two simple units', async () => {
-    expect(await runCode(`3 kilometers / 1 minute`)).toMatchObject({
+  it('divides two simple units', async () => {
+    expect(await runCode('3 kilometers / (1 minute)')).toMatchObject({
       value: F(3000, 1),
       type: t.number(
         U([u('meters', { multiplier: F(1000) }), u('minutes', { exp: F(-1) })])

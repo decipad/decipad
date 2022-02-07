@@ -255,7 +255,6 @@ export const multiplyUnit = checker((me: Type, withUnits: Units | null) => {
 
 export const divideUnit = checker(
   (me: Type, divideBy: Units | number | null) => {
-    console.log(`divide unit ${me.unit} by ${divideBy}`);
     if (typeof divideBy === 'number') {
       const multiplyBy = 1 / divideBy;
       if (me.unit) {
