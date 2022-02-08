@@ -64,7 +64,7 @@ export const useNotebookTitlePlugin = ({
       }
     }, 1000);
     return () => clearTimeout(timeout);
-  }, [mutate, newTitle, padId, addToast]);
+  }, [mutate, newTitle, padId, addToast, readOnly]);
 
   // return a slate plugin
   return useMemo(
