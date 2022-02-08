@@ -33,11 +33,18 @@ interface CodeBlockProps {
 export const CodeBlock = ({
   children,
   expandedResult,
+  isCollapsed,
+  onChangeCollapsed,
 }: CodeBlockProps): ReturnType<FC> => {
   return (
     <div>
+      <div contentEditable={false}>
+        <button onClick={() => onChangeCollapsed(!isCollapsed)}>
+          {isCollapsed ? 'Expand' : 'Collapse'}
+        </button>
+      </div>
       <section css={codeBlockStyles} spellCheck={false}>
-        <pre css={codeStyles}>{children}</pre>
+        {!isCollapsed && <pre css={codeStyles}>{children}</pre>}
         {expandedResult?.value != null && (
           <output css={resultStyles} contentEditable={false}>
             <CodeResult {...expandedResult} />
