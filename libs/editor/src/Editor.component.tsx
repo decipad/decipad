@@ -68,6 +68,7 @@ const EditorInternal = ({ padId, authSecret, readOnly }: EditorProps) => {
 
   const notebookTitlePlugin = useNotebookTitlePlugin({
     padId,
+    readOnly,
     ready: editorLoaded,
   });
 
