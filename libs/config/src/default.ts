@@ -48,6 +48,7 @@ const defaultEnvValues = {
   DISCORD_APP_ID: 'discord app id',
 };
 
-export function defaultEnv(key) {
+export type SupportedEnvKey = keyof typeof defaultEnvValues;
+export function defaultEnv(key: SupportedEnvKey): string {
   return defaultEnvValues[key];
 }
