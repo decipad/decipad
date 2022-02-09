@@ -1,6 +1,8 @@
 // these are the values that are good for the development sandbox
 // there are no important secrets here, so you can relax.
-export const defaultEnvValues = {
+// we need this to be JS because of our build script, which injects default
+// values into the builkd targets.
+const defaultEnvValues = {
   APP_ROOT_PATH: '/',
   AWS_REGION: 'eu-west-2',
 
@@ -46,8 +48,6 @@ export const defaultEnvValues = {
   DISCORD_APP_ID: 'discord app id',
 };
 
-export type SupportedEnvKey = keyof typeof defaultEnvValues;
-
-export function defaultEnv(key: SupportedEnvKey): string {
+export function defaultEnv(key) {
   return defaultEnvValues[key];
 }
