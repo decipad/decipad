@@ -1,6 +1,4 @@
 #!/usr/bin/env node
-
-import { defaultEnv } from '../libs/config/src/default.mjs';
 import { globby } from 'globby';
 import esbuild from 'esbuild';
 
@@ -34,7 +32,7 @@ const envVarNames = [
 ];
 
 function getEnvVar(name) {
-  return process.env[name] || defaultEnv(name);
+  return process.env[name];
 }
 
 function getEnv() {
@@ -65,7 +63,10 @@ function getWatch() {
 function envVarDefines(env) {
   const defines = {};
   for (const key of Object.keys(env)) {
-    defines[`process.env.${key}`] = JSON.stringify(env[key] || '');
+    const value = env[key];
+    if (value) {
+      defines[`process.env.${key}`] = JSON.stringify(env[key] || '');
+    }
   }
   return defines;
 }
