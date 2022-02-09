@@ -37,7 +37,10 @@ function getEnvVar(name) {
 
 function getEnv() {
   return envVarNames.reduce((map, varName) => {
-    map[varName] = getEnvVar(varName);
+    const value = getEnvVar(varName);
+    if (value) {
+      map[varName] = value;
+    }
     return map;
   }, {});
 }
@@ -63,22 +66,14 @@ function getWatch() {
 function envVarDefines(env) {
   const defines = {};
   for (const key of Object.keys(env)) {
-    const value = env[key];
-    if (value) {
-      defines[`process.env.${key}`] = JSON.stringify(env[key] || '');
-    }
+    defines[`process.env.${key}`] = JSON.stringify(env[key] || '');
   }
   return defines;
 }
 
-const env = getEnv();
-console.log('Env vars:\n');
-printEnv(env);
-console.log('');
-
-(async () => {
+async function esBuildOptions(env) {
   const watch = process.env.WATCH ? getWatch() : false;
-  const buildOptions = {
+  return {
     bundle: true,
     entryPoints: await globby([
       'libs/lambdas/src/http/*/index.ts',
@@ -98,13 +93,20 @@ console.log('');
     minify: !!process.env.MINIFY,
     watch,
   };
+}
 
+const env = getEnv();
+console.log('Env vars:\n', env);
+printEnv(env);
+console.log('');
+
+(async () => {
+  const buildOptions = await esBuildOptions(env);
   console.log('esbuild options: ', buildOptions);
   console.log('');
-
   const result = await esbuild.build(buildOptions);
   console.log('Built successfully', result);
-  if (watch) {
+  if (buildOptions.watch) {
     console.log('Now watching for changes...');
   }
 })();
