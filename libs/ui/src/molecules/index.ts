@@ -4,6 +4,7 @@ export { AuthContent } from './AuthContent/AuthContent';
 export { CodeSyntaxErrorHighlight } from './CodeSyntaxErrorHighlight/CodeSyntaxErrorHighlight';
 export { EditableTableCaption } from './EditableTableCaption/EditableTableCaption';
 export { EditableTableData } from './EditableTableData/EditableTableData';
+export { EditorInput } from './EditorInput/EditorInput';
 export { HelpButton } from './HelpButton/HelpButton';
 export { InlineCodeError } from './InlineCodeError/InlineCodeError';
 export { MenuList } from './MenuList/MenuList';

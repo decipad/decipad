@@ -1,11 +1,9 @@
-import Fraction from '@decipad/fraction';
-import { AST } from '@decipad/language';
-import { astNode } from '../../utils/astNode';
+import { AST, isExpression, parseOneBlock } from '@decipad/language';
 import { ELEMENT_INPUT } from '../../elements';
 
 interface InteractiveInputNode {
   type: typeof ELEMENT_INPUT;
-  value: number;
+  value: string;
   variableName: string;
   children: [];
 }
@@ -20,7 +18,7 @@ export function isInteractiveInput(block: any): block is InteractiveInputNode {
 
 export interface ExtractedInput {
   name: string;
-  node: AST.Literal;
+  node: AST.Expression;
 }
 
 const weakMapMemoize = (
@@ -39,11 +37,14 @@ export const extractInput = weakMapMemoize(
   ({ value, variableName }: InteractiveInputNode): ExtractedInput | null => {
     if (!variableName) return null;
 
-    const node = astNode('literal', 'number' as const, new Fraction(value));
+    try {
+      const block = parseOneBlock(value);
+      if (block.args.length === 1 && isExpression(block.args[0])) {
+        return { name: variableName, node: block.args[0] };
+      }
+      // eslint-disable-next-line no-empty
+    } catch {}
 
-    if (node) {
-      return { name: variableName, node };
-    }
     return null;
   }
 );

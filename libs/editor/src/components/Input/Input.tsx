@@ -1,30 +1,29 @@
 import { FC, useCallback } from 'react';
 import { Node, Transforms } from 'slate';
-import { ReactEditor } from 'slate-react';
+import { ReactEditor, useReadOnly } from 'slate-react';
 import { useEditorState } from '@udecode/plate';
-import Fraction from '@decipad/fraction';
+import { molecules } from '@decipad/ui';
 
-import { TableInner } from './TableInner';
-import { PlateComponent, TableData } from '../../types';
-import { ELEMENT_INPUT, ELEMENT_TABLE_INPUT } from '../../elements';
+import { PlateComponent } from '../../types';
+import { ELEMENT_INPUT } from '../../elements';
 
 export const Input: PlateComponent = ({
   children,
   element,
   attributes,
 }): ReturnType<FC> => {
+  const editor = useEditorState();
+  const isReadOnly = useReadOnly();
+
   if (element?.type !== ELEMENT_INPUT) {
     throw new Error('Input is meant to render input elements');
   }
 
-  const editor = useEditorState();
-
   const onChangeVariableName = useCallback(
-    (e) => {
-      const newValue = e.target.value;
+    (variableName) => {
       const at = ReactEditor.findPath(editor, element);
 
-      Transforms.setNodes(editor, { variableName: newValue } as Partial<Node>, {
+      Transforms.setNodes(editor, { variableName } as Partial<Node>, {
         at,
       });
     },
@@ -32,11 +31,10 @@ export const Input: PlateComponent = ({
   );
 
   const onChangeValue = useCallback(
-    (e) => {
-      const newValue = new Fraction(e.target.value);
+    (value) => {
       const at = ReactEditor.findPath(editor, element);
 
-      Transforms.setNodes(editor, { value: newValue } as Partial<Node>, {
+      Transforms.setNodes(editor, { value } as Partial<Node>, {
         at,
       });
     },
@@ -49,23 +47,15 @@ export const Input: PlateComponent = ({
   // Also, be careful with the element structure:
   // https://github.com/ianstormtaylor/slate/issues/3930#issuecomment-723288696
   return (
-    <div {...attributes}>
-      <div contentEditable={false}>
-        {children}
-        <input
-          placeholder="variableName"
-          type="text"
-          onChange={onChangeVariableName}
-          value={element.variableName}
-        />
-        <input
-          css={{ border: '1px solid #ccc', padding: '2px' }}
-          placeholder="10"
-          type="number"
-          onChange={onChangeValue}
-          value={element.value}
-        />
-      </div>
+    <div {...attributes} contentEditable={false}>
+      {children}
+      <molecules.EditorInput
+        name={element.variableName}
+        onChangeName={onChangeVariableName}
+        onChangeValue={onChangeValue}
+        readOnly={isReadOnly}
+        value={element.value}
+      />
     </div>
   );
 };
