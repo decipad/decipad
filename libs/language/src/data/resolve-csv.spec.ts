@@ -1,4 +1,4 @@
-import { Bool, DateMillisecond, Float64, Utf8 } from '@apache-arrow/es5-cjs';
+import { Bool, DateMillisecond, Float64, Utf8 } from '@apache-arrow/ts';
 import { columnType, csvToData } from './resolve-csv';
 
 it('gets col type', () => {

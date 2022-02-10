@@ -7,7 +7,7 @@ import {
   Float64,
   Bool,
   DateMillisecond,
-} from '@apache-arrow/es5-cjs';
+} from '@apache-arrow/ts';
 import parseCSV from 'csv-parse';
 import { Buffer } from 'buffer';
 import { cast } from './cast';

@@ -1,4 +1,4 @@
-import { Table } from '@apache-arrow/es5-cjs';
+import { Table } from '@apache-arrow/ts';
 
 export function encodeTable(table: Table): string {
   return Buffer.from(table.serialize()).toString('base64');

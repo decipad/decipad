@@ -2,12 +2,9 @@ import {
   Table,
   Type,
   Vector,
-  FloatVector,
-  BoolVector,
-  Utf8Vector,
-  DateDayVector,
-  DateMillisecondVector,
-} from '@apache-arrow/es5-cjs';
+  vectorFromArray,
+  tableFromArrays,
+} from '@apache-arrow/ts';
 import { columnNameFromIndex } from './column-name';
 import { parseDate, dateGranularityFromString } from '../date';
 
@@ -32,24 +29,29 @@ export function toTable(data: Sheet): Table {
   const vectors = types.map((type, index) =>
     columnToArrowVector(type, columns[index])
   );
-  return Table.new(vectors, columnNames);
+
+  const tableParams = columnNames.reduce((table, columnName, index) => {
+    table[columnName] = vectors[index];
+  }, {} as Record<string, string>);
+
+  return tableFromArrays(tableParams);
 }
 
 function columnToArrowVector(type: Type, data: Value[]): Vector {
   switch (type) {
     case Type.Bool:
-      return BoolVector.from(data);
+      return vectorFromArray(data);
     case Type.Float:
     case Type.Float16:
     case Type.Float32:
     case Type.Float64:
-      return FloatVector.from(new Float64Array(data as number[]));
+      return vectorFromArray(new Float64Array(data as number[]));
     case Type.DateDay:
-      return DateDayVector.from((data as string[]).map(parseDate));
+      return vectorFromArray((data as string[]).map(parseDate));
     case Type.DateMillisecond:
-      return DateMillisecondVector.from((data as string[]).map(parseDate));
+      return vectorFromArray((data as string[]).map(parseDate));
     case Type.Utf8:
-      return Utf8Vector.from(data);
+      return vectorFromArray(data);
     default:
       throw new Error(
         `don't know how to translate arrow type ${type} into a vector`
