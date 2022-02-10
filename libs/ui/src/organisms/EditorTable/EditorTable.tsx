@@ -101,7 +101,6 @@ export const EditorTable = ({
                 onRemove={() => {
                   onRemoveRow(rowIndex);
                 }}
-                readOnly={readOnly}
               >
                 {value.columns.map((column, colIndex) => {
                   return (
