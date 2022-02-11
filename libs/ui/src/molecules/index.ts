@@ -5,6 +5,7 @@ export { CodeSyntaxErrorHighlight } from './CodeSyntaxErrorHighlight/CodeSyntaxE
 export { EditableTableCaption } from './EditableTableCaption/EditableTableCaption';
 export { EditableTableData } from './EditableTableData/EditableTableData';
 export { EditorInput } from './EditorInput/EditorInput';
+export { EditorInputSlider } from './EditorInputSlider/EditorInputSlider';
 export { HelpButton } from './HelpButton/HelpButton';
 export { InlineCodeError } from './InlineCodeError/InlineCodeError';
 export { MenuList } from './MenuList/MenuList';

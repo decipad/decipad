@@ -29,4 +29,6 @@ export const ELEMENT_TABLE_INPUT = 'table-input';
 
 export const ELEMENT_INPUT = 'input';
 
+export const ELEMENT_INPUT_SLIDER = 'input-slider';
+
 export type ElementKind = typeof elementKinds[keyof typeof elementKinds];

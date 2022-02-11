@@ -5,21 +5,14 @@ import {
   FetchDataNode,
   getAssignmentBlock,
 } from './common';
-import {
-  ExtractedTable,
-  extractTable,
-  isInteractiveTable,
-} from './extractTable';
+import { extractTable, isInteractiveTable } from './extractTable';
 import {
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
   ELEMENT_FETCH,
 } from '../../elements';
-import {
-  ExtractedInput,
-  extractInput,
-  isInteractiveInput,
-} from './extractInput';
+import { extractInput, isInteractiveInput } from './extractInput';
+import { extractInputSlider, isInteractiveInputSlider } from './extractSlider';
 
 export function slateDocumentToComputeRequest(
   slateDoc: SlateNode[]
@@ -55,7 +48,7 @@ export function slateDocumentToComputeRequest(
         program.push({
           id: block.id,
           type: 'parsed-block',
-          block: getAstFromInteractiveTable(block.id, tableData),
+          block: getAstFromSlateElement(block.id, tableData),
         });
       }
     }
@@ -67,7 +60,19 @@ export function slateDocumentToComputeRequest(
         program.push({
           id: block.id,
           type: 'parsed-block',
-          block: getAstFromInteractiveInput(block.id, inputData),
+          block: getAstFromSlateElement(block.id, inputData),
+        });
+      }
+    }
+
+    if (isInteractiveInputSlider(block)) {
+      const inputData = extractInputSlider(block);
+
+      if (inputData != null) {
+        program.push({
+          id: block.id,
+          type: 'parsed-block',
+          block: getAstFromSlateElement(block.id, inputData),
         });
       }
     }
@@ -83,16 +88,9 @@ function getAstFromFetchData(fetchData: FetchDataNode): AST.Block {
   });
 }
 
-function getAstFromInteractiveTable(
+function getAstFromSlateElement(
   id: string,
-  { name, node }: ExtractedTable
-): AST.Block {
-  return getAssignmentBlock(id, name, node);
-}
-
-function getAstFromInteractiveInput(
-  id: string,
-  { name, node }: ExtractedInput
+  { name, node }: { name: string; node: AST.Expression }
 ): AST.Block {
   return getAssignmentBlock(id, name, node);
 }
