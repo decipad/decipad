@@ -1,10 +1,4 @@
-import {
-  Table,
-  Type,
-  Vector,
-  vectorFromArray,
-  tableFromArrays,
-} from '@apache-arrow/ts';
+import { Table, Type, Vector, vectorFromArray } from '@apache-arrow/ts';
 import { columnNameFromIndex } from './column-name';
 import { parseDate, dateGranularityFromString } from '../date';
 
@@ -17,24 +11,15 @@ export interface Sheet {
 }
 
 export function toTable(data: Sheet): Table {
-  const columnNames: string[] = [];
-  const types: Type[] = [];
   const columns = data.values;
-  for (let colIndex = 0; colIndex < columns.length; colIndex += 1) {
-    const column = columns[colIndex];
-    columnNames.push(columnNameFromIndex(colIndex));
-    types.push(columnType(column));
-  }
+  const columnMap: Parameters<typeof makeTable>[0] = {};
+  columns.forEach((column, index) => {
+    const column = columns[index];
+    const columnName = columnNameFromIndex(colIndex);
+    columnMap[columnName] = columnToArrayVector(column);
+  });
 
-  const vectors = types.map((type, index) =>
-    columnToArrowVector(type, columns[index])
-  );
-
-  const tableParams = columnNames.reduce((table, columnName, index) => {
-    table[columnName] = vectors[index];
-  }, {} as Record<string, string>);
-
-  return tableFromArrays(tableParams);
+  return new Table(columnMap);
 }
 
 function columnToArrowVector(type: Type, data: Value[]): Vector {
