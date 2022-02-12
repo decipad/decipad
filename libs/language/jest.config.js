@@ -12,16 +12,11 @@ module.exports = {
 
   setupFilesAfterEnv: [...setupFilesAfterEnv, './jest.setup.js'],
 
-  collectCoverageFrom: [
-    ...collectCoverageFrom,
-    '!<rootDir>/src/data/*.ts',
-    '!<rootDir>/src/builtins/operators/*.ts',
-  ],
+  collectCoverageFrom: [...collectCoverageFrom, '!<rootDir>/src/data/*.ts'],
   coveragePathIgnorePatterns: [
     ...coveragePathIgnorePatterns,
     '/node_modules/',
     'src/testUtils',
-    'src/data/*.ts',
   ],
   coverageThreshold: {
     global: {

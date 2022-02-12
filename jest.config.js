@@ -20,5 +20,6 @@ module.exports = {
     '<rootDir>/libs/slate-yjs',
     '<rootDir>/libs/client-events',
     '<rootDir>/libs/externaldata',
+    '<rootDir>/libs/fraction',
   ],
 };

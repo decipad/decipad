@@ -13,7 +13,8 @@ export async function inferData(
     const column = getDefined(data.getChildAt(colIndex));
     const columnType: Type = toInternalType(column.type.toString());
     columnTypes.push(columnType);
-    columnNames.push(column.name);
+    const columnMeta = data.schema.fields[colIndex];
+    columnNames.push(columnMeta.name);
   }
 
   return t.table({
