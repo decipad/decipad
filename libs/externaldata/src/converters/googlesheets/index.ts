@@ -12,17 +12,17 @@ export interface Sheet {
 
 export function toTable(data: Sheet): Table {
   const columns = data.values;
-  const columnMap: Parameters<typeof makeTable>[0] = {};
+  const columnMap: Record<string, Vector> = {};
   columns.forEach((column, index) => {
-    const column = columns[index];
-    const columnName = columnNameFromIndex(colIndex);
-    columnMap[columnName] = columnToArrayVector(column);
+    const columnName = columnNameFromIndex(index);
+    columnMap[columnName] = columnToArrowVector(column);
   });
 
   return new Table(columnMap);
 }
 
-function columnToArrowVector(type: Type, data: Value[]): Vector {
+function columnToArrowVector(data: Column): Vector {
+  const type = columnType(data);
   switch (type) {
     case Type.Bool:
       return vectorFromArray(data);

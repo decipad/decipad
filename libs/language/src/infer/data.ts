@@ -10,7 +10,7 @@ export async function inferData(
   const columnNames: string[] = [];
 
   for (let colIndex = 0; colIndex < data.numCols; colIndex += 1) {
-    const column = getDefined(data.getColumnAt(colIndex));
+    const column = getDefined(data.getChildAt(colIndex));
     const columnType: Type = toInternalType(column.type.toString());
     columnTypes.push(columnType);
     columnNames.push(column.name);
@@ -18,7 +18,7 @@ export async function inferData(
 
   return t.table({
     indexName,
-    length: data.length,
+    length: data.numRows,
     columnTypes,
     columnNames,
   });
