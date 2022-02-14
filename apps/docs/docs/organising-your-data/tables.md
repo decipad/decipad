@@ -103,7 +103,11 @@ Harvest = {
   Oranges = [10 oranges, 15, 20, 9, 4, 54, 23, 45, 53, 63, 54, 12, 0, 1],
   Count = previous(0) + oranges
 }
-==> The operator previous does not exist
+==> {
+  Date = [ day 2022-02-20, day 2022-02-21, day 2022-02-22, day 2022-02-23, day 2022-02-24, day 2022-02-25, day 2022-02-26, day 2022-02-27, day 2022-02-28, day 2022-03-01, day 2022-03-02, day 2022-03-03, day 2022-03-04, day 2022-03-05 ],
+  Oranges = [ 10 oranges, 15 oranges, 20 oranges, 9 oranges, 4 oranges, 54 oranges, 23 oranges, 45 oranges, 53 oranges, 63 oranges, 54 oranges, 12 oranges, 0 oranges, 1 oranges ],
+  Count = [ 1 oranges, 2 oranges, 3 oranges, 4 oranges, 5 oranges, 6 oranges, 7 oranges, 8 oranges, 9 oranges, 10 oranges, 11 oranges, 12 oranges, 13 oranges, 14 oranges ]
+}
 ```
 
 ## Access columns
@@ -215,7 +219,11 @@ Flights2 = {
   ...Flights
   AccumulatedPassengerCount = previous(0) + PassengerCount
 }
-==> The operator previous does not exist
+==> {
+  Number = [ 'TP123', 'BA456', 'EJ789' ],
+  PassengerCount = [ 100, 150, 200 ],
+  AccumulatedPassengerCount = [ 100, 250, 450 ]
+}
 ```
 
 ## Re-using columns
@@ -237,7 +245,10 @@ Flights3 = {
   Number = Flights2.Number,
   Acc = Flights2.AccumulatedPassengerCount
 }
-==> The operator previous does not exist
+==> {
+  Number = [ 'TP123', 'BA456', 'EJ789' ],
+  Acc = [ 100, 250, 450 ]
+}
 ```
 
 This allows you to further augment the table without listing every previously computed value.

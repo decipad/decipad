@@ -86,7 +86,13 @@ Cashflow = {
   Profit = Income - Expenses
   BankBalance = previous(InitialInvestment) + Profit
 }
-==> The operator previous does not exist
+==> {
+  Month = [ month 2023-01, month 2023-02, month 2023-03, month 2023-04, month 2023-05 ],
+  Expenses = [ 500 £, 500 £, 600 £, 700 £, 700 £ ],
+  Income = [ 0 £, 400 £, 800 £, 2000 £, 3000 £ ],
+  Profit = [ -500 £, -100 £, 200 £, 1300 £, 2300 £ ],
+  BankBalance = [ -400 £, -500 £, -300 £, 1000 £, 3300 £ ]
+}
 ```
 
 You can use the `previous` function and find the month when you break even.
@@ -102,7 +108,7 @@ Cashflow = {
 }
 
 lookup(Cashflow, Cashflow.BankBalance >= 0).Month
-==> The operator previous does not exist
+==> month 2023-04
 ```
 
 If you want to calculate how much of a interest free loan or extra investment you need:
@@ -118,5 +124,5 @@ Cashflow = {
 }
 
 min(Cashflow.BankBalance) * -1
-==> The operator previous does not exist
+==> 500 £
 ```
