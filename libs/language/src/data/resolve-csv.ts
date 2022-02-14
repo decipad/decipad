@@ -7,11 +7,11 @@ type AcceptableCellType = number | boolean | string | Date;
 type Row = AcceptableCellType[];
 type Column = AcceptableCellType[];
 
-export function resolveCsv(
+export async function resolveCsv(
   bodyStream: AsyncIterable<ArrayBuffer>,
   maxRows: number
 ): Promise<Table> {
-  const source = bufferBody(bodyStream);
+  const source = await bufferBody(bodyStream);
   return new Promise((resolve, reject) => {
     let columnNames: string[];
     const data: AcceptableCellType[][] = [];
