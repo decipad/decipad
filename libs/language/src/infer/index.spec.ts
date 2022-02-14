@@ -600,13 +600,8 @@ describe('Data', () => {
           )
         )
       )
-    ).toMatchObject(
-      t.table({
-        indexName: 'IndexName',
-        length: 0,
-        columnNames: [],
-        columnTypes: [],
-      })
+    ).toMatchInlineSnapshot(
+      `table (2) { Numba = <number>, Straing = <string>, Bulian = <boolean>, Doite = millisecond }`
     );
   });
 });

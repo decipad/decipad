@@ -10,11 +10,19 @@ export async function inferData(
   const columnNames: string[] = [];
 
   for (let colIndex = 0; colIndex < data.numCols; colIndex += 1) {
-    const column = getDefined(data.getChildAt(colIndex));
-    const columnType: Type = toInternalType(column.type.toString());
-    columnTypes.push(columnType);
     const columnMeta = data.schema.fields[colIndex];
-    columnNames.push(columnMeta.name);
+    try {
+      const column = getDefined(data.getChildAt(colIndex));
+      const columnType: Type = toInternalType(column.type.toString());
+      columnTypes.push(columnType);
+      columnNames.push(columnMeta.name);
+    } catch (err) {
+      return t.impossible(
+        `Error inferring type of column ${columnMeta.name}: ${
+          (err as Error).message
+        }`
+      );
+    }
   }
 
   return t.table({
