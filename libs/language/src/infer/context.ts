@@ -43,7 +43,6 @@ export const pushStackAndPrevious = async <T>(
   fn: () => Promise<T>
 ): Promise<T> => {
   const previousPrevious = ctx.previous;
-  ctx.previous = undefined;
   try {
     return await ctx.stack.withPush(fn);
   } finally {
