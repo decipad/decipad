@@ -61,7 +61,7 @@ export async function evaluate(
       const identifier = getIdentifierString(node);
       if (identifier === PREVIOUS_REF) {
         const previous = realm.previousValue;
-        if (!previous) {
+        if (previous == null) {
           throw new RuntimeError('No previous value');
         }
         return previous;
