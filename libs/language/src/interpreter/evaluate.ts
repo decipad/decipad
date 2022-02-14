@@ -17,8 +17,7 @@ import { evaluateTable, getProperty } from './table';
 import { evaluateData } from './data';
 import { getDateSequenceIncrement } from '../infer/sequence';
 import { RuntimeError } from '.';
-
-const PREVIOUS_REF = '_';
+import { isPreviousRef } from '../previous-ref';
 
 // Gets a single value from an expanded AST.
 
@@ -59,7 +58,7 @@ export async function evaluate(
     }
     case 'ref': {
       const identifier = getIdentifierString(node);
-      if (identifier === PREVIOUS_REF) {
+      if (isPreviousRef(identifier)) {
         const previous = realm.previousValue;
         if (previous == null) {
           throw new RuntimeError('No previous value');

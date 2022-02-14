@@ -11,6 +11,7 @@ SquareSide = 10 cm
 SquareArea = SquareSide ** 2
 Pressure = 3 kiloNewton / SquareArea
 Pressure in bars
+==> 3 bars
 ```
 
 Instead, Deci language stores the previous value in a variable called `_`, which you can use instead:
@@ -20,6 +21,7 @@ Instead, Deci language stores the previous value in a variable called `_`, which
 _ ** 2
 3 kiloNewton / _
 Pressure = _ in bars
+==> 3 bars
 ```
 
 > The resulting code will probably be less readable, but avoids you having to imagine and type temporary variable names.

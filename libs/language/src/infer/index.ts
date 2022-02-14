@@ -14,11 +14,10 @@ import { Context, makeContext } from './context';
 import { inferSequence } from './sequence';
 import { inferTable } from './table';
 import { inferData } from './data';
+import { isPreviousRef } from '../previous-ref';
 
 export { makeContext };
 export type { Context };
-
-const PREVIOUS_REF = '_';
 
 const assigningPrevious =
   <T extends AST.Node>(fn: (ctx: Context, thing: T) => Promise<Type>) =>
@@ -60,7 +59,7 @@ export const inferExpression = wrap(
     switch (expr.type) {
       case 'ref': {
         const name = getIdentifierString(expr);
-        if (name === PREVIOUS_REF) {
+        if (isPreviousRef(name)) {
           const { previous } = ctx;
           return previous || t.impossible(InferError.noPreviousStatement());
         }
