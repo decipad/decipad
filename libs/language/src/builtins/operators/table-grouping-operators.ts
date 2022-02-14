@@ -59,6 +59,14 @@ export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
       return Table.fromNamedColumns(columnsForNewTable, [columnName, 'Values']);
     },
   },
+
+  groupby: {
+    argCount: [2, 3],
+    argCardinalities: [1, 2],
+    functor: ([table, column, groupFunction]) =>
+      Type.combine(column.isColumn(), table.isTable()),
+    fnValues: [table, column, groupFunction],
+  },
 };
 
 const columnIndexAndName = (tableType: Type, colType: Type) => {
