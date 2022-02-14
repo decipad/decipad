@@ -1,5 +1,5 @@
 import { stringify as encodeQuery } from 'querystring';
-import { Table } from '@apache-arrow/ts';
+import { Table } from 'apache-arrow';
 import { notAcceptable } from '@hapi/boom';
 import { ExternalKeyRecord } from '@decipad/backendtypes';
 import { thirdParty } from '@decipad/config';

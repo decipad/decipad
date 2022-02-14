@@ -125,23 +125,6 @@
     "@algolia/logger-common" "4.10.5"
     "@algolia/requester-common" "4.10.5"
 
-"@apache-arrow/ts@^7.0.0":
-  version "7.0.0"
-  resolved "https://registry.yarnpkg.com/@apache-arrow/ts/-/ts-7.0.0.tgz#b85ede07900134109277b9340ba73f203c55fb1e"
-  integrity sha512-A0xoIpS3BH8iCpwoPuMKN5mH2a4gDXn+D+a44QplBdLCeriGOjgt0//434trnNoqJRtbbaAr1CyGz7QYbXal4g==
-  dependencies:
-    "@types/command-line-args" "5.2.0"
-    "@types/command-line-usage" "5.0.2"
-    "@types/flatbuffers" "*"
-    "@types/node" "^17.0.8"
-    "@types/pad-left" "2.1.1"
-    command-line-args "5.2.0"
-    command-line-usage "6.1.1"
-    flatbuffers "2.0.4"
-    json-bignum "^0.0.3"
-    pad-left "^2.1.0"
-    tslib "^2.3.1"
-
 "@apollo/client@^3.2.5", "@apollo/client@^3.3.20":
   version "3.4.12"
   resolved "https://registry.yarnpkg.com/@apollo/client/-/client-3.4.12.tgz#7f1f5ff0988ccd736ea666cdc54eb4e62e860b5d"
@@ -7473,6 +7456,23 @@
   dependencies:
     "@types/node" "*"
 
+"@types/apache-arrow@npm:@apache-arrow/ts@^7.0.0":
+  version "7.0.0"
+  resolved "https://registry.yarnpkg.com/@apache-arrow/ts/-/ts-7.0.0.tgz#b85ede07900134109277b9340ba73f203c55fb1e"
+  integrity sha512-A0xoIpS3BH8iCpwoPuMKN5mH2a4gDXn+D+a44QplBdLCeriGOjgt0//434trnNoqJRtbbaAr1CyGz7QYbXal4g==
+  dependencies:
+    "@types/command-line-args" "5.2.0"
+    "@types/command-line-usage" "5.0.2"
+    "@types/flatbuffers" "*"
+    "@types/node" "^17.0.8"
+    "@types/pad-left" "2.1.1"
+    command-line-args "5.2.0"
+    command-line-usage "6.1.1"
+    flatbuffers "2.0.4"
+    json-bignum "^0.0.3"
+    pad-left "^2.1.0"
+    tslib "^2.3.1"
+
 "@types/architect__functions@^3.13.6":
   version "3.13.6"
   resolved "https://registry.yarnpkg.com/@types/architect__functions/-/architect__functions-3.13.6.tgz#57803b6b05830f736823984df3c7ec6ae0f58f82"
@@ -9708,6 +9708,23 @@ anymatch@^3.0.0, anymatch@^3.0.3, anymatch@~3.1.1, anymatch@~3.1.2:
   dependencies:
     normalize-path "^3.0.0"
     picomatch "^2.0.4"
+
+apache-arrow@^7.0.0:
+  version "7.0.0"
+  resolved "https://registry.yarnpkg.com/apache-arrow/-/apache-arrow-7.0.0.tgz#0e47bf7fd570c2dd31f8403c87be7855f74aaa2a"
+  integrity sha512-tBzTl0rBPyd/FZb67FELhcsdSCyVLQS9wvb8cYXAf25WoJWVXWUUJKSfHEV/v5OtCzN4XKBUEsK57RJexAPfzw==
+  dependencies:
+    "@types/command-line-args" "5.2.0"
+    "@types/command-line-usage" "5.0.2"
+    "@types/flatbuffers" "*"
+    "@types/node" "^17.0.8"
+    "@types/pad-left" "2.1.1"
+    command-line-args "5.2.0"
+    command-line-usage "6.1.1"
+    flatbuffers "2.0.4"
+    json-bignum "^0.0.3"
+    pad-left "^2.1.0"
+    tslib "^2.3.1"
 
 apollo-cache-control@^0.14.0:
   version "0.14.0"

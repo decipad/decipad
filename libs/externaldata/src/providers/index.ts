@@ -1,4 +1,4 @@
-import { Table } from '@apache-arrow/ts';
+import { Table } from 'apache-arrow';
 import { ExternalKeyRecord } from '@decipad/backendtypes';
 import { googlesheets } from './googlesheets';
 import { testdatasource } from './test';

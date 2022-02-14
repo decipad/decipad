@@ -1,4 +1,4 @@
-import { tableFromIPC } from '@apache-arrow/ts';
+import { tableFromIPC } from 'apache-arrow';
 import { DataTable } from './DataTable';
 import { bufferBody } from './buffer-body';
 

@@ -1,4 +1,4 @@
-import { Table, Type, Vector, vectorFromArray } from '@apache-arrow/ts';
+import { Table, Type, Vector, vectorFromArray } from 'apache-arrow';
 import { columnNameFromIndex } from './column-name';
 import { parseDate, dateGranularityFromString } from '../date';
 

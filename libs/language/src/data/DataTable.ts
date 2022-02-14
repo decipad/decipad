@@ -1,4 +1,4 @@
-import { Table, Type as ArrowType } from '@apache-arrow/ts';
+import { Table, Type as ArrowType } from 'apache-arrow';
 import { Type, build as t } from '../type';
 
 export type DataTable = Table;

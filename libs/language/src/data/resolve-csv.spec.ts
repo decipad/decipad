@@ -1,4 +1,4 @@
-import { Float64, Utf8, Bool, DateMillisecond } from '@apache-arrow/ts';
+import { Float64, Utf8, Bool, DateMillisecond } from 'apache-arrow';
 import { resolveCsv } from './resolve-csv';
 import { fakeFetch } from './fake-fetch';
 

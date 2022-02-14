@@ -1,4 +1,4 @@
-import { Table, Type, Utf8, Vector, vectorFromArray } from '@apache-arrow/ts';
+import { Table, Type, Utf8, Vector, vectorFromArray } from 'apache-arrow';
 import parseCSV from 'csv-parse';
 import { cast } from './cast';
 import { bufferBody } from './buffer-body';
