@@ -1,12 +1,12 @@
 import { Float64, Utf8, Bool, DateMillisecond } from 'apache-arrow';
-import { resolveCsv } from './resolve-csv';
-import { fakeFetch } from './fake-fetch';
+import { resolve } from '.';
+import { dataURL } from './data-url';
 
 it('resolves csv', async () => {
   const source =
     'Numba,Straing,Bulian,Doite\n1,heya,true,2020-01-01\n2,there,false,2020-01-31';
-  const data = fakeFetch(Buffer.from(source), 'text/csv');
-  const table = await resolveCsv(data.result, 2);
+  const url = dataURL(Buffer.from(source), 'text/csv');
+  const table = await resolve({ url, contentType: 'text/csv' });
   expect(table.schema.fields).toHaveLength(4);
 
   // validate inferred schema

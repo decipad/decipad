@@ -2,6 +2,7 @@ import { Table, Type, Utf8, Vector, vectorFromArray } from 'apache-arrow';
 import parseCSV from 'csv-parse';
 import { cast } from './cast';
 import { bufferBody } from './buffer-body';
+import { RuntimeError } from '../interpreter';
 
 type AcceptableCellType = number | boolean | string | Date;
 type Row = AcceptableCellType[];
@@ -51,6 +52,9 @@ function toTable(
   const columnMap: Record<string, Vector> = {};
   columnNames.forEach((columnName, index) => {
     const column = data[index];
+    if (!column) {
+      throw new RuntimeError(`no data in column ${columnName}`);
+    }
     columnMap[columnName] = columnToArrowVector(column);
   });
 
