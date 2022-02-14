@@ -1,39 +1,79 @@
 import { tokenize } from '@decipad/language';
-import { getParent, PlatePlugin, setNodes } from '@udecode/plate';
-import { Range } from 'slate';
+import {
+  getAbove,
+  getBlockAbove,
+  PlatePlugin,
+  setNodes,
+  unwrapCodeBlock,
+} from '@udecode/plate';
+import isHotkey from 'is-hotkey';
 import { ELEMENT_CODE_BLOCK, ELEMENT_PARAGRAPH } from '../../elements';
 
-export const createAutoFormatCodeBlockPlugin = (): PlatePlugin => ({
-  onKeyDown: (editor) => (event) => {
-    const { selection } = editor;
+export const createAutoFormatCodeBlockPlugin = (): PlatePlugin => {
+  let isUndoable = false;
+  return {
+    onKeyDown: (editor) => (event) => {
+      if (isHotkey('=', event)) {
+        const entry = getBlockAbove(editor);
 
-    if (selection) {
-      const cursor = Range.start(selection);
-      const parentEntry = getParent(editor, cursor);
+        if (!entry) return;
 
-      if (parentEntry) {
-        const [node] = parentEntry;
+        const [node] = entry;
 
         if (node.type === ELEMENT_PARAGRAPH) {
-          const tokens = tokenize(node.children[0].text).filter(
-            (tok) => tok.type !== 'ws'
+          const nodeText = `${node.children[0].text}=`;
+          const tokens = tokenize(nodeText).filter(
+            (token) => token.type !== 'ws'
           );
 
-          const startsWithEqual =
-            tokens.length === 1 && tokens[0].type === 'equalSign';
-          const variableToCodeBlock =
+          const isEqualSignAfterOneWord =
             tokens.length === 2 && tokens[1].type === 'equalSign';
+          const isEqualAtTheStart =
+            tokens.length === 1 && tokens[0].type === 'equalSign';
 
-          if (startsWithEqual || variableToCodeBlock) {
-            event?.preventDefault();
+          if (isEqualSignAfterOneWord) {
             setNodes(editor, {
               type: ELEMENT_CODE_BLOCK,
             });
-            editor.insertText(' ');
-            if (startsWithEqual) editor.deleteBackward('word');
+            isUndoable = true;
+          }
+
+          if (isEqualAtTheStart) {
+            event.preventDefault();
+            setNodes(editor, {
+              type: ELEMENT_CODE_BLOCK,
+            });
+            isUndoable = true;
           }
         }
       }
-    }
-  },
-});
+
+      if (isHotkey('backspace', event) && isUndoable) {
+        event.preventDefault();
+        const { selection } = editor;
+
+        if (selection) {
+          const entry = getAbove(editor, {
+            match: (n) => n.type === ELEMENT_CODE_BLOCK,
+          });
+
+          if (entry) {
+            const [node, path] = entry;
+            unwrapCodeBlock(editor);
+            setNodes(editor, { type: ELEMENT_PARAGRAPH }, { at: path });
+
+            if (node.children[0].children[0].text === '') {
+              editor.insertText('=');
+            }
+
+            isUndoable = false;
+          }
+        }
+      }
+
+      if (!isHotkey('backspace', event) && !isHotkey('=', event)) {
+        isUndoable = false;
+      }
+    },
+  };
+};
