@@ -7,6 +7,8 @@ import {
   getStatement,
 } from './utils';
 
+const previousSymbols = ['var:_', 'var:previous'];
+
 const getSymbolsDefinedInLocs = (
   program: AST.Block[],
   dependentsOf: ValueLocation[]
@@ -44,6 +46,9 @@ export const getDependents = (
       if (sym != null) {
         dependencySymbols.add(sym);
       }
+    }
+    for (const s of previousSymbols) {
+      dependencySymbols.add(s);
     }
   });
 
