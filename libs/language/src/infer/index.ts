@@ -192,7 +192,7 @@ export const inferExpression = wrap(
           fArgs.map((arg) => () => inferExpression(ctx, arg))
         );
 
-        if (ctx.previous && fName === 'previous') {
+        if (fName === 'previous') {
           return givenArguments[0];
         }
 
