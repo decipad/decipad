@@ -105,10 +105,9 @@ test('sync many', (ctx) => {
     expect(editors.length).toBeGreaterThan(0);
     await randomChangesToEditors(editors, randomChangeCountPerReplica);
 
-    console.log('random changes completed');
-
     await waitForExpect(async () => {
       const expectedContents = clone(editors[0].children);
+      console.log(expectedContents);
       expect(editors.length).toBe(replicaCount);
       for (const editor2 of editors.slice(1)) {
         expect(editor2.children).toMatchObject(expectedContents);
