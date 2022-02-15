@@ -41,6 +41,11 @@ const inlineResultStyles = css(p14Regular, {
   whiteSpace: 'nowrap',
 });
 
+const buttonStyles = css({
+  background: '#eee',
+  border: '1px solid #ccc',
+});
+
 interface CodeLineProps {
   readonly children: ReactNode;
   readonly displayInline?: boolean;
@@ -50,21 +55,33 @@ interface CodeLineProps {
 
 export const CodeLine = ({
   children,
+  displayConvertInfo = false,
   displayInline = false,
+  onConvert,
   result,
   syntaxError,
 }: CodeLineProps): ReturnType<React.FC> => {
   return (
-    <div css={styles}>
-      <code>{children}</code>
-      <output css={inlineResultStyles} contentEditable={false}>
-        {!syntaxError &&
-          result &&
-          (displayInline || result.type.kind === 'type-error') && (
-            <CodeResult {...result} variant="inline" />
-          )}
-        {syntaxError && <CodeError {...syntaxError} />}
-      </output>
+    <div>
+      <div css={styles}>
+        <code>{children}</code>
+        <output css={inlineResultStyles} contentEditable={false}>
+          {!syntaxError &&
+            result &&
+            (displayInline || result.type.kind === 'type-error') && (
+              <CodeResult {...result} variant="inline" />
+            )}
+          {syntaxError && <CodeError {...syntaxError} />}
+        </output>
+      </div>
+      {displayConvertInfo && (
+        <div contentEditable={false}>
+          You can convert this to a dynamic component users can interact with{' '}
+          <button css={buttonStyles} onClick={onConvert}>
+            Convert
+          </button>
+        </div>
+      )}
     </div>
   );
 };

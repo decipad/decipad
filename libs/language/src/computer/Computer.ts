@@ -131,6 +131,7 @@ export const computeProgram = async (
 
 export class Computer {
   private previouslyParsed: ParseRet[] = [];
+  private previouslyComputed: ComputeResponse | null = null;
   private previousExternalData: ExternalDataMap = new Map();
   private computationRealm = new ComputationRealm();
 
@@ -177,11 +178,12 @@ export class Computer {
 
       updates.push(...resultsToUpdates(computeResults));
 
-      return {
+      this.previouslyComputed = {
         type: 'compute-response',
         updates,
         indexLabels: this.computationRealm.getIndexLabels(),
       };
+      return this.previouslyComputed;
     } catch (error) {
       console.error(error);
       this.reset();
@@ -197,6 +199,7 @@ export class Computer {
    */
   reset() {
     this.previouslyParsed = [];
+    this.previouslyComputed = null;
     this.previousExternalData = new Map();
     this.computationRealm = new ComputationRealm();
   }
@@ -285,6 +288,27 @@ export class Computer {
       stmt != null &&
       (stmt.type === 'literal' ||
         (stmt.type === 'assign' && stmt.args[1].type === 'literal'))
+    );
+  }
+
+  isLiteralOrUnitAssignment(blockId: string): boolean {
+    const stmt = this.getStatement(blockId, 0);
+    const blockResult = this.previouslyComputed?.updates.find(
+      (b) => b.blockId === blockId
+    );
+    if (stmt == null || blockResult == null) {
+      return false;
+    }
+
+    // TODO: use getOfType() instead
+    return (
+      stmt?.type === 'assign' &&
+      (stmt.args[1].type === 'literal' ||
+        stmt.args[1].type === 'boolean' ||
+        stmt.args[1].type === 'date' ||
+        (stmt.args[1].type === 'function-call' &&
+          blockResult.results[0].type.kind === 'number' &&
+          blockResult.results[0].type.unit != null))
     );
   }
 

@@ -21,6 +21,11 @@ const valueWrapperStyles = css({
   padding: '0 2px',
 });
 
+const buttonStyles = css({
+  background: '#eee',
+  border: '1px solid #ccc',
+});
+
 interface EditorInputProps {
   name: string;
   onChangeName: ComponentProps<typeof CellInput>['onChange'];
@@ -33,26 +38,35 @@ export const EditorInput = ({
   name,
   onChangeName,
   onChangeValue,
+  onConvert,
   readOnly,
   value,
 }: EditorInputProps): ReturnType<FC> => {
   return (
-    <div css={tableTitleWrapper}>
-      <span css={nameWrapperStyles}>
-        <CellInput
-          onChange={onChangeName}
-          placeholder="VariableName"
-          readOnly={readOnly}
-          transform={(newValue) =>
-            newValue.match(identifierNamePattern)?.join('') ?? ''
-          }
-          value={name}
-          variant="heading"
-        />
-      </span>
-      <span css={valueWrapperStyles}>
-        <CellInput onChange={onChangeValue} placeholder="10" value={value} />
-      </span>
+    <div>
+      <div css={tableTitleWrapper}>
+        <span css={nameWrapperStyles}>
+          <CellInput
+            onChange={onChangeName}
+            placeholder="VariableName"
+            readOnly={readOnly}
+            transform={(newValue) =>
+              newValue.match(identifierNamePattern)?.join('') ?? ''
+            }
+            value={name}
+            variant="heading"
+          />
+        </span>
+        <span css={valueWrapperStyles}>
+          <CellInput onChange={onChangeValue} placeholder="10" value={value} />
+        </span>
+      </div>
+      <div>
+        You can convert this element to code{' '}
+        <button css={buttonStyles} onClick={onConvert}>
+          Convert
+        </button>
+      </div>
     </div>
   );
 };

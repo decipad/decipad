@@ -6,11 +6,16 @@ import {
 import { useResults } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
 import { organisms } from '@decipad/ui';
+import { ReactEditor } from 'slate-react';
+import { getText, useEditorState } from '@udecode/plate';
+import { Editor, Node, Transforms } from 'slate';
 import { PlateComponent } from '../../types';
 import { useComputer } from '../../contexts/Computer';
-import { ELEMENT_CODE_LINE } from '../../elements';
+import { ELEMENT_CODE_LINE, ELEMENT_INPUT } from '../../elements';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
+  const editor = useEditorState();
+
   if (!element || element.type !== ELEMENT_CODE_LINE) {
     throw new Error('CodeLine is meant to render code line elements');
   }
@@ -36,6 +41,31 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     <div {...attributes}>
       <organisms.CodeLine
         displayInline={!computer.isLiteralValueOrAssignment(statement)}
+        displayConvertInfo={computer.isLiteralOrUnitAssignment(line?.blockId)}
+        onConvert={() => {
+          const at = ReactEditor.findPath(editor, element);
+          const variableName = statement?.args[0].args[0];
+          const lineText = Editor.string(editor, at);
+          const value = lineText.slice(
+            statement?.args[1].start.char,
+            statement?.args[1].end.char + 1
+          );
+          Editor.withoutNormalizing(editor, () => {
+            Transforms.setNodes(
+              editor,
+              {
+                type: ELEMENT_INPUT,
+                variableName,
+                value,
+              },
+              { at }
+            );
+            Transforms.liftNodes(editor, {
+              at,
+              split: true,
+            });
+          });
+        }}
         result={lineResult}
         syntaxError={syntaxError}
       >

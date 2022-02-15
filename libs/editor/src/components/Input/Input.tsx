@@ -1,11 +1,16 @@
 import { FC, useCallback } from 'react';
-import { Transforms } from 'slate';
+import { Editor, Transforms } from 'slate';
 import { ReactEditor, useReadOnly } from 'slate-react';
 import { useEditorState } from '@udecode/plate';
 import { molecules } from '@decipad/ui';
 
 import { PlateComponent } from '../../types';
-import { ELEMENT_INPUT, InputElement } from '../../elements';
+import {
+  ELEMENT_INPUT,
+  ELEMENT_CODE_BLOCK,
+  ELEMENT_CODE_LINE,
+  InputElement,
+} from '../../elements';
 
 export const Input: PlateComponent = ({
   children,
@@ -39,6 +44,28 @@ export const Input: PlateComponent = ({
     [editor, element]
   );
 
+  const onConvert = useCallback(() => {
+    const at = ReactEditor.findPath(editor, element);
+    Editor.withoutNormalizing(editor, () => {
+      Transforms.setNodes(
+        editor,
+        {
+          type: ELEMENT_CODE_LINE,
+        },
+
+        { at }
+      );
+      Transforms.insertText(
+        editor,
+        `${element.variableName} = ${element.value}`,
+        { at }
+      );
+      Transforms.wrapNodes(editor, { type: ELEMENT_CODE_BLOCK }, { at });
+      console.log(editor.children);
+    });
+    console.log(editor.children);
+  }, [editor, element]);
+
   // IMPORTANT NOTE: do not remove the children elements from rendering.
   // Even though they're one element with an empty text property, their absence triggers
   // an uncaught exception in slate-react.
@@ -51,6 +78,7 @@ export const Input: PlateComponent = ({
         name={element.variableName}
         onChangeName={onChangeVariableName}
         onChangeValue={onChangeValue}
+        onConvert={onConvert}
         readOnly={isReadOnly}
         value={element.value}
       />
