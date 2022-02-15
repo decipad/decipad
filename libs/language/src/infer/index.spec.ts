@@ -205,6 +205,22 @@ describe('columns', () => {
   });
 });
 
+describe('error source tracking', () => {
+  it('remembers where the error came from', async () => {
+    const badExp = c('+', l(1), l('hi'));
+    const badStatement = assign('BadVar', badExp);
+    const badStatement2 = c('+', r('BadVar'), l(1));
+    const program = block(badStatement, badStatement2);
+
+    const ctx = makeContext();
+    await inferBlock(program, ctx);
+
+    // Both errors came from the same place
+    expect(ctx.nodeTypes.get(badStatement)?.node).toEqual(badExp);
+    expect(ctx.nodeTypes.get(badStatement2)?.node).toEqual(badExp);
+  });
+});
+
 describe('tables', () => {
   it('infers table defs', async () => {
     const tableContext = makeContext();
@@ -591,23 +607,21 @@ jest.mock('../data', () => ({
 
 describe('Data', () => {
   // eslint-disable-next-line jest/no-disabled-tests
-  it.skip('infers imported data', async () => {
+  it('infers imported data', async () => {
     const ctx = makeContext();
     expect(
       await inferStatement(
         ctx,
         assign(
           'IndexName',
-          fetchData('http://example.com/data', 'text/whatever')
+          fetchData(
+            'data:text/csv;base64,TnVtYmEsU3RyYWluZyxCdWxpYW4sRG9pdGUKMSxoZXlhLHRydWUsMjAyMC0wMS0wMQoyLHRoZXJlLGZhbHNlLDIwMjAtMDEtMzE=',
+            'text/csv'
+          )
         )
       )
-    ).toEqual(
-      t.table({
-        indexName: 'IndexName',
-        length: 0,
-        columnNames: [],
-        columnTypes: [],
-      })
+    ).toMatchInlineSnapshot(
+      `table (2) { Numba = <number>, Straing = <string>, Bulian = <boolean>, Doite = millisecond }`
     );
   });
 });

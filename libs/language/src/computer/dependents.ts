@@ -5,19 +5,9 @@ import {
   findSymbolsUsed,
   getDefinedSymbol,
   getStatement,
+  getSymbolsDefinedInLocs,
 } from './utils';
-
-const previousSymbols = ['var:_', 'var:previous'];
-
-const getSymbolsDefinedInLocs = (
-  program: AST.Block[],
-  dependentsOf: ValueLocation[]
-) =>
-  dependentsOf.flatMap((loc) => {
-    const sym = getDefinedSymbol(getStatement(program, loc));
-    if (sym != null) return [sym];
-    else return [];
-  });
+import { previousRefSymbols } from '../previous-ref';
 
 export const getDependents = (
   program: AST.Block[],
@@ -25,11 +15,10 @@ export const getDependents = (
   initialSymbols = new Set<string>()
 ) => {
   const dependents: ValueLocation[] = [];
-  const dependencySymbols = new Set(
-    Array.from(getSymbolsDefinedInLocs(program, dependentsOf)).concat(
-      Array.from(initialSymbols)
-    )
-  );
+  const dependencySymbols = new Set([
+    ...getSymbolsDefinedInLocs(program, dependentsOf),
+    ...initialSymbols,
+  ]);
 
   iterProgram(program, (stmt, loc) => {
     const usedSymbols = findSymbolsUsed(stmt);
@@ -47,7 +36,7 @@ export const getDependents = (
         dependencySymbols.add(sym);
       }
     }
-    for (const s of previousSymbols) {
+    for (const s of previousRefSymbols) {
       dependencySymbols.add(s);
     }
   });
