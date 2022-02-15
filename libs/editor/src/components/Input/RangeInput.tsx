@@ -1,13 +1,13 @@
 import { FC, useCallback } from 'react';
-import { Node, Transforms } from 'slate';
+import { Transforms } from 'slate';
 import { ReactEditor, useReadOnly } from 'slate-react';
 import { useEditorState } from '@udecode/plate';
 import { molecules } from '@decipad/ui';
 
 import { PlateComponent } from '../../types';
-import { ELEMENT_INPUT_SLIDER } from '../../elements';
+import { ELEMENT_RANGE_INPUT, RangeElement } from '../../elements';
 
-export const InputSlider: PlateComponent = ({
+export const RangeInput: PlateComponent = ({
   children,
   element,
   attributes,
@@ -15,15 +15,14 @@ export const InputSlider: PlateComponent = ({
   const editor = useEditorState();
   const isReadOnly = useReadOnly();
 
-  if (element?.type !== ELEMENT_INPUT_SLIDER) {
+  if (element?.type !== ELEMENT_RANGE_INPUT) {
     throw new Error('Input is meant to render input elements');
   }
 
   const onChangeVariableName = useCallback(
     (variableName) => {
       const at = ReactEditor.findPath(editor, element);
-
-      Transforms.setNodes(editor, { variableName } as Partial<Node>, {
+      Transforms.setNodes(editor, { variableName } as Partial<RangeElement>, {
         at,
       });
     },
@@ -33,8 +32,7 @@ export const InputSlider: PlateComponent = ({
   const onChangeValue = useCallback(
     (value) => {
       const at = ReactEditor.findPath(editor, element);
-
-      Transforms.setNodes(editor, { value } as Partial<Node>, {
+      Transforms.setNodes(editor, { value } as Partial<RangeElement>, {
         at,
       });
     },

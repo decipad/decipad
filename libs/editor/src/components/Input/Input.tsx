@@ -1,11 +1,11 @@
 import { FC, useCallback } from 'react';
-import { Node, Transforms } from 'slate';
+import { Transforms } from 'slate';
 import { ReactEditor, useReadOnly } from 'slate-react';
 import { useEditorState } from '@udecode/plate';
 import { molecules } from '@decipad/ui';
 
 import { PlateComponent } from '../../types';
-import { ELEMENT_INPUT } from '../../elements';
+import { ELEMENT_INPUT, InputElement } from '../../elements';
 
 export const Input: PlateComponent = ({
   children,
@@ -22,8 +22,7 @@ export const Input: PlateComponent = ({
   const onChangeVariableName = useCallback(
     (variableName) => {
       const at = ReactEditor.findPath(editor, element);
-
-      Transforms.setNodes(editor, { variableName } as Partial<Node>, {
+      Transforms.setNodes(editor, { variableName } as Partial<InputElement>, {
         at,
       });
     },
@@ -33,8 +32,7 @@ export const Input: PlateComponent = ({
   const onChangeValue = useCallback(
     (value) => {
       const at = ReactEditor.findPath(editor, element);
-
-      Transforms.setNodes(editor, { value } as Partial<Node>, {
+      Transforms.setNodes(editor, { value } as Partial<InputElement>, {
         at,
       });
     },

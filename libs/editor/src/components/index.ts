@@ -1,6 +1,6 @@
 export { Error } from './Error';
 export { Input } from './Input/Input';
-export { InputSlider } from './Input/InputSlider';
+export { RangeInput } from './Input/RangeInput';
 export { Table } from './Table';
 export { Tooltip } from './Tooltip';
 

@@ -20,7 +20,6 @@ import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 import { createAutoPairsPlugin } from '../plugins/AutoPairs/createAutoPairsPlugin';
 import { createCodeVariableHighlightingPlugin } from '../plugins/CodeVariableHighlighting/createCodeVariableHighlightingPlugin';
-import { createInteractiveTablePlugin } from '../plugins/InteractiveTable/createInteractiveTablePlugin';
 import { createSentryBreadcrumbsPlugin } from '../plugins/SentryBreadcrumbsPlugin/createSentryBreadcrumbsPlugin';
 import { createMarksPlugins } from '../plugins/Marks/createMarksPlugins';
 import { createLinkPlugin } from '../plugins/Link/createLinkPlugin';
@@ -33,8 +32,6 @@ import { createNormalizeTextPlugin } from '../plugins/NormalizeText/createNormal
 import { createNormalizeListPlugin } from '../plugins/NormalizeListPlugin/createNormalizeListPlugin';
 import { createNormalizeVoidPlugin } from '../plugins/NormalizeVoidPlugin/createNormalizeVoidPlugin';
 import { createNormalizeLinkPlugin } from '../plugins/NormalizeLinkPlugin/createNormalizeLinkPlugin';
-import { createInteractiveInputPlugin } from '../plugins/InteractiveInput/createInteractiveInputPlugin';
-import { createInteractiveInputSliderPlugin } from '../plugins/InteractiveInput/createInteractiveInputSliderPlugin';
 
 export const plugins = [
   // fundamentals
@@ -54,9 +51,6 @@ export const plugins = [
   createNodeIdPlugin({ idCreator: nanoid }),
 
   // custom blocks
-  createInteractiveInputPlugin(),
-  createInteractiveInputSliderPlugin(),
-  createInteractiveTablePlugin(),
   createCodeBlockPlugin(),
 
   // structure enforcement

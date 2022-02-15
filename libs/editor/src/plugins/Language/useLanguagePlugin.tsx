@@ -1,6 +1,11 @@
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
-import { PlatePlugin, TDescendant } from '@udecode/plate';
+import {
+  getPlatePluginTypes,
+  getRenderElement,
+  PlatePlugin,
+  TDescendant,
+} from '@udecode/plate';
 import { ContextType, useEffect, useMemo, useState } from 'react';
 import { dequal } from 'dequal';
 import { captureException } from '@sentry/react';
@@ -10,12 +15,12 @@ import { ResultsContext, useResults } from '@decipad/react-contexts';
 import { ComputeRequest, makeComputeStream } from '@decipad/language';
 import { getCursorPos, CursorPos } from './getCursorPos';
 import { slateDocumentToComputeRequest } from './slateDocumentToComputeRequest';
-import { SlateNode } from './common';
 import { ELEMENT_CODE_LINE, ELEMENT_FETCH } from '../../elements';
 import { useComputer } from '../../contexts/Computer';
 import { CodeErrorHighlight } from '../../components';
 import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
 import { ANNOTATION_SYNTAX_ERROR } from '../../annotations';
+import { interactiveElements } from './interactiveElements';
 
 interface UseLanguagePluginRet {
   languagePlugin: PlatePlugin;
@@ -101,7 +106,7 @@ export const useLanguagePlugin = ({
       () => ({
         onChange: (editor) => () => {
           if (ready) {
-            const value = editor.children as SlateNode[];
+            const value = editor.children;
             const computeRequest = slateDocumentToComputeRequest(value);
             evaluationRequests.next([computeRequest, getCursorPos(editor)]);
           }
@@ -125,6 +130,8 @@ export const useLanguagePlugin = ({
               return props.children;
           }
         },
+        renderElement: getRenderElement(interactiveElements),
+        voidTypes: getPlatePluginTypes(interactiveElements),
       }),
       [evaluationRequests, results, ready]
     ),

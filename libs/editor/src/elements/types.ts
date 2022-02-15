@@ -16,6 +16,8 @@ import {
   ELEMENT_FETCH,
   ELEMENT_PARAGRAPH,
   ELEMENT_BLOCKQUOTE,
+  ELEMENT_INPUT,
+  ELEMENT_RANGE_INPUT,
 } from './kinds';
 import { TableData } from '../types';
 import { ANNOTATION_SYNTAX_ERROR } from '../annotations';
@@ -30,7 +32,7 @@ export interface SyntaxErrorAnnotation {
 
 // Defining specific elements
 
-interface BaseElement {
+export interface BaseElement {
   type: ElementKind;
   children: Array<Descendant>;
   id?: string;
@@ -116,6 +118,22 @@ export interface FetchElement extends BaseElement {
   'data-varname': string;
 }
 
+export interface InputElement extends BaseElement {
+  type: typeof ELEMENT_INPUT;
+  children: [EmptyText];
+  value: string;
+  variableName: string;
+}
+
+export interface RangeElement extends BaseElement {
+  type: typeof ELEMENT_RANGE_INPUT;
+  children: [EmptyText];
+  max: string;
+  min: string;
+  value: string;
+  variableName: string;
+}
+
 // Overall node types
 
 type EmptyText = {
@@ -126,6 +144,11 @@ type RichText = PlainText & Partial<Record<MarkKind, true>>;
 type AnnotatedPlainText = PlainText & (PlainText | SyntaxErrorAnnotation);
 export type AnnotatedRichText = AnnotatedPlainText & RichText;
 
+export type InteractiveElement =
+  | FetchElement
+  | TableElement
+  | InputElement
+  | RangeElement;
 type BlockElement =
   // Headings
   | H1Element
@@ -143,8 +166,7 @@ type BlockElement =
   | ListItemElement
   | ListItemContentElement
   // Special elements
-  | FetchElement
-  | TableElement;
+  | InteractiveElement;
 type InlineElement = LinkElement;
 export type Element = BlockElement | InlineElement;
 
@@ -162,6 +184,8 @@ export type Editor = SPEditor &
         | OrderedListElement
         | FetchElement
         | TableElement
+        | InputElement
+        | RangeElement
       >;
   };
 

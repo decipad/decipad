@@ -1,7 +1,7 @@
 import Fraction from '@decipad/fraction';
 import { insertNodes, TDescendant, TEditor } from '@udecode/plate';
 import { Path } from 'slate';
-import { ELEMENT_INPUT, ELEMENT_INPUT_SLIDER } from '../elements';
+import { ELEMENT_INPUT, ELEMENT_RANGE_INPUT } from '../elements';
 import { requirePathBelowBlock } from './path';
 
 const inputElement = {
@@ -17,7 +17,7 @@ export const insertInputBelow = (editor: TEditor, path: Path): void => {
 };
 
 const inputSliderElement = {
-  type: ELEMENT_INPUT_SLIDER,
+  type: ELEMENT_RANGE_INPUT,
   max: '10',
   min: '0',
   value: '0',

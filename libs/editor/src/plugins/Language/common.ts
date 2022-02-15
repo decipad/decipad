@@ -1,5 +1,6 @@
 import { Element } from 'slate';
 import { AST } from '@decipad/language';
+import { Node } from '../../elements/types';
 import { astNode } from '../../utils/astNode';
 
 export function getAssignmentBlock(
@@ -14,8 +15,8 @@ export function getAssignmentBlock(
   };
 }
 
-export function getCodeFromBlock(block: SlateNode): string {
-  if (block.text) {
+export function getCodeFromBlock(block: Node): string {
+  if ('text' in block) {
     return block.text;
   }
   return (block.children || []).map(getCodeFromBlock).join('\n');
@@ -32,9 +33,3 @@ export const isSlateNode = (thing?: unknown): thing is SlateNode => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return typeof (thing as any)?.type === 'string' && Element.isElement(thing);
 };
-
-export interface FetchDataNode extends SlateNode {
-  'data-varname': string;
-  'data-href': string;
-  'data-contenttype': string;
-}
