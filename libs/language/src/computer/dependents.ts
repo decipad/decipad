@@ -9,6 +9,8 @@ import {
 } from './utils';
 import { previousRefSymbols } from '../previous-ref';
 
+const previousSymbols = Array.from(previousRefSymbols).map((s) => `var:${s}`);
+
 export const getDependents = (
   program: AST.Block[],
   dependentsOf: ValueLocation[],
@@ -36,7 +38,7 @@ export const getDependents = (
         dependencySymbols.add(sym);
       }
     }
-    for (const s of previousRefSymbols) {
+    for (const s of previousSymbols) {
       dependencySymbols.add(s);
     }
   });

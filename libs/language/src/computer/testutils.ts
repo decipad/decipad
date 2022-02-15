@@ -29,9 +29,12 @@ export const deeperProgram = testBlocks(
 );
 
 export const implicitDepProgram = testBlocks(
+  block(assign('A', l(1)), assign('Unused', l(123))),
   block(l(1)),
   block(c('+', r('_'), r('B'))),
-  block(assign('C', r('_')), assign('D', r('_')))
+  block(assign('C', r('_')), assign('D', r('_'))),
+  block(assign('E', r('C'))),
+  block(assign('F', r('A')))
 );
 
 export const programContainingReassign = testBlocks(
