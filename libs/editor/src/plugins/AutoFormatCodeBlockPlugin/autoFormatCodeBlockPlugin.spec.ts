@@ -1,5 +1,5 @@
 import { thro } from '@decipad/utils';
-import { createEditorPlugins } from '@udecode/plate';
+import { createEditorPlugins, getNode } from '@udecode/plate';
 import { Editor } from 'slate';
 import {
   Element,
@@ -20,16 +20,24 @@ beforeEach(() => {
   });
 });
 
-const insert = (key: string) => {
+const insert = (key: '=' | 'Backspace') => {
+  const genKeyCode = () => {
+    switch (key) {
+      case '=':
+        return 187;
+      case 'Backspace':
+        return 8;
+      default:
+        return thro(new Error(`Do not know key code for key ${key}`));
+    }
+  };
   const event = new KeyboardEvent('keydown', {
     key,
     cancelable: true,
     // @ts-expect-error nonstandard but widely supported property
-    which:
-      key === '='
-        ? 187
-        : thro(new Error(`Do not know key code for key ${key}`)),
+    which: genKeyCode(),
   });
+
   // @ts-expect-error DOM KeyboardEvent vs React event
   createAutoFormatCodeBlockPlugin().onKeyDown?.(editor)(event);
   if (!event.defaultPrevented) {
@@ -47,13 +55,16 @@ const insert = (key: string) => {
 };
 
 describe('Auto Format Code Block Plugin', () => {
-  it('changes to a code block when = is pressed', () => {
+  it('changes to a code block when = is pressed after a word', () => {
+    const initialText = 'a ';
+
     editor.children = [
-      { type: ELEMENT_PARAGRAPH, children: [{ text: 'a ' }] },
+      { type: ELEMENT_PARAGRAPH, children: [{ text: initialText }] },
     ] as Element[];
+
     editor.selection = {
-      anchor: { path: [0, 0], offset: 'a '.length },
-      focus: { path: [0, 0], offset: 'a '.length },
+      anchor: { path: [0, 0], offset: initialText.length },
+      focus: { path: [0, 0], offset: initialText.length },
     };
 
     insert('=');
@@ -64,6 +75,32 @@ describe('Auto Format Code Block Plugin', () => {
           {
             type: ELEMENT_CODE_LINE,
             children: [{ text: 'a =' }],
+          },
+        ],
+      },
+    ]);
+  });
+
+  it('changes to a code block when = is pressed at the start of a line', () => {
+    const initialText = '';
+
+    editor.children = [
+      { type: ELEMENT_PARAGRAPH, children: [{ text: initialText }] },
+    ] as Element[];
+
+    editor.selection = {
+      anchor: { path: [0, 0], offset: initialText.length },
+      focus: { path: [0, 0], offset: initialText.length },
+    };
+
+    insert('=');
+    expect(editor.children).toEqual([
+      {
+        type: ELEMENT_CODE_BLOCK,
+        children: [
+          {
+            type: ELEMENT_CODE_LINE,
+            children: [{ text: '' }],
           },
         ],
       },
