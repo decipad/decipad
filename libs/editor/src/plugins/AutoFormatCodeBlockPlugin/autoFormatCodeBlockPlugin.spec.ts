@@ -1,5 +1,5 @@
-import { thro } from '@decipad/utils';
-import { createEditorPlugins, getNode } from '@udecode/plate';
+import { createEditorPlugins, PlatePlugin, SPEditor } from '@udecode/plate';
+import { toKeyCode } from 'is-hotkey';
 import { Editor } from 'slate';
 import {
   Element,
@@ -11,6 +11,7 @@ import { createNormalizeCodeBlockPlugin } from '../NormalizeCodeBlock/createNorm
 import { createAutoFormatCodeBlockPlugin } from './autoFormatCodeBlockPlugin';
 
 let editor: Editor;
+
 beforeEach(() => {
   editor = createEditorPlugins({
     plugins: [
@@ -20,38 +21,38 @@ beforeEach(() => {
   });
 });
 
-const insert = (key: '=' | 'Backspace') => {
-  const genKeyCode = () => {
-    switch (key) {
-      case '=':
-        return 187;
-      case 'Backspace':
-        return 8;
-      default:
-        return thro(new Error(`Do not know key code for key ${key}`));
-    }
-  };
+const insert = (key: '=' | 'backspace', plugin?: PlatePlugin<SPEditor>) => {
+  let autoFormatPlugin = plugin;
+
+  if (!plugin) {
+    autoFormatPlugin = createAutoFormatCodeBlockPlugin();
+  }
+
   const event = new KeyboardEvent('keydown', {
     key,
     cancelable: true,
     // @ts-expect-error nonstandard but widely supported property
-    which: genKeyCode(),
+    which: toKeyCode(key),
   });
 
   // @ts-expect-error DOM KeyboardEvent vs React event
-  createAutoFormatCodeBlockPlugin().onKeyDown?.(editor)(event);
+  autoFormatPlugin?.onKeyDown?.(editor)(event);
+
   if (!event.defaultPrevented) {
     switch (key) {
       case '=':
         editor.insertText(key);
         break;
-      case 'Backspace':
-        editor.deleteBackward('character');
+      case 'backspace':
+        // @ts-expect-error DOM KeyboardEvent vs React event
+        autoFormatPlugin?.onKeyDown?.(editor)(event);
         break;
       default:
         throw new Error(`Do not know what to do with key ${key}`);
     }
   }
+
+  return autoFormatPlugin;
 };
 
 describe('Auto Format Code Block Plugin', () => {
@@ -104,6 +105,46 @@ describe('Auto Format Code Block Plugin', () => {
           },
         ],
       },
+    ]);
+  });
+
+  it('changes back to paragraph when backspace is pressed', () => {
+    const initialText = 'a ';
+
+    editor.children = [
+      { type: ELEMENT_PARAGRAPH, children: [{ text: initialText }] },
+    ] as Element[];
+
+    editor.selection = {
+      anchor: { path: [0, 0], offset: initialText.length },
+      focus: { path: [0, 0], offset: initialText.length },
+    };
+
+    const plugin = insert('=');
+    insert('backspace', plugin);
+
+    expect(editor.children).toEqual([
+      { type: ELEMENT_PARAGRAPH, children: [{ text: 'a =' }] },
+    ]);
+  });
+
+  it('changes back to paragraph when backspace is pressed and keeps the =', () => {
+    const initialText = '';
+
+    editor.children = [
+      { type: ELEMENT_PARAGRAPH, children: [{ text: initialText }] },
+    ] as Element[];
+
+    editor.selection = {
+      anchor: { path: [0, 0], offset: initialText.length },
+      focus: { path: [0, 0], offset: initialText.length },
+    };
+
+    const plugin = insert('=');
+    insert('backspace', plugin);
+
+    expect(editor.children).toEqual([
+      { type: ELEMENT_PARAGRAPH, children: [{ text: '=' }] },
     ]);
   });
 });
