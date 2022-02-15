@@ -17,7 +17,6 @@ import {
   multiplyUnit,
   noUnitsOrSameUnitsAs,
   reduced,
-  reducedOrSelf,
   reducedToLowest,
   sameAs,
   sameUnitsAs,
@@ -37,6 +36,7 @@ import { Unit, Units, units } from './unit-type';
 export type { Unit, Units };
 
 export * from './serialization';
+export * from './convert-to-multiplier-unit';
 export { setUnit, stringifyUnits, normalizeUnits, units };
 export { InferError, inverseExponent, t as build };
 
@@ -224,10 +224,6 @@ export class Type {
 
   reduced(): Type {
     return reduced(this);
-  }
-
-  reducedOrSelf(): Type {
-    return reducedOrSelf(this);
   }
 
   reducedToLowest(): Type {

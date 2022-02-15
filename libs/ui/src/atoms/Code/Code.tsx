@@ -1,12 +1,12 @@
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
-import { code, cssVar, p16Regular } from '../../primitives';
+import { codeBlock } from '../../styles';
 
-const styles = css(code, {
-  backgroundColor: cssVar('highlightColor'),
-  borderRadius: '100vmax',
-  padding: `calc((${p16Regular.fontSize} - ${code.fontSize}) / 2)`,
+const styles = css(codeBlock.variableStyles, {
   margin: '0 6px',
+  padding: `4px`,
+
+  borderRadius: '4px',
 });
 
 interface CodeProps {

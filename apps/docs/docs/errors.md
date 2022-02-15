@@ -30,14 +30,14 @@ FlourDensity = 0.8 g/ml
 ## Column contains inconsistent type
 
 :::caution `column-contains-inconsistent-type`
-Column cannot contain both oranges and pears
+Column cannot contain both ft and cm
 :::
 
 We don't support having multiple types in the same column.
 
 ```deci live
-[1 orange, 2 pears]
-==> Column cannot contain both oranges and pears
+[1 ft, 2 cm]
+==> Column cannot contain both ft and cm
 ```
 
 You can organise them in different columns:
@@ -105,6 +105,32 @@ The power component in an exponentiation can only be a simple expression (a numb
 ```deci live
 (30 m)**([1,2,3])
 ==> Complex expressions not supported in exponents
+```
+
+## Sequence step must not be zero
+
+:::caution `sequence-step-zero`
+The step value on a sequence must not be zero
+
+A sequence can have an optional argument specifying its step, which
+cannot be zero.
+
+```deci live
+[1 .. 3 by 0]
+==> Sequence step must not be zero
+```
+
+## Invalid step in sequence
+
+:::caution `invalid-sequence-step`
+The step of a sequence must be compatible with the sequence
+
+If you specify a step for an ascending sequence, it must be positive. If
+you specify a step for a descending sequence, it must be negative.
+
+```deci live
+[1 .. 3 by -1]
+==> Invalid step in sequence: sequence is ascending but step is negative
 ```
 
 ## Expected arg count

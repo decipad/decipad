@@ -13,7 +13,7 @@ import {
 import { LoadingSpinnerPage, NotebookTopbar } from '@decipad/ui';
 import styled from '@emotion/styled';
 import Head from 'next/head';
-import { FC, useContext, useState } from 'react';
+import { FC, useContext, useEffect, useState } from 'react';
 import { Link, useHistory, useLocation } from 'react-router-dom';
 import { useToasts } from 'react-toast-notifications';
 import { getSecretPadLink } from '../lib/secret';
@@ -36,7 +36,7 @@ const EditorWrapper = styled('main')({
   paddingBottom: '180px',
 });
 const EditorInner = styled('div')({
-  maxWidth: '120ch',
+  maxWidth: '90ch',
   margin: 'auto',
 });
 
@@ -80,7 +80,7 @@ export const Notebook = ({
   notebookId,
 }: NotebookProps): ReturnType<FC> => {
   const history = useHistory();
-  const { search } = useLocation();
+  const { pathname, search } = useLocation();
   const { addToast } = useToasts();
   const secret = new URLSearchParams(search).get('secret') ?? undefined;
 
@@ -121,6 +121,19 @@ export const Notebook = ({
       );
   const clientEvent = useContext(ClientEventsContext);
 
+  useEffect(() => {
+    if (data && data.getPadById) {
+      clientEvent({
+        type: 'page',
+        category: 'notebook',
+        url: pathname,
+        props: {
+          title: data.getPadById.name,
+        },
+      });
+    }
+  }, [data, pathname, clientEvent]);
+
   if (loading) {
     return <LoadingSpinnerPage />;
   }
@@ -160,7 +173,12 @@ export const Notebook = ({
           permission={getPadById.myPermissionType ?? undefined}
           link={
             shareSecret
-              ? getSecretPadLink(workspaceId, notebookId, shareSecret)
+              ? getSecretPadLink(
+                  workspaceId,
+                  notebookId,
+                  getPadById.name || '',
+                  shareSecret
+                )
               : 'Loading...'
           }
           onToggleShare={async () => {
@@ -181,6 +199,7 @@ export const Notebook = ({
                     url: getSecretPadLink(
                       workspaceId,
                       notebookId,
+                      getPadById.name || '',
                       shareSecret ?? ''
                     ),
                   },

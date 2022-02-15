@@ -23,6 +23,13 @@ import { createLinkPlugin } from '../plugins/Link/createLinkPlugin';
 import { createMarksPlugins } from '../plugins/Marks/createMarksPlugins';
 import { createNormalizeCodeBlockPlugin } from '../plugins/NormalizeCodeBlock/createNormalizeCodeBlockPlugin';
 import { createNormalizeEditorPlugin } from '../plugins/NormalizeEditor/createNormalizeEditorPlugin';
+import { createNormalizeElementIdPlugin } from '../plugins/NormalizeElementId/createNormalizeElementIdPlugin';
+import { createNormalizeLinkPlugin } from '../plugins/NormalizeLinkPlugin/createNormalizeLinkPlugin';
+import { createNormalizeListPlugin } from '../plugins/NormalizeListPlugin/createNormalizeListPlugin';
+import { createNormalizePlainTextBlockPlugin } from '../plugins/NormalizePlainTextBlock/createNormalizePlainTextBlockPlugin';
+import { createNormalizeRichTextBlockPlugin } from '../plugins/NormalizeRichTextBlock/createNormalizeRichTextBlockPlugin';
+import { createNormalizeTextPlugin } from '../plugins/NormalizeText/createNormalizeTextPlugin';
+import { createNormalizeVoidPlugin } from '../plugins/NormalizeVoidPlugin/createNormalizeVoidPlugin';
 import { createSentryBreadcrumbsPlugin } from '../plugins/SentryBreadcrumbsPlugin/createSentryBreadcrumbsPlugin';
 import { createSoftBreakPlugin } from '../plugins/SoftBreakPlugin/createSoftBreakPlugin';
 import { autoformatRules } from './autoformat';
@@ -43,16 +50,26 @@ export const plugins = [
   createHeadingPlugin({ levels: 3 }),
   createListPlugin(),
 
-  // needed for the language integration
-  createNodeIdPlugin({ idCreator: nanoid }),
-
   // custom blocks
   createInteractiveTablePlugin(),
   createCodeBlockPlugin(),
 
   // structure enforcement
   createNormalizeEditorPlugin(),
+
+  createNormalizeVoidPlugin(),
+
+  createNormalizeRichTextBlockPlugin(),
+  createNormalizePlainTextBlockPlugin(),
   createNormalizeCodeBlockPlugin(),
+  createNormalizeListPlugin(),
+
+  createNormalizeLinkPlugin(),
+
+  createNodeIdPlugin({ idCreator: nanoid }),
+  createNormalizeElementIdPlugin(),
+  createNormalizeTextPlugin(),
+
   createTrailingBlockPlugin({ type: ELEMENT_PARAGRAPH }),
 
   // block manipulation

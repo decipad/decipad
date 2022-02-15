@@ -18,14 +18,14 @@ import {
   ELEMENT_BLOCKQUOTE,
 } from './kinds';
 import { TableData } from '../types';
-import * as marks from '../marks';
+import { MarkKind } from '../marks';
 
 // Defining specific elements
 
 interface BaseElement {
   type: ElementKind;
   children: Array<Descendant>;
-  id?: string;
+  id: string;
 }
 
 // Headings
@@ -63,21 +63,21 @@ export interface CodeBlockElement extends BaseElement {
 }
 
 // Lists
-export interface UnorderedListElement {
+export interface UnorderedListElement extends BaseElement {
   type: typeof ELEMENT_UL;
   children: Array<ListItemElement>;
 }
-export interface OrderedListElement {
+export interface OrderedListElement extends BaseElement {
   type: typeof ELEMENT_OL;
   children: Array<ListItemElement>;
 }
-export interface ListItemElement {
+export interface ListItemElement extends BaseElement {
   type: typeof ELEMENT_LI;
-  children: Array<
-    UnorderedListElement | OrderedListElement | ListItemContentElement
-  >;
+  children:
+    | [ListItemContentElement]
+    | [ListItemContentElement, UnorderedListElement | OrderedListElement];
 }
-export interface ListItemContentElement {
+export interface ListItemContentElement extends BaseElement {
   type: typeof ELEMENT_LIC;
   children: InlineChildren;
 }
@@ -85,12 +85,14 @@ export interface ListItemContentElement {
 // Inline
 export interface LinkElement extends BaseElement {
   type: typeof ELEMENT_LINK;
+  children: Array<RichText>;
   url: string;
 }
 
 // Special elements
 export interface TableElement extends BaseElement {
   type: typeof ELEMENT_TABLE_INPUT;
+  children: [EmptyText];
   tableData: TableData;
 }
 export interface FetchElement extends BaseElement {
@@ -112,14 +114,13 @@ type EmptyText = {
   text: '';
 };
 type PlainText = EmptyText | { text: string };
-type RichText = PlainText & Partial<Record<keyof typeof marks, true>>;
+export type RichText = PlainText & Partial<Record<MarkKind, true>>;
 
 type BlockElement =
   // Headings
   | H1Element
   | H2Element
   | H3Element
-  | TableElement
   // Text blocks
   | ParagraphElement
   | BlockquoteElement
@@ -131,29 +132,29 @@ type BlockElement =
   | OrderedListElement
   | ListItemElement
   | ListItemContentElement
-  // Inline
-  | InlineElement
   // Special elements
-  | FetchElement;
+  | FetchElement
+  | TableElement;
 type InlineElement = LinkElement;
 export type Element = BlockElement | InlineElement;
 
-export type Editor = SPEditor &
-  ReactEditor & {
-    children: [H1Element] &
-      Array<
-        | H1Element
-        | H2Element
-        | H3Element
-        | TableElement
-        | ParagraphElement
-        | BlockquoteElement
-        | CodeBlockElement
-        | UnorderedListElement
-        | OrderedListElement
-        | FetchElement
-      >;
-  };
+export type Editor = Omit<SPEditor & ReactEditor, 'children'> & {
+  children: [
+    H1Element,
+    ...Array<
+      | H1Element
+      | H2Element
+      | H3Element
+      | TableElement
+      | ParagraphElement
+      | BlockquoteElement
+      | CodeBlockElement
+      | UnorderedListElement
+      | OrderedListElement
+      | FetchElement
+    >
+  ];
+};
 
 type InlineDescendant = InlineElement | RichText;
 type Descendant = Element | RichText;
@@ -161,4 +162,4 @@ type Descendant = Element | RichText;
 type InlineChildren = Array<InlineDescendant>;
 type PlainTextChildren = [PlainText];
 
-export type Node = Editor | Element | RichText;
+export type Node = Editor | Element;

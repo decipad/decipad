@@ -132,7 +132,87 @@ SQRTZ = sqrt(A * 3)
 ==> 3
 ```
 
+## [ENG-311](https://linear.app/decipad/issue/ENG-311)
+
+```deci live
+1000 milliliters in liters
+==> 1 liters
+```
+
+```deci live
+nuno = 100 kg
+2 tonnes in nuno
+==> 20 nunos
+```
+
+```deci live
+nuno = 100 kg
+1 nuno + 1 kg
+==> 101 kg
+```
+
+```deci live
+[1 kg, 4]
+==> [ 1 kg, 4 kg ]
+```
+
+## [ENG-307](https://linear.app/decipad/issue/ENG-307)
+
+```deci live
+1 cm^3 in cm3
+==> 1 cm³
+```
+
+```deci live
+(cm * cm * cm) in cm3
+==> 1 cm³
+```
+
+```deci live
+(cm * cm * cm) in cm^3
+==> 1 cm³
+```
+
+```deci live
+(1 km * 1 km) in km2
+==> 1 km²
+```
+
+```deci live
+(1 km * 1 km) in km^2
+==> 1 km²
+```
+
+```deci live
+(1 km * 1 km)
+==> 1 km²
+```
+
+```deci live
+(1 km * 1 km) in m^2
+==> 1000000 m²
+```
+
+```deci live
+(1 km * 1 km) in cm^2
+==> 10000000000 cm²
+```
+
+```deci live
+(1 km * 1 km) in cm2
+==> 10000000000 cm²
+```
+
 ## [ENG-326](https://linear.app/decipad/issue/ENG-139)
+
+## [ENG-308](https://linear.app/decipad/issue/ENG-308)
+
+```deci live
+round(1/2 pint in ml)
+==> 284 ml
+```
+
+## [ENG-326](https://linear.app/decipad/issue/ENG-326)
 
 ```deci live
 3600 kj in kw h
@@ -176,7 +256,7 @@ select(Table, B, A)
 ==> The selected column does not exist in the reference table
 ```
 
-## [ENG-297](https://linear.app/decipad/issue/ENG-327)
+## [ENG-297](https://linear.app/decipad/issue/ENG-297)
 
 Part 1: splitby was malfunctioning
 
@@ -193,4 +273,68 @@ lookup(Countries, Countries.Origin == "UK")
   Name = [ 'Paul' ]
 }
 }
+```
+
+## [ENG-332](https://linear.app/decipad/issue/ENG-332)
+
+```deci live
+10 minutes/km in km/hour
+==> 6 km per hour
+```
+
+```deci live
+10 s/km in km/s
+==> 0.1 km/s
+```
+
+```deci live
+10 s/m in m/s
+==> 0.1 m/s
+```
+
+```deci live
+10 s/km^2 in km^2/s
+==> 0.1 km²/s
+```
+
+```deci live
+10 banana/s/m in banana/m/s
+==> 10 bananas·m⁻¹·s⁻¹
+```
+
+## [ENG-281](https://linear.app/decipad/issue/ENG-281)
+
+```deci live
+[10 .. 1 by -2]
+==> [ 10, 8, 6, 4, 2 ]
+```
+
+```deci live
+[10 .. 5]
+==> [ 10, 9, 8, 7, 6, 5 ]
+```
+
+```deci live
+[date(2003) .. date(2000) by month]
+==> [ month 2003-12, month 2003-11, month 2003-10, month 2003-09, month 2003-08, month 2003-07, month 2003-06, month 2003-05, month 2003-04, month 2003-03, month 2003-02, month 2003-01, month 2002-12, month 2002-11, month 2002-10, month 2002-09, month 2002-08, month 2002-07, month 2002-06, month 2002-05, month 2002-04, month 2002-03, month 2002-02, month 2002-01, month 2001-12, month 2001-11, month 2001-10, month 2001-09, month 2001-08, month 2001-07, month 2001-06, month 2001-05, month 2001-04, month 2001-03, month 2001-02, month 2001-01, month 2000-12, month 2000-11, month 2000-10, month 2000-09, month 2000-08, month 2000-07, month 2000-06, month 2000-05, month 2000-04, month 2000-03, month 2000-02, month 2000-01 ]
+```
+
+```deci live
+[date(2003) .. date(2000)]
+==> [ year 2003, year 2002, year 2001, year 2000 ]
+```
+
+```deci live
+[10 .. 11 by -2]
+==> Invalid step in sequence: sequence is ascending but step is negative
+```
+
+## [ENG-336](https://linear.app/decipad/issue/ENG-336)
+
+```deci live
+Datez = { Year = [date(2021) .. date(2025)] }
+DatezA = last(Datez.Year)
+DatezFoo = date(2025)
+DatezA == DatezFoo
+==> true
 ```

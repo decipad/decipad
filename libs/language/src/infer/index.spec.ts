@@ -158,10 +158,7 @@ describe('columns', () => {
 
     const mixedCol = col(l(1), l('hi'));
     expect(await inferExpression(nilCtx, mixedCol)).toMatchObject({
-      errorCause: InferError.columnContainsInconsistentType(
-        t.number(),
-        t.string()
-      ),
+      errorCause: InferError.expectedButGot(t.number(), t.string()),
     });
 
     const emptyCol = col();
@@ -171,13 +168,6 @@ describe('columns', () => {
   });
 
   it('does not mangle units', async () => {
-    expect(
-      await inferExpression(
-        nilCtx,
-        col(c('*', l(1), r('cm')), c('*', l(1), r('m')))
-      )
-    ).toMatchInlineSnapshot(`Error: Column cannot contain both cm and m`);
-
     expect(
       await inferExpression(
         nilCtx,
@@ -208,6 +198,22 @@ describe('columns', () => {
     expect(await inferExpression(nilCtx, c('total', col(1, 2, 3)))).toEqual(
       t.number()
     );
+  });
+});
+
+describe('error source tracking', () => {
+  it('remembers where the error came from', async () => {
+    const badExp = c('+', l(1), l('hi'));
+    const badStatement = assign('BadVar', badExp);
+    const badStatement2 = c('+', r('BadVar'), l(1));
+    const program = block(badStatement, badStatement2);
+
+    const ctx = makeContext();
+    await inferBlock(program, ctx);
+
+    // Both errors came from the same place
+    expect(ctx.nodeTypes.get(badStatement)?.node).toEqual(badExp);
+    expect(ctx.nodeTypes.get(badStatement2)?.node).toEqual(badExp);
   });
 });
 
