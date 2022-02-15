@@ -1,7 +1,18 @@
 import { Element } from 'slate';
+import { TText } from '@udecode/plate';
 import { AST } from '@decipad/language';
-import { Node } from '../../elements/types';
+import { ComponentProps } from 'react';
+import { Node, PlainText } from '../../elements/types';
 import { astNode } from '../../utils/astNode';
+import { CodeErrorHighlight } from '../../components';
+
+export interface SyntaxErrorAnnotation {
+  isSyntaxError: true;
+  variant: ComponentProps<typeof CodeErrorHighlight>['variant'];
+}
+export const hasSyntaxError = (
+  leaf: TText
+): leaf is TText & SyntaxErrorAnnotation => leaf.isSyntaxError === true;
 
 export function getAssignmentBlock(
   id: string,
@@ -15,7 +26,7 @@ export function getAssignmentBlock(
   };
 }
 
-export function getCodeFromBlock(block: Node): string {
+export function getCodeFromBlock(block: Node | PlainText): string {
   if ('text' in block) {
     return block.text;
   }

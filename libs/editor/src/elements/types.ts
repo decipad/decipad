@@ -20,22 +20,14 @@ import {
   ELEMENT_RANGE_INPUT,
 } from './kinds';
 import { TableData } from '../types';
-import { ANNOTATION_SYNTAX_ERROR } from '../annotations';
 import { MarkKind } from '../marks';
-
-// Annotations
-
-export interface SyntaxErrorAnnotation {
-  type: typeof ANNOTATION_SYNTAX_ERROR;
-  variant?: 'mismatched-brackets' | 'never-closed' | 'never-opened';
-}
 
 // Defining specific elements
 
 export interface BaseElement {
   type: ElementKind;
   children: Array<Descendant>;
-  id?: string;
+  id: string;
 }
 
 // Headings
@@ -73,21 +65,21 @@ export interface CodeBlockElement extends BaseElement {
 }
 
 // Lists
-export interface UnorderedListElement {
+export interface UnorderedListElement extends BaseElement {
   type: typeof ELEMENT_UL;
   children: Array<ListItemElement>;
 }
-export interface OrderedListElement {
+export interface OrderedListElement extends BaseElement {
   type: typeof ELEMENT_OL;
   children: Array<ListItemElement>;
 }
-export interface ListItemElement {
+export interface ListItemElement extends BaseElement {
   type: typeof ELEMENT_LI;
   children:
     | [ListItemContentElement]
     | [ListItemContentElement, UnorderedListElement | OrderedListElement];
 }
-export interface ListItemContentElement {
+export interface ListItemContentElement extends BaseElement {
   type: typeof ELEMENT_LIC;
   children: InlineChildren;
 }
@@ -139,10 +131,8 @@ export interface RangeElement extends BaseElement {
 type EmptyText = {
   text: '';
 };
-type PlainText = EmptyText | { text: string };
-type RichText = PlainText & Partial<Record<MarkKind, true>>;
-type AnnotatedPlainText = PlainText & (PlainText | SyntaxErrorAnnotation);
-export type AnnotatedRichText = AnnotatedPlainText & RichText;
+export type PlainText = EmptyText | { text: string };
+export type RichText = PlainText & Partial<Record<MarkKind, true>>;
 
 export type InteractiveElement =
   | FetchElement
@@ -170,24 +160,26 @@ type BlockElement =
 type InlineElement = LinkElement;
 export type Element = BlockElement | InlineElement;
 
-export type Editor = SPEditor &
-  ReactEditor & {
-    children: [H1Element] &
-      Array<
-        | H1Element
-        | H2Element
-        | H3Element
-        | ParagraphElement
-        | BlockquoteElement
-        | CodeBlockElement
-        | UnorderedListElement
-        | OrderedListElement
-        | FetchElement
-        | TableElement
-        | InputElement
-        | RangeElement
-      >;
-  };
+export type Editor = Omit<SPEditor & ReactEditor, 'children'> & {
+  children: [
+    H1Element,
+    ...Array<
+      | H1Element
+      | H2Element
+      | H3Element
+      | TableElement
+      | ParagraphElement
+      | BlockquoteElement
+      | CodeBlockElement
+      | UnorderedListElement
+      | OrderedListElement
+      | FetchElement
+      | TableElement
+      | InputElement
+      | RangeElement
+    >
+  ];
+};
 
 type InlineDescendant = InlineElement | RichText;
 type Descendant = Element | RichText;
@@ -195,4 +187,4 @@ type Descendant = Element | RichText;
 type InlineChildren = Array<InlineDescendant>;
 type PlainTextChildren = [PlainText];
 
-export type Node = Editor | Element | AnnotatedRichText;
+export type Node = Editor | Element;

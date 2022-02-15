@@ -15,11 +15,11 @@ import { ResultsContext, useResults } from '@decipad/react-contexts';
 import { ComputeRequest, makeComputeStream } from '@decipad/language';
 import { getCursorPos, CursorPos } from './getCursorPos';
 import { slateDocumentToComputeRequest } from './slateDocumentToComputeRequest';
+import { hasSyntaxError } from './common';
 import { ELEMENT_CODE_LINE, ELEMENT_FETCH } from '../../elements';
 import { useComputer } from '../../contexts/Computer';
 import { CodeErrorHighlight } from '../../components';
 import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
-import { ANNOTATION_SYNTAX_ERROR } from '../../annotations';
 import { interactiveElements } from './interactiveElements';
 
 interface UseLanguagePluginRet {
@@ -39,13 +39,7 @@ interface ParsedProgramBlock {
 
 type ParsedProgramBlocks = ParsedProgramBlock[];
 
-interface UseLanguagePluginArgs {
-  ready: boolean;
-}
-
-export const useLanguagePlugin = ({
-  ready,
-}: UseLanguagePluginArgs): UseLanguagePluginRet => {
+export const useLanguagePlugin = (): UseLanguagePluginRet => {
   const computer = useComputer();
   const defaultResults = useResults();
   const [results, setResults] = useState(defaultResults);
@@ -56,9 +50,6 @@ export const useLanguagePlugin = ({
 
   // Get some computation results based on evaluation requests
   useEffect(() => {
-    if (!ready) {
-      return;
-    }
     const sub = evaluationRequests
       .pipe(
         // Debounce to give React an easier time
@@ -99,17 +90,16 @@ export const useLanguagePlugin = ({
     return () => {
       sub.unsubscribe();
     };
-  }, [evaluationRequests, computer, defaultResults, ready]);
+  }, [evaluationRequests, computer, defaultResults]);
 
   return {
     languagePlugin: useMemo(
       () => ({
         onChange: (editor) => () => {
-          if (ready) {
-            const value = editor.children;
-            const computeRequest = slateDocumentToComputeRequest(value);
-            evaluationRequests.next([computeRequest, getCursorPos(editor)]);
-          }
+          const value = editor.children;
+          const computeRequest = slateDocumentToComputeRequest(value);
+
+          evaluationRequests.next([computeRequest, getCursorPos(editor)]);
         },
         decorate:
           (_editor) =>
@@ -123,17 +113,16 @@ export const useLanguagePlugin = ({
             return getSyntaxErrorRanges(path, lineResult);
           },
         renderLeaf: (_editor) => (props) => {
-          switch (props.leaf.type) {
-            case ANNOTATION_SYNTAX_ERROR:
-              return <CodeErrorHighlight {...props} />;
-            default:
-              return props.children;
-          }
+          return hasSyntaxError(props.leaf) ? (
+            <CodeErrorHighlight {...props} variant={props.leaf.variant} />
+          ) : (
+            props.children
+          );
         },
         renderElement: getRenderElement(interactiveElements),
         voidTypes: getPlatePluginTypes(interactiveElements),
       }),
-      [evaluationRequests, results, ready]
+      [evaluationRequests, results]
     ),
     results,
   };
