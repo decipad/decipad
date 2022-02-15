@@ -1,5 +1,11 @@
-import { Subject } from 'rxjs';
-import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
+import { Subject, BehaviorSubject, race, of } from 'rxjs';
+import {
+  concatMap,
+  debounceTime,
+  distinctUntilChanged,
+  switchMap,
+  mapTo,
+} from 'rxjs/operators';
 import { PlatePlugin, TDescendant } from '@udecode/plate';
 import { ContextType, useEffect, useMemo, useState } from 'react';
 import { dequal } from 'dequal';
@@ -8,13 +14,18 @@ import { Editor, Node, NodeEntry, Transforms } from 'slate';
 
 import { ProgramBlocksContextValue } from '@decipad/ui';
 import { ResultsContext, useResults } from '@decipad/react-contexts';
-import { ComputeRequest } from '@decipad/language';
-import { slateDocumentToComputeRequest } from './slateDocumentToComputeRequest';
-import { hasSyntaxError } from './common';
+import {
+  ComputePanic,
+  ComputeRequest,
+  ComputeResponse,
+} from '@decipad/language';
 import { ELEMENT_CODE_LINE, ELEMENT_FETCH } from '../../elements';
 import { useComputer } from '../../contexts/Computer';
 import { CodeErrorHighlight } from '../../components';
+import { slateDocumentToComputeRequest } from './slateDocumentToComputeRequest';
+import { hasSyntaxError } from './common';
 import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
+import { getCursorPos } from './getCursorPos';
 
 interface UseLanguagePluginRet {
   languagePlugin: PlatePlugin;
@@ -39,17 +50,43 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
   const [results, setResults] = useState(defaultResults);
 
   const [computeRequests] = useState(() => new Subject<ComputeRequest>());
+  const [cursors] = useState(() => new BehaviorSubject<string | null>(null));
 
   // Get some computation results based on evaluation requests
   useEffect(() => {
+    /* How many ms do we delay revealing an error under the cursor */
+    const errorRevealDelay = 2000;
+    /** If another call to this function is already waiting, wait alongside it.
+     * Use a shared promise to achieve this more easily. */
+    let nextErrorReveal: Promise<unknown> | null = null;
+    const waitForNextErrorRevealTime = async () => {
+      if (!nextErrorReveal) {
+        nextErrorReveal = new Promise((resolve) => {
+          setTimeout(resolve, errorRevealDelay);
+        });
+      }
+      await nextErrorReveal;
+      // Further calls should wait again
+      nextErrorReveal = null;
+    };
+
+    const distinctCursor$ = cursors.pipe(distinctUntilChanged());
     const sub = computeRequests
       .pipe(
         // Debounce to give React an easier time
         debounceTime(100),
         // Make sure the new request is actually different
-        distinctUntilChanged(dequal),
+        distinctUntilChanged((prevReq, req) => dequal(prevReq, req)),
         // Compute me some computes!
-        switchMap((req) => computer.compute(req))
+        concatMap((req) => computer.compute(req)),
+        switchMap((res) => {
+          if (isErrorUnderCursor(res, cursors.getValue())) {
+            return race(distinctCursor$, waitForNextErrorRevealTime()).pipe(
+              mapTo(res)
+            );
+          }
+          return of(res);
+        })
       )
       // Catch all errors here
       .subscribe({
@@ -84,15 +121,14 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
     return () => {
       sub.unsubscribe();
     };
-  }, [computeRequests, computer, defaultResults]);
+  }, [computeRequests, cursors, computer, defaultResults]);
 
   return {
     languagePlugin: useMemo(
       () => ({
         onChange: (editor) => () => {
-          const computeRequest = slateDocumentToComputeRequest(editor.children);
-
-          computeRequests.next(computeRequest);
+          computeRequests.next(slateDocumentToComputeRequest(editor.children));
+          cursors.next(getCursorPos(editor));
         },
         decorate:
           (_editor) =>
@@ -113,7 +149,7 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
           );
         },
       }),
-      [computeRequests, results]
+      [computeRequests, cursors, results]
     ),
     results,
   };
@@ -175,4 +211,23 @@ function withBlock(
   if (block != null) {
     fn(block);
   }
+}
+
+function isErrorUnderCursor(
+  res: ComputeResponse | ComputePanic,
+  cursorBlockId: string | null
+) {
+  if (res.type === 'compute-panic') {
+    return true;
+  }
+  const blockUpdate = cursorBlockId
+    ? res.updates.find((up) => up.blockId === cursorBlockId)
+    : null;
+  if (blockUpdate) {
+    return (
+      blockUpdate.error != null ||
+      blockUpdate.results[0]?.type.kind === 'type-error'
+    );
+  }
+  return false;
 }
