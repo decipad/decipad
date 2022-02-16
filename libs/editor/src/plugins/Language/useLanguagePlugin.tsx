@@ -1,10 +1,11 @@
-import { Subject, BehaviorSubject, race, of } from 'rxjs';
+import { Subject, BehaviorSubject, race, of, from } from 'rxjs';
 import {
   concatMap,
   debounceTime,
   distinctUntilChanged,
   switchMap,
   mapTo,
+  skip,
 } from 'rxjs/operators';
 import { PlatePlugin, TDescendant } from '@udecode/plate';
 import { ContextType, useEffect, useMemo, useState } from 'react';
@@ -12,6 +13,7 @@ import { dequal } from 'dequal';
 import { captureException } from '@sentry/react';
 import { Editor, Node, NodeEntry, Transforms } from 'slate';
 
+import { timeout } from '@decipad/utils';
 import { ProgramBlocksContextValue } from '@decipad/ui';
 import { ResultsContext, useResults } from '@decipad/react-contexts';
 import {
@@ -61,9 +63,7 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
     let nextErrorReveal: Promise<unknown> | null = null;
     const waitForNextErrorRevealTime = async () => {
       if (!nextErrorReveal) {
-        nextErrorReveal = new Promise((resolve) => {
-          setTimeout(resolve, errorRevealDelay);
-        });
+        nextErrorReveal = timeout(errorRevealDelay);
       }
       await nextErrorReveal;
       // Further calls should wait again
@@ -81,9 +81,11 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
         concatMap((req) => computer.compute(req)),
         switchMap((res) => {
           if (isErrorUnderCursor(res, cursors.getValue())) {
-            return race(distinctCursor$, waitForNextErrorRevealTime()).pipe(
-              mapTo(res)
-            );
+            const nextCursorMove = distinctCursor$.pipe(skip(1));
+            return race(
+              nextCursorMove,
+              from(waitForNextErrorRevealTime())
+            ).pipe(mapTo(res));
           }
           return of(res);
         })
