@@ -1,0 +1,91 @@
+import {
+  getBlockAbove,
+  PlatePlugin,
+  setNodes,
+  unwrapCodeBlock,
+} from '@udecode/plate';
+import isHotkey from 'is-hotkey';
+import { tokenize } from '@decipad/language';
+import { ELEMENT_PARAGRAPH, ELEMENT_CODE_BLOCK } from '../../elements';
+
+export const createAutoFormatCodeBlockPlugin = (): PlatePlugin => {
+  let formattedBlockId = '';
+  let formattedBlockText = '';
+  return {
+    onKeyDown: (editor) => (event) => {
+      if (isHotkey('=', event)) {
+        const entry = getBlockAbove(editor);
+
+        if (!entry) return;
+
+        const [node] = entry;
+
+        if (node.type !== ELEMENT_PARAGRAPH) return;
+
+        const nodeText = `${node.children[0].text}=`;
+
+        const tokens = tokenize(nodeText).filter(
+          (token) => token.type !== 'ws'
+        );
+
+        /*
+          1. The length of the node text is exactly 2 words.
+          2. First word is an identifier type (not a number for example).
+          3. The Second word is an equal sign.
+        */
+        const isEqualSignAfterOneWord =
+          tokens.length === 2 &&
+          tokens[0].type === 'identifier' &&
+          tokens[0].offset === 0 &&
+          tokens[1].type === 'equalSign';
+
+        /*
+          1. Total length of the node text is only one token (character or word).
+          2. That token is an equal sign.
+        */
+        const isEqualAtTheStart =
+          tokens.length === 1 &&
+          tokens[0].type === 'equalSign' &&
+          tokens[0].offset === 0;
+
+        if (isEqualSignAfterOneWord || isEqualAtTheStart) {
+          isEqualAtTheStart && event.preventDefault(); // Do not type the = when it's only an equal sign
+          setNodes(editor, { type: ELEMENT_CODE_BLOCK });
+          formattedBlockId = node.id;
+          formattedBlockText = isEqualSignAfterOneWord
+            ? nodeText
+            : node.children[0].text;
+        }
+      }
+
+      if (isHotkey('backspace', event)) {
+        const entry = getBlockAbove(editor, {
+          match: (n) => n.type === ELEMENT_CODE_BLOCK,
+        });
+
+        if (!entry) return;
+
+        const [node, path] = entry;
+
+        if (
+          node.id === formattedBlockId &&
+          node.children[0].children[0].text === formattedBlockText
+        ) {
+          event.preventDefault();
+          unwrapCodeBlock(editor);
+          setNodes(editor, { type: ELEMENT_PARAGRAPH }, { at: path });
+
+          if (formattedBlockText === '') editor.insertText('=');
+
+          formattedBlockId = '';
+          formattedBlockText = '';
+        }
+      }
+
+      if (!isHotkey('backspace', event) && !isHotkey('=', event)) {
+        formattedBlockId = '';
+        formattedBlockText = '';
+      }
+    },
+  };
+};

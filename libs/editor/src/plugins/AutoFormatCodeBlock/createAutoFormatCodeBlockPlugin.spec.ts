@@ -1,0 +1,240 @@
+import { createEditorPlugins, PlatePlugin, SPEditor } from '@udecode/plate';
+import { toKeyCode } from 'is-hotkey';
+import { Editor } from 'slate';
+import { thro } from '@decipad/utils';
+import { createNormalizeCodeBlockPlugin } from '../NormalizeCodeBlock/createNormalizeCodeBlockPlugin';
+import { createAutoFormatCodeBlockPlugin } from './createAutoFormatCodeBlockPlugin';
+import {
+  Element,
+  ELEMENT_PARAGRAPH,
+  ELEMENT_CODE_LINE,
+  ELEMENT_CODE_BLOCK,
+} from '../../elements';
+
+let editor: Editor;
+let plugin: PlatePlugin<SPEditor>;
+beforeEach(() => {
+  editor = createEditorPlugins({
+    plugins: [
+      createAutoFormatCodeBlockPlugin(),
+      createNormalizeCodeBlockPlugin(),
+    ],
+  });
+  plugin = createAutoFormatCodeBlockPlugin();
+});
+
+const makeParagraph = (text: string): Element[] =>
+  [
+    {
+      type: ELEMENT_PARAGRAPH,
+      children: [{ text }],
+    },
+  ] as Element[];
+
+const makeCodeBlock = (text: string): Element[] =>
+  [
+    {
+      type: ELEMENT_CODE_BLOCK,
+      children: [
+        {
+          type: ELEMENT_CODE_LINE,
+          children: [
+            {
+              text,
+            },
+          ],
+        },
+      ],
+    },
+  ] as Element[];
+
+const renderEditorParagraph = (text: string) => {
+  editor.children = makeParagraph(text);
+
+  editor.selection = {
+    anchor: { path: [0, 0], offset: text.length },
+    focus: { path: [0, 0], offset: text.length },
+  };
+};
+
+const renderEditorCodeBlock = (text: string) => {
+  editor.children = makeCodeBlock(text);
+  editor.selection = {
+    anchor: { path: [0, 0, 0], offset: text.length },
+    focus: { path: [0, 0, 0], offset: text.length },
+  };
+};
+
+const pressKey = (key: '=' | 'backspace') => {
+  const event = new KeyboardEvent('keydown', {
+    key,
+    cancelable: true,
+    // @ts-expect-error nonstandard but widely supported property
+    which: toKeyCode(key),
+  });
+
+  // @ts-expect-error DOM KeyboardEvent vs React event
+  plugin.onKeyDown?.(editor as SPEditor)(event);
+
+  if (!event.defaultPrevented) {
+    switch (key) {
+      case '=':
+        editor.insertText('=');
+        break;
+      case 'backspace':
+        editor.deleteBackward('character');
+        break;
+      default:
+        thro(new Error(`Do not know what to do with key ${key}`));
+    }
+  }
+};
+
+describe('Auto format code block plugin', () => {
+  it('goes back to a paragraph when backspace is pressed', () => {
+    renderEditorParagraph('hello ');
+    pressKey('=');
+    pressKey('backspace');
+    expect(editor.children).toEqual(makeParagraph('hello ='));
+  });
+
+  it('formats a paragraph to a code block when = is pressed at the start', () => {
+    renderEditorParagraph('');
+    pressKey('=');
+    expect(editor.children).toEqual(makeCodeBlock(''));
+  });
+
+  it('formats a paragraph to a code block when = is pressed following a variable', () => {
+    renderEditorParagraph('hello ');
+    pressKey('=');
+    expect(editor.children).toEqual(makeCodeBlock('hello ='));
+  });
+
+  it('does not format an element that is initially a code block', () => {
+    renderEditorCodeBlock('a =');
+    pressKey('backspace');
+    expect(editor.children).toEqual(makeCodeBlock('a '));
+  });
+
+  it('does not format a paragraph that has spaces at the start', () => {
+    renderEditorParagraph('      a ');
+    pressKey('=');
+    expect(editor.children).toEqual(makeParagraph('      a ='));
+  });
+
+  it('does not format a paragraph with two or more words', () => {
+    renderEditorParagraph('hello world ');
+    pressKey('=');
+    expect(editor.children).toEqual(makeParagraph('hello world ='));
+  });
+
+  it('does not format a paragraph with number at the start', () => {
+    renderEditorParagraph('123 ');
+    pressKey('=');
+    expect(editor.children).toEqual(makeParagraph('123 ='));
+  });
+
+  it('does not go back to a paragraph when text inserted after formatting', () => {
+    renderEditorParagraph('hello ');
+    pressKey('=');
+    editor.insertText(' 10 apples');
+    pressKey('backspace');
+    expect(editor.children).toEqual(makeCodeBlock('hello = 10 apple'));
+  });
+
+  it('only undos the code block that has been formatted', () => {
+    // start with a code block and a paragraph
+    editor.children = [
+      {
+        type: ELEMENT_CODE_BLOCK,
+        children: [
+          {
+            type: ELEMENT_CODE_LINE,
+            children: [
+              {
+                text: 'hello = 10 apples',
+              },
+            ],
+          },
+        ],
+      },
+      {
+        type: ELEMENT_PARAGRAPH,
+        children: [{ text: 'hello2 ' }],
+      },
+    ] as Element[];
+
+    // Press = on the paragraph, expect two code blocks after
+    editor.selection = {
+      anchor: { path: [1, 0], offset: 'hello2 '.length },
+      focus: { path: [1, 0], offset: 'hello2 '.length },
+    };
+
+    pressKey('=');
+
+    expect(editor.children).toEqual([
+      {
+        type: ELEMENT_CODE_BLOCK,
+        children: [
+          {
+            type: ELEMENT_CODE_LINE,
+            children: [
+              {
+                text: 'hello = 10 apples',
+              },
+            ],
+          },
+        ],
+      },
+      {
+        type: ELEMENT_CODE_BLOCK,
+        children: [
+          {
+            type: ELEMENT_CODE_LINE,
+            children: [
+              {
+                text: 'hello2 =',
+              },
+            ],
+          },
+        ],
+      },
+    ]);
+
+    // press backspace on the first code block, expect it to not format to a paragraph
+    editor.selection = {
+      anchor: { path: [0, 0, 0], offset: 'hello = 10 apples'.length },
+      focus: { path: [0, 0, 0], offset: 'hello = 10 apples'.length },
+    };
+
+    pressKey('backspace');
+
+    // Press backspace on the formatted code block (second one) and expect it to undo to paragraph
+    editor.selection = {
+      anchor: { path: [1, 0, 0], offset: 'hello2 ='.length },
+      focus: { path: [1, 0, 0], offset: 'hello2 ='.length },
+    };
+
+    pressKey('backspace');
+
+    expect(editor.children).toEqual([
+      {
+        type: ELEMENT_CODE_BLOCK,
+        children: [
+          {
+            type: ELEMENT_CODE_LINE,
+            children: [
+              {
+                text: 'hello = 10 apple',
+              },
+            ],
+          },
+        ],
+      },
+      {
+        type: ELEMENT_PARAGRAPH,
+        children: [{ text: 'hello2 =' }],
+      },
+    ]);
+  });
+});
