@@ -1,7 +1,6 @@
 import { createEditorPlugins, PlatePlugin, SPEditor } from '@udecode/plate';
 import { toKeyCode } from 'is-hotkey';
 import { Editor } from 'slate';
-import { thro } from '@decipad/utils';
 import { createNormalizeCodeBlockPlugin } from '../NormalizeCodeBlock/createNormalizeCodeBlockPlugin';
 import { createAutoFormatCodeBlockPlugin } from './createAutoFormatCodeBlockPlugin';
 import {
@@ -146,9 +145,7 @@ describe('Auto format code block plugin', () => {
         children: [
           {
             type: ELEMENT_CODE_LINE,
-            children: [
-              { text: 'hello = 10 apples' },
-            ],
+            children: [{ text: 'hello = 10 apples' }],
           },
         ],
       },
@@ -172,9 +169,7 @@ describe('Auto format code block plugin', () => {
         children: [
           {
             type: ELEMENT_CODE_LINE,
-            children: [
-              { text: 'hello = 10 apples' },
-            ],
+            children: [{ text: 'hello = 10 apples' }],
           },
         ],
       },
@@ -183,9 +178,7 @@ describe('Auto format code block plugin', () => {
         children: [
           {
             type: ELEMENT_CODE_LINE,
-            children: [
-              { text: 'hello2 =' },
-            ],
+            children: [{ text: 'hello2 =' }],
           },
         ],
       },
@@ -213,9 +206,7 @@ describe('Auto format code block plugin', () => {
         children: [
           {
             type: ELEMENT_CODE_LINE,
-            children: [
-              { text: 'hello = 10 apple' },
-            ],
+            children: [{ text: 'hello = 10 apple' }],
           },
         ],
       },
