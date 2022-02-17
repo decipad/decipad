@@ -106,7 +106,7 @@ describe('Auto format code block plugin', () => {
     expect(editor.children).toEqual(makeCodeBlock('hello ='));
   });
 
-  it('does not format an element that is initially a code block', () => {
+  it('does not go back to a paragraph from a code block created through other means', () => {
     renderEditorCodeBlock('a =');
     pressKey('backspace');
     expect(editor.children).toEqual(makeCodeBlock('a '));
