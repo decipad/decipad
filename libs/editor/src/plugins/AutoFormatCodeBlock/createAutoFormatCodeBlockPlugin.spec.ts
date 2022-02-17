@@ -186,9 +186,7 @@ describe('Auto format code block plugin', () => {
           {
             type: ELEMENT_CODE_LINE,
             children: [
-              {
-                text: 'hello2 =',
-              },
+              { text: 'hello2 =' },
             ],
           },
         ],
