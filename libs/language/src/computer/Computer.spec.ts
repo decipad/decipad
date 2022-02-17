@@ -7,7 +7,7 @@ import {
   Scalar,
   Column,
 } from '..';
-import { AnyMapping, assign, n } from '../utils';
+import { AnyMapping, assign, c, l, n } from '../utils';
 import { RuntimeError } from '../interpreter';
 import {
   unparsedProgram,
@@ -240,6 +240,31 @@ describe('tooling data', () => {
         type: { kind: 'function' },
       },
     ]);
+  });
+
+  it('can figure out if a statement is a basic lit or assignment', () => {
+    expect(computer.isLiteralValueOrAssignment(l(1))).toEqual(true);
+    expect(computer.isLiteralValueOrAssignment(c('+', l(1), l(1)))).toEqual(
+      false
+    );
+
+    expect(computer.isLiteralValueOrAssignment(assign('Var', l(1)))).toEqual(
+      true
+    );
+    expect(
+      computer.isLiteralValueOrAssignment(assign('Var', c('+', l(1), l(1))))
+    ).toEqual(false);
+  });
+
+  it('can get a statement', () => {
+    computeOnTestComputer({ program: getUnparsed('1 + 1') });
+
+    expect(computer.getStatement('block-0', 0)).toMatchObject({
+      type: 'function-call',
+    });
+
+    expect(computer.getStatement('block-0', 999)).toEqual(null);
+    expect(computer.getStatement('block-1', 0)).toEqual(null);
   });
 });
 
