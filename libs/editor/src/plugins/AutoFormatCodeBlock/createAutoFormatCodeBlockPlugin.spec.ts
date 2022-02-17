@@ -86,13 +86,6 @@ const pressKey = (key: '=' | 'backspace') => {
 };
 
 describe('Auto format code block plugin', () => {
-  it('goes back to a paragraph when backspace is pressed', () => {
-    renderEditorParagraph('hello ');
-    pressKey('=');
-    pressKey('backspace');
-    expect(editor.children).toEqual(makeParagraph('hello ='));
-  });
-
   it('formats a paragraph to a code block when = is pressed at the start', () => {
     renderEditorParagraph('');
     pressKey('=');
@@ -103,6 +96,13 @@ describe('Auto format code block plugin', () => {
     renderEditorParagraph('hello ');
     pressKey('=');
     expect(editor.children).toEqual(makeCodeBlock('hello ='));
+  });
+
+  it('goes back to a paragraph when backspace is pressed', () => {
+    renderEditorParagraph('hello ');
+    pressKey('=');
+    pressKey('backspace');
+    expect(editor.children).toEqual(makeParagraph('hello ='));
   });
 
   it('does not go back to a paragraph from a code block created through other means', () => {
