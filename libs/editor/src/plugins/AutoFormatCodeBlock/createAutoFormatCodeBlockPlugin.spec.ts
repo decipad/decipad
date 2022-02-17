@@ -1,6 +1,6 @@
 import { createEditorPlugins, PlatePlugin, SPEditor } from '@udecode/plate';
 import { toKeyCode } from 'is-hotkey';
-import { Editor } from 'slate';
+import { Editor, Node } from 'slate';
 import { createNormalizeCodeBlockPlugin } from '../NormalizeCodeBlock/createNormalizeCodeBlockPlugin';
 import { createAutoFormatCodeBlockPlugin } from './createAutoFormatCodeBlockPlugin';
 import {
@@ -164,25 +164,10 @@ describe('Auto format code block plugin', () => {
     pressKey('=');
 
     expect(editor.children).toEqual([
-      {
-        type: ELEMENT_CODE_BLOCK,
-        children: [
-          {
-            type: ELEMENT_CODE_LINE,
-            children: [{ text: 'hello = 10 apples' }],
-          },
-        ],
-      },
-      {
-        type: ELEMENT_CODE_BLOCK,
-        children: [
-          {
-            type: ELEMENT_CODE_LINE,
-            children: [{ text: 'hello2 =' }],
-          },
-        ],
-      },
+      expect.objectContaining({ type: ELEMENT_CODE_BLOCK }),
+      expect.objectContaining({ type: ELEMENT_CODE_BLOCK }),
     ]);
+    expect(Node.string(editor.children[1])).toEqual('hello2 =');
 
     // press backspace on the first code block, expect it to not format to a paragraph
     editor.selection = {
@@ -201,19 +186,10 @@ describe('Auto format code block plugin', () => {
     pressKey('backspace');
 
     expect(editor.children).toEqual([
-      {
-        type: ELEMENT_CODE_BLOCK,
-        children: [
-          {
-            type: ELEMENT_CODE_LINE,
-            children: [{ text: 'hello = 10 apple' }],
-          },
-        ],
-      },
-      {
-        type: ELEMENT_PARAGRAPH,
-        children: [{ text: 'hello2 =' }],
-      },
+      expect.objectContaining({ type: ELEMENT_CODE_BLOCK }),
+      expect.objectContaining({ type: ELEMENT_PARAGRAPH }),
     ]);
+    expect(Node.string(editor.children[0])).toEqual('hello = 10 apple');
+    expect(Node.string(editor.children[1])).toEqual('hello2 =');
   });
 });
