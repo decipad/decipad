@@ -1,0 +1,60 @@
+import { FC } from 'react';
+import { css } from '@emotion/react';
+import { code, cssVar, grey200 } from '../../primitives';
+import { PlotParams, PlotResult, PlotResultProps } from '..';
+
+const plotBlockStyles = css(code, {
+  border: `1px solid ${grey200.rgb}`,
+  borderRadius: '12px',
+  overflow: 'hidden',
+  margin: '16px 0',
+});
+
+const plotStyles = css({
+  backgroundColor: cssVar('highlightColor'),
+  display: 'grid',
+  padding: '8px',
+});
+
+type StringSetter = (str: string) => void;
+
+interface PlotBlockProps {
+  readOnly: boolean;
+  sourceVarName: string;
+  setSourceVarName: StringSetter;
+  xColumnName: string;
+  setXColumnName: StringSetter;
+  yColumnName: string;
+  setYColumnName: StringSetter;
+  result?: PlotResultProps;
+}
+
+export const PlotBlock = ({
+  readOnly,
+  sourceVarName,
+  setSourceVarName,
+  xColumnName,
+  setXColumnName,
+  yColumnName,
+  setYColumnName,
+  result,
+}: PlotBlockProps): ReturnType<FC> => {
+  return (
+    <div>
+      <section css={plotBlockStyles}>
+        <PlotParams
+          sourceVarName={sourceVarName}
+          setSourceVarName={setSourceVarName}
+          xColumnName={xColumnName}
+          setXColumnName={setXColumnName}
+          yColumnName={yColumnName}
+          setYColumnName={setYColumnName}
+          readOnly={readOnly}
+        />
+        <output css={plotStyles} contentEditable={false}>
+          {result && <PlotResult {...result} />}
+        </output>
+      </section>
+    </div>
+  );
+};

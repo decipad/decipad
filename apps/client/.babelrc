@@ -1,4 +1,6 @@
 {
   "presets": ["@nrwl/next/babel"],
-  "plugins": ["@babel/plugin-transform-runtime"]
+  "plugins": [["@babel/plugin-transform-runtime", {
+    "regenerator": true
+  }]]
 }

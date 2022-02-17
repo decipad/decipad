@@ -10,6 +10,9 @@ export { InlineColumnResult } from './InlineColumnResult/InlineColumnResult';
 export { InlineRowResult } from './InlineRowResult/InlineRowResult';
 export { NotebookListItem } from './NotebookListItem/NotebookListItem';
 export { NotebookSharingPopUp } from './NotebookSharingPopUp/NotebookSharingPopUp';
+export { PlotBlock } from './PlotBlock/PlotBlock';
+export { PlotParams } from './PlotParams/PlotParams';
+export { PlotResult } from './PlotResult/PlotResult';
 export { RangeResult } from './RangeResult/RangeResult';
 export { RowResult } from './RowResult/RowResult';
 export { SlashCommandsMenu } from './SlashCommandsMenu/SlashCommandsMenu';
@@ -19,3 +22,5 @@ export { TableResult } from './TableResult/TableResult';
 export { WorkspaceMenu } from './WorkspaceMenu/WorkspaceMenu';
 export { WorkspaceNavigation } from './WorkspaceNavigation/WorkspaceNavigation';
 export { WorkspaceSwitcher } from './WorkspaceSwitcher/WorkspaceSwitcher';
+
+export type { PlotResultProps } from './PlotResult/PlotResult';

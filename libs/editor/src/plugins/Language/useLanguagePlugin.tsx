@@ -4,14 +4,14 @@ import { PlatePlugin, TDescendant } from '@udecode/plate';
 import { ContextType, useEffect, useMemo, useState } from 'react';
 import { dequal } from 'dequal';
 import { captureException } from '@sentry/react';
-import { Editor, Node, NodeEntry, Transforms } from 'slate';
+import { NodeEntry, Transforms, Editor as SlateEditor } from 'slate';
 import { ProgramBlocksContextValue } from '@decipad/ui';
 import { ResultsContext, useResults } from '@decipad/react-contexts';
 import { ComputeRequest, makeComputeStream } from '@decipad/language';
 import { getCursorPos, CursorPos } from './getCursorPos';
 import { slateDocumentToComputeRequest } from './slateDocumentToComputeRequest';
-import { hasSyntaxError, SlateNode } from './common';
-import { ELEMENT_CODE_LINE, ELEMENT_FETCH } from '../../elements';
+import { hasSyntaxError } from './common';
+import { ELEMENT_CODE_LINE, ELEMENT_FETCH, Node, Editor } from '../../elements';
 import { useComputer } from '../../contexts/Computer';
 import { CodeErrorHighlight } from '../../components';
 import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
@@ -90,7 +90,7 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
     languagePlugin: useMemo(
       () => ({
         onChange: (editor) => () => {
-          const value = editor.children as SlateNode[];
+          const value = editor.children as Node[];
           const computeRequest = slateDocumentToComputeRequest(value);
 
           evaluationRequests.next([computeRequest, getCursorPos(editor)]);
@@ -138,7 +138,7 @@ export function editorProgramBlocks(editor: Editor): ProgramBlocksContextValue {
     setBlockVarName(blockId: string, varName: string): void {
       withBlock(blockId, parsedProgramBlocks, (block) => {
         Transforms.setNodes(
-          editor,
+          editor as unknown as SlateEditor,
           { 'data-varname': varName } as Partial<Node>,
           { at: [block.index] }
         );
@@ -147,7 +147,7 @@ export function editorProgramBlocks(editor: Editor): ProgramBlocksContextValue {
     setBlockProvider(blockId: string, provider: string): void {
       withBlock(blockId, parsedProgramBlocks, (block) => {
         Transforms.setNodes(
-          editor,
+          editor as unknown as SlateEditor,
           { 'data-provider': provider } as Partial<Node>,
           { at: [block.index] }
         );
@@ -156,7 +156,7 @@ export function editorProgramBlocks(editor: Editor): ProgramBlocksContextValue {
     setBlockExternalId(blockId: string, externalId: string): void {
       withBlock(blockId, parsedProgramBlocks, (block) => {
         Transforms.setNodes(
-          editor,
+          editor as unknown as SlateEditor,
           { 'data-external-id': externalId } as Partial<Node>,
           {
             at: [block.index],

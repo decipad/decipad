@@ -1,10 +1,5 @@
 import { ComputeRequest, Program, AST } from '@decipad/language';
-import {
-  getCodeFromBlock,
-  SlateNode,
-  FetchDataNode,
-  getAssignmentBlock,
-} from './common';
+import { getCodeFromBlock, getAssignmentBlock, getRefBlock } from './common';
 import {
   ExtractedTable,
   extractTable,
@@ -14,10 +9,13 @@ import {
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
   ELEMENT_FETCH,
+  ELEMENT_PLOT,
+  Node,
+  FetchElement,
 } from '../../elements';
 
 export function slateDocumentToComputeRequest(
-  slateDoc: SlateNode[]
+  slateDoc: Node[]
 ): ComputeRequest {
   const program: Program = [];
 
@@ -35,11 +33,11 @@ export function slateDocumentToComputeRequest(
       }
     }
 
-    if (block.type === ELEMENT_FETCH && (block as FetchDataNode)['data-href']) {
+    if (block.type === ELEMENT_FETCH && block['data-href']) {
       program.push({
         id: block.id,
         type: 'parsed-block',
-        block: getAstFromFetchData(block as FetchDataNode),
+        block: getAstFromFetchData(block),
       });
     }
 
@@ -54,12 +52,20 @@ export function slateDocumentToComputeRequest(
         });
       }
     }
+
+    if (block.type === ELEMENT_PLOT && block.sourceVarName) {
+      program.push({
+        id: block.id,
+        type: 'parsed-block',
+        block: getAstFromVarName(block.id, block.sourceVarName),
+      });
+    }
   }
 
   return { program };
 }
 
-function getAstFromFetchData(fetchData: FetchDataNode): AST.Block {
+function getAstFromFetchData(fetchData: FetchElement): AST.Block {
   return getAssignmentBlock(fetchData.id, fetchData['data-varname'], {
     type: 'fetch-data',
     args: [fetchData['data-href'], fetchData['data-contenttype']],
@@ -71,4 +77,8 @@ function getAstFromInteractiveTable(
   { name, node }: ExtractedTable
 ): AST.Block {
   return getAssignmentBlock(id, name, node);
+}
+
+function getAstFromVarName(id: string, sourceVarName: string): AST.Block {
+  return getRefBlock(id, sourceVarName);
 }

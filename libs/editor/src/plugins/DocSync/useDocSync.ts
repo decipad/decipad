@@ -1,6 +1,7 @@
+import { Editor as SlateEditor } from 'slate';
 import { useMemo } from 'react';
-import { Editor } from 'slate';
 import { withDocSync, DocSyncEditor } from '@decipad/docsync';
+import { Editor } from '../../elements';
 
 export type { DocSyncEditor };
 
@@ -18,7 +19,12 @@ export const useDocSync = <E extends Editor>({
   onError,
 }: IUseDocSync<E>): DocSyncEditor<E> | undefined => {
   const docSync = useMemo<DocSyncEditor<E> | undefined>(
-    () => editor && withDocSync(editor, padId, { authSecret, onError }),
+    () =>
+      editor &&
+      withDocSync(editor, padId, {
+        authSecret,
+        onError,
+      }),
     [padId, editor, authSecret, onError]
   );
   return docSync;

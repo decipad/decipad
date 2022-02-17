@@ -16,6 +16,7 @@ import {
   ELEMENT_FETCH,
   ELEMENT_PARAGRAPH,
   ELEMENT_BLOCKQUOTE,
+  ELEMENT_PLOT,
 } from './kinds';
 import { TableData } from '../types';
 import { MarkKind } from '../marks';
@@ -107,13 +108,19 @@ export interface FetchElement extends BaseElement {
   'data-provider': string;
   'data-varname': string;
 }
+export interface PlotElement extends BaseElement {
+  type: typeof ELEMENT_PLOT;
+  sourceVarName: string;
+  xColumnName: string;
+  yColumnName: string;
+}
 
 // Overall node types
 
 type EmptyText = {
   text: '';
 };
-type PlainText = EmptyText | { text: string };
+export type PlainText = EmptyText | { text: string };
 export type RichText = PlainText & Partial<Record<MarkKind, true>>;
 
 type BlockElement =
@@ -134,7 +141,8 @@ type BlockElement =
   | ListItemContentElement
   // Special elements
   | FetchElement
-  | TableElement;
+  | TableElement
+  | PlotElement;
 type InlineElement = LinkElement;
 export type Element = BlockElement | InlineElement;
 
@@ -163,3 +171,7 @@ type InlineChildren = Array<InlineDescendant>;
 type PlainTextChildren = [PlainText];
 
 export type Node = Editor | Element;
+
+export function isPlainTextElement(node: PlainText | Node): node is PlainText {
+  return (node as PlainText).text !== null;
+}

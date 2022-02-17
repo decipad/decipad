@@ -1,9 +1,10 @@
-import { Element } from 'slate';
+import { Element as SlateElement } from 'slate';
 import { TText } from '@udecode/plate';
 import { AST } from '@decipad/language';
 import { ComponentProps } from 'react';
 import { astNode } from '../../utils/astNode';
 import { CodeErrorHighlight } from '../../components';
+import { Node, PlainText, isPlainTextElement } from '../../elements';
 
 export interface SyntaxErrorAnnotation {
   isSyntaxError: true;
@@ -25,8 +26,16 @@ export function getAssignmentBlock(
   };
 }
 
-export function getCodeFromBlock(block: SlateNode): string {
-  if (block.text) {
+export function getRefBlock(id: string, name: string): AST.Block {
+  return {
+    type: 'block',
+    id,
+    args: [astNode('ref', name)],
+  };
+}
+
+export function getCodeFromBlock(block: Node | PlainText): string {
+  if (isPlainTextElement(block)) {
     return block.text;
   }
   return (block.children || []).map(getCodeFromBlock).join('\n');
@@ -41,11 +50,8 @@ export interface SlateNode {
 
 export const isSlateNode = (thing?: unknown): thing is SlateNode => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return typeof (thing as any)?.type === 'string' && Element.isElement(thing);
+  return (
+    typeof (thing as SlateNode)?.type === 'string' &&
+    SlateElement.isElement(thing)
+  );
 };
-
-export interface FetchDataNode extends SlateNode {
-  'data-varname': string;
-  'data-href': string;
-  'data-contenttype': string;
-}

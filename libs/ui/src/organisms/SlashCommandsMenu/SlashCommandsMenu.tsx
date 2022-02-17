@@ -2,7 +2,7 @@ import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
 import { useWindowListener } from '@decipad/react-utils';
 import { SlashCommandsMenuItem } from '../../atoms';
-import { Shapes, Table, Text } from '../../icons';
+import { Shapes, Table, Text, Plot } from '../../icons';
 import { SlashCommandsMenuGroup } from '../../molecules';
 import {
   black,
@@ -16,6 +16,7 @@ import { noop } from '../../utils';
 const SLASH_COMMANDS = [
   'calculation-block',
   'table',
+  'plot',
   'heading1',
   'heading2',
   'import',
@@ -56,6 +57,13 @@ const groups: ReadonlyArray<SlashCommandGroup> = [
         title: 'Table',
         description: 'Input your data in a table',
         icon: <Table />,
+        extraSearchTerms: [],
+      },
+      {
+        command: 'plot',
+        title: 'Plot',
+        description: 'Plot your data in a graph',
+        icon: <Plot />,
         extraSearchTerms: [],
       },
     ],

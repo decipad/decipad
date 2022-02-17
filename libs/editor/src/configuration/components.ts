@@ -12,6 +12,7 @@ import {
   ELEMENT_LINK,
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
+  ELEMENT_PLOT,
   ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
 } from '../elements';
@@ -41,6 +42,7 @@ import {
   Italic,
   Code,
   Link,
+  PlotBlock,
 } from '../components';
 import { withStyledDraggables } from '../utils/withStyledDraggables';
 import { PlateComponent } from '../types';
@@ -73,6 +75,7 @@ export const components: PlateComponents = withStyledDraggables({
   // Special elements
   [ELEMENT_FETCH]: ImportDataElement as PlateComponent, // TODO kill/rewrite with editor/UI separation
   [ELEMENT_TABLE_INPUT]: Table,
+  [ELEMENT_PLOT]: PlotBlock,
 
   // Marks
   [MARK_BOLD]: Bold,
