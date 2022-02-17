@@ -1,15 +1,15 @@
 import { FC, useMemo, useState, useEffect } from 'react';
 import { captureException } from '@sentry/react';
+import { Plate, PlatePluginComponent } from '@udecode/plate';
+import { nanoid } from 'nanoid';
+import { DndProvider } from 'react-dnd';
+import { HTML5Backend } from 'react-dnd-html5-backend';
 import { identity } from '@decipad/utils';
 import {
   ProgramBlocksContextProvider,
   ExternalAuthenticationContextProvider,
 } from '@decipad/ui';
 import { ResultsContext } from '@decipad/react-contexts';
-import { Plate, PlatePluginComponent, useStoreEditorRef } from '@udecode/plate';
-import { nanoid } from 'nanoid';
-import { DndProvider } from 'react-dnd';
-import { HTML5Backend } from 'react-dnd-html5-backend';
 import { components, options, plugins } from './configuration';
 import { useDocSync } from './plugins/DocSync/useDocSync';
 import {
@@ -23,6 +23,7 @@ import { useExternalDataPlugin } from './plugins/ExternalData/useExternalDataPlu
 import { useUploadDataPlugin } from './plugins/UploadData/useUploadDataPlugin';
 import { DropFile, Tooltip } from './components';
 import { ComputerContextProvider } from './contexts/Computer';
+import { useStoreEditorRef } from './contexts/useStoreEditorRef';
 
 export interface EditorProps {
   padId: string;

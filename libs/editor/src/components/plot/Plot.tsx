@@ -6,7 +6,7 @@ import { ReactEditor } from 'slate-react';
 import { useEditorState } from '@udecode/plate';
 import { css } from '@emotion/react';
 import { Result, SerializedType } from '@decipad/language';
-import { ELEMENT_PLOT } from '../../elements';
+import { ELEMENT_PLOT } from '@decipad/editor-types';
 import { PlateComponent } from '../../types';
 import { useComputer } from '../../contexts/Computer';
 

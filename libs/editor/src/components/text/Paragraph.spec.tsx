@@ -6,9 +6,9 @@ import {
 } from '@udecode/plate';
 import { render, waitFor } from '@testing-library/react';
 import { Transforms } from 'slate';
+import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { Paragraph } from './Paragraph';
 import { findDomNodePath } from '../../utils/slateReact';
-import { ELEMENT_PARAGRAPH } from '../../elements';
 
 it('shows a placeholder when empty and selected', async () => {
   const editor = createEditorPlugins();

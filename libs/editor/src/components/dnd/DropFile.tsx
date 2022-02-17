@@ -1,7 +1,7 @@
 import { FC, ReactNode } from 'react';
 import { useDrop, DropTargetMonitor } from 'react-dnd';
 import { NativeTypes } from 'react-dnd-html5-backend';
-import { Editor } from 'slate';
+import { Editor } from '@decipad/editor-types';
 import { DropHint } from './DropHint';
 import { UploadDataOptions } from '../../plugins/UploadData/useUploadDataPlugin';
 

@@ -2,7 +2,6 @@ import { css } from '@emotion/react';
 import Tippy, { TippyProps } from '@tippyjs/react';
 import { DefaultPlatePluginKey, withDraggables } from '@udecode/plate';
 import { icons } from '@decipad/ui';
-import { PlateComponent } from '../types';
 import {
   ELEMENT_FETCH,
   ELEMENT_H2,
@@ -13,7 +12,8 @@ import {
   ELEMENT_OL,
   ELEMENT_CODE_BLOCK,
   ELEMENT_TABLE_INPUT,
-} from '../elements';
+} from '@decipad/editor-types';
+import { PlateComponent } from '../types';
 
 const GrabberTooltipContent = () => (
   <div style={{ fontSize: 12, textAlign: 'center' }}>

@@ -1,3 +1,4 @@
+import { Editor as SlateEditor, Element as SlateElement } from 'slate';
 import { SPEditor } from '@udecode/plate';
 import { ReactEditor } from 'slate-react';
 import {
@@ -18,8 +19,8 @@ import {
   ELEMENT_BLOCKQUOTE,
   ELEMENT_PLOT,
 } from './kinds';
-import { TableData } from '../types';
-import { MarkKind } from '../marks';
+import { TableData } from './tables';
+import { MarkKind } from './marks';
 
 // Defining specific elements
 
@@ -123,7 +124,7 @@ type EmptyText = {
 export type PlainText = EmptyText | { text: string };
 export type RichText = PlainText & Partial<Record<MarkKind, true>>;
 
-type BlockElement =
+export type BlockElement =
   // Headings
   | H1Element
   | H2Element
@@ -146,32 +147,40 @@ type BlockElement =
 type InlineElement = LinkElement;
 export type Element = BlockElement | InlineElement;
 
-export type Editor = Omit<SPEditor & ReactEditor, 'children'> & {
-  children: [
-    H1Element,
-    ...Array<
-      | H1Element
-      | H2Element
-      | H3Element
-      | TableElement
-      | ParagraphElement
-      | BlockquoteElement
-      | CodeBlockElement
-      | UnorderedListElement
-      | OrderedListElement
-      | FetchElement
-    >
-  ];
-};
+export type Editor = Omit<SPEditor & ReactEditor, 'children'> &
+  Pick<SlateEditor, 'onChange'> &
+  Pick<SlateEditor, 'apply'> & {
+    children: [
+      H1Element,
+      ...Array<
+        | H1Element
+        | H2Element
+        | H3Element
+        | TableElement
+        | ParagraphElement
+        | BlockquoteElement
+        | CodeBlockElement
+        | UnorderedListElement
+        | OrderedListElement
+        | FetchElement
+      >
+    ];
+  };
 
 type InlineDescendant = InlineElement | RichText;
-type Descendant = Element | RichText;
+export type Descendant = Element | RichText;
 
 type InlineChildren = Array<InlineDescendant>;
 type PlainTextChildren = [PlainText];
 
 export type Node = Editor | Element;
 
-export function isPlainTextElement(node: PlainText | Node): node is PlainText {
+export function isElement(node: PlainText | Node): node is Element {
+  return SlateElement.isElement(node);
+}
+
+export function isTextElement(
+  node: Element | Node | RichText
+): node is RichText {
   return (node as PlainText).text !== null;
 }

@@ -15,15 +15,13 @@ import {
   ELEMENT_PLOT,
   ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
-} from '../elements';
-import {
   MarkKind,
   MARK_BOLD,
   MARK_CODE,
   MARK_ITALIC,
   MARK_STRIKETHROUGH,
   MARK_UNDERLINE,
-} from '../marks';
+} from '@decipad/editor-types';
 import {
   CodeLine,
   CodeBlock,

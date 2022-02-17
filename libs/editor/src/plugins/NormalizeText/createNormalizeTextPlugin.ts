@@ -6,7 +6,7 @@ import {
   isText,
 } from '@udecode/plate';
 import { NodeEntry } from 'slate';
-import * as marks from '../../marks';
+import { marks } from '@decipad/editor-types';
 import { normalizeExcessProperties } from '../../utils/normalize';
 
 const withNormalizeTextPlugin = (): WithOverride => (editor) => {

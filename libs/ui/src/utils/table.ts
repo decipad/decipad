@@ -1,7 +1,7 @@
 import { FunctionComponent } from 'react';
 import { SerializedType, Time, SerializedUnits } from '@decipad/language';
+import { TableCellType } from '@decipad/editor-types';
 import { All, Number, Calendar, Text } from '../icons';
-import { TableCellType } from '../types';
 
 export function getTypeIcon(type: TableCellType): FunctionComponent {
   switch (type.kind) {

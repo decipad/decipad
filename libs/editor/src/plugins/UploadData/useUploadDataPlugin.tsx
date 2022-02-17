@@ -1,12 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { nanoid } from 'nanoid';
-import { Transforms } from 'slate';
-import { TEditor } from '@udecode/plate';
+import { Editor as SlateEditor, Transforms } from 'slate';
 import { useToasts } from 'react-toast-notifications';
 import camelcase from 'camelcase';
 import slug from 'slug';
+import { Editor, ELEMENT_FETCH } from '@decipad/editor-types';
 import * as upload from './upload';
-import { ELEMENT_FETCH } from '../../elements';
 
 export interface OneFileUploadState {
   file: File;
@@ -29,7 +28,7 @@ export interface UploadDataOptions {
 }
 
 interface UploadDataPluginOptions {
-  editor: TEditor | undefined;
+  editor: Editor | undefined;
 }
 
 interface UseUploadDataPluginReturn {
@@ -105,7 +104,7 @@ export const useUploadDataPlugin = ({
             fileType: file.file.type,
           });
         } catch (err) {
-          file.error = err.message;
+          file.error = (err as Error).message;
         }
         if (!file.error) {
           const index = uploadState.findIndex((f) => f === file);
@@ -123,7 +122,7 @@ export const useUploadDataPlugin = ({
 };
 
 function insertFileInDoc(
-  editor: TEditor | undefined,
+  editor: Editor | undefined,
   {
     url,
     fileName,
@@ -143,8 +142,8 @@ function insertFileInDoc(
     ],
   };
   if (editor) {
-    Transforms.insertNodes(editor, [block]);
-    Transforms.move(editor);
+    Transforms.insertNodes(editor as unknown as SlateEditor, [block]);
+    Transforms.move(editor as unknown as SlateEditor);
   }
 }
 

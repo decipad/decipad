@@ -21,7 +21,7 @@ import {
   ELEMENT_PARAGRAPH,
   ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
-} from '../../elements';
+} from '@decipad/editor-types';
 
 const withNormalizeEditor = (): WithOverride => (editor) => {
   const { normalizeNode } = editor;

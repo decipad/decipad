@@ -2,9 +2,9 @@ import { Element as SlateElement } from 'slate';
 import { TText } from '@udecode/plate';
 import { AST } from '@decipad/language';
 import { ComponentProps } from 'react';
+import { Node, RichText, isTextElement } from '@decipad/editor-types';
 import { astNode } from '../../utils/astNode';
 import { CodeErrorHighlight } from '../../components';
-import { Node, PlainText, isPlainTextElement } from '../../elements';
 
 export interface SyntaxErrorAnnotation {
   isSyntaxError: true;
@@ -34,8 +34,8 @@ export function getRefBlock(id: string, name: string): AST.Block {
   };
 }
 
-export function getCodeFromBlock(block: Node | PlainText): string {
-  if (isPlainTextElement(block)) {
+export function getCodeFromBlock(block: Node | RichText): string {
+  if (isTextElement(block)) {
     return block.text;
   }
   return (block.children || []).map(getCodeFromBlock).join('\n');

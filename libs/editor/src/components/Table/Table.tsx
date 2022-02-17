@@ -2,10 +2,10 @@ import { FC, useCallback } from 'react';
 import { Node, Transforms } from 'slate';
 import { ReactEditor } from 'slate-react';
 import { useEditorState } from '@udecode/plate';
+import { ELEMENT_TABLE_INPUT } from '@decipad/editor-types';
 
 import { TableInner } from './TableInner';
 import { PlateComponent, TableData } from '../../types';
-import { ELEMENT_TABLE_INPUT } from '../../elements';
 
 export const Table: PlateComponent = ({
   children,

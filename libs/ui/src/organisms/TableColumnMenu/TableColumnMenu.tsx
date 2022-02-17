@@ -2,11 +2,11 @@ import { ComponentProps, ReactNode } from 'react';
 import { deserializeUnit, stringifyUnits } from '@decipad/language';
 import Fraction from '@decipad/fraction';
 import { noop } from '@decipad/utils';
+import { TableCellType } from '@decipad/editor-types';
 import { All, Number, Calendar, Shapes, Text, Trash } from '../../icons';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import { MenuList, UnitMenuItem } from '../../molecules';
 import { getDateType, getNumberType, getStringType } from '../../utils';
-import { TableCellType } from '../../types';
 
 interface TableColumnMenuProps
   extends Pick<ComponentProps<typeof MenuList>, 'open' | 'onChangeOpen'>,

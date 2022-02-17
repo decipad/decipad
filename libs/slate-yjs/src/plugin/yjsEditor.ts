@@ -1,7 +1,8 @@
-import { Editor, Operation } from 'slate';
+import { Operation, Editor as SlateEditor } from 'slate';
 import { HistoryEditor } from 'slate-history';
 import invariant from 'tiny-invariant';
 import * as Y from 'yjs';
+import { Editor } from '@decipad/editor-types';
 import { applyYjsEvents } from '../applyToSlate';
 import applySlateOps from '../applyToYjs';
 import { SharedType, slateYjsSymbol } from '../model';
@@ -24,8 +25,8 @@ export const YjsEditor = {
    * Set the editor value to the content of the to the editor bound shared type.
    */
   synchronizeValue: (e: YjsEditor): void => {
-    Editor.withoutNormalizing(e, () => {
-      e.children = toSlateDoc(e.sharedType);
+    SlateEditor.withoutNormalizing(e as unknown as SlateEditor, () => {
+      e.children = toSlateDoc(e.sharedType) as YjsEditor['children'];
       e.onChange();
     });
   },
@@ -93,7 +94,7 @@ function applyLocalOperations(editor: YjsEditor): void {
  */
 function applyRemoteYjsEvents(_editor: YjsEditor, events: Y.YEvent[]): void {
   const apply = (editor: YjsEditor) =>
-    Editor.withoutNormalizing(editor, () =>
+    SlateEditor.withoutNormalizing(editor as unknown as SlateEditor, () =>
       YjsEditor.asRemote(editor, () =>
         applyYjsEvents(
           editor,

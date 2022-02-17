@@ -1,5 +1,4 @@
 import EventEmitter from 'events';
-import { Editor } from 'slate';
 import { Doc as YDoc, Array as YArray, Map as YMap, Text as YText } from 'yjs';
 import {
   withCursor,
@@ -9,6 +8,7 @@ import {
   CursorEditor,
 } from '@decipad/slate-yjs';
 import { Awareness } from 'y-protocols/awareness';
+import { Editor } from '@decipad/editor-types';
 import { WebsocketProvider } from '@decipad/y-websocket';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
 import { fetch } from '@decipad/fetch';

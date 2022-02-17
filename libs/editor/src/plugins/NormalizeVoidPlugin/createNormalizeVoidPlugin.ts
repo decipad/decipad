@@ -7,7 +7,7 @@ import {
   isText,
 } from '@udecode/plate';
 import { Node, NodeEntry, Transforms } from 'slate';
-import { ELEMENT_TABLE_INPUT, ELEMENT_FETCH } from '../../elements';
+import { ELEMENT_TABLE_INPUT, ELEMENT_FETCH } from '@decipad/editor-types';
 import { normalizeExcessProperties } from '../../utils/normalize';
 
 const VOID_TYPE_PROPERTIES = {

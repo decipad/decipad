@@ -1,21 +1,21 @@
 import { ComputeRequest, Program, AST } from '@decipad/language';
+import {
+  ELEMENT_CODE_BLOCK,
+  ELEMENT_CODE_LINE,
+  ELEMENT_FETCH,
+  ELEMENT_PLOT,
+  Element,
+  FetchElement,
+} from '@decipad/editor-types';
 import { getCodeFromBlock, getAssignmentBlock, getRefBlock } from './common';
 import {
   ExtractedTable,
   extractTable,
   isInteractiveTable,
 } from './extractTable';
-import {
-  ELEMENT_CODE_BLOCK,
-  ELEMENT_CODE_LINE,
-  ELEMENT_FETCH,
-  ELEMENT_PLOT,
-  Node,
-  FetchElement,
-} from '../../elements';
 
 export function slateDocumentToComputeRequest(
-  slateDoc: Node[]
+  slateDoc: Element[]
 ): ComputeRequest {
   const program: Program = [];
 

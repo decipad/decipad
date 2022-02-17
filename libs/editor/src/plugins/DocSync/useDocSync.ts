@@ -1,7 +1,6 @@
-import { Editor as SlateEditor } from 'slate';
 import { useMemo } from 'react';
 import { withDocSync, DocSyncEditor } from '@decipad/docsync';
-import { Editor } from '../../elements';
+import { Editor } from '@decipad/editor-types';
 
 export type { DocSyncEditor };
 

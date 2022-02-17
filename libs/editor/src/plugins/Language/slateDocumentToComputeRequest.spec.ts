@@ -1,7 +1,6 @@
 import { ParsedBlock, prettyPrintAST } from '@decipad/language';
-import { ELEMENT_TABLE_INPUT } from '../../elements';
+import { ELEMENT_TABLE_INPUT, TableElement } from '@decipad/editor-types';
 import { TableData } from '../../types';
-import { SlateNode } from './common';
 import { slateDocumentToComputeRequest } from './slateDocumentToComputeRequest';
 
 const testTableData: TableData = {
@@ -25,17 +24,15 @@ const testTableData: TableData = {
   ],
 };
 
-const table = {
+const table: TableElement = {
   type: ELEMENT_TABLE_INPUT,
   id: 'the-table-id',
   tableData: testTableData,
-  children: [],
+  children: [{ text: '' }],
 };
 
 it('can find tables in the document', () => {
-  const { program } = slateDocumentToComputeRequest([
-    table as unknown as SlateNode,
-  ]);
+  const { program } = slateDocumentToComputeRequest([table]);
 
   expect(prettyPrintAST((program[0] as ParsedBlock).block))
     .toMatchInlineSnapshot(`

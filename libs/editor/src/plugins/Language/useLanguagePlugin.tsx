@@ -8,10 +8,16 @@ import { NodeEntry, Transforms, Editor as SlateEditor } from 'slate';
 import { ProgramBlocksContextValue } from '@decipad/ui';
 import { ResultsContext, useResults } from '@decipad/react-contexts';
 import { ComputeRequest, makeComputeStream } from '@decipad/language';
+import {
+  ELEMENT_CODE_LINE,
+  ELEMENT_FETCH,
+  Node,
+  Element,
+  Editor,
+} from '@decipad/editor-types';
 import { getCursorPos, CursorPos } from './getCursorPos';
 import { slateDocumentToComputeRequest } from './slateDocumentToComputeRequest';
 import { hasSyntaxError } from './common';
-import { ELEMENT_CODE_LINE, ELEMENT_FETCH, Node, Editor } from '../../elements';
 import { useComputer } from '../../contexts/Computer';
 import { CodeErrorHighlight } from '../../components';
 import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
@@ -90,7 +96,7 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
     languagePlugin: useMemo(
       () => ({
         onChange: (editor) => () => {
-          const value = editor.children as Node[];
+          const value = editor.children as Element[];
           const computeRequest = slateDocumentToComputeRequest(value);
 
           evaluationRequests.next([computeRequest, getCursorPos(editor)]);

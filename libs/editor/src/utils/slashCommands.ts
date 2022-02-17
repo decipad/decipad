@@ -3,7 +3,7 @@ import { Path, Transforms } from 'slate';
 import { organisms } from '@decipad/ui';
 import { SPEditor } from '@udecode/plate';
 
-import { ELEMENT_H2, ELEMENT_H3, ELEMENT_FETCH } from '../elements';
+import { ELEMENT_H2, ELEMENT_H3, ELEMENT_FETCH } from '@decipad/editor-types';
 import { insertBlockOfTypeBelow } from './block';
 import { insertCodeBlockBelow } from './codeBlock';
 import { insertTableBelow } from './table';

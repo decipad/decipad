@@ -2,6 +2,7 @@ import { FC } from 'react';
 import { SerializedUnits } from '@decipad/language';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
+import { TableCellType, TableColumn, TableData } from '@decipad/editor-types';
 import {
   AddTableRowButton,
   EditableTableCaption,
@@ -10,7 +11,6 @@ import {
   TableRow,
 } from '../../molecules';
 import { EditableTableHeader, Table } from '..';
-import { TableCellType, TableColumn, TableData } from '../../types';
 
 const alwaysTrue = () => true;
 

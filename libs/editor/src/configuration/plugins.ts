@@ -14,7 +14,7 @@ import {
   createTrailingBlockPlugin,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { ELEMENT_PARAGRAPH } from '../elements';
+import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
