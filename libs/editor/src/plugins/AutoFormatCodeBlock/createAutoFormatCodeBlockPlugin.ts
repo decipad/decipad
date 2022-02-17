@@ -32,6 +32,7 @@ export const createAutoFormatCodeBlockPlugin = (): PlatePlugin => {
           1. The length of the node text is exactly 2 words.
           2. First word is an identifier type (not a number for example).
           3. The Second word is an equal sign.
+          4. The first word has an offset of 0 meaning there is no empty space before it.
         */
         const isEqualSignAfterOneWord =
           tokens.length === 2 &&
@@ -42,6 +43,7 @@ export const createAutoFormatCodeBlockPlugin = (): PlatePlugin => {
         /*
           1. Total length of the node text is only one token (character or word).
           2. That token is an equal sign.
+          3. The equal sign has an offset of 0 meaning that is has no empty space before it.
         */
         const isEqualAtTheStart =
           tokens.length === 1 &&
