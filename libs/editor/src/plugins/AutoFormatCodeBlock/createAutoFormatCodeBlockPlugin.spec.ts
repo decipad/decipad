@@ -38,11 +38,7 @@ const makeCodeBlock = (text: string): Element[] =>
       children: [
         {
           type: ELEMENT_CODE_LINE,
-          children: [
-            {
-              text,
-            },
-          ],
+          children: [{ text }],
         },
       ],
     },
