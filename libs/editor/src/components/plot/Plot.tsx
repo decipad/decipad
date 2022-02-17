@@ -39,14 +39,29 @@ function specFromType(
 }
 
 function resultToPlotResultData(
-  result: Result,
+  result: Result<'table'>,
   displayProps: DisplayProps
 ): PlotResultProps['data'] {
   if (result.type.kind !== 'table') {
     return {};
   }
+  const relevantColumnNames = [
+    displayProps.xColumnName,
+    displayProps.yColumnName,
+  ];
   const table = result.value;
-  // table.
+  const columns = relevantColumnNames.map((columnName) => {
+    const index = result.type.columnNames.indexOf(columnName);
+    if (index < 0) {
+      return [];
+    }
+    return table[index];
+  });
+  const returnValue: Record<string, Result<'table'>['value'][0]> = {};
+  relevantColumnNames.forEach((columnName, index) => {
+    returnValue[columnName] = columns[index];
+  });
+  return returnValue;
 }
 
 export const PlotBlock: PlateComponent = ({ attributes, element }) => {
@@ -112,7 +127,7 @@ export const PlotBlock: PlateComponent = ({ attributes, element }) => {
   }
   const plotResult: PlotResultProps = {
     spec,
-    data: resultToPlotResultData(result, display),
+    data: resultToPlotResultData(result as Result<'table'>, display),
   };
 
   return (
