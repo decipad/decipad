@@ -45,12 +45,16 @@ expect.addSnapshotSerializer({
 
 afterEach(() => {
   nilCtx.nodeTypes = new Map();
-  if (!dequal(nilCtx, makeContext())) {
-    // Restore to avoid failing further stillEmpty checks
-    nilCtx = makeContext();
-
-    throw new Error('sanity check failed: nilCtx was modified');
+  const newContext = makeContext();
+  if (!dequal(nilCtx, newContext)) {
+    newContext.previous = nilCtx.previous;
+    if (!dequal(nilCtx, newContext)) {
+      // Restore to avoid failing further stillEmpty checks
+      nilCtx = makeContext();
+      throw new Error('sanity check failed: nilCtx was modified');
+    }
   }
+  nilCtx = makeContext();
 });
 
 it('infers literals', async () => {
@@ -603,23 +607,21 @@ jest.mock('../data', () => ({
 
 describe('Data', () => {
   // eslint-disable-next-line jest/no-disabled-tests
-  it.skip('infers imported data', async () => {
+  it('infers imported data', async () => {
     const ctx = makeContext();
     expect(
       await inferStatement(
         ctx,
         assign(
           'IndexName',
-          fetchData('http://example.com/data', 'text/whatever')
+          fetchData(
+            'data:text/csv;base64,TnVtYmEsU3RyYWluZyxCdWxpYW4sRG9pdGUKMSxoZXlhLHRydWUsMjAyMC0wMS0wMQoyLHRoZXJlLGZhbHNlLDIwMjAtMDEtMzE=',
+            'text/csv'
+          )
         )
       )
-    ).toEqual(
-      t.table({
-        indexName: 'IndexName',
-        length: 0,
-        columnNames: [],
-        columnTypes: [],
-      })
+    ).toMatchInlineSnapshot(
+      `table (2) { Numba = <number>, Straing = <string>, Bulian = <boolean>, Doite = millisecond }`
     );
   });
 });
