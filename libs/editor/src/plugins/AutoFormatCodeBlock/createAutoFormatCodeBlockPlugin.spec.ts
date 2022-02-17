@@ -81,7 +81,7 @@ const pressKey = (key: '=' | 'backspace') => {
         editor.deleteBackward('character');
         break;
       default:
-        thro(new Error(`Do not know what to do with key ${key}`));
+        throw new Error(`Do not know what to do with key ${key}`);
     }
   }
 };
