@@ -15,6 +15,19 @@ interface DisplayProps {
   yColumnName: string;
 }
 
+function encodingTypeForColumnType(
+  type: SerializedType
+): 'quantitative' | 'temporal' | 'ordinal' | 'nominal' {
+  switch (type.kind) {
+    case 'date':
+      return 'temporal';
+    case 'string':
+      return 'nominal';
+    default:
+      return 'quantitative';
+  }
+}
+
 function specFromType(
   type: undefined | SerializedType,
   displayProps: DisplayProps
@@ -27,15 +40,34 @@ function specFromType(
   ) {
     return;
   }
+  const columnNames = [displayProps.xColumnName, displayProps.yColumnName];
+
+  const columnIndexes = columnNames.map((name) =>
+    type.columnNames.indexOf(name)
+  );
+  if (columnIndexes.some((index) => index < 0)) {
+    return;
+  }
+  const [x, y] = columnIndexes.map((index) => type.columnTypes[index]);
+
   return {
     $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
-    mark: 'tick',
-    data: [{ name: 'table' }],
-    width: 400,
-    height: 200,
+    mark: { type: 'point', tooltip: true },
+    data: { name: 'table' },
+    width: 700,
     encoding: {
-      x: { field: displayProps.xColumnName, type: 'quantitative' },
-      y: { field: displayProps.yColumnName, type: 'quantitative' },
+      x: {
+        field: displayProps.xColumnName,
+        type: encodingTypeForColumnType(x),
+      },
+      y: {
+        field: displayProps.yColumnName,
+        type: encodingTypeForColumnType(y),
+      },
+      size: {
+        field: displayProps.yColumnName,
+        type: encodingTypeForColumnType(y),
+      },
     },
   };
 }
@@ -57,6 +89,26 @@ function toPlotColumn(column: Array<OneResult>): Array<AllowedPlotValue> {
     return (column as Array<Fraction>).map(toPlotValue);
   }
   return column as Array<AllowedPlotValue>;
+}
+
+function makeWide(
+  table: Record<string, Array<AllowedPlotValue>>
+): Array<Record<string, AllowedPlotValue>> {
+  const rows: Array<Array<[string, AllowedPlotValue]>> = [];
+  let first = true;
+  for (const [key, values] of Object.entries(table)) {
+    // eslint-disable-next-line no-loop-func
+    values.forEach((value, index) => {
+      if (first) {
+        rows.push([[key, value]]);
+      } else {
+        const row = rows[index];
+        row.push([key, value]);
+      }
+    });
+    first = false;
+  }
+  return rows.map((row) => Object.fromEntries(row));
 }
 
 function resultToPlotResultData(
@@ -83,7 +135,7 @@ function resultToPlotResultData(
     const colValues = columns[index];
     returnValue[columnName] = toPlotColumn(colValues);
   });
-  return { table: returnValue };
+  return { table: makeWide(returnValue) };
 }
 
 export const PlotBlock: PlateComponent = ({
@@ -97,7 +149,7 @@ export const PlotBlock: PlateComponent = ({
   if ('data-slate-leaf' in attributes) {
     throw new Error('PlotBlock is not a leaf');
   }
-  const [error, setError] = useState<Error | null>(null);
+  const [error, setError] = useState<string | undefined>();
 
   const editor = useEditorState();
 
@@ -144,7 +196,7 @@ export const PlotBlock: PlateComponent = ({
   const plotResult: PlotResultProps = {
     spec,
     data: resultToPlotResultData(result as Result<'table'>, display),
-    onError: setError,
+    onError: (err) => setError(err.message),
   };
 
   // IMPORTANT NOTE: do not remove the children elements from rendering.
@@ -159,7 +211,7 @@ export const PlotBlock: PlateComponent = ({
         {children}
         <organisms.PlotBlock
           readOnly={false} // TODO: get this from somewhere
-          errorMessage={identifiedResult?.error?.message || error?.message}
+          errorMessage={identifiedResult?.error?.message || error}
           sourceVarName={element.sourceVarName}
           setSourceVarName={setSourceVarName}
           xColumnName={element.xColumnName}
