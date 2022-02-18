@@ -109,8 +109,6 @@ test('sync many', (ctx) => {
       randomChangeCountPerReplica
     );
 
-    console.log('random changes completed');
-
     await waitForExpect(async () => {
       const expectedContents = clone(editors[0].children);
       expect(editors.length).toBe(replicaCount);

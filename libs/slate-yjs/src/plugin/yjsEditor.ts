@@ -92,22 +92,30 @@ function applyLocalOperations(editor: YjsEditor): void {
 /**
  * Apply Yjs events to slate
  */
-function applyRemoteYjsEvents(_editor: YjsEditor, events: Y.YEvent[]): void {
-  const apply = (editor: YjsEditor) =>
-    SlateEditor.withoutNormalizing(editor as unknown as SlateEditor, () =>
-      YjsEditor.asRemote(editor, () =>
+
+const yjsApply = (editor: YjsEditor, events: Y.YEvent[]) =>
+  SlateEditor.withoutNormalizing(editor as unknown as SlateEditor, () =>
+    YjsEditor.asRemote(editor, () => {
+      try {
         applyYjsEvents(
           editor,
           events.filter((event) => event.transaction.origin !== slateYjsSymbol)
-        )
-      )
-    );
+        );
+      } catch (err) {
+        // eslint-disable-next-line no-console
+        console.error('Error applying remote event', err);
+        throw err;
+      }
+    })
+  );
+
+function applyRemoteYjsEvents(_editor: YjsEditor, events: Y.YEvent[]): void {
   if (HistoryEditor.isHistoryEditor(_editor)) {
     HistoryEditor.withoutSaving(_editor, () => {
-      apply(_editor);
+      yjsApply(_editor, events);
     });
   } else {
-    apply(_editor);
+    yjsApply(_editor, events);
   }
 }
 
@@ -133,7 +141,13 @@ export function withYjs<T extends Editor>(
   e.apply = (op: Operation) => {
     trackLocalOperations(e, op);
 
-    apply(op);
+    try {
+      apply(op);
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.error('Error applying op', op);
+      throw err;
+    }
   };
 
   e.onChange = () => {
