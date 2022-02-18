@@ -1,14 +1,14 @@
 import { createEditorPlugins, PlatePlugin, SPEditor } from '@udecode/plate';
 import { toKeyCode } from 'is-hotkey';
 import { Editor, Node } from 'slate';
-import { createNormalizeCodeBlockPlugin } from '../NormalizeCodeBlock/createNormalizeCodeBlockPlugin';
-import { createAutoFormatCodeBlockPlugin } from './createAutoFormatCodeBlockPlugin';
 import {
   Element,
-  ELEMENT_PARAGRAPH,
-  ELEMENT_CODE_LINE,
   ELEMENT_CODE_BLOCK,
+  ELEMENT_CODE_LINE,
+  ELEMENT_PARAGRAPH,
 } from '../../elements';
+import { createNormalizeCodeBlockPlugin } from '../NormalizeCodeBlock/createNormalizeCodeBlockPlugin';
+import { createAutoFormatCodeBlockPlugin } from './createAutoFormatCodeBlockPlugin';
 
 let editor: Editor;
 let plugin: PlatePlugin<SPEditor>;
@@ -191,5 +191,25 @@ describe('Auto format code block plugin', () => {
     ]);
     expect(Node.string(editor.children[0])).toEqual('hello = 10 apple');
     expect(Node.string(editor.children[1])).toEqual('hello2 =');
+  });
+
+  it('does not format to code block when text is not plain', () => {
+    editor.children = [
+      {
+        type: ELEMENT_PARAGRAPH,
+        children: [{ text: 'a' }, { text: 'b ', bold: true }],
+      },
+    ] as Element[];
+
+    editor.selection = {
+      anchor: { path: [0, 0], offset: 'ab '.length },
+      focus: { path: [0, 0], offset: 'ab '.length },
+    };
+
+    pressKey('=');
+
+    expect(editor.children).toEqual([
+      expect.objectContaining({ type: ELEMENT_PARAGRAPH }),
+    ]);
   });
 });

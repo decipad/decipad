@@ -1,3 +1,4 @@
+import { tokenize } from '@decipad/language';
 import {
   getBlockAbove,
   PlatePlugin,
@@ -5,8 +6,7 @@ import {
   unwrapCodeBlock,
 } from '@udecode/plate';
 import isHotkey from 'is-hotkey';
-import { tokenize } from '@decipad/language';
-import { ELEMENT_PARAGRAPH, ELEMENT_CODE_BLOCK } from '../../elements';
+import { ELEMENT_CODE_BLOCK, ELEMENT_PARAGRAPH } from '../../elements';
 
 export const createAutoFormatCodeBlockPlugin = (): PlatePlugin => {
   let formattedBlockId = '';
@@ -20,7 +20,7 @@ export const createAutoFormatCodeBlockPlugin = (): PlatePlugin => {
 
         const [node] = entry;
 
-        if (node.type !== ELEMENT_PARAGRAPH) return;
+        if (node.type !== ELEMENT_PARAGRAPH || node.children.length > 1) return;
 
         const nodeText = `${node.children[0].text}=`;
 
