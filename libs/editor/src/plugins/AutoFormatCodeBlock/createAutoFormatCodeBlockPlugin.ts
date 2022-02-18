@@ -8,16 +8,13 @@ import {
 import isHotkey from 'is-hotkey';
 import { ELEMENT_CODE_BLOCK, ELEMENT_PARAGRAPH } from '../../elements';
 
-type formattedBlockType = {
-  readonly id: string | null;
-  readonly text: string | null;
+type LastFormattedBlock = null | {
+  readonly id: string;
+  readonly text: string;
 };
 
 export const createAutoFormatCodeBlockPlugin = (): PlatePlugin => {
-  let formattedBlock: formattedBlockType = {
-    id: null,
-    text: null,
-  };
+  let lastFormattedBlock: LastFormattedBlock = null;
   return {
     onKeyDown: (editor) => (event) => {
       if (isHotkey('=', event)) {
@@ -60,7 +57,7 @@ export const createAutoFormatCodeBlockPlugin = (): PlatePlugin => {
         if (isEqualSignAfterOneWord || isEqualAtTheStart) {
           isEqualAtTheStart && event.preventDefault(); // Do not type the = when it's only an equal sign
           setNodes(editor, { type: ELEMENT_CODE_BLOCK });
-          formattedBlock = {
+          lastFormattedBlock = {
             id: node.id,
             text: isEqualSignAfterOneWord ? nodeText : node.children[0].text,
           };
@@ -77,21 +74,22 @@ export const createAutoFormatCodeBlockPlugin = (): PlatePlugin => {
         const [node, path] = entry;
 
         if (
-          node.id === formattedBlock.id &&
-          node.children[0].children[0].text === formattedBlock.text
+          lastFormattedBlock &&
+          node.id === lastFormattedBlock.id &&
+          node.children[0].children[0].text === lastFormattedBlock.text
         ) {
           event.preventDefault();
           unwrapCodeBlock(editor);
           setNodes(editor, { type: ELEMENT_PARAGRAPH }, { at: path });
 
-          if (formattedBlock.text === null) editor.insertText('=');
+          if (lastFormattedBlock === null) editor.insertText('=');
 
-          formattedBlock = { id: null, text: null };
+          lastFormattedBlock = null;
         }
       }
 
       if (!isHotkey('backspace', event) && !isHotkey('=', event)) {
-        formattedBlock = { id: null, text: null };
+        lastFormattedBlock = null;
       }
     },
   };

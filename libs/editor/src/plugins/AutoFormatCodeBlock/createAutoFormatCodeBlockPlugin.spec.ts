@@ -140,7 +140,7 @@ describe('Auto format code block plugin', () => {
     expect(editor.children).toEqual(makeCodeBlock('hello = 10 apple'));
   });
 
-  it('only undos the code block that has been formatted', () => {
+  it('only undoes the code block that has been formatted', () => {
     // start with a code block and a paragraph
     editor.children = [
       {
