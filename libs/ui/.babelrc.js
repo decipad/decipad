@@ -16,11 +16,5 @@ module.exports = {
       { loose: true },
     ],
     require.resolve('@emotion/babel-plugin'),
-    [
-      '@babel/plugin-transform-runtime',
-      {
-        regenerator: true,
-      },
-    ],
   ],
 };

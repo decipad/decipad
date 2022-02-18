@@ -6,7 +6,6 @@ import { Provider as AuthProvider, useSession } from 'next-auth/client';
 import { AppProps } from 'next/app';
 import Head from 'next/head';
 import { FC } from 'react';
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { BrowserRouter } from 'react-router-dom';
 import { ClientEventsAnalytics } from '../components/ClientEventsAnalytics';
 import { IdentifyUserAnalytics } from '../components/IdentifyUserAnalytics';
