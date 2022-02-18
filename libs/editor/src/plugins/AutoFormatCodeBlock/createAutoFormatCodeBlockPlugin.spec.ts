@@ -60,7 +60,7 @@ const renderEditorCodeBlock = (text: string) => {
   };
 };
 
-const pressKey = (key: '=' | 'backspace') => {
+const pressKey = (key: '=' | 'backspace' | 'w') => {
   const event = new KeyboardEvent('keydown', {
     key,
     cancelable: true,
@@ -78,6 +78,9 @@ const pressKey = (key: '=' | 'backspace') => {
         break;
       case 'backspace':
         editor.deleteBackward('character');
+        break;
+      case 'w':
+        editor.insertText('w');
         break;
       default:
         throw new Error(`Do not know what to do with key ${key}`);
@@ -191,6 +194,45 @@ describe('Auto format code block plugin', () => {
     ]);
     expect(Node.string(editor.children[0])).toEqual('hello = 10 apple');
     expect(Node.string(editor.children[1])).toEqual('hello2 =');
+  });
+
+  it('does not go back to a paragraph after typing in a different block', () => {
+    editor.children = [
+      {
+        type: ELEMENT_PARAGRAPH,
+        children: [{ text: 'a ' }],
+      },
+      {
+        type: ELEMENT_PARAGRAPH,
+        children: [{ text: 'hello ' }],
+      },
+    ] as Element[];
+
+    editor.selection = {
+      anchor: { path: [0, 0], offset: 'a '.length },
+      focus: { path: [0, 0], offset: 'a '.length },
+    };
+
+    pressKey('=');
+
+    editor.selection = {
+      anchor: { path: [1, 0], offset: 'hello '.length },
+      focus: { path: [1, 0], offset: 'hello '.length },
+    };
+
+    pressKey('w');
+
+    editor.selection = {
+      anchor: { path: [0, 0, 0], offset: 'a ='.length },
+      focus: { path: [0, 0, 0], offset: 'a ='.length },
+    };
+
+    pressKey('backspace');
+
+    expect(editor.children[0]).toEqual(
+      expect.objectContaining({ type: ELEMENT_CODE_BLOCK })
+    );
+    expect(Node.string(editor.children[0])).toEqual('a ');
   });
 
   it('does not format to code block when text is not plain', () => {
