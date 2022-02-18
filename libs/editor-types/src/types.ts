@@ -114,6 +114,7 @@ export interface PlotElement extends BaseElement {
   sourceVarName: string;
   xColumnName: string;
   yColumnName: string;
+  children: [EmptyText];
 }
 
 // Overall node types
@@ -182,5 +183,5 @@ export function isElement(node: PlainText | Node): node is Element {
 export function isTextElement(
   node: Element | Node | RichText
 ): node is RichText {
-  return (node as PlainText).text !== null;
+  return (node as PlainText).text != null;
 }

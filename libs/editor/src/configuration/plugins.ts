@@ -34,6 +34,7 @@ import { createNormalizeListPlugin } from '../plugins/NormalizeListPlugin/create
 import { createNormalizeVoidPlugin } from '../plugins/NormalizeVoidPlugin/createNormalizeVoidPlugin';
 import { createNormalizeLinkPlugin } from '../plugins/NormalizeLinkPlugin/createNormalizeLinkPlugin';
 import { createNormalizeElementIdPlugin } from '../plugins/NormalizeElementId/createNormalizeElementIdPlugin';
+import { createPlotPlugin } from '../plugins/Plot/createPlotPlugin';
 
 export const plugins = [
   // fundamentals
@@ -52,6 +53,7 @@ export const plugins = [
   // custom blocks
   createInteractiveTablePlugin(),
   createCodeBlockPlugin(),
+  createPlotPlugin(),
 
   // structure enforcement
   createNormalizeEditorPlugin(),

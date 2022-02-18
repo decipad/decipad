@@ -7,7 +7,11 @@ import {
   isText,
 } from '@udecode/plate';
 import { Node, NodeEntry, Transforms } from 'slate';
-import { ELEMENT_TABLE_INPUT, ELEMENT_FETCH } from '@decipad/editor-types';
+import {
+  ELEMENT_TABLE_INPUT,
+  ELEMENT_FETCH,
+  ELEMENT_PLOT,
+} from '@decipad/editor-types';
 import { normalizeExcessProperties } from '../../utils/normalize';
 
 const VOID_TYPE_PROPERTIES = {
@@ -22,6 +26,7 @@ const VOID_TYPE_PROPERTIES = {
     'data-provider',
     'data-varname',
   ],
+  [ELEMENT_PLOT]: ['sourceVarName', 'xColumnName', 'yColumnName'],
 };
 
 const withNormalizeVoid = (): WithOverride => (editor) => {

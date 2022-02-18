@@ -16,10 +16,15 @@ const plotStyles = css({
   padding: '8px',
 });
 
+const errorStyles = css({
+  color: '#f55',
+});
+
 type StringSetter = (str: string) => void;
 
 interface PlotBlockProps {
   readOnly: boolean;
+  errorMessage?: string;
   sourceVarName: string;
   setSourceVarName: StringSetter;
   xColumnName: string;
@@ -31,6 +36,7 @@ interface PlotBlockProps {
 
 export const PlotBlock = ({
   readOnly,
+  errorMessage,
   sourceVarName,
   setSourceVarName,
   xColumnName,
@@ -51,6 +57,7 @@ export const PlotBlock = ({
           setYColumnName={setYColumnName}
           readOnly={readOnly}
         />
+        {errorMessage && <p css={errorStyles}>{errorMessage}</p>}
         <output css={plotStyles} contentEditable={false}>
           {result && <PlotResult {...result} />}
         </output>

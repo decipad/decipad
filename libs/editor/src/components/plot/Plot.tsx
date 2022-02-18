@@ -1,18 +1,13 @@
 import { useResults } from '@decipad/react-contexts';
 import { organisms, PlotResultProps } from '@decipad/ui';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { Transforms } from 'slate';
 import { ReactEditor } from 'slate-react';
 import { useEditorState } from '@udecode/plate';
-import { css } from '@emotion/react';
-import { Result, SerializedType } from '@decipad/language';
+import { Result, SerializedType, OneResult } from '@decipad/language';
 import { ELEMENT_PLOT } from '@decipad/editor-types';
+import Fraction from '@decipad/fraction';
 import { PlateComponent } from '../../types';
-import { useComputer } from '../../contexts/Computer';
-
-const errorStyles = css({
-  color: '#f55',
-});
 
 interface DisplayProps {
   sourceVarName: string;
@@ -21,16 +16,23 @@ interface DisplayProps {
 }
 
 function specFromType(
-  type: SerializedType,
+  type: undefined | SerializedType,
   displayProps: DisplayProps
-): null | PlotResultProps['spec'] {
-  if (type.kind !== 'table') {
-    return null;
+): undefined | PlotResultProps['spec'] {
+  if (
+    !type ||
+    type.kind !== 'table' ||
+    !displayProps.xColumnName ||
+    !displayProps.yColumnName
+  ) {
+    return;
   }
   return {
     $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
     mark: 'tick',
-    data: { values: {} },
+    data: [{ name: 'table' }],
+    width: 400,
+    height: 200,
     encoding: {
       x: { field: displayProps.xColumnName, type: 'quantitative' },
       y: { field: displayProps.yColumnName, type: 'quantitative' },
@@ -38,12 +40,31 @@ function specFromType(
   };
 }
 
+function toPlotValue(value: Fraction): number {
+  return value.valueOf();
+}
+
+type AllowedPlotValue = string | boolean | number | bigint;
+
+function toPlotColumn(column: Array<OneResult>): Array<AllowedPlotValue> {
+  if (!column.length) {
+    return column as Array<AllowedPlotValue>;
+  }
+  if (column[0] instanceof Fraction) {
+    return (column as Array<Fraction>).map(toPlotValue);
+  }
+  if (typeof column[0] === 'bigint') {
+    return (column as Array<Fraction>).map(toPlotValue);
+  }
+  return column as Array<AllowedPlotValue>;
+}
+
 function resultToPlotResultData(
-  result: Result<'table'>,
+  result: undefined | Result<'table'>,
   displayProps: DisplayProps
-): PlotResultProps['data'] {
-  if (result.type.kind !== 'table') {
-    return {};
+): undefined | PlotResultProps['data'] {
+  if (!result || result.type.kind !== 'table') {
+    return;
   }
   const relevantColumnNames = [
     displayProps.xColumnName,
@@ -57,25 +78,30 @@ function resultToPlotResultData(
     }
     return table[index];
   });
-  const returnValue: Record<string, Result<'table'>['value'][0]> = {};
+  const returnValue: Record<string, Array<AllowedPlotValue>> = {};
   relevantColumnNames.forEach((columnName, index) => {
-    returnValue[columnName] = columns[index];
+    const colValues = columns[index];
+    returnValue[columnName] = toPlotColumn(colValues);
   });
-  return returnValue;
+  return { table: returnValue };
 }
 
-export const PlotBlock: PlateComponent = ({ attributes, element }) => {
+export const PlotBlock: PlateComponent = ({
+  attributes,
+  element,
+  children,
+}) => {
   if (!element || element.type !== ELEMENT_PLOT) {
     throw new Error('PlotBlock is meant to render plot elements');
   }
   if ('data-slate-leaf' in attributes) {
     throw new Error('PlotBlock is not a leaf');
   }
+  const [error, setError] = useState<Error | null>(null);
 
   const editor = useEditorState();
 
   const { blockResults } = useResults();
-  const computer = useComputer();
 
   const setSourceVarName = useCallback(
     (sourceVarName: string) => {
@@ -107,41 +133,42 @@ export const PlotBlock: PlateComponent = ({ attributes, element }) => {
     [editor, element]
   );
 
-  const statement = computer.getStatement(element.id, 0);
   const identifiedResult = blockResults[element.id];
-  if (!statement || !identifiedResult || identifiedResult.results.length < 1) {
-    return null;
-  }
-  if (identifiedResult.error) {
-    return <span css={errorStyles}>{identifiedResult.error.message}</span>;
-  }
-  const result = identifiedResult.results[0];
+  const result = identifiedResult?.results[0];
   const display = {
     sourceVarName: element.sourceVarName,
     xColumnName: element.xColumnName,
     yColumnName: element.yColumnName,
   };
-  const spec = specFromType(result.type, display);
-  if (!spec) {
-    return null;
-  }
+  const spec = specFromType(result?.type, display);
   const plotResult: PlotResultProps = {
     spec,
     data: resultToPlotResultData(result as Result<'table'>, display),
+    onError: setError,
   };
+
+  // IMPORTANT NOTE: do not remove the children elements from rendering.
+  // Even though they're one element with an empty text property, their absence triggers
+  // an uncaught exception in slate-react.
+  // Also, be careful with the element structure:
+  // https://github.com/ianstormtaylor/slate/issues/3930#issuecomment-723288696
 
   return (
     <div {...attributes}>
-      <organisms.PlotBlock
-        readOnly={false} // TODO: get this from somewhere
-        sourceVarName={element.sourceVarName}
-        setSourceVarName={setSourceVarName}
-        xColumnName={element.xColumnName}
-        setXColumnName={setXColumnName}
-        yColumnName={element.yColumnName}
-        setYColumnName={setYColumnName}
-        result={plotResult}
-      />
+      <div contentEditable={false}>
+        {children}
+        <organisms.PlotBlock
+          readOnly={false} // TODO: get this from somewhere
+          errorMessage={identifiedResult?.error?.message || error?.message}
+          sourceVarName={element.sourceVarName}
+          setSourceVarName={setSourceVarName}
+          xColumnName={element.xColumnName}
+          setXColumnName={setXColumnName}
+          yColumnName={element.yColumnName}
+          setYColumnName={setYColumnName}
+          result={plotResult}
+        />
+      </div>
     </div>
   );
 };

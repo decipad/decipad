@@ -43,6 +43,7 @@ export {
 export { Time } from './date';
 export { ExternalData } from './data';
 export * from './computer';
+export type { OneResult } from './result';
 
 export interface InjectableExternalData {
   type: Type;
