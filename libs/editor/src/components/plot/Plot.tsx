@@ -54,7 +54,7 @@ function specFromType(
     $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
     mark: { type: 'point', tooltip: true },
     data: { name: 'table' },
-    width: 700,
+    width: 767,
     encoding: {
       x: {
         field: displayProps.xColumnName,

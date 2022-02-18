@@ -16,5 +16,5 @@ export const PlotResult = ({
   if (!spec || !data) {
     return null;
   }
-  return <VegaLite spec={spec} data={data} onError={onError} />;
+  return <VegaLite spec={spec} data={data} onError={onError} actions={false} />;
 };
