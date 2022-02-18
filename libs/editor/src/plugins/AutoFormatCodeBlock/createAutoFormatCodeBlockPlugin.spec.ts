@@ -202,8 +202,8 @@ describe('Auto format code block plugin', () => {
     ] as Element[];
 
     editor.selection = {
-      anchor: { path: [0, 0], offset: 'ab '.length },
-      focus: { path: [0, 0], offset: 'ab '.length },
+      anchor: { path: [0, 1], offset: 'ab '.length },
+      focus: { path: [0, 1], offset: 'ab '.length },
     };
 
     pressKey('=');
@@ -211,5 +211,6 @@ describe('Auto format code block plugin', () => {
     expect(editor.children).toEqual([
       expect.objectContaining({ type: ELEMENT_PARAGRAPH }),
     ]);
+    expect(Node.string(editor.children[0])).toEqual('ab =');
   });
 });
