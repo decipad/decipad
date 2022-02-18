@@ -1,7 +1,7 @@
 // eslint-disable-next-line import/no-duplicates
-import differenceInMonths from 'date-fns/differenceInMonths';
+import differenceInCalendarMonths from 'date-fns/differenceInCalendarMonths';
 // eslint-disable-next-line import/no-duplicates
-import differenceInYears from 'date-fns/differenceInYears';
+import differenceInCalendarYears from 'date-fns/differenceInCalendarYears';
 
 import { singular } from 'pluralize';
 import Fraction from '@decipad/fraction';
@@ -227,7 +227,7 @@ export const cleanDate = (
 };
 
 export const dateToArray = (date: Date | number | bigint) => {
-  const d = typeof date === 'bigint' ? new Date(Number(date)) : new Date(date);
+  const d = new Date(Number(date));
 
   return [
     BigInt(d.getUTCFullYear()),
@@ -381,10 +381,10 @@ export const subtractDates = (
 
   switch (specificity) {
     case 'year': {
-      return new Fraction(differenceInYears(ms1, ms2) * 12);
+      return new Fraction(differenceInCalendarYears(ms1, ms2) * 12);
     }
     case 'month': {
-      return new Fraction(differenceInMonths(ms1, ms2));
+      return new Fraction(differenceInCalendarMonths(ms1, ms2));
     }
     default: {
       const msDifference = d1.getData() - d2.getData();
