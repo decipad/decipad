@@ -72,21 +72,20 @@ function specFromType(
   };
 }
 
-function toPlotValue(value: Fraction): number {
-  return value.valueOf();
-}
+type AllowedPlotValue = string | boolean | number | Date;
 
-type AllowedPlotValue = string | boolean | number | bigint;
-
-function toPlotColumn(column: Array<OneResult>): Array<AllowedPlotValue> {
+function toPlotColumn(
+  type: SerializedType,
+  column: Array<OneResult>
+): Array<AllowedPlotValue> {
   if (!column.length) {
     return column as Array<AllowedPlotValue>;
   }
-  if (column[0] instanceof Fraction) {
-    return (column as Array<Fraction>).map(toPlotValue);
+  if (type.kind === 'number') {
+    return (column as Array<Fraction>).map((f) => f.valueOf());
   }
-  if (typeof column[0] === 'bigint') {
-    return (column as Array<Fraction>).map(toPlotValue);
+  if (type.kind === 'date') {
+    return (column as Array<bigint>).map((d) => new Date(Number(d)));
   }
   return column as Array<AllowedPlotValue>;
 }
@@ -97,6 +96,9 @@ function makeWide(
   const rows: Array<Array<[string, AllowedPlotValue]>> = [];
   let first = true;
   for (const [key, values] of Object.entries(table)) {
+    if (!values) {
+      continue;
+    }
     // eslint-disable-next-line no-loop-func
     values.forEach((value, index) => {
       if (first) {
@@ -122,18 +124,17 @@ function resultToPlotResultData(
     displayProps.xColumnName,
     displayProps.yColumnName,
   ];
-  const table = result.value;
-  const columns = relevantColumnNames.map((columnName) => {
-    const index = result.type.columnNames.indexOf(columnName);
-    if (index < 0) {
-      return [];
+  const columns: Array<[SerializedType, OneResult[]]> = relevantColumnNames.map(
+    (columnName): [SerializedType, OneResult[]] => {
+      const index = result.type.columnNames.indexOf(columnName);
+      return [result.type.columnTypes[index], result.value[index]];
     }
-    return table[index];
-  });
+  );
   const returnValue: Record<string, Array<AllowedPlotValue>> = {};
   relevantColumnNames.forEach((columnName, index) => {
-    const colValues = columns[index];
-    returnValue[columnName] = toPlotColumn(colValues);
+    const [type, values] = columns[index];
+
+    returnValue[columnName] = toPlotColumn(type, values);
   });
   return { table: makeWide(returnValue) };
 }
