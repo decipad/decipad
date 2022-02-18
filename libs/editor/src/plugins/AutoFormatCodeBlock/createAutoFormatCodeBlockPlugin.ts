@@ -8,9 +8,16 @@ import {
 import isHotkey from 'is-hotkey';
 import { ELEMENT_CODE_BLOCK, ELEMENT_PARAGRAPH } from '../../elements';
 
+type formattedBlockType = {
+  readonly id: string | null;
+  readonly text: string | null;
+};
+
 export const createAutoFormatCodeBlockPlugin = (): PlatePlugin => {
-  let formattedBlockId = '';
-  let formattedBlockText = '';
+  let formattedBlock: formattedBlockType = {
+    id: null,
+    text: null,
+  };
   return {
     onKeyDown: (editor) => (event) => {
       if (isHotkey('=', event)) {
@@ -53,10 +60,10 @@ export const createAutoFormatCodeBlockPlugin = (): PlatePlugin => {
         if (isEqualSignAfterOneWord || isEqualAtTheStart) {
           isEqualAtTheStart && event.preventDefault(); // Do not type the = when it's only an equal sign
           setNodes(editor, { type: ELEMENT_CODE_BLOCK });
-          formattedBlockId = node.id;
-          formattedBlockText = isEqualSignAfterOneWord
-            ? nodeText
-            : node.children[0].text;
+          formattedBlock = {
+            id: node.id,
+            text: isEqualSignAfterOneWord ? nodeText : node.children[0].text,
+          };
         }
       }
 
@@ -70,23 +77,21 @@ export const createAutoFormatCodeBlockPlugin = (): PlatePlugin => {
         const [node, path] = entry;
 
         if (
-          node.id === formattedBlockId &&
-          node.children[0].children[0].text === formattedBlockText
+          node.id === formattedBlock.id &&
+          node.children[0].children[0].text === formattedBlock.text
         ) {
           event.preventDefault();
           unwrapCodeBlock(editor);
           setNodes(editor, { type: ELEMENT_PARAGRAPH }, { at: path });
 
-          if (formattedBlockText === '') editor.insertText('=');
+          if (formattedBlock.text === null) editor.insertText('=');
 
-          formattedBlockId = '';
-          formattedBlockText = '';
+          formattedBlock = { id: null, text: null };
         }
       }
 
       if (!isHotkey('backspace', event) && !isHotkey('=', event)) {
-        formattedBlockId = '';
-        formattedBlockText = '';
+        formattedBlock = { id: null, text: null };
       }
     },
   };
