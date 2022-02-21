@@ -4,6 +4,7 @@ export { CodeLine } from './CodeLine/CodeLine';
 export { CodeResult } from './CodeResult/CodeResult';
 export { ColumnResult } from './ColumnResult/ColumnResult';
 export { EditableTableHeader } from './EditableTableHeader/EditableTableHeader';
+export { EditorInteractiveInput } from './EditorInteractiveInput/EditorInteractiveInput';
 export { EditorTable } from './EditorTable/EditorTable';
 export { EmptyWorkspaceCta } from './EmptyWorkspaceCta/EmptyWorkspaceCta';
 export { InlineColumnResult } from './InlineColumnResult/InlineColumnResult';

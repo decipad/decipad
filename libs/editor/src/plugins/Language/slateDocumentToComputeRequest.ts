@@ -47,6 +47,6 @@ export function slateDocumentToComputeRequest(
       }
     }
   }
-  console.log({ program });
+
   return { program };
 }

@@ -24,6 +24,7 @@ export { Logout } from './Logout/Logout';
 export { Minus } from './Minus/Minus';
 export { Number } from './Number/Number';
 export { Placeholder } from './Placeholder/Placeholder';
+export { Refresh } from './Refresh/Refresh';
 export { Settings } from './Settings/Settings';
 export { Shapes } from './Shapes/Shapes';
 export { Slash } from './Slash/Slash';

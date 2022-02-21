@@ -2,7 +2,7 @@ import { FC, useCallback } from 'react';
 import { Editor, Transforms } from 'slate';
 import { ReactEditor, useReadOnly } from 'slate-react';
 import { useEditorState } from '@udecode/plate';
-import { molecules } from '@decipad/ui';
+import { organisms } from '@decipad/ui';
 
 import { PlateComponent } from '../../types';
 import {
@@ -44,7 +44,7 @@ export const Input: PlateComponent = ({
     [editor, element]
   );
 
-  const onConvert = useCallback(() => {
+  const onConvertClick = useCallback(() => {
     const at = ReactEditor.findPath(editor, element);
     Editor.withoutNormalizing(editor, () => {
       Transforms.setNodes(
@@ -61,9 +61,7 @@ export const Input: PlateComponent = ({
         { at }
       );
       Transforms.wrapNodes(editor, { type: ELEMENT_CODE_BLOCK }, { at });
-      console.log(editor.children);
     });
-    console.log(editor.children);
   }, [editor, element]);
 
   // IMPORTANT NOTE: do not remove the children elements from rendering.
@@ -74,11 +72,11 @@ export const Input: PlateComponent = ({
   return (
     <div {...attributes} contentEditable={false}>
       {children}
-      <molecules.EditorInput
+      <organisms.EditorInteractiveInput
         name={element.variableName}
+        onActionClick={onConvertClick}
         onChangeName={onChangeVariableName}
         onChangeValue={onChangeValue}
-        onConvert={onConvert}
         readOnly={isReadOnly}
         value={element.value}
       />

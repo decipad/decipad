@@ -51,8 +51,8 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
               editor,
               {
                 type: ELEMENT_INPUT,
-                variableName,
                 value,
+                variableName,
               },
               { at }
             );
