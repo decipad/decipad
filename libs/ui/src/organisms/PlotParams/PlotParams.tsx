@@ -1,11 +1,13 @@
 import { FC } from 'react';
-import { CellInput } from '../../atoms';
+import { LabeledInput } from '../../atoms';
 
 type StringSetter = (str: string) => void;
 
 interface PlotParamsProps {
   sourceVarName: string;
+  sourceVarNameOptions: string[];
   setSourceVarName: StringSetter;
+  columnNameOptions: string[];
   xColumnName: string;
   setXColumnName: StringSetter;
   yColumnName: string;
@@ -15,6 +17,8 @@ interface PlotParamsProps {
 
 export const PlotParams = ({
   sourceVarName,
+  sourceVarNameOptions,
+  columnNameOptions,
   setSourceVarName,
   readOnly,
   xColumnName,
@@ -24,24 +28,53 @@ export const PlotParams = ({
 }: PlotParamsProps): ReturnType<FC> => {
   return (
     <div>
-      <CellInput
-        onChange={setSourceVarName}
-        placeholder="variable name"
-        readOnly={readOnly}
-        value={sourceVarName}
-      />
-      <CellInput
-        onChange={setXColumnName}
-        placeholder="x column name"
-        readOnly={readOnly}
-        value={xColumnName}
-      />
-      <CellInput
-        onChange={setYColumnName}
-        placeholder="y column name"
-        readOnly={readOnly}
-        value={yColumnName}
-      />
+      <div>
+        <LabeledInput forId="sourceVarName" text="Source var name">
+          <select
+            id="sourceVarName"
+            onChange={(ev) => setSourceVarName(ev.target.value)}
+            placeholder="variable name"
+            disabled={readOnly}
+            value={sourceVarName}
+          >
+            {sourceVarNameOptions.map((sourceVarNameOption) => (
+              <option value={sourceVarNameOption}>{sourceVarNameOption}</option>
+            ))}
+          </select>
+        </LabeledInput>
+      </div>
+      <div>
+        <LabeledInput forId="xColumnName" text="Horizontal column">
+          <select
+            id="xColumnName"
+            onChange={(ev) => setXColumnName(ev.target.value)}
+            disabled={readOnly}
+            value={xColumnName}
+          >
+            {columnNameOptions.map((columnNameOption) => (
+              <option key={columnNameOption} value={columnNameOption}>
+                {columnNameOption}
+              </option>
+            ))}
+          </select>
+        </LabeledInput>
+      </div>
+      <div>
+        <LabeledInput forId="yColumnName" text="Vertical column">
+          <select
+            id="yColumnName"
+            onChange={(ev) => setYColumnName(ev.target.value)}
+            disabled={readOnly}
+            value={yColumnName}
+          >
+            {columnNameOptions.map((columnNameOption) => (
+              <option key={columnNameOption} value={columnNameOption}>
+                {columnNameOption}
+              </option>
+            ))}
+          </select>
+        </LabeledInput>
+      </div>
     </div>
   );
 };

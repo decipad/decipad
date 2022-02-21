@@ -26,6 +26,8 @@ interface PlotBlockProps {
   readOnly: boolean;
   errorMessage?: string;
   sourceVarName: string;
+  sourceVarNameOptions: string[];
+  columnNameOptions: string[];
   setSourceVarName: StringSetter;
   xColumnName: string;
   setXColumnName: StringSetter;
@@ -38,6 +40,8 @@ export const PlotBlock = ({
   readOnly,
   errorMessage,
   sourceVarName,
+  sourceVarNameOptions,
+  columnNameOptions,
   setSourceVarName,
   xColumnName,
   setXColumnName,
@@ -50,6 +54,8 @@ export const PlotBlock = ({
       <section css={plotBlockStyles}>
         <PlotParams
           sourceVarName={sourceVarName}
+          columnNameOptions={columnNameOptions}
+          sourceVarNameOptions={sourceVarNameOptions}
           setSourceVarName={setSourceVarName}
           xColumnName={xColumnName}
           setXColumnName={setXColumnName}
