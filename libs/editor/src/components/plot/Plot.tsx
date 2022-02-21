@@ -31,7 +31,6 @@ export const PlotBlock: PlateComponent = ({
   const editor = useEditorState();
 
   const { blockResults } = useResults();
-
   const computer = useComputer();
 
   const setSourceVarName = useCallback(
@@ -66,7 +65,7 @@ export const PlotBlock: PlateComponent = ({
 
   useEffect(() => {
     (async () => {
-      const names = await computer.getNamesDefinedBefore([element.id, 1]);
+      const names = await computer.getNamesDefinedBefore([element.id, 0]);
       const tableNames = names
         .filter((name) => name.type.kind === 'table')
         .map((name) => name.name);
@@ -74,7 +73,12 @@ export const PlotBlock: PlateComponent = ({
         setSourceVarNameOptions(tableNames);
       }
     })();
-  }, [computer, element.id, sourceVarNameOptions]);
+  }, [
+    computer,
+    element.id,
+    sourceVarNameOptions,
+    blockResults, // important dep, as to get called every time something changes in the computer
+  ]);
 
   useEffect(() => {
     (async () => {
@@ -94,7 +98,13 @@ export const PlotBlock: PlateComponent = ({
         setColumnNameOptions(candidates);
       }
     })();
-  }, [computer, element.id, element.sourceVarName, columnNameOptions]);
+  }, [
+    computer,
+    element.id,
+    element.sourceVarName,
+    columnNameOptions,
+    blockResults, // important dep, as to get called every time something changes in the computer
+  ]);
 
   const identifiedResult = blockResults[element.id];
   const result = identifiedResult?.results[0];

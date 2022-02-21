@@ -71,7 +71,7 @@ function toPlotColumn(
   type: SerializedType,
   column: Array<OneResult>
 ): Array<AllowedPlotValue> {
-  if (!column.length) {
+  if (!column || !column.length) {
     return column as Array<AllowedPlotValue>;
   }
   if (type.kind === 'number') {
