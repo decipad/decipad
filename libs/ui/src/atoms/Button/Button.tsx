@@ -38,6 +38,12 @@ const primaryStyles = css({
   boxShadow: `0 0 0 1px ${white.rgb}`,
 });
 
+const outlineStyles = css({
+  background: white.rgb,
+  color: cssVar('normalTextColor'),
+  border: `1px solid ${grey300.rgb}`,
+});
+
 const extraSlimStyles = css({
   padding: '6px 14px',
 });
@@ -68,11 +74,13 @@ type ButtonProps = {
   readonly children: TextChildren;
   readonly disabled?: boolean;
   readonly size?: 'extraSlim' | 'extraLarge';
+  readonly variant?: 'primary' | 'secondary' | 'outline';
 } & ButtonTypes;
 
 export const Button = ({
   primary = false,
   size,
+  variant = primary === true ? 'primary' : 'secondary',
   submit = primary,
   disabled = false,
 
@@ -86,6 +94,8 @@ export const Button = ({
       css={css([
         styles,
         primary && primaryStyles,
+        variant === 'primary' && primaryStyles,
+        variant === 'outline' && outlineStyles,
         size === 'extraSlim' && extraSlimStyles,
         size === 'extraLarge' && extraLargeStyles,
         disabled && disabledStyles,
@@ -100,6 +110,8 @@ export const Button = ({
       css={[
         styles,
         primary && primaryStyles,
+        variant === 'primary' && primaryStyles,
+        variant === 'outline' && outlineStyles,
         size === 'extraSlim' && extraSlimStyles,
         size === 'extraLarge' && extraLargeStyles,
         disabled && disabledStyles,
