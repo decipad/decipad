@@ -34,44 +34,10 @@ export const addTimeQuantity = (date: bigint, quantities: TimeQuantity) =>
     date
   );
 
-export const addTimeQuantities = (
-  quantities1: TimeQuantity,
-  quantities2: TimeQuantity
-): TimeQuantity => {
-  const quantitiesMap = new Map<Time.Unit, bigint>(quantities1.timeUnits);
-  for (const [unit, value] of quantities2.timeUnits.entries()) {
-    const existing = quantitiesMap.get(unit);
-    if (existing != null) {
-      quantitiesMap.set(unit, existing + value);
-    } else {
-      quantitiesMap.set(unit, value);
-    }
-  }
-  return new TimeQuantity(quantitiesMap);
-};
-
-export const negateTimeQuantity = (quantity: TimeQuantity) => {
-  const retMap = new Map();
-
-  quantity.timeUnits.forEach((quantity, unit) => {
-    retMap.set(unit, -quantity);
-  });
-
-  return new TimeQuantity(retMap);
-};
-
 export const convertTimeQuantityTo = (
-  quantity: TimeQuantity,
+  { timeUnits }: TimeQuantity,
   convertTo: Time.Unit
 ): Fraction => {
-  if (
-    quantity.timeUnitsDiff &&
-    quantity.timeUnitsDiff.size === 1 &&
-    quantity.timeUnitsDiff.has(convertTo)
-  ) {
-    return new Fraction(quantity.timeUnitsDiff.get(convertTo) as bigint);
-  }
-  const { timeUnits } = quantity;
   if (timeUnits.size === 0) {
     return new Fraction(0);
   }
@@ -81,21 +47,17 @@ export const convertTimeQuantityTo = (
 
   let accInMs = 0n;
   for (const [unit, value] of timeUnits.entries()) {
-    const convertRatio = convertToMs[unit];
-    if (!convertRatio) {
-      throw new TypeError(
-        `time quantity: don't know how to convert from ${unit}`
-      );
-    }
+    const convertRatio = getDefined(
+      convertToMs[unit],
+      `time quantity: don't know how to convert from ${unit}`
+    );
     accInMs += value * convertRatio;
   }
 
-  const convertRatio = convertToMs[convertTo];
-  if (!convertRatio) {
-    throw new TypeError(
-      `time quantity: don't know how to convert time quantity to ${convertTo}`
-    );
-  }
+  const convertRatio = getDefined(
+    convertToMs[convertTo],
+    `time quantity: don't know how to convert time quantity to ${convertTo}`
+  );
 
   return new Fraction(accInMs, convertRatio);
 };

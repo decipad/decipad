@@ -104,37 +104,6 @@ const timeUnitToIndex: Record<Time.Unit, number> = {
   millisecond: 11,
 };
 
-// fixme: this doesnt seem to be used. dead code?
-export const timeIndexToUnit: Record<number, Time.Unit> = {
-  0: 'millennium',
-  1: 'century',
-  2: 'decade',
-  3: 'year',
-  4: 'quarter',
-  5: 'month',
-  6: 'week',
-  7: 'day',
-  8: 'hour',
-  9: 'minute',
-  10: 'second',
-  11: 'millisecond',
-};
-
-export const timeUnitToNormalMax: Record<Time.Unit, number> = {
-  millennium: Infinity,
-  century: Infinity,
-  decade: Infinity,
-  year: Infinity,
-  quarter: 3,
-  month: 11,
-  week: Infinity,
-  day: Infinity,
-  hour: 24,
-  minute: 59,
-  second: 59,
-  millisecond: 999,
-};
-
 export const timeUnitFromUnit = (unit: Unit | string): Time.Unit => {
   const u = singular((unit as Unit).unit ?? unit);
   if (!timeUnits.has(u)) {
