@@ -114,6 +114,8 @@ export interface PlotElement extends BaseElement {
   sourceVarName: string;
   xColumnName: string;
   yColumnName: string;
+  sizeColumnName: string;
+  colorColumnName: string;
   children: [EmptyText];
 }
 

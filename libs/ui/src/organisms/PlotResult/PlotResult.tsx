@@ -2,9 +2,9 @@ import { FC } from 'react';
 import { VegaLite } from 'react-vega';
 import { VegaProps } from 'react-vega/lib/Vega';
 
-export type PlotResultProps = {
-  spec: VegaProps['spec'] | undefined;
-  data: VegaProps['data'] | undefined;
+export type IPlotResult = {
+  spec?: NonNullable<VegaProps['spec']>;
+  data?: NonNullable<VegaProps['data']>;
   onError: VegaProps['onError'];
 };
 
@@ -12,7 +12,7 @@ export const PlotResult = ({
   spec,
   data,
   onError,
-}: PlotResultProps): ReturnType<FC> => {
+}: IPlotResult): ReturnType<FC> => {
   if (!spec || !data) {
     return null;
   }

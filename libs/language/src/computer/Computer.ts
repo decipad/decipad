@@ -130,12 +130,15 @@ export const computeProgram = async (
 function* findNames(
   realm: ComputationRealm,
   program: AST.Block[],
-  [blockId, stmtIdx]: ValueLocation
+  [blockId, stmtIdx]: ValueLocation,
+  stopIfNotFound: boolean
 ): Iterable<AutocompleteName> {
   const { nodeTypes } = realm.inferContext;
   // Our search stops at this statement
   const findUntil = program.find((b) => b.id === blockId)?.args[stmtIdx];
-  if (!findUntil) return [];
+  if (stopIfNotFound && !findUntil) {
+    return [];
+  }
   for (const block of program) {
     for (const statement of block.args) {
       if (statement === findUntil) return;
@@ -236,10 +239,14 @@ export class Computer {
   /**
    * Get names for the autocomplete, and information about them
    */
-  getNamesDefinedBefore(location: ValueLocation): AutocompleteName[] {
+  getNamesDefinedBefore(
+    location: ValueLocation,
+    stopIfNotFound = true
+  ): AutocompleteName[] {
     const program = getGoodBlocks(this.previouslyParsed);
-
-    return Array.from(findNames(this.computationRealm, program, location));
+    return Array.from(
+      findNames(this.computationRealm, program, location, stopIfNotFound)
+    );
   }
 
   getStatement(blockId: string, statementIndex: number): AST.Statement | null {

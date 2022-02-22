@@ -23,4 +23,5 @@ export { WorkspaceMenu } from './WorkspaceMenu/WorkspaceMenu';
 export { WorkspaceNavigation } from './WorkspaceNavigation/WorkspaceNavigation';
 export { WorkspaceSwitcher } from './WorkspaceSwitcher/WorkspaceSwitcher';
 
-export type { PlotResultProps } from './PlotResult/PlotResult';
+export type { IPlotResult } from './PlotResult/PlotResult';
+export type { IPlotParams } from './PlotParams/PlotParams';

@@ -1,7 +1,8 @@
 import { FC } from 'react';
 import { css } from '@emotion/react';
 import { code, cssVar, grey200 } from '../../primitives';
-import { PlotParams, PlotResult, PlotResultProps } from '..';
+import { PlotParams, IPlotParams } from '../PlotParams/PlotParams';
+import { PlotResult, IPlotResult } from '../PlotResult/PlotResult';
 
 const plotBlockStyles = css(code, {
   border: `1px solid ${grey200.rgb}`,
@@ -20,53 +21,29 @@ const errorStyles = css({
   color: '#f55',
 });
 
-type StringSetter = (str: string) => void;
-
 interface PlotBlockProps {
   readOnly: boolean;
   errorMessage?: string;
-  sourceVarName: string;
-  sourceVarNameOptions: string[];
-  columnNameOptions: string[];
-  setSourceVarName: StringSetter;
-  xColumnName: string;
-  setXColumnName: StringSetter;
-  yColumnName: string;
-  setYColumnName: StringSetter;
-  result?: PlotResultProps;
+  plotParams: IPlotParams;
+  result: IPlotResult;
 }
 
 export const PlotBlock = ({
   readOnly,
   errorMessage,
-  sourceVarName,
-  sourceVarNameOptions,
-  columnNameOptions,
-  setSourceVarName,
-  xColumnName,
-  setXColumnName,
-  yColumnName,
-  setYColumnName,
+  plotParams,
   result,
 }: PlotBlockProps): ReturnType<FC> => {
   return (
     <div>
       <section css={plotBlockStyles}>
-        <PlotParams
-          sourceVarName={sourceVarName}
-          columnNameOptions={columnNameOptions}
-          sourceVarNameOptions={sourceVarNameOptions}
-          setSourceVarName={setSourceVarName}
-          xColumnName={xColumnName}
-          setXColumnName={setXColumnName}
-          yColumnName={yColumnName}
-          setYColumnName={setYColumnName}
-          readOnly={readOnly}
-        />
+        {!readOnly && <PlotParams {...plotParams} />}
         {errorMessage && <p css={errorStyles}>{errorMessage}</p>}
-        <output css={plotStyles} contentEditable={false}>
-          {result && <PlotResult {...result} />}
-        </output>
+        {result && (
+          <output css={plotStyles} contentEditable={false}>
+            <PlotResult {...result} />
+          </output>
+        )}
       </section>
     </div>
   );

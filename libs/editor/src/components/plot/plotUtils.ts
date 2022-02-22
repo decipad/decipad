@@ -1,16 +1,39 @@
 import { Result, SerializedType, OneResult } from '@decipad/language';
-import { PlotResultProps } from '@decipad/ui';
+import { IPlotResult } from '@decipad/ui';
 import Fraction from '@decipad/fraction';
 
-interface DisplayProps {
+type DisplayProps = {
   sourceVarName: string;
   xColumnName: string;
   yColumnName: string;
-}
+  sizeColumnName: string;
+  colorColumnName: string;
+};
 
-function encodingTypeForColumnType(
-  type: SerializedType
-): 'quantitative' | 'temporal' | 'ordinal' | 'nominal' {
+type DisplayType = 'quantitative' | 'temporal' | 'ordinal' | 'nominal';
+
+type PlotSpec = NonNullable<IPlotResult['spec']>;
+type EncodingSpec = {
+  field: string;
+  type: DisplayType;
+};
+type EncodingKey = 'x' | 'y' | 'size' | 'color';
+
+const displayPropsToEncoding: Record<string, EncodingKey> = {
+  xColumnName: 'x',
+  yColumnName: 'y',
+  sizeColumnName: 'size',
+  colorColumnName: 'color',
+};
+
+const relevantDisplayProps = [
+  'xColumnName',
+  'yColumnName',
+  'sizeColumnName',
+  'colorColumnName',
+];
+
+function encodingTypeForColumnType(type: SerializedType): DisplayType {
   switch (type.kind) {
     case 'date':
       return 'temporal';
@@ -21,48 +44,53 @@ function encodingTypeForColumnType(
   }
 }
 
+export function relevantColumnNames(displayProps: DisplayProps): string[] {
+  return [
+    displayProps.xColumnName,
+    displayProps.yColumnName,
+    displayProps.sizeColumnName,
+    displayProps.colorColumnName,
+  ].filter(Boolean) as string[];
+}
+
 export function specFromType(
   type: undefined | SerializedType,
   displayProps: DisplayProps
-): undefined | PlotResultProps['spec'] {
-  if (
-    !type ||
-    type.kind !== 'table' ||
-    !displayProps.xColumnName ||
-    !displayProps.yColumnName
-  ) {
+): undefined | IPlotResult['spec'] {
+  if (!type || type.kind !== 'table') {
     return;
   }
-  const columnNames = [displayProps.xColumnName, displayProps.yColumnName];
-
+  const columnNames = relevantColumnNames(displayProps);
   const columnIndexes = columnNames.map((name) =>
     type.columnNames.indexOf(name)
   );
-  if (columnIndexes.some((index) => index < 0)) {
-    return;
-  }
-  const [x, y] = columnIndexes.map((index) => type.columnTypes[index]);
+  const columnTypes = columnIndexes.map(
+    (index) => (index >= 0 && type.columnTypes[index]) || undefined
+  );
 
-  return {
+  const encoding = relevantDisplayProps.reduce((encodings, key, index) => {
+    const channelKey = displayPropsToEncoding[key];
+    const columnType = columnTypes[index];
+    if (columnType) {
+      // eslint-disable-next-line no-param-reassign
+      encodings[channelKey] = {
+        field: columnNames[index],
+        type: encodingTypeForColumnType(columnType),
+      };
+    }
+
+    return encodings;
+  }, {} as Record<EncodingKey, EncodingSpec>);
+
+  const spec: PlotSpec = {
     $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
     mark: { type: 'point', tooltip: true },
     data: { name: 'table' },
     width: 767,
-    encoding: {
-      x: {
-        field: displayProps.xColumnName,
-        type: encodingTypeForColumnType(x),
-      },
-      y: {
-        field: displayProps.yColumnName,
-        type: encodingTypeForColumnType(y),
-      },
-      size: {
-        field: displayProps.yColumnName,
-        type: encodingTypeForColumnType(y),
-      },
-    },
+    encoding,
   };
+
+  return spec;
 }
 
 type AllowedPlotValue = string | boolean | number | Date;
@@ -89,7 +117,7 @@ function makeWide(
   const rows: Array<Array<[string, AllowedPlotValue]>> = [];
   let first = true;
   for (const [key, values] of Object.entries(table)) {
-    if (!values) {
+    if (!key || !values) {
       continue;
     }
     // eslint-disable-next-line no-loop-func
@@ -109,25 +137,21 @@ function makeWide(
 export function resultToPlotResultData(
   result: undefined | Result<'table'>,
   displayProps: DisplayProps
-): undefined | PlotResultProps['data'] {
+): undefined | IPlotResult['data'] {
   if (!result || result.type.kind !== 'table') {
     return;
   }
-  const relevantColumnNames = [
-    displayProps.xColumnName,
-    displayProps.yColumnName,
-  ];
-  const columns: Array<[SerializedType, OneResult[]]> = relevantColumnNames.map(
-    (columnName): [SerializedType, OneResult[]] => {
+  const columnNames = relevantColumnNames(displayProps);
+  const columnsTypesAndResults: Array<[SerializedType, OneResult[]]> =
+    columnNames.map((columnName): [SerializedType, OneResult[]] => {
       const index = result.type.columnNames.indexOf(columnName);
       return [result.type.columnTypes[index], result.value[index]];
-    }
-  );
+    });
   const returnValue: Record<string, Array<AllowedPlotValue>> = {};
-  relevantColumnNames.forEach((columnName, index) => {
-    const [type, values] = columns[index];
-
+  columnNames.forEach((columnName, index) => {
+    const [type, values] = columnsTypesAndResults[index];
     returnValue[columnName] = toPlotColumn(type, values);
   });
-  return { table: makeWide(returnValue) };
+  const table = makeWide(returnValue);
+  return { table };
 }

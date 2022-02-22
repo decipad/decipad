@@ -4,12 +4,31 @@ import { ReactEditor } from 'slate-react';
 import { useEditorState } from '@udecode/plate';
 import { dequal } from 'dequal';
 import { useResults } from '@decipad/react-contexts';
-import { organisms, PlotResultProps } from '@decipad/ui';
+import { organisms } from '@decipad/ui';
 import { Result } from '@decipad/language';
-import { ELEMENT_PLOT } from '@decipad/editor-types';
+import { ELEMENT_PLOT, PlotElement } from '@decipad/editor-types';
 import { PlateComponent } from '../../types';
 import { useComputer } from '../../contexts/Computer';
-import { specFromType, resultToPlotResultData } from './utils';
+import { specFromType, resultToPlotResultData } from './plotUtils';
+
+const useMutatorCallback = (
+  propName: keyof PlotElement,
+  editor: ReactEditor,
+  element: PlotElement
+) => {
+  return useCallback(
+    (newValue: string) => {
+      const at = ReactEditor.findPath(editor, element);
+      const mutation: Partial<PlotElement> = {
+        [propName]: newValue,
+      };
+      Transforms.setNodes(editor, mutation, {
+        at,
+      });
+    },
+    [editor, element, propName]
+  );
+};
 
 export const PlotBlock: PlateComponent = ({
   attributes,
@@ -33,39 +52,26 @@ export const PlotBlock: PlateComponent = ({
   const { blockResults } = useResults();
   const computer = useComputer();
 
-  const setSourceVarName = useCallback(
-    (sourceVarName: string) => {
-      const at = ReactEditor.findPath(editor, element);
-      Transforms.setNodes(editor, { sourceVarName } as typeof element, {
-        at,
-      });
-    },
-    [editor, element]
+  const setSourceVarName = useMutatorCallback('sourceVarName', editor, element);
+  const setXColumnName = useMutatorCallback('xColumnName', editor, element);
+  const setYColumnName = useMutatorCallback('yColumnName', editor, element);
+  const setSizeColumnName = useMutatorCallback(
+    'sizeColumnName',
+    editor,
+    element
   );
-
-  const setXColumnName = useCallback(
-    (xColumnName: string) => {
-      const at = ReactEditor.findPath(editor, element);
-      Transforms.setNodes(editor, { xColumnName } as typeof element, {
-        at,
-      });
-    },
-    [editor, element]
-  );
-
-  const setYColumnName = useCallback(
-    (yColumnName: string) => {
-      const at = ReactEditor.findPath(editor, element);
-      Transforms.setNodes(editor, { yColumnName } as typeof element, {
-        at,
-      });
-    },
-    [editor, element]
+  const setColorColumnName = useMutatorCallback(
+    'colorColumnName',
+    editor,
+    element
   );
 
   useEffect(() => {
     (async () => {
-      const names = await computer.getNamesDefinedBefore([element.id, 0]);
+      const names = await computer.getNamesDefinedBefore(
+        [element.id, 1],
+        false
+      );
       const tableNames = names
         .filter((name) => name.type.kind === 'table')
         .map((name) => name.name);
@@ -82,7 +88,10 @@ export const PlotBlock: PlateComponent = ({
 
   useEffect(() => {
     (async () => {
-      const names = await computer.getNamesDefinedBefore([element.id, 0]);
+      const names = await computer.getNamesDefinedBefore(
+        [element.id, 0],
+        false
+      );
       const name = names.find(
         (varName) => varName.name === element.sourceVarName
       );
@@ -108,16 +117,19 @@ export const PlotBlock: PlateComponent = ({
 
   const identifiedResult = blockResults[element.id];
   const result = identifiedResult?.results[0];
-  const display = {
-    sourceVarName: element.sourceVarName,
-    xColumnName: element.xColumnName,
-    yColumnName: element.yColumnName,
+  const plotResult: organisms.IPlotResult = {
+    spec: specFromType(result?.type, element),
+    data: resultToPlotResultData(result as Result<'table'>, element),
+    onError: (err: Error) => setError(err.message),
   };
-  const plotResult: PlotResultProps = {
-    spec: specFromType(result?.type, display),
-    data: resultToPlotResultData(result as Result<'table'>, display),
-    onError: (err) => setError(err.message),
-  };
+
+  const {
+    sourceVarName,
+    xColumnName,
+    yColumnName,
+    sizeColumnName,
+    colorColumnName,
+  } = element;
 
   // IMPORTANT NOTE: do not remove the children elements from rendering.
   // Even though they're one element with an empty text property, their absence triggers
@@ -132,14 +144,20 @@ export const PlotBlock: PlateComponent = ({
         <organisms.PlotBlock
           readOnly={false} // TODO: get this from somewhere
           errorMessage={identifiedResult?.error?.message || error}
-          sourceVarNameOptions={sourceVarNameOptions}
-          columnNameOptions={columnNameOptions}
-          sourceVarName={element.sourceVarName}
-          setSourceVarName={setSourceVarName}
-          xColumnName={element.xColumnName}
-          setXColumnName={setXColumnName}
-          yColumnName={element.yColumnName}
-          setYColumnName={setYColumnName}
+          plotParams={{
+            sourceVarNameOptions,
+            columnNameOptions,
+            sourceVarName,
+            xColumnName,
+            yColumnName,
+            sizeColumnName,
+            colorColumnName,
+            setSourceVarName,
+            setXColumnName,
+            setYColumnName,
+            setSizeColumnName,
+            setColorColumnName,
+          }}
           result={plotResult}
         />
       </div>
