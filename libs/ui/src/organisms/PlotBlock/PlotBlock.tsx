@@ -5,6 +5,8 @@ import { ErrorMessage } from '../../atoms';
 import { PlotParams, IPlotParams } from '../PlotParams/PlotParams';
 import { PlotResult, IPlotResult } from '../PlotResult/PlotResult';
 
+export type { IPlotParams, IPlotResult };
+
 const plotBlockStyles = css(code, {
   border: `1px solid ${grey200.rgb}`,
   borderRadius: '12px',
@@ -18,7 +20,7 @@ const plotStyles = css({
   padding: '8px',
 });
 
-interface PlotBlockProps {
+export interface PlotBlockProps {
   readOnly: boolean;
   errorMessage?: string;
   plotParams: IPlotParams;

@@ -28,7 +28,7 @@ const params: IPlotParams = {
 };
 
 export default {
-  title: 'Organisms / Plot Params',
+  title: 'Organisms / Plots / Plot Params',
   component: PlotParams,
 } as Meta;
 
