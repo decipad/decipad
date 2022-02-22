@@ -45,12 +45,7 @@ export const EditorInteractiveInput = ({
       onChangeName={onChangeName}
       readOnly={readOnly}
     >
-      <input
-        {...valueInputProps}
-        css={numberInputStyles}
-        placeholder="10"
-        readOnly={readOnly}
-      />
+      <input {...valueInputProps} css={numberInputStyles} placeholder="10" />
     </Interactive>
   );
 };
