@@ -158,6 +158,5 @@ export function resultToPlotResultData(
     const [type, values] = columnsTypesAndResults[index];
     returnValue[columnName] = toPlotColumn(type, values);
   });
-  const table = makeWide(returnValue);
-  return { table };
+  return { table: makeWide(returnValue) };
 }

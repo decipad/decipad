@@ -1,0 +1,35 @@
+import { Meta, Story } from '@storybook/react';
+import { PlotParams, IPlotParams } from './PlotParams';
+
+const props: Record<string, string> = {};
+
+const setter = (prop: string) => (value: string) => {
+  props[prop] = value;
+};
+
+const params: IPlotParams = {
+  sourceVarName: 'source var name',
+  sourceVarNameOptions: [
+    'source var name option 1',
+    'source var name option 2',
+  ],
+  columnNameOptions: ['column name option 1', 'column name option 2'],
+  markType: 'circle',
+  xColumnName: 'x column name',
+  yColumnName: 'y column name',
+  sizeColumnName: 'size column name',
+  colorColumnName: 'color column name',
+  setSourceVarName: setter('sourceVarName'),
+  setMarkType: setter('markType'),
+  setXColumnName: setter('xColumnName'),
+  setYColumnName: setter('yColumnName'),
+  setSizeColumnName: setter('sizeColumnName'),
+  setColorColumnName: setter('colorColumnName'),
+};
+
+export default {
+  title: 'Organisms / Plot Params',
+  component: PlotParams,
+} as Meta;
+
+export const Normal: Story = () => <PlotParams {...params} />;
