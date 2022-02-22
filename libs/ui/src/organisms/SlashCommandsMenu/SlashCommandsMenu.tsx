@@ -2,7 +2,7 @@ import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
 import { useWindowListener } from '@decipad/react-utils';
 import { SlashCommandsMenuItem } from '../../atoms';
-import { Shapes, Table, Text } from '../../icons';
+import { Placeholder, Shapes, Table, Text } from '../../icons';
 import { SlashCommandsMenuGroup } from '../../molecules';
 import {
   black,
@@ -39,6 +39,25 @@ type SlashCommandItem = Omit<
 };
 const groups: ReadonlyArray<SlashCommandGroup> = [
   {
+    title: 'Interactivity',
+    items: [
+      {
+        command: 'input',
+        title: 'Number Field',
+        description: 'Add an input users can interact with',
+        icon: <Placeholder />,
+        extraSearchTerms: [],
+      },
+      {
+        command: 'input-slider',
+        title: 'Number Slider',
+        description: 'Add a slider users can interact with',
+        icon: <Placeholder />,
+        extraSearchTerms: [],
+      },
+    ],
+  },
+  {
     title: 'Data',
     items: [
       {
@@ -52,20 +71,6 @@ const groups: ReadonlyArray<SlashCommandGroup> = [
           'language block',
           'model block',
         ],
-      },
-      {
-        command: 'input',
-        title: 'Input',
-        description: 'Input field',
-        icon: <Table />,
-        extraSearchTerms: [],
-      },
-      {
-        command: 'input-slider',
-        title: 'Slider',
-        description: 'Slider input field',
-        icon: <Table />,
-        extraSearchTerms: [],
       },
       {
         command: 'table',
