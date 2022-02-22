@@ -114,9 +114,11 @@ export const Interactive = ({
               placeholder="VariableName"
               readOnly={readOnly}
             />
-            <span css={iconWrapperStyles}>
-              <Ellipsis />
-            </span>
+            {!readOnly && (
+              <span css={iconWrapperStyles}>
+                <Ellipsis />
+              </span>
+            )}
           </div>
           {children}
         </div>
