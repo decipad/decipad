@@ -28,7 +28,7 @@ const displayPropsToEncoding: Record<string, EncodingKey> = {
   colorColumnName: 'color',
 };
 
-const relevantDataDisplayProps = [
+const relevantDataDisplayProps: Array<keyof DisplayProps> = [
   'xColumnName',
   'yColumnName',
   'sizeColumnName',
@@ -70,13 +70,18 @@ export function specFromType(
     (index) => (index >= 0 && type.columnTypes[index]) || undefined
   );
 
-  const encoding = relevantDataDisplayProps.reduce((encodings, key, index) => {
+  const encoding = relevantDataDisplayProps.reduce((encodings, key) => {
     const channelKey = displayPropsToEncoding[key];
-    const columnType = columnTypes[index];
+    const columnName = displayProps[key];
+    if (!columnName) {
+      return encodings;
+    }
+    const columnIndex = columnNames.indexOf(columnName);
+    const columnType = columnTypes[columnIndex];
     if (columnType) {
       // eslint-disable-next-line no-param-reassign
       encodings[channelKey] = {
-        field: columnNames[index],
+        field: columnNames[columnIndex],
         type: encodingTypeForColumnType(columnType),
       };
     }

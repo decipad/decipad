@@ -1,6 +1,8 @@
 import { FC, ReactNode } from 'react';
+import { css } from '@emotion/react';
 import { PlotElement } from '@decipad/editor-types';
 import { LabeledInput } from '../../atoms';
+import { p12Medium } from '../../primitives';
 
 type StringSetter = (str: string) => void;
 
@@ -40,6 +42,25 @@ const markTypes: Array<PlotElement['markType']> = [
   'rule',
 ];
 
+const selectStyles = css({
+  ...p12Medium,
+});
+
+const containerStyles = css({
+  display: 'grid',
+  padding: '6px 12px',
+  marginBottom: '8px',
+  tableLayout: 'auto',
+});
+
+const mainPropsStyles = css({
+  display: 'grid',
+});
+
+const channelPropsStyles = css({
+  display: 'grid',
+});
+
 const SelectInput = ({
   name,
   value,
@@ -48,9 +69,10 @@ const SelectInput = ({
   children,
 }: SelectInputProps): ReturnType<FC> => {
   return (
-    <div>
+    <div css={selectStyles}>
       <LabeledInput forId={name} text={labelText}>
         <select
+          css={selectStyles}
           id={name}
           onChange={(ev) => {
             setValue(ev.target.value);
@@ -109,56 +131,59 @@ export const PlotParams = ({
   );
 
   return (
-    <div>
-      <SelectInput
-        name="sourceVarName"
-        labelText="Source var name"
-        setValue={setSourceVarName}
-        value={sourceVarName}
-      >
-        {sourceVarNameOptionsOptions}
-      </SelectInput>
-      <SelectInput
-        name="markType"
-        labelText="Mark type"
-        setValue={setMarkType}
-        value={markType}
-      >
-        {markTypeOptions}
-      </SelectInput>
-      <hr />
-      <SelectInput
-        name="xColumnName"
-        labelText="Horizontal values"
-        setValue={setXColumnName}
-        value={xColumnName}
-      >
-        {columnOptions}
-      </SelectInput>
-      <SelectInput
-        name="yColumnName"
-        labelText="Vertical values"
-        setValue={setYColumnName}
-        value={yColumnName}
-      >
-        {columnOptions}
-      </SelectInput>
-      <SelectInput
-        name="sizeColumnName"
-        labelText="Size values"
-        setValue={setSizeColumnName}
-        value={sizeColumnName}
-      >
-        {columnOptions}
-      </SelectInput>
-      <SelectInput
-        name="colorColumnName"
-        labelText="Color values"
-        setValue={setColorColumnName}
-        value={colorColumnName}
-      >
-        {columnOptions}
-      </SelectInput>
+    <div css={containerStyles}>
+      <div css={mainPropsStyles}>
+        <SelectInput
+          name="sourceVarName"
+          labelText="Source var name"
+          setValue={setSourceVarName}
+          value={sourceVarName}
+        >
+          {sourceVarNameOptionsOptions}
+        </SelectInput>
+        <SelectInput
+          name="markType"
+          labelText="Mark type"
+          setValue={setMarkType}
+          value={markType}
+        >
+          {markTypeOptions}
+        </SelectInput>
+      </div>
+      <div css={channelPropsStyles}>
+        <SelectInput
+          name="xColumnName"
+          labelText="Horizontal values"
+          setValue={setXColumnName}
+          value={xColumnName}
+        >
+          {columnOptions}
+        </SelectInput>
+        <SelectInput
+          name="yColumnName"
+          labelText="Vertical values"
+          setValue={setYColumnName}
+          value={yColumnName}
+        >
+          {columnOptions}
+        </SelectInput>
+        <SelectInput
+          name="sizeColumnName"
+          labelText="Size values"
+          setValue={setSizeColumnName}
+          value={sizeColumnName}
+        >
+          {columnOptions}
+        </SelectInput>
+        <SelectInput
+          name="colorColumnName"
+          labelText="Color values"
+          setValue={setColorColumnName}
+          value={colorColumnName}
+        >
+          {columnOptions}
+        </SelectInput>
+      </div>
     </div>
   );
 };
