@@ -112,6 +112,17 @@ export interface FetchElement extends BaseElement {
 export interface PlotElement extends BaseElement {
   type: typeof ELEMENT_PLOT;
   sourceVarName: string;
+  markType:
+    | 'bar'
+    | 'circle'
+    | 'square'
+    | 'tick'
+    | 'line'
+    | 'area'
+    | 'point'
+    | 'rule'
+    | 'geoshape'
+    | 'text';
   xColumnName: string;
   yColumnName: string;
   sizeColumnName: string;

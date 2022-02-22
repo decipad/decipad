@@ -1,4 +1,5 @@
 import { FC, ReactNode } from 'react';
+import { PlotElement } from '@decipad/editor-types';
 import { LabeledInput } from '../../atoms';
 
 type StringSetter = (str: string) => void;
@@ -7,6 +8,8 @@ export interface IPlotParams {
   sourceVarName: string;
   sourceVarNameOptions: string[];
   setSourceVarName: StringSetter;
+  markType: PlotElement['markType'];
+  setMarkType: StringSetter;
   columnNameOptions: string[];
   xColumnName: string;
   setXColumnName: StringSetter;
@@ -25,6 +28,17 @@ interface SelectInputProps {
   setValue: StringSetter;
   children: ReactNode;
 }
+
+const markTypes: Array<PlotElement['markType']> = [
+  'bar',
+  'circle',
+  'square',
+  'tick',
+  'line',
+  'area',
+  'point',
+  'rule',
+];
 
 const SelectInput = ({
   name,
@@ -55,6 +69,8 @@ export const PlotParams = ({
   sourceVarNameOptions,
   columnNameOptions,
   setSourceVarName,
+  markType,
+  setMarkType,
   xColumnName,
   setXColumnName,
   yColumnName,
@@ -84,6 +100,14 @@ export const PlotParams = ({
     ))
   );
 
+  const markTypeOptions = [emptyColumnOption].concat(
+    markTypes.map((mark) => (
+      <option key={mark} value={mark}>
+        {mark}
+      </option>
+    ))
+  );
+
   return (
     <div>
       <SelectInput
@@ -93,6 +117,14 @@ export const PlotParams = ({
         value={sourceVarName}
       >
         {sourceVarNameOptionsOptions}
+      </SelectInput>
+      <SelectInput
+        name="markType"
+        labelText="Mark type"
+        setValue={setMarkType}
+        value={markType}
+      >
+        {markTypeOptions}
       </SelectInput>
       <hr />
       <SelectInput

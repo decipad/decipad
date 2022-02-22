@@ -53,6 +53,7 @@ export const PlotBlock: PlateComponent = ({
   const computer = useComputer();
 
   const setSourceVarName = useMutatorCallback('sourceVarName', editor, element);
+  const setMarkType = useMutatorCallback('markType', editor, element);
   const setXColumnName = useMutatorCallback('xColumnName', editor, element);
   const setYColumnName = useMutatorCallback('yColumnName', editor, element);
   const setSizeColumnName = useMutatorCallback(
@@ -121,6 +122,7 @@ export const PlotBlock: PlateComponent = ({
     spec: specFromType(result?.type, element),
     data: resultToPlotResultData(result as Result<'table'>, element),
     onError: (err: Error) => setError(err.message),
+    onNewView: () => setError(''),
   };
 
   const {
@@ -129,6 +131,7 @@ export const PlotBlock: PlateComponent = ({
     yColumnName,
     sizeColumnName,
     colorColumnName,
+    markType,
   } = element;
 
   // IMPORTANT NOTE: do not remove the children elements from rendering.
@@ -148,11 +151,13 @@ export const PlotBlock: PlateComponent = ({
             sourceVarNameOptions,
             columnNameOptions,
             sourceVarName,
+            markType,
             xColumnName,
             yColumnName,
             sizeColumnName,
             colorColumnName,
             setSourceVarName,
+            setMarkType,
             setXColumnName,
             setYColumnName,
             setSizeColumnName,

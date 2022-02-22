@@ -1,9 +1,11 @@
 import { Result, SerializedType, OneResult } from '@decipad/language';
 import { IPlotResult } from '@decipad/ui';
 import Fraction from '@decipad/fraction';
+import { PlotElement } from '@decipad/editor-types';
 
 type DisplayProps = {
   sourceVarName: string;
+  markType: PlotElement['markType'];
   xColumnName: string;
   yColumnName: string;
   sizeColumnName: string;
@@ -26,7 +28,7 @@ const displayPropsToEncoding: Record<string, EncodingKey> = {
   colorColumnName: 'color',
 };
 
-const relevantDisplayProps = [
+const relevantDataDisplayProps = [
   'xColumnName',
   'yColumnName',
   'sizeColumnName',
@@ -68,7 +70,7 @@ export function specFromType(
     (index) => (index >= 0 && type.columnTypes[index]) || undefined
   );
 
-  const encoding = relevantDisplayProps.reduce((encodings, key, index) => {
+  const encoding = relevantDataDisplayProps.reduce((encodings, key, index) => {
     const channelKey = displayPropsToEncoding[key];
     const columnType = columnTypes[index];
     if (columnType) {
@@ -84,9 +86,8 @@ export function specFromType(
 
   const spec: PlotSpec = {
     $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
-    mark: { type: 'point', tooltip: true },
+    mark: { type: displayProps.markType, tooltip: true },
     data: { name: 'table' },
-    width: 767,
     encoding,
   };
 

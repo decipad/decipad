@@ -26,7 +26,14 @@ const VOID_TYPE_PROPERTIES = {
     'data-provider',
     'data-varname',
   ],
-  [ELEMENT_PLOT]: ['sourceVarName', 'xColumnName', 'yColumnName'],
+  [ELEMENT_PLOT]: [
+    'sourceVarName',
+    'markType',
+    'xColumnName',
+    'yColumnName',
+    'sizeColumnName',
+    'colorColumnName',
+  ],
 };
 
 const withNormalizeVoid = (): WithOverride => (editor) => {

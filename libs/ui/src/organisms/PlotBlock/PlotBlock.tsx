@@ -1,6 +1,7 @@
 import { FC } from 'react';
 import { css } from '@emotion/react';
 import { code, cssVar, grey200 } from '../../primitives';
+import { ErrorMessage } from '../../atoms';
 import { PlotParams, IPlotParams } from '../PlotParams/PlotParams';
 import { PlotResult, IPlotResult } from '../PlotResult/PlotResult';
 
@@ -15,10 +16,6 @@ const plotStyles = css({
   backgroundColor: cssVar('highlightColor'),
   display: 'grid',
   padding: '8px',
-});
-
-const errorStyles = css({
-  color: '#f55',
 });
 
 interface PlotBlockProps {
@@ -38,7 +35,7 @@ export const PlotBlock = ({
     <div>
       <section css={plotBlockStyles}>
         {!readOnly && <PlotParams {...plotParams} />}
-        {errorMessage && <p css={errorStyles}>{errorMessage}</p>}
+        {errorMessage && <ErrorMessage message={errorMessage} />}
         {result && (
           <output css={plotStyles} contentEditable={false}>
             <PlotResult {...result} />
