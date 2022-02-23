@@ -70,7 +70,7 @@ export const PlotBlock: PlateComponent = ({
   useEffect(() => {
     (async () => {
       const names = await computer.getNamesDefinedBefore(
-        [element.id, 1],
+        [element.id, 0],
         false
       );
       const tableNames = names
