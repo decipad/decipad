@@ -1,5 +1,6 @@
 import { Meta, Story } from '@storybook/react';
-import { PlotBlock, PlotBlockProps, IPlotResult } from './PlotBlock';
+import { ComponentProps } from 'react';
+import { PlotBlock } from './PlotBlock';
 
 const props: Record<string, string> = {};
 
@@ -7,7 +8,7 @@ const setter = (prop: string) => (value: string) => {
   props[prop] = value;
 };
 
-const plotResult: IPlotResult = {
+const plotResult: ComponentProps<typeof PlotBlock>['result'] = {
   onError: (err: Error) => {
     throw err;
   },
@@ -36,7 +37,7 @@ const plotResult: IPlotResult = {
   },
 };
 
-const params: PlotBlockProps = {
+const params: ComponentProps<typeof PlotBlock> = {
   readOnly: false,
   errorMessage: '',
   plotParams: {

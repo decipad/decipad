@@ -1,14 +1,10 @@
 import { render } from '@testing-library/react';
-import {
-  PlotBlock,
-  IPlotResult,
-  PlotBlockProps,
-  IPlotParams,
-} from './PlotBlock';
+import { ComponentProps } from 'react';
+import { PlotBlock } from './PlotBlock';
 
 const props: Record<string, string> = {};
 
-const result: IPlotResult = {
+const result: ComponentProps<typeof PlotBlock>['result'] = {
   onError: (err: Error) => {
     throw err;
   },
@@ -41,7 +37,7 @@ const setter = (prop: string) => (value: string) => {
   props[prop] = value;
 };
 
-const plotParams: IPlotParams = {
+const plotParams: ComponentProps<typeof PlotBlock>['plotParams'] = {
   sourceVarName: 'source var name',
   sourceVarNameOptions: [
     'source var name option 1',
@@ -61,7 +57,7 @@ const plotParams: IPlotParams = {
   setColorColumnName: setter('colorColumnName'),
 };
 
-const plotProps: PlotBlockProps = {
+const plotProps: ComponentProps<typeof PlotBlock> = {
   readOnly: false,
   result,
   plotParams,

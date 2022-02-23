@@ -1,7 +1,8 @@
 import { render } from '@testing-library/react';
-import { PlotResult, IPlotResult } from './PlotResult';
+import type { ComponentProps } from 'react';
+import { PlotResult } from './PlotResult';
 
-const plotResult: IPlotResult = {
+const plotResult: ComponentProps<typeof PlotResult> = {
   onError: (err: Error) => {
     throw err;
   },

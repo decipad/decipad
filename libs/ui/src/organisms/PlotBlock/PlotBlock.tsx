@@ -1,11 +1,10 @@
 import { FC } from 'react';
 import { css } from '@emotion/react';
+import type { ComponentProps } from 'react';
 import { code, cssVar, grey200 } from '../../primitives';
 import { ErrorMessage } from '../../atoms';
-import { PlotParams, IPlotParams } from '../PlotParams/PlotParams';
-import { PlotResult, IPlotResult } from '../PlotResult/PlotResult';
-
-export type { IPlotParams, IPlotResult };
+import { PlotParams } from '../PlotParams/PlotParams';
+import { PlotResult } from '../PlotResult/PlotResult';
 
 const plotBlockStyles = css(code, {
   border: `1px solid ${grey200.rgb}`,
@@ -20,11 +19,11 @@ const plotStyles = css({
   padding: '8px',
 });
 
-export interface PlotBlockProps {
+interface PlotBlockProps {
   readOnly: boolean;
   errorMessage?: string;
-  plotParams: IPlotParams;
-  result: IPlotResult;
+  plotParams: ComponentProps<typeof PlotParams>;
+  result: ComponentProps<typeof PlotResult>;
 }
 
 export const PlotBlock = ({

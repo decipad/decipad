@@ -5,6 +5,7 @@ import { useResults } from '@decipad/react-contexts';
 import { organisms } from '@decipad/ui';
 import { Result } from '@decipad/language';
 import { ELEMENT_PLOT } from '@decipad/editor-types';
+import type { ComponentProps } from 'react';
 import { PlateComponent } from '../../types';
 import { useComputer } from '../../contexts/Computer';
 import { specFromType, resultToPlotResultData } from './plotUtils';
@@ -110,7 +111,7 @@ export const PlotBlock: PlateComponent = ({
 
   const identifiedResult = blockResults[element.id];
   const result = identifiedResult?.results[0];
-  const plotResult: organisms.IPlotResult = {
+  const plotResult: ComponentProps<typeof organisms.PlotBlock>['result'] = {
     spec: specFromType(result?.type, element),
     data: resultToPlotResultData(result as Result<'table'>, element),
     onError: (err: Error) => setError(err.message),

@@ -15,5 +15,3 @@ export * from './lib/shared';
 
 // TODO temporary while some visual components are not in `ui`
 export * as icons from './icons';
-
-export type { IPlotResult, IPlotParams } from './organisms';

@@ -1,7 +1,8 @@
+import type { ComponentProps } from 'react';
 import { Result, SerializedType, OneResult } from '@decipad/language';
-import { IPlotResult } from '@decipad/ui';
 import Fraction from '@decipad/fraction';
 import { PlotElement } from '@decipad/editor-types';
+import { organisms } from '@decipad/ui';
 
 type DisplayProps = {
   sourceVarName: string;
@@ -14,7 +15,9 @@ type DisplayProps = {
 
 type DisplayType = 'quantitative' | 'temporal' | 'ordinal' | 'nominal';
 
-type PlotSpec = NonNullable<IPlotResult['spec']>;
+type PlotSpec = NonNullable<
+  ComponentProps<typeof organisms.PlotResult>['spec']
+>;
 type EncodingSpec = {
   field: string;
   type: DisplayType;
@@ -58,7 +61,7 @@ export function relevantColumnNames(displayProps: DisplayProps): string[] {
 export function specFromType(
   type: undefined | SerializedType,
   displayProps: DisplayProps
-): undefined | IPlotResult['spec'] {
+): undefined | ComponentProps<typeof organisms.PlotResult>['spec'] {
   if (!type || type.kind !== 'table') {
     return;
   }
@@ -143,7 +146,7 @@ function makeWide(
 export function resultToPlotResultData(
   result: undefined | Result<'table'>,
   displayProps: DisplayProps
-): undefined | IPlotResult['data'] {
+): undefined | ComponentProps<typeof organisms.PlotResult>['data'] {
   if (!result || result.type.kind !== 'table') {
     return;
   }

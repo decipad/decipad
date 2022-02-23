@@ -6,7 +6,7 @@ import { p12Medium } from '../../primitives';
 
 type StringSetter = (str: string) => void;
 
-export interface IPlotParams {
+interface PlotParamsProps {
   sourceVarName: string;
   sourceVarNameOptions: string[];
   setSourceVarName: StringSetter;
@@ -101,7 +101,7 @@ export const PlotParams = ({
   setSizeColumnName,
   colorColumnName,
   setColorColumnName,
-}: IPlotParams): ReturnType<FC> => {
+}: PlotParamsProps): ReturnType<FC> => {
   const emptyColumnOption = (
     <option key="__none" value="">
       -

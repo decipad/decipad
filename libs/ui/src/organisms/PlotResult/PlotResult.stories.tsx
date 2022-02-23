@@ -1,7 +1,8 @@
+import type { ComponentProps } from 'react';
 import { Meta, Story } from '@storybook/react';
-import { PlotResult, IPlotResult } from './PlotResult';
+import { PlotResult } from './PlotResult';
 
-const params: IPlotResult = {
+const params: ComponentProps<typeof PlotResult> = {
   onError: (err) => {
     throw err;
   },

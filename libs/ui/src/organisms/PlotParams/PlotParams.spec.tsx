@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { PlotParams, IPlotParams } from './PlotParams';
+import type { ComponentProps } from 'react';
+import { PlotParams } from './PlotParams';
 
 const expectedPropToLabelName = {
   sourceVarName: 'Source var name:',
@@ -18,7 +19,7 @@ describe('PlotParams', () => {
     props[prop] = value;
   };
 
-  const params: IPlotParams = {
+  const params: ComponentProps<typeof PlotParams> = {
     sourceVarName: 'source var name',
     sourceVarNameOptions: [
       'source var name option 1',

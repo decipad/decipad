@@ -1,5 +1,6 @@
+import { ComponentProps } from 'react';
 import { Meta, Story } from '@storybook/react';
-import { PlotParams, IPlotParams } from './PlotParams';
+import { PlotParams } from './PlotParams';
 
 const props: Record<string, string> = {};
 
@@ -7,7 +8,7 @@ const setter = (prop: string) => (value: string) => {
   props[prop] = value;
 };
 
-const params: IPlotParams = {
+const params: ComponentProps<typeof PlotParams> = {
   sourceVarName: 'source var name',
   sourceVarNameOptions: [
     'source var name option 1',

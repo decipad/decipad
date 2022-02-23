@@ -24,6 +24,3 @@ export { TableResult } from './TableResult/TableResult';
 export { WorkspaceMenu } from './WorkspaceMenu/WorkspaceMenu';
 export { WorkspaceNavigation } from './WorkspaceNavigation/WorkspaceNavigation';
 export { WorkspaceSwitcher } from './WorkspaceSwitcher/WorkspaceSwitcher';
-
-export type { IPlotResult } from './PlotResult/PlotResult';
-export type { IPlotParams } from './PlotParams/PlotParams';
