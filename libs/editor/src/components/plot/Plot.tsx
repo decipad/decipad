@@ -1,34 +1,14 @@
-import { useCallback, useState, useEffect } from 'react';
-import { Transforms } from 'slate';
-import { ReactEditor } from 'slate-react';
+import { useState, useEffect } from 'react';
 import { useEditorState } from '@udecode/plate';
 import { dequal } from 'dequal';
 import { useResults } from '@decipad/react-contexts';
 import { organisms } from '@decipad/ui';
 import { Result } from '@decipad/language';
-import { ELEMENT_PLOT, PlotElement } from '@decipad/editor-types';
+import { ELEMENT_PLOT } from '@decipad/editor-types';
 import { PlateComponent } from '../../types';
 import { useComputer } from '../../contexts/Computer';
 import { specFromType, resultToPlotResultData } from './plotUtils';
-
-const useMutatorCallback = (
-  propName: keyof PlotElement,
-  editor: ReactEditor,
-  element: PlotElement
-) => {
-  return useCallback(
-    (newValue: string) => {
-      const at = ReactEditor.findPath(editor, element);
-      const mutation: Partial<PlotElement> = {
-        [propName]: newValue,
-      };
-      Transforms.setNodes(editor, mutation, {
-        at,
-      });
-    },
-    [editor, element, propName]
-  );
-};
+import { useElementMutatorCallback } from '../../utils/useElementMutatorCallback';
 
 export const PlotBlock: PlateComponent = ({
   attributes,
@@ -52,16 +32,28 @@ export const PlotBlock: PlateComponent = ({
   const { blockResults } = useResults();
   const computer = useComputer();
 
-  const setSourceVarName = useMutatorCallback('sourceVarName', editor, element);
-  const setMarkType = useMutatorCallback('markType', editor, element);
-  const setXColumnName = useMutatorCallback('xColumnName', editor, element);
-  const setYColumnName = useMutatorCallback('yColumnName', editor, element);
-  const setSizeColumnName = useMutatorCallback(
+  const setSourceVarName = useElementMutatorCallback(
+    'sourceVarName',
+    editor,
+    element
+  );
+  const setMarkType = useElementMutatorCallback('markType', editor, element);
+  const setXColumnName = useElementMutatorCallback(
+    'xColumnName',
+    editor,
+    element
+  );
+  const setYColumnName = useElementMutatorCallback(
+    'yColumnName',
+    editor,
+    element
+  );
+  const setSizeColumnName = useElementMutatorCallback(
     'sizeColumnName',
     editor,
     element
   );
-  const setColorColumnName = useMutatorCallback(
+  const setColorColumnName = useElementMutatorCallback(
     'colorColumnName',
     editor,
     element
