@@ -15,6 +15,7 @@ import { ComputerContextProvider } from './contexts/Computer';
 import { POPULATE_PLAYGROUND } from './utils/storage';
 import { emptyNotebook, introNotebook } from './exampleNotebooks';
 import { useStoreEditorRef } from './contexts/useStoreEditorRef';
+
 export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
   const [editorId] = useState(nanoid);
 
