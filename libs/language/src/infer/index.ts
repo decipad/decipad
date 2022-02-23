@@ -15,6 +15,7 @@ import { inferSequence } from './sequence';
 import { inferTable } from './table';
 import { inferData } from './data';
 import { isPreviousRef } from '../previous-ref';
+import { inferMatrixAssign, inferMatrixRef } from '../matrix';
 
 export { makeContext };
 export type { Context };
@@ -185,6 +186,9 @@ export const inferExpression = wrap(
           return type;
         }
       }
+      case 'matrix-ref': {
+        return inferMatrixRef(ctx, expr);
+      }
       case 'function-call': {
         const fName = getIdentifierString(expr.args[0]);
         const fArgs = getOfType('argument-list', expr.args[1]).args;
@@ -287,6 +291,9 @@ export const inferStatement = assigningPrevious(
           ctx.functionDefinitions.set(fName, statement);
 
           return t.functionPlaceholder();
+        }
+        case 'matrix-assign': {
+          return inferMatrixAssign(ctx, statement);
         }
         default: {
           return inferExpression(ctx, statement);

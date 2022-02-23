@@ -112,6 +112,16 @@ export function tableDef(
   return n('assign', n('def', name), table(columns));
 }
 
+export const matrixAssign = (
+  name: string,
+  matchers: AST.Expression[],
+  value: AST.Expression
+) =>
+  n('matrix-assign', n('def', name), n('matrix-matchers', ...matchers), value);
+
+export const matrixRef = (name: string, matchers: AST.Expression[]) =>
+  n('matrix-ref', n('ref', name), n('matrix-matchers', ...matchers));
+
 export const assign = (name: string, value: AST.Expression) =>
   n('assign', n('def', name), value);
 
