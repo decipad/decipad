@@ -196,5 +196,9 @@ export function isElement(node: PlainText | Node): node is Element {
 export function isTextElement(
   node: Element | Node | RichText
 ): node is RichText {
-  return (node as PlainText).text != null;
+  return (
+    (node as Element).children == null &&
+    (node as Element).type == null &&
+    (node as PlainText).text != null
+  );
 }
