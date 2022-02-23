@@ -158,6 +158,9 @@
     },
     "editor-types": {
       "tags": []
+    },
+    "feature-flags": {
+      "tags": []
     }
   }
 }

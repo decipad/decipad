@@ -1,6 +1,7 @@
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
 import { useWindowListener } from '@decipad/react-utils';
+import { inProd } from '@decipad/feature-flags';
 import { SlashCommandsMenuItem } from '../../atoms';
 import { Shapes, Table, Text, Plot } from '../../icons';
 import { SlashCommandsMenuGroup } from '../../molecules';
@@ -36,37 +37,44 @@ type SlashCommandItem = Omit<
   readonly command: SlashCommand;
   readonly extraSearchTerms: ReadonlyArray<string>;
 };
+
+const dataItems = [
+  {
+    command: 'calculation-block',
+    title: 'Calculations',
+    description: 'Play with your data, add inputs and see results',
+    icon: <Shapes />,
+    extraSearchTerms: [
+      'deci language',
+      'calculation block',
+      'language block',
+      'model block',
+    ],
+  },
+  {
+    command: 'table',
+    title: 'Table',
+    description: 'Input your data in a table',
+    icon: <Table />,
+    extraSearchTerms: [],
+  },
+];
+
+// plots are hidden in prod
+if (!inProd()) {
+  dataItems.push({
+    command: 'plot',
+    title: 'Plot',
+    description: 'Plot your data in a graph',
+    icon: <Plot />,
+    extraSearchTerms: [],
+  });
+}
+
 const groups: ReadonlyArray<SlashCommandGroup> = [
   {
     title: 'Data',
-    items: [
-      {
-        command: 'calculation-block',
-        title: 'Calculations',
-        description: 'Play with your data, add inputs and see results',
-        icon: <Shapes />,
-        extraSearchTerms: [
-          'deci language',
-          'calculation block',
-          'language block',
-          'model block',
-        ],
-      },
-      {
-        command: 'table',
-        title: 'Table',
-        description: 'Input your data in a table',
-        icon: <Table />,
-        extraSearchTerms: [],
-      },
-      {
-        command: 'plot',
-        title: 'Plot',
-        description: 'Plot your data in a graph',
-        icon: <Plot />,
-        extraSearchTerms: [],
-      },
-    ],
+    items: dataItems as SlashCommandGroup['items'],
   },
   {
     title: 'Text',
