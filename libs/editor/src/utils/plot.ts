@@ -1,11 +1,9 @@
-import { nanoid } from 'nanoid';
 import { insertNodes, TDescendant, TEditor } from '@udecode/plate';
 import { Path } from 'slate';
 import { ELEMENT_PLOT } from '@decipad/editor-types';
 import { requirePathBelowBlock } from './path';
 
 const plotElement = {
-  id: nanoid(),
   type: ELEMENT_PLOT,
   sourceVarName: '',
   xColumnName: '',
