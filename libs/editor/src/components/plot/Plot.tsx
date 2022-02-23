@@ -61,18 +61,13 @@ export const PlotBlock: PlateComponent = ({
   );
 
   useEffect(() => {
-    (async () => {
-      const names = await computer.getNamesDefinedBefore(
-        [element.id, 0],
-        false
-      );
-      const tableNames = names
-        .filter((name) => name.type.kind === 'table')
-        .map((name) => name.name);
-      if (!dequal(sourceVarNameOptions, tableNames)) {
-        setSourceVarNameOptions(tableNames);
-      }
-    })();
+    const names = computer.getNamesDefinedBefore([element.id, 0], false);
+    const tableNames = names
+      .filter((name) => name.type.kind === 'table')
+      .map((name) => name.name);
+    if (!dequal(sourceVarNameOptions, tableNames)) {
+      setSourceVarNameOptions(tableNames);
+    }
   }, [
     computer,
     element.id,
