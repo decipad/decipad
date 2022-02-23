@@ -34,6 +34,7 @@ import { createNormalizeListPlugin } from '../plugins/NormalizeListPlugin/create
 import { createNormalizeVoidPlugin } from '../plugins/NormalizeVoidPlugin/createNormalizeVoidPlugin';
 import { createNormalizeLinkPlugin } from '../plugins/NormalizeLinkPlugin/createNormalizeLinkPlugin';
 import { createNormalizeElementIdPlugin } from '../plugins/NormalizeElementId/createNormalizeElementIdPlugin';
+import { createAutoFormatCodeBlockPlugin } from '../plugins/AutoFormatCodeBlock/createAutoFormatCodeBlockPlugin';
 import { createPlotPlugin } from '../plugins/Plot/createPlotPlugin';
 
 export const plugins = [
@@ -83,6 +84,7 @@ export const plugins = [
   ...createMarksPlugins(),
   createAutoformatPlugin(autoformatRules),
   createLinkPlugin(),
+  createAutoFormatCodeBlockPlugin(),
 
   // code editing
   createCodeVariableHighlightingPlugin(),
