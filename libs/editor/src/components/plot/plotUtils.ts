@@ -1,5 +1,10 @@
 import type { ComponentProps } from 'react';
-import { Result, SerializedType, OneResult } from '@decipad/language';
+import {
+  Result,
+  SerializedType,
+  OneResult,
+  stringifyUnits,
+} from '@decipad/language';
 import Fraction from '@decipad/fraction';
 import { PlotElement } from '@decipad/editor-types';
 import { organisms } from '@decipad/ui';
@@ -18,9 +23,22 @@ type DisplayType = 'quantitative' | 'temporal' | 'ordinal' | 'nominal';
 type PlotSpec = NonNullable<
   ComponentProps<typeof organisms.PlotResult>['spec']
 >;
+
+type TimeUnit =
+  | 'year'
+  | 'quarter'
+  | 'month'
+  | 'day'
+  | 'hours'
+  | 'minutes'
+  | 'seconds'
+  | 'milliseconds';
+
 type EncodingSpec = {
   field: string;
   type: DisplayType;
+  timeUnit?: TimeUnit;
+  title?: string;
 };
 type EncodingKey = 'x' | 'y' | 'size' | 'color';
 
@@ -58,6 +76,35 @@ export function relevantColumnNames(displayProps: DisplayProps): string[] {
   ].filter(Boolean) as string[];
 }
 
+function displayTimeUnitType(type: SerializedType): TimeUnit {
+  if (type.kind !== 'date') {
+    throw new Error('expected column to be of date type');
+  }
+  switch (type.date) {
+    case 'hour': {
+      return 'hours';
+    }
+    case 'minute': {
+      return 'minutes';
+    }
+    case 'second': {
+      return 'seconds';
+    }
+    case 'millisecond': {
+      return 'milliseconds';
+    }
+    default: {
+      return type.date;
+    }
+  }
+}
+
+function columnTitle(columnName: string, columnType: SerializedType): string {
+  return columnType.kind === 'number' && columnType.unit != null
+    ? `${columnName} (${stringifyUnits(columnType.unit)})`
+    : columnName;
+}
+
 export function specFromType(
   type: undefined | SerializedType,
   displayProps: DisplayProps
@@ -86,6 +133,11 @@ export function specFromType(
       encodings[channelKey] = {
         field: columnNames[columnIndex],
         type: encodingTypeForColumnType(columnType),
+        title: columnTitle(columnName, columnType),
+        timeUnit:
+          columnType.kind === 'date'
+            ? displayTimeUnitType(columnType)
+            : undefined,
       };
     }
 

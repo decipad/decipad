@@ -1,7 +1,7 @@
 interface SerializedFraction {
-  n: bigint | number;
-  d: bigint | number;
-  s: bigint | number;
+  n: bigint;
+  d: bigint;
+  s: bigint;
 }
 
 interface TUnit<TNumberType> {
