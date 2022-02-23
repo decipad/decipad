@@ -7,9 +7,9 @@ export const useElementMutatorCallback = <TElement extends Element>(
   propName: keyof TElement,
   editor: ReactEditor,
   element: TElement
-): ((newValue: string) => void) => {
+): ((newValue: TElement[typeof propName]) => void) => {
   return useCallback(
-    (newValue: string) => {
+    (newValue: TElement[typeof propName]) => {
       const at = ReactEditor.findPath(editor, element);
       const mutation: Partial<TElement> = {
         [propName]: newValue,

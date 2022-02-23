@@ -1,11 +1,10 @@
-import { FC, useCallback } from 'react';
-import { Node, Transforms } from 'slate';
-import { ReactEditor } from 'slate-react';
+import { FC } from 'react';
 import { useEditorState } from '@udecode/plate';
 import { ELEMENT_TABLE_INPUT } from '@decipad/editor-types';
 
 import { TableInner } from './TableInner';
-import { PlateComponent, TableData } from '../../types';
+import { PlateComponent } from '../../types';
+import { useElementMutatorCallback } from '../../utils/useElementMutatorCallback';
 
 export const Table: PlateComponent = ({
   children,
@@ -18,16 +17,7 @@ export const Table: PlateComponent = ({
 
   const editor = useEditorState();
 
-  const onChange = useCallback(
-    (newValue: TableData) => {
-      const at = ReactEditor.findPath(editor, element);
-
-      Transforms.setNodes(editor, { tableData: newValue } as Partial<Node>, {
-        at,
-      });
-    },
-    [editor, element]
-  );
+  const onChange = useElementMutatorCallback('tableData', editor, element);
 
   const value = element.tableData;
 
