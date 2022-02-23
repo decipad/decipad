@@ -38,7 +38,7 @@ export const PlotBlock = ({
         {!readOnly && <PlotParams {...plotParams} />}
         {errorMessage && <ErrorMessage message={errorMessage} />}
         {result && (
-          <output css={plotStyles} contentEditable={false}>
+          <output css={plotStyles}>
             <PlotResult {...result} />
           </output>
         )}
