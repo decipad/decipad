@@ -1,5 +1,5 @@
 // eslint-disable-next-line import/no-self-import
-import * as markKinds from '.';
+import * as markKinds from './marks';
 
 /* eslint-disable no-restricted-imports */
 export {

@@ -82,6 +82,9 @@ describe('pad content', () => {
     await keyPress('ArrowDown');
     await createCalculationBlockBelow('A.C');
 
+    // wait for error to debounce
+    await page.waitForTimeout(2000);
+
     const blocks = await getCalculationBlocks();
 
     expect(blocks).toMatchObject([

@@ -3,8 +3,5 @@
   "compilerOptions": {
     "lib": ["esnext"]
   },
-  "include": ["src"],
-  "references": [
-    { "path": "../language" }
-  ]
+  "include": ["src"]
 }

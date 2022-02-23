@@ -1,3 +1,4 @@
+import { getDefined } from '@decipad/utils';
 import { buildType as t, Type } from '..';
 import { Time } from '../date';
 import { F } from '../utils';
@@ -96,6 +97,7 @@ export function deserializeUnit(unit: SerializedUnits | null): Units | null {
       ...u,
       multiplier: F(u.multiplier),
       exp: F(u.exp),
+      aliasFor: u.aliasFor && getDefined(deserializeUnit(u.aliasFor)),
     })),
   };
 }
