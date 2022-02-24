@@ -28,17 +28,15 @@ export const readSimpleMatchers = (matcher: AST.Expression) => {
 export const matchTargets = async (
   realm: Realm,
   matchers: AST.MatrixMatchers
-): Promise<boolean[]> => {
+): Promise<[number, boolean[]]> => {
   const matcher = getOnly(matchers.args);
   const [dimName, needleExp] = readSimpleMatchers(matcher);
   const dimension = evaluateVariable(realm, dimName);
 
   if (needleExp == null) {
     // VariableName[DimensionName]
-    return Array.from(
-      { length: (dimension as Column).values.length },
-      () => true
-    );
+    const { length } = (dimension as Column).values;
+    return [length, Array.from({ length }, () => true)];
   } else {
     // VariableName[DimensionName == "Dimension item"]
 
@@ -46,12 +44,19 @@ export const matchTargets = async (
     const compareScalars = (a: Value, b: Value) =>
       compare((a as FractionValue).getData(), (b as FractionValue).getData());
 
-    return pSeries(
-      dimension.values.map(
-        (dimItem) => async () =>
-          compareScalars(dimItem, await evaluate(realm, needleExp)) === 0
-      )
+    let length = 0;
+    const matches = await pSeries(
+      dimension.values.map((dimItem) => async () => {
+        const result =
+          compareScalars(dimItem, await evaluate(realm, needleExp)) === 0;
+        if (result) {
+          length++;
+        }
+        return result;
+      })
     );
+
+    return [length, matches];
   }
 };
 

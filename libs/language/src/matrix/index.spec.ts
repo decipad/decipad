@@ -8,7 +8,7 @@ import { Context, makeContext } from '..';
 import { Realm } from '../interpreter';
 import { fromJS } from '../interpreter/Value';
 import { build as t, InferError } from '../type';
-import { c, l, matrixAssign, matrixRef, r } from '../utils';
+import { c, col, l, matrixAssign, matrixRef, r } from '../utils';
 
 let testRealm: Realm;
 let testContext: Context;
@@ -36,11 +36,11 @@ describe('matrix op evaluation', () => {
         )
       ).getData()
     ).toMatchInlineSnapshot(`
-    Array [
-      Fraction(70),
-      Fraction(90),
-    ]
-  `);
+      Array [
+        Fraction(70),
+        Fraction(90),
+      ]
+    `);
 
     expect(
       (
@@ -50,10 +50,10 @@ describe('matrix op evaluation', () => {
         )
       ).getData()
     ).toMatchInlineSnapshot(`
-    Array [
-      Fraction(70),
-    ]
-  `);
+      Array [
+        Fraction(70),
+      ]
+    `);
   });
 
   it('can be used to create a variable (runtime)', async () => {
@@ -65,11 +65,11 @@ describe('matrix op evaluation', () => {
         )
       ).getData()
     ).toMatchInlineSnapshot(`
-    Array [
-      Fraction(123),
-      Fraction(123),
-    ]
-  `);
+      Array [
+        Fraction(123),
+        Fraction(123),
+      ]
+    `);
   });
 
   it('updates the values of a match', async () => {
@@ -81,11 +81,11 @@ describe('matrix op evaluation', () => {
         )
       ).getData()
     ).toMatchInlineSnapshot(`
-    Array [
-      Fraction(123),
-      Fraction(90),
-    ]
-  `);
+      Array [
+        Fraction(123),
+        Fraction(90),
+      ]
+    `);
   });
 });
 
@@ -222,5 +222,61 @@ describe('matrix op inference', () => {
         )
       ).toString()
     ).toMatchInlineSnapshot(`"Error: The variable UnknownSet is missing"`);
+  });
+});
+
+describe('assigning multidimensional values', () => {
+  it('can eval simple assignment', async () => {
+    expect(
+      (
+        await evaluateMatrixAssign(
+          testRealm,
+          matrixAssign('CoffeePrice', [r('City')], col(1, 2))
+        )
+      ).getData()
+    ).toMatchInlineSnapshot(`
+      Array [
+        Fraction(1),
+        Fraction(2),
+      ]
+    `);
+  });
+
+  it('can eval filtered assignment', async () => {
+    expect(
+      (
+        await evaluateMatrixAssign(
+          testRealm,
+          matrixAssign('CoffeePrice', [c('==', r('City'), l('Faro'))], col(150))
+        )
+      ).getData()
+    ).toMatchInlineSnapshot(`
+      Array [
+        Fraction(70),
+        Fraction(150),
+      ]
+    `);
+  });
+
+  it('can infer simple assignment', async () => {
+    expect(
+      (
+        await inferMatrixAssign(
+          testContext,
+          matrixAssign('CoffeePrice', [r('City')], col(1, 2))
+        )
+      ).toString()
+    ).toMatchInlineSnapshot(`"<number> x 2 (City)"`);
+  });
+
+  it('can infer filtered assignment', async () => {
+    expect(
+      (
+        await inferMatrixAssign(
+          testContext,
+          matrixAssign('CoffeePrice', [c('==', r('City'), l('Faro'))], col(123))
+        )
+      ).toString()
+    ).toMatchInlineSnapshot(`"<number> x 2 (City)"`);
   });
 });

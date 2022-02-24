@@ -1,15 +1,17 @@
-import pSeries from 'p-series';
 import produce from 'immer';
 
 import { getOnly } from '@decipad/utils';
 
-import { evaluate, Realm } from '../interpreter';
 import { AST, Column, Context, Type } from '..';
-import { getIdentifierString } from '../utils';
-import { build as t } from '../type';
 import { inferExpression } from '../infer';
-import { inferMatchers, matchTargets, readSimpleMatchers } from './matcher';
+import { Realm } from '../interpreter';
+import { getIdentifierString } from '../utils';
+import {
+  evaluateMultidimAssignment,
+  inferMultidimAssignment,
+} from './assignMultidim';
 import { evaluateVariable, inferVariable } from './getVariable';
+import { inferMatchers, matchTargets, readSimpleMatchers } from './matcher';
 
 export async function inferMatrixRef(
   context: Context,
@@ -39,7 +41,7 @@ export async function evaluateMatrixRef(
 
   // variable[dimname == needle]
   const variable = evaluateVariable(realm, getIdentifierString(varName));
-  const matches = await matchTargets(realm, matchers);
+  const [, matches] = await matchTargets(realm, matchers);
 
   // Let's run the matcher against every item in Column
   return variable.applyFilterMap(matches);
@@ -60,18 +62,25 @@ export async function inferMatrixAssign(
   const matcher = getOnly(matchersExp.args);
   const [dimName, needle] = readSimpleMatchers(matcher);
 
+  const dimension =
+    needle == null
+      ? // Variable[DimName] = ...
+        inferVariable(context, dimName)
+      : // variable[dimname == needle] = ...
+        inferVariable(context, varName, dimName);
+
   let newMatrix: Type;
   if (needle == null) {
     // variable[DimName]
-    newMatrix = inferVariable(context, dimName).mapType((dim) =>
-      t.column(assignee, dim.columnSize as number, dimName)
+    newMatrix = Type.combine(matchers, dimension).mapType((dim) =>
+      inferMultidimAssignment(dim, assignee)
     );
   } else {
-    const variable = inferVariable(context, varName, dimName);
-
-    newMatrix = Type.combine(variable, matchers, assignee)
-      .mapType(() => t.column(assignee, 'unknown', dimName))
-      .mapType((newMatrix) => variable.sameAs(newMatrix));
+    newMatrix = Type.combine(dimension, matchers, assignee)
+      .mapType(() =>
+        inferMultidimAssignment(dimension, assignee, 'unknown', dimension)
+      )
+      .mapType((newMatrix) => dimension.sameAs(newMatrix));
   }
 
   context.stack.set(varName, newMatrix);
@@ -82,36 +91,20 @@ export async function evaluateMatrixAssign(
   realm: Realm,
   assign: AST.MatrixAssign
 ): Promise<Column> {
-  const {
-    args: [varRef, matchers, assignee],
-  } = assign;
+  const [varRef, matchers] = assign.args;
 
   const varName = getIdentifierString(varRef);
   const matcher = getOnly(matchers.args);
   const [dimName, needle] = readSimpleMatchers(matcher);
 
-  let newColumn: Column;
-  if (needle == null) {
-    // Variable[DimName] = ...
-    const dimension = evaluateVariable(realm, dimName);
+  const dimension =
+    needle == null
+      ? // Variable[DimName] = ...
+        evaluateVariable(realm, dimName)
+      : // variable[dimname == needle] = ...
+        evaluateVariable(realm, varName);
 
-    newColumn = Column.fromValues(
-      await pSeries(dimension.values.map(() => () => evaluate(realm, assignee)))
-    );
-  } else {
-    // variable[dimname == needle]
-    const variable = evaluateVariable(realm, varName);
-    const matches = await matchTargets(realm, matchers);
-
-    newColumn = Column.fromValues(
-      await pSeries(
-        variable.values.map(
-          (currentValue, index) => () =>
-            matches[index] ? evaluate(realm, assignee) : currentValue
-        )
-      )
-    );
-  }
+  const newColumn = await evaluateMultidimAssignment(realm, assign, dimension);
 
   realm.stack.set(varName, newColumn);
   return newColumn;
