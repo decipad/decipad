@@ -5,6 +5,7 @@ import { ELEMENT_TABLE_INPUT } from '@decipad/editor-types';
 import { TableInner } from './TableInner';
 import { PlateComponent } from '../../types';
 import { useElementMutatorCallback } from '../../utils/useElementMutatorCallback';
+import { DraggableBlock } from '../block-management';
 
 export const Table: PlateComponent = ({
   children,
@@ -30,7 +31,9 @@ export const Table: PlateComponent = ({
     <div {...attributes}>
       <div contentEditable={false}>
         {children}
-        <TableInner value={value} onChange={onChange} />
+        <DraggableBlock blockKind="editorTable" element={element}>
+          <TableInner value={value} onChange={onChange} />
+        </DraggableBlock>
       </div>
     </div>
   );

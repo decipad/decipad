@@ -295,6 +295,8 @@
     "postcss": "^8.3.5",
     "prettier": "2.3.0",
     "proper-lockfile": "^4.1.2",
+    "react-dnd-test-backend": "^15.1.1",
+    "react-dnd-test-utils": "^15.1.1",
     "realpath": "^1.1.0",
     "remark": "^14.0.1",
     "remark-frontmatter": "^4.0.1",

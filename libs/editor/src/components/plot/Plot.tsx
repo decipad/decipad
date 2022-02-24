@@ -10,6 +10,7 @@ import { PlateComponent } from '../../types';
 import { useComputer } from '../../contexts/Computer';
 import { specFromType, resultToPlotResultData } from './plotUtils';
 import { useElementMutatorCallback } from '../../utils/useElementMutatorCallback';
+import { DraggableBlock } from '../block-management';
 
 export const PlotBlock: PlateComponent = ({
   attributes,
@@ -132,27 +133,29 @@ export const PlotBlock: PlateComponent = ({
     <div {...attributes}>
       <div contentEditable={false}>
         {children}
-        <organisms.PlotBlock
-          readOnly={false} // TODO: get this from somewhere
-          errorMessage={identifiedResult?.error?.message || error}
-          plotParams={{
-            sourceVarNameOptions,
-            columnNameOptions,
-            sourceVarName,
-            markType,
-            xColumnName,
-            yColumnName,
-            sizeColumnName,
-            colorColumnName,
-            setSourceVarName,
-            setMarkType,
-            setXColumnName,
-            setYColumnName,
-            setSizeColumnName,
-            setColorColumnName,
-          }}
-          result={plotResult}
-        />
+        <DraggableBlock element={element} blockKind="plot">
+          <organisms.PlotBlock
+            readOnly={false} // TODO: get this from somewhere
+            errorMessage={identifiedResult?.error?.message || error}
+            plotParams={{
+              sourceVarNameOptions,
+              columnNameOptions,
+              sourceVarName,
+              markType,
+              xColumnName,
+              yColumnName,
+              sizeColumnName,
+              colorColumnName,
+              setSourceVarName,
+              setMarkType,
+              setXColumnName,
+              setYColumnName,
+              setSizeColumnName,
+              setColorColumnName,
+            }}
+            result={plotResult}
+          />
+        </DraggableBlock>
       </div>
     </div>
   );
