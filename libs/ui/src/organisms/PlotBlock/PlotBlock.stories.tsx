@@ -70,6 +70,11 @@ export default {
 
 export const Normal: Story = () => <PlotBlock {...params} />;
 
-export const WithErrorMessage: Story = () => (
-  <PlotBlock {...params} errorMessage="Something awful just happened" />
+const withMessageArgs: ComponentProps<typeof PlotBlock> = {
+  ...params,
+  errorMessage: 'Something awful just happened',
+};
+
+export const WithErrorMessage: Story<typeof withMessageArgs> = () => (
+  <PlotBlock {...withMessageArgs} />
 );
