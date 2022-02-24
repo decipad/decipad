@@ -2,7 +2,7 @@ import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { p12Regular } from '../../primitives';
 
-export interface MenuItemProps {
+interface LabeledInputProps {
   readonly children: ReactNode;
   readonly forId: string;
   readonly text: string;
@@ -13,11 +13,13 @@ const labelStyles = css(p12Regular, {
   lineHeight: '1.5rem',
 });
 
-const containerStyles = css({});
-
-export const LabeledInput: FC<MenuItemProps> = ({ children, forId, text }) => {
+export const LabeledInput: FC<LabeledInputProps> = ({
+  children,
+  forId,
+  text,
+}) => {
   return (
-    <div css={containerStyles}>
+    <div>
       <label css={labelStyles} htmlFor={forId}>
         {text}:
       </label>
