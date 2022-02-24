@@ -1,8 +1,9 @@
 import { FC } from 'react';
 import { css } from '@emotion/react';
+import { red500 } from '../../primitives';
 
 const errorStyles = css({
-  color: '#f55',
+  color: red500.rgb,
   fontWeight: 'bold',
 });
 

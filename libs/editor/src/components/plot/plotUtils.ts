@@ -119,7 +119,7 @@ export function specFromType(
   type: undefined | SerializedType,
   displayProps: DisplayProps
 ): undefined | ComponentProps<typeof organisms.PlotResult>['spec'] {
-  if (!type || type.kind !== 'table') {
+  if (!displayProps.markType || !type || type.kind !== 'table') {
     return;
   }
   const columnNames = relevantColumnNames(displayProps);
