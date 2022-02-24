@@ -1,6 +1,10 @@
 import { FC } from 'react';
 import { VegaLite } from 'react-vega';
 import { VegaProps } from 'react-vega/lib/Vega';
+import { useResizeDetector } from 'react-resize-detector';
+import { css } from '@emotion/react';
+
+const GOLDEN_RATIO = 1.618;
 
 interface PlotResultProps {
   spec?: NonNullable<VegaProps['spec']>;
@@ -9,22 +13,37 @@ interface PlotResultProps {
   onNewView: VegaProps['onNewView'];
 }
 
+const containerStyles = css({
+  maxWidth: '100%',
+  overflow: 'hidden',
+});
+
 export const PlotResult = ({
   spec,
   data,
   onError,
   onNewView,
 }: PlotResultProps): ReturnType<FC> => {
+  const size = useResizeDetector({
+    handleHeight: false,
+  });
   if (!spec || !data) {
     return null;
   }
+  // TODO: why this constant?
+  const width = Math.round((size.width || 600) - 102);
+  const height = Math.round(width / GOLDEN_RATIO);
   return (
-    <VegaLite
-      spec={spec}
-      data={data}
-      onError={onError}
-      onNewView={onNewView}
-      actions={false}
-    />
+    <div ref={size.ref} css={containerStyles}>
+      <VegaLite
+        spec={spec}
+        data={data}
+        width={width}
+        height={height}
+        onError={onError}
+        onNewView={onNewView}
+        actions={false}
+      />
+    </div>
   );
 };

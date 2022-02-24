@@ -11,12 +11,14 @@ const plotBlockStyles = css(code, {
   borderRadius: '12px',
   overflow: 'hidden',
   margin: '16px 0',
+  marginBottom: '0px',
 });
 
 const plotStyles = css({
   backgroundColor: cssVar('highlightColor'),
   display: 'grid',
   padding: '8px',
+  paddingBottom: '4px',
 });
 
 interface PlotBlockProps {
