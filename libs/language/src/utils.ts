@@ -122,6 +122,9 @@ export const matrixAssign = (
 export const matrixRef = (name: string, matchers: AST.Expression[]) =>
   n('matrix-ref', n('ref', name), n('matrix-matchers', ...matchers));
 
+export const setStatement = (name: string, exp: AST.Expression) =>
+  n('set', n('setdef', name), exp);
+
 export const assign = (name: string, value: AST.Expression) =>
   n('assign', n('def', name), value);
 
@@ -180,6 +183,7 @@ export const isNode = (value: unknown | AST.Node): value is AST.Node => {
 const expressionTypesSet = new Set([
   'function-call',
   'ref',
+  'external-ref',
   'property-access',
   'literal',
   'time-quantity',
@@ -188,6 +192,7 @@ const expressionTypesSet = new Set([
   'range',
   'sequence',
   'date',
+  'matrix-ref',
   'directive',
 ]);
 
@@ -196,7 +201,12 @@ export const isExpression = (
 ): value is AST.Expression =>
   isNode(value) && expressionTypesSet.has(value.type);
 
-const statementTypesSet = new Set(['assign', 'function-definition']);
+const statementTypesSet = new Set([
+  'matrix-assign',
+  'set',
+  'assign',
+  'function-definition',
+]);
 
 export const isStatement = (
   value: unknown | AST.Statement
@@ -205,6 +215,7 @@ export const isStatement = (
 export const getIdentifierString = ({ type, args }: AST.Identifier): string => {
   if (
     (type !== 'ref' &&
+      type !== 'setdef' &&
       type !== 'def' &&
       type !== 'funcdef' &&
       type !== 'generic-identifier' &&

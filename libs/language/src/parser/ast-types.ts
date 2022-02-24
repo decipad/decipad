@@ -14,6 +14,13 @@ export interface Def {
   end?: Pos;
 }
 
+export interface SetDef {
+  type: 'setdef';
+  args: [varName: string];
+  start?: Pos;
+  end?: Pos;
+}
+
 export interface Ref {
   type: 'ref';
   args: [varName: string];
@@ -55,6 +62,7 @@ export type Identifier =
   | ExternalRef
   | GenericIdentifier
   | Def
+  | SetDef
   | FuncDef
   | ColDef;
 
@@ -174,6 +182,15 @@ export interface MatrixMatchers {
   end?: Pos;
 }
 
+// Sets
+
+export interface Set {
+  type: 'set';
+  args: [setName: SetDef, setContents: Expression];
+  start?: Pos;
+  end?: Pos;
+}
+
 // Generic stuff
 
 export interface GenericIdentifier {
@@ -263,7 +280,12 @@ export type Expression =
   | Directive
   | MatrixRef;
 
-export type Statement = FunctionDefinition | Assign | MatrixAssign | Expression;
+export type Statement =
+  | FunctionDefinition
+  | Assign
+  | MatrixAssign
+  | Set
+  | Expression;
 
 type Lists =
   | FunctionArgumentNames
@@ -283,6 +305,7 @@ export type Node =
 export interface TypeToNode {
   directive: Directive;
   def: Def;
+  setdef: SetDef;
   ref: Ref;
   externalref: ExternalRef;
   'generic-identifier': GenericIdentifier;
@@ -305,6 +328,7 @@ export interface TypeToNode {
   'matrix-ref': MatrixRef;
   'matrix-assign': MatrixAssign;
   'matrix-matchers': MatrixMatchers;
+  set: Set;
   assign: Assign;
   'argument-names': FunctionArgumentNames;
   'function-definition': FunctionDefinition;

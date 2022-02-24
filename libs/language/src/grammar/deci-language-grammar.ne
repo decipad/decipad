@@ -13,6 +13,7 @@ import { tokenizer } from './tokenizer'
 @include "./utils.ne"
 @include "./white-space.ne"
 @include "./assign.ne"
+@include "./set.ne"
 @include "./matrix.ne"
 @include "./literal.ne"
 @include "./number.ne"
@@ -50,6 +51,7 @@ statement     -> assign                                 {% id %}
 statement     -> matrixAssign                           {% id %}
 statement     -> functionDef                            {% id %}
 statement     -> expression                             {% id %}
+statement     -> setStatement                           {% id %}
 
 ##################
 ### References ###

@@ -42,15 +42,14 @@ export const matchTargets = async (
   } else {
     // VariableName[DimensionName == "Dimension item"]
 
-    const needle = await evaluate(realm, needleExp);
-
     // We know these are comparable
-    const compareSurelyScalars = (a: Value, b: Value) =>
+    const compareScalars = (a: Value, b: Value) =>
       compare((a as FractionValue).getData(), (b as FractionValue).getData());
 
     return pSeries(
       dimension.values.map(
-        (dimItem) => () => compareSurelyScalars(dimItem, needle) === 0
+        (dimItem) => async () =>
+          compareScalars(dimItem, await evaluate(realm, needleExp)) === 0
       )
     );
   }

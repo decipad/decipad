@@ -628,15 +628,14 @@ describe('Tables', () => {
 });
 
 describe('Matrices', () => {
-  const createCities = `
-    DimensionHack = { Cities = ["Lisbon", "Faro"] }
-    Cities = DimensionHack.Cities
+  const createVars = `
+    set Cities = ["Lisbon", "Faro"]
     CoffeePrice[Cities] = 0.70 EUR
   `;
   it('can assign contents', async () => {
     expect(
       await runCode(`
-        ${createCities}
+        ${createVars}
         CoffeePrice[Cities] = 1.20 EUR
       `)
     ).toMatchInlineSnapshot(`Result([ 1.2 €, 1.2 € ])`);
@@ -645,7 +644,7 @@ describe('Matrices', () => {
   it('can assign partial contents', async () => {
     expect(
       await runCode(`
-        ${createCities}
+        ${createVars}
         CoffeePrice[Cities == "Faro"] = 1.20 EUR
       `)
     ).toMatchInlineSnapshot(`Result([ 0.7 €, 1.2 € ])`);
@@ -654,7 +653,7 @@ describe('Matrices', () => {
   it('can read contents', async () => {
     expect(
       await runCode(`
-        ${createCities}
+        ${createVars}
         CoffeePrice[Cities == "Faro"] = 1.20 EUR
         CoffeePrice[Cities]
       `)
@@ -664,7 +663,7 @@ describe('Matrices', () => {
   it('can read partial contents', async () => {
     expect(
       await runCode(`
-        ${createCities}
+        ${createVars}
         CoffeePrice[Cities == "Faro"] = 1.2
         CoffeePrice[Cities == "Faro"]
       `)

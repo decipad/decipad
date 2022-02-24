@@ -377,6 +377,36 @@ let ParserRules = [
     },
   },
   {
+    name: 'setStatement',
+    symbols: [
+      { literal: 'set' },
+      '__',
+      'identifier',
+      '_',
+      { literal: '=' },
+      '_',
+      'expression',
+    ],
+    postprocess: (d) => {
+      return addArrayLoc(
+        {
+          type: 'set',
+          args: [
+            addLoc(
+              {
+                type: 'setdef',
+                args: [d[2].name],
+              },
+              d[2]
+            ),
+            d[6],
+          ],
+        },
+        d
+      );
+    },
+  },
+  {
     name: 'matrixMatchers$ebnf$1',
     symbols: [{ literal: ',' }],
     postprocess: id,
@@ -1865,6 +1895,7 @@ let ParserRules = [
   { name: 'statement', symbols: ['matrixAssign'], postprocess: id },
   { name: 'statement', symbols: ['functionDef'], postprocess: id },
   { name: 'statement', symbols: ['expression'], postprocess: id },
+  { name: 'statement', symbols: ['setStatement'], postprocess: id },
   {
     name: 'identifier',
     symbols: [

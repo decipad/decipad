@@ -16,6 +16,7 @@ import { inferTable } from './table';
 import { inferData } from './data';
 import { isPreviousRef } from '../previous-ref';
 import { inferMatrixAssign, inferMatrixRef } from '../matrix';
+import { inferSet } from '../set';
 
 export { makeContext };
 export type { Context };
@@ -294,6 +295,9 @@ export const inferStatement = assigningPrevious(
         }
         case 'matrix-assign': {
           return inferMatrixAssign(ctx, statement);
+        }
+        case 'set': {
+          return inferSet(ctx, statement);
         }
         default: {
           return inferExpression(ctx, statement);

@@ -110,6 +110,10 @@ export const getDefinedSymbol = (stmt: AST.Statement) => {
       return `var:${getIdentifierString(stmt.args[0])}`;
     case 'function-definition':
       return `fn:${getIdentifierString(stmt.args[0])}`;
+    case 'set':
+      return `var:${getIdentifierString(stmt.args[0])}`;
+    case 'matrix-assign':
+      return `var:${getIdentifierString(stmt.args[0])}`;
     default:
       return null;
   }
