@@ -26,14 +26,14 @@ type PlotSpec = NonNullable<
 >;
 
 type TimeUnit =
-  | 'year'
-  | 'quarter'
-  | 'month'
-  | 'day'
-  | 'hours'
-  | 'minutes'
-  | 'seconds'
-  | 'milliseconds';
+  | 'utcyear'
+  | 'utcquarter'
+  | 'utcyearmonth'
+  | 'utcyearmonthdate'
+  | 'utcyearmonthdatehours'
+  | 'utcyearmonthdatehoursminutes'
+  | 'utcyearmonthdatehoursminutesseconds'
+  | 'utcyearmonthdatehoursminutessecondsmilliseconds';
 
 type EncodingSpec = {
   field: string;
@@ -82,17 +82,26 @@ function displayTimeUnitType(type: SerializedType): TimeUnit {
     throw new Error('expected column to be of date type');
   }
   switch (type.date) {
+    case 'year': {
+      return 'utcyear';
+    }
+    case 'month': {
+      return 'utcyearmonth';
+    }
+    case 'day': {
+      return 'utcyearmonthdate';
+    }
     case 'hour': {
-      return 'hours';
+      return 'utcyearmonthdatehours';
     }
     case 'minute': {
-      return 'minutes';
+      return 'utcyearmonthdatehoursminutes';
     }
     case 'second': {
-      return 'seconds';
+      return 'utcyearmonthdatehoursminutesseconds';
     }
     case 'millisecond': {
-      return 'milliseconds';
+      return 'utcyearmonthdatehoursminutessecondsmilliseconds';
     }
     default: {
       return type.date;
@@ -146,7 +155,6 @@ export function specFromType(
   }, {} as Record<EncodingKey, EncodingSpec>);
 
   const spec: PlotSpec = {
-    $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
     mark: { type: displayProps.markType, tooltip: true },
     data: { name: 'table' },
     encoding,
