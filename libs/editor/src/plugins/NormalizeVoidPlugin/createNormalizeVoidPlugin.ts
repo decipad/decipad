@@ -33,6 +33,7 @@ const VOID_TYPE_PROPERTIES = {
     'yColumnName',
     'sizeColumnName',
     'colorColumnName',
+    'thetaColumnName',
   ],
 };
 

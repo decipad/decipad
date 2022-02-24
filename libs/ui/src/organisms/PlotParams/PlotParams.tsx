@@ -21,6 +21,8 @@ interface PlotParamsProps {
   setSizeColumnName: StringSetter;
   colorColumnName: string;
   setColorColumnName: StringSetter;
+  thetaColumnName: string;
+  setThetaColumnName: StringSetter;
 }
 
 interface SelectInputProps {
@@ -40,6 +42,7 @@ const markTypes: Array<PlotElement['markType']> = [
   'area',
   'point',
   'rule',
+  'arc',
 ];
 
 const selectStyles = css({
@@ -101,6 +104,8 @@ export const PlotParams = ({
   setSizeColumnName,
   colorColumnName,
   setColorColumnName,
+  thetaColumnName,
+  setThetaColumnName,
 }: PlotParamsProps): ReturnType<FC> => {
   const emptyColumnOption = (
     <option key="__none" value="">
@@ -180,6 +185,14 @@ export const PlotParams = ({
           labelText="Color values"
           setValue={setColorColumnName}
           value={colorColumnName}
+        >
+          {columnOptions}
+        </SelectInput>
+        <SelectInput
+          name="thetaColumnName"
+          labelText="Theta values"
+          setValue={setThetaColumnName}
+          value={thetaColumnName}
         >
           {columnOptions}
         </SelectInput>

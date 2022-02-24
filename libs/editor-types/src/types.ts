@@ -122,11 +122,13 @@ export interface PlotElement extends BaseElement {
     | 'point'
     | 'rule'
     | 'geoshape'
-    | 'text';
+    | 'text'
+    | 'arc';
   xColumnName: string;
   yColumnName: string;
   sizeColumnName: string;
   colorColumnName: string;
+  thetaColumnName: string;
   children: [EmptyText];
 }
 

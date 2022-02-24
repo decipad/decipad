@@ -49,12 +49,14 @@ const plotParams: ComponentProps<typeof PlotBlock>['plotParams'] = {
   yColumnName: 'y column name',
   sizeColumnName: 'size column name',
   colorColumnName: 'color column name',
+  thetaColumnName: 'color column name',
   setSourceVarName: setter('sourceVarName'),
   setMarkType: setter('markType'),
   setXColumnName: setter('xColumnName'),
   setYColumnName: setter('yColumnName'),
   setSizeColumnName: setter('sizeColumnName'),
   setColorColumnName: setter('colorColumnName'),
+  setThetaColumnName: setter('thetaColumnName'),
 };
 
 const plotProps: ComponentProps<typeof PlotBlock> = {

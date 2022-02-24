@@ -5,6 +5,7 @@ import { useResizeDetector } from 'react-resize-detector';
 import { css } from '@emotion/react';
 
 const GOLDEN_RATIO = 1.618;
+const SUBTRACT_MARGIN = 230;
 
 interface PlotResultProps {
   spec?: NonNullable<VegaProps['spec']>;
@@ -15,7 +16,7 @@ interface PlotResultProps {
 
 const containerStyles = css({
   maxWidth: '100%',
-  overflow: 'hidden',
+  overflow: 'scroll',
 });
 
 export const PlotResult = ({
@@ -31,7 +32,7 @@ export const PlotResult = ({
     return null;
   }
   // TODO: why this constant?
-  const width = Math.round((size.width || 600) - 102);
+  const width = (size.width || 600) - SUBTRACT_MARGIN;
   const height = Math.round(width / GOLDEN_RATIO);
   return (
     <div ref={size.ref} css={containerStyles}>

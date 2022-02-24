@@ -31,12 +31,14 @@ describe('PlotParams', () => {
     yColumnName: 'y column name',
     sizeColumnName: 'size column name',
     colorColumnName: 'color column name',
+    thetaColumnName: 'theta column name',
     setSourceVarName: setter('sourceVarName'),
     setMarkType: setter('markType'),
     setXColumnName: setter('xColumnName'),
     setYColumnName: setter('yColumnName'),
     setSizeColumnName: setter('sizeColumnName'),
     setColorColumnName: setter('colorColumnName'),
+    setThetaColumnName: setter('thetaColumnName'),
   };
 
   it.each(Object.entries(expectedPropToLabelName))(

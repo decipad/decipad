@@ -6,6 +6,7 @@ import { organisms } from '@decipad/ui';
 import { Result } from '@decipad/language';
 import { ELEMENT_PLOT } from '@decipad/editor-types';
 import type { ComponentProps } from 'react';
+import { noop } from '@decipad/utils';
 import { PlateComponent } from '../../types';
 import { useComputer } from '../../contexts/Computer';
 import { specFromType, resultToPlotResultData } from './plotUtils';
@@ -61,6 +62,12 @@ export const PlotBlock: PlateComponent = ({
     element
   );
 
+  const setThetaColumnName = useElementMutatorCallback(
+    'thetaColumnName',
+    editor,
+    element
+  );
+
   useEffect(() => {
     const names = computer.getNamesDefinedBefore([element.id, 0], false);
     const tableNames = names
@@ -111,7 +118,7 @@ export const PlotBlock: PlateComponent = ({
     spec: specFromType(result?.type, element),
     data: resultToPlotResultData(result as Result<'table'>, element),
     onError: (err: Error) => setError(err.message),
-    onNewView: () => setError(''),
+    onNewView: noop,
   };
 
   const {
@@ -120,6 +127,7 @@ export const PlotBlock: PlateComponent = ({
     yColumnName,
     sizeColumnName,
     colorColumnName,
+    thetaColumnName,
     markType,
   } = element;
 
@@ -146,12 +154,14 @@ export const PlotBlock: PlateComponent = ({
               yColumnName,
               sizeColumnName,
               colorColumnName,
+              thetaColumnName,
               setSourceVarName,
               setMarkType,
               setXColumnName,
               setYColumnName,
               setSizeColumnName,
               setColorColumnName,
+              setThetaColumnName,
             }}
             result={plotResult}
           />

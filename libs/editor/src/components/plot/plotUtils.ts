@@ -17,6 +17,7 @@ type DisplayProps = {
   yColumnName: string;
   sizeColumnName: string;
   colorColumnName: string;
+  thetaColumnName: string;
 };
 
 type DisplayType = 'quantitative' | 'temporal' | 'ordinal' | 'nominal';
@@ -41,13 +42,14 @@ type EncodingSpec = {
   timeUnit?: TimeUnit;
   title?: string;
 };
-type EncodingKey = 'x' | 'y' | 'size' | 'color';
+type EncodingKey = 'x' | 'y' | 'size' | 'color' | 'theta';
 
 const displayPropsToEncoding: Record<string, EncodingKey> = {
   xColumnName: 'x',
   yColumnName: 'y',
   sizeColumnName: 'size',
   colorColumnName: 'color',
+  thetaColumnName: 'theta',
 };
 
 const relevantDataDisplayProps: Array<keyof DisplayProps> = [
@@ -55,6 +57,7 @@ const relevantDataDisplayProps: Array<keyof DisplayProps> = [
   'yColumnName',
   'sizeColumnName',
   'colorColumnName',
+  'thetaColumnName',
 ];
 
 function encodingTypeForColumnType(type: SerializedType): DisplayType {
@@ -74,6 +77,7 @@ export function relevantColumnNames(displayProps: DisplayProps): string[] {
     displayProps.yColumnName,
     displayProps.sizeColumnName,
     displayProps.colorColumnName,
+    displayProps.thetaColumnName,
   ].filter(Boolean) as string[];
 }
 
