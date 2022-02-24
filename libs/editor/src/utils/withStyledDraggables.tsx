@@ -12,6 +12,7 @@ import {
   ELEMENT_OL,
   ELEMENT_CODE_BLOCK,
   ELEMENT_TABLE_INPUT,
+  ELEMENT_PLOT,
 } from '@decipad/editor-types';
 import { PlateComponent } from '../types';
 
@@ -61,6 +62,7 @@ export const withStyledDraggables = (
         ELEMENT_CODE_BLOCK,
         ELEMENT_FETCH,
         ELEMENT_TABLE_INPUT,
+        ELEMENT_PLOT,
       ],
       onRenderDragHandle: ({ className, styles }) => {
         return (
