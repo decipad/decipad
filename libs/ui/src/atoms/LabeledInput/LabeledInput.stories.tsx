@@ -9,6 +9,7 @@ const args = {
 export default {
   title: 'Atoms / Inputs / Labeled Input',
   component: LabeledInput,
+  args,
 } as Meta;
 
 export const Normal: Story = () => (

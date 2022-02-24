@@ -31,6 +31,7 @@ const params: ComponentProps<typeof PlotParams> = {
 export default {
   title: 'Organisms / Plots / Plot Params',
   component: PlotParams,
+  args: params,
 } as Meta;
 
 export const Normal: Story = () => <PlotParams {...params} />;

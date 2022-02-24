@@ -8,6 +8,7 @@ const args = {
 export default {
   title: 'Atoms / Error Message',
   component: ErrorMessage,
+  args,
 } as Meta;
 
 export const Normal: Story = () => <ErrorMessage {...args} />;

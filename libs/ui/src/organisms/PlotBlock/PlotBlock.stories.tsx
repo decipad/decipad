@@ -65,6 +65,7 @@ const params: ComponentProps<typeof PlotBlock> = {
 export default {
   title: 'Organisms / Plots / Plot Block',
   component: PlotBlock,
+  args: params,
 } as Meta;
 
 export const Normal: Story = () => <PlotBlock {...params} />;
