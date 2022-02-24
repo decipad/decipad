@@ -4,6 +4,7 @@ import {
   SerializedType,
   OneResult,
   stringifyUnits,
+  convertToMultiplierUnit,
 } from '@decipad/language';
 import Fraction from '@decipad/fraction';
 import { PlotElement } from '@decipad/editor-types';
@@ -164,7 +165,9 @@ function toPlotColumn(
     return column as Array<AllowedPlotValue>;
   }
   if (type.kind === 'number') {
-    return (column as Array<Fraction>).map((f) => f.valueOf());
+    return (column as Array<Fraction>).map((f) =>
+      convertToMultiplierUnit(f, type.unit).valueOf()
+    );
   }
   if (type.kind === 'date') {
     return (column as Array<bigint>).map((d) => new Date(Number(d)));
