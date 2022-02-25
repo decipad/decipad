@@ -11,10 +11,10 @@ const cleanAST = (...args: AST.Node[]) =>
 
 export const over: Directive = {
   argCount: 2,
-  async getType(_, { infer }, args, previousType) {
+  async getType(_, { infer }, args) {
     const [matrix, indexName] = cleanAST(...args);
 
-    return dimSwapTypes(indexName, await infer(matrix, previousType));
+    return dimSwapTypes(indexName, await infer(matrix));
   },
   async getValue(_, { evaluate, getNodeType }, args) {
     const [matrix, indexName] = cleanAST(...args);
