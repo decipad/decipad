@@ -40,6 +40,7 @@ it('parses strings using JSON.parse', () => {
 });
 
 it('finds identifiers and keywords', () => {
+  expect(testTokenizer('🔥')).toMatchInlineSnapshot(`"identifier(🔥)"`);
   expect(testTokenizer('helloif')).toMatchInlineSnapshot(
     `"identifier(helloif)"`
   );

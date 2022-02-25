@@ -22,7 +22,7 @@ const keywords = moo.keywords(
 
 export const tokenRules = {
   main: {
-    ws: { match: /[ \t\n\v\f]+/, lineBreaks: true },
+    ws: { match: /[ \t\n\v\f]+/u, lineBreaks: true },
 
     // Punctuation
     notEquals: '!=',
@@ -60,31 +60,32 @@ export const tokenRules = {
     // Move into the "date" state
     // https://www.npmjs.com/package/moo#states
     beginDate: {
-      match: /date *\(/,
+      match: /date *\(/u,
       push: 'date',
     },
 
     identifier: {
-      match: /[a-zA-Z_μ°€£$$][a-zA-Z0-9_μ°€£$$]*/,
+      match:
+        /[\p{L}\p{Sc}\p{Emoji_Presentation}_μ°][\p{L}\p{Nd}\p{Sc}\p{Emoji_Presentation}_μ°]*/u,
       type: keywords,
     },
-    number: /[0-9]+(?:\.[0-9]+)?/,
+    number: /[0-9]+(?:\.[0-9]+)?/u,
     string: {
       // Adding control characters to comply with https://json.org
       /* eslint-disable-next-line no-control-regex */
-      match: /"(?:[^\\"\0-\x1F\x7F]|\\u[0-9a-fA-F]{4}|\\["\\/bfnrt])+"/,
+      match: /"(?:\\["bfnrt/\\]|\\u[a-fA-F0-9]{4}|[^"\\])*"/u,
       value: (validJsonString: string) => JSON.parse(validJsonString),
     },
     // Moo crashes by default, but we can give it an error token to return us
     error,
   },
   date: {
-    digits: /[0-9]+/,
-    punc: /[T.:/+-]/,
-    ws: /[ \t]+/,
-    monthName: /[a-zA-Z]+/,
+    digits: /[0-9]+/u,
+    punc: /[T.:/+-]/u,
+    ws: /[ \t]+/u,
+    monthName: /[a-zA-Z]+/u,
     endDate: {
-      match: /\)/,
+      match: /\)/u,
       pop: 1,
     },
     // See above. This needs to be passed into date mode as well
