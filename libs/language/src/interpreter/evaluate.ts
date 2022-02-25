@@ -12,12 +12,21 @@ import { resolve as resolveData } from '../data';
 import { expandDirectiveToValue } from '../directives';
 
 import { Realm } from './Realm';
-import { Scalar, Range, Date, Column, Value, UnknownValue } from './Value';
+import {
+  Scalar,
+  Range,
+  Date,
+  Column,
+  Value,
+  UnknownValue,
+  fromJS,
+} from './Value';
 import { evaluateTable, getProperty } from './table';
 import { evaluateData } from './data';
 import { getDateSequenceIncrement } from '../infer/sequence';
 import { RuntimeError } from '.';
 import { isPreviousRef } from '../previous-ref';
+import { OneResult } from './interpreter-types';
 
 // Gets a single value from an expanded AST.
 
@@ -25,7 +34,8 @@ import { isPreviousRef } from '../previous-ref';
 // eslint-disable-next-line consistent-return
 export async function evaluate(
   realm: Realm,
-  node: AST.Statement | AST.Expression
+  node: AST.Statement | AST.Expression,
+  previousValue?: OneResult
 ): Promise<Value> {
   switch (node.type) {
     case 'literal': {
@@ -59,11 +69,11 @@ export async function evaluate(
     case 'ref': {
       const identifier = getIdentifierString(node);
       if (isPreviousRef(identifier)) {
-        const previous = realm.previousValue;
+        const previous = previousValue;
         if (previous == null) {
           throw new RuntimeError('No previous value');
         }
-        return previous;
+        return fromJS(previous);
       }
       const value = realm.stack.get(identifier);
       if (value != null) {
@@ -191,10 +201,10 @@ export async function evaluate(
 
 export async function evaluateStatement(
   realm: Realm,
-  statement: AST.Statement
+  statement: AST.Statement,
+  previousResult?: OneResult
 ) {
-  const value = await evaluate(realm, statement);
-  realm.previousValue = value;
+  const value = await evaluate(realm, statement, previousResult);
   return value;
 }
 

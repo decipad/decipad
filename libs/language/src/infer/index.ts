@@ -1,7 +1,14 @@
 import pSeries from 'p-series';
 
 import { AST } from '..';
-import { InferError, Type, build as t } from '../type';
+import {
+  InferError,
+  Type,
+  build as t,
+  SerializedType,
+  serializeType,
+  deserializeType,
+} from '../type';
 import { matchUnitArraysForColumn } from '../type/units';
 import { getDefined, zip, getIdentifierString, getOfType } from '../utils';
 import { getDateFromAstForm } from '../date';
@@ -19,18 +26,22 @@ import { isPreviousRef } from '../previous-ref';
 export { makeContext };
 export type { Context };
 
-const assigningPrevious =
-  <T extends AST.Node>(fn: (ctx: Context, thing: T) => Promise<Type>) =>
-  async (ctx: Context, thing: T): Promise<Type> => {
-    const type = await fn(ctx, thing);
-    ctx.previous = type;
-    return type;
-  };
-
 const wrap =
-  <T extends AST.Node>(fn: (ctx: Context, thing: T) => Promise<Type>) =>
-  async (ctx: Context, thing: T, cohercingTo?: Type): Promise<Type> => {
-    let type = await fn(ctx, thing);
+  <T extends AST.Node>(
+    fn: (
+      ctx: Context,
+      thing: T,
+      cohercingTo?: Type,
+      previous?: SerializedType
+    ) => Promise<Type>
+  ) =>
+  async (
+    ctx: Context,
+    thing: T,
+    cohercingTo?: Type,
+    previous?: SerializedType
+  ): Promise<Type> => {
+    let type = await fn(ctx, thing, cohercingTo, previous);
     if (cohercingTo) {
       type = type.sameAs(cohercingTo);
     }
@@ -55,13 +66,20 @@ const wrap =
 export const inferExpression = wrap(
   // exhaustive switch
   // eslint-disable-next-line consistent-return
-  async (ctx: Context, expr: AST.Expression): Promise<Type> => {
+  async (
+    ctx: Context,
+    expr: AST.Expression,
+    _cohercingTo?: Type,
+    previous?: SerializedType
+  ): Promise<Type> => {
     switch (expr.type) {
       case 'ref': {
         const name = getIdentifierString(expr);
         if (isPreviousRef(name)) {
-          const { previous } = ctx;
-          return previous || t.impossible(InferError.noPreviousStatement());
+          return (
+            (previous && deserializeType(previous)) ||
+            t.impossible(InferError.noPreviousStatement())
+          );
         }
         const value = ctx.stack.get(name);
         return value ?? t.number([parseUnit(name)]);
@@ -81,7 +99,10 @@ export const inferExpression = wrap(
       }
       case 'range': {
         const [start, end] = await pSeries(
-          expr.args.map((expr) => () => inferExpression(ctx, getDefined(expr)))
+          expr.args.map(
+            (expr) => () =>
+              inferExpression(ctx, getDefined(expr), undefined, previous)
+          )
         );
 
         return Type.combine(start, end).mapType(() => {
@@ -106,9 +127,16 @@ export const inferExpression = wrap(
           return t.impossible(InferError.unexpectedEmptyColumn());
         }
         const [firstCellNode, ...restCellNodes] = columnItems.args;
-        const firstCellType = await inferExpression(ctx, firstCellNode);
+        const firstCellType = await inferExpression(
+          ctx,
+          firstCellNode,
+          undefined,
+          previous
+        );
         const restCellTypes = await pSeries(
-          restCellNodes.map((a) => () => inferExpression(ctx, a, firstCellType))
+          restCellNodes.map(
+            (a) => () => inferExpression(ctx, a, firstCellType, previous)
+          )
         );
 
         const erroredCell = [firstCellType, ...restCellTypes].find(
@@ -139,7 +167,9 @@ export const inferExpression = wrap(
       }
       case 'property-access': {
         const [thing, propName] = expr.args;
-        const table = (await inferExpression(ctx, thing)).isTableOrRow();
+        const table = (
+          await inferExpression(ctx, thing, undefined, previous)
+        ).isTableOrRow();
         const tableName =
           thing.type === 'ref' ? thing.args[0] : table.indexName;
 
@@ -260,40 +290,40 @@ export const inferFunction = async (
   });
 };
 
-export const inferStatement = assigningPrevious(
-  wrap(
-    async (
-      /* Mutable! */ ctx: Context,
-      statement: AST.Statement
-    ): Promise<Type> => {
-      switch (statement.type) {
-        case 'assign': {
-          const [nName, nValue] = statement.args;
+export const inferStatement = wrap(
+  async (
+    /* Mutable! */ ctx: Context,
+    statement: AST.Statement,
+    cohercingTo?: Type,
+    previous?: SerializedType
+  ): Promise<Type> => {
+    switch (statement.type) {
+      case 'assign': {
+        const [nName, nValue] = statement.args;
 
-          const varName = getIdentifierString(nName);
+        const varName = getIdentifierString(nName);
 
-          ctx.inAssignment = varName;
-          const type = await (!ctx.stack.top.has(varName)
-            ? inferExpression(ctx, nValue)
-            : t.impossible(InferError.duplicatedName(varName)));
-          ctx.inAssignment = null;
+        ctx.inAssignment = varName;
+        const type = await (!ctx.stack.top.has(varName)
+          ? inferExpression(ctx, nValue, cohercingTo, previous)
+          : t.impossible(InferError.duplicatedName(varName)));
+        ctx.inAssignment = null;
 
-          ctx.stack.set(varName, type);
-          return type;
-        }
-        case 'function-definition': {
-          const fName = getIdentifierString(statement.args[0]);
+        ctx.stack.set(varName, type);
+        return type;
+      }
+      case 'function-definition': {
+        const fName = getIdentifierString(statement.args[0]);
 
-          ctx.functionDefinitions.set(fName, statement);
+        ctx.functionDefinitions.set(fName, statement);
 
-          return t.functionPlaceholder();
-        }
-        default: {
-          return inferExpression(ctx, statement);
-        }
+        return t.functionPlaceholder();
+      }
+      default: {
+        return inferExpression(ctx, statement, cohercingTo, previous);
       }
     }
-  )
+  }
 );
 
 export const inferBlock = async (
@@ -303,7 +333,12 @@ export const inferBlock = async (
   let last;
   for (const stmt of block.args) {
     // eslint-disable-next-line no-await-in-loop
-    last = await inferStatement(ctx, stmt);
+    last = await inferStatement(
+      ctx,
+      stmt,
+      undefined,
+      last && serializeType(last)
+    );
   }
   return getDefined(last, 'Unexpected empty block');
 };

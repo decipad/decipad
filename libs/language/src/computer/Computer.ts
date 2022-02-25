@@ -1,5 +1,6 @@
+import assert from 'assert';
 import { inferExpression, inferStatement } from '../infer';
-import { evaluateStatement, RuntimeError } from '../interpreter';
+import { evaluateStatement, RuntimeError, Value } from '../interpreter';
 
 import {
   AST,
@@ -23,10 +24,11 @@ import {
 } from './types';
 import { ParseRet, updateParse } from './parse';
 import { ComputationRealm } from './ComputationRealm';
-import { build as t } from '../type';
+import { build as t, SerializedType } from '../type';
 import { getAllBlockLocations, getGoodBlocks, getStatement } from './utils';
 import { anyMappingToMap, isExpression } from '../utils';
 import { validateResult } from '../result';
+import { OneResult } from '../interpreter/interpreter-types';
 
 /*
  - Skip cached stuff
@@ -36,28 +38,39 @@ import { validateResult } from '../result';
 const computeStatement = async (
   program: AST.Block[],
   location: ValueLocation,
-  realm: ComputationRealm
+  realm: ComputationRealm,
+  previousType: SerializedType | undefined,
+  previousResult: OneResult | undefined
 ): Promise<InBlockResult> => {
   let result = realm.getFromCache(location);
 
   if (result == null) {
     const [blockId, statementIndex] = location;
     const statement = getStatement(program, location);
-    const valueType = await inferStatement(realm.inferContext, statement);
+    const valueType = await inferStatement(
+      realm.inferContext,
+      statement,
+      undefined,
+      previousType
+    );
 
-    let value = null;
+    let value: Value | null = null;
 
     if (!(valueType.errorCause != null && !valueType.functionness)) {
-      const evaluated = await evaluateStatement(
+      value = await evaluateStatement(
         realm.interpreterRealm,
-        statement
+        statement,
+        previousResult
       );
-      value = evaluated.getData();
     }
 
-    validateResult(valueType, value);
+    validateResult(valueType, value?.getData() || null);
 
-    result = { blockId, statementIndex, ...serializeResult(valueType, value) };
+    result = {
+      blockId,
+      statementIndex,
+      ...serializeResult(valueType, value?.getData() || null),
+    };
   }
 
   realm.addToCache(location, result);
@@ -114,14 +127,26 @@ export const computeProgram = async (
   realm: ComputationRealm
 ): Promise<InBlockResult[]> => {
   const results: InBlockResult[] = [];
+  let previousType: SerializedType | undefined;
+  let previousResult: InBlockResult | undefined;
 
   for (const location of getAllBlockLocations(program)) {
     try {
       // eslint-disable-next-line no-await-in-loop
-      const result = await computeStatement(program, location, realm);
+      const result = await computeStatement(
+        program,
+        location,
+        realm,
+        previousType,
+        previousResult?.value || undefined
+      );
+      previousResult = result;
+      previousType = result.type;
       results.push(result);
     } catch (err) {
       results.push(resultFromError(err as Error, location));
+      previousType = undefined;
+      previousResult = undefined;
     }
   }
 
@@ -132,6 +157,7 @@ export class Computer {
   private previouslyParsed: ParseRet[] = [];
   private previousExternalData: ExternalDataMap = new Map();
   private computationRealm = new ComputationRealm();
+  private computing = false;
 
   private ingestComputeRequest({ program, externalData }: ComputeRequest) {
     const newExternalData = anyMappingToMap(externalData ?? new Map());
@@ -154,6 +180,11 @@ export class Computer {
   async compute(req: ComputeRequest): Promise<ComputeResponse | ComputePanic> {
     /* istanbul ignore catch */
     try {
+      assert(
+        !this.computing,
+        'the computer does not allow concurrent requests'
+      );
+      this.computing = true;
       const blocks = this.ingestComputeRequest(req);
       const goodBlocks = getGoodBlocks(blocks);
       const computeResults = await computeProgram(
@@ -188,6 +219,8 @@ export class Computer {
         type: 'compute-panic',
         message: (error as Error).message,
       };
+    } finally {
+      this.computing = false;
     }
   }
 
