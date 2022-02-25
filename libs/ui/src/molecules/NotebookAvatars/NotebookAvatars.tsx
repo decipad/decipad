@@ -7,7 +7,7 @@ import { PermissionType } from '../../types';
 interface NotebookAvatar {
   user: {
     id: string;
-    name: string;
+    name: string | null;
   };
   permission: PermissionType;
 }
@@ -60,7 +60,7 @@ export const NotebookAvatars = ({
           trigger={
             <div css={avatarStyles}>
               <Avatar
-                name={avatar.user.name}
+                name={avatar.user.name || ''}
                 greyedOut={avatar.permission !== 'ADMIN'}
               />
             </div>

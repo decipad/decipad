@@ -53,6 +53,7 @@ export type NotebookTopbarProps = Pick<
     link: string;
     onToggleShare?: () => void;
     onDuplicateNotebook?: () => void;
+    shareToggleActive: boolean;
   };
 
 export const NotebookTopbar = ({
@@ -62,6 +63,7 @@ export const NotebookTopbar = ({
   onDuplicateNotebook = noop,
   usersWithAccess,
   permission,
+  shareToggleActive,
   link,
   workspaceHref,
 }: NotebookTopbarProps): ReturnType<FC> => {
@@ -97,7 +99,11 @@ export const NotebookTopbar = ({
 
         {session?.user ? (
           isAdmin ? (
-            <NotebookSharingPopUp onToggleShare={onToggleShare} link={link} />
+            <NotebookSharingPopUp
+              toggleOpen={shareToggleActive}
+              onToggleShare={onToggleShare}
+              link={link}
+            />
           ) : (
             <Button onClick={() => onDuplicateNotebook()}>
               Duplicate notebook

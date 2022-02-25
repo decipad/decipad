@@ -5,9 +5,15 @@ import {
   DuplicatePad,
   DuplicatePadVariables,
   DUPLICATE_PAD,
+  GetPadById,
+  GetPadByIdVariables,
   GetWorkspaces,
+  GET_PAD_BY_ID,
   GET_WORKSPACES,
   PermissionType,
+  UnshareNotebookWithSecret,
+  UnshareNotebookWithSecretVariables,
+  UNSHARE_NOTEBOOK_WITH_SECRET,
   useSharePadWithSecret,
 } from '@decipad/queries';
 import { LoadingSpinnerPage, NotebookTopbar } from '@decipad/ui';
@@ -17,7 +23,6 @@ import { FC, useContext, useEffect, useState } from 'react';
 import { Link, useHistory, useLocation } from 'react-router-dom';
 import { useToasts } from 'react-toast-notifications';
 import { getSecretPadLink } from '../lib/secret';
-import { useGetPadById } from '../queries/useGetPadById';
 
 const Wrapper = styled('div')({
   display: 'grid',
@@ -84,18 +89,26 @@ export const Notebook = ({
   const { addToast } = useToasts();
   const secret = new URLSearchParams(search).get('secret') ?? undefined;
 
-  const { data, loading, error } = useGetPadById({
-    variables: { id: notebookId },
-    context: secret
-      ? { headers: { authorization: `Bearer ${secret}` } }
-      : undefined,
-  });
+  const { data, loading, error } = useQuery<GetPadById, GetPadByIdVariables>(
+    GET_PAD_BY_ID,
+    {
+      variables: { id: notebookId },
+      context: secret
+        ? { headers: { authorization: `Bearer ${secret}` } }
+        : undefined,
+    }
+  );
 
   const [sharePadWithSecret, { loading: secretLoading }] =
     useSharePadWithSecret();
-  const [shareSecret, setShareSecret] = useState<string>();
+  const [shareSecret, setShareSecret] = useState<string>('');
+  const [shareToggleOpen, setShareToggleOpen] = useState(!!shareSecret);
 
   const { data: workspaces } = useQuery<GetWorkspaces>(GET_WORKSPACES);
+  const [unshareNotebook] = useMutation<
+    UnshareNotebookWithSecret,
+    UnshareNotebookWithSecretVariables
+  >(UNSHARE_NOTEBOOK_WITH_SECRET);
 
   const [duplicatePad] =
     useMutation<DuplicatePad, DuplicatePadVariables>(DUPLICATE_PAD);
@@ -133,6 +146,13 @@ export const Notebook = ({
       });
     }
   }, [data, pathname, clientEvent]);
+
+  useEffect(() => {
+    if (data && data.getPadById) {
+      data.getPadById.access.secrets.length > 0 &&
+        setShareSecret(data?.getPadById?.access.secrets[0].secret);
+    }
+  }, [data]);
 
   if (loading) {
     return <LoadingSpinnerPage />;
@@ -181,7 +201,9 @@ export const Notebook = ({
                 )
               : 'Loading...'
           }
+          shareToggleActive={shareToggleOpen}
           onToggleShare={async () => {
+            setShareToggleOpen((prev) => !prev);
             if (!shareSecret && !secretLoading) {
               const response = await sharePadWithSecret({
                 variables: {
@@ -204,6 +226,16 @@ export const Notebook = ({
                     ),
                   },
                 });
+              }
+            }
+
+            if (!!shareSecret && data.getPadById) {
+              const response = await unshareNotebook({
+                variables: { id: data.getPadById.id, secret: shareSecret },
+              });
+
+              if (!response.data?.unshareNotebookWithSecret) {
+                addToast('Failed to unshare notebook', { appearance: 'error' });
               }
             }
           }}

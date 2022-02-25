@@ -14,6 +14,10 @@ export const GET_PAD_BY_ID = gql`
           }
           permission
         }
+        secrets {
+          permission
+          secret
+        }
       }
       workspace {
         id
