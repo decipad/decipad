@@ -27,6 +27,13 @@ const styles = css(code, {
   },
 });
 
+const codeStyles = css({
+  // Hackish way to make slate leafs behave and wrap long pieces of code (e.g. fetch urls)
+  '& span': {
+    overflowWrap: 'anywhere',
+  },
+});
+
 const inlineResultStyles = css(p14Regular, {
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 
@@ -56,7 +63,7 @@ export const CodeLine = ({
 }: CodeLineProps): ReturnType<React.FC> => {
   return (
     <div css={styles}>
-      <code>{children}</code>
+      <code css={codeStyles}>{children}</code>
       <output css={inlineResultStyles} contentEditable={false}>
         {!syntaxError &&
           result &&
