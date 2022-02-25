@@ -1,6 +1,6 @@
 import { getDefined } from '@decipad/utils';
 
-import type { AST, Context, Type, SerializedType } from '..';
+import type { AST, Context, Type } from '..';
 import { inferExpression } from '../infer';
 import { evaluate, Realm, Value } from '../interpreter';
 
@@ -10,14 +10,13 @@ export const getType = (
   root: AST.Expression,
   ctx: Context,
   getType: Directive['getType'],
-  args: AST.Node[],
-  previousType?: SerializedType
+  args: AST.Node[]
 ): Promise<Type> => {
   const directiveContext: GetTypeCtx = {
     infer: (exp) => inferExpression(ctx, exp),
   };
 
-  return getType(root, directiveContext, args, previousType);
+  return getType(root, directiveContext, args);
 };
 
 export const getValue = (
