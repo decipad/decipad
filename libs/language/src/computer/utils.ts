@@ -183,6 +183,10 @@ export const findSymbolsUsed = (stmt: AST.Statement) => {
     if (sym != null) symbols.push(sym);
   });
 
+  if (stmt.type === 'matrix-assign') {
+    symbols.push(getDefined(getDefinedSymbol(stmt)));
+  }
+
   return symbols;
 };
 

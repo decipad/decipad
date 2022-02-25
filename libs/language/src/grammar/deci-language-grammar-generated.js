@@ -16,6 +16,8 @@ const initialReservedWords = new Set([
   'where',
   'given',
   'per',
+  'set',
+  'categories',
   'true',
   'false',
   'if',
@@ -379,11 +381,11 @@ let ParserRules = [
   {
     name: 'setStatement',
     symbols: [
-      { literal: 'set' },
-      '__',
       'identifier',
       '_',
       { literal: '=' },
+      '_',
+      { literal: 'categories' },
       '_',
       'expression',
     ],
@@ -395,9 +397,9 @@ let ParserRules = [
             addLoc(
               {
                 type: 'setdef',
-                args: [d[2].name],
+                args: [d[0].name],
               },
-              d[2]
+              d[0]
             ),
             d[6],
           ],
