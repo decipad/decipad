@@ -12,15 +12,7 @@ import { resolve as resolveData } from '../data';
 import { expandDirectiveToValue } from '../directives';
 
 import { Realm } from './Realm';
-import {
-  Scalar,
-  Range,
-  Date,
-  Column,
-  Value,
-  UnknownValue,
-  fromJS,
-} from './Value';
+import { Scalar, Range, Date, Column, Value, UnknownValue } from './Value';
 import { evaluateTable, getProperty } from './table';
 import { evaluateData } from './data';
 import { getDateSequenceIncrement } from '../infer/sequence';
@@ -70,7 +62,7 @@ export async function evaluate(
         if (realm.previousStatementValue == null) {
           throw new RuntimeError('No previous value');
         }
-        return fromJS(realm.previousStatementValue);
+        return realm.previousStatementValue;
       }
       const value = realm.stack.get(identifier);
       if (value != null) {

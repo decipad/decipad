@@ -38,8 +38,9 @@ const computeStatement = async (
   program: AST.Block[],
   location: ValueLocation,
   realm: ComputationRealm
-): Promise<InBlockResult> => {
+): Promise<[InBlockResult, Value | undefined]> => {
   let result = realm.getFromCache(location);
+  let value: Value | undefined;
 
   if (result == null) {
     const [blockId, statementIndex] = location;
@@ -50,13 +51,13 @@ const computeStatement = async (
       undefined
     );
 
-    let value: Value | null = null;
-
     if (!(valueType.errorCause != null && !valueType.functionness)) {
       value = await evaluateStatement(realm.interpreterRealm, statement);
     }
 
-    validateResult(valueType, value?.getData());
+    if (value) {
+      validateResult(valueType, value.getData());
+    }
 
     result = {
       blockId,
@@ -66,7 +67,7 @@ const computeStatement = async (
   }
 
   realm.addToCache(location, result);
-  return result;
+  return [result, value];
 };
 
 const resultsToUpdates = (results: InBlockResult[]) => {
@@ -122,9 +123,9 @@ export const computeProgram = async (
   for (const location of getAllBlockLocations(program)) {
     try {
       // eslint-disable-next-line no-await-in-loop
-      const result = await computeStatement(program, location, realm);
+      const [result, value] = await computeStatement(program, location, realm);
       realm.inferContext.previousStatement = result.type;
-      realm.interpreterRealm.previousStatementValue = result.value || undefined;
+      realm.interpreterRealm.previousStatementValue = value;
       results.push(result);
     } catch (err) {
       results.push(resultFromError(err as Error, location));
