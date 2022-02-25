@@ -1,14 +1,7 @@
 import pSeries from 'p-series';
 
 import { AST } from '..';
-import {
-  InferError,
-  Type,
-  build as t,
-  SerializedType,
-  serializeType,
-  deserializeType,
-} from '../type';
+import { InferError, Type, build as t, deserializeType } from '../type';
 import { matchUnitArraysForColumn } from '../type/units';
 import { getDefined, zip, getIdentifierString, getOfType } from '../utils';
 import { getDateFromAstForm } from '../date';
@@ -28,20 +21,10 @@ export type { Context };
 
 const wrap =
   <T extends AST.Node>(
-    fn: (
-      ctx: Context,
-      thing: T,
-      cohercingTo?: Type,
-      previous?: SerializedType
-    ) => Promise<Type>
+    fn: (ctx: Context, thing: T, cohercingTo?: Type) => Promise<Type>
   ) =>
-  async (
-    ctx: Context,
-    thing: T,
-    cohercingTo?: Type,
-    previous?: SerializedType
-  ): Promise<Type> => {
-    let type = await fn(ctx, thing, cohercingTo, previous);
+  async (ctx: Context, thing: T, cohercingTo?: Type): Promise<Type> => {
+    let type = await fn(ctx, thing, cohercingTo);
     if (cohercingTo) {
       type = type.sameAs(cohercingTo);
     }
@@ -66,18 +49,13 @@ const wrap =
 export const inferExpression = wrap(
   // exhaustive switch
   // eslint-disable-next-line consistent-return
-  async (
-    ctx: Context,
-    expr: AST.Expression,
-    _cohercingTo?: Type,
-    previous?: SerializedType
-  ): Promise<Type> => {
+  async (ctx: Context, expr: AST.Expression): Promise<Type> => {
     switch (expr.type) {
       case 'ref': {
         const name = getIdentifierString(expr);
         if (isPreviousRef(name)) {
           return (
-            (previous && deserializeType(previous)) ||
+            (ctx.previousStatement && deserializeType(ctx.previousStatement)) ||
             t.impossible(InferError.noPreviousStatement())
           );
         }
@@ -99,10 +77,7 @@ export const inferExpression = wrap(
       }
       case 'range': {
         const [start, end] = await pSeries(
-          expr.args.map(
-            (expr) => () =>
-              inferExpression(ctx, getDefined(expr), undefined, previous)
-          )
+          expr.args.map((expr) => () => inferExpression(ctx, getDefined(expr)))
         );
 
         return Type.combine(start, end).mapType(() => {
@@ -115,7 +90,7 @@ export const inferExpression = wrap(
         });
       }
       case 'sequence': {
-        return inferSequence(ctx, expr, undefined, previous);
+        return inferSequence(ctx, expr);
       }
       case 'date': {
         const [, specificity] = getDateFromAstForm(expr.args);
@@ -127,16 +102,9 @@ export const inferExpression = wrap(
           return t.impossible(InferError.unexpectedEmptyColumn());
         }
         const [firstCellNode, ...restCellNodes] = columnItems.args;
-        const firstCellType = await inferExpression(
-          ctx,
-          firstCellNode,
-          undefined,
-          previous
-        );
+        const firstCellType = await inferExpression(ctx, firstCellNode);
         const restCellTypes = await pSeries(
-          restCellNodes.map(
-            (a) => () => inferExpression(ctx, a, firstCellType, previous)
-          )
+          restCellNodes.map((a) => () => inferExpression(ctx, a, firstCellType))
         );
 
         const erroredCell = [firstCellType, ...restCellTypes].find(
@@ -167,9 +135,7 @@ export const inferExpression = wrap(
       }
       case 'property-access': {
         const [thing, propName] = expr.args;
-        const table = (
-          await inferExpression(ctx, thing, undefined, previous)
-        ).isTableOrRow();
+        const table = (await inferExpression(ctx, thing)).isTableOrRow();
         const tableName =
           thing.type === 'ref' ? thing.args[0] : table.indexName;
 
@@ -219,9 +185,7 @@ export const inferExpression = wrap(
         const fName = getIdentifierString(expr.args[0]);
         const fArgs = getOfType('argument-list', expr.args[1]).args;
         const givenArguments: Type[] = await pSeries(
-          fArgs.map(
-            (arg) => () => inferExpression(ctx, arg, undefined, previous)
-          )
+          fArgs.map((arg) => () => inferExpression(ctx, arg))
         );
 
         if (fName === 'previous') {
@@ -254,7 +218,7 @@ export const inferExpression = wrap(
       }
       case 'directive': {
         const [name, ...args] = expr.args;
-        return expandDirectiveToType(expr, ctx, name, args, previous);
+        return expandDirectiveToType(expr, ctx, name, args);
       }
     }
   }
@@ -296,8 +260,7 @@ export const inferStatement = wrap(
   async (
     /* Mutable! */ ctx: Context,
     statement: AST.Statement,
-    cohercingTo?: Type,
-    previous?: SerializedType
+    cohercingTo?: Type
   ): Promise<Type> => {
     switch (statement.type) {
       case 'assign': {
@@ -307,7 +270,7 @@ export const inferStatement = wrap(
 
         ctx.inAssignment = varName;
         const type = await (!ctx.stack.top.has(varName)
-          ? inferExpression(ctx, nValue, cohercingTo, previous)
+          ? inferExpression(ctx, nValue, cohercingTo)
           : t.impossible(InferError.duplicatedName(varName)));
         ctx.inAssignment = null;
 
@@ -322,7 +285,7 @@ export const inferStatement = wrap(
         return t.functionPlaceholder();
       }
       default: {
-        return inferExpression(ctx, statement, cohercingTo, previous);
+        return inferExpression(ctx, statement, cohercingTo);
       }
     }
   }
@@ -335,12 +298,7 @@ export const inferBlock = async (
   let last;
   for (const stmt of block.args) {
     // eslint-disable-next-line no-await-in-loop
-    last = await inferStatement(
-      ctx,
-      stmt,
-      undefined,
-      last && serializeType(last)
-    );
+    last = await inferStatement(ctx, stmt);
   }
   return getDefined(last, 'Unexpected empty block');
 };

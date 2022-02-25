@@ -8,14 +8,7 @@ import { convertTimeQuantityTo, Time, TimeQuantity } from '../date';
 import { automapTypes, automapValues } from '../dimtools';
 import { FractionValue, fromJS, Value } from '../interpreter/Value';
 import { AST } from '../parser';
-import {
-  build as t,
-  InferError,
-  Type,
-  Unit,
-  Units,
-  SerializedType,
-} from '../type';
+import { build as t, InferError, Type, Unit, Units } from '../type';
 import { matchUnitArrays, stringifyUnits } from '../type/units';
 import { areUnitsConvertible, convertBetweenUnits, parseUnit } from '../units';
 import type { GetTypeCtx, GetValueCtx, Directive } from './types';
@@ -52,10 +45,9 @@ function multiplyUnitMultipliersIfNeedsEnforcing(
 export async function getType(
   _: AST.Expression,
   { infer }: GetTypeCtx,
-  [expr, unitExpr]: [AST.Expression, AST.Expression],
-  previous: SerializedType
+  [expr, unitExpr]: [AST.Expression, AST.Expression]
 ): Promise<Type> {
-  const expressionType = await infer(expr, previous);
+  const expressionType = await infer(expr);
   if (expressionType.errorCause) {
     return expressionType;
   }

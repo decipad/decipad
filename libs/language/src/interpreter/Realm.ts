@@ -3,6 +3,7 @@ import { Value } from './Value';
 import { AST, ExternalDataMap, Context } from '..';
 import { Stack } from '../stack';
 import { getDefined } from '../utils';
+import { OneResult } from './interpreter-types';
 
 // The name "realm" comes from V8.
 // It's passed around during interpretation and
@@ -13,6 +14,7 @@ export class Realm {
   functions = new Map<string, AST.FunctionDefinition>();
   previousValue: Value | null = null;
   inferContext: Context;
+  previousStatementValue?: OneResult;
 
   get externalData() {
     return this.inferContext.externalData;

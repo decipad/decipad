@@ -2,7 +2,7 @@ import Fraction from '@decipad/fraction';
 import { getDefined } from '@decipad/utils';
 import { AST, Time, Date as IDate } from '..';
 import { getIdentifierString, getOfType } from '../utils';
-import { InferError, build as t, Type, SerializedType } from '../type';
+import { InferError, build as t, Type } from '../type';
 import {
   dateToArray,
   getJSDateUnitAndMultiplier,
@@ -130,13 +130,11 @@ export const getDateSequenceIncrement = (
 
 export const inferSequence = async (
   ctx: Context,
-  expr: AST.Sequence,
-  cohercingTo?: Type,
-  previous?: SerializedType
+  expr: AST.Sequence
 ): Promise<Type> => {
   const [startN, endN, byN] = expr.args;
-  const startType = await inferExpression(ctx, startN, cohercingTo, previous);
-  const endType = await inferExpression(ctx, endN, cohercingTo, previous);
+  const startType = await inferExpression(ctx, startN);
+  const endType = await inferExpression(ctx, endN);
   const boundTypes = startType.sameAs(endType);
 
   if (boundTypes.errorCause != null) {

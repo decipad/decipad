@@ -24,11 +24,10 @@ import {
 } from './types';
 import { ParseRet, updateParse } from './parse';
 import { ComputationRealm } from './ComputationRealm';
-import { build as t, SerializedType } from '../type';
+import { build as t } from '../type';
 import { getAllBlockLocations, getGoodBlocks, getStatement } from './utils';
 import { anyMappingToMap, isExpression } from '../utils';
 import { validateResult } from '../result';
-import { OneResult } from '../interpreter/interpreter-types';
 
 /*
  - Skip cached stuff
@@ -38,9 +37,7 @@ import { OneResult } from '../interpreter/interpreter-types';
 const computeStatement = async (
   program: AST.Block[],
   location: ValueLocation,
-  realm: ComputationRealm,
-  previousType: SerializedType | undefined,
-  previousResult: OneResult | undefined
+  realm: ComputationRealm
 ): Promise<InBlockResult> => {
   let result = realm.getFromCache(location);
 
@@ -50,18 +47,13 @@ const computeStatement = async (
     const valueType = await inferStatement(
       realm.inferContext,
       statement,
-      undefined,
-      previousType
+      undefined
     );
 
     let value: Value | null = null;
 
     if (!(valueType.errorCause != null && !valueType.functionness)) {
-      value = await evaluateStatement(
-        realm.interpreterRealm,
-        statement,
-        previousResult
-      );
+      value = await evaluateStatement(realm.interpreterRealm, statement);
     }
 
     validateResult(valueType, value?.getData());
@@ -127,26 +119,17 @@ export const computeProgram = async (
   realm: ComputationRealm
 ): Promise<InBlockResult[]> => {
   const results: InBlockResult[] = [];
-  let previousType: SerializedType | undefined;
-  let previousResult: InBlockResult | undefined;
-
   for (const location of getAllBlockLocations(program)) {
     try {
       // eslint-disable-next-line no-await-in-loop
-      const result = await computeStatement(
-        program,
-        location,
-        realm,
-        previousType,
-        previousResult?.value || undefined
-      );
-      previousResult = result;
-      previousType = result.type;
+      const result = await computeStatement(program, location, realm);
+      realm.inferContext.previousStatement = result.type;
+      realm.interpreterRealm.previousStatementValue = result.value || undefined;
       results.push(result);
     } catch (err) {
       results.push(resultFromError(err as Error, location));
-      previousType = undefined;
-      previousResult = undefined;
+      realm.inferContext.previousStatement = undefined;
+      realm.interpreterRealm.previousStatementValue = undefined;
     }
   }
 
