@@ -31,7 +31,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
   if (isInDraggableBlock) return <>{children}</>;
 
   return readOnly ? (
-    <>children</>
+    <>{children}</>
   ) : (
     <organisms.DraggableBlock
       {...props}
