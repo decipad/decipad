@@ -24,7 +24,7 @@ const wrap =
     fn: (ctx: Context, thing: T, cohercingTo?: Type) => Promise<Type>
   ) =>
   async (ctx: Context, thing: T, cohercingTo?: Type): Promise<Type> => {
-    let type = await fn(ctx, thing, cohercingTo);
+    let type = await fn(ctx, thing);
     if (cohercingTo) {
       type = type.sameAs(cohercingTo);
     }
