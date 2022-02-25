@@ -1,5 +1,6 @@
-import type { AST, Context, Type } from '..';
+import type { AST, Context, SerializedType, Type } from '..';
 import { Realm, Value } from '../interpreter';
+import { OneResult } from '../interpreter/interpreter-types';
 
 import { directives } from './directives';
 import * as expand from './expand';
@@ -21,14 +22,28 @@ export const expandDirectiveToType = (
   root: AST.Expression,
   ctx: Context,
   name: string,
-  args: AST.Node[]
+  args: AST.Node[],
+  previousType?: SerializedType
 ): Promise<Type> =>
-  expand.getType(root, ctx, getDirective(name, args.length).getType, args);
+  expand.getType(
+    root,
+    ctx,
+    getDirective(name, args.length).getType,
+    args,
+    previousType
+  );
 
 export const expandDirectiveToValue = (
   root: AST.Expression,
   realm: Realm,
   name: string,
-  args: AST.Node[]
+  args: AST.Node[],
+  previous?: OneResult
 ): Promise<Value> =>
-  expand.getValue(root, realm, getDirective(name, args.length).getValue, args);
+  expand.getValue(
+    root,
+    realm,
+    getDirective(name, args.length).getValue,
+    args,
+    previous
+  );

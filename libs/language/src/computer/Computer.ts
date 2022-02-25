@@ -64,12 +64,12 @@ const computeStatement = async (
       );
     }
 
-    validateResult(valueType, value?.getData() || null);
+    validateResult(valueType, value?.getData());
 
     result = {
       blockId,
       statementIndex,
-      ...serializeResult(valueType, value?.getData() || null),
+      ...serializeResult(valueType, value?.getData()),
     };
   }
 

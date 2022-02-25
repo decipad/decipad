@@ -62,7 +62,7 @@ export async function evaluate(
     }
     case 'assign': {
       const varName = getIdentifierString(node.args[0]);
-      const value = await evaluate(realm, node.args[1]);
+      const value = await evaluate(realm, node.args[1], previousValue);
       realm.stack.set(varName, value);
       return value;
     }
@@ -91,7 +91,7 @@ export async function evaluate(
       const funcName = getIdentifierString(node.args[0]);
       const funcArgs = getOfType('argument-list', node.args[1]).args;
       const args = await pSeries(
-        funcArgs.map((arg) => () => evaluate(realm, arg))
+        funcArgs.map((arg) => () => evaluate(realm, arg, previousValue))
       );
 
       if (funcName === 'previous') {
@@ -111,7 +111,11 @@ export async function evaluate(
           for (let i = 0; i < funcBody.args.length; i++) {
             // TODO should this be parallel?
             // eslint-disable-next-line no-await-in-loop
-            const value = await evaluate(realm, funcBody.args[i]);
+            const value = await evaluate(
+              realm,
+              funcBody.args[i],
+              previousValue
+            );
 
             if (i === funcBody.args.length - 1) {
               return value;
@@ -130,14 +134,24 @@ export async function evaluate(
     }
     case 'range': {
       const [start, end] = await pSeries(
-        node.args.map((arg) => () => evaluate(realm, getDefined(arg)))
+        node.args.map(
+          (arg) => () => evaluate(realm, getDefined(arg), previousValue)
+        )
       );
 
       return Range.fromBounds(start, end);
     }
     case 'sequence': {
-      const start = await evaluate(realm, getDefined(node.args[0]));
-      const end = await evaluate(realm, getDefined(node.args[1]));
+      const start = await evaluate(
+        realm,
+        getDefined(node.args[0]),
+        previousValue
+      );
+      const end = await evaluate(
+        realm,
+        getDefined(node.args[1]),
+        previousValue
+      );
 
       if (start instanceof Date && end instanceof Date) {
         const startUnit = dateNodeToTimeUnit(
@@ -156,7 +170,9 @@ export async function evaluate(
         return Column.fromSequence(
           start,
           end,
-          node.args[2] ? await evaluate(realm, node.args[2]) : undefined
+          node.args[2]
+            ? await evaluate(realm, node.args[2], previousValue)
+            : undefined
         );
       }
     }
@@ -166,7 +182,7 @@ export async function evaluate(
     }
     case 'column': {
       const values: Value[] = await pSeries(
-        node.args[0].args.map((v) => () => evaluate(realm, v))
+        node.args[0].args.map((v) => () => evaluate(realm, v, previousValue))
       );
 
       return Column.fromValues(values);
@@ -175,7 +191,7 @@ export async function evaluate(
       return evaluateTable(realm, node);
     }
     case 'property-access': {
-      const tableOrRow = await evaluate(realm, node.args[0]);
+      const tableOrRow = await evaluate(realm, node.args[0], previousValue);
       return getProperty(tableOrRow, node.args[1]);
     }
     case 'function-definition': {
@@ -194,7 +210,7 @@ export async function evaluate(
     }
     case 'directive': {
       const [name, ...args] = node.args;
-      return expandDirectiveToValue(node, realm, name, args);
+      return expandDirectiveToValue(node, realm, name, args, previousValue);
     }
   }
 }

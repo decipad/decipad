@@ -115,7 +115,7 @@ export const inferExpression = wrap(
         });
       }
       case 'sequence': {
-        return inferSequence(ctx, expr);
+        return inferSequence(ctx, expr, undefined, previous);
       }
       case 'date': {
         const [, specificity] = getDateFromAstForm(expr.args);
@@ -219,7 +219,9 @@ export const inferExpression = wrap(
         const fName = getIdentifierString(expr.args[0]);
         const fArgs = getOfType('argument-list', expr.args[1]).args;
         const givenArguments: Type[] = await pSeries(
-          fArgs.map((arg) => () => inferExpression(ctx, arg))
+          fArgs.map(
+            (arg) => () => inferExpression(ctx, arg, undefined, previous)
+          )
         );
 
         if (fName === 'previous') {
@@ -252,7 +254,7 @@ export const inferExpression = wrap(
       }
       case 'directive': {
         const [name, ...args] = expr.args;
-        return expandDirectiveToType(expr, ctx, name, args);
+        return expandDirectiveToType(expr, ctx, name, args, previous);
       }
     }
   }

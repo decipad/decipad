@@ -8,7 +8,14 @@ import { convertTimeQuantityTo, Time, TimeQuantity } from '../date';
 import { automapTypes, automapValues } from '../dimtools';
 import { FractionValue, fromJS, Value } from '../interpreter/Value';
 import { AST } from '../parser';
-import { build as t, InferError, Type, Unit, Units } from '../type';
+import {
+  build as t,
+  InferError,
+  Type,
+  Unit,
+  Units,
+  SerializedType,
+} from '../type';
 import { matchUnitArrays, stringifyUnits } from '../type/units';
 import { areUnitsConvertible, convertBetweenUnits, parseUnit } from '../units';
 import type { GetTypeCtx, GetValueCtx, Directive } from './types';
@@ -45,10 +52,10 @@ function multiplyUnitMultipliersIfNeedsEnforcing(
 export async function getType(
   _: AST.Expression,
   { infer }: GetTypeCtx,
-  expr: AST.Expression,
-  unitExpr: AST.Expression
+  [expr, unitExpr]: [AST.Expression, AST.Expression],
+  previous: SerializedType
 ): Promise<Type> {
-  const expressionType = await infer(expr);
+  const expressionType = await infer(expr, previous);
   if (expressionType.errorCause) {
     return expressionType;
   }
@@ -110,8 +117,7 @@ function inlineUnitAliases(units: Units | null): Units | null {
 export async function getValue(
   root: AST.Expression,
   { evaluate, getNodeType }: GetValueCtx,
-  expression: AST.Expression,
-  unitsExpression: AST.Expression
+  [expression, unitsExpression]: [AST.Expression, AST.Expression]
 ): Promise<Value> {
   const evalResult = await evaluate(expression);
   const targetUnitsEvalResult = await evaluate(unitsExpression);
