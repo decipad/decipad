@@ -259,8 +259,7 @@ export const inferFunction = async (
 export const inferStatement = wrap(
   async (
     /* Mutable! */ ctx: Context,
-    statement: AST.Statement,
-    cohercingTo?: Type
+    statement: AST.Statement
   ): Promise<Type> => {
     switch (statement.type) {
       case 'assign': {
@@ -270,7 +269,7 @@ export const inferStatement = wrap(
 
         ctx.inAssignment = varName;
         const type = await (!ctx.stack.top.has(varName)
-          ? inferExpression(ctx, nValue, cohercingTo)
+          ? inferExpression(ctx, nValue)
           : t.impossible(InferError.duplicatedName(varName)));
         ctx.inAssignment = null;
 
@@ -285,7 +284,7 @@ export const inferStatement = wrap(
         return t.functionPlaceholder();
       }
       default: {
-        return inferExpression(ctx, statement, cohercingTo);
+        return inferExpression(ctx, statement);
       }
     }
   }
