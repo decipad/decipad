@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useEditorState } from '@udecode/plate';
 import { dequal } from 'dequal';
+import { useReadOnly } from 'slate-react';
 import { useResults } from '@decipad/react-contexts';
 import { organisms } from '@decipad/ui';
 import { Result } from '@decipad/language';
@@ -83,6 +84,8 @@ export const PlotBlock: PlateComponent = ({
     blockResults, // important dep, as to get called every time something changes in the computer
   ]);
 
+  const readOnly = useReadOnly();
+
   useEffect(() => {
     (async () => {
       const names = await computer.getNamesDefinedBefore(
@@ -143,7 +146,7 @@ export const PlotBlock: PlateComponent = ({
         {children}
         <DraggableBlock element={element} blockKind="plot">
           <organisms.PlotBlock
-            readOnly={false} // TODO: get this from somewhere
+            readOnly={readOnly} // TODO: get this from somewhere
             errorMessage={identifiedResult?.error?.message || error}
             plotParams={{
               sourceVarNameOptions,
