@@ -53,7 +53,7 @@ export type NotebookTopbarProps = Pick<
     link: string;
     onToggleShare?: () => void;
     onDuplicateNotebook?: () => void;
-    shareToggleActive: boolean;
+    shareToggleActive?: boolean;
   };
 
 export const NotebookTopbar = ({
@@ -63,7 +63,7 @@ export const NotebookTopbar = ({
   onDuplicateNotebook = noop,
   usersWithAccess,
   permission,
-  shareToggleActive,
+  shareToggleActive = false,
   link,
   workspaceHref,
 }: NotebookTopbarProps): ReturnType<FC> => {

@@ -103,7 +103,7 @@ const padLinkTextStyles = css(
 export interface NotebookSharingPopUpProps {
   link: string;
   onToggleShare?: () => void;
-  toggleOpen: boolean;
+  toggleOpen?: boolean;
 }
 
 /**
