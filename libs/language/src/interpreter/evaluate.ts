@@ -60,8 +60,7 @@ export async function evaluate(
       const identifier = getIdentifierString(node);
       if (isPreviousRef(identifier)) {
         if (realm.previousStatementValue == null) {
-          console.log(realm);
-          throw new RuntimeError('No previous statement value');
+          throw new RuntimeError('No previous value');
         }
         return realm.previousStatementValue;
       }
