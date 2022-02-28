@@ -2,6 +2,7 @@
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const withNx = require('@nrwl/next/plugins/with-nx');
 const { withSentryConfig } = require('@sentry/nextjs');
+const TerserPlugin = require('terser-webpack-plugin');
 
 const nextConfig = {
   typescript: {
@@ -19,18 +20,15 @@ const nextConfig = {
     webpack5: true,
   },
   webpack({
-    module: {
-      rules,
-      optimization: { minimize: _, minimizer: __, ...optimization } = {},
-      ...module
-    },
+    optimization: { minimizer: _, ...optimization } = {},
+    module: { rules, ...module },
     ...config
   }) {
     return {
       ...config,
       optimization: {
-        minimize: false,
         ...optimization,
+        minimizer: [new TerserPlugin()],
       },
       module: {
         ...module,
