@@ -1,3 +1,4 @@
+import { DocumentClient } from 'aws-sdk/clients/dynamodb';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
 
 /* Basic */
@@ -435,6 +436,7 @@ export interface EnhancedDataTables {
 }
 
 export interface DataTables extends EnhancedDataTables {
+  _doc: DocumentClient;
   tags: DataTable<TagRecord>;
   usertaggedresources: DataTable<UserTaggedResourceRecord>;
   usertags: DataTable<UserTagRecord>;

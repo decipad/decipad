@@ -34,13 +34,19 @@ export async function createSandboxEnv(
     workerId,
     5
   );
-  const appConfig = {
+
+  const ARC_SANDBOX = {
+    _arc: arcPort,
+  };
+
+  const appConfig: Record<string, string | undefined> = {
     PORT: portBase,
     ARC_WSS_URL: `ws://localhost:${portBase}/`,
     NEXTAUTH_URL: new URL('api/auth', baseUrl(portBase)).href,
     ARC_EVENTS_PORT: eventsPort,
     ARC_TABLES_PORT: tablesPort,
     ARC_INTERNAL: arcPort,
+    ARC_SANDBOX: JSON.stringify(ARC_SANDBOX),
     DECI_S3_ENDPOINT: `localhost:${s3Port}`,
     DECI_APP_URL_BASE: `http://localhost:${portBase}`,
     NEXT_PUBLIC_DECI_WS_URL: `ws://localhost:${portBase}/ws`,

@@ -14,8 +14,8 @@ import {
   VersionedDataTables,
 } from '@decipad/backendtypes';
 import { withLock, WithLockUserFunction } from '@decipad/dynamodb-lock';
-import timestamp from './timestamp';
 import allPages, { allScanPages } from './all-pages';
+import { assert } from 'console';
 
 export { allPages, allScanPages };
 
@@ -56,7 +56,8 @@ export default async function tables(userId?: string): Promise<DataTables> {
     arc
       .tables()
       .then((_tables) => {
-        const dataTables = { ..._tables } as unknown as DataTables;
+        const tables = _tables as unknown as DataTables;
+        const dataTables = { ...tables } as unknown as DataTables;
         for (const enhancedTableName of enhancedTables) {
           enhance(dataTables, enhancedTableName);
         }
@@ -64,7 +65,7 @@ export default async function tables(userId?: string): Promise<DataTables> {
           observe(dataTables, observedTable, userId);
         }
         for (const versionedTable of versionedTables) {
-          withWithVersion(dataTables, arc.tables.doc, versionedTable);
+          withWithVersion(dataTables, tables._doc, versionedTable);
         }
         resolve(dataTables);
       })
@@ -155,19 +156,9 @@ function enhance(dataTables: DataTables, tableName: keyof DataTables) {
     throw new Error(`No table named ${tableName}`);
   }
 
-  if (typeof table.create === 'function') {
+  if (typeof (table as unknown as DataTable<any>).create === 'function') {
     return;
   }
-
-  // TODO type this magic property
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  table.create = async function create(doc: any, noEvents = false) {
-    if (!doc.createdAt) {
-      doc.createdAt = timestamp();
-    }
-
-    return table.put(doc, noEvents);
-  };
 }
 
 function withWithVersion(
@@ -175,6 +166,7 @@ function withWithVersion(
   db: DocumentClient,
   tableName: keyof VersionedDataTables
 ) {
+  assert(db, 'need a db');
   const table = dataTables[tableName];
   if (!table) {
     throw new Error(`No table named ${tableName}`);

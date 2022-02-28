@@ -1,6 +1,12 @@
 @app
 decipad-backend
 
+@sandbox
+useAws false
+no-hydrate true
+
+@sandbox-startup
+node scripts/sandbox_seed_db.js
 
 @http
 get /graphql
@@ -202,7 +208,7 @@ superadminactionlogs
   id *String
   expiresAt TTL
 
-@indexes
+@tables-indexes
 users
   secret *String
   name bySecret

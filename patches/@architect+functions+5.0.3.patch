@@ -1,0 +1,131 @@
+diff --git a/node_modules/@architect/functions/src/ws/index.js b/node_modules/@architect/functions/src/ws/index.js
+index dcb3042..69f3a19 100644
+--- a/node_modules/@architect/functions/src/ws/index.js
++++ b/node_modules/@architect/functions/src/ws/index.js
+@@ -1,35 +1,33 @@
+-let _api
+-function instantiateAPI () {
+-  if (_api) return
++let _api;
++function instantiateAPI() {
++  if (_api) return;
+   // We really only want to load aws-sdk if absolutely necessary
+   // eslint-disable-next-line
+-  let { ApiGatewayManagementApi } = require('aws-sdk')
+-  let {
+-    ARC_ENV,
+-    ARC_LOCAL,
+-    ARC_WSS_URL,
+-    AWS_REGION,
+-    ARC_SANDBOX,
+-  } = process.env
+-  let local = ARC_ENV === 'testing' || ARC_LOCAL
++  let { ApiGatewayManagementApi } = require('aws-sdk');
++  let { ARC_ENV, ARC_LOCAL, ARC_WSS_URL, AWS_REGION, ARC_SANDBOX } =
++    process.env;
++  let local = ARC_ENV === 'testing' || ARC_LOCAL;
+   if (local) {
+-    let { ports } = JSON.parse(ARC_SANDBOX)
+-    let port = ports._arc
+-    if (!port) throw ReferenceError('Architect internal port not found')
++    let { ports } = JSON.parse(ARC_SANDBOX);
++    let port = ports._arc;
++    if (!port) throw ReferenceError('Architect internal port not found');
+     _api = new ApiGatewayManagementApi({
+       apiVersion: '2018-11-29',
+       endpoint: `http://localhost:${port}/_arc/ws`,
+       region: AWS_REGION || 'us-west-2',
+-    })
+-  }
+-  else {
++    });
++  } else {
+     _api = new ApiGatewayManagementApi({
+       apiVersion: '2018-11-29',
+       endpoint: `${ARC_WSS_URL.replace(/^ws/, 'http')}`,
+-    })
++    });
+   }
+ }
+
++function isBuffer(buf) {
++  return Buffer.isBuffer(buf);
++}
++
+ /**
+  * arc.ws.send
+  *
+@@ -41,18 +39,18 @@
+  * @param {Function} callback - a node style errback (optional)
+  * @returns {Promise} - returned if no callback is supplied
+  */
+-function send ({ id, payload }, callback) {
+-  instantiateAPI()
++function send({ id, payload }, callback) {
++  instantiateAPI();
+   let params = {
+     ConnectionId: id,
+-    Data: JSON.stringify(payload)
+-  }
++    Data: isBuffer(payload) ? payload : JSON.stringify(payload),
++  };
+
+   if (callback) {
+-    _api.postToConnection(params, callback)
+-    return
++    _api.postToConnection(params, callback);
++    return;
+   }
+-  return _api.postToConnection(params).promise()
++  return _api.postToConnection(params).promise();
+ }
+
+ /**
+@@ -65,14 +63,14 @@
+  * @param {Function} callback - a node style errback (optional)
+  * @returns {Promise} - returned if no callback is supplied
+  */
+-function close ({ id }, callback) {
+-  instantiateAPI()
+-  let params = { ConnectionId: id }
++function close({ id }, callback) {
++  instantiateAPI();
++  let params = { ConnectionId: id };
+   if (callback) {
+-    _api.deleteConnection(params, callback)
+-    return
++    _api.deleteConnection(params, callback);
++    return;
+   }
+-  return _api.deleteConnection(params).promise()
++  return _api.deleteConnection(params).promise();
+ }
+
+ /**
+@@ -85,14 +83,14 @@
+  * @param {Function} callback - a node style errback (optional)
+  * @returns {Promise} - returned if no callback is supplied
+  */
+-function info ({ id }, callback) {
+-  instantiateAPI()
+-  let params = { ConnectionId: id }
++function info({ id }, callback) {
++  instantiateAPI();
++  let params = { ConnectionId: id };
+   if (callback) {
+-    _api.getConnection(params, callback)
+-    return
++    _api.getConnection(params, callback);
++    return;
+   }
+-  return _api.getConnection(params).promise()
++  return _api.getConnection(params).promise();
+ }
+
+ module.exports = {
+@@ -100,4 +98,4 @@
+   send,
+   close,
+   info,
+-}
++};
