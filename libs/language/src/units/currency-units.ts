@@ -149,7 +149,7 @@ export const units: UnitOfMeasure[] = [
   },
   {
     name: 'australiandollar',
-    symbols: ['A$', 'aus$', 'AUS$'],
+    symbols: ['A$', 'AUD$'],
     baseQuantity: 'AUD',
     pretty: 'A$',
     toBaseQuantity: identity,
@@ -157,7 +157,7 @@ export const units: UnitOfMeasure[] = [
   },
   {
     name: 'canadiandollar',
-    symbols: ['C$', 'can$', 'CAN$'],
+    symbols: ['C$', 'CAN$'],
     baseQuantity: 'CAD',
     pretty: 'C$',
     toBaseQuantity: identity,
@@ -173,7 +173,7 @@ export const units: UnitOfMeasure[] = [
   },
   {
     name: 'hongkongdollar',
-    symbols: ['hk$', 'HK$'],
+    symbols: ['HK$'],
     baseQuantity: 'HKD',
     pretty: 'HK$',
     toBaseQuantity: identity,
@@ -181,7 +181,7 @@ export const units: UnitOfMeasure[] = [
   },
   {
     name: 'newzealanddollar',
-    symbols: ['nz$', 'NZ$'],
+    symbols: ['NZ$'],
     baseQuantity: 'NZD',
     pretty: 'NZ$',
     toBaseQuantity: identity,
@@ -189,7 +189,7 @@ export const units: UnitOfMeasure[] = [
   },
   {
     name: 'singaporedollar',
-    symbols: ['s$', 'S$'],
+    symbols: ['S$'],
     baseQuantity: 'SGD',
     pretty: 'S$',
     toBaseQuantity: identity,
@@ -213,7 +213,7 @@ export const units: UnitOfMeasure[] = [
   },
   {
     name: 'newtaiwandollar',
-    symbols: ['nt$', 'NT$'],
+    symbols: ['NT$'],
     baseQuantity: 'TWD',
     pretty: 'NT$',
     toBaseQuantity: identity,
@@ -229,7 +229,7 @@ export const units: UnitOfMeasure[] = [
   },
   {
     name: 'indonesianrupiah',
-    symbols: ['rp','idr','rupiah'],
+    symbols: ['rp', 'idr', 'rupiah'],
     baseQuantity: 'IDR',
     pretty: 'rp',
     toBaseQuantity: identity,
@@ -245,7 +245,7 @@ export const units: UnitOfMeasure[] = [
   },
   {
     name: 'czechkoruna',
-    symbols: ['Kč','czk'],
+    symbols: ['Kč', 'czk'],
     baseQuantity: 'CZK',
     pretty: 'Kč',
     toBaseQuantity: identity,
@@ -253,7 +253,7 @@ export const units: UnitOfMeasure[] = [
   },
   {
     name: 'chileanpeso',
-    symbols: ['clp$','CLP$'],
+    symbols: ['CLP$'],
     baseQuantity: 'CLP',
     pretty: 'CLP$',
     toBaseQuantity: identity,
@@ -261,7 +261,7 @@ export const units: UnitOfMeasure[] = [
   },
   {
     name: 'colombianpeso',
-    symbols: ['col$','COL$'],
+    symbols: ['COL$'],
     baseQuantity: 'COP',
     pretty: 'COL$',
     toBaseQuantity: identity,
@@ -269,7 +269,7 @@ export const units: UnitOfMeasure[] = [
   },
   {
     name: 'malaysianringgit',
-    symbols: ['rm','ringgit'],
+    symbols: ['rm', 'ringgit'],
     baseQuantity: 'MYR',
     pretty: 'RM',
     toBaseQuantity: identity,
@@ -298,5 +298,5 @@ export const units: UnitOfMeasure[] = [
     pretty: 'Ξ',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
-  }
+  },
 ];

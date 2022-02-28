@@ -61,7 +61,7 @@ const baseQuantityToBaseUnit: Record<BaseQuantity, string> = {
   MYR: 'MYR',
   RON: 'RON',
   BTC: 'BTC',
-  ETC: 'ETC'
+  ETH: 'ETH',
 };
 
 export function baseUnitForBaseQuantity(baseQuantity: BaseQuantity): string {

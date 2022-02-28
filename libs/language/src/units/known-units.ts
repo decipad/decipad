@@ -86,8 +86,7 @@ export type BaseQuantity =
   | 'MYR'
   | 'RON'
   | 'BTC'
-  | 'ETC'
-  ;
+  | 'ETH';
 
 export type UnitOfMeasure = {
   name: string;
