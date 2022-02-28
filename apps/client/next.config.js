@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const withNx = require('@nrwl/next/plugins/with-nx');
 const { withSentryConfig } = require('@sentry/nextjs');
@@ -17,10 +18,20 @@ const nextConfig = {
   future: {
     webpack5: true,
   },
-  webpack({ module: { rules, ...module }, ...config }) {
+  webpack({
+    module: {
+      rules,
+      optimization: { minimize: _, minimizer: __, ...optimization },
+      ...module
+    },
+    ...config
+  }) {
     return {
       ...config,
-      minimize: false,
+      optimization: {
+        minimize: false,
+        ...optimization,
+      },
       module: {
         ...module,
         rules: [
