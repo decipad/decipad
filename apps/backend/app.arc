@@ -10,6 +10,7 @@ get /docs
 get /docs/*
 post /api/auth/signin/:provider
 get /api/auth/callback/:provider
+get /api/auth/token
 get /api/auth/*
 get /api/invites/:inviteid/accept
 get /api/userkeyvalidations/:userkeyvalidationid/validate
