@@ -27,7 +27,7 @@ const nextConfig = {
     return {
       ...config,
       optimization: {
-        ...optimization,
+        // ...optimization,
         minimizer: [new TerserPlugin()],
       },
       module: {
