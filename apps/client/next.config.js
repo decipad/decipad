@@ -20,6 +20,7 @@ const nextConfig = {
   webpack({ module: { rules, ...module }, ...config }) {
     return {
       ...config,
+      minimize: false,
       module: {
         ...module,
         rules: [
