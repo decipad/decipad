@@ -43,7 +43,9 @@ export const tokenRules = {
     rightSquareBracket: ']',
     leftCurlyBracket: '{',
     rightCurlyBracket: '}',
-    minus: /\x2d/u,
+    // This is a RegExp because if we use '-', moo will place `\-` (an invalid escape) into
+    // a RegExp, and then cause a SyntaxError
+    minus: /-/u,
     plus: '+',
     times: '*',
     caret: '^',
