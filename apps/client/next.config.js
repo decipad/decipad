@@ -20,15 +20,20 @@ const nextConfig = {
     webpack5: true,
   },
   webpack({
-    optimization: { minimizer: _, ...optimization } = {},
+    optimization: { minimize: _, minimizer: __, ...optimization } = {},
     module: { rules, ...module },
     ...config
   }) {
     return {
       ...config,
       optimization: {
-        // ...optimization,
-        minimizer: [new TerserPlugin()],
+        minimize: false,
+        minimizer: [
+          new TerserPlugin({
+            terserOptions: { compress: true, mangle: true },
+          }),
+        ],
+        ...optimization,
       },
       module: {
         ...module,
