@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable no-unused-vars */
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const withNx = require('@nrwl/next/plugins/with-nx');
 const { withSentryConfig } = require('@sentry/nextjs');
@@ -27,7 +28,7 @@ const nextConfig = {
     return {
       ...config,
       optimization: {
-        minimize: false,
+        minimize: true,
         minimizer: [
           new TerserPlugin({
             terserOptions: { compress: true, mangle: true },
@@ -74,7 +75,4 @@ const sentryWebpackPluginOptions = {
 
 // Make sure adding Sentry options is the last code to run before exporting, to
 // ensure that your source maps include changes from all other Webpack plugins
-module.exports = withSentryConfig(
-  withNx(nextConfig),
-  sentryWebpackPluginOptions
-);
+module.exports = withNx(nextConfig);
