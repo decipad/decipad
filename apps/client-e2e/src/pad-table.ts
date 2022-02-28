@@ -25,6 +25,7 @@ describe('pad table', () => {
   it('can name a table using [tab]s', async () => {
     await page.click('[placeholder="TableName"]');
     await page.keyboard.type('A');
+
     await keyPress('Enter');
     const tableTitle = await page.getAttribute(
       'input[placeholder="TableName"]',
