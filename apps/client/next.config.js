@@ -21,7 +21,7 @@ const nextConfig = {
   webpack({
     module: {
       rules,
-      optimization: { minimize: _, minimizer: __, ...optimization },
+      optimization: { minimize: _, minimizer: __, ...optimization } = {},
       ...module
     },
     ...config
