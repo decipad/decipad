@@ -1,5 +1,4 @@
 import { createEditorPlugins, PlatePlugin, SPEditor } from '@udecode/plate';
-import { toKeyCode } from 'is-hotkey';
 import { Editor, Node } from 'slate';
 import {
   Element,
@@ -64,8 +63,6 @@ const pressKey = (key: '=' | 'Backspace' | 'w') => {
   const event = new KeyboardEvent('keydown', {
     key,
     cancelable: true,
-    // @ts-expect-error nonstandard but widely supported property
-    which: toKeyCode(key),
   });
 
   // @ts-expect-error DOM KeyboardEvent vs React event
