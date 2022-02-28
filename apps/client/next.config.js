@@ -21,20 +21,19 @@ const nextConfig = {
     webpack5: true,
   },
   webpack({
-    optimization: { minimize: _, minimizer: __, ...optimization } = {},
+    optimization: { minimizer: _, ...optimization } = {},
     module: { rules, ...module },
     ...config
   }) {
     return {
       ...config,
       optimization: {
-        minimize: true,
+        ...optimization,
         minimizer: [
           new TerserPlugin({
             terserOptions: { compress: true, mangle: true },
           }),
         ],
-        ...optimization,
       },
       module: {
         ...module,
@@ -75,4 +74,7 @@ const sentryWebpackPluginOptions = {
 
 // Make sure adding Sentry options is the last code to run before exporting, to
 // ensure that your source maps include changes from all other Webpack plugins
-module.exports = withNx(nextConfig);
+module.exports = withSentryConfig(
+  withNx(nextConfig),
+  sentryWebpackPluginOptions
+);
