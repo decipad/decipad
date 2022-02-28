@@ -137,3 +137,9 @@ describe("extended tokenizer's mismatch tracker", () => {
     );
   });
 });
+
+it('can find `-` after the regex hack', () => {
+  expect(testTokenizer('- 1')).toMatchInlineSnapshot(
+    `"minus(-) ws( ) number(1)"`
+  );
+});

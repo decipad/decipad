@@ -43,7 +43,7 @@ export const tokenRules = {
     rightSquareBracket: ']',
     leftCurlyBracket: '{',
     rightCurlyBracket: '}',
-    minus: '-',
+    minus: /\x2d/u,
     plus: '+',
     times: '*',
     caret: '^',
