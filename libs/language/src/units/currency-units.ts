@@ -292,7 +292,7 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: identity,
   },
   {
-    name: 'cryptoetherium',
+    name: 'cryptoethereum',
     symbols: ['Ξ', 'ether', 'eth'],
     baseQuantity: 'ETH',
     pretty: 'Ξ',
