@@ -29,11 +29,7 @@ const nextConfig = {
       ...config,
       optimization: {
         ...optimization,
-        minimizer: [
-          new TerserPlugin({
-            terserOptions: { compress: true, mangle: true },
-          }),
-        ],
+        minimizer: [new TerserPlugin()],
       },
       module: {
         ...module,
