@@ -20,12 +20,15 @@ const keywords = moo.keywords(
   Object.fromEntries(keywordStrings.map((kw) => [`${kw} keyword`, kw]))
 );
 
-const identifierRe = new RegExp(
+const regexHack = (...args: [string, string]) => new RegExp(args[0], args[1]);
+
+const identifierRe = regexHack(
   ...(() => {
-    return [
+    const re = [
       '[\\p{L}\\p{Sc}\\p{Emoji_Presentation}_μ°][\\p{L}\\p{Nd}\\p{Sc}\\p{Emoji_Presentation}_μ°]*',
-      'u',
-    ] as const;
+    ];
+    re.push('u');
+    return re as [string, string];
   })()
 );
 
