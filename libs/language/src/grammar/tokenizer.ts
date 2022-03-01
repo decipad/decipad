@@ -20,21 +20,19 @@ const keywords = moo.keywords(
   Object.fromEntries(keywordStrings.map((kw) => [`${kw} keyword`, kw]))
 );
 
-const regexHack = (...args: [string, string]) => new RegExp(args[0], args[1]);
-
-const identifierRe = regexHack(
-  ...(() => {
-    const re = [
-      '[\\p{L}\\p{Sc}\\p{Emoji_Presentation}_μ°][\\p{L}\\p{Nd}\\p{Sc}\\p{Emoji_Presentation}_μ°]*',
-    ];
-    re.push('u');
-    return re as [string, string];
-  })()
-);
+const regexHack = (...args: [string]) => {
+  return new RegExp(
+    ...(() => {
+      const re = [args[0]];
+      re.push('u');
+      return re as [string, string];
+    })()
+  );
+};
 
 export const tokenRules = {
   main: {
-    ws: { match: /[ \t\n\v\f]+/u, lineBreaks: true },
+    ws: { match: regexHack('[ \\t\\n\\v\\f]+'), lineBreaks: true },
 
     // Punctuation
     notEquals: '!=',
@@ -57,7 +55,7 @@ export const tokenRules = {
     rightCurlyBracket: '}',
     // This is a RegExp because if we use '-', moo will place `\-` (an invalid escape) into
     // a RegExp, and then cause a SyntaxError
-    minus: /-/u,
+    minus: regexHack('-'),
     plus: '+',
     times: '*',
     caret: '^',
@@ -74,31 +72,33 @@ export const tokenRules = {
     // Move into the "date" state
     // https://www.npmjs.com/package/moo#states
     beginDate: {
-      match: /date *\(/u,
+      match: regexHack('date *\\('),
       push: 'date',
     },
 
     identifier: {
-      match: identifierRe,
+      match: regexHack(
+        '[\\p{L}\\p{Sc}\\p{Emoji_Presentation}_μ°][\\p{L}\\p{Nd}\\p{Sc}\\p{Emoji_Presentation}_μ°]*'
+      ),
       type: keywords,
     },
-    number: /[0-9]+(?:\.[0-9]+)?/u,
+    number: regexHack('[0-9]+(?:\\.[0-9]+)?'),
     string: {
       // Adding control characters to comply with https://json.org
       /* eslint-disable-next-line no-control-regex */
-      match: /"(?:\\["bfnrt/\\]|\\u[a-fA-F0-9]{4}|[^"\\])*"/u,
+      match: regexHack('"(?:\\\\["bfnrt/\\\\]|\\\\u[a-fA-F0-9]{4}|[^"\\\\])*"'),
       value: (validJsonString: string) => JSON.parse(validJsonString),
     },
     // Moo crashes by default, but we can give it an error token to return us
     error,
   },
   date: {
-    digits: /[0-9]+/u,
-    punc: /[T.:/+-]/u,
-    ws: /[ \t]+/u,
-    monthName: /[a-zA-Z]+/u,
+    digits: regexHack('[0-9]+'),
+    punc: regexHack('[T.:/+-]'),
+    ws: regexHack('[ \\t]+'),
+    monthName: regexHack('[a-zA-Z]+'),
     endDate: {
-      match: /\)/u,
+      match: regexHack('\\)'),
       pop: 1,
     },
     // See above. This needs to be passed into date mode as well
