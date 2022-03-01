@@ -20,6 +20,15 @@ const keywords = moo.keywords(
   Object.fromEntries(keywordStrings.map((kw) => [`${kw} keyword`, kw]))
 );
 
+const identifierRe = new RegExp(
+  (() => {
+    return [
+      '[\\p{L}\\p{Sc}\\p{Emoji_Presentation}_μ°][\\p{L}\\p{Nd}\\p{Sc}\\p{Emoji_Presentation}_μ°]*',
+    ].join('');
+  })(),
+  'u'
+);
+
 export const tokenRules = {
   main: {
     ws: { match: /[ \t\n\v\f]+/u, lineBreaks: true },
@@ -67,8 +76,7 @@ export const tokenRules = {
     },
 
     identifier: {
-      match:
-        /[\p{L}\p{Sc}\p{Emoji_Presentation}_μ°][\p{L}\p{Nd}\p{Sc}\p{Emoji_Presentation}_μ°]*/u,
+      match: identifierRe,
       type: keywords,
     },
     number: /[0-9]+(?:\.[0-9]+)?/u,
