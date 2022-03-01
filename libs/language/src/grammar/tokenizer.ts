@@ -20,15 +20,22 @@ const keywords = moo.keywords(
   Object.fromEntries(keywordStrings.map((kw) => [`${kw} keyword`, kw]))
 );
 
-const regexHack = (...args: [string]) => {
+const regexHack = (...args: string[]) => {
   return new RegExp(
     ...(() => {
       const re = [args[0]];
-      re.push('u');
+      re.push(args[1] || 'u');
       return re as [string, string];
     })()
   );
 };
+const identifierRegExp = regexHack(
+  '[\\p{L}\\p{Sc}\\p{Emoji_Presentation}_μ°][\\p{L}\\p{Nd}\\p{Sc}\\p{Emoji_Presentation}_μ°]*'
+);
+export const identifierRegExpGlobal = regexHack(
+  '[\\p{L}\\p{Sc}\\p{Emoji_Presentation}_μ°][\\p{L}\\p{Nd}\\p{Sc}\\p{Emoji_Presentation}_μ°]*',
+  'gu'
+);
 
 export const tokenRules = {
   main: {
@@ -77,9 +84,7 @@ export const tokenRules = {
     },
 
     identifier: {
-      match: regexHack(
-        '[\\p{L}\\p{Sc}\\p{Emoji_Presentation}_μ°][\\p{L}\\p{Nd}\\p{Sc}\\p{Emoji_Presentation}_μ°]*'
-      ),
+      match: identifierRegExp,
       type: keywords,
     },
     number: regexHack('[0-9]+(?:\\.[0-9]+)?'),
