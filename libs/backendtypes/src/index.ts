@@ -417,7 +417,8 @@ export interface DataTable<T extends TableRecordBase> {
   __deci_observed__?: boolean;
 }
 
-interface EnhancedDataTable<T extends TableRecordBase> extends DataTable<T> {
+export interface EnhancedDataTable<T extends TableRecordBase>
+  extends DataTable<T> {
   create(doc: T): Promise<void>;
 }
 

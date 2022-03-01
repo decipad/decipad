@@ -117,10 +117,10 @@ index 0000000..045c30e
 +}
 diff --git a/node_modules/@architect/sandbox/src/invoke-lambda/nodelambda/invoke.js b/node_modules/@architect/sandbox/src/invoke-lambda/nodelambda/invoke.js
 new file mode 100644
-index 0000000..d60a9b5
+index 0000000..08ca95b
 --- /dev/null
 +++ b/node_modules/@architect/sandbox/src/invoke-lambda/nodelambda/invoke.js
-@@ -0,0 +1,84 @@
+@@ -0,0 +1,83 @@
 +const { workerFor } = require('./workers');
 +const { getEnv } = require('./get-env');
 +
@@ -136,7 +136,6 @@ index 0000000..d60a9b5
 +  let returned = false;
 +
 +  const env = getEnv(ports);
-+  console.log('worker for', {handlerFile, update})
 +  const worker = workerFor(handlerFile, env, update);
 +  worker.work(event, (err, response) => {
 +    returned = true;
@@ -207,19 +206,18 @@ index 0000000..d60a9b5
 +};
 diff --git a/node_modules/@architect/sandbox/src/invoke-lambda/nodelambda/run.js b/node_modules/@architect/sandbox/src/invoke-lambda/nodelambda/run.js
 new file mode 100644
-index 0000000..017ab7c
+index 0000000..58aef60
 --- /dev/null
 +++ b/node_modules/@architect/sandbox/src/invoke-lambda/nodelambda/run.js
-@@ -0,0 +1,67 @@
+@@ -0,0 +1,68 @@
 +/* eslint-disable no-console */
 +const { parentPort, workerData } = require('worker_threads');
 +const { join } = require('path');
 +const { existsSync: exists, readFileSync: read } = require('fs');
 +
-+const { arcConfig, arcContext, functionPath } = workerData;
++const { functionPath } = workerData;
 +
-+const { handlerFunction, shared } = arcConfig;
-+const context = arcContext;
++const handlerFunction = 'handler';
 +const cwd = process.cwd();
 +const fn = loadFunction();
 +
@@ -229,7 +227,7 @@ index 0000000..017ab7c
 +  JSON.parse(read(join(dir, 'package.json')));
 +const lambdaPackage = pkg(cwd);
 +
-+const debug = [{ note: 'Execution metadata', cwd, lambdaPackage, shared }];
++const debug = [{ note: 'Execution metadata', cwd, lambdaPackage }];
 +
 +function callback(err, result) {
 +  if (err) console.log(err);
@@ -243,6 +241,7 @@ index 0000000..017ab7c
 +}
 +
 +parentPort.on('message', (event) => {
++  console.log(event);
 +  let calledback = false;
 +  const callbackGuard = (err, result) => {
 +    if (!calledback) {
@@ -250,6 +249,7 @@ index 0000000..017ab7c
 +      callback(err, result);
 +    }
 +  };
++  const context = {};
 +  const result = fn(event, context, callbackGuard);
 +  if (result instanceof Promise) {
 +    result

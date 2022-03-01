@@ -8,6 +8,7 @@ import {
   DataTable,
   DataTables,
   EnhancedDataTables,
+  EnhancedDataTable,
   TableRecordIdentifier,
   VersionedDataTable,
   VersionedTableRecord,
@@ -15,7 +16,8 @@ import {
 } from '@decipad/backendtypes';
 import { withLock, WithLockUserFunction } from '@decipad/dynamodb-lock';
 import allPages, { allScanPages } from './all-pages';
-import { assert } from 'console';
+import assert from 'assert';
+import { timestamp } from './timestamp';
 
 export { allPages, allScanPages };
 
@@ -57,17 +59,16 @@ export default async function tables(userId?: string): Promise<DataTables> {
       .tables()
       .then((_tables) => {
         const tables = _tables as unknown as DataTables;
-        const dataTables = { ...tables } as unknown as DataTables;
         for (const enhancedTableName of enhancedTables) {
-          enhance(dataTables, enhancedTableName);
+          enhance(tables, enhancedTableName);
         }
         for (const observedTable of observedTables) {
-          observe(dataTables, observedTable, userId);
+          observe(tables, observedTable, userId);
         }
         for (const versionedTable of versionedTables) {
-          withWithVersion(dataTables, tables._doc, versionedTable);
+          withWithVersion(tables, tables._doc, versionedTable);
         }
-        resolve(dataTables);
+        resolve(tables);
       })
       .catch(reject);
   });
@@ -150,30 +151,47 @@ function deleteReplacer<T extends ConcreteRecord>(
   };
 }
 
-function enhance(dataTables: DataTables, tableName: keyof DataTables) {
-  const table = dataTables[tableName];
+function enhance(
+  dataTables: DataTables,
+  tableName: keyof DataTables
+): EnhancedDataTable<any> {
+  const table = dataTables[tableName] as unknown as EnhancedDataTable<any>;
   if (!table) {
     throw new Error(`No table named ${tableName}`);
   }
 
   if (typeof (table as unknown as DataTable<any>).create === 'function') {
-    return;
+    return table;
   }
+
+  // TODO type this magic property
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  table.create = async function create(doc: any, noEvents = false) {
+    if (!doc.createdAt) {
+      doc.createdAt = timestamp();
+    }
+
+    return table.put(doc, noEvents);
+  };
+  return table;
 }
 
 function withWithVersion(
   dataTables: DataTables,
   db: DocumentClient,
   tableName: keyof VersionedDataTables
-) {
+): VersionedDataTable<VersionedTableRecord> {
   assert(db, 'need a db');
-  const table = dataTables[tableName];
+  const table = dataTables[
+    tableName
+  ] as VersionedDataTable<VersionedTableRecord>;
   if (!table) {
     throw new Error(`No table named ${tableName}`);
   }
   const locking = withLock(db, tableName);
-  (table as VersionedDataTable<VersionedTableRecord>).withLock = (
+  table.withLock = (
     id: string,
     fn: WithLockUserFunction<VersionedTableRecord>
   ) => locking(id, fn);
+  return table;
 }
