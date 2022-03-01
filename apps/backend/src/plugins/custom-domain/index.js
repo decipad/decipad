@@ -1,22 +1,24 @@
-function pkg({ arc, cloudformation, stage='staging', inventory, createFunction }) {
+module.exports = {
+  deploy: async ({ cloudformation, stage }) => {
+    if (stage !== 'staging') {
+      return;
+    }
+    const customDomain = process.env.DECI_CUSTOM_DOMAIN;
+    const CertificateArn = process.env.DECI_CERTIFICATE_ARN;
+    const HostedZoneId = process.env.DECI_ZONE_ID;
+    console.log(`Custom domain: stage = ${stage}, custom domain = ${customDomain}`);
+    if (customDomain) {
+      console.log(`Configuring domain name in deploy: ${customDomain}`);
+      cloudformation.Resources.HTTP.Properties.Domain = {
+        DomainName: customDomain,
+        CertificateArn,
+        Route53: {
+          HostedZoneId,
+          DistributionDomainName: customDomain,
+        }
+      };
+    }
 
-  const customDomain = process.env.DECI_CUSTOM_DOMAIN;
-  const CertificateArn = process.env.DECI_CERTIFICATE_ARN;
-  const HostedZoneId = process.env.DECI_ZONE_ID;
-  console.log(`Custom domain: stage = ${stage}, custom domain = ${customDomain}`);
-  if (customDomain) {
-    console.log(`Configuring domain name in deploy: ${customDomain}`);
-    cloudformation.Resources.HTTP.Properties.Domain = {
-      DomainName: customDomain,
-      CertificateArn,
-      Route53: {
-        HostedZoneId,
-        DistributionDomainName: customDomain,
-      }
-    };
+    return cloudformation;
   }
-
-  return cloudformation;
-}
-
-module.exports = { 'package': pkg };
+};
