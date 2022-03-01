@@ -249,7 +249,7 @@
     lambda-runtimes "~1.1.1"
     minimist "~1.2.5"
 
-"@architect/deploy@4.0.3":
+"@architect/deploy@4.0.3", "@architect/deploy@^4.0.3":
   version "4.0.3"
   resolved "https://registry.yarnpkg.com/@architect/deploy/-/deploy-4.0.3.tgz#831bb10ff8c1bc4e77dc668ecd3382be67fcef3e"
   integrity sha512-TcXmmkrTZ4Tmk2LVOlHU40T9UzUMpr0Atzul4Vz/DRwbYKIl0ChA6t+GW23VBLpETCNI4+RNNF4IBkmHCXxSGw==
