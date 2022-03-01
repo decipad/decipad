@@ -1,3 +1,34 @@
+diff --git a/node_modules/@architect/functions/src/discovery/index.js b/node_modules/@architect/functions/src/discovery/index.js
+index 6e452f0..a4c2081 100644
+--- a/node_modules/@architect/functions/src/discovery/index.js
++++ b/node_modules/@architect/functions/src/discovery/index.js
+@@ -24,10 +24,7 @@ module.exports = function lookup (callback) {
+   if (local) {
+     let port = 2222
+     if (ARC_SANDBOX) {
+-      let { ports } = JSON.parse(ARC_SANDBOX)
+-      if (!ports._arc) {
+-        return callback(ReferenceError('Sandbox internal port not found'))
+-      }
++      let { ports = { _arc: 2222} } = JSON.parse(ARC_SANDBOX || {})
+       port = ports._arc
+     }
+     let region = AWS_REGION || 'us-west-2'
+diff --git a/node_modules/@architect/functions/src/index.js b/node_modules/@architect/functions/src/index.js
+index e0378ac..b93eeaa 100644
+--- a/node_modules/@architect/functions/src/index.js
++++ b/node_modules/@architect/functions/src/index.js
+@@ -13,10 +13,6 @@ if (!ARC_ENV) {
+ if (!validEnvs.includes(ARC_ENV)) {
+   throw ReferenceError(`ARC_ENV env var is required for use with @architect/functions`)
+ }
+-if (ARC_SANDBOX && !sandboxVersionAtLeast('5.0.0')) {
+-  throw ReferenceError('Incompatible version: please upgrade to Sandbox >=5.x or Architect >=10.x')
+-}
+-
+ let http = require('./http')
+ let _static = require('./static')
+ let serviceDiscovery = require('./discovery')
 diff --git a/node_modules/@architect/functions/src/ws/index.js b/node_modules/@architect/functions/src/ws/index.js
 index 992209c..bf4b762 100644
 --- a/node_modules/@architect/functions/src/ws/index.js

@@ -35,8 +35,13 @@ export async function createSandboxEnv(
     5
   );
 
-  const ARC_SANDBOX = {
+  const ports: Record<string, string> = {
     _arc: arcPort,
+    http: portBase,
+    tables: tablesPort,
+  };
+  const ARC_SANDBOX = {
+    ports,
   };
 
   const appConfig: Record<string, string | undefined> = {

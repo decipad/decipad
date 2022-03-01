@@ -206,10 +206,10 @@ index 0000000..08ca95b
 +};
 diff --git a/node_modules/@architect/sandbox/src/invoke-lambda/nodelambda/run.js b/node_modules/@architect/sandbox/src/invoke-lambda/nodelambda/run.js
 new file mode 100644
-index 0000000..58aef60
+index 0000000..76dd75d
 --- /dev/null
 +++ b/node_modules/@architect/sandbox/src/invoke-lambda/nodelambda/run.js
-@@ -0,0 +1,68 @@
+@@ -0,0 +1,67 @@
 +/* eslint-disable no-console */
 +const { parentPort, workerData } = require('worker_threads');
 +const { join } = require('path');
@@ -241,7 +241,6 @@ index 0000000..58aef60
 +}
 +
 +parentPort.on('message', (event) => {
-+  console.log(event);
 +  let calledback = false;
 +  const callbackGuard = (err, result) => {
 +    if (!calledback) {
