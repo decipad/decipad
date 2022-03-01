@@ -21,12 +21,12 @@ const keywords = moo.keywords(
 );
 
 const identifierRe = new RegExp(
-  (() => {
+  ...(() => {
     return [
       '[\\p{L}\\p{Sc}\\p{Emoji_Presentation}_μ°][\\p{L}\\p{Nd}\\p{Sc}\\p{Emoji_Presentation}_μ°]*',
-    ].join('');
-  })(),
-  'u'
+      'u',
+    ] as const;
+  })()
 );
 
 export const tokenRules = {
