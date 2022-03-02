@@ -45,9 +45,11 @@ export function unshareWithSecret<
       },
     });
 
-    permissions.Items.forEach(async (permission) => {
-      await data.permissions.delete({ id: permission.id });
-    });
+    await Promise.all(
+      permissions.Items.map(async (permission) => {
+        await data.permissions.delete({ id: permission.id });
+      })
+    );
 
     return true;
   };
