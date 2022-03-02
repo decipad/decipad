@@ -1,6 +1,5 @@
 import uniqBy from 'lodash.uniqby';
-
-import { Column, Value } from '../interpreter/Value';
+import { Column, ColumnLike, getColumnLike, Value } from '../interpreter/Value';
 import type { Type } from '../type';
 import { enumerate, getDefined, getInstanceof } from '../utils';
 import { linearizeType } from './common';
@@ -9,7 +8,7 @@ import type { Dimension, HypercubeLike } from './hypercube';
 function getDimensions(value: Value, type: Type) {
   const linearTypes = linearizeType(type);
 
-  return (function recurse(value: Column, index = 0): Dimension[] {
+  return (function recurse(value: ColumnLike, index = 0): Dimension[] {
     const thisType = linearTypes[index];
 
     const thisDim = {
@@ -17,12 +16,12 @@ function getDimensions(value: Value, type: Type) {
       dimensionId: thisType.indexedBy ?? index,
     };
     if (thisType.cellType?.cellType) {
-      const firstCell = getInstanceof(value.values[0], Column);
+      const firstCell = getColumnLike(value.values[0]);
       return [thisDim, ...recurse(firstCell, index + 1)];
     } else {
       return [thisDim];
     }
-  })(value as Column);
+  })(getColumnLike(value));
 }
 
 export const uniqDimensions = (dimensions: Dimension[]) =>
