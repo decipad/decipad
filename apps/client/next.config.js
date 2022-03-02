@@ -1,9 +1,6 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable no-unused-vars */
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const withNx = require('@nrwl/next/plugins/with-nx');
 const { withSentryConfig } = require('@sentry/nextjs');
-const TerserPlugin = require('terser-webpack-plugin');
 
 const nextConfig = {
   typescript: {
@@ -20,17 +17,9 @@ const nextConfig = {
   future: {
     webpack5: true,
   },
-  webpack({
-    optimization: { minimizer: _, ...optimization } = {},
-    module: { rules, ...module },
-    ...config
-  }) {
+  webpack({ module: { rules, ...module }, ...config }) {
     return {
       ...config,
-      optimization: {
-        ...optimization,
-        minimizer: [new TerserPlugin()],
-      },
       module: {
         ...module,
         rules: [

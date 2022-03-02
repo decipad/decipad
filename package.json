@@ -171,7 +171,6 @@
     "storybook-dark-mode": "^1.0.8",
     "stream-browserify": "^3.0.0",
     "styled-components": "^5.3.1",
-    "terser-webpack-plugin": "5.3.1",
     "tiny-invariant": "^1.1.0",
     "tippy.js": "^6.3.1",
     "tslib": "^2.2.0",
