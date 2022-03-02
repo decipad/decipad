@@ -76,7 +76,7 @@ export const Input: PlateComponent = ({
   return (
     <div {...attributes} contentEditable={false}>
       {children}
-      <organisms.EditorInteractiveInput
+      <organisms.EditorExpressionEditor
         name={element.variableName}
         onActionClick={onConvertClick}
         onChangeName={onChangeVariableName}
