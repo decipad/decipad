@@ -1,5 +1,5 @@
 import { FC, useCallback } from 'react';
-import { Editor, Transforms } from 'slate';
+import { Editor, Transforms, Node, BaseElement } from 'slate';
 import { ReactEditor, useReadOnly } from 'slate-react';
 import { useEditorState } from '@udecode/plate';
 import { organisms } from '@decipad/ui';
@@ -51,7 +51,7 @@ export const Input: PlateComponent = ({
         editor,
         {
           type: ELEMENT_CODE_LINE,
-        },
+        } as Partial<Node>,
 
         { at }
       );
@@ -60,7 +60,11 @@ export const Input: PlateComponent = ({
         `${element.variableName} = ${element.value}`,
         { at }
       );
-      Transforms.wrapNodes(editor, { type: ELEMENT_CODE_BLOCK }, { at });
+      Transforms.wrapNodes(
+        editor,
+        { type: ELEMENT_CODE_BLOCK } as unknown as BaseElement,
+        { at }
+      );
     });
   }, [editor, element]);
 

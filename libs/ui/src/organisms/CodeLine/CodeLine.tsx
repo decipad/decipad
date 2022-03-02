@@ -27,6 +27,15 @@ const styles = css(code, {
   },
 });
 
+const codeStyles = css({
+  // Hackish way to make slate leafs behave and wrap long pieces of code (e.g. fetch urls).
+  // Can't simply use `overflowWrap: 'anywhere'` because Safari does not have support.
+  '& span': {
+    overflowWrap: 'break-word',
+    wordBreak: 'break-word',
+  },
+});
+
 const inlineResultStyles = css(p14Regular, {
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 
@@ -51,6 +60,8 @@ interface CodeLineProps {
   readonly displayInline?: boolean;
   readonly result?: Result;
   readonly syntaxError?: ComponentProps<typeof CodeError>;
+  readonly displayConvertInfo?: boolean;
+  readonly onConvert?: () => void;
 }
 
 export const CodeLine = ({
@@ -64,7 +75,7 @@ export const CodeLine = ({
   return (
     <div>
       <div css={styles}>
-        <code>{children}</code>
+        <code css={codeStyles}>{children}</code>
         <output css={inlineResultStyles} contentEditable={false}>
           {!syntaxError &&
             result &&

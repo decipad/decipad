@@ -7,8 +7,8 @@ import { useResults } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
 import { organisms } from '@decipad/ui';
 import { ReactEditor } from 'slate-react';
-import { getText, useEditorState } from '@udecode/plate';
-import { Editor, Node, Transforms } from 'slate';
+import { useEditorState } from '@udecode/plate';
+import { Editor, Transforms, Node } from 'slate';
 import { PlateComponent } from '../../types';
 import { useComputer } from '../../contexts/Computer';
 import { ELEMENT_CODE_LINE, ELEMENT_INPUT } from '../../elements';
@@ -38,27 +38,34 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
       <organisms.CodeLine
         displayInline={!computer.isLiteralValueOrAssignment(statement)}
         displayConvertInfo={computer.isLiteralOrUnitAssignment(line?.blockId)}
-        onConvert={() => {
+        onConvert={(): void => {
           const at = ReactEditor.findPath(editor, element);
+          if (!statement || statement.type !== 'assign') {
+            return;
+          }
           const variableName = statement?.args[0].args[0];
           const lineText = Editor.string(editor, at);
-          const value = lineText.slice(
-            statement?.args[1].start.char,
-            statement?.args[1].end.char + 1
+          const expression = statement.args[1];
+          if (!expression) {
+            return;
+          }
+          const valueString = lineText.slice(
+            expression.start?.char || 0,
+            (expression.end?.char || 0) + 1
           );
           Editor.withoutNormalizing(editor, () => {
             Transforms.setNodes(
               editor,
               {
                 type: ELEMENT_INPUT,
-                value,
+                value: valueString,
                 variableName,
-              },
+              } as Partial<Node>,
               { at }
             );
             Transforms.liftNodes(editor, {
               at,
-              split: true,
+              // split: true,
             });
           });
         }}

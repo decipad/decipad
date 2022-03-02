@@ -120,10 +120,12 @@ it('can find code lines in the document', () => {
 it('cannot find other elements in the document', () => {
   const { program } = slateDocumentToComputeRequest([
     {
+      id: 'line-id1',
       type: ELEMENT_PARAGRAPH,
       children: [{ text: '' }],
     },
     {
+      id: 'line-id2',
       type: ELEMENT_H1,
       children: [{ text: '' }],
     },
