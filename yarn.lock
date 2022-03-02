@@ -206,18 +206,18 @@
     http-errors "^1.7.3"
     object-path "^0.11.4"
 
-"@architect/architect@^10.0.2":
-  version "10.0.2"
-  resolved "https://registry.yarnpkg.com/@architect/architect/-/architect-10.0.2.tgz#1ba08a45685703369beba219cf9717a80ce8e615"
-  integrity sha512-ovZ4q2JQOFaEGYnIXA4sTTBonFqv313qc2tzdtMRJaww9Ad6sskYlEa870EJk/UQ4eSkgHRxt7zavXYoALfXEQ==
+"@architect/architect@^10.0.3":
+  version "10.0.3"
+  resolved "https://registry.yarnpkg.com/@architect/architect/-/architect-10.0.3.tgz#f6429235ef406308ecc9d408698e74de37ff7b22"
+  integrity sha512-kfKb4FEr6/F2M9W9zw2GyxZovuvNU3V8wJFHEbYpfI5N5w2J+6eTcR1goZ1+hFWaB37SAxyfiMFvwthRH3gZfA==
   dependencies:
-    "@architect/create" "4.0.0"
+    "@architect/create" "4.0.1"
     "@architect/deploy" "4.0.3"
     "@architect/destroy" "3.0.1"
     "@architect/env" "3.0.0"
     "@architect/hydrate" "3.0.1"
     "@architect/logs" "4.0.0"
-    "@architect/sandbox" "5.0.3"
+    "@architect/sandbox" "5.1.0"
     aws-sdk "2.1001.0"
     chalk "4.1.2"
     update-notifier "5.1.0"
@@ -227,18 +227,7 @@
   resolved "https://registry.yarnpkg.com/@architect/asap/-/asap-5.0.0.tgz#8c2a8d2237c57ecc93c61d2f25073675a26b00e8"
   integrity sha512-ffGDhn+XZ5KhAZiftz3xCAfo0MzrwCrOJPevrJaBx87Wlh0B6XcGJJrA5XAjwP3qHFz/GZsMBQDNeQdP5KU5FQ==
 
-"@architect/create@4.0.0":
-  version "4.0.0"
-  resolved "https://registry.yarnpkg.com/@architect/create/-/create-4.0.0.tgz#282f2e5aef0da06bbbbd875a65b5e7d4e552c36e"
-  integrity sha512-ZA2phjLlPG32vtkXhOVbd3piEY2P7WLsfiUE9PYLC+/4wS0vNNkG5gEEQN4EKz1tDT4dNA6rr3pytCLedfpLGA==
-  dependencies:
-    "@architect/inventory" "~3.0.0"
-    "@architect/utils" "~3.1.0"
-    chalk "4.1.2"
-    lambda-runtimes "~1.1.1"
-    minimist "~1.2.5"
-
-"@architect/create@~4.0.0":
+"@architect/create@4.0.1", "@architect/create@~4.0.0":
   version "4.0.1"
   resolved "https://registry.yarnpkg.com/@architect/create/-/create-4.0.1.tgz#df3b0046934487ef9f1980b78ed870ea42840430"
   integrity sha512-FoqAHX10c7syRIPqGbv6O/TEvqxAHEsBl6/8UVz7P0CpJ3Gx0jMjSaQKVJdQsSNJ6A1GKnm1TQ1EheYX4SlxGQ==
@@ -299,10 +288,10 @@
     run-waterfall "~1.1.7"
     yesno "~0.3.1"
 
-"@architect/functions@^5.0.3":
-  version "5.0.3"
-  resolved "https://registry.yarnpkg.com/@architect/functions/-/functions-5.0.3.tgz#e0781e75bfb5d8404171c6ce8bd86e283491e8f1"
-  integrity sha512-C9+yqNAthyhXfhKl0BxLabNlbLo3ReefN598pr7OidMXU/wkSjR72xlpBmr/pnnZYGlJ8+yNr9OxU99d4S/hZQ==
+"@architect/functions@^5.0.4":
+  version "5.0.4"
+  resolved "https://registry.yarnpkg.com/@architect/functions/-/functions-5.0.4.tgz#d70a79b9bb1b3ec3f27733049ca4c7971b998e12"
+  integrity sha512-G7CUeOwrwiRRjsws44XI8fyeYFv4nqfrD5kzZWfaoba3FvIZjSM4vVB2eTTXThYI5u4PRJL/RxotwGW3bwj6GA==
   dependencies:
     cookie "^0.4.2"
     cookie-signature "^1.2.0"
@@ -365,7 +354,37 @@
   resolved "https://registry.yarnpkg.com/@architect/parser/-/parser-6.0.0.tgz#743cd7c72de2a0eb11c95011fee9ca28e4891901"
   integrity sha512-KqpMvxt8LHd+OMR4jGaDxhgNlcLf38F3h0Kub3aR6DQShsyMG1KGa8A9Bs95LvIV3LzGV6dXly5Oamvi2APmgg==
 
-"@architect/sandbox@5.0.3", "@architect/sandbox@^5.0.3":
+"@architect/sandbox@5.1.0":
+  version "5.1.0"
+  resolved "https://registry.yarnpkg.com/@architect/sandbox/-/sandbox-5.1.0.tgz#5dc4eb6fdd07153a1b7b5f219d045d93a643078e"
+  integrity sha512-8deogYt5Y2y6TUuWZ4m4SpZ9n2KnZz8qQYZlGK1jya9O4CvfJ/9lOlhpBrm32CiUT6VZYyNCPcefAjSeCKf0Sg==
+  dependencies:
+    "@architect/asap" "~5.0.0"
+    "@architect/create" "~4.0.0"
+    "@architect/hydrate" "~3.0.1"
+    "@architect/inventory" "~3.0.0"
+    "@architect/utils" "~3.1.0"
+    "@begin/hashid" "~1.0.0"
+    aws-sdk "2.1001.0"
+    chalk "4.1.2"
+    chokidar "~3.5.3"
+    depstatus "~1.1.1"
+    dynalite "~3.2.2"
+    finalhandler "~1.1.2"
+    glob "~7.2.0"
+    http-proxy "~1.18.1"
+    lambda-runtimes "~1.1.1"
+    minimist "~1.2.5"
+    router "~1.3.6"
+    run-parallel "~1.2.0"
+    run-series "~1.1.9"
+    send "~0.17.2"
+    server-destroy "~1.0.1"
+    tree-kill "~1.2.2"
+    update-notifier "~5.1.0"
+    ws "~8.5.0"
+
+"@architect/sandbox@^5.0.3":
   version "5.0.3"
   resolved "https://registry.yarnpkg.com/@architect/sandbox/-/sandbox-5.0.3.tgz#cd8208cccb92ec025819ec7e0c05caddbcd7a3e8"
   integrity sha512-8Y7d/NMBG+RLOVWtuHAb1EizjIYr3jOfaPjN8rop8XYOlpJqN/T2njp0nvQDgw+utmJMhdWbqsPLkIHwTZKQ3w==

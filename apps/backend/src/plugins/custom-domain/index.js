@@ -2,7 +2,7 @@ module.exports = {
   deploy: {
     start: async ({ cloudformation, stage }) => {
       if (stage !== 'staging') {
-        return;
+        return cloudformation;
       }
       const customDomain = process.env.DECI_CUSTOM_DOMAIN;
       const CertificateArn = process.env.DECI_CERTIFICATE_ARN;
