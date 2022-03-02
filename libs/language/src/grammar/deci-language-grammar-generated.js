@@ -379,7 +379,7 @@ let ParserRules = [
     },
   },
   {
-    name: 'setStatement',
+    name: 'categories',
     symbols: [
       'identifier',
       '_',
@@ -392,11 +392,11 @@ let ParserRules = [
     postprocess: (d) => {
       return addArrayLoc(
         {
-          type: 'set',
+          type: 'categories',
           args: [
             addLoc(
               {
-                type: 'setdef',
+                type: 'catdef',
                 args: [d[0].name],
               },
               d[0]
@@ -1897,7 +1897,7 @@ let ParserRules = [
   { name: 'statement', symbols: ['matrixAssign'], postprocess: id },
   { name: 'statement', symbols: ['functionDef'], postprocess: id },
   { name: 'statement', symbols: ['expression'], postprocess: id },
-  { name: 'statement', symbols: ['setStatement'], postprocess: id },
+  { name: 'statement', symbols: ['categories'], postprocess: id },
   {
     name: 'identifier',
     symbols: [

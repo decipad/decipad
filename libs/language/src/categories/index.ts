@@ -5,11 +5,11 @@ import { evaluate, Realm } from '../interpreter';
 import { build as t, InferError, Type } from '../type';
 import { getIdentifierString, getInstanceof } from '../utils';
 
-export const inferSet = async (
+export const inferCategories = async (
   ctx: Context,
-  setStatement: AST.Set
+  category: AST.Categories
 ): Promise<Type> => {
-  const [nameExp, contentsExp] = setStatement.args;
+  const [nameExp, contentsExp] = category.args;
 
   const name = getIdentifierString(nameExp);
   const contents = await inferExpression(ctx, contentsExp);
@@ -32,11 +32,11 @@ export const inferSet = async (
   return theSet;
 };
 
-export const evaluateSet = async (
+export const evaluateCategories = async (
   realm: Realm,
-  setStatement: AST.Set
+  category: AST.Categories
 ): Promise<Column> => {
-  const [nameExp, contentsExp] = setStatement.args;
+  const [nameExp, contentsExp] = category.args;
 
   const name = getIdentifierString(nameExp);
   const contents = await evaluate(realm, contentsExp);

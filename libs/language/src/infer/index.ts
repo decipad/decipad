@@ -16,7 +16,7 @@ import { inferTable } from './table';
 import { inferData } from './data';
 import { isPreviousRef } from '../previous-ref';
 import { inferMatrixAssign, inferMatrixRef } from '../matrix';
-import { inferSet } from '../set';
+import { inferCategories } from '../categories';
 
 export { makeContext };
 export type { Context };
@@ -284,8 +284,8 @@ export const inferStatement = wrap(
       case 'matrix-assign': {
         return inferMatrixAssign(ctx, statement);
       }
-      case 'set': {
-        return inferSet(ctx, statement);
+      case 'categories': {
+        return inferCategories(ctx, statement);
       }
       case 'function-definition': {
         const fName = getIdentifierString(statement.args[0]);

@@ -629,7 +629,7 @@ describe('Tables', () => {
 
 describe('Matrices', () => {
   const createVars = `
-    set Cities = ["Lisbon", "Faro"]
+    Cities = categories ["Lisbon", "Faro"]
     CoffeePrice[Cities] = 0.70 EUR
   `;
   it('can assign contents', async () => {

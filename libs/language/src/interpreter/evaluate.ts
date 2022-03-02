@@ -19,7 +19,7 @@ import { getDateSequenceIncrement } from '../infer/sequence';
 import { RuntimeError } from '.';
 import { isPreviousRef } from '../previous-ref';
 import { evaluateMatrixRef, evaluateMatrixAssign } from '../matrix';
-import { evaluateSet } from '../set';
+import { evaluateCategories } from '../categories';
 
 // Gets a single value from an expanded AST.
 
@@ -175,8 +175,8 @@ export async function evaluate(
     case 'matrix-ref': {
       return evaluateMatrixRef(realm, node);
     }
-    case 'set': {
-      return evaluateSet(realm, node);
+    case 'categories': {
+      return evaluateCategories(realm, node);
     }
     case 'function-definition': {
       const funcName = getIdentifierString(getDefined(node.args[0]));

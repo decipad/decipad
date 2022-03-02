@@ -5,7 +5,7 @@ import {
   l,
   r,
   c,
-  setStatement,
+  categories,
   col,
   matrixRef,
   matrixAssign,
@@ -68,7 +68,7 @@ export const programContainingError = testBlocks(
 
 export const programContainingMatrix = testBlocks(
   block(
-    setStatement('Locations', col('Lisbon', 'Faro')),
+    categories('Locations', col('Lisbon', 'Faro')),
     r('Locations'),
     matrixAssign('CoffeePrice', [r('Locations')], l(1)),
     matrixAssign('CoffeePrice', [c('==', r('Locations'), l('Faro'))], l(2)),

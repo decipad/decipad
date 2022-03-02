@@ -1,16 +1,16 @@
-import { col, r, setStatement } from '../utils';
+import { col, r, categories } from '../utils';
 import { runTests } from './run-tests';
 
 runTests({
   'can create sets': {
-    source: 'set SetName = [1, 2, 3]',
+    source: 'SetName = categories [1, 2, 3]',
     sourceMap: false,
-    ast: [setStatement('SetName', col(1, 2, 3))],
+    ast: [categories('SetName', col(1, 2, 3))],
   },
 
   'can create sets from non-col': {
-    source: 'set SetName = Reference',
+    source: 'SetName = categories Reference',
     sourceMap: false,
-    ast: [setStatement('SetName', r('Reference'))],
+    ast: [categories('SetName', r('Reference'))],
   },
 });

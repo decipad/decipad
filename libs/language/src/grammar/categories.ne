@@ -1,16 +1,16 @@
 @lexer tokenizer
 
-setStatement   -> identifier _ "=" _ "categories" _ expression {%
+categories -> identifier _ "=" _ "categories" _ expression  {%
                                                             (d) => {
                                                               return addArrayLoc({
-                                                                type: 'set',
+                                                                type: 'categories',
                                                                 args: [
                                                                   addLoc({
-                                                                    type: 'setdef',
+                                                                    type: 'catdef',
                                                                     args: [d[0].name]
                                                                   }, d[0]),
                                                                   d[6]
                                                                 ]
-                                                              }, d)
+                                                              }, d);
                                                             }
                                                             %}

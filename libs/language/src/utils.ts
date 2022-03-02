@@ -122,8 +122,8 @@ export const matrixAssign = (
 export const matrixRef = (name: string, matchers: AST.Expression[]) =>
   n('matrix-ref', n('ref', name), n('matrix-matchers', ...matchers));
 
-export const setStatement = (name: string, exp: AST.Expression) =>
-  n('set', n('setdef', name), exp);
+export const categories = (name: string, catContents: AST.Expression) =>
+  n('categories', n('catdef', name), catContents);
 
 export const assign = (name: string, value: AST.Expression) =>
   n('assign', n('def', name), value);
@@ -203,7 +203,7 @@ export const isExpression = (
 
 const statementTypesSet = new Set([
   'matrix-assign',
-  'set',
+  'categories',
   'assign',
   'function-definition',
 ]);
@@ -215,7 +215,7 @@ export const isStatement = (
 export const getIdentifierString = ({ type, args }: AST.Identifier): string => {
   if (
     (type !== 'ref' &&
-      type !== 'setdef' &&
+      type !== 'catdef' &&
       type !== 'def' &&
       type !== 'funcdef' &&
       type !== 'generic-identifier' &&

@@ -5,7 +5,7 @@ const typesWithArgs = new Set([
   'argument-list',
   'function-call',
   'assign',
-  'set',
+  'categories',
   'matrix-ref',
   'matrix-assign',
   'argument-names',

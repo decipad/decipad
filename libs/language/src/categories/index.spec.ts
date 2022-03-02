@@ -1,6 +1,6 @@
-import { col, setStatement } from '../utils';
+import { col, categories } from '../utils';
 import { build as t } from '../type';
-import { inferSet } from '.';
+import { inferCategories } from '.';
 import { Realm } from '../interpreter';
 import { Context, makeContext } from '..';
 import { fromJS } from '../interpreter/Value';
@@ -23,7 +23,9 @@ beforeEach(async () => {
 
 it('infers sets', async () => {
   expect(
-    (await inferSet(testContext, setStatement('Name', col(1, 2)))).toString()
+    (
+      await inferCategories(testContext, categories('Name', col(1, 2)))
+    ).toString()
   ).toMatchInlineSnapshot(`"<number> x 2 (Name)"`);
 
   expect(testContext.stack.get('Name')).toBeDefined();
@@ -31,7 +33,7 @@ it('infers sets', async () => {
 
 it('does not accept already-existing variable names', async () => {
   expect(
-    await inferSet(testContext, setStatement('City', col(1, 2)))
+    await inferCategories(testContext, categories('City', col(1, 2)))
   ).toMatchObject({
     errorCause: { spec: { errType: 'duplicated-name' } },
   });
