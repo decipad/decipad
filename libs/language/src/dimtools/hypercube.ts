@@ -52,7 +52,11 @@ export class Hypercube implements HypercubeLike {
   }
 
   get rowCount() {
-    return this.values.length;
+    const firstDim = getDefined(
+      this.dimensions[0],
+      'panic: getting row count from non-dimensional value'
+    );
+    return firstDim.dimensionLength;
   }
 
   atIndex(i: number) {

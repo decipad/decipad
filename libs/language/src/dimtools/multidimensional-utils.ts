@@ -1,10 +1,9 @@
 import uniqBy from 'lodash.uniqby';
 import { Column, ColumnLike, getColumnLike, Value } from '../interpreter/Value';
 import type { Type } from '../type';
-import { enumerate, getDefined, getInstanceof } from '../utils';
+import { enumerate, getDefined } from '../utils';
 import { linearizeType } from './common';
 import type { Dimension, HypercubeLike } from './hypercube';
-import { materializeToValue } from './materialize';
 
 function getDimensions(value: Value, type: Type) {
   const linearTypes = linearizeType(type);
@@ -94,23 +93,22 @@ export class DimensionalValue implements HypercubeLike {
       );
     }
     let cursor: Value = this.value;
-    while (keys.length) {
-      const key = getDefined(keys.shift());
-      cursor = getColumnLike(cursor).values[key];
+    for (const index of keys) {
+      cursor = getColumnLike(cursor).atIndex(index);
     }
     return cursor;
   }
 
   get values(): readonly Value[] {
-    return getInstanceof(materializeToValue(this), Column).values;
+    return getColumnLike(this.value).values;
   }
 
   get rowCount() {
-    return this.values.length;
+    return getColumnLike(this.value).rowCount;
   }
 
   atIndex(i: number) {
-    return getDefined(this.values[i], `index ${i} out of bounds`);
+    return getColumnLike(this.value).atIndex(i);
   }
 
   getData() {

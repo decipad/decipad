@@ -36,7 +36,7 @@ export class SwappedHypercube implements HypercubeLike {
   }
 
   get rowCount() {
-    return this.values.length;
+    return this.dimensions[0].dimensionLength;
   }
 
   atIndex(i: number) {
