@@ -2,6 +2,7 @@ import Fraction from '@decipad/fraction';
 import { getDefined } from '@decipad/utils';
 import produce from 'immer';
 import { RuntimeError } from '../../interpreter';
+import { OneResult } from '../../interpreter/interpreter-types';
 import {
   Value,
   Column,
@@ -74,7 +75,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
     argCount: 1,
     argCardinalities: [2],
     fnValues: ([a]: Value[]) => {
-      const aData = getColumnLike(a).getData();
+      const aData = getColumnLike(a).getData() as OneResult[];
       return fromJS(
         aData.reduce((count, elem) => (elem.valueOf() ? count + 1 : count), 0)
       );

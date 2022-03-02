@@ -4,6 +4,7 @@ import type { Type } from '../type';
 import { enumerate, getDefined, getInstanceof } from '../utils';
 import { linearizeType } from './common';
 import type { Dimension, HypercubeLike } from './hypercube';
+import { materializeToValue } from './materialize';
 
 function getDimensions(value: Value, type: Type) {
   const linearTypes = linearizeType(type);
@@ -95,12 +96,24 @@ export class DimensionalValue implements HypercubeLike {
     let cursor: Value = this.value;
     while (keys.length) {
       const key = getDefined(keys.shift());
-      cursor = getInstanceof(cursor, Column).values[key];
+      cursor = getColumnLike(cursor).values[key];
     }
     return cursor;
   }
 
-  materialize() {
+  get values(): readonly Value[] {
+    return getInstanceof(materializeToValue(this), Column).values;
+  }
+
+  get rowCount() {
+    return this.values.length;
+  }
+
+  atIndex(i: number) {
+    return getDefined(this.values[i], `index ${i} out of bounds`);
+  }
+
+  getData() {
     return this.value.getData();
   }
 }

@@ -30,15 +30,18 @@ export interface ColumnLike extends Value {
   values: DeepReadonly<Value[]>;
   atIndex(i: number): DeepReadonly<Value>;
   rowCount: number;
-  getData(): Interpreter.OneResult[];
+  getData(): Interpreter.OneResult;
 }
 
 export const isColumnLike = (thing: Value): thing is ColumnLike =>
   thing instanceof Hypercube || thing instanceof Column;
 
-export const getColumnLike = (thing: Value): ColumnLike => {
+export const getColumnLike = (
+  thing: Value,
+  message = 'panic: expected column-like value'
+): ColumnLike => {
   if (!isColumnLike(thing)) {
-    throw new Error('expected column-like value');
+    throw new Error(message);
   }
   return thing;
 };

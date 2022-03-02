@@ -13,13 +13,14 @@ export interface Dimension {
   dimensionLength: number;
 }
 
-export interface HypercubeLike {
+// ColumnLike extends Value so this is a Value too
+export interface HypercubeLike extends ColumnLike {
   lowLevelGet: (...indices: number[]) => Value;
   dimensions: Dimension[];
 }
 
 type OperationFunction = (values: Value[]) => Value;
-export class Hypercube implements HypercubeLike, ColumnLike, Value {
+export class Hypercube implements HypercubeLike {
   readonly op: OperationFunction;
   readonly args: HypercubeLike[];
 
@@ -59,7 +60,7 @@ export class Hypercube implements HypercubeLike, ColumnLike, Value {
   }
 
   /** Materialize a multi-dimensional hypercube wholesale. Needed to integrate with Value */
-  getData(): OneResult[] {
-    return getInstanceof(materialize(this), Array) as OneResult[];
+  getData(): OneResult {
+    return materialize(this);
   }
 }

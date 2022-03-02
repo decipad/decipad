@@ -1,20 +1,21 @@
 import { getDefined } from '@decipad/utils';
-import produce from 'immer';
 import { dequal } from 'dequal';
-import { getInstanceof, zip } from '../../utils';
-import {
-  Column,
-  Table,
-  Row,
-  isColumnLike,
-  getColumnLike,
-  ValueTransforms,
-} from '../../interpreter/Value';
+import produce from 'immer';
 import { Realm } from '../../interpreter';
 import { compare } from '../../interpreter/compare-values';
+import { OneResult } from '../../interpreter/interpreter-types';
 import { RuntimeError } from '../../interpreter/RuntimeError';
+import {
+  Column,
+  getColumnLike,
+  isColumnLike,
+  Row,
+  Table,
+  ValueTransforms,
+} from '../../interpreter/Value';
+import { build as t, Type } from '../../type';
+import { getInstanceof, zip } from '../../utils';
 import { BuiltinSpec } from '../interfaces';
-import { Type, build as t } from '../../type';
 
 export const tableOperators: { [fname: string]: BuiltinSpec } = {
   lookup: {
@@ -79,7 +80,7 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
 
       let rowIndex: number;
       if (isColumnLike(needle)) {
-        rowIndex = needle.getData().findIndex(Boolean);
+        rowIndex = (needle.getData() as OneResult[]).findIndex(Boolean);
       } else {
         rowIndex = getNeedleIndexAtTable(table);
       }

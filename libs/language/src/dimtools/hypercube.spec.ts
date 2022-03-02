@@ -175,7 +175,7 @@ describe('can be turned from, and into, Column values', () => {
   );
 
   it('can be created from a column', () => {
-    expect(fromCol.materialize()).toEqual([
+    expect(fromCol.getData()).toEqual([
       [F(1), F(2), F(3)],
       [F(4), F(5), F(6)],
     ]);
