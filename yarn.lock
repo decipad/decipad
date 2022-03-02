@@ -341,10 +341,10 @@
     run-waterfall "~1.1.7"
     strftime "~0.10.1"
 
-"@architect/package@~8.0.0":
-  version "8.0.0"
-  resolved "https://registry.yarnpkg.com/@architect/package/-/package-8.0.0.tgz#11f34a7e4530307df6f9788a027e572f7912f1e9"
-  integrity sha512-YQvNgF56zZPm0fqDQux8nnvkJfBPkW2ZFp1Ect4KzfxLpGLywqglpxmh8//sYVqFa/UZ5hkWGMZGgWBPBZ8zYQ==
+"@architect/package@^8.0.1", "@architect/package@~8.0.0":
+  version "8.0.1"
+  resolved "https://registry.yarnpkg.com/@architect/package/-/package-8.0.1.tgz#8fb01246ec62a05fb6eba71405fc42c822e7dd9b"
+  integrity sha512-K3e9GmG8pdY13Wx0rffmG3HvQfDAfVuPR34GAbU6WN8vdzH3lIt0icuxQYINikrgmO2uUqfC1jMhR+k7CRvcQA==
   dependencies:
     "@architect/inventory" "~3.0.0"
     "@architect/utils" "~3.1.0"

@@ -309,5 +309,8 @@
     "wait-for-expect": "^3.0.2",
     "webpack": "^5.64.4",
     "ws": "^7.5.3"
+  },
+  "resolutions": {
+    "@architect/package": "^8.0.1"
   }
 }
