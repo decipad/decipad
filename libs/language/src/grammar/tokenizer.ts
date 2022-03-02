@@ -20,6 +20,8 @@ const keywords = moo.keywords(
   Object.fromEntries(keywordStrings.map((kw) => [`${kw} keyword`, kw]))
 );
 
+/** HACK: Our toolchain doesn't support regex expressions with the /u flag. Using a
+ * function adds some indirection to avoid failing the build */
 const regexHack = (text: string, flags = 'u') => {
   return new RegExp(text, flags);
 };
