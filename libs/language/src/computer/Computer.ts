@@ -1,5 +1,6 @@
+import assert from 'assert';
 import { inferExpression, inferStatement } from '../infer';
-import { evaluateStatement, RuntimeError } from '../interpreter';
+import { evaluateStatement, RuntimeError, Value } from '../interpreter';
 
 import {
   AST,
@@ -25,7 +26,7 @@ import { ParseRet, updateParse } from './parse';
 import { ComputationRealm } from './ComputationRealm';
 import { build as t } from '../type';
 import { getAllBlockLocations, getGoodBlocks, getStatement } from './utils';
-import { anyMappingToMap, isExpression } from '../utils';
+import { anyMappingToMap, getDefined, isExpression } from '../utils';
 import { validateResult } from '../result';
 
 /*
@@ -37,31 +38,40 @@ const computeStatement = async (
   program: AST.Block[],
   location: ValueLocation,
   realm: ComputationRealm
-): Promise<InBlockResult> => {
-  let result = realm.getFromCache(location);
+): Promise<[InBlockResult, Value | undefined]> => {
+  const result = realm.getFromCache(location);
+  let value: Value | undefined;
 
-  if (result == null) {
-    const [blockId, statementIndex] = location;
-    const statement = getStatement(program, location);
-    const valueType = await inferStatement(realm.inferContext, statement);
-
-    let value = null;
-
-    if (!(valueType.errorCause != null && !valueType.functionness)) {
-      const evaluated = await evaluateStatement(
-        realm.interpreterRealm,
-        statement
-      );
-      value = evaluated.getData();
-    }
-
-    validateResult(valueType, value);
-
-    result = { blockId, statementIndex, ...serializeResult(valueType, value) };
+  if (result) {
+    return [getDefined(result.result), result.value];
   }
 
-  realm.addToCache(location, result);
-  return result;
+  const [blockId, statementIndex] = location;
+  const statement = getStatement(program, location);
+  const valueType = await inferStatement(
+    realm.inferContext,
+    statement,
+    undefined
+  );
+
+  if (!(valueType.errorCause != null && !valueType.functionness)) {
+    value = await evaluateStatement(realm.interpreterRealm, statement);
+  }
+
+  if (value) {
+    validateResult(valueType, value.getData());
+  }
+
+  const newResult = {
+    result: {
+      blockId,
+      statementIndex,
+      ...serializeResult(valueType, value?.getData()),
+    },
+    value,
+  };
+  realm.addToCache(location, newResult);
+  return [newResult.result, value];
 };
 
 const resultsToUpdates = (results: InBlockResult[]) => {
@@ -114,14 +124,17 @@ export const computeProgram = async (
   realm: ComputationRealm
 ): Promise<InBlockResult[]> => {
   const results: InBlockResult[] = [];
-
   for (const location of getAllBlockLocations(program)) {
     try {
       // eslint-disable-next-line no-await-in-loop
-      const result = await computeStatement(program, location, realm);
+      const [result, value] = await computeStatement(program, location, realm);
+      realm.inferContext.previousStatement = result.type;
+      realm.interpreterRealm.previousStatementValue = value;
       results.push(result);
     } catch (err) {
       results.push(resultFromError(err as Error, location));
+      realm.inferContext.previousStatement = undefined;
+      realm.interpreterRealm.previousStatementValue = undefined;
     }
   }
 
@@ -132,6 +145,7 @@ export class Computer {
   private previouslyParsed: ParseRet[] = [];
   private previousExternalData: ExternalDataMap = new Map();
   private computationRealm = new ComputationRealm();
+  private computing = false;
 
   private ingestComputeRequest({ program, externalData }: ComputeRequest) {
     const newExternalData = anyMappingToMap(externalData ?? new Map());
@@ -154,6 +168,11 @@ export class Computer {
   async compute(req: ComputeRequest): Promise<ComputeResponse | ComputePanic> {
     /* istanbul ignore catch */
     try {
+      assert(
+        !this.computing,
+        'the computer does not allow concurrent requests'
+      );
+      this.computing = true;
       const blocks = this.ingestComputeRequest(req);
       const goodBlocks = getGoodBlocks(blocks);
       const computeResults = await computeProgram(
@@ -188,6 +207,8 @@ export class Computer {
         type: 'compute-panic',
         message: (error as Error).message,
       };
+    } finally {
+      this.computing = false;
     }
   }
 
