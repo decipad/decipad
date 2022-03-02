@@ -26,14 +26,14 @@ jobs:
         with:
           node-version: 14
 
-      # - name: Cache yarn
-      #   id: yarn-cache
-      #   uses: actions/cache@v2
-      #   with:
-      #     path: ~/.cache/yarn
-      #     key: yarn-cache-${{ hashFiles('yarn.lock') }}
-      #     restore-keys: |
-      #       yarn-cache-
+      - name: Cache yarn
+        id: yarn-cache
+        uses: actions/cache@v2
+        with:
+          path: ~/.cache/yarn
+          key: yarn-cache-${{ hashFiles('yarn.lock') }}
+          restore-keys: |
+            yarn-cache-
 
       - name: Install
         run: yarn install
