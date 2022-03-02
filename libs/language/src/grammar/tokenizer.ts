@@ -21,13 +21,8 @@ const keywords = moo.keywords(
 );
 
 const regexHack = (...args: string[]) => {
-  return new RegExp(
-    ...(() => {
-      const re = [args[0]];
-      re.push(args[1] || 'u');
-      return re as [string, string];
-    })()
-  );
+  args[1] = args[1] || 'u';
+  return new RegExp(...(args as [string, string]));
 };
 const identifierRegExp = regexHack(
   '[\\p{L}\\p{Sc}\\p{Emoji_Presentation}_μ°][\\p{L}\\p{Nd}\\p{Sc}\\p{Emoji_Presentation}_μ°]*'
