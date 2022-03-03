@@ -12,9 +12,12 @@ export default () =>
   }: {
     context: { event: APIGatewayProxyEventV2; user: User | undefined };
   }) => {
-    const auth = (await authenticate(context.event)).find(hasUser);
-    if (auth) {
-      context.user = auth.user;
+    const credentials = await authenticate(context.event);
+    const userCred = credentials.find(hasUser);
+    if (userCred) {
+      context.user = userCred.user;
+    } else {
+      context.user = undefined;
     }
 
     return context;

@@ -42,7 +42,6 @@ function validAuthResult(authResult: AuthResult): boolean {
 
 export async function authenticate(event: Request): Promise<AuthResult[]> {
   const tokens = getSessionTokens(event);
-  console.log('TOKENS:', tokens);
   return (await Promise.all(tokens.map(authenticateOneToken))).filter(
     validAuthResult
   );
