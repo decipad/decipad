@@ -1,13 +1,9 @@
 import { produce } from 'immer';
 import { Column, Value } from '../interpreter/Value';
 import { getDefined } from '../utils';
-import type {
-  Dimension,
-  DimensionId,
-  Hypercube,
-  HypercubeLike,
-} from './hypercube';
-import { uniqDimensions } from './multidimensional-utils';
+import type { Dimension, DimensionId, HypercubeLike } from './types';
+import { uniqDimensions } from '../dimtools/multidimensional-utils';
+import { Hypercube } from '.';
 
 export function getAt(
   hc: HypercubeLike,

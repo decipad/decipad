@@ -3,8 +3,8 @@ import { Column } from '..';
 import { Value } from '../interpreter';
 import { OneResult } from '../interpreter/interpreter-types';
 import { getInstanceof } from '../utils';
-import { chooseFirst } from './common';
-import { Dimension, DimensionId, HypercubeLike } from './hypercube';
+import { chooseFirst } from '../dimtools/common';
+import { Dimension, DimensionId, HypercubeLike } from './types';
 import { materialize, materializeToValue } from './materialize';
 
 /**

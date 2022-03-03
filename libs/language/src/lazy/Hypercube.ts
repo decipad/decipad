@@ -1,25 +1,9 @@
 import { getDefined } from '@decipad/utils';
-import { enableMapSet } from 'immer';
 import { OneResult } from '../interpreter/interpreter-types';
-import { Column, ColumnLike, Value } from '../interpreter/Value';
+import { Column, Value } from '../interpreter/Value';
 import { getInstanceof } from '../utils';
 import { materialize, materializeToValue } from './materialize';
-
-enableMapSet();
-
-export type DimensionId = string | number;
-export interface Dimension {
-  dimensionId: DimensionId;
-  dimensionLength: number;
-}
-
-// ColumnLike extends Value so this is a Value too
-export interface HypercubeLike extends ColumnLike {
-  lowLevelGet: (...indices: number[]) => Value;
-  dimensions: Dimension[];
-}
-
-type OperationFunction = (values: Value[]) => Value;
+import type { OperationFunction, HypercubeLike, Dimension } from './types';
 
 /**
  * Represents an operation and X amount of arguments. It's used to represent

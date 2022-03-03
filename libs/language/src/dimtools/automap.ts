@@ -12,7 +12,7 @@ import {
   heightenValueDimensionsIfNecessary,
   heightenDimensionsIfNecessary,
 } from './common';
-import { Hypercube } from './hypercube';
+import { Hypercube } from '../lazy';
 import {
   DimensionalValue,
   groupTypesByDimension,
@@ -20,7 +20,7 @@ import {
 import {
   materializeToValue,
   materializeWhenNonDimensional,
-} from './materialize';
+} from '../lazy/materialize';
 
 /**
  * Takes a function expects a certain cardinality in each argument,

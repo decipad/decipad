@@ -3,7 +3,7 @@ import { Column, ColumnLike, getColumnLike, Value } from '../interpreter/Value';
 import type { Type } from '../type';
 import { enumerate, getDefined } from '../utils';
 import { linearizeType } from './common';
-import type { Dimension, HypercubeLike } from './hypercube';
+import type { Dimension, HypercubeLike } from '../lazy';
 
 function getDimensions(value: Value, type: Type) {
   const linearTypes = linearizeType(type);

@@ -4,13 +4,13 @@ import { F, getInstanceof } from '../utils';
 import { build as t } from '../type';
 
 import { Column, FractionValue, fromJS, Value } from '../interpreter/Value';
-import { Hypercube } from './hypercube';
+import { Hypercube } from '../lazy';
 import {
   DimensionalValue,
   getAt,
   uniqDimensions,
 } from './multidimensional-utils';
-import { materializeToValue } from './materialize';
+import { materializeToValue } from '../lazy/materialize';
 
 const jsCol = (
   items: (Fraction | bigint | (Fraction | bigint)[] | (Fraction | bigint)[][])[]

@@ -17,7 +17,7 @@ import {
 } from '../date';
 import { Unknown } from './Unknown';
 import { RuntimeError } from '.';
-import { Hypercube } from '../dimtools/hypercube';
+import { Hypercube } from '../lazy';
 import * as ValueTransforms from './ValueTransforms';
 
 export { ValueTransforms };

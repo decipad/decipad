@@ -2,9 +2,9 @@ import { getDefined } from '@decipad/utils';
 import { Value } from '../interpreter';
 import { InferError, Type, build as t } from '../type';
 import { chooseFirst, deLinearizeType, linearizeType } from './common';
-import { materializeToValue } from './materialize';
+import { materializeToValue } from '../lazy/materialize';
 import { DimensionalValue } from './multidimensional-utils';
-import { SwappedHypercube } from './SwappedHypercube';
+import { SwappedHypercube } from '../lazy/SwappedHypercube';
 
 export const dimSwapTypes = (dominantIndexName: string, type: Type) => {
   return type.isColumn().mapType((matrix) => {

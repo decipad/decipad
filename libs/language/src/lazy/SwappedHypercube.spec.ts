@@ -2,8 +2,8 @@ import Fraction from '@decipad/fraction';
 import { Value } from '../interpreter';
 import { FractionValue, fromJS, Column } from '../interpreter/Value';
 import { getInstanceof } from '../utils';
-import { Hypercube } from './hypercube';
-import { DimensionalValue } from './multidimensional-utils';
+import { Hypercube } from '.';
+import { DimensionalValue } from '../dimtools/multidimensional-utils';
 import { SwappedHypercube } from './SwappedHypercube';
 import { materialize } from './materialize';
 
