@@ -3,7 +3,6 @@ import { Column, Value } from '../interpreter/Value';
 import { getDefined } from '../utils';
 import type { Dimension, DimensionId, HypercubeLike } from './types';
 import { uniqDimensions } from '../dimtools/multidimensional-utils';
-import { Hypercube } from '.';
 
 export function getAt(
   hc: HypercubeLike,
@@ -46,7 +45,7 @@ export function materializeToValue(hc: HypercubeLike): Value {
   })(uniqDimensions(hc.dimensions), new Map());
 }
 
-export function materializeWhenNonDimensional(hc: Hypercube): Value {
+export function materializeWhenNonDimensional(hc: HypercubeLike): Value {
   if (hc.dimensions.length) {
     return hc;
   }
