@@ -13,14 +13,12 @@ import {
   heightenDimensionsIfNecessary,
 } from './common';
 import { Hypercube } from '../lazy';
-import {
-  DimensionalValue,
-  groupTypesByDimension,
-} from './multidimensional-utils';
+import { groupTypesByDimension } from './multidimensional-utils';
 import {
   materializeToValue,
   materializeWhenNonDimensional,
 } from '../lazy/materialize';
+import { ConcreteValue } from '../lazy/ConcreteValue';
 
 /**
  * Takes a function expects a certain cardinality in each argument,
@@ -91,7 +89,7 @@ export const automapValues = (
   }
 
   const dimensionalArgs = zip(argTypes, argValues).map(([type, value]) =>
-    DimensionalValue.fromValue(value, type)
+    ConcreteValue.fromValue(value, type)
   );
 
   if (expectedCardinalities.every((c) => c === 1)) {

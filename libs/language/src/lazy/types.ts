@@ -6,10 +6,12 @@ export interface Dimension {
   dimensionLength: number;
 }
 
-// ColumnLike extends Value so this is a Value too
-export interface HypercubeLike extends ColumnLike {
+export interface MinimalHypercube {
   lowLevelGet: (...indices: number[]) => Value;
   dimensions: Dimension[];
 }
+
+// ColumnLike extends Value so this is a Value too
+export type HypercubeLike = ColumnLike & MinimalHypercube;
 
 export type OperationFunction = (values: Value[]) => Value;

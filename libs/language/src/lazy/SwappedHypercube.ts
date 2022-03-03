@@ -1,11 +1,11 @@
-import { getDefined } from '@decipad/utils';
-import { Column } from '..';
-import { Value } from '../interpreter';
-import { OneResult } from '../interpreter/interpreter-types';
-import { getInstanceof } from '../utils';
 import { chooseFirst } from '../dimtools/common';
-import { Dimension, DimensionId, HypercubeLike } from './types';
-import { materialize, materializeToValue } from './materialize';
+import { implementColumnLike } from './implementColumnLike';
+import {
+  Dimension,
+  DimensionId,
+  HypercubeLike,
+  MinimalHypercube,
+} from './types';
 
 /**
  * Swaps a dimension like so (pseudocode):
@@ -24,43 +24,29 @@ import { materialize, materializeToValue } from './materialize';
  *   [3, 6],
  * ]
  */
-export class SwappedHypercube implements HypercubeLike {
-  unswappedHC: HypercubeLike;
+export const SwappedHypercube = implementColumnLike(
+  class SwappedHypercube implements MinimalHypercube {
+    unswappedHC: HypercubeLike;
 
-  dimensions: Dimension[];
-  dominantDimensionIndex: number;
+    dimensions: Dimension[];
+    dominantDimensionIndex: number;
 
-  constructor(unswappedHC: HypercubeLike, dominantDimensionId: DimensionId) {
-    this.unswappedHC = unswappedHC;
+    constructor(unswappedHC: HypercubeLike, dominantDimensionId: DimensionId) {
+      this.unswappedHC = unswappedHC;
 
-    this.dominantDimensionIndex = unswappedHC.dimensions.findIndex(
-      (dim) => dominantDimensionId === dim.dimensionId
-    );
-    this.dimensions = chooseFirst(
-      this.dominantDimensionIndex,
-      unswappedHC.dimensions
-    );
+      this.dominantDimensionIndex = unswappedHC.dimensions.findIndex(
+        (dim) => dominantDimensionId === dim.dimensionId
+      );
+      this.dimensions = chooseFirst(
+        this.dominantDimensionIndex,
+        unswappedHC.dimensions
+      );
+    }
+
+    lowLevelGet(...indices: number[]) {
+      return this.unswappedHC.lowLevelGet(
+        ...chooseFirst(this.dominantDimensionIndex, indices)
+      );
+    }
   }
-
-  lowLevelGet(...indices: number[]) {
-    return this.unswappedHC.lowLevelGet(
-      ...chooseFirst(this.dominantDimensionIndex, indices)
-    );
-  }
-
-  get values(): readonly Value[] {
-    return getInstanceof(materializeToValue(this), Column).values;
-  }
-
-  get rowCount() {
-    return this.dimensions[0].dimensionLength;
-  }
-
-  atIndex(i: number) {
-    return getDefined(this.values[i], `index ${i} out of bounds`);
-  }
-
-  getData(): OneResult {
-    return materialize(this);
-  }
-}
+);
