@@ -55,11 +55,8 @@ export async function isAuthorized({
       ).Items
     : [];
 
-  // console.log('secretPermissions:', secretPermissions);
-
   const verify = hasMinimumPermission(minimumPermissionType);
   const allUserPermissions = [...userPermissions, ...secretPermissions];
-  // console.log('allUserPermissions:', allUserPermissions);
   return verify(allUserPermissions);
 }
 
