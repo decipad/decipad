@@ -17,7 +17,6 @@ export function Router(): ReturnType<FC> {
         render={({ match }) => (
           <RequireSession allowSecret>
             <Notebook
-              workspaceId={match.params.workspaceid}
               notebookId={decodeVanityUrlComponent(match.params.padid)}
             />
           </RequireSession>
