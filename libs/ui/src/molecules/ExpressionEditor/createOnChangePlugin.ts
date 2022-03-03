@@ -1,4 +1,4 @@
-import { PlatePlugin, OnChange, getText } from '@udecode/plate';
+import { PlatePlugin, getText } from '@udecode/plate';
 import { isExpression, parse, Parser } from '@decipad/language';
 
 interface CreateOnChangePluginOptions {
