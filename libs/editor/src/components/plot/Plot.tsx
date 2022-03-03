@@ -146,7 +146,7 @@ export const PlotBlock: PlateComponent = ({
         {children}
         <DraggableBlock element={element} blockKind="plot">
           <organisms.PlotBlock
-            readOnly={readOnly} // TODO: get this from somewhere
+            readOnly={readOnly}
             errorMessage={identifiedResult?.error?.message || error}
             plotParams={{
               sourceVarNameOptions,
