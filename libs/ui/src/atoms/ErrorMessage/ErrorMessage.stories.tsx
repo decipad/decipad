@@ -6,7 +6,7 @@ const args = {
 };
 
 export default {
-  title: 'Atoms / Error Message',
+  title: 'Atoms / Plot / Error Message',
   component: ErrorMessage,
   args,
 } as Meta;
