@@ -22,7 +22,7 @@ describe('Workspace', () => {
   test('creates a new pad and navigates to pad detail', async () => {
     await clickNewPadButton();
     await expect(
-      page.waitForNavigation({ url: '/workspaces/*/pads/*' })
+      page.waitForNavigation({ url: '/n/*' })
     ).resolves.not.toThrow();
     await page.goBack();
   });
