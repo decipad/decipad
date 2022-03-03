@@ -72,7 +72,7 @@ export function Workspace({
         }
         const newPad = creation.createPad;
         addToast('Notebook created successfully', { appearance: 'success' });
-        history.push(`/${encodeVanityUrlComponent('', newPad.id)}`);
+        history.push(`/n/${encodeVanityUrlComponent('', newPad.id)}`);
         clientEvent({ type: 'action', action: 'notebook created' });
       } catch (err) {
         addToast(`Error creating notebook: ${(err as Error).message}`, {
@@ -136,7 +136,7 @@ export function Workspace({
                 .reverse()
                 .map((notebook) => ({
                   ...notebook,
-                  href: `/${encodeVanityUrlComponent(
+                  href: `/n/${encodeVanityUrlComponent(
                     notebook.name,
                     notebook.id
                   )}`,

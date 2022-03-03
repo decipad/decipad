@@ -109,7 +109,7 @@ export const Notebook = ({ notebookId }: NotebookProps): ReturnType<FC> => {
       refetchQueries: ['GetWorkspaceById'],
       awaitRefetchQueries: true,
     })
-      .then(() => history.push(`/workspaces/${workspaces?.workspaces[0].id}`))
+      .then(() => history.push(`/w/${workspaces?.workspaces[0].id}`))
       .catch((err) =>
         addToast(`Error duplicating notebook: ${err.message}`, {
           appearance: 'error',
@@ -144,9 +144,7 @@ export const Notebook = ({ notebookId }: NotebookProps): ReturnType<FC> => {
           Error loading pad: {error?.message || 'Unknown Error'}
         </ErrorHeader>
         {workspaceId && (
-          <LinkButton to={`/workspaces/${workspaceId}`}>
-            Back to workspace
-          </LinkButton>
+          <LinkButton to={`/w/${workspaceId}`}>Back to workspace</LinkButton>
         )}
       </ErrorWrapper>
     );
@@ -170,7 +168,7 @@ export const Notebook = ({ notebookId }: NotebookProps): ReturnType<FC> => {
         <NotebookTopbar
           workspaceName={getPadById.workspace.name || ''}
           notebookName={getPadById.name || 'My notebook title'}
-          workspaceHref={`/workspaces/${workspaceId}`}
+          workspaceHref={`/w/${workspaceId}`}
           usersWithAccess={getPadById.access.users ?? []}
           permission={getPadById.myPermissionType ?? undefined}
           link={

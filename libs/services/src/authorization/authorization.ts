@@ -1,10 +1,10 @@
-import Boom from '@hapi/boom';
 import {
-  TableRecordIdentifier,
-  PermissionType,
   PermissionRecord,
+  PermissionType,
+  TableRecordIdentifier,
 } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
+import Boom from '@hapi/boom';
 import { hasMinimumPermission } from './minimum-permission';
 
 function canonizeResource(resource: string): string {
@@ -55,8 +55,11 @@ export async function isAuthorized({
       ).Items
     : [];
 
+  // console.log('secretPermissions:', secretPermissions);
+
   const verify = hasMinimumPermission(minimumPermissionType);
   const allUserPermissions = [...userPermissions, ...secretPermissions];
+  // console.log('allUserPermissions:', allUserPermissions);
   return verify(allUserPermissions);
 }
 

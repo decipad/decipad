@@ -1,5 +1,5 @@
-import waitForExpect from 'wait-for-expect';
 import { initialWorkspace } from '@decipad/initial-workspace';
+import waitForExpect from 'wait-for-expect';
 import {
   clickNewPadButton,
   duplicatePad,
@@ -62,7 +62,7 @@ describe('Workspace', () => {
     expect(pads.length).toBeGreaterThan(0);
     const pad = pads[0];
     await pad.anchor.click();
-    expect(page.url()).toMatch(/\/workspaces\/[^/]+\/pads\/[^/]+/);
+    expect(page.url()).toMatch(/\/n\/[^/]+/);
     await page.goBack();
   });
 });

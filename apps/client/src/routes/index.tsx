@@ -13,19 +13,8 @@ export function Router(): ReturnType<FC> {
   return (
     <Switch>
       <Route
-        strict
-        path="/workspaces/:workspaceid/pads/:padid"
-        render={({ match }) => (
-          <RequireSession allowSecret>
-            <Notebook
-              notebookId={decodeVanityUrlComponent(match.params.padid)}
-            />
-          </RequireSession>
-        )}
-      />
-      <Route
         exact
-        path="/workspaces/:workspaceid"
+        path={['/workspaces/:workspaceid', '/w/:workspaceid']}
         render={({ match }) => (
           <RequireSession>
             <RouteEvents category="workspace">
@@ -50,7 +39,11 @@ export function Router(): ReturnType<FC> {
         </RequireSession>
       </Route>
       <Route
-        path="/:padid"
+        path={[
+          '/n/:padid',
+          '/workspaces/:workspaceid/pads/:padid',
+          '/w/:workspaceid/pads/:padid',
+        ]}
         render={({ match }) => (
           <RequireSession allowSecret>
             <Notebook
