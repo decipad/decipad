@@ -2,16 +2,16 @@ import { encode as encodeVanityUrlComponent } from './vanityUrlComponent';
 
 export const SECRET_URL_PARAM = 'secret';
 
-export const getSecretPadLink = (
+export const getSecretNotebookLink = (
   workspaceId: string,
-  padId: string,
-  padTitle: string,
+  notebookId: string,
+  notebookTitle: string,
   secret: string
 ): string => {
   const url = new URL(
     `/workspaces/${workspaceId}/pads/${encodeVanityUrlComponent(
-      padTitle,
-      padId
+      notebookTitle,
+      notebookId
     )}`,
     window.location.origin
   );
