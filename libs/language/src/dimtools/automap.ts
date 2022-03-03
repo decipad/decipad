@@ -14,10 +14,7 @@ import {
 } from './common';
 import { Hypercube } from '../lazy';
 import { groupTypesByDimension } from './multidimensional-utils';
-import {
-  materializeToValue,
-  materializeWhenNonDimensional,
-} from '../lazy/materialize';
+import { materializeWhenNonDimensional } from '../lazy/materialize';
 import { ConcreteValue } from '../lazy/ConcreteValue';
 
 /**
@@ -108,7 +105,10 @@ export const automapValues = (
 
     if (whichToReduce.every((doReduce) => doReduce === false)) {
       // Reduce nothing -- input dimensions are correct
-      return mapFn(dimensionalArgs.map(materializeToValue), argTypes);
+      return mapFn(
+        dimensionalArgs.map(materializeWhenNonDimensional),
+        argTypes
+      );
     } else {
       throw new Error(
         'panic: Operating upon multiple dimensional values is not supported yet'

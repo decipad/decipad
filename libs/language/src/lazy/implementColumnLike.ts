@@ -2,16 +2,15 @@ import { getDefined } from '@decipad/utils';
 import { Class } from 'utility-types';
 import { Value } from '../interpreter';
 import { OneResult } from '../interpreter/interpreter-types';
-import { ColumnLike } from '../interpreter/Value';
 import { HypercubeAtIndex } from './HypercubeAtIndex';
 import { materialize } from './materialize';
-import { MinimalHypercube } from './types';
+import { MinimalHypercube, HypercubeLike } from './types';
 
 /**
  * Extend hypercube-like class `Cls` such that it implements the `ColumnLike` interface
  */
 export function implementColumnLike<T extends Class<MinimalHypercube>>(Cls: T) {
-  return class ColumnLikeMixin extends Cls implements ColumnLike {
+  return class ColumnLikeMixin extends Cls implements HypercubeLike {
     get values() {
       const values: Value[] = [];
       for (let index = 0; index < this.rowCount; index++) {

@@ -2,7 +2,6 @@ import { getDefined } from '@decipad/utils';
 import { Value } from '../interpreter';
 import { InferError, Type, build as t } from '../type';
 import { chooseFirst, deLinearizeType, linearizeType } from './common';
-import { materializeToValue } from '../lazy/materialize';
 import { SwappedHypercube } from '../lazy/SwappedHypercube';
 import { ConcreteValue } from '../lazy/ConcreteValue';
 
@@ -30,5 +29,5 @@ export const dimSwapValues = (
     dominantIndexName
   );
 
-  return materializeToValue(swapped);
+  return swapped;
 };
