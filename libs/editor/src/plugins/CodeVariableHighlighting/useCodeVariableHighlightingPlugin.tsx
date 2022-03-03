@@ -27,10 +27,12 @@ export const useCodeVariableHighlightingPlugin = (): PlatePlugin => {
           getText(editor, path),
           path,
           new Set(names || [])
-        ).map((range: Range) => ({
-          ...range,
-          [IS_CODE_VARIABLE]: true,
-        }));
+        ).map((range: Range) => {
+          return {
+            ...range,
+            [IS_CODE_VARIABLE]: true,
+          };
+        });
       },
     renderLeaf: (_editor) => (props) => {
       return props.leaf[IS_CODE_VARIABLE] ? (
