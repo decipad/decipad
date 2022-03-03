@@ -29,7 +29,6 @@ export function create<
       await resourceType.beforeCreate(input, context);
     }
     const user = requireUser(context);
-    console.log('user:', user);
     const data = await resourceType.dataTable();
     const newRecord = resourceType.newRecordFrom(input);
 
