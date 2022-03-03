@@ -20,6 +20,13 @@ export interface HypercubeLike extends ColumnLike {
 }
 
 type OperationFunction = (values: Value[]) => Value;
+
+/**
+ * Represents an operation and X amount of arguments. It's used to represent
+ * operations without using RAM to represent results.
+ *
+ * Instead, getData() is used to materialize the data.
+ */
 export class Hypercube implements HypercubeLike {
   readonly op: OperationFunction;
   readonly args: HypercubeLike[];

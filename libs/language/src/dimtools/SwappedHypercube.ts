@@ -7,6 +7,23 @@ import { chooseFirst } from './common';
 import { Dimension, DimensionId, HypercubeLike } from './hypercube';
 import { materialize, materializeToValue } from './materialize';
 
+/**
+ * Swaps a dimension like so (pseudocode):
+ *
+ * > unswappedHC
+ * [
+ *   [1, 2, 3],
+ *   [4, 5, 6]
+ * ]
+ *
+ * > swappedHC = new SwappedHypercube(unswappedHC, 1)
+ * > swappedHC
+ * [
+ *   [1, 4],
+ *   [2, 5],
+ *   [3, 6],
+ * ]
+ */
 export class SwappedHypercube implements HypercubeLike {
   unswappedHC: HypercubeLike;
 
