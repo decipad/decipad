@@ -7,7 +7,7 @@ index 8ceac52..d874a33 100644
      let port = 2222
      if (ARC_SANDBOX) {
 -      let { ports } = JSON.parse(ARC_SANDBOX)
-+      let { ports = { _arc: 2222} } = JSON.parse(ARC_SANDBOX || {})
++      let { ports = { _arc: 2222} } = JSON.parse(ARC_SANDBOX || '{}')
        if (!ports._arc) {
          return callback(ReferenceError('Sandbox internal port not found'))
        }
