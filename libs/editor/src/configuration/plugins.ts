@@ -34,6 +34,7 @@ import { createNormalizeVoidPlugin } from '../plugins/NormalizeVoidPlugin/create
 import { createNormalizeLinkPlugin } from '../plugins/NormalizeLinkPlugin/createNormalizeLinkPlugin';
 import { createNormalizeElementIdPlugin } from '../plugins/NormalizeElementId/createNormalizeElementIdPlugin';
 import { createAutoFormatCodeBlockPlugin } from '../plugins/AutoFormatCodeBlock/createAutoFormatCodeBlockPlugin';
+import { createLayoutColumnsPlugin } from '../plugins/LayoutColumnsPlugin/createLayoutColumnsPlugin';
 
 export const plugins = [
   // fundamentals
@@ -51,6 +52,7 @@ export const plugins = [
 
   // custom blocks
   createCodeBlockPlugin(),
+  createLayoutColumnsPlugin(),
 
   // structure enforcement
   createNormalizeEditorPlugin(),

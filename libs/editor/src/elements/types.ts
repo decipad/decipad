@@ -21,6 +21,7 @@ import {
 } from './kinds';
 import { TableData } from '../types';
 import { MarkKind } from '../marks';
+import { ELEMENT_COLUMNS } from '.';
 
 // Defining specific elements
 
@@ -91,6 +92,12 @@ export interface LinkElement extends BaseElement {
   url: string;
 }
 
+// Layout
+export interface ColumnsElement extends BaseElement {
+  type: typeof ELEMENT_COLUMNS;
+  children: Array<Exclude<BlockElement, { type: typeof ELEMENT_COLUMNS }>>;
+}
+
 // Special elements
 export interface TableElement extends BaseElement {
   type: typeof ELEMENT_TABLE_INPUT;
@@ -155,6 +162,8 @@ type BlockElement =
   | OrderedListElement
   | ListItemElement
   | ListItemContentElement
+  // Layout
+  | ColumnsElement
   // Special elements
   | InteractiveElement;
 type InlineElement = LinkElement;
@@ -173,6 +182,7 @@ export type Editor = Omit<SPEditor & ReactEditor, 'children'> & {
       | CodeBlockElement
       | UnorderedListElement
       | OrderedListElement
+      | ColumnsElement
       | FetchElement
       | TableElement
       | InputElement

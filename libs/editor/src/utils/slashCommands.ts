@@ -3,7 +3,12 @@ import { Path, Transforms } from 'slate';
 import { organisms } from '@decipad/ui';
 import { SPEditor } from '@udecode/plate';
 
-import { ELEMENT_H2, ELEMENT_H3, ELEMENT_FETCH } from '../elements';
+import {
+  ELEMENT_H2,
+  ELEMENT_H3,
+  ELEMENT_FETCH,
+  ELEMENT_COLUMNS,
+} from '../elements';
 import { insertBlockOfTypeBelow } from './block';
 import { insertCodeBlockBelow } from './codeBlock';
 import { insertTableBelow } from './table';
@@ -42,6 +47,9 @@ export const execute = (
       break;
     case 'heading2':
       insertBlockOfTypeBelow(editor, path, ELEMENT_H3);
+      break;
+    case 'columns':
+      insertBlockOfTypeBelow(editor, path, ELEMENT_COLUMNS);
       break;
   }
   Transforms.delete(editor, { at: requireBlockParentPath(editor, path) });

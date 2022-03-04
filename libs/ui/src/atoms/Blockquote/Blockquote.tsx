@@ -7,7 +7,6 @@ const styles = css(
   blockAlignment.blockquote.typography,
   setCssVar('currentTextColor', cssVar('weakTextColor')),
   {
-    margin: `calc(${blockAlignment.blockquote.paddingTop} - 6px) 0`,
     padding: `6px 0 6px 12px`,
     borderLeft: `6px solid ${purple300.rgb}`,
   }

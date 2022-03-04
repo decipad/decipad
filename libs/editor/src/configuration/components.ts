@@ -16,6 +16,7 @@ import {
   ELEMENT_PARAGRAPH,
   ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
+  ELEMENT_COLUMNS,
 } from '../elements';
 import {
   MarkKind,
@@ -45,6 +46,7 @@ import {
   Link,
   Input,
   RangeInput,
+  Columns,
 } from '../components';
 import { PlateComponent } from '../types';
 
@@ -72,6 +74,9 @@ export const components: PlateComponents = {
 
   // Inline
   [ELEMENT_LINK]: Link,
+
+  // Layout
+  [ELEMENT_COLUMNS]: Columns,
 
   // Special elements
   [ELEMENT_FETCH]: ImportDataElement as PlateComponent, // TODO kill/rewrite with editor/UI separation

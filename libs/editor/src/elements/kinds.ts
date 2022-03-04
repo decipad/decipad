@@ -31,4 +31,7 @@ export const ELEMENT_INPUT = 'input';
 
 export const ELEMENT_RANGE_INPUT = 'range-input';
 
+// Layout
+export const ELEMENT_COLUMNS = 'columns';
+
 export type ElementKind = typeof elementKinds[keyof typeof elementKinds];

@@ -7,6 +7,7 @@ import {
   ELEMENT_CODE_LINE,
   ELEMENT_PARAGRAPH,
   ELEMENT_H1,
+  ELEMENT_COLUMNS,
 } from '../../elements';
 import { TableData } from '../../types';
 import { slateDocumentToComputeRequest } from './slateDocumentToComputeRequest';
@@ -132,4 +133,30 @@ it('cannot find other elements in the document', () => {
   ]);
 
   expect(program).toHaveLength(0);
+});
+
+it('works recursively inside layout elements', () => {
+  const { program } = slateDocumentToComputeRequest([
+    {
+      id: 'column-id',
+      type: ELEMENT_COLUMNS,
+      children: [
+        {
+          type: ELEMENT_INPUT,
+          children: [{ text: '' }],
+          id: 'input-id',
+          value: '10',
+          variableName: 'var',
+        },
+      ],
+    },
+  ]);
+
+  expect(prettyPrintAST((program[0] as ParsedBlock).block))
+    .toMatchInlineSnapshot(`
+    "(block
+      (assign
+        (def var)
+        10))"
+  `);
 });

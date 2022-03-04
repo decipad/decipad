@@ -3,6 +3,7 @@ import { getCodeFromBlock } from './common';
 import {
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
+  ELEMENT_COLUMNS,
   InteractiveElement,
   Node,
 } from '../../elements';
@@ -12,13 +13,18 @@ import {
 } from './interactiveElements';
 
 export function slateDocumentToComputeRequest(
-  slateDoc: Node[]
+  slateDoc: Node[],
+  program: Program = []
 ): ComputeRequest {
-  const program: Program = [];
+  // const program: Program = [];
 
   for (const block of slateDoc) {
     if (!('type' in block) || !('id' in block) || block.id == null) {
       continue;
+    }
+
+    if (block.type === ELEMENT_COLUMNS) {
+      slateDocumentToComputeRequest(block.children, program);
     }
 
     if (block.type === ELEMENT_CODE_BLOCK) {

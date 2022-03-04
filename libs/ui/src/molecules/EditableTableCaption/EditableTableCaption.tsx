@@ -3,13 +3,12 @@ import { ComponentProps, FC } from 'react';
 import { Table as TableIcon } from '../../icons';
 import { CellInput } from '../../atoms/CellInput/CellInput';
 import { identifierNamePattern } from '../../utils/language';
-import { blockAlignment } from '../../styles';
 
 const tableTitleWrapper = css({
   alignItems: 'center',
   display: 'flex',
   gap: '9px',
-  padding: `${blockAlignment.editorTable.paddingTop} 0`,
+  paddingBottom: '12px',
 });
 
 const tableIconSizeStyles = css({

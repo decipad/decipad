@@ -19,13 +19,6 @@ import { useSubmittableInput } from '../../utils/useSubmittableInput';
 const transformIdentifierName = (newValue: string): string =>
   newValue.match(identifierNamePattern)?.join('') ?? '';
 
-const spacingStyles = css({
-  display: 'grid',
-  justifyContent: 'center',
-
-  margin: '34px 0',
-});
-
 const wrapperStyles = css({
   border: `1px solid ${grey300.rgb}`,
   borderRadius: '6px',
@@ -103,7 +96,7 @@ export const Interactive = ({
   });
 
   return (
-    <div css={spacingStyles}>
+    <div>
       <div css={wrapperStyles}>
         <div css={[widgetWrapperStyles, !readOnly && bottomBorderStyles]}>
           <div css={nameWrapperStyles}>

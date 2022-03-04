@@ -13,6 +13,7 @@ import { Node, NodeEntry, Transforms } from 'slate';
 import {
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CODE_BLOCK,
+  ELEMENT_COLUMNS,
   ELEMENT_FETCH,
   ELEMENT_H1,
   ELEMENT_H2,
@@ -82,6 +83,7 @@ const withNormalizeEditor = (): WithOverride => (editor) => {
             ELEMENT_CODE_BLOCK,
             ELEMENT_UL,
             ELEMENT_OL,
+            ELEMENT_COLUMNS,
             ELEMENT_TABLE_INPUT,
             ELEMENT_FETCH,
           ].includes(blockNode.type)
