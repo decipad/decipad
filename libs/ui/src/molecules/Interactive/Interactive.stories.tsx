@@ -7,7 +7,7 @@ const defaultArgs = {
 };
 
 export default {
-  title: 'Molecules / Editor / Widget',
+  title: 'Molecules / Editor / Interactive',
   component: Interactive,
   decorators: [padding(10)],
 } as Meta;

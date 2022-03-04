@@ -1,16 +1,15 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC } from 'react';
-import { Refresh } from '../../icons';
-import { grey100, grey200, p13Medium } from '../../primitives';
+import { grey700, p32Medium } from '../../primitives';
 import { Interactive } from '../../molecules';
 import { useSubmittableInput } from '../../utils/useSubmittableInput';
 
-const numberInputStyles = css(p13Medium, {
-  background: grey100.rgb,
+const numberInputStyles = css(p32Medium, {
+  color: grey700.rgb,
   borderRadius: '8px',
   ':hover, :focus': {
-    background: grey200.rgb,
+    background: '#F3F6FA', // TODO update color
   },
   minWidth: 0,
   width: '288px',
@@ -28,7 +27,6 @@ interface EditorInteractiveProps
 export const EditorInteractiveInput = ({
   name,
   onChangeName,
-  onActionClick,
   onChangeValue = noop,
   readOnly = false,
   value = '',
@@ -38,13 +36,7 @@ export const EditorInteractiveInput = ({
     value,
   });
   return (
-    <Interactive
-      icon={<Refresh />}
-      name={name}
-      onActionClick={onActionClick}
-      onChangeName={onChangeName}
-      readOnly={readOnly}
-    >
+    <Interactive name={name} onChangeName={onChangeName} readOnly={readOnly}>
       <input {...valueInputProps} css={numberInputStyles} placeholder="10" />
     </Interactive>
   );

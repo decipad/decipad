@@ -44,6 +44,7 @@ export const Input: PlateComponent = ({
     [editor, element]
   );
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const onConvertClick = useCallback(() => {
     const at = ReactEditor.findPath(editor, element);
     Editor.withoutNormalizing(editor, () => {
@@ -78,7 +79,6 @@ export const Input: PlateComponent = ({
       {children}
       <organisms.EditorInteractiveInput
         name={element.variableName}
-        onActionClick={onConvertClick}
         onChangeName={onChangeVariableName}
         onChangeValue={onChangeValue}
         readOnly={isReadOnly}

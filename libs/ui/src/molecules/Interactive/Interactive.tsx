@@ -1,18 +1,8 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { Button } from '../../atoms';
-import { Ellipsis, Placeholder } from '../../icons';
-import {
-  black,
-  cssVar,
-  grey300,
-  grey700,
-  p13Medium,
-  p14Regular,
-  setCssVar,
-  transparency,
-} from '../../primitives';
+import { Ellipsis, Frame } from '../../icons';
+import { cssVar, p13Medium, setCssVar } from '../../primitives';
 import { identifierNamePattern } from '../../utils/language';
 import { useSubmittableInput } from '../../utils/useSubmittableInput';
 
@@ -27,13 +17,20 @@ const spacingStyles = css({
 });
 
 const wrapperStyles = css({
-  border: `1px solid ${grey300.rgb}`,
-  borderRadius: '6px',
-  boxShadow: `0px 2px 20px ${transparency(grey700, 0.04).rgba}, 0px 2px 8px ${
-    transparency(black, 0.02).rgba
-  }`,
+  // Because `borderImage` with a linear gradient and `borderRadius` cannot
+  // work together, we mimick a border by setting a linear gradient in the
+  // background and clipping the content box.
+  border: '1px solid transparent',
+  borderRadius: '8px',
+  backgroundImage:
+    'linear-gradient(white, white), linear-gradient(to right, #B1E565 0%, #E6E9ED 18.71%)', // TODO update color
+  backgroundOrigin: 'border-box',
+  backgroundClip: 'content-box, border-box',
 
-  maxWidth: '336px',
+  // Last shadow is the left side color bar.
+  boxShadow: `0px 2px 20px rgba(47, 65, 95, 0.04), 0px 2px 8px rgba(12, 30, 60, 0.02), -6px 0px #B1E565`, // TODO update color
+
+  maxWidth: '324px',
 });
 
 const widgetWrapperStyles = css({
@@ -43,39 +40,27 @@ const widgetWrapperStyles = css({
   padding: '12px',
 });
 
-const bottomBorderStyles = css({
-  borderBottom: `1px solid ${grey300.rgb}`,
-  borderBottomLeftRadius: '6px',
-  borderBottomRightRadius: '6px',
-});
-
 const nameWrapperStyles = css({
   alignItems: 'center',
   display: 'flex',
   gap: '4px',
 });
 
-const iconWrapperStyles = css({
-  svg: {
-    height: '16px',
-    width: '16px',
-  },
-});
+const iconWrapperStyles = css(
+  setCssVar('currentTextColor', cssVar('weakTextColor')),
+  {
+    svg: {
+      height: '20px',
+      width: '20px',
+    },
+  }
+);
 
 const inputStyles = css(
   p13Medium,
   setCssVar('currentTextColor', cssVar('weakTextColor')),
-  { flexGrow: 1 }
+  { flexGrow: 1, padding: '1px 0' }
 );
-
-const messageWrapperStyles = css(p14Regular, {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: '6px',
-
-  padding: '6px 12px',
-});
 
 type InputProps = Parameters<typeof useSubmittableInput>[0];
 
@@ -83,16 +68,14 @@ interface InteractiveProps {
   children: React.ReactNode;
   icon?: React.ReactNode;
   name?: InputProps['value'];
-  onActionClick?: () => void;
   onChangeName?: InputProps['onChange'];
   readOnly?: boolean;
 }
 
 export const Interactive = ({
   children,
-  icon = <Placeholder />,
+  icon = <Frame />,
   name = '',
-  onActionClick = noop,
   onChangeName = noop,
   readOnly = false,
 }: InteractiveProps): ReturnType<FC> => {
@@ -105,7 +88,7 @@ export const Interactive = ({
   return (
     <div css={spacingStyles}>
       <div css={wrapperStyles}>
-        <div css={[widgetWrapperStyles, !readOnly && bottomBorderStyles]}>
+        <div css={widgetWrapperStyles}>
           <div css={nameWrapperStyles}>
             <span css={iconWrapperStyles}>{icon}</span>
             <input
@@ -122,20 +105,6 @@ export const Interactive = ({
           </div>
           {children}
         </div>
-        {!readOnly && (
-          <div css={messageWrapperStyles}>
-            <span>Want to turn this into code?</span>
-            <span>
-              <Button
-                variant="outline"
-                size="extraSlim"
-                onClick={onActionClick}
-              >
-                Make
-              </Button>
-            </span>
-          </div>
-        )}
       </div>
     </div>
   );
