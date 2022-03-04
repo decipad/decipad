@@ -1,16 +1,24 @@
-import { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
-import { PlotElement } from '@decipad/editor-types';
+import { FC, ReactNode } from 'react';
 import { LabeledInput } from '../../atoms';
 import { p12Medium } from '../../primitives';
 
 type StringSetter = (str: string) => void;
 
+type MarkType =
+  | 'bar'
+  | 'circle'
+  | 'square'
+  | 'tick'
+  | 'line'
+  | 'area'
+  | 'point'
+  | 'arc';
 interface PlotParamsProps {
   sourceVarName: string;
   sourceVarNameOptions: string[];
   setSourceVarName: StringSetter;
-  markType: PlotElement['markType'];
+  markType: MarkType;
   setMarkType: StringSetter;
   columnNameOptions: string[];
   xColumnName: string;
@@ -33,7 +41,7 @@ interface SelectInputProps {
   children: ReactNode;
 }
 
-const markTypes: Array<PlotElement['markType']> = [
+const markTypes: Array<MarkType> = [
   'bar',
   'circle',
   'square',
@@ -41,7 +49,6 @@ const markTypes: Array<PlotElement['markType']> = [
   'line',
   'area',
   'point',
-  'rule',
   'arc',
 ];
 

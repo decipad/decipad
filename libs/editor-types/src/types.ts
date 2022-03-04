@@ -120,9 +120,6 @@ export interface PlotElement extends BaseElement {
     | 'line'
     | 'area'
     | 'point'
-    | 'rule'
-    | 'geoshape'
-    | 'text'
     | 'arc';
   xColumnName: string;
   yColumnName: string;

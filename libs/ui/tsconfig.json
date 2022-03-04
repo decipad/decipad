@@ -14,7 +14,6 @@
     { "path": "../routing" },
     { "path": "../testutils" },
     { "path": "../utils" },
-    { "path": "../editor-types" },
     { "path": "../feature-flags" }
   ]
 }
