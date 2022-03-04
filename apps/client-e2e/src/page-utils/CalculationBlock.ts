@@ -36,6 +36,11 @@ export async function createCalculationBlockBelow(decilang: string) {
   );
 
   await page.keyboard.type(decilang);
+
+  await waitForExpect(async () => {
+    const lastCode = await page.$('[contenteditable] code >> nth=-1');
+    expect(await lastCode?.textContent()).toEqual(decilang);
+  });
 }
 
 async function stringifyCodeLineAndResult([codeLine, lineResult]: Readonly<
