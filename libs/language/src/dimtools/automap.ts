@@ -1,4 +1,4 @@
-import { allMatch, zip } from '../utils';
+import { allMatch, getInstanceof, zip } from '../utils';
 import { Type, build as t } from '../type';
 import * as Value from '../interpreter/Value';
 import { getReductionPlan } from './getReductionPlan';
@@ -17,10 +17,7 @@ import {
   DimensionalValue,
   groupTypesByDimension,
 } from './multidimensional-utils';
-import {
-  materializeToValue,
-  materializeWhenNonDimensional,
-} from './materialize';
+import { materializeToValue } from './materialize';
 
 /**
  * Takes a function expects a certain cardinality in each argument,
@@ -102,9 +99,7 @@ export const automapValues = (
     const mapFnAndTypes = (values: Value.Value[]) =>
       mapFn(values, reducedArgTypes);
 
-    return materializeWhenNonDimensional(
-      new Hypercube(mapFnAndTypes, ...dimensionalArgs)
-    );
+    return materializeToValue(new Hypercube(mapFnAndTypes, ...dimensionalArgs));
   } else {
     const whichToReduce = getReductionPlan(argTypes, expectedCardinalities);
 
@@ -182,13 +177,14 @@ export const automapValuesForReducer = (
     return mapFn([argValue], [argType]);
   } else {
     return Value.Column.fromValues(
-      Value.getColumnLike(
+      getInstanceof(
         argValue,
+        Value.Column,
         'reducers always take columnar arguments'
       ).values.map((v) =>
         automapValuesForReducer(
           argType.reduced(),
-          Value.getColumnLike(v),
+          getInstanceof(v, Value.Column),
           mapFn
         )
       )

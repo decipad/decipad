@@ -1,14 +1,15 @@
 import uniqBy from 'lodash.uniqby';
-import { Column, ColumnLike, getColumnLike, Value } from '../interpreter/Value';
+
+import { Column, Value } from '../interpreter/Value';
 import type { Type } from '../type';
-import { enumerate, getDefined } from '../utils';
+import { enumerate, getDefined, getInstanceof } from '../utils';
 import { linearizeType } from './common';
 import type { Dimension, HypercubeLike } from './hypercube';
 
 function getDimensions(value: Value, type: Type) {
   const linearTypes = linearizeType(type);
 
-  return (function recurse(value: ColumnLike, index = 0): Dimension[] {
+  return (function recurse(value: Column, index = 0): Dimension[] {
     const thisType = linearTypes[index];
 
     const thisDim = {
@@ -16,12 +17,12 @@ function getDimensions(value: Value, type: Type) {
       dimensionId: thisType.indexedBy ?? index,
     };
     if (thisType.cellType?.cellType) {
-      const firstCell = getColumnLike(value.values[0]);
+      const firstCell = getInstanceof(value.values[0], Column);
       return [thisDim, ...recurse(firstCell, index + 1)];
     } else {
       return [thisDim];
     }
-  })(getColumnLike(value));
+  })(value as Column);
 }
 
 export const uniqDimensions = (dimensions: Dimension[]) =>
@@ -93,25 +94,14 @@ export class DimensionalValue implements HypercubeLike {
       );
     }
     let cursor: Value = this.value;
-    for (const index of keys) {
-      cursor = getColumnLike(cursor).atIndex(index);
+    while (keys.length) {
+      const key = getDefined(keys.shift());
+      cursor = getInstanceof(cursor, Column).values[key];
     }
     return cursor;
   }
 
-  get values(): readonly Value[] {
-    return getColumnLike(this.value).values;
-  }
-
-  get rowCount() {
-    return getColumnLike(this.value).rowCount;
-  }
-
-  atIndex(i: number) {
-    return getColumnLike(this.value).atIndex(i);
-  }
-
-  getData() {
+  materialize() {
     return this.value.getData();
   }
 }

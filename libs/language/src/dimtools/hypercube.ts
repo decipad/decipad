@@ -1,9 +1,7 @@
-import { getDefined } from '@decipad/utils';
 import { enableMapSet } from 'immer';
-import { OneResult } from '../interpreter/interpreter-types';
-import { Column, ColumnLike, Value } from '../interpreter/Value';
-import { getInstanceof } from '../utils';
-import { materialize, materializeToValue } from './materialize';
+
+import type { Value } from '../interpreter/Value';
+import { materialize } from './materialize';
 
 enableMapSet();
 
@@ -13,20 +11,12 @@ export interface Dimension {
   dimensionLength: number;
 }
 
-// ColumnLike extends Value so this is a Value too
-export interface HypercubeLike extends ColumnLike {
+export interface HypercubeLike {
   lowLevelGet: (...indices: number[]) => Value;
   dimensions: Dimension[];
 }
 
 type OperationFunction = (values: Value[]) => Value;
-
-/**
- * Represents an operation and X amount of arguments. It's used to represent
- * operations without using RAM to represent results.
- *
- * Instead, getData() is used to materialize the data.
- */
 export class Hypercube implements HypercubeLike {
   readonly op: OperationFunction;
   readonly args: HypercubeLike[];
@@ -54,24 +44,8 @@ export class Hypercube implements HypercubeLike {
     return op(args.map(getInner));
   }
 
-  get values(): readonly Value[] {
-    return getInstanceof(materializeToValue(this), Column).values;
-  }
-
-  get rowCount() {
-    const firstDim = getDefined(
-      this.dimensions[0],
-      'panic: getting row count from non-dimensional value'
-    );
-    return firstDim.dimensionLength;
-  }
-
-  atIndex(i: number) {
-    return getDefined(this.values[i], `index ${i} out of bounds`);
-  }
-
   /** Materialize a multi-dimensional hypercube wholesale. Needed to integrate with Value */
-  getData(): OneResult {
+  materialize() {
     return materialize(this);
   }
 }

@@ -2,16 +2,7 @@ import Fraction from '@decipad/fraction';
 import { getDefined } from '@decipad/utils';
 import produce from 'immer';
 import { RuntimeError } from '../../interpreter';
-import { OneResult } from '../../interpreter/interpreter-types';
-import {
-  Value,
-  Column,
-  Table,
-  fromJS,
-  getColumnLike,
-  ColumnLike,
-  ValueTransforms,
-} from '../../interpreter/Value';
+import { Value, Column, Table, fromJS } from '../../interpreter/Value';
 import { Type, build as t } from '../../type';
 import { getInstanceof, U } from '../../utils';
 import { BuiltinSpec } from '../interfaces';
@@ -23,7 +14,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
     isReducer: true,
     noAutoconvert: true,
     argCardinalities: [2],
-    fnValues: ([col]: Value[]) => fromJS(getColumnLike(col).rowCount),
+    fnValues: ([col]: Value[]) => fromJS(getInstanceof(col, Column).rowCount),
     functor: ([a]) =>
       Type.either(
         a
@@ -39,8 +30,8 @@ export const listOperators: Record<string, BuiltinSpec> = {
     // TODO: make this a varargs function
     fnValues: ([a, b]: Value[]) => {
       const allElements = [
-        ...getColumnLike(a).values,
-        ...getColumnLike(b).values,
+        ...getInstanceof(a, Column).values,
+        ...getInstanceof(b, Column).values,
       ];
       return Column.fromValues(allElements);
     },
@@ -56,14 +47,14 @@ export const listOperators: Record<string, BuiltinSpec> = {
   first: {
     argCount: 1,
     argCardinalities: [2],
-    fnValues: ([arg]: Value[]) => getColumnLike(arg).atIndex(0),
+    fnValues: ([arg]: Value[]) => getInstanceof(arg, Column).atIndex(0),
     functor: ([a]) => a.reduced(),
   },
   last: {
     argCount: 1,
     argCardinalities: [2],
     fnValues: ([arg]: Value[]) => {
-      const col = getColumnLike(arg);
+      const col = getInstanceof(arg, Column);
       return col.atIndex(col.rowCount - 1);
     },
     functor: ([a]) => Type.combine(a.reduced()),
@@ -75,7 +66,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
     argCount: 1,
     argCardinalities: [2],
     fnValues: ([a]: Value[]) => {
-      const aData = getColumnLike(a).getData() as OneResult[];
+      const aData = getInstanceof(a, Column).getData();
       return fromJS(
         aData.reduce((count, elem) => (elem.valueOf() ? count + 1 : count), 0)
       );
@@ -112,15 +103,15 @@ export const listOperators: Record<string, BuiltinSpec> = {
     argCount: 1,
     argCardinalities: [3],
     fnValues: ([_matrix]) => {
-      const matrix = getColumnLike(_matrix);
+      const matrix = getInstanceof(_matrix, Column);
       const matrixWidth = matrix.rowCount;
-      const matrixHeight = getColumnLike(matrix.values[0]).rowCount;
+      const matrixHeight = getInstanceof(matrix.values[0], Column).rowCount;
 
       return Column.fromValues(
         Array.from({ length: matrixHeight }, (_, y) =>
           Column.fromValues(
             Array.from({ length: matrixWidth }, (_, x) =>
-              getDefined((matrix.values[x] as ColumnLike).values[y])
+              getDefined((matrix.values[x] as Column).values[y])
             )
           )
         )
@@ -141,7 +132,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
     argCount: 1,
     argCardinalities: [2],
     functor: ([column]) => column.isColumn(),
-    fnValues: ([column]) => ValueTransforms.sort(getColumnLike(column)),
+    fnValues: ([column]) => getInstanceof(column, Column).sort(),
   },
 
   unique: {
@@ -154,7 +145,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
           column.columnSize = 'unknown';
         })
       ),
-    fnValues: ([column]) => ValueTransforms.unique(getColumnLike(column)),
+    fnValues: ([column]) => getInstanceof(column, Column).unique(),
   },
 
   reverse: {
@@ -163,9 +154,9 @@ export const listOperators: Record<string, BuiltinSpec> = {
       Type.either(column.isColumn(), column.isTable()),
     fnValuesNoAutomap: ([column]) => {
       if (column instanceof Table) {
-        return column.mapColumns((column) => ValueTransforms.reverse(column));
+        return column.mapColumns((column) => column.reverse());
       } else {
-        return ValueTransforms.reverse(getColumnLike(column));
+        return getInstanceof(column, Column).reverse();
       }
     },
   },
