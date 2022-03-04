@@ -15,17 +15,19 @@ import { getSecretNotebookLink } from '../lib/secret';
 
 const Wrapper = styled('div')({
   padding: '0 32px',
+  display: 'grid',
 });
 
 const EditorWrapper = styled('div')({
-  maxWidth: '120ch',
+  width: 'min(100%, 120ch)',
   margin: 'auto',
+  order: 2,
 });
 
 const ErrorWrapper = styled('div')({
   display: 'grid',
   placeItems: 'center',
-  height: '100vh',
+  height: '100%',
 });
 
 export interface NotebookProps {
