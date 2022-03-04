@@ -9,9 +9,9 @@ import {
   Table,
   fromJS,
   getColumnLike,
+  ColumnLike,
   ValueTransforms,
 } from '../../interpreter/Value';
-import { SwappedHypercube } from '../../lazy/SwappedHypercube';
 import { Type, build as t } from '../../type';
 import { getInstanceof, U } from '../../utils';
 import { BuiltinSpec } from '../interfaces';
@@ -113,8 +113,18 @@ export const listOperators: Record<string, BuiltinSpec> = {
     argCardinalities: [3],
     fnValues: ([_matrix]) => {
       const matrix = getColumnLike(_matrix);
+      const matrixWidth = matrix.rowCount;
+      const matrixHeight = getColumnLike(matrix.values[0]).rowCount;
 
-      return new SwappedHypercube(matrix, 1);
+      return Column.fromValues(
+        Array.from({ length: matrixHeight }, (_, y) =>
+          Column.fromValues(
+            Array.from({ length: matrixWidth }, (_, x) =>
+              getDefined((matrix.values[x] as ColumnLike).values[y])
+            )
+          )
+        )
+      );
     },
     functor: ([matrix]) =>
       Type.combine(matrix.isColumn().reduced().isColumn().reduced()).mapType(
