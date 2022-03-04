@@ -24,7 +24,7 @@ export const useUnshareNotebookWithSecret = (
         id: notebookId,
         secret,
       },
-      refetchQueries: [],
+      refetchQueries: ['GetPadById'],
       awaitRefetchQueries: true,
     }
   );

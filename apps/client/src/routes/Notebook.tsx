@@ -73,6 +73,9 @@ export const Notebook = ({ notebookId }: NotebookProps): ReturnType<FC> => {
     if (notebook && notebook.access.secrets.length > 0) {
       setShareToggleActive(true);
       setShareSecretKey(notebook.access.secrets[0].secret);
+    } else {
+      setShareToggleActive(false);
+      setShareSecretKey('');
     }
   }, [notebook]);
 
@@ -88,10 +91,8 @@ export const Notebook = ({ notebookId }: NotebookProps): ReturnType<FC> => {
       unshareNotebook();
       setShareSecretKey('');
     } else {
-      const response = await shareNotebook();
-      setShareSecretKey(response.data?.sharePadWithSecret || '');
+      await shareNotebook();
     }
-    setShareToggleActive((prev) => !prev);
   };
 
   const onDuplicateNotebook = async () => {
@@ -120,13 +121,6 @@ export const Notebook = ({ notebookId }: NotebookProps): ReturnType<FC> => {
 
   return (
     <Wrapper>
-      <EditorWrapper>
-        <Editor
-          notebookId={notebook?.id}
-          readOnly={notebookReadOnly}
-          authSecret={secret}
-        />
-      </EditorWrapper>
       <NotebookTopbar
         workspaceName={notebook.workspace.name}
         notebookName={
@@ -140,6 +134,13 @@ export const Notebook = ({ notebookId }: NotebookProps): ReturnType<FC> => {
         onToggleShare={onShareToggleClick}
         onDuplicateNotebook={onDuplicateNotebook}
       />
+      <EditorWrapper>
+        <Editor
+          notebookId={notebook?.id}
+          readOnly={notebookReadOnly}
+          authSecret={secret}
+        />
+      </EditorWrapper>
     </Wrapper>
   );
 };

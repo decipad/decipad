@@ -27,7 +27,7 @@ export const useShareNotebookWithSecret = (
   useMutation<SharePadWithSecret, SharePadWithSecretVariables>(
     SHARE_PAD_WITH_SECRET,
     {
-      refetchQueries: [],
+      refetchQueries: ['GetPadById'],
       awaitRefetchQueries: true,
       variables: {
         id: notebookId,
