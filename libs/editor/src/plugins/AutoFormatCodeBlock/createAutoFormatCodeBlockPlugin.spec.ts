@@ -1,5 +1,4 @@
 import { createEditorPlugins, PlatePlugin, SPEditor } from '@udecode/plate';
-import { toKeyCode } from 'is-hotkey';
 import { Editor, Node } from 'slate';
 import {
   Element,
@@ -60,23 +59,25 @@ const renderEditorCodeBlock = (text: string) => {
   };
 };
 
-const pressKey = (key: '=' | 'backspace' | 'w') => {
+const pressKey = (
+  key: '=' | 'Backspace' | 'w',
+  modifierKeys: Partial<Pick<KeyboardEvent, 'shiftKey' | 'altKey'>> = {}
+) => {
   const event = new KeyboardEvent('keydown', {
+    ...modifierKeys,
     key,
     cancelable: true,
-    // @ts-expect-error nonstandard but widely supported property
-    which: toKeyCode(key),
   });
 
   // @ts-expect-error DOM KeyboardEvent vs React event
   plugin.onKeyDown?.(editor as SPEditor)(event);
 
-  if (!event.defaultPrevented) {
+  if (!event.defaultPrevented && !modifierKeys.altKey) {
     switch (key) {
       case '=':
         editor.insertText('=');
         break;
-      case 'backspace':
+      case 'Backspace':
         editor.deleteBackward('character');
         break;
       case 'w':
@@ -101,16 +102,42 @@ describe('Auto format code block plugin', () => {
     expect(editor.children).toEqual(makeCodeBlock('hello ='));
   });
 
-  it('goes back to a paragraph when backspace is pressed', () => {
+  it('formats a paragraph to a code block when = is pressed while holding shift on some keyboard layouts', () => {
+    renderEditorParagraph('');
+    pressKey('=', { shiftKey: true });
+    expect(editor.children).toEqual(makeCodeBlock(''));
+  });
+
+  it('does not format a paragraph to a code block when holding modifier keys', () => {
+    renderEditorParagraph('');
+    pressKey('=', { altKey: true });
+    expect(editor.children).toEqual(makeParagraph(''));
+  });
+
+  it('goes back to a paragraph with just the identifier when pressing equal and backspace', () => {
     renderEditorParagraph('hello ');
     pressKey('=');
-    pressKey('backspace');
+    pressKey('Backspace');
     expect(editor.children).toEqual(makeParagraph('hello ='));
+  });
+
+  it('goes back to an empty paragraph when pressing equal and backspace', () => {
+    renderEditorParagraph('');
+    pressKey('=');
+    pressKey('Backspace');
+    expect(editor.children).toEqual(makeParagraph('='));
+  });
+
+  it('does not go back to a paragraph when holding modifier keys', () => {
+    renderEditorParagraph('hello ');
+    pressKey('=');
+    pressKey('Backspace', { altKey: true });
+    expect(editor.children).toEqual(makeCodeBlock('hello ='));
   });
 
   it('does not go back to a paragraph from a code block created through other means', () => {
     renderEditorCodeBlock('a =');
-    pressKey('backspace');
+    pressKey('Backspace');
     expect(editor.children).toEqual(makeCodeBlock('a '));
   });
 
@@ -136,7 +163,7 @@ describe('Auto format code block plugin', () => {
     renderEditorParagraph('hello ');
     pressKey('=');
     editor.insertText(' 10 apples');
-    pressKey('backspace');
+    pressKey('Backspace');
     expect(editor.children).toEqual(makeCodeBlock('hello = 10 apple'));
   });
 
@@ -178,7 +205,7 @@ describe('Auto format code block plugin', () => {
       focus: { path: [0, 0, 0], offset: 'hello = 10 apples'.length },
     };
 
-    pressKey('backspace');
+    pressKey('Backspace');
 
     // Press backspace on the formatted code block (second one) and expect it to undo to paragraph
     editor.selection = {
@@ -186,7 +213,7 @@ describe('Auto format code block plugin', () => {
       focus: { path: [1, 0, 0], offset: 'hello2 ='.length },
     };
 
-    pressKey('backspace');
+    pressKey('Backspace');
 
     expect(editor.children).toEqual([
       expect.objectContaining({ type: ELEMENT_CODE_BLOCK }),
@@ -227,7 +254,7 @@ describe('Auto format code block plugin', () => {
       focus: { path: [0, 0, 0], offset: 'a ='.length },
     };
 
-    pressKey('backspace');
+    pressKey('Backspace');
 
     expect(editor.children[0]).toEqual(
       expect.objectContaining({ type: ELEMENT_CODE_BLOCK })

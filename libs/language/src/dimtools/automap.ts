@@ -1,21 +1,24 @@
-import { allMatch, zip } from '../utils';
-import { Type, build as t } from '../type';
 import * as Value from '../interpreter/Value';
-import { getReductionPlan } from './getReductionPlan';
+import { Hypercube } from '../lazy';
+import { ConcreteValue } from '../lazy/ConcreteValue';
+import {
+  materializeToValue,
+  materializeWhenNonDimensional,
+} from '../lazy/materialize';
+import { build as t, Type } from '../type';
+import { allMatch, zip } from '../utils';
 import {
   arrayOfOnes,
   compareDimensions,
   deLinearizeType,
   getCardinality,
+  heightenDimensionsIfNecessary,
+  heightenValueDimensionsIfNecessary,
   linearizeType,
   validateCardinalities,
-  heightenValueDimensionsIfNecessary,
-  heightenDimensionsIfNecessary,
 } from './common';
-import { Hypercube } from '../lazy';
+import { getReductionPlan } from './getReductionPlan';
 import { groupTypesByDimension } from './multidimensional-utils';
-import { materializeWhenNonDimensional } from '../lazy/materialize';
-import { ConcreteValue } from '../lazy/ConcreteValue';
 
 /**
  * Takes a function expects a certain cardinality in each argument,
@@ -97,9 +100,7 @@ export const automapValues = (
     const mapFnAndTypes = (values: Value.Value[]) =>
       mapFn(values, reducedArgTypes);
 
-    return materializeWhenNonDimensional(
-      new Hypercube(mapFnAndTypes, ...dimensionalArgs)
-    );
+    return materializeToValue(new Hypercube(mapFnAndTypes, ...dimensionalArgs));
   } else {
     const whichToReduce = getReductionPlan(argTypes, expectedCardinalities);
 
