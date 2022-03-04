@@ -90,12 +90,14 @@ async function fetchCalculationBlock(
 export async function getCalculationBlocks(
   expectNoErrors = false
 ): Promise<CalculationBlock[]> {
-  const calculationBlocks = await page.$$(
-    '//*[@contenteditable]//section[//code]'
-  );
+  let blocks: ElementHandle[] = [];
+
+  await waitForExpect(async () => {
+    // waitForExpect doesn't propagate the returned value
+    blocks = await page.$$('//*[@contenteditable]//section[//code]');
+    expect(blocks.length).toBeGreaterThan(0);
+  });
   return Promise.all(
-    calculationBlocks.map((block) =>
-      fetchCalculationBlock(block, expectNoErrors)
-    )
+    blocks.map((block) => fetchCalculationBlock(block, expectNoErrors))
   );
 }
