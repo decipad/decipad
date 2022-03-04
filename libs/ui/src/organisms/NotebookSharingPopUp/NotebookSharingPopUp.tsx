@@ -31,7 +31,6 @@ const popUpStyles = css({
   boxShadow: `0px 1px 2px ${cssVar('highlightColor')}, 0px 2px 12px ${cssVar(
     'highlightColor'
   )}`,
-  zIndex: 999,
 });
 
 /**
