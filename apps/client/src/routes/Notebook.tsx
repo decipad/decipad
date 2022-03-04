@@ -68,7 +68,7 @@ export const Notebook = ({ notebookId }: NotebookProps): ReturnType<FC> => {
 
   // Set the share toggle button to be active if the notebook has secrets
   useEffect(() => {
-    if (notebook && notebook?.access.secrets.length > 0) {
+    if (notebook && notebook.access.secrets.length > 0) {
       setShareToggleActive(true);
       setShareSecretKey(notebook.access.secrets[0].secret);
     }
@@ -118,6 +118,13 @@ export const Notebook = ({ notebookId }: NotebookProps): ReturnType<FC> => {
 
   return (
     <Wrapper>
+      <EditorWrapper>
+        <Editor
+          notebookId={notebook?.id}
+          readOnly={notebookReadOnly}
+          authSecret={secret}
+        />
+      </EditorWrapper>
       <NotebookTopbar
         workspaceName={notebook.workspace.name}
         notebookName={
@@ -131,13 +138,6 @@ export const Notebook = ({ notebookId }: NotebookProps): ReturnType<FC> => {
         onToggleShare={onShareToggleClick}
         onDuplicateNotebook={onDuplicateNotebook}
       />
-      <EditorWrapper>
-        <Editor
-          notebookId={notebook?.id}
-          readOnly={notebookReadOnly}
-          authSecret={secret}
-        />
-      </EditorWrapper>
     </Wrapper>
   );
 };
