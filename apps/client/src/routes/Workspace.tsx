@@ -16,6 +16,9 @@ import {
   GET_PADS,
   GET_WORKSPACES,
   GET_WORKSPACE_BY_ID,
+  ImportPad,
+  ImportPadVariables,
+  IMPORT_PAD,
   RemovePad,
   RemovePadVariables,
   REMOVE_PAD,
@@ -55,6 +58,13 @@ export function Workspace({
       { query: GET_PADS, variables: { workspaceId } as GetPadsVariables },
     ],
   });
+  const [importPad] = useMutation<ImportPad, ImportPadVariables>(IMPORT_PAD, {
+    refetchQueries: [
+      { query: GET_WORKSPACES },
+      { query: COUNT_PADS, variables: { workspaceId } as CountPadsVariables },
+      { query: GET_PADS, variables: { workspaceId } as GetPadsVariables },
+    ],
+  });
 
   const [creatingPad, setCreatingPad] = useState(false);
   const handleCreateNotebook = useCallback(async () => {
@@ -88,6 +98,7 @@ export function Workspace({
       }
     }
   }, [creatingPad, createPad, workspaceId, addToast, history, clientEvent]);
+
   const handleDuplicateNotebook = (id: string) =>
     duplicatePad({
       variables: { id },
@@ -103,6 +114,7 @@ export function Workspace({
           appearance: 'error',
         })
       );
+
   const handleDeleteNotebook = (id: string) =>
     removePad({
       variables: { id },
@@ -118,6 +130,23 @@ export function Workspace({
           appearance: 'error',
         })
       );
+
+  const handleImportNotebook = (source: string) => {
+    return importPad({
+      variables: { workspaceId, source },
+      refetchQueries: ['GetWorkspaceById'],
+      awaitRefetchQueries: true,
+    })
+      .then(() => {
+        addToast('Notebook imported', { appearance: 'info' });
+        clientEvent({ type: 'action', action: 'notebook deleted' });
+      })
+      .catch((err: Error) =>
+        addToast(`Error importing notebook: ${err.message}`, {
+          appearance: 'error',
+        })
+      );
+  };
 
   return (
     <Dashboard
@@ -155,6 +184,7 @@ export function Workspace({
               onCreateNotebook={handleCreateNotebook}
               onDuplicate={handleDuplicateNotebook}
               onDelete={handleDeleteNotebook}
+              onImport={handleImportNotebook}
             />
           ) : (
             'Workspace not found'
