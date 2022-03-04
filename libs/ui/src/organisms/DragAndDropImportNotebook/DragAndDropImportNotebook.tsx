@@ -31,7 +31,7 @@ const dropStyles = css({
 });
 
 interface DragAndDropImportNotebookProps {
-  readonly onImport?: (source: string) => void;
+  readonly onImport?: (source: string) => Promise<void>;
   readonly onError?: (err: string) => void;
   readonly children: ReactNode;
 }
