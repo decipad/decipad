@@ -9,9 +9,9 @@ const acceptableFileTypes = ['application/json'];
 const maxFileSizeBytes = 100000;
 
 type DropItem = { files: File[] } | undefined;
-type AcceptanceReturn = readonly [true] | readonly [false, string];
+type AcceptanceResult = readonly [true] | readonly [false, string];
 
-const isFileAcceptable = (file: File): AcceptanceReturn => {
+const isFileAcceptable = (file: File): AcceptanceResult => {
   if (acceptableFileTypes.indexOf(file.type) < 0) {
     return [false, `Cannot not import file of type ${file.type}`];
   }
