@@ -100,7 +100,7 @@ export const NotebookTopbar = ({
         {session?.user ? (
           isAdmin ? (
             <NotebookSharingPopUp
-              toggleOpen={shareToggleActive}
+              sharingActive={shareToggleActive}
               onToggleShare={onToggleShare}
               link={link}
             />

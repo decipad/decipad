@@ -103,7 +103,7 @@ const padLinkTextStyles = css(
 export interface NotebookSharingPopUpProps {
   link: string;
   onToggleShare?: () => void;
-  toggleOpen?: boolean;
+  sharingActive?: boolean;
 }
 
 /**
@@ -113,7 +113,7 @@ export interface NotebookSharingPopUpProps {
  */
 export const NotebookSharingPopUp = ({
   link,
-  toggleOpen = false,
+  sharingActive = false,
   onToggleShare = noop,
 }: NotebookSharingPopUpProps): ReturnType<FC> => {
   const [copiedStatusVisible, setCopiedStatusVisible] = useState(false);
@@ -140,14 +140,14 @@ export const NotebookSharingPopUp = ({
                 </p>
               </div>
               <Toggle
-                active={toggleOpen}
+                active={sharingActive}
                 onChange={() => {
                   onToggleShare();
                 }}
               />
             </div>
 
-            {toggleOpen && (
+            {sharingActive && (
               <div css={clipboardWrapperStyles}>
                 <Tooltip
                   variant="small"

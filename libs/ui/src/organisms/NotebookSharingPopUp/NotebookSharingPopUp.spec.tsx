@@ -8,7 +8,7 @@ describe('when the menu is open', () => {
     result = render(
       <NotebookSharingPopUp
         link="peanut-butter-jelly-time-peanut-"
-        toggleOpen={true}
+        sharingActive={true}
       />
     );
     userEvent.click(result.getByText(/share/i));
@@ -35,7 +35,7 @@ describe('when the menu is open', () => {
     result.rerender(
       <NotebookSharingPopUp
         link="peanut-butter-jelly-time-peanut-"
-        toggleOpen={false}
+        sharingActive={false}
       />
     );
     expect(
