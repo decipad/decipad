@@ -1,18 +1,18 @@
-import { useState, useEffect } from 'react';
-import { useEditorState } from '@udecode/plate';
-import { dequal } from 'dequal';
-import { useReadOnly } from 'slate-react';
+import { ELEMENT_PLOT } from '@decipad/editor-types';
+import { Result } from '@decipad/language';
 import { useResults } from '@decipad/react-contexts';
 import { organisms } from '@decipad/ui';
-import { Result } from '@decipad/language';
-import { ELEMENT_PLOT } from '@decipad/editor-types';
-import type { ComponentProps } from 'react';
 import { noop } from '@decipad/utils';
-import { PlateComponent } from '../../types';
+import { useEditorState } from '@udecode/plate';
+import { dequal } from 'dequal';
+import type { ComponentProps } from 'react';
+import { useEffect, useState } from 'react';
+import { useReadOnly } from 'slate-react';
 import { useComputer } from '../../contexts/Computer';
-import { specFromType, resultToPlotResultData } from './plotUtils';
+import { PlateComponent } from '../../types';
 import { useElementMutatorCallback } from '../../utils/useElementMutatorCallback';
 import { DraggableBlock } from '../block-management';
+import { resultToPlotResultData, specFromType } from './plotUtils';
 
 export const PlotBlock: PlateComponent = ({
   attributes,
@@ -87,26 +87,21 @@ export const PlotBlock: PlateComponent = ({
   const readOnly = useReadOnly();
 
   useEffect(() => {
-    (async () => {
-      const names = await computer.getNamesDefinedBefore(
-        [element.id, 0],
-        false
-      );
-      const name = names.find(
-        (varName) => varName.name === element.sourceVarName
-      );
-      if (!name) {
-        return;
-      }
-      const { type } = name;
-      if (type.kind !== 'table') {
-        return;
-      }
-      const candidates = type.columnNames;
-      if (!dequal(columnNameOptions, candidates)) {
-        setColumnNameOptions(candidates);
-      }
-    })();
+    const names = computer.getNamesDefinedBefore([element.id, 0], false);
+    const name = names.find(
+      (varName) => varName.name === element.sourceVarName
+    );
+    if (!name) {
+      return;
+    }
+    const { type } = name;
+    if (type.kind !== 'table') {
+      return;
+    }
+    const candidates = type.columnNames;
+    if (!dequal(columnNameOptions, candidates)) {
+      setColumnNameOptions(candidates);
+    }
   }, [
     computer,
     element.id,
