@@ -1,4 +1,11 @@
-import { ELEMENT_CODE_BLOCK, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
+import {
+  BlockElement,
+  CodeBlockElement,
+  ELEMENT_CODE_BLOCK,
+  ELEMENT_PARAGRAPH,
+  ParagraphElement,
+  RichText,
+} from '@decipad/editor-types';
 import { tokenize } from '@decipad/language';
 import {
   getBlockAbove,
@@ -6,6 +13,7 @@ import {
   setNodes,
   unwrapCodeBlock,
 } from '@udecode/plate';
+import { NodeEntry } from 'slate';
 
 type LastFormattedBlock = null | {
   readonly id: string;
@@ -16,16 +24,20 @@ export const createAutoFormatCodeBlockPlugin = (): PlatePlugin => {
   let lastFormattedBlock: LastFormattedBlock = null;
   return {
     onKeyDown: (editor) => (event) => {
-      if (event.key === '=') {
+      const hasModifiers = event.ctrlKey || event.altKey || event.metaKey;
+
+      if (!hasModifiers && event.key === '=') {
         const entry = getBlockAbove(editor);
 
         if (!entry) return;
 
-        const [node] = entry;
+        const [node] = entry as NodeEntry<BlockElement>;
 
         if (node.type !== ELEMENT_PARAGRAPH || node.children.length > 1) return;
+        // Because children.length is 0, we know know there is only a text child
+        const paragraph = node as ParagraphElement & { children: [RichText] };
 
-        const nodeText = `${node.children[0].text}=`;
+        const nodeText = `${paragraph.children[0].text}=`;
 
         const tokens = tokenize(nodeText).filter(
           (token) => token.type !== 'ws'
@@ -58,19 +70,19 @@ export const createAutoFormatCodeBlockPlugin = (): PlatePlugin => {
           setNodes(editor, { type: ELEMENT_CODE_BLOCK });
           lastFormattedBlock = {
             id: node.id,
-            text: isEqualSignAfterOneWord ? nodeText : node.children[0].text,
+            text: isEqualSignAfterOneWord
+              ? nodeText
+              : paragraph.children[0].text,
           };
         }
-      }
-
-      if (event.key === 'Backspace') {
+      } else if (!hasModifiers && event.key === 'Backspace') {
         const entry = getBlockAbove(editor, {
           match: (n) => n.type === ELEMENT_CODE_BLOCK,
         });
 
         if (!entry) return;
 
-        const [node, path] = entry;
+        const [node, path] = entry as NodeEntry<CodeBlockElement>;
 
         if (
           lastFormattedBlock &&
@@ -81,13 +93,13 @@ export const createAutoFormatCodeBlockPlugin = (): PlatePlugin => {
           unwrapCodeBlock(editor);
           setNodes(editor, { type: ELEMENT_PARAGRAPH }, { at: path });
 
-          if (lastFormattedBlock === null) editor.insertText('=');
+          if (!node.children[0].children[0].text.endsWith('=')) {
+            editor.insertText('=');
+          }
 
           lastFormattedBlock = null;
         }
-      }
-
-      if (event.key !== 'Backspace' && event.key !== '=') {
+      } else {
         lastFormattedBlock = null;
       }
     },
