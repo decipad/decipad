@@ -31,13 +31,13 @@ const dropStyles = css({
 });
 
 interface DragAndDropImportNotebookProps {
-  readonly onImport?: (source: string) => void;
+  readonly onImport?: (source: string) => Promise<void>;
   readonly onError?: (err: string) => void;
   readonly children: ReactNode;
 }
 
 export const DragAndDropImportNotebook = ({
-  onImport = noop,
+  onImport = () => Promise.resolve(),
   onError = noop,
   children,
 }: DragAndDropImportNotebookProps): ReturnType<FC> => {
@@ -50,7 +50,7 @@ export const DragAndDropImportNotebook = ({
           if (canAccept) {
             // eslint-disable-next-line no-await-in-loop
             try {
-              onImport(await file.text());
+              await onImport(await file.text());
             } catch (err) {
               onError((err as Error).message);
             }
