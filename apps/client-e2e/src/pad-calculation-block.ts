@@ -1,13 +1,13 @@
 import {
-  focusOnBody,
-  setUp,
-  waitForEditorToLoad,
-  keyPress,
-} from './page-utils/Pad';
-import {
   createCalculationBlockBelow,
   getCalculationBlocks,
 } from './page-utils/CalculationBlock';
+import {
+  focusOnBody,
+  keyPress,
+  setUp,
+  waitForEditorToLoad,
+} from './page-utils/Pad';
 
 describe('pad content', () => {
   beforeAll(() => setUp());
@@ -81,6 +81,8 @@ describe('pad content', () => {
   it('Get an error from getting column that doesnt exist `A.C`', async () => {
     await keyPress('ArrowDown');
     await createCalculationBlockBelow('A.C');
+
+    await page.waitForTimeout(2000);
 
     const blocks = await getCalculationBlocks();
 
