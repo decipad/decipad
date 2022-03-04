@@ -37,7 +37,7 @@ interface DragAndDropImportNotebookProps {
 }
 
 export const DragAndDropImportNotebook = ({
-  onImport = noop,
+  onImport = () => Promise.resolve(),
   onError = noop,
   children,
 }: DragAndDropImportNotebookProps): ReturnType<FC> => {
