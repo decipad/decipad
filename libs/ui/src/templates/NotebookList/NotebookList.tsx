@@ -1,7 +1,5 @@
 import { css } from '@emotion/react';
 import { ComponentProps, useState } from 'react';
-import { DndProvider } from 'react-dnd';
-import { HTML5Backend } from 'react-dnd-html5-backend';
 import { Divider } from '../../atoms';
 import {
   DragAndDropImportNotebook,
@@ -40,48 +38,46 @@ export const NotebookList = ({
 
   return (
     <div css={styles}>
-      <DndProvider backend={HTML5Backend}>
-        <DragAndDropImportNotebook onImport={onImport}>
-          {notebooks.length ? (
-            <div css={{ alignSelf: 'start' }}>
-              <strong
-                css={css(
-                  p13Regular,
-                  setCssVar('currentTextColor', cssVar('weakTextColor'))
-                )}
-              >
-                Name
-              </strong>
-              <ol className="notebookList">
-                {notebooks.map(({ id, ...notebook }, i) => (
-                  <li
-                    key={id}
-                    css={{
-                      position: 'relative',
-                      zIndex: openActionsId === id ? 1 : 0,
-                    }}
-                  >
-                    {i === 0 || <Divider />}
-                    <NotebookListItem
-                      {...notebook}
-                      actionsOpen={openActionsId === id}
-                      toggleActionsOpen={() =>
-                        setOpenActionsId(openActionsId === id ? undefined : id)
-                      }
-                      onDuplicate={() => onDuplicate(id)}
-                      onDelete={() => onDelete(id)}
-                    />
-                  </li>
-                ))}
-              </ol>
-            </div>
-          ) : (
-            <div css={{ alignSelf: 'center' }}>
-              <EmptyWorkspaceCta {...props} />
-            </div>
-          )}
-        </DragAndDropImportNotebook>
-      </DndProvider>
+      <DragAndDropImportNotebook onImport={onImport}>
+        {notebooks.length ? (
+          <div css={{ alignSelf: 'start' }}>
+            <strong
+              css={css(
+                p13Regular,
+                setCssVar('currentTextColor', cssVar('weakTextColor'))
+              )}
+            >
+              Name
+            </strong>
+            <ol className="notebookList">
+              {notebooks.map(({ id, ...notebook }, i) => (
+                <li
+                  key={id}
+                  css={{
+                    position: 'relative',
+                    zIndex: openActionsId === id ? 1 : 0,
+                  }}
+                >
+                  {i === 0 || <Divider />}
+                  <NotebookListItem
+                    {...notebook}
+                    actionsOpen={openActionsId === id}
+                    toggleActionsOpen={() =>
+                      setOpenActionsId(openActionsId === id ? undefined : id)
+                    }
+                    onDuplicate={() => onDuplicate(id)}
+                    onDelete={() => onDelete(id)}
+                  />
+                </li>
+              ))}
+            </ol>
+          </div>
+        ) : (
+          <div css={{ alignSelf: 'center' }}>
+            <EmptyWorkspaceCta {...props} />
+          </div>
+        )}
+      </DragAndDropImportNotebook>
     </div>
   );
 };
