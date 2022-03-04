@@ -25,7 +25,7 @@ type NotebookListProps = {
   readonly onDuplicate?: (id: string) => void;
   readonly onDelete?: (id: string) => void;
   readonly onExport?: (id: string) => void;
-  readonly onImport?: (source: string) => void;
+  readonly onImport?: (source: string) => Promise<void> | void;
 } & ComponentProps<typeof EmptyWorkspaceCta>;
 export const NotebookList = ({
   notebooks,
