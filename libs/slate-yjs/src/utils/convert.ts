@@ -1,14 +1,14 @@
-import { Path } from 'slate';
-import * as Y from 'yjs';
 import type {
-  Element,
   BlockElement,
+  Descendant,
+  Element,
   Node,
   PlainText,
-  Descendant,
 } from '@decipad/editor-types';
-// TODO: this weird path is here because Babel doesn't handle circular deps well
-import { isTextElement, isElement } from '../../../editor-types/src';
+import { Path } from 'slate';
+import * as Y from 'yjs';
+// TODO: this weird path is here because Babel doesn't somehow handle the dependency graph well
+import { isElement, isTextElement } from '../../../editor-types/src';
 import { SharedType, SyncElement } from '../model';
 
 /**
