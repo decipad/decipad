@@ -50,7 +50,7 @@ export const DragAndDropImportNotebook = ({
           if (canAccept) {
             // eslint-disable-next-line no-await-in-loop
             try {
-              onImport(await file.text());
+              await onImport(await file.text());
             } catch (err) {
               onError((err as Error).message);
             }
