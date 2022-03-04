@@ -16,9 +16,15 @@ import { getSecretNotebookLink } from '../lib/secret';
 const Wrapper = styled('div')({
   padding: '0 32px',
   display: 'grid',
+  gridTemplate: `
+    "." auto
+    "editor" 1fr
+    /100%
+  `,
 });
 
 const EditorWrapper = styled('div')({
+  gridArea: 'editor',
   width: 'min(100%, 120ch)',
   margin: 'auto',
   order: 2,
@@ -121,6 +127,13 @@ export const Notebook = ({ notebookId }: NotebookProps): ReturnType<FC> => {
 
   return (
     <Wrapper>
+      <EditorWrapper>
+        <Editor
+          notebookId={notebook?.id}
+          readOnly={notebookReadOnly}
+          authSecret={secret}
+        />
+      </EditorWrapper>
       <NotebookTopbar
         workspaceName={notebook.workspace.name}
         notebookName={
@@ -134,13 +147,6 @@ export const Notebook = ({ notebookId }: NotebookProps): ReturnType<FC> => {
         onToggleShare={onShareToggleClick}
         onDuplicateNotebook={onDuplicateNotebook}
       />
-      <EditorWrapper>
-        <Editor
-          notebookId={notebook?.id}
-          readOnly={notebookReadOnly}
-          authSecret={secret}
-        />
-      </EditorWrapper>
     </Wrapper>
   );
 };
