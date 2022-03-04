@@ -22,9 +22,7 @@ const placeholderStyles = css({
   },
 });
 
-const styles = css(blockAlignment.paragraph.typography, placeholderStyles, {
-  padding: `${blockAlignment.paragraph.paddingTop} 0`,
-});
+const styles = css(blockAlignment.paragraph.typography, placeholderStyles);
 
 interface ParagraphProps {
   readonly children: ReactNode;

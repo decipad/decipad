@@ -10,6 +10,7 @@ import {
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
+  ELEMENT_COLUMNS,
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
@@ -92,6 +93,12 @@ export interface LinkElement extends BaseElement {
   url: string;
 }
 
+// Layout
+export interface ColumnsElement extends BaseElement {
+  type: typeof ELEMENT_COLUMNS;
+  children: Array<Exclude<BlockElement, { type: typeof ELEMENT_COLUMNS }>>;
+}
+
 // Overall node types
 
 export type EmptyText = {
@@ -117,6 +124,8 @@ export type BlockElement =
   | OrderedListElement
   | ListItemElement
   | ListItemContentElement
+  // Layout
+  | ColumnsElement
   // Special elements
   | InteractiveElement;
 type InlineElement = LinkElement;
@@ -134,6 +143,7 @@ export type Editor = Omit<SlateEditor & SPEditor & ReactEditor, 'children'> & {
       | CodeBlockElement
       | UnorderedListElement
       | OrderedListElement
+      | ColumnsElement
       | InteractiveElement
     >
   ];

@@ -4,6 +4,7 @@ import { useDndBlock, useEditorState } from '@udecode/plate';
 import { ComponentProps, createContext, useContext, useRef } from 'react';
 import { Transforms } from 'slate';
 import { ReactEditor, useReadOnly } from 'slate-react';
+import { Block } from './Block';
 
 const InDraggableBlock = createContext(false);
 
@@ -11,9 +12,9 @@ type DraggableBlockProps = {
   readonly element: Element;
 } & Pick<ComponentProps<typeof organisms.DraggableBlock>, 'blockKind'>;
 export const DraggableBlock: React.FC<DraggableBlockProps> = ({
-  element,
+  blockKind,
   children,
-  ...props
+  element,
 }) => {
   const editor = useEditorState();
   const readOnly = useReadOnly();
@@ -34,17 +35,21 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
     <>{children}</>
   ) : (
     <organisms.DraggableBlock
-      {...props}
+      blockKind={blockKind}
       dragSource={dragRef}
       blockRef={blockRef}
       dropLine={dropLine || undefined}
       isBeingDragged={isDragging}
       onDelete={() =>
-        Transforms.delete(editor, { at: ReactEditor.findPath(editor, element) })
+        Transforms.delete(editor, {
+          at: ReactEditor.findPath(editor, element),
+        })
       }
     >
       <InDraggableBlock.Provider value={true}>
-        {children}
+        <Block blockKind={blockKind} element={element}>
+          {children}
+        </Block>
       </InDraggableBlock.Provider>
     </organisms.DraggableBlock>
   );

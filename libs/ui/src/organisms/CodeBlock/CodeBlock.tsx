@@ -3,15 +3,12 @@ import { css } from '@emotion/react';
 import { Result } from '@decipad/language';
 import { cssVar, grey200 } from '../../primitives';
 import { CodeResult } from '..';
-import { blockAlignment } from '../../styles';
 
 const codeBlockStyles = css({
   border: `1px solid ${grey200.rgb}`,
 
   borderRadius: '12px',
   overflow: 'hidden',
-
-  margin: `${blockAlignment.codeBlock.paddingTop} 0`,
 });
 
 const codeStyles = css({

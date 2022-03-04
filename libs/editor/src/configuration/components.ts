@@ -4,6 +4,7 @@ import {
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
+  ELEMENT_COLUMNS,
   ELEMENT_FETCH,
   ELEMENT_H1,
   ELEMENT_H2,
@@ -45,6 +46,7 @@ import {
   Underline,
   UnorderedList,
 } from '../plate-components';
+import { Columns } from '../components';
 
 export type PlateComponents = Partial<
   Record<ElementKind | MarkKind, types.PlateComponent>
@@ -70,6 +72,9 @@ export const components: PlateComponents = {
 
   // Inline
   [ELEMENT_LINK]: Link,
+
+  // Layout
+  [ELEMENT_COLUMNS]: Columns,
 
   // Special elements
   [ELEMENT_FETCH]: ImportDataElement as types.PlateComponent, // TODO kill/rewrite with editor/UI separation
