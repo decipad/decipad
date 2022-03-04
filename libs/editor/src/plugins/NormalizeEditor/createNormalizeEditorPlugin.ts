@@ -1,16 +1,5 @@
 /* eslint-disable no-param-reassign */
 import {
-  getPlatePluginWithOverrides,
-  insertNodes,
-  isElement,
-  isText,
-  TDescendant,
-  TNode,
-  WithOverride,
-  wrapNodes,
-} from '@udecode/plate';
-import { Node, NodeEntry, Transforms } from 'slate';
-import {
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CODE_BLOCK,
   ELEMENT_FETCH,
@@ -23,8 +12,19 @@ import {
   ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
 } from '@decipad/editor-types';
+import {
+  getPlatePluginWithOverrides,
+  insertNodes,
+  isElement,
+  isText,
+  TDescendant,
+  TNode,
+  WithOverride,
+  wrapNodes,
+} from '@udecode/plate';
+import { Node, NodeEntry, Transforms } from 'slate';
 
-const allowedBlockTypes = [
+const allowedTopLevelBlockTypes = [
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
@@ -88,7 +88,7 @@ const withNormalizeEditor = (): WithOverride => (editor) => {
         }
         if (
           isElement(blockNode) &&
-          !allowedBlockTypes.includes(blockNode.type)
+          !allowedTopLevelBlockTypes.includes(blockNode.type)
         ) {
           Transforms.unwrapNodes(editor, { at: blockPath });
           return;

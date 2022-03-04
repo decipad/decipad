@@ -1,26 +1,26 @@
-import { Editor as SlateEditor, Element as SlateElement } from 'slate';
 import { SPEditor } from '@udecode/plate';
+import { Editor as SlateEditor, Element as SlateElement } from 'slate';
 import { ReactEditor } from 'slate-react';
 import {
   ElementKind,
-  ELEMENT_LI,
-  ELEMENT_LIC,
-  ELEMENT_UL,
-  ELEMENT_OL,
-  ELEMENT_TABLE_INPUT,
+  ELEMENT_BLOCKQUOTE,
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
+  ELEMENT_FETCH,
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
+  ELEMENT_LI,
+  ELEMENT_LIC,
   ELEMENT_LINK,
-  ELEMENT_FETCH,
+  ELEMENT_OL,
   ELEMENT_PARAGRAPH,
-  ELEMENT_BLOCKQUOTE,
   ELEMENT_PLOT,
+  ELEMENT_TABLE_INPUT,
+  ELEMENT_UL,
 } from './kinds';
-import { TableData } from './tables';
 import { MarkKind } from './marks';
+import { TableData } from './tables';
 
 // Defining specific elements
 
@@ -189,7 +189,7 @@ export type Descendant = Element | RichText;
 type InlineChildren = Array<InlineDescendant>;
 type PlainTextChildren = [PlainText];
 
-export type Node = Editor | Element;
+export type Node = Editor | Descendant;
 
 export function isElement(node: PlainText | Node): node is Element {
   return SlateElement.isElement(node);
