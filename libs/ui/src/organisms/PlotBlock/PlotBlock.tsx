@@ -1,8 +1,8 @@
-import { FC } from 'react';
 import { css } from '@emotion/react';
 import type { ComponentProps } from 'react';
-import { code, cssVar, grey200 } from '../../primitives';
+import { FC } from 'react';
 import { ErrorMessage } from '../../atoms';
+import { code, cssVar, grey200 } from '../../primitives';
 import { PlotParams } from '../PlotParams/PlotParams';
 import { PlotResult } from '../PlotResult/PlotResult';
 
@@ -35,16 +35,14 @@ export const PlotBlock = ({
   result,
 }: PlotBlockProps): ReturnType<FC> => {
   return (
-    <div>
-      <section css={plotBlockStyles}>
-        {!readOnly && <PlotParams {...plotParams} />}
-        {errorMessage && <ErrorMessage message={errorMessage} />}
-        {result && (
-          <output css={plotStyles}>
-            <PlotResult {...result} />
-          </output>
-        )}
-      </section>
-    </div>
+    <section css={plotBlockStyles}>
+      {!readOnly && <PlotParams {...plotParams} />}
+      {errorMessage && <ErrorMessage message={errorMessage} />}
+      {result && (
+        <output css={plotStyles}>
+          <PlotResult {...result} />
+        </output>
+      )}
+    </section>
   );
 };
