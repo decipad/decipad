@@ -3,6 +3,7 @@ import { FC, ReactNode } from 'react';
 import { DropTargetMonitor, useDrop } from 'react-dnd';
 import { NativeTypes } from 'react-dnd-html5-backend';
 import { grey50 } from '../../primitives';
+import { noop } from '../../utils';
 
 const acceptableFileTypes = ['application/json'];
 const maxFileSizeBytes = 100000;
@@ -36,30 +37,29 @@ interface DragAndDropImportNotebookProps {
 }
 
 export const DragAndDropImportNotebook = ({
-  onImport,
-  onError,
+  onImport = noop,
+  onError = noop,
   children,
 }: DragAndDropImportNotebookProps): ReturnType<FC> => {
   const [{ canDrop, isOver }, drop] = useDrop({
     accept: [NativeTypes.FILE],
-    drop: async (item: DropItem) => {
-      for (const file of item?.files ?? []) {
-        const [canAccept, reason] = isFileAcceptable(file);
-        if (canAccept) {
-          // eslint-disable-next-line no-await-in-loop
-          (async () => {
+    drop: (item: DropItem) =>
+      Promise.all(
+        (item?.files ?? []).map(async (file) => {
+          const [canAccept, reason] = isFileAcceptable(file);
+          if (canAccept) {
+            // eslint-disable-next-line no-await-in-loop
             try {
-              onImport?.(await file.text());
+              onImport(await file.text());
             } catch (err) {
-              onError?.((err as Error).message);
+              onError((err as Error).message);
             }
-          })();
-        } else if (!canAccept) {
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-          onError?.(reason!);
-        }
-      }
-    },
+          } else if (!canAccept) {
+            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            onError?.(reason || 'Unknown error importing notebook');
+          }
+        })
+      ),
     canDrop: (item: DropItem) => {
       return item?.files.some(isFileAcceptable) || false;
     },
