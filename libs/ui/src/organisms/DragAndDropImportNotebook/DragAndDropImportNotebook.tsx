@@ -12,13 +12,10 @@ type AcceptanceReturn = readonly [true] | readonly [false, string];
 
 const isFileAcceptable = (file: File): AcceptanceReturn => {
   if (acceptableFileTypes.indexOf(file.type) < 0) {
-    // TODO: show the user the following error:
     return [false, `Cannot not import file of type ${file.type}`];
   }
 
   if (file.size > maxFileSizeBytes) {
-    // TODO: show the user the following error:
-    console.error();
     return [
       false,
       `File too big (${file.size}). Will only accept files smaller than ${maxFileSizeBytes} bytes`,
