@@ -11,10 +11,10 @@ node scripts/sandbox_seed_db.js
 @http
 any /*
 any /docs/*
+any /.storybook
 any /.storybook/*
 
-get /graphql
-post /graphql
+any /graphql
 
 get /api/version
 
