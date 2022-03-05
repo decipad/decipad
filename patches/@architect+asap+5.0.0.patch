@@ -1,8 +1,16 @@
 diff --git a/node_modules/@architect/asap/src/asap.js b/node_modules/@architect/asap/src/asap.js
-index 4e4c0a0..abcbd7f 100644
+index 4e4c0a0..531a05d 100644
 --- a/node_modules/@architect/asap/src/asap.js
 +++ b/node_modules/@architect/asap/src/asap.js
-@@ -44,6 +44,7 @@ function asap (config = {}) {
+@@ -21,6 +21,7 @@ let errors = require('./lib/error')
+  * @returns HTTPLambda - an HTTP Lambda function that proxies calls to S3
+  */
+ function asap (config = {}) {
++  console.log('asap config', config);
+   return async function handler (req) {
+     let { ARC_ENV, ARC_STATIC_BUCKET, ARC_STATIC_SPA } = process.env
+     let deprecated = req.version === undefined || req.version === '1.0'
+@@ -44,13 +45,16 @@ function asap (config = {}) {
        return errors.proxyConfig
      }
  
@@ -10,11 +18,13 @@ index 4e4c0a0..abcbd7f 100644
      /**
       * Configure SPA + set up the file to be requested
       */
-@@ -51,6 +52,7 @@ function asap (config = {}) {
+     let spa = ARC_STATIC_SPA === 'false'
        ? false
        : config && config.spa
-     if (!spa) config.spa = false
-+    console.log('SPA:', {spa, ARC_STATIC_SPA, config});
+-    if (!spa) config.spa = false
++    console.log('SPA 1:', {spa, ARC_STATIC_SPA, config});
++      if (!spa) config.spa = false
++    console.log('SPA 2:', {spa, ARC_STATIC_SPA, config});
      if (spa) {
        // If SPA: force index.html
        Key = isFolder ? 'index.html' : path.substring(1)
