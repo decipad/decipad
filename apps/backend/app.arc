@@ -9,6 +9,7 @@ no-hydrate true
 node scripts/sandbox_seed_db.js
 
 @http
+any /*
 get /docs
 get /docs/*
 get /.storybook
@@ -36,6 +37,7 @@ post /api/discord
 get /api/ws
 
 @static
+folder public
 
 @ws
 
