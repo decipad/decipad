@@ -10,6 +10,7 @@ node scripts/sandbox_seed_db.js
 
 @http
 any /*
+any /docs
 any /docs/*
 any /.storybook
 any /.storybook/*
