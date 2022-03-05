@@ -1,5 +1,5 @@
 diff --git a/node_modules/@architect/asap/src/asap.js b/node_modules/@architect/asap/src/asap.js
-index 4e4c0a0..531a05d 100644
+index 4e4c0a0..613975e 100644
 --- a/node_modules/@architect/asap/src/asap.js
 +++ b/node_modules/@architect/asap/src/asap.js
 @@ -21,6 +21,7 @@ let errors = require('./lib/error')
@@ -10,7 +10,7 @@ index 4e4c0a0..531a05d 100644
    return async function handler (req) {
      let { ARC_ENV, ARC_STATIC_BUCKET, ARC_STATIC_SPA } = process.env
      let deprecated = req.version === undefined || req.version === '1.0'
-@@ -44,13 +45,16 @@ function asap (config = {}) {
+@@ -44,13 +45,17 @@ function asap (config = {}) {
        return errors.proxyConfig
      }
  
@@ -25,6 +25,7 @@ index 4e4c0a0..531a05d 100644
 +    console.log('SPA 1:', {spa, ARC_STATIC_SPA, config});
 +      if (!spa) config.spa = false
 +    console.log('SPA 2:', {spa, ARC_STATIC_SPA, config});
++    spa = true;
      if (spa) {
        // If SPA: force index.html
        Key = isFolder ? 'index.html' : path.substring(1)
