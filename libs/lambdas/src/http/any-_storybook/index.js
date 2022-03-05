@@ -4,10 +4,13 @@ const serve = asap({
   cacheControl: 'max-age=0',
   sandboxPath: 'public',
   env: process.env.ARC_ENV || 'testing',
+  alias: {
+    '/.storybook': '/.storybook/index.html',
+  },
 });
 
 export const handler = async (req) => {
-  if (req.path === '/.storybook') {
+  if (req.rawPath === '/.storybook') {
     return {
       statusCode: 301,
       headers: {
@@ -15,5 +18,10 @@ export const handler = async (req) => {
       },
     };
   }
-  return serve(req);
+  try {
+    return serve(req);
+  } catch (err) {
+    console.error('error serving ', req.path);
+    throw err;
+  }
 };
