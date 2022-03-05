@@ -54,6 +54,7 @@ jobs:
       - name: Deploy
         env:
           DEPLOY_NAME: '${{ github.event.pull_request.number }}'
+          ARC_STATIC_SPA: 'true'
           DECI_CUSTOM_DOMAIN: '${{ github.event.pull_request.number }}.dev.decipad.com'
           DECI_ZONE_ID: '${{secrets.DECI_ZONE_ID}}'
           DECI_CERTIFICATE_ARN: '${{secrets.DECI_CERTIFICATE_ARN}}'
