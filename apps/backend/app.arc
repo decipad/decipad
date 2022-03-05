@@ -10,10 +10,8 @@ node scripts/sandbox_seed_db.js
 
 @http
 any /*
-get /docs
-get /docs/*
-get /.storybook
-get /.storybook/*
+any /docs/*
+any /.storybook/*
 
 get /graphql
 post /graphql

@@ -49,7 +49,6 @@ jobs:
       - name: Deploy
         env:
           DEPLOY_NAME: 'alpha'
-          ARC_STATIC_SPA: 'true'
           DECI_CUSTOM_DOMAIN: 'alpha.decipad.com'
           DECI_ZONE_ID: '${{secrets.DECI_ZONE_ID}}'
           DECI_CERTIFICATE_ARN: '${{secrets.DECI_ALPHA_CERTIFICATE_ARN}}'
