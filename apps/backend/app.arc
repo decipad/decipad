@@ -40,6 +40,8 @@ folder public
 
 @ws
 
+@cdn
+
 @tables
 users
   id *String
