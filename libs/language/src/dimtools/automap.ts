@@ -1,4 +1,4 @@
-import { allMatch, getInstanceof, zip } from '../utils';
+import { allMatch, zip } from '../utils';
 import { Type, build as t } from '../type';
 import * as Value from '../interpreter/Value';
 import { getReductionPlan } from './getReductionPlan';
@@ -177,14 +177,13 @@ export const automapValuesForReducer = (
     return mapFn([argValue], [argType]);
   } else {
     return Value.Column.fromValues(
-      getInstanceof(
+      Value.getColumnLike(
         argValue,
-        Value.Column,
         'reducers always take columnar arguments'
       ).values.map((v) =>
         automapValuesForReducer(
           argType.reduced(),
-          getInstanceof(v, Value.Column),
+          Value.getColumnLike(v),
           mapFn
         )
       )

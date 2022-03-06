@@ -1,3 +1,4 @@
+import waitForExpect from 'wait-for-expect';
 import {
   createCalculationBlockBelow,
   getCalculationBlocks,
@@ -82,23 +83,22 @@ describe('pad content', () => {
     await keyPress('ArrowDown');
     await createCalculationBlockBelow('A.C');
 
-    // wait for an error to be debounced
-    await page.waitForTimeout(2000);
+    await waitForExpect(async () => {
+      const blocks = await getCalculationBlocks();
 
-    const blocks = await getCalculationBlocks();
-
-    expect(blocks).toMatchObject([
-      expect.any(Object),
-      expect.any(Object),
-      {
-        lines: [
-          {
-            code: 'A.C',
-            result: expect.stringMatching(/warning/i),
-          },
-        ],
-        result: null,
-      },
-    ]);
+      expect(blocks).toMatchObject([
+        expect.any(Object),
+        expect.any(Object),
+        {
+          lines: [
+            {
+              code: 'A.C',
+              result: expect.stringMatching(/warning/i),
+            },
+          ],
+          result: null,
+        },
+      ]);
+    });
   });
 });
