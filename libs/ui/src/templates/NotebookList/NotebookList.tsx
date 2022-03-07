@@ -26,19 +26,21 @@ type NotebookListProps = {
   readonly onDelete?: (id: string) => void;
   readonly onExport?: (id: string) => void;
   readonly onImport?: (source: string) => Promise<void> | void;
+  readonly onError?: (err: string) => void;
 } & ComponentProps<typeof EmptyWorkspaceCta>;
 export const NotebookList = ({
   notebooks,
   onDuplicate = noop,
   onDelete = noop,
   onImport = noop,
+  onError = noop,
   ...props
 }: NotebookListProps): ReturnType<React.FC> => {
   const [openActionsId, setOpenActionsId] = useState<string>();
 
   return (
     <div css={styles}>
-      <DragAndDropImportNotebook onImport={onImport}>
+      <DragAndDropImportNotebook onImport={onImport} onError={onError}>
         {notebooks.length ? (
           <div css={{ alignSelf: 'start' }}>
             <strong

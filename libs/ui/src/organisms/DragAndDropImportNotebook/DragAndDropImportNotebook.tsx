@@ -9,15 +9,17 @@ import { noop } from '../../utils';
 const acceptableFileTypes = ['application/json'];
 const maxFileSizeBytes = 100000;
 
-type DropItem = { files: File[] } | undefined;
+type DropItem = { files: File[]; items: DataTransferItemList } | undefined;
 type AcceptanceResult = readonly [true] | readonly [false, string];
 
-const isFileAcceptable = (file: File): AcceptanceResult => {
+const isFileAcceptableWithReason = (
+  file: File | DataTransferItem
+): AcceptanceResult => {
   if (acceptableFileTypes.indexOf(file.type) < 0) {
     return [false, `Cannot not import file of type ${file.type}`];
   }
 
-  if (file.size > maxFileSizeBytes) {
+  if (file instanceof File && file.size > maxFileSizeBytes) {
     return [
       false,
       `File too big (${file.size}). Will only accept files smaller than ${maxFileSizeBytes} bytes`,
@@ -25,6 +27,10 @@ const isFileAcceptable = (file: File): AcceptanceResult => {
   }
 
   return [true];
+};
+
+const isFileAcceptable = (file: File | DataTransferItem): boolean => {
+  return isFileAcceptableWithReason(file)[0];
 };
 
 const dropStyles = css({
@@ -47,7 +53,7 @@ export const DragAndDropImportNotebook = ({
     drop: (item: DropItem) =>
       pSeries(
         (item?.files ?? []).map((file) => async () => {
-          const [canAccept, reason] = isFileAcceptable(file);
+          const [canAccept, reason] = isFileAcceptableWithReason(file);
           if (canAccept) {
             // eslint-disable-next-line no-await-in-loop
             try {
@@ -57,12 +63,16 @@ export const DragAndDropImportNotebook = ({
             }
           } else if (!canAccept) {
             // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-            onError?.(reason || 'Unknown error importing notebook');
+            onError?.(reason || 'Unknown error while importing notebook');
           }
         })
       ),
     canDrop: (item: DropItem) => {
-      return item?.files.some(isFileAcceptable) || false;
+      const can =
+        Array.from(item?.items || []).some(isFileAcceptable) ||
+        item?.files.some(isFileAcceptable) ||
+        false;
+      return can;
     },
     collect: (monitor: DropTargetMonitor) => {
       const canDropFile = monitor.getItemType() === NativeTypes.FILE;

@@ -128,6 +128,12 @@ export function Workspace({
         })
       );
 
+  const handleOnError = (err: string) => {
+    addToast(`Error importing notebook: ${err}`, {
+      appearance: 'error',
+    });
+  };
+
   const handleImportNotebook = (source: string) => {
     return importPad({
       variables: { workspaceId, source },
@@ -138,11 +144,9 @@ export function Workspace({
         addToast('Notebook imported', { appearance: 'info' });
         clientEvent({ type: 'action', action: 'notebook deleted' });
       })
-      .catch((err: Error) =>
-        addToast(`Error importing notebook: ${err.message}`, {
-          appearance: 'error',
-        })
-      );
+      .catch((err: Error) => {
+        handleOnError(err.message);
+      });
   };
 
   return (
@@ -179,6 +183,7 @@ export function Workspace({
                 onDuplicate={handleDuplicateNotebook}
                 onDelete={handleDeleteNotebook}
                 onImport={handleImportNotebook}
+                onError={handleOnError}
               />
             </DndProvider>
           ) : (
