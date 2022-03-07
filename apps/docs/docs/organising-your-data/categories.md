@@ -15,7 +15,7 @@ They are defined with the keyword `categories` and wrapped by `[]`, with each ca
 ```deci live
 InternetProvider = categories["AV&T", "Zerivon"]
 ==> {
-  ["AV&T", "Zerivon"]
+  [ 'AV&T', 'Zerivon' ]
 }
 ```
 
@@ -27,7 +27,7 @@ Lists can take advantage of these categories to organize its contents. For insta
 InternetProvider = categories["AV&T", "Zerivon"]
 Cost[InternetProvider] = 100$/month
 ==> {
-  [ 100 $ per month, 100$ per month ]
+  [ 100 $ per month, 100 $ per month ]
 }
 ```
 
@@ -38,7 +38,7 @@ InternetProvider = categories["AV&T", "Zerivon"]
 Cost[InternetProvider] = 100$/month
 PhonePlan[InternetProvider] = [true, false]
 ==> {
-  [ true , false ]
+  [ true, false ]
 }
 ```
 
@@ -53,7 +53,7 @@ InternetProvider = categories["AV&T", "Zerivon"]
 Cost[InternetProvider] = 100$/month
 Cost * (12 months)
 ==> {
-  [ true , false ]
+  [ 1200 $, 1200$]
 }
 ```
 
@@ -66,7 +66,7 @@ InternetProvider = categories["AV&T", "Zerivon"]
 Cost[InternetProvider] = 100$/month
 Cost[InternetProvider == "AV&T"] * (24 months)
 ==> {
-  2400 $
+  [ 2400 $ ]
 }
 ```
 
