@@ -1,5 +1,4 @@
 import { css } from '@emotion/react';
-import pSeries from 'p-series';
 import { FC, ReactNode } from 'react';
 import { DropTargetMonitor, useDrop } from 'react-dnd';
 import { NativeTypes } from 'react-dnd-html5-backend';
@@ -60,7 +59,6 @@ export const DragAndDropImportNotebook = ({
   onError = noop,
   children,
 }: DragAndDropImportNotebookProps): ReturnType<FC> => {
-  // TODO isNodeList
   const [{ canDrop, isOver }, drop] = useDrop<
     DataTransfer,
     void,
@@ -68,16 +66,15 @@ export const DragAndDropImportNotebook = ({
   >({
     accept: [NativeTypes.FILE],
     drop: (data) => {
-      pSeries(
-        Array.from(data.items).map((item) => async () => {
-          try {
-            const file = validateItemAndGetFile(item);
-            await onImport(await file.text());
-          } catch (err) {
-            onError(err);
-          }
-        })
-      );
+      Array.from(data.items).forEach(async (item) => {
+        // Async fire and forget
+        try {
+          const file = validateItemAndGetFile(item);
+          await onImport(await file.text());
+        } catch (err) {
+          onError(err);
+        }
+      });
     },
     canDrop: (data) => {
       return Array.from(data.items).some((item) => {
@@ -102,3 +99,5 @@ export const DragAndDropImportNotebook = ({
     </div>
   );
 };
+
+// TODO isNode
