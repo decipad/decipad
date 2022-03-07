@@ -8,9 +8,9 @@ sidebar_position: 150
 Categories are currently being developed. Limited availability.
 :::
 
-Categories are collections of grouped data that share common properties.
+Categories define collections of data that share common properties.
 
-They are defined with the keyword `categories` and wrapped by `[]`, with each category separated using `,`:
+They are defined with the keyword `categories` and wrapped by `[]`. Each category is separated using `,`:
 
 ```deci live
 InternetProvider = categories["AV&T", "Zerivon"]
@@ -19,7 +19,9 @@ InternetProvider = categories["AV&T", "Zerivon"]
 
 ## Lists & Categories
 
-Lists can take advantage of these categories to organize its contents. For instance, a monthly price for each internet provider can de defined using the List `Cost` with the category `InternetProvider`:
+Lists can use Categories to organize its contents.
+
+For example, the List `Cost` with the category `InternetProvider` can be used to define a monthly price for each internet provider:
 
 ```deci live
 InternetProvider = categories["AV&T", "Zerivon"]
@@ -27,7 +29,9 @@ Cost[InternetProvider] = 100$/month
 ==> [ 100 $ per month, 100 $ per month ]
 ```
 
-Categories can also be reused across multiple Lists.
+Categories can be reused across multiple Lists.
+
+For instance, `InternetProvider` to define `Cost` and `PhonePlan`:
 
 ```deci live
 InternetProvider = categories["AV&T", "Zerivon"]
@@ -38,9 +42,9 @@ PhonePlan[InternetProvider] = [true, false]
 
 ## Operations
 
-Operations applied to a categorized List are replicated throughout the defined categories.
+Operations applied to a categorized List are replicated.
 
-For example, it is very easy to find the yearly subscription amount of each internet provider.
+For example, it is very easy to find the yearly subscription amount of each internet provider:
 
 ```deci live
 InternetProvider = categories["AV&T", "Zerivon"]
