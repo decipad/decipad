@@ -29,6 +29,4 @@ export const ELEMENT_TABLE_INPUT = 'table-input';
 
 export const ELEMENT_INPUT = 'input';
 
-export const ELEMENT_RANGE_INPUT = 'range-input';
-
 export type ElementKind = typeof elementKinds[keyof typeof elementKinds];

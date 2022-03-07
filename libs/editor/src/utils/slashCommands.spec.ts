@@ -8,7 +8,6 @@ import {
   ELEMENT_H3,
   ElementKind,
   ELEMENT_INPUT,
-  ELEMENT_RANGE_INPUT,
 } from '../elements';
 import { execute, SlashCommand } from './slashCommands';
 
@@ -19,7 +18,6 @@ const expectedTypes: Record<SlashCommand, ElementKind> = {
   import: ELEMENT_FETCH,
   'calculation-block': ELEMENT_CODE_BLOCK,
   input: ELEMENT_INPUT,
-  'input-slider': ELEMENT_RANGE_INPUT,
 };
 
 test.each(Object.entries(expectedTypes) as [SlashCommand, ElementKind][])(

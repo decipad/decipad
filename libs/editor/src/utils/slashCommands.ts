@@ -8,7 +8,7 @@ import { insertBlockOfTypeBelow } from './block';
 import { insertCodeBlockBelow } from './codeBlock';
 import { insertTableBelow } from './table';
 import { requireBlockParentPath } from './path';
-import { insertInputBelow, insertInputSliderBelow } from './input';
+import { insertInputBelow } from './input';
 
 type SlashCommandHandler = Exclude<
   ComponentProps<typeof organisms.SlashCommandsMenu>['onExecute'],
@@ -27,9 +27,6 @@ export const execute = (
       break;
     case 'input':
       insertInputBelow(editor, path);
-      break;
-    case 'input-slider':
-      insertInputSliderBelow(editor, path);
       break;
     case 'table':
       insertTableBelow(editor, path);

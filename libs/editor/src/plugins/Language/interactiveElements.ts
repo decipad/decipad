@@ -3,9 +3,7 @@ import {
   InteractiveElement,
   TableElement,
   InputElement,
-  RangeElement,
   ELEMENT_INPUT,
-  ELEMENT_RANGE_INPUT,
   ELEMENT_TABLE_INPUT,
   ELEMENT_FETCH,
   FetchElement,
@@ -85,31 +83,6 @@ const astTransforms: TransformerMap = {
 
     return null;
   }),
-  [ELEMENT_RANGE_INPUT]: weakMapMemoize(
-    ({ max, min, value, variableName }: RangeElement) => {
-      if (!variableName) return null;
-
-      try {
-        const maxBlock = parseOneBlock(max);
-        const minBlock = parseOneBlock(min);
-        const valueBlock = parseOneBlock(value);
-        if (
-          maxBlock.args.length === 1 &&
-          isExpression(maxBlock.args[0]) &&
-          minBlock.args.length === 1 &&
-          isExpression(minBlock.args[0]) &&
-          valueBlock.args.length === 1 &&
-          isExpression(valueBlock.args[0])
-        ) {
-          // TODO restrict values to dates or literal numbers (with units?)
-          return { name: variableName, expression: valueBlock.args[0] };
-        }
-        // eslint-disable-next-line no-empty
-      } catch {}
-
-      return null;
-    }
-  ),
   [ELEMENT_TABLE_INPUT]: weakMapMemoize(({ tableData }: TableElement) => {
     if (!tableData.variableName) return null;
     const expression = getTableNode(tableData);
@@ -123,7 +96,6 @@ const astTransforms: TransformerMap = {
 export const interactiveElements: InteractiveElementsKind[] = [
   ELEMENT_FETCH,
   ELEMENT_INPUT,
-  ELEMENT_RANGE_INPUT,
   ELEMENT_TABLE_INPUT,
 ];
 
@@ -144,9 +116,6 @@ export const getAstBlockFromInteractiveElement = <T extends InteractiveElement>(
       break;
     case 'input':
       result = astTransforms[ELEMENT_INPUT](element);
-      break;
-    case 'range-input':
-      result = astTransforms[ELEMENT_RANGE_INPUT](element);
       break;
     case 'table-input':
       result = astTransforms[ELEMENT_TABLE_INPUT](element);

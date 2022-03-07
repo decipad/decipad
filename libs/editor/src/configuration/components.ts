@@ -9,7 +9,6 @@ import {
   ELEMENT_H2,
   ELEMENT_H3,
   ELEMENT_INPUT,
-  ELEMENT_RANGE_INPUT,
   ELEMENT_LI,
   ELEMENT_LINK,
   ELEMENT_OL,
@@ -44,7 +43,6 @@ import {
   Code,
   Link,
   Input,
-  RangeInput,
 } from '../components';
 import { PlateComponent } from '../types';
 
@@ -77,7 +75,6 @@ export const components: PlateComponents = {
   [ELEMENT_FETCH]: ImportDataElement as PlateComponent, // TODO kill/rewrite with editor/UI separation
   [ELEMENT_TABLE_INPUT]: Table,
   [ELEMENT_INPUT]: Input,
-  [ELEMENT_RANGE_INPUT]: RangeInput,
 
   // Marks
   [MARK_BOLD]: Bold,

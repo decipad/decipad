@@ -17,7 +17,6 @@ import {
   ELEMENT_PARAGRAPH,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_INPUT,
-  ELEMENT_RANGE_INPUT,
 } from './kinds';
 import { TableData } from '../types';
 import { MarkKind } from '../marks';
@@ -117,15 +116,6 @@ export interface InputElement extends BaseElement {
   variableName: string;
 }
 
-export interface RangeElement extends BaseElement {
-  type: typeof ELEMENT_RANGE_INPUT;
-  children: [EmptyText];
-  max: string;
-  min: string;
-  value: string;
-  variableName: string;
-}
-
 // Overall node types
 
 type EmptyText = {
@@ -134,11 +124,7 @@ type EmptyText = {
 export type PlainText = EmptyText | { text: string };
 export type RichText = PlainText & Partial<Record<MarkKind, true>>;
 
-export type InteractiveElement =
-  | FetchElement
-  | TableElement
-  | InputElement
-  | RangeElement;
+export type InteractiveElement = FetchElement | TableElement | InputElement;
 type BlockElement =
   // Headings
   | H1Element
@@ -176,7 +162,6 @@ export type Editor = Omit<SPEditor & ReactEditor, 'children'> & {
       | FetchElement
       | TableElement
       | InputElement
-      | RangeElement
     >
   ];
 };
