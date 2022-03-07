@@ -14,7 +14,7 @@ export async function importDoc(
     const root = JSON.parse(source);
     if (!Element.isElement(root)) {
       throw Boom.badData(
-        "Cannot import notebook because it's not a valid Slate Node"
+        "Cannot import notebook because it's not a valid Slate Element"
       );
     }
     doc = root.children;
