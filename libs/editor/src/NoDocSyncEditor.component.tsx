@@ -1,32 +1,26 @@
-import { nanoid } from 'nanoid';
+import { components, contexts, plugins } from '@decipad/editor-config';
+import { ResultsContext } from '@decipad/react-contexts';
+import { ProgramBlocksContextProvider } from '@decipad/ui';
 import {
   Plate,
   PlatePluginComponent,
   PlateProps,
   useStoreEditorRef,
 } from '@udecode/plate';
+import { nanoid } from 'nanoid';
 import { FC, useMemo, useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { ProgramBlocksContextProvider } from '@decipad/ui';
-import { ResultsContext } from '@decipad/react-contexts';
-import {
-  editorProgramBlocks,
-  useLanguagePlugin,
-} from './plugins/Language/useLanguagePlugin';
-import { Tooltip } from './components';
-import { components, options, plugins } from './configuration';
-import { ComputerContextProvider } from './contexts/Computer';
-import { POPULATE_PLAYGROUND } from './utils/storage';
 import { emptyNotebook, introNotebook } from './exampleNotebooks';
+import { POPULATE_PLAYGROUND } from './utils/storage';
 
 export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
   const [editorId] = useState(nanoid);
 
   const editor = useStoreEditorRef(editorId);
 
-  const { results, languagePlugin } = useLanguagePlugin();
-  const programBlocks = editor ? editorProgramBlocks(editor) : {};
+  const { results, languagePlugin } = plugins.useLanguagePlugin();
+  const programBlocks = editor ? plugins.editorProgramBlocks(editor) : {};
 
   const editorPlugins = useMemo(
     () => [...plugins, languagePlugin],
@@ -58,9 +52,9 @@ export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
 export const NoDocSyncEditor = (props: PlateProps): ReturnType<FC> => {
   return (
     <DndProvider backend={HTML5Backend}>
-      <ComputerContextProvider>
+      <contexts.ComputerContextProvider>
         <NoDocSyncEditorBase {...props} />
-      </ComputerContextProvider>
+      </contexts.ComputerContextProvider>
     </DndProvider>
   );
 };

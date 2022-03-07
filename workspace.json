@@ -1030,6 +1030,26 @@
           }
         }
       }
+    },
+    "editor-config": {
+      "root": "libs/editor-config",
+      "sourceRoot": "libs/editor-config/src",
+      "projectType": "library",
+      "targets": {
+        "lint": {
+          "executor": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": ["libs/editor-config/**/*.ts"],
+            "maxWarnings": 0
+          }
+        },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": {
+            "command": "yarn tsc -b libs/editor-config"
+          }
+        }
+      }
     }
   }
 }

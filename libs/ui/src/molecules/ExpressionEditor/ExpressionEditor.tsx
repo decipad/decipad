@@ -1,14 +1,15 @@
+import { Parser } from '@decipad/language';
 import { noop } from '@decipad/utils';
-import { FC, useMemo, useState } from 'react';
 import {
+  createAutoformatPlugin,
+  createHistoryPlugin,
+  createReactPlugin,
   Plate,
   PlatePlugin,
-  createAutoformatPlugin,
-  createReactPlugin,
-  createHistoryPlugin,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { Parser } from '@decipad/language';
+import { FC, useMemo, useState } from 'react';
+import { Descendant } from 'slate';
 import { createOnChangePlugin } from './createOnChangePlugin';
 
 interface ExpressionEditorProps {
@@ -27,6 +28,15 @@ const initialPlugins: PlatePlugin[] = [
   }),
 ];
 
+function initialValueFromText(text: string): Descendant[] {
+  return [
+    {
+      type: 'code-line',
+      children: [{ text }],
+    } as Descendant,
+  ];
+}
+
 export const ExpressionEditor = ({
   readOnly = false,
   blockId,
@@ -43,5 +53,13 @@ export const ExpressionEditor = ({
     });
     return [...initialPlugins, onChange];
   }, [blockId, onChangeValue, onParserError]);
-  return <Plate plugins={plugins} id={editorId} editableProps={{ readOnly }} />;
+  const initialValue = initialValueFromText(value);
+  return (
+    <Plate
+      initialValue={initialValue}
+      plugins={plugins}
+      id={editorId}
+      editableProps={{ readOnly }}
+    />
+  );
 };

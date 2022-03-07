@@ -139,7 +139,7 @@ export type InteractiveElement =
   | TableElement
   | InputElement
   | RangeElement;
-type BlockElement =
+export type BlockElement =
   // Headings
   | H1Element
   | H2Element

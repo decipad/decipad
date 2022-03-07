@@ -1,28 +1,23 @@
-import { FC, useMemo, useState, useEffect } from 'react';
-import { captureException } from '@sentry/react';
-import { identity } from '@decipad/utils';
 import {
-  ProgramBlocksContextProvider,
-  ExternalAuthenticationContextProvider,
-} from '@decipad/ui';
+  components,
+  contexts,
+  DropFile,
+  options,
+  plugins,
+  Tooltip,
+} from '@decipad/editor-config';
 import { ResultsContext } from '@decipad/react-contexts';
+import {
+  ExternalAuthenticationContextProvider,
+  ProgramBlocksContextProvider,
+} from '@decipad/ui';
+import { identity } from '@decipad/utils';
+import { captureException } from '@sentry/react';
 import { Plate, PlatePluginComponent, useStoreEditorRef } from '@udecode/plate';
 import { nanoid } from 'nanoid';
+import { FC, useEffect, useMemo, useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { components, options, plugins } from './configuration';
-import { useDocSync } from './plugins/DocSync/useDocSync';
-import {
-  editorProgramBlocks,
-  useLanguagePlugin,
-} from './plugins/Language/useLanguagePlugin';
-import { useNotebookTitlePlugin } from './plugins/NotebookTitle/useNotebookTitlePlugin';
-import { UploadDialogue } from './plugins/UploadData/components/UploadDialogue';
-import { useFetchDataPlugin } from './plugins/FetchData/useFetchDataPlugin';
-import { useExternalDataPlugin } from './plugins/ExternalData/useExternalDataPlugin';
-import { useUploadDataPlugin } from './plugins/UploadData/useUploadDataPlugin';
-import { DropFile, Tooltip } from './components';
-import { ComputerContextProvider } from './contexts/Computer';
 
 export interface EditorProps {
   padId: string;
@@ -38,10 +33,10 @@ const EditorInternal = ({ padId, authSecret, readOnly }: EditorProps) => {
   const [editorLoaded, setEditorLoaded] = useState(false);
   const editor = useStoreEditorRef(editorId);
 
-  const { results, languagePlugin } = useLanguagePlugin();
+  const { results, languagePlugin } = plugins.useLanguagePlugin();
 
   // DocSync
-  const docsyncEditor = useDocSync({
+  const docsyncEditor = plugins.useDocSync({
     padId,
     editor,
     authSecret,
@@ -64,16 +59,19 @@ const EditorInternal = ({ padId, authSecret, readOnly }: EditorProps) => {
   // Cursor remote presence
   // useCursors(editor);
 
-  const notebookTitlePlugin = useNotebookTitlePlugin({ padId, readOnly });
+  const notebookTitlePlugin = plugins.useNotebookTitlePlugin({
+    padId,
+    readOnly,
+  });
 
   // upload / fetchdata
   const {
     startUpload,
     uploadState,
     clearAll: clearAllUploads,
-  } = useUploadDataPlugin({ editor });
-  const fetchDataPlugin = useFetchDataPlugin();
-  const { createOrUpdateExternalData } = useExternalDataPlugin({
+  } = plugins.useUploadDataPlugin({ editor });
+  const fetchDataPlugin = plugins.useFetchDataPlugin();
+  const { createOrUpdateExternalData } = plugins.useExternalDataPlugin({
     editor: docsyncEditor,
   });
 
@@ -82,7 +80,9 @@ const EditorInternal = ({ padId, authSecret, readOnly }: EditorProps) => {
     [languagePlugin, notebookTitlePlugin, fetchDataPlugin]
   );
 
-  const programBlocks = docsyncEditor ? editorProgramBlocks(docsyncEditor) : {};
+  const programBlocks = docsyncEditor
+    ? plugins.editorProgramBlocks(docsyncEditor)
+    : {};
 
   return (
     <ResultsContext.Provider value={results}>
@@ -119,9 +119,9 @@ const EditorInternal = ({ padId, authSecret, readOnly }: EditorProps) => {
 export const Editor = (props: EditorProps): ReturnType<FC> => {
   return (
     <DndProvider backend={HTML5Backend}>
-      <ComputerContextProvider>
+      <contexts.ComputerContextProvider>
         <EditorInternal key={props.padId} {...props} />
-      </ComputerContextProvider>
+      </contexts.ComputerContextProvider>
     </DndProvider>
   );
 };

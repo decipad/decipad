@@ -1,17 +1,17 @@
-import { FC } from 'react';
 import {
   Button,
   Modal,
-  ModalOverlay,
-  ModalContent,
-  ModalHeader,
-  ModalFooter,
   ModalBody,
   ModalCloseButton,
+  ModalContent,
+  ModalFooter,
+  ModalHeader,
+  ModalOverlay,
   Progress,
 } from '@chakra-ui/react';
-import { UploadState, OneFileUploadState } from '../useUploadDataPlugin';
-import { Error } from '../../../components/Error';
+import { FC } from 'react';
+import { OneFileUploadState, UploadState } from '../../plugins';
+import { Error } from '../Error';
 
 export function UploadDialogue({
   uploadState,
