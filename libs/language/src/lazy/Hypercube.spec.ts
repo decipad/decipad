@@ -1,8 +1,8 @@
 import Fraction from '@decipad/fraction';
-import { Hypercube } from '.';
+import { Hypercube, uniqDimensions } from './Hypercube';
 import { FractionValue, fromJS, Value } from '../interpreter/Value';
 import { F, getInstanceof } from '../utils';
-import { uniqDimensions } from './Hypercube';
+
 import { hcArg } from './testUtils';
 
 const op =

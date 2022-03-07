@@ -3,7 +3,7 @@ import { zip } from '@decipad/utils';
 import { equalOrUnknown } from '../utils';
 import { Column, Value } from '../interpreter/Value';
 import { Type, build as t } from '../type';
-import { DimensionId } from '../lazy/types';
+import { DimensionId } from '../lazy';
 
 export type IndexNames = (string | null)[];
 

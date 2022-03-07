@@ -3,8 +3,13 @@ import type { Dimension, MinimalHypercube } from './types';
 
 /**
  * Come up with all possible .lowLevelGet arg combinations and call
- * it while building a nested array */
+ * it while building a nested array
+ * */
 export function materialize(hc: MinimalHypercube): OneResult {
+  if (hc.dimensions.some((dim) => dim.dimensionLength === 0)) {
+    return [];
+  }
+
   /** args for lowLevelGet(). We'll be mutating this as we go */
   const currentCoordinates = hc.dimensions.map(() => 0);
 

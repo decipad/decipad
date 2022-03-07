@@ -2,7 +2,6 @@
 import Fraction from '@decipad/fraction';
 import { unzip } from '@decipad/utils';
 import { DeepReadonly } from 'utility-types';
-import { RuntimeError } from '.';
 import { Interpreter, Time } from '..';
 import {
   addTimeQuantity,
@@ -10,14 +9,14 @@ import {
   getSpecificity,
   TimeQuantity,
 } from '../date';
-import { Dimension } from '../lazy';
-import { lowLevelGet } from '../lazy/lowLevelGetImpl';
+import { Dimension, EmptyColumn, lowLevelGet } from '../lazy';
 import {
   AnyMapping,
   anyMappingToMap,
   filterUnzipped,
   getDefined,
 } from '../utils';
+import { RuntimeError } from '.';
 import { Unknown } from './Unknown';
 import * as ValueTransforms from './ValueTransforms';
 
@@ -223,7 +222,6 @@ export class Column implements ColumnLike {
   }
 
   get dimensions() {
-    // TODO what if it's empty
     const contents = this.values[0];
 
     if (isColumnLike(contents)) {
@@ -237,11 +235,24 @@ export class Column implements ColumnLike {
     return lowLevelGet(this.atIndex(keys[0]), keys.slice(1));
   }
 
-  static fromValues(values: DeepReadonly<Value[]>): Column {
+  /**
+   * Create a column from the values inside. Empty columns return a special value.
+   */
+  static fromValues(
+    values: DeepReadonly<Value[]>,
+    innerDimensions?: Dimension[]
+  ): ColumnLike {
+    if (values.length === 0) {
+      if (innerDimensions) {
+        // We can create a column with no values
+        return new EmptyColumn(innerDimensions);
+      }
+      throw new Error('panic: Empty columns are forbidden');
+    }
     return new Column(values);
   }
 
-  static fromSequence(startV: Value, endV: Value, byV?: Value): Column {
+  static fromSequence(startV: Value, endV: Value, byV?: Value): ColumnLike {
     const [start, end] = [startV, endV].map((val) => val.getData() as Fraction);
 
     const by = byV
@@ -274,7 +285,7 @@ export class Column implements ColumnLike {
     startD: DateValue,
     endD: DateValue,
     by: Time.Unit
-  ): Column {
+  ): ColumnLike {
     let start = startD.getData();
     let end = endD.getData();
     if (end >= start) {
@@ -466,6 +477,8 @@ export const fromJS = (thing: FromJSArg): Value => {
   }
   if (!Array.isArray(thing)) {
     return Scalar.fromValue(thing);
+  } else if (thing.length === 0) {
+    return Column.fromValues([], []);
   } else {
     return Column.fromValues(thing.map((t) => fromJS(t)));
   }

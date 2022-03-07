@@ -168,17 +168,19 @@ export const automapValuesForReducer = (
   if (getCardinality(argType) === 2) {
     return mapFn([argValue], [argType]);
   } else {
+    const argCol = Value.getColumnLike(
+      argValue,
+      'reducers always take columnar arguments'
+    );
     return Value.Column.fromValues(
-      Value.getColumnLike(
-        argValue,
-        'reducers always take columnar arguments'
-      ).values.map((v) =>
+      argCol.values.map((v) =>
         automapValuesForReducer(
           argType.reduced(),
           Value.getColumnLike(v),
           mapFn
         )
-      )
+      ),
+      argCol.dimensions.slice(1)
     );
   }
 };

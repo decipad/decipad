@@ -1,5 +1,8 @@
 import { enableMapSet } from 'immer';
 
 enableMapSet();
-export { Hypercube, createLazyOperation } from './Hypercube';
-export type { Dimension } from './types';
+export { createLazyOperation } from './Hypercube';
+export { EmptyColumn } from './EmptyColumn';
+export { SwappedHypercube } from './SwappedHypercube';
+export { lowLevelGet } from './lowLevelGetImpl';
+export type { Dimension, DimensionId } from './types';
