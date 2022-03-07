@@ -157,6 +157,6 @@ test('connection', (ctx) => {
       const text = textNode.get('text');
       expect(text).toBeDefined();
       expect(text?.toString()).toBe('hey');
-    });
-  });
+    }, 10_000);
+  }, 11_000);
 });
