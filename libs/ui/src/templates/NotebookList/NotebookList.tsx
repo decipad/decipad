@@ -24,7 +24,7 @@ type NotebookListProps = {
   >;
   readonly onDuplicate?: (id: string) => void;
   readonly onDelete?: (id: string) => void;
-} & ComponentProps<typeof DragAndDropImportNotebook> &
+} & Omit<ComponentProps<typeof DragAndDropImportNotebook>, 'children'> &
   ComponentProps<typeof EmptyWorkspaceCta>;
 export const NotebookList = ({
   notebooks,

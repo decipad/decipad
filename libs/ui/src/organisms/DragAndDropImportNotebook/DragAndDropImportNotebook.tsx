@@ -11,12 +11,12 @@ const maxFileSizeBytes = 100_000;
 const validateItemAndGetFile = (item: DataTransferItem) => {
   const file = item.getAsFile();
   if (!file) {
-    console.error('Expected item to be a file but received item', item);
+    console.warn('Expected item to be a file but received item', item);
     throw new Error('Received an item that is not a file');
   }
 
   if (!acceptableFileTypes.includes(file.type)) {
-    console.error(
+    console.warn(
       'Expected one of types',
       acceptableFileTypes,
       'but received file',
@@ -28,7 +28,7 @@ const validateItemAndGetFile = (item: DataTransferItem) => {
   }
 
   if (file.size > maxFileSizeBytes) {
-    console.error(
+    console.warn(
       'Expected only files smaller than',
       maxFileSizeBytes,
       'bytes but received file',
@@ -59,13 +59,9 @@ export const DragAndDropImportNotebook = ({
   onError = noop,
   children,
 }: DragAndDropImportNotebookProps): ReturnType<FC> => {
-  const [{ canDrop, isOver }, drop] = useDrop<
-    DataTransfer,
-    void,
-    { canDrop: boolean; isOver: boolean }
-  >({
+  const [{ canDrop, isOver }, drop] = useDrop({
     accept: [NativeTypes.FILE],
-    drop: (data) => {
+    drop: (data: DataTransfer) => {
       Array.from(data.items).forEach(async (item) => {
         // Async fire and forget
         try {
@@ -76,7 +72,7 @@ export const DragAndDropImportNotebook = ({
         }
       });
     },
-    canDrop: (data) => {
+    canDrop: (data: DataTransfer) => {
       return Array.from(data.items).some((item) => {
         try {
           validateItemAndGetFile(item);
@@ -99,5 +95,3 @@ export const DragAndDropImportNotebook = ({
     </div>
   );
 };
-
-// TODO isNode

@@ -1,16 +1,7 @@
 import { fireEvent, render, waitFor } from '@testing-library/react';
-import { FC, ReactNode } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { DragAndDropImportNotebook } from './DragAndDropImportNotebook';
-
-const WithDndProvider = ({
-  children,
-}: {
-  children: ReactNode;
-}): ReturnType<FC> => (
-  <DndProvider backend={HTML5Backend}>{children}</DndProvider>
-);
 
 const dragEventProps = () => {
   const file = new File(['this is the source code'], 'some-file.json', {
@@ -46,9 +37,9 @@ const dragEventProps = () => {
 
 it('renders the children', async () => {
   const { getByText } = render(
-    <WithDndProvider>
+    <DndProvider backend={HTML5Backend}>
       <DragAndDropImportNotebook>child here</DragAndDropImportNotebook>
-    </WithDndProvider>
+    </DndProvider>
   );
   expect(getByText('child here')).toBeVisible();
 });
@@ -62,11 +53,11 @@ it('emits an import event when dropping a JSON file', async () => {
   });
 
   const { getByText } = render(
-    <WithDndProvider>
+    <DndProvider backend={HTML5Backend}>
       <DragAndDropImportNotebook onImport={handleImport} onError={handleError}>
         drop here
       </DragAndDropImportNotebook>
-    </WithDndProvider>
+    </DndProvider>
   );
 
   const elem = getByText('drop here');
