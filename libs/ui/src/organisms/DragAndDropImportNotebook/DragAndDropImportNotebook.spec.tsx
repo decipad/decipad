@@ -24,10 +24,8 @@ it('renders the children', async () => {
 it('can handle drops', async () => {
   let droppedSource: string | undefined;
   const onImport = (source: string) => {
-    throw new Error(source);
-    // droppedSource = source;
+    droppedSource = source;
   };
-  let error: string | undefined;
   const onError = (err: string) => {
     throw new Error(err);
   };
@@ -41,18 +39,22 @@ it('can handle drops', async () => {
   );
 
   expect(getByText('drop here')).toBeVisible();
-  const file = new File(['this is the source code'], 'some-file.json', {
-    type: 'application/json',
-  });
-  const dragEventProps = {
-    dataTransfer: {
-      files: [file],
-    },
+
+  const dragEventProps = () => {
+    const file = new File(['this is the source code'], 'some-file.json', {
+      type: 'application/json',
+    });
+    return {
+      dataTransfer: {
+        files: [file],
+      },
+    };
   };
-  fireEvent.dragEnter(getByText('drop here'), dragEventProps);
-  fireEvent.dragOver(getByText('drop here'), dragEventProps);
-  fireEvent.drop(getByText('drop here'), dragEventProps);
+  const eventProps = dragEventProps();
+  fireEvent.dragStart(getByText('drop here'), eventProps);
+  fireEvent.dragOver(getByText('drop here'), eventProps);
+  fireEvent.drop(getByText('drop here'), eventProps);
+  fireEvent.dragEnd(getByText('drop here'), eventProps);
 
   expect(droppedSource).toBe('this is the source');
-  expect(error).not.toBeDefined();
 });
