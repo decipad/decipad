@@ -15,7 +15,7 @@ type AcceptanceResult = readonly [true] | readonly [false, string];
 const isFileAcceptableWithReason = (
   file: File | DataTransferItem
 ): AcceptanceResult => {
-  if (acceptableFileTypes.indexOf(file.type) < 0) {
+  if (!acceptableFileTypes.includes(file.type)) {
     return [false, `Cannot not import file of type ${file.type}`];
   }
 
