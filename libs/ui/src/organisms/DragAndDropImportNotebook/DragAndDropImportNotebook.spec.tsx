@@ -52,10 +52,11 @@ it('can handle drops', async () => {
   expect(getByText('drop here')).toBeVisible();
 
   const eventProps = dragEventProps();
-  fireEvent.dragStart(getByText('drop here'), eventProps);
-  fireEvent.dragOver(getByText('drop here'), eventProps);
-  fireEvent.drop(getByText('drop here'), eventProps);
-  fireEvent.dragEnd(getByText('drop here'), eventProps);
+  const elem = getByText('drop here');
+  fireEvent.dragStart(elem, eventProps);
+  fireEvent.dragOver(elem, eventProps);
+  fireEvent.drop(elem, eventProps);
+  fireEvent.dragEnd(elem, eventProps);
 
   expect(droppedSource).toBe('this is the source');
 });
