@@ -7,7 +7,7 @@ import { grey50 } from '../../primitives';
 import { noop } from '../../utils';
 
 const acceptableFileTypes = ['application/json'];
-const maxFileSizeBytes = 100000;
+const maxFileSizeBytes = 100_000;
 
 type DropItem = { files: File[]; items: DataTransferItemList } | undefined;
 type AcceptanceResult = readonly [true] | readonly [false, string];
@@ -16,7 +16,7 @@ const isFileAcceptableWithReason = (
   file: File | DataTransferItem
 ): AcceptanceResult => {
   if (!acceptableFileTypes.includes(file.type)) {
-    return [false, `Cannot not import file of type ${file.type}`];
+    return [false, `Cannot import file of type ${file.type}`];
   }
 
   if (file instanceof File && file.size > maxFileSizeBytes) {
@@ -50,7 +50,7 @@ export const DragAndDropImportNotebook = ({
 }: DragAndDropImportNotebookProps): ReturnType<FC> => {
   const [{ canDrop, isOver }, drop] = useDrop({
     accept: [NativeTypes.FILE],
-    drop: (item: DropItem) =>
+    drop: (item: DropItem) => {
       pSeries(
         (item?.files ?? []).map((file) => async () => {
           const [canAccept, reason] = isFileAcceptableWithReason(file);
@@ -66,7 +66,8 @@ export const DragAndDropImportNotebook = ({
             onError?.(reason || 'Unknown error while importing notebook');
           }
         })
-      ),
+      );
+    },
     canDrop: (item: DropItem) => {
       const can =
         Array.from(item?.items || []).some(isFileAcceptable) ||

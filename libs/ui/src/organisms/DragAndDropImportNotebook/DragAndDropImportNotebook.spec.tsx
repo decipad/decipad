@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/react';
+import { fireEvent, render, waitFor } from '@testing-library/react';
 import { FC, ReactNode } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
@@ -12,17 +12,6 @@ const WithDndProvider = ({
   <DndProvider backend={HTML5Backend}>{children}</DndProvider>
 );
 
-const dragEventProps = () => {
-  const file = new File(['this is the source code'], 'some-file.json', {
-    type: 'application/json',
-  });
-  return {
-    dataTransfer: {
-      files: [file],
-    },
-  };
-};
-
 it('renders the children', async () => {
   const { getByText } = render(
     <WithDndProvider>
@@ -32,31 +21,35 @@ it('renders the children', async () => {
   expect(getByText('child here')).toBeVisible();
 });
 
-it('can handle drops', async () => {
-  let droppedSource: string | undefined;
-  const onImport = (source: string) => {
-    droppedSource = source;
-  };
-  const onError = (err: string) => {
-    throw new Error(err);
-  };
+it.todo('shows a drop effect when dragging over');
+
+it('emits an import event when dropping a JSON file', async () => {
+  const handleImport = jest.fn();
 
   const { getByText } = render(
     <WithDndProvider>
-      <DragAndDropImportNotebook onImport={onImport} onError={onError}>
+      <DragAndDropImportNotebook onImport={handleImport}>
         drop here
       </DragAndDropImportNotebook>
     </WithDndProvider>
   );
 
-  expect(getByText('drop here')).toBeVisible();
-
-  const eventProps = dragEventProps();
   const elem = getByText('drop here');
-  fireEvent.dragStart(elem, eventProps);
-  fireEvent.dragOver(elem, eventProps);
-  fireEvent.drop(elem, eventProps);
-  fireEvent.dragEnd(elem, eventProps);
+  const eventInit = {
+    dataTransfer: {
+      files: [new File(['42'], 'some-file.json', { type: 'application/json' })],
+      types: ['Files'],
+    },
+  };
+  fireEvent.dragEnter(elem, eventInit);
+  fireEvent.dragOver(elem, eventInit);
+  fireEvent.drop(elem, eventInit);
 
-  expect(droppedSource).toBe('this is the source');
+  await waitFor(() => {
+    expect(handleImport).toHaveBeenCalledWith('42');
+  });
 });
+
+it.todo('does not emit an import event when dropping a text file');
+
+// TODO error cases etc
