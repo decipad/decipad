@@ -49,14 +49,12 @@ const dropStyles = css({
 });
 
 interface DragAndDropImportNotebookProps {
-  readonly onImport?: (source: string) => Promise<void> | void;
-  readonly onError?: (err: Error) => void;
+  readonly onImport?: (source: string) => void;
   readonly children?: ReactNode;
 }
 
 export const DragAndDropImportNotebook = ({
   onImport = noop,
-  onError = noop,
   children,
 }: DragAndDropImportNotebookProps): ReturnType<FC> => {
   const [{ canDrop, isOver }, drop] = useDrop({
@@ -66,9 +64,9 @@ export const DragAndDropImportNotebook = ({
         // Async fire and forget
         try {
           const file = validateItemAndGetFile(item);
-          await onImport(await file.text());
+          onImport(await file.text());
         } catch (err) {
-          onError(err as Error);
+          console.warn('Did not import invalid item', item);
         }
       });
     },

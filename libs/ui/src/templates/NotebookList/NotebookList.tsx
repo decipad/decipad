@@ -32,7 +32,6 @@ export const NotebookList = ({
   onDelete = noop,
 
   onImport,
-  onError,
 
   Heading,
   onCreateNotebook,
@@ -41,7 +40,7 @@ export const NotebookList = ({
 
   return (
     <div css={styles}>
-      <DragAndDropImportNotebook onImport={onImport} onError={onError}>
+      <DragAndDropImportNotebook onImport={onImport}>
         {notebooks.length ? (
           <div css={{ alignSelf: 'start' }}>
             <strong

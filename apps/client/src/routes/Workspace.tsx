@@ -127,12 +127,6 @@ export function Workspace({
         })
       );
 
-  const handleError = (err: Error) => {
-    addToast(`Error importing notebook: ${err.message}`, {
-      appearance: 'error',
-    });
-  };
-
   const handleImportNotebook = (source: string) => {
     return importPad({
       variables: { workspaceId, source },
@@ -143,7 +137,11 @@ export function Workspace({
         addToast('Notebook imported', { appearance: 'info' });
         clientEvent({ type: 'action', action: 'notebook deleted' });
       })
-      .catch(handleError);
+      .catch((err) => {
+        addToast(`Error importing notebook: ${err.message}`, {
+          appearance: 'error',
+        });
+      });
   };
 
   return (
@@ -176,7 +174,6 @@ export function Workspace({
               onDuplicate={handleDuplicateNotebook}
               onDelete={handleDeleteNotebook}
               onImport={handleImportNotebook}
-              onError={handleError}
             />
           ) : (
             'Workspace not found'
