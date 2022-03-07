@@ -44,14 +44,15 @@ export const Input: PlateComponent = ({
     [editor, element]
   );
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const onConvertClick = useCallback(() => {
+  const onConvert = useCallback(() => {
     const at = ReactEditor.findPath(editor, element);
     Editor.withoutNormalizing(editor, () => {
       Transforms.setNodes(
         editor,
         {
           type: ELEMENT_CODE_LINE,
+          variableName: undefined,
+          value: undefined,
         } as Partial<Node>,
 
         { at }
@@ -81,6 +82,15 @@ export const Input: PlateComponent = ({
         name={element.variableName}
         onChangeName={onChangeVariableName}
         onChangeValue={onChangeValue}
+        onConvert={onConvert}
+        onCopy={() => {
+          // TODO
+        }}
+        onDelete={() => {
+          Transforms.delete(editor, {
+            at: ReactEditor.findPath(editor, element),
+          });
+        }}
         readOnly={isReadOnly}
         value={element.value}
       />

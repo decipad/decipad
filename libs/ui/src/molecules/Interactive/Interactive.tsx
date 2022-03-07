@@ -1,7 +1,7 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC } from 'react';
-import { Ellipsis, Frame } from '../../icons';
+import { FC, ReactNode } from 'react';
+import { Frame } from '../../icons';
 import { cssVar, p13Medium, setCssVar } from '../../primitives';
 import { identifierNamePattern } from '../../utils/language';
 import { useSubmittableInput } from '../../utils/useSubmittableInput';
@@ -65,11 +65,12 @@ const inputStyles = css(
 type InputProps = Parameters<typeof useSubmittableInput>[0];
 
 interface InteractiveProps {
-  children: React.ReactNode;
-  icon?: React.ReactNode;
+  children: ReactNode;
+  icon?: ReactNode;
   name?: InputProps['value'];
   onChangeName?: InputProps['onChange'];
   readOnly?: boolean;
+  right?: ReactNode;
 }
 
 export const Interactive = ({
@@ -78,6 +79,7 @@ export const Interactive = ({
   name = '',
   onChangeName = noop,
   readOnly = false,
+  right,
 }: InteractiveProps): ReturnType<FC> => {
   const nameInputProps = useSubmittableInput({
     onChange: onChangeName,
@@ -97,11 +99,7 @@ export const Interactive = ({
               placeholder="VariableName"
               readOnly={readOnly}
             />
-            {!readOnly && (
-              <span css={iconWrapperStyles}>
-                <Ellipsis />
-              </span>
-            )}
+            {!readOnly && right && <span css={iconWrapperStyles}>{right}</span>}
           </div>
           {children}
         </div>

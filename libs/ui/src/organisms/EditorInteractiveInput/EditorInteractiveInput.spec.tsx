@@ -2,6 +2,11 @@ import { fireEvent, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { EditorInteractiveInput } from '..';
 
+it('renders an ellipsis menu button', () => {
+  const { getByTitle } = render(<EditorInteractiveInput />);
+  expect(getByTitle(/ellipsis/i).closest('svg')).toBeVisible();
+});
+
 describe('value prop', () => {
   it('renders the value in an input field', () => {
     const { getByDisplayValue, rerender } = render(
