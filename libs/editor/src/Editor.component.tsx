@@ -1,10 +1,4 @@
-import {
-  components,
-  configuration,
-  contexts,
-  plateComponents,
-  plugins,
-} from '@decipad/editor-config';
+import { contexts, plugins } from '@decipad/editor-config';
 import { ResultsContext } from '@decipad/react-contexts';
 import {
   ExternalAuthenticationContextProvider,
@@ -17,6 +11,9 @@ import { nanoid } from 'nanoid';
 import { FC, useEffect, useMemo, useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
+import * as components from './components';
+import * as configuration from './configuration';
+import { editorProgramBlocks, useLanguagePlugin } from './plugins';
 
 export interface EditorProps {
   padId: string;
@@ -32,7 +29,7 @@ const EditorInternal = ({ padId, authSecret, readOnly }: EditorProps) => {
   const [editorLoaded, setEditorLoaded] = useState(false);
   const editor = useStoreEditorRef(editorId);
 
-  const { results, languagePlugin } = plugins.useLanguagePlugin();
+  const { results, languagePlugin } = useLanguagePlugin();
 
   // DocSync
   const docsyncEditor = plugins.useDocSync({
@@ -76,7 +73,7 @@ const EditorInternal = ({ padId, authSecret, readOnly }: EditorProps) => {
 
   const editorPlugins = useMemo(
     () => [
-      ...plugins.all(),
+      ...configuration.plugins,
       languagePlugin,
       notebookTitlePlugin,
       fetchDataPlugin,
@@ -84,9 +81,7 @@ const EditorInternal = ({ padId, authSecret, readOnly }: EditorProps) => {
     [languagePlugin, notebookTitlePlugin, fetchDataPlugin]
   );
 
-  const programBlocks = docsyncEditor
-    ? plugins.editorProgramBlocks(docsyncEditor)
-    : {};
+  const programBlocks = docsyncEditor ? editorProgramBlocks(docsyncEditor) : {};
 
   return (
     <ResultsContext.Provider value={results}>
@@ -104,7 +99,9 @@ const EditorInternal = ({ padId, authSecret, readOnly }: EditorProps) => {
               renderEditable={editorLoaded ? identity : renderLoadingEditable}
               plugins={editorPlugins}
               options={configuration.options}
-              components={plateComponents.all()}
+              components={
+                configuration.components as configuration.PlateComponents
+              }
               editableProps={{ readOnly }}
             >
               <components.Tooltip />

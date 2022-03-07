@@ -1,17 +1,11 @@
+import { elements, types } from '@decipad/editor-config';
 import { molecules } from '@decipad/ui';
 import { useEditorState } from '@udecode/plate';
 import { FC, useCallback } from 'react';
-import { BaseElement, Editor, Node, Transforms } from 'slate';
+import { Transforms } from 'slate';
 import { ReactEditor, useReadOnly } from 'slate-react';
-import {
-  ELEMENT_CODE_BLOCK,
-  ELEMENT_CODE_LINE,
-  ELEMENT_INPUT,
-  InputElement,
-} from '../../elements';
-import { PlateComponent } from '../../types';
 
-export const Input: PlateComponent = ({
+export const RangeInput: types.PlateComponent = ({
   children,
   element,
   attributes,
@@ -19,43 +13,33 @@ export const Input: PlateComponent = ({
   const editor = useEditorState();
   const isReadOnly = useReadOnly();
 
-  if (element?.type !== ELEMENT_INPUT) {
+  if (element?.type !== elements.ELEMENT_RANGE_INPUT) {
     throw new Error('Input is meant to render input elements');
   }
+
+  const onChangeVariableName = useCallback(
+    (variableName) => {
+      const at = ReactEditor.findPath(editor, element);
+      Transforms.setNodes(
+        editor,
+        { variableName } as Partial<elements.RangeElement>,
+        {
+          at,
+        }
+      );
+    },
+    [editor, element]
+  );
 
   const onChangeValue = useCallback(
     (value) => {
       const at = ReactEditor.findPath(editor, element);
-      Transforms.setNodes(editor, { value } as Partial<InputElement>, {
+      Transforms.setNodes(editor, { value } as Partial<elements.RangeElement>, {
         at,
       });
     },
     [editor, element]
   );
-
-  const onConvertClick = useCallback(() => {
-    const at = ReactEditor.findPath(editor, element);
-    Editor.withoutNormalizing(editor, () => {
-      Transforms.setNodes(
-        editor,
-        {
-          type: ELEMENT_CODE_LINE,
-        } as Partial<Node>,
-
-        { at }
-      );
-      Transforms.insertText(
-        editor,
-        `${element.variableName} = ${element.value}`,
-        { at }
-      );
-      Transforms.wrapNodes(
-        editor,
-        { type: ELEMENT_CODE_BLOCK } as unknown as BaseElement,
-        { at }
-      );
-    });
-  }, [editor, element]);
 
   // IMPORTANT NOTE: do not remove the children elements from rendering.
   // Even though they're one element with an empty text property, their absence triggers
@@ -65,13 +49,15 @@ export const Input: PlateComponent = ({
   return (
     <div {...attributes} contentEditable={false}>
       {children}
-      <molecules.ExpressionEditor
-        blockId={element.id}
+      <molecules.EditorInputSlider
+        max={element.max}
+        min={element.min}
+        name={element.variableName}
+        onChangeName={onChangeVariableName}
         onChangeValue={onChangeValue}
         readOnly={isReadOnly}
         value={element.value}
       />
-      <button onClick={onConvertClick}>to code</button>
     </div>
   );
 };

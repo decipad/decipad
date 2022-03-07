@@ -1,16 +1,14 @@
+import { elements } from '@decipad/editor-config';
 import {
   createAutoformatPlugin,
   createEditorPlugins,
   SPEditor,
 } from '@udecode/plate';
 import { Transforms } from 'slate';
-import {
-  ELEMENT_CODE_BLOCK,
-  ELEMENT_H2,
-  ELEMENT_H3,
-  ELEMENT_PARAGRAPH,
-} from '../../elements';
 import { autoformatBlocks } from './autoformatBlocks';
+
+const { ELEMENT_CODE_BLOCK, ELEMENT_H2, ELEMENT_H3, ELEMENT_PARAGRAPH } =
+  elements;
 
 let editor: SPEditor;
 beforeEach(() => {

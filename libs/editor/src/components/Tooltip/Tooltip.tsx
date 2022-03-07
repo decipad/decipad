@@ -1,3 +1,4 @@
+import { marks } from '@decipad/editor-config';
 import { icons } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { PortalBody } from '@udecode/plate';
@@ -6,14 +7,15 @@ import { ElementTypeMenu } from './buttons/ElementTypeMenu/ElementTypeMenu';
 import { ToggleMarkButton } from './buttons/ToggleMarkButton/ToggleMarkButton';
 import { useEditorTooltip } from './hooks/useEditorTooltip';
 import { wrapperStyles } from './styles/wrapper';
-import { MARK_BOLD, MARK_CODE, MARK_ITALIC, MARK_UNDERLINE } from '../../marks';
+
+const { MARK_BOLD, MARK_CODE, MARK_ITALIC, MARK_UNDERLINE } = marks;
 
 const iconWrapper = css({
   width: '16px',
   height: '16px',
 });
 
-const marks = [
+const toolTipMarks = [
   {
     type: MARK_BOLD,
     icon: (
@@ -61,7 +63,7 @@ export const Tooltip = (): ReturnType<FC> => {
     <PortalBody>
       <div ref={ref} css={wrapperStyles}>
         <ElementTypeMenu currentBlockType={currentBlockType} />
-        {marks.map((m) => (
+        {toolTipMarks.map((m) => (
           <ToggleMarkButton key={m.type} {...m} />
         ))}
       </div>

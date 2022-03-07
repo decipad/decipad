@@ -13,6 +13,7 @@ import { FC, useMemo, useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { emptyNotebook, introNotebook } from './exampleNotebooks';
+import { editorProgramBlocks, useLanguagePlugin } from './plugins';
 import { POPULATE_PLAYGROUND } from './utils/storage';
 
 export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
@@ -20,8 +21,8 @@ export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
 
   const editor = useStoreEditorRef(editorId);
 
-  const { results, languagePlugin } = plugins.useLanguagePlugin();
-  const programBlocks = editor ? plugins.editorProgramBlocks(editor) : {};
+  const { results, languagePlugin } = useLanguagePlugin();
+  const programBlocks = editor ? editorProgramBlocks(editor) : {};
 
   const editorPlugins = useMemo(
     () => [...plugins.all(), languagePlugin],

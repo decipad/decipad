@@ -1,6 +1,6 @@
+import { elements } from '@decipad/editor-config';
 import { Decorate, getText, PlatePlugin, TDescendant } from '@udecode/plate';
 import { NodeEntry } from 'slate';
-import { ELEMENT_CODE_LINE } from '../../elements';
 import { CodeVariable } from '../../plate-components';
 import { getVariableRanges } from './getVariableRanges';
 
@@ -9,7 +9,7 @@ const IS_CODE_VARIABLE = 'IS_CODE_VARIABLE';
 const decorate: Decorate =
   (editor) =>
   ([node, path]: NodeEntry<TDescendant>) => {
-    if (node.type !== ELEMENT_CODE_LINE) {
+    if (node.type !== elements.ELEMENT_CODE_LINE) {
       return [];
     }
 
@@ -20,7 +20,7 @@ const decorate: Decorate =
   };
 
 export const createCodeVariableHighlightingPlugin = (): PlatePlugin => ({
-  pluginKeys: ELEMENT_CODE_LINE,
+  pluginKeys: elements.ELEMENT_CODE_LINE,
   decorate,
   renderLeaf: (_editor) => (props) => {
     return props.leaf[IS_CODE_VARIABLE] ? (
