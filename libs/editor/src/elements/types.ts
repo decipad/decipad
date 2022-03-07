@@ -1,26 +1,26 @@
 import { SPEditor } from '@udecode/plate';
 import { ReactEditor } from 'slate-react';
+import { MarkKind } from '../marks';
+import { TableData } from '../types';
 import {
   ElementKind,
-  ELEMENT_LI,
-  ELEMENT_LIC,
-  ELEMENT_UL,
-  ELEMENT_OL,
-  ELEMENT_TABLE_INPUT,
+  ELEMENT_BLOCKQUOTE,
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
+  ELEMENT_FETCH,
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
-  ELEMENT_LINK,
-  ELEMENT_FETCH,
-  ELEMENT_PARAGRAPH,
-  ELEMENT_BLOCKQUOTE,
   ELEMENT_INPUT,
+  ELEMENT_LI,
+  ELEMENT_LIC,
+  ELEMENT_LINK,
+  ELEMENT_OL,
+  ELEMENT_PARAGRAPH,
   ELEMENT_RANGE_INPUT,
+  ELEMENT_TABLE_INPUT,
+  ELEMENT_UL,
 } from './kinds';
-import { TableData } from '../types';
-import { MarkKind } from '../marks';
 
 // Defining specific elements
 
