@@ -12,6 +12,7 @@ import {
 } from './assignMultidim';
 import { evaluateVariable, inferVariable } from './getVariable';
 import { inferMatchers, matchTargets, readSimpleMatchers } from './matcher';
+import { ColumnLike, ValueTransforms } from '../interpreter/Value';
 
 export async function inferMatrixRef(
   context: Context,
@@ -34,7 +35,7 @@ export async function inferMatrixRef(
 export async function evaluateMatrixRef(
   realm: Realm,
   ref: AST.MatrixRef
-): Promise<Column> {
+): Promise<ColumnLike> {
   const {
     args: [varName, matchers],
   } = ref;
@@ -44,7 +45,7 @@ export async function evaluateMatrixRef(
   const [, matches] = await matchTargets(realm, matchers);
 
   // Let's run the matcher against every item in Column
-  return variable.applyFilterMap(matches);
+  return ValueTransforms.applyFilterMap(variable, matches);
 }
 
 export async function inferMatrixAssign(

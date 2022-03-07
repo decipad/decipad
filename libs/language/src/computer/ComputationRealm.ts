@@ -2,6 +2,7 @@ import { AST, Table, ExternalDataMap, Column, Type } from '..';
 import { stringifyDate } from '../date';
 import { makeContext as makeInferContext } from '../infer';
 import { Realm, Value } from '../interpreter';
+import { ColumnLike } from '../interpreter/Value';
 
 import {
   getStatementsToEvict,
@@ -68,7 +69,7 @@ export class ComputationRealm {
   getIndexLabels(): Map<string, string[]> {
     const labels = new Map();
 
-    const addLabels = (name: string, column?: Column, cellType?: Type) => {
+    const addLabels = (name: string, column?: ColumnLike, cellType?: Type) => {
       if (!column || !cellType) {
         return;
       }
