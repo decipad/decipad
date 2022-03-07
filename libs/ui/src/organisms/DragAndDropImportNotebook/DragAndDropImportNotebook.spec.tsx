@@ -12,6 +12,17 @@ const WithDndProvider = ({
   <DndProvider backend={HTML5Backend}>{children}</DndProvider>
 );
 
+const dragEventProps = () => {
+  const file = new File(['this is the source code'], 'some-file.json', {
+    type: 'application/json',
+  });
+  return {
+    dataTransfer: {
+      files: [file],
+    },
+  };
+};
+
 it('renders the children', async () => {
   const { getByText } = render(
     <WithDndProvider>
@@ -40,16 +51,6 @@ it('can handle drops', async () => {
 
   expect(getByText('drop here')).toBeVisible();
 
-  const dragEventProps = () => {
-    const file = new File(['this is the source code'], 'some-file.json', {
-      type: 'application/json',
-    });
-    return {
-      dataTransfer: {
-        files: [file],
-      },
-    };
-  };
   const eventProps = dragEventProps();
   fireEvent.dragStart(getByText('drop here'), eventProps);
   fireEvent.dragOver(getByText('drop here'), eventProps);
