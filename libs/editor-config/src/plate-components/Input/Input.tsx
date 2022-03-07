@@ -23,16 +23,6 @@ export const Input: PlateComponent = ({
     throw new Error('Input is meant to render input elements');
   }
 
-  const onChangeVariableName = useCallback(
-    (variableName) => {
-      const at = ReactEditor.findPath(editor, element);
-      Transforms.setNodes(editor, { variableName } as Partial<InputElement>, {
-        at,
-      });
-    },
-    [editor, element]
-  );
-
   const onChangeValue = useCallback(
     (value) => {
       const at = ReactEditor.findPath(editor, element);
@@ -76,13 +66,12 @@ export const Input: PlateComponent = ({
     <div {...attributes} contentEditable={false}>
       {children}
       <molecules.ExpressionEditor
-        name={element.variableName}
-        onActionClick={onConvertClick}
-        onChangeName={onChangeVariableName}
+        blockId={element.id}
         onChangeValue={onChangeValue}
         readOnly={isReadOnly}
         value={element.value}
       />
+      <button onClick={onConvertClick}>to code</button>
     </div>
   );
 };

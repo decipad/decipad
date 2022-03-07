@@ -19,6 +19,7 @@
     "Buildable",
     "cacheable",
     "DECI",
+    "docsync",
     "frontends",
     "GOOGLESHEETS",
     "graphqlserver",

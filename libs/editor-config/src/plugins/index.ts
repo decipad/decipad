@@ -1,3 +1,6 @@
+import { PlatePlugin } from '@udecode/plate';
+import * as allPlugins from './';
+
 export * from './AutoFormatCodeBlock/createAutoFormatCodeBlockPlugin';
 export * from './AutoPairs/createAutoPairsPlugin';
 export * from './CodeVariableHighlighting/createCodeVariableHighlightingPlugin';
@@ -19,3 +22,5 @@ export * from './NotebookTitle/useNotebookTitlePlugin';
 export * from './SentryBreadcrumbsPlugin/createSentryBreadcrumbsPlugin';
 export * from './SoftBreakPlugin/createSoftBreakPlugin';
 export * from './UploadData/useUploadDataPlugin';
+
+export const all = () => Object.values(allPlugins) as Array<PlatePlugin>;

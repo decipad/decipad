@@ -1,3 +1,6 @@
+import { ComputeRequest } from '@decipad/language';
+import { ResultsContext, useResults } from '@decipad/react-contexts';
+import { ProgramBlocksContextValue } from '@decipad/ui';
 import { captureException } from '@sentry/react';
 import {
   getPlatePluginTypes,
@@ -10,15 +13,9 @@ import { ContextType, useEffect, useMemo, useState } from 'react';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { concatMap, debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { Editor, Node, NodeEntry, Transforms } from 'slate';
-
-import { ComputeRequest } from '@decipad/language';
-import { ResultsContext, useResults } from '@decipad/react-contexts';
-import { ProgramBlocksContextValue } from '@decipad/ui';
-
-import { CodeErrorHighlight } from '../../components';
 import { useComputer } from '../../contexts/Computer';
 import { ELEMENT_CODE_LINE, ELEMENT_FETCH } from '../../elements';
-
+import { CodeErrorHighlight } from '../../plate-components';
 import { hasSyntaxError } from './common';
 import { delayErrors } from './delayErrors';
 import { getCursorPos } from './getCursorPos';

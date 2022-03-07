@@ -1,10 +1,10 @@
-import { Element } from 'slate';
-import { TText } from '@udecode/plate';
 import { AST } from '@decipad/language';
+import { TText } from '@udecode/plate';
 import { ComponentProps } from 'react';
+import { Element } from 'slate';
 import { Node, PlainText } from '../../elements/types';
+import { CodeErrorHighlight } from '../../plate-components';
 import { astNode } from '../../utils/astNode';
-import { CodeErrorHighlight } from '../../components';
 
 export interface SyntaxErrorAnnotation {
   isSyntaxError: true;

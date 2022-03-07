@@ -1,10 +1,9 @@
 import {
   components,
+  configuration,
   contexts,
-  DropFile,
-  options,
+  plateComponents,
   plugins,
-  Tooltip,
 } from '@decipad/editor-config';
 import { ResultsContext } from '@decipad/react-contexts';
 import {
@@ -13,7 +12,7 @@ import {
 } from '@decipad/ui';
 import { identity } from '@decipad/utils';
 import { captureException } from '@sentry/react';
-import { Plate, PlatePluginComponent, useStoreEditorRef } from '@udecode/plate';
+import { Plate, useStoreEditorRef } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { FC, useEffect, useMemo, useState } from 'react';
 import { DndProvider } from 'react-dnd';
@@ -76,7 +75,12 @@ const EditorInternal = ({ padId, authSecret, readOnly }: EditorProps) => {
   });
 
   const editorPlugins = useMemo(
-    () => [...plugins, languagePlugin, notebookTitlePlugin, fetchDataPlugin],
+    () => [
+      ...plugins.all(),
+      languagePlugin,
+      notebookTitlePlugin,
+      fetchDataPlugin,
+    ],
     [languagePlugin, notebookTitlePlugin, fetchDataPlugin]
   );
 
@@ -90,7 +94,7 @@ const EditorInternal = ({ padId, authSecret, readOnly }: EditorProps) => {
         <ExternalAuthenticationContextProvider
           value={{ createOrUpdateExternalData }}
         >
-          <DropFile
+          <components.DropFile
             editor={docsyncEditor}
             startUpload={startUpload}
             padId={padId}
@@ -99,17 +103,17 @@ const EditorInternal = ({ padId, authSecret, readOnly }: EditorProps) => {
               id={editorId}
               renderEditable={editorLoaded ? identity : renderLoadingEditable}
               plugins={editorPlugins}
-              options={options}
-              components={components as Record<string, PlatePluginComponent>}
+              options={configuration.options}
+              components={plateComponents.all()}
               editableProps={{ readOnly }}
             >
-              <Tooltip />
-              <UploadDialogue
+              <components.Tooltip />
+              <components.UploadDialogue
                 uploadState={uploadState}
                 clearAll={clearAllUploads}
               />
             </Plate>
-          </DropFile>
+          </components.DropFile>
         </ExternalAuthenticationContextProvider>
       </ProgramBlocksContextProvider>
     </ResultsContext.Provider>

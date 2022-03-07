@@ -1,7 +1,7 @@
 import { Decorate, getText, PlatePlugin, TDescendant } from '@udecode/plate';
 import { NodeEntry } from 'slate';
-import { CodeVariable } from '../../components';
 import { ELEMENT_CODE_LINE } from '../../elements';
+import { CodeVariable } from '../../plate-components';
 import { getVariableRanges } from './getVariableRanges';
 
 const IS_CODE_VARIABLE = 'IS_CODE_VARIABLE';
