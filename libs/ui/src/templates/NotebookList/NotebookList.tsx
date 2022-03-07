@@ -24,17 +24,18 @@ type NotebookListProps = {
   >;
   readonly onDuplicate?: (id: string) => void;
   readonly onDelete?: (id: string) => void;
-  readonly onExport?: (id: string) => void;
-  readonly onImport?: (source: string) => Promise<void> | void;
-  readonly onError?: (err: string) => void;
-} & ComponentProps<typeof EmptyWorkspaceCta>;
+} & ComponentProps<typeof DragAndDropImportNotebook> &
+  ComponentProps<typeof EmptyWorkspaceCta>;
 export const NotebookList = ({
   notebooks,
   onDuplicate = noop,
   onDelete = noop,
-  onImport = noop,
-  onError = noop,
-  ...props
+
+  onImport,
+  onError,
+
+  Heading,
+  onCreateNotebook,
 }: NotebookListProps): ReturnType<React.FC> => {
   const [openActionsId, setOpenActionsId] = useState<string>();
 
@@ -76,7 +77,10 @@ export const NotebookList = ({
           </div>
         ) : (
           <div css={{ alignSelf: 'center' }}>
-            <EmptyWorkspaceCta {...props} />
+            <EmptyWorkspaceCta
+              Heading={Heading}
+              onCreateNotebook={onCreateNotebook}
+            />
           </div>
         )}
       </DragAndDropImportNotebook>

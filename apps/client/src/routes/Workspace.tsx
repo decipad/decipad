@@ -1,5 +1,6 @@
 /* eslint-disable jsx-a11y/anchor-is-valid */
 import { useMutation, useQuery } from '@apollo/client';
+import { sortBy } from 'ramda';
 import { ClientEventsContext } from '@decipad/client-events';
 import {
   CountPadsVariables,
@@ -25,8 +26,6 @@ import {
 } from '@decipad/queries';
 import { Dashboard, NotebookList, NotebookListPlaceholder } from '@decipad/ui';
 import { FC, useCallback, useContext, useState } from 'react';
-import { DndProvider } from 'react-dnd';
-import { HTML5Backend } from 'react-dnd-html5-backend';
 import { useHistory } from 'react-router-dom';
 import { useToasts } from 'react-toast-notifications';
 import { SideMenu } from '../components/SideMenu';
@@ -161,31 +160,26 @@ export function Workspace({
       notebookList={
         data ? (
           data.getWorkspaceById ? (
-            <DndProvider backend={HTML5Backend}>
-              <NotebookList
-                Heading="h1"
-                notebooks={data.getWorkspaceById.pads.items
-                  .slice()
-                  .sort(
-                    (a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt)
-                  )
-                  .reverse()
-                  .map((notebook) => ({
-                    ...notebook,
-                    href: `/n/${encodeVanityUrlComponent(
-                      notebook.name,
-                      notebook.id
-                    )}`,
-                    exportHref: `/api/pads/${notebook.id}/export`,
-                    exportFileName: `notebook-${notebook.id}.json`,
-                  }))}
-                onCreateNotebook={handleCreateNotebook}
-                onDuplicate={handleDuplicateNotebook}
-                onDelete={handleDeleteNotebook}
-                onImport={handleImportNotebook}
-                onError={handleOnError}
-              />
-            </DndProvider>
+            <NotebookList
+              Heading="h1"
+              notebooks={sortBy(
+                (item) => -Date.parse(item.createdAt),
+                data.getWorkspaceById.pads.items
+              ).map((notebook) => ({
+                ...notebook,
+                href: `/n/${encodeVanityUrlComponent(
+                  notebook.name,
+                  notebook.id
+                )}`,
+                exportHref: `/api/pads/${notebook.id}/export`,
+                exportFileName: `notebook-${notebook.id}.json`,
+              }))}
+              onCreateNotebook={handleCreateNotebook}
+              onDuplicate={handleDuplicateNotebook}
+              onDelete={handleDeleteNotebook}
+              onImport={handleImportNotebook}
+              onError={handleOnError}
+            />
           ) : (
             'Workspace not found'
           )
