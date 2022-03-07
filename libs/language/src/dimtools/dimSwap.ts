@@ -3,7 +3,7 @@ import { Value } from '../interpreter';
 import { InferError, Type, build as t } from '../type';
 import { chooseFirst, deLinearizeType, linearizeType } from './common';
 import { SwappedHypercube } from '../lazy/SwappedHypercube';
-import { ConcreteValue } from '../lazy/ConcreteValue';
+import { getColumnLike } from '../interpreter/Value';
 
 export const dimSwapTypes = (dominantIndexName: string, type: Type) => {
   return type.isColumn().mapType((matrix) => {
@@ -24,9 +24,12 @@ export const dimSwapValues = (
   type: Type,
   value: Value
 ) => {
+  const indexOfDominantDimension = linearizeType(type).findIndex(
+    (t) => t.indexedBy === dominantIndexName
+  );
   const swapped = new SwappedHypercube(
-    ConcreteValue.fromValue(value, type),
-    dominantIndexName
+    getColumnLike(value),
+    indexOfDominantDimension
   );
 
   return swapped;

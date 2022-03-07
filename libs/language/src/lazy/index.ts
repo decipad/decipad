@@ -1,7 +1,5 @@
 import { enableMapSet } from 'immer';
 
 enableMapSet();
-
-export { ConcreteValue } from './ConcreteValue';
-export { Hypercube } from './Hypercube';
-export type { HypercubeLike, Dimension } from './types';
+export { Hypercube, createLazyOperation } from './Hypercube';
+export type { Dimension } from './types';

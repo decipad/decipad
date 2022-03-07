@@ -2,24 +2,27 @@
 import Fraction from '@decipad/fraction';
 import { unzip } from '@decipad/utils';
 import { DeepReadonly } from 'utility-types';
-import { Time, Interpreter } from '..';
+import { RuntimeError } from '.';
+import { Interpreter, Time } from '..';
+import {
+  addTimeQuantity,
+  cleanDate,
+  getSpecificity,
+  TimeQuantity,
+} from '../date';
+import { Dimension } from '../lazy';
+import { lowLevelGet } from '../lazy/lowLevelGetImpl';
 import {
   AnyMapping,
   anyMappingToMap,
   filterUnzipped,
   getDefined,
 } from '../utils';
-import {
-  addTimeQuantity,
-  TimeQuantity,
-  cleanDate,
-  getSpecificity,
-} from '../date';
 import { Unknown } from './Unknown';
-import { RuntimeError } from '.';
 import * as ValueTransforms from './ValueTransforms';
 
 export { ValueTransforms };
+export { DateValue as Date };
 
 export interface Value {
   getData(): Interpreter.OneResult;
@@ -30,15 +33,13 @@ export interface ColumnLike extends Value {
   atIndex(i: number): DeepReadonly<Value>;
   rowCount: number;
   getData(): Interpreter.OneResult;
+  lowLevelGet(...keys: number[]): Value;
+  dimensions: Dimension[];
 }
 
 export const isColumnLike = (thing: Value): thing is ColumnLike => {
   const col = thing as ColumnLike;
-  return (
-    Array.isArray(col.values) &&
-    typeof col.atIndex === 'function' &&
-    typeof col.rowCount === 'number'
-  );
+  return typeof col.lowLevelGet === 'function';
 };
 
 export const getColumnLike = (
@@ -182,8 +183,6 @@ class DateValue implements Value {
   }
 }
 
-export { DateValue as Date };
-
 export class Range implements Value {
   start: Value;
   end: Value;
@@ -216,11 +215,26 @@ export class Range implements Value {
 export type SliceRange = [start: number, end: number];
 export type SlicesMap = SliceRange[];
 
-export class Column implements Value {
+export class Column implements ColumnLike {
   readonly _values: DeepReadonly<Value[]>;
 
   constructor(values: DeepReadonly<Column['values']>) {
     this._values = values;
+  }
+
+  get dimensions() {
+    // TODO what if it's empty
+    const contents = this.values[0];
+
+    if (isColumnLike(contents)) {
+      return [{ dimensionLength: this.rowCount }, ...contents.dimensions];
+    } else {
+      return [{ dimensionLength: this.rowCount }];
+    }
+  }
+
+  lowLevelGet(...keys: number[]) {
+    return lowLevelGet(this.atIndex(keys[0]), keys.slice(1));
   }
 
   static fromValues(values: DeepReadonly<Value[]>): Column {
@@ -443,7 +457,7 @@ export class Row implements Value {
 }
 
 type FromJSOneArg = Interpreter.OneResult | number | Date;
-type FromJSArg = FromJSOneArg | FromJSOneArg[];
+export type FromJSArg = FromJSOneArg | FromJSOneArg[];
 
 export const fromJS = (thing: FromJSArg): Value => {
   // TODO this doesn't distinguish Range/Date from Column, and it can't possibly do it!
