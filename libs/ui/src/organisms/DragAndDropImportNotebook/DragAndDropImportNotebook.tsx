@@ -1,4 +1,5 @@
 import { css } from '@emotion/react';
+import pSeries from 'p-series';
 import { FC, ReactNode } from 'react';
 import { DropTargetMonitor, useDrop } from 'react-dnd';
 import { NativeTypes } from 'react-dnd-html5-backend';
@@ -44,8 +45,8 @@ export const DragAndDropImportNotebook = ({
   const [{ canDrop, isOver }, drop] = useDrop({
     accept: [NativeTypes.FILE],
     drop: (item: DropItem) =>
-      Promise.all(
-        (item?.files ?? []).map(async (file) => {
+      pSeries(
+        (item?.files ?? []).map((file) => async () => {
           const [canAccept, reason] = isFileAcceptable(file);
           if (canAccept) {
             // eslint-disable-next-line no-await-in-loop
