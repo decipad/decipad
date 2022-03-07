@@ -15,12 +15,15 @@
     }
   },
   "cSpell.words": [
+    "boomify",
     "Buildable",
     "cacheable",
     "DECI",
     "frontends",
     "GOOGLESHEETS",
+    "graphqlserver",
     "NEXTAUTH",
-    "nrwl"
+    "nrwl",
+    "typedefs"
   ]
 }
