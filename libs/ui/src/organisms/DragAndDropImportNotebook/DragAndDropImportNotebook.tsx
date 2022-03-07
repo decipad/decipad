@@ -51,7 +51,7 @@ const dropStyles = css({
 interface DragAndDropImportNotebookProps {
   readonly onImport?: (source: string) => Promise<void> | void;
   readonly onError?: (err: Error) => void;
-  readonly children: ReactNode;
+  readonly children?: ReactNode;
 }
 
 export const DragAndDropImportNotebook = ({
@@ -72,7 +72,7 @@ export const DragAndDropImportNotebook = ({
           const file = validateItemAndGetFile(item);
           await onImport(await file.text());
         } catch (err) {
-          onError(err);
+          onError(err as Error);
         }
       });
     },

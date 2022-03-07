@@ -1,6 +1,5 @@
 /* eslint-disable jsx-a11y/anchor-is-valid */
 import { useMutation, useQuery } from '@apollo/client';
-import { sortBy } from 'ramda';
 import { ClientEventsContext } from '@decipad/client-events';
 import {
   CountPadsVariables,
@@ -25,6 +24,7 @@ import {
   REMOVE_PAD,
 } from '@decipad/queries';
 import { Dashboard, NotebookList, NotebookListPlaceholder } from '@decipad/ui';
+import { sortBy } from 'ramda';
 import { FC, useCallback, useContext, useState } from 'react';
 import { useHistory } from 'react-router-dom';
 import { useToasts } from 'react-toast-notifications';
@@ -127,8 +127,8 @@ export function Workspace({
         })
       );
 
-  const handleOnError = (err: string) => {
-    addToast(`Error importing notebook: ${err}`, {
+  const handleOnError = (err: Error) => {
+    addToast(`Error importing notebook: ${err.message}`, {
       appearance: 'error',
     });
   };
@@ -143,9 +143,7 @@ export function Workspace({
         addToast('Notebook imported', { appearance: 'info' });
         clientEvent({ type: 'action', action: 'notebook deleted' });
       })
-      .catch((err: Error) => {
-        handleOnError(err.message);
-      });
+      .catch(handleOnError);
   };
 
   return (
