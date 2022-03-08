@@ -1059,18 +1059,17 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/editor-types/**/*.ts"],
+            "lintFilePatterns": ["libs/feature-flags/**/*.ts"],
             "maxWarnings": 0
           }
         },
         "typecheck": {
           "executor": "@nrwl/workspace:run-commands",
           "options": {
-            "command": "yarn tsc -b libs/editor-types"
+            "command": "yarn tsc -b libs/feature-flags"
           }
         }
       }
     }
-
   }
 }
