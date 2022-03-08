@@ -2,9 +2,6 @@
   "extends": "../../tsconfig.json",
   "include": ["src"],
   "compilerOptions": {
-    "lib": ["esnext", "dom", "dom.iterable"],
-    "jsx": "react-jsx",
-    "jsxImportSource": "@emotion/react"
-  },
-
+    "lib": ["esnext", "dom", "dom.iterable"]
+  }
 }
