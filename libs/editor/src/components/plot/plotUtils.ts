@@ -78,7 +78,7 @@ export function relevantColumnNames(displayProps: DisplayProps): string[] {
     displayProps.sizeColumnName,
     displayProps.colorColumnName,
     displayProps.thetaColumnName,
-  ].filter(Boolean) as string[];
+  ].filter(Boolean);
 }
 
 function displayTimeUnitType(type: SerializedType): TimeUnit {
@@ -106,9 +106,6 @@ function displayTimeUnitType(type: SerializedType): TimeUnit {
     }
     case 'millisecond': {
       return 'utcyearmonthdatehoursminutessecondsmilliseconds';
-    }
-    default: {
-      return type.date;
     }
   }
 }
