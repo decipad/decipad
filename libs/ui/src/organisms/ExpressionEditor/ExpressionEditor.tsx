@@ -1,3 +1,4 @@
+import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
 import { Parser } from '@decipad/language';
 import { noop } from '@decipad/utils';
 import {
@@ -6,11 +7,17 @@ import {
   createReactPlugin,
   Plate,
   PlatePlugin,
+  PlatePluginComponent,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { FC, useMemo, useState } from 'react';
 import { Descendant } from 'slate';
 import { createOnChangePlugin } from './createOnChangePlugin';
+import { PlateCodeLine } from './PlateCodeLine';
+
+const components = {
+  ELEMENT_CODE_LINE: PlateCodeLine,
+} as Record<string, PlatePluginComponent>;
 
 interface ExpressionEditorProps {
   readOnly?: boolean;
@@ -31,7 +38,7 @@ const initialPlugins: PlatePlugin[] = [
 function initialValueFromText(text: string): Descendant[] {
   return [
     {
-      type: 'code-line',
+      type: ELEMENT_CODE_LINE,
       children: [{ text }],
     } as Descendant,
   ];
@@ -59,6 +66,7 @@ export const ExpressionEditor = ({
       initialValue={initialValue}
       plugins={plugins}
       id={editorId}
+      components={components}
       editableProps={{ readOnly }}
     />
   );

@@ -5,7 +5,7 @@ import {
   ELEMENT_INPUT,
   InputElement,
 } from '@decipad/editor-types';
-import { molecules } from '@decipad/ui';
+import { organisms } from '@decipad/ui';
 import { useEditorState } from '@udecode/plate';
 import { FC, useCallback } from 'react';
 import { BaseElement, Editor, Node, Transforms } from 'slate';
@@ -65,7 +65,7 @@ export const Input: types.PlateComponent = ({
   return (
     <div {...attributes} contentEditable={false}>
       {children}
-      <molecules.ExpressionEditor
+      <organisms.ExpressionEditor
         blockId={element.id}
         onChangeValue={onChangeValue}
         readOnly={isReadOnly}

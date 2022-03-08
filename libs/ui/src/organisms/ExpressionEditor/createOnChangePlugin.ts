@@ -1,5 +1,5 @@
-import { PlatePlugin, getText } from '@udecode/plate';
 import { isExpression, parse, Parser } from '@decipad/language';
+import { getText, PlatePlugin } from '@udecode/plate';
 
 interface CreateOnChangePluginOptions {
   blockId: string;
@@ -15,17 +15,19 @@ export const createOnChangePlugin = ({
   onChange: (editor) => () => {
     const text = getText(editor);
     if (!isExpression(text)) {
-      return;
+      return true;
     }
     const [parsed] = parse([{ id: blockId, source: text }]);
     if (!parsed) {
-      return;
+      return true;
     }
     if (parsed.errors.length) {
-      return onParserError(parsed.errors[0]);
+      onParserError(parsed.errors[0]);
+      return true;
     }
     if (parsed.solutions.length) {
-      return onChange(parsed.solutions[0]);
+      onChange(parsed.solutions[0]);
     }
+    return true;
   },
 });
