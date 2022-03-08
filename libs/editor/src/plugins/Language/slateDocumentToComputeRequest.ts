@@ -1,11 +1,11 @@
-import { ComputeRequest, Program } from '@decipad/language';
-import { getCodeFromBlock } from './common';
 import {
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
   InteractiveElement,
   Node,
-} from '../../elements';
+} from '@decipad/editor/types';
+import { ComputeRequest, Program } from '@decipad/language';
+import { getCodeFromBlock } from './common';
 import {
   getAstBlockFromInteractiveElement,
   isInteractiveElement,

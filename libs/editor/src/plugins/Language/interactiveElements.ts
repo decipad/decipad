@@ -1,17 +1,17 @@
-import { AST, isExpression, parseOneBlock } from '@decipad/language';
 import {
-  InteractiveElement,
-  TableElement,
-  InputElement,
-  RangeElement,
+  ELEMENT_FETCH,
   ELEMENT_INPUT,
   ELEMENT_RANGE_INPUT,
   ELEMENT_TABLE_INPUT,
-  ELEMENT_FETCH,
   FetchElement,
+  InputElement,
+  InteractiveElement,
   Node,
-} from '../../elements';
-import { TableData } from '../../types';
+  RangeElement,
+  TableData,
+  TableElement,
+} from '@decipad/editor-types';
+import { AST, isExpression, parseOneBlock } from '@decipad/language';
 import { astNode } from '../../utils/astNode';
 import { getNullReplacementValue, parseCell } from '../../utils/parseCell';
 import { getAssignmentBlock } from './common';

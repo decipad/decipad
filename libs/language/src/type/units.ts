@@ -1,18 +1,18 @@
-import { produce } from 'immer';
 import Fraction from '@decipad/fraction';
 import { lenientZip } from '@decipad/utils';
-import pluralize, { singular } from '../pluralize';
+import { produce } from 'immer';
 import { Type } from '..';
-import { F, getDefined } from '../utils';
-import { Unit, Units, units } from './unit-type';
+import pluralize, { singular } from '../pluralize';
 import {
-  isKnownSymbol,
   areUnitsCompatible,
   expandUnits,
-  unitIsSymbol,
-  prettyForSymbol,
   getUnitByName,
+  isKnownSymbol,
+  prettyForSymbol,
+  unitIsSymbol,
 } from '../units';
+import { F, getDefined } from '../utils';
+import { Unit, Units, units } from './unit-type';
 
 export type AvailablePrefixes =
   | 1e24
@@ -374,7 +374,7 @@ export const stringifyUnitArgs = (
 };
 
 export const stringifyUnits = (
-  units: Units | null,
+  units: Units | null | undefined,
   value?: Fraction,
   prettify = true
 ): string => {

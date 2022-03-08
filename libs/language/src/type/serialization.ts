@@ -86,14 +86,17 @@ export function serializeType(type: Type): SerializedType {
   throw new Error(`panic: serializing invalid type ${type.type}`);
 }
 
-export function deserializeUnit(unit: SerializedUnits | null): Units | null {
+export function deserializeUnit(
+  unit: SerializedUnits | null
+): Units | undefined | null {
   if (unit == null) {
-    return unit;
+    return undefined;
   }
   return {
     type: 'units',
     args: unit.args.map((u) => ({
       ...u,
+      aliasFor: (u.aliasFor && deserializeUnit(u.aliasFor)) || undefined,
       multiplier: F(u.multiplier),
       exp: F(u.exp),
     })),
