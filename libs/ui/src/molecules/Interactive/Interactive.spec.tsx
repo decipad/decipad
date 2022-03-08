@@ -21,9 +21,9 @@ it('renders name input changes', () => {
 });
 
 describe('icon prop', () => {
-  it('render a placeholder icon by default', () => {
+  it('render a default icon', () => {
     const { getByTitle } = render(<Interactive {...defaultProps} />);
-    expect(getByTitle(/placeholder/i).closest('svg')).toBeVisible();
+    expect(getByTitle(/frame/i).closest('svg')).toBeVisible();
   });
 
   it('render the given icon', () => {
