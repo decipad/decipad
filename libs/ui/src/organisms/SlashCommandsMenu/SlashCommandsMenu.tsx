@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
 import { useWindowListener } from '@decipad/react-utils';
-import { inProd } from '@decipad/feature-flags';
+import { isEnabled } from '@decipad/feature-flags';
 import { SlashCommandsMenuItem } from '../../atoms';
 import { Shapes, Table, Text, Plot } from '../../icons';
 import { SlashCommandsMenuGroup } from '../../molecules';
@@ -61,7 +61,7 @@ const dataItems = [
 ];
 
 // plots are hidden in prod
-if (!inProd()) {
+if (isEnabled()) {
   dataItems.push({
     command: 'plot',
     title: 'Plot',
