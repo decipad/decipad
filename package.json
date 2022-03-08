@@ -190,9 +190,9 @@
     "yjs": "^13.5.12"
   },
   "devDependencies": {
+    "@architect/deploy": "^4.0.3",
     "@architect/inventory": "^3.0.0",
     "@architect/sandbox": "^5.0.3",
-    "@architect/deploy": "^4.0.3",
     "@babel/core": "^7.14.3",
     "@babel/node": "^7.14.7",
     "@babel/plugin-transform-runtime": "^7.14.3",
@@ -259,6 +259,7 @@
     "babel-loader": "^8.2.2",
     "babel-plugin-tsconfig-paths": "^1.0.1",
     "buffer": "^6.0.3",
+    "canvas": "^2.9.0",
     "chokidar-cli": "^2.1.0",
     "css-vars-ponyfill": "^2.4.5",
     "csstype": "^3.0.8",

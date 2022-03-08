@@ -1,14 +1,14 @@
-import type {
+import {
   BlockElement,
   Descendant,
   Element,
   Node,
   PlainText,
+  isElement,
+  isText,
 } from '@decipad/editor-types';
 import { Path } from 'slate';
 import * as Y from 'yjs';
-// TODO: this weird path is here because Babel doesn't somehow handle the dependency graph well
-import { isElement, isTextElement } from '../../../editor-types/src';
 import { SharedType, SyncElement } from '../model';
 
 /**
@@ -62,7 +62,7 @@ export function toSyncElement(node: Element | Descendant): SyncElement {
     element.set('children', childContainer);
   }
 
-  if (isTextElement(node)) {
+  if (isText(node)) {
     const textElement = new Y.Text(node.text);
     element.set('text', textElement);
   }

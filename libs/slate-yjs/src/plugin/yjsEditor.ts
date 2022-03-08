@@ -138,6 +138,7 @@ export function withYjs<T extends Editor>(
 
   const { apply, onChange } = e;
 
+  // @ts-expect-error TODO
   e.apply = (op: Operation) => {
     trackLocalOperations(e, op);
 
@@ -150,6 +151,7 @@ export function withYjs<T extends Editor>(
     }
   };
 
+  // @ts-expect-error TODO
   e.onChange = () => {
     applyLocalOperations(e);
 

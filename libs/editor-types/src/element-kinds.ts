@@ -1,7 +1,3 @@
-// eslint-disable-next-line import/no-self-import
-import * as elementKinds from './kinds';
-
-/* eslint-disable no-restricted-imports */
 export {
   // Headings
   ELEMENT_H1,
@@ -21,12 +17,9 @@ export {
   // Inline
   ELEMENT_LINK,
 } from '@udecode/plate';
-/* eslint-enable no-restricted-imports */
 
 export const ELEMENT_FETCH = 'fetch-data';
 
 export const ELEMENT_TABLE_INPUT = 'table-input';
 
 export const ELEMENT_PLOT = 'plot';
-
-export type ElementKind = typeof elementKinds[keyof typeof elementKinds];

@@ -2,7 +2,7 @@ import { Element as SlateElement } from 'slate';
 import { TText } from '@udecode/plate';
 import { AST } from '@decipad/language';
 import { ComponentProps } from 'react';
-import { Node, RichText, isTextElement } from '@decipad/editor-types';
+import { Node, RichText, isText } from '@decipad/editor-types';
 import { astNode } from '../../utils/astNode';
 import { CodeErrorHighlight } from '../../components';
 
@@ -35,7 +35,7 @@ export function getRefBlock(id: string, name: string): AST.Block {
 }
 
 export function getCodeFromBlock(block: Node | RichText): string {
-  if (isTextElement(block)) {
+  if (isText(block)) {
     return block.text;
   }
   return (block.children || []).map(getCodeFromBlock).join('\n');
