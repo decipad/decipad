@@ -4,7 +4,7 @@ import { ELEMENT_TABLE_INPUT } from '@decipad/editor-types';
 
 import { TableInner } from './TableInner';
 import { PlateComponent } from '../../types';
-import { useElementMutatorCallback } from '../../utils/useElementMutatorCallback';
+import { useElementMutatorCallback } from '../../utils/slateReact';
 import { DraggableBlock } from '../block-management';
 
 export const Table: PlateComponent = ({
@@ -18,7 +18,7 @@ export const Table: PlateComponent = ({
 
   const editor = useEditorState();
 
-  const onChange = useElementMutatorCallback('tableData', editor, element);
+  const onChange = useElementMutatorCallback(editor, element, 'tableData');
 
   const value = element.tableData;
 

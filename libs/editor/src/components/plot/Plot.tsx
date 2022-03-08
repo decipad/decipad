@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react';
 import { useReadOnly } from 'slate-react';
 import { useComputer } from '../../contexts/Computer';
 import { PlateComponent } from '../../types';
-import { useElementMutatorCallback } from '../../utils/useElementMutatorCallback';
+import { useElementMutatorCallback } from '../../utils/slateReact';
 import { DraggableBlock } from '../block-management';
 import { resultToPlotResultData, specFromType } from './plotUtils';
 
@@ -37,36 +37,36 @@ export const PlotBlock: PlateComponent = ({
   const computer = useComputer();
 
   const setSourceVarName = useElementMutatorCallback(
-    'sourceVarName',
     editor,
-    element
+    element,
+    'sourceVarName'
   );
-  const setMarkType = useElementMutatorCallback('markType', editor, element);
+  const setMarkType = useElementMutatorCallback(editor, element, 'markType');
   const setXColumnName = useElementMutatorCallback(
-    'xColumnName',
     editor,
-    element
+    element,
+    'xColumnName'
   );
   const setYColumnName = useElementMutatorCallback(
-    'yColumnName',
     editor,
-    element
+    element,
+    'yColumnName'
   );
   const setSizeColumnName = useElementMutatorCallback(
-    'sizeColumnName',
     editor,
-    element
+    element,
+    'sizeColumnName'
   );
   const setColorColumnName = useElementMutatorCallback(
-    'colorColumnName',
     editor,
-    element
+    element,
+    'colorColumnName'
   );
 
   const setThetaColumnName = useElementMutatorCallback(
-    'thetaColumnName',
     editor,
-    element
+    element,
+    'thetaColumnName'
   );
 
   useEffect(() => {

@@ -22,3 +22,7 @@ describe('findDomNodePath', () => {
     expect(() => findDomNodePath(editor, document.body)).toThrow(/node/i);
   });
 });
+
+describe('useElementMutatorCallback', () => {
+  it.todo('hook tests');
+});
