@@ -1,11 +1,15 @@
 import {
+  ELEMENT_H1,
+  ELEMENT_LINK,
+  ELEMENT_PARAGRAPH,
+} from '@decipad/editor-types';
+import {
   createAutoformatPlugin,
   createEditorPlugins,
   SPEditor,
   TDescendant,
 } from '@udecode/plate';
 import { Transforms } from 'slate';
-import { ELEMENT_H1, ELEMENT_LINK, ELEMENT_PARAGRAPH } from '../../elements';
 import { createLinkPlugin } from '../../plugins/Link/createLinkPlugin';
 import { autoformatLinks } from './autoformatLinks';
 

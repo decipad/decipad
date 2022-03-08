@@ -1,71 +1,65 @@
+import { marks } from '@decipad/editor-types';
 import { AutoformatRule } from '@udecode/plate';
 import { doesSelectionAllowTextStyling } from './doesSelectionAllowTextStyling';
-import {
-  MARK_BOLD,
-  MARK_CODE,
-  MARK_ITALIC,
-  MARK_STRIKETHROUGH,
-  MARK_UNDERLINE,
-} from '../../marks';
 
 export const autoformatMarks: AutoformatRule[] = [
   {
     mode: 'mark',
-    type: [MARK_BOLD, MARK_ITALIC],
+    type: [marks.MARK_BOLD, marks.MARK_ITALIC],
     match: '***',
     query: doesSelectionAllowTextStyling,
   },
   {
     mode: 'mark',
-    type: [MARK_UNDERLINE, MARK_ITALIC],
+    type: [marks.MARK_UNDERLINE, marks.MARK_ITALIC],
     match: '__*',
     query: doesSelectionAllowTextStyling,
   },
   {
     mode: 'mark',
-    type: [MARK_UNDERLINE, MARK_BOLD],
+    type: [marks.MARK_UNDERLINE, marks.MARK_BOLD],
     match: '__**',
     query: doesSelectionAllowTextStyling,
   },
   {
     mode: 'mark',
-    type: [MARK_UNDERLINE, MARK_BOLD, MARK_ITALIC],
+    type: [marks.MARK_UNDERLINE, marks.MARK_BOLD, marks.MARK_ITALIC],
     match: '___***',
     query: doesSelectionAllowTextStyling,
   },
   {
     mode: 'mark',
-    type: MARK_BOLD,
+    type: marks.MARK_BOLD,
     match: '**',
     query: doesSelectionAllowTextStyling,
   },
   {
     mode: 'mark',
-    type: MARK_UNDERLINE,
+    type: marks.MARK_UNDERLINE,
     match: '__',
     query: doesSelectionAllowTextStyling,
   },
   {
     mode: 'mark',
-    type: MARK_ITALIC,
+    type: marks.MARK_ITALIC,
     match: '*',
     query: doesSelectionAllowTextStyling,
   },
   {
     mode: 'mark',
-    type: MARK_ITALIC,
+    type: marks.MARK_ITALIC,
     match: '_',
     query: doesSelectionAllowTextStyling,
   },
   {
     mode: 'mark',
-    type: MARK_STRIKETHROUGH,
+    type: marks.MARK_STRIKETHROUGH,
     match: '~~',
     query: doesSelectionAllowTextStyling,
   },
   {
     mode: 'mark',
-    type: MARK_CODE,
+    type: marks.MARK_CODE,
     match: '`',
     query: doesSelectionAllowTextStyling,
   },

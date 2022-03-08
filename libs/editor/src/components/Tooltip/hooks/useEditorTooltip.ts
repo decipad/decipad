@@ -1,3 +1,4 @@
+import { ELEMENT_LIC, ELEMENT_UL } from '@decipad/editor-types';
 import {
   getParent,
   isCollapsed,
@@ -10,7 +11,6 @@ import { Editor, Element } from 'slate';
 import { ReactEditor } from 'slate-react';
 import { allowsTextStyling } from '../../../utils/block';
 import { getPathContainingSelection } from '../../../utils/selection';
-import { ELEMENT_LIC, ELEMENT_UL } from '../../../elements';
 
 interface UseEditorTooltip {
   ref: RefObject<HTMLDivElement>;

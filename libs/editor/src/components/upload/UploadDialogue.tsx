@@ -9,15 +9,15 @@ import {
   ModalOverlay,
   Progress,
 } from '@chakra-ui/react';
+import { plugins } from '@decipad/editor-config';
 import { FC } from 'react';
-import { OneFileUploadState, UploadState } from '../../plugins';
 import { Error } from '../Error';
 
 export function UploadDialogue({
   uploadState,
   clearAll,
 }: {
-  uploadState: UploadState;
+  uploadState: plugins.UploadState;
   clearAll: () => void;
 }): ReturnType<FC> {
   const isOpen = uploadState.length > 0;
@@ -46,12 +46,14 @@ export function UploadDialogue({
 function DialogueContent({
   uploadState,
 }: {
-  uploadState: UploadState;
+  uploadState: plugins.UploadState;
 }): ReturnType<FC> {
   return <>{uploadState.map(DialogueContentForOneFile)}</>;
 }
 
-function DialogueContentForOneFile(props: OneFileUploadState): ReturnType<FC> {
+function DialogueContentForOneFile(
+  props: plugins.OneFileUploadState
+): ReturnType<FC> {
   return (
     <>
       <span>{props.filename}: </span>

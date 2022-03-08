@@ -1,11 +1,11 @@
-import { icons } from '@decipad/ui';
-import { css } from '@emotion/react';
-import { FC, MouseEventHandler, useState } from 'react';
 import {
   ELEMENT_H2,
   ELEMENT_H3,
   ELEMENT_PARAGRAPH,
-} from '../../../../elements';
+} from '@decipad/editor-types';
+import { icons } from '@decipad/ui';
+import { css } from '@emotion/react';
+import { FC, MouseEventHandler, useState } from 'react';
 import { ToggleElementButton } from './ToggleElementButton/ToggleElementButton';
 
 const wrapperStyles = css({
