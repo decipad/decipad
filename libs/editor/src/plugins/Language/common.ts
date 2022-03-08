@@ -1,4 +1,3 @@
-import { Element as SlateElement } from 'slate';
 import { TText } from '@udecode/plate';
 import { AST } from '@decipad/language';
 import { ComponentProps } from 'react';
@@ -40,18 +39,3 @@ export function getCodeFromBlock(block: Node | RichText): string {
   }
   return (block.children || []).map(getCodeFromBlock).join('\n');
 }
-
-export interface SlateNode {
-  type: string;
-  children?: SlateNode[];
-  text?: string;
-  id: string;
-}
-
-export const isSlateNode = (thing?: unknown): thing is SlateNode => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return (
-    typeof (thing as SlateNode)?.type === 'string' &&
-    SlateElement.isElement(thing)
-  );
-};
