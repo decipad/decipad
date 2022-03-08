@@ -23,7 +23,7 @@ import { hasSyntaxError } from './common';
 import { delayErrors } from './delayErrors';
 import { getCursorPos } from './getCursorPos';
 import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
-import { interactiveElements } from './interactiveElements';
+import { languageElements } from './languageElements';
 import { slateDocumentToComputeRequest } from './slateDocumentToComputeRequest';
 
 interface UseLanguagePluginRet {
@@ -126,8 +126,8 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
             <>{props.children}</>
           );
         },
-        renderElement: getRenderElement(interactiveElements),
-        voidTypes: getPlatePluginTypes(interactiveElements),
+        renderElement: getRenderElement(languageElements),
+        voidTypes: getPlatePluginTypes(languageElements),
       }),
       [computeRequests, cursors, results]
     ),

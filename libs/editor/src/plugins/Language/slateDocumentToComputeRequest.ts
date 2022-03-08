@@ -1,15 +1,10 @@
 import { ComputeRequest, Program } from '@decipad/language';
 import { getCodeFromBlock } from './common';
+import { ELEMENT_CODE_BLOCK, ELEMENT_CODE_LINE, Node } from '../../elements';
 import {
-  ELEMENT_CODE_BLOCK,
-  ELEMENT_CODE_LINE,
-  InteractiveElement,
-  Node,
-} from '../../elements';
-import {
-  getAstBlockFromInteractiveElement,
-  isInteractiveElement,
-} from './interactiveElements';
+  getAstBlockFromLanguageElement,
+  isLanguageElement,
+} from './languageElements';
 
 export function slateDocumentToComputeRequest(
   slateDoc: Node[]
@@ -34,10 +29,8 @@ export function slateDocumentToComputeRequest(
       }
     }
 
-    if (isInteractiveElement(block)) {
-      const parsedBlobk = getAstBlockFromInteractiveElement(
-        block as InteractiveElement
-      ); // TODO change function typings
+    if (isLanguageElement(block)) {
+      const parsedBlobk = getAstBlockFromLanguageElement(block);
       if (parsedBlobk != null) {
         program.push({
           id: block.id,

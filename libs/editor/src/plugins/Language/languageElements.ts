@@ -1,6 +1,5 @@
 import { AST, isExpression, parseOneBlock } from '@decipad/language';
 import {
-  InteractiveElement,
   TableElement,
   InputElement,
   ELEMENT_INPUT,
@@ -14,16 +13,14 @@ import { astNode } from '../../utils/astNode';
 import { getNullReplacementValue, parseCell } from '../../utils/parseCell';
 import { getAssignmentBlock } from './common';
 
-type TransformerFn<T extends InteractiveElement> = (
-  arg: T
-) => OutputNode | null;
+type TransformerFn<T extends LanguageElement> = (arg: T) => OutputNode | null;
 
 interface OutputNode {
   name: string;
   expression: AST.Expression;
 }
 
-const weakMapMemoize = <T extends InteractiveElement>(
+const weakMapMemoize = <T extends LanguageElement>(
   fn: TransformerFn<T>
 ): TransformerFn<T> => {
   const cache = new WeakMap<T, OutputNode | null>();
@@ -53,11 +50,12 @@ const getTableNode = (tableData: TableData): AST.Table => {
   return astNode('table', ...cols);
 };
 
-type InteractiveElementsKind = InteractiveElement['type'];
+type LanguageElement = FetchElement | TableElement | InputElement;
+type LanguageElementsKind = LanguageElement['type'];
 
 type TransformerMap = {
-  readonly [K in InteractiveElementsKind]: TransformerFn<
-    Extract<InteractiveElement, { type: K }>
+  readonly [K in LanguageElementsKind]: TransformerFn<
+    Extract<LanguageElement, { type: K }>
   >;
 };
 
@@ -93,16 +91,16 @@ const astTransforms: TransformerMap = {
   }),
 };
 
-export const interactiveElements: InteractiveElementsKind[] = [
+export const languageElements: LanguageElementsKind[] = [
   ELEMENT_FETCH,
   ELEMENT_INPUT,
   ELEMENT_TABLE_INPUT,
 ];
 
-export const isInteractiveElement = (node: Node): node is InteractiveElement =>
-  'type' in node && interactiveElements.includes(node.type);
+export const isLanguageElement = (node: Node): node is LanguageElement =>
+  'type' in node && languageElements.includes(node.type);
 
-export const getAstBlockFromInteractiveElement = <T extends InteractiveElement>(
+export const getAstBlockFromLanguageElement = <T extends LanguageElement>(
   element: T
 ): AST.Block | null => {
   if (!('id' in element) || element.id == null) {

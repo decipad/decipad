@@ -124,7 +124,6 @@ type EmptyText = {
 export type PlainText = EmptyText | { text: string };
 export type RichText = PlainText & Partial<Record<MarkKind, true>>;
 
-export type InteractiveElement = FetchElement | TableElement | InputElement;
 type BlockElement =
   // Headings
   | H1Element
@@ -142,7 +141,9 @@ type BlockElement =
   | ListItemElement
   | ListItemContentElement
   // Special elements
-  | InteractiveElement;
+  | FetchElement
+  | TableElement
+  | InputElement;
 type InlineElement = LinkElement;
 export type Element = BlockElement | InlineElement;
 
