@@ -1,4 +1,4 @@
-import { insertNodes, TDescendant, TEditor } from '@udecode/plate';
+import { insertNodes, TEditor } from '@udecode/plate';
 import { Path } from 'slate';
 import { ELEMENT_PLOT, PlotElement } from '@decipad/editor-types';
 import { requirePathBelowBlock } from './path';
@@ -12,7 +12,7 @@ const plotElement: PlotElement = {
 };
 
 export const insertPlotBelow = (editor: TEditor, path: Path): void => {
-  insertNodes<TDescendant>(editor, plotElement, {
+  insertNodes(editor, plotElement, {
     at: requirePathBelowBlock(editor, path),
   });
 };
