@@ -1,12 +1,12 @@
-import { useState, useEffect, useCallback } from 'react';
-import { nanoid } from 'nanoid';
-import { Transforms } from 'slate';
+import { ELEMENT_FETCH } from '@decipad/editor-types';
 import { TEditor } from '@udecode/plate';
-import { useToasts } from 'react-toast-notifications';
 import camelcase from 'camelcase';
+import { nanoid } from 'nanoid';
+import { useCallback, useEffect, useState } from 'react';
+import { useToasts } from 'react-toast-notifications';
+import { Transforms } from 'slate';
 import slug from 'slug';
 import * as upload from './upload';
-import { ELEMENT_FETCH } from '../../elements';
 
 export interface OneFileUploadState {
   file: File;

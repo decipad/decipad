@@ -1,4 +1,4 @@
-import { elements } from '@decipad/editor-config';
+import { kinds as elements } from '@decipad/editor-types';
 import { Decorate, getText, PlatePlugin, TDescendant } from '@udecode/plate';
 import { NodeEntry } from 'slate';
 import { CodeVariable } from '../../plate-components';

@@ -1,3 +1,4 @@
+import { ELEMENT_H3, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 import {
   act,
@@ -9,18 +10,17 @@ import userEvent from '@testing-library/user-event';
 import {
   createEditorPlugins,
   createParagraphPlugin,
+  Plate,
+  PlatePluginComponent,
   PlateProps,
   SPEditor,
-  PlatePluginComponent,
-  Plate,
 } from '@udecode/plate';
-import { Transforms } from 'slate';
-import { ReactEditor } from 'slate-react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
+import { Transforms } from 'slate';
+import { ReactEditor } from 'slate-react';
 import { findDomNodePath } from '../../utils/slateReact';
 import { SlashCommandsParagraph } from './SlashCommandsParagraph';
-import { ELEMENT_PARAGRAPH, ELEMENT_H3 } from '../../elements';
 
 let editor: SPEditor & ReactEditor;
 let plateProps: PlateProps;

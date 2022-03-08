@@ -1,4 +1,4 @@
-import { contexts, plugins } from '@decipad/editor-config';
+import { plugins } from '@decipad/editor-config';
 import { ResultsContext } from '@decipad/react-contexts';
 import {
   ExternalAuthenticationContextProvider,
@@ -13,6 +13,7 @@ import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import * as components from './components';
 import * as configuration from './configuration';
+import * as contexts from './contexts';
 import { editorProgramBlocks, useLanguagePlugin } from './plugins';
 
 export interface EditorProps {

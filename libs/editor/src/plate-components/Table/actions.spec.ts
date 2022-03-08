@@ -1,14 +1,14 @@
+import { TableData } from '@decipad/editor-types';
 import {
+  addColumn,
+  addRow,
+  changeCell,
+  changeColumnName,
+  changeColumnType,
   changeVariableName,
   getTableLength,
-  addColumn,
-  changeColumnName,
-  addRow,
   removeRow,
-  changeCell,
-  changeColumnType,
 } from './actions';
-import { TableData } from '../../types';
 
 expect.addSnapshotSerializer({
   test: (val) =>
@@ -59,9 +59,9 @@ it('changes the variable name', () => {
 
 it('can add columns', () => {
   expect(addColumn(testTable)).toMatchInlineSnapshot(`
-    Str | Num | "" 
+    Str | Num | ""
     ---------------
-    Hey | 123 | "" 
+    Hey | 123 | ""
   `);
 });
 
@@ -100,7 +100,7 @@ it('can remove rows from a table with more than one row', () => {
   expect(removeRow(tableWithTwoRows, 0)).toMatchInlineSnapshot(`
     Str | Num
     ---------
-    ""  | "" 
+    ""  | ""
   `);
   expect(removeRow(tableWithTwoRows, 1)).toMatchInlineSnapshot(`
     Str | Num
@@ -113,7 +113,7 @@ it('does not remove the last row, clears instead', () => {
   expect(removeRow(testTable, 0)).toMatchInlineSnapshot(`
     Str | Num
     ---------
-    ""  | "" 
+    ""  | ""
   `);
 });
 
@@ -135,6 +135,6 @@ it('adds a row', () => {
     Str | Num
     ---------
     Hey | 123
-    ""  | "" 
+    ""  | ""
   `);
 });

@@ -1,1 +1,5 @@
-export { TableCellType, TableColumn, TableData } from '@decipad/editor-types';
+export type {
+  TableCellType,
+  TableColumn,
+  TableData,
+} from '@decipad/editor-types';

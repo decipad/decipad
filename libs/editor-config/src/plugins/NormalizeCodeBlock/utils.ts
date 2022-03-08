@@ -1,5 +1,5 @@
-import { Path, Node, Selection, Editor, Transforms } from 'slate';
-import { CodeLineElement } from '../../elements';
+import { CodeLineElement } from '@decipad/editor-types';
+import { Editor, Node, Path, Selection, Transforms } from 'slate';
 
 export function getCodeLineText(node: CodeLineElement): string {
   return Node.string(node);

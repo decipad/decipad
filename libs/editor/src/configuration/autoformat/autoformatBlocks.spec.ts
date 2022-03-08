@@ -1,4 +1,4 @@
-import { elements } from '@decipad/editor-config';
+import { kinds } from '@decipad/editor-types';
 import {
   createAutoformatPlugin,
   createEditorPlugins,
@@ -7,15 +7,14 @@ import {
 import { Transforms } from 'slate';
 import { autoformatBlocks } from './autoformatBlocks';
 
-const { ELEMENT_CODE_BLOCK, ELEMENT_H2, ELEMENT_H3, ELEMENT_PARAGRAPH } =
-  elements;
-
 let editor: SPEditor;
 beforeEach(() => {
   editor = createEditorPlugins({
     plugins: [createAutoformatPlugin({ rules: autoformatBlocks })],
   });
-  editor.children = [{ type: ELEMENT_PARAGRAPH, children: [{ text: '' }] }];
+  editor.children = [
+    { type: kinds.ELEMENT_PARAGRAPH, children: [{ text: '' }] },
+  ];
   Transforms.select(editor, [0, 0]);
 });
 
@@ -24,22 +23,22 @@ describe('a block', () => {
     editor.insertText('#');
     editor.insertText('#');
     editor.insertText(' ');
-    expect(editor.children).toMatchObject([{ type: ELEMENT_H2 }]);
+    expect(editor.children).toMatchObject([{ type: kinds.ELEMENT_H2 }]);
   });
 
   it('cannot be changed from a forbidden type', () => {
-    editor.children = [{ type: ELEMENT_H3, children: [{ text: '' }] }];
+    editor.children = [{ type: kinds.ELEMENT_H3, children: [{ text: '' }] }];
 
     editor.insertText('#');
     editor.insertText('#');
     editor.insertText(' ');
-    expect(editor.children).toMatchObject([{ type: ELEMENT_H3 }]);
+    expect(editor.children).toMatchObject([{ type: kinds.ELEMENT_H3 }]);
   });
 });
 describe('inserting a code block', () => {
   it('does not delete existing text', () => {
     editor.children = [
-      { type: ELEMENT_PARAGRAPH, children: [{ text: 'text' }] },
+      { type: kinds.ELEMENT_PARAGRAPH, children: [{ text: 'text' }] },
     ];
     Transforms.select(editor, { path: [0, 0], offset: 2 });
 
@@ -48,10 +47,10 @@ describe('inserting a code block', () => {
     editor.insertText('`');
     expect(editor.children).toMatchObject([
       {
-        type: ELEMENT_PARAGRAPH,
+        type: kinds.ELEMENT_PARAGRAPH,
         children: [{ text: 'text' }],
       },
-      { type: ELEMENT_CODE_BLOCK },
+      { type: kinds.ELEMENT_CODE_BLOCK },
     ]);
   });
 });

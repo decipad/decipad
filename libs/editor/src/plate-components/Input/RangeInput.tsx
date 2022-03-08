@@ -1,4 +1,5 @@
-import { elements, types } from '@decipad/editor-config';
+import { types } from '@decipad/editor-config';
+import { ELEMENT_RANGE_INPUT, RangeElement } from '@decipad/editor-types';
 import { molecules } from '@decipad/ui';
 import { useEditorState } from '@udecode/plate';
 import { FC, useCallback } from 'react';
@@ -13,20 +14,16 @@ export const RangeInput: types.PlateComponent = ({
   const editor = useEditorState();
   const isReadOnly = useReadOnly();
 
-  if (element?.type !== elements.ELEMENT_RANGE_INPUT) {
+  if (element?.type !== ELEMENT_RANGE_INPUT) {
     throw new Error('Input is meant to render input elements');
   }
 
   const onChangeVariableName = useCallback(
     (variableName) => {
       const at = ReactEditor.findPath(editor, element);
-      Transforms.setNodes(
-        editor,
-        { variableName } as Partial<elements.RangeElement>,
-        {
-          at,
-        }
-      );
+      Transforms.setNodes(editor, { variableName } as Partial<RangeElement>, {
+        at,
+      });
     },
     [editor, element]
   );
@@ -34,7 +31,7 @@ export const RangeInput: types.PlateComponent = ({
   const onChangeValue = useCallback(
     (value) => {
       const at = ReactEditor.findPath(editor, element);
-      Transforms.setNodes(editor, { value } as Partial<elements.RangeElement>, {
+      Transforms.setNodes(editor, { value } as Partial<RangeElement>, {
         at,
       });
     },

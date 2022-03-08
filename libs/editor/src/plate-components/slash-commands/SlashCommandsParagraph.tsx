@@ -1,16 +1,16 @@
 /* eslint-disable react-hooks/rules-of-hooks */
-import { organisms } from '@decipad/ui';
-import { useWindowListener } from '@decipad/react-utils';
 import { ClientEventsContext } from '@decipad/client-events';
+import { types } from '@decipad/editor-config';
+import { useWindowListener } from '@decipad/react-utils';
+import { organisms } from '@decipad/ui';
 import { useEditorState } from '@udecode/plate';
-import { useCallback, useEffect, useState, useContext } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { Editor } from 'slate';
 import { ReactEditor, useFocused, useSelected } from 'slate-react';
-import { PlateComponent } from '../../types';
 import { execute } from '../../utils/slashCommands';
 import { Paragraph } from '../text';
 
-export const SlashCommandsParagraph: PlateComponent = (props) => {
+export const SlashCommandsParagraph: types.PlateComponent = (props) => {
   if (!props.element) {
     throw new Error('SlashCommandsParagraph is not a leaf');
   }

@@ -1,13 +1,13 @@
-import { Descendant, Editor } from 'slate';
-import { createEditorPlugins, TDescendant, TElement } from '@udecode/plate';
-import { codeLine, emptyCodeBlock, exampleCodeBlock } from './testUtils';
-import { createNormalizeCodeBlockPlugin } from './createNormalizeCodeBlockPlugin';
 import {
-  ELEMENT_CODE_BLOCK,
   ELEMENT_BLOCKQUOTE,
-  ELEMENT_PARAGRAPH,
+  ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
-} from '../../elements';
+  ELEMENT_PARAGRAPH,
+} from '@decipad/editor-types';
+import { createEditorPlugins, TDescendant, TElement } from '@udecode/plate';
+import { Descendant, Editor } from 'slate';
+import { createNormalizeCodeBlockPlugin } from './createNormalizeCodeBlockPlugin';
+import { codeLine, emptyCodeBlock, exampleCodeBlock } from './testUtils';
 
 let editor: Editor;
 beforeEach(() => {

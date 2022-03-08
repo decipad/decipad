@@ -10,12 +10,14 @@ import {
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
+  ELEMENT_INPUT,
   ELEMENT_LI,
   ELEMENT_LIC,
   ELEMENT_LINK,
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
   ELEMENT_PLOT,
+  ELEMENT_RANGE_INPUT,
   ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
 } from './kinds';
@@ -109,6 +111,23 @@ export interface FetchElement extends BaseElement {
   'data-provider': string;
   'data-varname': string;
 }
+
+export interface InputElement extends BaseElement {
+  type: typeof ELEMENT_INPUT;
+  children: [EmptyText];
+  value: string;
+  variableName: string;
+}
+
+export interface RangeElement extends BaseElement {
+  type: typeof ELEMENT_RANGE_INPUT;
+  children: [EmptyText];
+  max: string;
+  min: string;
+  value: string;
+  variableName: string;
+}
+
 export interface PlotElement extends BaseElement {
   type: typeof ELEMENT_PLOT;
   sourceVarName: string;
@@ -156,7 +175,9 @@ export type BlockElement =
   // Special elements
   | FetchElement
   | TableElement
-  | PlotElement;
+  | PlotElement
+  | RangeElement
+  | InputElement;
 type InlineElement = LinkElement;
 export type Element = BlockElement | InlineElement;
 

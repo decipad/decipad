@@ -1,10 +1,10 @@
-import { elements } from '@decipad/editor-config';
+import { ELEMENT_TABLE_INPUT } from '@decipad/editor-types';
 import { insertNodes, TDescendant, TEditor } from '@udecode/plate';
 import { Path } from 'slate';
 import { requirePathBelowBlock } from './path';
 
 const tableElement = {
-  type: elements.ELEMENT_TABLE_INPUT,
+  type: ELEMENT_TABLE_INPUT,
   tableData: {
     variableName: '',
     columns: [

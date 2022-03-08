@@ -1,4 +1,4 @@
-import { elements } from '@decipad/editor-config';
+import { kinds as elements } from '@decipad/editor-types';
 import { createEditorPlugins, SPEditor } from '@udecode/plate';
 import { createMarksPlugins } from './createMarksPlugins';
 

@@ -1,17 +1,17 @@
 /* eslint-disable no-param-reassign */
 import {
-  WithOverride,
-  TNode,
-  getPlatePluginWithOverrides,
-  isElement,
-} from '@udecode/plate';
-import { Node, NodeEntry, Transforms } from 'slate';
-import {
-  ELEMENT_LINK,
-  ELEMENT_PARAGRAPH,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_LIC,
-} from '../../elements';
+  ELEMENT_LINK,
+  ELEMENT_PARAGRAPH,
+} from '@decipad/editor-types';
+import {
+  getPlatePluginWithOverrides,
+  isElement,
+  TNode,
+  WithOverride,
+} from '@udecode/plate';
+import { Node, NodeEntry, Transforms } from 'slate';
 import { normalizeExcessProperties } from '../../utils/normalize';
 
 const RICH_TEXT_BLOCK_TYPES = [

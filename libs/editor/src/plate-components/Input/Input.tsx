@@ -1,4 +1,10 @@
-import { elements, types } from '@decipad/editor-config';
+import { types } from '@decipad/editor-config';
+import {
+  ELEMENT_CODE_BLOCK,
+  ELEMENT_CODE_LINE,
+  ELEMENT_INPUT,
+  InputElement,
+} from '@decipad/editor-types';
 import { molecules } from '@decipad/ui';
 import { useEditorState } from '@udecode/plate';
 import { FC, useCallback } from 'react';
@@ -13,14 +19,14 @@ export const Input: types.PlateComponent = ({
   const editor = useEditorState();
   const isReadOnly = useReadOnly();
 
-  if (element?.type !== elements.ELEMENT_INPUT) {
+  if (element?.type !== ELEMENT_INPUT) {
     throw new Error('Input is meant to render input elements');
   }
 
   const onChangeValue = useCallback(
     (value) => {
       const at = ReactEditor.findPath(editor, element);
-      Transforms.setNodes(editor, { value } as Partial<elements.InputElement>, {
+      Transforms.setNodes(editor, { value } as Partial<InputElement>, {
         at,
       });
     },
@@ -33,7 +39,7 @@ export const Input: types.PlateComponent = ({
       Transforms.setNodes(
         editor,
         {
-          type: elements.ELEMENT_CODE_LINE,
+          type: ELEMENT_CODE_LINE,
         } as Partial<Node>,
 
         { at }
@@ -45,7 +51,7 @@ export const Input: types.PlateComponent = ({
       );
       Transforms.wrapNodes(
         editor,
-        { type: elements.ELEMENT_CODE_BLOCK } as unknown as BaseElement,
+        { type: ELEMENT_CODE_BLOCK } as unknown as BaseElement,
         { at }
       );
     });

@@ -1,12 +1,12 @@
 /* eslint-disable no-param-reassign */
+import { marks } from '@decipad/editor-types';
 import {
-  WithOverride,
-  TNode,
   getPlatePluginWithOverrides,
   isText,
+  TNode,
+  WithOverride,
 } from '@udecode/plate';
 import { NodeEntry } from 'slate';
-import * as marks from '../../marks';
 import { normalizeExcessProperties } from '../../utils/normalize';
 
 const withNormalizeTextPlugin = (): WithOverride => (editor) => {

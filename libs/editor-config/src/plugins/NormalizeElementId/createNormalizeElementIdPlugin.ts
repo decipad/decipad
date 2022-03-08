@@ -1,14 +1,14 @@
 /* eslint-disable no-param-reassign */
+import { Element } from '@decipad/editor-types';
 import {
-  WithOverride,
-  TNode,
   getPlatePluginWithOverrides,
   isElement,
   setNodes,
+  TNode,
+  WithOverride,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { NodeEntry } from 'slate';
-import { Element } from '../../elements';
 
 const withNormalizeElementIdPlugin = (): WithOverride => (editor) => {
   const { normalizeNode } = editor;

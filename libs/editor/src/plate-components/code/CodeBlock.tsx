@@ -1,4 +1,5 @@
-import { elements, types } from '@decipad/editor-config';
+import { types } from '@decipad/editor-config';
+import { ELEMENT_CODE_BLOCK } from '@decipad/editor-types';
 import { useResults } from '@decipad/react-contexts';
 import { organisms } from '@decipad/ui';
 import { DraggableBlock } from '../block-management';
@@ -8,7 +9,7 @@ export const CodeBlock: types.PlateComponent = ({
   children,
   element,
 }) => {
-  if (!element || element.type !== elements.ELEMENT_CODE_BLOCK) {
+  if (!element || element.type !== ELEMENT_CODE_BLOCK) {
     throw new Error('CodeBlock is meant to render code block elements');
   }
   if ('data-slate-leaf' in attributes) {

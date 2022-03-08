@@ -1,8 +1,12 @@
+import { types } from '@decipad/editor-config';
 import { atoms } from '@decipad/ui';
-import { PlateComponent } from '../../types';
 import { DraggableBlock } from '../block-management';
 
-export const Heading1: PlateComponent = ({ attributes, children, element }) => {
+export const Heading1: types.PlateComponent = ({
+  attributes,
+  children,
+  element,
+}) => {
   if (!element) {
     throw new Error('Heading1 is not a leaf');
   }

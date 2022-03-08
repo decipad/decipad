@@ -1,13 +1,13 @@
 /* eslint-disable no-param-reassign */
+import { ELEMENT_FETCH, ELEMENT_TABLE_INPUT } from '@decipad/editor-types';
 import {
-  WithOverride,
-  TNode,
   getPlatePluginWithOverrides,
   isElement,
   isText,
+  TNode,
+  WithOverride,
 } from '@udecode/plate';
 import { Node, NodeEntry, Transforms } from 'slate';
-import { ELEMENT_TABLE_INPUT, ELEMENT_FETCH } from '../../elements';
 import { normalizeExcessProperties } from '../../utils/normalize';
 
 const VOID_TYPE_PROPERTIES = {

@@ -1,13 +1,13 @@
-import { Editor } from 'slate';
-import { createEditorPlugins, TElement } from '@udecode/plate';
 import {
   Element,
   ELEMENT_BLOCKQUOTE,
-  ELEMENT_PARAGRAPH,
-  ELEMENT_LINK,
   ELEMENT_LIC,
-} from '../../elements';
-import { MARK_BOLD } from '../../marks';
+  ELEMENT_LINK,
+  ELEMENT_PARAGRAPH,
+  MARK_BOLD,
+} from '@decipad/editor-types';
+import { createEditorPlugins, TElement } from '@udecode/plate';
+import { Editor } from 'slate';
 import { createNormalizeRichTextBlockPlugin } from './createNormalizeRichTextBlockPlugin';
 
 let editor: Editor;

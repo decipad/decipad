@@ -1,8 +1,8 @@
+import { types } from '@decipad/editor-config';
 import { molecules } from '@decipad/ui';
 import { ComponentProps } from 'react';
-import { PlateComponent } from '../../types';
 
-export const CodeErrorHighlight: PlateComponent<
+export const CodeErrorHighlight: types.PlateComponent<
   Pick<ComponentProps<typeof molecules.CodeSyntaxErrorHighlight>, 'variant'>
 > = ({ attributes, children, variant }) => {
   return (

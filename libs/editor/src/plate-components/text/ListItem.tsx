@@ -1,7 +1,7 @@
+import { types } from '@decipad/editor-config';
 import { atoms } from '@decipad/ui';
-import { PlateComponent } from '../../types';
 
-export const ListItem: PlateComponent = ({ attributes, children }) => {
+export const ListItem: types.PlateComponent = ({ attributes, children }) => {
   return (
     <div {...attributes}>
       <atoms.ListItem>{children}</atoms.ListItem>

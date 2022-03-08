@@ -1,5 +1,5 @@
+import { ELEMENT_BLOCKQUOTE, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { isBlockAboveEmpty, isSelectionAtBlockStart } from '@udecode/plate';
-import { ELEMENT_BLOCKQUOTE, ELEMENT_PARAGRAPH } from '../elements';
 
 const resetBlockTypesCommonRule = {
   types: [ELEMENT_BLOCKQUOTE],

@@ -1,18 +1,18 @@
-import { createEditorPlugins, TDescendant, TElement } from '@udecode/plate';
-import { Editor, Transforms } from 'slate';
-import { createNormalizeEditorPlugin } from './createNormalizeEditorPlugin';
 import {
-  ELEMENT_H1,
-  ELEMENT_H2,
+  Element,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CODE_LINE,
+  ELEMENT_H1,
+  ELEMENT_H2,
   ELEMENT_LI,
   ELEMENT_LINK,
   ELEMENT_PARAGRAPH,
   ELEMENT_UL,
   H1Element,
-  Element,
-} from '../../elements';
+} from '@decipad/editor-types';
+import { createEditorPlugins, TDescendant, TElement } from '@udecode/plate';
+import { Editor, Transforms } from 'slate';
+import { createNormalizeEditorPlugin } from './createNormalizeEditorPlugin';
 
 const h1Element = () =>
   ({

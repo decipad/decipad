@@ -1,4 +1,4 @@
-import { elements } from '@decipad/editor-config';
+import { kinds as elements } from '@decipad/editor-types';
 import Fraction from '@decipad/fraction';
 import { insertNodes, TDescendant, TEditor } from '@udecode/plate';
 import { Path } from 'slate';

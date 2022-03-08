@@ -1,14 +1,13 @@
+import { types } from '@decipad/editor-config';
+import { ELEMENT_TABLE_INPUT, TableData } from '@decipad/editor-types';
+import { useEditorState } from '@udecode/plate';
 import { FC, useCallback } from 'react';
 import { Node, Transforms } from 'slate';
 import { ReactEditor } from 'slate-react';
-import { useEditorState } from '@udecode/plate';
-
-import { TableInner } from './TableInner';
-import { PlateComponent, TableData } from '../../types';
-import { ELEMENT_TABLE_INPUT } from '../../elements';
 import { DraggableBlock } from '../block-management';
+import { TableInner } from './TableInner';
 
-export const Table: PlateComponent = ({
+export const Table: types.PlateComponent = ({
   children,
   element,
   attributes,

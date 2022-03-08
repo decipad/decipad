@@ -1,16 +1,16 @@
+import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
+import { render, waitFor } from '@testing-library/react';
 import {
+  createEditorPlugins,
   createParagraphPlugin,
   Plate,
-  createEditorPlugins,
   PlatePluginComponent,
 } from '@udecode/plate';
-import { render, waitFor } from '@testing-library/react';
-import { Transforms } from 'slate';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { Paragraph } from './Paragraph';
+import { Transforms } from 'slate';
 import { findDomNodePath } from '../../utils/slateReact';
-import { ELEMENT_PARAGRAPH } from '../../elements';
+import { Paragraph } from './Paragraph';
 
 const wrapper: React.FC = ({ children }) => (
   <DndProvider backend={HTML5Backend}>{children}</DndProvider>

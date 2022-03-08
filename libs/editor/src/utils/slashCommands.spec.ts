@@ -1,5 +1,4 @@
-import { elements } from '@decipad/editor-config';
-import { ElementKind } from '@decipad/editor-types';
+import { ElementKind, kinds as elements } from '@decipad/editor-types';
 import { createCodeBlockPlugin, createEditorPlugins } from '@udecode/plate';
 import { execute, SlashCommand } from './slashCommands';
 

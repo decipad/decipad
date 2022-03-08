@@ -1,3 +1,4 @@
+import { ELEMENT_CODE_LINE, ELEMENT_FETCH } from '@decipad/editor-types';
 import { ComputeRequest } from '@decipad/language';
 import { ResultsContext, useResults } from '@decipad/react-contexts';
 import { ProgramBlocksContextValue } from '@decipad/ui';
@@ -13,8 +14,7 @@ import { ContextType, useEffect, useMemo, useState } from 'react';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { concatMap, debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { Editor, Node, NodeEntry, Transforms } from 'slate';
-import { useComputer } from '../../contexts/Computer';
-import { ELEMENT_CODE_LINE, ELEMENT_FETCH } from '../../elements';
+import { useComputer } from '../../contexts';
 import { CodeErrorHighlight } from '../../plate-components';
 import { hasSyntaxError } from './common';
 import { delayErrors } from './delayErrors';

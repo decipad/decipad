@@ -1,14 +1,14 @@
-import { Editor } from 'slate';
-import { createEditorPlugins, TElement } from '@udecode/plate';
 import {
   Element,
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
-  ELEMENT_PARAGRAPH,
   ELEMENT_LINK,
-} from '../../elements';
-import { MARK_BOLD } from '../../marks';
+  ELEMENT_PARAGRAPH,
+  MARK_BOLD,
+} from '@decipad/editor-types';
+import { createEditorPlugins, TElement } from '@udecode/plate';
+import { Editor } from 'slate';
 import { createNormalizePlainTextBlockPlugin } from './createNormalizePlainTextBlockPlugin';
 
 let editor: Editor;

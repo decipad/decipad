@@ -1,4 +1,5 @@
-import { elements, plugins as deciPlatePlugins } from '@decipad/editor-config';
+import { plugins as deciPlatePlugins } from '@decipad/editor-config';
+import { kinds as elements } from '@decipad/editor-types';
 import {
   createAutoformatPlugin,
   createBlockquotePlugin,
@@ -15,7 +16,10 @@ import {
   createTrailingBlockPlugin,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { createCodeVariableHighlightingPlugin } from '../plugins';
+import {
+  createCodeVariableHighlightingPlugin,
+  createMarksPlugins,
+} from '../plugins';
 import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
@@ -64,7 +68,7 @@ export const plugins = [
   createDndPlugin(),
 
   // creating elements
-  ...deciPlatePlugins.createMarksPlugins(),
+  ...createMarksPlugins(),
   createAutoformatPlugin(autoformatRules),
   deciPlatePlugins.createLinkPlugin(),
   deciPlatePlugins.createAutoFormatCodeBlockPlugin(),

@@ -5,7 +5,7 @@ export interface TUnit<TNumberType = Fraction> {
   exp: TNumberType;
   multiplier: TNumberType;
   known: boolean;
-  aliasFor?: Units;
+  aliasFor?: TUnits<TNumberType>;
   enforceMultiplier?: boolean;
 }
 

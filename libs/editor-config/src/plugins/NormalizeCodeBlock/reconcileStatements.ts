@@ -1,13 +1,13 @@
-import { Editor, Transforms, Path } from 'slate';
-import { getNode } from '@udecode/plate';
-import { getDefined } from '@decipad/utils';
-import { getCodeLineText, incrementLastElementOfPath } from './utils';
 import {
   CodeBlockElement,
   CodeLineElement,
   ELEMENT_CODE_LINE,
-} from '../../elements';
+} from '@decipad/editor-types';
+import { getDefined } from '@decipad/utils';
+import { getNode } from '@udecode/plate';
+import { Editor, Path, Transforms } from 'slate';
 import { getCodeBlockOffsets, reinstateCursorOffsets } from './offsets';
+import { getCodeLineText, incrementLastElementOfPath } from './utils';
 
 function reconcileCodeLineByMergingWithNext(
   editor: Editor,

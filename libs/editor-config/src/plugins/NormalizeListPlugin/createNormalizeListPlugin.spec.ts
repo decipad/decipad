@@ -1,13 +1,13 @@
-import { Editor } from 'slate';
-import { createEditorPlugins, TElement } from '@udecode/plate';
 import {
   Element,
-  ELEMENT_OL,
-  ELEMENT_UL,
-  ELEMENT_PARAGRAPH,
   ELEMENT_LI,
   ELEMENT_LIC,
-} from '../../elements';
+  ELEMENT_OL,
+  ELEMENT_PARAGRAPH,
+  ELEMENT_UL,
+} from '@decipad/editor-types';
+import { createEditorPlugins, TElement } from '@udecode/plate';
+import { Editor } from 'slate';
 import { createNormalizeListPlugin } from './createNormalizeListPlugin';
 
 let editor: Editor;

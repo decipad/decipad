@@ -1,4 +1,4 @@
-import { marks } from '@decipad/editor-config';
+import { marks } from '@decipad/editor-types';
 import { icons } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { PortalBody } from '@udecode/plate';

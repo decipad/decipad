@@ -1,11 +1,11 @@
+import { types } from '@decipad/editor-config';
 import { atoms } from '@decipad/ui';
-import { useEditorState, isSelectionExpanded } from '@udecode/plate';
+import { isSelectionExpanded, useEditorState } from '@udecode/plate';
 import { Editor } from 'slate';
 import { useReadOnly, useSelected } from 'slate-react';
-import { PlateComponent } from '../../types';
 import { DraggableBlock } from '../block-management';
 
-export const Paragraph: PlateComponent = ({
+export const Paragraph: types.PlateComponent = ({
   attributes,
   children,
   element,

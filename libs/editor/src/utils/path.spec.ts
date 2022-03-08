@@ -1,10 +1,10 @@
+import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { createEditorPlugins, SPEditor } from '@udecode/plate';
 import {
   getBlockParentPath,
   requireBlockParentPath,
   requirePathBelowBlock,
 } from './path';
-import { ELEMENT_PARAGRAPH } from '../elements';
 
 let editor: SPEditor;
 beforeEach(() => {

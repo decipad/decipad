@@ -1,20 +1,20 @@
 /* eslint-disable no-param-reassign */
 import {
+  CodeBlockElement,
+  ELEMENT_CODE_BLOCK,
+  ELEMENT_CODE_LINE,
+} from '@decipad/editor-types';
+import {
   getPlatePluginWithOverrides,
   TNode,
   WithOverride,
   wrapNodes,
 } from '@udecode/plate';
-import { Text, Node, Element, NodeEntry, Transforms } from 'slate';
-import { splitCodeIntoStatements } from './splitCodeIntoStatements';
-import { reconcileStatements } from './reconcileStatements';
-import { codeBlockToCode } from './codeBlockToCode';
-import {
-  CodeBlockElement,
-  ELEMENT_CODE_BLOCK,
-  ELEMENT_CODE_LINE,
-} from '../../elements';
+import { Element, Node, NodeEntry, Text, Transforms } from 'slate';
 import { normalizeExcessProperties } from '../../utils/normalize';
+import { codeBlockToCode } from './codeBlockToCode';
+import { reconcileStatements } from './reconcileStatements';
+import { splitCodeIntoStatements } from './splitCodeIntoStatements';
 
 const withNormalizeCodeBlock = (): WithOverride => (editor) => {
   const { normalizeNode } = editor;

@@ -1,8 +1,7 @@
-import { Editor } from 'slate';
+import { ELEMENT_PARAGRAPH, MARK_BOLD } from '@decipad/editor-types';
 import { createEditorPlugins, TDescendant } from '@udecode/plate';
+import { Editor } from 'slate';
 import { createNormalizeTextPlugin } from './createNormalizeTextPlugin';
-import { ELEMENT_PARAGRAPH } from '../../elements';
-import { MARK_BOLD } from '../../marks';
 
 let editor: Editor;
 beforeEach(() => {

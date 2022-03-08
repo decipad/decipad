@@ -1,8 +1,8 @@
+import { types } from '@decipad/editor-config';
 import { atoms } from '@decipad/ui';
-import { PlateComponent } from '../../types';
 import { DraggableBlock } from '../block-management';
 
-export const Blockquote: PlateComponent = ({
+export const Blockquote: types.PlateComponent = ({
   attributes,
   children,
   element,

@@ -5,9 +5,9 @@ import { ErrSpec, InferError } from './InferError';
 import { TUnit, TUnits, Units } from './unit-type';
 
 export interface SerializedFraction {
-  n: bigint | number;
-  d: bigint | number;
-  s: bigint | number;
+  n: bigint;
+  d: bigint;
+  s: bigint;
 }
 
 export type SerializedUnit = TUnit<SerializedFraction>;

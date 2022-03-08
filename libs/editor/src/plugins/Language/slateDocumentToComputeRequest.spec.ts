@@ -1,17 +1,17 @@
-import { ParsedBlock, prettyPrintAST } from '@decipad/language';
+import { types } from '@decipad/editor-config';
 import {
-  ELEMENT_INPUT,
-  ELEMENT_RANGE_INPUT,
-  ELEMENT_TABLE_INPUT,
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
-  ELEMENT_PARAGRAPH,
   ELEMENT_H1,
-} from '../../elements';
-import { TableData } from '../../types';
+  ELEMENT_INPUT,
+  ELEMENT_PARAGRAPH,
+  ELEMENT_RANGE_INPUT,
+  ELEMENT_TABLE_INPUT,
+} from '@decipad/editor-types';
+import { ParsedBlock, prettyPrintAST } from '@decipad/language';
 import { slateDocumentToComputeRequest } from './slateDocumentToComputeRequest';
 
-const testTableData: TableData = {
+const testTableData: types.TableData = {
   variableName: 'TheTitle',
   columns: [
     {

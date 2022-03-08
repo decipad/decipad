@@ -1,7 +1,10 @@
+import { types } from '@decipad/editor-config';
 import { atoms } from '@decipad/ui';
-import { PlateComponent } from '../../types';
 
-export const CodeVariable: PlateComponent = ({ attributes, children }) => {
+export const CodeVariable: types.PlateComponent = ({
+  attributes,
+  children,
+}) => {
   return (
     <span {...attributes}>
       <atoms.CodeVariable>{children}</atoms.CodeVariable>

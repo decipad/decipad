@@ -1,12 +1,12 @@
 /* eslint-disable no-param-reassign */
+import { ELEMENT_LINK } from '@decipad/editor-types';
 import {
-  WithOverride,
-  TNode,
   getPlatePluginWithOverrides,
   isElement,
+  TNode,
+  WithOverride,
 } from '@udecode/plate';
 import { Node, NodeEntry, Transforms } from 'slate';
-import { ELEMENT_LINK } from '../../elements';
 import { normalizeExcessProperties } from '../../utils/normalize';
 
 const withNormalizeLink = (): WithOverride => (editor) => {

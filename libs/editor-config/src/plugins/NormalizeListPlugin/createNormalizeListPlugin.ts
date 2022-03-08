@@ -1,20 +1,20 @@
 /* eslint-disable no-param-reassign */
 import {
-  WithOverride,
-  TNode,
-  getPlatePluginWithOverrides,
-  isElement,
-  isText,
-  wrapNodes,
-  insertNodes,
-} from '@udecode/plate';
-import { Node, NodeEntry, Transforms } from 'slate';
-import {
-  ELEMENT_UL,
-  ELEMENT_OL,
   ELEMENT_LI,
   ELEMENT_LIC,
-} from '../../elements';
+  ELEMENT_OL,
+  ELEMENT_UL,
+} from '@decipad/editor-types';
+import {
+  getPlatePluginWithOverrides,
+  insertNodes,
+  isElement,
+  isText,
+  TNode,
+  WithOverride,
+  wrapNodes,
+} from '@udecode/plate';
+import { Node, NodeEntry, Transforms } from 'slate';
 import { normalizeExcessProperties } from '../../utils/normalize';
 
 const withNormalizeList = (): WithOverride => (editor) => {

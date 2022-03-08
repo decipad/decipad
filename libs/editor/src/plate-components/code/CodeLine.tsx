@@ -1,19 +1,23 @@
+import { types } from '@decipad/editor-config';
+import { ELEMENT_CODE_LINE, ELEMENT_INPUT } from '@decipad/editor-types';
 import {
   IdentifiedResult,
-  isSyntaxError,
   isBracketError,
+  isSyntaxError,
 } from '@decipad/language';
 import { useResults } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
 import { organisms } from '@decipad/ui';
-import { ReactEditor } from 'slate-react';
 import { useEditorState } from '@udecode/plate';
-import { Editor, Transforms, Node } from 'slate';
-import { PlateComponent } from '../../types';
-import { useComputer } from '../../contexts/Computer';
-import { ELEMENT_CODE_LINE, ELEMENT_INPUT } from '../../elements';
+import { Editor, Node, Transforms } from 'slate';
+import { ReactEditor } from 'slate-react';
+import { useComputer } from '../../contexts';
 
-export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
+export const CodeLine: types.PlateComponent = ({
+  attributes,
+  children,
+  element,
+}) => {
   const editor = useEditorState();
 
   if (!element || element.type !== ELEMENT_CODE_LINE) {

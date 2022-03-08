@@ -1,7 +1,10 @@
+import { types } from '@decipad/editor-config';
 import { atoms } from '@decipad/ui';
-import { PlateComponent } from '../../../types';
 
-export const Strikethrough: PlateComponent = ({ attributes, children }) => {
+export const Strikethrough: types.PlateComponent = ({
+  attributes,
+  children,
+}) => {
   return (
     <span {...attributes}>
       <atoms.Strikethrough>{children}</atoms.Strikethrough>

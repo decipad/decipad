@@ -1,4 +1,5 @@
-import { elements, marks, types } from '@decipad/editor-config';
+import { types } from '@decipad/editor-config';
+import { ElementKind, kinds, marks } from '@decipad/editor-types';
 import { ImportDataElement } from '@decipad/ui';
 import {
   Blockquote,
@@ -38,7 +39,7 @@ const {
   ELEMENT_RANGE_INPUT,
   ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
-} = elements;
+} = kinds;
 
 const {
   MARK_BOLD,
@@ -49,7 +50,7 @@ const {
 } = marks;
 
 export type PlateComponents = Partial<
-  Record<elements.ElementKind | marks.MarkKind, types.PlateComponent>
+  Record<ElementKind | marks.MarkKind, types.PlateComponent>
 >;
 
 export const components: PlateComponents = {

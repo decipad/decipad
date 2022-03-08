@@ -1,6 +1,6 @@
+import { ELEMENT_CODE_LINE, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { createEditorPlugins, SPEditor } from '@udecode/plate';
 import { createAutoPairsPlugin } from './createAutoPairsPlugin';
-import { ELEMENT_CODE_LINE, ELEMENT_PARAGRAPH } from '../../elements';
 
 const insert = (editor: SPEditor, key: string) => {
   const event = new KeyboardEvent('keydown', { key, cancelable: true });

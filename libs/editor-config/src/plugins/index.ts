@@ -7,7 +7,6 @@ export * from './DocSync/useDocSync';
 export * from './ExternalData/useExternalDataPlugin';
 export * from './FetchData/useFetchDataPlugin';
 export * from './Link/createLinkPlugin';
-export * from './Marks/createMarksPlugins';
 export * from './NormalizeCodeBlock/createNormalizeCodeBlockPlugin';
 export * from './NormalizeEditor/createNormalizeEditorPlugin';
 export * from './NormalizeElementId/createNormalizeElementIdPlugin';

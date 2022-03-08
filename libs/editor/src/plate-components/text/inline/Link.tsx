@@ -1,9 +1,13 @@
-import { atoms } from '@decipad/ui';
+import { types } from '@decipad/editor-config';
+import { ELEMENT_LINK } from '@decipad/editor-types';
 import { useSafeState } from '@decipad/react-utils';
-import { PlateComponent } from '../../../types';
-import { ELEMENT_LINK } from '../../../elements';
+import { atoms } from '@decipad/ui';
 
-export const Link: PlateComponent = ({ attributes, children, element }) => {
+export const Link: types.PlateComponent = ({
+  attributes,
+  children,
+  element,
+}) => {
   if ('data-slate-leaf' in attributes) {
     throw new Error('Link is not a leaf');
   }

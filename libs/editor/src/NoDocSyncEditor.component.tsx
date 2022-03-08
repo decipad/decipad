@@ -1,10 +1,4 @@
-import {
-  components,
-  configuration,
-  contexts,
-  plateComponents,
-  plugins,
-} from '@decipad/editor-config';
+import { plugins } from '@decipad/editor-config';
 import { ResultsContext } from '@decipad/react-contexts';
 import { ProgramBlocksContextProvider } from '@decipad/ui';
 import { Plate, PlateProps, useStoreEditorRef } from '@udecode/plate';
@@ -12,6 +6,9 @@ import { nanoid } from 'nanoid';
 import { FC, useMemo, useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
+import { Tooltip } from './components';
+import * as configuration from './configuration';
+import * as contexts from './contexts';
 import { emptyNotebook, introNotebook } from './exampleNotebooks';
 import { editorProgramBlocks, useLanguagePlugin } from './plugins';
 import { POPULATE_PLAYGROUND } from './utils/storage';
@@ -36,7 +33,7 @@ export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
           id={editorId}
           plugins={editorPlugins}
           options={configuration.options}
-          components={plateComponents.all()}
+          components={configuration.components}
           initialValue={
             window.localStorage.getItem(POPULATE_PLAYGROUND) === 'true'
               ? introNotebook()
@@ -44,7 +41,7 @@ export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
           }
           {...props}
         >
-          <components.Tooltip />
+          <Tooltip />
         </Plate>
       </ProgramBlocksContextProvider>
     </ResultsContext.Provider>

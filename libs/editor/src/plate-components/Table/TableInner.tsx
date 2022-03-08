@@ -1,22 +1,20 @@
-import { FC } from 'react';
-
+import { TableData } from '@decipad/editor-types';
 import { organisms } from '@decipad/ui';
-
+import { FC } from 'react';
 import { useReadOnly } from 'slate-react';
+import { useComputer } from '../../contexts';
+import { formatCell } from '../../utils/formatCell';
+import { parseCell } from '../../utils/parseCell';
 import {
-  changeVariableName,
   addColumn,
   addRow,
   changeCell,
   changeColumnName,
   changeColumnType,
+  changeVariableName,
   removeColumn,
   removeRow,
 } from './actions';
-import { TableData } from '../../types';
-import { parseCell } from '../../utils/parseCell';
-import { useComputer } from '../../contexts/Computer';
-import { formatCell } from '../../utils/formatCell';
 
 interface TableInnerProps {
   value: TableData;

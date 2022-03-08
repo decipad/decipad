@@ -1,6 +1,10 @@
-import { Editor } from 'slate';
+import {
+  Element,
+  ELEMENT_FETCH,
+  ELEMENT_TABLE_INPUT,
+} from '@decipad/editor-types';
 import { createEditorPlugins, TElement } from '@udecode/plate';
-import { Element, ELEMENT_TABLE_INPUT, ELEMENT_FETCH } from '../../elements';
+import { Editor } from 'slate';
 import { createNormalizeVoidPlugin } from './createNormalizeVoidPlugin';
 
 let editor: Editor;

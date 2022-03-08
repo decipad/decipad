@@ -1,7 +1,7 @@
+import { types } from '@decipad/editor-config';
 import { atoms } from '@decipad/ui';
-import { PlateComponent } from '../../../types';
 
-export const Bold: PlateComponent = ({ attributes, children }) => {
+export const Bold: types.PlateComponent = ({ attributes, children }) => {
   return (
     <span {...attributes}>
       <atoms.Bold>{children}</atoms.Bold>
