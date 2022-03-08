@@ -3,7 +3,7 @@ import {
   ELEMENT_CODE_LINE,
   InteractiveElement,
   Node,
-} from '@decipad/editor/types';
+} from '@decipad/editor-types';
 import { ComputeRequest, Program } from '@decipad/language';
 import { getCodeFromBlock } from './common';
 import {

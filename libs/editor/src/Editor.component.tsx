@@ -6,7 +6,7 @@ import {
 } from '@decipad/ui';
 import { identity } from '@decipad/utils';
 import { captureException } from '@sentry/react';
-import { Plate, useStoreEditorRef } from '@udecode/plate';
+import { Plate, PlatePluginComponent, useStoreEditorRef } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { FC, useEffect, useMemo, useState } from 'react';
 import { DndProvider } from 'react-dnd';
@@ -101,7 +101,7 @@ const EditorInternal = ({ padId, authSecret, readOnly }: EditorProps) => {
               plugins={editorPlugins}
               options={configuration.options}
               components={
-                configuration.components as configuration.PlateComponents
+                configuration.components as Record<string, PlatePluginComponent>
               }
               editableProps={{ readOnly }}
             >

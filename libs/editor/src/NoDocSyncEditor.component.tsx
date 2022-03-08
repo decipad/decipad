@@ -1,7 +1,12 @@
 import { plugins } from '@decipad/editor-config';
 import { ResultsContext } from '@decipad/react-contexts';
 import { ProgramBlocksContextProvider } from '@decipad/ui';
-import { Plate, PlateProps, useStoreEditorRef } from '@udecode/plate';
+import {
+  Plate,
+  PlatePluginComponent,
+  PlateProps,
+  useStoreEditorRef,
+} from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { FC, useMemo, useState } from 'react';
 import { DndProvider } from 'react-dnd';
@@ -33,7 +38,9 @@ export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
           id={editorId}
           plugins={editorPlugins}
           options={configuration.options}
-          components={configuration.components}
+          components={
+            configuration.components as Record<string, PlatePluginComponent>
+          }
           initialValue={
             window.localStorage.getItem(POPULATE_PLAYGROUND) === 'true'
               ? introNotebook()

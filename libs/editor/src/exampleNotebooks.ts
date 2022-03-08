@@ -1,8 +1,8 @@
-import { elements } from '@decipad/editor-config';
+import { Editor } from '@decipad/editor-types';
 import Fraction from '@decipad/fraction';
 import { nanoid } from 'nanoid';
 
-export const emptyNotebook = (): elements.Editor['children'] => [
+export const emptyNotebook = (): Editor['children'] => [
   {
     type: 'h1',
     id: nanoid(),
@@ -23,7 +23,7 @@ export const emptyNotebook = (): elements.Editor['children'] => [
   },
 ];
 
-export const introNotebook = (): elements.Editor['children'] => [
+export const introNotebook = (): Editor['children'] => [
   {
     children: [
       {

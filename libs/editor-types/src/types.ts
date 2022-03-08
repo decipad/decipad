@@ -128,6 +128,12 @@ export interface RangeElement extends BaseElement {
   variableName: string;
 }
 
+export type InteractiveElement =
+  | FetchElement
+  | InputElement
+  | RangeElement
+  | TableElement;
+
 export interface PlotElement extends BaseElement {
   type: typeof ELEMENT_PLOT;
   sourceVarName: string;
@@ -173,11 +179,8 @@ export type BlockElement =
   | ListItemElement
   | ListItemContentElement
   // Special elements
-  | FetchElement
-  | TableElement
   | PlotElement
-  | RangeElement
-  | InputElement;
+  | InteractiveElement;
 type InlineElement = LinkElement;
 export type Element = BlockElement | InlineElement;
 
