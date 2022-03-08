@@ -172,6 +172,7 @@ export type Editor = Omit<SlateEditor & SPEditor & ReactEditor, 'children'> & {
       | H2Element
       | H3Element
       | TableElement
+      | PlotElement
       | ParagraphElement
       | BlockquoteElement
       | CodeBlockElement

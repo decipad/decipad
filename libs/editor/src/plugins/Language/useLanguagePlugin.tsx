@@ -103,7 +103,11 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
     languagePlugin: useMemo(
       () => ({
         onChange: (editor) => () => {
-          computeRequests.next(slateDocumentToComputeRequest(editor.children));
+          computeRequests.next(
+            slateDocumentToComputeRequest(
+              (editor as unknown as Editor).children
+            )
+          );
           cursors.next(getCursorPos(editor));
         },
         decorate:

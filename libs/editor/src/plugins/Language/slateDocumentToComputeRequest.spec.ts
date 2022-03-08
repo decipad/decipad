@@ -1,5 +1,9 @@
 import { ParsedBlock, prettyPrintAST } from '@decipad/language';
-import { ELEMENT_TABLE_INPUT, TableElement } from '@decipad/editor-types';
+import {
+  ELEMENT_H1,
+  ELEMENT_TABLE_INPUT,
+  TableElement,
+} from '@decipad/editor-types';
 import { TableData } from '../../types';
 import { slateDocumentToComputeRequest } from './slateDocumentToComputeRequest';
 
@@ -32,7 +36,10 @@ const table: TableElement = {
 };
 
 it('can find tables in the document', () => {
-  const { program } = slateDocumentToComputeRequest([table]);
+  const { program } = slateDocumentToComputeRequest([
+    { type: ELEMENT_H1, id: 'h1id', children: [{ text: '' }] },
+    table,
+  ]);
 
   expect(prettyPrintAST((program[0] as ParsedBlock).block))
     .toMatchInlineSnapshot(`

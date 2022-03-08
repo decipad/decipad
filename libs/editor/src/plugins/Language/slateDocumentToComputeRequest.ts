@@ -4,7 +4,7 @@ import {
   ELEMENT_CODE_LINE,
   ELEMENT_FETCH,
   ELEMENT_PLOT,
-  Element,
+  Editor,
   FetchElement,
 } from '@decipad/editor-types';
 import { getCodeFromBlock, getAssignmentBlock, getRefBlock } from './common';
@@ -15,7 +15,7 @@ import {
 } from './extractTable';
 
 export function slateDocumentToComputeRequest(
-  slateDoc: Element[]
+  slateDoc: Editor['children']
 ): ComputeRequest {
   const program: Program = [];
 
