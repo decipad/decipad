@@ -1,0 +1,25 @@
+import { elements } from '@decipad/editor-config';
+import { insertNodes, TDescendant, TEditor } from '@udecode/plate';
+import { Path } from 'slate';
+import { requirePathBelowBlock } from './path';
+
+const tableElement = {
+  type: elements.ELEMENT_TABLE_INPUT,
+  tableData: {
+    variableName: '',
+    columns: [
+      {
+        columnName: '',
+        cells: ['', '', ''],
+        cellType: { kind: 'string' },
+      },
+    ],
+  },
+  children: [],
+} as const;
+
+export const insertTableBelow = (editor: TEditor, path: Path): void => {
+  insertNodes<TDescendant>(editor, tableElement, {
+    at: requirePathBelowBlock(editor, path),
+  });
+};
