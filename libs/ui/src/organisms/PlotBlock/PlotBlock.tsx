@@ -2,23 +2,23 @@ import { css } from '@emotion/react';
 import type { ComponentProps } from 'react';
 import { FC } from 'react';
 import { ErrorMessage } from '../../atoms';
-import { code, cssVar, grey200 } from '../../primitives';
+import { cssVar } from '../../primitives';
+import { blockAlignment } from '../../styles';
 import { PlotParams } from '../PlotParams/PlotParams';
 import { PlotResult } from '../PlotResult/PlotResult';
 
-const plotBlockStyles = css(code, {
-  border: `1px solid ${grey200.rgb}`,
-  borderRadius: '12px',
+const plotBlockStyles = css({
   overflow: 'hidden',
-  margin: '16px 0',
-  marginBottom: '0px',
+  marginTop: blockAlignment.plot.paddingTop,
+  border: `1px solid ${cssVar('strongHighlightColor')}`,
+  borderRadius: '12px',
 });
 
 const plotStyles = css({
-  backgroundColor: cssVar('highlightColor'),
   display: 'grid',
   padding: '8px',
   paddingBottom: '4px',
+  backgroundColor: cssVar('highlightColor'),
 });
 
 interface PlotBlockProps {

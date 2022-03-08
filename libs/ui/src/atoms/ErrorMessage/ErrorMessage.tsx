@@ -1,11 +1,8 @@
 import { FC } from 'react';
 import { css } from '@emotion/react';
-import { red500 } from '../../primitives';
+import { p16Bold, red500, setCssVar } from '../../primitives';
 
-const errorStyles = css({
-  color: red500.rgb,
-  fontWeight: 'bold',
-});
+const errorStyles = css(p16Bold, setCssVar('currentTextColor', red500.rgb));
 
 export const ErrorMessage = ({
   message,

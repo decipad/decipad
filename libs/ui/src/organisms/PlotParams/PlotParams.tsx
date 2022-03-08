@@ -5,15 +5,18 @@ import { p12Medium } from '../../primitives';
 
 type StringSetter = (str: string) => void;
 
-type MarkType =
-  | 'bar'
-  | 'circle'
-  | 'square'
-  | 'tick'
-  | 'line'
-  | 'area'
-  | 'point'
-  | 'arc';
+const markTypes = [
+  'bar',
+  'circle',
+  'square',
+  'tick',
+  'line',
+  'area',
+  'point',
+  'arc',
+] as const;
+type MarkType = typeof markTypes[number];
+
 interface PlotParamsProps {
   sourceVarName: string;
   sourceVarNameOptions: string[];
@@ -40,17 +43,6 @@ interface SelectInputProps {
   setValue: StringSetter;
   children: ReactNode;
 }
-
-const markTypes: Array<MarkType> = [
-  'bar',
-  'circle',
-  'square',
-  'tick',
-  'line',
-  'area',
-  'point',
-  'arc',
-];
 
 const selectStyles = css({
   ...p12Medium,
