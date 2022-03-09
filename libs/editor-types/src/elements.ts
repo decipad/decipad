@@ -6,7 +6,6 @@ import {
 } from 'slate';
 import { ReactEditor } from 'slate-react';
 import {
-  MarkKind,
   ElementKind,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CODE_BLOCK,
@@ -23,6 +22,7 @@ import {
   ELEMENT_PLOT,
   ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
+  MarkKind,
 } from '.';
 import { TableData } from './tables';
 
@@ -181,6 +181,8 @@ export type Editor = Omit<SlateEditor & SPEditor & ReactEditor, 'children'> & {
       | FetchElement
     >
   ];
+  onChange: SlateEditor['onChange'];
+  apply: SlateEditor['apply'];
 };
 
 type InlineDescendant = InlineElement | RichText;

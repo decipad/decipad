@@ -1,8 +1,9 @@
-import { Operation, Editor as SlateEditor } from 'slate';
+import type { Editor } from '@decipad/editor-types';
+import { Editor as SlateEditor, Operation } from 'slate';
 import { HistoryEditor } from 'slate-history';
+import { ReactEditor } from 'slate-react';
 import invariant from 'tiny-invariant';
 import * as Y from 'yjs';
-import { Editor } from '@decipad/editor-types';
 import { applyYjsEvents } from '../applyToSlate';
 import applySlateOps from '../applyToYjs';
 import { SharedType, slateYjsSymbol } from '../model';
@@ -14,6 +15,7 @@ const SHARED_TYPES: WeakMap<Editor, SharedType> = new WeakMap();
 
 export interface YjsEditor extends Editor {
   sharedType: SharedType;
+  onChange: ReactEditor['onChange'];
 }
 
 export type WithYjsOptions = {
@@ -138,7 +140,6 @@ export function withYjs<T extends Editor>(
 
   const { apply, onChange } = e;
 
-  // @ts-expect-error TODO
   e.apply = (op: Operation) => {
     trackLocalOperations(e, op);
 
@@ -151,7 +152,6 @@ export function withYjs<T extends Editor>(
     }
   };
 
-  // @ts-expect-error TODO
   e.onChange = () => {
     applyLocalOperations(e);
 

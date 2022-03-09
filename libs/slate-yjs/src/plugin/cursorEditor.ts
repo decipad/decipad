@@ -45,7 +45,6 @@ export function withCursor<T extends YjsEditor>(
 
   const { onChange } = editor;
 
-  // @ts-expect-error TODO
   e.onChange = () => {
     setTimeout(() => CursorEditor.updateCursor(e), 0);
 
