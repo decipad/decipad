@@ -12,10 +12,6 @@ const plotResult: ComponentProps<typeof PlotBlock>['result'] = {
   onError: (err: Error) => {
     throw err;
   },
-  onNewView: () => {
-    // eslint-disable-next-line no-console
-    console.log('new view');
-  },
   spec: {
     $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
     data: { name: 'table' },

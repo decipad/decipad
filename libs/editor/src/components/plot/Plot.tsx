@@ -2,7 +2,6 @@ import { ELEMENT_PLOT } from '@decipad/editor-types';
 import { Result } from '@decipad/language';
 import { useResults } from '@decipad/react-contexts';
 import { organisms } from '@decipad/ui';
-import { noop } from '@decipad/utils';
 import { useEditorState } from '@udecode/plate';
 import { dequal } from 'dequal';
 import type { ComponentProps } from 'react';
@@ -116,7 +115,6 @@ export const PlotBlock: PlateComponent = ({
     spec: specFromType(result?.type, element),
     data: resultToPlotResultData(result as Result<'table'>, element),
     onError: (err: Error) => setError(err.message),
-    onNewView: noop,
   };
 
   const {

@@ -1,8 +1,8 @@
+import { css } from '@emotion/react';
 import { FC } from 'react';
+import { useResizeDetector } from 'react-resize-detector';
 import { VegaLite } from 'react-vega';
 import { VegaProps } from 'react-vega/lib/Vega';
-import { useResizeDetector } from 'react-resize-detector';
-import { css } from '@emotion/react';
 
 const GOLDEN_RATIO = 1.618;
 const SUBTRACT_MARGIN = 230;
@@ -11,7 +11,6 @@ interface PlotResultProps {
   spec?: NonNullable<VegaProps['spec']>;
   data?: NonNullable<VegaProps['data']>;
   onError: VegaProps['onError'];
-  onNewView: VegaProps['onNewView'];
 }
 
 const containerStyles = css({
@@ -23,7 +22,6 @@ export const PlotResult = ({
   spec,
   data,
   onError,
-  onNewView,
 }: PlotResultProps): ReturnType<FC> => {
   const size = useResizeDetector({
     handleHeight: false,
@@ -42,7 +40,6 @@ export const PlotResult = ({
         width={width}
         height={height}
         onError={onError}
-        onNewView={onNewView}
         actions={false}
       />
     </div>

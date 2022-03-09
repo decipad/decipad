@@ -1,14 +1,10 @@
-import type { ComponentProps } from 'react';
 import { Meta, Story } from '@storybook/react';
+import type { ComponentProps } from 'react';
 import { PlotResult } from './PlotResult';
 
 const params: ComponentProps<typeof PlotResult> = {
   onError: (err) => {
     throw err;
-  },
-  onNewView: () => {
-    // eslint-disable-next-line no-console
-    console.log('new view');
   },
   spec: {
     $schema: 'https://vega.github.io/schema/vega-lite/v5.json',

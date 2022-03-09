@@ -1,16 +1,16 @@
-import type { ComponentProps } from 'react';
+import { PlotElement } from '@decipad/editor-types';
+import Fraction from '@decipad/fraction';
 import {
+  convertToMultiplierUnit,
+  OneResult,
   Result,
   SerializedType,
-  OneResult,
   stringifyUnits,
-  convertToMultiplierUnit,
 } from '@decipad/language';
-import Fraction from '@decipad/fraction';
-import { PlotElement } from '@decipad/editor-types';
 import { organisms } from '@decipad/ui';
+import type { ComponentProps } from 'react';
 
-type DisplayProps = {
+export type DisplayProps = {
   sourceVarName: string;
   markType: PlotElement['markType'];
   xColumnName: string;
