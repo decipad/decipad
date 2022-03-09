@@ -104,8 +104,7 @@ export const useUploadDataPlugin = ({
             fileName: file.file.name,
             fileType: file.file.type,
           });
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        } catch (err: any) {
+        } catch (err) {
           file.error = err.message;
         }
         if (!file.error) {

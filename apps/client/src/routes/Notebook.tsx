@@ -42,7 +42,7 @@ export const Notebook = ({ notebookId }: NotebookProps): ReturnType<FC> => {
   const secret = new URLSearchParams(search).get('secret') ?? undefined;
 
   // State
-  const [shareToggleActive, setShareToggleActive] = useState(false);
+  const [sharingActive, setSharingActive] = useState(false);
   const [shareSecretKey, setShareSecretKey] = useState('');
 
   // Queries
@@ -71,10 +71,10 @@ export const Notebook = ({ notebookId }: NotebookProps): ReturnType<FC> => {
   // Set the share toggle button to be active if the notebook has secrets
   useEffect(() => {
     if (notebook && notebook.access.secrets.length > 0) {
-      setShareToggleActive(true);
+      setSharingActive(true);
       setShareSecretKey(notebook.access.secrets[0].secret);
     } else {
-      setShareToggleActive(false);
+      setSharingActive(false);
       setShareSecretKey('');
     }
   }, [notebook]);
@@ -86,7 +86,7 @@ export const Notebook = ({ notebookId }: NotebookProps): ReturnType<FC> => {
   );
 
   const onShareToggleClick = async () => {
-    if (shareToggleActive) {
+    if (sharingActive) {
       unshareNotebook();
       setShareSecretKey('');
     } else {
@@ -136,7 +136,7 @@ export const Notebook = ({ notebookId }: NotebookProps): ReturnType<FC> => {
         usersWithAccess={notebook.access.users}
         permission={notebook.myPermissionType}
         link={notebookUrlWithSecret}
-        shareToggleActive={shareToggleActive}
+        sharingActive={sharingActive}
         onToggleShare={onShareToggleClick}
         onDuplicateNotebook={onDuplicateNotebook}
       />
