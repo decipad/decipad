@@ -8,8 +8,6 @@ import { captureException } from '@sentry/react';
 import { Plate, PlatePluginComponent, useStoreEditorRef } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { FC, useEffect, useMemo, useState } from 'react';
-import { DndProvider } from 'react-dnd';
-import { HTML5Backend } from 'react-dnd-html5-backend';
 import { DropFile, Tooltip } from './components';
 import { components, options, plugins } from './configuration';
 import { ComputerContextProvider } from './contexts/Computer';
@@ -118,10 +116,8 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
 
 export const Editor = (props: EditorProps): ReturnType<FC> => {
   return (
-    <DndProvider backend={HTML5Backend}>
-      <ComputerContextProvider>
-        <EditorInternal key={props.notebookId} {...props} />
-      </ComputerContextProvider>
-    </DndProvider>
+    <ComputerContextProvider>
+      <EditorInternal key={props.notebookId} {...props} />
+    </ComputerContextProvider>
   );
 };

@@ -14,5 +14,14 @@
       "source.organizeImports": true
     }
   },
-  "cSpell.words": ["Buildable", "cacheable", "frontends", "nrwl", "Topbar"]
+  "cSpell.words": [
+    "Buildable",
+    "cacheable",
+    "DECI",
+    "frontends",
+    "GOOGLESHEETS",
+    "NEXTAUTH",
+    "nrwl",
+    "Topbar"
+  ]
 }

@@ -30,6 +30,7 @@ const envVarNames = [
   'DISCORD_PUBLIC_KEY',
   'DISCORD_APP_ID',
   'NODE_OPTIONS',
+  'ARC_STATIC_SPA',
 ];
 
 function getEnvVar(name) {
@@ -97,7 +98,6 @@ async function esBuildOptions(env) {
 }
 
 const env = getEnv();
-console.log('Env vars:\n', env);
 printEnv(env);
 console.log('');
 
