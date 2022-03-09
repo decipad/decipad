@@ -12,7 +12,7 @@ import { PermissionType } from "./../../../../../__generated__/globalTypes";
 export interface GetPadById_getPadById_access_users_user {
   __typename: "User";
   id: string;
-  name: string | null;
+  name: string;
 }
 
 export interface GetPadById_getPadById_access_users {
