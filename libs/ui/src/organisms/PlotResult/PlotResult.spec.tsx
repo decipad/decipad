@@ -30,7 +30,7 @@ const plotResult: ComponentProps<typeof PlotResult> = {
 // cannot test this component in this environment because Vega will not work on JSDOM
 
 // eslint-disable-next-line jest/no-disabled-tests
-it.skip('renders', async () => {
+it('renders', async () => {
   const { findByRole } = render(<PlotResult {...plotResult} />);
-  expect(await findByRole('Vega visualization')).toBeVisible();
+  expect(await findByRole('graphics-document')).toBeVisible();
 });
