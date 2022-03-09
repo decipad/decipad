@@ -181,8 +181,6 @@ export type Editor = Omit<SlateEditor & SPEditor & ReactEditor, 'children'> & {
       | FetchElement
     >
   ];
-  onChange: SlateEditor['onChange'];
-  apply: SlateEditor['apply'];
 };
 
 type InlineDescendant = InlineElement | RichText;

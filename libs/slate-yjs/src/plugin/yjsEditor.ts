@@ -1,7 +1,6 @@
 import type { Editor } from '@decipad/editor-types';
 import { Editor as SlateEditor, Operation } from 'slate';
 import { HistoryEditor } from 'slate-history';
-import { ReactEditor } from 'slate-react';
 import invariant from 'tiny-invariant';
 import * as Y from 'yjs';
 import { applyYjsEvents } from '../applyToSlate';
@@ -15,7 +14,8 @@ const SHARED_TYPES: WeakMap<Editor, SharedType> = new WeakMap();
 
 export interface YjsEditor extends Editor {
   sharedType: SharedType;
-  onChange: ReactEditor['onChange'];
+  onChange: SlateEditor['onChange'];
+  apply: SlateEditor['apply'];
 }
 
 export type WithYjsOptions = {
