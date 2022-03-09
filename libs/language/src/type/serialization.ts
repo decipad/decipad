@@ -1,4 +1,3 @@
-import { getDefined } from '@decipad/utils';
 import { buildType as t, Type } from '..';
 import { Time } from '../date';
 import { F } from '../utils';
@@ -87,9 +86,11 @@ export function serializeType(type: Type): SerializedType {
   throw new Error(`panic: serializing invalid type ${type.type}`);
 }
 
-export function deserializeUnit(unit: SerializedUnits | null): Units | null {
+export function deserializeUnit(
+  unit: SerializedUnits | undefined | null
+): Units | undefined {
   if (unit == null) {
-    return unit;
+    return undefined;
   }
   return {
     type: 'units',
@@ -97,7 +98,7 @@ export function deserializeUnit(unit: SerializedUnits | null): Units | null {
       ...u,
       multiplier: F(u.multiplier),
       exp: F(u.exp),
-      aliasFor: u.aliasFor && getDefined(deserializeUnit(u.aliasFor)),
+      aliasFor: u.aliasFor ? deserializeUnit(u.aliasFor) : undefined,
     })),
   };
 }
