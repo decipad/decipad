@@ -16,24 +16,18 @@ import { getSecretNotebookLink } from '../lib/secret';
 const Wrapper = styled('div')({
   padding: '0 32px',
   display: 'grid',
-  gridTemplate: `
-    "." auto
-    "editor" 1fr
-    /100%
-  `,
 });
 
 const EditorWrapper = styled('div')({
-  gridArea: 'editor',
+  order: 2,
   width: 'min(100%, 120ch)',
   margin: 'auto',
-  order: 2,
 });
 
 const ErrorWrapper = styled('div')({
+  height: '100%',
   display: 'grid',
   placeItems: 'center',
-  height: '100%',
 });
 
 export interface NotebookProps {
@@ -86,7 +80,6 @@ export const Notebook = ({ notebookId }: NotebookProps): ReturnType<FC> => {
   }, [notebook]);
 
   const notebookUrlWithSecret = getSecretNotebookLink(
-    notebook?.workspace.id || '',
     notebook?.id || '',
     notebook?.name || '',
     shareSecretKey
