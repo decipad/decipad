@@ -5,6 +5,8 @@ import { VegaLite } from 'react-vega';
 import { VegaProps } from 'react-vega/lib/Vega';
 
 const GOLDEN_RATIO = 1.618;
+// by experience, this is the maximum value in pixels added to the width of a chart
+// to accomodate the labels on the right.
 const SUBTRACT_MARGIN = 230;
 
 interface PlotResultProps {
@@ -29,7 +31,8 @@ export const PlotResult = ({
   if (!spec || !data) {
     return null;
   }
-  // TODO: why this constant?
+  // The margin to subtract was inferred by experience of using Vega
+  // with this configuration
   const width = (size.width || 600) - SUBTRACT_MARGIN;
   const height = Math.round(width / GOLDEN_RATIO);
   return (
