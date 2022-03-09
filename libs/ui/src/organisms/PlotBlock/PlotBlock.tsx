@@ -18,7 +18,6 @@ const plotStyles = css({
   display: 'grid',
   padding: '8px',
   paddingBottom: '4px',
-  backgroundColor: cssVar('highlightColor'),
 });
 
 interface PlotBlockProps {
