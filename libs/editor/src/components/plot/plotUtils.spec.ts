@@ -1,5 +1,14 @@
+import Fraction from '@decipad/fraction';
 import { SerializedType } from '@decipad/language';
-import { DisplayProps, specFromType } from './plotUtils';
+import {
+  DisplayProps,
+  resultToPlotResultData,
+  specFromType,
+} from './plotUtils';
+
+function F(n: number) {
+  return new Fraction(n);
+}
 
 const defaultDisplayProps: DisplayProps = {
   sourceVarName: '',
@@ -31,6 +40,7 @@ const tableType: SerializedType = {
     { kind: 'date', date: 'minute' },
     { kind: 'date', date: 'second' },
     { kind: 'date', date: 'millisecond' },
+    { kind: 'number', unit: null },
   ],
   columnNames: [
     'index',
@@ -41,8 +51,21 @@ const tableType: SerializedType = {
     'date-minute',
     'date-second',
     'date-millisecond',
+    'simple-number',
   ],
 };
+
+const tableData = [
+  ['label 1', 'label 2', 'label 3'], // index
+  [100n, 200n, 300n], // date-year
+  [100n, 200n, 300n], // date-month
+  [100n, 200n, 300n], // date-day
+  [100n, 200n, 300n], // date-hour
+  [100n, 200n, 300n], // date-minute
+  [100n, 200n, 300n], // date-second
+  [100n, 200n, 300n], // date-millisecond
+  [F(1), F(2), F(3)], // simple-number
+];
 
 describe('specFromType', () => {
   it('returns no spec if no type is provided', () => {
@@ -219,4 +242,48 @@ describe('specFromType', () => {
   );
 });
 
-// describe('resultToPlotResultData', () => {});
+describe('resultToPlotResultData', () => {
+  it('undefined result gets undefined plot results', () => {
+    expect(resultToPlotResultData(undefined, displayProps())).toBeUndefined();
+  });
+  it('picks columns', () => {
+    expect(
+      resultToPlotResultData(
+        { value: tableData, type: tableType },
+        displayProps({
+          xColumnName: 'index',
+          yColumnName: 'date-year',
+          thetaColumnName: 'date-month',
+          colorColumnName: 'date-day',
+          sizeColumnName: 'simple-number',
+        })
+      )
+    ).toMatchInlineSnapshot(`
+      Object {
+        "table": Array [
+          Object {
+            "date-day": 1970-01-01T00:00:00.100Z,
+            "date-month": 1970-01-01T00:00:00.100Z,
+            "date-year": 1970-01-01T00:00:00.100Z,
+            "index": "label 1",
+            "simple-number": 1,
+          },
+          Object {
+            "date-day": 1970-01-01T00:00:00.200Z,
+            "date-month": 1970-01-01T00:00:00.200Z,
+            "date-year": 1970-01-01T00:00:00.200Z,
+            "index": "label 2",
+            "simple-number": 2,
+          },
+          Object {
+            "date-day": 1970-01-01T00:00:00.300Z,
+            "date-month": 1970-01-01T00:00:00.300Z,
+            "date-year": 1970-01-01T00:00:00.300Z,
+            "index": "label 3",
+            "simple-number": 3,
+          },
+        ],
+      }
+    `);
+  });
+});
