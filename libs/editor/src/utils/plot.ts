@@ -1,13 +1,17 @@
+import { ELEMENT_PLOT, PlotElement } from '@decipad/editor-types';
 import { insertNodes, TEditor } from '@udecode/plate';
 import { Path } from 'slate';
-import { ELEMENT_PLOT, PlotElement } from '@decipad/editor-types';
 import { requirePathBelowBlock } from './path';
 
-const plotElement: PlotElement = {
+const plotElement: Omit<PlotElement, 'id'> = {
   type: ELEMENT_PLOT,
   sourceVarName: '',
   xColumnName: '',
   yColumnName: '',
+  markType: 'bar',
+  thetaColumnName: '',
+  sizeColumnName: '',
+  colorColumnName: '',
   children: [{ text: '' }],
 };
 

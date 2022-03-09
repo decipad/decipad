@@ -1,29 +1,27 @@
-import { FC, useMemo, useState, useEffect } from 'react';
+import { ResultsContext } from '@decipad/react-contexts';
+import {
+  ExternalAuthenticationContextProvider,
+  ProgramBlocksContextProvider,
+} from '@decipad/ui';
+import { identity } from '@decipad/utils';
 import { captureException } from '@sentry/react';
 import { Plate, PlatePluginComponent } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { DndProvider } from 'react-dnd';
-import { HTML5Backend } from 'react-dnd-html5-backend';
-import { identity } from '@decipad/utils';
-import {
-  ProgramBlocksContextProvider,
-  ExternalAuthenticationContextProvider,
-} from '@decipad/ui';
-import { ResultsContext } from '@decipad/react-contexts';
+import { FC, useEffect, useMemo, useState } from 'react';
+import { DropFile, Tooltip } from './components';
 import { components, options, plugins } from './configuration';
+import { ComputerContextProvider } from './contexts/Computer';
 import { useDocSync } from './plugins/DocSync/useDocSync';
+import { useExternalDataPlugin } from './plugins/ExternalData/useExternalDataPlugin';
+import { useFetchDataPlugin } from './plugins/FetchData/useFetchDataPlugin';
 import {
   editorProgramBlocks,
   useLanguagePlugin,
 } from './plugins/Language/useLanguagePlugin';
 import { useNotebookTitlePlugin } from './plugins/NotebookTitle/useNotebookTitlePlugin';
 import { UploadDialogue } from './plugins/UploadData/components/UploadDialogue';
-import { useFetchDataPlugin } from './plugins/FetchData/useFetchDataPlugin';
-import { useExternalDataPlugin } from './plugins/ExternalData/useExternalDataPlugin';
 import { useUploadDataPlugin } from './plugins/UploadData/useUploadDataPlugin';
-import { DropFile, Tooltip } from './components';
-import { ComputerContextProvider } from './contexts/Computer';
-import { useStoreEditorRef } from './contexts/useStoreEditorRef';
+import { useStoreEditorRef } from './utils/useStoreEditorRef';
 
 export interface EditorProps {
   padId: string;
@@ -119,10 +117,8 @@ const EditorInternal = ({ padId, authSecret, readOnly }: EditorProps) => {
 
 export const Editor = (props: EditorProps): ReturnType<FC> => {
   return (
-    <DndProvider backend={HTML5Backend}>
-      <ComputerContextProvider>
-        <EditorInternal key={props.padId} {...props} />
-      </ComputerContextProvider>
-    </DndProvider>
+    <ComputerContextProvider>
+      <EditorInternal key={props.padId} {...props} />
+    </ComputerContextProvider>
   );
 };
