@@ -3,6 +3,7 @@ import {
   PermissionType,
   useDuplicateNotebook,
   useGetNotebookById,
+  useGetWorkspaces,
   useShareNotebookWithSecret,
   useUnshareNotebookWithSecret,
 } from '@decipad/queries';
@@ -51,6 +52,9 @@ export const Notebook = ({ notebookId }: NotebookProps): ReturnType<FC> => {
     secret
   );
 
+  const { data: { workspaces } = {}, refetch: fetchWorkspaces } =
+    useGetWorkspaces();
+
   // Mutations
   const [unshareNotebook] = useUnshareNotebookWithSecret(
     notebook?.id || '',
@@ -95,7 +99,13 @@ export const Notebook = ({ notebookId }: NotebookProps): ReturnType<FC> => {
   };
 
   const onDuplicateNotebook = async () => {
-    const { errors } = await duplicateNotebook();
+    const [firstWorkspace] =
+      workspaces ?? (await fetchWorkspaces({ asdf: 42 })).data.workspaces;
+    const { errors } = await duplicateNotebook({
+      // This callback cannot run from a render where notebook is not defined
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      variables: { id: notebook!.id, targetWorkspace: firstWorkspace.id },
+    });
 
     if (errors) {
       addToast(`Error duplicating notebook: ${errors[0].message}`, {
@@ -103,7 +113,7 @@ export const Notebook = ({ notebookId }: NotebookProps): ReturnType<FC> => {
       });
     }
 
-    history.push(`/workspaces/${notebook?.workspace.id}`);
+    history.push(`/workspaces/${firstWorkspace.id}`);
   };
 
   if (notebookLoading) {
