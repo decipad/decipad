@@ -20,8 +20,6 @@ export const handler = wrapHandler(async function ws(
       throw Boom.unauthorized();
     }
 
-    console.log('authResult:', authResult);
-
     const connId = event.requestContext.connectionId;
     const qs = getDefined(event.queryStringParameters);
     const docId = docIdFromPath(qs.doc || '');
@@ -29,8 +27,19 @@ export const handler = wrapHandler(async function ws(
       throw Boom.notAcceptable('no doc id');
     }
     const resource = `/pads/${docId}`;
-    console.log('will call onConnect');
-    return onConnect(connId, resource, authResult, event);
+    await onConnect(connId, resource, authResult);
+
+    const wsProtocol =
+      event.headers['sec-websocket-protocol'] ||
+      event.headers['Sec-WebSocket-Protocol'];
+    return {
+      statusCode: 200,
+      headers: wsProtocol
+        ? {
+            'Sec-WebSocket-Protocol': wsProtocol,
+          }
+        : {},
+    };
   } catch (err) {
     const e = boomify(err as Error);
     console.error('Error on connect:', e);

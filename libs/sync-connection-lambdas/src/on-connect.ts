@@ -1,5 +1,5 @@
-import { HttpResponse, queues } from '@architect/functions';
-import { PermissionType, User, WSRequest } from '@decipad/backendtypes';
+import { queues } from '@architect/functions';
+import { PermissionType, User } from '@decipad/backendtypes';
 import { AuthResult } from '@decipad/services/authentication';
 import {
   isAuthorized,
@@ -35,9 +35,8 @@ function secretFromAny(authResults: AuthResult[]): string | undefined {
 export async function onConnect(
   connId: string,
   resource: string,
-  auth: AuthResult[],
-  event: WSRequest
-): Promise<HttpResponse> {
+  auth: AuthResult[]
+): Promise<void> {
   try {
     const authorizationTypes = (
       await Promise.all(auth.map(authorizedForResource(resource)))
@@ -62,18 +61,6 @@ export async function onConnect(
         resource,
       },
     });
-
-    const wsProtocol =
-      event.headers['sec-websocket-protocol'] ||
-      event.headers['Sec-WebSocket-Protocol'];
-    return {
-      statusCode: 200,
-      headers: wsProtocol
-        ? {
-            'Sec-WebSocket-Protocol': wsProtocol,
-          }
-        : {},
-    };
   } catch (err) {
     // eslint-disable-next-line no-console
     console.error('Error caught on onConnect handler', err);
