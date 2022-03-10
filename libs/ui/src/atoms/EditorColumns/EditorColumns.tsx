@@ -1,5 +1,5 @@
-import { Children, FC } from 'react';
 import { css } from '@emotion/react';
+import { Children, FC } from 'react';
 import { minWidth } from '../../primitives/breakpoints';
 
 const getStyles = (count: number) =>
@@ -8,7 +8,7 @@ const getStyles = (count: number) =>
       gridTemplateColumns: `repeat(${count}, 1fr)`,
     },
     display: 'grid',
-    gap: '40px',
+    gap: '52px',
   });
 
 export const EditorColumns: FC = ({ children }) => {

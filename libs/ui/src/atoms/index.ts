@@ -1,3 +1,4 @@
+export { AddNew } from './AddNew/AddNew';
 export { AuthInput } from './AuthInput/AuthInput';
 export { Avatar } from './Avatar/Avatar';
 export { Blockquote } from './Blockquote/Blockquote';

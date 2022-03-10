@@ -1,21 +1,13 @@
 /* eslint-disable no-param-reassign */
 import {
   getRenderElement,
-  insertNodes,
   isElement,
   isText,
   PlatePlugin,
   TDescendant,
-  wrapNodes,
 } from '@udecode/plate';
-import { Node, NodeEntry } from 'slate';
-import {
-  ELEMENT_COLUMNS,
-  ELEMENT_PARAGRAPH,
-  ParagraphElement,
-} from '../../elements';
-
-const DEFAULT_COLUMNS = 2;
+import { Node, NodeEntry, Transforms } from 'slate';
+import { ELEMENT_COLUMNS, ELEMENT_INPUT } from '../../elements';
 
 export const createLayoutColumnsPlugin = (): PlatePlugin => ({
   renderElement: getRenderElement(ELEMENT_COLUMNS),
@@ -28,27 +20,22 @@ export const createLayoutColumnsPlugin = (): PlatePlugin => ({
         for (const childEntry of Node.children(editor, path)) {
           const [childNode, childPath] = childEntry as NodeEntry<TDescendant>;
 
-          if (isText(childNode)) {
-            wrapNodes(
-              editor,
-              { type: ELEMENT_PARAGRAPH, children: [] },
-              { at: childPath }
-            );
+          if (
+            isText(childNode) ||
+            (isElement(childNode) && childNode.type !== ELEMENT_INPUT)
+          ) {
+            Transforms.liftNodes(editor, { at: childPath });
             return;
           }
         }
 
-        // Keep a minimum of items in the columns.
-        if (node.children.length < DEFAULT_COLUMNS) {
-          const missing = DEFAULT_COLUMNS - node.children.length;
-          const x = Array.from({ length: missing }).map<
-            Omit<ParagraphElement, 'id'>
-          >(() => ({
-            type: ELEMENT_PARAGRAPH,
-            children: [{ text: '' }],
-          }));
-          insertNodes(editor, x, { at: [...path, missing] });
+        if (node.children.length === 0) {
+          Transforms.removeNodes(editor, { at: path });
         }
+        if (node.children.length === 1) {
+          Transforms.unwrapNodes(editor, { at: path });
+        }
+        return;
       }
 
       return normalizeNode(entry);

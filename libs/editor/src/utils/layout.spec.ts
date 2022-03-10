@@ -1,15 +1,17 @@
 import { createEditorPlugins, SPEditor } from '@udecode/plate';
-import { hasLayoutParent } from './layout';
-import { ELEMENT_COLUMNS, ELEMENT_PARAGRAPH } from '../elements';
+import { ELEMENT_COLUMNS, ELEMENT_INPUT, InputElement } from '../elements';
+import { hasLayoutParent, insertNodeandWrapLayout } from './layout';
 
 let editor: SPEditor;
 beforeEach(() => {
   editor = createEditorPlugins();
   editor.children = [
-    { type: ELEMENT_PARAGRAPH, children: [{ text: '' }] },
+    { type: ELEMENT_INPUT, children: [{ text: '' }] },
     {
       type: ELEMENT_COLUMNS,
-      children: [{ text: '' }],
+      children: [
+        { type: ELEMENT_INPUT, children: [{ text: '' }] } as InputElement,
+      ],
     },
   ];
 });
@@ -21,5 +23,27 @@ describe('hasLayoutParent', () => {
 
   it('returns true if it finds a parent layout element', () => {
     expect(hasLayoutParent(editor, [1, 0])).toBe(true);
+  });
+});
+
+describe('insertNodeandWrapLayout', () => {
+  it('wraps path and new element into a layout element', () => {
+    insertNodeandWrapLayout(
+      editor,
+      { type: ELEMENT_INPUT, children: [{ text: 'second' }] },
+      [0]
+    );
+    expect(editor.children[0].type).toBe(ELEMENT_COLUMNS);
+    expect(editor.children[0].children).toHaveLength(2);
+  });
+
+  it('inserts element into existing layout element', () => {
+    insertNodeandWrapLayout(
+      editor,
+      { type: ELEMENT_INPUT, children: [{ text: 'second' }] },
+      [1, 0]
+    );
+    expect(editor.children[1].type).toBe(ELEMENT_COLUMNS);
+    expect(editor.children[1].children).toHaveLength(2);
   });
 });
