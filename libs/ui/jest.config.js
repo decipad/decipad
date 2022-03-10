@@ -1,7 +1,5 @@
 const {
   coveragePathIgnorePatterns,
-  setupFiles = [],
-  setupFilesAfterEnv = [],
   ...domConfig
 } = require('../../jest-dom.config');
 
@@ -15,11 +13,6 @@ module.exports = {
       coveragePathIgnorePatterns: [
         ...coveragePathIgnorePatterns,
         '<rootDir>/src/lib',
-      ],
-      setupFiles: [...setupFiles, 'jest-canvas-mock'],
-      setupFilesAfterEnv: [
-        ...setupFilesAfterEnv,
-        '../testutils/src/fake-resize-observer',
       ],
     },
     require.resolve('./jest-browser.config.js'),
