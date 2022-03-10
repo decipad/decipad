@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { PlotResult } from './PlotResult';
 
-const plotResult: ComponentProps<typeof PlotResult> = {
+const props: ComponentProps<typeof PlotResult> = {
   onError: (err: Error) => {
     throw err;
   },
@@ -27,10 +27,19 @@ const plotResult: ComponentProps<typeof PlotResult> = {
   },
 };
 
-// cannot test this component in this environment because Vega will not work on JSDOM
-
-// eslint-disable-next-line jest/no-disabled-tests
-it('renders', async () => {
-  const { findByRole } = render(<PlotResult {...plotResult} />);
+it('renders a plot', async () => {
+  const { findByRole } = render(<PlotResult {...props} />);
   expect(await findByRole('graphics-document')).toBeVisible();
 });
+
+it('respects the given spec', async () => {
+  const { findAllByText } = render(<PlotResult {...props} />);
+  expect(await findAllByText('aa')).not.toHaveLength(0);
+});
+
+it('respects the given data', async () => {
+  const { findAllByText } = render(<PlotResult {...props} />);
+  expect(await findAllByText('label 1')).not.toHaveLength(0);
+});
+
+it.todo('error');

@@ -4,7 +4,6 @@ import { useResults } from '@decipad/react-contexts';
 import { organisms } from '@decipad/ui';
 import { useEditorState } from '@udecode/plate';
 import { dequal } from 'dequal';
-import type { ComponentProps } from 'react';
 import { useEffect, useState } from 'react';
 import { useReadOnly } from 'slate-react';
 import { useComputer } from '../../contexts/Computer';
@@ -111,11 +110,9 @@ export const PlotBlock: PlateComponent = ({
 
   const identifiedResult = blockResults[element.id];
   const result = identifiedResult?.results[0];
-  const plotResult: ComponentProps<typeof organisms.PlotBlock>['result'] = {
-    spec: specFromType(result?.type, element),
-    data: resultToPlotResultData(result as Result<'table'>, element),
-    onError: (err: Error) => setError(err.message),
-  };
+
+  const spec = specFromType(result?.type, element);
+  const data = resultToPlotResultData(result as Result<'table'>, element);
 
   const {
     sourceVarName,
@@ -137,31 +134,39 @@ export const PlotBlock: PlateComponent = ({
     <div {...attributes}>
       <div contentEditable={false}>
         {children}
-        <DraggableBlock element={element} blockKind="plot">
-          <organisms.PlotBlock
-            readOnly={readOnly}
-            errorMessage={identifiedResult?.error?.message || error}
-            plotParams={{
-              sourceVarNameOptions,
-              columnNameOptions,
-              sourceVarName,
-              markType,
-              xColumnName,
-              yColumnName,
-              sizeColumnName,
-              colorColumnName,
-              thetaColumnName,
-              setSourceVarName,
-              setMarkType,
-              setXColumnName,
-              setYColumnName,
-              setSizeColumnName,
-              setColorColumnName,
-              setThetaColumnName,
-            }}
-            result={plotResult}
-          />
-        </DraggableBlock>
+        {spec && data ? (
+          <DraggableBlock element={element} blockKind="plot">
+            <organisms.PlotBlock
+              readOnly={readOnly}
+              errorMessage={
+                identifiedResult?.error?.message ||
+                error ||
+                'An unknown error occurred while rendering the plot.'
+              }
+              plotParams={{
+                sourceVarNameOptions,
+                columnNameOptions,
+                sourceVarName,
+                markType,
+                xColumnName,
+                yColumnName,
+                sizeColumnName,
+                colorColumnName,
+                thetaColumnName,
+                setSourceVarName,
+                setMarkType,
+                setXColumnName,
+                setYColumnName,
+                setSizeColumnName,
+                setColorColumnName,
+                setThetaColumnName,
+              }}
+              result={{ spec, data, onError: (err) => setError(err.message) }}
+            />
+          </DraggableBlock>
+        ) : (
+          'Loading...'
+        )}
       </div>
     </div>
   );

@@ -2,10 +2,10 @@ import { Meta, Story } from '@storybook/react';
 import { ComponentProps } from 'react';
 import { PlotBlock } from './PlotBlock';
 
-const props: Record<string, string> = {};
+const plotParamProps: Record<string, string> = {};
 
 const setter = (prop: string) => (value: string) => {
-  props[prop] = value;
+  plotParamProps[prop] = value;
 };
 
 const plotResult: ComponentProps<typeof PlotBlock>['result'] = {
@@ -33,7 +33,7 @@ const plotResult: ComponentProps<typeof PlotBlock>['result'] = {
   },
 };
 
-const params: ComponentProps<typeof PlotBlock> = {
+const props: ComponentProps<typeof PlotBlock> = {
   readOnly: false,
   errorMessage: '',
   plotParams: {
@@ -63,16 +63,14 @@ const params: ComponentProps<typeof PlotBlock> = {
 export default {
   title: 'Organisms / Plots / Plot Block',
   component: PlotBlock,
-  args: params,
 } as Meta;
 
-export const Normal: Story = () => <PlotBlock {...params} />;
+export const Normal: Story = () => <PlotBlock {...props} />;
 
-const withMessageArgs: ComponentProps<typeof PlotBlock> = {
-  ...params,
+const withMessageArgs = {
   errorMessage: 'Something awful just happened',
 };
-
-export const WithErrorMessage: Story<typeof withMessageArgs> = () => (
-  <PlotBlock {...withMessageArgs} />
+export const WithErrorMessage: Story<typeof withMessageArgs> = (extraProps) => (
+  <PlotBlock {...props} {...extraProps} />
 );
+WithErrorMessage.args = withMessageArgs;

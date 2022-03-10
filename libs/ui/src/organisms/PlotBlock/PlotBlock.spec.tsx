@@ -2,7 +2,10 @@ import { render } from '@testing-library/react';
 import { ComponentProps } from 'react';
 import { PlotBlock } from './PlotBlock';
 
-const props: Record<string, string> = {};
+let props: Record<string, string>;
+afterEach(() => {
+  props = {};
+});
 
 const result: ComponentProps<typeof PlotBlock>['result'] = {
   onError: (err: Error) => {
@@ -61,10 +64,4 @@ const plotProps: ComponentProps<typeof PlotBlock> = {
   plotParams,
 };
 
-// cannot test this component in this environment because Vega will not work on JSDOM
-
-// eslint-disable-next-line jest/no-disabled-tests
-it.skip('renders', async () => {
-  const { findByRole } = render(<PlotBlock {...plotProps} />);
-  expect(await findByRole('Vega visualization')).toBeVisible();
-});
+it.todo('test suite');
