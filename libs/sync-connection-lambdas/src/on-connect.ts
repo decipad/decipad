@@ -32,12 +32,6 @@ function secretFromAny(authResults: AuthResult[]): string | undefined {
   return authResults.find((result) => !!result.secret)?.secret;
 }
 
-function gotFromSecProtocolHeader(
-  authResults: AuthResult[]
-): AuthResult | undefined {
-  return authResults.find((result) => result.gotFromSecProtocolHeader);
-}
-
 export async function onConnect(
   connId: string,
   resource: string,
@@ -69,20 +63,17 @@ export async function onConnect(
       },
     });
 
-    const protocolAuth = gotFromSecProtocolHeader(auth);
     const wsProtocol =
       event.headers['sec-websocket-protocol'] ||
       event.headers['Sec-WebSocket-Protocol'];
-    if (protocolAuth && wsProtocol) {
-      return {
-        statusCode: 200,
-        headers: {
-          'Sec-WebSocket-Protocol': wsProtocol,
-        },
-      };
-    }
-
-    return { statusCode: 200 };
+    return {
+      statusCode: 200,
+      headers: wsProtocol
+        ? {
+            'Sec-WebSocket-Protocol': wsProtocol,
+          }
+        : {},
+    };
   } catch (err) {
     // eslint-disable-next-line no-console
     console.error('Error caught on onConnect handler', err);
