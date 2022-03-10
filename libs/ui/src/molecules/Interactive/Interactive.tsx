@@ -9,6 +9,8 @@ import { useSubmittableInput } from '../../utils/useSubmittableInput';
 const transformIdentifierName = (newValue: string): string =>
   newValue.match(identifierNamePattern)?.join('') ?? '';
 
+const leftBarSize = 6;
+
 const spacingStyles = css({
   display: 'grid',
   justifyContent: 'center',
@@ -28,7 +30,8 @@ const wrapperStyles = css({
   backgroundClip: 'content-box, border-box',
 
   // Last shadow is the left side color bar.
-  boxShadow: `0px 2px 20px rgba(47, 65, 95, 0.04), 0px 2px 8px rgba(12, 30, 60, 0.02), -6px 0px #B1E565`, // TODO update color
+  boxShadow: `0px 2px 20px rgba(47, 65, 95, 0.04), 0px 2px 8px rgba(12, 30, 60, 0.02), -${leftBarSize}px 0px #B1E565`, // TODO update color
+  marginLeft: `${leftBarSize}px`,
 
   maxWidth: '324px',
 });
@@ -49,10 +52,9 @@ const nameWrapperStyles = css({
 const iconWrapperStyles = css(
   setCssVar('currentTextColor', cssVar('weakTextColor')),
   {
-    svg: {
-      height: '20px',
-      width: '20px',
-    },
+    display: 'grid',
+    height: '20px',
+    width: '20px',
   }
 );
 
@@ -98,6 +100,7 @@ export const Interactive = ({
               css={inputStyles}
               placeholder="VariableName"
               readOnly={readOnly}
+              size={1}
             />
             {!readOnly && right && <span css={iconWrapperStyles}>{right}</span>}
           </div>

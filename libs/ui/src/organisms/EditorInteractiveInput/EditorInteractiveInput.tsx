@@ -14,7 +14,6 @@ const numberInputStyles = css(p32Medium, {
     background: '#F3F6FA', // TODO update color
   },
   minWidth: 0,
-  width: '288px',
   padding: '6px 8px',
 });
 
@@ -58,9 +57,9 @@ export const EditorInteractiveInput = ({
           onCopy={onCopy}
           onDelete={onDelete}
           trigger={
-            <span>
+            <button>
               <Ellipsis />
-            </span>
+            </button>
           }
         />
       }
