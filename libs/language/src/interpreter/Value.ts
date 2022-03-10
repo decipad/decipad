@@ -467,8 +467,14 @@ export class Row implements Value {
   }
 }
 
-type FromJSOneArg = Interpreter.OneResult | number | Date;
-export type FromJSArg = FromJSOneArg | FromJSOneArg[];
+export type FromJSArg =
+  | string
+  | boolean
+  | number
+  | bigint
+  | Date
+  | Fraction
+  | FromJSArg[];
 
 export const fromJS = (thing: FromJSArg): Value => {
   // TODO this doesn't distinguish Range/Date from Column, and it can't possibly do it!
