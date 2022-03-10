@@ -2,7 +2,9 @@ import { css } from '@emotion/react';
 import { ReactNode } from 'react';
 import { blockAlignment } from '../../styles';
 
-const styles = css(blockAlignment.heading2.typography);
+const styles = css(blockAlignment.heading2.typography, {
+  padding: `${blockAlignment.heading2.paddingTop} 0 16px 0`,
+});
 
 interface Heading2Props {
   readonly children: ReactNode;

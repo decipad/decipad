@@ -1,6 +1,7 @@
 import { SerializedUnits } from '@decipad/language';
 import { noop } from '@decipad/utils';
 import { FC } from 'react';
+import { css } from '@emotion/react';
 import { EditableTableHeader, Table } from '..';
 import {
   AddTableRowButton,
@@ -12,6 +13,11 @@ import {
 import { TableCellType, TableColumn, TableData } from '../../types';
 
 const alwaysTrue = () => true;
+
+const etStyle = css({
+  marginBottom: '8px',
+  paddingBottom: '6px',
+});
 
 interface EditorTableProps {
   readOnly?: boolean;
@@ -56,68 +62,70 @@ export const EditorTable: FC<EditorTableProps> = ({
 }: EditorTableProps): ReturnType<FC> => {
   const tableLength = value.columns[0].cells.length;
   return (
-    <Table>
-      <EditableTableCaption
-        value={value.variableName}
-        onChange={onChangeCaption}
-        readOnly={readOnly}
-      />
-      <thead>
-        <TableHeaderRow onAddColumn={onAddColumn} readOnly={readOnly}>
-          {value.columns.map((col, columnIndex) => {
+    <div css={etStyle}>
+      <Table>
+        <EditableTableCaption
+          value={value.variableName}
+          onChange={onChangeCaption}
+          readOnly={readOnly}
+        />
+        <thead>
+          <TableHeaderRow onAddColumn={onAddColumn} readOnly={readOnly}>
+            {value.columns.map((col, columnIndex) => {
+              return (
+                <EditableTableHeader
+                  onChangeColumnType={(newType) => {
+                    onChangeColumnType(columnIndex, newType);
+                  }}
+                  key={columnIndex}
+                  type={col.cellType}
+                  value={col.columnName}
+                  onChange={(newColumnName) => {
+                    onChangeColumnName(columnIndex, newColumnName);
+                  }}
+                  onRemoveColumn={() => {
+                    onRemoveColumn(columnIndex);
+                  }}
+                  parseUnit={parseUnit}
+                  readOnly={readOnly}
+                />
+              );
+            })}
+          </TableHeaderRow>
+        </thead>
+        <tbody>
+          {Array.from({ length: tableLength }, (_, rowIndex) => {
             return (
-              <EditableTableHeader
-                onChangeColumnType={(newType) => {
-                  onChangeColumnType(columnIndex, newType);
+              <TableRow
+                key={rowIndex}
+                onRemove={() => {
+                  onRemoveRow(rowIndex);
                 }}
-                key={columnIndex}
-                type={col.cellType}
-                value={col.columnName}
-                onChange={(newColumnName) => {
-                  onChangeColumnName(columnIndex, newColumnName);
-                }}
-                onRemoveColumn={() => {
-                  onRemoveColumn(columnIndex);
-                }}
-                parseUnit={parseUnit}
-                readOnly={readOnly}
-              />
+              >
+                {value.columns.map((column, colIndex) => {
+                  return (
+                    <EditableTableData
+                      key={colIndex}
+                      format={(text) => formatValue(column, text)}
+                      value={column.cells[rowIndex]}
+                      onChange={(newValue) => {
+                        onChangeCell(colIndex, rowIndex, newValue);
+                      }}
+                      validate={(newValue) => onValidateCell(column, newValue)}
+                    />
+                  );
+                })}
+              </TableRow>
             );
           })}
-        </TableHeaderRow>
-      </thead>
-      <tbody>
-        {Array.from({ length: tableLength }, (_, rowIndex) => {
-          return (
-            <TableRow
-              key={rowIndex}
-              onRemove={() => {
-                onRemoveRow(rowIndex);
-              }}
-            >
-              {value.columns.map((column, colIndex) => {
-                return (
-                  <EditableTableData
-                    key={colIndex}
-                    format={(text) => formatValue(column, text)}
-                    value={column.cells[rowIndex]}
-                    onChange={(newValue) => {
-                      onChangeCell(colIndex, rowIndex, newValue);
-                    }}
-                    validate={(newValue) => onValidateCell(column, newValue)}
-                  />
-                );
-              })}
-            </TableRow>
-          );
-        })}
-      </tbody>
-      <tfoot>
-        <AddTableRowButton
-          colSpan={value.columns.length + 1}
-          onAddRow={onAddRow}
-        />
-      </tfoot>
-    </Table>
+        </tbody>
+        <tfoot>
+          <AddTableRowButton
+            colSpan={value.columns.length + 1}
+            onAddRow={onAddRow}
+          />
+        </tfoot>
+      </Table>
+    </div>
   );
 };

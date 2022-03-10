@@ -2,9 +2,8 @@ import { types } from '@decipad/editor-config';
 import { atoms } from '@decipad/ui';
 import { isSelectionExpanded, useEditorState } from '@udecode/plate';
 import { Editor } from 'slate';
-import { ReactEditor, useReadOnly, useSelected } from 'slate-react';
+import { useReadOnly, useSelected } from 'slate-react';
 import { DraggableBlock } from '../../components';
-import { hasLayoutParent } from '../../utils/layout';
 
 export const Paragraph: types.PlateComponent = ({
   attributes,
@@ -19,11 +18,6 @@ export const Paragraph: types.PlateComponent = ({
     throw new Error('Paragraph is not a leaf');
   }
 
-  const isInsideLayoutElement = hasLayoutParent(
-    editor,
-    ReactEditor.findPath(editor, element)
-  );
-
   return (
     <div {...attributes}>
       <DraggableBlock blockKind="paragraph" element={element}>
@@ -33,11 +27,7 @@ export const Paragraph: types.PlateComponent = ({
             selected &&
             !isSelectionExpanded(editor) &&
             !readOnly
-              ? `Type “/” for commands or ${
-                  isInsideLayoutElement
-                    ? '"Enter" for a new column'
-                    : 'write text'
-                }`
+              ? 'Type “/” for commands or write text'
               : undefined
           }
         >

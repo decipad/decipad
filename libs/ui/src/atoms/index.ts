@@ -2,7 +2,6 @@ export { AuthInput } from './AuthInput/AuthInput';
 export { Avatar } from './Avatar/Avatar';
 export { Blockquote } from './Blockquote/Blockquote';
 export { Bold } from './Bold/Bold';
-export { Block } from './Block/Block';
 export { Button } from './Button/Button';
 export { CellInput } from './CellInput/CellInput';
 export { Code } from './Code/Code';

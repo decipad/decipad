@@ -20,6 +20,13 @@ const transformIdentifierName = (newValue: string): string =>
 
 const leftBarSize = 6;
 
+const spacingStyles = css({
+  display: 'grid',
+  justifyContent: 'center',
+
+  margin: '34px 0',
+});
+
 const wrapperStyles = css({
   // Because `borderImage` with a linear gradient and `borderRadius` cannot
   // work together, we mimick a border by setting a linear gradient in the
@@ -100,7 +107,7 @@ export const Interactive = ({
   });
 
   return (
-    <div>
+    <div css={spacingStyles}>
       <div css={wrapperStyles}>
         <div css={widgetWrapperStyles}>
           <div css={nameWrapperStyles}>

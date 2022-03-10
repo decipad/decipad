@@ -21,7 +21,6 @@ const SLASH_COMMANDS = [
   'plot',
   'heading1',
   'heading2',
-  'columns',
   'import',
 ] as const;
 type SlashCommand = typeof SLASH_COMMANDS[number];
@@ -105,13 +104,6 @@ const groups: ReadonlyArray<SlashCommandGroup> = [
         title: 'Sub-heading',
         description: 'Add secondary text heading',
         icon: <Text />,
-        extraSearchTerms: [],
-      },
-      {
-        command: 'columns',
-        title: 'Columns',
-        description: 'Add columns to your notebook',
-        icon: <Placeholder />,
         extraSearchTerms: [],
       },
     ],
