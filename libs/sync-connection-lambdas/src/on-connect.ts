@@ -44,42 +44,48 @@ export async function onConnect(
   auth: AuthResult[],
   event: WSRequest
 ): Promise<HttpResponse> {
-  const authorizationTypes = (
-    await Promise.all(auth.map(authorizedForResource(resource)))
-  ).filter(Boolean) as PermissionType[];
-  if (authorizationTypes.length < 1) {
-    throw Boom.unauthorized();
-  }
+  try {
+    const authorizationTypes = (
+      await Promise.all(auth.map(authorizedForResource(resource)))
+    ).filter(Boolean) as PermissionType[];
+    if (authorizationTypes.length < 1) {
+      throw Boom.unauthorized();
+    }
 
-  const data = await tables();
-  await data.connections.put({
-    id: connId,
-    user_id: userFromAny(auth)?.id,
-    room: resource,
-    authorizationType: maximumPermissionIn(authorizationTypes),
-    secret: secretFromAny(auth),
-  });
+    const data = await tables();
+    await data.connections.put({
+      id: connId,
+      user_id: userFromAny(auth)?.id,
+      room: resource,
+      authorizationType: maximumPermissionIn(authorizationTypes),
+      secret: secretFromAny(auth),
+    });
 
-  await queues.publish({
-    name: 'sync-after-connect',
-    payload: {
-      connectionId: connId,
-      resource,
-    },
-  });
-
-  const protocolAuth = gotFromSecProtocolHeader(auth);
-  const wsProtocol =
-    event.headers['sec-websocket-protocol'] ||
-    event.headers['Sec-WebSocket-Protocol'];
-  if (protocolAuth && wsProtocol) {
-    return {
-      statusCode: 200,
-      headers: {
-        'Sec-WebSocket-Protocol': wsProtocol,
+    await queues.publish({
+      name: 'sync-after-connect',
+      payload: {
+        connectionId: connId,
+        resource,
       },
-    };
-  }
+    });
 
-  return { statusCode: 200 };
+    const protocolAuth = gotFromSecProtocolHeader(auth);
+    const wsProtocol =
+      event.headers['sec-websocket-protocol'] ||
+      event.headers['Sec-WebSocket-Protocol'];
+    if (protocolAuth && wsProtocol) {
+      return {
+        statusCode: 200,
+        headers: {
+          'Sec-WebSocket-Protocol': wsProtocol,
+        },
+      };
+    }
+
+    return { statusCode: 200 };
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error('Error caught on onConnect handler', err);
+    throw err;
+  }
 }
