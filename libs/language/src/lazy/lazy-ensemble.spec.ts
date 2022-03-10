@@ -118,10 +118,19 @@ describe.each(
       [1n, 2n, 3n],
       [4n, 5n, 6n],
     ]),
-    //   HypercubeAtIndex: new HypercubeAtIndex(jsCol([
-    //     [[0n, 0n, 0n],[0n, 0n, 0n],],
-    //     [[1n, 2n, 3n],[4n, 5n, 6n],]
-    //   ]), 1),
+    HypercubeAtIndex: new HypercubeAtIndex(
+      jsCol([
+        [
+          [0n, 0n, 0n],
+          [0n, 0n, 0n],
+        ],
+        [
+          [1n, 2n, 3n],
+          [4n, 5n, 6n],
+        ],
+      ]),
+      1
+    ),
     SwappedHypercube: new SwappedHypercube(
       jsCol([
         [1n, 4n],
