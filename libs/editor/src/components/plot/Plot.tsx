@@ -134,39 +134,38 @@ export const PlotBlock: PlateComponent = ({
     <div {...attributes}>
       <div contentEditable={false}>
         {children}
-        {spec && data ? (
-          <DraggableBlock element={element} blockKind="plot">
-            <organisms.PlotBlock
-              readOnly={readOnly}
-              errorMessage={
-                identifiedResult?.error?.message ||
-                error ||
-                'An unknown error occurred while rendering the plot.'
+        <DraggableBlock element={element} blockKind="plot">
+          <organisms.PlotBlock
+            readOnly={readOnly}
+            errorMessage={identifiedResult?.error?.message || error}
+            plotParams={{
+              sourceVarNameOptions,
+              columnNameOptions,
+              sourceVarName,
+              markType,
+              xColumnName,
+              yColumnName,
+              sizeColumnName,
+              colorColumnName,
+              thetaColumnName,
+              setSourceVarName,
+              setMarkType,
+              setXColumnName,
+              setYColumnName,
+              setSizeColumnName,
+              setColorColumnName,
+              setThetaColumnName,
+            }}
+            result={
+              spec &&
+              data && {
+                spec,
+                data,
+                onError: (err) => setError(err.message),
               }
-              plotParams={{
-                sourceVarNameOptions,
-                columnNameOptions,
-                sourceVarName,
-                markType,
-                xColumnName,
-                yColumnName,
-                sizeColumnName,
-                colorColumnName,
-                thetaColumnName,
-                setSourceVarName,
-                setMarkType,
-                setXColumnName,
-                setYColumnName,
-                setSizeColumnName,
-                setColorColumnName,
-                setThetaColumnName,
-              }}
-              result={{ spec, data, onError: (err) => setError(err.message) }}
-            />
-          </DraggableBlock>
-        ) : (
-          'Loading...'
-        )}
+            }
+          />
+        </DraggableBlock>
       </div>
     </div>
   );

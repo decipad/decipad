@@ -25,7 +25,7 @@ interface PlotBlockProps {
   readOnly?: boolean;
   errorMessage?: string;
   plotParams: ComponentProps<typeof PlotParams>;
-  result: ComponentProps<typeof PlotResult>;
+  result?: ComponentProps<typeof PlotResult>;
 }
 
 export const PlotBlock = ({

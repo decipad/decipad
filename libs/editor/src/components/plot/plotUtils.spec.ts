@@ -68,10 +68,6 @@ const tableData = [
 ];
 
 describe('specFromType', () => {
-  it('returns no spec if no type is provided', () => {
-    expect(specFromType(undefined, displayProps())).toBeUndefined();
-  });
-
   it('returns no spec if anything other than a table is provided', () => {
     const type: SerializedType = { kind: 'number', unit: null };
     expect(specFromType(type, displayProps())).toBeUndefined();

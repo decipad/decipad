@@ -41,6 +41,7 @@ type EncodingSpec = {
   type: DisplayType;
   timeUnit?: TimeUnit;
   title?: string;
+  domain?: [number, number];
 };
 type EncodingKey = 'x' | 'y' | 'size' | 'color' | 'theta';
 
@@ -117,7 +118,7 @@ function columnTitle(columnName: string, columnType: SerializedType): string {
 }
 
 export function specFromType(
-  type: undefined | SerializedType,
+  type: null | SerializedType,
   displayProps: DisplayProps
 ): undefined | ComponentProps<typeof organisms.PlotResult>['spec'] {
   if (!displayProps.markType || !type || type.kind !== 'table') {
