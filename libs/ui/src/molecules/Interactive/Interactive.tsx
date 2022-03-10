@@ -61,7 +61,7 @@ const iconWrapperStyles = css(
 const inputStyles = css(
   p13Medium,
   setCssVar('currentTextColor', cssVar('weakTextColor')),
-  { flexGrow: 1, padding: '1px 0' }
+  { flexGrow: 1, padding: '1px 0', textOverflow: 'ellipsis' }
 );
 
 type InputProps = Parameters<typeof useSubmittableInput>[0];

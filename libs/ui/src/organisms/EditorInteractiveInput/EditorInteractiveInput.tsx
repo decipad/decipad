@@ -13,6 +13,8 @@ const numberInputStyles = css(p32Medium, {
   ':hover, :focus': {
     background: '#F3F6FA', // TODO update color
   },
+  textOverflow: 'ellipsis',
+
   minWidth: 0,
   padding: '6px 8px',
 });
