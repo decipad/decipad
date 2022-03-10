@@ -4,12 +4,12 @@ import type { ComponentProps } from 'react';
 import { PlotParams } from './PlotParams';
 
 const expectedPropToLabelName = {
-  sourceVarName: 'Source var name:',
-  markType: 'Mark type:',
-  xColumnName: 'Horizontal values:',
-  yColumnName: 'Vertical values:',
-  sizeColumnName: 'Size values:',
-  colorColumnName: 'Color values:',
+  sourceVarName: /var/i,
+  markType: /mark/i,
+  xColumnName: /horizontal/i,
+  yColumnName: /vertical/i,
+  sizeColumnName: /size/i,
+  colorColumnName: /color/i,
 };
 
 describe('PlotParams', () => {

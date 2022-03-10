@@ -8,16 +8,17 @@ import { PlotParams } from '../PlotParams/PlotParams';
 import { PlotResult } from '../PlotResult/PlotResult';
 
 const plotBlockStyles = css({
-  overflow: 'hidden',
-  marginTop: blockAlignment.plot.paddingTop,
+  margin: `${blockAlignment.plot.paddingTop} 0`,
   border: `1px solid ${cssVar('strongHighlightColor')}`,
   borderRadius: '12px',
+  padding: '6px 12px',
+
+  display: 'grid',
+  rowGap: '8px',
 });
 
 const plotStyles = css({
-  display: 'grid',
-  padding: '8px',
-  paddingBottom: '4px',
+  alignSelf: 'center',
 });
 
 interface PlotBlockProps {

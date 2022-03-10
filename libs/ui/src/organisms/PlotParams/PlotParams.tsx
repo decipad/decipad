@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { LabeledInput } from '../../atoms';
+import { Label } from '../../atoms';
 import { p12Medium } from '../../primitives';
 
 type StringSetter = (str: string) => void;
@@ -18,64 +18,47 @@ const markTypes = [
 type MarkType = typeof markTypes[number];
 
 interface PlotParamsProps {
-  sourceVarName: string;
-  sourceVarNameOptions: string[];
-  setSourceVarName: StringSetter;
-  markType: MarkType;
-  setMarkType: StringSetter;
-  columnNameOptions: string[];
-  xColumnName: string;
-  setXColumnName: StringSetter;
-  yColumnName: string;
-  setYColumnName: StringSetter;
-  sizeColumnName: string;
-  setSizeColumnName: StringSetter;
-  colorColumnName: string;
-  setColorColumnName: StringSetter;
-  thetaColumnName: string;
-  setThetaColumnName: StringSetter;
+  readonly sourceVarName: string;
+  readonly sourceVarNameOptions: ReadonlyArray<string>;
+  readonly setSourceVarName: StringSetter;
+  readonly markType: MarkType;
+  readonly setMarkType: StringSetter;
+  readonly columnNameOptions: ReadonlyArray<string>;
+  readonly xColumnName: string;
+  readonly setXColumnName: StringSetter;
+  readonly yColumnName: string;
+  readonly setYColumnName: StringSetter;
+  readonly sizeColumnName: string;
+  readonly setSizeColumnName: StringSetter;
+  readonly colorColumnName: string;
+  readonly setColorColumnName: StringSetter;
+  readonly thetaColumnName: string;
+  readonly setThetaColumnName: StringSetter;
 }
 
 interface SelectInputProps {
-  name: string;
-  value: string;
-  labelText: string;
-  setValue: StringSetter;
-  children: ReactNode;
+  readonly labelText: string;
+  readonly children: ReactNode;
+
+  readonly value: string;
+  readonly setValue: StringSetter;
 }
 
-const selectStyles = css({
-  ...p12Medium,
-});
-
-const containerStyles = css({
-  display: 'grid',
-  padding: '6px 12px',
-  marginBottom: '8px',
-  tableLayout: 'auto',
-});
-
-const mainPropsStyles = css({
-  display: 'grid',
-});
-
-const channelPropsStyles = css({
-  display: 'grid',
-});
+const selectStyles = css(p12Medium);
 
 const SelectInput = ({
-  name,
-  value,
   labelText,
-  setValue,
   children,
+
+  value,
+  setValue,
 }: SelectInputProps): ReturnType<FC> => {
   return (
-    <div css={selectStyles}>
-      <LabeledInput forId={name} text={labelText}>
+    <Label
+      renderContent={(id) => (
         <select
           css={selectStyles}
-          id={name}
+          id={id}
           onChange={(ev) => {
             setValue(ev.target.value);
           }}
@@ -83,10 +66,22 @@ const SelectInput = ({
         >
           {children}
         </select>
-      </LabeledInput>
-    </div>
+      )}
+    >
+      <span css={selectStyles}>{labelText}:</span>
+    </Label>
   );
 };
+
+const containerStyles = css({
+  display: 'grid',
+  rowGap: '16px',
+});
+
+const groupStyles = css({
+  display: 'grid',
+  rowGap: '8px',
+});
 
 export const PlotParams = ({
   sourceVarName,
@@ -136,9 +131,8 @@ export const PlotParams = ({
 
   return (
     <div css={containerStyles}>
-      <div css={mainPropsStyles}>
+      <div css={groupStyles}>
         <SelectInput
-          name="sourceVarName"
           labelText="Source var name"
           setValue={setSourceVarName}
           value={sourceVarName}
@@ -146,7 +140,6 @@ export const PlotParams = ({
           {sourceVarNameOptionsOptions}
         </SelectInput>
         <SelectInput
-          name="markType"
           labelText="Mark type"
           setValue={setMarkType}
           value={markType}
@@ -154,9 +147,8 @@ export const PlotParams = ({
           {markTypeOptions}
         </SelectInput>
       </div>
-      <div css={channelPropsStyles}>
+      <div css={groupStyles}>
         <SelectInput
-          name="xColumnName"
           labelText="Horizontal values"
           setValue={setXColumnName}
           value={xColumnName}
@@ -164,7 +156,6 @@ export const PlotParams = ({
           {columnOptions}
         </SelectInput>
         <SelectInput
-          name="yColumnName"
           labelText="Vertical values"
           setValue={setYColumnName}
           value={yColumnName}
@@ -172,7 +163,6 @@ export const PlotParams = ({
           {columnOptions}
         </SelectInput>
         <SelectInput
-          name="sizeColumnName"
           labelText="Size values"
           setValue={setSizeColumnName}
           value={sizeColumnName}
@@ -180,7 +170,6 @@ export const PlotParams = ({
           {columnOptions}
         </SelectInput>
         <SelectInput
-          name="colorColumnName"
           labelText="Color values"
           setValue={setColorColumnName}
           value={colorColumnName}
@@ -188,7 +177,6 @@ export const PlotParams = ({
           {columnOptions}
         </SelectInput>
         <SelectInput
-          name="thetaColumnName"
           labelText="Theta values"
           setValue={setThetaColumnName}
           value={thetaColumnName}

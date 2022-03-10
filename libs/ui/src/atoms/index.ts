@@ -16,7 +16,7 @@ export { Heading1 } from './Heading1/Heading1';
 export { Heading2 } from './Heading2/Heading2';
 export { IconButton } from './IconButton/IconButton';
 export { Italic } from './Italic/Italic';
-export { LabeledInput } from './LabeledInput/LabeledInput';
+export { Label } from './Label/Label';
 export { Link } from './Link/Link';
 export { ListItem } from './ListItem/ListItem';
 export { MenuItem } from './MenuItem/MenuItem';
