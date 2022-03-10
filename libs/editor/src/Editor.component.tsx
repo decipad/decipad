@@ -24,7 +24,7 @@ import { useUploadDataPlugin } from './plugins/UploadData/useUploadDataPlugin';
 import { useStoreEditorRef } from './utils/useStoreEditorRef';
 
 export interface EditorProps {
-  padId: string;
+  notebookId: string;
   readOnly: boolean;
   authSecret?: string;
 }
@@ -32,7 +32,7 @@ export interface EditorProps {
 const LoadingEditable = (): ReturnType<FC> => <>Loading editor...</>;
 const renderLoadingEditable = () => <LoadingEditable />;
 
-const EditorInternal = ({ padId, authSecret, readOnly }: EditorProps) => {
+const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
   const [editorId] = useState(nanoid);
   const [editorLoaded, setEditorLoaded] = useState(false);
   const editor = useStoreEditorRef(editorId);
@@ -41,7 +41,7 @@ const EditorInternal = ({ padId, authSecret, readOnly }: EditorProps) => {
 
   // DocSync
   const docsyncEditor = useDocSync({
-    padId,
+    notebookId,
     editor,
     authSecret,
     onError: captureException,
@@ -63,7 +63,7 @@ const EditorInternal = ({ padId, authSecret, readOnly }: EditorProps) => {
   // Cursor remote presence
   // useCursors(editor);
 
-  const notebookTitlePlugin = useNotebookTitlePlugin({ padId, readOnly });
+  const notebookTitlePlugin = useNotebookTitlePlugin({ notebookId, readOnly });
 
   // upload / fetchdata
   const {
@@ -92,7 +92,7 @@ const EditorInternal = ({ padId, authSecret, readOnly }: EditorProps) => {
           <DropFile
             editor={docsyncEditor}
             startUpload={startUpload}
-            padId={padId}
+            notebookId={notebookId}
           >
             <Plate
               id={editorId}
@@ -118,7 +118,7 @@ const EditorInternal = ({ padId, authSecret, readOnly }: EditorProps) => {
 export const Editor = (props: EditorProps): ReturnType<FC> => {
   return (
     <ComputerContextProvider>
-      <EditorInternal key={props.padId} {...props} />
+      <EditorInternal key={props.notebookId} {...props} />
     </ComputerContextProvider>
   );
 };

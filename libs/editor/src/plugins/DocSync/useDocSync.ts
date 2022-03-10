@@ -1,18 +1,18 @@
-import { useMemo } from 'react';
-import { withDocSync, DocSyncEditor } from '@decipad/docsync';
+import { DocSyncEditor, withDocSync } from '@decipad/docsync';
 import { Editor } from '@decipad/editor-types';
+import { useMemo } from 'react';
 
 export type { DocSyncEditor };
 
 interface IUseDocSync<E extends Editor> {
-  padId: string;
+  notebookId: string;
   editor: E | undefined;
   authSecret?: string | undefined;
   onError?: (event: Error | Event) => void;
 }
 
 export const useDocSync = <E extends Editor>({
-  padId,
+  notebookId,
   editor,
   authSecret,
   onError,
@@ -20,11 +20,11 @@ export const useDocSync = <E extends Editor>({
   const docSync = useMemo<DocSyncEditor<E> | undefined>(
     () =>
       editor &&
-      withDocSync(editor, padId, {
+      withDocSync(editor, notebookId, {
         authSecret,
         onError,
       }),
-    [padId, editor, authSecret, onError]
+    [notebookId, editor, authSecret, onError]
   );
   return docSync;
 };

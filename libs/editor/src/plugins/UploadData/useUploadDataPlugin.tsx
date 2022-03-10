@@ -1,10 +1,10 @@
-import { useState, useEffect, useCallback } from 'react';
-import { nanoid } from 'nanoid';
-import { Editor as SlateEditor, Transforms } from 'slate';
-import { useToasts } from 'react-toast-notifications';
-import camelcase from 'camelcase';
-import slug from 'slug';
 import { Editor, ELEMENT_FETCH } from '@decipad/editor-types';
+import camelcase from 'camelcase';
+import { nanoid } from 'nanoid';
+import { useCallback, useEffect, useState } from 'react';
+import { useToasts } from 'react-toast-notifications';
+import { Editor as SlateEditor, Transforms } from 'slate';
+import slug from 'slug';
 import * as upload from './upload';
 
 export interface OneFileUploadState {
@@ -24,7 +24,7 @@ export type UploadState = OneFileUploadState[];
 
 export interface UploadDataOptions {
   file: File;
-  padId: string;
+  notebookId: string;
 }
 
 interface UploadDataPluginOptions {
@@ -44,11 +44,11 @@ export const useUploadDataPlugin = ({
   const { addToast } = useToasts();
 
   const startUpload = useCallback(
-    ({ file, padId }: UploadDataOptions) => {
+    ({ file, notebookId }: UploadDataOptions) => {
       const newUploadState = [...uploadState].concat([
         {
           file,
-          padId,
+          padId: notebookId,
           filename: file.name,
           handling: false,
           loading: false,
