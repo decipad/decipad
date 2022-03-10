@@ -1,4 +1,5 @@
-import { render } from '@testing-library/react';
+import { mockConsoleWarn } from '@decipad/testutils';
+import { render, waitFor } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { PlotResult } from './PlotResult';
 
@@ -42,4 +43,26 @@ it('respects the given data', async () => {
   expect(await findAllByText('label 1')).not.toHaveLength(0);
 });
 
-it.todo('error');
+describe('given invalid input', () => {
+  mockConsoleWarn();
+
+  it('emits error events', async () => {
+    const handleError = jest.fn();
+    render(
+      <PlotResult
+        {...props}
+        spec={{
+          data: [{ name: 'one' }],
+          mark: { type: 'circle' },
+        }}
+        data={{ two: [] }}
+        onError={handleError}
+      />
+    );
+    await waitFor(() => {
+      expect(handleError).toHaveBeenCalled();
+    });
+    const [[err]] = handleError.mock.calls;
+    expect(String(err)).toMatch(/one|two/i);
+  });
+});

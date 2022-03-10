@@ -1,3 +1,4 @@
+import { noop } from '@decipad/utils';
 import { FC } from 'react';
 import { useResizeDetector } from 'react-resize-detector';
 import { VegaLite } from 'react-vega';
@@ -11,13 +12,13 @@ const SUBTRACT_MARGIN = 230;
 interface PlotResultProps {
   spec: NonNullable<VegaProps['spec']>;
   data: NonNullable<VegaProps['data']>;
-  onError: VegaProps['onError'];
+  onError?: VegaProps['onError'];
 }
 
 export const PlotResult = ({
   spec,
   data,
-  onError,
+  onError = noop,
 }: PlotResultProps): ReturnType<FC> => {
   const size = useResizeDetector({
     handleHeight: false,

@@ -22,14 +22,14 @@ const plotStyles = css({
 });
 
 interface PlotBlockProps {
-  readOnly: boolean;
+  readOnly?: boolean;
   errorMessage?: string;
   plotParams: ComponentProps<typeof PlotParams>;
   result: ComponentProps<typeof PlotResult>;
 }
 
 export const PlotBlock = ({
-  readOnly,
+  readOnly = false,
   errorMessage,
   plotParams,
   result,

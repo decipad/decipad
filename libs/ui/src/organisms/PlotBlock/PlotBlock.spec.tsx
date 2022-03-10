@@ -7,6 +7,7 @@ afterEach(() => {
   props = {};
 });
 
+const firstDataLabel = 'label 1';
 const result: ComponentProps<typeof PlotBlock>['result'] = {
   onError: (err: Error) => {
     throw err;
@@ -24,7 +25,7 @@ const result: ComponentProps<typeof PlotBlock>['result'] = {
   },
   data: {
     table: [
-      { aa: 'label 1', bb: 2 },
+      { aa: firstDataLabel, bb: 2 },
       { aa: 'label 2', bb: 20 },
       { aa: 'label 3', bb: 26 },
       { aa: 'label 4', bb: 17 },
@@ -64,4 +65,24 @@ const plotProps: ComponentProps<typeof PlotBlock> = {
   plotParams,
 };
 
-it.todo('test suite');
+it('displays the plot params unless readonly', () => {
+  const { getByLabelText, queryByLabelText, rerender } = render(
+    <PlotBlock {...plotProps} readOnly={false} />
+  );
+  expect(getByLabelText(/source/i)).toBeVisible();
+
+  rerender(<PlotBlock {...plotProps} readOnly />);
+  expect(queryByLabelText(/source/i)).not.toBeInTheDocument();
+});
+
+it('shows a given error message', () => {
+  const { getByText } = render(
+    <PlotBlock {...plotProps} errorMessage="Oopsie whoopsie." />
+  );
+  expect(getByText('Oopsie whoopsie.')).toBeVisible();
+});
+
+it('renders a plot with the given result', async () => {
+  const { findAllByText } = render(<PlotBlock {...plotProps} />);
+  expect(await findAllByText(firstDataLabel)).not.toHaveLength(0);
+});
