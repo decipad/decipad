@@ -14,7 +14,7 @@ export const PlateCodeLine: types.PlateComponent = ({
     throw new Error('CodeLine is not a leaf');
   }
 
-  console.log('renedring code line');
+  console.log('rendering code line');
 
   return (
     <div {...attributes}>
