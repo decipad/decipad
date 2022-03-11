@@ -186,8 +186,12 @@ const readMessage = (
   return encoder;
 };
 
-const setupWS = (provider: WebsocketProvider) => {
-  if (provider.shouldConnect && !provider.ws) {
+const setupWS = async (provider: WebsocketProvider) => {
+  if (provider.shouldConnect && !provider.ws && !provider.wsconnecting) {
+    if (provider.beforeConnect) {
+      await provider.beforeConnect(provider);
+    }
+
     const websocket = new provider._WS(
       getDefined(provider.url),
       provider.protocol
@@ -649,10 +653,7 @@ export class WebsocketProvider extends Observable<string> {
   async connect(): Promise<void> {
     this.shouldConnect = true;
     if (!this.wsconnected && !this.ws) {
-      if (this.beforeConnect) {
-        await this.beforeConnect(this);
-      }
-      setupWS(this);
+      await setupWS(this);
       if (this.willConnectBc) {
         this.connectBc();
       }
