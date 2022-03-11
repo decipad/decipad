@@ -1,4 +1,3 @@
-import { ImportDataElement } from '@decipad/ui';
 import {
   ElementKind,
   ELEMENT_BLOCKQUOTE,
@@ -22,25 +21,26 @@ import {
   MARK_STRIKETHROUGH,
   MARK_UNDERLINE,
 } from '@decipad/editor-types';
+import { ImportDataElement } from '@decipad/ui';
 import {
-  CodeLine,
-  CodeBlock,
-  SlashCommandsParagraph,
-  Table,
-  OrderedList,
-  ListItem,
-  UnorderedList,
-  Title,
   Blockquote,
+  Bold,
+  Code,
+  CodeBlock,
+  CodeLine,
   Heading1,
   Heading2,
-  Bold,
-  Strikethrough,
-  Underline,
   Italic,
-  Code,
   Link,
-  PlotBlock,
+  ListItem,
+  OrderedList,
+  Plot,
+  SlashCommandsParagraph,
+  Strikethrough,
+  Table,
+  Title,
+  Underline,
+  UnorderedList,
 } from '../components';
 import { PlateComponent } from '../types';
 
@@ -72,7 +72,7 @@ export const components: PlateComponents = {
   // Special elements
   [ELEMENT_FETCH]: ImportDataElement as PlateComponent, // TODO kill/rewrite with editor/UI separation
   [ELEMENT_TABLE_INPUT]: Table,
-  [ELEMENT_PLOT]: PlotBlock,
+  [ELEMENT_PLOT]: Plot,
 
   // Marks
   [MARK_BOLD]: Bold,

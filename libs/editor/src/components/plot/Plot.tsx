@@ -12,11 +12,7 @@ import { useElementMutatorCallback } from '../../utils/slateReact';
 import { DraggableBlock } from '../block-management';
 import { resultToPlotResultData, specFromType } from './plotUtils';
 
-export const PlotBlock: PlateComponent = ({
-  attributes,
-  element,
-  children,
-}) => {
+export const Plot: PlateComponent = ({ attributes, element, children }) => {
   if (!element || element.type !== ELEMENT_PLOT) {
     throw new Error('PlotBlock is meant to render plot elements');
   }
