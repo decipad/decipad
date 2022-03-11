@@ -25,7 +25,7 @@ export type UploadState = OneFileUploadState[];
 
 export interface UploadDataOptions {
   file: File;
-  padId: string;
+  notebookId: string;
 }
 
 interface UploadDataPluginOptions {
@@ -45,11 +45,11 @@ export const useUploadDataPlugin = ({
   const { addToast } = useToasts();
 
   const startUpload = useCallback(
-    ({ file, padId }: UploadDataOptions) => {
+    ({ file, notebookId }: UploadDataOptions) => {
       const newUploadState = [...uploadState].concat([
         {
           file,
-          padId,
+          padId: notebookId,
           filename: file.name,
           handling: false,
           loading: false,
@@ -105,7 +105,7 @@ export const useUploadDataPlugin = ({
             fileType: file.file.type,
           });
         } catch (err) {
-          file.error = err.message;
+          file.error = (err as Error).message;
         }
         if (!file.error) {
           const index = uploadState.findIndex((f) => f === file);

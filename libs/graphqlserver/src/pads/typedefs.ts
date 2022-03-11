@@ -50,6 +50,7 @@ export default gql`
     updatePad(id: ID!, pad: PadInput!): Pad!
     removePad(id: ID!): Boolean
     duplicatePad(id: ID!, targetWorkspace: ID): Pad!
+    importPad(workspaceId: ID!, source: String!): Pad!
 
     setPadPublic(id: ID!, isPublic: Boolean!): Pad!
 
@@ -83,6 +84,8 @@ export default gql`
       permissionType: PermissionType!
       canComment: Boolean!
     ): String!
+
+    unshareNotebookWithSecret(id: ID!, secret: String!): Boolean
   }
 
   extend type Subscription {

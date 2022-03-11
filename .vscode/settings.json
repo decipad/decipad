@@ -18,6 +18,7 @@
     "boomify",
     "Buildable",
     "cacheable",
+    "camelcase",
     "DECI",
     "docsync",
     "frontends",
@@ -26,6 +27,8 @@
     "graphqlserver",
     "NEXTAUTH",
     "nrwl",
-    "typedefs"
+    "Topbar",
+    "typedefs",
+    "udecode"
   ]
 }

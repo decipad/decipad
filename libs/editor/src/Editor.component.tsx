@@ -9,15 +9,13 @@ import { captureException } from '@sentry/react';
 import { Plate, PlatePluginComponent, useStoreEditorRef } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { FC, useEffect, useMemo, useState } from 'react';
-import { DndProvider } from 'react-dnd';
-import { HTML5Backend } from 'react-dnd-html5-backend';
 import * as components from './components';
 import * as configuration from './configuration';
-import * as contexts from './contexts';
+import { ComputerContextProvider } from './contexts/Computer';
 import { editorProgramBlocks, useLanguagePlugin } from './plugins';
 
 export interface EditorProps {
-  padId: string;
+  notebookId: string;
   readOnly: boolean;
   authSecret?: string;
 }
@@ -25,7 +23,7 @@ export interface EditorProps {
 const LoadingEditable = (): ReturnType<FC> => <>Loading editor...</>;
 const renderLoadingEditable = () => <LoadingEditable />;
 
-const EditorInternal = ({ padId, authSecret, readOnly }: EditorProps) => {
+const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
   const [editorId] = useState(nanoid);
   const [editorLoaded, setEditorLoaded] = useState(false);
   const editor = useStoreEditorRef(editorId);
@@ -34,7 +32,7 @@ const EditorInternal = ({ padId, authSecret, readOnly }: EditorProps) => {
 
   // DocSync
   const docsyncEditor = plugins.useDocSync({
-    padId,
+    notebookId,
     editor,
     authSecret,
     onError: captureException,
@@ -57,7 +55,7 @@ const EditorInternal = ({ padId, authSecret, readOnly }: EditorProps) => {
   // useCursors(editor);
 
   const notebookTitlePlugin = plugins.useNotebookTitlePlugin({
-    padId,
+    notebookId,
     readOnly,
   });
 
@@ -93,7 +91,7 @@ const EditorInternal = ({ padId, authSecret, readOnly }: EditorProps) => {
           <components.DropFile
             editor={docsyncEditor}
             startUpload={startUpload}
-            padId={padId}
+            notebookId={notebookId}
           >
             <Plate
               id={editorId}
@@ -120,10 +118,8 @@ const EditorInternal = ({ padId, authSecret, readOnly }: EditorProps) => {
 
 export const Editor = (props: EditorProps): ReturnType<FC> => {
   return (
-    <DndProvider backend={HTML5Backend}>
-      <contexts.ComputerContextProvider>
-        <EditorInternal key={props.padId} {...props} />
-      </contexts.ComputerContextProvider>
-    </DndProvider>
+    <ComputerContextProvider>
+      <EditorInternal key={props.notebookId} {...props} />
+    </ComputerContextProvider>
   );
 };

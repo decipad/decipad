@@ -9,8 +9,6 @@ import {
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { FC, useMemo, useState } from 'react';
-import { DndProvider } from 'react-dnd';
-import { HTML5Backend } from 'react-dnd-html5-backend';
 import { Tooltip } from './components';
 import * as configuration from './configuration';
 import * as contexts from './contexts';
@@ -57,10 +55,8 @@ export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
 
 export const NoDocSyncEditor = (props: PlateProps): ReturnType<FC> => {
   return (
-    <DndProvider backend={HTML5Backend}>
-      <contexts.ComputerContextProvider>
-        <NoDocSyncEditorBase {...props} />
-      </contexts.ComputerContextProvider>
-    </DndProvider>
+    <contexts.ComputerContextProvider>
+      <NoDocSyncEditorBase {...props} />
+    </contexts.ComputerContextProvider>
   );
 };

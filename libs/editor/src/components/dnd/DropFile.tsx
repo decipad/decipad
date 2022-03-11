@@ -7,7 +7,7 @@ import { DropHint } from './DropHint';
 
 interface DropFileProps {
   editor?: Editor;
-  padId: string;
+  notebookId: string;
   startUpload: (options: plugins.UploadDataOptions) => void;
   children: ReactNode;
 }
@@ -21,7 +21,7 @@ const baseStyle = { position: 'relative' };
 
 export function DropFile({
   editor,
-  padId,
+  notebookId,
   children,
   startUpload,
 }: DropFileProps): ReturnType<FC> {
@@ -35,7 +35,7 @@ export function DropFile({
         if (isFileAcceptable(file)) {
           // eslint-disable-next-line no-await-in-loop
           startUpload({
-            padId,
+            notebookId,
             file,
           });
         }
