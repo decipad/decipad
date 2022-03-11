@@ -13,7 +13,7 @@ Use it as a notebook and start to write some text, or type `/` to add calculatio
 
 If what you are looking for is to play with numbers, then you'll have fun with the `/calculation block`. To add one, write `/` in a new paragraph and select **Calculations**.
 
-The calculation blocks are the place where you can work with numbers by performing operations in a natural way, powered by the [Decipad language](/docs/language/introduction-to-the-language).
+The calculation blocks are the place where you can work with numbers by performing operations in a natural way, powered by the [Decipad language](../language).
 
 ```deci live
 2 + 2
@@ -24,7 +24,7 @@ The calculation blocks are the place where you can work with numbers by performi
 
 In a calculation block, assign names to data by using the `=` sign - we call it creating [variables](/docs/language/variables).
 
-For now, variables can't have spaces, but you can use symbols or emojis. Don't forget that [Variables](/docs/language/variables) are case sensitive.
+For now, variables can't have spaces, but you can use symbols or emojis. Don't forget that [Variables](/docs/language/variables) are case-sensitive.
 
 Call these variables throughout your notebook to reference your data on calculations.
 

@@ -24,7 +24,7 @@ Start writing in your notebook anywhere. Highlight any text and a menu of stylin
 
 ## Calculation blocks
 
-Add a `/calculation block` onto your notebook and you'll be able to use the [Decipad language](/docs/language/introduction-to-the-language) to play with numbers.
+Add a `/calculation block` onto your notebook and you'll be able to use the [Decipad language](../language) to play with numbers.
 
 ![calcBlock2](https://user-images.githubusercontent.com/61380949/150771744-edbe5396-6c36-4d1d-ab54-0ac1e68bbbd2.gif)
 
