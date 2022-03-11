@@ -1,5 +1,11 @@
 import { identity, noop } from '@decipad/utils';
-import { InputHTMLAttributes, useCallback, useEffect, useState } from 'react';
+import {
+  InputHTMLAttributes,
+  KeyboardEvent,
+  useCallback,
+  useEffect,
+  useState,
+} from 'react';
 
 const alwaysTrue = () => true;
 
@@ -52,8 +58,8 @@ export const useSubmittableInput = ({
       setState(value);
     }, [value]),
     onKeyDown: useCallback(
-      (e) => {
-        if (e.key === 'Enter') {
+      (e: KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
           submit();
         }
       },

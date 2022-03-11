@@ -59,9 +59,10 @@ describe('onNameChange prop', () => {
       <Interactive {...defaultProps} onChangeName={onNameChange} />
     );
 
+    userEvent.type(getByRole('textbox'), 'text');
+
     expect(onNameChange).not.toHaveBeenCalled();
 
-    userEvent.type(getByRole('textbox'), 'text');
     fireEvent.blur(getByRole('textbox'));
 
     expect(onNameChange).toHaveBeenCalledTimes(1);

@@ -2,7 +2,16 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { Frame } from '../../icons';
-import { cssVar, p13Medium, setCssVar } from '../../primitives';
+import {
+  black,
+  brand600,
+  cssVar,
+  grey300,
+  grey700,
+  p13Medium,
+  setCssVar,
+  transparency,
+} from '../../primitives';
 import { identifierNamePattern } from '../../utils/language';
 import { useSubmittableInput } from '../../utils/useSubmittableInput';
 
@@ -24,13 +33,16 @@ const wrapperStyles = css({
   // background and clipping the content box.
   border: '1px solid transparent',
   borderRadius: '8px',
-  backgroundImage:
-    'linear-gradient(white, white), linear-gradient(to right, #B1E565 0%, #E6E9ED 18.71%)', // TODO update color
+  backgroundImage: `linear-gradient(${cssVar('backgroundColor')}, ${cssVar(
+    'backgroundColor'
+  )}), linear-gradient(to right, ${brand600.rgb} 0%, ${grey300.rgb} 18.71%)`,
   backgroundOrigin: 'border-box',
   backgroundClip: 'content-box, border-box',
 
   // Last shadow is the left side color bar.
-  boxShadow: `0px 2px 20px rgba(47, 65, 95, 0.04), 0px 2px 8px rgba(12, 30, 60, 0.02), -${leftBarSize}px 0px #B1E565`, // TODO update color
+  boxShadow: `0px 2px 20px ${transparency(grey700, 0.04).rgba}, 
+    0px 2px 8px ${transparency(black, 0.02).rgba}, 
+    -${leftBarSize}px 0px ${brand600.rgb}`,
   marginLeft: `${leftBarSize}px`,
 
   maxWidth: '324px',
@@ -61,7 +73,12 @@ const iconWrapperStyles = css(
 const inputStyles = css(
   p13Medium,
   setCssVar('currentTextColor', cssVar('weakTextColor')),
-  { flexGrow: 1, padding: '1px 0', textOverflow: 'ellipsis' }
+  {
+    backgroundColor: cssVar('backgroundColor'),
+    flexGrow: 1,
+    padding: '1px 0',
+    textOverflow: 'ellipsis',
+  }
 );
 
 type InputProps = Parameters<typeof useSubmittableInput>[0];

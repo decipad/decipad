@@ -36,16 +36,17 @@ describe('onChangeValue prop', () => {
     expect(onChangeValue).toHaveBeenCalledWith('textmuch');
   });
 
-  it('gets called when clicking enter in the input field', () => {
+  it('gets called when pressing enter in the input field', () => {
     const onChangeValue = jest.fn();
     const { getByDisplayValue } = render(
       <EditorInteractiveInput value="text" onChangeValue={onChangeValue} />
     );
 
-    expect(onChangeValue).not.toHaveBeenCalled();
-
     const input = getByDisplayValue('text');
     userEvent.type(input, 'much');
+
+    expect(onChangeValue).not.toHaveBeenCalled();
+
     fireEvent.keyDown(input, { key: 'Enter' });
 
     expect(onChangeValue).toHaveBeenCalledTimes(1);
