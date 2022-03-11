@@ -1,4 +1,4 @@
-import { useResults } from '@decipad/react-contexts';
+import { useResult } from '@decipad/react-contexts';
 import { organisms } from '@decipad/ui';
 import { ELEMENT_CODE_BLOCK } from '../../elements';
 import { PlateComponent } from '../../types';
@@ -16,12 +16,13 @@ export const CodeBlock: PlateComponent = ({
     throw new Error('CodeBlock is not a leaf');
   }
 
-  const { blockResults } = useResults();
   const { children: lines } = element;
+  const lastLineId = lines[lines.length - 1].id ?? '';
+
+  const inBlockResult = useResult(lastLineId);
 
   // A code block has at least one line.
-  const lastLineId = lines[lines.length - 1].id ?? '';
-  const lastLine = blockResults?.[lastLineId]?.results?.[0];
+  const lastLine = inBlockResult?.results?.[0];
   return (
     <div {...attributes}>
       <DraggableBlock blockKind="codeBlock" element={element}>

@@ -1,6 +1,5 @@
-import { createContext, useContext } from 'react';
-import { BehaviorSubject } from 'rxjs';
-import { useObservable } from 'rxjs-hooks';
+import { createContext, useContext, useEffect, useState } from 'react';
+import { BehaviorSubject, distinctUntilChanged, map } from 'rxjs';
 import { IdentifiedResult } from '@decipad/language';
 
 export interface ResultsContextItem {
@@ -21,7 +20,33 @@ export const ResultsContext = createContext<ResultsContextValue>(
 );
 
 export const useResults = (): ResultsContextItem => {
-  const stream = useContext(ResultsContext);
+  const subject = useContext(ResultsContext);
+  const [resultsItem, setResultsItem] = useState(subject.getValue());
 
-  return useObservable(() => stream, defaultResults);
+  useEffect(() => {
+    const subscription = subject.subscribe(setResultsItem);
+    return () => subscription.unsubscribe();
+  }, [subject]);
+
+  return resultsItem;
+};
+
+export const useResult = (blockId: string): IdentifiedResult | null => {
+  const subject = useContext(ResultsContext);
+  const [result, setResult] = useState(
+    () => subject.getValue().blockResults[blockId] ?? null
+  );
+
+  useEffect(() => {
+    const subscription = subject
+      .pipe(
+        map((item) => item.blockResults[blockId] ?? null),
+        distinctUntilChanged()
+      )
+      .subscribe(setResult);
+
+    return () => subscription.unsubscribe();
+  }, [subject, blockId]);
+
+  return result;
 };
