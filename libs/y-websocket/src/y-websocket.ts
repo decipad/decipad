@@ -249,9 +249,7 @@ const setupWS = async (provider: WebsocketProvider) => {
           );
           // eslint-disable-next-line no-console
           console.error(err);
-          if (provider.onError) {
-            provider.onError(err as Error);
-          }
+          provider.onError?.(err as Error);
         }
       };
 
@@ -299,7 +297,7 @@ const setupWS = async (provider: WebsocketProvider) => {
         syncProtocol.writeSyncStep1(encoder, provider.doc);
         provider.send(encoding.toUint8Array(encoder));
         // broadcast local awareness state
-        if (provider.awareness.getLocalState() !== null) {
+        if (provider.awareness.getLocalState() != null) {
           const encoderAwarenessState = encoding.createEncoder();
           encoding.writeVarUint(encoderAwarenessState, messageAwareness);
           encoding.writeVarUint8Array(
