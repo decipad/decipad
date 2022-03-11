@@ -7,11 +7,11 @@ sidebar_position: 5
 ## 1 - Create your first notebook
 
 A notebook is a place where narrative and data coexist.
-Use it as a notebook by simply writing or type `/` to add calculation blocks, tables or inputs.
+Use it as a notebook and start to write some text, or type `/` to add calculation blocks, tables or inputs.
 
 ## 2 - Explore numbers: Calculations
 
-If what you are looking for is to play with numbers, then you'll have fun with the `/calculation block`. To add one write `/` and select **Calculations**.
+If what you are looking for is to play with numbers, then you'll have fun with the `/calculation block`. To add one, write `/` in a new paragraph and select **Calculations**.
 
 The calculation blocks are the place where you can work with numbers by performing operations in a natural way, powered by the [Decipad language](/docs/language/introduction-to-the-language).
 
