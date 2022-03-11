@@ -23,6 +23,18 @@ const styles = [
   })
 );
 
+// simple, non secure hashing function
+/* eslint-disable no-bitwise */
+const strHashCode = (str: string | undefined) => {
+  if (!str || typeof str !== 'string') return 0;
+  let result = 0;
+  for (let i = 0; i < str.length; i += 1) {
+    result = ((result << 5) - result + str.charCodeAt(i)) | 0;
+    result &= result;
+  }
+  return result;
+};
+/* eslint-enable no-bitwise */
 const styleChoices = styles.length;
 
 interface CodeVariableProps {
@@ -34,6 +46,6 @@ export const CodeVariable = ({
   children,
   text,
 }: CodeVariableProps): ReturnType<React.FC> => {
-  const style = styles[text.length % styleChoices] ?? styleTeal;
+  const style = styles[strHashCode(text) % styleChoices] ?? styleTeal;
   return <span css={style}>{children}</span>;
 };
