@@ -5,7 +5,12 @@ import { noop } from '@decipad/utils';
 import { All, Number, Calendar, Shapes, Text, Trash } from '../../icons';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import { MenuList, UnitMenuItem } from '../../molecules';
-import { getDateType, getNumberType, getStringType } from '../../utils';
+import {
+  getDateType,
+  getFormulaType,
+  getNumberType,
+  getStringType,
+} from '../../utils';
 import { TableCellType } from '../../types';
 
 interface TableColumnMenuProps
@@ -13,6 +18,8 @@ interface TableColumnMenuProps
     Pick<ComponentProps<typeof UnitMenuItem>, 'parseUnit'> {
   readonly onChangeColumnType?: (type: TableCellType) => void;
   readonly onRemoveColumn?: () => void;
+  readonly columnIndex?: number;
+  readonly validateCellType?: (type: TableCellType) => boolean;
   readonly trigger: ReactNode;
   readonly type: TableCellType;
 }
@@ -22,6 +29,8 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
   onChangeOpen,
   onChangeColumnType = noop,
   onRemoveColumn = noop,
+  validateCellType = () => true,
+  columnIndex = 0,
   parseUnit,
   trigger,
   type,
@@ -101,6 +110,24 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
           Time
         </MenuItem>
       </MenuList>
+      {columnIndex > 0 && (
+        <MenuItem
+          icon={<Text />}
+          onSelect={() => {
+            /* eslint-disable-next-line */
+            const formula = getFormulaType(prompt('pls write code')!);
+            if (validateCellType(formula)) {
+              onChangeColumnType(formula);
+            } else {
+              /* eslint-disable-next-line */
+              alert('invalid formulol');
+            }
+          }}
+          selected={type.kind === 'formula'}
+        >
+          Formula
+        </MenuItem>
+      )}
     </MenuList>
     <MenuItem icon={<Trash />} onSelect={() => onRemoveColumn()}>
       Remove column

@@ -28,7 +28,11 @@ type EditableTableHeaderProps = Pick<
 > &
   Pick<
     ComponentProps<typeof TableColumnMenu>,
-    'onChangeColumnType' | 'onRemoveColumn' | 'parseUnit'
+    | 'onChangeColumnType'
+    | 'validateCellType'
+    | 'onRemoveColumn'
+    | 'parseUnit'
+    | 'columnIndex'
   > &
   Pick<ComponentProps<typeof CellInput>, 'onChange' | 'readOnly' | 'value'>;
 
@@ -37,6 +41,8 @@ export const EditableTableHeader: FC<EditableTableHeaderProps> = ({
   onChange,
   onRemoveColumn,
   parseUnit,
+  columnIndex,
+  validateCellType,
   type = getStringType(),
   readOnly = false,
   value,
@@ -58,6 +64,8 @@ export const EditableTableHeader: FC<EditableTableHeaderProps> = ({
           <TableColumnMenu
             trigger={icon}
             open={isMenuOpen}
+            columnIndex={columnIndex}
+            validateCellType={validateCellType}
             onChangeOpen={setMenuOpen}
             onChangeColumnType={onChangeColumnType}
             onRemoveColumn={onRemoveColumn}

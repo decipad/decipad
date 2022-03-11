@@ -1,14 +1,15 @@
+import { TableData } from '../../types';
 import {
+  addColumn,
+  addRow,
+  changeCell,
+  changeColumnName,
+  changeColumnType,
   changeVariableName,
   getTableLength,
-  addColumn,
-  changeColumnName,
-  addRow,
   removeRow,
-  changeCell,
-  changeColumnType,
+  validateCellType,
 } from './actions';
-import { TableData } from '../../types';
 
 expect.addSnapshotSerializer({
   test: (val) =>
@@ -23,13 +24,19 @@ const stringifyTable = (table: TableData) => {
     { length: getTableLength(table) },
     (_, rowIndex) => {
       return table.columns
-        .map((column) => emptify(column.cells[rowIndex]))
-        .join(' | ');
+        .map((column) =>
+          column.cells ? emptify(column.cells[rowIndex]) : column.cells
+        )
+        .join(' | ')
+        .trimEnd();
     }
   );
 
   return [
-    table.columns.map((col) => emptify(col.columnName)).join(' | '),
+    table.columns
+      .map((col) => emptify(col.columnName))
+      .join(' | ')
+      .trimEnd(),
     '-'.repeat(table.columns.length * 6 - 3),
     ...tableContents,
   ].join('\n');
@@ -39,11 +46,13 @@ const testTable: TableData = {
   variableName: 'Table',
   columns: [
     {
+      columnKind: 'filled-in',
       columnName: 'Str',
       cellType: { kind: 'string' },
       cells: ['Hey'],
     },
     {
+      columnKind: 'filled-in',
       columnName: 'Num',
       cellType: { kind: 'number', unit: null },
       cells: ['123'],
@@ -59,9 +68,9 @@ it('changes the variable name', () => {
 
 it('can add columns', () => {
   expect(addColumn(testTable)).toMatchInlineSnapshot(`
-    Str | Num | "" 
+    Str | Num | ""
     ---------------
-    Hey | 123 | "" 
+    Hey | 123 | ""
   `);
 });
 
@@ -95,12 +104,20 @@ it('can change the column type and clear now-invalid data', () => {
   `);
 });
 
+it('validates a cell type', () => {
+  expect(validateCellType({ kind: 'formula', source: '1' })).toEqual(true);
+
+  expect(
+    validateCellType({ kind: 'formula', source: 'Syntax ---/--- Error' })
+  ).toEqual(false);
+});
+
 it('can remove rows from a table with more than one row', () => {
   const tableWithTwoRows = addRow(testTable);
   expect(removeRow(tableWithTwoRows, 0)).toMatchInlineSnapshot(`
     Str | Num
     ---------
-    ""  | "" 
+    ""  | ""
   `);
   expect(removeRow(tableWithTwoRows, 1)).toMatchInlineSnapshot(`
     Str | Num
@@ -113,7 +130,7 @@ it('does not remove the last row, clears instead', () => {
   expect(removeRow(testTable, 0)).toMatchInlineSnapshot(`
     Str | Num
     ---------
-    ""  | "" 
+    ""  | ""
   `);
 });
 
@@ -135,6 +152,6 @@ it('adds a row', () => {
     Str | Num
     ---------
     Hey | 123
-    ""  | "" 
+    ""  | ""
   `);
 });

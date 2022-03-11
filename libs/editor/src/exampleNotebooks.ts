@@ -413,6 +413,7 @@ export const introNotebook = (): Editor['children'] => [
       variableName: 'Routes',
       columns: [
         {
+          columnKind: 'filled-in',
           columnName: 'Name',
           cells: ['🏝 Sandy Beach', '🏰 Buckingham Palace', '🏞 Yosemite'],
           cellType: {
@@ -420,6 +421,7 @@ export const introNotebook = (): Editor['children'] => [
           },
         },
         {
+          columnKind: 'filled-in',
           columnName: 'Distance',
           cellType: {
             kind: 'number',

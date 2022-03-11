@@ -1,7 +1,8 @@
-import { AST } from '@decipad/language';
-import { astNode } from '../../utils/astNode';
+import { AST, parseOneBlock } from '@decipad/language';
+import { isExpression } from 'libs/language/src/utils';
 import { ELEMENT_TABLE_INPUT } from '../../elements';
 import { TableData } from '../../types';
+import { astNode } from '../../utils/astNode';
 import { getNullReplacementValue, parseCell } from '../../utils/parseCell';
 
 interface InteractiveTableNode {
@@ -22,19 +23,32 @@ export function isInteractiveTable(block: any): block is InteractiveTableNode {
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 function getTableNode(tableData: TableData): AST.Table {
-  const cols: AST.Table['args'] = tableData.columns.map(
-    ({ columnName, cellType, cells }) => {
+  const cols: AST.Table['args'] = tableData.columns.map((column) => {
+    let columnContents: AST.Expression;
+
+    if (column.columnKind === 'formula') {
+      const parsed = parseOneBlock(column.cellType.source).args[0];
+      if (parsed && isExpression(parsed)) {
+        columnContents = parsed;
+      } else {
+        /* eslint-disable-next-line */
+        alert('bad formula UwU');
+        throw new Error('bad formulol');
+      }
+    } else {
+      const { cells, cellType } = column;
       const cellNodes = cells.map(
         (cell) => parseCell(cellType, cell) ?? getNullReplacementValue(cellType)
       );
-
-      return astNode(
-        'table-column',
-        astNode('coldef', columnName),
-        astNode('column', astNode('column-items', ...cellNodes))
-      );
+      columnContents = astNode('column', astNode('column-items', ...cellNodes));
     }
-  );
+
+    return astNode(
+      'table-column',
+      astNode('coldef', column.columnName),
+      columnContents
+    );
+  });
 
   return astNode('table', ...cols);
 }

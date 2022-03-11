@@ -12,6 +12,7 @@ import {
   changeColumnType,
   removeColumn,
   removeRow,
+  validateCellType,
 } from './actions';
 import { TableData } from '../../types';
 import { parseCell } from '../../utils/parseCell';
@@ -60,6 +61,7 @@ export const TableInner = ({
       onValidateCell={(column, text) =>
         parseCell(column.cellType, text) != null
       }
+      validateCellType={(type) => validateCellType(type)}
       parseUnit={computer.getUnitFromText.bind(computer)}
       readOnly={readOnly}
       value={value}

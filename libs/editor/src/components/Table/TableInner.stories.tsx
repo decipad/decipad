@@ -1,7 +1,7 @@
 import { Meta, Story } from '@storybook/react';
 import { useState } from 'react';
-import { TableInner } from './TableInner';
 import { TableData } from '../../types';
+import { TableInner } from './TableInner';
 
 export default {
   title: 'Legacy/Editor/Table',
@@ -13,11 +13,13 @@ export const Normal: Story = () => {
     variableName: 'TableName',
     columns: [
       {
+        columnKind: 'filled-in',
         columnName: 'FirstName',
         cells: ['Mary', 'Pena', 'Zé'],
         cellType: { kind: 'string' },
       },
       {
+        columnKind: 'filled-in',
         columnName: 'Numbers',
         cells: ['1', '2', '3'],
         cellType: { kind: 'number', unit: null },

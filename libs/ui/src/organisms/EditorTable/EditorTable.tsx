@@ -1,6 +1,6 @@
 import { FC } from 'react';
 import { SerializedUnits } from '@decipad/language';
-import { noop } from '@decipad/utils';
+import { getDefined, noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import {
   AddTableRowButton,
@@ -11,6 +11,7 @@ import {
 } from '../../molecules';
 import { EditableTableHeader, Table } from '..';
 import { TableCellType, TableColumn, TableData } from '../../types';
+import { TableData as NonEditableTableData } from '../../atoms';
 
 const alwaysTrue = () => true;
 
@@ -34,6 +35,7 @@ interface EditorTableProps {
     columnIndex: number,
     newType: TableCellType
   ) => void;
+  readonly validateCellType?: (type: TableCellType) => boolean;
   readonly onChangeCell?: (
     columnIndex: number,
     rowIndex: number,
@@ -58,9 +60,10 @@ export const EditorTable = ({
   onRemoveColumn = noop,
   onRemoveRow = noop,
   onValidateCell = alwaysTrue,
+  validateCellType,
   parseUnit,
 }: EditorTableProps): ReturnType<FC> => {
-  const tableLength = value.columns[0].cells.length;
+  const tableLength = getDefined(value.columns[0].cells).length;
   return (
     <div css={etStyle}>
       <Table>
@@ -77,7 +80,9 @@ export const EditorTable = ({
                   onChangeColumnType={(newType) => {
                     onChangeColumnType(columnIndex, newType);
                   }}
+                  validateCellType={validateCellType}
                   key={columnIndex}
+                  columnIndex={columnIndex}
                   type={col.cellType}
                   value={col.columnName}
                   onChange={(newColumnName) => {
@@ -104,17 +109,26 @@ export const EditorTable = ({
                 readOnly={readOnly}
               >
                 {value.columns.map((column, colIndex) => {
+                  if (column.cells != null) {
+                    return (
+                      <EditableTableData
+                        key={colIndex}
+                        format={(text) => formatValue(column, text)}
+                        value={column.cells[rowIndex]}
+                        onChange={(newValue) => {
+                          onChangeCell(colIndex, rowIndex, newValue);
+                        }}
+                        validate={(newValue) =>
+                          onValidateCell(column, newValue)
+                        }
+                        readOnly={readOnly}
+                      />
+                    );
+                  }
                   return (
-                    <EditableTableData
-                      key={colIndex}
-                      format={(text) => formatValue(column, text)}
-                      value={column.cells[rowIndex]}
-                      onChange={(newValue) => {
-                        onChangeCell(colIndex, rowIndex, newValue);
-                      }}
-                      validate={(newValue) => onValidateCell(column, newValue)}
-                      readOnly={readOnly}
-                    />
+                    <NonEditableTableData>
+                      <code>{column.cellType.source}</code>
+                    </NonEditableTableData>
                   );
                 })}
               </TableRow>

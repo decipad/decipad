@@ -1,19 +1,21 @@
-import { ComponentProps } from 'react';
-import { render, fireEvent } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { EditorTable } from './EditorTable';
+import { ComponentProps } from 'react';
 import { getNumberType, getStringType } from '../../utils';
+import { EditorTable } from './EditorTable';
 
 const defaultProps: ComponentProps<typeof EditorTable> = {
   value: {
     variableName: 'TableName',
     columns: [
       {
+        columnKind: 'filled-in',
         columnName: 'FirstName',
         cells: ['Mary', 'Pena', 'Zé'],
         cellType: getStringType(),
       },
       {
+        columnKind: 'filled-in',
         columnName: 'Numbers',
         cells: ['1', '2', '3'],
         cellType: getNumberType(),

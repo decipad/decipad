@@ -8,16 +8,19 @@ const testTableData: TableData = {
   variableName: 'TheTitle',
   columns: [
     {
+      columnKind: 'filled-in',
       columnName: 'Col1',
       cellType: { kind: 'string' },
       cells: ['Hello', 'World'],
     },
     {
+      columnKind: 'filled-in',
       columnName: 'Col2',
       cellType: { kind: 'number', unit: null },
       cells: ['123', '456'],
     },
     {
+      columnKind: 'filled-in',
       columnName: 'Col3',
       cellType: { kind: 'date', date: 'year' },
       cells: ['2020', '2030'],

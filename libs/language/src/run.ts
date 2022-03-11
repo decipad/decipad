@@ -1,9 +1,9 @@
 import { AST, InjectableExternalData } from '.';
 import { inferBlock, makeContext } from './infer';
-import { AnyMapping } from './utils';
-import { parseBlock } from './parser';
 import { Realm, run } from './interpreter';
+import { parseBlock } from './parser';
 import { validateResult } from './result';
+import { AnyMapping, isExpression } from './utils';
 
 export const parseOneBlock = (source: string): AST.Block => {
   const parsed = parseBlock({ id: 'block-id', source });
@@ -13,6 +13,16 @@ export const parseOneBlock = (source: string): AST.Block => {
   }
 
   return parsed.solutions[0];
+};
+
+export const parseOneExpression = (source: string): AST.Expression => {
+  const parsed = parseOneBlock(source).args[0];
+
+  if (!parsed || !isExpression(parsed)) {
+    throw new TypeError('Not an expression');
+  }
+
+  return parsed;
 };
 
 export const runAST = async (

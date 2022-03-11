@@ -30,6 +30,13 @@ export function getStringType(): Extract<SerializedType, { kind: 'string' }> {
   return { kind: 'string' };
 }
 
+export function getFormulaType(source: string): {
+  kind: 'formula';
+  source: string;
+} {
+  return { kind: 'formula', source };
+}
+
 export function toTableHeaderType(
   type: SerializedType
 ): TableCellType | undefined {
