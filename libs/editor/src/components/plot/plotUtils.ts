@@ -7,8 +7,6 @@ import {
   SerializedType,
   stringifyUnits,
 } from '@decipad/language';
-import { organisms } from '@decipad/ui';
-import type { ComponentProps } from 'react';
 
 export type DisplayProps = {
   sourceVarName: string;
@@ -22,9 +20,19 @@ export type DisplayProps = {
 
 type DisplayType = 'quantitative' | 'temporal' | 'ordinal' | 'nominal';
 
-type PlotSpec = NonNullable<
-  ComponentProps<typeof organisms.PlotResult>['spec']
->;
+interface PlotSpec {
+  mark: { type: PlotElement['markType']; tooltip: boolean };
+  data: { name: 'table' };
+  encoding: Record<EncodingKey, EncodingSpec>;
+}
+
+type AllowedPlotValue = string | boolean | number | Date;
+
+type Row = Record<string, AllowedPlotValue>;
+
+type PlotData = {
+  table: Row[];
+};
 
 type TimeUnit =
   | 'utcyear'
@@ -33,15 +41,18 @@ type TimeUnit =
   | 'utcyearmonthdate'
   | 'utcyearmonthdatehours'
   | 'utcyearmonthdatehoursminutes'
-  | 'utcyearmonthdatehoursminutesseconds'
-  | 'utcyearmonthdatehoursminutessecondsmilliseconds';
+  | 'utcyearmonthdatehoursminutesseconds';
 
 type EncodingSpec = {
   field: string;
   type: DisplayType;
   timeUnit?: TimeUnit;
   title?: string;
-  domain?: [number, number];
+  scale?: {
+    domain?: [number, number];
+    domainMin?: number;
+    domainMax?: number;
+  };
 };
 type EncodingKey = 'x' | 'y' | 'size' | 'color' | 'theta';
 
@@ -72,7 +83,7 @@ function encodingTypeForColumnType(type: SerializedType): DisplayType {
   }
 }
 
-export function relevantColumnNames(displayProps: DisplayProps): string[] {
+function relevantColumnNames(displayProps: DisplayProps): string[] {
   return [
     displayProps.xColumnName,
     displayProps.yColumnName,
@@ -102,11 +113,9 @@ function displayTimeUnitType(type: SerializedType): TimeUnit {
     case 'minute': {
       return 'utcyearmonthdatehoursminutes';
     }
-    case 'second': {
-      return 'utcyearmonthdatehoursminutesseconds';
-    }
+    case 'second':
     case 'millisecond': {
-      return 'utcyearmonthdatehoursminutessecondsmilliseconds';
+      return 'utcyearmonthdatehoursminutesseconds';
     }
   }
 }
@@ -120,7 +129,7 @@ function columnTitle(columnName: string, columnType: SerializedType): string {
 export function specFromType(
   type: null | SerializedType,
   displayProps: DisplayProps
-): undefined | ComponentProps<typeof organisms.PlotResult>['spec'] {
+): undefined | PlotSpec {
   if (!displayProps.markType || !type || type.kind !== 'table') {
     return;
   }
@@ -156,16 +165,12 @@ export function specFromType(
     return encodings;
   }, {} as Record<EncodingKey, EncodingSpec>);
 
-  const spec: PlotSpec = {
+  return {
     mark: { type: displayProps.markType, tooltip: true },
     data: { name: 'table' },
     encoding,
   };
-
-  return spec;
 }
-
-type AllowedPlotValue = string | boolean | number | Date;
 
 function toPlotColumn(
   type: SerializedType,
@@ -211,7 +216,7 @@ function makeWide(
 export function resultToPlotResultData(
   result: undefined | Result<'table'>,
   displayProps: DisplayProps
-): undefined | ComponentProps<typeof organisms.PlotResult>['data'] {
+): undefined | PlotData {
   if (!result || result.type.kind !== 'table') {
     return;
   }
@@ -227,4 +232,45 @@ export function resultToPlotResultData(
     returnValue[columnName] = toPlotColumn(type, values);
   });
   return { table: makeWide(returnValue) };
+}
+
+function findWideDataDomain(key: string, data: Row[]): [number, number] | void {
+  let min = Infinity;
+  let max = -Infinity;
+
+  for (const row of data) {
+    const value = row[key];
+    if (value) {
+      if (typeof value === 'number') {
+        if (value < min) {
+          min = value;
+        }
+        if (value > max) {
+          max = value;
+        }
+      }
+    }
+  }
+
+  if (Number.isFinite(min) && Number.isFinite(max)) {
+    const range = max - min;
+    return [Math.min(min, 0), Math.ceil(max + range / 10)];
+  }
+}
+
+export function enhanceSpecFromWideData(
+  spec: PlotSpec,
+  data: PlotData
+): PlotSpec {
+  for (const encValue of Object.values(spec?.encoding)) {
+    const { field } = encValue;
+    const domain = findWideDataDomain(field, data.table);
+    if (domain) {
+      if (!encValue.scale) {
+        encValue.scale = {};
+      }
+      encValue.scale.domain = domain;
+    }
+  }
+  return spec;
 }

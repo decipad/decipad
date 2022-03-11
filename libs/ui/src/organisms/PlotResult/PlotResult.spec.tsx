@@ -8,12 +8,19 @@ const props: ComponentProps<typeof PlotResult> = {
     throw err;
   },
   spec: {
-    $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
     data: { name: 'table' },
     encoding: {
       x: { field: 'aa', type: 'nominal' },
-      y: { field: 'bb', type: 'quantitative' },
-      size: { field: 'bb', type: 'quantitative' },
+      y: {
+        field: 'bb',
+        type: 'quantitative',
+        scale: { domain: [2, 26] },
+      },
+      size: {
+        field: 'bb',
+        type: 'quantitative',
+        scale: { domain: [2, 26] },
+      },
       color: { field: 'aa', type: 'nominal' },
     },
     mark: { type: 'circle', tooltip: true },

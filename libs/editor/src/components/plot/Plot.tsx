@@ -10,7 +10,11 @@ import { useComputer } from '../../contexts/Computer';
 import { PlateComponent } from '../../types';
 import { useElementMutatorCallback } from '../../utils/slateReact';
 import { DraggableBlock } from '../block-management';
-import { resultToPlotResultData, specFromType } from './plotUtils';
+import {
+  enhanceSpecFromWideData,
+  resultToPlotResultData,
+  specFromType,
+} from './plotUtils';
 
 export const Plot: PlateComponent = ({ attributes, element, children }) => {
   if (!element || element.type !== ELEMENT_PLOT) {
@@ -107,8 +111,9 @@ export const Plot: PlateComponent = ({ attributes, element, children }) => {
   const identifiedResult = blockResults[element.id];
   const result = identifiedResult?.results[0];
 
-  const spec = specFromType(result?.type, element);
+  let spec = specFromType(result?.type, element);
   const data = resultToPlotResultData(result as Result<'table'>, element);
+  spec = spec && data && enhanceSpecFromWideData(spec, data);
 
   const {
     sourceVarName,

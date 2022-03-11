@@ -1,7 +1,9 @@
 import Fraction from '@decipad/fraction';
 import { SerializedType } from '@decipad/language';
+import { getDefined } from '@decipad/utils';
 import {
   DisplayProps,
+  enhanceSpecFromWideData,
   resultToPlotResultData,
   specFromType,
 } from './plotUtils';
@@ -217,7 +219,7 @@ describe('specFromType', () => {
         hour: 'utcyearmonthdatehours',
         minute: 'utcyearmonthdatehoursminutes',
         second: 'utcyearmonthdatehoursminutesseconds',
-        millisecond: 'utcyearmonthdatehoursminutessecondsmilliseconds',
+        millisecond: 'utcyearmonthdatehoursminutesseconds',
       };
       expect(
         specFromType(tableType, displayProps({ xColumnName: `date-${unit}` }))
@@ -285,5 +287,26 @@ describe('resultToPlotResultData', () => {
         ],
       }
     `);
+  });
+});
+
+describe('enhanceSpecFromWideData', () => {
+  it('enhances spec when data are numbers', () => {
+    const data = {
+      table: [
+        { a: 1, 'simple-number': 4 },
+        { a: 3, 'simple-number': 2 },
+        { a: 5, 'simple-number': 8 },
+        { a: 7, 'simple-number': 6 },
+      ],
+    };
+    const spec = enhanceSpecFromWideData(
+      getDefined(
+        specFromType(tableType, displayProps({ xColumnName: 'simple-number' }))
+      ),
+      data
+    );
+
+    expect(spec.encoding.x.scale?.domain).toStrictEqual([0, 9]);
   });
 });
