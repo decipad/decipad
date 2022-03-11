@@ -1,6 +1,5 @@
 import { types } from '@decipad/editor-config';
 import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
-import { CodeLine } from '..';
 
 export const PlateCodeLine: types.PlateComponent = ({
   attributes,
@@ -14,13 +13,14 @@ export const PlateCodeLine: types.PlateComponent = ({
     throw new Error('CodeLine is not a leaf');
   }
 
-  console.log('rendering code line');
+  return <p>hey</p>;
+  // console.log('rendering code line');
 
-  return (
-    <div {...attributes}>
-      <CodeLine displayInline={true} displayConvertInfo={true}>
-        {children}
-      </CodeLine>
-    </div>
-  );
+  // return (
+  //   <div {...attributes}>
+  //     <CodeLine displayInline={true} displayConvertInfo={true}>
+  //       {children}
+  //     </CodeLine>
+  //   </div>
+  // );
 };

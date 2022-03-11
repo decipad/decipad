@@ -2,8 +2,9 @@ import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
 import { Parser } from '@decipad/language';
 import { noop } from '@decipad/utils';
 import {
-  createAutoformatPlugin,
   createHistoryPlugin,
+  createPlateOptions,
+  createPluginFactory,
   createReactPlugin,
   Plate,
   PlatePlugin,
@@ -15,9 +16,9 @@ import { Descendant } from 'slate';
 import { createOnChangePlugin } from './createOnChangePlugin';
 import { PlateCodeLine } from './PlateCodeLine';
 
-const components = {
-  ELEMENT_CODE_LINE: PlateCodeLine,
-} as Record<string, PlatePluginComponent>;
+const components: Record<string, PlatePluginComponent> = {
+  [ELEMENT_CODE_LINE]: PlateCodeLine,
+};
 
 interface ExpressionEditorProps {
   readOnly?: boolean;
@@ -30,8 +31,10 @@ interface ExpressionEditorProps {
 const initialPlugins: PlatePlugin[] = [
   createReactPlugin(),
   createHistoryPlugin(),
-  createAutoformatPlugin({
-    rules: [],
+  createPluginFactory({
+    key: ELEMENT_CODE_LINE,
+    isElement: true,
+    component: PlateCodeLine,
   }),
 ];
 
@@ -61,16 +64,15 @@ export const ExpressionEditor = ({
     return [...initialPlugins, onChange];
   }, [blockId, onChangeValue, onParserError]);
   const initialValue = initialValueFromText(value);
-  console.log('expression editor', initialValue);
+  console.log({ components, initialValue });
   return (
-    <div style={{ border: '1 px solid red' }}>
-      <Plate
-        initialValue={initialValue}
-        plugins={plugins}
-        id={editorId}
-        components={components}
-        editableProps={{ readOnly }}
-      />
-    </div>
+    <Plate
+      initialValue={initialValue}
+      plugins={plugins}
+      id={editorId}
+      components={components}
+      editableProps={{ readOnly }}
+      options={createPlateOptions()}
+    />
   );
 };
