@@ -7,7 +7,7 @@ import { concatMap, debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { Editor, Node, NodeEntry, Transforms } from 'slate';
 
 import { ComputeRequest } from '@decipad/language';
-import { ResultsContext, useResults } from '@decipad/react-contexts';
+import { defaultResults, ResultsContext } from '@decipad/react-contexts';
 import { ProgramBlocksContextValue } from '@decipad/ui';
 
 import { CodeErrorHighlight } from '../../components';
@@ -37,10 +37,10 @@ interface ParsedProgramBlock {
 
 type ParsedProgramBlocks = ParsedProgramBlock[];
 
+const getDefaultResultsContext = () => new BehaviorSubject(defaultResults);
 export const useLanguagePlugin = (): UseLanguagePluginRet => {
   const computer = useComputer();
-  const defaultResults = useResults();
-  const [results, setResults] = useState(defaultResults);
+  const [results, setResults] = useState(getDefaultResultsContext);
 
   const [computeRequests] = useState(() => new Subject<ComputeRequest>());
   const [cursors] = useState(() => new BehaviorSubject<string | null>(null));
@@ -64,10 +64,10 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
       .subscribe({
         next: (res) => {
           if (res.type === 'compute-panic') {
-            setResults(defaultResults);
+            setResults(getDefaultResultsContext);
             captureException(new Error(res.message));
           } else {
-            setResults((previous) => {
+            const nextResult = ((previous) => {
               const blockResultsKv = res.updates.map((newResult) => {
                 const previousResult = previous.blockResults[newResult.blockId];
 
@@ -84,7 +84,9 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
                 blockResults: Object.fromEntries(blockResultsKv),
                 indexLabels: res.indexLabels,
               };
-            });
+            })(results.getValue());
+
+            results.next(nextResult);
           }
         },
         error: captureException,
@@ -93,7 +95,7 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
     return () => {
       sub.unsubscribe();
     };
-  }, [computeRequests, cursors, computer, defaultResults]);
+  }, [computeRequests, cursors, results, computer]);
 
   return {
     languagePlugin: useMemo(
@@ -109,7 +111,7 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
               return [];
             }
 
-            const lineResult = results.blockResults[node.id];
+            const lineResult = results.getValue().blockResults[node.id];
 
             return getSyntaxErrorRanges(path, lineResult);
           },
