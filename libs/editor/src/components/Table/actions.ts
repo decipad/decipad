@@ -77,6 +77,7 @@ export const changeColumnName = produce(
 export const removeColumn = produce((data: TableData, columnIndex: number) => {
   // Can't remove the last standing column
   if (getTableColumnsLength(data) > 1) {
+    // TODO: make sure a formula column is never the first column
     data.columns.splice(columnIndex, 1);
   }
 });
