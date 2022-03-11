@@ -61,13 +61,16 @@ export const ExpressionEditor = ({
     return [...initialPlugins, onChange];
   }, [blockId, onChangeValue, onParserError]);
   const initialValue = initialValueFromText(value);
+  console.log('expression editor', initialValue);
   return (
-    <Plate
-      initialValue={initialValue}
-      plugins={plugins}
-      id={editorId}
-      components={components}
-      editableProps={{ readOnly }}
-    />
+    <div style={{ border: '1 px solid red' }}>
+      <Plate
+        initialValue={initialValue}
+        plugins={plugins}
+        id={editorId}
+        components={components}
+        editableProps={{ readOnly }}
+      />
+    </div>
   );
 };
