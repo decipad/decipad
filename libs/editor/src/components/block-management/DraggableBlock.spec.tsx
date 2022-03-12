@@ -1,25 +1,25 @@
-import { noop } from '@decipad/utils';
-import { fireEvent, render } from '@testing-library/react';
 import {
-  SPEditor,
-  PlateProps,
-  createEditorPlugins,
-  createParagraphPlugin,
-  PlatePluginComponent,
-  Plate,
-  createListPlugin,
-} from '@udecode/plate';
-import userEvent from '@testing-library/user-event';
-import { DndProvider } from 'react-dnd';
-import { HTML5Backend } from 'react-dnd-html5-backend';
-import {
-  ELEMENT_PARAGRAPH,
-  ELEMENT_UL,
   ELEMENT_LI,
   ELEMENT_LIC,
+  ELEMENT_PARAGRAPH,
+  ELEMENT_UL,
 } from '@decipad/editor-types';
-import { DraggableBlock } from './DraggableBlock';
+import { noop } from '@decipad/utils';
+import { fireEvent, render } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import {
+  createListPlugin,
+  createParagraphPlugin,
+  createPlateEditor,
+  Plate,
+  PlateEditor,
+  PlatePluginComponent,
+  PlateProps,
+} from '@udecode/plate';
+import { DndProvider } from 'react-dnd';
+import { HTML5Backend } from 'react-dnd-html5-backend';
 import { PlateComponent } from '../../types';
+import { DraggableBlock } from './DraggableBlock';
 
 const DraggableParagraph: PlateComponent = ({ element, children }) => (
   <DraggableBlock blockKind="paragraph" element={element!}>
@@ -27,11 +27,11 @@ const DraggableParagraph: PlateComponent = ({ element, children }) => (
   </DraggableBlock>
 );
 
-let editor: SPEditor;
+let editor: PlateEditor;
 let plateProps: PlateProps;
 let wrapper: React.FC;
 beforeEach(() => {
-  editor = createEditorPlugins();
+  editor = createPlateEditor();
   plateProps = {
     editor,
     editableProps: { scrollSelectionIntoView: noop },

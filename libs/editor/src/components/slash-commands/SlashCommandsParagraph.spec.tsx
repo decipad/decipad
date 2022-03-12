@@ -1,5 +1,6 @@
-import { noop } from '@decipad/utils';
 import { findParentWithStyle } from '@decipad/dom-test-utils';
+import { ELEMENT_H3, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
+import { noop } from '@decipad/utils';
 import {
   act,
   getDefaultNormalizer,
@@ -8,26 +9,25 @@ import {
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
-  createEditorPlugins,
   createParagraphPlugin,
-  PlateProps,
-  SPEditor,
-  PlatePluginComponent,
+  createPlateEditor,
   Plate,
+  PlateEditor,
+  PlatePluginComponent,
+  PlateProps,
 } from '@udecode/plate';
-import { Transforms } from 'slate';
-import { ReactEditor } from 'slate-react';
-import { ELEMENT_PARAGRAPH, ELEMENT_H3 } from '@decipad/editor-types';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
+import { Transforms } from 'slate';
+import { ReactEditor } from 'slate-react';
 import { findDomNodePath } from '../../utils/slateReact';
 import { SlashCommandsParagraph } from './SlashCommandsParagraph';
 
-let editor: SPEditor & ReactEditor;
+let editor: PlateEditor;
 let plateProps: PlateProps;
 let wrapper: React.FC;
 beforeEach(() => {
-  editor = createEditorPlugins();
+  editor = createPlateEditor();
   plateProps = {
     editor,
     editableProps: { scrollSelectionIntoView: noop },

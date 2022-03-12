@@ -8,21 +8,20 @@ import { fireEvent, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   createCodeBlockPlugin,
-  createEditorPlugins,
+  createPlateEditor,
   getText,
   Plate,
+  PlateEditor,
   PlatePluginComponent,
-  SPEditor,
   TElement,
 } from '@udecode/plate';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { ReactEditor } from 'slate-react';
 import { CodeBlock, CodeLine } from '..';
 import { useLanguagePlugin } from '../../plugins/Language/useLanguagePlugin';
 import { Input } from './Input';
 
-const FakePlate = ({ editor }: { editor: SPEditor & ReactEditor }) => {
+const FakePlate = ({ editor }: { editor: PlateEditor }) => {
   const { languagePlugin } = useLanguagePlugin();
   return (
     <Plate
@@ -46,10 +45,10 @@ const FakePlate = ({ editor }: { editor: SPEditor & ReactEditor }) => {
   );
 };
 
-let editor: SPEditor & ReactEditor;
+let editor: PlateEditor;
 let wrapper: React.FC;
 beforeEach(() => {
-  editor = createEditorPlugins();
+  editor = createPlateEditor();
   editor.insertNode({
     type: ELEMENT_INPUT,
     variableName: 'var',

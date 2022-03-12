@@ -1,22 +1,21 @@
 import {
-  createAutoformatPlugin,
-  createEditorPlugins,
-  SPEditor,
-  TDescendant,
-} from '@udecode/plate';
-import { Transforms } from 'slate';
-import {
-  ELEMENT_PARAGRAPH,
   ELEMENT_H1,
   ELEMENT_LINK,
+  ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
+import {
+  createAutoformatPlugin,
+  createPlateEditor,
+  TDescendant,
+  TEditor,
+} from '@udecode/plate';
+import { Transforms } from 'slate';
 import { createLinkPlugin } from '../../plugins/Link/createLinkPlugin';
-
 import { autoformatLinks } from './autoformatLinks';
 
-let editor: SPEditor;
+let editor: TEditor;
 beforeEach(() => {
-  editor = createEditorPlugins({
+  editor = createPlateEditor({
     plugins: [
       createAutoformatPlugin({ rules: autoformatLinks }),
       createLinkPlugin(),

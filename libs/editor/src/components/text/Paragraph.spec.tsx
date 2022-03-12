@@ -1,23 +1,23 @@
+import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
+import { render, waitFor } from '@testing-library/react';
 import {
   createParagraphPlugin,
+  createPlateEditor,
   Plate,
-  createEditorPlugins,
   PlatePluginComponent,
 } from '@udecode/plate';
-import { render, waitFor } from '@testing-library/react';
-import { Transforms } from 'slate';
-import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { Paragraph } from './Paragraph';
+import { Transforms } from 'slate';
 import { findDomNodePath } from '../../utils/slateReact';
+import { Paragraph } from './Paragraph';
 
 const wrapper: React.FC = ({ children }) => (
   <DndProvider backend={HTML5Backend}>{children}</DndProvider>
 );
 
 it('shows a placeholder when empty and selected', async () => {
-  const editor = createEditorPlugins();
+  const editor = createPlateEditor();
   const { getByText } = render(
     <Plate
       editor={editor}
@@ -46,7 +46,7 @@ it('shows a placeholder when empty and selected', async () => {
 });
 
 it('does not show a placeholder when not empty', async () => {
-  const editor = createEditorPlugins();
+  const editor = createPlateEditor();
   const { getByText } = render(
     <Plate
       editor={editor}
@@ -71,7 +71,7 @@ it('does not show a placeholder when not empty', async () => {
 });
 
 it('does not show a placeholder when not selected', async () => {
-  const editor = createEditorPlugins();
+  const editor = createPlateEditor();
   const { getByText } = render(
     <Plate
       editor={editor}
@@ -101,7 +101,7 @@ it('does not show a placeholder when not selected', async () => {
 });
 
 it('does not show a placeholder when selecting more than the paragraph', async () => {
-  const editor = createEditorPlugins();
+  const editor = createPlateEditor();
   const { getByText } = render(
     <Plate
       editor={editor}
@@ -137,7 +137,7 @@ it('does not show a placeholder when selecting more than the paragraph', async (
 });
 
 it('does not show a placeholder when in readOnly mode', async () => {
-  const editor = createEditorPlugins();
+  const editor = createPlateEditor();
   const { container } = render(
     <Plate
       editor={editor}

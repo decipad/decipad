@@ -1,18 +1,18 @@
+import { ELEMENT_H1 } from '@decipad/editor-types';
+import { noop } from '@decipad/utils';
 import { render, waitFor } from '@testing-library/react';
 import {
-  createEditorPlugins,
-  Plate,
   createHeadingPlugin,
+  createPlateEditor,
+  Plate,
   PlatePluginComponent,
 } from '@udecode/plate';
-import { noop } from '@decipad/utils';
 import { Transforms } from 'slate';
-import { ELEMENT_H1 } from '@decipad/editor-types';
-import { Title } from './Title';
 import { findDomNodePath } from '../../utils/slateReact';
+import { Title } from './Title';
 
 it('shows a placeholder only when empty', async () => {
-  const editor = createEditorPlugins();
+  const editor = createPlateEditor();
   const { getByText } = render(
     <Plate
       editor={editor}
@@ -46,7 +46,7 @@ it('shows a placeholder only when empty', async () => {
 });
 
 it('autofocuses on first render', async () => {
-  const editor = createEditorPlugins();
+  const editor = createPlateEditor();
   const { getByRole } = render(
     <Plate
       editor={editor}
