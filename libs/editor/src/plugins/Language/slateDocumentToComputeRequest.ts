@@ -1,18 +1,16 @@
-import { ComputeRequest, Program, AST } from '@decipad/language';
 import {
+  Editor,
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
-  ELEMENT_FETCH,
   ELEMENT_PLOT,
-  Editor,
-  FetchElement,
 } from '@decipad/editor-types';
-import { getCodeFromBlock, getAssignmentBlock, getRefBlock } from './common';
+import { ComputeRequest, Program } from '@decipad/language';
+import { getCodeFromBlock } from './common';
 import {
-  ExtractedTable,
-  extractTable,
-  isInteractiveTable,
-} from './extractTable';
+  getAstBlockFromLanguageElement,
+  getAstFromVarName,
+  isLanguageElement,
+} from './languageElements';
 
 export function slateDocumentToComputeRequest(
   slateDoc: Editor['children']
@@ -20,10 +18,14 @@ export function slateDocumentToComputeRequest(
   const program: Program = [];
 
   for (const block of slateDoc) {
+    if (!('type' in block) || !('id' in block) || block.id == null) {
+      continue;
+    }
+
     if (block.type === ELEMENT_CODE_BLOCK) {
       // Add each line of a code block as its own block.
       for (const innerBlock of block.children ?? []) {
-        if (innerBlock.type === ELEMENT_CODE_LINE) {
+        if (innerBlock.id != null && innerBlock.type === ELEMENT_CODE_LINE) {
           program.push({
             id: innerBlock.id,
             type: 'unparsed-block',
@@ -33,22 +35,13 @@ export function slateDocumentToComputeRequest(
       }
     }
 
-    if (block.type === ELEMENT_FETCH && block['data-href']) {
-      program.push({
-        id: block.id,
-        type: 'parsed-block',
-        block: getAstFromFetchData(block),
-      });
-    }
-
-    if (isInteractiveTable(block)) {
-      const tableData = extractTable(block);
-
-      if (tableData != null) {
+    if (isLanguageElement(block)) {
+      const parsedBlobk = getAstBlockFromLanguageElement(block);
+      if (parsedBlobk != null) {
         program.push({
           id: block.id,
           type: 'parsed-block',
-          block: getAstFromInteractiveTable(block.id, tableData),
+          block: parsedBlobk,
         });
       }
     }
@@ -63,22 +56,4 @@ export function slateDocumentToComputeRequest(
   }
 
   return { program };
-}
-
-function getAstFromFetchData(fetchData: FetchElement): AST.Block {
-  return getAssignmentBlock(fetchData.id, fetchData['data-varname'], {
-    type: 'fetch-data',
-    args: [fetchData['data-href'], fetchData['data-contenttype']],
-  });
-}
-
-function getAstFromInteractiveTable(
-  id: string,
-  { name, node }: ExtractedTable
-): AST.Block {
-  return getAssignmentBlock(id, name, node);
-}
-
-function getAstFromVarName(id: string, sourceVarName: string): AST.Block {
-  return getRefBlock(id, sourceVarName);
 }

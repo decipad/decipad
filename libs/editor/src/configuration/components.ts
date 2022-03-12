@@ -7,6 +7,7 @@ import {
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
+  ELEMENT_INPUT,
   ELEMENT_LI,
   ELEMENT_LINK,
   ELEMENT_OL,
@@ -30,6 +31,7 @@ import {
   CodeLine,
   Heading1,
   Heading2,
+  Input,
   Italic,
   Link,
   ListItem,
@@ -73,6 +75,7 @@ export const components: PlateComponents = {
   [ELEMENT_FETCH]: ImportDataElement as PlateComponent, // TODO kill/rewrite with editor/UI separation
   [ELEMENT_TABLE_INPUT]: Table,
   [ELEMENT_PLOT]: Plot,
+  [ELEMENT_INPUT]: Input,
 
   // Marks
   [MARK_BOLD]: Bold,

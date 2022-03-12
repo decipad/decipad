@@ -1,9 +1,9 @@
+import { isEnabled } from '@decipad/feature-flags';
+import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
-import { useWindowListener } from '@decipad/react-utils';
-import { isEnabled } from '@decipad/feature-flags';
 import { SlashCommandsMenuItem } from '../../atoms';
-import { Shapes, Table, Text, Plot } from '../../icons';
+import { Placeholder, Plot, Shapes, Table, Text } from '../../icons';
 import { SlashCommandsMenuGroup } from '../../molecules';
 import {
   black,
@@ -16,6 +16,7 @@ import { noop } from '../../utils';
 
 const SLASH_COMMANDS = [
   'calculation-block',
+  'input',
   'table',
   'plot',
   'heading1',
@@ -72,6 +73,18 @@ if (isEnabled()) {
 }
 
 const groups: ReadonlyArray<SlashCommandGroup> = [
+  {
+    title: 'Interactivity',
+    items: [
+      {
+        command: 'input',
+        title: 'Number Field',
+        description: 'Add an input users can interact with',
+        icon: <Placeholder />,
+        extraSearchTerms: [],
+      },
+    ],
+  },
   {
     title: 'Data',
     items: dataItems as SlashCommandGroup['items'],

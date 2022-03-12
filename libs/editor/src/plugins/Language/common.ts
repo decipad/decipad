@@ -1,9 +1,9 @@
-import { TText } from '@udecode/plate';
+import { isText, Node } from '@decipad/editor-types';
 import { AST } from '@decipad/language';
+import { TText } from '@udecode/plate';
 import { ComponentProps } from 'react';
-import { Node, RichText, isText } from '@decipad/editor-types';
-import { astNode } from '../../utils/astNode';
 import { CodeErrorHighlight } from '../../components';
+import { astNode } from '../../utils/astNode';
 
 export interface SyntaxErrorAnnotation {
   isSyntaxError: true;
@@ -33,7 +33,7 @@ export function getRefBlock(id: string, name: string): AST.Block {
   };
 }
 
-export function getCodeFromBlock(block: Node | RichText): string {
+export function getCodeFromBlock(block: Node): string {
   if (isText(block)) {
     return block.text;
   }

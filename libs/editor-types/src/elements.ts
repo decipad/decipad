@@ -14,6 +14,7 @@ import {
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
+  ELEMENT_INPUT,
   ELEMENT_LI,
   ELEMENT_LIC,
   ELEMENT_LINK,
@@ -28,9 +29,9 @@ import { TableData } from './tables';
 
 // Defining specific elements
 
-interface BaseElement {
+export interface BaseElement {
   type: ElementKind;
-  children: Array<Descendant>;
+  children: Array<Descendant | PlainText | RichText>;
   id: string;
 }
 
@@ -133,6 +134,13 @@ export interface PlotElement extends BaseElement {
   children: [EmptyText];
 }
 
+export interface InputElement extends BaseElement {
+  type: typeof ELEMENT_INPUT;
+  children: [EmptyText];
+  value: string;
+  variableName: string;
+}
+
 // Overall node types
 
 type EmptyText = {
@@ -140,6 +148,7 @@ type EmptyText = {
 };
 export type PlainText = EmptyText | { text: string };
 export type RichText = PlainText & Partial<Record<MarkKind, true>>;
+type Text = PlainText | RichText;
 
 export type BlockElement =
   // Headings
@@ -160,7 +169,8 @@ export type BlockElement =
   // Special elements
   | FetchElement
   | TableElement
-  | PlotElement;
+  | PlotElement
+  | InputElement;
 type InlineElement = LinkElement;
 export type Element = BlockElement | InlineElement;
 
@@ -179,12 +189,14 @@ export type Editor = Omit<SlateEditor & SPEditor & ReactEditor, 'children'> & {
       | UnorderedListElement
       | OrderedListElement
       | FetchElement
+      | TableElement
+      | InputElement
     >
   ];
 };
 
 type InlineDescendant = InlineElement | RichText;
-export type Descendant = Element | RichText;
+export type Descendant = Element | Text;
 
 type InlineChildren = Array<InlineDescendant>;
 type PlainTextChildren = [PlainText];
@@ -195,6 +207,6 @@ export function isElement(node: Node): node is Element {
   return SlateElement.isElement(node);
 }
 
-export function isText(node: Node): node is RichText {
+export function isText(node: Node): node is Text {
   return SlateText.isText(node);
 }
