@@ -1,18 +1,17 @@
 import {
   createAutoformatPlugin,
-  createEditorPlugins,
-  SPEditor,
+  createPlateEditor,
+  TEditor,
 } from '@udecode/plate';
 import { Transforms } from 'slate';
-
-import { autoformatMarks } from './autoformatMarks';
 import { ELEMENT_H2, ELEMENT_PARAGRAPH } from '../../elements';
+import { autoformatMarks } from './autoformatMarks';
 
 const initialText = '__*t';
 
-let editor: SPEditor;
+let editor: TEditor;
 beforeEach(() => {
-  editor = createEditorPlugins({
+  editor = createPlateEditor({
     plugins: [createAutoformatPlugin({ rules: autoformatMarks })],
   });
   editor.children = [

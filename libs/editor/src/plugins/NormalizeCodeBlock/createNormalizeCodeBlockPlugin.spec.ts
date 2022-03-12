@@ -1,17 +1,17 @@
+import { createPlateEditor, TDescendant, TElement } from '@udecode/plate';
 import { Descendant, Editor } from 'slate';
-import { createEditorPlugins, TDescendant, TElement } from '@udecode/plate';
-import { codeLine, emptyCodeBlock, exampleCodeBlock } from './testUtils';
-import { createNormalizeCodeBlockPlugin } from './createNormalizeCodeBlockPlugin';
 import {
-  ELEMENT_CODE_BLOCK,
   ELEMENT_BLOCKQUOTE,
-  ELEMENT_PARAGRAPH,
+  ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
+  ELEMENT_PARAGRAPH,
 } from '../../elements';
+import { createNormalizeCodeBlockPlugin } from './createNormalizeCodeBlockPlugin';
+import { codeLine, emptyCodeBlock, exampleCodeBlock } from './testUtils';
 
 let editor: Editor;
 beforeEach(() => {
-  editor = createEditorPlugins({
+  editor = createPlateEditor({
     plugins: [createNormalizeCodeBlockPlugin()],
   });
 });

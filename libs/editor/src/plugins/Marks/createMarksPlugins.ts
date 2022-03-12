@@ -13,13 +13,15 @@ const withHotkeyRestrictedToAllowedBlocks = (
   plugin: PlatePlugin
 ): PlatePlugin => ({
   ...plugin,
-  onKeyDown:
-    (editor) =>
-    (...args) => {
-      if (allowsTextStyling(editor, getPathContainingSelection(editor))) {
-        return plugin.onKeyDown?.(editor)(...args);
-      }
-    },
+  handlers: {
+    onKeyDown:
+      (editor, pi) =>
+      (...args) => {
+        if (allowsTextStyling(editor, getPathContainingSelection(editor))) {
+          return plugin.handlers?.onKeyDown?.(editor, pi)(...args);
+        }
+      },
+  },
 });
 
 const boldPlugin = () =>

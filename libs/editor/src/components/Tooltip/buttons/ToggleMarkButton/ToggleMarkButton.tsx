@@ -3,8 +3,8 @@ import {
   getPreventDefaultHandler,
   isMarkActive,
   toggleMark,
-  useEventEditorId,
-  useStoreEditorState,
+  usePlateEditorState,
+  usePlateEventId,
 } from '@udecode/plate';
 import { FC } from 'react';
 import { dividerStyle } from '../../styles/divider';
@@ -46,7 +46,7 @@ export const ToggleMarkButton = ({
   icon,
   divider,
 }: ToggleMarkButtonProps): ReturnType<FC> => {
-  const editor = useStoreEditorState(useEventEditorId('focus'));
+  const editor = usePlateEditorState(usePlateEventId('focus'));
 
   const isActive = !!editor?.selection && isMarkActive(editor, type);
 
@@ -58,7 +58,7 @@ export const ToggleMarkButton = ({
         css={[buttonStyles, isActive && activeButtonStyles]}
         onMouseDown={
           editor
-            ? getPreventDefaultHandler(toggleMark, editor, type)
+            ? getPreventDefaultHandler(toggleMark, editor, { key: type })
             : undefined
         }
       >

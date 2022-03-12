@@ -1,12 +1,12 @@
-import { createCodeBlockPlugin, createEditorPlugins } from '@udecode/plate';
+import { createCodeBlockPlugin, createPlateEditor } from '@udecode/plate';
 import {
-  ELEMENT_FETCH,
-  ELEMENT_PARAGRAPH,
-  ELEMENT_TABLE_INPUT,
+  ElementKind,
   ELEMENT_CODE_BLOCK,
+  ELEMENT_FETCH,
   ELEMENT_H2,
   ELEMENT_H3,
-  ElementKind,
+  ELEMENT_PARAGRAPH,
+  ELEMENT_TABLE_INPUT,
 } from '../elements';
 import { execute, SlashCommand } from './slashCommands';
 
@@ -21,7 +21,7 @@ const expectedTypes: Record<SlashCommand, ElementKind> = {
 test.each(Object.entries(expectedTypes) as [SlashCommand, ElementKind][])(
   'command "%s" replaces the block with a "%s" block',
   (command, expectedType) => {
-    const editor = createEditorPlugins({ plugins: [createCodeBlockPlugin()] });
+    const editor = createPlateEditor({ plugins: [createCodeBlockPlugin()] });
     editor.children = [
       { type: ELEMENT_PARAGRAPH, children: [{ text: '/cmd' }] },
     ];

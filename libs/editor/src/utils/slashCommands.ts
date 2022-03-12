@@ -1,13 +1,12 @@
+import { organisms } from '@decipad/ui';
+import { TEditor } from '@udecode/plate';
 import { ComponentProps } from 'react';
 import { Path, Transforms } from 'slate';
-import { organisms } from '@decipad/ui';
-import { SPEditor } from '@udecode/plate';
-
-import { ELEMENT_H2, ELEMENT_H3, ELEMENT_FETCH } from '../elements';
+import { ELEMENT_FETCH, ELEMENT_H2, ELEMENT_H3 } from '../elements';
 import { insertBlockOfTypeBelow } from './block';
 import { insertCodeBlockBelow } from './codeBlock';
-import { insertTableBelow } from './table';
 import { requireBlockParentPath } from './path';
+import { insertTableBelow } from './table';
 
 type SlashCommandHandler = Exclude<
   ComponentProps<typeof organisms.SlashCommandsMenu>['onExecute'],
@@ -16,7 +15,7 @@ type SlashCommandHandler = Exclude<
 export type SlashCommand = Parameters<SlashCommandHandler>[0];
 
 export const execute = (
-  editor: SPEditor,
+  editor: TEditor,
   path: Path,
   command: SlashCommand
 ): void => {

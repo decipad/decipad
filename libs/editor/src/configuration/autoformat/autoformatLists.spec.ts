@@ -1,8 +1,8 @@
 import {
   createAutoformatPlugin,
-  createEditorPlugins,
   createListPlugin,
-  SPEditor,
+  createPlateEditor,
+  TEditor,
 } from '@udecode/plate';
 import { Transforms } from 'slate';
 import {
@@ -14,9 +14,9 @@ import {
 } from '../../elements';
 import { autoformatLists } from './autoformatLists';
 
-let editor: SPEditor;
+let editor: TEditor;
 beforeEach(() => {
-  editor = createEditorPlugins({
+  editor = createPlateEditor({
     plugins: [
       createAutoformatPlugin({ rules: autoformatLists }),
       createListPlugin(),

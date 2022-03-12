@@ -1,12 +1,12 @@
+import { createPlateEditor, TElement } from '@udecode/plate';
 import { Editor } from 'slate';
-import { createEditorPlugins, TElement } from '@udecode/plate';
 import { Element, ELEMENT_LINK, ELEMENT_PARAGRAPH } from '../../elements';
 import { MARK_BOLD } from '../../marks';
 import { createNormalizeLinkPlugin } from './createNormalizeLinkPlugin';
 
 let editor: Editor;
 beforeEach(() => {
-  editor = createEditorPlugins({
+  editor = createPlateEditor({
     plugins: [createNormalizeLinkPlugin()],
   });
 });

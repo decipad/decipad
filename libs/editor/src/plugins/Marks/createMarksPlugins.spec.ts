@@ -1,16 +1,18 @@
-import { createEditorPlugins, SPEditor } from '@udecode/plate';
+import { createPlateEditor, PlateEditor } from '@udecode/plate';
 import { ELEMENT_CODE_BLOCK, ELEMENT_PARAGRAPH } from '../../elements';
 import { createMarksPlugins } from './createMarksPlugins';
 
 describe('Ctrl+b', () => {
-  let editor!: SPEditor;
+  let editor!: PlateEditor;
   beforeEach(() => {
-    editor = createEditorPlugins();
+    editor = createPlateEditor();
   });
   const pressCtrlB = () => {
     createMarksPlugins().forEach((plugin) => {
-      plugin.onKeyDown?.(editor)?.(
-        // @ts-expect-error DOM KeyboardEvent vs React event
+      plugin.handlers?.onKeyDown?.(
+        editor,
+        plugin
+      )?.(
         new KeyboardEvent('keydown', {
           key: 'b',
           ctrlKey: true,

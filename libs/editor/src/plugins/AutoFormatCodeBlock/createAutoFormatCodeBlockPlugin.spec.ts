@@ -1,4 +1,4 @@
-import { createEditorPlugins, PlatePlugin, SPEditor } from '@udecode/plate';
+import { createPlateEditor, PlatePlugin } from '@udecode/plate';
 import { Editor, Node } from 'slate';
 import {
   Element,
@@ -10,9 +10,9 @@ import { createNormalizeCodeBlockPlugin } from '../NormalizeCodeBlock/createNorm
 import { createAutoFormatCodeBlockPlugin } from './createAutoFormatCodeBlockPlugin';
 
 let editor: Editor;
-let plugin: PlatePlugin<SPEditor>;
+let plugin: PlatePlugin;
 beforeEach(() => {
-  editor = createEditorPlugins({
+  editor = createPlateEditor({
     plugins: [
       createAutoFormatCodeBlockPlugin(),
       createNormalizeCodeBlockPlugin(),

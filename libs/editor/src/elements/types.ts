@@ -1,24 +1,24 @@
-import { SPEditor } from '@udecode/plate';
+import { TEditor } from '@udecode/plate';
 import { ReactEditor } from 'slate-react';
+import { MarkKind } from '../marks';
+import { TableData } from '../types';
 import {
   ElementKind,
-  ELEMENT_LI,
-  ELEMENT_LIC,
-  ELEMENT_UL,
-  ELEMENT_OL,
-  ELEMENT_TABLE_INPUT,
+  ELEMENT_BLOCKQUOTE,
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
+  ELEMENT_FETCH,
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
+  ELEMENT_LI,
+  ELEMENT_LIC,
   ELEMENT_LINK,
-  ELEMENT_FETCH,
+  ELEMENT_OL,
   ELEMENT_PARAGRAPH,
-  ELEMENT_BLOCKQUOTE,
+  ELEMENT_TABLE_INPUT,
+  ELEMENT_UL,
 } from './kinds';
-import { TableData } from '../types';
-import { MarkKind } from '../marks';
 
 // Defining specific elements
 
@@ -138,7 +138,7 @@ export type BlockElement =
 type InlineElement = LinkElement;
 export type Element = BlockElement | InlineElement;
 
-export type Editor = Omit<SPEditor & ReactEditor, 'children'> & {
+export type Editor = Omit<TEditor & ReactEditor, 'children'> & {
   children: [
     H1Element,
     ...Array<

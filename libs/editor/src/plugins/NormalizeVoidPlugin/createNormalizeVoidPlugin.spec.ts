@@ -1,11 +1,11 @@
+import { createPlateEditor, TElement } from '@udecode/plate';
 import { Editor } from 'slate';
-import { createEditorPlugins, TElement } from '@udecode/plate';
-import { Element, ELEMENT_TABLE_INPUT, ELEMENT_FETCH } from '../../elements';
+import { Element, ELEMENT_FETCH, ELEMENT_TABLE_INPUT } from '../../elements';
 import { createNormalizeVoidPlugin } from './createNormalizeVoidPlugin';
 
 let editor: Editor;
 beforeEach(() => {
-  editor = createEditorPlugins({
+  editor = createPlateEditor({
     plugins: [createNormalizeVoidPlugin()],
   });
 });

@@ -1,12 +1,12 @@
+import { createPlateEditor, TDescendant } from '@udecode/plate';
 import { Editor } from 'slate';
-import { createEditorPlugins, TDescendant } from '@udecode/plate';
-import { createNormalizeTextPlugin } from './createNormalizeTextPlugin';
 import { ELEMENT_PARAGRAPH } from '../../elements';
 import { MARK_BOLD } from '../../marks';
+import { createNormalizeTextPlugin } from './createNormalizeTextPlugin';
 
 let editor: Editor;
 beforeEach(() => {
-  editor = createEditorPlugins({
+  editor = createPlateEditor({
     plugins: [createNormalizeTextPlugin()],
   });
 });

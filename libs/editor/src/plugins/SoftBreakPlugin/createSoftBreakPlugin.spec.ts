@@ -1,10 +1,10 @@
-import { createEditorPlugins, TNode } from '@udecode/plate';
-import { createSoftBreakPlugin } from './createSoftBreakPlugin';
+import { createPlateEditor, TNode } from '@udecode/plate';
 import {
   CodeLineElement,
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
 } from '../../elements';
+import { createSoftBreakPlugin } from './createSoftBreakPlugin';
 
 const getNewEditorState = () => [
   {
@@ -38,7 +38,7 @@ const codeLine = (code: string): CodeLineElement => {
 
 describe('code lines', () => {
   it('soft breaks inside brackets', () => {
-    const editor = createEditorPlugins();
+    const editor = createPlateEditor();
     editor.children = getNewEditorState();
     editor.selection = {
       anchor: { path: [0, 0, 0], offset: 7 },
@@ -61,7 +61,7 @@ describe('code lines', () => {
   });
 
   it('does not soft break outside brackets', () => {
-    const editor = createEditorPlugins();
+    const editor = createPlateEditor();
     editor.children = getNewEditorState();
     editor.selection = {
       anchor: { path: [0, 0, 0], offset: 9 },
@@ -85,7 +85,7 @@ describe('code lines', () => {
 
   describe('selecting text', () => {
     it('soft breaks', () => {
-      const editor = createEditorPlugins();
+      const editor = createPlateEditor();
       editor.children = getNewEditorState();
       editor.selection = {
         anchor: { path: [0, 0, 0], offset: '[1, 2'.length },

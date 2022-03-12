@@ -1,18 +1,18 @@
+import { createPlateEditor, TElement } from '@udecode/plate';
 import { Editor } from 'slate';
-import { createEditorPlugins, TElement } from '@udecode/plate';
 import {
   Element,
   ELEMENT_BLOCKQUOTE,
-  ELEMENT_PARAGRAPH,
-  ELEMENT_LINK,
   ELEMENT_LIC,
+  ELEMENT_LINK,
+  ELEMENT_PARAGRAPH,
 } from '../../elements';
 import { MARK_BOLD } from '../../marks';
 import { createNormalizeRichTextBlockPlugin } from './createNormalizeRichTextBlockPlugin';
 
 let editor: Editor;
 beforeEach(() => {
-  editor = createEditorPlugins({
+  editor = createPlateEditor({
     plugins: [createNormalizeRichTextBlockPlugin()],
   });
 });

@@ -1,4 +1,9 @@
-import { Decorate, getText, PlatePlugin, TDescendant } from '@udecode/plate';
+import {
+  createPluginFactory,
+  Decorate,
+  getText,
+  TDescendant,
+} from '@udecode/plate';
 import { NodeEntry } from 'slate';
 import { CodeVariable } from '../../components';
 import { ELEMENT_CODE_LINE } from '../../elements';
@@ -19,10 +24,11 @@ const decorate: Decorate =
     }));
   };
 
-export const createCodeVariableHighlightingPlugin = (): PlatePlugin => ({
-  pluginKeys: ELEMENT_CODE_LINE,
+export const createCodeVariableHighlightingPlugin = createPluginFactory({
+  key: 'CODE_VARIABLE_HIGHLIGHT_PLUGIN',
+  type: ELEMENT_CODE_LINE,
   decorate,
-  renderLeaf: (_editor) => (props) => {
+  serializeHtml: (props) => {
     return props.leaf[IS_CODE_VARIABLE] ? (
       <CodeVariable {...props} />
     ) : (

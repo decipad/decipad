@@ -3,14 +3,14 @@ import {
   isCollapsed,
   toggleList,
   toggleNodeType,
-  useStoreEditorState,
+  usePlateEditorState,
 } from '@udecode/plate';
 import { RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { Editor, Element } from 'slate';
 import { ReactEditor } from 'slate-react';
+import { ELEMENT_LIC, ELEMENT_UL } from '../../../elements';
 import { allowsTextStyling } from '../../../utils/block';
 import { getPathContainingSelection } from '../../../utils/selection';
-import { ELEMENT_LIC, ELEMENT_UL } from '../../../elements';
 
 interface UseEditorTooltip {
   ref: RefObject<HTMLDivElement>;
@@ -20,7 +20,7 @@ interface UseEditorTooltip {
 }
 
 export const useEditorTooltip = (): UseEditorTooltip => {
-  const editor = useStoreEditorState();
+  const editor = usePlateEditorState();
   const ref = useRef<HTMLDivElement>(null);
   const [isActive, setIsActive] = useState(false);
   const [currentBlockType, setCurrentBlockType] = useState<null | string>(null);

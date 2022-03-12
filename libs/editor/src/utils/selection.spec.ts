@@ -1,14 +1,14 @@
-import { createEditorPlugins, SPEditor } from '@udecode/plate';
+import { createPlateEditor, TEditor } from '@udecode/plate';
 import { Point } from 'slate';
 import { ELEMENT_PARAGRAPH } from '../elements';
 import {
-  requireCollapsedSelection,
   getPathContainingSelection,
+  requireCollapsedSelection,
 } from './selection';
 
-let editor: SPEditor;
+let editor: TEditor;
 beforeEach(() => {
-  editor = createEditorPlugins();
+  editor = createPlateEditor();
   editor.children = [{ type: ELEMENT_PARAGRAPH, children: [{ text: 'text' }] }];
 });
 
