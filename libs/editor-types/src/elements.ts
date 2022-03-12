@@ -1,7 +1,10 @@
 import { TEditor } from '@udecode/plate';
+import {
+  Editor as SlateEditor,
+  Element as SlateElement,
+  Text as SlateText,
+} from 'slate';
 import { ReactEditor } from 'slate-react';
-import { MarkKind } from '../marks';
-import { TableData } from '../types';
 import {
   ElementKind,
   ELEMENT_BLOCKQUOTE,
@@ -11,20 +14,24 @@ import {
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
+  ELEMENT_INPUT,
   ELEMENT_LI,
   ELEMENT_LIC,
   ELEMENT_LINK,
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
+  ELEMENT_PLOT,
   ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
-} from './kinds';
+  MarkKind,
+} from '.';
+import { TableData } from './tables';
 
 // Defining specific elements
 
-interface BaseElement {
+export interface BaseElement {
   type: ElementKind;
-  children: Array<Descendant>;
+  children: Array<Descendant | PlainText | RichText>;
   id: string;
 }
 
@@ -107,14 +114,41 @@ export interface FetchElement extends BaseElement {
   'data-provider': string;
   'data-varname': string;
 }
+export interface PlotElement extends BaseElement {
+  type: typeof ELEMENT_PLOT;
+  sourceVarName: string;
+  markType:
+    | 'bar'
+    | 'circle'
+    | 'square'
+    | 'tick'
+    | 'line'
+    | 'area'
+    | 'point'
+    | 'arc';
+  xColumnName: string;
+  yColumnName: string;
+  sizeColumnName: string;
+  colorColumnName: string;
+  thetaColumnName: string;
+  children: [EmptyText];
+}
+
+export interface InputElement extends BaseElement {
+  type: typeof ELEMENT_INPUT;
+  children: [EmptyText];
+  value: string;
+  variableName: string;
+}
 
 // Overall node types
 
 type EmptyText = {
   text: '';
 };
-type PlainText = EmptyText | { text: string };
+export type PlainText = EmptyText | { text: string };
 export type RichText = PlainText & Partial<Record<MarkKind, true>>;
+type Text = PlainText | RichText;
 
 export type BlockElement =
   // Headings
@@ -134,11 +168,13 @@ export type BlockElement =
   | ListItemContentElement
   // Special elements
   | FetchElement
-  | TableElement;
+  | TableElement
+  | PlotElement
+  | InputElement;
 type InlineElement = LinkElement;
 export type Element = BlockElement | InlineElement;
 
-export type Editor = Omit<TEditor & ReactEditor, 'children'> & {
+export type Editor = Omit<SlateEditor & TEditor & ReactEditor, 'children'> & {
   children: [
     H1Element,
     ...Array<
@@ -146,20 +182,31 @@ export type Editor = Omit<TEditor & ReactEditor, 'children'> & {
       | H2Element
       | H3Element
       | TableElement
+      | PlotElement
       | ParagraphElement
       | BlockquoteElement
       | CodeBlockElement
       | UnorderedListElement
       | OrderedListElement
       | FetchElement
+      | TableElement
+      | InputElement
     >
   ];
 };
 
 type InlineDescendant = InlineElement | RichText;
-type Descendant = Element | RichText;
+export type Descendant = Element | Text;
 
 type InlineChildren = Array<InlineDescendant>;
 type PlainTextChildren = [PlainText];
 
-export type Node = Editor | Element;
+export type Node = Editor | Descendant;
+
+export function isElement(node: Node): node is Element {
+  return SlateElement.isElement(node);
+}
+
+export function isText(node: Node): node is Text {
+  return SlateText.isText(node);
+}

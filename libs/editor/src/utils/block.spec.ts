@@ -1,5 +1,5 @@
+import { ELEMENT_CODE_BLOCK, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { createPlateEditor, TEditor, TElement } from '@udecode/plate';
-import { ELEMENT_CODE_BLOCK, ELEMENT_PARAGRAPH } from '../elements';
 import {
   allowsTextStyling,
   closestBlockAncestorHasType,

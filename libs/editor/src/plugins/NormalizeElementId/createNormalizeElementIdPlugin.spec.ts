@@ -1,6 +1,6 @@
+import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { createPlateEditor, TDescendant } from '@udecode/plate';
 import { Editor } from 'slate';
-import { ELEMENT_PARAGRAPH } from '../../elements';
 import { createNormalizeElementIdPlugin } from './createNormalizeElementIdPlugin';
 
 let editor: Editor;

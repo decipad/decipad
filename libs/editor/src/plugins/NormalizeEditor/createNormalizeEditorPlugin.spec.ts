@@ -1,5 +1,3 @@
-import { createPlateEditor, TDescendant, TElement } from '@udecode/plate';
-import { Editor, Transforms } from 'slate';
 import {
   Element,
   ELEMENT_BLOCKQUOTE,
@@ -11,7 +9,9 @@ import {
   ELEMENT_PARAGRAPH,
   ELEMENT_UL,
   H1Element,
-} from '../../elements';
+} from '@decipad/editor-types';
+import { createPlateEditor, TDescendant, TElement } from '@udecode/plate';
+import { Editor, Transforms } from 'slate';
 import { createNormalizeEditorPlugin } from './createNormalizeEditorPlugin';
 
 const h1Element = () =>

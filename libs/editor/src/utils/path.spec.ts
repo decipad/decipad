@@ -1,5 +1,5 @@
+import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { createPlateEditor, TEditor } from '@udecode/plate';
-import { ELEMENT_PARAGRAPH } from '../elements';
 import {
   getBlockParentPath,
   requireBlockParentPath,

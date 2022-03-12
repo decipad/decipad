@@ -14,13 +14,12 @@ import {
   createTrailingBlockPlugin,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { ELEMENT_PARAGRAPH } from '../elements';
+import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 import { createAutoPairsPlugin } from '../plugins/AutoPairs/createAutoPairsPlugin';
 import { createCodeVariableHighlightingPlugin } from '../plugins/CodeVariableHighlighting/createCodeVariableHighlightingPlugin';
-import { createInteractiveTablePlugin } from '../plugins/InteractiveTable/createInteractiveTablePlugin';
 import { createSentryBreadcrumbsPlugin } from '../plugins/SentryBreadcrumbsPlugin/createSentryBreadcrumbsPlugin';
 import { createMarksPlugins } from '../plugins/Marks/createMarksPlugins';
 import { createLinkPlugin } from '../plugins/Link/createLinkPlugin';
@@ -35,6 +34,7 @@ import { createNormalizeVoidPlugin } from '../plugins/NormalizeVoidPlugin/create
 import { createNormalizeLinkPlugin } from '../plugins/NormalizeLinkPlugin/createNormalizeLinkPlugin';
 import { createNormalizeElementIdPlugin } from '../plugins/NormalizeElementId/createNormalizeElementIdPlugin';
 import { createAutoFormatCodeBlockPlugin } from '../plugins/AutoFormatCodeBlock/createAutoFormatCodeBlockPlugin';
+import { createPlotPlugin } from '../plugins/Plot/createPlotPlugin';
 
 export const plugins = [
   // fundamentals
@@ -51,8 +51,8 @@ export const plugins = [
   createListPlugin(),
 
   // custom blocks
-  createInteractiveTablePlugin(),
   createCodeBlockPlugin(),
+  createPlotPlugin(),
 
   // structure enforcement
   createNormalizeEditorPlugin(),

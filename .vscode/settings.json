@@ -22,6 +22,7 @@
     "GOOGLESHEETS",
     "NEXTAUTH",
     "nrwl",
-    "Topbar"
+    "Topbar",
+    "udecode"
   ]
 }

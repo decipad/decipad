@@ -1,9 +1,9 @@
-import { createPlateEditor, TNode } from '@udecode/plate';
 import {
   CodeLineElement,
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
-} from '../../elements';
+} from '@decipad/editor-types';
+import { createPlateEditor, TNode } from '@udecode/plate';
 import { createSoftBreakPlugin } from './createSoftBreakPlugin';
 
 const getNewEditorState = () => [

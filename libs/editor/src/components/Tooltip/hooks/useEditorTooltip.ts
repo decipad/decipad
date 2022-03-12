@@ -1,3 +1,4 @@
+import { ELEMENT_LIC, ELEMENT_UL } from '@decipad/editor-types';
 import {
   getParent,
   isCollapsed,
@@ -8,7 +9,6 @@ import {
 import { RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { Editor, Element } from 'slate';
 import { ReactEditor } from 'slate-react';
-import { ELEMENT_LIC, ELEMENT_UL } from '../../../elements';
 import { allowsTextStyling } from '../../../utils/block';
 import { getPathContainingSelection } from '../../../utils/selection';
 

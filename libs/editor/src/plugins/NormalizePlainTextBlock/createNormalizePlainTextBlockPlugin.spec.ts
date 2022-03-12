@@ -1,5 +1,3 @@
-import { createPlateEditor, TElement } from '@udecode/plate';
-import { Editor } from 'slate';
 import {
   Element,
   ELEMENT_H1,
@@ -7,8 +5,10 @@ import {
   ELEMENT_H3,
   ELEMENT_LINK,
   ELEMENT_PARAGRAPH,
-} from '../../elements';
-import { MARK_BOLD } from '../../marks';
+  markKinds,
+} from '@decipad/editor-types';
+import { createPlateEditor, TElement } from '@udecode/plate';
+import { Editor } from 'slate';
 import { createNormalizePlainTextBlockPlugin } from './createNormalizePlainTextBlockPlugin';
 
 let editor: Editor;
@@ -50,7 +50,7 @@ describe.each([ELEMENT_H1, ELEMENT_H2, ELEMENT_H3] as const)(
       editor.children = [
         {
           type,
-          children: [{ text: '', [MARK_BOLD]: true }],
+          children: [{ text: '', [markKinds.MARK_BOLD]: true }],
         } as TElement,
       ];
       Editor.normalize(editor, { force: true });

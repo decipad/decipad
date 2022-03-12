@@ -1,13 +1,13 @@
-import { createPlateEditor, TElement } from '@udecode/plate';
-import { Editor } from 'slate';
 import {
   Element,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_LIC,
   ELEMENT_LINK,
   ELEMENT_PARAGRAPH,
-} from '../../elements';
-import { MARK_BOLD } from '../../marks';
+  markKinds,
+} from '@decipad/editor-types';
+import { createPlateEditor, TElement } from '@udecode/plate';
+import { Editor } from 'slate';
 import { createNormalizeRichTextBlockPlugin } from './createNormalizeRichTextBlockPlugin';
 
 let editor: Editor;
@@ -52,7 +52,7 @@ describe.each([ELEMENT_PARAGRAPH, ELEMENT_BLOCKQUOTE, ELEMENT_LIC] as const)(
         {
           type,
           id: 'id',
-          children: [{ text: '', [MARK_BOLD]: true }],
+          children: [{ text: '', [markKinds.MARK_BOLD]: true }],
         } as TElement,
       ];
       Editor.normalize(editor, { force: true });
@@ -60,9 +60,9 @@ describe.each([ELEMENT_PARAGRAPH, ELEMENT_BLOCKQUOTE, ELEMENT_LIC] as const)(
         {
           type,
           id: 'id',
-          children: [{ text: '', [MARK_BOLD]: true }],
+          children: [{ text: '', [markKinds.MARK_BOLD]: true }],
         },
-      ] as Element[]);
+      ]);
     });
     it('can contain link elements', () => {
       editor.children = [
@@ -93,7 +93,7 @@ describe.each([ELEMENT_PARAGRAPH, ELEMENT_BLOCKQUOTE, ELEMENT_LIC] as const)(
             },
           ],
         },
-      ] as Element[]);
+      ]);
     });
 
     it('cannot contain other blocks', () => {
@@ -111,7 +111,7 @@ describe.each([ELEMENT_PARAGRAPH, ELEMENT_BLOCKQUOTE, ELEMENT_LIC] as const)(
           id: 'id',
           children: [{ text: '' }],
         },
-      ] as Element[]);
+      ]);
     });
   }
 );

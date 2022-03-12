@@ -1,5 +1,5 @@
+import { ELEMENT_CODE_LINE, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { createPlateEditor, TEditor } from '@udecode/plate';
-import { ELEMENT_CODE_LINE, ELEMENT_PARAGRAPH } from '../../elements';
 import { createAutoPairsPlugin } from './createAutoPairsPlugin';
 
 const insert = (editor: TEditor, key: string) => {

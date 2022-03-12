@@ -1,9 +1,9 @@
-import { createPlateEditor, TEditor } from '@udecode/plate';
 import {
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
   ELEMENT_PARAGRAPH,
-} from '../elements';
+} from '@decipad/editor-types';
+import { createPlateEditor, TEditor } from '@udecode/plate';
 import {
   insertCodeBlockBelow,
   insertCodeBlockBelowOrReplace,

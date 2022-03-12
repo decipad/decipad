@@ -1,5 +1,3 @@
-import { createPlateEditor, TElement } from '@udecode/plate';
-import { Editor } from 'slate';
 import {
   Element,
   ELEMENT_LI,
@@ -7,7 +5,9 @@ import {
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
   ELEMENT_UL,
-} from '../../elements';
+} from '@decipad/editor-types';
+import { createPlateEditor, TElement } from '@udecode/plate';
+import { Editor } from 'slate';
 import { createNormalizeListPlugin } from './createNormalizeListPlugin';
 
 let editor: Editor;
@@ -120,7 +120,7 @@ describe('a list item', () => {
             },
           ],
         },
-      ] as Element[]);
+      ]);
     }
   );
   it.each([ELEMENT_UL, ELEMENT_OL])(
@@ -151,7 +151,7 @@ describe('a list item', () => {
             },
           ],
         },
-      ] as Element[]);
+      ]);
     }
   );
 
@@ -199,7 +199,7 @@ describe('a list item', () => {
           },
         ],
       },
-    ] as Element[]);
+    ]);
   });
 
   it('cannot contain another element', () => {
@@ -225,7 +225,7 @@ describe('a list item', () => {
           },
         ],
       },
-    ] as Element[]);
+    ]);
   });
   it('cannot contain text', () => {
     editor.children = [
@@ -250,7 +250,7 @@ describe('a list item', () => {
           },
         ],
       },
-    ] as Element[]);
+    ]);
   });
 
   it('cannot contain more than two children', () => {
@@ -283,6 +283,6 @@ describe('a list item', () => {
           },
         ],
       },
-    ] as Element[]);
+    ]);
   });
 });

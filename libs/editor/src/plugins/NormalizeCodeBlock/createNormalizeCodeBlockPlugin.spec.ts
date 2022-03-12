@@ -1,11 +1,11 @@
-import { createPlateEditor, TDescendant, TElement } from '@udecode/plate';
-import { Descendant, Editor } from 'slate';
 import {
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
   ELEMENT_PARAGRAPH,
-} from '../../elements';
+} from '@decipad/editor-types';
+import { createPlateEditor, TDescendant, TElement } from '@udecode/plate';
+import { Descendant, Editor } from 'slate';
 import { createNormalizeCodeBlockPlugin } from './createNormalizeCodeBlockPlugin';
 import { codeLine, emptyCodeBlock, exampleCodeBlock } from './testUtils';
 

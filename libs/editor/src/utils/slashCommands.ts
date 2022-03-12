@@ -1,11 +1,13 @@
+import { ELEMENT_FETCH, ELEMENT_H2, ELEMENT_H3 } from '@decipad/editor-types';
 import { organisms } from '@decipad/ui';
 import { TEditor } from '@udecode/plate';
 import { ComponentProps } from 'react';
 import { Path, Transforms } from 'slate';
-import { ELEMENT_FETCH, ELEMENT_H2, ELEMENT_H3 } from '../elements';
 import { insertBlockOfTypeBelow } from './block';
 import { insertCodeBlockBelow } from './codeBlock';
+import { insertInputBelow } from './input';
 import { requireBlockParentPath } from './path';
+import { insertPlotBelow } from './plot';
 import { insertTableBelow } from './table';
 
 type SlashCommandHandler = Exclude<
@@ -23,8 +25,14 @@ export const execute = (
     case 'calculation-block':
       insertCodeBlockBelow(editor, path);
       break;
+    case 'input':
+      insertInputBelow(editor, path);
+      break;
     case 'table':
       insertTableBelow(editor, path);
+      break;
+    case 'plot':
+      insertPlotBelow(editor, path);
       break;
     case 'import':
       insertBlockOfTypeBelow(editor, path, ELEMENT_FETCH);

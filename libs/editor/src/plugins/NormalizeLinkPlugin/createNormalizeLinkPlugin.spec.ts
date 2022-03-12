@@ -1,7 +1,11 @@
+import {
+  Element,
+  ELEMENT_LINK,
+  ELEMENT_PARAGRAPH,
+  markKinds,
+} from '@decipad/editor-types';
 import { createPlateEditor, TElement } from '@udecode/plate';
 import { Editor } from 'slate';
-import { Element, ELEMENT_LINK, ELEMENT_PARAGRAPH } from '../../elements';
-import { MARK_BOLD } from '../../marks';
 import { createNormalizeLinkPlugin } from './createNormalizeLinkPlugin';
 
 let editor: Editor;
@@ -84,14 +88,14 @@ it('can contain plain text', () => {
       url: 'https://example.com',
       children: [{ text: 'text' }],
     },
-  ] as Element[]);
+  ]);
 });
 it('can contain rich text', () => {
   editor.children = [
     {
       type: ELEMENT_LINK,
       url: 'https://example.com',
-      children: [{ text: 'text', [MARK_BOLD]: true }],
+      children: [{ text: 'text', [markKinds.MARK_BOLD]: true }],
     } as TElement,
   ];
   Editor.normalize(editor, { force: true });
@@ -99,9 +103,9 @@ it('can contain rich text', () => {
     {
       type: ELEMENT_LINK,
       url: 'https://example.com',
-      children: [{ text: 'text', [MARK_BOLD]: true }],
+      children: [{ text: 'text', [markKinds.MARK_BOLD]: true }],
     },
-  ] as Element[]);
+  ]);
 });
 
 it('cannot contain other elements', () => {
@@ -122,5 +126,5 @@ it('cannot contain other elements', () => {
       url: 'https://example.com',
       children: [{ text: 'nested link.par.' }],
     },
-  ] as Element[]);
+  ]);
 });
