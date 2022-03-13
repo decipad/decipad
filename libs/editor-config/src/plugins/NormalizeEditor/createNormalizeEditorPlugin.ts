@@ -1,5 +1,17 @@
 /* eslint-disable no-param-reassign */
-import { ELEMENT_H1, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
+import {
+  ELEMENT_BLOCKQUOTE,
+  ELEMENT_CODE_BLOCK,
+  ELEMENT_FETCH,
+  ELEMENT_H1,
+  ELEMENT_H2,
+  ELEMENT_H3,
+  ELEMENT_OL,
+  ELEMENT_PARAGRAPH,
+  ELEMENT_PLOT,
+  ELEMENT_TABLE_INPUT,
+  ELEMENT_UL,
+} from '@decipad/editor-types';
 import {
   getPlatePluginWithOverrides,
   insertNodes,
@@ -11,6 +23,20 @@ import {
   wrapNodes,
 } from '@udecode/plate';
 import { Node, NodeEntry, Transforms } from 'slate';
+
+const allowedTopLevelBlockTypes = [
+  ELEMENT_H1,
+  ELEMENT_H2,
+  ELEMENT_H3,
+  ELEMENT_PARAGRAPH,
+  ELEMENT_BLOCKQUOTE,
+  ELEMENT_CODE_BLOCK,
+  ELEMENT_UL,
+  ELEMENT_OL,
+  ELEMENT_TABLE_INPUT,
+  ELEMENT_FETCH,
+  ELEMENT_PLOT,
+];
 
 const withNormalizeEditor = (): WithOverride => (editor) => {
   const { normalizeNode } = editor;

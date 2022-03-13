@@ -4,7 +4,6 @@ import { noop } from '@decipad/utils';
 import {
   createHistoryPlugin,
   createPlateOptions,
-  createPluginFactory,
   createReactPlugin,
   Plate,
   PlatePlugin,
@@ -31,7 +30,7 @@ interface ExpressionEditorProps {
 const initialPlugins: PlatePlugin[] = [
   createReactPlugin(),
   createHistoryPlugin(),
-  createPluginFactory({
+  createReactPlugin({
     key: ELEMENT_CODE_LINE,
     isElement: true,
     component: PlateCodeLine,
