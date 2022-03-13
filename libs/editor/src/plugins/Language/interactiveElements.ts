@@ -140,3 +140,10 @@ export const getAstBlockFromInteractiveElement = <T extends InteractiveElement>(
     null
   );
 };
+
+export const getAstFromVarName = (
+  id: string,
+  sourceVarName: string
+): AST.Block => {
+  return getRefBlock(id, sourceVarName);
+};
