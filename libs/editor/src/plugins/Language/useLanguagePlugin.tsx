@@ -2,6 +2,7 @@ import {
   Editor,
   ELEMENT_CODE_LINE,
   ELEMENT_FETCH,
+  interactiveElements,
 } from '@decipad/editor-types';
 import { ComputeRequest } from '@decipad/language';
 import { ResultsContext, useResults } from '@decipad/react-contexts';

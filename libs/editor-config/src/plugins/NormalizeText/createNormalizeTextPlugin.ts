@@ -1,4 +1,5 @@
 /* eslint-disable no-param-reassign */
+import { markKinds } from '@decipad/editor-types';
 import {
   getPlatePluginWithOverrides,
   isText,

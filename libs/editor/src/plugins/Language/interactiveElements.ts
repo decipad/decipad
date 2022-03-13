@@ -6,7 +6,6 @@ import {
   FetchElement,
   InputElement,
   InteractiveElement,
-  InteractiveElementsKind,
   RangeElement,
   TableData,
   TableElement,
@@ -55,13 +54,7 @@ const getTableNode = (tableData: TableData): AST.Table => {
   return astNode('table', ...cols);
 };
 
-type TransformerMap = {
-  readonly [K in InteractiveElementsKind]: TransformerFn<
-    Extract<InteractiveElement, { type: K }>
-  >;
-};
-
-const astTransforms: TransformerMap = {
+const astTransforms = {
   [ELEMENT_FETCH]: weakMapMemoize((fetchData: FetchElement) => {
     return {
       name: fetchData['data-varname'],
@@ -141,7 +134,9 @@ export const getAstBlockFromInteractiveElement = <T extends InteractiveElement>(
       break;
   }
 
-  return result == null
-    ? null
-    : getAssignmentBlock(element.id, result.name, result.expression);
+  return (
+    (result &&
+      getAssignmentBlock(element.id, result.name, result.expression)) ||
+    null
+  );
 };

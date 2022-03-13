@@ -1,32 +1,6 @@
-<<<<<<< HEAD
 import { types } from '@decipad/editor-config';
-import { ElementKind, kinds, marks } from '@decipad/editor-types';
-import { ImportDataElement } from '@decipad/ui';
-=======
->>>>>>> main
 import {
-  Blockquote,
-  Bold,
-  Code,
-  CodeBlock,
-  CodeLine,
-  Heading1,
-  Heading2,
-  Input,
-  Italic,
-  Link,
-  ListItem,
-  OrderedList,
-  RangeInput,
-  SlashCommandsParagraph,
-  Strikethrough,
-  Table,
-  Title,
-  Underline,
-  UnorderedList,
-} from '../plate-components';
-
-const {
+  ElementKind,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
@@ -39,27 +13,12 @@ const {
   ELEMENT_LINK,
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
-<<<<<<< HEAD
+  ELEMENT_PLOT,
   ELEMENT_RANGE_INPUT,
   ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
-} = kinds;
-
-const {
-=======
-  ELEMENT_PLOT,
-  ELEMENT_TABLE_INPUT,
-  ELEMENT_UL,
   MarkKind,
->>>>>>> main
-  MARK_BOLD,
-  MARK_CODE,
-  MARK_ITALIC,
-  MARK_STRIKETHROUGH,
-  MARK_UNDERLINE,
-<<<<<<< HEAD
-} = marks;
-=======
+  markKinds,
 } from '@decipad/editor-types';
 import { ImportDataElement } from '@decipad/ui';
 import {
@@ -76,18 +35,25 @@ import {
   ListItem,
   OrderedList,
   Plot,
+  RangeInput,
   SlashCommandsParagraph,
   Strikethrough,
   Table,
   Title,
   Underline,
   UnorderedList,
-} from '../components';
-import { PlateComponent } from '../types';
->>>>>>> main
+} from '../plate-components';
+
+const {
+  MARK_BOLD,
+  MARK_CODE,
+  MARK_ITALIC,
+  MARK_STRIKETHROUGH,
+  MARK_UNDERLINE,
+} = markKinds;
 
 export type PlateComponents = Partial<
-  Record<ElementKind | marks.MarkKind, types.PlateComponent>
+  Record<ElementKind | MarkKind, types.PlateComponent>
 >;
 
 export const components: PlateComponents = {
@@ -114,13 +80,10 @@ export const components: PlateComponents = {
   // Special elements
   [ELEMENT_FETCH]: ImportDataElement as types.PlateComponent, // TODO kill/rewrite with editor/UI separation
   [ELEMENT_TABLE_INPUT]: Table,
-<<<<<<< HEAD
   [ELEMENT_INPUT]: Input,
   [ELEMENT_RANGE_INPUT]: RangeInput,
-=======
   [ELEMENT_PLOT]: Plot,
   [ELEMENT_INPUT]: Input,
->>>>>>> main
 
   // Marks
   [MARK_BOLD]: Bold,

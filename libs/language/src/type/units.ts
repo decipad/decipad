@@ -12,7 +12,7 @@ import {
   unitIsSymbol,
 } from '../units';
 import { F, getDefined } from '../utils';
-import { FUnit, TUnit, TUnits, Unit, Units, units } from './unit-type';
+import { FUnit, FUnits, TUnit, TUnits, Unit, Units, units } from './unit-type';
 
 export type AvailablePrefixes =
   | 1e24
@@ -383,7 +383,7 @@ export const stringifyUnitArgs = (
 };
 
 export const stringifyUnits = (
-  units: Units | null | undefined,
+  units: FUnits | null | undefined,
   value?: Fraction,
   prettify = true
 ): string => {

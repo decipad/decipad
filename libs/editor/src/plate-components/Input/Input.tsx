@@ -23,6 +23,16 @@ export const Input: types.PlateComponent = ({
     throw new Error('Input is meant to render input elements');
   }
 
+  const onChangeVariableName = useCallback(
+    (variableName) => {
+      const at = ReactEditor.findPath(editor, element);
+      Transforms.setNodes(editor, { variableName } as Partial<InputElement>, {
+        at,
+      });
+    },
+    [editor, element]
+  );
+
   const onChangeValue = useCallback(
     (value) => {
       const at = ReactEditor.findPath(editor, element);
@@ -33,13 +43,15 @@ export const Input: types.PlateComponent = ({
     [editor, element]
   );
 
-  const onConvertClick = useCallback(() => {
+  const onConvert = useCallback(() => {
     const at = ReactEditor.findPath(editor, element);
     Editor.withoutNormalizing(editor, () => {
       Transforms.setNodes(
         editor,
         {
           type: ELEMENT_CODE_LINE,
+          variableName: undefined,
+          value: undefined,
         } as Partial<Node>,
 
         { at }
@@ -65,13 +77,22 @@ export const Input: types.PlateComponent = ({
   return (
     <div {...attributes} contentEditable={false}>
       {children}
-      <organisms.ExpressionEditor
-        blockId={element.id}
+      <organisms.EditorInteractiveInput
+        name={element.variableName}
+        onChangeName={onChangeVariableName}
         onChangeValue={onChangeValue}
+        onConvert={onConvert}
+        onCopy={() => {
+          // TODO
+        }}
+        onDelete={() => {
+          Transforms.delete(editor, {
+            at: ReactEditor.findPath(editor, element),
+          });
+        }}
         readOnly={isReadOnly}
         value={element.value}
       />
-      <button onClick={onConvertClick}>to code</button>
     </div>
   );
 };

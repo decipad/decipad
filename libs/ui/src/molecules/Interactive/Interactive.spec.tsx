@@ -85,21 +85,6 @@ describe('onNameChange prop', () => {
   });
 });
 
-describe('onActionClick prop', () => {
-  it('gets called when the action button is pressed', () => {
-    const onActionClick = jest.fn();
-    const { getByRole } = render(
-      <Interactive {...defaultProps} onActionClick={onActionClick} />
-    );
-
-    expect(onActionClick).not.toHaveBeenCalled();
-
-    userEvent.click(getByRole('button'));
-
-    expect(onActionClick).toHaveBeenCalledTimes(1);
-  });
-});
-
 describe('readOnly prop', () => {
   it('disables input changes', () => {
     const { getByRole } = render(<Interactive {...defaultProps} name="text" />);

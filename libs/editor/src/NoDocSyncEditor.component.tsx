@@ -4,11 +4,11 @@ import { ProgramBlocksContextProvider } from '@decipad/ui';
 import { Plate, PlatePluginComponent, PlateProps } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { FC, useMemo, useState } from 'react';
-import { Tooltip } from './components';
 import * as configuration from './configuration';
 import * as contexts from './contexts';
 import { useStoreEditorRef } from './contexts/useStoreEditorRef';
 import { emptyNotebook, introNotebook } from './exampleNotebooks';
+import { Tooltip } from './plate-components';
 import { editorProgramBlocks, useLanguagePlugin } from './plugins';
 import { POPULATE_PLAYGROUND } from './utils/storage';
 

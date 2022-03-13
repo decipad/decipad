@@ -156,7 +156,8 @@ export type InteractiveElement =
   | FetchElement
   | InputElement
   | RangeElement
-  | TableElement;
+  | TableElement
+  | PlotElement;
 
 // Overall node types
 
@@ -233,6 +234,7 @@ export const interactiveElements: InteractiveElementsKind[] = [
   ELEMENT_INPUT,
   ELEMENT_RANGE_INPUT,
   ELEMENT_TABLE_INPUT,
+  ELEMENT_PLOT,
 ];
 
 export const isInteractiveElement = (node: Node): node is InteractiveElement =>

@@ -10,7 +10,6 @@ export { EditableTableHeader } from './EditableTableHeader/EditableTableHeader';
 export { EditorInteractiveInput } from './EditorInteractiveInput/EditorInteractiveInput';
 export { EditorTable } from './EditorTable/EditorTable';
 export { EmptyWorkspaceCta } from './EmptyWorkspaceCta/EmptyWorkspaceCta';
-export { ExpressionEditor } from './ExpressionEditor/ExpressionEditor';
 export { InlineColumnResult } from './InlineColumnResult/InlineColumnResult';
 export { InlineRowResult } from './InlineRowResult/InlineRowResult';
 export { NotebookListItem } from './NotebookListItem/NotebookListItem';
