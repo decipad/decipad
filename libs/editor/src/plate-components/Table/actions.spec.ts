@@ -17,7 +17,7 @@ expect.addSnapshotSerializer({
 });
 
 const stringifyTable = (table: TableData) => {
-  const emptify = (cell: string) => (cell === '' ? '"" ' : cell);
+  const emptify = (cell: string) => (cell === '' ? '""' : cell);
 
   const tableContents = Array.from(
     { length: getTableLength(table) },
@@ -84,7 +84,7 @@ it('can change the column type and clear now-invalid data', () => {
   expect(stringAsNumber).toMatchInlineSnapshot(`
     Str | Num
     ---------
-    ""  | 123
+    "" | 123
   `);
 
   expect(changeColumnType(testTable, 1, { kind: 'string' }))
@@ -100,7 +100,7 @@ it('can remove rows from a table with more than one row', () => {
   expect(removeRow(tableWithTwoRows, 0)).toMatchInlineSnapshot(`
     Str | Num
     ---------
-    ""  | ""
+    "" | ""
   `);
   expect(removeRow(tableWithTwoRows, 1)).toMatchInlineSnapshot(`
     Str | Num
@@ -113,7 +113,7 @@ it('does not remove the last row, clears instead', () => {
   expect(removeRow(testTable, 0)).toMatchInlineSnapshot(`
     Str | Num
     ---------
-    ""  | ""
+    "" | ""
   `);
 });
 
@@ -135,6 +135,6 @@ it('adds a row', () => {
     Str | Num
     ---------
     Hey | 123
-    ""  | ""
+    "" | ""
   `);
 });
