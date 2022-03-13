@@ -13,7 +13,7 @@ import {
 import { AST, isExpression, parseOneBlock } from '@decipad/language';
 import { astNode } from '../../utils/astNode';
 import { getNullReplacementValue, parseCell } from '../../utils/parseCell';
-import { getAssignmentBlock } from './common';
+import { getAssignmentBlock, getRefBlock } from './common';
 
 type TransformerFn<T extends InteractiveElement> = (
   arg: T
