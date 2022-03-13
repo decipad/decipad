@@ -18,7 +18,11 @@ import {
   ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
   MarkKind,
-  markKinds,
+  MARK_BOLD,
+  MARK_CODE,
+  MARK_ITALIC,
+  MARK_STRIKETHROUGH,
+  MARK_UNDERLINE,
 } from '@decipad/editor-types';
 import { ImportDataElement } from '@decipad/ui';
 import {
@@ -43,14 +47,6 @@ import {
   Underline,
   UnorderedList,
 } from '../plate-components';
-
-const {
-  MARK_BOLD,
-  MARK_CODE,
-  MARK_ITALIC,
-  MARK_STRIKETHROUGH,
-  MARK_UNDERLINE,
-} = markKinds;
 
 export type PlateComponents = Partial<
   Record<ElementKind | MarkKind, types.PlateComponent>

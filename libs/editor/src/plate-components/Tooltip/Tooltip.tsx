@@ -1,4 +1,9 @@
-import { markKinds } from '@decipad/editor-types';
+import {
+  MARK_BOLD,
+  MARK_CODE,
+  MARK_ITALIC,
+  MARK_UNDERLINE,
+} from '@decipad/editor-types';
 import { icons } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { PortalBody } from '@udecode/plate';
@@ -7,8 +12,6 @@ import { ElementTypeMenu } from './buttons/ElementTypeMenu/ElementTypeMenu';
 import { ToggleMarkButton } from './buttons/ToggleMarkButton/ToggleMarkButton';
 import { useEditorTooltip } from './hooks/useEditorTooltip';
 import { wrapperStyles } from './styles/wrapper';
-
-const { MARK_BOLD, MARK_CODE, MARK_ITALIC, MARK_UNDERLINE } = markKinds;
 
 const iconWrapper = css({
   width: '16px',
