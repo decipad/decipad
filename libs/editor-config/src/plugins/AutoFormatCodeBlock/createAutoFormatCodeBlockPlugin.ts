@@ -66,7 +66,9 @@ export const createAutoFormatCodeBlockPlugin = (): PlatePlugin => {
           tokens[0].offset === 0;
 
         if (isEqualSignAfterOneWord || isEqualAtTheStart) {
-          isEqualAtTheStart && event.preventDefault(); // Do not type the = when it's only an equal sign
+          if (isEqualAtTheStart) {
+            event.preventDefault(); // Do not type the = when it's only an equal sign
+          }
           setNodes(editor, { type: ELEMENT_CODE_BLOCK });
           lastFormattedBlock = {
             id: node.id,

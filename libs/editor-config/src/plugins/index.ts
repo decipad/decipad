@@ -1,5 +1,6 @@
 import { PlatePlugin } from '@udecode/plate';
-import * as allPlugins from './';
+// eslint-disable-next-line import/no-self-import
+import * as allPlugins from '.';
 
 export * from './AutoFormatCodeBlock/createAutoFormatCodeBlockPlugin';
 export * from './AutoPairs/createAutoPairsPlugin';
