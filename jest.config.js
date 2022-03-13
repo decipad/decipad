@@ -22,5 +22,6 @@ module.exports = {
     '<rootDir>/libs/externaldata',
     '<rootDir>/libs/fraction',
     '<rootDir>/libs/editor-config',
+    '<rootDir>/libs/editor-types',
   ],
 };

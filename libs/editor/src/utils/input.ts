@@ -1,11 +1,11 @@
-import { kinds as elements } from '@decipad/editor-types';
+import { ELEMENT_INPUT } from '@decipad/editor-types';
 import Fraction from '@decipad/fraction';
 import { insertNodes, TDescendant, TEditor } from '@udecode/plate';
 import { Path } from 'slate';
 import { requirePathBelowBlock } from './path';
 
 const inputElement = {
-  type: elements.ELEMENT_INPUT,
+  type: ELEMENT_INPUT,
   value: new Fraction(0),
   children: [],
 } as const;

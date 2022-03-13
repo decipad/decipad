@@ -1,5 +1,5 @@
 import { plugins as deciPlatePlugins } from '@decipad/editor-config';
-import { kinds as elements } from '@decipad/editor-types';
+import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import {
   createAutoformatPlugin,
   createBlockquotePlugin,
@@ -16,15 +16,12 @@ import {
   createTrailingBlockPlugin,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import {
-  createCodeVariableHighlightingPlugin,
-  createMarksPlugins,
-} from '../plugins';
+import { createCodeVariableHighlightingPlugin } from '../plugins/CodeVariableHighlighting/createCodeVariableHighlightingPlugin';
+import { createMarksPlugins } from '../plugins/Marks/createMarksPlugins';
+import { createPlotPlugin } from '../plugins/Plot/createPlotPlugin';
 import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
-
-const { ELEMENT_PARAGRAPH } = elements;
 
 export const plugins = [
   // fundamentals
@@ -42,6 +39,7 @@ export const plugins = [
 
   // custom blocks
   createCodeBlockPlugin(),
+  createPlotPlugin(),
 
   // structure enforcement
   deciPlatePlugins.createNormalizeEditorPlugin(),

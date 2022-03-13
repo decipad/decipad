@@ -1,5 +1,13 @@
 import { SPEditor } from '@udecode/plate';
+<<<<<<< HEAD:libs/editor-types/src/types.ts
 import { Editor as SlateEditor, Element as SlateElement } from 'slate';
+=======
+import {
+  Editor as SlateEditor,
+  Element as SlateElement,
+  Text as SlateText,
+} from 'slate';
+>>>>>>> main:libs/editor-types/src/elements.ts
 import { ReactEditor } from 'slate-react';
 import {
   ElementKind,
@@ -17,18 +25,25 @@ import {
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
   ELEMENT_PLOT,
+<<<<<<< HEAD:libs/editor-types/src/types.ts
   ELEMENT_RANGE_INPUT,
   ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
 } from './kinds';
 import { MarkKind } from './marks';
+=======
+  ELEMENT_TABLE_INPUT,
+  ELEMENT_UL,
+  MarkKind,
+} from '.';
+>>>>>>> main:libs/editor-types/src/elements.ts
 import { TableData } from './tables';
 
 // Defining specific elements
 
-interface BaseElement {
+export interface BaseElement {
   type: ElementKind;
-  children: Array<Descendant>;
+  children: Array<Descendant | PlainText | RichText>;
   id: string;
 }
 
@@ -111,6 +126,32 @@ export interface FetchElement extends BaseElement {
   'data-provider': string;
   'data-varname': string;
 }
+export interface PlotElement extends BaseElement {
+  type: typeof ELEMENT_PLOT;
+  sourceVarName: string;
+  markType:
+    | 'bar'
+    | 'circle'
+    | 'square'
+    | 'tick'
+    | 'line'
+    | 'area'
+    | 'point'
+    | 'arc';
+  xColumnName: string;
+  yColumnName: string;
+  sizeColumnName: string;
+  colorColumnName: string;
+  thetaColumnName: string;
+  children: [EmptyText];
+}
+
+export interface InputElement extends BaseElement {
+  type: typeof ELEMENT_INPUT;
+  children: [EmptyText];
+  value: string;
+  variableName: string;
+}
 
 export interface InputElement extends BaseElement {
   type: typeof ELEMENT_INPUT;
@@ -161,6 +202,7 @@ type EmptyText = {
 };
 export type PlainText = EmptyText | { text: string };
 export type RichText = PlainText & Partial<Record<MarkKind, true>>;
+type Text = PlainText | RichText;
 
 export type BlockElement =
   // Headings
@@ -179,6 +221,7 @@ export type BlockElement =
   | ListItemElement
   | ListItemContentElement
   // Special elements
+<<<<<<< HEAD:libs/editor-types/src/types.ts
   | PlotElement
   | InteractiveElement;
 type InlineElement = LinkElement;
@@ -206,12 +249,45 @@ export type Editor = Omit<SPEditor & ReactEditor, 'children'> &
 
 type InlineDescendant = InlineElement | RichText;
 export type Descendant = Element | RichText;
+=======
+  | FetchElement
+  | TableElement
+  | PlotElement
+  | InputElement;
+type InlineElement = LinkElement;
+export type Element = BlockElement | InlineElement;
+
+export type Editor = Omit<SlateEditor & SPEditor & ReactEditor, 'children'> & {
+  children: [
+    H1Element,
+    ...Array<
+      | H1Element
+      | H2Element
+      | H3Element
+      | TableElement
+      | PlotElement
+      | ParagraphElement
+      | BlockquoteElement
+      | CodeBlockElement
+      | UnorderedListElement
+      | OrderedListElement
+      | FetchElement
+      | TableElement
+      | InputElement
+    >
+  ];
+};
+
+type InlineDescendant = InlineElement | RichText;
+export type Descendant = Element | Text;
+>>>>>>> main:libs/editor-types/src/elements.ts
 
 type InlineChildren = Array<InlineDescendant>;
 type PlainTextChildren = [PlainText];
 
 export type Node = Editor | Descendant;
 
+<<<<<<< HEAD:libs/editor-types/src/types.ts
 export function isElement(node: PlainText | Node): node is Element {
   return SlateElement.isElement(node);
 }
@@ -224,4 +300,12 @@ export function isTextElement(
     (node as Element).type == null &&
     (node as PlainText).text != null
   );
+=======
+export function isElement(node: Node): node is Element {
+  return SlateElement.isElement(node);
+}
+
+export function isText(node: Node): node is Text {
+  return SlateText.isText(node);
+>>>>>>> main:libs/editor-types/src/elements.ts
 }

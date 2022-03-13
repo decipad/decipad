@@ -7,6 +7,7 @@ import { insertBlockOfTypeBelow } from './block';
 import { insertCodeBlockBelow } from './codeBlock';
 import { insertInputBelow, insertInputSliderBelow } from './input';
 import { requireBlockParentPath } from './path';
+import { insertPlotBelow } from './plot';
 import { insertTableBelow } from './table';
 
 type SlashCommandHandler = Exclude<
@@ -32,6 +33,9 @@ export const execute = (
       break;
     case 'table':
       insertTableBelow(editor, path);
+      break;
+    case 'plot':
+      insertPlotBelow(editor, path);
       break;
     case 'import':
       insertBlockOfTypeBelow(editor, path, ELEMENT_FETCH);

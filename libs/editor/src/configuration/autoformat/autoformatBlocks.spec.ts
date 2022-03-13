@@ -1,4 +1,9 @@
-import { kinds } from '@decipad/editor-types';
+import {
+  ELEMENT_CODE_BLOCK,
+  ELEMENT_H2,
+  ELEMENT_H3,
+  ELEMENT_PARAGRAPH,
+} from '@decipad/editor-types';
 import {
   createAutoformatPlugin,
   createEditorPlugins,
@@ -12,9 +17,7 @@ beforeEach(() => {
   editor = createEditorPlugins({
     plugins: [createAutoformatPlugin({ rules: autoformatBlocks })],
   });
-  editor.children = [
-    { type: kinds.ELEMENT_PARAGRAPH, children: [{ text: '' }] },
-  ];
+  editor.children = [{ type: ELEMENT_PARAGRAPH, children: [{ text: '' }] }];
   Transforms.select(editor, [0, 0]);
 });
 
@@ -23,22 +26,22 @@ describe('a block', () => {
     editor.insertText('#');
     editor.insertText('#');
     editor.insertText(' ');
-    expect(editor.children).toMatchObject([{ type: kinds.ELEMENT_H2 }]);
+    expect(editor.children).toMatchObject([{ type: ELEMENT_H2 }]);
   });
 
   it('cannot be changed from a forbidden type', () => {
-    editor.children = [{ type: kinds.ELEMENT_H3, children: [{ text: '' }] }];
+    editor.children = [{ type: ELEMENT_H3, children: [{ text: '' }] }];
 
     editor.insertText('#');
     editor.insertText('#');
     editor.insertText(' ');
-    expect(editor.children).toMatchObject([{ type: kinds.ELEMENT_H3 }]);
+    expect(editor.children).toMatchObject([{ type: ELEMENT_H3 }]);
   });
 });
 describe('inserting a code block', () => {
   it('does not delete existing text', () => {
     editor.children = [
-      { type: kinds.ELEMENT_PARAGRAPH, children: [{ text: 'text' }] },
+      { type: ELEMENT_PARAGRAPH, children: [{ text: 'text' }] },
     ];
     Transforms.select(editor, { path: [0, 0], offset: 2 });
 
@@ -47,10 +50,10 @@ describe('inserting a code block', () => {
     editor.insertText('`');
     expect(editor.children).toMatchObject([
       {
-        type: kinds.ELEMENT_PARAGRAPH,
+        type: ELEMENT_PARAGRAPH,
         children: [{ text: 'text' }],
       },
-      { type: kinds.ELEMENT_CODE_BLOCK },
+      { type: ELEMENT_CODE_BLOCK },
     ]);
   });
 });

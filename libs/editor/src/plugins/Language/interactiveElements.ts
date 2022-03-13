@@ -6,7 +6,7 @@ import {
   FetchElement,
   InputElement,
   InteractiveElement,
-  Node,
+  InteractiveElementsKind,
   RangeElement,
   TableData,
   TableElement,
@@ -54,8 +54,6 @@ const getTableNode = (tableData: TableData): AST.Table => {
 
   return astNode('table', ...cols);
 };
-
-type InteractiveElementsKind = InteractiveElement['type'];
 
 type TransformerMap = {
   readonly [K in InteractiveElementsKind]: TransformerFn<
@@ -119,16 +117,6 @@ const astTransforms: TransformerMap = {
     return null;
   }),
 };
-
-export const interactiveElements: InteractiveElementsKind[] = [
-  ELEMENT_FETCH,
-  ELEMENT_INPUT,
-  ELEMENT_RANGE_INPUT,
-  ELEMENT_TABLE_INPUT,
-];
-
-export const isInteractiveElement = (node: Node): node is InteractiveElement =>
-  'type' in node && interactiveElements.includes(node.type);
 
 export const getAstBlockFromInteractiveElement = <T extends InteractiveElement>(
   element: T

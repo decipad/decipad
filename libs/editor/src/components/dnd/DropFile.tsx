@@ -1,8 +1,8 @@
 import { plugins } from '@decipad/editor-config';
+import { Editor } from '@decipad/editor-types';
 import { FC, ReactNode } from 'react';
 import { DropTargetMonitor, useDrop } from 'react-dnd';
 import { NativeTypes } from 'react-dnd-html5-backend';
-import { Editor } from 'slate';
 import { DropHint } from './DropHint';
 
 interface DropFileProps {

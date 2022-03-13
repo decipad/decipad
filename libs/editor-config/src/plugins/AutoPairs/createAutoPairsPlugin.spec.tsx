@@ -1,5 +1,6 @@
 import { ELEMENT_CODE_LINE, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { createEditorPlugins, SPEditor } from '@udecode/plate';
+import { ELEMENT_CODE_LINE, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { createAutoPairsPlugin } from './createAutoPairsPlugin';
 
 const insert = (editor: SPEditor, key: string) => {

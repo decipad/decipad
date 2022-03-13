@@ -1,8 +1,13 @@
-import * as kinds from './kinds';
-import * as marks from './marks';
+/* eslint-disable import/newline-after-import */
+/* eslint-disable import/first */
 
-export * from './kinds';
-export * from './marks';
+export * from './element-kinds';
+export * from './elements';
+export * from './mark-kinds';
 export * from './tables';
-export * from './types';
-export { marks, kinds };
+export { markKinds };
+import * as elementKinds from './element-kinds';
+import * as markKinds from './mark-kinds';
+export type MarkKind = typeof markKinds[keyof typeof markKinds];
+
+export type ElementKind = typeof elementKinds[keyof typeof elementKinds];

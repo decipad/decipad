@@ -1,5 +1,5 @@
-import { FC } from 'react';
 import { css } from '@emotion/react';
+import { FC } from 'react';
 import { CodeResult, Table } from '..';
 import { TableData, TableHeader } from '../../atoms';
 import { TableHeaderRow, TableRow } from '../../molecules';
@@ -27,7 +27,7 @@ export const TableResult = ({
   return (
     <Table border={isTabularType(parentType) ? 'inner' : 'all'}>
       <thead>
-        <TableHeaderRow extraColumn={false} readOnly>
+        <TableHeaderRow actionsColumn={false} readOnly>
           {columnNames?.map((columnName, index) => (
             <TableHeader
               key={index}

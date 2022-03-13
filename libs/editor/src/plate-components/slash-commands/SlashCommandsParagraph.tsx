@@ -4,7 +4,7 @@ import { types } from '@decipad/editor-config';
 import { useWindowListener } from '@decipad/react-utils';
 import { organisms } from '@decipad/ui';
 import { useEditorState } from '@udecode/plate';
-import { useCallback, useContext, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Editor } from 'slate';
 import { ReactEditor, useFocused, useSelected } from 'slate-react';
 import { execute } from '../../utils/slashCommands';
@@ -44,6 +44,11 @@ export const SlashCommandsParagraph: types.PlateComponent = (props) => {
   const showSlashCommands =
     selected && focused && !menuSuppressed && search !== undefined;
 
+  const menuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    menuRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [showSlashCommands, search]);
+
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {
       if (showSlashCommands && !event.shiftKey) {
@@ -65,6 +70,7 @@ export const SlashCommandsParagraph: types.PlateComponent = (props) => {
       <>
         <Paragraph {...props} />
         <div
+          ref={menuRef}
           contentEditable={false}
           css={{
             position: 'absolute',

@@ -1,9 +1,8 @@
 import { types } from '@decipad/editor-config';
-import { ELEMENT_TABLE_INPUT, TableData } from '@decipad/editor-types';
+import { ELEMENT_TABLE_INPUT } from '@decipad/editor-types';
 import { useEditorState } from '@udecode/plate';
-import { FC, useCallback } from 'react';
-import { Node, Transforms } from 'slate';
-import { ReactEditor } from 'slate-react';
+import { FC } from 'react';
+import { useElementMutatorCallback } from '../../utils/slateReact';
 import { DraggableBlock } from '../block-management';
 import { TableInner } from './TableInner';
 
@@ -18,16 +17,7 @@ export const Table: types.PlateComponent = ({
 
   const editor = useEditorState();
 
-  const onChange = useCallback(
-    (newValue: TableData) => {
-      const at = ReactEditor.findPath(editor, element);
-
-      Transforms.setNodes(editor, { tableData: newValue } as Partial<Node>, {
-        at,
-      });
-    },
-    [editor, element]
-  );
+  const onChange = useElementMutatorCallback(editor, element, 'tableData');
 
   const value = element.tableData;
 

@@ -1,4 +1,4 @@
-import { kinds as elements } from '@decipad/editor-types';
+import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { createEditorPlugins, SPEditor } from '@udecode/plate';
 import { Point } from 'slate';
 import {
@@ -9,9 +9,7 @@ import {
 let editor: SPEditor;
 beforeEach(() => {
   editor = createEditorPlugins();
-  editor.children = [
-    { type: elements.ELEMENT_PARAGRAPH, children: [{ text: 'text' }] },
-  ];
+  editor.children = [{ type: ELEMENT_PARAGRAPH, children: [{ text: 'text' }] }];
 });
 
 describe('requireCollapsedSelection', () => {
@@ -51,8 +49,8 @@ describe('getPathContainingSelection', () => {
   });
   it('finds the closest common ancestor for a cross-node selection', () => {
     editor.children = [
-      { type: elements.ELEMENT_PARAGRAPH, children: [{ text: 'text' }] },
-      { type: elements.ELEMENT_PARAGRAPH, children: [{ text: 'text' }] },
+      { type: ELEMENT_PARAGRAPH, children: [{ text: 'text' }] },
+      { type: ELEMENT_PARAGRAPH, children: [{ text: 'text' }] },
     ];
     editor.selection = {
       anchor: { path: [0, 0], offset: 0 },

@@ -1,16 +1,5 @@
 /* eslint-disable no-param-reassign */
-import {
-  ELEMENT_BLOCKQUOTE,
-  ELEMENT_CODE_BLOCK,
-  ELEMENT_FETCH,
-  ELEMENT_H1,
-  ELEMENT_H2,
-  ELEMENT_H3,
-  ELEMENT_OL,
-  ELEMENT_PARAGRAPH,
-  ELEMENT_TABLE_INPUT,
-  ELEMENT_UL,
-} from '@decipad/editor-types';
+import { ELEMENT_H1, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import {
   getPlatePluginWithOverrides,
   insertNodes,
@@ -73,18 +62,7 @@ const withNormalizeEditor = (): WithOverride => (editor) => {
         }
         if (
           isElement(blockNode) &&
-          ![
-            ELEMENT_H1,
-            ELEMENT_H2,
-            ELEMENT_H3,
-            ELEMENT_PARAGRAPH,
-            ELEMENT_BLOCKQUOTE,
-            ELEMENT_CODE_BLOCK,
-            ELEMENT_UL,
-            ELEMENT_OL,
-            ELEMENT_TABLE_INPUT,
-            ELEMENT_FETCH,
-          ].includes(blockNode.type)
+          !allowedTopLevelBlockTypes.includes(blockNode.type)
         ) {
           Transforms.unwrapNodes(editor, { at: blockPath });
           return;

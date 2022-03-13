@@ -1,7 +1,3 @@
-// eslint-disable-next-line import/no-self-import
-import * as elementKinds from './kinds';
-
-/* eslint-disable no-restricted-imports */
 export {
   ELEMENT_BLOCKQUOTE,
   // Code
@@ -20,16 +16,19 @@ export {
   // Lists
   ELEMENT_UL,
 } from '@udecode/plate';
-/* eslint-enable no-restricted-imports */
 
 export const ELEMENT_FETCH = 'fetch-data';
 
 export const ELEMENT_TABLE_INPUT = 'table-input';
 
 export const ELEMENT_PLOT = 'plot';
+<<<<<<< HEAD:libs/editor-types/src/kinds.ts
 
 export const ELEMENT_INPUT = 'input';
 
 export const ELEMENT_RANGE_INPUT = 'range-input';
 
 export type ElementKind = typeof elementKinds[keyof typeof elementKinds];
+=======
+export const ELEMENT_INPUT = 'input';
+>>>>>>> main:libs/editor-types/src/element-kinds.ts

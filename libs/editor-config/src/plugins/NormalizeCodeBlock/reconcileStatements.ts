@@ -1,11 +1,12 @@
 import {
   CodeBlockElement,
   CodeLineElement,
+  Editor,
   ELEMENT_CODE_LINE,
 } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
-import { getNode } from '@udecode/plate';
-import { Editor, Path, Transforms } from 'slate';
+import { getNode, TEditor } from '@udecode/plate';
+import { Path, Transforms } from 'slate';
 import { getCodeBlockOffsets, reinstateCursorOffsets } from './offsets';
 import { getCodeLineText, incrementLastElementOfPath } from './utils';
 
@@ -15,15 +16,24 @@ function reconcileCodeLineByMergingWithNext(
   codeLinePath: Path
 ): boolean {
   const nextCodeLinePath = incrementLastElementOfPath(codeLinePath);
-  const next = getNode<CodeLineElement>(editor, nextCodeLinePath);
+  const next = getNode<CodeLineElement>(
+    editor as unknown as TEditor,
+    nextCodeLinePath
+  );
   if (next) {
     const currentCodeLine = getCodeLineText(line);
     // merge the 2 code_line nodes: the one at next_path with the current one
-    Transforms.insertText(editor, `${currentCodeLine}\n`, {
-      at: [...codeLinePath],
-    });
+    Transforms.insertText(
+      editor as unknown as TEditor,
+      `${currentCodeLine}\n`,
+      {
+        at: [...codeLinePath],
+      }
+    );
 
-    Transforms.mergeNodes(editor, { at: nextCodeLinePath });
+    Transforms.mergeNodes(editor as unknown as TEditor, {
+      at: nextCodeLinePath,
+    });
     return true;
   }
   return false;
@@ -34,7 +44,9 @@ function reconcileByMergingWithNext(
   codeLinePath: Path,
   expectedStatement: string
 ): boolean {
-  const line = getDefined(getNode<CodeLineElement>(editor, codeLinePath));
+  const line = getDefined(
+    getNode<CodeLineElement>(editor as unknown as TEditor, codeLinePath)
+  );
   const lineText = getCodeLineText(line);
   if (lineText.length < expectedStatement.length) {
     return reconcileCodeLineByMergingWithNext(editor, line, codeLinePath);
@@ -62,10 +74,10 @@ function reconcileBySplitting(
       },
     ],
   };
-  Transforms.insertNodes(editor, newNode, {
+  Transforms.insertNodes(editor as unknown as TEditor, newNode, {
     at: incrementLastElementOfPath(codeLinePath),
   });
-  Transforms.insertText(editor, expectedStatement, {
+  Transforms.insertText(editor as unknown as TEditor, expectedStatement, {
     at: [...codeLinePath, 0],
   });
   return true;
@@ -99,11 +111,17 @@ export function reconcileStatements(
 ): boolean {
   let childIndex = -1;
   let statementIndex = -1;
-  const codeBlock = getNode<CodeBlockElement>(editor, codeBlockPath);
+  const codeBlock = getNode<CodeBlockElement>(
+    editor as unknown as TEditor,
+    codeBlockPath
+  );
   if (!codeBlock) {
     return false;
   }
-  const offsets = getCodeBlockOffsets(editor, codeBlockPath);
+  const offsets = getCodeBlockOffsets(
+    editor as unknown as TEditor,
+    codeBlockPath
+  );
   for (const line of codeBlock.children) {
     childIndex += 1;
     statementIndex += 1;
@@ -114,7 +132,11 @@ export function reconcileStatements(
         childIndex,
       ]);
       if (changed) {
-        reinstateCursorOffsets(editor, codeBlockPath, offsets);
+        reinstateCursorOffsets(
+          editor as unknown as TEditor,
+          codeBlockPath,
+          offsets
+        );
         return true;
       }
     }

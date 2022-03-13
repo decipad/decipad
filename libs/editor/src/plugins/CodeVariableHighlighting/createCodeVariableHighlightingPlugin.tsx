@@ -1,4 +1,4 @@
-import { kinds as elements } from '@decipad/editor-types';
+import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
 import { Decorate, getText, PlatePlugin, TDescendant } from '@udecode/plate';
 import { NodeEntry } from 'slate';
 import { CodeVariable } from '../../plate-components';
@@ -9,7 +9,7 @@ const IS_CODE_VARIABLE = 'IS_CODE_VARIABLE';
 const decorate: Decorate =
   (editor) =>
   ([node, path]: NodeEntry<TDescendant>) => {
-    if (node.type !== elements.ELEMENT_CODE_LINE) {
+    if (node.type !== ELEMENT_CODE_LINE) {
       return [];
     }
 
@@ -20,7 +20,7 @@ const decorate: Decorate =
   };
 
 export const createCodeVariableHighlightingPlugin = (): PlatePlugin => ({
-  pluginKeys: elements.ELEMENT_CODE_LINE,
+  pluginKeys: ELEMENT_CODE_LINE,
   decorate,
   renderLeaf: (_editor) => (props) => {
     return props.leaf[IS_CODE_VARIABLE] ? (

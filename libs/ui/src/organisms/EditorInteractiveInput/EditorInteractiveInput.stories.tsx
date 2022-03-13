@@ -3,7 +3,7 @@ import { padding } from '../../storybook-utils';
 import { EditorInteractiveInput } from './EditorInteractiveInput';
 
 export default {
-  title: 'Molecules / Editor / Input',
+  title: 'Organisms / Editor / Interactive Input',
   component: EditorInteractiveInput,
   decorators: [padding(10)],
 } as Meta;
@@ -21,12 +21,6 @@ export const WithValue: Story<typeof withValueArgs> = (props) => (
   <EditorInteractiveInput {...props} />
 );
 WithValue.args = withValueArgs;
-
-const withUnitArgs = { name: 'DiscountRate', unit: 'percent', value: '5' };
-export const WithUnit: Story<typeof withUnitArgs> = (props) => (
-  <EditorInteractiveInput {...props} />
-);
-WithUnit.args = withUnitArgs;
 
 const withReadOnlyArgs = {
   name: 'DiscountRate',

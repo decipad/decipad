@@ -1,26 +1,36 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC } from 'react';
-import { Refresh } from '../../icons';
-import { grey100, grey200, p13Medium } from '../../primitives';
+import { Ellipsis } from '../../icons';
 import { Interactive } from '../../molecules';
+import { cssVar, p32Medium } from '../../primitives';
 import { useSubmittableInput } from '../../utils/useSubmittableInput';
+import { InteractiveInputMenu } from '../InteractiveInputMenu/InteractiveInputMenu';
 
-const numberInputStyles = css(p13Medium, {
-  background: grey100.rgb,
+const numberInputStyles = css(p32Medium, {
+  color: cssVar('strongTextColor'),
   borderRadius: '8px',
+  backgroundColor: cssVar('backgroundColor'),
   ':hover, :focus': {
-    background: grey200.rgb,
+    backgroundColor: cssVar('strongHighlightColor'),
   },
+  textOverflow: 'ellipsis',
+
   minWidth: 0,
-  width: '288px',
   padding: '6px 8px',
 });
 
 type InputProps = Parameters<typeof useSubmittableInput>[0];
 
 interface EditorInteractiveProps
-  extends Omit<ComponentProps<typeof Interactive>, 'children'> {
+  extends Pick<
+      ComponentProps<typeof Interactive>,
+      'name' | 'onChangeName' | 'readOnly'
+    >,
+    Pick<
+      ComponentProps<typeof InteractiveInputMenu>,
+      'onConvert' | 'onCopy' | 'onDelete'
+    > {
   onChangeValue?: InputProps['onChange'];
   value?: InputProps['value'];
 }
@@ -28,8 +38,10 @@ interface EditorInteractiveProps
 export const EditorInteractiveInput = ({
   name,
   onChangeName,
-  onActionClick,
   onChangeValue = noop,
+  onConvert,
+  onCopy,
+  onDelete,
   readOnly = false,
   value = '',
 }: EditorInteractiveProps): ReturnType<FC> => {
@@ -39,11 +51,21 @@ export const EditorInteractiveInput = ({
   });
   return (
     <Interactive
-      icon={<Refresh />}
       name={name}
-      onActionClick={onActionClick}
       onChangeName={onChangeName}
       readOnly={readOnly}
+      right={
+        <InteractiveInputMenu
+          onConvert={onConvert}
+          onCopy={onCopy}
+          onDelete={onDelete}
+          trigger={
+            <button>
+              <Ellipsis />
+            </button>
+          }
+        />
+      }
     >
       <input {...valueInputProps} css={numberInputStyles} placeholder="10" />
     </Interactive>

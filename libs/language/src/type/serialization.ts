@@ -87,8 +87,8 @@ export function serializeType(type: Type): SerializedType {
 }
 
 export function deserializeUnit(
-  unit: SerializedUnits | null
-): Units | undefined | null {
+  unit: SerializedUnits | undefined | null
+): Units | undefined {
   if (unit == null) {
     return undefined;
   }
@@ -96,9 +96,9 @@ export function deserializeUnit(
     type: 'units',
     args: unit.args.map((u) => ({
       ...u,
-      aliasFor: (u.aliasFor && deserializeUnit(u.aliasFor)) || undefined,
       multiplier: F(u.multiplier),
       exp: F(u.exp),
+      aliasFor: u.aliasFor ? deserializeUnit(u.aliasFor) : undefined,
     })),
   };
 }

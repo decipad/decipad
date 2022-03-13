@@ -1,5 +1,9 @@
 /* eslint-disable no-param-reassign */
-import { ELEMENT_FETCH, ELEMENT_TABLE_INPUT } from '@decipad/editor-types';
+import {
+  ELEMENT_FETCH,
+  ELEMENT_PLOT,
+  ELEMENT_TABLE_INPUT,
+} from '@decipad/editor-types';
 import {
   getPlatePluginWithOverrides,
   isElement,
@@ -21,6 +25,15 @@ const VOID_TYPE_PROPERTIES = {
     'data-href',
     'data-provider',
     'data-varname',
+  ],
+  [ELEMENT_PLOT]: [
+    'sourceVarName',
+    'markType',
+    'xColumnName',
+    'yColumnName',
+    'sizeColumnName',
+    'colorColumnName',
+    'thetaColumnName',
   ],
 };
 

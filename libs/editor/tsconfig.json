@@ -12,6 +12,7 @@
     { "path": "../react-contexts" },
     { "path": "../utils" },
     { "path": "../editor-types" },
-    { "path": "../editor-config" }
+    { "path": "../editor-config" },
+    { "path": "../client-events" }
   ]
 }

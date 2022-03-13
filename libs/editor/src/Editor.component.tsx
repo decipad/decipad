@@ -6,13 +6,14 @@ import {
 } from '@decipad/ui';
 import { identity } from '@decipad/utils';
 import { captureException } from '@sentry/react';
-import { Plate, PlatePluginComponent, useStoreEditorRef } from '@udecode/plate';
+import { Plate, PlatePluginComponent } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { FC, useEffect, useMemo, useState } from 'react';
 import * as components from './components';
 import * as configuration from './configuration';
 import { ComputerContextProvider } from './contexts/Computer';
 import { editorProgramBlocks, useLanguagePlugin } from './plugins';
+import { useStoreEditorRef } from './utils/useStoreEditorRef';
 
 export interface EditorProps {
   notebookId: string;

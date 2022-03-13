@@ -1,5 +1,6 @@
 import { ELEMENT_BLOCKQUOTE, ELEMENT_CODE_LINE } from '@decipad/editor-types';
 import { PlatePlugin } from '@udecode/plate';
+import { ELEMENT_CODE_LINE, ELEMENT_BLOCKQUOTE } from '@decipad/editor-types';
 import { filterStatementSeparator } from './filterStatementSeparator';
 import { getSoftBreakOnKeyDown } from './getSoftBreakOnKeyDown';
 

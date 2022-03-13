@@ -1,5 +1,4 @@
 /* eslint-disable no-param-reassign */
-import { marks } from '@decipad/editor-types';
 import {
   getPlatePluginWithOverrides,
   isText,
@@ -16,7 +15,7 @@ const withNormalizeTextPlugin = (): WithOverride => (editor) => {
     const [node] = entry as NodeEntry<TNode>;
 
     if (isText(node)) {
-      if (normalizeExcessProperties(editor, entry, Object.values(marks))) {
+      if (normalizeExcessProperties(editor, entry, Object.values(markKinds))) {
         return;
       }
     }

@@ -1,15 +1,25 @@
-import { ElementKind, kinds as elements } from '@decipad/editor-types';
+import {
+  ElementKind,
+  ELEMENT_CODE_BLOCK,
+  ELEMENT_FETCH,
+  ELEMENT_H2,
+  ELEMENT_H3,
+  ELEMENT_INPUT,
+  ELEMENT_PARAGRAPH,
+  ELEMENT_PLOT,
+  ELEMENT_TABLE_INPUT,
+} from '@decipad/editor-types';
 import { createCodeBlockPlugin, createEditorPlugins } from '@udecode/plate';
 import { execute, SlashCommand } from './slashCommands';
 
 const expectedTypes: Record<SlashCommand, ElementKind> = {
-  table: elements.ELEMENT_TABLE_INPUT,
-  heading1: elements.ELEMENT_H2,
-  heading2: elements.ELEMENT_H3,
-  import: elements.ELEMENT_FETCH,
-  'calculation-block': elements.ELEMENT_CODE_BLOCK,
-  input: elements.ELEMENT_INPUT,
-  'input-slider': elements.ELEMENT_RANGE_INPUT,
+  table: ELEMENT_TABLE_INPUT,
+  heading1: ELEMENT_H2,
+  heading2: ELEMENT_H3,
+  import: ELEMENT_FETCH,
+  'calculation-block': ELEMENT_CODE_BLOCK,
+  plot: ELEMENT_PLOT,
+  input: ELEMENT_INPUT,
 };
 
 test.each(Object.entries(expectedTypes) as [SlashCommand, ElementKind][])(
@@ -17,7 +27,7 @@ test.each(Object.entries(expectedTypes) as [SlashCommand, ElementKind][])(
   (command, expectedType) => {
     const editor = createEditorPlugins({ plugins: [createCodeBlockPlugin()] });
     editor.children = [
-      { type: elements.ELEMENT_PARAGRAPH, children: [{ text: '/cmd' }] },
+      { type: ELEMENT_PARAGRAPH, children: [{ text: '/cmd' }] },
     ];
 
     execute(editor, [0, 0], command);

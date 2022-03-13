@@ -1,8 +1,8 @@
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { TableHeader } from '../../atoms';
-import { getStringType } from '../../utils';
 import { EditableTableHeader } from '../../organisms';
+import { getStringType } from '../../utils';
 import { TableHeaderRow } from './TableHeaderRow';
 
 it('renders a table data', () => {
@@ -66,7 +66,7 @@ describe('onAddColumn prop', () => {
   });
 });
 
-describe('extraColumn prop', () => {
+describe('actionsColumn prop', () => {
   it('renders the actions column by default', () => {
     const { getAllByRole } = render(
       <table>
@@ -86,7 +86,7 @@ describe('extraColumn prop', () => {
       const { getAllByRole } = render(
         <table>
           <tbody>
-            <TableHeaderRow extraColumn={false}>
+            <TableHeaderRow actionsColumn={false}>
               <TableHeader type={getStringType()}>Table Data</TableHeader>
             </TableHeaderRow>
           </tbody>
