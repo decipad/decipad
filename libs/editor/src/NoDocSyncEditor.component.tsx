@@ -1,4 +1,3 @@
-import { plugins } from '@decipad/editor-config';
 import { ResultsContext } from '@decipad/react-contexts';
 import { ProgramBlocksContextProvider } from '@decipad/ui';
 import { Plate, PlatePluginComponent, PlateProps } from '@udecode/plate';
@@ -21,7 +20,7 @@ export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
   const programBlocks = editor ? editorProgramBlocks(editor) : {};
 
   const editorPlugins = useMemo(
-    () => [...plugins.all(), languagePlugin],
+    () => [...configuration.plugins, languagePlugin],
     [languagePlugin]
   );
 

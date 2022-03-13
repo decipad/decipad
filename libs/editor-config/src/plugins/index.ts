@@ -1,7 +1,3 @@
-import { PlatePlugin } from '@udecode/plate';
-// eslint-disable-next-line import/no-self-import
-import * as allPlugins from '.';
-
 export * from './AutoFormatCodeBlock/createAutoFormatCodeBlockPlugin';
 export * from './AutoPairs/createAutoPairsPlugin';
 export * from './DocSync/useDocSync';
@@ -21,5 +17,3 @@ export * from './NotebookTitle/useNotebookTitlePlugin';
 export * from './SentryBreadcrumbsPlugin/createSentryBreadcrumbsPlugin';
 export * from './SoftBreakPlugin/createSoftBreakPlugin';
 export * from './UploadData/useUploadDataPlugin';
-
-export const all = () => Object.values(allPlugins) as Array<PlatePlugin>;
