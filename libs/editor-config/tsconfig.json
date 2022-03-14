@@ -4,7 +4,7 @@
     "lib": ["esnext", "dom", "dom.iterable"],
     "jsx": "react-jsx"
   },
-  "include": ["src", "storybook"],
+  "include": ["src"],
   "references": [
     { "path": "../dom-test-utils" },
     { "path": "../language" },
