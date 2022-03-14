@@ -15,22 +15,15 @@ function reconcileCodeLineByMergingWithNext(
   codeLinePath: Path
 ): boolean {
   const nextCodeLinePath = incrementLastElementOfPath(codeLinePath);
-  const next = getNode<CodeLineElement>(
-    editor as unknown as TEditor,
-    nextCodeLinePath
-  );
+  const next = getNode<CodeLineElement>(editor, nextCodeLinePath);
   if (next) {
     const currentCodeLine = getCodeLineText(line);
     // merge the 2 code_line nodes: the one at next_path with the current one
-    Transforms.insertText(
-      editor as unknown as TEditor,
-      `${currentCodeLine}\n`,
-      {
-        at: [...codeLinePath],
-      }
-    );
+    Transforms.insertText(editor, `${currentCodeLine}\n`, {
+      at: [...codeLinePath],
+    });
 
-    Transforms.mergeNodes(editor as unknown as TEditor, {
+    Transforms.mergeNodes(editor, {
       at: nextCodeLinePath,
     });
     return true;
@@ -43,9 +36,7 @@ function reconcileByMergingWithNext(
   codeLinePath: Path,
   expectedStatement: string
 ): boolean {
-  const line = getDefined(
-    getNode<CodeLineElement>(editor as unknown as TEditor, codeLinePath)
-  );
+  const line = getDefined(getNode<CodeLineElement>(editor, codeLinePath));
   const lineText = getCodeLineText(line);
   if (lineText.length < expectedStatement.length) {
     return reconcileCodeLineByMergingWithNext(editor, line, codeLinePath);
@@ -73,10 +64,10 @@ function reconcileBySplitting(
       },
     ],
   };
-  Transforms.insertNodes(editor as unknown as TEditor, newNode, {
+  Transforms.insertNodes(editor, newNode, {
     at: incrementLastElementOfPath(codeLinePath),
   });
-  Transforms.insertText(editor as unknown as TEditor, expectedStatement, {
+  Transforms.insertText(editor, expectedStatement, {
     at: [...codeLinePath, 0],
   });
   return true;
@@ -110,17 +101,11 @@ export function reconcileStatements(
 ): boolean {
   let childIndex = -1;
   let statementIndex = -1;
-  const codeBlock = getNode<CodeBlockElement>(
-    editor as unknown as TEditor,
-    codeBlockPath
-  );
+  const codeBlock = getNode<CodeBlockElement>(editor, codeBlockPath);
   if (!codeBlock) {
     return false;
   }
-  const offsets = getCodeBlockOffsets(
-    editor as unknown as TEditor,
-    codeBlockPath
-  );
+  const offsets = getCodeBlockOffsets(editor, codeBlockPath);
   for (const line of codeBlock.children) {
     childIndex += 1;
     statementIndex += 1;
