@@ -18,7 +18,6 @@ import {
 import { nanoid } from 'nanoid';
 import { createCodeVariableHighlightingPlugin } from '../plugins/CodeVariableHighlighting/createCodeVariableHighlightingPlugin';
 import { createMarksPlugins } from '../plugins/Marks/createMarksPlugins';
-import { createPlotPlugin } from '../plugins/Plot/createPlotPlugin';
 import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
@@ -36,10 +35,7 @@ export const plugins = [
   createBlockquotePlugin(),
   createHeadingPlugin({ levels: 3 }),
   createListPlugin(),
-
-  // custom blocks
   createCodeBlockPlugin(),
-  createPlotPlugin(),
 
   // structure enforcement
   deciPlatePlugins.createNormalizeEditorPlugin(),
