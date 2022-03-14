@@ -4,13 +4,13 @@ import {
   ELEMENT_CODE_LINE,
 } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
-import { getNode, TEditor } from '@udecode/plate';
-import { Path, Transforms } from 'slate';
+import { getNode } from '@udecode/plate';
+import { Editor, Path, Transforms } from 'slate';
 import { getCodeBlockOffsets, reinstateCursorOffsets } from './offsets';
 import { getCodeLineText, incrementLastElementOfPath } from './utils';
 
 function reconcileCodeLineByMergingWithNext(
-  editor: TEditor,
+  editor: Editor,
   line: CodeLineElement,
   codeLinePath: Path
 ): boolean {
@@ -32,7 +32,7 @@ function reconcileCodeLineByMergingWithNext(
 }
 
 function reconcileByMergingWithNext(
-  editor: TEditor,
+  editor: Editor,
   codeLinePath: Path,
   expectedStatement: string
 ): boolean {
@@ -45,7 +45,7 @@ function reconcileByMergingWithNext(
 }
 
 function reconcileBySplitting(
-  editor: TEditor,
+  editor: Editor,
   _expectedStatement: string,
   childText: string,
   codeLinePath: Path
@@ -74,7 +74,7 @@ function reconcileBySplitting(
 }
 
 function reconcileLine(
-  editor: TEditor,
+  editor: Editor,
   line: CodeLineElement,
   expectedStatement: string,
   codeLinePath: Path
@@ -95,7 +95,7 @@ function needsReconciliation(
 }
 
 export function reconcileStatements(
-  editor: TEditor,
+  editor: Editor,
   statements: string[],
   codeBlockPath: Path
 ): boolean {
