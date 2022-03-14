@@ -14,7 +14,6 @@ import {
 } from '@decipad/editor-types';
 import {
   createPluginFactory,
-  getPlatePluginWithOverrides,
   insertNodes,
   isElement,
   isText,
