@@ -175,7 +175,7 @@ const trySend = async (connId: string, payload: Uint8Array): Promise<void> => {
   try {
     await send(connId, payload);
   } catch (err) {
-    if ((err as ErrorWithCode)?.code?.match('Gone')) {
+    if (!(err as ErrorWithCode)?.code?.match('Gone')) {
       throw err;
     }
   }
