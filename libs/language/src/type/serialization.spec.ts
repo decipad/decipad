@@ -4,9 +4,9 @@ import { InferError } from './InferError';
 import {
   deserializeType,
   SerializedType,
+  serializeType,
   SerializedUnit,
   SerializedUnits,
-  serializeType,
 } from './serialization';
 
 const meter: Unit = { unit: 'meter', exp: F(1), multiplier: F(1), known: true };

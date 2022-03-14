@@ -418,7 +418,6 @@ export const combineUnits = <TF extends FractionLike>(
     if (existingUnitIndex >= 0) {
       outputUnits[existingUnitIndex] = produce(
         outputUnits[existingUnitIndex],
-        // eslint-disable-next-line no-loop-func
         (inversed) => {
           inversed.exp = F(inversed.exp).add(
             thisUnit.exp
