@@ -5,7 +5,7 @@ import {
   ELEMENT_TABLE_INPUT,
 } from '@decipad/editor-types';
 import {
-  getPlatePluginWithOverrides,
+  createPluginFactory,
   isElement,
   isText,
   TNode,
@@ -37,7 +37,7 @@ const VOID_TYPE_PROPERTIES = {
   ],
 };
 
-const withNormalizeVoid = (): WithOverride => (editor) => {
+const withNormalizeVoid: WithOverride = (editor) => {
   const { normalizeNode } = editor;
 
   editor.normalizeNode = (entry) => {
@@ -73,5 +73,7 @@ const withNormalizeVoid = (): WithOverride => (editor) => {
   return editor;
 };
 
-export const createNormalizeVoidPlugin =
-  getPlatePluginWithOverrides(withNormalizeVoid);
+export const createNormalizeVoidPlugin = createPluginFactory({
+  key: 'NORMALIZE_VOID_PLUGIN',
+  withOverrides: withNormalizeVoid,
+});

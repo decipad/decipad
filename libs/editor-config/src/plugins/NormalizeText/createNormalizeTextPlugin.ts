@@ -1,7 +1,7 @@
 /* eslint-disable no-param-reassign */
 import { markKinds } from '@decipad/editor-types';
 import {
-  getPlatePluginWithOverrides,
+  createPluginFactory,
   isText,
   TNode,
   WithOverride,
@@ -9,7 +9,7 @@ import {
 import { NodeEntry } from 'slate';
 import { normalizeExcessProperties } from '../../utils/normalize';
 
-const withNormalizeTextPlugin = (): WithOverride => (editor) => {
+const withNormalizeTextPlugin: WithOverride = (editor) => {
   const { normalizeNode } = editor;
 
   editor.normalizeNode = (entry) => {
@@ -27,6 +27,7 @@ const withNormalizeTextPlugin = (): WithOverride => (editor) => {
   return editor;
 };
 
-export const createNormalizeTextPlugin = getPlatePluginWithOverrides(
-  withNormalizeTextPlugin
-);
+export const createNormalizeTextPlugin = createPluginFactory({
+  key: 'NORMALIZE_TEXT_PLUGIN',
+  withOverrides: withNormalizeTextPlugin,
+});

@@ -5,7 +5,7 @@ import {
   ELEMENT_CODE_LINE,
 } from '@decipad/editor-types';
 import {
-  getPlatePluginWithOverrides,
+  createPluginFactory,
   TNode,
   WithOverride,
   wrapNodes,
@@ -16,7 +16,7 @@ import { codeBlockToCode } from './codeBlockToCode';
 import { reconcileStatements } from './reconcileStatements';
 import { splitCodeIntoStatements } from './splitCodeIntoStatements';
 
-const withNormalizeCodeBlock = (): WithOverride => (editor) => {
+const withNormalizeCodeBlock: WithOverride = (editor) => {
   const { normalizeNode } = editor;
 
   editor.normalizeNode = (entry) => {
@@ -84,6 +84,7 @@ const withNormalizeCodeBlock = (): WithOverride => (editor) => {
   return editor;
 };
 
-export const createNormalizeCodeBlockPlugin = getPlatePluginWithOverrides(
-  withNormalizeCodeBlock
-);
+export const createNormalizeCodeBlockPlugin = createPluginFactory({
+  key: 'CREATE_NORMALIZE_CODE_BLOCK_PLUGIN',
+  withOverrides: withNormalizeCodeBlock,
+});

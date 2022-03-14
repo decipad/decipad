@@ -6,7 +6,7 @@ import {
   ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
 import {
-  getPlatePluginWithOverrides,
+  createPluginFactory,
   isElement,
   TNode,
   WithOverride,
@@ -21,7 +21,7 @@ const RICH_TEXT_BLOCK_TYPES = [
 ];
 const ALLOWED_CHILD_TYPES = [ELEMENT_LINK];
 
-const withNormalizeRichTextBlock = (): WithOverride => (editor) => {
+const withNormalizeRichTextBlock: WithOverride = (editor) => {
   const { normalizeNode } = editor;
 
   editor.normalizeNode = (entry) => {
@@ -51,6 +51,7 @@ const withNormalizeRichTextBlock = (): WithOverride => (editor) => {
   return editor;
 };
 
-export const createNormalizeRichTextBlockPlugin = getPlatePluginWithOverrides(
-  withNormalizeRichTextBlock
-);
+export const createNormalizePlainTextBlockPlugin = createPluginFactory({
+  key: 'NORMALIZE_RICH_TEXT_BLOCK_PLUGIN',
+  withOverrides: withNormalizeRichTextBlock,
+});

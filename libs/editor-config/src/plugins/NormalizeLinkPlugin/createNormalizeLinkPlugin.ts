@@ -1,7 +1,7 @@
 /* eslint-disable no-param-reassign */
 import { ELEMENT_LINK } from '@decipad/editor-types';
 import {
-  getPlatePluginWithOverrides,
+  createPluginFactory,
   isElement,
   TNode,
   WithOverride,
@@ -9,7 +9,7 @@ import {
 import { Node, NodeEntry, Transforms } from 'slate';
 import { normalizeExcessProperties } from '../../utils/normalize';
 
-const withNormalizeLink = (): WithOverride => (editor) => {
+const withNormalizeLink: WithOverride = (editor) => {
   const { normalizeNode } = editor;
 
   editor.normalizeNode = (entry) => {
@@ -41,5 +41,7 @@ const withNormalizeLink = (): WithOverride => (editor) => {
   return editor;
 };
 
-export const createNormalizeLinkPlugin =
-  getPlatePluginWithOverrides(withNormalizeLink);
+export const createNormalizeElementIdPlugin = createPluginFactory({
+  key: 'NORMALIZE_LINK_PLUGIN',
+  withOverrides: withNormalizeLink,
+});

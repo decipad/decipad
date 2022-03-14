@@ -13,6 +13,7 @@ import {
   ELEMENT_UL,
 } from '@decipad/editor-types';
 import {
+  createPluginFactory,
   getPlatePluginWithOverrides,
   insertNodes,
   isElement,
@@ -38,7 +39,7 @@ const allowedTopLevelBlockTypes = [
   ELEMENT_PLOT,
 ];
 
-const withNormalizeEditor = (): WithOverride => (editor) => {
+const withNormalizeEditor: WithOverride = (editor) => {
   const { normalizeNode } = editor;
 
   editor.normalizeNode = (entry) => {
@@ -102,5 +103,7 @@ const withNormalizeEditor = (): WithOverride => (editor) => {
   return editor;
 };
 
-export const createNormalizeEditorPlugin =
-  getPlatePluginWithOverrides(withNormalizeEditor);
+export const createNormalizeEditorPlugin = createPluginFactory({
+  key: 'NORMALIZE_EDITOR_PLUGIN',
+  withOverrides: withNormalizeEditor,
+});

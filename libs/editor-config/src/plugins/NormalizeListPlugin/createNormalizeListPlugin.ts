@@ -6,7 +6,7 @@ import {
   ELEMENT_UL,
 } from '@decipad/editor-types';
 import {
-  getPlatePluginWithOverrides,
+  createPluginFactory,
   insertNodes,
   isElement,
   isText,
@@ -17,7 +17,7 @@ import {
 import { Node, NodeEntry, Transforms } from 'slate';
 import { normalizeExcessProperties } from '../../utils/normalize';
 
-const withNormalizeList = (): WithOverride => (editor) => {
+const withNormalizeList: WithOverride = (editor) => {
   const { normalizeNode } = editor;
 
   editor.normalizeNode = (entry) => {
@@ -116,5 +116,7 @@ const withNormalizeList = (): WithOverride => (editor) => {
   return editor;
 };
 
-export const createNormalizeListPlugin =
-  getPlatePluginWithOverrides(withNormalizeList);
+export const createNormalizeElementIdPlugin = createPluginFactory({
+  key: 'NORMALIZE_LIST_PLUGIN',
+  withOverrides: withNormalizeList,
+});

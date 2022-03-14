@@ -1,7 +1,7 @@
 /* eslint-disable no-param-reassign */
 import { ELEMENT_H1, ELEMENT_H2, ELEMENT_H3 } from '@decipad/editor-types';
 import {
-  getPlatePluginWithOverrides,
+  createPluginFactory,
   isElement,
   isText,
   TNode,
@@ -12,7 +12,7 @@ import { normalizeExcessProperties } from '../../utils/normalize';
 
 const PLAIN_TEXT_BLOCK_TYPES = [ELEMENT_H1, ELEMENT_H2, ELEMENT_H3];
 
-const withNormalizePlainTextBlock = (): WithOverride => (editor) => {
+const withNormalizePlainTextBlock: WithOverride = (editor) => {
   const { normalizeNode } = editor;
 
   editor.normalizeNode = (entry) => {
@@ -45,6 +45,7 @@ const withNormalizePlainTextBlock = (): WithOverride => (editor) => {
   return editor;
 };
 
-export const createNormalizePlainTextBlockPlugin = getPlatePluginWithOverrides(
-  withNormalizePlainTextBlock
-);
+export const createNormalizePlainTextBlockPlugin = createPluginFactory({
+  key: 'NORMALIZE_PLAIN_TEXT_BLOCK_PLUGIN',
+  withOverrides: withNormalizePlainTextBlock,
+});

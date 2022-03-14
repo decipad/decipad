@@ -1,9 +1,10 @@
 import { ELEMENT_LINK } from '@decipad/editor-types';
-import { getRenderElement, PlatePlugin } from '@udecode/plate';
+import { createPluginFactory } from '@udecode/plate';
+import { Link } from '../../plate-components';
 
-export const createLinkPlugin = (): PlatePlugin => {
-  return {
-    renderElement: getRenderElement([ELEMENT_LINK]),
-    inlineTypes: () => [ELEMENT_LINK],
-  };
-};
+export const createLinkPlugin = createPluginFactory({
+  key: 'LINK_PLUGIN',
+  type: ELEMENT_LINK,
+  isInline: true,
+  component: Link,
+});
