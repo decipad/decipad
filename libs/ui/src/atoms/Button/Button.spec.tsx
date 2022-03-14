@@ -16,6 +16,40 @@ it('emits click events', () => {
   expect(handleClick).toHaveBeenCalled();
 });
 
+describe('when variant', () => {
+  describe('is primary', () => {
+    it('is the same as using the primary prop', () => {
+      const { rerender, getByRole } = render(
+        <Button variant="primary">text</Button>
+      );
+      const primaryVariantStyles = getComputedStyle(getByRole('button'));
+
+      rerender(<Button primary>text</Button>);
+      const primaryPropStyles = getComputedStyle(getByRole('button'));
+
+      expect(JSON.stringify(primaryVariantStyles)).toEqual(
+        JSON.stringify(primaryPropStyles)
+      );
+    });
+  });
+
+  describe('is secondary', () => {
+    it('is the same as using the primary prop as false', () => {
+      const { rerender, getByRole } = render(
+        <Button variant="secondary">text</Button>
+      );
+      const primaryVariantStyles = getComputedStyle(getByRole('button'));
+
+      rerender(<Button>text</Button>);
+      const primaryPropStyles = getComputedStyle(getByRole('button'));
+
+      expect(JSON.stringify(primaryVariantStyles)).toEqual(
+        JSON.stringify(primaryPropStyles)
+      );
+    });
+  });
+});
+
 describe('when primary', () => {
   it('has a different background color', () => {
     const { rerender, getByRole } = render(<Button>text</Button>);
@@ -29,6 +63,25 @@ describe('when primary', () => {
     ).backgroundColor;
 
     expect(primaryBackgroundColor).not.toEqual(normalBackgroundColor);
+  });
+});
+
+describe('when outline', () => {
+  it('has a different background color and border', () => {
+    const { rerender, getByRole } = render(<Button>text</Button>);
+    const normalBackgroundColor = getComputedStyle(
+      getByRole('button')
+    ).backgroundColor;
+    const normalBorder = getComputedStyle(getByRole('button')).border;
+
+    rerender(<Button variant="outline">text</Button>);
+    const whiteBackgroundColor = getComputedStyle(
+      getByRole('button')
+    ).backgroundColor;
+    const outlineBorder = getComputedStyle(getByRole('button')).border;
+
+    expect(whiteBackgroundColor).not.toEqual(normalBackgroundColor);
+    expect(normalBorder).not.toEqual(outlineBorder);
   });
 });
 

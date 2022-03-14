@@ -1,16 +1,17 @@
+import { types } from '@decipad/editor-config';
 import {
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
   ELEMENT_H1,
   ELEMENT_INPUT,
   ELEMENT_PARAGRAPH,
+  ELEMENT_RANGE_INPUT,
   ELEMENT_TABLE_INPUT,
-  TableData,
 } from '@decipad/editor-types';
 import { ParsedBlock, prettyPrintAST } from '@decipad/language';
 import { slateDocumentToComputeRequest } from './slateDocumentToComputeRequest';
 
-const testTableData: TableData = {
+const testTableData: types.TableData = {
   variableName: 'TheTitle',
   columns: [
     {
@@ -61,7 +62,7 @@ it('can find tables in the document', () => {
 it('can find inputs in the document', () => {
   const { program } = slateDocumentToComputeRequest([
     {
-      id: 'line-id1',
+      id: 'id1',
       type: ELEMENT_H1,
       children: [{ text: '' }],
     },
@@ -69,6 +70,33 @@ it('can find inputs in the document', () => {
       type: ELEMENT_INPUT,
       children: [{ text: '' }],
       id: 'input-id',
+      value: '10',
+      variableName: 'var',
+    },
+  ]);
+
+  expect(prettyPrintAST((program[0] as ParsedBlock).block))
+    .toMatchInlineSnapshot(`
+    "(block
+      (assign
+        (def var)
+        10))"
+  `);
+});
+
+it('can find range inputs in the document', () => {
+  const { program } = slateDocumentToComputeRequest([
+    {
+      id: 'id1',
+      type: ELEMENT_H1,
+      children: [{ text: '' }],
+    },
+    {
+      type: ELEMENT_RANGE_INPUT,
+      children: [{ text: '' }],
+      id: 'input-id',
+      max: '10',
+      min: '0',
       value: '10',
       variableName: 'var',
     },

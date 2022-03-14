@@ -3,14 +3,15 @@ import {
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
   ELEMENT_PLOT,
+  InteractiveElement,
+  isInteractiveElement,
 } from '@decipad/editor-types';
 import { ComputeRequest, Program } from '@decipad/language';
 import { getCodeFromBlock } from './common';
 import {
-  getAstBlockFromLanguageElement,
+  getAstBlockFromInteractiveElement,
   getAstFromVarName,
-  isLanguageElement,
-} from './languageElements';
+} from './interactiveElements';
 
 export function slateDocumentToComputeRequest(
   slateDoc: Editor['children']
@@ -35,8 +36,10 @@ export function slateDocumentToComputeRequest(
       }
     }
 
-    if (isLanguageElement(block)) {
-      const parsedBlobk = getAstBlockFromLanguageElement(block);
+    if (isInteractiveElement(block)) {
+      const parsedBlobk = getAstBlockFromInteractiveElement(
+        block as InteractiveElement
+      ); // TODO change function typings
       if (parsedBlobk != null) {
         program.push({
           id: block.id,

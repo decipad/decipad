@@ -1,5 +1,6 @@
 import { TEditor } from '@udecode/plate';
 import {
+  BaseEditor,
   Editor as SlateEditor,
   Element as SlateElement,
   Text as SlateText,
@@ -21,6 +22,7 @@ import {
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
   ELEMENT_PLOT,
+  ELEMENT_RANGE_INPUT,
   ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
   MarkKind,
@@ -141,6 +143,22 @@ export interface InputElement extends BaseElement {
   variableName: string;
 }
 
+export interface RangeElement extends BaseElement {
+  type: typeof ELEMENT_RANGE_INPUT;
+  children: [EmptyText];
+  max: string;
+  min: string;
+  value: string;
+  variableName: string;
+}
+
+export type InteractiveElement =
+  | FetchElement
+  | InputElement
+  | RangeElement
+  | TableElement
+  | PlotElement;
+
 // Overall node types
 
 type EmptyText = {
@@ -167,14 +185,14 @@ export type BlockElement =
   | ListItemElement
   | ListItemContentElement
   // Special elements
-  | FetchElement
-  | TableElement
-  | PlotElement
-  | InputElement;
+  | InteractiveElement;
 type InlineElement = LinkElement;
 export type Element = BlockElement | InlineElement;
 
-export type Editor = Omit<SlateEditor & TEditor & ReactEditor, 'children'> & {
+export type Editor = Omit<
+  SlateEditor & TEditor & BaseEditor & ReactEditor,
+  'children'
+> & {
   children: [
     H1Element,
     ...Array<
@@ -188,9 +206,7 @@ export type Editor = Omit<SlateEditor & TEditor & ReactEditor, 'children'> & {
       | CodeBlockElement
       | UnorderedListElement
       | OrderedListElement
-      | FetchElement
-      | TableElement
-      | InputElement
+      | InteractiveElement
     >
   ];
 };
@@ -210,3 +226,16 @@ export function isElement(node: Node): node is Element {
 export function isText(node: Node): node is Text {
   return SlateText.isText(node);
 }
+
+export type InteractiveElementsKind = InteractiveElement['type'];
+
+export const interactiveElements: InteractiveElementsKind[] = [
+  ELEMENT_FETCH,
+  ELEMENT_INPUT,
+  ELEMENT_RANGE_INPUT,
+  ELEMENT_TABLE_INPUT,
+  ELEMENT_PLOT,
+];
+
+export const isInteractiveElement = (node: Node): node is InteractiveElement =>
+  'type' in node && interactiveElements.includes(node.type);

@@ -175,11 +175,9 @@ const trySend = async (connId: string, payload: Uint8Array): Promise<void> => {
   try {
     await send(connId, payload);
   } catch (err) {
-    if (!(err as ErrorWithCode)?.code?.match('Gone')) {
+    if ((err as ErrorWithCode)?.code !== 'GoneException') {
       throw err;
     }
-    // eslint-disable-next-line no-console
-    console.warn(`Could not send message to ${connId}: `, err);
   }
 };
 

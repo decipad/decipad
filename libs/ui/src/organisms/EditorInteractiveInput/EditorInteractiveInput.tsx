@@ -1,11 +1,11 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC } from 'react';
-import { cssVar, p32Medium } from '../../primitives';
+import { Ellipsis } from '../../icons';
 import { Interactive } from '../../molecules';
+import { cssVar, p32Medium } from '../../primitives';
 import { useSubmittableInput } from '../../utils/useSubmittableInput';
 import { InteractiveInputMenu } from '../InteractiveInputMenu/InteractiveInputMenu';
-import { Ellipsis } from '../../icons';
 
 const numberInputStyles = css(p32Medium, {
   color: cssVar('strongTextColor'),

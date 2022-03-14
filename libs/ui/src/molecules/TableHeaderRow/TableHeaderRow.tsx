@@ -1,12 +1,12 @@
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
 import { isElement } from 'react-is';
-import { cssVar, grey200 } from '../../primitives';
-import { Create } from '../../icons';
-import { noop } from '../../utils';
 import { TableHeader } from '../../atoms';
+import { Create } from '../../icons';
 import { EditableTableHeader } from '../../organisms';
+import { cssVar, grey200 } from '../../primitives';
 import { table } from '../../styles';
+import { noop } from '../../utils';
 
 const createColumnThStyles = css({
   backgroundColor: cssVar('highlightColor'),

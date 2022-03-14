@@ -5,7 +5,7 @@ import { ComponentProps } from 'react';
 import { Path, Transforms } from 'slate';
 import { insertBlockOfTypeBelow } from './block';
 import { insertCodeBlockBelow } from './codeBlock';
-import { insertInputBelow } from './input';
+import { insertInputBelow, insertInputSliderBelow } from './input';
 import { requireBlockParentPath } from './path';
 import { insertPlotBelow } from './plot';
 import { insertTableBelow } from './table';
@@ -27,6 +27,9 @@ export const execute = (
       break;
     case 'input':
       insertInputBelow(editor, path);
+      break;
+    case 'input-slider':
+      insertInputSliderBelow(editor, path);
       break;
     case 'table':
       insertTableBelow(editor, path);
