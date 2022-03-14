@@ -22,7 +22,6 @@ import {
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
   ELEMENT_PLOT,
-  ELEMENT_RANGE_INPUT,
   ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
   MarkKind,
@@ -143,19 +142,9 @@ export interface InputElement extends BaseElement {
   variableName: string;
 }
 
-export interface RangeElement extends BaseElement {
-  type: typeof ELEMENT_RANGE_INPUT;
-  children: [EmptyText];
-  max: string;
-  min: string;
-  value: string;
-  variableName: string;
-}
-
 export type InteractiveElement =
   | FetchElement
   | InputElement
-  | RangeElement
   | TableElement
   | PlotElement;
 
@@ -232,7 +221,6 @@ export type InteractiveElementsKind = InteractiveElement['type'];
 export const interactiveElements: InteractiveElementsKind[] = [
   ELEMENT_FETCH,
   ELEMENT_INPUT,
-  ELEMENT_RANGE_INPUT,
   ELEMENT_TABLE_INPUT,
   ELEMENT_PLOT,
 ];

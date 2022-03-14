@@ -5,7 +5,6 @@ import {
   ELEMENT_H1,
   ELEMENT_INPUT,
   ELEMENT_PARAGRAPH,
-  ELEMENT_RANGE_INPUT,
   ELEMENT_TABLE_INPUT,
 } from '@decipad/editor-types';
 import { ParsedBlock, prettyPrintAST } from '@decipad/language';
@@ -70,33 +69,6 @@ it('can find inputs in the document', () => {
       type: ELEMENT_INPUT,
       children: [{ text: '' }],
       id: 'input-id',
-      value: '10',
-      variableName: 'var',
-    },
-  ]);
-
-  expect(prettyPrintAST((program[0] as ParsedBlock).block))
-    .toMatchInlineSnapshot(`
-    "(block
-      (assign
-        (def var)
-        10))"
-  `);
-});
-
-it('can find range inputs in the document', () => {
-  const { program } = slateDocumentToComputeRequest([
-    {
-      id: 'id1',
-      type: ELEMENT_H1,
-      children: [{ text: '' }],
-    },
-    {
-      type: ELEMENT_RANGE_INPUT,
-      children: [{ text: '' }],
-      id: 'input-id',
-      max: '10',
-      min: '0',
       value: '10',
       variableName: 'var',
     },
