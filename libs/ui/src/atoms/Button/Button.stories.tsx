@@ -36,18 +36,6 @@ export const PrimaryExtraLarge: Story<{ children: string }> = (args) => (
   <Button primary size="extraLarge" {...args} />
 );
 
-export const Outline: Story<{ children: string }> = (args) => (
-  <Button variant="outline" {...args} />
-);
-
-export const OutlineExtraSlim: Story<{ children: string }> = (args) => (
-  <Button variant="outline" size="extraSlim" {...args} />
-);
-
-export const OutlineExtraLarge: Story<{ children: string }> = (args) => (
-  <Button variant="outline" size="extraLarge" {...args} />
-);
-
 export const Disabled: Story<{ children: string }> = (args) => (
   <Button disabled {...args} />
 );

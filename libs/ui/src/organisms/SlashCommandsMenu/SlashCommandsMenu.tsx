@@ -17,7 +17,6 @@ import { noop } from '../../utils';
 const SLASH_COMMANDS = [
   'calculation-block',
   'input',
-  'input-slider',
   'table',
   'plot',
   'heading1',
@@ -81,13 +80,6 @@ const groups: ReadonlyArray<SlashCommandGroup> = [
         command: 'input',
         title: 'Number Field',
         description: 'Add an input users can interact with',
-        icon: <Placeholder />,
-        extraSearchTerms: [],
-      },
-      {
-        command: 'input-slider',
-        title: 'Number Slider',
-        description: 'Add a slider users can interact with',
         icon: <Placeholder />,
         extraSearchTerms: [],
       },
