@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 import { useReadOnly } from 'slate-react';
 import { useComputer } from '../../contexts/Computer';
 import { useElementMutatorCallback } from '../../utils/slateReact';
-import { DraggableBlock } from '../block-management';
+import { DraggableBlock } from '../../components';
 import {
   enhanceSpecFromWideData,
   resultToPlotResultData,

@@ -3,7 +3,7 @@ import { atoms } from '@decipad/ui';
 import { isSelectionExpanded, useEditorState } from '@udecode/plate';
 import { Editor } from 'slate';
 import { useReadOnly, useSelected } from 'slate-react';
-import { DraggableBlock } from '../block-management';
+import { DraggableBlock } from '../../components';
 
 export const Paragraph: types.PlateComponent = ({
   attributes,

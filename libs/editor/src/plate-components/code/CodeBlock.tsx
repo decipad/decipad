@@ -2,7 +2,7 @@ import { types } from '@decipad/editor-config';
 import { ELEMENT_CODE_BLOCK } from '@decipad/editor-types';
 import { useResults } from '@decipad/react-contexts';
 import { organisms } from '@decipad/ui';
-import { DraggableBlock } from '../block-management';
+import { DraggableBlock } from '../../components';
 
 export const CodeBlock: types.PlateComponent = ({
   attributes,
