@@ -1,16 +1,16 @@
 /* eslint-disable no-param-reassign */
+import arc from '@architect/functions';
+import { fnQueue } from '@decipad/fnqueue';
+import tables from '@decipad/tables';
+import { noop } from '@decipad/utils';
 import { Buffer } from 'buffer';
-import { Doc as YDoc } from 'yjs';
-import * as encoding from 'lib0/encoding';
 import * as decoding from 'lib0/decoding';
-import * as syncProtocol from 'y-protocols/sync';
+import * as encoding from 'lib0/encoding';
+import { Observable } from 'lib0/observable';
 import * as authProtocol from 'y-protocols/auth';
 import * as awarenessProtocol from 'y-protocols/awareness';
-import { Observable } from 'lib0/observable';
-import arc from '@architect/functions';
-import tables from '@decipad/tables';
-import { fnQueue } from '@decipad/fnqueue';
-import { noop } from '@decipad/utils';
+import * as syncProtocol from 'y-protocols/sync';
+import { Doc as YDoc } from 'yjs';
 
 interface Options {
   awareness?: awarenessProtocol.Awareness;
@@ -175,7 +175,7 @@ const trySend = async (connId: string, payload: Uint8Array): Promise<void> => {
   try {
     await send(connId, payload);
   } catch (err) {
-    if ((err as ErrorWithCode)?.code !== 'GoneException') {
+    if ((err as ErrorWithCode)?.code?.match('Gone')) {
       throw err;
     }
   }
