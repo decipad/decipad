@@ -4,6 +4,7 @@ import {
   ELEMENT_INPUT,
   ELEMENT_PLOT,
   ELEMENT_TABLE_INPUT,
+  Element,
 } from '@decipad/editor-types';
 import {
   getPlatePluginWithOverrides,
@@ -12,8 +13,11 @@ import {
   TNode,
   WithOverride,
 } from '@udecode/plate';
-import { Node, NodeEntry, Transforms } from 'slate';
-import { normalizeExcessProperties } from '../../utils/normalize';
+import { Editor, Node, NodeEntry, Path, Transforms } from 'slate';
+import {
+  normalizeExcessProperties,
+  normalizeMissingProperties,
+} from '../../utils/normalize';
 
 const VOID_TYPE_PROPERTIES = {
   [ELEMENT_TABLE_INPUT]: ['tableData'],
@@ -39,6 +43,69 @@ const VOID_TYPE_PROPERTIES = {
   [ELEMENT_INPUT]: ['value', 'variableName'],
 };
 
+const VOID_TYPE_ATTRIBUTES_THAT_CAN_BE_EMPTY_STRINGS = {
+  [ELEMENT_TABLE_INPUT]: [],
+  [ELEMENT_FETCH]: [
+    'data-auth-url',
+    'data-contenttype',
+    'data-error',
+    'data-external-data-source-id',
+    'data-external-id',
+    'data-href',
+    'data-provider',
+    'data-varname',
+  ],
+  [ELEMENT_PLOT]: [
+    'sourceVarName',
+    'markType',
+    'xColumnName',
+    'yColumnName',
+    'sizeColumnName',
+    'colorColumnName',
+    'thetaColumnName',
+  ],
+  [ELEMENT_INPUT]: ['value', 'variableName'],
+};
+
+const removeExcessProperties = (
+  editor: Editor,
+  entry: NodeEntry,
+  node: Element
+): boolean => {
+  return normalizeExcessProperties(
+    editor,
+    entry,
+    VOID_TYPE_PROPERTIES[node.type as keyof typeof VOID_TYPE_PROPERTIES]
+  );
+};
+
+const removeBadChildren = (editor: Editor, path: Path): boolean => {
+  for (const childEntry of Node.children(editor, path)) {
+    const [childNode, childPath] = childEntry as NodeEntry<TNode>;
+
+    if (isElement(childNode) || (isText(childNode) && childNode.text !== '')) {
+      Transforms.delete(editor, { at: childPath });
+      return true;
+    }
+  }
+  return false;
+};
+
+const addMissingProperties = (
+  editor: Editor,
+  entry: NodeEntry,
+  node: Element
+): boolean => {
+  return normalizeMissingProperties(
+    editor,
+    entry,
+    VOID_TYPE_PROPERTIES[node.type as keyof typeof VOID_TYPE_PROPERTIES],
+    VOID_TYPE_ATTRIBUTES_THAT_CAN_BE_EMPTY_STRINGS[
+      node.type as keyof typeof VOID_TYPE_ATTRIBUTES_THAT_CAN_BE_EMPTY_STRINGS
+    ]
+  );
+};
+
 const withNormalizeVoid = (): WithOverride => (editor) => {
   const { normalizeNode } = editor;
 
@@ -47,25 +114,11 @@ const withNormalizeVoid = (): WithOverride => (editor) => {
 
     if (Object.keys(VOID_TYPE_PROPERTIES).includes(node.type)) {
       if (
-        normalizeExcessProperties(
-          editor,
-          entry,
-          VOID_TYPE_PROPERTIES[node.type as keyof typeof VOID_TYPE_PROPERTIES]
-        )
+        removeExcessProperties(editor, entry, node as Element) ||
+        removeBadChildren(editor, path) ||
+        addMissingProperties(editor, entry, node as Element)
       ) {
         return;
-      }
-
-      for (const childEntry of Node.children(editor, path)) {
-        const [childNode, childPath] = childEntry as NodeEntry<TNode>;
-
-        if (
-          isElement(childNode) ||
-          (isText(childNode) && childNode.text !== '')
-        ) {
-          Transforms.delete(editor, { at: childPath });
-          return;
-        }
       }
     }
 

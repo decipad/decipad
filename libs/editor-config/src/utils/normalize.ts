@@ -1,15 +1,15 @@
 import { Editor, Node, NodeEntry, Element, Text, Transforms } from 'slate';
 
-/**
- * Transforms given node entry to not have extra properties.
- * @param allowedPropKeys The properties to allow in addition to the common properties like `children` or `text`.
- * @returns Whether there were excess properties removed.
- */
-export const normalizeExcessProperties = (
-  editor: Editor,
-  [node, path]: NodeEntry,
-  allowedPropKeys: string[] = []
-): boolean => {
+const baseProps = {
+  node: ['type', 'children', 'id'],
+  text: ['text'],
+};
+
+const basePropsFor = (node: Node): string[] => {
+  return Element.isElement(node) ? baseProps.node : baseProps.text;
+};
+
+const assertElementOrText = ([node, path]: NodeEntry): void => {
   if (!Element.isElement(node) && !Text.isText(node)) {
     console.error(
       'Detected a node',
@@ -28,15 +28,62 @@ export const normalizeExcessProperties = (
     );
     throw new Error('Detected a node that is both element and text');
   }
+};
 
+/**
+ * Transforms given node entry to not have extra properties.
+ * @param allowedPropKeys The properties to allow in addition to the common properties like `children` or `text`.
+ * @returns Whether there were excess properties removed.
+ */
+export const normalizeExcessProperties = (
+  editor: Editor,
+  entry: NodeEntry,
+  allowedPropKeys: string[] = []
+): boolean => {
+  assertElementOrText(entry);
+  const [node, path] = entry;
   const propKeys = Object.keys(Node.extractProps(node));
-  const basePropKeys = Element.isElement(node)
-    ? ['type', 'children', 'id']
-    : ['text'];
+  const basePropKeys = basePropsFor(node);
 
   const excessPropKeys = propKeys.filter(
     (key) => !basePropKeys.includes(key) && !allowedPropKeys.includes(key)
   );
   Transforms.unsetNodes(editor, excessPropKeys, { at: path });
   return !!excessPropKeys.length;
+};
+
+/**
+ * Transforms given node entry to have the required properties. If necessary and possible, creates the missing properties as empty strings.
+ * @param mandatoryPropKeys The required properties in addition to the common properties like `children` or `text`.
+ * @param mandatoryPropKeysThatCanBeEmptyStrings The required properties that can be an empty string.
+ * @returns Whether there were excess properties removed.
+ */
+export const normalizeMissingProperties = (
+  editor: Editor,
+  entry: NodeEntry,
+  mandatoryPropKeys: string[] = [],
+  mandatoryPropKeysThatCanBeEmptyStrings: string[] = []
+): boolean => {
+  assertElementOrText(entry);
+  const [node, path] = entry;
+  const propKeys = Object.keys(Node.extractProps(node));
+  const missingPropsWithEmptyStrings = mandatoryPropKeys
+    .filter((key) => {
+      if (!propKeys.includes(key)) {
+        // if it can't be turned into an empty string, throw
+        if (mandatoryPropKeysThatCanBeEmptyStrings.indexOf(key) < 0) {
+          throw new Error(`element does not have mandatory property ${key}`);
+        }
+        return true;
+      }
+      return false;
+    })
+    .map((key) => [key, '']);
+
+  Transforms.setNodes(
+    editor,
+    Object.fromEntries(missingPropsWithEmptyStrings) as Partial<Node>,
+    { at: path }
+  );
+  return !!missingPropsWithEmptyStrings.length;
 };
