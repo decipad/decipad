@@ -67,19 +67,13 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
     uploadState,
     clearAll: clearAllUploads,
   } = plugins.useUploadDataPlugin({ editor });
-  const fetchDataPlugin = plugins.useFetchDataPlugin();
   const { createOrUpdateExternalData } = plugins.useExternalDataPlugin({
     editor: docsyncEditor,
   });
 
   const editorPlugins = useMemo(
-    () => [
-      ...configuration.plugins,
-      languagePlugin,
-      notebookTitlePlugin,
-      fetchDataPlugin,
-    ],
-    [languagePlugin, notebookTitlePlugin, fetchDataPlugin]
+    () => [...configuration.plugins, languagePlugin, notebookTitlePlugin],
+    [languagePlugin, notebookTitlePlugin]
   );
 
   const programBlocks = docsyncEditor ? editorProgramBlocks(docsyncEditor) : {};
