@@ -131,8 +131,8 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
             <>{props.children}</>
           );
         },
-        renderElement: getRenderElement(interactiveElements),
-        voidTypes: getPlatePluginTypes(interactiveElements),
+        renderElement: getRenderElement([...interactiveElements]),
+        voidTypes: getPlatePluginTypes([...interactiveElements]),
       }),
       [computeRequests, cursors, results]
     ),
