@@ -1,16 +1,16 @@
 /* eslint-disable no-param-reassign */
-import arc from '@architect/functions';
-import { fnQueue } from '@decipad/fnqueue';
-import tables from '@decipad/tables';
-import { noop } from '@decipad/utils';
 import { Buffer } from 'buffer';
-import * as decoding from 'lib0/decoding';
+import { Doc as YDoc } from 'yjs';
 import * as encoding from 'lib0/encoding';
-import { Observable } from 'lib0/observable';
+import * as decoding from 'lib0/decoding';
+import * as syncProtocol from 'y-protocols/sync';
 import * as authProtocol from 'y-protocols/auth';
 import * as awarenessProtocol from 'y-protocols/awareness';
-import * as syncProtocol from 'y-protocols/sync';
-import { Doc as YDoc } from 'yjs';
+import { Observable } from 'lib0/observable';
+import arc from '@architect/functions';
+import tables from '@decipad/tables';
+import { fnQueue } from '@decipad/fnqueue';
+import { noop } from '@decipad/utils';
 
 interface Options {
   awareness?: awarenessProtocol.Awareness;
@@ -178,6 +178,8 @@ const trySend = async (connId: string, payload: Uint8Array): Promise<void> => {
     if (!(err as ErrorWithCode)?.code?.match('Gone')) {
       throw err;
     }
+    // eslint-disable-next-line no-console
+    console.warn(`Could not send message to ${connId}: `, err);
   }
 };
 
