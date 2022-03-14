@@ -1,21 +1,19 @@
-import { allMatch, getInstanceof, zip } from '../utils';
-import { Type, build as t } from '../type';
 import * as Value from '../interpreter/Value';
-import { getReductionPlan } from './getReductionPlan';
+import { createLazyOperation } from '../lazy';
+import { build as t, Type } from '../type';
+import { allMatch } from '../utils';
 import {
   arrayOfOnes,
   compareDimensions,
   deLinearizeType,
   getCardinality,
+  heightenDimensionsIfNecessary,
+  heightenValueDimensionsIfNecessary,
   linearizeType,
   validateCardinalities,
 } from './common';
-import { Hypercube } from './hypercube';
-import {
-  DimensionalValue,
-  groupTypesByDimension,
-} from './multidimensional-utils';
-import { materializeToValue } from './materialize';
+import { getReductionPlan } from './getReductionPlan';
+import { groupTypesByDimension } from './multidimensional-utils';
 
 /**
  * Takes a function expects a certain cardinality in each argument,
@@ -32,6 +30,8 @@ export const automapTypes = (
   mapFn: (types: Type[]) => Type,
   expectedCardinalities = arrayOfOnes(argTypes.length)
 ): Type => {
+  argTypes = heightenDimensionsIfNecessary(argTypes, expectedCardinalities);
+
   if (!validateCardinalities(argTypes, expectedCardinalities)) {
     return t.impossible('A column is required');
   }
@@ -73,13 +73,15 @@ export const automapValues = (
   mapFn: (values: Value.Value[], types: Type[]) => Value.Value,
   expectedCardinalities = arrayOfOnes(argValues.length)
 ): Value.Value => {
+  [argTypes, argValues] = heightenValueDimensionsIfNecessary(
+    argTypes,
+    argValues,
+    expectedCardinalities
+  );
+
   if (!validateCardinalities(argTypes, expectedCardinalities)) {
     throw new Error('panic: one or more cardinalities are too low');
   }
-
-  const dimensionalArgs = zip(argTypes, argValues).map(([type, value]) =>
-    DimensionalValue.fromValue(value, type)
-  );
 
   if (expectedCardinalities.every((c) => c === 1)) {
     const reducedArgTypes = hackilyReduceArgTypes(
@@ -89,13 +91,13 @@ export const automapValues = (
     const mapFnAndTypes = (values: Value.Value[]) =>
       mapFn(values, reducedArgTypes);
 
-    return materializeToValue(new Hypercube(mapFnAndTypes, ...dimensionalArgs));
+    return createLazyOperation(mapFnAndTypes, argValues, argTypes);
   } else {
     const whichToReduce = getReductionPlan(argTypes, expectedCardinalities);
 
     if (whichToReduce.every((doReduce) => doReduce === false)) {
       // Reduce nothing -- input dimensions are correct
-      return mapFn(dimensionalArgs.map(materializeToValue), argTypes);
+      return mapFn(argValues, argTypes);
     } else {
       throw new Error(
         'panic: Operating upon multiple dimensional values is not supported yet'
@@ -129,6 +131,8 @@ export const automapTypesForReducer = (
   argType: Type,
   mapFn: (types: Type[]) => Type
 ): Type => {
+  [argType] = heightenDimensionsIfNecessary([argType], [2]);
+
   if (!validateCardinalities([argType], [2])) {
     return t.impossible('A column is required');
   }
@@ -148,9 +152,15 @@ export const automapTypesForReducer = (
 
 export const automapValuesForReducer = (
   argType: Type,
-  argValue: Value.Column,
+  argValue: Value.Value,
   mapFn: (values: Value.Value[], types: Type[]) => Value.Value
 ): Value.Value => {
+  [[argType], [argValue]] = heightenValueDimensionsIfNecessary(
+    [argType],
+    [argValue],
+    [2]
+  );
+
   if (!validateCardinalities([argType], [2])) {
     throw new Error('panic: cardinality is too low');
   }
@@ -158,14 +168,19 @@ export const automapValuesForReducer = (
   if (getCardinality(argType) === 2) {
     return mapFn([argValue], [argType]);
   } else {
+    const argCol = Value.getColumnLike(
+      argValue,
+      'reducers always take columnar arguments'
+    );
     return Value.Column.fromValues(
-      argValue.values.map((v) =>
+      argCol.values.map((v) =>
         automapValuesForReducer(
           argType.reduced(),
-          getInstanceof(v, Value.Column),
+          Value.getColumnLike(v),
           mapFn
         )
-      )
+      ),
+      argCol.dimensions.slice(1)
     );
   }
 };

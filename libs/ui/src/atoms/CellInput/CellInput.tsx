@@ -1,7 +1,8 @@
 import { css } from '@emotion/react';
 import { useRef, useEffect, FC, useState } from 'react';
 import { identity, noop } from '@decipad/utils';
-import { h2, p13Medium, p14Medium } from '../../primitives';
+import { p13Medium, p14Medium } from '../../primitives';
+import { blockAlignment } from '../../styles';
 
 const inputStyles = css({
   width: '100%',
@@ -13,7 +14,10 @@ const inputStyles = css({
   },
 });
 
-const headingStyles = css(h2);
+const headingStyles = css(blockAlignment.editorTable.typography, {
+  // Height needs to be explicitly set to the line height because <input>s are weird
+  height: `calc(${blockAlignment.editorTable.typography?.lineHeight} * ${blockAlignment.editorTable.typography?.fontSize})`,
+});
 
 const headerStyles = css(p13Medium, {
   padding: '6px 0',
@@ -28,6 +32,7 @@ const alwaysTrue = () => true;
 type Variant = 'heading' | 'header' | 'data';
 
 export interface CellInputProps {
+  readonly id?: string;
   readonly placeholder?: string;
   readonly readOnly?: boolean;
   readonly variant?: Variant;
@@ -40,6 +45,7 @@ export interface CellInputProps {
 
 /** Sort of coupled to tables. Once blurred, commits changes by calling onChange */
 export const CellInput = ({
+  id,
   placeholder,
   readOnly = false,
   variant = 'data',
@@ -75,6 +81,7 @@ export const CellInput = ({
 
   return (
     <input
+      id={id}
       css={[
         inputStyles,
         variant === 'heading' && headingStyles,

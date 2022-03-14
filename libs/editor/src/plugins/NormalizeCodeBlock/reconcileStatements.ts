@@ -1,9 +1,12 @@
 import { Editor, Transforms, Path } from 'slate';
 import { getNode } from '@udecode/plate';
 import { getDefined } from '@decipad/utils';
+import {
+  CodeBlockElement,
+  CodeLineElement,
+  ELEMENT_CODE_LINE,
+} from '@decipad/editor-types';
 import { getCodeLineText, incrementLastElementOfPath } from './utils';
-import { CodeBlockElement, CodeLineElement } from '../../utils/elements';
-import { ELEMENT_CODE_LINE } from '../../utils/elementTypes';
 import { getCodeBlockOffsets, reinstateCursorOffsets } from './offsets';
 
 function reconcileCodeLineByMergingWithNext(
@@ -51,7 +54,7 @@ function reconcileBySplitting(
   if (nextLineText.startsWith('\n')) {
     nextLineText = nextLineText.substring(1);
   }
-  const newNode: CodeLineElement = {
+  const newNode: Omit<CodeLineElement, 'id'> = {
     type: ELEMENT_CODE_LINE,
     children: [
       {

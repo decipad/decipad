@@ -25,8 +25,7 @@ const topbarWrapperStyles = css({
 const topbarLeftSideStyles = css({
   flexGrow: 999,
 
-  display: 'grid',
-  gridTemplateColumns: '32px auto',
+  display: 'flex',
   alignItems: 'center',
   gap: '6px',
 });
@@ -54,6 +53,7 @@ export type NotebookTopbarProps = Pick<
     link: string;
     onToggleShare?: () => void;
     onDuplicateNotebook?: () => void;
+    sharingActive?: boolean;
   };
 
 export const NotebookTopbar = ({
@@ -63,6 +63,7 @@ export const NotebookTopbar = ({
   onDuplicateNotebook = noop,
   usersWithAccess,
   permission,
+  sharingActive = false,
   link,
   workspaceHref,
 }: NotebookTopbarProps): ReturnType<FC> => {
@@ -73,9 +74,11 @@ export const NotebookTopbar = ({
       {/* Left side */}
       <div css={topbarLeftSideStyles}>
         {isAdmin && (
-          <IconButton href={workspaceHref}>
-            <LeftArrow />
-          </IconButton>
+          <div css={{ width: '32px', display: 'grid' }}>
+            <IconButton href={workspaceHref}>
+              <LeftArrow />
+            </IconButton>
+          </div>
         )}
         <NotebookPath
           isAdmin={isAdmin}
@@ -87,21 +90,27 @@ export const NotebookTopbar = ({
 
       {/* Right side */}
       <div css={topbarRightSideStyles}>
-        <em css={helpButtonStyles}>
-          <Anchor href={docs({}).$}>Need help?</Anchor>
-        </em>
+        {isAdmin && (
+          <em css={helpButtonStyles}>
+            <Anchor href={docs({}).$}>Need help?</Anchor>
+          </em>
+        )}
         <NotebookAvatars usersWithAccess={usersWithAccess} />
 
         {session?.user ? (
           isAdmin ? (
-            <NotebookSharingPopUp onToggleShare={onToggleShare} link={link} />
+            <NotebookSharingPopUp
+              sharingActive={sharingActive}
+              onToggleShare={onToggleShare}
+              link={link}
+            />
           ) : (
             <Button onClick={() => onDuplicateNotebook()}>
               Duplicate notebook
             </Button>
           )
         ) : (
-          <Button href="https://www.decipad.com/get-early-access">
+          <Button href="https://rcagp49qi5w.typeform.com/to/i8uXYEtd">
             Try Decipad
           </Button>
         )}

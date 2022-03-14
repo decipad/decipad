@@ -1,13 +1,6 @@
 import { nanoid } from 'nanoid';
-import {
-  Plate,
-  PlatePluginComponent,
-  PlateProps,
-  useStoreEditorRef,
-} from '@udecode/plate';
-import { FC, useMemo, useEffect, useState } from 'react';
-import { DndProvider } from 'react-dnd';
-import { HTML5Backend } from 'react-dnd-html5-backend';
+import { Plate, PlatePluginComponent, PlateProps } from '@udecode/plate';
+import { FC, useMemo, useState } from 'react';
 import { ProgramBlocksContextProvider } from '@decipad/ui';
 import { ResultsContext } from '@decipad/react-contexts';
 import {
@@ -17,33 +10,14 @@ import {
 import { Tooltip } from './components';
 import { components, options, plugins } from './configuration';
 import { ComputerContextProvider } from './contexts/Computer';
+import { POPULATE_PLAYGROUND } from './utils/storage';
+import { emptyNotebook, introNotebook } from './exampleNotebooks';
+import { useStoreEditorRef } from './contexts/useStoreEditorRef';
 
 export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
   const [editorId] = useState(nanoid);
 
   const editor = useStoreEditorRef(editorId);
-  useEffect(() => {
-    if (editor) {
-      editor.children = [
-        {
-          type: 'h1',
-          children: [
-            {
-              text: '',
-            },
-          ],
-        },
-        {
-          type: 'p',
-          children: [
-            {
-              text: '',
-            },
-          ],
-        },
-      ];
-    }
-  }, [editor]);
 
   const { results, languagePlugin } = useLanguagePlugin();
   const programBlocks = editor ? editorProgramBlocks(editor) : {};
@@ -61,6 +35,11 @@ export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
           plugins={editorPlugins}
           options={options}
           components={components as Record<string, PlatePluginComponent>}
+          initialValue={
+            window.localStorage.getItem(POPULATE_PLAYGROUND) === 'true'
+              ? introNotebook()
+              : emptyNotebook()
+          }
           {...props}
         >
           <Tooltip />
@@ -72,10 +51,8 @@ export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
 
 export const NoDocSyncEditor = (props: PlateProps): ReturnType<FC> => {
   return (
-    <DndProvider backend={HTML5Backend}>
-      <ComputerContextProvider>
-        <NoDocSyncEditorBase {...props} />
-      </ComputerContextProvider>
-    </DndProvider>
+    <ComputerContextProvider>
+      <NoDocSyncEditorBase {...props} />
+    </ComputerContextProvider>
   );
 };

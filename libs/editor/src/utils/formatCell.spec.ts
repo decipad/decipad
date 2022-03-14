@@ -12,7 +12,14 @@ it('formats cell value according to the column type', () => {
         kind: 'number',
         unit: {
           type: 'units',
-          args: [{ unit: 'banana', exp: '1', multiplier: '1', known: false }],
+          args: [
+            {
+              unit: 'banana',
+              exp: { n: 1n, d: 1n, s: 1n },
+              multiplier: { n: 1n, d: 1n, s: 1n },
+              known: false,
+            },
+          ],
         },
       },
       '1'
@@ -24,7 +31,14 @@ it('formats cell value according to the column type', () => {
         kind: 'number',
         unit: {
           type: 'units',
-          args: [{ unit: 'banana', exp: '1', multiplier: '1', known: false }],
+          args: [
+            {
+              unit: 'banana',
+              exp: { n: 1n, d: 1n, s: 1n },
+              multiplier: { n: 1n, d: 1n, s: 1n },
+              known: false,
+            },
+          ],
         },
       },
       '10'
@@ -36,7 +50,14 @@ it('formats cell value according to the column type', () => {
         kind: 'number',
         unit: {
           type: 'units',
-          args: [{ unit: 'banana', exp: '1', multiplier: '1', known: false }],
+          args: [
+            {
+              unit: 'banana',
+              exp: { n: 1n, d: 1n, s: 1n },
+              multiplier: { n: 1n, d: 1n, s: 1n },
+              known: false,
+            },
+          ],
         },
       },
       'text'

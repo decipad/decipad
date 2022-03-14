@@ -1,33 +1,37 @@
-import { inferExpression, inferStatement } from '../infer';
-import { evaluate as evaluateStatement, RuntimeError } from '../interpreter';
-
+import assert from 'assert';
 import {
   AST,
-  ExternalDataMap,
   AutocompleteName,
-  serializeType,
-  serializeUnit,
-  serializeResult,
+  ExternalDataMap,
   parseOneBlock,
   SerializedUnits,
+  serializeResult,
+  serializeType,
+  serializeUnit,
 } from '..';
+import { inferExpression, inferStatement } from '../infer';
+import { evaluateStatement, RuntimeError, Value } from '../interpreter';
 import { captureException } from '../reporting';
+import { validateResult } from '../result';
+import { build as t } from '../type';
+import { anyMappingToMap, getDefined, isExpression } from '../utils';
+import { ComputationRealm } from './ComputationRealm';
+import { ParseRet, updateParse } from './parse';
 import {
   ComputePanic,
-  ValueLocation,
+  ComputeRequest,
   ComputeResponse,
+  IdentifiedBlock,
   IdentifiedResult,
   InBlockResult,
-  IdentifiedBlock,
-  ComputeRequest,
-  OptionalValueLocation,
+  ValueLocation,
 } from './types';
-import { ParseRet, updateParse } from './parse';
-import { ComputationRealm } from './ComputationRealm';
-import { build as t } from '../type';
-import { getAllBlockLocations, getGoodBlocks, getStatement } from './utils';
-import { anyMappingToMap, isExpression } from '../utils';
-import { validateResult } from '../result';
+import {
+  getAllBlockLocations,
+  getDefinedSymbol,
+  getGoodBlocks,
+  getStatement,
+} from './utils';
 
 /*
  - Skip cached stuff
@@ -38,31 +42,40 @@ const computeStatement = async (
   program: AST.Block[],
   location: ValueLocation,
   realm: ComputationRealm
-): Promise<InBlockResult> => {
-  let result = realm.getFromCache(location);
+): Promise<[InBlockResult, Value | undefined]> => {
+  const result = realm.getFromCache(location);
+  let value: Value | undefined;
 
-  if (result == null) {
-    const [blockId, statementIndex] = location;
-    const statement = getStatement(program, location);
-    const valueType = await inferStatement(realm.inferContext, statement);
-
-    let value = null;
-
-    if (!(valueType.errorCause != null && !valueType.functionness)) {
-      const evaluated = await evaluateStatement(
-        realm.interpreterRealm,
-        statement
-      );
-      value = evaluated.getData();
-    }
-
-    validateResult(valueType, value);
-
-    result = { blockId, statementIndex, ...serializeResult(valueType, value) };
+  if (result) {
+    return [getDefined(result.result), result.value];
   }
 
-  realm.addToCache(location, result);
-  return result;
+  const [blockId, statementIndex] = location;
+  const statement = getStatement(program, location);
+  const valueType = await inferStatement(
+    realm.inferContext,
+    statement,
+    undefined
+  );
+
+  if (!(valueType.errorCause != null && !valueType.functionness)) {
+    value = await evaluateStatement(realm.interpreterRealm, statement);
+  }
+
+  if (value) {
+    validateResult(valueType, value.getData());
+  }
+
+  const newResult = {
+    result: {
+      blockId,
+      statementIndex,
+      ...serializeResult(valueType, value?.getData()),
+    },
+    value,
+  };
+  realm.addToCache(location, newResult);
+  return [newResult.result, value];
 };
 
 const resultsToUpdates = (results: InBlockResult[]) => {
@@ -115,24 +128,73 @@ export const computeProgram = async (
   realm: ComputationRealm
 ): Promise<InBlockResult[]> => {
   const results: InBlockResult[] = [];
-
   for (const location of getAllBlockLocations(program)) {
     try {
       // eslint-disable-next-line no-await-in-loop
-      const result = await computeStatement(program, location, realm);
+      const [result, value] = await computeStatement(program, location, realm);
+      realm.inferContext.previousStatement = result.type;
+      realm.interpreterRealm.previousStatementValue = value;
       results.push(result);
     } catch (err) {
       results.push(resultFromError(err as Error, location));
+      realm.inferContext.previousStatement = undefined;
+      realm.interpreterRealm.previousStatementValue = undefined;
     }
   }
 
   return results;
 };
 
+function* findNames(
+  realm: ComputationRealm,
+  program: AST.Block[],
+  [blockId, stmtIdx]: ValueLocation,
+  stopIfNotFound: boolean
+): Iterable<AutocompleteName> {
+  const seenSymbols = new Set<string>();
+  const { nodeTypes } = realm.inferContext;
+  // Our search stops at this statement
+  const findUntil = program.find((b) => b.id === blockId)?.args[stmtIdx];
+  if (stopIfNotFound && !findUntil) {
+    return [];
+  }
+
+  for (const block of program) {
+    for (const statement of block.args) {
+      if (statement === findUntil) return;
+
+      const symbol = getDefinedSymbol(statement);
+      if (symbol) {
+        if (seenSymbols.has(symbol)) continue;
+        seenSymbols.add(symbol);
+      }
+
+      const type = nodeTypes.get(statement);
+
+      if (statement.type === 'assign' && type) {
+        yield {
+          kind: 'variable',
+          type: serializeType(type),
+          name: statement.args[0].args[0],
+        };
+      }
+
+      if (statement.type === 'function-definition' && type) {
+        yield {
+          kind: 'function',
+          type: serializeType(type),
+          name: statement.args[0].args[0],
+        };
+      }
+    }
+  }
+}
+
 export class Computer {
   private previouslyParsed: ParseRet[] = [];
   private previousExternalData: ExternalDataMap = new Map();
   private computationRealm = new ComputationRealm();
+  private computing = false;
 
   private ingestComputeRequest({ program, externalData }: ComputeRequest) {
     const newExternalData = anyMappingToMap(externalData ?? new Map());
@@ -155,6 +217,11 @@ export class Computer {
   async compute(req: ComputeRequest): Promise<ComputeResponse | ComputePanic> {
     /* istanbul ignore catch */
     try {
+      assert(
+        !this.computing,
+        'the computer does not allow concurrent requests'
+      );
+      this.computing = true;
       const blocks = this.ingestComputeRequest(req);
       const goodBlocks = getGoodBlocks(blocks);
       const computeResults = await computeProgram(
@@ -189,6 +256,8 @@ export class Computer {
         type: 'compute-panic',
         message: (error as Error).message,
       };
+    } finally {
+      this.computing = false;
     }
   }
 
@@ -204,70 +273,14 @@ export class Computer {
   /**
    * Get names for the autocomplete, and information about them
    */
-  async getNamesDefinedBefore([blockId, stmtIdx]: ValueLocation): Promise<
-    AutocompleteName[]
-  > {
+  getNamesDefinedBefore(
+    location: ValueLocation,
+    stopIfNotFound = true
+  ): AutocompleteName[] {
     const program = getGoodBlocks(this.previouslyParsed);
-
-    // Our search stops at this statement
-    const findUntil = program.find((b) => b.id === blockId)?.args[stmtIdx];
-    if (!findUntil) return [];
-
-    const { nodeTypes } = this.computationRealm.inferContext;
-    function* findNames(): Iterable<AutocompleteName> {
-      for (const block of program) {
-        for (const statement of block.args) {
-          if (statement === findUntil) return;
-
-          const type = nodeTypes.get(statement);
-
-          if (statement.type === 'assign' && type) {
-            yield {
-              kind: 'variable',
-              type: serializeType(type),
-              name: statement.args[0].args[0],
-            };
-          }
-
-          if (statement.type === 'function-definition' && type) {
-            yield {
-              kind: 'function',
-              type: serializeType(type),
-              name: statement.args[0].args[0],
-            };
-          }
-        }
-      }
-    }
-
-    return Array.from(findNames());
-  }
-
-  /**
-   * Take a cursor position in "editor space" [blockId, lineNo]
-   * and turn it into "language space" [blockId, statementIndex]
-   */
-  cursorPosToValueLocation(
-    cursorPos?: ValueLocation | null
-  ): OptionalValueLocation | null {
-    if (cursorPos == null) return null;
-
-    const [blockId, lineNo] = cursorPos;
-
-    const block = (
-      this.previouslyParsed.find(
-        (block) => block.id === blockId
-      ) as IdentifiedBlock
-    )?.block;
-
-    if (block == null) return null;
-
-    const statementIndex = block.args.findIndex(
-      ({ start, end }) =>
-        start && start.line <= lineNo && end && end.line >= lineNo
+    return Array.from(
+      findNames(this.computationRealm, program, location, stopIfNotFound)
     );
-
-    return statementIndex !== -1 ? [blockId, statementIndex] : [blockId, null];
   }
 
   getStatement(blockId: string, statementIndex: number): AST.Statement | null {
@@ -284,7 +297,8 @@ export class Computer {
     return (
       stmt != null &&
       (stmt.type === 'literal' ||
-        (stmt.type === 'assign' && stmt.args[1].type === 'literal'))
+        (stmt.type === 'assign' && stmt.args[1].type === 'literal') ||
+        (stmt.type === 'matrix-assign' && stmt.args[2].type === 'literal'))
     );
   }
 

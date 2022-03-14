@@ -3,11 +3,11 @@ import {
   createEditorPlugins,
   Plate,
   createHeadingPlugin,
-  ELEMENT_H1,
   PlatePluginComponent,
 } from '@udecode/plate';
 import { noop } from '@decipad/utils';
 import { Transforms } from 'slate';
+import { ELEMENT_H1 } from '@decipad/editor-types';
 import { Title } from './Title';
 import { findDomNodePath } from '../../utils/slateReact';
 

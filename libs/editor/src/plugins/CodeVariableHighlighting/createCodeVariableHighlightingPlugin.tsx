@@ -1,11 +1,6 @@
-import {
-  Decorate,
-  ELEMENT_CODE_LINE,
-  getText,
-  PlatePlugin,
-  TDescendant,
-} from '@udecode/plate';
+import { Decorate, getText, PlatePlugin, TDescendant } from '@udecode/plate';
 import { NodeEntry } from 'slate';
+import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
 import { CodeVariable } from '../../components';
 import { getVariableRanges } from './getVariableRanges';
 

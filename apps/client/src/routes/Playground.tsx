@@ -3,7 +3,12 @@ import styled from '@emotion/styled';
 import { FC, useEffect } from 'react';
 
 const Wrapper = styled('div')({
-  padding: '32px',
+  padding: '40px',
+  margin: '0 auto',
+});
+
+const EditorWrapper = styled('div')({
+  maxWidth: '90ch',
   margin: '0 auto',
 });
 
@@ -16,7 +21,9 @@ export function Playground(): ReturnType<FC> {
 
   return (
     <Wrapper>
-      <NoDocSyncEditor />
+      <EditorWrapper>
+        <NoDocSyncEditor />
+      </EditorWrapper>
     </Wrapper>
   );
 }

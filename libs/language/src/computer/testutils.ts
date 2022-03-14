@@ -1,5 +1,15 @@
 import Fraction from '@decipad/fraction';
-import { block, assign, l, r, c } from '../utils';
+import {
+  block,
+  assign,
+  l,
+  r,
+  c,
+  categories,
+  col,
+  matrixRef,
+  matrixAssign,
+} from '../utils';
 import { AST } from '..';
 import {
   ComputePanic,
@@ -11,11 +21,16 @@ import {
 } from './types';
 import { wrappedParse } from './parse';
 
-const testBlocks = (...blocks: AST.Block[]) => {
-  blocks.forEach((block, index) => {
-    block.id = `block-${index}`;
+export const testBlocks = (
+  ...blocks: (AST.Block | AST.Statement)[]
+): AST.Block[] => {
+  return blocks.map((item, index) => {
+    if (item.type !== 'block') {
+      item = block(item);
+    }
+    item.id = `block-${index}`;
+    return item;
   });
-  return blocks;
 };
 
 export const program = testBlocks(
@@ -26,6 +41,15 @@ export const program = testBlocks(
 export const deeperProgram = testBlocks(
   ...program,
   block(assign('C', r('B')), assign('D', r('C')))
+);
+
+export const implicitDepProgram = testBlocks(
+  block(assign('A', l(1)), assign('Unused', l(123))),
+  block(l(1)),
+  block(c('+', r('_'), r('B'))),
+  block(assign('C', r('_')), assign('D', r('_'))),
+  block(assign('E', r('C'))),
+  block(assign('F', r('A')))
 );
 
 export const programContainingReassign = testBlocks(
@@ -39,6 +63,16 @@ export const programContainingError = testBlocks(
     assign('Error', c('+', r('A'), l('hi i was supposed to be a number'))),
     c('+', r('A'), l(1)),
     c('+', r('Error'), l(1))
+  )
+);
+
+export const programContainingMatrix = testBlocks(
+  block(
+    categories('Locations', col('Lisbon', 'Faro')),
+    r('Locations'),
+    matrixAssign('CoffeePrice', [r('Locations')], l(1)),
+    matrixAssign('CoffeePrice', [c('==', r('Locations'), l('Faro'))], l(2)),
+    matrixRef('CoffeePrice', [r('Locations')])
   )
 );
 
@@ -110,3 +144,6 @@ export const simplifyComputeResponse = (
 
   return simpleUpdates;
 };
+
+export const simplifyLocs = (ids: [string, number][]) =>
+  ids.map((id) => id.join('/'));

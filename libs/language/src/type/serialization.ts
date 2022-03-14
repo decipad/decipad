@@ -1,14 +1,19 @@
-import { getDefined } from '@decipad/utils';
 import { buildType as t, Type } from '..';
 import { Time } from '../date';
 import { F } from '../utils';
 import { ErrSpec, InferError } from './InferError';
 import { TUnit, TUnits, Units } from './unit-type';
 
-export type SerializedUnit = TUnit<string>;
-export type SerializedUnits = TUnits<string>;
+export interface SerializedFraction {
+  n: bigint;
+  d: bigint;
+  s: bigint;
+}
 
-export type SerializedType =
+export type SerializedUnit = TUnit<SerializedFraction>;
+export type SerializedUnits = TUnits<SerializedFraction>;
+
+export type SerializedType = Readonly<
   | { kind: 'number'; unit: SerializedUnits | null }
   | { kind: 'boolean' }
   | { kind: 'string' }
@@ -28,24 +33,14 @@ export type SerializedType =
       columnNames: string[];
     }
   | { kind: 'row'; rowCellTypes: SerializedType[]; rowCellNames: string[] }
-  | { kind: 'time-quantity'; timeUnits: Time.Unit[] }
   | { kind: 'function' }
-  | { kind: 'type-error'; errorCause: ErrSpec };
+  | { kind: 'type-error'; errorCause: ErrSpec }
+>;
 
 export type SerializedTypeKind = SerializedType['kind'];
 
 export function serializeUnit(unit: Units | null): SerializedUnits | null {
-  if (unit == null) {
-    return unit;
-  }
-  return {
-    type: 'units',
-    args: unit.args.map((u) => ({
-      ...u,
-      multiplier: u.multiplier.toString(),
-      exp: u.exp.toString(),
-    })),
-  };
+  return unit;
 }
 
 export function serializeType(type: Type): SerializedType {
@@ -57,13 +52,6 @@ export function serializeType(type: Type): SerializedType {
     return { kind: 'string' };
   } else if (type.date) {
     return { kind: 'date', date: type.date };
-  } else if (type.type === 'time-quantity') {
-    return {
-      kind: 'time-quantity',
-      timeUnits: getDefined(
-        type.unit?.args.map((unit) => unit.unit as Time.Unit)
-      ),
-    };
   } else if (type.rangeOf) {
     return { kind: 'range', rangeOf: serializeType(type.rangeOf) };
   } else if (type.cellType && type.columnSize) {
@@ -98,9 +86,11 @@ export function serializeType(type: Type): SerializedType {
   throw new Error(`panic: serializing invalid type ${type.type}`);
 }
 
-export function deserializeUnit(unit: SerializedUnits | null): Units | null {
+export function deserializeUnit(
+  unit: SerializedUnits | undefined | null
+): Units | undefined {
   if (unit == null) {
-    return unit;
+    return undefined;
   }
   return {
     type: 'units',
@@ -108,6 +98,7 @@ export function deserializeUnit(unit: SerializedUnits | null): Units | null {
       ...u,
       multiplier: F(u.multiplier),
       exp: F(u.exp),
+      aliasFor: u.aliasFor ? deserializeUnit(u.aliasFor) : undefined,
     })),
   };
 }
@@ -139,8 +130,6 @@ export function deserializeType(type: SerializedType): Type {
         type.rowCellTypes.map((t) => deserializeType(t)),
         type.rowCellNames
       );
-    case 'time-quantity':
-      return t.timeQuantity(type.timeUnits);
     case 'function':
       return t.functionPlaceholder();
     case 'type-error':

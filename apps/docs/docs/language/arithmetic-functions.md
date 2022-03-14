@@ -4,8 +4,6 @@ sidebar_position: 20
 
 # Arithmetic operations
 
-## Operations
-
 In Decipad you have all the arithmetic operations you would expect:
 
 ```deci live
@@ -46,7 +44,7 @@ Decipad tries its best to match plural and singular units:
 Other operations, like exponentiation, do their best to compute the correct units:
 
 ```deci live
-3 meters ** 2
+(3 meters) ** 2
 ==> 9 meters²
 ```
 

@@ -14,21 +14,19 @@ module.exports = {
 
   collectCoverageFrom: [
     ...collectCoverageFrom,
-    '!<rootDir>/src/data/*.ts',
     '!<rootDir>/src/builtins/operators/*.ts',
   ],
   coveragePathIgnorePatterns: [
     ...coveragePathIgnorePatterns,
     '/node_modules/',
     'src/testUtils',
-    'src/data/*.ts',
   ],
   coverageThreshold: {
     global: {
-      statements: 91,
-      branches: 82,
-      functions: 94,
-      lines: 91,
+      statements: 93,
+      branches: 84,
+      functions: 97,
+      lines: 93,
     },
   },
 };

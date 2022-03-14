@@ -2,97 +2,90 @@ import Fraction from '@decipad/fraction';
 import { getDefined } from '@decipad/utils';
 import produce from 'immer';
 import { RuntimeError } from '../../interpreter';
-import { Value, Column, Table, fromJS } from '../../interpreter/Value';
+import { OneResult } from '../../interpreter/interpreter-types';
+import {
+  Value,
+  Column,
+  Table,
+  fromJS,
+  getColumnLike,
+  ColumnLike,
+  ValueTransforms,
+} from '../../interpreter/Value';
 import { Type, build as t } from '../../type';
-import { getInstanceof } from '../../utils';
+import { getInstanceof, U } from '../../utils';
 import { BuiltinSpec } from '../interfaces';
 import { approximateSubsetSumIndices } from '../table';
 
 export const listOperators: Record<string, BuiltinSpec> = {
   len: {
     argCount: 1,
+    isReducer: true,
     noAutoconvert: true,
-    fnValuesNoAutomap: (a: Value[]) => {
-      const v = a[0];
-      if (v instanceof Column) {
-        return fromJS(v.rowCount);
-      }
-      return fromJS(1);
-    },
-    functorNoAutomap: () => t.number(),
+    argCardinalities: [2],
+    fnValues: ([col]: Value[]) => fromJS(getColumnLike(col).rowCount),
+    functor: ([a]) =>
+      Type.either(
+        a
+          .reduced()
+          .isDate()
+          .mapType((date) => t.number(U(getDefined(date.date)))),
+        t.number()
+      ),
   },
   cat: {
     argCount: 2,
+    argCardinalities: [2, 2],
     // TODO: make this a varargs function
-    fnValuesNoAutomap: (args: Value[]) => {
-      const [a, b] = args;
-      const aData = a.getData();
-      const aElements = Array.isArray(aData) ? aData : [aData];
-      const bData = b.getData();
-      const bElements = Array.isArray(bData) ? bData : [bData];
-      return fromJS(aElements.concat(bElements));
+    fnValues: ([a, b]: Value[]) => {
+      const allElements = [
+        ...getColumnLike(a).values,
+        ...getColumnLike(b).values,
+      ];
+      return Column.fromValues(allElements);
     },
-    functorNoAutomap: ([a, b]) =>
-      Type.combine(a.reducedOrSelf().sameAs(b.reducedOrSelf())).mapType(() => {
+    functor: ([a, b]) =>
+      Type.combine(a.reduced().sameAs(b.reduced())).mapType(() => {
         const resultColumnSize =
           a.columnSize === 'unknown' || b.columnSize === 'unknown'
             ? 'unknown'
             : (a.columnSize || 1) + (b.columnSize || 1);
-        return t.column(a.reducedOrSelf(), resultColumnSize);
+        return t.column(a.reduced(), resultColumnSize);
       }),
   },
   first: {
     argCount: 1,
     argCardinalities: [2],
-    fnValues: (args: Value[]) => {
-      const [a] = args;
-      const aData = a.getData();
-      const aElements = Array.isArray(aData) ? aData : [aData];
-      return fromJS(aElements[0]);
-    },
-    functor: ([a]) => Type.combine(a.reducedOrSelf()),
+    fnValues: ([arg]: Value[]) => getColumnLike(arg).atIndex(0),
+    functor: ([a]) => a.reduced(),
   },
   last: {
     argCount: 1,
     argCardinalities: [2],
-    fnValues: (args: Value[]) => {
-      const [a] = args;
-      const aData = a.getData();
-      const aElements = Array.isArray(aData) ? aData : [aData];
-      return fromJS(aElements[aElements.length - 1]);
+    fnValues: ([arg]: Value[]) => {
+      const col = getColumnLike(arg);
+      return col.atIndex(col.rowCount - 1);
     },
-    functor: ([a]) => Type.combine(a.reducedOrSelf()),
+    functor: ([a]) => Type.combine(a.reduced()),
   },
   count: {
-    argCount: 1,
-    argCardinalities: [2],
-    fnValues: ([a]: Value[]) => {
-      const aData = a.getData();
-      return fromJS(Array.isArray(aData) ? aData.length : 1);
-    },
-    functor: () => t.number(),
+    aliasFor: 'len',
   },
   countif: {
     argCount: 1,
     argCardinalities: [2],
-    fnValues: (args: Value[]) => {
-      const [a] = args;
-      const aData = a.getData();
-      const aElements = Array.isArray(aData) ? aData : [aData];
+    fnValues: ([a]: Value[]) => {
+      const aData = getColumnLike(a).getData() as OneResult[];
       return fromJS(
-        aElements.reduce<number>(
-          (count, elem) => (elem.valueOf() ? count + 1 : count),
-          0
-        )
+        aData.reduce((count, elem) => (elem.valueOf() ? count + 1 : count), 0)
       );
     },
-    functor: ([a]) =>
-      Type.combine(a.reducedOrSelf().isScalar('boolean'), t.number()),
+    functor: ([a]) => Type.combine(a.reduced().isScalar('boolean'), t.number()),
   },
   stepgrowth: {
     argCount: 1,
     argCardinalities: [2],
-    fn: (a: number[]) =>
+    fn: ([a]: number[][]) =>
       a.map((item, index) => {
         const previous = a[index - 1] ?? 0;
         return item - previous;
@@ -103,7 +96,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
   grow: {
     argCount: 3,
     argCardinalities: [1, 1, 2],
-    fn: (initial: number, growthRate: number, { length }: unknown[]) =>
+    fn: ([initial, growthRate, { length }]) =>
       Array.from({ length }, (_, i) => {
         const growth = (1 + growthRate) ** i;
         return initial * growth;
@@ -119,15 +112,15 @@ export const listOperators: Record<string, BuiltinSpec> = {
     argCount: 1,
     argCardinalities: [3],
     fnValues: ([_matrix]) => {
-      const matrix = getInstanceof(_matrix, Column);
+      const matrix = getColumnLike(_matrix);
       const matrixWidth = matrix.rowCount;
-      const matrixHeight = getInstanceof(matrix.values[0], Column).rowCount;
+      const matrixHeight = getColumnLike(matrix.values[0]).rowCount;
 
       return Column.fromValues(
         Array.from({ length: matrixHeight }, (_, y) =>
           Column.fromValues(
             Array.from({ length: matrixWidth }, (_, x) =>
-              getDefined((matrix.values[x] as Column).values[y])
+              getDefined((matrix.values[x] as ColumnLike).values[y])
             )
           )
         )
@@ -146,25 +139,22 @@ export const listOperators: Record<string, BuiltinSpec> = {
 
   sort: {
     argCount: 1,
-    functorNoAutomap: ([column]) => column.isColumn(),
-    fnValuesNoAutomap: ([_column]) => {
-      const column = getInstanceof(_column, Column);
-      return column.sort();
-    },
+    argCardinalities: [2],
+    functor: ([column]) => column.isColumn(),
+    fnValues: ([column]) => ValueTransforms.sort(getColumnLike(column)),
   },
 
   unique: {
     argCount: 1,
-    functorNoAutomap: ([column]) =>
-      Type.combine(column.isColumn(), (column) =>
-        produce(column, (column) => {
+    argCardinalities: [2],
+    functor: ([column]) =>
+      Type.combine(
+        column.isColumn(),
+        produce((column) => {
           column.columnSize = 'unknown';
         })
       ),
-    fnValuesNoAutomap: ([_column]) => {
-      const column = getInstanceof(_column, Column);
-      return column.unique();
-    },
+    fnValues: ([column]) => ValueTransforms.unique(getColumnLike(column)),
   },
 
   reverse: {
@@ -173,9 +163,10 @@ export const listOperators: Record<string, BuiltinSpec> = {
       Type.either(column.isColumn(), column.isTable()),
     fnValuesNoAutomap: ([column]) => {
       if (column instanceof Table) {
-        return column.mapColumns((column) => column.reverse());
+        return column.mapColumns((column) => ValueTransforms.reverse(column));
+      } else {
+        return ValueTransforms.reverse(getColumnLike(column));
       }
-      return getInstanceof(column, Column).reverse();
     },
   },
 
@@ -197,7 +188,10 @@ export const listOperators: Record<string, BuiltinSpec> = {
       );
 
       return table.mapColumns((column) =>
-        Column.fromValues(column.values.filter((_, i) => indices.includes(i)))
+        Column.fromValues(
+          column.values.filter((_, i) => indices.includes(i)),
+          []
+        )
       );
     },
     functor: ([upperBound, table, columnName]) =>

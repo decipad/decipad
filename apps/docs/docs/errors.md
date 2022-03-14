@@ -10,7 +10,7 @@ sidebar_position: 490
 Don't know how to convert between units cup and grams
 :::
 
-You will get this error message when you cannot convert in between units.
+You will get this error message when you cannot convert between units.
 
 ```deci live
 1 cup in gram
@@ -30,14 +30,14 @@ FlourDensity = 0.8 g/ml
 ## Column contains inconsistent type
 
 :::caution `column-contains-inconsistent-type`
-Column cannot contain both oranges and pears
+Column cannot contain both ft and cm
 :::
 
 We don't support having multiple types in the same column.
 
 ```deci live
-[1 orange, 2 pears]
-==> Column cannot contain both oranges and pears
+[1 ft, 2 cm]
+==> Column cannot contain both ft and cm
 ```
 
 You can organise them in different columns:
@@ -73,7 +73,7 @@ You can also get this error if you try to perform an operation in incompatible u
 ==> This operation requires compatible units
 ```
 
-This is because different months have different amount of days.
+This is because different months have different amounts of days.
 
 ```deci live
 DaysInMonth = 31 days
@@ -92,6 +92,53 @@ You are calling a function with a wrong argument. For instance in the function b
 ```deci live
 containsdate(5, date(2050-Feb-02 15:30))
 ==> This operation requires a range and a number was entered
+```
+
+## Expected primitive
+
+:::caution `expected-primitive`
+This operation requires a primitive value (string, number, boolean or date) and a table was entered
+:::
+
+You are trying to use an operation that requires a primitive value, for example searching a matrix. To solve this you need to pass in a primitive value, such as a string, number, boolean, or date.
+
+## Complex expression in exponent
+
+:::caution `complex-expression-exponent`
+The exponent must be a simple expression
+:::
+
+The power component in an exponentiation can only be a simple expression (a number or expression composed of built-in functions).
+
+```deci live
+(30 m)**([1,2,3])
+==> Complex expressions not supported in exponents
+```
+
+## Sequence step must not be zero
+
+:::caution `sequence-step-zero`
+The step value on a sequence must not be zero
+
+A sequence can have an optional argument specifying its step, which
+cannot be zero.
+
+```deci live
+[1 .. 3 by 0]
+==> Sequence step must not be zero
+```
+
+## Invalid step in sequence
+
+:::caution `invalid-sequence-step`
+The step of a sequence must be compatible with the sequence
+
+If you specify a step for an ascending sequence, it must be positive. If
+you specify a step for a descending sequence, it must be negative.
+
+```deci live
+[1 .. 3 by -1]
+==> Invalid step in sequence: sequence is ascending but step is negative
 ```
 
 ## Expected arg count
@@ -179,9 +226,9 @@ Date + 1 year
 Expected table and associated column
 :::
 
-You passed a column that's not associated to the table.
+You passed a column that's not associated with that table.
 
-When creating a table, its columns are inherently associated to it. Functions such as `splitby` need this association.
+When creating a table, its columns are inherently associated with it. Functions such as `splitby` need this association.
 
 ```deci live
 OtherTable = {
@@ -223,7 +270,12 @@ Syntax Error
 
 The calculation you wrote is not valid in the language.
 
-You may have miss-spelled something, or even tried to insert data in a way what is not supported yet:
+You may have miss-spelled something, or even tried to insert data in a way that is not supported yet:
+
+    Final Cost = 8000 €
+    Final_Cost = 8000 €
+
+doesn't work because variables for now can't use spaces, symbols, and they are case sensitive.
 
     1==2 ? 10 : 20
 
@@ -257,7 +309,7 @@ The name VariableName is already being used. You cannot have duplicate names
 
 You named two variables with the same name. One of the biggest advantages of Decipad is how descriptive it is. Your reader will probably feel like they can truly understand your thought process.
 
-A big part of that is the name you give to your calculations. So, while in a hurry you might just want to call everything `Monies` or `Funds`, that makes it quite confusing to those reading.
+A big part of that is the name you give to your calculations. So, while in a hurry you might just want to call everything `Monies` or `Funds`, which makes it quite confusing to those reading.
 
 So we require you to use descriptive names for your variables, to make your notebooks easier to understand.
 

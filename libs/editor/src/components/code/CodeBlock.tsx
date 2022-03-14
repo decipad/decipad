@@ -1,23 +1,25 @@
+import { ELEMENT_CODE_BLOCK } from '@decipad/editor-types';
 import { organisms } from '@decipad/ui';
-import { PlateComponent } from '../../utils/components';
+import { PlateComponent } from '../../types';
+import { DraggableBlock } from '../block-management';
 
 export const CodeBlock: PlateComponent = ({
   attributes,
   children,
   element,
 }) => {
-  if (!element) {
-    throw new Error('CodeBlock is not a leaf');
+  if (!element || element.type !== ELEMENT_CODE_BLOCK) {
+    throw new Error('CodeBlock is meant to render code block elements');
   }
-
   if ('data-slate-leaf' in attributes) {
     throw new Error('CodeBlock is not a leaf');
   }
 
-  // A code block has at least one line.
   return (
     <div {...attributes}>
-      <organisms.CodeBlock>{children}</organisms.CodeBlock>
+      <DraggableBlock blockKind="codeBlock" element={element}>
+        <organisms.CodeBlock>{children}</organisms.CodeBlock>
+      </DraggableBlock>
     </div>
   );
 };

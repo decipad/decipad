@@ -15,6 +15,10 @@ export type ErrSpec =
       expectedButGot: [Type | string, Type | string];
     }
   | {
+      errType: 'expected-primitive';
+      butGot: Type;
+    }
+  | {
       errType: 'expected-arg-count';
       expectedArgCount: [string, number, number];
     }
@@ -63,6 +67,25 @@ export type ErrSpec =
   | {
       errType: 'duplicated-name';
       duplicatedName: string;
+    }
+  | {
+      errType: 'expected-associated-column';
+      gotColumn: Type;
+    }
+  | {
+      errType: 'complex-expression-exponent';
+    }
+  | {
+      errType: 'sequence-step-zero';
+    }
+  | {
+      errType: 'invalid-sequence-step';
+      start: number;
+      end: number;
+      by: number;
+    }
+  | {
+      errType: 'no-previous-statement';
     };
 
 // exhaustive switch
@@ -82,6 +105,11 @@ function specToString(spec: ErrSpec): string {
       );
 
       return `This operation requires a ${expected} and a ${got} was entered`;
+    }
+    case 'expected-primitive': {
+      const got = spec.butGot.toBasicString();
+
+      return `This operation requires a primitive value (string, number, boolean or date) and a ${got} was entered`;
     }
     case 'expected-unit': {
       return 'This operation requires compatible units';
@@ -131,6 +159,23 @@ function specToString(spec: ErrSpec): string {
     case 'duplicated-name': {
       return `The name ${spec.duplicatedName} is already being used. You cannot have duplicate names`;
     }
+    case 'expected-associated-column': {
+      return `Expected a column associated to a table`;
+    }
+    case 'complex-expression-exponent': {
+      return `Complex expressions not supported in exponents`;
+    }
+    case 'sequence-step-zero': {
+      return `Sequence step must not be zero`;
+    }
+    case 'invalid-sequence-step': {
+      const dir = spec.start < spec.end ? 'ascending' : 'descending';
+      const stepSignal = Math.sign(spec.by) > 0 ? 'positive' : 'negative';
+      return `Invalid step in sequence: sequence is ${dir} but step is ${stepSignal}`;
+    }
+    case 'no-previous-statement': {
+      return 'No previous statement';
+    }
   }
 }
 
@@ -163,6 +208,10 @@ export class InferError {
       errType: 'expected-but-got',
       expectedButGot: [expected, got],
     });
+  }
+
+  static expectedPrimitive(butGot: Type): InferError {
+    return new InferError({ errType: 'expected-primitive', butGot });
   }
 
   static expectedArgCount(
@@ -262,6 +311,40 @@ export class InferError {
     return new InferError({
       errType: 'duplicated-name',
       duplicatedName,
+    });
+  }
+
+  static expectedAssociatedColumn(gotColumn: Type) {
+    return new InferError({
+      errType: 'expected-associated-column',
+      gotColumn,
+    });
+  }
+
+  static complexExpressionExponent() {
+    return new InferError({
+      errType: 'complex-expression-exponent',
+    });
+  }
+
+  static sequenceStepZero() {
+    return new InferError({
+      errType: 'sequence-step-zero',
+    });
+  }
+
+  static invalidSequenceStep(start: number, end: number, by: number) {
+    return new InferError({
+      errType: 'invalid-sequence-step',
+      start,
+      end,
+      by,
+    });
+  }
+
+  static noPreviousStatement() {
+    return new InferError({
+      errType: 'no-previous-statement',
     });
   }
 

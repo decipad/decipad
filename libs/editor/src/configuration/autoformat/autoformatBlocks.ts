@@ -1,11 +1,10 @@
+import { AutoformatRule, TEditor } from '@udecode/plate';
 import {
-  AutoformatRule,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CODE_BLOCK,
   ELEMENT_H2,
   ELEMENT_H3,
-  TEditor,
-} from '@udecode/plate';
+} from '@decipad/editor-types';
 import { insertCodeBlockBelowOrReplace } from '../../utils/codeBlock';
 import { requireCollapsedSelection } from '../../utils/selection';
 import { doesSelectionAllowTextStyling } from './doesSelectionAllowTextStyling';

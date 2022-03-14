@@ -1,7 +1,7 @@
-import { AST } from '..';
+import { AST, SyntaxError, BracketError } from '..';
 import { walk, getIdentifierString, getDefined } from '../utils';
 import { ParseRet } from './parse';
-import { SyntaxError, ValueLocation } from './types';
+import { ValueLocation } from './types';
 
 export const stringifyLoc = (loc: ValueLocation) => loc.join('/');
 export const parseLoc = (loc: string) => {
@@ -110,6 +110,10 @@ export const getDefinedSymbol = (stmt: AST.Statement) => {
       return `var:${getIdentifierString(stmt.args[0])}`;
     case 'function-definition':
       return `fn:${getIdentifierString(stmt.args[0])}`;
+    case 'categories':
+      return `var:${getIdentifierString(stmt.args[0])}`;
+    case 'matrix-assign':
+      return `var:${getIdentifierString(stmt.args[0])}`;
     default:
       return null;
   }
@@ -138,6 +142,16 @@ export const getAllSymbolsDefined = (blocks: AST.Block[]) =>
       return [];
     })
   );
+
+export function* getSymbolsDefinedInLocs(
+  program: AST.Block[],
+  locs: ValueLocation[]
+) {
+  for (const loc of locs) {
+    const sym = getDefinedSymbol(getStatement(program, loc));
+    if (sym != null) yield sym;
+  }
+}
 
 export const getReferredSymbol = (node: AST.Node) => {
   switch (node.type) {
@@ -169,6 +183,10 @@ export const findSymbolsUsed = (stmt: AST.Statement) => {
     if (sym != null) symbols.push(sym);
   });
 
+  if (stmt.type === 'matrix-assign') {
+    symbols.push(getDefined(getDefinedSymbol(stmt)));
+  }
+
   return symbols;
 };
 
@@ -176,4 +194,12 @@ export const setIntersection = <T>(setA: Set<T>, setB: Set<T>) =>
   new Set([...setA].filter((itemA) => setB.has(itemA)));
 
 export const isSyntaxError = (error: unknown): error is SyntaxError =>
-  error instanceof Error && 'token' in error;
+  error instanceof Object && 'message' in error && 'token' in error;
+
+export const isBracketError = (error: unknown): error is BracketError => {
+  return (
+    error instanceof Object &&
+    'type' in error &&
+    ('close' in error || 'open' in error)
+  );
+};

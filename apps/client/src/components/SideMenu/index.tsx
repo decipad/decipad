@@ -1,12 +1,10 @@
-import { useQuery } from '@apollo/client';
+import { Spinner } from '@chakra-ui/react';
+import { useGetWorkspaces } from '@decipad/queries';
 import { DashboardSidebar } from '@decipad/ui';
-import { GET_WORKSPACES, GetWorkspaces } from '@decipad/queries';
 import { FC } from 'react';
 import { useHistory, useRouteMatch } from 'react-router-dom';
-
-import { Spinner } from '@chakra-ui/react';
-import { WorkspacePreferences } from './WorkspacePreferences';
 import { CreateWorkspaceModal } from './CreateWorkspaceModal';
+import { WorkspacePreferences } from './WorkspacePreferences';
 
 export interface SideMenuProps {
   workspaceId: string;
@@ -16,7 +14,7 @@ export const SideMenu = ({ workspaceId }: SideMenuProps): ReturnType<FC> => {
   const history = useHistory();
   const { url } = useRouteMatch();
 
-  const { data } = useQuery<GetWorkspaces>(GET_WORKSPACES);
+  const { data } = useGetWorkspaces();
   if (!data) {
     return <Spinner />;
   }
@@ -35,20 +33,20 @@ export const SideMenu = ({ workspaceId }: SideMenuProps): ReturnType<FC> => {
         Heading="h1"
         activeWorkspace={{
           ...currentWorkspace,
-          href: `/workspaces/${currentWorkspace.id}`,
+          href: `/w/${currentWorkspace.id}`,
           numberOfMembers: 1,
         }}
         otherWorkspaces={
           allOtherWorkspaces?.map((workspace) => ({
             ...workspace,
-            href: `/workspaces/${workspace.id}`,
+            href: `/w/${workspace.id}`,
             numberOfMembers: 1,
           })) ?? []
         }
         allNotebooksHref={url}
-        preferencesHref={`/workspaces/${currentWorkspace.id}/preferences`}
+        preferencesHref={`/w/${currentWorkspace.id}/preferences`}
         onCreateWorkspace={() =>
-          history.push(`/workspaces/${currentWorkspace.id}/create-workspace`)
+          history.push(`/w/${currentWorkspace.id}/create-workspace`)
         }
       />
       <WorkspacePreferences currentWorkspace={currentWorkspace} />

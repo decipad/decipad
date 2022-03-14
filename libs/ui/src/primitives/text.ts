@@ -1,7 +1,7 @@
 import { CSSObject, Interpolation } from '@emotion/react';
 import { cssVar, setCssVar } from './var';
 
-type TypographyStyles = Readonly<
+export type TypographyStyles = Readonly<
   Required<
     Pick<
       CSSObject,
@@ -11,7 +11,6 @@ type TypographyStyles = Readonly<
       | 'fontStyle'
       | 'fontWeight'
       | 'fontSize'
-      | 'lineHeight'
       | 'letterSpacing'
       | 'fontFeatureSettings'
     > & {
@@ -28,27 +27,28 @@ const hFontFamily: TypographyStyles['fontFamily'] =
   '"Neue Haas Grotesk Display Pro", Inter, Helvetica, "Open Sans", sans-serif';
 
 const hDefault: TypographyStyles = {
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+  ...setCssVar('currentTextColor', cssVar('normalTextColor')),
   color: cssVar('currentTextColor'),
   fontFamily: hFontFamily,
   fontStyle: 'normal',
   fontWeight: 600,
   fontSize: `${24 / usualRemPxs}rem`,
-  lineHeight: 1,
+  lineHeight: 1.3,
   letterSpacing: '0.01em',
   fontFeatureSettings: 'unset',
 };
 
 export const display: TypographyStyles = {
   ...hDefault,
+  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   fontSize: `${36 / usualRemPxs}rem`,
   lineHeight: 1.13,
   fontFeatureSettings: "'ss04' on, 'ss08' on, 'ss06' on",
 };
 export const h1: TypographyStyles = {
   ...hDefault,
+  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   fontSize: `${24 / usualRemPxs}rem`,
-  lineHeight: 1.3,
   fontFeatureSettings: "'ss04' on, 'ss02' on",
 };
 export const h2: TypographyStyles = {
@@ -143,6 +143,13 @@ export const p24Bold: TypographyStyles = {
   ...pDefault,
   fontWeight: 600,
   fontSize: `${24 / usualRemPxs}rem`,
+};
+export const p32Medium: TypographyStyles = {
+  ...pDefault,
+  fontWeight: 500,
+  fontSize: `${32 / usualRemPxs}rem`,
+  lineHeight: 1.36,
+  letterSpacing: '-0.8%',
 };
 
 // monospace

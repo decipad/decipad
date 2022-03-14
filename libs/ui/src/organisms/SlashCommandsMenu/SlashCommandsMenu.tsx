@@ -1,8 +1,9 @@
+import { isEnabled } from '@decipad/feature-flags';
+import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
-import { useWindowListener } from '@decipad/react-utils';
 import { SlashCommandsMenuItem } from '../../atoms';
-import { Shapes, Table, Text } from '../../icons';
+import { Placeholder, Plot, Shapes, Table, Text } from '../../icons';
 import { SlashCommandsMenuGroup } from '../../molecules';
 import {
   black,
@@ -15,7 +16,9 @@ import { noop } from '../../utils';
 
 const SLASH_COMMANDS = [
   'calculation-block',
+  'input',
   'table',
+  'plot',
   'heading1',
   'heading2',
   'import',
@@ -35,44 +38,70 @@ type SlashCommandItem = Omit<
   readonly command: SlashCommand;
   readonly extraSearchTerms: ReadonlyArray<string>;
 };
+
+const dataItems = [
+  {
+    command: 'calculation-block',
+    title: 'Calculations',
+    description: 'Play with your data, add inputs and see results',
+    icon: <Shapes />,
+    extraSearchTerms: [
+      'deci language',
+      'calculation block',
+      'language block',
+      'model block',
+    ],
+  },
+  {
+    command: 'table',
+    title: 'Table',
+    description: 'Input your data in a table',
+    icon: <Table />,
+    extraSearchTerms: [],
+  },
+];
+
+// plots are hidden in prod
+if (isEnabled()) {
+  dataItems.push({
+    command: 'plot',
+    title: 'Plot',
+    description: 'Plot your data in a graph',
+    icon: <Plot />,
+    extraSearchTerms: [],
+  });
+}
+
 const groups: ReadonlyArray<SlashCommandGroup> = [
   {
-    title: 'Data',
+    title: 'Interactivity',
     items: [
       {
-        command: 'calculation-block',
-        title: 'Calculations',
-        description: 'Play with your data, add inputs and see results',
-        icon: <Shapes />,
-        extraSearchTerms: [
-          'deci language',
-          'calculation block',
-          'language block',
-          'model block',
-        ],
-      },
-      {
-        command: 'table',
-        title: 'Table',
-        description: 'Input data in a tabular format',
-        icon: <Table />,
+        command: 'input',
+        title: 'Number Field',
+        description: 'Add an input users can interact with',
+        icon: <Placeholder />,
         extraSearchTerms: [],
       },
     ],
+  },
+  {
+    title: 'Data',
+    items: dataItems as SlashCommandGroup['items'],
   },
   {
     title: 'Text',
     items: [
       {
         command: 'heading1',
-        title: 'Heading 1',
+        title: 'Heading',
         description: 'Add main text heading',
         icon: <Text />,
         extraSearchTerms: [],
       },
       {
         command: 'heading2',
-        title: 'Heading 2',
+        title: 'Sub-heading',
         description: 'Add secondary text heading',
         icon: <Text />,
         extraSearchTerms: [],

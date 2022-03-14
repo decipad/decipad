@@ -1,11 +1,11 @@
+import { AutoformatRule } from '@udecode/plate';
 import {
-  AutoformatRule,
   MARK_BOLD,
   MARK_CODE,
   MARK_ITALIC,
   MARK_STRIKETHROUGH,
   MARK_UNDERLINE,
-} from '@udecode/plate';
+} from '@decipad/editor-types';
 import { doesSelectionAllowTextStyling } from './doesSelectionAllowTextStyling';
 
 export const autoformatMarks: AutoformatRule[] = [

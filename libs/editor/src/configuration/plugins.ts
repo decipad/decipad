@@ -12,26 +12,37 @@ import {
   createReactPlugin,
   createResetNodePlugin,
   createTrailingBlockPlugin,
-  ELEMENT_PARAGRAPH,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { createAutoPairsPlugin } from '../plugins/AutoPairs/createAutoPairsPlugin';
-import { createCodeVariableHighlightingPlugin } from '../plugins/CodeVariableHighlighting/createCodeVariableHighlightingPlugin';
-import { createForcedLayoutPlugin } from '../plugins/ForcedLayout/createForcedLayoutPlugin';
-import { createInteractiveTablePlugin } from '../plugins/InteractiveTable/createInteractiveTablePlugin';
-import { createMarksPlugins } from '../plugins/Marks/createMarksPlugins';
-import { createLinkPlugin } from '../plugins/Link/createLinkPlugin';
-import { createNormalizeCodePlugin } from '../plugins/NormalizeCode/createNormalizeCodePlugin';
-import { createNormalizeCodeBlockPlugin } from '../plugins/NormalizeCodeBlock/createNormalizeCodeBlockPlugin';
+import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
-import { createSoftBreakPlugin } from '../plugins/createSoftBreakPlugin/createSoftBreakPlugin';
+import { createAutoPairsPlugin } from '../plugins/AutoPairs/createAutoPairsPlugin';
+import { createCodeVariableHighlightingPlugin } from '../plugins/CodeVariableHighlighting/createCodeVariableHighlightingPlugin';
+import { createSentryBreadcrumbsPlugin } from '../plugins/SentryBreadcrumbsPlugin/createSentryBreadcrumbsPlugin';
+import { createMarksPlugins } from '../plugins/Marks/createMarksPlugins';
+import { createLinkPlugin } from '../plugins/Link/createLinkPlugin';
+import { createNormalizeCodeBlockPlugin } from '../plugins/NormalizeCodeBlock/createNormalizeCodeBlockPlugin';
+import { createSoftBreakPlugin } from '../plugins/SoftBreakPlugin/createSoftBreakPlugin';
+import { createNormalizeEditorPlugin } from '../plugins/NormalizeEditor/createNormalizeEditorPlugin';
+import { createNormalizeRichTextBlockPlugin } from '../plugins/NormalizeRichTextBlock/createNormalizeRichTextBlockPlugin';
+import { createNormalizePlainTextBlockPlugin } from '../plugins/NormalizePlainTextBlock/createNormalizePlainTextBlockPlugin';
+import { createNormalizeTextPlugin } from '../plugins/NormalizeText/createNormalizeTextPlugin';
+import { createNormalizeListPlugin } from '../plugins/NormalizeListPlugin/createNormalizeListPlugin';
+import { createNormalizeVoidPlugin } from '../plugins/NormalizeVoidPlugin/createNormalizeVoidPlugin';
+import { createNormalizeLinkPlugin } from '../plugins/NormalizeLinkPlugin/createNormalizeLinkPlugin';
+import { createNormalizeElementIdPlugin } from '../plugins/NormalizeElementId/createNormalizeElementIdPlugin';
+import { createAutoFormatCodeBlockPlugin } from '../plugins/AutoFormatCodeBlock/createAutoFormatCodeBlockPlugin';
+import { createPlotPlugin } from '../plugins/Plot/createPlotPlugin';
 
 export const plugins = [
   // fundamentals
   createReactPlugin(),
   createHistoryPlugin(),
+
+  // Sentry plugin
+  createSentryBreadcrumbsPlugin(),
 
   // basic blocks
   createParagraphPlugin(),
@@ -39,15 +50,26 @@ export const plugins = [
   createHeadingPlugin({ levels: 3 }),
   createListPlugin(),
 
-  // needed for the language integration
-  createNodeIdPlugin({ idCreator: nanoid }),
-
   // custom blocks
-  createInteractiveTablePlugin(),
   createCodeBlockPlugin(),
+  createPlotPlugin(),
 
   // structure enforcement
-  createForcedLayoutPlugin(),
+  createNormalizeEditorPlugin(),
+
+  createNormalizeVoidPlugin(),
+
+  createNormalizeRichTextBlockPlugin(),
+  createNormalizePlainTextBlockPlugin(),
+  createNormalizeCodeBlockPlugin(),
+  createNormalizeListPlugin(),
+
+  createNormalizeLinkPlugin(),
+
+  createNodeIdPlugin({ idCreator: nanoid }),
+  createNormalizeElementIdPlugin(),
+  createNormalizeTextPlugin(),
+
   createTrailingBlockPlugin({ type: ELEMENT_PARAGRAPH }),
 
   // block manipulation
@@ -60,10 +82,9 @@ export const plugins = [
   ...createMarksPlugins(),
   createAutoformatPlugin(autoformatRules),
   createLinkPlugin(),
+  createAutoFormatCodeBlockPlugin(),
 
   // code editing
-  createNormalizeCodePlugin(),
-  createNormalizeCodeBlockPlugin(),
   createCodeVariableHighlightingPlugin(),
   createAutoPairsPlugin(),
 ];

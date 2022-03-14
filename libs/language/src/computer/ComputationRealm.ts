@@ -1,7 +1,8 @@
-import { AST, Table, ExternalDataMap } from '..';
+import { AST, Table, ExternalDataMap, Type } from '..';
 import { stringifyDate } from '../date';
 import { makeContext as makeInferContext } from '../infer';
-import { Realm } from '../interpreter';
+import { Realm, Value } from '../interpreter';
+import { ColumnLike, isColumnLike } from '../interpreter/Value';
 
 import {
   getStatementsToEvict,
@@ -15,7 +16,10 @@ import {
   LocationMap,
 } from './utils';
 
-type CacheContents = InBlockResult | null;
+export type CacheContents = {
+  result: InBlockResult | null;
+  value: Value | undefined;
+};
 export class ComputationRealm {
   inferContext = makeInferContext();
   interpreterRealm = new Realm(this.inferContext);
@@ -63,36 +67,49 @@ export class ComputationRealm {
 
   /** Retrieve labels (first column) for each table, indexed by table name. */
   getIndexLabels(): Map<string, string[]> {
-    const ret = new Map();
+    const labels = new Map();
 
-    for (const [name, type] of this.inferContext.stack.top.entries()) {
-      let labels: string[] | undefined;
-      if (type.indexName && type.columnTypes) {
-        const table = this.interpreterRealm.stack.top.get(name);
-        const [colType] = type.columnTypes;
-
-        if (table instanceof Table) {
-          const data = table.columns[0].getData();
-
-          if (colType.type === 'string' || colType.type === 'number') {
-            labels = (data as string[]).map((s) => String(s));
-          }
-
-          const { date } = colType;
-          if (date) {
-            labels = (data as bigint[]).map((d) => stringifyDate(d, date));
-          }
-        }
+    const addLabels = (name: string, column?: ColumnLike, cellType?: Type) => {
+      if (!column || !cellType) {
+        return;
       }
 
-      if (labels) ret.set(name, labels);
+      const data = column.getData();
+
+      if (cellType.type === 'string' || cellType.type === 'number') {
+        labels.set(
+          name,
+          (data as string[]).map((s) => String(s))
+        );
+      }
+
+      const { date } = cellType;
+      if (date) {
+        labels.set(
+          name,
+          (data as bigint[]).map((d) => stringifyDate(d, date))
+        );
+      }
+    };
+
+    for (const [
+      name,
+      type,
+    ] of this.inferContext.stack.globalVariables.entries()) {
+      const table = this.interpreterRealm.stack.globalVariables.get(name);
+
+      if (table instanceof Table) {
+        addLabels(name, table.columns[0], type.columnTypes?.[0]);
+      } else if (table != null && isColumnLike(table)) {
+        addLabels(name, table, type.cellType ?? undefined);
+      }
     }
 
-    return ret;
+    return labels;
   }
 
   addToCache(loc: ValueLocation, result: CacheContents) {
-    if (result?.type?.kind !== 'type-error') {
+    if (result.result?.type?.kind !== 'type-error') {
       this.locCache.set(loc, result);
     } else {
       this.errorLocs.add(loc);

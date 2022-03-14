@@ -3,11 +3,13 @@ import { identity, invert } from '../utils';
 
 type Converter = UnitOfMeasure['toBaseQuantity'];
 const calorie: Converter = (x) => x.mul(4184).div(1000);
+const wh: Converter = (x) => x.mul(3_600);
 
 export const units: UnitOfMeasure[] = [
   {
     name: 'joule',
     symbols: ['j'],
+    pretty: 'J',
     baseQuantity: 'energy',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
@@ -18,5 +20,13 @@ export const units: UnitOfMeasure[] = [
     baseQuantity: 'energy',
     toBaseQuantity: calorie,
     fromBaseQuantity: invert(calorie),
+  },
+  {
+    name: 'watthour',
+    symbols: ['wh'],
+    pretty: 'Wh',
+    baseQuantity: 'energy',
+    toBaseQuantity: wh,
+    fromBaseQuantity: invert(wh),
   },
 ];

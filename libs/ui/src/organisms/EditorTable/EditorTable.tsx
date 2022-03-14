@@ -1,6 +1,8 @@
-import { FC } from 'react';
 import { SerializedUnits } from '@decipad/language';
 import { noop } from '@decipad/utils';
+import { css } from '@emotion/react';
+import { FC } from 'react';
+import { EditableTableHeader, Table } from '..';
 import {
   AddTableRowButton,
   EditableTableCaption,
@@ -8,10 +10,14 @@ import {
   TableHeaderRow,
   TableRow,
 } from '../../molecules';
-import { EditableTableHeader, Table } from '..';
 import { TableCellType, TableColumn, TableData } from '../../types';
 
 const alwaysTrue = () => true;
+
+const etStyle = css({
+  marginBottom: '8px',
+  paddingBottom: '6px',
+});
 
 interface EditorTableProps {
   readOnly?: boolean;
@@ -56,7 +62,7 @@ export const EditorTable = ({
 }: EditorTableProps): ReturnType<FC> => {
   const tableLength = value.columns[0].cells.length;
   return (
-    <div>
+    <div css={etStyle}>
       <Table>
         <EditableTableCaption
           value={value.variableName}
@@ -95,7 +101,6 @@ export const EditorTable = ({
                 onRemove={() => {
                   onRemoveRow(rowIndex);
                 }}
-                readOnly={readOnly}
               >
                 {value.columns.map((column, colIndex) => {
                   return (
@@ -107,7 +112,6 @@ export const EditorTable = ({
                         onChangeCell(colIndex, rowIndex, newValue);
                       }}
                       validate={(newValue) => onValidateCell(column, newValue)}
-                      readOnly={readOnly}
                     />
                   );
                 })}
@@ -115,14 +119,12 @@ export const EditorTable = ({
             );
           })}
         </tbody>
-        {!readOnly && (
-          <tfoot>
-            <AddTableRowButton
-              colSpan={value.columns.length + 1}
-              onAddRow={onAddRow}
-            />
-          </tfoot>
-        )}
+        <tfoot>
+          <AddTableRowButton
+            colSpan={value.columns.length + 1}
+            onAddRow={onAddRow}
+          />
+        </tfoot>
       </Table>
     </div>
   );

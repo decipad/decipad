@@ -1,0 +1,10 @@
+import { ColumnLike, Value } from '../interpreter/Value';
+
+export type DimensionId = string | number;
+export interface Dimension {
+  dimensionLength: number;
+}
+
+export type MinimalHypercube = Pick<ColumnLike, 'lowLevelGet' | 'dimensions'>;
+
+export type OperationFunction = (values: Value[]) => Value;

@@ -1,20 +1,39 @@
-import Fraction from '@decipad/fraction';
+import Fraction, { FractionLike } from '@decipad/fraction';
 import produce from 'immer';
 import { getUnitByName } from './known-units';
 import { expandUnits, contractUnits } from './expand';
 import { RuntimeError } from '../interpreter';
-import { Unit, Units } from '../type/unit-type';
-import { simplifyUnits, stringifyUnits } from '../type/units';
+import { Unit, Units, TUnits } from '../type/unit-type';
+import { normalizeUnits, simplifyUnits, stringifyUnits } from '../type/units';
+import { zip } from '../utils';
 
 function areQuantityUnitsCompatible(a: Unit, b: Unit): boolean {
+  return a.unit === b.unit && a.exp.compare(b.exp) === 0;
+}
+
+function areQuantityUnitsReversible(a: Units | null, b: Units | null): boolean {
+  if (!a || !b) {
+    return false;
+  }
+
+  const sortedA = normalizeUnits(
+    baseQuantityUnits(a)?.args as Unit[]
+  ) as Unit[];
+  const sortedB = normalizeUnits(
+    baseQuantityUnits(b)?.args as Unit[]
+  ) as Unit[];
+
   return (
-    a.unit === b.unit &&
-    a.exp.compare(b.exp) === 0 &&
-    a.multiplier.compare(b.multiplier) === 0
+    sortedA.length === sortedB.length &&
+    zip(sortedA, sortedB).every(
+      ([a, b]) => a.unit === b.unit && a.exp.equals(b.exp.neg())
+    )
   );
 }
 
-function baseQuantityUnits(units: Units | null): Units | null {
+function baseQuantityUnits<TF extends FractionLike>(
+  units: TUnits<TF> | null
+): TUnits<TF> | null {
   if (units == null) {
     return units;
   }
@@ -25,7 +44,6 @@ function baseQuantityUnits(units: Units | null): Units | null {
           const knownUnit = getUnitByName(unit.unit);
           return produce(unit, (unit) => {
             unit.unit = knownUnit ? knownUnit.baseQuantity : unit.unit;
-            unit.multiplier = new Fraction(1);
           });
         });
       });
@@ -44,6 +62,10 @@ export function areUnitsConvertible(unitsA: Units, unitsB: Units): boolean {
     (baseQuantityTargetUnits?.args ?? []).length
   ) {
     return false;
+  }
+
+  if (areQuantityUnitsReversible(sourceUnits, targetUnits)) {
+    return true;
   }
 
   const pendingMatchUnits = new Set(baseQuantityTargetUnits?.args);
@@ -68,20 +90,6 @@ export function toExpandedBaseQuantity(
   return [expandedUnits, convert(n)];
 }
 
-function convertToOutputMultipliers(
-  n: Fraction,
-  fromUnits: Units | null,
-  toUnits: Units | null
-): Fraction {
-  const from = (fromUnits?.args ?? []).reduce((n, { multiplier, exp }) => {
-    return n.mul(multiplier.pow(new Fraction(exp)));
-  }, n);
-  const to = (toUnits?.args ?? []).reduce((n, { multiplier, exp }) => {
-    return n.div(multiplier.pow(new Fraction(exp)));
-  }, from);
-  return to;
-}
-
 export function fromExpandedBaseQuantity(
   n: Fraction,
   targetUnits: Units
@@ -102,14 +110,18 @@ export function convertBetweenUnits(
       )} and ${stringifyUnits(to)}`
     );
   }
+
   const [expandedUnits, expandedN] = toExpandedBaseQuantity(n, from);
   const [outputUnits, revertedN] = fromExpandedBaseQuantity(expandedN, to);
 
-  const convertedN = convertToOutputMultipliers(
-    revertedN,
-    expandedUnits,
-    outputUnits
-  );
+  if (areQuantityUnitsReversible(expandedUnits, outputUnits)) {
+    const [, revertedNReversed] = fromExpandedBaseQuantity(
+      expandedN.inverse(),
+      to
+    );
 
-  return convertedN;
+    return revertedNReversed;
+  }
+
+  return revertedN;
 }

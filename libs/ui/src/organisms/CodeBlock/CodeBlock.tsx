@@ -1,17 +1,18 @@
-import { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
-import { code, cssVar, grey250 } from '../../primitives';
+import { FC, ReactNode } from 'react';
+import { cssVar, grey200 } from '../../primitives';
+import { blockAlignment } from '../../styles';
 
-const codeBlockStyles = css(code, {
-  border: `1px solid ${grey250.rgb}`,
+const codeBlockStyles = css({
+  border: `1px solid ${grey200.rgb}`,
 
   borderRadius: '12px',
   overflow: 'hidden',
 
-  margin: '16px 0',
+  margin: `${blockAlignment.codeBlock.paddingTop} 0`,
 });
 
-const codeStyles = css(code, {
+const codeStyles = css({
   backgroundColor: cssVar('backgroundColor'),
 
   display: 'grid',

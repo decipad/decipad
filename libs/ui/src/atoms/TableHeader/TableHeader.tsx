@@ -1,9 +1,9 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { getStringType, getTypeIcon } from '../../utils';
-import { cssVar, grey250, p13Medium } from '../../primitives';
+import { cssVar, p13Medium } from '../../primitives';
 import { table } from '../../styles';
-import { TableCellType } from '../../types';
+import type { TableCellType } from '../../types';
+import { getStringType, getTypeIcon } from '../../utils';
 
 const columnStyles = css(p13Medium, {
   display: 'grid',
@@ -16,7 +16,7 @@ const columnStyles = css(p13Medium, {
     backgroundColor: cssVar('strongHighlightColor'),
   },
 
-  boxShadow: `inset 0px -2px 0px ${grey250.rgb}`,
+  boxShadow: `inset 0px -2px 0px ${cssVar('strongHighlightColor')}`,
 
   minHeight: table.thMinHeight,
   paddingLeft: table.cellSidePadding,

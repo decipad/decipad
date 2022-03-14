@@ -12,8 +12,8 @@ import {
 const meter: Unit = { unit: 'meter', exp: F(1), multiplier: F(1), known: true };
 const smeter: SerializedUnit = {
   unit: 'meter',
-  exp: '1',
-  multiplier: '1',
+  exp: { n: 1n, d: 1n, s: 1n },
+  multiplier: { n: 1n, d: 1n, s: 1n },
   known: true,
 };
 const errorCause = InferError.expectedButGot('A', 'B');
@@ -38,9 +38,9 @@ it('can stringify a type', () => {
       "unit": Object {
         "args": Array [
           Object {
-            "exp": "1",
+            "exp": Fraction(1),
             "known": true,
-            "multiplier": "1",
+            "multiplier": Fraction(1),
             "unit": "meter",
           },
         ],
@@ -53,16 +53,6 @@ it('can stringify a type', () => {
       "kind": "string",
     }
   `);
-  expect(serializeType(t.timeQuantity(['month', 'day'])))
-    .toMatchInlineSnapshot(`
-      Object {
-        "kind": "time-quantity",
-        "timeUnits": Array [
-          "month",
-          "day",
-        ],
-      }
-    `);
   expect(serializeType(t.range(t.number()))).toMatchInlineSnapshot(`
     Object {
       "kind": "range",
@@ -209,50 +199,6 @@ it('can parse a type', () => {
       columnNames: ['Hi', 'Hi2'],
     })
   ).toMatchInlineSnapshot(`"table (123) { Hi = <number>, Hi2 = <number> }"`);
-
-  expect(
-    deserializeType({
-      kind: 'time-quantity',
-      timeUnits: ['day', 'year'],
-    })
-  ).toMatchInlineSnapshot(`
-    Type {
-      "atParentIndex": null,
-      "cellType": null,
-      "columnNames": null,
-      "columnSize": null,
-      "columnTypes": null,
-      "date": null,
-      "errorCause": null,
-      "functionness": false,
-      "indexName": null,
-      "indexedBy": null,
-      "node": null,
-      "rangeOf": null,
-      "rowCellNames": null,
-      "rowCellTypes": null,
-      "tableLength": null,
-      "type": "time-quantity",
-      "unit": Object {
-        "args": Array [
-          Object {
-            "exp": Fraction(1),
-            "known": true,
-            "multiplier": Fraction(1),
-            "unit": "day",
-          },
-          Object {
-            "exp": Fraction(1),
-            "known": true,
-            "multiplier": Fraction(1),
-            "unit": "year",
-          },
-        ],
-        "type": "units",
-      },
-      Symbol(immer-draftable): true,
-    }
-  `);
 
   expect(deserializeType({ kind: 'function' })).toMatchObject({
     functionness: true,

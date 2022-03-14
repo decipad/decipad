@@ -1,41 +1,88 @@
 import { getDefined } from '@decipad/utils';
-import produce from 'immer';
 import { dequal } from 'dequal';
-import { getInstanceof, zip } from '../../utils';
-import { Column, Table, Row } from '../../interpreter/Value';
+import produce from 'immer';
+import { Realm } from '../../interpreter';
+import { compare } from '../../interpreter/compare-values';
+import { OneResult } from '../../interpreter/interpreter-types';
 import { RuntimeError } from '../../interpreter/RuntimeError';
+import {
+  Column,
+  getColumnLike,
+  isColumnLike,
+  Row,
+  Table,
+  ValueTransforms,
+} from '../../interpreter/Value';
+import { build as t, Type } from '../../type';
+import { getInstanceof, zip } from '../../utils';
 import { BuiltinSpec } from '../interfaces';
-import { Type, build as t } from '../../type';
 
 export const tableOperators: { [fname: string]: BuiltinSpec } = {
   lookup: {
     argCount: 2,
     functorNoAutomap: ([table, cond]) => {
-      return table
-        .isTable()
-        .withMinimumColumnCount(1)
-        .mapType((table) => {
-          const columnTypes = getDefined(table.columnTypes);
-          const columnNames = getDefined(table.columnNames);
+      const isBoolColumn = cond.isColumn().reduced().isScalar('boolean');
 
-          return Type.either(
-            cond.isColumn().reduced().isScalar('boolean'),
-            columnTypes[0].sameAs(cond)
-          ).mapType(() => t.row(columnTypes, columnNames));
-        });
-    },
-    fnValuesNoAutomap: ([_table, needle]) => {
-      const table = getInstanceof(_table, Table);
-      let rowIndex: number;
-      if (needle instanceof Column) {
-        rowIndex = needle.getData().findIndex(Boolean);
+      const whenTable = (table: Type) =>
+        table
+          .isTable()
+          .withMinimumColumnCount(1)
+          .mapType((table) => {
+            const columnTypes = getDefined(table.columnTypes);
+            const columnNames = getDefined(table.columnNames);
+
+            return Type.either(
+              isBoolColumn,
+              columnTypes[0].sameAs(cond)
+            ).mapType(() => t.row(columnTypes, columnNames));
+          });
+
+      if (table.cellType != null) {
+        return table.isColumn().reduced();
       } else {
+        return whenTable(table);
+      }
+    },
+    fnValuesNoAutomap: (
+      [tableOrColumn, needle],
+      [tableType] = [],
+      realm?: Realm
+    ) => {
+      const getNeedleIndexAtTable = (table: Table) => {
         const needleVal = needle.getData();
         const firstColumn = table.columns[0];
 
-        rowIndex = firstColumn.values.findIndex(
-          (value) => value.getData() === needleVal
+        return firstColumn.values.findIndex(
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (value) => compare(value.getData() as any, needleVal as any) === 0
         );
+      };
+
+      if (isColumnLike(tableOrColumn)) {
+        const originalTable = getInstanceof(
+          getDefined(realm).stack.globalVariables.get(
+            getDefined(tableType.indexedBy)
+          ),
+          Table
+        );
+
+        const index = getNeedleIndexAtTable(originalTable);
+        if (index === -1) {
+          throw new RuntimeError(
+            `Could not find a row with the given condition`
+          );
+        }
+
+        return tableOrColumn.atIndex(index);
+      }
+
+      const table = getInstanceof(tableOrColumn, Table);
+
+      let rowIndex: number;
+      if (isColumnLike(needle)) {
+        rowIndex = (needle.getData() as OneResult[]).findIndex(Boolean);
+      } else {
+        rowIndex = getNeedleIndexAtTable(table);
       }
 
       if (rowIndex === -1) {
@@ -43,7 +90,7 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
       }
 
       return Row.fromNamedCells(
-        table.columns.map((column) => column.values[rowIndex]),
+        table.columns.map((column) => column.atIndex(rowIndex)),
         table.columnNames
       );
     },
@@ -76,7 +123,10 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
 
       return Table.fromNamedColumns(
         zip(columns1, columns2).map(([c1, c2]) =>
-          Column.fromValues([...c1.values, ...c2.values])
+          Column.fromValues(
+            [...c1.values, ...c2.values],
+            c1.dimensions.slice(1)
+          )
         ),
         getDefined(columnNames)
       );
@@ -85,13 +135,14 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
 
   sortby: {
     argCount: 2,
-    functorNoAutomap: ([table, column]) =>
+    argCardinalities: [1, 2],
+    functor: ([table, column]) =>
       Type.combine(column.isColumn().withAtParentIndex(), table.isTable()),
-    fnValuesNoAutomap: ([_table, _column]) => {
-      const column = getInstanceof(_column, Column);
-      const sortMap = column.sortMap();
+    fnValues: ([_table, _column]) => {
+      const column = getColumnLike(_column);
+      const sortMap = ValueTransforms.sortMap(column);
       const table = getInstanceof(_table, Table);
-      return table.mapColumns((col) => col.applyMap(sortMap));
+      return table.mapColumns((col) => ValueTransforms.applyMap(col, sortMap));
     },
   },
 
@@ -101,15 +152,17 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
       Type.combine(
         column.isColumn().reduced().isScalar('boolean'),
         table.isTable(),
-        (table) =>
-          produce(table, (table) => {
-            table.tableLength = 'unknown';
-          })
+        produce((table) => {
+          table.tableLength = 'unknown';
+          table.indexName = null;
+        })
       ),
     fnValuesNoAutomap: ([_table, _column]) => {
-      const filterMap = getInstanceof(_column, Column).getData() as boolean[];
+      const filterMap = getColumnLike(_column).getData() as boolean[];
       const table = getInstanceof(_table, Table);
-      return table.mapColumns((col) => col.applyFilterMap(filterMap));
+      return table.mapColumns((col) =>
+        ValueTransforms.applyFilterMap(col, filterMap)
+      );
     },
   },
 };

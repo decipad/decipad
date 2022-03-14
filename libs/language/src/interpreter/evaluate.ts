@@ -1,8 +1,12 @@
 import pSeries from 'p-series';
-
 import { AST } from '..';
 import { callBuiltin } from '../builtins';
-import { getOfType, getDefined, getIdentifierString } from '../utils';
+import {
+  getOfType,
+  getDefined,
+  getIdentifierString,
+  multiplyMultipliers,
+} from '../utils';
 import { dateNodeToTimeUnit, getDateFromAstForm } from '../date';
 import { resolve as resolveData } from '../data';
 import { expandDirectiveToValue } from '../directives';
@@ -12,6 +16,10 @@ import { Scalar, Range, Date, Column, Value, UnknownValue } from './Value';
 import { evaluateTable, getProperty } from './table';
 import { evaluateData } from './data';
 import { getDateSequenceIncrement } from '../infer/sequence';
+import { RuntimeError } from '.';
+import { isPreviousRef } from '../previous-ref';
+import { evaluateMatrixRef, evaluateMatrixAssign } from '../matrix';
+import { evaluateCategories } from '../categories';
 
 // Gets a single value from an expanded AST.
 
@@ -24,7 +32,15 @@ export async function evaluate(
   switch (node.type) {
     case 'literal': {
       switch (node.args[0]) {
-        case 'number':
+        case 'number': {
+          const type = realm.maybeGetTypeAt(node);
+          if (type && type.unit) {
+            return Scalar.fromValue(
+              multiplyMultipliers(type.unit, node.args[1])
+            );
+          }
+          return Scalar.fromValue(node.args[1]);
+        }
         case 'string':
         case 'boolean': {
           return Scalar.fromValue(node.args[1]);
@@ -44,11 +60,19 @@ export async function evaluate(
     }
     case 'ref': {
       const identifier = getIdentifierString(node);
+      if (isPreviousRef(identifier)) {
+        if (realm.previousStatementValue == null) {
+          throw new RuntimeError('No previous value');
+        }
+        return realm.previousStatementValue;
+      }
       const value = realm.stack.get(identifier);
       if (value != null) {
         return value;
       }
-      return Scalar.fromValue(1);
+      const type = realm.getTypeAt(node);
+      const unit = getDefined(type.unit);
+      return Scalar.fromValue(multiplyMultipliers(unit));
     }
     case 'externalref': {
       const { value } = getDefined(realm.externalData.get(node.args[0]));
@@ -92,7 +116,7 @@ export async function evaluate(
           getDefined(realm.inferContext.nodeTypes.get(arg))
         );
         const returnType = getDefined(realm.inferContext.nodeTypes.get(node));
-        return callBuiltin(funcName, args, argTypes, returnType);
+        return callBuiltin(realm, funcName, args, argTypes, returnType);
       }
     }
     case 'range': {
@@ -145,6 +169,15 @@ export async function evaluate(
       const tableOrRow = await evaluate(realm, node.args[0]);
       return getProperty(tableOrRow, node.args[1]);
     }
+    case 'matrix-assign': {
+      return evaluateMatrixAssign(realm, node);
+    }
+    case 'matrix-ref': {
+      return evaluateMatrixRef(realm, node);
+    }
+    case 'categories': {
+      return evaluateCategories(realm, node);
+    }
     case 'function-definition': {
       const funcName = getIdentifierString(getDefined(node.args[0]));
       realm.functions.set(funcName, node);
@@ -161,9 +194,17 @@ export async function evaluate(
     }
     case 'directive': {
       const [name, ...args] = node.args;
-      return expandDirectiveToValue(realm, name, args);
+      return expandDirectiveToValue(node, realm, name, args);
     }
   }
+}
+
+export async function evaluateStatement(
+  realm: Realm,
+  statement: AST.Statement
+) {
+  const value = await evaluate(realm, statement);
+  return value;
 }
 
 export async function evaluateBlock(
@@ -173,7 +214,7 @@ export async function evaluateBlock(
   let previous;
   for (const statement of block.args) {
     // eslint-disable-next-line no-await-in-loop
-    previous = await evaluate(realm, statement);
+    previous = await evaluateStatement(realm, statement);
   }
 
   return getDefined(previous, 'panic: Unexpected empty block');

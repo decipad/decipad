@@ -1,12 +1,11 @@
-import { useState, useEffect, useCallback } from 'react';
-import { nanoid } from 'nanoid';
-import { Transforms } from 'slate';
-import { TEditor } from '@udecode/plate';
-import { useToasts } from 'react-toast-notifications';
+import { Editor, ELEMENT_FETCH } from '@decipad/editor-types';
 import camelcase from 'camelcase';
+import { nanoid } from 'nanoid';
+import { useCallback, useEffect, useState } from 'react';
+import { useToasts } from 'react-toast-notifications';
+import { Editor as SlateEditor, Transforms } from 'slate';
 import slug from 'slug';
 import * as upload from './upload';
-import { ELEMENT_FETCH } from '../../utils/elementTypes';
 
 export interface OneFileUploadState {
   file: File;
@@ -25,11 +24,11 @@ export type UploadState = OneFileUploadState[];
 
 export interface UploadDataOptions {
   file: File;
-  padId: string;
+  notebookId: string;
 }
 
 interface UploadDataPluginOptions {
-  editor: TEditor | undefined;
+  editor: Editor | undefined;
 }
 
 interface UseUploadDataPluginReturn {
@@ -45,11 +44,11 @@ export const useUploadDataPlugin = ({
   const { addToast } = useToasts();
 
   const startUpload = useCallback(
-    ({ file, padId }: UploadDataOptions) => {
+    ({ file, notebookId }: UploadDataOptions) => {
       const newUploadState = [...uploadState].concat([
         {
           file,
-          padId,
+          padId: notebookId,
           filename: file.name,
           handling: false,
           loading: false,
@@ -105,7 +104,7 @@ export const useUploadDataPlugin = ({
             fileType: file.file.type,
           });
         } catch (err) {
-          file.error = err.message;
+          file.error = (err as Error).message;
         }
         if (!file.error) {
           const index = uploadState.findIndex((f) => f === file);
@@ -123,7 +122,7 @@ export const useUploadDataPlugin = ({
 };
 
 function insertFileInDoc(
-  editor: TEditor | undefined,
+  editor: Editor | undefined,
   {
     url,
     fileName,
@@ -143,8 +142,8 @@ function insertFileInDoc(
     ],
   };
   if (editor) {
-    Transforms.insertNodes(editor, [block]);
-    Transforms.move(editor);
+    Transforms.insertNodes(editor as unknown as SlateEditor, [block]);
+    Transforms.move(editor as unknown as SlateEditor);
   }
 }
 

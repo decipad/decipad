@@ -39,7 +39,7 @@ You can now calculate quotes:
 ```deci live
 Quote = {
   Name = ["Bhakta Construction", "Precido Builders", "MBD Firm"],
-  Price = [750 £/sqft, 900 £/sqft, 435 £/sqft]
+  Price = [750 gbp/sqft, 900 gbp/sqft, 435 gbp/sqft]
 }
 Job = {
   Name = ["Small", "Medium", "Large"],
@@ -51,8 +51,8 @@ Quote.Price * Job.Size
 
 Using dimensions has two main advantages:
 
-1.  You will be able to add and remove characterics without breaking your notebook
-2.  In the future, you will be able to re-use dimensions across all of your notebooks
+1.  You will be able to add and remove characteristics without breaking your notebook
+2.  In the future, you will be able to re-use dimensions across your notebooks
 
 ## Converting Units
 
@@ -76,4 +76,4 @@ InMeters = {
 
 ## Supported units
 
-[Here is a list of all the units Decipad knows](/docs/supported-units).
+[Here is a list of all the units Decipad knows](/docs/language/units/supported-units).

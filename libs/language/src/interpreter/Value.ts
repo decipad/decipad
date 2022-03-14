@@ -1,29 +1,55 @@
 /* eslint-disable no-underscore-dangle */
 import Fraction from '@decipad/fraction';
 import { unzip } from '@decipad/utils';
-import { singular } from 'pluralize';
-import { Time, Interpreter, Units } from '..';
+import { DeepReadonly } from 'utility-types';
+import { Interpreter, Time } from '..';
+import {
+  addTimeQuantity,
+  cleanDate,
+  getSpecificity,
+  TimeQuantity,
+} from '../date';
+import { Dimension, EmptyColumn, lowLevelGet } from '../lazy';
 import {
   AnyMapping,
   anyMappingToMap,
   filterUnzipped,
   getDefined,
-  getInstanceof,
 } from '../utils';
-import {
-  addTimeQuantity,
-  cleanDate,
-  getSpecificity,
-  sortTimeUnits,
-  timeUnitFromUnit,
-} from '../date';
-import { compare } from './compare-values';
-import { Unknown } from './Unknown';
 import { RuntimeError } from '.';
+import { Unknown } from './Unknown';
+import * as ValueTransforms from './ValueTransforms';
+
+export { ValueTransforms };
+export { DateValue as Date };
 
 export interface Value {
   getData(): Interpreter.OneResult;
 }
+
+export interface ColumnLike extends Value {
+  values: DeepReadonly<Value[]>;
+  atIndex(i: number): DeepReadonly<Value>;
+  rowCount: number;
+  getData(): Interpreter.OneResult;
+  lowLevelGet(...keys: number[]): Value;
+  dimensions: Dimension[];
+}
+
+export const isColumnLike = (thing: Value): thing is ColumnLike => {
+  const col = thing as ColumnLike;
+  return typeof col.lowLevelGet === 'function';
+};
+
+export const getColumnLike = (
+  thing: Value,
+  message = 'panic: expected column-like value'
+): ColumnLike => {
+  if (!isColumnLike(thing)) {
+    throw new Error(message);
+  }
+  return thing;
+};
 
 export const UnknownValue: Value = {
   getData() {
@@ -38,10 +64,8 @@ export type NonColumn =
   | BooleanValue
   | Range
   | DateValue
-  | TimeQuantity
   | Table
   | Row;
-export type AnyValue = NonColumn | Column;
 
 const MAX_ITERATIONS = 10_000; // Failsafe
 
@@ -158,64 +182,6 @@ class DateValue implements Value {
   }
 }
 
-export { DateValue as Date };
-
-export class TimeQuantity implements Value {
-  timeUnits = new Map<Time.Unit, bigint>();
-  timeUnitsDiff = new Map<Time.Unit, bigint>();
-
-  constructor(
-    timeUnits: TimeQuantity['timeUnits'] | Partial<Record<Time.Unit, bigint>>,
-    timeUnitsDiff?:
-      | TimeQuantity['timeUnits']
-      | Partial<Record<Time.Unit, bigint>>
-  ) {
-    {
-      const entries =
-        timeUnits instanceof Map
-          ? timeUnits.entries()
-          : (Object.entries(timeUnits) as Iterable<[Time.Unit, bigint]>);
-
-      const unsorted = new Map(entries);
-      for (const unit of sortTimeUnits(unsorted.keys())) {
-        this.timeUnits.set(
-          timeUnitFromUnit(unit),
-          getDefined(unsorted.get(unit))
-        );
-      }
-    }
-
-    if (timeUnitsDiff) {
-      const entries =
-        timeUnitsDiff instanceof Map
-          ? timeUnitsDiff.entries()
-          : (Object.entries(timeUnitsDiff) as Iterable<[Time.Unit, bigint]>);
-
-      const unsorted = new Map(entries);
-      for (const unit of sortTimeUnits(unsorted.keys())) {
-        this.timeUnitsDiff.set(
-          timeUnitFromUnit(unit),
-          getDefined(unsorted.get(unit))
-        );
-      }
-    }
-  }
-
-  static fromUnits(number: bigint, units: Units): TimeQuantity {
-    if (units.args.length !== 1) {
-      throw new RuntimeError(
-        'Cannot construct time quantity from more than one unit of time'
-      );
-    }
-    const unit = singular(units.args[0].unit);
-    return new TimeQuantity({ [unit]: number });
-  }
-
-  getData() {
-    return Array.from(this.timeUnits.entries());
-  }
-}
-
 export class Range implements Value {
   start: Value;
   end: Value;
@@ -248,30 +214,62 @@ export class Range implements Value {
 export type SliceRange = [start: number, end: number];
 export type SlicesMap = SliceRange[];
 
-export class Column implements Value {
-  readonly _values: Value[];
+export class Column implements ColumnLike {
+  readonly _values: DeepReadonly<Value[]>;
 
-  constructor(values: Column['values']) {
+  constructor(values: DeepReadonly<Column['values']>) {
     this._values = values;
   }
 
-  static fromValues(values: Value[]): Column {
+  get dimensions() {
+    const contents = this.values[0];
+
+    if (isColumnLike(contents)) {
+      return [{ dimensionLength: this.rowCount }, ...contents.dimensions];
+    } else {
+      return [{ dimensionLength: this.rowCount }];
+    }
+  }
+
+  lowLevelGet(...keys: number[]) {
+    return lowLevelGet(this.atIndex(keys[0]), keys.slice(1));
+  }
+
+  /**
+   * Create a column from the values inside. Empty columns return a special value.
+   */
+  static fromValues(
+    values: DeepReadonly<Value[]>,
+    innerDimensions?: Dimension[]
+  ): ColumnLike {
+    if (values.length === 0) {
+      if (innerDimensions) {
+        // We can create a column with no values
+        return new EmptyColumn(innerDimensions);
+      }
+      throw new Error('panic: Empty columns are forbidden');
+    }
     return new Column(values);
   }
 
-  static fromSequence(
-    startV: Value,
-    endV: Value,
-    byV: Value = Scalar.fromValue(1)
-  ): Column {
-    const [start, end, by] = [startV, endV, byV].map(
-      (val) => val.getData() as Fraction
-    );
+  static fromSequence(startV: Value, endV: Value, byV?: Value): ColumnLike {
+    const [start, end] = [startV, endV].map((val) => val.getData() as Fraction);
+
+    const by = byV
+      ? (byV.getData() as Fraction)
+      : start.compare(end) < 0
+      ? new Fraction(1)
+      : new Fraction(-1);
 
     const array = [];
     let iterations = 0;
 
-    for (let i = start; i.compare(end) <= 0; i = i.add(by)) {
+    // helper to allow decreasing sequences
+    const cmpFn = (s: Fraction, e: Fraction, i: Fraction) => {
+      return s.compare(e) < 0 ? i.compare(e) <= 0 : i.compare(e) >= 0;
+    };
+
+    for (let i = start; cmpFn(start, end, i); i = i.add(by)) {
       if (++iterations > MAX_ITERATIONS) {
         throw new RuntimeError(
           `A maximum number of ${MAX_ITERATIONS} has been reached in sequence. Check for an unbound sequence in your code.`
@@ -287,17 +285,30 @@ export class Column implements Value {
     startD: DateValue,
     endD: DateValue,
     by: Time.Unit
-  ): Column {
-    const start = startD.getData();
-    const end = endD.getEnd();
+  ): ColumnLike {
+    let start = startD.getData();
+    let end = endD.getData();
+    if (end >= start) {
+      end = endD.getEnd();
+    } else {
+      start = startD.getEnd();
+    }
+
     const spec = getSpecificity(by);
 
     const array = [];
 
+    // helper to allow decreasing date sequences
+    const cmpFn = (s: bigint, e: bigint, i: bigint) => {
+      return s < e ? i <= e : i >= e;
+    };
+
+    const signal = start < end ? 1 : -1;
+    const add = new TimeQuantity({ [by]: 1 * signal });
     for (
       let cur = start;
-      cur <= end;
-      cur = addTimeQuantity(cur, new TimeQuantity({ [by]: 1 }))
+      cmpFn(start, end, cur);
+      cur = addTimeQuantity(cur, add)
     ) {
       array.push(DateValue.fromDateAndSpecificity(cur, spec));
     }
@@ -320,68 +331,6 @@ export class Column implements Value {
   getData(): Interpreter.OneResult[] {
     return this.values.map((value) => value.getData());
   }
-
-  filterMap(fn: (value: Value, index?: number) => boolean): boolean[] {
-    return this.values.map(fn);
-  }
-
-  sortMap(): number[] {
-    const unsortedIndexes = Array.from({ length: this.rowCount }, (_, i) => i);
-    return unsortedIndexes.sort((aIndex, bIndex) => {
-      return compare(this.values[aIndex], this.values[bIndex]);
-    });
-  }
-
-  sort(): Column {
-    return MappedColumn.fromColumnAndMap(this, this.sortMap());
-  }
-
-  unique(): Column {
-    const sorted = this.sort();
-    const slices = sorted.contiguousSlices().map(([index]) => index);
-    return sorted.applyMap(slices);
-  }
-
-  reverseMap() {
-    const length = this.rowCount;
-    return Array.from({ length: this.values.length }, (_, i) => length - i - 1);
-  }
-
-  reverse(): Column {
-    return MappedColumn.fromColumnAndMap(this, this.reverseMap());
-  }
-
-  slice(begin: number, end: number): ColumnSlice {
-    return ColumnSlice.fromColumnAndRange(this, begin, end);
-  }
-
-  applyMap(map: number[]): Column {
-    return MappedColumn.fromColumnAndMap(this, map);
-  }
-
-  applyFilterMap(map: boolean[]): Column {
-    return FilteredColumn.fromColumnAndMap(this, map);
-  }
-
-  contiguousSlices(): SlicesMap {
-    const slices: SlicesMap = [];
-    let lastValue: undefined | Value;
-    let nextSliceBeginsAt = 0;
-    this.values.forEach((currentValue, index) => {
-      if (lastValue && compare(lastValue, currentValue) !== 0) {
-        // at the beginning of a new slice
-        slices.push([nextSliceBeginsAt, index - 1]);
-        nextSliceBeginsAt = index;
-      }
-      lastValue = currentValue;
-    });
-
-    if (nextSliceBeginsAt <= this.values.length - 1) {
-      slices.push([nextSliceBeginsAt, this.values.length - 1]);
-    }
-
-    return slices;
-  }
 }
 
 export class ColumnSlice extends Column {
@@ -394,7 +343,7 @@ export class ColumnSlice extends Column {
     this.end = end;
   }
 
-  static fromColumnAndRange(column: Column, begin: number, end: number) {
+  static fromColumnAndRange(column: ColumnLike, begin: number, end: number) {
     return new ColumnSlice(column.values, begin, end);
   }
 
@@ -406,7 +355,7 @@ export class ColumnSlice extends Column {
 export class MappedColumn extends Column {
   private map: number[];
 
-  constructor(values: Column['values'], map: number[]) {
+  constructor(values: DeepReadonly<Column['values']>, map: number[]) {
     super(values);
     this.map = map;
   }
@@ -415,7 +364,7 @@ export class MappedColumn extends Column {
     return this.map.map((index) => this._values[index]);
   }
 
-  static fromColumnAndMap(column: Column, map: number[]): MappedColumn {
+  static fromColumnAndMap(column: ColumnLike, map: number[]): MappedColumn {
     return new MappedColumn(column.values, map);
   }
 }
@@ -440,26 +389,31 @@ export class FilteredColumn extends Column {
     });
   }
 
-  static fromColumnAndMap(column: Column, map: boolean[]): FilteredColumn {
+  static fromColumnAndMap(column: ColumnLike, map: boolean[]): FilteredColumn {
     return new FilteredColumn(column.values, map);
   }
 }
 
 export class Table implements Value {
-  columns: Column[];
+  columns: ColumnLike[];
   columnNames: string[];
 
-  constructor(values: Column[], columnNames: string[]) {
-    this.columns = values;
+  constructor(columns: ColumnLike[], columnNames: string[]) {
+    if (columns.length === 0 || columnNames.length === 0) {
+      throw new Error('panic: unexpected empty table');
+    }
+    this.columns = columns;
     this.columnNames = columnNames;
   }
 
-  static fromNamedColumns(values: Value[], columnNames: string[]) {
-    const columns = values.map((v) => getInstanceof(v, Column));
-    return new Table(columns, columnNames);
+  static fromNamedColumns(columns: Value[], columnNames: string[]) {
+    return new Table(
+      columns.map((v) => getColumnLike(v)),
+      columnNames
+    );
   }
 
-  static fromMapping(mapping: AnyMapping<Column>) {
+  static fromMapping(mapping: AnyMapping<ColumnLike>) {
     const [columnNames, columns] = unzip(anyMappingToMap(mapping).entries());
     return new Table(columns, columnNames);
   }
@@ -476,11 +430,11 @@ export class Table implements Value {
     return this.columns.map((column) => column.getData());
   }
 
-  mapColumns(mapFn: (col: Column, index: number) => Column): Table {
+  mapColumns(mapFn: (col: ColumnLike, index: number) => ColumnLike): Table {
     return Table.fromNamedColumns(this.columns.map(mapFn), this.columnNames);
   }
 
-  filterColumns(fn: (colName: string, col: Column) => boolean): Table {
+  filterColumns(fn: (colName: string, col: ColumnLike) => boolean): Table {
     const [names, columns] = filterUnzipped(this.columnNames, this.columns, fn);
 
     return Table.fromNamedColumns(columns, names);
@@ -513,16 +467,24 @@ export class Row implements Value {
   }
 }
 
-type FromJSOneArg = Interpreter.OneResult | number;
-type FromJSArg = FromJSOneArg | FromJSOneArg[];
+export type FromJSArg =
+  | string
+  | boolean
+  | number
+  | bigint
+  | Date
+  | Fraction
+  | FromJSArg[];
 
-export const fromJS = (thing: FromJSArg): AnyValue => {
+export const fromJS = (thing: FromJSArg): Value => {
   // TODO this doesn't distinguish Range/Date from Column, and it can't possibly do it!
   if (thing == null) {
     throw new TypeError('result cannot be null');
   }
   if (!Array.isArray(thing)) {
     return Scalar.fromValue(thing);
+  } else if (thing.length === 0) {
+    return Column.fromValues([], []);
   } else {
     return Column.fromValues(thing.map((t) => fromJS(t)));
   }

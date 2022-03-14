@@ -1,5 +1,6 @@
 /* eslint-disable jsx-a11y/anchor-is-valid */
 import { useMutation, useQuery } from '@apollo/client';
+import { ClientEventsContext } from '@decipad/client-events';
 import {
   CountPadsVariables,
   COUNT_PADS,
@@ -15,13 +16,16 @@ import {
   GET_PADS,
   GET_WORKSPACES,
   GET_WORKSPACE_BY_ID,
+  ImportPad,
+  ImportPadVariables,
+  IMPORT_PAD,
   RemovePad,
   RemovePadVariables,
   REMOVE_PAD,
 } from '@decipad/queries';
 import { Dashboard, NotebookList, NotebookListPlaceholder } from '@decipad/ui';
-import { ClientEventsContext } from '@decipad/client-events';
-import { FC, useCallback, useState, useContext } from 'react';
+import { sortBy } from 'ramda';
+import { FC, useCallback, useContext, useState } from 'react';
 import { useHistory } from 'react-router-dom';
 import { useToasts } from 'react-toast-notifications';
 import { SideMenu } from '../components/SideMenu';
@@ -55,6 +59,13 @@ export function Workspace({
       { query: GET_PADS, variables: { workspaceId } as GetPadsVariables },
     ],
   });
+  const [importPad] = useMutation<ImportPad, ImportPadVariables>(IMPORT_PAD, {
+    refetchQueries: [
+      { query: GET_WORKSPACES },
+      { query: COUNT_PADS, variables: { workspaceId } as CountPadsVariables },
+      { query: GET_PADS, variables: { workspaceId } as GetPadsVariables },
+    ],
+  });
 
   const [creatingPad, setCreatingPad] = useState(false);
   const handleCreateNotebook = useCallback(async () => {
@@ -72,12 +83,7 @@ export function Workspace({
         }
         const newPad = creation.createPad;
         addToast('Notebook created successfully', { appearance: 'success' });
-        history.push(
-          `/workspaces/${workspaceId}/pads/${encodeVanityUrlComponent(
-            '',
-            newPad.id
-          )}`
-        );
+        history.push(`/n/${encodeVanityUrlComponent('', newPad.id)}`);
         clientEvent({ type: 'action', action: 'notebook created' });
       } catch (err) {
         addToast(`Error creating notebook: ${(err as Error).message}`, {
@@ -88,6 +94,7 @@ export function Workspace({
       }
     }
   }, [creatingPad, createPad, workspaceId, addToast, history, clientEvent]);
+
   const handleDuplicateNotebook = (id: string) =>
     duplicatePad({
       variables: { id },
@@ -103,6 +110,7 @@ export function Workspace({
           appearance: 'error',
         })
       );
+
   const handleDeleteNotebook = (id: string) =>
     removePad({
       variables: { id },
@@ -119,11 +127,28 @@ export function Workspace({
         })
       );
 
+  const handleImportNotebook = (source: string) => {
+    return importPad({
+      variables: { workspaceId, source },
+      refetchQueries: ['GetWorkspaceById'],
+      awaitRefetchQueries: true,
+    })
+      .then(() => {
+        addToast('Notebook imported', { appearance: 'info' });
+        clientEvent({ type: 'action', action: 'notebook deleted' });
+      })
+      .catch((err) => {
+        addToast(`Error importing notebook: ${err.message}`, {
+          appearance: 'error',
+        });
+      });
+  };
+
   return (
     <Dashboard
       topbar={
         <Topbar
-          workspaceId={workspaceId}
+          numberOfNotebooks={data?.getWorkspaceById?.pads.items.length || 0}
           onCreateNotebook={handleCreateNotebook}
         />
       }
@@ -133,19 +158,22 @@ export function Workspace({
           data.getWorkspaceById ? (
             <NotebookList
               Heading="h1"
-              notebooks={data.getWorkspaceById.pads.items.map((notebook) => ({
+              notebooks={sortBy(
+                (item) => -Date.parse(item.createdAt),
+                data.getWorkspaceById.pads.items
+              ).map((notebook) => ({
                 ...notebook,
-                href: `/workspaces/${
-                  // checked a couple lines earlier
-                  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-                  data.getWorkspaceById!.id
-                }/pads/${encodeVanityUrlComponent(notebook.name, notebook.id)}`,
+                href: `/n/${encodeVanityUrlComponent(
+                  notebook.name,
+                  notebook.id
+                )}`,
                 exportHref: `/api/pads/${notebook.id}/export`,
                 exportFileName: `notebook-${notebook.id}.json`,
               }))}
               onCreateNotebook={handleCreateNotebook}
               onDuplicate={handleDuplicateNotebook}
               onDelete={handleDeleteNotebook}
+              onImport={handleImportNotebook}
             />
           ) : (
             'Workspace not found'

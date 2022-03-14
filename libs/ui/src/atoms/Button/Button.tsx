@@ -2,13 +2,13 @@ import { css } from '@emotion/react';
 import {
   black,
   cssVar,
-  electricGreen200,
-  grey200,
-  grey270,
+  brand500,
   p13SemiBold,
   shortAnimationDuration,
   transparency,
   white,
+  setCssVar,
+  grey300,
 } from '../../primitives';
 import { Anchor, noop, TextChildren } from '../../utils';
 
@@ -22,7 +22,7 @@ const styles = css(p13SemiBold, {
   padding: '8px 14px',
   borderRadius: '6px',
 
-  backgroundColor: electricGreen200.rgb,
+  backgroundColor: brand500.rgb,
   color: black.rgb,
   boxShadow: `0 0 0 1px ${cssVar('backgroundColor')}`,
 
@@ -47,8 +47,8 @@ const extraLargeStyles = css({
 });
 
 const disabledStyles = css({
-  backgroundColor: grey200.rgb,
-  color: grey270.rgb,
+  backgroundColor: cssVar('strongHighlightColor'),
+  ...setCssVar('currentTextColor', grey300.rgb),
 });
 
 type ButtonTypes =

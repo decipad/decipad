@@ -1,7 +1,11 @@
 import { icons } from '@decipad/ui';
 import { css } from '@emotion/react';
-import { ELEMENT_H2, ELEMENT_H3, ELEMENT_PARAGRAPH } from '@udecode/plate';
 import { FC, MouseEventHandler, useState } from 'react';
+import {
+  ELEMENT_H2,
+  ELEMENT_H3,
+  ELEMENT_PARAGRAPH,
+} from '@decipad/editor-types';
 import { ToggleElementButton } from './ToggleElementButton/ToggleElementButton';
 
 const wrapperStyles = css({
@@ -107,12 +111,12 @@ export const ElementTypeMenu = ({
         <ToggleElementButton
           currentBlockType={currentBlockType}
           type={ELEMENT_H2}
-          label="Heading 1"
+          label="Heading"
         />
         <ToggleElementButton
           currentBlockType={currentBlockType}
           type={ELEMENT_H3}
-          label="Heading 2"
+          label="Sub-heading"
         />
         <ToggleElementButton
           currentBlockType={currentBlockType}

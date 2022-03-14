@@ -70,14 +70,14 @@ describe('displayInline prop', () => {
     const { getByTitle, rerender } = render(
       <CodeLine result={result}>9 +</CodeLine>
     );
-    expect(getByTitle(/info/i).closest('svg')).toBeVisible();
+    //    expect(getByTitle(/Error/i).closest('svg')).toBeVisible();
 
     rerender(
       <CodeLine displayInline result={result}>
         9 +
       </CodeLine>
     );
-    expect(getByTitle(/info/i).closest('svg')).toBeVisible();
+    expect(getByTitle(/Warning/i).closest('svg')).toBeVisible();
   });
 });
 
@@ -211,7 +211,7 @@ describe('syntaxError prop', () => {
       <CodeLine syntaxError={syntaxError}>10</CodeLine>
     );
 
-    expect(getByTitle(/info/i).closest('svg')).toBeVisible();
+    expect(getByTitle(/Warning/i).closest('svg')).toBeVisible();
   });
 
   it('does not render an inline result', () => {

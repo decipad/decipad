@@ -1,8 +1,9 @@
-import { createEditorPlugins } from '@udecode/plate';
-import { Editor, Descendant } from 'slate';
-import { CodeLineElement } from '../../utils/elements';
-import { ELEMENT_CODE_LINE } from '../../utils/elementTypes';
-import { createNormalizeCodeBlockPlugin } from './createNormalizeCodeBlockPlugin';
+import {
+  CodeBlockElement,
+  CodeLineElement,
+  ELEMENT_CODE_BLOCK,
+  ELEMENT_CODE_LINE,
+} from '@decipad/editor-types';
 
 export function codeLine(code: string): CodeLineElement {
   return {
@@ -12,32 +13,19 @@ export function codeLine(code: string): CodeLineElement {
         text: code,
       },
     ],
-  };
+  } as CodeLineElement;
 }
 
-export function createEmptyEditor(): Editor {
-  const plugin = createNormalizeCodeBlockPlugin();
-  return createEditorPlugins({ plugins: [plugin] });
+export function emptyCodeBlock(): CodeBlockElement {
+  return {
+    type: ELEMENT_CODE_BLOCK,
+    children: [codeLine('')],
+  } as CodeBlockElement;
 }
 
-export function createEditorWithEmptyCodeBlock(): Editor {
-  const editor = createEmptyEditor();
-  editor.children = [
-    {
-      type: 'code_block',
-      children: [codeLine('')],
-    } as Descendant,
-  ];
-  return editor;
-}
-
-export function createEditorWithTestNodes(): Editor {
-  const editor = createEmptyEditor();
-  editor.children = [
-    {
-      type: 'code_block',
-      children: [codeLine('a = 1'), codeLine('t = {\n\n}'), codeLine('b = 2')],
-    } as Descendant,
-  ];
-  return editor;
+export function exampleCodeBlock(): CodeBlockElement {
+  return {
+    type: ELEMENT_CODE_BLOCK,
+    children: [codeLine('a = 1'), codeLine('t = {\n\n}'), codeLine('b = 2')],
+  } as CodeBlockElement;
 }

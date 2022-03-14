@@ -1,10 +1,5 @@
-import {
-  SPEditor,
-  createEditorPlugins,
-  ELEMENT_PARAGRAPH,
-  ELEMENT_CODE_BLOCK,
-  TElement,
-} from '@udecode/plate';
+import { SPEditor, createEditorPlugins, TElement } from '@udecode/plate';
+import { ELEMENT_CODE_BLOCK, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import {
   allowsTextStyling,
   closestBlockAncestorHasType,

@@ -1,23 +1,19 @@
-import { isCollapsed } from '@udecode/plate';
-import { Editor, Range } from 'slate';
-import { isSlateNode } from './common';
+import { isElement, Element, CodeLineElement } from '@decipad/editor-types';
+import { getAbove } from '@udecode/plate';
+import { Editor } from 'slate';
+import { getCollapsedSelection } from '../../utils/selection';
 
-export type CursorPos = [string, number];
+export function getCursorPos(editor: Editor): string | null {
+  const cursor = getCollapsedSelection(editor);
 
-export function getCursorPos(editor: Editor): CursorPos | null {
-  const { selection } = editor;
-
-  if (selection && isCollapsed(selection)) {
-    const cursor = Range.start(selection);
-
-    const codeLine = Editor.above(editor, {
+  if (cursor) {
+    const codeLine = getAbove<Element | Editor>(editor, {
       at: cursor,
-      match: (node) => isSlateNode(node) && node.type === 'code_line',
-    })?.[0];
+      match: (element) => 'type' in element && element.type === 'code_line',
+    })?.[0] as CodeLineElement;
 
-    if (isSlateNode(codeLine)) {
-      // Defaults to index 1 as a code line is a single statement
-      return [codeLine.id, 1];
+    if (isElement(codeLine)) {
+      return codeLine.id;
     }
   }
 

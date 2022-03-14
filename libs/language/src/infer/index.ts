@@ -1,7 +1,7 @@
 import pSeries from 'p-series';
 
 import { AST } from '..';
-import { InferError, Type, build as t } from '../type';
+import { InferError, Type, build as t, deserializeType } from '../type';
 import { matchUnitArraysForColumn } from '../type/units';
 import { getDefined, zip, getIdentifierString, getOfType } from '../utils';
 import { getDateFromAstForm } from '../date';
@@ -14,14 +14,22 @@ import { Context, makeContext } from './context';
 import { inferSequence } from './sequence';
 import { inferTable } from './table';
 import { inferData } from './data';
+import { isPreviousRef } from '../previous-ref';
+import { inferMatrixAssign, inferMatrixRef } from '../matrix';
+import { inferCategories } from '../categories';
 
 export { makeContext };
 export type { Context };
 
 const wrap =
-  <T extends AST.Node>(fn: (ctx: Context, thing: T) => Promise<Type>) =>
-  async (ctx: Context, thing: T): Promise<Type> => {
-    const type = await fn(ctx, thing);
+  <T extends AST.Node>(
+    fn: (ctx: Context, thing: T, cohercingTo?: Type) => Promise<Type>
+  ) =>
+  async (ctx: Context, thing: T, cohercingTo?: Type): Promise<Type> => {
+    let type = await fn(ctx, thing);
+    if (cohercingTo) {
+      type = type.sameAs(cohercingTo);
+    }
     ctx.nodeTypes.set(thing, type);
 
     if (type.errorCause != null && type.node == null) {
@@ -47,8 +55,13 @@ export const inferExpression = wrap(
     switch (expr.type) {
       case 'ref': {
         const name = getIdentifierString(expr);
+        if (isPreviousRef(name)) {
+          return (
+            (ctx.previousStatement && deserializeType(ctx.previousStatement)) ||
+            t.impossible(InferError.noPreviousStatement())
+          );
+        }
         const value = ctx.stack.get(name);
-
         return value ?? t.number([parseUnit(name)]);
       }
       case 'externalref': {
@@ -87,37 +100,37 @@ export const inferExpression = wrap(
       }
       case 'column': {
         const [columnItems, optionalIndex] = expr.args;
-        const cellTypes = await pSeries(
-          columnItems.args.map((a) => () => inferExpression(ctx, a))
+        if (columnItems.args.length === 0) {
+          return t.impossible(InferError.unexpectedEmptyColumn());
+        }
+        const [firstCellNode, ...restCellNodes] = columnItems.args;
+        const firstCellType = await inferExpression(ctx, firstCellNode);
+        const restCellTypes = await pSeries(
+          restCellNodes.map((a) => () => inferExpression(ctx, a, firstCellType))
         );
 
-        const erroredCell = cellTypes.find((cell) => cell.errorCause != null);
+        const erroredCell = [firstCellType, ...restCellTypes].find(
+          (cell) => cell.errorCause != null
+        );
         if (erroredCell != null) return erroredCell;
 
-        if (cellTypes.length === 0) {
-          return t.impossible(InferError.unexpectedEmptyColumn());
-        } else {
-          const [firstCell, ...hopefullyConsistentRest] = cellTypes;
-
-          for (const restCell of hopefullyConsistentRest) {
-            const unified = restCell
-              .reducedToLowest()
-              .sameAs(firstCell.reducedToLowest());
-            if (
-              unified.errorCause ||
-              !matchUnitArraysForColumn(
-                firstCell.reducedToLowest().unit,
-                restCell.reducedToLowest().unit
-              )
-            ) {
-              return t.impossible(
-                InferError.columnContainsInconsistentType(firstCell, restCell)
-              );
-            }
+        for (const restCell of restCellTypes) {
+          if (
+            !matchUnitArraysForColumn(
+              firstCellType.reducedToLowest().unit,
+              restCell.reducedToLowest().unit
+            )
+          ) {
+            return t.impossible(
+              InferError.columnContainsInconsistentType(firstCellType, restCell)
+            );
           }
-
-          return t.column(firstCell, cellTypes.length, optionalIndex?.args[0]);
         }
+        return t.column(
+          firstCellType,
+          columnItems.args.length,
+          optionalIndex?.args[0]
+        );
       }
       case 'table': {
         return inferTable(ctx, expr);
@@ -170,6 +183,9 @@ export const inferExpression = wrap(
           return type;
         }
       }
+      case 'matrix-ref': {
+        return inferMatrixRef(ctx, expr);
+      }
       case 'function-call': {
         const fName = getIdentifierString(expr.args[0]);
         const fArgs = getOfType('argument-list', expr.args[1]).args;
@@ -177,7 +193,7 @@ export const inferExpression = wrap(
           fArgs.map((arg) => () => inferExpression(ctx, arg))
         );
 
-        if (ctx.hasPrevious && fName === 'previous') {
+        if (fName === 'previous') {
           return givenArguments[0];
         }
 
@@ -186,7 +202,7 @@ export const inferExpression = wrap(
         if (functionDefinition != null) {
           return inferFunction(ctx, functionDefinition, givenArguments);
         } else {
-          return callBuiltinFunctor(fName, givenArguments, fArgs);
+          return callBuiltinFunctor(ctx, fName, givenArguments, fArgs);
         }
       }
       case 'fetch-data': {
@@ -207,7 +223,7 @@ export const inferExpression = wrap(
       }
       case 'directive': {
         const [name, ...args] = expr.args;
-        return expandDirectiveToType(ctx, name, args);
+        return expandDirectiveToType(expr, ctx, name, args);
       }
     }
   }
@@ -264,6 +280,12 @@ export const inferStatement = wrap(
 
         ctx.stack.set(varName, type);
         return type;
+      }
+      case 'matrix-assign': {
+        return inferMatrixAssign(ctx, statement);
+      }
+      case 'categories': {
+        return inferCategories(ctx, statement);
       }
       case 'function-definition': {
         const fName = getIdentifierString(statement.args[0]);

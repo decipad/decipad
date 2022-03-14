@@ -1,6 +1,6 @@
 import { prettyPrintAST } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
-import { TableCellType } from './tableTypes';
+import { TableCellType } from '../types';
 import { parseCell, parseDate } from './parseCell';
 
 type ValidateTest = [string, TableCellType, string];
@@ -21,16 +21,16 @@ it('turns cells into AST nodes', () => {
           type: 'units',
           args: [
             {
-              exp: '1',
+              exp: { n: 1n, d: 1n, s: 1n },
               known: false,
-              multiplier: '1',
+              multiplier: { n: 1n, d: 1n, s: 1n },
               unit: 'bananas',
             },
 
             {
-              exp: '-2',
+              exp: { n: 2n, d: 1n, s: -1n },
               known: true,
-              multiplier: '1000',
+              multiplier: { n: 1000n, d: 1n, s: 1n },
               unit: 'm',
             },
           ],
@@ -48,16 +48,16 @@ it('turns cells into AST nodes', () => {
           type: 'units',
           args: [
             {
-              exp: '1',
+              exp: { n: 1n, d: 1n, s: 1n },
               known: true,
-              multiplier: '1',
+              multiplier: { n: 1n, d: 1n, s: 1n },
               unit: 'm',
             },
 
             {
-              exp: '1',
+              exp: { n: 1n, d: 1n, s: 1n },
               known: true,
-              multiplier: '1',
+              multiplier: { n: 1n, d: 1n, s: 1n },
               unit: 's',
             },
           ],

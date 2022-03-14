@@ -1,8 +1,7 @@
+import { IdentifiedResult } from '@decipad/language';
 import { createContext, useContext } from 'react';
-import { IdentifiedResult, OptionalValueLocation } from '@decipad/language';
 
-interface ResultsContextValue {
-  readonly cursor: Readonly<OptionalValueLocation> | null;
+export interface ResultsContextValue {
   readonly blockResults: {
     readonly [blockId: string]: Readonly<IdentifiedResult>;
   };
@@ -10,7 +9,6 @@ interface ResultsContextValue {
 }
 
 export const ResultsContext = createContext<ResultsContextValue>({
-  cursor: null,
   blockResults: {},
   indexLabels: new Map(),
 });

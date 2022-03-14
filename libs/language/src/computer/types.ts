@@ -1,12 +1,6 @@
-import { Token } from 'moo';
 import { AST, InjectableExternalData, Result } from '..';
 import { AnyMapping } from '../utils';
 import { ParserError } from '../parser/parser-types';
-
-export interface SyntaxError extends Error {
-  offset: number;
-  token: Token;
-}
 
 export interface IdentifiedBlock {
   type: 'identified-block';
@@ -23,10 +17,6 @@ export interface IdentifiedError {
 }
 
 export type ValueLocation = [blockId: string, statementIdx: number];
-export type OptionalValueLocation = [
-  blockId: string,
-  statementIdx: number | null
-];
 
 export type UnparsedBlock = {
   type: 'unparsed-block';

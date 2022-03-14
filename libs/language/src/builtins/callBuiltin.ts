@@ -1,9 +1,9 @@
 import { getOperatorByName } from './operators';
 import { automapValues, automapValuesForReducer } from '../dimtools';
 
-import { Value, AnyValue, Column, fromJS } from '../interpreter/Value';
-import { getDefined, getInstanceof } from '../utils';
-import { RuntimeError } from '../interpreter';
+import { Value, fromJS } from '../interpreter/Value';
+import { getDefined } from '../utils';
+import { Realm, RuntimeError } from '../interpreter';
 import type { Type } from '../type';
 import { autoconvertResult, autoconvertArguments } from '../units';
 import { BuiltinSpec } from './interfaces';
@@ -19,20 +19,21 @@ function shouldAutoconvert(types: Type[]): boolean {
 }
 
 function callBuiltinAfterAutoconvert(
+  realm: Realm,
   funcName: string,
   builtin: BuiltinSpec,
   args: Value[],
   argTypes: Type[]
 ): Value {
   if (builtin.fnValuesNoAutomap) {
-    return builtin.fnValuesNoAutomap(args, argTypes);
+    return builtin.fnValuesNoAutomap(args, argTypes, realm);
   }
 
   const lowerDimFn = (argsLowerDims: Value[], typesLowerDims: Type[]) => {
     if (builtin.fn != null) {
       const argData = argsLowerDims.map((a) => getDefined(a.getData()));
       try {
-        return fromJS(builtin.fn(...argData));
+        return fromJS(builtin.fn(argData, typesLowerDims));
       } catch (err) {
         if (err instanceof RuntimeError) {
           throw err;
@@ -43,7 +44,7 @@ function callBuiltinAfterAutoconvert(
         );
       }
     } else if (builtin.fnValues != null) {
-      return builtin.fnValues(argsLowerDims as AnyValue[], typesLowerDims);
+      return builtin.fnValues(argsLowerDims as Value[], typesLowerDims, realm);
     } else {
       /* istanbul ignore next */
       throw new Error('unreachable');
@@ -51,17 +52,14 @@ function callBuiltinAfterAutoconvert(
   };
 
   if (builtin.isReducer) {
-    return automapValuesForReducer(
-      argTypes[0],
-      getInstanceof(args[0], Column),
-      lowerDimFn
-    );
+    return automapValuesForReducer(argTypes[0], args[0], lowerDimFn);
   }
 
   return automapValues(argTypes, args, lowerDimFn, builtin.argCardinalities);
 }
 
 export function callBuiltin(
+  realm: Realm,
   funcName: string,
   argsBeforeConvert: Value[],
   argTypes: Type[],
@@ -73,7 +71,13 @@ export function callBuiltin(
   );
 
   if (op.aliasFor) {
-    return callBuiltin(op.aliasFor, argsBeforeConvert, argTypes, returnType);
+    return callBuiltin(
+      realm,
+      op.aliasFor,
+      argsBeforeConvert,
+      argTypes,
+      returnType
+    );
   }
 
   const autoConvert = !op.noAutoconvert && shouldAutoconvert(argTypes);
@@ -82,6 +86,7 @@ export function callBuiltin(
     : argsBeforeConvert;
 
   const resultBeforeConvertingBack = callBuiltinAfterAutoconvert(
+    realm,
     funcName,
     op,
     args,

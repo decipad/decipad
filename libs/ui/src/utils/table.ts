@@ -1,12 +1,12 @@
+import { SerializedType, SerializedUnits, Time } from '@decipad/language';
 import { FunctionComponent } from 'react';
-import { SerializedType, Time, SerializedUnits } from '@decipad/language';
-import { All, Number, Placeholder, Text } from '../icons';
-import { TableCellType } from '../types';
+import { All, Calendar, Number, Text } from '../icons';
+import type { TableCellType } from '../types';
 
 export function getTypeIcon(type: TableCellType): FunctionComponent {
   switch (type.kind) {
     case 'date':
-      return Placeholder;
+      return Calendar;
     case 'number':
       return type.unit == null ? Number : All;
     default:
@@ -28,4 +28,17 @@ export function getNumberType(
 
 export function getStringType(): Extract<SerializedType, { kind: 'string' }> {
   return { kind: 'string' };
+}
+
+export function toTableHeaderType(
+  type: SerializedType
+): TableCellType | undefined {
+  switch (type.kind) {
+    case 'number':
+    case 'string':
+    case 'date':
+      return type;
+    default:
+      return undefined;
+  }
 }

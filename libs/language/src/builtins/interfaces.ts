@@ -1,6 +1,8 @@
-import { Value, AnyValue } from '../interpreter/Value';
-import { Type } from '../type';
-import { AST } from '../parser';
+import type { Value } from '../interpreter/Value';
+import type { Type } from '../type';
+import type { AST } from '../parser';
+import type { Context } from '../infer';
+import type { Realm } from '../interpreter';
 
 export interface BuiltinSpec {
   argCount?: number | number[];
@@ -12,11 +14,24 @@ export interface BuiltinSpec {
   isReducer?: boolean;
   aliasFor?: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  fn?: (...args: any[]) => any;
+  fn?: (args: any[], types?: Type[]) => any;
   noAutoconvert?: boolean;
   // Variant that operates on Value specifically
-  fnValuesNoAutomap?: (args: Value[], argTypes?: Type[]) => AnyValue;
-  fnValues?: (args: AnyValue[], argTypes?: Type[]) => AnyValue;
-  functor?: (types: Type[], values?: AST.Expression[]) => Type;
-  functorNoAutomap?: (types: Type[], values?: AST.Expression[]) => Type;
+
+  fnValuesNoAutomap?: (
+    args: Value[],
+    argTypes?: Type[],
+    realm?: Realm
+  ) => Value;
+  fnValues?: (args: Value[], argTypes?: Type[], realm?: Realm) => Value;
+  functor?: (
+    types: Type[],
+    values?: AST.Expression[],
+    context?: Context
+  ) => Type;
+  functorNoAutomap?: (
+    types: Type[],
+    values?: AST.Expression[],
+    context?: Context
+  ) => Type;
 }

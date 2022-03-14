@@ -1,10 +1,8 @@
 ---
-sidebar_position: 65
+sidebar_position: 28
 ---
 
 # Booleans
-
-## What they are
 
 A boolean value can either be true or false.
 

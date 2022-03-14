@@ -1,18 +1,18 @@
-import EventEmitter from 'events';
-import { Editor } from 'slate';
-import { Doc as YDoc, Array as YArray, Map as YMap, Text as YText } from 'yjs';
+import { Editor } from '@decipad/editor-types';
+import { fetch } from '@decipad/fetch';
 import {
+  CursorEditor,
+  SyncElement,
   withCursor,
   withYjs,
-  SyncElement,
   YjsEditor,
-  CursorEditor,
 } from '@decipad/slate-yjs';
-import { Awareness } from 'y-protocols/awareness';
-import { WebsocketProvider } from '@decipad/y-websocket';
-import { IndexeddbPersistence } from '@decipad/y-indexeddb';
-import { fetch } from '@decipad/fetch';
 import { getDefined } from '@decipad/utils';
+import { IndexeddbPersistence } from '@decipad/y-indexeddb';
+import { WebsocketProvider } from '@decipad/y-websocket';
+import EventEmitter from 'events';
+import { Awareness } from 'y-protocols/awareness';
+import { Array as YArray, Doc as YDoc, Map as YMap, Text as YText } from 'yjs';
 import * as DocTypes from './types';
 
 interface Options {
@@ -54,29 +54,21 @@ function ensureInitialDocument(doc: YDoc, root: DocTypes.Doc) {
       return;
     }
     if (root.length < 1) {
-      root.push([new YMap()]);
+      root.push([
+        new YMap([
+          ['type', 'h1'],
+          ['children', YArray.from([new YMap([['text', new YText()]])])],
+        ]),
+      ]);
     }
-    const h1 = root.get(0);
-    h1.set('type', 'h1');
-    h1.set('children', new YArray());
-
-    const h1Leafs = getDefined(
-      h1.get('children')
-    ) as YArray<DocTypes.LeafElement>;
-    h1Leafs.push([new YMap()]);
-    const h1Leaf = getDefined(h1Leafs.get(0));
-    h1Leaf.set('text', new YText());
-
-    root.push([new YMap()]);
-    const p = root.get(1);
-    p.set('type', 'p');
-    p.set('children', new YArray());
-    const pLeafs = getDefined(
-      p.get('children')
-    ) as YArray<DocTypes.LeafElement>;
-    pLeafs.push([new YMap()]);
-    const pLeaf = getDefined(pLeafs.get(0));
-    pLeaf.set('text', new YText());
+    if (root.length < 2) {
+      root.push([
+        new YMap([
+          ['type', 'p'],
+          ['children', YArray.from([new YMap([['text', new YText()]])])],
+        ]),
+      ]);
+    }
   });
 }
 
@@ -161,7 +153,11 @@ function docSyncEditor<E extends Editor>(
 async function fetchToken(): Promise<string> {
   const resp = await fetch(`/api/auth/token?for=pubsub`);
   if (!resp.ok) {
-    throw new Error(`Error fetching token: ${await resp.text()}`);
+    throw new Error(
+      `Error fetching token: response code was ${resp.status}: ${
+        resp.statusText
+      }. response was ${(await resp.text()) || JSON.stringify(resp)}`
+    );
   }
   return resp.text();
 }

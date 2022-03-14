@@ -1,13 +1,15 @@
 import { ComponentProps } from 'react';
 import { Path, Transforms } from 'slate';
 import { organisms } from '@decipad/ui';
-import { ELEMENT_H2, ELEMENT_H3, SPEditor } from '@udecode/plate';
+import { SPEditor } from '@udecode/plate';
 
-import { ELEMENT_FETCH } from './elementTypes';
+import { ELEMENT_H2, ELEMENT_H3, ELEMENT_FETCH } from '@decipad/editor-types';
 import { insertBlockOfTypeBelow } from './block';
 import { insertCodeBlockBelow } from './codeBlock';
 import { insertTableBelow } from './table';
+import { insertPlotBelow } from './plot';
 import { requireBlockParentPath } from './path';
+import { insertInputBelow } from './input';
 
 type SlashCommandHandler = Exclude<
   ComponentProps<typeof organisms.SlashCommandsMenu>['onExecute'],
@@ -24,8 +26,14 @@ export const execute = (
     case 'calculation-block':
       insertCodeBlockBelow(editor, path);
       break;
+    case 'input':
+      insertInputBelow(editor, path);
+      break;
     case 'table':
       insertTableBelow(editor, path);
+      break;
+    case 'plot':
+      insertPlotBelow(editor, path);
       break;
     case 'import':
       insertBlockOfTypeBelow(editor, path, ELEMENT_FETCH);

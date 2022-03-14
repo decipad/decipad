@@ -1,12 +1,10 @@
 import {
-  createEditorPlugins,
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
   ELEMENT_PARAGRAPH,
-  SPEditor,
-  TElement,
-} from '@udecode/plate';
+} from '@decipad/editor-types';
 import { mockConsoleError } from '@decipad/testutils';
+import { createEditorPlugins, SPEditor, TElement } from '@udecode/plate';
 import {
   insertCodeBlockBelow,
   insertCodeBlockBelowOrReplace,

@@ -1,12 +1,7 @@
 import { render } from '@testing-library/react';
 import { findParentWithStyle } from '@decipad/dom-test-utils';
-import {
-  ELEMENT_CODE_BLOCK,
-  ELEMENT_CODE_LINE,
-  TElement,
-  createCodeBlockPlugin,
-  Plate,
-} from '@udecode/plate';
+import { TElement, createCodeBlockPlugin, Plate } from '@udecode/plate';
+import { ELEMENT_CODE_BLOCK, ELEMENT_CODE_LINE } from '@decipad/editor-types';
 import { createCodeVariableHighlightingPlugin } from './createCodeVariableHighlightingPlugin';
 
 it('highlights identifiers specially', () => {

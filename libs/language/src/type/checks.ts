@@ -114,14 +114,6 @@ export const reduced = checker((me: Type) => {
   }
 });
 
-export const reducedOrSelf = checker((me: Type) => {
-  if (me.cellType != null) {
-    return me.cellType;
-  } else {
-    return me;
-  }
-});
-
 export const reducedToLowest = checker((me: Type) => {
   while (me.cellType) {
     me = me.cellType;
@@ -258,7 +250,7 @@ export const sameDatenessAs = checker((me: Type, other: Type) => {
 });
 
 export const multiplyUnit = checker((me: Type, withUnits: Units | null) => {
-  return setUnit(me, combineUnits(me.unit, withUnits));
+  return setUnit(me, combineUnits(me.unit, withUnits, { mult: true }));
 });
 
 export const divideUnit = checker(
@@ -293,4 +285,19 @@ export const sameAs = checker((me: Type, other: Type) => {
   }
 
   return type;
+});
+
+export const isPrimitive = checker((me: Type) => {
+  const anyOf = Type.either(
+    me.isDate(),
+    me.isScalar('string'),
+    me.isScalar('number'),
+    me.isScalar('boolean')
+  );
+
+  if (anyOf.errorCause) {
+    return t.impossible(InferError.expectedPrimitive(me));
+  } else {
+    return me;
+  }
 });

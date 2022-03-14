@@ -1,27 +1,30 @@
 @app
 decipad-backend
 
+@sandbox
+useAws false
+no-hydrate true
+
+@sandbox-startup
+node scripts/sandbox_seed_db.js
 
 @http
-get /graphql
-post /graphql
-get /.storybook
-get /docs
-get /docs/*
-get /docs/:folder/:doc
-get /docs/:folder1/:folder2/:doc
-get /docs/:folder1/:folder2/:folder3/:doc
-get /api/auth/signin
+any /*
+any /docs
+any /docs/*
+any /.storybook
+any /.storybook/*
+
+any /graphql
+
+get /api/version
+
 post /api/auth/signin/:provider
 get /api/auth/callback/:provider
-get /api/auth/signout
-post /api/auth/signout
-get /api/auth/session
-get /api/auth/csrf
-get /api/auth/providers
-get /api/auth/error
 get /api/auth/token
-get /api/auth/verify-request
+post /api/auth/signout
+get /api/auth/*
+
 get /api/invites/:inviteid/accept
 get /api/userkeyvalidations/:userkeyvalidationid/validate
 get /api/externaldatasources/:id/auth
@@ -31,7 +34,9 @@ get /api/pads/:padid/attachments/:attachmentid
 get /api/pads/:padid/export
 post /api/discord
 get /api/ws
-get /api/version
+
+@static
+folder public
 
 @ws
 
@@ -202,7 +207,7 @@ superadminactionlogs
   id *String
   expiresAt TTL
 
-@indexes
+@tables-indexes
 users
   secret *String
   name bySecret

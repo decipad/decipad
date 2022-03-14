@@ -1,8 +1,9 @@
 import { AST, InjectableExternalData } from '.';
-import { Interpreter, Realm, run } from './interpreter';
-import { fromJS, Table } from './interpreter/Value';
+import { Realm, run } from './interpreter';
+import { fromJS, FromJSArg, Table } from './interpreter/Value';
 import { inferProgram, inferBlock, makeContext } from './infer';
 import { zip, AnyMapping } from './utils';
+import { stringifyResult } from './result';
 import { Type, build as t } from './type';
 import { parseOneBlock } from './run';
 
@@ -62,9 +63,7 @@ export const objectToTableType = (
     columnNames: Object.keys(obj),
   });
 
-export const objectToTableValue = (
-  obj: Record<string, Interpreter.OneResult[]>
-) => {
+export const objectToTableValue = (obj: Record<string, FromJSArg[]>) => {
   const values = Object.values(obj).map((v) => fromJS(v));
 
   return Table.fromNamedColumns(values, Object.keys(obj)).getData();
@@ -82,3 +81,9 @@ export const objectToMap = <K extends string, V, Obj extends ObjectOf<V>>(
 export function dataUrl(data: Buffer | string, contentType: string): string {
   return `data:${contentType};base64,${Buffer.from(data).toString('base64')}`;
 }
+
+export const resultSnapshotSerializer: jest.SnapshotSerializerPlugin = {
+  test: (arg) => arg?.type instanceof Type && arg.value != null,
+  serialize: ({ type, value }) =>
+    `Result(${stringifyResult(value, type, (x) => x)})`,
+};

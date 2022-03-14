@@ -1,12 +1,10 @@
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
-import { code, codeBubbleBackground, codeBubbleText } from '../../primitives';
+import { codeBlock } from '../../styles';
 
-const styles = css(code, {
-  color: codeBubbleText.rgb,
-  backgroundColor: codeBubbleBackground.rgb,
-  borderRadius: '8px',
+const styles = css(codeBlock.variableStyles, {
   padding: '4px 8px',
+  borderRadius: '8px',
 });
 
 interface CodeVariableProps {

@@ -13,18 +13,20 @@ import { useToasts } from 'react-toast-notifications';
 import { Editor } from 'slate';
 
 export interface UseNotebookTitlePluginProps {
-  padId: string;
+  notebookId: string;
+  readOnly: boolean;
 }
 
 export const useNotebookTitlePlugin = ({
-  padId,
+  notebookId,
+  readOnly,
 }: UseNotebookTitlePluginProps): PlatePlugin => {
   const { addToast } = useToasts();
   const [newTitle, setNewTitle] = useState<null | string>(null);
 
   // Getting the current pad's name
   const { data } = useQuery<GetPadById, GetPadByIdVariables>(GET_PAD_BY_ID, {
-    variables: { id: padId },
+    variables: { id: notebookId },
   });
 
   const [mutate] = useMutation<RenamePad, RenamePadVariables>(RENAME_PAD);
@@ -50,10 +52,10 @@ export const useNotebookTitlePlugin = ({
   // Change the pad's title after the user has stopped typing by 1 second
   useEffect(() => {
     const timeout = setTimeout(() => {
-      if (newTitle !== null) {
+      if (newTitle !== null && !readOnly) {
         // change the title of the pad
         mutate({
-          variables: { padId, name: newTitle },
+          variables: { padId: notebookId, name: newTitle },
         }).then(() => {
           addToast('Notebook title updated', {
             appearance: 'info',
@@ -62,7 +64,7 @@ export const useNotebookTitlePlugin = ({
       }
     }, 1000);
     return () => clearTimeout(timeout);
-  }, [mutate, newTitle, padId, addToast]);
+  }, [mutate, newTitle, notebookId, addToast, readOnly]);
 
   // return a slate plugin
   return useMemo(

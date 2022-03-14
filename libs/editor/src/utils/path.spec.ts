@@ -1,8 +1,5 @@
-import {
-  createEditorPlugins,
-  ELEMENT_PARAGRAPH,
-  SPEditor,
-} from '@udecode/plate';
+import { createEditorPlugins, SPEditor } from '@udecode/plate';
+import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import {
   getBlockParentPath,
   requireBlockParentPath,

@@ -1,4 +1,4 @@
-import Fraction from '@decipad/fraction';
+import Fraction, { FractionLike } from '@decipad/fraction';
 import { Class } from 'utility-types';
 import { AST, Unit, Units } from '.';
 
@@ -112,6 +112,19 @@ export function tableDef(
   return n('assign', n('def', name), table(columns));
 }
 
+export const matrixAssign = (
+  name: string,
+  matchers: AST.Expression[],
+  value: AST.Expression
+) =>
+  n('matrix-assign', n('def', name), n('matrix-matchers', ...matchers), value);
+
+export const matrixRef = (name: string, matchers: AST.Expression[]) =>
+  n('matrix-ref', n('ref', name), n('matrix-matchers', ...matchers));
+
+export const categories = (name: string, catContents: AST.Expression) =>
+  n('categories', n('catdef', name), catContents);
+
 export const assign = (name: string, value: AST.Expression) =>
   n('assign', n('def', name), value);
 
@@ -170,6 +183,7 @@ export const isNode = (value: unknown | AST.Node): value is AST.Node => {
 const expressionTypesSet = new Set([
   'function-call',
   'ref',
+  'external-ref',
   'property-access',
   'literal',
   'time-quantity',
@@ -178,6 +192,7 @@ const expressionTypesSet = new Set([
   'range',
   'sequence',
   'date',
+  'matrix-ref',
   'directive',
 ]);
 
@@ -186,7 +201,12 @@ export const isExpression = (
 ): value is AST.Expression =>
   isNode(value) && expressionTypesSet.has(value.type);
 
-const statementTypesSet = new Set(['assign', 'function-definition']);
+const statementTypesSet = new Set([
+  'matrix-assign',
+  'categories',
+  'assign',
+  'function-definition',
+]);
 
 export const isStatement = (
   value: unknown | AST.Statement
@@ -195,6 +215,7 @@ export const isStatement = (
 export const getIdentifierString = ({ type, args }: AST.Identifier): string => {
   if (
     (type !== 'ref' &&
+      type !== 'catdef' &&
       type !== 'def' &&
       type !== 'funcdef' &&
       type !== 'generic-identifier' &&
@@ -323,9 +344,9 @@ export function invert(
 }
 
 export function F(n: number | bigint, d?: number | bigint): Fraction;
-export function F(n: string | Fraction): Fraction;
+export function F(n: string | Fraction | FractionLike): Fraction;
 export function F(
-  n: number | bigint | string | Fraction,
+  n: number | bigint | string | Fraction | FractionLike,
   d: number | bigint = 1n
 ) {
   return typeof n === 'number' || typeof n === 'bigint'
@@ -368,4 +389,18 @@ export function ne(n: number, unit: string): AST.Expression {
       },
     ],
   };
+}
+
+export function multiplyMultipliers(
+  units: Units | undefined | null,
+  start: Fraction = F(1)
+): Fraction {
+  if (!units) {
+    return start;
+  }
+  let acc = start;
+  for (const unit of units.args) {
+    acc = acc.mul(unit.multiplier.pow(unit.exp));
+  }
+  return acc;
 }
