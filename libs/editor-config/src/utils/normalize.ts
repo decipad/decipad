@@ -72,7 +72,9 @@ export const normalizeMissingProperties = (
       if (!propKeys.includes(key)) {
         // if it can't be turned into an empty string, throw
         if (mandatoryPropKeysThatCanBeEmptyStrings.indexOf(key) < 0) {
-          throw new Error(`element does not have mandatory property ${key}`);
+          throw new TypeError(
+            `element does not have mandatory property ${key}`
+          );
         }
         return true;
       }
