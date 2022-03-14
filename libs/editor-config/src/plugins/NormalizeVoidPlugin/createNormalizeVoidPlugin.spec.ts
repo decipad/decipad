@@ -1,6 +1,7 @@
 import {
   Element,
   ELEMENT_FETCH,
+  ELEMENT_INPUT,
   ELEMENT_TABLE_INPUT,
 } from '@decipad/editor-types';
 import { createEditorPlugins, TElement } from '@udecode/plate';
@@ -56,7 +57,30 @@ it('does not allow extra properties on a fetch element', () => {
   ] as Element[]);
 });
 
-describe.each([ELEMENT_TABLE_INPUT, ELEMENT_FETCH])(
+it('does not allow extra properties on an input element', () => {
+  editor.children = [
+    {
+      type: ELEMENT_INPUT,
+      id: '42',
+      children: [{ text: '' }],
+      variableName: 'hello',
+      value: 'there',
+      extra: true,
+    } as TElement,
+  ];
+  Editor.normalize(editor, { force: true });
+  expect(editor.children).toEqual([
+    {
+      type: ELEMENT_INPUT,
+      id: '42',
+      children: [{ text: '' }],
+      variableName: 'hello',
+      value: 'there',
+    },
+  ] as Element[]);
+});
+
+describe.each([ELEMENT_TABLE_INPUT, ELEMENT_FETCH, ELEMENT_INPUT])(
   'a %s void element',
   (type) => {
     it('cannot have element children', () => {

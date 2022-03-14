@@ -1,6 +1,7 @@
 /* eslint-disable no-param-reassign */
 import {
   ELEMENT_FETCH,
+  ELEMENT_INPUT,
   ELEMENT_PLOT,
   ELEMENT_TABLE_INPUT,
 } from '@decipad/editor-types';
@@ -35,6 +36,7 @@ const VOID_TYPE_PROPERTIES = {
     'colorColumnName',
     'thetaColumnName',
   ],
+  [ELEMENT_INPUT]: ['value', 'variableName'],
 };
 
 const withNormalizeVoid = (): WithOverride => (editor) => {
