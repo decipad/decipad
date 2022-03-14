@@ -1,5 +1,5 @@
 ---
-sidebar_position: 5
+sidebar_position: 0
 ---
 
 # Get started with Decipad
@@ -7,7 +7,7 @@ sidebar_position: 5
 ## 1 - Create your first notebook
 
 A notebook is a place where narrative and data coexist.
-Use it as a notebook and start to write some text, or type `/` to add calculation blocks, tables or inputs.
+Use it as a textbook or type `/` to add calculation blocks, tables or inputs.
 
 ## 2 - Explore numbers: Calculations
 
