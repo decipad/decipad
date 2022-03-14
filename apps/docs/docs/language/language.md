@@ -10,13 +10,13 @@ The Decipad language allows you to model in an easy and intuitive way with calcu
 
 To get started, discover the fundamental concepts:
 
+- [Variables](variables)
+
 - [Numbers](numbers)
 
 - [Arithmetic operations](arithmetic-functions)
 
 - [Strings](strings)
-
-- [Variables](variables)
 
 - [Booleans](booleans)
 

@@ -8,7 +8,7 @@ In a Decipad notebook, you can bring together your thoughts, data and calculatio
 
 ## Slash command menu
 
-Type `/` onto any notebook and you’ll get a menu of different elements that you can include in your notebook.
+Type `/` onto any notebook and you’ll get a menu of different blocks that you can include in your notebook.
 
 <img width="300" alt="How slash commands work in Decipad" src="https://user-images.githubusercontent.com/76447845/149754701-00998f34-37fb-40b1-b921-278d1ae38861.png" />
 
