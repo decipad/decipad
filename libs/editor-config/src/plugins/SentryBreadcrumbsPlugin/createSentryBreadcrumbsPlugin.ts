@@ -1,7 +1,8 @@
-import { PlatePlugin } from '@udecode/plate';
 import { addBreadcrumb } from '@sentry/react';
+import { PlatePlugin } from '@udecode/plate';
 
 export const createSentryBreadcrumbsPlugin = (): PlatePlugin => ({
+  key: 'SENTRY_BREADCRUMBS_PLUGIN',
   withOverrides: (editor) => {
     const { apply } = editor;
 

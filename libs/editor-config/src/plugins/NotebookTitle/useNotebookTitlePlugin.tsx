@@ -68,7 +68,12 @@ export const useNotebookTitlePlugin = ({
 
   // return a slate plugin
   return useMemo(
-    () => ({ onChange: onChangeNotebookTitle }),
+    () => ({
+      key: 'NOTEBOOK_TITLE_PLUGIN',
+      handlers: {
+        onChange: onChangeNotebookTitle,
+      },
+    }),
     [onChangeNotebookTitle]
   );
 };

@@ -5,12 +5,7 @@ import {
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
 } from '@decipad/editor-types';
-import {
-  getPlatePluginWithOverrides,
-  TNode,
-  WithOverride,
-  wrapNodes,
-} from '@udecode/plate';
+import { TNode, WithOverride, wrapNodes } from '@udecode/plate';
 import { Element, Node, NodeEntry, Text, Transforms } from 'slate';
 import { normalizeExcessProperties } from '../../utils/normalize';
 import { codeBlockToCode } from './codeBlockToCode';

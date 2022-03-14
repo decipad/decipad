@@ -9,27 +9,30 @@ import { getSoftBreakOnKeyDown } from './getSoftBreakOnKeyDown';
  */
 export const createSoftBreakPlugin = (): // options: SoftBreakPluginOptions = {}
 PlatePlugin => ({
-  onKeyDown: getSoftBreakOnKeyDown({
-    rules: [
-      {
-        hotkey: 'shift+enter',
-        query: {
-          exclude: [ELEMENT_CODE_LINE],
+  key: 'SOFT_BREAK_PLUGIN',
+  handlers: {
+    onKeyDown: getSoftBreakOnKeyDown({
+      rules: [
+        {
+          hotkey: 'shift+enter',
+          query: {
+            exclude: [ELEMENT_CODE_LINE],
+          },
         },
-      },
-      {
-        hotkey: 'enter',
-        query: {
-          allow: [ELEMENT_BLOCKQUOTE],
+        {
+          hotkey: 'enter',
+          query: {
+            allow: [ELEMENT_BLOCKQUOTE],
+          },
         },
-      },
-      {
-        hotkey: 'enter',
-        query: {
-          allow: [ELEMENT_CODE_LINE],
-          filter: filterStatementSeparator,
+        {
+          hotkey: 'enter',
+          query: {
+            allow: [ELEMENT_CODE_LINE],
+            filter: filterStatementSeparator,
+          },
         },
-      },
-    ],
-  }),
+      ],
+    }),
+  },
 });

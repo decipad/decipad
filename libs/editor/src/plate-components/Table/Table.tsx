@@ -1,9 +1,8 @@
-import { types } from '@decipad/editor-config';
+import { DraggableBlock, types } from '@decipad/editor-config';
 import { ELEMENT_TABLE_INPUT } from '@decipad/editor-types';
 import { useEditorState } from '@udecode/plate';
 import { FC } from 'react';
 import { useElementMutatorCallback } from '../../utils/slateReact';
-import { DraggableBlock } from '../block-management';
 import { TableInner } from './TableInner';
 
 export const Table: types.PlateComponent = ({
