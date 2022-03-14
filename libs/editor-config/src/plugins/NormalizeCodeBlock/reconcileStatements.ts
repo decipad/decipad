@@ -131,11 +131,7 @@ export function reconcileStatements(
         childIndex,
       ]);
       if (changed) {
-        reinstateCursorOffsets(
-          editor as unknown as TEditor,
-          codeBlockPath,
-          offsets
-        );
+        reinstateCursorOffsets(editor, codeBlockPath, offsets);
         return true;
       }
     }
