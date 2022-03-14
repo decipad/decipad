@@ -1,7 +1,6 @@
 /* eslint-disable no-param-reassign */
 import {
   CodeBlockElement,
-  Editor,
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
 } from '@decipad/editor-types';
@@ -73,9 +72,7 @@ const withNormalizeCodeBlock = (): WithOverride => (editor) => {
       const blockCode = codeBlockToCode(codeBlockNode);
       const statements = splitCodeIntoStatements(blockCode);
       if (statements.length) {
-        if (
-          reconcileStatements(editor as unknown as Editor, statements, path)
-        ) {
+        if (reconcileStatements(editor, statements, path)) {
           return;
         }
       }

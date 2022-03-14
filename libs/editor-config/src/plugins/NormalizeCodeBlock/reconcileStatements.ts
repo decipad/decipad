@@ -1,7 +1,6 @@
 import {
   CodeBlockElement,
   CodeLineElement,
-  Editor,
   ELEMENT_CODE_LINE,
 } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
@@ -11,7 +10,7 @@ import { getCodeBlockOffsets, reinstateCursorOffsets } from './offsets';
 import { getCodeLineText, incrementLastElementOfPath } from './utils';
 
 function reconcileCodeLineByMergingWithNext(
-  editor: Editor,
+  editor: TEditor,
   line: CodeLineElement,
   codeLinePath: Path
 ): boolean {
@@ -40,7 +39,7 @@ function reconcileCodeLineByMergingWithNext(
 }
 
 function reconcileByMergingWithNext(
-  editor: Editor,
+  editor: TEditor,
   codeLinePath: Path,
   expectedStatement: string
 ): boolean {
@@ -55,7 +54,7 @@ function reconcileByMergingWithNext(
 }
 
 function reconcileBySplitting(
-  editor: Editor,
+  editor: TEditor,
   _expectedStatement: string,
   childText: string,
   codeLinePath: Path
@@ -84,7 +83,7 @@ function reconcileBySplitting(
 }
 
 function reconcileLine(
-  editor: Editor,
+  editor: TEditor,
   line: CodeLineElement,
   expectedStatement: string,
   codeLinePath: Path
@@ -105,7 +104,7 @@ function needsReconciliation(
 }
 
 export function reconcileStatements(
-  editor: Editor,
+  editor: TEditor,
   statements: string[],
   codeBlockPath: Path
 ): boolean {
