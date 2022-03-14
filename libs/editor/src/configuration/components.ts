@@ -14,7 +14,6 @@ import {
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
   ELEMENT_PLOT,
-  ELEMENT_RANGE_INPUT,
   ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
   MarkKind,
@@ -39,7 +38,6 @@ import {
   ListItem,
   OrderedList,
   Plot,
-  RangeInput,
   SlashCommandsParagraph,
   Strikethrough,
   Table,
@@ -77,7 +75,6 @@ export const components: PlateComponents = {
   [ELEMENT_FETCH]: ImportDataElement as types.PlateComponent, // TODO kill/rewrite with editor/UI separation
   [ELEMENT_TABLE_INPUT]: Table,
   [ELEMENT_INPUT]: Input,
-  [ELEMENT_RANGE_INPUT]: RangeInput,
   [ELEMENT_PLOT]: Plot,
   [ELEMENT_INPUT]: Input,
 
