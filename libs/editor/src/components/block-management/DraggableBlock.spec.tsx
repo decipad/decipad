@@ -1,3 +1,4 @@
+import { types } from '@decipad/editor-config';
 import {
   ELEMENT_LI,
   ELEMENT_LIC,
@@ -18,10 +19,9 @@ import {
 } from '@udecode/plate';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { PlateComponent } from '../../types';
 import { DraggableBlock } from './DraggableBlock';
 
-const DraggableParagraph: PlateComponent = ({ element, children }) => (
+const DraggableParagraph: types.PlateComponent = ({ element, children }) => (
   <DraggableBlock blockKind="paragraph" element={element!}>
     <p>{children}</p>
   </DraggableBlock>
@@ -140,7 +140,10 @@ it('can move the block', () => {
 
 it('does not render a drag handle when nested in another DraggableBlock', async () => {
   plateProps.plugins = [createListPlugin()];
-  const DraggableUnorderedList: PlateComponent = ({ element, children }) => (
+  const DraggableUnorderedList: types.PlateComponent = ({
+    element,
+    children,
+  }) => (
     <DraggableBlock blockKind="list" element={element!}>
       {children}
     </DraggableBlock>

@@ -12,6 +12,7 @@ import {
   ELEMENT_PARAGRAPH,
   ELEMENT_UL,
 } from '@decipad/editor-types';
+
 import { autoformatLists } from './autoformatLists';
 
 let editor: TEditor;

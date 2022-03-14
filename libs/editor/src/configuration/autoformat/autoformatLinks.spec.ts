@@ -1,8 +1,10 @@
+import { plugins } from '@decipad/editor-config';
 import {
   ELEMENT_H1,
   ELEMENT_LINK,
   ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
+
 import {
   createAutoformatPlugin,
   createPlateEditor,
@@ -10,7 +12,6 @@ import {
   TEditor,
 } from '@udecode/plate';
 import { Transforms } from 'slate';
-import { createLinkPlugin } from '../../plugins/Link/createLinkPlugin';
 import { autoformatLinks } from './autoformatLinks';
 
 let editor: TEditor;
@@ -18,7 +19,7 @@ beforeEach(() => {
   editor = createPlateEditor({
     plugins: [
       createAutoformatPlugin({ rules: autoformatLinks }),
-      createLinkPlugin(),
+      plugins.createLinkPlugin(),
     ],
   });
   editor.children = [{ type: ELEMENT_PARAGRAPH, children: [{ text: '' }] }];
