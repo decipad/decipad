@@ -1,6 +1,5 @@
-import { SPEditor, TEditor } from '@udecode/plate';
+import { SPEditor } from '@udecode/plate';
 import {
-  BaseEditor,
   Editor as SlateEditor,
   Element as SlateElement,
   Text as SlateText,
@@ -178,10 +177,7 @@ export type BlockElement =
 type InlineElement = LinkElement;
 export type Element = BlockElement | InlineElement;
 
-export type Editor = Omit<
-  SlateEditor & SPEditor & TEditor & BaseEditor & ReactEditor,
-  'children'
-> & {
+export type Editor = Omit<SlateEditor & SPEditor & ReactEditor, 'children'> & {
   children: [
     H1Element,
     ...Array<
