@@ -6,5 +6,9 @@
     "jsxImportSource": "@emotion/react"
   },
   "include": ["src", "storybook"],
-  "references": [{ "path": "../editor-plugins" }, { "path": "../editor-types" }]
+  "references": [
+    { "path": "../editor-plugins" },
+    { "path": "../editor-types" },
+    { "path": "../editor-config" }
+  ]
 }

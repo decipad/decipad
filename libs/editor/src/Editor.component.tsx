@@ -1,5 +1,9 @@
-import { plugins, contexts } from '@decipad/editor-config';
-import { Editor } from '@decipad/editor-types';
+import {
+  plugins,
+  contexts,
+  components as editorComponents,
+} from '@decipad/editor-config';
+import { Editor as TEditor } from '@decipad/editor-types';
 import { ResultsContext } from '@decipad/react-contexts';
 import {
   ExternalAuthenticationContextProvider,
@@ -7,13 +11,13 @@ import {
 } from '@decipad/ui';
 import { identity } from '@decipad/utils';
 import { captureException } from '@sentry/react';
-import { Plate, PlatePluginComponent, useEditorRef } from '@udecode/plate';
-import { nanoid } from 'nanoid';
+import { Plate, useEditorRef } from '@udecode/plate';
 import { FC, useEffect, useMemo, useState } from 'react';
 import * as components from './components';
 import * as configuration from './configuration';
-import { Tooltip, UploadDialogue } from './plate-components';
-import { editorProgramBlocks, useLanguagePlugin } from './plugins';
+import { UploadDialogue } from './plate-components';
+import { useLanguagePlugin } from './plugins';
+import { editorProgramBlocks } from './utils/editorProgramBlocks';
 
 export interface EditorProps {
   notebookId: string;
@@ -26,9 +30,9 @@ const renderLoadingEditable = () => <LoadingEditable />;
 
 const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
   const [editorLoaded, setEditorLoaded] = useState(false);
-  const editor = useEditorRef() as Editor;
+  const editor = useEditorRef() as TEditor;
 
-  const { results, languagePlugin } = useLanguagePlugin();
+  const { results, plugins: languagePlugins } = useLanguagePlugin();
 
   // DocSync
   const docsyncEditor = plugins.useDocSync({
@@ -70,8 +74,8 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
   });
 
   const editorPlugins = useMemo(
-    () => [...configuration.plugins, languagePlugin, notebookTitlePlugin],
-    [languagePlugin, notebookTitlePlugin]
+    () => [...configuration.plugins, ...languagePlugins, notebookTitlePlugin],
+    [languagePlugins, notebookTitlePlugin]
   );
 
   const programBlocks = docsyncEditor ? editorProgramBlocks(docsyncEditor) : {};
@@ -92,7 +96,7 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
               plugins={editorPlugins}
               editableProps={{ readOnly }}
             >
-              <Tooltip />
+              <editorComponents.Tooltip />
               <UploadDialogue
                 uploadState={uploadState}
                 clearAll={clearAllUploads}

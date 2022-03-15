@@ -6,7 +6,7 @@ import {
 } from '@udecode/plate';
 import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
 import { NodeEntry } from 'slate';
-import { CodeVariable } from '../../plate-components';
+import { CodeVariable } from './CodeVariableHighlighting';
 import { getVariableRanges } from './getVariableRanges';
 
 const IS_CODE_VARIABLE = 'IS_CODE_VARIABLE';
@@ -24,7 +24,7 @@ const decorate: Decorate =
     }));
   };
 
-export const createCodeVariableHighlightingPlugin = createPluginFactory({
+export const createCodeVariableHighlightPlugin = createPluginFactory({
   key: 'CODE_VARIABLE_HIGHLIGHT_PLUGIN',
   type: ELEMENT_CODE_LINE,
   isInline: true,

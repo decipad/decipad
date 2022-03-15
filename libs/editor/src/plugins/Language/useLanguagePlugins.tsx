@@ -5,6 +5,9 @@ import {
   createInputPlugin,
   createPlotPlugin,
   createTablePlugin,
+  createCodeBlockPlugin,
+  createCodeLinePlugin,
+  createCodeVariableHighlightPlugin,
 } from '@decipad/editor-interactive-components';
 import { ResultsContext, useResults } from '@decipad/react-contexts';
 import { Editor } from '@decipad/editor-types';
@@ -90,12 +93,15 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
   return {
     plugins: useMemo(
       () => [
-        createSyntaxErrorHighlightPlugin(env),
+        createCodeBlockPlugin(),
+        createCodeLinePlugin(),
         createCursorsPlugin({ cursors }),
-        createUpdateComputerPlugin({ computeRequests }),
+        createSyntaxErrorHighlightPlugin(env),
+        createTablePlugin(),
         createInputPlugin(),
         createPlotPlugin(),
-        createTablePlugin(),
+        createCodeVariableHighlightPlugin(),
+        createUpdateComputerPlugin({ computeRequests }),
       ],
       //   {
       //   key: 'USE_LANGUAGE_PLUGIN',

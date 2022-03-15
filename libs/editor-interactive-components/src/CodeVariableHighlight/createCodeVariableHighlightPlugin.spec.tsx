@@ -2,7 +2,7 @@ import { findParentWithStyle } from '@decipad/dom-test-utils';
 import { ELEMENT_CODE_BLOCK, ELEMENT_CODE_LINE } from '@decipad/editor-types';
 import { render } from '@testing-library/react';
 import { createCodeBlockPlugin, Plate, TElement } from '@udecode/plate';
-import { createCodeVariableHighlightingPlugin } from './createCodeVariableHighlightingPlugin';
+import { createCodeVariableHighlightPlugin } from './createCodeVariableHighlightPlugin';
 
 it('highlights identifiers specially', () => {
   const { getByText } = render(
@@ -18,10 +18,7 @@ it('highlights identifiers specially', () => {
           ],
         },
       ]}
-      plugins={[
-        createCodeBlockPlugin(),
-        createCodeVariableHighlightingPlugin(),
-      ]}
+      plugins={[createCodeBlockPlugin(), createCodeVariableHighlightPlugin()]}
     />
   );
   expect(

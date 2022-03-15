@@ -7,7 +7,7 @@ import { Plate } from '@udecode/plate';
 import { createRef } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { ComputerContextProvider } from '@decipad/react-contexts';
+import { ComputerContextProvider } from '../../contexts/Computer';
 import { Plot } from './Plot';
 
 interface PlotWithProvidersParams {
