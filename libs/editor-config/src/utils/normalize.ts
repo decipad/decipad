@@ -72,9 +72,9 @@ export const normalizeMissingProperties = (
       if (!propKeys.includes(key)) {
         // if it can't be turned into an empty string, throw
         if (mandatoryPropKeysThatCanBeEmptyStrings.indexOf(key) < 0) {
-          throw new TypeError(
-            `element does not have mandatory property ${key}`
-          );
+          console.error('Element', node, 'at path', path, 'does not have mandatory property', key, 'and we do not know how to initialize it. Deleting element.');
+          Transforms.delete(editor, { at: path });
+          return true;
         }
         return true;
       }
