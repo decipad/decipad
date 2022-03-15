@@ -1,21 +1,23 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { distinctUntilChanged, EMPTY, map, Observable } from 'rxjs';
-import { IdentifiedResult } from '@decipad/language';
+import { EMPTY, map, Observable } from 'rxjs';
+import { IdentifiedResult, delayErrors } from '@decipad/language';
 
 export interface ResultsContextItem {
   readonly blockResults: {
     readonly [blockId: string]: Readonly<IdentifiedResult>;
   };
   readonly indexLabels: ReadonlyMap<string, ReadonlyArray<string>>;
+  readonly delayedResultBlockId: string | null;
 }
-type ResultsContextValue = Observable<ResultsContextItem>;
 
 export const defaultResults: ResultsContextItem = {
   blockResults: {},
   indexLabels: new Map(),
+  delayedResultBlockId: null,
 };
 
-export const ResultsContext = createContext<ResultsContextValue>(EMPTY);
+export const ResultsContext =
+  createContext<Observable<ResultsContextItem>>(EMPTY);
 
 export const useResults = (): ResultsContextItem => {
   const subject = useContext(ResultsContext);
@@ -36,12 +38,23 @@ export const useResult = (blockId: string): IdentifiedResult | null => {
   useEffect(() => {
     const subscription = subject
       .pipe(
-        map((item) => item.blockResults[blockId] ?? null),
-        distinctUntilChanged()
+        map(({ blockResults, delayedResultBlockId }) => ({
+          result: blockResults[blockId] ?? null,
+          needsDelay: delayedResultBlockId === blockId,
+        })),
+        delayErrors({
+          shouldDelay$: subject.pipe(
+            map(({ delayedResultBlockId }) => delayedResultBlockId === blockId)
+          ),
+        })
       )
-      .subscribe(setResult);
+      .subscribe((possiblyDelayed) => {
+        setResult(possiblyDelayed.result);
+      });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      subscription.unsubscribe();
+    };
   }, [subject, blockId]);
 
   return result;

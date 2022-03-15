@@ -14,6 +14,8 @@ import { Computer } from './Computer';
 
 export { isSyntaxError, isBracketError } from './utils';
 
+export { delayErrors, getDelayedBlockId } from './delayErrors';
+
 export { Computer };
 
 export { serializeResult } from '../result';

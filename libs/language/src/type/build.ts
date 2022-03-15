@@ -1,4 +1,4 @@
-import produce from 'immer';
+import t from 'immer';
 import Fraction from '@decipad/fraction';
 import { AST, Time } from '..';
 import { InferError, Type, TypeName } from '.';
@@ -8,12 +8,12 @@ import { timeUnitFromUnit } from '../date';
 
 // "scalar" is a legacy name
 export const scalar = (type: TypeName) =>
-  produce(new Type(), (t) => {
+  t(new Type(), (t) => {
     t.type = type;
   });
 
 export const number = (unit: Units | Unit[] | null = null) =>
-  produce(scalar('number'), (t) => {
+  t(scalar('number'), (t) => {
     t.unit = Array.isArray(unit) ? units(...unit) : unit;
   });
 
@@ -22,17 +22,17 @@ export const string = () => scalar('string');
 export const boolean = () => scalar('boolean');
 
 export const range = (rangeContents: Type) =>
-  produce(new Type(), (t) => {
+  t(new Type(), (t) => {
     t.rangeOf = rangeContents;
   });
 
 export const date = (specificity: Time.Specificity) =>
-  produce(new Type(), (t) => {
+  t(new Type(), (t) => {
     t.date = specificity;
   });
 
 export const timeQuantity = (timeUnits: (Unit | string)[]) =>
-  produce(new Type(), (t) => {
+  t(new Type(), (t) => {
     t.type = 'time-quantity';
     t.unit = {
       type: 'units',
@@ -109,7 +109,7 @@ export const column = (
 };
 
 export const functionPlaceholder = () =>
-  produce(new Type(), (fType) => {
+  t(new Type(), (fType) => {
     fType.functionness = true;
   });
 
@@ -117,7 +117,7 @@ export const impossible = (
   errorCause: string | InferError,
   inNode: AST.Node | null = null
 ): Type =>
-  produce(new Type(), (impossibleType) => {
+  t(new Type(), (impossibleType) => {
     if (typeof errorCause === 'string') {
       errorCause = new InferError(errorCause);
     }

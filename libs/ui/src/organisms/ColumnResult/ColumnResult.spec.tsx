@@ -12,10 +12,16 @@ import { ColumnResult } from '..';
 
 function withResultContextWrapper(value: Partial<ResultsContextItem>): FC {
   return ({ children }) => {
-    const { blockResults = {}, indexLabels = new Map() } = value;
     return (
       <ResultsContext.Provider
-        value={new BehaviorSubject({ blockResults, indexLabels })}
+        value={
+          new BehaviorSubject({
+            blockResults: {},
+            indexLabels: new Map(),
+            delayedResultBlockId: null,
+            ...value,
+          })
+        }
       >
         {children}
       </ResultsContext.Provider>

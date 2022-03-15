@@ -1,8 +1,15 @@
+import { ComputeRequest, getDelayedBlockId } from '@decipad/language';
+import {
+  defaultResults,
+  ResultsContext,
+  ResultsContextItem,
+} from '@decipad/react-contexts';
+import { ProgramBlocksContextValue } from '@decipad/ui';
 import { captureException } from '@sentry/react';
 import { PlatePlugin, TDescendant } from '@udecode/plate';
 import { dequal } from 'dequal';
-import { ContextType, useEffect, useMemo, useState, useRef } from 'react';
-import { BehaviorSubject, EMPTY, Subject } from 'rxjs';
+import { ContextType, useEffect, useMemo, useRef, useState } from 'react';
+import { EMPTY, Subject } from 'rxjs';
 import {
   concatMap,
   debounceTime,
@@ -11,21 +18,10 @@ import {
   shareReplay,
 } from 'rxjs/operators';
 import { Editor, Node, NodeEntry, Transforms } from 'slate';
-
-import { ComputeRequest } from '@decipad/language';
-import {
-  defaultResults,
-  ResultsContext,
-  ResultsContextItem,
-} from '@decipad/react-contexts';
-import { ProgramBlocksContextValue } from '@decipad/ui';
-
 import { CodeErrorHighlight } from '../../components';
 import { useComputer } from '../../contexts/Computer';
 import { ELEMENT_CODE_LINE, ELEMENT_FETCH } from '../../elements';
-
 import { hasSyntaxError } from './common';
-import { delayErrors } from './delayErrors';
 import { getCursorPos } from './getCursorPos';
 import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
 import { slateDocumentToComputeRequest } from './slateDocumentToComputeRequest';
@@ -53,7 +49,7 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
     useState<ContextType<typeof ResultsContext>>(EMPTY);
 
   const [computeRequests] = useState(() => new Subject<ComputeRequest>());
-  const [cursors] = useState(() => new BehaviorSubject<string | null>(null));
+  const cursorBlockIdRef = useRef<string | null>(null);
   const previousResultRef = useRef<ResultsContextItem>(defaultResults);
 
   // Get some computation results based on evaluation requests
@@ -65,15 +61,12 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
       distinctUntilChanged((prevReq, req) => dequal(prevReq, req)),
       // Compute me some computes!
       concatMap((req) => computer.compute(req)),
-      delayErrors({
-        distinctCursor$: cursors.pipe(distinctUntilChanged()),
-        getCursor: () => cursors.getValue(),
-      }),
       map((res): ResultsContextItem => {
         if (res.type === 'compute-panic') {
           captureException(new Error(res.message));
           return defaultResults;
         }
+
         const previous = previousResultRef.current;
         const blockResultsKv = res.updates.map((newResult) => {
           const previousResult = previous.blockResults[newResult.blockId];
@@ -90,6 +83,10 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
         return {
           blockResults: Object.fromEntries(blockResultsKv),
           indexLabels: res.indexLabels,
+          delayedResultBlockId: getDelayedBlockId(
+            res,
+            cursorBlockIdRef.current
+          ),
         };
       }),
       shareReplay(1)
@@ -101,14 +98,14 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
       previousResultRef.current = result;
     });
     return () => previousResultSub.unsubscribe();
-  }, [computeRequests, cursors, computer]);
+  }, [computeRequests, computer]);
 
   return {
     languagePlugin: useMemo(
       () => ({
         onChange: (editor) => () => {
           computeRequests.next(slateDocumentToComputeRequest(editor.children));
-          cursors.next(getCursorPos(editor));
+          cursorBlockIdRef.current = getCursorPos(editor);
         },
         decorate:
           (_editor) =>
@@ -129,7 +126,7 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
           );
         },
       }),
-      [computeRequests, cursors]
+      [computeRequests]
     ),
     results,
   };
