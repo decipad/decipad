@@ -1,6 +1,11 @@
 import { contexts } from '@decipad/editor-config';
 import { ComputeRequest } from '@decipad/language';
-import { createSyntaxErrorHighlightPlugin } from '@decipad/editor-interactive-components';
+import {
+  createSyntaxErrorHighlightPlugin,
+  createInputPlugin,
+  createPlotPlugin,
+  createTablePlugin,
+} from '@decipad/editor-interactive-components';
 import { ResultsContext, useResults } from '@decipad/react-contexts';
 import { Editor } from '@decipad/editor-types';
 import { captureException } from '@sentry/react';
@@ -88,6 +93,9 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
         createSyntaxErrorHighlightPlugin(env),
         createCursorsPlugin({ cursors }),
         createUpdateComputerPlugin({ computeRequests }),
+        createInputPlugin(),
+        createPlotPlugin(),
+        createTablePlugin(),
       ],
       //   {
       //   key: 'USE_LANGUAGE_PLUGIN',
