@@ -104,7 +104,6 @@ it('adds missing properties on an input element', () => {
       type: ELEMENT_INPUT,
       id: '42',
       children: [{ text: '' }],
-      extra: true,
     } as TElement,
   ];
   Editor.normalize(editor, { force: true });
