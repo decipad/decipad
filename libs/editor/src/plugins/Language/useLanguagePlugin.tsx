@@ -76,22 +76,12 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
           captureException(new Error(res.message));
           return defaultResults;
         }
-
-        const previous = previousResultRef.current;
-        const blockResultsKv = res.updates.map((newResult) => {
-          const previousResult = previous.blockResults[newResult.blockId];
-
-          // Stabilize newResult here -- it'll be equal but not ===
-          // Don't trigger a re-render for results tables and whatnot
-          const value = dequal(previousResult, newResult)
-            ? previousResult
-            : newResult;
-
-          return [newResult.blockId, value];
-        });
+        const blockResults = Object.fromEntries(
+          res.updates.map((result) => [result.blockId, result])
+        );
 
         return {
-          blockResults: Object.fromEntries(blockResultsKv),
+          blockResults,
           indexLabels: res.indexLabels,
           delayedResultBlockId: getDelayedBlockId(
             res,

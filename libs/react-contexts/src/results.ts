@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { EMPTY, map, Observable } from 'rxjs';
+import { distinctUntilChanged, EMPTY, map, Observable } from 'rxjs';
 import { IdentifiedResult, delayErrors } from '@decipad/language';
+import { dequal } from 'dequal';
 
 export interface ResultsContextItem {
   readonly blockResults: {
@@ -42,6 +43,7 @@ export const useResult = (blockId: string): IdentifiedResult | null => {
           result: blockResults[blockId] ?? null,
           needsDelay: delayedResultBlockId === blockId,
         })),
+        distinctUntilChanged((a, b) => dequal(a, b)),
         delayErrors({
           shouldDelay$: subject.pipe(
             map(({ delayedResultBlockId }) => delayedResultBlockId === blockId)

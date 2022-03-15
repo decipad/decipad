@@ -1,6 +1,10 @@
 import { EMPTY, firstValueFrom, from, Observable } from 'rxjs';
 
-import { buildType as t, serializeType } from '@decipad/language';
+import {
+  buildType as t,
+  getDelayedBlockId,
+  serializeType,
+} from '@decipad/language';
 import { timeout } from '@decipad/utils';
 
 import { delayErrors, SingleBlockRes } from './delayErrors';
@@ -12,7 +16,7 @@ const goodRes: SingleBlockRes = {
     isSyntaxError: false,
     results: [
       {
-        type: serializeType(t.impossible('type error!')),
+        type: serializeType(t.number()),
         blockId: 'blockId',
         statementIndex: 0,
         value: null,
@@ -134,5 +138,37 @@ describe('error results', () => {
 
     expect(await firstValueFrom(stream)).toBe(goodRes);
     expect(timeoutFn).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('getDelayedBlockId', () => {
+  it('delays errors under cursor', () => {
+    expect(
+      getDelayedBlockId(
+        {
+          type: 'compute-response',
+          indexLabels: new Map(),
+          updates: [errorRes.result],
+        },
+        'blockId'
+      )
+    ).toEqual('blockId');
+  });
+  it('does not delay good results', () => {
+    expect(
+      getDelayedBlockId(
+        {
+          type: 'compute-response',
+          indexLabels: new Map(),
+          updates: [goodRes.result],
+        },
+        'blockId'
+      )
+    ).toEqual(null);
+  });
+  it('does not delay panics', () => {
+    expect(
+      getDelayedBlockId({ type: 'compute-panic', message: '' }, 'blockid')
+    ).toEqual(null);
   });
 });
