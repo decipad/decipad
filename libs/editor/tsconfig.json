@@ -13,6 +13,8 @@
     { "path": "../utils" },
     { "path": "../editor-types" },
     { "path": "../editor-config" },
-    { "path": "../client-events" }
+    { "path": "../client-events" },
+    { "path": "../slate-react-utils" },
+    { "path": "../editor-interactive-components" }
   ]
 }

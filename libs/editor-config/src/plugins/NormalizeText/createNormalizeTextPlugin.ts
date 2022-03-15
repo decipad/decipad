@@ -1,33 +1,23 @@
 /* eslint-disable no-param-reassign */
 import { markKinds } from '@decipad/editor-types';
-import {
-  createPluginFactory,
-  isText,
-  TNode,
-  WithOverride,
-} from '@udecode/plate';
-import { NodeEntry } from 'slate';
+import { isText, TNode } from '@udecode/plate';
+import { Editor, NodeEntry } from 'slate';
+import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
 import { normalizeExcessProperties } from '../../utils/normalize';
 
-const withNormalizeTextPlugin: WithOverride = (editor) => {
-  const { normalizeNode } = editor;
+const normalizeTextPlugin = (editor: Editor) => (entry: NodeEntry) => {
+  const [node] = entry as NodeEntry<TNode>;
 
-  editor.normalizeNode = (entry) => {
-    const [node] = entry as NodeEntry<TNode>;
-
-    if (isText(node)) {
-      if (normalizeExcessProperties(editor, entry, Object.values(markKinds))) {
-        return;
-      }
+  if (isText(node)) {
+    if (normalizeExcessProperties(editor, entry, Object.values(markKinds))) {
+      return true;
     }
+  }
 
-    return normalizeNode(entry);
-  };
-
-  return editor;
+  return false;
 };
 
-export const createNormalizeTextPlugin = createPluginFactory({
-  key: 'NORMALIZE_TEXT_PLUGIN',
-  withOverrides: withNormalizeTextPlugin,
+export const createNormalizeTextPlugin = createNormalizerPluginFactory({
+  name: 'NORMALIZE_TEXT_PLUGIN',
+  plugin: normalizeTextPlugin,
 });

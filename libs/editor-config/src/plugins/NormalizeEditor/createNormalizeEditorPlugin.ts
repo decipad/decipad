@@ -13,16 +13,15 @@ import {
   ELEMENT_UL,
 } from '@decipad/editor-types';
 import {
-  createPluginFactory,
   insertNodes,
   isElement,
   isText,
   TDescendant,
   TNode,
-  WithOverride,
   wrapNodes,
 } from '@udecode/plate';
-import { Node, NodeEntry, Transforms } from 'slate';
+import { Editor, Node, NodeEntry, Transforms } from 'slate';
+import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
 
 const allowedTopLevelBlockTypes = [
   ELEMENT_H1,
@@ -38,71 +37,64 @@ const allowedTopLevelBlockTypes = [
   ELEMENT_PLOT,
 ];
 
-const withNormalizeEditor: WithOverride = (editor) => {
-  const { normalizeNode } = editor;
+const normalizeEditor = (editor: Editor) => (entry: NodeEntry) => {
+  const [node, path] = entry as NodeEntry<TNode>;
 
-  editor.normalizeNode = (entry) => {
-    const [node, path] = entry as NodeEntry<TNode>;
+  if (!path.length) {
+    // Enforce leading H1 even if there are no elements
+    if (!node.children.length) {
+      insertNodes(
+        editor,
+        { type: ELEMENT_H1, children: [] },
+        { at: [...path, 0] }
+      );
+      return true;
+    }
+    for (const blockEntry of Node.children(editor, path)) {
+      const [blockNode, blockPath] = blockEntry as NodeEntry<TDescendant>;
 
-    if (!path.length) {
-      // Enforce leading H1 even if there are no elements
-      if (!node.children.length) {
-        insertNodes(
-          editor,
-          { type: ELEMENT_H1, children: [] },
-          { at: [...path, 0] }
-        );
-        return;
-      }
-      for (const blockEntry of Node.children(editor, path)) {
-        const [blockNode, blockPath] = blockEntry as NodeEntry<TDescendant>;
-
-        if (blockPath[0] === 0) {
-          // Enforce leading H1
-          if (isText(blockNode)) {
-            wrapNodes(
-              editor,
-              { type: ELEMENT_H1, children: [] },
-              { at: blockPath }
-            );
-            return;
-          }
-          if (isElement(blockNode) && blockNode.type !== ELEMENT_H1) {
-            Transforms.unwrapNodes(editor, { at: blockPath });
-            return;
-          }
-        } else if (isElement(blockNode) && blockNode.type === ELEMENT_H1) {
-          // Forbid H1s elsewhere
-          Transforms.unwrapNodes(editor, { at: blockPath });
-          return;
-        }
-
-        // Enforce the top-level block allowed elements
+      if (blockPath[0] === 0) {
+        // Enforce leading H1
         if (isText(blockNode)) {
           wrapNodes(
             editor,
-            { type: ELEMENT_PARAGRAPH, children: [] },
+            { type: ELEMENT_H1, children: [] },
             { at: blockPath }
           );
-          return;
+          return true;
         }
-        if (
-          isElement(blockNode) &&
-          !allowedTopLevelBlockTypes.includes(blockNode.type)
-        ) {
+        if (isElement(blockNode) && blockNode.type !== ELEMENT_H1) {
           Transforms.unwrapNodes(editor, { at: blockPath });
-          return;
+          return true;
         }
+      } else if (isElement(blockNode) && blockNode.type === ELEMENT_H1) {
+        // Forbid H1s elsewhere
+        Transforms.unwrapNodes(editor, { at: blockPath });
+        return true;
+      }
+
+      // Enforce the top-level block allowed elements
+      if (isText(blockNode)) {
+        wrapNodes(
+          editor,
+          { type: ELEMENT_PARAGRAPH, children: [] },
+          { at: blockPath }
+        );
+        return true;
+      }
+      if (
+        isElement(blockNode) &&
+        !allowedTopLevelBlockTypes.includes(blockNode.type)
+      ) {
+        Transforms.unwrapNodes(editor, { at: blockPath });
+        return true;
       }
     }
-
-    return normalizeNode([node, path]);
-  };
-
-  return editor;
+  }
+  return false;
 };
 
-export const createNormalizeEditorPlugin = createPluginFactory({
-  key: 'NORMALIZE_EDITOR_PLUGIN',
-  withOverrides: withNormalizeEditor,
+export const createNormalizeEditorPlugin = createNormalizerPluginFactory({
+  name: 'NORMALIZE_EDITOR_PLUGIN',
+  plugin: normalizeEditor,
 });

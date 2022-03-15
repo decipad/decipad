@@ -1,34 +1,24 @@
 /* eslint-disable no-param-reassign */
 import { Element } from '@decipad/editor-types';
-import {
-  createPluginFactory,
-  isElement,
-  setNodes,
-  TNode,
-  WithOverride,
-} from '@udecode/plate';
+import { isElement, setNodes, TNode } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { NodeEntry } from 'slate';
+import { Editor, NodeEntry } from 'slate';
+import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
 
-const withNormalizeElementIdPlugin: WithOverride = (editor) => {
-  const { normalizeNode } = editor;
+const normalizeElementIdPlugin = (editor: Editor) => (entry: NodeEntry) => {
+  const [node, path] = entry as NodeEntry<TNode>;
 
-  editor.normalizeNode = (entry) => {
-    const [node, path] = entry as NodeEntry<TNode>;
-
-    if (isElement(node)) {
-      if (!node.id) {
-        setNodes<Element>(editor, { id: nanoid() }, { at: path });
-      }
+  if (isElement(node)) {
+    if (!node.id) {
+      setNodes<Element>(editor, { id: nanoid() }, { at: path });
+      return true;
     }
+  }
 
-    return normalizeNode(entry);
-  };
-
-  return editor;
+  return false;
 };
 
-export const createNormalizeElementIdPlugin = createPluginFactory({
-  key: 'NORMALIZE_ELEMENT_ID_PLUGIN',
-  withOverrides: withNormalizeElementIdPlugin,
+export const createNormalizeElementIdPlugin = createNormalizerPluginFactory({
+  name: 'NORMALIZE_ELEMENT_ID_PLUGIN',
+  plugin: normalizeElementIdPlugin,
 });

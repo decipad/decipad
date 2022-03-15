@@ -1,17 +1,6 @@
 import { isText, Node } from '@decipad/editor-types';
+import { utils } from '@decipad/editor-config';
 import { AST } from '@decipad/language';
-import { TText } from '@udecode/plate';
-import { ComponentProps } from 'react';
-import { CodeErrorHighlight } from '../../plate-components';
-import { astNode } from '../../utils/astNode';
-
-export interface SyntaxErrorAnnotation {
-  isSyntaxError: true;
-  variant: ComponentProps<typeof CodeErrorHighlight>['variant'];
-}
-export const hasSyntaxError = (
-  leaf: TText
-): leaf is TText & SyntaxErrorAnnotation => leaf.isSyntaxError === true;
 
 export function getAssignmentBlock(
   id: string,
@@ -21,7 +10,7 @@ export function getAssignmentBlock(
   return {
     type: 'block',
     id,
-    args: [astNode('assign', astNode('def', name), value)],
+    args: [utils.astNode('assign', utils.astNode('def', name), value)],
   };
 }
 
@@ -29,7 +18,7 @@ export function getRefBlock(id: string, name: string): AST.Block {
   return {
     type: 'block',
     id,
-    args: [astNode('ref', name)],
+    args: [utils.astNode('ref', name)],
   };
 }
 

@@ -27,8 +27,9 @@ const decorate: Decorate =
 export const createCodeVariableHighlightingPlugin = createPluginFactory({
   key: 'CODE_VARIABLE_HIGHLIGHT_PLUGIN',
   type: ELEMENT_CODE_LINE,
+  isInline: true,
   decorate,
-  serializeHtml: (props) => {
+  component: (props) => {
     return props.leaf[IS_CODE_VARIABLE] ? (
       <CodeVariable {...props} />
     ) : (

@@ -1,15 +1,9 @@
 import { ELEMENT_H1 } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 import { render, waitFor } from '@testing-library/react';
-import {
-  createHeadingPlugin,
-  createPlateEditor,
-  Plate,
-  PlatePluginComponent,
-} from '@udecode/plate';
+import { createHeadingPlugin, createPlateEditor, Plate } from '@udecode/plate';
 import { Transforms } from 'slate';
-import { findDomNodePath } from '../../utils/slateReact';
-import { Title } from './Title';
+import { findDomNodePath } from '@decipad/slate-react-utils';
 
 it('shows a placeholder only when empty', async () => {
   const editor = createPlateEditor();
@@ -17,8 +11,7 @@ it('shows a placeholder only when empty', async () => {
     <Plate
       editor={editor}
       initialValue={[{ type: ELEMENT_H1, children: [{ text: 'text' }] }]}
-      plugins={[createHeadingPlugin({ levels: 1 })]}
-      components={{ [ELEMENT_H1]: Title as PlatePluginComponent }}
+      plugins={[createHeadingPlugin({ options: { levels: 1 } })]}
       editableProps={{ scrollSelectionIntoView: noop }}
     />
   );
@@ -51,8 +44,7 @@ it('autofocuses on first render', async () => {
     <Plate
       editor={editor}
       initialValue={[{ type: ELEMENT_H1, children: [{ text: 'text' }] }]}
-      plugins={[createHeadingPlugin({ levels: 1 })]}
-      components={{ [ELEMENT_H1]: Title as PlatePluginComponent }}
+      plugins={[createHeadingPlugin({ options: { levels: 1 } })]}
       editableProps={{ scrollSelectionIntoView: noop }}
     />
   );

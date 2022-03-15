@@ -1097,6 +1097,87 @@
           }
         }
       }
+    },
+    "slate-react-utils": {
+      "root": "libs/slate-react-utils",
+      "sourceRoot": "libs/slate-react-utils/src",
+      "projectType": "library",
+      "targets": {
+        "lint": {
+          "executor": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": ["libs/slate-react-utils/**/*.ts"],
+            "maxWarnings": 0
+          }
+        },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": {
+            "command": "yarn tsc -b libs/slate-react-utils"
+          }
+        },
+        "test": {
+          "executor": "@nrwl/jest:jest",
+          "outputs": ["coverage/libs/slate-react-utils"],
+          "options": {
+            "jestConfig": "libs/slate-react-utils/jest.config.js"
+          }
+        }
+      }
+    },
+    "editor-plugins": {
+      "root": "libs/editor-plugins",
+      "sourceRoot": "libs/editor-plugins/src",
+      "projectType": "library",
+      "targets": {
+        "lint": {
+          "executor": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": ["libs/editor-plugins/**/*.ts"],
+            "maxWarnings": 0
+          }
+        },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": {
+            "command": "yarn tsc -b libs/editor-plugins"
+          }
+        },
+        "test": {
+          "executor": "@nrwl/jest:jest",
+          "outputs": ["coverage/libs/editor-plugins"],
+          "options": {
+            "jestConfig": "libs/editor-plugins/jest.config.js"
+          }
+        }
+      }
+    },
+    "editor-interactive-components": {
+      "root": "libs/editor-interactive-components",
+      "sourceRoot": "libs/editor-interactive-components/src",
+      "projectType": "library",
+      "targets": {
+        "lint": {
+          "executor": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": ["libs/editor-interactive-components/**/*.ts"],
+            "maxWarnings": 0
+          }
+        },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": {
+            "command": "yarn tsc -b libs/editor-interactive-components"
+          }
+        },
+        "test": {
+          "executor": "@nrwl/jest:jest",
+          "outputs": ["coverage/libs/editor-interactive-components"],
+          "options": {
+            "jestConfig": "libs/editor-interactive-components/jest.config.js"
+          }
+        }
+      }
     }
   }
 }

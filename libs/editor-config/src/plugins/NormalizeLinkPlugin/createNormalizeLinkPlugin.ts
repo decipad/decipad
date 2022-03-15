@@ -1,47 +1,37 @@
 /* eslint-disable no-param-reassign */
 import { ELEMENT_LINK } from '@decipad/editor-types';
-import {
-  createPluginFactory,
-  isElement,
-  TNode,
-  WithOverride,
-} from '@udecode/plate';
-import { Node, NodeEntry, Transforms } from 'slate';
+import { isElement, TNode } from '@udecode/plate';
+import { Editor, Node, NodeEntry, Transforms } from 'slate';
+import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
 import { normalizeExcessProperties } from '../../utils/normalize';
 
-const withNormalizeLink: WithOverride = (editor) => {
-  const { normalizeNode } = editor;
+const normalizeLink = (editor: Editor) => (entry: NodeEntry) => {
+  const [node, path] = entry as NodeEntry<TNode>;
 
-  editor.normalizeNode = (entry) => {
-    const [node, path] = entry as NodeEntry<TNode>;
-
-    if (node.type === ELEMENT_LINK) {
-      if (normalizeExcessProperties(editor, entry, ['url'])) {
-        return;
-      }
-
-      if (!('url' in node) || Node.string(node) === '') {
-        Transforms.unwrapNodes(editor, { at: path });
-        return;
-      }
-
-      for (const childEntry of Node.children(editor, path)) {
-        const [childNode, childPath] = childEntry as NodeEntry<TNode>;
-
-        if (isElement(childNode)) {
-          Transforms.unwrapNodes(editor, { at: childPath });
-          return;
-        }
-      }
+  if (node.type === ELEMENT_LINK) {
+    if (normalizeExcessProperties(editor, entry, ['url'])) {
+      return true;
     }
 
-    return normalizeNode(entry);
-  };
+    if (!('url' in node) || Node.string(node) === '') {
+      Transforms.unwrapNodes(editor, { at: path });
+      return true;
+    }
 
-  return editor;
+    for (const childEntry of Node.children(editor, path)) {
+      const [childNode, childPath] = childEntry as NodeEntry<TNode>;
+
+      if (isElement(childNode)) {
+        Transforms.unwrapNodes(editor, { at: childPath });
+        return true;
+      }
+    }
+  }
+
+  return false;
 };
 
-export const createNormalizeElementIdPlugin = createPluginFactory({
-  key: 'NORMALIZE_LINK_PLUGIN',
-  withOverrides: withNormalizeLink,
+export const createNormalizeLinkPlugin = createNormalizerPluginFactory({
+  name: 'NORMALIZE_LINK_PLUGIN',
+  plugin: normalizeLink,
 });

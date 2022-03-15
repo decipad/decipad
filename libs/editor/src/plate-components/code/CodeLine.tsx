@@ -1,4 +1,4 @@
-import { types } from '@decipad/editor-config';
+import { types, contexts } from '@decipad/editor-config';
 import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
 import {
   IdentifiedResult,
@@ -8,7 +8,6 @@ import {
 import { useResults } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
 import { organisms } from '@decipad/ui';
-import { useComputer } from '../../contexts';
 
 export const CodeLine: types.PlateComponent = ({
   attributes,
@@ -22,7 +21,7 @@ export const CodeLine: types.PlateComponent = ({
     throw new Error('CodeLine is not a leaf');
   }
 
-  const computer = useComputer();
+  const computer = contexts.useComputer();
   const { blockResults: lineResults } = useResults();
 
   const { id: lineId } = element;

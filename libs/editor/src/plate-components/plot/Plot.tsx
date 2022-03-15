@@ -1,4 +1,4 @@
-import { types } from '@decipad/editor-config';
+import { types, components, contexts } from '@decipad/editor-config';
 import { ELEMENT_PLOT } from '@decipad/editor-types';
 import { Result } from '@decipad/language';
 import { useResults } from '@decipad/react-contexts';
@@ -7,9 +7,7 @@ import { useEditorState } from '@udecode/plate';
 import { dequal } from 'dequal';
 import { useEffect, useState } from 'react';
 import { useReadOnly } from 'slate-react';
-import { useComputer } from '../../contexts/Computer';
-import { useElementMutatorCallback } from '../../utils/slateReact';
-import { DraggableBlock } from '../../components';
+import { useElementMutatorCallback } from '@decipad/slate-react-utils';
 import {
   enhanceSpecFromWideData,
   resultToPlotResultData,
@@ -36,7 +34,7 @@ export const Plot: types.PlateComponent = ({
   const editor = useEditorState();
 
   const { blockResults } = useResults();
-  const computer = useComputer();
+  const computer = contexts.useComputer();
 
   const setSourceVarName = useElementMutatorCallback(
     editor,
@@ -139,7 +137,7 @@ export const Plot: types.PlateComponent = ({
     <div {...attributes}>
       <div contentEditable={false}>
         {children}
-        <DraggableBlock element={element} blockKind="plot">
+        <components.DraggableBlock element={element} blockKind="plot">
           <organisms.PlotBlock
             readOnly={readOnly}
             errorMessage={identifiedResult?.error?.message || error}
@@ -170,7 +168,7 @@ export const Plot: types.PlateComponent = ({
               }
             }
           />
-        </DraggableBlock>
+        </components.DraggableBlock>
       </div>
     </div>
   );

@@ -5,13 +5,9 @@ import {
   ELEMENT_LINK,
   ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
-import {
-  createPluginFactory,
-  isElement,
-  TNode,
-  WithOverride,
-} from '@udecode/plate';
-import { Node, NodeEntry, Transforms } from 'slate';
+import { isElement, TNode } from '@udecode/plate';
+import { Editor, Node, NodeEntry, Transforms } from 'slate';
+import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
 import { normalizeExcessProperties } from '../../utils/normalize';
 
 const RICH_TEXT_BLOCK_TYPES = [
@@ -21,37 +17,33 @@ const RICH_TEXT_BLOCK_TYPES = [
 ];
 const ALLOWED_CHILD_TYPES = [ELEMENT_LINK];
 
-const withNormalizeRichTextBlock: WithOverride = (editor) => {
-  const { normalizeNode } = editor;
+const normalizeRichTextBlock = (editor: Editor) => (entry: NodeEntry) => {
+  const [node, path] = entry as NodeEntry<TNode>;
 
-  editor.normalizeNode = (entry) => {
-    const [node, path] = entry as NodeEntry<TNode>;
-
-    if (RICH_TEXT_BLOCK_TYPES.includes(node.type)) {
-      if (normalizeExcessProperties(editor, entry)) {
-        return;
-      }
-
-      for (const childEntry of Node.children(editor, path)) {
-        const [childNode, childPath] = childEntry as NodeEntry<TNode>;
-
-        if (
-          isElement(childNode) &&
-          !ALLOWED_CHILD_TYPES.includes(childNode.type)
-        ) {
-          Transforms.unwrapNodes(editor, { at: childPath });
-          return;
-        }
-      }
+  if (RICH_TEXT_BLOCK_TYPES.includes(node.type)) {
+    if (normalizeExcessProperties(editor, entry)) {
+      return true;
     }
 
-    return normalizeNode(entry);
-  };
+    for (const childEntry of Node.children(editor, path)) {
+      const [childNode, childPath] = childEntry as NodeEntry<TNode>;
 
-  return editor;
+      if (
+        isElement(childNode) &&
+        !ALLOWED_CHILD_TYPES.includes(childNode.type)
+      ) {
+        Transforms.unwrapNodes(editor, { at: childPath });
+        return true;
+      }
+    }
+  }
+
+  return false;
 };
 
-export const createNormalizePlainTextBlockPlugin = createPluginFactory({
-  key: 'NORMALIZE_RICH_TEXT_BLOCK_PLUGIN',
-  withOverrides: withNormalizeRichTextBlock,
-});
+export const createNormalizeRichTextBlockPlugin = createNormalizerPluginFactory(
+  {
+    name: 'NORMALIZE_RICH_TEXT_BLOCK_PLUGIN',
+    plugin: normalizeRichTextBlock,
+  }
+);

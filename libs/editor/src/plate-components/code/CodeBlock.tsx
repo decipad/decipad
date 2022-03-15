@@ -1,8 +1,7 @@
-import { types } from '@decipad/editor-config';
+import { types, components } from '@decipad/editor-config';
 import { ELEMENT_CODE_BLOCK } from '@decipad/editor-types';
 import { useResults } from '@decipad/react-contexts';
 import { organisms } from '@decipad/ui';
-import { DraggableBlock } from '../../components';
 
 export const CodeBlock: types.PlateComponent = ({
   attributes,
@@ -24,11 +23,11 @@ export const CodeBlock: types.PlateComponent = ({
   const lastLine = blockResults?.[lastLineId]?.results?.[0];
   return (
     <div {...attributes}>
-      <DraggableBlock blockKind="codeBlock" element={element}>
+      <components.DraggableBlock blockKind="codeBlock" element={element}>
         <organisms.CodeBlock expandedResult={lastLine}>
           {children}
         </organisms.CodeBlock>
-      </DraggableBlock>
+      </components.DraggableBlock>
     </div>
   );
 };

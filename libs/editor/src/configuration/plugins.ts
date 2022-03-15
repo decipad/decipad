@@ -17,7 +17,6 @@ import {
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { createCodeVariableHighlightingPlugin } from '../plugins/CodeVariableHighlighting/createCodeVariableHighlightingPlugin';
-import { createMarksPlugins } from '../plugins/Marks/createMarksPlugins';
 import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
@@ -33,7 +32,7 @@ export const plugins = [
   // basic blocks
   createParagraphPlugin(),
   createBlockquotePlugin(),
-  createHeadingPlugin({ levels: 3 }),
+  createHeadingPlugin({ options: { levels: 3 } }),
   createListPlugin(),
   createCodeBlockPlugin(),
 
@@ -49,21 +48,21 @@ export const plugins = [
 
   deciPlatePlugins.createNormalizeLinkPlugin(),
 
-  createNodeIdPlugin({ idCreator: nanoid }),
+  createNodeIdPlugin({ options: { idCreator: nanoid } }),
   deciPlatePlugins.createNormalizeElementIdPlugin(),
   deciPlatePlugins.createNormalizeTextPlugin(),
 
   createTrailingBlockPlugin({ type: ELEMENT_PARAGRAPH }),
 
   // block manipulation
-  createExitBreakPlugin(exitBreakOptions),
+  createExitBreakPlugin({ options: exitBreakOptions }),
   deciPlatePlugins.createSoftBreakPlugin(),
-  createResetNodePlugin(resetBlockTypeOptions),
+  createResetNodePlugin({ options: resetBlockTypeOptions }),
   createDndPlugin(),
 
   // creating elements
-  ...createMarksPlugins(),
-  createAutoformatPlugin(autoformatRules),
+  ...deciPlatePlugins.createMarksPlugins(),
+  createAutoformatPlugin({ options: { rules: autoformatRules } }),
   deciPlatePlugins.createLinkPlugin(),
   deciPlatePlugins.createAutoFormatCodeBlockPlugin(),
 

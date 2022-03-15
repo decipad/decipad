@@ -8,10 +8,11 @@ import {
   TableData,
   TableElement,
 } from '@decipad/editor-types';
+import { utils } from '@decipad/editor-config';
 import { AST, isExpression, parseOneBlock } from '@decipad/language';
-import { astNode } from '../../utils/astNode';
-import { getNullReplacementValue, parseCell } from '../../utils/parseCell';
 import { getAssignmentBlock, getRefBlock } from './common';
+
+const { astNode, getNullReplacementValue, parseCell } = utils;
 
 type TransformerFn<T extends InteractiveElement> = (
   arg: T

@@ -4,14 +4,9 @@ import {
   ELEMENT_PLOT,
   ELEMENT_TABLE_INPUT,
 } from '@decipad/editor-types';
-import {
-  createPluginFactory,
-  isElement,
-  isText,
-  TNode,
-  WithOverride,
-} from '@udecode/plate';
-import { Node, NodeEntry, Transforms } from 'slate';
+import { isElement, isText, TNode } from '@udecode/plate';
+import { Editor, Node, NodeEntry, Transforms } from 'slate';
+import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
 import { normalizeExcessProperties } from '../../utils/normalize';
 
 const VOID_TYPE_PROPERTIES = {
@@ -37,43 +32,37 @@ const VOID_TYPE_PROPERTIES = {
   ],
 };
 
-const withNormalizeVoid: WithOverride = (editor) => {
-  const { normalizeNode } = editor;
+const normalizeVoid = (editor: Editor) => (entry: NodeEntry) => {
+  const [node, path] = entry as NodeEntry<TNode>;
 
-  editor.normalizeNode = (entry) => {
-    const [node, path] = entry as NodeEntry<TNode>;
-
-    if (Object.keys(VOID_TYPE_PROPERTIES).includes(node.type)) {
-      if (
-        normalizeExcessProperties(
-          editor,
-          entry,
-          VOID_TYPE_PROPERTIES[node.type as keyof typeof VOID_TYPE_PROPERTIES]
-        )
-      ) {
-        return;
-      }
-
-      for (const childEntry of Node.children(editor, path)) {
-        const [childNode, childPath] = childEntry as NodeEntry<TNode>;
-
-        if (
-          isElement(childNode) ||
-          (isText(childNode) && childNode.text !== '')
-        ) {
-          Transforms.delete(editor, { at: childPath });
-          return;
-        }
-      }
+  if (Object.keys(VOID_TYPE_PROPERTIES).includes(node.type)) {
+    if (
+      normalizeExcessProperties(
+        editor,
+        entry,
+        VOID_TYPE_PROPERTIES[node.type as keyof typeof VOID_TYPE_PROPERTIES]
+      )
+    ) {
+      return true;
     }
 
-    return normalizeNode(entry);
-  };
+    for (const childEntry of Node.children(editor, path)) {
+      const [childNode, childPath] = childEntry as NodeEntry<TNode>;
 
-  return editor;
+      if (
+        isElement(childNode) ||
+        (isText(childNode) && childNode.text !== '')
+      ) {
+        Transforms.delete(editor, { at: childPath });
+        return true;
+      }
+    }
+  }
+
+  return false;
 };
 
-export const createNormalizeVoidPlugin = createPluginFactory({
-  key: 'NORMALIZE_VOID_PLUGIN',
-  withOverrides: withNormalizeVoid,
+export const createNormalizeVoidPlugin = createNormalizerPluginFactory({
+  name: 'NORMALIZE_VOID_PLUGIN',
+  plugin: normalizeVoid,
 });

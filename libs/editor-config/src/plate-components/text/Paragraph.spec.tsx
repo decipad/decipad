@@ -4,13 +4,11 @@ import {
   createParagraphPlugin,
   createPlateEditor,
   Plate,
-  PlatePluginComponent,
 } from '@udecode/plate';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { Transforms } from 'slate';
-import { findDomNodePath } from '../../utils/slateReact';
-import { Paragraph } from './Paragraph';
+import { findDomNodePath } from '@decipad/slate-react-utils';
 
 const wrapper: React.FC = ({ children }) => (
   <DndProvider backend={HTML5Backend}>{children}</DndProvider>
@@ -23,7 +21,6 @@ it('shows a placeholder when empty and selected', async () => {
       editor={editor}
       initialValue={[{ type: ELEMENT_PARAGRAPH, children: [{ text: 'text' }] }]}
       plugins={[createParagraphPlugin()]}
-      components={{ [ELEMENT_PARAGRAPH]: Paragraph as PlatePluginComponent }}
     />,
     { wrapper }
   );
@@ -52,7 +49,6 @@ it('does not show a placeholder when not empty', async () => {
       editor={editor}
       initialValue={[{ type: ELEMENT_PARAGRAPH, children: [{ text: 'text' }] }]}
       plugins={[createParagraphPlugin()]}
-      components={{ [ELEMENT_PARAGRAPH]: Paragraph as PlatePluginComponent }}
     />,
     { wrapper }
   );
@@ -80,7 +76,6 @@ it('does not show a placeholder when not selected', async () => {
         { type: ELEMENT_PARAGRAPH, children: [{ text: 'other' }] },
       ]}
       plugins={[createParagraphPlugin()]}
-      components={{ [ELEMENT_PARAGRAPH]: Paragraph as PlatePluginComponent }}
     />,
     { wrapper }
   );
@@ -110,7 +105,6 @@ it('does not show a placeholder when selecting more than the paragraph', async (
         { type: ELEMENT_PARAGRAPH, children: [{ text: 'other' }] },
       ]}
       plugins={[createParagraphPlugin()]}
-      components={{ [ELEMENT_PARAGRAPH]: Paragraph as PlatePluginComponent }}
     />,
     { wrapper }
   );
@@ -143,7 +137,6 @@ it('does not show a placeholder when in readOnly mode', async () => {
       editor={editor}
       initialValue={[{ type: ELEMENT_PARAGRAPH, children: [{ text: '' }] }]}
       plugins={[createParagraphPlugin()]}
-      components={{ [ELEMENT_PARAGRAPH]: Paragraph as PlatePluginComponent }}
       editableProps={{
         readOnly: true,
       }}

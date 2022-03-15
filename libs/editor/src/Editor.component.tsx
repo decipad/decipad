@@ -1,4 +1,5 @@
-import { plugins } from '@decipad/editor-config';
+import { plugins, contexts } from '@decipad/editor-config';
+import { Editor } from '@decipad/editor-types';
 import { ResultsContext } from '@decipad/react-contexts';
 import {
   ExternalAuthenticationContextProvider,
@@ -6,15 +7,13 @@ import {
 } from '@decipad/ui';
 import { identity } from '@decipad/utils';
 import { captureException } from '@sentry/react';
-import { Plate, PlatePluginComponent } from '@udecode/plate';
+import { Plate, PlatePluginComponent, useEditorRef } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { FC, useEffect, useMemo, useState } from 'react';
 import * as components from './components';
 import * as configuration from './configuration';
-import { ComputerContextProvider } from './contexts/Computer';
 import { Tooltip, UploadDialogue } from './plate-components';
 import { editorProgramBlocks, useLanguagePlugin } from './plugins';
-import { useStoreEditorRef } from './utils/useStoreEditorRef';
 
 export interface EditorProps {
   notebookId: string;
@@ -26,9 +25,8 @@ const LoadingEditable = (): ReturnType<FC> => <>Loading editor...</>;
 const renderLoadingEditable = () => <LoadingEditable />;
 
 const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
-  const [editorId] = useState(nanoid);
   const [editorLoaded, setEditorLoaded] = useState(false);
-  const editor = useStoreEditorRef(editorId);
+  const editor = useEditorRef() as Editor;
 
   const { results, languagePlugin } = useLanguagePlugin();
 
@@ -90,13 +88,8 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
             notebookId={notebookId}
           >
             <Plate
-              id={editorId}
               renderEditable={editorLoaded ? identity : renderLoadingEditable}
               plugins={editorPlugins}
-              options={configuration.options}
-              components={
-                configuration.components as Record<string, PlatePluginComponent>
-              }
               editableProps={{ readOnly }}
             >
               <Tooltip />
@@ -114,8 +107,8 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
 
 export const Editor = (props: EditorProps): ReturnType<FC> => {
   return (
-    <ComputerContextProvider>
+    <contexts.ComputerContextProvider>
       <EditorInternal key={props.notebookId} {...props} />
-    </ComputerContextProvider>
+    </contexts.ComputerContextProvider>
   );
 };
