@@ -83,7 +83,15 @@ const PlotWithProviders = ({
   };
   return (
     <DndProvider backend={HTML5Backend}>
-      <ResultsContext.Provider value={new BehaviorSubject({ blockResults, indexLabels: new Map(), delayedResultBlockId: null })}>
+      <ResultsContext.Provider
+        value={
+          new BehaviorSubject({
+            blockResults,
+            indexLabels: new Map(),
+            delayedResultBlockId: null,
+          })
+        }
+      >
         <ComputerContextProvider>
           <Plate>
             <Plot

@@ -2,13 +2,13 @@ import {
   Editor,
   ELEMENT_CODE_LINE,
   ELEMENT_FETCH,
-  interactiveElements
+  interactiveElements,
 } from '@decipad/editor-types';
 import { ComputeRequest, getDelayedBlockId } from '@decipad/language';
 import {
   defaultResults,
   ResultsContext,
-  ResultsContextItem
+  ResultsContextItem,
 } from '@decipad/react-contexts';
 import { ProgramBlocksContextValue } from '@decipad/ui';
 import { captureException } from '@sentry/react';
@@ -16,14 +16,17 @@ import {
   getPlatePluginTypes,
   getRenderElement,
   PlatePlugin,
-  TDescendant
+  TDescendant,
 } from '@udecode/plate';
 import { dequal } from 'dequal';
 import { ContextType, useEffect, useMemo, useRef, useState } from 'react';
 import { EMPTY, Subject } from 'rxjs';
 import {
-  concatMap, debounceTime, distinctUntilChanged, map,
-  shareReplay
+  concatMap,
+  debounceTime,
+  distinctUntilChanged,
+  map,
+  shareReplay,
 } from 'rxjs/operators';
 import { Editor as SlateEditor, Node, NodeEntry, Transforms } from 'slate';
 import { useComputer } from '../../contexts/Computer';
@@ -111,7 +114,11 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
     languagePlugin: useMemo(
       () => ({
         onChange: (editor) => () => {
-          computeRequests.next(slateDocumentToComputeRequest((editor as unknown as Editor).children));
+          computeRequests.next(
+            slateDocumentToComputeRequest(
+              (editor as unknown as Editor).children
+            )
+          );
           cursorBlockIdRef.current = getCursorPos(editor);
         },
         decorate:
