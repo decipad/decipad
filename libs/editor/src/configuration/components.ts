@@ -31,6 +31,7 @@ import {
   Code,
   CodeBlock,
   CodeLine,
+  Columns,
   Heading1,
   Heading2,
   Input,
@@ -46,7 +47,6 @@ import {
   Underline,
   UnorderedList,
 } from '../plate-components';
-import { Columns } from '../components';
 
 export type PlateComponents = Partial<
   Record<ElementKind | MarkKind, types.PlateComponent>

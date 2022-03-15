@@ -1,9 +1,13 @@
 import { atoms } from '@decipad/ui';
-import { ELEMENT_COLUMNS } from '../../elements';
-import { PlateComponent } from '../../types';
-import { DraggableBlock } from '../block-management';
+import { types } from '@decipad/editor-config';
+import { ELEMENT_COLUMNS } from '@decipad/editor-types';
+import { DraggableBlock } from '../../components';
 
-export const Columns: PlateComponent = ({ attributes, children, element }) => {
+export const Columns: types.PlateComponent = ({
+  attributes,
+  children,
+  element,
+}) => {
   if (!element || element.type !== ELEMENT_COLUMNS) {
     throw new Error('CodeBlock is meant to render code block elements');
   }

@@ -1,6 +1,6 @@
 import { isElement, TEditor, TNode } from '@udecode/plate';
 import { Editor, Path, Transforms } from 'slate';
-import { ColumnsElement, ELEMENT_COLUMNS } from '../elements';
+import { ColumnsElement, ELEMENT_COLUMNS } from '@decipad/editor-types';
 
 export const hasLayoutParent = (editor: TEditor, path: Path): boolean => {
   return !!Editor.above(editor, {

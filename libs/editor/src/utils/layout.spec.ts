@@ -1,5 +1,9 @@
 import { createEditorPlugins, SPEditor } from '@udecode/plate';
-import { ELEMENT_COLUMNS, ELEMENT_INPUT, InputElement } from '../elements';
+import {
+  ELEMENT_COLUMNS,
+  ELEMENT_INPUT,
+  InputElement,
+} from '@decipad/editor-types';
 import { hasLayoutParent, insertNodeandWrapLayout } from './layout';
 
 let editor: SPEditor;

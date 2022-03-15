@@ -7,7 +7,7 @@ import {
   ELEMENT_INPUT,
   ELEMENT_PARAGRAPH,
   InputElement,
-} from '../../elements';
+} from '@decipad/editor-types';
 import { createLayoutColumnsPlugin } from './createLayoutColumnsPlugin';
 
 let editor: Editor;

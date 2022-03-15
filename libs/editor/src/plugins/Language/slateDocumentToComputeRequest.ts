@@ -1,5 +1,5 @@
 import {
-  Editor,
+  Node,
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
   ELEMENT_COLUMNS,
@@ -14,11 +14,9 @@ import {
 } from './interactiveElements';
 
 export function slateDocumentToComputeRequest(
-  slateDoc: Editor['children'],
+  slateDoc: Node[],
   program: Program = []
 ): ComputeRequest {
-  // const program: Program = [];
-
   for (const block of slateDoc) {
     if (!('type' in block) || !('id' in block) || block.id == null) {
       continue;

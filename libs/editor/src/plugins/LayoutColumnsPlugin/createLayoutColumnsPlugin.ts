@@ -7,7 +7,7 @@ import {
   TDescendant,
 } from '@udecode/plate';
 import { Node, NodeEntry, Transforms } from 'slate';
-import { ELEMENT_COLUMNS, ELEMENT_INPUT } from '../../elements';
+import { ELEMENT_COLUMNS, ELEMENT_INPUT } from '@decipad/editor-types';
 
 export const createLayoutColumnsPlugin = (): PlatePlugin => ({
   renderElement: getRenderElement(ELEMENT_COLUMNS),
