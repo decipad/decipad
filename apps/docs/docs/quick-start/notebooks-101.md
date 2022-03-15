@@ -8,7 +8,7 @@ Decipad notebooks bring together thoughts, data and calculations.
 
 ## Slash command menu
 
-Type `/` on a new paragraph and access a menu of different blocks.
+Type `/` on a new paragraph and access a menu of different [blocks](../blocks).
 
 <img width="300" alt="How slash commands work in Decipad" src="https://user-images.githubusercontent.com/76447845/149754701-00998f34-37fb-40b1-b921-278d1ae38861.png" />
 
