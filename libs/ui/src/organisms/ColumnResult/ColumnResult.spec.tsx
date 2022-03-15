@@ -4,28 +4,17 @@ import {
   getAllByRole as getAllDescendantsByRole,
 } from '@testing-library/react';
 import { findParentWithStyle } from '@decipad/dom-test-utils';
-import { ResultsContext, ResultsContextItem } from '@decipad/react-contexts';
-import { BehaviorSubject } from 'rxjs';
+import {
+  ResultsContextItem,
+  TestResultsProvider,
+} from '@decipad/react-contexts';
 import { runCode } from '../../test-utils';
 
 import { ColumnResult } from '..';
 
 function withResultContextWrapper(value: Partial<ResultsContextItem>): FC {
   return ({ children }) => {
-    return (
-      <ResultsContext.Provider
-        value={
-          new BehaviorSubject({
-            blockResults: {},
-            indexLabels: new Map(),
-            delayedResultBlockId: null,
-            ...value,
-          })
-        }
-      >
-        {children}
-      </ResultsContext.Provider>
-    );
+    return <TestResultsProvider {...value}>{children}</TestResultsProvider>;
   };
 }
 

@@ -1,13 +1,15 @@
 import { ELEMENT_PLOT, PlotElement } from '@decipad/editor-types';
 import Fraction from '@decipad/fraction';
 import { SerializedType } from '@decipad/language';
-import { ResultsContext, ResultsContextItem } from '@decipad/react-contexts';
+import {
+  ResultsContextItem,
+  TestResultsProvider,
+} from '@decipad/react-contexts';
 import { render } from '@testing-library/react';
 import { Plate } from '@udecode/plate';
 import { createRef } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { BehaviorSubject } from 'rxjs';
 import { ComputerContextProvider } from '../../contexts/Computer';
 import { Plot } from './Plot';
 
@@ -83,15 +85,7 @@ const PlotWithProviders = ({
   };
   return (
     <DndProvider backend={HTML5Backend}>
-      <ResultsContext.Provider
-        value={
-          new BehaviorSubject({
-            blockResults,
-            indexLabels: new Map(),
-            delayedResultBlockId: null,
-          })
-        }
-      >
+      <TestResultsProvider blockResults={blockResults}>
         <ComputerContextProvider>
           <Plate>
             <Plot
@@ -103,7 +97,7 @@ const PlotWithProviders = ({
             />
           </Plate>
         </ComputerContextProvider>
-      </ResultsContext.Provider>
+      </TestResultsProvider>
     </DndProvider>
   );
 };

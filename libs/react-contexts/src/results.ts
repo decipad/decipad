@@ -1,7 +1,14 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import { distinctUntilChanged, EMPTY, map, Observable } from 'rxjs';
-import { IdentifiedResult, delayErrors } from '@decipad/language';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import {
+  BehaviorSubject,
+  distinctUntilChanged,
+  EMPTY,
+  map,
+  Observable,
+} from 'rxjs';
 import { dequal } from 'dequal';
+
+import { IdentifiedResult, delayErrors } from '@decipad/language';
 
 export interface ResultsContextItem {
   readonly blockResults: {
@@ -19,6 +26,14 @@ export const defaultResults: ResultsContextItem = {
 
 export const ResultsContext =
   createContext<Observable<ResultsContextItem>>(EMPTY);
+
+/** A ResultsContext.Provider with a value for tests */
+export const TestResultsProvider: React.FC<Partial<ResultsContextItem>> = (
+  contextItem
+) => {
+  const value = new BehaviorSubject({ ...defaultResults, ...contextItem });
+  return React.createElement(ResultsContext.Provider, { value });
+};
 
 export const useResults = (): ResultsContextItem => {
   const subject = useContext(ResultsContext);
