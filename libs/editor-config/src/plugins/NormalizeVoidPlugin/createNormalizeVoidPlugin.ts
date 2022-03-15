@@ -67,6 +67,12 @@ const VOID_TYPE_ATTRIBUTES_THAT_CAN_BE_EMPTY_STRINGS = {
   [ELEMENT_INPUT]: ['value', 'variableName'],
 };
 
+const MISSING_ATTRIBUTE_GENERATOR = {
+  [ELEMENT_TABLE_INPUT]: {
+    tableData: () => ({ variableName: 'table', columns: [] }),
+  },
+};
+
 const removeExcessProperties = (
   editor: Editor,
   entry: NodeEntry,
@@ -102,6 +108,9 @@ const addMissingProperties = (
     VOID_TYPE_PROPERTIES[node.type as keyof typeof VOID_TYPE_PROPERTIES],
     VOID_TYPE_ATTRIBUTES_THAT_CAN_BE_EMPTY_STRINGS[
       node.type as keyof typeof VOID_TYPE_ATTRIBUTES_THAT_CAN_BE_EMPTY_STRINGS
+    ],
+    MISSING_ATTRIBUTE_GENERATOR[
+      node.type as keyof typeof MISSING_ATTRIBUTE_GENERATOR
     ]
   );
 };

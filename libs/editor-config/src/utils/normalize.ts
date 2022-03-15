@@ -1,12 +1,12 @@
 import { Editor, Node, NodeEntry, Element, Text, Transforms } from 'slate';
 
 const baseProps = {
-  node: ['type', 'children', 'id'],
+  element: ['type', 'children', 'id'],
   text: ['text'],
 };
 
 const basePropsFor = (node: Node): string[] => {
-  return Element.isElement(node) ? baseProps.node : baseProps.text;
+  return Element.isElement(node) ? baseProps.element : baseProps.text;
 };
 
 const assertElementOrText = ([node, path]: NodeEntry): void => {
@@ -62,7 +62,8 @@ export const normalizeMissingProperties = (
   editor: Editor,
   entry: NodeEntry,
   mandatoryPropKeys: string[] = [],
-  mandatoryPropKeysThatCanBeEmptyStrings: string[] = []
+  mandatoryPropKeysThatCanBeEmptyStrings: string[] = [],
+  missingAttributeGenerator: Record<string, () => unknown> = {}
 ): boolean => {
   assertElementOrText(entry);
   const [node, path] = entry;
@@ -71,16 +72,26 @@ export const normalizeMissingProperties = (
     .filter((key) => {
       if (!propKeys.includes(key)) {
         // if it can't be turned into an empty string, throw
-        if (mandatoryPropKeysThatCanBeEmptyStrings.indexOf(key) < 0) {
-          console.error('Element', node, 'at path', path, 'does not have mandatory property', key, 'and we do not know how to initialize it. Deleting element.');
+        if (
+          !mandatoryPropKeysThatCanBeEmptyStrings.includes(key) &&
+          !(key in missingAttributeGenerator)
+        ) {
+          console.error(
+            'Element',
+            node,
+            'at path',
+            path,
+            'does not have mandatory property',
+            key,
+            'and we do not know how to initialize it. Deleting element.'
+          );
           Transforms.delete(editor, { at: path });
-          return true;
         }
         return true;
       }
       return false;
     })
-    .map((key) => [key, '']);
+    .map((key) => [key, missingAttributeGenerator[key]?.() || '']);
 
   Transforms.setNodes(
     editor,

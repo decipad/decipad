@@ -36,7 +36,7 @@ it('does not allow extra properties on a table input', () => {
   ] as Element[]);
 });
 
-it('throws on missing property on a table input', () => {
+it('adds missing property on a table input', () => {
   editor.children = [
     {
       type: ELEMENT_TABLE_INPUT,
@@ -44,7 +44,15 @@ it('throws on missing property on a table input', () => {
       children: [{ text: '' }],
     } as TElement,
   ];
-  expect(() => Editor.normalize(editor, { force: true })).toThrow();
+  Editor.normalize(editor, { force: true });
+  expect(editor.children).toEqual([
+    {
+      type: ELEMENT_TABLE_INPUT,
+      id: '42',
+      children: [{ text: '' }],
+      tableData: { variableName: 'table', columns: [] },
+    },
+  ]);
 });
 
 it('does not allow extra properties on a fetch element', () => {
