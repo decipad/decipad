@@ -2,7 +2,7 @@ import { contexts } from '@decipad/editor-config';
 import { ComputeRequest } from '@decipad/language';
 import {
   createSyntaxErrorHighlightPlugin,
-  createInputPlugin,
+  Input,
   createPlotPlugin,
   createTablePlugin,
   createCodeBlockPlugin,
@@ -98,7 +98,7 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
         createCursorsPlugin({ cursors }),
         createSyntaxErrorHighlightPlugin(env),
         createTablePlugin(),
-        createInputPlugin(),
+        Input.pluginFactory(),
         createPlotPlugin(),
         createCodeVariableHighlightPlugin(),
         createUpdateComputerPlugin({ computeRequests }),

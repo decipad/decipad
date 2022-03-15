@@ -1,4 +1,4 @@
-export * from './Input/InputPlugin';
+export * from './Input';
 export * from './Plot/PlotPlugin';
 export * from './SyntaxErrorHighlight/SyntaxErrorHighlight';
 export * from './Table/TablePlugin';
