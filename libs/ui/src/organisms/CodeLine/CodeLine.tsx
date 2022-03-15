@@ -8,6 +8,7 @@ import {
   code,
   cssVar,
   grey300,
+  grey400,
   p14Medium,
   p14Regular,
   setCssVar,
@@ -17,31 +18,36 @@ import { isTabularType } from '../../utils/results';
 
 const { lineHeight } = codeBlock;
 
+const spacingStyles = css({
+  padding: '8px 0',
+});
+
 const highlightedLineStyles = {
-  background: cssVar('highlightColor'),
-  borderRadius: '10px',
-  boxShadow: `4px 0px 0px 0px ${cssVar(
-    'highlightColor'
-  )}, -4px 0px 0px 0px ${cssVar('highlightColor')}`,
+  borderColor: grey400.rgb,
 };
 
 const codeLineStyles = css({
+  backgroundColor: cssVar('backgroundColor'),
   ':hover': highlightedLineStyles,
-});
 
-const gridStyles = css({
+  border: `1px solid ${grey300.rgb}`,
+  borderRadius: '10px',
+
   display: 'grid',
-  gridGap: '5%',
-  gridTemplateColumns: '70% 25%',
+  gridGap: '0 5%',
+  // `minmax(0, 70%)` prevents a grid blowout when code line is made out of huge consecutive text.
+  gridTemplate: `
+    "code         inline-res  " 1fr
+    "expanded-res expanded-res" auto
+    /minmax(0, 70%)          25%
+  `,
+
+  padding: '4px',
 });
 
-const codeColumnStyles = css(code, {
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
-  lineHeight,
-  whiteSpace: 'pre-wrap',
-});
+const inlineStyles = css(p14Regular, {
+  gridArea: 'inline-res',
 
-const inlineColumnStyles = css(p14Regular, {
   display: 'flex',
   gap: '8px',
   justifySelf: 'end',
@@ -49,13 +55,19 @@ const inlineColumnStyles = css(p14Regular, {
   maxWidth: '100%',
 });
 
-const codeStyles = css({
+const codeStyles = css(code, {
+  gridArea: 'code',
+
+  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+  lineHeight,
+  whiteSpace: 'pre-wrap',
+
   // Hackish way to make slate leafs behave and wrap long pieces of code (e.g. fetch urls).
   // Can't simply use `overflowWrap: 'anywhere'` because Safari does not have support.
-  '& span': {
-    overflowWrap: 'break-word',
-    wordBreak: 'break-word',
-  },
+  // '& span': {
+  //   overflowWrap: 'break-word',
+  //   wordBreak: 'normal',
+  // },
 });
 
 const inlineResultStyles = css(p14Regular, {
@@ -82,13 +94,16 @@ const syntaxErrorStyles = css({
 });
 
 const expandedResultStyles = css(p14Medium, {
+  gridArea: 'expanded-res',
+
   display: 'grid',
-  padding: '8px',
 });
 
 const nonTabularResultStyles = css({
   display: 'flex',
   gap: '8px',
+
+  whiteSpace: 'pre-wrap',
 
   ':before': {
     color: grey300.rgb,
@@ -129,15 +144,10 @@ export const CodeLine = ({
     hasResult && (hasTypeError || (!renderExpandedResult && displayInline));
 
   return (
-    <div
-      css={[
-        codeLineStyles,
-        (renderExpandedResult || highlight) && highlightedLineStyles,
-      ]}
-    >
-      <div css={gridStyles}>
-        <code css={[codeColumnStyles, codeStyles]}>{children}</code>
-        <output css={inlineColumnStyles} contentEditable={false}>
+    <div css={spacingStyles}>
+      <div css={[codeLineStyles, highlight && highlightedLineStyles]}>
+        <code css={codeStyles}>{children}</code>
+        <div css={inlineStyles} contentEditable={false}>
           {renderInlineResult &&
             !hasSyntaxError &&
             result && ( // The typescript gods demand me to this
@@ -161,19 +171,19 @@ export const CodeLine = ({
               <Caret variant={renderExpandedResult ? 'up' : 'down'} />
             </button>
           )}
-        </output>
+        </div>
+        {renderExpandedResult && result && (
+          <output
+            css={[
+              expandedResultStyles,
+              !isTableOrColumn && nonTabularResultStyles,
+            ]}
+            contentEditable={false}
+          >
+            <CodeResult {...result} variant="block" />
+          </output>
+        )}
       </div>
-      {renderExpandedResult && result && (
-        <output
-          css={[
-            expandedResultStyles,
-            !isTableOrColumn && nonTabularResultStyles,
-          ]}
-          contentEditable={false}
-        >
-          <CodeResult {...result} variant="block" />
-        </output>
-      )}
     </div>
   );
 };

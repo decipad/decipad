@@ -1,9 +1,8 @@
-import userEvent from '@testing-library/user-event';
-import { render } from '@testing-library/react';
 import { Result } from '@decipad/language';
+import { render } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { ComponentProps } from 'react';
 import { runCode } from '../../test-utils';
-
 import { CodeLine } from './CodeLine';
 
 let tabularProps: ComponentProps<typeof CodeLine>;
@@ -169,7 +168,7 @@ describe('expanding results', () => {
           <CodeLine {...typeErrorProps} isLastLine />
         );
         expect(getAllByRole('status')).toHaveLength(1);
-        expect(queryByTitle(/info/i)!.closest('svg')).toBeVisible();
+        expect(queryByTitle(/warning/i)!.closest('svg')).toBeVisible();
         expect(queryByTitle(/caret up/i)).toBeNull();
       });
     });
