@@ -1,26 +1,33 @@
+import {
+  Editor,
+  ELEMENT_CODE_LINE,
+  ELEMENT_FETCH,
+  interactiveElements
+} from '@decipad/editor-types';
 import { ComputeRequest, getDelayedBlockId } from '@decipad/language';
 import {
   defaultResults,
   ResultsContext,
-  ResultsContextItem,
+  ResultsContextItem
 } from '@decipad/react-contexts';
 import { ProgramBlocksContextValue } from '@decipad/ui';
 import { captureException } from '@sentry/react';
-import { PlatePlugin, TDescendant } from '@udecode/plate';
+import {
+  getPlatePluginTypes,
+  getRenderElement,
+  PlatePlugin,
+  TDescendant
+} from '@udecode/plate';
 import { dequal } from 'dequal';
 import { ContextType, useEffect, useMemo, useRef, useState } from 'react';
 import { EMPTY, Subject } from 'rxjs';
 import {
-  concatMap,
-  debounceTime,
-  distinctUntilChanged,
-  map,
-  shareReplay,
+  concatMap, debounceTime, distinctUntilChanged, map,
+  shareReplay
 } from 'rxjs/operators';
-import { Editor, Node, NodeEntry, Transforms } from 'slate';
-import { CodeErrorHighlight } from '../../components';
+import { Editor as SlateEditor, Node, NodeEntry, Transforms } from 'slate';
 import { useComputer } from '../../contexts/Computer';
-import { ELEMENT_CODE_LINE, ELEMENT_FETCH } from '../../elements';
+import { CodeErrorHighlight } from '../../plate-components';
 import { hasSyntaxError } from './common';
 import { getCursorPos } from './getCursorPos';
 import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
@@ -104,7 +111,7 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
     languagePlugin: useMemo(
       () => ({
         onChange: (editor) => () => {
-          computeRequests.next(slateDocumentToComputeRequest(editor.children));
+          computeRequests.next(slateDocumentToComputeRequest((editor as unknown as Editor).children));
           cursorBlockIdRef.current = getCursorPos(editor);
         },
         decorate:
@@ -125,6 +132,8 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
             <>{props.children}</>
           );
         },
+        renderElement: getRenderElement([...interactiveElements]),
+        voidTypes: getPlatePluginTypes([...interactiveElements]),
       }),
       [computeRequests]
     ),
@@ -150,7 +159,7 @@ export function editorProgramBlocks(editor: Editor): ProgramBlocksContextValue {
     setBlockVarName(blockId: string, varName: string): void {
       withBlock(blockId, parsedProgramBlocks, (block) => {
         Transforms.setNodes(
-          editor,
+          editor as unknown as SlateEditor,
           { 'data-varname': varName } as Partial<Node>,
           { at: [block.index] }
         );
@@ -159,7 +168,7 @@ export function editorProgramBlocks(editor: Editor): ProgramBlocksContextValue {
     setBlockProvider(blockId: string, provider: string): void {
       withBlock(blockId, parsedProgramBlocks, (block) => {
         Transforms.setNodes(
-          editor,
+          editor as unknown as SlateEditor,
           { 'data-provider': provider } as Partial<Node>,
           { at: [block.index] }
         );
@@ -168,7 +177,7 @@ export function editorProgramBlocks(editor: Editor): ProgramBlocksContextValue {
     setBlockExternalId(blockId: string, externalId: string): void {
       withBlock(blockId, parsedProgramBlocks, (block) => {
         Transforms.setNodes(
-          editor,
+          editor as unknown as SlateEditor,
           { 'data-external-id': externalId } as Partial<Node>,
           {
             at: [block.index],

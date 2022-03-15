@@ -1,4 +1,4 @@
-import { ImportDataElement } from '@decipad/ui';
+import { types } from '@decipad/editor-config';
 import {
   ElementKind,
   ELEMENT_BLOCKQUOTE,
@@ -8,44 +8,46 @@ import {
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
+  ELEMENT_INPUT,
   ELEMENT_LI,
   ELEMENT_LINK,
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
+  ELEMENT_PLOT,
   ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
-} from '../elements';
-import {
   MarkKind,
   MARK_BOLD,
   MARK_CODE,
   MARK_ITALIC,
   MARK_STRIKETHROUGH,
   MARK_UNDERLINE,
-} from '../marks';
+} from '@decipad/editor-types';
+import { ImportDataElement } from '@decipad/ui';
 import {
-  CodeLine,
-  CodeBlock,
-  SlashCommandsParagraph,
-  Table,
-  OrderedList,
-  ListItem,
-  UnorderedList,
-  Title,
   Blockquote,
+  Bold,
+  Code,
+  CodeBlock,
+  CodeLine,
   Heading1,
   Heading2,
-  Bold,
-  Strikethrough,
-  Underline,
+  Input,
   Italic,
-  Code,
   Link,
-} from '../components';
-import { PlateComponent } from '../types';
+  ListItem,
+  OrderedList,
+  Plot,
+  SlashCommandsParagraph,
+  Strikethrough,
+  Table,
+  Title,
+  Underline,
+  UnorderedList,
+} from '../plate-components';
 
 export type PlateComponents = Partial<
-  Record<ElementKind | MarkKind, PlateComponent>
+  Record<ElementKind | MarkKind, types.PlateComponent>
 >;
 
 export const components: PlateComponents = {
@@ -70,8 +72,11 @@ export const components: PlateComponents = {
   [ELEMENT_LINK]: Link,
 
   // Special elements
-  [ELEMENT_FETCH]: ImportDataElement as PlateComponent, // TODO kill/rewrite with editor/UI separation
+  [ELEMENT_FETCH]: ImportDataElement as types.PlateComponent, // TODO kill/rewrite with editor/UI separation
   [ELEMENT_TABLE_INPUT]: Table,
+  [ELEMENT_INPUT]: Input,
+  [ELEMENT_PLOT]: Plot,
+  [ELEMENT_INPUT]: Input,
 
   // Marks
   [MARK_BOLD]: Bold,
