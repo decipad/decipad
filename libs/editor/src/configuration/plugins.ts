@@ -21,7 +21,6 @@ import { createMarksPlugins } from '../plugins/Marks/createMarksPlugins';
 import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
-import { createLayoutColumnsPlugin } from '../plugins/LayoutColumnsPlugin/createLayoutColumnsPlugin';
 
 export const plugins = [
   // fundamentals
@@ -37,7 +36,9 @@ export const plugins = [
   createHeadingPlugin({ levels: 3 }),
   createListPlugin(),
   createCodeBlockPlugin(),
-  createLayoutColumnsPlugin(),
+
+  // Layout blocks
+  deciPlatePlugins.createLayoutColumnsPlugin(),
 
   // structure enforcement
   deciPlatePlugins.createNormalizeEditorPlugin(),

@@ -20,6 +20,7 @@ import {
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
   ELEMENT_UL,
+  InputElement,
   InteractiveElement,
   MarkKind,
 } from '.';
@@ -96,7 +97,7 @@ export interface LinkElement extends BaseElement {
 // Layout
 export interface ColumnsElement extends BaseElement {
   type: typeof ELEMENT_COLUMNS;
-  children: Array<Exclude<BlockElement, { type: typeof ELEMENT_COLUMNS }>>;
+  children: Array<InputElement>;
 }
 
 // Overall node types
