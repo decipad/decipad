@@ -2,14 +2,15 @@ import { ELEMENT_PLOT, PlotElement } from '@decipad/editor-types';
 import Fraction from '@decipad/fraction';
 import { SerializedType } from '@decipad/language';
 import { ResultsContext, ResultsContextValue } from '@decipad/react-contexts';
+import { contexts } from '@decipad/editor-config';
 import { render } from '@testing-library/react';
 import { Plate } from '@udecode/plate';
 import { createRef } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { ComputerContextProvider } from '../../contexts/Computer';
 import { Plot } from './Plot';
 
+const { ComputerContextProvider } = contexts;
 interface PlotWithProvidersParams {
   element?: Partial<PlotElement>;
   blockResults?: ResultsContextValue['blockResults'];

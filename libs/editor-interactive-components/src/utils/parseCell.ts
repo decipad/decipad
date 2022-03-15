@@ -6,9 +6,11 @@ import {
   parseOneBlock,
   stringifyUnits,
 } from '@decipad/language';
+import { utils } from '@decipad/editor-config';
 import { getDefined } from '@decipad/utils';
 import { parse } from 'date-fns';
-import { astNode } from './astNode';
+
+const { astNode } = utils;
 
 export function parseCell(
   cellType: TableCellType,

@@ -1,9 +1,8 @@
 import { TableData } from '@decipad/editor-types';
 import { organisms } from '@decipad/ui';
+import { contexts, utils } from '@decipad/editor-config';
 import { FC } from 'react';
 import { useReadOnly } from 'slate-react';
-import { useComputer } from '../../contexts';
-import { formatCell } from '../../utils/formatCell';
 import { parseCell } from '../../utils/parseCell';
 import {
   addColumn,
@@ -15,6 +14,9 @@ import {
   removeColumn,
   removeRow,
 } from './actions';
+
+const { useComputer } = contexts;
+const { formatCell } = utils;
 
 interface TableInnerProps {
   value: TableData;

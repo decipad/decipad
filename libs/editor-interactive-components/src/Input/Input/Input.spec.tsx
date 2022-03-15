@@ -7,22 +7,26 @@ import { noop } from '@decipad/utils';
 import { fireEvent, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
-  createCodeBlockPlugin,
   createPlateEditor,
   getText,
   Plate,
   PlateEditor,
-  PlatePluginComponent,
+  PlatePlugin,
   TElement,
 } from '@udecode/plate';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { CodeBlock, CodeLine } from '..';
-import { useLanguagePlugin } from '../../plugins/Language/useLanguagePlugin';
+import { createCodeBlockPlugin } from '../../CodeBlock/CodeBlockPlugin';
 import { Input } from './Input';
 
+const fakeInputPlugin = (): PlatePlugin => ({
+  key: 'text input plugin',
+  type: ELEMENT_INPUT,
+  isElement: true,
+  component: Input,
+});
+
 const FakePlate = ({ editor }: { editor: PlateEditor }) => {
-  const { languagePlugin } = useLanguagePlugin();
   return (
     <Plate
       editor={editor}
@@ -35,12 +39,7 @@ const FakePlate = ({ editor }: { editor: PlateEditor }) => {
           children: [{ text: '' }],
         },
       ]}
-      plugins={[createCodeBlockPlugin(), languagePlugin]}
-      components={{
-        [ELEMENT_INPUT]: Input as PlatePluginComponent,
-        [ELEMENT_CODE_BLOCK]: CodeBlock as PlatePluginComponent,
-        [ELEMENT_CODE_LINE]: CodeLine as PlatePluginComponent,
-      }}
+      plugins={[createCodeBlockPlugin(), fakeInputPlugin()]}
     />
   );
 };
