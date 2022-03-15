@@ -16,7 +16,6 @@ import {
   createTrailingBlockPlugin,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { createCodeVariableHighlightingPlugin } from '../plugins/CodeVariableHighlighting/createCodeVariableHighlightingPlugin';
 import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
@@ -67,6 +66,5 @@ export const plugins = [
   deciPlatePlugins.createAutoFormatCodeBlockPlugin(),
 
   // code editing
-  createCodeVariableHighlightingPlugin(),
   deciPlatePlugins.createAutoPairsPlugin(),
 ];
