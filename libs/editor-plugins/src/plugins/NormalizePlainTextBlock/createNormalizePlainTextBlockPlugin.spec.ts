@@ -5,7 +5,7 @@ import {
   ELEMENT_H3,
   ELEMENT_LINK,
   ELEMENT_PARAGRAPH,
-  markKinds,
+  MARK_BOLD,
 } from '@decipad/editor-types';
 import { createPlateEditor, TElement } from '@udecode/plate';
 import { Editor } from 'slate';
@@ -50,7 +50,7 @@ describe.each([ELEMENT_H1, ELEMENT_H2, ELEMENT_H3] as const)(
       editor.children = [
         {
           type,
-          children: [{ text: '', [markKinds.MARK_BOLD]: true }],
+          children: [{ text: '', [MARK_BOLD]: true }],
         } as TElement,
       ];
       Editor.normalize(editor, { force: true });
