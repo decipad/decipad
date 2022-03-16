@@ -3,7 +3,7 @@ import { createPluginFactory } from '@udecode/plate';
 import { Link } from '../../plate-components';
 
 export const createLinkPlugin = createPluginFactory({
-  key: 'LINK_PLUGIN',
+  key: ELEMENT_LINK,
   type: ELEMENT_LINK,
   isInline: true,
   component: Link,

@@ -3,7 +3,7 @@ import { createPluginFactory } from '@udecode/plate';
 import { CodeBlock } from '../../plate-components';
 
 export const createCodeBlockPlugin = createPluginFactory({
-  key: 'CODE_BLOCK_PLUGIN',
+  key: ELEMENT_CODE_BLOCK,
   type: ELEMENT_CODE_BLOCK,
   isElement: true,
   component: CodeBlock,

@@ -11,7 +11,8 @@ export const useCodeVariableHighlightPlugin = (): PlatePlugin => {
   const computer = useComputer();
 
   return {
-    key: ELEMENT_CODE_LINE,
+    key: 'CODE_VARIABLE_HIGHLIGHT_PLUGIN',
+    type: ELEMENT_CODE_LINE,
     isLeaf: true,
     decorate:
       (editor) =>
