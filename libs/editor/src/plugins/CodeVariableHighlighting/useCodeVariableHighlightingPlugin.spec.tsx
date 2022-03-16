@@ -1,5 +1,10 @@
 import { findParentWithStyle } from '@decipad/dom-test-utils';
-import { CodeBlockElement, CodeLineElement, ELEMENT_CODE_BLOCK, ELEMENT_CODE_LINE } from '@decipad/editor-types';
+import {
+  CodeBlockElement,
+  CodeLineElement,
+  ELEMENT_CODE_BLOCK,
+  ELEMENT_CODE_LINE,
+} from '@decipad/editor-types';
 import { render } from '@testing-library/react';
 import { createCodeBlockPlugin, Plate } from '@udecode/plate';
 import { Computer } from '@decipad/language';
@@ -354,4 +359,3 @@ describe('variable highlights', () => {
     ).toEqual(findParentWithStyle(xUsage, 'backgroundColor')?.backgroundColor);
   });
 });
-

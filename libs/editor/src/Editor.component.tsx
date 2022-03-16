@@ -13,7 +13,11 @@ import * as components from './components';
 import * as configuration from './configuration';
 import { ComputerContextProvider } from './contexts/Computer';
 import { Tooltip, UploadDialogue } from './plate-components';
-import { editorProgramBlocks, useLanguagePlugin, useCodeVariableHighlightingPlugin} from './plugins';
+import {
+  editorProgramBlocks,
+  useLanguagePlugin,
+  useCodeVariableHighlightingPlugin,
+} from './plugins';
 import { useStoreEditorRef } from './utils/useStoreEditorRef';
 
 export interface EditorProps {
@@ -73,7 +77,12 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
   });
 
   const editorPlugins = useMemo(
-    () => [...configuration.plugins, languagePlugin, variableHighlightPlugin, notebookTitlePlugin],
+    () => [
+      ...configuration.plugins,
+      languagePlugin,
+      variableHighlightPlugin,
+      notebookTitlePlugin,
+    ],
     [languagePlugin, variableHighlightPlugin, notebookTitlePlugin]
   );
 

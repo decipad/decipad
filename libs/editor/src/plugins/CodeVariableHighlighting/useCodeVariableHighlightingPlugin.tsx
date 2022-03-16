@@ -1,10 +1,10 @@
 import { getText, PlatePlugin, TDescendant } from '@udecode/plate';
 import { NodeEntry, Range } from 'slate';
+import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
 import { CodeVariable } from '../../plate-components';
 import { getVariableRanges } from './getVariableRanges';
 
 import { useComputer } from '../../contexts/Computer';
-import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
 
 const IS_CODE_VARIABLE = 'IS_CODE_VARIABLE';
 

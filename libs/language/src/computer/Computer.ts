@@ -32,6 +32,7 @@ import {
   getGoodBlocks,
   getStatement,
 } from './utils';
+
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 
 /*
