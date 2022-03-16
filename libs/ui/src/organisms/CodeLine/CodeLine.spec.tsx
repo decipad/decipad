@@ -107,43 +107,27 @@ describe('expanding results', () => {
   });
 
   describe('when result is non-tabular', () => {
-    it('should not render a caret down button', () => {
+    it('should not render a caret button', () => {
       const { queryByTitle } = render(<CodeLine {...nonTabularProps} />);
-      expect(queryByTitle(/caret down/i)).not.toBeInTheDocument();
-    });
-
-    it('should collapse expanded result if it is no longer the last line', () => {
-      const { getByTitle, queryByRole, rerender } = render(
-        <CodeLine {...nonTabularProps} isLastLine />
-      );
-
-      const queryNonTabularExpandedResult = () =>
-        queryByRole(
-          (content, element) =>
-            content === 'status' &&
-            element!.textContent === nonTabularProps.result!.value!.toString()
-        );
-
-      // Close and open again so the component controls the expand state.
-      userEvent.click(getByTitle(/caret up/i).closest('button')!);
-      userEvent.click(getByTitle(/caret down/i).closest('button')!);
-
-      expect(queryNonTabularExpandedResult()).toBeVisible();
-
-      rerender(<CodeLine {...nonTabularProps} />);
-
-      expect(queryNonTabularExpandedResult()).toBeNull();
+      expect(queryByTitle(/caret/i)).toBeNull();
     });
   });
 
   describe('when isLastLine prop is true', () => {
-    describe.each([
-      ['tabular', () => tabularProps],
-      ['non-tabular', () => nonTabularProps],
-    ] as const)('when result is %s', (_, getProps) => {
+    describe('when result is non-tabular', () => {
+      it('should not expand result by default', async () => {
+        const { queryByTitle } = render(
+          <CodeLine {...nonTabularProps} isLastLine />
+        );
+
+        expect(queryByTitle(/caret/i)).toBeNull();
+      });
+    });
+
+    describe('when result is tabular', () => {
       it('should expand result by default', async () => {
         const { getByRole, getByTitle } = render(
-          <CodeLine {...getProps()} isLastLine />
+          <CodeLine {...tabularProps} isLastLine />
         );
 
         // <output> tag has "status" role
@@ -153,7 +137,7 @@ describe('expanding results', () => {
 
       it('should allow to collapse result', async () => {
         const { getByTitle, queryByRole } = render(
-          <CodeLine {...getProps()} isLastLine />
+          <CodeLine {...tabularProps} isLastLine />
         );
         userEvent.click(getByTitle(/caret up/i).closest('button')!);
 

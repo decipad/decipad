@@ -53,6 +53,8 @@ const inlineStyles = css(p14Regular, {
   justifySelf: 'end',
   height: 'fit-content',
   maxWidth: '100%',
+
+  userSelect: 'none',
 });
 
 const codeStyles = css(code, {
@@ -82,15 +84,10 @@ const inlineResultStyles = css(p14Regular, {
 });
 
 const caretButtonStyles = css({
-  padding: '7px 0',
   '> svg': {
     width: '16px',
     height: '16px',
   },
-});
-
-const syntaxErrorStyles = css({
-  padding: '7px 0',
 });
 
 const expandedResultStyles = css(p14Medium, {
@@ -137,7 +134,7 @@ export const CodeLine = ({
 
   const isTableOrColumn = isTabularType(result?.type);
 
-  const canExpand = !hasError && hasResult && (isTableOrColumn || isLastLine);
+  const canExpand = !hasError && hasResult && isTableOrColumn;
 
   const renderExpandedResult = canExpand && (isExpanded ?? isLastLine);
   const renderInlineResult =
@@ -156,7 +153,7 @@ export const CodeLine = ({
               </output>
             )}
           {syntaxError && ( // The typescript gods punish me for using hasSyntaxError here
-            <div css={syntaxErrorStyles}>
+            <div css={inlineResultStyles}>
               <CodeError {...syntaxError} />
             </div>
           )}
