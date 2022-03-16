@@ -1,7 +1,7 @@
 import { utils } from '@decipad/editor-bits';
 import { Element } from '@decipad/editor-types';
 import { AST, ProgramBlock } from '@decipad/language';
-import { interactiveElements } from './interactiveElements';
+import { interactiveElementsByElementType } from './interactiveElements';
 
 export function getAssignmentBlock(
   id: string,
@@ -18,7 +18,7 @@ export function getAssignmentBlock(
 export const elementToLanguageBlock = (
   element: Element
 ): ProgramBlock | null => {
-  const interactiveElement = interactiveElements[element.type];
+  const interactiveElement = interactiveElementsByElementType[element.type];
   if (!interactiveElement) {
     return null;
   }
