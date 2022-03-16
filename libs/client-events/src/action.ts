@@ -5,6 +5,7 @@ type Action =
   | { action: 'notebook created'; props?: undefined }
   | { action: 'notebook shared'; props: { url: string } }
   // Editor actions
+  | { action: 'need help?'; props?: undefined }
   | { action: 'slash command'; props: { command: string } };
 
 export type ActionEvent = {
