@@ -79,8 +79,8 @@ describe('variable highlights', () => {
 
     const [xDecl, xUsage] = getAllByText(/x/);
     expect(
-      findParentWithStyle(xDecl, 'backgroundColor')?.backgroundColor
-    ).toEqual(findParentWithStyle(xUsage, 'backgroundColor')?.backgroundColor);
+      findParentWithStyle(xDecl, 'backgroundColor')!.backgroundColor
+    ).toEqual(findParentWithStyle(xUsage, 'backgroundColor')!.backgroundColor);
   });
 
   it('highlights defined columns of a table', async () => {
@@ -131,13 +131,13 @@ describe('variable highlights', () => {
     const colUse = findParentWithStyle(getAllByText(/A/)[0], 'backgroundColor');
     const notCol = findParentWithStyle(getByText(/\.B/), 'backgroundColor');
 
-    expect(tableDecl?.backgroundColor).toEqual(tableUsage?.backgroundColor);
+    expect(tableDecl!.backgroundColor).toEqual(tableUsage!.backgroundColor);
     expect(tableDecl?.backgroundColor).not.toEqual(
       notTableUsage?.backgroundColor
     );
 
-    expect(tableDecl?.backgroundColor).toEqual(colDecl?.backgroundColor);
-    expect(tableDecl?.backgroundColor).toEqual(colUse?.backgroundColor);
+    expect(tableDecl!.backgroundColor).toEqual(colDecl!.backgroundColor);
+    expect(tableDecl!.backgroundColor).toEqual(colUse!.backgroundColor);
 
     expect(tableDecl?.backgroundColor).not.toEqual(notCol?.backgroundColor);
   });
@@ -170,14 +170,14 @@ describe('variable highlights', () => {
 
     const [colDecl, colUsage1, colUsage2] = getAllByText(/A/);
     expect(
-      findParentWithStyle(colDecl, 'backgroundColor')?.backgroundColor
+      findParentWithStyle(colDecl, 'backgroundColor')!.backgroundColor
     ).toEqual(
-      findParentWithStyle(colUsage1, 'backgroundColor')?.backgroundColor
+      findParentWithStyle(colUsage1, 'backgroundColor')!.backgroundColor
     );
     expect(
-      findParentWithStyle(colDecl, 'backgroundColor')?.backgroundColor
+      findParentWithStyle(colDecl, 'backgroundColor')!.backgroundColor
     ).toEqual(
-      findParentWithStyle(colUsage2, 'backgroundColor')?.backgroundColor
+      findParentWithStyle(colUsage2, 'backgroundColor')!.backgroundColor
     );
   });
 
@@ -210,14 +210,14 @@ describe('variable highlights', () => {
     const [colDecl, colUsage] = getAllByText(/A/);
     const [tableDecl, tableUsage] = getAllByText(/x/);
     expect(
-      findParentWithStyle(colDecl, 'backgroundColor')?.backgroundColor
+      findParentWithStyle(colDecl, 'backgroundColor')!.backgroundColor
     ).toEqual(
-      findParentWithStyle(colUsage, 'backgroundColor')?.backgroundColor
+      findParentWithStyle(colUsage, 'backgroundColor')!.backgroundColor
     );
     expect(
-      findParentWithStyle(tableDecl, 'backgroundColor')?.backgroundColor
+      findParentWithStyle(tableDecl, 'backgroundColor')!.backgroundColor
     ).toEqual(
-      findParentWithStyle(tableUsage, 'backgroundColor')?.backgroundColor
+      findParentWithStyle(tableUsage, 'backgroundColor')!.backgroundColor
     );
   });
 
@@ -259,8 +259,8 @@ describe('variable highlights', () => {
 
     const [xDecl, xUsage] = getAllByText(/x/);
     expect(
-      findParentWithStyle(xDecl, 'backgroundColor')?.backgroundColor
-    ).toEqual(findParentWithStyle(xUsage, 'backgroundColor')?.backgroundColor);
+      findParentWithStyle(xDecl, 'backgroundColor')!.backgroundColor
+    ).toEqual(findParentWithStyle(xUsage, 'backgroundColor')!.backgroundColor);
   });
 
   it('does not mistake a table column access for another declared variable', async () => {
@@ -355,7 +355,7 @@ describe('variable highlights', () => {
 
     const [xDecl, xUsage] = getAllByText(/X/);
     expect(
-      findParentWithStyle(xDecl, 'backgroundColor')?.backgroundColor
-    ).toEqual(findParentWithStyle(xUsage, 'backgroundColor')?.backgroundColor);
+      findParentWithStyle(xDecl, 'backgroundColor')!.backgroundColor
+    ).toEqual(findParentWithStyle(xUsage, 'backgroundColor')!.backgroundColor);
   });
 });
