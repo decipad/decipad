@@ -3,10 +3,11 @@ import {
   ELEMENT_LINK,
   ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
-import { createLinkPlugin } from '@decipad/editor-plugins';
+import { Link } from '@decipad/editor-components';
 import {
   createAutoformatPlugin,
   createPlateEditor,
+  createPlugins,
   TDescendant,
   TEditor,
 } from '@udecode/plate';
@@ -16,10 +17,14 @@ import { autoformatLinks } from './autoformatLinks';
 let editor: TEditor;
 beforeEach(() => {
   editor = createPlateEditor({
-    plugins: [
-      createAutoformatPlugin({ options: { rules: autoformatLinks } }),
-      createLinkPlugin(),
-    ],
+    plugins: createPlugins(
+      [createAutoformatPlugin({ options: { rules: autoformatLinks } })],
+      {
+        components: {
+          [ELEMENT_LINK]: Link,
+        },
+      }
+    ),
   });
   editor.children = [{ type: ELEMENT_PARAGRAPH, children: [{ text: '' }] }];
   Transforms.select(editor, [0, 0]);

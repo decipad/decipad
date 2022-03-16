@@ -11,15 +11,12 @@ import {
   createNormalizeTextPlugin,
   createSoftBreakPlugin,
   createMarksPlugins,
-  createLinkPlugin,
-  createListItemContentPlugin,
   createAutoFormatCodeBlockPlugin,
   createAutoPairsPlugin,
 } from '@decipad/editor-plugins';
 import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import {
   createAutoformatPlugin,
-  createPlateUI,
   createBlockquotePlugin,
   createCodeBlockPlugin,
   createDndPlugin,
@@ -35,6 +32,7 @@ import {
   createTrailingBlockPlugin,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
+import { components } from './components';
 import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
@@ -53,7 +51,6 @@ export const plugins = createPlugins(
     createBlockquotePlugin(),
     createHeadingPlugin({ options: { levels: 3 } }),
     createListPlugin(),
-    createListItemContentPlugin(),
     createCodeBlockPlugin(),
 
     // structure enforcement
@@ -83,13 +80,12 @@ export const plugins = createPlugins(
     // creating elements
     ...createMarksPlugins(),
     createAutoformatPlugin({ options: { rules: autoformatRules } }),
-    createLinkPlugin(),
     createAutoFormatCodeBlockPlugin(),
 
     // code editing
     createAutoPairsPlugin(),
   ],
   {
-    components: createPlateUI(),
+    components,
   }
 );

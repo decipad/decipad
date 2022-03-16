@@ -1,11 +1,6 @@
 import { ComputeRequest } from '@decipad/language';
 import {
   createSyntaxErrorHighlightPlugin,
-  createInputPlugin,
-  createPlotPlugin,
-  createTablePlugin,
-  createCodeBlockPlugin,
-  createCodeLinePlugin,
   createCodeVariableHighlightPlugin,
 } from '@decipad/editor-plugins';
 import {
@@ -102,13 +97,8 @@ export const useLanguagePlugin = ({
   return {
     plugins: useMemo(
       () => [
-        createCodeBlockPlugin(),
-        createCodeLinePlugin(),
         createCursorsPlugin({ cursors }),
         createSyntaxErrorHighlightPlugin(env),
-        createTablePlugin(),
-        createInputPlugin(),
-        createPlotPlugin(),
         createCodeVariableHighlightPlugin(),
         createUpdateComputerPlugin({ computeRequests }),
       ],

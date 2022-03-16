@@ -8,6 +8,8 @@ import { fireEvent, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   createPlateEditor,
+  createPlateUI,
+  createPlugins,
   getText,
   Plate,
   PlateEditor,
@@ -16,14 +18,17 @@ import {
 } from '@udecode/plate';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { createCodeBlockPlugin } from '../../plugins';
 import { Input } from './Input';
 
-const fakeInputPlugin = (): PlatePlugin => ({
+const fakeInputPlugin: PlatePlugin = {
   key: 'text input plugin',
   type: ELEMENT_INPUT,
   isElement: true,
   component: Input,
+};
+
+const plugins = createPlugins([fakeInputPlugin], {
+  components: createPlateUI(),
 });
 
 const FakePlate = ({ editor }: { editor: PlateEditor }) => {
@@ -39,7 +44,7 @@ const FakePlate = ({ editor }: { editor: PlateEditor }) => {
           children: [{ text: '' }],
         },
       ]}
-      plugins={[createCodeBlockPlugin(), fakeInputPlugin()]}
+      plugins={plugins}
     />
   );
 };
