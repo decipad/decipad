@@ -28,11 +28,12 @@ export const ResultsContext =
   createContext<Observable<ResultsContextItem>>(EMPTY);
 
 /** A ResultsContext.Provider with a value for tests */
-export const TestResultsProvider: React.FC<Partial<ResultsContextItem>> = (
-  contextItem
-) => {
+export const TestResultsProvider: React.FC<Partial<ResultsContextItem>> = ({
+  children,
+  ...contextItem
+}) => {
   const value = new BehaviorSubject({ ...defaultResults, ...contextItem });
-  return React.createElement(ResultsContext.Provider, { value });
+  return React.createElement(ResultsContext.Provider, { value }, children);
 };
 
 export const useResults = (): ResultsContextItem => {
