@@ -9,8 +9,10 @@ import {
 import { RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { Editor, Element } from 'slate';
 import { ReactEditor } from 'slate-react';
-import { allowsTextStyling } from '../../../utils/block';
-import { getPathContainingSelection } from '../../../utils';
+import {
+  allowsTextStyling,
+  getPathContainingSelection,
+} from '@decipad/editor-utils';
 
 interface UseEditorTooltip {
   ref: RefObject<HTMLDivElement>;

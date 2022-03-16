@@ -2,11 +2,11 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import { useWindowListener } from '@decipad/react-utils';
 import { organisms } from '@decipad/ui';
+import { PlateComponent } from '@decipad/editor-types';
 import { useEditorState } from '@udecode/plate';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Editor } from 'slate';
 import { ReactEditor, useFocused, useSelected } from 'slate-react';
-import { PlateComponent } from '../../types';
 import { execute } from '../../utils/slashCommands';
 import { Paragraph } from '../text';
 

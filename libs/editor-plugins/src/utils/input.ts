@@ -2,7 +2,7 @@ import { ELEMENT_INPUT } from '@decipad/editor-types';
 import Fraction from '@decipad/fraction';
 import { insertNodes, TDescendant, TEditor } from '@udecode/plate';
 import { Path } from 'slate';
-import { requirePathBelowBlock } from './path';
+import { requirePathBelowBlock } from '@decipad/editor-utils';
 
 const inputElement = {
   type: ELEMENT_INPUT,

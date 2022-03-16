@@ -1,8 +1,8 @@
 import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
-import { createInteractiveComponentPluginFactory } from '@decipad/editor-plugin';
 import { TDescendant } from '@udecode/plate';
 import { NodeEntry } from 'slate';
-import { CodeErrorHighlight } from './CodeErrorHighlight';
+import { createInteractiveComponentPluginFactory } from '../../pluginFactories';
+import { CodeErrorHighlight } from '../../plate-components';
 import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
 import { hasSyntaxError } from './hasSyntaxError';
 

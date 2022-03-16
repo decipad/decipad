@@ -1,15 +1,18 @@
-import { contexts } from '@decipad/editor-bits';
 import { ComputeRequest } from '@decipad/language';
 import {
   createSyntaxErrorHighlightPlugin,
-  Input,
+  createInputPlugin,
   createPlotPlugin,
   createTablePlugin,
   createCodeBlockPlugin,
   createCodeLinePlugin,
   createCodeVariableHighlightPlugin,
-} from '@decipad/editor-language-components';
-import { ResultsContext, useResults } from '@decipad/react-contexts';
+} from '@decipad/editor-plugins';
+import {
+  ResultsContext,
+  useResults,
+  useComputer,
+} from '@decipad/react-contexts';
 import { Editor } from '@decipad/editor-types';
 import { captureException } from '@sentry/react';
 import { PlatePlugin, useEditorRef } from '@udecode/plate';
@@ -27,7 +30,7 @@ interface UseLanguagePluginRet {
 }
 
 export const useLanguagePlugin = (): UseLanguagePluginRet => {
-  const computer = contexts.useComputer();
+  const computer = useComputer();
   const defaultResults = useResults();
   const [results, setResults] = useState(defaultResults);
 
@@ -98,7 +101,7 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
         createCursorsPlugin({ cursors }),
         createSyntaxErrorHighlightPlugin(env),
         createTablePlugin(),
-        Input.pluginFactory(),
+        createInputPlugin(),
         createPlotPlugin(),
         createCodeVariableHighlightPlugin(),
         createUpdateComputerPlugin({ computeRequests }),

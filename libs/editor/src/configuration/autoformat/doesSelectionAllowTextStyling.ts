@@ -1,5 +1,8 @@
 import { Editor } from 'slate';
-import { utils } from '@decipad/editor-bits';
+import {
+  allowsTextStyling,
+  getPathContainingSelection,
+} from '@decipad/editor-utils';
 
 export const doesSelectionAllowTextStyling = (editor: Editor): boolean =>
-  utils.allowsTextStyling(editor, utils.getPathContainingSelection(editor));
+  allowsTextStyling(editor, getPathContainingSelection(editor));

@@ -1,10 +1,9 @@
-import { plugins } from '@decipad/editor-bits';
 import {
   ELEMENT_H1,
   ELEMENT_LINK,
   ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
-
+import { createLinkPlugin } from '@decipad/editor-plugins';
 import {
   createAutoformatPlugin,
   createPlateEditor,
@@ -19,7 +18,7 @@ beforeEach(() => {
   editor = createPlateEditor({
     plugins: [
       createAutoformatPlugin({ options: { rules: autoformatLinks } }),
-      plugins.createLinkPlugin(),
+      createLinkPlugin(),
     ],
   });
   editor.children = [{ type: ELEMENT_PARAGRAPH, children: [{ text: '' }] }];

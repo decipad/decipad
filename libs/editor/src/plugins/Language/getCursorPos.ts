@@ -1,10 +1,10 @@
 import { isElement, Element, CodeLineElement } from '@decipad/editor-types';
-import { utils } from '@decipad/editor-bits';
 import { getAbove } from '@udecode/plate';
 import { Editor } from 'slate';
+import { getCollapsedSelection } from '@decipad/editor-utils';
 
 export function getCursorPos(editor: Editor): string | null {
-  const cursor = utils.getCollapsedSelection(editor);
+  const cursor = getCollapsedSelection(editor);
 
   if (cursor) {
     const codeLine = getAbove<Element | Editor>(editor, {

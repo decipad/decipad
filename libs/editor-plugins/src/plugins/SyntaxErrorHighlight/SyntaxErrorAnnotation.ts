@@ -1,5 +1,5 @@
 import { ComponentProps } from 'react';
-import type { CodeErrorHighlight } from './CodeErrorHighlight';
+import type { CodeErrorHighlight } from '../../plate-components';
 
 export interface SyntaxErrorAnnotation {
   isSyntaxError: true;

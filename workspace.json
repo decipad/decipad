@@ -1151,6 +1151,26 @@
           }
         }
       }
+    },
+    "editor-utils": {
+      "root": "libs/editor-utils",
+      "sourceRoot": "libs/editor-utils/src",
+      "projectType": "library",
+      "targets": {
+        "lint": {
+          "executor": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": ["libs/editor-utils/**/*.ts"],
+            "maxWarnings": 0
+          }
+        },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": {
+            "command": "yarn tsc -b libs/editor-utils"
+          }
+        }
+      }
     }
   }
 }

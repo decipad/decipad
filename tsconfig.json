@@ -105,7 +105,8 @@
       "@decipad/slate-react-utils": ["libs/slate-react-utils/src/index.ts"],
       "@decipad/editor-language-components": [
         "libs/editor-language-components/src/index.ts"
-      ]
+      ],
+      "@decipad/editor-utils": ["libs/editor-utils/src/index.ts"]
     }
   },
   "files": [],

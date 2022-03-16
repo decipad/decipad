@@ -1,4 +1,5 @@
 export * from './CodeBlock';
+export * from './CodeErrorHighlight';
 export * from './CodeLine';
 export * from './CodeVariable';
 export * from './Input';

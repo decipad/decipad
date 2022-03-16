@@ -1,23 +1,26 @@
-import {
-  plugins,
-  contexts,
-  components as editorComponents,
-} from '@decipad/editor-bits';
 import { Editor as TEditor } from '@decipad/editor-types';
-import { ResultsContext } from '@decipad/react-contexts';
+import {
+  ResultsContext,
+  ComputerContextProvider,
+} from '@decipad/react-contexts';
 import {
   ExternalAuthenticationContextProvider,
   ProgramBlocksContextProvider,
 } from '@decipad/ui';
 import { identity } from '@decipad/utils';
+import {
+  useDocSync,
+  useNotebookTitlePlugin,
+  useUploadDataPlugin,
+  useExternalDataPlugin,
+} from '@decipad/editor-plugins';
 import { captureException } from '@sentry/react';
 import { Plate, useEditorRef } from '@udecode/plate';
 import { FC, useEffect, useMemo, useState } from 'react';
-import * as components from './components';
-import * as configuration from './configuration';
-import { UploadDialogue } from './plate-components';
+import { UploadDialogue, Tooltip, DropFile } from './components';
 import { useLanguagePlugin } from './plugins';
 import { editorProgramBlocks } from './utils/editorProgramBlocks';
+import { plugins } from './configuration';
 
 export interface EditorProps {
   notebookId: string;
@@ -35,7 +38,7 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
   const { results, plugins: languagePlugins } = useLanguagePlugin();
 
   // DocSync
-  const docsyncEditor = plugins.useDocSync({
+  const docsyncEditor = useDocSync({
     notebookId,
     editor,
     authSecret,
@@ -58,7 +61,7 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
   // Cursor remote presence
   // useCursors(editor);
 
-  const notebookTitlePlugin = plugins.useNotebookTitlePlugin({
+  const notebookTitlePlugin = useNotebookTitlePlugin({
     notebookId,
     readOnly,
   });
@@ -68,13 +71,13 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
     startUpload,
     uploadState,
     clearAll: clearAllUploads,
-  } = plugins.useUploadDataPlugin({ editor });
-  const { createOrUpdateExternalData } = plugins.useExternalDataPlugin({
+  } = useUploadDataPlugin({ editor });
+  const { createOrUpdateExternalData } = useExternalDataPlugin({
     editor: docsyncEditor,
   });
 
   const editorPlugins = useMemo(
-    () => [...configuration.plugins, ...languagePlugins, notebookTitlePlugin],
+    () => [...plugins, ...languagePlugins, notebookTitlePlugin],
     [languagePlugins, notebookTitlePlugin]
   );
 
@@ -86,7 +89,7 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
         <ExternalAuthenticationContextProvider
           value={{ createOrUpdateExternalData }}
         >
-          <components.DropFile
+          <DropFile
             editor={docsyncEditor}
             startUpload={startUpload}
             notebookId={notebookId}
@@ -96,13 +99,13 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
               plugins={editorPlugins}
               editableProps={{ readOnly }}
             >
-              <editorComponents.Tooltip />
+              <Tooltip />
               <UploadDialogue
                 uploadState={uploadState}
                 clearAll={clearAllUploads}
               />
             </Plate>
-          </components.DropFile>
+          </DropFile>
         </ExternalAuthenticationContextProvider>
       </ProgramBlocksContextProvider>
     </ResultsContext.Provider>
@@ -111,8 +114,8 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
 
 export const Editor = (props: EditorProps): ReturnType<FC> => {
   return (
-    <contexts.ComputerContextProvider>
+    <ComputerContextProvider>
       <EditorInternal key={props.notebookId} {...props} />
-    </contexts.ComputerContextProvider>
+    </ComputerContextProvider>
   );
 };

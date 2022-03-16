@@ -2,8 +2,8 @@ import { TableData } from '@decipad/editor-types';
 import { organisms } from '@decipad/ui';
 import { FC } from 'react';
 import { useReadOnly } from 'slate-react';
-import { parseCell } from '../../utils/parseCell';
-import { useComputer } from '../../contexts';
+import { useComputer } from '@decipad/react-contexts';
+import { parseCell } from '@decipad/editor-utils';
 import { formatCell } from '../../utils/formatCell';
 import {
   addColumn,

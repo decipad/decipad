@@ -1,4 +1,20 @@
-import { plugins as deciPlatePlugins } from '@decipad/editor-bits';
+import {
+  createSentryBreadcrumbsPlugin,
+  createNormalizeEditorPlugin,
+  createNormalizeVoidPlugin,
+  createNormalizeRichTextBlockPlugin,
+  createNormalizePlainTextBlockPlugin,
+  createNormalizeCodeBlockPlugin,
+  createNormalizeListPlugin,
+  createNormalizeLinkPlugin,
+  createNormalizeElementIdPlugin,
+  createNormalizeTextPlugin,
+  createSoftBreakPlugin,
+  createMarksPlugins,
+  createLinkPlugin,
+  createAutoFormatCodeBlockPlugin,
+  createAutoPairsPlugin,
+} from '@decipad/editor-plugins';
 import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import {
   createAutoformatPlugin,
@@ -26,7 +42,7 @@ export const plugins = [
   createHistoryPlugin(),
 
   // Sentry plugin
-  deciPlatePlugins.createSentryBreadcrumbsPlugin(),
+  createSentryBreadcrumbsPlugin(),
 
   // basic blocks
   createParagraphPlugin(),
@@ -36,35 +52,35 @@ export const plugins = [
   createCodeBlockPlugin(),
 
   // structure enforcement
-  deciPlatePlugins.createNormalizeEditorPlugin(),
+  createNormalizeEditorPlugin(),
 
-  deciPlatePlugins.createNormalizeVoidPlugin(),
+  createNormalizeVoidPlugin(),
 
-  deciPlatePlugins.createNormalizeRichTextBlockPlugin(),
-  deciPlatePlugins.createNormalizePlainTextBlockPlugin(),
-  deciPlatePlugins.createNormalizeCodeBlockPlugin(),
-  deciPlatePlugins.createNormalizeListPlugin(),
+  createNormalizeRichTextBlockPlugin(),
+  createNormalizePlainTextBlockPlugin(),
+  createNormalizeCodeBlockPlugin(),
+  createNormalizeListPlugin(),
 
-  deciPlatePlugins.createNormalizeLinkPlugin(),
+  createNormalizeLinkPlugin(),
 
   createNodeIdPlugin({ options: { idCreator: nanoid } }),
-  deciPlatePlugins.createNormalizeElementIdPlugin(),
-  deciPlatePlugins.createNormalizeTextPlugin(),
+  createNormalizeElementIdPlugin(),
+  createNormalizeTextPlugin(),
 
   createTrailingBlockPlugin({ type: ELEMENT_PARAGRAPH }),
 
   // block manipulation
   createExitBreakPlugin({ options: exitBreakOptions }),
-  deciPlatePlugins.createSoftBreakPlugin(),
+  createSoftBreakPlugin(),
   createResetNodePlugin({ options: resetBlockTypeOptions }),
   createDndPlugin(),
 
   // creating elements
-  ...deciPlatePlugins.createMarksPlugins(),
+  ...createMarksPlugins(),
   createAutoformatPlugin({ options: { rules: autoformatRules } }),
-  deciPlatePlugins.createLinkPlugin(),
-  deciPlatePlugins.createAutoFormatCodeBlockPlugin(),
+  createLinkPlugin(),
+  createAutoFormatCodeBlockPlugin(),
 
   // code editing
-  deciPlatePlugins.createAutoPairsPlugin(),
+  createAutoPairsPlugin(),
 ];

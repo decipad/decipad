@@ -1,14 +1,12 @@
-import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
+import { ELEMENT_CODE_LINE, PlateComponent } from '@decipad/editor-types';
 import {
   IdentifiedResult,
   isBracketError,
   isSyntaxError,
 } from '@decipad/language';
-import { useResults } from '@decipad/react-contexts';
+import { useResults, useComputer } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
 import { organisms } from '@decipad/ui';
-import { PlateComponent } from '../../types';
-import { useComputer } from '../../contexts';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   if (!element || element.type !== ELEMENT_CODE_LINE) {

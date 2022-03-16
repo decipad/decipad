@@ -1,6 +1,6 @@
-import { utils } from '@decipad/editor-bits';
 import { Element } from '@decipad/editor-types';
 import { AST, ProgramBlock } from '@decipad/language';
+import { astNode } from '@decipad/editor-utils';
 import { interactiveElementsByElementType } from './interactiveElements';
 
 export function getAssignmentBlock(
@@ -11,7 +11,7 @@ export function getAssignmentBlock(
   return {
     type: 'block',
     id,
-    args: [utils.astNode('assign', utils.astNode('def', name), value)],
+    args: [astNode('assign', astNode('def', name), value)],
   };
 }
 

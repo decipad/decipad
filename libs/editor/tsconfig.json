@@ -12,7 +12,7 @@
     { "path": "../react-contexts" },
     { "path": "../utils" },
     { "path": "../editor-types" },
-    { "path": "../editor-bits" },
+    { "path": "../editor-plugins" },
     { "path": "../client-events" },
     { "path": "../slate-react-utils" },
     { "path": "../editor-language-components" }

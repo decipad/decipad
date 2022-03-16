@@ -1,5 +1,5 @@
-import { plugins } from '@decipad/editor-bits';
 import { Editor } from '@decipad/editor-types';
+import { UploadDataOptions } from '@decipad/editor-plugins';
 import { FC, ReactNode } from 'react';
 import { DropTargetMonitor, useDrop } from 'react-dnd';
 import { NativeTypes } from 'react-dnd-html5-backend';
@@ -8,7 +8,7 @@ import { DropHint } from './DropHint';
 interface DropFileProps {
   editor?: Editor;
   notebookId: string;
-  startUpload: (options: plugins.UploadDataOptions) => void;
+  startUpload: (options: UploadDataOptions) => void;
   children: ReactNode;
 }
 

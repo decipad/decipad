@@ -7,8 +7,10 @@ import {
   PlatePlugin,
   WithRequired,
 } from '@udecode/plate';
-import { allowsTextStyling } from '../../utils/block';
-import { getPathContainingSelection } from '../../utils/selection';
+import {
+  allowsTextStyling,
+  getPathContainingSelection,
+} from '@decipad/editor-utils';
 
 type StrictPlugin = WithRequired<
   PlatePlugin,

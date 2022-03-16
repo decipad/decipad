@@ -1,7 +1,10 @@
 import { ELEMENT_CODE_BLOCK, ELEMENT_CODE_LINE } from '@decipad/editor-types';
 import { insertNodes, TDescendant, TEditor } from '@udecode/plate';
 import { Editor, Path, Transforms } from 'slate';
-import { requireBlockParentPath, requirePathBelowBlock } from './path';
+import {
+  requireBlockParentPath,
+  requirePathBelowBlock,
+} from '@decipad/editor-utils';
 
 const codeBlockElement = {
   type: ELEMENT_CODE_BLOCK,

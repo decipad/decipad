@@ -1,14 +1,12 @@
-import { ELEMENT_PLOT } from '@decipad/editor-types';
+import { ELEMENT_PLOT, PlateComponent } from '@decipad/editor-types';
 import { Result } from '@decipad/language';
-import { useResults } from '@decipad/react-contexts';
+import { useResults, useComputer } from '@decipad/react-contexts';
 import { organisms } from '@decipad/ui';
 import { useEditorState } from '@udecode/plate';
 import { dequal } from 'dequal';
 import { useEffect, useState } from 'react';
 import { useReadOnly } from 'slate-react';
 import { useElementMutatorCallback } from '@decipad/slate-react-utils';
-import { PlateComponent } from '../../types';
-import { useComputer } from '../../contexts';
 import { DraggableBlock } from '../../components';
 import {
   enhanceSpecFromWideData,

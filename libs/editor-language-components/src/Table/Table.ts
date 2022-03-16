@@ -5,13 +5,13 @@ import {
   TableData,
 } from '@decipad/editor-types';
 import { AST } from '@decipad/language';
-import { utils } from '@decipad/editor-bits';
+import {
+  astNode,
+  parseCell,
+  getNullReplacementValue,
+} from '@decipad/editor-utils';
 import { InteractiveLanguageElement } from '../types';
-import { createTablePlugin } from './TablePlugin';
 import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
-import { parseCell, getNullReplacementValue } from '../utils/parseCell';
-
-const { astNode } = utils;
 
 const getTableNode = (tableData: TableData): AST.Table => {
   const cols: AST.Table['args'] = tableData.columns.map(
@@ -33,7 +33,6 @@ const getTableNode = (tableData: TableData): AST.Table => {
 
 export const Table: InteractiveLanguageElement = {
   type: ELEMENT_TABLE_INPUT,
-  pluginFactory: createTablePlugin,
   resultsInNameAndExpression: true,
   getNameAndExpressionFromElement: weakMapMemoizeInteractiveElementOutput(
     (element: Element) => {

@@ -1,5 +1,5 @@
 import { atoms } from '@decipad/ui';
-import { PlateComponent } from '../../../types';
+import { PlateComponent } from '@decipad/editor-types';
 
 export const Code: PlateComponent = ({ attributes, children }) => {
   return (

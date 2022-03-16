@@ -1,6 +1,6 @@
 import type { TableCellType, TableData } from '@decipad/editor-types';
 import { produce } from 'immer';
-import { parseCell } from '../../utils/parseCell';
+import { parseCell } from '@decipad/editor-utils';
 
 // We'll be reassigning parameters this entire file, since it's all immer.
 /* eslint-disable no-param-reassign */

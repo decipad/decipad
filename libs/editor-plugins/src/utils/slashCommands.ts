@@ -3,10 +3,12 @@ import { organisms } from '@decipad/ui';
 import { TEditor } from '@udecode/plate';
 import { ComponentProps } from 'react';
 import { Path, Transforms } from 'slate';
-import { insertBlockOfTypeBelow } from './block';
-import { insertCodeBlockBelow } from './codeBlock';
+import {
+  insertBlockOfTypeBelow,
+  requireBlockParentPath,
+  insertCodeBlockBelow,
+} from '@decipad/editor-utils';
 import { insertInputBelow } from './input';
-import { requireBlockParentPath } from './path';
 import { insertPlotBelow } from './plot';
 import { insertTableBelow } from './table';
 

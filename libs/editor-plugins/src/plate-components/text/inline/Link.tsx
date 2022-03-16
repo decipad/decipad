@@ -1,7 +1,6 @@
-import { ELEMENT_LINK } from '@decipad/editor-types';
+import { ELEMENT_LINK, PlateComponent } from '@decipad/editor-types';
 import { useSafeState } from '@decipad/react-utils';
 import { atoms } from '@decipad/ui';
-import { PlateComponent } from '../../../types';
 
 export const Link: PlateComponent = ({ attributes, children, element }) => {
   if ('data-slate-leaf' in attributes) {

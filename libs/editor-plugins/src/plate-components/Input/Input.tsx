@@ -3,13 +3,13 @@ import {
   ELEMENT_CODE_LINE,
   ELEMENT_INPUT,
   InputElement,
+  PlateComponent,
 } from '@decipad/editor-types';
 import { organisms } from '@decipad/ui';
 import { useEditorState } from '@udecode/plate';
 import { FC, useCallback } from 'react';
 import { BaseElement, Editor, Node, Transforms } from 'slate';
 import { ReactEditor, useReadOnly } from 'slate-react';
-import { PlateComponent } from '../../types';
 
 export const Input: PlateComponent = ({
   children,

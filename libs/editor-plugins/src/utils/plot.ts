@@ -1,7 +1,7 @@
 import { ELEMENT_PLOT, PlotElement } from '@decipad/editor-types';
 import { insertNodes, TEditor } from '@udecode/plate';
 import { Path } from 'slate';
-import { requirePathBelowBlock } from './path';
+import { requirePathBelowBlock } from '@decipad/editor-utils';
 
 const plotElement: Omit<PlotElement, 'id'> = {
   type: ELEMENT_PLOT,

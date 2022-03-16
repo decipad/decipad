@@ -1,12 +1,15 @@
 import { Editor } from '@decipad/editor-types';
 import { ProgramBlocksContextProvider } from '@decipad/ui';
-import { components, contexts } from '@decipad/editor-bits';
-import { ResultsContext } from '@decipad/react-contexts';
+import {
+  ResultsContext,
+  ComputerContextProvider,
+} from '@decipad/react-contexts';
 import { Plate, PlateProps, useEditorRef } from '@udecode/plate';
 import { FC, useMemo } from 'react';
 import * as configuration from './configuration';
 import { emptyNotebook, introNotebook } from './exampleNotebooks';
 import { useLanguagePlugin } from './plugins';
+import { Tooltip } from './components';
 import { POPULATE_PLAYGROUND } from './utils/storage';
 import { editorProgramBlocks } from './utils/editorProgramBlocks';
 
@@ -34,7 +37,7 @@ export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
           }
           {...props}
         >
-          <components.Tooltip />
+          <Tooltip />
         </Plate>
       </ProgramBlocksContextProvider>
     </ResultsContext.Provider>
@@ -43,8 +46,8 @@ export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
 
 export const NoDocSyncEditor = (props: PlateProps): ReturnType<FC> => {
   return (
-    <contexts.ComputerContextProvider>
+    <ComputerContextProvider>
       <NoDocSyncEditorBase {...props} />
-    </contexts.ComputerContextProvider>
+    </ComputerContextProvider>
   );
 };

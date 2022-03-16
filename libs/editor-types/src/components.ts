@@ -1,5 +1,5 @@
-import { Element, RichText } from '@decipad/editor-types';
 import { FC } from 'react';
+import { Element, RichText } from './elements';
 
 interface ElementAttributes {
   'data-slate-node': 'element';

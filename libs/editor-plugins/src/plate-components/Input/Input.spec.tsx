@@ -16,7 +16,7 @@ import {
 } from '@udecode/plate';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { createCodeBlockPlugin } from '../../CodeBlock/CodeBlockPlugin';
+import { createCodeBlockPlugin } from '../../plugins';
 import { Input } from './Input';
 
 const fakeInputPlugin = (): PlatePlugin => ({

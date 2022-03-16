@@ -1,8 +1,5 @@
-import { PlatePlugin } from '@udecode/plate';
 import { Element } from '@decipad/editor-types';
 import { AST } from '@decipad/language';
-
-type PluginFactory = () => PlatePlugin;
 
 interface NameAndExpression {
   name: string;
@@ -10,7 +7,6 @@ interface NameAndExpression {
 }
 
 interface InteractiveLanguageElementBase {
-  pluginFactory: PluginFactory;
   type: string;
 }
 type NameAndExpressionInteractiveLanguageElement =

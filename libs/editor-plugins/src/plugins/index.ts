@@ -21,5 +21,6 @@ export * from './NotebookTitle';
 export * from './Plot';
 export * from './SentryBreadcrumbsPlugin';
 export * from './SoftBreakPlugin';
+export * from './SyntaxErrorHighlight';
 export * from './Table';
 export * from './UploadData';

@@ -3,6 +3,7 @@ import {
   ELEMENT_LIC,
   ELEMENT_PARAGRAPH,
   ELEMENT_UL,
+  PlateComponent,
 } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 import { fireEvent, render } from '@testing-library/react';
@@ -18,7 +19,6 @@ import {
 } from '@udecode/plate';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { PlateComponent } from '../../types';
 import { DraggableBlock } from './DraggableBlock';
 
 const DraggableParagraph: PlateComponent = ({ element, children }) => (

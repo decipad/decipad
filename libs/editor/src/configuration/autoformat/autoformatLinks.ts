@@ -1,5 +1,5 @@
 import { ELEMENT_LINK, LinkElement, Node } from '@decipad/editor-types';
-import { utils } from '@decipad/editor-bits';
+import { requireCollapsedSelection } from '@decipad/editor-utils';
 import { AutoformatRule, getNode, isElement, wrapNodes } from '@udecode/plate';
 import { allPass } from 'ramda';
 import { BasePoint, Editor, Path, Text, Transforms } from 'slate';
@@ -20,16 +20,13 @@ const getTextBeforeCursorWithTrigger = (editor: Editor, cursor: BasePoint) => {
 const doesTriggerCompleteLink = (editor: Editor) => {
   return (
     getTrailingLink(
-      getTextBeforeCursorWithTrigger(
-        editor,
-        utils.requireCollapsedSelection(editor)
-      )
+      getTextBeforeCursorWithTrigger(editor, requireCollapsedSelection(editor))
     ) !== null
   );
 };
 
 const convertPrecedingTextWithTriggerToLink = (editor: Editor): void => {
-  const cursor = utils.requireCollapsedSelection(editor);
+  const cursor = requireCollapsedSelection(editor);
   const link = getTrailingLink(getTextBeforeCursorWithTrigger(editor, cursor));
   if (link === null) {
     throw new Error(

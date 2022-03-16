@@ -4,8 +4,11 @@ import {
   ELEMENT_H2,
   ELEMENT_H3,
 } from '@decipad/editor-types';
-import { utils } from '@decipad/editor-bits';
 import { AutoformatRule, TEditor } from '@udecode/plate';
+import {
+  insertCodeBlockBelowOrReplace,
+  requireCollapsedSelection,
+} from '@decipad/editor-utils';
 import { doesSelectionAllowTextStyling } from './doesSelectionAllowTextStyling';
 
 export const autoformatBlocks: AutoformatRule[] = [
@@ -34,9 +37,9 @@ export const autoformatBlocks: AutoformatRule[] = [
     query: doesSelectionAllowTextStyling,
     triggerAtBlockStart: false,
     format: (editor: TEditor): void =>
-      utils.insertCodeBlockBelowOrReplace(
+      insertCodeBlockBelowOrReplace(
         editor,
-        utils.requireCollapsedSelection(editor).path,
+        requireCollapsedSelection(editor).path,
         true
       ),
   },

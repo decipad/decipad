@@ -4,13 +4,11 @@ import {
   ELEMENT_CODE_BLOCK,
 } from '@decipad/editor-types';
 import { isExpression, parseOneBlock } from '@decipad/language';
-import { createInputPlugin } from '@decipad/editor-plugins';
 import { InteractiveLanguageElement } from '../types';
 import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
 
 export const Input: InteractiveLanguageElement = {
   type: ELEMENT_CODE_BLOCK,
-  pluginFactory: createInputPlugin,
   resultsInNameAndExpression: true,
   getNameAndExpressionFromElement: weakMapMemoizeInteractiveElementOutput(
     (element: Element) => {
