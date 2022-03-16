@@ -16,8 +16,9 @@ import {
   useCodeVariableHighlightPlugin,
 } from '@decipad/editor-plugins';
 import { captureException } from '@sentry/react';
-import { Plate, useEditorRef } from '@udecode/plate';
+import { Plate, usePlate } from '@udecode/plate';
 import { FC, useEffect, useMemo, useState } from 'react';
+import { nanoid } from 'nanoid';
 import { UploadDialogue, Tooltip, DropFile } from './components';
 import { useLanguagePlugin } from './plugins';
 import { editorProgramBlocks } from './utils/editorProgramBlocks';
@@ -33,10 +34,11 @@ const LoadingEditable = (): ReturnType<FC> => <>Loading editor...</>;
 const renderLoadingEditable = () => <LoadingEditable />;
 
 const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
+  const [editorId] = useState(nanoid);
   const [editorLoaded, setEditorLoaded] = useState(false);
-  const editor = useEditorRef() as TEditor;
+  const editor = usePlate({ id: editorId }) as unknown as TEditor;
 
-  const { results, plugins: languagePlugins } = useLanguagePlugin();
+  const { results, plugins: languagePlugins } = useLanguagePlugin({ editorId });
   const variableHighlightPlugin = useCodeVariableHighlightPlugin();
 
   // DocSync
@@ -102,6 +104,7 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
             notebookId={notebookId}
           >
             <Plate
+              id={editorId}
               renderEditable={editorLoaded ? identity : renderLoadingEditable}
               plugins={editorPlugins}
               editableProps={{ readOnly }}

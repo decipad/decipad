@@ -5,8 +5,9 @@ import {
   ComputerContextProvider,
 } from '@decipad/react-contexts';
 import { useCodeVariableHighlightPlugin } from '@decipad/editor-plugins';
-import { Plate, PlateProps, useEditorRef } from '@udecode/plate';
-import { FC, useMemo } from 'react';
+import { Plate, PlateProps, usePlate } from '@udecode/plate';
+import { FC, useMemo, useState } from 'react';
+import { nanoid } from 'nanoid';
 import * as configuration from './configuration';
 import { emptyNotebook, introNotebook } from './exampleNotebooks';
 import { useLanguagePlugin } from './plugins';
@@ -15,7 +16,8 @@ import { POPULATE_PLAYGROUND } from './utils/storage';
 import { editorProgramBlocks } from './utils/editorProgramBlocks';
 
 export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
-  const editor = useEditorRef();
+  const [editorId] = useState(nanoid);
+  const editor = usePlate({ id: editorId });
   const { results, plugins } = useLanguagePlugin();
   const programBlocks = editor
     ? editorProgramBlocks(editor as unknown as Editor)
@@ -31,6 +33,7 @@ export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
     <ResultsContext.Provider value={results}>
       <ProgramBlocksContextProvider value={programBlocks}>
         <Plate
+          id={editorId}
           plugins={editorPlugins}
           initialValue={
             window.localStorage.getItem(POPULATE_PLAYGROUND) === 'true'

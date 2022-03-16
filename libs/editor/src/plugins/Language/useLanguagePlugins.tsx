@@ -15,7 +15,8 @@ import {
 } from '@decipad/react-contexts';
 import { Editor } from '@decipad/editor-types';
 import { captureException } from '@sentry/react';
-import { PlatePlugin, useEditorRef } from '@udecode/plate';
+import { PlatePlugin, useEditorRef, usePlate } from '@udecode/plate';
+import { useSlate } from 'slate-react';
 import { dequal } from 'dequal';
 import { ContextType, useEffect, useMemo, useState } from 'react';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -29,14 +30,20 @@ interface UseLanguagePluginRet {
   results: ContextType<typeof ResultsContext>;
 }
 
-export const useLanguagePlugin = (): UseLanguagePluginRet => {
+interface useLanguagePluginProps {
+  editorId: string;
+}
+
+export const useLanguagePlugin = ({
+  editorId,
+}: useLanguagePluginProps): UseLanguagePluginRet => {
   const computer = useComputer();
   const defaultResults = useResults();
   const [results, setResults] = useState(defaultResults);
 
   const [computeRequests] = useState(() => new Subject<ComputeRequest>());
   const [cursors] = useState(() => new BehaviorSubject<string | null>(null));
-  const editor = useEditorRef() as Editor;
+  const editor = usePlate({ id: editorId }) as unknown as Editor;
 
   // Get some computation results based on evaluation requests
   useEffect(() => {
