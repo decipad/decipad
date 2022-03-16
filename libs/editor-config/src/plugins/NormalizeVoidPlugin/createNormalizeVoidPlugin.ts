@@ -43,33 +43,32 @@ const VOID_TYPE_PROPERTIES = {
   [ELEMENT_INPUT]: ['value', 'variableName'],
 };
 
-const VOID_TYPE_ATTRIBUTES_THAT_CAN_BE_EMPTY_STRINGS = {
-  [ELEMENT_TABLE_INPUT]: [],
-  [ELEMENT_FETCH]: [
-    'data-auth-url',
-    'data-contenttype',
-    'data-error',
-    'data-external-data-source-id',
-    'data-external-id',
-    'data-href',
-    'data-provider',
-    'data-varname',
-  ],
-  [ELEMENT_PLOT]: [
-    'sourceVarName',
-    'markType',
-    'xColumnName',
-    'yColumnName',
-    'sizeColumnName',
-    'colorColumnName',
-    'thetaColumnName',
-  ],
-  [ELEMENT_INPUT]: ['value', 'variableName'],
-};
-
 const MISSING_ATTRIBUTE_GENERATOR = {
   [ELEMENT_TABLE_INPUT]: {
     tableData: () => ({ variableName: 'table', columns: [] }),
+  },
+  [ELEMENT_FETCH]: {
+    'data-auth-url': () => '',
+    'data-contenttype': () => '',
+    'data-error': () => '',
+    'data-external-data-source-id': () => '',
+    'data-external-id': () => '',
+    'data-href': () => '',
+    'data-provider': () => '',
+    'data-varname': () => '',
+  },
+  [ELEMENT_PLOT]: {
+    sourceVarName: () => '',
+    markType: () => '',
+    xColumnName: () => '',
+    yColumnName: () => '',
+    sizeColumnName: () => '',
+    colorColumnName: () => '',
+    thetaColumnName: () => '',
+  },
+  [ELEMENT_INPUT]: {
+    value: () => '',
+    variableName: () => '',
   },
 };
 
@@ -106,9 +105,6 @@ const addMissingProperties = (
     editor,
     entry,
     VOID_TYPE_PROPERTIES[node.type as keyof typeof VOID_TYPE_PROPERTIES],
-    VOID_TYPE_ATTRIBUTES_THAT_CAN_BE_EMPTY_STRINGS[
-      node.type as keyof typeof VOID_TYPE_ATTRIBUTES_THAT_CAN_BE_EMPTY_STRINGS
-    ],
     MISSING_ATTRIBUTE_GENERATOR[
       node.type as keyof typeof MISSING_ATTRIBUTE_GENERATOR
     ]

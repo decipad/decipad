@@ -95,26 +95,27 @@ describe('normalizeExcessProperties', () => {
     });
   });
 
-  describe('normalizeMissingProperties', () => {
-    it('adds missing property as empty string', () => {
+  describe('missingPropGenerator', () => {
+    mockConsoleError();
+
+    it('adds missing mandatory property', () => {
       normalizeMissingProperties(
         editor,
         Editor.node(editor, { path: [0], offset: 0 }),
-        ['extraProp'],
-        ['extraProp']
+        ['mandatoryProp'],
+        { mandatoryProp: () => 'val' }
       );
-      expect(editor).toHaveProperty('children.0.extraProp');
+      expect(editor).toHaveProperty('children.0.mandatoryProp', 'val');
     });
 
-    it('throws on missing property', () => {
-      expect(() =>
-        normalizeMissingProperties(
-          editor,
-          Editor.node(editor, { path: [0], offset: 0 }),
-          ['missingProp'],
-          []
-        )
-      ).toThrow();
+    it('deletes the element if there is a missing mandatory property that we cannot generate', () => {
+      normalizeMissingProperties(
+        editor,
+        Editor.node(editor, { path: [0], offset: 0 }),
+        ['missingProp'],
+        {}
+      );
+      expect(editor.children).toHaveLength(0);
     });
   });
 });

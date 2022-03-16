@@ -55,48 +55,44 @@ export const normalizeExcessProperties = (
 /**
  * Transforms given node entry to have the required properties. If necessary and possible, creates the missing properties as empty strings.
  * @param mandatoryPropKeys The required properties in addition to the common properties like `children` or `text`.
- * @param mandatoryPropKeysThatCanBeEmptyStrings The required properties that can be an empty string.
+ * @param missingPropGenerator A function to fill missing mandatory props with values.
  * @returns Whether there were excess properties removed.
  */
 export const normalizeMissingProperties = (
   editor: Editor,
   entry: NodeEntry,
   mandatoryPropKeys: string[] = [],
-  mandatoryPropKeysThatCanBeEmptyStrings: string[] = [],
-  missingAttributeGenerator: Record<string, () => unknown> = {}
+  missingPropGenerator: Record<string, () => unknown> = {}
 ): boolean => {
   assertElementOrText(entry);
   const [node, path] = entry;
-  const propKeys = Object.keys(Node.extractProps(node));
-  const missingPropsWithEmptyStrings = mandatoryPropKeys
-    .filter((key) => {
-      if (!propKeys.includes(key)) {
-        // if it can't be turned into an empty string, throw
-        if (
-          !mandatoryPropKeysThatCanBeEmptyStrings.includes(key) &&
-          !(key in missingAttributeGenerator)
-        ) {
-          console.error(
-            'Element',
-            node,
-            'at path',
-            path,
-            'does not have mandatory property',
-            key,
-            'and we do not know how to initialize it. Deleting element.'
-          );
-          Transforms.delete(editor, { at: path });
-        }
-        return true;
-      }
-      return false;
-    })
-    .map((key) => [key, missingAttributeGenerator[key]?.() || '']);
+  const presentPropKeys = Object.keys(Node.extractProps(node));
 
-  Transforms.setNodes(
-    editor,
-    Object.fromEntries(missingPropsWithEmptyStrings) as Partial<Node>,
-    { at: path }
-  );
-  return !!missingPropsWithEmptyStrings.length;
+  let newProps: Partial<Node> = {};
+
+  for (const key of mandatoryPropKeys) {
+    if (presentPropKeys.includes(key)) {
+      continue;
+    }
+
+    if (key in missingPropGenerator) {
+      newProps = { ...newProps, [key]: missingPropGenerator[key]() };
+      continue;
+    }
+
+    console.error(
+      'Element',
+      node,
+      'at path',
+      path,
+      'does not have mandatory property',
+      key,
+      'and we do not know how to initialize it. Deleting element.'
+    );
+    Transforms.delete(editor, { at: path });
+    return true;
+  }
+
+  Transforms.setNodes(editor, newProps, { at: path });
+  return !!Object.keys(newProps).length;
 };
