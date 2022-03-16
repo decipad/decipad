@@ -1,8 +1,8 @@
 import { ComputeRequest } from '@decipad/language';
 import { Editor } from '@decipad/editor-types';
+import { documentToProgram } from '@decipad/editor-language-elements';
 import { Subject } from 'rxjs';
 import { PlatePlugin } from '@udecode/plate';
-import { documentToProgram } from '@decipad/editor-language-components';
 
 export interface UpdateComputerPluginProps {
   computeRequests: Subject<ComputeRequest>;

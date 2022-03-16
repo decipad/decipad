@@ -15,6 +15,6 @@
     { "path": "../editor-plugins" },
     { "path": "../client-events" },
     { "path": "../slate-react-utils" },
-    { "path": "../editor-language-components" }
+    { "path": "../editor-language-elements" }
   ]
 }

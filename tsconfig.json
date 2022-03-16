@@ -103,8 +103,8 @@
       "@decipad/editor-types": ["libs/editor-types/src/index.ts"],
       "@decipad/feature-flags": ["libs/feature-flags/src/index.ts"],
       "@decipad/slate-react-utils": ["libs/slate-react-utils/src/index.ts"],
-      "@decipad/editor-language-components": [
-        "libs/editor-language-components/src/index.ts"
+      "@decipad/editor-language-elements": [
+        "libs/editor-language-elements/src/index.ts"
       ],
       "@decipad/editor-utils": ["libs/editor-utils/src/index.ts"]
     }

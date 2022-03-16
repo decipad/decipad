@@ -1101,29 +1101,29 @@
         }
       }
     },
-    "editor-language-components": {
-      "root": "libs/editor-language-components",
-      "sourceRoot": "libs/editor-language-components/src",
+    "editor-language-elements": {
+      "root": "libs/editor-language-elements",
+      "sourceRoot": "libs/editor-language-elements/src",
       "projectType": "library",
       "targets": {
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/editor-language-components/**/*.ts"],
+            "lintFilePatterns": ["libs/editor-language-elements/**/*.ts"],
             "maxWarnings": 0
           }
         },
         "typecheck": {
           "executor": "@nrwl/workspace:run-commands",
           "options": {
-            "command": "yarn tsc -b libs/editor-language-components"
+            "command": "yarn tsc -b libs/editor-language-elements"
           }
         },
         "test": {
           "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/editor-language-components"],
+          "outputs": ["coverage/libs/editor-language-elements"],
           "options": {
-            "jestConfig": "libs/editor-language-components/jest.config.js"
+            "jestConfig": "libs/editor-language-elements/jest.config.js"
           }
         }
       }
