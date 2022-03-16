@@ -1,3 +1,4 @@
+import { types } from '@decipad/editor-config';
 import {
   ElementKind,
   ELEMENT_BLOCKQUOTE,
@@ -9,6 +10,7 @@ import {
   ELEMENT_H3,
   ELEMENT_INPUT,
   ELEMENT_LI,
+  ELEMENT_LIC,
   ELEMENT_LINK,
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
@@ -35,6 +37,7 @@ import {
   Italic,
   Link,
   ListItem,
+  ListItemContent,
   OrderedList,
   Plot,
   SlashCommandsParagraph,
@@ -43,11 +46,10 @@ import {
   Title,
   Underline,
   UnorderedList,
-} from '../components';
-import { PlateComponent } from '../types';
+} from '../plate-components';
 
 export type PlateComponents = Partial<
-  Record<ElementKind | MarkKind, PlateComponent>
+  Record<ElementKind | MarkKind, types.PlateComponent>
 >;
 
 export const components: PlateComponents = {
@@ -67,13 +69,15 @@ export const components: PlateComponents = {
   [ELEMENT_UL]: UnorderedList,
   [ELEMENT_OL]: OrderedList,
   [ELEMENT_LI]: ListItem,
+  [ELEMENT_LIC]: ListItemContent,
 
   // Inline
   [ELEMENT_LINK]: Link,
 
   // Special elements
-  [ELEMENT_FETCH]: ImportDataElement as PlateComponent, // TODO kill/rewrite with editor/UI separation
+  [ELEMENT_FETCH]: ImportDataElement as types.PlateComponent, // TODO kill/rewrite with editor/UI separation
   [ELEMENT_TABLE_INPUT]: Table,
+  [ELEMENT_INPUT]: Input,
   [ELEMENT_PLOT]: Plot,
   [ELEMENT_INPUT]: Input,
 
