@@ -1031,29 +1031,29 @@
         }
       }
     },
-    "editor-bits": {
-      "root": "libs/editor-bits",
-      "sourceRoot": "libs/editor-bits/src",
+    "editor-plugins": {
+      "root": "libs/editor-plugins",
+      "sourceRoot": "libs/editor-plugins/src",
       "projectType": "library",
       "targets": {
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/editor-bits/**/*.ts"],
+            "lintFilePatterns": ["libs/editor-plugins/**/*.ts"],
             "maxWarnings": 0
           }
         },
         "typecheck": {
           "executor": "@nrwl/workspace:run-commands",
           "options": {
-            "command": "yarn tsc -b libs/editor-bits"
+            "command": "yarn tsc -b libs/editor-plugins"
           }
         },
         "test": {
           "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/editor-bits"],
+          "outputs": ["coverage/libs/editor-plugins"],
           "options": {
-            "jestConfig": "libs/editor-bits/jest.config.js"
+            "jestConfig": "libs/editor-plugins/jest.config.js"
           }
         }
       }
@@ -1121,33 +1121,6 @@
           "outputs": ["coverage/libs/slate-react-utils"],
           "options": {
             "jestConfig": "libs/slate-react-utils/jest.config.js"
-          }
-        }
-      }
-    },
-    "editor-plugin": {
-      "root": "libs/editor-plugin",
-      "sourceRoot": "libs/editor-plugin/src",
-      "projectType": "library",
-      "targets": {
-        "lint": {
-          "executor": "@nrwl/linter:eslint",
-          "options": {
-            "lintFilePatterns": ["libs/editor-plugin/**/*.ts"],
-            "maxWarnings": 0
-          }
-        },
-        "typecheck": {
-          "executor": "@nrwl/workspace:run-commands",
-          "options": {
-            "command": "yarn tsc -b libs/editor-plugin"
-          }
-        },
-        "test": {
-          "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/editor-plugin"],
-          "options": {
-            "jestConfig": "libs/editor-plugin/jest.config.js"
           }
         }
       }
