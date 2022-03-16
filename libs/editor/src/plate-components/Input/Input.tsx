@@ -57,7 +57,10 @@ export const Input: types.PlateComponent = ({
       );
       Transforms.wrapNodes(
         editor,
-        { type: ELEMENT_CODE_BLOCK } as unknown as CodeBlockElement,
+        { type: ELEMENT_CODE_BLOCK, children: [] } as Omit<
+          CodeBlockElement,
+          'id'
+        >,
         { at }
       );
     });
