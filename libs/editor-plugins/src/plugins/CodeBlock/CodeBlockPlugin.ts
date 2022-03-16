@@ -7,5 +7,4 @@ export const createCodeBlockPlugin = createPluginFactory({
   type: ELEMENT_CODE_BLOCK,
   isElement: true,
   component: CodeBlock,
-  isVoid: true,
 });

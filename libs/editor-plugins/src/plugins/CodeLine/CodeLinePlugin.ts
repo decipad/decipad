@@ -7,5 +7,4 @@ export const createCodeLinePlugin = createPluginFactory({
   type: ELEMENT_CODE_LINE,
   isElement: true,
   component: CodeLine,
-  isVoid: true,
 });

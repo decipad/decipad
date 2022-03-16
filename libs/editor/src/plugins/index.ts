@@ -1,1 +1,1 @@
-export * from './Language/useLanguagePlugins';
+export * from './Language';

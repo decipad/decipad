@@ -12,6 +12,7 @@ import {
   createSoftBreakPlugin,
   createMarksPlugins,
   createLinkPlugin,
+  createListItemContentPlugin,
   createAutoFormatCodeBlockPlugin,
   createAutoPairsPlugin,
 } from '@decipad/editor-plugins';
@@ -49,6 +50,7 @@ export const plugins = [
   createBlockquotePlugin(),
   createHeadingPlugin({ options: { levels: 3 } }),
   createListPlugin(),
+  createListItemContentPlugin(),
   createCodeBlockPlugin(),
 
   // structure enforcement

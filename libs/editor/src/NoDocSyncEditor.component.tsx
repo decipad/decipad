@@ -4,6 +4,7 @@ import {
   ResultsContext,
   ComputerContextProvider,
 } from '@decipad/react-contexts';
+import { useCodeVariableHighlightPlugin } from '@decipad/editor-plugins';
 import { Plate, PlateProps, useEditorRef } from '@udecode/plate';
 import { FC, useMemo } from 'react';
 import * as configuration from './configuration';
@@ -19,10 +20,11 @@ export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
   const programBlocks = editor
     ? editorProgramBlocks(editor as unknown as Editor)
     : {};
+  const codeVariableHighlightPlugin = useCodeVariableHighlightPlugin();
 
   const editorPlugins = useMemo(
-    () => [...configuration.plugins, ...plugins],
-    [plugins]
+    () => [...configuration.plugins, ...plugins, codeVariableHighlightPlugin],
+    [codeVariableHighlightPlugin, plugins]
   );
 
   return (

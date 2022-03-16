@@ -7,6 +7,7 @@ export * from './DocSync';
 export * from './ExternalData';
 export * from './Input';
 export * from './Link';
+export * from './ListItemContent';
 export * from './Marks';
 export * from './NormalizeCodeBlock';
 export * from './NormalizeEditor';
