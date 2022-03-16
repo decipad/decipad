@@ -112,11 +112,6 @@ export const useLanguagePlugin = ({
         createCodeVariableHighlightPlugin(),
         createUpdateComputerPlugin({ computeRequests }),
       ],
-      //   {
-      //   key: 'USE_LANGUAGE_PLUGIN',
-      //   renderElement: getRenderElement([...interactiveElementKinds]),
-      //   voidTypes: getPlatePluginTypes([...interactiveElementKinds]),
-      // }
       [env, cursors, computeRequests]
     ),
     results,
