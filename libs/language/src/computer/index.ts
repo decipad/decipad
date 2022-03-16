@@ -10,13 +10,12 @@ import type {
   ValueLocation,
   UnparsedBlock,
 } from './types';
-import { Computer } from './Computer';
 
-export { isSyntaxError, isBracketError } from './utils';
+export { Computer, getUsedIdentifiers } from './Computer';
 
 export { delayErrors, getDelayedBlockId } from './delayErrors';
 
-export { Computer };
+export { isSyntaxError, isBracketError } from './utils';
 
 export { serializeResult } from '../result';
 
