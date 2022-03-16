@@ -173,6 +173,9 @@
     },
     "editor-utils": {
       "tags": []
+    },
+    "editor-components": {
+      "tags": []
     }
   }
 }

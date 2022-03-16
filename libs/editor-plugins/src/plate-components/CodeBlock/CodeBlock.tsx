@@ -1,7 +1,7 @@
 import { PlateComponent, CodeBlockElement } from '@decipad/editor-types';
 import { useResults } from '@decipad/react-contexts';
 import { organisms } from '@decipad/ui';
-import { DraggableBlock } from '../../components';
+import { DraggableBlock } from '@decipad/editor-components';
 
 export const CodeBlock: PlateComponent = ({
   attributes,

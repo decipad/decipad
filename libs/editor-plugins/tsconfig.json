@@ -17,6 +17,7 @@
     { "path": "../slate-react-utils" },
     { "path": "../ui" },
     { "path": "../react-contexts" },
-    { "path": "../editor-utils" }
+    { "path": "../editor-utils" },
+    { "path": "../editor-components" }
   ]
 }

@@ -3,7 +3,7 @@ import { useEditorState } from '@udecode/plate';
 import { FC } from 'react';
 import { useElementMutatorCallback } from '@decipad/slate-react-utils';
 import { TableInner } from './TableInner';
-import { DraggableBlock } from '../../components';
+import { DraggableBlock } from '@decipad/editor-components';
 
 export const Table: PlateComponent = ({
   children,

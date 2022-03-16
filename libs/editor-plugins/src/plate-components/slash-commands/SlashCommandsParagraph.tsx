@@ -8,7 +8,7 @@ import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Editor } from 'slate';
 import { ReactEditor, useFocused, useSelected } from 'slate-react';
 import { execute } from '../../utils/slashCommands';
-import { Paragraph } from '../text';
+import { Paragraph } from '@decipad/editor-components';
 
 export const SlashCommandsParagraph: PlateComponent = (props) => {
   if (!props.element) {

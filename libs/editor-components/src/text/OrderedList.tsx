@@ -1,6 +1,6 @@
 import { molecules } from '@decipad/ui';
 import { PlateComponent } from '@decipad/editor-types';
-import { DraggableBlock } from '../../components';
+import { DraggableBlock } from '../block-management';
 
 export const OrderedList: PlateComponent = ({
   attributes,
