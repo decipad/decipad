@@ -12,7 +12,7 @@ const initialText = '__*t';
 let editor: TEditor;
 beforeEach(() => {
   editor = createPlateEditor({
-    plugins: [createAutoformatPlugin({ rules: autoformatMarks })],
+    plugins: [createAutoformatPlugin({ options: { rules: autoformatMarks } })],
   });
   editor.children = [
     { type: ELEMENT_PARAGRAPH, children: [{ text: initialText }] },

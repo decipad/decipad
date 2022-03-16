@@ -6,19 +6,19 @@ import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeI
 
 const { astNode } = utils;
 
-export const Input: InteractiveLanguageElement = {
+export const Plot: InteractiveLanguageElement = {
   type: ELEMENT_PLOT,
   pluginFactory: createPlotPlugin,
   resultsInNameAndExpression: true,
   getNameAndExpressionFromElement: weakMapMemoizeInteractiveElementOutput(
     (element: Element) => {
-      const { id, sourceVarName: name } = element as PlotElement;
-      if (!name) {
+      const { sourceVarName } = element as PlotElement;
+      if (!sourceVarName) {
         return null;
       }
       return {
-        name,
-        expression: astNode('ref', name),
+        name: sourceVarName,
+        expression: astNode('ref', sourceVarName),
       };
     }
   ),

@@ -18,7 +18,7 @@ let editor: TEditor;
 beforeEach(() => {
   editor = createPlateEditor({
     plugins: [
-      createAutoformatPlugin({ rules: autoformatLinks }),
+      createAutoformatPlugin({ options: { rules: autoformatLinks } }),
       plugins.createLinkPlugin(),
     ],
   });

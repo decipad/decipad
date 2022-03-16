@@ -15,7 +15,7 @@ import { autoformatBlocks } from './autoformatBlocks';
 let editor: PlateEditor;
 beforeEach(() => {
   editor = createPlateEditor({
-    plugins: [createAutoformatPlugin({ rules: autoformatBlocks })],
+    plugins: [createAutoformatPlugin({ options: { rules: autoformatBlocks } })],
   });
   editor.children = [{ type: ELEMENT_PARAGRAPH, children: [{ text: '' }] }];
   Transforms.select(editor, [0, 0]);
