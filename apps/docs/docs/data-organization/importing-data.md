@@ -6,7 +6,7 @@ sidebar_position: 130
 
 ## Import data from a link
 
-To import data into a notebook with a link use the function `fetch`, followed by the raw data URL between `"`.
+To import data into a notebook with a link, use the function `fetch`, followed by the raw data URL between `"`.
 
 In this example a CSV file is used.
 

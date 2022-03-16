@@ -27,7 +27,7 @@ Compare two values like this:
 ==> true
 ```
 
-In this example, the comparison results is `true`.
+In this example, the comparison result is `true`.
 
 The list of available comparators is the following:
 
@@ -47,7 +47,7 @@ Use parenthesis to chain operators and define priorities
 ==> false
 ```
 
-> Parenthesis are used to ensure that the operation on the right side of the `==` is analysed **before** the evaluation.
+> Parentheses are used to ensure that the `/` operation on the right side of the `!=` is performed **before** the evaluation of the `!=` itself.
 
 ## Functions on booleans
 
