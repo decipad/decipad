@@ -19,6 +19,7 @@ import {
 import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import {
   createAutoformatPlugin,
+  createPlateUI,
   createBlockquotePlugin,
   createCodeBlockPlugin,
   createDndPlugin,
@@ -28,6 +29,7 @@ import {
   createListPlugin,
   createNodeIdPlugin,
   createParagraphPlugin,
+  createPlugins,
   createReactPlugin,
   createResetNodePlugin,
   createTrailingBlockPlugin,
@@ -37,52 +39,57 @@ import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 
-export const plugins = [
-  // fundamentals
-  createReactPlugin(),
-  createHistoryPlugin(),
+export const plugins = createPlugins(
+  [
+    // fundamentals
+    createReactPlugin(),
+    createHistoryPlugin(),
 
-  // Sentry plugin
-  createSentryBreadcrumbsPlugin(),
+    // Sentry plugin
+    createSentryBreadcrumbsPlugin(),
 
-  // basic blocks
-  createParagraphPlugin(),
-  createBlockquotePlugin(),
-  createHeadingPlugin({ options: { levels: 3 } }),
-  createListPlugin(),
-  createListItemContentPlugin(),
-  createCodeBlockPlugin(),
+    // basic blocks
+    createParagraphPlugin(),
+    createBlockquotePlugin(),
+    createHeadingPlugin({ options: { levels: 3 } }),
+    createListPlugin(),
+    createListItemContentPlugin(),
+    createCodeBlockPlugin(),
 
-  // structure enforcement
-  createNormalizeEditorPlugin(),
+    // structure enforcement
+    createNormalizeEditorPlugin(),
 
-  createNormalizeVoidPlugin(),
+    createNormalizeVoidPlugin(),
 
-  createNormalizeRichTextBlockPlugin(),
-  createNormalizePlainTextBlockPlugin(),
-  createNormalizeCodeBlockPlugin(),
-  createNormalizeListPlugin(),
+    createNormalizeRichTextBlockPlugin(),
+    createNormalizePlainTextBlockPlugin(),
+    createNormalizeCodeBlockPlugin(),
+    createNormalizeListPlugin(),
 
-  createNormalizeLinkPlugin(),
+    createNormalizeLinkPlugin(),
 
-  createNodeIdPlugin({ options: { idCreator: nanoid } }),
-  createNormalizeElementIdPlugin(),
-  createNormalizeTextPlugin(),
+    createNodeIdPlugin({ options: { idCreator: nanoid } }),
+    createNormalizeElementIdPlugin(),
+    createNormalizeTextPlugin(),
 
-  createTrailingBlockPlugin({ type: ELEMENT_PARAGRAPH }),
+    createTrailingBlockPlugin({ type: ELEMENT_PARAGRAPH }),
 
-  // block manipulation
-  createExitBreakPlugin({ options: exitBreakOptions }),
-  createSoftBreakPlugin(),
-  createResetNodePlugin({ options: resetBlockTypeOptions }),
-  createDndPlugin(),
+    // block manipulation
+    createExitBreakPlugin({ options: exitBreakOptions }),
+    createSoftBreakPlugin(),
+    createResetNodePlugin({ options: resetBlockTypeOptions }),
+    createDndPlugin(),
 
-  // creating elements
-  ...createMarksPlugins(),
-  createAutoformatPlugin({ options: { rules: autoformatRules } }),
-  createLinkPlugin(),
-  createAutoFormatCodeBlockPlugin(),
+    // creating elements
+    ...createMarksPlugins(),
+    createAutoformatPlugin({ options: { rules: autoformatRules } }),
+    createLinkPlugin(),
+    createAutoFormatCodeBlockPlugin(),
 
-  // code editing
-  createAutoPairsPlugin(),
-];
+    // code editing
+    createAutoPairsPlugin(),
+  ],
+  {
+    components: createPlateUI(),
+  }
+);
