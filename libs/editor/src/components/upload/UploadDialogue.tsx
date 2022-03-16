@@ -11,7 +11,7 @@ import {
 } from '@chakra-ui/react';
 import { OneFileUploadState, UploadState } from '@decipad/editor-plugins';
 import { FC } from 'react';
-import { Error } from '../../components';
+import { Error } from '..';
 
 export function UploadDialogue({
   uploadState,

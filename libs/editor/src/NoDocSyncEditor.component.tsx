@@ -5,7 +5,12 @@ import {
   ComputerContextProvider,
 } from '@decipad/react-contexts';
 import { useCodeVariableHighlightPlugin } from '@decipad/editor-plugins';
-import { Plate, PlateProps, usePlate } from '@udecode/plate';
+import {
+  Plate,
+  PlateProps,
+  PlateProvider,
+  usePlateEditorRef,
+} from '@udecode/plate';
 import { FC, useMemo, useState } from 'react';
 import { nanoid } from 'nanoid';
 import * as configuration from './configuration';
@@ -17,8 +22,8 @@ import { editorProgramBlocks } from './utils/editorProgramBlocks';
 
 export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
   const [editorId] = useState(nanoid);
-  const editor = usePlate({ id: editorId });
-  const { results, plugins } = useLanguagePlugin();
+  const editor = usePlateEditorRef(editorId);
+  const { results, plugins } = useLanguagePlugin({ editorId });
   const programBlocks = editor
     ? editorProgramBlocks(editor as unknown as Editor)
     : {};
@@ -30,22 +35,24 @@ export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
   );
 
   return (
-    <ResultsContext.Provider value={results}>
-      <ProgramBlocksContextProvider value={programBlocks}>
-        <Plate
-          id={editorId}
-          plugins={editorPlugins}
-          initialValue={
-            window.localStorage.getItem(POPULATE_PLAYGROUND) === 'true'
-              ? introNotebook()
-              : emptyNotebook()
-          }
-          {...props}
-        >
-          <Tooltip />
-        </Plate>
-      </ProgramBlocksContextProvider>
-    </ResultsContext.Provider>
+    <PlateProvider id={editorId}>
+      <ResultsContext.Provider value={results}>
+        <ProgramBlocksContextProvider value={programBlocks}>
+          <Plate
+            id={editorId}
+            plugins={editorPlugins}
+            initialValue={
+              window.localStorage.getItem(POPULATE_PLAYGROUND) === 'true'
+                ? introNotebook()
+                : emptyNotebook()
+            }
+            {...props}
+          >
+            <Tooltip />
+          </Plate>
+        </ProgramBlocksContextProvider>
+      </ResultsContext.Provider>
+    </PlateProvider>
   );
 };
 

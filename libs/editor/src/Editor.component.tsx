@@ -16,7 +16,7 @@ import {
   useCodeVariableHighlightPlugin,
 } from '@decipad/editor-plugins';
 import { captureException } from '@sentry/react';
-import { Plate, usePlate } from '@udecode/plate';
+import { Plate, PlateProvider, usePlateEditorRef } from '@udecode/plate';
 import { FC, useEffect, useMemo, useState } from 'react';
 import { nanoid } from 'nanoid';
 import { UploadDialogue, Tooltip, DropFile } from './components';
@@ -36,7 +36,7 @@ const renderLoadingEditable = () => <LoadingEditable />;
 const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
   const [editorId] = useState(nanoid);
   const [editorLoaded, setEditorLoaded] = useState(false);
-  const editor = usePlate({ id: editorId }) as unknown as TEditor;
+  const editor = usePlateEditorRef(editorId) as TEditor;
 
   const { results, plugins: languagePlugins } = useLanguagePlugin({ editorId });
   const variableHighlightPlugin = useCodeVariableHighlightPlugin();
@@ -93,32 +93,34 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
   const programBlocks = docsyncEditor ? editorProgramBlocks(docsyncEditor) : {};
 
   return (
-    <ResultsContext.Provider value={results}>
-      <ProgramBlocksContextProvider value={programBlocks}>
-        <ExternalAuthenticationContextProvider
-          value={{ createOrUpdateExternalData }}
-        >
-          <DropFile
-            editor={docsyncEditor}
-            startUpload={startUpload}
-            notebookId={notebookId}
+    <PlateProvider id={editorId}>
+      <ResultsContext.Provider value={results}>
+        <ProgramBlocksContextProvider value={programBlocks}>
+          <ExternalAuthenticationContextProvider
+            value={{ createOrUpdateExternalData }}
           >
-            <Plate
-              id={editorId}
-              renderEditable={editorLoaded ? identity : renderLoadingEditable}
-              plugins={editorPlugins}
-              editableProps={{ readOnly }}
+            <DropFile
+              editor={docsyncEditor}
+              startUpload={startUpload}
+              notebookId={notebookId}
             >
-              <Tooltip />
-              <UploadDialogue
-                uploadState={uploadState}
-                clearAll={clearAllUploads}
-              />
-            </Plate>
-          </DropFile>
-        </ExternalAuthenticationContextProvider>
-      </ProgramBlocksContextProvider>
-    </ResultsContext.Provider>
+              <Plate
+                id={editorId}
+                renderEditable={editorLoaded ? identity : renderLoadingEditable}
+                plugins={editorPlugins}
+                editableProps={{ readOnly }}
+              >
+                <Tooltip />
+                <UploadDialogue
+                  uploadState={uploadState}
+                  clearAll={clearAllUploads}
+                />
+              </Plate>
+            </DropFile>
+          </ExternalAuthenticationContextProvider>
+        </ProgramBlocksContextProvider>
+      </ResultsContext.Provider>
+    </PlateProvider>
   );
 };
 
