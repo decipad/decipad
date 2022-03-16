@@ -1,16 +1,24 @@
 import { css } from '@emotion/react';
 import { Children, FC } from 'react';
-import { minWidth } from '../../primitives/breakpoints';
+import { smallestDesktop } from '../../primitives';
 
-const getStyles = (count: number) =>
-  css({
-    [minWidth('medium')]: {
-      gridTemplateColumns: `repeat(${count}, 1fr)`,
-    },
-    display: 'grid',
-    gap: '52px',
-  });
+const styles = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: '52px',
+});
+
+const itemStyles = css({
+  flexGrow: 1,
+  flexBasis: `calc((${smallestDesktop.portrait.width}px - 100%) * 999)`,
+});
 
 export const EditorColumns: FC = ({ children }) => {
-  return <div css={getStyles(Children.count(children))}>{children}</div>;
+  return (
+    <ul css={styles}>
+      {Children.map(children, (child) => (
+        <li css={itemStyles}>{child}</li>
+      ))}
+    </ul>
+  );
 };
