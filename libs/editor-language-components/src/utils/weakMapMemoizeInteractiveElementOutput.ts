@@ -1,18 +1,14 @@
 import { AST } from '@decipad/language';
-import { InteractiveElement } from '@decipad/editor-types';
+import { Element } from '@decipad/editor-types';
 
 interface OutputNode {
   name: string;
   expression: AST.Expression;
 }
 
-type TransformerFn<T extends InteractiveElement> = (
-  arg: T
-) => OutputNode | null;
+type TransformerFn<T extends Element> = (arg: T) => OutputNode | null;
 
-export const weakMapMemoizeInteractiveElementOutput = <
-  T extends InteractiveElement
->(
+export const weakMapMemoizeInteractiveElementOutput = <T extends Element>(
   fn: TransformerFn<T>
 ): TransformerFn<T> => {
   const cache = new WeakMap<T, OutputNode | null>();

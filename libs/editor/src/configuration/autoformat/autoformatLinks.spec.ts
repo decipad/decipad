@@ -1,4 +1,4 @@
-import { plugins } from '@decipad/editor-config';
+import { plugins } from '@decipad/editor-bits';
 import {
   ELEMENT_H1,
   ELEMENT_LINK,

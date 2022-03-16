@@ -1,7 +1,6 @@
 import { PlatePlugin } from '@udecode/plate';
-import { InteractiveElement } from '@decipad/editor-types';
+import { Element } from '@decipad/editor-types';
 import { AST } from '@decipad/language';
-import { string } from 'libs/language/src/type/build';
 
 type PluginFactory = () => PlatePlugin;
 
@@ -10,10 +9,26 @@ interface NameAndExpression {
   expression: AST.Expression;
 }
 
-export interface InteractiveLanguageElement {
+interface InteractiveLanguageElementBase {
   pluginFactory: PluginFactory;
   type: string;
-  getNameAndExpressionFromElement: (
-    element: InteractiveElement
-  ) => NameAndExpression | null;
 }
+type NameAndExpressionInteractiveLanguageElement =
+  InteractiveLanguageElementBase & {
+    resultsInNameAndExpression: true;
+    resultsInUnparsedBlock?: false;
+    getNameAndExpressionFromElement: (
+      element: Element
+    ) => NameAndExpression | null;
+  };
+
+type UnparsedBlockInteractiveLanguageElement =
+  InteractiveLanguageElementBase & {
+    resultsInNameAndExpression?: false;
+    resultsInUnparsedBlock: true;
+    getUnparsedBlockFromElement: (element: Element) => string | null;
+  };
+
+export type InteractiveLanguageElement =
+  | NameAndExpressionInteractiveLanguageElement
+  | UnparsedBlockInteractiveLanguageElement;

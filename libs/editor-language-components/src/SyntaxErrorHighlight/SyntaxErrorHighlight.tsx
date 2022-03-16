@@ -1,5 +1,5 @@
 import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
-import { createInteractiveComponentPluginFactory } from '@decipad/editor-plugins';
+import { createInteractiveComponentPluginFactory } from '@decipad/editor-plugin';
 import { TDescendant } from '@udecode/plate';
 import { NodeEntry } from 'slate';
 import { CodeErrorHighlight } from './CodeErrorHighlight';

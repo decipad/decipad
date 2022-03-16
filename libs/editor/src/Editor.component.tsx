@@ -2,7 +2,7 @@ import {
   plugins,
   contexts,
   components as editorComponents,
-} from '@decipad/editor-config';
+} from '@decipad/editor-bits';
 import { Editor as TEditor } from '@decipad/editor-types';
 import { ResultsContext } from '@decipad/react-contexts';
 import {

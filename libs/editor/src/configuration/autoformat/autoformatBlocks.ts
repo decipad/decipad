@@ -4,7 +4,7 @@ import {
   ELEMENT_H2,
   ELEMENT_H3,
 } from '@decipad/editor-types';
-import { utils } from '@decipad/editor-config';
+import { utils } from '@decipad/editor-bits';
 import { AutoformatRule, TEditor } from '@udecode/plate';
 import { doesSelectionAllowTextStyling } from './doesSelectionAllowTextStyling';
 

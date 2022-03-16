@@ -9,7 +9,7 @@ import {
   ModalOverlay,
   Progress,
 } from '@chakra-ui/react';
-import { plugins } from '@decipad/editor-config';
+import { plugins } from '@decipad/editor-bits';
 import { FC } from 'react';
 import { Error } from '../../components';
 

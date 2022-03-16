@@ -1,4 +1,4 @@
-import { types } from '@decipad/editor-config';
+import { types } from '@decipad/editor-bits';
 import {
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,

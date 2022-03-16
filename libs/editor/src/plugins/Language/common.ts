@@ -1,5 +1,5 @@
 import { isText, Node } from '@decipad/editor-types';
-import { utils } from '@decipad/editor-config';
+import { utils } from '@decipad/editor-bits';
 import { AST } from '@decipad/language';
 
 export function getAssignmentBlock(

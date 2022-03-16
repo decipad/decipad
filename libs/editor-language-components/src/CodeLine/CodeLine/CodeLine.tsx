@@ -1,4 +1,4 @@
-import { types, contexts } from '@decipad/editor-config';
+import { types, contexts } from '@decipad/editor-bits';
 import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
 import {
   IdentifiedResult,

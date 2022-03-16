@@ -1,2 +1,1 @@
-export * from './useLanguagePlugin';
-export * from './editorProgramBlocks';
+export * from './useLanguagePlugins';

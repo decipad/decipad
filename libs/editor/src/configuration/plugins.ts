@@ -1,4 +1,4 @@
-import { plugins as deciPlatePlugins } from '@decipad/editor-config';
+import { plugins as deciPlatePlugins } from '@decipad/editor-bits';
 import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import {
   createAutoformatPlugin,

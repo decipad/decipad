@@ -1,4 +1,4 @@
-import { contexts } from '@decipad/editor-config';
+import { contexts } from '@decipad/editor-bits';
 import { ComputeRequest } from '@decipad/language';
 import {
   createSyntaxErrorHighlightPlugin,
@@ -8,7 +8,7 @@ import {
   createCodeBlockPlugin,
   createCodeLinePlugin,
   createCodeVariableHighlightPlugin,
-} from '@decipad/editor-interactive-components';
+} from '@decipad/editor-language-components';
 import { ResultsContext, useResults } from '@decipad/react-contexts';
 import { Editor } from '@decipad/editor-types';
 import { captureException } from '@sentry/react';

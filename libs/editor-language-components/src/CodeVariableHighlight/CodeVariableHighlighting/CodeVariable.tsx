@@ -1,5 +1,5 @@
-import { types } from '@decipad/editor-config';
 import { atoms } from '@decipad/ui';
+import { types } from '@decipad/editor-bits';
 
 export const CodeVariable: types.PlateComponent = ({
   attributes,

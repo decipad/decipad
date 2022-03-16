@@ -8,7 +8,7 @@ import {
   TableData,
   TableElement,
 } from '@decipad/editor-types';
-import { utils } from '@decipad/editor-config';
+import { utils } from '@decipad/editor-bits';
 import { AST, isExpression, parseOneBlock } from '@decipad/language';
 import { getAssignmentBlock, getRefBlock } from './common';
 

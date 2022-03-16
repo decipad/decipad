@@ -1,4 +1,4 @@
-import { types, components, contexts } from '@decipad/editor-config';
+import { types, components, contexts } from '@decipad/editor-bits';
 import { ELEMENT_PLOT } from '@decipad/editor-types';
 import { Result } from '@decipad/language';
 import { useResults } from '@decipad/react-contexts';

@@ -1,39 +1,32 @@
-import { ResultsContext } from '@decipad/react-contexts';
+import { Editor } from '@decipad/editor-types';
 import { ProgramBlocksContextProvider } from '@decipad/ui';
-import { Plate, PlatePluginComponent, PlateProps } from '@udecode/plate';
-import { nanoid } from 'nanoid';
-import { FC, useMemo, useState } from 'react';
+import { components, contexts } from '@decipad/editor-bits';
+import { ResultsContext } from '@decipad/react-contexts';
+import { Plate, PlateProps, useEditorRef } from '@udecode/plate';
+import { FC, useMemo } from 'react';
 import * as configuration from './configuration';
-import * as contexts from './contexts';
-import { useStoreEditorRef } from './contexts/useStoreEditorRef';
 import { emptyNotebook, introNotebook } from './exampleNotebooks';
-import { Tooltip } from './plate-components';
-import { editorProgramBlocks, useLanguagePlugin } from './plugins';
+import { useLanguagePlugin } from './plugins';
 import { POPULATE_PLAYGROUND } from './utils/storage';
+import { editorProgramBlocks } from './utils/editorProgramBlocks';
 
 export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
-  const [editorId] = useState(nanoid);
-
-  const editor = useStoreEditorRef(editorId);
-
-  const { results, languagePlugin } = useLanguagePlugin();
-  const programBlocks = editor ? editorProgramBlocks(editor) : {};
+  const editor = useEditorRef();
+  const { results, plugins } = useLanguagePlugin();
+  const programBlocks = editor
+    ? editorProgramBlocks(editor as unknown as Editor)
+    : {};
 
   const editorPlugins = useMemo(
-    () => [...configuration.plugins, languagePlugin],
-    [languagePlugin]
+    () => [...configuration.plugins, ...plugins],
+    [plugins]
   );
 
   return (
     <ResultsContext.Provider value={results}>
       <ProgramBlocksContextProvider value={programBlocks}>
         <Plate
-          id={editorId}
           plugins={editorPlugins}
-          options={configuration.options}
-          components={
-            configuration.components as Record<string, PlatePluginComponent>
-          }
           initialValue={
             window.localStorage.getItem(POPULATE_PLAYGROUND) === 'true'
               ? introNotebook()
@@ -41,7 +34,7 @@ export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
           }
           {...props}
         >
-          <Tooltip />
+          <components.Tooltip />
         </Plate>
       </ProgramBlocksContextProvider>
     </ResultsContext.Provider>

@@ -1,4 +1,4 @@
-import { plugins } from '@decipad/editor-config';
+import { plugins } from '@decipad/editor-bits';
 import { Editor } from '@decipad/editor-types';
 import { FC, ReactNode } from 'react';
 import { DropTargetMonitor, useDrop } from 'react-dnd';

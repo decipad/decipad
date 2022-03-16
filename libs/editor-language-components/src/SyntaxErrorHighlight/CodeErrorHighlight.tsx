@@ -1,4 +1,4 @@
-import { types } from '@decipad/editor-config';
+import { types } from '@decipad/editor-bits';
 import { molecules } from '@decipad/ui';
 import { ComponentProps } from 'react';
 

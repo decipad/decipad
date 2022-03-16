@@ -1,4 +1,4 @@
-import { types, components } from '@decipad/editor-config';
+import { types, components } from '@decipad/editor-bits';
 import { ELEMENT_CODE_BLOCK } from '@decipad/editor-types';
 import { useResults } from '@decipad/react-contexts';
 import { organisms } from '@decipad/ui';

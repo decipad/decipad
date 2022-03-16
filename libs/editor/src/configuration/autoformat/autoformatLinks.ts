@@ -1,5 +1,5 @@
 import { ELEMENT_LINK, LinkElement, Node } from '@decipad/editor-types';
-import { utils } from '@decipad/editor-config';
+import { utils } from '@decipad/editor-bits';
 import { AutoformatRule, getNode, isElement, wrapNodes } from '@udecode/plate';
 import { allPass } from 'ramda';
 import { BasePoint, Editor, Path, Text, Transforms } from 'slate';

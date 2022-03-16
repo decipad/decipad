@@ -1,6 +1,6 @@
 import { TableData } from '@decipad/editor-types';
 import { organisms } from '@decipad/ui';
-import { contexts, utils } from '@decipad/editor-config';
+import { contexts, utils } from '@decipad/editor-bits';
 import { FC } from 'react';
 import { useReadOnly } from 'slate-react';
 import { parseCell } from '../../utils/parseCell';

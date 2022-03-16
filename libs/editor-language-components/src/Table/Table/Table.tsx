@@ -1,4 +1,4 @@
-import { types, components } from '@decipad/editor-config';
+import { types, components } from '@decipad/editor-bits';
 import { ELEMENT_TABLE_INPUT } from '@decipad/editor-types';
 import { useEditorState } from '@udecode/plate';
 import { FC } from 'react';

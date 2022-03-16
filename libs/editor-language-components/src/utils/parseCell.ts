@@ -6,7 +6,7 @@ import {
   parseOneBlock,
   stringifyUnits,
 } from '@decipad/language';
-import { utils } from '@decipad/editor-config';
+import { utils } from '@decipad/editor-bits';
 import { getDefined } from '@decipad/utils';
 import { parse } from 'date-fns';
 
