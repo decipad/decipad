@@ -18,7 +18,6 @@ import {
 import { captureException } from '@sentry/react';
 import { Plate, PlateProvider, usePlateEditorRef } from '@udecode/plate';
 import { FC, useEffect, useMemo, useState } from 'react';
-import { nanoid } from 'nanoid';
 import { UploadDialogue, Tooltip, DropFile } from './components';
 import { useLanguagePlugin } from './plugins';
 import { editorProgramBlocks } from './utils/editorProgramBlocks';
@@ -34,11 +33,12 @@ const LoadingEditable = (): ReturnType<FC> => <>Loading editor...</>;
 const renderLoadingEditable = () => <LoadingEditable />;
 
 const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
-  const [editorId] = useState(nanoid);
   const [editorLoaded, setEditorLoaded] = useState(false);
-  const editor = usePlateEditorRef(editorId) as TEditor;
+  const editor = usePlateEditorRef(notebookId) as TEditor;
 
-  const { results, plugins: languagePlugins } = useLanguagePlugin({ editorId });
+  const { results, plugins: languagePlugins } = useLanguagePlugin({
+    editorId: notebookId,
+  });
   const variableHighlightPlugin = useCodeVariableHighlightPlugin();
 
   // DocSync
@@ -93,41 +93,41 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
   const programBlocks = docsyncEditor ? editorProgramBlocks(docsyncEditor) : {};
 
   return (
-    <PlateProvider id={editorId}>
-      <ResultsContext.Provider value={results}>
-        <ProgramBlocksContextProvider value={programBlocks}>
-          <ExternalAuthenticationContextProvider
-            value={{ createOrUpdateExternalData }}
+    <ResultsContext.Provider value={results}>
+      <ProgramBlocksContextProvider value={programBlocks}>
+        <ExternalAuthenticationContextProvider
+          value={{ createOrUpdateExternalData }}
+        >
+          <DropFile
+            editor={docsyncEditor}
+            startUpload={startUpload}
+            notebookId={notebookId}
           >
-            <DropFile
-              editor={docsyncEditor}
-              startUpload={startUpload}
-              notebookId={notebookId}
+            <Plate
+              id={notebookId}
+              renderEditable={editorLoaded ? identity : renderLoadingEditable}
+              plugins={editorPlugins}
+              editableProps={{ readOnly }}
             >
-              <Plate
-                id={editorId}
-                renderEditable={editorLoaded ? identity : renderLoadingEditable}
-                plugins={editorPlugins}
-                editableProps={{ readOnly }}
-              >
-                <Tooltip />
-                <UploadDialogue
-                  uploadState={uploadState}
-                  clearAll={clearAllUploads}
-                />
-              </Plate>
-            </DropFile>
-          </ExternalAuthenticationContextProvider>
-        </ProgramBlocksContextProvider>
-      </ResultsContext.Provider>
-    </PlateProvider>
+              <Tooltip />
+              <UploadDialogue
+                uploadState={uploadState}
+                clearAll={clearAllUploads}
+              />
+            </Plate>
+          </DropFile>
+        </ExternalAuthenticationContextProvider>
+      </ProgramBlocksContextProvider>
+    </ResultsContext.Provider>
   );
 };
 
 export const Editor = (props: EditorProps): ReturnType<FC> => {
   return (
-    <ComputerContextProvider>
-      <EditorInternal key={props.notebookId} {...props} />
-    </ComputerContextProvider>
+    <PlateProvider id={props.notebookId}>
+      <ComputerContextProvider>
+        <EditorInternal key={props.notebookId} {...props} />
+      </ComputerContextProvider>
+    </PlateProvider>
   );
 };

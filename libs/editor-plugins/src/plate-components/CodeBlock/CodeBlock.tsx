@@ -1,4 +1,4 @@
-import { ELEMENT_CODE_BLOCK, PlateComponent } from '@decipad/editor-types';
+import { PlateComponent, CodeBlockElement } from '@decipad/editor-types';
 import { useResults } from '@decipad/react-contexts';
 import { organisms } from '@decipad/ui';
 import { DraggableBlock } from '../../components';
@@ -8,22 +8,18 @@ export const CodeBlock: PlateComponent = ({
   children,
   element,
 }) => {
-  if (!element || element.type !== ELEMENT_CODE_BLOCK) {
-    throw new Error('CodeBlock is meant to render code block elements');
-  }
-  if ('data-slate-leaf' in attributes) {
-    throw new Error('CodeBlock is not a leaf');
-  }
-
   const { blockResults } = useResults();
-  const { children: lines } = element;
+  const { children: lines } = element as CodeBlockElement;
 
   // A code block has at least one line.
   const lastLineId = lines[lines.length - 1].id ?? '';
   const lastLine = blockResults?.[lastLineId]?.results?.[0];
   return (
     <div {...attributes}>
-      <DraggableBlock blockKind="codeBlock" element={element}>
+      <DraggableBlock
+        blockKind="codeBlock"
+        element={element as CodeBlockElement}
+      >
         <organisms.CodeBlock expandedResult={lastLine}>
           {children}
         </organisms.CodeBlock>
