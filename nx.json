@@ -165,13 +165,10 @@
     "slate-react-utils": {
       "tags": []
     },
-    "editor-plugin": {
+    "editor-plugins": {
       "tags": []
     },
     "editor-language-components": {
-      "tags": []
-    },
-    "editor-bits": {
       "tags": []
     },
     "editor-utils": {
