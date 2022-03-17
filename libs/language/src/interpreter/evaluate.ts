@@ -13,7 +13,7 @@ import { expandDirectiveToValue } from '../directives';
 
 import { Realm } from './Realm';
 import { Scalar, Range, Date, Column, Value, UnknownValue } from './Value';
-import { evaluateTable, getProperty } from './table';
+import { evaluateTable, getProperty } from '../tables/interpret';
 import { evaluateData } from './data';
 import { getDateSequenceIncrement } from '../infer/sequence';
 import { RuntimeError } from '.';

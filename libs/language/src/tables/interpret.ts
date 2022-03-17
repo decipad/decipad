@@ -1,16 +1,22 @@
 import { getDefined, zip } from '@decipad/utils';
 import { AST } from '..';
-import { refersToOtherColumnsByName } from '../tables/inference';
+import { refersToOtherColumnsByName } from './inference';
+import {
+  Column,
+  ColumnLike,
+  isColumnLike,
+  Row,
+  Table,
+  Value,
+} from '../interpreter/Value';
+import { mapWithPrevious } from '../interpreter/previous';
 import {
   walk,
   getIdentifierString,
   isExpression,
   getInstanceof,
 } from '../utils';
-import { evaluate } from './evaluate';
-import { mapWithPrevious } from './previous';
-import { Realm } from './Realm';
-import { Column, ColumnLike, isColumnLike, Row, Table, Value } from './Value';
+import { Realm, evaluate } from '../interpreter';
 
 const isRecursiveReference = (expr: AST.Expression) =>
   expr.type === 'function-call' &&
