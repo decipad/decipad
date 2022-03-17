@@ -10,7 +10,7 @@ import { useEditorState } from '@udecode/plate';
 import { FC, useCallback } from 'react';
 import { BaseElement, Editor, Node, Transforms } from 'slate';
 import { ReactEditor, useReadOnly } from 'slate-react';
-import { insertNodeandWrapLayout } from '../../utils/layout';
+import { insertNodeIntoColumns } from '../../utils/layout';
 import { DraggableBlock } from '../../components';
 
 export const Input: types.PlateComponent = ({
@@ -84,7 +84,7 @@ export const Input: types.PlateComponent = ({
           name={element.variableName}
           onAdd={() => {
             const at = ReactEditor.findPath(editor, element);
-            insertNodeandWrapLayout(
+            insertNodeIntoColumns(
               editor,
               {
                 type: ELEMENT_INPUT,

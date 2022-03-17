@@ -9,10 +9,10 @@ export const Columns: types.PlateComponent = ({
   element,
 }) => {
   if (!element || element.type !== ELEMENT_COLUMNS) {
-    throw new Error('CodeBlock is meant to render code block elements');
+    throw new Error('Columns is meant to render columns elements');
   }
   if ('data-slate-leaf' in attributes) {
-    throw new Error('CodeBlock is not a leaf');
+    throw new Error('Columns is not a leaf');
   }
 
   return (

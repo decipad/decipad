@@ -4,7 +4,7 @@ import {
   ELEMENT_INPUT,
   InputElement,
 } from '@decipad/editor-types';
-import { hasLayoutParent, insertNodeandWrapLayout } from './layout';
+import { hasLayoutAncestor, insertNodeIntoColumns } from './layout';
 
 let editor: SPEditor;
 beforeEach(() => {
@@ -20,19 +20,19 @@ beforeEach(() => {
   ];
 });
 
-describe('hasLayoutParent', () => {
+describe('hasLayoutAncestor', () => {
   it('returns false if there is no layout element as parent', () => {
-    expect(hasLayoutParent(editor, [0])).toBe(false);
+    expect(hasLayoutAncestor(editor, [0])).toBe(false);
   });
 
   it('returns true if it finds a parent layout element', () => {
-    expect(hasLayoutParent(editor, [1, 0])).toBe(true);
+    expect(hasLayoutAncestor(editor, [1, 0])).toBe(true);
   });
 });
 
-describe('insertNodeandWrapLayout', () => {
+describe('insertNodeIntoColumns', () => {
   it('wraps path and new element into a layout element', () => {
-    insertNodeandWrapLayout(
+    insertNodeIntoColumns(
       editor,
       { type: ELEMENT_INPUT, children: [{ text: 'second' }] },
       [0]
@@ -42,7 +42,7 @@ describe('insertNodeandWrapLayout', () => {
   });
 
   it('inserts element into existing layout element', () => {
-    insertNodeandWrapLayout(
+    insertNodeIntoColumns(
       editor,
       { type: ELEMENT_INPUT, children: [{ text: 'second' }] },
       [1, 0]

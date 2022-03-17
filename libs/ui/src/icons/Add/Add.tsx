@@ -12,13 +12,13 @@ export const Add = (): ReturnType<FC> => {
       <title>Add</title>
       <path
         d="M8 4V12"
-        stroke="#4D5664"
+        stroke={cssVar('currentTextColor')}
         strokeWidth="1.2"
         strokeLinecap="round"
       />
       <path
         d="M4 8H12"
-        stroke="#4D5664"
+        stroke={cssVar('currentTextColor')}
         strokeWidth="1.2"
         strokeLinecap="round"
         strokeLinejoin="round"

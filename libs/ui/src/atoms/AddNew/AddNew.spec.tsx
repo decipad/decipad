@@ -16,7 +16,7 @@ it('renders an add button', () => {
 });
 
 describe('onAdd prop', () => {
-  it('gets called when button is clicled', () => {
+  it('gets called when button is clicked', () => {
     const onAdd = jest.fn();
     const { getByRole } = render(<AddNew onAdd={onAdd}>text</AddNew>);
 

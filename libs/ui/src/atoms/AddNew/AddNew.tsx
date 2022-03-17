@@ -30,10 +30,10 @@ const addButtonStyles = css(
       visibility: 'unset',
     },
 
-    '> svg': {
-      height: `${iconSize}px`,
-      width: `${iconSize}px`,
-    },
+    // Icon sizing
+    display: 'grid',
+    height: `${buttonWidth}px`,
+    width: `${buttonWidth}px`,
   }
 );
 
