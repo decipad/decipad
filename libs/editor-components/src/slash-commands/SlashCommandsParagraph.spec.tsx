@@ -10,9 +10,10 @@ import {
 import userEvent from '@testing-library/user-event';
 import {
   createPlateEditor,
+  createParagraphPlugin,
+  createPlugins,
   Plate,
   PlateEditor,
-  PlatePlugin,
   PlateProps,
 } from '@udecode/plate';
 import { DndProvider } from 'react-dnd';
@@ -22,23 +23,22 @@ import { ReactEditor } from 'slate-react';
 import { findDomNodePath } from '@decipad/slate-react-utils';
 import { SlashCommandsParagraph } from './SlashCommandsParagraph';
 
-const SlashCommandsPlugin: PlatePlugin = {
-  key: 'test slash commands plugin',
-  isElement: true,
-  type: ELEMENT_PARAGRAPH,
-  component: SlashCommandsParagraph,
-};
-
 let editor: PlateEditor;
 let plateProps: PlateProps;
 let wrapper: React.FC;
 beforeEach(() => {
+  const plugins = createPlugins([createParagraphPlugin()], {
+    components: {
+      [ELEMENT_PARAGRAPH]: SlashCommandsParagraph,
+    },
+  });
+
   editor = createPlateEditor();
   plateProps = {
     editor,
     editableProps: { scrollSelectionIntoView: noop },
     initialValue: [{ type: ELEMENT_PARAGRAPH, children: [{ text: '/' }] }],
-    plugins: [SlashCommandsPlugin],
+    plugins,
   };
   wrapper = ({ children }) => (
     <DndProvider backend={HTML5Backend}>{children}</DndProvider>
