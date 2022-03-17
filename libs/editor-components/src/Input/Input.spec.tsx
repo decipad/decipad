@@ -8,51 +8,35 @@ import { fireEvent, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   createPlateEditor,
-  createPlateUI,
   createPlugins,
   getText,
   Plate,
   PlateEditor,
   PlatePlugin,
+  PlateProps,
   TElement,
 } from '@udecode/plate';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { Input } from './Input';
 
-const fakeInputPlugin: PlatePlugin = {
-  key: 'test input plugin',
-  type: ELEMENT_INPUT,
-  isElement: true,
-  component: Input,
-};
-
-const plugins = createPlugins([fakeInputPlugin], {
-  components: createPlateUI(),
-});
-
-const FakePlate = ({ editor }: { editor: PlateEditor }) => {
-  return (
-    <Plate
-      editor={editor}
-      editableProps={{ scrollSelectionIntoView: noop }}
-      initialValue={[
-        {
-          type: ELEMENT_INPUT,
-          variableName: 'var',
-          value: '10',
-          children: [{ text: '' }],
-        },
-      ]}
-      plugins={plugins}
-    />
-  );
-};
-
+let plateProps: PlateProps;
 let editor: PlateEditor;
 let wrapper: React.FC;
 beforeEach(() => {
-  editor = createPlateEditor();
+  const inputPlugin: PlatePlugin = {
+    key: ELEMENT_INPUT,
+    isVoid: true,
+    isElement: true,
+    component: Input,
+  };
+  const plugins = createPlugins([inputPlugin]);
+  plateProps = {
+    plugins,
+    editableProps: { scrollSelectionIntoView: noop },
+  };
+  editor = createPlateEditor(plateProps);
+
   editor.insertNode({
     type: ELEMENT_INPUT,
     variableName: 'var',
@@ -66,18 +50,22 @@ beforeEach(() => {
 });
 
 it('renders the element properties', () => {
-  const { getByDisplayValue } = render(<FakePlate editor={editor} />, {
-    wrapper,
-  });
+  const { getByDisplayValue } = render(
+    <Plate {...plateProps} editor={editor} />,
+    { wrapper }
+  );
 
   expect(getByDisplayValue('var')).toBeVisible();
   expect(getByDisplayValue('10')).toBeVisible();
 });
 
 it('updates the element name when edited', () => {
-  const { getByDisplayValue } = render(<FakePlate editor={editor} />, {
-    wrapper,
-  });
+  const { getByDisplayValue } = render(
+    <Plate {...plateProps} editor={editor} />,
+    {
+      wrapper,
+    }
+  );
 
   const input = getByDisplayValue('var');
   userEvent.type(input, 'iable');
@@ -87,9 +75,12 @@ it('updates the element name when edited', () => {
 });
 
 it('updates the element value when edited', () => {
-  const { getByDisplayValue } = render(<FakePlate editor={editor} />, {
-    wrapper,
-  });
+  const { getByDisplayValue } = render(
+    <Plate {...plateProps} editor={editor} />,
+    {
+      wrapper,
+    }
+  );
 
   const input = getByDisplayValue('10');
   userEvent.type(input, '0');
@@ -99,9 +90,12 @@ it('updates the element value when edited', () => {
 });
 
 it('converts element to code block', async () => {
-  const { getByTitle, findByText } = render(<FakePlate editor={editor} />, {
-    wrapper,
-  });
+  const { getByTitle, findByText } = render(
+    <Plate {...plateProps} editor={editor} />,
+    {
+      wrapper,
+    }
+  );
 
   userEvent.click(getByTitle(/ellipsis/i));
   userEvent.click(await findByText(/turn.+code/i));
@@ -112,9 +106,12 @@ it('converts element to code block', async () => {
 });
 
 it('deletes element', async () => {
-  const { getByTitle, findByText } = render(<FakePlate editor={editor} />, {
-    wrapper,
-  });
+  const { getByTitle, findByText } = render(
+    <Plate {...plateProps} editor={editor} />,
+    {
+      wrapper,
+    }
+  );
 
   userEvent.click(getByTitle(/ellipsis/i));
   userEvent.click(await findByText(/delete/i));

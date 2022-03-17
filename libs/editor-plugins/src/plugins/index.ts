@@ -3,6 +3,8 @@ export * from './AutoPairs/createAutoPairsPlugin';
 export * from './CodeVariableHighlight';
 export * from './DocSync';
 export * from './ExternalData';
+export * from './Input';
+export * from './Marks';
 export * from './Marks';
 export * from './NormalizeCodeBlock';
 export * from './NormalizeEditor';

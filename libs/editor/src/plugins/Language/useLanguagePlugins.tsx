@@ -2,6 +2,7 @@ import { ComputeRequest } from '@decipad/language';
 import {
   createSyntaxErrorHighlightPlugin,
   createCodeVariableHighlightPlugin,
+  InputPlugin,
 } from '@decipad/editor-plugins';
 import {
   ResultsContext,
@@ -98,6 +99,10 @@ export const useLanguagePlugin = ({
     plugins: useMemo(
       () =>
         createPlugins([
+          // custom element extension plugins:
+          InputPlugin,
+
+          // other plugins:
           createCursorsPlugin({ cursors }),
           createSyntaxErrorHighlightPlugin(env),
           createCodeVariableHighlightPlugin(),
