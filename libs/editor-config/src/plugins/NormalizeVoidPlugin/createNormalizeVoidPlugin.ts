@@ -43,32 +43,34 @@ const VOID_TYPE_PROPERTIES = {
   [ELEMENT_INPUT]: ['value', 'variableName'],
 };
 
+const emptyString = () => '';
+
 const MISSING_ATTRIBUTE_GENERATOR = {
   [ELEMENT_TABLE_INPUT]: {
     tableData: () => ({ variableName: 'table', columns: [] }),
   },
   [ELEMENT_FETCH]: {
-    'data-auth-url': () => '',
-    'data-contenttype': () => '',
-    'data-error': () => '',
-    'data-external-data-source-id': () => '',
-    'data-external-id': () => '',
-    'data-href': () => '',
-    'data-provider': () => '',
-    'data-varname': () => '',
+    'data-auth-url': emptyString,
+    'data-contenttype': emptyString,
+    'data-error': emptyString,
+    'data-external-data-source-id': emptyString,
+    'data-external-id': emptyString,
+    'data-href': emptyString,
+    'data-provider': emptyString,
+    'data-varname': emptyString,
   },
   [ELEMENT_PLOT]: {
-    sourceVarName: () => '',
-    markType: () => '',
-    xColumnName: () => '',
-    yColumnName: () => '',
-    sizeColumnName: () => '',
-    colorColumnName: () => '',
-    thetaColumnName: () => '',
+    sourceVarName: emptyString,
+    markType: emptyString,
+    xColumnName: emptyString,
+    yColumnName: emptyString,
+    sizeColumnName: emptyString,
+    colorColumnName: emptyString,
+    thetaColumnName: emptyString,
   },
   [ELEMENT_INPUT]: {
-    value: () => '',
-    variableName: () => '',
+    value: emptyString,
+    variableName: emptyString,
   },
 };
 
