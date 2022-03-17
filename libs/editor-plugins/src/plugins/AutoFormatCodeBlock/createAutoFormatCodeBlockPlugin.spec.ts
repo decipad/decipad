@@ -169,6 +169,7 @@ describe('Auto format code block plugin', () => {
     // start with a code block and a paragraph
     editor.children = [
       {
+        id: '0',
         type: ELEMENT_CODE_BLOCK,
         children: [
           {
@@ -178,6 +179,7 @@ describe('Auto format code block plugin', () => {
         ],
       },
       {
+        id: '1',
         type: ELEMENT_PARAGRAPH,
         children: [{ text: 'hello2 ' }],
       },

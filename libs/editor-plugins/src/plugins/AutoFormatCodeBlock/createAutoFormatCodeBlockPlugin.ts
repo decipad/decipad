@@ -7,6 +7,7 @@ import {
   RichText,
 } from '@decipad/editor-types';
 import { tokenize } from '@decipad/language';
+import { pluginStore } from '@decipad/editor-utils';
 import { getBlockAbove, setNodes, unwrapCodeBlock } from '@udecode/plate';
 import { NodeEntry } from 'slate';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
@@ -16,11 +17,21 @@ type LastFormattedBlock = null | {
   readonly text: string;
 };
 
+interface AutoFormatCodeBlockPluginStore {
+  lastFormattedBlock?: LastFormattedBlock;
+}
+
+const pluginName = 'AUTO_FORMAT_CODE_BLOCK_PLUGIN';
+
 export const createAutoFormatCodeBlockPlugin = createOnKeyDownPluginFactory({
-  name: 'AUTO_FORMAT_CODE_BLOCK_PLUGIN',
+  name: pluginName,
   plugin: (editor) => {
-    let lastFormattedBlock: undefined | LastFormattedBlock;
     return (event) => {
+      const store = pluginStore<AutoFormatCodeBlockPluginStore>(
+        editor,
+        pluginName,
+        () => ({})
+      );
       const hasModifiers = event.ctrlKey || event.altKey || event.metaKey;
 
       if (!hasModifiers && event.key === '=') {
@@ -67,7 +78,7 @@ export const createAutoFormatCodeBlockPlugin = createOnKeyDownPluginFactory({
             event.preventDefault(); // Do not type the = when it's only an equal sign
           }
           setNodes(editor, { type: ELEMENT_CODE_BLOCK });
-          lastFormattedBlock = {
+          store.lastFormattedBlock = {
             id: node.id,
             text: isEqualSignAfterOneWord
               ? nodeText
@@ -83,6 +94,7 @@ export const createAutoFormatCodeBlockPlugin = createOnKeyDownPluginFactory({
 
         const [node, path] = entry as NodeEntry<CodeBlockElement>;
 
+        const { lastFormattedBlock } = store;
         if (
           lastFormattedBlock &&
           node.id === lastFormattedBlock.id &&
@@ -95,11 +107,10 @@ export const createAutoFormatCodeBlockPlugin = createOnKeyDownPluginFactory({
           if (!node.children[0].children[0].text.endsWith('=')) {
             editor.insertText('=');
           }
-
-          lastFormattedBlock = null;
+          delete store.lastFormattedBlock;
         }
       } else {
-        lastFormattedBlock = null;
+        delete store.lastFormattedBlock;
       }
     };
   },
