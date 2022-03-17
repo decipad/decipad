@@ -1,23 +1,11 @@
 import { ComponentProps, FC, useState } from 'react';
 import { css } from '@emotion/react';
 import { CellInput, TableHeader } from '../../atoms';
-import { getStringType, getTypeIcon } from '../../utils';
+import { getStringType } from '../../utils';
 
 import { TableColumnMenu } from '..';
 import { identifierNamePattern } from '../../utils/language';
 import { Caret } from '../../icons';
-
-const iconStyles = css({
-  cursor: 'auto',
-  display: 'flex',
-
-  padding: '6px 0',
-
-  '& > svg': {
-    height: '16px',
-    width: '16px',
-  },
-});
 
 const rightSlotStyles = css({
   display: 'grid',
@@ -47,16 +35,8 @@ export const EditableTableHeader: FC<EditableTableHeaderProps> = ({
   value,
 }) => {
   const [isMenuOpen, setMenuOpen] = useState(false);
-
-  const IconComponent = getTypeIcon(type);
-  const icon = (
-    <div css={iconStyles}>
-      <IconComponent />
-    </div>
-  );
   return (
     <TableHeader
-      icon={icon}
       rightSlot={
         !readOnly && (
           <TableColumnMenu
