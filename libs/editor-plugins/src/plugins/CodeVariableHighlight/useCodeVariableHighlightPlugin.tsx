@@ -12,9 +12,6 @@ export const useCodeVariableHighlightPlugin = (): PlatePlugin => {
 
   return {
     key: ELEMENT_CODE_LINE,
-    type: ELEMENT_CODE_LINE,
-    isElement: true,
-    isLeaf: true,
     decorate:
       (editor) =>
       ([node, path]: NodeEntry<TDescendant>) => {
