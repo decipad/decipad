@@ -125,17 +125,7 @@ export const NotebookTopbar = ({
             </Button>
           )
         ) : (
-          <Button
-            href="https://rcagp49qi5w.typeform.com/to/i8uXYEtd"
-            // Analytics
-            onClick={() =>
-              clientEvent({
-                type: 'action',
-                action: 'notebook visitor',
-                props: { signal: 'Try Decipad' },
-              })
-            }
-          >
+          <Button href="https://rcagp49qi5w.typeform.com/to/i8uXYEtd">
             Try Decipad
           </Button>
         )}
