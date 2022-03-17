@@ -1,6 +1,7 @@
+import { ClientEventsContext } from '@decipad/client-events';
 import { docs } from '@decipad/routing';
 import { css } from '@emotion/react';
-import { FC } from 'react';
+import { FC, useContext } from 'react';
 import { Divider, NavigationItem } from '../../atoms';
 import { Chat, Docs, Folder, Settings } from '../../icons';
 import { NavigationList } from '../../molecules';
@@ -20,6 +21,8 @@ export const WorkspaceNavigation = ({
   allNotebooksHref,
   preferencesHref,
 }: WorkspaceNavigationProps): ReturnType<FC> => {
+  const clientEvent = useContext(ClientEventsContext);
+
   return (
     <nav css={styles}>
       <NavigationList>
@@ -31,7 +34,18 @@ export const WorkspaceNavigation = ({
         <Divider />
       </div>
       <NavigationList>
-        <NavigationItem href={docs({}).$} icon={<Docs />}>
+        <NavigationItem
+          href={docs({}).$}
+          icon={<Docs />}
+          // Analytics
+          onClick={() =>
+            clientEvent({
+              type: 'action',
+              action: 'navigation',
+              props: { item: 'Docs' },
+            })
+          }
+        >
           <span css={itemTextStyles}>Check the docs</span>
         </NavigationItem>
         <NavigationItem href="https://discord.gg/HwDMqwbGmc" icon={<Chat />}>

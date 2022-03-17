@@ -62,6 +62,11 @@ type ButtonTypes =
       readonly href?: undefined;
       readonly onClick?: () => void;
       readonly submit?: boolean;
+    }
+  | {
+      readonly href?: string;
+      readonly onClick?: () => void;
+      readonly submit?: boolean;
     };
 
 type ButtonProps = {

@@ -98,8 +98,12 @@ export const NotebookTopbar = ({
           <em css={helpButtonStyles}>
             <Anchor
               href={docs({}).$}
+              // Analytics
               onClick={() =>
-                clientEvent({ type: 'action', action: 'need help?' })
+                clientEvent({
+                  type: 'action',
+                  action: 'notebook: "Need help?"',
+                })
               }
             >
               Need help?
@@ -121,7 +125,17 @@ export const NotebookTopbar = ({
             </Button>
           )
         ) : (
-          <Button href="https://rcagp49qi5w.typeform.com/to/i8uXYEtd">
+          <Button
+            href="https://rcagp49qi5w.typeform.com/to/i8uXYEtd"
+            // Analytics
+            onClick={() =>
+              clientEvent({
+                type: 'action',
+                action: 'notebook visitor',
+                props: { signal: 'Try Decipad' },
+              })
+            }
+          >
             Try Decipad
           </Button>
         )}

@@ -56,6 +56,11 @@ export type NavigationItemProps = {
       readonly href?: undefined;
       readonly exact?: undefined;
     }
+  | {
+      readonly onClick: () => void;
+      readonly href?: string;
+      readonly exact?: undefined;
+    }
 );
 
 export const NavigationItem = ({
