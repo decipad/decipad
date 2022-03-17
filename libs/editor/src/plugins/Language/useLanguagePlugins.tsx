@@ -10,7 +10,7 @@ import {
 } from '@decipad/react-contexts';
 import { Editor } from '@decipad/editor-types';
 import { captureException } from '@sentry/react';
-import { PlatePlugin, usePlateEditorRef } from '@udecode/plate';
+import { createPlugins, PlatePlugin, usePlateEditorRef } from '@udecode/plate';
 import { dequal } from 'dequal';
 import { ContextType, useEffect, useMemo, useState } from 'react';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -96,12 +96,13 @@ export const useLanguagePlugin = ({
 
   return {
     plugins: useMemo(
-      () => [
-        createCursorsPlugin({ cursors }),
-        createSyntaxErrorHighlightPlugin(env),
-        createCodeVariableHighlightPlugin(),
-        createUpdateComputerPlugin({ computeRequests }),
-      ],
+      () =>
+        createPlugins([
+          createCursorsPlugin({ cursors }),
+          createSyntaxErrorHighlightPlugin(env),
+          createCodeVariableHighlightPlugin(),
+          createUpdateComputerPlugin({ computeRequests }),
+        ]),
       [env, cursors, computeRequests]
     ),
     results,
