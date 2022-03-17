@@ -33,12 +33,17 @@ beforeEach(() => {
     },
   });
 
-  editor = createPlateEditor();
-  plateProps = {
-    editor,
+  const platePropsBefore = {
     editableProps: { scrollSelectionIntoView: noop },
     initialValue: [{ type: ELEMENT_PARAGRAPH, children: [{ text: '/' }] }],
     plugins,
+  };
+
+  editor = createPlateEditor(platePropsBefore);
+
+  plateProps = {
+    ...platePropsBefore,
+    editor,
   };
   wrapper = ({ children }) => (
     <DndProvider backend={HTML5Backend}>{children}</DndProvider>
