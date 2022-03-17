@@ -11,6 +11,7 @@ import userEvent from '@testing-library/user-event';
 import {
   createListPlugin,
   createPlateEditor,
+  createPlugins,
   Plate,
   PlateEditor,
   PlatePlugin,
@@ -28,7 +29,7 @@ const DraggableParagraph: PlateComponent = ({ element, children }) => (
 );
 
 const DraggableParagraphPlugin: PlatePlugin = {
-  key: 'test draggable paragraph block',
+  key: ELEMENT_PARAGRAPH,
   isElement: true,
   type: ELEMENT_PARAGRAPH,
   component: DraggableParagraph,
@@ -38,27 +39,31 @@ let editor: PlateEditor;
 let plateProps: PlateProps;
 let wrapper: React.FC;
 beforeEach(() => {
-  editor = createPlateEditor();
+  const plugins = createPlugins([DraggableParagraphPlugin]);
   plateProps = {
-    editor,
     editableProps: { scrollSelectionIntoView: noop },
     initialValue: [
       { type: ELEMENT_PARAGRAPH, id: '0', children: [{ text: 'text' }] },
     ],
-    plugins: [DraggableParagraphPlugin],
+    plugins,
   };
+  editor = createPlateEditor(plateProps);
   wrapper = ({ children }) => (
     <DndProvider backend={HTML5Backend}>{children}</DndProvider>
   );
 });
 
 it('renders the main block', async () => {
-  const { getByText } = render(<Plate {...plateProps} />, { wrapper });
+  const { getByText } = render(<Plate {...plateProps} editor={editor} />, {
+    wrapper,
+  });
   expect(getByText('text').closest('p')).toBeVisible();
 });
 
 it('renders a drag handle', async () => {
-  const { getByTitle } = render(<Plate {...plateProps} />, { wrapper });
+  const { getByTitle } = render(<Plate {...plateProps} editor={editor} />, {
+    wrapper,
+  });
   expect(getByTitle(/drag/i)).toBeInTheDocument();
 });
 
@@ -68,7 +73,7 @@ describe('when editor is in readOnly mode', () => {
       ...plateProps,
       editableProps: { ...plateProps.editableProps, readOnly: true },
     };
-    const { queryByTitle } = render(<Plate {...props} />, {
+    const { queryByTitle } = render(<Plate {...props} editor={editor} />, {
       wrapper,
     });
     expect(queryByTitle(/drag/i)).not.toBeInTheDocument();
@@ -80,9 +85,12 @@ it('can delete the block', () => {
     { type: ELEMENT_PARAGRAPH, id: '0', children: [{ text: 'first' }] },
     { type: ELEMENT_PARAGRAPH, id: '1', children: [{ text: 'second' }] },
   ];
-  const { getByTitle, getAllByTitle } = render(<Plate {...plateProps} />, {
-    wrapper,
-  });
+  const { getByTitle, getAllByTitle } = render(
+    <Plate {...plateProps} editor={editor} />,
+    {
+      wrapper,
+    }
+  );
   const dragHandles = getAllByTitle(/drag/i);
   const [, secondDragHandle] = dragHandles;
   userEvent.click(secondDragHandle);
@@ -107,9 +115,12 @@ it('can move the block', () => {
     { type: ELEMENT_PARAGRAPH, id: '0', children: [{ text: 'first' }] },
     { type: ELEMENT_PARAGRAPH, id: '1', children: [{ text: 'second' }] },
   ];
-  const { getByText, getAllByTitle } = render(<Plate {...plateProps} />, {
-    wrapper,
-  });
+  const { getByText, getAllByTitle } = render(
+    <Plate {...plateProps} editor={editor} />,
+    {
+      wrapper,
+    }
+  );
   const dragHandles = getAllByTitle(/drag/i);
   expect(dragHandles).toHaveLength(2);
   const [firstDragHandle] = dragHandles;
@@ -151,8 +162,9 @@ it('does not render a drag handle when nested in another DraggableBlock', async 
   );
   plateProps.plugins = [
     {
-      key: 'draggable block',
+      key: ELEMENT_UL,
       type: ELEMENT_UL,
+      isElement: true,
       component: DraggableUnorderedList as PlatePluginComponent,
     },
   ];
@@ -177,6 +189,13 @@ it('does not render a drag handle when nested in another DraggableBlock', async 
       ],
     },
   ];
-  const { getAllByTitle } = render(<Plate {...plateProps} />, { wrapper });
+  const { editor: _editor, ...restPlateProps } = plateProps;
+  editor = createPlateEditor(restPlateProps);
+  const { getAllByTitle } = render(
+    <Plate {...restPlateProps} editor={editor} />,
+    {
+      wrapper,
+    }
+  );
   expect(getAllByTitle(/drag/i)).toHaveLength(1);
 });

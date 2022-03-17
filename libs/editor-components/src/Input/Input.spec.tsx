@@ -14,7 +14,6 @@ import {
   PlateEditor,
   PlatePlugin,
   PlateProps,
-  TElement,
 } from '@udecode/plate';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
@@ -34,15 +33,16 @@ beforeEach(() => {
   plateProps = {
     plugins,
     editableProps: { scrollSelectionIntoView: noop },
+    initialValue: [
+      {
+        type: ELEMENT_INPUT,
+        variableName: 'var',
+        value: '10',
+        children: [{ text: '' }],
+      },
+    ],
   };
   editor = createPlateEditor(plateProps);
-
-  editor.insertNode({
-    type: ELEMENT_INPUT,
-    variableName: 'var',
-    value: '10',
-    children: [{ text: '' }],
-  } as TElement);
 
   wrapper = ({ children }) => (
     <DndProvider backend={HTML5Backend}>{children}</DndProvider>
