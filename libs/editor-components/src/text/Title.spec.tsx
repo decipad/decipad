@@ -1,20 +1,38 @@
 import { ELEMENT_H1 } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 import { render, waitFor } from '@testing-library/react';
-import { createHeadingPlugin, createPlateEditor, Plate } from '@udecode/plate';
+import {
+  createHeadingPlugin,
+  createPlateEditor,
+  createPlugins,
+  Plate,
+  PlateEditor,
+  PlateProps,
+} from '@udecode/plate';
 import { Transforms } from 'slate';
 import { findDomNodePath } from '@decipad/slate-react-utils';
+import { Title } from './Title';
 
-it('shows a placeholder only when empty', async () => {
-  const editor = createPlateEditor();
-  const { getByText } = render(
-    <Plate
-      editor={editor}
-      initialValue={[{ type: ELEMENT_H1, children: [{ text: 'text' }] }]}
-      plugins={[createHeadingPlugin({ options: { levels: 1 } })]}
-      editableProps={{ scrollSelectionIntoView: noop }}
-    />
+let plateProps: PlateProps;
+let editor: PlateEditor;
+beforeEach(() => {
+  const plugins = createPlugins(
+    [createHeadingPlugin({ options: { levels: 1 } })],
+    {
+      components: {
+        [ELEMENT_H1]: Title,
+      },
+    }
   );
+  plateProps = {
+    editableProps: { scrollSelectionIntoView: noop },
+    initialValue: [{ type: ELEMENT_H1, children: [{ text: 'text' }] }],
+    plugins,
+  };
+  editor = createPlateEditor(plateProps);
+});
+it('shows a placeholder only when empty', async () => {
+  const { getByText } = render(<Plate {...plateProps} editor={editor} />);
   const h1Element = getByText('text').closest('h1');
 
   Transforms.insertText(editor, 'text2', {
@@ -39,15 +57,7 @@ it('shows a placeholder only when empty', async () => {
 });
 
 it('autofocuses on first render', async () => {
-  const editor = createPlateEditor();
-  const { getByRole } = render(
-    <Plate
-      editor={editor}
-      initialValue={[{ type: ELEMENT_H1, children: [{ text: 'text' }] }]}
-      plugins={[createHeadingPlugin({ options: { levels: 1 } })]}
-      editableProps={{ scrollSelectionIntoView: noop }}
-    />
-  );
+  const { getByRole } = render(<Plate {...plateProps} editor={editor} />);
 
   expect(document.activeElement).toBe(getByRole('textbox'));
   expect(editor.selection!.focus.path).toEqual([0, 0]);
