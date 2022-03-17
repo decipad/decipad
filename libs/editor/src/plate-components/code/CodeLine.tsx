@@ -24,7 +24,7 @@ export const CodeLine: types.PlateComponent = ({
 
   const computer = useComputer();
   const { id: lineId } = element;
-  const line = useResult(lineId ?? '');
+  const line = useResult(lineId);
 
   const lineResult = line?.results[0];
   const statement = computer.getStatement(lineId, 0);
