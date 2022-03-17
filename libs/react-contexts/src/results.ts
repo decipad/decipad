@@ -48,6 +48,10 @@ export const useResults = (): ResultsContextItem => {
   return resultsItem;
 };
 
+/**
+ * Obtain a code line's result from the results context.
+ * Errors are debounced if the cursor is in this line, for UX reasons.
+ * */
 export const useResult = (blockId: string): IdentifiedResult | null => {
   const subject = useContext(ResultsContext);
   const [result, setResult] = useState<IdentifiedResult | null>(null);

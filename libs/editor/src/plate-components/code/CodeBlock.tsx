@@ -17,12 +17,10 @@ export const CodeBlock: types.PlateComponent = ({
   }
 
   const { children: lines } = element;
-  const lastLineId = lines[lines.length - 1].id ?? '';
+  const lastLineId = lines[lines.length - 1].id;
 
-  const inBlockResult = useResult(lastLineId);
+  const lastLine = useResult(lastLineId)?.results?.[0];
 
-  // A code block has at least one line.
-  const lastLine = inBlockResult?.results?.[0];
   return (
     <div {...attributes}>
       <DraggableBlock blockKind="codeBlock" element={element}>
