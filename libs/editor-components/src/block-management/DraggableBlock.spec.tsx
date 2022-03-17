@@ -81,12 +81,15 @@ describe('when editor is in readOnly mode', () => {
 });
 
 it('can delete the block', () => {
-  plateProps.initialValue = [
-    { type: ELEMENT_PARAGRAPH, id: '0', children: [{ text: 'first' }] },
-    { type: ELEMENT_PARAGRAPH, id: '1', children: [{ text: 'second' }] },
-  ];
   const { getByTitle, getAllByTitle } = render(
-    <Plate {...plateProps} editor={editor} />,
+    <Plate
+      {...plateProps}
+      editor={editor}
+      initialValue={[
+        { type: ELEMENT_PARAGRAPH, id: '0', children: [{ text: 'first' }] },
+        { type: ELEMENT_PARAGRAPH, id: '1', children: [{ text: 'second' }] },
+      ]}
+    />,
     {
       wrapper,
     }

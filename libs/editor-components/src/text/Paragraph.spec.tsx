@@ -3,27 +3,40 @@ import { render, waitFor } from '@testing-library/react';
 import {
   createParagraphPlugin,
   createPlateEditor,
+  createPlugins,
   Plate,
+  PlateEditor,
+  PlateProps,
 } from '@udecode/plate';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { Transforms } from 'slate';
 import { findDomNodePath } from '@decipad/slate-react-utils';
+import { Paragraph } from './Paragraph';
 
 const wrapper: React.FC = ({ children }) => (
   <DndProvider backend={HTML5Backend}>{children}</DndProvider>
 );
 
+let plateProps: PlateProps;
+let editor: PlateEditor;
+beforeEach(() => {
+  const plugins = createPlugins([createParagraphPlugin()], {
+    components: {
+      [ELEMENT_PARAGRAPH]: Paragraph,
+    },
+  });
+  plateProps = {
+    initialValue: [{ type: ELEMENT_PARAGRAPH, children: [{ text: 'text' }] }],
+    plugins,
+  };
+  editor = createPlateEditor(plateProps);
+});
+
 it('shows a placeholder when empty and selected', async () => {
-  const editor = createPlateEditor();
-  const { getByText } = render(
-    <Plate
-      editor={editor}
-      initialValue={[{ type: ELEMENT_PARAGRAPH, children: [{ text: 'text' }] }]}
-      plugins={[createParagraphPlugin()]}
-    />,
-    { wrapper }
-  );
+  const { getByText } = render(<Plate {...plateProps} editor={editor} />, {
+    wrapper,
+  });
   const textElement = getByText('text');
   const paragraphElement = textElement.closest('p');
 
@@ -43,15 +56,9 @@ it('shows a placeholder when empty and selected', async () => {
 });
 
 it('does not show a placeholder when not empty', async () => {
-  const editor = createPlateEditor();
-  const { getByText } = render(
-    <Plate
-      editor={editor}
-      initialValue={[{ type: ELEMENT_PARAGRAPH, children: [{ text: 'text' }] }]}
-      plugins={[createParagraphPlugin()]}
-    />,
-    { wrapper }
-  );
+  const { getByText } = render(<Plate {...plateProps} editor={editor} />, {
+    wrapper,
+  });
   const textElement = getByText('text');
   const paragraphElement = textElement.closest('p');
 
@@ -67,17 +74,18 @@ it('does not show a placeholder when not empty', async () => {
 });
 
 it('does not show a placeholder when not selected', async () => {
-  const editor = createPlateEditor();
   const { getByText } = render(
     <Plate
+      {...plateProps}
       editor={editor}
       initialValue={[
         { type: ELEMENT_PARAGRAPH, children: [{ text: 'text' }] },
         { type: ELEMENT_PARAGRAPH, children: [{ text: 'other' }] },
       ]}
-      plugins={[createParagraphPlugin()]}
     />,
-    { wrapper }
+    {
+      wrapper,
+    }
   );
   const textElement = getByText('text');
   const paragraphElement = textElement.closest('p');
@@ -96,17 +104,18 @@ it('does not show a placeholder when not selected', async () => {
 });
 
 it('does not show a placeholder when selecting more than the paragraph', async () => {
-  const editor = createPlateEditor();
   const { getByText } = render(
     <Plate
+      {...plateProps}
       editor={editor}
       initialValue={[
         { type: ELEMENT_PARAGRAPH, children: [{ text: 'text' }] },
         { type: ELEMENT_PARAGRAPH, children: [{ text: 'other' }] },
       ]}
-      plugins={[createParagraphPlugin()]}
     />,
-    { wrapper }
+    {
+      wrapper,
+    }
   );
   const textElement = getByText('text');
   const paragraphElement = textElement.closest('p');
@@ -131,24 +140,20 @@ it('does not show a placeholder when selecting more than the paragraph', async (
 });
 
 it('does not show a placeholder when in readOnly mode', async () => {
-  const editor = createPlateEditor();
-  const { container } = render(
-    <Plate
-      editor={editor}
-      initialValue={[{ type: ELEMENT_PARAGRAPH, children: [{ text: '' }] }]}
-      plugins={[createParagraphPlugin()]}
-      editableProps={{
-        readOnly: true,
-      }}
-    />,
-    { wrapper }
-  );
+  plateProps.editableProps = {
+    readOnly: true,
+  };
+  editor = createPlateEditor(plateProps);
+  const { editor: _editor, ...restProps } = plateProps;
+  const { container } = render(<Plate {...restProps} editor={editor} />, {
+    wrapper,
+  });
   const paragraphElement = container.querySelector('p')!;
 
   Transforms.select(editor, {
     path: findDomNodePath(editor, paragraphElement),
     offset: 0,
   });
-  await waitFor(() => expect(paragraphElement).toHaveTextContent(/^$/));
+  await waitFor(() => expect(paragraphElement).toHaveTextContent('text'));
   expect(paragraphElement).not.toHaveAttribute('aria-placeholder');
 });
