@@ -20,6 +20,7 @@ const iconStyles = css({
 });
 
 const rightSlotStyles = css({
+  display: 'grid',
   '& > svg': {
     height: '16px',
     width: '16px',
