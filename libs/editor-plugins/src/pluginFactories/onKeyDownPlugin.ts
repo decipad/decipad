@@ -1,4 +1,8 @@
-import { createPluginFactory, KeyboardHandler } from '@udecode/plate';
+import {
+  createPluginFactory,
+  KeyboardHandler,
+  PlatePlugin,
+} from '@udecode/plate';
 
 type OnKeyDownFactoryArgs = {
   name: string;
@@ -8,7 +12,7 @@ type OnKeyDownFactoryArgs = {
 export const createOnKeyDownPluginFactory = ({
   name,
   plugin,
-}: OnKeyDownFactoryArgs): ReturnType<typeof createPluginFactory> =>
+}: OnKeyDownFactoryArgs): (() => PlatePlugin) =>
   createPluginFactory({
     key: name,
     handlers: {

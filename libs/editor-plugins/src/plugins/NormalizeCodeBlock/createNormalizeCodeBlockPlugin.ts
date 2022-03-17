@@ -74,6 +74,6 @@ const normalizeCodeBlock = (editor: Editor) => (entry: NodeEntry) => {
 };
 
 export const createNormalizeCodeBlockPlugin = createNormalizerPluginFactory({
-  name: 'CREATE_NORMALIZE_CODE_BLOCK_PLUGIN',
+  name: 'NORMALIZE_CODE_BLOCK_PLUGIN',
   plugin: normalizeCodeBlock,
 });

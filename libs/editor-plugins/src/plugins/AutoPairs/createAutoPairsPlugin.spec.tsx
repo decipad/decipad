@@ -4,7 +4,8 @@ import { createAutoPairsPlugin } from './createAutoPairsPlugin';
 
 const insert = (editor: TEditor, key: string) => {
   const event = new KeyboardEvent('keydown', { key, cancelable: true });
-  createAutoPairsPlugin().onKeyDown?.(editor)(event);
+  // @ts-expect-error DOM KeyboardEvent vs React event
+  createAutoPairsPlugin().handlers?.onKeyDown?.(editor)(event);
   if (!event.defaultPrevented) {
     switch (true) {
       case '()[]{}'.includes(key):

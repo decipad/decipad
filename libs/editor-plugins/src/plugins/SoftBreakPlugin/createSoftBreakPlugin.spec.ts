@@ -49,7 +49,8 @@ describe('code lines', () => {
       key: 'enter',
       cancelable: true,
     });
-    createSoftBreakPlugin().onKeyDown(editor)(event);
+    // @ts-expect-error DOM KeyboardEvent vs React event
+    createSoftBreakPlugin()?.handlers?.onKeyDown(editor)(event);
 
     expect(editor.children).toMatchObject([
       {
@@ -71,7 +72,8 @@ describe('code lines', () => {
       key: 'enter',
       cancelable: true,
     });
-    createSoftBreakPlugin().onKeyDown(editor)(event);
+    // @ts-expect-error DOM KeyboardEvent vs React event
+    createSoftBreakPlugin().handlers?.onKeyDown(editor)(event);
 
     expect(editor.children).toMatchObject([
       {
@@ -94,7 +96,8 @@ describe('code lines', () => {
         key: 'enter',
         cancelable: true,
       });
-      createSoftBreakPlugin().onKeyDown(editor)(event);
+      // @ts-expect-error DOM KeyboardEvent vs React event
+      createSoftBreakPlugin().handlers?.onKeyDown(editor)(event);
       expect(editor.children).toMatchObject([
         {
           type: 'code_block',
@@ -109,7 +112,8 @@ describe('code lines', () => {
         focus: { path: [0, 0, 0], offset: '[1, 2'.length },
       };
 
-      createSoftBreakPlugin().onKeyDown(editor)(event);
+      // @ts-expect-error DOM KeyboardEvent vs React event
+      createSoftBreakPlugin().handlers?.onKeyDown(editor)(event);
       const backwardSelection = editor.children;
 
       expect(forwardSelection).toEqual(backwardSelection);

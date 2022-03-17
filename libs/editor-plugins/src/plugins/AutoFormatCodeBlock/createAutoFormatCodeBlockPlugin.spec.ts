@@ -1,24 +1,22 @@
-import { createPlateEditor, PlatePlugin } from '@udecode/plate';
+import { createPlateEditor, PlateEditor, PlatePlugin } from '@udecode/plate';
 import {
   Element,
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
   ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
-import { Editor, Node } from 'slate';
+import { Node } from 'slate';
+import React from 'react';
 import { createNormalizeCodeBlockPlugin } from '../NormalizeCodeBlock/createNormalizeCodeBlockPlugin';
 import { createAutoFormatCodeBlockPlugin } from './createAutoFormatCodeBlockPlugin';
 
-let editor: Editor;
+let editor: PlateEditor;
 let plugin: PlatePlugin;
 beforeEach(() => {
-  editor = createPlateEditor({
-    plugins: [
-      createAutoFormatCodeBlockPlugin(),
-      createNormalizeCodeBlockPlugin(),
-    ],
-  });
   plugin = createAutoFormatCodeBlockPlugin();
+  editor = createPlateEditor({
+    plugins: [plugin, createNormalizeCodeBlockPlugin()],
+  });
 });
 
 const makeParagraph = (text: string): Element[] =>
@@ -70,7 +68,7 @@ const pressKey = (
   });
 
   // @ts-expect-error DOM KeyboardEvent vs React event
-  plugin.onKeyDown?.(editor as SPEditor)(event);
+  plugin.handlers.onKeyDown!(editor)(event as unknown as React.KeyboardEvent);
 
   if (!event.defaultPrevented && !modifierKeys.altKey) {
     switch (key) {
@@ -118,7 +116,7 @@ describe('Auto format code block plugin', () => {
     renderEditorParagraph('hello ');
     pressKey('=');
     pressKey('Backspace');
-    expect(editor.children).toEqual(makeParagraph('hello ='));
+    expect(editor.children).toMatchObject(makeParagraph('hello ='));
   });
 
   it('goes back to an empty paragraph when pressing equal and backspace', () => {

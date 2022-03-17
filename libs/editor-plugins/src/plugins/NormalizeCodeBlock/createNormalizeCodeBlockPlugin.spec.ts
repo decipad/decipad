@@ -4,15 +4,23 @@ import {
   ELEMENT_CODE_LINE,
   ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
-import { createPlateEditor, TDescendant, TElement } from '@udecode/plate';
+import {
+  createPlateEditor,
+  createPlugins,
+  PlateEditor,
+  TDescendant,
+  TElement,
+  TNode,
+} from '@udecode/plate';
 import { Descendant, Editor } from 'slate';
 import { createNormalizeCodeBlockPlugin } from './createNormalizeCodeBlockPlugin';
 import { codeLine, emptyCodeBlock, exampleCodeBlock } from './testUtils';
 
-let editor: Editor;
+let editor: PlateEditor;
 beforeEach(() => {
+  const plugins = createPlugins([createNormalizeCodeBlockPlugin()]);
   editor = createPlateEditor({
-    plugins: [createNormalizeCodeBlockPlugin()],
+    plugins,
   });
 });
 
@@ -22,9 +30,8 @@ describe('in a code block', () => {
       {
         type: ELEMENT_CODE_BLOCK,
         children: [{ text: 'code' }],
-      },
-    ] as TDescendant[];
-
+      } as TNode,
+    ];
     Editor.normalize(editor, { force: true });
     expect(editor.children).toEqual([
       {

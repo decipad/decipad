@@ -1,18 +1,18 @@
-import { createPluginFactory, WithOverride } from '@udecode/plate';
+import { PlateEditor, createPluginFactory, WithOverride } from '@udecode/plate';
 import { Editor, NodeEntry } from 'slate';
 
 type NormalizerPlugin = (editor: Editor) => (entry: NodeEntry) => boolean;
 
 const withNormalizerOverride = (plugin: NormalizerPlugin): WithOverride => {
-  return (editor) => {
-    const { normalize } = editor;
+  return (editor: PlateEditor) => {
+    const { normalizeNode } = editor;
     const newNormalize = plugin(editor);
     // eslint-disable-next-line no-param-reassign
-    editor.normalize = (entry: NodeEntry) => {
+    editor.normalizeNode = (entry: NodeEntry) => {
       if (newNormalize(entry)) {
         return;
       }
-      return normalize(entry);
+      return normalizeNode(entry);
     };
     return editor;
   };
