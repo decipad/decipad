@@ -5,11 +5,11 @@ import { AST } from '..';
 import { Context } from '../infer';
 import { build as t, InferError } from '../type';
 import { getDefined, getIdentifierString, getInstanceof } from '../utils';
-import { inferTableColumn } from './inference';
 import { Realm, Value } from '../interpreter';
 import { getColumnLike, Table } from '../interpreter/Value';
-import { evaluateTableColumn } from './interpret';
 import { pushStackAndPrevious } from '../infer/context';
+import { inferTableColumn } from './inference';
+import { evaluateTableColumn } from './evaluate';
 
 export async function inferColumnAssign(
   ctx: Context,
