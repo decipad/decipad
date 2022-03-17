@@ -1,6 +1,6 @@
 import { getDefined, zip } from '@decipad/utils';
 import { AST } from '..';
-import { refersToOtherColumnsByName } from '../infer/table';
+import { refersToOtherColumnsByName } from '../tables/inference';
 import {
   walk,
   getIdentifierString,

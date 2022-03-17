@@ -4,8 +4,8 @@ import { produce } from 'immer';
 import type { AST } from '..';
 import { Type, build as t, InferError } from '../type';
 import { equalOrUnknown, getIdentifierString, getOfType, walk } from '../utils';
-import { inferExpression, linkToAST } from '.';
-import { Context, pushStackAndPrevious } from './context';
+import { inferExpression, linkToAST } from '../infer';
+import { Context, pushStackAndPrevious } from '../infer/context';
 import { linearizeType } from '../dimtools/common';
 
 const coerceIndices = (
