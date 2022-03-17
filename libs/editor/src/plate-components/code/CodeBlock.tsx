@@ -17,7 +17,7 @@ export const CodeBlock: types.PlateComponent = ({
   }
 
   const { children: lines } = element;
-  const lastLineId = lines[lines.length - 1].id ?? '';
+  const lastLineId = lines[lines.length - 1].id;
 
   const inBlockResult = useResult(lastLineId);
 
