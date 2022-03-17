@@ -33,27 +33,26 @@ beforeEach(() => {
     },
   });
 
-  const platePropsBefore = {
+  plateProps = {
     editableProps: { scrollSelectionIntoView: noop },
     initialValue: [{ type: ELEMENT_PARAGRAPH, children: [{ text: '/' }] }],
     plugins,
   };
 
-  editor = createPlateEditor(platePropsBefore);
+  editor = createPlateEditor(plateProps);
 
-  plateProps = {
-    ...platePropsBefore,
-    editor,
-  };
   wrapper = ({ children }) => (
     <DndProvider backend={HTML5Backend}>{children}</DndProvider>
   );
 });
 
 it('renders the menu when typing in the selected paragraph starting with a /', async () => {
-  const { getByText, findByText } = render(<Plate {...plateProps} />, {
-    wrapper,
-  });
+  const { getByText, findByText } = render(
+    <Plate {...plateProps} editor={editor} />,
+    {
+      wrapper,
+    }
+  );
 
   act(() => {
     ReactEditor.focus(editor);
@@ -69,7 +68,7 @@ it('renders the menu when typing in the selected paragraph starting with a /', a
 });
 it('does not render the menu when the editor is not focused', async () => {
   const { getByText, queryByText, findByText } = render(
-    <Plate {...plateProps} />,
+    <Plate {...plateProps} editor={editor} />,
     { wrapper }
   );
 
@@ -84,7 +83,7 @@ it('does not render the menu when the editor is not focused', async () => {
 });
 it('does not render the menu when the paragraph is not selected', async () => {
   const { getByText, queryByText, findByText } = render(
-    <Plate {...plateProps} />,
+    <Plate {...plateProps} editor={editor} />,
     { wrapper }
   );
 
@@ -103,7 +102,7 @@ it('does not render the menu when the paragraph is not selected', async () => {
 });
 it('does not render the menu before typing', async () => {
   const { getByText, queryByText, findByText } = render(
-    <Plate {...plateProps} />,
+    <Plate {...plateProps} editor={editor} />,
     { wrapper }
   );
 
@@ -122,7 +121,7 @@ it.each([' /cmd', '/cmd#', '/42'])(
   'does not render the menu for the non-command text "%s"',
   async (text) => {
     const { getByText, queryByText, findByText } = render(
-      <Plate {...plateProps} />,
+      <Plate {...plateProps} editor={editor} />,
       { wrapper }
     );
 
@@ -151,9 +150,12 @@ it.each([' /cmd', '/cmd#', '/42'])(
 
 describe('the menu', () => {
   it('is scrolled into view on opening', async () => {
-    const { getByText, findByText } = render(<Plate {...plateProps} />, {
-      wrapper,
-    });
+    const { getByText, findByText } = render(
+      <Plate {...plateProps} editor={editor} />,
+      {
+        wrapper,
+      }
+    );
 
     act(() => {
       ReactEditor.focus(editor);
@@ -172,9 +174,12 @@ describe('the menu', () => {
   });
 
   it('is scrolled into view when typing', async () => {
-    const { getByText, findByText } = render(<Plate {...plateProps} />, {
-      wrapper,
-    });
+    const { getByText, findByText } = render(
+      <Plate {...plateProps} editor={editor} />,
+      {
+        wrapper,
+      }
+    );
 
     act(() => {
       ReactEditor.focus(editor);
@@ -201,7 +206,7 @@ describe('the menu', () => {
 describe('the escape key', () => {
   it('hides the menu until typing again', async () => {
     const { getByText, queryByText, findByText } = render(
-      <Plate {...plateProps} />,
+      <Plate {...plateProps} editor={editor} />,
       { wrapper }
     );
 
@@ -223,9 +228,12 @@ describe('the escape key', () => {
   });
 
   it('does not hide the menu while holding shift', async () => {
-    const { getByText, findByText } = render(<Plate {...plateProps} />, {
-      wrapper,
-    });
+    const { getByText, findByText } = render(
+      <Plate {...plateProps} editor={editor} />,
+      {
+        wrapper,
+      }
+    );
 
     act(() => {
       ReactEditor.focus(editor);
@@ -243,9 +251,12 @@ describe('the escape key', () => {
 });
 
 it('executes a command on click', async () => {
-  const { getByText, findByText } = render(<Plate {...plateProps} />, {
-    wrapper,
-  });
+  const { getByText, findByText } = render(
+    <Plate {...plateProps} editor={editor} />,
+    {
+      wrapper,
+    }
+  );
 
   act(() => {
     ReactEditor.focus(editor);
@@ -266,7 +277,7 @@ it('executes a command on click', async () => {
 
 it('uses the text after the slash to search for commands', async () => {
   const { getByText, queryByText, findByText } = render(
-    <Plate {...plateProps} />,
+    <Plate {...plateProps} editor={editor} />,
     { wrapper }
   );
 

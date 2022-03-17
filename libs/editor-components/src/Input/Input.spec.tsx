@@ -21,7 +21,7 @@ import { HTML5Backend } from 'react-dnd-html5-backend';
 import { Input } from './Input';
 
 const fakeInputPlugin: PlatePlugin = {
-  key: 'text input plugin',
+  key: 'test input plugin',
   type: ELEMENT_INPUT,
   isElement: true,
   component: Input,
