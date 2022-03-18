@@ -10,8 +10,8 @@ type Action =
   | { action: 'navigation'; props: { item: string | undefined } }
   // Editor actions
   | { action: 'notebook: copy secret'; props?: undefined }
-  | { action: 'notebook: "Need help?"'; props?: undefined }
-  | { action: 'notebook>error: "Check our docs'; props?: undefined }
+  | { action: 'notebook: need help?'; props?: undefined }
+  | { action: 'notebook>error: check our docs'; props?: undefined }
   | { action: 'slash command'; props: { command: string } };
 
 export type ActionEvent = {
