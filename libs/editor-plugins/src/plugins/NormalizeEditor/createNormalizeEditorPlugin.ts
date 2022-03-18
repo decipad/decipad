@@ -1,16 +1,8 @@
 /* eslint-disable no-param-reassign */
 import {
-  ELEMENT_BLOCKQUOTE,
-  ELEMENT_CODE_BLOCK,
-  ELEMENT_FETCH,
   ELEMENT_H1,
-  ELEMENT_H2,
-  ELEMENT_H3,
-  ELEMENT_OL,
   ELEMENT_PARAGRAPH,
-  ELEMENT_PLOT,
-  ELEMENT_TABLE_INPUT,
-  ELEMENT_UL,
+  topLevelBlockKinds as allowedTopLevelBlockTypes,
 } from '@decipad/editor-types';
 import {
   insertNodes,
@@ -22,20 +14,6 @@ import {
 } from '@udecode/plate';
 import { Editor, Node, NodeEntry, Transforms } from 'slate';
 import { createNormalizerPluginFactory } from '../../pluginFactories';
-
-const allowedTopLevelBlockTypes = [
-  ELEMENT_H1,
-  ELEMENT_H2,
-  ELEMENT_H3,
-  ELEMENT_PARAGRAPH,
-  ELEMENT_BLOCKQUOTE,
-  ELEMENT_CODE_BLOCK,
-  ELEMENT_UL,
-  ELEMENT_OL,
-  ELEMENT_TABLE_INPUT,
-  ELEMENT_FETCH,
-  ELEMENT_PLOT,
-];
 
 const normalizeEditor = (editor: Editor) => (entry: NodeEntry) => {
   const [node, path] = entry as NodeEntry<TNode>;
