@@ -1,5 +1,6 @@
+import { ClientEventsContext } from '@decipad/client-events';
 import { css } from '@emotion/react';
-import { FC, ReactNode } from 'react';
+import { FC, ReactNode, useContext } from 'react';
 import { cssVar, p14Regular, setCssVar } from '../../primitives';
 import { Anchor } from '../../utils';
 
@@ -68,6 +69,8 @@ export const NavigationItem = ({
   onClick,
 }: NavigationItemProps): ReturnType<FC> => {
   const styledIcon = icon && <span css={iconStyles}>{icon}</span>;
+  const clientEvent = useContext(ClientEventsContext);
+
   return (
     <div css={containerStyles}>
       {onClick ? (
@@ -81,6 +84,14 @@ export const NavigationItem = ({
           activeStyles={activeStyles}
           href={href}
           exact={exact}
+          // Analytics
+          onClick={() =>
+            clientEvent({
+              type: 'action',
+              action: 'navigation',
+              props: { item: href },
+            })
+          }
         >
           {styledIcon}
           {children}
