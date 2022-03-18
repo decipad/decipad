@@ -6,6 +6,8 @@ type Action =
   | { action: 'notebook shared'; props: { url: string } }
   // Workspace
   | { action: 'navigation'; props: { item: string | undefined } }
+  // Visitor
+  | { action: 'notebook: try decipad'; props?: undefined }
   // Editor actions
   | { action: 'notebook>numberField: update'; props: { isReadOnly: boolean } }
   | { action: 'notebook: copy secret'; props?: undefined }
