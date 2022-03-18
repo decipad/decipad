@@ -2,7 +2,7 @@ import { getText, PlatePlugin, TDescendant } from '@udecode/plate';
 import { NodeEntry, Range } from 'slate';
 import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
-import { CodeVariable } from '../../plate-components';
+import { CodeVariable } from '@decipad/editor-components';
 import { getVariableRanges } from './getVariableRanges';
 
 const IS_CODE_VARIABLE = 'IS_CODE_VARIABLE';

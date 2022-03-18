@@ -1,5 +1,5 @@
 import { ComponentProps } from 'react';
-import type { CodeErrorHighlight } from '../../plate-components';
+import type { CodeErrorHighlight } from '@decipad/editor-components';
 
 export interface SyntaxErrorAnnotation {
   isSyntaxError: true;

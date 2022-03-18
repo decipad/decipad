@@ -1,6 +1,6 @@
 import { TText } from '@udecode/plate';
 import { ComponentProps } from 'react';
-import { CodeErrorHighlight } from '../../plate-components';
+import { CodeErrorHighlight } from '@decipad/editor-components';
 
 export interface SyntaxErrorAnnotation {
   isSyntaxError: true;
