@@ -2,12 +2,12 @@ import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
 import { TDescendant } from '@udecode/plate';
 import { NodeEntry } from 'slate';
 import { CodeErrorHighlight } from '@decipad/editor-components';
-import { createInteractiveComponentPluginFactory } from '../../pluginFactories';
+import { createLanguageComponentPluginFactory } from '../../pluginFactories';
 import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
 import { hasSyntaxError } from './hasSyntaxError';
 
 export const createSyntaxErrorHighlightPlugin =
-  createInteractiveComponentPluginFactory({
+  createLanguageComponentPluginFactory({
     name: 'SYNTAX_ERROR_HIGHLIGHT',
     type: ELEMENT_CODE_LINE,
     leaf: true,
