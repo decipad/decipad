@@ -4,11 +4,10 @@ type Action =
   | { action: 'notebook deleted'; props?: undefined }
   | { action: 'notebook created'; props?: undefined }
   | { action: 'notebook shared'; props: { url: string } }
-  // Notebook visitor
-  | { action: 'notebook visitor'; props: { signal: string } }
   // Workspace
   | { action: 'navigation'; props: { item: string | undefined } }
   // Editor actions
+  | { action: 'notebook>numberField: update'; props: { isReadOnly: boolean } }
   | { action: 'notebook: copy secret'; props?: undefined }
   | { action: 'notebook: need help?'; props?: undefined }
   | { action: 'notebook>error: check our docs'; props?: undefined }
