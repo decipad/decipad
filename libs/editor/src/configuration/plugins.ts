@@ -22,12 +22,10 @@ import {
   createDndPlugin,
   createExitBreakPlugin,
   createHeadingPlugin,
-  createHistoryPlugin,
   createListPlugin,
   createNodeIdPlugin,
   createParagraphPlugin,
   createPlugins,
-  createReactPlugin,
   createResetNodePlugin,
   createTrailingBlockPlugin,
 } from '@udecode/plate';
@@ -39,10 +37,6 @@ import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 
 export const plugins = createPlugins(
   [
-    // fundamentals
-    createReactPlugin(),
-    createHistoryPlugin(),
-
     // Sentry plugin
     createSentryBreadcrumbsPlugin(),
 
