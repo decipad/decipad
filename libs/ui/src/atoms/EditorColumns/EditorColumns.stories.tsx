@@ -17,9 +17,9 @@ export default {
   args,
 } as Meta;
 
-export const Normal: Story<typeof args> = (args) => (
+export const Normal: Story<typeof args> = (props) => (
   <EditorColumns>
-    {Array.from({ length: args.numberOfColumns }).map((_, i) => (
+    {Array.from({ length: props.numberOfColumns }).map((_, i) => (
       <span key={i}>{lorem}</span>
     ))}
   </EditorColumns>
