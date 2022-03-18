@@ -1,4 +1,5 @@
-import { ComputeRequest } from '@decipad/language';
+import { Editor } from '@decipad/editor-types';
+import { ComputeRequest, getDelayedBlockId } from '@decipad/language';
 import {
   createSyntaxErrorHighlightPlugin,
   InputPlugin,
@@ -7,15 +8,20 @@ import {
   ResultsContext,
   useResults,
   useComputer,
+  ResultsContextItem,
 } from '@decipad/react-contexts';
-import { Editor } from '@decipad/editor-types';
 import { captureException } from '@sentry/react';
 import { createPlugins, PlatePlugin, usePlateEditorRef } from '@udecode/plate';
 import { dequal } from 'dequal';
-import { ContextType, useEffect, useMemo, useState } from 'react';
-import { BehaviorSubject, Subject } from 'rxjs';
-import { concatMap, debounceTime, distinctUntilChanged } from 'rxjs/operators';
-import { delayErrors } from './delayErrors';
+import { ContextType, useEffect, useMemo, useState, useRef } from 'react';
+import { EMPTY, Subject } from 'rxjs';
+import {
+  concatMap,
+  debounceTime,
+  distinctUntilChanged,
+  map,
+  shareReplay,
+} from 'rxjs/operators';
 import { createCursorsPlugin } from './cursorsPlugin';
 import { createUpdateComputerPlugin } from './updateComputerPlugin';
 
@@ -31,67 +37,57 @@ interface useLanguagePluginProps {
 export const useLanguagePlugin = ({
   editorId,
 }: useLanguagePluginProps): UseLanguagePluginRet => {
+  const editor = usePlateEditorRef(editorId) as Editor;
   const computer = useComputer();
   const defaultResults = useResults();
-  const [results, setResults] = useState(defaultResults);
+  const [results, setResults] =
+    useState<ContextType<typeof ResultsContext>>(EMPTY);
 
   const [computeRequests] = useState(() => new Subject<ComputeRequest>());
-  const [cursors] = useState(() => new BehaviorSubject<string | null>(null));
-  const editor = usePlateEditorRef(editorId) as Editor;
+  const cursorBlockIdRef = useRef<string | null>(null);
+  const previousResultRef = useRef<ResultsContextItem>(defaultResults);
 
   // Get some computation results based on evaluation requests
   useEffect(() => {
-    const sub = computeRequests
-      .pipe(
-        // Debounce to give React an easier time
-        debounceTime(100),
-        // Make sure the new request is actually different
-        distinctUntilChanged((prevReq, req) => dequal(prevReq, req)),
-        // Compute me some computes!
-        concatMap((req) => computer.compute(req)),
-        delayErrors({
-          distinctCursor$: cursors.pipe(distinctUntilChanged()),
-          getCursor: () => cursors.getValue(),
-        })
-      )
-      // Catch all errors here
-      .subscribe({
-        next: (res) => {
-          if (res.type === 'compute-panic') {
-            setResults(defaultResults);
-            captureException(new Error(res.message));
-          } else {
-            setResults((previous) => {
-              const blockResultsKv = res.updates.map((newResult) => {
-                const previousResult = previous.blockResults[newResult.blockId];
+    const results$ = computeRequests.pipe(
+      // Debounce to give React an easier time
+      debounceTime(100),
+      // Make sure the new request is actually different
+      distinctUntilChanged((prevReq, req) => dequal(prevReq, req)),
+      // Compute me some computes!
+      concatMap((req) => computer.compute(req)),
+      map((res): ResultsContextItem => {
+        if (res.type === 'compute-panic') {
+          captureException(new Error(res.message));
+          return defaultResults;
+        }
+        const blockResults = Object.fromEntries(
+          res.updates.map((result) => [result.blockId, result])
+        );
 
-                // Stabilize newResult here -- it'll be equal but not ===
-                // Don't trigger a re-render for results tables and whatnot
-                const value = dequal(previousResult, newResult)
-                  ? previousResult
-                  : newResult;
+        return {
+          blockResults,
+          indexLabels: res.indexLabels,
+          delayedResultBlockId: getDelayedBlockId(
+            res,
+            cursorBlockIdRef.current
+          ),
+        };
+      }),
+      shareReplay(1)
+    );
 
-                return [newResult.blockId, value];
-              });
+    setResults(results$);
 
-              return {
-                blockResults: Object.fromEntries(blockResultsKv),
-                indexLabels: res.indexLabels,
-              };
-            });
-          }
-        },
-        error: captureException,
-      });
-
-    return () => {
-      sub.unsubscribe();
-    };
-  }, [computeRequests, cursors, computer, defaultResults]);
+    const previousResultSub = results$.subscribe((result) => {
+      previousResultRef.current = result;
+    });
+    return () => previousResultSub.unsubscribe();
+  }, [computeRequests, computer, defaultResults]);
 
   const env = useMemo(
-    () => ({ editor, results, computer }),
-    [editor, results, computer]
+    () => ({ editor, results: defaultResults, computer }),
+    [editor, defaultResults, computer]
   );
 
   return {
@@ -102,11 +98,11 @@ export const useLanguagePlugin = ({
           InputPlugin,
 
           // other plugins:
-          createCursorsPlugin({ cursors }),
+          createCursorsPlugin({ cursorBlockIdRef }),
           createSyntaxErrorHighlightPlugin(env),
           createUpdateComputerPlugin({ computeRequests }),
         ]),
-      [env, cursors, computeRequests]
+      [env, cursorBlockIdRef, computeRequests]
     ),
     results,
   };

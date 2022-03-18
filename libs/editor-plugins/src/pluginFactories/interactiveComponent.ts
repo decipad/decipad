@@ -7,12 +7,12 @@ import {
 import { NodeEntry, Range } from 'slate';
 import { Computer } from '@decipad/language';
 import { Editor } from '@decipad/editor-types';
-import type { ResultsContextValue } from '@decipad/react-contexts';
+import type { ResultsContextItem } from '@decipad/react-contexts';
 
-interface Environment {
+export interface Environment {
   computer: Computer;
   editor: Editor;
-  results: ResultsContextValue;
+  results: ResultsContextItem;
 }
 
 type WithEnvironment<T> = (env: Environment) => T;
@@ -29,15 +29,7 @@ interface InteractiveComponentProps {
   component: InteractiveComponent;
 }
 
-export interface InteractiveComponentFactoryProps {
-  computer: Computer;
-  editor: Editor;
-  results: ResultsContextValue;
-}
-
-type InteractiveComponentFactory = (
-  props: InteractiveComponentFactoryProps
-) => PlatePlugin;
+type InteractiveComponentFactory = (props: Environment) => PlatePlugin;
 
 export const createInteractiveComponentPluginFactory =
   ({

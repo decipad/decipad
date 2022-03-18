@@ -1,20 +1,19 @@
 import { PlatePlugin } from '@udecode/plate';
-import { Subject } from 'rxjs';
+import { MutableRefObject } from 'react';
 import { getCursorPos } from './getCursorPos';
 
-type CursorsSubject = Subject<string | null>;
-
 export interface CursorsPluginProps {
-  cursors: CursorsSubject;
+  cursorBlockIdRef: MutableRefObject<string | null>;
 }
 
 export const createCursorsPlugin = ({
-  cursors,
+  cursorBlockIdRef,
 }: CursorsPluginProps): PlatePlugin => ({
   key: 'UPDATE_CURSORS_PLUGIN',
   handlers: {
     onChange: (editor) => () => {
-      cursors.next(getCursorPos(editor));
+      // eslint-disable-next-line no-param-reassign
+      cursorBlockIdRef.current = getCursorPos(editor);
     },
   },
 });

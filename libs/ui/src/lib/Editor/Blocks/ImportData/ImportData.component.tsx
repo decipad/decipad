@@ -1,5 +1,5 @@
 import { InferError } from '@decipad/language';
-import { useResults } from '@decipad/react-contexts';
+import { useResult } from '@decipad/react-contexts';
 import { getDefined } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { PlatePluginComponent } from '@udecode/plate';
@@ -50,7 +50,6 @@ export const ImportDataElement: PlatePluginComponent = ({
   children,
 }) => {
   const blocks = useContext<ProgramBlocksContextValue>(ProgramBlocksContext);
-  const { blockResults: blocksResults } = useResults();
   const { createOrUpdateExternalData } = useContext(
     ExternalAuthenticationContext
   );
@@ -68,7 +67,7 @@ export const ImportDataElement: PlatePluginComponent = ({
     'data-auth-url': authUrl,
   } = element;
 
-  const blockResults = blocksResults && blocksResults[blockId];
+  const blockResults = useResult(blockId);
   const firstResultError = blockResults?.results?.find(
     (r) => !r.value && r?.type?.kind === 'type-error'
   );
