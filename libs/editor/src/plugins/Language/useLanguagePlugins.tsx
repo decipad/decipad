@@ -2,7 +2,8 @@ import { Editor } from '@decipad/editor-types';
 import { ComputeRequest, getDelayedBlockId } from '@decipad/language';
 import {
   createSyntaxErrorHighlightPlugin,
-  InputPlugin,
+  createInputPlugin,
+  createInteractiveTablePlugin,
 } from '@decipad/editor-plugins';
 import {
   ResultsContext,
@@ -95,7 +96,8 @@ export const useLanguagePlugin = ({
       () =>
         createPlugins([
           // custom element extension plugins:
-          InputPlugin,
+          createInputPlugin(),
+          createInteractiveTablePlugin(),
 
           // other plugins:
           createCursorsPlugin({ cursorBlockIdRef }),

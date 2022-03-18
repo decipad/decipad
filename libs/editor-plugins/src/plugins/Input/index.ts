@@ -1,1 +1,1 @@
-export * from './InputPlugin';
+export * from './createInputPlugin';
