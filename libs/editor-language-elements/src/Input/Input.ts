@@ -8,7 +8,7 @@ import { InteractiveLanguageElement } from '../types';
 import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
 
 export const Input: InteractiveLanguageElement = {
-  type: ELEMENT_CODE_BLOCK,
+  type: ELEMENT_INPUT,
   resultsInNameAndExpression: true,
   getNameAndExpressionFromElement: weakMapMemoizeInteractiveElementOutput(
     (element: Element) => {
