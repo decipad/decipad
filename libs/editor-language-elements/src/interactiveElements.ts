@@ -1,17 +1,10 @@
 import { InteractiveLanguageElement } from './types';
-import { Input } from './Input';
-import { Table } from './Table';
-import { CodeBlock } from './CodeBlock';
-import { Plot } from './Plot';
-
+import * as interactiveLanguageElements from './elements';
 // Register new interactive elements here:
 
-const interactiveElements: InteractiveLanguageElement[] = [
-  CodeBlock,
-  Input,
-  Table,
-  Plot,
-];
+const interactiveElements = Object.values(
+  interactiveLanguageElements
+) as InteractiveLanguageElement[];
 
 type InteractiveElementRegistry = Record<string, InteractiveLanguageElement>;
 
