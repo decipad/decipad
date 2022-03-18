@@ -25,7 +25,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const syntaxError = getSyntaxError(line);
 
   return (
-    <div {...attributes}>
+    <div {...attributes} style={{ backgroundColor: 'pink' }}>
       <organisms.CodeLine
         displayInline={!computer.isLiteralValueOrAssignment(statement)}
         result={lineResult}

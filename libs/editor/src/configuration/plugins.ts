@@ -16,6 +16,8 @@ import {
   createLinkPlugin,
   createInputPlugin,
   createInteractiveTablePlugin,
+  createCodeBlockPlugin,
+  createCodeLinePlugin,
 } from '@decipad/editor-plugins';
 import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import {
@@ -72,6 +74,8 @@ export const plugins = createPlugins(
     createLinkPlugin(),
     createAutoformatPlugin({ options: { rules: autoformatRules } }),
     createAutoFormatCodeBlockPlugin(),
+    createCodeBlockPlugin(),
+    createCodeLinePlugin(),
 
     // code editing
     createAutoPairsPlugin(),

@@ -47,6 +47,7 @@ export const components: PlateComponents = {
   [ELEMENT_H1]: Title,
   [ELEMENT_H2]: Heading1,
   [ELEMENT_H3]: Heading2,
+
   // Text blocks
   [ELEMENT_PARAGRAPH]: SlashCommandsParagraph,
   [ELEMENT_BLOCKQUOTE]: Blockquote,
