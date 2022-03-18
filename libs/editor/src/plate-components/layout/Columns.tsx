@@ -17,7 +17,7 @@ export const Columns: types.PlateComponent = ({
 
   return (
     <div {...attributes}>
-      <DraggableBlock blockKind="columns" element={element}>
+      <DraggableBlock blockKind="interactive" element={element}>
         <atoms.EditorColumns>{children}</atoms.EditorColumns>
       </DraggableBlock>
     </div>

@@ -1,4 +1,4 @@
-import { h1, h2, p13Medium, p16Regular, TypographyStyles } from '../primitives';
+import { h1, h2, p16Regular, TypographyStyles } from '../primitives';
 
 interface VerticalAlignmentData {
   paddingTop: string;
@@ -35,13 +35,6 @@ export const editorTable: VerticalAlignmentData = {
 export const plot: VerticalAlignmentData = {
   paddingTop: '16px',
 };
-
 export const interactive: VerticalAlignmentData = {
-  paddingTop: '46px',
-  typography: p13Medium,
-};
-
-export const columns: VerticalAlignmentData = {
-  paddingTop: '46px',
-  typography: p13Medium,
+  paddingTop: '34px',
 };

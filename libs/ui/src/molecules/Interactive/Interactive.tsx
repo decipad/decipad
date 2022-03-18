@@ -13,6 +13,7 @@ import {
   setCssVar,
   transparency,
 } from '../../primitives';
+import { blockAlignment } from '../../styles';
 import { identifierNamePattern } from '../../utils/language';
 import { useSubmittableInput } from '../../utils/useSubmittableInput';
 
@@ -25,7 +26,7 @@ const spacingStyles = css({
   display: 'grid',
   justifyContent: 'center',
 
-  margin: '34px 0',
+  margin: `${blockAlignment.interactive.paddingTop} 0`,
 });
 
 const wrapperStyles = css({
@@ -41,8 +42,8 @@ const wrapperStyles = css({
   backgroundClip: 'content-box, border-box',
 
   // Last shadow is the left side color bar.
-  boxShadow: `0px 2px 20px ${transparency(grey700, 0.04).rgba}, 
-    0px 2px 8px ${transparency(black, 0.02).rgba}, 
+  boxShadow: `0px 2px 20px ${transparency(grey700, 0.04).rgba},
+    0px 2px 8px ${transparency(black, 0.02).rgba},
     -${leftBarSize}px 0px ${brand600.rgb}`,
   marginLeft: `${leftBarSize}px`,
 

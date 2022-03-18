@@ -141,9 +141,16 @@ it('works recursively inside layout elements', () => {
         {
           type: ELEMENT_INPUT,
           children: [{ text: '' }],
-          id: 'input-id',
-          value: '10',
-          variableName: 'var',
+          id: 'input-id-1',
+          value: '11',
+          variableName: 'var1',
+        },
+        {
+          type: ELEMENT_INPUT,
+          children: [{ text: '' }],
+          id: 'input-id-2',
+          value: '12',
+          variableName: 'var2',
         },
       ],
     },
@@ -153,7 +160,7 @@ it('works recursively inside layout elements', () => {
     .toMatchInlineSnapshot(`
     "(block
       (assign
-        (def var)
-        10))"
+        (def var1)
+        11))"
   `);
 });

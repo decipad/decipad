@@ -97,7 +97,7 @@ export interface LinkElement extends BaseElement {
 // Layout
 export interface ColumnsElement extends BaseElement {
   type: typeof ELEMENT_COLUMNS;
-  children: Array<InputElement>;
+  children: [InputElement, InputElement, ...Array<InputElement>];
 }
 
 // Overall node types
