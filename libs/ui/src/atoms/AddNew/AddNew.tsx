@@ -1,7 +1,7 @@
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Add } from '../../icons';
 import { cssVar, setCssVar } from '../../primitives';
-import { noop } from '../../utils';
 
 const gutterGap = 12;
 const iconSize = 16;
