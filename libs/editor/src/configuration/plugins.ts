@@ -13,12 +13,12 @@ import {
   createMarksPlugins,
   createAutoFormatCodeBlockPlugin,
   createAutoPairsPlugin,
+  createLinkPlugin,
 } from '@decipad/editor-plugins';
 import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import {
   createAutoformatPlugin,
   createBlockquotePlugin,
-  createCodeBlockPlugin,
   createDndPlugin,
   createExitBreakPlugin,
   createHeadingPlugin,
@@ -51,24 +51,18 @@ export const plugins = createPlugins(
     createBlockquotePlugin(),
     createHeadingPlugin({ options: { levels: 3 } }),
     createListPlugin(),
-    createCodeBlockPlugin(),
 
     // structure enforcement
+    createNodeIdPlugin({ options: { idCreator: nanoid } }),
     createNormalizeEditorPlugin(),
-
     createNormalizeVoidPlugin(),
-
     createNormalizeRichTextBlockPlugin(),
     createNormalizePlainTextBlockPlugin(),
     createNormalizeCodeBlockPlugin(),
     createNormalizeListPlugin(),
-
     createNormalizeLinkPlugin(),
-
-    createNodeIdPlugin({ options: { idCreator: nanoid } }),
     createNormalizeElementIdPlugin(),
     createNormalizeTextPlugin(),
-
     createTrailingBlockPlugin({ type: ELEMENT_PARAGRAPH }),
 
     // block manipulation
@@ -79,6 +73,7 @@ export const plugins = createPlugins(
 
     // creating elements
     ...createMarksPlugins(),
+    createLinkPlugin(),
     createAutoformatPlugin({ options: { rules: autoformatRules } }),
     createAutoFormatCodeBlockPlugin(),
 

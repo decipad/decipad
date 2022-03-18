@@ -3,18 +3,13 @@ import {
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
-  ELEMENT_FETCH,
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
-  ELEMENT_INPUT,
   ELEMENT_LI,
   ELEMENT_LIC,
-  ELEMENT_LINK,
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
-  ELEMENT_PLOT,
-  ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
   MarkKind,
   MARK_BOLD,
@@ -24,7 +19,6 @@ import {
   MARK_UNDERLINE,
   PlateComponent,
 } from '@decipad/editor-types';
-import { ImportDataElement } from '@decipad/ui';
 import {
   Blockquote,
   Bold,
@@ -33,16 +27,12 @@ import {
   CodeLine,
   Heading1,
   Heading2,
-  Input,
   Italic,
-  Link,
   ListItem,
   ListItemContent,
   OrderedList,
-  Plot,
   SlashCommandsParagraph,
   Strikethrough,
-  Table,
   Title,
   Underline,
   UnorderedList,
@@ -70,16 +60,6 @@ export const components: PlateComponents = {
   [ELEMENT_OL]: OrderedList,
   [ELEMENT_LI]: ListItem,
   [ELEMENT_LIC]: ListItemContent,
-
-  // Inline
-  [ELEMENT_LINK]: Link,
-
-  // Special elements
-  [ELEMENT_FETCH]: ImportDataElement as PlateComponent, // TODO kill/rewrite with editor/UI separation
-  [ELEMENT_TABLE_INPUT]: Table,
-  [ELEMENT_INPUT]: Input,
-  [ELEMENT_PLOT]: Plot,
-  [ELEMENT_INPUT]: Input,
 
   // Marks
   [MARK_BOLD]: Bold,
