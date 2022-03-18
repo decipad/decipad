@@ -52,4 +52,8 @@ it('finds table column assignments', () => {
   expect(
     getUsedIdentifiers('Table.Hewwo = 1', new Set(['Table']))
   ).toStrictEqual([{ text: 'Table.Hewwo', start: 0, end: 11 }]);
+
+  expect(
+    getUsedIdentifiers('UnknownTable.Hewwo = 1', new Set([]))
+  ).toStrictEqual([]);
 });
