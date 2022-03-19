@@ -1,32 +1,17 @@
 ---
 slug: deci-language
-title: The Deci language
+title: The need for a new programming language
 authors: [pgte]
 tags: [deci, low-code, no-code, language]
 ---
 
-# Why another language and what’s fundamentally different from others
-
-Deci is a new language we created to help users model and analyse quantitative data.
-
-In this article we’ll explore:
-
-- other languages used to model quantitative data
-- their pitfalls and how we plan to address them:
-  - lack of understanding the meaning and context behind the numbers (units)
-  - date granularity
-  - dealing with dimensions transparently
-  - collaborating while modelling or analysing
-  - dealing with uncertainty
-  - planning scenarios
-
 ## A small slice of history
 
-Computers started as fast custom-purpose calculation machines. Initially they were hardware that was built with a single purpose (like to calculate the trajectory of a bullet, decrypt a message or predict tides). But soon, as hardware progressed, people started building generic-purpose computers. Before these, the inputs you gave a computer **were** the program, but with the multi-purpose and generic computers, they were programmable. Not only the inputs could change, but also the nature of the computation could change without changing the hardware.
+Computers started as fast custom-purpose calculation machines. Initially they were hardware that was built with a single purpose (like to calculate the trajectory of a bullet, decrypt a message or predict tides). But soon, as hardware progressed, people started building generic-purpose computers. Before these, the inputs you gave a computer _were_ the program, but with the multi-purpose and generic computers, they were programmable. Not only the inputs could change, but also the nature of the computation could change without changing the hardware.
 
 The language of programming a computer evolved from setting some switches to storing some machine code in a piece of memory. The CPU would run the program in that memory and performed the low-level hardware operations that it dictated.
 
-But programming these computers was difficult: you had to know many details of the hardware this _software_ would be running on, and you had to provide the instructions in a way that the computer would understand: in the form of binary-encoded numbers that were then decoded by the hardware. This was no easy task.
+But programming these computers was difficult: you had to know many details of the hardware this **software** would be running on, and you had to provide the instructions in a way that the computer would understand: in the form of binary-encoded numbers that were then decoded by the hardware. This was no easy task.
 
 To help with that, people created assembly languages. Instead of the number of the operation, you would write the name of that operation, and instead of the number of the register, you would write the name of the register, and so on. This language was then translated into the machine code the computer would understand.
 
@@ -36,7 +21,7 @@ Then the first so-called high-level languages like COBOL or FORTRAN appeared. Th
 
 Since then, many other so-called high-level languages have appeared, each one specialized in different areas. Some were more approachable and more forgiving (like Python or Ruby), and others were more powerful and performant (like C), but less helpful and forgiving in their nature.
 
-## Spreadsheets and the democratisation of programming
+## Spreadsheets and the democratization of programming
 
 In 1979 Visicalc was released. It ran on Apple II computers and was the first spreadsheet program. Instantly, Visicalc demonstrated the utility of personal computers. It introduced a matrix where the user could input numbers on each cell. The user also could, instead of a number, use a formula with other cells as arguments.
 
@@ -48,7 +33,7 @@ This revolution has had many benefits, but also it came with some problems. Befo
 
 ## Programming tasks and the different goals and mindsets of programming
 
-(There are many different tasks and purposes that people build software for, but they generally fit in a small set of buckets. Here I touch in some of those buckets that are more relevant to this conversation.)
+There are many different tasks and purposes that people build software for, but they generally fit in a small set of buckets. Here I touch in some of those buckets that are more relevant to this conversation:
 
 ### Creating models
 
@@ -114,3 +99,7 @@ Many many times, spreadsheets are not used to communicate to other people. Inste
 Imagine if the medium that you communicated in was also the medium in which the calculations and data lived in. All the data would be traceable to its origin, and easily understood to anyone with enough diligence with minimal effort.
 
 Documents like these are not meant to be static. These documents are meant to be living things, updated in real-time, created, updated and consumed by many people collaborating with each other.
+
+### The Deci language
+
+To address some of these concerns and others, in the quest of helping to democratize and simplify the access of modeling and analyzing quantitative data, we have created the Deci language and Decipad. In future articles we'll go over the details of how this language and product deals with these items, and also some other aspects, like dealing with uncertainty, some other data types and more.
