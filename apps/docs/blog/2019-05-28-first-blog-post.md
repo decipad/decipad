@@ -43,7 +43,7 @@ One of the ways that people use software is to model past, present or future rea
 
 In this mode, people use computers to analyze the past, with different purposes. They may want to extract the behavior of a system in order to make better predictions, or they may want to extract indicators that will help them make decisions.
 
-### Commmunicating
+### Communicate
 
 People need to communicate with one another in many and varying forms. Messaging, social networks, and e-mail applications fall intro this category. But also tools like Word or Powerpoint, they're also used for communicating, either with your future self or with others.
 
