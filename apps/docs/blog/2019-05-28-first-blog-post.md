@@ -55,15 +55,15 @@ When either using a traditional programming language or spreadsheets, people use
 
 But again, in traditional programming languages, numbers are treated as pure numbers without much context. This makes the programs more error-prone (to unit conversion errors, to scale errors, to subject errors). These errors may lead to loss of value, loss of human lives, the loss of space probes ad many other evitable consequences if the system understood the unit and subject of the quantity these numbers refer to.
 
-> We need a way to tell the computer some of the meaning and context behind the numbers.
+**We need a way to tell the computer some of the meaning and context behind the numbers, and let the computer do the rest.**
 
 ### Modelling and analyzing: the meaning of time: date granularity
 
-The vast majority of traditional programming languages treat time values as a point in time. In these systems, a time value is a point in time (typically to the day or millisecond).
+The vast majority of traditional programming languages treat time values as a point in time, typically to the day or millisecond.
 
-But that's not how humans use time. For instance, a year is not the first day or the first millisecond of that year: it encompasses the hole year. A month is not a point in time: it's a range of time starting in the beginning of the month to the start of the next month. In the extreme, a nanosecond, as small as it may be, is also not a point in time: it's the time between the end of the previous nanosecond and the beginning of the next. For a human, a time value is not a point: it's an interval between two points in time.
+But this is not how humans use time. For instance, a year is not the first day or the first millisecond of that year: it encompasses the whole year. A month is not a point in time: it's a range of time starting in the beginning of the month and spans until the next month starts. In the extreme, a nanosecond, as small as it may be, is also not a point in time: it's the time between the end of the previous nanosecond and the beginning of the next. For a human, a time value is not a point: it's an interval between two points in time.
 
-If a system understood time values as intervals, it would now be very easy to know whether a date is within a certain month, or to enumerate all the hours of a given day. This would make dealing with dates much more comprehensible and closer to the way we think and reason about them.
+If a system understood time values as intervals, it would now be very easy to know whether a date is within a certain month, or to enumerate all the hours of a given day. **This would make dealing with dates much more comprehensible and closer to the way we think and reason about them.**
 
 ### Modelling and analyzing: managing the difference between values and dimensional values
 
@@ -81,7 +81,7 @@ That happens because the software does not let us declare relations between enti
 
 The way that we make our models is against this. First we start with a simple model and then make it more complex. But usually, adding complexity to the model means redoing a part of our program. We need a better way.
 
-> We don't relate numbers. We relate concepts. These concepts may be numbers or relations between other concepts.
+**We don't relate numbers. We relate concepts. These concepts may be numbers or relations between other concepts.**
 
 ### Collaborating
 
@@ -100,7 +100,7 @@ Many many times, complex spreadsheets are not used to communicate to other peopl
 
 Imagine if the medium that you communicated in was also the medium in which the calculations and data lived in. All the data would be traceable to its origin, and easily understood with with minimal effort by anyone with enough diligence.
 
-> Documents like these are not meant to be static. These documents are meant to be living things, updated in real-time, created, changed and consumed by many people collaborating with each other.
+**Documents like these are not meant to be static. These documents are meant to be living things, updated in real-time, created, changed and consumed by many people collaborating with each other.**
 
 ### The Deci language
 
