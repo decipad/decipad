@@ -102,7 +102,7 @@ export const NotebookTopbar = ({
               onClick={() =>
                 clientEvent({
                   type: 'action',
-                  action: 'notebook: need help?',
+                  action: 'notebook help link clicked',
                 })
               }
             >

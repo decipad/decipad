@@ -82,7 +82,7 @@ export const CodeError = ({
         onClick={() =>
           clientEvent({
             type: 'action',
-            action: 'notebook>error: check our docs',
+            action: 'notebook code error docs link clicked',
           })
         }
       >
