@@ -151,7 +151,7 @@ Table = {
 
 ## Add columns
 
-Add new columns to a defined table with `.` followed by the column name. Their sizes must match the existing columns.
+Add new columns to a defined table with `.` followed by their name. Their sizes must match the existing table columns.
 
 ```deci live
 MyTable = {
