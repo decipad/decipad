@@ -6,11 +6,6 @@ import { TableHeader } from './TableHeader';
 
 const args: ComponentProps<typeof TableHeader> = {
   children: 'Column title',
-  rightSlot: (
-    <div style={{ width: '16px', height: '16px' }}>
-      <Caret variant="down" />
-    </div>
-  ),
 };
 
 export default {
@@ -22,9 +17,20 @@ export default {
 export const Normal: Story<typeof args> = (props) => <TableHeader {...props} />;
 
 export const AnotherType: Story<typeof args> = (props) => (
-  <TableHeader type={getNumberType()} {...props} />
+  <TableHeader {...props} type={getNumberType()} />
+);
+
+export const WithRightSlotIcon: Story<typeof args> = (props) => (
+  <TableHeader
+    {...props}
+    rightSlot={
+      <div style={{ width: '16px', height: '16px' }}>
+        <Caret variant="down" />
+      </div>
+    }
+  />
 );
 
 export const Highlighted: Story<typeof args> = (props) => (
-  <TableHeader highlight {...props} />
+  <TableHeader {...props} highlight />
 );

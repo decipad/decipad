@@ -33,10 +33,9 @@ const headerWrapperStyles = css({
 });
 
 const columnTypeStyles = css({
-  '& > svg': {
-    height: '16px',
-    width: '16px',
-  },
+  height: '16px',
+  width: '16px',
+  display: 'grid',
 });
 
 export interface TableHeaderProps {
