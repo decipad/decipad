@@ -1,12 +1,19 @@
-import { createPlugins, PlatePlugin } from '@udecode/plate';
+import {
+  createPlugins,
+  ELEMENT_CODE_LINE,
+  ELEMENT_CODE_SYNTAX,
+} from '@udecode/plate';
 import {
   createNormalizeCodeLinePlugin,
-  createRenderCodeLineLeavesPlugin,
+  createCodeLinePlugin,
 } from '../plugins';
+import { EditableExpression, CodeSyntax } from '../components';
 
-const pluginList: PlatePlugin[] = [
-  createNormalizeCodeLinePlugin(),
-  createRenderCodeLineLeavesPlugin(),
-];
+const pluginList = [createCodeLinePlugin(), createNormalizeCodeLinePlugin()];
 
-export const plugins = createPlugins(pluginList);
+const components = {
+  [ELEMENT_CODE_LINE]: EditableExpression,
+  [ELEMENT_CODE_SYNTAX]: CodeSyntax,
+};
+
+export const plugins = createPlugins(pluginList, { components });

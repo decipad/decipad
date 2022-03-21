@@ -71,8 +71,10 @@ export const useNotebookTitlePlugin = ({
           }
         }
       } catch (err) {
-        console.error('Error trying to get the notebook title:', err);
-        console.error(err);
+        console.error(
+          'Error trying to get the notebook title:',
+          (err as Error).message
+        );
       }
     },
     [readOnly, remoteTitle]

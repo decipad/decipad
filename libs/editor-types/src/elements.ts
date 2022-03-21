@@ -3,6 +3,7 @@ import {
   Editor as SlateEditor,
   Element as SlateElement,
   Text as SlateText,
+  Node as SlateNode,
 } from 'slate';
 import { ReactEditor } from 'slate-react';
 import {
@@ -153,7 +154,7 @@ type PlainTextChildren = [PlainText];
 
 export type Node = Editor | Descendant;
 
-export function isElement(node: Node): node is Element {
+export function isElement(node: SlateNode): node is Element {
   return SlateElement.isElement(node);
 }
 

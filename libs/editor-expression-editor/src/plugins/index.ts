@@ -1,3 +1,3 @@
 export * from './createNormalizeCodeLinePlugin';
-export * from './createOnSubmitPlugin';
-export * from './createRenderCodeLineLeavesPlugin';
+export * from './createOnLeavePlugin';
+export * from './createCodeLinePlugin';

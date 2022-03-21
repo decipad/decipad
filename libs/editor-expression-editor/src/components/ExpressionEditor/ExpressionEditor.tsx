@@ -1,13 +1,6 @@
-import {
-  FC,
-  ReactChild,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { FC, ReactChild, useCallback, useMemo, useState } from 'react';
 import { Node, Transforms } from 'slate';
-import { createPlateEditor, Plate, PlateEditor, TNode } from '@udecode/plate';
+import { Plate, TNode, usePlateEditorRef } from '@udecode/plate';
 import { Computer } from '@decipad/language';
 import { noop } from '@decipad/utils';
 import { nanoid } from 'nanoid';
@@ -20,7 +13,7 @@ interface ExpressionEditorProps {
   computer: Computer;
   onFocus?: () => void;
   onChange?: (value: string) => void;
-  onSubmit?: () => void;
+  onLeave?: () => void;
   children?: ReactChild;
 }
 
@@ -29,12 +22,12 @@ export const ExpressionEditor = ({
   computer,
   onFocus = noop,
   onChange = noop,
-  onSubmit = noop,
+  onLeave = noop,
   children,
 }: ExpressionEditorProps): ReturnType<FC> => {
   const [id] = useState(nanoid);
-  const [editor, setEditor] = useState<undefined | PlateEditor>();
   const [, setError] = useState<Error | undefined>();
+  // const editor = usePlateEditorRef(id);
 
   const onPlateChange = useCallback(
     (nodes: TNode[]) => {
@@ -52,34 +45,24 @@ export const ExpressionEditor = ({
     [computer]
   );
 
-  const onValueSubmit = useCallback(() => {
-    if (editor) {
-      Transforms.setSelection(editor, { focus: undefined });
-    }
-    onSubmit();
-  }, [editor, onSubmit]);
+  // const onValueSubmit = useCallback(() => {
+  //   if (editor) {
+  //     Transforms.setSelection(editor, { focus: undefined });
+  //   }
+  //   onSubmit();
+  // }, [editor, onSubmit]);
 
-  const onSubmitPlugin = useMemo(
-    () => createOnSubmitPlugin(onValueSubmit),
-    [onValueSubmit]
-  );
+  // const onSubmitPlugin = useMemo(
+  //   () => createOnSubmitPlugin(onValueSubmit),
+  //   [onValueSubmit]
+  // );
 
-  const plugins = useMemo(
-    () => [...configuration.plugins, onSubmitPlugin],
-    [onSubmitPlugin]
-  );
-
-  useEffect(() => {
-    if (!editor) {
-      setEditor(createPlateEditor({ id, plugins }));
-    }
-  }, [editor]);
+  // const plugins = useMemo(() => [...configuration.plugins], []);
 
   return (
     <Plate
       id={id}
-      editor={editor}
-      plugins={plugins}
+      plugins={[...configuration.plugins]}
       initialValue={editorNodesFromValue(id, value)}
       onChange={onPlateChange}
       editableProps={{ onFocus }}

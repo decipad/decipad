@@ -16,5 +16,6 @@ const inputStyles = css(primitives.p32Medium, {
 });
 
 export const EditableExpression: PlateComponent = ({ children }) => {
+  console.log('EditableExpression');
   return <div css={inputStyles}>{children}</div>;
 };
