@@ -14,7 +14,6 @@ import {
   createAutoFormatCodeBlockPlugin,
   createAutoPairsPlugin,
   createLinkPlugin,
-  createInputPlugin,
   createInteractiveTablePlugin,
   createCodeBlockPlugin,
   createCodeLinePlugin,
@@ -38,6 +37,7 @@ import { components } from './components';
 import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
+import { createInputPlugin } from '../plugins';
 
 export const plugins = createPlugins(
   [

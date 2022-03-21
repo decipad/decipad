@@ -10,6 +10,7 @@
     { "path": "../editor-types" },
     { "path": "../editor-plugins" },
     { "path": "../editor-components" },
-    { "path": "../language" }
+    { "path": "../language" },
+    { "path": "../utils" }
   ]
 }

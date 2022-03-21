@@ -5,7 +5,6 @@ export * from './CodeBlock';
 export * from './CodeLine';
 export * from './DocSync';
 export * from './ExternalData';
-export * from './Input';
 export * from './InteractiveTable';
 export * from './Link';
 export * from './Marks';

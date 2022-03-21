@@ -1,6 +1,6 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { ComponentProps, FC } from 'react';
+import { ComponentProps, FC, ReactNode } from 'react';
 import { cssVar, p32Medium } from '../../primitives';
 import { Interactive } from '../../molecules';
 import { useSubmittableInput } from '../../utils/useSubmittableInput';
@@ -22,6 +22,12 @@ const numberInputStyles = css(p32Medium, {
 
 type InputProps = Parameters<typeof useSubmittableInput>[0];
 
+interface ValueInputProps {
+  onChange: (value: string) => void;
+  value: string;
+  children?: ReactNode;
+}
+
 interface EditorInteractiveProps
   extends Pick<
       ComponentProps<typeof Interactive>,
@@ -31,9 +37,27 @@ interface EditorInteractiveProps
       ComponentProps<typeof InteractiveInputMenu>,
       'onConvert' | 'onCopy' | 'onDelete'
     > {
-  onChangeValue?: InputProps['onChange'];
+  onChangeValue?: ValueInputProps['onChange'];
   value?: InputProps['value'];
+  input?: ValueInputProps;
+  children?: ReactNode;
 }
+
+const DefaultInput = ({
+  onChange,
+  value,
+  children,
+}: ValueInputProps): ReturnType<FC> => {
+  const valueInputProps = useSubmittableInput({
+    onChange,
+    value,
+  });
+  return (
+    <input {...valueInputProps} css={numberInputStyles} placeholder="10">
+      {children}
+    </input>
+  );
+};
 
 export const EditorInteractiveInput = ({
   name,
@@ -44,11 +68,8 @@ export const EditorInteractiveInput = ({
   onDelete,
   readOnly = false,
   value = '',
+  children,
 }: EditorInteractiveProps): ReturnType<FC> => {
-  const valueInputProps = useSubmittableInput({
-    onChange: onChangeValue,
-    value,
-  });
   return (
     <Interactive
       name={name}
@@ -67,7 +88,7 @@ export const EditorInteractiveInput = ({
         />
       }
     >
-      <input {...valueInputProps} css={numberInputStyles} placeholder="10" />
+      {children || <DefaultInput value={value} onChange={onChangeValue} />}
     </Interactive>
   );
 };

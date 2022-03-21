@@ -8,11 +8,13 @@ import {
   PlateComponent,
 } from '@decipad/editor-types';
 import { organisms } from '@decipad/ui';
+import { ExpressionEditor } from '@decipad/editor-expression-editor';
 import { useEditorState } from '@udecode/plate';
 import { FC, useCallback } from 'react';
 import { Editor, Transforms } from 'slate';
 import { ReactEditor, useReadOnly } from 'slate-react';
 import { useElementMutatorCallback } from '@decipad/slate-react-utils';
+import { useComputer } from '@decipad/react-contexts';
 
 export const Input: PlateComponent = ({
   children,
@@ -21,6 +23,7 @@ export const Input: PlateComponent = ({
 }): ReturnType<FC> => {
   const editor = useEditorState();
   const isReadOnly = useReadOnly();
+  const computer = useComputer();
 
   if (element?.type !== ELEMENT_INPUT) {
     throw new Error('Input is meant to render input elements');
@@ -89,7 +92,12 @@ export const Input: PlateComponent = ({
         }}
         readOnly={isReadOnly}
         value={element.value}
-      />
+      >
+        <ExpressionEditor
+          value={element.value}
+          computer={computer}
+        ></ExpressionEditor>
+      </organisms.EditorInteractiveInput>
     </div>
   );
 };
