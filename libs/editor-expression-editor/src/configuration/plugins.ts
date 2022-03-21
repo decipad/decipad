@@ -1,11 +1,12 @@
-import { PlateComponent, ELEMENT_CODE_LINE } from '@decipad/editor-types';
 import { createPlugins, PlatePlugin } from '@udecode/plate';
-import { createNormalizeCodeLinePlugin } from '../plugins';
-import { EditableExpression } from '../components/EditableExpression';
+import {
+  createNormalizeCodeLinePlugin,
+  createRenderCodeLineLeavesPlugin,
+} from '../plugins';
 
-const pluginList: PlatePlugin[] = [createNormalizeCodeLinePlugin()];
-const components: Record<string, PlateComponent> = {
-  [ELEMENT_CODE_LINE]: EditableExpression,
-};
+const pluginList: PlatePlugin[] = [
+  createNormalizeCodeLinePlugin(),
+  createRenderCodeLineLeavesPlugin(),
+];
 
-export const plugins = createPlugins(pluginList, { components });
+export const plugins = createPlugins(pluginList);

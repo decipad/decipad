@@ -82,16 +82,25 @@ export const Input: PlateComponent = ({
     const currentSelection = editor.selection;
     if (currentSelection) {
       try {
-        const parent = Path.parent(currentSelection.focus.path);
-        const next = Editor.after(editor, parent);
-        if (next) {
-          Transforms.setSelection(editor, { focus: next });
+        const path = ReactEditor.findPath(editor, element);
+        if (path) {
+          const parent = Path.parent(currentSelection.focus.path);
+          const next = parent && Editor.after(editor, parent);
+          if (next && Editor.hasPath(editor, next.path)) {
+            const nextContent = Editor.string(editor, next.path);
+            if (!nextContent) {
+              // TODO: Apparently we can only set the selection if the next element is empty
+              // otherwise Slate will wipe out the content of the next line
+              Transforms.setSelection(editor, { focus: next });
+              ReactEditor.focus(editor);
+            }
+          }
         }
       } catch (err) {
         console.error(err);
       }
     }
-  }, [editor]);
+  }, [editor, element]);
 
   // IMPORTANT NOTE: do not remove the children elements from rendering.
   // Even though they're one element with an empty text property, their absence triggers
