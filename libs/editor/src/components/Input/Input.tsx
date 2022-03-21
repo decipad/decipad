@@ -9,9 +9,9 @@ import {
 } from '@decipad/editor-types';
 import { organisms } from '@decipad/ui';
 import { ExpressionEditor } from '@decipad/editor-expression-editor';
-import { useEditorState } from '@udecode/plate';
+import { useEditorRef } from '@udecode/plate';
 import { FC, useCallback } from 'react';
-import { Editor, Transforms } from 'slate';
+import { Editor, Path, Transforms } from 'slate';
 import { ReactEditor, useReadOnly } from 'slate-react';
 import { useElementMutatorCallback } from '@decipad/slate-react-utils';
 import { useComputer } from '@decipad/react-contexts';
@@ -21,7 +21,7 @@ export const Input: PlateComponent = ({
   element,
   attributes,
 }): ReturnType<FC> => {
-  const editor = useEditorState();
+  const editor = useEditorRef();
   const isReadOnly = useReadOnly();
   const computer = useComputer();
 
@@ -69,6 +69,23 @@ export const Input: PlateComponent = ({
     });
   }, [editor, element]);
 
+  const onSubmit = useCallback(() => {
+    const currentSelection = editor.selection;
+    if (currentSelection) {
+      console.log('On SUBMNIU', currentSelection);
+      try {
+        const parent = Path.parent(currentSelection.focus.path);
+        const next = Editor.after(editor, parent);
+        console.log('NEXTY:', next);
+        if (next) {
+          Transforms.setSelection(editor, { focus: next });
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  }, [editor]);
+
   // IMPORTANT NOTE: do not remove the children elements from rendering.
   // Even though they're one element with an empty text property, their absence triggers
   // an uncaught exception in slate-react.
@@ -97,6 +114,7 @@ export const Input: PlateComponent = ({
           value={element.value}
           computer={computer}
           onChange={onChangeValue}
+          onSubmit={onSubmit}
         ></ExpressionEditor>
       </organisms.EditorInteractiveInput>
     </div>

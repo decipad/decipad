@@ -42,7 +42,7 @@ export const ExpressionEditor = ({
   );
 
   const onSubmitPlugin = useMemo(
-    () => createOnSubmitPlugin(onSubmit)(),
+    () => createOnSubmitPlugin(onSubmit),
     [onSubmit]
   );
 
