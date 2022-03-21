@@ -27,6 +27,7 @@ interface UseLanguagePluginRet {
 }
 
 export const useLanguagePlugin = (): UseLanguagePluginRet => {
+  // const editor = usePlateEditorRef(editorId) as Editor;
   const computer = useComputer();
   const defaultResults = useResults();
   const [results, setResults] =
@@ -80,7 +81,7 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
         createPlugins([
           // other plugins:
           createCursorsPlugin({ cursorBlockIdRef }),
-          // createSyntaxErrorHighlightPlugin({}),
+          // createSyntaxErrorHighlightPlugin(env),
           createUpdateComputerPlugin({ computeRequests }),
         ]),
       [cursorBlockIdRef, computeRequests]

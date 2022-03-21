@@ -35,6 +35,22 @@ import {
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 
+const expressionStatementTypes: string[] = [
+  'function-call',
+  'ref',
+  'externalref',
+  'property-access',
+  'literal',
+  'column',
+  'range',
+  'sequence',
+  'date',
+  'table',
+  'fetch-data',
+  'directive',
+  'matrix-ref',
+];
+
 /*
  - Skip cached stuff
  - Infer this statement
@@ -326,5 +342,13 @@ export class Computer {
       ast.args[0]
     );
     return serializeUnit(expr.unit);
+  }
+
+  parseStatement(text: string): AST.Block {
+    return parseOneBlock(text);
+  }
+
+  isExpression(statement: AST.Statement): statement is AST.Expression {
+    return expressionStatementTypes.includes(statement.type);
   }
 }
