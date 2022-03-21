@@ -3,7 +3,6 @@ type Action =
   | { action: 'notebook duplicated'; props?: undefined }
   | { action: 'notebook deleted'; props?: undefined }
   | { action: 'notebook created'; props?: undefined }
-  | { action: 'notebook shared'; props: { url: string } }
   // Visitor
   | { action: 'try decipad'; props?: undefined }
   // Editor actions
