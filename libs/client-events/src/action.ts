@@ -4,15 +4,11 @@ type Action =
   | { action: 'notebook deleted'; props?: undefined }
   | { action: 'notebook created'; props?: undefined }
   | { action: 'notebook shared'; props: { url: string } }
-  // Workspace
-  | { action: 'navigation'; props: { item: string | undefined } }
-  // Visitor
-  | { action: 'notebook: try decipad'; props?: undefined }
   // Editor actions
-  | { action: 'notebook>numberField: update'; props: { isReadOnly: boolean } }
-  | { action: 'notebook: copy secret'; props?: undefined }
-  | { action: 'notebook: need help?'; props?: undefined }
-  | { action: 'notebook>error: check our docs'; props?: undefined }
+  | { action: 'number field updated'; props: { isReadOnly: boolean } }
+  | { action: 'notebook share link copied'; props?: undefined }
+  | { action: 'notebook help link clicked'; props?: undefined }
+  | { action: 'notebook code error docs link clicked'; props?: undefined }
   | { action: 'slash command'; props: { command: string } };
 
 export type ActionEvent = {

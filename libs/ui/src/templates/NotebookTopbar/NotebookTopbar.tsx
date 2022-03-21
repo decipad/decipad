@@ -102,7 +102,7 @@ export const NotebookTopbar = ({
               onClick={() =>
                 clientEvent({
                   type: 'action',
-                  action: 'notebook: need help?',
+                  action: 'notebook help link clicked',
                 })
               }
             >
@@ -125,16 +125,7 @@ export const NotebookTopbar = ({
             </Button>
           )
         ) : (
-          <Button
-            href="https://rcagp49qi5w.typeform.com/to/i8uXYEtd"
-            // Analytics
-            onClick={() =>
-              clientEvent({
-                type: 'action',
-                action: 'notebook: try decipad',
-              })
-            }
-          >
+          <Button href="https://rcagp49qi5w.typeform.com/to/i8uXYEtd">
             Try Decipad
           </Button>
         )}
