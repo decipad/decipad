@@ -166,7 +166,7 @@ export const NotebookSharingPopUp = ({
                           // Analytics
                           clientEvent({
                             type: 'action',
-                            action: 'notebook: copy secret',
+                            action: 'notebook share link copied',
                           });
                         }}
                       >
