@@ -29,6 +29,15 @@ export const Input: PlateComponent = ({
     throw new Error('Input is meant to render input elements');
   }
 
+  const onFocus = useCallback(() => {
+    const currentPath = ReactEditor.findPath(editor, element);
+    if (currentPath) {
+      Transforms.setSelection(editor, {
+        focus: { path: [...currentPath, 0], offset: 0 },
+      });
+    }
+  }, [editor, element]);
+
   const onChangeVariableName = useElementMutatorCallback<InputElement>(
     editor,
     element,
@@ -72,11 +81,9 @@ export const Input: PlateComponent = ({
   const onSubmit = useCallback(() => {
     const currentSelection = editor.selection;
     if (currentSelection) {
-      console.log('On SUBMNIU', currentSelection);
       try {
         const parent = Path.parent(currentSelection.focus.path);
         const next = Editor.after(editor, parent);
-        console.log('NEXTY:', next);
         if (next) {
           Transforms.setSelection(editor, { focus: next });
         }
@@ -113,10 +120,12 @@ export const Input: PlateComponent = ({
         <ExpressionEditor
           value={element.value}
           computer={computer}
+          onFocus={onFocus}
           onChange={onChangeValue}
           onSubmit={onSubmit}
         ></ExpressionEditor>
       </organisms.EditorInteractiveInput>
+      {children}
     </div>
   );
 };

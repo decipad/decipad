@@ -7,7 +7,7 @@ import {
   ResultsContextItem,
 } from '@decipad/react-contexts';
 import { captureException } from '@sentry/react';
-import { createPlugins, PlatePlugin, useEditorRef } from '@udecode/plate';
+import { createPlugins, PlatePlugin } from '@udecode/plate';
 import { dequal } from 'dequal';
 import { ContextType, useEffect, useMemo, useState, useRef } from 'react';
 import { EMPTY, Subject } from 'rxjs';
