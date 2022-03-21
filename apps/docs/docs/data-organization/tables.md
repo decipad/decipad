@@ -149,6 +149,24 @@ Table = {
 }
 ```
 
+## Add columns
+
+Add new columns to a defined table with `.` followed by the column name. Their sizes must match the existing columns.
+
+```deci live
+MyTable = {
+  A = [1, 2, 3]
+  B = [4, 5, 6]
+}
+MyTable.C = [7, 8, 9]
+==>{
+   A = [ 1, 2, 3 ],
+   B = [ 4, 5, 6 ],
+   C = [ 7, 8, 9 ]
+}
+==> Syntax error
+```
+
 ## Index column
 
 You can use the first column as an index for the row by using cells of text:
