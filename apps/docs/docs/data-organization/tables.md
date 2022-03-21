@@ -159,12 +159,11 @@ MyTable = {
   B = [4, 5, 6]
 }
 MyTable.C = [7, 8, 9]
-==>{
+==> {
    A = [ 1, 2, 3 ],
    B = [ 4, 5, 6 ],
    C = [ 7, 8, 9 ]
 }
-==> Syntax error
 ```
 
 ## Index column
