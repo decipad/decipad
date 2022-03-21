@@ -16,6 +16,8 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     throw new Error('CodeLine is not a leaf');
   }
 
+  console.log('CodeLine');
+
   const computer = useComputer();
   const { id: lineId } = element;
   const line = useResult(lineId);
@@ -25,7 +27,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const syntaxError = getSyntaxError(line);
 
   return (
-    <div {...attributes} style={{ backgroundColor: 'pink' }}>
+    <div {...attributes}>
       <organisms.CodeLine
         displayInline={!computer.isLiteralValueOrAssignment(statement)}
         result={lineResult}

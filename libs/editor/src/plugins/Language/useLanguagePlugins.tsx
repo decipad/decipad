@@ -1,6 +1,5 @@
-import { Editor } from '@decipad/editor-types';
 import { ComputeRequest, getDelayedBlockId } from '@decipad/language';
-import { createSyntaxErrorHighlightPlugin } from '@decipad/editor-plugins';
+// import { createSyntaxErrorHighlightPlugin } from '@decipad/editor-plugins';
 import {
   ResultsContext,
   useResults,
@@ -8,7 +7,7 @@ import {
   ResultsContextItem,
 } from '@decipad/react-contexts';
 import { captureException } from '@sentry/react';
-import { createPlugins, PlatePlugin, usePlateEditorRef } from '@udecode/plate';
+import { createPlugins, PlatePlugin } from '@udecode/plate';
 import { dequal } from 'dequal';
 import { ContextType, useEffect, useMemo, useState, useRef } from 'react';
 import { EMPTY, Subject } from 'rxjs';
@@ -27,14 +26,7 @@ interface UseLanguagePluginRet {
   results: ContextType<typeof ResultsContext>;
 }
 
-interface useLanguagePluginProps {
-  editorId: string;
-}
-
-export const useLanguagePlugin = ({
-  editorId,
-}: useLanguagePluginProps): UseLanguagePluginRet => {
-  const editor = usePlateEditorRef(editorId) as Editor;
+export const useLanguagePlugin = (): UseLanguagePluginRet => {
   const computer = useComputer();
   const defaultResults = useResults();
   const [results, setResults] =
@@ -82,21 +74,16 @@ export const useLanguagePlugin = ({
     return () => previousResultSub.unsubscribe();
   }, [computeRequests, computer, defaultResults]);
 
-  const env = useMemo(
-    () => ({ editor, results: defaultResults, computer }),
-    [editor, defaultResults, computer]
-  );
-
   return {
     plugins: useMemo(
       () =>
         createPlugins([
           // other plugins:
           createCursorsPlugin({ cursorBlockIdRef }),
-          createSyntaxErrorHighlightPlugin(env),
+          // createSyntaxErrorHighlightPlugin({}),
           createUpdateComputerPlugin({ computeRequests }),
         ]),
-      [env, cursorBlockIdRef, computeRequests]
+      [cursorBlockIdRef, computeRequests]
     ),
     results,
   };
