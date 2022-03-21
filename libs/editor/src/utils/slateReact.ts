@@ -16,7 +16,9 @@ export const useElementMutatorCallback = <E extends Element>(
   effects: EffectsFn<E[typeof propName]> = noop
 ): ((newValue: E[typeof propName]) => void) => {
   const effectsRef = useRef<EffectsFn<E[typeof propName]>>(effects);
-  effectsRef.current = effects;
+  useEffect(() => {
+    effectsRef.current = effects;
+  }, [effects])
 
   return useCallback(
     (newValue: E[typeof propName]) => {
