@@ -4,7 +4,7 @@ import { primitives } from '@decipad/ui';
 
 const leafStyles = {
   number: css(primitives.p32Medium, {
-    fontSize: '60 rem',
+    fontSize: '120 rem',
   }),
   identifier: css(primitives.p32Medium, {
     color: primitives.grey700.rgb,
@@ -16,10 +16,10 @@ export const CodeSyntax: PlatePluginComponent = ({
   children,
   leaf,
 }) => {
-  console.log('CodeSyntax');
+  console.log('CodeSyntax', leaf.tokenType);
   const leafStyle = leafStyles[leaf.tokenType as keyof typeof leafStyles];
   return (
-    <span style={{ backgroundColor: 'pink' }} css={leafStyle} {...attributes}>
+    <span css={leafStyle} {...attributes}>
       {children}
     </span>
   );

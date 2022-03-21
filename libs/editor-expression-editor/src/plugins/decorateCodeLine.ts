@@ -40,6 +40,5 @@ export const decorateCodeLine =
         }
       }
     }
-    console.log('ranges:', ranges);
     return ranges;
   };

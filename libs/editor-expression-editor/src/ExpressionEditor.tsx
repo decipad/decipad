@@ -4,9 +4,9 @@ import { Plate, TNode, usePlateEditorRef } from '@udecode/plate';
 import { Computer } from '@decipad/language';
 import { noop } from '@decipad/utils';
 import { nanoid } from 'nanoid';
-import * as configuration from '../../configuration';
-import { createOnSubmitPlugin } from '../../plugins';
-import { editorNodesFromValue, expressionFromEditorNodes } from '../../utils';
+import * as configuration from './configuration';
+import { createOnLeavePlugin } from './plugins';
+import { editorNodesFromValue, expressionFromEditorNodes } from './utils';
 
 interface ExpressionEditorProps {
   value: string;
@@ -27,7 +27,7 @@ export const ExpressionEditor = ({
 }: ExpressionEditorProps): ReturnType<FC> => {
   const [id] = useState(nanoid);
   const [, setError] = useState<Error | undefined>();
-  // const editor = usePlateEditorRef(id);
+  const editor = usePlateEditorRef(id);
 
   const onPlateChange = useCallback(
     (nodes: TNode[]) => {
@@ -45,24 +45,22 @@ export const ExpressionEditor = ({
     [computer]
   );
 
-  // const onValueSubmit = useCallback(() => {
-  //   if (editor) {
-  //     Transforms.setSelection(editor, { focus: undefined });
-  //   }
-  //   onSubmit();
-  // }, [editor, onSubmit]);
+  const onValueSubmit = useCallback(() => {
+    if (editor) {
+      Transforms.setSelection(editor, { focus: undefined });
+    }
+    onLeave();
+  }, [editor, onLeave]);
 
-  // const onSubmitPlugin = useMemo(
-  //   () => createOnSubmitPlugin(onValueSubmit),
-  //   [onValueSubmit]
-  // );
-
-  // const plugins = useMemo(() => [...configuration.plugins], []);
+  const onLeavePlugin = useMemo(
+    () => createOnLeavePlugin(onValueSubmit),
+    [onValueSubmit]
+  );
 
   return (
     <Plate
       id={id}
-      plugins={[...configuration.plugins]}
+      plugins={[...configuration.plugins, onLeavePlugin]}
       initialValue={editorNodesFromValue(id, value)}
       onChange={onPlateChange}
       editableProps={{ onFocus }}

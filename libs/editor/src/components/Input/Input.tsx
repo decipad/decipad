@@ -78,7 +78,7 @@ export const Input: PlateComponent = ({
     });
   }, [editor, element]);
 
-  const onSubmit = useCallback(() => {
+  const onLeave = useCallback(() => {
     const currentSelection = editor.selection;
     if (currentSelection) {
       try {
@@ -131,7 +131,7 @@ export const Input: PlateComponent = ({
           computer={computer}
           onFocus={onFocus}
           onChange={onChangeValue}
-          onSubmit={onSubmit}
+          onLeave={onLeave}
         ></ExpressionEditor>
       </organisms.EditorInteractiveInput>
       {children}
