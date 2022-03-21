@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useRef, useEffect } from 'react';
 import { Path, Transforms } from 'slate';
 import { ReactEditor } from 'slate-react';
 import { Element } from '@decipad/editor-types';
@@ -18,7 +18,7 @@ export const useElementMutatorCallback = <E extends Element>(
   const effectsRef = useRef<EffectsFn<E[typeof propName]>>(effects);
   useEffect(() => {
     effectsRef.current = effects;
-  }, [effects])
+  }, [effects]);
 
   return useCallback(
     (newValue: E[typeof propName]) => {
