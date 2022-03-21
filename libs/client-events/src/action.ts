@@ -4,6 +4,8 @@ type Action =
   | { action: 'notebook deleted'; props?: undefined }
   | { action: 'notebook created'; props?: undefined }
   | { action: 'notebook shared'; props: { url: string } }
+  // Visitor
+  | { action: 'try decipad'; props?: undefined }
   // Editor actions
   | { action: 'number field updated'; props: { isReadOnly: boolean } }
   | { action: 'notebook share link copied'; props?: undefined }
