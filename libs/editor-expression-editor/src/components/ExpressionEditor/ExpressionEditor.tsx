@@ -1,23 +1,17 @@
-import {
-  FC,
-  ReactChild,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { FC, ReactChild, useCallback, useMemo, useState } from 'react';
+import { Node } from 'slate';
 import { Plate, TNode } from '@udecode/plate';
-import { AST, Computer } from '@decipad/language';
+import { Computer } from '@decipad/language';
 import { noop } from '@decipad/utils';
+import { nanoid } from 'nanoid';
 import * as configuration from '../../configuration';
 import { createOnSubmitPlugin } from '../../plugins';
 import { editorNodesFromValue, expressionFromEditorNodes } from '../../utils';
-import { nanoid } from 'nanoid';
 
 interface ExpressionEditorProps {
   value: string;
   computer: Computer;
-  onChange?: (value: AST.Expression) => void;
+  onChange?: (value: string) => void;
   onSubmit?: () => void;
   children?: ReactChild;
 }
@@ -30,27 +24,22 @@ export const ExpressionEditor = ({
   children,
 }: ExpressionEditorProps): ReturnType<FC> => {
   const [id] = useState(nanoid);
-  const [expression, setExpression] = useState<AST.Expression | undefined>();
   const [, setError] = useState<Error | undefined>();
   const onPlateChange = useCallback(
-    (children: TNode[]) => {
+    (nodes: TNode[]) => {
       try {
-        const exp = expressionFromEditorNodes(computer, children);
+        const exp = expressionFromEditorNodes(computer, nodes);
         if (exp) {
-          setExpression(exp);
+          onChange(Node.string(nodes[0]));
         }
       } catch (err) {
+        // eslint-disable-next-line no-console
+        console.error(err);
         setError(err as Error);
       }
     },
     [computer]
   );
-
-  useEffect(() => {
-    if (expression) {
-      onChange(expression);
-    }
-  }, [onChange, expression]);
 
   const onSubmitPlugin = useMemo(
     () => createOnSubmitPlugin(onSubmit)(),

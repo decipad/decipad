@@ -96,6 +96,7 @@ export const Input: PlateComponent = ({
         <ExpressionEditor
           value={element.value}
           computer={computer}
+          onChange={onChangeValue}
         ></ExpressionEditor>
       </organisms.EditorInteractiveInput>
     </div>
