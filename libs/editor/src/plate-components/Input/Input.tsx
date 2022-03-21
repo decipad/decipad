@@ -40,7 +40,7 @@ export const Input: types.PlateComponent = ({
     () =>
       clientEvent({
         type: 'action',
-        action: 'notebook>numberField: update',
+        action: 'number field updated',
         props: { isReadOnly },
       })
   );
