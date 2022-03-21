@@ -23,9 +23,7 @@ const NO_DOC_SYNC_EDITOR_ID = 'nodocsynceditorid';
 
 export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
   const editor = usePlateEditorRef(NO_DOC_SYNC_EDITOR_ID);
-  const { results, plugins } = useLanguagePlugin({
-    editorId: NO_DOC_SYNC_EDITOR_ID,
-  });
+  const { results, plugins } = useLanguagePlugin();
   const programBlocks = editor
     ? editorProgramBlocks(editor as unknown as Editor)
     : {};

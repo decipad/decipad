@@ -11,7 +11,6 @@ export const createSyntaxErrorHighlightPlugin = (
 ): ReturnType<typeof createPluginFactory> =>
   createPluginFactory({
     key: 'SYNTAX_ERROR_HIGHLIGHT',
-    type: ELEMENT_CODE_LINE,
     isLeaf: true,
     decorate:
       () =>

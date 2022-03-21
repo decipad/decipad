@@ -1,21 +1,21 @@
-import { Element } from '@decipad/editor-types';
+import { Editor } from '@decipad/editor-types';
 import { Program } from '@decipad/language';
 import { elementToLanguageBlock } from './elementToProgramBlock';
 
-export const documentToProgram = (doc: Element[]): Program => {
-  const program: Program = [];
+export const documentToProgram = (doc: Editor): Program => {
+  let program: Program = [];
 
-  for (const element of doc) {
+  for (const element of doc.children) {
     if (!('type' in element) || !('id' in element)) {
       continue;
     }
 
-    const languageBlock = elementToLanguageBlock(element);
-    if (languageBlock == null) {
+    const languageBlocks = elementToLanguageBlock(element);
+    if (languageBlocks == null) {
       continue;
     }
 
-    program.push(languageBlock);
+    program = program.concat(languageBlocks);
   }
 
   return program;

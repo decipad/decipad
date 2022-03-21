@@ -15,7 +15,7 @@ export const createUpdateComputerPlugin = ({
   handlers: {
     onChange: (editor) => () => {
       computeRequests.next({
-        program: documentToProgram((editor as unknown as Editor).children),
+        program: documentToProgram(editor as unknown as Editor),
       });
     },
   },

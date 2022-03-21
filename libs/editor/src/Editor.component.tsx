@@ -36,9 +36,7 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
   const [editorLoaded, setEditorLoaded] = useState(false);
   const editor = usePlateEditorRef(notebookId) as TEditor;
 
-  const { results, plugins: languagePlugins } = useLanguagePlugin({
-    editorId: notebookId,
-  });
+  const { results, plugins: languagePlugins } = useLanguagePlugin();
   // const variableHighlightPlugin = useCodeVariableHighlightPlugin();
 
   // DocSync

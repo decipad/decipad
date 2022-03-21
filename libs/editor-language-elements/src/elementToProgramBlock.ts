@@ -17,7 +17,7 @@ export function getAssignmentBlock(
 
 export const elementToLanguageBlock = (
   element: Element
-): ProgramBlock | null => {
+): ProgramBlock[] | null => {
   const interactiveElement = interactiveElementsByElementType[element.type];
   if (!interactiveElement) {
     return null;
@@ -31,23 +31,18 @@ export const elementToLanguageBlock = (
       return null;
     }
     const { name, expression } = nameAndExpression;
-    return {
-      type: 'parsed-block',
-      id: element.id,
-      block: getAssignmentBlock(element.id, name, expression),
-    };
+    return [
+      {
+        type: 'parsed-block',
+        id: element.id,
+        block: getAssignmentBlock(element.id, name, expression),
+      },
+    ];
   }
 
   // blocks that return unparsed code:
   if (interactiveElement.resultsInUnparsedBlock) {
-    const source = interactiveElement.getUnparsedBlockFromElement(element);
-    if (source != null) {
-      return {
-        type: 'unparsed-block',
-        id: element.id,
-        source,
-      };
-    }
+    return interactiveElement.getUnparsedBlocksFromElement(element);
   }
 
   return null;
