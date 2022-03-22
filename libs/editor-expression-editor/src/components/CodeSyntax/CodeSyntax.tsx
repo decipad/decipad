@@ -2,11 +2,12 @@ import { css } from '@emotion/react';
 import { PlatePluginComponent } from '@udecode/plate';
 import { primitives } from '@decipad/ui';
 
+const numberStyles = css({
+  fontSize: '120 rem',
+  border: '1px solid red',
+  backgroundColor: 'pink',
+});
 const leafStylesByTokenType = {
-  number: css(primitives.p32Medium, {
-    fontSize: '120 rem',
-    border: '1px solid red',
-  }),
   identifier: css(primitives.p32Medium, {
     color: primitives.grey700.rgb,
   }),
@@ -23,7 +24,7 @@ export const CodeSyntax: PlatePluginComponent = ({
   const leafStyle = leafStylesByTokenType[leaf.tokenType as TokenType];
   console.log(leafStyle);
   return (
-    <span {...attributes} css={leafStyle}>
+    <span {...attributes} css={numberStyles}>
       {children}
     </span>
   );
