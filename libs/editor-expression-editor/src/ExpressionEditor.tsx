@@ -1,6 +1,6 @@
 import { FC, ReactChild, useCallback, useMemo, useState } from 'react';
 import { Node, Transforms } from 'slate';
-import { Plate, TNode, usePlateEditorRef } from '@udecode/plate';
+import { Plate, PlateProvider, TNode, usePlateEditorRef } from '@udecode/plate';
 import { Computer } from '@decipad/language';
 import { noop } from '@decipad/utils';
 import { nanoid } from 'nanoid';
@@ -17,15 +17,19 @@ interface ExpressionEditorProps {
   children?: ReactChild;
 }
 
-export const ExpressionEditor = ({
+interface ExpressionEditorEditorProps extends ExpressionEditorProps {
+  id: string;
+}
+
+export const ExpressionEditorEditor = ({
+  id,
   value,
   computer,
   onFocus = noop,
   onChange = noop,
   onLeave = noop,
   children,
-}: ExpressionEditorProps): ReturnType<FC> => {
-  const [id] = useState(nanoid);
+}: ExpressionEditorEditorProps): ReturnType<FC> => {
   const [, setError] = useState<Error | undefined>();
   const editor = usePlateEditorRef(id);
 
@@ -67,5 +71,16 @@ export const ExpressionEditor = ({
     >
       {children}
     </Plate>
+  );
+};
+
+export const ExpressionEditor = (
+  props: ExpressionEditorProps
+): ReturnType<FC> => {
+  const [id] = useState(nanoid);
+  return (
+    <PlateProvider id={id}>
+      <ExpressionEditorEditor {...props} id={id} />
+    </PlateProvider>
   );
 };
