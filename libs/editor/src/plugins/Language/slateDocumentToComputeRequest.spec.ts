@@ -156,11 +156,19 @@ it('works recursively inside layout elements', () => {
     },
   ]);
 
+  expect(program).toHaveLength(2);
   expect(prettyPrintAST((program[0] as ParsedBlock).block))
     .toMatchInlineSnapshot(`
     "(block
       (assign
         (def var1)
         11))"
+  `);
+  expect(prettyPrintAST((program[1] as ParsedBlock).block))
+    .toMatchInlineSnapshot(`
+    "(block
+      (assign
+        (def var2)
+        12))"
   `);
 });
