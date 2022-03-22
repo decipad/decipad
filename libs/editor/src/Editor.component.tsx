@@ -2,6 +2,7 @@ import { Editor as TEditor } from '@decipad/editor-types';
 import {
   ResultsContext,
   ComputerContextProvider,
+  useComputer,
 } from '@decipad/react-contexts';
 import {
   ExternalAuthenticationContextProvider,
@@ -13,15 +14,15 @@ import {
   useNotebookTitlePlugin,
   useUploadDataPlugin,
   useExternalDataPlugin,
-  useCodeVariableHighlightPlugin,
+  createCodeVariableHighlightPlugin,
 } from '@decipad/editor-plugins';
 import { captureException } from '@sentry/react';
 import { Plate, PlateProvider, usePlateEditorRef } from '@udecode/plate';
 import { FC, useEffect, useMemo, useState } from 'react';
-import { UploadDialogue, Tooltip, DropFile } from './components';
+import * as components from './components';
+import * as configuration from './configuration';
 import { useLanguagePlugin } from './plugins';
 import { editorProgramBlocks } from './utils/editorProgramBlocks';
-import { plugins } from './configuration';
 
 export interface EditorProps {
   notebookId: string;
@@ -36,8 +37,8 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
   const [editorLoaded, setEditorLoaded] = useState(false);
   const editor = usePlateEditorRef(notebookId) as TEditor;
 
-  const { results, plugins: languagePlugins } = useLanguagePlugin();
-  const variableHighlightPlugin = useCodeVariableHighlightPlugin();
+  const languagePlugin = useLanguagePlugin();
+  const computer = useComputer();
 
   // DocSync
   const docsyncEditor = useDocSync({
@@ -80,23 +81,23 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
 
   const editorPlugins = useMemo(
     () => [
-      ...plugins,
-      ...languagePlugins,
-      variableHighlightPlugin,
+      ...configuration.plugins,
+      languagePlugin,
+      createCodeVariableHighlightPlugin(computer),
       notebookTitlePlugin,
     ],
-    [languagePlugins, notebookTitlePlugin, variableHighlightPlugin]
+    [computer, languagePlugin, notebookTitlePlugin]
   );
 
   const programBlocks = docsyncEditor ? editorProgramBlocks(docsyncEditor) : {};
 
   return (
-    <ResultsContext.Provider value={results}>
+    <ResultsContext.Provider value={computer.results.asObservable()}>
       <ProgramBlocksContextProvider value={programBlocks}>
         <ExternalAuthenticationContextProvider
           value={{ createOrUpdateExternalData }}
         >
-          <DropFile
+          <components.DropFile
             editor={docsyncEditor}
             startUpload={startUpload}
             notebookId={notebookId}
@@ -107,13 +108,13 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
               plugins={editorPlugins}
               editableProps={{ readOnly }}
             >
-              <Tooltip />
-              <UploadDialogue
+              <components.Tooltip />
+              <components.UploadDialogue
                 uploadState={uploadState}
                 clearAll={clearAllUploads}
               />
             </Plate>
-          </DropFile>
+          </components.DropFile>
         </ExternalAuthenticationContextProvider>
       </ProgramBlocksContextProvider>
     </ResultsContext.Provider>

@@ -3,8 +3,9 @@ import { ProgramBlocksContextProvider } from '@decipad/ui';
 import {
   ResultsContext,
   ComputerContextProvider,
+  useComputer,
 } from '@decipad/react-contexts';
-import { useCodeVariableHighlightPlugin } from '@decipad/editor-plugins';
+import { createCodeVariableHighlightPlugin } from '@decipad/editor-plugins';
 import {
   Plate,
   PlateProps,
@@ -23,19 +24,23 @@ const NO_DOC_SYNC_EDITOR_ID = 'nodocsynceditorid';
 
 export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
   const editor = usePlateEditorRef(NO_DOC_SYNC_EDITOR_ID);
-  const { results, plugins } = useLanguagePlugin();
+  const languagePlugin = useLanguagePlugin();
   const programBlocks = editor
     ? editorProgramBlocks(editor as unknown as Editor)
     : {};
-  const codeVariableHighlightPlugin = useCodeVariableHighlightPlugin();
+  const computer = useComputer();
 
   const editorPlugins = useMemo(
-    () => [...configuration.plugins, ...plugins, codeVariableHighlightPlugin],
-    [codeVariableHighlightPlugin, plugins]
+    () => [
+      ...configuration.plugins,
+      languagePlugin,
+      createCodeVariableHighlightPlugin(computer),
+    ],
+    [computer, languagePlugin]
   );
 
   return (
-    <ResultsContext.Provider value={results}>
+    <ResultsContext.Provider value={computer.results.asObservable()}>
       <ProgramBlocksContextProvider value={programBlocks}>
         <Plate
           id={NO_DOC_SYNC_EDITOR_ID}
