@@ -5,7 +5,6 @@ import {
   ComputerContextProvider,
   useComputer,
 } from '@decipad/react-contexts';
-import { createCodeVariableHighlightPlugin } from '@decipad/editor-plugins';
 import {
   Plate,
   PlateProps,
@@ -31,12 +30,8 @@ export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
   const computer = useComputer();
 
   const editorPlugins = useMemo(
-    () => [
-      ...configuration.plugins,
-      languagePlugin,
-      createCodeVariableHighlightPlugin(computer),
-    ],
-    [computer, languagePlugin]
+    () => [...configuration.plugins, languagePlugin],
+    [languagePlugin]
   );
 
   return (

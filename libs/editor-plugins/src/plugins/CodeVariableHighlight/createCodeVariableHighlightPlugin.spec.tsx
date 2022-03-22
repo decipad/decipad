@@ -6,25 +6,37 @@ import {
   ELEMENT_CODE_LINE,
 } from '@decipad/editor-types';
 import { render } from '@testing-library/react';
-import { createCodeBlockPlugin, Plate } from '@udecode/plate';
+import { Plate } from '@udecode/plate';
 import { Computer } from '@decipad/language';
 import { timeout } from '@decipad/utils';
 import { ComputerContextProvider } from '@decipad/react-contexts';
-import { createCodeVariableHighlightPlugin } from './createCodeVariableHighlightPlugin';
+import { DndProvider } from 'react-dnd';
+import { HTML5Backend } from 'react-dnd-html5-backend';
+import {
+  createCodeBlockPlugin,
+  createCodeLinePlugin,
+  createCodeVariableHighlightPlugin,
+} from '..';
 
-const PlateWrapper = ({ children }: Pick<CodeBlockElement, 'children'>) => (
-  <Plate
-    initialValue={[
-      {
-        type: ELEMENT_CODE_BLOCK,
-        children,
-      },
-    ]}
-    plugins={[
-      createCodeBlockPlugin(),
-      createCodeVariableHighlightPlugin(new Computer()),
-    ]}
-  />
+const PlateWrapper = ({
+  children,
+  computer,
+}: Pick<CodeBlockElement, 'children'> & { computer: Computer }) => (
+  <DndProvider backend={HTML5Backend}>
+    <Plate
+      initialValue={[
+        {
+          type: ELEMENT_CODE_BLOCK,
+          children,
+        },
+      ]}
+      plugins={[
+        createCodeBlockPlugin(),
+        createCodeLinePlugin(computer),
+        createCodeVariableHighlightPlugin(),
+      ]}
+    />
+  </DndProvider>
 );
 
 describe('variable highlights', () => {
@@ -36,10 +48,12 @@ describe('variable highlights', () => {
       } as CodeLineElement,
     ];
 
-    const { getByText } = render(<PlateWrapper children={children} />);
+    const { getByText } = render(
+      <PlateWrapper children={children} computer={new Computer()} />
+    );
 
     expect(
-      findParentWithStyle(getByText(/id/), 'backgroundColor')?.backgroundColor
+      findParentWithStyle(getByText(/id/), 'backgroundColor')!.backgroundColor
     ).not.toEqual(
       findParentWithStyle(getByText(/42/), 'backgroundColor')?.backgroundColor
     );
@@ -62,7 +76,7 @@ describe('variable highlights', () => {
       ],
     });
 
-    await timeout(100);
+    await timeout(200);
 
     const children = [
       {
@@ -79,7 +93,7 @@ describe('variable highlights', () => {
 
     const { getAllByText } = render(
       <ComputerContextProvider computer={computer}>
-        <PlateWrapper children={children} />
+        <PlateWrapper children={children} computer={computer} />
       </ComputerContextProvider>
     );
 
@@ -106,7 +120,7 @@ describe('variable highlights', () => {
       ],
     });
 
-    await timeout(100);
+    await timeout(200);
 
     const children = [
       {
@@ -128,7 +142,7 @@ describe('variable highlights', () => {
 
     const { getByText, getAllByText } = render(
       <ComputerContextProvider computer={computer}>
-        <PlateWrapper children={children} />
+        <PlateWrapper children={children} computer={computer} />
       </ComputerContextProvider>
     );
 
@@ -162,7 +176,7 @@ describe('variable highlights', () => {
       ],
     });
 
-    await timeout(100);
+    await timeout(200);
 
     const children = [
       {
@@ -174,7 +188,7 @@ describe('variable highlights', () => {
 
     const { getAllByText } = render(
       <ComputerContextProvider computer={computer}>
-        <PlateWrapper children={children} />
+        <PlateWrapper children={children} computer={computer} />
       </ComputerContextProvider>
     );
 
@@ -213,7 +227,7 @@ describe('variable highlights', () => {
 
     const { getAllByText } = render(
       <ComputerContextProvider computer={computer}>
-        <PlateWrapper children={children} />
+        <PlateWrapper children={children} computer={computer} />
       </ComputerContextProvider>
     );
 
@@ -248,7 +262,7 @@ describe('variable highlights', () => {
       ],
     });
 
-    await timeout(100);
+    await timeout(200);
 
     const children = [
       {
@@ -265,7 +279,7 @@ describe('variable highlights', () => {
 
     const { getAllByText } = render(
       <ComputerContextProvider computer={computer}>
-        <PlateWrapper children={children} />
+        <PlateWrapper children={children} computer={computer} />
       </ComputerContextProvider>
     );
 
@@ -297,7 +311,7 @@ describe('variable highlights', () => {
       ],
     });
 
-    await timeout(100);
+    await timeout(200);
 
     const children = [
       {
@@ -319,7 +333,7 @@ describe('variable highlights', () => {
 
     const { getAllByText } = render(
       <ComputerContextProvider computer={computer}>
-        <PlateWrapper children={children} />
+        <PlateWrapper children={children} computer={computer} />
       </ComputerContextProvider>
     );
 
@@ -348,7 +362,7 @@ describe('variable highlights', () => {
       ],
     });
 
-    await timeout(100);
+    await timeout(200);
 
     const children = [
       {
@@ -365,7 +379,7 @@ describe('variable highlights', () => {
 
     const { getAllByText } = render(
       <ComputerContextProvider computer={computer}>
-        <PlateWrapper children={children} />
+        <PlateWrapper children={children} computer={computer} />
       </ComputerContextProvider>
     );
 

@@ -1,7 +1,8 @@
 // import { createSyntaxErrorHighlightPlugin } from '@decipad/editor-plugins';
-import { useComputer } from '@decipad/react-contexts';
 import { createPlugins, PlatePlugin } from '@udecode/plate';
 import { useMemo } from 'react';
+import { useComputer } from '@decipad/react-contexts';
+import { createCodeLinePlugin } from '@decipad/editor-plugins';
 import { createCursorsPlugin } from './cursorsPlugin';
 import { createUpdateComputerPlugin } from './updateComputerPlugin';
 
@@ -13,7 +14,7 @@ export const useLanguagePlugin = (): PlatePlugin => {
     plugins: useMemo(
       () =>
         createPlugins([
-          // other plugins:
+          createCodeLinePlugin(computer),
           createCursorsPlugin(computer),
           // createSyntaxErrorHighlightPlugin(computer),
           createUpdateComputerPlugin(computer),
