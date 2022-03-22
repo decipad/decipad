@@ -5,6 +5,7 @@ import {
 } from '@decipad/editor-types';
 import { Link } from '@decipad/editor-components';
 import {
+  createLinkPlugin,
   createAutoformatPlugin,
   createPlateEditor,
   createPlugins,
@@ -18,7 +19,10 @@ let editor: TEditor;
 beforeEach(() => {
   editor = createPlateEditor({
     plugins: createPlugins(
-      [createAutoformatPlugin({ options: { rules: autoformatLinks } })],
+      [
+        createLinkPlugin(),
+        createAutoformatPlugin({ options: { rules: autoformatLinks } }),
+      ],
       {
         components: {
           [ELEMENT_LINK]: Link,
