@@ -12,7 +12,7 @@ import {
   getPathContainingSelection,
 } from '@decipad/editor-utils';
 
-type StrictPlugin = WithRequired<
+export type StrictPlugin = WithRequired<
   PlatePlugin,
   'type' | 'options' | 'inject' | 'editor'
 >;
