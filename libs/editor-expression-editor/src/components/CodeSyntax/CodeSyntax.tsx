@@ -8,13 +8,13 @@ const leafStylesByTokenType = {
       'currentTextColor',
       primitives.cssVar('strongTextColor')
     ),
-    fontSize: '120 rem',
   }),
   identifier: css(primitives.p32Medium, {
     ...primitives.setCssVar(
       'currentTextColor',
       primitives.cssVar('weakTextColor')
     ),
+    fontSize: '80%',
   }),
 };
 
@@ -25,7 +25,6 @@ export const CodeSyntax: PlatePluginComponent = ({
   children,
   leaf,
 }) => {
-  console.log('code syntax', children);
   const leafStyle = leafStylesByTokenType[leaf.tokenType as TokenType];
   return (
     <span {...attributes} css={leafStyle}>
