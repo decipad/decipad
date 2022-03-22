@@ -17,7 +17,7 @@ const normalize =
         Transforms.insertNodes(
           editor,
           { type: ELEMENT_CODE_LINE, children: [{ text: '' }] } as Node,
-          { at: path }
+          { at: [...path, 0] }
         );
         return true;
       }
@@ -26,16 +26,19 @@ const normalize =
         return true;
       }
     }
-    if (
-      !isElement(node as Node) ||
-      (node as Element).type !== ELEMENT_CODE_LINE
-    ) {
-      return false;
-    }
-    const { children } = node as Element;
-    if (children.length > 1) {
-      Transforms.delete(editor, { at: [...path, 1] });
-      return true;
+    if (path.length === 1) {
+      if (
+        !isElement(node as Node) ||
+        (node as Element).type !== ELEMENT_CODE_LINE
+      ) {
+        Transforms.delete(editor, { at: path });
+        return true;
+      }
+      const { children } = node as Element;
+      if (children.length > 1) {
+        Transforms.delete(editor, { at: [...path, 1] });
+        return true;
+      }
     }
     return false;
   };
