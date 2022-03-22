@@ -11,7 +11,7 @@ const inputStyles = css(primitives.p32Medium, {
   },
   textOverflow: 'ellipsis',
   border: '1px solid red',
-  minWidth: 300,
+  minWidth: 200,
   padding: '6px 8px',
 });
 
