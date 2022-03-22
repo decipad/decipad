@@ -1,14 +1,11 @@
-import {
-  isElement,
-  ELEMENT_CODE_LINE,
-  ELEMENT_CODE_SYNTAX,
-} from '@decipad/editor-types';
+import { isElement, ELEMENT_CODE_LINE } from '@decipad/editor-types';
 import { tokenize, Token } from '@decipad/language';
 import { Node, NodeEntry, Path, Range } from 'slate';
+import { DECORATION_CODE_SYNTAX } from '../constants';
 
 export interface CodeSyntaxRange extends Range {
   tokenType: string;
-  [ELEMENT_CODE_SYNTAX]: true;
+  [DECORATION_CODE_SYNTAX]: true;
 }
 
 const withTokenToRange =
@@ -21,7 +18,7 @@ const withTokenToRange =
         anchor: { path, offset: start },
         focus: { path, offset: end },
         tokenType: token.type,
-        [ELEMENT_CODE_SYNTAX]: true,
+        [DECORATION_CODE_SYNTAX]: true,
       };
     }
     return undefined;

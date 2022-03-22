@@ -1,7 +1,8 @@
-import { ELEMENT_CODE_LINE, ELEMENT_CODE_SYNTAX } from '@decipad/editor-types';
+import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
 import { PlatePlugin } from '@udecode/plate';
 import { CodeSyntax, EditableExpression } from '../components';
 import { decorateCodeLine } from './decorateCodeLine';
+import { DECORATION_CODE_SYNTAX } from '../constants';
 
 export const createCodeLinePlugin = (): PlatePlugin => ({
   key: ELEMENT_CODE_LINE,
@@ -9,8 +10,8 @@ export const createCodeLinePlugin = (): PlatePlugin => ({
   component: EditableExpression,
   plugins: [
     {
-      key: ELEMENT_CODE_SYNTAX,
-      type: ELEMENT_CODE_SYNTAX,
+      key: DECORATION_CODE_SYNTAX,
+      type: DECORATION_CODE_SYNTAX,
       isLeaf: true,
       decorate: decorateCodeLine,
       component: CodeSyntax,
