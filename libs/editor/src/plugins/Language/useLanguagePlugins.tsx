@@ -80,7 +80,7 @@ export const useLanguagePlugin = (): UseLanguagePluginRet => {
         createPlugins([
           // other plugins:
           createCursorsPlugin({ cursorBlockIdRef }),
-          // createSyntaxErrorHighlightPlugin({}),
+          // createSyntaxErrorHighlightPlugin(computer),
           createUpdateComputerPlugin({ computeRequests }),
         ]),
       [cursorBlockIdRef, computeRequests]
