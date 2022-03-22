@@ -13,7 +13,7 @@ import {
   useNotebookTitlePlugin,
   useUploadDataPlugin,
   useExternalDataPlugin,
-  // useCodeVariableHighlightPlugin,
+  useCodeVariableHighlightPlugin,
 } from '@decipad/editor-plugins';
 import { captureException } from '@sentry/react';
 import { Plate, PlateProvider, usePlateEditorRef } from '@udecode/plate';
@@ -37,7 +37,7 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
   const editor = usePlateEditorRef(notebookId) as TEditor;
 
   const { results, plugins: languagePlugins } = useLanguagePlugin();
-  // const variableHighlightPlugin = useCodeVariableHighlightPlugin();
+  const variableHighlightPlugin = useCodeVariableHighlightPlugin();
 
   // DocSync
   const docsyncEditor = useDocSync({
@@ -82,10 +82,10 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
     () => [
       ...plugins,
       ...languagePlugins,
-      // variableHighlightPlugin,
+      variableHighlightPlugin,
       notebookTitlePlugin,
     ],
-    [languagePlugins, notebookTitlePlugin /* variableHighlightPlugin */]
+    [languagePlugins, notebookTitlePlugin, variableHighlightPlugin]
   );
 
   const programBlocks = docsyncEditor ? editorProgramBlocks(docsyncEditor) : {};
