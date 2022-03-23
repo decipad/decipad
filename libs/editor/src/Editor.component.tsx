@@ -1,6 +1,7 @@
 import { plugins } from '@decipad/editor-config';
 import { ResultsContext } from '@decipad/react-contexts';
 import {
+  EditorPlaceholder,
   ExternalAuthenticationContextProvider,
   ProgramBlocksContextProvider,
 } from '@decipad/ui';
@@ -99,22 +100,28 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
             startUpload={startUpload}
             notebookId={notebookId}
           >
-            <Plate
-              id={editorId}
-              renderEditable={editorLoaded ? identity : renderLoadingEditable}
-              plugins={editorPlugins}
-              options={configuration.options}
-              components={
-                configuration.components as Record<string, PlatePluginComponent>
-              }
-              editableProps={{ readOnly }}
-            >
-              <Tooltip />
-              <UploadDialogue
-                uploadState={uploadState}
-                clearAll={clearAllUploads}
-              />
-            </Plate>
+            {!editorLoaded && <EditorPlaceholder />}
+            <div css={{ display: editorLoaded ? 'unset' : 'none' }}>
+              <Plate
+                id={editorId}
+                renderEditable={editorLoaded ? identity : renderLoadingEditable}
+                plugins={editorPlugins}
+                options={configuration.options}
+                components={
+                  configuration.components as Record<
+                    string,
+                    PlatePluginComponent
+                  >
+                }
+                editableProps={{ readOnly }}
+              >
+                <Tooltip />
+                <UploadDialogue
+                  uploadState={uploadState}
+                  clearAll={clearAllUploads}
+                />
+              </Plate>
+            </div>
           </components.DropFile>
         </ExternalAuthenticationContextProvider>
       </ProgramBlocksContextProvider>
