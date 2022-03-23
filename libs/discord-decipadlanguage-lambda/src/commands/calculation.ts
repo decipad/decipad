@@ -1,9 +1,9 @@
 import Boom from '@hapi/boom';
-import tables, { allScanPages } from '@decipad/tables';
 import { CalculationApplicationCommandDataOption } from '../command';
 
 // Update to run Decipad language repl
-async function runCode(): Promise<string> {
+
+/* async function runCode(): Promise<string> {
   const data = await tables();
   const entries: string[] = [];
   for await (const entry of allScanPages(data.allowlist)) {
@@ -20,9 +20,18 @@ ${entries.map((entry) => `${entry}\n`)}
 
 (retrieved at ${new Date()})
   `;
+} */
+
+async function runCode(): Promise<string> {
+  return `Calculation Result:
+
+\`\`\`
+test
+\`\`\`
+  `;
 }
 
-export default function allowlist(
+export default function calculation(
   options: CalculationApplicationCommandDataOption[]
 ): Promise<string> {
   if (options.length !== 1) {
