@@ -5,8 +5,6 @@ import { ParagraphPlaceholder } from '../../molecules';
 import { grey300 } from '../../primitives';
 
 const wrapperStyles = css({
-  maxWidth: '120ch',
-  margin: '0 auto',
   paddingTop: '24px',
 });
 
