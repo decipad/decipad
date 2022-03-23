@@ -1,7 +1,8 @@
 import { ComponentProps } from 'react';
 import type { CodeErrorHighlight } from '@decipad/editor-components';
+import { DECORATE_SYNTAX_ERROR } from '../../constants';
 
 export interface SyntaxErrorAnnotation {
-  isSyntaxError: true;
+  [DECORATE_SYNTAX_ERROR]: true;
   variant: ComponentProps<typeof CodeErrorHighlight>['variant'];
 }

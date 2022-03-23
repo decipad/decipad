@@ -16,7 +16,6 @@ export const useLanguagePlugin = (): PlatePlugin => {
         createPlugins([
           createCodeLinePlugin(computer),
           createCursorsPlugin(computer),
-          // createSyntaxErrorHighlightPlugin(computer),
           createUpdateComputerPlugin(computer),
         ]),
       [computer]

@@ -18,6 +18,7 @@ import {
   createInteractiveTablePlugin,
   createCodeBlockPlugin,
   createCodeVariableHighlightPlugin,
+  createSyntaxErrorHighlightPlugin,
 } from '@decipad/editor-plugins';
 import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import {
@@ -78,6 +79,7 @@ export const plugins = createPlugins(
 
     // code editing
     createCodeVariableHighlightPlugin(),
+    createSyntaxErrorHighlightPlugin(),
     createAutoPairsPlugin(),
 
     // inputs

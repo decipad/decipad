@@ -5,6 +5,7 @@ import {
 } from '@decipad/language';
 import { Path, Range } from 'slate';
 import { SyntaxErrorAnnotation } from './SyntaxErrorAnnotation';
+import { DECORATE_SYNTAX_ERROR } from '../../constants';
 
 export function getSyntaxErrorRanges(
   path: Path,
@@ -23,7 +24,7 @@ export function getSyntaxErrorRanges(
           path,
           offset: token.offset + 1,
         },
-        isSyntaxError: true,
+        [DECORATE_SYNTAX_ERROR]: true,
         variant: undefined,
       },
     ];
@@ -49,7 +50,7 @@ export function getSyntaxErrorRanges(
           path,
           offset: token.offset + 1,
         },
-        isSyntaxError: true,
+        [DECORATE_SYNTAX_ERROR]: true,
         variant: bracketError.type,
       }));
   }
