@@ -24,15 +24,16 @@ const NO_DOC_SYNC_EDITOR_ID = 'nodocsynceditorid';
 export const NoDocSyncEditorBase = (props: PlateProps): ReturnType<FC> => {
   const editor = usePlateEditorRef(NO_DOC_SYNC_EDITOR_ID);
   const languagePlugin = useLanguagePlugin();
-  const programBlocks = editor
-    ? editorProgramBlocks(editor as unknown as Editor)
-    : {};
   const computer = useComputer();
 
   const editorPlugins = useMemo(
     () => [...configuration.plugins, languagePlugin],
     [languagePlugin]
   );
+
+  const programBlocks = editor
+    ? editorProgramBlocks(editor as unknown as Editor)
+    : {};
 
   return (
     <ResultsContext.Provider value={computer.results.asObservable()}>
