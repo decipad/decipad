@@ -8,12 +8,12 @@ import {
   ELEMENT_PARAGRAPH,
   InputElement,
 } from '@decipad/editor-types';
-import { createLayoutColumnsPlugin } from './createLayoutColumnsPlugin';
+import { createNormalizeColumnsPlugin } from './createNormalizeColumnsPlugin';
 
 let editor: Editor;
 beforeEach(() => {
   editor = createPlateEditor({
-    plugins: [createLayoutColumnsPlugin()],
+    plugins: [createNormalizeColumnsPlugin()],
   });
 });
 
