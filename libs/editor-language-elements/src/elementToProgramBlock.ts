@@ -1,19 +1,21 @@
-import { Element } from '@decipad/editor-types';
+import { Element, Node } from '@decipad/editor-types';
 import { AST, ProgramBlock } from '@decipad/language';
 import { astNode } from '@decipad/editor-utils';
 import { interactiveElementsByElementType } from './interactiveElements';
 
-export function getAssignmentBlock(
+const getAssignmentBlock = (
   id: string,
   name: string,
   value: AST.Expression
-): AST.Block {
+): AST.Block => {
   return {
     type: 'block',
     id,
     args: [astNode('assign', astNode('def', name), value)],
   };
-}
+};
+
+const mapChildAsElement = (e: Node) => elementToLanguageBlock(e as Element);
 
 export const elementToLanguageBlock = (
   element: Element
@@ -21,6 +23,13 @@ export const elementToLanguageBlock = (
   const interactiveElement = interactiveElementsByElementType[element.type];
   if (!interactiveElement) {
     return null;
+  }
+
+  if (interactiveElement.isStructural) {
+    return element.children
+      .map(mapChildAsElement)
+      .filter(Boolean)
+      .flat() as ProgramBlock[];
   }
 
   // blocks that return (name, element) pairs:

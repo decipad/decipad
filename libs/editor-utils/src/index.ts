@@ -5,3 +5,4 @@ export * from './path';
 export * from './selection';
 export * from './codeBlock';
 export * from './pluginStore';
+export * from './layout';
