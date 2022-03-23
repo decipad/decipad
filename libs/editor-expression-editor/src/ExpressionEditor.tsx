@@ -1,9 +1,17 @@
-import { FC, ReactChild, useCallback, useMemo, useState } from 'react';
-import { Node, Transforms } from 'slate';
+import {
+  ComponentProps,
+  FC,
+  ReactChild,
+  useCallback,
+  useMemo,
+  useState,
+} from 'react';
+import { Transforms } from 'slate';
 import { Plate, PlateProvider, TNode, usePlateEditorRef } from '@udecode/plate';
-import { Computer } from '@decipad/language';
-import { noop } from '@decipad/utils';
 import { nanoid } from 'nanoid';
+import { Computer, Parser } from '@decipad/language';
+import { noop } from '@decipad/utils';
+import { atoms } from '@decipad/ui';
 import * as configuration from './configuration';
 import { createOnLeavePlugin } from './plugins';
 import { editorNodesFromValue, expressionFromEditorNodes } from './utils';
@@ -21,6 +29,15 @@ interface ExpressionEditorEditorProps extends ExpressionEditorProps {
   id: string;
 }
 
+const parserErrorToCodeError = (
+  error: Parser.ParserError
+): ComponentProps<typeof atoms.CodeError> => {
+  return {
+    ...error,
+    url: '/docs',
+  };
+};
+
 export const ExpressionEditorEditor = ({
   id,
   value,
@@ -30,20 +47,20 @@ export const ExpressionEditorEditor = ({
   onLeave = noop,
   children,
 }: ExpressionEditorEditorProps): ReturnType<FC> => {
-  const [, setError] = useState<Error | undefined>();
+  const [parserError, setParserError] =
+    useState<Parser.ParserError | undefined>();
   const editor = usePlateEditorRef(id);
 
   const onPlateChange = useCallback(
     (nodes: TNode[]) => {
-      try {
-        const exp = expressionFromEditorNodes(computer, nodes);
-        if (exp) {
-          onChange(Node.string(nodes[0]));
-        }
-      } catch (err) {
-        // eslint-disable-next-line no-console
-        console.error(err);
-        setError(err as Error);
+      const { expression, error, source } = expressionFromEditorNodes(
+        computer,
+        nodes
+      );
+      if (error) {
+        setParserError(error);
+      } else if (expression) {
+        onChange(source);
       }
     },
     [computer]
@@ -69,6 +86,9 @@ export const ExpressionEditorEditor = ({
       onChange={onPlateChange}
       editableProps={{ onFocus }}
     >
+      {parserError && (
+        <atoms.CodeError {...parserErrorToCodeError(parserError)} />
+      )}
       {children}
     </Plate>
   );

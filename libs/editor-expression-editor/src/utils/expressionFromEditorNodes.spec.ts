@@ -10,87 +10,90 @@ it('turns an editor node into an expression', () => {
     ])
   ).toMatchInlineSnapshot(`
     Object {
-      "args": Array [
-        Object {
-          "args": Array [
-            "*",
-          ],
-          "end": Object {
-            "char": undefined,
-            "column": NaN,
-            "line": -1,
+      "error": undefined,
+      "statement": Object {
+        "args": Array [
+          Object {
+            "args": Array [
+              "*",
+            ],
+            "end": Object {
+              "char": undefined,
+              "column": NaN,
+              "line": -1,
+            },
+            "start": Object {
+              "char": undefined,
+              "column": NaN,
+              "line": -1,
+            },
+            "type": "funcref",
           },
-          "start": Object {
-            "char": undefined,
-            "column": NaN,
-            "line": -1,
-          },
-          "type": "funcref",
-        },
-        Object {
-          "args": Array [
-            Object {
-              "args": Array [
-                "number",
-                Object {
-                  "d": 1n,
-                  "n": 123n,
-                  "s": 1n,
+          Object {
+            "args": Array [
+              Object {
+                "args": Array [
+                  "number",
+                  Object {
+                    "d": 1n,
+                    "n": 123n,
+                    "s": 1n,
+                  },
+                ],
+                "end": Object {
+                  "char": 2,
+                  "column": 3,
+                  "line": 1,
                 },
-              ],
-              "end": Object {
-                "char": 2,
-                "column": 3,
-                "line": 1,
+                "start": Object {
+                  "char": 0,
+                  "column": 1,
+                  "line": 1,
+                },
+                "type": "literal",
               },
-              "start": Object {
-                "char": 0,
-                "column": 1,
-                "line": 1,
+              Object {
+                "args": Array [
+                  "bananas",
+                ],
+                "end": Object {
+                  "char": 10,
+                  "column": 11,
+                  "line": 1,
+                },
+                "start": Object {
+                  "char": 4,
+                  "column": 5,
+                  "line": 1,
+                },
+                "type": "ref",
               },
-              "type": "literal",
+            ],
+            "end": Object {
+              "char": 10,
+              "column": 11,
+              "line": 1,
             },
-            Object {
-              "args": Array [
-                "bananas",
-              ],
-              "end": Object {
-                "char": 10,
-                "column": 11,
-                "line": 1,
-              },
-              "start": Object {
-                "char": 4,
-                "column": 5,
-                "line": 1,
-              },
-              "type": "ref",
+            "start": Object {
+              "char": 0,
+              "column": 1,
+              "line": 1,
             },
-          ],
-          "end": Object {
-            "char": 10,
-            "column": 11,
-            "line": 1,
+            "type": "argument-list",
           },
-          "start": Object {
-            "char": 0,
-            "column": 1,
-            "line": 1,
-          },
-          "type": "argument-list",
+        ],
+        "end": Object {
+          "char": 10,
+          "column": 11,
+          "line": 1,
         },
-      ],
-      "end": Object {
-        "char": 10,
-        "column": 11,
-        "line": 1,
+        "start": Object {
+          "char": 0,
+          "column": 1,
+          "line": 1,
+        },
+        "type": "function-call",
       },
-      "start": Object {
-        "char": 0,
-        "column": 1,
-        "line": 1,
-      },
-      "type": "function-call",
     }
   `);
 });

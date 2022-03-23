@@ -35,6 +35,7 @@ import {
   InBlockResult,
   ValueLocation,
   ResultsContextItem,
+  ComputerParseStatementResult,
 } from './types';
 import {
   getAllBlockLocations,
@@ -44,6 +45,7 @@ import {
 } from './utils';
 import { getDelayedBlockId } from './delayErrors';
 import { defaultComputerResults } from './defaultComputerResults';
+import { parseBlock } from '../parser';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 
@@ -410,8 +412,12 @@ export class Computer {
     return serializeUnit(expr.unit);
   }
 
-  parseStatement(text: string): AST.Block {
-    return parseOneBlock(text);
+  parseStatement(source: string): ComputerParseStatementResult {
+    const parseResult = parseBlock({ id: 'block-id', source });
+    return {
+      statement: parseResult.solutions[0]?.args[0],
+      error: parseResult.errors[0],
+    };
   }
 
   isExpression(statement: AST.Statement): statement is AST.Expression {
