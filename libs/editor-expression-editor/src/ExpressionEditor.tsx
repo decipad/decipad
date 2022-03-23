@@ -12,6 +12,7 @@ import { nanoid } from 'nanoid';
 import { Computer, Parser } from '@decipad/language';
 import { noop } from '@decipad/utils';
 import { atoms } from '@decipad/ui';
+import { css } from '@emotion/react';
 import * as configuration from './configuration';
 import { createOnLeavePlugin } from './plugins';
 import { editorNodesFromValue, expressionFromEditorNodes } from './utils';
@@ -28,6 +29,13 @@ interface ExpressionEditorProps {
 interface ExpressionEditorEditorProps extends ExpressionEditorProps {
   id: string;
 }
+
+const errorContainerStyles = css({
+  gridColumnStart: 2,
+  gridColumnEnd: 2,
+  alignSelf: 'center',
+  padding: '0.5rem',
+});
 
 const parserErrorToCodeError = (
   error: Parser.ParserError
@@ -60,6 +68,7 @@ export const ExpressionEditorEditor = ({
       if (error) {
         setParserError(error);
       } else if (expression) {
+        setParserError(undefined);
         onChange(source);
       }
     },
@@ -79,18 +88,29 @@ export const ExpressionEditorEditor = ({
   );
 
   return (
-    <Plate
-      id={id}
-      plugins={[...configuration.plugins, onLeavePlugin]}
-      initialValue={editorNodesFromValue(id, value)}
-      onChange={onPlateChange}
-      editableProps={{ onFocus }}
+    <div
+      css={{
+        display: 'grid',
+        gridTemplateColumns: parserError ? '0.95fr 0.05fr' : '1fr',
+      }}
     >
+      <div css={{ gridColumnStart: 1, gridColumnEnd: parserError ? 1 : 2 }}>
+        <Plate
+          id={id}
+          plugins={[...configuration.plugins, onLeavePlugin]}
+          initialValue={editorNodesFromValue(id, value)}
+          onChange={onPlateChange}
+          editableProps={{ onFocus }}
+        >
+          {children}
+        </Plate>
+      </div>
       {parserError && (
-        <atoms.CodeError {...parserErrorToCodeError(parserError)} />
+        <div css={errorContainerStyles}>
+          <atoms.CodeError {...parserErrorToCodeError(parserError)} />
+        </div>
       )}
-      {children}
-    </Plate>
+    </div>
   );
 };
 
