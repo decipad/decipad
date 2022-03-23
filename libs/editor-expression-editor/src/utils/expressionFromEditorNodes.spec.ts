@@ -11,7 +11,7 @@ it('turns an editor node into an expression', () => {
   ).toMatchInlineSnapshot(`
     Object {
       "error": undefined,
-      "statement": Object {
+      "expression": Object {
         "args": Array [
           Object {
             "args": Array [
@@ -94,6 +94,7 @@ it('turns an editor node into an expression', () => {
         },
         "type": "function-call",
       },
+      "source": "123 bananas",
     }
   `);
 });
