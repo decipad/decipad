@@ -27,9 +27,6 @@ export interface EditorProps {
   authSecret?: string;
 }
 
-const LoadingEditable = (): ReturnType<FC> => <>Loading editor...</>;
-const renderLoadingEditable = () => <LoadingEditable />;
-
 const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
   const [editorId] = useState(nanoid);
   const [editorLoaded, setEditorLoaded] = useState(false);
@@ -104,7 +101,7 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
             <div css={{ display: editorLoaded ? 'unset' : 'none' }}>
               <Plate
                 id={editorId}
-                renderEditable={editorLoaded ? identity : renderLoadingEditable}
+                renderEditable={identity}
                 plugins={editorPlugins}
                 options={configuration.options}
                 components={
