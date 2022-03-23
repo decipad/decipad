@@ -19,18 +19,6 @@ describe('Editor placeholder template', () => {
     expect(height).toBeGreaterThan(28);
   });
 
-  it('renders the line after the header', () => {
-    const { getAllByRole } = render(<EditorPlaceholder />);
-
-    const line = getAllByRole('presentation')[1];
-
-    const height = Number(
-      findParentWithStyle(line, 'height')!.height.replace('px', '')
-    );
-
-    expect(height).toBe(1);
-  });
-
   it('renders 8 total placeholders', () => {
     const { getAllByRole } = render(<EditorPlaceholder />);
 
