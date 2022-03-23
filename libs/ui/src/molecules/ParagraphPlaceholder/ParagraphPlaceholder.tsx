@@ -6,9 +6,6 @@ const paragraphWrapperStyles = css({
   display: 'grid',
   gap: '12px',
   gridTemplateRows: 'repeat(6, 28px)',
-  '& > div': {
-    display: 'grid',
-  },
 });
 
 export const ParagraphPlaceholder = (): ReturnType<FC> => {
@@ -22,7 +19,10 @@ export const ParagraphPlaceholder = (): ReturnType<FC> => {
   return (
     <div css={paragraphWrapperStyles}>
       {sizes.map((size, i) => (
-        <div key={`${size}-${i}`} css={{ maxWidth: `${size}%` }}>
+        <div
+          key={`${size}-${i}`}
+          css={{ display: 'grid', maxWidth: `${size}%` }}
+        >
           <Placeholder />
         </div>
       ))}
