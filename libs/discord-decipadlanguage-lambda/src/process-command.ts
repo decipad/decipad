@@ -13,15 +13,6 @@ async function verifyAuth(command: Command) {
   if (!userKey) {
     throw Boom.forbidden(`Could not find user key with id ${userKeyId}`);
   }
-
-  const superAdmin = await data.superadminusers.get({
-    id: userKey.user_id,
-  });
-  if (!superAdmin) {
-    throw Boom.forbidden(
-      `Could not find super admin permissions for your user`
-    );
-  }
 }
 
 async function parseAndReplyToCommand(command: Command): Promise<string> {
