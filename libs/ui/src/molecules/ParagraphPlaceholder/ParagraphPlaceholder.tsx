@@ -5,18 +5,18 @@ import { Placeholder } from '../../atoms';
 const paragraphWrapperStyles = css({
   display: 'grid',
   gap: '12px',
-  gridTemplateRows: 'repeat(4, 28px)',
+  gridTemplateRows: 'repeat(6, 28px)',
   '& > div': {
     display: 'grid',
   },
 });
 
 export const ParagraphPlaceholder = (): ReturnType<FC> => {
-  const [sizes, setSizes] = useState([100, 100, 100, 100]);
+  const [sizes, setSizes] = useState<number[]>([]);
 
   useEffect(() => {
     const randomWidth = () => Math.random() * (100 - 85) + 85;
-    setSizes([randomWidth(), randomWidth(), randomWidth(), randomWidth()]);
+    setSizes(Array.from({ length: 6 }, () => randomWidth()));
   }, []);
 
   return (

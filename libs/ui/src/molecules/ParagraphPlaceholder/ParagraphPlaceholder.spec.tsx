@@ -3,13 +3,13 @@ import { render } from '@testing-library/react';
 import { ParagraphPlaceholder } from './ParagraphPlaceholder';
 
 describe('Paragraph Placeholder', () => {
-  it('renders four placeholder atoms', () => {
+  it('renders six placeholder atoms', () => {
     const { getAllByRole } = render(<ParagraphPlaceholder />);
 
-    expect(getAllByRole('presentation').length).toBe(4);
+    expect(getAllByRole('presentation').length).toBe(6);
   });
 
-  it.each([0, 1, 2, 3])(
+  it.each([0, 1, 2, 3, 4, 5])(
     'renders placeholder %i with max width between 85 and 100 percent',
     (i) => {
       const { getAllByRole } = render(<ParagraphPlaceholder />);
