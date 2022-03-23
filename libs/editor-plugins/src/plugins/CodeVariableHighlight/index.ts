@@ -1,1 +1,1 @@
-export * from './useCodeVariableHighlightPlugin';
+export * from './createCodeVariableHighlightPlugin';

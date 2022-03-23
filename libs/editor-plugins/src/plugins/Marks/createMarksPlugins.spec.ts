@@ -1,17 +1,21 @@
 import { ELEMENT_CODE_BLOCK, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
-import { createPlateEditor, PlateEditor } from '@udecode/plate';
-import { createMarksPlugins } from './createMarksPlugins';
+import { createPlateEditor, PlateEditor, PlatePlugin } from '@udecode/plate';
+import { createMarksPlugins, StrictPlugin } from './createMarksPlugins';
 
 describe('Ctrl+b', () => {
-  let editor!: PlateEditor;
+  let editor: PlateEditor;
+  let plugins: PlatePlugin[];
   beforeEach(() => {
-    editor = createPlateEditor();
+    plugins = createMarksPlugins();
+    editor = createPlateEditor({
+      plugins,
+    });
   });
   const pressCtrlB = () => {
-    createMarksPlugins().forEach((plugin) => {
+    plugins.forEach((plugin) => {
       plugin.handlers?.onKeyDown?.(
         editor,
-        plugin
+        plugin as StrictPlugin
       )?.(
         // @ts-expect-error DOM KeyboardEvent vs React event
         new KeyboardEvent('keydown', {

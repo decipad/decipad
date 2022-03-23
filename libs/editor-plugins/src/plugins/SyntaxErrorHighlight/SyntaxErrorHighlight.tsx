@@ -1,29 +1,11 @@
-import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
-import { TDescendant, createPluginFactory } from '@udecode/plate';
-import { NodeEntry } from 'slate';
+import { createPluginFactory } from '@udecode/plate';
 import { CodeErrorHighlight } from '@decipad/editor-components';
-import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
-import { hasSyntaxError } from './hasSyntaxError';
+import { DECORATE_SYNTAX_ERROR } from '../../constants';
 
 export const createSyntaxErrorHighlightPlugin = createPluginFactory({
-  key: 'SYNTAX_ERROR_HIGHLIGHT',
-  type: ELEMENT_CODE_LINE,
+  key: DECORATE_SYNTAX_ERROR,
   isLeaf: true,
-  decorate:
-    ({ results }) =>
-    ([node, path]: NodeEntry<TDescendant>) => {
-      if (node.type !== ELEMENT_CODE_LINE) {
-        return [];
-      }
-
-      const lineResult = results.blockResults[node.id];
-
-      return getSyntaxErrorRanges(path, lineResult);
-    },
-  component: (props) =>
-    hasSyntaxError(props.leaf) ? (
-      <CodeErrorHighlight {...props} variant={props.leaf.variant} />
-    ) : (
-      <>{props.children}</>
-    ),
+  component: (props) => (
+    <CodeErrorHighlight {...props} variant={props.leaf.variant} />
+  ),
 });

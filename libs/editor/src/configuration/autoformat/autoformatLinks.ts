@@ -59,6 +59,13 @@ const convertPrecedingTextWithTriggerToLink = (editor: Editor): void => {
   }
   node = getNode<Node>(editor, path);
   if (!(isElement(node) && node.type === ELEMENT_LINK)) {
+    console.error(
+      'Cannot find created link after split. Editor children:',
+      editor.children,
+      '. Searched path',
+      path,
+      'and the previous path'
+    );
     throw new Error('Cannot find created link after split');
   }
 

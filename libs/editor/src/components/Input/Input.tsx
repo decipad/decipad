@@ -9,11 +9,14 @@ import {
 } from '@decipad/editor-types';
 import { organisms } from '@decipad/ui';
 import { ExpressionEditor } from '@decipad/editor-expression-editor';
-import { useEditorRef } from '@udecode/plate';
-import { FC, useCallback } from 'react';
+import { ClientEventsContext } from '@decipad/client-events';
+import { FC, useCallback, useContext } from 'react';
 import { Editor, Path, Transforms } from 'slate';
 import { ReactEditor, useReadOnly } from 'slate-react';
+import { useEditorRef } from '@udecode/plate';
 import { useElementMutatorCallback } from '@decipad/slate-react-utils';
+import { insertNodeIntoColumns } from '@decipad/editor-utils';
+import { DraggableBlock } from '@decipad/editor-components';
 import { useComputer } from '@decipad/react-contexts';
 
 export const Input: PlateComponent = ({
@@ -24,6 +27,7 @@ export const Input: PlateComponent = ({
   const editor = useEditorRef();
   const isReadOnly = useReadOnly();
   const computer = useComputer();
+  const clientEvent = useContext(ClientEventsContext);
 
   if (element?.type !== ELEMENT_INPUT) {
     throw new Error('Input is meant to render input elements');
@@ -47,6 +51,18 @@ export const Input: PlateComponent = ({
     editor,
     element,
     'value'
+  );
+
+  const onChangeValueWithEvent = useCallback(
+    (value: string) => {
+      onChangeValue(value);
+      clientEvent({
+        type: 'action',
+        action: 'number field updated',
+        props: { isReadOnly },
+      });
+    },
+    [onChangeValue, clientEvent, isReadOnly]
   );
 
   const onConvert = useCallback(() => {
@@ -110,31 +126,43 @@ export const Input: PlateComponent = ({
   return (
     <div {...attributes} contentEditable={false}>
       {children}
-      <organisms.EditorInteractiveInput
-        name={element.variableName}
-        onChangeName={onChangeVariableName}
-        onChangeValue={onChangeValue}
-        onConvert={onConvert}
-        onCopy={() => {
-          // TODO
-        }}
-        onDelete={() => {
-          Transforms.delete(editor, {
-            at: ReactEditor.findPath(editor, element),
-          });
-        }}
-        readOnly={isReadOnly}
-        value={element.value}
-      >
-        <ExpressionEditor
+      <DraggableBlock blockKind="interactive" element={element}>
+        <organisms.EditorInteractiveInput
+          name={element.variableName}
+          onAdd={() => {
+            const at = ReactEditor.findPath(editor, element);
+            insertNodeIntoColumns(
+              editor,
+              {
+                type: ELEMENT_INPUT,
+                children: [{ text: '' }],
+              },
+              at
+            );
+          }}
+          onChangeName={onChangeVariableName}
+          onChangeValue={onChangeValueWithEvent}
+          onConvert={onConvert}
+          onCopy={() => {
+            // TODO
+          }}
+          onDelete={() => {
+            Transforms.delete(editor, {
+              at: ReactEditor.findPath(editor, element),
+            });
+          }}
+          readOnly={isReadOnly}
           value={element.value}
-          computer={computer}
-          onFocus={onFocus}
-          onChange={onChangeValue}
-          onLeave={onLeave}
-        ></ExpressionEditor>
-      </organisms.EditorInteractiveInput>
-      {children}
+        >
+          <ExpressionEditor
+            value={element.value}
+            computer={computer}
+            onFocus={onFocus}
+            onChange={onChangeValueWithEvent}
+            onLeave={onLeave}
+          />
+        </organisms.EditorInteractiveInput>
+      </DraggableBlock>
     </div>
   );
 };

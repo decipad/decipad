@@ -6,21 +6,37 @@ import {
   ELEMENT_CODE_LINE,
 } from '@decipad/editor-types';
 import { render } from '@testing-library/react';
-import { createCodeBlockPlugin, Plate } from '@udecode/plate';
+import { Plate } from '@udecode/plate';
 import { Computer } from '@decipad/language';
+import { timeout } from '@decipad/utils';
 import { ComputerContextProvider } from '@decipad/react-contexts';
-import { useCodeVariableHighlightPlugin } from './useCodeVariableHighlightPlugin';
+import { DndProvider } from 'react-dnd';
+import { HTML5Backend } from 'react-dnd-html5-backend';
+import {
+  createCodeBlockPlugin,
+  createCodeLinePlugin,
+  createCodeVariableHighlightPlugin,
+} from '..';
 
-const PlateWrapper = ({ children }: Pick<CodeBlockElement, 'children'>) => (
-  <Plate
-    initialValue={[
-      {
-        type: ELEMENT_CODE_BLOCK,
-        children,
-      },
-    ]}
-    plugins={[createCodeBlockPlugin(), useCodeVariableHighlightPlugin()]}
-  />
+const PlateWrapper = ({
+  children,
+  computer,
+}: Pick<CodeBlockElement, 'children'> & { computer: Computer }) => (
+  <DndProvider backend={HTML5Backend}>
+    <Plate
+      initialValue={[
+        {
+          type: ELEMENT_CODE_BLOCK,
+          children,
+        },
+      ]}
+      plugins={[
+        createCodeBlockPlugin(),
+        createCodeLinePlugin(computer),
+        createCodeVariableHighlightPlugin(),
+      ]}
+    />
+  </DndProvider>
 );
 
 describe('variable highlights', () => {
@@ -32,10 +48,12 @@ describe('variable highlights', () => {
       } as CodeLineElement,
     ];
 
-    const { getByText } = render(<PlateWrapper children={children} />);
+    const { getByText } = render(
+      <PlateWrapper children={children} computer={new Computer()} />
+    );
 
     expect(
-      findParentWithStyle(getByText(/id/), 'backgroundColor')?.backgroundColor
+      findParentWithStyle(getByText(/id/), 'backgroundColor')!.backgroundColor
     ).not.toEqual(
       findParentWithStyle(getByText(/42/), 'backgroundColor')?.backgroundColor
     );
@@ -43,7 +61,7 @@ describe('variable highlights', () => {
 
   it('show bubbles in usages of defined variables', async () => {
     const computer = new Computer();
-    await computer.compute({
+    await computer.pushCompute({
       program: [
         {
           type: 'unparsed-block',
@@ -57,6 +75,8 @@ describe('variable highlights', () => {
         },
       ],
     });
+
+    await timeout(200);
 
     const children = [
       {
@@ -73,7 +93,7 @@ describe('variable highlights', () => {
 
     const { getAllByText } = render(
       <ComputerContextProvider computer={computer}>
-        <PlateWrapper children={children} />
+        <PlateWrapper children={children} computer={computer} />
       </ComputerContextProvider>
     );
 
@@ -85,7 +105,7 @@ describe('variable highlights', () => {
 
   it('highlights defined columns of a table', async () => {
     const computer = new Computer();
-    await computer.compute({
+    await computer.pushCompute({
       program: [
         {
           type: 'unparsed-block',
@@ -99,6 +119,8 @@ describe('variable highlights', () => {
         },
       ],
     });
+
+    await timeout(200);
 
     const children = [
       {
@@ -120,7 +142,7 @@ describe('variable highlights', () => {
 
     const { getByText, getAllByText } = render(
       <ComputerContextProvider computer={computer}>
-        <PlateWrapper children={children} />
+        <PlateWrapper children={children} computer={computer} />
       </ComputerContextProvider>
     );
 
@@ -144,7 +166,7 @@ describe('variable highlights', () => {
 
   it('highlights column access inside table', async () => {
     const computer = new Computer();
-    await computer.compute({
+    await computer.pushCompute({
       program: [
         {
           type: 'unparsed-block',
@@ -153,6 +175,8 @@ describe('variable highlights', () => {
         },
       ],
     });
+
+    await timeout(200);
 
     const children = [
       {
@@ -164,7 +188,7 @@ describe('variable highlights', () => {
 
     const { getAllByText } = render(
       <ComputerContextProvider computer={computer}>
-        <PlateWrapper children={children} />
+        <PlateWrapper children={children} computer={computer} />
       </ComputerContextProvider>
     );
 
@@ -183,7 +207,7 @@ describe('variable highlights', () => {
 
   it('highlights column access with spaces', async () => {
     const computer = new Computer();
-    await computer.compute({
+    await computer.pushCompute({
       program: [
         {
           type: 'unparsed-block',
@@ -203,7 +227,7 @@ describe('variable highlights', () => {
 
     const { getAllByText } = render(
       <ComputerContextProvider computer={computer}>
-        <PlateWrapper children={children} />
+        <PlateWrapper children={children} computer={computer} />
       </ComputerContextProvider>
     );
 
@@ -223,7 +247,7 @@ describe('variable highlights', () => {
 
   it('show bubbles in table spreads', async () => {
     const computer = new Computer();
-    await computer.compute({
+    await computer.pushCompute({
       program: [
         {
           type: 'unparsed-block',
@@ -237,6 +261,8 @@ describe('variable highlights', () => {
         },
       ],
     });
+
+    await timeout(200);
 
     const children = [
       {
@@ -253,7 +279,7 @@ describe('variable highlights', () => {
 
     const { getAllByText } = render(
       <ComputerContextProvider computer={computer}>
-        <PlateWrapper children={children} />
+        <PlateWrapper children={children} computer={computer} />
       </ComputerContextProvider>
     );
 
@@ -265,7 +291,7 @@ describe('variable highlights', () => {
 
   it('does not mistake a table column access for another declared variable', async () => {
     const computer = new Computer();
-    await computer.compute({
+    await computer.pushCompute({
       program: [
         {
           type: 'unparsed-block',
@@ -284,6 +310,8 @@ describe('variable highlights', () => {
         },
       ],
     });
+
+    await timeout(200);
 
     const children = [
       {
@@ -305,7 +333,7 @@ describe('variable highlights', () => {
 
     const { getAllByText } = render(
       <ComputerContextProvider computer={computer}>
-        <PlateWrapper children={children} />
+        <PlateWrapper children={children} computer={computer} />
       </ComputerContextProvider>
     );
 
@@ -319,7 +347,7 @@ describe('variable highlights', () => {
 
   it('show bubbles for external variables in function declarations', async () => {
     const computer = new Computer();
-    await computer.compute({
+    await computer.pushCompute({
       program: [
         {
           type: 'unparsed-block',
@@ -333,6 +361,8 @@ describe('variable highlights', () => {
         },
       ],
     });
+
+    await timeout(200);
 
     const children = [
       {
@@ -349,7 +379,7 @@ describe('variable highlights', () => {
 
     const { getAllByText } = render(
       <ComputerContextProvider computer={computer}>
-        <PlateWrapper children={children} />
+        <PlateWrapper children={children} computer={computer} />
       </ComputerContextProvider>
     );
 

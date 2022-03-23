@@ -1,91 +1,24 @@
-import { ComputeRequest, getDelayedBlockId } from '@decipad/language';
 // import { createSyntaxErrorHighlightPlugin } from '@decipad/editor-plugins';
-import {
-  ResultsContext,
-  useResults,
-  useComputer,
-  ResultsContextItem,
-} from '@decipad/react-contexts';
-import { captureException } from '@sentry/react';
 import { createPlugins, PlatePlugin } from '@udecode/plate';
-import { dequal } from 'dequal';
-import { ContextType, useEffect, useMemo, useState, useRef } from 'react';
-import { EMPTY, Subject } from 'rxjs';
-import {
-  concatMap,
-  debounceTime,
-  distinctUntilChanged,
-  map,
-  shareReplay,
-} from 'rxjs/operators';
+import { useMemo } from 'react';
+import { useComputer } from '@decipad/react-contexts';
+import { createCodeLinePlugin } from '@decipad/editor-plugins';
 import { createCursorsPlugin } from './cursorsPlugin';
 import { createUpdateComputerPlugin } from './updateComputerPlugin';
 
-interface UseLanguagePluginRet {
-  plugins: PlatePlugin[];
-  results: ContextType<typeof ResultsContext>;
-}
-
-export const useLanguagePlugin = (): UseLanguagePluginRet => {
-  // const editor = usePlateEditorRef(editorId) as Editor;
+export const useLanguagePlugin = (): PlatePlugin => {
   const computer = useComputer();
-  const defaultResults = useResults();
-  const [results, setResults] =
-    useState<ContextType<typeof ResultsContext>>(EMPTY);
-
-  const [computeRequests] = useState(() => new Subject<ComputeRequest>());
-  const cursorBlockIdRef = useRef<string | null>(null);
-  const previousResultRef = useRef<ResultsContextItem>(defaultResults);
-
-  // Get some computation results based on evaluation requests
-  useEffect(() => {
-    const results$ = computeRequests.pipe(
-      // Debounce to give React an easier time
-      debounceTime(100),
-      // Make sure the new request is actually different
-      distinctUntilChanged((prevReq, req) => dequal(prevReq, req)),
-      // Compute me some computes!
-      concatMap((req) => computer.compute(req)),
-      map((res): ResultsContextItem => {
-        if (res.type === 'compute-panic') {
-          captureException(new Error(res.message));
-          return defaultResults;
-        }
-        const blockResults = Object.fromEntries(
-          res.updates.map((result) => [result.blockId, result])
-        );
-
-        return {
-          blockResults,
-          indexLabels: res.indexLabels,
-          delayedResultBlockId: getDelayedBlockId(
-            res,
-            cursorBlockIdRef.current
-          ),
-        };
-      }),
-      shareReplay(1)
-    );
-
-    setResults(results$);
-
-    const previousResultSub = results$.subscribe((result) => {
-      previousResultRef.current = result;
-    });
-    return () => previousResultSub.unsubscribe();
-  }, [computeRequests, computer, defaultResults]);
 
   return {
+    key: 'USE_LANGUAGE_PLUGIN',
     plugins: useMemo(
       () =>
         createPlugins([
-          // other plugins:
-          createCursorsPlugin({ cursorBlockIdRef }),
-          // createSyntaxErrorHighlightPlugin(env),
-          createUpdateComputerPlugin({ computeRequests }),
+          createCodeLinePlugin(computer),
+          createCursorsPlugin(computer),
+          createUpdateComputerPlugin(computer),
         ]),
-      [cursorBlockIdRef, computeRequests]
+      [computer]
     ),
-    results,
   };
 };

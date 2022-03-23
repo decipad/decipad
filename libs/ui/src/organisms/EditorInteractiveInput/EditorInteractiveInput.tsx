@@ -2,10 +2,10 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, ReactNode } from 'react';
 import { cssVar, p32Medium } from '../../primitives';
+import { Ellipsis } from '../../icons';
 import { Interactive } from '../../molecules';
 import { useSubmittableInput } from '../../utils/useSubmittableInput';
 import { InteractiveInputMenu } from '../InteractiveInputMenu/InteractiveInputMenu';
-import { Ellipsis } from '../../icons';
 
 const numberInputStyles = css(p32Medium, {
   color: cssVar('strongTextColor'),
@@ -31,7 +31,7 @@ interface ValueInputProps {
 interface EditorInteractiveProps
   extends Pick<
       ComponentProps<typeof Interactive>,
-      'name' | 'onChangeName' | 'readOnly'
+      'name' | 'onAdd' | 'onChangeName' | 'readOnly'
     >,
     Pick<
       ComponentProps<typeof InteractiveInputMenu>,
@@ -61,6 +61,7 @@ const DefaultInput = ({
 
 export const EditorInteractiveInput = ({
   name,
+  onAdd,
   onChangeName,
   onChangeValue = noop,
   onConvert,
@@ -73,6 +74,7 @@ export const EditorInteractiveInput = ({
   return (
     <Interactive
       name={name}
+      onAdd={onAdd}
       onChangeName={onChangeName}
       readOnly={readOnly}
       right={
