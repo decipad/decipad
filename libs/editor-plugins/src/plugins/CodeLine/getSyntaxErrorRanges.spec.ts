@@ -1,5 +1,6 @@
 import { IdentifiedResult } from '@decipad/language';
 import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
+import { DECORATE_SYNTAX_ERROR } from '../../constants';
 
 const path = [0];
 const offset = 10;
@@ -49,7 +50,7 @@ describe('when it is a syntax error', () => {
       {
         anchor: { offset, path },
         focus: { offset: offset + 1, path },
-        isSyntaxError: true,
+        [DECORATE_SYNTAX_ERROR]: true,
       },
     ]);
   });
@@ -75,13 +76,13 @@ describe('when it is a bracket error', () => {
       {
         anchor: { offset, path },
         focus: { offset: offset + 1, path },
-        isSyntaxError: true,
+        [DECORATE_SYNTAX_ERROR]: true,
         variant: 'mismatched-brackets',
       },
       {
         anchor: { offset: offset2, path },
         focus: { offset: offset2 + 1, path },
-        isSyntaxError: true,
+        [DECORATE_SYNTAX_ERROR]: true,
         variant: 'mismatched-brackets',
       },
     ]);
@@ -107,7 +108,7 @@ describe('when it is a bracket error', () => {
       {
         anchor: { offset, path },
         focus: { offset: offset + 1, path },
-        isSyntaxError: true,
+        [DECORATE_SYNTAX_ERROR]: true,
         variant,
       },
     ]);
