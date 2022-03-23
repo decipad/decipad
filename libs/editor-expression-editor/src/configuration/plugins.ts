@@ -1,9 +1,7 @@
-import {
-  createNormalizeCodeLinePlugin,
-  createCodeLinePlugin,
-} from '../plugins';
+import { createSyntaxErrorHighlightPlugin } from '@decipad/editor-plugins';
+import { createNormalizeCodeLinePlugin } from '../plugins';
 
 export const plugins = [
-  createCodeLinePlugin(),
   createNormalizeCodeLinePlugin(),
+  createSyntaxErrorHighlightPlugin(),
 ];

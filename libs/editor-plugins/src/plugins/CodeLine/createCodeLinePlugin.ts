@@ -3,9 +3,9 @@ import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
 import { CodeLine } from '@decipad/editor-components';
 import { NodeEntry, Range } from 'slate';
 import { Computer } from '@decipad/language';
+import { getSyntaxErrorRanges } from '@decipad/editor-utils';
 import { DECORATE_CODE_VARIABLE } from '../../constants';
 import { getVariableRanges } from './getVariableRanges';
-import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
 
 export const createCodeLinePlugin = (computer: Computer): PlatePlugin => ({
   key: ELEMENT_CODE_LINE,

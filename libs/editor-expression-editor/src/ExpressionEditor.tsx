@@ -3,7 +3,9 @@ import {
   FC,
   ReactChild,
   useCallback,
+  useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { Transforms } from 'slate';
@@ -14,7 +16,7 @@ import { noop } from '@decipad/utils';
 import { atoms } from '@decipad/ui';
 import { css } from '@emotion/react';
 import * as configuration from './configuration';
-import { createOnLeavePlugin } from './plugins';
+import { createOnLeavePlugin, createCodeLinePlugin } from './plugins';
 import { editorNodesFromValue, expressionFromEditorNodes } from './utils';
 
 interface ExpressionEditorProps {
@@ -58,6 +60,7 @@ export const ExpressionEditorEditor = ({
   const [parserError, setParserError] =
     useState<Parser.ParserError | undefined>();
   const editor = usePlateEditorRef(id);
+  const parserErrorRef = useRef<Parser.ParserError | undefined>();
 
   const onPlateChange = useCallback(
     (nodes: TNode[]) => {
@@ -87,6 +90,10 @@ export const ExpressionEditorEditor = ({
     [onValueSubmit]
   );
 
+  useEffect(() => {
+    parserErrorRef.current = parserError;
+  }, [parserError]);
+
   return (
     <div
       css={{
@@ -97,7 +104,11 @@ export const ExpressionEditorEditor = ({
       <div css={{ gridColumnStart: 1, gridColumnEnd: parserError ? 1 : 2 }}>
         <Plate
           id={id}
-          plugins={[...configuration.plugins, onLeavePlugin]}
+          plugins={[
+            ...configuration.plugins,
+            createCodeLinePlugin(parserErrorRef),
+            onLeavePlugin,
+          ]}
           initialValue={editorNodesFromValue(id, value)}
           onChange={onPlateChange}
           editableProps={{ onFocus }}
