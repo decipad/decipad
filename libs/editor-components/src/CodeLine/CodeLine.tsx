@@ -51,7 +51,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
         >
           {children}
         </organisms.CodeLine>
-        <organisms.SlashCommandsMenu
+        <organisms.AutoCompleteMenu
           search={search}
         />
       </div>

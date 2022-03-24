@@ -21,6 +21,7 @@ export { PlotResult } from './PlotResult/PlotResult';
 export { RangeResult } from './RangeResult/RangeResult';
 export { RowResult } from './RowResult/RowResult';
 export { SlashCommandsMenu } from './SlashCommandsMenu/SlashCommandsMenu';
+export { AutoCompleteMenu } from './AutoCompleteMenu/AutoCompleteMenu';
 export { Table } from './Table/Table';
 export { TableColumnMenu } from './TableColumnMenu/TableColumnMenu';
 export { TableResult } from './TableResult/TableResult';
