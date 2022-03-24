@@ -120,6 +120,7 @@ const styles = css({
   border: `1px solid ${cssVar('strongHighlightColor')}`,
   borderRadius: '8px',
   boxShadow: `0px 2px 24px -4px ${transparency(black, 0.08).rgba}`,
+  position: 'absolute',
 
   ':empty::before': {
     ...p14Regular,
