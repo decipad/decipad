@@ -7,14 +7,18 @@ import type {
   IdentifiedResult,
   InBlockResult,
   Program,
+  ProgramBlock,
   ValueLocation,
   UnparsedBlock,
 } from './types';
-import { Computer } from './Computer';
+
+export { Computer, getUsedIdentifiers } from './Computer';
+
+export { defaultComputerResults } from './defaultComputerResults';
+
+export { delayErrors, getDelayedBlockId } from './delayErrors';
 
 export { isSyntaxError, isBracketError } from './utils';
-
-export { Computer };
 
 export { serializeResult } from '../result';
 
@@ -26,6 +30,7 @@ export type {
   IdentifiedResult,
   ParsedBlock,
   Program,
+  ProgramBlock,
   Result,
   ValueLocation,
   UnparsedBlock,

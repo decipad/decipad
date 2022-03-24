@@ -1,20 +1,28 @@
-import { plugins } from '@decipad/editor-config';
-import { ResultsContext } from '@decipad/react-contexts';
+import { Editor as TEditor } from '@decipad/editor-types';
 import {
+  ResultsContext,
+  ComputerContextProvider,
+  useComputer,
+} from '@decipad/react-contexts';
+import {
+  EditorPlaceholder,
   ExternalAuthenticationContextProvider,
   ProgramBlocksContextProvider,
 } from '@decipad/ui';
 import { identity } from '@decipad/utils';
+import {
+  useDocSync,
+  useNotebookTitlePlugin,
+  useUploadDataPlugin,
+  useExternalDataPlugin,
+} from '@decipad/editor-plugins';
 import { captureException } from '@sentry/react';
-import { Plate, PlatePluginComponent } from '@udecode/plate';
-import { nanoid } from 'nanoid';
+import { Plate, PlateProvider, usePlateEditorRef } from '@udecode/plate';
 import { FC, useEffect, useMemo, useState } from 'react';
 import * as components from './components';
 import * as configuration from './configuration';
-import { ComputerContextProvider } from './contexts/Computer';
-import { Tooltip, UploadDialogue } from './plate-components';
-import { editorProgramBlocks, useLanguagePlugin } from './plugins';
-import { useStoreEditorRef } from './utils/useStoreEditorRef';
+import { useLanguagePlugin } from './plugins';
+import { editorProgramBlocks } from './utils/editorProgramBlocks';
 
 export interface EditorProps {
   notebookId: string;
@@ -22,18 +30,15 @@ export interface EditorProps {
   authSecret?: string;
 }
 
-const LoadingEditable = (): ReturnType<FC> => <>Loading editor...</>;
-const renderLoadingEditable = () => <LoadingEditable />;
-
 const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
-  const [editorId] = useState(nanoid);
   const [editorLoaded, setEditorLoaded] = useState(false);
-  const editor = useStoreEditorRef(editorId);
+  const editor = usePlateEditorRef(notebookId) as TEditor;
 
-  const { results, languagePlugin } = useLanguagePlugin();
+  const languagePlugin = useLanguagePlugin();
+  const computer = useComputer();
 
   // DocSync
-  const docsyncEditor = plugins.useDocSync({
+  const docsyncEditor = useDocSync({
     notebookId,
     editor,
     authSecret,
@@ -56,7 +61,7 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
   // Cursor remote presence
   // useCursors(editor);
 
-  const notebookTitlePlugin = plugins.useNotebookTitlePlugin({
+  const notebookTitlePlugin = useNotebookTitlePlugin({
     notebookId,
     readOnly,
   });
@@ -66,8 +71,8 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
     startUpload,
     uploadState,
     clearAll: clearAllUploads,
-  } = plugins.useUploadDataPlugin({ editor });
-  const { createOrUpdateExternalData } = plugins.useExternalDataPlugin({
+  } = useUploadDataPlugin({ editor });
+  const { createOrUpdateExternalData } = useExternalDataPlugin({
     editor: docsyncEditor,
   });
 
@@ -79,7 +84,7 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
   const programBlocks = docsyncEditor ? editorProgramBlocks(docsyncEditor) : {};
 
   return (
-    <ResultsContext.Provider value={results}>
+    <ResultsContext.Provider value={computer.results.asObservable()}>
       <ProgramBlocksContextProvider value={programBlocks}>
         <ExternalAuthenticationContextProvider
           value={{ createOrUpdateExternalData }}
@@ -89,22 +94,21 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
             startUpload={startUpload}
             notebookId={notebookId}
           >
-            <Plate
-              id={editorId}
-              renderEditable={editorLoaded ? identity : renderLoadingEditable}
-              plugins={editorPlugins}
-              options={configuration.options}
-              components={
-                configuration.components as Record<string, PlatePluginComponent>
-              }
-              editableProps={{ readOnly }}
-            >
-              <Tooltip />
-              <UploadDialogue
-                uploadState={uploadState}
-                clearAll={clearAllUploads}
-              />
-            </Plate>
+            {!editorLoaded && <EditorPlaceholder />}
+            <div css={{ display: editorLoaded ? 'unset' : 'none' }}>
+              <Plate
+                id={notebookId}
+                renderEditable={identity}
+                plugins={editorPlugins}
+                editableProps={{ readOnly }}
+              >
+                <components.Tooltip />
+                <components.UploadDialogue
+                  uploadState={uploadState}
+                  clearAll={clearAllUploads}
+                />
+              </Plate>
+            </div>
           </components.DropFile>
         </ExternalAuthenticationContextProvider>
       </ProgramBlocksContextProvider>
@@ -114,8 +118,10 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
 
 export const Editor = (props: EditorProps): ReturnType<FC> => {
   return (
-    <ComputerContextProvider>
-      <EditorInternal key={props.notebookId} {...props} />
-    </ComputerContextProvider>
+    <PlateProvider id={props.notebookId}>
+      <ComputerContextProvider>
+        <EditorInternal key={props.notebookId} {...props} />
+      </ComputerContextProvider>
+    </PlateProvider>
   );
 };

@@ -1,7 +1,10 @@
+export { CreateWorkspaceModal } from './CreateWorkspaceModal/CreateWorkspaceModal';
 export { DashboardSidebar } from './DashboardSidebar/DashboardSidebar';
 export { DashboardTopbar } from './DashboardTopbar/DashboardTopbar';
+export { EditWorkspaceModal } from './EditWorkspaceModal/EditWorkspaceModal';
 export { GlobalStyles } from './GlobalStyles/GlobalStyles';
 export { NotebookList } from './NotebookList/NotebookList';
 export { NotebookListPlaceholder } from './NotebookListPlaceholder/NotebookListPlaceholder';
 export { NotebookTopbar } from './NotebookTopbar/NotebookTopbar';
 export { ToastDisplay } from './ToastDisplay/ToastDisplay';
+export { EditorPlaceholder } from './EditorPlaceholder/EditorPlaceholder';

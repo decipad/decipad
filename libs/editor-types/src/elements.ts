@@ -1,4 +1,4 @@
-import { SPEditor } from '@udecode/plate';
+import { PlateEditor } from '@udecode/plate';
 import {
   Editor as SlateEditor,
   Element as SlateElement,
@@ -10,6 +10,7 @@ import {
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
+  ELEMENT_COLUMNS,
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
@@ -19,7 +20,11 @@ import {
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
   ELEMENT_UL,
+  InputElement,
   InteractiveElement,
+  ELEMENT_TABLE_INPUT,
+  ELEMENT_FETCH,
+  ELEMENT_PLOT,
   MarkKind,
 } from '.';
 
@@ -92,6 +97,12 @@ export interface LinkElement extends BaseElement {
   url: string;
 }
 
+// Layout
+export interface ColumnsElement extends BaseElement {
+  type: typeof ELEMENT_COLUMNS;
+  children: [InputElement, InputElement, ...Array<InputElement>];
+}
+
 // Overall node types
 
 export type EmptyText = {
@@ -117,12 +128,17 @@ export type BlockElement =
   | OrderedListElement
   | ListItemElement
   | ListItemContentElement
+  // Layout
+  | ColumnsElement
   // Special elements
   | InteractiveElement;
 type InlineElement = LinkElement;
 export type Element = BlockElement | InlineElement;
 
-export type Editor = Omit<SlateEditor & SPEditor & ReactEditor, 'children'> & {
+export type Editor = Omit<
+  SlateEditor & PlateEditor & ReactEditor,
+  'children'
+> & {
   children: [
     H1Element,
     ...Array<
@@ -134,6 +150,7 @@ export type Editor = Omit<SlateEditor & SPEditor & ReactEditor, 'children'> & {
       | CodeBlockElement
       | UnorderedListElement
       | OrderedListElement
+      | ColumnsElement
       | InteractiveElement
     >
   ];
@@ -154,3 +171,18 @@ export function isElement(node: Node): node is Element {
 export function isText(node: Node): node is Text {
   return SlateText.isText(node);
 }
+
+export const topLevelBlockKinds: string[] = [
+  ELEMENT_H1,
+  ELEMENT_H2,
+  ELEMENT_H3,
+  ELEMENT_PARAGRAPH,
+  ELEMENT_BLOCKQUOTE,
+  ELEMENT_CODE_BLOCK,
+  ELEMENT_UL,
+  ELEMENT_OL,
+  ELEMENT_TABLE_INPUT,
+  ELEMENT_FETCH,
+  ELEMENT_PLOT,
+  ELEMENT_COLUMNS,
+];

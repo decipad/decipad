@@ -9,10 +9,11 @@ import { callBuiltinFunctor } from '../builtins';
 import { resolve as resolveData } from '../data';
 import { expandDirectiveToType } from '../directives';
 import { parseUnit } from '../units';
+import { inferTable } from '../tables/inference';
+import { inferColumnAssign } from '../tables/column-assign';
 
 import { Context, makeContext } from './context';
 import { inferSequence } from './sequence';
-import { inferTable } from './table';
 import { inferData } from './data';
 import { isPreviousRef } from '../previous-ref';
 import { inferMatrixAssign, inferMatrixRef } from '../matrix';
@@ -20,6 +21,16 @@ import { inferCategories } from '../categories';
 
 export { makeContext };
 export type { Context };
+
+export const linkToAST = (ctx: Context, node: AST.Node, type: Type) => {
+  ctx.nodeTypes.set(node, type);
+
+  if (type.errorCause != null && type.node == null) {
+    return type.inNode(node);
+  } else {
+    return type;
+  }
+};
 
 const wrap =
   <T extends AST.Node>(
@@ -30,13 +41,7 @@ const wrap =
     if (cohercingTo) {
       type = type.sameAs(cohercingTo);
     }
-    ctx.nodeTypes.set(thing, type);
-
-    if (type.errorCause != null && type.node == null) {
-      return type.inNode(thing);
-    } else {
-      return type;
-    }
+    return linkToAST(ctx, thing, type);
   };
 
 /*
@@ -280,6 +285,9 @@ export const inferStatement = wrap(
 
         ctx.stack.set(varName, type);
         return type;
+      }
+      case 'table-column-assign': {
+        return inferColumnAssign(ctx, statement);
       }
       case 'matrix-assign': {
         return inferMatrixAssign(ctx, statement);
