@@ -7,8 +7,10 @@ import {
 import { useResult, useComputer } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
 import { organisms } from '@decipad/ui';
-import { useSelected } from 'slate-react';
+import { useSelected, ReactEditor, useFocused } from 'slate-react';
 import { DraggableBlock } from '../block-management';
+import { useEditorState } from '@udecode/plate';
+import { Editor } from 'slate';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   if (!element || element.type !== ELEMENT_CODE_LINE) {
@@ -24,10 +26,37 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const { id: lineId } = element;
   const line = useResult(lineId);
 
+  const editor = useEditorState();
+  const elementPath = ReactEditor.findPath(editor, element);
+  const text = Editor.string(editor, elementPath);
+  const search = /\b(\w+)$/.exec(text)?.[1];
+  const focused = useFocused();
+  const showAutoComplete = selected && focused && search;
+  if(selected && focused){
+    console.log('XXXXXXXXXX', {selected, focused, showAutoComplete, text, search, elementPath})
+
+  }
+
   const lineResult = line?.results[0];
   const statement = computer.getStatement(lineId, 0);
   const syntaxError = getSyntaxError(line);
 
+  if (showAutoComplete) {
+    return (
+      <div {...attributes}>
+        <organisms.CodeLine
+          displayInline={!computer.isLiteralValueOrAssignment(statement)}
+          result={lineResult}
+          syntaxError={syntaxError}
+        >
+          {children}
+        </organisms.CodeLine>
+        <organisms.SlashCommandsMenu
+          search={search}
+        />
+      </div>
+    );
+  }
   return (
     <div {...attributes}>
       <DraggableBlock blockKind="codeLine" element={element}>
