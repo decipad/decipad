@@ -34,6 +34,7 @@ interface ExpressionEditorEditorProps extends ExpressionEditorProps {
 
 const baseWrapperStyles = css({
   width: '100%',
+  display: 'grid',
 });
 
 const errorContainerStyles = css({
@@ -104,11 +105,10 @@ export const ExpressionEditorEditor = ({
 
   return (
     <div
-      css={{
-        ...baseWrapperStyles,
-        display: 'grid',
-        gridTemplateColumns: parserError ? '0.95fr 0.05fr' : '1fr',
-      }}
+      css={[
+        baseWrapperStyles,
+        { gridTemplateColumns: parserError ? '0.95fr 0.05fr' : '1fr' },
+      ]}
     >
       <div
         css={{
