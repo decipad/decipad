@@ -27,11 +27,12 @@ export const deserializeCodeBlockHtml: DeserializeHtml = {
     },
   ],
   getNode: (el) => {
+    const children = Array.from(el.children).map((child) =>
+      deserializeCodeLine(child as HTMLElement)
+    );
     return {
       type: ELEMENT_CODE_BLOCK,
-      children: Array.from(el.children).map((child) =>
-        deserializeCodeLine(child as HTMLElement)
-      ),
+      children,
     };
   },
 };
