@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["esnext", "dom", "dom.iterable"],
+    "jsx": "react-jsx"
+  },
+  "include": ["src"],
+  "references": [
+    { "path": "../../libs/editor" },
+    { "path": "../../libs/ui" },
+    { "path": "../../libs/routing" },
+    { "path": "../../libs/client-events" },
+    { "path": "../../libs/toast" }
+  ]
+}

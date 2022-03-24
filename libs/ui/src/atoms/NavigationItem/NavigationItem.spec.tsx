@@ -1,14 +1,11 @@
-import { ComponentProps } from 'react';
+import { FC } from 'react';
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryHistory, History } from 'history';
-import { MemoryRouter, Router } from 'react-router-dom';
+import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { applyCssVars, findParentWithStyle } from '@decipad/dom-test-utils';
 import { mockConsoleWarn } from '@decipad/testutils';
 import { noop } from '@decipad/utils';
 import { NavigationItem } from './NavigationItem';
-
-type ExpectedHistory = ComponentProps<typeof Router>['history'];
 
 it('renders the children', () => {
   const { getByText } = render(
@@ -78,15 +75,17 @@ describe('with a router', () => {
 
   describe('and the exact prop', () => {
     it('is not considered active on sub-routes', async () => {
-      const history: History = createMemoryHistory({
-        initialEntries: ['/page'],
-      });
+      const NavigateToChild: FC = () => {
+        const navigate = useNavigate();
+        return <button onClick={() => navigate('child')}>child</button>;
+      };
       const { getByText } = render(
-        <Router history={history as unknown as ExpectedHistory}>
+        <MemoryRouter initialEntries={['/page']}>
           <NavigationItem exact href="/page">
             Text
           </NavigationItem>
-        </Router>
+          <NavigateToChild />
+        </MemoryRouter>
       );
       cleanup = await applyCssVars();
       const activeBackgroundColor = findParentWithStyle(
@@ -95,7 +94,7 @@ describe('with a router', () => {
       )?.backgroundColor;
       cleanup();
 
-      history.push('/page/child');
+      await userEvent.click(getByText('child'));
       cleanup = await applyCssVars();
       const childBackgroundColor = findParentWithStyle(
         getByText('Text'),
