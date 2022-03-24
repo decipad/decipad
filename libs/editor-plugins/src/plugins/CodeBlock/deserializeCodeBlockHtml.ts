@@ -5,6 +5,7 @@ import {
 } from '@decipad/editor-types';
 import { DeserializeHtml } from '@udecode/plate';
 import { nanoid } from 'nanoid';
+import { cleanString } from '../../utils/cleanString';
 
 const deserializeCodeLine = (el: HTMLElement): CodeLineElement | undefined => {
   if (el.tagName.toUpperCase() !== 'CODE') {
@@ -16,7 +17,7 @@ const deserializeCodeLine = (el: HTMLElement): CodeLineElement | undefined => {
   return {
     id: nanoid(),
     type: ELEMENT_CODE_LINE,
-    children: [{ text: el.innerText }],
+    children: [{ text: cleanString(el.innerText) }],
   };
 };
 
@@ -25,8 +26,15 @@ export const deserializeCodeBlockHtml: DeserializeHtml = {
     {
       validNodeName: 'PRE',
     },
+    {
+      validNodeName: 'OUTPUT',
+    },
   ],
   getNode: (el) => {
+    if (el.nodeName.toUpperCase() === 'OUTPUT') {
+      return;
+    }
+
     const children = Array.from(el.children).map((child) =>
       deserializeCodeLine(child as HTMLElement)
     );
