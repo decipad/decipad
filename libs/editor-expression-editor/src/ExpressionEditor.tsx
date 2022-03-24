@@ -101,7 +101,13 @@ export const ExpressionEditorEditor = ({
         gridTemplateColumns: parserError ? '0.95fr 0.05fr' : '1fr',
       }}
     >
-      <div css={{ gridColumnStart: 1, gridColumnEnd: parserError ? 1 : 2 }}>
+      <div
+        css={{
+          overflow: 'hidden',
+          gridColumnStart: 1,
+          gridColumnEnd: parserError ? 1 : 2,
+        }}
+      >
         <Plate
           id={id}
           plugins={[
