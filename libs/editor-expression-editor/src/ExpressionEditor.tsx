@@ -33,7 +33,7 @@ interface ExpressionEditorEditorProps extends ExpressionEditorProps {
 }
 
 const baseWrapperStyles = css({
-  minWidth: '299px',
+  width: '100%',
 });
 
 const errorContainerStyles = css({

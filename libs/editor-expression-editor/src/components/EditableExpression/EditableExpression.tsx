@@ -11,6 +11,7 @@ const inputStyles = css(primitives.p32Medium, {
     backgroundColor: primitives.cssVar('strongHighlightColor'),
   },
   padding: '6px 8px',
+  minWidth: '298px',
 });
 
 const placeholderStyles = css({
