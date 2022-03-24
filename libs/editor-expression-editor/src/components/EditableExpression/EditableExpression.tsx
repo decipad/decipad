@@ -1,6 +1,7 @@
+import { css } from '@emotion/react';
+import { Node } from 'slate';
 import { PlateComponent } from '@decipad/editor-types';
 import { primitives } from '@decipad/ui';
-import { css } from '@emotion/react';
 
 const inputStyles = css(primitives.p32Medium, {
   color: primitives.cssVar('strongTextColor'),
@@ -9,11 +10,34 @@ const inputStyles = css(primitives.p32Medium, {
   ':hover, :focus': {
     backgroundColor: primitives.cssVar('strongHighlightColor'),
   },
-  textOverflow: 'ellipsis',
-  minWidth: 200,
   padding: '6px 8px',
 });
 
-export const EditableExpression: PlateComponent = ({ children }) => {
-  return <div css={inputStyles}>{children}</div>;
+const placeholderStyles = css({
+  cursor: 'text',
+
+  // overlap content (blinking caret) and placeholder
+  display: 'grid',
+  '> span, ::before': {
+    gridArea: '1 / 1',
+  },
+  '::before': {
+    ...primitives.p32Medium,
+    ...primitives.setCssVar('currentTextColor', primitives.grey400.rgb),
+    pointerEvents: 'none',
+
+    content: 'attr(aria-placeholder)',
+  },
+});
+
+export const EditableExpression: PlateComponent = ({ children, element }) => {
+  const content = (element && Node.string(element)) || '';
+  return (
+    <div
+      css={[inputStyles, placeholderStyles]}
+      aria-placeholder={!content ? '10' : ''}
+    >
+      {children}
+    </div>
+  );
 };

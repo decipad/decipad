@@ -32,6 +32,10 @@ interface ExpressionEditorEditorProps extends ExpressionEditorProps {
   id: string;
 }
 
+const baseWrapperStyles = css({
+  minWidth: '299px',
+});
+
 const errorContainerStyles = css({
   gridColumnStart: 2,
   gridColumnEnd: 2,
@@ -85,8 +89,12 @@ export const ExpressionEditorEditor = ({
     onLeave();
   }, [editor, onLeave]);
 
-  const onLeavePlugin = useMemo(
-    () => createOnLeavePlugin(onValueSubmit),
+  const plugins = useMemo(
+    () => [
+      ...configuration.plugins,
+      createCodeLinePlugin(parserErrorRef),
+      createOnLeavePlugin(onValueSubmit),
+    ],
     [onValueSubmit]
   );
 
@@ -97,6 +105,7 @@ export const ExpressionEditorEditor = ({
   return (
     <div
       css={{
+        ...baseWrapperStyles,
         display: 'grid',
         gridTemplateColumns: parserError ? '0.95fr 0.05fr' : '1fr',
       }}
@@ -110,11 +119,7 @@ export const ExpressionEditorEditor = ({
       >
         <Plate
           id={id}
-          plugins={[
-            ...configuration.plugins,
-            createCodeLinePlugin(parserErrorRef),
-            onLeavePlugin,
-          ]}
+          plugins={plugins}
           initialValue={editorNodesFromValue(id, value)}
           onChange={onPlateChange}
           editableProps={{ onFocus }}
