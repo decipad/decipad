@@ -3,9 +3,9 @@ import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
 import { noop } from '@decipad/utils';
-import { SlashCommandsMenuItem } from '../../atoms';
+import { AutoCompleteMenuItem } from '../../atoms';
 import { Placeholder, Plot, Shapes, Table, Text } from '../../icons';
-import { SlashCommandsMenuGroup } from '../../molecules';
+import { AutoCompleteMenuGroup } from '../../molecules';
 import {
   black,
   cssVar,
@@ -26,13 +26,13 @@ const SLASH_COMMANDS = [
 type SlashCommand = typeof SLASH_COMMANDS[number];
 
 type SlashCommandGroup = Omit<
-  ComponentProps<typeof SlashCommandsMenuGroup>,
+  ComponentProps<typeof AutoCompleteMenuGroup>,
   'children'
 > & {
   readonly items: ReadonlyArray<SlashCommandItem>;
 };
 type SlashCommandItem = Omit<
-  ComponentProps<typeof SlashCommandsMenuItem>,
+  ComponentProps<typeof AutoCompleteMenuItem>,
   'focused' | 'onExecute'
 > & {
   readonly command: SlashCommand;
@@ -154,7 +154,7 @@ export const AutoCompleteMenu = ({
     .flatMap(({ matchingItems }) => matchingItems)
     .map(({ command }) => command);
 
-  // SlashCommandsMenuItems do not use real browser focus, see their docs
+  // AutoCompleteMenuItems do not use real browser focus, see their docs
   const [focusedCommand, setFocusedCommand] = useState<SlashCommand>();
   useEffect(() => {
     setFocusedCommand(undefined);
@@ -196,16 +196,16 @@ export const AutoCompleteMenu = ({
     <div role="menu" aria-orientation="vertical" css={styles}>
       {groupsWithItemsFiltered.map(({ matchingItems, ...group }, i) =>
         matchingItems.length ? (
-          <SlashCommandsMenuGroup key={i} {...group}>
+          <AutoCompleteMenuGroup key={i} {...group}>
             {matchingItems.map(({ command, extraSearchTerms, ...item }) => (
-              <SlashCommandsMenuItem
+              <AutoCompleteMenuItem
                 {...item}
                 key={command}
                 focused={focusedCommand === command}
                 onExecute={() => onExecute(command)}
               />
             ))}
-          </SlashCommandsMenuGroup>
+          </AutoCompleteMenuGroup>
         ) : null
       )}
     </div>
