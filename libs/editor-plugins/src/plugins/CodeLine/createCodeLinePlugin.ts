@@ -6,11 +6,15 @@ import { Computer } from '@decipad/language';
 import { DECORATE_CODE_VARIABLE } from '../../constants';
 import { getVariableRanges } from './getVariableRanges';
 import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
+import { deserializeCodeLineHtml } from './deserializeCodeLineHtml';
+import { serializeCodeLineHtml } from './serializeCodeLineHtml';
 
 export const createCodeLinePlugin = (computer: Computer): PlatePlugin => ({
   key: ELEMENT_CODE_LINE,
   isElement: true,
   component: CodeLine,
+  deserializeHtml: deserializeCodeLineHtml,
+  serializeHtml: serializeCodeLineHtml,
   decorate: (editor) => {
     const syntaxErrorDecorations = ([
       node,
