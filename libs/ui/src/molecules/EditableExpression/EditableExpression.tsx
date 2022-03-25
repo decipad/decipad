@@ -1,6 +1,7 @@
 import { css } from '@emotion/react';
 import { Node } from 'slate';
 import { PlatePluginComponent } from '@udecode/plate';
+import { useFocused } from 'slate-react';
 import { setCssVar, grey400, p32Medium } from '../../primitives';
 
 const inputStyles = css(p32Medium, {});
@@ -26,11 +27,12 @@ export const EditableExpression: PlatePluginComponent = ({
   children,
   element,
 }) => {
+  const focused = useFocused();
   const content = (element && Node.string(element)) || '';
   return (
     <div
       css={[inputStyles, placeholderStyles]}
-      aria-placeholder={!content ? '10' : ''}
+      aria-placeholder={!content && focused ? '10' : ''}
     >
       {children}
     </div>
