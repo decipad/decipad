@@ -16,13 +16,13 @@ import {
   createAutoPairsPlugin,
   createLinkPlugin,
   createInputPlugin,
-  createInteractiveTablePlugin,
   createCodeBlockPlugin,
   createCodeVariableHighlightPlugin,
   createSyntaxErrorHighlightPlugin,
   createLayoutColumnsPlugin,
   createPlotPlugin,
 } from '@decipad/editor-plugins';
+import { createInteractiveTablePlugin } from '@decipad/editor-table';
 import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import {
   createAutoformatPlugin,

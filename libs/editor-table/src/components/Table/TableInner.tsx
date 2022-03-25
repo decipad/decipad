@@ -4,7 +4,7 @@ import { FC } from 'react';
 import { useReadOnly } from 'slate-react';
 import { useComputer } from '@decipad/react-contexts';
 import { parseCell } from '@decipad/editor-utils';
-import { formatCell } from '../utils/formatCell';
+import { formatCell } from '../../utils/formatCell';
 import {
   addColumn,
   addRow,
