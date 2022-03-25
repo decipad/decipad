@@ -1,17 +1,17 @@
 import { css } from '@emotion/react';
 import { Node } from 'slate';
-import { PlateComponent } from '@decipad/editor-types';
-import { primitives } from '@decipad/ui';
+import { PlatePluginComponent } from '@udecode/plate';
+import { cssVar, setCssVar, grey400, p32Medium } from '../../primitives';
 
-const inputStyles = css(primitives.p32Medium, {
-  color: primitives.cssVar('strongTextColor'),
+const inputStyles = css(p32Medium, {
+  color: cssVar('strongTextColor'),
   borderRadius: '8px',
-  backgroundColor: primitives.cssVar('backgroundColor'),
+  backgroundColor: cssVar('backgroundColor'),
   ':hover, :focus': {
-    backgroundColor: primitives.cssVar('strongHighlightColor'),
+    backgroundColor: cssVar('strongHighlightColor'),
   },
   padding: '6px 8px',
-  minWidth: '298px',
+  minWidth: '100%',
 });
 
 const placeholderStyles = css({
@@ -23,15 +23,18 @@ const placeholderStyles = css({
     gridArea: '1 / 1',
   },
   '::before': {
-    ...primitives.p32Medium,
-    ...primitives.setCssVar('currentTextColor', primitives.grey400.rgb),
+    ...p32Medium,
+    ...setCssVar('currentTextColor', grey400.rgb),
     pointerEvents: 'none',
 
     content: 'attr(aria-placeholder)',
   },
 });
 
-export const EditableExpression: PlateComponent = ({ children, element }) => {
+export const EditableExpression: PlatePluginComponent = ({
+  children,
+  element,
+}) => {
   const content = (element && Node.string(element)) || '';
   return (
     <div

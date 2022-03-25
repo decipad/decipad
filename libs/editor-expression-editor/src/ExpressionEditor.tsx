@@ -40,8 +40,6 @@ const baseWrapperStyles = css({
 });
 
 const errorContainerStyles = css({
-  gridColumnStart: 2,
-  gridColumnEnd: 2,
   alignSelf: 'center',
   padding: '0.5rem',
 });
@@ -112,14 +110,12 @@ export const ExpressionEditorEditor = ({
     <div
       css={[
         baseWrapperStyles,
-        { gridTemplateColumns: parserError ? '0.95fr 0.05fr' : '1fr' },
+        { gridTemplateColumns: parserError ? '1fr 24px' : '1fr' },
       ]}
     >
       <div
         css={{
           overflow: 'hidden',
-          gridColumnStart: 1,
-          gridColumnEnd: parserError ? 1 : 2,
         }}
       >
         <Plate

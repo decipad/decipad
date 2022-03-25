@@ -14,10 +14,6 @@ const onKeyDown =
         ? 'down'
         : event.key === 'ArrowUp'
         ? 'up'
-        : event.key === 'ArrowLeft'
-        ? 'left'
-        : event.key === 'ArrowRight'
-        ? 'right'
         : undefined;
     if (event.code === 'Enter') {
       event.stopPropagation();

@@ -11,6 +11,7 @@
     { "path": "../editor-plugins" },
     { "path": "../language" },
     { "path": "../utils" },
-    { "path": "../ui" }
+    { "path": "../ui" },
+    { "path": "../fraction" }
   ]
 }

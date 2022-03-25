@@ -1,19 +1,13 @@
 import { css } from '@emotion/react';
 import { PlatePluginComponent } from '@udecode/plate';
-import { primitives } from '@decipad/ui';
+import { cssVar, setCssVar, grey500 } from '../../primitives';
 
 const leafStylesByTokenType = {
   number: css({
-    ...primitives.setCssVar(
-      'currentTextColor',
-      primitives.cssVar('strongTextColor')
-    ),
+    ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   }),
-  identifier: css(primitives.p32Medium, {
-    ...primitives.setCssVar(
-      'currentTextColor',
-      primitives.cssVar('weakTextColor')
-    ),
+  identifier: css({
+    color: grey500.rgb,
     fontSize: '80%',
   }),
 };

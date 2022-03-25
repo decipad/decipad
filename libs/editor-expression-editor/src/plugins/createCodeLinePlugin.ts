@@ -1,9 +1,9 @@
-import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
-import { PlatePlugin } from '@udecode/plate';
-import { getSyntaxErrorRanges } from '@decipad/editor-utils';
-import { Parser } from '@decipad/language';
 import { MutableRefObject } from 'react';
-import { CodeSyntax, EditableExpression } from '../components';
+import { PlatePlugin } from '@udecode/plate';
+import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
+import { getSyntaxErrorRanges } from '@decipad/editor-utils';
+import { atoms, molecules } from '@decipad/ui';
+import { Parser } from '@decipad/language';
 import { decorateCodeLine } from './decorateCodeLine';
 import { DECORATION_CODE_SYNTAX } from '../constants';
 
@@ -12,7 +12,7 @@ export const createCodeLinePlugin = (
 ): PlatePlugin => ({
   key: ELEMENT_CODE_LINE,
   isElement: true,
-  component: EditableExpression,
+  component: molecules.EditableExpression,
   plugins: [
     {
       key: DECORATION_CODE_SYNTAX,
@@ -37,7 +37,7 @@ export const createCodeLinePlugin = (
           return decorations;
         };
       },
-      component: CodeSyntax,
+      component: atoms.CodeSyntax,
     },
   ],
 });
