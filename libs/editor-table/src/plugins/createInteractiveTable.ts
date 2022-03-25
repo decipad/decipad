@@ -5,7 +5,7 @@ import {
   ELEMENT_TD,
 } from '@decipad/editor-types';
 import { createPluginFactory } from '@udecode/plate';
-import { Table } from '../../components';
+import { Table } from '../components';
 
 export const createInteractiveTablePlugin = createPluginFactory({
   key: ELEMENT_TABLE_INPUT,

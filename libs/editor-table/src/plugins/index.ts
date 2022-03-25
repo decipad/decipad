@@ -1,1 +1,1 @@
-export * from './InteractiveTable';
+export * from './createInteractiveTable';
