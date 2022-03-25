@@ -8,10 +8,13 @@ import {
   PlateComponent,
 } from '@decipad/editor-types';
 import { organisms } from '@decipad/ui';
-import { ExpressionEditor } from '@decipad/editor-expression-editor';
+import {
+  ExpressionEditor,
+  LeaveDirection,
+} from '@decipad/editor-expression-editor';
 import { ClientEventsContext } from '@decipad/client-events';
 import { FC, useCallback, useContext } from 'react';
-import { Editor, Path, Transforms } from 'slate';
+import { BasePoint, Editor, Transforms } from 'slate';
 import { ReactEditor, useReadOnly } from 'slate-react';
 import { useEditorRef } from '@udecode/plate';
 import { useElementMutatorCallback } from '@decipad/slate-react-utils';
@@ -37,7 +40,7 @@ export const Input: PlateComponent = ({
     const currentPath = ReactEditor.findPath(editor, element);
     if (currentPath) {
       Transforms.setSelection(editor, {
-        focus: { path: [...currentPath, 0], offset: 0 },
+        anchor: { path: [...currentPath, 0], offset: 0 },
       });
     }
   }, [editor, element]);
@@ -94,29 +97,36 @@ export const Input: PlateComponent = ({
     });
   }, [editor, element]);
 
-  const onLeave = useCallback(() => {
-    const currentSelection = editor.selection;
-    if (currentSelection) {
-      try {
-        const path = ReactEditor.findPath(editor, element);
-        if (path) {
-          const parent = Path.parent(currentSelection.focus.path);
-          const next = parent && Editor.after(editor, parent);
-          if (next && Editor.hasPath(editor, next.path)) {
-            const nextContent = Editor.string(editor, next.path);
-            if (!nextContent) {
-              // TODO: Apparently we can only set the selection if the next element is empty
-              // otherwise Slate will wipe out the content of the next line
-              Transforms.setSelection(editor, { focus: next });
+  const onLeave = useCallback(
+    (direction: LeaveDirection) => {
+      const currentSelection = editor.selection;
+      if (currentSelection) {
+        try {
+          const currentPath = ReactEditor.findPath(editor, element);
+          if (currentPath) {
+            const nextAnchor: BasePoint | undefined =
+              direction === 'down' || direction === 'right'
+                ? Editor.after(editor, currentPath)
+                : Editor.before(editor, currentPath);
+            if (!nextAnchor) {
+              return;
+            }
+            const nextPoint = Editor.end(editor, nextAnchor);
+            if (nextPoint && Editor.hasPath(editor, nextPoint.path)) {
+              Transforms.setSelection(editor, {
+                anchor: nextPoint,
+                focus: undefined,
+              });
               ReactEditor.focus(editor);
             }
           }
+        } catch (err) {
+          console.error(err);
         }
-      } catch (err) {
-        console.error(err);
       }
-    }
-  }, [editor, element]);
+    },
+    [editor, element]
+  );
 
   // IMPORTANT NOTE: do not remove the children elements from rendering.
   // Even though they're one element with an empty text property, their absence triggers

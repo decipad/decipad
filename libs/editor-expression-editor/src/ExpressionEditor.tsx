@@ -19,12 +19,14 @@ import * as configuration from './configuration';
 import { createOnLeavePlugin, createCodeLinePlugin } from './plugins';
 import { editorNodesFromValue, expressionFromEditorNodes } from './utils';
 
+type LeaveDirection = 'up' | 'down' | 'left' | 'right';
+
 interface ExpressionEditorProps {
   value: string;
   computer: Computer;
   onFocus?: () => void;
   onChange?: (value: string) => void;
-  onLeave?: () => void;
+  onLeave?: (direction: LeaveDirection) => void;
   children?: ReactChild;
 }
 
@@ -83,20 +85,23 @@ export const ExpressionEditorEditor = ({
     [computer]
   );
 
-  const onValueSubmit = useCallback(() => {
-    if (editor) {
-      Transforms.setSelection(editor, { focus: undefined });
-    }
-    onLeave();
-  }, [editor, onLeave]);
+  const onLeaveCallback = useCallback(
+    (direction: LeaveDirection) => {
+      if (editor) {
+        Transforms.setSelection(editor, { anchor: undefined });
+      }
+      onLeave(direction);
+    },
+    [editor, onLeave]
+  );
 
   const plugins = useMemo(
     () => [
       ...configuration.plugins,
       createCodeLinePlugin(parserErrorRef),
-      createOnLeavePlugin(onValueSubmit),
+      createOnLeavePlugin(onLeaveCallback),
     ],
-    [onValueSubmit]
+    [onLeaveCallback]
   );
 
   useEffect(() => {
