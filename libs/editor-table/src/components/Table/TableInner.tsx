@@ -17,7 +17,7 @@ import {
 } from './actions';
 
 interface TableInnerProps {
-  value: TableData;
+  value?: TableData;
   onChange: (newData: TableData) => void;
 }
 
@@ -28,6 +28,9 @@ export const TableInner = ({
 }: TableInnerProps): ReturnType<FC> => {
   const computer = useComputer();
   const readOnly = useReadOnly();
+  if (!value) {
+    return null;
+  }
   return (
     <organisms.EditorTable
       formatValue={(column, text) => formatCell(column.cellType, text)}

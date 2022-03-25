@@ -27,6 +27,12 @@ import {
   ELEMENT_PLOT,
   MarkKind,
 } from '.';
+import {
+  TableCellElement,
+  TableHeaderElement,
+  TableHeaderRowElement,
+  TableRowElement,
+} from './table';
 
 // Defining specific elements
 
@@ -131,7 +137,12 @@ export type BlockElement =
   // Layout
   | ColumnsElement
   // Special elements
-  | InteractiveElement;
+  | InteractiveElement
+  // Table elements
+  | TableRowElement
+  | TableHeaderRowElement
+  | TableHeaderElement
+  | TableCellElement;
 type InlineElement = LinkElement;
 export type Element = BlockElement | InlineElement;
 

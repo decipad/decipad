@@ -5,15 +5,11 @@ import {
   ELEMENT_PLOT,
   Node,
   BaseElement,
-  TableData,
   EmptyText,
 } from '.';
+import type { TableElement } from './table';
 
-export interface TableElement extends BaseElement {
-  type: typeof ELEMENT_TABLE_INPUT;
-  children: [EmptyText];
-  tableData: TableData;
-}
+export type { TableElement };
 export interface FetchElement extends BaseElement {
   type: typeof ELEMENT_FETCH;
   children: [EmptyText];

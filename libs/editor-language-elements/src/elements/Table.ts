@@ -13,7 +13,7 @@ import {
 import { InteractiveLanguageElement } from '../types';
 import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
 
-const getTableNode = (tableData: TableData): AST.Table => {
+const getTableNodeFromTableData = (tableData: TableData): AST.Table => {
   const cols: AST.Table['args'] = tableData.columns.map(
     ({ columnName, cellType, cells }) => {
       const cellNodes = cells.map(
@@ -37,8 +37,8 @@ export const Table: InteractiveLanguageElement = {
   getNameAndExpressionFromElement: weakMapMemoizeInteractiveElementOutput(
     (element: Element) => {
       const { tableData } = element as TableElement;
-      if (!tableData.variableName) return null;
-      const expression = getTableNode(tableData);
+      if (!tableData || !tableData.variableName) return null;
+      const expression = getTableNodeFromTableData(tableData);
       if (expression) {
         return { name: tableData.variableName, expression };
       }
