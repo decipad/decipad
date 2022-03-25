@@ -28,6 +28,8 @@ import {
   MarkKind,
 } from '.';
 import {
+  TableInputElement,
+  TableElement,
   TableCellElement,
   TableHeaderElement,
   TableHeaderRowElement,
@@ -139,6 +141,8 @@ export type BlockElement =
   // Special elements
   | InteractiveElement
   // Table elements
+  | TableInputElement
+  | TableElement
   | TableRowElement
   | TableHeaderRowElement
   | TableHeaderElement

@@ -1,11 +1,20 @@
+import type { EmptyText } from '.';
 import {
   ELEMENT_TABLE_INPUT,
   ELEMENT_TR,
   ELEMENT_TH,
   ELEMENT_TD,
+  ELEMENT_TABLE,
 } from './element-kinds';
 import type { BaseElement, Text } from './elements';
 import type { TableData } from './tables-legacy';
+
+// legacy
+export interface TableInputElement extends BaseElement {
+  type: typeof ELEMENT_TABLE_INPUT;
+  tableData: TableData; // legacy table data
+  children: [EmptyText];
+}
 
 export interface TableCellElement extends BaseElement {
   type: typeof ELEMENT_TD;
@@ -28,7 +37,6 @@ export interface TableHeaderRowElement extends BaseElement {
 }
 
 export interface TableElement extends BaseElement {
-  type: typeof ELEMENT_TABLE_INPUT;
-  tableData?: TableData; // legacy table data
+  type: typeof ELEMENT_TABLE;
   children: [TableHeaderRowElement, ...TableRowElement[]];
 }

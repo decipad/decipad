@@ -1,8 +1,8 @@
 import {
   Element,
   ELEMENT_TABLE_INPUT,
-  TableElement,
   TableData,
+  TableInputElement,
 } from '@decipad/editor-types';
 import { AST } from '@decipad/language';
 import {
@@ -36,7 +36,7 @@ export const Table: InteractiveLanguageElement = {
   resultsInNameAndExpression: true,
   getNameAndExpressionFromElement: weakMapMemoizeInteractiveElementOutput(
     (element: Element) => {
-      const { tableData } = element as TableElement;
+      const { tableData } = element as TableInputElement;
       if (!tableData || !tableData.variableName) return null;
       const expression = getTableNodeFromTableData(tableData);
       if (expression) {

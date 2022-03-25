@@ -7,7 +7,7 @@ import {
   BaseElement,
   EmptyText,
 } from '.';
-import type { TableElement } from './table';
+import type { TableElement, TableInputElement } from './table';
 
 export type { TableElement };
 export interface FetchElement extends BaseElement {
@@ -49,6 +49,7 @@ export interface InputElement extends BaseElement {
 }
 
 export type InteractiveElement =
+  | TableInputElement
   | TableElement
   | FetchElement
   | PlotElement
