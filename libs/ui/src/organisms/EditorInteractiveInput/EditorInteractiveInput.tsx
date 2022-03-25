@@ -53,7 +53,7 @@ const DefaultInput = ({
     value,
   });
   return (
-    <input {...valueInputProps} css={numberInputStyles} placeholder="10">
+    <input {...valueInputProps} placeholder="10">
       {children}
     </input>
   );
@@ -90,7 +90,9 @@ export const EditorInteractiveInput = ({
         />
       }
     >
-      {children || <DefaultInput value={value} onChange={onChangeValue} />}
+      <div css={numberInputStyles}>
+        {children || <DefaultInput value={value} onChange={onChangeValue} />}
+      </div>
     </Interactive>
   );
 };

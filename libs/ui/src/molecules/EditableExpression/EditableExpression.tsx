@@ -1,18 +1,9 @@
 import { css } from '@emotion/react';
 import { Node } from 'slate';
 import { PlatePluginComponent } from '@udecode/plate';
-import { cssVar, setCssVar, grey400, p32Medium } from '../../primitives';
+import { setCssVar, grey400, p32Medium } from '../../primitives';
 
-const inputStyles = css(p32Medium, {
-  color: cssVar('strongTextColor'),
-  borderRadius: '8px',
-  backgroundColor: cssVar('backgroundColor'),
-  ':hover, :focus': {
-    backgroundColor: cssVar('strongHighlightColor'),
-  },
-  padding: '6px 8px',
-  minWidth: '100%',
-});
+const inputStyles = css(p32Medium, {});
 
 const placeholderStyles = css({
   cursor: 'text',
