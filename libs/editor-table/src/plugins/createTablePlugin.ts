@@ -4,14 +4,13 @@ import {
   ELEMENT_TH,
   ELEMENT_TD,
 } from '@decipad/editor-types';
-import { createPluginFactory } from '@udecode/plate';
-import { Table } from '../components';
+import { createPluginFactory, TableElement } from '@udecode/plate';
 
 export const createTablePlugin = createPluginFactory({
   key: ELEMENT_TABLE,
   isVoid: true,
   isElement: true,
-  component: Table,
+  component: TableElement,
   plugins: [
     {
       key: ELEMENT_TR,
