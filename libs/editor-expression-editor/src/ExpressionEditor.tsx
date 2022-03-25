@@ -113,21 +113,15 @@ export const ExpressionEditorEditor = ({
         { gridTemplateColumns: parserError ? '1fr 24px' : '1fr' },
       ]}
     >
-      <div
-        css={{
-          overflow: 'hidden',
-        }}
+      <Plate
+        id={id}
+        plugins={plugins}
+        initialValue={editorNodesFromValue(id, value)}
+        onChange={onPlateChange}
+        editableProps={{ onFocus }}
       >
-        <Plate
-          id={id}
-          plugins={plugins}
-          initialValue={editorNodesFromValue(id, value)}
-          onChange={onPlateChange}
-          editableProps={{ onFocus }}
-        >
-          {children}
-        </Plate>
-      </div>
+        {children}
+      </Plate>
       {parserError && (
         <div css={errorContainerStyles}>
           <atoms.CodeError {...parserErrorToCodeError(parserError)} />
