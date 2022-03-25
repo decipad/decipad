@@ -32,7 +32,7 @@ export const EditableExpression: PlatePluginComponent = ({
   return (
     <div
       css={[inputStyles, placeholderStyles]}
-      aria-placeholder={!content && focused ? '10' : ''}
+      aria-placeholder={!content && focused ? '1 km' : ''}
     >
       {children}
     </div>
