@@ -7,7 +7,7 @@ import {
   ELEMENT_TABLE,
 } from './element-kinds';
 import type { BaseElement, Text } from './elements';
-import type { TableData } from './tables-legacy';
+import type { TableData, TableCellType } from './tables-legacy';
 
 // legacy
 export interface TableInputElement extends BaseElement {
@@ -28,6 +28,7 @@ export interface TableRowElement extends BaseElement {
 
 export interface TableHeaderElement extends BaseElement {
   type: typeof ELEMENT_TH;
+  cellType: TableCellType;
   children: [Text];
 }
 
