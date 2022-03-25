@@ -1,1 +1,1 @@
-export * from './createInteractiveTable';
+export * from './createInteractiveTablePlugin';

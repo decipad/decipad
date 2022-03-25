@@ -9,13 +9,6 @@ import {
 import type { BaseElement, Text } from './elements';
 import type { TableData, TableCellType } from './tables-legacy';
 
-// legacy
-export interface TableInputElement extends BaseElement {
-  type: typeof ELEMENT_TABLE_INPUT;
-  tableData: TableData; // legacy table data
-  children: [EmptyText];
-}
-
 export interface TableCellElement extends BaseElement {
   type: typeof ELEMENT_TD;
   children: [Text];
@@ -39,5 +32,13 @@ export interface TableHeaderRowElement extends BaseElement {
 
 export interface TableElement extends BaseElement {
   type: typeof ELEMENT_TABLE;
+  variableName: string;
   children: [TableHeaderRowElement, ...TableRowElement[]];
+}
+
+// legacy
+export interface TableInputElement extends BaseElement {
+  type: typeof ELEMENT_TABLE_INPUT;
+  tableData: TableData; // legacy table data
+  children: [EmptyText];
 }

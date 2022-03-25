@@ -1,20 +1,18 @@
 import {
-  ELEMENT_TABLE_INPUT,
+  ELEMENT_TABLE,
   ELEMENT_TR,
   ELEMENT_TH,
   ELEMENT_TD,
 } from '@decipad/editor-types';
 import { createPluginFactory } from '@udecode/plate';
 import { Table } from '../components';
-import { createNormalizeTablesPlugin } from './createNormalizeTablesPlugin';
 
-export const createInteractiveTablePlugin = createPluginFactory({
-  key: ELEMENT_TABLE_INPUT,
+export const createTablePlugin = createPluginFactory({
+  key: ELEMENT_TABLE,
   isVoid: true,
   isElement: true,
   component: Table,
   plugins: [
-    createNormalizeTablesPlugin(),
     {
       key: ELEMENT_TR,
       isElement: true,
