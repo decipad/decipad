@@ -19,6 +19,7 @@
     "Buildable",
     "cacheable",
     "camelcase",
+    "colspan",
     "DECI",
     "docsync",
     "frontends",
@@ -27,6 +28,7 @@
     "graphqlserver",
     "NEXTAUTH",
     "nrwl",
+    "rowspan",
     "Topbar",
     "udecode"
   ]
