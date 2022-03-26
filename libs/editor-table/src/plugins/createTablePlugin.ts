@@ -4,12 +4,8 @@ import {
   ELEMENT_TH,
   ELEMENT_TD,
 } from '@decipad/editor-types';
-import {
-  createPluginFactory,
-  TableRowElement,
-  TableCellElement,
-} from '@udecode/plate';
-import { Table } from '../components';
+import { createPluginFactory, TableCellElement } from '@udecode/plate';
+import { Table, TableRow } from '../components';
 
 export const createTablePlugin = createPluginFactory({
   key: ELEMENT_TABLE,
@@ -20,7 +16,7 @@ export const createTablePlugin = createPluginFactory({
     {
       key: ELEMENT_TR,
       isElement: true,
-      component: TableRowElement,
+      component: TableRow,
       deserializeHtml: {
         rules: [{ validNodeName: 'TR' }],
       },
