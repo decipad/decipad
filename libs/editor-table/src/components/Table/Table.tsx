@@ -1,6 +1,9 @@
 import { ELEMENT_TABLE, PlateComponent } from '@decipad/editor-types';
 import { css } from '@emotion/react';
-import { useTableColSizes } from '@udecode/plate';
+import { usePlateEditorRef, useTableColSizes } from '@udecode/plate';
+import { molecules } from '@decipad/ui';
+import { useReadOnly } from 'slate-react';
+import { useTableActions } from './useTableActions';
 
 const tableStyles = css({
   border: '1px solid red',
@@ -11,16 +14,26 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
     throw new Error('Table is meant to render table elements');
   }
   const colSizes = useTableColSizes(element);
-  console.log('Table', element);
+  const readOnly = useReadOnly();
+  const editor = usePlateEditorRef();
+
+  const { onChangeVariableName } = useTableActions(editor, element);
 
   return (
-    <table {...attributes} css={tableStyles}>
-      <colgroup>
-        {colSizes.map((width, index) => (
-          <col key={index} style={width ? { width } : undefined} />
-        ))}
-      </colgroup>
-      <tbody>{children}</tbody>
-    </table>
+    <div {...attributes}>
+      <molecules.EditableTableCaption
+        readOnly={readOnly}
+        value={element.variableName}
+        onChange={onChangeVariableName}
+      />
+      <table css={tableStyles}>
+        <colgroup>
+          {colSizes.map((width, index) => (
+            <col key={index} style={width ? { width } : undefined} />
+          ))}
+        </colgroup>
+        <tbody>{children}</tbody>
+      </table>
+    </div>
   );
 };
