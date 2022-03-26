@@ -1,4 +1,4 @@
-import { PlateComponent, ELEMENT_TD } from '@decipad/editor-types';
+import { PlateComponent, ELEMENT_TH, ELEMENT_TD } from '@decipad/editor-types';
 import {
   getTableColumnIndex,
   setTableColSize,
@@ -9,13 +9,16 @@ import { useMemo } from 'react';
 import { ReactEditor } from 'slate-react';
 import { useTableContext } from '../../contexts';
 
-export const TableCellElement: PlateComponent = ({
+export const TableCell: PlateComponent = ({
   attributes,
   children,
   element,
 }) => {
-  if (element?.type !== ELEMENT_TD) {
-    throw new Error('Table is meant to render table cells');
+  const type = element?.type;
+  if (!element || (type !== ELEMENT_TH && type !== ELEMENT_TD)) {
+    throw new Error(
+      `TableCell is meant to render table cells, not ${element?.type}`
+    );
   }
   const editor = usePlateEditorRef();
   const { setResizingCol, setHoveredColIndex } = useTableContext();

@@ -14,6 +14,11 @@ class TableContextValue {
   public resizingColumnIndex: number | null = null;
   public hoveredColIndex: number | null = null;
 
+  constructor() {
+    this.setResizingCol = this.setResizingCol.bind(this);
+    this.setHoveredColIndex = this.setHoveredColIndex.bind(this);
+  }
+
   private getColumn(index: number): Column {
     let column = this.columns[index];
     if (!column) {

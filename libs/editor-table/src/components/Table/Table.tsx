@@ -23,14 +23,12 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
   return (
     <div {...attributes}>
       <TableContextProvider>
-        <div contentEditable={false}>
+        <table css={tableStyles}>
           <molecules.EditableTableCaption
             readOnly={readOnly}
             value={element.variableName}
             onChange={onChangeVariableName}
           />
-        </div>
-        <table css={tableStyles}>
           <colgroup>
             {colSizes.map((width, index) => (
               <col key={index} style={width ? { width } : undefined} />

@@ -15,7 +15,7 @@ import {
 } from '../../utils/normalize';
 
 const VOID_TYPE_PROPERTIES = {
-  [ELEMENT_TABLE_INPUT]: ['tableData'],
+  [ELEMENT_TABLE_INPUT]: ['tableData'], // legacy
   [ELEMENT_FETCH]: [
     'data-auth-url',
     'data-contenttype',
@@ -42,7 +42,7 @@ const emptyString = () => '';
 
 const MISSING_ATTRIBUTE_GENERATOR = {
   [ELEMENT_TABLE_INPUT]: {
-    tableData: () => ({ variableName: 'table', columns: [] }),
+    tableData: () => ({ variableName: 'table', columns: [] }), // legacy
   },
   [ELEMENT_FETCH]: {
     'data-auth-url': emptyString,

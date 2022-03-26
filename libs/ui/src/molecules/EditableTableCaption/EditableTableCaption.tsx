@@ -29,7 +29,7 @@ export const EditableTableCaption = ({
   value,
 }: EditableTableCaptionProps): ReturnType<FC> => {
   return (
-    <caption>
+    <caption contentEditable={false}>
       <div css={tableTitleWrapper}>
         <div css={tableIconSizeStyles}>
           <TableIcon />
