@@ -1,11 +1,11 @@
 import { TableData } from '@decipad/editor-types';
 import { Meta, Story } from '@storybook/react';
 import { useState } from 'react';
-import { TableInner } from './TableInner';
+import { TableInputInner } from './TableInputInner';
 
 export default {
   title: 'Legacy/Editor/Table',
-  component: TableInner,
+  component: TableInputInner,
 } as Meta;
 
 export const Normal: Story = () => {
@@ -27,7 +27,7 @@ export const Normal: Story = () => {
 
   return (
     <>
-      <TableInner value={data} onChange={setData} />
+      <TableInputInner value={data} onChange={setData} />
       <pre>{JSON.stringify(data, null, 2)}</pre>
     </>
   );

@@ -1,38 +1,26 @@
-import { ELEMENT_TABLE_INPUT, PlateComponent } from '@decipad/editor-types';
-import { useEditorState } from '@udecode/plate';
-import { FC } from 'react';
-import { useElementMutatorCallback } from '@decipad/slate-react-utils';
-import { DraggableBlock } from '@decipad/editor-components';
-import { TableInner } from './TableInner';
+import { ELEMENT_TABLE, PlateComponent } from '@decipad/editor-types';
+import { css } from '@emotion/react';
+import { useTableColSizes } from '@udecode/plate';
 
-export const Table: PlateComponent = ({
-  children,
-  element,
-  attributes,
-}): ReturnType<FC> => {
-  if (element?.type !== ELEMENT_TABLE_INPUT) {
+const tableStyles = css({
+  border: '1px solid red',
+});
+
+export const Table: PlateComponent = ({ attributes, children, element }) => {
+  if (element?.type !== ELEMENT_TABLE) {
     throw new Error('Table is meant to render table elements');
   }
+  const colSizes = useTableColSizes(element);
+  console.log('Table', element);
 
-  const editor = useEditorState();
-
-  const onChange = useElementMutatorCallback(editor, element, 'tableData');
-
-  const value = element.tableData;
-
-  // IMPORTANT NOTE: do not remove the children elements from rendering.
-  // Even though they're one element with an empty text property, their absence triggers
-  // an uncaught exception in slate-react.
-  // Also, be careful with the element structure:
-  // https://github.com/ianstormtaylor/slate/issues/3930#issuecomment-723288696
   return (
-    <div {...attributes}>
-      <div contentEditable={false}>
-        {children}
-        <DraggableBlock blockKind="editorTable" element={element}>
-          <TableInner value={value} onChange={onChange} />
-        </DraggableBlock>
-      </div>
-    </div>
+    <table {...attributes} css={tableStyles}>
+      <colgroup>
+        {colSizes.map((width, index) => (
+          <col key={index} style={width ? { width } : undefined} />
+        ))}
+      </colgroup>
+      <tbody>{children}</tbody>
+    </table>
   );
 };

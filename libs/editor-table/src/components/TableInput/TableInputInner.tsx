@@ -22,7 +22,7 @@ interface TableInnerProps {
 }
 
 /** Table without slate bindings */
-export const TableInner = ({
+export const TableInputInner = ({
   value,
   onChange,
 }: TableInnerProps): ReturnType<FC> => {
