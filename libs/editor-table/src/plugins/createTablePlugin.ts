@@ -5,7 +5,7 @@ import {
   ELEMENT_TD,
 } from '@decipad/editor-types';
 import { createPluginFactory } from '@udecode/plate';
-import { Table, TableRow, TableCell } from '../components';
+import { Table, TableRow, TableCell, TableHeaderCell } from '../components';
 
 export const createTablePlugin = createPluginFactory({
   key: ELEMENT_TABLE,
@@ -38,7 +38,7 @@ export const createTablePlugin = createPluginFactory({
     {
       key: ELEMENT_TH,
       isElement: true,
-      component: () => null, // do not show table headers as a row on the table
+      component: TableHeaderCell,
       deserializeHtml: {
         attributeNames: ['rowspan', 'colspan'],
         rules: [{ validNodeName: 'TH' }],
