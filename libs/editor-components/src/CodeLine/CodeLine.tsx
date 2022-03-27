@@ -25,6 +25,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
 
   const { id: lineId } = element;
   const line = useResult(lineId);
+  const identifiers = computer.getNamesDefinedBefore([lineId, 0]);
 
   const editor = useEditorState();
   const elementPath = ReactEditor.findPath(editor, element);
@@ -32,10 +33,6 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const search = /\b(\w+)$/.exec(text)?.[1];
   const focused = useFocused();
   const showAutoComplete = selected && focused && search;
-  if(selected && focused){
-    console.log('XXXXXXXXXX', {selected, focused, showAutoComplete, text, search, elementPath})
-
-  }
 
   const lineResult = line?.results[0];
   const statement = computer.getStatement(lineId, 0);
@@ -53,6 +50,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
         </organisms.CodeLine>
         <organisms.AutoCompleteMenu
           search={search}
+          identifiers={identifiers}
         />
       </div>
     );

@@ -13,6 +13,7 @@ import {
   setCssVar,
   transparency,
 } from '../../primitives';
+import { AutocompleteName } from '@decipad/language';
 
 const SLASH_COMMANDS = [
   'calculation-block',
@@ -25,87 +26,34 @@ const SLASH_COMMANDS = [
 ] as const;
 type SlashCommand = typeof SLASH_COMMANDS[number];
 
-type SlashCommandGroup = Omit<
+type AutoCompleteGroup = Omit<
   ComponentProps<typeof AutoCompleteMenuGroup>,
   'children'
 > & {
-  readonly items: ReadonlyArray<SlashCommandItem>;
+  readonly items: ReadonlyArray<AutoCompleteItem>;
 };
-type SlashCommandItem = Omit<
+type AutoCompleteItem = Omit<
   ComponentProps<typeof AutoCompleteMenuItem>,
   'focused' | 'onExecute'
-> & {
-  readonly command: SlashCommand;
-  readonly extraSearchTerms: ReadonlyArray<string>;
-};
+>;
 
-const dataItems = [
-  {
-    command: 'calculation-block',
-    title: 'Calculations',
-    description: 'Play with your data, add inputs and see results',
-    icon: <Shapes />,
-    extraSearchTerms: [
-      'deci language',
-      'calculation block',
-      'language block',
-      'model block',
-    ],
-  },
-  {
-    command: 'table',
-    title: 'Table',
-    description: 'Input your data in a table',
-    icon: <Table />,
-    extraSearchTerms: [],
-  },
-];
 
-// plots are hidden in prod
-if (isEnabled('PLOT_ELEMENTS')) {
-  dataItems.push({
-    command: 'plot',
-    title: 'Plot',
-    description: 'Plot your data in a graph',
-    icon: <Plot />,
-    extraSearchTerms: [],
-  });
-}
 
-const groups: ReadonlyArray<SlashCommandGroup> = [
+const groups: ReadonlyArray<AutoCompleteGroup> = [
   {
-    title: 'Interactivity',
+    title: 'Variables',
     items: [
-      {
-        command: 'input',
-        title: 'Number Field',
-        description: 'Add an input users can interact with',
-        icon: <Placeholder />,
-        extraSearchTerms: [],
-      },
+      {identifier: 'TestVar1', icon: <Placeholder />}
     ],
-  },
-  {
-    title: 'Data',
-    items: dataItems as SlashCommandGroup['items'],
-  },
-  {
-    title: 'Text',
+  }, {
+    title: 'Custom functions',
     items: [
-      {
-        command: 'heading1',
-        title: 'Heading',
-        description: 'Add main text heading',
-        icon: <Text />,
-        extraSearchTerms: [],
-      },
-      {
-        command: 'heading2',
-        title: 'Sub-heading',
-        description: 'Add secondary text heading',
-        icon: <Text />,
-        extraSearchTerms: [],
-      },
+      {identifier: 'UmaFuncao', icon: <Placeholder />}
+    ]
+  }, {
+    title: 'Formulas',
+    items: [
+      {identifier: 'average(', icon: <Placeholder />}
     ],
   },
 ];
@@ -129,36 +77,43 @@ const styles = css({
   },
 });
 
-interface SlashCommandsMenuProps {
-  readonly onExecute?: (command: SlashCommand) => void;
-
+interface AutoCompleteMenuProps {
+  readonly identifiers: AutocompleteName[],
   readonly search?: string;
 }
 export const AutoCompleteMenu = ({
-  onExecute = noop,
   search = '',
-}: SlashCommandsMenuProps): ReturnType<FC> => {
+  identifiers
+}: AutoCompleteMenuProps): ReturnType<FC> => {
+
+  const groups = [{
+    title: 'Variables',
+    items: identifiers.map(i => ({
+      identifier: i.name,
+      icon: <Placeholder />
+    }))
+  }];
   const groupsWithItemsFiltered = groups.map(({ items, ...group }) => {
     const groupMatchesSearch = group.title
       .toLowerCase()
       .includes(search.toLowerCase());
     const matchingItems = groupMatchesSearch
       ? items
-      : items.filter(({ command, title, description, extraSearchTerms }) =>
-          [command, title, description, ...extraSearchTerms].some((term) =>
+      : items.filter(({ identifier }) =>
+          [identifier].some((term) =>
             term.toLowerCase().includes(search.toLowerCase())
           )
         );
     return { ...group, matchingItems };
   });
-  const matchingCommands = groupsWithItemsFiltered
+  const matchingItems = groupsWithItemsFiltered
     .flatMap(({ matchingItems }) => matchingItems)
-    .map(({ command }) => command);
+    .map(({ identifier }) => identifier);
 
   // AutoCompleteMenuItems do not use real browser focus, see their docs
-  const [focusedCommand, setFocusedCommand] = useState<SlashCommand>();
+  const [focusedItem, setFocusedItem] = useState<string>();
   useEffect(() => {
-    setFocusedCommand(undefined);
+    setFocusedItem(undefined);
   }, [search]);
 
   const onKeyDown = useCallback(
@@ -166,30 +121,30 @@ export const AutoCompleteMenu = ({
       switch (true) {
         case event.key === 'ArrowDown' && !event.shiftKey:
         case event.key === 'Tab' && !event.shiftKey:
-          setFocusedCommand(
-            matchingCommands[
-              (focusedCommand ? matchingCommands.indexOf(focusedCommand) : -1) +
+          setFocusedItem(
+            matchingItems[
+              (focusedItem ? matchingItems.indexOf(focusedItem) : -1) +
                 1
-            ] ?? matchingCommands[0]
+            ] ?? matchingItems[0]
           );
           event.stopPropagation();
           event.preventDefault();
           break;
         case event.key === 'ArrowUp' && !event.shiftKey:
         case event.key === 'Tab' && event.shiftKey:
-          setFocusedCommand(
-            matchingCommands[
-              (focusedCommand
-                ? matchingCommands.indexOf(focusedCommand)
-                : matchingCommands.length) - 1
-            ] ?? matchingCommands.slice(-1)[0]
+          setFocusedItem(
+            matchingItems[
+              (focusedItem
+                ? matchingItems.indexOf(focusedItem)
+                : matchingItems.length) - 1
+            ] ?? matchingItems.slice(-1)[0]
           );
           event.stopPropagation();
           event.preventDefault();
           break;
       }
     },
-    [focusedCommand, matchingCommands]
+    [focusedItem, matchingItems]
   );
   useWindowListener('keydown', onKeyDown, true);
 
@@ -198,12 +153,10 @@ export const AutoCompleteMenu = ({
       {groupsWithItemsFiltered.map(({ matchingItems, ...group }, i) =>
         matchingItems.length ? (
           <AutoCompleteMenuGroup key={i} {...group}>
-            {matchingItems.map(({ command, extraSearchTerms, ...item }) => (
+            {matchingItems.map(({ ...item }) => (
               <AutoCompleteMenuItem
                 {...item}
-                key={command}
-                focused={focusedCommand === command}
-                onExecute={() => onExecute(command)}
+                key={item.identifier}
               />
             ))}
           </AutoCompleteMenuGroup>

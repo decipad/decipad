@@ -35,8 +35,7 @@ const textStyles = css({
 
 interface AutoCompleteMenuItemProps {
   readonly icon: ReactNode;
-  readonly title: string;
-  readonly description: string;
+  readonly identifier: string;
 
   /**
    * Unfortunately, we canont use real browser focus for this menu since we need the editor to stay focused.
@@ -47,8 +46,7 @@ interface AutoCompleteMenuItemProps {
 }
 export const AutoCompleteMenuItem = ({
   icon,
-  title,
-  description,
+  identifier,
 
   focused,
   onExecute = noop,
@@ -78,8 +76,7 @@ export const AutoCompleteMenuItem = ({
     >
       <span css={iconStyles}>{icon}</span>
       <div css={textStyles}>
-        <strong css={css(p14Medium)}>{title}</strong>
-        <span css={css(p12Regular)}>{description}</span>
+        <strong css={css(p14Medium)}>{identifier}</strong>
       </div>
     </button>
   );
