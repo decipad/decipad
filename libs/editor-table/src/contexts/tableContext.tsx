@@ -1,64 +1,40 @@
 import { createContext, FC, useContext, useState } from 'react';
+import { BehaviorSubject } from 'rxjs';
 import type { TableActions } from './tableActions';
 
-interface ResizingProps {
+interface ResizingColumnEvent {
   index: number;
   width: number;
 }
 
-class Column {
-  public width = 0;
-}
-
 class TableContextValue {
   private tableActions?: TableActions;
-  private columns: Column[] = [];
-  public resizingColumnIndex: number | null = null;
+  public readonly columnWidthChanges = new BehaviorSubject<
+    ResizingColumnEvent | undefined
+  >(undefined);
   public hoveredColIndex: number | null = null;
 
   constructor(tableActions?: TableActions) {
     this.tableActions = tableActions;
     this.setResizingCol = this.setResizingCol.bind(this);
+    this.resizingColumnStopped = this.resizingColumnStopped.bind(this);
     this.setHoveredColIndex = this.setHoveredColIndex.bind(this);
-  }
-
-  private getColumn(index: number): Column {
-    let column = this.columns[index];
-    if (!column) {
-      column = new Column();
-      this.columns[index] = column;
-    }
-    return column;
   }
 
   // resizing column
 
-  setResizingCol(props: ResizingProps | null) {
-    if (!props) {
-      this.resizingColumnStopped();
-      this.resizingColumnIndex = null;
-      return;
-    }
-    const { index, width } = props;
-    const column = this.getColumn(index);
-    column.width = width;
+  public setResizingCol(event: ResizingColumnEvent) {
+    this.columnWidthChanges.next(event);
   }
 
-  private resizingColumnStopped() {
-    if (this.resizingColumnIndex != null) {
-      const column = this.columns[this.resizingColumnIndex];
-      if (column && this.tableActions) {
-        this.tableActions.onChangeColumnWidth(
-          this.resizingColumnIndex,
-          column.width
-        );
-      }
-    }
+  public resizingColumnStopped(event: ResizingColumnEvent) {
+    this.columnWidthChanges.next(event);
+    this.tableActions?.onChangeColumnWidth(event.index, event.width);
   }
 
   // hovered column
 
-  setHoveredColIndex(index: number | null) {
+  public setHoveredColIndex(index: number | null) {
     this.hoveredColIndex = index;
   }
 }

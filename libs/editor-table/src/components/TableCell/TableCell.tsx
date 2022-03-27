@@ -1,12 +1,7 @@
 import { PlateComponent, ELEMENT_TH, ELEMENT_TD } from '@decipad/editor-types';
-import {
-  getTableColumnIndex,
-  setTableColSize,
-  usePlateEditorRef,
-} from '@udecode/plate';
-import { Resizable, ResizableProps } from 're-resizable';
-import { useMemo } from 'react';
-import { ReactEditor } from 'slate-react';
+import { getTableColumnIndex, usePlateEditorRef } from '@udecode/plate';
+import { Resizable } from 're-resizable';
+import { useCallback, useMemo } from 'react';
 import { useTableContext } from '../../contexts';
 
 export const TableCell: PlateComponent = ({
@@ -21,28 +16,32 @@ export const TableCell: PlateComponent = ({
     );
   }
   const editor = usePlateEditorRef();
-  const { setResizingCol, setHoveredColIndex } = useTableContext();
+  const { resizingColumnStopped, setResizingCol, setHoveredColIndex } =
+    useTableContext();
   const colIndex = useMemo(
     () => getTableColumnIndex(editor, { node: element }),
     [editor, element]
   );
 
-  const onResize: ResizableProps['onResize'] = (_e, _dir, ref) => {
-    setResizingCol({
-      index: colIndex,
-      width: ref.offsetWidth,
-    });
-  };
+  const onResize = useCallback(
+    (_e, _dir, ref) => {
+      setResizingCol({
+        index: colIndex,
+        width: ref.offsetWidth,
+      });
+    },
+    [colIndex, setResizingCol]
+  );
 
-  const onResizeStop: ResizableProps['onResizeStop'] = (_e, _dir, ref) => {
-    setTableColSize(
-      editor,
-      { colIndex, width: ref.offsetWidth },
-      { at: ReactEditor.findPath(editor, element) }
-    );
-
-    setResizingCol(null);
-  };
+  const onResizeStop = useCallback(
+    (_e, _dir, ref) => {
+      resizingColumnStopped({
+        index: colIndex,
+        width: ref.offsetWidth,
+      });
+    },
+    [colIndex, resizingColumnStopped]
+  );
 
   return (
     <td {...attributes}>
