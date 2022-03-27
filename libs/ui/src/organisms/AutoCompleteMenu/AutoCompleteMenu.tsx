@@ -157,6 +157,7 @@ export const AutoCompleteMenu = ({
               <AutoCompleteMenuItem
                 {...item}
                 key={item.identifier}
+                focused={focusedItem === item.identifier}
               />
             ))}
           </AutoCompleteMenuGroup>
