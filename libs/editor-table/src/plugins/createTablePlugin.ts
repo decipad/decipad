@@ -38,7 +38,7 @@ export const createTablePlugin = createPluginFactory({
     {
       key: ELEMENT_TH,
       isElement: true,
-      component: TableCell,
+      component: () => null, // do not show table headers as a row on the table
       deserializeHtml: {
         attributeNames: ['rowspan', 'colspan'],
         rules: [{ validNodeName: 'TH' }],

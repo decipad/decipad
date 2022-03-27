@@ -1,18 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { css } from '@emotion/react';
 import { usePlateEditorRef } from '@udecode/plate';
 import { useReadOnly } from 'slate-react';
 import { ELEMENT_TABLE, PlateComponent } from '@decipad/editor-types';
-import { molecules } from '@decipad/ui';
+import { organisms } from '@decipad/ui';
 import {
   useTableActions,
   TableContextProvider,
   useTableContext,
 } from '../../contexts';
-
-const tableStyles = css({
-  border: '1px solid red',
-});
 
 const TableContent: PlateComponent = ({ children, element }) => {
   if (element?.type !== ELEMENT_TABLE) {
@@ -39,34 +34,28 @@ const TableContent: PlateComponent = ({ children, element }) => {
 
   const tableHeaders = element?.children[0]?.children;
 
-  const columnWidths = useMemo(
+  const columns = useMemo(
     () =>
-      tableHeaders.map((th, columnIndex): number | undefined => {
-        return (
+      tableHeaders.map((th, columnIndex) => ({
+        width:
           (resizingColumn === columnIndex && resizingColumnWidth) ||
-          th.columnWidth
-        );
-      }),
+          th.columnWidth,
+        name: th.children[0].text,
+        cellType: th.cellType,
+      })),
     [resizingColumn, resizingColumnWidth, tableHeaders]
   );
 
   return (
-    <table css={tableStyles}>
-      <molecules.EditableTableCaption
-        readOnly={readOnly}
-        value={element.variableName}
-        onChange={tableActions.onChangeVariableName}
-      />
-      <colgroup>
-        {columnWidths.map((columnWidth, index) => (
-          <col
-            key={index}
-            style={columnWidth ? { width: columnWidth } : undefined}
-          />
-        ))}
-      </colgroup>
-      <tbody>{children}</tbody>
-    </table>
+    <organisms.EditorTable
+      variableName={element.variableName}
+      onChangeCaption={tableActions.onChangeVariableName}
+      onChangeColumnName={tableActions.onChangeColumnName}
+      readOnly={readOnly}
+      columns={columns}
+    >
+      {children}
+    </organisms.EditorTable>
   );
 };
 

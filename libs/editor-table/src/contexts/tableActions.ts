@@ -6,6 +6,7 @@ import { ReactEditor } from 'slate-react';
 export interface TableActions {
   onChangeVariableName: (newVarName: string) => void;
   onChangeColumnWidth: (columnIndex: number, width: number) => void;
+  onChangeColumnName: (columnIndex: number, newColumnName: string) => void;
 }
 
 export const useTableActions = (
@@ -35,5 +36,18 @@ export const useTableActions = (
     [editor, element]
   );
 
-  return { onChangeVariableName, onChangeColumnWidth };
+  const onChangeColumnName = useCallback(
+    (columnIndex: number, newColumnName: string) => {
+      const columnHeader = element.children[0].children[columnIndex];
+      if (columnHeader) {
+        const path = ReactEditor.findPath(editor, columnHeader);
+        Transforms.insertText(editor, newColumnName, {
+          at: [...path, 0],
+        });
+      }
+    },
+    [editor, element.children]
+  );
+
+  return { onChangeVariableName, onChangeColumnWidth, onChangeColumnName };
 };
