@@ -1,10 +1,8 @@
-import { isEnabled } from '@decipad/feature-flags';
 import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
-import { noop } from '@decipad/utils';
 import { AutoCompleteMenuItem } from '../../atoms';
-import { Placeholder, Plot, Shapes, Table, Text } from '../../icons';
+import { Placeholder } from '../../icons';
 import { AutoCompleteMenuGroup } from '../../molecules';
 import {
   black,
@@ -14,6 +12,8 @@ import {
   transparency,
 } from '../../primitives';
 import { AutocompleteName } from '@decipad/language';
+import { Editor } from 'slate';
+import { useEditorState } from '@udecode/plate';
 
 const SLASH_COMMANDS = [
   'calculation-block',
@@ -78,13 +78,15 @@ const styles = css({
 });
 
 interface AutoCompleteMenuProps {
-  readonly identifiers: AutocompleteName[],
+  readonly identifiers: AutocompleteName[];
+  readonly onExecute?: (identifier: string) => void;
   readonly search?: string;
 }
 export const AutoCompleteMenu = ({
   search = '',
   identifiers
 }: AutoCompleteMenuProps): ReturnType<FC> => {
+  const editor = useEditorState();
 
   const groups = [{
     title: 'Variables',
@@ -158,6 +160,9 @@ export const AutoCompleteMenu = ({
                 {...item}
                 key={item.identifier}
                 focused={focusedItem === item.identifier}
+                onExecute={() => {
+                  editor.insertText(item.identifier);
+                }}
               />
             ))}
           </AutoCompleteMenuGroup>
