@@ -1,8 +1,9 @@
 import { css } from '@emotion/react';
 import { useWindowListener } from '@decipad/react-utils';
-import { FC, ReactNode, useCallback } from 'react';
+import { FC, useCallback } from 'react';
 import { noop } from '@decipad/utils';
-import { cssVar, p12Regular, p14Medium } from '../../primitives';
+import { Text } from '../../icons';
+import { setCssVar, cssVar, p14Medium, teal600 } from '../../primitives';
 
 const styles = css({
   display: 'grid',
@@ -17,24 +18,28 @@ const styles = css({
   },
 });
 
-const iconStyles = css({
+const iconStyles = {
   width: '40px',
   height: '40px',
 
   display: 'grid',
   padding: '12px',
 
-  backgroundColor: cssVar('iconBackgroundColor'),
   borderRadius: '6px',
-});
+};
 const textStyles = css({
   display: 'grid',
   textAlign: 'start',
   rowGap: '6px',
 });
 
+const variableIconStyles = css({
+  ...iconStyles,
+  ...setCssVar('currentTextColor', teal600.rgb),
+});
+
 interface AutoCompleteMenuItemProps {
-  readonly icon: ReactNode;
+  readonly kind: string;
   readonly identifier: string;
 
   /**
@@ -45,9 +50,7 @@ interface AutoCompleteMenuItemProps {
   readonly onExecute?: () => void;
 }
 export const AutoCompleteMenuItem = ({
-  icon,
   identifier,
-
   focused,
   onExecute = noop,
 }: AutoCompleteMenuItemProps): ReturnType<FC> => {
@@ -74,7 +77,9 @@ export const AutoCompleteMenuItem = ({
       }}
       data-focused={focused}
     >
-      <span css={iconStyles}>{icon}</span>
+      <span css={variableIconStyles}>
+        <Text />
+      </span>
       <div css={textStyles}>
         <strong css={css(p14Medium)}>{identifier}</strong>
       </div>

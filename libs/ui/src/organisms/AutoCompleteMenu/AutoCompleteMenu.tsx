@@ -1,8 +1,9 @@
 import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
+import { AutocompleteName } from '@decipad/language';
+import { useEditorState } from '@udecode/plate';
 import { AutoCompleteMenuItem } from '../../atoms';
-import { Placeholder } from '../../icons';
 import { AutoCompleteMenuGroup } from '../../molecules';
 import {
   black,
@@ -11,20 +12,9 @@ import {
   setCssVar,
   transparency,
 } from '../../primitives';
-import { AutocompleteName } from '@decipad/language';
-import { Editor } from 'slate';
-import { useEditorState } from '@udecode/plate';
 
-const SLASH_COMMANDS = [
-  'calculation-block',
-  'input',
-  'table',
-  'plot',
-  'heading1',
-  'heading2',
-  'import',
-] as const;
-type SlashCommand = typeof SLASH_COMMANDS[number];
+const IDENTIFIER_KINDS = ['variable'] as const;
+type AutoCompleteIdentifierKinds = typeof IDENTIFIER_KINDS[number];
 
 type AutoCompleteGroup = Omit<
   ComponentProps<typeof AutoCompleteMenuGroup>,
@@ -35,28 +25,9 @@ type AutoCompleteGroup = Omit<
 type AutoCompleteItem = Omit<
   ComponentProps<typeof AutoCompleteMenuItem>,
   'focused' | 'onExecute'
->;
-
-
-
-const groups: ReadonlyArray<AutoCompleteGroup> = [
-  {
-    title: 'Variables',
-    items: [
-      {identifier: 'TestVar1', icon: <Placeholder />}
-    ],
-  }, {
-    title: 'Custom functions',
-    items: [
-      {identifier: 'UmaFuncao', icon: <Placeholder />}
-    ]
-  }, {
-    title: 'Formulas',
-    items: [
-      {identifier: 'average(', icon: <Placeholder />}
-    ],
-  },
-];
+> & {
+  readonly kind: AutoCompleteIdentifierKinds;
+};
 
 const styles = css({
   width: 'max-content',
@@ -84,17 +55,21 @@ interface AutoCompleteMenuProps {
 }
 export const AutoCompleteMenu = ({
   search = '',
-  identifiers
+  identifiers,
 }: AutoCompleteMenuProps): ReturnType<FC> => {
   const editor = useEditorState();
 
-  const groups = [{
-    title: 'Variables',
-    items: identifiers.map(i => ({
-      identifier: i.name,
-      icon: <Placeholder />
-    }))
-  }];
+  const groups: ReadonlyArray<AutoCompleteGroup> = [
+    {
+      title: 'Variables',
+      items: identifiers
+        .filter((i) => i.kind === 'variable')
+        .map((i) => ({
+          identifier: i.name,
+          kind: 'variable',
+        })),
+    },
+  ];
   const groupsWithItemsFiltered = groups.map(({ items, ...group }) => {
     const groupMatchesSearch = group.title
       .toLowerCase()
@@ -108,7 +83,7 @@ export const AutoCompleteMenu = ({
         );
     return { ...group, matchingItems };
   });
-  const matchingItems = groupsWithItemsFiltered
+  const matchingIdentifiers = groupsWithItemsFiltered
     .flatMap(({ matchingItems }) => matchingItems)
     .map(({ identifier }) => identifier);
 
@@ -124,10 +99,9 @@ export const AutoCompleteMenu = ({
         case event.key === 'ArrowDown' && !event.shiftKey:
         case event.key === 'Tab' && !event.shiftKey:
           setFocusedItem(
-            matchingItems[
-              (focusedItem ? matchingItems.indexOf(focusedItem) : -1) +
-                1
-            ] ?? matchingItems[0]
+            matchingIdentifiers[
+              (focusedItem ? matchingIdentifiers.indexOf(focusedItem) : -1) + 1
+            ] ?? matchingIdentifiers[0]
           );
           event.stopPropagation();
           event.preventDefault();
@@ -135,18 +109,18 @@ export const AutoCompleteMenu = ({
         case event.key === 'ArrowUp' && !event.shiftKey:
         case event.key === 'Tab' && event.shiftKey:
           setFocusedItem(
-            matchingItems[
+            matchingIdentifiers[
               (focusedItem
-                ? matchingItems.indexOf(focusedItem)
-                : matchingItems.length) - 1
-            ] ?? matchingItems.slice(-1)[0]
+                ? matchingIdentifiers.indexOf(focusedItem)
+                : matchingIdentifiers.length) - 1
+            ] ?? matchingIdentifiers.slice(-1)[0]
           );
           event.stopPropagation();
           event.preventDefault();
           break;
       }
     },
-    [focusedItem, matchingItems]
+    [focusedItem, matchingIdentifiers]
   );
   useWindowListener('keydown', onKeyDown, true);
 
