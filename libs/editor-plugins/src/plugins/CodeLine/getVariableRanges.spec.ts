@@ -12,11 +12,18 @@ it('finds bubbles', () => {
   expect(testFindVariables('Ayy = B\nC = D')).toMatchInlineSnapshot(`
     Array [
       "Ayy",
+      "B",
       "C",
+      "D",
     ]
   `);
 
-  expect(testFindVariables('Ayy == B')).toMatchInlineSnapshot(`Array []`);
+  expect(testFindVariables('Ayy == B')).toMatchInlineSnapshot(`
+    Array [
+      "Ayy",
+      "B",
+    ]
+  `);
 
   expect(testFindVariables('"A = B"')).toMatchInlineSnapshot(`Array []`);
 });
@@ -33,6 +40,8 @@ it('finds bubbles for previously defined variables', () => {
 it('finds bubbles for external variables in function declarations', () => {
   expect(testFindVariables('F(A) = A + Y')).toMatchInlineSnapshot(`
     Array [
+      "A",
+      "A",
       "Y",
     ]
   `);
@@ -53,6 +62,7 @@ it('takes leading whitespace into account', () => {
   expect(testFindVariables('  Ayy = B')).toMatchInlineSnapshot(`
     Array [
       "Ayy",
+      "B",
     ]
   `);
 });
