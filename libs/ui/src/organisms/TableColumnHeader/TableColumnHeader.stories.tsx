@@ -10,6 +10,6 @@ export default {
 
 export const Normal: Story = () => (
   <table>
-    <TableColumnHeader type={getStringType()} value="Header1" />
+    <TableColumnHeader type={getStringType()} />
   </table>
 );

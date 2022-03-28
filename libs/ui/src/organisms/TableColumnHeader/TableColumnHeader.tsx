@@ -21,7 +21,7 @@ type TableColumnHeaderProps = Pick<ComponentProps<typeof TableHeader>, 'type'> &
     'onChangeColumnType' | 'onRemoveColumn' | 'parseUnit'
   > & {
     attributes?: PlateComponentAttributes;
-    readOnly: boolean;
+    readOnly?: boolean;
   };
 
 export const TableColumnHeader: FC<TableColumnHeaderProps> = ({

@@ -22,10 +22,7 @@ import {
   createLayoutColumnsPlugin,
   createPlotPlugin,
 } from '@decipad/editor-plugins';
-import {
-  createInteractiveTablePlugin,
-  createTablePlugin,
-} from '@decipad/editor-table';
+import { createTablePlugin } from '@decipad/editor-table';
 import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import {
   createAutoformatPlugin,
@@ -94,7 +91,6 @@ export const plugins = createPlugins(
 
     // inputs
     createInputPlugin(),
-    createInteractiveTablePlugin(),
     createTablePlugin(),
 
     // plots
