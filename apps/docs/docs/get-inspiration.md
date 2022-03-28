@@ -11,5 +11,5 @@ Check out our gallery for inspiration. Duplicate any model to quick-start your o
 - [💰 Fee Estimate for Consulting Projects](https://alpha.decipad.com/workspaces/le4O74eh9NlQ1scCSA1jo/pads/Gz8KiW5S0jvV18ByBso3g?secret=MOsYGSxh3VcJPUOr5RWuJ)
 - [🍏 The Pulling Force](https://alpha.decipad.com/workspaces/le4O74eh9NlQ1scCSA1jo/pads/Q5sDRcpQ4lYSg84Hrs3gf?secret=Bf2nWPe5ZAuDJL9MEWP1L)
 
-Couldn't find what you needed? Looking to build something?
-Send us your idea - talk to our team on our [Discord channel](https://discord.com/invite/HwDMqwbGmc) or write to us through the feedback button.
+Didn't find what you needed? Looking to build something?
+Talk with the development team on [Discord](https://discord.com/invite/HwDMqwbGmc) or use the feedback button on your notebook.
