@@ -2,6 +2,8 @@ import {
   ELEMENT_TABLE,
   ELEMENT_TR,
   ELEMENT_PARAGRAPH,
+  ELEMENT_TD,
+  ELEMENT_TH,
 } from '@decipad/editor-types';
 import { createPlateEditor, TElement } from '@udecode/plate';
 import { Editor } from 'slate';
@@ -61,12 +63,13 @@ it('inserts tds and ths if needed', () => {
   Editor.normalize(editor, { force: true });
   expect(editor.children).toMatchObject([
     {
+      type: ELEMENT_TABLE,
       children: [
         {
-          type: 'tr',
+          type: ELEMENT_TR,
           children: [
             {
-              type: 'th',
+              type: ELEMENT_TH,
               cellType: {
                 kind: 'string',
               },
@@ -74,15 +77,14 @@ it('inserts tds and ths if needed', () => {
           ],
         },
         {
+          type: ELEMENT_TR,
           children: [
             {
-              type: 'td',
+              type: ELEMENT_TD,
             },
           ],
-          type: 'tr',
         },
       ],
-      type: 'table',
     },
   ]);
 });
@@ -100,6 +102,10 @@ it('normalizes strange types of nodes inside a table', () => {
           type: ELEMENT_PARAGRAPH,
           children: [],
         },
+        {
+          type: ELEMENT_PARAGRAPH,
+          children: [],
+        },
       ],
     } as TElement,
   ];
@@ -107,12 +113,13 @@ it('normalizes strange types of nodes inside a table', () => {
 
   expect(editor.children).toMatchObject([
     {
+      type: ELEMENT_TABLE,
       children: [
         {
-          type: 'tr',
+          type: ELEMENT_TR,
           children: [
             {
-              type: 'th',
+              type: ELEMENT_TH,
               cellType: {
                 kind: 'string',
               },
@@ -120,15 +127,22 @@ it('normalizes strange types of nodes inside a table', () => {
           ],
         },
         {
+          type: ELEMENT_TR,
           children: [
             {
-              type: 'td',
+              type: ELEMENT_TD,
             },
           ],
-          type: 'tr',
+        },
+        {
+          type: ELEMENT_TR,
+          children: [
+            {
+              type: ELEMENT_TD,
+            },
+          ],
         },
       ],
-      type: 'table',
     },
   ]);
 });

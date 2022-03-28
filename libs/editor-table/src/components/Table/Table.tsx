@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Children, useEffect, useMemo, useState } from 'react';
 import { usePlateEditorRef } from '@udecode/plate';
 import { useReadOnly } from 'slate-react';
 import { ELEMENT_TABLE, PlateComponent } from '@decipad/editor-types';
@@ -13,8 +13,9 @@ const TableContent: PlateComponent = ({ children, element }) => {
   if (element?.type !== ELEMENT_TABLE) {
     throw new Error('Table is meant to render table elements');
   }
+  const table = usePlateEditorRef();
   const readOnly = useReadOnly();
-  const tableActions = useTableActions(usePlateEditorRef(), element);
+  const tableActions = useTableActions(table, element);
   const tableContext = useTableContext();
   const [resizingColumn, setResizingColumn] = useState<number | undefined>();
   const [resizingColumnWidth, setResizingColumnWidth] =
@@ -50,6 +51,7 @@ const TableContent: PlateComponent = ({ children, element }) => {
     <organisms.EditorTable
       variableName={element.variableName}
       onChangeCaption={tableActions.onChangeVariableName}
+      onDelete={tableActions.onDelete}
       onChangeColumnName={tableActions.onChangeColumnName}
       onChangeColumnType={tableActions.onChangeColumnType}
       onAddColumn={tableActions.onAddColumn}

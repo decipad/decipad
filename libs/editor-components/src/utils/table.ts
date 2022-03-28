@@ -28,10 +28,20 @@ const tableElement = {
           type: ELEMENT_TD,
           children: [{ text: '' }],
         },
+      ],
+    },
+    {
+      type: ELEMENT_TR,
+      children: [
         {
           type: ELEMENT_TD,
           children: [{ text: '' }],
         },
+      ],
+    },
+    {
+      type: ELEMENT_TR,
+      children: [
         {
           type: ELEMENT_TD,
           children: [{ text: '' }],
