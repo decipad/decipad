@@ -1,10 +1,7 @@
 import { getVariableRanges } from './getVariableRanges';
 
-const testFindVariables = (
-  code: string,
-  previouslyDefined: Set<string> = new Set()
-) => {
-  const ranges = getVariableRanges(code, [], previouslyDefined);
+const testFindVariables = (code: string) => {
+  const ranges = getVariableRanges(code, []);
 
   return ranges.map((range) =>
     code.slice(range.anchor.offset, range.focus.offset)
@@ -25,7 +22,7 @@ it('finds bubbles', () => {
 });
 
 it('finds bubbles for previously defined variables', () => {
-  expect(testFindVariables('Ayy = B', new Set('B'))).toMatchInlineSnapshot(`
+  expect(testFindVariables('Ayy = B')).toMatchInlineSnapshot(`
     Array [
       "Ayy",
       "B",
@@ -33,17 +30,8 @@ it('finds bubbles for previously defined variables', () => {
   `);
 });
 
-it('does not find bubbles for variables used that were not previously defined', () => {
-  expect(testFindVariables('Ayy = B', new Set())).toMatchInlineSnapshot(`
-    Array [
-      "Ayy",
-    ]
-  `);
-});
-
 it('finds bubbles for external variables in function declarations', () => {
-  expect(testFindVariables('F(A) = A + Y', new Set('Y')))
-    .toMatchInlineSnapshot(`
+  expect(testFindVariables('F(A) = A + Y')).toMatchInlineSnapshot(`
     Array [
       "Y",
     ]

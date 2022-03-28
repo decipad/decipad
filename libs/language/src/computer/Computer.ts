@@ -44,6 +44,7 @@ import {
 } from './utils';
 import { getDelayedBlockId } from './delayErrors';
 import { defaultComputerResults } from './defaultComputerResults';
+import { getVisibleVariables } from './getVisibleVariables';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 
@@ -85,6 +86,11 @@ const computeStatement = async (
       blockId,
       statementIndex,
       ...serializeResult(valueType, value?.getData()),
+      visibleVariables: getVisibleVariables(
+        program,
+        location[0],
+        realm.inferContext
+      ),
     },
     value,
   };
@@ -134,6 +140,7 @@ export const resultFromError = (
     blockId,
     statementIndex,
     ...serializeResult(t.impossible(message), null),
+    visibleVariables: new Set(),
   };
 };
 

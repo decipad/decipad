@@ -59,7 +59,7 @@ const relevantTokenTypes = [
 
 const endOf = (tok: moo.Token) => tok.offset + tok.text.length;
 
-export const getUsedIdentifiers = (code: string, prevDefined: Set<string>) => {
+export const getUsedIdentifiers = (code: string) => {
   const lineInfo = new LineInfo();
   const tokens = tokenize(code).filter((tok) => tok.type !== 'ws');
 
@@ -70,77 +70,30 @@ export const getUsedIdentifiers = (code: string, prevDefined: Set<string>) => {
       continue;
     }
 
-    // Table start and end
-    if (currentTok.type === 'leftCurlyBracket') {
-      lineInfo.curTableName = lineInfo.last()?.text || '';
-    }
-    if (currentTok.type === 'rightCurlyBracket') {
-      lineInfo.curTableName = '';
-    }
-
     // skip function name
     if (tokens[i + 1]?.type === 'leftParen') {
       continue;
     }
 
+    // table column or assignment to it (TableName.ColumnName)
     const identDotIdent =
       tokens[i + 1]?.type === 'dot' && tokens[i + 2]?.type === 'identifier';
 
-    // table column assignment (TableName.ColumnName = ...)
-    if (identDotIdent && tokens[i + 3]?.type === 'equalSign') {
-      const fullId = `${currentTok.text}.${tokens[i + 2].text}`;
+    if (identDotIdent) {
+      // TableName.ColumnName = ...
+      lineInfo.add({
+        text: `${currentTok.text}.${tokens[i + 2].text}`,
+        start: currentTok.offset,
+        end: endOf(tokens[i + 2]),
+      });
 
-      if (prevDefined.has(currentTok.text) || lineInfo.has(currentTok.text)) {
-        // TableName.ColumnName = ...
-        lineInfo.add({
-          text: fullId,
-          start: currentTok.offset,
-          end: endOf(tokens[i + 2]),
-        });
-      }
       // Skip anyway so this doesn't get interpreted as other kinds of constructs
-      i += 3;
+      i += 2;
       continue;
     }
 
-    // column access (Table.Column)
-    if (prevDefined.has(currentTok.text) || lineInfo.has(currentTok.text)) {
-      if (identDotIdent) {
-        const fullId = `${currentTok.text}.${tokens[i + 2].text}`;
-        if (prevDefined.has(fullId) || lineInfo.has(fullId)) {
-          const newTok = {
-            text: fullId,
-            start: currentTok.offset,
-            end: endOf(tokens[i + 2]),
-          };
-          lineInfo.add(newTok);
-        }
-        // jump over next two tokens
-        i += 2;
-        continue;
-      }
-      lineInfo.addToken(currentTok);
-      continue;
-    }
-
-    // column declaration
-    if (currentTok.type === 'identifier' && lineInfo.curTableName) {
-      const fullId = `${lineInfo.curTableName}.${currentTok.text}`;
-      if (lineInfo.has(fullId)) {
-        lineInfo.add({
-          text: fullId,
-          start: currentTok.offset,
-          end: endOf(currentTok),
-        });
-        continue;
-      }
-    }
-
-    // variable declaration
-    if (
-      currentTok.type === 'identifier' &&
-      tokens[i + 1]?.type === 'equalSign'
-    ) {
+    // variable declaration or ref
+    if (currentTok.type === 'identifier') {
       lineInfo.addToken(currentTok);
       continue;
     }

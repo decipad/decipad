@@ -27,16 +27,10 @@ export const createCodeLinePlugin = (computer: Computer): PlatePlugin => ({
       node,
       path,
     ]: NodeEntry<TDescendant>): Range[] => {
-      const names = computer
-        .getNamesDefinedBefore([node.id, 0], false)
-        .map((n) => n.name);
-
-      return getVariableRanges(
-        getText(editor, path),
-        path,
-        new Set(names || [])
-      ).map((range: Range) => ({
+      return getVariableRanges(getText(editor, path), path).map((range) => ({
         ...range,
+        blockId: node.id,
+        variableName: range.variableName,
         [DECORATE_CODE_VARIABLE]: true,
       }));
     };
