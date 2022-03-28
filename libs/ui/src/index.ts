@@ -3,7 +3,6 @@ export * from './pages';
 // These should generally not be imported directly and rendered individually in a frontend,
 // instead templates and pages should be composed of them.
 // But in some cases, like when using Slate to render a component tree, direct access is needed.
-export * as primitives from './primitives';
 export * as atoms from './atoms';
 export * as molecules from './molecules';
 export * as organisms from './organisms';
