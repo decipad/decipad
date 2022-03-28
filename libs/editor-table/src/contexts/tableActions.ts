@@ -1,10 +1,12 @@
 import {
+  ELEMENT_TH,
   TableCellType,
   TableElement,
   TableHeaderElement,
 } from '@decipad/editor-types';
+import { nanoid } from 'nanoid';
 import { useCallback } from 'react';
-import { Transforms } from 'slate';
+import { Node, Transforms } from 'slate';
 import { ReactEditor } from 'slate-react';
 
 export interface TableActions {
@@ -15,6 +17,8 @@ export interface TableActions {
     columnIndex: number,
     newColumnType: TableCellType
   ) => void;
+  onAddColumn: () => void;
+  onRemoveColumn: (columnIndex: number) => void;
 }
 
 export const useTableActions = (
@@ -46,15 +50,16 @@ export const useTableActions = (
 
   const onChangeColumnName = useCallback(
     (columnIndex: number, newColumnName: string) => {
+      const tablePath = ReactEditor.findPath(editor, element);
       const columnHeader = element.children[0].children[columnIndex];
       if (columnHeader) {
-        const path = ReactEditor.findPath(editor, columnHeader);
+        const path = [...tablePath, 0, columnIndex];
         Transforms.insertText(editor, newColumnName, {
-          at: [...path, 0],
+          at: path,
         });
       }
     },
-    [editor, element.children]
+    [editor, element]
   );
 
   const onChangeColumnType = useCallback(
@@ -74,10 +79,45 @@ export const useTableActions = (
     [editor, element]
   );
 
+  const onAddColumn = useCallback(() => {
+    const tablePath = ReactEditor.findPath(editor, element);
+    const tr = element.children[0];
+    if (tr) {
+      const existingColumnCount = tr.children.length;
+      Transforms.insertNodes<TableHeaderElement>(
+        editor,
+        {
+          id: nanoid(),
+          type: ELEMENT_TH,
+          cellType: { kind: 'string' },
+          children: [{ text: '' }],
+        } as Node,
+        {
+          at: [...tablePath, 0, existingColumnCount],
+        }
+      );
+    }
+  }, [editor, element]);
+
+  const onRemoveColumn = useCallback(
+    (columnIndex: number) => {
+      const tablePath = ReactEditor.findPath(editor, element);
+      const tr = element.children[0];
+      if (tr) {
+        Transforms.delete(editor, {
+          at: [...tablePath, 0, columnIndex],
+        });
+      }
+    },
+    [editor, element]
+  );
+
   return {
     onChangeVariableName,
     onChangeColumnWidth,
     onChangeColumnName,
     onChangeColumnType,
+    onAddColumn,
+    onRemoveColumn,
   };
 };

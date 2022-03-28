@@ -2,11 +2,13 @@ import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
 import {
   ELEMENT_TABLE,
   ELEMENT_TABLE_INPUT,
+  TableElement,
   TableInputElement,
 } from '@decipad/editor-types';
 import { isElement } from '@udecode/plate';
-import { Editor, NodeEntry, Transforms } from 'slate';
+import { Editor, Element, NodeEntry, Transforms } from 'slate';
 import { tableFromLegacyTableInputElement } from '../utils/tableFromLegacyTableInputElement';
+import { normalizeTable } from './normalizeTable';
 
 const normalizeTableInput = (
   editor: Editor,
@@ -31,6 +33,9 @@ export const normalizeTables =
     if (node.type === ELEMENT_TABLE_INPUT) {
       normalizeTableInput(editor, entry as NodeEntry<TableInputElement>);
       return true;
+    }
+    if (node.type === ELEMENT_TABLE) {
+      return normalizeTable(editor, entry as NodeEntry<TableElement>);
     }
     return false;
   };

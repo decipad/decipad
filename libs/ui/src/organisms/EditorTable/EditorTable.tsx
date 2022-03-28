@@ -1,13 +1,8 @@
 import { SerializedUnits } from '@decipad/language';
-import { noop } from '@decipad/utils';
 import { Children, FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
-import { EditableTableHeader, Table } from '..';
-import {
-  AddTableRowButton,
-  EditableTableCaption,
-  TableHeaderRow,
-} from '../../molecules';
+import { Table } from '..';
+import { AddTableRowButton, EditableTableCaption } from '../../molecules';
 import { TableCellType, TableColumn } from '../../types';
 
 const etStyle = css({
@@ -46,16 +41,12 @@ interface EditorTableProps {
 export const EditorTable: FC<EditorTableProps> = ({
   readOnly = false,
   variableName,
-  onAddColumn,
   onAddRow,
   onChangeCaption,
-  onChangeColumnName = noop,
-  onChangeColumnType = noop,
-  onRemoveColumn = noop,
-  parseUnit,
   columns,
   children,
 }: EditorTableProps): ReturnType<FC> => {
+  const [thead, ...tbody] = Children.toArray(children);
   return (
     <div css={etStyle}>
       <Table>
@@ -64,37 +55,8 @@ export const EditorTable: FC<EditorTableProps> = ({
           onChange={onChangeCaption}
           readOnly={readOnly}
         />
-        <thead>
-          <colgroup>
-            {columns.map((col, index) => (
-              <col
-                key={index}
-                style={col?.width ? { width: col.width } : undefined}
-              />
-            ))}
-          </colgroup>
-          <TableHeaderRow onAddColumn={onAddColumn} readOnly={readOnly}>
-            {columns.map((col, columnIndex) => {
-              return (
-                <EditableTableHeader
-                  onChangeColumnType={(newType) => {
-                    onChangeColumnType(columnIndex, newType);
-                  }}
-                  key={columnIndex}
-                  type={col.cellType}
-                  value={col.name}
-                  onChange={(newColumnName) =>
-                    onChangeColumnName(columnIndex, newColumnName)
-                  }
-                  onRemoveColumn={() => onRemoveColumn(columnIndex)}
-                  parseUnit={parseUnit}
-                  readOnly={readOnly}
-                />
-              );
-            })}
-          </TableHeaderRow>
-        </thead>
-        <tbody>{Children.toArray(children).slice(1)}</tbody>
+        <thead>{thead}</thead>
+        <tbody>{tbody}</tbody>
         <tfoot contentEditable={false}>
           <AddTableRowButton colSpan={columns.length + 1} onAddRow={onAddRow} />
         </tfoot>

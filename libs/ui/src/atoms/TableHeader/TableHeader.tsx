@@ -55,7 +55,7 @@ export const TableHeader = ({
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);
   return (
-    <th css={columnStyles} data-highlight={highlight}>
+    <div css={columnStyles} data-highlight={highlight}>
       <div css={headerWrapperStyles}>
         {icon ?? (
           <span css={columnTypeStyles}>
@@ -65,6 +65,6 @@ export const TableHeader = ({
         {children}
         {rightSlot}
       </div>
-    </th>
+    </div>
   );
 };

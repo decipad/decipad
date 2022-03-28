@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { TableHeader } from '../../atoms';
 import { getStringType } from '../../utils';
-import { EditableTableHeader } from '../../organisms';
+import { TableColumnHeader } from '../../organisms';
 import { TableHeaderRow } from './TableHeaderRow';
 
 it('renders a table data', () => {
@@ -24,7 +24,7 @@ it('renders an editable table data', () => {
     <table>
       <tbody>
         <TableHeaderRow>
-          <EditableTableHeader type={getStringType()} value="Table Data" />
+          <TableColumnHeader readOnly={false} type={getStringType()} />
         </TableHeaderRow>
       </tbody>
     </table>
@@ -38,7 +38,7 @@ it('renders the add new column button', () => {
     <table>
       <tbody>
         <TableHeaderRow>
-          <EditableTableHeader type={getStringType()} value="Table Data" />
+          <TableColumnHeader readOnly={false} type={getStringType()} />
         </TableHeaderRow>
       </tbody>
     </table>
@@ -54,7 +54,7 @@ describe('onAddColumn prop', () => {
       <table>
         <tbody>
           <TableHeaderRow onAddColumn={onAddColumn}>
-            <TableHeader type={getStringType()}>Table Data</TableHeader>
+            <TableColumnHeader readOnly={false} type={getStringType()} />
           </TableHeaderRow>
         </tbody>
       </table>

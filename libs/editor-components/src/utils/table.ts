@@ -1,21 +1,44 @@
-import { ELEMENT_TABLE_INPUT } from '@decipad/editor-types';
+import {
+  ELEMENT_TABLE,
+  ELEMENT_TD,
+  ELEMENT_TH,
+  ELEMENT_TR,
+} from '@decipad/editor-types';
 import { insertNodes, TDescendant, TEditor } from '@udecode/plate';
 import { Path } from 'slate';
 import { requirePathBelowBlock } from '@decipad/editor-utils';
 
 const tableElement = {
-  type: ELEMENT_TABLE_INPUT,
-  tableData: {
-    variableName: '',
-    columns: [
-      {
-        columnName: '',
-        cells: ['', '', ''],
-        cellType: { kind: 'string' },
-      },
-    ],
-  },
-  children: [],
+  type: ELEMENT_TABLE,
+  children: [
+    {
+      type: ELEMENT_TR,
+      children: [
+        {
+          type: ELEMENT_TH,
+          cellType: { kind: 'string' },
+          children: [{ text: '' }],
+        },
+      ],
+    },
+    {
+      type: ELEMENT_TR,
+      children: [
+        {
+          type: ELEMENT_TD,
+          children: [{ text: '' }],
+        },
+        {
+          type: ELEMENT_TD,
+          children: [{ text: '' }],
+        },
+        {
+          type: ELEMENT_TD,
+          children: [{ text: '' }],
+        },
+      ],
+    },
+  ],
 } as const;
 
 export const insertTableBelow = (editor: TEditor, path: Path): void => {

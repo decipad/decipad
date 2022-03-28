@@ -17,7 +17,7 @@ export const getTableAstNodeFromTableElement = (
     const column = dataRows.map((tr) => {
       const td = tr.children[columnIndex];
       return (
-        parseCell(cellType, Node.string(td)) ??
+        (td && parseCell(cellType, Node.string(td))) ??
         getNullReplacementValue(cellType)
       );
     });

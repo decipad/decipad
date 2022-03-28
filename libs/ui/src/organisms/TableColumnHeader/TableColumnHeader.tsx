@@ -1,10 +1,9 @@
 import { ComponentProps, FC, useState } from 'react';
 import { css } from '@emotion/react';
-import { CellInput, TableHeader } from '../../atoms';
+import { TableHeader } from '../../atoms';
 import { getStringType } from '../../utils';
 
 import { TableColumnMenu } from '..';
-import { identifierNamePattern } from '../../utils/language';
 import { Caret } from '../../icons';
 
 const rightSlotStyles = css({
@@ -15,24 +14,21 @@ const rightSlotStyles = css({
   },
 });
 
-type EditableTableHeaderProps = Pick<
-  ComponentProps<typeof TableHeader>,
-  'type'
-> &
+type TableColumnHeaderProps = Pick<ComponentProps<typeof TableHeader>, 'type'> &
   Pick<
     ComponentProps<typeof TableColumnMenu>,
     'onChangeColumnType' | 'onRemoveColumn' | 'parseUnit'
-  > &
-  Pick<ComponentProps<typeof CellInput>, 'onChange' | 'readOnly' | 'value'>;
+  > & {
+    readOnly: boolean;
+  };
 
-export const EditableTableHeader: FC<EditableTableHeaderProps> = ({
+export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
   onChangeColumnType,
-  onChange,
   onRemoveColumn,
   parseUnit,
   type = getStringType(),
   readOnly = false,
-  value,
+  children,
 }) => {
   const [isMenuOpen, setMenuOpen] = useState(false);
   return (
@@ -57,16 +53,7 @@ export const EditableTableHeader: FC<EditableTableHeaderProps> = ({
       highlight={isMenuOpen}
       type={type}
     >
-      <CellInput
-        onChange={onChange}
-        placeholder="ColumnName"
-        readOnly={readOnly}
-        transform={(newValue) =>
-          newValue.match(identifierNamePattern)?.join('') ?? ''
-        }
-        value={value}
-        variant="header"
-      />
+      {children}
     </TableHeader>
   );
 };
