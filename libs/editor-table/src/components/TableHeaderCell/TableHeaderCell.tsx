@@ -1,13 +1,9 @@
-import {
-  ELEMENT_TH,
-  PlateComponent,
-  TableElement,
-} from '@decipad/editor-types';
+import { ELEMENT_TH, PlateComponent } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
 import { organisms } from '@decipad/ui';
 import { getTableColumnIndex, usePlateEditorRef } from '@udecode/plate';
 import { useCallback } from 'react';
-import { Editor, Path } from 'slate';
+import { Path } from 'slate';
 import { ReactEditor, useReadOnly } from 'slate-react';
 import { useTableActions } from '../../contexts';
 
@@ -25,9 +21,8 @@ export const TableHeaderCell: PlateComponent = ({
   const path = ReactEditor.findPath(editor, element);
   const nThChild = path[path.length - 1];
   const tablePath = Path.parent(Path.parent(path));
-  const [tableElement] = Editor.node(editor, tablePath);
   const { onChangeColumnType, onChangeColumnWidth, onRemoveColumn } =
-    useTableActions(editor, tableElement as TableElement);
+    useTableActions(editor, tablePath);
 
   const onResizeStop = useCallback(
     (width) => {

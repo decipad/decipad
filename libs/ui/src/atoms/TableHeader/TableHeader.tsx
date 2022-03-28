@@ -123,7 +123,6 @@ export const TableHeader = ({
                 height: 'calc(100% + 24px)',
                 zIndex: 20,
                 width: '2px',
-                border: '1px solid red',
               },
             }}
           />

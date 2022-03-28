@@ -18,7 +18,7 @@ export const TableCell: PlateComponent = ({
   const { setHoveredColIndex } = useTableContext();
 
   return (
-    <atoms.TableData attributes={attributes}>
+    <atoms.EditableTableData attributes={attributes}>
       {children}
       <div
         contentEditable={false}
@@ -31,6 +31,6 @@ export const TableCell: PlateComponent = ({
         onMouseOut={() => setHoveredColIndex(null)}
         onBlur={() => setHoveredColIndex(null)}
       ></div>
-    </atoms.TableData>
+    </atoms.EditableTableData>
   );
 };

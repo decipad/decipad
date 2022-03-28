@@ -6,11 +6,12 @@ import {
   TableCellType,
   TableElement,
   TableHeaderElement,
+  TableHeaderRowElement,
   TableRowElement,
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 import { useCallback } from 'react';
-import { Node, Transforms } from 'slate';
+import { Editor, Node, Path, Transforms } from 'slate';
 import { ReactEditor } from 'slate-react';
 
 export interface TableActions {
@@ -30,55 +31,49 @@ export interface TableActions {
 
 export const useTableActions = (
   editor: ReactEditor,
-  element: TableElement
+  path: Path
 ): TableActions => {
   const onChangeVariableName = useCallback(
     (variableName: string) => {
-      const path = ReactEditor.findPath(editor, element);
       Transforms.setNodes<TableElement>(editor, { variableName }, { at: path });
     },
-    [editor, element]
+    [editor, path]
   );
 
   const onDelete = useCallback(() => {
-    const path = ReactEditor.findPath(editor, element);
     Transforms.delete(editor, { at: path });
-  }, [editor, element]);
+  }, [editor, path]);
 
   const onChangeColumnWidth = useCallback(
     (columnIndex: number, width: number) => {
-      const columnHeader = element.children[0].children[columnIndex];
-      if (columnHeader) {
-        const path = ReactEditor.findPath(editor, columnHeader);
+      const columnHeaderPath = [...path, 0, columnIndex];
+      if (Editor.hasPath(editor, columnHeaderPath)) {
         Transforms.setNodes<TableHeaderElement>(
           editor,
           { columnWidth: width },
-          { at: path }
+          { at: columnHeaderPath }
         );
       }
     },
-    [editor, element]
+    [editor, path]
   );
 
   const onChangeColumnName = useCallback(
     (columnIndex: number, newColumnName: string) => {
-      const tablePath = ReactEditor.findPath(editor, element);
-      const columnHeader = element.children[0].children[columnIndex];
-      if (columnHeader) {
-        const path = [...tablePath, 0, columnIndex];
+      const columnHeaderPath = [...path, 0, columnIndex];
+      if (Editor.hasPath(editor, columnHeaderPath)) {
         Transforms.insertText(editor, newColumnName, {
           at: path,
         });
       }
     },
-    [editor, element]
+    [editor, path]
   );
 
   const onChangeColumnType = useCallback(
     (columnIndex: number, cellType: TableCellType) => {
-      const path = ReactEditor.findPath(editor, element);
-      const columnHeader = element.children[0].children[columnIndex];
-      if (columnHeader) {
+      const columnHeaderPath = [...path, 0, columnIndex];
+      if (Editor.hasPath(editor, columnHeaderPath)) {
         Transforms.setNodes<TableHeaderElement>(
           editor,
           { cellType },
@@ -88,24 +83,28 @@ export const useTableActions = (
         );
       }
     },
-    [editor, element]
+    [editor, path]
   );
 
   const onAddColumn = useCallback(() => {
-    const tablePath = ReactEditor.findPath(editor, element);
-    const rows = element.children;
-    const [head, ...body] = rows;
-    const existingColumnCount = head.children.length;
+    const headerRowPath = [...path, 0];
+    const headerRowEntry = Editor.node(editor, headerRowPath);
+    const headerRow = headerRowEntry[0] as TableHeaderRowElement;
+    const columnCount = headerRow.children.length;
+
+    const tableEntry = Editor.node(editor, path);
+    const table = tableEntry[0] as TableRowElement;
+    const [, ...body] = table.children;
     Transforms.insertNodes<TableHeaderElement>(
       editor,
       {
         id: nanoid(),
         type: ELEMENT_TH,
         cellType: { kind: 'string' },
-        children: [{ text: `col${existingColumnCount + 1}` }],
+        children: [{ text: `col${columnCount + 1}` }],
       } as Node,
       {
-        at: [...tablePath, 0, existingColumnCount],
+        at: [...path, 0, columnCount],
       }
     );
 
@@ -119,36 +118,46 @@ export const useTableActions = (
           children: [{ text: '' }],
         } as TableCellElement,
         {
-          at: [...tablePath, rowIndex + 1, existingColumnCount],
+          at: [...path, rowIndex + 1, columnCount],
         }
       );
     });
-  }, [editor, element]);
+  }, [editor, path]);
 
   const onRemoveColumn = useCallback(
     (columnHeaderId: string) => {
-      const tablePath = ReactEditor.findPath(editor, element);
-      const rows = element.children;
-      const headerRow = rows[0];
+      const headerRowPath = [...path, 0];
+      const headerRowEntry = Editor.node(editor, headerRowPath);
+      const headerRow = headerRowEntry[0] as TableHeaderRowElement;
+
+      const [table] = Editor.node(editor, path);
+      const rows = (table as TableElement).children;
       const columns = headerRow.children;
       const columnIndex = columns.findIndex(
         (column) => column.id === columnHeaderId
       );
       if (columnIndex >= 0) {
         rows.forEach((_row, rowIndex) => {
-          Transforms.delete(editor, {
-            at: [...tablePath, rowIndex, columnIndex],
-          });
+          try {
+            Transforms.delete(editor, {
+              at: [...path, rowIndex, columnIndex],
+            });
+          } catch (err) {
+            console.error(err);
+          }
         });
       }
     },
-    [editor, element]
+    [editor, path]
   );
 
   const onAddRow = useCallback(() => {
-    const tablePath = ReactEditor.findPath(editor, element);
-    const rowCount = element.children.length;
-    const columnCount = element.children[0].children.length;
+    const headerRowPath = [...path, 0];
+    const [table] = Editor.node(editor, path);
+    const rowCount = (table as TableElement).children.length;
+    const headerRowEntry = Editor.node(editor, headerRowPath);
+    const headerRow = headerRowEntry[0] as TableHeaderRowElement;
+    const columnCount = headerRow.children.length;
     const emptyCells: TableCellElement[] = Array.from(
       { length: columnCount },
       (): TableCellElement => ({
@@ -163,24 +172,21 @@ export const useTableActions = (
       children: emptyCells,
     };
     Transforms.insertNodes<TableRowElement>(editor, newRow, {
-      at: [...tablePath, rowCount],
+      at: [...path, rowCount],
     });
-  }, [editor, element]);
+  }, [editor, path]);
 
   const onRemoveRow = useCallback(
     (id: string) => {
-      const tablePath = ReactEditor.findPath(editor, element);
-      const rowIndex = element.children.findIndex((row) => row.id === id);
-      if (rowIndex < 0) {
-        throw new Error(
-          `count not find row with id ${id} in ${JSON.stringify(
-            element.children
-          )}`
-        );
+      const [table] = Editor.node(editor, path);
+      const rows = (table as TableElement).children;
+      const rowIndex = rows.findIndex((row) => row.id === id);
+      const rowPath = [...path, rowIndex];
+      if (Editor.hasPath(editor, rowPath)) {
+        Transforms.delete(editor, { at: rowPath });
       }
-      Transforms.delete(editor, { at: [...tablePath, rowIndex] });
     },
-    [editor, element]
+    [editor, path]
   );
 
   return {

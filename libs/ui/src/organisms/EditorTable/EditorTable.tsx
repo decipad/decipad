@@ -52,7 +52,7 @@ export const EditorTable: FC<EditorTableProps> = ({
           />
           <colgroup>
             {columns.map((column) => (
-              <col css={{ width: column.width || 'auto' }}></col>
+              <col css={{ width: column.width || '210px' }}></col>
             ))}
           </colgroup>
           <thead>{thead}</thead>

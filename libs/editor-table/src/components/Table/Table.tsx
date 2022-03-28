@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { usePlateEditorRef } from '@udecode/plate';
-import { useReadOnly } from 'slate-react';
+import { ReactEditor, useReadOnly } from 'slate-react';
 import { ELEMENT_TABLE, PlateComponent } from '@decipad/editor-types';
 import { organisms } from '@decipad/ui';
 import {
@@ -13,9 +13,12 @@ const TableContent: PlateComponent = ({ children, element }) => {
   if (element?.type !== ELEMENT_TABLE) {
     throw new Error('Table is meant to render table elements');
   }
-  const table = usePlateEditorRef();
+  const editor = usePlateEditorRef();
   const readOnly = useReadOnly();
-  const tableActions = useTableActions(table, element);
+  const tableActions = useTableActions(
+    editor,
+    ReactEditor.findPath(editor, element)
+  );
   const tableContext = useTableContext();
   const [resizingColumn, setResizingColumn] = useState<number | undefined>();
   const [resizingColumnWidth, setResizingColumnWidth] =
@@ -67,7 +70,10 @@ export const Table: PlateComponent = (props) => {
     throw new Error('Table is meant to render table elements');
   }
   const editor = usePlateEditorRef();
-  const tableActions = useTableActions(editor, element);
+  const tableActions = useTableActions(
+    editor,
+    ReactEditor.findPath(editor, element)
+  );
 
   return (
     <div {...props.attributes}>
