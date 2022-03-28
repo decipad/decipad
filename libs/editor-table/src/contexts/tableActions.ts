@@ -1,8 +1,12 @@
 import {
+  ELEMENT_TD,
   ELEMENT_TH,
+  ELEMENT_TR,
+  TableCellElement,
   TableCellType,
   TableElement,
   TableHeaderElement,
+  TableRowElement,
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 import { useCallback } from 'react';
@@ -20,6 +24,7 @@ export interface TableActions {
   ) => void;
   onAddColumn: () => void;
   onRemoveColumn: (columnIndex: number) => void;
+  onAddRow: () => void;
 }
 
 export const useTableActions = (
@@ -87,36 +92,71 @@ export const useTableActions = (
 
   const onAddColumn = useCallback(() => {
     const tablePath = ReactEditor.findPath(editor, element);
-    const tr = element.children[0];
-    if (tr) {
-      const existingColumnCount = tr.children.length;
-      Transforms.insertNodes<TableHeaderElement>(
+    const rows = element.children;
+    const [head, ...body] = rows;
+    const existingColumnCount = head.children.length;
+    Transforms.insertNodes<TableHeaderElement>(
+      editor,
+      {
+        id: nanoid(),
+        type: ELEMENT_TH,
+        cellType: { kind: 'string' },
+        children: [{ text: '' }],
+      } as Node,
+      {
+        at: [...tablePath, 0, existingColumnCount],
+      }
+    );
+
+    body.forEach((_row, rowIndex) => {
+      Transforms.insertNodes<TableCellElement>(
         editor,
         {
           id: nanoid(),
-          type: ELEMENT_TH,
+          type: ELEMENT_TD,
           cellType: { kind: 'string' },
           children: [{ text: '' }],
-        } as Node,
+        } as TableCellElement,
         {
-          at: [...tablePath, 0, existingColumnCount],
+          at: [...tablePath, rowIndex + 1, existingColumnCount],
         }
       );
-    }
+    });
   }, [editor, element]);
 
   const onRemoveColumn = useCallback(
     (columnIndex: number) => {
       const tablePath = ReactEditor.findPath(editor, element);
-      const tr = element.children[0];
-      if (tr) {
+      const rows = element.children;
+      rows.forEach((_row, rowIndex) => {
         Transforms.delete(editor, {
-          at: [...tablePath, 0, columnIndex],
+          at: [...tablePath, rowIndex, columnIndex],
         });
-      }
+      });
     },
     [editor, element]
   );
+
+  const onAddRow = useCallback(() => {
+    const tablePath = ReactEditor.findPath(editor, element);
+    const rowCount = element.children.length;
+    const emptyCells: TableCellElement[] = Array.from(
+      { length: rowCount },
+      (): TableCellElement => ({
+        id: nanoid(),
+        type: ELEMENT_TD,
+        children: [{ text: '' }],
+      })
+    );
+    const newRow: TableRowElement = {
+      id: nanoid(),
+      type: ELEMENT_TR,
+      children: emptyCells,
+    };
+    Transforms.insertNodes<TableRowElement>(editor, newRow, {
+      at: [...tablePath, rowCount],
+    });
+  }, [editor, element]);
 
   return {
     onChangeVariableName,
@@ -126,5 +166,6 @@ export const useTableActions = (
     onChangeColumnType,
     onAddColumn,
     onRemoveColumn,
+    onAddRow,
   };
 };
