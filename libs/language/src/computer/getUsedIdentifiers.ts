@@ -1,4 +1,3 @@
-import { Token } from 'moo';
 import { tokenize } from '../grammar';
 
 interface TokenPos {
@@ -7,66 +6,16 @@ interface TokenPos {
   end: number;
 }
 
-class LineInfo {
-  list: TokenPos[];
-  set: Set<string>;
-  curTableName: string;
-
-  constructor() {
-    this.list = [];
-    this.set = new Set();
-    this.curTableName = '';
-  }
-
-  add(tok: TokenPos) {
-    this.list.push(tok);
-    let { text } = tok;
-    if (this.curTableName) {
-      text = `${this.curTableName}.${text}`;
-    }
-    this.set.add(text);
-  }
-
-  addToken(tok: Token) {
-    const tokenPos = {
-      text: tok.text,
-      start: tok.offset,
-      end: tok.offset + tok.text.length,
-    };
-    this.add(tokenPos);
-  }
-
-  last() {
-    if (this.list.length) {
-      return this.list[this.list.length - 1];
-    }
-    return null;
-  }
-
-  has(name: TokenPos | string) {
-    if (typeof name === 'string') {
-      return this.set.has(name);
-    }
-    return this.set.has(name.text);
-  }
-}
-
-const relevantTokenTypes = [
-  'identifier',
-  'leftCurlyBracket',
-  'rightCurlyBracket',
-];
-
 const endOf = (tok: moo.Token) => tok.offset + tok.text.length;
 
-export const getUsedIdentifiers = (code: string) => {
-  const lineInfo = new LineInfo();
+export const getUsedIdentifiers = (code: string): TokenPos[] => {
+  const identifiers: TokenPos[] = [];
   const tokens = tokenize(code).filter((tok) => tok.type !== 'ws');
 
   for (let i = 0; i < tokens.length; i += 1) {
     const currentTok = tokens[i];
-    // token not relevant
-    if (!currentTok.type || !relevantTokenTypes.includes(currentTok.type)) {
+    // we only care about identifiers, and identifier.identifier
+    if (currentTok.type !== 'identifier') {
       continue;
     }
 
@@ -81,7 +30,7 @@ export const getUsedIdentifiers = (code: string) => {
 
     if (identDotIdent) {
       // TableName.ColumnName = ...
-      lineInfo.add({
+      identifiers.push({
         text: `${currentTok.text}.${tokens[i + 2].text}`,
         start: currentTok.offset,
         end: endOf(tokens[i + 2]),
@@ -94,9 +43,14 @@ export const getUsedIdentifiers = (code: string) => {
 
     // variable declaration or ref
     if (currentTok.type === 'identifier') {
-      lineInfo.addToken(currentTok);
+      identifiers.push({
+        text: currentTok.text,
+        start: currentTok.offset,
+        end: endOf(currentTok),
+      });
       continue;
     }
   }
-  return lineInfo.list;
+
+  return identifiers;
 };
