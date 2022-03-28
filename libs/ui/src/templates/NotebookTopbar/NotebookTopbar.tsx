@@ -1,4 +1,4 @@
-import { docs } from '@decipad/routing';
+import { docs, gallery } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { ClientEventsContext } from '@decipad/client-events';
 import { css } from '@emotion/react';
@@ -36,7 +36,7 @@ const topbarRightSideStyles = css({
   flexGrow: 1,
 
   display: 'grid',
-  gridTemplateColumns: '1fr max-content max-content',
+  gridTemplateColumns: '1fr 1fr max-content max-content',
   alignItems: 'center',
   gap: '1rem',
 });
@@ -95,20 +95,36 @@ export const NotebookTopbar = ({
       {/* Right side */}
       <div css={topbarRightSideStyles}>
         {isAdmin && (
-          <em css={helpButtonStyles}>
-            <Anchor
-              href={docs({}).$}
-              // Analytics
-              onClick={() =>
-                clientEvent({
-                  type: 'action',
-                  action: 'notebook help link clicked',
-                })
-              }
-            >
-              Need help?
-            </Anchor>
-          </em>
+          <>
+            <em css={helpButtonStyles}>
+              <Anchor
+                href={gallery({}).$}
+                // Analytics
+                onClick={() =>
+                  clientEvent({
+                    type: 'action',
+                    action: 'notebook get inspiration link clicked',
+                  })
+                }
+              >
+                Get Inspiration
+              </Anchor>
+            </em>
+            <em css={helpButtonStyles}>
+              <Anchor
+                href={docs({}).$}
+                // Analytics
+                onClick={() =>
+                  clientEvent({
+                    type: 'action',
+                    action: 'notebook help link clicked',
+                  })
+                }
+              >
+                Need help?
+              </Anchor>
+            </em>
+          </>
         )}
         <NotebookAvatars usersWithAccess={usersWithAccess} />
 

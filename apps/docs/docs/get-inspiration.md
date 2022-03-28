@@ -1,10 +1,10 @@
 ---
-sidebar_position: 8
+sidebar_position: 300
 ---
 
-# Gallery
+# Get Inspiration
 
-Check out our gallery for inspiration. Make a copy of any example and use it to create your own notebook.
+Check out our gallery for inspiration. Duplicate any model to quick-start your own notebook.
 
 - [🚙 Should I buy an electric car?](https://alpha.decipad.com/workspaces/le4O74eh9NlQ1scCSA1jo/pads/bxTv4RqJC_DCPv3xXLuLX?secret=RFmB4s_xKJQo-K3RMHDnY)
 - [🤒 Giving Calpol to a child older than 6 years old](https://alpha.decipad.com/workspaces/le4O74eh9NlQ1scCSA1jo/pads/VlKVyJVuK1rKveg7YLzpK?secret=JkHVzPOQKxmsSga-BObkK)
