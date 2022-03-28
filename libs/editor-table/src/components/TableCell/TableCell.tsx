@@ -1,8 +1,14 @@
 import { PlateComponent, ELEMENT_TH, ELEMENT_TD } from '@decipad/editor-types';
+import { css } from '@emotion/react';
 import { getTableColumnIndex, usePlateEditorRef } from '@udecode/plate';
 import { Resizable } from 're-resizable';
 import { useCallback, useMemo } from 'react';
+import { primitives } from '@decipad/ui';
 import { useTableContext } from '../../contexts';
+
+const dataStyles = css(primitives.p14Medium, {
+  padding: '8px 12px',
+});
 
 export const TableCell: PlateComponent = ({
   attributes,
@@ -44,7 +50,7 @@ export const TableCell: PlateComponent = ({
   );
 
   return (
-    <td {...attributes}>
+    <td {...attributes} css={dataStyles}>
       <div>{children}</div>
 
       <div
