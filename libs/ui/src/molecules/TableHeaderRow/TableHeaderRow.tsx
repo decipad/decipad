@@ -48,7 +48,6 @@ export const TableHeaderRow = ({
 }: TableHeaderRowProps): ReturnType<FC> => {
   return (
     <tr
-      contentEditable={false}
       css={{
         display: 'grid',
         gridTemplate: table.rowTemplate(
