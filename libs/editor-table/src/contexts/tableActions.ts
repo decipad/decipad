@@ -25,7 +25,7 @@ export interface TableActions {
   onAddColumn: () => void;
   onRemoveColumn: (columnIndex: number) => void;
   onAddRow: () => void;
-  onRemoveRow: (rowIndex: number) => void;
+  onRemoveRow: (rowIndex: string) => void;
 }
 
 export const useTableActions = (
@@ -141,8 +141,9 @@ export const useTableActions = (
   const onAddRow = useCallback(() => {
     const tablePath = ReactEditor.findPath(editor, element);
     const rowCount = element.children.length;
+    const columnCount = element.children[0].children.length;
     const emptyCells: TableCellElement[] = Array.from(
-      { length: rowCount },
+      { length: columnCount },
       (): TableCellElement => ({
         id: nanoid(),
         type: ELEMENT_TD,
@@ -160,10 +161,15 @@ export const useTableActions = (
   }, [editor, element]);
 
   const onRemoveRow = useCallback(
-    (rowIndex: number) => {
+    (id: string) => {
       const tablePath = ReactEditor.findPath(editor, element);
-      if (rowIndex === 0) {
-        throw new Error('cannot remove header row from table');
+      const rowIndex = element.children.findIndex((row) => row.id === id);
+      if (rowIndex < 0) {
+        throw new Error(
+          `count not find row with id ${id} in ${JSON.stringify(
+            element.children
+          )}`
+        );
       }
       Transforms.delete(editor, { at: [...tablePath, rowIndex] });
     },

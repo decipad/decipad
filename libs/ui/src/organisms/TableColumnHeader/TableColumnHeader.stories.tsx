@@ -1,15 +1,15 @@
 import { Meta, Story } from '@storybook/react';
 import { getStringType } from '../../utils';
 import { TableHeaderRow } from '../../molecules';
-import { EditableTableHeader } from './EditableTableHeader';
+import { TableColumnHeader } from './TableColumnHeader';
 
 export default {
-  title: 'Organisms / Table / Editable Header',
+  title: 'Organisms / Table / Column Header',
   component: TableHeaderRow,
 } as Meta;
 
 export const Normal: Story = () => (
   <table>
-    <EditableTableHeader type={getStringType()} value="Header1" />
+    <TableColumnHeader type={getStringType()} value="Header1" />
   </table>
 );

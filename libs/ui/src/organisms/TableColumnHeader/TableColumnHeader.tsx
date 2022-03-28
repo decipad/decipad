@@ -1,5 +1,6 @@
 import { ComponentProps, FC, useState } from 'react';
 import { css } from '@emotion/react';
+import { PlateComponentAttributes } from '@decipad/editor-types';
 import { TableHeader } from '../../atoms';
 import { getStringType } from '../../utils';
 
@@ -19,10 +20,12 @@ type TableColumnHeaderProps = Pick<ComponentProps<typeof TableHeader>, 'type'> &
     ComponentProps<typeof TableColumnMenu>,
     'onChangeColumnType' | 'onRemoveColumn' | 'parseUnit'
   > & {
+    attributes?: PlateComponentAttributes;
     readOnly: boolean;
   };
 
 export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
+  attributes,
   onChangeColumnType,
   onRemoveColumn,
   parseUnit,
@@ -33,6 +36,7 @@ export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
   const [isMenuOpen, setMenuOpen] = useState(false);
   return (
     <TableHeader
+      attributes={attributes}
       menu={
         !readOnly && (
           <TableColumnMenu

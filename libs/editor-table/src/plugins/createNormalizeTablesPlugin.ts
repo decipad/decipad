@@ -6,7 +6,7 @@ import {
   TableInputElement,
 } from '@decipad/editor-types';
 import { isElement } from '@udecode/plate';
-import { Editor, Element, NodeEntry, Transforms } from 'slate';
+import { Editor, NodeEntry, Transforms } from 'slate';
 import { tableFromLegacyTableInputElement } from '../utils/tableFromLegacyTableInputElement';
 import { normalizeTable } from './normalizeTable';
 

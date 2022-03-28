@@ -23,8 +23,8 @@ export const TableRow: PlateComponent = ({ attributes, children, element }) => {
 
   const readOnly = useReadOnly();
 
-  const nThChild = path[path.length - 1];
-  if (nThChild === 0) {
+  const firstChild = path[path.length - 1] === 0;
+  if (firstChild) {
     return (
       <molecules.TableHeaderRow
         readOnly={readOnly}
@@ -37,8 +37,9 @@ export const TableRow: PlateComponent = ({ attributes, children, element }) => {
   }
   return (
     <molecules.TableRow
+      {...attributes}
       readOnly={readOnly}
-      onRemove={() => onRemoveRow(nThChild)}
+      onRemove={() => onRemoveRow(element.id)}
     >
       {children}
     </molecules.TableRow>

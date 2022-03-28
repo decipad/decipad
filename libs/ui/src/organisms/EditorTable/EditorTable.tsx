@@ -1,11 +1,12 @@
 import { SerializedUnits } from '@decipad/language';
 import { Children, FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
+import { PlateComponentAttributes } from '@decipad/editor-types';
+import { noop } from '@decipad/utils';
 import { Table } from '..';
 import { AddTableRowButton, EditableTableCaption } from '../../molecules';
 import { TableCellType, TableColumn } from '../../types';
 import { DraggableBlock } from '../DraggableBlock/DraggableBlock';
-import { noop } from '@decipad/utils';
 
 const etStyle = css({
   marginBottom: '8px',
@@ -19,6 +20,7 @@ interface Column {
 }
 
 interface EditorTableProps {
+  attributes?: PlateComponentAttributes;
   readOnly?: boolean;
   variableName: string;
   readonly onAddColumn?: () => void;
@@ -42,6 +44,7 @@ interface EditorTableProps {
 }
 
 export const EditorTable: FC<EditorTableProps> = ({
+  attributes,
   readOnly = false,
   variableName,
   onDelete = noop,
@@ -53,7 +56,7 @@ export const EditorTable: FC<EditorTableProps> = ({
   const [thead, ...tbody] = Children.toArray(children);
   return (
     <DraggableBlock blockKind="editorTable" onDelete={onDelete}>
-      <div css={etStyle}>
+      <div {...attributes} css={etStyle}>
         <Table>
           <EditableTableCaption
             value={variableName}

@@ -1,9 +1,9 @@
 import { ComponentProps } from 'react';
 import { render, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { EditableTableHeader } from './EditableTableHeader';
+import { TableColumnHeader } from './TableColumnHeader';
 
-const defaultProps: ComponentProps<typeof EditableTableHeader> = {
+const defaultProps: ComponentProps<typeof TableColumnHeader> = {
   type: { kind: 'string' },
   value: 'TableHeader',
 };
@@ -13,7 +13,7 @@ it('renders the value', () => {
     <table>
       <tbody>
         <tr>
-          <EditableTableHeader {...defaultProps} />
+          <TableColumnHeader {...defaultProps} />
         </tr>
       </tbody>
     </table>
@@ -27,7 +27,7 @@ it('renders the updated value', () => {
     <table>
       <tbody>
         <tr>
-          <EditableTableHeader {...defaultProps} />
+          <TableColumnHeader {...defaultProps} />
         </tr>
       </tbody>
     </table>
@@ -45,7 +45,7 @@ it('renders the trigger for the dropdown menu', () => {
     <table>
       <thead>
         <tr>
-          <EditableTableHeader {...defaultProps} />
+          <TableColumnHeader {...defaultProps} />
         </tr>
       </thead>
     </table>
@@ -61,7 +61,7 @@ describe('onChange prop', () => {
       <table>
         <tbody>
           <tr>
-            <EditableTableHeader {...defaultProps} onChange={onChange} />
+            <TableColumnHeader {...defaultProps} onChange={onChange} />
           </tr>
         </tbody>
       </table>
@@ -83,11 +83,7 @@ describe('onChange prop', () => {
       <table>
         <tbody>
           <tr>
-            <EditableTableHeader
-              {...defaultProps}
-              onChange={onChange}
-              value=""
-            />
+            <TableColumnHeader {...defaultProps} onChange={onChange} value="" />
           </tr>
         </tbody>
       </table>
@@ -115,7 +111,7 @@ describe('readOnly prop', () => {
       <table>
         <thead>
           <tr>
-            <EditableTableHeader {...defaultProps} readOnly={false} />
+            <TableColumnHeader {...defaultProps} readOnly={false} />
           </tr>
         </thead>
       </table>
@@ -133,7 +129,7 @@ describe('readOnly prop', () => {
       <table>
         <thead>
           <tr>
-            <EditableTableHeader {...defaultProps} readOnly />
+            <TableColumnHeader {...defaultProps} readOnly />
           </tr>
         </thead>
       </table>

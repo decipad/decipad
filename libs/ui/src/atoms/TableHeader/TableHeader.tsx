@@ -1,5 +1,6 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
+import { PlateComponentAttributes } from '@decipad/editor-types';
 import { cssVar, p13Medium } from '../../primitives';
 import { table } from '../../styles';
 import type { TableCellType } from '../../types';
@@ -39,6 +40,7 @@ const columnTypeStyles = css({
 });
 
 export interface TableHeaderProps {
+  attributes?: PlateComponentAttributes;
   children?: React.ReactNode;
   highlight?: boolean;
   icon?: React.ReactNode;
@@ -47,6 +49,7 @@ export interface TableHeaderProps {
 }
 
 export const TableHeader = ({
+  attributes,
   children,
   highlight = false,
   icon,
@@ -55,7 +58,7 @@ export const TableHeader = ({
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);
   return (
-    <tr css={columnStyles} data-highlight={highlight}>
+    <tr {...attributes} css={columnStyles} data-highlight={highlight}>
       <div css={headerWrapperStyles}>
         {icon ?? (
           <span css={columnTypeStyles}>

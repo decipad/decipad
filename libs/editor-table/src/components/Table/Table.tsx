@@ -9,7 +9,7 @@ import {
   useTableContext,
 } from '../../contexts';
 
-const TableContent: PlateComponent = ({ children, element }) => {
+const TableContent: PlateComponent = ({ attributes, children, element }) => {
   if (element?.type !== ELEMENT_TABLE) {
     throw new Error('Table is meant to render table elements');
   }

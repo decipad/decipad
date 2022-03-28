@@ -13,6 +13,9 @@ interface ElementAttributes {
 interface LeafAttributes {
   'data-slate-leaf': true;
 }
+
+export type PlateComponentAttributes = ElementAttributes | LeafAttributes;
+
 export type PlateComponent<AdditionalProps = Record<never, never>> = FC<
   (
     | {
