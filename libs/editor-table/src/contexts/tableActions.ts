@@ -36,7 +36,6 @@ export const useTableActions = (
 
   const onDelete = useCallback(() => {
     const path = ReactEditor.findPath(editor, element);
-    console.log('tablePath = ', path);
     Transforms.delete(editor, { at: path });
   }, [editor, element]);
 

@@ -33,7 +33,7 @@ export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
   const [isMenuOpen, setMenuOpen] = useState(false);
   return (
     <TableHeader
-      rightSlot={
+      menu={
         !readOnly && (
           <TableColumnMenu
             trigger={

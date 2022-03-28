@@ -1,4 +1,4 @@
-import { Children, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { usePlateEditorRef } from '@udecode/plate';
 import { useReadOnly } from 'slate-react';
 import { ELEMENT_TABLE, PlateComponent } from '@decipad/editor-types';

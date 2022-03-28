@@ -43,7 +43,7 @@ export interface TableHeaderProps {
   highlight?: boolean;
   icon?: React.ReactNode;
   type?: TableCellType;
-  rightSlot?: React.ReactNode;
+  menu?: React.ReactNode;
 }
 
 export const TableHeader = ({
@@ -51,11 +51,11 @@ export const TableHeader = ({
   highlight = false,
   icon,
   type = getStringType(),
-  rightSlot,
+  menu,
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);
   return (
-    <div css={columnStyles} data-highlight={highlight}>
+    <tr css={columnStyles} data-highlight={highlight}>
       <div css={headerWrapperStyles}>
         {icon ?? (
           <span css={columnTypeStyles}>
@@ -63,8 +63,8 @@ export const TableHeader = ({
           </span>
         )}
         {children}
-        {rightSlot}
+        {menu}
       </div>
-    </div>
+    </tr>
   );
 };

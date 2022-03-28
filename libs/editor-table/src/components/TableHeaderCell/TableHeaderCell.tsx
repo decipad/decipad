@@ -3,11 +3,12 @@ import {
   PlateComponent,
   TableElement,
 } from '@decipad/editor-types';
+import { useComputer } from '@decipad/react-contexts';
 import { atoms, organisms } from '@decipad/ui';
 import { usePlateEditorRef } from '@udecode/plate';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Editor, Path } from 'slate';
-import { ReactEditor } from 'slate-react';
+import { ReactEditor, useReadOnly } from 'slate-react';
 import { useTableActions } from '../../contexts';
 
 export const TableHeaderCell: PlateComponent = ({
@@ -19,29 +20,27 @@ export const TableHeaderCell: PlateComponent = ({
     throw new Error('TableHeaderCell is meant to render table header cells');
   }
   const editor = usePlateEditorRef();
+  const computer = useComputer();
+  const readOnly = useReadOnly();
   const path = ReactEditor.findPath(editor, element);
   const nThChild = path[path.length - 1];
   const tablePath = Path.parent(Path.parent(path));
-  const [tableElement] = Editor.first(editor, tablePath);
+  const [tableElement] = Editor.node(editor, tablePath);
   const { onChangeColumnType, onRemoveColumn } = useTableActions(
     editor,
     tableElement as TableElement
   );
 
-  const [columnMenuOpen, setColumnMenuOpen] = useState(false);
-  const columnMenu = (
-    <organisms.TableColumnMenu
-      open={columnMenuOpen}
-      onChangeOpen={setColumnMenuOpen}
+  return (
+    <organisms.TableColumnHeader
+      {...attributes}
+      readOnly={readOnly}
       onChangeColumnType={(type) => onChangeColumnType(nThChild, type)}
       onRemoveColumn={() => onRemoveColumn(nThChild)}
+      parseUnit={computer.getUnitFromText.bind(computer)}
       type={element.cellType}
-      trigger={children}
-    />
-  );
-  return (
-    <th {...attributes}>
-      <atoms.TableHeader rightSlot={columnMenu}>{children}</atoms.TableHeader>
-    </th>
+    >
+      {children}
+    </organisms.TableColumnHeader>
   );
 };
