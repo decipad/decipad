@@ -1,16 +1,16 @@
-import { SerializedUnits } from '@decipad/language';
 import { Children, FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 import { Table } from '..';
 import { AddTableRowButton, EditableTableCaption } from '../../molecules';
-import { TableCellType, TableColumn } from '../../types';
+import { TableColumn } from '../../types';
 import { DraggableBlock } from '../DraggableBlock/DraggableBlock';
 
 const etStyle = css({
   marginBottom: '8px',
   paddingBottom: '6px',
+  width: '100%',
 });
 
 interface Column {
@@ -23,22 +23,9 @@ interface EditorTableProps {
   attributes?: PlateComponentAttributes;
   readOnly?: boolean;
   variableName: string;
-  readonly onAddColumn?: () => void;
   readonly onAddRow?: () => void;
   readonly onChangeCaption?: (newValue: string) => void;
-  readonly onChangeColumnName?: (
-    columnIndex: number,
-    newColumnName: string
-  ) => void;
-  readonly onChangeColumnType?: (
-    columnIndex: number,
-    newType: TableCellType
-  ) => void;
   readonly onDelete?: () => void;
-  readonly onRemoveColumn?: (columnIndex: number) => void;
-  readonly onRemoveRow?: (rowIndex: number) => void;
-  readonly onValidateCell?: (column: TableColumn, value: string) => boolean;
-  readonly parseUnit?: (value: string) => Promise<SerializedUnits | null>;
   readonly columns: Column[];
   readonly children: ReactNode;
 }
