@@ -19,20 +19,6 @@ it('renders a table data', () => {
   expect(getByText('Table Data')).toBeVisible();
 });
 
-it('renders an editable table data', () => {
-  const { getByRole } = render(
-    <table>
-      <tbody>
-        <TableHeaderRow>
-          <TableColumnHeader readOnly={false} type={getStringType()} />
-        </TableHeaderRow>
-      </tbody>
-    </table>
-  );
-
-  expect(getByRole('textbox')).toBeVisible();
-});
-
 it('renders the add new column button', () => {
   const { getByTitle } = render(
     <table>

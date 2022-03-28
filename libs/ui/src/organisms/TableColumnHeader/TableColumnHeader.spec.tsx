@@ -1,15 +1,15 @@
 import { ComponentProps } from 'react';
-import { render, fireEvent } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { render } from '@testing-library/react';
 import { TableColumnHeader } from './TableColumnHeader';
 
 const defaultProps: ComponentProps<typeof TableColumnHeader> = {
+  readOnly: false,
   type: { kind: 'string' },
-  value: 'TableHeader',
+  children: <span>children</span>,
 };
 
-it('renders the value', () => {
-  const { getByRole } = render(
+it('renders the children', () => {
+  const { getByText } = render(
     <table>
       <tbody>
         <tr>
@@ -19,25 +19,7 @@ it('renders the value', () => {
     </table>
   );
 
-  expect(getByRole('textbox')).toBeVisible();
-});
-
-it('renders the updated value', () => {
-  const { getByRole } = render(
-    <table>
-      <tbody>
-        <tr>
-          <TableColumnHeader {...defaultProps} />
-        </tr>
-      </tbody>
-    </table>
-  );
-
-  expect(getByRole('textbox')).toHaveValue('TableHeader');
-
-  userEvent.type(getByRole('textbox'), 'Edited');
-
-  expect(getByRole('textbox')).toHaveValue('TableHeaderEdited');
+  expect(getByText('children')).toBeVisible();
 });
 
 it('renders the trigger for the dropdown menu', () => {
@@ -52,57 +34,6 @@ it('renders the trigger for the dropdown menu', () => {
   );
 
   expect(getByTitle(/text/i)).toBeInTheDocument();
-});
-
-describe('onChange prop', () => {
-  it('gets called only when new text is submitted', () => {
-    const onChange = jest.fn();
-    const { getByRole } = render(
-      <table>
-        <tbody>
-          <tr>
-            <TableColumnHeader {...defaultProps} onChange={onChange} />
-          </tr>
-        </tbody>
-      </table>
-    );
-
-    userEvent.type(getByRole('textbox'), 'Edited');
-
-    expect(onChange).not.toHaveBeenCalled();
-
-    fireEvent.keyDown(getByRole('textbox'), { key: 'Enter' });
-
-    expect(onChange).toHaveBeenCalledTimes(1);
-    expect(onChange).toHaveBeenCalledWith('TableHeaderEdited');
-  });
-
-  it('ignores characters that fail the identifier pattern', () => {
-    const onChange = jest.fn();
-    const { getByRole } = render(
-      <table>
-        <tbody>
-          <tr>
-            <TableColumnHeader {...defaultProps} onChange={onChange} value="" />
-          </tr>
-        </tbody>
-      </table>
-    );
-
-    // See https://www.ptiglobal.com/2018/04/26/the-beauty-of-unicode-zero-width-characters/ and
-    // the `libs/ui/src/utils/language.ts` file.
-    userEvent.type(
-      getByRole('textbox'),
-      '##123\u200B\u200C\u200D\u2060\uFEFF!#,...-$Edite   d123'
-    );
-
-    expect(onChange).not.toHaveBeenCalled();
-
-    fireEvent.keyDown(getByRole('textbox'), { key: 'Enter' });
-
-    expect(onChange).toHaveBeenCalledTimes(1);
-    expect(onChange).toHaveBeenCalledWith('$Edited123');
-  });
 });
 
 describe('readOnly prop', () => {
