@@ -25,6 +25,7 @@ export interface TableActions {
   onAddColumn: () => void;
   onRemoveColumn: (columnIndex: number) => void;
   onAddRow: () => void;
+  onRemoveRow: (rowIndex: number) => void;
 }
 
 export const useTableActions = (
@@ -158,6 +159,17 @@ export const useTableActions = (
     });
   }, [editor, element]);
 
+  const onRemoveRow = useCallback(
+    (rowIndex: number) => {
+      const tablePath = ReactEditor.findPath(editor, element);
+      if (rowIndex === 0) {
+        throw new Error('cannot remove header row from table');
+      }
+      Transforms.delete(editor, { at: [...tablePath, rowIndex] });
+    },
+    [editor, element]
+  );
+
   return {
     onChangeVariableName,
     onDelete,
@@ -167,5 +179,6 @@ export const useTableActions = (
     onAddColumn,
     onRemoveColumn,
     onAddRow,
+    onRemoveRow,
   };
 };

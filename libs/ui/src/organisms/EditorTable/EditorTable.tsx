@@ -50,7 +50,6 @@ export const EditorTable: FC<EditorTableProps> = ({
   columns,
   children,
 }: EditorTableProps): ReturnType<FC> => {
-  console.log(`editor has ${Children.toArray(children).length} children`);
   const [thead, ...tbody] = Children.toArray(children);
   return (
     <DraggableBlock blockKind="editorTable" onDelete={onDelete}>

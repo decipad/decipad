@@ -1,11 +1,9 @@
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
-import { isElement } from 'react-is';
 import { noop } from '@decipad/utils';
 import { TableData } from '../../atoms';
 import { Minus } from '../../icons';
 import { table } from '../../styles';
-import { EditableTableData } from '../index';
 
 const tdStyles = css({
   // Each row is as tall as the tallest cell, so our rows are at least this high.
@@ -47,22 +45,7 @@ export const TableRow = ({
         ),
       }}
     >
-      {Children.map(children, (child) => {
-        if (child == null) {
-          return null;
-        }
-        if (
-          isElement(child) &&
-          (child.type === TableData || child.type === EditableTableData)
-        ) {
-          return child;
-        }
-        console.error(
-          'Received child that is not a table data component',
-          child
-        );
-        throw new Error('Expected all children to be table data components');
-      })}
+      {children}
       {!readOnly && (
         <TableData css={tdStyles}>
           <button css={buttonStyles} onClick={onRemove}>
