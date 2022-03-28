@@ -1,6 +1,8 @@
+import { FC, useState } from 'react';
 import { css } from '@emotion/react';
-import { FC } from 'react';
+import { Resizable, ResizeCallback } from 're-resizable';
 import { PlateComponentAttributes } from '@decipad/editor-types';
+import { noop } from '@decipad/utils';
 import { cssVar, p13Medium } from '../../primitives';
 import { table } from '../../styles';
 import type { TableCellType } from '../../types';
@@ -8,6 +10,7 @@ import { getStringType, getTypeIcon } from '../../utils';
 
 const columnStyles = css(p13Medium, {
   display: 'grid',
+  gridTemplateColumns: '1fr 10px',
   overflowX: 'hidden',
   alignItems: 'center',
 
@@ -39,6 +42,12 @@ const columnTypeStyles = css({
   display: 'grid',
 });
 
+const headerMenuStyles = css({
+  alignSelf: 'right',
+});
+interface Dim {
+  width?: number;
+}
 export interface TableHeaderProps {
   attributes?: PlateComponentAttributes;
   children?: React.ReactNode;
@@ -46,7 +55,20 @@ export interface TableHeaderProps {
   icon?: React.ReactNode;
   type?: TableCellType;
   menu?: React.ReactNode;
+  handleResize?: boolean;
+  onResizeStart?: () => void;
+  onResizeStop?: (width: number) => void;
 }
+
+const resizeEventToWidthCallback = (
+  cb: (width: number) => void
+): ResizeCallback => {
+  return (_, __, ___, d: Dim) => {
+    if (d.width) {
+      cb(d.width);
+    }
+  };
+};
 
 export const TableHeader = ({
   attributes,
@@ -55,10 +77,19 @@ export const TableHeader = ({
   icon,
   type = getStringType(),
   menu,
+  handleResize,
+  onResizeStart = noop,
+  onResizeStop = noop,
 }: TableHeaderProps): ReturnType<FC> => {
+  const [resizingWidth, setResizingWidth] =
+    useState<number | undefined>(undefined);
   const Icon = getTypeIcon(type);
   return (
-    <th {...attributes} css={columnStyles} data-highlight={highlight}>
+    <th
+      {...attributes}
+      css={[columnStyles, { width: resizingWidth }]}
+      data-highlight={highlight}
+    >
       <div css={headerWrapperStyles}>
         {icon ?? (
           <span contentEditable={false} css={columnTypeStyles}>
@@ -66,7 +97,37 @@ export const TableHeader = ({
           </span>
         )}
         {children}
-        <div contentEditable={false}>{menu}</div>
+      </div>
+      <div css={headerMenuStyles} contentEditable={false}>
+        {menu}
+        {handleResize && (
+          <Resizable
+            enable={{ right: true }}
+            onResizeStart={
+              // TODO: uncomment this to enable resizing
+              // (_, __, ref) =>
+              () => {
+                // TODO: handle column resize
+                // setResizingWidth(ref.clientWidth);
+                onResizeStart();
+              }
+            }
+            onResizeStop={resizeEventToWidthCallback((width) => {
+              setResizingWidth(undefined);
+              onResizeStop(width);
+            })}
+            handleStyles={{
+              right: {
+                marginRight: -4,
+                top: -20,
+                height: 'calc(100% + 24px)',
+                zIndex: 20,
+                width: '2px',
+                border: '1px solid red',
+              },
+            }}
+          />
+        )}
       </div>
     </th>
   );

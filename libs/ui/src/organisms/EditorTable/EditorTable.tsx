@@ -50,6 +50,11 @@ export const EditorTable: FC<EditorTableProps> = ({
             onChange={onChangeCaption}
             readOnly={readOnly}
           />
+          <colgroup>
+            {columns.map((column) => (
+              <col css={{ width: column.width || 'auto' }}></col>
+            ))}
+          </colgroup>
           <thead>{thead}</thead>
           <tbody>{tbody}</tbody>
           <tfoot contentEditable={false}>

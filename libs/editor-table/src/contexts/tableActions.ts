@@ -23,7 +23,7 @@ export interface TableActions {
     newColumnType: TableCellType
   ) => void;
   onAddColumn: () => void;
-  onRemoveColumn: (columnIndex: number) => void;
+  onRemoveColumn: (columnId: string) => void;
   onAddRow: () => void;
   onRemoveRow: (rowIndex: string) => void;
 }
@@ -126,14 +126,21 @@ export const useTableActions = (
   }, [editor, element]);
 
   const onRemoveColumn = useCallback(
-    (columnIndex: number) => {
+    (columnHeaderId: string) => {
       const tablePath = ReactEditor.findPath(editor, element);
       const rows = element.children;
-      rows.forEach((_row, rowIndex) => {
-        Transforms.delete(editor, {
-          at: [...tablePath, rowIndex, columnIndex],
+      const headerRow = rows[0];
+      const columns = headerRow.children;
+      const columnIndex = columns.findIndex(
+        (column) => column.id === columnHeaderId
+      );
+      if (columnIndex >= 0) {
+        rows.forEach((_row, rowIndex) => {
+          Transforms.delete(editor, {
+            at: [...tablePath, rowIndex, columnIndex],
+          });
         });
-      });
+      }
     },
     [editor, element]
   );

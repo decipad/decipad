@@ -1,14 +1,7 @@
 import { PlateComponent, ELEMENT_TH, ELEMENT_TD } from '@decipad/editor-types';
-import { css } from '@emotion/react';
 import { getTableColumnIndex, usePlateEditorRef } from '@udecode/plate';
-import { Resizable } from 're-resizable';
-import { useCallback, useMemo } from 'react';
-import { primitives } from '@decipad/ui';
+import { atoms } from '@decipad/ui';
 import { useTableContext } from '../../contexts';
-
-const dataStyles = css(primitives.p14Medium, {
-  padding: '8px 12px',
-});
 
 export const TableCell: PlateComponent = ({
   attributes,
@@ -22,58 +15,22 @@ export const TableCell: PlateComponent = ({
     );
   }
   const editor = usePlateEditorRef();
-  const { resizingColumnStopped, setResizingCol, setHoveredColIndex } =
-    useTableContext();
-  const colIndex = useMemo(
-    () => getTableColumnIndex(editor, { node: element }),
-    [editor, element]
-  );
-
-  const onResize = useCallback(
-    (_e, _dir, ref) => {
-      setResizingCol({
-        index: colIndex,
-        width: ref.offsetWidth,
-      });
-    },
-    [colIndex, setResizingCol]
-  );
-
-  const onResizeStop = useCallback(
-    (_e, _dir, ref) => {
-      resizingColumnStopped({
-        index: colIndex,
-        width: ref.offsetWidth,
-      });
-    },
-    [colIndex, resizingColumnStopped]
-  );
+  const { setHoveredColIndex } = useTableContext();
 
   return (
-    <td {...attributes} css={dataStyles}>
-      <div>{children}</div>
-
+    <atoms.TableData attributes={attributes}>
+      {children}
       <div
         contentEditable={false}
-        onMouseOver={() => setHoveredColIndex(colIndex)}
-        onFocus={() => setHoveredColIndex(colIndex)}
+        onMouseOver={() =>
+          setHoveredColIndex(getTableColumnIndex(editor, { node: element }))
+        }
+        onFocus={() =>
+          setHoveredColIndex(getTableColumnIndex(editor, { node: element }))
+        }
         onMouseOut={() => setHoveredColIndex(null)}
         onBlur={() => setHoveredColIndex(null)}
-      >
-        <Resizable
-          size={{ width: '100%', height: '100%' }}
-          enable={{ right: true }}
-          handleStyles={{
-            right: {
-              top: -12,
-              height: 'calc(100% + 12px)',
-              zIndex: 20,
-            },
-          }}
-          onResize={onResize}
-          onResizeStop={onResizeStop}
-        />
-      </div>
-    </td>
+      ></div>
+    </atoms.TableData>
   );
 };

@@ -52,9 +52,6 @@ const TableContent: PlateComponent = ({ children, element }) => {
       variableName={element.variableName}
       onChangeCaption={tableActions.onChangeVariableName}
       onDelete={tableActions.onDelete}
-      onChangeColumnName={tableActions.onChangeColumnName}
-      onChangeColumnType={tableActions.onChangeColumnType}
-      onAddColumn={tableActions.onAddColumn}
       onAddRow={tableActions.onAddRow}
       readOnly={readOnly}
       columns={columns}
