@@ -25,7 +25,7 @@ const normalizeTableHeaderRow = (
       editor,
       {
         type: ELEMENT_TR,
-        children: [],
+        children: [{ text: '' }],
       } as unknown as Node,
       { at: [...path, 0] }
     );
@@ -45,9 +45,18 @@ const normalizeTableHeaderRow = (
     if (th.type !== ELEMENT_TH) {
       const replaceWith: Partial<TableHeaderElement> = {
         type: ELEMENT_TH,
-        cellType: { kind: 'string' },
       };
       Transforms.setNodes(editor, replaceWith, {
+        at: thPath,
+      });
+      return true;
+    }
+
+    if (!(th as TableHeaderElement).cellType) {
+      const insert: Partial<TableHeaderElement> = {
+        cellType: { kind: 'string' },
+      };
+      Transforms.setNodes(editor, insert, {
         at: thPath,
       });
       return true;

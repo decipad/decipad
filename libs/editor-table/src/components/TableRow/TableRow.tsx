@@ -28,7 +28,7 @@ export const TableRow: PlateComponent = ({ attributes, children, element }) => {
     return (
       <molecules.TableHeaderRow
         readOnly={readOnly}
-        actionsColumn={readOnly}
+        actionsColumn={!readOnly}
         onAddColumn={onAddColumn}
       >
         {children}

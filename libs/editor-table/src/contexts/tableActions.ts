@@ -102,7 +102,7 @@ export const useTableActions = (
         id: nanoid(),
         type: ELEMENT_TH,
         cellType: { kind: 'string' },
-        children: [{ text: '' }],
+        children: [{ text: `col${existingColumnCount + 1}` }],
       } as Node,
       {
         at: [...tablePath, 0, existingColumnCount],
