@@ -135,6 +135,7 @@ export const AutoCompleteMenu = ({
                 key={item.identifier}
                 focused={focusedItem === item.identifier}
                 onExecute={() => {
+                  editor.deleteBackward('word');
                   editor.insertText(item.identifier);
                 }}
               />
