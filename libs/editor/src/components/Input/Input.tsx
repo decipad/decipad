@@ -101,27 +101,23 @@ export const Input: PlateComponent = ({
     (direction: LeaveDirection) => {
       const currentSelection = editor.selection;
       if (currentSelection) {
-        try {
-          const currentPath = ReactEditor.findPath(editor, element);
-          if (currentPath) {
-            const nextAnchor: BasePoint | undefined =
-              direction === 'down' || direction === 'right'
-                ? Editor.after(editor, currentPath)
-                : Editor.before(editor, currentPath);
-            if (!nextAnchor) {
-              return;
-            }
-            const nextPoint = Editor.end(editor, nextAnchor);
-            if (nextPoint && Editor.hasPath(editor, nextPoint.path)) {
-              Transforms.setSelection(editor, {
-                anchor: nextPoint,
-                focus: undefined,
-              });
-              ReactEditor.focus(editor);
-            }
+        const currentPath = ReactEditor.findPath(editor, element);
+        if (currentPath) {
+          const nextAnchor: BasePoint | undefined =
+            direction === 'down' || direction === 'right'
+              ? Editor.after(editor, currentPath)
+              : Editor.before(editor, currentPath);
+          if (!nextAnchor) {
+            return;
           }
-        } catch (err) {
-          console.error(err);
+          const nextPoint = Editor.end(editor, nextAnchor);
+          if (nextPoint && Editor.hasPath(editor, nextPoint.path)) {
+            Transforms.setSelection(editor, {
+              anchor: nextPoint,
+              focus: undefined,
+            });
+            ReactEditor.focus(editor);
+          }
         }
       }
     },
