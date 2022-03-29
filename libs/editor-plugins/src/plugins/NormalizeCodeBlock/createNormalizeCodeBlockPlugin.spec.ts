@@ -78,51 +78,6 @@ describe('in a code block', () => {
   });
 });
 
-describe('in a code line', () => {
-  it('merges all text', () => {
-    editor.children = [
-      {
-        type: ELEMENT_CODE_BLOCK,
-        children: [
-          {
-            type: ELEMENT_CODE_LINE,
-            children: [
-              { text: 'code' },
-              { type: ELEMENT_PARAGRAPH, children: [{ text: '1' }] },
-              { text: '2' },
-              { type: ELEMENT_CODE_LINE, children: [{ text: '3' }] },
-            ],
-          },
-        ],
-      },
-    ] as TDescendant[];
-
-    Editor.normalize(editor, { force: true });
-    expect(editor.children).toEqual([
-      { type: ELEMENT_CODE_BLOCK, children: [codeLine('code123')] },
-    ]);
-  });
-
-  it('does not allow marks', () => {
-    editor.children = [
-      {
-        type: ELEMENT_CODE_BLOCK,
-        children: [
-          {
-            type: ELEMENT_CODE_LINE,
-            children: [{ text: 'code', bold: true, italic: false }],
-          },
-        ],
-      },
-    ] as TDescendant[];
-
-    Editor.normalize(editor, { force: true });
-    expect(editor.children).toEqual([
-      { type: ELEMENT_CODE_BLOCK, children: [codeLine('code')] },
-    ]);
-  });
-});
-
 describe('statement-based line splitting and merging', () => {
   it('keeps one line intact', () => {
     editor.children = [emptyCodeBlock()];

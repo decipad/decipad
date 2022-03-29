@@ -10,28 +10,23 @@ import {
   requirePathBelowBlock,
 } from '@decipad/editor-utils';
 
-const codeBlockElement = {
-  type: ELEMENT_CODE_BLOCK,
-  children: [
-    {
-      type: ELEMENT_CODE_LINE,
-      children: [{ text: '' }],
-    },
-  ],
+const codeLineElement = {
+  type: ELEMENT_CODE_LINE,
+  children: [{ text: '' }],
 } as const;
 
-export const insertCodeBlockBelow = (
+export const insertCodeLineBelow = (
   editor: TEditor,
   path: Path,
   select = false
 ): void => {
-  insertNodes<TDescendant>(editor, codeBlockElement, {
+  insertNodes<TDescendant>(editor, codeLineElement, {
     at: requirePathBelowBlock(editor, path),
     select,
   });
 };
 
-export const insertCodeBlockBelowOrReplace = (
+export const insertCodeLineBelowOrReplace = (
   editor: TEditor,
   path: Path,
   select = false
@@ -39,7 +34,7 @@ export const insertCodeBlockBelowOrReplace = (
   const blockPath = requireBlockParentPath(editor, path);
   const isBlockEmpty = !Editor.string(editor, blockPath);
 
-  insertCodeBlockBelow(editor, blockPath, select);
+  insertCodeLineBelow(editor, blockPath, select);
   if (isBlockEmpty) {
     Transforms.delete(editor, { at: blockPath });
   }
