@@ -7,13 +7,13 @@ import {
   ELEMENT_INPUT,
   ELEMENT_PARAGRAPH,
   ELEMENT_PLOT,
-  ELEMENT_TABLE_INPUT,
+  ELEMENT_TABLE,
 } from '@decipad/editor-types';
 import { createCodeBlockPlugin, createPlateEditor } from '@udecode/plate';
 import { execute, SlashCommand } from './slashCommands';
 
 const expectedTypes = {
-  table: ELEMENT_TABLE_INPUT,
+  table: ELEMENT_TABLE,
   heading1: ELEMENT_H2,
   heading2: ELEMENT_H3,
   import: ELEMENT_FETCH,

@@ -1,4 +1,4 @@
-import { Element, ELEMENT_TABLE_INPUT } from '@decipad/editor-types';
+import { Element, ELEMENT_TABLE } from '@decipad/editor-types';
 import { Editor, createEditor } from 'slate';
 import { insertTableBelow } from './table';
 
@@ -17,11 +17,11 @@ describe('insertTableBelow', () => {
 
   it('inserts a table element below given block path', () => {
     insertTableBelow(editor, [0]);
-    expect(editor).toHaveProperty('children.1.type', ELEMENT_TABLE_INPUT);
+    expect(editor).toHaveProperty('children.1.type', ELEMENT_TABLE);
   });
 
   it('inserts a table element below the block containing given non-block path', () => {
     insertTableBelow(editor, [0, 0]);
-    expect(editor).toHaveProperty('children.1.type', ELEMENT_TABLE_INPUT);
+    expect(editor).toHaveProperty('children.1.type', ELEMENT_TABLE);
   });
 });
