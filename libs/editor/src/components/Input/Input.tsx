@@ -102,11 +102,13 @@ export const Input: PlateComponent = ({
       const currentSelection = editor.selection;
       if (currentSelection) {
         const currentPath = ReactEditor.findPath(editor, element);
-        if (currentPath) {
+        if (currentPath && currentPath.length) {
+          const rootElementPath = [currentPath[0]];
           const nextAnchor: BasePoint | undefined =
             direction === 'down' || direction === 'right'
-              ? Editor.after(editor, currentPath)
-              : Editor.before(editor, currentPath);
+              ? Editor.after(editor, rootElementPath)
+              : Editor.before(editor, rootElementPath);
+
           if (!nextAnchor) {
             return;
           }

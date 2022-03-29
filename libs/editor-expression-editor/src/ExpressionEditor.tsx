@@ -75,7 +75,7 @@ export const ExpressionEditorEditor = ({
   const onLeaveCallback = useCallback(
     (direction: LeaveDirection) => {
       if (editor) {
-        Transforms.setSelection(editor, { anchor: undefined });
+        Transforms.setSelection(editor, { focus: undefined });
       }
       onLeave(direction);
     },
