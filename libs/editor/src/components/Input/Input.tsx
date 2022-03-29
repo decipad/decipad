@@ -116,7 +116,7 @@ export const Input: PlateComponent = ({
           if (nextPoint && Editor.hasPath(editor, nextPoint.path)) {
             Transforms.setSelection(editor, {
               anchor: nextPoint,
-              focus: undefined,
+              focus: nextPoint,
             });
             ReactEditor.focus(editor);
           }

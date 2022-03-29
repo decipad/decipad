@@ -9,6 +9,7 @@ import {
   useState,
 } from 'react';
 import { Transforms } from 'slate';
+import { ReactEditor } from 'slate-react';
 import { Plate, PlateProvider, TNode, usePlateEditorRef } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Computer, Parser } from '@decipad/language';
@@ -56,6 +57,11 @@ export const ExpressionEditorEditor = ({
   const editor = usePlateEditorRef(id);
   const parserErrorRef = useRef<Parser.ParserError | undefined>();
 
+  const onInnerFocus = useCallback(() => {
+    ReactEditor.focus(editor);
+    onFocus();
+  }, [editor, onFocus]);
+
   const onPlateChange = useCallback(
     (nodes: TNode[]) => {
       const { expression, error, source } = expressionFromEditorNodes(
@@ -97,6 +103,7 @@ export const ExpressionEditorEditor = ({
 
   return (
     <organisms.ExpressionEditor
+      onFocus={onInnerFocus}
       error={parserError && parserErrorToCodeError(parserError)}
     >
       <Plate
