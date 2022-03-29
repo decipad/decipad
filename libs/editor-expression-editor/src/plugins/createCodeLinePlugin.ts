@@ -2,17 +2,18 @@ import { MutableRefObject } from 'react';
 import { PlatePlugin } from '@udecode/plate';
 import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
 import { getSyntaxErrorRanges } from '@decipad/editor-utils';
-import { atoms, molecules } from '@decipad/ui';
+import { atoms } from '@decipad/ui';
 import { Parser } from '@decipad/language';
 import { decorateCodeLine } from './decorateCodeLine';
 import { DECORATION_CODE_SYNTAX } from '../constants';
+import { EditableExpression } from '../components';
 
 export const createCodeLinePlugin = (
   parseError: MutableRefObject<Parser.ParserError | undefined>
 ): PlatePlugin => ({
   key: ELEMENT_CODE_LINE,
   isElement: true,
-  component: molecules.EditableExpression,
+  component: EditableExpression,
   plugins: [
     {
       key: DECORATION_CODE_SYNTAX,

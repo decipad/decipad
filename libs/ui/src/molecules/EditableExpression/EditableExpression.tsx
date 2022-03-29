@@ -1,7 +1,5 @@
+import { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
-import { Node } from 'slate';
-import { PlatePluginComponent } from '@udecode/plate';
-import { useFocused } from 'slate-react';
 import { setCssVar, grey400, p32Medium } from '../../primitives';
 
 const inputStyles = css(p32Medium, {});
@@ -23,12 +21,17 @@ const placeholderStyles = css({
   },
 });
 
-export const EditableExpression: PlatePluginComponent = ({
+interface EditableExpressionProps {
+  focused: boolean;
+  children: ReactNode;
+  content: string;
+}
+
+export const EditableExpression = ({
+  focused,
   children,
-  element,
-}) => {
-  const focused = useFocused();
-  const content = (element && Node.string(element)) || '';
+  content,
+}: EditableExpressionProps): ReturnType<FC> => {
   return (
     <div
       css={[inputStyles, placeholderStyles]}
