@@ -37,15 +37,15 @@ const codeLineStyles = css({
   gridGap: '0 5%',
   // `minmax(0, 70%)` prevents a grid blowout when code line is made out of huge consecutive text.
   gridTemplate: `
-    "code         inline-res  " 1fr
-    "expanded-res expanded-res" auto
-    /minmax(0, 70%)          25%
+    "code            inline-res  " 1fr
+    "expanded-res    expanded-res" auto
+    /minmax(0, 70%)  25%
   `,
 
   padding: '4px',
 });
 
-const inlineStyles = css(p14Regular, {
+const inlineStyles = css({
   gridArea: 'inline-res',
 
   display: 'flex',
@@ -53,6 +53,7 @@ const inlineStyles = css(p14Regular, {
   justifySelf: 'end',
   height: 'fit-content',
   maxWidth: '100%',
+  minHeight: lineHeight,
 
   userSelect: 'none',
 });
@@ -63,13 +64,6 @@ const codeStyles = css(code, {
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   lineHeight,
   whiteSpace: 'pre-wrap',
-
-  // Hackish way to make slate leafs behave and wrap long pieces of code (e.g. fetch urls).
-  // Can't simply use `overflowWrap: 'anywhere'` because Safari does not have support.
-  // '& span': {
-  //   overflowWrap: 'break-word',
-  //   wordBreak: 'normal',
-  // },
 });
 
 const inlineResultStyles = css(p14Regular, {
@@ -84,10 +78,9 @@ const inlineResultStyles = css(p14Regular, {
 });
 
 const caretButtonStyles = css({
-  '> svg': {
-    width: '16px',
-    height: '16px',
-  },
+  display: 'grid',
+  width: '16px',
+  height: '16px',
 });
 
 const expandedResultStyles = css(p14Medium, {
@@ -102,7 +95,7 @@ const nonTabularResultStyles = css({
 
   whiteSpace: 'pre-wrap',
 
-  ':before': {
+  '::before': {
     color: grey300.rgb,
     content: '"="',
   },
