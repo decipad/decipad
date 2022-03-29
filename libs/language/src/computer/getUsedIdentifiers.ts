@@ -2,6 +2,7 @@ import { tokenize } from '../grammar';
 
 interface TokenPos {
   text: string;
+  isDeclaration: boolean;
   start: number;
   end: number;
 }
@@ -34,6 +35,7 @@ export const getUsedIdentifiers = (code: string): TokenPos[] => {
         text: `${currentTok.text}.${tokens[i + 2].text}`,
         start: currentTok.offset,
         end: endOf(tokens[i + 2]),
+        isDeclaration: tokens[i + 3]?.type === 'equalSign',
       });
 
       // Skip anyway so this doesn't get interpreted as other kinds of constructs
@@ -47,6 +49,7 @@ export const getUsedIdentifiers = (code: string): TokenPos[] => {
         text: currentTok.text,
         start: currentTok.offset,
         end: endOf(currentTok),
+        isDeclaration: tokens[i + 1]?.type === 'equalSign',
       });
       continue;
     }

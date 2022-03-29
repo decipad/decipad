@@ -56,7 +56,7 @@ export const useResults = (): ResultsContextItem => {
  * */
 export const useResult = (
   blockId: string,
-  element?: Element
+  element?: Element | null
 ): IdentifiedResult | null => {
   const subject = useContext(ResultsContext);
   const [result, setResult] = useState<IdentifiedResult | null>(null);

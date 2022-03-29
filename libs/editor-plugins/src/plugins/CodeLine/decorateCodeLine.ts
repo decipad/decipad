@@ -24,11 +24,12 @@ export const decorateCodeLine =
       node,
       path,
     ]: NodeEntry<TDescendant>): Range[] => {
-      return getVariableRanges(getText(editor, path), path).map((range) => ({
-        ...range,
-        blockId: node.id,
-        [DECORATE_CODE_VARIABLE]: true,
-      }));
+      return getVariableRanges(getText(editor, path), path, node.id).map(
+        (range) => ({
+          ...range,
+          [DECORATE_CODE_VARIABLE]: true,
+        })
+      );
     };
 
     return (entry: NodeEntry<TDescendant>) => {

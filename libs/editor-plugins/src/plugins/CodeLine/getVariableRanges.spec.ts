@@ -1,7 +1,7 @@
 import { getVariableRanges } from './getVariableRanges';
 
 const testFindVariables = (code: string) => {
-  const ranges = getVariableRanges(code, []);
+  const ranges = getVariableRanges(code, [], 'blockId');
 
   return ranges.map((range) =>
     code.slice(range.anchor.offset, range.focus.offset)
