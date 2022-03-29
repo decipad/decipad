@@ -48,7 +48,6 @@ const wrapperStyles = css({
   marginLeft: `${leftBarSize}px`,
 
   maxWidth: '324px',
-  width: '100%',
 });
 
 const widgetWrapperStyles = css({
