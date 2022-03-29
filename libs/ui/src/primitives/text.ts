@@ -155,9 +155,10 @@ export const p32Medium: TypographyStyles = {
 
 // expression editor
 export const expressionIdentifier: TypographyStyles = {
-  ...p32Medium,
-  color: grey500.rgb,
-  fontSize: '80%',
+  ...pDefault,
+  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+  lineHeight: 1.36,
+  fontSize: `${13 / usualRemPxs}rem`,
 };
 
 // monospace
