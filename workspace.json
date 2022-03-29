@@ -1201,6 +1201,11 @@
           }
         }
       }
+    },
+    "babel-config-editor": {
+      "root": "libs/babel-config-editor",
+      "sourceRoot": "libs/babel-config-editor",
+      "projectType": "library"
     }
   }
 }
