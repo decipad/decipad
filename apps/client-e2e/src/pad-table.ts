@@ -83,6 +83,7 @@ describe('pad table', () => {
 
   it('can add a new row', async () => {
     await page.click('text=CreateAdd row');
+    await page.waitForTimeout(2000);
     await page
       .locator('table > tbody > tr:nth-child(3) > td:nth-child(1)')
       .click();
@@ -96,7 +97,9 @@ describe('pad table', () => {
   });
 
   it('can add a new column', async () => {
+    await page.waitForTimeout(2000);
     await page.click('th button:has-text("Create")');
+    await page.waitForTimeout(2000);
     await writeInTable('Y', 0, 1);
     await writeInTable('2020-01-01', 1, 1);
     await writeInTable('2020-02-01', 2, 1);
