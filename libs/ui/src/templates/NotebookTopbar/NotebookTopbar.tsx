@@ -1,4 +1,4 @@
-import { docs, gallery } from '@decipad/routing';
+import { docs } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { ClientEventsContext } from '@decipad/client-events';
 import { css } from '@emotion/react';
@@ -100,7 +100,7 @@ export const NotebookTopbar = ({
           <div css={linksStyles}>
             <em css={helpLinkStyles}>
               <Anchor
-                href={gallery({}).$}
+                href={docs({}).page({ name: 'get-inspiration' }).$}
                 // Analytics
                 onClick={() =>
                   clientEvent({
