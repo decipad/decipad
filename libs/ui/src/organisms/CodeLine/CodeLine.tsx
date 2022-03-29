@@ -134,7 +134,7 @@ export const CodeLine = ({
 
   const canExpand = !hasError && hasResult && isTableOrColumn;
 
-  const renderExpandedResult = canExpand && (isExpanded ?? highlight);
+  const renderExpandedResult = canExpand && (highlight || isExpanded);
   const renderInlineResult =
     hasResult && (hasTypeError || (!renderExpandedResult && displayInline));
 
