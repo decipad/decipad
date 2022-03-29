@@ -82,6 +82,16 @@ describe('displayInline prop', () => {
 
 describe('expanding results', () => {
   describe('when result is tabular', () => {
+    describe('when line is highlighted', () => {
+      it('should render the expand result automatically', () => {
+        const { getByTitle, getByRole } = render(
+          <CodeLine {...tabularProps} highlight />
+        );
+        expect(getByTitle(/caret up/i).closest('button')).toBeVisible();
+        expect(getByRole('table')).toBeVisible();
+      });
+    });
+
     it('should render a caret down button', () => {
       const { getByTitle } = render(<CodeLine {...tabularProps} />);
       expect(getByTitle(/caret down/i).closest('button')).toBeVisible();
@@ -113,55 +123,21 @@ describe('expanding results', () => {
     });
   });
 
-  describe('when isLastLine prop is true', () => {
-    describe('when result is non-tabular', () => {
-      it('should not expand result by default', async () => {
-        const { queryByTitle } = render(
-          <CodeLine {...nonTabularProps} isLastLine />
-        );
-
-        expect(queryByTitle(/caret/i)).toBeNull();
-      });
+  describe('when result is an error', () => {
+    it('should render just the inline error', () => {
+      const { getAllByRole, queryByTitle } = render(
+        <CodeLine {...typeErrorProps} />
+      );
+      expect(getAllByRole('status')).toHaveLength(1);
+      expect(queryByTitle(/warning/i)!.closest('svg')).toBeVisible();
+      expect(queryByTitle(/caret up/i)).toBeNull();
     });
+  });
 
-    describe('when result is tabular', () => {
-      it('should expand result by default', async () => {
-        const { getByRole, getByTitle } = render(
-          <CodeLine {...tabularProps} isLastLine />
-        );
-
-        // <output> tag has "status" role
-        expect(getByRole('status')).toBeVisible();
-        expect(getByTitle(/caret up/i).closest('button')).toBeVisible();
-      });
-
-      it('should allow to collapse result', async () => {
-        const { getByTitle, queryByRole } = render(
-          <CodeLine {...tabularProps} isLastLine />
-        );
-        userEvent.click(getByTitle(/caret up/i).closest('button')!);
-
-        expect(queryByRole('status')).toBeNull();
-        expect(getByTitle(/caret down/i)!.closest('button')).toBeVisible();
-      });
-    });
-
-    describe('when result is an error', () => {
-      it('should render just the inline error', () => {
-        const { getAllByRole, queryByTitle } = render(
-          <CodeLine {...typeErrorProps} isLastLine />
-        );
-        expect(getAllByRole('status')).toHaveLength(1);
-        expect(queryByTitle(/warning/i)!.closest('svg')).toBeVisible();
-        expect(queryByTitle(/caret up/i)).toBeNull();
-      });
-    });
-
-    describe('when there is no result', () => {
-      it('should not render a caret up button', () => {
-        const { queryByTitle } = render(<CodeLine isLastLine>{null}</CodeLine>);
-        expect(queryByTitle(/caret up/i)).toBeNull();
-      });
+  describe('when there is no result', () => {
+    it('should not render a caret up button', () => {
+      const { queryByTitle } = render(<CodeLine>{null}</CodeLine>);
+      expect(queryByTitle(/caret up/i)).toBeNull();
     });
   });
 

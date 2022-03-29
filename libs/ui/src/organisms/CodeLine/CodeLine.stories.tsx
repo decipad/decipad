@@ -38,16 +38,6 @@ WithInlineResult.args = {
   displayInline: true,
 };
 
-export const WithExpandedResult: Story<
-  ComponentProps<typeof CodeLine> & Result
-> = ({ type, value, ...props }) => (
-  <CodeLine {...props} result={{ type, value }} />
-);
-WithExpandedResult.args = {
-  displayInline: true,
-  isLastLine: true,
-};
-
 export const WithError: Story<ComponentProps<typeof CodeLine> & Result> = ({
   type,
   value,

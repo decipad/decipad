@@ -112,7 +112,6 @@ interface CodeLineProps {
   readonly children: ReactNode;
   readonly displayInline?: boolean;
   readonly highlight?: boolean;
-  readonly isLastLine?: boolean;
   readonly result?: Result;
   readonly syntaxError?: ComponentProps<typeof CodeError>;
 }
@@ -121,7 +120,6 @@ export const CodeLine = ({
   children,
   displayInline = false,
   highlight = false,
-  isLastLine = false,
   result,
   syntaxError,
 }: CodeLineProps): ReturnType<React.FC> => {
@@ -136,7 +134,7 @@ export const CodeLine = ({
 
   const canExpand = !hasError && hasResult && isTableOrColumn;
 
-  const renderExpandedResult = canExpand && (isExpanded ?? isLastLine);
+  const renderExpandedResult = canExpand && (isExpanded ?? highlight);
   const renderInlineResult =
     hasResult && (hasTypeError || (!renderExpandedResult && displayInline));
 
