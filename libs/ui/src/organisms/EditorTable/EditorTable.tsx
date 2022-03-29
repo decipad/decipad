@@ -1,6 +1,5 @@
 import { Children, FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
-import { PlateComponentAttributes } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 import { Table } from '..';
 import { AddTableRowButton, EditableTableCaption } from '../../molecules';
@@ -20,7 +19,6 @@ interface Column {
 }
 
 interface EditorTableProps {
-  attributes?: PlateComponentAttributes;
   readOnly?: boolean;
   variableName: string;
   readonly onAddRow?: () => void;
@@ -31,7 +29,6 @@ interface EditorTableProps {
 }
 
 export const EditorTable: FC<EditorTableProps> = ({
-  attributes,
   readOnly = false,
   variableName,
   onDelete = noop,
@@ -43,18 +40,13 @@ export const EditorTable: FC<EditorTableProps> = ({
   const [thead, ...tbody] = Children.toArray(children);
   return (
     <DraggableBlock blockKind="editorTable" onDelete={onDelete}>
-      <div {...attributes} css={etStyle}>
+      <div css={etStyle}>
         <Table>
           <EditableTableCaption
             value={variableName}
             onChange={onChangeCaption}
             readOnly={readOnly}
           />
-          <colgroup>
-            {columns.map((column) => (
-              <col css={{ width: column.width || '210px' }}></col>
-            ))}
-          </colgroup>
           <thead>{thead}</thead>
           <tbody>{tbody}</tbody>
           <tfoot contentEditable={false}>
@@ -63,6 +55,11 @@ export const EditorTable: FC<EditorTableProps> = ({
               onAddRow={onAddRow}
             />
           </tfoot>
+          <colgroup contentEditable={false}>
+            {columns.map((column) => (
+              <col css={{ width: column.width || 'auto' }}></col>
+            ))}
+          </colgroup>
         </Table>
       </div>
     </DraggableBlock>

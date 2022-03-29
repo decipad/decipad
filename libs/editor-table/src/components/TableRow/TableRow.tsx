@@ -32,7 +32,7 @@ export const TableRow: PlateComponent = ({ attributes, children, element }) => {
   }
   return (
     <molecules.TableRow
-      {...attributes}
+      attributes={attributes}
       readOnly={readOnly}
       onRemove={() => onRemoveRow(element.id)}
     >

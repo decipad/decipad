@@ -1,6 +1,7 @@
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
 import { noop } from '@decipad/utils';
+import { PlateComponentAttributes } from '@decipad/editor-types';
 import { TableData } from '../../atoms';
 import { Minus } from '../../icons';
 import { table } from '../../styles';
@@ -25,18 +26,21 @@ const iconWrapperStyles = css({
 });
 
 interface TableRowProps {
+  readonly attributes?: PlateComponentAttributes;
   readonly children: ReactNode;
   readonly onRemove?: () => void;
   readonly readOnly?: boolean;
 }
 
 export const TableRow = ({
+  attributes,
   children,
   onRemove = noop,
   readOnly = false,
 }: TableRowProps): ReturnType<FC> => {
   return (
     <tr
+      {...attributes}
       css={{
         display: 'grid',
         gridTemplate: table.rowTemplate(
