@@ -72,16 +72,11 @@ export const useResult = (
         shouldDelay$: subject.pipe(
           map(({ delayedResultBlockId }) => delayedResultBlockId === blockId)
         ),
-      })
+      }),
+      pauseWhenOffScreen(element)
     );
 
-    const onScreenResults$ = element
-      ? nearScreen$(element).pipe(
-          switchMap((onScreen) => (onScreen ? results$ : EMPTY))
-        )
-      : results$;
-
-    const subscription = onScreenResults$.subscribe((possiblyDelayed) => {
+    const subscription = results$.subscribe((possiblyDelayed) => {
       setResult(possiblyDelayed.result);
     });
 
@@ -93,16 +88,27 @@ export const useResult = (
   return result;
 };
 
-const nearScreen$ = (target: Element) =>
-  new Observable<boolean>((subscriber) => {
-    const options = { rootMargin: '100px' };
+const pauseWhenOffScreen =
+  (target?: Element | null) =>
+  <T>(results$: Observable<T>) => {
+    if (!target || typeof IntersectionObserver === 'undefined') {
+      return results$;
+    }
 
-    const observer = new IntersectionObserver(([intersection]) => {
-      subscriber.next(intersection.isIntersecting);
-    }, options);
+    const onScreen$ = new Observable<boolean>((subscriber) => {
+      const options = { rootMargin: '100px' };
 
-    observer.observe(target);
-    return () => {
-      observer.disconnect();
-    };
-  });
+      const observer = new IntersectionObserver(([intersection]) => {
+        subscriber.next(intersection.isIntersecting);
+      }, options);
+
+      observer.observe(target);
+      return () => {
+        observer.disconnect();
+      };
+    });
+
+    return onScreen$.pipe(
+      switchMap((onScreen) => (onScreen ? results$ : EMPTY))
+    );
+  };
