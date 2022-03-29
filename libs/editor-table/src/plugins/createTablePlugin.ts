@@ -6,12 +6,14 @@ import {
 } from '@decipad/editor-types';
 import { createPluginFactory } from '@udecode/plate';
 import { Table, TableRow, TableCell, TableHeaderCell } from '../components';
+import { createPreventEnterToCreateCellPlugin } from './createPreventEnterToCreateCellPlugin';
 
 export const createTablePlugin = createPluginFactory({
   key: ELEMENT_TABLE,
   isElement: true,
   component: Table,
   plugins: [
+    createPreventEnterToCreateCellPlugin(),
     {
       key: ELEMENT_TR,
       isElement: true,
