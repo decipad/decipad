@@ -18,7 +18,7 @@ export const CodeVariable: CodeLeaf = ({
 
   return (
     <span ref={rootRef} {...attributes}>
-      <atoms.CodeVariable variableExists={vars?.has(variableName) ?? false}>
+      <atoms.CodeVariable variableMissing={!vars?.has(variableName)}>
         {children}
       </atoms.CodeVariable>
     </span>

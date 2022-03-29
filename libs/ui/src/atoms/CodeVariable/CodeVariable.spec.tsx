@@ -8,13 +8,13 @@ it('renders children', () => {
 });
 
 it('styles variable when variable exists', () => {
-  const { getByText } = render(<CodeVariable variableExists>Foo</CodeVariable>);
+  const { getByText } = render(<CodeVariable>Foo</CodeVariable>);
   expect(getComputedStyle(getByText('Foo')).backgroundColor).not.toEqual('');
 });
 
 it('does not style missing variables', () => {
   const { getByText } = render(
-    <CodeVariable variableExists={false}>Foo</CodeVariable>
+    <CodeVariable variableMissing>Foo</CodeVariable>
   );
   expect(getComputedStyle(getByText('Foo')).backgroundColor).toEqual('');
 });
