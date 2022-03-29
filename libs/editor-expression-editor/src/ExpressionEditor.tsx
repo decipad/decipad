@@ -1,7 +1,7 @@
 import {
   ComponentProps,
   FC,
-  ReactChild,
+  ReactNode,
   useCallback,
   useEffect,
   useMemo,
@@ -13,8 +13,7 @@ import { Plate, PlateProvider, TNode, usePlateEditorRef } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Computer, Parser } from '@decipad/language';
 import { noop } from '@decipad/utils';
-import { atoms } from '@decipad/ui';
-import { css } from '@emotion/react';
+import { atoms, organisms } from '@decipad/ui';
 import * as configuration from './configuration';
 import { createOnLeavePlugin, createCodeLinePlugin } from './plugins';
 import { editorNodesFromValue, expressionFromEditorNodes } from './utils';
@@ -27,23 +26,12 @@ interface ExpressionEditorProps {
   onFocus?: () => void;
   onChange?: (value: string) => void;
   onLeave?: (direction: LeaveDirection) => void;
-  children?: ReactChild;
+  children?: ReactNode;
 }
 
 interface ExpressionEditorEditorProps extends ExpressionEditorProps {
   id: string;
 }
-
-const baseWrapperStyles = css({
-  width: '100%',
-  display: 'grid',
-  overflow: 'hidden',
-});
-
-const errorContainerStyles = css({
-  alignSelf: 'center',
-  padding: '0.5rem',
-});
 
 const parserErrorToCodeError = (
   error: Parser.ParserError
@@ -81,7 +69,7 @@ export const ExpressionEditorEditor = ({
         onChange(source);
       }
     },
-    [computer]
+    [computer, onChange]
   );
 
   const onLeaveCallback = useCallback(
@@ -108,11 +96,8 @@ export const ExpressionEditorEditor = ({
   }, [parserError]);
 
   return (
-    <div
-      css={[
-        baseWrapperStyles,
-        { gridTemplateColumns: parserError ? '1fr 24px' : '1fr' },
-      ]}
+    <organisms.ExpressionEditor
+      error={parserError && parserErrorToCodeError(parserError)}
     >
       <Plate
         id={id}
@@ -123,12 +108,7 @@ export const ExpressionEditorEditor = ({
       >
         {children}
       </Plate>
-      {parserError && (
-        <div css={errorContainerStyles}>
-          <atoms.CodeError {...parserErrorToCodeError(parserError)} />
-        </div>
-      )}
-    </div>
+    </organisms.ExpressionEditor>
   );
 };
 
