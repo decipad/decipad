@@ -53,6 +53,7 @@ const normalizeCodeBlock = (editor: Editor) => (entry: NodeEntry) => {
 
     // We don't use code blocks anymore so we unwrap their code lines.
     Transforms.unwrapNodes(editor, { at: path });
+    return true;
   }
   return false;
 };
