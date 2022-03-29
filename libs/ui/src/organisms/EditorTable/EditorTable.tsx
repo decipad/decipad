@@ -56,8 +56,11 @@ export const EditorTable: FC<EditorTableProps> = ({
             />
           </tfoot>
           <colgroup contentEditable={false}>
-            {columns.map((column) => (
-              <col css={{ width: column.width || 'auto' }}></col>
+            {columns.map((column, columnIndex) => (
+              <col
+                key={columnIndex}
+                css={{ width: column.width || 'auto' }}
+              ></col>
             ))}
           </colgroup>
         </Table>
