@@ -1,6 +1,5 @@
 import { CSSObject, Interpolation } from '@emotion/react';
 import { cssVar, setCssVar } from './var';
-import { grey500 } from './color';
 
 export type TypographyStyles = Readonly<
   Required<
@@ -156,9 +155,9 @@ export const p32Medium: TypographyStyles = {
 // expression editor
 export const expressionIdentifier: TypographyStyles = {
   ...pDefault,
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+  fontSize: `${26 / usualRemPxs}rem`,
   lineHeight: 1.36,
-  fontSize: `${13 / usualRemPxs}rem`,
 };
 
 // monospace
