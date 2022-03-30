@@ -7,4 +7,6 @@ export const variableStyles: CSSObject = {
   ...code,
   ...setCssVar('currentTextColor', teal600.rgb),
   backgroundColor: teal50.rgb,
+  fontWeight: 500,
+  fontSize: '13px',
 };

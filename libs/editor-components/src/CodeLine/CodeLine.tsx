@@ -30,7 +30,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
 
   return (
     <div {...attributes}>
-      <DraggableBlock blockKind="codeBlock" element={element}>
+      <DraggableBlock blockKind="codeLine" element={element}>
         <organisms.CodeLine
           displayInline={!computer.isLiteralValueOrAssignment(statement)}
           highlight={selected}
