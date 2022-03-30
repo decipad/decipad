@@ -1,12 +1,14 @@
 import { css } from '@emotion/react';
 import { PlatePluginComponent } from '@udecode/plate';
-import { cssVar, setCssVar, expressionIdentifier } from '../../primitives';
+import { cssVar, setCssVar, p32Medium } from '../../primitives';
 
 const leafStylesByTokenType = {
-  number: css({
+  number: css(p32Medium, {
     ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   }),
-  identifier: expressionIdentifier,
+  identifier: css(p32Medium, {
+    ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+  }),
 };
 
 type TokenType = keyof typeof leafStylesByTokenType;

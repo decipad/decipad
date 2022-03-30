@@ -152,14 +152,6 @@ export const p32Medium: TypographyStyles = {
   letterSpacing: '-0.8%',
 };
 
-// expression editor
-export const expressionIdentifier: TypographyStyles = {
-  ...pDefault,
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
-  fontSize: `${26 / usualRemPxs}rem`,
-  lineHeight: 1.36,
-};
-
 // monospace
 
 const mFontFamily: TypographyStyles['fontFamily'] =
