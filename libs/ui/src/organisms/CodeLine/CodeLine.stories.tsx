@@ -8,9 +8,10 @@ import { withCode } from '../../storybook-utils';
 export default {
   title: 'Organisms / Editor / Code / Line',
   component: CodeLine,
-  decorators: [withCode('[1, 2, 3]')],
+  decorators: [withCode('1 + 1')],
   args: {
-    children: '[1, 2, 3]',
+    displayInline: true,
+    children: '1 + 1',
   },
 } as Meta;
 
@@ -30,12 +31,15 @@ WithHighlightedLine.args = {
   highlight: true,
 };
 
-export const WithInlineResult: Story<ComponentProps<typeof CodeLine> & Result> =
-  ({ type, value, ...props }) => (
-    <CodeLine {...props} result={{ type, value }} />
-  );
-WithInlineResult.args = {
-  displayInline: true,
+export const WithExpandedResult: Story<
+  ComponentProps<typeof CodeLine> & Result
+> = ({ type, value, ...props }) => (
+  <CodeLine {...props} result={{ type, value }} />
+);
+WithExpandedResult.decorators = [withCode('[1, 2, 3]')];
+WithExpandedResult.args = {
+  displayInline: false,
+  children: '[1, 2, 3]',
 };
 
 export const WithError: Story<ComponentProps<typeof CodeLine> & Result> = ({

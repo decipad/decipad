@@ -1,9 +1,8 @@
 import { Result } from '@decipad/language';
 import { css } from '@emotion/react';
-import React, { ComponentProps, ReactNode, useState } from 'react';
+import React, { ComponentProps, ReactNode } from 'react';
 import { CodeResult } from '..';
 import { CodeError } from '../../atoms';
-import { Caret } from '../../icons';
 import {
   code,
   cssVar,
@@ -77,12 +76,6 @@ const inlineResultStyles = css(p14Regular, {
   whiteSpace: 'nowrap',
 });
 
-const caretButtonStyles = css({
-  display: 'grid',
-  width: '16px',
-  height: '16px',
-});
-
 const expandedResultStyles = css(p14Medium, {
   gridArea: 'expanded-res',
 
@@ -116,8 +109,6 @@ export const CodeLine = ({
   result,
   syntaxError,
 }: CodeLineProps): ReturnType<React.FC> => {
-  const [isExpanded, setExpanded] = useState<boolean | null>(null);
-
   const hasResult = result != null;
   const hasTypeError = result != null && result.type.kind === 'type-error';
   const hasSyntaxError = syntaxError != null;
@@ -125,11 +116,10 @@ export const CodeLine = ({
 
   const isTableOrColumn = isTabularType(result?.type);
 
-  const canExpand = !hasError && hasResult && isTableOrColumn;
+  const renderExpandedResult = !hasError && hasResult && isTableOrColumn;
 
-  const renderExpandedResult = canExpand && (highlight || isExpanded);
   const renderInlineResult =
-    hasResult && (hasTypeError || (!renderExpandedResult && displayInline));
+    hasTypeError || (hasResult && displayInline && !renderExpandedResult);
 
   return (
     <div css={spacingStyles}>
@@ -147,17 +137,6 @@ export const CodeLine = ({
             <div css={inlineResultStyles}>
               <CodeError {...syntaxError} />
             </div>
-          )}
-
-          {canExpand && (
-            <button
-              css={caretButtonStyles}
-              onClick={() => {
-                setExpanded(!renderExpandedResult);
-              }}
-            >
-              <Caret variant={renderExpandedResult ? 'up' : 'down'} />
-            </button>
           )}
         </div>
         {renderExpandedResult && result && (

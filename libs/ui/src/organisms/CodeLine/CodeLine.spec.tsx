@@ -1,6 +1,5 @@
 import { Result } from '@decipad/language';
 import { render } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { ComponentProps } from 'react';
 import { runCode } from '../../test-utils';
 import { CodeLine } from './CodeLine';
@@ -69,7 +68,6 @@ describe('displayInline prop', () => {
     const { getByTitle, rerender } = render(
       <CodeLine result={result}>9 +</CodeLine>
     );
-    //    expect(getByTitle(/Error/i).closest('svg')).toBeVisible();
 
     rerender(
       <CodeLine displayInline result={result}>
@@ -80,87 +78,36 @@ describe('displayInline prop', () => {
   });
 });
 
-describe('expanding results', () => {
-  describe('when result is tabular', () => {
-    describe('when line is highlighted', () => {
-      it('should render the expand result automatically', () => {
-        const { getByTitle, getByRole } = render(
-          <CodeLine {...tabularProps} highlight />
-        );
-        expect(getByTitle(/caret up/i).closest('button')).toBeVisible();
-        expect(getByRole('table')).toBeVisible();
-      });
-    });
+describe('when result is tabular', () => {
+  it('should render the expanded result', () => {
+    const { getByRole } = render(<CodeLine {...tabularProps} highlight />);
+    expect(getByRole('table')).toBeVisible();
+  });
 
-    it('should render a caret down button', () => {
-      const { getByTitle } = render(<CodeLine {...tabularProps} />);
-      expect(getByTitle(/caret down/i).closest('button')).toBeVisible();
-    });
+  it('should not render the result inline', () => {
+    const { getByRole, getAllByRole, queryByRole } = render(
+      <CodeLine {...tabularProps} highlight />
+    );
 
-    it('should expand/collapse results when the caret button is clicked', () => {
-      const { getByTitle, queryByRole, queryByTitle } = render(
-        <CodeLine {...tabularProps} />
+    const queryInlineResultElement = () =>
+      queryByRole(
+        (content, element) =>
+          content === 'status' && element!.textContent === '1, 2, 3'
       );
 
-      userEvent.click(getByTitle(/caret down/i).closest('button')!);
-
-      expect(queryByRole('table')).toBeVisible();
-      expect(queryByTitle(/caret down/i)).toBeNull();
-      expect(queryByTitle(/caret up/i)!.closest('button')).toBeVisible();
-
-      userEvent.click(getByTitle(/caret up/i).closest('button')!);
-
-      expect(queryByRole('table')).toBeNull();
-      expect(queryByTitle(/caret up/i)).toBeNull();
-      expect(queryByTitle(/caret down/i)!.closest('button')).toBeVisible();
-    });
+    expect(getAllByRole('status')).toHaveLength(1);
+    expect(queryInlineResultElement()).toBeNull();
+    expect(getByRole('table')).toBeVisible();
   });
+});
 
-  describe('when result is non-tabular', () => {
-    it('should not render a caret button', () => {
-      const { queryByTitle } = render(<CodeLine {...nonTabularProps} />);
-      expect(queryByTitle(/caret/i)).toBeNull();
-    });
-  });
-
-  describe('when result is an error', () => {
-    it('should render just the inline error', () => {
-      const { getAllByRole, queryByTitle } = render(
-        <CodeLine {...typeErrorProps} />
-      );
-      expect(getAllByRole('status')).toHaveLength(1);
-      expect(queryByTitle(/warning/i)!.closest('svg')).toBeVisible();
-      expect(queryByTitle(/caret up/i)).toBeNull();
-    });
-  });
-
-  describe('when there is no result', () => {
-    it('should not render a caret up button', () => {
-      const { queryByTitle } = render(<CodeLine>{null}</CodeLine>);
-      expect(queryByTitle(/caret up/i)).toBeNull();
-    });
-  });
-
-  describe('when result is expanded', () => {
-    it('should hide inline result', () => {
-      const { getByTitle, queryByRole } = render(
-        <CodeLine {...tabularProps} displayInline />
-      );
-
-      const queryInlineResultElement = () =>
-        queryByRole(
-          (content, element) =>
-            content === 'status' && element!.textContent === '1, 2, 3'
-        );
-
-      expect(queryInlineResultElement()).toBeVisible();
-      expect(queryByRole('table')).toBeNull();
-
-      userEvent.click(getByTitle(/caret down/i).closest('button')!);
-
-      expect(queryInlineResultElement()).toBeNull();
-      expect(queryByRole('table')).toBeVisible();
-    });
+describe('when result is an error', () => {
+  it('should render just the inline error', () => {
+    const { getAllByRole, queryByTitle } = render(
+      <CodeLine {...typeErrorProps} />
+    );
+    expect(getAllByRole('status')).toHaveLength(1);
+    expect(queryByTitle(/warning/i)!.closest('svg')).toBeVisible();
   });
 });
 
@@ -173,27 +120,11 @@ describe('syntaxError prop', () => {
     expect(getByTitle(/Warning/i).closest('svg')).toBeVisible();
   });
 
-  it('does not render an inline result', () => {
-    const { queryByRole } = render(
+  it('does not render inline nor expanded results', () => {
+    const { queryAllByRole } = render(
       <CodeLine {...nonTabularProps} syntaxError={syntaxError} displayInline />
     );
 
-    expect(
-      queryByRole(
-        (content, element) =>
-          content === 'status' &&
-          element!.textContent === nonTabularProps.result!.value!.toString()
-      )
-    ).toBeNull();
-  });
-
-  describe('when result is tabular', () => {
-    it('does not show a caret down button', () => {
-      const { queryByTitle } = render(
-        <CodeLine syntaxError={syntaxError}>10</CodeLine>
-      );
-
-      expect(queryByTitle(/caret down/i)).not.toBeInTheDocument();
-    });
+    expect(queryAllByRole('status')).toHaveLength(0);
   });
 });
