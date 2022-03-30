@@ -11,7 +11,7 @@ const baseWrapperStyles = css({
 
 const errorContainerStyles = css({
   alignSelf: 'center',
-  padding: '0.5rem',
+  justifySelf: 'center',
 });
 
 interface ExpressionEditorProps {
