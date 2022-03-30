@@ -2,18 +2,19 @@ import { Children, FC, ReactNode } from 'react';
 import { isElement } from 'react-is';
 import { css } from '@emotion/react';
 import { AutoCompleteMenuItem } from '../../atoms';
-import { cssVar, p13Medium, setCssVar } from '../../primitives';
+import { cssVar, grey400, p13Medium, setCssVar } from '../../primitives';
 
 const titleStyles = css(
   p13Medium,
-  setCssVar('currentTextColor', cssVar('weakTextColor')),
-  { padding: '4px 2px' }
+  {
+    padding: '8px 8px 4px',
+    color: grey400.rgb
+  }
 );
 
 const itemsStyles = css({
   padding: '8px 4px',
   display: 'grid',
-  rowGap: '16px',
 });
 
 interface AutoCompleteMenuGroupProps {

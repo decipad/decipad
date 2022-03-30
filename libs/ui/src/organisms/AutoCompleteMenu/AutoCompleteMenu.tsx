@@ -6,8 +6,9 @@ import { useEditorState } from '@udecode/plate';
 import { AutoCompleteMenuItem } from '../../atoms';
 import { AutoCompleteMenuGroup } from '../../molecules';
 import {
-  black,
+  color,
   cssVar,
+  grey500,
   p14Regular,
   setCssVar,
   transparency,
@@ -30,22 +31,57 @@ type AutoCompleteItem = Omit<
 };
 
 const styles = css({
-  width: 'max-content',
-  display: 'grid',
-  gridTemplateColumns: 'fit-content(75vw)',
-  padding: '12px',
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  overflow: 'hidden',
 
   backgroundColor: cssVar('backgroundColor'),
   border: `1px solid ${cssVar('strongHighlightColor')}`,
-  borderRadius: '8px',
-  boxShadow: `0px 2px 24px -4px ${transparency(black, 0.08).rgba}`,
+//border: '1px solid #ECF0F6',
+  borderRadius: '0px 12px 12px 12px',
+  boxShadow: `0px 3px 24px -4px ${transparency(color(18, 18, 22), 0.08).rgba}`,
   position: 'absolute',
+  width: '280px',
+  maxHeight: '293px',
+  background: '#FFFFFF',
+  boxSizing: 'border-box',
 
   ':empty::before': {
     ...p14Regular,
     ...setCssVar('currentTextColor', cssVar('weakTextColor')),
     content: '"No matching items found"',
   },
+});
+
+const mainStyles = css({
+  padding: '8px',
+});
+
+const footerStyles = css({
+  padding: '6px 0px 8px 16px',
+  position: 'absolute',
+  width: '100%',
+  bottom: '0px',
+  background: '#F5F7FA',
+  boxShadow: '0px -1px 0px #ECF0F6',
+  margin: '0px 0px',
+  fontFamily: 'Inter',
+  fontStyle: 'normal',
+  fontWeight: 500,
+  fontSize: '13px',
+  lineHeight: '136%',
+  letterSpacing: '-0.008em',
+  color: grey500.rgb,
+});
+
+const footerPStyles = css({
+  left: '16px',
+  top: '6px',
+  flex: 'none',
+  order: 2,
+  flexGrow: 0,
+  margin: '0px 4px',
 });
 
 interface AutoCompleteMenuProps {
@@ -126,23 +162,26 @@ export const AutoCompleteMenu = ({
 
   return (
     <div role="menu" aria-orientation="vertical" css={styles}>
-      {groupsWithItemsFiltered.map(({ matchingItems, ...group }, i) =>
-        matchingItems.length ? (
-          <AutoCompleteMenuGroup key={i} {...group}>
-            {matchingItems.map(({ ...item }) => (
-              <AutoCompleteMenuItem
-                {...item}
-                key={item.identifier}
-                focused={focusedItem === item.identifier}
-                onExecute={() => {
-                  editor.deleteBackward('word');
-                  editor.insertText(item.identifier);
-                }}
-              />
-            ))}
-          </AutoCompleteMenuGroup>
-        ) : null
-      )}
+      <div css={mainStyles}>
+        {groupsWithItemsFiltered.map(({ matchingItems, ...group }, i) =>
+          matchingItems.length ? (
+            <AutoCompleteMenuGroup key={i} {...group}>
+              {matchingItems.map(({ ...item }) => (
+                <AutoCompleteMenuItem
+                  {...item}
+                  key={item.identifier}
+                  focused={focusedItem === item.identifier}
+                  //onExecute={() => {
+                  //  editor.deleteBackward('word');
+                  //  editor.insertText(item.identifier);
+                  //}}
+                />
+              ))}
+            </AutoCompleteMenuGroup>
+          ) : null
+        )}
+      </div>
+      <div css={footerStyles}>Start typing for suggestions</div>
     </div>
   );
 };

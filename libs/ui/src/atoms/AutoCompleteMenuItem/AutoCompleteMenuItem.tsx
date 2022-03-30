@@ -9,21 +9,17 @@ const styles = css({
   display: 'grid',
   gridTemplateColumns: 'auto 1fr',
   alignItems: 'center',
-  columnGap: '12px',
-
-  clipPath: 'inset(-8px -8px -8px -8px round 8px)',
-  ':hover, &[data-focused="true"]': {
-    backgroundColor: cssVar('highlightColor'),
-    boxShadow: `0px 0px 0px 8px ${cssVar('highlightColor')}`,
-  },
+  height: '32px',
+  columnGap: '4px',
+  padding: '6px',
+  margin: '2px 0',
 });
 
 const iconStyles = {
-  width: '40px',
-  height: '40px',
+  width: '16px',
+  height: '16px',
 
   display: 'grid',
-  padding: '12px',
 
   borderRadius: '6px',
 };
