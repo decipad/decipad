@@ -80,18 +80,7 @@ const expandedResultStyles = css(p14Medium, {
   gridArea: 'expanded-res',
 
   display: 'grid',
-});
-
-const nonTabularResultStyles = css({
-  display: 'flex',
-  gap: '8px',
-
-  whiteSpace: 'pre-wrap',
-
-  '::before': {
-    color: grey300.rgb,
-    content: '"="',
-  },
+  marginTop: '4px',
 });
 
 interface CodeLineProps {
@@ -140,13 +129,7 @@ export const CodeLine = ({
           )}
         </div>
         {renderExpandedResult && result && (
-          <output
-            css={[
-              expandedResultStyles,
-              !isTableOrColumn && nonTabularResultStyles,
-            ]}
-            contentEditable={false}
-          >
+          <output css={expandedResultStyles} contentEditable={false}>
             <CodeResult {...result} variant="block" />
           </output>
         )}
