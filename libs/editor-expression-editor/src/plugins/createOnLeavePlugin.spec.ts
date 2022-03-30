@@ -1,5 +1,7 @@
 import { KeyboardEvent } from 'react';
-import { createPlateEditor, PlatePlugin } from '@udecode/plate';
+import { createPlateEditor, PlateEditor, PlatePlugin } from '@udecode/plate';
+import { noop } from '@decipad/utils';
+import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
 import { createOnLeavePlugin } from '.';
 
 type StrictPlugin = PlatePlugin & {
@@ -12,12 +14,25 @@ type StrictPlugin = PlatePlugin & {
 describe('createOnLeavePlugin', () => {
   let plugin: StrictPlugin;
   let onLeave: (() => void) | undefined;
+  let editor: PlateEditor;
   beforeEach(() => {
     plugin = createOnLeavePlugin(() => {
       if (onLeave) {
         onLeave();
       }
     }) as StrictPlugin;
+
+    editor = createPlateEditor({ plugins: [plugin] });
+    editor.children = [
+      {
+        type: ELEMENT_CODE_LINE,
+        children: [{ text: 'hey' }],
+      },
+    ];
+    editor.selection = {
+      anchor: { path: [0, 0], offset: 2 },
+      focus: { path: [0, 0], offset: 2 },
+    };
   });
 
   it('does not call on leave callback if any key other than Enter is pressed', () => {
@@ -25,7 +40,7 @@ describe('createOnLeavePlugin', () => {
     onLeave = () => {
       onLeaveCalls += 1;
     };
-    const editor = createPlateEditor();
+
     plugin.handlers?.onKeyDown?.(
       editor,
       plugin
@@ -33,21 +48,20 @@ describe('createOnLeavePlugin', () => {
     expect(onLeaveCalls).toBe(0);
   });
 
-  it('calls on leave callback and stops event propagation if Enter is pressed', () => {
+  it('calls on leave callback if Enter is pressed', () => {
     let onLeaveCalls = 0;
     onLeave = () => {
       onLeaveCalls += 1;
     };
-    let stopPropagationCalled = false;
-    const stopPropagation = () => {
-      stopPropagationCalled = true;
-    };
-    const editor = createPlateEditor();
+
     plugin.handlers?.onKeyDown?.(
       editor,
       plugin
-    )({ code: 'Enter', stopPropagation } as KeyboardEvent);
+    )({
+      code: 'Enter',
+      stopPropagation: noop,
+      preventDefault: noop,
+    } as KeyboardEvent);
     expect(onLeaveCalls).toBe(1);
-    expect(stopPropagationCalled).toBe(true);
   });
 });
