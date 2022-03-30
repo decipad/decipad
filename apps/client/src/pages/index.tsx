@@ -45,7 +45,10 @@ const Index = ({ pageProps = {} }: AppProps): ReturnType<FC> => {
         />
         <meta property="og:title" content="Decipad - Make sense of numbers" />
         <meta property="og:type" content="website" />
-        <meta property="og:image" content="/assets/preview.png" />
+        <meta
+          property="og:image"
+          content="https://1019.dev.decipad.com/assets/preview.png"
+        />
         <meta property="og:url" content="https://decipad.com" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta
