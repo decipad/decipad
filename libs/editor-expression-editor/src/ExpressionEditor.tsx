@@ -8,9 +8,9 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Transforms } from 'slate';
 import { ReactEditor } from 'slate-react';
 import { Plate, PlateProvider, TNode, usePlateEditorRef } from '@udecode/plate';
+import { BasePoint, Transforms } from 'slate';
 import { nanoid } from 'nanoid';
 import { Computer, Parser } from '@decipad/language';
 import { noop } from '@decipad/utils';
@@ -24,6 +24,7 @@ type LeaveDirection = 'up' | 'down' | 'left' | 'right';
 interface ExpressionEditorProps {
   value: string;
   computer: Computer;
+  focus?: boolean;
   onFocus?: () => void;
   onChange?: (value: string) => void;
   onLeave?: (direction: LeaveDirection) => void;
@@ -47,6 +48,7 @@ export const ExpressionEditorEditor = ({
   id,
   value,
   computer,
+  focus,
   onFocus = noop,
   onChange = noop,
   onLeave = noop,
@@ -78,31 +80,34 @@ export const ExpressionEditorEditor = ({
     [computer, onChange]
   );
 
-  const onLeaveCallback = useCallback(
-    (direction: LeaveDirection) => {
-      if (editor) {
-        Transforms.setSelection(editor, { focus: undefined });
-      }
-      onLeave(direction);
-    },
-    [editor, onLeave]
-  );
-
   const plugins = useMemo(
     () => [
       ...configuration.plugins,
       createCodeLinePlugin(parserErrorRef),
-      createOnLeavePlugin(onLeaveCallback),
+      createOnLeavePlugin(onLeave),
     ],
-    [onLeaveCallback]
+    [onLeave]
   );
 
   useEffect(() => {
     parserErrorRef.current = parserError;
   }, [parserError]);
 
+  useEffect(() => {
+    if (focus && editor) {
+      ReactEditor.focus(editor);
+    } else if (editor) {
+      const startAnchor: BasePoint = { path: [0, 0], offset: 0 };
+      Transforms.setSelection(editor, {
+        anchor: startAnchor,
+        focus: startAnchor,
+      });
+    }
+  }, [editor, focus]);
+
   return (
     <organisms.ExpressionEditor
+      focus={!!focus}
       onFocus={onInnerFocus}
       error={parserError && parserErrorToCodeError(parserError)}
     >

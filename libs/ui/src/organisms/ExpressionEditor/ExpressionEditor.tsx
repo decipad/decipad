@@ -16,6 +16,7 @@ const errorContainerStyles = css({
 
 interface ExpressionEditorProps {
   error?: ComponentProps<typeof CodeError>;
+  focus?: boolean;
   onFocus?: () => void;
   children?: ReactNode;
 }

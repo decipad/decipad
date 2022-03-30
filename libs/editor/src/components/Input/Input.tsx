@@ -13,7 +13,7 @@ import {
   LeaveDirection,
 } from '@decipad/editor-expression-editor';
 import { ClientEventsContext } from '@decipad/client-events';
-import { FC, useCallback, useContext } from 'react';
+import { FC, useCallback, useContext, useState } from 'react';
 import { BasePoint, Editor, Transforms } from 'slate';
 import { ReactEditor, useReadOnly } from 'slate-react';
 import { useEditorRef } from '@udecode/plate';
@@ -31,6 +31,7 @@ export const Input: PlateComponent = ({
   const isReadOnly = useReadOnly();
   const computer = useComputer();
   const clientEvent = useContext(ClientEventsContext);
+  const [focus, setFocus] = useState(false);
 
   if (element?.type !== ELEMENT_INPUT) {
     throw new Error('Input is meant to render input elements');
@@ -43,6 +44,7 @@ export const Input: PlateComponent = ({
         anchor: { path: [...currentPath, 0], offset: 0 },
       });
     }
+    setFocus(true);
   }, [editor, element]);
 
   const onChangeVariableName = useElementMutatorCallback<InputElement>(
@@ -118,10 +120,11 @@ export const Input: PlateComponent = ({
               anchor: nextPoint,
               focus: nextPoint,
             });
-            ReactEditor.focus(editor);
+            setTimeout(() => ReactEditor.focus(editor), 0);
           }
         }
       }
+      setFocus(false);
     },
     [editor, element]
   );
@@ -165,6 +168,7 @@ export const Input: PlateComponent = ({
           <ExpressionEditor
             value={element.value}
             computer={computer}
+            focus={focus}
             onFocus={onFocus}
             onChange={onChangeValueWithEvent}
             onLeave={onLeave}
