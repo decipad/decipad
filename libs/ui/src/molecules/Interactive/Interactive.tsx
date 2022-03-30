@@ -23,7 +23,7 @@ const transformIdentifierName = (newValue: string): string =>
 const leftBarSize = 6;
 
 const spacingStyles = css({
-  display: 'grid',
+  display: 'flex',
   justifyContent: 'center',
 
   margin: `${blockAlignment.interactive.paddingTop} 0`,
@@ -48,6 +48,7 @@ const wrapperStyles = css({
   marginLeft: `${leftBarSize}px`,
 
   maxWidth: '324px',
+  width: '100%',
 });
 
 const widgetWrapperStyles = css({
@@ -112,27 +113,27 @@ export const Interactive = ({
   });
 
   const component = (
-    <div css={wrapperStyles}>
-      <div css={widgetWrapperStyles}>
-        <div css={nameWrapperStyles}>
-          <span css={iconWrapperStyles}>{icon}</span>
-          <input
-            {...nameInputProps}
-            css={inputStyles}
-            placeholder="VariableName"
-            readOnly={readOnly}
-            size={1}
-          />
-          {!readOnly && right && <span css={iconWrapperStyles}>{right}</span>}
-        </div>
-        {children}
+    <div css={widgetWrapperStyles}>
+      <div css={nameWrapperStyles}>
+        <span css={iconWrapperStyles}>{icon}</span>
+        <input
+          {...nameInputProps}
+          css={inputStyles}
+          placeholder="VariableName"
+          readOnly={readOnly}
+          size={1}
+        />
+        {!readOnly && right && <span css={iconWrapperStyles}>{right}</span>}
       </div>
+      {children}
     </div>
   );
 
   return (
     <div css={spacingStyles}>
-      {readOnly ? component : <AddNew onAdd={onAdd}>{component}</AddNew>}
+      <div css={wrapperStyles}>
+        {readOnly ? component : <AddNew onAdd={onAdd}>{component}</AddNew>}
+      </div>
     </div>
   );
 };
