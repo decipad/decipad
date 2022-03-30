@@ -43,6 +43,21 @@ const Index = ({ pageProps = {} }: AppProps): ReturnType<FC> => {
           rel="shortcut icon"
           type="image/x-icon"
         />
+        <meta property="og:title" content="Decipad - Make sense of numbers" />
+        <meta property="og:type" content="website" />
+        <meta property="og:image" content="/assets/preview.png" />
+        <meta property="og:url" content="https://decipad.com" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta
+          property="og:description"
+          content="A new way to create, collaborate and build anything you want using numbers. No code. No spreadsheets. No fuss."
+        />
+        <meta property="og:site_name" content="Decipad" />
+        <meta
+          name="twitter:image:alt"
+          content="Decipad - Make sense of numbers"
+        />
+        <meta name="twitter:site" content="@decipad" />
         <link href="/assets/favicon.png" rel="apple-touch-icon" />
         {process.env.NEXT_PUBLIC_HOTJAR_SITE_ID && (
           <script
