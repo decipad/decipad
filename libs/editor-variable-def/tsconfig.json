@@ -9,6 +9,7 @@
   "references": [
     { "path": "../editor-types" },
     { "path": "../editor-plugins" },
+    { "path": "../editor-utils" },
     { "path": "../language" },
     { "path": "../utils" },
     { "path": "../ui" },

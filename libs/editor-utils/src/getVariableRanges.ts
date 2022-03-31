@@ -1,10 +1,9 @@
 import { Path, Range } from 'slate';
 import { getUsedIdentifiers } from '@decipad/language';
-import { ComponentProps } from 'react';
-import { CodeVariable } from '@decipad/editor-components';
 
-type VariableInfo = Omit<ComponentProps<typeof CodeVariable>['leaf'], 'text'>;
-type RangeWithVariableInfo = Range & VariableInfo;
+type RangeWithVariableInfo = Range & {
+  readonly variableMissing?: boolean;
+};
 
 export const getVariableRanges = (
   code: string,

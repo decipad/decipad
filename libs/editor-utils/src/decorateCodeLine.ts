@@ -1,8 +1,10 @@
 import { getText, TDescendant, Decorate } from '@udecode/plate';
-import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
+import {
+  ELEMENT_CODE_LINE,
+  DECORATE_CODE_VARIABLE,
+} from '@decipad/editor-types';
 import { NodeEntry, Range } from 'slate';
 import { Computer } from '@decipad/language';
-import { DECORATE_CODE_VARIABLE } from '../../constants';
 import { getVariableRanges } from './getVariableRanges';
 import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
 

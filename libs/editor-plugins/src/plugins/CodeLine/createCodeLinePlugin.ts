@@ -1,10 +1,10 @@
 import { PlatePlugin } from '@udecode/plate';
+import { Computer } from '@decipad/language';
 import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
 import { CodeLine } from '@decipad/editor-components';
-import { Computer } from '@decipad/language';
+import { decorateCodeLine } from '@decipad/editor-utils';
 import { deserializeCodeLineHtml } from './deserializeCodeLineHtml';
 import { serializeCodeLineHtml } from './serializeCodeLineHtml';
-import { decorateCodeLine } from './decorateCodeLine';
 
 export const createCodeLinePlugin = (computer: Computer): PlatePlugin => ({
   key: ELEMENT_CODE_LINE,
