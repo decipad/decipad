@@ -17,6 +17,7 @@ const styles = css({
   ':hover, &[data-focused="true"]': {
     backgroundColor: cssVar('highlightColor'),
     boxShadow: `0px 0px 0px 8px ${cssVar('highlightColor')}`,
+    borderRadius: '6px',
   },
 });
 

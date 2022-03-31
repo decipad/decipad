@@ -59,6 +59,7 @@ const styles = css({
 const mainStyles = css({
   padding: '8px',
   width: '100%',
+  marginBottom: '32px',
 });
 
 const footerStyles = css(p13Medium, {
