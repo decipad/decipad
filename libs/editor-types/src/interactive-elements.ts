@@ -67,7 +67,7 @@ export interface ExpressionElement extends BaseElement {
   type: typeof ELEMENT_EXPRESSION;
   children: [PlainText];
 }
-export interface VariableElement extends BaseElement {
+export interface VariableDefinitionElement extends BaseElement {
   type: typeof ELEMENT_VARIABLE_DEF;
   children: [CaptionElement, ExpressionElement];
 }
@@ -77,7 +77,7 @@ export type InteractiveElement =
   | FetchElement
   | PlotElement
   | InputElement
-  | VariableElement;
+  | VariableDefinitionElement;
 
 export const interactiveElementKinds: ReadonlyArray<
   InteractiveElement['type']

@@ -1,33 +1,79 @@
+import { Element } from '@decipad/editor-types';
 import { PlateEditor, createPluginFactory, WithOverride } from '@udecode/plate';
-import { Editor, NodeEntry } from 'slate';
+import { Editor, NodeEntry, Transforms } from 'slate';
 
 type NormalizerPlugin = (editor: Editor) => (entry: NodeEntry) => boolean;
+interface NormalizerPluginProps {
+  name: string;
+  elementType: Element['type'];
+  acceptableElementProperties?: string[];
+  plugin: NormalizerPlugin;
+}
 
-const withNormalizerOverride = (plugin: NormalizerPlugin): WithOverride => {
+type NormalizerOverrideProps = Omit<NormalizerPluginProps, 'name'>;
+
+const withRemoveUnacceptableElementProperties = (
+  editor: Editor,
+  acceptableElementProperties: NormalizerPluginProps['acceptableElementProperties']
+) => {
+  const acceptable = new Set(acceptableElementProperties);
+  return (entry: NodeEntry): boolean => {
+    const [node, path] = entry;
+    const propertiesToRemove: string[] = [];
+    for (const key of Object.keys(node)) {
+      if (!acceptable.has(key)) {
+        propertiesToRemove.push(key);
+      }
+    }
+    if (propertiesToRemove.length > 0) {
+      Transforms.unsetNodes(editor, propertiesToRemove, { at: path });
+      return true;
+    }
+
+    return false;
+  };
+};
+
+const withNormalizerOverride = ({
+  plugin,
+  elementType,
+  acceptableElementProperties,
+}: NormalizerOverrideProps): WithOverride => {
   return (editor: PlateEditor) => {
     const { normalizeNode } = editor;
     const newNormalize = plugin(editor);
+
+    const removeUnacceptableElementProperties =
+      withRemoveUnacceptableElementProperties(
+        editor,
+        acceptableElementProperties
+      );
+
     // eslint-disable-next-line no-param-reassign
     editor.normalizeNode = (entry: NodeEntry) => {
-      if (newNormalize(entry)) {
-        return;
+      const [node] = entry;
+      if ((node as Element).type === elementType) {
+        if (acceptableElementProperties) {
+          if (removeUnacceptableElementProperties(entry)) {
+            return;
+          }
+        }
+        if (newNormalize(entry)) {
+          return;
+        }
       }
+
       return normalizeNode(entry);
     };
     return editor;
   };
 };
 
-interface NormalizerPluginProps {
-  name: string;
-  plugin: NormalizerPlugin;
-}
-
 export const createNormalizerPluginFactory = ({
   name,
-  plugin,
+  ...props
 }: NormalizerPluginProps): ReturnType<typeof createPluginFactory> =>
   createPluginFactory({
     key: name,
-    withOverrides: withNormalizerOverride(plugin),
+    withOverrides: withNormalizerOverride(props),
   });

@@ -134,7 +134,10 @@ export type BlockElement =
   // Special elements
   | InteractiveElement;
 type InlineElement = LinkElement;
-export type Element = BlockElement | InlineElement;
+
+type SubBlockElement = ExpressionElement | CaptionElement;
+
+export type Element = BlockElement | SubBlockElement | InlineElement;
 
 export type Editor = Omit<
   SlateEditor & PlateEditor & ReactEditor,
@@ -158,7 +161,7 @@ export type Editor = Omit<
 };
 
 type InlineDescendant = InlineElement | RichText;
-export type Descendant = Element | ExpressionElement | CaptionElement | Text;
+export type Descendant = Element | Text;
 
 type InlineChildren = Array<InlineDescendant>;
 type PlainTextChildren = [PlainText];

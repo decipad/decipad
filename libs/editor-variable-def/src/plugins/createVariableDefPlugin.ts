@@ -13,6 +13,8 @@ import { DECORATION_EXPRESSION_SYNTAX } from '../constants';
 import { VariableDef, Caption, Expression } from '../components';
 import { createNormalizeVariableDefPlugin } from './createNormalizeVariableDefPlugin';
 import { createMigrateElementInputToVariableDefPlugin } from './createMigrateElementInputToVariableDefPlugin';
+import { createNormalizeCaptionPlugin } from './createNormalizeCaptionPlugin';
+import { createNormalizeExpressionPlugin } from './createNormalizeExpressionPlugin';
 
 export const createVariableDefPlugin = (
   parseError: MutableRefObject<Parser.ParserError | undefined>
@@ -23,6 +25,8 @@ export const createVariableDefPlugin = (
   plugins: [
     createMigrateElementInputToVariableDefPlugin(),
     createNormalizeVariableDefPlugin(),
+    createNormalizeCaptionPlugin(),
+    createNormalizeExpressionPlugin(),
     {
       key: ELEMENT_CAPTION,
       isElement: true,
