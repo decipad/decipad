@@ -96,6 +96,9 @@
       "@decipad/discord-customerservice-lambda": [
         "libs/discord-customerservice-lambda/src/index.ts"
       ],
+      "@decipad/discord-decipadlanguage-lambda": [
+        "libs/discord-decipadlanguage-lambda/src/index.ts"
+      ],
       "@decipad/initial-workspace": ["libs/initial-workspace/src/index.ts"],
       "@decipad/tables": ["libs/tables/src"],
       "@decipad/client-events": ["libs/client-events/src/index.ts"],
