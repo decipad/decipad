@@ -9,6 +9,7 @@ import {
   color,
   cssVar,
   grey500,
+  p13Medium,
   p14Regular,
   setCssVar,
   transparency,
@@ -58,7 +59,7 @@ const mainStyles = css({
   padding: '8px',
 });
 
-const footerStyles = css({
+const footerStyles = css(p13Medium, {
   padding: '6px 0px 8px 16px',
   position: 'absolute',
   width: '100%',
@@ -73,15 +74,6 @@ const footerStyles = css({
   lineHeight: '136%',
   letterSpacing: '-0.008em',
   color: grey500.rgb,
-});
-
-const footerPStyles = css({
-  left: '16px',
-  top: '6px',
-  flex: 'none',
-  order: 2,
-  flexGrow: 0,
-  margin: '0px 4px',
 });
 
 interface AutoCompleteMenuProps {
