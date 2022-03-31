@@ -18,6 +18,7 @@
     { "path": "../sync-connection-lambdas" },
     { "path": "../config" },
     { "path": "../discord-customerservice-lambda" },
+    { "path": "../discord-decipadlanguage-lambda" },
     { "path": "../y-dynamodb" }
   ]
 }
