@@ -14,11 +14,17 @@ import {
 } from '@udecode/plate';
 import { Descendant, Editor } from 'slate';
 import { createNormalizeCodeBlockPlugin } from './createNormalizeCodeBlockPlugin';
+import { createNormalizeCodeLinePlugin } from '..';
 import { codeLine, emptyCodeBlock, exampleCodeBlock } from './testUtils';
+
+// Here we're testing the code block and code line normalization together
 
 let editor: PlateEditor;
 beforeEach(() => {
-  const plugins = createPlugins([createNormalizeCodeBlockPlugin()]);
+  const plugins = createPlugins([
+    createNormalizeCodeBlockPlugin(),
+    createNormalizeCodeLinePlugin(),
+  ]);
   editor = createPlateEditor({
     plugins,
   });

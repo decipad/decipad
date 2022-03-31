@@ -5,7 +5,7 @@ import { Editor, NodeEntry, Transforms } from 'slate';
 type NormalizerPlugin = (editor: Editor) => (entry: NodeEntry) => boolean;
 interface NormalizerPluginProps {
   name: string;
-  elementType: Element['type'];
+  elementType?: Element['type'];
   acceptableElementProperties?: string[];
   plugin: NormalizerPlugin;
 }
@@ -52,15 +52,17 @@ const withNormalizerOverride = ({
     // eslint-disable-next-line no-param-reassign
     editor.normalizeNode = (entry: NodeEntry) => {
       const [node] = entry;
-      if ((node as Element).type === elementType) {
-        if (acceptableElementProperties) {
-          if (removeUnacceptableElementProperties(entry)) {
-            return;
-          }
-        }
-        if (newNormalize(entry)) {
+      if (elementType && (node as Element).type !== elementType) {
+        // no match, break early
+        return normalizeNode(entry);
+      }
+      if (elementType && acceptableElementProperties) {
+        if (removeUnacceptableElementProperties(entry)) {
           return;
         }
+      }
+      if (newNormalize(entry)) {
+        return;
       }
 
       return normalizeNode(entry);

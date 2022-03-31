@@ -1,1 +1,1 @@
-export * from './createVariablePlugin';
+export * from './createVariableDefPlugin';

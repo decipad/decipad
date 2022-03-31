@@ -33,5 +33,6 @@ const normalizeColumns = (editor: Editor) => (entry: NodeEntry) => {
 
 export const createNormalizeColumnsPlugin = createNormalizerPluginFactory({
   name: 'NORMALIZE_COLUMNS_PLUGIN',
+  elementType: ELEMENT_COLUMNS,
   plugin: normalizeColumns,
 });

@@ -7,31 +7,12 @@ import {
 import { TNode, wrapNodes } from '@udecode/plate';
 import { Editor, Element, Node, NodeEntry, Text, Transforms } from 'slate';
 import { createNormalizerPluginFactory } from '../../pluginFactories';
-import { normalizeExcessProperties } from '../../utils/normalize';
 import { codeBlockToCode } from './codeBlockToCode';
 import { reconcileStatements } from './reconcileStatements';
 import { splitCodeIntoStatements } from './splitCodeIntoStatements';
 
 const normalizeCodeBlock = (editor: Editor) => (entry: NodeEntry) => {
   const [node, path] = entry as NodeEntry<TNode>;
-
-  // Code line
-  if (Element.isElement(node) && node.type === ELEMENT_CODE_LINE) {
-    for (const lineChild of Node.children(editor, path)) {
-      const [lineChildNode, lineChildPath] = lineChild as NodeEntry<TNode>;
-
-      // Children must be text
-      if (Element.isElement(lineChildNode)) {
-        Transforms.unwrapNodes(editor, { at: lineChildPath });
-        return true;
-      }
-
-      // Text must be plain
-      if (normalizeExcessProperties(editor, lineChild)) {
-        return true;
-      }
-    }
-  }
 
   // Code block
   if (Element.isElement(node) && node.type === ELEMENT_CODE_BLOCK) {
@@ -75,5 +56,6 @@ const normalizeCodeBlock = (editor: Editor) => (entry: NodeEntry) => {
 
 export const createNormalizeCodeBlockPlugin = createNormalizerPluginFactory({
   name: 'NORMALIZE_CODE_BLOCK_PLUGIN',
+  elementType: ELEMENT_CODE_BLOCK,
   plugin: normalizeCodeBlock,
 });

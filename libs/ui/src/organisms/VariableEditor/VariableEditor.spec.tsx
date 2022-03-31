@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
-import { ExpressionEditor } from '..';
+import { VariableEditor } from '..';
 
 it('renders children', async () => {
-  const { getByText } = render(<ExpressionEditor>children</ExpressionEditor>);
+  const { getByText } = render(<VariableEditor>children</VariableEditor>);
   expect(getByText('children')).toBeVisible();
 });

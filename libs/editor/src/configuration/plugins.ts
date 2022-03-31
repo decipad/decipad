@@ -5,6 +5,7 @@ import {
   createNormalizeRichTextBlockPlugin,
   createNormalizePlainTextBlockPlugin,
   createNormalizeCodeBlockPlugin,
+  createNormalizeCodeLinePlugin,
   createNormalizeColumnsPlugin,
   createNormalizeListPlugin,
   createNormalizeLinkPlugin,
@@ -22,6 +23,7 @@ import {
   createLayoutColumnsPlugin,
   createPlotPlugin,
 } from '@decipad/editor-plugins';
+import { createVariableDefPlugin } from '@decipad/editor-variable-def';
 import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import {
   createAutoformatPlugin,
@@ -41,7 +43,6 @@ import { components } from './components';
 import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
-import { createInputPlugin } from '../plugins';
 
 export const plugins = createPlugins(
   [
@@ -64,6 +65,7 @@ export const plugins = createPlugins(
     createNormalizeRichTextBlockPlugin(),
     createNormalizePlainTextBlockPlugin(),
     createNormalizeCodeBlockPlugin(),
+    createNormalizeCodeLinePlugin(),
     createNormalizeListPlugin(),
     createNormalizeLinkPlugin(),
     createNormalizeElementIdPlugin(),
@@ -90,8 +92,8 @@ export const plugins = createPlugins(
     createAutoPairsPlugin(),
 
     // inputs
-    createInputPlugin(),
     createInteractiveTablePlugin(),
+    createVariableDefPlugin(),
 
     // plots
     createPlotPlugin(),
