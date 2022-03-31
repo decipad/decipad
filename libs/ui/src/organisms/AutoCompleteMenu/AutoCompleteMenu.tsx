@@ -98,16 +98,11 @@ export const AutoCompleteMenu = ({
     },
   ];
   const groupsWithItemsFiltered = groups.map(({ items, ...group }) => {
-    const groupMatchesSearch = group.title
-      .toLowerCase()
-      .includes(search.toLowerCase());
-    const matchingItems = groupMatchesSearch
-      ? items
-      : items.filter(({ identifier }) =>
-          [identifier].some((term) =>
-            term.toLowerCase().includes(search.toLowerCase())
-          )
-        );
+    const matchingItems = items.filter(({ identifier }) =>
+      [identifier].some((term) =>
+        term.toLowerCase().includes(search.toLowerCase())
+      )
+    );
     return { ...group, matchingItems };
   });
   const matchingIdentifiers = groupsWithItemsFiltered
