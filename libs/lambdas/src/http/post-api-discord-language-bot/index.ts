@@ -1,4 +1,4 @@
-import { handleRequest } from '@decipad/discord-customerservice-lambda';
+import { handleRequest } from '@decipad/discord-decipadlanguage-lambda';
 import handle from '../handle';
 
 export const handler = handle(async (event) => {
