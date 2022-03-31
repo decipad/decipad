@@ -39,7 +39,7 @@ import {
 import {
   getAllBlockLocations,
   getDefinedSymbol,
-  getGoodBlocks,
+  getValidParsedBlocks,
   getStatement,
 } from './utils';
 import { getDelayedBlockId } from './delayErrors';
@@ -280,8 +280,8 @@ export class Computer {
     const newParse = updateParse(program, this.previouslyParsed);
 
     this.computationRealm.evictCache({
-      oldBlocks: getGoodBlocks(this.previouslyParsed),
-      newBlocks: getGoodBlocks(newParse),
+      oldBlocks: getValidParsedBlocks(this.previouslyParsed),
+      newBlocks: getValidParsedBlocks(newParse),
       oldExternalData: this.previousExternalData,
       newExternalData,
     });
@@ -304,9 +304,9 @@ export class Computer {
       );
       this.computing = true;
       const blocks = this.ingestComputeRequest(req);
-      const goodBlocks = getGoodBlocks(blocks);
+      const program = getValidParsedBlocks(blocks);
       const computeResults = await computeProgram(
-        goodBlocks,
+        program,
         this.computationRealm
       );
 
@@ -324,6 +324,10 @@ export class Computer {
       }
 
       updates.push(...resultsToUpdates(computeResults));
+      for(const up of updates){
+          // TODO remove visibleVariables from inside the thing
+        up.visibleVariables = getVisibleVariables(blocks, up.blockId, this.computationRealm.inferContext);
+      }
 
       return {
         type: 'compute-response',
@@ -370,7 +374,7 @@ export class Computer {
     location: ValueLocation,
     stopIfNotFound = true
   ): AutocompleteName[] {
-    const program = getGoodBlocks(this.previouslyParsed);
+    const program = getValidParsedBlocks(this.previouslyParsed);
     return Array.from(
       findNames(this.computationRealm, program, location, stopIfNotFound)
     );

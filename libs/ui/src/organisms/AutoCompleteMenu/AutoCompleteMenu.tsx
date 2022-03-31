@@ -23,7 +23,7 @@ type AutoCompleteGroup = Omit<
   ComponentProps<typeof AutoCompleteMenuGroup>,
   'children'
 > & {
-  readonly items: ReadonlyArray<AutoCompleteItem>;
+  readonly items: ReadonlyArray<{kind: 'variable', identifier: string}>;
 };
 type AutoCompleteItem = Omit<
   ComponentProps<typeof AutoCompleteMenuItem>,
@@ -48,6 +48,7 @@ const styles = css({
   maxHeight: '293px',
   background: '#FFFFFF',
   boxSizing: 'border-box',
+  zIndex: 10,
 
   ':empty::before': {
     ...p14Regular,
@@ -76,7 +77,7 @@ const footerStyles = css(p13Medium, {
 });
 
 interface AutoCompleteMenuProps {
-  readonly identifiers: AutocompleteName[];
+  readonly identifiers: {kind: 'variable', identifier: string}[];
   readonly onExecute?: (identifier: string) => void;
   readonly search?: string;
 }
@@ -86,14 +87,16 @@ export const AutoCompleteMenu = ({
 }: AutoCompleteMenuProps): ReturnType<FC> => {
   const editor = useEditorState();
 
+  console.log({identifiers})
+
   const groups: ReadonlyArray<AutoCompleteGroup> = [
     {
       title: 'Variables',
       items: identifiers
         .filter((i) => i.kind === 'variable')
         .map((i) => ({
-          identifier: i.name,
-          kind: 'variable',
+          identifier: i.identifier,
+          kind: 'variable' as const,
         })),
     },
   ];

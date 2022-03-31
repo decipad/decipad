@@ -56,6 +56,7 @@ export interface IdentifiedResult {
   error?: ParserError;
   isSyntaxError: boolean;
   results: InBlockResult[];
+  visibleVariables?: ReadonlySet<string>;
 }
 
 export interface InBlockResult extends Result {

@@ -121,7 +121,7 @@ export const getDefinedSymbol = (stmt: AST.Statement) => {
   }
 };
 
-export const getGoodBlocks = (parsed: ParseRet[]) =>
+export const getValidParsedBlocks = (parsed: ParseRet[]) =>
   parsed.flatMap((b) => {
     if (b.type === 'identified-block') return [b.block];
     else return [];

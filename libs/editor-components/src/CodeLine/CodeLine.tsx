@@ -25,16 +25,24 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
 
   const { id: lineId } = element;
   const line = useResult(lineId);
-  const identifiers = computer.getNamesDefinedBefore([lineId, 0]);
+  const lineResult = line?.results[0];
+
+  //const identifiers = computer.getNamesDefinedBefore([lineId, 0]);
+
+  //const idSet = computer.results.getValue().blockResults?.[lineId]?.results?.[0].visibleVariables;
+  //const identifiers = idSet ? Array.from(idSet) : [];
+  console.log({line})
+  const idSet = line?.visibleVariables;
+  const identifiers = idSet ? Array.from(idSet).map(i => ({kind:'variable' as const, identifier: i})) : [];
 
   const editor = useEditorState();
   const elementPath = ReactEditor.findPath(editor, element);
   const text = Editor.string(editor, elementPath);
+  
   const search = /\b(\w+)$/.exec(text)?.[1];
   const focused = useFocused();
   const showAutoComplete = selected && focused && search;
 
-  const lineResult = line?.results[0];
   const statement = computer.getStatement(lineId, 0);
   const syntaxError = getSyntaxError(line);
 
