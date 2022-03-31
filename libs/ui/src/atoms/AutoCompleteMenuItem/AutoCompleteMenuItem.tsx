@@ -13,25 +13,23 @@ const styles = css({
   columnGap: '4px',
   padding: '6px',
   margin: '2px 0',
+  clipPath: 'inset(-8px -8px -8px -8px round 8px)',
+  ':hover, &[data-focused="true"]': {
+    backgroundColor: cssVar('highlightColor'),
+    boxShadow: `0px 0px 0px 8px ${cssVar('highlightColor')}`,
+  },
 });
 
-const iconStyles = {
+const iconStyles = css(setCssVar('normalTextColor', teal600.rgb), {
   width: '16px',
   height: '16px',
-
   display: 'grid',
-
   borderRadius: '6px',
-};
+});
 const textStyles = css({
   display: 'grid',
   textAlign: 'start',
   rowGap: '6px',
-});
-
-const variableIconStyles = css({
-  ...iconStyles,
-  ...setCssVar('currentTextColor', teal600.rgb),
 });
 
 interface AutoCompleteMenuItemProps {
@@ -73,7 +71,7 @@ export const AutoCompleteMenuItem = ({
       }}
       data-focused={focused}
     >
-      <span css={variableIconStyles}>
+      <span css={iconStyles}>
         <Text />
       </span>
       <div css={textStyles}>

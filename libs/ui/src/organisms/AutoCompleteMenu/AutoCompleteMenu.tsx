@@ -8,6 +8,7 @@ import { AutoCompleteMenuGroup } from '../../molecules';
 import {
   color,
   cssVar,
+  grey100,
   grey500,
   p13Medium,
   p14Regular,
@@ -39,7 +40,7 @@ const styles = css({
 
   backgroundColor: cssVar('backgroundColor'),
   border: `1px solid ${cssVar('strongHighlightColor')}`,
-//border: '1px solid #ECF0F6',
+  // border: '1px solid #ECF0F6',
   borderRadius: '0px 12px 12px 12px',
   boxShadow: `0px 3px 24px -4px ${transparency(color(18, 18, 22), 0.08).rgba}`,
   position: 'absolute',
@@ -57,6 +58,7 @@ const styles = css({
 
 const mainStyles = css({
   padding: '8px',
+  width: '100%',
 });
 
 const footerStyles = css(p13Medium, {
@@ -64,14 +66,10 @@ const footerStyles = css(p13Medium, {
   position: 'absolute',
   width: '100%',
   bottom: '0px',
-  background: '#F5F7FA',
+  height: '32px',
+  background: grey100.rgb,
   boxShadow: '0px -1px 0px #ECF0F6',
   margin: '0px 0px',
-  fontFamily: 'Inter',
-  fontStyle: 'normal',
-  fontWeight: 500,
-  fontSize: '13px',
-  lineHeight: '136%',
   letterSpacing: '-0.008em',
   color: grey500.rgb,
 });
@@ -163,10 +161,10 @@ export const AutoCompleteMenu = ({
                   {...item}
                   key={item.identifier}
                   focused={focusedItem === item.identifier}
-                  //onExecute={() => {
-                  //  editor.deleteBackward('word');
-                  //  editor.insertText(item.identifier);
-                  //}}
+                  onExecute={() => {
+                    editor.deleteBackward('word');
+                    editor.insertText(item.identifier);
+                  }}
                 />
               ))}
             </AutoCompleteMenuGroup>

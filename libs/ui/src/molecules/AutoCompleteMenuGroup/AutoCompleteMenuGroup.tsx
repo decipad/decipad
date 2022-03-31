@@ -2,15 +2,12 @@ import { Children, FC, ReactNode } from 'react';
 import { isElement } from 'react-is';
 import { css } from '@emotion/react';
 import { AutoCompleteMenuItem } from '../../atoms';
-import { cssVar, grey400, p13Medium, setCssVar } from '../../primitives';
+import { grey400, p13Medium } from '../../primitives';
 
-const titleStyles = css(
-  p13Medium,
-  {
-    padding: '8px 8px 4px',
-    color: grey400.rgb
-  }
-);
+const titleStyles = css(p13Medium, {
+  padding: '8px 8px 4px',
+  color: grey400.rgb,
+});
 
 const itemsStyles = css({
   padding: '8px 4px',
