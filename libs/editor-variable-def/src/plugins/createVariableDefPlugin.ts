@@ -1,5 +1,4 @@
-import { MutableRefObject } from 'react';
-import { PlatePlugin } from '@udecode/plate';
+import { createPluginFactory, PlatePlugin } from '@udecode/plate';
 import {
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
@@ -7,7 +6,6 @@ import {
 } from '@decipad/editor-types';
 import { getSyntaxErrorRanges } from '@decipad/editor-utils';
 import { atoms } from '@decipad/ui';
-import { Parser } from '@decipad/language';
 import { decorateCodeLine } from './decorateCodeLine';
 import { DECORATION_EXPRESSION_SYNTAX } from '../constants';
 import { VariableDef, Caption, Expression } from '../components';
@@ -16,9 +14,7 @@ import { createMigrateElementInputToVariableDefPlugin } from './createMigrateEle
 import { createNormalizeCaptionPlugin } from './createNormalizeCaptionPlugin';
 import { createNormalizeExpressionPlugin } from './createNormalizeExpressionPlugin';
 
-export const createVariableDefPlugin = (
-  parseError: MutableRefObject<Parser.ParserError | undefined>
-): PlatePlugin => ({
+export const createVariableDefPlugin = createPluginFactory({
   key: ELEMENT_VARIABLE_DEF,
   isElement: true,
   component: VariableDef,
