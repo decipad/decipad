@@ -16,7 +16,8 @@ function App({ Component, pageProps }: AppProps): ReturnType<FC> {
           images: [
             {
               url: 'https://uploads-ssl.webflow.com/61dda5267f2552f1a1c52b1f/61deeb588a487ba23a83cefd_Social%20—%20OG%20Image.png',
-              type: 'image/png',
+              width: 1200,
+              height: 630,
               alt: 'Decipad cover image',
             },
           ],
