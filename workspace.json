@@ -1175,29 +1175,29 @@
         }
       }
     },
-    "editor-expression-editor": {
-      "root": "libs/editor-expression-editor",
-      "sourceRoot": "libs/editor-expression-editor/src",
+    "editor-variable-def": {
+      "root": "libs/editor-variable-def",
+      "sourceRoot": "libs/editor-variable-def/src",
       "projectType": "library",
       "targets": {
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/editor-expression-editor/**/*.ts"],
+            "lintFilePatterns": ["libs/editor-variable-def/**/*.ts"],
             "maxWarnings": 0
           }
         },
         "typecheck": {
           "executor": "@nrwl/workspace:run-commands",
           "options": {
-            "command": "yarn tsc -b libs/editor-expression-editor"
+            "command": "yarn tsc -b libs/editor-variable-def"
           }
         },
         "test": {
           "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/editor-expression-editor"],
+          "outputs": ["coverage/libs/editor-variable-def"],
           "options": {
-            "jestConfig": "libs/editor-expression-editor/jest.config.js"
+            "jestConfig": "libs/editor-variable-def/jest.config.js"
           }
         }
       }

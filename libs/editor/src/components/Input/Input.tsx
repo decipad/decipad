@@ -8,10 +8,7 @@ import {
   PlateComponent,
 } from '@decipad/editor-types';
 import { organisms } from '@decipad/ui';
-import {
-  ExpressionEditor,
-  LeaveDirection,
-} from '@decipad/editor-expression-editor';
+import { ExpressionEditor, LeaveDirection } from '@decipad/editor-variable';
 import { ClientEventsContext } from '@decipad/client-events';
 import { FC, useCallback, useContext, useState } from 'react';
 import { BasePoint, Editor, Transforms } from 'slate';

@@ -21,21 +21,21 @@ const placeholderStyles = css({
   },
 });
 
-interface EditableExpressionProps {
-  focused: boolean;
+interface VariableDefProps {
+  focused?: boolean;
+  empty?: boolean;
   children: ReactNode;
-  content: string;
 }
 
-export const EditableExpression = ({
-  focused,
+export const VariableDef = ({
   children,
-  content,
-}: EditableExpressionProps): ReturnType<FC> => {
+  empty,
+  focused,
+}: VariableDefProps): ReturnType<FC> => {
   return (
     <div
       css={[inputStyles, placeholderStyles]}
-      aria-placeholder={!content && focused ? '1 km' : ''}
+      aria-placeholder={empty && focused ? '1 km' : ''}
     >
       {children}
     </div>

@@ -1,4 +1,3 @@
-import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode, ComponentProps } from 'react';
 import { CodeError } from '../../atoms';
@@ -14,21 +13,17 @@ const errorContainerStyles = css({
   justifySelf: 'center',
 });
 
-interface ExpressionEditorProps {
+interface VariableEditorProps {
   error?: ComponentProps<typeof CodeError>;
-  focus?: boolean;
-  onFocus?: () => void;
   children?: ReactNode;
 }
 
-export const ExpressionEditor = ({
+export const VariableEditor = ({
   error,
-  onFocus = noop,
   children,
-}: ExpressionEditorProps): ReturnType<FC> => {
+}: VariableEditorProps): ReturnType<FC> => {
   return (
     <div
-      onFocus={onFocus}
       css={[
         baseWrapperStyles,
         { gridTemplateColumns: error ? '1fr 24px' : '1fr' },

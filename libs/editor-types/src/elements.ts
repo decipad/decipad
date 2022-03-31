@@ -27,6 +27,7 @@ import {
   ELEMENT_PLOT,
   MarkKind,
 } from '.';
+import { CaptionElement, ExpressionElement } from './interactive-elements';
 
 // Defining specific elements
 
@@ -157,7 +158,7 @@ export type Editor = Omit<
 };
 
 type InlineDescendant = InlineElement | RichText;
-export type Descendant = Element | Text;
+export type Descendant = Element | ExpressionElement | CaptionElement | Text;
 
 type InlineChildren = Array<InlineDescendant>;
 type PlainTextChildren = [PlainText];

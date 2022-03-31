@@ -1,23 +1,41 @@
 import { MutableRefObject } from 'react';
 import { PlatePlugin } from '@udecode/plate';
-import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
+import {
+  ELEMENT_CAPTION,
+  ELEMENT_EXPRESSION,
+  ELEMENT_VARIABLE_DEF,
+} from '@decipad/editor-types';
 import { getSyntaxErrorRanges } from '@decipad/editor-utils';
 import { atoms } from '@decipad/ui';
 import { Parser } from '@decipad/language';
 import { decorateCodeLine } from './decorateCodeLine';
-import { DECORATION_CODE_SYNTAX } from '../constants';
-import { EditableExpression } from '../components';
+import { DECORATION_EXPRESSION_SYNTAX } from '../constants';
+import { VariableDef, Caption, Expression } from '../components';
+import { createNormalizeVariableDefPlugin } from './createNormalizeVariableDefPlugin';
+import { createMigrateElementInputToVariableDefPlugin } from './createMigrateElementInputToVariableDefPlugin';
 
-export const createCodeLinePlugin = (
+export const createVariableDefPlugin = (
   parseError: MutableRefObject<Parser.ParserError | undefined>
 ): PlatePlugin => ({
-  key: ELEMENT_CODE_LINE,
+  key: ELEMENT_VARIABLE_DEF,
   isElement: true,
-  component: EditableExpression,
+  component: VariableDef,
   plugins: [
+    createMigrateElementInputToVariableDefPlugin(),
+    createNormalizeVariableDefPlugin(),
     {
-      key: DECORATION_CODE_SYNTAX,
-      type: DECORATION_CODE_SYNTAX,
+      key: ELEMENT_CAPTION,
+      isElement: true,
+      component: Caption,
+    },
+    {
+      key: ELEMENT_EXPRESSION,
+      isElement: true,
+      component: Expression,
+    },
+    {
+      key: DECORATION_EXPRESSION_SYNTAX,
+      type: DECORATION_EXPRESSION_SYNTAX,
       isLeaf: true,
       decorate: () => {
         const codeLineDecorator = decorateCodeLine();
