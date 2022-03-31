@@ -33,6 +33,7 @@ get /api/externaldatasources/:id/data
 get /api/pads/:padid/attachments/:attachmentid
 get /api/pads/:padid/export
 post /api/discord
+post /api/discord-language-bot
 get /api/ws
 
 @static
