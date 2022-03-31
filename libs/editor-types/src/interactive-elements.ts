@@ -5,6 +5,7 @@ import {
   ELEMENT_PLOT,
   Node,
   BaseElement,
+  SubBlockElement,
   TableData,
   EmptyText,
   PlainText,
@@ -67,9 +68,12 @@ export interface ExpressionElement extends BaseElement {
   type: typeof ELEMENT_EXPRESSION;
   children: [PlainText];
 }
-export interface VariableDefinitionElement extends BaseElement {
+export interface VariableDefinitionElement<
+  C extends SubBlockElement = CaptionElement,
+  E extends SubBlockElement = ExpressionElement
+> extends BaseElement {
   type: typeof ELEMENT_VARIABLE_DEF;
-  children: [CaptionElement, ExpressionElement];
+  children: [C, E];
 }
 
 export type InteractiveElement =

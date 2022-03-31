@@ -57,7 +57,7 @@ export const plugins = createPlugins(
     // Layout blocks
     createLayoutColumnsPlugin(),
 
-    // structure enforcement
+    // // structure enforcement
     createNodeIdPlugin({ options: { idCreator: nanoid } }),
     createNormalizeEditorPlugin(),
     createNormalizeVoidPlugin(),

@@ -8,6 +8,7 @@ const normalize =
   ([node, path]: NodeEntry): boolean => {
     const replacement = inputElementToVariableDef(node as InputElement);
     Transforms.delete(editor, { at: path });
+    console.log('migrating to replacement', replacement, path);
     Transforms.insertNodes(editor, replacement, { at: path });
     return true;
   };

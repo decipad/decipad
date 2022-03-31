@@ -1,4 +1,4 @@
-import { PlateEditor } from '@udecode/plate';
+import { PlateEditor, WithOptional } from '@udecode/plate';
 import {
   Editor as SlateEditor,
   Element as SlateElement,
@@ -27,6 +27,7 @@ import {
   ELEMENT_PLOT,
   MarkKind,
 } from '.';
+import { ELEMENT_VARIABLE_DEF } from './element-kinds';
 import { CaptionElement, ExpressionElement } from './interactive-elements';
 
 // Defining specific elements
@@ -135,7 +136,10 @@ export type BlockElement =
   | InteractiveElement;
 type InlineElement = LinkElement;
 
-type SubBlockElement = ExpressionElement | CaptionElement;
+export type SubBlockElement = WithOptional<
+  ExpressionElement | CaptionElement,
+  'id'
+>;
 
 export type Element = BlockElement | SubBlockElement | InlineElement;
 
@@ -189,4 +193,5 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_FETCH,
   ELEMENT_PLOT,
   ELEMENT_COLUMNS,
+  ELEMENT_VARIABLE_DEF,
 ];
