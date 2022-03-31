@@ -231,6 +231,26 @@
         }
       }
     },
+    "discord-decipadlanguage-lambda": {
+      "root": "libs/discord-decipadlanguage-lambda",
+      "sourceRoot": "libs/discord-decipadlanguage-lambda/src",
+      "projectType": "library",
+      "targets": {
+        "lint": {
+          "executor": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": ["libs/discord-decipadlanguage-lambda/**/*.ts"],
+            "maxWarnings": 0
+          }
+        },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": {
+            "command": "yarn tsc -b libs/discord-decipadlanguage-lambda"
+          }
+        }
+      }
+    },
     "docs": {
       "root": "apps/docs",
       "sourceRoot": "apps/docs/src",
