@@ -16,20 +16,12 @@ import {
   transparency,
 } from '../../primitives';
 
-const IDENTIFIER_KINDS = ['variable'] as const;
-type AutoCompleteIdentifierKinds = typeof IDENTIFIER_KINDS[number];
 
 type AutoCompleteGroup = Omit<
   ComponentProps<typeof AutoCompleteMenuGroup>,
   'children'
 > & {
   readonly items: ReadonlyArray<{kind: 'variable', identifier: string}>;
-};
-type AutoCompleteItem = Omit<
-  ComponentProps<typeof AutoCompleteMenuItem>,
-  'focused' | 'onExecute'
-> & {
-  readonly kind: AutoCompleteIdentifierKinds;
 };
 
 const styles = css({
@@ -163,6 +155,7 @@ export const AutoCompleteMenu = ({
                   onExecute={() => {
                     editor.deleteBackward('word');
                     editor.insertText(item.identifier);
+                    editor.insertText(' ');
                   }}
                 />
               ))}
