@@ -1,6 +1,6 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { ComponentProps, FC, ReactNode } from 'react';
+import { Children, ComponentProps, FC, ReactNode } from 'react';
 import { AddNew } from '../../atoms';
 import { Ellipsis } from '../../icons';
 import {
@@ -9,6 +9,7 @@ import {
   cssVar,
   grey300,
   grey700,
+  setCssVar,
   transparency,
 } from '../../primitives';
 import { blockAlignment } from '../../styles';
@@ -50,12 +51,21 @@ const widgetWrapperStyles = css({
   display: 'grid',
   gap: '9px',
   padding: '12px',
-  overflow: 'hidden',
 });
 
-const inputStyles = css({
-  float: 'right',
+const headerWrapperStyles = css({
+  display: 'inline-flex',
+  gridAutoColumns: 'auto',
 });
+
+const iconWrapperStyles = css(
+  setCssVar('currentTextColor', cssVar('weakTextColor')),
+  {
+    display: 'grid',
+    height: '20px',
+    width: '20px',
+  }
+);
 
 interface InteractiveProps
   extends Pick<ComponentProps<typeof AddNew>, 'onAdd'> {
@@ -75,23 +85,32 @@ export const VariableEditor = ({
   onCopy = noop,
   onDelete = noop,
 }: InteractiveProps): ReturnType<FC> => {
+  const childrenArray = Children.toArray(children);
+  if (childrenArray.length !== 2) {
+    throw new Error('expected to have 2 children');
+  }
   return (
     <div css={spacingStyles}>
       <div css={wrapperStyles}>
         <div css={widgetWrapperStyles}>
-          <div contentEditable={false} css={inputStyles}>
-            <InteractiveInputMenu
-              onConvert={onConvert}
-              onCopy={onCopy}
-              onDelete={onDelete}
-              trigger={
-                <button css={{ border: '1px solid red' }}>
-                  <Ellipsis />
-                </button>
-              }
-            />
+          <div css={headerWrapperStyles}>
+            <div css={{ alignSelf: 'start', flexGrow: 2 }}>
+              {childrenArray[0]}
+            </div>
+            <div contentEditable={false} css={iconWrapperStyles}>
+              <InteractiveInputMenu
+                onConvert={onConvert}
+                onCopy={onCopy}
+                onDelete={onDelete}
+                trigger={
+                  <button>
+                    <Ellipsis />
+                  </button>
+                }
+              />
+            </div>
           </div>
-          {children}
+          {childrenArray[1]}
         </div>
       </div>
       {!readOnly && <AddNew onAdd={onAdd}></AddNew>}
