@@ -1,4 +1,5 @@
 export * from './AutoFormatCodeBlock/createAutoFormatCodeBlockPlugin';
+export * from './AutoCompleteMenuAnchor';
 export * from './AutoPairs/createAutoPairsPlugin';
 export * from './CodeVariableHighlight';
 export * from './CodeBlock';

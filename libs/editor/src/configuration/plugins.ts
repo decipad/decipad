@@ -12,6 +12,7 @@ import {
   createNormalizeTextPlugin,
   createSoftBreakPlugin,
   createMarksPlugins,
+  createAutoCompleteMenuAnchorPlugin,
   createAutoFormatCodeBlockPlugin,
   createAutoPairsPlugin,
   createLinkPlugin,
@@ -88,6 +89,7 @@ export const plugins = createPlugins(
 
     // code editing
     createCodeVariableHighlightPlugin(),
+    createAutoCompleteMenuAnchorPlugin(),
     createSyntaxErrorHighlightPlugin(),
     createAutoPairsPlugin(),
 
