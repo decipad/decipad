@@ -1,8 +1,10 @@
 import { isElement, ELEMENT_EXPRESSION } from '@decipad/editor-types';
 import { getSyntaxErrorRanges } from '@decipad/editor-utils';
-import { tokenize, Token } from '@decipad/language';
+import { tokenize, Token, Computer } from '@decipad/language';
+import { Decorate } from '@udecode/plate';
 import { Node, NodeEntry, Path, Range } from 'slate';
 import { DECORATION_EXPRESSION_SYNTAX } from '../constants';
+import { expressionFromEditorSource } from './expressionFromEditorSource';
 
 export interface CodeSyntaxRange extends Range {
   tokenType: string;
@@ -25,9 +27,9 @@ const withTokenToRange =
     return undefined;
   };
 
-const syntaxDecorations = ([node, path]: NodeEntry): Range[] => {
-  const ranges: CodeSyntaxRange[] = [];
+const syntaxDecorations = ([node, path]: NodeEntry): Range[] | undefined => {
   if (isElement(node) && node.type === ELEMENT_EXPRESSION) {
+    const ranges: CodeSyntaxRange[] = [];
     const tokenToRange = withTokenToRange([...path, 0]);
     for (const token of tokenize(Node.string(node))) {
       const range = tokenToRange(token);
@@ -35,22 +37,36 @@ const syntaxDecorations = ([node, path]: NodeEntry): Range[] => {
         ranges.push(range);
       }
     }
+    return ranges;
   }
-  return ranges;
+  return undefined;
 };
 
-const errorDecorations = (entry: NodeEntry): Range[] => {
-  const [, path] = entry;
-  return getSyntaxErrorRanges(path, {
-    blockId: '',
-    // error,
-    isSyntaxError: true,
-    results: [],
-  });
-};
+const withErrorDecorations =
+  (computer: Computer) =>
+  ([node, path]: NodeEntry): Range[] | undefined => {
+    if (isElement(node) && node.type === ELEMENT_EXPRESSION) {
+      const { error } = expressionFromEditorSource(computer, Node.string(node));
 
-export const decorateExpression =
-  () =>
-  (entry: NodeEntry): Range[] => {
-    return syntaxDecorations(entry).concat(errorDecorations(entry));
+      return getSyntaxErrorRanges(path, {
+        blockId: '',
+        error,
+        isSyntaxError: true,
+        results: [],
+      });
+    }
+    return undefined;
   };
+
+export const decorateExpression = (computer: Computer): Decorate => {
+  const errorDecorations = withErrorDecorations(computer);
+  return () =>
+    (entry: NodeEntry): Range[] | undefined => {
+      const syntax = syntaxDecorations(entry);
+      const error = errorDecorations(entry);
+      if (!syntax && !error) {
+        return undefined;
+      }
+      return (syntax || []).concat(error || []);
+    };
+};

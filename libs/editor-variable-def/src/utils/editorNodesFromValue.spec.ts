@@ -1,4 +1,4 @@
-import { editorNodesFromValue } from '.';
+import { editorNodesFromValue } from './editorNodesFromValue';
 
 it('puts the text into a line node', () => {
   expect(editorNodesFromValue('id', '123 bananas')).toMatchInlineSnapshot(`

@@ -1,9 +1,10 @@
-import { createPluginFactory } from '@udecode/plate';
+import { PlatePlugin } from '@udecode/plate';
 import {
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
   ELEMENT_VARIABLE_DEF,
 } from '@decipad/editor-types';
+import { Computer } from '@decipad/language';
 import { DECORATION_EXPRESSION_SYNTAX } from '../constants';
 import { VariableDef, Caption, Expression } from '../components';
 import { createNormalizeVariableDefPlugin } from './createNormalizeVariableDefPlugin';
@@ -12,7 +13,7 @@ import { createNormalizeCaptionPlugin } from './createNormalizeCaptionPlugin';
 import { createNormalizeExpressionPlugin } from './createNormalizeExpressionPlugin';
 import { decorateExpression } from '../utils/decorateExpression';
 
-export const createVariableDefPlugin = createPluginFactory({
+export const createVariableDefPlugin = (computer: Computer): PlatePlugin => ({
   key: ELEMENT_VARIABLE_DEF,
   isElement: true,
   component: VariableDef,
@@ -35,7 +36,7 @@ export const createVariableDefPlugin = createPluginFactory({
       key: DECORATION_EXPRESSION_SYNTAX,
       type: DECORATION_EXPRESSION_SYNTAX,
       isLeaf: true,
-      decorate: decorateExpression,
+      decorate: decorateExpression(computer),
     },
   ],
 });

@@ -1,14 +1,10 @@
 import { Computer } from '@decipad/language';
-import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
-import { Node } from 'slate';
 import Fraction from '@decipad/fraction';
-import { expressionFromEditorNodes } from '.';
+import { expressionFromEditorSource } from './expressionFromEditorSource';
 
 it('turns an editor node into an expression', () => {
   expect(
-    expressionFromEditorNodes(new Computer(), [
-      { type: ELEMENT_CODE_LINE, children: [{ text: '123 bananas' }] } as Node,
-    ])
+    expressionFromEditorSource(new Computer(), '123 bananas')
   ).toMatchObject({
     error: undefined,
     expression: {

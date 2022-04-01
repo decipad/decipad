@@ -1,4 +1,6 @@
 import { ELEMENT_EXPRESSION } from '@decipad/editor-types';
+import { Computer } from '@decipad/language';
+import { PlateEditor, WithPlatePlugin } from '@udecode/plate';
 import { decorateExpression } from './decorateExpression';
 
 it('decorates code line', () => {
@@ -11,7 +13,12 @@ it('decorates code line', () => {
     ],
   };
   const path = [0];
-  expect(decorateExpression()([node, path])).toMatchInlineSnapshot(`
+  expect(
+    decorateExpression(new Computer())(
+      {} as unknown as PlateEditor,
+      {} as unknown as WithPlatePlugin
+    )([node, path])
+  ).toMatchInlineSnapshot(`
     Array [
       Object {
         "anchor": Object {
