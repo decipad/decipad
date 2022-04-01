@@ -35,6 +35,13 @@ const normalize =
       return true;
     }
 
+    if ((node.children[0] as Element).type !== ELEMENT_CAPTION) {
+      Transforms.setNodes(editor, { type: ELEMENT_CAPTION } as Partial<Node>, {
+        at: [...path, 0],
+      });
+      return true;
+    }
+
     if (node.children.length < 2) {
       Transforms.insertNodes(
         editor,
@@ -45,6 +52,22 @@ const normalize =
         } as Node,
         { at: [...path, 1] }
       );
+      return true;
+    }
+
+    if ((node.children[1] as Element).type !== ELEMENT_EXPRESSION) {
+      Transforms.setNodes(
+        editor,
+        { type: ELEMENT_EXPRESSION } as Partial<Node>,
+        {
+          at: [...path, 0],
+        }
+      );
+      return true;
+    }
+
+    if (node.children.length > 2) {
+      Transforms.delete(editor, { at: [...path, 2] });
       return true;
     }
 

@@ -5,7 +5,7 @@ import {
   ELEMENT_VARIABLE_DEF,
 } from '@decipad/editor-types';
 import { Computer } from '@decipad/language';
-import { decorateCodeLine } from '@decipad/editor-utils';
+import { decorateTextSyntax } from '@decipad/editor-utils';
 import { DECORATION_EXPRESSION_SYNTAX } from '../constants';
 import { VariableDef, Caption, Expression } from '../components';
 import { createNormalizeVariableDefPlugin } from './createNormalizeVariableDefPlugin';
@@ -36,7 +36,7 @@ export const createVariableDefPlugin = (computer: Computer): PlatePlugin => ({
       key: DECORATION_EXPRESSION_SYNTAX,
       type: DECORATION_EXPRESSION_SYNTAX,
       isLeaf: true,
-      decorate: decorateCodeLine(computer),
+      decorate: decorateTextSyntax(computer, ELEMENT_EXPRESSION),
     },
   ],
 });

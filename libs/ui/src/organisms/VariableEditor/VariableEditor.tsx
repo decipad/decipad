@@ -86,9 +86,6 @@ export const VariableEditor = ({
   onDelete = noop,
 }: InteractiveProps): ReturnType<FC> => {
   const childrenArray = Children.toArray(children);
-  if (childrenArray.length !== 2) {
-    throw new Error('expected to have 2 children');
-  }
   return (
     <div css={spacingStyles}>
       <div css={wrapperStyles}>

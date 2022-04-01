@@ -7,4 +7,4 @@ export * from './codeBlock';
 export * from './pluginStore';
 export * from './layout';
 export * from './getSyntaxErrorRanges';
-export * from './decorateCodeLine';
+export * from './decorateTextSyntax';
