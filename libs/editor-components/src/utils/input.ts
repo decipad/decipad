@@ -1,22 +1,14 @@
 import {
-  CaptionElement,
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
   ELEMENT_VARIABLE_DEF,
-  ExpressionElement,
   VariableDefinitionElement,
 } from '@decipad/editor-types';
 import { insertNodes, TDescendant, TEditor } from '@udecode/plate';
 import { Path } from 'slate';
 import { requirePathBelowBlock } from '@decipad/editor-utils';
 
-const inputElement: Omit<
-  VariableDefinitionElement<
-    Omit<CaptionElement, 'id'>,
-    Omit<ExpressionElement, 'id'>
-  >,
-  'id'
-> = {
+const inputElement = {
   type: ELEMENT_VARIABLE_DEF,
   children: [
     {
@@ -28,7 +20,7 @@ const inputElement: Omit<
       children: [{ text: '' }],
     },
   ],
-};
+} as VariableDefinitionElement;
 
 export const insertInputBelow = (editor: TEditor, path: Path): void => {
   insertNodes<TDescendant>(editor, inputElement, {

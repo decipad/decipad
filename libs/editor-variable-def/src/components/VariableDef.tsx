@@ -11,7 +11,6 @@ export const VariableDef: PlateComponent = ({
       `Variable should be used to display only ${ELEMENT_VARIABLE_DEF} elements`
     );
   }
-  console.log('variable def', element);
   return (
     <div {...attributes}>
       <organisms.VariableEditor>{children}</organisms.VariableEditor>

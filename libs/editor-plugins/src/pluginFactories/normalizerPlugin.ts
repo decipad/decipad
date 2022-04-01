@@ -12,11 +12,18 @@ interface NormalizerPluginProps {
 
 type NormalizerOverrideProps = Omit<NormalizerPluginProps, 'name'>;
 
+const EXPECTED_ELEMENT_PROPERTIES = ['type', 'id', 'children'];
+
 const withRemoveUnacceptableElementProperties = (
   editor: Editor,
   acceptableElementProperties: NormalizerPluginProps['acceptableElementProperties']
 ) => {
-  const acceptable = new Set(acceptableElementProperties);
+  if (!acceptableElementProperties) {
+    return () => false;
+  }
+  const acceptable = new Set(
+    acceptableElementProperties.concat(EXPECTED_ELEMENT_PROPERTIES)
+  );
   return (entry: NodeEntry): boolean => {
     const [node, path] = entry;
     const propertiesToRemove: string[] = [];
