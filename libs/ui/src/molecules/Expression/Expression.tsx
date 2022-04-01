@@ -40,6 +40,10 @@ const placeholderStyles = css({
   },
 });
 
+const textStyles = css({
+  textOverflow: 'ellipsis',
+});
+
 const errorContainerStyles = css({
   alignSelf: 'center',
   justifySelf: 'center',
@@ -61,7 +65,9 @@ export const Expression = ({
         { gridTemplateColumns: error ? '1fr 24px' : '1fr' },
       ]}
     >
-      <div css={[expressionInputStyles, placeholderStyles]}>{children}</div>
+      <div css={[expressionInputStyles, placeholderStyles]}>
+        <span css={textStyles}>{children}</span>
+      </div>
       {error && (
         <div contentEditable={false} css={errorContainerStyles}>
           <CodeError {...error} />

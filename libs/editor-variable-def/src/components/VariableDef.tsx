@@ -1,5 +1,14 @@
+import { useCallback } from 'react';
 import { organisms } from '@decipad/ui';
-import { PlateComponent, ELEMENT_VARIABLE_DEF } from '@decipad/editor-types';
+import {
+  PlateComponent,
+  ELEMENT_VARIABLE_DEF,
+  ELEMENT_CODE_LINE,
+} from '@decipad/editor-types';
+import { ReactEditor } from 'slate-react';
+import { serializeHtml, usePlateEditorRef } from '@udecode/plate';
+import copy from 'copy-to-clipboard';
+import { Node, Transforms } from 'slate';
 
 export const VariableDef: PlateComponent = ({
   attributes,
@@ -11,9 +20,48 @@ export const VariableDef: PlateComponent = ({
       `Variable should be used to display only ${ELEMENT_VARIABLE_DEF} elements`
     );
   }
+
+  const editor = usePlateEditorRef();
+  const onConvert = useCallback(() => {
+    const path = ReactEditor.findPath(editor, element);
+    Transforms.delete(editor, { at: path });
+    Transforms.insertNodes(
+      editor,
+      {
+        id: element.id,
+        type: ELEMENT_CODE_LINE,
+        children: [
+          {
+            text: `${Node.string(element.children[0])} = ${Node.string(
+              element.children[1]
+            )}`,
+          },
+        ],
+      } as Node,
+      { at: path }
+    );
+  }, [editor, element]);
+
+  const onDelete = useCallback(() => {
+    const path = ReactEditor.findPath(editor, element);
+    Transforms.delete(editor, { at: path });
+  }, [editor, element]);
+
+  const onCopy = useCallback(() => {
+    copy(serializeHtml(editor, { nodes: [element] }), {
+      format: 'text/html',
+    });
+  }, [editor, element]);
+
   return (
     <div {...attributes}>
-      <organisms.VariableEditor>{children}</organisms.VariableEditor>
+      <organisms.VariableEditor
+        onConvert={onConvert}
+        onDelete={onDelete}
+        onCopy={onCopy}
+      >
+        {children}
+      </organisms.VariableEditor>
     </div>
   );
 };

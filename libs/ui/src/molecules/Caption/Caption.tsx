@@ -1,11 +1,10 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
+import { Frame } from '../../icons';
 import { cssVar, setCssVar } from '../../primitives';
 
 interface CaptionProps {
-  readOnly?: boolean;
   icon?: ReactNode;
-  right?: ReactNode;
   children: ReactNode;
 }
 
@@ -25,9 +24,7 @@ const iconWrapperStyles = css(
 );
 
 export const Caption = ({
-  readOnly = false,
-  icon,
-  right,
+  icon = <Frame />,
   children,
 }: CaptionProps): ReturnType<FC> => {
   return (
@@ -36,11 +33,6 @@ export const Caption = ({
         {icon}
       </span>
       {children}
-      {!readOnly && right && (
-        <span contentEditable={false} css={iconWrapperStyles}>
-          {right}
-        </span>
-      )}
     </div>
   );
 };

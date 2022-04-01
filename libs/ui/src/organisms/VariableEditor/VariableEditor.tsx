@@ -1,6 +1,8 @@
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, ReactNode } from 'react';
 import { AddNew } from '../../atoms';
+import { Ellipsis } from '../../icons';
 import {
   black,
   brand600,
@@ -10,6 +12,7 @@ import {
   transparency,
 } from '../../primitives';
 import { blockAlignment } from '../../styles';
+import { InteractiveInputMenu } from '../InteractiveInputMenu/InteractiveInputMenu';
 
 const leftBarSize = 6;
 
@@ -50,23 +53,46 @@ const widgetWrapperStyles = css({
   overflow: 'hidden',
 });
 
+const inputStyles = css({
+  float: 'right',
+});
+
 interface InteractiveProps
   extends Pick<ComponentProps<typeof AddNew>, 'onAdd'> {
   children?: ReactNode;
   icon?: ReactNode;
   readOnly?: boolean;
-  right?: ReactNode;
+  onConvert?: () => void;
+  onCopy?: () => void;
+  onDelete?: () => void;
 }
 
 export const VariableEditor = ({
   children,
   onAdd,
   readOnly = false,
+  onConvert = noop,
+  onCopy = noop,
+  onDelete = noop,
 }: InteractiveProps): ReturnType<FC> => {
   return (
     <div css={spacingStyles}>
       <div css={wrapperStyles}>
-        <div css={widgetWrapperStyles}>{children}</div>
+        <div css={widgetWrapperStyles}>
+          <div contentEditable={false} css={inputStyles}>
+            <InteractiveInputMenu
+              onConvert={onConvert}
+              onCopy={onCopy}
+              onDelete={onDelete}
+              trigger={
+                <button css={{ border: '1px solid red' }}>
+                  <Ellipsis />
+                </button>
+              }
+            />
+          </div>
+          {children}
+        </div>
       </div>
       {!readOnly && <AddNew onAdd={onAdd}></AddNew>}
     </div>
