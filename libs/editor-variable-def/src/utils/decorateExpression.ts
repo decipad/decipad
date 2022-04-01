@@ -36,6 +36,7 @@ export const decorateExpression =
           ranges.push(range);
         }
       }
+      console.log('RANGES:', ranges);
     }
     return ranges;
   };
