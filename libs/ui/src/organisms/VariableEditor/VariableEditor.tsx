@@ -1,74 +1,74 @@
 import { css } from '@emotion/react';
-import { FC, ReactNode, ComponentProps } from 'react';
-import { CodeError } from '../../atoms';
+import { ComponentProps, FC, ReactNode } from 'react';
+import { AddNew } from '../../atoms';
 import {
+  black,
+  brand600,
   cssVar,
-  grey100,
-  grey400,
-  p32Medium,
-  setCssVar,
+  grey300,
+  grey700,
+  transparency,
 } from '../../primitives';
+import { blockAlignment } from '../../styles';
 
-const baseWrapperStyles = css({
+const leftBarSize = 6;
+
+const spacingStyles = css({
+  display: 'flex',
+  justifyContent: 'center',
+
+  margin: `${blockAlignment.interactive.paddingTop} 0`,
+});
+
+const wrapperStyles = css({
+  // Because `borderImage` with a linear gradient and `borderRadius` cannot
+  // work together, we mimic a border by setting a linear gradient in the
+  // background and clipping the content box.
+  border: '1px solid transparent',
+  borderRadius: '8px',
+  backgroundImage: `linear-gradient(${cssVar('backgroundColor')}, ${cssVar(
+    'backgroundColor'
+  )}), linear-gradient(to right, ${brand600.rgb} 0%, ${grey300.rgb} 18.71%)`,
+  backgroundOrigin: 'border-box',
+  backgroundClip: 'content-box, border-box',
+
+  // Last shadow is the left side color bar.
+  boxShadow: `0px 2px 20px ${transparency(grey700, 0.04).rgba},
+    0px 2px 8px ${transparency(black, 0.02).rgba},
+    -${leftBarSize}px 0px ${brand600.rgb}`,
+  marginLeft: `${leftBarSize}px`,
+
+  maxWidth: '324px',
   width: '100%',
+});
+
+const widgetWrapperStyles = css({
+  alignItems: 'center',
   display: 'grid',
+  gap: '9px',
+  padding: '12px',
   overflow: 'hidden',
 });
 
-const numberInputStyles = css(p32Medium, {
-  color: cssVar('strongTextColor'),
-  borderRadius: '8px',
-  backgroundColor: grey100.rgb,
-  minWidth: 0,
-  padding: '3px 8px',
-});
-
-const placeholderStyles = css({
-  cursor: 'text',
-
-  // overlap content (blinking caret) and placeholder
-  display: 'grid',
-  '> span, ::before': {
-    gridArea: '1 / 1',
-  },
-  '::before': {
-    ...p32Medium,
-    ...setCssVar('currentTextColor', grey400.rgb),
-    pointerEvents: 'none',
-
-    content: 'attr(aria-placeholder)',
-  },
-});
-
-const errorContainerStyles = css({
-  alignSelf: 'center',
-  justifySelf: 'center',
-});
-
-interface VariableEditorProps {
-  error?: ComponentProps<typeof CodeError>;
+interface InteractiveProps
+  extends Pick<ComponentProps<typeof AddNew>, 'onAdd'> {
   children?: ReactNode;
+  icon?: ReactNode;
+  readOnly?: boolean;
+  right?: ReactNode;
 }
 
 export const VariableEditor = ({
-  error,
   children,
-}: VariableEditorProps): ReturnType<FC> => {
+  onAdd,
+  readOnly = false,
+}: InteractiveProps): ReturnType<FC> => {
   return (
-    <div
-      css={[
-        baseWrapperStyles,
-        numberInputStyles,
-        placeholderStyles,
-        { gridTemplateColumns: error ? '1fr 24px' : '1fr' },
-      ]}
-    >
-      {children}
-      {error && (
-        <div css={errorContainerStyles}>
-          <CodeError {...error} />
-        </div>
-      )}
+    <div css={spacingStyles}>
+      <div css={wrapperStyles}>
+        <div css={widgetWrapperStyles}>{children}</div>
+      </div>
+      {!readOnly && <AddNew onAdd={onAdd}></AddNew>}
     </div>
   );
 };
