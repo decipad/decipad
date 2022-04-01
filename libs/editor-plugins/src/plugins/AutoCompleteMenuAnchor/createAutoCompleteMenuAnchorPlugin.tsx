@@ -8,7 +8,6 @@ export const createAutoCompleteMenuAnchorPlugin = createPluginFactory({
   // isElement: true,
 
   component: (props) => {
-    console.log('XXXXXXXXXX createAutoCompleteMenuAnchorPlugin', {props})
     return <AutoCompleteMenuAnchor {...props} />;
   },
 });

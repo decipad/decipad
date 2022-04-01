@@ -9,7 +9,7 @@ import { docs } from '@decipad/routing';
 import { organisms } from '@decipad/ui';
 import { useSelected, useFocused } from 'slate-react';
 import { DraggableBlock } from '../block-management';
-import { getNode, getPointBefore, getText, useEditorState } from '@udecode/plate';
+import { getPointBefore, getText, useEditorState } from '@udecode/plate';
 import { BasePoint  } from 'slate';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
@@ -31,8 +31,9 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const statement = computer.getStatement(lineId, 0);
   const syntaxError = getSyntaxError(line);
 
+  const menuAnchor = document.getElementById('auto-complete-menu-anchor');
 
-  if(editor.selection){
+  if(editor.selection && menuAnchor){
     console.log({line})
     const idSet = line?.visibleVariables;
     const identifiers = idSet ? Array.from(idSet).map(i => ({kind:'variable' as const, identifier: i})) : [];
@@ -56,6 +57,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
           <organisms.AutoCompleteMenu
             search={search}
             identifiers={identifiers}
+            anchor={menuAnchor}
           />
         </div>
       );

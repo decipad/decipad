@@ -72,10 +72,12 @@ interface AutoCompleteMenuProps {
   readonly identifiers: {kind: 'variable', identifier: string}[];
   readonly onExecute?: (identifier: string) => void;
   readonly search?: string;
+  readonly anchor: HTMLElement;
 }
 export const AutoCompleteMenu = ({
   search = '',
   identifiers,
+  anchor
 }: AutoCompleteMenuProps): ReturnType<FC> => {
   const editor = useEditorState();
 
@@ -141,8 +143,13 @@ export const AutoCompleteMenu = ({
   );
   useWindowListener('keydown', onKeyDown, true);
 
+  const wrapperStyles = css({
+    left: `${anchor.offsetLeft}px`,
+    top:  `${anchor.offsetTop +28}px`,
+  }, styles);
+
   return (
-    <div role="menu" aria-orientation="vertical" css={styles}>
+    <div role="menu" aria-orientation="vertical" css={wrapperStyles}> 
       <div css={mainStyles}>
         {groupsWithItemsFiltered.map(({ matchingItems, ...group }, i) =>
           matchingItems.length ? (
