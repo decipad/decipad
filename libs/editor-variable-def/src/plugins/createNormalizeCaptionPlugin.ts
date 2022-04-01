@@ -5,7 +5,8 @@ import {
   isText,
 } from '@decipad/editor-types';
 import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
-import { Editor, NodeEntry, Transforms } from 'slate';
+import { identifierRegExpGlobal } from '@decipad/language';
+import { Editor, Node, NodeEntry, Transforms } from 'slate';
 
 const normalize =
   (editor: Editor) =>
@@ -31,6 +32,15 @@ const normalize =
 
     if (node.children.length < 1) {
       Transforms.insertText(editor, '', { at: path });
+      return true;
+    }
+
+    const leaf = node.children[0];
+    const text = Node.string(leaf);
+    const replacement =
+      text.match(new RegExp(identifierRegExpGlobal))?.join('') || '';
+    if (replacement !== text) {
+      Transforms.insertText(editor, replacement, { at: [...path, 0] });
       return true;
     }
 
