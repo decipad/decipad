@@ -24,7 +24,7 @@ const usualRemPxs = 16;
 // heading
 
 const hFontFamily: TypographyStyles['fontFamily'] =
-  '"Neue Haas Grotesk Display Pro", Inter, Helvetica, "Open Sans", sans-serif';
+  'Inter, "Neue Haas Grotesk Display Pro", Helvetica, "Open Sans", sans-serif';
 
 const hDefault: TypographyStyles = {
   ...setCssVar('currentTextColor', cssVar('normalTextColor')),
@@ -41,7 +41,9 @@ const hDefault: TypographyStyles = {
 export const display: TypographyStyles = {
   ...hDefault,
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
-  fontSize: `${36 / usualRemPxs}rem`,
+  fontSize: `${32 / usualRemPxs}rem`,
+  fontWeight: 500,
+  letterSpacing: '-0.01em',
   lineHeight: 1.13,
   fontFeatureSettings: "'ss04' on, 'ss08' on, 'ss06' on",
 };

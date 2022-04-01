@@ -8,8 +8,10 @@ const Wrapper = styled('div')({
 });
 
 const EditorWrapper = styled('div')({
-  maxWidth: '90ch',
-  margin: '0 auto',
+  order: 2,
+  width: 'min(100%, 650px)',
+  margin: 'auto',
+  marginTop: '100px',
 });
 
 export function Playground(): ReturnType<FC> {
