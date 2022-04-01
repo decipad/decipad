@@ -9,8 +9,6 @@ import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
 export const decorateCodeLine =
   (computer: Computer): Decorate =>
   (editor) => {
-console.log('XXXXXXXXXXXx 2')
-
     const autoCompleteMenuAnchorDecoration =  ([
       _,
       path,
@@ -32,6 +30,7 @@ console.log('XXXXXXXXXXXx 2')
       }
       return [];
     };
+
     const syntaxErrorDecorations = ([
       node,
       path,

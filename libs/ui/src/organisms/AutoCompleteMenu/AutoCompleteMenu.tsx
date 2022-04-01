@@ -29,6 +29,7 @@ const styles = css({
   flexDirection: 'column',
   alignItems: 'flex-start',
   overflow: 'hidden',
+  userSelect: 'none',
 
   backgroundColor: cssVar('backgroundColor'),
   border: `1px solid ${cssVar('strongHighlightColor')}`,
@@ -149,7 +150,7 @@ export const AutoCompleteMenu = ({
   }, styles);
 
   return (
-    <div role="menu" aria-orientation="vertical" css={wrapperStyles}> 
+    <div contentEditable={false} role="menu" aria-orientation="vertical" css={wrapperStyles}> 
       <div css={mainStyles}>
         {groupsWithItemsFiltered.map(({ matchingItems, ...group }, i) =>
           matchingItems.length ? (
