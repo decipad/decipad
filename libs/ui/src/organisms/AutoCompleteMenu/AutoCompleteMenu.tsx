@@ -82,8 +82,6 @@ export const AutoCompleteMenu = ({
 }: AutoCompleteMenuProps): ReturnType<FC> => {
   const editor = useEditorState();
 
-  console.log({identifiers})
-
   const groups: ReadonlyArray<AutoCompleteGroup> = [
     {
       title: 'Variables',
@@ -146,7 +144,7 @@ export const AutoCompleteMenu = ({
 
   const wrapperStyles = css({
     left: `${anchor.offsetLeft}px`,
-    top:  `${anchor.offsetTop +28}px`,
+    top:  `${anchor.offsetTop +35}px`,
   }, styles);
 
   return (

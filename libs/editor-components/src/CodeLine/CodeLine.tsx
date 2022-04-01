@@ -34,7 +34,6 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const menuAnchor = document.getElementById('auto-complete-menu-anchor');
 
   if(editor.selection && menuAnchor){
-    console.log({line})
     const idSet = line?.visibleVariables;
     const identifiers = idSet ? Array.from(idSet).map(i => ({kind:'variable' as const, identifier: i})) : [];
 
