@@ -137,7 +137,6 @@
     "nearley": "^2.20.1",
     "next": "^10.2.3",
     "next-auth": "^3.27.3",
-    "next-seo": "^5.3.0",
     "oauth": "^0.9.15",
     "p-series": "^2.1.0",
     "patch-package": "^6.4.7",
