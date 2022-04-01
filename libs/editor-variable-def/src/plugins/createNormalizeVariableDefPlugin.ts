@@ -18,8 +18,7 @@ const normalize =
     }
 
     if (!isElement(node)) {
-      Transforms.unwrapNodes(editor, { at: path });
-      return true;
+      return false;
     }
 
     if (node.children.length < 1) {
@@ -36,7 +35,7 @@ const normalize =
     }
 
     if ((node.children[0] as Element).type !== ELEMENT_CAPTION) {
-      Transforms.setNodes(editor, { type: ELEMENT_CAPTION } as Partial<Node>, {
+      Transforms.delete(editor, {
         at: [...path, 0],
       });
       return true;
@@ -56,18 +55,9 @@ const normalize =
     }
 
     if ((node.children[1] as Element).type !== ELEMENT_EXPRESSION) {
-      Transforms.setNodes(
-        editor,
-        { type: ELEMENT_EXPRESSION } as Partial<Node>,
-        {
-          at: [...path, 0],
-        }
-      );
-      return true;
-    }
-
-    if (node.children.length > 2) {
-      Transforms.delete(editor, { at: [...path, 2] });
+      Transforms.delete(editor, {
+        at: [...path, 1],
+      });
       return true;
     }
 
@@ -78,5 +68,6 @@ export const createNormalizeVariableDefPlugin = createNormalizerPluginFactory({
   name: 'NORMALIZE_VARIABLE_DEF_PLUGIN',
   elementType: ELEMENT_VARIABLE_DEF,
   acceptableElementProperties: [],
+  // acceptableSubElements: [ELEMENT_CAPTION, ELEMENT_EXPRESSION],
   plugin: normalize,
 });

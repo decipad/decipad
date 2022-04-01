@@ -41,7 +41,7 @@ const placeholderStyles = css({
 });
 
 const textStyles = css({
-  textOverflow: 'ellipsis',
+  overflow: 'hidden',
 });
 
 const errorContainerStyles = css({

@@ -14,6 +14,9 @@ export const VariableDef: InteractiveLanguageElement = {
   getNameAndExpressionFromElement: weakMapMemoizeInteractiveElementOutput(
     (_el: Element) => {
       const element = _el as VariableDefinitionElement;
+      if (element.children.length < 2) {
+        return null;
+      }
       const variableName = Node.string(element.children[0]);
       const value = Node.string(element.children[1]);
       try {

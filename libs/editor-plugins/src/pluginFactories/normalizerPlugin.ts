@@ -1,12 +1,15 @@
-import { Element } from '@decipad/editor-types';
+import { isElement } from '@decipad/editor-types';
 import { PlateEditor, createPluginFactory, WithOverride } from '@udecode/plate';
-import { Editor, NodeEntry, Transforms } from 'slate';
+import { Element, Editor, NodeEntry, Transforms, Node } from 'slate';
 
 type NormalizerPlugin = (editor: Editor) => (entry: NodeEntry) => boolean;
+
+type ElementWithType = Element & { type: string };
 interface NormalizerPluginProps {
   name: string;
-  elementType?: Element['type'];
+  elementType?: ElementWithType['type'];
   acceptableElementProperties?: string[];
+  acceptableSubElements?: string[];
   plugin: NormalizerPlugin;
 }
 
@@ -16,7 +19,8 @@ const EXPECTED_ELEMENT_PROPERTIES = ['type', 'id', 'children'];
 
 const withRemoveUnacceptableElementProperties = (
   editor: Editor,
-  acceptableElementProperties: NormalizerPluginProps['acceptableElementProperties']
+  acceptableElementProperties: NormalizerPluginProps['acceptableElementProperties'],
+  acceptableSubElements: NormalizerPluginProps['acceptableSubElements'] = []
 ) => {
   if (!acceptableElementProperties) {
     return () => false;
@@ -24,6 +28,10 @@ const withRemoveUnacceptableElementProperties = (
   const acceptable = new Set(
     acceptableElementProperties.concat(EXPECTED_ELEMENT_PROPERTIES)
   );
+  const acceptableSubElementNames = new Set(acceptableSubElements);
+  const isNotAcceptableSubElement = (node: Node): boolean => {
+    return isElement(node) && !acceptableSubElementNames.has(node.type);
+  };
   return (entry: NodeEntry): boolean => {
     const [node, path] = entry;
     const propertiesToRemove: string[] = [];
@@ -35,6 +43,15 @@ const withRemoveUnacceptableElementProperties = (
     if (propertiesToRemove.length > 0) {
       Transforms.unsetNodes(editor, propertiesToRemove, { at: path });
       return true;
+    }
+    if (isElement(node)) {
+      const removeIndex =
+        node?.children?.findIndex(isNotAcceptableSubElement) || -1;
+      if (removeIndex >= 0) {
+        const removePath = [...path, removeIndex];
+        Transforms.delete(editor, { at: removePath });
+        return true;
+      }
     }
 
     return false;
@@ -59,7 +76,10 @@ const withNormalizerOverride = ({
     // eslint-disable-next-line no-param-reassign
     editor.normalizeNode = (entry: NodeEntry) => {
       const [node] = entry;
-      if (elementType && (node as Element).type !== elementType) {
+      if (elementType && !Element.isElement(node)) {
+        return normalizeNode(entry);
+      }
+      if (elementType && (node as ElementWithType).type !== elementType) {
         // no match, break early
         return normalizeNode(entry);
       }
