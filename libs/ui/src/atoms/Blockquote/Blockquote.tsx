@@ -1,21 +1,34 @@
 import { useIsBlockActive } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
-import { cssVar, purple300, setCssVar } from '../../primitives';
+import { Warning } from '../../icons';
+import { cssVar, grey100, grey500, grey600, setCssVar } from '../../primitives';
 import { blockAlignment } from '../../styles';
 
-const verticalPadding = '6px';
-const verticalMargin = `calc(${blockAlignment.blockquote.paddingTop} - ${verticalPadding})`;
+const verticalPadding = '12px';
+const verticalMargin = `${blockAlignment.blockquote.paddingTop}`;
 
 const styles = css(
   blockAlignment.blockquote.typography,
   setCssVar('currentTextColor', cssVar('weakTextColor')),
   {
+    backgroundColor: `${grey100.rgb}`,
+    color: `${grey500.rgb}`,
+    lineHeight: '21px',
     margin: `${verticalMargin} 0`,
-    padding: `${verticalPadding} 0 ${verticalPadding} 12px`,
-    borderLeft: `6px solid ${purple300.rgb}`,
+    padding: `${verticalPadding} 16px`,
+    borderRadius: '8px',
   }
 );
+
+const inlineStyles = css({
+  gridArea: 'inline-res',
+  display: 'flex',
+  gap: '16px',
+  height: 'fit-content',
+  maxWidth: '100%',
+  userSelect: 'none',
+});
 
 const activeStyles = css({
   backgroundColor: cssVar('highlightColor'),
@@ -27,13 +40,27 @@ interface BlockquoteProps {
   readonly children: ReactNode;
 }
 
+const iconWrapperStyles = css({
+  cursor: 'pointer',
+  alignSelf: 'center',
+  display: 'inline-flex',
+  color: `${grey600.rgb}`,
+  '> svg': {
+    height: '16px',
+    width: '16px',
+  },
+});
+
 export const Blockquote = ({
   children,
 }: BlockquoteProps): ReturnType<React.FC> => {
   const isBlockActive = useIsBlockActive();
   return (
-    <blockquote css={[styles, isBlockActive && activeStyles]}>
-      {children}
+    <blockquote css={[styles, inlineStyles, isBlockActive && activeStyles]}>
+      <span css={iconWrapperStyles}>
+        <Warning />
+      </span>
+      <div>{children}</div>
     </blockquote>
   );
 };
