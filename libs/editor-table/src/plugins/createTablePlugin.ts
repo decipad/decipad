@@ -13,6 +13,9 @@ export const createTablePlugin = createPluginFactory({
   key: ELEMENT_TABLE,
   isElement: true,
   component: Table,
+  deserializeHtml: {
+    rules: [{ validNodeName: 'TABLE' }],
+  },
   plugins: [
     createPreventEnterToCreateCellPlugin(),
     createNormalizeTablesPlugin(),
