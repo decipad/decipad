@@ -8,7 +8,7 @@ import {
 import { isElement } from '@udecode/plate';
 import { Editor, NodeEntry, Transforms } from 'slate';
 import { tableFromLegacyTableInputElement } from '../utils/tableFromLegacyTableInputElement';
-import { normalizeTable } from './normalizeTable';
+import { normalizeTable } from '../utils/normalizeTable';
 
 const normalizeTableInput = (
   editor: Editor,

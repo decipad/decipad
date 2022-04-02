@@ -146,3 +146,112 @@ it('normalizes strange types of nodes inside a table', () => {
     },
   ]);
 });
+
+it('inserts makes all rows the same size as header row', () => {
+  editor.children = [
+    {
+      type: ELEMENT_TABLE,
+      children: [
+        {
+          type: ELEMENT_TR,
+          children: [
+            {
+              type: ELEMENT_TH,
+              cellType: {
+                kind: 'string',
+              },
+              children: [{ text: '' }],
+            },
+            {
+              type: ELEMENT_TH,
+              cellType: {
+                kind: 'string',
+              },
+              children: [{ text: '' }],
+            },
+          ],
+        },
+        {
+          type: ELEMENT_TR,
+          children: [
+            {
+              type: ELEMENT_TD,
+              children: [{ text: '' }],
+            },
+          ],
+        },
+        {
+          type: ELEMENT_TR,
+          children: [
+            {
+              type: ELEMENT_TD,
+              children: [{ text: '' }],
+            },
+            {
+              type: ELEMENT_TD,
+              children: [{ text: '' }],
+            },
+            {
+              type: ELEMENT_TD,
+              children: [{ text: '' }],
+            },
+          ],
+        },
+      ],
+    } as TElement,
+  ];
+  Editor.normalize(editor, { force: true });
+
+  expect(editor.children).toMatchObject([
+    {
+      type: ELEMENT_TABLE,
+      children: [
+        {
+          type: ELEMENT_TR,
+          children: [
+            {
+              type: ELEMENT_TH,
+              cellType: {
+                kind: 'string',
+              },
+              children: [{ text: '' }],
+            },
+            {
+              type: ELEMENT_TH,
+              cellType: {
+                kind: 'string',
+              },
+              children: [{ text: '' }],
+            },
+          ],
+        },
+        {
+          type: ELEMENT_TR,
+          children: [
+            {
+              type: ELEMENT_TD,
+              children: [{ text: '' }],
+            },
+            {
+              type: ELEMENT_TD,
+              children: [{ text: '' }],
+            },
+          ],
+        },
+        {
+          type: ELEMENT_TR,
+          children: [
+            {
+              type: ELEMENT_TD,
+              children: [{ text: '' }],
+            },
+            {
+              type: ELEMENT_TD,
+              children: [{ text: '' }],
+            },
+          ],
+        },
+      ],
+    },
+  ]);
+});

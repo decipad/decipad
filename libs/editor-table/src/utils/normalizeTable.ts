@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import {
   BaseElement,
   ELEMENT_TR,
@@ -15,6 +16,24 @@ import {
   Transforms,
   Node,
 } from 'slate';
+
+type ElementWithVariableName = Element & { variableName: string };
+
+const normalizeTableNode = (
+  editor: Editor,
+  [node, path]: NodeEntry<TableElement>
+): boolean => {
+  if (
+    typeof (node as unknown as ElementWithVariableName).variableName !==
+    'string'
+  ) {
+    Transforms.setNodes(editor, { variableName: '' } as Partial<Node>, {
+      at: path,
+    });
+    return true;
+  }
+  return false;
+};
 
 const normalizeTableHeaderRow = (
   editor: Editor,
@@ -115,15 +134,39 @@ const normalizeTableDataRows = (
   return false;
 };
 
-const normalizeTableNode = (
+const normalizeTableRowColumnCount = (
   editor: Editor,
-  [node, path]: NodeEntry<TableElement>
+  [node, path]: NodeEntry<Element>
 ): boolean => {
-  if (typeof node.variableName !== 'string') {
-    Transforms.setNodes(editor, { variableName: '' } as Partial<Node>, {
-      at: path,
-    });
-    return true;
+  let rowIndex = -1;
+  let columnCount = -1;
+  for (const row of node.children) {
+    rowIndex += 1;
+    if (!Element.isElement(row)) {
+      return false;
+    }
+    const rowChildCount = row.children?.length;
+    if (rowIndex === 0 && columnCount < 0) {
+      columnCount = rowChildCount;
+    } else if (columnCount >= 0) {
+      if (rowChildCount > columnCount) {
+        const deleteAt = [...path, rowIndex, columnCount];
+        Transforms.delete(editor, { at: deleteAt });
+        return true;
+      }
+      if (rowChildCount < columnCount) {
+        const insertAt = [...path, rowIndex, rowChildCount];
+        Transforms.insertNodes(
+          editor,
+          {
+            type: ELEMENT_TD,
+            children: [{ text: '' }],
+          } as Node,
+          { at: insertAt }
+        );
+        return true;
+      }
+    }
   }
   return false;
 };
@@ -135,6 +178,7 @@ export const normalizeTable = (
   return (
     normalizeTableNode(editor, entry) ||
     normalizeTableHeaderRow(editor, entry) ||
-    normalizeTableDataRows(editor, entry)
+    normalizeTableDataRows(editor, entry) ||
+    normalizeTableRowColumnCount(editor, entry)
   );
 };
