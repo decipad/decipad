@@ -68,9 +68,7 @@ const codeStyles = css(code, {
 
 const inlineResultStyles = css(p14Regular, {
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
-
   lineHeight,
-
   // Truncates text
   overflow: 'hidden',
   textOverflow: 'ellipsis',
@@ -83,7 +81,6 @@ const inlineResultStyles = css(p14Regular, {
 
 const expandedResultStyles = css(p14Medium, {
   gridArea: 'expanded-res',
-
   display: 'grid',
   marginTop: '4px',
 });

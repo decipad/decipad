@@ -32,11 +32,11 @@ export const codeLine: VerticalAlignmentData = {
   paddingTop: '16px',
 };
 export const editorTable: VerticalAlignmentData = {
-  paddingTop: '12px',
+  paddingTop: '40px',
   typography: h2,
 };
 export const plot: VerticalAlignmentData = {
-  paddingTop: '16px',
+  paddingTop: '40px',
 };
 export const interactive: VerticalAlignmentData = {
   paddingTop: '34px',
