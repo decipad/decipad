@@ -19,12 +19,12 @@ const iconWrapperStyles = css({
   ...setCssVar('currentTextColor', red600.rgb),
 
   cursor: 'pointer',
-
+  verticalAlign: 'middle',
   alignSelf: 'center',
   display: 'inline-flex',
   '> svg': {
-    height: '14px',
-    width: '14px',
+    height: '16px',
+    width: '16px',
   },
 });
 

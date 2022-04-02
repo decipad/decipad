@@ -1,7 +1,7 @@
 import { CSSObject } from '@emotion/react';
 import { code, setCssVar, brand500, brand800 } from '../primitives';
 
-export const lineHeight = '26px';
+export const lineHeight = '28px';
 
 export const variableStyles: CSSObject = {
   ...code,

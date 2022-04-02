@@ -6,8 +6,10 @@ import { CodeError } from '../../atoms';
 import {
   code,
   cssVar,
+  grey200,
   grey300,
   grey400,
+  white,
   p14Medium,
   p14Regular,
   setCssVar,
@@ -18,7 +20,7 @@ import { isTabularType } from '../../utils/results';
 const { lineHeight } = codeBlock;
 
 const spacingStyles = css({
-  padding: '8px 0',
+  paddingTop: '16px',
 });
 
 const highlightedLineStyles = {
@@ -26,7 +28,7 @@ const highlightedLineStyles = {
 };
 
 const codeLineStyles = css({
-  backgroundColor: cssVar('backgroundColor'),
+  backgroundColor: `${grey200.rgb}`,
   ':hover': highlightedLineStyles,
 
   border: `1px solid ${grey300.rgb}`,
@@ -41,7 +43,7 @@ const codeLineStyles = css({
     /minmax(0, 70%)  25%
   `,
 
-  padding: '4px',
+  padding: '11px',
 });
 
 const inlineStyles = css({
@@ -52,7 +54,6 @@ const inlineStyles = css({
   height: 'fit-content',
   maxWidth: '100%',
   minHeight: lineHeight,
-  lineHeight: '400px',
   userSelect: 'none',
 });
 
@@ -73,6 +74,10 @@ const inlineResultStyles = css(p14Regular, {
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
+  backgroundColor: white.rgb,
+  padding: '2px 8px',
+  borderRadius: '8px',
+  border: `1px solid ${grey300.rgb}`,
 });
 
 const expandedResultStyles = css(p14Medium, {

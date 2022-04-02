@@ -26,7 +26,7 @@ export const list: VerticalAlignmentData = {
   typography: p16Regular,
 };
 export const codeBlock: VerticalAlignmentData = {
-  paddingTop: '40px',
+  paddingTop: '16px',
 };
 export const codeLine: VerticalAlignmentData = {
   paddingTop: '16px',

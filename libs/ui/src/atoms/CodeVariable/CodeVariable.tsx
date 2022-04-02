@@ -11,6 +11,7 @@ const styles = css(codeBlock.variableStyles, {
 const inlineStyles = css({
   display: 'inline-flex',
   height: 'fit-content',
+  verticalAlign: 'top',
   gap: '4px',
   userSelect: 'none',
 });
