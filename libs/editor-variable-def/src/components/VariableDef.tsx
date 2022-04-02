@@ -4,11 +4,15 @@ import {
   PlateComponent,
   ELEMENT_VARIABLE_DEF,
   ELEMENT_CODE_LINE,
+  ELEMENT_CAPTION,
+  ELEMENT_EXPRESSION,
 } from '@decipad/editor-types';
 import { ReactEditor } from 'slate-react';
 import { serializeHtml, usePlateEditorRef } from '@udecode/plate';
 import copy from 'copy-to-clipboard';
 import { Node, Transforms } from 'slate';
+import { insertNodeIntoColumns } from '@decipad/editor-utils';
+import { DraggableBlock } from '@decipad/editor-components';
 
 export const VariableDef: PlateComponent = ({
   attributes,
@@ -53,15 +57,39 @@ export const VariableDef: PlateComponent = ({
     });
   }, [editor, element]);
 
+  const onAdd = useCallback(() => {
+    const at = ReactEditor.findPath(editor, element);
+    insertNodeIntoColumns(
+      editor,
+      {
+        type: ELEMENT_VARIABLE_DEF,
+        children: [
+          {
+            type: ELEMENT_CAPTION,
+            children: [{ text: '' }],
+          },
+          {
+            type: ELEMENT_EXPRESSION,
+            children: [{ text: '' }],
+          },
+        ],
+      },
+      at
+    );
+  }, [editor, element]);
+
   return (
     <div {...attributes}>
-      <organisms.VariableEditor
-        onConvert={onConvert}
-        onDelete={onDelete}
-        onCopy={onCopy}
-      >
-        {children}
-      </organisms.VariableEditor>
+      <DraggableBlock blockKind="interactive" element={element}>
+        <organisms.VariableEditor
+          onConvert={onConvert}
+          onDelete={onDelete}
+          onCopy={onCopy}
+          onAdd={onAdd}
+        >
+          {children}
+        </organisms.VariableEditor>
+      </DraggableBlock>
     </div>
   );
 };
