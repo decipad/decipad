@@ -21,6 +21,7 @@ import {
   createSyntaxErrorHighlightPlugin,
   createLayoutColumnsPlugin,
   createPlotPlugin,
+  createNormalizeCodeLinePlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
@@ -64,6 +65,7 @@ export const plugins = createPlugins(
     createNormalizeRichTextBlockPlugin(),
     createNormalizePlainTextBlockPlugin(),
     createNormalizeCodeBlockPlugin(),
+    createNormalizeCodeLinePlugin(),
     createNormalizeListPlugin(),
     createNormalizeLinkPlugin(),
     createNormalizeElementIdPlugin(),
