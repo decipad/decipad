@@ -14,19 +14,19 @@ export const blockquote: VerticalAlignmentData = {
   typography: p14Medium,
 };
 export const heading1: VerticalAlignmentData = {
-  paddingTop: '18px',
+  paddingTop: '40px',
   typography: h1,
 };
 export const heading2: VerticalAlignmentData = {
-  paddingTop: '18px',
+  paddingTop: '40px',
   typography: h2,
 };
 export const list: VerticalAlignmentData = {
-  paddingTop: '6px',
+  paddingTop: '40px',
   typography: p16Regular,
 };
 export const codeBlock: VerticalAlignmentData = {
-  paddingTop: '16px',
+  paddingTop: '40px',
 };
 export const codeLine: VerticalAlignmentData = {
   paddingTop: '16px',
