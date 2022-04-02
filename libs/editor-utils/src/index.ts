@@ -8,3 +8,4 @@ export * from './pluginStore';
 export * from './layout';
 export * from './getSyntaxErrorRanges';
 export * from './decorateTextSyntax';
+export * from './useFocused';

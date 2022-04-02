@@ -1,5 +1,10 @@
 import { molecules } from '@decipad/ui';
 import { PlateComponent, ELEMENT_EXPRESSION } from '@decipad/editor-types';
+import { Node } from 'slate';
+import { useFocused } from '@decipad/editor-utils';
+import { useEditorRef } from '@udecode/plate';
+
+const DEFAULT_PLACEHOLDER = '1 km';
 
 export const Expression: PlateComponent = ({
   attributes,
@@ -12,9 +17,17 @@ export const Expression: PlateComponent = ({
     );
   }
 
+  const editor = useEditorRef();
+  const focused = useFocused(editor, element);
+
   return (
     <div {...attributes}>
-      <molecules.Expression>{children}</molecules.Expression>
+      <molecules.Expression
+        focused={focused}
+        placeholder={Node.string(element) ? '' : DEFAULT_PLACEHOLDER}
+      >
+        {children}
+      </molecules.Expression>
     </div>
   );
 };
