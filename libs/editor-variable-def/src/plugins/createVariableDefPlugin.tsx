@@ -19,6 +19,12 @@ export const createVariableDefPlugin = (computer: Computer): PlatePlugin => ({
   key: ELEMENT_VARIABLE_DEF,
   isElement: true,
   component: VariableDef,
+  deserializeHtml: {
+    rules: [
+      { validNodeName: 'div', validAttribute: { 'data-type': 'var-def' } },
+    ],
+  },
+  serializeHtml: (props) => <div data-type="var-def">{props.children}</div>,
   plugins: [
     createMigrateElementInputToVariableDefPlugin(),
     createNormalizeVariableDefPlugin(),
@@ -29,11 +35,26 @@ export const createVariableDefPlugin = (computer: Computer): PlatePlugin => ({
       key: ELEMENT_CAPTION,
       isElement: true,
       component: Caption,
+      deserializeHtml: {
+        rules: [{ validNodeName: 'caption' }],
+      },
+      serializeHtml: (props) => <caption>{props.children}</caption>,
     },
     {
       key: ELEMENT_EXPRESSION,
       isElement: true,
       component: Expression,
+      deserializeHtml: {
+        rules: [
+          {
+            validNodeName: 'caption',
+            validAttribute: { 'data-type': 'expression' },
+          },
+        ],
+      },
+      serializeHtml: (props) => (
+        <div data-type="expression">{props.children}</div>
+      ),
     },
     {
       key: DECORATION_EXPRESSION_SYNTAX,
