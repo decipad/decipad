@@ -15,7 +15,6 @@ const numberInputStyles = css(p32Medium, {
     backgroundColor: cssVar('strongHighlightColor'),
   },
   textOverflow: 'ellipsis',
-
   minWidth: 0,
   padding: '6px 8px',
 });

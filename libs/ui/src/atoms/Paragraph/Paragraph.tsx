@@ -24,7 +24,7 @@ const placeholderStyles = css({
 });
 
 const styles = css(blockAlignment.paragraph.typography, placeholderStyles, {
-  padding: `${blockAlignment.paragraph.paddingTop} 0`,
+  paddingTop: `${blockAlignment.paragraph.paddingTop}`,
 });
 
 const verticalClipInset = `calc(${blockAlignment.paragraph.paddingTop} * 0.75)`;

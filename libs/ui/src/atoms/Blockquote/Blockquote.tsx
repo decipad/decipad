@@ -15,7 +15,7 @@ const styles = css(
     backgroundColor: `${grey100.rgb}`,
     color: `${grey500.rgb}`,
     lineHeight: '21px',
-    margin: `${verticalMargin} 0`,
+    margin: `${verticalMargin} 0 0 0`,
     padding: `${verticalPadding} 16px`,
     borderRadius: '8px',
   }
@@ -43,7 +43,6 @@ interface BlockquoteProps {
 const iconWrapperStyles = css({
   cursor: 'pointer',
   alignSelf: 'center',
-  display: 'inline-flex',
   color: `${grey600.rgb}`,
   '> svg': {
     height: '16px',

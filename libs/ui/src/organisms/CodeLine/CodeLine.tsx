@@ -46,14 +46,13 @@ const codeLineStyles = css({
 
 const inlineStyles = css({
   gridArea: 'inline-res',
-
   display: 'flex',
   gap: '8px',
   justifySelf: 'end',
   height: 'fit-content',
   maxWidth: '100%',
   minHeight: lineHeight,
-
+  lineHeight: '400px',
   userSelect: 'none',
 });
 
