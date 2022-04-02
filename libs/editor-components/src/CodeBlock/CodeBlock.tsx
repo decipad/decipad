@@ -1,6 +1,6 @@
 import { ELEMENT_CODE_BLOCK, PlateComponent } from '@decipad/editor-types';
 import { organisms } from '@decipad/ui';
-import { DraggableBlock } from '@decipad/editor-components';
+import { DraggableBlock } from '../block-management/DraggableBlock';
 
 export const CodeBlock: PlateComponent = ({
   attributes,

@@ -176,6 +176,9 @@
     },
     "editor-components": {
       "tags": []
+    },
+    "language-providers": {
+      "tags": []
     }
   }
 }

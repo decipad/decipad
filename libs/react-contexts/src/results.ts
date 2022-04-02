@@ -1,4 +1,10 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import {
+  createElement,
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
 import {
   BehaviorSubject,
   distinctUntilChanged,
@@ -9,33 +15,17 @@ import {
 } from 'rxjs';
 import { dequal } from 'dequal';
 
-import {
-  IdentifiedResult,
-  delayErrors,
-  defaultComputerResults,
-} from '@decipad/language';
+import type { IdentifiedResult, ResultsContextItem } from '@decipad/language';
 
-export interface ResultsContextItem {
-  readonly blockResults: {
-    readonly [blockId: string]: Readonly<IdentifiedResult>;
-  };
-  readonly indexLabels: ReadonlyMap<string, ReadonlyArray<string>>;
-  readonly delayedResultBlockId: string | null;
-}
+export type { ResultsContextItem };
 
 export const ResultsContext =
   createContext<Observable<ResultsContextItem>>(EMPTY);
 
-/** A ResultsContext.Provider with a value for tests */
-export const TestResultsProvider: React.FC<Partial<ResultsContextItem>> = ({
-  children,
-  ...contextItem
-}) => {
-  const value = new BehaviorSubject({
-    ...defaultComputerResults,
-    ...contextItem,
-  });
-  return React.createElement(ResultsContext.Provider, { value }, children);
+const defaultComputerResults: ResultsContextItem = {
+  blockResults: {},
+  indexLabels: new Map(),
+  delayedResultBlockId: null,
 };
 
 export const useResults = (): ResultsContextItem => {
@@ -48,6 +38,18 @@ export const useResults = (): ResultsContextItem => {
   }, [subject]);
 
   return resultsItem;
+};
+
+/** A ResultsContext.Provider with a value for tests */
+export const TestResultsProvider: React.FC<Partial<ResultsContextItem>> = ({
+  children,
+  ...contextItem
+}) => {
+  const value = new BehaviorSubject({
+    ...defaultComputerResults,
+    ...contextItem,
+  });
+  return createElement(ResultsContext.Provider, { value }, children);
 };
 
 /**
@@ -68,11 +70,6 @@ export const useResult = (
         needsDelay: delayedResultBlockId === blockId,
       })),
       distinctUntilChanged((a, b) => dequal(a, b)),
-      delayErrors({
-        shouldDelay$: subject.pipe(
-          map(({ delayedResultBlockId }) => delayedResultBlockId === blockId)
-        ),
-      }),
       pauseWhenOffScreen(element)
     );
 

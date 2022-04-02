@@ -8,6 +8,7 @@ import type {
   InBlockResult,
   Program,
   ProgramBlock,
+  ResultsContextItem,
   ValueLocation,
   UnparsedBlock,
 } from './types';
@@ -32,6 +33,7 @@ export type {
   Program,
   ProgramBlock,
   Result,
+  ResultsContextItem,
   ValueLocation,
   UnparsedBlock,
 };

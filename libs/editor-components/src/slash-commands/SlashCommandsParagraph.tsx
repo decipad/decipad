@@ -4,10 +4,10 @@ import { ClientEventsContext } from '@decipad/client-events';
 import { useEditorState } from '@udecode/plate';
 import { organisms } from '@decipad/ui';
 import { PlateComponent } from '@decipad/editor-types';
-import { Paragraph } from '@decipad/editor-components';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Editor } from 'slate';
 import { ReactEditor, useFocused, useSelected } from 'slate-react';
+import { Paragraph } from '../text/Paragraph';
 import { execute } from '../utils/slashCommands';
 
 export const SlashCommandsParagraph: PlateComponent = (props) => {

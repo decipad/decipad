@@ -1,10 +1,7 @@
 import { Editor } from '@decipad/editor-types';
 import { ProgramBlocksContextProvider } from '@decipad/ui';
-import {
-  ResultsContext,
-  ComputerContextProvider,
-  useComputer,
-} from '@decipad/react-contexts';
+import { ResultsContext, useComputer } from '@decipad/react-contexts';
+import { ComputerContextProvider } from '@decipad/language-providers';
 import {
   Plate,
   PlateProps,

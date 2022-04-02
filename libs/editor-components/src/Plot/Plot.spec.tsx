@@ -1,10 +1,9 @@
 import { ELEMENT_PLOT, PlotElement } from '@decipad/editor-types';
 import Fraction from '@decipad/fraction';
-import { SerializedType } from '@decipad/language';
+import type { SerializedType } from '@decipad/language';
 import {
   ResultsContextItem,
   TestResultsProvider,
-  ComputerContextProvider,
 } from '@decipad/react-contexts';
 import { render } from '@testing-library/react';
 import { Plate } from '@udecode/plate';
@@ -86,17 +85,15 @@ const PlotWithProviders = ({
   return (
     <DndProvider backend={HTML5Backend}>
       <TestResultsProvider blockResults={blockResults}>
-        <ComputerContextProvider>
-          <Plate>
-            <Plot
-              attributes={{
-                'data-slate-node': 'element',
-                ref: createRef(),
-              }}
-              element={element}
-            />
-          </Plate>
-        </ComputerContextProvider>
+        <Plate>
+          <Plot
+            attributes={{
+              'data-slate-node': 'element',
+              ref: createRef(),
+            }}
+            element={element}
+          />
+        </Plate>
       </TestResultsProvider>
     </DndProvider>
   );

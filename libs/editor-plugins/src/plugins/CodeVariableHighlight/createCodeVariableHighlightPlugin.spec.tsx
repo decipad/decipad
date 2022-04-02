@@ -9,10 +9,7 @@ import { render } from '@testing-library/react';
 import { Plate } from '@udecode/plate';
 import { Computer } from '@decipad/language';
 import { timeout } from '@decipad/utils';
-import {
-  ComputerContextProvider,
-  ResultsContext,
-} from '@decipad/react-contexts';
+import { ResultsContext } from '@decipad/react-contexts';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import {
@@ -27,21 +24,19 @@ const PlateWrapper = ({
 }: Pick<CodeBlockElement, 'children'> & { computer: Computer }) => (
   <DndProvider backend={HTML5Backend}>
     <ResultsContext.Provider value={computer.results}>
-      <ComputerContextProvider computer={computer}>
-        <Plate
-          initialValue={[
-            {
-              type: ELEMENT_CODE_BLOCK,
-              children,
-            },
-          ]}
-          plugins={[
-            createCodeBlockPlugin(),
-            createCodeLinePlugin(computer),
-            createCodeVariableHighlightPlugin(),
-          ]}
-        />
-      </ComputerContextProvider>
+      <Plate
+        initialValue={[
+          {
+            type: ELEMENT_CODE_BLOCK,
+            children,
+          },
+        ]}
+        plugins={[
+          createCodeBlockPlugin(),
+          createCodeLinePlugin(computer),
+          createCodeVariableHighlightPlugin(),
+        ]}
+      />
     </ResultsContext.Provider>
   </DndProvider>
 );

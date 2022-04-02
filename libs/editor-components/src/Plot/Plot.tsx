@@ -7,7 +7,7 @@ import { dequal } from 'dequal';
 import { useEffect, useState } from 'react';
 import { useReadOnly } from 'slate-react';
 import { useElementMutatorCallback } from '@decipad/slate-react-utils';
-import { DraggableBlock } from '@decipad/editor-components';
+import { DraggableBlock } from '../block-management/DraggableBlock';
 import {
   enhanceSpecFromWideData,
   resultToPlotResultData,

@@ -1,9 +1,6 @@
 import { Editor as TEditor } from '@decipad/editor-types';
-import {
-  ResultsContext,
-  ComputerContextProvider,
-  useComputer,
-} from '@decipad/react-contexts';
+import { ResultsContext, useComputer } from '@decipad/react-contexts';
+import { ComputerContextProvider } from '@decipad/language-providers';
 import {
   EditorPlaceholder,
   ExternalAuthenticationContextProvider,

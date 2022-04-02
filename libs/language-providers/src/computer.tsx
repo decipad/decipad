@@ -1,9 +1,6 @@
-import { createContext, FC, useContext, useState } from 'react';
+import { FC, useState } from 'react';
 import { Computer } from '@decipad/language';
-
-export type ComputerContextValue = Computer;
-
-const ComputerContext = createContext<ComputerContextValue>(new Computer());
+import { ComputerContext } from '@decipad/react-contexts';
 
 export const ComputerContextProvider: FC<{ computer?: Computer }> = ({
   children,
@@ -16,5 +13,3 @@ export const ComputerContextProvider: FC<{ computer?: Computer }> = ({
     </ComputerContext.Provider>
   );
 };
-
-export const useComputer = (): Computer => useContext(ComputerContext);
