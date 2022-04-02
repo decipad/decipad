@@ -59,10 +59,11 @@ const inlineStyles = css({
 
 const codeStyles = css(code, {
   gridArea: 'code',
-
+  padding: '3px 0',
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   lineHeight,
   whiteSpace: 'pre-wrap',
+  letterSpacing: '0.01em',
 });
 
 const inlineResultStyles = css(p14Regular, {
