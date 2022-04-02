@@ -4,7 +4,7 @@ import {
   CreateWorkspaceVariables,
   CREATE_WORKSPACE,
 } from '@decipad/queries';
-import { useToast } from '@decipad/react-contexts';
+import { useToast } from '@decipad/toast';
 import { CreateWorkspaceModal } from '@decipad/ui';
 import React, { ComponentProps, FC } from 'react';
 import { Route, useHistory, useRouteMatch } from 'react-router-dom';

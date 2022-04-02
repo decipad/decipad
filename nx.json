@@ -179,6 +179,9 @@
     },
     "editor-variable-def": {
       "tags": []
+    },
+    "toast": {
+      "tags": []
     }
   }
 }

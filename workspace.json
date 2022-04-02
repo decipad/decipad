@@ -1206,6 +1206,26 @@
       "root": "libs/babel-config-editor",
       "sourceRoot": "libs/babel-config-editor",
       "projectType": "library"
+    },
+    "toast": {
+      "root": "libs/toast",
+      "sourceRoot": "libs/toast",
+      "projectType": "library",
+      "targets": {
+        "lint": {
+          "executor": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": ["libs/toast/**/*.ts"],
+            "maxWarnings": 0
+          }
+        },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": {
+            "command": "yarn tsc -b libs/toast"
+          }
+        }
+      }
     }
   }
 }
