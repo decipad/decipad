@@ -18,62 +18,36 @@ it('decorates code line', () => {
       {} as unknown as PlateEditor,
       {} as unknown as WithPlatePlugin
     )([node, path])
-  ).toMatchInlineSnapshot(`
-    Array [
-      Object {
-        "anchor": Object {
-          "offset": 0,
-          "path": Array [
-            0,
-            0,
-          ],
-        },
-        "code_syntax": true,
-        "focus": Object {
-          "offset": 3,
-          "path": Array [
-            0,
-            0,
-          ],
-        },
-        "tokenType": "number",
+  ).toMatchObject([
+    {
+      tokenType: 'number',
+      anchor: {
+        offset: 0,
       },
-      Object {
-        "anchor": Object {
-          "offset": 3,
-          "path": Array [
-            0,
-            0,
-          ],
-        },
-        "code_syntax": true,
-        "focus": Object {
-          "offset": 4,
-          "path": Array [
-            0,
-            0,
-          ],
-        },
-        "tokenType": "ws",
+      dec_exp: true,
+      focus: {
+        offset: 3,
       },
-      Object {
-        "anchor": Object {
-          "offset": 4,
-          "path": Array [
-            0,
-            0,
-          ],
-        },
-        "code_syntax": true,
-        "focus": Object {
-          "offset": 11,
-          "path": Array [
-            0,
-            0,
-          ],
-        },
-        "tokenType": "identifier",
+    },
+    {
+      tokenType: 'ws',
+      anchor: {
+        offset: 3,
       },
-    ]
-    `);
+      dec_exp: true,
+      focus: {
+        offset: 4,
+      },
+    },
+    {
+      tokenType: 'identifier',
+      anchor: {
+        offset: 4,
+      },
+      dec_exp: true,
+      focus: {
+        offset: 11,
+      },
+    },
+  ]);
 });
