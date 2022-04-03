@@ -25,7 +25,7 @@ const leftBarSize = 6;
 
 const spacingStyles = css({
   display: 'grid',
-  paddingLeft: '52px',
+  paddingLeft: '30px',
   margin: `${blockAlignment.interactive.paddingTop} 0`,
   borderLeft: `4px solid ${grey100.rgb}`,
   marginBottom: '21px',

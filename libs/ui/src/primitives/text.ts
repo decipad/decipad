@@ -30,7 +30,7 @@ const hDefault: TypographyStyles = {
   ...setCssVar('currentTextColor', cssVar('normalTextColor')),
   color: cssVar('currentTextColor'),
   fontFamily: hFontFamily,
-  fontStyle: 'normal',
+  fontStyle: 'medium',
   fontWeight: 600,
   fontSize: `${24 / usualRemPxs}rem`,
   lineHeight: 1.3,
