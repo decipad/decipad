@@ -10,8 +10,6 @@ const styles = css({
   display: 'grid',
   gridTemplateColumns: 'minmax(24px, auto) 1fr 0px',
   gridAutoFlow: 'row',
-  width: 'min(100%, 580px)',
-  margin: 'auto',
   padding: `${blockAlignment.list.paddingTop} 0`,
   'li &': {
     paddingBottom: 0,

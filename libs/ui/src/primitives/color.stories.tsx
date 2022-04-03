@@ -19,6 +19,7 @@ const colorNames: Record<ColorId, string> = {
   grey600: 'Grey 600',
   grey700: 'Grey 700',
 
+  brand50: 'Brand 50',
   brand100: 'Brand 100',
   brand200: 'Brand 200',
   brand300: 'Brand 300',

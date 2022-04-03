@@ -52,6 +52,7 @@ export const black = color(22, 31, 44);
 //
 // brand
 //
+export const brand50 = color(249, 255, 235);
 export const brand100 = color(243, 254, 225);
 export const brand200 = color(230, 253, 196);
 export const brand300 = color(218, 252, 166);

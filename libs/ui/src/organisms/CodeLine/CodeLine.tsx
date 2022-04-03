@@ -6,9 +6,9 @@ import { CodeError } from '../../atoms';
 import {
   code,
   cssVar,
-  grey200,
-  grey300,
-  grey400,
+  brand50,
+  brand200,
+  brand500,
   white,
   p14Medium,
   p14Regular,
@@ -24,14 +24,14 @@ const spacingStyles = css({
 });
 
 const highlightedLineStyles = {
-  borderColor: grey400.rgb,
+  borderColor: brand500.rgb,
 };
 
 const codeLineStyles = css({
-  backgroundColor: `${grey200.rgb}`,
+  backgroundColor: `${brand50.rgb}`,
   ':hover': highlightedLineStyles,
 
-  border: `1px solid ${grey300.rgb}`,
+  border: `1px solid ${brand200.rgb}`,
   borderRadius: '10px',
 
   display: 'grid',
@@ -76,7 +76,7 @@ const inlineResultStyles = css(p14Regular, {
   backgroundColor: white.rgb,
   padding: '2px 8px',
   borderRadius: '8px',
-  border: `1px solid ${grey300.rgb}`,
+  border: `1px solid ${brand200.rgb}`,
 });
 
 const expandedResultStyles = css(p14Medium, {

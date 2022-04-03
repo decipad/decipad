@@ -6,8 +6,6 @@ import { blockAlignment } from '../../styles';
 
 const styles = css(blockAlignment.heading1.typography, {
   padding: `${blockAlignment.heading1.paddingTop} 0 16px 0`,
-  width: 'min(100%, 580px)',
-  margin: 'auto',
 });
 
 const verticalClipInset = `calc(${blockAlignment.heading1.paddingTop} * 0.75)`;
