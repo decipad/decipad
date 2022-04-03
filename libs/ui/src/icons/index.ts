@@ -12,6 +12,7 @@ export { Code } from './Code/Code';
 export { Create } from './Create/Create';
 export { Deci } from './Deci/Deci';
 export { Pie } from './Pie/Pie';
+export { Quote } from './Quote/Quote';
 export { Delete } from './Delete/Delete';
 export { Docs } from './Docs/Docs';
 export { DragHandle } from './DragHandle/DragHandle';
