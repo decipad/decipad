@@ -71,6 +71,7 @@ const colorNames: Record<ColorId, string> = {
   teal800: 'Teal 800',
   teal900: 'Teal 900',
 
+  blue50: 'Blue 100',
   blue100: 'Blue 100',
   blue200: 'Blue 200',
   blue300: 'Blue 300',
