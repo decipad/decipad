@@ -2,18 +2,19 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, ReactNode } from 'react';
 import { AddNew } from '../../atoms';
+import { blockAlignment } from '../../styles';
 import { Frame } from '../../icons';
 import {
   black,
-  brand600,
+  brand400,
   cssVar,
+  grey100,
   grey300,
   grey700,
   p13Medium,
   setCssVar,
   transparency,
 } from '../../primitives';
-import { blockAlignment } from '../../styles';
 import { identifierNamePattern } from '../../utils/language';
 import { useSubmittableInput } from '../../utils/useSubmittableInput';
 
@@ -24,9 +25,10 @@ const leftBarSize = 6;
 
 const spacingStyles = css({
   display: 'grid',
-  justifyContent: 'center',
-
+  paddingLeft: '52px',
   margin: `${blockAlignment.interactive.paddingTop} 0`,
+  borderLeft: `4px solid ${grey100.rgb}`,
+  marginBottom: '21px',
 });
 
 const wrapperStyles = css({
@@ -37,24 +39,23 @@ const wrapperStyles = css({
   borderRadius: '8px',
   backgroundImage: `linear-gradient(${cssVar('backgroundColor')}, ${cssVar(
     'backgroundColor'
-  )}), linear-gradient(to right, ${brand600.rgb} 0%, ${grey300.rgb} 18.71%)`,
+  )}), linear-gradient(to right, ${brand400.rgb} 0%, ${grey300.rgb} 18.71%)`,
   backgroundOrigin: 'border-box',
   backgroundClip: 'content-box, border-box',
 
   // Last shadow is the left side color bar.
   boxShadow: `0px 2px 20px ${transparency(grey700, 0.04).rgba},
     0px 2px 8px ${transparency(black, 0.02).rgba},
-    -${leftBarSize}px 0px ${brand600.rgb}`,
+    -${leftBarSize}px 0px ${brand400.rgb}`,
   marginLeft: `${leftBarSize}px`,
-
-  maxWidth: '324px',
 });
 
 const widgetWrapperStyles = css({
   alignItems: 'center',
   display: 'grid',
   gap: '9px',
-  padding: '12px',
+  padding: '8px',
+  maxWidth: '324px',
 });
 
 const nameWrapperStyles = css({
@@ -64,6 +65,15 @@ const nameWrapperStyles = css({
 });
 
 const iconWrapperStyles = css(
+  setCssVar('currentTextColor', cssVar('weakTextColor')),
+  {
+    display: 'grid',
+    height: '24px',
+    width: '24px',
+  }
+);
+
+const smallIconWrapperStyles = css(
   setCssVar('currentTextColor', cssVar('weakTextColor')),
   {
     display: 'grid',
@@ -78,7 +88,7 @@ const inputStyles = css(
   {
     backgroundColor: cssVar('backgroundColor'),
     flexGrow: 1,
-    padding: '1px 0',
+    padding: 0,
     textOverflow: 'ellipsis',
   }
 );
@@ -114,11 +124,11 @@ export const Interactive = ({
     <div css={wrapperStyles}>
       <div css={widgetWrapperStyles}>
         <div css={nameWrapperStyles}>
-          <span css={iconWrapperStyles}>{icon}</span>
+          <span css={smallIconWrapperStyles}>{icon}</span>
           <input
             {...nameInputProps}
             css={inputStyles}
-            placeholder="VariableName"
+            placeholder="Name your input"
             readOnly={readOnly}
             size={1}
           />

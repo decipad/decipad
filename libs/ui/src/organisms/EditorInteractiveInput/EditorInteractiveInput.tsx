@@ -16,7 +16,7 @@ const numberInputStyles = css(p32Medium, {
   },
   textOverflow: 'ellipsis',
   minWidth: 0,
-  padding: '6px 8px',
+  padding: '0px 8px',
 });
 
 type InputProps = Parameters<typeof useSubmittableInput>[0];

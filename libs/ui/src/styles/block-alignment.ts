@@ -39,5 +39,5 @@ export const plot: VerticalAlignmentData = {
   paddingTop: '40px',
 };
 export const interactive: VerticalAlignmentData = {
-  paddingTop: '34px',
+  paddingTop: '40px',
 };

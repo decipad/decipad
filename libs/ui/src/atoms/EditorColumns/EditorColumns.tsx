@@ -5,7 +5,7 @@ import { smallestDesktop } from '../../primitives';
 const styles = css({
   display: 'flex',
   flexWrap: 'wrap',
-  gap: '52px',
+  gap: '0px 52px',
 });
 
 const itemStyles = css({

@@ -13,6 +13,7 @@ const wrapperStyles = css({
   gridTemplateColumns: `1fr ${buttonWidth}px`,
   gridColumnGap: `${gutterGap}px`,
   marginRight: `-${buttonWidth + gutterGap}px`,
+  maxWidth: '324px',
 });
 
 const addButtonStyles = css(
