@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { Frame } from '../../icons';
-import { cssVar, setCssVar } from '../../primitives';
+import { cssVar, grey600, setCssVar } from '../../primitives';
 
 interface CaptionProps {
   icon?: ReactNode;
@@ -9,6 +9,7 @@ interface CaptionProps {
 }
 
 const nameWrapperStyles = css({
+  color: grey600.rgb,
   alignItems: 'center',
   display: 'flex',
   gap: '4px',
