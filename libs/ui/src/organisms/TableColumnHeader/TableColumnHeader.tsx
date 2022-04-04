@@ -15,17 +15,13 @@ const rightSlotStyles = css({
   },
 });
 
-type TableColumnHeaderProps = Pick<
-  ComponentProps<typeof TableHeader>,
-  'type' | 'onResizeStart' | 'onResizeStop'
-> &
+type TableColumnHeaderProps = Pick<ComponentProps<typeof TableHeader>, 'type'> &
   Pick<
     ComponentProps<typeof TableColumnMenu>,
     'onChangeColumnType' | 'onRemoveColumn' | 'parseUnit'
   > & {
     attributes?: PlateComponentAttributes;
     readOnly?: boolean;
-    handleResize?: boolean;
   };
 
 export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
@@ -35,9 +31,6 @@ export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
   parseUnit,
   type = getStringType(),
   readOnly = false,
-  handleResize,
-  onResizeStart,
-  onResizeStop,
   children,
 }) => {
   const [isMenuOpen, setMenuOpen] = useState(false);
@@ -63,9 +56,6 @@ export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
       }
       highlight={isMenuOpen}
       type={type}
-      handleResize={handleResize}
-      onResizeStart={onResizeStart}
-      onResizeStop={onResizeStop}
     >
       {children}
     </TableHeader>

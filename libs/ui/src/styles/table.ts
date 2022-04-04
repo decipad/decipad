@@ -5,9 +5,13 @@ import { isTabularType } from '../utils';
 export const buttonColumnWidth = '44px';
 
 export const thMinHeight = '32px';
+export const thMinWidth = '280px';
 export const tdMinHeight = '36px';
+export const tdMinWidth = '280px';
 
 export const cellSidePadding = '12px';
+
+export const cellLineHeight = '35px';
 
 export const cellSidePaddingStyles = css({
   padding: `0 ${cellSidePadding}`,

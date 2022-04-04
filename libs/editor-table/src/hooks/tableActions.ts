@@ -17,7 +17,6 @@ import { ReactEditor } from 'slate-react';
 export interface TableActions {
   onChangeVariableName: (newVarName: string) => void;
   onDelete: () => void;
-  onChangeColumnWidth: (columnIndex: number, width: number) => void;
   onChangeColumnName: (columnIndex: number, newColumnName: string) => void;
   onChangeColumnType: (
     columnIndex: number,
@@ -43,20 +42,6 @@ export const useTableActions = (
   const onDelete = useCallback(() => {
     Transforms.delete(editor, { at: path });
   }, [editor, path]);
-
-  const onChangeColumnWidth = useCallback(
-    (columnIndex: number, width: number) => {
-      const columnHeaderPath = [...path, 0, columnIndex];
-      if (Editor.hasPath(editor, columnHeaderPath)) {
-        Transforms.setNodes<TableHeaderElement>(
-          editor,
-          { columnWidth: width },
-          { at: columnHeaderPath }
-        );
-      }
-    },
-    [editor, path]
-  );
 
   const onChangeColumnName = useCallback(
     (columnIndex: number, newColumnName: string) => {
@@ -192,7 +177,6 @@ export const useTableActions = (
   return {
     onChangeVariableName,
     onDelete,
-    onChangeColumnWidth,
     onChangeColumnName,
     onChangeColumnType,
     onAddColumn,

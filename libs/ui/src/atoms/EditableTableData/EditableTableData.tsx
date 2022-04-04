@@ -11,9 +11,8 @@ import {
 import { table } from '../../styles';
 import { tableRowCounter } from '../../utils';
 
-const lineNumberWidth = '20px';
-
 const tdBaseStyles = css(p14Medium, {
+  ...table.cellLeftPaddingStyles,
   display: 'grid',
   overflowX: 'hidden',
   alignItems: 'center',
@@ -22,19 +21,19 @@ const tdBaseStyles = css(p14Medium, {
 
   minHeight: table.tdMinHeight,
   verticalAlign: 'middle',
-  paddingLeft: '12px',
+  lineHeight: table.cellLineHeight,
+  minWidth: table.tdMinWidth,
 
   '&:focus-within': {
     borderRadius: '6px',
     boxShadow: `0 0 0 1.5px ${grey600.rgb}`,
     zIndex: 1,
   },
-  lineHeight: '35px',
 
   // Show line numbers on the first cell of each row.
   position: 'relative',
   '&:first-of-type': {
-    paddingLeft: lineNumberWidth,
+    paddingLeft: table.cellSidePadding,
   },
   '&:first-of-type::before': {
     ...setCssVar('normalTextColor', cssVar('weakTextColor')),

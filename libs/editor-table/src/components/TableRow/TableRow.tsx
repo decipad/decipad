@@ -3,7 +3,7 @@ import { ReactEditor, useReadOnly } from 'slate-react';
 import { Path } from 'slate';
 import { molecules } from '@decipad/ui';
 import { ELEMENT_TR, PlateComponent } from '@decipad/editor-types';
-import { useTableActions } from '../../contexts';
+import { useTableActions } from '../../hooks';
 
 export const TableRow: PlateComponent = ({ attributes, children, element }) => {
   if (element?.type !== ELEMENT_TR) {

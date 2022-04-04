@@ -146,7 +146,6 @@
     "prismjs": "^1.23.0",
     "ramda": "^0.27.1",
     "raw-body": "^2.4.1",
-    "re-resizable": "^6.9.5",
     "react": "^17.0.2",
     "react-copy-to-clipboard": "^5.0.4",
     "react-dnd": "^14.0.2",
