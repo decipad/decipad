@@ -63,6 +63,13 @@ const toString = (f: Fraction, decimalPlaces = 15): string => {
   if (firstIndexOfNonZero(s) < 0) {
     return toString(f, decimalPlaces + DECIMAL_PLACES_TEST_JUMP);
   }
+  const decimalPart = s.split('.').pop() as string;
+  if (decimalPart.length > decimalPlaces && decimalPart.includes('(')) {
+    // There's a big repeating 0.(123456789) indicator
+    // We remove the parens to force Fraction to un-repeat it, then round.
+    const noParens = s.replace(/\((\d+)\)$/, '$1');
+    return roundIfNeeded(new Fraction(noParens), decimalPlaces);
+  }
   return roundIfNeeded(f, decimalPlaces);
 };
 
