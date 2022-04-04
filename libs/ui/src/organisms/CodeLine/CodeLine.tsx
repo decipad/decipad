@@ -8,7 +8,7 @@ import {
   cssVar,
   grey100,
   grey200,
-  grey500,
+  grey300,
   white,
   p14Medium,
   p14Regular,
@@ -24,7 +24,7 @@ const spacingStyles = css({
 });
 
 const highlightedLineStyles = {
-  borderColor: grey500.rgb,
+  borderColor: grey300.rgb,
 };
 
 const codeLineStyles = css({
@@ -43,7 +43,7 @@ const codeLineStyles = css({
     /minmax(0, 70%)  25%
   `,
 
-  padding: '4px',
+  padding: '4px 10px',
 });
 
 const inlineStyles = css({
@@ -52,7 +52,7 @@ const inlineStyles = css({
   alignSelf: 'center',
 
   display: 'flex',
-  maxWidth: '100px',
+  maxWidth: '100%',
 
   userSelect: 'none',
 });

@@ -42,7 +42,7 @@ export const display: TypographyStyles = {
   ...hDefault,
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   fontSize: `${32 / usualRemPxs}rem`,
-  fontWeight: 500,
+  fontWeight: 600,
   letterSpacing: '-0.01em',
   lineHeight: 1.13,
   fontFeatureSettings: "'ss04' on, 'ss08' on, 'ss06' on",
@@ -55,6 +55,7 @@ export const h1: TypographyStyles = {
 };
 export const h2: TypographyStyles = {
   ...hDefault,
+  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   fontSize: `${20 / usualRemPxs}rem`,
 };
 

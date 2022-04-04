@@ -12,6 +12,7 @@ const EditorWrapper = styled('div')({
   width: 'min(100%, 650px)',
   margin: 'auto',
   marginTop: '100px',
+  marginBottom: '200px',
 });
 
 export function Playground(): ReturnType<FC> {

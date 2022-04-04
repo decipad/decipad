@@ -6,7 +6,7 @@ interface VerticalAlignmentData {
 }
 
 export const paragraph: VerticalAlignmentData = {
-  paddingTop: '40px',
+  paddingTop: '20px',
   typography: p16Regular,
 };
 export const blockquote: VerticalAlignmentData = {
@@ -22,7 +22,7 @@ export const heading2: VerticalAlignmentData = {
   typography: h2,
 };
 export const list: VerticalAlignmentData = {
-  paddingTop: '40px',
+  paddingTop: '20px',
   typography: p16Regular,
 };
 export const codeBlock: VerticalAlignmentData = {
