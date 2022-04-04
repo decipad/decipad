@@ -1,8 +1,0 @@
-{
-  "extends": ["../../libs/eslint-config-decipad/react"],
-  "ignorePatterns": ["!**/*"],
-  "rules": {
-    // TODO re-enable when using Yarn workspaces
-    "import/no-extraneous-dependencies": "off"
-  }
-}
