@@ -36,6 +36,7 @@ const columnTypeStyles = css({
   height: '16px',
   width: '16px',
   display: 'grid',
+  padding: '2px 0px',
 });
 
 export interface TableHeaderProps {
