@@ -52,7 +52,6 @@ const inlineStyles = css({
   alignSelf: 'center',
 
   display: 'flex',
-  height: '26px',
   maxWidth: '100%',
 
   userSelect: 'none',
