@@ -3,7 +3,7 @@ import { cssVar } from '../../primitives';
 
 export const Pie = (): ReturnType<FC> => {
   return (
-    <svg width={16} height={16} fill="none" viewBox="0 0 24 24">
+    <svg fill="none" viewBox="0 0 24 24">
       <title>Pie</title>
       <circle
         cx={12}
