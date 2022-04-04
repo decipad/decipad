@@ -76,6 +76,7 @@ const inlineResultStyles = css(p14Regular, {
   padding: '2px 8px',
   borderRadius: '8px',
   border: `1px solid ${grey200.rgb}`,
+  cursor: 'pointer',
 });
 
 const expandedResultStyles = css(p14Medium, {

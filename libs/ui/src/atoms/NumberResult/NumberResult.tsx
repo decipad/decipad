@@ -3,6 +3,8 @@ import { css } from '@emotion/react';
 import { stringifyUnits, convertToMultiplierUnit } from '@decipad/language';
 import Fraction from '@decipad/fraction';
 import { CodeResultProps } from '../../types';
+import { p12Medium, white } from '../../primitives';
+import { Tooltip } from '../Tooltip/Tooltip';
 
 const commaStyles = css({
   userSelect: 'none',
@@ -10,6 +12,11 @@ const commaStyles = css({
 
 const numberResultStyles = css({
   wordBreak: 'break-all',
+});
+
+const messageStyles = css(p12Medium, {
+  color: white.rgb,
+  textAlign: 'center',
 });
 
 const DECIMAL_PLACES_TEST_JUMP = 10;
@@ -55,7 +62,7 @@ const roundIfNeeded = (f: Fraction, decimalPlaces: number): string => {
   return s;
 };
 
-const toString = (f: Fraction, decimalPlaces = 15): string => {
+const toString = (f: Fraction, decimalPlaces = 5): string => {
   const s = f.toString(decimalPlaces);
   if (s === '0') {
     return s;
@@ -105,8 +112,16 @@ export const NumberResult = ({
   }
 
   return (
-    <span css={numberResultStyles}>
-      {[asString, unitPart].filter(Boolean).join(' ')}
-    </span>
+    <Tooltip
+      trigger={
+        <span css={numberResultStyles}>
+          {[asString, unitPart].filter(Boolean).join(' ')}
+        </span>
+      }
+    >
+      <p css={messageStyles}>
+        {['~', toString(fraction, 10), unitPart].filter(Boolean).join(' ')}
+      </p>
+    </Tooltip>
   );
 };
