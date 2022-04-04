@@ -1,6 +1,6 @@
-import { PlateComponentAttributes } from '@decipad/editor-types';
-import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
+import { css } from '@emotion/react';
+import { PlateComponentAttributes } from '@decipad/editor-types';
 import {
   cssVar,
   grey600,
@@ -21,7 +21,6 @@ const tdBaseStyles = css(p14Medium, {
 
   minHeight: table.tdMinHeight,
   verticalAlign: 'middle',
-  lineHeight: table.cellLineHeight,
   minWidth: table.tdMinWidth,
 
   '&:focus-within': {
@@ -51,6 +50,10 @@ const tdBaseStyles = css(p14Medium, {
   },
 });
 
+const tdLineStyles = css({
+  lineHeight: table.cellLineHeight,
+});
+
 export interface TableDataProps {
   className?: string;
   children?: ReactNode;
@@ -64,7 +67,7 @@ export const EditableTableData = ({
 }: TableDataProps): ReturnType<FC> => {
   return (
     <td {...attributes} css={[tdBaseStyles]} className={className}>
-      {children}
+      <span css={tdLineStyles}>{children}</span>
     </td>
   );
 };

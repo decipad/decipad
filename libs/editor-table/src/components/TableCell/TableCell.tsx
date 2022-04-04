@@ -16,7 +16,6 @@ export const TableCell: PlateComponent = ({
   return (
     <atoms.EditableTableData attributes={attributes}>
       {children}
-      <div contentEditable={false}></div>
     </atoms.EditableTableData>
   );
 };

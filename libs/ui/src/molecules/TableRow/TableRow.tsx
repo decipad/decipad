@@ -1,5 +1,5 @@
-import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
+import { css } from '@emotion/react';
 import { noop } from '@decipad/utils';
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import { TableData } from '../../atoms';
