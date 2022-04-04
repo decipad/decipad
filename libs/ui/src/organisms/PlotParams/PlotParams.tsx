@@ -103,29 +103,29 @@ export const PlotParams = ({
   setThetaColumnName,
 }: PlotParamsProps): ReturnType<FC> => {
   const emptyColumnOption = <option key="__none" value=""></option>;
-  const sourceVarNameOptionsOptions = sourceVarNameOptions
-    .map((sourceVarNameOption) => (
+  const sourceVarNameOptionsOptions = [emptyColumnOption].concat(
+    sourceVarNameOptions.map((sourceVarNameOption) => (
       <option key={sourceVarNameOption} value={sourceVarNameOption}>
         {sourceVarNameOption}
       </option>
     ))
-    .concat(emptyColumnOption);
+  );
 
-  const columnOptions = columnNameOptions
-    .map((columnNameOption) => (
+  const columnOptions = [emptyColumnOption].concat(
+    columnNameOptions.map((columnNameOption) => (
       <option key={columnNameOption} value={columnNameOption}>
         {columnNameOption}
       </option>
     ))
-    .concat(emptyColumnOption);
+  );
 
-  const markTypeOptions = markTypes
-    .map((mark) => (
+  const markTypeOptions = [emptyColumnOption].concat(
+    markTypes.map((mark) => (
       <option key={mark} value={mark}>
         {mark}
       </option>
     ))
-    .concat(emptyColumnOption);
+  );
 
   return (
     <div css={containerStyles}>
