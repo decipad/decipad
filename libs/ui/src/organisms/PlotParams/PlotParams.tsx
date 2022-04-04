@@ -81,8 +81,6 @@ const containerStyles = css({
   flexWrap: 'wrap',
   paddingLeft: '30px',
   borderLeft: `4px solid ${grey100.rgb}`,
-  width: 'min(100%, 580px)',
-  margin: 'auto',
   marginBottom: '21px',
 });
 
