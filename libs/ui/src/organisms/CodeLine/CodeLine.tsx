@@ -69,7 +69,6 @@ const codeStyles = css(code, {
 
 const inlineResultStyles = css(p14Regular, {
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
-  lineHeight,
   // Truncates text
   overflow: 'hidden',
   textOverflow: 'ellipsis',
