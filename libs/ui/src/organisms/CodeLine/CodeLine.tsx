@@ -52,7 +52,7 @@ const inlineStyles = css({
   alignSelf: 'center',
 
   display: 'flex',
-  maxWidth: '100%',
+  maxWidth: '100px',
 
   userSelect: 'none',
 });
