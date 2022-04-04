@@ -3,7 +3,8 @@ import { ReactNode } from 'react';
 import { Number } from '../../icons';
 import { codeBlock } from '../../styles';
 
-const styles = css(codeBlock.variableStyles, {
+const styles = css(codeBlock.codeLineVariableStyles, {
+  margin: '6px 0',
   padding: '4px 8px',
   borderRadius: '8px',
 });

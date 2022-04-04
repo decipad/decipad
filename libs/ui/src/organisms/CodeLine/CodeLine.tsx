@@ -6,9 +6,9 @@ import { CodeError } from '../../atoms';
 import {
   code,
   cssVar,
-  brand50,
-  brand200,
-  brand500,
+  grey100,
+  grey200,
+  grey500,
   white,
   p14Medium,
   p14Regular,
@@ -24,14 +24,14 @@ const spacingStyles = css({
 });
 
 const highlightedLineStyles = {
-  borderColor: brand500.rgb,
+  borderColor: grey500.rgb,
 };
 
 const codeLineStyles = css({
-  backgroundColor: `${brand50.rgb}`,
+  backgroundColor: `${grey100.rgb}`,
   ':hover': highlightedLineStyles,
 
-  border: `1px solid ${brand200.rgb}`,
+  border: `1px solid ${grey200.rgb}`,
   borderRadius: '10px',
 
   display: 'grid',
@@ -43,17 +43,18 @@ const codeLineStyles = css({
     /minmax(0, 70%)  25%
   `,
 
-  padding: '11px',
+  padding: '4px',
 });
 
 const inlineStyles = css({
   gridArea: 'inline-res',
-  display: 'flex',
-  gap: '8px',
   justifySelf: 'end',
-  height: 'fit-content',
+  alignSelf: 'center',
+
+  display: 'flex',
+  height: '26px',
   maxWidth: '100%',
-  minHeight: lineHeight,
+
   userSelect: 'none',
 });
 
@@ -76,7 +77,7 @@ const inlineResultStyles = css(p14Regular, {
   backgroundColor: white.rgb,
   padding: '2px 8px',
   borderRadius: '8px',
-  border: `1px solid ${brand200.rgb}`,
+  border: `1px solid ${grey200.rgb}`,
 });
 
 const expandedResultStyles = css(p14Medium, {

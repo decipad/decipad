@@ -77,7 +77,7 @@ const SelectInput = ({
 
 const containerStyles = css({
   display: 'flex',
-  gap: '16px',
+  gap: '5px',
   flexWrap: 'wrap',
   paddingLeft: '30px',
   borderLeft: `4px solid ${grey100.rgb}`,

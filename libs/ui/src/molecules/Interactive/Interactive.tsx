@@ -55,7 +55,7 @@ const widgetWrapperStyles = css({
   display: 'grid',
   gap: '9px',
   padding: '8px',
-  maxWidth: '324px',
+  maxWidth: `364px`,
 });
 
 const nameWrapperStyles = css({
