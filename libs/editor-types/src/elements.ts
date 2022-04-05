@@ -173,7 +173,7 @@ export type Editor = Omit<
   ];
 };
 
-type SubElement = TableCaptionElement; // add others as they appear
+export type SubElement = TableCaptionElement; // add others as they appear
 
 type InlineDescendant = InlineElement | RichText;
 export type Descendant = Element | SubElement | Text;

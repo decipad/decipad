@@ -5,7 +5,7 @@ import { ELEMENT_TABLE, PlateComponent } from '@decipad/editor-types';
 import { organisms } from '@decipad/ui';
 import { useTableActions } from '../../hooks';
 
-export const Table: PlateComponent = ({ children, element }) => {
+export const Table: PlateComponent = ({ attributes, children, element }) => {
   if (element?.type !== ELEMENT_TABLE) {
     throw new Error('Table is meant to render table elements');
   }
@@ -28,12 +28,14 @@ export const Table: PlateComponent = ({ children, element }) => {
   );
 
   return (
-    <organisms.EditorTable
-      onDelete={tableActions.onDelete}
-      onAddRow={tableActions.onAddRow}
-      columns={columns}
-    >
-      {children}
-    </organisms.EditorTable>
+    <div {...attributes}>
+      <organisms.EditorTable
+        onDelete={tableActions.onDelete}
+        onAddRow={tableActions.onAddRow}
+        columns={columns}
+      >
+        {children}
+      </organisms.EditorTable>
+    </div>
   );
 };

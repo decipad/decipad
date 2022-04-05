@@ -11,7 +11,7 @@ export const getTableAstNodeFromTableElement = (
   table: TableElement
 ): { name: string; expression: AST.Table } => {
   const [caption, headerRow, ...dataRows] = table.children;
-  const columns = headerRow.children.slice(1).map((th, columnIndex) => {
+  const columns = headerRow.children.map((th, columnIndex) => {
     const { cellType } = th;
     const columnName = Node.string(th);
     const column = dataRows.map((tr) => {

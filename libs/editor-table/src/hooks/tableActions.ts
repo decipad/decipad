@@ -37,7 +37,7 @@ export const useTableActions = (
 
   const onChangeColumnName = useCallback(
     (columnIndex: number, newColumnName: string) => {
-      const columnHeaderPath = [...path, 0, columnIndex];
+      const columnHeaderPath = [...path, 1, columnIndex];
       if (Editor.hasPath(editor, columnHeaderPath)) {
         Transforms.insertText(editor, newColumnName, {
           at: path,
@@ -49,13 +49,13 @@ export const useTableActions = (
 
   const onChangeColumnType = useCallback(
     (columnIndex: number, cellType: TableCellType) => {
-      const columnHeaderPath = [...path, 0, columnIndex];
+      const columnHeaderPath = [...path, 1, columnIndex];
       if (Editor.hasPath(editor, columnHeaderPath)) {
         Transforms.setNodes<TableHeaderElement>(
           editor,
           { cellType },
           {
-            at: [...path, 0, columnIndex],
+            at: columnHeaderPath,
           }
         );
       }
@@ -64,14 +64,14 @@ export const useTableActions = (
   );
 
   const onAddColumn = useCallback(() => {
-    const headerRowPath = [...path, 0];
+    const headerRowPath = [...path, 1];
     const headerRowEntry = Editor.node(editor, headerRowPath);
     const headerRow = headerRowEntry[0] as TableHeaderRowElement;
     const columnCount = headerRow.children.length;
 
     const tableEntry = Editor.node(editor, path);
     const table = tableEntry[0] as TableRowElement;
-    const [, ...body] = table.children;
+    const [, , ...body] = table.children;
     Transforms.insertNodes<TableHeaderElement>(
       editor,
       {
@@ -81,7 +81,7 @@ export const useTableActions = (
         children: [{ text: `col${columnCount + 1}` }],
       } as Node,
       {
-        at: [...path, 0, columnCount],
+        at: [...path, 1, columnCount],
       }
     );
 
@@ -95,7 +95,7 @@ export const useTableActions = (
           children: [{ text: '' }],
         } as TableCellElement,
         {
-          at: [...path, rowIndex + 1, columnCount],
+          at: [...path, rowIndex + 2, columnCount],
         }
       );
     });
@@ -103,7 +103,7 @@ export const useTableActions = (
 
   const onRemoveColumn = useCallback(
     (columnHeaderId: string) => {
-      const headerRowPath = [...path, 0];
+      const headerRowPath = [...path, 1];
       const headerRowEntry = Editor.node(editor, headerRowPath);
       const headerRow = headerRowEntry[0] as TableHeaderRowElement;
 
@@ -129,9 +129,9 @@ export const useTableActions = (
   );
 
   const onAddRow = useCallback(() => {
-    const headerRowPath = [...path, 0];
+    const headerRowPath = [...path, 1];
     const [table] = Editor.node(editor, path);
-    const rowCount = (table as TableElement).children.length;
+    const elementCount = (table as TableElement).children.length;
     const headerRowEntry = Editor.node(editor, headerRowPath);
     const headerRow = headerRowEntry[0] as TableHeaderRowElement;
     const columnCount = headerRow.children.length;
@@ -149,7 +149,7 @@ export const useTableActions = (
       children: emptyCells,
     };
     Transforms.insertNodes<TableRowElement>(editor, newRow, {
-      at: [...path, rowCount],
+      at: [...path, elementCount],
     });
   }, [editor, path]);
 

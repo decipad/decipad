@@ -1,14 +1,16 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
+import { PlateComponentAttributes } from '@decipad/editor-types';
 import { Table as TableIcon } from '../../icons';
 import { blockAlignment } from '../../styles';
-import { PlateComponentAttributes } from '@decipad/editor-types';
+import { cssVar, p16Bold, setCssVar } from '../../primitives';
 
 const tableTitleWrapper = css({
   alignItems: 'center',
   display: 'flex',
   gap: '9px',
   padding: `${blockAlignment.editorTable.paddingTop} 0`,
+  lineBreak: 'unset',
 });
 
 const tableIconSizeStyles = css({
@@ -17,22 +19,47 @@ const tableIconSizeStyles = css({
   height: '16px',
 });
 
+const placeholderStyles = css({
+  cursor: 'text',
+
+  // overlap content (blinking caret) and placeholder
+  display: 'grid',
+  '> span, ::before': {
+    gridArea: '1 / 1',
+  },
+
+  '&::before': {
+    ...p16Bold,
+    ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+    pointerEvents: 'none',
+    content: 'attr(aria-placeholder)',
+  },
+});
+
+const editableTableCaptionStyles = css(p16Bold);
 interface EditableTableCaptionProps {
   attributes?: PlateComponentAttributes;
+  empty?: boolean;
 }
 
 export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
+  empty,
   attributes,
   children,
 }) => {
   return (
-    <caption {...attributes} contentEditable={false}>
+    <div {...attributes}>
       <div css={tableTitleWrapper}>
         <div contentEditable={false} css={tableIconSizeStyles}>
           <TableIcon />
         </div>
-        {children}
+        <span
+          aria-placeholder={empty ? 'VariableName' : ''}
+          css={[editableTableCaptionStyles, placeholderStyles]}
+        >
+          {children}
+        </span>
       </div>
-    </caption>
+    </div>
   );
 };

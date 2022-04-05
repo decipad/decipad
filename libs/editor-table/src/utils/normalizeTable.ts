@@ -7,7 +7,6 @@ import {
   TableRowElement,
   TableElement,
   ELEMENT_TABLE_CAPTION,
-  isElement,
 } from '@decipad/editor-types';
 import {
   Descendant,
