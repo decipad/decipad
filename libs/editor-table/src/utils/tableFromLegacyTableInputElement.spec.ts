@@ -1,5 +1,9 @@
 import {
+  ELEMENT_TABLE_CAPTION,
   ELEMENT_TABLE_INPUT,
+  ELEMENT_TD,
+  ELEMENT_TH,
+  ELEMENT_TR,
   TableData,
   TableInputElement,
 } from '@decipad/editor-types';
@@ -55,11 +59,15 @@ describe('tableFromLegacyTableInputElement', () => {
     expect(tableFromLegacyTableInputElement(tableInput)).toMatchObject({
       type: 'table',
       id: 'tableid',
-      variableName: 'tableVarName',
       children: [
+        {
+          type: ELEMENT_TABLE_CAPTION,
+          children: [{ text: 'tableVarName' }],
+        },
         {
           children: [
             {
+              type: ELEMENT_TH,
               cellType: {
                 kind: 'number',
                 unit: {
@@ -87,7 +95,6 @@ describe('tableFromLegacyTableInputElement', () => {
                   text: 'firstColumn',
                 },
               ],
-              type: 'th',
             },
             {
               cellType: {
@@ -98,7 +105,7 @@ describe('tableFromLegacyTableInputElement', () => {
                   text: 'secondColumn',
                 },
               ],
-              type: 'th',
+              type: ELEMENT_TH,
             },
             {
               cellType: {
@@ -110,15 +117,15 @@ describe('tableFromLegacyTableInputElement', () => {
                   text: 'thirdColumn',
                 },
               ],
-              type: 'th',
+              type: ELEMENT_TH,
             },
           ],
-          type: 'tr',
+          type: ELEMENT_TR,
         },
         {
           children: [
             {
-              type: 'td',
+              type: ELEMENT_TD,
               children: [
                 {
                   text: '1',
@@ -142,12 +149,12 @@ describe('tableFromLegacyTableInputElement', () => {
               ],
             },
           ],
-          type: 'tr',
+          type: ELEMENT_TR,
         },
         {
           children: [
             {
-              type: 'td',
+              type: ELEMENT_TD,
               children: [
                 {
                   text: '2',
@@ -155,7 +162,7 @@ describe('tableFromLegacyTableInputElement', () => {
               ],
             },
             {
-              type: 'td',
+              type: ELEMENT_TD,
               children: [
                 {
                   text: 'str 2',
@@ -177,7 +184,7 @@ describe('tableFromLegacyTableInputElement', () => {
           type: 'tr',
           children: [
             {
-              type: 'td',
+              type: ELEMENT_TD,
               children: [
                 {
                   text: '3',
@@ -185,7 +192,7 @@ describe('tableFromLegacyTableInputElement', () => {
               ],
             },
             {
-              type: 'td',
+              type: ELEMENT_TD,
               children: [
                 {
                   text: 'str 3',
@@ -193,7 +200,7 @@ describe('tableFromLegacyTableInputElement', () => {
               ],
             },
             {
-              type: 'td',
+              type: ELEMENT_TD,
               children: [
                 {
                   text: 'date(2020-03-01)',
