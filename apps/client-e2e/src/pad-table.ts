@@ -23,25 +23,18 @@ describe('pad table', () => {
   });
 
   it('can name a table using [tab]s', async () => {
-    await page.click('[placeholder="TableName"]');
+    await page.click('[aria-role="caption"]');
     await page.keyboard.type('A');
     await keyPress('Enter');
-    const tableTitle = await page.getAttribute(
-      'input[placeholder="TableName"]',
-      'value'
-    );
+    const tableTitle = await page.innerText('[aria-role="caption"]');
     expect(tableTitle).toBe('A');
   });
 
   it('can rename a table', async () => {
     keyPress('Tab');
-    await page.click('[placeholder="TableName"]');
-    await page.fill('[placeholder="TableName"]', 'B');
-    await keyPress('Enter');
-    const tableTitle = await page.getAttribute(
-      'input[placeholder="TableName"]',
-      'value'
-    );
+    await page.click('[aria-role="caption"]');
+    await page.fill('[aria-role="caption"]', 'B');
+    const tableTitle = await page.innerText('[aria-role="caption"]');
     expect(tableTitle).toBe('B');
   });
 

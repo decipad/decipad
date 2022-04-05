@@ -56,6 +56,8 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
           <TableIcon />
         </div>
         <span
+          // eslint-disable-next-line jsx-a11y/aria-props
+          aria-role="caption"
           aria-placeholder={empty ? 'TableName' : ''}
           css={[editableTableCaptionStyles, placeholderStyles]}
         >
