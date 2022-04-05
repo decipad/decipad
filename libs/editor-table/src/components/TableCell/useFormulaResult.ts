@@ -63,6 +63,8 @@ export function useFormulaResult(
         ).subscribe(setResult);
         return () => sub.unsubscribe();
       }
+      // When switching away from the "formula" type, remove the CodeResult element.
+      setResult(null);
     }
 
     return noop;
