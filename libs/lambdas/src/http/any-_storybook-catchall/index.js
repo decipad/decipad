@@ -1,7 +1,7 @@
 import asap from '@architect/asap';
 
 export const handler = async (req) => {
-  if (req.path === '/.storybook') {
+  if (req.rawPath === '/.storybook' || req.rawPath === '/.storybook/') {
     return {
       statusCode: 301,
       headers: {

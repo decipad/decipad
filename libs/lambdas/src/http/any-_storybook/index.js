@@ -6,11 +6,12 @@ const serve = asap({
   env: process.env.ARC_ENV || 'testing',
   alias: {
     '/.storybook': '/.storybook/index.html',
+    '/.storybook/': '/.storybook/index.html',
   },
 });
 
 export const handler = async (req) => {
-  if (req.rawPath === '/.storybook') {
+  if (req.rawPath === '/.storybook' || req.rawPath === '/.storybook/') {
     return {
       statusCode: 301,
       headers: {
