@@ -17,16 +17,14 @@ const defaultProps: ComponentProps<typeof EditorTable> = {
     },
   ],
   children: (
-    <tr>
-      <th>children</th>
-    </tr>
+    <>
+      <span>Caption</span>
+      <tr>
+        <th>children</th>
+      </tr>
+    </>
   ),
 };
-
-it('renders the table title', () => {
-  const { getByDisplayValue } = render(<EditorTable {...defaultProps} />);
-  expect(getByDisplayValue('TableName')).toBeVisible();
-});
 
 it('renders the children', () => {
   const { getByText } = render(<EditorTable {...defaultProps} />);

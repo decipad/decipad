@@ -3,12 +3,9 @@ import { render } from '@testing-library/react';
 import { EditableTableCaption } from './EditableTableCaption';
 
 it('renders the text', () => {
-  const { getByRole } = render(
-    <table>
-      <EditableTableCaption>TableName</EditableTableCaption>
-    </table>
+  const { getByText } = render(
+    <EditableTableCaption>TableName</EditableTableCaption>
   );
 
-  expect(getByRole('textbox')).toBeVisible();
-  expect(getByRole('textbox')).toHaveValue('TableName');
+  expect(getByText('TableName')).toBeVisible();
 });
