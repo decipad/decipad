@@ -60,6 +60,7 @@ const placeholderStyles = css({
     ...setCssVar('currentTextColor', cssVar('weakTextColor')),
     pointerEvents: 'none',
     content: 'attr(aria-placeholder)',
+    opacity: 0.5,
   },
 });
 

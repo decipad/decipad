@@ -3,7 +3,7 @@ import { FC } from 'react';
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import { Table as TableIcon } from '../../icons';
 import { blockAlignment } from '../../styles';
-import { cssVar, display, p16Bold, p24Bold, setCssVar } from '../../primitives';
+import { cssVar, display, p16Bold, setCssVar } from '../../primitives';
 
 const tableTitleWrapper = css({
   alignItems: 'center',
@@ -19,7 +19,7 @@ const tableIconSizeStyles = css({
   height: '16px',
 });
 
-const placeholderStyles = css(p24Bold, {
+const placeholderStyles = css(p16Bold, {
   cursor: 'text',
 
   // overlap content (blinking caret) and placeholder
@@ -30,10 +30,11 @@ const placeholderStyles = css(p24Bold, {
 
   '&::before': {
     ...display,
-    fontSize: '100px',
+    ...p16Bold,
     ...setCssVar('currentTextColor', cssVar('weakTextColor')),
     pointerEvents: 'none',
     content: 'attr(aria-placeholder)',
+    opacity: 0.5,
   },
 });
 
@@ -55,7 +56,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
           <TableIcon />
         </div>
         <span
-          aria-placeholder={empty ? 'VariableName' : ''}
+          aria-placeholder={empty ? 'TableName' : ''}
           css={[editableTableCaptionStyles, placeholderStyles]}
         >
           {children}

@@ -9,7 +9,6 @@ import { DraggableBlock } from '../DraggableBlock/DraggableBlock';
 const etStyle = css({
   marginBottom: '8px',
   paddingBottom: '6px',
-  width: '100%',
 });
 
 interface Column {
