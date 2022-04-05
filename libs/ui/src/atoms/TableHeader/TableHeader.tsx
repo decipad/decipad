@@ -8,7 +8,7 @@ import { getStringType, getTypeIcon } from '../../utils';
 
 const columnStyles = css(p13Medium, {
   display: 'grid',
-  gridTemplateColumns: '1fr 10px',
+  gridTemplateColumns: '1fr 24px',
   overflowX: 'hidden',
   alignItems: 'center',
 
