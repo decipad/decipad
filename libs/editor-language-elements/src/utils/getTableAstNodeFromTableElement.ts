@@ -1,6 +1,7 @@
 import { TableElement } from '@decipad/editor-types';
-import { AST } from '@decipad/language';
+import { AST, parseOneExpression } from '@decipad/language';
 import {
+  astColumn,
   astNode,
   getNullReplacementValue,
   parseCell,
@@ -14,18 +15,28 @@ export const getTableAstNodeFromTableElement = (
   const columns = headerRow.children.map((th, columnIndex) => {
     const { cellType } = th;
     const columnName = Node.string(th);
-    const column = dataRows.map((tr) => {
-      const td = tr.children[columnIndex];
-      return (
-        (td && parseCell(cellType, Node.string(td))) ??
-        getNullReplacementValue(cellType)
-      );
-    });
-    return astNode(
-      'table-column',
-      astNode('coldef', columnName),
-      astNode('column', astNode('column-items', ...column))
-    );
+
+    const column = (() => {
+      if (cellType.kind === 'table-formula') {
+        try {
+          return parseOneExpression(cellType.source);
+        } catch (e) {
+          const items = dataRows.map(() => astNode('literal', 'string', ''));
+          return astColumn(...items);
+        }
+      } else {
+        const items = dataRows.map((tr) => {
+          const td = tr.children[columnIndex];
+          return (
+            (td && parseCell(cellType, Node.string(td))) ??
+            getNullReplacementValue(cellType)
+          );
+        });
+        return astColumn(...items);
+      }
+    })();
+
+    return astNode('table-column', astNode('coldef', columnName), column);
   });
 
   return {
