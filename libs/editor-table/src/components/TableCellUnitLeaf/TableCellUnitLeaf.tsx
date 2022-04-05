@@ -10,7 +10,10 @@ export const TableCellUnitLeaf: PlateComponent = (props) => {
 
   return (
     <div {...attributes}>
-      <atoms.TableCellWithUnit unit={l.unitString} showUnit={!focused}>
+      <atoms.TableCellWithUnit
+        unit={leaf?.text && l.unitString}
+        showUnit={!focused}
+      >
         {props.children}
       </atoms.TableCellWithUnit>
     </div>

@@ -2,7 +2,10 @@ import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 
 const unitStyles = css({
-  marginLeft: '0.5rem',
+  '&::after': {
+    content: 'attr(data-unit)',
+    marginLeft: '0.25rem',
+  },
 });
 
 interface TableCellWithUnitProps {
@@ -17,14 +20,11 @@ export const TableCellWithUnit = ({
   unit,
 }: TableCellWithUnitProps): ReturnType<FC> => {
   return (
-    <span>
+    <span
+      css={showUnit && unit && unitStyles}
+      data-unit={(showUnit && unit) || ''}
+    >
       {children}
-      <span
-        contentEditable={false}
-        css={[unitStyles, !showUnit && { display: 'none' }]}
-      >
-        {unit}
-      </span>
     </span>
   );
 };
