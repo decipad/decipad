@@ -7,6 +7,14 @@ import { Interactive } from '../../molecules';
 import { useSubmittableInput } from '../../utils/useSubmittableInput';
 import { InteractiveInputMenu } from '../InteractiveInputMenu/InteractiveInputMenu';
 
+const buttonWrapperStyles = css({
+  ':hover': {
+    backgroundColor: cssVar('highlightColor'),
+  },
+  borderRadius: '50%',
+  padding: '2px',
+});
+
 const numberInputStyles = css(p32Medium, {
   color: cssVar('strongTextColor'),
   borderRadius: '8px',
@@ -61,7 +69,7 @@ export const EditorInteractiveInput = ({
           onCopy={onCopy}
           onDelete={onDelete}
           trigger={
-            <button>
+            <button css={buttonWrapperStyles}>
               <Ellipsis />
             </button>
           }

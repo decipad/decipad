@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { grey100 } from 'libs/ui/src/primitives';
-import { FC, MouseEventHandler } from 'react';
+import { FC, MouseEventHandler, ReactNode } from 'react';
 import { useEditorTooltip } from '../../../hooks/useEditorTooltip';
 
 const buttonStyles = css({
@@ -42,7 +42,7 @@ const iconStyles = css({
 interface ToggleElementButtonProps {
   type: string;
   label: string;
-  icon: ReturnType<React.FC>;
+  icon: ReactNode;
   currentBlockType: string | null;
   onMouseDown?: MouseEventHandler<HTMLButtonElement>;
 }

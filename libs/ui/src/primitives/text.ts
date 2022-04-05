@@ -30,7 +30,7 @@ const hDefault: TypographyStyles = {
   ...setCssVar('currentTextColor', cssVar('normalTextColor')),
   color: cssVar('currentTextColor'),
   fontFamily: hFontFamily,
-  fontStyle: 'medium',
+  fontStyle: 'normal',
   fontWeight: 600,
   fontSize: `${24 / usualRemPxs}rem`,
   lineHeight: 1.3,
@@ -42,9 +42,9 @@ export const display: TypographyStyles = {
   ...hDefault,
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   fontSize: `${32 / usualRemPxs}rem`,
-  fontWeight: 600,
+  fontWeight: 500,
   letterSpacing: '-0.01em',
-  lineHeight: 1.13,
+  lineHeight: 1.21,
   fontFeatureSettings: "'ss04' on, 'ss08' on, 'ss06' on",
 };
 export const h1: TypographyStyles = {
