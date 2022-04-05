@@ -7,4 +7,3 @@ export * from './codeBlock';
 export * from './pluginStore';
 export * from './layout';
 export * from './f';
-export * from './useFocused';

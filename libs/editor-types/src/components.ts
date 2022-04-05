@@ -22,11 +22,13 @@ export type PlateComponent<AdditionalProps = Record<never, never>> = FC<
         readonly attributes: ElementAttributes;
         readonly element: Element;
         readonly leaf?: undefined;
+        readonly text?: undefined;
       }
     | {
         readonly attributes: LeafAttributes;
         readonly element?: undefined;
         readonly leaf: RichText;
+        readonly text: RichText;
       }
   ) &
     AdditionalProps

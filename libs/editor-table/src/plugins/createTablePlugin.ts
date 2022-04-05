@@ -6,6 +6,10 @@ import {
 } from '@decipad/editor-types';
 import { createPluginFactory } from '@udecode/plate';
 import { Table, TableRow, TableCell, TableHeaderCell } from '../components';
+import {
+  createDecorateTableCellUnitsPlugin,
+  decorateTableCellUnits,
+} from './createDecorateTableCellUnitsPlugin';
 import { createNormalizeTablesPlugin } from './createNormalizeTablesPlugin';
 import { createPreventEnterToCreateCellPlugin } from './createPreventEnterToCreateCellPlugin';
 
@@ -13,12 +17,14 @@ export const createTablePlugin = createPluginFactory({
   key: ELEMENT_TABLE,
   isElement: true,
   component: Table,
+  decorate: decorateTableCellUnits,
   deserializeHtml: {
     rules: [{ validNodeName: 'TABLE' }],
   },
   plugins: [
     createPreventEnterToCreateCellPlugin(),
     createNormalizeTablesPlugin(),
+    createDecorateTableCellUnitsPlugin(),
     {
       key: ELEMENT_TR,
       isElement: true,
