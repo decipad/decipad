@@ -23,7 +23,7 @@ it('renders an editable table data', () => {
     <table>
       <tbody>
         <TableRow>
-          <EditableTableData value="Table Data" />
+          <EditableTableData>Table Data</EditableTableData>
         </TableRow>
       </tbody>
     </table>

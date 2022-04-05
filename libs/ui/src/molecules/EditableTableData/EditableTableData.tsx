@@ -1,36 +1,23 @@
+import { ComponentProps, FC } from 'react';
 import { css } from '@emotion/react';
-import { FC, ComponentProps } from 'react';
-import { CellInput, TableData } from '../../atoms';
+import { p14Medium } from '../../primitives';
 import { table } from '../../styles';
+import { TableData } from '../../atoms';
 
-const cellWrapperStyles = css({
-  padding: `0 ${table.cellSidePadding}`,
+const tdLineStyles = css(p14Medium, {
+  lineHeight: table.cellLineHeight,
+  marginLeft: '12px',
 });
 
-type EditableTableDataProps = Pick<
-  ComponentProps<typeof CellInput>,
-  'format' | 'onChange' | 'readOnly' | 'validate' | 'value'
->;
+export type EditableTableDataProps = ComponentProps<typeof TableData>;
 
 export const EditableTableData = ({
-  format,
-  onChange,
-  readOnly,
-  validate,
-  value,
+  children,
+  ...props
 }: EditableTableDataProps): ReturnType<FC> => {
   return (
-    <TableData>
-      <div css={cellWrapperStyles}>
-        <CellInput
-          format={format}
-          onChange={onChange}
-          validate={validate}
-          value={value}
-          variant="data"
-          readOnly={readOnly}
-        />
-      </div>
+    <TableData {...props}>
+      <span css={tdLineStyles}>{children}</span>
     </TableData>
   );
 };

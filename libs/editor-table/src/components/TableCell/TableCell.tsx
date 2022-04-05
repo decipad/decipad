@@ -1,5 +1,5 @@
 import { PlateComponent, ELEMENT_TH, ELEMENT_TD } from '@decipad/editor-types';
-import { atoms } from '@decipad/ui';
+import { molecules } from '@decipad/ui';
 
 export const TableCell: PlateComponent = ({
   attributes,
@@ -14,8 +14,8 @@ export const TableCell: PlateComponent = ({
   }
 
   return (
-    <atoms.EditableTableData attributes={attributes}>
+    <molecules.EditableTableData attributes={attributes}>
       {children}
-    </atoms.EditableTableData>
+    </molecules.EditableTableData>
   );
 };

@@ -1,3 +1,4 @@
+import { PlateComponentAttributes } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import {
@@ -52,14 +53,16 @@ const tdBaseStyles = css(p14Medium, {
 export interface TableDataProps {
   className?: string;
   children?: ReactNode;
+  attributes?: PlateComponentAttributes;
 }
 
 export const TableData = ({
+  attributes,
   className,
   children,
 }: TableDataProps): ReturnType<FC> => {
   return (
-    <td css={[tdBaseStyles]} className={className}>
+    <td {...attributes} css={[tdBaseStyles]} className={className}>
       {children}
     </td>
   );
