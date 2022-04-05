@@ -3,7 +3,7 @@ import { FC } from 'react';
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import { Table as TableIcon } from '../../icons';
 import { blockAlignment } from '../../styles';
-import { cssVar, p16Bold, setCssVar } from '../../primitives';
+import { cssVar, display, p16Bold, p24Bold, setCssVar } from '../../primitives';
 
 const tableTitleWrapper = css({
   alignItems: 'center',
@@ -19,7 +19,7 @@ const tableIconSizeStyles = css({
   height: '16px',
 });
 
-const placeholderStyles = css({
+const placeholderStyles = css(p24Bold, {
   cursor: 'text',
 
   // overlap content (blinking caret) and placeholder
@@ -29,7 +29,8 @@ const placeholderStyles = css({
   },
 
   '&::before': {
-    ...p16Bold,
+    ...display,
+    fontSize: '100px',
     ...setCssVar('currentTextColor', cssVar('weakTextColor')),
     pointerEvents: 'none',
     content: 'attr(aria-placeholder)',

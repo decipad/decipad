@@ -21,22 +21,24 @@ type TableColumnHeaderProps = Pick<ComponentProps<typeof TableHeader>, 'type'> &
     'onChangeColumnType' | 'onRemoveColumn' | 'parseUnit'
   > & {
     attributes?: PlateComponentAttributes;
+    empty?: boolean;
+    focused?: boolean;
     readOnly?: boolean;
   };
 
 export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
-  attributes,
   onChangeColumnType,
   onRemoveColumn,
   parseUnit,
   type = getStringType(),
   readOnly = false,
   children,
+  ...props
 }) => {
   const [isMenuOpen, setMenuOpen] = useState(false);
   return (
     <TableHeader
-      attributes={attributes}
+      {...props}
       menu={
         !readOnly && (
           <TableColumnMenu

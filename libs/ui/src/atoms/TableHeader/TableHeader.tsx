@@ -1,7 +1,7 @@
 import { FC } from 'react';
 import { css } from '@emotion/react';
 import { PlateComponentAttributes } from '@decipad/editor-types';
-import { cssVar, p13Medium } from '../../primitives';
+import { cssVar, display, p13Medium, setCssVar } from '../../primitives';
 import { table } from '../../styles';
 import type { TableCellType } from '../../types';
 import { getStringType, getTypeIcon } from '../../utils';
@@ -44,10 +44,31 @@ const columnTypeStyles = css({
 const headerMenuStyles = css({
   alignSelf: 'right',
 });
+
+const placeholderStyles = css({
+  cursor: 'text',
+
+  // overlap content (blinking caret) and placeholder
+  display: 'grid',
+  '> span, ::before': {
+    gridArea: '1 / 1',
+  },
+
+  '&::before': {
+    ...display,
+    ...p13Medium,
+    ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+    pointerEvents: 'none',
+    content: 'attr(aria-placeholder)',
+  },
+});
+
 export interface TableHeaderProps {
   attributes?: PlateComponentAttributes;
   children?: React.ReactNode;
   highlight?: boolean;
+  empty?: boolean;
+  focused?: boolean;
   icon?: React.ReactNode;
   type?: TableCellType;
   menu?: React.ReactNode;
@@ -57,6 +78,8 @@ export const TableHeader = ({
   attributes,
   children,
   highlight = false,
+  empty = false,
+  focused = false,
   icon,
   type = getStringType(),
   menu,
@@ -70,7 +93,12 @@ export const TableHeader = ({
             <Icon />
           </span>
         )}
-        {children}
+        <span
+          css={placeholderStyles}
+          aria-placeholder={empty && !focused ? 'ColumnName' : ''}
+        >
+          <span>{children}</span>
+        </span>
       </div>
       <div css={headerMenuStyles} contentEditable={false}>
         {menu}

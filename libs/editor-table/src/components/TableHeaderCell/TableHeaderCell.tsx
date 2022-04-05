@@ -2,8 +2,8 @@ import { ELEMENT_TH, PlateComponent } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
 import { organisms } from '@decipad/ui';
 import { usePlateEditorRef } from '@udecode/plate';
-import { Path } from 'slate';
-import { ReactEditor, useReadOnly } from 'slate-react';
+import { Node, Path } from 'slate';
+import { ReactEditor, useReadOnly, useSelected } from 'slate-react';
 import { useTableActions } from '../../hooks';
 
 export const TableHeaderCell: PlateComponent = ({
@@ -24,11 +24,14 @@ export const TableHeaderCell: PlateComponent = ({
     editor,
     tablePath
   );
+  const focused = useSelected();
 
   return (
     <organisms.TableColumnHeader
       attributes={attributes}
       readOnly={readOnly}
+      empty={Node.string(element).length === 0}
+      focused={focused}
       onChangeColumnType={(type) => onChangeColumnType(nThChild, type)}
       onRemoveColumn={() => onRemoveColumn(element.id)}
       parseUnit={computer.getUnitFromText.bind(computer)}
