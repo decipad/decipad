@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 import {
   BaseElement,
   ELEMENT_TR,
@@ -7,6 +6,8 @@ import {
   TableHeaderElement,
   TableRowElement,
   TableElement,
+  ELEMENT_TABLE_CAPTION,
+  isElement,
 } from '@decipad/editor-types';
 import {
   Descendant,
@@ -17,21 +18,64 @@ import {
   Node,
 } from 'slate';
 
-type ElementWithVariableName = Element & { variableName: string };
-
-const normalizeTableNode = (
+const normalizeTableStructure = (
   editor: Editor,
   [node, path]: NodeEntry<TableElement>
 ): boolean => {
-  if (
-    typeof (node as unknown as ElementWithVariableName).variableName !==
-    'string'
-  ) {
-    Transforms.setNodes(editor, { variableName: '' } as Partial<Node>, {
-      at: path,
-    });
+  const [caption, header, ...body] = node.children;
+
+  // caption
+  if (!caption) {
+    Transforms.insertNodes(
+      editor,
+      {
+        type: ELEMENT_TABLE_CAPTION,
+        children: [{ text: '' }],
+      } as unknown as Node,
+      { at: [...path, 0] }
+    );
     return true;
   }
+  if (caption.type !== ELEMENT_TABLE_CAPTION) {
+    Transforms.delete(editor, { at: [...path, 0] });
+    return true;
+  }
+
+  // header
+  if (!header) {
+    Transforms.insertNodes(
+      editor,
+      {
+        type: ELEMENT_TR,
+        children: [
+          {
+            type: ELEMENT_TH,
+            cellType: {
+              kind: 'string',
+            },
+            children: [{ text: '' }],
+          },
+        ],
+      } as unknown as Node,
+      { at: [...path, 1] }
+    );
+    return true;
+  }
+
+  if (header.type !== ELEMENT_TR) {
+    Transforms.delete(editor, { at: [...path, 1] });
+    return true;
+  }
+
+  // body
+  let rowIndex = -1;
+  for (const row of body) {
+    rowIndex += 1;
+    if (row.type !== ELEMENT_TR) {
+      Transforms.delete(editor, { at: [...path, 2 + rowIndex] });
+    }
+  }
+
   return false;
 };
 
@@ -39,19 +83,8 @@ const normalizeTableHeaderRow = (
   editor: Editor,
   [node, path]: NodeEntry<Element>
 ): boolean => {
-  if (node.children.length < 1) {
-    Transforms.insertNodes(
-      editor,
-      {
-        type: ELEMENT_TR,
-        children: [{ text: '' }],
-      } as unknown as Node,
-      { at: [...path, 0] }
-    );
-    return true;
-  }
-  const headerRow = node.children[0] as BaseElement;
-  const headerRowPath = [...path, 0];
+  const headerRow = node.children[1] as BaseElement;
+  const headerRowPath = [...path, 1];
   if (headerRow.type !== ELEMENT_TR) {
     Transforms.setNodes(editor, { type: ELEMENT_TR } as Partial<Descendant>, {
       at: headerRowPath,
@@ -117,8 +150,8 @@ const normalizeTableDataRows = (
   editor: Editor,
   [node, path]: NodeEntry<Element>
 ): boolean => {
-  let rowIndex = 0;
-  for (const row of node.children.slice(1) as BaseElement[]) {
+  let rowIndex = 1;
+  for (const row of node.children.slice(2) as BaseElement[]) {
     rowIndex += 1;
     const rowPath = [...path, rowIndex];
     if (row.type !== ELEMENT_TR) {
@@ -140,7 +173,7 @@ const normalizeTableRowColumnCount = (
 ): boolean => {
   let rowIndex = -1;
   let columnCount = -1;
-  for (const row of node.children) {
+  for (const row of node.children.slice(1)) {
     rowIndex += 1;
     if (!Element.isElement(row)) {
       return false;
@@ -150,12 +183,12 @@ const normalizeTableRowColumnCount = (
       columnCount = rowChildCount;
     } else if (columnCount >= 0) {
       if (rowChildCount > columnCount) {
-        const deleteAt = [...path, rowIndex, columnCount];
+        const deleteAt = [...path, rowIndex + 1, columnCount];
         Transforms.delete(editor, { at: deleteAt });
         return true;
       }
       if (rowChildCount < columnCount) {
-        const insertAt = [...path, rowIndex, rowChildCount];
+        const insertAt = [...path, rowIndex + 1, rowChildCount];
         Transforms.insertNodes(
           editor,
           {
@@ -176,7 +209,7 @@ export const normalizeTable = (
   entry: NodeEntry<TableElement>
 ): boolean => {
   return (
-    normalizeTableNode(editor, entry) ||
+    normalizeTableStructure(editor, entry) ||
     normalizeTableHeaderRow(editor, entry) ||
     normalizeTableDataRows(editor, entry) ||
     normalizeTableRowColumnCount(editor, entry)

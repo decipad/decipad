@@ -4,6 +4,7 @@ import {
   ELEMENT_TR,
   ELEMENT_TD,
   TableElement,
+  ELEMENT_TABLE_CAPTION,
 } from '@decipad/editor-types';
 import { F } from '@decipad/editor-utils';
 import { getTableAstNodeFromTableElement } from './getTableAstNodeFromTableElement';
@@ -13,8 +14,12 @@ describe('getTableAstNodeFromTableElement', () => {
     const node: TableElement = {
       id: 'table1',
       type: ELEMENT_TABLE,
-      variableName: 'tableVariableName',
       children: [
+        {
+          id: 'caption',
+          type: ELEMENT_TABLE_CAPTION,
+          children: [{ text: 'tableVariableName' }],
+        },
         // header row
         {
           id: 'tr1',

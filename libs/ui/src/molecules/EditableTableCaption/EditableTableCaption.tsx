@@ -1,9 +1,8 @@
 import { css } from '@emotion/react';
-import { ComponentProps, FC } from 'react';
+import { FC } from 'react';
 import { Table as TableIcon } from '../../icons';
-import { CellInput } from '../../atoms/CellInput/CellInput';
-import { identifierNamePattern } from '../../utils/language';
 import { blockAlignment } from '../../styles';
+import { PlateComponentAttributes } from '@decipad/editor-types';
 
 const tableTitleWrapper = css({
   alignItems: 'center',
@@ -18,32 +17,21 @@ const tableIconSizeStyles = css({
   height: '16px',
 });
 
-type EditableTableCaptionProps = Pick<
-  ComponentProps<typeof CellInput>,
-  'onChange' | 'readOnly' | 'value'
->;
+interface EditableTableCaptionProps {
+  attributes?: PlateComponentAttributes;
+}
 
-export const EditableTableCaption = ({
-  onChange,
-  readOnly,
-  value,
-}: EditableTableCaptionProps): ReturnType<FC> => {
+export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
+  attributes,
+  children,
+}) => {
   return (
-    <caption contentEditable={false}>
+    <caption {...attributes} contentEditable={false}>
       <div css={tableTitleWrapper}>
-        <div css={tableIconSizeStyles}>
+        <div contentEditable={false} css={tableIconSizeStyles}>
           <TableIcon />
         </div>
-        <CellInput
-          onChange={onChange}
-          placeholder="TableName"
-          readOnly={readOnly}
-          transform={(newValue) =>
-            newValue.match(identifierNamePattern)?.join('') ?? ''
-          }
-          variant="heading"
-          value={value}
-        />
+        {children}
       </div>
     </caption>
   );

@@ -1,5 +1,6 @@
 import {
   ELEMENT_TABLE,
+  ELEMENT_TABLE_CAPTION,
   ELEMENT_TD,
   ELEMENT_TH,
   ELEMENT_TR,
@@ -11,6 +12,10 @@ import { requirePathBelowBlock } from '@decipad/editor-utils';
 const tableElement = {
   type: ELEMENT_TABLE,
   children: [
+    {
+      type: ELEMENT_TABLE_CAPTION,
+      children: [{ text: '' }],
+    },
     {
       type: ELEMENT_TR,
       children: [

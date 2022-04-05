@@ -28,6 +28,7 @@ export const ELEMENT_INPUT = 'input';
 
 export const ELEMENT_TABLE_INPUT = 'table-input';
 export const ELEMENT_TABLE = 'table';
+export const ELEMENT_TABLE_CAPTION = 'table-caption';
 export const ELEMENT_TR = 'tr';
 export const ELEMENT_TH = 'th';
 export const ELEMENT_TD = 'td';

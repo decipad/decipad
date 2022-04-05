@@ -9,11 +9,7 @@ export const Table: InteractiveLanguageElement = {
   getNameAndExpressionFromElement: weakMapMemoizeInteractiveElementOutput(
     (_element: Element) => {
       const element = _element as TableElement;
-      const expression = getTableAstNodeFromTableElement(element);
-      if (expression) {
-        return { name: element.variableName, expression };
-      }
-      return null;
+      return getTableAstNodeFromTableElement(element);
     }
   ),
 };

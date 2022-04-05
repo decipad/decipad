@@ -38,7 +38,7 @@ export const decorateTableCellUnits: Decorate =
     if (table.type !== ELEMENT_TABLE) {
       return undefined;
     }
-    const firstRow = table.children[0];
+    const firstRow = table.children[1];
     const columnHeader = firstRow.children[columnIndex];
     if (!columnHeader) {
       return undefined;

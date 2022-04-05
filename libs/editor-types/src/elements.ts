@@ -35,6 +35,7 @@ import {
   TableHeaderElement,
   TableHeaderRowElement,
   TableRowElement,
+  TableCaptionElement,
 } from './table';
 
 // Defining specific elements
@@ -172,8 +173,10 @@ export type Editor = Omit<
   ];
 };
 
+type SubElement = TableCaptionElement; // add others as they appear
+
 type InlineDescendant = InlineElement | RichText;
-export type Descendant = Element | Text;
+export type Descendant = Element | SubElement | Text;
 
 type InlineChildren = Array<InlineDescendant>;
 type PlainTextChildren = [PlainText];

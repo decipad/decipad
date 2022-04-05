@@ -9,6 +9,8 @@ import {
   ELEMENT_TD,
   TableElement,
   TableInputElement,
+  ELEMENT_TABLE_CAPTION,
+  TableCaptionElement,
 } from '@decipad/editor-types';
 
 export const tableFromLegacyTableInputElement = (
@@ -50,10 +52,15 @@ export const tableFromLegacyTableInputElement = (
     children: headers,
   };
 
+  const caption: TableCaptionElement = {
+    id: nanoid(),
+    type: ELEMENT_TABLE_CAPTION,
+    children: [{ text: tableData.variableName }],
+  };
+
   return {
     id: element.id,
     type: ELEMENT_TABLE,
-    variableName: tableData.variableName,
-    children: [tableHeader, ...rows],
+    children: [caption, tableHeader, ...rows],
   };
 };

@@ -9,9 +9,9 @@ import { Node } from 'slate';
 
 export const getTableAstNodeFromTableElement = (
   table: TableElement
-): AST.Table => {
-  const [headerRow, ...dataRows] = table.children;
-  const columns = headerRow.children.map((th, columnIndex) => {
+): { name: string; expression: AST.Table } => {
+  const [caption, headerRow, ...dataRows] = table.children;
+  const columns = headerRow.children.slice(1).map((th, columnIndex) => {
     const { cellType } = th;
     const columnName = Node.string(th);
     const column = dataRows.map((tr) => {
@@ -28,5 +28,8 @@ export const getTableAstNodeFromTableElement = (
     );
   });
 
-  return astNode('table', ...columns);
+  return {
+    name: Node.string(caption),
+    expression: astNode('table', ...columns),
+  };
 };

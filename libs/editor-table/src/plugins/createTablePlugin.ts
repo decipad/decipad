@@ -3,9 +3,16 @@ import {
   ELEMENT_TR,
   ELEMENT_TH,
   ELEMENT_TD,
+  ELEMENT_TABLE_CAPTION,
 } from '@decipad/editor-types';
 import { createPluginFactory } from '@udecode/plate';
-import { Table, TableRow, TableCell, TableHeaderCell } from '../components';
+import {
+  Table,
+  TableRow,
+  TableCell,
+  TableHeaderCell,
+  TableCaption,
+} from '../components';
 import {
   createDecorateTableCellUnitsPlugin,
   decorateTableCellUnits,
@@ -25,6 +32,11 @@ export const createTablePlugin = createPluginFactory({
     createPreventEnterToCreateCellPlugin(),
     createNormalizeTablesPlugin(),
     createDecorateTableCellUnitsPlugin(),
+    {
+      key: ELEMENT_TABLE_CAPTION,
+      isElement: true,
+      component: TableCaption,
+    },
     {
       key: ELEMENT_TR,
       isElement: true,

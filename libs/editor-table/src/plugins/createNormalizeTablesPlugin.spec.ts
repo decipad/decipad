@@ -4,6 +4,7 @@ import {
   ELEMENT_PARAGRAPH,
   ELEMENT_TD,
   ELEMENT_TH,
+  ELEMENT_TABLE_CAPTION,
 } from '@decipad/editor-types';
 import { createPlateEditor, TElement } from '@udecode/plate';
 import { Editor } from 'slate';
@@ -29,10 +30,14 @@ it('normalizes empty table', () => {
       type: 'table',
       children: [
         {
-          type: 'tr',
+          type: ELEMENT_TABLE_CAPTION,
+          children: [{ text: '' }],
+        },
+        {
+          type: ELEMENT_TR,
           children: [
             {
-              type: 'th',
+              type: ELEMENT_TH,
               cellType: {
                 kind: 'string',
               },
@@ -50,6 +55,10 @@ it('inserts tds and ths if needed', () => {
       type: ELEMENT_TABLE,
       children: [
         {
+          type: ELEMENT_TABLE_CAPTION,
+          children: [],
+        },
+        {
           type: ELEMENT_TR,
           children: [],
         },
@@ -65,6 +74,10 @@ it('inserts tds and ths if needed', () => {
     {
       type: ELEMENT_TABLE,
       children: [
+        {
+          type: ELEMENT_TABLE_CAPTION,
+          children: [{ text: '' }],
+        },
         {
           type: ELEMENT_TR,
           children: [
@@ -89,11 +102,15 @@ it('inserts tds and ths if needed', () => {
   ]);
 });
 
-it('normalizes strange types of nodes inside a table', () => {
+it('removes strange types of nodes inside a table', () => {
   editor.children = [
     {
       type: ELEMENT_TABLE,
       children: [
+        {
+          type: ELEMENT_PARAGRAPH,
+          children: [],
+        },
         {
           type: ELEMENT_PARAGRAPH,
           children: [],
@@ -116,6 +133,10 @@ it('normalizes strange types of nodes inside a table', () => {
       type: ELEMENT_TABLE,
       children: [
         {
+          type: ELEMENT_TABLE_CAPTION,
+          children: [{ text: '' }],
+        },
+        {
           type: ELEMENT_TR,
           children: [
             {
@@ -123,22 +144,7 @@ it('normalizes strange types of nodes inside a table', () => {
               cellType: {
                 kind: 'string',
               },
-            },
-          ],
-        },
-        {
-          type: ELEMENT_TR,
-          children: [
-            {
-              type: ELEMENT_TD,
-            },
-          ],
-        },
-        {
-          type: ELEMENT_TR,
-          children: [
-            {
-              type: ELEMENT_TD,
+              children: [{ text: '' }],
             },
           ],
         },
@@ -153,6 +159,10 @@ it('inserts makes all rows the same size as header row', () => {
       type: ELEMENT_TABLE,
       children: [
         {
+          type: ELEMENT_TABLE_CAPTION,
+          children: [{ text: '' }],
+        },
+        {
           type: ELEMENT_TR,
           children: [
             {
@@ -206,6 +216,10 @@ it('inserts makes all rows the same size as header row', () => {
     {
       type: ELEMENT_TABLE,
       children: [
+        {
+          type: ELEMENT_TABLE_CAPTION,
+          children: [{ text: '' }],
+        },
         {
           type: ELEMENT_TR,
           children: [
