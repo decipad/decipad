@@ -17,7 +17,7 @@ export const decorateTableCellUnits: Decorate =
     if (!Text.isText(node)) {
       return undefined;
     }
-    const columnIndex = path[path.length - 1];
+    const columnIndex = path[path.length - 2];
     const [parent, parentPath] = Editor.above(editor, {
       at: path,
     }) as NodeEntry<Element>;

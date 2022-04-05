@@ -4,8 +4,8 @@ import { useSelected } from 'slate-react';
 import { DecorationCellUnit } from '../../types';
 
 export const TableCellUnitLeaf: PlateComponent = (props) => {
-  const { attributes, leaf } = props;
   const focused = useSelected();
+  const { attributes, leaf } = props;
   const l = leaf as unknown as DecorationCellUnit;
 
   return (
