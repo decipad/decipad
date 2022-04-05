@@ -73,9 +73,7 @@ it('avoids large repetitive decimal', async () => {
   const { container } = render(
     <NumberResult {...await runCode(`5.81 / 41248.20`)} />
   );
-  expect(container.textContent).toMatchInlineSnapshot(
-    `"0.000140854631232(...)"`
-  );
+  expect(container.textContent).toMatchInlineSnapshot(`"0.00014(...)"`);
 });
 
 describe('units', () => {

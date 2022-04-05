@@ -39,7 +39,11 @@ describe.each(Object.entries(icons).filter(isComponent))(
 );
 
 function notIndexOrSelf(entry: string) {
-  return entry !== 'index.ts' && entry !== basename(__filename);
+  return (
+    entry !== 'index.ts' &&
+    entry !== '.DS_Store' &&
+    entry !== basename(__filename)
+  );
 }
 
 function isComponent(c: [string, unknown]): boolean {

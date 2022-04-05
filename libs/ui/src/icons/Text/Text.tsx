@@ -2,6 +2,7 @@ import { cssVar } from '../../primitives';
 
 export const Text = (): ReturnType<React.FC> => (
   <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <title>Text</title>
     <path
       d="M4.75 17.25L8 6.75L11.25 17.25"
       stroke={cssVar('normalTextColor')}
