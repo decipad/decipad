@@ -67,6 +67,12 @@ const iconWrapperStyles = css(
   }
 );
 
+const addNewWrapperStyles = css({
+  display: 'flex',
+  justifyContent: 'center',
+  marginLeft: '12px',
+});
+
 interface InteractiveProps
   extends Pick<ComponentProps<typeof AddNew>, 'onAdd'> {
   children?: ReactNode;
@@ -110,7 +116,9 @@ export const VariableEditor = ({
           {childrenArray[1]}
         </div>
       </div>
-      {!readOnly && <AddNew onAdd={onAdd}></AddNew>}
+      <div css={addNewWrapperStyles}>
+        {!readOnly && <AddNew onAdd={onAdd}></AddNew>}
+      </div>
     </div>
   );
 };
