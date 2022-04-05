@@ -3,8 +3,8 @@ import { FC, ReactNode, ComponentProps } from 'react';
 import { CodeError } from '../../atoms';
 import {
   cssVar,
+  display,
   grey100,
-  grey400,
   p32Medium,
   setCssVar,
 } from '../../primitives';
@@ -29,7 +29,7 @@ const focusedExpressionInputStyles = css({
   backgroundColor: grey100.rgb,
 });
 
-const placeholderStyles = css({
+const placeholderStyles = css(p32Medium, {
   cursor: 'text',
 
   // overlap content (blinking caret) and placeholder
@@ -38,11 +38,12 @@ const placeholderStyles = css({
     gridArea: '1 / 1',
   },
   '::before': {
+    ...display,
     ...p32Medium,
-    ...setCssVar('currentTextColor', grey400.rgb),
+    ...setCssVar('currentTextColor', cssVar('weakTextColor')),
     pointerEvents: 'none',
-
     content: 'attr(aria-placeholder)',
+    opacity: 0.5,
   },
 });
 
@@ -74,7 +75,7 @@ export const Expression = ({
       <div
         css={[
           expressionInputStyles,
-          focused && placeholderStyles,
+          placeholderStyles,
           focused && focusedExpressionInputStyles,
         ]}
         aria-placeholder={placeholder}
