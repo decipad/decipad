@@ -26,9 +26,6 @@ const placeholderStyles = css({
 const { paddingTop } = blockAlignment.paragraph;
 const paddingBottom = '4px';
 const styles = css(blockAlignment.paragraph.typography, placeholderStyles, {
-  maxWidth: blockAlignment.paragraph.desiredWidth,
-  margin: 'auto',
-
   paddingTop,
   paddingBottom,
   wordBreak: 'break-word',

@@ -7,8 +7,6 @@ import { blockAlignment } from '../../styles';
 const { paddingTop } = blockAlignment.heading2;
 const paddingBottom = '16px';
 const styles = css(blockAlignment.heading2.typography, {
-  maxWidth: blockAlignment.heading2.desiredWidth,
-  margin: 'auto',
   padding: `${paddingTop} 0 ${paddingBottom}`,
 });
 

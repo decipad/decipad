@@ -11,9 +11,7 @@ const styles = css(
   blockAlignment.blockquote.typography,
   setCssVar('currentTextColor', cssVar('weakTextColor')),
   {
-    maxWidth: blockAlignment.blockquote.desiredWidth,
     margin: `${verticalMargin} auto`,
-
     padding: `${verticalPadding} 30px ${verticalPadding} 12px`,
     borderLeft: `4px solid ${grey100.rgb}`,
   }

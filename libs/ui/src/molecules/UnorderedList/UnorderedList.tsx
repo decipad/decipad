@@ -12,9 +12,6 @@ const styles = css({
   gridTemplateColumns: '24px 1fr',
   gridAutoFlow: 'row',
 
-  maxWidth: blockAlignment.list.desiredWidth,
-  margin: 'auto',
-
   padding: `${blockAlignment.list.paddingTop} 0`,
   'li &': {
     paddingBottom: 0,
