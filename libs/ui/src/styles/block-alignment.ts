@@ -10,7 +10,7 @@ export const paragraph: VerticalAlignmentData = {
   typography: p16Regular,
 };
 export const blockquote: VerticalAlignmentData = {
-  paddingTop: '14px',
+  paddingTop: '40px',
   typography: p16Regular,
 };
 export const heading1: VerticalAlignmentData = {
