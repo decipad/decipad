@@ -27,7 +27,7 @@ const hFontFamily: TypographyStyles['fontFamily'] =
   'Inter, "Neue Haas Grotesk Display Pro", Helvetica, "Open Sans", sans-serif';
 
 const hDefault: TypographyStyles = {
-  ...setCssVar('currentTextColor', cssVar('normalTextColor')),
+  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   color: cssVar('currentTextColor'),
   fontFamily: hFontFamily,
   fontStyle: 'normal',
@@ -40,7 +40,6 @@ const hDefault: TypographyStyles = {
 
 export const display: TypographyStyles = {
   ...hDefault,
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   fontSize: `${32 / usualRemPxs}rem`,
   fontWeight: 500,
   letterSpacing: '-0.01em',
@@ -49,13 +48,11 @@ export const display: TypographyStyles = {
 };
 export const h1: TypographyStyles = {
   ...hDefault,
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   fontSize: `${24 / usualRemPxs}rem`,
   fontFeatureSettings: "'ss04' on, 'ss02' on",
 };
 export const h2: TypographyStyles = {
   ...hDefault,
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   fontSize: `${20 / usualRemPxs}rem`,
 };
 

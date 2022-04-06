@@ -6,9 +6,7 @@ import { CodeError } from '../../atoms';
 import {
   code,
   cssVar,
-  grey200,
   grey300,
-  white,
   p14Medium,
   p14Regular,
   setCssVar,

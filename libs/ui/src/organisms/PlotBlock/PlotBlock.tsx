@@ -10,7 +10,7 @@ const plotBlockStyles = css({
   margin: `${blockAlignment.plot.paddingTop} 0`,
   padding: '6px 0',
   display: 'grid',
-  rowGap: '15px',
+  rowGap: '16px',
 });
 
 const plotStyles = css({

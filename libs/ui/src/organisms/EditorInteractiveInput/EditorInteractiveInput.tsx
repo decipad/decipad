@@ -8,11 +8,11 @@ import { useSubmittableInput } from '../../utils/useSubmittableInput';
 import { InteractiveInputMenu } from '../InteractiveInputMenu/InteractiveInputMenu';
 
 const buttonWrapperStyles = css({
+  padding: '2px',
   ':hover': {
     backgroundColor: cssVar('highlightColor'),
+    borderRadius: '50%',
   },
-  borderRadius: '50%',
-  padding: '2px',
 });
 
 const numberInputStyles = css(p32Medium, {

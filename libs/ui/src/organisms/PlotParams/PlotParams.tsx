@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { Label } from '../../atoms';
-import { blue50, grey100, p12Medium } from '../../primitives';
+import { blue50, cssVar, p12Medium } from '../../primitives';
 
 type StringSetter = (str: string) => void;
 
@@ -43,7 +43,7 @@ interface SelectInputProps {
   readonly setValue: StringSetter;
 }
 
-const selectStylesFont = css(p12Medium);
+const selectFontStyles = css(p12Medium);
 
 const selectStyles = css({
   backgroundColor: blue50.rgb,
@@ -59,7 +59,7 @@ const SelectInput = ({
     <Label
       renderContent={(id) => (
         <select
-          css={[selectStylesFont, selectStyles]}
+          css={[selectFontStyles, selectStyles]}
           id={id}
           onChange={(ev) => {
             setValue(ev.target.value);
@@ -70,18 +70,19 @@ const SelectInput = ({
         </select>
       )}
     >
-      <span css={selectStylesFont}>{labelText}:</span>
+      <span css={selectFontStyles}>{labelText}:</span>
     </Label>
   );
 };
 
 const containerStyles = css({
   display: 'flex',
-  gap: '5px',
   flexWrap: 'wrap',
+  gap: '4px',
+
   paddingLeft: '30px',
-  borderLeft: `4px solid ${grey100.rgb}`,
-  marginBottom: '21px',
+  marginBottom: '20px',
+  borderLeft: `4px solid ${cssVar('highlightColor')}`,
 });
 
 export const PlotParams = ({
