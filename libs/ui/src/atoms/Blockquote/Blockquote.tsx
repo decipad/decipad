@@ -14,6 +14,7 @@ const styles = css(
     margin: `${verticalMargin} auto`,
     padding: `${verticalPadding} 30px ${verticalPadding} 12px`,
     borderLeft: `4px solid ${grey100.rgb}`,
+    wordBreak: 'break-word',
   }
 );
 

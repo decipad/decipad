@@ -8,6 +8,7 @@ const { paddingTop } = blockAlignment.heading1;
 const paddingBottom = '16px';
 const styles = css(blockAlignment.heading1.typography, {
   padding: `${paddingTop} 0 ${paddingBottom}`,
+  wordBreak: 'break-word',
 });
 
 const topClipInset = `calc(${paddingTop} - ${paddingBottom})`;
