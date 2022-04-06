@@ -1,6 +1,7 @@
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
 import { cssVar, display, setCssVar } from '../../primitives';
+import { editorLayout } from '../../styles';
 
 const placeholderStyles = css({
   cursor: 'text',
@@ -19,12 +20,12 @@ const placeholderStyles = css({
 
     content: 'attr(aria-placeholder)',
   },
-
-  margin: 'auto',
-  width: 'min(100%, 580px)',
 });
 
 const styles = css(display, placeholderStyles, {
+  maxWidth: `${editorLayout.slimBlockWidth}px`,
+  margin: 'auto',
+
   paddingTop: '28px',
   paddingBottom: '24px',
 });

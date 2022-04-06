@@ -2,7 +2,7 @@ import { useIsBlockActive } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
 import { cssVar, p16Regular, setCssVar } from '../../primitives';
-import { blockAlignment } from '../../styles';
+import { blockAlignment, editorLayout } from '../../styles';
 
 const placeholderStyles = css({
   cursor: 'text',
@@ -21,12 +21,12 @@ const placeholderStyles = css({
 
     content: 'attr(aria-placeholder)',
   },
-
-  margin: 'auto',
-  width: 'min(100%, 580px)',
 });
 
 const styles = css(blockAlignment.paragraph.typography, placeholderStyles, {
+  maxWidth: editorLayout.slimBlockWidth,
+  margin: 'auto',
+
   paddingTop: `${blockAlignment.paragraph.paddingTop}`,
   wordBreak: 'break-word',
 });

@@ -3,7 +3,7 @@ import { css } from '@emotion/react';
 import { listItemCounter } from '../../utils';
 import { cssVar, p16Regular, setCssVar } from '../../primitives';
 import { Bullet } from '../../icons';
-import { blockAlignment } from '../../styles';
+import { blockAlignment, editorLayout } from '../../styles';
 
 const Depth = createContext(0);
 
@@ -12,15 +12,15 @@ const styles = css({
   gridTemplateColumns: '24px 1fr',
   gridAutoFlow: 'row',
 
+  maxWidth: editorLayout.slimBlockWidth,
+  margin: 'auto',
+
   padding: `${blockAlignment.list.paddingTop} 0`,
   'li &': {
     paddingBottom: 0,
   },
   rowGap: '6px',
   columnGap: '8px',
-
-  margin: 'auto',
-  width: 'min(100%, 580px)',
 
   counterReset: listItemCounter,
 });
