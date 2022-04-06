@@ -73,10 +73,9 @@ export type Identifier = {
 
 interface AutoCompleteMenuProps {
   readonly identifiers: Identifier[];
-  readonly onExecute?: (identifier: string) => void;
   readonly search?: string;
   readonly anchor?: HTMLElement;
-  readonly onExecuteItem: (identifier: Identifier) => void;
+  readonly onExecuteItem?: (identifier: Identifier) => void;
 }
 
 export const AutoCompleteMenu = ({

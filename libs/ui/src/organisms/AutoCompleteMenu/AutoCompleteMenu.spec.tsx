@@ -2,11 +2,16 @@ import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AutoCompleteMenu } from './AutoCompleteMenu';
 
-const identifiers = ['OneVar', 'OtherVar', 'AnotherVar'].map((n) => ({kind: 'variable' as const, identifier: n}));
+const identifiers = ['OneVar', 'OtherVar', 'AnotherVar'].map((n) => ({
+  kind: 'variable' as const,
+  identifier: n,
+}));
 
 it('renders menuitems triggering different commands', () => {
   const handleExecute = jest.fn();
-  const { getByText } = render(<AutoCompleteMenu onExecute={handleExecute} identifiers={identifiers} />);
+  const { getByText } = render(
+    <AutoCompleteMenu onExecuteItem={handleExecute} identifiers={identifiers} />
+  );
 
   userEvent.click(getByText(/One/i));
   expect(handleExecute).toHaveBeenLastCalledWith(
@@ -21,7 +26,9 @@ it('renders menuitems triggering different commands', () => {
 
 it('focuses menuitems using the arrow keys', () => {
   const handleExecute = jest.fn();
-  render(<AutoCompleteMenu onExecute={handleExecute} identifiers={identifiers} />);
+  render(
+    <AutoCompleteMenu onExecuteItem={handleExecute} identifiers={identifiers} />
+  );
 
   userEvent.keyboard('{arrowdown}{enter}');
   expect(handleExecute).toHaveBeenCalledTimes(1);
@@ -40,14 +47,18 @@ it('focuses menuitems using the arrow keys', () => {
 });
 it('does not focus menuitems when holding shift', () => {
   const handleExecute = jest.fn();
-  render(<AutoCompleteMenu onExecute={handleExecute} identifiers={identifiers} />);
+  render(
+    <AutoCompleteMenu onExecuteItem={handleExecute} identifiers={identifiers} />
+  );
 
   userEvent.keyboard('{shift}{arrowdown}{/shift}{enter}');
   expect(handleExecute).not.toBeCalled();
 });
 it('focuses menuitems using tab and shift+tab', () => {
   const handleExecute = jest.fn();
-  render(<AutoCompleteMenu onExecute={handleExecute} identifiers={identifiers} />);
+  render(
+    <AutoCompleteMenu onExecuteItem={handleExecute} identifiers={identifiers} />
+  );
 
   userEvent.tab();
   userEvent.keyboard('{enter}');
@@ -80,11 +91,14 @@ describe('search', () => {
     expect(getByText(/secondary.+heading/i)).toBeInTheDocument();
   });
 
-
   it('affects arrow key selection', () => {
     const handleExecute = jest.fn();
     const { getAllByRole } = render(
-      <AutoCompleteMenu identifiers={identifiers} search="One" onExecute={handleExecute} />
+      <AutoCompleteMenu
+        identifiers={identifiers}
+        search="One"
+        onExecuteItem={handleExecute}
+      />
     );
 
     expect(getAllByRole('menuitem')).toHaveLength(1);
@@ -104,11 +118,20 @@ describe('search', () => {
   it('resets the selection when changing', () => {
     const handleExecute = jest.fn();
     const { rerender } = render(
-      <AutoCompleteMenu  identifiers={identifiers} onExecute={handleExecute} />
+      <AutoCompleteMenu
+        identifiers={identifiers}
+        onExecuteItem={handleExecute}
+      />
     );
 
     userEvent.keyboard('{arrowdown}');
-    rerender(<AutoCompleteMenu identifiers={identifiers} onExecute={handleExecute} search="a" />);
+    rerender(
+      <AutoCompleteMenu
+        identifiers={identifiers}
+        onExecuteItem={handleExecute}
+        search="a"
+      />
+    );
     userEvent.keyboard('{enter}');
     expect(handleExecute).not.toHaveBeenCalled();
   });

@@ -7,10 +7,9 @@ import {
 import { useResult, useComputer } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
 import { organisms } from '@decipad/ui';
-import { useSelected, useFocused } from 'slate-react';
-import { useEditorState } from '@udecode/plate';
+import { useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
-import { findWordStart } from '../utils/autoComplete';
+import { AutoCompleteMenu } from '../AutoCompleteMenu/AutoCompleteMenu';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   if (!element || element.type !== ELEMENT_CODE_LINE) {
@@ -22,51 +21,14 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
 
   const computer = useComputer();
   const selected = useSelected();
-  const focused = useFocused();
 
   const { id: lineId } = element;
   const line = useResult(lineId);
   const lineResult = line?.results[0];
 
-  const editor = useEditorState();
   const statement = computer.getStatement(lineId, 0);
   const syntaxError = getSyntaxError(line);
 
-  const menuAnchor = document.getElementById('auto-complete-menu-anchor');
-
-  if (editor.selection && menuAnchor) {
-    const identifiers = computer.getNamesDefinedBefore([lineId, 0], false)
-                          .filter(n => n.kind === 'variable')
-                          .map(n => ({kind: 'variable' as const, identifier: n.name}));
-
-    const { word } = findWordStart(editor, editor.selection.focus);
-
-    const showAutoComplete = selected && focused && word;
-
-    if (showAutoComplete) {
-      return (
-        <div {...attributes}>
-          <organisms.CodeLine
-            displayInline={!computer.isLiteralValueOrAssignment(statement)}
-            result={lineResult}
-            syntaxError={syntaxError}
-          >
-            {children}
-          </organisms.CodeLine>
-          <organisms.AutoCompleteMenu
-            search={word}
-            identifiers={identifiers}
-            anchor={menuAnchor}
-            onExecuteItem={(item) => {
-              editor.deleteBackward('word');
-              editor.insertText(item.identifier);
-              editor.insertText(' ');
-            }}
-          />
-        </div>
-      );
-    }
-  }
   return (
     <div {...attributes}>
       <DraggableBlock blockKind="codeLine" element={element}>
@@ -79,6 +41,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
           {children}
         </organisms.CodeLine>
       </DraggableBlock>
+      <AutoCompleteMenu lineId={lineId} />
     </div>
   );
 };
