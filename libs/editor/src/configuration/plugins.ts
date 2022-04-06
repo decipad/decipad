@@ -20,6 +20,7 @@ import {
   createNormalizePlainTextBlockPlugin,
   createNormalizeRichTextBlockPlugin,
   createNormalizeTextPlugin,
+  createAutoCompleteMenuPlugin,
   createNormalizeVoidPlugin,
   createPlotPlugin,
   createSoftBreakPlugin,
@@ -100,6 +101,7 @@ export const plugins = (computer: Computer) =>
 
       // code editing
       createCodeVariableHighlightPlugin(),
+      createAutoCompleteMenuPlugin(),
       createSyntaxErrorHighlightPlugin(),
       createAutoPairsPlugin(),
 

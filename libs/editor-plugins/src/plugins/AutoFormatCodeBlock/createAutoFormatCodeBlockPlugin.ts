@@ -38,6 +38,7 @@ export const createAutoFormatCodeBlockPlugin = createOnKeyDownPluginFactory({
       );
       const hasModifiers = event.ctrlKey || event.altKey || event.metaKey;
 
+      console.warn({event});
       if (!hasModifiers && event.key === '=') {
         const entry = getBlockAbove<BlockElement>(editor);
 

@@ -1,14 +1,14 @@
 import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
-import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
+import { ComponentProps, FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { AutoCompleteMenuItem } from '../../atoms';
 import { AutoCompleteMenuGroup } from '../../molecules';
 import {
   cssVar,
-  grey100,
+  // grey100,
   mediumShadow,
-  p13Medium,
-  setCssVar,
+  // p13Medium,
+  // setCssVar,
   white,
 } from '../../primitives';
 
@@ -43,30 +43,31 @@ const styles = css({
 const mainStyles = css({
   padding: '8px',
   width: '100%',
-  marginBottom: '32px',
+  // marginBottom: '32px',
 });
 
-const footerStyles = css(
-  p13Medium,
-  {
-    padding: '6px 0px 8px 16px',
-    position: 'absolute',
-    width: '100%',
-    bottom: '0px',
-    height: '32px',
-    background: grey100.rgb,
-    boxShadow: `0px -1px 0px ${cssVar('strongHighlightColor')}`,
-    margin: '0px 0px',
-  },
-  setCssVar('currentTextColor', cssVar('weakTextColor'))
-);
+// const footerStyles = css(
+//  p13Medium,
+//  {
+//    padding: '6px 0px 8px 16px',
+//    position: 'absolute',
+//    width: '100%',
+//    bottom: '0px',
+//    height: '32px',
+//    background: grey100.rgb,
+//    boxShadow: `0px -1px 0px ${cssVar('strongHighlightColor')}`,
+//    margin: '0px 0px',
+//  },
+//  setCssVar('currentTextColor', cssVar('weakTextColor'))
+// );
 
 export type Identifier = {
   kind: 'variable';
   identifier: string;
+  type: string;
 };
 
-interface AutoCompleteMenuProps {
+export interface AutoCompleteMenuProps {
   readonly identifiers: Identifier[];
   readonly search?: string;
   readonly onExecuteItem?: (identifier: Identifier) => void;
@@ -77,7 +78,7 @@ export const AutoCompleteMenu = ({
   identifiers,
   onExecuteItem,
 }: AutoCompleteMenuProps): ReturnType<FC> => {
-  const groups: ReadonlyArray<AutoCompleteGroup> = [
+  const groups: ReadonlyArray<AutoCompleteGroup> = useMemo(() => [
     {
       title: 'Variables',
       items: identifiers
@@ -85,26 +86,31 @@ export const AutoCompleteMenu = ({
         .map((i) => ({
           identifier: i.identifier,
           kind: 'variable' as const,
+          type: i.type,
         })),
     },
-  ];
-  const groupsWithItemsFiltered = groups.map(({ items, ...group }) => {
+  ], [identifiers]);
+  const groupsWithItemsFiltered = useMemo(() => groups.map(({ items, ...group }) => {
     const matchingItems = items.filter(({ identifier }) =>
-      [identifier].some((term) =>
-        term.toLowerCase().includes(search.toLowerCase())
+      [identifier].some((term) => {
+        return term.toLowerCase().includes(search.toLowerCase());
+        }
       )
     );
     return { ...group, matchingItems };
-  });
-  const matchingIdentifiers = groupsWithItemsFiltered
-    .flatMap(({ matchingItems }) => matchingItems)
-    .map(({ identifier }) => identifier);
+  }), [groups, search]);
+
+  const [matchingIdentifiers] = useState<string[]>(
+    groupsWithItemsFiltered
+      .flatMap(({ matchingItems }) => matchingItems)
+      .map(({ identifier }) => identifier)
+  );
 
   // AutoCompleteMenuItems do not use real browser focus, see their docs
   const [focusedItem, setFocusedItem] = useState<string>();
   useEffect(() => {
-    setFocusedItem(undefined);
-  }, [search]);
+    setFocusedItem(matchingIdentifiers?.[0]);
+  }, [search, matchingIdentifiers]);
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {
@@ -138,29 +144,33 @@ export const AutoCompleteMenu = ({
   const allItems = groupsWithItemsFiltered.flatMap((g) => g.matchingItems);
 
   return allItems.length ? (
-    <div
-      contentEditable={false}
-      role="menu"
-      aria-orientation="vertical"
-      css={styles}
-    >
-      <div css={mainStyles}>
-        {groupsWithItemsFiltered.map(({ matchingItems, ...group }, i) =>
-          matchingItems.length ? (
-            <AutoCompleteMenuGroup key={i} {...group}>
-              {matchingItems.map(({ ...item }) => (
-                <AutoCompleteMenuItem
-                  {...item}
-                  key={item.identifier}
-                  focused={focusedItem === item.identifier}
-                  onExecute={() => onExecuteItem?.(item)}
-                />
-              ))}
-            </AutoCompleteMenuGroup>
-          ) : null
-        )}
+    <span css={{ position: 'relative' }} className="test-auto-complete-menu">
+      <div
+        contentEditable={false}
+        role="menu"
+        aria-orientation="vertical"
+        css={styles}
+      >
+        <div css={mainStyles}>
+          {groupsWithItemsFiltered.map(({ matchingItems, ...group }, i) =>
+            matchingItems.length ? (
+              <AutoCompleteMenuGroup key={i} {...group}>
+                {matchingItems.map(({ ...item }) => (
+                  <AutoCompleteMenuItem
+                    {...item}
+                    key={item.identifier}
+                    focused={focusedItem === item.identifier}
+                    onExecute={() => onExecuteItem?.(item)}
+                  />
+                ))}
+              </AutoCompleteMenuGroup>
+            ) : null
+          )}
+        </div>
+        {
+          // <div css={footerStyles}>Start typing for suggestions</div>
+        }
       </div>
-      <div css={footerStyles}>Start typing for suggestions</div>
-    </div>
+    </span>
   ) : null;
 };

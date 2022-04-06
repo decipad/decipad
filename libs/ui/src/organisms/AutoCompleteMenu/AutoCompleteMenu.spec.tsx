@@ -5,6 +5,7 @@ import { AutoCompleteMenu } from './AutoCompleteMenu';
 const identifiers = ['OneVar', 'OtherVar', 'AnotherVar'].map((n) => ({
   kind: 'variable' as const,
   identifier: n,
+  type: 'number',
 }));
 
 it('renders menuitems triggering different commands', async () => {
@@ -24,13 +25,23 @@ it('renders menuitems triggering different commands', async () => {
   );
 });
 
+it('first item is pre-selected', async () => {
+  const handleExecute = jest.fn();
+  render(
+    <AutoCompleteMenu onExecuteItem={handleExecute} identifiers={identifiers} />
+  );
+
+  await userEvent.keyboard('{enter}');
+  expect(handleExecute).toHaveBeenCalledTimes(1);
+});
+
 it('focuses menuitems using the arrow keys', async () => {
   const handleExecute = jest.fn();
   render(
     <AutoCompleteMenu onExecuteItem={handleExecute} identifiers={identifiers} />
   );
 
-  await userEvent.keyboard('{arrowdown}{enter}');
+  await userEvent.keyboard('{enter}');
   expect(handleExecute).toHaveBeenCalledTimes(1);
 
   await userEvent.keyboard('{arrowdown}{enter}');
@@ -89,26 +100,5 @@ describe('search', () => {
     const [[secondCommand]] = handleExecute.mock.calls;
 
     expect(secondCommand).toEqual(firstCommand);
-  });
-
-  it('resets the selection when changing', async () => {
-    const handleExecute = jest.fn();
-    const { rerender } = render(
-      <AutoCompleteMenu
-        identifiers={identifiers}
-        onExecuteItem={handleExecute}
-      />
-    );
-
-    await userEvent.keyboard('{arrowdown}');
-    rerender(
-      <AutoCompleteMenu
-        identifiers={identifiers}
-        onExecuteItem={handleExecute}
-        search="a"
-      />
-    );
-    await userEvent.keyboard('{enter}');
-    expect(handleExecute).not.toHaveBeenCalled();
   });
 });
