@@ -11,7 +11,7 @@ import {
   p14Regular,
   setCssVar,
 } from '../../primitives';
-import { codeBlock, editorLayout } from '../../styles';
+import { blockAlignment, codeBlock, editorLayout } from '../../styles';
 import { isTabularType } from '../../utils/results';
 
 const { lineHeight } = codeBlock;
@@ -19,7 +19,7 @@ const { lineHeight } = codeBlock;
 const spacingStyles = css({
   maxWidth: editorLayout.wideBlockWidth,
   margin: 'auto',
-  paddingTop: '16px',
+  paddingTop: blockAlignment.codeLine.paddingTop,
 });
 
 const highlightedLineStyles = {
