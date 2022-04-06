@@ -1,5 +1,6 @@
 import { NoDocSyncEditor } from '@decipad/editor';
 import styled from '@emotion/styled';
+import { wideBlockWidth } from 'libs/ui/src/styles/editor-layout';
 import { FC, useEffect } from 'react';
 
 const Wrapper = styled('div')({
@@ -8,7 +9,7 @@ const Wrapper = styled('div')({
 });
 
 const EditorWrapper = styled('div')({
-  width: 'min(100%, 740px)',
+  width: `min(100%, ${wideBlockWidth}px)`,
   margin: 'auto',
   marginTop: '100px',
   marginBottom: '200px',
