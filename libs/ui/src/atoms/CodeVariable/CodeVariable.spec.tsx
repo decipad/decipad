@@ -9,7 +9,7 @@ it('renders children', () => {
 
 it('styles variable when variable exists', () => {
   const { getByText } = render(<CodeVariable>Foo</CodeVariable>);
-  expect(getComputedStyle(getByText('Foo')).backgroundColor).toBe('');
+  expect(getComputedStyle(getByText('Foo')).backgroundColor).not.toEqual('');
 });
 
 it('does not style missing variables', () => {
