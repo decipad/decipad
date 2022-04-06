@@ -33,6 +33,7 @@ export { Placeholder } from './Placeholder/Placeholder';
 export { Plot } from './Plot/Plot';
 export { Settings } from './Settings/Settings';
 export { Shapes } from './Shapes/Shapes';
+export { ShoppingCart } from './ShoppingCart/ShoppingCart';
 export { Slash } from './Slash/Slash';
 export { Success } from './Success/Success';
 export { Table } from './Table/Table';
