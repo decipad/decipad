@@ -6,7 +6,6 @@ import { CodeError } from '../../atoms';
 import {
   code,
   cssVar,
-  grey100,
   grey200,
   grey300,
   white,
@@ -14,15 +13,15 @@ import {
   p14Regular,
   setCssVar,
 } from '../../primitives';
-import { codeBlock } from '../../styles';
+import { codeBlock, editorLayout } from '../../styles';
 import { isTabularType } from '../../utils/results';
 
 const { lineHeight } = codeBlock;
 
 const spacingStyles = css({
-  paddingTop: '16px',
+  maxWidth: editorLayout.wideBlockWidth,
   margin: 'auto',
-  width: 'min(100%, 700px)',
+  paddingTop: '16px',
 });
 
 const highlightedLineStyles = {
@@ -30,10 +29,10 @@ const highlightedLineStyles = {
 };
 
 const codeLineStyles = css({
-  backgroundColor: `${grey100.rgb}`,
+  backgroundColor: cssVar('highlightColor'),
   ':hover': highlightedLineStyles,
 
-  border: `1px solid ${grey200.rgb}`,
+  border: `1px solid ${cssVar('strongHighlightColor')}`,
   borderRadius: '10px',
 
   display: 'grid',
@@ -50,11 +49,11 @@ const codeLineStyles = css({
 
 const inlineStyles = css({
   gridArea: 'inline-res',
+
+  maxWidth: '100%',
+  display: 'flex',
   justifySelf: 'end',
   alignSelf: 'center',
-
-  display: 'flex',
-  maxWidth: '100%',
 
   userSelect: 'none',
 });
@@ -65,20 +64,19 @@ const codeStyles = css(code, {
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   lineHeight,
   whiteSpace: 'pre-wrap',
-  letterSpacing: '0.01em',
 });
 
 const inlineResultStyles = css(p14Regular, {
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
-  // Truncates text
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
-  backgroundColor: white.rgb,
+
   padding: '2px 8px',
+
+  backgroundColor: cssVar('backgroundColor'),
+  border: `1px solid ${cssVar('strongHighlightColor')}`,
   borderRadius: '8px',
-  border: `1px solid ${grey200.rgb}`,
-  cursor: 'pointer',
+  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 });
 
 const expandedResultStyles = css(p14Medium, {

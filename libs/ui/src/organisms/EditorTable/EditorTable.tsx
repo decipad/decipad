@@ -11,14 +11,15 @@ import {
   TableRow,
 } from '../../molecules';
 import { TableCellType, TableColumn, TableData } from '../../types';
+import { editorLayout } from '../../styles';
 
 const alwaysTrue = () => true;
 
 const etStyle = css({
+  maxWidth: editorLayout.wideBlockWidth,
+  margin: 'auto',
   marginBottom: '8px',
   paddingBottom: '6px',
-  margin: 'auto',
-  width: 'min(100%, 700px)',
 });
 
 interface EditorTableProps {
