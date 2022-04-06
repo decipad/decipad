@@ -3,6 +3,7 @@ export { Add } from './Add/Add';
 export { All } from './All/All';
 export { Announcement } from './Announcement/Announcement';
 export { Bold } from './Bold/Bold';
+export { BuildingStore } from './BuildingStore/BuildingStore';
 export { Bullet } from './Bullet/Bullet';
 export { Calendar } from './Calendar/Calendar';
 export { Caret } from './Caret/Caret';
