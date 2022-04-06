@@ -1,7 +1,6 @@
 import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
-import { AutocompleteName } from '@decipad/language';
 import { useEditorState } from '@udecode/plate';
 import { AutoCompleteMenuItem } from '../../atoms';
 import { AutoCompleteMenuGroup } from '../../molecules';
@@ -73,7 +72,7 @@ interface AutoCompleteMenuProps {
   readonly identifiers: {kind: 'variable', identifier: string}[];
   readonly onExecute?: (identifier: string) => void;
   readonly search?: string;
-  readonly anchor: HTMLElement;
+  readonly anchor?: HTMLElement;
 }
 export const AutoCompleteMenu = ({
   search = '',
@@ -142,10 +141,10 @@ export const AutoCompleteMenu = ({
   );
   useWindowListener('keydown', onKeyDown, true);
 
-  const wrapperStyles = css({
+  const wrapperStyles = anchor ? css({
     left: `${anchor.offsetLeft}px`,
     top:  `${anchor.offsetTop +35}px`,
-  }, styles);
+  }, styles) : styles;
 
   return (
     <div contentEditable={false} role="menu" aria-orientation="vertical" css={wrapperStyles}> 
