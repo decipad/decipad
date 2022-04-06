@@ -5,7 +5,6 @@ export const Folder = (): ReturnType<React.FC> => (
     <title>Folder</title>
     <path
       d="M16.0416 14.375V8.125C16.0416 7.20452 15.2955 6.45833 14.375 6.45833H3.95831V14.375C3.95831 15.2955 4.7045 16.0417 5.62498 16.0417H14.375C15.2955 16.0417 16.0416 15.2955 16.0416 14.375Z"
-      fill={cssVar('strongHighlightColor')}
       stroke={cssVar('currentTextColor')}
       strokeWidth="1.2"
       strokeLinecap="round"

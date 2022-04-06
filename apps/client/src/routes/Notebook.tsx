@@ -13,7 +13,11 @@ import {
   useRouteParams,
   workspaces as workspacesRoute,
 } from '@decipad/routing';
-import { LoadingSpinnerPage, NotebookTopbar } from '@decipad/ui';
+import {
+  LoadingSpinnerPage,
+  NotebookIconPopover,
+  NotebookTopbar,
+} from '@decipad/ui';
 import styled from '@emotion/styled';
 import { FC, useEffect, useState } from 'react';
 import { useHistory, useLocation } from 'react-router-dom';
@@ -137,6 +141,7 @@ export const Notebook = (): ReturnType<FC> => {
   return (
     <Wrapper>
       <EditorWrapper>
+        <NotebookIconPopover />
         <Editor
           notebookId={notebook?.id}
           readOnly={notebookReadOnly}
