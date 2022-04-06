@@ -1,4 +1,4 @@
-import { h1, h2, p16Regular, TypographyStyles } from '../primitives';
+import { h1, h2, p14Medium, p16Regular, TypographyStyles } from '../primitives';
 
 interface VerticalAlignmentData {
   paddingTop: string;
@@ -12,6 +12,10 @@ export const paragraph: VerticalAlignmentData = {
 export const blockquote: VerticalAlignmentData = {
   paddingTop: '40px',
   typography: p16Regular,
+};
+export const callout: VerticalAlignmentData = {
+  paddingTop: '40px',
+  typography: p14Medium,
 };
 export const heading1: VerticalAlignmentData = {
   paddingTop: '40px',
