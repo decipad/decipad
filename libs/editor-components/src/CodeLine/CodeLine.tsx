@@ -8,9 +8,9 @@ import { useResult, useComputer } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
 import { organisms } from '@decipad/ui';
 import { useSelected, useFocused } from 'slate-react';
+import { useEditorState } from '@udecode/plate';
 import { DraggableBlock } from '../block-management';
-import { getPointBefore, getText, useEditorState } from '@udecode/plate';
-import { BasePoint  } from 'slate';
+import { findWordStart } from '../utils/autoComplete';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   if (!element || element.type !== ELEMENT_CODE_LINE) {
@@ -22,6 +22,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
 
   const computer = useComputer();
   const selected = useSelected();
+  const focused = useFocused();
 
   const { id: lineId } = element;
   const line = useResult(lineId);
@@ -33,15 +34,18 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
 
   const menuAnchor = document.getElementById('auto-complete-menu-anchor');
 
-  if(editor.selection && menuAnchor){
+  if (editor.selection && menuAnchor) {
     const idSet = line?.visibleVariables;
-    const identifiers = idSet ? Array.from(idSet).map(i => ({kind:'variable' as const, identifier: i})) : [];
+    const identifiers = idSet
+      ? Array.from(idSet).map((i) => ({
+          kind: 'variable' as const,
+          identifier: i,
+        }))
+      : [];
 
-    const start = getPointBefore(editor, editor.selection.focus, {unit: 'word'});
-    const search = start ? getText(editor, {anchor: start as BasePoint, focus: editor.selection.focus}) : '';
-    
-    const focused = useFocused();
-    const showAutoComplete = selected && focused && search;
+    const { word } = findWordStart(editor, editor.selection.focus);
+
+    const showAutoComplete = selected && focused && word;
 
     if (showAutoComplete) {
       return (
@@ -54,7 +58,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
             {children}
           </organisms.CodeLine>
           <organisms.AutoCompleteMenu
-            search={search}
+            search={word}
             identifiers={identifiers}
             anchor={menuAnchor}
           />

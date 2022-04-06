@@ -1,7 +1,8 @@
-import { getText, TDescendant, Decorate, getPointBefore } from '@udecode/plate';
+import { getText, TDescendant, Decorate } from '@udecode/plate';
 import { ELEMENT_CODE_LINE } from '@decipad/editor-types';
-import { BasePoint, NodeEntry, Path, Range } from 'slate';
+import { NodeEntry, Path, Range } from 'slate';
 import { Computer } from '@decipad/language';
+import { findWordStart } from 'libs/editor-components/src/utils/autoComplete';
 import { DECORATE_CODE_VARIABLE, DECORATE_MENU_ANCHOR } from '../../constants';
 import { getVariableRanges } from './getVariableRanges';
 import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
@@ -9,23 +10,22 @@ import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
 export const decorateCodeLine =
   (computer: Computer): Decorate =>
   (editor) => {
-    const autoCompleteMenuAnchorDecoration =  ([
+    const autoCompleteMenuAnchorDecoration = ([
       _,
       path,
     ]: NodeEntry<TDescendant>): Range[] => {
-      const {selection} = editor;
+      const { selection } = editor;
 
-      if(selection?.focus?.path && Path.isCommon(path, selection.focus.path)){
-        const start = getPointBefore(editor, selection.focus, {unit: 'word'});
-        const r = start ? [{
-          anchor: start,
-          focus: start as BasePoint,
-          [DECORATE_MENU_ANCHOR]: true,
-        }] : [{
-          anchor: selection.focus,
-          focus: selection.focus,
-          [DECORATE_MENU_ANCHOR]: true,
-        }];
+      if (selection?.focus?.path && Path.isCommon(path, selection.focus.path)) {
+        const { start } = findWordStart(editor, selection.focus);
+
+        const r = [
+          {
+            anchor: start,
+            focus: start,
+            [DECORATE_MENU_ANCHOR]: true,
+          },
+        ];
         return r;
       }
       return [];
@@ -53,8 +53,6 @@ export const decorateCodeLine =
         })
       );
     };
-
-
 
     return (entry: NodeEntry<TDescendant>) => {
       const [node] = entry;

@@ -1,4 +1,4 @@
-import type { AST, Context } from '..';
+import type { Context } from '..';
 import { ParseRet } from './parse';
 import { getDefinedSymbol } from './utils';
 
