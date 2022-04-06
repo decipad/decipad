@@ -69,7 +69,7 @@ it('renders repetitive decimal', async () => {
   expect(container.textContent).toMatchInlineSnapshot(`"0.(3)"`);
 });
 
-it('avoids large repetitive decimal', async () => {
+it('shows approximation of long decimal', async () => {
   const { container } = render(
     <NumberResult {...await runCode(`5.81 / 41248.20`)} />
   );
