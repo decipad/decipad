@@ -1,7 +1,6 @@
 import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
-import { useEditorState } from '@udecode/plate';
 import { AutoCompleteMenuItem } from '../../atoms';
 import { AutoCompleteMenuGroup } from '../../molecules';
 import {
@@ -15,12 +14,11 @@ import {
   transparency,
 } from '../../primitives';
 
-
 type AutoCompleteGroup = Omit<
   ComponentProps<typeof AutoCompleteMenuGroup>,
   'children'
 > & {
-  readonly items: ReadonlyArray<{kind: 'variable', identifier: string}>;
+  readonly items: ReadonlyArray<Identifier>;
 };
 
 const styles = css({
@@ -68,19 +66,25 @@ const footerStyles = css(p13Medium, {
   color: grey500.rgb,
 });
 
+type Identifier = {
+  kind: 'variable';
+  identifier: string;
+};
+
 interface AutoCompleteMenuProps {
-  readonly identifiers: {kind: 'variable', identifier: string}[];
+  readonly identifiers: Identifier[];
   readonly onExecute?: (identifier: string) => void;
   readonly search?: string;
   readonly anchor?: HTMLElement;
+  readonly onExecuteItem: (identifier: Identifier) => void;
 }
+
 export const AutoCompleteMenu = ({
   search = '',
   identifiers,
-  anchor
+  anchor,
+  onExecuteItem,
 }: AutoCompleteMenuProps): ReturnType<FC> => {
-  const editor = useEditorState();
-
   const groups: ReadonlyArray<AutoCompleteGroup> = [
     {
       title: 'Variables',
@@ -141,13 +145,23 @@ export const AutoCompleteMenu = ({
   );
   useWindowListener('keydown', onKeyDown, true);
 
-  const wrapperStyles = anchor ? css({
-    left: `${anchor.offsetLeft}px`,
-    top:  `${anchor.offsetTop +35}px`,
-  }, styles) : styles;
+  const wrapperStyles = anchor
+    ? css(
+        {
+          left: `${anchor.offsetLeft}px`,
+          top: `${anchor.offsetTop + 35}px`,
+        },
+        styles
+      )
+    : styles;
 
   return (
-    <div contentEditable={false} role="menu" aria-orientation="vertical" css={wrapperStyles}> 
+    <div
+      contentEditable={false}
+      role="menu"
+      aria-orientation="vertical"
+      css={wrapperStyles}
+    >
       <div css={mainStyles}>
         {groupsWithItemsFiltered.map(({ matchingItems, ...group }, i) =>
           matchingItems.length ? (
@@ -157,11 +171,7 @@ export const AutoCompleteMenu = ({
                   {...item}
                   key={item.identifier}
                   focused={focusedItem === item.identifier}
-                  onExecute={() => {
-                    editor.deleteBackward('word');
-                    editor.insertText(item.identifier);
-                    editor.insertText(' ');
-                  }}
+                  onExecute={() => onExecuteItem?.(item)}
                 />
               ))}
             </AutoCompleteMenuGroup>
