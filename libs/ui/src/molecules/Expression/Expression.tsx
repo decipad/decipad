@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { FC, ReactNode, ComponentProps } from 'react';
+import { FC, ReactNode, ComponentProps, useEffect, useRef } from 'react';
 import { CodeError } from '../../atoms';
 import {
   cssVar,
@@ -50,6 +50,7 @@ const placeholderStyles = css(p32Medium, {
 const lineStyles = css({
   whiteSpace: 'pre',
   overflow: 'hidden',
+  scrollSnapAlign: 'start',
 });
 
 const errorContainerStyles = css({
@@ -70,6 +71,13 @@ export const Expression = ({
   placeholder = '',
   children,
 }: VariableEditorProps): ReturnType<FC> => {
+  const inputRef = useRef<HTMLSpanElement | null>(null);
+  useEffect(() => {
+    if (inputRef.current && !focused) {
+      inputRef.current.scrollLeft = 0;
+    }
+  }, [focused]);
+
   return (
     <div
       css={[
@@ -85,7 +93,9 @@ export const Expression = ({
         ]}
         aria-placeholder={placeholder}
       >
-        <span css={lineStyles}>{children}</span>
+        <span css={lineStyles} ref={inputRef}>
+          {children}
+        </span>
       </div>
       {error && (
         <div contentEditable={false} css={errorContainerStyles}>
