@@ -36,7 +36,7 @@ export const editorTable: VerticalAlignmentData = {
   typography: h2,
 };
 export const plot: VerticalAlignmentData = {
-  paddingTop: '40px',
+  paddingTop: '46px',
 };
 export const interactive: VerticalAlignmentData = {
   paddingTop: '40px',

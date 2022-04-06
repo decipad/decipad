@@ -7,8 +7,7 @@ import { PlotParams } from '../PlotParams/PlotParams';
 import { PlotResult } from '../PlotResult/PlotResult';
 
 const plotBlockStyles = css({
-  margin: `${blockAlignment.plot.paddingTop} 0`,
-  padding: '6px 0',
+  padding: `${blockAlignment.plot.paddingTop} 0`,
   display: 'grid',
   rowGap: '16px',
 });
