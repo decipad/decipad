@@ -1,9 +1,8 @@
-import type { Context } from '..';
-import { ParseRet } from './parse';
+import type { AST, Context } from '..';
 import { getDefinedSymbol } from './utils';
 
 export const getVisibleVariables = (
-  program: ParseRet[],
+  program: AST.Block[],
   blockId: string,
   inferContext: Context
 ): ReadonlySet<string> => {
@@ -14,11 +13,10 @@ export const getVisibleVariables = (
 
   const statementsUntil = program
     .slice(0, index + 1)
-    .flatMap((parseRet) => parseRet.type === 'identified-block'? parseRet.block.args : []);
+    .flatMap((block) => block.args);
 
   const vars = new Set<string>();
 
-  const lastStatement = statementsUntil[statementsUntil.length-1];
   for (const stat of statementsUntil) {
     const sym = getDefinedSymbol(stat)?.split(':').pop();
     if (sym) {
@@ -28,9 +26,7 @@ export const getVisibleVariables = (
       if (type?.columnNames != null) {
         for (const col of type.columnNames) {
           // Columns are visible within a table
-          if(stat === lastStatement){
-            vars.add(col);
-          }
+          vars.add(col);
           vars.add(`${sym}.${col}`);
         }
       }
