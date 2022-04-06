@@ -35,13 +35,9 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const menuAnchor = document.getElementById('auto-complete-menu-anchor');
 
   if (editor.selection && menuAnchor) {
-    const idSet = line?.visibleVariables;
-    const identifiers = idSet
-      ? Array.from(idSet).map((i) => ({
-          kind: 'variable' as const,
-          identifier: i,
-        }))
-      : [];
+    const identifiers = computer.getNamesDefinedBefore([lineId, 0], false)
+                          .filter(n => n.kind === 'variable')
+                          .map(n => ({kind: 'variable' as const, identifier: n.name}));
 
     const { word } = findWordStart(editor, editor.selection.focus);
 

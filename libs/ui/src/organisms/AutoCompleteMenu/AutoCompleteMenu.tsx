@@ -66,7 +66,7 @@ const footerStyles = css(p13Medium, {
   color: grey500.rgb,
 });
 
-type Identifier = {
+export type Identifier = {
   kind: 'variable';
   identifier: string;
 };
