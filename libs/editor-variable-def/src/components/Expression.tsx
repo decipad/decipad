@@ -11,9 +11,7 @@ export const Expression: PlateComponent = ({
   children,
 }) => {
   if (element?.type !== ELEMENT_EXPRESSION) {
-    throw new Error(
-      `Expression should be used to display only ${ELEMENT_EXPRESSION} elements`
-    );
+    throw new Error(`Expression is meant to render expression elements`);
   }
 
   const focused = useSelected();

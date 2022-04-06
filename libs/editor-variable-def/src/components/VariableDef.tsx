@@ -20,9 +20,7 @@ export const VariableDef: PlateComponent = ({
   children,
 }) => {
   if (element?.type !== ELEMENT_VARIABLE_DEF) {
-    throw new Error(
-      `Variable should be used to display only ${ELEMENT_VARIABLE_DEF} elements`
-    );
+    throw new Error(`VariableDef is meant to render variable def elements`);
   }
 
   const editor = usePlateEditorRef();

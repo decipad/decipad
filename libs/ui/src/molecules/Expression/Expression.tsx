@@ -4,7 +4,7 @@ import { CodeError } from '../../atoms';
 import {
   cssVar,
   display,
-  grey100,
+  Opacity,
   p32Medium,
   setCssVar,
 } from '../../primitives';
@@ -21,13 +21,15 @@ const expressionInputStyles = css(p32Medium, {
   minWidth: 0,
   padding: '3px 8px',
   ':hover': {
-    backgroundColor: grey100.rgb,
+    backgroundColor: cssVar('highlightColor'),
   },
 });
 
 const focusedExpressionInputStyles = css({
-  backgroundColor: grey100.rgb,
+  backgroundColor: cssVar('highlightColor'),
 });
+
+const placeholderOpacity: Opacity = 0.4;
 
 const placeholderStyles = css(p32Medium, {
   cursor: 'text',
@@ -43,7 +45,7 @@ const placeholderStyles = css(p32Medium, {
     ...setCssVar('currentTextColor', cssVar('weakTextColor')),
     pointerEvents: 'none',
     content: 'attr(aria-placeholder)',
-    opacity: 0.5,
+    opacity: placeholderOpacity,
   },
 });
 

@@ -4,7 +4,7 @@ import { Frame } from '../../icons';
 import {
   cssVar,
   display,
-  grey600,
+  Opacity,
   p16Regular,
   setCssVar,
 } from '../../primitives';
@@ -12,12 +12,10 @@ import {
 interface CaptionProps {
   icon?: ReactNode;
   empty?: boolean;
-  focused?: boolean;
   children: ReactNode;
 }
 
 const nameWrapperStyles = css({
-  color: grey600.rgb,
   alignItems: 'center',
   display: 'flex',
   gap: '4px',
@@ -32,6 +30,8 @@ const iconWrapperStyles = css(
   }
 );
 
+const placeholderOpacity: Opacity = 0.4;
+
 const placeholderStyles = css(p16Regular, {
   display: 'grid',
   '> span, ::before': {
@@ -44,7 +44,7 @@ const placeholderStyles = css(p16Regular, {
     ...setCssVar('currentTextColor', cssVar('weakTextColor')),
     pointerEvents: 'none',
     content: 'attr(aria-placeholder)',
-    opacity: 0.5,
+    opacity: placeholderOpacity,
   },
 });
 
