@@ -18,14 +18,12 @@ const iconWrapperStyles = css({
   ...setCssVar('iconBackgroundColor', red200.rgb),
   ...setCssVar('currentTextColor', red600.rgb),
 
-  cursor: 'pointer',
-  verticalAlign: 'middle',
-  alignSelf: 'center',
   display: 'inline-flex',
-  '> svg': {
-    height: '16px',
-    width: '16px',
-  },
+  height: '16px',
+  width: '16px',
+
+  verticalAlign: 'middle',
+  cursor: 'pointer',
 });
 
 const messageStyles = css(p12Medium, {
