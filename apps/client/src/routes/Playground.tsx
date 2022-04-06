@@ -8,7 +8,6 @@ const Wrapper = styled('div')({
 });
 
 const EditorWrapper = styled('div')({
-  order: 2,
   width: 'min(100%, 740px)',
   margin: 'auto',
   marginTop: '100px',
