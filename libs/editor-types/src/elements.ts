@@ -133,12 +133,12 @@ export type BlockElement =
   // Layout
   | ColumnsElement
   // Special elements
+  | ExpressionElement
+  | CaptionElement
   | InteractiveElement;
 type InlineElement = LinkElement;
 
-export type SubBlockElement = ExpressionElement | CaptionElement;
-
-export type Element = BlockElement | SubBlockElement | InlineElement;
+export type Element = BlockElement | InlineElement;
 
 export type Editor = Omit<
   SlateEditor & PlateEditor & ReactEditor,
@@ -169,7 +169,7 @@ type PlainTextChildren = [PlainText];
 
 export type Node = Editor | Descendant;
 
-export function isElement(node: unknown): node is Element | SubBlockElement {
+export function isElement(node: unknown): node is Element {
   return SlateElement.isElement(node);
 }
 
