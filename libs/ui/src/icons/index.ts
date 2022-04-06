@@ -28,6 +28,7 @@ export { Link } from './Link/Link';
 export { Logout } from './Logout/Logout';
 export { Minus } from './Minus/Minus';
 export { Number } from './Number/Number';
+export { Pin } from './Pin/Pin';
 export { Placeholder } from './Placeholder/Placeholder';
 export { Plot } from './Plot/Plot';
 export { Settings } from './Settings/Settings';
