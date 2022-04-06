@@ -6,7 +6,7 @@ import { useSelected } from 'slate-react';
 export const Caption: PlateComponent = ({ attributes, element, children }) => {
   if (element?.type !== ELEMENT_CAPTION) {
     throw new Error(
-      `Caption should be used to display only ${ELEMENT_CAPTION} elements`
+      `Caption is meant to render caption elements`
     );
   }
 
