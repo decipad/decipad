@@ -1,6 +1,7 @@
 export { Actions } from './Actions/Actions';
 export { Add } from './Add/Add';
 export { All } from './All/All';
+export { Announcement } from './Announcement/Announcement';
 export { Bold } from './Bold/Bold';
 export { Bullet } from './Bullet/Bullet';
 export { Calendar } from './Calendar/Calendar';
