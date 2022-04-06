@@ -19,6 +19,9 @@ const styles = css({
   rowGap: '6px',
   columnGap: '8px',
 
+  margin: 'auto',
+  width: 'min(100%, 580px)',
+
   counterReset: listItemCounter,
 });
 

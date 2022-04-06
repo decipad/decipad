@@ -27,7 +27,7 @@ const Wrapper = styled('div')({
 
 const EditorWrapper = styled('div')({
   order: 2,
-  width: 'min(100%, 650px)',
+  width: 'min(100%, 740px)',
   margin: 'auto',
   marginTop: '72px',
   marginBottom: '200px',

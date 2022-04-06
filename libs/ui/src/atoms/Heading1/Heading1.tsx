@@ -5,6 +5,8 @@ import { cssVar } from '../../primitives';
 import { blockAlignment } from '../../styles';
 
 const styles = css(blockAlignment.heading1.typography, {
+  margin: 'auto',
+  width: 'min(100%, 580px)',
   padding: `${blockAlignment.heading1.paddingTop} 0 16px 0`,
 });
 

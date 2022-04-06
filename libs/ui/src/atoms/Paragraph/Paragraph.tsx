@@ -21,6 +21,9 @@ const placeholderStyles = css({
 
     content: 'attr(aria-placeholder)',
   },
+
+  margin: 'auto',
+  width: 'min(100%, 580px)',
 });
 
 const styles = css(blockAlignment.paragraph.typography, placeholderStyles, {

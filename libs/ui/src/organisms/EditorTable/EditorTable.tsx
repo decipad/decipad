@@ -17,6 +17,8 @@ const alwaysTrue = () => true;
 const etStyle = css({
   marginBottom: '8px',
   paddingBottom: '6px',
+  margin: 'auto',
+  width: 'min(100%, 700px)',
 });
 
 interface EditorTableProps {

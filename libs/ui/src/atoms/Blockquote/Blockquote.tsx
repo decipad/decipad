@@ -15,9 +15,10 @@ const styles = css(
     backgroundColor: `${grey100.rgb}`,
     color: `${grey500.rgb}`,
     lineHeight: '21px',
-    margin: `${verticalMargin} 0 0 0`,
+    margin: `${verticalMargin} auto 0 auto`,
     padding: `${verticalPadding} 16px`,
     borderRadius: '8px',
+    width: 'min(100%, 580px)',
   }
 );
 

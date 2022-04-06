@@ -21,6 +21,8 @@ const { lineHeight } = codeBlock;
 
 const spacingStyles = css({
   paddingTop: '16px',
+  margin: 'auto',
+  width: 'min(100%, 700px)',
 });
 
 const highlightedLineStyles = {

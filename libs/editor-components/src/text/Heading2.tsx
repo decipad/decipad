@@ -1,6 +1,5 @@
 import { atoms } from '@decipad/ui';
 import { PlateComponent } from '@decipad/editor-types';
-import { css } from '@emotion/react';
 import { DraggableBlock } from '../block-management';
 
 export const Heading2: PlateComponent = ({ attributes, children, element }) => {
@@ -9,13 +8,7 @@ export const Heading2: PlateComponent = ({ attributes, children, element }) => {
   }
 
   return (
-    <div
-      {...attributes}
-      css={css({
-        width: 'min(100%, 580px)',
-        margin: 'auto',
-      })}
-    >
+    <div {...attributes}>
       <DraggableBlock blockKind="heading2" element={element}>
         <atoms.Heading2 Heading="h3">{children}</atoms.Heading2>
       </DraggableBlock>
