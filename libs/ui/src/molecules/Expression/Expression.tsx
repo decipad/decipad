@@ -48,6 +48,7 @@ const placeholderStyles = css(p32Medium, {
 });
 
 const lineStyles = css({
+  whiteSpace: 'nowrap',
   overflow: 'hidden',
 });
 
