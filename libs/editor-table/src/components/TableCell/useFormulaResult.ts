@@ -4,11 +4,7 @@ import { useEffect, useState } from 'react';
 import { distinctUntilChanged, map, Observable } from 'rxjs';
 import { ReactEditor } from 'slate-react';
 
-import {
-  ELEMENT_TD,
-  TableCellElement,
-  TableHeaderElement,
-} from '@decipad/editor-types';
+import { ELEMENT_TD, Element } from '@decipad/editor-types';
 import { Computer, Result } from '@decipad/language';
 import { useComputer } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
@@ -19,41 +15,54 @@ function subscribeToFormulaResult(
   blockId: string,
   rowIndex: number,
   columnIndex: number
-): Observable<Result<'table'>> {
+): Observable<Result<'table'> | null> {
   return computer.results.pipe(
     map((computeRes) => {
       const table = computeRes.blockResults[blockId]?.results[0] as
         | Result<'table'>
         | undefined;
+
       if (table == null || table.type.kind !== 'table') {
         return null;
       }
-      const type = table.type.columnTypes[columnIndex];
-      const value = table.value[columnIndex]?.[rowIndex];
-      if (!type || !value) {
-        return null;
-      }
-      return { type, value };
+      return table;
     }),
-    distinctUntilChanged(dequal)
+    distinctUntilChanged(dequal),
+    map((table) => {
+      if (table) {
+        const type = table.type.columnTypes[columnIndex];
+        const value = table.value[columnIndex]?.[rowIndex];
+        if (type && value) {
+          return { type, value };
+        }
+      }
+      return null;
+    })
   );
 }
 
-export function useFormulaResult(
-  element: TableHeaderElement | TableCellElement
-): Result<'table'> | null {
+const findFormulaCoordinates = (
+  editor: ReactEditor,
+  element: Element
+): [rowIdx: number, colIdx: number] => {
+  const path = ReactEditor.findPath(editor, element);
+  const headerRowCount = 2; // skip caption and column headers
+  const rowIndex = path[path.length - 2] - headerRowCount;
+  const colIndex = path[path.length - 1];
+
+  return [rowIndex, colIndex];
+};
+
+export function useFormulaResult(element: Element): Result<'table'> | null {
   const editor = useEditorRef();
   const computer = useComputer();
   const [result, setResult] = useState<Result<'table'> | null>(null);
   const tableContext = useEditorTableContext();
 
+  const [rowIndex, colIndex] = findFormulaCoordinates(editor, element);
+
   useEffect(() => {
     if (element.type === ELEMENT_TD) {
-      const path = ReactEditor.findPath(editor, element);
-      const headerRowCount = 1; // the first <tr> is the column headers
-      const rowIndex = path[path.length - 2] - headerRowCount;
-      const colIndex = path[path.length - 1];
-
       if (tableContext.cellTypes[colIndex]?.kind === 'table-formula') {
         const sub = subscribeToFormulaResult(
           computer,
@@ -61,6 +70,7 @@ export function useFormulaResult(
           rowIndex,
           colIndex
         ).subscribe(setResult);
+
         return () => sub.unsubscribe();
       }
       // When switching away from the "formula" type, remove the CodeResult element.
@@ -68,7 +78,7 @@ export function useFormulaResult(
     }
 
     return noop;
-  }, [editor, computer, element, tableContext]);
+  }, [computer, element, tableContext, rowIndex, colIndex]);
 
   return result;
 }

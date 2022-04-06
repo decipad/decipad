@@ -1,10 +1,4 @@
-import {
-  ELEMENT_TD,
-  ELEMENT_TH,
-  PlateComponent,
-  TableCellElement,
-  TableHeaderElement,
-} from '@decipad/editor-types';
+import { ELEMENT_TD, ELEMENT_TH, PlateComponent } from '@decipad/editor-types';
 import { atoms, molecules, organisms } from '@decipad/ui';
 import { useFormulaResult } from './useFormulaResult';
 
@@ -20,9 +14,7 @@ export const TableCell: PlateComponent = ({
     );
   }
 
-  const result = useFormulaResult(
-    element as TableCellElement | TableHeaderElement
-  );
+  const result = useFormulaResult(element);
 
   if (result != null) {
     // IMPORTANT NOTE: do not remove the children elements from rendering.
