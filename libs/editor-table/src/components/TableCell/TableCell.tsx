@@ -5,7 +5,7 @@ import {
   TableCellElement,
   TableHeaderElement,
 } from '@decipad/editor-types';
-import { atoms, organisms } from '@decipad/ui';
+import { atoms, molecules, organisms } from '@decipad/ui';
 import { useFormulaResult } from './useFormulaResult';
 
 export const TableCell: PlateComponent = ({
@@ -31,12 +31,12 @@ export const TableCell: PlateComponent = ({
     // Also, be careful with the element structure:
     // https://github.com/ianstormtaylor/slate/issues/3930#issuecomment-723288696
     return (
-      <td {...attributes}>
+      <molecules.FormulaTableData
+        result={<organisms.CodeResult {...result} />}
+        {...attributes}
+      >
         {children}
-        <div contentEditable={false}>
-          <organisms.CodeResult {...result} />
-        </div>
-      </td>
+      </molecules.FormulaTableData>
     );
   }
 
