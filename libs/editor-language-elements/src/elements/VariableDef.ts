@@ -5,10 +5,9 @@ import {
 } from '@decipad/editor-types';
 import { isExpression, parseOneBlock } from '@decipad/language';
 import { Node } from 'slate';
-import { InteractiveLanguageElement } from '../types';
 import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
 
-export const VariableDef: InteractiveLanguageElement = {
+export const VariableDef = {
   type: ELEMENT_VARIABLE_DEF,
   resultsInNameAndExpression: true,
   getNameAndExpressionFromElement: weakMapMemoizeInteractiveElementOutput(
