@@ -19,8 +19,14 @@ const iconWrapperStyles = css({
   ...setCssVar('currentTextColor', red600.rgb),
 
   display: 'inline-flex',
-  height: '16px',
-  width: '16px',
+  //
+  // strange safari bug makes errors not show
+  // if this is replaced with simply height and width
+  //
+  '> svg': {
+    height: '16px',
+    width: '16px',
+  },
 
   verticalAlign: 'middle',
   cursor: 'pointer',
