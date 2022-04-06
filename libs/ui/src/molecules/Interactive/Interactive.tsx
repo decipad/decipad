@@ -45,9 +45,8 @@ const wrapperStyles = css({
     0px 2px 8px ${transparency(black, 0.02).rgba},
     -${leftBarSize}px 0px ${brand500.rgb}`,
   marginLeft: `${leftBarSize}px`,
-  minWidth: 0,
+
   maxWidth: `324px`,
-  width: '100%',
 });
 
 const widgetWrapperStyles = css({
