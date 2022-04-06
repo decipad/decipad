@@ -11,12 +11,12 @@ import {
   TableRow,
 } from '../../molecules';
 import { TableCellType, TableColumn, TableData } from '../../types';
-import { editorLayout } from '../../styles';
+import { blockAlignment } from '../../styles';
 
 const alwaysTrue = () => true;
 
 const etStyle = css({
-  maxWidth: editorLayout.wideBlockWidth,
+  maxWidth: blockAlignment.editorTable.desiredWidth,
   margin: 'auto',
   marginBottom: '8px',
   paddingBottom: '6px',

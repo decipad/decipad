@@ -2,12 +2,12 @@ import { useIsBlockActive } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
 import { cssVar } from '../../primitives';
-import { blockAlignment, editorLayout } from '../../styles';
+import { blockAlignment } from '../../styles';
 
 const { paddingTop } = blockAlignment.heading2;
 const paddingBottom = '16px';
 const styles = css(blockAlignment.heading2.typography, {
-  maxWidth: editorLayout.slimBlockWidth,
+  maxWidth: blockAlignment.heading2.desiredWidth,
   margin: 'auto',
   padding: `${paddingTop} 0 ${paddingBottom}`,
 });

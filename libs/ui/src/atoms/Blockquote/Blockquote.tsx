@@ -2,7 +2,7 @@ import { useIsBlockActive } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
 import { cssVar, grey100, setCssVar } from '../../primitives';
-import { blockAlignment, editorLayout } from '../../styles';
+import { blockAlignment } from '../../styles';
 
 const verticalPadding = '6px';
 const verticalMargin = `calc(${blockAlignment.blockquote.paddingTop} - ${verticalPadding})`;
@@ -11,7 +11,7 @@ const styles = css(
   blockAlignment.blockquote.typography,
   setCssVar('currentTextColor', cssVar('weakTextColor')),
   {
-    maxWidth: editorLayout.slimBlockWidth,
+    maxWidth: blockAlignment.blockquote.desiredWidth,
     margin: `${verticalMargin} auto`,
 
     padding: `${verticalPadding} 30px ${verticalPadding} 12px`,

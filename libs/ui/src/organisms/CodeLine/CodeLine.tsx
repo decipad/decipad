@@ -11,13 +11,13 @@ import {
   p14Regular,
   setCssVar,
 } from '../../primitives';
-import { blockAlignment, codeBlock, editorLayout } from '../../styles';
+import { blockAlignment, codeBlock } from '../../styles';
 import { isTabularType } from '../../utils/results';
 
 const { lineHeight } = codeBlock;
 
 const spacingStyles = css({
-  maxWidth: editorLayout.wideBlockWidth,
+  maxWidth: blockAlignment.codeLine.desiredWidth,
   margin: 'auto',
   paddingTop: blockAlignment.codeLine.paddingTop,
 });
