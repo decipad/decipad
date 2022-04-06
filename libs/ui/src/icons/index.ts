@@ -1,6 +1,7 @@
 export { Actions } from './Actions/Actions';
 export { Add } from './Add/Add';
 export { All } from './All/All';
+export { AnnotationWarning } from './AnnotationWarning/AnnotationWarning';
 export { Announcement } from './Announcement/Announcement';
 export { Bank } from './Bank/Bank';
 export { Bold } from './Bold/Bold';
