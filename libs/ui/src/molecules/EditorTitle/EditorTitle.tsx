@@ -9,8 +9,8 @@ export const EditorTitle = (
     <div
       css={{
         paddingBottom: '16px',
-        display: 'grid',
-        gridTemplateColumns: `${editorLayout.slimBlockWidth}px`,
+        maxWidth: `${editorLayout.slimBlockWidth}px`,
+        margin: 'auto',
         justifyContent: 'center',
       }}
     >
