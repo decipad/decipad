@@ -47,6 +47,10 @@ const placeholderStyles = css(p32Medium, {
   },
 });
 
+const lineStyles = css({
+  overflow: 'hidden',
+});
+
 const errorContainerStyles = css({
   alignSelf: 'center',
   justifySelf: 'center',
@@ -80,7 +84,7 @@ export const Expression = ({
         ]}
         aria-placeholder={placeholder}
       >
-        <span css={{ overflow: 'hidden' }}>{children}</span>
+        <span css={lineStyles}>{children}</span>
       </div>
       {error && (
         <div contentEditable={false} css={errorContainerStyles}>
