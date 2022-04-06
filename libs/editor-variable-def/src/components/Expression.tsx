@@ -1,8 +1,7 @@
 import { molecules } from '@decipad/ui';
 import { PlateComponent, ELEMENT_EXPRESSION } from '@decipad/editor-types';
 import { Node } from 'slate';
-import { useFocused } from '@decipad/editor-utils';
-import { useEditorRef } from '@udecode/plate';
+import { useSelected } from 'slate-react';
 
 const DEFAULT_PLACEHOLDER = '1 km';
 
@@ -17,8 +16,7 @@ export const Expression: PlateComponent = ({
     );
   }
 
-  const editor = useEditorRef();
-  const focused = useFocused(editor, element);
+  const focused = useSelected();
 
   return (
     <div {...attributes}>
