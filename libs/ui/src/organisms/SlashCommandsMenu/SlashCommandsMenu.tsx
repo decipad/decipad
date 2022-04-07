@@ -146,7 +146,7 @@ const groups: ReadonlyArray<SlashCommandGroup> = [
         title: 'Callout',
         description: 'Add text grabs the readers attention',
         icon: <Callout />,
-        enabled: false,
+        enabled: true,
         extraSearchTerms: ['highlight', 'pop', 'hero'],
       },
       {
@@ -164,14 +164,6 @@ const groups: ReadonlyArray<SlashCommandGroup> = [
         icon: <Divider />,
         enabled: false,
         extraSearchTerms: ['hr', 'divider', '-'],
-      },
-      {
-        command: 'callout',
-        title: 'Callout',
-        description: 'Make your text stand out with an icon',
-        icon: <Callout />,
-        enabled: true,
-        extraSearchTerms: [],
       },
     ],
   },
