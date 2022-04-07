@@ -3,6 +3,7 @@ import {
   ELEMENT_FETCH,
   ELEMENT_H2,
   ELEMENT_H3,
+  ELEMENT_HR,
 } from '@decipad/editor-types';
 import { organisms } from '@decipad/ui';
 import { TEditor } from '@udecode/plate';
@@ -49,6 +50,9 @@ export const execute = (
       break;
     case 'heading2':
       insertBlockOfTypeBelow(editor, path, ELEMENT_H3);
+      break;
+    case 'divider':
+      insertBlockOfTypeBelow(editor, path, ELEMENT_HR);
       break;
     case 'callout':
       insertBlockOfTypeBelow(editor, path, ELEMENT_CALLOUT);

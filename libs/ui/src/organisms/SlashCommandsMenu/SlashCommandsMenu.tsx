@@ -39,6 +39,7 @@ const SLASH_COMMANDS = [
   'divider',
   'callout',
   'blockquote',
+  'divider',
 ] as const;
 type SlashCommand = typeof SLASH_COMMANDS[number];
 
@@ -162,7 +163,7 @@ const groups: ReadonlyArray<SlashCommandGroup> = [
         title: 'Divider',
         description: 'A separator between your text',
         icon: <Divider />,
-        enabled: false,
+        enabled: true,
         extraSearchTerms: ['hr', 'divider', '-'],
       },
     ],
