@@ -45,6 +45,7 @@ export { Number } from './Number/Number';
 export { Pin } from './Pin/Pin';
 export { Placeholder } from './Placeholder/Placeholder';
 export { Plot } from './Plot/Plot';
+export { Server } from './Server/Server';
 export { Settings } from './Settings/Settings';
 export { Shapes } from './Shapes/Shapes';
 export { ShoppingCart } from './ShoppingCart/ShoppingCart';
