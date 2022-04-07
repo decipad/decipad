@@ -15,7 +15,6 @@ export const Divider: PlateComponent = ({ attributes, element }) => {
       css={css({
         width: `min(100%, ${divider.desiredWidth}px)`,
         margin: 'auto',
-        paddingTop: `${divider.paddingTop}`,
       })}
       contentEditable={false}
     >
