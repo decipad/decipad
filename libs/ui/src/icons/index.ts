@@ -26,6 +26,7 @@ export { File } from './File/File';
 export { Folder } from './Folder/Folder';
 export { Frame } from './Frame/Frame';
 export { Globe } from './Globe/Globe';
+export { Happy } from './Happy/Happy';
 export { Heart } from './Heart/Heart';
 export { Info } from './Info/Info';
 export { Italic } from './Italic/Italic';
