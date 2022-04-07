@@ -59,3 +59,7 @@ export const interactive: StyleData = {
   paddingTop: '40px',
   desiredWidth: wideBlockWidth,
 };
+export const divider: StyleData = {
+  paddingTop: '40px',
+  desiredWidth: slimBlockWidth,
+};

@@ -1,5 +1,7 @@
 import { atoms } from '@decipad/ui';
 import { PlateComponent } from '@decipad/editor-types';
+import { divider } from 'libs/ui/src/styles/block-alignment';
+import { css } from '@emotion/react';
 import { DraggableBlock } from '../block-management';
 
 export const Divider: PlateComponent = ({ attributes, element }) => {
@@ -8,7 +10,14 @@ export const Divider: PlateComponent = ({ attributes, element }) => {
   }
 
   return (
-    <div {...attributes}>
+    <div
+      {...attributes}
+      css={css({
+        width: `min(100%, ${divider.desiredWidth}px)`,
+        margin: 'auto',
+        paddingTop: `${divider.paddingTop}`,
+      })}
+    >
       <DraggableBlock blockKind="paragraph" element={element}>
         <atoms.Divider></atoms.Divider>
       </DraggableBlock>
