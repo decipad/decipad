@@ -3,10 +3,13 @@ import { css } from '@emotion/react';
 import { noop } from '@decipad/utils';
 import { Table } from '..';
 import { AddTableRowButton } from '../../molecules';
-import { TableColumn } from '../../types';
 import { DraggableBlock } from '../DraggableBlock/DraggableBlock';
+import { TableColumn } from '../../types';
+import { blockAlignment } from '../../styles';
 
 const etStyle = css({
+  maxWidth: blockAlignment.editorTable.desiredWidth,
+  margin: 'auto',
   marginBottom: '8px',
   paddingBottom: '6px',
 });
