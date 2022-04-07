@@ -33,6 +33,7 @@ export { Heart } from './Heart/Heart';
 export { Info } from './Info/Info';
 export { Italic } from './Italic/Italic';
 export { Key } from './Key/Key';
+export { Leaf } from './Leaf/Leaf';
 export { LeftArrow } from './LeftArrow/LeftArrow';
 export { Link } from './Link/Link';
 export { Logout } from './Logout/Logout';
