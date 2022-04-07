@@ -43,6 +43,7 @@ export { Moon } from './Moon/Moon';
 export { Movie } from './Movie/Movie';
 export { Music } from './Music/Music';
 export { Number } from './Number/Number';
+export { Percentage } from './Percentage/Percentage';
 export { Pin } from './Pin/Pin';
 export { Placeholder } from './Placeholder/Placeholder';
 export { Plot } from './Plot/Plot';
