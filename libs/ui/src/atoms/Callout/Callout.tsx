@@ -1,50 +1,35 @@
-import { useIsBlockActive } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
 import { Warning } from '../../icons';
-import { cssVar, grey100, grey500, grey600, setCssVar } from '../../primitives';
+import { cssVar, setCssVar } from '../../primitives';
 import { blockAlignment } from '../../styles';
 
+const { callout } = blockAlignment;
+
 const verticalPadding = '12px';
-const verticalMargin = `${blockAlignment.callout.paddingTop}`;
+const verticalMargin = `calc(${callout.paddingTop} - ${verticalPadding})`;
 
 const styles = css(
-  blockAlignment.callout.typography,
+  callout.typography,
   setCssVar('currentTextColor', cssVar('weakTextColor')),
   {
-    backgroundColor: `${grey100.rgb}`,
-    color: `${grey500.rgb}`,
-    lineHeight: '21px',
+    backgroundColor: cssVar('highlightColor'),
+    borderRadius: '8px',
+
+    display: 'grid',
+    gridTemplateColumns: '16px 1fr',
+    gridGap: '16px',
+
     margin: `${verticalMargin} auto 0 auto`,
     padding: `${verticalPadding} 16px`,
-    borderRadius: '8px',
-    width: 'min(100%, 580px)',
   }
 );
 
-const activeStyles = css({
-  backgroundColor: cssVar('highlightColor'),
-  boxShadow: `0px 0px 0px 100vmin ${cssVar('highlightColor')}`,
-  clipPath: `inset(0 -8px 0 -8px round 8px)`,
-});
-
-const inlineStyles = css({
-  gridArea: 'inline-res',
-  display: 'flex',
-  gap: '16px',
-  height: 'fit-content',
-  maxWidth: '100%',
-  userSelect: 'none',
-});
-
 const iconWrapperStyles = css({
-  cursor: 'pointer',
-  alignSelf: 'center',
-  color: `${grey600.rgb}`,
-  '> svg': {
-    height: '16px',
-    width: '16px',
-  },
+  alignItems: 'center',
+  display: 'grid',
+  height: `calc(${callout.typography?.fontSize} * ${callout.typography?.lineHeight})`,
+  width: '16px',
 });
 
 interface BlockquoteProps {
@@ -54,13 +39,12 @@ interface BlockquoteProps {
 export const Callout = ({
   children,
 }: BlockquoteProps): ReturnType<React.FC> => {
-  const isBlockActive = useIsBlockActive();
   return (
-    <div css={[styles, inlineStyles, isBlockActive && activeStyles]}>
+    <div css={styles}>
       <span css={iconWrapperStyles}>
         <Warning />
       </span>
-      <div>{children}</div>
+      {children}
     </div>
   );
 };
