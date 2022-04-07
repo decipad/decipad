@@ -145,11 +145,15 @@ export function Workspace({
 
   return (
     <Switch>
-      <Redirect
+      <Route
         // redirect legacy notebook path for a while
         exact
-        from={`${path}/pads/:notebookId`}
-        to="/n/:notebookId"
+        path={`${path}/pads/:notebookId`}
+        render={({ match }) => {
+          const { notebookId } = match.params as { notebookId: string };
+          // At this point, props.location and history.location both show search as "". Use window.location
+          return <Redirect to={`/n/${notebookId}${window.location.search}`} />;
+        }}
       />
       <Route>
         <Dashboard
