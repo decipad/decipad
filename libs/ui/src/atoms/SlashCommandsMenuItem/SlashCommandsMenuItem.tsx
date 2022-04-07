@@ -2,7 +2,15 @@ import { css } from '@emotion/react';
 import { useWindowListener } from '@decipad/react-utils';
 import { FC, ReactNode, useCallback } from 'react';
 import { noop } from '@decipad/utils';
-import { cssVar, grey100, p12Regular, p14Medium } from '../../primitives';
+import {
+  black,
+  cssVar,
+  grey400,
+  grey50,
+  grey500,
+  p12Regular,
+  p14Medium,
+} from '../../primitives';
 
 const styles = css({
   display: 'grid',
@@ -35,7 +43,8 @@ const textStyles = css({
 const soonStyles = css({
   padding: '2px 4px',
   borderRadius: '3px',
-  backgroundColor: grey100.rgb,
+  backgroundColor: grey50.rgb,
+  color: grey400.rgb,
   fontWeight: 500,
   fontSize: '8px',
   marginLeft: '8px',
@@ -94,12 +103,26 @@ export const SlashCommandsMenuItem = ({
       </span>
       <div css={textStyles}>
         <div css={inlineStyles}>
-          <strong css={css(p14Medium)}>{title}</strong>
+          <strong
+            css={[
+              css(p14Medium),
+              css({ color: enabled ? black.rgb : grey400.rgb }),
+            ]}
+          >
+            {title}
+          </strong>
           <span css={enabled ? css({ display: 'none' }) : soonStyles}>
             SOON
           </span>
         </div>
-        <span css={css(p12Regular)}>{description}</span>
+        <span
+          css={[
+            css(p12Regular),
+            css({ color: enabled ? grey500.rgb : grey400.rgb }),
+          ]}
+        >
+          {description}
+        </span>
       </div>
     </button>
   );
