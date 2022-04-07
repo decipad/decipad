@@ -26,6 +26,7 @@ export { Delete } from './Delete/Delete';
 export { Docs } from './Docs/Docs';
 export { DollarCircle } from './DollarCircle/DollarCircle';
 export { DragHandle } from './DragHandle/DragHandle';
+export { Education } from './Education/Education';
 export { Ellipsis } from './Ellipsis/Ellipsis';
 export { File } from './File/File';
 export { Folder } from './Folder/Folder';
