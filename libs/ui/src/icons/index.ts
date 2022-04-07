@@ -67,5 +67,6 @@ export { Trophy } from './Trophy/Trophy';
 export { Truck } from './Truck/Truck';
 export { TV } from './TV/TV';
 export { Underline } from './Underline/Underline';
+export { Virus } from './Virus/Virus';
 export { Wallet } from './Wallet/Wallet';
 export { Warning } from './Warning/Warning';
