@@ -3,6 +3,7 @@ import {
   ELEMENT_CODE_BLOCK,
   ELEMENT_H2,
   ELEMENT_H3,
+  ELEMENT_HR,
 } from '@decipad/editor-types';
 import { AutoformatRule, TEditor } from '@udecode/plate';
 import {
@@ -28,6 +29,12 @@ export const autoformatBlocks: AutoformatRule[] = [
     mode: 'block',
     type: ELEMENT_BLOCKQUOTE,
     match: '> ',
+    query: doesSelectionAllowTextStyling,
+  },
+  {
+    mode: 'block',
+    type: ELEMENT_HR,
+    match: '---',
     query: doesSelectionAllowTextStyling,
   },
   {
