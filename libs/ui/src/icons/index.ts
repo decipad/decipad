@@ -18,6 +18,7 @@ export { Chevron } from './Chevron/Chevron';
 export { Close } from './Close/Close';
 export { Cloud } from './Cloud/Cloud';
 export { Code } from './Code/Code';
+export { Compass } from './Compass/Compass';
 export { Create } from './Create/Create';
 export { Crown } from './Crown/Crown';
 export { Deci } from './Deci/Deci';
