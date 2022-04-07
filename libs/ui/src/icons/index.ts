@@ -50,6 +50,7 @@ export { Number } from './Number/Number';
 export { Percentage } from './Percentage/Percentage';
 export { Pin } from './Pin/Pin';
 export { Placeholder } from './Placeholder/Placeholder';
+export { Plane } from './Plane/Plane';
 export { Plot } from './Plot/Plot';
 export { Server } from './Server/Server';
 export { Settings } from './Settings/Settings';
