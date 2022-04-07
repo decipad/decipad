@@ -40,6 +40,7 @@ export { LeftArrow } from './LeftArrow/LeftArrow';
 export { Link } from './Link/Link';
 export { Logout } from './Logout/Logout';
 export { Medal } from './Medal/Medal';
+export { Message } from './Message/Message';
 export { Minus } from './Minus/Minus';
 export { Moon } from './Moon/Moon';
 export { Movie } from './Movie/Movie';
