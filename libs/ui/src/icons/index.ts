@@ -5,6 +5,7 @@ export { AnnotationWarning } from './AnnotationWarning/AnnotationWarning';
 export { Announcement } from './Announcement/Announcement';
 export { Bank } from './Bank/Bank';
 export { Battery } from './Battery/Battery';
+export { Beach } from './Beach/Beach';
 export { Bold } from './Bold/Bold';
 export { Bolt } from './Bolt/Bolt';
 export { BuildingStore } from './BuildingStore/BuildingStore';
