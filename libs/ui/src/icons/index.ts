@@ -57,6 +57,7 @@ export { ShoppingCart } from './ShoppingCart/ShoppingCart';
 export { Slash } from './Slash/Slash';
 export { Star } from './Star/Star';
 export { Success } from './Success/Success';
+export { Sunrise } from './Sunrise/Sunrise';
 export { Table } from './Table/Table';
 export { Text } from './Text/Text';
 export { TinyArrow } from './TinyArrow/TinyArrow';
