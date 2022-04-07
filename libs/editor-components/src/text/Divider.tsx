@@ -17,6 +17,7 @@ export const Divider: PlateComponent = ({ attributes, element }) => {
         margin: 'auto',
         paddingTop: `${divider.paddingTop}`,
       })}
+      contentEditable={false}
     >
       <DraggableBlock blockKind="paragraph" element={element}>
         <atoms.Divider></atoms.Divider>
