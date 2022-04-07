@@ -60,7 +60,7 @@ const dataItems = [
   {
     command: 'calculation-block',
     title: 'Calculations',
-    description: 'Calculation block that uses Deci language',
+    description: 'Use formulas to derive insight',
     icon: <Calculations />,
     enabled: true,
     extraSearchTerms: [

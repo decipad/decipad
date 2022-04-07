@@ -3,5 +3,5 @@ import { Calculations } from './Calculations';
 
 it('renders a calculations icon', () => {
   const { getByTitle } = render(<Calculations />);
-  expect(getByTitle(/calculations/i)).toBeInTheDocument();
+  expect(getByTitle(/slashcommandcal/i)).toBeInTheDocument();
 });
