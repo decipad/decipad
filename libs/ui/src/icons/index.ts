@@ -4,6 +4,7 @@ export { All } from './All/All';
 export { AnnotationWarning } from './AnnotationWarning/AnnotationWarning';
 export { Announcement } from './Announcement/Announcement';
 export { Bank } from './Bank/Bank';
+export { Battery } from './Battery/Battery';
 export { Bold } from './Bold/Bold';
 export { BuildingStore } from './BuildingStore/BuildingStore';
 export { Bullet } from './Bullet/Bullet';
