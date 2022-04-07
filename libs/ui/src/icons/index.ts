@@ -39,6 +39,7 @@ export { Logout } from './Logout/Logout';
 export { Medal } from './Medal/Medal';
 export { Minus } from './Minus/Minus';
 export { Moon } from './Moon/Moon';
+export { Movie } from './Movie/Movie';
 export { Music } from './Music/Music';
 export { Number } from './Number/Number';
 export { Pin } from './Pin/Pin';
