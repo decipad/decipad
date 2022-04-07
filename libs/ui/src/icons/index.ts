@@ -14,6 +14,7 @@ export { Chevron } from './Chevron/Chevron';
 export { Close } from './Close/Close';
 export { Code } from './Code/Code';
 export { Create } from './Create/Create';
+export { Crown } from './Crown/Crown';
 export { Deci } from './Deci/Deci';
 export { Delete } from './Delete/Delete';
 export { Docs } from './Docs/Docs';
