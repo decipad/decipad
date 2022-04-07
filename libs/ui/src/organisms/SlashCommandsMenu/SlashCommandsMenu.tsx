@@ -154,7 +154,7 @@ const groups: ReadonlyArray<SlashCommandGroup> = [
         title: 'Quote',
         description: 'Quote something, or someone.',
         icon: <Blockquote />,
-        enabled: false,
+        enabled: true,
         extraSearchTerms: ['>', 'quote', 'blockquote'],
       },
       {
