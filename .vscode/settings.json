@@ -4,16 +4,6 @@
   "editor.formatOnSave": true,
   "cSpell.userWords": ["decipad"],
   "explorer.compactFolders": false,
-  "[typescript]": {
-    "editor.codeActionsOnSave": {
-      "source.organizeImports": false
-    }
-  },
-  "[typescriptreact]": {
-    "editor.codeActionsOnSave": {
-      "source.organizeImports": false
-    }
-  },
   "cSpell.words": [
     "boomify",
     "Buildable",
