@@ -58,6 +58,7 @@ export { Text } from './Text/Text';
 export { TinyArrow } from './TinyArrow/TinyArrow';
 export { Trash } from './Trash/Trash';
 export { Truck } from './Truck/Truck';
+export { TV } from './TV/TV';
 export { Underline } from './Underline/Underline';
 export { Wallet } from './Wallet/Wallet';
 export { Warning } from './Warning/Warning';
