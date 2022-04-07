@@ -63,6 +63,7 @@ export { Table } from './Table/Table';
 export { Text } from './Text/Text';
 export { TinyArrow } from './TinyArrow/TinyArrow';
 export { Trash } from './Trash/Trash';
+export { Trophy } from './Trophy/Trophy';
 export { Truck } from './Truck/Truck';
 export { TV } from './TV/TV';
 export { Underline } from './Underline/Underline';
