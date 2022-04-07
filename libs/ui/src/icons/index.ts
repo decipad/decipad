@@ -13,6 +13,7 @@ export { Caret } from './Caret/Caret';
 export { Chat } from './Chat/Chat';
 export { Chevron } from './Chevron/Chevron';
 export { Close } from './Close/Close';
+export { Cloud } from './Cloud/Cloud';
 export { Code } from './Code/Code';
 export { Create } from './Create/Create';
 export { Crown } from './Crown/Crown';
