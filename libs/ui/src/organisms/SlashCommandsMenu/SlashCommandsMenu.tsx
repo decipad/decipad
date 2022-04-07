@@ -4,7 +4,19 @@ import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
 import { noop } from '@decipad/utils';
 import { SlashCommandsMenuItem } from '../../atoms';
-import { Heading, Input, Pie, Shapes, Table } from '../../icons';
+import {
+  Input,
+  Slider,
+  TableSlash,
+  Calculations,
+  Chart,
+  DatePicker,
+  Heading1,
+  Heading2,
+  Divider,
+  Callout,
+  Blockquote,
+} from '../../icons';
 import { SlashCommandsMenuGroup } from '../../molecules';
 import {
   black,
@@ -22,6 +34,11 @@ const SLASH_COMMANDS = [
   'heading1',
   'heading2',
   'import',
+  'slider',
+  'datepicker',
+  'divider',
+  'callout',
+  'blockquote',
 ] as const;
 type SlashCommand = typeof SLASH_COMMANDS[number];
 
@@ -43,8 +60,9 @@ const dataItems = [
   {
     command: 'calculation-block',
     title: 'Calculations',
-    description: 'Play with your data, add inputs and see results',
-    icon: <Shapes />,
+    description: 'Calculation block that uses Deci language',
+    icon: <Calculations />,
+    enabled: true,
     extraSearchTerms: [
       'deci language',
       'calculation block',
@@ -55,39 +73,54 @@ const dataItems = [
   {
     command: 'table',
     title: 'Table',
-    description: 'Input your data in a table',
-    icon: <Table />,
+    description: 'Empty table to structure your data',
+    icon: <TableSlash />,
+    enabled: true,
+    extraSearchTerms: [],
+  },
+  {
+    command: 'plot',
+    title: 'Chart',
+    description: 'Chart some of your data',
+    icon: <Chart />,
+    enabled: isEnabled('PLOT_ELEMENTS'),
     extraSearchTerms: [],
   },
 ];
 
-// plots are hidden in prod
-if (isEnabled('PLOT_ELEMENTS')) {
-  dataItems.push({
-    command: 'plot',
-    title: 'Plot',
-    description: 'Plot your data in a graph',
-    icon: <Pie />,
-    extraSearchTerms: [],
-  });
-}
-
 const groups: ReadonlyArray<SlashCommandGroup> = [
   {
-    title: 'Interactivity',
+    title: 'Numbers',
+    items: dataItems as SlashCommandGroup['items'],
+  },
+  {
+    title: 'Widgets',
     items: [
       {
         command: 'input',
-        title: 'Number Field',
-        description: 'Add an input users can interact with',
+        title: 'Input',
+        description: 'An interactive number input field',
         icon: <Input />,
-        extraSearchTerms: [],
+        enabled: true,
+        extraSearchTerms: ['input', 'number'],
+      },
+      {
+        command: 'datepicker',
+        title: 'Date',
+        description: 'An interactive date input',
+        icon: <DatePicker />,
+        enabled: false,
+        extraSearchTerms: ['input', 'date', 'calendar'],
+      },
+      {
+        command: 'slider',
+        title: 'Slider',
+        description: 'An interactive number range',
+        icon: <Slider />,
+        enabled: false,
+        extraSearchTerms: ['input', 'number', 'slider'],
       },
     ],
-  },
-  {
-    title: 'Data',
-    items: dataItems as SlashCommandGroup['items'],
   },
   {
     title: 'Text',
@@ -96,15 +129,41 @@ const groups: ReadonlyArray<SlashCommandGroup> = [
         command: 'heading1',
         title: 'Heading',
         description: 'Add main text heading',
-        icon: <Heading />,
-        extraSearchTerms: [],
+        icon: <Heading1 />,
+        enabled: true,
+        extraSearchTerms: ['h1'],
       },
       {
         command: 'heading2',
         title: 'Sub-heading',
         description: 'Add secondary text heading',
-        icon: <Heading />,
-        extraSearchTerms: [],
+        icon: <Heading2 />,
+        enabled: true,
+        extraSearchTerms: ['h2'],
+      },
+      {
+        command: 'callout',
+        title: 'Callout',
+        description: 'Add text grabs the readers attention',
+        icon: <Callout />,
+        enabled: false,
+        extraSearchTerms: ['highlight', 'pop', 'hero'],
+      },
+      {
+        command: 'blockquote',
+        title: 'Quote',
+        description: 'Use this to quote someone',
+        icon: <Blockquote />,
+        enabled: false,
+        extraSearchTerms: ['>', 'quote', 'blockquote'],
+      },
+      {
+        command: 'divider',
+        title: 'Divider',
+        description: 'Create a separation between your text',
+        icon: <Divider />,
+        enabled: false,
+        extraSearchTerms: ['hr', 'divider', '-'],
       },
     ],
   },
