@@ -10,6 +10,7 @@ export { Bolt } from './Bolt/Bolt';
 export { BuildingStore } from './BuildingStore/BuildingStore';
 export { Bullet } from './Bullet/Bullet';
 export { Calendar } from './Calendar/Calendar';
+export { Car } from './Car/Car';
 export { Card } from './Card/Card';
 export { Caret } from './Caret/Caret';
 export { Chat } from './Chat/Chat';
