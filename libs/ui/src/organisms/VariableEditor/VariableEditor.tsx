@@ -3,16 +3,16 @@ import { css } from '@emotion/react';
 import { Children, ComponentProps, FC, ReactNode } from 'react';
 import { AddNew } from '../../atoms';
 import { Ellipsis } from '../../icons';
+import { blockAlignment } from '../../styles';
 import {
   black,
-  brand600,
+  brand500,
   cssVar,
   grey300,
   grey700,
   setCssVar,
   transparency,
 } from '../../primitives';
-import { blockAlignment } from '../../styles';
 import { InteractiveInputMenu } from '../InteractiveInputMenu/InteractiveInputMenu';
 
 const leftBarSize = 6;
@@ -20,7 +20,6 @@ const leftBarSize = 6;
 const spacingStyles = css({
   display: 'flex',
   justifyContent: 'center',
-
   margin: `${blockAlignment.interactive.paddingTop} 0`,
 });
 
@@ -32,25 +31,25 @@ const wrapperStyles = css({
   borderRadius: '8px',
   backgroundImage: `linear-gradient(${cssVar('backgroundColor')}, ${cssVar(
     'backgroundColor'
-  )}), linear-gradient(to right, ${brand600.rgb} 0%, ${grey300.rgb} 18.71%)`,
+  )}), linear-gradient(to right, ${brand500.rgb} 0%, ${grey300.rgb} 18.71%)`,
   backgroundOrigin: 'border-box',
   backgroundClip: 'content-box, border-box',
 
   // Last shadow is the left side color bar.
   boxShadow: `0px 2px 20px ${transparency(grey700, 0.04).rgba},
     0px 2px 8px ${transparency(black, 0.02).rgba},
-    -${leftBarSize}px 0px ${brand600.rgb}`,
+    -${leftBarSize}px 0px ${brand500.rgb}`,
   marginLeft: `${leftBarSize}px`,
 
-  maxWidth: '324px',
-  width: '100%',
+  maxWidth: `324px`,
+  minWidth: '175px',
 });
 
 const widgetWrapperStyles = css({
   alignItems: 'center',
   display: 'grid',
-  gap: '9px',
-  padding: '12px',
+  gap: '4px',
+  padding: '8px',
 });
 
 const headerWrapperStyles = css({
@@ -66,6 +65,14 @@ const iconWrapperStyles = css(
     width: '20px',
   }
 );
+
+const buttonWrapperStyles = css({
+  padding: '2px',
+  ':hover': {
+    backgroundColor: cssVar('highlightColor'),
+    borderRadius: '50%',
+  },
+});
 
 const addNewWrapperStyles = css({
   display: 'flex',
@@ -106,7 +113,7 @@ export const VariableEditor = ({
                 onCopy={onCopy}
                 onDelete={onDelete}
                 trigger={
-                  <button>
+                  <button css={buttonWrapperStyles}>
                     <Ellipsis />
                   </button>
                 }
