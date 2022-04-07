@@ -7,6 +7,7 @@ import { serializeDividerHtml } from './serializeDividerHtml';
 
 export const createDividerPlugin = createPluginFactory({
   key: ELEMENT_HR,
+  isVoid: true,
   isElement: true,
   component: Divider,
   deserializeHtml: deserializeDividerHtml,

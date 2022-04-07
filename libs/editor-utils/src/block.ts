@@ -39,14 +39,19 @@ export const allowsTextStyling = (
     : false;
 };
 
+interface InsertBlockOfTypeBelowOptions {
+  isVoid: boolean;
+}
+
 export const insertBlockOfTypeBelow = (
   editor: Editor,
   path: Path,
-  type: ElementKind
+  type: ElementKind,
+  { isVoid = false }: Partial<InsertBlockOfTypeBelowOptions> = {}
 ): void => {
   insertNodes<TElement>(
     editor,
-    { type, children: [{ text: '' }] },
+    { type, children: !isVoid ? [{ text: '' }] : [] },
     { at: requirePathBelowBlock(editor, path) }
   );
 };

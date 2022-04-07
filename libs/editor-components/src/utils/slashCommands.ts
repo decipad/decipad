@@ -52,7 +52,7 @@ export const execute = (
       insertBlockOfTypeBelow(editor, path, ELEMENT_H3);
       break;
     case 'divider':
-      insertBlockOfTypeBelow(editor, path, ELEMENT_HR);
+      insertBlockOfTypeBelow(editor, path, ELEMENT_HR, { isVoid: true });
       break;
     case 'callout':
       insertBlockOfTypeBelow(editor, path, ELEMENT_CALLOUT);
