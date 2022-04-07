@@ -6,6 +6,7 @@ export { Announcement } from './Announcement/Announcement';
 export { Bank } from './Bank/Bank';
 export { Battery } from './Battery/Battery';
 export { Bold } from './Bold/Bold';
+export { Bolt } from './Bolt/Bolt';
 export { BuildingStore } from './BuildingStore/BuildingStore';
 export { Bullet } from './Bullet/Bullet';
 export { Calendar } from './Calendar/Calendar';
