@@ -53,6 +53,7 @@ export { Pin } from './Pin/Pin';
 export { Placeholder } from './Placeholder/Placeholder';
 export { Plane } from './Plane/Plane';
 export { Plot } from './Plot/Plot';
+export { Rocket } from './Rocket/Rocket';
 export { Server } from './Server/Server';
 export { Settings } from './Settings/Settings';
 export { Shapes } from './Shapes/Shapes';
