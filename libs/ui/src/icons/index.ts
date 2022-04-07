@@ -46,4 +46,5 @@ export { Text } from './Text/Text';
 export { TinyArrow } from './TinyArrow/TinyArrow';
 export { Trash } from './Trash/Trash';
 export { Underline } from './Underline/Underline';
+export { Wallet } from './Wallet/Wallet';
 export { Warning } from './Warning/Warning';
