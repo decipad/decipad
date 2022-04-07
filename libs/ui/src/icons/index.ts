@@ -9,6 +9,7 @@ export { Bold } from './Bold/Bold';
 export { BuildingStore } from './BuildingStore/BuildingStore';
 export { Bullet } from './Bullet/Bullet';
 export { Calendar } from './Calendar/Calendar';
+export { Card } from './Card/Card';
 export { Caret } from './Caret/Caret';
 export { Chat } from './Chat/Chat';
 export { Chevron } from './Chevron/Chevron';
