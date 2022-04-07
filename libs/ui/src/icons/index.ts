@@ -36,6 +36,7 @@ export { Link } from './Link/Link';
 export { Logout } from './Logout/Logout';
 export { Medal } from './Medal/Medal';
 export { Minus } from './Minus/Minus';
+export { Moon } from './Moon/Moon';
 export { Number } from './Number/Number';
 export { Pin } from './Pin/Pin';
 export { Placeholder } from './Placeholder/Placeholder';
