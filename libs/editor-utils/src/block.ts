@@ -55,10 +55,12 @@ export const insertBlockOfTypeBelow = (
     { type, children: !isVoid ? [{ text: '' }] : [] },
     { at }
   );
-  const next = Editor.next(editor, { at });
-  if (next) {
-    const [, nextPath] = next;
-    const end = Editor.end(editor, nextPath);
-    Transforms.setSelection(editor, { anchor: end, focus: end });
+  if (isVoid) {
+    const next = Editor.next(editor, { at });
+    if (next) {
+      const [, nextPath] = next;
+      const end = Editor.end(editor, nextPath);
+      Transforms.setSelection(editor, { anchor: end, focus: end });
+    }
   }
 };

@@ -40,7 +40,7 @@ export const autoformatBlocks: AutoformatRule[] = [
     query: doesSelectionAllowTextStyling,
     format: (editor: TEditor): void => {
       const { path } = requireCollapsedSelection(editor);
-      insertBlockOfTypeBelow(editor, path, ELEMENT_HR);
+      insertBlockOfTypeBelow(editor, path, ELEMENT_HR, { isVoid: true });
       Transforms.delete(editor, { at: Path.parent(path), unit: 'block' });
     },
   },
