@@ -20,13 +20,13 @@ A notebook is a place where narrative and data coexist.
 
 On [Login](https://alpha.decipad.com/) you will arrive at your workspace were you will find an example notebook to explore titled `👋 Meet Decipad! Learn the basics`.
 
-<img width="350" alt="Captura de ecrã 2022-04-08, às 16 19 52" src="https://user-images.githubusercontent.com/12210180/162472527-41d5da2d-c1bb-413a-8c5e-1cfe25bb4d5f.png">
+![image](https://user-images.githubusercontent.com/12210180/162472527-41d5da2d-c1bb-413a-8c5e-1cfe25bb4d5f.png)
 
 To create your first notebook click on `Create New` located on the topbar.
 
 ![ezgif-2-d988609bf0](https://user-images.githubusercontent.com/12210180/162472107-28945a31-5255-4bbc-83fc-8d4222816cb1.gif)
 
-It can be digital textbook or you can type `/` to add [widgets](/blocks/widgets), [calculation blocks](blocks/calculations) or [tables](blocks/tables) to explore data and numbers.
+It can be a digital textbook or you can type `/` to add [widgets](/blocks/widgets), [calculation blocks](blocks/calculations) or [tables](blocks/tables) to explore data and numbers.
 
 ## 2 - Explore numbers: Calculations
 
