@@ -1,7 +1,7 @@
 import produce from 'immer';
 import { AST } from '..';
 import { automapTypes } from '../dimtools';
-import { Type } from '../type';
+import { InferError, Type, build as t } from '../type';
 import { getIdentifierString, getOfType } from '../utils';
 import { Directive, GetTypeCtx, GetValueCtx } from './types';
 
@@ -22,12 +22,16 @@ export const getType: Directive['getType'] = async (
     return expressionType;
   }
   return automapTypes([expressionType], ([expressionType]: Type[]): Type => {
-    return expressionType.isScalar('number').mapType((t): Type => {
-      return produce(t, (t) => {
-        if (!t.unit) {
-          t.unit = { type: 'units', args: [] };
+    return expressionType.isScalar('number').mapType((type): Type => {
+      if (!type.unit || type.unit.args.length !== 1) {
+        return t.impossible(InferError.needOneAndOnlyOneUnit());
+      }
+      return produce(type, (t) => {
+        if (t.unit) {
+          t.unit.args[0] = produce(t.unit.args[0], (u) => {
+            u.quality = quality;
+          });
         }
-        t.unit.quality = quality;
       });
     });
   });

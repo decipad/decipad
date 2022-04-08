@@ -122,6 +122,13 @@ const pluralizeUnit = <TF extends FractionLike>(
   });
 };
 
+const areUnitQualitiesCompatible = (
+  quality1?: string,
+  quality2?: string
+): boolean => {
+  return quality1 == null || quality2 == null || quality1 === quality2;
+};
+
 export const matchUnitArrays = (
   units1: Units | null,
   units2: Units | null
@@ -327,6 +334,10 @@ const stringifyUnit = (unit: FUnit, prettify = true) => {
     }
   }
 
+  if (unit.quality) {
+    result.push(` of ${unit.quality}`);
+  }
+
   return result.join('');
 };
 
@@ -387,16 +398,14 @@ export const stringifyUnits = (
   value?: Fraction,
   prettify = true
 ): string => {
-  if (units == null || (units.args.length === 0 && !units.quality)) {
+  if (units == null || units.args.length === 0) {
     return 'unitless';
   } else {
     const simplified = simplifyUnits(units) || units;
     const sortedUnits = produce(simplified, (units) => {
       units.args.sort(byExp);
     });
-    const unitString =
-      stringifyUnitArgs(sortedUnits.args, value, prettify) || 'number';
-    return units.quality ? `${unitString} of ${units.quality}` : unitString;
+    return stringifyUnitArgs(sortedUnits.args, value, prettify) || 'number';
   }
 };
 
@@ -414,9 +423,12 @@ export const combineUnits = <TF extends FractionLike>(
 
   // Combine their units in
   for (const thisUnit of sourceUnits) {
-    const existingUnitIndex = outputUnits.findIndex((u) =>
-      areUnitsCompatible(u.unit, thisUnit.unit)
-    );
+    const existingUnitIndex = outputUnits.findIndex((u) => {
+      return (
+        areUnitQualitiesCompatible(u.quality, thisUnit.quality) &&
+        areUnitsCompatible(u.unit, thisUnit.unit)
+      );
+    });
     if (existingUnitIndex >= 0) {
       outputUnits[existingUnitIndex] = produce(
         outputUnits[existingUnitIndex],

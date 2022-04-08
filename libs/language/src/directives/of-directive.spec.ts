@@ -3,10 +3,10 @@ import { getType, getValue } from './of-directive';
 import { testGetType, testGetValue } from './testUtils';
 
 describe('getType', () => {
-  it('sets unit quality on unitless number', async () => {
+  it('cannot set unit quality on unitless number', async () => {
     expect(
-      (await testGetType(getType, l(1), genericIdent('flour'))).toString()
-    ).toMatchInlineSnapshot(`"number of flour"`);
+      (await testGetType(getType, l(1), genericIdent('flour'))).errorCause
+    ).toMatchObject({ spec: { errType: 'need-one-only-one-unit' } });
   });
 
   it('sets unit quality on unitful number', async () => {
