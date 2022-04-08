@@ -61,8 +61,8 @@ const unaryMinusHandler = (d) => {
 expression    -> overExp                                {% id %}
 expression    -> fetchData                              {% id %}
 
-overExp       -> ofExp                                  {% id %}
-overExp       -> ofExp _ "over" _ genericIdentifier     {%
+overExp       -> asExp                                  {% id %}
+overExp       -> asExp _ "over" _ genericIdentifier     {%
                                                         (d) => {
                                                           return addArrayLoc({
                                                             type: 'directive',
@@ -71,15 +71,6 @@ overExp       -> ofExp _ "over" _ genericIdentifier     {%
                                                         }
                                                         %}
 
-ofExp         -> asExp                                  {% id %}
-ofExp         -> asExp _ "of" _ genericIdentifier      {%
-                                                        (d) => {
-                                                          return addArrayLoc({
-                                                            type: 'directive',
-                                                            args: ['of', [d[0], d[4]]]
-                                                          }, d)
-                                                        }
-                                                        %}
 asExp         -> orOp                                   {% id %}
 asExp         -> asExp _ ("as" | "to" | "in") _ orOp    {%
                                                         (d) => {
@@ -144,8 +135,19 @@ divMulOp           -> divMulOp _ divMulOperator _ powOp {% basicBinop %}
 divMulOp           -> divMulOp ref                      {% implicitMultHandler %}
 divMulOp           -> divMulOp __  powOp                {% implicitMultHandler %}
 
-powOp              -> primary                           {% id %}
-powOp              -> primary _ powOperator _ powOp     {% basicBinop %}
+powOp              -> ofExp                             {% id %}
+powOp              -> ofExp _ powOperator _ powOp       {% basicBinop %}
+
+ofExp         -> primary                                {% id %}
+ofExp         -> primary _ "of" _ genericIdentifier     {%
+                                                        (d) => {
+                                                          return addArrayLoc({
+                                                            type: 'directive',
+                                                            args: ['of', d[0], d[4]]
+                                                          }, d)
+                                                        }
+                                                        %}
+
 
 primary            -> literal                           {% id %}
 primary            -> functionCall                      {% id %}

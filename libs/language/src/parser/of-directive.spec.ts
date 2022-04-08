@@ -13,24 +13,38 @@ it('parses of directive', () => {
               Object {
                 "args": Array [
                   "of",
-                  Array [
-                    Object {
-                      "args": Array [
-                        "grams",
-                      ],
-                      "end": 4,
-                      "start": 0,
-                      "type": "ref",
+                  Object {
+                    "args": Array [
+                      "grams",
+                    ],
+                    "end": Object {
+                      "char": 4,
+                      "column": 5,
+                      "line": 1,
                     },
-                    Object {
-                      "args": Array [
-                        "butter",
-                      ],
-                      "end": 14,
-                      "start": 9,
-                      "type": "generic-identifier",
+                    "start": Object {
+                      "char": 0,
+                      "column": 1,
+                      "line": 1,
                     },
-                  ],
+                    "type": "ref",
+                  },
+                  Object {
+                    "args": Array [
+                      "butter",
+                    ],
+                    "end": Object {
+                      "char": 14,
+                      "column": 15,
+                      "line": 1,
+                    },
+                    "start": Object {
+                      "char": 9,
+                      "column": 10,
+                      "line": 1,
+                    },
+                    "type": "generic-identifier",
+                  },
                 ],
                 "end": Object {
                   "char": 14,

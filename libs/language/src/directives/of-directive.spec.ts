@@ -6,7 +6,7 @@ describe('getType', () => {
   it('sets unit quality on unitless number', async () => {
     expect(
       (await testGetType(getType, l(1), genericIdent('flour'))).toString()
-    ).toMatchInlineSnapshot(`"<number of flour>"`);
+    ).toMatchInlineSnapshot(`"number of flour"`);
   });
 
   it('sets unit quality on unitful number', async () => {
@@ -14,7 +14,7 @@ describe('getType', () => {
       (
         await testGetType(getType, ne(1, 'kilograms'), genericIdent('flour'))
       ).toString()
-    ).toMatchInlineSnapshot(`"<kilograms of flour>"`);
+    ).toMatchInlineSnapshot(`"kilograms of flour"`);
   });
 });
 

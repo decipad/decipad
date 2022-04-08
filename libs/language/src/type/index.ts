@@ -147,7 +147,7 @@ export class Type {
 
     const unitString = this.unit && stringifyUnits(this.unit);
 
-    return `<${unitString || this.type}>`;
+    return unitString || `<${this.type}>`;
   }
 
   toBasicString() {

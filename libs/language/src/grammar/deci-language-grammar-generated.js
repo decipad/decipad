@@ -1314,29 +1314,15 @@ let ParserRules = [
   },
   { name: 'expression', symbols: ['overExp'], postprocess: id },
   { name: 'expression', symbols: ['fetchData'], postprocess: id },
-  { name: 'overExp', symbols: ['ofExp'], postprocess: id },
+  { name: 'overExp', symbols: ['asExp'], postprocess: id },
   {
     name: 'overExp',
-    symbols: ['ofExp', '_', { literal: 'over' }, '_', 'genericIdentifier'],
+    symbols: ['asExp', '_', { literal: 'over' }, '_', 'genericIdentifier'],
     postprocess: (d) => {
       return addArrayLoc(
         {
           type: 'directive',
           args: ['over', d[0], d[4]],
-        },
-        d
-      );
-    },
-  },
-  { name: 'ofExp', symbols: ['asExp'], postprocess: id },
-  {
-    name: 'ofExp',
-    symbols: ['asExp', '_', { literal: 'of' }, '_', 'genericIdentifier'],
-    postprocess: (d) => {
-      return addArrayLoc(
-        {
-          type: 'directive',
-          args: ['of', [d[0], d[4]]],
         },
         d
       );
@@ -1422,11 +1408,25 @@ let ParserRules = [
     symbols: ['divMulOp', '__', 'powOp'],
     postprocess: implicitMultHandler,
   },
-  { name: 'powOp', symbols: ['primary'], postprocess: id },
+  { name: 'powOp', symbols: ['ofExp'], postprocess: id },
   {
     name: 'powOp',
-    symbols: ['primary', '_', 'powOperator', '_', 'powOp'],
+    symbols: ['ofExp', '_', 'powOperator', '_', 'powOp'],
     postprocess: basicBinop,
+  },
+  { name: 'ofExp', symbols: ['primary'], postprocess: id },
+  {
+    name: 'ofExp',
+    symbols: ['primary', '_', { literal: 'of' }, '_', 'genericIdentifier'],
+    postprocess: (d) => {
+      return addArrayLoc(
+        {
+          type: 'directive',
+          args: ['of', d[0], d[4]],
+        },
+        d
+      );
+    },
   },
   { name: 'primary', symbols: ['literal'], postprocess: id },
   { name: 'primary', symbols: ['functionCall'], postprocess: id },
