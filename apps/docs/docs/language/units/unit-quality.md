@@ -14,5 +14,5 @@ You can encode these qualities in Deci:
 flour = 1 kg of flour
 butter = 300 g of butter
 
-butter
+flour / butter
 ```
