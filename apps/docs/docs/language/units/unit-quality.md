@@ -14,7 +14,7 @@ You can encode these qualities in Deci:
 flour = 2 kg of flour
 butter = 150 g of butter
 
-butter / flour
+ratio = butter / flour
 ```
 
 Here, using the `of` keyword you can add a **quality** to your quantities, makind Deci understand more about your calculations and how to manage operations between them.
