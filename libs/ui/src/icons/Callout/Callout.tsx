@@ -19,7 +19,7 @@ export const Callout = (): ReturnType<React.FC> => (
       d="M32 18C32 18.5523 31.5523 19 31 19H9C8.44772 19 8 18.5523 8 18V17C8 16.4477 8.44772 16 9 16H31C31.5523 16 32 16.4477 32 17V18Z"
       fill={blue500.rgb}
     />
-    <rect x="{10}" y="{17}" width="{1}" height="{1}" fill="#EBF1FF" />
+    <rect x="10" y="17" width="1" height="1" fill={blue100.rgb} />
     <path
       fillRule="evenodd"
       clipRule="evenodd"
