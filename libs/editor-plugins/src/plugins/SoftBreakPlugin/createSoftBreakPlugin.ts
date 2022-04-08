@@ -1,4 +1,8 @@
-import { ELEMENT_BLOCKQUOTE, ELEMENT_CODE_LINE } from '@decipad/editor-types';
+import {
+  ELEMENT_BLOCKQUOTE,
+  ELEMENT_CODE_LINE,
+  ELEMENT_CALLOUT,
+} from '@decipad/editor-types';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
 import { filterStatementSeparator } from './filterStatementSeparator';
 import { getSoftBreakOnKeyDown } from './getSoftBreakOnKeyDown';
@@ -20,7 +24,7 @@ export const createSoftBreakPlugin = createOnKeyDownPluginFactory({
       {
         hotkey: 'enter',
         query: {
-          allow: [ELEMENT_BLOCKQUOTE],
+          allow: [ELEMENT_BLOCKQUOTE, ELEMENT_CALLOUT],
         },
       },
       {

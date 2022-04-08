@@ -1,5 +1,6 @@
 import {
   ELEMENT_BLOCKQUOTE,
+  ELEMENT_CALLOUT,
   ELEMENT_CODE_BLOCK,
   ELEMENT_H2,
   ELEMENT_H3,
@@ -43,6 +44,12 @@ export const autoformatBlocks: AutoformatRule[] = [
       insertDividerBelow(editor, path, ELEMENT_HR);
       Transforms.delete(editor, { at: Path.parent(path), unit: 'block' });
     },
+  },
+  {
+    mode: 'block',
+    type: ELEMENT_CALLOUT,
+    match: '>! ',
+    query: doesSelectionAllowTextStyling,
   },
   {
     mode: 'block',

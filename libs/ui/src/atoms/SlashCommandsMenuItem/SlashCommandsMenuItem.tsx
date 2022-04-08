@@ -88,7 +88,7 @@ export const SlashCommandsMenuItem = ({
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {
       if (focused && event.key === 'Enter' && !event.shiftKey) {
-        enabled ? onExecute() : noop();
+        enabled && onExecute();
         event.stopPropagation();
         event.preventDefault();
       }
