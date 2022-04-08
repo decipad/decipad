@@ -11,8 +11,10 @@ For instance, `1 kilogram of flour` and `30 grams of sugar` have the same quanti
 You can encode these qualities in Deci:
 
 ```deci live
-flour = 1 kg of flour
-butter = 300 g of butter
+flour = 2 kg of flour
+butter = 150 g of butter
 
 butter / flour
 ```
+
+Here, using the `of` keyword you can add a **quality** to your quantities, makind Deci understand more about your calculations and how to manage operations between them.
