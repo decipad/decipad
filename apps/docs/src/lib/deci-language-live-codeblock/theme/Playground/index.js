@@ -90,7 +90,7 @@ function LivePreviewOrError({ code: liveCode }) {
         return;
       }
       if (r.error) {
-        setError(result.error.message);
+        setError(r.error.message);
         return;
       }
       const results = r.results.filter((res) => res.blockId === blockId);
