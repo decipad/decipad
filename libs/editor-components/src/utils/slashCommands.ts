@@ -14,6 +14,7 @@ import {
   insertBlockOfTypeBelow,
   requireBlockParentPath,
   insertCodeLineBelow,
+  insertDividerBelow,
 } from '@decipad/editor-utils';
 import { insertInputBelow } from './input';
 import { insertPlotBelow } from './plot';
@@ -53,10 +54,7 @@ export const execute = (
       insertBlockOfTypeBelow(editor, path, ELEMENT_H3);
       break;
     case 'divider':
-      insertBlockOfTypeBelow(editor, path, ELEMENT_HR, {
-        isVoid: true,
-        jumpToNext: true,
-      });
+      insertDividerBelow(editor, path, ELEMENT_HR);
       break;
     case 'callout':
       insertBlockOfTypeBelow(editor, path, ELEMENT_CALLOUT);

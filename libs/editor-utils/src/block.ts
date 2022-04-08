@@ -39,32 +39,30 @@ export const allowsTextStyling = (
     : false;
 };
 
-interface InsertBlockOfTypeBelowOptions {
-  isVoid: boolean;
-  jumpToNext: boolean;
-}
+export const insertDividerBelow = (
+  editor: Editor,
+  path: Path,
+  type: ElementKind
+): void => {
+  const at = requirePathBelowBlock(editor, path);
+  insertNodes<TElement>(editor, { type, children: [] }, { at });
+
+  const next = Editor.next(editor, { at });
+  if (next) {
+    const [, nextPath] = next;
+    const end = Editor.end(editor, nextPath);
+    Transforms.setSelection(editor, { anchor: end, focus: end });
+  }
+};
 
 export const insertBlockOfTypeBelow = (
   editor: Editor,
   path: Path,
-  type: ElementKind,
-  {
-    isVoid = false,
-    jumpToNext = false,
-  }: Partial<InsertBlockOfTypeBelowOptions> = {}
+  type: ElementKind
 ): void => {
-  const at = requirePathBelowBlock(editor, path);
   insertNodes<TElement>(
     editor,
-    { type, children: !isVoid ? [{ text: '' }] : [] },
-    { at }
+    { type, children: [{ text: '' }] },
+    { at: requirePathBelowBlock(editor, path) }
   );
-  if (jumpToNext) {
-    const next = Editor.next(editor, { at });
-    if (next) {
-      const [, nextPath] = next;
-      const end = Editor.end(editor, nextPath);
-      Transforms.setSelection(editor, { anchor: end, focus: end });
-    }
-  }
 };
