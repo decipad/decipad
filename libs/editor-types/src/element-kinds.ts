@@ -25,3 +25,4 @@ export const ELEMENT_TABLE_INPUT = 'table-input';
 export const ELEMENT_PLOT = 'plot';
 export const ELEMENT_INPUT = 'input';
 export const ELEMENT_CALLOUT = 'callout';
+export const ELEMENT_HR = 'divider';
