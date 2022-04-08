@@ -11,7 +11,7 @@ import {
   insertCodeLineBelowOrReplace,
   requireCollapsedSelection,
 } from '@decipad/editor-utils';
-import { Transforms } from 'slate';
+import { Path, Transforms } from 'slate';
 import { doesSelectionAllowTextStyling } from './doesSelectionAllowTextStyling';
 
 export const autoformatBlocks: AutoformatRule[] = [
@@ -41,7 +41,7 @@ export const autoformatBlocks: AutoformatRule[] = [
     format: (editor: TEditor): void => {
       const { path } = requireCollapsedSelection(editor);
       insertBlockOfTypeBelow(editor, path, ELEMENT_HR);
-      Transforms.delete(editor, { at: path, unit: 'block' });
+      Transforms.delete(editor, { at: Path.parent(path), unit: 'block' });
     },
   },
   {

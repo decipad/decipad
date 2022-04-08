@@ -59,6 +59,6 @@ export const insertBlockOfTypeBelow = (
   if (next) {
     const [, nextPath] = next;
     const end = Editor.end(editor, nextPath);
-    Transforms.setSelection(editor, { anchor: end });
+    Transforms.setSelection(editor, { anchor: end, focus: end });
   }
 };
