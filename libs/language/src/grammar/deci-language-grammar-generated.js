@@ -1328,7 +1328,7 @@ let ParserRules = [
       );
     },
   },
-  { name: 'ofExp', symbols: ['asExp'] },
+  { name: 'ofExp', symbols: ['asExp'], postprocess: id },
   {
     name: 'ofExp',
     symbols: ['asExp', '_', { literal: 'of' }, '_', 'genericIdentifier'],

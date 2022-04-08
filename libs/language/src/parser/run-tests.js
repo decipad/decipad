@@ -2,7 +2,6 @@ import assert from 'assert';
 import { walk, zip } from '../utils';
 import { prettyPrintAST } from './utils';
 import { parse } from '.';
-import { dequal } from 'dequal';
 
 const walkWithUnits = (ast, fn) => {
   walk(ast, (node, path) => {
@@ -120,6 +119,7 @@ export function runTests(tests) {
         try {
           expect(solution.args).toMatchObject(ast);
         } catch (err) {
+          console.log(JSON.stringify(solution.args, null, '\t'));
           console.error(prettyPrintAST(solution));
 
           throw err;

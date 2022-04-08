@@ -71,7 +71,7 @@ overExp       -> ofExp _ "over" _ genericIdentifier     {%
                                                         }
                                                         %}
 
-ofExp         -> asExp
+ofExp         -> asExp                                  {% id %}
 ofExp         -> asExp _ "of" _ genericIdentifier      {%
                                                         (d) => {
                                                           return addArrayLoc({
