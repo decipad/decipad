@@ -4,6 +4,7 @@ import {
   ELEMENT_H2,
   ELEMENT_H3,
   ELEMENT_HR,
+  ELEMENT_BLOCKQUOTE,
 } from '@decipad/editor-types';
 import { organisms } from '@decipad/ui';
 import { TEditor } from '@udecode/plate';
@@ -56,6 +57,9 @@ export const execute = (
       break;
     case 'callout':
       insertBlockOfTypeBelow(editor, path, ELEMENT_CALLOUT);
+      break;
+    case 'blockquote':
+      insertBlockOfTypeBelow(editor, path, ELEMENT_BLOCKQUOTE);
       break;
   }
   Transforms.delete(editor, { at: requireBlockParentPath(editor, path) });

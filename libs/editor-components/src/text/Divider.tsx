@@ -18,7 +18,7 @@ export const Divider: PlateComponent = ({ attributes, element, children }) => {
       })}
       contentEditable={false}
     >
-      <DraggableBlock blockKind="paragraph" element={element}>
+      <DraggableBlock blockKind="divider" element={element}>
         <atoms.Divider>{children}</atoms.Divider>
       </DraggableBlock>
     </div>
