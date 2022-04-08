@@ -19,6 +19,7 @@ export { Ellipsis } from './Ellipsis/Ellipsis';
 export { File } from './File/File';
 export { Folder } from './Folder/Folder';
 export { Frame } from './Frame/Frame';
+export { Generic } from './Generic/Generic';
 export { Globe } from './Globe/Globe';
 export { Heading } from './Heading/Heading';
 export { Info } from './Info/Info';
