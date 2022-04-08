@@ -11,6 +11,7 @@ import {
   p12Regular,
   p14Medium,
   p8Medium,
+  setCssVar,
 } from '../../primitives';
 
 const styles = css({
@@ -35,6 +36,7 @@ const iconStyles = css({
   backgroundColor: cssVar('iconBackgroundColor'),
   borderRadius: '6px',
 });
+
 const textStyles = css({
   display: 'grid',
   textAlign: 'start',
@@ -52,6 +54,16 @@ const inlineStyles = css({
   display: 'flex',
   gap: '8px',
 });
+
+const titleStyles = css(
+  p14Medium,
+  setCssVar('currentTextColor', 'strongTextColor')
+);
+const descriptionStyles = css(p12Regular);
+
+const disabledStyles = css(setCssVar('currentTextColor', grey400.rgb));
+const enabledStyles = css(setCssVar('currentTextColor', grey500.rgb));
+const blackFontStyles = css(setCssVar('currentTextColor', black.rgb));
 
 interface SlashCommandsMenuItemProps {
   readonly icon: ReactNode;
@@ -96,26 +108,20 @@ export const SlashCommandsMenuItem = ({
       }}
       data-focused={focused}
     >
-      <span css={[iconStyles, enabled && css({ opacity: '0.5' })]}>{icon}</span>
+      <span css={[iconStyles, !enabled && css({ opacity: '0.5' })]}>
+        {icon}
+      </span>
       <div css={textStyles}>
         <div css={inlineStyles}>
           <strong
-            css={[
-              css(p14Medium),
-              css({ color: enabled ? black.rgb : grey400.rgb }),
-            ]}
+            css={[titleStyles, enabled ? blackFontStyles : disabledStyles]}
           >
             {title}
           </strong>
-          <span css={enabled ? css({ display: 'none' }) : soonStyles}>
-            SOON
-          </span>
+          {!enabled && <span css={soonStyles}>SOON</span>}
         </div>
         <span
-          css={[
-            css(p12Regular),
-            css({ color: enabled ? grey500.rgb : grey400.rgb }),
-          ]}
+          css={[descriptionStyles, enabled ? enabledStyles : disabledStyles]}
         >
           {description}
         </span>
