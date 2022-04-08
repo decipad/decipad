@@ -7,12 +7,12 @@ export interface TUnit<TNumberType = Fraction> {
   known: boolean;
   aliasFor?: TUnits<TNumberType>;
   enforceMultiplier?: boolean;
-  quality?: string;
 }
 
 export interface TUnits<TNumberType = Fraction> {
   type: 'units';
   args: TUnit<TNumberType>[];
+  quality?: string;
 }
 
 export type Units = TUnits<Fraction>;
