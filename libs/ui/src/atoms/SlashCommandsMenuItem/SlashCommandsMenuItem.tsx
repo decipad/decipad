@@ -92,7 +92,7 @@ export const SlashCommandsMenuItem = ({
       role="menuitem"
       css={styles}
       onMouseDown={(event) => {
-        enabled ? onExecute() : noop();
+        enabled && onExecute();
         event.stopPropagation();
         event.preventDefault();
       }}
