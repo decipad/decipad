@@ -37,6 +37,7 @@ export { Quote } from './Quote/Quote';
 export { Settings } from './Settings/Settings';
 export { Shapes } from './Shapes/Shapes';
 export { Slash } from './Slash/Slash';
+export { Strikethrough } from './Strikethrough/Strikethrough';
 export { Success } from './Success/Success';
 export { Table } from './Table/Table';
 export { Text } from './Text/Text';

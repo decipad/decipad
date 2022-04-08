@@ -51,7 +51,7 @@ const toolTipMarks = [
     type: MARK_STRIKETHROUGH,
     icon: (
       <div css={iconWrapper}>
-        <icons.Generic />
+        <icons.Strikethrough />
       </div>
     ),
     divider: false,
