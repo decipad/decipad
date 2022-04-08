@@ -205,7 +205,9 @@ const simplifyUnitsArgs = <TF extends FractionLike>(
     .map((u) => pluralizeUnit(u))
     .reduce<FUnit[]>((units, unit) => {
       const matchingUnitIndex = units.findIndex(
-        (candidate) => unit.unit === candidate.unit
+        (candidate) =>
+          unit.unit === candidate.unit &&
+          areUnitQualitiesCompatible(unit.quality, candidate.quality)
       );
       if (matchingUnitIndex >= 0) {
         const matchingUnit = units[matchingUnitIndex];
