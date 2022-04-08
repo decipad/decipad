@@ -1,0 +1,8 @@
+{
+  "extends": ["../libs/eslint-config-decipad"],
+  "ignorePatterns": ["!**/*"],
+  "rules": {
+    "import/no-extraneous-dependencies": 0,
+    "no-param-reassign": 0
+  }
+}

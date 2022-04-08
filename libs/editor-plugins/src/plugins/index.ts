@@ -1,6 +1,7 @@
 export * from './AutoFormatCodeBlock/createAutoFormatCodeBlockPlugin';
 export * from './AutoPairs/createAutoPairsPlugin';
 export * from './CodeVariableHighlight';
+export * from './Callout';
 export * from './CodeBlock';
 export * from './CodeLine';
 export * from './DocSync';
@@ -12,6 +13,7 @@ export * from './Link';
 export * from './Marks';
 export * from './Marks';
 export * from './NormalizeCodeBlock';
+export * from './NormalizeCodeLine';
 export * from './NormalizeColumns';
 export * from './NormalizeEditor';
 export * from './NormalizeElementId';
