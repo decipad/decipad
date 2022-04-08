@@ -61,8 +61,8 @@ const unaryMinusHandler = (d) => {
 expression    -> overExp                                {% id %}
 expression    -> fetchData                              {% id %}
 
-overExp       -> asExp                                  {% id %}
-overExp       -> overExp _ "over" _ genericIdentifier   {%
+overExp       -> ofExp                                  {% id %}
+overExp       -> ofExp _ "over" _ genericIdentifier     {%
                                                         (d) => {
                                                           return addArrayLoc({
                                                             type: 'directive',
@@ -71,6 +71,15 @@ overExp       -> overExp _ "over" _ genericIdentifier   {%
                                                         }
                                                         %}
 
+ofExp         -> asExp
+ofExp         -> asExp _ "of" _ genericIdentifier      {%
+                                                        (d) => {
+                                                          return addArrayLoc({
+                                                            type: 'directive',
+                                                            args: ['of', [d[0], d[4]]]
+                                                          }, d)
+                                                        }
+                                                        %}
 asExp         -> orOp                                   {% id %}
 asExp         -> asExp _ ("as" | "to" | "in") _ orOp    {%
                                                         (d) => {

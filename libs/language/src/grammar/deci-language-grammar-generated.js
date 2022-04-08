@@ -1313,15 +1313,29 @@ let ParserRules = [
   },
   { name: 'expression', symbols: ['overExp'], postprocess: id },
   { name: 'expression', symbols: ['fetchData'], postprocess: id },
-  { name: 'overExp', symbols: ['asExp'], postprocess: id },
+  { name: 'overExp', symbols: ['ofExp'], postprocess: id },
   {
     name: 'overExp',
-    symbols: ['overExp', '_', { literal: 'over' }, '_', 'genericIdentifier'],
+    symbols: ['ofExp', '_', { literal: 'over' }, '_', 'genericIdentifier'],
     postprocess: (d) => {
       return addArrayLoc(
         {
           type: 'directive',
           args: ['over', d[0], d[4]],
+        },
+        d
+      );
+    },
+  },
+  { name: 'ofExp', symbols: ['asExp'] },
+  {
+    name: 'ofExp',
+    symbols: ['asExp', '_', { literal: 'of' }, '_', 'genericIdentifier'],
+    postprocess: (d) => {
+      return addArrayLoc(
+        {
+          type: 'directive',
+          args: ['of', [d[0], d[4]]],
         },
         d
       );
