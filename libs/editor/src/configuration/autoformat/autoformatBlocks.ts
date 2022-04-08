@@ -1,5 +1,6 @@
 import {
   ELEMENT_BLOCKQUOTE,
+  ELEMENT_CALLOUT,
   ELEMENT_CODE_BLOCK,
   ELEMENT_H2,
   ELEMENT_H3,
@@ -28,6 +29,12 @@ export const autoformatBlocks: AutoformatRule[] = [
     mode: 'block',
     type: ELEMENT_BLOCKQUOTE,
     match: '> ',
+    query: doesSelectionAllowTextStyling,
+  },
+  {
+    mode: 'block',
+    type: ELEMENT_CALLOUT,
+    match: '>! ',
     query: doesSelectionAllowTextStyling,
   },
   {
