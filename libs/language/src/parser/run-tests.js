@@ -2,6 +2,7 @@ import assert from 'assert';
 import { walk, zip } from '../utils';
 import { prettyPrintAST } from './utils';
 import { parse } from '.';
+import { dequal } from 'dequal';
 
 const walkWithUnits = (ast, fn) => {
   walk(ast, (node, path) => {

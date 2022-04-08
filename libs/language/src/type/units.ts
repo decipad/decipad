@@ -387,14 +387,16 @@ export const stringifyUnits = (
   value?: Fraction,
   prettify = true
 ): string => {
-  if (units == null || units.args.length === 0) {
+  if (units == null || (units.args.length === 0 && !units.quality)) {
     return 'unitless';
   } else {
     const simplified = simplifyUnits(units) || units;
     const sortedUnits = produce(simplified, (units) => {
       units.args.sort(byExp);
     });
-    return stringifyUnitArgs(sortedUnits.args, value, prettify);
+    const unitString =
+      stringifyUnitArgs(sortedUnits.args, value, prettify) || 'number';
+    return units.quality ? `${unitString} of ${units.quality}` : unitString;
   }
 };
 
