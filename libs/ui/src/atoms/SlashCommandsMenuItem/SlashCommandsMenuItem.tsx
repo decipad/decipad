@@ -6,10 +6,11 @@ import {
   black,
   cssVar,
   grey400,
-  grey50,
+  grey200,
   grey500,
   p12Regular,
   p14Medium,
+  p8Medium,
 } from '../../primitives';
 
 const styles = css({
@@ -40,13 +41,10 @@ const textStyles = css({
   rowGap: '6px',
 });
 
-const soonStyles = css({
+const soonStyles = css(p8Medium, {
   padding: '2px 4px',
   borderRadius: '3px',
-  backgroundColor: grey50.rgb,
-  color: grey400.rgb,
-  setCssVar('currentTextColor', cssVar('weakTextColor'))
-  fontSize: '8px',
+  backgroundColor: grey200.rgb,
   marginLeft: '8px',
   height: '14px',
 });
