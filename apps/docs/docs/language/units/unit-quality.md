@@ -15,6 +15,7 @@ flour = 2 kg of flour
 butter = 150 g of butter
 
 ratio = butter / flour
+==> 75 g of butter/kg of flour
 ```
 
 Here, using the `of` keyword you can add a **quality** to your quantities, makind Deci understand more about your calculations and how to manage operations between them.
