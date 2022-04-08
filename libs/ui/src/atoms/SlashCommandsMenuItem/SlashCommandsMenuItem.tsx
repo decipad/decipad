@@ -45,7 +45,7 @@ const soonStyles = css({
   borderRadius: '3px',
   backgroundColor: grey50.rgb,
   color: grey400.rgb,
-  fontWeight: 500,
+  setCssVar('currentTextColor', cssVar('weakTextColor'))
   fontSize: '8px',
   marginLeft: '8px',
   height: '14px',
