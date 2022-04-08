@@ -4,7 +4,7 @@ import { divider } from 'libs/ui/src/styles/block-alignment';
 import { css } from '@emotion/react';
 import { DraggableBlock } from '../block-management';
 
-export const Divider: PlateComponent = ({ attributes, element }) => {
+export const Divider: PlateComponent = ({ attributes, element, children }) => {
   if (!element) {
     throw new Error('Divider is not a leaf');
   }
@@ -19,7 +19,7 @@ export const Divider: PlateComponent = ({ attributes, element }) => {
       contentEditable={false}
     >
       <DraggableBlock blockKind="paragraph" element={element}>
-        <atoms.Divider></atoms.Divider>
+        <atoms.Divider>{children}</atoms.Divider>
       </DraggableBlock>
     </div>
   );
