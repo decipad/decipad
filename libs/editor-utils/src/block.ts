@@ -4,7 +4,7 @@ import {
   ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
 import { getNode, insertNodes, TEditor, TElement } from '@udecode/plate';
-import { Editor, Path } from 'slate';
+import { Editor, Path, Transforms } from 'slate';
 import { getBlockParentPath, requirePathBelowBlock } from './path';
 
 export const closestBlockAncestorHasType = (
@@ -49,9 +49,16 @@ export const insertBlockOfTypeBelow = (
   type: ElementKind,
   { isVoid = false }: Partial<InsertBlockOfTypeBelowOptions> = {}
 ): void => {
+  const at = requirePathBelowBlock(editor, path);
   insertNodes<TElement>(
     editor,
     { type, children: !isVoid ? [{ text: '' }] : [] },
-    { at: requirePathBelowBlock(editor, path) }
+    { at }
   );
+  const next = Editor.next(editor, { at });
+  if (next) {
+    const [, nextPath] = next;
+    const end = Editor.end(editor, nextPath);
+    Transforms.setSelection(editor, { anchor: end });
+  }
 };

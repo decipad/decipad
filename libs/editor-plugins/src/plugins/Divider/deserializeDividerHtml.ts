@@ -6,7 +6,7 @@ const divider = (): DividerElement => {
   return {
     id: nanoid(),
     type: ELEMENT_HR,
-    children: [],
+    children: [{ text: '' }],
   };
 };
 
