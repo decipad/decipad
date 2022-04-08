@@ -96,9 +96,7 @@ export const SlashCommandsMenuItem = ({
       }}
       data-focused={focused}
     >
-      <span css={[iconStyles, enabled ? null : css({ opacity: '0.5' })]}>
-        {icon}
-      </span>
+      <span css={[iconStyles, enabled && css({ opacity: '0.5' })]}>{icon}</span>
       <div css={textStyles}>
         <div css={inlineStyles}>
           <strong
