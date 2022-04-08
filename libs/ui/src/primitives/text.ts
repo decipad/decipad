@@ -76,7 +76,7 @@ export const p8Regular: TypographyStyles = {
   ...pDefault,
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
   fontSize: `${8 / usualRemPxs}rem`,
-  lineHeight: 0.2,
+  lineHeight: 1,
 };
 export const p12Regular: TypographyStyles = {
   ...pDefault,
