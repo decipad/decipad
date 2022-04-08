@@ -2,12 +2,25 @@
 sidebar_position: 5
 ---
 
-# Get started with Decipad
+# Get started with Decipad!
 
-## 1 - Create your first notebook
+Decipad is an interactive notebook where you can gather information, build models and bring data-driven ideas to life.
+
+Our journey of rethinking how people interact with data and numbers just began, so you may run into bugs 🐞, glitches ⚡️ and missing features 🧐.
+
+Help us along our adventures! Share your findings with our team on our [Discord](https://discord.gg/XQTbStHH) channel or use the Feedback button on Decipad.
+
+## What can I build on Decipad?
+
+You can build anything on Decipad! Your company’s business plan, a physics model, a bitcoin mining company model, a crypto portfolio tracker. The sky is the limit!
+
+## First strep: Create a notebook
+
+On [Login](https://alpha.decipad.com/) you will arrive at your workspace, where your notebook live.
+Click on `Create New` to start.
 
 A notebook is a place where narrative and data coexist.
-Use it as a textbook or type `/` to add calculation blocks, tables or inputs.
+Use it as a textbook or type `/` to add [widgets](/blocks/widgets), [calculation blocks](blocks/calculations) or [tables](blocks/tables).
 
 ## 2 - Explore numbers: Calculations
 
