@@ -3,11 +3,7 @@ import { useWindowListener } from '@decipad/react-utils';
 import { FC, ReactNode, useCallback } from 'react';
 import { noop } from '@decipad/utils';
 import {
-  black,
   cssVar,
-  grey400,
-  grey200,
-  grey500,
   p12Regular,
   p14Medium,
   p8Medium,
@@ -46,7 +42,7 @@ const textStyles = css({
 const soonStyles = css(p8Medium, {
   padding: '2px 4px',
   borderRadius: '3px',
-  backgroundColor: grey200.rgb,
+  backgroundColor: cssVar('strongHighlightColor'),
   height: '14px',
 });
 
@@ -61,9 +57,15 @@ const titleStyles = css(
 );
 const descriptionStyles = css(p12Regular);
 
-const disabledStyles = css(setCssVar('currentTextColor', grey400.rgb));
-const enabledStyles = css(setCssVar('currentTextColor', grey500.rgb));
-const blackFontStyles = css(setCssVar('currentTextColor', black.rgb));
+const disabledStyles = css(
+  setCssVar('currentTextColor', cssVar('weakerTextColor'))
+);
+const enabledStyles = css(
+  setCssVar('currentTextColor', cssVar('weakTextColor'))
+);
+const blackFontStyles = css(
+  setCssVar('currentTextColor', cssVar('strongTextColor'))
+);
 
 interface SlashCommandsMenuItemProps {
   readonly icon: ReactNode;
