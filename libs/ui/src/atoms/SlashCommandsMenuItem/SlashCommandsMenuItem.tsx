@@ -6,10 +6,12 @@ import {
   black,
   cssVar,
   grey400,
-  grey50,
+  grey200,
   grey500,
   p12Regular,
   p14Medium,
+  p8Medium,
+  setCssVar,
 } from '../../primitives';
 
 const styles = css({
@@ -34,26 +36,34 @@ const iconStyles = css({
   backgroundColor: cssVar('iconBackgroundColor'),
   borderRadius: '6px',
 });
+
 const textStyles = css({
   display: 'grid',
   textAlign: 'start',
   rowGap: '6px',
 });
 
-const soonStyles = css({
+const soonStyles = css(p8Medium, {
   padding: '2px 4px',
   borderRadius: '3px',
-  backgroundColor: grey50.rgb,
-  color: grey400.rgb,
-  fontWeight: 500,
-  fontSize: '8px',
-  marginLeft: '8px',
+  backgroundColor: grey200.rgb,
   height: '14px',
 });
 
 const inlineStyles = css({
   display: 'flex',
+  gap: '8px',
 });
+
+const titleStyles = css(
+  p14Medium,
+  setCssVar('currentTextColor', 'strongTextColor')
+);
+const descriptionStyles = css(p12Regular);
+
+const disabledStyles = css(setCssVar('currentTextColor', grey400.rgb));
+const enabledStyles = css(setCssVar('currentTextColor', grey500.rgb));
+const blackFontStyles = css(setCssVar('currentTextColor', black.rgb));
 
 interface SlashCommandsMenuItemProps {
   readonly icon: ReactNode;
@@ -92,34 +102,26 @@ export const SlashCommandsMenuItem = ({
       role="menuitem"
       css={styles}
       onMouseDown={(event) => {
-        enabled ? onExecute() : noop();
+        enabled && onExecute();
         event.stopPropagation();
         event.preventDefault();
       }}
       data-focused={focused}
     >
-      <span css={[iconStyles, enabled ? null : css({ opacity: '0.5' })]}>
+      <span css={[iconStyles, !enabled && css({ opacity: '0.5' })]}>
         {icon}
       </span>
       <div css={textStyles}>
         <div css={inlineStyles}>
           <strong
-            css={[
-              css(p14Medium),
-              css({ color: enabled ? black.rgb : grey400.rgb }),
-            ]}
+            css={[titleStyles, enabled ? blackFontStyles : disabledStyles]}
           >
             {title}
           </strong>
-          <span css={enabled ? css({ display: 'none' }) : soonStyles}>
-            SOON
-          </span>
+          {!enabled && <span css={soonStyles}>SOON</span>}
         </div>
         <span
-          css={[
-            css(p12Regular),
-            css({ color: enabled ? grey500.rgb : grey400.rgb }),
-          ]}
+          css={[descriptionStyles, enabled ? enabledStyles : disabledStyles]}
         >
           {description}
         </span>
