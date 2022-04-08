@@ -45,12 +45,12 @@ const soonStyles = css(p8Medium, {
   padding: '2px 4px',
   borderRadius: '3px',
   backgroundColor: grey200.rgb,
-  marginLeft: '8px',
   height: '14px',
 });
 
 const inlineStyles = css({
   display: 'flex',
+  gap: '8px',
 });
 
 interface SlashCommandsMenuItemProps {
