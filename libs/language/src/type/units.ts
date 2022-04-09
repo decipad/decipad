@@ -253,6 +253,19 @@ export const normalizeUnitNames = (units: Unit[]): Unit[] => {
   return units.map(normalizeUnitName);
 };
 
+const byUnitName = <TF extends FractionLike>(
+  a: TUnit<TF>,
+  b: TUnit<TF>
+): number => {
+  if (a.unit > b.unit) {
+    return 1;
+  } else if (a.unit < b.unit) {
+    return -1;
+  } else {
+    return 0;
+  }
+};
+
 export const normalizeUnits = <TF extends FractionLike>(
   units: TUnit<TF>[] | null,
   { mult = false }: { mult?: boolean } = {}
@@ -260,7 +273,6 @@ export const normalizeUnits = <TF extends FractionLike>(
   if (units == null) {
     return null;
   }
-
   const simplified = simplifyUnitsArgs(units);
 
   if (simplified.length === 0) {
@@ -268,15 +280,7 @@ export const normalizeUnits = <TF extends FractionLike>(
   } else if (mult) {
     return simplified;
   } else {
-    return simplified.sort((a, b) => {
-      if (a.unit > b.unit) {
-        return 1;
-      } else if (a.unit < b.unit) {
-        return -1;
-      } else {
-        return 0;
-      }
-    });
+    return simplified.sort(byUnitName);
   }
 };
 

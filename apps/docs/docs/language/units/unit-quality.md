@@ -18,4 +18,13 @@ ratio = butter / flour
 ==> 75 g of butter/kg of flour
 ```
 
-Here, using the `of` keyword you can add a **quality** to your quantities, makind Deci understand more about your calculations and how to manage operations between them.
+Here, using the `of` keyword you can add a **quality** to your quantities, making Deci understand more about your calculations and how to manage operations between them.
+
+Here is another exmple of units with applied qualities:
+
+```deci live
+constructionIndex = 1.6 m^2 of usefularea / m^2 of land
+terrain = 600 m^2 of land
+
+buildingArea = constructionIndex * terrain
+```

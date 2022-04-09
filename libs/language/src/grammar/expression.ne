@@ -130,16 +130,16 @@ addSubUp      -> addSubUp _ additiveOperator _ divMulOp {%
                                                         }
                                                         %}
 
-divMulOp           -> powOp                             {% id %}
-divMulOp           -> divMulOp _ divMulOperator _ powOp {% basicBinop %}
+
+
+
+divMulOp           -> ofExp                             {% id %}
+divMulOp           -> divMulOp _ divMulOperator _ ofExp {% basicBinop %}
 divMulOp           -> divMulOp ref                      {% implicitMultHandler %}
-divMulOp           -> divMulOp __  powOp                {% implicitMultHandler %}
+divMulOp           -> divMulOp __  ofExp                {% implicitMultHandler %}
 
-powOp              -> ofExp                             {% id %}
-powOp              -> ofExp _ powOperator _ powOp       {% basicBinop %}
-
-ofExp         -> primary                                {% id %}
-ofExp         -> primary _ "of" _ genericIdentifier     {%
+ofExp         -> powOp                                  {% id %}
+ofExp         -> powOp _ "of" _ genericIdentifier       {%
                                                         (d) => {
                                                           return addArrayLoc({
                                                             type: 'directive',
@@ -148,6 +148,9 @@ ofExp         -> primary _ "of" _ genericIdentifier     {%
                                                         }
                                                         %}
 
+
+powOp              -> primary                           {% id %}
+powOp              -> primary _ powOperator _ powOp     {% basicBinop %}
 
 primary            -> literal                           {% id %}
 primary            -> functionCall                      {% id %}
