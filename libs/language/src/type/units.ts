@@ -411,7 +411,7 @@ export const stringifyUnits = (
     const sortedUnits = produce(simplified, (units) => {
       units.args.sort(byExp);
     });
-    return stringifyUnitArgs(sortedUnits.args, value, prettify) || 'number';
+    return stringifyUnitArgs(sortedUnits.args, value, prettify);
   }
 };
 
