@@ -1755,7 +1755,7 @@ describe('type cohercion', () => {
   });
 });
 
-describe.only('unit qualities', () => {
+describe('unit qualities', () => {
   it('cannot be applied to numbers without units', async () => {
     await expect(runCode('3 of sugar')).rejects.toThrow(
       'Need one and only one unit'
@@ -1783,7 +1783,7 @@ describe.only('unit qualities', () => {
     });
   });
 
-  it('propagates through adition', async () => {
+  it('propagates through addition', async () => {
     expect(await runCode('3 grams of sugar + 1')).toMatchObject({
       value: F(4),
       type: t.number(U('grams', { quality: 'sugar' })),
@@ -1801,7 +1801,10 @@ describe.only('unit qualities', () => {
     expect(await runCode('3 grams / kilogram of bodymass')).toMatchObject({
       value: F(3, 1000),
       type: t.number(
-        U([u('grams'), u('grams', { quality: 'bodymass', exp: F(-1) })])
+        U([
+          u('grams', { quality: 'bodymass', exp: F(-1), multiplier: F(1000) }),
+          u('grams'),
+        ])
       ),
     });
   });

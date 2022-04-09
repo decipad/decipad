@@ -26,6 +26,7 @@ export const getType: Directive['getType'] = async (
       if (!type.unit || type.unit.args.length !== 1) {
         return t.impossible(InferError.needOneAndOnlyOneUnit());
       }
+
       return produce(type, (t) => {
         if (t.unit) {
           t.unit.args[0] = produce(t.unit.args[0], (u) => {
