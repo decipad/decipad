@@ -27,4 +27,5 @@ constructionIndex = 1.6 m^2 of usefularea / m^2 of land
 terrain = 600 m^2 of land
 
 buildingArea = constructionIndex * terrain
+==> 960 m² of usefularea
 ```
