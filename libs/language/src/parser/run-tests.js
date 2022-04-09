@@ -119,7 +119,6 @@ export function runTests(tests) {
         try {
           expect(solution.args).toMatchObject(ast);
         } catch (err) {
-          console.log(JSON.stringify(solution.args, null, '\t'));
           console.error(prettyPrintAST(solution));
 
           throw err;
