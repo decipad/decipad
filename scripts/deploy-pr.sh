@@ -21,9 +21,10 @@ echo "Building frontend..."
 yarn build:frontend
 cp -r dist/apps/client/exported/. apps/backend/public
 
-echo "Building storybook..."
-yarn build:storybook
-cp -rT dist/storybook/ui/. apps/backend/public/.storybook
+# TODO: make storybook build work again
+#echo "Building storybook..."
+#yarn build:storybook
+#cp -rT dist/storybook/ui/. apps/backend/public/.storybook
 
 echo "Building docs..."
 yarn build:docs
