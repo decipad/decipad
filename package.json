@@ -200,7 +200,7 @@
     "@nrwl/jest": "^12.9.0",
     "@nrwl/linter": "^12.9.0",
     "@nrwl/next": "^12.9.0",
-    "@nrwl/node": "^13.10.1",
+    "@nrwl/node": "^12.9.0",
     "@nrwl/react": "^12.9.0",
     "@nrwl/storybook": "^12.9.0",
     "@nrwl/tao": "^12.9.0",
