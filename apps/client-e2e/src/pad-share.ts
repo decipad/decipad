@@ -1,5 +1,5 @@
 /* eslint-disable jest/expect-expect */
-import type { Page } from 'playwright';
+import type { Page, BrowserContext } from 'playwright';
 import waitForExpect from 'wait-for-expect';
 import { setUp, waitForEditorToLoad } from './page-utils/Pad';
 import { withNewUser } from './utils';
@@ -35,10 +35,10 @@ describe('Share pad', () => {
   let otherUserPage: Page;
   test('another user can join on the given link', async () => {
     const newContext = await browser.newContext();
-    otherUserPage = await newContext.newPage();
+    otherUserPage = (await newContext.newPage()) as unknown as Page;
 
     // Meet Bob, a new user. Bob, go do your thing.
-    await withNewUser(newContext);
+    await withNewUser(newContext as BrowserContext);
 
     await otherUserPage.goto(link);
     await waitForEditorToLoad(otherUserPage);

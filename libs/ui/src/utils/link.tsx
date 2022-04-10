@@ -50,7 +50,7 @@ type AnchorProps = {
 // ESLint does not understand the abstraction
 /* eslint-disable jsx-a11y/anchor-has-content */
 /* eslint-disable react/jsx-no-target-blank */
-export const Anchor: React.FC<AnchorProps> = ({
+export const Anchor: React.FC<Omit<AnchorProps, 'className' | 'style'>> = ({
   role = '',
   href,
   activeStyles,

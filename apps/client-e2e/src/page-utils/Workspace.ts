@@ -16,8 +16,8 @@ interface Pad {
 
 type PadList = Pad[];
 
-function isOnWorkspacePage(page: Page | URL): boolean {
-  const url = page instanceof URL ? page : new URL(page.url());
+function isOnWorkspacePage(p: typeof page | URL = page): boolean {
+  const url = page instanceof URL ? (p as URL) : new URL((p as Page).url());
   return url.pathname.match(/^\/w\/[^/]+$/) !== null;
 }
 
@@ -48,7 +48,7 @@ export async function getPadList(): Promise<PadList> {
   for (const name of names) {
     const anchor = await name.evaluateHandle((elem) => elem.closest('a')!);
     pads.push({
-      anchor,
+      anchor: anchor as unknown as ElementHandle,
       name: (await name.textContent()) ?? '',
       href: await anchor.getAttribute('href'),
     });
