@@ -1,15 +1,15 @@
 import { Page } from 'playwright';
 import { URL } from 'url';
 
-function isOnPlayground(p: Page | URL = page as unknown as Page): boolean {
+function isOnPlayground(p: Page | URL): boolean {
   const url = p instanceof URL ? p : new URL(p.url());
   return url.pathname.match(/playground/) !== null;
 }
 
 export async function navigateToPlayground() {
-  if (!isOnPlayground()) {
+  if (!isOnPlayground(page as unknown as Page)) {
     await page.goto('/playground');
-    if (!isOnPlayground()) {
+    if (!isOnPlayground(page as unknown as Page)) {
       await page.waitForNavigation({
         url: isOnPlayground,
       });

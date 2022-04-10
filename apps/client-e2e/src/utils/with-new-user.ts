@@ -3,9 +3,7 @@ import { URL } from 'url';
 import { credentials, newRandomUser } from '.';
 import { baseUrl } from '../../testConfig';
 
-export async function withNewUser(
-  ctx: BrowserContext = context as BrowserContext
-) {
+export async function withNewUser(ctx?: BrowserContext) {
   const userCreationResult = await newRandomUser();
   const { cookies } = await credentials(userCreationResult.user, {
     domain: new URL(baseUrl).host,

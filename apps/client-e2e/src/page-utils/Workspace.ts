@@ -3,7 +3,7 @@ import { readFile } from 'fs/promises';
 import { nanoid } from 'nanoid';
 import os from 'os';
 import path from 'path';
-import { ElementHandle, Page } from 'playwright';
+import { ElementHandle } from 'playwright';
 import { URL } from 'url';
 import waitForExpect from 'wait-for-expect';
 import { withNewUser } from '../utils';
@@ -16,19 +16,14 @@ interface Pad {
 
 type PadList = Pad[];
 
-function isOnWorkspacePage(p: typeof page | URL = page): boolean {
-  const url = page instanceof URL ? (p as URL) : new URL((p as Page).url());
+function isOnWorkspacePage(url: URL): boolean {
   return url.pathname.match(/^\/w\/[^/]+$/) !== null;
 }
 
 export async function navigateToWorkspacePage() {
-  if (!isOnWorkspacePage(page)) {
+  if (!isOnWorkspacePage(new URL(page.url()))) {
     await page.goto('/');
-    if (!isOnWorkspacePage(page)) {
-      await page.waitForNavigation({
-        url: isOnWorkspacePage,
-      });
-    }
+    await page.waitForSelector('text=notebooks', { strict: false });
   }
 }
 
