@@ -1,0 +1,13 @@
+diff --git a/node_modules/@docusaurus/core/lib/server/brokenLinks.js b/node_modules/@docusaurus/core/lib/server/brokenLinks.js
+index 0d8890d..774bc4d 100644
+--- a/node_modules/@docusaurus/core/lib/server/brokenLinks.js
++++ b/node_modules/@docusaurus/core/lib/server/brokenLinks.js
+@@ -115,7 +115,7 @@ async function filterExistingFileLinks({ baseUrl, outDir, allCollectedLinks, })
+         }
+         return filePathsToTry.some(isExistingFile);
+     }
+-    return (0, lodash_1.mapValues)(allCollectedLinks, (links) => links.filter((link) => !linkFileExists(link)));
++    return (0, lodash_1.mapValues)(allCollectedLinks, (links) => links.map((l) => Array.from(l)).flat().filter((link) => !linkFileExists(link)));
+ }
+ exports.filterExistingFileLinks = filterExistingFileLinks;
+ async function handleBrokenLinks({ allCollectedLinks, onBrokenLinks, routes, baseUrl, outDir, }) {

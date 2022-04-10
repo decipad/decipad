@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Editor } from '@decipad/editor-types';
 import { Editor as SlateEditor, Operation } from 'slate';
 import { HistoryEditor } from 'slate-history';
@@ -95,7 +96,7 @@ function applyLocalOperations(editor: YjsEditor): void {
  * Apply Yjs events to slate
  */
 
-const yjsApply = (editor: YjsEditor, events: Y.YEvent[]) =>
+const yjsApply = (editor: YjsEditor, events: Y.YEvent<any>[]) =>
   SlateEditor.withoutNormalizing(editor as unknown as SlateEditor, () =>
     YjsEditor.asRemote(editor, () => {
       try {
@@ -111,7 +112,10 @@ const yjsApply = (editor: YjsEditor, events: Y.YEvent[]) =>
     })
   );
 
-function applyRemoteYjsEvents(_editor: YjsEditor, events: Y.YEvent[]): void {
+function applyRemoteYjsEvents(
+  _editor: YjsEditor,
+  events: Y.YEvent<any>[]
+): void {
   if (HistoryEditor.isHistoryEditor(_editor)) {
     HistoryEditor.withoutSaving(_editor, () => {
       yjsApply(_editor, events);

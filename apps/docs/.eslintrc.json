@@ -3,6 +3,7 @@
   "ignorePatterns": ["!**/*"],
   "rules": {
     // TODO re-enable when using Yarn workspaces
-    "import/no-extraneous-dependencies": "off"
+    "import/no-extraneous-dependencies": "off",
+    "@typescript-eslint/explicit-module-boundary-types": "off"
   }
 }
