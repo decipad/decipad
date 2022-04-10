@@ -134,7 +134,9 @@ describe('the non-root MenuList', () => {
     );
     expect(queryByText('nested item')).not.toBeInTheDocument();
 
-    userEvent.click(getByText('item'));
+    userEvent.click(getByText('item'), undefined, {
+      skipPointerEventsCheck: true,
+    });
     expect(getByText('nested item')).toBeInTheDocument();
   });
 
