@@ -20,9 +20,11 @@ describe('Workspace', () => {
   });
 
   test('creates a new pad and navigates to pad detail', async () => {
-    await clickNewPadButton();
     await expect(
-      page.waitForNavigation({ url: '/n/*' })
+      Promise.all([
+        page.waitForNavigation({ url: '/n/*' }),
+        clickNewPadButton(),
+      ])
     ).resolves.not.toThrow();
     await page.goBack();
   });
