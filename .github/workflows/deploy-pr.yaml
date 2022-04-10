@@ -34,8 +34,6 @@ jobs:
         with:
           path: ~/.cache/yarn
           key: yarn-cache-${{ hashFiles('yarn.lock') }}
-          restore-keys: |
-            yarn-cache-
 
       - name: Install
         run: yarn install
