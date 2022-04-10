@@ -76,6 +76,21 @@
     "editor": {
       "tags": []
     },
+    "editor-components": {
+      "tags": []
+    },
+    "editor-language-elements": {
+      "tags": []
+    },
+    "editor-plugins": {
+      "tags": []
+    },
+    "editor-types": {
+      "tags": []
+    },
+    "editor-utils": {
+      "tags": []
+    },
     "emails": {
       "tags": []
     },
@@ -83,6 +98,9 @@
       "tags": []
     },
     "externaldata": {
+      "tags": []
+    },
+    "feature-flags": {
       "tags": []
     },
     "fetch": {
@@ -133,6 +151,9 @@
     "services": {
       "tags": []
     },
+    "slate-react-utils": {
+      "tags": []
+    },
     "slate-yjs": {
       "tags": []
     },
@@ -155,27 +176,6 @@
       "tags": []
     },
     "y-websocket": {
-      "tags": []
-    },
-    "editor-types": {
-      "tags": []
-    },
-    "feature-flags": {
-      "tags": []
-    },
-    "slate-react-utils": {
-      "tags": []
-    },
-    "editor-plugins": {
-      "tags": []
-    },
-    "editor-language-elements": {
-      "tags": []
-    },
-    "editor-utils": {
-      "tags": []
-    },
-    "editor-components": {
       "tags": []
     }
   }

@@ -368,6 +368,127 @@
         }
       }
     },
+    "editor-components": {
+      "root": "libs/editor-components",
+      "sourceRoot": "libs/editor-components/src",
+      "projectType": "library",
+      "targets": {
+        "lint": {
+          "executor": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": ["libs/editor-components/**/*.ts"],
+            "maxWarnings": 0
+          }
+        },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": {
+            "command": "yarn tsc -b libs/editor-components"
+          }
+        },
+        "test": {
+          "executor": "@nrwl/jest:jest",
+          "outputs": ["coverage/libs/editor-components"],
+          "options": {
+            "jestConfig": "libs/editor-components/jest.config.js"
+          }
+        }
+      }
+    },
+    "editor-language-elements": {
+      "root": "libs/editor-language-elements",
+      "sourceRoot": "libs/editor-language-elements/src",
+      "projectType": "library",
+      "targets": {
+        "lint": {
+          "executor": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": ["libs/editor-language-elements/**/*.ts"],
+            "maxWarnings": 0
+          }
+        },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": {
+            "command": "yarn tsc -b libs/editor-language-elements"
+          }
+        }
+      }
+    },
+    "editor-plugins": {
+      "root": "libs/editor-plugins",
+      "sourceRoot": "libs/editor-plugins/src",
+      "projectType": "library",
+      "targets": {
+        "lint": {
+          "executor": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": ["libs/editor-plugins/**/*.ts"],
+            "maxWarnings": 0
+          }
+        },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": {
+            "command": "yarn tsc -b libs/editor-plugins"
+          }
+        },
+        "test": {
+          "executor": "@nrwl/jest:jest",
+          "outputs": ["coverage/libs/editor-plugins"],
+          "options": {
+            "jestConfig": "libs/editor-plugins/jest.config.js"
+          }
+        }
+      }
+    },
+    "editor-types": {
+      "root": "libs/editor-types",
+      "sourceRoot": "libs/editor-types/src",
+      "projectType": "library",
+      "targets": {
+        "lint": {
+          "executor": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": ["libs/editor-types/**/*.ts"],
+            "maxWarnings": 0
+          }
+        },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": {
+            "command": "yarn tsc -b libs/editor-types"
+          }
+        }
+      }
+    },
+    "editor-utils": {
+      "root": "libs/editor-utils",
+      "sourceRoot": "libs/editor-utils/src",
+      "projectType": "library",
+      "targets": {
+        "lint": {
+          "executor": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": ["libs/editor-utils/**/*.ts"],
+            "maxWarnings": 0
+          }
+        },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": {
+            "command": "yarn tsc -b libs/editor-utils"
+          }
+        },
+        "test": {
+          "executor": "@nrwl/jest:jest",
+          "outputs": ["coverage/libs/editor-utils"],
+          "options": {
+            "jestConfig": "libs/editor-utils/jest.config.js"
+          }
+        }
+      }
+    },
     "emails": {
       "root": "libs/emails",
       "sourceRoot": "libs/emails/src",
@@ -409,6 +530,33 @@
           "executor": "@nrwl/workspace:run-commands",
           "options": {
             "command": "yarn tsc -b libs/externaldata"
+          }
+        }
+      }
+    },
+    "feature-flags": {
+      "root": "libs/feature-flags",
+      "sourceRoot": "libs/feature-flags/src",
+      "projectType": "library",
+      "targets": {
+        "lint": {
+          "executor": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": ["libs/feature-flags/**/*.ts"],
+            "maxWarnings": 0
+          }
+        },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": {
+            "command": "yarn tsc -b libs/feature-flags"
+          }
+        },
+        "test": {
+          "executor": "@nrwl/jest:jest",
+          "outputs": ["coverage/libs/feature-flags"],
+          "options": {
+            "jestConfig": "libs/feature-flags/jest.config.js"
           }
         }
       }
@@ -755,6 +903,33 @@
         }
       }
     },
+    "slate-react-utils": {
+      "root": "libs/slate-react-utils",
+      "sourceRoot": "libs/slate-react-utils/src",
+      "projectType": "library",
+      "targets": {
+        "lint": {
+          "executor": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": ["libs/slate-react-utils/**/*.ts"],
+            "maxWarnings": 0
+          }
+        },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": {
+            "command": "yarn tsc -b libs/slate-react-utils"
+          }
+        },
+        "test": {
+          "executor": "@nrwl/jest:jest",
+          "outputs": ["coverage/libs/slate-react-utils"],
+          "options": {
+            "jestConfig": "libs/slate-react-utils/jest.config.js"
+          }
+        }
+      }
+    },
     "slate-yjs": {
       "root": "libs/slate-yjs",
       "sourceRoot": "libs/slate-yjs/src",
@@ -996,181 +1171,6 @@
           "executor": "@nrwl/workspace:run-commands",
           "options": {
             "command": "yarn tsc -b libs/y-websocket"
-          }
-        }
-      }
-    },
-    "editor-plugins": {
-      "root": "libs/editor-plugins",
-      "sourceRoot": "libs/editor-plugins/src",
-      "projectType": "library",
-      "targets": {
-        "lint": {
-          "executor": "@nrwl/linter:eslint",
-          "options": {
-            "lintFilePatterns": ["libs/editor-plugins/**/*.ts"],
-            "maxWarnings": 0
-          }
-        },
-        "typecheck": {
-          "executor": "@nrwl/workspace:run-commands",
-          "options": {
-            "command": "yarn tsc -b libs/editor-plugins"
-          }
-        },
-        "test": {
-          "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/editor-plugins"],
-          "options": {
-            "jestConfig": "libs/editor-plugins/jest.config.js"
-          }
-        }
-      }
-    },
-    "editor-types": {
-      "root": "libs/editor-types",
-      "sourceRoot": "libs/editor-types/src",
-      "projectType": "library",
-      "targets": {
-        "lint": {
-          "executor": "@nrwl/linter:eslint",
-          "options": {
-            "lintFilePatterns": ["libs/editor-types/**/*.ts"],
-            "maxWarnings": 0
-          }
-        },
-        "typecheck": {
-          "executor": "@nrwl/workspace:run-commands",
-          "options": {
-            "command": "yarn tsc -b libs/editor-types"
-          }
-        }
-      }
-    },
-    "feature-flags": {
-      "root": "libs/feature-flags",
-      "sourceRoot": "libs/feature-flags/src",
-      "projectType": "library",
-      "targets": {
-        "lint": {
-          "executor": "@nrwl/linter:eslint",
-          "options": {
-            "lintFilePatterns": ["libs/feature-flags/**/*.ts"],
-            "maxWarnings": 0
-          }
-        },
-        "typecheck": {
-          "executor": "@nrwl/workspace:run-commands",
-          "options": {
-            "command": "yarn tsc -b libs/feature-flags"
-          }
-        },
-        "test": {
-          "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/feature-flags"],
-          "options": {
-            "jestConfig": "libs/feature-flags/jest.config.js"
-          }
-        }
-      }
-    },
-    "slate-react-utils": {
-      "root": "libs/slate-react-utils",
-      "sourceRoot": "libs/slate-react-utils/src",
-      "projectType": "library",
-      "targets": {
-        "lint": {
-          "executor": "@nrwl/linter:eslint",
-          "options": {
-            "lintFilePatterns": ["libs/slate-react-utils/**/*.ts"],
-            "maxWarnings": 0
-          }
-        },
-        "typecheck": {
-          "executor": "@nrwl/workspace:run-commands",
-          "options": {
-            "command": "yarn tsc -b libs/slate-react-utils"
-          }
-        },
-        "test": {
-          "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/slate-react-utils"],
-          "options": {
-            "jestConfig": "libs/slate-react-utils/jest.config.js"
-          }
-        }
-      }
-    },
-    "editor-language-elements": {
-      "root": "libs/editor-language-elements",
-      "sourceRoot": "libs/editor-language-elements/src",
-      "projectType": "library",
-      "targets": {
-        "lint": {
-          "executor": "@nrwl/linter:eslint",
-          "options": {
-            "lintFilePatterns": ["libs/editor-language-elements/**/*.ts"],
-            "maxWarnings": 0
-          }
-        },
-        "typecheck": {
-          "executor": "@nrwl/workspace:run-commands",
-          "options": {
-            "command": "yarn tsc -b libs/editor-language-elements"
-          }
-        }
-      }
-    },
-    "editor-utils": {
-      "root": "libs/editor-utils",
-      "sourceRoot": "libs/editor-utils/src",
-      "projectType": "library",
-      "targets": {
-        "lint": {
-          "executor": "@nrwl/linter:eslint",
-          "options": {
-            "lintFilePatterns": ["libs/editor-utils/**/*.ts"],
-            "maxWarnings": 0
-          }
-        },
-        "typecheck": {
-          "executor": "@nrwl/workspace:run-commands",
-          "options": {
-            "command": "yarn tsc -b libs/editor-utils"
-          }
-        },
-        "test": {
-          "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/editor-utils"],
-          "options": {
-            "jestConfig": "libs/editor-utils/jest.config.js"
-          }
-        }
-      }
-    },
-    "editor-components": {
-      "root": "libs/editor-components",
-      "sourceRoot": "libs/editor-components/src",
-      "projectType": "library",
-      "targets": {
-        "lint": {
-          "executor": "@nrwl/linter:eslint",
-          "options": {
-            "lintFilePatterns": ["libs/editor-components/**/*.ts"],
-            "maxWarnings": 0
-          }
-        },
-        "typecheck": {
-          "executor": "@nrwl/workspace:run-commands",
-          "options": {
-            "command": "yarn tsc -b libs/editor-components"
-          }
-        },
-        "test": {
-          "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/editor-components"],
-          "options": {
-            "jestConfig": "libs/editor-components/jest.config.js"
           }
         }
       }
