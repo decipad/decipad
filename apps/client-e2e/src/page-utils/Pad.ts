@@ -1,3 +1,4 @@
+import { Page } from 'playwright';
 import { Pad, User, WorkspaceRecord } from '@decipad/backendtypes';
 import { pads } from '@decipad/services';
 import tables from '@decipad/tables';
@@ -11,7 +12,9 @@ interface SetupOptions {
   createAndNavigateToNewPad?: boolean;
 }
 
-export async function waitForEditorToLoad(browserPage = page) {
+export async function waitForEditorToLoad(
+  browserPage = page as unknown as Page
+) {
   await browserPage.waitForSelector('[contenteditable] h1');
   try {
     await browserPage.waitForSelector('[contenteditable] h1', {

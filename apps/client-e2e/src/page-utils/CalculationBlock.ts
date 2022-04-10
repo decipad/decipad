@@ -92,7 +92,9 @@ export async function getCalculationBlocks(
 
   await waitForExpect(async () => {
     // waitForExpect doesn't propagate the returned value
-    blocks = await page.$$('//*[@contenteditable][//code]');
+    blocks = (await page.$$(
+      '//*[@contenteditable][//code]'
+    )) as unknown as ElementHandle[];
     expect(blocks.length).toBeGreaterThan(0);
   });
   return Promise.all(
