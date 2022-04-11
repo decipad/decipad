@@ -11,14 +11,6 @@ const divider = (): DividerElement => {
 };
 
 export const deserializeDividerHtml: DeserializeHtml = {
-  rules: [
-    {
-      validNodeName: 'HR',
-      validAttribute: {
-        'data-type': 'divider',
-      },
-    },
-  ],
   getNode: (): DividerElement | undefined => {
     return divider();
   },
