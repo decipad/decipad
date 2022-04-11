@@ -66,7 +66,7 @@
     ]
   },
   "dependencies": {
-    "@apollo/client": "^3.5.10",
+    "@apollo/client": "3.5.10",
     "@architect/architect": "^10.2.2",
     "@architect/asap": "^5.0.1",
     "@architect/destroy": "^3.0.2",
@@ -96,7 +96,7 @@
     "@types/apache-arrow": "npm:@apache-arrow/ts@^7.0.0",
     "@udecode/plate": "^10.3.0",
     "apache-arrow": "^7.0.0",
-    "apollo-server-lambda": "^2.25.2",
+    "apollo-server-lambda": "2.25.2",
     "aws-lambda": "^1.0.7",
     "aws-sdk": "^2.1111.0",
     "camelcase": "^6.2.0",
