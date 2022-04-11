@@ -2,7 +2,7 @@
 sidebar_position: 490
 ---
 
-# Errors
+# Syntax Errors
 
 ## Cannot convert between units
 
