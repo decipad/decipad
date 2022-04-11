@@ -26,7 +26,7 @@ const withRemoveUnacceptableElementProperties = (
     return () => false;
   }
   const acceptable = new Set(
-    acceptableElementProperties.concat(EXPECTED_ELEMENT_PROPERTIES)
+    [...acceptableElementProperties].concat(EXPECTED_ELEMENT_PROPERTIES)
   );
   const acceptableSubElementNames = new Set(acceptableSubElements);
   const isNotAcceptableSubElement = (node: Node): boolean => {
