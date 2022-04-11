@@ -103,7 +103,7 @@
     "chalk": "^4.1.2",
     "core-js": "^3.13.1",
     "csv-parse": "^4.16.0",
-    "date-fns": "^2.28.1",
+    "date-fns": "^2.28.0",
     "deepmerge": "^4.2.2",
     "dequal": "^2.0.2",
     "discord-api-types": "^0.31.0",
