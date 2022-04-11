@@ -30,4 +30,12 @@ describe('Caption Molecule', () => {
     );
     expect(getByTitle('some error')).toBeInTheDocument();
   });
+
+  it('scrolls left when loses focus', () => {
+    const { getByText, rerender } = render(
+      <Expression focused>some text</Expression>
+    );
+    rerender(<Expression focused={false}>some text</Expression>);
+    expect(getByText('some text').scrollLeft).toBe(0);
+  });
 });
