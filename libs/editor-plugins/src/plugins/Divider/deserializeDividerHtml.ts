@@ -13,7 +13,7 @@ const divider = (): DividerElement => {
 export const deserializeDividerHtml: DeserializeHtml = {
   rules: [
     {
-      validNodeName: 'DIV',
+      validNodeName: 'HR',
       validAttribute: {
         'data-type': 'divider',
       },
