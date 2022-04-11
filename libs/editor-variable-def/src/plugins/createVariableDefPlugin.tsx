@@ -36,9 +36,9 @@ export const createVariableDefPlugin = (computer: Computer): PlatePlugin => ({
       isElement: true,
       component: Caption,
       deserializeHtml: {
-        rules: [{ validNodeName: 'caption' }],
+        rules: [{ validAttribute: { 'data-type': 'caption' } }],
       },
-      serializeHtml: (props) => <caption>{props.children}</caption>,
+      serializeHtml: (props) => <div data-type="caption">{props.children}</div>,
     },
     {
       key: ELEMENT_EXPRESSION,

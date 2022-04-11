@@ -68,6 +68,6 @@ export const createNormalizeVariableDefPlugin = createNormalizerPluginFactory({
   name: 'NORMALIZE_VARIABLE_DEF_PLUGIN',
   elementType: ELEMENT_VARIABLE_DEF,
   acceptableElementProperties: [],
-  // acceptableSubElements: [ELEMENT_CAPTION, ELEMENT_EXPRESSION],
+  acceptableSubElements: [ELEMENT_CAPTION, ELEMENT_EXPRESSION],
   plugin: normalize,
 });
