@@ -3,9 +3,7 @@ import { Meta, Story } from '@storybook/react';
 import { CodeSyntax } from './CodeSyntax';
 
 const args = {
-  leaf: {
-    tokenType: 'number',
-  },
+  variant: 'number',
 };
 
 export default {
@@ -15,9 +13,9 @@ export default {
 } as Meta;
 
 export const Normal: Story<typeof args> = (props) => (
-  <CodeSyntax {...props} leaf={{ tokenType: 'number' }} />
+  <CodeSyntax {...props} variant="number" />
 );
 
 export const Identifier: Story<typeof args> = (props) => (
-  <CodeSyntax {...props} leaf={{ tokenType: 'identifier' }} />
+  <CodeSyntax {...props} variant="identifier" />
 );

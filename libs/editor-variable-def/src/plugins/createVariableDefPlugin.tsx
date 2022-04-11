@@ -4,10 +4,9 @@ import {
   ELEMENT_EXPRESSION,
   ELEMENT_VARIABLE_DEF,
 } from '@decipad/editor-types';
-import { atoms } from '@decipad/ui';
 import { Computer } from '@decipad/language';
 import { DECORATION_EXPRESSION_SYNTAX } from '../constants';
-import { VariableDef, Caption, Expression } from '../components';
+import { VariableDef, Caption, Expression, CodeSyntax } from '../components';
 import { createNormalizeVariableDefPlugin } from './createNormalizeVariableDefPlugin';
 import { createMigrateElementInputToVariableDefPlugin } from './createMigrateElementInputToVariableDefPlugin';
 import { createNormalizeCaptionPlugin } from './createNormalizeCaptionPlugin';
@@ -61,7 +60,7 @@ export const createVariableDefPlugin = (computer: Computer): PlatePlugin => ({
       type: DECORATION_EXPRESSION_SYNTAX,
       isLeaf: true,
       decorate: decorateExpression(computer),
-      component: atoms.CodeSyntax,
+      component: CodeSyntax,
     },
   ],
 });

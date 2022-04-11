@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { PlatePluginComponent } from '@udecode/plate';
+import { FC, ReactNode } from 'react';
 import { cssVar, setCssVar, p32Medium } from '../../primitives';
 
 const leafStylesByTokenType = {
@@ -9,19 +9,20 @@ const leafStylesByTokenType = {
   identifier: css(p32Medium, {
     ...setCssVar('currentTextColor', cssVar('weakTextColor')),
   }),
+  ws: undefined,
 };
 
 type TokenType = keyof typeof leafStylesByTokenType;
 
-export const CodeSyntax: PlatePluginComponent = ({
-  attributes,
+interface CodeSyntaxProps {
+  variant: TokenType;
+  children?: ReactNode;
+}
+
+export const CodeSyntax = ({
+  variant,
   children,
-  leaf,
-}) => {
-  const leafStyle = leafStylesByTokenType[leaf.tokenType as TokenType];
-  return (
-    <span {...attributes} css={leafStyle}>
-      {children}
-    </span>
-  );
+}: CodeSyntaxProps): ReturnType<FC> => {
+  const leafStyle = leafStylesByTokenType[variant];
+  return <span css={leafStyle}>{children}</span>;
 };
