@@ -14,6 +14,8 @@ Our journey of rethinking how people interact with data and numbers just began! 
 
 You can build anything on Decipad! Your company’s business plan, a physics model, a bitcoin mining company model, a crypto portfolio tracker. The sky is the limit!
 
+Check our [Gallery](/get-inspiration) for inspiration.
+
 ## First steps
 
 On [Login](https://alpha.decipad.com/) you will arrive at your workspace were you will find an example notebook to explore titled `👋 Meet Decipad! Learn the basics`.
