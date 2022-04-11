@@ -10,8 +10,10 @@ import { Caret } from '../../icons';
 const rightSlotStyles = css({
   display: 'flex',
   placeItems: 'stretch',
-  width: '16px',
-  height: '16px',
+  '> svg': {
+    height: '16px',
+    width: '16px',
+  },
 });
 
 type EditableTableHeaderProps = Pick<

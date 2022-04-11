@@ -39,6 +39,13 @@ const columnTypeStyles = css({
   height: '16px',
 });
 
+const iconWrapperStyles = css({
+  '> svg': {
+    height: '16px',
+    width: '16px',
+  },
+});
+
 export interface TableHeaderProps {
   children?: React.ReactNode;
   highlight?: boolean;
@@ -59,7 +66,7 @@ export const TableHeader = ({
     <th css={columnStyles} data-highlight={highlight}>
       <div css={headerWrapperStyles}>
         {icon ?? (
-          <span css={columnTypeStyles}>
+          <span css={[columnTypeStyles, iconWrapperStyles]}>
             <Icon />
           </span>
         )}
