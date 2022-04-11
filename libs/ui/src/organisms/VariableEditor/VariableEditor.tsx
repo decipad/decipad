@@ -43,6 +43,7 @@ const wrapperStyles = css({
 
   maxWidth: `324px`,
   minWidth: '175px',
+  width: '100%',
 });
 
 const widgetWrapperStyles = css({
