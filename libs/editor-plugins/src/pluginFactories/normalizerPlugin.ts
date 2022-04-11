@@ -10,7 +10,7 @@ interface NormalizerPluginProps {
   elementType?: ElementWithType['type'];
   acceptableElementProperties?: string[];
   acceptableSubElements?: string[];
-  plugin: NormalizerPlugin;
+  plugin?: NormalizerPlugin;
 }
 
 type NormalizerOverrideProps = Omit<NormalizerPluginProps, 'name'>;
@@ -19,18 +19,15 @@ const EXPECTED_ELEMENT_PROPERTIES = ['type', 'id', 'children'];
 
 const withRemoveUnacceptableElementProperties = (
   editor: Editor,
-  acceptableElementProperties: NormalizerPluginProps['acceptableElementProperties'],
+  acceptableElementProperties: NormalizerPluginProps['acceptableElementProperties'] = [],
   acceptableSubElements: NormalizerPluginProps['acceptableSubElements'] = []
 ) => {
-  if (!acceptableElementProperties) {
-    return () => false;
-  }
   const acceptable = new Set(
     [...acceptableElementProperties].concat(EXPECTED_ELEMENT_PROPERTIES)
   );
   const acceptableSubElementNames = new Set(acceptableSubElements);
   const isNotAcceptableSubElement = (node: Node): boolean => {
-    return isElement(node) && !acceptableSubElementNames.has(node.type);
+    return !isElement(node) || !acceptableSubElementNames.has(node.type);
   };
   return (entry: NodeEntry): boolean => {
     const [node, path] = entry;
@@ -62,36 +59,34 @@ const withNormalizerOverride = ({
   plugin,
   elementType,
   acceptableElementProperties,
+  acceptableSubElements,
 }: NormalizerOverrideProps): WithOverride => {
   return (editor: PlateEditor) => {
     const { normalizeNode } = editor;
-    const newNormalize = plugin(editor);
+    const newNormalize = plugin && plugin(editor);
 
     const removeUnacceptableElementProperties =
       withRemoveUnacceptableElementProperties(
         editor,
-        acceptableElementProperties
+        acceptableElementProperties,
+        acceptableSubElements
       );
 
     // eslint-disable-next-line no-param-reassign
     editor.normalizeNode = (entry: NodeEntry) => {
       const [node] = entry;
-      if (elementType && !Element.isElement(node)) {
-        return normalizeNode(entry);
-      }
-      if (elementType && (node as ElementWithType).type !== elementType) {
-        // no match, break early
-        return normalizeNode(entry);
-      }
-      if (elementType && acceptableElementProperties) {
-        if (removeUnacceptableElementProperties(entry)) {
+      if (!elementType || Element.isElement(node)) {
+        if (elementType && (node as ElementWithType).type !== elementType) {
+          // no match, break early
+          return normalizeNode(entry);
+        }
+        if (elementType && removeUnacceptableElementProperties(entry)) {
+          return;
+        }
+        if (newNormalize && newNormalize(entry)) {
           return;
         }
       }
-      if (newNormalize(entry)) {
-        return;
-      }
-
       return normalizeNode(entry);
     };
     return editor;
@@ -101,8 +96,9 @@ const withNormalizerOverride = ({
 export const createNormalizerPluginFactory = ({
   name,
   ...props
-}: NormalizerPluginProps): ReturnType<typeof createPluginFactory> =>
-  createPluginFactory({
+}: NormalizerPluginProps): ReturnType<typeof createPluginFactory> => {
+  return createPluginFactory({
     key: name,
     withOverrides: withNormalizerOverride(props),
   });
+};
