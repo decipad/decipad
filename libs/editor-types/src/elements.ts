@@ -67,7 +67,7 @@ export interface CalloutElement extends BaseElement {
 }
 export interface DividerElement extends BaseElement {
   type: typeof ELEMENT_HR;
-  children: PlainTextChildren;
+  children: [EmptyText];
 }
 
 // Code
