@@ -45,7 +45,7 @@ export const insertDividerBelow = (
   type: ElementKind
 ): void => {
   const at = requirePathBelowBlock(editor, path);
-  insertNodes<TElement>(editor, { type, children: [{text: ''}] }, { at });
+  insertNodes<TElement>(editor, { type, children: [{ text: '' }] }, { at });
 
   const next = Editor.next(editor, { at });
   if (next) {
