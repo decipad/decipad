@@ -367,6 +367,6 @@ export class InferError {
   }
 
   get url() {
-    return `/docs/errors#${this.spec.errType}`;
+    return `/docs/language/syntax-errors#${this.spec.errType}`;
   }
 }
