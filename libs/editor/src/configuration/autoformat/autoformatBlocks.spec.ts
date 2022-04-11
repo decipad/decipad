@@ -41,8 +41,11 @@ describe('a block', () => {
 
   it('can create an horizontal rule', () => {
     editor.insertText('-');
+    expect(editor.children).toMatchObject([{ type: ELEMENT_PARAGRAPH }]);
     editor.insertText('-');
+    expect(editor.children).toMatchObject([{ type: ELEMENT_PARAGRAPH }]);
     editor.insertText('-');
+    expect(editor.children).toMatchObject([{ type: ELEMENT_PARAGRAPH }]);
     editor.insertText(' ');
     expect(editor.children).toMatchObject([{ type: ELEMENT_HR }]);
   });
