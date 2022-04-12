@@ -30,7 +30,7 @@
     {
       "children": [
         {
-          "text": "Our journey of rethinking how people interact with data and numbers just began! You may run into bugs 🐞, glitches ⚡️ and missing features 🧐. "
+          "text": "Our journey of rethinking how people interact with data and numbers just began! You may run into bugs 🐞, glitches ⚡️ and missing features 🧐"
         }
       ],
       "type": "p",
@@ -56,7 +56,14 @@
           "underline": true
         },
         {
-          "text": " channel or use the Feedback button on Decipad."
+          "text": " channel or use the "
+        },
+        {
+          "text": "Feedback",
+          "code": true
+        },
+        {
+          "text": "button on your notebook."
         }
       ],
       "type": "p",
@@ -82,7 +89,7 @@
                   "bold": true
                 },
                 {
-                  "text": " Just start writing. Use the menu that pops up when you select text or markdown to style your "
+                  "text": " Just start writing. Use the menu that pops up when you select text to style your "
                 },
                 {
                   "text": "text",
@@ -137,7 +144,7 @@
                   "code": true
                 },
                 {
-                  "text": "to add an input users can interact"
+                  "text": "to add an input everyone can interact with"
                 }
               ],
               "type": "lic"
@@ -213,20 +220,7 @@
                   "code": true
                 },
                 {
-                  "text": "command. Or, build one from scratch with the "
-                },
-                {
-                  "children": [
-                    {
-                      "text": "Decipad Language"
-                    }
-                  ],
-                  "type": "a",
-                  "url": "https://alpha.decipad.com/docs/language",
-                  "id": "u_iYHcIIENk-GFe7rD4U8"
-                },
-                {
-                  "text": ""
+                  "text": "command"
                 }
               ],
               "type": "lic",
@@ -269,12 +263,11 @@
     {
       "children": [
         {
-          "text": "No ideas of what to create?",
-          "bold": true
+          "text": "No Ideas?"
         }
       ],
-      "type": "p",
-      "id": "WHZvQ7QIolNfZwhMYPrbp"
+      "type": "h2",
+      "id": "w5jjnbCYlf3eO6-c7jNmV"
     },
     {
       "children": [
@@ -296,7 +289,7 @@
         }
       ],
       "type": "p",
-      "id": "w5jjnbCYlf3eO6-c7jNmV"
+      "id": "V05SvXfc2igToRFx5zXnS"
     },
     {
       "children": [
@@ -518,14 +511,14 @@
     {
       "children": [
         {
-          "text": "Use table data as an "
+          "text": "Use tables as an "
         },
         {
           "text": "input",
           "bold": true
         },
         {
-          "text": " into your calculations. "
+          "text": " for your calculations. "
         },
         {
           "text": "Right now, you won't be able to perform calculations within your table.",
@@ -617,7 +610,7 @@
           "id": "NmoGnavM-EONaBsFbOa9d"
         },
         {
-          "text": ". Assign a name to any value or calculation to create a named variable that can be "
+          "text": ". Assign a name to any value or calculation to create a variable that can be "
         },
         {
           "text": "reused",
@@ -680,7 +673,7 @@
     {
       "children": [
         {
-          "text": "You can specify custom or "
+          "text": "You can specify custom or use "
         },
         {
           "children": [
@@ -693,7 +686,7 @@
           "id": "E_dtyv97JHKYbExmtKcS4"
         },
         {
-          "text": " to any value inside a calculation block and convert between them. Check out this "
+          "text": " with any valueas as well as convert between them. Check out this "
         },
         {
           "children": [
@@ -784,7 +777,7 @@
           "id": "NmoGnavM-EONaBsFbOa9d"
         },
         {
-          "text": " to explore more complex capabilities! Check this example of a "
+          "text": " to explore more complex capabilities! Check this example of a more "
         },
         {
           "children": [
@@ -797,7 +790,7 @@
           "id": "6seboTRUfeN3pOteFLrNN"
         },
         {
-          "text": " built in Decipad"
+          "text": ""
         }
       ],
       "type": "p",
