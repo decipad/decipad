@@ -20,17 +20,17 @@ export type DisplayProps = {
 
 type DisplayType = 'quantitative' | 'temporal' | 'ordinal' | 'nominal';
 
-interface PlotSpec {
+export interface PlotSpec {
   mark: { type: PlotElement['markType']; tooltip: boolean };
   data: { name: 'table' };
   encoding: Record<EncodingKey, EncodingSpec>;
 }
 
-type AllowedPlotValue = string | boolean | number | Date;
+export type AllowedPlotValue = string | boolean | number | Date;
 
-type Row = Record<string, AllowedPlotValue>;
+export type Row = Record<string, AllowedPlotValue>;
 
-type PlotData = {
+export type PlotData = {
   table: Row[];
 };
 
