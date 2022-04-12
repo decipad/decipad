@@ -8,12 +8,10 @@ import { identifierNamePattern } from '../../utils/language';
 import { Caret } from '../../icons';
 
 const rightSlotStyles = css({
-  display: 'flex',
-  placeItems: 'stretch',
-  '> svg': {
-    height: '16px',
-    width: '16px',
-  },
+  display: 'grid',
+  alignItems: 'center',
+  width: '16px',
+  height: '16px',
 });
 
 type EditableTableHeaderProps = Pick<

@@ -33,17 +33,10 @@ const headerWrapperStyles = css({
 });
 
 const columnTypeStyles = css({
-  display: 'flex',
-  placeItems: 'stretch',
+  display: 'grid',
+  alignItems: 'center',
   width: '16px',
   height: '16px',
-});
-
-const iconWrapperStyles = css({
-  '> svg': {
-    height: '16px',
-    width: '16px',
-  },
 });
 
 export interface TableHeaderProps {
@@ -66,7 +59,7 @@ export const TableHeader = ({
     <th css={columnStyles} data-highlight={highlight}>
       <div css={headerWrapperStyles}>
         {icon ?? (
-          <span css={[columnTypeStyles, iconWrapperStyles]}>
+          <span css={columnTypeStyles}>
             <Icon />
           </span>
         )}
