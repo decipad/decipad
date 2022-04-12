@@ -94,9 +94,12 @@ export const createAutoFormatCodeBlockPlugin = createOnKeyDownPluginFactory({
 
         const [node, path] = entry as NodeEntry<CodeLineElement>;
 
-        if (node.children[0].text === '') {
+        const nodeText = node.children[0].text;
+
+        if (nodeText === '') {
           event.preventDefault();
           setNodes(editor, { type: ELEMENT_PARAGRAPH }, { at: path });
+          return;
         }
 
         const { lastFormattedBlock } = store;
@@ -104,11 +107,11 @@ export const createAutoFormatCodeBlockPlugin = createOnKeyDownPluginFactory({
         if (
           lastFormattedBlock &&
           node.id === lastFormattedBlock.id &&
-          node.children[0].text === lastFormattedBlock.text
+          nodeText === lastFormattedBlock.text
         ) {
           event.preventDefault();
           setNodes(editor, { type: ELEMENT_PARAGRAPH }, { at: path });
-          if (!node.children[0].text.endsWith('=')) {
+          if (!nodeText.endsWith('=')) {
             editor.insertText('=');
           }
           delete store.lastFormattedBlock;
