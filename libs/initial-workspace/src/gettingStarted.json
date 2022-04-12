@@ -30,7 +30,7 @@
     {
       "children": [
         {
-          "text": "Our journey of rethinking how people interact with data and numbers just began! You may run into bugs 🐞, glitches ⚡️ and missing features 🧐"
+          "text": "Our journey of reimagining how people interact with data and numbers just began! You may run into bugs 🐞, glitches ⚡️ and missing features 🧐"
         }
       ],
       "type": "p",
@@ -92,7 +92,8 @@
                   "text": " Just start writing. Use the menu that pops up when you select text to style your "
                 },
                 {
-                  "text": "text",
+                  "text": "it",
+                  "italic": true,
                   "bold": true
                 },
                 {
@@ -469,23 +470,23 @@
     {
       "children": [
         {
-          "text": ""
-        }
-      ],
-      "type": "input",
-      "variableName": "aNumber",
-      "value": "10",
-      "id": "jbVpth1l6eBPWOs33A6C5"
-    },
-    {
-      "children": [
+          "children": [
+            {
+              "text": "aNumber"
+            }
+          ],
+          "type": "caption"
+        },
         {
-          "text": "",
-          "bold": true
+          "children": [
+            {
+              "text": "10"
+            }
+          ],
+          "type": "exp"
         }
       ],
-      "type": "p",
-      "id": "f890qBjdNwmnARzWibtHi"
+      "type": "def"
     },
     {
       "children": [
@@ -684,7 +685,7 @@
           "id": "E_dtyv97JHKYbExmtKcS4"
         },
         {
-          "text": " with any value as well as convert between them. Check out this "
+          "text": " with any value, as well as convert between them. Check out this "
         },
         {
           "children": [
@@ -815,7 +816,7 @@
     {
       "children": [
         {
-          "text": "Table = {\n  Period = [\"Week 1\", \"Week 2\", \"Week 3\", \"Week 4\"]\n  TargetPace = round(grow(InitialPace, - WeeklyImprovementRate, Table.Period) in minutes/km, 2)\n  TargetTime = round(TargetPace * (Routes.Distance))\n}"
+          "text": "Table = {\n  Period = [\"Week 1\", \"Week 2\", \"Week 3\", \"Week 4\"]\n  TargetPace = round(grow(InitialPace, - WeeklyImprovementRate, Table.Period) in minutes/km, 2)\n  TargetTime = round(TargetPace * Routes.Distance)\n}"
         }
       ],
       "type": "code_line",
