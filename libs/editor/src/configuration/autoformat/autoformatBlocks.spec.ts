@@ -44,8 +44,15 @@ describe('a block', () => {
     editor.insertText('-');
     expect(editor.children).toMatchObject([{ type: ELEMENT_PARAGRAPH }]);
     editor.insertText('-');
+    expect(editor.children).toMatchObject([{ type: ELEMENT_HR }]);
+  });
+
+  it('can create an horizontal rule with tilde', () => {
+    editor.insertText('~');
     expect(editor.children).toMatchObject([{ type: ELEMENT_PARAGRAPH }]);
-    editor.insertText(' ');
+    editor.insertText('~');
+    expect(editor.children).toMatchObject([{ type: ELEMENT_PARAGRAPH }]);
+    editor.insertText('~');
     expect(editor.children).toMatchObject([{ type: ELEMENT_HR }]);
   });
 });

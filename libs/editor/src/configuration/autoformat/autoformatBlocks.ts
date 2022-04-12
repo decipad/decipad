@@ -37,7 +37,7 @@ export const autoformatBlocks: AutoformatRule[] = [
   {
     mode: 'block',
     type: ELEMENT_HR,
-    match: '---',
+    match: ['---', '—-', '~~~'],
     query: doesSelectionAllowTextStyling,
     format: (editor: TEditor): void => {
       const { path } = requireCollapsedSelection(editor);
