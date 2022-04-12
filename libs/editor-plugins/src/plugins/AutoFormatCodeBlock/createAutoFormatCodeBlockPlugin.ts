@@ -99,7 +99,6 @@ export const createAutoFormatCodeBlockPlugin = createOnKeyDownPluginFactory({
         if (nodeText === '') {
           event.preventDefault();
           setNodes(editor, { type: ELEMENT_PARAGRAPH }, { at: path });
-          return;
         }
 
         const { lastFormattedBlock } = store;
