@@ -44,6 +44,15 @@ it('normalizes empty table', () => {
             },
           ],
         },
+        {
+          type: ELEMENT_TR,
+          children: [
+            {
+              type: ELEMENT_TD,
+              children: [{ text: '' }],
+            },
+          ],
+        },
       ],
     },
   ]);
@@ -144,6 +153,15 @@ it('removes strange types of nodes inside a table', () => {
               cellType: {
                 kind: 'string',
               },
+              children: [{ text: '' }],
+            },
+          ],
+        },
+        {
+          type: ELEMENT_TR,
+          children: [
+            {
+              type: ELEMENT_TD,
               children: [{ text: '' }],
             },
           ],
@@ -406,4 +424,80 @@ it('makes th and td elements contain only text elements', () => {
   ]);
 });
 
-it.todo('makes table have at least one row');
+it('makes table have at least one row', () => {
+  editor.children = [
+    {
+      type: ELEMENT_TABLE,
+      children: [
+        {
+          type: ELEMENT_TABLE_CAPTION,
+          children: [{ text: '' }],
+        },
+        {
+          type: ELEMENT_TR,
+          children: [
+            {
+              type: ELEMENT_TH,
+              cellType: {
+                kind: 'string',
+              },
+              children: [{ text: 'colName1.1' }],
+            },
+            {
+              type: ELEMENT_TH,
+              cellType: {
+                kind: 'string',
+              },
+              children: [{ text: 'colName2' }],
+            },
+          ],
+        },
+      ],
+    } as TElement,
+  ];
+  Editor.normalize(editor, { force: true });
+
+  expect(editor.children).toMatchObject([
+    {
+      type: ELEMENT_TABLE,
+      children: [
+        {
+          type: ELEMENT_TABLE_CAPTION,
+          children: [{ text: '' }],
+        },
+        {
+          type: ELEMENT_TR,
+          children: [
+            {
+              type: ELEMENT_TH,
+              cellType: {
+                kind: 'string',
+              },
+              children: [{ text: 'colName1.1' }],
+            },
+            {
+              type: ELEMENT_TH,
+              cellType: {
+                kind: 'string',
+              },
+              children: [{ text: 'colName2' }],
+            },
+          ],
+        },
+        {
+          type: ELEMENT_TR,
+          children: [
+            {
+              type: ELEMENT_TD,
+              children: [{ text: '' }],
+            },
+            {
+              type: ELEMENT_TD,
+              children: [{ text: '' }],
+            },
+          ],
+        },
+      ],
+    },
+  ]);
+});

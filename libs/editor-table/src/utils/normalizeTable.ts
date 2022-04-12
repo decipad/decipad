@@ -237,6 +237,30 @@ const normalizeTableRowColumnCount = (
   return false;
 };
 
+const normalizeTableRowCount = (
+  editor: Editor,
+  [, path]: NodeEntry<Element>
+): boolean => {
+  const firstDataRowPath = [...path, 2];
+  if (!Editor.hasPath(editor, firstDataRowPath)) {
+    Transforms.insertNodes(
+      editor,
+      {
+        type: ELEMENT_TR,
+        children: [
+          {
+            type: ELEMENT_TD,
+            children: [{ text: '' }],
+          } as Node,
+        ],
+      } as Node,
+      { at: firstDataRowPath }
+    );
+    return true;
+  }
+  return false;
+};
+
 export const normalizeTable = (
   editor: Editor,
   entry: NodeEntry<TableElement>
@@ -245,6 +269,7 @@ export const normalizeTable = (
     normalizeTableStructure(editor, entry) ||
     normalizeTableHeaderRow(editor, entry) ||
     normalizeTableDataRows(editor, entry) ||
-    normalizeTableRowColumnCount(editor, entry)
+    normalizeTableRowColumnCount(editor, entry) ||
+    normalizeTableRowCount(editor, entry)
   );
 };
