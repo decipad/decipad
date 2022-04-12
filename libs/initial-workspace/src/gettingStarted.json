@@ -153,7 +153,7 @@
             {
               "children": [
                 {
-                  "text": "Insert a calculations:",
+                  "text": "Insert calculations:",
                   "bold": true
                 },
                 {
@@ -613,7 +613,7 @@
           "id": "NmoGnavM-EONaBsFbOa9d"
         },
         {
-          "text": ". Assign a name to any value or calculation to a create named variable that can be "
+          "text": ". Assign a name to any value or calculation to create a named variable that can be "
         },
         {
           "text": "reused",
@@ -689,19 +689,7 @@
           "id": "E_dtyv97JHKYbExmtKcS4"
         },
         {
-          "text": " to any value inside a calculation block. Easily convert between Decipad supported units. If we don't support a unit you need, create your "
-        },
-        {
-          "children": [
-            {
-              "text": "own conversion"
-            }
-          ],
-          "type": "a",
-          "url": "https://alpha.decipad.com/docs/language/units/#custom-conversions"
-        },
-        {
-          "text": " 🤯. Check out this "
+          "text": " to any value inside a calculation block and convert between them. Check out this "
         },
         {
           "children": [
@@ -779,7 +767,7 @@
     {
       "children": [
         {
-          "text": "Build a table using the Decipad language to explore more complex capabilities like calculations! See this example of a "
+          "text": "Build a table using the Decipad Language to explore more complex capabilities! Check this example of a "
         },
         {
           "children": [
@@ -792,7 +780,16 @@
           "id": "6seboTRUfeN3pOteFLrNN"
         },
         {
-          "text": " built in Decipad. To learn more about our language, check our "
+          "text": " built in Decipad"
+        }
+      ],
+      "type": "p",
+      "id": "_1kmG_oRO32OIlb7CoCcG"
+    },
+    {
+      "children": [
+        {
+          "text": "Learn more about our language on our "
         },
         {
           "children": [
@@ -808,7 +805,7 @@
         }
       ],
       "type": "p",
-      "id": "_1kmG_oRO32OIlb7CoCcG"
+      "id": "WIAcXVgKBJ4IbRoGIKls4"
     },
     {
       "children": [
