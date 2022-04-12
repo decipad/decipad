@@ -465,7 +465,7 @@
     {
       "children": [
         {
-          "text": "Add widgets to you notebooks, and everyone will be able to interact with your model when you publish it."
+          "text": "Add widgets to your notebooks, and everyone will be able to interact with your model when you publish it."
         }
       ],
       "type": "p",
@@ -590,7 +590,7 @@
           "bold": true
         },
         {
-          "text": " to instert a calculation block",
+          "text": " to insert a calculation block",
           "bold": true
         }
       ],
@@ -666,7 +666,7 @@
     {
       "children": [
         {
-          "text": "Convert units effertlessly",
+          "text": "Convert units effortlessly",
           "bold": true
         }
       ],
@@ -792,7 +792,7 @@
           "id": "6seboTRUfeN3pOteFLrNN"
         },
         {
-          "text": " built in Decipad. To Learn more about our language check our "
+          "text": " built in Decipad. To learn more about our language, check our "
         },
         {
           "children": [
