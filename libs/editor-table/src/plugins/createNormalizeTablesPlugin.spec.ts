@@ -153,14 +153,14 @@ it('removes strange types of nodes inside a table', () => {
   ]);
 });
 
-it('inserts makes all rows the same size as header row', () => {
+it('makes all rows the same size as header row', () => {
   editor.children = [
     {
       type: ELEMENT_TABLE,
       children: [
         {
           type: ELEMENT_TABLE_CAPTION,
-          children: [{ text: '' }],
+          children: [{ text: 'varName' }],
         },
         {
           type: ELEMENT_TR,
@@ -218,7 +218,7 @@ it('inserts makes all rows the same size as header row', () => {
       children: [
         {
           type: ELEMENT_TABLE_CAPTION,
-          children: [{ text: '' }],
+          children: [{ text: 'varName' }],
         },
         {
           type: ELEMENT_TR,
@@ -269,3 +269,141 @@ it('inserts makes all rows the same size as header row', () => {
     },
   ]);
 });
+
+it('makes th and td elements contain only text elements', () => {
+  editor.children = [
+    {
+      type: ELEMENT_TABLE,
+      children: [
+        {
+          type: ELEMENT_TABLE_CAPTION,
+          children: [{ text: '' }],
+        },
+        {
+          type: ELEMENT_TR,
+          children: [
+            {
+              type: ELEMENT_TH,
+              cellType: {
+                kind: 'string',
+              },
+              children: [
+                {
+                  type: ELEMENT_PARAGRAPH,
+                  children: [{ text: 'colName1.1' }],
+                },
+                {
+                  type: ELEMENT_PARAGRAPH,
+                  children: [{ text: 'colName1.2' }],
+                },
+              ],
+            },
+            {
+              type: ELEMENT_TH,
+              cellType: {
+                kind: 'string',
+              },
+              children: [
+                {
+                  type: ELEMENT_PARAGRAPH,
+                  children: [{ text: 'colName2' }],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          type: ELEMENT_TR,
+          children: [
+            {
+              type: ELEMENT_TD,
+              children: [
+                {
+                  type: ELEMENT_PARAGRAPH,
+                  children: [{ text: 'value 1.1' }],
+                },
+                {
+                  type: ELEMENT_PARAGRAPH,
+                  children: [{ text: 'value 1.2' }],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          type: ELEMENT_TR,
+          children: [
+            {
+              type: ELEMENT_TD,
+              children: [{ text: 'value 2.1' }],
+            },
+            {
+              type: ELEMENT_TD,
+              children: [{ text: 'value 2.2' }],
+            },
+          ],
+        },
+      ],
+    } as TElement,
+  ];
+  Editor.normalize(editor, { force: true });
+
+  expect(editor.children).toMatchObject([
+    {
+      type: ELEMENT_TABLE,
+      children: [
+        {
+          type: ELEMENT_TABLE_CAPTION,
+          children: [{ text: '' }],
+        },
+        {
+          type: ELEMENT_TR,
+          children: [
+            {
+              type: ELEMENT_TH,
+              cellType: {
+                kind: 'string',
+              },
+              children: [{ text: 'colName1.1' }],
+            },
+            {
+              type: ELEMENT_TH,
+              cellType: {
+                kind: 'string',
+              },
+              children: [{ text: 'colName2' }],
+            },
+          ],
+        },
+        {
+          type: ELEMENT_TR,
+          children: [
+            {
+              type: ELEMENT_TD,
+              children: [{ text: 'value 1.1' }],
+            },
+            {
+              type: ELEMENT_TD,
+              children: [{ text: '' }],
+            },
+          ],
+        },
+        {
+          type: ELEMENT_TR,
+          children: [
+            {
+              type: ELEMENT_TD,
+              children: [{ text: 'value 2.1' }],
+            },
+            {
+              type: ELEMENT_TD,
+              children: [{ text: 'value 2.2' }],
+            },
+          ],
+        },
+      ],
+    },
+  ]);
+});
+
+it.todo('makes table have at least one row');

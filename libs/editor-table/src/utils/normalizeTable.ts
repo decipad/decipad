@@ -15,6 +15,8 @@ import {
   NodeEntry,
   Transforms,
   Node,
+  Path,
+  Text,
 } from 'slate';
 
 const normalizeTableStructure = (
@@ -78,6 +80,43 @@ const normalizeTableStructure = (
   return false;
 };
 
+const normalizeTableHeaderCell = (
+  editor: Editor,
+  path: Path,
+  th: BaseElement
+): boolean => {
+  if (th.type !== ELEMENT_TH) {
+    const replaceWith: Partial<TableHeaderElement> = {
+      type: ELEMENT_TH,
+    };
+    Transforms.setNodes(editor, replaceWith, {
+      at: path,
+    });
+    return true;
+  }
+
+  if (!(th as TableHeaderElement).cellType) {
+    const insert: Partial<TableHeaderElement> = {
+      cellType: { kind: 'string' },
+    };
+    Transforms.setNodes(editor, insert, {
+      at: path,
+    });
+    return true;
+  }
+
+  let childIndex = -1;
+  for (const el of th.children || []) {
+    childIndex += 1;
+    if (!Text.isText(el)) {
+      Transforms.unwrapNodes(editor, { at: [...path, childIndex] });
+      return true;
+    }
+  }
+
+  return false;
+};
+
 const normalizeTableHeaderRow = (
   editor: Editor,
   [node, path]: NodeEntry<Element>
@@ -91,25 +130,11 @@ const normalizeTableHeaderRow = (
     return true;
   }
 
+  let thIndex = -1;
   for (const th of headerRow.children as BaseElement[]) {
-    const thPath = [...headerRowPath, 0];
-    if (th.type !== ELEMENT_TH) {
-      const replaceWith: Partial<TableHeaderElement> = {
-        type: ELEMENT_TH,
-      };
-      Transforms.setNodes(editor, replaceWith, {
-        at: thPath,
-      });
-      return true;
-    }
-
-    if (!(th as TableHeaderElement).cellType) {
-      const insert: Partial<TableHeaderElement> = {
-        cellType: { kind: 'string' },
-      };
-      Transforms.setNodes(editor, insert, {
-        at: thPath,
-      });
+    thIndex += 1;
+    const thPath = [...headerRowPath, thIndex];
+    if (normalizeTableHeaderCell(editor, thPath, th)) {
       return true;
     }
   }
@@ -126,6 +151,15 @@ const normalizeTableDataCell = (
       at: path,
     });
     return true;
+  }
+
+  let childIndex = -1;
+  for (const el of node.children || []) {
+    childIndex += 1;
+    if (!Text.isText(el)) {
+      Transforms.unwrapNodes(editor, { at: [...path, childIndex] });
+      return true;
+    }
   }
 
   return false;
