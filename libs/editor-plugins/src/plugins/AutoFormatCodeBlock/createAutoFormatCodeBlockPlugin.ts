@@ -9,7 +9,7 @@ import {
 import { tokenize } from '@decipad/language';
 import { pluginStore } from '@decipad/editor-utils';
 import { getBlockAbove, setNodes } from '@udecode/plate';
-import { NodeEntry } from 'slate';
+import { NodeEntry, Node } from 'slate';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
 
 type LastFormattedBlock = null | {
@@ -94,7 +94,7 @@ export const createAutoFormatCodeBlockPlugin = createOnKeyDownPluginFactory({
 
         const [node, path] = entry as NodeEntry<CodeLineElement>;
 
-        const nodeText = node.children[0].text;
+        const nodeText = Node.string(node);
 
         if (nodeText === '') {
           event.preventDefault();
