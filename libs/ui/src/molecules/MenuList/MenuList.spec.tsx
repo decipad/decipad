@@ -59,8 +59,8 @@ describe('the dropdown root MenuList', () => {
         {null}
       </MenuList>
     );
-    userEvent.click(getByText('trigger'), undefined, {
-      skipPointerEventsCheck: true,
+    userEvent.click(getByText('trigger'), {
+      pointerEventsCheck: 0,
     });
     expect(handleChangeOpen).toHaveBeenLastCalledWith(true);
   });
@@ -136,8 +136,8 @@ describe('the non-root MenuList', () => {
     );
     expect(queryByText('nested item')).not.toBeInTheDocument();
 
-    userEvent.click(getByText('item'), undefined, {
-      skipPointerEventsCheck: true,
+    userEvent.click(getByText('item'), {
+      pointerEventsCheck: 0,
     });
     expect(getByText('nested item')).toBeInTheDocument();
   });

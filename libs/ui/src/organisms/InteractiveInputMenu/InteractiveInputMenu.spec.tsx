@@ -36,11 +36,11 @@ describe.each([
       <InteractiveInputMenu {...props} {...testProp} />
     );
 
-    userEvent.click(await findByText(/trigger/i), undefined, {
-      skipPointerEventsCheck: true,
+    userEvent.click(await findByText(/trigger/i), {
+      pointerEventsCheck: 0,
     });
-    userEvent.click(await findByText(text), undefined, {
-      skipPointerEventsCheck: true,
+    userEvent.click(await findByText(text), {
+      pointerEventsCheck: 0,
     });
     expect(testProp[prop]).toHaveBeenCalledTimes(1);
   });
