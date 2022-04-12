@@ -9,13 +9,10 @@ import {
   PlatePlugin,
   PlateProps,
 } from '@udecode/plate';
-import { DndProvider } from 'react-dnd';
-import { HTML5Backend } from 'react-dnd-html5-backend';
 import { Caption } from './Caption';
 
 let plateProps: PlateProps;
 let editor: PlateEditor;
-let wrapper: React.FC;
 beforeEach(() => {
   const inputPlugin: PlatePlugin = {
     key: ELEMENT_CAPTION,
@@ -34,16 +31,10 @@ beforeEach(() => {
     ],
   };
   editor = createPlateEditor(plateProps);
-
-  wrapper = ({ children }) => (
-    <DndProvider backend={HTML5Backend}>{children}</DndProvider>
-  );
 });
 
 it('renders the element properties', () => {
-  const { getByText } = render(<Plate {...plateProps} editor={editor} />, {
-    wrapper,
-  });
+  const { getByText } = render(<Plate {...plateProps} editor={editor} />);
 
   expect(getByText('var')).toBeVisible();
 });
