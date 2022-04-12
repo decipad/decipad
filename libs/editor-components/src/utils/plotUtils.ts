@@ -64,13 +64,9 @@ const displayPropsToEncoding: Record<string, EncodingKey> = {
   thetaColumnName: 'theta',
 };
 
-const relevantDataDisplayProps: Array<keyof DisplayProps> = [
-  'xColumnName',
-  'yColumnName',
-  'sizeColumnName',
-  'colorColumnName',
-  'thetaColumnName',
-];
+const relevantDataDisplayProps: Array<keyof DisplayProps> = Object.keys(
+  displayPropsToEncoding
+) as Array<keyof DisplayProps>;
 
 function encodingTypeForColumnType(type: SerializedType): DisplayType {
   switch (type.kind) {
@@ -141,29 +137,32 @@ export function specFromType(
     (index) => (index >= 0 && type.columnTypes[index]) || undefined
   );
 
-  const encoding = relevantDataDisplayProps.reduce((encodings, key) => {
-    const channelKey = displayPropsToEncoding[key];
-    const columnName = displayProps[key];
-    if (!columnName) {
-      return encodings;
-    }
-    const columnIndex = columnNames.indexOf(columnName);
-    const columnType = columnTypes[columnIndex];
-    if (columnType) {
-      // eslint-disable-next-line no-param-reassign
-      encodings[channelKey] = {
-        field: columnNames[columnIndex],
-        type: encodingTypeForColumnType(columnType),
-        title: columnTitle(columnName, columnType),
-        timeUnit:
-          columnType.kind === 'date'
-            ? displayTimeUnitType(columnType)
-            : undefined,
-      };
-    }
+  const encoding = relevantDataDisplayProps.reduce(
+    (encodings, specPropName) => {
+      const columnName = displayProps[specPropName];
+      if (!columnName) {
+        return encodings;
+      }
+      const columnIndex = columnNames.indexOf(columnName);
+      const columnType = columnTypes[columnIndex];
+      if (columnType) {
+        const channelKey = displayPropsToEncoding[specPropName];
+        // eslint-disable-next-line no-param-reassign
+        encodings[channelKey] = {
+          field: columnNames[columnIndex],
+          type: encodingTypeForColumnType(columnType),
+          title: columnTitle(columnName, columnType),
+          timeUnit:
+            columnType.kind === 'date'
+              ? displayTimeUnitType(columnType)
+              : undefined,
+        };
+      }
 
-    return encodings;
-  }, {} as Record<EncodingKey, EncodingSpec>);
+      return encodings;
+    },
+    {} as Record<EncodingKey, EncodingSpec>
+  );
 
   return {
     mark: { type: displayProps.markType, tooltip: true },
