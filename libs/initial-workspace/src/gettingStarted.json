@@ -12,7 +12,7 @@
     {
       "children": [
         {
-          "text": "Decipad is a notebook where you can write, perform calculations and build models in a more human way. We're excited to see what you create!"
+          "text": "Decipad is a notebook where you can write, perform calculations and build models."
         }
       ],
       "type": "p",
@@ -103,9 +103,6 @@
                   "underline": true
                 },
                 {
-                  "text": " "
-                },
-                {
                   "text": "like",
                   "code": true
                 }
@@ -126,21 +123,21 @@
                   "bold": true
                 },
                 {
-                  "text": "Type "
+                  "text": "Type"
                 },
                 {
                   "text": "/",
                   "code": true
                 },
                 {
-                  "text": " and select "
+                  "text": "and select"
                 },
                 {
                   "text": "Number Fields",
                   "code": true
                 },
                 {
-                  "text": " to add an input users can interact."
+                  "text": "to add an input users can interact"
                 }
               ],
               "type": "lic"
@@ -157,14 +154,14 @@
                   "bold": true
                 },
                 {
-                  "text": " Hit "
+                  "text": " Hit"
                 },
                 {
                   "text": "/",
                   "code": true
                 },
                 {
-                  "text": "  and add numbers and calculations to your notebook using the "
+                  "text": "and add numbers and calculations to your notebook using the "
                 },
                 {
                   "children": [
@@ -177,7 +174,7 @@
                   "id": "u_iYHcIIENk-GFe7rD4U8"
                 },
                 {
-                  "text": "."
+                  "text": ""
                 }
               ],
               "type": "lic",
@@ -196,14 +193,7 @@
                   "bold": true
                 },
                 {
-                  "text": " Enhance your notebook with additional data by using the "
-                },
-                {
-                  "text": "/",
-                  "code": true
-                },
-                {
-                  "text": " command. Or, build a "
+                  "text": " Enhance your notebook with additional data by placing a "
                 },
                 {
                   "children": [
@@ -213,10 +203,30 @@
                   ],
                   "type": "a",
                   "url": "https://alpha.decipad.com/docs/data-organization/tables",
-                  "id": "HFE5olDOqzEtVJ2cq93xM"
+                  "id": "DHW5E7CKssTAVMZa5N4fr"
                 },
                 {
-                  "text": " from scratch using the language."
+                  "text": " with the"
+                },
+                {
+                  "text": "/",
+                  "code": true
+                },
+                {
+                  "text": "command. Or, build one from scratch with the "
+                },
+                {
+                  "children": [
+                    {
+                      "text": "Decipad Language"
+                    }
+                  ],
+                  "type": "a",
+                  "url": "https://alpha.decipad.com/docs/language",
+                  "id": "u_iYHcIIENk-GFe7rD4U8"
+                },
+                {
+                  "text": ""
                 }
               ],
               "type": "lic",
@@ -235,20 +245,14 @@
                   "bold": true
                 },
                 {
-                  "text": " Enable a public link, anyone with the link can view. Don't forget to share with us on "
+                  "text": " Generate a public link with the"
                 },
                 {
-                  "children": [
-                    {
-                      "text": "Discord"
-                    }
-                  ],
-                  "type": "a",
-                  "url": "https://discord.com/invite/HwDMqwbGmc",
-                  "id": "dR-RJex2Ww-uffVLRgucq"
+                  "text": "Share",
+                  "code": true
                 },
                 {
-                  "text": " (if you can)!﻿"
+                  "text": "button. We're excited to see what you create!"
                 }
               ],
               "type": "lic",
@@ -450,7 +454,7 @@
           "bold": true
         },
         {
-          "text": " /",
+          "text": "/",
           "code": true,
           "bold": true
         },
@@ -499,7 +503,7 @@
           "bold": true
         },
         {
-          "text": " /",
+          "text": "/",
           "code": true,
           "bold": true
         },
@@ -514,7 +518,7 @@
     {
       "children": [
         {
-          "text": "You can use table data as an "
+          "text": "Use table data as an "
         },
         {
           "text": "input",
@@ -585,7 +589,7 @@
           "bold": true
         },
         {
-          "text": " /",
+          "text": "/",
           "code": true,
           "bold": true
         },
@@ -605,7 +609,7 @@
         {
           "children": [
             {
-              "text": "Decipad language"
+              "text": "Decipad Language"
             }
           ],
           "type": "a",
@@ -676,7 +680,7 @@
     {
       "children": [
         {
-          "text": "You can add custom or "
+          "text": "You can specify custom or "
         },
         {
           "children": [
@@ -767,7 +771,20 @@
     {
       "children": [
         {
-          "text": "Build a table using the Decipad Language to explore more complex capabilities! Check this example of a "
+          "text": "Build a table using the "
+        },
+        {
+          "children": [
+            {
+              "text": "Decipad Language"
+            }
+          ],
+          "type": "a",
+          "url": "https://alpha.decipad.com/docs/language",
+          "id": "NmoGnavM-EONaBsFbOa9d"
+        },
+        {
+          "text": " to explore more complex capabilities! Check this example of a "
         },
         {
           "children": [
@@ -785,27 +802,6 @@
       ],
       "type": "p",
       "id": "_1kmG_oRO32OIlb7CoCcG"
-    },
-    {
-      "children": [
-        {
-          "text": "Learn more about our language on our "
-        },
-        {
-          "children": [
-            {
-              "text": "documentation"
-            }
-          ],
-          "type": "a",
-          "url": "https://alpha.decipad.com/docs"
-        },
-        {
-          "text": "."
-        }
-      ],
-      "type": "p",
-      "id": "WIAcXVgKBJ4IbRoGIKls4"
     },
     {
       "children": [
