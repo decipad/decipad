@@ -62,7 +62,7 @@ expression    -> overExp                                {% id %}
 expression    -> fetchData                              {% id %}
 
 overExp       -> asExp                                  {% id %}
-overExp       -> asExp _ "over" _ genericIdentifier     {%
+overExp       -> overExp _ "over" _ genericIdentifier     {%
                                                         (d) => {
                                                           return addArrayLoc({
                                                             type: 'directive',
