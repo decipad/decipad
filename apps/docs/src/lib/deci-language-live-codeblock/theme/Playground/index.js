@@ -6,7 +6,7 @@ import { nanoid } from 'nanoid';
 // eslint-disable-next-line import/no-unresolved
 import useIsBrowser from '@docusaurus/useIsBrowser';
 // eslint-disable-next-line import/no-unresolved
-import { usePrismTheme } from '@docusaurus/theme-utils';
+import { usePrismTheme } from '@docusaurus/theme-commn';
 import styles from './styles.module.css';
 
 // global shenanigans
