@@ -6,7 +6,12 @@
 
 > All the things Deci.
 
-## Preparation
+# TOC
+
+- [Setup](#set-up)
+- [Development cycle](docs/DEVELOPMENT.md)
+
+## Set up
 
 For you to be able to run Deci locally, you need to have Node.js version 14.x installed.
 
@@ -245,7 +250,3 @@ If you need to add or change a query, you need to add or change a file in `libs/
 If you add or change a file in `libs/queries/src/lib`, you'll need to re-run the `yarn build:graphql:queries` command to (re)generate the Typescript files.
 
 If you're adding a file to You may also need to `libs/queries/src/lib/operations/{mutations,queries}`, you'll also need to export it in `libs/queries/src/lib/index.ts`, so that the client code may use it.
-
-## Sub-package documentation
-
-- [backend](apps/backend/README.md)
