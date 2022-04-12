@@ -5,6 +5,7 @@ import {
   createNormalizeRichTextBlockPlugin,
   createNormalizePlainTextBlockPlugin,
   createNormalizeCodeBlockPlugin,
+  createNormalizeCodeLinePlugin,
   createNormalizeColumnsPlugin,
   createNormalizeListPlugin,
   createNormalizeLinkPlugin,
@@ -15,13 +16,11 @@ import {
   createAutoFormatCodeBlockPlugin,
   createAutoPairsPlugin,
   createLinkPlugin,
-  createInputPlugin,
   createCodeBlockPlugin,
   createCodeVariableHighlightPlugin,
   createSyntaxErrorHighlightPlugin,
   createLayoutColumnsPlugin,
   createPlotPlugin,
-  createNormalizeCodeLinePlugin,
   createCalloutPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
@@ -93,8 +92,7 @@ export const plugins = createPlugins(
     createSyntaxErrorHighlightPlugin(),
     createAutoPairsPlugin(),
 
-    // inputs
-    createInputPlugin(),
+    // tables
     createTablePlugin(),
 
     // plots

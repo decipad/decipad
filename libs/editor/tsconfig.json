@@ -17,6 +17,7 @@
     { "path": "../slate-react-utils" },
     { "path": "../editor-language-elements" },
     { "path": "../editor-components" },
-    { "path": "../editor-table" }
+    { "path": "../editor-table" },
+    { "path": "../editor-variable-def" }
   ]
 }

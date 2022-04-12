@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@apollo/client';
-import { useToast } from '@decipad/react-contexts';
+import { useToast } from '@decipad/toast';
 import {
   GetPadById,
   GetPadByIdVariables,
@@ -31,8 +31,9 @@ export const useNotebookTitlePlugin = ({
     variables: { id: notebookId },
   });
 
-  const [renameNotebook] =
-    useMutation<RenamePad, RenamePadVariables>(RENAME_PAD);
+  const [renameNotebook] = useMutation<RenamePad, RenamePadVariables>(
+    RENAME_PAD
+  );
   const remoteTitle = data?.getPadById?.name;
 
   const setNewTitle = useCallback(

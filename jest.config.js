@@ -26,5 +26,6 @@ module.exports = {
     '<rootDir>/libs/editor-plugins',
     '<rootDir>/libs/editor-language-elements',
     '<rootDir>/libs/editor-table',
+    '<rootDir>/libs/editor-variable-def',
   ],
 };
