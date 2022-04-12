@@ -157,6 +157,43 @@
             {
               "children": [
                 {
+                  "text": "Build a table:",
+                  "bold": true
+                },
+                {
+                  "text": " Enhance your notebook with additional data by placing a "
+                },
+                {
+                  "children": [
+                    {
+                      "text": "table"
+                    }
+                  ],
+                  "type": "a",
+                  "url": "https://alpha.decipad.com/docs/data-organization/tables",
+                  "id": "DHW5E7CKssTAVMZa5N4fr"
+                },
+                {
+                  "text": " with the"
+                },
+                {
+                  "text": "/",
+                  "code": true
+                },
+                {
+                  "text": "command"
+                }
+              ],
+              "type": "lic"
+            }
+          ],
+          "type": "li"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
                   "text": "Insert calculations:",
                   "bold": true
                 },
@@ -190,45 +227,6 @@
           ],
           "type": "li",
           "id": "amZur1ZdVsSyB4mUbF7_n"
-        },
-        {
-          "children": [
-            {
-              "children": [
-                {
-                  "text": "Build a table:",
-                  "bold": true
-                },
-                {
-                  "text": " Enhance your notebook with additional data by placing a "
-                },
-                {
-                  "children": [
-                    {
-                      "text": "table"
-                    }
-                  ],
-                  "type": "a",
-                  "url": "https://alpha.decipad.com/docs/data-organization/tables",
-                  "id": "DHW5E7CKssTAVMZa5N4fr"
-                },
-                {
-                  "text": " with the"
-                },
-                {
-                  "text": "/",
-                  "code": true
-                },
-                {
-                  "text": "command"
-                }
-              ],
-              "type": "lic",
-              "id": "bR4SmDy2ddjszftWicSQr"
-            }
-          ],
-          "type": "li",
-          "id": "91XseSkveFxxIt1ixjRF6"
         },
         {
           "children": [
@@ -686,7 +684,7 @@
           "id": "E_dtyv97JHKYbExmtKcS4"
         },
         {
-          "text": " with any valueas as well as convert between them. Check out this "
+          "text": " with any value as well as convert between them. Check out this "
         },
         {
           "children": [
@@ -830,7 +828,7 @@
         }
       ],
       "type": "p",
-      "id": "iNxhdZlStdo_ulNM7RcrS"
+      "id": "An8nkiqhzRsnJLoPgs2MM"
     },
     {
       "children": [
