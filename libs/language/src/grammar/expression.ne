@@ -139,7 +139,7 @@ divMulOp           -> divMulOp ref                      {% implicitMultHandler %
 divMulOp           -> divMulOp __  ofExp                {% implicitMultHandler %}
 
 ofExp         -> powOp                                  {% id %}
-ofExp         -> powOp _ "of" _ genericIdentifier       {%
+ofExp         -> ofExp _ "of" _ genericIdentifier       {%
                                                         (d) => {
                                                           return addArrayLoc({
                                                             type: 'directive',
