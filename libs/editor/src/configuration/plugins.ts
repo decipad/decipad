@@ -5,6 +5,7 @@ import {
   createNormalizeRichTextBlockPlugin,
   createNormalizePlainTextBlockPlugin,
   createNormalizeCodeBlockPlugin,
+  createNormalizeCodeLinePlugin,
   createNormalizeColumnsPlugin,
   createNormalizeListPlugin,
   createNormalizeLinkPlugin,
@@ -14,16 +15,15 @@ import {
   createMarksPlugins,
   createAutoFormatCodeBlockPlugin,
   createAutoPairsPlugin,
-  createLinkPlugin,
-  createInputPlugin,
   createInteractiveTablePlugin,
+  createLinkPlugin,
   createCodeBlockPlugin,
   createCodeVariableHighlightPlugin,
   createSyntaxErrorHighlightPlugin,
   createLayoutColumnsPlugin,
   createPlotPlugin,
-  createNormalizeCodeLinePlugin,
   createCalloutPlugin,
+  createDividerPlugin,
 } from '@decipad/editor-plugins';
 import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import {
@@ -56,6 +56,7 @@ export const plugins = createPlugins(
     createHeadingPlugin({ options: { levels: 3 } }),
     createListPlugin(),
     createCalloutPlugin(),
+    createDividerPlugin(),
 
     // Layout blocks
     createLayoutColumnsPlugin(),
@@ -94,7 +95,6 @@ export const plugins = createPlugins(
     createAutoPairsPlugin(),
 
     // inputs
-    createInputPlugin(),
     createInteractiveTablePlugin(),
 
     // plots

@@ -2,6 +2,7 @@ import { css } from '@emotion/react';
 import { Meta } from '@storybook/react';
 import * as textExports from './text';
 import {
+  banner,
   code,
   display,
   h1,
@@ -15,9 +16,14 @@ import {
   p14Medium,
   p14Regular,
   p15Medium,
+  p15Regular,
   p16Regular,
+  p18Regular,
+  p20Medium,
   p24Bold,
   p32Medium,
+  p8Regular,
+  p8Medium,
 } from './text';
 // eslint-disable-next-line import/no-self-import
 import * as storyExports from './text.stories';
@@ -32,6 +38,9 @@ export default {
   },
 } as Meta;
 
+export const Banner: React.FC = ({ children }) => (
+  <h1 css={css(banner)}>{children}</h1>
+);
 export const Display: React.FC = ({ children }) => (
   <h1 css={css(display)}>{children}</h1>
 );
@@ -40,6 +49,12 @@ export const H2: React.FC = ({ children }) => <h2 css={css(h2)}>{children}</h2>;
 
 export const P12Regular: React.FC = ({ children }) => (
   <p css={css(p12Regular)}>{children}</p>
+);
+export const P8Regular: React.FC = ({ children }) => (
+  <p css={css(p8Regular)}>{children}</p>
+);
+export const P8Medium: React.FC = ({ children }) => (
+  <p css={css(p8Medium)}>{children}</p>
 );
 export const P12Medium: React.FC = ({ children }) => (
   <p css={css(p12Medium)}>{children}</p>
@@ -62,6 +77,9 @@ export const P14Regular: React.FC = ({ children }) => (
 export const P14Medium: React.FC = ({ children }) => (
   <p css={css(p14Medium)}>{children}</p>
 );
+export const P15Regular: React.FC = ({ children }) => (
+  <p css={css(p15Regular)}>{children}</p>
+);
 export const P15Medium: React.FC = ({ children }) => (
   <p css={css(p15Medium)}>{children}</p>
 );
@@ -70,6 +88,12 @@ export const P16Regular: React.FC = ({ children }) => (
 );
 export const P16Bold: React.FC = ({ children }) => (
   <p css={css(p16Regular)}>{children}</p>
+);
+export const P18Regular: React.FC = ({ children }) => (
+  <p css={css(p18Regular)}>{children}</p>
+);
+export const P20Medium: React.FC = ({ children }) => (
+  <p css={css(p20Medium)}>{children}</p>
 );
 export const P24Bold: React.FC = ({ children }) => (
   <p css={css(p24Bold)}>{children}</p>
@@ -85,7 +109,7 @@ export const Code: React.FC = ({ children }) => (
 // make sure all types of text are covered by stories
 if (
   Object.keys(storyExports).filter((name) => name !== 'default').length !==
-  Object.keys(textExports).filter((name) => name !== 'globalTextStyles').length
+  Object.keys(textExports).filter((name) => name !== 'GlobalTextStyles').length
 )
   console.error(
     'Not all text styles covered by stories! Text style exports:',
