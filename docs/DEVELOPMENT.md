@@ -105,3 +105,7 @@ The final state should be:
 
 - Cloudformation stack removed without leaking resources
 - S3 bucket removed
+
+## Resources
+
+- [Cheat sheet](CHEAT_SHEET.md)
