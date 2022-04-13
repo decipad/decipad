@@ -33,7 +33,7 @@ export function useSafeState<S>(
   const [state, setState] = useState<S | undefined>(initialState);
 
   const setSafeState = useCallback(
-    (value) => {
+    (value: S) => {
       if (mounted.current) {
         setState(value);
       }
