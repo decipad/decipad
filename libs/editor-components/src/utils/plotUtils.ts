@@ -21,11 +21,25 @@ export type DisplayProps = {
 
 type DisplayType = 'quantitative' | 'temporal' | 'ordinal' | 'nominal';
 
+type Interpolate =
+  | 'linear'
+  | 'linear-closed'
+  | 'step'
+  | 'basis'
+  | 'basis-open'
+  | 'basis-closed'
+  | 'cardinal'
+  | 'cardinal-closed'
+  | 'bundle';
 export interface PlotSpec {
   mark: {
     type: PlotElement['markType'];
     tooltip: boolean;
     cornerRadiusEnd?: number;
+    interpolate?: Interpolate;
+    point?: boolean;
+    theta?: number;
+    innerRadius?: number;
   };
   data: { name: 'table' };
   encoding: Record<EncodingKey, EncodingSpec>;
@@ -283,17 +297,20 @@ export function enhanceSpecFromWideData(
   spec: PlotSpec,
   data: PlotData
 ): PlotSpec {
-  for (const encValue of Object.values(spec?.encoding)) {
-    if (encValue) {
-      const { field } = encValue;
-      const domain = findWideDataDomain(field, data.table);
-      if (domain) {
-        if (!encValue.scale) {
-          encValue.scale = {};
+  if (spec.mark.type !== 'arc') {
+    for (const encValue of Object.values(spec?.encoding)) {
+      if (encValue) {
+        const { field } = encValue;
+        const domain = findWideDataDomain(field, data.table);
+        if (domain) {
+          if (!encValue.scale) {
+            encValue.scale = {};
+          }
+          encValue.scale.domain = domain;
         }
-        encValue.scale.domain = domain;
       }
     }
   }
+
   return spec;
 }

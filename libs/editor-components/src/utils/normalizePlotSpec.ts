@@ -56,8 +56,32 @@ export const normalizePlotSpec = (
     if (spec.encoding.size) {
       spec.encoding.size = undefined;
     }
+    if (!spec.mark.theta) {
+      spec.mark.theta = 0;
+    }
+    if (!spec.mark.innerRadius) {
+      spec.mark.innerRadius = 50;
+    }
+    if (spec.encoding.theta?.scale) {
+      spec.encoding.theta.scale = undefined;
+    }
   } else if (spec.encoding.theta) {
     spec.encoding.theta = undefined;
+  }
+
+  if (spec.mark.type === 'line' || spec.mark.type === 'area') {
+    if (!spec.mark.point) {
+      spec.mark.point = true;
+    }
+    if (!spec.mark.interpolate) {
+      spec.mark.interpolate = 'linear';
+    }
+    if (spec.encoding.color) {
+      spec.encoding.color = undefined;
+    }
+    if (spec.encoding.size) {
+      spec.encoding.size = undefined;
+    }
   }
 
   if (spec.mark.type === 'bar' && !spec.mark.cornerRadiusEnd) {
