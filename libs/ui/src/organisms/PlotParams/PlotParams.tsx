@@ -140,33 +140,53 @@ export const PlotParams = ({
       <SelectInput labelText="Chart" setValue={setMarkType} value={markType}>
         {markTypeOptions}
       </SelectInput>
-      <SelectInput labelText="x" setValue={setXColumnName} value={xColumnName}>
-        {columnOptions}
-      </SelectInput>
-      <SelectInput labelText="y" setValue={setYColumnName} value={yColumnName}>
-        {columnOptions}
-      </SelectInput>
-      <SelectInput
-        labelText="Sizes"
-        setValue={setSizeColumnName}
-        value={sizeColumnName}
-      >
-        {columnOptions}
-      </SelectInput>
-      <SelectInput
-        labelText="Colors"
-        setValue={setColorColumnName}
-        value={colorColumnName}
-      >
-        {columnOptions}
-      </SelectInput>
-      <SelectInput
-        labelText="Theta"
-        setValue={setThetaColumnName}
-        value={thetaColumnName}
-      >
-        {columnOptions}
-      </SelectInput>
+      {markType !== 'arc' && (
+        <>
+          <SelectInput
+            labelText="x"
+            setValue={setXColumnName}
+            value={xColumnName}
+          >
+            {columnOptions}
+          </SelectInput>
+          <SelectInput
+            labelText="y"
+            setValue={setYColumnName}
+            value={yColumnName}
+          >
+            {columnOptions}
+          </SelectInput>
+          {markType !== 'line' && markType !== 'area' && (
+            <SelectInput
+              labelText="Sizes"
+              setValue={setSizeColumnName}
+              value={sizeColumnName}
+            >
+              {columnOptions}
+            </SelectInput>
+          )}
+        </>
+      )}
+
+      {markType === 'arc' && (
+        <SelectInput
+          labelText="Slice angle"
+          setValue={setThetaColumnName}
+          value={thetaColumnName}
+        >
+          {columnOptions}
+        </SelectInput>
+      )}
+
+      {(markType === 'bar' || markType === 'arc') && (
+        <SelectInput
+          labelText="Colors"
+          setValue={setColorColumnName}
+          value={colorColumnName}
+        >
+          {columnOptions}
+        </SelectInput>
+      )}
     </div>
   );
 };
