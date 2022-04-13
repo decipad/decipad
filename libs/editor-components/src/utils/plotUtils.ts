@@ -17,6 +17,7 @@ export type DisplayProps = {
   sizeColumnName: string;
   colorColumnName: string;
   thetaColumnName: string;
+  colorScheme?: string;
 };
 
 interface LegendConfig {
@@ -35,6 +36,21 @@ interface LegendConfig {
 
 interface PlotConfig {
   legend?: LegendConfig;
+  autosize?: 'fit' | 'pad' | 'none';
+  encoding?: {
+    color?: {
+      scheme?: string;
+    };
+  };
+  style?: {
+    cell?: {
+      stroke?: string;
+    };
+  };
+  axis?: {
+    titleColor?: string;
+    gridColor?: string;
+  };
 }
 
 type DisplayType = 'quantitative' | 'temporal' | 'ordinal' | 'nominal';
@@ -89,6 +105,7 @@ type EncodingSpec =
       timeUnit?: TimeUnit;
       title?: string;
       scale?: {
+        scheme?: string;
         range?: Array<string>;
         domain?: [number, number];
         domainMin?: number;
@@ -210,10 +227,23 @@ export function specFromType(
     {} as Record<EncodingKey, EncodingSpec>
   );
 
+  if (encoding.color && !encoding.color.scale) {
+    encoding.color.scale = {
+      scheme: displayProps.colorScheme,
+    };
+  }
+
   return {
     mark: { type: displayProps.markType, tooltip: true },
     data: { name: 'table' },
     encoding,
+    config: {
+      encoding: {
+        color: {
+          scheme: displayProps.colorScheme,
+        },
+      },
+    },
   };
 }
 

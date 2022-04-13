@@ -34,6 +34,8 @@ interface PlotParamsProps {
   readonly setColorColumnName: StringSetter;
   readonly thetaColumnName: string;
   readonly setThetaColumnName: StringSetter;
+  readonly colorScheme?: string;
+  readonly setColorScheme: StringSetter;
 }
 
 interface SelectInputProps {
@@ -85,6 +87,30 @@ const containerStyles = css({
   borderLeft: `4px solid ${cssVar('highlightColor')}`,
 });
 
+const colorSchemes = [
+  'accent',
+  'category20',
+  'dark2',
+  'paired',
+  'pastel1',
+  'pastel2',
+  'set2',
+  'set3',
+];
+
+const ColorSchemeOptions = () => {
+  return (
+    <>
+      <option key="__none" value=""></option>;
+      {colorSchemes.map((scheme) => (
+        <option key={scheme} value={scheme}>
+          {scheme}
+        </option>
+      ))}
+    </>
+  );
+};
+
 export const PlotParams = ({
   sourceVarName,
   sourceVarNameOptions,
@@ -102,6 +128,8 @@ export const PlotParams = ({
   setColorColumnName,
   thetaColumnName,
   setThetaColumnName,
+  colorScheme,
+  setColorScheme,
 }: PlotParamsProps): ReturnType<FC> => {
   const emptyColumnOption = <option key="__none" value=""></option>;
   const sourceVarNameOptionsOptions = [emptyColumnOption].concat(
@@ -179,13 +207,22 @@ export const PlotParams = ({
       )}
 
       {(markType === 'bar' || markType === 'arc') && (
-        <SelectInput
-          labelText="Colors"
-          setValue={setColorColumnName}
-          value={colorColumnName}
-        >
-          {columnOptions}
-        </SelectInput>
+        <>
+          <SelectInput
+            labelText="Colors"
+            setValue={setColorColumnName}
+            value={colorColumnName}
+          >
+            {columnOptions}
+          </SelectInput>
+          <SelectInput
+            labelText="Color Scheme"
+            setValue={setColorScheme}
+            value={colorScheme || ''}
+          >
+            <ColorSchemeOptions />
+          </SelectInput>
+        </>
       )}
     </div>
   );

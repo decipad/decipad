@@ -32,6 +32,7 @@ describe('PlotParams', () => {
     sizeColumnName: 'size column name',
     colorColumnName: 'color column name',
     thetaColumnName: 'theta column name',
+    colorScheme: 'color scheme',
     setSourceVarName: setter('sourceVarName'),
     setMarkType: setter('markType'),
     setXColumnName: setter('xColumnName'),
@@ -39,6 +40,7 @@ describe('PlotParams', () => {
     setSizeColumnName: setter('sizeColumnName'),
     setColorColumnName: setter('colorColumnName'),
     setThetaColumnName: setter('thetaColumnName'),
+    setColorScheme: setter('colorScheme'),
   };
 
   it.each(Object.entries(expectedPropToLabelName))(

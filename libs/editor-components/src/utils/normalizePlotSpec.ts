@@ -1,44 +1,6 @@
 /* eslint-disable no-param-reassign */
 import { PlotSpec } from './plotUtils';
 
-const TEALS = [
-  '#15B9A5',
-  '#084A42',
-  '#A1E3DB',
-  '#0D6F63',
-  '#D0F1ED',
-  '#119484',
-  '#73D5C9',
-  '#44C7B7',
-];
-
-const REDS = [
-  '#F04545',
-  '#F9B5B5',
-  '#601C1C',
-  '#902929',
-  '#FCDADA',
-  '#C03737',
-  '#F68F8F',
-  '#F36A6A',
-];
-
-const YELLOWS = [
-  '#F5D548',
-  '#66581A',
-  '#FFE368',
-  '#B59019',
-  '#FFDC42',
-  '#FFEA8E',
-  '#FFF1B3',
-];
-
-const PALETTE = TEALS.map((teal, index) => [
-  teal,
-  REDS[index],
-  YELLOWS[index],
-]).flat();
-
 export const normalizePlotSpec = (
   spec: PlotSpec | undefined
 ): PlotSpec | undefined => {
@@ -88,18 +50,38 @@ export const normalizePlotSpec = (
     spec.mark.cornerRadiusEnd = 4;
   }
 
-  if (spec.encoding.color && !spec.encoding.color.scale) {
-    spec.encoding.color.scale = { range: PALETTE };
-  }
-
   if (!spec.config) {
     spec.config = {};
+  }
+  if (!spec.config.autosize) {
+    spec.config.autosize = 'fit';
+  }
+  if (!spec.config.axis) {
+    spec.config.axis = {
+      titleColor: '#999',
+      gridColor: '#eee',
+    };
+  }
+  if (!spec.config.style) {
+    spec.config.style = {
+      cell: {
+        stroke: 'transparent',
+      },
+    };
   }
   if (!spec.config.legend) {
     spec.config.legend = {
       direction: 'horizontal',
       orient: 'top',
     };
+  }
+
+  if (spec.encoding.color) {
+    if (!spec.encoding.color.scale?.scheme) {
+      spec.encoding.color.scale = {
+        scheme: 'accent',
+      };
+    }
   }
 
   return spec;

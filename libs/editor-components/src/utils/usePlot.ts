@@ -23,6 +23,7 @@ type PlotParams = Omit<PlotElement, 'children' | 'id' | 'type'> & {
   setSizeColumnName: StringSetter;
   setColorColumnName: StringSetter;
   setThetaColumnName: StringSetter;
+  setColorScheme: StringSetter;
 };
 
 type UsePlotReturn = {
@@ -111,6 +112,7 @@ export const usePlot = ({
       element,
       'thetaColumnName'
     ),
+    setColorScheme: useElementMutatorCallback(editor, element, 'colorScheme'),
     ...element,
   };
 
