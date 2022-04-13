@@ -82,6 +82,7 @@ export const usePlot = ({
   let spec = normalizePlotSpec(
     defaultPlotSpec(result?.type, specFromType(result?.type, element))
   );
+  console.log('spec:', spec);
   const data = resultToPlotResultData(result as Result<'table'>, element);
   spec = spec && data && enhanceSpecFromWideData(spec, data);
 

@@ -25,6 +25,7 @@ const firstColumnInKind = (
     if (exclude.indexOf(columnName) >= 0) {
       continue;
     }
+    console.log(columnType);
     if (columnType.kind === 'column' && kinds.has(columnType.cellType.kind)) {
       return [type.columnNames[columnIndex], columnType.cellType];
     }
@@ -78,6 +79,7 @@ export const defaultPlotSpec = (
     const column =
       firstNominalColumn(type, exclusions) ||
       firstQuantitativeColumn(type, exclusions);
+    console.log('x column:', column);
     if (column) {
       spec.encoding.x = encodingFor(...column);
     }
