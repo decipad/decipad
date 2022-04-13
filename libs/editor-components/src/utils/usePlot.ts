@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ReactEditor } from 'slate-react';
 import { dequal } from 'dequal';
 import { PlotElement } from '@decipad/editor-types';
-import { Computer, InBlockResult, Result } from '@decipad/language';
+import { Computer, InBlockResult } from '@decipad/language';
 import { useElementMutatorCallback } from '@decipad/slate-react-utils';
 import {
   enhanceSpecFromWideData,
@@ -37,8 +37,18 @@ interface UsePlotProps {
   editor: ReactEditor;
   computer: Computer;
   element: PlotElement;
-  result: InBlockResult;
+  result: InBlockResult | undefined;
 }
+
+const sourceTableVarNamesFromComputer = (
+  computer: Computer,
+  element: PlotElement
+): string[] => {
+  const names = computer.getNamesDefinedBefore([element.id, 0], false);
+  return names
+    .filter((name) => name.type.kind === 'table')
+    .map((name) => name.name);
+};
 
 export const usePlot = ({
   editor,
@@ -46,20 +56,11 @@ export const usePlot = ({
   element,
   result,
 }: UsePlotProps): UsePlotReturn => {
-  const [sourceVarNameOptions, setSourceVarNameOptions] = useState<string[]>(
-    []
-  );
   const [columnNameOptions, setColumnNameOptions] = useState<string[]>([]);
-
-  useEffect(() => {
-    const names = computer.getNamesDefinedBefore([element.id, 0], false);
-    const tableNames = names
-      .filter((name) => name.type.kind === 'table')
-      .map((name) => name.name);
-    if (!dequal(sourceVarNameOptions, tableNames)) {
-      setSourceVarNameOptions(tableNames);
-    }
-  }, [computer, element.id, sourceVarNameOptions]);
+  const sourceVarNameOptions = sourceTableVarNamesFromComputer(
+    computer,
+    element
+  );
 
   useEffect(() => {
     const names = computer.getNamesDefinedBefore([element.id, 0], false);
@@ -82,8 +83,7 @@ export const usePlot = ({
   let spec = normalizePlotSpec(
     defaultPlotSpec(result?.type, specFromType(result?.type, element))
   );
-  console.log('spec:', spec);
-  const data = resultToPlotResultData(result as Result<'table'>, element);
+  const data = resultToPlotResultData(result, element);
   spec = spec && data && enhanceSpecFromWideData(spec, data);
 
   const plotParams: PlotParams = {

@@ -71,7 +71,7 @@ const tableData = [
 
 describe('specFromType', () => {
   it('returns no spec if no type is provided', () => {
-    expect(specFromType(null, displayProps())).toBeUndefined();
+    expect(specFromType(undefined, displayProps())).toBeUndefined();
   });
 
   it('returns no encodings if nothing other than a table and a mark type are provided', () => {

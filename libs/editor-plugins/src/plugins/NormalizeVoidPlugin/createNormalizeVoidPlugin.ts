@@ -27,6 +27,7 @@ const VOID_TYPE_PROPERTIES = {
     'data-varname',
   ],
   [ELEMENT_PLOT]: [
+    'title',
     'sourceVarName',
     'markType',
     'xColumnName',

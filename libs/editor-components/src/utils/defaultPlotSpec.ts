@@ -25,7 +25,6 @@ const firstColumnInKind = (
     if (exclude.indexOf(columnName) >= 0) {
       continue;
     }
-    console.log(columnType);
     if (columnType.kind === 'column' && kinds.has(columnType.cellType.kind)) {
       return [type.columnNames[columnIndex], columnType.cellType];
     }
@@ -42,7 +41,7 @@ const firstNominalColumn = (type: SerializedType, exclude?: ExclusionList) =>
   firstColumnInKind(type, nominalKinds, exclude);
 
 export const defaultPlotSpec = (
-  type: null | SerializedType,
+  type: undefined | SerializedType,
   spec: PlotSpec | undefined
 ): PlotSpec | undefined => {
   if (type?.kind !== 'table' || !spec) {
@@ -79,7 +78,6 @@ export const defaultPlotSpec = (
     const column =
       firstNominalColumn(type, exclusions) ||
       firstQuantitativeColumn(type, exclusions);
-    console.log('x column:', column);
     if (column) {
       spec.encoding.x = encodingFor(...column);
     }

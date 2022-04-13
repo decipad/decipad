@@ -60,6 +60,7 @@ const plotParams: ComponentProps<typeof PlotBlock>['plotParams'] = {
 };
 
 const plotProps: ComponentProps<typeof PlotBlock> = {
+  title: 'Title',
   readOnly: false,
   result,
   plotParams,

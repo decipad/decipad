@@ -34,6 +34,7 @@ export interface FetchElement extends BaseElement {
 }
 export interface PlotElement extends BaseElement {
   type: typeof ELEMENT_PLOT;
+  title?: string;
   sourceVarName: string;
   markType:
     | 'bar'

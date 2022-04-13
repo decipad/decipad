@@ -1,12 +1,14 @@
-import { ELEMENT_PLOT, PlateComponent } from '@decipad/editor-types';
-import { useResults, useComputer } from '@decipad/react-contexts';
-import { organisms } from '@decipad/ui';
-import { useEditorState } from '@udecode/plate';
 import { useState } from 'react';
 import { useReadOnly } from 'slate-react';
+import { useEditorState } from '@udecode/plate';
+import { ELEMENT_PLOT, PlateComponent } from '@decipad/editor-types';
+import { useComputer, useResult } from '@decipad/react-contexts';
+import { organisms } from '@decipad/ui';
 import { DraggableBlock } from '@decipad/editor-components';
-
+import { useElementMutatorCallback } from '@decipad/slate-react-utils';
 import { usePlot } from '../utils/usePlot';
+
+const DEFAULT_TITLE = 'Plot';
 
 export const Plot: PlateComponent = ({ attributes, element, children }) => {
   if (!element || element.type !== ELEMENT_PLOT) {
@@ -19,8 +21,7 @@ export const Plot: PlateComponent = ({ attributes, element, children }) => {
   const editor = useEditorState();
   const computer = useComputer();
   const readOnly = useReadOnly();
-  const { blockResults } = useResults();
-  const identifiedResult = blockResults[element.id];
+  const identifiedResult = useResult(element.id);
   const result =
     identifiedResult?.results[identifiedResult?.results.length - 1];
   const { spec, data, plotParams } = usePlot({
@@ -29,6 +30,7 @@ export const Plot: PlateComponent = ({ attributes, element, children }) => {
     element,
     result,
   });
+  const onTitleChange = useElementMutatorCallback(editor, element, 'title');
 
   // IMPORTANT NOTE: do not remove the children elements from rendering.
   // Even though they're one element with an empty text property, their absence triggers
@@ -53,6 +55,8 @@ export const Plot: PlateComponent = ({ attributes, element, children }) => {
                 onError: (err) => setError(err.message),
               }
             }
+            title={element.title || DEFAULT_TITLE}
+            onTitleChange={onTitleChange}
           />
         </DraggableBlock>
       </div>

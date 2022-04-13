@@ -7,6 +7,7 @@ import {
   SerializedType,
   stringifyUnits,
 } from '@decipad/language';
+import { ResultTable } from 'libs/language/src/interpreter/interpreter-types';
 
 export type DisplayProps = {
   sourceVarName: string;
@@ -21,7 +22,11 @@ export type DisplayProps = {
 type DisplayType = 'quantitative' | 'temporal' | 'ordinal' | 'nominal';
 
 export interface PlotSpec {
-  mark: { type: PlotElement['markType']; tooltip: boolean };
+  mark: {
+    type: PlotElement['markType'];
+    tooltip: boolean;
+    cornerRadiusEnd?: number;
+  };
   data: { name: 'table' };
   encoding: Record<EncodingKey, EncodingSpec>;
 }
@@ -51,6 +56,7 @@ type EncodingSpec =
       timeUnit?: TimeUnit;
       title?: string;
       scale?: {
+        range?: Array<string>;
         domain?: [number, number];
         domainMin?: number;
         domainMax?: number;
@@ -138,7 +144,7 @@ export function encodingFor(
 }
 
 export function specFromType(
-  type: null | SerializedType,
+  type: undefined | SerializedType,
   displayProps: DisplayProps
 ): undefined | PlotSpec {
   if (!displayProps.markType || !type || type.kind !== 'table') {
@@ -220,22 +226,31 @@ function makeWide(
 }
 
 export function resultToPlotResultData(
-  result: undefined | Result<'table'>,
+  result: undefined | Result,
   displayProps: DisplayProps
 ): undefined | PlotData {
   if (!result || result.type.kind !== 'table') {
     return;
   }
+  const type = result?.type;
+  if (!type || type.kind !== 'table') {
+    return undefined;
+  }
+  const value = result?.value;
+  if (!value) {
+    return;
+  }
+  const tableValue = value as ResultTable;
   const columnNames = relevantColumnNames(displayProps);
   const columnsTypesAndResults: Array<[SerializedType, OneResult[]]> =
     columnNames.map((columnName): [SerializedType, OneResult[]] => {
-      const index = result.type.columnNames.indexOf(columnName);
-      return [result.type.columnTypes[index], result.value[index]];
+      const index = type.columnNames.indexOf(columnName);
+      return [type.columnTypes[index], tableValue[index]];
     });
   const returnValue: Record<string, Array<AllowedPlotValue>> = {};
   columnNames.forEach((columnName, index) => {
-    const [type, values] = columnsTypesAndResults[index];
-    returnValue[columnName] = toPlotColumn(type, values);
+    const [columnType, values] = columnsTypesAndResults[index];
+    returnValue[columnName] = toPlotColumn(columnType, values);
   });
   return { table: makeWide(returnValue) };
 }
