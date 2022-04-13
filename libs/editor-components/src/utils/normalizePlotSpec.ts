@@ -92,5 +92,15 @@ export const normalizePlotSpec = (
     spec.encoding.color.scale = { range: PALETTE };
   }
 
+  if (!spec.config) {
+    spec.config = {};
+  }
+  if (!spec.config.legend) {
+    spec.config.legend = {
+      direction: 'horizontal',
+      orient: 'top',
+    };
+  }
+
   return spec;
 };

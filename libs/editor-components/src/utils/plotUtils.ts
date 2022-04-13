@@ -19,6 +19,24 @@ export type DisplayProps = {
   thetaColumnName: string;
 };
 
+interface LegendConfig {
+  direction: 'horizontal' | 'vertical';
+  orient:
+    | 'left'
+    | 'right'
+    | 'top'
+    | 'bottom'
+    | 'top-left'
+    | 'top-right'
+    | 'bottom-left'
+    | 'bottom-right'
+    | 'none';
+}
+
+interface PlotConfig {
+  legend?: LegendConfig;
+}
+
 type DisplayType = 'quantitative' | 'temporal' | 'ordinal' | 'nominal';
 
 type Interpolate =
@@ -43,6 +61,7 @@ export interface PlotSpec {
   };
   data: { name: 'table' };
   encoding: Record<EncodingKey, EncodingSpec>;
+  config?: PlotConfig;
 }
 
 export type AllowedPlotValue = string | boolean | number | Date;
