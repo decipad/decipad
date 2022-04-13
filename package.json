@@ -322,6 +322,8 @@
   },
   "resolutions": {
     "@architect/package": "^8.0.1",
-    "@types/react": "^18.0.0"
+    "@types/react": "^18.0.0",
+    "react-dnd": "^16.0.0",
+    "react-dnd-html5-backend ": "^16.0.0"
   }
 }
