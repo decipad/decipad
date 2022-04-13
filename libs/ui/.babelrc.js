@@ -6,15 +6,5 @@ module.exports = {
       { runtime: 'automatic', importSource: '@emotion/react' },
     ],
   ],
-  plugins: [
-    [
-      require.resolve('@babel/plugin-proposal-private-methods'),
-      { loose: true },
-    ],
-    [
-      require.resolve('@babel/plugin-proposal-private-property-in-object'),
-      { loose: true },
-    ],
-    require.resolve('@emotion/babel-plugin'),
-  ],
+  plugins: [require.resolve('@emotion/babel-plugin')],
 };
