@@ -49,11 +49,17 @@
     {
       "children": [
         {
-          "text": "Share your findings with our team on our "
+          "text": "Share your findings with our team on our "
         },
         {
-          "text": "Discord",
-          "underline": true
+          "children": [
+            {
+              "text": "Discord"
+            }
+          ],
+          "type": "a",
+          "url": "https://discord.com/invite/YT2cuJkHkS",
+          "id": "hMSK_E5fdo9lLVSWXFjxF"
         },
         {
           "text": " channel or use the "
@@ -113,6 +119,9 @@
                 {
                   "text": "like",
                   "code": true
+                },
+                {
+                  "text": "."
                 }
               ],
               "type": "lic",
@@ -145,7 +154,7 @@
                   "code": true
                 },
                 {
-                  "text": "to add an input everyone can interact with"
+                  "text": "to add an input everyone can interact with."
                 }
               ],
               "type": "lic"
@@ -182,7 +191,7 @@
                   "code": true
                 },
                 {
-                  "text": "command"
+                  "text": "command."
                 }
               ],
               "type": "lic"
@@ -219,7 +228,7 @@
                   "id": "u_iYHcIIENk-GFe7rD4U8"
                 },
                 {
-                  "text": ""
+                  "text": "."
                 }
               ],
               "type": "lic",
@@ -271,7 +280,7 @@
     {
       "children": [
         {
-          "text": "Get inspired from our "
+          "text": "Get inspired with our "
         },
         {
           "children": [
@@ -424,7 +433,7 @@
           "id": "yb-FXk8Mf4S5-01NmOz1J"
         },
         {
-          "text": " "
+          "text": ". "
         }
       ],
       "type": "p",
@@ -461,7 +470,7 @@
     {
       "children": [
         {
-          "text": "Add widgets to your notebooks, and everyone will be able to interact with your model when you publish it."
+          "text": "Add widgets to your notebooks so that everyone will be able to interact with your model when you publish it."
         }
       ],
       "type": "p",
@@ -487,6 +496,22 @@
         }
       ],
       "type": "def"
+    },
+    {
+      "children": [
+        {
+          "text": "aNumber * 10"
+        }
+      ],
+      "type": "code_line"
+    },
+    {
+      "children": [
+        {
+          "text": ""
+        }
+      ],
+      "type": "p"
     },
     {
       "children": [
@@ -520,7 +545,7 @@
           "text": " for your calculations. "
         },
         {
-          "text": "Right now, you won't be able to perform calculations within your table.",
+          "text": "(We're working on it!)",
           "italic": true
         }
       ],
@@ -789,7 +814,7 @@
           "id": "6seboTRUfeN3pOteFLrNN"
         },
         {
-          "text": ""
+          "text": "."
         }
       ],
       "type": "p",
@@ -828,36 +853,58 @@
           "text": ""
         }
       ],
-      "type": "p",
-      "id": "An8nkiqhzRsnJLoPgs2MM"
+      "type": "p"
     },
     {
       "children": [
         {
-          "text": "Ready? "
+          "text": "Thanks for your feedback and interest!"
         }
       ],
-      "type": "h2",
-      "id": "CVMySEOSmy8X5tYDHhgCK"
+      "type": "h3"
     },
     {
       "children": [
         {
-          "text": "This is just the beginning! Thank you for being part of our mission to empower everyone to use numbers in meaningful ways."
+          "text": "This is just the beginning. Thank you for being part of our mission to empower everyone to use numbers in meaningful ways."
         }
       ],
-      "type": "p",
-      "id": "Ar1AplNr4di945yeSvBZt"
+      "type": "p"
     },
     {
       "children": [
+        {
+          "text": "We're really looking forward to keep learning from you, so join our community on "
+        },
+        {
+          "children": [
+            {
+              "text": "Discord"
+            }
+          ],
+          "type": "a",
+          "url": "https://discord.com/invite/YT2cuJkHkS",
+          "id": "RZecO5lIkGblx1SZMo1HN"
+        },
+        {
+          "text": " and share your needs and thoughts with us. "
+        }
+      ],
+      "type": "p",
+      "id": "R_1t8ShBAT9d67wZWLEmt"
+    },
+    {
+      "children": [
+        {
+          "text": "See you there"
+        },
         {
           "text": "The Decipad Team",
           "code": true
         }
       ],
       "type": "p",
-      "id": "g2k5_rVB53kz4BXMtox2p"
+      "id": "LPi2w1mLwDdbJLrSdAEZQ"
     }
   ]
 }
