@@ -13,7 +13,7 @@ module.exports = {
     '^.+\\.[jt]sx?$': 'babel-jest',
   },
   transformIgnorePatterns: [
-    'node_modules/(?!(lib0|p-retry|y-protocols|react-dnd.*|dnd-core|@react-dnd)/)',
+    'node_modules/(?!(lib0|p-retry|y-protocols)/)',
     '\\.pnp\\.[^\\/]+$',
   ],
 
