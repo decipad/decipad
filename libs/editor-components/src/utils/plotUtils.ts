@@ -43,17 +43,19 @@ type TimeUnit =
   | 'utcyearmonthdatehoursminutes'
   | 'utcyearmonthdatehoursminutesseconds';
 
-type EncodingSpec = {
-  field: string;
-  type: DisplayType;
-  timeUnit?: TimeUnit;
-  title?: string;
-  scale?: {
-    domain?: [number, number];
-    domainMin?: number;
-    domainMax?: number;
-  };
-};
+type EncodingSpec =
+  | undefined
+  | {
+      field: string;
+      type: DisplayType;
+      timeUnit?: TimeUnit;
+      title?: string;
+      scale?: {
+        domain?: [number, number];
+        domainMin?: number;
+        domainMax?: number;
+      };
+    };
 type EncodingKey = 'x' | 'y' | 'size' | 'color' | 'theta';
 
 const displayPropsToEncoding: Record<string, EncodingKey> = {
@@ -68,7 +70,7 @@ const relevantDataDisplayProps: Array<keyof DisplayProps> = Object.keys(
   displayPropsToEncoding
 ) as Array<keyof DisplayProps>;
 
-function encodingTypeForColumnType(type: SerializedType): DisplayType {
+export function encodingTypeForColumnType(type: SerializedType): DisplayType {
   switch (type.kind) {
     case 'date':
       return 'temporal';
@@ -122,6 +124,19 @@ function columnTitle(columnName: string, columnType: SerializedType): string {
     : columnName;
 }
 
+export function encodingFor(
+  columnName: string,
+  columnType: SerializedType
+): EncodingSpec {
+  return {
+    field: columnName,
+    type: encodingTypeForColumnType(columnType),
+    title: columnTitle(columnName, columnType),
+    timeUnit:
+      columnType.kind === 'date' ? displayTimeUnitType(columnType) : undefined,
+  };
+}
+
 export function specFromType(
   type: null | SerializedType,
   displayProps: DisplayProps
@@ -148,15 +163,7 @@ export function specFromType(
       if (columnType) {
         const channelKey = displayPropsToEncoding[specPropName];
         // eslint-disable-next-line no-param-reassign
-        encodings[channelKey] = {
-          field: columnNames[columnIndex],
-          type: encodingTypeForColumnType(columnType),
-          title: columnTitle(columnName, columnType),
-          timeUnit:
-            columnType.kind === 'date'
-              ? displayTimeUnitType(columnType)
-              : undefined,
-        };
+        encodings[channelKey] = encodingFor(columnName, columnType);
       }
 
       return encodings;
@@ -262,13 +269,15 @@ export function enhanceSpecFromWideData(
   data: PlotData
 ): PlotSpec {
   for (const encValue of Object.values(spec?.encoding)) {
-    const { field } = encValue;
-    const domain = findWideDataDomain(field, data.table);
-    if (domain) {
-      if (!encValue.scale) {
-        encValue.scale = {};
+    if (encValue) {
+      const { field } = encValue;
+      const domain = findWideDataDomain(field, data.table);
+      if (domain) {
+        if (!encValue.scale) {
+          encValue.scale = {};
+        }
+        encValue.scale.domain = domain;
       }
-      encValue.scale.domain = domain;
     }
   }
   return spec;

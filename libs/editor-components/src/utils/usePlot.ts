@@ -9,7 +9,9 @@ import {
   resultToPlotResultData,
   specFromType,
 } from './plotUtils';
+import { defaultPlotSpec } from './defaultPlotSpec';
 import type { PlotSpec, PlotData } from './plotUtils';
+import { normalizePlotSpec } from './normalizePlotSpec';
 
 type StringSetter = (value: string) => void;
 
@@ -38,9 +40,12 @@ interface UsePlotProps {
   result: InBlockResult;
 }
 
-export const usePlot = (props: UsePlotProps): UsePlotReturn => {
-  const { editor, computer, element, result } = props;
-
+export const usePlot = ({
+  editor,
+  computer,
+  element,
+  result,
+}: UsePlotProps): UsePlotReturn => {
   const [sourceVarNameOptions, setSourceVarNameOptions] = useState<string[]>(
     []
   );
@@ -74,7 +79,9 @@ export const usePlot = (props: UsePlotProps): UsePlotReturn => {
     }
   }, [computer, element.id, element.sourceVarName, columnNameOptions]);
 
-  let spec = specFromType(result?.type, element);
+  let spec = normalizePlotSpec(
+    defaultPlotSpec(result?.type, specFromType(result?.type, element))
+  );
   const data = resultToPlotResultData(result as Result<'table'>, element);
   spec = spec && data && enhanceSpecFromWideData(spec, data);
 

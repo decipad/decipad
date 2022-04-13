@@ -322,6 +322,6 @@ describe('enhanceSpecFromWideData', () => {
       data
     );
 
-    expect(spec.encoding.x.scale?.domain).toStrictEqual([0, 9]);
+    expect(spec.encoding.x?.scale?.domain).toStrictEqual([0, 9]);
   });
 });
