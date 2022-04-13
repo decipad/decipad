@@ -8,7 +8,7 @@ const styles = css({
   marginTop: `${divider.paddingTop}`,
 });
 
-export const Divider: React.FC = () => (
+export const Divider = (): ReturnType<React.FC> => (
   <div>
     <hr css={styles} />
   </div>
