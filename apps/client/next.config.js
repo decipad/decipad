@@ -6,9 +6,6 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
-  experimental: {
-    esmExternals: false,
-  },
   async rewrites() {
     return [
       {
@@ -16,6 +13,9 @@ const nextConfig = {
         destination: '/',
       },
     ];
+  },
+  future: {
+    webpack5: true,
   },
   webpack({ module: { rules, ...module }, ...config }) {
     return {
