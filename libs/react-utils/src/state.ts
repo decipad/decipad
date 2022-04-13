@@ -40,5 +40,5 @@ export function useSafeState<S>(
     },
     [mounted]
   );
-  return [state, setSafeState];
+  return [state, setSafeState as Dispatch<SetStateAction<S | undefined>>];
 }
