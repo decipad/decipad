@@ -1,6 +1,4 @@
-import { useEffect, useState } from 'react';
 import { ReactEditor } from 'slate-react';
-import { dequal } from 'dequal';
 import { PlotElement } from '@decipad/editor-types';
 import { Computer, InBlockResult } from '@decipad/language';
 import { useElementMutatorCallback } from '@decipad/slate-react-utils';
@@ -50,35 +48,36 @@ const sourceTableVarNamesFromComputer = (
     .map((name) => name.name);
 };
 
+const sourceColumnNameOptionsFromComputer = (
+  computer: Computer,
+  element: PlotElement
+): string[] => {
+  const names = computer.getNamesDefinedBefore([element.id, 0], false);
+  const name = names.find((varName) => varName.name === element.sourceVarName);
+  if (!name) {
+    return [];
+  }
+  const { type } = name;
+  if (type.kind !== 'table') {
+    return [];
+  }
+  return type.columnNames;
+};
+
 export const usePlot = ({
   editor,
   computer,
   element,
   result,
 }: UsePlotProps): UsePlotReturn => {
-  const [columnNameOptions, setColumnNameOptions] = useState<string[]>([]);
   const sourceVarNameOptions = sourceTableVarNamesFromComputer(
     computer,
     element
   );
-
-  useEffect(() => {
-    const names = computer.getNamesDefinedBefore([element.id, 0], false);
-    const name = names.find(
-      (varName) => varName.name === element.sourceVarName
-    );
-    if (!name) {
-      return;
-    }
-    const { type } = name;
-    if (type.kind !== 'table') {
-      return;
-    }
-    const candidates = type.columnNames;
-    if (!dequal(columnNameOptions, candidates)) {
-      setColumnNameOptions(candidates);
-    }
-  }, [computer, element.id, element.sourceVarName, columnNameOptions]);
+  const columnNameOptions = sourceColumnNameOptionsFromComputer(
+    computer,
+    element
+  );
 
   let spec = normalizePlotSpec(
     defaultPlotSpec(result?.type, specFromType(result?.type, element))
