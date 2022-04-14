@@ -18,6 +18,7 @@ import {
   PlatePluginComponent,
   PlateProps,
 } from '@udecode/plate';
+import { PropsWithChildren } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { DraggableBlock } from './DraggableBlock';
@@ -37,7 +38,7 @@ const DraggableParagraphPlugin: PlatePlugin = {
 
 let editor: PlateEditor;
 let plateProps: PlateProps;
-let wrapper: React.FC;
+let wrapper: React.FC<PropsWithChildren<unknown>>;
 beforeEach(() => {
   const plugins = createPlugins([DraggableParagraphPlugin]);
   plateProps = {
@@ -80,7 +81,7 @@ describe('when editor is in readOnly mode', () => {
   });
 });
 
-it('can delete the block', () => {
+it('can delete the block', async () => {
   const { getByTitle, getAllByTitle } = render(
     <Plate
       {...plateProps}
@@ -96,13 +97,13 @@ it('can delete the block', () => {
   );
   const dragHandles = getAllByTitle(/drag/i);
   const [, secondDragHandle] = dragHandles;
-  userEvent.click(secondDragHandle);
+  await userEvent.click(secondDragHandle);
 
   expect(editor.children).toEqual([
     expect.objectContaining({ children: [{ text: 'first' }] }),
     expect.objectContaining({ children: [{ text: 'second' }] }),
   ]);
-  userEvent.click(getByTitle(/delete/i));
+  await userEvent.click(getByTitle(/delete/i));
   expect(editor.children).toEqual([
     expect.objectContaining({ children: [{ text: 'first' }] }),
   ]);

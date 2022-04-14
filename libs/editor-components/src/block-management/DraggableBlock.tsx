@@ -4,6 +4,7 @@ import { useDndBlock } from '@udecode/plate';
 import {
   ComponentProps,
   createContext,
+  ReactNode,
   useCallback,
   useContext,
   useRef,
@@ -15,6 +16,7 @@ const InDraggableBlock = createContext(false);
 
 type DraggableBlockProps = {
   readonly element: Element;
+  readonly children: ReactNode;
 } & Pick<
   ComponentProps<typeof organisms.DraggableBlock>,
   'blockKind' | 'onDelete'
