@@ -57,7 +57,7 @@ Using the command line, inside your local copy of the decipad repo, you should d
 yarn install
 ```
 
-After dependencies upgrades you might need to run
+After dependency upgrades, some existing compilation caches can cause problems. To clean them, you might need to run:
 
 ```bash
 yarn clean:all
