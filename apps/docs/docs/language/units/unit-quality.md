@@ -4,11 +4,13 @@ sidebar_position: 40
 
 # Unit quality
 
-Besides a quantity, a unit can also have a quality.
+Besides a quantity, units can also have a quality.
 
-For instance, `1 kilogram of flour` and `30 grams of sugar` have the same quantity fundamental unit (mass), but they have different qualities.
+For instance, `1 kilogram of flour` and `30 grams of sugar` are both represented by units of mass with different qualities `flour` and `sugar.
 
-You can encode these qualities in Deci:
+**Qualities** are defined when using the keyword `of`, they make it easy to extract relation insights.
+
+An example will make things easier to grasp:
 
 ```deci live
 flour = 2 kg of flour
@@ -18,9 +20,7 @@ ratio = butter / flour
 ==> 75 g of butter/kg of flour
 ```
 
-Here, using the `of` keyword you can add a **quality** to your quantities, making Deci understand more about your calculations and how to manage operations between them.
-
-Here is another exmple of units with applied qualities:
+Here's another example:
 
 ```deci live
 constructionIndex = 1.6 m^2 of usefularea / m^2 of land
