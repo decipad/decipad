@@ -61,8 +61,12 @@ it.each(types)('highlights selected type %s', async (_, type, textContent) => {
   );
 
   // Open every dropdown level
-  await userEvent.click(await findByText(/change type/i));
-  await userEvent.click(await findByText(/date/i));
+  await userEvent.click(await findByText(/change type/i), {
+    pointerEventsCheck: 0,
+  });
+  await userEvent.click(await findByText(/date/i), {
+    pointerEventsCheck: 0,
+  });
   await findByText(/month/i);
 
   cleanup = await applyCssVars();
