@@ -6,9 +6,9 @@ sidebar_position: 40
 
 Besides a quantity, units can also have a quality.
 
-For instance, `1 kilogram of flour` and `30 grams of sugar` are both represented by units of mass with different qualities `flour` and `sugar.
+For instance, `1 kilogram of flour` and `30 grams of sugar` are both represented by units of mass with different qualities `flour` and `sugar`.
 
-**Qualities** are defined when using the keyword `of`, they make it easy to extract relation insights.
+You can define **Qualities** with the keyword `of`.
 
 An example will make things easier to grasp:
 
@@ -19,6 +19,8 @@ butter = 150 g of butter
 ratio = butter / flour
 ==> 75 g of butter/kg of flour
 ```
+
+With qualities, you are able to express data relations in a more realistic way. On our example you can clearly see that for every `kg of flour`you will have `75 g of butter`. Awesome right?
 
 Here's another example:
 
