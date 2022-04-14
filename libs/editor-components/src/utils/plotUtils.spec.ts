@@ -83,6 +83,13 @@ describe('specFromType', () => {
       tableLength: 3,
     };
     expect(specFromType(type, displayProps({ markType: 'bar' }))).toEqual({
+      config: {
+        encoding: {
+          color: {
+            scheme: undefined,
+          },
+        },
+      },
       data: {
         name: 'table',
       },

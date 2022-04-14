@@ -35,7 +35,7 @@ describe('normalizePlotSpec', () => {
           name: 'table',
         },
       })
-    ).toEqual({
+    ).toMatchObject({
       mark: { type: 'arc', tooltip: true },
       encoding: {
         theta: {
@@ -86,7 +86,7 @@ describe('normalizePlotSpec', () => {
           name: 'table',
         },
       })
-    ).toEqual({
+    ).toMatchObject({
       mark: { type: 'bar', tooltip: true },
       encoding: {
         theta: undefined,
