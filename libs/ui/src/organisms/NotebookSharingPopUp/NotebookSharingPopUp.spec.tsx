@@ -4,21 +4,21 @@ import { NotebookSharingPopUp } from './NotebookSharingPopUp';
 
 describe('when the menu is open', () => {
   let result!: RenderResult;
-  beforeEach(() => {
+  beforeEach(async () => {
     result = render(
       <NotebookSharingPopUp
         link="peanut-butter-jelly-time-peanut-"
         sharingActive={true}
       />
     );
-    userEvent.click(result.getByText(/share/i));
+    await userEvent.click(result.getByText(/share/i));
   });
 
   it('shows the menu description', () => {
     expect(result.getByText(/enable.+share/i)).toBeVisible();
   });
 
-  it('closes the menu on click outside', () => {
+  it('closes the menu on click outside', async () => {
     result.rerender(
       <>
         <NotebookSharingPopUp link="peanut-butter-jelly-time-peanut-" />
@@ -27,7 +27,7 @@ describe('when the menu is open', () => {
     );
     expect(result.getByText(/enable.+share/i)).toBeVisible();
 
-    userEvent.click(result.getByText('outside'));
+    await userEvent.click(result.getByText('outside'));
     expect(result.queryByText(/enable.+share/i)).not.toBeInTheDocument();
   });
 
@@ -44,8 +44,8 @@ describe('when the menu is open', () => {
   });
 
   describe('when enabling sharing', () => {
-    beforeEach(() => {
-      userEvent.click(result.getByRole('checkbox'));
+    beforeEach(async () => {
+      await userEvent.click(result.getByRole('checkbox'));
     });
 
     it('renders the share link', async () => {
@@ -72,8 +72,8 @@ describe('when the menu is open', () => {
         jest.useRealTimers();
       });
 
-      beforeEach(() => {
-        userEvent.click(result.getByText(/copy/i));
+      beforeEach(async () => {
+        await userEvent.click(result.getByText(/copy/i));
       });
 
       it('shows a confirmation briefly', () => {

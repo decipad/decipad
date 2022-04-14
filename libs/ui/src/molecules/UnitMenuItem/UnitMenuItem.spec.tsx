@@ -21,7 +21,7 @@ it('renders a button when parse is successful', async () => {
 
   expect(queryByRole('button')).toBeNull();
 
-  userEvent.type(getByRole('textbox'), 'm/s');
+  await userEvent.type(getByRole('textbox'), 'm/s');
   await expect(findByRole('button')).rejects.toThrow();
 
   // Parse always succedes.
@@ -45,10 +45,10 @@ describe('onSelect prop', () => {
       }
     );
 
-    userEvent.type(getByRole('textbox'), 'm/s');
+    await userEvent.type(getByRole('textbox'), 'm/s');
     expect(onSelect).not.toHaveBeenCalled();
 
-    userEvent.click(await findByRole('button'));
+    await userEvent.click(await findByRole('button'));
     expect(onSelect).toHaveBeenCalled();
   });
 
@@ -64,11 +64,11 @@ describe('onSelect prop', () => {
       }
     );
 
-    userEvent.type(getByRole('textbox'), 'm/s');
+    await userEvent.type(getByRole('textbox'), 'm/s');
     expect(onSelect).not.toHaveBeenCalled();
 
     await findByRole('button');
-    userEvent.keyboard(`{enter}`);
+    await userEvent.keyboard(`{enter}`);
     expect(onSelect).toHaveBeenCalled();
   });
 
@@ -84,10 +84,10 @@ describe('onSelect prop', () => {
       }
     );
 
-    userEvent.type(getByRole('textbox'), 'm/s');
+    await userEvent.type(getByRole('textbox'), 'm/s');
     expect(onSelect).not.toHaveBeenCalled();
     await expect(findByRole('button')).rejects.toThrow();
-    userEvent.keyboard(`{enter}`);
+    await userEvent.keyboard(`{enter}`);
     expect(onSelect).toHaveBeenCalled();
   });
 });

@@ -10,14 +10,14 @@ it('renders the children', () => {
   expect(getByText('Text')).toBeInTheDocument();
 });
 
-it('is clickable', () => {
+it('is clickable', async () => {
   const handleSelect = jest.fn();
   const { getByRole } = render(
     <MenuItem onSelect={handleSelect}>Text</MenuItem>,
     { wrapper }
   );
 
-  userEvent.click(getByRole('menuitem'));
+  await userEvent.click(getByRole('menuitem'));
   expect(handleSelect).toHaveBeenCalled();
 });
 
