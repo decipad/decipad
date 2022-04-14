@@ -2,6 +2,11 @@ import { act, render, RenderResult } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NotebookSharingPopUp } from './NotebookSharingPopUp';
 
+let user = userEvent.setup();
+beforeEach(() => {
+  user = userEvent.setup();
+});
+
 describe('when the menu is open', () => {
   let result!: RenderResult;
   beforeEach(async () => {
@@ -11,7 +16,7 @@ describe('when the menu is open', () => {
         sharingActive={true}
       />
     );
-    await userEvent.click(result.getByText(/share/i));
+    await user.click(result.getByText(/share/i));
   });
 
   it('shows the menu description', () => {
@@ -27,7 +32,7 @@ describe('when the menu is open', () => {
     );
     expect(result.getByText(/enable.+share/i)).toBeVisible();
 
-    await userEvent.click(result.getByText('outside'));
+    await user.click(result.getByText('outside'));
     expect(result.queryByText(/enable.+share/i)).not.toBeInTheDocument();
   });
 
@@ -45,7 +50,7 @@ describe('when the menu is open', () => {
 
   describe('when enabling sharing', () => {
     beforeEach(async () => {
-      await userEvent.click(result.getByRole('checkbox'));
+      await user.click(result.getByRole('checkbox'));
     });
 
     it('renders the share link', async () => {
@@ -65,15 +70,16 @@ describe('when the menu is open', () => {
         document.execCommand = execCommand;
       });
 
-      beforeAll(() => {
+      beforeEach(() => {
         jest.useFakeTimers();
+        user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       });
-      afterAll(() => {
+      afterEach(() => {
         jest.useRealTimers();
       });
 
       beforeEach(async () => {
-        await userEvent.click(result.getByText(/copy/i));
+        await user.click(result.getByText(/copy/i));
       });
 
       it('shows a confirmation briefly', () => {
