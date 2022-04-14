@@ -4,7 +4,7 @@ sidebar_position: 5
 
 # Widgets
 
-Widgets are no code blocks you can place on your notebooks so everyone will be able to interact with your model when you publish it.
+Widgets are no code blocks you can place on your notebooks so that everyone will be able to interact with your model when you publish it.
 
 ## Input Widget
 

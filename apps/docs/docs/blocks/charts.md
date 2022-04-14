@@ -2,7 +2,7 @@
 sidebar_position: 20
 ---
 
-# Chart
+# Charts
 
 :::caution `Experimental Feature`
 Chart Blocks are currently being developed. Limited availability.
