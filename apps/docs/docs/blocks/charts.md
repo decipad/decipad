@@ -8,4 +8,4 @@ sidebar_position: 20
 Chart Blocks are currently being developed. Limited availability.
 :::
 
-Type `/` and select **Plot** to add a plot block to a notebook.
+Type `/` and select **Chart** to add a chart block to your notebook.

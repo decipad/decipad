@@ -8,7 +8,7 @@ Widgets are no code blocks you can place on your notebooks so that everyone will
 
 ## Input Widget
 
-Type `/` and select **Input** to add a block users can interact.
+Type `/` and select **Input** to add a block to your notebook.
 
 ## Slider Widget
 
