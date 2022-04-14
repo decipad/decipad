@@ -198,7 +198,7 @@ export const PlotParams = ({
 
       {markType === 'arc' && (
         <SelectInput
-          labelText="Slice angle"
+          labelText="Slice size"
           setValue={setThetaColumnName}
           value={thetaColumnName}
         >
