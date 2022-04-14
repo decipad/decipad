@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import * as Popover from '@radix-ui/react-popover';
 import { FC, useState } from 'react';
-import { Divider } from '../../atoms';
+import { ColorSquare, Divider } from '../../atoms';
 import { Close } from '../../icons';
 import {
   black,
@@ -135,16 +135,9 @@ export const EditorIconPopover = (): ReturnType<FC> => {
             }}
           >
             {allColorChoices.map((color) => (
-              <button
-                key={color}
-                onClick={() => setIconColor(color)}
-                css={{
-                  width: '24px',
-                  height: '24px',
-                  borderRadius: '4px',
-                  backgroundColor: color,
-                }}
-              />
+              <button key={color} onClick={() => setIconColor(color)}>
+                <ColorSquare color={color} />
+              </button>
             ))}
           </div>
           <div
