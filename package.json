@@ -242,7 +242,7 @@
     "@types/prismjs": "^1.16.5",
     "@types/proper-lockfile": "^4.1.2",
     "@types/ramda": "^0.28.0",
-    "@types/react": "18.0.1",
+    "@types/react": "18.0.5",
     "@types/react-copy-to-clipboard": "^5.0.2",
     "@types/react-dom": "^18.0.0",
     "@types/react-is": "^17.0.2",
@@ -322,7 +322,7 @@
   },
   "resolutions": {
     "@architect/package": "^8.0.1",
-    "@types/react": "^18.0.0",
+    "@types/react": "18.0.5",
     "react-dnd": "^15.0.0",
     "react-dnd-html5-backend": "^15.0.0"
   }
