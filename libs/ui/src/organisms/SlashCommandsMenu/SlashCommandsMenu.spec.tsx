@@ -40,7 +40,7 @@ it('does not focus menuitems when holding shift', () => {
   const handleExecute = jest.fn();
   render(<SlashCommandsMenu onExecute={handleExecute} />);
 
-  userEvent.keyboard('{shift}{arrowdown}{/shift}{enter}');
+  userEvent.keyboard('{Shift>}{arrowdown}{enter}');
   expect(handleExecute).not.toBeCalled();
 });
 it('focuses menuitems using tab and shift+tab', () => {

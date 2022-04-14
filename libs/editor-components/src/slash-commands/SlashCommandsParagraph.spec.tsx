@@ -220,7 +220,7 @@ describe('the escape key', () => {
     Transforms.insertText(editor, 'a');
     await findByText(/sub-head/i);
 
-    userEvent.keyboard('{esc}');
+    userEvent.keyboard('{Escape}');
     expect(queryByText(/sub-head/i)).not.toBeInTheDocument();
 
     Transforms.insertText(editor, 'd');
@@ -245,7 +245,7 @@ describe('the escape key', () => {
     Transforms.insertText(editor, 'a');
     await findByText(/sub-head/i);
 
-    userEvent.keyboard('{shift}{esc}');
+    userEvent.keyboard('{Shift>}{Escape}');
     expect(getByText(/sub-head/i)).toBeVisible();
   });
 });

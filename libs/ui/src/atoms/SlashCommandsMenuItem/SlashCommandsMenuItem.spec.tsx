@@ -91,7 +91,7 @@ describe('an execute event', () => {
       />
     );
 
-    userEvent.keyboard('{shift}{enter}');
+    userEvent.keyboard('{Shift>}{enter}');
     expect(handleExecute).not.toHaveBeenCalled();
   });
 });
