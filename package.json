@@ -139,7 +139,7 @@
     "next": "^10.2.3",
     "next-auth": "^3.29.1",
     "oauth": "^0.9.15",
-    "p-series": "^2.1.0",
+    "p-series": "^3.0.0",
     "patch-package": "^6.4.7",
     "pluralize": "^8.0.0",
     "postinstall-postinstall": "^2.1.0",
