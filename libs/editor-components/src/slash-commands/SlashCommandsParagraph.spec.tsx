@@ -22,10 +22,11 @@ import { Transforms } from 'slate';
 import { ReactEditor } from 'slate-react';
 import { findDomNodePath } from '@decipad/slate-react-utils';
 import { SlashCommandsParagraph } from './SlashCommandsParagraph';
+import { PropsWithChildren } from 'react';
 
 let editor: PlateEditor;
 let plateProps: PlateProps;
-let wrapper: React.FC;
+let wrapper: React.FC<PropsWithChildren<unknown>>;
 beforeEach(() => {
   const plugins = createPlugins([createParagraphPlugin()], {
     components: {
@@ -220,7 +221,7 @@ describe('the escape key', () => {
     Transforms.insertText(editor, 'a');
     await findByText(/sub-head/i);
 
-    userEvent.keyboard('{esc}');
+    await userEvent.keyboard('{Escape}');
     expect(queryByText(/sub-head/i)).not.toBeInTheDocument();
 
     Transforms.insertText(editor, 'd');
@@ -245,7 +246,7 @@ describe('the escape key', () => {
     Transforms.insertText(editor, 'a');
     await findByText(/sub-head/i);
 
-    userEvent.keyboard('{shift}{esc}');
+    await userEvent.keyboard('{Shift>}{Escape}');
     expect(getByText(/sub-head/i)).toBeVisible();
   });
 });
@@ -267,7 +268,7 @@ it('executes a command on click', async () => {
   });
   Transforms.insertText(editor, 'a');
 
-  userEvent.click(await findByText(/sub-head/i));
+  await userEvent.click(await findByText(/sub-head/i));
   await waitFor(() => {
     expect(editor.children).toEqual([
       { type: ELEMENT_H3, children: [{ text: '' }] },
