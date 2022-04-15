@@ -120,7 +120,7 @@
     "framer-motion": "^4.1.17",
     "get-port": "^5.1.1",
     "globby": "^13.1.1",
-    "graphql": "^15.5.3",
+    "graphql": "^16.0.0",
     "graphql-scalars": "^1.10.0",
     "graphql-tools": "^7.0.5",
     "graphql-ws": "^5.0.0",
