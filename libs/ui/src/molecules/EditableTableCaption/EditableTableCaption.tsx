@@ -1,6 +1,5 @@
 import { css } from '@emotion/react';
 import { FC, PropsWithChildren } from 'react';
-import { PlateComponentAttributes } from '@decipad/editor-types';
 import { Table as TableIcon } from '../../icons';
 import { blockAlignment } from '../../styles';
 import { cssVar, display, p16Bold, setCssVar } from '../../primitives';
@@ -40,29 +39,25 @@ const placeholderStyles = css(p16Bold, {
 
 const editableTableCaptionStyles = css(p16Bold);
 type EditableTableCaptionProps = PropsWithChildren<{
-  attributes?: PlateComponentAttributes;
   empty?: boolean;
 }>;
 
 export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   empty,
-  attributes,
   children,
 }) => {
   return (
-    <div {...attributes}>
-      <div css={tableTitleWrapper}>
-        <div contentEditable={false} css={tableIconSizeStyles}>
-          <TableIcon />
-        </div>
-        <div
-          // eslint-disable-next-line jsx-a11y/aria-props
-          aria-role="caption"
-          aria-placeholder={empty ? 'TableName' : ''}
-          css={[editableTableCaptionStyles, placeholderStyles]}
-        >
-          {children}
-        </div>
+    <div css={tableTitleWrapper}>
+      <div contentEditable={false} css={tableIconSizeStyles}>
+        <TableIcon />
+      </div>
+      <div
+        // eslint-disable-next-line jsx-a11y/aria-props
+        aria-role="caption"
+        aria-placeholder={empty ? 'TableName' : ''}
+        css={[editableTableCaptionStyles, placeholderStyles]}
+      >
+        {children}
       </div>
     </div>
   );

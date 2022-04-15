@@ -2,12 +2,11 @@ import {
   BaseElement,
   ELEMENT_TABLE_CAPTION,
   PlateComponent,
-  TableCaptionElement,
 } from '@decipad/editor-types';
 import { molecules } from '@decipad/ui';
 import { Node } from 'slate';
 
-export const TableCaption: PlateComponent<TableCaptionElement> = ({
+export const TableCaption: PlateComponent = ({
   element,
   attributes,
   children,
@@ -18,11 +17,10 @@ export const TableCaption: PlateComponent<TableCaptionElement> = ({
     );
   }
   return (
-    <molecules.EditableTableCaption
-      empty={Node.string(element).length === 0}
-      attributes={attributes}
-    >
-      {children}
-    </molecules.EditableTableCaption>
+    <caption {...attributes}>
+      <molecules.EditableTableCaption empty={Node.string(element).length === 0}>
+        {children}
+      </molecules.EditableTableCaption>
+    </caption>
   );
 };
