@@ -1,4 +1,4 @@
-import { ComponentProps, FC, useState } from 'react';
+import { ComponentProps, FC, PropsWithChildren, useState } from 'react';
 import { css } from '@emotion/react';
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import { TableHeader } from '../../atoms';
@@ -14,16 +14,18 @@ const rightSlotStyles = css({
   height: '16px',
 });
 
-type TableColumnHeaderProps = Pick<ComponentProps<typeof TableHeader>, 'type'> &
-  Pick<
-    ComponentProps<typeof TableColumnMenu>,
-    'onChangeColumnType' | 'onRemoveColumn' | 'parseUnit'
-  > & {
-    attributes?: PlateComponentAttributes;
-    empty?: boolean;
-    focused?: boolean;
-    readOnly?: boolean;
-  };
+type TableColumnHeaderProps = PropsWithChildren<
+  Pick<ComponentProps<typeof TableHeader>, 'type'> &
+    Pick<
+      ComponentProps<typeof TableColumnMenu>,
+      'onChangeColumnType' | 'onRemoveColumn' | 'parseUnit'
+    > & {
+      attributes?: PlateComponentAttributes;
+      empty?: boolean;
+      focused?: boolean;
+      readOnly?: boolean;
+    }
+>;
 
 export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
   onChangeColumnType,

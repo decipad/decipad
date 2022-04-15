@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { FC } from 'react';
+import { FC, PropsWithChildren } from 'react';
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import { Table as TableIcon } from '../../icons';
 import { blockAlignment } from '../../styles';
@@ -39,10 +39,10 @@ const placeholderStyles = css(p16Bold, {
 });
 
 const editableTableCaptionStyles = css(p16Bold);
-interface EditableTableCaptionProps {
+type EditableTableCaptionProps = PropsWithChildren<{
   attributes?: PlateComponentAttributes;
   empty?: boolean;
-}
+}>;
 
 export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   empty,

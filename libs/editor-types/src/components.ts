@@ -1,4 +1,4 @@
-import { FC } from 'react';
+import { FC, PropsWithChildren } from 'react';
 import { Element, RichText } from './elements';
 
 interface ElementAttributes {
@@ -17,7 +17,7 @@ interface LeafAttributes {
 export type PlateComponentAttributes = ElementAttributes | LeafAttributes;
 
 export type PlateComponent<AdditionalProps = Record<never, never>> = FC<
-  (
+  PropsWithChildren<
     | {
         readonly attributes: ElementAttributes;
         readonly element: Element;
@@ -30,6 +30,6 @@ export type PlateComponent<AdditionalProps = Record<never, never>> = FC<
         readonly leaf: RichText;
         readonly text: RichText;
       }
-  ) &
+  > &
     AdditionalProps
 >;

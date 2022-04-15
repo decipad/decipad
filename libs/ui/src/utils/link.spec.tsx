@@ -158,7 +158,7 @@ describe('Anchor', () => {
         >
           text
         </Anchor>,
-        { wrapper: (props) => <StaticRouter {...props} /> }
+        { wrapper: StaticRouter }
       );
       const anchor = getByRole('link') as HTMLAnchorElement;
       expect(fireEvent.click(anchor)).toBe(false);
@@ -170,12 +170,12 @@ describe('Anchor', () => {
           <Anchor href={`#fragment`}>text</Anchor>
           <main id="fragment">text</main>
         </>,
-        { wrapper: (props) => <StaticRouter {...props} /> }
+        { wrapper: StaticRouter }
       );
       const main = getByRole('main');
       const spyScrollIntoView = jest.spyOn(main, 'scrollIntoView');
 
-      userEvent.click(getByRole('link'));
+      await userEvent.click(getByRole('link'));
       await waitFor(() =>
         expect(spyScrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth' })
       );
@@ -192,7 +192,7 @@ describe('Anchor', () => {
         );
         expect(getComputedStyle(getByRole('link')).color).not.toBe('red');
 
-        userEvent.click(getByRole('link'));
+        await userEvent.click(getByRole('link'));
         expect(getComputedStyle(getByRole('link')).color).toBe('red');
       });
 
