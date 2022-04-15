@@ -5,6 +5,6 @@ import { Highlight } from './Highlight';
 it('renders the children as highlight', () => {
   const { getByText } = render(<Highlight>text</Highlight>);
   expect(
-    findParentWithStyle(getByText('text'), 'backgroundColor')!.backgroundColor
-  ).toHaveValue();
+    findParentWithStyle(getByText('text'), 'fontFamily')!.fontFamily
+  ).toContain('Inter');
 });
