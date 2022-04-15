@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import * as Popover from '@radix-ui/react-popover';
-import { FC, useState } from 'react';
+import { FC, ReactNode, useState } from 'react';
 import { ColorPicker, Divider } from '../../atoms';
 import { Close } from '../../icons';
 import {
@@ -67,6 +67,7 @@ const closeIconWrapper = css({
 
 type IconButtonProps = {
   readonly onClick: () => void;
+  readonly children: ReactNode;
 };
 
 const IconButton: FC<IconButtonProps> = ({ children, onClick }) => {
