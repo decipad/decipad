@@ -1,6 +1,5 @@
-import { FC } from 'react';
+import React, { ElementType, FC } from 'react';
 import { css } from '@emotion/react';
-import { PlateComponentAttributes } from '@decipad/editor-types';
 import { cssVar, display, p13Medium, setCssVar } from '../../primitives';
 import { table } from '../../styles';
 import type { TableCellType } from '../../types';
@@ -66,7 +65,7 @@ const placeholderStyles = css({
 });
 
 export interface TableHeaderProps {
-  attributes?: PlateComponentAttributes;
+  as?: ElementType;
   children?: React.ReactNode;
   highlight?: boolean;
   empty?: boolean;
@@ -77,7 +76,7 @@ export interface TableHeaderProps {
 }
 
 export const TableHeader = ({
-  attributes,
+  as = 'th',
   children,
   highlight = false,
   empty = false,
@@ -87,24 +86,28 @@ export const TableHeader = ({
   menu,
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);
-  return (
-    <th {...attributes} css={columnStyles} data-highlight={highlight}>
-      <div css={headerWrapperStyles}>
-        {icon ?? (
-          <span contentEditable={false} css={columnTypeStyles}>
-            <Icon />
+  return React.createElement(as, {
+    css: columnStyles,
+    'data-highlight': highlight,
+    children: (
+      <>
+        <div css={headerWrapperStyles}>
+          {icon ?? (
+            <span contentEditable={false} css={columnTypeStyles}>
+              <Icon />
+            </span>
+          )}
+          <span
+            css={placeholderStyles}
+            aria-placeholder={empty && !focused ? 'ColumnName' : ''}
+          >
+            <span>{children}</span>
           </span>
-        )}
-        <span
-          css={placeholderStyles}
-          aria-placeholder={empty && !focused ? 'ColumnName' : ''}
-        >
-          <span>{children}</span>
-        </span>
-      </div>
-      <div css={headerMenuStyles} contentEditable={false}>
-        {menu}
-      </div>
-    </th>
-  );
+        </div>
+        <div css={headerMenuStyles} contentEditable={false}>
+          {menu}
+        </div>
+      </>
+    ),
+  });
 };

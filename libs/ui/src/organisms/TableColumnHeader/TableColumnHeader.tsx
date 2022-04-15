@@ -1,6 +1,11 @@
-import { ComponentProps, FC, PropsWithChildren, useState } from 'react';
+import {
+  ComponentProps,
+  ElementType,
+  FC,
+  PropsWithChildren,
+  useState,
+} from 'react';
 import { css } from '@emotion/react';
-import { PlateComponentAttributes } from '@decipad/editor-types';
 import { TableHeader } from '../../atoms';
 import { getStringType } from '../../utils';
 
@@ -20,7 +25,7 @@ type TableColumnHeaderProps = PropsWithChildren<
       ComponentProps<typeof TableColumnMenu>,
       'onChangeColumnType' | 'onRemoveColumn' | 'parseUnit'
     > & {
-      attributes?: PlateComponentAttributes;
+      as?: ElementType;
       empty?: boolean;
       focused?: boolean;
       readOnly?: boolean;
