@@ -45,6 +45,7 @@ export { Heading } from './Heading/Heading';
 export { Heading1 } from './Heading1/Heading1';
 export { Heading2 } from './Heading2/Heading2';
 export { Heart } from './Heart/Heart';
+export { Highlight } from './Highlight/Highlight';
 export { Info } from './Info/Info';
 export { Input } from './Input/Input';
 export { Italic } from './Italic/Italic';

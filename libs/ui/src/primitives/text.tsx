@@ -207,6 +207,18 @@ export const code: TypographyStyles = {
   fontFeatureSettings: 'unset',
 };
 
+export const highlight: TypographyStyles = {
+  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+  color: cssVar('currentTextColor'),
+  fontFamily: mFontFamily,
+  fontStyle: 'normal',
+  fontWeight: 'normal',
+  fontSize: `${14 / usualRemPxs}rem`,
+  lineHeight: 1.4,
+  letterSpacing: '-0.8%',
+  fontFeatureSettings: 'unset',
+};
+
 // global
 
 export const GlobalTextStyles = (): ReturnType<React.FC> => (
