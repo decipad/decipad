@@ -2,17 +2,23 @@ interface Color {
   readonly red: number;
   readonly green: number;
   readonly blue: number;
+  readonly opacity?: string;
 }
 
 export interface OpaqueColor extends Color {
   readonly rgb: string;
 }
-export function color(red: number, green: number, blue: number): OpaqueColor {
+export function color(
+  red: number,
+  green: number,
+  blue: number,
+  opacity?: string
+): OpaqueColor {
   return {
     red,
     green,
     blue,
-    rgb: `rgb(${red}, ${green}, ${blue})`,
+    rgb: `rgba(${red}, ${green}, ${blue}${opacity ? `, ${opacity}` : ''})`,
   };
 }
 
@@ -129,3 +135,39 @@ export const red600 = color(192, 55, 55);
 export const red700 = color(144, 41, 41);
 export const red800 = color(96, 28, 28);
 export const red900 = color(48, 14, 14);
+
+export const swatchBorder = color(0, 0, 0, '0.08');
+
+//
+// sulu
+//
+export const sulu700 = color(111, 167, 27);
+export const sulu900 = color(59, 97, 2);
+
+//
+// pink
+//
+export const pink200 = color(251, 218, 225);
+export const pink700 = color(145, 102, 111);
+export const pink900 = color(78, 45, 52);
+
+//
+// perfume
+//
+export const perfume200 = color(193, 199, 248);
+export const perfume700 = color(98, 106, 169);
+export const perfume900 = color(48, 56, 125);
+
+//
+// malibu
+//
+export const malibu200 = color(141, 178, 251);
+export const malibu700 = color(97, 139, 220);
+export const malibu900 = color(44, 84, 164);
+
+//
+// sun
+//
+export const sun500 = color(255, 220, 66);
+export const sun700 = color(131, 116, 36);
+export const sun900 = color(77, 67, 15);

@@ -16,6 +16,7 @@ export { Car } from './Car/Car';
 export { Card } from './Card/Card';
 export { Caret } from './Caret/Caret';
 export { Chat } from './Chat/Chat';
+export { Check } from './Check/Check';
 export { Chevron } from './Chevron/Chevron';
 export { Close } from './Close/Close';
 export { Cloud } from './Cloud/Cloud';

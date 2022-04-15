@@ -8,7 +8,7 @@ export { CellInput } from './CellInput/CellInput';
 export { Code } from './Code/Code';
 export { CodeError } from './CodeError/CodeError';
 export { CodeVariable } from './CodeVariable/CodeVariable';
-export { ColorSquare } from './ColorSquare/ColorSquare';
+export { ColorPicker } from './ColorPicker/ColorPicker';
 export { DateResult } from './DateResult/DateResult';
 export { Display } from './Display/Display';
 export { Divider } from './Divider/Divider';

@@ -1,23 +1,19 @@
 import { css } from '@emotion/react';
 import * as Popover from '@radix-ui/react-popover';
 import { FC, useState } from 'react';
-import { ColorSquare, Divider } from '../../atoms';
+import { ColorPicker, Divider } from '../../atoms';
 import { Close } from '../../icons';
 import {
   black,
-  blue300,
-  brand300,
+  colorSwatches,
   cssVar,
   grey200,
   grey500,
   grey600,
-  orange300,
   p13Medium,
-  purple300,
-  red300,
   setCssVar,
   shortAnimationDuration,
-  teal300,
+  swatchBorderColor,
   white,
 } from '../../primitives';
 import { iconChoices } from './iconChoices';
@@ -92,26 +88,23 @@ const IconButton: FC<IconButtonProps> = ({ children, onClick }) => {
   );
 };
 
-const allColorChoices = [
-  grey200.rgb,
-  grey500.rgb,
-  brand300.rgb,
-  teal300.rgb,
-  blue300.rgb,
-  purple300.rgb,
-  red300.rgb,
-  orange300.rgb,
-];
+const swatches = colorSwatches();
+const borderColor = swatchBorderColor;
 
 export const EditorIconPopover = (): ReturnType<FC> => {
   const [icon, setIcon] = useState('Rocket');
-  const [iconColor, setIconColor] = useState(brand300.rgb);
+  const [iconColor, setIconColor] = useState(swatches[0]);
 
   return (
     <div css={wrapperStyles}>
       <Popover.Root>
         <Popover.Trigger asChild>
-          <button css={[iconWrapper, { backgroundColor: iconColor }]}>
+          <button
+            css={[
+              iconWrapper,
+              { backgroundColor: iconColor.base, border: borderColor },
+            ]}
+          >
             <div css={iconSize}>
               {iconChoices.find(({ name }) => name === icon)?.icon}
             </div>
@@ -130,13 +123,12 @@ export const EditorIconPopover = (): ReturnType<FC> => {
           <div
             css={{
               display: 'flex',
-              justifyContent: 'space-between',
-              gap: '6px',
+              gap: '8px',
             }}
           >
-            {allColorChoices.map((color) => (
-              <button key={color} onClick={() => setIconColor(color)}>
-                <ColorSquare color={color} />
+            {swatches.map((color) => (
+              <button key={color.name} onClick={() => setIconColor(color)}>
+                <ColorPicker color={color.base} border={borderColor} />
               </button>
             ))}
           </div>
