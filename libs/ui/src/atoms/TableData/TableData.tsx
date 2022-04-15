@@ -1,6 +1,5 @@
-import { PlateComponentAttributes } from '@decipad/editor-types';
+import React, { ElementType, FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
-import { FC, ReactNode } from 'react';
 import { cssVar, p12Medium, p14Medium, setCssVar } from '../../primitives';
 import { table } from '../../styles';
 import { tableRowCounter } from '../../utils';
@@ -16,6 +15,9 @@ const tdBaseStyles = css(p14Medium, {
 
   minHeight: table.tdMinHeight,
   verticalAlign: 'middle',
+
+  lineHeight: table.cellLineHeight,
+  marginLeft: '12px',
 
   '&:focus-within': {
     borderRadius: '6px',
@@ -45,19 +47,15 @@ const tdBaseStyles = css(p14Medium, {
 });
 
 export interface TableDataProps {
+  as?: ElementType;
   className?: string;
   children?: ReactNode;
-  attributes?: PlateComponentAttributes;
 }
 
 export const TableData = ({
-  attributes,
+  as = 'td',
   className,
   children,
 }: TableDataProps): ReturnType<FC> => {
-  return (
-    <td {...attributes} css={[tdBaseStyles]} className={className}>
-      {children}
-    </td>
-  );
+  return React.createElement(as, { css: tdBaseStyles, className, children });
 };
