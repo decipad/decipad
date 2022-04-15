@@ -1,9 +1,6 @@
-import getRandomPort from 'get-port';
+import getRandomPort, { portNumbers } from 'get-port';
 
-async function getPortExcept(
-  range: ReturnType<typeof getRandomPort.makeRange>,
-  exclude: number[] = []
-) {
+async function getPortExcept(range: Iterable<number>, exclude: number[] = []) {
   let port: number;
   do {
     // eslint-disable-next-line no-await-in-loop
@@ -22,7 +19,7 @@ export default async function getPorts(
 ): Promise<string[]> {
   const rangeStart = 3333 + workerId * 1000;
   const rangeEnd = rangeStart + 999;
-  const portRange = getRandomPort.makeRange(rangeStart, rangeEnd);
+  const portRange = portNumbers(rangeStart, rangeEnd);
   const portBase = await getRandomPort({ port: portRange });
   const ports: number[] = [portBase];
   for (let i = 1; i < portCount; i += 1) {
