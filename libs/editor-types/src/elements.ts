@@ -158,6 +158,7 @@ export type BlockElement =
   // Table elements
   | TableInputElement
   | TableElement
+  | TableCaptionElement
   | TableRowElement
   | TableHeaderRowElement
   | TableHeaderElement
@@ -191,10 +192,8 @@ export type Editor = Omit<
   ];
 };
 
-export type SubElement = TableCaptionElement; // add others as they appear
-
 type InlineDescendant = InlineElement | RichText;
-export type Descendant = Element | SubElement | Text;
+export type Descendant = Element | Text;
 
 type InlineChildren = Array<InlineDescendant>;
 type PlainTextChildren = [PlainText];
