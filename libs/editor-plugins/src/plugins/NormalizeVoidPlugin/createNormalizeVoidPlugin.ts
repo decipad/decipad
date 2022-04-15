@@ -15,7 +15,7 @@ import {
 } from '../../utils/normalize';
 
 const VOID_TYPE_PROPERTIES = {
-  [ELEMENT_TABLE_INPUT]: ['tableData'], // legacy
+  [ELEMENT_TABLE_INPUT]: ['tableData'],
   [ELEMENT_FETCH]: [
     'data-auth-url',
     'data-contenttype',
