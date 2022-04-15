@@ -1,11 +1,14 @@
+import { ComponentProps } from 'react';
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryHistory } from 'history';
+import { createMemoryHistory, History } from 'history';
 import { MemoryRouter, Router } from 'react-router-dom';
 import { applyCssVars, findParentWithStyle } from '@decipad/dom-test-utils';
 import { mockConsoleWarn } from '@decipad/testutils';
 import { noop } from '@decipad/utils';
 import { NavigationItem } from './NavigationItem';
+
+type ExpectedHistory = ComponentProps<typeof Router>['history'];
 
 it('renders the children', () => {
   const { getByText } = render(
@@ -14,13 +17,13 @@ it('renders the children', () => {
   expect(getByText('Text')).toBeVisible();
 });
 
-it('can render a button and emit click events', () => {
+it('can render a button and emit click events', async () => {
   const handleClick = jest.fn();
   const { getByRole } = render(
     <NavigationItem onClick={handleClick}>Text</NavigationItem>
   );
 
-  userEvent.click(getByRole('button'));
+  await userEvent.click(getByRole('button'));
   expect(handleClick).toHaveBeenCalled();
 });
 it('can render a link with an href', () => {
@@ -63,7 +66,7 @@ describe('with a router', () => {
     )?.backgroundColor;
     cleanup();
 
-    userEvent.click(getByText('Text'));
+    await userEvent.click(getByText('Text'));
     cleanup = await applyCssVars();
     const activeBackgroundColor = findParentWithStyle(
       getByText('Text'),
@@ -75,9 +78,11 @@ describe('with a router', () => {
 
   describe('and the exact prop', () => {
     it('is not considered active on sub-routes', async () => {
-      const history = createMemoryHistory({ initialEntries: ['/page'] });
+      const history: History = createMemoryHistory({
+        initialEntries: ['/page'],
+      });
       const { getByText } = render(
-        <Router history={history}>
+        <Router history={history as unknown as ExpectedHistory}>
           <NavigationItem exact href="/page">
             Text
           </NavigationItem>

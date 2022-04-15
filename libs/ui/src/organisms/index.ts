@@ -9,7 +9,6 @@ export { DragAndDropImportNotebook } from './DragAndDropImportNotebook/DragAndDr
 export { DraggableBlock } from './DraggableBlock/DraggableBlock';
 export { EditableTableHeader } from './EditableTableHeader/EditableTableHeader';
 export { EditorIconPopover } from './EditorIconPopover/EditorIconPopover';
-export { EditorInteractiveInput } from './EditorInteractiveInput/EditorInteractiveInput';
 export { EditorTable } from './EditorTable/EditorTable';
 export { EmptyWorkspaceCta } from './EmptyWorkspaceCta/EmptyWorkspaceCta';
 export { InlineColumnResult } from './InlineColumnResult/InlineColumnResult';
@@ -28,3 +27,4 @@ export { TableResult } from './TableResult/TableResult';
 export { WorkspaceMenu } from './WorkspaceMenu/WorkspaceMenu';
 export { WorkspaceNavigation } from './WorkspaceNavigation/WorkspaceNavigation';
 export { WorkspaceSwitcher } from './WorkspaceSwitcher/WorkspaceSwitcher';
+export { VariableEditor } from './VariableEditor/VariableEditor';

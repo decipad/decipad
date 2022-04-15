@@ -1,4 +1,4 @@
-import { useToast } from '@decipad/react-contexts';
+import { useToast } from '@decipad/toast';
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FC } from 'react';
@@ -13,14 +13,14 @@ const ToastButton = (): ReturnType<FC> => {
 };
 
 describe('Toast Display', () => {
-  it('renders a toast on click', () => {
+  it('renders a toast on click', async () => {
     const { getByText } = render(
       <ToastDisplay>
         <ToastButton />
       </ToastDisplay>
     );
 
-    userEvent.click(getByText('Click me'));
+    await userEvent.click(getByText('Click me'));
 
     expect(getByText('Toastie toast')).toBeInTheDocument();
   });

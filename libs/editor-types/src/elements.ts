@@ -17,6 +17,7 @@ import {
   ELEMENT_H3,
   ELEMENT_LI,
   ELEMENT_LIC,
+  ELEMENT_HR,
   ELEMENT_LINK,
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
@@ -28,6 +29,8 @@ import {
   ELEMENT_PLOT,
   MarkKind,
 } from '.';
+import { ELEMENT_VARIABLE_DEF } from './element-kinds';
+import { CaptionElement, ExpressionElement } from './interactive-elements';
 
 // Defining specific elements
 
@@ -63,6 +66,10 @@ export interface BlockquoteElement extends BaseElement {
 export interface CalloutElement extends BaseElement {
   type: typeof ELEMENT_CALLOUT;
   children: InlineChildren;
+}
+export interface DividerElement extends BaseElement {
+  type: typeof ELEMENT_HR;
+  children: [EmptyText];
 }
 
 // Code
@@ -125,6 +132,7 @@ export type BlockElement =
   // Text blocks
   | ParagraphElement
   | BlockquoteElement
+  | DividerElement
   // Code
   | CodeBlockElement
   | CodeLineElement
@@ -136,8 +144,11 @@ export type BlockElement =
   // Layout
   | ColumnsElement
   // Special elements
+  | ExpressionElement
+  | CaptionElement
   | InteractiveElement;
 type InlineElement = LinkElement;
+
 export type Element = BlockElement | InlineElement;
 
 export type Editor = Omit<
@@ -152,6 +163,7 @@ export type Editor = Omit<
       | H3Element
       | ParagraphElement
       | BlockquoteElement
+      | DividerElement
       | CodeBlockElement
       | UnorderedListElement
       | OrderedListElement
@@ -169,7 +181,7 @@ type PlainTextChildren = [PlainText];
 
 export type Node = Editor | Descendant;
 
-export function isElement(node: Node): node is Element {
+export function isElement(node: unknown): node is Element {
   return SlateElement.isElement(node);
 }
 
@@ -181,6 +193,7 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
+  ELEMENT_HR,
   ELEMENT_PARAGRAPH,
   ELEMENT_CALLOUT,
   ELEMENT_BLOCKQUOTE,
@@ -192,4 +205,5 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_FETCH,
   ELEMENT_PLOT,
   ELEMENT_COLUMNS,
+  ELEMENT_VARIABLE_DEF,
 ];

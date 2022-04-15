@@ -23,26 +23,20 @@ import {
   RemovePadVariables,
   REMOVE_PAD,
 } from '@decipad/queries';
-import { useToast } from '@decipad/react-contexts';
+import { useToast } from '@decipad/toast';
 import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { Dashboard, NotebookList, NotebookListPlaceholder } from '@decipad/ui';
 import { sortBy } from 'ramda';
 import { FC, useCallback, useContext, useState } from 'react';
-import {
-  Redirect,
-  Route,
-  Switch,
-  useHistory,
-  useRouteMatch,
-} from 'react-router-dom';
+import { useHistory } from 'react-router-dom';
 import { SideMenu } from '../components/SideMenu';
 import { Topbar } from '../components/Topbar';
 import { encode as encodeVanityUrlComponent } from '../lib/vanityUrlComponent';
 
 export function Workspace(): ReturnType<FC> {
-  const { path } = useRouteMatch();
   const { workspaceId } = useRouteParams(workspaces({}).workspace);
   const history = useHistory();
+
   const toast = useToast();
   const clientEvent = useContext(ClientEventsContext);
 
@@ -55,8 +49,9 @@ export function Workspace(): ReturnType<FC> {
   );
 
   const [removePad] = useMutation<RemovePad, RemovePadVariables>(REMOVE_PAD);
-  const [duplicatePad] =
-    useMutation<DuplicatePad, DuplicatePadVariables>(DUPLICATE_PAD);
+  const [duplicatePad] = useMutation<DuplicatePad, DuplicatePadVariables>(
+    DUPLICATE_PAD
+  );
   const [createPad] = useMutation<CreatePad, CreatePadVariables>(CREATE_PAD, {
     refetchQueries: [
       { query: GET_WORKSPACES },
@@ -146,59 +141,45 @@ export function Workspace(): ReturnType<FC> {
   };
 
   return (
-    <Switch>
-      <Route
-        // redirect legacy notebook path for a while
-        exact
-        path={`${path}/pads${notebooks({}).notebook.template}`}
-        render={({ match }) => {
-          const { notebookId } = match.params as { notebookId: string };
-          // At this point, props.location and history.location both show search as "". Use window.location
-          return <Redirect to={`/n/${notebookId}${window.location.search}`} />;
-        }}
-      />
-      <Route>
-        <Dashboard
-          topbar={
-            <Topbar
-              numberOfNotebooks={data?.getWorkspaceById?.pads.items.length || 0}
-              onCreateNotebook={handleCreateNotebook}
-            />
-          }
-          sidebar={<SideMenu />}
-          notebookList={
-            data ? (
-              data.getWorkspaceById ? (
-                <NotebookList
-                  Heading="h1"
-                  notebooks={sortBy(
-                    (item) => -Date.parse(item.createdAt),
-                    data.getWorkspaceById.pads.items
-                  ).map((notebook) => ({
-                    ...notebook,
-                    href: notebooks({}).notebook({
-                      notebookId: encodeVanityUrlComponent(
-                        notebook.name,
-                        notebook.id
-                      ),
-                    }).$,
-                    exportHref: `/api/pads/${notebook.id}/export`,
-                    exportFileName: `notebook-${notebook.id}.json`,
-                  }))}
-                  onCreateNotebook={handleCreateNotebook}
-                  onDuplicate={handleDuplicateNotebook}
-                  onDelete={handleDeleteNotebook}
-                  onImport={handleImportNotebook}
-                />
-              ) : (
-                'Workspace not found'
-              )
-            ) : (
-              <NotebookListPlaceholder />
-            )
-          }
+    <Dashboard
+      topbar={
+        <Topbar
+          numberOfNotebooks={data?.getWorkspaceById?.pads.items.length || 0}
+          onCreateNotebook={handleCreateNotebook}
         />
-      </Route>
-    </Switch>
+      }
+      sidebar={<SideMenu />}
+      notebookList={
+        data ? (
+          data.getWorkspaceById ? (
+            <NotebookList
+              Heading="h1"
+              notebooks={sortBy(
+                (item) => -Date.parse(item.createdAt),
+                data.getWorkspaceById.pads.items
+              ).map((notebook) => ({
+                ...notebook,
+                href: notebooks({}).notebook({
+                  notebookId: encodeVanityUrlComponent(
+                    notebook.name,
+                    notebook.id
+                  ),
+                }).$,
+                exportHref: `/api/pads/${notebook.id}/export`,
+                exportFileName: `notebook-${notebook.id}.json`,
+              }))}
+              onCreateNotebook={handleCreateNotebook}
+              onDuplicate={handleDuplicateNotebook}
+              onDelete={handleDeleteNotebook}
+              onImport={handleImportNotebook}
+            />
+          ) : (
+            'Workspace not found'
+          )
+        ) : (
+          <NotebookListPlaceholder />
+        )
+      }
+    />
   );
 }

@@ -1,3 +1,4 @@
+import { ComponentProps } from 'react';
 import { Router, MemoryRouter, StaticRouter } from 'react-router-dom';
 import { createMemoryHistory } from 'history';
 import { css } from '@emotion/react';
@@ -5,8 +6,9 @@ import { render, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { docs } from '@decipad/routing';
 import { mockConsoleError } from '@decipad/testutils';
-
 import { Anchor, resolveHref } from './link';
+
+type ExpectedHistory = ComponentProps<typeof Router>['history'];
 
 describe('resolveHref', () => {
   it.each`
@@ -173,7 +175,7 @@ describe('Anchor', () => {
       const main = getByRole('main');
       const spyScrollIntoView = jest.spyOn(main, 'scrollIntoView');
 
-      userEvent.click(getByRole('link'));
+      await userEvent.click(getByRole('link'));
       await waitFor(() =>
         expect(spyScrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth' })
       );
@@ -190,14 +192,14 @@ describe('Anchor', () => {
         );
         expect(getComputedStyle(getByRole('link')).color).not.toBe('red');
 
-        userEvent.click(getByRole('link'));
+        await userEvent.click(getByRole('link'));
         expect(getComputedStyle(getByRole('link')).color).toBe('red');
       });
 
       it('does not apply the active styles when on a sub page and exact is set', () => {
         const history = createMemoryHistory({ initialEntries: ['/page'] });
         const { getByText } = render(
-          <Router history={history}>
+          <Router history={history as unknown as ExpectedHistory}>
             <Anchor exact href="/page" activeStyles={css({ color: 'red' })}>
               text
             </Anchor>
