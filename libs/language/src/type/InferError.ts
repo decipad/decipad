@@ -90,6 +90,9 @@ export type ErrSpec =
     }
   | {
       errType: 'no-previous-statement';
+    }
+  | {
+      errType: 'need-one-only-one-unit';
     };
 
 // exhaustive switch
@@ -182,6 +185,9 @@ function specToString(spec: ErrSpec): string {
     }
     case 'no-previous-statement': {
       return 'No previous statement';
+    }
+    case 'need-one-only-one-unit': {
+      return 'Need one and only one unit';
     }
   }
 }
@@ -362,11 +368,17 @@ export class InferError {
     });
   }
 
+  static needOneAndOnlyOneUnit() {
+    return new InferError({
+      errType: 'need-one-only-one-unit',
+    });
+  }
+
   get message() {
     return specToString(this.spec);
   }
 
   get url() {
-    return `/docs/errors#${this.spec.errType}`;
+    return `/docs/language/language-errors#${this.spec.errType}`;
   }
 }

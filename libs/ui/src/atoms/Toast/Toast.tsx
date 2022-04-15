@@ -1,4 +1,4 @@
-import { ToastType } from '@decipad/react-contexts';
+import { ToastType } from '@decipad/toast';
 import { css } from '@emotion/react';
 import { Success, Warning } from '../../icons';
 import { black, cssVar, p14Regular, transparency } from '../../primitives';
@@ -70,7 +70,10 @@ const iconStyles = css({
   marginRight: '6px',
 });
 
-export const Toast: React.FC<ToastProps> = ({ appearance, children }) => {
+export const Toast: React.FC<React.PropsWithChildren<ToastProps>> = ({
+  appearance,
+  children,
+}) => {
   return (
     <div css={getAppearanceType(appearance)}>
       <span css={iconStyles}>{getIconType(appearance)}</span>

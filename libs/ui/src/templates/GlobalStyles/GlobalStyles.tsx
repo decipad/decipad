@@ -5,7 +5,7 @@ import { Global } from '@emotion/react';
 import emotionNormalize from 'emotion-normalize';
 import emotionReset from 'emotion-reset';
 
-import { cssVar, darkTheme, globalTextStyles } from '../../primitives';
+import { cssVar, darkTheme, GlobalTextStyles } from '../../primitives';
 import { ALLOW_DARK_THEME_LOCAL_STORAGE_KEY } from '../../utils';
 
 const allowDarkTheme = () =>
@@ -26,7 +26,9 @@ const DarkThemeStyles = (): ReturnType<React.FC> => {
   ) : null;
 };
 
-export const GlobalStyles: React.FC = ({ children }) => (
+export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
+  children,
+}) => (
   <>
     <Global styles={emotionNormalize} />
     <Global styles={emotionReset} />
@@ -48,7 +50,7 @@ export const GlobalStyles: React.FC = ({ children }) => (
         },
       }}
     />
-    <Global styles={globalTextStyles} />
+    <GlobalTextStyles />
     <DarkThemeStyles />
     {children}
   </>
