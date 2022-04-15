@@ -157,7 +157,7 @@
     "react-is": "^17.0.2",
     "react-portal": "^4.2.1",
     "react-resize-detector": "^7.0.0",
-    "react-router-dom": "^5.2.1",
+    "react-router-dom": "^6.0.0",
     "react-router-hash-link": "^2.4.3",
     "react-simple-code-editor": "^0.11.0",
     "react-toast-notifications": "^2.4.4",
