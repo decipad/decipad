@@ -94,8 +94,10 @@ function docSyncEditor<E extends TEditor>(
   });
 
   if (ws) {
-    ws.on('synced', function onWsSynced() {
-      events.emit('loaded', 'remote');
+    ws.on('synced', function onWsSynced(synced: boolean) {
+      if (synced) {
+        events.emit('loaded', 'remote');
+      }
     });
     ws.on('saved', function onWsSaved() {
       events.emit('saved', 'remote');

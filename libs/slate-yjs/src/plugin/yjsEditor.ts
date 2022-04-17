@@ -134,7 +134,9 @@ export function withYjs<T extends TEditor>(
   SHARED_TYPES.set(editor, sharedType);
   LOCAL_OPERATIONS.set(editor, new Set());
 
-  sharedType.observeDeep((events) => applyRemoteYjsEvents(e, events));
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const observer = (events: Y.YEvent<any>[]) => applyRemoteYjsEvents(e, events);
+  sharedType.observeDeep(observer);
 
   const { apply, onChange } = e;
 
@@ -151,6 +153,7 @@ export function withYjs<T extends TEditor>(
   };
 
   e.destroy = () => {
+    sharedType.unobserveDeep(observer);
     e.apply = apply;
     e.onChange = onChange;
   };
