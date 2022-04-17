@@ -46,7 +46,7 @@ export const VariableDef: PlateComponent = ({
 
   const onDelete = useCallback(() => {
     const path = ReactEditor.findPath(editor as ReactEditor, element);
-    Transforms.delete(editor, { at: path });
+    Transforms.delete(editor, { at: path, unit: 'block' });
   }, [editor, element]);
 
   const onCopy = useCallback(() => {

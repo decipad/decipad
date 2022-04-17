@@ -15,11 +15,9 @@ export const createOverrideApplyPluginFactory = ({
     key: name,
     withOverrides: (editor) => {
       const { apply } = editor;
-      const p = plugin(editor, apply);
+      const overrideApply = plugin(editor, apply);
       // eslint-disable-next-line no-param-reassign
-      editor.apply = (op) => {
-        p(op);
-      };
+      editor.apply = (op) => overrideApply(op);
       return editor;
     },
   });
