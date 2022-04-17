@@ -9,6 +9,7 @@ interface UseDocSyncProps {
   editor?: TEditor;
   authSecret?: string | undefined;
   ws?: boolean;
+  connectBc?: boolean;
   onError?: (event: Error | Event) => void;
 }
 
@@ -16,6 +17,8 @@ export const useDocSync = ({
   notebookId,
   editor,
   authSecret,
+  ws = true,
+  connectBc = true,
   onError,
 }: UseDocSyncProps): DocSyncEditor | undefined => {
   const [docSync, setDocSync] = useState<DocSyncEditor | undefined>(undefined);
@@ -25,6 +28,8 @@ export const useDocSync = ({
       editor &&
       createDocSyncEditor(editor, notebookId, {
         authSecret,
+        ws,
+        connectBc,
         onError,
       });
     if (ds) {
@@ -35,7 +40,7 @@ export const useDocSync = ({
       ds?.disconnect();
       ds?.destroy();
     };
-  }, [authSecret, editor, notebookId, onError]);
+  }, [authSecret, connectBc, editor, notebookId, onError, ws]);
 
   return docSync;
 };
