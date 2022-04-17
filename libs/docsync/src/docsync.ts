@@ -42,6 +42,7 @@ export type DocSyncEditor = TEditor &
     onSaved: (cb: OnSavedCallback) => void;
     onConnected: (cb: OnConnectedCallback) => void;
     onDisconnected: (cb: OnDisconnectedCallback) => void;
+    removeAllEventListeners: () => void;
     destroy: () => void;
     connect: () => void;
     disconnect: () => void;
@@ -123,6 +124,9 @@ function docSyncEditor<E extends TEditor>(
     },
     onDisconnected(cb: OnLoadedCallback) {
       events.on('disconnected', cb);
+    },
+    removeAllEventListeners() {
+      events.removeAllListeners();
     },
     destroy() {
       events.removeAllListeners();
