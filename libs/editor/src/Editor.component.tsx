@@ -16,7 +16,7 @@ import * as components from './components';
 import * as configuration from './configuration';
 import { useLanguagePlugin } from './plugins';
 
-type InsidePlateEditorProps = EditorProps & {
+type DeciPlateEditorProps = EditorProps & {
   editor: PlateEditor;
   onLoaded: (source: 'local' | 'remote') => void;
 };
@@ -26,9 +26,9 @@ const DeciPlateEditor = ({
   notebookId,
   authSecret,
   onLoaded,
-}: InsidePlateEditorProps): ReturnType<FC> => {
+}: DeciPlateEditorProps): ReturnType<FC> => {
   // doc sync
-  const docsyncEditor = useDocSync({
+  useDocSync({
     notebookId,
     editor,
     authSecret,
@@ -46,7 +46,7 @@ const DeciPlateEditor = ({
   return (
     <Plate editor={editor}>
       <components.DropFile
-        editor={docsyncEditor}
+        editor={editor}
         startUpload={startUpload}
         notebookId={notebookId}
       />
