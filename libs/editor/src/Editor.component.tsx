@@ -7,6 +7,7 @@ import {
   EditorPlaceholder,
   ExternalAuthenticationContextProvider,
   ProgramBlocksContextProvider,
+  ProgramBlocksContextValue,
 } from '@decipad/ui';
 import { identity } from '@decipad/utils';
 import {
@@ -16,32 +17,28 @@ import {
   useExternalDataPlugin,
 } from '@decipad/editor-plugins';
 import { captureException } from '@sentry/react';
-import {
-  Plate,
-  PlateProvider,
-  usePlateEditorRef,
-  TEditor,
-} from '@udecode/plate';
+import { Plate } from '@udecode/plate';
 import { FC, useEffect, useMemo, useState } from 'react';
+import { useSlateStatic } from 'slate-react';
 import * as components from './components';
 import * as configuration from './configuration';
 import { useLanguagePlugin } from './plugins';
 import { editorProgramBlocks } from './utils/editorProgramBlocks';
 
-export interface EditorProps {
-  notebookId: string;
-  readOnly: boolean;
-  authSecret?: string;
-}
+type InsidePlateEditorProps = EditorProps & {
+  onLoaded: () => void;
+  onProgramBlocks: (blocks: ReturnType<typeof editorProgramBlocks>) => void;
+};
 
-const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
-  const [editorLoaded, setEditorLoaded] = useState(false);
-  const editor = usePlateEditorRef(notebookId) as TEditor;
+const InsidePlateEditor = ({
+  notebookId,
+  authSecret,
+  onLoaded,
+  onProgramBlocks,
+}: InsidePlateEditorProps): ReturnType<FC> => {
+  const editor = useSlateStatic();
 
-  const languagePlugin = useLanguagePlugin();
-  const computer = useComputer();
-
-  // DocSync
+  // doc sync
   const docsyncEditor = useDocSync({
     notebookId,
     editor,
@@ -51,16 +48,68 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
 
   useEffect(() => {
     if (docsyncEditor) {
-      docsyncEditor.onLoaded(() => {
-        setEditorLoaded(true);
-      });
-      return () => {
-        docsyncEditor.disconnect();
-        docsyncEditor.destroy();
-      };
+      docsyncEditor.onLoaded(onLoaded);
     }
-    return undefined;
-  }, [docsyncEditor]);
+  }, [docsyncEditor, onLoaded]);
+
+  // upload / fetchdata
+  const {
+    startUpload,
+    uploadState,
+    clearAll: clearAllUploads,
+  } = useUploadDataPlugin({ editor });
+
+  const { createOrUpdateExternalData } = useExternalDataPlugin({
+    editor,
+  });
+
+  useEffect(() => {
+    const { onChange } = editor;
+    editor.onChange = () => {
+      onProgramBlocks(editorProgramBlocks(editor));
+      onChange.call(editor);
+    };
+    return () => {
+      editor.onChange = onChange;
+    };
+  });
+
+  return (
+    <>
+      <components.DropFile
+        editor={editor}
+        startUpload={startUpload}
+        notebookId={notebookId}
+      />
+      <ExternalAuthenticationContextProvider
+        value={{ createOrUpdateExternalData }}
+      />
+      <components.Tooltip />
+      <components.UploadDialogue
+        uploadState={uploadState}
+        clearAll={clearAllUploads}
+      />
+    </>
+  );
+};
+
+export interface EditorProps {
+  notebookId: string;
+  readOnly: boolean;
+  authSecret?: string;
+}
+
+const EditorInternal = (props: EditorProps) => {
+  const { notebookId, readOnly } = props;
+  const [editorLoaded, setEditorLoaded] = useState(false);
+  const [programBlocks, setProgramBlocks] = useState<ProgramBlocksContextValue>(
+    {}
+  );
+
+  const languagePlugin = useLanguagePlugin();
+  const computer = useComputer();
+
+  // DocSync
 
   // Cursor remote presence
   // useCursors(editor);
@@ -70,51 +119,29 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
     readOnly,
   });
 
-  // upload / fetchdata
-  const {
-    startUpload,
-    uploadState,
-    clearAll: clearAllUploads,
-  } = useUploadDataPlugin({ editor });
-  const { createOrUpdateExternalData } = useExternalDataPlugin({
-    editor: docsyncEditor,
-  });
-
   const editorPlugins = useMemo(
     () => [...configuration.plugins, languagePlugin, notebookTitlePlugin],
     [languagePlugin, notebookTitlePlugin]
   );
 
-  const programBlocks = docsyncEditor ? editorProgramBlocks(editor) : {};
-
   return (
     <ResultsContext.Provider value={computer.results.asObservable()}>
       <ProgramBlocksContextProvider value={programBlocks}>
-        <ExternalAuthenticationContextProvider
-          value={{ createOrUpdateExternalData }}
+        {!editorLoaded && <EditorPlaceholder />}
+        <Plate
+          id={notebookId}
+          renderEditable={identity}
+          plugins={editorPlugins}
+          editableProps={{ readOnly }}
         >
-          <components.DropFile
-            editor={editor}
-            startUpload={startUpload}
-            notebookId={notebookId}
-          >
-            {!editorLoaded && <EditorPlaceholder />}
-            <div css={{ display: editorLoaded ? 'unset' : 'none' }}>
-              <Plate
-                id={notebookId}
-                renderEditable={identity}
-                plugins={editorPlugins}
-                editableProps={{ readOnly }}
-              >
-                <components.Tooltip />
-                <components.UploadDialogue
-                  uploadState={uploadState}
-                  clearAll={clearAllUploads}
-                />
-              </Plate>
-            </div>
-          </components.DropFile>
-        </ExternalAuthenticationContextProvider>
+          <InsidePlateEditor
+            {...props}
+            onLoaded={() => {
+              setEditorLoaded(true);
+            }}
+            onProgramBlocks={setProgramBlocks}
+          />
+        </Plate>
       </ProgramBlocksContextProvider>
     </ResultsContext.Provider>
   );
@@ -122,10 +149,8 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
 
 export const Editor = (props: EditorProps): ReturnType<FC> => {
   return (
-    <PlateProvider id={props.notebookId}>
-      <ComputerContextProvider>
-        <EditorInternal key={props.notebookId} {...props} />
-      </ComputerContextProvider>
-    </PlateProvider>
+    <ComputerContextProvider>
+      <EditorInternal key={props.notebookId} {...props} />
+    </ComputerContextProvider>
   );
 };

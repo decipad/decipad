@@ -179,6 +179,7 @@ export function createDocSyncEditor(
     connectBc = true,
     WebSocketPolyfill,
   } = options;
+
   const doc = new YDoc();
   const store = new IndexeddbPersistence(docId, doc);
 

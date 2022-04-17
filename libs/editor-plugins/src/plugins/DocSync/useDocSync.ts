@@ -1,6 +1,6 @@
 import { DocSyncEditor, createDocSyncEditor } from '@decipad/docsync';
 import { TEditor } from '@udecode/plate';
-import { useMemo } from 'react';
+import { useEffect, useState } from 'react';
 
 export type { DocSyncEditor };
 
@@ -16,18 +16,26 @@ export const useDocSync = ({
   notebookId,
   editor,
   authSecret,
-  ws = true,
   onError,
 }: UseDocSyncProps): DocSyncEditor | undefined => {
-  const docSync = useMemo<DocSyncEditor | undefined>(
-    () =>
+  const [docSync, setDocSync] = useState<DocSyncEditor | undefined>(undefined);
+
+  useEffect(() => {
+    const ds =
       editor &&
       createDocSyncEditor(editor, notebookId, {
         authSecret,
-        ws,
         onError,
-      }),
-    [editor, notebookId, authSecret, ws, onError]
-  );
+      });
+    if (ds) {
+      setDocSync(ds);
+    }
+
+    return () => {
+      ds?.disconnect();
+      ds?.destroy();
+    };
+  }, [authSecret, editor, notebookId, onError]);
+
   return docSync;
 };
