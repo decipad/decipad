@@ -137,7 +137,9 @@ const EditorInternal = (props: EditorProps) => {
           <InsidePlateEditor
             {...props}
             onLoaded={() => {
-              setEditorLoaded(true);
+              if (!editorLoaded) {
+                setEditorLoaded(true);
+              }
             }}
             onProgramBlocks={setProgramBlocks}
           />
