@@ -5,7 +5,8 @@ import { ColorPicker, Divider } from '../../atoms';
 import { Close } from '../../icons';
 import {
   black,
-  colorSwatches,
+  swatchNames,
+  baseSwatches,
   cssVar,
   grey200,
   grey500,
@@ -88,17 +89,15 @@ const IconButton: FC<IconButtonProps> = ({ children, onClick }) => {
   );
 };
 
-const swatches = colorSwatches();
-
 export const EditorIconPopover = (): ReturnType<FC> => {
   const [icon, setIcon] = useState('Rocket');
-  const [iconColor, setIconColor] = useState(swatches[0]);
+  const [iconColor, setIconColor] = useState(baseSwatches.Catskill);
 
   return (
     <div css={wrapperStyles}>
       <Popover.Root>
         <Popover.Trigger asChild>
-          <button css={[iconWrapper, { backgroundColor: iconColor.base.rgb }]}>
+          <button css={[iconWrapper, { backgroundColor: iconColor.rgb }]}>
             <div css={iconSize}>
               {iconChoices.find(({ name }) => name === icon)?.icon}
             </div>
@@ -120,14 +119,14 @@ export const EditorIconPopover = (): ReturnType<FC> => {
               gap: '8px',
             }}
           >
-            {swatches.map((color) => (
-              <button key={color.name} onClick={() => setIconColor(color)}>
-                <ColorPicker
-                  color={color.base}
-                  selected={iconColor.base === color.base}
-                />
-              </button>
-            ))}
+            {swatchNames.map((key) => {
+              const color = baseSwatches[key];
+              return (
+                <button key={key} onClick={() => setIconColor(color)}>
+                  <ColorPicker color={color} selected={iconColor === color} />
+                </button>
+              );
+            })}
           </div>
           <div
             css={{
