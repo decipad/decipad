@@ -117,30 +117,30 @@ const EditorInternal = (props: EditorProps): ReturnType<FC> => {
   });
 
   return (
-    <ExternalAuthenticationContextProvider
-      value={{ createOrUpdateExternalData }}
-    >
-      <ProgramBlocksContextProvider value={programBlocks}>
-        <ResultsContext.Provider value={computer.results.asObservable()}>
-          {editorLoaded ? (
-            <Plate editor={editor} editableProps={{ readOnly }}>
-              <EditorUtils notebookId={notebookId} />
-            </Plate>
-          ) : (
-            <EditorPlaceholder />
-          )}
-        </ResultsContext.Provider>
-      </ProgramBlocksContextProvider>
-    </ExternalAuthenticationContextProvider>
+    <ComputerContextProvider>
+      <ExternalAuthenticationContextProvider
+        value={{ createOrUpdateExternalData }}
+      >
+        <ProgramBlocksContextProvider value={programBlocks}>
+          <ResultsContext.Provider value={computer.results.asObservable()}>
+            {editorLoaded ? (
+              <Plate editor={editor} editableProps={{ readOnly }}>
+                <EditorUtils notebookId={notebookId} />
+              </Plate>
+            ) : (
+              <EditorPlaceholder />
+            )}
+          </ResultsContext.Provider>
+        </ProgramBlocksContextProvider>
+      </ExternalAuthenticationContextProvider>
+    </ComputerContextProvider>
   );
 };
 
 export const Editor = (props: EditorProps): ReturnType<FC> => {
   return (
     <PlateProvider id={props.notebookId}>
-      <ComputerContextProvider>
-        <EditorInternal {...props} />
-      </ComputerContextProvider>
+      <EditorInternal {...props} />
     </PlateProvider>
   );
 };
