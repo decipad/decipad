@@ -16,9 +16,9 @@ interface ParsedProgramBlock {
 type ParsedProgramBlocks = ParsedProgramBlock[];
 
 export function editorProgramBlocks(
-  editor: TEditor
+  editor?: TEditor
 ): ProgramBlocksContextValue {
-  const editorBlocks: Node[] = editor.children;
+  const editorBlocks: Node[] = editor?.children || [];
   const parsedProgramBlocks = editorBlocks
     .map((block, index) => {
       if ((block as unknown as IdentifiableBlock).type === ELEMENT_FETCH) {
