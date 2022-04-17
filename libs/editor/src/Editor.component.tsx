@@ -18,7 +18,6 @@ import { captureException } from '@sentry/react';
 import {
   Plate,
   PlateProvider,
-  usePlateEditorRef,
   TEditor,
   createPlateEditor,
 } from '@udecode/plate';
@@ -34,13 +33,11 @@ export interface EditorProps {
   authSecret?: string;
 }
 
-interface EditorUtilsProps {
-  notebookId: string;
-}
+type EditorUtilsProps = Pick<EditorProps, 'notebookId'> & {
+  editor: TEditor;
+};
 
-const EditorUtils = ({ notebookId }: EditorUtilsProps) => {
-  const editor = usePlateEditorRef(notebookId) as TEditor;
-
+const EditorUtils = ({ editor, notebookId }: EditorUtilsProps) => {
   // TODO: cursor remote presence
   // useCursors(editor);
 
@@ -124,12 +121,11 @@ const EditorInternal = (props: EditorProps): ReturnType<FC> => {
         <ProgramBlocksContextProvider value={programBlocks}>
           <ResultsContext.Provider value={computer.results.asObservable()}>
             {editorLoaded ? (
-              <Plate editor={editor} editableProps={{ readOnly }}>
-                <EditorUtils notebookId={notebookId} />
-              </Plate>
+              <Plate editor={editor} editableProps={{ readOnly }} />
             ) : (
               <EditorPlaceholder />
             )}
+            <EditorUtils notebookId={notebookId} editor={editor} />
           </ResultsContext.Provider>
         </ProgramBlocksContextProvider>
       </ExternalAuthenticationContextProvider>
