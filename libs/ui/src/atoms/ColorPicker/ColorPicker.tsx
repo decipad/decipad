@@ -1,7 +1,14 @@
 import { css } from '@emotion/react';
-import { FC, useState } from 'react';
+import { FC } from 'react';
 import { Check } from '../../icons';
-import { cssVar } from '../../primitives';
+import {
+  black,
+  cssVar,
+  normalOpacity,
+  weakOpacity,
+  transparency,
+  OpaqueColor,
+} from '../../primitives';
 
 const styles = css({
   width: '27px', // 3px of border
@@ -16,32 +23,36 @@ const iconWrapperStyles = css({
 });
 
 type ColorPickerProps = {
-  readonly color: string;
-  readonly border: string;
+  readonly color: OpaqueColor;
+  readonly selected: boolean;
 };
 
 export const ColorPicker = ({
   color,
-  border,
+  selected,
 }: ColorPickerProps): ReturnType<FC> => {
-  const [selected, setSelected] = useState(false);
   return (
     <div
       role="option"
       aria-selected={selected}
-      onClick={() => setSelected((prev) => !prev)}
       css={[
         styles,
         {
-          backgroundColor: color,
+          backgroundColor: color.rgb,
           border: `1px solid ${cssVar('backgroundColor')}`,
-          boxShadow: `inset 0 0 0 1px ${border}`,
+          boxShadow: `inset 0 0 0 1px ${transparency(black, weakOpacity).rgba}`,
           ':hover, :focus': {
-            boxShadow: `inset 0 0 0 1px ${border},  0 0 0 1px ${color}`,
+            boxShadow: `inset 0 0 0 1px ${
+              transparency(black, weakOpacity).rgba
+            },  0 0 0 1px ${transparency(color, normalOpacity).rgba}`,
           },
         },
         selected
-          ? { boxShadow: `inset 0 0 0 1px ${border},  0 0 0 1px ${color}` }
+          ? {
+              boxShadow: `inset 0 0 0 1px ${
+                transparency(black, weakOpacity).rgba
+              },  0 0 0 1px ${transparency(color, normalOpacity).rgba}`,
+            }
           : {},
       ]}
     >

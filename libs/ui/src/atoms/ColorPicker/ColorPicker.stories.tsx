@@ -1,11 +1,11 @@
 import { Meta, Story } from '@storybook/react';
 import { ComponentProps } from 'react';
-import { orange300, orange400 } from '../../primitives';
+import { orange300 } from '../../primitives';
 import { ColorPicker } from './ColorPicker';
 
 const args: ComponentProps<typeof ColorPicker> = {
-  color: orange300.rgb,
-  border: orange400.rgb,
+  color: orange300,
+  selected: true,
 };
 
 export default {

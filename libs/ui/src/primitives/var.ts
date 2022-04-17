@@ -26,7 +26,7 @@ import {
   sulu700,
   sulu900,
   white,
-  swatchBorder,
+  OpaqueColor,
 } from './color';
 
 export interface CssVariables {
@@ -55,31 +55,6 @@ export interface CssVariables {
   readonly strongTextColor: Property.Color;
 
   readonly currentTextColor: Property.Color;
-
-  // Swatches
-  readonly weakCatskill: Property.Color;
-  readonly normalCatskill: Property.Color;
-  readonly strongCatskill: Property.Color;
-
-  readonly weakSulu: Property.Color;
-  readonly normalSulu: Property.Color;
-  readonly strongSulu: Property.Color;
-
-  readonly weakSun: Property.Color;
-  readonly normalSun: Property.Color;
-  readonly strongSun: Property.Color;
-
-  readonly weakRose: Property.Color;
-  readonly normalRose: Property.Color;
-  readonly strongRose: Property.Color;
-
-  readonly weakPerfume: Property.Color;
-  readonly normalPerfume: Property.Color;
-  readonly strongPerfume: Property.Color;
-
-  readonly weakMalibu: Property.Color;
-  readonly normalMalibu: Property.Color;
-  readonly strongMalibu: Property.Color;
 }
 
 const defaults: CssVariables = {
@@ -100,30 +75,6 @@ const defaults: CssVariables = {
   normalTextColor: grey600.rgb,
   strongTextColor: black.rgb,
 
-  weakCatskill: grey200.rgb,
-  normalCatskill: grey500.rgb,
-  strongCatskill: grey600.rgb,
-
-  weakSulu: brand500.rgb,
-  normalSulu: sulu700.rgb,
-  strongSulu: sulu900.rgb,
-
-  weakSun: sun500.rgb,
-  normalSun: sun700.rgb,
-  strongSun: sun900.rgb,
-
-  weakRose: pink200.rgb,
-  normalRose: pink700.rgb,
-  strongRose: pink900.rgb,
-
-  weakPerfume: perfume200.rgb,
-  normalPerfume: perfume700.rgb,
-  strongPerfume: perfume900.rgb,
-
-  weakMalibu: malibu200.rgb,
-  normalMalibu: malibu700.rgb,
-  strongMalibu: malibu900.rgb,
-
   get currentTextColor() {
     return cssVar('normalTextColor');
   },
@@ -131,50 +82,51 @@ const defaults: CssVariables = {
 
 interface Swatch {
   name: string;
-  base: Property.Color;
-  highlight: Property.Color;
-  dark: Property.Color;
+  base: OpaqueColor;
+  highlight: OpaqueColor;
+  dark: OpaqueColor;
 }
 
-export const swatchBorderColor = swatchBorder.rgb;
+export const weakOpacity = 0.08;
+export const normalOpacity = 0.4;
 
 export function colorSwatches(): Swatch[] {
   return [
     {
       name: 'Catskill',
-      base: cssVar('weakCatskill'),
-      highlight: cssVar('normalCatskill'),
-      dark: cssVar('strongCatskill'),
+      base: grey200,
+      highlight: grey500,
+      dark: grey600,
     },
     {
       name: 'Sulu',
-      base: cssVar('weakSulu'),
-      highlight: cssVar('normalSulu'),
-      dark: cssVar('strongSulu'),
+      base: brand500,
+      highlight: sulu700,
+      dark: sulu900,
     },
     {
       name: 'Sun',
-      base: cssVar('weakSun'),
-      highlight: cssVar('normalSun'),
-      dark: cssVar('strongSun'),
+      base: sun500,
+      highlight: sun700,
+      dark: sun900,
     },
     {
       name: 'Rose',
-      base: cssVar('weakRose'),
-      highlight: cssVar('normalRose'),
-      dark: cssVar('strongRose'),
+      base: pink200,
+      highlight: pink700,
+      dark: pink900,
     },
     {
       name: 'Perfume',
-      base: cssVar('weakPerfume'),
-      highlight: cssVar('normalPerfume'),
-      dark: cssVar('strongPerfume'),
+      base: perfume200,
+      highlight: perfume700,
+      dark: perfume900,
     },
     {
       name: 'Malibu',
-      base: cssVar('weakMalibu'),
-      highlight: cssVar('normalMalibu'),
-      dark: cssVar('strongMalibu'),
+      base: malibu200,
+      highlight: malibu700,
+      dark: malibu900,
     },
   ];
 }

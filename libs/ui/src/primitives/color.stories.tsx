@@ -82,8 +82,6 @@ const colorNames: Record<ColorId, string> = {
   blue800: 'Blue 800',
   blue900: 'Blue 900',
 
-  swatchBorder: 'Border Black Opacity 8%',
-
   sulu700: 'Color Swatch Sulu 700',
   sulu900: 'Color Swatch Sulu 900',
 

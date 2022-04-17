@@ -2,23 +2,17 @@ interface Color {
   readonly red: number;
   readonly green: number;
   readonly blue: number;
-  readonly opacity?: string;
 }
 
 export interface OpaqueColor extends Color {
   readonly rgb: string;
 }
-export function color(
-  red: number,
-  green: number,
-  blue: number,
-  opacity?: string
-): OpaqueColor {
+export function color(red: number, green: number, blue: number): OpaqueColor {
   return {
     red,
     green,
     blue,
-    rgb: `rgba(${red}, ${green}, ${blue}${opacity ? `, ${opacity}` : ''})`,
+    rgb: `rgb(${red}, ${green}, ${blue})`,
   };
 }
 
@@ -135,8 +129,6 @@ export const red600 = color(192, 55, 55);
 export const red700 = color(144, 41, 41);
 export const red800 = color(96, 28, 28);
 export const red900 = color(48, 14, 14);
-
-export const swatchBorder = color(0, 0, 0, '0.08');
 
 //
 // sulu

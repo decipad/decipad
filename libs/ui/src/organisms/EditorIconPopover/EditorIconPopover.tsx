@@ -13,7 +13,6 @@ import {
   p13Medium,
   setCssVar,
   shortAnimationDuration,
-  swatchBorderColor,
   white,
 } from '../../primitives';
 import { iconChoices } from './iconChoices';
@@ -90,7 +89,6 @@ const IconButton: FC<IconButtonProps> = ({ children, onClick }) => {
 };
 
 const swatches = colorSwatches();
-const borderColor = swatchBorderColor;
 
 export const EditorIconPopover = (): ReturnType<FC> => {
   const [icon, setIcon] = useState('Rocket');
@@ -100,12 +98,7 @@ export const EditorIconPopover = (): ReturnType<FC> => {
     <div css={wrapperStyles}>
       <Popover.Root>
         <Popover.Trigger asChild>
-          <button
-            css={[
-              iconWrapper,
-              { backgroundColor: iconColor.base, border: borderColor },
-            ]}
-          >
+          <button css={[iconWrapper, { backgroundColor: iconColor.base.rgb }]}>
             <div css={iconSize}>
               {iconChoices.find(({ name }) => name === icon)?.icon}
             </div>
@@ -129,7 +122,10 @@ export const EditorIconPopover = (): ReturnType<FC> => {
           >
             {swatches.map((color) => (
               <button key={color.name} onClick={() => setIconColor(color)}>
-                <ColorPicker color={color.base} border={borderColor} />
+                <ColorPicker
+                  color={color.base}
+                  selected={iconColor.base === color.base}
+                />
               </button>
             ))}
           </div>
