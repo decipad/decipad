@@ -11,7 +11,7 @@ import { ReactEditor, useSlateStatic } from 'slate-react';
 import { PlateEditor, serializeHtml } from '@udecode/plate';
 import copy from 'copy-to-clipboard';
 import { Node, Transforms } from 'slate';
-import { insertNodeIntoColumns } from '@decipad/editor-utils';
+import { findPath, insertNodeIntoColumns } from '@decipad/editor-utils';
 import { DraggableBlock } from '@decipad/editor-components';
 
 export const VariableDef: PlateComponent = ({
@@ -25,27 +25,31 @@ export const VariableDef: PlateComponent = ({
 
   const editor = useSlateStatic();
   const onConvert = useCallback(() => {
-    const path = ReactEditor.findPath(editor as ReactEditor, element);
-    Transforms.delete(editor, { at: path });
-    const [varName, expression] = element.children.map(Node.string);
-    Transforms.insertNodes(
-      editor,
-      {
-        id: element.id,
-        type: ELEMENT_CODE_LINE,
-        children: [
-          {
-            text: `${varName} = ${expression}`,
-          },
-        ],
-      } as Node,
-      { at: path }
-    );
+    const path = findPath(editor as ReactEditor, element);
+    if (path) {
+      Transforms.delete(editor, { at: path });
+      const [varName, expression] = element.children.map(Node.string);
+      Transforms.insertNodes(
+        editor,
+        {
+          id: element.id,
+          type: ELEMENT_CODE_LINE,
+          children: [
+            {
+              text: `${varName} = ${expression}`,
+            },
+          ],
+        } as Node,
+        { at: path }
+      );
+    }
   }, [editor, element]);
 
   const onDelete = useCallback(() => {
-    const path = ReactEditor.findPath(editor as ReactEditor, element);
-    Transforms.delete(editor, { at: path, unit: 'block' });
+    const path = findPath(editor as ReactEditor, element);
+    if (path) {
+      Transforms.delete(editor, { at: path, unit: 'block' });
+    }
   }, [editor, element]);
 
   const onCopy = useCallback(() => {
@@ -55,24 +59,26 @@ export const VariableDef: PlateComponent = ({
   }, [editor, element]);
 
   const onAdd = useCallback(() => {
-    const at = ReactEditor.findPath(editor as ReactEditor, element);
-    insertNodeIntoColumns(
-      editor,
-      {
-        type: ELEMENT_VARIABLE_DEF,
-        children: [
-          {
-            type: ELEMENT_CAPTION,
-            children: [{ text: '' }],
-          },
-          {
-            type: ELEMENT_EXPRESSION,
-            children: [{ text: '' }],
-          },
-        ],
-      },
-      at
-    );
+    const at = findPath(editor as ReactEditor, element);
+    if (at) {
+      insertNodeIntoColumns(
+        editor,
+        {
+          type: ELEMENT_VARIABLE_DEF,
+          children: [
+            {
+              type: ELEMENT_CAPTION,
+              children: [{ text: '' }],
+            },
+            {
+              type: ELEMENT_EXPRESSION,
+              children: [{ text: '' }],
+            },
+          ],
+        },
+        at
+      );
+    }
   }, [editor, element]);
 
   return (

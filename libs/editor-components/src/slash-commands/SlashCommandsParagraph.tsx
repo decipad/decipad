@@ -7,7 +7,8 @@ import { PlateComponent } from '@decipad/editor-types';
 import { Paragraph } from '@decipad/editor-components';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Editor } from 'slate';
-import { ReactEditor, useFocused, useSelected } from 'slate-react';
+import { useFocused, useSelected } from 'slate-react';
+import { findPath } from '@decipad/editor-utils';
 import { execute } from '../utils/slashCommands';
 
 export const SlashCommandsParagraph: PlateComponent = (props) => {
@@ -20,8 +21,8 @@ export const SlashCommandsParagraph: PlateComponent = (props) => {
   const focused = useFocused();
   const clientEvent = useContext(ClientEventsContext);
 
-  const elementPath = ReactEditor.findPath(editor, props.element);
-  const text = Editor.string(editor, elementPath);
+  const elementPath = findPath(editor, props.element);
+  const text = elementPath && Editor.string(editor, elementPath);
 
   const [menuSuppressed, setMenuSuppressed] = useState(true);
   // Show when changing text
@@ -40,14 +41,22 @@ export const SlashCommandsParagraph: PlateComponent = (props) => {
     }
   }, [selected]);
 
-  const search = /^\/([a-z ]*)$/i.exec(text)?.[1];
-  const showSlashCommands =
-    selected && focused && !menuSuppressed && search !== undefined;
+  const [showSlashCommands, setShowSlashCommands] = useState(false);
+  const search = text && /^\/([a-z ]*)$/i.exec(text)?.[1];
+
+  if (text) {
+    const show = selected && focused && !menuSuppressed && search !== undefined;
+    if (show !== showSlashCommands) {
+      setShowSlashCommands(show);
+    }
+  }
 
   const menuRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    menuRef.current?.scrollIntoView({ block: 'nearest' });
-  }, [showSlashCommands, search]);
+    if (showSlashCommands) {
+      menuRef.current?.scrollIntoView({ block: 'nearest' });
+    }
+  }, [showSlashCommands]);
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {
@@ -81,12 +90,14 @@ export const SlashCommandsParagraph: PlateComponent = (props) => {
         >
           <organisms.SlashCommandsMenu
             onExecute={(command) => {
-              execute(editor, elementPath, command);
-              clientEvent({
-                type: 'action',
-                action: 'slash command',
-                props: { command },
-              });
+              if (elementPath) {
+                execute(editor, elementPath, command);
+                clientEvent({
+                  type: 'action',
+                  action: 'slash command',
+                  props: { command },
+                });
+              }
             }}
             search={search}
           />
