@@ -97,7 +97,7 @@
     "@storybook/react": "^6.5.0-alpha.55",
     "@tippyjs/react": "^4.2.5",
     "@types/apache-arrow": "npm:@apache-arrow/ts@^7.0.0",
-    "@udecode/plate": "^10.3.0",
+    "@udecode/plate": "^10.6.3",
     "apache-arrow": "^7.0.0",
     "apollo-server-lambda": "^2.25.2",
     "aws-lambda": "^1.0.7",
