@@ -148,13 +148,7 @@ export function withYjs<T extends TEditor>(
   e.apply = (op: Operation) => {
     trackLocalOperations(e, op);
 
-    try {
-      apply(op);
-    } catch (err) {
-      // eslint-disable-next-line no-console
-      console.error('Error applying op', op);
-      throw err;
-    }
+    apply(op);
   };
 
   e.onChange = () => {
