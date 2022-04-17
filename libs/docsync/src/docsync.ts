@@ -28,21 +28,24 @@ interface StatusEvent {
   status: 'connected' | 'disconnected';
 }
 
-type Source = 'local' | 'remote';
+export type Source = 'local' | 'remote';
 
-type OnLoadedCallback = (source: Source) => void;
-type OnSavedCallback = (source: Source) => void;
-type OnConnectedCallback = () => void;
-type OnDisconnectedCallback = () => void;
+export type OnLoadedCallback = (source: Source) => void;
+export type OnSavedCallback = (source: Source) => void;
+export type OnConnectedCallback = () => void;
+export type OnDisconnectedCallback = () => void;
 
 export type DocSyncEditor = TEditor &
   YjsEditor &
   CursorEditor & {
     onLoaded: (cb: OnLoadedCallback) => void;
+    offLoaded: (cb: OnLoadedCallback) => void;
     onSaved: (cb: OnSavedCallback) => void;
+    offSaved: (cb: OnSavedCallback) => void;
     onConnected: (cb: OnConnectedCallback) => void;
+    offConnected: (cb: OnConnectedCallback) => void;
     onDisconnected: (cb: OnDisconnectedCallback) => void;
-    removeAllEventListeners: () => void;
+    offDisconnected: (cb: OnDisconnectedCallback) => void;
     destroy: () => void;
     connect: () => void;
     disconnect: () => void;
@@ -116,17 +119,26 @@ function docSyncEditor<E extends TEditor>(
     onLoaded(cb: OnLoadedCallback) {
       events.on('loaded', cb);
     },
+    offLoaded(cb: OnLoadedCallback) {
+      events.off('loaded', cb);
+    },
     onSaved(cb: OnSavedCallback) {
       events.on('saved', cb);
+    },
+    offSaved(cb: OnSavedCallback) {
+      events.off('saved', cb);
     },
     onConnected(cb: OnLoadedCallback) {
       events.on('connected', cb);
     },
+    offConnected(cb: OnLoadedCallback) {
+      events.off('connected', cb);
+    },
     onDisconnected(cb: OnLoadedCallback) {
       events.on('disconnected', cb);
     },
-    removeAllEventListeners() {
-      events.removeAllListeners();
+    offDisconnected(cb: OnLoadedCallback) {
+      events.off('disconnected', cb);
     },
     destroy() {
       events.removeAllListeners();
@@ -145,11 +157,14 @@ function docSyncEditor<E extends TEditor>(
     },
   });
 
-  useEditor.onLoaded((source: 'local' | 'remote') => {
+  const onLoaded = (source: 'local' | 'remote') => {
     if (!ws || source === 'remote') {
       ensureInitialDocument(doc, shared);
+      useEditor.offLoaded(onLoaded);
     }
-  });
+  };
+
+  useEditor.onLoaded(onLoaded);
 
   return useEditor;
 }
@@ -212,7 +227,24 @@ export function createDocSyncEditor(
   } else {
     awareness = new Awareness(doc);
   }
+
+  // Yjs editor
   const shared = doc.getArray<SyncElement>();
-  const syncEditor = withCursor(withYjs(editor, shared), getDefined(awareness));
-  return docSyncEditor(syncEditor, shared, doc, store, wsp);
+  const yjsEditor = withYjs(editor, shared);
+  const { destroy: destroyYjsEditor } = yjsEditor;
+
+  // Cursor editor
+  const cursorEditor = withCursor(yjsEditor, getDefined(awareness));
+  const { destroy: destroyCursorEditor } = cursorEditor;
+
+  // Sync editor
+  const syncEditor = docSyncEditor(cursorEditor, shared, doc, store, wsp);
+  const { destroy } = syncEditor;
+  syncEditor.destroy = () => {
+    store.destroy();
+    destroyYjsEditor.call(yjsEditor);
+    destroyCursorEditor.call(cursorEditor);
+    destroy.call(syncEditor);
+  };
+  return syncEditor;
 }

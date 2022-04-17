@@ -10,43 +10,31 @@ import {
   useUploadDataPlugin,
 } from '@decipad/editor-plugins';
 import { captureException } from '@sentry/react';
-import { createPlateEditor, Plate, PlatePlugin } from '@udecode/plate';
-import { FC, useEffect, useMemo, useState } from 'react';
+import { createPlateEditor, Plate, PlateEditor } from '@udecode/plate';
+import { FC, useMemo, useState } from 'react';
 import * as components from './components';
 import * as configuration from './configuration';
 import { useLanguagePlugin } from './plugins';
 
 type InsidePlateEditorProps = EditorProps & {
-  plugins: PlatePlugin[];
-  onLoaded: () => void;
+  editor: PlateEditor;
+  onLoaded: (source: 'local' | 'remote') => void;
 };
 
 const DeciPlateEditor = ({
-  plugins,
+  editor,
   notebookId,
   authSecret,
   onLoaded,
 }: InsidePlateEditorProps): ReturnType<FC> => {
-  const editor = useMemo(() => {
-    return createPlateEditor({
-      id: notebookId,
-      plugins,
-    });
-  }, [notebookId, plugins]);
-
   // doc sync
   const docsyncEditor = useDocSync({
     notebookId,
     editor,
-    connectBc: true,
     authSecret,
+    onLoaded,
     onError: captureException,
   });
-
-  useEffect(() => {
-    docsyncEditor?.onLoaded(onLoaded);
-    return () => docsyncEditor?.removeAllEventListeners();
-  }, [docsyncEditor, onLoaded]);
 
   // upload / fetchdata
   const {
@@ -58,7 +46,7 @@ const DeciPlateEditor = ({
   return (
     <Plate editor={editor}>
       <components.DropFile
-        editor={editor}
+        editor={docsyncEditor}
         startUpload={startUpload}
         notebookId={notebookId}
       />
@@ -94,17 +82,26 @@ const EditorInternal = (props: EditorProps) => {
     readOnly,
   });
 
-  const editorPlugins = useMemo(() => {
+  const plugins = useMemo(() => {
     return [...configuration.plugins, languagePlugin, notebookTitlePlugin];
   }, [languagePlugin, notebookTitlePlugin]);
+
+  const editor = useMemo(() => {
+    return createPlateEditor({
+      id: notebookId,
+      plugins,
+    });
+  }, [notebookId, plugins]);
 
   return (
     <ResultsContext.Provider value={computer.results.asObservable()}>
       {!editorLoaded && <EditorPlaceholder />}
       <DeciPlateEditor
         {...props}
-        plugins={editorPlugins}
-        onLoaded={() => setEditorLoaded(true)}
+        editor={editor}
+        onLoaded={() => {
+          setEditorLoaded(true);
+        }}
       />
     </ResultsContext.Provider>
   );

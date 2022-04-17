@@ -224,7 +224,6 @@ const setupWS = async (provider: WebsocketProvider) => {
       websocket.onerror = (event) => {
         if ((event as ErrorEvent).error?.code !== 'ECONNRESET') {
           // eslint-disable-next-line no-console
-          console.error('Websocket error:', event);
           if (provider.onError) {
             provider.onError(event);
           }

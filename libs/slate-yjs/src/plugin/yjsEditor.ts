@@ -6,6 +6,7 @@ import * as Y from 'yjs';
 import { applyYjsEvents } from '../applyToSlate';
 import applySlateOps from '../applyToYjs';
 import { SharedType, slateYjsSymbol } from '../model';
+import { toSlateDoc } from '../utils';
 
 const IS_REMOTE: WeakSet<TEditor> = new WeakSet();
 const LOCAL_OPERATIONS: WeakMap<TEditor, Set<Operation>> = new WeakMap();
@@ -13,11 +14,23 @@ const SHARED_TYPES: WeakMap<TEditor, SharedType> = new WeakMap();
 
 export interface YjsEditor extends TEditor {
   sharedType: SharedType;
-  onChange: SlateEditor['onChange'];
-  apply: SlateEditor['apply'];
+  destroy: () => void;
 }
 
+export type WithYjsOptions = {
+  synchronizeValue?: boolean;
+};
+
 export const YjsEditor = {
+  /**
+   * Set the editor value to the content of the to the editor bound shared type.
+   */
+  synchronizeValue: (e: YjsEditor): void => {
+    SlateEditor.withoutNormalizing(e as unknown as SlateEditor, () => {
+      e.children = toSlateDoc(e.sharedType) as YjsEditor['children'];
+      e.onChange();
+    });
+  },
   /**
    * Returns whether the editor currently is applying remote changes.
    */
@@ -135,6 +148,11 @@ export function withYjs<T extends TEditor>(
     applyLocalOperations(e);
 
     onChange();
+  };
+
+  e.destroy = () => {
+    e.apply = apply;
+    e.onChange = onChange;
   };
 
   return e;

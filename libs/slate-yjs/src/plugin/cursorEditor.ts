@@ -8,6 +8,7 @@ const AWARENESS: WeakMap<TEditor, Awareness> = new WeakMap();
 
 export interface CursorEditor extends YjsEditor {
   awareness: Awareness;
+  destroy: () => void;
 }
 
 export const CursorEditor = {
@@ -51,6 +52,10 @@ export function withCursor<T extends YjsEditor>(
     if (onChange) {
       onChange();
     }
+  };
+
+  e.destroy = () => {
+    e.onChange = onChange;
   };
 
   return e;

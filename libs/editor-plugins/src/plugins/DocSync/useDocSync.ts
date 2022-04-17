@@ -1,4 +1,8 @@
-import { DocSyncEditor, createDocSyncEditor } from '@decipad/docsync';
+import {
+  OnLoadedCallback,
+  DocSyncEditor,
+  createDocSyncEditor,
+} from '@decipad/docsync';
 import { TEditor } from '@udecode/plate';
 import { useEffect, useState } from 'react';
 
@@ -8,8 +12,7 @@ interface UseDocSyncProps {
   notebookId: string;
   editor?: TEditor;
   authSecret?: string | undefined;
-  ws?: boolean;
-  connectBc?: boolean;
+  onLoaded: (source: 'local' | 'remote') => void;
   onError?: (event: Error | Event) => void;
 }
 
@@ -17,30 +20,42 @@ export const useDocSync = ({
   notebookId,
   editor,
   authSecret,
-  ws = true,
-  connectBc = true,
+  onLoaded,
   onError,
 }: UseDocSyncProps): DocSyncEditor | undefined => {
   const [docSync, setDocSync] = useState<DocSyncEditor | undefined>(undefined);
 
   useEffect(() => {
-    const ds =
+    const syncEditor =
       editor &&
       createDocSyncEditor(editor, notebookId, {
         authSecret,
-        ws,
-        connectBc,
         onError,
       });
-    if (ds) {
-      setDocSync(ds);
-    }
+
+    setDocSync(syncEditor);
 
     return () => {
-      ds?.disconnect();
-      ds?.destroy();
+      if (syncEditor) {
+        syncEditor.disconnect();
+        syncEditor.destroy();
+        setDocSync(undefined);
+      }
     };
-  }, [authSecret, connectBc, editor, notebookId, onError, ws]);
+  }, [authSecret, editor, notebookId, onError, onLoaded]);
+
+  useEffect(() => {
+    if (docSync) {
+      const localOnLoaded: OnLoadedCallback = (source) => {
+        if (docSync) {
+          docSync.offLoaded(onLoaded);
+        }
+        onLoaded(source);
+      };
+
+      docSync.onLoaded(localOnLoaded);
+    }
+  }, [docSync, onLoaded]);
 
   return docSync;
 };
