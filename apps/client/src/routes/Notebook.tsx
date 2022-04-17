@@ -141,7 +141,7 @@ export const Notebook = (): ReturnType<FC> => {
     <Wrapper>
       <EditorWrapper>
         <Editor
-          notebookId={notebook?.id}
+          notebookId={notebookId}
           readOnly={notebookReadOnly}
           authSecret={secret}
         />
