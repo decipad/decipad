@@ -35,7 +35,7 @@ type OnSavedCallback = (source: Source) => void;
 type OnConnectedCallback = () => void;
 type OnDisconnectedCallback = () => void;
 
-export type DocSyncEditor<E extends TEditor = TEditor> = E &
+export type DocSyncEditor = TEditor &
   YjsEditor &
   CursorEditor & {
     onLoaded: (cb: OnLoadedCallback) => void;
@@ -166,11 +166,11 @@ async function wsAddress(docId: string): Promise<string> {
   return `${await (await fetch('/api/ws')).text()}?doc=${docId}`;
 }
 
-export function withDocSync<E extends TEditor>(
-  editor: E,
+export function createDocSyncEditor(
+  editor: TEditor,
   docId: string,
   options: Options = {}
-): E & DocSyncEditor {
+): TEditor & DocSyncEditor {
   const {
     authSecret,
     onError,

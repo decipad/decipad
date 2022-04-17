@@ -8,6 +8,7 @@ import {
   ExternalAuthenticationContextProvider,
   ProgramBlocksContextProvider,
 } from '@decipad/ui';
+import { identity } from '@decipad/utils';
 import {
   useDocSync,
   useNotebookTitlePlugin,
@@ -18,8 +19,8 @@ import { captureException } from '@sentry/react';
 import {
   Plate,
   PlateProvider,
+  usePlateEditorRef,
   TEditor,
-  createPlateEditor,
 } from '@udecode/plate';
 import { FC, useEffect, useMemo, useState } from 'react';
 import * as components from './components';
@@ -33,57 +34,14 @@ export interface EditorProps {
   authSecret?: string;
 }
 
-type EditorUtilsProps = Pick<EditorProps, 'notebookId'> & {
-  editor: TEditor;
-};
-
-const EditorUtils = ({ editor, notebookId }: EditorUtilsProps) => {
-  // TODO: cursor remote presence
-  // useCursors(editor);
-
-  // upload / fetch data
-  const {
-    startUpload,
-    uploadState,
-    clearAll: clearAllUploads,
-  } = useUploadDataPlugin({ editor });
-  return (
-    <>
-      <components.Tooltip />
-      <components.UploadDialogue
-        uploadState={uploadState}
-        clearAll={clearAllUploads}
-      />
-      <components.DropFile
-        editor={editor}
-        startUpload={startUpload}
-        notebookId={notebookId}
-      />
-    </>
-  );
-};
-
-const EditorInternal = (props: EditorProps): ReturnType<FC> => {
-  const { notebookId, authSecret, readOnly } = props;
-  const languagePlugin = useLanguagePlugin();
-
-  // plate editor
-  const notebookTitlePlugin = useNotebookTitlePlugin({
-    notebookId,
-    readOnly,
-  });
-  const plugins = useMemo(
-    () => [...configuration.plugins, languagePlugin, notebookTitlePlugin],
-    [languagePlugin, notebookTitlePlugin]
-  );
-  const editor = createPlateEditor({
-    id: notebookId,
-    plugins,
-  });
-
-  // Editor loading and saving
+const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
   const [editorLoaded, setEditorLoaded] = useState(false);
+  const editor = usePlateEditorRef(notebookId) as TEditor;
 
+  const languagePlugin = useLanguagePlugin();
+  const computer = useComputer();
+
+  // DocSync
   const docsyncEditor = useDocSync({
     notebookId,
     editor,
@@ -104,39 +62,70 @@ const EditorInternal = (props: EditorProps): ReturnType<FC> => {
     return undefined;
   }, [docsyncEditor]);
 
-  // computer stuff
-  const computer = useComputer();
-  const programBlocks = editorProgramBlocks(editor);
+  // Cursor remote presence
+  // useCursors(editor);
 
-  // external data
-  const { createOrUpdateExternalData } = useExternalDataPlugin({
-    editor,
+  const notebookTitlePlugin = useNotebookTitlePlugin({
+    notebookId,
+    readOnly,
   });
 
+  // upload / fetchdata
+  const {
+    startUpload,
+    uploadState,
+    clearAll: clearAllUploads,
+  } = useUploadDataPlugin({ editor });
+  const { createOrUpdateExternalData } = useExternalDataPlugin({
+    editor: docsyncEditor,
+  });
+
+  const editorPlugins = useMemo(
+    () => [...configuration.plugins, languagePlugin, notebookTitlePlugin],
+    [languagePlugin, notebookTitlePlugin]
+  );
+
+  const programBlocks = docsyncEditor ? editorProgramBlocks(editor) : {};
+
   return (
-    <ComputerContextProvider>
-      <ExternalAuthenticationContextProvider
-        value={{ createOrUpdateExternalData }}
-      >
-        <ProgramBlocksContextProvider value={programBlocks}>
-          <ResultsContext.Provider value={computer.results.asObservable()}>
-            {editorLoaded ? (
-              <Plate editor={editor} editableProps={{ readOnly }} />
-            ) : (
-              <EditorPlaceholder />
-            )}
-            <EditorUtils notebookId={notebookId} editor={editor} />
-          </ResultsContext.Provider>
-        </ProgramBlocksContextProvider>
-      </ExternalAuthenticationContextProvider>
-    </ComputerContextProvider>
+    <ResultsContext.Provider value={computer.results.asObservable()}>
+      <ProgramBlocksContextProvider value={programBlocks}>
+        <ExternalAuthenticationContextProvider
+          value={{ createOrUpdateExternalData }}
+        >
+          <components.DropFile
+            editor={editor}
+            startUpload={startUpload}
+            notebookId={notebookId}
+          >
+            {!editorLoaded && <EditorPlaceholder />}
+            <div css={{ display: editorLoaded ? 'unset' : 'none' }}>
+              <Plate
+                id={notebookId}
+                renderEditable={identity}
+                plugins={editorPlugins}
+                editableProps={{ readOnly }}
+              >
+                <components.Tooltip />
+                <components.UploadDialogue
+                  uploadState={uploadState}
+                  clearAll={clearAllUploads}
+                />
+              </Plate>
+            </div>
+          </components.DropFile>
+        </ExternalAuthenticationContextProvider>
+      </ProgramBlocksContextProvider>
+    </ResultsContext.Provider>
   );
 };
 
 export const Editor = (props: EditorProps): ReturnType<FC> => {
   return (
     <PlateProvider id={props.notebookId}>
-      <EditorInternal {...props} />
+      <ComputerContextProvider>
+        <EditorInternal key={props.notebookId} {...props} />
+      </ComputerContextProvider>
     </PlateProvider>
   );
 };

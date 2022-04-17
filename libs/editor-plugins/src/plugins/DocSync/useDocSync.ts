@@ -1,28 +1,28 @@
-import { DocSyncEditor, withDocSync } from '@decipad/docsync';
+import { DocSyncEditor, createDocSyncEditor } from '@decipad/docsync';
 import { TEditor } from '@udecode/plate';
 import { useMemo } from 'react';
 
 export type { DocSyncEditor };
 
-interface IUseDocSync<E extends TEditor> {
+interface UseDocSyncProps {
   notebookId: string;
-  editor: E | undefined;
+  editor?: TEditor;
   authSecret?: string | undefined;
   ws?: boolean;
   onError?: (event: Error | Event) => void;
 }
 
-export const useDocSync = <E extends TEditor>({
+export const useDocSync = ({
   notebookId,
   editor,
   authSecret,
   ws = true,
   onError,
-}: IUseDocSync<E>): DocSyncEditor<E> | undefined => {
-  const docSync = useMemo<DocSyncEditor<E> | undefined>(
+}: UseDocSyncProps): DocSyncEditor | undefined => {
+  const docSync = useMemo<DocSyncEditor | undefined>(
     () =>
       editor &&
-      withDocSync(editor, notebookId, {
+      createDocSyncEditor(editor, notebookId, {
         authSecret,
         ws,
         onError,
