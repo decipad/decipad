@@ -9,7 +9,6 @@ import {
   ProgramBlocksContextProvider,
   ProgramBlocksContextValue,
 } from '@decipad/ui';
-import { identity } from '@decipad/utils';
 import {
   useDocSync,
   useNotebookTitlePlugin,
@@ -17,39 +16,46 @@ import {
   useExternalDataPlugin,
 } from '@decipad/editor-plugins';
 import { captureException } from '@sentry/react';
-import { Plate } from '@udecode/plate';
+import { createPlateEditor, Plate, PlatePlugin } from '@udecode/plate';
 import { FC, useEffect, useMemo, useState } from 'react';
-import { useSlateStatic } from 'slate-react';
+import { dequal } from 'dequal';
 import * as components from './components';
 import * as configuration from './configuration';
 import { useLanguagePlugin } from './plugins';
 import { editorProgramBlocks } from './utils/editorProgramBlocks';
 
 type InsidePlateEditorProps = EditorProps & {
+  plugins: PlatePlugin[];
   onLoaded: () => void;
   onProgramBlocks: (blocks: ReturnType<typeof editorProgramBlocks>) => void;
 };
 
-const InsidePlateEditor = ({
+const DeciPlateEditor = ({
+  plugins,
   notebookId,
   authSecret,
   onLoaded,
   onProgramBlocks,
 }: InsidePlateEditorProps): ReturnType<FC> => {
-  const editor = useSlateStatic();
+  const editor = useMemo(() => {
+    return createPlateEditor({
+      id: notebookId,
+      plugins,
+    });
+  }, [notebookId, plugins]);
 
   // doc sync
   const docsyncEditor = useDocSync({
     notebookId,
     editor,
+    connectBc: true,
     authSecret,
     onError: captureException,
   });
 
   useEffect(() => {
-    if (docsyncEditor) {
-      docsyncEditor.onLoaded(onLoaded);
-    }
+    docsyncEditor?.onLoaded(onLoaded);
+    return () => docsyncEditor?.removeAllEventListeners();
   }, [docsyncEditor, onLoaded]);
 
   // upload / fetchdata
@@ -63,10 +69,22 @@ const InsidePlateEditor = ({
     editor,
   });
 
+  // program blocks
+  const [programBlocks, setProgramBlocks] = useState<
+    ReturnType<typeof editorProgramBlocks>
+  >({});
+
+  useEffect(() => {
+    onProgramBlocks(programBlocks);
+  }, [onProgramBlocks, programBlocks]);
+
   useEffect(() => {
     const { onChange } = editor;
     editor.onChange = () => {
-      onProgramBlocks(editorProgramBlocks(editor));
+      const newBlocks = editorProgramBlocks(editor);
+      if (!dequal(newBlocks, programBlocks)) {
+        setProgramBlocks(newBlocks);
+      }
       onChange.call(editor);
     };
     return () => {
@@ -75,7 +93,7 @@ const InsidePlateEditor = ({
   });
 
   return (
-    <>
+    <Plate editor={editor}>
       <components.DropFile
         editor={editor}
         startUpload={startUpload}
@@ -89,7 +107,7 @@ const InsidePlateEditor = ({
         uploadState={uploadState}
         clearAll={clearAllUploads}
       />
-    </>
+    </Plate>
   );
 };
 
@@ -119,31 +137,24 @@ const EditorInternal = (props: EditorProps) => {
     readOnly,
   });
 
-  const editorPlugins = useMemo(
-    () => [...configuration.plugins, languagePlugin, notebookTitlePlugin],
-    [languagePlugin, notebookTitlePlugin]
-  );
+  const editorPlugins = useMemo(() => {
+    return [...configuration.plugins, languagePlugin, notebookTitlePlugin];
+  }, [languagePlugin, notebookTitlePlugin]);
 
   return (
     <ResultsContext.Provider value={computer.results.asObservable()}>
       <ProgramBlocksContextProvider value={programBlocks}>
         {!editorLoaded && <EditorPlaceholder />}
-        <Plate
-          id={notebookId}
-          renderEditable={identity}
+        <DeciPlateEditor
+          {...props}
           plugins={editorPlugins}
-          editableProps={{ readOnly }}
-        >
-          <InsidePlateEditor
-            {...props}
-            onLoaded={() => {
-              if (!editorLoaded) {
-                setEditorLoaded(true);
-              }
-            }}
-            onProgramBlocks={setProgramBlocks}
-          />
-        </Plate>
+          onLoaded={() => {
+            if (!editorLoaded) {
+              setEditorLoaded(true);
+            }
+          }}
+          onProgramBlocks={setProgramBlocks}
+        />
       </ProgramBlocksContextProvider>
     </ResultsContext.Provider>
   );
@@ -152,7 +163,7 @@ const EditorInternal = (props: EditorProps) => {
 export const Editor = (props: EditorProps): ReturnType<FC> => {
   return (
     <ComputerContextProvider>
-      <EditorInternal key={props.notebookId} {...props} />
+      <EditorInternal {...props} />
     </ComputerContextProvider>
   );
 };
