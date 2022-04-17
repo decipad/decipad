@@ -34,12 +34,12 @@ export interface EditorProps {
   authSecret?: string;
 }
 
-const EditorUtils = ({ notebookId }: EditorProps) => {
-  const editor = usePlateEditorRef(notebookId) as TEditor;
+interface EditorUtilsProps {
+  notebookId: string;
+}
 
-  const { createOrUpdateExternalData } = useExternalDataPlugin({
-    editor,
-  });
+const EditorUtils = ({ notebookId }: EditorUtilsProps) => {
+  const editor = usePlateEditorRef(notebookId) as TEditor;
 
   // TODO: cursor remote presence
   // useCursors(editor);
@@ -62,9 +62,6 @@ const EditorUtils = ({ notebookId }: EditorProps) => {
         startUpload={startUpload}
         notebookId={notebookId}
       />
-      <ExternalAuthenticationContextProvider
-        value={{ createOrUpdateExternalData }}
-      />
     </>
   );
 };
@@ -72,11 +69,12 @@ const EditorUtils = ({ notebookId }: EditorProps) => {
 const EditorInternal = (props: EditorProps): ReturnType<FC> => {
   const { notebookId, authSecret, readOnly } = props;
   const languagePlugin = useLanguagePlugin();
+
+  // plate editor
   const notebookTitlePlugin = useNotebookTitlePlugin({
     notebookId,
     readOnly,
   });
-
   const plugins = useMemo(
     () => [...configuration.plugins, languagePlugin, notebookTitlePlugin],
     [languagePlugin, notebookTitlePlugin]
@@ -86,6 +84,7 @@ const EditorInternal = (props: EditorProps): ReturnType<FC> => {
     plugins,
   });
 
+  // Editor loading and saving
   const [editorLoaded, setEditorLoaded] = useState(false);
 
   const docsyncEditor = useDocSync({
@@ -112,21 +111,31 @@ const EditorInternal = (props: EditorProps): ReturnType<FC> => {
   const computer = useComputer();
   const programBlocks = editorProgramBlocks(editor);
 
+  // external data
+  const { createOrUpdateExternalData } = useExternalDataPlugin({
+    editor,
+  });
+
   return (
-    <ProgramBlocksContextProvider value={programBlocks}>
-      <ResultsContext.Provider value={computer.results.asObservable()}>
-        <div css={{ display: editorLoaded ? 'unset' : 'none' }}>
-          {!editorLoaded && <EditorPlaceholder />}
-          <Plate editor={editor} editableProps={{ readOnly }}>
-            <EditorUtils {...props} />
-          </Plate>
-        </div>
-      </ResultsContext.Provider>
-    </ProgramBlocksContextProvider>
+    <ExternalAuthenticationContextProvider
+      value={{ createOrUpdateExternalData }}
+    >
+      <ProgramBlocksContextProvider value={programBlocks}>
+        <ResultsContext.Provider value={computer.results.asObservable()}>
+          {editorLoaded ? (
+            <Plate editor={editor} editableProps={{ readOnly }}>
+              <EditorUtils notebookId={notebookId} />
+            </Plate>
+          ) : (
+            <EditorPlaceholder />
+          )}
+        </ResultsContext.Provider>
+      </ProgramBlocksContextProvider>
+    </ExternalAuthenticationContextProvider>
   );
 };
 
-export const EditorWithProviders = (props: EditorProps): ReturnType<FC> => {
+export const Editor = (props: EditorProps): ReturnType<FC> => {
   return (
     <PlateProvider id={props.notebookId}>
       <ComputerContextProvider>
@@ -135,5 +144,3 @@ export const EditorWithProviders = (props: EditorProps): ReturnType<FC> => {
     </PlateProvider>
   );
 };
-
-export const Editor = EditorWithProviders;
