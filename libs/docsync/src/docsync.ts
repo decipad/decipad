@@ -131,10 +131,10 @@ function docSyncEditor<E extends TEditor>(
       ws?.destroy();
     },
     connect() {
-      getDefined(ws, 'no provider').connect();
+      ws?.connect();
     },
     disconnect() {
-      getDefined(ws, 'no provider').disconnect();
+      ws?.disconnect();
     },
     get connected() {
       return isConnected;
