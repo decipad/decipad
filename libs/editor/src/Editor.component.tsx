@@ -3,31 +3,22 @@ import {
   ComputerContextProvider,
   useComputer,
 } from '@decipad/react-contexts';
-import {
-  EditorPlaceholder,
-  ExternalAuthenticationContextProvider,
-  ProgramBlocksContextProvider,
-  ProgramBlocksContextValue,
-} from '@decipad/ui';
+import { EditorPlaceholder } from '@decipad/ui';
 import {
   useDocSync,
   useNotebookTitlePlugin,
   useUploadDataPlugin,
-  useExternalDataPlugin,
 } from '@decipad/editor-plugins';
 import { captureException } from '@sentry/react';
 import { createPlateEditor, Plate, PlatePlugin } from '@udecode/plate';
 import { FC, useEffect, useMemo, useState } from 'react';
-import { dequal } from 'dequal';
 import * as components from './components';
 import * as configuration from './configuration';
 import { useLanguagePlugin } from './plugins';
-import { editorProgramBlocks } from './utils/editorProgramBlocks';
 
 type InsidePlateEditorProps = EditorProps & {
   plugins: PlatePlugin[];
   onLoaded: () => void;
-  onProgramBlocks: (blocks: ReturnType<typeof editorProgramBlocks>) => void;
 };
 
 const DeciPlateEditor = ({
@@ -35,7 +26,6 @@ const DeciPlateEditor = ({
   notebookId,
   authSecret,
   onLoaded,
-  onProgramBlocks,
 }: InsidePlateEditorProps): ReturnType<FC> => {
   const editor = useMemo(() => {
     return createPlateEditor({
@@ -65,42 +55,12 @@ const DeciPlateEditor = ({
     clearAll: clearAllUploads,
   } = useUploadDataPlugin({ editor });
 
-  const { createOrUpdateExternalData } = useExternalDataPlugin({
-    editor,
-  });
-
-  // program blocks
-  const [programBlocks, setProgramBlocks] = useState<
-    ReturnType<typeof editorProgramBlocks>
-  >({});
-
-  useEffect(() => {
-    onProgramBlocks(programBlocks);
-  }, [onProgramBlocks, programBlocks]);
-
-  useEffect(() => {
-    const { onChange } = editor;
-    editor.onChange = () => {
-      const newBlocks = editorProgramBlocks(editor);
-      if (!dequal(newBlocks, programBlocks)) {
-        setProgramBlocks(newBlocks);
-      }
-      onChange.call(editor);
-    };
-    return () => {
-      editor.onChange = onChange;
-    };
-  });
-
   return (
     <Plate editor={editor}>
       <components.DropFile
         editor={editor}
         startUpload={startUpload}
         notebookId={notebookId}
-      />
-      <ExternalAuthenticationContextProvider
-        value={{ createOrUpdateExternalData }}
       />
       <components.Tooltip />
       <components.UploadDialogue
@@ -120,9 +80,6 @@ export interface EditorProps {
 const EditorInternal = (props: EditorProps) => {
   const { notebookId, readOnly } = props;
   const [editorLoaded, setEditorLoaded] = useState(false);
-  const [programBlocks, setProgramBlocks] = useState<ProgramBlocksContextValue>(
-    {}
-  );
 
   const languagePlugin = useLanguagePlugin();
   const computer = useComputer();
@@ -143,19 +100,16 @@ const EditorInternal = (props: EditorProps) => {
 
   return (
     <ResultsContext.Provider value={computer.results.asObservable()}>
-      <ProgramBlocksContextProvider value={programBlocks}>
-        {!editorLoaded && <EditorPlaceholder />}
-        <DeciPlateEditor
-          {...props}
-          plugins={editorPlugins}
-          onLoaded={() => {
-            if (!editorLoaded) {
-              setEditorLoaded(true);
-            }
-          }}
-          onProgramBlocks={setProgramBlocks}
-        />
-      </ProgramBlocksContextProvider>
+      {!editorLoaded && <EditorPlaceholder />}
+      <DeciPlateEditor
+        {...props}
+        plugins={editorPlugins}
+        onLoaded={() => {
+          if (!editorLoaded) {
+            setEditorLoaded(true);
+          }
+        }}
+      />
     </ResultsContext.Provider>
   );
 };
