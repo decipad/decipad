@@ -8,6 +8,7 @@ interface IUseDocSync<E extends TEditor> {
   notebookId: string;
   editor: E | undefined;
   authSecret?: string | undefined;
+  ws?: boolean;
   onError?: (event: Error | Event) => void;
 }
 
@@ -15,6 +16,7 @@ export const useDocSync = <E extends TEditor>({
   notebookId,
   editor,
   authSecret,
+  ws = true,
   onError,
 }: IUseDocSync<E>): DocSyncEditor<E> | undefined => {
   const docSync = useMemo<DocSyncEditor<E> | undefined>(
@@ -22,9 +24,10 @@ export const useDocSync = <E extends TEditor>({
       editor &&
       withDocSync(editor, notebookId, {
         authSecret,
+        ws,
         onError,
       }),
-    [notebookId, editor, authSecret, onError]
+    [editor, notebookId, authSecret, ws, onError]
   );
   return docSync;
 };
