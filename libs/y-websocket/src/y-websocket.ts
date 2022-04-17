@@ -205,17 +205,17 @@ const setupWS = async (provider: WebsocketProvider) => {
     }
   };
 
-  provider.emit('status', [
-    {
-      status: 'connecting',
-    },
-  ]);
-
   try {
     if (provider.shouldConnect && !provider.ws && !provider.wsconnecting) {
       if (provider.beforeConnect) {
         await provider.beforeConnect(provider);
       }
+
+      provider.emit('status', [
+        {
+          status: 'connecting',
+        },
+      ]);
 
       const websocket = new provider._WS(
         getDefined(provider.url),
@@ -643,6 +643,11 @@ export class WebsocketProvider extends Observable<string> {
       } catch (err) {
         // do nothing
       }
+      this.emit('status', [
+        {
+          status: 'disconnected',
+        },
+      ]);
     }
   }
 
