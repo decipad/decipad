@@ -27,6 +27,7 @@ export const VariableDef: PlateComponent = ({
   const onConvert = useCallback(() => {
     const path = ReactEditor.findPath(editor as ReactEditor, element);
     Transforms.delete(editor, { at: path });
+    const [varName, expression] = element.children.map(Node.string);
     Transforms.insertNodes(
       editor,
       {
@@ -34,9 +35,7 @@ export const VariableDef: PlateComponent = ({
         type: ELEMENT_CODE_LINE,
         children: [
           {
-            text: `${Node.string(element.children[0])} = ${Node.string(
-              element.children[1]
-            )}`,
+            text: `${varName} = ${expression}`,
           },
         ],
       } as Node,
