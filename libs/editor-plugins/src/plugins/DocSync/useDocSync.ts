@@ -6,7 +6,7 @@ export type { DocSyncEditor };
 
 interface UseDocSyncProps {
   notebookId: string;
-  editor: TEditor;
+  editor?: TEditor;
   authSecret?: string | undefined;
   ws?: boolean;
   onError?: (event: Error | Event) => void;
@@ -18,9 +18,10 @@ export const useDocSync = ({
   authSecret,
   ws = true,
   onError,
-}: UseDocSyncProps): DocSyncEditor => {
-  const docSync = useMemo<DocSyncEditor>(
+}: UseDocSyncProps): DocSyncEditor | undefined => {
+  const docSync = useMemo<DocSyncEditor | undefined>(
     () =>
+      editor &&
       createDocSyncEditor(editor, notebookId, {
         authSecret,
         ws,
