@@ -18,10 +18,6 @@ export interface YjsEditor extends TEditor {
   apply: SlateEditor['apply'];
 }
 
-export type WithYjsOptions = {
-  synchronizeValue?: boolean;
-};
-
 export const YjsEditor = {
   /**
    * Set the editor value to the content of the to the editor bound shared type.
@@ -128,18 +124,13 @@ function applyRemoteYjsEvents(
 
 export function withYjs<T extends TEditor>(
   editor: T,
-  sharedType: SharedType,
-  { synchronizeValue = true }: WithYjsOptions = {}
+  sharedType: SharedType
 ): T & YjsEditor {
   const e = editor as T & YjsEditor;
 
   e.sharedType = sharedType;
   SHARED_TYPES.set(editor, sharedType);
   LOCAL_OPERATIONS.set(editor, new Set());
-
-  if (synchronizeValue) {
-    setTimeout(() => YjsEditor.synchronizeValue(e), 0);
-  }
 
   sharedType.observeDeep((events) => applyRemoteYjsEvents(e, events));
 
