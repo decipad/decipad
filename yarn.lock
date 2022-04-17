@@ -5664,7 +5664,7 @@
     dset "3.1.1"
     tiny-hashes "^1.0.1"
 
-"@sentry/browser@6.19.6":
+"@sentry/browser@6.19.6", "@sentry/browser@^6.19.6":
   version "6.19.6"
   resolved "https://registry.yarnpkg.com/@sentry/browser/-/browser-6.19.6.tgz#75be467667fffa1f4745382fc7a695568609c634"
   integrity sha512-V5QyY1cO1iuFCI78dOFbHV7vckbeQEPPq3a5dGSXlBQNYnd9Ec5xoxp5nRNpWQPOZ8/Ixt9IgRxdqVTkWib51g==

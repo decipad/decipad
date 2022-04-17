@@ -81,7 +81,7 @@ export const VariableDef: PlateComponent = ({
       <DraggableBlock
         blockKind="interactive"
         element={element}
-        onDelete={false}
+        onDelete={onDelete}
       >
         <organisms.VariableEditor
           onConvert={onConvert}
