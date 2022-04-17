@@ -13,6 +13,20 @@ import {
   red500,
   white,
   OpaqueColor,
+  malibu200,
+  malibu700,
+  malibu900,
+  perfume200,
+  perfume700,
+  perfume900,
+  pink200,
+  pink700,
+  pink900,
+  sulu700,
+  sulu900,
+  sun500,
+  sun700,
+  sun900,
 } from './color';
 
 export interface CssVariables {
