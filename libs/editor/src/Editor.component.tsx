@@ -104,11 +104,7 @@ const EditorInternal = (props: EditorProps) => {
       <DeciPlateEditor
         {...props}
         plugins={editorPlugins}
-        onLoaded={() => {
-          if (!editorLoaded) {
-            setEditorLoaded(true);
-          }
-        }}
+        onLoaded={() => setEditorLoaded(true)}
       />
     </ResultsContext.Provider>
   );
