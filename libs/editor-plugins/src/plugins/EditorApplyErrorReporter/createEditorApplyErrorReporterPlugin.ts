@@ -1,6 +1,4 @@
-import { isElement } from '@decipad/editor-types';
 import { captureException } from '@sentry/browser';
-import { getNode } from '@udecode/plate';
 import { Operation } from 'slate';
 import { createOverrideApplyPluginFactory } from '../../pluginFactories';
 
@@ -22,17 +20,6 @@ export const createEditorApplyErrorReporterPlugin =
 
       return (op: Operation) => {
         pushOp(op);
-        if (op.type === 'remove_node') {
-          const node = getNode(editor, op.path);
-          if (!node) {
-            return;
-          }
-          if (isElement(node) && isElement(op.node)) {
-            if (node.id !== op.node.id || node.type !== op.node.type) {
-              return;
-            }
-          }
-        }
 
         try {
           apply.call(editor, op);

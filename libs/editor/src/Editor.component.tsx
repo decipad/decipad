@@ -41,7 +41,7 @@ const EditorUtils = ({ editor, notebookId }: EditorUtilsProps) => {
   // TODO: cursor remote presence
   // useCursors(editor);
 
-  // upload / fetchdata
+  // upload / fetch data
   const {
     startUpload,
     uploadState,
