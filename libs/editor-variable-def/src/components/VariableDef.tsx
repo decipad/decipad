@@ -7,8 +7,8 @@ import {
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
 } from '@decipad/editor-types';
-import { ReactEditor, useSlateStatic } from 'slate-react';
-import { PlateEditor, serializeHtml } from '@udecode/plate';
+import { ReactEditor } from 'slate-react';
+import { PlateEditor, serializeHtml, usePlateEditorRef } from '@udecode/plate';
 import copy from 'copy-to-clipboard';
 import { Node, Transforms } from 'slate';
 import { findPath, insertNodeIntoColumns } from '@decipad/editor-utils';
@@ -23,7 +23,7 @@ export const VariableDef: PlateComponent = ({
     throw new Error(`VariableDef is meant to render variable def elements`);
   }
 
-  const editor = useSlateStatic();
+  const editor = usePlateEditorRef();
   const onConvert = useCallback(() => {
     const path = findPath(editor as ReactEditor, element);
     if (path) {
@@ -86,7 +86,7 @@ export const VariableDef: PlateComponent = ({
       <DraggableBlock
         blockKind="interactive"
         element={element}
-        onDelete={false}
+        onDelete={onDelete}
       >
         <organisms.VariableEditor
           onConvert={onConvert}
