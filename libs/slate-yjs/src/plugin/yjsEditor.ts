@@ -126,13 +126,18 @@ function applyRemoteYjsEvents(
 
 export function withYjs<T extends TEditor>(
   editor: T,
-  sharedType: SharedType
+  sharedType: SharedType,
+  { synchronizeValue = true }: WithYjsOptions = {}
 ): T & YjsEditor {
   const e = editor as T & YjsEditor;
 
   e.sharedType = sharedType;
   SHARED_TYPES.set(editor, sharedType);
   LOCAL_OPERATIONS.set(editor, new Set());
+
+  if (synchronizeValue) {
+    setTimeout(() => YjsEditor.synchronizeValue(e), 0);
+  }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const observer = (events: Y.YEvent<any>[]) => applyRemoteYjsEvents(e, events);
