@@ -15,6 +15,7 @@ import {
 } from '@decipad/routing';
 import { LoadingSpinnerPage, NotebookTopbar } from '@decipad/ui';
 import styled from '@emotion/styled';
+import Head from 'next/head';
 import { wideBlockWidth } from 'libs/ui/src/styles/editor-layout';
 import { FC, useEffect, useState } from 'react';
 import { useHistory, useLocation } from 'react-router-dom';
@@ -139,6 +140,11 @@ export const Notebook = (): ReturnType<FC> => {
 
   return (
     <Wrapper>
+      <Head>
+        <title>
+          {notebook.name ? notebook.name : 'Make sense of numbers'} — Decipad
+        </title>
+      </Head>
       <EditorWrapper>
         <Editor
           notebookId={notebook?.id}
