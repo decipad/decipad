@@ -27,6 +27,7 @@ export { ListItemContent } from './ListItemContent/ListItemContent';
 export { MenuItem } from './MenuItem/MenuItem';
 export { MenuSeparator } from './MenuSeparator/MenuSeparator';
 export { NavigationItem } from './NavigationItem/NavigationItem';
+export { NotebookIconButton } from './NotebookIconButton/NotebookIconButton';
 export { NumberResult } from './NumberResult/NumberResult';
 export { Overlay } from './Overlay/Overlay';
 export { Paragraph } from './Paragraph/Paragraph';

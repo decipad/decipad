@@ -1,19 +1,18 @@
 import { css } from '@emotion/react';
 import * as Popover from '@radix-ui/react-popover';
-import { FC, ReactNode, useState } from 'react';
-import { ColorPicker, Divider } from '../../atoms';
+import { FC, useState } from 'react';
+import { ColorPicker, Divider, NotebookIconButton } from '../../atoms';
 import { Close } from '../../icons';
 import {
-  black,
-  swatchNames,
   baseSwatches,
+  black,
   cssVar,
-  grey200,
   grey500,
   grey600,
   p13Medium,
   setCssVar,
   shortAnimationDuration,
+  swatchNames,
   white,
 } from '../../primitives';
 import { iconChoices } from './iconChoices';
@@ -65,29 +64,13 @@ const closeIconWrapper = css({
   height: '16px',
 });
 
-type IconButtonProps = {
-  readonly onClick: () => void;
-  readonly children: ReactNode;
-};
-
-const IconButton: FC<IconButtonProps> = ({ children, onClick }) => {
-  return (
-    <button
-      css={{
-        ...setCssVar('currentTextColor', black.rgb),
-        width: '24px',
-        height: '24px',
-        borderRadius: '4px',
-        backgroundColor: grey200.rgb,
-        display: 'grid',
-        placeItems: 'center',
-      }}
-      onClick={onClick}
-    >
-      <div css={{ width: '22px', height: '22px' }}>{children}</div>
-    </button>
-  );
-};
+const iconsWrapper = css({
+  paddingTop: '12px',
+  display: 'flex',
+  flexWrap: 'wrap',
+  justifyContent: 'space-between',
+  gap: '6px',
+});
 
 export const EditorIconPopover = (): ReturnType<FC> => {
   const [icon, setIcon] = useState('Rocket');
@@ -128,22 +111,14 @@ export const EditorIconPopover = (): ReturnType<FC> => {
               );
             })}
           </div>
-          <div
-            css={{
-              paddingTop: '12px',
-              display: 'flex',
-              flexWrap: 'wrap',
-              justifyContent: 'space-between',
-              gap: '6px',
-            }}
-          >
+          <div css={iconsWrapper}>
             {iconChoices.map((choice) => (
-              <IconButton
+              <NotebookIconButton
                 key={choice.name}
                 onClick={() => setIcon(choice.name)}
               >
                 {choice.icon}
-              </IconButton>
+              </NotebookIconButton>
             ))}
           </div>
         </Popover.Content>
