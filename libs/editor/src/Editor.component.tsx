@@ -113,7 +113,7 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
                   clearAll={clearAllUploads}
                 />
               </Plate>
-              <Minimap />
+              {editorLoaded && <Minimap editor={editor} />}
             </div>
           </components.DropFile>
         </ExternalAuthenticationContextProvider>
