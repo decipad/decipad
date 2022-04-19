@@ -48,13 +48,11 @@ type SerializedType = Readonly<
   | {
       kind: 'number';
       unit: SerializedUnits | null;
-      aggregations: Set<keyof NumberAggregation>;
     }
-  | { kind: 'string'; aggregations: Set<keyof StringAggregation> }
+  | { kind: 'string' }
   | {
       kind: 'date';
       date: TimeSpecificity;
-      aggregations: Set<keyof DateAggregation>;
     }
 >;
 export type TableColumnKind = SerializedType['kind'];
@@ -73,6 +71,7 @@ export interface TableColumn<K extends TableColumnKind = TableColumnKind> {
   columnName: string;
   cells: string[];
   cellType: TableCellType<K>;
+  aggregations: Set<keyof Aggregation<K>>;
 }
 
 export interface TableData {
