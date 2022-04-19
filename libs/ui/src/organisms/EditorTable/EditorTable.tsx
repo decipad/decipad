@@ -2,6 +2,7 @@ import { SerializedUnits } from '@decipad/language';
 import { noop } from '@decipad/utils';
 import { FC } from 'react';
 import { css } from '@emotion/react';
+import { ValuesType } from 'utility-types';
 import { EditableTableHeader, Table } from '..';
 import {
   AddTableRowButton,
@@ -10,7 +11,13 @@ import {
   TableHeaderRow,
   TableRow,
 } from '../../molecules';
-import { TableCellType, TableColumn, TableData } from '../../types';
+import {
+  Aggregation,
+  TableCellType,
+  TableColumn,
+  TableColumnKind,
+  TableData,
+} from '../../types';
 import { blockAlignment } from '../../styles';
 
 const alwaysTrue = () => true;
@@ -25,7 +32,17 @@ const etStyle = css({
 interface EditorTableProps {
   readonly readOnly?: boolean;
   readonly value: TableData;
+
   readonly formatValue?: (column: TableColumn, text: string) => string;
+  readonly parseUnit?: (value: string) => Promise<SerializedUnits | null>;
+  readonly aggregateColumn?: <
+    K extends TableColumnKind,
+    A extends keyof Aggregation<K>
+  >(
+    column: TableColumn<K>,
+    aggregation: A
+  ) => Promise<Aggregation<K>[A]>;
+
   readonly onAddColumn?: () => void;
   readonly onAddRow?: () => void;
   readonly onChangeCaption?: (newValue: string) => void;
@@ -45,13 +62,16 @@ interface EditorTableProps {
   readonly onRemoveColumn?: (columnIndex: number) => void;
   readonly onRemoveRow?: (rowIndex: number) => void;
   readonly onValidateCell?: (column: TableColumn, value: string) => boolean;
-  readonly parseUnit?: (value: string) => Promise<SerializedUnits | null>;
 }
 
 export const EditorTable: FC<EditorTableProps> = ({
   readOnly = false,
   value,
+
   formatValue = (_, text) => text,
+  parseUnit,
+  aggregateColumn,
+
   onAddColumn,
   onAddRow,
   onChangeCaption,
@@ -61,9 +81,9 @@ export const EditorTable: FC<EditorTableProps> = ({
   onRemoveColumn = noop,
   onRemoveRow = noop,
   onValidateCell = alwaysTrue,
-  parseUnit,
 }: EditorTableProps): ReturnType<FC> => {
   const tableLength = value.columns[0].cells.length;
+
   return (
     <div css={etStyle}>
       <Table>
@@ -127,6 +147,7 @@ export const EditorTable: FC<EditorTableProps> = ({
             colSpan={value.columns.length + 1}
             onAddRow={onAddRow}
           />
+          TODO
         </tfoot>
       </Table>
     </div>
