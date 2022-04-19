@@ -29,7 +29,7 @@ import {
   ELEMENT_PLOT,
   MarkKind,
 } from '.';
-import { ELEMENT_VARIABLE_DEF } from './element-kinds';
+import { ELEMENT_RESULT, ELEMENT_VARIABLE_DEF } from './element-kinds';
 import { CaptionElement, ExpressionElement } from './interactive-elements';
 
 // Defining specific elements
@@ -115,6 +115,13 @@ export interface ColumnsElement extends BaseElement {
   children: [InputElement, InputElement, ...Array<InputElement>];
 }
 
+// Result
+export interface ResultElement extends BaseElement {
+  type: typeof ELEMENT_RESULT;
+  refId: string;
+  children: [CaptionElement];
+}
+
 // Overall node types
 
 export type EmptyText = {
@@ -146,7 +153,9 @@ export type BlockElement =
   // Special elements
   | ExpressionElement
   | CaptionElement
-  | InteractiveElement;
+  | InteractiveElement
+  // Results
+  | ResultElement;
 type InlineElement = LinkElement;
 
 export type Element = BlockElement | InlineElement;
@@ -169,6 +178,7 @@ export type Editor = Omit<
       | OrderedListElement
       | ColumnsElement
       | InteractiveElement
+      | ResultElement
     >
   ];
 };
@@ -206,4 +216,5 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_PLOT,
   ELEMENT_COLUMNS,
   ELEMENT_VARIABLE_DEF,
+  ELEMENT_RESULT,
 ];

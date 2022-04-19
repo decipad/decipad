@@ -1,4 +1,8 @@
-import { ELEMENT_CODE_BLOCK, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
+import {
+  ELEMENT_CODE_BLOCK,
+  ELEMENT_PARAGRAPH,
+  ELEMENT_RESULT,
+} from '@decipad/editor-types';
 import { createPlateEditor, TEditor, TElement } from '@udecode/plate';
 import {
   allowsTextStyling,
@@ -71,6 +75,13 @@ describe('insertBlockOfTypeBelow', () => {
   it('inserts a block of given type', () => {
     insertBlockOfTypeBelow(editor, [0], ELEMENT_CODE_BLOCK);
     expect(editor.children[1]).toHaveProperty('type', ELEMENT_CODE_BLOCK);
+  });
+
+  it('inserts a block with extra properties', () => {
+    const refId = '123';
+    insertBlockOfTypeBelow(editor, [0], ELEMENT_RESULT, { refId });
+    expect(editor.children[1]).toHaveProperty('type', ELEMENT_RESULT);
+    expect(editor.children[1]).toHaveProperty('refId', refId);
   });
 
   it('inserts at block level even given a text node path', () => {

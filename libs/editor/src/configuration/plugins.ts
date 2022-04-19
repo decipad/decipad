@@ -24,6 +24,7 @@ import {
   createPlotPlugin,
   createCalloutPlugin,
   createDividerPlugin,
+  createResultPlugin,
 } from '@decipad/editor-plugins';
 import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import {
@@ -99,6 +100,9 @@ export const plugins = createPlugins(
 
     // plots
     createPlotPlugin(),
+
+    // results
+    createResultPlugin(),
   ],
   {
     components,

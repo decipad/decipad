@@ -25,6 +25,7 @@ export * from './NormalizeText';
 export * from './NormalizeVoidPlugin';
 export * from './NotebookTitle';
 export * from './Plot';
+export * from './Result';
 export * from './SentryBreadcrumbsPlugin';
 export * from './SoftBreakPlugin';
 export * from './SyntaxErrorHighlight';

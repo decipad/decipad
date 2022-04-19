@@ -1,4 +1,5 @@
 import { Result } from '@decipad/language';
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import React, { ComponentProps, ReactNode } from 'react';
 import { CodeResult } from '..';
@@ -86,6 +87,7 @@ interface CodeLineProps {
   readonly children: ReactNode;
   readonly displayInline?: boolean;
   readonly highlight?: boolean;
+  onClickResult?: () => void;
   readonly result?: Result;
   readonly syntaxError?: ComponentProps<typeof CodeError>;
 }
@@ -94,6 +96,7 @@ export const CodeLine = ({
   children,
   displayInline = false,
   highlight = false,
+  onClickResult = noop,
   result,
   syntaxError,
 }: CodeLineProps): ReturnType<React.FC> => {
@@ -117,7 +120,7 @@ export const CodeLine = ({
           {renderInlineResult &&
             !hasSyntaxError &&
             result && ( // The typescript gods demand me to this
-              <output css={inlineResultStyles}>
+              <output css={inlineResultStyles} onClick={onClickResult}>
                 <CodeResult {...result} variant="inline" />
               </output>
             )}

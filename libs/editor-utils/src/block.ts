@@ -1,5 +1,6 @@
 import {
   ElementKind,
+  Element,
   ELEMENT_LIC,
   ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
@@ -55,14 +56,15 @@ export const insertDividerBelow = (
   }
 };
 
-export const insertBlockOfTypeBelow = (
+export const insertBlockOfTypeBelow = <T extends ElementKind>(
   editor: Editor,
   path: Path,
-  type: ElementKind
+  type: T,
+  props?: Partial<Omit<Extract<Element, { type: T }>, 'id' | 'type'>>
 ): void => {
   insertNodes<TElement>(
     editor,
-    { type, children: [{ text: '' }] },
+    { type, children: [{ text: '' }], ...(props || {}) },
     { at: requirePathBelowBlock(editor, path) }
   );
 };

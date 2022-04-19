@@ -1,4 +1,9 @@
-import { ELEMENT_CODE_LINE, PlateComponent } from '@decipad/editor-types';
+import {
+  ELEMENT_CODE_LINE,
+  ELEMENT_RESULT,
+  PlateComponent,
+} from '@decipad/editor-types';
+import { insertBlockOfTypeBelow } from '@decipad/editor-utils';
 import {
   IdentifiedResult,
   isBracketError,
@@ -7,7 +12,9 @@ import {
 import { useResult, useComputer } from '@decipad/react-contexts';
 import { docs } from '@decipad/routing';
 import { organisms } from '@decipad/ui';
-import { useSelected } from 'slate-react';
+import { useEditorState } from '@udecode/plate';
+import { ReactEditor, useSelected } from 'slate-react';
+import {} from '../../../editor-types/src/element-kinds';
 import { DraggableBlock } from '../block-management';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
@@ -19,6 +26,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   }
 
   const computer = useComputer();
+  const editor = useEditorState();
   const selected = useSelected();
 
   const { id: lineId } = element;
@@ -34,6 +42,14 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
         <organisms.CodeLine
           displayInline={!computer.isLiteralValueOrAssignment(statement)}
           highlight={selected}
+          onClickResult={() => {
+            insertBlockOfTypeBelow(
+              editor,
+              ReactEditor.findPath(editor, element),
+              ELEMENT_RESULT,
+              { refId: lineId }
+            );
+          }}
           result={lineResult}
           syntaxError={syntaxError}
         >
