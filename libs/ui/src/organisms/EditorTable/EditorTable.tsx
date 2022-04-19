@@ -171,7 +171,12 @@ const AggregateTableData: FC<
   aggregateColumn = () =>
     Promise.reject(new Error('Aggregation function not provided')),
 }) => (
-  <td css={{ display: 'grid', gridTemplateColumns: 'auto auto' }}>
+  <td
+    css={{
+      display: 'grid',
+      gridTemplateColumns: 'auto auto',
+    }}
+  >
     {[...column.aggregations].map((aggregation) => (
       <Fragment key={aggregation}>
         <em css={css(p16Bold)}>{aggregation}</em>
@@ -193,5 +198,6 @@ const Aggregate: FC<{ readonly aggregate: () => Promise<Result> }> = ({
   if (!result) return <>Loading</>;
   if (result instanceof Error) throw result;
 
+  console.log(result);
   return <CodeResult {...result} variant="inline" />;
 };

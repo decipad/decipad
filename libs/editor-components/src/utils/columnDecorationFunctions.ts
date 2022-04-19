@@ -9,6 +9,7 @@ export type ColumnDecorationFunctionName =
   | 'max'
   | 'min'
   | 'med';
+
 const sum: AggregationFunction = (column) => {
   return column.reduce<Fraction>((acc, cell: OneResult) => {
     if (isFractionLike(cell)) {
