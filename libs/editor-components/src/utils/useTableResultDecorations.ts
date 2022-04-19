@@ -30,7 +30,7 @@ const tableResultValueToColumnDecorations = (
   return result.map((column, columnIndex) => {
     const columnOptions = options[columnIndex];
     const functions = Object.fromEntries(
-      columnOptions?.functions.map((functionName) => [
+      (columnOptions?.functions || []).map((functionName) => [
         functionName,
         columnDecorationFunctions[functionName](column),
       ])
