@@ -27,6 +27,7 @@ import * as components from './components';
 import * as configuration from './configuration';
 import { useLanguagePlugin } from './plugins';
 import { editorProgramBlocks } from './utils/editorProgramBlocks';
+import { Minimap } from './components/Minimap/Minimap';
 
 export interface EditorProps {
   notebookId: string;
@@ -99,7 +100,7 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
             notebookId={notebookId}
           >
             {!editorLoaded && <EditorPlaceholder />}
-            <div css={{ display: editorLoaded ? 'unset' : 'none' }}>
+            <div css={{ display: editorLoaded ? 'flex' : 'none' }}>
               <Plate
                 id={notebookId}
                 renderEditable={identity}
@@ -112,6 +113,7 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
                   clearAll={clearAllUploads}
                 />
               </Plate>
+              <Minimap />
             </div>
           </components.DropFile>
         </ExternalAuthenticationContextProvider>

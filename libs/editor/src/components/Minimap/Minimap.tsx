@@ -1,0 +1,35 @@
+import { useResults } from '@decipad/react-contexts';
+import { atoms } from '@decipad/ui';
+
+const minimapStyle = {
+  width: '300px',
+  padding: '24px',
+};
+const minimapTitleStyle = {
+  fontSize: '24px',
+};
+
+export const Minimap: React.FC = () => {
+  const results = useResults();
+
+  return (
+    <div css={minimapStyle}>
+      <h4 css={minimapTitleStyle}>Data Summary</h4>
+      <ul>
+        {Object.entries(results.blockResults).map(([blockId, result]) => {
+          const variableName = result.results[0]?.variableName;
+          if (variableName) {
+            return (
+              <li key={blockId}>
+                <atoms.CodeVariable>
+                  {result.results[0]?.variableName}
+                </atoms.CodeVariable>
+              </li>
+            );
+          }
+          return null;
+        })}
+      </ul>
+    </div>
+  );
+};

@@ -121,6 +121,14 @@ export const getDefinedSymbol = (stmt: AST.Statement) => {
   }
 };
 
+export const getDefinedVariable = (stmt: AST.Statement) => {
+  if (stmt.type === 'assign') {
+    return getIdentifierString(stmt.args[0]);
+  } else {
+    return undefined;
+  }
+};
+
 export const getGoodBlocks = (parsed: ParseRet[]) =>
   parsed.flatMap((b) => {
     if (b.type === 'identified-block') return [b.block];

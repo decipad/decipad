@@ -61,6 +61,7 @@ export interface IdentifiedResult {
 export interface InBlockResult extends Result {
   blockId: string;
   statementIndex: number;
+  variableName?: string;
   visibleVariables: ReadonlySet<string>;
 }
 

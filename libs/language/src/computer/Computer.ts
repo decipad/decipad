@@ -40,6 +40,7 @@ import {
 import {
   getAllBlockLocations,
   getDefinedSymbol,
+  getDefinedVariable,
   getGoodBlocks,
   getStatement,
 } from './utils';
@@ -93,6 +94,7 @@ const computeStatement = async (
         location[0],
         realm.inferContext
       ),
+      variableName: getDefinedVariable(statement),
     },
     value,
   };
