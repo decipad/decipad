@@ -1,6 +1,7 @@
 import { css } from '@emotion/react';
-import { ReactNode } from 'react';
+import { FC, ReactNode } from 'react';
 import { Refresh } from '../../icons';
+import { baseSwatches, OpaqueColor } from '../../primitives';
 import { codeBlock } from '../../styles';
 
 const styles = css(codeBlock.variableStyles, {
@@ -25,16 +26,21 @@ const iconWrapperStyles = css({
   display: 'grid',
 });
 
-interface CodeProps {
+type InlineVariableProps = {
   readonly children: ReactNode;
-}
+  readonly color?: OpaqueColor;
+  readonly Icon?: () => ReturnType<FC>;
+};
+
 export const InlineVariable = ({
   children,
-}: CodeProps): ReturnType<React.FC> => {
+  color = baseSwatches.Catskill,
+  Icon = Refresh,
+}: InlineVariableProps): ReturnType<React.FC> => {
   return (
-    <code css={[styles, inlineStyles]}>
+    <code css={[styles, inlineStyles, { backgroundColor: color.rgb }]}>
       <span css={iconWrapperStyles} contentEditable={false}>
-        <Refresh />
+        <Icon />
       </span>
       <span>{children}</span>
     </code>
