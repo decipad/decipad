@@ -19,7 +19,7 @@ import { TableDecoration } from '../utils/useTableResultDecorations';
 
 interface TableInnerProps {
   value: TableData;
-  decorations?: TableDecoration;
+  decorations?: TableDecoration | null;
   onChange: (newData: TableData) => void;
 }
 
