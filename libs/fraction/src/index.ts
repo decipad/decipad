@@ -1,5 +1,7 @@
 import FFraction from 'fraction.js/bigfraction';
 
+export { isFractionLike, toFraction } from './utils';
+
 (BigInt.prototype as unknown as { toJSON: () => string }).toJSON =
   function toJSON() {
     return this.toString();

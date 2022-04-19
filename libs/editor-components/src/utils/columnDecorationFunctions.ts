@@ -1,5 +1,5 @@
 import { OneResult } from '@decipad/language';
-import Fraction, { FractionLike } from '@decipad/fraction';
+import Fraction, { isFractionLike, toFraction } from '@decipad/fraction';
 
 type AggregationFunction = (column: OneResult[]) => Promise<OneResult>;
 
@@ -9,21 +9,6 @@ export type ColumnDecorationFunctionName =
   | 'max'
   | 'min'
   | 'med';
-
-type AnyObject = Record<string, unknown>;
-
-const isFractionLike = (f: unknown): f is FractionLike => {
-  return (
-    Object.hasOwn(f as AnyObject, 'n') &&
-    Object.hasOwn(f as AnyObject, 'd') &&
-    Object.hasOwn(f as AnyObject, 's')
-  );
-};
-
-const toFraction = (f: FractionLike): Fraction => {
-  return new Fraction(f);
-};
-
 const sum: AggregationFunction = async (column) => {
   return column.reduce<Fraction>((acc, cell: OneResult) => {
     if (isFractionLike(cell)) {
