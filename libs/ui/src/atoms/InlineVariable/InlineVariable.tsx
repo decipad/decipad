@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
-import { Number } from '../../icons';
+import { Refresh } from '../../icons';
 import { codeBlock } from '../../styles';
 
 const styles = css(codeBlock.variableStyles, {
@@ -34,7 +34,7 @@ export const InlineVariable = ({
   return (
     <code css={[styles, inlineStyles]}>
       <span css={iconWrapperStyles} contentEditable={false}>
-        <Number />
+        <Refresh />
       </span>
       <span>{children}</span>
     </code>
