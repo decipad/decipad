@@ -29,9 +29,11 @@ export const Minimap: React.FC<{ editor: Editor }> = ({ editor }) => {
     }
   };
   const scrollToVariable = (blockId: string) => {
-    const node = editor.children.find((child) => child.id === blockId);
+    const node = editor.children.find(
+      (child) => isElement(child) && child.id === blockId
+    );
     if (node) {
-      const domNode = ReactEditor.toDOMNode(editor, node);
+      const domNode = ReactEditor.toDOMNode(editor as ReactEditor, node);
       domNode?.scrollIntoView({ behavior: 'smooth' });
     }
   };
