@@ -157,6 +157,7 @@ export const EditorTable: FC<EditorTableProps> = ({
                 />
               );
             })}
+            <td></td>
           </TableRow>
         </tfoot>
       </Table>
