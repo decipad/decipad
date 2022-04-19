@@ -1,7 +1,8 @@
 import { isElement, ELEMENT_CODE_LINE } from '@decipad/editor-types';
 import { useResults } from '@decipad/react-contexts';
-import { atoms } from '@decipad/ui';
+import { atoms, icons } from '@decipad/ui';
 import { Editor, Transforms } from 'slate';
+import { ReactEditor } from 'slate-react';
 
 const minimapStyle = {
   width: '300px',
@@ -19,12 +20,19 @@ const minimapTitleStyle = {
 export const Minimap: React.FC<{ editor: Editor }> = ({ editor }) => {
   const results = useResults();
 
-  const onClickVariable = (variableName: string) => () => {
+  const onClickVariable = (variableName: string) => {
     const isCodeLine = !!Editor.above(editor, {
       match: (node) => isElement(node) && node.type === ELEMENT_CODE_LINE,
     });
     if (isCodeLine) {
       Transforms.insertText(editor, variableName);
+    }
+  };
+  const scrollToVariable = (blockId: string) => {
+    const node = editor.children.find((child) => child.id === blockId);
+    if (node) {
+      const domNode = ReactEditor.toDOMNode(editor, node);
+      domNode?.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
@@ -39,9 +47,25 @@ export const Minimap: React.FC<{ editor: Editor }> = ({ editor }) => {
               return (
                 <li
                   key={blockId}
-                  onClick={onClickVariable(variableName)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    scrollToVariable(blockId);
+                  }}
                   css={{ cursor: 'pointer' }}
                 >
+                  <span
+                    css={{
+                      display: 'inline-block',
+                      marginRight: '14px',
+                      width: '14px',
+                    }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onClickVariable(variableName);
+                    }}
+                  >
+                    <icons.Chat />
+                  </span>
                   <atoms.CodeVariable>
                     {result.results[0]?.variableName}
                   </atoms.CodeVariable>
