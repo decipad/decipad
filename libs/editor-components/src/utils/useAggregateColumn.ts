@@ -31,6 +31,7 @@ const tableResultValueToAggregateColumn = (
 
         return r;
       }
+      throw new Error('can only aggregate number cols for now');
     }
     throw new Error('unreachable');
   };
