@@ -4,7 +4,6 @@ import { atoms } from '@decipad/ui';
 import { isCollapsed } from '@udecode/plate';
 import { useEffect, useRef } from 'react';
 import { BasePoint, Editor, Transforms } from 'slate';
-import { ReactEditor } from 'slate-react';
 
 const minimapStyle = {
   width: '300px',
@@ -19,7 +18,7 @@ const minimapTitleStyle = {
   fontSize: '24px',
 };
 
-export const Minimap: React.FC<{ editor: ReactEditor }> = ({ editor }) => {
+export const Minimap: React.FC<{ editor: Editor }> = ({ editor }) => {
   const results = useResults();
   const recentCursorRef = useRef<BasePoint | null>();
   useEffect(() => {
