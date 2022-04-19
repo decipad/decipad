@@ -23,8 +23,8 @@ const etStyle = css({
 });
 
 interface EditorTableProps {
-  readOnly?: boolean;
-  value: TableData;
+  readonly readOnly?: boolean;
+  readonly value: TableData;
   readonly formatValue?: (column: TableColumn, text: string) => string;
   readonly onAddColumn?: () => void;
   readonly onAddRow?: () => void;

@@ -1,7 +1,6 @@
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
 import { isElement } from 'react-is';
-import { noop } from '@decipad/utils';
 import { TableData } from '../../atoms';
 import { Minus } from '../../icons';
 import { table } from '../../styles';
@@ -26,15 +25,21 @@ const iconWrapperStyles = css({
   width: '20px',
 });
 
-interface TableRowProps {
-  readonly children: ReactNode;
-  readonly onRemove?: () => void;
-  readonly readOnly?: boolean;
+interface ReadOnlyTableRowProps {
+  readonly readOnly: true;
+  readonly onRemove?: undefined;
 }
+interface DeletableTableRowProps {
+  readonly readOnly?: false;
+  readonly onRemove?: () => void;
+}
+type TableRowProps = {
+  readonly children: ReactNode;
+} & (ReadOnlyTableRowProps | DeletableTableRowProps);
 
 export const TableRow = ({
   children,
-  onRemove = noop,
+  onRemove,
   readOnly = false,
 }: TableRowProps): ReturnType<FC> => {
   return (
