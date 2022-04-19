@@ -11,7 +11,7 @@ import * as TableTypes from './tableTypes';
 
 const tableResultValueToAggregateColumn = (
   result: InBlockResult | undefined
-): TableTypes.AggregateColumn => {
+): TableTypes.AggregateColumn | void => {
   return async (column, aggregation): Promise<Result> => {
     if (result?.type.kind === 'table') {
       const columnIndex = result.type.columnNames.findIndex(
@@ -33,13 +33,12 @@ const tableResultValueToAggregateColumn = (
       }
       throw new Error('can only aggregate number cols for now');
     }
-    throw new Error('unreachable');
   };
 };
 
 export const useAggregateColumn = (
   result: IdentifiedResult | null
-): TableTypes.AggregateColumn => {
+): TableTypes.AggregateColumn | void => {
   const tableResult = result?.results[result.results.length - 1];
   return tableResultValueToAggregateColumn(tableResult);
 };

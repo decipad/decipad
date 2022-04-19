@@ -1,7 +1,7 @@
 import { OneResult } from '@decipad/language';
 import Fraction, { isFractionLike, toFraction } from '@decipad/fraction';
 
-type AggregationFunction = (column: OneResult[]) => Promise<OneResult>;
+type AggregationFunction = (column: OneResult[]) => OneResult;
 
 export type ColumnDecorationFunctionName =
   | 'sum'
@@ -9,7 +9,7 @@ export type ColumnDecorationFunctionName =
   | 'max'
   | 'min'
   | 'med';
-const sum: AggregationFunction = async (column) => {
+const sum: AggregationFunction = (column) => {
   return column.reduce<Fraction>((acc, cell: OneResult) => {
     if (isFractionLike(cell)) {
       return acc.add(toFraction(cell));
@@ -18,12 +18,12 @@ const sum: AggregationFunction = async (column) => {
   }, new Fraction(0));
 };
 
-const avg: AggregationFunction = async (column) => {
-  const a = (await sum(column)) as Fraction;
+const avg: AggregationFunction = (column) => {
+  const a = sum(column) as Fraction;
   return a.div(column.length);
 };
 
-const max: AggregationFunction = async (column) => {
+const max: AggregationFunction = (column) => {
   return column.reduce<Fraction | undefined>((localMax, cell: OneResult) => {
     if (isFractionLike(cell)) {
       const f = toFraction(cell);
@@ -35,7 +35,7 @@ const max: AggregationFunction = async (column) => {
   }, undefined) as Fraction;
 };
 
-const min: AggregationFunction = async (column) => {
+const min: AggregationFunction = (column) => {
   return column.reduce<Fraction | undefined>((localMin, cell: OneResult) => {
     if (isFractionLike(cell)) {
       const f = toFraction(cell);
@@ -47,7 +47,7 @@ const min: AggregationFunction = async (column) => {
   }, undefined) as Fraction;
 };
 
-const med: AggregationFunction = async (column) => {
+const med: AggregationFunction = (column) => {
   const medianLocation1 = Math.floor(column.length / 2);
   const medianLocation2 = Math.ceil(column.length / 2);
   return toFraction(
