@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { ReactNode } from 'react';
+import React, { ReactNode } from 'react';
 import { codeBlock } from '../../styles';
 
 const styles = css(codeBlock.variableStyles, {
@@ -10,10 +10,16 @@ const styles = css(codeBlock.variableStyles, {
 interface CodeVariableProps {
   readonly children: ReactNode;
   readonly variableMissing?: boolean;
+  readonly onClick?: (e: React.MouseEvent<HTMLSpanElement>) => void;
 }
 export const CodeVariable = ({
   children,
   variableMissing = false,
+  onClick,
 }: CodeVariableProps): ReturnType<React.FC> => {
-  return <span css={variableMissing ? null : styles}>{children}</span>;
+  return (
+    <span css={variableMissing ? null : styles} onClick={onClick}>
+      {children}
+    </span>
+  );
 };
