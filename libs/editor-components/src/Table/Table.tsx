@@ -1,9 +1,14 @@
 import { ELEMENT_TABLE_INPUT, PlateComponent } from '@decipad/editor-types';
 import { useEditorState } from '@udecode/plate';
-import { FC } from 'react';
+import { FC, useState } from 'react';
 import { useElementMutatorCallback } from '@decipad/slate-react-utils';
 import { DraggableBlock } from '@decipad/editor-components';
+import { useResult } from '@decipad/react-contexts';
 import { TableInner } from './TableInner';
+import {
+  useTableResultDecorations,
+  TableDecorationOptions,
+} from '../utils/useTableResultDecorations';
 
 export const Table: PlateComponent = ({
   children,
@@ -13,8 +18,16 @@ export const Table: PlateComponent = ({
   if (element?.type !== ELEMENT_TABLE_INPUT) {
     throw new Error('Table is meant to render table elements');
   }
-
   const editor = useEditorState();
+  const [tableDecorationOptions] = useState<TableDecorationOptions>({
+    columns: [],
+  });
+
+  const result = useResult(element.id);
+  const tableDecorations = useTableResultDecorations(
+    result,
+    tableDecorationOptions
+  );
 
   const onChange = useElementMutatorCallback(editor, element, 'tableData');
 
@@ -30,7 +43,11 @@ export const Table: PlateComponent = ({
       <div contentEditable={false}>
         {children}
         <DraggableBlock blockKind="editorTable" element={element}>
-          <TableInner value={value} onChange={onChange} />
+          <TableInner
+            value={value}
+            onChange={onChange}
+            decorations={tableDecorations}
+          />
         </DraggableBlock>
       </div>
     </div>

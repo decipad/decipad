@@ -10,7 +10,7 @@ interface ColumnDecoration {
   functions: Record<ColumnDecorationFunctionName, AsyncResult>;
 }
 
-interface TableDecoration {
+export interface TableDecoration {
   columns: ColumnDecoration[];
 }
 
@@ -59,7 +59,7 @@ export const useTableResultDecorations = (
   }
 
   const tableResult = result.results[result.results.length - 1];
-  if (tableResult.type.kind !== 'table') {
+  if (!tableResult || tableResult.type.kind !== 'table') {
     return null;
   }
   return tableResultValueToTableDecoration(
