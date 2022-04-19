@@ -4,20 +4,9 @@ interface SerializedFraction {
   s: bigint;
 }
 
-type NumberAggregation = Record<
-  'sum' | 'avg' | 'med' | 'min' | 'max',
-  SerializedFraction
->;
-type StringAggregation = {
-  uniq: bigint;
-  top: {
-    value: string;
-    occurrences: bigint;
-  };
-};
-type DateAggregation =
-  | Record<'min' | 'max', bigint>
-  | Record<'span', [bigint, bigint]>;
+type NumberAggregation = 'sum' | 'avg' | 'med' | 'min' | 'max';
+type StringAggregation = 'uniq' | 'top';
+type DateAggregation = 'min' | 'max' | 'span';
 
 interface TUnit<TNumberType> {
   unit: string;
@@ -71,7 +60,7 @@ export interface TableColumn<K extends TableColumnKind = TableColumnKind> {
   columnName: string;
   cells: string[];
   cellType: TableCellType<K>;
-  aggregations: Set<keyof Aggregation<K>>;
+  aggregations: Set<Aggregation<K>>;
 }
 
 export interface TableData {

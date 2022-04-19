@@ -1,8 +1,8 @@
-import { SerializedUnits } from '@decipad/language';
+import { Result, SerializedUnits } from '@decipad/language';
 import { noop } from '@decipad/utils';
-import { FC } from 'react';
+import { FC, Suspense, useState } from 'react';
 import { css } from '@emotion/react';
-import { EditableTableHeader, Table } from '..';
+import { CodeResult, EditableTableHeader, Table } from '..';
 import {
   AddTableRowButton,
   EditableTableCaption,
@@ -18,6 +18,7 @@ import {
   TableData,
 } from '../../types';
 import { blockAlignment } from '../../styles';
+import { p16Bold } from '../../primitives';
 
 const alwaysTrue = () => true;
 
@@ -36,11 +37,11 @@ interface EditorTableProps {
   readonly parseUnit?: (value: string) => Promise<SerializedUnits | null>;
   readonly aggregateColumn?: <
     K extends TableColumnKind,
-    A extends keyof Aggregation<K>
+    A extends Aggregation<K>
   >(
     column: TableColumn<K>,
     aggregation: A
-  ) => Promise<Aggregation<K>[A]>;
+  ) => Promise<Result>;
 
   readonly onAddColumn?: () => void;
   readonly onAddRow?: () => void;
@@ -146,9 +147,47 @@ export const EditorTable: FC<EditorTableProps> = ({
             colSpan={value.columns.length + 1}
             onAddRow={onAddRow}
           />
-          TODO
+          <TableRow readOnly>
+            {value.columns.map((column, colIndex) => {
+              return (
+                <AggregateTableData
+                  key={colIndex}
+                  column={column}
+                  aggregateColumn={aggregateColumn}
+                />
+              );
+            })}
+          </TableRow>
         </tfoot>
       </Table>
     </div>
   );
+};
+
+const AggregateTableData: FC<
+  { readonly column: TableColumn } & Pick<EditorTableProps, 'aggregateColumn'>
+> = ({
+  column,
+  aggregateColumn = () =>
+    Promise.reject(new Error('Aggregation function not provided')),
+}) => (
+  <td css={{ display: 'grid', gridTemplateColumns: 'auto auto' }}>
+    {[...column.aggregations].map((aggregation) => (
+      <>
+        <em css={css(p16Bold)}>{aggregation}</em>
+        <Suspense fallback="-">
+          <Aggregate aggregate={() => aggregateColumn(column, aggregation)} />
+        </Suspense>
+      </>
+    ))}
+  </td>
+);
+
+const Aggregate: FC<{ readonly aggregate: () => Promise<Result> }> = ({
+  aggregate,
+}) => {
+  const [result, setResult] = useState<Result>();
+  if (!result) throw aggregate().then(setResult);
+
+  return <CodeResult {...result} variant="inline" />;
 };
