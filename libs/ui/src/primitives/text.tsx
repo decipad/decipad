@@ -191,6 +191,15 @@ export const p32Medium: TypographyStyles = {
   letterSpacing: '-0.8%',
 };
 
+export const p88Medium: TypographyStyles = {
+  ...pDefault,
+  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+  fontWeight: 500,
+  fontSize: `${88 / usualRemPxs}rem`,
+  lineHeight: 1.36,
+  letterSpacing: '-0.8%',
+};
+
 // monospace
 
 const mFontFamily: TypographyStyles['fontFamily'] = '"Inter", monospace';

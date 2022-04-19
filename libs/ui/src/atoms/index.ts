@@ -30,6 +30,7 @@ export { NumberResult } from './NumberResult/NumberResult';
 export { Overlay } from './Overlay/Overlay';
 export { Paragraph } from './Paragraph/Paragraph';
 export { Placeholder } from './Placeholder/Placeholder';
+export { Result } from './Result/Result';
 export { SlashCommandsMenuItem } from './SlashCommandsMenuItem/SlashCommandsMenuItem';
 export { Strikethrough } from './Strikethrough/Strikethrough';
 export { TableData } from './TableData/TableData';

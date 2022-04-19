@@ -22,6 +22,7 @@ import {
   p20Medium,
   p24Bold,
   p32Medium,
+  p88Medium,
   p8Regular,
   p8Medium,
 } from './text';
@@ -105,6 +106,9 @@ export const P24Bold: React.FC<React.PropsWithChildren<unknown>> = ({
 export const P32Medium: React.FC<React.PropsWithChildren<unknown>> = ({
   children,
 }) => <p css={css(p32Medium)}>{children}</p>;
+export const P88Medium: React.FC<React.PropsWithChildren<unknown>> = ({
+  children,
+}) => <p css={css(p88Medium)}>{children}</p>;
 
 export const Code: React.FC<React.PropsWithChildren<unknown>> = ({
   children,
