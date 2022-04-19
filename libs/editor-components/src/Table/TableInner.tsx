@@ -37,6 +37,7 @@ export const TableInner = ({
   const readOnly = useReadOnly();
 
   const result = useResult(element.id);
+  console.log(result);
   const aggregateColumn = useAggregateColumn(result);
 
   return (

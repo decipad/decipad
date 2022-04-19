@@ -6,14 +6,16 @@ import {
   buildType as t,
   Result,
 } from '@decipad/language';
+import { useRef, useState } from 'react';
 import { columnDecorationFunctions } from './columnDecorationFunctions';
 import * as TableTypes from './tableTypes';
 
 const tableResultValueToAggregateColumn = (
-  result: InBlockResult | undefined
-): TableTypes.AggregateColumn | void => {
+  resultPromise: Promise<InBlockResult>
+): TableTypes.AggregateColumn => {
   return async (column, aggregation): Promise<Result> => {
-    if (result?.type.kind === 'table') {
+    const result = await resultPromise;
+    if (result.type.kind === 'table') {
       const columnIndex = result.type.columnNames.findIndex(
         (c) => c === column.columnName
       );
@@ -33,12 +35,21 @@ const tableResultValueToAggregateColumn = (
       }
       throw new Error('can only aggregate number cols for now');
     }
+    throw new Error('F');
   };
 };
 
 export const useAggregateColumn = (
   result: IdentifiedResult | null
-): TableTypes.AggregateColumn | void => {
+): TableTypes.AggregateColumn => {
+  const resolv = useRef<(res: InBlockResult) => void>();
+  const [promise] = useState(
+    () =>
+      new Promise<InBlockResult>((resolve) => {
+        resolv.current = resolve;
+      })
+  );
   const tableResult = result?.results[result.results.length - 1];
-  return tableResultValueToAggregateColumn(tableResult);
+  if (tableResult) resolv.current!(tableResult);
+  return tableResultValueToAggregateColumn(promise);
 };
