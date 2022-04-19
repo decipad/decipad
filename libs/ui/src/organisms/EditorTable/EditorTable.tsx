@@ -186,8 +186,9 @@ const AggregateTableData: FC<
 const Aggregate: FC<{ readonly aggregate: () => Promise<Result> }> = ({
   aggregate,
 }) => {
-  const [result, setResult] = useState<Result>();
-  if (!result) throw aggregate().then(setResult);
+  const [result, setResult] = useState<Result | Error>();
+  if (!result) throw aggregate().then(setResult).catch(setResult);
+  if (result instanceof Error) throw result;
 
   return <CodeResult {...result} variant="inline" />;
 };
