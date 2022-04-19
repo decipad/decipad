@@ -5,13 +5,14 @@ import { Editor, Transforms } from 'slate';
 import { ReactEditor } from 'slate-react';
 
 const minimapStyle = {
-  width: '300px',
+  width: '250px',
   padding: '24px',
   position: 'relative',
 } as const;
 const minimapStickyPartStyle = {
   position: 'sticky',
   top: '24px',
+  right: '10px',
 } as const;
 const minimapTitleStyle = {
   fontSize: '24px',
@@ -51,12 +52,18 @@ export const Minimap: React.FC<{ editor: Editor }> = ({ editor }) => {
                     e.stopPropagation();
                     scrollToVariable(blockId);
                   }}
-                  css={{ cursor: 'pointer' }}
+                  css={{
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                    textOverflow: 'ellipsis',
+                    overflow: 'hidden',
+                  }}
                 >
                   <span
                     css={{
                       display: 'inline-block',
-                      marginRight: '14px',
+                      marginRight: '5px',
+                      marginTop: '5px',
                       width: '14px',
                     }}
                     onClick={(e) => {
