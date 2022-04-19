@@ -28,7 +28,7 @@ export const Table: PlateComponent = ({
       <div contentEditable={false}>
         {children}
         <DraggableBlock blockKind="editorTable" element={element}>
-          <TableInner value={value} onChange={onChange} />
+          <TableInner value={value} onChange={onChange} element={element} />
         </DraggableBlock>
       </div>
     </div>

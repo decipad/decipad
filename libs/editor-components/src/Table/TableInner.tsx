@@ -37,7 +37,7 @@ export const TableInner = ({
   const readOnly = useReadOnly();
 
   const result = useResult(element.id);
-  const aggregateColumn = useAggregateColumn(result, tableDecorationOptions);
+  const aggregateColumn = useAggregateColumn(result);
 
   return (
     <organisms.EditorTable
