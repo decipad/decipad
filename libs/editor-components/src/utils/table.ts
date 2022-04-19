@@ -1,9 +1,9 @@
-import { ELEMENT_TABLE_INPUT } from '@decipad/editor-types';
+import { ELEMENT_TABLE_INPUT, TableElement } from '@decipad/editor-types';
 import { insertNodes, TDescendant, TEditor } from '@udecode/plate';
 import { Path } from 'slate';
 import { requirePathBelowBlock } from '@decipad/editor-utils';
 
-const tableElement = {
+const tableElement: Omit<TableElement, 'id'> = {
   type: ELEMENT_TABLE_INPUT,
   tableData: {
     variableName: '',
@@ -12,11 +12,12 @@ const tableElement = {
         columnName: '',
         cells: ['', '', ''],
         cellType: { kind: 'string' },
+        aggregations: new Set(),
       },
     ],
   },
-  children: [],
-} as const;
+  children: [{ text: '' }],
+};
 
 export const insertTableBelow = (editor: TEditor, path: Path): void => {
   insertNodes<TDescendant>(editor, tableElement, {

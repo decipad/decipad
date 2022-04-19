@@ -1,6 +1,6 @@
 import { Result, SerializedUnits } from '@decipad/language';
 import { noop } from '@decipad/utils';
-import { FC, Suspense, useState } from 'react';
+import { FC, Fragment, Suspense, useState } from 'react';
 import { css } from '@emotion/react';
 import { CodeResult, EditableTableHeader, Table } from '..';
 import {
@@ -173,12 +173,12 @@ const AggregateTableData: FC<
 }) => (
   <td css={{ display: 'grid', gridTemplateColumns: 'auto auto' }}>
     {[...column.aggregations].map((aggregation) => (
-      <>
+      <Fragment key={aggregation}>
         <em css={css(p16Bold)}>{aggregation}</em>
         <Suspense fallback="-">
           <Aggregate aggregate={() => aggregateColumn(column, aggregation)} />
         </Suspense>
-      </>
+      </Fragment>
     ))}
   </td>
 );

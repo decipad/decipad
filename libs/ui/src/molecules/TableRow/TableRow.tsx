@@ -58,7 +58,8 @@ export const TableRow = ({
         }
         if (
           isElement(child) &&
-          (child.type === TableData || child.type === EditableTableData)
+          true
+          // (child.type === TableData || child.type === EditableTableData)
         ) {
           return child;
         }
