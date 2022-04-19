@@ -19,14 +19,13 @@ import { TableDecoration } from '../utils/useTableResultDecorations';
 
 interface TableInnerProps {
   value: TableData;
-  decorations: TableDecoration;
+  decorations?: TableDecoration;
   onChange: (newData: TableData) => void;
 }
 
 /** Table without slate bindings */
 export const TableInner = ({
   value,
-  decorations,
   onChange,
 }: TableInnerProps): ReturnType<FC> => {
   const computer = useComputer();
@@ -64,7 +63,6 @@ export const TableInner = ({
       parseUnit={computer.getUnitFromText.bind(computer)}
       readOnly={readOnly}
       value={value}
-      decorations={decorations}
     />
   );
 };
