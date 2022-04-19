@@ -12,6 +12,7 @@
     { "path": "../editor-utils" },
     { "path": "../slate-react-utils" },
     { "path": "../client-events" },
-    { "path": "../react-contexts" }
+    { "path": "../react-contexts" },
+    { "path": "../fraction" }
   ]
 }
