@@ -12,6 +12,6 @@ const styles = css(codeBlock.variableStyles, {
 interface CodeProps {
   readonly children: ReactNode;
 }
-export const Code = ({ children }: CodeProps): ReturnType<React.FC> => {
+export const InlineCode = ({ children }: CodeProps): ReturnType<React.FC> => {
   return <code css={styles}>{children}</code>;
 };
