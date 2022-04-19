@@ -4,6 +4,21 @@ interface SerializedFraction {
   s: bigint;
 }
 
+type NumberAggregation = Record<
+  'sum' | 'avg' | 'med' | 'min' | 'max',
+  SerializedFraction
+>;
+type StringAggregation = {
+  uniq: bigint;
+  top: {
+    value: string;
+    occurrences: bigint;
+  };
+};
+type DateAggregation =
+  | Record<'min' | 'max', bigint>
+  | Record<'span', [bigint, bigint]>;
+
 interface TUnit<TNumberType> {
   unit: string;
   exp: TNumberType;
@@ -30,20 +45,33 @@ type TimeSpecificity =
   | 'millisecond';
 
 type SerializedType = Readonly<
-  | { kind: 'number'; unit: SerializedUnits | null }
+  | {
+      kind: 'number';
+      unit: SerializedUnits | null;
+    }
   | { kind: 'string' }
-  | { kind: 'date'; date: TimeSpecificity }
+  | {
+      kind: 'date';
+      date: TimeSpecificity;
+    }
 >;
+export type TableColumnKind = SerializedType['kind'];
+export type Aggregation<K extends TableColumnKind> = K extends 'number'
+  ? NumberAggregation
+  : K extends 'string'
+  ? StringAggregation
+  : K extends 'date'
+  ? DateAggregation
+  : never;
 
-export type TableCellType =
-  | Extract<SerializedType, { kind: 'number' }>
-  | Extract<SerializedType, { kind: 'string' }>
-  | Extract<SerializedType, { kind: 'date' }>;
+export type TableCellType<K extends TableColumnKind = TableColumnKind> =
+  Extract<SerializedType, { kind: K }>;
 
-export interface TableColumn {
+export interface TableColumn<K extends TableColumnKind = TableColumnKind> {
   columnName: string;
   cells: string[];
-  cellType: TableCellType;
+  cellType: TableCellType<K>;
+  aggregations: Set<keyof Aggregation<K>>;
 }
 
 export interface TableData {

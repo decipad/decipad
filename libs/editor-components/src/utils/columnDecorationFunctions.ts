@@ -1,11 +1,14 @@
 import { OneResult } from '@decipad/language';
 import Fraction, { FractionLike } from '@decipad/fraction';
 
-export type ColumnDecorationFunctionName = 'sum' | 'avg' | 'max' | 'min';
+export type ColumnDecorationFunctionName =
+  | 'sum'
+  | 'avg'
+  | 'max'
+  | 'min'
+  | 'med';
 
 type AsyncResult = () => Promise<OneResult | undefined>;
-
-type ColumnDecorationFunction = (column: OneResult[]) => AsyncResult;
 
 type AnyObject = Record<string, unknown>;
 
@@ -21,53 +24,56 @@ const toFraction = (f: FractionLike): Fraction => {
   return new Fraction(f);
 };
 
-const sum: ColumnDecorationFunction =
-  (column) => async (): Promise<Fraction> => {
-    return column.reduce<Fraction>((acc, cell: OneResult) => {
-      if (isFractionLike(cell)) {
-        return acc.add(toFraction(cell));
-      }
-      return acc;
-    }, new Fraction(0));
-  };
+const sum = (column) => {
+  return column.reduce<Fraction>((acc, cell: OneResult) => {
+    if (isFractionLike(cell)) {
+      return acc.add(toFraction(cell));
+    }
+    return acc;
+  }, new Fraction(0));
+};
 
-const avg: ColumnDecorationFunction = (column) => async () => {
+const avg = async (column) => {
   const a = (await sum(column)()) as Fraction;
   return a.div(column.length);
 };
 
-const max: ColumnDecorationFunction =
-  (column) => async (): Promise<Fraction | undefined> => {
-    return column.reduce<Fraction | undefined>((localMax, cell: OneResult) => {
-      if (isFractionLike(cell)) {
-        const f = toFraction(cell);
-        if (localMax === undefined || f.compare(localMax) > 0) {
-          return cell;
-        }
+const max = (column) => {
+  return column.reduce<Fraction | undefined>((localMax, cell: OneResult) => {
+    if (isFractionLike(cell)) {
+      const f = toFraction(cell);
+      if (localMax === undefined || f.compare(localMax) > 0) {
+        return cell;
       }
-      return localMax;
-    }, undefined);
-  };
+    }
+    return localMax;
+  }, undefined);
+};
 
-const min: ColumnDecorationFunction =
-  (column) => async (): Promise<Fraction | undefined> => {
-    return column.reduce<Fraction | undefined>((localMin, cell: OneResult) => {
-      if (isFractionLike(cell)) {
-        const f = toFraction(cell);
-        if (localMin === undefined || cell.compare(f) < 0) {
-          return cell;
-        }
+const min = (column) => {
+  return column.reduce<Fraction | undefined>((localMin, cell: OneResult) => {
+    if (isFractionLike(cell)) {
+      const f = toFraction(cell);
+      if (localMin === undefined || cell.compare(f) < 0) {
+        return cell;
       }
-      return localMin;
-    }, undefined);
-  };
+    }
+    return localMin;
+  }, undefined);
+};
 
-export const columnDecorationFunctions: Record<
-  ColumnDecorationFunctionName,
-  ColumnDecorationFunction
-> = {
+const med = (column) => {
+  const medianLocation1 = Math.floor(column.length / 2);
+  const medianLocation2 = Math.ceil(column.length / 2);
+  return toFraction(
+    (column[medianLocation1] as Fraction) || new Fraction(0)
+  ).add(toFraction((column[medianLocation2] as Fraction) || new Fraction(0)));
+};
+
+export const columnDecorationFunctions = {
   sum,
   avg,
   max,
   min,
+  med,
 };

@@ -1,8 +1,8 @@
-import { TableData } from '@decipad/editor-types';
+import { TableData, TableElement } from '@decipad/editor-types';
 import { organisms } from '@decipad/ui';
-import { FC } from 'react';
+import { FC, useState } from 'react';
 import { useReadOnly } from 'slate-react';
-import { useComputer } from '@decipad/react-contexts';
+import { useComputer, useResult } from '@decipad/react-contexts';
 import { parseCell } from '@decipad/editor-utils';
 import { formatCell } from '../utils/formatCell';
 import {
@@ -15,21 +15,30 @@ import {
   removeColumn,
   removeRow,
 } from './actions';
-import { TableDecoration } from '../utils/useTableResultDecorations';
+import { AggregateColumn } from '../utils/tableTypes';
+import {
+  useAggregateColumn,
+  TableDecorationOptions,
+} from '../utils/useAggregateColumn';
 
 interface TableInnerProps {
   value: TableData;
-  decorations?: TableDecoration | null;
+  element: TableElement;
   onChange: (newData: TableData) => void;
 }
 
 /** Table without slate bindings */
 export const TableInner = ({
   value,
+  element,
   onChange,
 }: TableInnerProps): ReturnType<FC> => {
   const computer = useComputer();
   const readOnly = useReadOnly();
+
+  const result = useResult(element.id);
+  const aggregateColumn = useAggregateColumn(result, tableDecorationOptions);
+
   return (
     <organisms.EditorTable
       formatValue={(column, text) => formatCell(column.cellType, text)}
@@ -62,6 +71,7 @@ export const TableInner = ({
       }
       parseUnit={computer.getUnitFromText.bind(computer)}
       readOnly={readOnly}
+      aggregateColumn={aggregateColumn}
       value={value}
     />
   );

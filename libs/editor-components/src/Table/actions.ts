@@ -19,6 +19,7 @@ export const getTableLength = (data: TableData): number =>
 export const addColumn = produce((data: TableData) => {
   data.columns.push({
     columnName: '',
+    aggregations: new Set(),
     cellType: { kind: 'string' },
     cells: Array.from({ length: getTableLength(data) }, () => ''),
   });
@@ -31,6 +32,9 @@ export const changeColumnType = produce(
   (data: TableData, columnIndex: number, newType: TableCellType) => {
     const column = data.columns[columnIndex];
     column.cellType = newType;
+    if (newType.kind === 'number') {
+      column.aggregations = new Set(['min', 'max', 'avg', 'sum', 'med']);
+    }
 
     // Validate existing data
     for (let i = 0; i < column.cells.length; i += 1) {

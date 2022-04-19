@@ -2,7 +2,6 @@ import { SerializedUnits } from '@decipad/language';
 import { noop } from '@decipad/utils';
 import { FC } from 'react';
 import { css } from '@emotion/react';
-import { ValuesType } from 'utility-types';
 import { EditableTableHeader, Table } from '..';
 import {
   AddTableRowButton,
