@@ -1,6 +1,6 @@
 import { Result, SerializedUnits } from '@decipad/language';
 import { noop } from '@decipad/utils';
-import { FC, Fragment, Suspense, useState } from 'react';
+import { FC, Fragment, Suspense, useRef, useState } from 'react';
 import { css } from '@emotion/react';
 import { CodeResult, EditableTableHeader, Table } from '..';
 import {
@@ -186,8 +186,12 @@ const AggregateTableData: FC<
 const Aggregate: FC<{ readonly aggregate: () => Promise<Result> }> = ({
   aggregate,
 }) => {
-  const [result, setResult] = useState<Result>();
-  if (!result) throw aggregate().then(setResult);
+  const [result, setResult] = useState<Result | Error>();
+  const [promise] = useState<Promise<void>>(() =>
+    aggregate().then(setResult).catch(setResult)
+  );
+  if (!result) return <>Loading</>;
+  if (result instanceof Error) throw result;
 
   return <CodeResult {...result} variant="inline" />;
 };
