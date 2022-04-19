@@ -10,11 +10,13 @@ const defaultProps: ComponentProps<typeof EditorTable> = {
     columns: [
       {
         columnName: 'FirstName',
+        aggregations: new Set(),
         cells: ['Mary', 'Pena', 'Zé'],
         cellType: getStringType(),
       },
       {
         columnName: 'Numbers',
+        aggregations: new Set(),
         cells: ['1', '2', '3'],
         cellType: getNumberType(),
       },
