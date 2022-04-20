@@ -18,6 +18,7 @@ import {
   MARK_CODE,
   MARK_ITALIC,
   MARK_STRIKETHROUGH,
+  MARK_INLINEVAR,
   MARK_UNDERLINE,
   PlateComponent,
 } from '@decipad/editor-types';
@@ -31,6 +32,7 @@ import {
   Divider,
   Heading1,
   Heading2,
+  InlineVariable,
   Italic,
   ListItem,
   ListItemContent,
@@ -72,6 +74,7 @@ export const components: PlateComponents = {
   [MARK_BOLD]: Bold,
   [MARK_UNDERLINE]: Underline,
   [MARK_STRIKETHROUGH]: Strikethrough,
+  [MARK_INLINEVAR]: InlineVariable,
   [MARK_ITALIC]: Italic,
   [MARK_CODE]: Code,
 };

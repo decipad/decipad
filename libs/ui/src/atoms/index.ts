@@ -19,6 +19,7 @@ export { Heading1 } from './Heading1/Heading1';
 export { Heading2 } from './Heading2/Heading2';
 export { IconButton } from './IconButton/IconButton';
 export { InlineCode } from './InlineCode/InlineCode';
+export { InlineVariable } from './InlineVariable/InlineVariable';
 export { InputField } from './InputField/InputField';
 export { Italic } from './Italic/Italic';
 export { Label } from './Label/Label';

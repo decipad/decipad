@@ -1,6 +1,7 @@
 import {
   MARK_BOLD,
   MARK_CODE,
+  MARK_INLINEVAR,
   MARK_ITALIC,
   MARK_STRIKETHROUGH,
   MARK_UNDERLINE,
@@ -61,6 +62,12 @@ export const autoformatMarks: AutoformatRule[] = [
     mode: 'mark',
     type: MARK_STRIKETHROUGH,
     match: '~~',
+    query: doesSelectionAllowTextStyling,
+  },
+  {
+    mode: 'mark',
+    type: MARK_INLINEVAR,
+    match: '@@',
     query: doesSelectionAllowTextStyling,
   },
   {
