@@ -80,6 +80,7 @@ export const units: UnitOfMeasure[] = [
     name: 'liter',
     baseQuantity: 'volume',
     symbols: ['l'],
+    aliases: ['litres'],
     toBaseQuantity: liters,
     fromBaseQuantity: invert(liters),
   },
