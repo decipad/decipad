@@ -5,6 +5,7 @@ import {
   Result,
 } from '@decipad/language';
 import { AggregateColumn, StringAggregation } from '@decipad/editor-types';
+import Fraction from '@decipad/fraction';
 
 type StringAggAcc = Record<string, bigint>;
 type Aggregation = () => Promise<Result>;
@@ -17,10 +18,8 @@ type ColumnStringDecorations = {
 const buildCounters = (column: OneResult[]): StringAggAcc =>
   column.reduce((agg, cell) => {
     if (typeof cell === 'string') {
-      if (Object.hasOwn(agg, cell)) {
-        // eslint-disable-next-line no-param-reassign
-        agg[cell] = (agg[cell] || 0n) + 1n;
-      }
+      // eslint-disable-next-line no-param-reassign
+      agg[cell] = (agg[cell] || 0n) + 1n;
       return agg;
     }
     return agg;
@@ -32,11 +31,11 @@ export const buildColumnStringDecoration = (
   const uniq = async (): Promise<Result> => {
     const counters = buildCounters(column);
     const strings = Object.keys(counters);
-    const counts = Object.values(counters);
+    const counts = Object.values(counters).map((n) => new Fraction(n));
     const { length } = strings;
 
-    return {
-      value: [[strings], [counts]],
+    const result = {
+      value: [strings, counts],
       type: serializeType(
         t.table({
           indexName: '',
@@ -46,6 +45,8 @@ export const buildColumnStringDecoration = (
         })
       ),
     };
+
+    return result;
   };
 
   const top: Aggregation = async (maxCount = 5): Promise<Result> => {
@@ -58,7 +59,7 @@ export const buildColumnStringDecoration = (
 
     return {
       value: topStrings,
-      type: serializeType(t.column(t.number(), topStrings.length)),
+      type: serializeType(t.column(t.string(), topStrings.length)),
     };
   };
 
@@ -74,7 +75,10 @@ export const columnStringDecoration = (
   return async (_col, aggregation): Promise<Result> => {
     const aggregations = buildColumnStringDecoration(column);
     const resultFn = aggregations[aggregation];
-    const result = resultFn();
-    return result;
+    if (typeof resultFn === 'function') {
+      const result = resultFn();
+      return result;
+    }
+    throw new Error(`do not suport aggregation ${aggregation}`);
   };
 };

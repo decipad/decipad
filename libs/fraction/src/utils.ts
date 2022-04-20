@@ -3,12 +3,9 @@ import type { FractionLike } from '.';
 
 type AnyObject = Record<string, unknown>;
 
-export const isFractionLike = (f: unknown): f is FractionLike => {
-  return (
-    Object.hasOwn(f as AnyObject, 'n') &&
-    Object.hasOwn(f as AnyObject, 'd') &&
-    Object.hasOwn(f as AnyObject, 's')
-  );
+export const isFractionLike = (a: unknown): a is FractionLike => {
+  const f = a as AnyObject;
+  return !!f && 'n' in f && 'd' in f && 's' in f;
 };
 
 export const toFraction = (f: FractionLike): Fraction => {

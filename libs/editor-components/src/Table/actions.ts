@@ -35,6 +35,9 @@ export const changeColumnType = produce(
     if (column.cellType.kind === 'number') {
       column.aggregations = ['min', 'max', 'avg', 'sum', 'med'];
     }
+    if (column.cellType.kind === 'string') {
+      column.aggregations = ['top', 'uniq'];
+    }
 
     // Validate existing data
     for (let i = 0; i < column.cells.length; i += 1) {

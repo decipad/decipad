@@ -54,14 +54,21 @@ export function serializeType(type: Type): SerializedType {
     return { kind: 'date', date: type.date };
   } else if (type.rangeOf) {
     return { kind: 'range', rangeOf: serializeType(type.rangeOf) };
-  } else if (type.cellType && type.columnSize) {
+  } else if (
+    type.cellType &&
+    (type.columnSize || typeof type.columnSize === 'number')
+  ) {
     return {
       kind: 'column',
       indexedBy: type.indexedBy,
       cellType: serializeType(type.cellType),
       columnSize: type.columnSize,
     };
-  } else if (type.columnTypes && type.columnNames && type.tableLength) {
+  } else if (
+    type.columnTypes &&
+    type.columnNames &&
+    (type.tableLength || typeof type.tableLength === 'number')
+  ) {
     return {
       kind: 'table',
       indexName: type.indexName,

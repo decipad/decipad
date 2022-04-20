@@ -345,7 +345,7 @@ export class Computer {
     }
   }
 
-  public getResultForBlock$(blockId: string): Observable<InBlockResult> {
+  public getResultForBlock$(blockId: string): Observable<IdentifiedResult> {
     return this.results.pipe(
       map((result) => result.blockResults[blockId]),
       filter((result) => !!result),

@@ -1,6 +1,6 @@
 import { Result, SerializedUnits } from '@decipad/language';
 import { noop } from '@decipad/utils';
-import { FC, Fragment, Suspense, useState } from 'react';
+import { FC, Fragment, useEffect, useState } from 'react';
 import { css } from '@emotion/react';
 import { CodeResult, EditableTableHeader, Table } from '..';
 import {
@@ -19,6 +19,7 @@ import {
 } from '../../types';
 import { blockAlignment } from '../../styles';
 import { p15Medium, p16Bold } from '../../primitives';
+import { ErrorMessage } from '../../atoms';
 
 const alwaysTrue = () => true;
 
@@ -177,11 +178,7 @@ const normalizeColumn = (column: TableColumn): TableColumn => {
 
 const AggregateTableData: FC<
   { readonly column: TableColumn } & Pick<EditorTableProps, 'aggregateColumn'>
-> = ({
-  column,
-  aggregateColumn = () =>
-    Promise.reject(new Error('Aggregation function not provided')),
-}) => {
+> = ({ column, aggregateColumn }) => {
   return (
     <td
       css={{
@@ -189,28 +186,41 @@ const AggregateTableData: FC<
         gridTemplateColumns: 'auto auto',
       }}
     >
-      {normalizeColumn(column).aggregations.map((aggregation) => (
-        <Fragment key={aggregation}>
-          <em css={css(p15Medium)}>{aggregation}</em>
-          <strong css={css(p16Bold)}>
-            {' '}
-            <Suspense fallback="-">
+      {normalizeColumn(column).aggregations.map((aggregation) => {
+        return (
+          <Fragment key={aggregation}>
+            <em css={css(p15Medium)}>{aggregation}</em>
+            <strong css={css(p16Bold)}>
+              {' '}
               <Aggregate
-                aggregate={() => aggregateColumn(column, aggregation)}
+                aggregate={
+                  aggregateColumn &&
+                  (() => aggregateColumn(column, aggregation))
+                }
               />
-            </Suspense>
-          </strong>
-        </Fragment>
-      ))}
+            </strong>
+          </Fragment>
+        );
+      })}
     </td>
   );
 };
 
-const Aggregate: FC<{ readonly aggregate: () => Promise<Result> }> = ({
+const Aggregate: FC<{ readonly aggregate?: () => Promise<Result> }> = ({
   aggregate,
 }) => {
-  const [result, setResult] = useState<Result>();
-  if (!result) throw aggregate().then(setResult);
+  const [result, setResult] = useState<Result | Error>();
+  useEffect(() => {
+    if (aggregate) {
+      aggregate().then(setResult).catch(setResult);
+    }
+  }, [aggregate]);
 
-  return <CodeResult {...result} variant="inline" />;
+  if (!result) {
+    return <>Loading...</>;
+  }
+  if (result instanceof Error) {
+    return <ErrorMessage message={result.message} />;
+  }
+  return <CodeResult {...result} variant="block" />;
 };

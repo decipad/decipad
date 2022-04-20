@@ -4,6 +4,7 @@ import {
   serializeType,
   buildType as t,
   Result,
+  IdentifiedResult,
 } from '@decipad/language';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -31,7 +32,6 @@ const tableResultValueToAggregateColumn =
           columnNumberDecorationFunctions[a as Aggregation<'number'>];
 
         const value = valueFn(columnValues);
-        console.log('value:', value);
         return {
           value,
           type: serializeType(t.number()),
@@ -51,7 +51,7 @@ export const useAggregateColumn = (
   resultId: string
 ): AggregateColumn | undefined => {
   const computer = useComputer();
-  const [result, setResult] = useState<InBlockResult | Error>();
+  const [result, setResult] = useState<IdentifiedResult | Error>();
   if (result instanceof Error) throw result;
   useEffect(() => {
     const subscription = computer
@@ -60,8 +60,11 @@ export const useAggregateColumn = (
     return () => subscription.unsubscribe();
   }, [computer, resultId]);
 
-  return useMemo(
-    () => result && tableResultValueToAggregateColumn(result),
-    [result]
-  );
+  return useMemo(() => {
+    if (!result || !result.results.length) {
+      return undefined;
+    }
+    const lastResult = result.results[result.results.length - 1];
+    return tableResultValueToAggregateColumn(lastResult);
+  }, [result]);
 };

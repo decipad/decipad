@@ -78,6 +78,7 @@ export const NumberResult = ({
   type,
   value,
 }: CodeResultProps<'number'>): ReturnType<FC> => {
+  console.log('fraction:', value);
   let fraction = new Fraction(value);
   if (type.unit) {
     fraction = convertToMultiplierUnit(fraction, type.unit);
