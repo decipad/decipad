@@ -1,5 +1,6 @@
 import { NoDocSyncEditor } from '@decipad/editor';
 import styled from '@emotion/styled';
+import { EditorIconPopover } from 'libs/ui/src/organisms';
 import { wideBlockWidth } from 'libs/ui/src/styles/editor-layout';
 import { FC, useEffect } from 'react';
 
@@ -25,6 +26,7 @@ export function Playground(): ReturnType<FC> {
   return (
     <Wrapper>
       <EditorWrapper>
+        <EditorIconPopover />
         <NoDocSyncEditor />
       </EditorWrapper>
     </Wrapper>

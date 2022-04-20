@@ -1,7 +1,7 @@
 import type { Property } from 'csstype';
 import {
   black,
-  brand500,
+  white,
   grey100,
   grey200,
   grey400,
@@ -10,9 +10,8 @@ import {
   grey600,
   offWhite,
   orange500,
+  brand500,
   red500,
-  white,
-  OpaqueColor,
   malibu200,
   malibu700,
   malibu900,
@@ -27,6 +26,7 @@ import {
   sun500,
   sun700,
   sun900,
+  OpaqueColor,
 } from './color';
 
 export interface CssVariables {
@@ -56,6 +56,7 @@ export interface CssVariables {
 
   readonly currentTextColor: Property.Color;
 }
+
 const defaults: CssVariables = {
   successColor: brand500.rgb,
   dangerColor: red500.rgb,
@@ -158,7 +159,7 @@ export function setCssVar<V extends keyof CssVariables>(
   value: CssVariables[V]
 ): Record<CssVariableKey<V>, CssVariables[V]> {
   // This needs to be cast because
-  // TypeScript widens the dynamic propery key to plain `string`
+  // TypeScript widens the dynamic property key to plain `string`
   return {
     [`${cssVariablePrefix}${name}`]: value,
   } as unknown as Record<CssVariableKey<V>, CssVariables[V]>;
