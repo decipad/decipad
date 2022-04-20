@@ -1,7 +1,13 @@
 import { css } from '@emotion/react';
-import { ReactNode } from 'react';
-import { Warning } from '../../icons';
-import { cssVar, setCssVar } from '../../primitives';
+import { FC, ReactNode, useState } from 'react';
+import { iconChoices } from '../../molecules/IconPopover/iconChoices';
+import { IconPopover } from '../../molecules/IconPopover/IconPopover';
+import {
+  baseSwatches,
+  cssVar,
+  setCssVar,
+  transparency,
+} from '../../primitives';
 import { blockAlignment } from '../../styles';
 
 const { callout } = blockAlignment;
@@ -32,18 +38,28 @@ const iconWrapperStyles = css({
   width: '16px',
 });
 
-interface BlockquoteProps {
+interface CalloutProps {
   readonly children: ReactNode;
 }
 
-export const Callout = ({
-  children,
-}: BlockquoteProps): ReturnType<React.FC> => {
+export const Callout = ({ children }: CalloutProps): ReturnType<FC> => {
+  const [icon, setIcon] = useState('Announcement');
+  const [iconColor, setIconColor] = useState(baseSwatches.Catskill);
+
   return (
-    <div css={styles}>
-      <span css={iconWrapperStyles}>
-        <Warning />
-      </span>
+    <div css={[styles, { backgroundColor: transparency(iconColor, 0.4).rgba }]}>
+      <IconPopover
+        iconColor={iconColor}
+        setIcon={setIcon}
+        setIconColor={setIconColor}
+        trigger={
+          <button>
+            <span css={iconWrapperStyles}>
+              {iconChoices.find(({ name }) => name === icon)?.icon}
+            </span>
+          </button>
+        }
+      />
       {children}
     </div>
   );
