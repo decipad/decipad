@@ -2,20 +2,13 @@ import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
 import { isElement } from 'react-is';
 import { noop } from '@decipad/utils';
-import { cssVar } from '../../primitives';
+import { baseSwatches, OpaqueColor, transparency } from '../../primitives';
 import { Create } from '../../icons';
 import { TableHeader } from '../../atoms';
 import { EditableTableHeader } from '../../organisms';
 import { table } from '../../styles';
 
 const createColumnThStyles = css({
-  backgroundColor: cssVar('highlightColor'),
-  '&:hover, &:focus-within': {
-    backgroundColor: cssVar('strongHighlightColor'),
-  },
-
-  boxShadow: `inset 0px -2px 0px ${cssVar('strongHighlightColor')}`,
-
   // Each row is as tall as the tallest cell, so our rows are at least this high.
   minHeight: table.thMinHeight,
   width: table.buttonColumnWidth,
@@ -41,6 +34,7 @@ interface TableHeaderRowProps {
   readonly actionsColumn?: boolean;
   readonly onAddColumn?: () => void;
   readonly readOnly?: boolean;
+  readonly color?: OpaqueColor;
 }
 
 export const TableHeaderRow = ({
@@ -48,6 +42,7 @@ export const TableHeaderRow = ({
   actionsColumn = true,
   onAddColumn = noop,
   readOnly = false,
+  color = baseSwatches.Catskill,
 }: TableHeaderRowProps): ReturnType<FC> => {
   return (
     <tr
@@ -76,7 +71,18 @@ export const TableHeaderRow = ({
         throw new Error('Expected all children to be table header components');
       })}
       {actionsColumn && (
-        <th css={createColumnThStyles}>
+        <th
+          css={[
+            createColumnThStyles,
+            css({
+              backgroundColor: transparency(color, 0.4).rgba,
+              '&:hover, &:focus-within': {
+                backgroundColor: transparency(color, 0.65).rgba,
+              },
+              boxShadow: `inset 0px -2px 0px ${transparency(color, 0.65).rgba}`,
+            }),
+          ]}
+        >
           {!readOnly && (
             <button css={buttonStyles} onClick={onAddColumn}>
               <span css={iconWrapperStyles}>

@@ -1,6 +1,6 @@
 import { SerializedUnits } from '@decipad/language';
 import { noop } from '@decipad/utils';
-import { FC } from 'react';
+import { FC, useState } from 'react';
 import { css } from '@emotion/react';
 import { EditableTableHeader, Table } from '..';
 import {
@@ -12,6 +12,8 @@ import {
 } from '../../molecules';
 import { TableCellType, TableColumn, TableData } from '../../types';
 import { blockAlignment } from '../../styles';
+import { baseSwatches } from '../../primitives';
+import { iconChoices } from '../EditorIconPopover/iconChoices';
 
 const alwaysTrue = () => true;
 
@@ -20,6 +22,12 @@ const etStyle = css({
   margin: 'auto',
   marginBottom: '8px',
   paddingBottom: '6px',
+});
+
+const tableIconSizeStyles = css({
+  display: 'grid',
+  width: '16px',
+  height: '16px',
 });
 
 interface EditorTableProps {
@@ -63,6 +71,9 @@ export const EditorTable: FC<EditorTableProps> = ({
   onValidateCell = alwaysTrue,
   parseUnit,
 }: EditorTableProps): ReturnType<FC> => {
+  const [icon, setIcon] = useState('Bolt');
+  const [iconColor, setIconColor] = useState(baseSwatches.Catskill);
+
   const tableLength = value.columns[0].cells.length;
   return (
     <div css={etStyle}>
@@ -71,9 +82,23 @@ export const EditorTable: FC<EditorTableProps> = ({
           value={value.variableName}
           onChange={onChangeCaption}
           readOnly={readOnly}
+          iconColor={iconColor}
+          setIcon={setIcon}
+          setIconColor={setIconColor}
+          trigger={
+            <button>
+              <span css={tableIconSizeStyles}>
+                {iconChoices.find(({ name }) => name === icon)?.icon}
+              </span>
+            </button>
+          }
         />
         <thead>
-          <TableHeaderRow onAddColumn={onAddColumn} readOnly={readOnly}>
+          <TableHeaderRow
+            color={iconColor}
+            onAddColumn={onAddColumn}
+            readOnly={readOnly}
+          >
             {value.columns.map((col, columnIndex) => {
               return (
                 <EditableTableHeader
