@@ -234,7 +234,7 @@ interface ComputerOpts {
 export class Computer {
   private previouslyParsed: ParseRet[] = [];
   private previousExternalData: ExternalDataMap = new Map();
-  private computationRealm = new ComputationRealm();
+  public computationRealm = new ComputationRealm();
   private computing = false;
   private cursorBlockId: string | null = null;
   private requestDebounceMs: number;
