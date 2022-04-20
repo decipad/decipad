@@ -3,9 +3,10 @@ import { serializeType } from '@decipad/language';
 import { useComputer, useResults } from '@decipad/react-contexts';
 import { atoms, icons } from '@decipad/ui';
 import { useEffect, useState } from 'react';
-import { Editor, Transforms } from 'slate';
+import { Point, Editor, Transforms } from 'slate';
 import { ReactEditor } from 'slate-react';
 import { getCursorPos } from '../../plugins/Language/getCursorPos';
+import { getText } from '@udecode/plate';
 
 const minimapStyle = {
   width: '250px',
@@ -29,14 +30,49 @@ const varIcons = {
 };
 const defaultIcon = <icons.Placeholder />;
 
+export const findWordStart = (editor: Editor, at: Point): WordStart => {
+  return findWordStartAcc(editor, at, '');
+};
+
+const findWordStartAcc = (
+  editor: Editor,
+  point: Point,
+  word: string
+): WordStart => {
+  const prevPoint = Editor.before(editor, point, {
+    distance: 1,
+    unit: 'character',
+  });
+  if (!prevPoint) {
+    return { word, start: point };
+  }
+
+  const char = getText(editor, { anchor: point, focus: prevPoint });
+  if (!/[a-z]/i.test(char)) {
+    return { word, start: point };
+  }
+
+  return findWordStartAcc(editor, prevPoint, char + word);
+};
+
+type WordStart = {
+  word: string;
+  start: Point;
+};
+
 export const Minimap: React.FC<{ editor: Editor }> = ({ editor }) => {
   const results = useResults();
   const computer = useComputer();
   const [cursorBlock, setCursorBlock] = useState<string | null>();
+  const [word, setWord] = useState<string>('');
 
   useEffect(() => {
     const eff = setInterval(() => {
       setCursorBlock(getCursorPos(editor));
+      if(editor.selection){
+        const {word: w} = findWordStart(editor, editor.selection.focus);
+        setWord(w);
+      }
     }, 300);
     return () => clearInterval(eff);
   });
@@ -64,6 +100,7 @@ export const Minimap: React.FC<{ editor: Editor }> = ({ editor }) => {
     }
   };
 
+const re = new RegExp(word.toLowerCase().split('').join('.*'), 'i');
   let visible = true;
   return (
     <div css={minimapStyle}>
@@ -72,6 +109,7 @@ export const Minimap: React.FC<{ editor: Editor }> = ({ editor }) => {
         <ul>
           {Object.entries(results.blockResults).map(([blockId, result]) => {
             const weAreOnTheVariable = cursorBlock && blockId === cursorBlock
+            const varMatchesText = result.results[0]?.variableName?.match(re);
             try {
               const variableName = result.results[0]?.variableName;
               const varType = result.results[0]?.type.kind;
@@ -89,7 +127,7 @@ export const Minimap: React.FC<{ editor: Editor }> = ({ editor }) => {
                       whiteSpace: 'nowrap',
                       textOverflow: 'ellipsis',
                       overflow: 'hidden',
-                      opacity: visible ? '1' : '0.7',
+                      opacity: (word && cursorBlock ? varMatchesText && visible : visible ) ? '1' : '0.5',
                     }}
                   >
                     <VarIcon
