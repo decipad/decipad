@@ -1,6 +1,6 @@
 import { Result, SerializedUnits } from '@decipad/language';
 import { noop } from '@decipad/utils';
-import { FC, Suspense, useState } from 'react';
+import { FC, Fragment, Suspense, useState } from 'react';
 import { css } from '@emotion/react';
 import { CodeResult, EditableTableHeader, Table } from '..';
 import {
@@ -18,7 +18,7 @@ import {
   TableData,
 } from '../../types';
 import { blockAlignment } from '../../styles';
-import { p16Bold } from '../../primitives';
+import { p15Medium, p16Bold } from '../../primitives';
 
 const alwaysTrue = () => true;
 
@@ -157,6 +157,7 @@ export const EditorTable: FC<EditorTableProps> = ({
                 />
               );
             })}
+            <td></td>
           </TableRow>
         </tfoot>
       </Table>
@@ -171,14 +172,22 @@ const AggregateTableData: FC<
   aggregateColumn = () =>
     Promise.reject(new Error('Aggregation function not provided')),
 }) => (
-  <td css={{ display: 'grid', gridTemplateColumns: 'auto auto' }}>
-    {[...(column.aggregations || [])].map((aggregation) => (
-      <>
-        <em css={css(p16Bold)}>{aggregation}</em>
-        <Suspense fallback="-">
-          <Aggregate aggregate={() => aggregateColumn(column, aggregation)} />
-        </Suspense>
-      </>
+  <td
+    css={{
+      display: 'grid',
+      gridTemplateColumns: 'auto auto',
+    }}
+  >
+    {[...column.aggregations].map((aggregation) => (
+      <Fragment key={aggregation}>
+        <em css={css(p15Medium)}>{aggregation}</em>
+        <strong css={css(p16Bold)}>
+          {' '}
+          <Suspense fallback="-">
+            <Aggregate aggregate={() => aggregateColumn(column, aggregation)} />
+          </Suspense>
+        </strong>
+      </Fragment>
     ))}
   </td>
 );
