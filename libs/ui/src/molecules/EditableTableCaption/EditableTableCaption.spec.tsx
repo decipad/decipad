@@ -1,12 +1,17 @@
 import { render, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { baseSwatches } from '../../primitives';
 
 import { EditableTableCaption } from './EditableTableCaption';
 
 it('renders the text', () => {
   const { getByRole } = render(
     <table>
-      <EditableTableCaption value="TableName" />
+      <EditableTableCaption
+        value="TableName"
+        iconColor={baseSwatches.Catskill}
+        trigger={null}
+      />
     </table>
   );
 
@@ -19,7 +24,12 @@ describe('onChange prop', () => {
     const onChange = jest.fn();
     const { getByRole } = render(
       <table>
-        <EditableTableCaption onChange={onChange} value="TableName" />
+        <EditableTableCaption
+          iconColor={baseSwatches.Catskill}
+          trigger={null}
+          onChange={onChange}
+          value="TableName"
+        />
       </table>
     );
 
@@ -37,7 +47,12 @@ describe('onChange prop', () => {
     const onChange = jest.fn();
     const { getByRole } = render(
       <table>
-        <EditableTableCaption onChange={onChange} value="" />
+        <EditableTableCaption
+          iconColor={baseSwatches.Catskill}
+          trigger={null}
+          onChange={onChange}
+          value=""
+        />
       </table>
     );
 

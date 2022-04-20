@@ -1,9 +1,11 @@
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC } from 'react';
 import { CellInput } from '../../atoms/CellInput/CellInput';
 import { identifierNamePattern } from '../../utils/language';
 import { blockAlignment } from '../../styles';
 import { IconPopover } from '../IconPopover/IconPopover';
+import { baseSwatches } from '../../primitives';
 
 const tableTitleWrapper = css({
   alignItems: 'center',
@@ -33,10 +35,10 @@ type EditableTableCaptionProps = Merge<
 export const EditableTableCaption = ({
   onChange,
   readOnly,
-  iconColor,
-  setIconColor,
-  setIcon,
-  trigger,
+  iconColor = baseSwatches.Catskill,
+  setIconColor = noop,
+  setIcon = noop,
+  trigger = null,
   value,
 }: EditableTableCaptionProps): ReturnType<FC> => {
   return (
