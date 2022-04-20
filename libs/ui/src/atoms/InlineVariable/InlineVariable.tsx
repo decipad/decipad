@@ -1,48 +1,84 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { Refresh } from '../../icons';
-import { baseSwatches, OpaqueColor } from '../../primitives';
+import {
+  baseSwatches,
+  OpaqueColor,
+  transparency,
+  shortAnimationDuration,
+} from '../../primitives';
 import { codeBlock } from '../../styles';
 
-const styles = css(codeBlock.variableStyles, {
-  margin: '0 6px',
+const commonStyles = css(codeBlock.variableStyles, {
   padding: '4px 8px',
   borderRadius: '8px',
 });
 
-const inlineStyles = css({
-  display: 'inline-flex',
-  verticalAlign: 'middle',
-  width: 'auto',
-  gap: '4px',
-  userSelect: 'none',
-});
-
 const iconWrapperStyles = css({
-  cursor: 'pointer',
   alignSelf: 'center',
+  display: 'grid',
+
   height: '16px',
   width: '16px',
-  display: 'grid',
+
+  cursor: 'pointer',
+});
+
+const topWrapper = css({
+  display: 'inline-flex',
+  gap: '4px',
+
+  zIndex: 1,
+
+  '*:hover > &': {
+    transform: `translateY(-75%)`,
+    transition: `transform ${shortAnimationDuration} ease-in`,
+  },
+});
+
+const bottomWrapper = css({
+  position: 'absolute',
+
+  width: '95%',
+  left: '2.5%',
+
+  overflow: 'hidden',
+  textAlign: 'center',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
 });
 
 type InlineVariableProps = {
   readonly children: ReactNode;
   readonly color?: OpaqueColor;
+  readonly result: string;
   readonly Icon?: () => ReturnType<FC>;
 };
 
 export const InlineVariable = ({
   children,
   color = baseSwatches.Catskill,
+  result = '...',
   Icon = Refresh,
 }: InlineVariableProps): ReturnType<React.FC> => {
   return (
-    <code css={[styles, inlineStyles, { backgroundColor: color.rgb }]}>
-      <span css={iconWrapperStyles} contentEditable={false}>
-        <Icon />
-      </span>
-      <span>{children}</span>
-    </code>
+    <div css={css({ position: 'relative', display: 'inline-flex' })}>
+      <code css={[commonStyles, { backgroundColor: color.rgb }, topWrapper]}>
+        <span css={iconWrapperStyles} contentEditable={false}>
+          <Icon />
+        </span>
+        <span>{children}</span>
+      </code>
+      <div
+        css={[
+          commonStyles,
+          { backgroundColor: transparency(color, 0.4).rgba },
+          bottomWrapper,
+        ]}
+        title={result}
+      >
+        {result}
+      </div>
+    </div>
   );
 };

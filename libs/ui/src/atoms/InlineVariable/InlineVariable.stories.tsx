@@ -7,6 +7,7 @@ import { swatchNames, baseSwatches } from '../../primitives';
 const args: ComponentProps<typeof InlineVariable> = {
   children: 'Interest Rate',
   color: baseSwatches.Sulu,
+  result: '5%',
   Icon: Moon,
 };
 
@@ -19,10 +20,14 @@ export default {
       options: swatchNames,
       mapping: baseSwatches,
     },
+    result: {
+      options: ['1%', '2%', '3%', '4%', '5%'],
+      control: 'select',
+    },
   },
   decorators: [
     (St) => (
-      <div style={{ margin: '5px' }}>
+      <div style={{ margin: '50px' }}>
         <St />
       </div>
     ),
