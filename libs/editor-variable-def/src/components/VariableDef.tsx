@@ -22,7 +22,6 @@ export const VariableDef: PlateComponent = ({
   if (element?.type !== ELEMENT_VARIABLE_DEF) {
     throw new Error(`VariableDef is meant to render variable def elements`);
   }
-
   const editor = useSlateStatic();
   const onConvert = useCallback(() => {
     const path = ReactEditor.findPath(editor as ReactEditor, element);

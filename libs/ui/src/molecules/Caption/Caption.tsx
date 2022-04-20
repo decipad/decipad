@@ -1,7 +1,6 @@
 import { css } from '@emotion/react';
-import { FC, ReactNode, useState } from 'react';
+import { ComponentProps, FC, ReactNode } from 'react';
 import {
-  baseSwatches,
   cssVar,
   display,
   Opacity,
@@ -11,8 +10,11 @@ import {
 import { iconChoices } from '../IconPopover/iconChoices';
 import { IconPopover } from '../IconPopover/IconPopover';
 
-interface CaptionProps {
-  icon?: ReactNode;
+interface CaptionProps
+  extends Pick<
+    ComponentProps<typeof IconPopover>,
+    'iconColor' | 'setIcon' | 'setIconColor' | 'icon'
+  > {
   empty?: boolean;
   children: ReactNode;
 }
@@ -53,10 +55,11 @@ const placeholderStyles = css(p16Regular, {
 export const Caption = ({
   empty = false,
   children,
+  iconColor,
+  icon,
+  setIconColor,
+  setIcon,
 }: CaptionProps): ReturnType<FC> => {
-  const [icon, setIcon] = useState('Frame');
-  const [iconColor, setIconColor] = useState(baseSwatches.Catskill);
-
   return (
     <div css={nameWrapperStyles}>
       <IconPopover

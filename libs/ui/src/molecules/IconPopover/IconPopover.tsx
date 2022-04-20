@@ -57,6 +57,13 @@ interface IconPopoverProps {
   readonly setIcon?: (value: string) => void;
   readonly setIconColor?: (value: OpaqueColor) => void;
   readonly trigger: ReactNode;
+  //
+  // icon is to be used when you select a icon and want
+  // to highlight it. its needed in many other places
+  // and this way the way we "store" it is always consistent
+  // and the types are merged using this optional type
+  //
+  readonly icon?: string;
 }
 
 export const IconPopover = ({
