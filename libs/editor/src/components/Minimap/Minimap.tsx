@@ -28,12 +28,12 @@ const defaultIcon = <icons.Placeholder />;
 
 export const Minimap: React.FC<{ editor: Editor }> = ({ editor }) => {
   const results = useResults();
-  console.log('XXXXXXx', results)
 
   const onClickVariable = (variableName: string) => {
     const isCodeLine = !!Editor.above(editor, {
       match: (node) => isElement(node) && node.type === ELEMENT_CODE_LINE,
     });
+
     if (isCodeLine) {
       Transforms.insertText(editor, variableName);
     }
@@ -83,10 +83,10 @@ export const Minimap: React.FC<{ editor: Editor }> = ({ editor }) => {
                       onClickVariable(variableName);
                     }}
                   >
-                  {varIcons[varType] ||  defaultIcon} 
+                  {varIcons[varType] || defaultIcon} 
                   </span>
                   <atoms.CodeVariable>
-                    {result.results[0]?.variableName}
+                    {variableName}
                   </atoms.CodeVariable>
                 </li>
               );
