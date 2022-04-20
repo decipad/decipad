@@ -7,6 +7,6 @@ it('renders the children as code', () => {
     <InlineVariable result={'5 £'}>Profits</InlineVariable>
   );
   expect(
-    findParentWithStyle(getByText('text'), 'fontFamily')!.fontFamily
+    findParentWithStyle(getByText('Profits'), 'fontFamily')!.fontFamily
   ).toContain('monospace');
 });
