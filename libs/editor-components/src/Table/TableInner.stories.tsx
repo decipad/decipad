@@ -16,18 +16,20 @@ export const Normal: Story = () => {
         columnName: 'FirstName',
         cells: ['Mary', 'Pena', 'Zé'],
         cellType: { kind: 'string' },
+        aggregations: new Set(),
       },
       {
         columnName: 'Numbers',
         cells: ['1', '2', '3'],
         cellType: { kind: 'number', unit: null },
+        aggregations: new Set(),
       },
     ],
   });
 
   return (
     <>
-      <TableInner value={data} onChange={setData} />
+      <TableInner value={data} onChange={setData} resultId="id" />
       <pre>{JSON.stringify(data, null, 2)}</pre>
     </>
   );

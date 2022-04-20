@@ -1,6 +1,6 @@
-import { TableData, TableElement } from '@decipad/editor-types';
+import { TableData } from '@decipad/editor-types';
 import { organisms } from '@decipad/ui';
-import { FC, useState } from 'react';
+import { FC } from 'react';
 import { useReadOnly } from 'slate-react';
 import { useComputer, useResult } from '@decipad/react-contexts';
 import { parseCell } from '@decipad/editor-utils';
@@ -15,29 +15,24 @@ import {
   removeColumn,
   removeRow,
 } from './actions';
-import { AggregateColumn } from '../utils/tableTypes';
-import {
-  useAggregateColumn,
-  TableDecorationOptions,
-} from '../utils/useAggregateColumn';
+import { useAggregateColumn } from '../utils/useAggregateColumn';
 
 interface TableInnerProps {
   value: TableData;
-  element: TableElement;
+  resultId: string;
   onChange: (newData: TableData) => void;
 }
 
 /** Table without slate bindings */
 export const TableInner = ({
+  resultId,
   value,
-  element,
   onChange,
 }: TableInnerProps): ReturnType<FC> => {
   const computer = useComputer();
   const readOnly = useReadOnly();
 
-  const result = useResult(element.id);
-  console.log(result);
+  const result = useResult(resultId);
   const aggregateColumn = useAggregateColumn(result);
 
   return (

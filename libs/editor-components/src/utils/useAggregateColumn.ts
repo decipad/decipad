@@ -8,6 +8,7 @@ import {
 } from '@decipad/language';
 import { useRef, useState } from 'react';
 import { columnDecorationFunctions } from './columnDecorationFunctions';
+// import { columnStringDecoration } from './columnStringDecorationFunctions';
 import * as TableTypes from './tableTypes';
 
 const tableResultValueToAggregateColumn = (
@@ -19,21 +20,25 @@ const tableResultValueToAggregateColumn = (
       const columnIndex = result.type.columnNames.findIndex(
         (c) => c === column.columnName
       );
+      const columnValues =
+        (result.value as OneResult[][])[columnIndex] || ([] as OneResult[]);
 
       if (column.cellType.kind === 'number') {
         const a = aggregation as keyof TableTypes.Aggregation<'number'>;
         const valueFn = columnDecorationFunctions[a];
-
-        const r = {
-          value: valueFn(
-            (result.value as OneResult[][])[columnIndex] as OneResult[]
-          ),
+        return {
+          value: valueFn(columnValues),
           type: serializeType(t.number()),
         } as Result;
-
-        return r;
       }
-      throw new Error('can only aggregate number cols for now');
+      // if (column.cellType.kind === 'string') {
+      // const value = columnStringDecoration(columnValues);
+      return {
+        value: '',
+        type: serializeType(t.string()),
+      } as Result;
+      // }
+      // throw new Error('can only aggregate number cols for now');
     }
     throw new Error('F');
   };
@@ -50,6 +55,6 @@ export const useAggregateColumn = (
       })
   );
   const tableResult = result?.results[result.results.length - 1];
-  if (tableResult) resolv.current!(tableResult);
+  if (tableResult) resolv.current?.(tableResult);
   return tableResultValueToAggregateColumn(promise);
 };

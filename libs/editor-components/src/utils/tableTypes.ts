@@ -6,11 +6,11 @@ interface SerializedFraction {
   s: bigint;
 }
 
-type NumberAggregation = Record<
+export type NumberAggregation = Record<
   'sum' | 'avg' | 'med' | 'min' | 'max',
   SerializedFraction
 >;
-type StringAggregation = {
+export type StringAggregation = {
   uniq: bigint;
   top: {
     value: string;

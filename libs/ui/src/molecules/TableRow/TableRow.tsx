@@ -4,7 +4,6 @@ import { isElement } from 'react-is';
 import { TableData } from '../../atoms';
 import { Minus } from '../../icons';
 import { table } from '../../styles';
-import { EditableTableData } from '../index';
 
 const tdStyles = css({
   // Each row is as tall as the tallest cell, so our rows are at least this high.

@@ -1,6 +1,6 @@
 import { Result, SerializedUnits } from '@decipad/language';
 import { noop } from '@decipad/utils';
-import { FC, Fragment, Suspense, useRef, useState } from 'react';
+import { FC, Suspense, useState } from 'react';
 import { css } from '@emotion/react';
 import { CodeResult, EditableTableHeader, Table } from '..';
 import {
@@ -171,19 +171,14 @@ const AggregateTableData: FC<
   aggregateColumn = () =>
     Promise.reject(new Error('Aggregation function not provided')),
 }) => (
-  <td
-    css={{
-      display: 'grid',
-      gridTemplateColumns: 'auto auto',
-    }}
-  >
-    {[...column.aggregations].map((aggregation) => (
-      <Fragment key={aggregation}>
+  <td css={{ display: 'grid', gridTemplateColumns: 'auto auto' }}>
+    {[...(column.aggregations || [])].map((aggregation) => (
+      <>
         <em css={css(p16Bold)}>{aggregation}</em>
         <Suspense fallback="-">
           <Aggregate aggregate={() => aggregateColumn(column, aggregation)} />
         </Suspense>
-      </Fragment>
+      </>
     ))}
   </td>
 );
@@ -191,13 +186,8 @@ const AggregateTableData: FC<
 const Aggregate: FC<{ readonly aggregate: () => Promise<Result> }> = ({
   aggregate,
 }) => {
-  const [result, setResult] = useState<Result | Error>();
-  const [promise] = useState<Promise<void>>(() =>
-    aggregate().then(setResult).catch(setResult)
-  );
-  if (!result) return <>Loading</>;
-  if (result instanceof Error) throw result;
+  const [result, setResult] = useState<Result>();
+  if (!result) throw aggregate().then(setResult);
 
-  console.log(result);
   return <CodeResult {...result} variant="inline" />;
 };

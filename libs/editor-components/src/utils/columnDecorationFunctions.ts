@@ -1,14 +1,15 @@
 import { OneResult } from '@decipad/language';
 import Fraction, { isFractionLike, toFraction } from '@decipad/fraction';
 
-type AggregationFunction = (column: OneResult[]) => OneResult;
+type AggregationFunction<R = OneResult> = (column: OneResult[]) => R;
 
 export type ColumnDecorationFunctionName =
   | 'sum'
   | 'avg'
   | 'max'
   | 'min'
-  | 'med';
+  | 'med'
+  | 'uniq';
 
 const sum: AggregationFunction = (column) => {
   return column.reduce<Fraction>((acc, cell: OneResult) => {

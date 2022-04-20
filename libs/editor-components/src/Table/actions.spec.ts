@@ -42,11 +42,13 @@ const testTable: TableData = {
       columnName: 'Str',
       cellType: { kind: 'string' },
       cells: ['Hey'],
+      aggregations: new Set(),
     },
     {
       columnName: 'Num',
       cellType: { kind: 'number', unit: null },
       cells: ['123'],
+      aggregations: new Set(),
     },
   ],
 };

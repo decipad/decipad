@@ -1,6 +1,7 @@
 import type { TableCellType, TableData } from '@decipad/editor-types';
 import { produce } from 'immer';
 import { parseCell } from '@decipad/editor-utils';
+import * as TableTypes from '../utils/tableTypes';
 
 // We'll be reassigning parameters this entire file, since it's all immer.
 /* eslint-disable no-param-reassign */
@@ -19,7 +20,7 @@ export const getTableLength = (data: TableData): number =>
 export const addColumn = produce((data: TableData) => {
   data.columns.push({
     columnName: '',
-    aggregations: new Set(),
+    aggregations: new Set([]),
     cellType: { kind: 'string' },
     cells: Array.from({ length: getTableLength(data) }, () => ''),
   });
@@ -32,7 +33,7 @@ export const changeColumnType = produce(
   (data: TableData, columnIndex: number, newType: TableCellType) => {
     const column = data.columns[columnIndex];
     column.cellType = newType;
-    if (newType.kind === 'number') {
+    if (column.cellType.kind === 'number') {
       column.aggregations = new Set(['min', 'max', 'avg', 'sum', 'med']);
     }
 
