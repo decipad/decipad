@@ -105,6 +105,7 @@ export const EditorTable: FC<EditorTableProps> = ({
                   onChangeColumnType={(newType) => {
                     onChangeColumnType(columnIndex, newType);
                   }}
+                  color={iconColor}
                   key={columnIndex}
                   type={col.cellType}
                   value={col.columnName}
