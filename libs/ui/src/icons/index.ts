@@ -92,3 +92,4 @@ export { Underline } from './Underline/Underline';
 export { Virus } from './Virus/Virus';
 export { Wallet } from './Wallet/Wallet';
 export { Warning } from './Warning/Warning';
+export { Formula } from './Formula/Formula';

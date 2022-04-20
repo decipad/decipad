@@ -18,8 +18,17 @@ const minimapTitleStyle = {
   fontSize: '24px',
 };
 
+const varIcons = {
+  number: <icons.Number />,
+  date: <icons.Calendar />,
+  table: <icons.Table />,
+  function: <icons.Formula />,
+};
+const defaultIcon = <icons.Placeholder />;
+
 export const Minimap: React.FC<{ editor: Editor }> = ({ editor }) => {
   const results = useResults();
+  console.log('XXXXXXx', results)
 
   const onClickVariable = (variableName: string) => {
     const isCodeLine = !!Editor.above(editor, {
@@ -46,6 +55,8 @@ export const Minimap: React.FC<{ editor: Editor }> = ({ editor }) => {
         <ul>
           {Object.entries(results.blockResults).map(([blockId, result]) => {
             const variableName = result.results[0]?.variableName;
+            const varType = result.results[0]?.type.kind;
+
             if (variableName) {
               return (
                 <li
@@ -64,7 +75,6 @@ export const Minimap: React.FC<{ editor: Editor }> = ({ editor }) => {
                   <span
                     css={{
                       display: 'inline-block',
-                      marginRight: '5px',
                       marginTop: '5px',
                       width: '14px',
                     }}
@@ -73,7 +83,7 @@ export const Minimap: React.FC<{ editor: Editor }> = ({ editor }) => {
                       onClickVariable(variableName);
                     }}
                   >
-                    <icons.Chat />
+                  {varIcons[varType] ||  defaultIcon} 
                   </span>
                   <atoms.CodeVariable>
                     {result.results[0]?.variableName}
