@@ -19,7 +19,7 @@ export const getTableLength = (data: TableData): number =>
 export const addColumn = produce((data: TableData) => {
   data.columns.push({
     columnName: '',
-    aggregations: [],
+    aggregations: ['top', 'uniq'],
     cellType: { kind: 'string' },
     cells: Array.from({ length: getTableLength(data) }, () => ''),
   });
@@ -37,6 +37,9 @@ export const changeColumnType = produce(
     }
     if (column.cellType.kind === 'string') {
       column.aggregations = ['top', 'uniq'];
+    }
+    if (column.cellType.kind === 'date') {
+      column.aggregations = ['min', 'max', 'span'];
     }
 
     // Validate existing data

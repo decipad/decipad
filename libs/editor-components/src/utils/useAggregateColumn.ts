@@ -15,6 +15,7 @@ import {
 import { useComputer } from '@decipad/react-contexts';
 import { columnNumberDecorationFunctions } from './columnNumberDecorationFunctions';
 import { columnStringDecoration } from './columnStringDecorationFunctions';
+import { columnDateDecoration } from './columnDateDecorationFunctions';
 
 const tableResultValueToAggregateColumn =
   (result: InBlockResult): AggregateColumn =>
@@ -41,6 +42,12 @@ const tableResultValueToAggregateColumn =
         return columnStringDecoration(columnValues)(
           column as TableColumn<'string'>,
           a as Aggregation<'string'>
+        );
+      }
+      if (column.cellType.kind === 'date') {
+        return columnDateDecoration(columnValues)(
+          column as TableColumn<'date'>,
+          a as Aggregation<'date'>
         );
       }
     }
