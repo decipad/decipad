@@ -11,6 +11,7 @@ import {
   allowsTextStyling,
   getPathContainingSelection,
 } from '@decipad/editor-utils';
+import { createInlineVariablePlugin } from '../InlineVariable';
 
 export type StrictPlugin = WithRequired<
   PlatePlugin,
@@ -52,10 +53,16 @@ const strikethroughPlugin = () =>
 const inlineCodePlugin = () =>
   withHotkeyRestrictedToAllowedBlocks(createCodePlugin() as StrictPlugin);
 
+const inlineVariablePlugin = () =>
+  withHotkeyRestrictedToAllowedBlocks(
+    createInlineVariablePlugin() as StrictPlugin
+  );
+
 export const createMarksPlugins = (): StrictPlugin[] => [
   boldPlugin(),
   italicPlugin(),
   underlinePlugin(),
   inlineCodePlugin(),
   strikethroughPlugin(),
+  inlineVariablePlugin(),
 ];
