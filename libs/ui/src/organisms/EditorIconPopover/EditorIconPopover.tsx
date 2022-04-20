@@ -1,5 +1,6 @@
 import { css } from '@emotion/react';
 import { FC, useState } from 'react';
+import { iconChoices } from '../../molecules/IconPopover/iconChoices';
 import { IconPopover } from '../../molecules/IconPopover/IconPopover';
 import {
   baseSwatches,
@@ -7,7 +8,6 @@ import {
   setCssVar,
   shortAnimationDuration,
 } from '../../primitives';
-import { iconChoices } from './iconChoices';
 
 const wrapperStyles = css({
   maxWidth: '580px',

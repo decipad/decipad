@@ -1,6 +1,8 @@
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, ReactNode } from 'react';
 import {
+  baseSwatches,
   cssVar,
   display,
   Opacity,
@@ -55,10 +57,10 @@ const placeholderStyles = css(p16Regular, {
 export const Caption = ({
   empty = false,
   children,
-  iconColor,
-  icon,
-  setIconColor,
-  setIcon,
+  iconColor = baseSwatches.Catskill,
+  setIconColor = noop,
+  setIcon = noop,
+  icon = 'Refresh',
 }: CaptionProps): ReturnType<FC> => {
   return (
     <div css={nameWrapperStyles}>

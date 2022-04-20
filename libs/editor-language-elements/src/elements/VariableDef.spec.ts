@@ -17,6 +17,8 @@ describe('VariableDef element', () => {
           id: 'id1',
           type: ELEMENT_CAPTION,
           children: [{ text: 'varName' }],
+          icon: 'Refresh',
+          color: { red: 0, green: 0, blue: 0, rgb: 'rgb(0, 0, ,0)' },
         },
         {
           id: 'id2',

@@ -14,7 +14,7 @@ export const Frame = (): ReturnType<FC> => {
       />
       <path
         d="M14.0234 7.03906L17.0234 10.0391"
-        stroke={cssVar('weakTextColor')}
+        stroke={cssVar('normalTextColor')}
         strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"

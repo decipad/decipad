@@ -13,7 +13,7 @@ import {
 import { TableCellType, TableColumn, TableData } from '../../types';
 import { blockAlignment } from '../../styles';
 import { baseSwatches } from '../../primitives';
-import { iconChoices } from '../EditorIconPopover/iconChoices';
+import { iconChoices } from '../../molecules/IconPopover/iconChoices';
 
 const alwaysTrue = () => true;
 

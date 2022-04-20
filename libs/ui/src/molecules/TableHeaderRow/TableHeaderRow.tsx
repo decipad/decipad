@@ -2,7 +2,7 @@ import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
 import { isElement } from 'react-is';
 import { noop } from '@decipad/utils';
-import { OpaqueColor, transparency } from '../../primitives';
+import { baseSwatches, OpaqueColor, transparency } from '../../primitives';
 import { Create } from '../../icons';
 import { TableHeader } from '../../atoms';
 import { EditableTableHeader } from '../../organisms';
@@ -34,7 +34,7 @@ interface TableHeaderRowProps {
   readonly actionsColumn?: boolean;
   readonly onAddColumn?: () => void;
   readonly readOnly?: boolean;
-  readonly color: OpaqueColor;
+  readonly color?: OpaqueColor;
 }
 
 export const TableHeaderRow = ({
@@ -42,7 +42,7 @@ export const TableHeaderRow = ({
   actionsColumn = true,
   onAddColumn = noop,
   readOnly = false,
-  color,
+  color = baseSwatches.Catskill,
 }: TableHeaderRowProps): ReturnType<FC> => {
   return (
     <tr

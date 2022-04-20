@@ -1,4 +1,5 @@
 import { Meta, Story } from '@storybook/react';
+import { brand500 } from '../../primitives';
 import { Caption } from './Caption';
 
 const args = {
@@ -11,4 +12,6 @@ export default {
   args,
 } as Meta<typeof args>;
 
-export const Normal: Story<typeof args> = (props) => <Caption {...props} />;
+export const Normal: Story<typeof args> = (props) => (
+  <Caption iconColor={brand500} {...props} />
+);
