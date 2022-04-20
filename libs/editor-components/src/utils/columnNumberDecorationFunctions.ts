@@ -57,7 +57,7 @@ const med: AggregationFunction = (column) => {
   ).add(toFraction((column[medianLocation2] as Fraction) || new Fraction(0)));
 };
 
-export const columnDecorationFunctions = {
+export const columnNumberDecorationFunctions = {
   sum,
   avg,
   max,

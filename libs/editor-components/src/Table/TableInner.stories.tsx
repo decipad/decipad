@@ -16,13 +16,13 @@ export const Normal: Story = () => {
         columnName: 'FirstName',
         cells: ['Mary', 'Pena', 'Zé'],
         cellType: { kind: 'string' },
-        aggregations: new Set(),
+        aggregations: [],
       },
       {
         columnName: 'Numbers',
         cells: ['1', '2', '3'],
         cellType: { kind: 'number', unit: null },
-        aggregations: new Set(),
+        aggregations: [],
       },
     ],
   });

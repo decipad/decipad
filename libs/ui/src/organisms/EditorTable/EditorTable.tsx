@@ -165,32 +165,46 @@ export const EditorTable: FC<EditorTableProps> = ({
   );
 };
 
+const normalizeColumn = (column: TableColumn): TableColumn => {
+  if (!Array.isArray(column.aggregations)) {
+    return {
+      ...column,
+      aggregations: [],
+    };
+  }
+  return column;
+};
+
 const AggregateTableData: FC<
   { readonly column: TableColumn } & Pick<EditorTableProps, 'aggregateColumn'>
 > = ({
   column,
   aggregateColumn = () =>
     Promise.reject(new Error('Aggregation function not provided')),
-}) => (
-  <td
-    css={{
-      display: 'grid',
-      gridTemplateColumns: 'auto auto',
-    }}
-  >
-    {[...column.aggregations].map((aggregation) => (
-      <Fragment key={aggregation}>
-        <em css={css(p15Medium)}>{aggregation}</em>
-        <strong css={css(p16Bold)}>
-          {' '}
-          <Suspense fallback="-">
-            <Aggregate aggregate={() => aggregateColumn(column, aggregation)} />
-          </Suspense>
-        </strong>
-      </Fragment>
-    ))}
-  </td>
-);
+}) => {
+  return (
+    <td
+      css={{
+        display: 'grid',
+        gridTemplateColumns: 'auto auto',
+      }}
+    >
+      {normalizeColumn(column).aggregations.map((aggregation) => (
+        <Fragment key={aggregation}>
+          <em css={css(p15Medium)}>{aggregation}</em>
+          <strong css={css(p16Bold)}>
+            {' '}
+            <Suspense fallback="-">
+              <Aggregate
+                aggregate={() => aggregateColumn(column, aggregation)}
+              />
+            </Suspense>
+          </strong>
+        </Fragment>
+      ))}
+    </td>
+  );
+};
 
 const Aggregate: FC<{ readonly aggregate: () => Promise<Result> }> = ({
   aggregate,

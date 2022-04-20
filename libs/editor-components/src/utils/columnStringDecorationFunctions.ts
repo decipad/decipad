@@ -1,15 +1,21 @@
-import { OneResult } from '@decipad/language';
-import { StringAggregation } from './tableTypes';
+import {
+  OneResult,
+  serializeType,
+  buildType as t,
+  Result,
+} from '@decipad/language';
+import { AggregateColumn, StringAggregation } from '@decipad/editor-types';
 
-type ColumnStringAggregator = (column: OneResult[]) => StringAggregation;
 type StringAggAcc = Record<string, bigint>;
-interface Top {
-  value: string;
-  occurrences: bigint;
-}
+type Aggregation = () => Promise<Result>;
 
-export const columnStringDecoration: ColumnStringAggregator = (column) => {
-  const counters = column.reduce((agg, cell) => {
+type ColumnStringDecorations = {
+  uniq: Aggregation;
+  top: Aggregation;
+};
+
+const buildCounters = (column: OneResult[]): StringAggAcc =>
+  column.reduce((agg, cell) => {
     if (typeof cell === 'string') {
       if (Object.hasOwn(agg, cell)) {
         // eslint-disable-next-line no-param-reassign
@@ -20,20 +26,55 @@ export const columnStringDecoration: ColumnStringAggregator = (column) => {
     return agg;
   }, {} as StringAggAcc);
 
-  const top: Top = {
-    value: '',
-    occurrences: 0n,
+export const buildColumnStringDecoration = (
+  column: OneResult[]
+): ColumnStringDecorations => {
+  const uniq = async (): Promise<Result> => {
+    const counters = buildCounters(column);
+    const strings = Object.keys(counters);
+    const counts = Object.values(counters);
+    const { length } = strings;
+
+    return {
+      value: [[strings], [counts]],
+      type: serializeType(
+        t.table({
+          indexName: '',
+          length,
+          columnNames: ['string', 'count'],
+          columnTypes: [t.string(), t.number()],
+        })
+      ),
+    };
   };
 
-  for (const [str, occurrences] of Object.entries(counters)) {
-    if (occurrences > top.occurrences) {
-      top.value = str;
-      top.occurrences = occurrences;
-    }
-  }
+  const top: Aggregation = async (maxCount = 5): Promise<Result> => {
+    const counters = buildCounters(column);
+    const sorted = Object.entries(counters).sort(([, countA], [, countB]) =>
+      Number(countB - countA)
+    );
+    const topEntries = sorted.slice(0, maxCount);
+    const topStrings = topEntries.map(([key]) => key);
+
+    return {
+      value: topStrings,
+      type: serializeType(t.column(t.number(), topStrings.length)),
+    };
+  };
 
   return {
-    uniq: BigInt(Object.keys(counters).length),
+    uniq,
     top,
+  };
+};
+
+export const columnStringDecoration = (
+  column: OneResult[]
+): AggregateColumn<'string', StringAggregation> => {
+  return async (_col, aggregation): Promise<Result> => {
+    const aggregations = buildColumnStringDecoration(column);
+    const resultFn = aggregations[aggregation];
+    const result = resultFn();
+    return result;
   };
 };

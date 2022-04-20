@@ -5,8 +5,9 @@ import {
   distinctUntilChanged,
   map,
   shareReplay,
+  filter,
 } from 'rxjs/operators';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { dequal } from 'dequal';
 import {
   AST,
@@ -342,6 +343,14 @@ export class Computer {
     } finally {
       this.computing = false;
     }
+  }
+
+  public getResultForBlock$(blockId: string): Observable<InBlockResult> {
+    return this.results.pipe(
+      map((result) => result.blockResults[blockId]),
+      filter((result) => !!result),
+      distinctUntilChanged(dequal)
+    );
   }
 
   public pushCompute(req: ComputeRequest): void {

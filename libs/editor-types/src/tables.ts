@@ -1,23 +1,14 @@
+import { Result } from '@decipad/language';
+
 interface SerializedFraction {
   n: bigint;
   d: bigint;
   s: bigint;
 }
 
-type NumberAggregation = Record<
-  'sum' | 'avg' | 'med' | 'min' | 'max',
-  SerializedFraction
->;
-type StringAggregation = {
-  uniq: bigint;
-  top: {
-    value: string;
-    occurrences: bigint;
-  };
-};
-type DateAggregation =
-  | Record<'min' | 'max', bigint>
-  | Record<'span', [bigint, bigint]>;
+export type NumberAggregation = 'sum' | 'avg' | 'med' | 'min' | 'max';
+export type StringAggregation = 'uniq' | 'top';
+export type DateAggregation = 'min' | 'max' | 'span';
 
 interface TUnit<TNumberType> {
   unit: string;
@@ -71,10 +62,15 @@ export interface TableColumn<K extends TableColumnKind = TableColumnKind> {
   columnName: string;
   cells: string[];
   cellType: TableCellType<K>;
-  aggregations: Set<keyof Aggregation<K>>;
+  aggregations: Array<Aggregation<K>>;
 }
 
 export interface TableData {
   variableName: string;
   columns: TableColumn[];
 }
+
+export type AggregateColumn<
+  K extends TableColumnKind = TableColumnKind,
+  A extends Aggregation<K> = Aggregation<K>
+> = (column: TableColumn<K>, aggregation: A) => Promise<Result>;

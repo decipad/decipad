@@ -60,7 +60,7 @@ export interface TableColumn<K extends TableColumnKind = TableColumnKind> {
   columnName: string;
   cells: string[];
   cellType: TableCellType<K>;
-  aggregations: Set<Aggregation<K>>;
+  aggregations: Array<Aggregation<K>>;
 }
 
 export interface TableData {

@@ -418,8 +418,10 @@ export const introNotebook = (): Editor['children'] => [
           cellType: {
             kind: 'string',
           },
+          aggregations: [],
         },
         {
+          aggregations: [],
           columnName: 'Distance',
           cellType: {
             kind: 'number',

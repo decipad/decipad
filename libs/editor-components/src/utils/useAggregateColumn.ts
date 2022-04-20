@@ -1,21 +1,23 @@
 import {
-  IdentifiedResult,
   OneResult,
   InBlockResult,
   serializeType,
   buildType as t,
   Result,
 } from '@decipad/language';
-import { useRef, useState } from 'react';
-import { columnDecorationFunctions } from './columnDecorationFunctions';
-// import { columnStringDecoration } from './columnStringDecorationFunctions';
-import * as TableTypes from './tableTypes';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  AggregateColumn,
+  Aggregation,
+  TableColumn,
+} from '@decipad/editor-types';
+import { useComputer } from '@decipad/react-contexts';
+import { columnNumberDecorationFunctions } from './columnNumberDecorationFunctions';
+import { columnStringDecoration } from './columnStringDecorationFunctions';
 
-const tableResultValueToAggregateColumn = (
-  resultPromise: Promise<InBlockResult>
-): TableTypes.AggregateColumn => {
-  return async (column, aggregation): Promise<Result> => {
-    const result = await resultPromise;
+const tableResultValueToAggregateColumn =
+  (result: InBlockResult): AggregateColumn =>
+  async (column, aggregation): Promise<Result> => {
     if (result.type.kind === 'table') {
       const columnIndex = result.type.columnNames.findIndex(
         (c) => c === column.columnName
@@ -23,38 +25,43 @@ const tableResultValueToAggregateColumn = (
       const columnValues =
         (result.value as OneResult[][])[columnIndex] || ([] as OneResult[]);
 
+      const a = aggregation as Aggregation<typeof column.cellType.kind>;
       if (column.cellType.kind === 'number') {
-        const a = aggregation as keyof TableTypes.Aggregation<'number'>;
-        const valueFn = columnDecorationFunctions[a];
+        const valueFn =
+          columnNumberDecorationFunctions[a as Aggregation<'number'>];
+
+        const value = valueFn(columnValues);
+        console.log('value:', value);
         return {
-          value: valueFn(columnValues),
+          value,
           type: serializeType(t.number()),
-        } as Result;
+        };
       }
-      // if (column.cellType.kind === 'string') {
-      // const value = columnStringDecoration(columnValues);
-      return {
-        value: '',
-        type: serializeType(t.string()),
-      } as Result;
-      // }
-      // throw new Error('can only aggregate number cols for now');
+      if (column.cellType.kind === 'string') {
+        return columnStringDecoration(columnValues)(
+          column as TableColumn<'string'>,
+          a as Aggregation<'string'>
+        );
+      }
     }
     throw new Error('F');
   };
-};
 
 export const useAggregateColumn = (
-  result: IdentifiedResult | null
-): TableTypes.AggregateColumn => {
-  const resolv = useRef<(res: InBlockResult) => void>();
-  const [promise] = useState(
-    () =>
-      new Promise<InBlockResult>((resolve) => {
-        resolv.current = resolve;
-      })
+  resultId: string
+): AggregateColumn | undefined => {
+  const computer = useComputer();
+  const [result, setResult] = useState<InBlockResult | Error>();
+  if (result instanceof Error) throw result;
+  useEffect(() => {
+    const subscription = computer
+      .getResultForBlock$(resultId)
+      .subscribe({ next: setResult, error: setResult });
+    return () => subscription.unsubscribe();
+  }, [computer, resultId]);
+
+  return useMemo(
+    () => result && tableResultValueToAggregateColumn(result),
+    [result]
   );
-  const tableResult = result?.results[result.results.length - 1];
-  if (tableResult) resolv.current?.(tableResult);
-  return tableResultValueToAggregateColumn(promise);
 };

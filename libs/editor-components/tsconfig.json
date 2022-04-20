@@ -13,6 +13,7 @@
     { "path": "../slate-react-utils" },
     { "path": "../client-events" },
     { "path": "../react-contexts" },
-    { "path": "../fraction" }
+    { "path": "../fraction" },
+    { "path": "../language" }
   ]
 }

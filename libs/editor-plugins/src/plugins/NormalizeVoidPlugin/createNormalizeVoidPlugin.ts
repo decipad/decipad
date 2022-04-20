@@ -5,6 +5,7 @@ import {
   ELEMENT_PLOT,
   ELEMENT_TABLE_INPUT,
   Element,
+  TableData,
 } from '@decipad/editor-types';
 import { isElement, isText, TNode } from '@udecode/plate';
 import { Editor, Node, NodeEntry, Path, Transforms } from 'slate';
@@ -44,7 +45,7 @@ const emptyString = () => '';
 
 const MISSING_ATTRIBUTE_GENERATOR = {
   [ELEMENT_TABLE_INPUT]: {
-    tableData: () => ({ variableName: 'table', columns: [] }),
+    tableData: (): TableData => ({ variableName: 'table', columns: [] }),
   },
   [ELEMENT_FETCH]: {
     'data-auth-url': emptyString,

@@ -2,7 +2,7 @@ import { TableData } from '@decipad/editor-types';
 import { organisms } from '@decipad/ui';
 import { FC } from 'react';
 import { useReadOnly } from 'slate-react';
-import { useComputer, useResult } from '@decipad/react-contexts';
+import { useComputer } from '@decipad/react-contexts';
 import { parseCell } from '@decipad/editor-utils';
 import { formatCell } from '../utils/formatCell';
 import {
@@ -32,8 +32,7 @@ export const TableInner = ({
   const computer = useComputer();
   const readOnly = useReadOnly();
 
-  const result = useResult(resultId);
-  const aggregateColumn = useAggregateColumn(result);
+  const aggregateColumn = useAggregateColumn(resultId);
 
   return (
     <organisms.EditorTable
