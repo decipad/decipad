@@ -1,11 +1,10 @@
 import { createPluginFactory } from '@udecode/plate';
 import { InlineVariable } from '@decipad/editor-components';
-import { DECORATE_CODE_VARIABLE } from '../../constants';
+import { MARK_INLINEVAR } from '@decipad/editor-types';
 
 export const createInlineVariablePlugin = createPluginFactory({
-  key: DECORATE_CODE_VARIABLE,
+  key: MARK_INLINEVAR,
   isLeaf: true,
-  // isElement: true,
 
   component: (props) => {
     return <InlineVariable {...props} />;
