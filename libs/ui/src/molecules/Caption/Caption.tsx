@@ -1,13 +1,15 @@
 import { css } from '@emotion/react';
-import { FC, ReactNode } from 'react';
-import { Frame } from '../../icons';
+import { FC, ReactNode, useState } from 'react';
 import {
+  baseSwatches,
   cssVar,
   display,
   Opacity,
   p16Regular,
   setCssVar,
 } from '../../primitives';
+import { iconChoices } from '../IconPopover/iconChoices';
+import { IconPopover } from '../IconPopover/IconPopover';
 
 interface CaptionProps {
   icon?: ReactNode;
@@ -25,8 +27,8 @@ const iconWrapperStyles = css(
   setCssVar('currentTextColor', cssVar('weakTextColor')),
   {
     display: 'grid',
-    height: '20px',
-    width: '20px',
+    height: '18px',
+    width: '18px',
   }
 );
 
@@ -49,15 +51,26 @@ const placeholderStyles = css(p16Regular, {
 });
 
 export const Caption = ({
-  icon = <Frame />,
   empty = false,
   children,
 }: CaptionProps): ReturnType<FC> => {
+  const [icon, setIcon] = useState('Frame');
+  const [iconColor, setIconColor] = useState(baseSwatches.Catskill);
+
   return (
     <div css={nameWrapperStyles}>
-      <span contentEditable={false} css={iconWrapperStyles}>
-        {icon}
-      </span>
+      <IconPopover
+        iconColor={iconColor}
+        setIcon={setIcon}
+        setIconColor={setIconColor}
+        trigger={
+          <button>
+            <span contentEditable={false} css={iconWrapperStyles}>
+              {iconChoices.find(({ name }) => name === icon)?.icon}
+            </span>
+          </button>
+        }
+      />
       <div
         css={placeholderStyles}
         aria-placeholder={empty ? 'VariableName' : ''}

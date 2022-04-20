@@ -14,11 +14,11 @@ import {
   Disk,
   DollarCircle,
   Education,
+  Frame,
   Happy,
   Heart,
   Key,
   Leaf,
-  Medal,
   Message,
   Moon,
   Movie,
@@ -80,8 +80,8 @@ export const iconChoices: IconsType = [
     icon: <AnnotationWarning />,
   },
   {
-    name: 'Medal',
-    icon: <Medal />,
+    name: 'Frame',
+    icon: <Frame />,
   },
   {
     name: 'Dollar Circle',
