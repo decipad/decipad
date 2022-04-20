@@ -8,3 +8,5 @@ export const Italic: PlateComponent = ({ attributes, children }) => {
     </span>
   );
 };
+
+// lol
