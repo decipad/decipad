@@ -21,7 +21,7 @@ type EditableTableCellInputCaptionProps = Pick<
 
 type EditableTableIconProps = Pick<
   ComponentProps<typeof IconPopover>,
-  'iconColor' | 'setIcon' | 'setIconColor' | 'trigger'
+  'iconColor' | 'setIcon' | 'setIconColor' | 'trigger' | 'icon'
 >;
 
 // todo: wtf
@@ -47,6 +47,7 @@ export const EditableTableCaption = ({
         <IconPopover
           iconColor={iconColor}
           setIcon={setIcon}
+          icon={'Refresh'}
           trigger={trigger}
           setIconColor={setIconColor}
         />

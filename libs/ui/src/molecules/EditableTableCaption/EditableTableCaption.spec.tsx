@@ -9,6 +9,7 @@ it('renders the text', () => {
     <table>
       <EditableTableCaption
         value="TableName"
+        icon={'Refresh'}
         iconColor={baseSwatches.Catskill}
         trigger={null}
       />
@@ -26,6 +27,7 @@ describe('onChange prop', () => {
       <table>
         <EditableTableCaption
           iconColor={baseSwatches.Catskill}
+          icon={'Refresh'}
           trigger={null}
           onChange={onChange}
           value="TableName"
@@ -51,6 +53,7 @@ describe('onChange prop', () => {
           iconColor={baseSwatches.Catskill}
           trigger={null}
           onChange={onChange}
+          icon={'Refresh'}
           value=""
         />
       </table>

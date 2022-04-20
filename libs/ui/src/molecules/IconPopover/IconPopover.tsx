@@ -52,18 +52,15 @@ const iconsWrapper = css({
   gap: '6px',
 });
 
+const allIcons = iconChoices.map((i) => i.name) as ReadonlyArray<string>;
+type AvailableIcon = typeof allIcons[number];
+
 interface IconPopoverProps {
   readonly iconColor: OpaqueColor;
   readonly setIcon?: (value: string) => void;
   readonly setIconColor?: (value: OpaqueColor) => void;
   readonly trigger: ReactNode;
-  //
-  // icon is to be used when you select a icon and want
-  // to highlight it. its needed in many other places
-  // and this way the way we "store" it is always consistent
-  // and the types are merged using this optional type
-  //
-  readonly icon?: string;
+  readonly icon: AvailableIcon;
 }
 
 export const IconPopover = ({
@@ -71,6 +68,7 @@ export const IconPopover = ({
   setIcon = noop,
   setIconColor = noop,
   trigger,
+  icon,
 }: IconPopoverProps): ReturnType<FC> => {
   return (
     <Popover.Root>
@@ -105,6 +103,8 @@ export const IconPopover = ({
             <NotebookIconButton
               key={choice.name}
               onClick={() => setIcon(choice.name)}
+              selected={(icon && icon === choice.name) as boolean}
+              color={iconColor}
             >
               {choice.icon}
             </NotebookIconButton>

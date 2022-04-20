@@ -13,5 +13,5 @@ export default {
 } as Meta<typeof args>;
 
 export const Normal: Story<typeof args> = (props) => (
-  <Caption iconColor={brand500} {...props} />
+  <Caption iconColor={brand500} icon={'Refresh'} {...props} />
 );

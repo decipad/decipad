@@ -5,14 +5,18 @@ import { Caption } from './Caption';
 describe('Caption Molecule', () => {
   it('renders the children', () => {
     const { getByText } = render(
-      <Caption iconColor={brand500}>children</Caption>
+      <Caption icon={'Refresh'} iconColor={brand500}>
+        children
+      </Caption>
     );
     expect(getByText('children')).toBeInTheDocument();
   });
 
   it('renders a default icon', () => {
     const { getByTitle } = render(
-      <Caption iconColor={brand500}>children</Caption>
+      <Caption icon={'Refresh'} iconColor={brand500}>
+        children
+      </Caption>
     );
     expect(getByTitle(/Refresh/i)).toBeInTheDocument();
   });

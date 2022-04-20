@@ -52,6 +52,7 @@ export const Callout = ({ children }: CalloutProps): ReturnType<FC> => {
         iconColor={iconColor}
         setIcon={setIcon}
         setIconColor={setIconColor}
+        icon={icon}
         trigger={
           <button>
             <span css={iconWrapperStyles}>

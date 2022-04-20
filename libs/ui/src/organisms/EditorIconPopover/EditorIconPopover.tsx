@@ -38,6 +38,7 @@ export const EditorIconPopover = (): ReturnType<FC> => {
       <IconPopover
         iconColor={iconColor}
         setIcon={setIcon}
+        icon={icon}
         setIconColor={setIconColor}
         trigger={
           <button css={[iconWrapper, { backgroundColor: iconColor.rgb }]}>

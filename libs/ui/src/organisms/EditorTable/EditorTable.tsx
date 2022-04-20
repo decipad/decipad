@@ -82,6 +82,7 @@ export const EditorTable: FC<EditorTableProps> = ({
           value={value.variableName}
           onChange={onChangeCaption}
           readOnly={readOnly}
+          icon={icon}
           iconColor={iconColor}
           setIcon={setIcon}
           setIconColor={setIconColor}

@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { black, grey200, setCssVar } from '../../primitives';
+import { black, grey200, OpaqueColor, setCssVar } from '../../primitives';
 
 const buttonStyles = css({
   ...setCssVar('currentTextColor', black.rgb),
@@ -21,14 +21,22 @@ const iconSize = css({
 type IconButtonProps = {
   readonly onClick?: () => void;
   readonly children: ReactNode;
+  readonly selected: boolean;
+  readonly color: OpaqueColor;
 };
 
 export const NotebookIconButton: FC<IconButtonProps> = ({
   children,
   onClick,
+  selected,
+  color,
 }) => {
   return (
-    <button type="button" css={buttonStyles} onClick={onClick}>
+    <button
+      type="button"
+      css={[buttonStyles, selected && css({ backgroundColor: color.rgb })]}
+      onClick={onClick}
+    >
       <span css={iconSize}>{children}</span>
     </button>
   );

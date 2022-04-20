@@ -67,6 +67,7 @@ export const Caption = ({
       <IconPopover
         iconColor={iconColor}
         setIcon={setIcon}
+        icon={icon}
         setIconColor={setIconColor}
         trigger={
           <button>
