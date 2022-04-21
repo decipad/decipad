@@ -1,3 +1,4 @@
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import * as Popover from '@radix-ui/react-popover';
 import { FC, useState } from 'react';
@@ -70,11 +71,15 @@ const iconsWrapper = css({
 type EditorIconPopoverProps = {
   readonly initialIcon?: string;
   readonly initialColor?: string;
+  readonly onChangeIcon?: (newIcon: string) => void;
+  readonly onChangeColor?: (newColor: string) => void;
 };
 
 export const EditorIconPopover = ({
   initialIcon = 'Rocket',
   initialColor = 'Catskill',
+  onChangeIcon = noop,
+  onChangeColor = noop,
 }: EditorIconPopoverProps): ReturnType<FC> => {
   const [icon, setIcon] = useState(initialIcon);
   const [iconColor, setIconColor] = useState(baseSwatches[initialColor]);
@@ -107,7 +112,14 @@ export const EditorIconPopover = ({
           {swatchNames.map((key) => {
             const color = baseSwatches[key];
             return (
-              <button key={key} onClick={() => setIconColor(color)}>
+              <button
+                key={key}
+                aria-label={key}
+                onClick={() => {
+                  setIconColor(color);
+                  onChangeColor(key);
+                }}
+              >
                 <ColorPicker color={color} selected={iconColor === color} />
               </button>
             );
@@ -117,7 +129,10 @@ export const EditorIconPopover = ({
           {iconChoices.map((choice) => (
             <NotebookIconButton
               key={choice.name}
-              onClick={() => setIcon(choice.name)}
+              onClick={() => {
+                setIcon(choice.name);
+                onChangeIcon(choice.name);
+              }}
             >
               {choice.icon}
             </NotebookIconButton>
