@@ -10,6 +10,7 @@ import {
   cssVar,
   grey300,
   grey700,
+  OpaqueColor,
   setCssVar,
   transparency,
 } from '../../primitives';
@@ -90,6 +91,7 @@ interface InteractiveProps
   onConvert?: () => void;
   onCopy?: () => void;
   onDelete?: () => void;
+  color?: OpaqueColor;
 }
 
 export const VariableEditor = ({
@@ -99,11 +101,12 @@ export const VariableEditor = ({
   onConvert = noop,
   onCopy = noop,
   onDelete = noop,
+  color = brand500,
 }: InteractiveProps): ReturnType<FC> => {
   const childrenArray = Children.toArray(children);
   return (
     <div css={spacingStyles}>
-      <div css={wrapperStyles(brand500.rgb)}>
+      <div css={wrapperStyles(color.rgb)}>
         <div css={widgetWrapperStyles}>
           <div css={headerWrapperStyles}>
             <div css={{ alignSelf: 'start', flexGrow: 2 }}>

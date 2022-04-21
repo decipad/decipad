@@ -75,6 +75,8 @@ export const VariableDef: PlateComponent = ({
     );
   }, [editor, element]);
 
+  const { iconColor } = element.children[0];
+
   return (
     <div {...attributes}>
       <DraggableBlock
@@ -87,6 +89,7 @@ export const VariableDef: PlateComponent = ({
           onDelete={onDelete}
           onCopy={onCopy}
           onAdd={onAdd}
+          color={iconColor}
         >
           {children}
         </organisms.VariableEditor>

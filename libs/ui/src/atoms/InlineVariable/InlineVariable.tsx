@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { Refresh } from '../../icons';
+import { Loading, Refresh } from '../../icons';
 import {
   baseSwatches,
   OpaqueColor,
@@ -51,14 +51,14 @@ const bottomWrapper = css({
 type InlineVariableProps = {
   readonly children: ReactNode;
   readonly color?: OpaqueColor;
-  readonly result: string;
+  readonly result?: string;
   readonly Icon?: () => ReturnType<FC>;
 };
 
 export const InlineVariable = ({
   children,
   color = baseSwatches.Catskill,
-  result = '...',
+  result,
   Icon = Refresh,
 }: InlineVariableProps): ReturnType<React.FC> => {
   return (
@@ -75,9 +75,18 @@ export const InlineVariable = ({
           { backgroundColor: transparency(color, 0.4).rgba },
           bottomWrapper,
         ]}
-        title={result}
+        title={result || 'Loading'}
       >
-        {result}
+        {result || (
+          <span
+            css={css({
+              margin: 'auto',
+              '> svg': { height: '16px', display: 'block', margin: '0 auto' },
+            })}
+          >
+            <Loading />
+          </span>
+        )}
       </div>
     </div>
   );
