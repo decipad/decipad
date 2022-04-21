@@ -1,7 +1,7 @@
 import { fromJS } from '../../interpreter/Value';
 import { InferError, build as t } from '../../type';
 import { col, c, n, l, F, U } from '../../utils';
-import { mathOperators as operators } from './math-operators';
+import { mathOperators, mathOperators as operators } from './math-operators';
 import { makeContext, inferExpression } from '../../infer';
 import { AST } from '../../parser';
 
@@ -217,5 +217,13 @@ describe('math operators', () => {
         ctx
       )
     ).toMatchObject(t.impossible(InferError.complexExpressionExponent()));
+  });
+
+  it('implements the smooth operator', () => {
+    expect(
+      mathOperators.smooth?.functor?.([]).toString()
+    ).toMatchInlineSnapshot(`"<number>"`);
+    expect(mathOperators.smooth?.fn?.([1, 2])).toMatchInlineSnapshot(`69`);
+    expect(mathOperators.smooth?.fn?.([3, 4])).toMatchInlineSnapshot(`69`);
   });
 });
