@@ -91,7 +91,9 @@ export const Minimap: React.FC<{
       if (listy && confirm('This is a list. Want to sum?')) {
         toInsert = `total(${toInsert})`;
       }
-      editor.deleteBackward('word');
+      if(word){
+        editor.deleteBackward('word');
+      }
       Transforms.insertText(editor, toInsert);
     }
   };
