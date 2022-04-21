@@ -1,5 +1,5 @@
 import { isElement, ELEMENT_CODE_LINE } from '@decipad/editor-types';
-import { serializeType } from '@decipad/language';
+import { OneResult, serializeType } from '@decipad/language';
 import { useComputer, useResults } from '@decipad/react-contexts';
 import { atoms, icons } from '@decipad/ui';
 import { useEffect, useState } from 'react';
@@ -7,6 +7,7 @@ import { Point, Editor, Transforms } from 'slate';
 import { ReactEditor } from 'slate-react';
 import { getCursorPos } from '../../plugins/Language/getCursorPos';
 import { getText } from '@udecode/plate';
+import Fraction from 'fraction.js/bigfraction';
 
 const minimapStyle = {
   width: '250px',
@@ -60,7 +61,7 @@ type WordStart = {
   start: Point;
 };
 
-export const Minimap: React.FC<{ editor: Editor }> = ({ editor }) => {
+export const Minimap: React.FC<{ editor: Editor, tableSelectionNumbers: OneResult[][] }> = ({ editor, tableSelectionNumbers }) => {
   const results = useResults();
   const computer = useComputer();
   const [cursorBlock, setCursorBlock] = useState<string | null>();
@@ -190,9 +191,45 @@ const re = new RegExp(word.toLowerCase().split('').join('.*'), 'i');
               }
             })}
           </ul>
-        </div>
-        <div>
-          <h4 css={minimapTitleStyle}>Table selection</h4>
+          <div css={{width: '250px',}}>
+            <h4 css={minimapTitleStyle}>Table selection</h4>
+            {(() => {
+              let count = 0
+              let sum = new Fraction(0)
+              let min: Fraction | null = null
+              let max: Fraction | null = null
+
+              function lookAtNumbers(num: OneResult) {
+                if (!(num instanceof Fraction)) return
+                
+                count++
+                sum = sum.add(num)
+
+                if (min == null || num.compare(min) < 0) {
+                  min = num
+                }
+                if (max == null || num.compare(max) > 0) {
+                  max = num
+                }
+              }
+              tableSelectionNumbers.forEach(cols => cols.forEach(lookAtNumbers))
+
+              
+              if (count && min && max) {
+                const average = sum.div(count)
+                return (
+                  <ul>
+                    <li>sum: {sum.toString()}</li>
+                    <li>min: {min.toString()}</li>
+                    <li>max: {max.toString()}</li>
+                    <li>avg: {average.toString()}</li>
+                  </ul>
+                )
+              } else {
+                return <p><i>select some numbers</i></p>
+              }
+            })()}
+          </div>
         </div>
       </div>
     </div>

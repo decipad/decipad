@@ -2,6 +2,7 @@ import {
   ResultsContext,
   ComputerContextProvider,
   useComputer,
+  TableSelectionNumbersContext,
 } from '@decipad/react-contexts';
 import {
   EditorPlaceholder,
@@ -28,6 +29,7 @@ import * as configuration from './configuration';
 import { useLanguagePlugin } from './plugins';
 import { editorProgramBlocks } from './utils/editorProgramBlocks';
 import { Minimap } from './components/Minimap/Minimap';
+import { OneResult } from '@decipad/language';
 
 export interface EditorProps {
   notebookId: string;
@@ -88,37 +90,48 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
 
   const programBlocks = docsyncEditor ? editorProgramBlocks(editor) : {};
 
+  const [tableSelectionNumbers, setTableSelectionNumbers] = useState<
+    OneResult[][]
+  >([]);
+
   return (
-    <ResultsContext.Provider value={computer.results.asObservable()}>
-      <ProgramBlocksContextProvider value={programBlocks}>
-        <ExternalAuthenticationContextProvider
-          value={{ createOrUpdateExternalData }}
-        >
-          <components.DropFile
-            editor={editor}
-            startUpload={startUpload}
-            notebookId={notebookId}
+    <TableSelectionNumbersContext.Provider value={setTableSelectionNumbers}>
+      <ResultsContext.Provider value={computer.results.asObservable()}>
+        <ProgramBlocksContextProvider value={programBlocks}>
+          <ExternalAuthenticationContextProvider
+            value={{ createOrUpdateExternalData }}
           >
-            {!editorLoaded && <EditorPlaceholder />}
-            <div css={{ display: editorLoaded ? 'flex' : 'none' }}>
-              <Plate
-                id={notebookId}
-                renderEditable={identity}
-                plugins={editorPlugins}
-                editableProps={{ readOnly }}
-              >
-                <components.Tooltip />
-                <components.UploadDialogue
-                  uploadState={uploadState}
-                  clearAll={clearAllUploads}
-                />
-              </Plate>
-              {editorLoaded && <Minimap editor={editor} />}
-            </div>
-          </components.DropFile>
-        </ExternalAuthenticationContextProvider>
-      </ProgramBlocksContextProvider>
-    </ResultsContext.Provider>
+            <components.DropFile
+              editor={editor}
+              startUpload={startUpload}
+              notebookId={notebookId}
+            >
+              {!editorLoaded && <EditorPlaceholder />}
+              <div css={{ display: editorLoaded ? 'flex' : 'none' }}>
+                <Plate
+                  id={notebookId}
+                  renderEditable={identity}
+                  plugins={editorPlugins}
+                  editableProps={{ readOnly }}
+                >
+                  <components.Tooltip />
+                  <components.UploadDialogue
+                    uploadState={uploadState}
+                    clearAll={clearAllUploads}
+                  />
+                </Plate>
+                {editorLoaded && (
+                  <Minimap
+                    tableSelectionNumbers={tableSelectionNumbers}
+                    editor={editor}
+                  />
+                )}
+              </div>
+            </components.DropFile>
+          </ExternalAuthenticationContextProvider>
+        </ProgramBlocksContextProvider>
+      </ResultsContext.Provider>
+    </TableSelectionNumbersContext.Provider>
   );
 };
 

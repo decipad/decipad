@@ -1,4 +1,4 @@
-import { FC, useState } from 'react';
+import { FC, useContext, useState } from 'react';
 import { css } from '@emotion/react';
 import { CodeResult, Table } from '..';
 import { TableData, TableHeader } from '../../atoms';
@@ -6,17 +6,18 @@ import { TableHeaderRow, TableRow } from '../../molecules';
 import { table } from '../../styles';
 import { CodeResultProps } from '../../types';
 import { isTabularType, toTableHeaderType } from '../../utils';
+import { TableSelectionNumbersContext } from '@decipad/react-contexts';
 
 type TableSelection = {
-  column?: number,
+  column?: number;
   start?: {
-    rowIndex: number,
-    colIndex: number
-  },
+    rowIndex: number;
+    colIndex: number;
+  };
   end?: {
-    rowIndex: number,
-    colIndex: number
-  },
+    rowIndex: number;
+    colIndex: number;
+  };
 };
 
 export const TableResult = ({
@@ -36,29 +37,32 @@ export const TableResult = ({
 
   const [tableSelection, setTableSelection] = useState<TableSelection | null>();
 
+  const setTableSelectionNumbers = useContext(TableSelectionNumbersContext);
+
   const selectColumn = (colIndex: number) => {
-    setTableSelection({column: colIndex});
-  }
+    setTableSelection({ column: colIndex });
+    setTableSelectionNumbers([value[colIndex]]);
+  };
 
   const onTdMouseDown = (rowIndex: number, colIndex: number) => {
-    const newTs = {start: {rowIndex, colIndex}};
+    const newTs = { start: { rowIndex, colIndex } };
     setTableSelection(newTs);
   };
   const onTdMouseUp = (rowIndex: number, colIndex: number) => {
-    if(tableSelection?.start){
+    if (tableSelection?.start) {
       let newStartColIndex;
       let newStartRowIndex;
       let newEndColIndex;
       let newEndRowIndex;
 
-      if(colIndex < tableSelection.start.colIndex){
+      if (colIndex < tableSelection.start.colIndex) {
         newStartColIndex = colIndex;
         newEndColIndex = tableSelection.start.colIndex;
       } else {
         newStartColIndex = tableSelection.start.colIndex;
         newEndColIndex = colIndex;
       }
-      if(rowIndex < tableSelection.start.rowIndex){
+      if (rowIndex < tableSelection.start.rowIndex) {
         newStartRowIndex = rowIndex;
         newEndRowIndex = tableSelection.start.rowIndex;
       } else {
@@ -68,17 +72,22 @@ export const TableResult = ({
       const newTs = {
         start: {
           colIndex: newStartColIndex,
-          rowIndex: newStartRowIndex
+          rowIndex: newStartRowIndex,
         },
         end: {
           colIndex: newEndColIndex,
-          rowIndex: newEndRowIndex
+          rowIndex: newEndRowIndex,
         },
       };
       setTableSelection(newTs);
+
+      const columns = value.slice(newStartColIndex, newEndColIndex + 1);
+      const cells = columns.map((col) =>
+        col.slice(newStartRowIndex, newEndRowIndex + 1)
+      );
+      setTableSelectionNumbers(cells);
     }
   };
-
 
   const tableLength = value[0].length;
 
@@ -101,11 +110,12 @@ export const TableResult = ({
         {Array.from({ length: tableLength }, (_, rowIndex) => (
           <TableRow key={rowIndex} readOnly>
             {value.map((column, colIndex) => {
-              const selected = tableSelection?.column === colIndex ||
-                               (rowIndex >= tableSelection?.start?.rowIndex &&
-                                rowIndex <= tableSelection?.end?.rowIndex  &&
-                                colIndex >= tableSelection?.start?.colIndex  &&
-                                colIndex <= tableSelection?.end?.colIndex);
+              const selected =
+                tableSelection?.column === colIndex ||
+                (rowIndex >= tableSelection?.start?.rowIndex &&
+                  rowIndex <= tableSelection?.end?.rowIndex &&
+                  colIndex >= tableSelection?.start?.colIndex &&
+                  colIndex <= tableSelection?.end?.colIndex);
               return (
                 <TableData
                   key={colIndex}
@@ -126,7 +136,8 @@ export const TableResult = ({
                       variant="block"
                     />
                   </div>
-                </TableData>);
+                </TableData>
+              );
             })}
           </TableRow>
         ))}
