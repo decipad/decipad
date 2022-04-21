@@ -5,10 +5,11 @@ import { useEffect, useState } from 'react';
 import { distinctUntilChanged, map } from 'rxjs';
 import { Result } from '@decipad/language';
 
-export const InlineVariable: PlateComponent = ({
+export const InlineVariable: PlateComponent<{ hideVariable?: boolean }> = ({
   attributes,
   text,
   children,
+  hideVariable = false,
 }) => {
   const computer = useComputer();
   const varName = text?.text ?? '';
@@ -26,7 +27,9 @@ export const InlineVariable: PlateComponent = ({
 
   return (
     <span {...attributes}>
-      <atoms.InlineVariable result={result}>{children}</atoms.InlineVariable>
+      <atoms.InlineVariable hideVariable={hideVariable} result={result}>
+        {children}
+      </atoms.InlineVariable>
     </span>
   );
 };

@@ -1,6 +1,7 @@
 import {
   MARK_BOLD,
   MARK_CODE,
+  MARK_INLINERES,
   MARK_INLINEVAR,
   MARK_ITALIC,
   MARK_STRIKETHROUGH,
@@ -68,6 +69,12 @@ export const autoformatMarks: AutoformatRule[] = [
     mode: 'mark',
     type: MARK_INLINEVAR,
     match: '%%',
+    query: doesSelectionAllowTextStyling,
+  },
+  {
+    mode: 'mark',
+    type: MARK_INLINERES,
+    match: '||',
     query: doesSelectionAllowTextStyling,
   },
   {

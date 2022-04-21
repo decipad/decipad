@@ -30,8 +30,6 @@ const topWrapper = css({
   display: 'inline-flex',
   gap: '4px',
 
-  zIndex: 1,
-
   '*:hover > &': {
     transform: `translateY(-75%)`,
     transition: `transform ${shortAnimationDuration} ease-in`,
@@ -55,17 +53,41 @@ type InlineVariableProps = {
   readonly color?: OpaqueColor;
   readonly result?: Result | null;
   readonly Icon?: () => ReturnType<FC>;
+  readonly hideVariable?: boolean;
 };
 
 export const InlineVariable = ({
   children,
   color = baseSwatches.Catskill,
   result,
+  hideVariable = false,
   Icon = Refresh,
 }: InlineVariableProps): ReturnType<React.FC> => {
-  return (
+  const value = result ? (
+    <CodeResult variant="inline" {...result} />
+  ) : (
+    <span
+      css={css({
+        margin: 'auto',
+        '> svg': { height: '16px', display: 'block', margin: '0 auto' },
+      })}
+    >
+      <Loading />
+    </span>
+  );
+
+  return hideVariable ? (
+    value
+  ) : (
     <div css={css({ position: 'relative', display: 'inline-flex' })}>
-      <code css={[commonStyles, { backgroundColor: color.rgb }, topWrapper]}>
+      <code
+        css={[
+          commonStyles,
+          { backgroundColor: color.rgb },
+          topWrapper,
+          { zIndex: hideVariable ? -1 : 1 },
+        ]}
+      >
         <span css={iconWrapperStyles} contentEditable={false}>
           <Icon />
         </span>
@@ -80,18 +102,7 @@ export const InlineVariable = ({
         title={result ? '' : 'Loading'}
         contentEditable={false}
       >
-        {result ? (
-          <CodeResult variant="inline" {...result} />
-        ) : (
-          <span
-            css={css({
-              margin: 'auto',
-              '> svg': { height: '16px', display: 'block', margin: '0 auto' },
-            })}
-          >
-            <Loading />
-          </span>
-        )}
+        {value}
       </div>
     </div>
   );
