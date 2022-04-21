@@ -1,16 +1,18 @@
 import { SerializedType, SerializedUnits, Time } from '@decipad/language';
-import { FunctionComponent } from 'react';
+import { ReactNode } from 'react';
 import { All, Calendar, Number, Text } from '../icons';
 import type { TableCellType } from '../types';
 
-export function getTypeIcon(type: TableCellType): FunctionComponent {
-  switch (type.kind) {
+export function getTypeIcon(type: TableCellType | undefined): ReactNode {
+  switch (type?.kind) {
     case 'date':
-      return Calendar;
+      return <Calendar />;
     case 'number':
-      return type.unit == null ? Number : All;
+      return type.unit == null ? <Number /> : <All />;
+    case 'string':
+      return <Text />;
     default:
-      return Text;
+      return undefined;
   }
 }
 

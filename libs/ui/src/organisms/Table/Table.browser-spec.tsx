@@ -8,11 +8,11 @@ const emptyBorder = '0px none rgb(0, 0, 0)';
 
 const body = (
   <tbody>
-    <TableRow readOnly>
+    <TableRow>
       <TableData>Cell 1.1</TableData>
       <TableData>Cell 1.2</TableData>
     </TableRow>
-    <TableRow readOnly>
+    <TableRow>
       <TableData>Cell 2.1</TableData>
       <TableData>Cell 2.2</TableData>
     </TableRow>

@@ -2,26 +2,10 @@ import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
 import { isElement } from 'react-is';
 import { noop } from '@decipad/utils';
-import { cssVar } from '../../primitives';
 import { Create } from '../../icons';
 import { TableHeader } from '../../atoms';
 import { EditableTableHeader } from '../../organisms';
 import { table } from '../../styles';
-
-const createColumnThStyles = css({
-  backgroundColor: cssVar('highlightColor'),
-  '&:hover, &:focus-within': {
-    backgroundColor: cssVar('strongHighlightColor'),
-  },
-
-  boxShadow: `inset 0px -2px 0px ${cssVar('strongHighlightColor')}`,
-
-  // Each row is as tall as the tallest cell, so our rows are at least this high.
-  minHeight: table.thMinHeight,
-  width: table.buttonColumnWidth,
-
-  padding: 0,
-});
 
 const buttonStyles = css({
   display: 'flex',
@@ -55,7 +39,7 @@ export const TableHeaderRow = ({
         display: 'grid',
         gridTemplate: table.rowTemplate(
           Children.toArray(children).length,
-          !actionsColumn
+          actionsColumn
         ),
       }}
     >
@@ -76,7 +60,7 @@ export const TableHeaderRow = ({
         throw new Error('Expected all children to be table header components');
       })}
       {actionsColumn && (
-        <th css={createColumnThStyles}>
+        <TableHeader>
           {!readOnly && (
             <button css={buttonStyles} onClick={onAddColumn}>
               <span css={iconWrapperStyles}>
@@ -84,7 +68,7 @@ export const TableHeaderRow = ({
               </span>
             </button>
           )}
-        </th>
+        </TableHeader>
       )}
     </tr>
   );

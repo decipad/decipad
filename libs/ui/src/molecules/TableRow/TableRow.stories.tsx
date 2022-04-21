@@ -13,9 +13,9 @@ export default {
   component: TableRow,
 } as Meta;
 
-export const Normal: Story = () => (
+export const RightGutter: Story = () => (
   <table>
-    <TableRow>
+    <TableRow rightGutter={<td>gutter</td>}>
       <TableData>
         <div css={cellStyles}>Cell 1</div>
       </TableData>
@@ -29,9 +29,9 @@ export const Normal: Story = () => (
   </table>
 );
 
-export const ReadOnly: Story = () => (
+export const Normal: Story = () => (
   <table>
-    <TableRow readOnly>
+    <TableRow>
       <TableData>
         <div css={cellStyles}>Cell 1</div>
       </TableData>

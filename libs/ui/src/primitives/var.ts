@@ -40,6 +40,10 @@ export interface CssVariables {
   readonly strongTextColor: Property.Color;
 
   readonly currentTextColor: Property.Color;
+
+  // Tables
+  readonly innerBorder: Property.Border;
+  readonly outerBorder: Property.Border;
 }
 const defaults: CssVariables = {
   successColor: brand500.rgb,
@@ -61,6 +65,13 @@ const defaults: CssVariables = {
 
   get currentTextColor() {
     return cssVar('normalTextColor');
+  },
+
+  get innerBorder() {
+    return `1px solid ${cssVar('strongerHighlightColor')}`;
+  },
+  get outerBorder() {
+    return `1px solid ${cssVar('strongerHighlightColor')}`;
   },
 };
 

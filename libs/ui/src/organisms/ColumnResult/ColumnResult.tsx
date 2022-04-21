@@ -30,7 +30,7 @@ export const ColumnResult = ({
           const labels = indexLabels.get(indexedBy ?? '');
 
           return (
-            <TableRow key={rowIndex} readOnly>
+            <TableRow key={rowIndex}>
               {labels && (
                 <TableData>
                   <span css={[rowLabelStyles, table.cellSidePaddingStyles]}>

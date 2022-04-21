@@ -1,5 +1,6 @@
 export { AccountAvatar } from './AccountAvatar/AccountAvatar';
 export { AddTableRowButton } from './AddTableRowButton/AddTableRowButton';
+export { AggregateTableData } from './AggregateTableData/AggregateTableData';
 export { AuthContent } from './AuthContent/AuthContent';
 export { Caption } from './Caption/Caption';
 export { CodeSyntaxErrorHighlight } from './CodeSyntaxErrorHighlight/CodeSyntaxErrorHighlight';
@@ -20,6 +21,7 @@ export { NotebookListItemActions } from './NotebookListItemActions/NotebookListI
 export { NotebookListItemPlaceholder } from './NotebookListItemPlaceholder/NotebookListItemPlaceholder';
 export { NotebookPath } from './NotebookPath/NotebookPath';
 export { OrderedList } from './OrderedList/OrderedList';
+export { RemoveTableRowButton } from './RemoveTableRowButton/RemoveTableRowButton';
 export { SlashCommandsMenuGroup } from './SlashCommandsMenuGroup/SlashCommandsMenuGroup';
 export { TableHeaderRow } from './TableHeaderRow/TableHeaderRow';
 export { TableRow } from './TableRow/TableRow';

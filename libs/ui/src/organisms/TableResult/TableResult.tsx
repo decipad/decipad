@@ -40,7 +40,7 @@ export const TableResult = ({
       </thead>
       <tbody>
         {Array.from({ length: tableLength }, (_, rowIndex) => (
-          <TableRow key={rowIndex} readOnly>
+          <TableRow key={rowIndex}>
             {value.map((column, colIndex) => (
               <TableData key={colIndex}>
                 <div

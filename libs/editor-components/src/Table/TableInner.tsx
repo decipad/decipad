@@ -66,8 +66,19 @@ export const TableInner = ({
       }
       parseUnit={computer.getUnitFromText.bind(computer)}
       readOnly={readOnly}
-      aggregateColumn={aggregateColumn}
-      value={value}
+      aggregateColumn={(col, aggregation) =>
+        aggregateColumn(
+          { ...col, aggregations: [...col.aggregations] },
+          aggregation
+        )
+      }
+      value={{
+        ...value,
+        columns: value.columns.map((col) => ({
+          ...col,
+          aggregations: new Set(col.aggregations),
+        })),
+      }}
     />
   );
 };

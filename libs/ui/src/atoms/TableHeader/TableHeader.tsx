@@ -2,8 +2,9 @@ import { css } from '@emotion/react';
 import { FC } from 'react';
 import { cssVar, p13Medium } from '../../primitives';
 import { table } from '../../styles';
+import { borderRadius } from '../../styles/table';
 import type { TableCellType } from '../../types';
-import { getStringType, getTypeIcon } from '../../utils';
+import { getTypeIcon } from '../../utils';
 
 const columnStyles = css(p13Medium, {
   display: 'grid',
@@ -16,12 +17,28 @@ const columnStyles = css(p13Medium, {
     backgroundColor: cssVar('strongHighlightColor'),
   },
 
+  minHeight: table.thMinHeight,
+  padding: `0 ${table.cellSidePadding}`,
+  verticalAlign: 'middle',
+
   boxShadow: `inset 0px -2px 0px ${cssVar('strongHighlightColor')}`,
 
-  minHeight: table.thMinHeight,
-  paddingLeft: table.cellSidePadding,
-  paddingRight: '8px',
-  verticalAlign: 'middle',
+  // inner border
+  borderBottom: cssVar('innerBorder'),
+  ':not(:last-of-type)': {
+    borderRight: cssVar('innerBorder'),
+  },
+
+  // outer border
+  borderTop: cssVar('outerBorder'),
+  ':first-of-type': {
+    borderLeft: cssVar('outerBorder'),
+    borderTopLeftRadius: borderRadius,
+  },
+  ':last-of-type': {
+    borderRight: cssVar('outerBorder'),
+    borderTopRightRadius: borderRadius,
+  },
 });
 
 const headerWrapperStyles = css({
@@ -50,19 +67,14 @@ export interface TableHeaderProps {
 export const TableHeader = ({
   children,
   highlight = false,
-  icon,
-  type = getStringType(),
+  type,
+  icon = getTypeIcon(type),
   rightSlot,
 }: TableHeaderProps): ReturnType<FC> => {
-  const Icon = getTypeIcon(type);
   return (
     <th css={columnStyles} data-highlight={highlight}>
       <div css={headerWrapperStyles}>
-        {icon ?? (
-          <span css={columnTypeStyles}>
-            <Icon />
-          </span>
-        )}
+        {icon && <span css={columnTypeStyles}>{icon}</span>}
         {children}
         {rightSlot}
       </div>

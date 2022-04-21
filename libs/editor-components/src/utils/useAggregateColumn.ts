@@ -54,9 +54,7 @@ const tableResultValueToAggregateColumn =
     throw new Error('F');
   };
 
-export const useAggregateColumn = (
-  resultId: string
-): AggregateColumn | undefined => {
+export const useAggregateColumn = (resultId: string): AggregateColumn => {
   const computer = useComputer();
   const [result, setResult] = useState<IdentifiedResult | Error>();
   if (result instanceof Error) throw result;
@@ -69,7 +67,9 @@ export const useAggregateColumn = (
 
   return useMemo(() => {
     if (!result || !result.results.length) {
-      return undefined;
+      return async () => {
+        throw new Error('Missing result');
+      };
     }
     const lastResult = result.results[result.results.length - 1];
     return tableResultValueToAggregateColumn(lastResult);

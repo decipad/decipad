@@ -28,7 +28,7 @@ export const RowResult = ({
         </TableHeaderRow>
       </thead>
       <tbody>
-        <TableRow readOnly>
+        <TableRow>
           {value.map((col, colIndex) => {
             return (
               <TableData key={colIndex}>

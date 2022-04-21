@@ -10,18 +10,19 @@ const defaultProps: ComponentProps<typeof EditorTable> = {
     columns: [
       {
         columnName: 'FirstName',
-        aggregations: [],
+        aggregations: new Set(),
         cells: ['Mary', 'Pena', 'Zé'],
         cellType: getStringType(),
       },
       {
         columnName: 'Numbers',
-        aggregations: [],
+        aggregations: new Set(),
         cells: ['1', '2', '3'],
         cellType: getNumberType(),
       },
     ],
   },
+  aggregateColumn: () => Promise.reject(new Error('oopsie')),
 };
 
 it('renders the table title', () => {

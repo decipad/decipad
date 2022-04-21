@@ -19,7 +19,7 @@ const headers = (
 );
 const body = (
   <tbody>
-    <TableRow readOnly>
+    <TableRow>
       <TableData>
         <div css={cellStyles}>Cell 1.1</div>
       </TableData>
@@ -27,7 +27,7 @@ const body = (
         <div css={cellStyles}>Cell 1.2</div>
       </TableData>
     </TableRow>
-    <TableRow readOnly>
+    <TableRow>
       <TableData>
         <div css={cellStyles}>Cell 2.1</div>
       </TableData>

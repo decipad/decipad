@@ -2,7 +2,9 @@ import { SerializedType } from '@decipad/language';
 import { css, CSSObject } from '@emotion/react';
 import { isTabularType } from '../utils';
 
-export const buttonColumnWidth = '44px';
+export const borderRadius = '6px';
+
+export const rightGutterWidth = '44px';
 
 export const thMinHeight = '32px';
 export const tdMinHeight = '36px';
@@ -25,6 +27,8 @@ export const getCellWrapperStyles = (type: SerializedType): CSSObject => ({
 
 export const rowTemplate = (
   numberOfColumns: number,
-  readOnly: boolean
+  rightGutter: boolean
 ): string =>
-  `auto / repeat(${numberOfColumns}, 1fr) ${readOnly ? '' : buttonColumnWidth}`;
+  `auto / repeat(${numberOfColumns}, 1fr) ${
+    rightGutter ? rightGutterWidth : ''
+  }`;

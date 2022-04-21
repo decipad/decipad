@@ -12,7 +12,7 @@ const tableElement: Omit<TableElement, 'id'> = {
         columnName: '',
         cells: ['', '', ''],
         cellType: { kind: 'string' },
-        aggregations: [],
+        aggregations: ['top', 'uniq'],
       },
     ],
   },

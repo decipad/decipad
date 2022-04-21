@@ -1,12 +1,14 @@
 import { Result, SerializedUnits } from '@decipad/language';
 import { noop } from '@decipad/utils';
-import { FC, Fragment, useEffect, useState } from 'react';
+import { FC } from 'react';
 import { css } from '@emotion/react';
-import { CodeResult, EditableTableHeader, Table } from '..';
+import { EditableTableHeader, Table } from '..';
 import {
+  AggregateTableData,
   AddTableRowButton,
   EditableTableCaption,
   EditableTableData,
+  RemoveTableRowButton,
   TableHeaderRow,
   TableRow,
 } from '../../molecules';
@@ -18,8 +20,7 @@ import {
   TableData,
 } from '../../types';
 import { blockAlignment } from '../../styles';
-import { p15Medium, p16Bold } from '../../primitives';
-import { ErrorMessage } from '../../atoms';
+import { TableData as TD } from '../../atoms';
 
 const alwaysTrue = () => true;
 
@@ -36,7 +37,7 @@ interface EditorTableProps {
 
   readonly formatValue?: (column: TableColumn, text: string) => string;
   readonly parseUnit?: (value: string) => Promise<SerializedUnits | null>;
-  readonly aggregateColumn?: <
+  readonly aggregateColumn: <
     K extends TableColumnKind,
     A extends Aggregation<K>
   >(
@@ -122,9 +123,15 @@ export const EditorTable: FC<EditorTableProps> = ({
             return (
               <TableRow
                 key={rowIndex}
-                onRemove={() => {
-                  onRemoveRow(rowIndex);
-                }}
+                rightGutter={
+                  <TD>
+                    <RemoveTableRowButton
+                      onRemove={() => {
+                        onRemoveRow(rowIndex);
+                      }}
+                    />
+                  </TD>
+                }
               >
                 {value.columns.map((column, colIndex) => {
                   return (
@@ -148,79 +155,19 @@ export const EditorTable: FC<EditorTableProps> = ({
             colSpan={value.columns.length + 1}
             onAddRow={onAddRow}
           />
-          <TableRow readOnly>
+          <TableRow rightGutter={<td></td>}>
             {value.columns.map((column, colIndex) => {
               return (
                 <AggregateTableData
                   key={colIndex}
-                  column={column}
-                  aggregateColumn={aggregateColumn}
+                  aggregateFunctions={column.aggregations}
+                  aggregate={(fn) => aggregateColumn(column, fn)}
                 />
               );
             })}
-            <td></td>
           </TableRow>
         </tfoot>
       </Table>
     </div>
   );
-};
-
-const normalizeColumn = (column: TableColumn): TableColumn => {
-  if (!Array.isArray(column.aggregations)) {
-    return {
-      ...column,
-      aggregations: [],
-    };
-  }
-  return column;
-};
-
-const AggregateTableData: FC<
-  { readonly column: TableColumn } & Pick<EditorTableProps, 'aggregateColumn'>
-> = ({ column, aggregateColumn }) => {
-  return (
-    <td
-      css={{
-        display: 'grid',
-        gridTemplateColumns: 'auto auto',
-      }}
-    >
-      {normalizeColumn(column).aggregations.map((aggregation) => {
-        return (
-          <Fragment key={aggregation}>
-            <em css={css(p15Medium)}>{aggregation}</em>
-            <strong css={css(p16Bold)}>
-              {' '}
-              <Aggregate
-                aggregate={
-                  aggregateColumn &&
-                  (() => aggregateColumn(column, aggregation))
-                }
-              />
-            </strong>
-          </Fragment>
-        );
-      })}
-    </td>
-  );
-};
-
-const Aggregate: FC<{ readonly aggregate?: () => Promise<Result> }> = ({
-  aggregate,
-}) => {
-  const [result, setResult] = useState<Result | Error>();
-  useEffect(() => {
-    if (aggregate) {
-      aggregate().then(setResult).catch(setResult);
-    }
-  }, [aggregate]);
-
-  if (!result) {
-    return <>Loading...</>;
-  }
-  if (result instanceof Error) {
-    return <ErrorMessage message={result.message} />;
-  }
-  return <CodeResult {...result} variant="block" />;
 };

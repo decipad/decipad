@@ -6,11 +6,17 @@ import { Create } from '../../icons';
 import { table } from '../../styles';
 
 const tdStyles = css({
+  height: '36px',
+
   backgroundColor: cssVar('backgroundColor'),
   '&:hover, &:focus-within': {
     backgroundColor: cssVar('highlightColor'),
   },
-  height: '36px',
+
+  border: cssVar('outerBorder'),
+  borderTop: 'none',
+  borderBottomLeftRadius: table.borderRadius,
+  borderBottomRightRadius: table.borderRadius,
 });
 
 const buttonStyles = css(p13Medium, {

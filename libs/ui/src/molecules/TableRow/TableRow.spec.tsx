@@ -1,5 +1,4 @@
-import { render } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { render, screen } from '@testing-library/react';
 import { EditableTableData } from '..';
 import { TableData } from '../../atoms';
 import { TableRow } from './TableRow';
@@ -46,49 +45,22 @@ it('renders the remove row button', () => {
   expect(getByTitle(/minus/i).closest('button')!).toBeVisible();
 });
 
-describe('onRemove prop', () => {
-  it('gets called when the remove button is pressed', async () => {
-    const onRemove = jest.fn();
-    const { getByTitle } = render(
+describe('rightGutter prop', () => {
+  it('is rendered in the rightmost table cell', async () => {
+    render(
       <table>
         <tbody>
-          <TableRow onRemove={onRemove}>
+          <TableRow rightGutter={<td>gutter</td>}>
             <TableData>Table Data</TableData>
           </TableRow>
         </tbody>
       </table>
     );
 
-    await userEvent.click(getByTitle(/minus/i).closest('button')!);
+    const cells = screen.getAllByRole('cell');
+    expect(cells).toHaveLength(2);
 
-    expect(onRemove).toHaveBeenCalled();
-  });
-});
-
-describe('readOnly prop', () => {
-  it('does not render the actions column', () => {
-    const { getAllByRole, rerender } = render(
-      <table>
-        <tbody>
-          <TableRow>
-            <TableData>Table Data</TableData>
-          </TableRow>
-        </tbody>
-      </table>
-    );
-
-    expect(getAllByRole('cell')).toHaveLength(2);
-
-    rerender(
-      <table>
-        <tbody>
-          <TableRow readOnly>
-            <TableData>Table Data</TableData>
-          </TableRow>
-        </tbody>
-      </table>
-    );
-
-    expect(getAllByRole('cell')).toHaveLength(1);
+    const [, rightGutter] = cells;
+    expect(rightGutter).toHaveTextContent('gutter');
   });
 });
