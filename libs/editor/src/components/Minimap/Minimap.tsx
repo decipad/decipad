@@ -104,91 +104,96 @@ const re = new RegExp(word.toLowerCase().split('').join('.*'), 'i');
   let visible = true;
   return (
     <div css={minimapStyle}>
-      <div css={minimapStickyPartStyle}>
-        <h4 css={minimapTitleStyle}>Data Summary</h4>
-        <ul>
-          {Object.entries(results.blockResults).map(([blockId, result]) => {
-            const weAreOnTheVariable = cursorBlock && blockId === cursorBlock
-            const varMatchesText = result.results[0]?.variableName?.match(re);
-            try {
-              const variableName = result.results[0]?.variableName;
-              const varType = result.results[0]?.type.kind;
+      <div>
+        <div css={minimapStickyPartStyle}>
+          <h4 css={minimapTitleStyle}>Data Summary</h4>
+          <ul>
+            {Object.entries(results.blockResults).map(([blockId, result]) => {
+              const weAreOnTheVariable = cursorBlock && blockId === cursorBlock
+              const varMatchesText = result.results[0]?.variableName?.match(re);
+              try {
+                const variableName = result.results[0]?.variableName;
+                const varType = result.results[0]?.type.kind;
 
-              if (variableName) {
-                return (
-                  <li
-                    key={blockId}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      scrollToVariable(blockId);
-                    }}
-                    css={{
-                      cursor: 'pointer',
-                      whiteSpace: 'nowrap',
-                      textOverflow: 'ellipsis',
-                      overflow: 'hidden',
-                      opacity: (word && cursorBlock ? varMatchesText && visible : visible ) ? '1' : '0.5',
-                    }}
-                  >
-                    <VarIcon
+                if (variableName) {
+                  return (
+                    <li
+                      key={blockId}
                       onClick={(e) => {
                         e.stopPropagation();
-                        onClickVariable(variableName);
+                        scrollToVariable(blockId);
+                      }}
+                      css={{
+                        cursor: 'pointer',
+                        whiteSpace: 'nowrap',
+                        textOverflow: 'ellipsis',
+                        overflow: 'hidden',
+                        opacity: (word && cursorBlock ? varMatchesText && visible : visible ) ? '1' : '0.5',
                       }}
                     >
-                      {varIcons[varType] || defaultIcon}
-                    </VarIcon>
-                    {' '}
-                    <atoms.CodeVariable>{variableName}</atoms.CodeVariable>
-                    {(() => {
-                      const varType =
-                        computer.computationRealm.inferContext.stack.get(
-                          variableName
-                        );
-                      if (varType?.columnNames) {
-                        return (
-                          <ul>
-                            {varType.columnNames?.map((colName, i) => {
-                              const colType = varType?.columnTypes?.[i];
-                              const colIcon = colType
-                                ? varIcons[serializeType(colType).kind]
-                                : null;
+                      <VarIcon
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onClickVariable(variableName);
+                        }}
+                      >
+                        {varIcons[varType] || defaultIcon}
+                      </VarIcon>
+                      {' '}
+                      <atoms.CodeVariable>{variableName}</atoms.CodeVariable>
+                      {(() => {
+                        const varType =
+                          computer.computationRealm.inferContext.stack.get(
+                            variableName
+                          );
+                        if (varType?.columnNames) {
+                          return (
+                            <ul>
+                              {varType.columnNames?.map((colName, i) => {
+                                const colType = varType?.columnTypes?.[i];
+                                const colIcon = colType
+                                  ? varIcons[serializeType(colType).kind]
+                                  : null;
 
-                              const toInsert = weAreOnTheVariable ? colName : `${variableName}.${colName}`;
+                                const toInsert = weAreOnTheVariable ? colName : `${variableName}.${colName}`;
 
-                              return (
-                                <>
-                                  <li css={{paddingLeft: 18}}>
-                                    <VarIcon
-                                      key={colName}
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        onClickVariable(toInsert, !weAreOnTheVariable);
-                                      }}
-                                    >
-                                      {colIcon || defaultIcon}
-                                    </VarIcon>{' '}
-                                    <atoms.CodeVariable>{colName}</atoms.CodeVariable>
-                                  </li>
-                                </>
-                              );
-                            })}
-                          </ul>
-                        );
-                      }
-                      return null;
-                    })()}
-                  </li>
-                );
+                                return (
+                                  <>
+                                    <li css={{paddingLeft: 18}}>
+                                      <VarIcon
+                                        key={colName}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          onClickVariable(toInsert, !weAreOnTheVariable);
+                                        }}
+                                      >
+                                        {colIcon || defaultIcon}
+                                      </VarIcon>{' '}
+                                      <atoms.CodeVariable>{colName}</atoms.CodeVariable>
+                                    </li>
+                                  </>
+                                );
+                              })}
+                            </ul>
+                          );
+                        }
+                        return null;
+                      })()}
+                    </li>
+                  );
+                }
+                return null;
+              } finally {
+                if (weAreOnTheVariable) {
+                  visible = false;
+                }
               }
-              return null;
-            } finally {
-              if (weAreOnTheVariable) {
-                visible = false;
-              }
-            }
-          })}
-        </ul>
+            })}
+          </ul>
+        </div>
+        <div>
+          <h4 css={minimapTitleStyle}>Table selection</h4>
+        </div>
       </div>
     </div>
   );

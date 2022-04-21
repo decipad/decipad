@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { cssVar, p12Medium, p14Medium, setCssVar } from '../../primitives';
+import { blue50, cssVar, p12Medium, p14Medium, setCssVar } from '../../primitives';
 import { table } from '../../styles';
 import { tableRowCounter } from '../../utils';
 
@@ -10,6 +10,7 @@ const tdBaseStyles = css(p14Medium, {
   display: 'grid',
   overflowX: 'hidden',
   alignItems: 'center',
+  userSelect: 'none',
 
   background: cssVar('backgroundColor'),
 
@@ -46,14 +47,26 @@ const tdBaseStyles = css(p14Medium, {
 export interface TableDataProps {
   className?: string;
   children?: ReactNode;
+  onMouseDown?: () => void;
+  onMouseUp?: () => void;
+  selected: boolean;
 }
 
 export const TableData = ({
   className,
   children,
+  onMouseDown,
+  onMouseUp,
+  selected
 }: TableDataProps): ReturnType<FC> => {
+  const styles = selected ? css(tdBaseStyles, {backgroundColor: blue50.rgb}) : tdBaseStyles; 
   return (
-    <td css={[tdBaseStyles]} className={className}>
+    <td
+      css={[styles]}
+      className={className}
+      onMouseDown={onMouseDown}
+      onMouseUp={onMouseUp}
+    >
       {children}
     </td>
   );

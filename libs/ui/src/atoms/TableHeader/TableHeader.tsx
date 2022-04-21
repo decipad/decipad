@@ -45,6 +45,7 @@ export interface TableHeaderProps {
   icon?: React.ReactNode;
   type?: TableCellType;
   rightSlot?: React.ReactNode;
+  onClick?: () => void;
 }
 
 export const TableHeader = ({
@@ -53,10 +54,15 @@ export const TableHeader = ({
   icon,
   type = getStringType(),
   rightSlot,
+  onClick
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);
   return (
-    <th css={columnStyles} data-highlight={highlight}>
+    <th
+      css={columnStyles}
+      data-highlight={highlight}
+      onClick={onClick}
+    >
       <div css={headerWrapperStyles}>
         {icon ?? (
           <span css={columnTypeStyles}>

@@ -1,4 +1,4 @@
-import { FC } from 'react';
+import { FC, useState } from 'react';
 import { css } from '@emotion/react';
 import { CodeResult, Table } from '..';
 import { TableData, TableHeader } from '../../atoms';
@@ -6,6 +6,18 @@ import { TableHeaderRow, TableRow } from '../../molecules';
 import { table } from '../../styles';
 import { CodeResultProps } from '../../types';
 import { isTabularType, toTableHeaderType } from '../../utils';
+
+type TableSelection = {
+  column?: number,
+  start?: {
+    rowIndex: number,
+    colIndex: number
+  },
+  end?: {
+    rowIndex: number,
+    colIndex: number
+  },
+};
 
 export const TableResult = ({
   parentType,
@@ -22,6 +34,52 @@ export const TableResult = ({
     );
   }
 
+  const [tableSelection, setTableSelection] = useState<TableSelection | null>();
+
+  const selectColumn = (colIndex: number) => {
+    setTableSelection({column: colIndex});
+  }
+
+  const onTdMouseDown = (rowIndex: number, colIndex: number) => {
+    const newTs = {start: {rowIndex, colIndex}};
+    setTableSelection(newTs);
+  };
+  const onTdMouseUp = (rowIndex: number, colIndex: number) => {
+    if(tableSelection?.start){
+      let newStartColIndex;
+      let newStartRowIndex;
+      let newEndColIndex;
+      let newEndRowIndex;
+
+      if(colIndex < tableSelection.start.colIndex){
+        newStartColIndex = colIndex;
+        newEndColIndex = tableSelection.start.colIndex;
+      } else {
+        newStartColIndex = tableSelection.start.colIndex;
+        newEndColIndex = colIndex;
+      }
+      if(rowIndex < tableSelection.start.rowIndex){
+        newStartRowIndex = rowIndex;
+        newEndRowIndex = tableSelection.start.rowIndex;
+      } else {
+        newStartRowIndex = tableSelection.start.rowIndex;
+        newEndRowIndex = rowIndex;
+      }
+      const newTs = {
+        start: {
+          colIndex: newStartColIndex,
+          rowIndex: newStartRowIndex
+        },
+        end: {
+          colIndex: newEndColIndex,
+          rowIndex: newEndRowIndex
+        },
+      };
+      setTableSelection(newTs);
+    }
+  };
+
+
   const tableLength = value[0].length;
 
   return (
@@ -32,6 +90,7 @@ export const TableResult = ({
             <TableHeader
               key={index}
               type={toTableHeaderType(columnTypes[index])}
+              onClick={() => selectColumn(index)}
             >
               {columnName}
             </TableHeader>
@@ -41,23 +100,34 @@ export const TableResult = ({
       <tbody>
         {Array.from({ length: tableLength }, (_, rowIndex) => (
           <TableRow key={rowIndex} readOnly>
-            {value.map((column, colIndex) => (
-              <TableData key={colIndex}>
-                <div
-                  css={[
-                    css(table.getCellWrapperStyles(columnTypes[colIndex])),
-                    colIndex === 0 && table.cellLeftPaddingStyles,
-                  ]}
+            {value.map((column, colIndex) => {
+              const selected = tableSelection?.column === colIndex ||
+                               (rowIndex >= tableSelection?.start?.rowIndex &&
+                                rowIndex <= tableSelection?.end?.rowIndex  &&
+                                colIndex >= tableSelection?.start?.colIndex  &&
+                                colIndex <= tableSelection?.end?.colIndex);
+              return (
+                <TableData
+                  key={colIndex}
+                  selected={selected}
+                  onMouseDown={() => onTdMouseDown(rowIndex, colIndex)}
+                  onMouseUp={() => onTdMouseUp(rowIndex, colIndex)}
                 >
-                  <CodeResult
-                    parentType={type}
-                    type={columnTypes[colIndex]}
-                    value={column[rowIndex]}
-                    variant="block"
-                  />
-                </div>
-              </TableData>
-            ))}
+                  <div
+                    css={[
+                      css(table.getCellWrapperStyles(columnTypes[colIndex])),
+                      colIndex === 0 && table.cellLeftPaddingStyles,
+                    ]}
+                  >
+                    <CodeResult
+                      parentType={type}
+                      type={columnTypes[colIndex]}
+                      value={column[rowIndex]}
+                      variant="block"
+                    />
+                  </div>
+                </TableData>);
+            })}
           </TableRow>
         ))}
       </tbody>
