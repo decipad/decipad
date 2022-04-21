@@ -60,7 +60,7 @@ export const Caption = ({
   iconColor = baseSwatches.Catskill,
   setIconColor = noop,
   setIcon = noop,
-  icon = 'Refresh',
+  icon = 'Frame',
 }: CaptionProps): ReturnType<FC> => {
   return (
     <div css={nameWrapperStyles}>

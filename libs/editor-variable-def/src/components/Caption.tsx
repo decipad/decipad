@@ -12,7 +12,7 @@ export const Caption: PlateComponent = ({ attributes, element, children }) => {
   const editor = useEditorState();
 
   const setIcon = useElementMutatorCallback(editor, element, 'icon');
-  const setIconColor = useElementMutatorCallback(editor, element, 'color');
+  const setIconColor = useElementMutatorCallback(editor, element, 'iconColor');
 
   return (
     <div {...attributes}>
@@ -20,7 +20,7 @@ export const Caption: PlateComponent = ({ attributes, element, children }) => {
         icon={element.icon}
         setIcon={setIcon}
         setIconColor={setIconColor}
-        iconColor={element.color}
+        iconColor={element.iconColor}
         empty={Node.string(element).length === 0}
       >
         {children}

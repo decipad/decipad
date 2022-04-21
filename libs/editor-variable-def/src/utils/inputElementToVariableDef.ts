@@ -18,8 +18,8 @@ export const inputElementToVariableDef = (
         id: nanoid(),
         type: ELEMENT_CAPTION,
         children: [{ text: inputElement.variableName || '' }],
-        icon: 'Refresh',
-        color: { red: 0, green: 0, blue: 0, rgb: 'rgb(0, 0, ,0)' },
+        icon: 'Frame',
+        iconColor: { red: 0, green: 0, blue: 0, rgb: 'rgb(0, 0, ,0)' },
       },
       {
         id: nanoid(),

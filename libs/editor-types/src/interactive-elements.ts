@@ -64,7 +64,7 @@ export interface CaptionElement extends BaseElement {
   type: typeof ELEMENT_CAPTION;
   children: [PlainText];
   icon: string;
-  color: {
+  iconColor: {
     red: number;
     green: number;
     blue: number;
