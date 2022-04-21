@@ -232,7 +232,7 @@ export const Minimap: React.FC<{
             if (count && min && max) {
               const average = sum.div(count);
               return (
-                <div css={{ width: '250px' }}>
+                <div css={{ width: '250px', marginTop: '20px' }}>
                   <h4 css={minimapTitleStyle}>Table selection</h4>
                   <ul>
                     <li>{tableSelectionNumbers[0]?.length ?? 0} x {tableSelectionNumbers.length}</li>
