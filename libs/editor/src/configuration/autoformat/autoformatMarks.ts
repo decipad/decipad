@@ -67,7 +67,7 @@ export const autoformatMarks: AutoformatRule[] = [
   {
     mode: 'mark',
     type: MARK_INLINEVAR,
-    match: '$$',
+    match: '%%',
     query: doesSelectionAllowTextStyling,
   },
   {

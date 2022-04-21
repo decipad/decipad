@@ -1,6 +1,8 @@
+import { Result } from '@decipad/language';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { Loading, Refresh } from '../../icons';
+import { CodeResult } from '../../organisms';
 import {
   baseSwatches,
   OpaqueColor,
@@ -51,7 +53,7 @@ const bottomWrapper = css({
 type InlineVariableProps = {
   readonly children: ReactNode;
   readonly color?: OpaqueColor;
-  readonly result?: string;
+  readonly result?: Result | null;
   readonly Icon?: () => ReturnType<FC>;
 };
 
@@ -75,9 +77,12 @@ export const InlineVariable = ({
           { backgroundColor: transparency(color, 0.4).rgba },
           bottomWrapper,
         ]}
-        title={result || 'Loading'}
+        title={result ? '' : 'Loading'}
+        contentEditable={false}
       >
-        {result || (
+        {result ? (
+          <CodeResult variant="inline" {...result} />
+        ) : (
           <span
             css={css({
               margin: 'auto',

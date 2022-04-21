@@ -3,9 +3,7 @@ import { findParentWithStyle } from '@decipad/dom-test-utils';
 import { InlineVariable } from './InlineVariable';
 
 it('renders the children as code', () => {
-  const { getByText } = render(
-    <InlineVariable result={'5 £'}>Profits</InlineVariable>
-  );
+  const { getByText } = render(<InlineVariable>Profits</InlineVariable>);
   expect(
     findParentWithStyle(getByText('Profits'), 'fontFamily')!.fontFamily
   ).toContain('monospace');

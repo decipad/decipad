@@ -7,7 +7,6 @@ import { swatchNames, baseSwatches } from '../../primitives';
 const args: ComponentProps<typeof InlineVariable> = {
   children: 'Interest Rate',
   color: baseSwatches.Sulu,
-  result: '5%',
   Icon: Moon,
 };
 
