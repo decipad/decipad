@@ -61,7 +61,10 @@ type WordStart = {
   start: Point;
 };
 
-export const Minimap: React.FC<{ editor: Editor, tableSelectionNumbers: OneResult[][] }> = ({ editor, tableSelectionNumbers }) => {
+export const Minimap: React.FC<{
+  editor: Editor;
+  tableSelectionNumbers: OneResult[][];
+}> = ({ editor, tableSelectionNumbers }) => {
   const results = useResults();
   const computer = useComputer();
   const [cursorBlock, setCursorBlock] = useState<string | null>();
@@ -70,8 +73,8 @@ export const Minimap: React.FC<{ editor: Editor, tableSelectionNumbers: OneResul
   useEffect(() => {
     const eff = setInterval(() => {
       setCursorBlock(getCursorPos(editor));
-      if(editor.selection){
-        const {word: w} = findWordStart(editor, editor.selection.focus);
+      if (editor.selection) {
+        const { word: w } = findWordStart(editor, editor.selection.focus);
         setWord(w);
       }
     }, 300);
@@ -84,9 +87,9 @@ export const Minimap: React.FC<{ editor: Editor, tableSelectionNumbers: OneResul
     });
 
     if (isCodeLine) {
-      let toInsert = variableName
+      let toInsert = variableName;
       if (listy && confirm('This is a list. Want to sum?')) {
-        toInsert = `total(${toInsert})`
+        toInsert = `total(${toInsert})`;
       }
       Transforms.insertText(editor, toInsert);
     }
@@ -101,7 +104,7 @@ export const Minimap: React.FC<{ editor: Editor, tableSelectionNumbers: OneResul
     }
   };
 
-const re = new RegExp(word.toLowerCase().split('').join('.*'), 'i');
+  const re = new RegExp(word.toLowerCase().split('').join('.*'), 'i');
   let visible = true;
   return (
     <div css={minimapStyle}>
@@ -110,7 +113,7 @@ const re = new RegExp(word.toLowerCase().split('').join('.*'), 'i');
           <h4 css={minimapTitleStyle}>Data Summary</h4>
           <ul>
             {Object.entries(results.blockResults).map(([blockId, result]) => {
-              const weAreOnTheVariable = cursorBlock && blockId === cursorBlock
+              const weAreOnTheVariable = cursorBlock && blockId === cursorBlock;
               const varMatchesText = result.results[0]?.variableName?.match(re);
               try {
                 const variableName = result.results[0]?.variableName;
@@ -129,7 +132,13 @@ const re = new RegExp(word.toLowerCase().split('').join('.*'), 'i');
                         whiteSpace: 'nowrap',
                         textOverflow: 'ellipsis',
                         overflow: 'hidden',
-                        opacity: (word && cursorBlock ? varMatchesText && visible : visible ) ? '1' : '0.5',
+                        opacity: (
+                          word && cursorBlock
+                            ? varMatchesText && visible
+                            : visible
+                        )
+                          ? '1'
+                          : '0.5',
                       }}
                     >
                       <VarIcon
@@ -139,8 +148,7 @@ const re = new RegExp(word.toLowerCase().split('').join('.*'), 'i');
                         }}
                       >
                         {varIcons[varType] || defaultIcon}
-                      </VarIcon>
-                      {' '}
+                      </VarIcon>{' '}
                       <atoms.CodeVariable>{variableName}</atoms.CodeVariable>
                       {(() => {
                         const varType =
@@ -156,21 +164,28 @@ const re = new RegExp(word.toLowerCase().split('').join('.*'), 'i');
                                   ? varIcons[serializeType(colType).kind]
                                   : null;
 
-                                const toInsert = weAreOnTheVariable ? colName : `${variableName}.${colName}`;
+                                const toInsert = weAreOnTheVariable
+                                  ? colName
+                                  : `${variableName}.${colName}`;
 
                                 return (
                                   <>
-                                    <li css={{paddingLeft: 18}}>
+                                    <li css={{ paddingLeft: 18 }}>
                                       <VarIcon
                                         key={colName}
                                         onClick={(e) => {
                                           e.stopPropagation();
-                                          onClickVariable(toInsert, !weAreOnTheVariable);
+                                          onClickVariable(
+                                            toInsert,
+                                            !weAreOnTheVariable
+                                          );
                                         }}
                                       >
                                         {colIcon || defaultIcon}
                                       </VarIcon>{' '}
-                                      <atoms.CodeVariable>{colName}</atoms.CodeVariable>
+                                      <atoms.CodeVariable>
+                                        {colName}
+                                      </atoms.CodeVariable>
                                     </li>
                                   </>
                                 );
@@ -191,33 +206,34 @@ const re = new RegExp(word.toLowerCase().split('').join('.*'), 'i');
               }
             })}
           </ul>
-          <div css={{width: '250px',}}>
-            <h4 css={minimapTitleStyle}>Table selection</h4>
-            {(() => {
-              let count = 0
-              let sum = new Fraction(0)
-              let min: Fraction | null = null
-              let max: Fraction | null = null
+          {(() => {
+            let count = 0;
+            let sum = new Fraction(0);
+            let min: Fraction | null = null;
+            let max: Fraction | null = null;
 
-              function lookAtNumbers(num: OneResult) {
-                if (!(num instanceof Fraction)) return
-                
-                count++
-                sum = sum.add(num)
+            function lookAtNumbers(num: OneResult) {
+              if (!(num instanceof Fraction)) return;
 
-                if (min == null || num.compare(min) < 0) {
-                  min = num
-                }
-                if (max == null || num.compare(max) > 0) {
-                  max = num
-                }
+              count++;
+              sum = sum.add(num);
+
+              if (min == null || num.compare(min) < 0) {
+                min = num;
               }
-              tableSelectionNumbers.forEach(cols => cols.forEach(lookAtNumbers))
+              if (max == null || num.compare(max) > 0) {
+                max = num;
+              }
+            }
+            tableSelectionNumbers.forEach((cols) =>
+              cols.forEach(lookAtNumbers)
+            );
 
-              
-              if (count && min && max) {
-                const average = sum.div(count)
-                return (
+            if (count && min && max) {
+              const average = sum.div(count);
+              return (
+                <div css={{ width: '250px' }}>
+                  <h4 css={minimapTitleStyle}>Table selection</h4>
                   <ul>
                     <li>height: {tableSelectionNumbers[0]?.length ?? 0}</li>
                     <li>width: {tableSelectionNumbers.length}</li>
@@ -227,12 +243,11 @@ const re = new RegExp(word.toLowerCase().split('').join('.*'), 'i');
                     <li>max: {max.toString()}</li>
                     <li>avg: {average.toString()}</li>
                   </ul>
-                )
-              } else {
-                return <p><i>select some numbers</i></p>
-              }
-            })()}
-          </div>
+                </div>
+              );
+            }
+            return null;
+          })()}
         </div>
       </div>
     </div>
