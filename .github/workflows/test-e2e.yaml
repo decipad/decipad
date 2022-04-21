@@ -34,9 +34,6 @@ jobs:
       - name: Install
         run: yarn install
 
-      - name: Install Playwright
-        run: npx playwright install
-
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v1
         with:

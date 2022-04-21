@@ -37,9 +37,6 @@ jobs:
       - name: Install
         run: yarn install
 
-      - name: Install Playwright
-        run: npx playwright install
-
       - name: Cache NX things
         id: node-modules-nx-cache
         uses: actions/cache@v3
