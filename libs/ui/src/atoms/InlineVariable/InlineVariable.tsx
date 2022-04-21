@@ -8,6 +8,7 @@ import {
   OpaqueColor,
   transparency,
   shortAnimationDuration,
+  offWhite,
 } from '../../primitives';
 import { codeBlock } from '../../styles';
 
@@ -53,7 +54,7 @@ type InlineVariableProps = {
   readonly color?: OpaqueColor;
   readonly result?: Result | null;
   readonly Icon?: () => ReturnType<FC>;
-  readonly hideVariable?: boolean;
+  readonly hideVariable: boolean;
 };
 
 export const InlineVariable = ({
@@ -63,22 +64,7 @@ export const InlineVariable = ({
   hideVariable = false,
   Icon = Refresh,
 }: InlineVariableProps): ReturnType<React.FC> => {
-  const value = result ? (
-    <CodeResult variant="inline" {...result} />
-  ) : (
-    <span
-      css={css({
-        margin: 'auto',
-        '> svg': { height: '16px', display: 'block', margin: '0 auto' },
-      })}
-    >
-      <Loading />
-    </span>
-  );
-
-  return hideVariable ? (
-    value
-  ) : (
+  return (
     <div css={css({ position: 'relative', display: 'inline-flex' })}>
       <code
         css={[
@@ -96,13 +82,28 @@ export const InlineVariable = ({
       <div
         css={[
           commonStyles,
-          { backgroundColor: transparency(color, 0.4).rgba },
+          {
+            backgroundColor: hideVariable
+              ? offWhite.rgb
+              : transparency(color, 0.4).rgba,
+          },
           bottomWrapper,
         ]}
         title={result ? '' : 'Loading'}
         contentEditable={false}
       >
-        {value}
+        {result ? (
+          <CodeResult variant="inline" {...result} />
+        ) : (
+          <span
+            css={css({
+              margin: 'auto',
+              '> svg': { height: '16px', display: 'block', margin: '0 auto' },
+            })}
+          >
+            <Loading />
+          </span>
+        )}
       </div>
     </div>
   );

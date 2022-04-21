@@ -8,6 +8,7 @@ const args: ComponentProps<typeof InlineVariable> = {
   children: 'Interest Rate',
   color: baseSwatches.Sulu,
   Icon: Moon,
+  hideVariable: false,
 };
 
 export default {
