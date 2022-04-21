@@ -233,20 +233,15 @@ export function createDocSyncEditor(
   // Yjs editor
   const shared = doc.getArray<SyncElement>();
   const yjsEditor = withYjs(editor, shared);
-  const { destroy: destroyYjsEditor } = yjsEditor;
 
   // Cursor editor
   const cursorEditor = withCursor(yjsEditor, getDefined(awareness));
-  const { destroy: destroyCursorEditor } = cursorEditor;
 
   // Sync editor
   const syncEditor = docSyncEditor(cursorEditor, shared, doc, store, wsp);
-  const { destroy } = syncEditor;
   syncEditor.destroy = () => {
     store.destroy();
-    destroyYjsEditor.call(yjsEditor);
-    destroyCursorEditor.call(cursorEditor);
-    destroy.call(syncEditor);
+    syncEditor.destroy();
   };
   return syncEditor;
 }

@@ -143,7 +143,7 @@ export function withYjs<T extends TEditor>(
   const observer = (events: Y.YEvent<any>[]) => applyRemoteYjsEvents(e, events);
   sharedType.observeDeep(observer);
 
-  const { apply, onChange } = e;
+  const { apply, onChange, destroy } = e;
 
   e.apply = (op: Operation) => {
     trackLocalOperations(e, op);
@@ -161,6 +161,7 @@ export function withYjs<T extends TEditor>(
     sharedType.unobserveDeep(observer);
     e.apply = apply;
     e.onChange = onChange;
+    destroy.call(e);
   };
 
   return e;

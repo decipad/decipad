@@ -44,7 +44,7 @@ export function withCursor<T extends YjsEditor>(
   AWARENESS.set(e, awareness);
   e.awareness = awareness;
 
-  const { onChange } = editor;
+  const { onChange, destroy } = editor;
 
   e.onChange = () => {
     setTimeout(() => CursorEditor.updateCursor(e), 0);
@@ -56,6 +56,7 @@ export function withCursor<T extends YjsEditor>(
 
   e.destroy = () => {
     e.onChange = onChange;
+    destroy.call(e);
   };
 
   return e;
