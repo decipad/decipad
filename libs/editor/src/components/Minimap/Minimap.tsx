@@ -104,8 +104,8 @@ const re = new RegExp(word.toLowerCase().split('').join('.*'), 'i');
   let visible = true;
   return (
     <div css={minimapStyle}>
-      <div>
-        <div css={minimapStickyPartStyle}>
+      <div css={minimapStickyPartStyle}>
+        <div>
           <h4 css={minimapTitleStyle}>Data Summary</h4>
           <ul>
             {Object.entries(results.blockResults).map(([blockId, result]) => {
