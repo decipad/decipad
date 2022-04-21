@@ -23,6 +23,7 @@ import {
   TEditor,
 } from '@udecode/plate';
 import { FC, useEffect, useMemo, useState } from 'react';
+import { EditorIconPopover } from 'libs/ui/src/organisms';
 import * as components from './components';
 import * as configuration from './configuration';
 import { useLanguagePlugin } from './plugins';
@@ -99,7 +100,14 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
             notebookId={notebookId}
           >
             {!editorLoaded && <EditorPlaceholder />}
-            <div css={{ display: editorLoaded ? 'unset' : 'none' }}>
+            <div
+              css={{
+                display: editorLoaded ? 'unset' : 'none',
+              }}
+            >
+              <div css={{ maxWidth: '580px', margin: '0 auto' }}>
+                <EditorIconPopover />
+              </div>
               <Plate
                 id={notebookId}
                 renderEditable={identity}

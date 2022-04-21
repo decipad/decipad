@@ -17,11 +17,6 @@ import {
 } from '../../primitives';
 import { iconChoices } from './iconChoices';
 
-const wrapperStyles = css({
-  maxWidth: '580px',
-  margin: '0 auto',
-});
-
 const iconWrapper = css({
   width: '32px',
   height: '32px',
@@ -77,52 +72,50 @@ export const EditorIconPopover = (): ReturnType<FC> => {
   const [iconColor, setIconColor] = useState(baseSwatches.Catskill);
 
   return (
-    <div css={wrapperStyles}>
-      <Popover.Root>
-        <Popover.Trigger asChild>
-          <button css={[iconWrapper, { backgroundColor: iconColor.rgb }]}>
-            <div css={iconSize}>
-              {iconChoices.find(({ name }) => name === icon)?.icon}
-            </div>
-          </button>
-        </Popover.Trigger>
-        <Popover.Content css={contentWrapper}>
-          <div css={contentHeaderWrapper}>
-            <h2 css={contentHeaderText}>Pick a style</h2>
-            <Popover.Close css={closeIconWrapper}>
-              <Close />
-            </Popover.Close>
+    <Popover.Root>
+      <Popover.Trigger asChild>
+        <button css={[iconWrapper, { backgroundColor: iconColor.rgb }]}>
+          <div css={iconSize}>
+            {iconChoices.find(({ name }) => name === icon)?.icon}
           </div>
-          <div css={{ padding: '12px 0' }}>
-            <Divider />
-          </div>
-          <div
-            css={{
-              display: 'flex',
-              gap: '8px',
-            }}
-          >
-            {swatchNames.map((key) => {
-              const color = baseSwatches[key];
-              return (
-                <button key={key} onClick={() => setIconColor(color)}>
-                  <ColorPicker color={color} selected={iconColor === color} />
-                </button>
-              );
-            })}
-          </div>
-          <div css={iconsWrapper}>
-            {iconChoices.map((choice) => (
-              <NotebookIconButton
-                key={choice.name}
-                onClick={() => setIcon(choice.name)}
-              >
-                {choice.icon}
-              </NotebookIconButton>
-            ))}
-          </div>
-        </Popover.Content>
-      </Popover.Root>
-    </div>
+        </button>
+      </Popover.Trigger>
+      <Popover.Content css={contentWrapper}>
+        <div css={contentHeaderWrapper}>
+          <h2 css={contentHeaderText}>Pick a style</h2>
+          <Popover.Close css={closeIconWrapper}>
+            <Close />
+          </Popover.Close>
+        </div>
+        <div css={{ padding: '12px 0' }}>
+          <Divider />
+        </div>
+        <div
+          css={{
+            display: 'flex',
+            gap: '8px',
+          }}
+        >
+          {swatchNames.map((key) => {
+            const color = baseSwatches[key];
+            return (
+              <button key={key} onClick={() => setIconColor(color)}>
+                <ColorPicker color={color} selected={iconColor === color} />
+              </button>
+            );
+          })}
+        </div>
+        <div css={iconsWrapper}>
+          {iconChoices.map((choice) => (
+            <NotebookIconButton
+              key={choice.name}
+              onClick={() => setIcon(choice.name)}
+            >
+              {choice.icon}
+            </NotebookIconButton>
+          ))}
+        </div>
+      </Popover.Content>
+    </Popover.Root>
   );
 };
