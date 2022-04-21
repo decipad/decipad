@@ -38,7 +38,7 @@ export const EditorTable: FC<EditorTableProps> = ({
     <DraggableBlock blockKind="editorTable" onDelete={onDelete}>
       <div css={etStyle}>
         {caption}
-        <Table>
+        <Table border="all">
           <thead>{thead}</thead>
           <tbody>{tbody}</tbody>
           <tfoot contentEditable={false}>
@@ -47,14 +47,6 @@ export const EditorTable: FC<EditorTableProps> = ({
               onAddRow={onAddRow}
             />
           </tfoot>
-          <colgroup contentEditable={false}>
-            {columns.map((column, columnIndex) => (
-              <col
-                key={columnIndex}
-                css={{ width: column.width || 'auto' }}
-              ></col>
-            ))}
-          </colgroup>
         </Table>
       </div>
     </DraggableBlock>
