@@ -1,4 +1,4 @@
-import React, { ElementType, FC } from 'react';
+import React, { FC } from 'react';
 import { css } from '@emotion/react';
 import { cssVar, display, p13Medium, setCssVar } from '../../primitives';
 import { table } from '../../styles';
