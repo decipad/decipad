@@ -1,3 +1,4 @@
+import { getDefined } from '@decipad/utils';
 import { fromJS } from '../../interpreter/Value';
 import { InferError, build as t } from '../../type';
 import { col, c, n, l, F, U } from '../../utils';
@@ -220,10 +221,9 @@ describe('math operators', () => {
   });
 
   it('implements the smooth operator', () => {
-    expect(
-      mathOperators.smooth?.functor?.([]).toString()
-    ).toMatchInlineSnapshot(`"<number>"`);
-    expect(mathOperators.smooth?.fn?.([1, 2])).toMatchInlineSnapshot(`69`);
-    expect(mathOperators.smooth?.fn?.([3, 4])).toMatchInlineSnapshot(`69`);
+    const smooth = getDefined(mathOperators.smooth);
+    expect(smooth.functor?.([]).toString()).toMatchInlineSnapshot(`"<number>"`);
+    expect(smooth.fn?.([1, 2])).toMatchInlineSnapshot(`69`);
+    expect(smooth.fn?.([3, 4])).toMatchInlineSnapshot(`69`);
   });
 });
