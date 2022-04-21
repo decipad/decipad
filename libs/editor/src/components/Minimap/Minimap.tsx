@@ -219,6 +219,9 @@ const re = new RegExp(word.toLowerCase().split('').join('.*'), 'i');
                 const average = sum.div(count)
                 return (
                   <ul>
+                    <li>height: {tableSelectionNumbers[0]?.length ?? 0}</li>
+                    <li>width: {tableSelectionNumbers.length}</li>
+                    <hr />
                     <li>sum: {sum.toString()}</li>
                     <li>min: {min.toString()}</li>
                     <li>max: {max.toString()}</li>
