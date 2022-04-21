@@ -67,9 +67,17 @@ const iconsWrapper = css({
   gap: '6px',
 });
 
-export const EditorIconPopover = (): ReturnType<FC> => {
-  const [icon, setIcon] = useState('Rocket');
-  const [iconColor, setIconColor] = useState(baseSwatches.Catskill);
+type EditorIconPopoverProps = {
+  readonly initialIcon?: string;
+  readonly initialColor?: string;
+};
+
+export const EditorIconPopover = ({
+  initialIcon = 'Rocket',
+  initialColor = 'Catskill',
+}: EditorIconPopoverProps): ReturnType<FC> => {
+  const [icon, setIcon] = useState(initialIcon);
+  const [iconColor, setIconColor] = useState(baseSwatches[initialColor]);
 
   return (
     <Popover.Root>
