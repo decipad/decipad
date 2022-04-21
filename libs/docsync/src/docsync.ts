@@ -173,18 +173,18 @@ function docSyncEditor<E extends TEditor>(
 
 async function fetchToken(): Promise<string> {
   const resp = await fetch(`/api/auth/token?for=pubsub`);
-  if (!resp.ok) {
+  if (!resp?.ok) {
     throw new Error(
       `Error fetching token: response code was ${resp.status}: ${
         resp.statusText
-      }. response was ${(await resp.text()) || JSON.stringify(resp)}`
+      }. response was ${(await resp?.text()) || JSON.stringify(resp)}`
     );
   }
-  return resp.text();
+  return resp?.text();
 }
 
 async function wsAddress(docId: string): Promise<string> {
-  return `${await (await fetch('/api/ws')).text()}?doc=${docId}`;
+  return `${await (await fetch('/api/ws'))?.text()}?doc=${docId}`;
 }
 
 export function createDocSyncEditor(
@@ -241,7 +241,6 @@ export function createDocSyncEditor(
   const syncEditor = docSyncEditor(cursorEditor, shared, doc, store, wsp);
   syncEditor.destroy = () => {
     store.destroy();
-    syncEditor.destroy();
   };
   return syncEditor;
 }
