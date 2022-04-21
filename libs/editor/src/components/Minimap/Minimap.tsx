@@ -235,13 +235,12 @@ export const Minimap: React.FC<{
                 <div css={{ width: '250px' }}>
                   <h4 css={minimapTitleStyle}>Table selection</h4>
                   <ul>
-                    <li>height: {tableSelectionNumbers[0]?.length ?? 0}</li>
-                    <li>width: {tableSelectionNumbers.length}</li>
+                    <li>{tableSelectionNumbers[0]?.length ?? 0} x {tableSelectionNumbers.length}</li>
                     <hr />
-                    <li>sum: {sum.toString()}</li>
-                    <li>min: {min.toString()}</li>
-                    <li>max: {max.toString()}</li>
-                    <li>avg: {average.toString()}</li>
+                    <li><b>Sum:</b> {sum.toString()}</li>
+                    <li><b>Min:</b> {min.toString()}</li>
+                    <li><b>Max:</b> {max.toString()}</li>
+                    <li><b>Avg:</b> {average.toString()}</li>
                   </ul>
                 </div>
               );
