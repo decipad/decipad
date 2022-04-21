@@ -1,4 +1,11 @@
-import { h1, h2, p14Medium, p16Regular, TypographyStyles } from '../primitives';
+import {
+  h1,
+  h2,
+  p14Medium,
+  p16Regular,
+  p8Regular,
+  TypographyStyles,
+} from '../primitives';
 import { wideBlockWidth, slimBlockWidth } from './editor-layout';
 
 interface StyleData {
@@ -52,10 +59,15 @@ export const editorTable: StyleData = {
   desiredWidth: wideBlockWidth,
 };
 export const plot: StyleData = {
-  paddingTop: '46px',
+  paddingTop: '16px',
   desiredWidth: wideBlockWidth,
 };
 export const interactive: StyleData = {
   paddingTop: '40px',
   desiredWidth: wideBlockWidth,
+};
+export const divider: StyleData = {
+  paddingTop: '24px',
+  typography: p8Regular,
+  desiredWidth: slimBlockWidth,
 };

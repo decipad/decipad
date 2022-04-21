@@ -1,4 +1,3 @@
-import { Editor as TEditor } from '@decipad/editor-types';
 import {
   ResultsContext,
   ComputerContextProvider,
@@ -17,7 +16,12 @@ import {
   useExternalDataPlugin,
 } from '@decipad/editor-plugins';
 import { captureException } from '@sentry/react';
-import { Plate, PlateProvider, usePlateEditorRef } from '@udecode/plate';
+import {
+  Plate,
+  PlateProvider,
+  usePlateEditorRef,
+  TEditor,
+} from '@udecode/plate';
 import { FC, useEffect, useMemo, useState } from 'react';
 import * as components from './components';
 import * as configuration from './configuration';
@@ -81,7 +85,7 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
     [languagePlugin, notebookTitlePlugin]
   );
 
-  const programBlocks = docsyncEditor ? editorProgramBlocks(docsyncEditor) : {};
+  const programBlocks = docsyncEditor ? editorProgramBlocks(editor) : {};
 
   return (
     <ResultsContext.Provider value={computer.results.asObservable()}>
@@ -90,7 +94,7 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
           value={{ createOrUpdateExternalData }}
         >
           <components.DropFile
-            editor={docsyncEditor}
+            editor={editor}
             startUpload={startUpload}
             notebookId={notebookId}
           >
