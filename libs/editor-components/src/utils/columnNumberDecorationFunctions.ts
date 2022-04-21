@@ -50,8 +50,9 @@ const min: AggregationFunction = (column) => {
 };
 
 const med: AggregationFunction = (column) => {
-  const medianLocation1 = Math.floor(column.length / 2);
-  const medianLocation2 = Math.ceil(column.length / 2);
+  const midIndex = (column.length - 1) / 2;
+  const medianLocation1 = Math.floor(midIndex);
+  const medianLocation2 = Math.ceil(midIndex);
   return toFraction((column[medianLocation1] as Fraction) || new Fraction(0))
     .add(toFraction((column[medianLocation2] as Fraction) || new Fraction(0)))
     .div(2);
