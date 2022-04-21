@@ -51,13 +51,15 @@ export const TableRow = ({
     >
       {children}
       {!readOnly && (
-        <TableData css={tdStyles}>
-          <button css={buttonStyles} onClick={onRemove}>
-            <span css={iconWrapperStyles}>
-              <Minus />
-            </span>
-          </button>
-        </TableData>
+        <td css={tdStyles}>
+          <TableData>
+            <button css={buttonStyles} onClick={onRemove}>
+              <span css={iconWrapperStyles}>
+                <Minus />
+              </span>
+            </button>
+          </TableData>
+        </td>
       )}
     </tr>
   );

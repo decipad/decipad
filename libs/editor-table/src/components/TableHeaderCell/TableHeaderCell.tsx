@@ -29,7 +29,6 @@ export const TableHeaderCell: PlateComponent = ({
   return (
     <th {...attributes}>
       <organisms.TableColumnHeader
-        as="div"
         readOnly={readOnly}
         empty={Node.string(element).length === 0}
         focused={focused}
