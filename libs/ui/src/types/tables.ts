@@ -34,15 +34,9 @@ type TimeSpecificity =
   | 'millisecond';
 
 type SerializedType = Readonly<
-  | {
-      kind: 'number';
-      unit: SerializedUnits | null;
-    }
+  | { kind: 'number'; unit: SerializedUnits | null }
   | { kind: 'string' }
-  | {
-      kind: 'date';
-      date: TimeSpecificity;
-    }
+  | { kind: 'date'; date: TimeSpecificity }
 >;
 export type TableColumnKind = SerializedType['kind'];
 export type Aggregation<K extends TableColumnKind> = K extends 'number'
