@@ -1,3 +1,17 @@
+import { PropsWithChildren } from 'react';
+import {
+  createPlateEditor,
+  createParagraphPlugin,
+  createPlugins,
+  Plate,
+  PlateEditor,
+  PlateProps,
+} from '@udecode/plate';
+import userEvent from '@testing-library/user-event';
+import { DndProvider } from 'react-dnd';
+import { HTML5Backend } from 'react-dnd-html5-backend';
+import { Transforms } from 'slate';
+import { ReactEditor } from 'slate-react';
 import { findParentWithStyle } from '@decipad/dom-test-utils';
 import { ELEMENT_H3, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
@@ -7,25 +21,12 @@ import {
   render,
   waitFor,
 } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import {
-  createPlateEditor,
-  createParagraphPlugin,
-  createPlugins,
-  Plate,
-  PlateEditor,
-  PlateProps,
-} from '@udecode/plate';
-import { DndProvider } from 'react-dnd';
-import { HTML5Backend } from 'react-dnd-html5-backend';
-import { Transforms } from 'slate';
-import { ReactEditor } from 'slate-react';
-import { findDomNodePath } from '@decipad/slate-react-utils';
+import { findDomNodePath } from '@decipad/editor-utils';
 import { SlashCommandsParagraph } from './SlashCommandsParagraph';
 
 let editor: PlateEditor;
 let plateProps: PlateProps;
-let wrapper: React.FC;
+let wrapper: React.FC<PropsWithChildren<unknown>>;
 beforeEach(() => {
   const plugins = createPlugins([createParagraphPlugin()], {
     components: {
@@ -220,7 +221,7 @@ describe('the escape key', () => {
     Transforms.insertText(editor, 'a');
     await findByText(/sub-head/i);
 
-    userEvent.keyboard('{esc}');
+    await userEvent.keyboard('{Escape}');
     expect(queryByText(/sub-head/i)).not.toBeInTheDocument();
 
     Transforms.insertText(editor, 'd');
@@ -245,7 +246,7 @@ describe('the escape key', () => {
     Transforms.insertText(editor, 'a');
     await findByText(/sub-head/i);
 
-    userEvent.keyboard('{shift}{esc}');
+    await userEvent.keyboard('{Shift>}{Escape}');
     expect(getByText(/sub-head/i)).toBeVisible();
   });
 });
@@ -267,7 +268,7 @@ it('executes a command on click', async () => {
   });
   Transforms.insertText(editor, 'a');
 
-  userEvent.click(await findByText(/sub-head/i));
+  await userEvent.click(await findByText(/sub-head/i));
   await waitFor(() => {
     expect(editor.children).toEqual([
       { type: ELEMENT_H3, children: [{ text: '' }] },
