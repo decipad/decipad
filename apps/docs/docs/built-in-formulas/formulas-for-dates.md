@@ -4,7 +4,7 @@ sidebar_position: 20
 
 # Formulas for dates
 
-Built-in functions that operate on dates:
+Built-in formulas that operate on dates:
 
 ## containsdate
 
