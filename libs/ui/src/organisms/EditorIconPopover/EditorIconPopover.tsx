@@ -129,6 +129,7 @@ export const EditorIconPopover = ({
           {iconChoices.map((choice) => (
             <NotebookIconButton
               key={choice.name}
+              ariaLabel={choice.name}
               onClick={() => {
                 setIcon(choice.name);
                 onChangeIcon(choice.name);

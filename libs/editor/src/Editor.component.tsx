@@ -18,7 +18,7 @@ import {
   usePlateEditorRef,
 } from '@udecode/plate';
 import { EditorIconPopover } from 'libs/ui/src/organisms';
-import { FC, useCallback, useMemo, useState } from 'react';
+import { ComponentProps, FC, useCallback, useMemo, useState } from 'react';
 import * as components from './components';
 import * as configuration from './configuration';
 import { useLanguagePlugin } from './plugins';
@@ -27,9 +27,15 @@ export interface EditorProps {
   notebookId: string;
   readOnly: boolean;
   authSecret?: string;
+  iconPopoverProps?: ComponentProps<typeof EditorIconPopover>;
 }
 
-const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
+const EditorInternal = ({
+  notebookId,
+  authSecret,
+  readOnly,
+  iconPopoverProps = {},
+}: EditorProps) => {
   const [editorLoaded, setEditorLoaded] = useState(false);
   const editor = usePlateEditorRef(notebookId) as TEditor;
 
@@ -79,7 +85,12 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
         {!editorLoaded && <EditorPlaceholder />}
         <div css={{ display: editorLoaded ? 'unset' : 'none' }}>
           <div css={{ maxWidth: '580px', margin: '0 auto' }}>
-            <EditorIconPopover />
+            <EditorIconPopover
+              initialIcon={iconPopoverProps.initialIcon}
+              initialColor={iconPopoverProps.initialColor}
+              onChangeIcon={iconPopoverProps.onChangeIcon}
+              onChangeColor={iconPopoverProps.onChangeColor}
+            />
           </div>
           <Plate
             id={notebookId}
