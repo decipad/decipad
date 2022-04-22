@@ -10,7 +10,6 @@
     { "path": "../editor-types" },
     { "path": "../editor-components" },
     { "path": "../editor-plugins" },
-    { "path": "../slate-react-utils" },
     { "path": "../editor-utils" }
   ]
 }

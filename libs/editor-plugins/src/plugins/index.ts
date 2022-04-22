@@ -6,6 +6,7 @@ export * from './CodeBlock';
 export * from './CodeLine';
 export * from './Divider';
 export * from './DocSync';
+export * from './EditorApplyErrorReporter';
 export * from './ExternalData';
 export * from './LayoutColumns';
 export * from './Link';
