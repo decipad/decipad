@@ -20,7 +20,10 @@ const defaultProps: ComponentProps<typeof EditorTable> = {
     <>
       <span>Caption</span>
       <tr>
-        <th>children</th>
+        <th>children th</th>
+      </tr>
+      <tr>
+        <td>children td</td>
       </tr>
     </>
   ),
@@ -28,7 +31,8 @@ const defaultProps: ComponentProps<typeof EditorTable> = {
 
 it('renders the children', () => {
   const { getByText } = render(<EditorTable {...defaultProps} />);
-  expect(getByText('children')).toBeVisible();
+  expect(getByText('children th')).toBeVisible();
+  expect(getByText('children td')).toBeVisible();
 });
 
 it('renders the add row button', () => {

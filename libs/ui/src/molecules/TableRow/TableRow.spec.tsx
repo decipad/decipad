@@ -8,7 +8,9 @@ it('renders a table data', () => {
     <table>
       <tbody>
         <TableRow>
-          <TableData>Table Data</TableData>
+          <td>
+            <TableData>Table Data</TableData>
+          </td>
         </TableRow>
       </tbody>
     </table>
@@ -22,7 +24,9 @@ it('renders the remove row button', () => {
     <table>
       <tbody>
         <TableRow>
-          <TableData>Table Data</TableData>
+          <td>
+            <TableData>Table Data</TableData>
+          </td>
         </TableRow>
       </tbody>
     </table>
@@ -38,7 +42,9 @@ describe('onRemove prop', () => {
       <table>
         <tbody>
           <TableRow onRemove={onRemove}>
-            <TableData>Table Data</TableData>
+            <td>
+              <TableData>Table Data</TableData>
+            </td>
           </TableRow>
         </tbody>
       </table>
@@ -56,7 +62,9 @@ describe('readOnly prop', () => {
       <table>
         <tbody>
           <TableRow>
-            <TableData>Table Data</TableData>
+            <td>
+              <TableData>Table Data</TableData>
+            </td>
           </TableRow>
         </tbody>
       </table>
@@ -68,7 +76,9 @@ describe('readOnly prop', () => {
       <table>
         <tbody>
           <TableRow readOnly>
-            <TableData>Table Data</TableData>
+            <td>
+              <TableData>Table Data</TableData>
+            </td>
           </TableRow>
         </tbody>
       </table>
