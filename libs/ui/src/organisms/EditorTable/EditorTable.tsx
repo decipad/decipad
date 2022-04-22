@@ -38,7 +38,7 @@ export const EditorTable: FC<EditorTableProps> = ({
     <DraggableBlock blockKind="editorTable" onDelete={onDelete}>
       <div css={etStyle}>
         {caption}
-        <Table border="all">
+        <Table>
           <thead>{thead}</thead>
           <tbody>{tbody}</tbody>
           <tfoot contentEditable={false}>
