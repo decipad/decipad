@@ -117,7 +117,7 @@ describe('dimensions', () => {
     ).toEqual(Array(3).fill(expect.stringMatching(/.+/)));
     expect(
       dimensions.map((cell) => findParentWithStyle(cell, 'padding')?.padding)
-    ).toEqual(['0px', '0px', '0px']);
+    ).toEqual([undefined, undefined, undefined]);
   });
 
   it('renders no padding on cells of a labelled dimension containing another dimension', async () => {
@@ -142,9 +142,9 @@ describe('dimensions', () => {
       dimensions.map(
         (cell) => findParentWithStyle(cell, 'paddingLeft')?.paddingLeft
       )
-    ).toEqual(['0px', '0px', '0px']);
+    ).toEqual([undefined, undefined, undefined]);
     expect(
       dimensions.map((cell) => findParentWithStyle(cell, 'padding')?.padding)
-    ).toEqual(['0px', '0px', '0px']);
+    ).toEqual([undefined, undefined, undefined]);
   });
 });

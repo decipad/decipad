@@ -1,5 +1,6 @@
-import { FC, ReactNode } from 'react';
-import { css } from '@emotion/react';
+import { ElementType, FC, ReactNode } from 'react';
+import { css, jsx } from '@emotion/react';
+import { PlateComponentAttributes } from '@decipad/editor-types';
 import { cssVar, p12Medium, p14Medium, setCssVar } from '../../primitives';
 import { table } from '../../styles';
 import { tableRowCounter } from '../../utils';
@@ -19,20 +20,11 @@ const tdBaseStyles = css(p14Medium, {
   lineHeight: table.cellLineHeight,
   paddingRight: '12px',
 
-  '&:focus-within': {
-    borderRadius: '6px',
-    boxShadow: `0 0 0 1.5px ${cssVar('normalTextColor')}`,
-    zIndex: 1,
-  },
-
   // Show line numbers on the first cell of each row.
   position: 'relative',
-});
 
-const firstOfTypeStyles = css({
-  paddingLeft: '34px',
   '&:first-of-type': {
-    paddingLeft: lineNumberWidth + 12,
+    paddingLeft: '34px',
   },
   '&:first-of-type::before': {
     ...setCssVar('normalTextColor', cssVar('weakTextColor')),
@@ -55,28 +47,27 @@ const editableStyles = css({
 });
 
 export interface TableDataProps {
-  isFirstOfType?: boolean;
+  as?: ElementType;
   isEditable?: boolean;
   className?: string;
+  attributes?: PlateComponentAttributes;
   children?: ReactNode;
 }
 
 export const TableData = ({
+  as = 'div',
   className,
-  isFirstOfType = false,
   isEditable = false,
+  attributes,
   children,
 }: TableDataProps): ReturnType<FC> => {
-  return (
-    <div
-      css={[
-        tdBaseStyles,
-        isEditable && editableStyles,
-        isFirstOfType && firstOfTypeStyles,
-      ]}
-      className={className}
-    >
-      {children}
-    </div>
+  return jsx(
+    as,
+    {
+      ...(attributes || {}),
+      css: [isEditable && editableStyles, tdBaseStyles],
+      className,
+    },
+    children
   );
 };

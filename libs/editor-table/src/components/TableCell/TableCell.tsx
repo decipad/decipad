@@ -1,7 +1,5 @@
 import { PlateComponent, ELEMENT_TH, ELEMENT_TD } from '@decipad/editor-types';
 import { atoms } from '@decipad/ui';
-import { isFirstChild, usePlateEditorRef } from '@udecode/plate';
-import { ReactEditor } from 'slate-react';
 
 export const TableCell: PlateComponent = ({
   attributes,
@@ -14,14 +12,9 @@ export const TableCell: PlateComponent = ({
       `TableCell is meant to render table cells, not ${element?.type}`
     );
   }
-  const editor = usePlateEditorRef();
-  const path = ReactEditor.findPath(editor, element);
-
   return (
-    <td {...attributes}>
-      <atoms.TableData isFirstOfType={isFirstChild(path)} isEditable>
-        {children}
-      </atoms.TableData>
-    </td>
+    <atoms.TableData as="td" attributes={attributes} isEditable>
+      {children}
+    </atoms.TableData>
   );
 };

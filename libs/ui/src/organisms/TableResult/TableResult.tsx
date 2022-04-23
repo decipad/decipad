@@ -6,13 +6,6 @@ import { TableHeaderRow, TableRow } from '../../molecules';
 import { table } from '../../styles';
 import { CodeResultProps } from '../../types';
 import { isTabularType, toTableHeaderType } from '../../utils';
-import { cssVar } from '../../primitives';
-
-const tdStyles = css({
-  backgroundColor: cssVar('backgroundColor'),
-  minHeight: table.tdMinHeight,
-  padding: 0,
-});
 
 export const TableResult = ({
   parentType,
@@ -48,23 +41,21 @@ export const TableResult = ({
         {Array.from({ length: tableLength }, (_, rowIndex) => (
           <TableRow key={rowIndex} readOnly>
             {value.map((column, colIndex) => (
-              <td key={colIndex} css={tdStyles}>
-                <TableData>
-                  <div
-                    css={[
-                      css(table.getCellWrapperStyles(columnTypes[colIndex])),
-                      colIndex === 0 && table.cellLeftPaddingStyles,
-                    ]}
-                  >
-                    <CodeResult
-                      parentType={type}
-                      type={columnTypes[colIndex]}
-                      value={column[rowIndex]}
-                      variant="block"
-                    />
-                  </div>
-                </TableData>
-              </td>
+              <TableData key={colIndex} as="td">
+                <div
+                  css={[
+                    css(table.getCellWrapperStyles(columnTypes[colIndex])),
+                    colIndex === 0 && table.cellLeftPaddingStyles,
+                  ]}
+                >
+                  <CodeResult
+                    parentType={type}
+                    type={columnTypes[colIndex]}
+                    value={column[rowIndex]}
+                    variant="block"
+                  />
+                </div>
+              </TableData>
             ))}
           </TableRow>
         ))}

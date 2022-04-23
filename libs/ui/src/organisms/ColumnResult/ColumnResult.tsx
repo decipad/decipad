@@ -14,12 +14,6 @@ const rowLabelStyles = css({
   color: cssVar('currentTextColor'),
 });
 
-const tdStyles = css({
-  backgroundColor: cssVar('backgroundColor'),
-  minHeight: table.tdMinHeight,
-  padding: 0,
-});
-
 export const ColumnResult = ({
   parentType,
   type,
@@ -38,34 +32,30 @@ export const ColumnResult = ({
           return (
             <TableRow key={rowIndex} readOnly>
               {labels && (
-                <td css={tdStyles}>
-                  <TableData>
-                    <span css={[rowLabelStyles, table.cellSidePaddingStyles]}>
-                      {labels[rowIndex]}
-                    </span>
-                  </TableData>
-                </td>
-              )}
-              <td css={tdStyles}>
-                <TableData>
-                  <div
-                    css={[
-                      css(table.getCellWrapperStyles(type.cellType)),
-                      // In case there is a nested dimension but no labels (ie. the nested dimension
-                      // will render in the first column), we need to give it some space from the row
-                      // number
-                      !labels && table.cellLeftPaddingStyles,
-                    ]}
-                  >
-                    <CodeResult
-                      parentType={type}
-                      type={cellType}
-                      value={row}
-                      variant="block"
-                    />
-                  </div>
+                <TableData as="td">
+                  <span css={[rowLabelStyles, table.cellSidePaddingStyles]}>
+                    {labels[rowIndex]}
+                  </span>
                 </TableData>
-              </td>
+              )}
+              <TableData as="td">
+                <div
+                  css={[
+                    css(table.getCellWrapperStyles(type.cellType)),
+                    // In case there is a nested dimension but no labels (ie. the nested dimension
+                    // will render in the first column), we need to give it some space from the row
+                    // number
+                    !labels && table.cellLeftPaddingStyles,
+                  ]}
+                >
+                  <CodeResult
+                    parentType={type}
+                    type={cellType}
+                    value={row}
+                    variant="block"
+                  />
+                </div>
+              </TableData>
             </TableRow>
           );
         })}

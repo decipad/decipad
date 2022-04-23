@@ -30,23 +30,21 @@ export const RowResult = ({
         <TableRow readOnly>
           {value.map((col, colIndex) => {
             return (
-              <td key={colIndex}>
-                <TableData>
-                  <div
-                    css={[
-                      css(table.getCellWrapperStyles(rowCellTypes[colIndex])),
-                      colIndex === 0 && table.cellLeftPaddingStyles,
-                    ]}
-                  >
-                    <CodeResult
-                      parentType={type}
-                      type={rowCellTypes[colIndex]}
-                      value={col}
-                      variant="block"
-                    />
-                  </div>
-                </TableData>
-              </td>
+              <TableData as="td" key={colIndex}>
+                <div
+                  css={[
+                    css(table.getCellWrapperStyles(rowCellTypes[colIndex])),
+                    colIndex === 0 && table.cellLeftPaddingStyles,
+                  ]}
+                >
+                  <CodeResult
+                    parentType={type}
+                    type={rowCellTypes[colIndex]}
+                    value={col}
+                    variant="block"
+                  />
+                </div>
+              </TableData>
             );
           })}
         </TableRow>
