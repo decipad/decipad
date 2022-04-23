@@ -134,3 +134,9 @@ export const red900 = color(48, 14, 14);
 // lavender
 //
 export const lavender000 = color(95, 100, 134);
+
+//
+// Opacity
+//
+export const weakOpacity: Opacity = 0.08;
+export const normalOpacity: Opacity = 0.4;

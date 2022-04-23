@@ -83,6 +83,9 @@ const colorNames: Record<ColorId, string> = {
   blue900: 'Blue 900',
 
   lavender000: 'Lavender 000',
+
+  normalOpacity: 'Normal Opacity',
+  weakOpacity: 'Weak Opacity',
 };
 export default {
   title: 'Primitives / Color',
