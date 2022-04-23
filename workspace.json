@@ -251,13 +251,6 @@
             "cwd": "apps/docs"
           }
         },
-        "lint": {
-          "executor": "@nrwl/linter:eslint",
-          "options": {
-            "lintFilePatterns": ["apps/backend/tests/**/*.ts"],
-            "maxWarnings": 0
-          }
-        },
         "test": {
           "executor": "@nrwl/workspace:run-commands",
           "options": {
@@ -1074,33 +1067,6 @@
         }
       }
     },
-    "slate-react-utils": {
-      "root": "libs/slate-react-utils",
-      "sourceRoot": "libs/slate-react-utils/src",
-      "projectType": "library",
-      "targets": {
-        "lint": {
-          "executor": "@nrwl/linter:eslint",
-          "options": {
-            "lintFilePatterns": ["libs/slate-react-utils/**/*.ts"],
-            "maxWarnings": 0
-          }
-        },
-        "typecheck": {
-          "executor": "@nrwl/workspace:run-commands",
-          "options": {
-            "command": "yarn tsc -b libs/slate-react-utils"
-          }
-        },
-        "test": {
-          "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/slate-react-utils"],
-          "options": {
-            "jestConfig": "libs/slate-react-utils/jest.config.js"
-          }
-        }
-      }
-    },
     "editor-language-elements": {
       "root": "libs/editor-language-elements",
       "sourceRoot": "libs/editor-language-elements/src",
@@ -1201,11 +1167,6 @@
           }
         }
       }
-    },
-    "babel-config-editor": {
-      "root": "libs/babel-config-editor",
-      "sourceRoot": "libs/babel-config-editor",
-      "projectType": "library"
     },
     "toast": {
       "root": "libs/toast",
