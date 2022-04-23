@@ -1,6 +1,6 @@
 import { PlateComponent, ELEMENT_TH, ELEMENT_TD } from '@decipad/editor-types';
 import { atoms } from '@decipad/ui';
-import { usePlateEditorRef } from '@udecode/plate';
+import { isFirstChild, usePlateEditorRef } from '@udecode/plate';
 import { ReactEditor } from 'slate-react';
 
 export const TableCell: PlateComponent = ({
@@ -16,10 +16,10 @@ export const TableCell: PlateComponent = ({
   }
   const editor = usePlateEditorRef();
   const path = ReactEditor.findPath(editor, element);
-  const isFirst = path[path.length - 1] === 0;
+
   return (
     <td {...attributes}>
-      <atoms.TableData isFirstOfType={isFirst} isEditable>
+      <atoms.TableData isFirstOfType={isFirstChild(path)} isEditable>
         {children}
       </atoms.TableData>
     </td>
