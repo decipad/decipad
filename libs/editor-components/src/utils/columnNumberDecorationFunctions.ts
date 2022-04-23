@@ -41,7 +41,7 @@ const min: AggregationFunction = (column) => {
   return column.reduce<Fraction | undefined>((localMin, cell: OneResult) => {
     if (isFractionLike(cell)) {
       const f = toFraction(cell);
-      if (localMin === undefined || cell.compare(f) < 0) {
+      if (localMin === undefined || f.compare(localMin) < 0) {
         return cell;
       }
     }
