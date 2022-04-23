@@ -199,7 +199,7 @@ const normalizeTableDataRows = (
 
 const normalizeTableRowColumnCount = (
   editor: Editor,
-  [node, path]: NodeEntry<Element>
+  [, path]: NodeEntry<Element>
 ): boolean => {
   let rowIndex = -1;
   let columnCount = -1;
