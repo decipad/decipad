@@ -26,7 +26,7 @@ const WithProviders: FC<React.PropsWithChildren<unknown>> = ({ children }) => (
   </ClientEventsContext.Provider>
 );
 
-describe.only('Notebook Topbar', () => {
+describe('Notebook Topbar', () => {
   mockConsoleError();
 
   it('renders the try decipad button only for non authenticated userz', () => {
