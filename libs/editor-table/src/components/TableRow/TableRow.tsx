@@ -18,8 +18,8 @@ export const TableRow: PlateComponent = ({ attributes, children, element }) => {
 
   const readOnly = useReadOnly();
 
-  const firstChild = path[path.length - 1] === 1;
-  if (firstChild) {
+  const firstRow = path[path.length - 1] === 1;
+  if (firstRow) {
     return (
       <molecules.TableHeaderRow
         readOnly={readOnly}
