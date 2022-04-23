@@ -72,57 +72,59 @@ export const useTableActions = (
     const tableEntry = Editor.node(editor, path);
     const table = tableEntry[0] as TableRowElement;
     const [, , ...body] = table.children;
-    Transforms.insertNodes<TableHeaderElement>(
-      editor,
-      {
-        id: nanoid(),
-        type: ELEMENT_TH,
-        cellType: { kind: 'string' },
-        children: [{ text: `col${columnCount + 1}` }],
-      } as Node,
-      {
-        at: [...path, 1, columnCount],
-      }
-    );
-
-    body.forEach((_row, rowIndex) => {
-      Transforms.insertNodes<TableCellElement>(
+    Editor.withoutNormalizing(editor, () => {
+      Transforms.insertNodes<TableHeaderElement>(
         editor,
         {
           id: nanoid(),
-          type: ELEMENT_TD,
+          type: ELEMENT_TH,
           cellType: { kind: 'string' },
-          children: [{ text: '' }],
-        } as TableCellElement,
+          children: [{ text: `col${columnCount + 1}` }],
+        } as Node,
         {
-          at: [...path, rowIndex + 2, columnCount],
+          at: [...path, 1, columnCount],
         }
       );
+
+      body.forEach((_row, rowIndex) => {
+        Transforms.insertNodes<TableCellElement>(
+          editor,
+          {
+            id: nanoid(),
+            type: ELEMENT_TD,
+            cellType: { kind: 'string' },
+            children: [{ text: '' }],
+          } as TableCellElement,
+          {
+            at: [...path, rowIndex + 2, columnCount],
+          }
+        );
+      });
     });
   }, [editor, path]);
 
   const onRemoveColumn = useCallback(
     (columnHeaderId: string) => {
-      const [table] = Editor.node(editor, path);
       const headerRowPath = [...path, 1];
-      const headerRowEntry = Editor.node(editor, headerRowPath);
-      const headerRow = headerRowEntry[0] as TableHeaderRowElement;
 
-      const columns = headerRow.children;
+      const columns = Array.from(Node.children(editor, headerRowPath));
       const columnIndex = columns.findIndex(
-        (column) => column.id === columnHeaderId
+        ([column]) => (column as unknown as Element).id === columnHeaderId
       );
 
       if (columnIndex >= 0) {
-        const rows = (table as TableElement).children.slice(1);
-        rows.forEach((_row, rowIndex) => {
-          try {
+        Editor.withoutNormalizing(editor, () => {
+          const children = Array.from(Node.children(editor, path));
+          children.forEach(([, childPath], childIndex) => {
+            if (childIndex === 0) {
+              // caption
+              return;
+            }
+            const cellToDeletePath = [...childPath, columnIndex];
             Transforms.delete(editor, {
-              at: [...path, rowIndex + 1, columnIndex],
+              at: cellToDeletePath,
             });
-          } catch (err) {
-            console.error(err);
-          }
+          });
         });
       }
     },
