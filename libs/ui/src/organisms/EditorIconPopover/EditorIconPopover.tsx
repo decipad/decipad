@@ -68,10 +68,13 @@ const iconsWrapper = css({
   gap: '6px',
 });
 
+const allIcons = iconChoices.map((i) => i.name) as ReadonlyArray<string>;
+type AvailableIcon = typeof allIcons[number];
+
 type EditorIconPopoverProps = {
-  readonly initialIcon?: string;
+  readonly initialIcon?: AvailableIcon;
   readonly initialColor?: string;
-  readonly onChangeIcon?: (newIcon: string) => void;
+  readonly onChangeIcon?: (newIcon: AvailableIcon) => void;
   readonly onChangeColor?: (newColor: string) => void;
 };
 
@@ -127,16 +130,19 @@ export const EditorIconPopover = ({
         </div>
         <div css={iconsWrapper}>
           {iconChoices.map((choice) => (
-            <NotebookIconButton
-              key={choice.name}
-              ariaLabel={choice.name}
-              onClick={() => {
-                setIcon(choice.name);
-                onChangeIcon(choice.name);
-              }}
-            >
-              {choice.icon}
-            </NotebookIconButton>
+            <Popover.Close>
+              <NotebookIconButton
+                key={choice.name}
+                ariaLabel={choice.name}
+                color={iconColor}
+                onClick={() => {
+                  setIcon(choice.name);
+                  onChangeIcon(choice.name);
+                }}
+              >
+                {choice.icon}
+              </NotebookIconButton>
+            </Popover.Close>
           ))}
         </div>
       </Popover.Content>

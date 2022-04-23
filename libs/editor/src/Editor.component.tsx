@@ -18,6 +18,7 @@ import {
   usePlateEditorRef,
 } from '@udecode/plate';
 import { EditorIconPopover } from 'libs/ui/src/organisms';
+import { slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 import { ComponentProps, FC, useCallback, useMemo, useState } from 'react';
 import * as components from './components';
 import * as configuration from './configuration';
@@ -84,7 +85,7 @@ const EditorInternal = ({
       >
         {!editorLoaded && <EditorPlaceholder />}
         <div css={{ display: editorLoaded ? 'unset' : 'none' }}>
-          <div css={{ maxWidth: '580px', margin: '0 auto' }}>
+          <div css={{ maxWidth: `${slimBlockWidth}px`, margin: '0 auto' }}>
             <EditorIconPopover
               initialIcon={iconPopoverProps.initialIcon}
               initialColor={iconPopoverProps.initialColor}
