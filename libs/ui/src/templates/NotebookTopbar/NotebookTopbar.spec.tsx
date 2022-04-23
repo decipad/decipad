@@ -26,10 +26,10 @@ const WithProviders: FC<React.PropsWithChildren<unknown>> = ({ children }) => (
   </ClientEventsContext.Provider>
 );
 
-describe('Notebook Topbar', () => {
+describe.only('Notebook Topbar', () => {
   mockConsoleError();
 
-  it('renders the try decipad button only for non authenticated users', () => {
+  it('renders the try decipad button only for non authenticated userz', () => {
     const { getByText, queryByText, rerender } = render(
       <WithProviders>
         <NotebookTopbar {...props} permission="READ" />

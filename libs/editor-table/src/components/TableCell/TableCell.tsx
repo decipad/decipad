@@ -19,7 +19,9 @@ export const TableCell: PlateComponent = ({
   const isFirst = path[path.length - 1] === 0;
   return (
     <td {...attributes}>
-      <atoms.TableData isFirstOfType={isFirst}>{children}</atoms.TableData>
+      <atoms.TableData isFirstOfType={isFirst} isEditable>
+        {children}
+      </atoms.TableData>
     </td>
   );
 };

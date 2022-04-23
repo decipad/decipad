@@ -72,7 +72,7 @@ describe('dimensions', () => {
     expect(dimensions).toHaveLength(3);
   });
 
-  it('renders labels', async () => {
+  it('renders labelsz', async () => {
     const { container, getAllByRole } = render(
       <ColumnResult {...await runCode(code)} />,
       {
@@ -117,7 +117,7 @@ describe('dimensions', () => {
     ).toEqual(Array(3).fill(expect.stringMatching(/.+/)));
     expect(
       dimensions.map((cell) => findParentWithStyle(cell, 'padding')?.padding)
-    ).toEqual([undefined, undefined, undefined]);
+    ).toEqual(['0px', '0px', '0px']);
   });
 
   it('renders no padding on cells of a labelled dimension containing another dimension', async () => {
@@ -142,9 +142,9 @@ describe('dimensions', () => {
       dimensions.map(
         (cell) => findParentWithStyle(cell, 'paddingLeft')?.paddingLeft
       )
-    ).toEqual([undefined, undefined, undefined]);
+    ).toEqual(['0px', '0px', '0px']);
     expect(
       dimensions.map((cell) => findParentWithStyle(cell, 'padding')?.padding)
-    ).toEqual([undefined, undefined, undefined]);
+    ).toEqual(['0px', '0px', '0px']);
   });
 });

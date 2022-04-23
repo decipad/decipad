@@ -18,7 +18,6 @@ const tdBaseStyles = css(p14Medium, {
 
   lineHeight: table.cellLineHeight,
   paddingRight: '12px',
-  paddingLeft: '12px',
 
   '&:focus-within': {
     borderRadius: '6px',
@@ -31,7 +30,7 @@ const tdBaseStyles = css(p14Medium, {
 });
 
 const firstOfTypeStyles = css({
-  paddingLeft: '48px',
+  paddingLeft: '34px',
   '&:first-of-type': {
     paddingLeft: lineNumberWidth + 12,
   },
@@ -51,8 +50,13 @@ const firstOfTypeStyles = css({
   },
 });
 
+const editableStyles = css({
+  paddingLeft: '12px',
+});
+
 export interface TableDataProps {
   isFirstOfType?: boolean;
+  isEditable?: boolean;
   className?: string;
   children?: ReactNode;
 }
@@ -60,11 +64,16 @@ export interface TableDataProps {
 export const TableData = ({
   className,
   isFirstOfType = false,
+  isEditable = false,
   children,
 }: TableDataProps): ReturnType<FC> => {
   return (
     <div
-      css={[tdBaseStyles, isFirstOfType && firstOfTypeStyles]}
+      css={[
+        tdBaseStyles,
+        isEditable && editableStyles,
+        isFirstOfType && firstOfTypeStyles,
+      ]}
       className={className}
     >
       {children}

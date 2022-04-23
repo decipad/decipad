@@ -24,7 +24,7 @@ interface EditorTableProps {
   readonly onAddRow?: () => void;
   readonly onDelete?: () => void;
   readonly columns: Column[];
-  readonly children: ReactNode;
+  readonly children?: ReactNode;
 }
 
 export const EditorTable: FC<EditorTableProps> = ({

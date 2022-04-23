@@ -67,9 +67,9 @@ describe('dimensions', () => {
       dimensions.map(
         (cell) => findParentWithStyle(cell, 'paddingLeft')?.paddingLeft
       )
-    ).toEqual([expect.stringMatching(/.+/), undefined]);
+    ).toEqual([expect.stringMatching(/.+/), '0px']);
     expect(
       dimensions.map((cell) => findParentWithStyle(cell, 'padding')?.padding)
-    ).toEqual([undefined, undefined]);
+    ).toEqual(['0px', '0px']);
   });
 });
