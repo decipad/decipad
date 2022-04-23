@@ -21,7 +21,7 @@ const iconSize = css({
 type IconButtonProps = {
   readonly onClick?: () => void;
   readonly children: ReactNode;
-  readonly ariaLabel: string;
+  readonly ariaLabel?: string;
 };
 
 export const NotebookIconButton: FC<IconButtonProps> = ({
