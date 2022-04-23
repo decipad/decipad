@@ -82,6 +82,10 @@ const colorNames: Record<ColorId, string> = {
   blue800: 'Blue 800',
   blue900: 'Blue 900',
 
+  sun500: 'Color Swatch Sun 500',
+  sun700: 'Color Swatch Sun 700',
+  sun900: 'Color Swatch Sun 900',
+
   lavender000: 'Lavender 000',
 };
 export default {

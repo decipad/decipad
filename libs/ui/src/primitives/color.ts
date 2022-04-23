@@ -131,6 +131,13 @@ export const red800 = color(96, 28, 28);
 export const red900 = color(48, 14, 14);
 
 //
+// sun
+//
+export const sun500 = color(255, 220, 66);
+export const sun700 = color(131, 116, 36);
+export const sun900 = color(77, 67, 15);
+
+//
 // lavender
 //
 export const lavender000 = color(95, 100, 134);

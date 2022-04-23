@@ -12,6 +12,7 @@ import {
   orange500,
   red500,
   white,
+  sun500,
 } from './color';
 
 export interface CssVariables {
@@ -39,6 +40,8 @@ export interface CssVariables {
   readonly normalTextColor: Property.Color;
   readonly strongTextColor: Property.Color;
 
+  readonly textHighlightColor: Property.Color;
+
   readonly currentTextColor: Property.Color;
 }
 const defaults: CssVariables = {
@@ -53,6 +56,8 @@ const defaults: CssVariables = {
   highlightColor: grey100.rgb,
   strongHighlightColor: grey200.rgb,
   strongerHighlightColor: grey300.rgb,
+
+  textHighlightColor: sun500.rgb,
 
   weakerTextColor: grey400.rgb,
   weakTextColor: grey500.rgb,

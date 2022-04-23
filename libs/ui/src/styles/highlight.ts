@@ -6,10 +6,7 @@ export const lineHeight = '36px';
 export const highlightStyles: CSSObject = {
   ...highlight,
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
-  //
-  // should be `weakSun`, pending on PR-1128
-  //
-  backgroundColor: cssVar('successColor'),
+  backgroundColor: cssVar('textHighlightColor'),
   fontWeight: 500,
   fontSize: '13px',
 };
