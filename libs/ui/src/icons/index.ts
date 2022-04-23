@@ -17,6 +17,8 @@ export { Callout } from './Callout/Callout';
 export { Car } from './Car/Car';
 export { Card } from './Card/Card';
 export { Caret } from './Caret/Caret';
+export { Chat } from './Chat/Chat';
+export { Check } from './Check/Check';
 export { Chart } from './Chart/Chart';
 export { Chat } from './Chat/Chat';
 export { Check } from './Check/Check';
