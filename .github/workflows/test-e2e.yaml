@@ -24,15 +24,6 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
 
-      - name: Cache yarn
-        id: yarn-cache
-        uses: actions/cache@v3
-        with:
-          path: ~/.cache/yarn
-          key: yarn-cache-${{ hashFiles('yarn.lock') }}
-          restore-keys: |
-            yarn-cache-
-
       - name: Install
         run: yarn install
 

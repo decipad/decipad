@@ -24,7 +24,7 @@ interface EditorTableProps {
   readonly onAddRow?: () => void;
   readonly onDelete?: () => void;
   readonly columns: Column[];
-  readonly children: ReactNode;
+  readonly children?: ReactNode;
 }
 
 export const EditorTable: FC<EditorTableProps> = ({
@@ -47,14 +47,6 @@ export const EditorTable: FC<EditorTableProps> = ({
               onAddRow={onAddRow}
             />
           </tfoot>
-          <colgroup contentEditable={false}>
-            {columns.map((column, columnIndex) => (
-              <col
-                key={columnIndex}
-                css={{ width: column.width || 'auto' }}
-              ></col>
-            ))}
-          </colgroup>
         </Table>
       </div>
     </DraggableBlock>

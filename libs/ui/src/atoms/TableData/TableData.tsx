@@ -1,4 +1,4 @@
-import React, { ElementType, FC, ReactNode } from 'react';
+import { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
 import { cssVar, p12Medium, p14Medium, setCssVar } from '../../primitives';
 import { table } from '../../styles';
@@ -17,7 +17,7 @@ const tdBaseStyles = css(p14Medium, {
   verticalAlign: 'middle',
 
   lineHeight: table.cellLineHeight,
-  marginLeft: '12px',
+  paddingRight: '12px',
 
   '&:focus-within': {
     borderRadius: '6px',
@@ -27,8 +27,12 @@ const tdBaseStyles = css(p14Medium, {
 
   // Show line numbers on the first cell of each row.
   position: 'relative',
+});
+
+const firstOfTypeStyles = css({
+  paddingLeft: '34px',
   '&:first-of-type': {
-    paddingLeft: lineNumberWidth,
+    paddingLeft: lineNumberWidth + 12,
   },
   '&:first-of-type::before': {
     ...setCssVar('normalTextColor', cssVar('weakTextColor')),
@@ -46,16 +50,33 @@ const tdBaseStyles = css(p14Medium, {
   },
 });
 
+const editableStyles = css({
+  paddingLeft: '12px',
+});
+
 export interface TableDataProps {
-  as?: ElementType;
+  isFirstOfType?: boolean;
+  isEditable?: boolean;
   className?: string;
   children?: ReactNode;
 }
 
 export const TableData = ({
-  as = 'td',
   className,
+  isFirstOfType = false,
+  isEditable = false,
   children,
 }: TableDataProps): ReturnType<FC> => {
-  return React.createElement(as, { css: tdBaseStyles, className, children });
+  return (
+    <div
+      css={[
+        tdBaseStyles,
+        isEditable && editableStyles,
+        isFirstOfType && firstOfTypeStyles,
+      ]}
+      className={className}
+    >
+      {children}
+    </div>
+  );
 };

@@ -26,7 +26,7 @@ export const ELEMENT_PLOT = 'plot';
 export const ELEMENT_INPUT = 'input';
 
 // tables
-export const ELEMENT_TABLE_INPUT = 'table-input';
+export const ELEMENT_TABLE_INPUT = 'table-input'; // legacy
 export const ELEMENT_TABLE = 'table';
 export const ELEMENT_TABLE_CAPTION = 'table-caption';
 export const ELEMENT_TR = 'tr';

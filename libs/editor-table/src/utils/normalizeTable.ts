@@ -167,12 +167,10 @@ const normalizeTableDataCell = (
 
 const normalizeTableDataRow = (
   editor: Editor,
-  [node, path]: NodeEntry<TableRowElement>
+  [, path]: NodeEntry<TableRowElement>
 ): boolean => {
-  let cellIndex = -1;
-  for (const cell of node.children as BaseElement[]) {
-    cellIndex += 1;
-    if (normalizeTableDataCell(editor, [cell, [...path, cellIndex]])) {
+  for (const [cell, cellPath] of Node.children(editor, path)) {
+    if (normalizeTableDataCell(editor, [cell as BaseElement, cellPath])) {
       return true;
     }
   }
@@ -181,13 +179,12 @@ const normalizeTableDataRow = (
 
 const normalizeTableDataRows = (
   editor: Editor,
-  [node, path]: NodeEntry<Element>
+  [, path]: NodeEntry<Element>
 ): boolean => {
-  let rowIndex = 1;
-  for (const row of node.children.slice(2) as BaseElement[]) {
-    rowIndex += 1;
-    const rowPath = [...path, rowIndex];
-    if (row.type !== ELEMENT_TR) {
+  for (const [row, rowPath] of Array.from(Node.children(editor, path)).slice(
+    2
+  )) {
+    if ((row as BaseElement).type !== ELEMENT_TR) {
       Transforms.setNodes(editor, { type: ELEMENT_TR } as Partial<Node>, {
         at: rowPath,
       });
@@ -202,11 +199,13 @@ const normalizeTableDataRows = (
 
 const normalizeTableRowColumnCount = (
   editor: Editor,
-  [node, path]: NodeEntry<Element>
+  [, path]: NodeEntry<Element>
 ): boolean => {
   let rowIndex = -1;
   let columnCount = -1;
-  for (const row of node.children.slice(1)) {
+  for (const [row, rowPath] of Array.from(Node.children(editor, path)).slice(
+    1
+  )) {
     rowIndex += 1;
     if (!Element.isElement(row)) {
       return false;
@@ -216,12 +215,12 @@ const normalizeTableRowColumnCount = (
       columnCount = rowChildCount;
     } else if (columnCount >= 0) {
       if (rowChildCount > columnCount) {
-        const deleteAt = [...path, rowIndex + 1, columnCount];
+        const deleteAt = [...rowPath, columnCount];
         Transforms.delete(editor, { at: deleteAt });
         return true;
       }
       if (rowChildCount < columnCount) {
-        const insertAt = [...path, rowIndex + 1, rowChildCount];
+        const insertAt = [...rowPath, rowChildCount];
         Transforms.insertNodes(
           editor,
           {

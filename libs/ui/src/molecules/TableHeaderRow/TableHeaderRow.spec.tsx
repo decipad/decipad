@@ -10,7 +10,9 @@ it('renders a table data', () => {
     <table>
       <tbody>
         <TableHeaderRow>
-          <TableHeader type={getStringType()}>Table Data</TableHeader>
+          <th>
+            <TableHeader type={getStringType()}>Table Data</TableHeader>
+          </th>
         </TableHeaderRow>
       </tbody>
     </table>
@@ -24,7 +26,9 @@ it('renders the add new column button', () => {
     <table>
       <tbody>
         <TableHeaderRow>
-          <TableColumnHeader readOnly={false} type={getStringType()} />
+          <th>
+            <TableColumnHeader readOnly={false} type={getStringType()} />
+          </th>
         </TableHeaderRow>
       </tbody>
     </table>
@@ -40,7 +44,9 @@ describe('onAddColumn prop', () => {
       <table>
         <tbody>
           <TableHeaderRow onAddColumn={onAddColumn}>
-            <TableColumnHeader readOnly={false} type={getStringType()} />
+            <th>
+              <TableColumnHeader readOnly={false} type={getStringType()} />
+            </th>
           </TableHeaderRow>
         </tbody>
       </table>
@@ -58,7 +64,9 @@ describe('actionsColumn prop', () => {
       <table>
         <tbody>
           <TableHeaderRow>
-            <TableHeader type={getStringType()}>Table Data</TableHeader>
+            <th>
+              <TableHeader type={getStringType()}>Table Data</TableHeader>
+            </th>
           </TableHeaderRow>
         </tbody>
       </table>
@@ -73,7 +81,9 @@ describe('actionsColumn prop', () => {
         <table>
           <tbody>
             <TableHeaderRow actionsColumn={false}>
-              <TableHeader type={getStringType()}>Table Data</TableHeader>
+              <th>
+                <TableHeader type={getStringType()}>Table Data</TableHeader>
+              </th>
             </TableHeaderRow>
           </tbody>
         </table>
@@ -90,7 +100,9 @@ describe('readOnly prop', () => {
       <table>
         <tbody>
           <TableHeaderRow readOnly>
-            <TableHeader type={getStringType()}>Table Data</TableHeader>
+            <th>
+              <TableHeader type={getStringType()}>Table Data</TableHeader>
+            </th>
           </TableHeaderRow>
         </tbody>
       </table>

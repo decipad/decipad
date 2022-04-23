@@ -5,9 +5,11 @@ import { PlateComponentAttributes } from '@decipad/editor-types';
 import { TableData } from '../../atoms';
 import { Minus } from '../../icons';
 import { table } from '../../styles';
+import { cssVar } from '../../primitives';
 
 const tdStyles = css({
   // Each row is as tall as the tallest cell, so our rows are at least this high.
+  backgroundColor: cssVar('backgroundColor'),
   minHeight: table.tdMinHeight,
   padding: 0,
 });
@@ -51,13 +53,15 @@ export const TableRow = ({
     >
       {children}
       {!readOnly && (
-        <TableData css={tdStyles}>
-          <button css={buttonStyles} onClick={onRemove}>
-            <span css={iconWrapperStyles}>
-              <Minus />
-            </span>
-          </button>
-        </TableData>
+        <td css={tdStyles}>
+          <TableData>
+            <button css={buttonStyles} onClick={onRemove}>
+              <span css={iconWrapperStyles}>
+                <Minus />
+              </span>
+            </button>
+          </TableData>
+        </td>
       )}
     </tr>
   );

@@ -12,15 +12,19 @@ it('renders the row number on the first cell', async () => {
     <table>
       <tbody>
         <tr>
-          <TableData>Td Element</TableData>
-          <TableData>Td Element2</TableData>
+          <td>
+            <TableData isFirstOfType>Td Element</TableData>
+          </td>
+          <td>
+            <TableData>Td Element2</TableData>
+          </td>
         </tr>
       </tbody>
     </table>
   );
   const { select } = await domToPlaywright(page, document);
 
-  const tableDataElement = getByText('Td Element').closest('td')!;
+  const tableDataElement = getByText('Td Element').closest('div')!;
 
   const { content } = await page.$eval(select(tableDataElement), (elem) =>
     getComputedStyle(elem, ':before')
@@ -34,15 +38,19 @@ it('does not render the row number on the second cell', async () => {
     <table>
       <tbody>
         <tr>
-          <TableData>Td Element</TableData>
-          <TableData>Td Element2</TableData>
+          <th>
+            <TableData isFirstOfType>Td Element</TableData>
+          </th>
+          <th>
+            <TableData>Td Element2</TableData>
+          </th>
         </tr>
       </tbody>
     </table>
   );
   const { select } = await domToPlaywright(page, document);
 
-  const tableDataElement = getByText('Td Element2').closest('td')!;
+  const tableDataElement = getByText('Td Element2').closest('div')!;
 
   const { content } = await page.$eval(select(tableDataElement), (elem) =>
     getComputedStyle(elem, ':before')

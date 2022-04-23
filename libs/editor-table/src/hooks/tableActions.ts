@@ -103,21 +103,22 @@ export const useTableActions = (
 
   const onRemoveColumn = useCallback(
     (columnHeaderId: string) => {
+      const [table] = Editor.node(editor, path);
       const headerRowPath = [...path, 1];
       const headerRowEntry = Editor.node(editor, headerRowPath);
       const headerRow = headerRowEntry[0] as TableHeaderRowElement;
 
-      const [table] = Editor.node(editor, path);
-      const rows = (table as TableElement).children;
       const columns = headerRow.children;
       const columnIndex = columns.findIndex(
         (column) => column.id === columnHeaderId
       );
+
       if (columnIndex >= 0) {
+        const rows = (table as TableElement).children.slice(1);
         rows.forEach((_row, rowIndex) => {
           try {
             Transforms.delete(editor, {
-              at: [...path, rowIndex, columnIndex],
+              at: [...path, rowIndex + 1, columnIndex],
             });
           } catch (err) {
             console.error(err);

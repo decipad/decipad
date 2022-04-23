@@ -18,12 +18,11 @@ export const RowResult = ({
       <thead>
         <TableHeaderRow readOnly>
           {rowCellNames.map((columnName, colIndex) => (
-            <TableHeader
-              key={colIndex}
-              type={toTableHeaderType(rowCellTypes[colIndex])}
-            >
-              {columnName}
-            </TableHeader>
+            <th key={colIndex}>
+              <TableHeader type={toTableHeaderType(rowCellTypes[colIndex])}>
+                {columnName}
+              </TableHeader>
+            </th>
           ))}
         </TableHeaderRow>
       </thead>
@@ -31,21 +30,23 @@ export const RowResult = ({
         <TableRow readOnly>
           {value.map((col, colIndex) => {
             return (
-              <TableData key={colIndex}>
-                <div
-                  css={[
-                    css(table.getCellWrapperStyles(rowCellTypes[colIndex])),
-                    colIndex === 0 && table.cellLeftPaddingStyles,
-                  ]}
-                >
-                  <CodeResult
-                    parentType={type}
-                    type={rowCellTypes[colIndex]}
-                    value={col}
-                    variant="block"
-                  />
-                </div>
-              </TableData>
+              <td key={colIndex}>
+                <TableData>
+                  <div
+                    css={[
+                      css(table.getCellWrapperStyles(rowCellTypes[colIndex])),
+                      colIndex === 0 && table.cellLeftPaddingStyles,
+                    ]}
+                  >
+                    <CodeResult
+                      parentType={type}
+                      type={rowCellTypes[colIndex]}
+                      value={col}
+                      variant="block"
+                    />
+                  </div>
+                </TableData>
+              </td>
             );
           })}
         </TableRow>
