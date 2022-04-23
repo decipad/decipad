@@ -3,8 +3,6 @@ import { ReactNode } from 'react';
 import { highlight } from '../../styles';
 
 const styles = css(highlight.highlightStyles, {
-  margin: '0 6px',
-  padding: `4px`,
   borderRadius: '4px',
 });
 
