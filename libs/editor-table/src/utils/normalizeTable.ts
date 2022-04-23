@@ -7,6 +7,7 @@ import {
   TableRowElement,
   TableElement,
   ELEMENT_TABLE_CAPTION,
+  isElement,
 } from '@decipad/editor-types';
 import {
   Descendant,
@@ -30,6 +31,7 @@ const normalizeTableStructure = (
     Transforms.insertNodes(
       editor,
       {
+        id: node.id,
         type: ELEMENT_TABLE_CAPTION,
         children: [{ text: '' }],
       } as unknown as Node,
@@ -80,12 +82,47 @@ const normalizeTableStructure = (
   return false;
 };
 
+const normalizeTableCaption = (
+  editor: Editor,
+  [caption, path]: NodeEntry
+): boolean => {
+  if (Text.isText(caption)) {
+    Transforms.wrapNodes(
+      editor,
+      {
+        type: ELEMENT_TABLE_CAPTION,
+        children: [caption],
+      } as BaseElement,
+      {
+        at: path,
+      }
+    );
+    return true;
+  }
+  return false;
+};
+
 const normalizeTableHeaderCell = (
   editor: Editor,
   path: Path,
   th: BaseElement
 ): boolean => {
-  if (th.type !== ELEMENT_TH) {
+  if (Text.isText(th)) {
+    Transforms.wrapNodes(
+      editor,
+      {
+        id: th.id,
+        type: ELEMENT_TABLE_CAPTION,
+        children: [th],
+      } as BaseElement,
+      {
+        at: path,
+      }
+    );
+    return true;
+  }
+
+  if (isElement(th) && th.type !== ELEMENT_TH) {
     const replaceWith: Partial<TableHeaderElement> = {
       type: ELEMENT_TH,
     };
@@ -146,6 +183,21 @@ const normalizeTableDataCell = (
   editor: Editor,
   [node, path]: NodeEntry<BaseElement>
 ): boolean => {
+  if (Text.isText(node)) {
+    Transforms.wrapNodes(
+      editor,
+      {
+        id: node.id,
+        type: ELEMENT_TD,
+        children: [node],
+      } as BaseElement,
+      {
+        at: path,
+      }
+    );
+    return true;
+  }
+
   if (node.type !== ELEMENT_TD) {
     Transforms.setNodes(editor, { type: ELEMENT_TD } as Partial<Node>, {
       at: path,
@@ -266,6 +318,7 @@ export const normalizeTable = (
 ): boolean => {
   return (
     normalizeTableStructure(editor, entry) ||
+    normalizeTableCaption(editor, entry) ||
     normalizeTableHeaderRow(editor, entry) ||
     normalizeTableDataRows(editor, entry) ||
     normalizeTableRowColumnCount(editor, entry) ||
