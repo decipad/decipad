@@ -14,6 +14,12 @@ const rowLabelStyles = css({
   color: cssVar('currentTextColor'),
 });
 
+const tdStyles = css({
+  backgroundColor: cssVar('backgroundColor'),
+  minHeight: table.tdMinHeight,
+  padding: 0,
+});
+
 export const ColumnResult = ({
   parentType,
   type,
@@ -32,7 +38,7 @@ export const ColumnResult = ({
           return (
             <TableRow key={rowIndex} readOnly>
               {labels && (
-                <td>
+                <td css={tdStyles}>
                   <TableData>
                     <span css={[rowLabelStyles, table.cellSidePaddingStyles]}>
                       {labels[rowIndex]}
@@ -40,7 +46,7 @@ export const ColumnResult = ({
                   </TableData>
                 </td>
               )}
-              <td>
+              <td css={tdStyles}>
                 <TableData>
                   <div
                     css={[

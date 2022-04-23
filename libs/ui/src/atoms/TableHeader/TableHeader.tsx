@@ -20,7 +20,6 @@ const columnStyles = css(p13Medium, {
   boxShadow: `inset 0px -2px 0px ${cssVar('strongHighlightColor')}`,
 
   minHeight: table.thMinHeight,
-  minWidth: table.thMinWidth,
   paddingLeft: table.cellSidePadding,
   paddingRight: '8px',
   verticalAlign: 'middle',
