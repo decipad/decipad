@@ -42,12 +42,6 @@ describe('load notebook', () => {
     ).toBeDefined();
 
     expect(await page.$('text=756,869,701')).toBeDefined();
-
-    // todo: remove this. it adds 5 seconds to each run. help?
-    await page.waitForTimeout(5000);
-    expect(await page.title()).toContain(
-      'Negotiating your VC first priced round as a founder'
-    );
   });
 
   it('old-style URLs work and pass on search params', async () => {

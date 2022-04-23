@@ -119,33 +119,40 @@ export const Notebook = (): ReturnType<FC> => {
   }
 
   return (
-    <NotebookPage
-      notebook={
-        <Editor
-          notebookId={notebookId}
-          readOnly={notebookReadOnly}
-          authSecret={secret}
-        />
-      }
-      topbar={
-        <NotebookTopbar
-          workspaceName={notebook.workspace.name}
-          notebookName={
-            notebook.name === '' ? '<unnamed-notebook>' : notebook.name
-          }
-          workspaceHref={
-            workspacesRoute({}).workspace({
-              workspaceId: notebook.workspace.id,
-            }).$
-          }
-          usersWithAccess={notebook.access.users}
-          permission={notebook.myPermissionType}
-          link={notebookUrlWithSecret}
-          sharingActive={sharingActive}
-          onToggleShare={onShareToggleClick}
-          onDuplicateNotebook={onDuplicateNotebook}
-        />
-      }
-    />
+    <div>
+      <Head>
+        <title>
+          {notebook.name ? notebook.name : 'Make sense of numbers'} — Decipad
+        </title>
+      </Head>
+      <NotebookPage
+        notebook={
+          <Editor
+            notebookId={notebookId}
+            readOnly={notebookReadOnly}
+            authSecret={secret}
+          />
+        }
+        topbar={
+          <NotebookTopbar
+            workspaceName={notebook.workspace.name}
+            notebookName={
+              notebook.name === '' ? '<unnamed-notebook>' : notebook.name
+            }
+            workspaceHref={
+              workspacesRoute({}).workspace({
+                workspaceId: notebook.workspace.id,
+              }).$
+            }
+            usersWithAccess={notebook.access.users}
+            permission={notebook.myPermissionType}
+            link={notebookUrlWithSecret}
+            sharingActive={sharingActive}
+            onToggleShare={onShareToggleClick}
+            onDuplicateNotebook={onDuplicateNotebook}
+          />
+        }
+      />
+    </div>
   );
 };
