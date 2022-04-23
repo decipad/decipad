@@ -12,6 +12,7 @@ const buttonStyles = css({
   justifyContent: 'center',
   height: '100%',
   width: '100%',
+  paddingLeft: '12px',
 });
 
 const iconWrapperStyles = css({
