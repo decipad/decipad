@@ -18,9 +18,9 @@ export const createPreventEnterToCreateCellPlugin =
           }
           event.stopPropagation();
           event.preventDefault();
-          return false;
+          return true;
         }
       }
-      return true;
+      return false;
     },
   });
