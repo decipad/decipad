@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { baseSwatches, getIcon } from '../../primitives';
+import { getIcon } from '../../icons/icons';
+import { baseSwatches } from '../../primitives';
 import { IconPopover } from './IconPopover';
 
 const trigger = <span>{getIcon('Refresh')}</span>;

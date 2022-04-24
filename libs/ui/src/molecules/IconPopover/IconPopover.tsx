@@ -4,6 +4,7 @@ import * as Popover from '@radix-ui/react-popover';
 import { FC, ReactNode, useState } from 'react';
 import { ColorPicker, Divider, NotebookIconButton } from '../../atoms';
 import { Close } from '../../icons';
+import { AvailableIcon, iconChoices } from '../../icons/icons';
 import {
   baseSwatches,
   cssVar,
@@ -12,8 +13,6 @@ import {
   p13Medium,
   setCssVar,
   swatchNames,
-  iconChoices,
-  AvailableIcon,
   AvailableColor,
 } from '../../primitives';
 

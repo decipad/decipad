@@ -1,6 +1,6 @@
 import { Meta, Story } from '@storybook/react';
 import { ComponentProps } from 'react';
-import { getIcon } from '../../primitives';
+import { getIcon } from '../../icons/icons';
 import { IconPopover } from './IconPopover';
 
 const trigger = <span>{getIcon('Refresh')}</span>;

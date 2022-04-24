@@ -39,7 +39,7 @@ import {
   Virus,
   Wallet,
   World,
-} from '../icons';
+} from '.';
 
 export type AvailableIcon =
   | 'Announcement'

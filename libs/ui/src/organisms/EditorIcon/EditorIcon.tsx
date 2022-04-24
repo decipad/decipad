@@ -1,10 +1,10 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, useState } from 'react';
+import { AvailableIcon, getIcon } from '../../icons/icons';
 import { IconPopover } from '../../molecules/IconPopover/IconPopover';
 import {
   AvailableColor,
-  AvailableIcon,
   baseSwatches,
   black,
   setCssVar,
@@ -39,7 +39,7 @@ export const EditorIcon = ({
   saveIcon = noop,
   saveColor = noop,
 }: EditorIconProps): ReturnType<FC> => {
-  const [, setIcon] = useState(initialIcon as AvailableIcon);
+  const [icon, setIcon] = useState(initialIcon as AvailableIcon);
   const [color, setColor] = useState(initialColor as AvailableColor);
   return (
     <IconPopover
@@ -57,7 +57,7 @@ export const EditorIcon = ({
         <button
           css={[iconWrapper, { backgroundColor: baseSwatches[color].rgb }]}
         >
-          <div css={iconSize}>getIcon(icon)</div>
+          <div css={iconSize}>{getIcon(icon)}</div>
         </button>
       }
     />

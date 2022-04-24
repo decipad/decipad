@@ -23,7 +23,8 @@ import {
   NotebookPage,
   NotebookTopbar,
 } from '@decipad/ui';
-import { AvailableColor, AvailableIcon } from 'libs/ui/src/primitives';
+import { AvailableIcon } from 'libs/ui/src/icons/icons';
+import { AvailableColor } from 'libs/ui/src/primitives';
 import Head from 'next/head';
 import { FC, useEffect, useState } from 'react';
 import { useHistory, useLocation } from 'react-router-dom';
