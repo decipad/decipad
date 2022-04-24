@@ -1,36 +1,21 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import * as Popover from '@radix-ui/react-popover';
-import { FC, useState } from 'react';
+import { FC, ReactNode, useState } from 'react';
 import { ColorPicker, Divider, NotebookIconButton } from '../../atoms';
 import { Close } from '../../icons';
 import {
   baseSwatches,
-  black,
   cssVar,
   grey500,
   grey600,
   p13Medium,
   setCssVar,
-  shortAnimationDuration,
   swatchNames,
+  iconChoices,
+  AvailableIcon,
+  AvailableColor,
 } from '../../primitives';
-import { iconChoices } from './iconChoices';
-
-const iconWrapper = css({
-  width: '32px',
-  height: '32px',
-  display: 'grid',
-  placeItems: 'center',
-  borderRadius: '6px',
-  transition: `background-color ${shortAnimationDuration} ease-out`,
-});
-
-const iconSize = css({
-  ...setCssVar('currentTextColor', black.rgb),
-  height: '24px',
-  width: '24px',
-});
 
 const contentWrapper = css({
   marginTop: '6px',
@@ -67,34 +52,27 @@ const iconsWrapper = css({
   gap: '6px',
 });
 
-const allIcons = iconChoices.map((i) => i.name) as ReadonlyArray<string>;
-type AvailableIcon = typeof allIcons[number];
-
-type EditorIconPopoverProps = {
+type IconPopoverProps = {
   readonly initialIcon?: AvailableIcon;
-  readonly initialColor?: string;
+  readonly initialColor?: AvailableColor;
+  readonly trigger: ReactNode;
   readonly onChangeIcon?: (newIcon: AvailableIcon) => void;
-  readonly onChangeColor?: (newColor: string) => void;
+  readonly onChangeColor?: (newColor: AvailableColor) => void;
 };
 
-export const EditorIconPopover = ({
+export const IconPopover = ({
   initialIcon = 'Rocket',
   initialColor = 'Catskill',
+  trigger,
   onChangeIcon = noop,
   onChangeColor = noop,
-}: EditorIconPopoverProps): ReturnType<FC> => {
-  const [icon, setIcon] = useState(initialIcon);
+}: IconPopoverProps): ReturnType<FC> => {
+  const [, setIcon] = useState(initialIcon);
   const [iconColor, setIconColor] = useState(baseSwatches[initialColor]);
 
   return (
     <Popover.Root>
-      <Popover.Trigger asChild>
-        <button css={[iconWrapper, { backgroundColor: iconColor.rgb }]}>
-          <div css={iconSize}>
-            {iconChoices.find(({ name }) => name === icon)?.icon}
-          </div>
-        </button>
-      </Popover.Trigger>
+      <Popover.Trigger asChild>{trigger}</Popover.Trigger>
       <Popover.Content css={contentWrapper}>
         <div css={contentHeaderWrapper}>
           <h2 css={contentHeaderText}>Pick a style</h2>

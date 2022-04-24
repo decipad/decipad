@@ -39,10 +39,52 @@ import {
   Virus,
   Wallet,
   World,
-} from '../../icons';
+} from '../icons';
+
+export type AvailableIcon =
+  | 'Announcement'
+  | 'Heart'
+  | 'Pin'
+  | 'Shopping Cart'
+  | 'Coffee Mug'
+  | 'World'
+  | 'Bank'
+  | 'Annotation Warning'
+  | 'Frame'
+  | 'Dollar Circle'
+  | 'Wallet'
+  | 'Star'
+  | 'Crown'
+  | 'Battery'
+  | 'Happy'
+  | 'Key'
+  | 'Moon'
+  | 'Refresh'
+  | 'Health'
+  | 'Card'
+  | 'Music'
+  | 'Movie'
+  | 'People'
+  | 'Server'
+  | 'Leaf'
+  | 'Clock'
+  | 'Percentage'
+  | 'Bolt'
+  | 'Car'
+  | 'Message'
+  | 'Sunrise'
+  | 'Compass'
+  | 'Trophy'
+  | 'Virus'
+  | 'Plane'
+  | 'Education'
+  | 'Spider'
+  | 'Rocket'
+  | 'Sparkles'
+  | 'Beach';
 
 type IconsType = {
-  name: string;
+  name: AvailableIcon;
   icon: JSX.Element;
 }[];
 
@@ -208,3 +250,9 @@ export const iconChoices: IconsType = [
     icon: <Beach />,
   },
 ];
+
+export function getIcon(icon: AvailableIcon): JSX.Element {
+  return (
+    iconChoices.find(({ name }) => name === icon)?.icon || iconChoices[0].icon
+  );
+}

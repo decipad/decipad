@@ -17,8 +17,8 @@ import {
   TEditor,
   usePlateEditorRef,
 } from '@udecode/plate';
-import { EditorIconPopover } from 'libs/ui/src/organisms';
 import { slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
+import { EditorIcon } from 'libs/ui/src/organisms';
 import { ComponentProps, FC, useCallback, useMemo, useState } from 'react';
 import * as components from './components';
 import * as configuration from './configuration';
@@ -28,7 +28,7 @@ export interface EditorProps {
   notebookId: string;
   readOnly: boolean;
   authSecret?: string;
-  iconPopoverProps?: ComponentProps<typeof EditorIconPopover>;
+  iconPopoverProps?: ComponentProps<typeof EditorIcon>;
 }
 
 const EditorInternal = ({
@@ -86,11 +86,11 @@ const EditorInternal = ({
         {!editorLoaded && <EditorPlaceholder />}
         <div css={{ display: editorLoaded ? 'unset' : 'none' }}>
           <div css={{ maxWidth: `${slimBlockWidth}px`, margin: '0 auto' }}>
-            <EditorIconPopover
+            <EditorIcon
               initialIcon={iconPopoverProps.initialIcon}
               initialColor={iconPopoverProps.initialColor}
-              onChangeIcon={iconPopoverProps.onChangeIcon}
-              onChangeColor={iconPopoverProps.onChangeColor}
+              saveIcon={iconPopoverProps.saveIcon}
+              saveColor={iconPopoverProps.saveColor}
             />
           </div>
           <Plate

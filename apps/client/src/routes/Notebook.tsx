@@ -16,7 +16,6 @@ import {
   useRouteParams,
   workspaces as workspacesRoute,
 } from '@decipad/routing';
-import Head from 'next/head';
 import { useToast } from '@decipad/toast';
 import {
   ErrorPage,
@@ -24,6 +23,8 @@ import {
   NotebookPage,
   NotebookTopbar,
 } from '@decipad/ui';
+import { AvailableColor, AvailableIcon } from 'libs/ui/src/primitives';
+import Head from 'next/head';
 import { FC, useEffect, useState } from 'react';
 import { useHistory, useLocation } from 'react-router-dom';
 import { getSecretNotebookLink } from '../lib/secret';
@@ -43,8 +44,8 @@ export const Notebook = (): ReturnType<FC> => {
   // State
   const [sharingActive, setSharingActive] = useState(false);
   const [shareSecretKey, setShareSecretKey] = useState('');
-  const [icon, setIcon] = useState('');
-  const [iconColor, setIconColor] = useState('');
+  const [icon, setIcon] = useState('Rocket' as AvailableIcon);
+  const [iconColor, setIconColor] = useState('Catskill' as AvailableColor);
 
   // Queries
   const { notebook, notebookReadOnly, notebookLoading } = useGetNotebookById(
@@ -87,12 +88,14 @@ export const Notebook = (): ReturnType<FC> => {
       setShareSecretKey('');
     }
 
-    const [dataIcon, dataIconColor] = notebook?.icon?.split('-') || [
-      'Rocket',
-      'Catskill',
-    ];
-    setIcon(dataIcon);
-    setIconColor(dataIconColor);
+    const dataIcon = notebook?.icon?.split('-');
+    if (dataIcon && dataIcon[0]) {
+      setIcon(dataIcon[0] as AvailableIcon);
+    }
+
+    if (dataIcon && dataIcon[1]) {
+      setIconColor(dataIcon[1] as AvailableColor);
+    }
   }, [notebook]);
 
   const notebookUrlWithSecret = getSecretNotebookLink(
@@ -149,7 +152,7 @@ export const Notebook = (): ReturnType<FC> => {
             iconPopoverProps={{
               initialColor: iconColor,
               initialIcon: icon,
-              onChangeIcon: (newIcon) => {
+              saveIcon: (newIcon: AvailableIcon) => {
                 setIcon(newIcon);
                 updateNotebookIcon({
                   variables: {
@@ -158,7 +161,7 @@ export const Notebook = (): ReturnType<FC> => {
                   },
                 });
               },
-              onChangeColor: (newColor) => {
+              saveColor: (newColor: AvailableColor) => {
                 setIconColor(newColor);
                 updateNotebookIcon({
                   variables: {

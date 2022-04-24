@@ -84,19 +84,27 @@ const defaults: CssVariables = {
   },
 };
 
+export type AvailableColor =
+  | 'Catskill'
+  | 'Sulu'
+  | 'Sun'
+  | 'Rose'
+  | 'Perfume'
+  | 'Malibu';
+
 interface SwatchColor {
   base: OpaqueColor;
   highlight: OpaqueColor;
   dark: OpaqueColor;
 }
 
-interface Swatches {
-  [key: string]: SwatchColor;
-}
+type Swatches = {
+  [key in AvailableColor]: SwatchColor;
+};
 
-interface Swatch {
-  [key: string]: OpaqueColor;
-}
+type Swatch = {
+  [key in AvailableColor]: OpaqueColor;
+};
 
 export const colorSwatches: Swatches = {
   Catskill: {
@@ -131,7 +139,9 @@ export const colorSwatches: Swatches = {
   },
 };
 
-export const swatchNames: string[] = Object.keys(colorSwatches);
+export const swatchNames: AvailableColor[] = Object.keys(
+  colorSwatches
+) as AvailableColor[];
 export const baseSwatches: Swatch = swatchNames.reduce((store, currentKey) => {
   // eslint-disable-next-line no-param-reassign
   store[currentKey] = colorSwatches[currentKey].base;

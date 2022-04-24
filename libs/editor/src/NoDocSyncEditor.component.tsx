@@ -4,7 +4,7 @@ import {
   useComputer,
 } from '@decipad/react-contexts';
 import { Plate, PlateProps } from '@udecode/plate';
-import { EditorIconPopover } from 'libs/ui/src/organisms';
+import { EditorIcon } from 'libs/ui/src/organisms';
 import { slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 import { FC, useMemo } from 'react';
 import { Tooltip } from './components';
@@ -38,7 +38,7 @@ export const NoDocSyncEditor = (props: PlateProps): ReturnType<FC> => {
           {...props}
         >
           <div css={{ width: `${slimBlockWidth}px`, margin: '0 auto' }}>
-            <EditorIconPopover />
+            <EditorIcon />
           </div>
           <Tooltip />
         </Plate>
