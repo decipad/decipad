@@ -4,13 +4,28 @@ import {
   brand500,
   grey100,
   grey200,
-  grey400,
   grey300,
+  grey400,
   grey500,
   grey600,
+  malibu200,
+  malibu700,
+  malibu900,
   offWhite,
+  OpaqueColor,
   orange500,
+  perfume200,
+  perfume700,
+  perfume900,
+  pink200,
+  pink700,
+  pink900,
   red500,
+  sulu700,
+  sulu900,
+  sun500,
+  sun700,
+  sun900,
   white,
 } from './color';
 
@@ -39,8 +54,11 @@ export interface CssVariables {
   readonly normalTextColor: Property.Color;
   readonly strongTextColor: Property.Color;
 
+  readonly textHighlightColor: Property.Color;
+
   readonly currentTextColor: Property.Color;
 }
+
 const defaults: CssVariables = {
   successColor: brand500.rgb,
   dangerColor: red500.rgb,
@@ -54,6 +72,8 @@ const defaults: CssVariables = {
   strongHighlightColor: grey200.rgb,
   strongerHighlightColor: grey300.rgb,
 
+  textHighlightColor: sun500.rgb,
+
   weakerTextColor: grey400.rgb,
   weakTextColor: grey500.rgb,
   normalTextColor: grey600.rgb,
@@ -63,6 +83,60 @@ const defaults: CssVariables = {
     return cssVar('normalTextColor');
   },
 };
+
+interface SwatchColor {
+  base: OpaqueColor;
+  highlight: OpaqueColor;
+  dark: OpaqueColor;
+}
+
+interface Swatches {
+  [key: string]: SwatchColor;
+}
+
+interface Swatch {
+  [key: string]: OpaqueColor;
+}
+
+export const colorSwatches: Swatches = {
+  Catskill: {
+    base: grey200,
+    highlight: grey500,
+    dark: grey600,
+  },
+  Sulu: {
+    base: brand500,
+    highlight: sulu700,
+    dark: sulu900,
+  },
+  Sun: {
+    base: sun500,
+    highlight: sun700,
+    dark: sun900,
+  },
+  Rose: {
+    base: pink200,
+    highlight: pink700,
+    dark: pink900,
+  },
+  Perfume: {
+    base: perfume200,
+    highlight: perfume700,
+    dark: perfume900,
+  },
+  Malibu: {
+    base: malibu200,
+    highlight: malibu700,
+    dark: malibu900,
+  },
+};
+
+export const swatchNames: string[] = Object.keys(colorSwatches);
+export const baseSwatches: Swatch = swatchNames.reduce((store, currentKey) => {
+  // eslint-disable-next-line no-param-reassign
+  store[currentKey] = colorSwatches[currentKey].base;
+  return store;
+}, {} as Swatch);
 
 const cssVariablePrefix = '--deci-';
 export type CssVariableKey<V extends keyof CssVariables> =
@@ -86,7 +160,7 @@ export function setCssVar<V extends keyof CssVariables>(
   value: CssVariables[V]
 ): Record<CssVariableKey<V>, CssVariables[V]> {
   // This needs to be cast because
-  // TypeScript widens the dynamic propery key to plain `string`
+  // TypeScript widens the dynamic property key to plain `string`
   return {
     [`${cssVariablePrefix}${name}`]: value,
   } as unknown as Record<CssVariableKey<V>, CssVariables[V]>;
