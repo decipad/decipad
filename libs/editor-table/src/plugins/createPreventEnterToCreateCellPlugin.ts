@@ -9,7 +9,7 @@ export const createPreventEnterToCreateCellPlugin =
     plugin: (editor: TEditor) => (event) => {
       if (event.code === 'Enter') {
         const entry = getBlockAbove(editor);
-        if (!entry) return true;
+        if (!entry) return false;
         const [node, path] = entry as NodeEntry<BlockElement>;
         if (node.type === ELEMENT_TD || node.type === ELEMENT_TH) {
           const after = Editor.after(editor, path);

@@ -13,6 +13,7 @@ import {
   TableHeaderCell,
   TableCaption,
 } from '../components';
+import { createArrowCellNavigationPlugin } from './createArrowCellNavigationPlugin';
 import {
   createDecorateTableCellUnitsPlugin,
   decorateTableCellUnits,
@@ -32,6 +33,7 @@ export const createTablePlugin = createPluginFactory({
     createPreventEnterToCreateCellPlugin(),
     createNormalizeTablesPlugin(),
     createDecorateTableCellUnitsPlugin(),
+    createArrowCellNavigationPlugin(),
     {
       key: ELEMENT_TABLE_CAPTION,
       isElement: true,
