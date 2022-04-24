@@ -14,7 +14,6 @@ import {
   setCssVar,
   shortAnimationDuration,
   swatchNames,
-  white,
 } from '../../primitives';
 import { iconChoices } from './iconChoices';
 
@@ -35,7 +34,7 @@ const iconSize = css({
 
 const contentWrapper = css({
   marginTop: '6px',
-  backgroundColor: white.rgb,
+  backgroundColor: cssVar('backgroundColor'),
   padding: '12px',
   borderRadius: '8px',
   maxWidth: '272px',
