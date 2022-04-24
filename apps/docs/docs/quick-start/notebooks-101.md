@@ -39,7 +39,7 @@ Besides the menu styling menu that pops up when you select text, Decipad support
 - Wrap words between `**` and `**` for **bold**
 - Wrap words between `~~` and `~~` for **strikethrough**
 - Use the notation `[link name](url)` to insert a **link**
-- Wrap words between `and` for **inline code**
+- Wrap words between `` ` `` and `` ` `` for **inline code**
 
 ## Blocks
 
