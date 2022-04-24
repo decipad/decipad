@@ -1,7 +1,14 @@
 import { css } from '@emotion/react';
-import { ReactNode } from 'react';
-import { Warning } from '../../icons';
-import { cssVar, setCssVar } from '../../primitives';
+import { FC, ReactNode, useState } from 'react';
+import { AvailableIcon, getIcon } from '../../icons/icons';
+import { IconPopover } from '../../molecules/IconPopover/IconPopover';
+import {
+  AvailableColor,
+  baseSwatches,
+  cssVar,
+  setCssVar,
+  transparency,
+} from '../../primitives';
 import { blockAlignment } from '../../styles';
 
 const { callout } = blockAlignment;
@@ -30,20 +37,35 @@ const iconWrapperStyles = css({
   display: 'grid',
   height: `calc(${callout.typography?.fontSize} * ${callout.typography?.lineHeight})`,
   width: '16px',
+  cursor: 'pointer',
+  'svg > path': {
+    stroke: cssVar('currentTextColor'),
+  },
 });
 
-interface BlockquoteProps {
+interface CalloutProps {
   readonly children: ReactNode;
 }
 
-export const Callout = ({
-  children,
-}: BlockquoteProps): ReturnType<React.FC> => {
+export const Callout = ({ children }: CalloutProps): ReturnType<FC> => {
+  const initialIcon = 'Announcement';
+  const initialColor = 'Malibu';
+  const [icon, setIcon] = useState(initialIcon as AvailableIcon);
+  const [color, setColor] = useState(initialColor as AvailableColor);
   return (
-    <div css={styles}>
-      <span css={iconWrapperStyles}>
-        <Warning />
-      </span>
+    <div
+      css={[
+        styles,
+        { backgroundColor: transparency(baseSwatches[color], 0.4).rgba },
+      ]}
+    >
+      <IconPopover
+        initialIcon={initialIcon}
+        initialColor={initialColor}
+        trigger={<span css={iconWrapperStyles}>{getIcon(icon)}</span>}
+        onChangeColor={(newColor) => setColor(newColor)}
+        onChangeIcon={(newIcon) => setIcon(newIcon)}
+      />
       {children}
     </div>
   );
