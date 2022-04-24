@@ -8,10 +8,10 @@ import {
   ELEMENT_EXPRESSION,
 } from '@decipad/editor-types';
 import { ReactEditor } from 'slate-react';
-import { serializeHtml, usePlateEditorRef } from '@udecode/plate';
+import { PlateEditor, serializeHtml, usePlateEditorRef } from '@udecode/plate';
 import copy from 'copy-to-clipboard';
 import { Node, Transforms } from 'slate';
-import { insertNodeIntoColumns } from '@decipad/editor-utils';
+import { findPath, insertNodeIntoColumns } from '@decipad/editor-utils';
 import { DraggableBlock } from '@decipad/editor-components';
 
 export const VariableDef: PlateComponent = ({
@@ -25,60 +25,69 @@ export const VariableDef: PlateComponent = ({
 
   const editor = usePlateEditorRef();
   const onConvert = useCallback(() => {
-    const path = ReactEditor.findPath(editor, element);
-    Transforms.delete(editor, { at: path });
-    Transforms.insertNodes(
-      editor,
-      {
-        id: element.id,
-        type: ELEMENT_CODE_LINE,
-        children: [
-          {
-            text: `${Node.string(element.children[0])} = ${Node.string(
-              element.children[1]
-            )}`,
-          },
-        ],
-      } as Node,
-      { at: path }
-    );
+    const path = findPath(editor as ReactEditor, element);
+    if (path) {
+      Transforms.delete(editor, { at: path });
+      const [varName, expression] = element.children.map(Node.string);
+      Transforms.insertNodes(
+        editor,
+        {
+          id: element.id,
+          type: ELEMENT_CODE_LINE,
+          children: [
+            {
+              text: `${varName} = ${expression}`,
+            },
+          ],
+        } as Node,
+        { at: path }
+      );
+    }
   }, [editor, element]);
 
   const onDelete = useCallback(() => {
-    const path = ReactEditor.findPath(editor, element);
-    Transforms.delete(editor, { at: path });
+    const path = findPath(editor as ReactEditor, element);
+    if (path) {
+      Transforms.delete(editor, { at: path, unit: 'block' });
+    }
   }, [editor, element]);
 
   const onCopy = useCallback(() => {
-    copy(serializeHtml(editor, { nodes: [element] }), {
+    copy(serializeHtml(editor as PlateEditor, { nodes: [element] }), {
       format: 'text/html',
     });
   }, [editor, element]);
 
   const onAdd = useCallback(() => {
-    const at = ReactEditor.findPath(editor, element);
-    insertNodeIntoColumns(
-      editor,
-      {
-        type: ELEMENT_VARIABLE_DEF,
-        children: [
-          {
-            type: ELEMENT_CAPTION,
-            children: [{ text: '' }],
-          },
-          {
-            type: ELEMENT_EXPRESSION,
-            children: [{ text: '' }],
-          },
-        ],
-      },
-      at
-    );
+    const at = findPath(editor as ReactEditor, element);
+    if (at) {
+      insertNodeIntoColumns(
+        editor,
+        {
+          type: ELEMENT_VARIABLE_DEF,
+          children: [
+            {
+              type: ELEMENT_CAPTION,
+              children: [{ text: '' }],
+            },
+            {
+              type: ELEMENT_EXPRESSION,
+              children: [{ text: '' }],
+            },
+          ],
+        },
+        at
+      );
+    }
   }, [editor, element]);
 
   return (
     <div {...attributes}>
-      <DraggableBlock blockKind="interactive" element={element}>
+      <DraggableBlock
+        blockKind="interactive"
+        element={element}
+        onDelete={false}
+      >
         <organisms.VariableEditor
           onConvert={onConvert}
           onDelete={onDelete}
