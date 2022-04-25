@@ -19,6 +19,7 @@ const RICH_TEXT_BLOCK_TYPES = [
 ];
 const ALLOWED_CHILD_TYPES = [ELEMENT_LINK];
 
+// todo: this is not working
 const normalizeRichTextBlock = (editor: Editor) => (entry: NodeEntry) => {
   const [node, path] = entry as NodeEntry<TNode>;
 
