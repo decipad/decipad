@@ -1,6 +1,6 @@
 import { SerializedUnits } from '@decipad/language';
 import { noop } from '@decipad/utils';
-import { FC } from 'react';
+import { FC, useState } from 'react';
 import { css } from '@emotion/react';
 import { EditableTableHeader, Table } from '..';
 import {
@@ -12,6 +12,8 @@ import {
 } from '../../molecules';
 import { TableCellType, TableColumn, TableData } from '../../types';
 import { blockAlignment } from '../../styles';
+import { AvailableColor } from '../../primitives';
+import { AvailableIcon, getIcon } from '../../icons/icons';
 
 const alwaysTrue = () => true;
 
@@ -69,6 +71,9 @@ export const EditorTable: FC<EditorTableProps> = ({
   onValidateCell = alwaysTrue,
   parseUnit,
 }: EditorTableProps): ReturnType<FC> => {
+  const [icon, setIcon] = useState('Bolt' as AvailableIcon);
+  const [color, setColor] = useState('Catskill' as AvailableColor);
+
   const tableLength = value.columns[0].cells.length;
   return (
     <div css={etStyle}>
@@ -77,6 +82,15 @@ export const EditorTable: FC<EditorTableProps> = ({
           value={value.variableName}
           onChange={onChangeCaption}
           readOnly={readOnly}
+          initialIcon={icon}
+          initialColor={color}
+          onChangeIcon={setIcon}
+          onChangeColor={setColor}
+          trigger={
+            <button>
+              <span css={tableIconSizeStyles}>{getIcon(icon)}</span>
+            </button>
+          }
         />
         <thead>
           <TableHeaderRow onAddColumn={onAddColumn} readOnly={readOnly}>
