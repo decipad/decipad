@@ -106,9 +106,8 @@ export const IconPopover = ({
         </div>
         <div css={iconsWrapper}>
           {iconChoices.map((choice) => (
-            <Popover.Close>
+            <Popover.Close key={choice.name}>
               <NotebookIconButton
-                key={choice.name}
                 ariaLabel={choice.name}
                 color={iconColor}
                 onClick={() => {
