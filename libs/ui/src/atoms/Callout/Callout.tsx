@@ -1,3 +1,4 @@
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode, useState } from 'react';
 import { AvailableIcon, getIcon } from '../../icons/icons';
@@ -45,13 +46,21 @@ const iconWrapperStyles = css({
 
 interface CalloutProps {
   readonly children: ReactNode;
+  readonly initialIcon?: AvailableIcon;
+  readonly initialColor?: AvailableColor;
+  readonly saveIcon?: (newIcon: AvailableIcon) => void;
+  readonly saveColor?: (newColor: AvailableColor) => void;
 }
 
-export const Callout = ({ children }: CalloutProps): ReturnType<FC> => {
-  const initialIcon = 'Announcement';
-  const initialColor = 'Malibu';
-  const [icon, setIcon] = useState(initialIcon as AvailableIcon);
-  const [color, setColor] = useState(initialColor as AvailableColor);
+export const Callout = ({
+  children,
+  initialIcon = 'Announcement',
+  initialColor = 'Malibu',
+  saveIcon = noop,
+  saveColor = noop,
+}: CalloutProps): ReturnType<FC> => {
+  const [icon, setIcon] = useState(initialIcon);
+  const [color, setColor] = useState(initialColor);
   return (
     <div
       css={[
@@ -63,8 +72,14 @@ export const Callout = ({ children }: CalloutProps): ReturnType<FC> => {
         initialIcon={initialIcon}
         initialColor={initialColor}
         trigger={<span css={iconWrapperStyles}>{getIcon(icon)}</span>}
-        onChangeColor={(newColor) => setColor(newColor)}
-        onChangeIcon={(newIcon) => setIcon(newIcon)}
+        onChangeColor={(newColor) => {
+          saveColor(newColor);
+          setColor(newColor);
+        }}
+        onChangeIcon={(newIcon) => {
+          saveIcon(newIcon);
+          setIcon(newIcon);
+        }}
       />
       {children}
     </div>

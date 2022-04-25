@@ -3,11 +3,18 @@ import { DeserializeHtml } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { cleanString } from '../../utils/cleanString';
 
-const callout = (text: string): CalloutElement => {
+// todo: this doesnt work
+const callout = (
+  text: string,
+  color?: string,
+  icon?: string
+): CalloutElement => {
   return {
     id: nanoid(),
     type: ELEMENT_CALLOUT,
     children: [{ text }],
+    color,
+    icon,
   };
 };
 
@@ -21,6 +28,10 @@ export const deserializeCalloutHtml: DeserializeHtml = {
     },
   ],
   getNode: (el): CalloutElement | undefined => {
-    return callout(cleanString(el.innerText));
+    return callout(
+      cleanString(el.innerText),
+      el.getAttribute('data-color') || undefined,
+      el.getAttribute('data-icon') || undefined
+    );
   },
 };
