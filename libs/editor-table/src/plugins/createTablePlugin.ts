@@ -18,6 +18,7 @@ import {
   createDecorateTableCellUnitsPlugin,
   decorateTableCellUnits,
 } from './createDecorateTableCellUnitsPlugin';
+import { createExtraColumnPlaceholderPlugin } from './createExtraColumnPlaceholderPlugin';
 import { createNormalizeTablesPlugin } from './createNormalizeTablesPlugin';
 import { createPreventEnterToCreateCellPlugin } from './createPreventEnterToCreateCellPlugin';
 
@@ -34,6 +35,7 @@ export const createTablePlugin = createPluginFactory({
     createNormalizeTablesPlugin(),
     createDecorateTableCellUnitsPlugin(),
     createArrowCellNavigationPlugin(),
+    createExtraColumnPlaceholderPlugin(),
     {
       key: ELEMENT_TABLE_CAPTION,
       isElement: true,
