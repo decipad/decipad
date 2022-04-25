@@ -23,6 +23,9 @@ const withAtLastRow =
   (editor: Editor) =>
   (tablePath: Path, tableRowCount: number, tableColumnCount: number) => {
     // user is at the last column: add a column
+    if (isTableRowEmpty(editor, tablePath, tableRowCount - 1)) {
+      return;
+    }
     const newTrPath = [...tablePath, tableRowCount + 2];
     const newTr: TableRowElement = {
       id: nanoid(),
@@ -39,7 +42,7 @@ const withAtLastRow =
 
 const withNotAtLastRow =
   (editor: Editor) => (tablePath: Path, tableRowCount: number) => {
-    const lastRowPath = [...tablePath, tableRowCount + 2];
+    const lastRowPath = [...tablePath, tableRowCount + 1];
     if (!Editor.hasPath(editor, lastRowPath)) {
       return;
     }
@@ -76,8 +79,8 @@ const onCursorChange = (editor: Editor) => {
     if (!tablePath.length) {
       return;
     }
-    const rowPath = selectionPath.slice(0, selectionPath.length - 1);
-    const atRow = rowPath[rowPath.length - 1];
+    const rowPath = selectionPath.slice(0, selectionPath.length - 2);
+    const atRow = rowPath[rowPath.length - 1] - 2;
     const tableRowCount = getTableRowCount(editor, tablePath);
     if (atRow === tableRowCount - 1) {
       const tableColCount = getTableColumnCount(editor, tablePath);

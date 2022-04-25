@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { FC } from 'react';
+import { FC, MouseEvent } from 'react';
 import { noop } from '@decipad/utils';
 import { cssVar, setCssVar, p13Medium } from '../../primitives';
 import { Create } from '../../icons';
@@ -42,10 +42,15 @@ export const AddTableRowButton = ({
   colSpan,
   onAddRow = noop,
 }: AddTableRowButtonProps): ReturnType<FC> => {
+  const onClick = (event: MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    onAddRow();
+  };
   return (
     <tr contentEditable={false}>
       <td css={tdStyles} colSpan={colSpan}>
-        <button css={buttonStyles} onClick={onAddRow}>
+        <button css={buttonStyles} onClick={onClick}>
           <span css={iconWrapperStyles}>
             <Create />
           </span>

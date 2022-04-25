@@ -19,7 +19,10 @@ const isInsideTableCell = (node: Node): boolean => {
 
 const withAtLastColumn =
   (editor: Editor) => (tablePath: Path, tableColumnCount: number) => {
-    // user is at the last column: add a column
+    if (isTableColumnEmpty(editor, tablePath, tableColumnCount - 1)) {
+      return;
+    }
+    // user is at the last column and it's not empty: add a column
     const newThPath = [...tablePath, 1, tableColumnCount];
     const newTh: TableHeaderElement = {
       id: nanoid(),

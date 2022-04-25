@@ -9,6 +9,7 @@ import {
   TableHeaderRowElement,
   TableRowElement,
 } from '@decipad/editor-types';
+import { isCollapsed } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { useCallback } from 'react';
 import { Editor, Node, Path, Transforms } from 'slate';
@@ -35,35 +36,29 @@ export const useTableActions = (
     Transforms.delete(editor, { at: path });
   }, [editor, path]);
 
-  const onChangeColumnName = useCallback(
-    (columnIndex: number, newColumnName: string) => {
-      const columnHeaderPath = [...path, 1, columnIndex];
-      if (Editor.hasPath(editor, columnHeaderPath)) {
-        Transforms.insertText(editor, newColumnName, {
-          at: path,
-        });
-      }
-    },
-    [editor, path]
-  );
+  const onChangeColumnName = (columnIndex: number, newColumnName: string) => {
+    const columnHeaderPath = [...path, 1, columnIndex];
+    if (Editor.hasPath(editor, columnHeaderPath)) {
+      Transforms.insertText(editor, newColumnName, {
+        at: path,
+      });
+    }
+  };
 
-  const onChangeColumnType = useCallback(
-    (columnIndex: number, cellType: TableCellType) => {
-      const columnHeaderPath = [...path, 1, columnIndex];
-      if (Editor.hasPath(editor, columnHeaderPath)) {
-        Transforms.setNodes<TableHeaderElement>(
-          editor,
-          { cellType },
-          {
-            at: columnHeaderPath,
-          }
-        );
-      }
-    },
-    [editor, path]
-  );
+  const onChangeColumnType = (columnIndex: number, cellType: TableCellType) => {
+    const columnHeaderPath = [...path, 1, columnIndex];
+    if (Editor.hasPath(editor, columnHeaderPath)) {
+      Transforms.setNodes<TableHeaderElement>(
+        editor,
+        { cellType },
+        {
+          at: columnHeaderPath,
+        }
+      );
+    }
+  };
 
-  const onAddColumn = useCallback(() => {
+  const onAddColumn = () => {
     const headerRowPath = [...path, 1];
     const headerRowEntry = Editor.node(editor, headerRowPath);
     const headerRow = headerRowEntry[0] as TableHeaderRowElement;
@@ -101,37 +96,33 @@ export const useTableActions = (
         );
       });
     });
-  }, [editor, path]);
+  };
 
-  const onRemoveColumn = useCallback(
-    (columnHeaderId: string) => {
-      const headerRowPath = [...path, 1];
+  const onRemoveColumn = (columnHeaderId: string) => {
+    const headerRowPath = [...path, 1];
 
-      const columns = Array.from(Node.children(editor, headerRowPath));
-      const columnIndex = columns.findIndex(
-        ([column]) => (column as unknown as Element).id === columnHeaderId
-      );
+    const columns = Array.from(Node.children(editor, headerRowPath));
+    const columnIndex = columns.findIndex(
+      ([column]) => (column as unknown as Element).id === columnHeaderId
+    );
 
-      if (columnIndex >= 0) {
-        Editor.withoutNormalizing(editor, () => {
-          const children = Array.from(Node.children(editor, path));
-          children.forEach(([, childPath], childIndex) => {
-            if (childIndex === 0) {
-              // caption
-              return;
-            }
-            const cellToDeletePath = [...childPath, columnIndex];
-            Transforms.delete(editor, {
-              at: cellToDeletePath,
-            });
+    if (columnIndex >= 0) {
+      Editor.withoutNormalizing(editor, () => {
+        const children = Array.from(Node.children(editor, path));
+        children.forEach(([, childPath], childIndex) => {
+          if (childIndex === 0) {
+            // caption
+            return;
+          }
+          const cellToDeletePath = [...childPath, columnIndex];
+          Transforms.delete(editor, {
+            at: cellToDeletePath,
           });
         });
-      }
-    },
-    [editor, path]
-  );
-
-  const onAddRow = useCallback(() => {
+      });
+    }
+  };
+  const onAddRow = () => {
     const headerRowPath = [...path, 1];
     const [table] = Editor.node(editor, path);
     const elementCount = (table as TableElement).children.length;
@@ -154,20 +145,24 @@ export const useTableActions = (
     Transforms.insertNodes<TableRowElement>(editor, newRow, {
       at: [...path, elementCount],
     });
-  }, [editor, path]);
+  };
 
-  const onRemoveRow = useCallback(
-    (id: string) => {
-      const [table] = Editor.node(editor, path);
-      const rows = (table as TableElement).children;
-      const rowIndex = rows.findIndex((row) => row.id === id);
-      const rowPath = [...path, rowIndex];
-      if (Editor.hasPath(editor, rowPath)) {
+  const onRemoveRow = (id: string) => {
+    const [table] = Editor.node(editor, path);
+    const rows = (table as TableElement).children;
+    const rowIndex = rows.findIndex((row) => row.id === id);
+    const rowPath = [...path, rowIndex];
+    if (Editor.hasPath(editor, rowPath)) {
+      Editor.withoutNormalizing(editor, () => {
+        const before = editor.selection;
         Transforms.delete(editor, { at: rowPath });
-      }
-    },
-    [editor, path]
-  );
+        if (isCollapsed(before) && before?.anchor) {
+          if (Editor.hasPath(editor, before.anchor.path))
+            Transforms.setSelection(editor, before);
+        }
+      });
+    }
+  };
 
   return {
     onDelete,

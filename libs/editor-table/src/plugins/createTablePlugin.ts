@@ -18,8 +18,8 @@ import {
   createDecorateTableCellUnitsPlugin,
   decorateTableCellUnits,
 } from './createDecorateTableCellUnitsPlugin';
-// import { createExtraColumnPlaceholderPlugin } from './createExtraColumnPlaceholderPlugin';
-// import { createExtraRowPlaceholderPlugin } from './createExtraRowPlaceholderPlugin';
+import { createExtraColumnPlaceholderPlugin } from './createExtraColumnPlaceholderPlugin';
+import { createExtraRowPlaceholderPlugin } from './createExtraRowPlaceholderPlugin';
 import { createNormalizeTablesPlugin } from './createNormalizeTablesPlugin';
 import { createPreventEnterToCreateCellPlugin } from './createPreventEnterToCreateCellPlugin';
 
@@ -37,9 +37,9 @@ export const createTablePlugin = createPluginFactory({
     createDecorateTableCellUnitsPlugin(),
     createArrowCellNavigationPlugin(),
     // TODO: enable this
-    // createExtraColumnPlaceholderPlugin(),
+    createExtraColumnPlaceholderPlugin(),
     // TODO: enable this
-    // createExtraRowPlaceholderPlugin(),
+    createExtraRowPlaceholderPlugin(),
     {
       key: ELEMENT_TABLE_CAPTION,
       isElement: true,

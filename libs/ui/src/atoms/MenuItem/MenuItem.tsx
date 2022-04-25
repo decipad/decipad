@@ -25,10 +25,15 @@ export const MenuItem: FC<MenuItemProps> = ({
   onSelect,
   selected,
 }) => {
+  const onSelectEvent = (event: Event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    onSelect?.();
+  };
   return (
     <RadixDropdownMenu.Item
       css={menu.itemStyles}
-      onSelect={onSelect}
+      onSelect={onSelectEvent}
       data-selected={selected}
     >
       {icon != null && <span css={iconWrapperStyles}>{icon}</span>}

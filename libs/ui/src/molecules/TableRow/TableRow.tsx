@@ -1,4 +1,4 @@
-import { Children, FC, ReactNode } from 'react';
+import { Children, FC, ReactNode, MouseEvent } from 'react';
 import { css } from '@emotion/react';
 import { noop } from '@decipad/utils';
 import { PlateComponentAttributes } from '@decipad/editor-types';
@@ -33,6 +33,11 @@ export const TableRow = ({
   onRemove = noop,
   readOnly = false,
 }: TableRowProps): ReturnType<FC> => {
+  const onClick = (event: MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    onRemove();
+  };
   return (
     <tr
       {...attributes}
@@ -47,7 +52,7 @@ export const TableRow = ({
       {children}
       {!readOnly && (
         <TableData as="td">
-          <button css={buttonStyles} onClick={onRemove}>
+          <button css={buttonStyles} onClick={onClick}>
             <span css={iconWrapperStyles}>
               <Minus />
             </span>
