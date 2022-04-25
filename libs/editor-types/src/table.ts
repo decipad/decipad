@@ -21,6 +21,7 @@ export interface TableCellElement extends BaseElement {
 
 export interface TableRowElement extends BaseElement {
   type: typeof ELEMENT_TR;
+  autoCreated?: boolean;
   children: TableCellElement[];
 }
 
