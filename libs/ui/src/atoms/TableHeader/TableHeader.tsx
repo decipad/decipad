@@ -1,6 +1,12 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { cssVar, p13Medium } from '../../primitives';
+import {
+  baseSwatches,
+  OpaqueColor,
+  p13Medium,
+  strongOpacity,
+  transparency,
+} from '../../primitives';
 import { table } from '../../styles';
 import type { TableCellType } from '../../types';
 import { getStringType, getTypeIcon } from '../../utils';
@@ -9,14 +15,6 @@ const columnStyles = css(p13Medium, {
   display: 'grid',
   overflowX: 'hidden',
   alignItems: 'center',
-
-  backgroundColor: cssVar('highlightColor'),
-  // Keep hover effect when hovered, focused or the dropdown menu is opened.
-  '&:hover, &:focus-within, &[data-highlight="true"]': {
-    backgroundColor: cssVar('strongHighlightColor'),
-  },
-
-  boxShadow: `inset 0px -2px 0px ${cssVar('strongHighlightColor')}`,
 
   minHeight: table.thMinHeight,
   paddingLeft: table.cellSidePadding,
@@ -45,6 +43,7 @@ export interface TableHeaderProps {
   icon?: React.ReactNode;
   type?: TableCellType;
   rightSlot?: React.ReactNode;
+  color?: OpaqueColor;
 }
 
 export const TableHeader = ({
@@ -52,11 +51,26 @@ export const TableHeader = ({
   highlight = false,
   icon,
   type = getStringType(),
+  color = baseSwatches.Catskill,
   rightSlot,
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);
   return (
-    <th css={columnStyles} data-highlight={highlight}>
+    <th
+      css={[
+        columnStyles,
+        css({
+          backgroundColor: transparency(color, strongOpacity).rgba,
+          // Keep hover effect when hovered, focused or the dropdown menu is opened.
+          '&:hover, &:focus-within, &[data-highlight="true"]': {
+            backgroundColor: color.rgb,
+          },
+
+          boxShadow: `inset 0px -2px 0px ${color.rgb}`,
+        }),
+      ]}
+      data-highlight={highlight}
+    >
       <div css={headerWrapperStyles}>
         {icon ?? (
           <span css={columnTypeStyles}>

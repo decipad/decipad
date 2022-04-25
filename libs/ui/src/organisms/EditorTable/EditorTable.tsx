@@ -22,6 +22,12 @@ const etStyle = css({
   paddingBottom: '6px',
 });
 
+const tableIconSizeStyles = css({
+  display: 'grid',
+  width: '16px',
+  height: '16px',
+});
+
 interface EditorTableProps {
   readOnly?: boolean;
   value: TableData;
