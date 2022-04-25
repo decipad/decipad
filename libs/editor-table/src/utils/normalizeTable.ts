@@ -292,22 +292,25 @@ const normalizeTableRowCount = (
   editor: Editor,
   [, path]: NodeEntry<Element>
 ): boolean => {
-  const firstDataRowPath = [...path, 2];
-  if (!Editor.hasPath(editor, firstDataRowPath)) {
-    Transforms.insertNodes(
-      editor,
-      {
-        type: ELEMENT_TR,
-        children: [
-          {
-            type: ELEMENT_TD,
-            children: [{ text: '' }],
-          } as Node,
-        ],
-      } as Node,
-      { at: firstDataRowPath }
-    );
-    return true;
+  // at least two rows of data
+  for (const rowIndex of [2, 3]) {
+    const firstDataRowPath = [...path, rowIndex];
+    if (!Editor.hasPath(editor, firstDataRowPath)) {
+      Transforms.insertNodes(
+        editor,
+        {
+          type: ELEMENT_TR,
+          children: [
+            {
+              type: ELEMENT_TD,
+              children: [{ text: '' }],
+            } as Node,
+          ],
+        } as Node,
+        { at: firstDataRowPath }
+      );
+      return true;
+    }
   }
   return false;
 };
