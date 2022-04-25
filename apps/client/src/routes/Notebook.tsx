@@ -46,7 +46,7 @@ export const Notebook = (): ReturnType<FC> => {
   const [sharingActive, setSharingActive] = useState(false);
   const [shareSecretKey, setShareSecretKey] = useState('');
   const [icon, setIcon] = useState('Rocket' as AvailableIcon);
-  const [iconColor, setIconColor] = useState('Catskill' as AvailableColor);
+  const [color, setColor] = useState('Catskill' as AvailableColor);
 
   // Queries
   const { notebook, notebookReadOnly, notebookLoading } = useGetNotebookById(
@@ -95,7 +95,7 @@ export const Notebook = (): ReturnType<FC> => {
     }
 
     if (dataIcon && dataIcon[1]) {
-      setIconColor(dataIcon[1] as AvailableColor);
+      setColor(dataIcon[1] as AvailableColor);
     }
   }, [notebook]);
 
@@ -151,19 +151,19 @@ export const Notebook = (): ReturnType<FC> => {
         notebook={
           <Editor
             iconPopoverProps={{
-              initialColor: iconColor,
+              initialColor: color,
               initialIcon: icon,
               saveIcon: (newIcon: AvailableIcon) => {
                 setIcon(newIcon);
                 updateNotebookIcon({
                   variables: {
                     id: notebook.id,
-                    icon: `${newIcon}-${iconColor}`,
+                    icon: `${newIcon}-${color}`,
                   },
                 });
               },
               saveColor: (newColor: AvailableColor) => {
-                setIconColor(newColor);
+                setColor(newColor);
                 updateNotebookIcon({
                   variables: {
                     id: notebook.id,

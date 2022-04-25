@@ -93,7 +93,11 @@ export const EditorTable: FC<EditorTableProps> = ({
           }
         />
         <thead>
-          <TableHeaderRow onAddColumn={onAddColumn} readOnly={readOnly}>
+          <TableHeaderRow
+            onAddColumn={onAddColumn}
+            color={color}
+            readOnly={readOnly}
+          >
             {value.columns.map((col, columnIndex) => {
               return (
                 <EditableTableHeader
@@ -101,6 +105,7 @@ export const EditorTable: FC<EditorTableProps> = ({
                     onChangeColumnType(columnIndex, newType);
                   }}
                   key={columnIndex}
+                  color={color}
                   type={col.cellType}
                   value={col.columnName}
                   onChange={(newColumnName) => {

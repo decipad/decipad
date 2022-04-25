@@ -1,8 +1,8 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import {
+  AvailableColor,
   baseSwatches,
-  OpaqueColor,
   p13Medium,
   strongOpacity,
   transparency,
@@ -40,18 +40,16 @@ const columnTypeStyles = css({
 export interface TableHeaderProps {
   children?: React.ReactNode;
   highlight?: boolean;
-  icon?: React.ReactNode;
   type?: TableCellType;
   rightSlot?: React.ReactNode;
-  color?: OpaqueColor;
+  color?: AvailableColor;
 }
 
 export const TableHeader = ({
   children,
   highlight = false,
-  icon,
   type = getStringType(),
-  color = baseSwatches.Catskill,
+  color = 'Catskill',
   rightSlot,
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);
@@ -60,23 +58,22 @@ export const TableHeader = ({
       css={[
         columnStyles,
         css({
-          backgroundColor: transparency(color, strongOpacity).rgba,
+          backgroundColor: transparency(baseSwatches[color], strongOpacity)
+            .rgba,
           // Keep hover effect when hovered, focused or the dropdown menu is opened.
           '&:hover, &:focus-within, &[data-highlight="true"]': {
-            backgroundColor: color.rgb,
+            backgroundColor: baseSwatches[color].rgb,
           },
 
-          boxShadow: `inset 0px -2px 0px ${color.rgb}`,
+          boxShadow: `inset 0px -2px 0px ${baseSwatches[color].rgb}`,
         }),
       ]}
       data-highlight={highlight}
     >
       <div css={headerWrapperStyles}>
-        {icon ?? (
-          <span css={columnTypeStyles}>
-            <Icon />
-          </span>
-        )}
+        <span css={columnTypeStyles}>
+          <Icon />
+        </span>
         {children}
         {rightSlot}
       </div>

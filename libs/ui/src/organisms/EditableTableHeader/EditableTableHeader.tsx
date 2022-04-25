@@ -16,7 +16,7 @@ const rightSlotStyles = css({
 
 type EditableTableHeaderProps = Pick<
   ComponentProps<typeof TableHeader>,
-  'type'
+  'type' | 'color'
 > &
   Pick<
     ComponentProps<typeof TableColumnMenu>,
@@ -29,6 +29,7 @@ export const EditableTableHeader: FC<EditableTableHeaderProps> = ({
   onChange,
   onRemoveColumn,
   parseUnit,
+  color,
   type = getStringType(),
   readOnly = false,
   value,
@@ -55,6 +56,7 @@ export const EditableTableHeader: FC<EditableTableHeaderProps> = ({
       }
       highlight={isMenuOpen}
       type={type}
+      color={color}
     >
       <CellInput
         onChange={onChange}

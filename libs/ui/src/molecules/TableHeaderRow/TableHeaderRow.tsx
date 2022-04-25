@@ -2,21 +2,18 @@ import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
 import { isElement } from 'react-is';
 import { noop } from '@decipad/utils';
-import { cssVar } from '../../primitives';
+import {
+  AvailableColor,
+  baseSwatches,
+  strongOpacity,
+  transparency,
+} from '../../primitives';
 import { Create } from '../../icons';
 import { TableHeader } from '../../atoms';
 import { EditableTableHeader } from '../../organisms';
 import { table } from '../../styles';
 
 const createColumnThStyles = css({
-  backgroundColor: cssVar('highlightColor'),
-  '&:hover, &:focus-within': {
-    backgroundColor: cssVar('strongHighlightColor'),
-  },
-
-  boxShadow: `inset 0px -2px 0px ${cssVar('strongHighlightColor')}`,
-
-  // Each row is as tall as the tallest cell, so our rows are at least this high.
   minHeight: table.thMinHeight,
   width: table.buttonColumnWidth,
 
@@ -41,6 +38,7 @@ interface TableHeaderRowProps {
   readonly actionsColumn?: boolean;
   readonly onAddColumn?: () => void;
   readonly readOnly?: boolean;
+  readonly color?: AvailableColor;
 }
 
 export const TableHeaderRow = ({
@@ -48,6 +46,7 @@ export const TableHeaderRow = ({
   actionsColumn = true,
   onAddColumn = noop,
   readOnly = false,
+  color = 'Catskill',
 }: TableHeaderRowProps): ReturnType<FC> => {
   return (
     <tr
@@ -76,7 +75,19 @@ export const TableHeaderRow = ({
         throw new Error('Expected all children to be table header components');
       })}
       {actionsColumn && (
-        <th css={createColumnThStyles}>
+        <th
+          css={[
+            createColumnThStyles,
+            css({
+              backgroundColor: transparency(baseSwatches[color], strongOpacity)
+                .rgba,
+              '&:hover, &:focus-within': {
+                backgroundColor: baseSwatches[color].rgb,
+              },
+              boxShadow: `inset 0px -2px 0px ${baseSwatches[color].rgb}`,
+            }),
+          ]}
+        >
           {!readOnly && (
             <button css={buttonStyles} onClick={onAddColumn}>
               <span css={iconWrapperStyles}>
