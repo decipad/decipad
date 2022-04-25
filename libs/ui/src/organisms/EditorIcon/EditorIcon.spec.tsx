@@ -1,16 +1,11 @@
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { getIcon } from '../../icons/icons';
+import { EditorIcon } from '..';
 import { baseSwatches } from '../../primitives';
-import { IconPopover } from './IconPopover';
-
-const trigger = <span>{getIcon('Refresh')}</span>;
 
 describe('Icon Popover Molecule', () => {
   it('renders the initial colour', () => {
-    const { getByRole } = render(
-      <IconPopover trigger={trigger} initialColor="Sun" />
-    );
+    const { getByRole } = render(<EditorIcon initialColor="Sun" />);
 
     expect(getComputedStyle(getByRole('button')).backgroundColor).toBe(
       baseSwatches.Sun.rgb
@@ -18,9 +13,7 @@ describe('Icon Popover Molecule', () => {
   });
 
   it('renders the initial icon', () => {
-    const { getByTitle } = render(
-      <IconPopover trigger={trigger} initialIcon="Spider" />
-    );
+    const { getByTitle } = render(<EditorIcon initialIcon="Spider" />);
 
     expect(getByTitle(/spider/i)).toBeInTheDocument();
   });
@@ -28,9 +21,7 @@ describe('Icon Popover Molecule', () => {
   it('emits the icon onchange when called', async () => {
     const handler = jest.fn();
 
-    const { getByRole, getByTitle } = render(
-      <IconPopover trigger={trigger} onChangeIcon={handler} />
-    );
+    const { getByRole, getByTitle } = render(<EditorIcon saveIcon={handler} />);
 
     await userEvent.click(getByRole('button'));
 
@@ -42,9 +33,7 @@ describe('Icon Popover Molecule', () => {
   it('emits the color onchange when called', async () => {
     const handler = jest.fn();
 
-    const { getByRole } = render(
-      <IconPopover trigger={trigger} onChangeColor={handler} />
-    );
+    const { getByRole } = render(<EditorIcon saveColor={handler} />);
 
     await userEvent.click(getByRole('button'));
 
