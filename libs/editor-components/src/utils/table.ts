@@ -14,7 +14,7 @@ const tableElement = {
   children: [
     {
       type: ELEMENT_TABLE_CAPTION,
-      children: [{ text: '' }],
+      children: [{ text: 'Table1' }],
     },
     {
       type: ELEMENT_TR,
@@ -22,7 +22,7 @@ const tableElement = {
         {
           type: ELEMENT_TH,
           cellType: { kind: 'string' },
-          children: [{ text: 'col1' }],
+          children: [{ text: 'Column1' }],
         },
       ],
     },
