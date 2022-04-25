@@ -9,7 +9,7 @@ import { insertNodes, TDescendant, TEditor } from '@udecode/plate';
 import { Path } from 'slate';
 import { requirePathBelowBlock } from '@decipad/editor-utils';
 
-const tableElement = {
+const initialTableElement = {
   type: ELEMENT_TABLE,
   children: [
     {
@@ -22,7 +22,17 @@ const tableElement = {
         {
           type: ELEMENT_TH,
           cellType: { kind: 'string' },
-          children: [{ text: 'Column1' }],
+          children: [{ text: 'Title' }],
+        },
+        {
+          type: ELEMENT_TH,
+          cellType: { kind: 'number' },
+          children: [{ text: 'Donation' }],
+        },
+        {
+          type: ELEMENT_TH,
+          cellType: { kind: 'date', date: 'month' },
+          children: [{ text: 'Recorded' }],
         },
       ],
     },
@@ -57,7 +67,7 @@ const tableElement = {
 } as const;
 
 export const insertTableBelow = (editor: TEditor, path: Path): void => {
-  insertNodes<TDescendant>(editor, tableElement, {
+  insertNodes<TDescendant>(editor, initialTableElement, {
     at: requirePathBelowBlock(editor, path),
   });
 };
