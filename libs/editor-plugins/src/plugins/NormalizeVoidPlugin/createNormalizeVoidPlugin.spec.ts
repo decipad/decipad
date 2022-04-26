@@ -32,6 +32,8 @@ it('does not allow extra properties on a table input', () => {
       id: '42',
       children: [{ text: '' }],
       tableData: { variableName: 'table', columns: [] },
+      icon: 'Table',
+      color: 'Catskill',
     },
   ] as Element[]);
 });

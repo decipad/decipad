@@ -17,6 +17,8 @@ export const Table: PlateComponent = ({
   const editor = useEditorState();
 
   const onChange = useElementMutatorCallback(editor, element, 'tableData');
+  const saveIcon = useElementMutatorCallback(editor, element, 'icon');
+  const saveColor = useElementMutatorCallback(editor, element, 'color');
 
   const value = element.tableData;
 
@@ -30,7 +32,12 @@ export const Table: PlateComponent = ({
       <div contentEditable={false}>
         {children}
         <DraggableBlock blockKind="editorTable" element={element}>
-          <TableInner value={value} onChange={onChange} />
+          <TableInner
+            value={value}
+            onChange={onChange}
+            saveIcon={saveIcon}
+            saveColor={saveColor}
+          />
         </DraggableBlock>
       </div>
     </div>

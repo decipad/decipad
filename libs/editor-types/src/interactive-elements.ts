@@ -19,6 +19,8 @@ export interface TableElement extends BaseElement {
   type: typeof ELEMENT_TABLE_INPUT;
   children: [EmptyText];
   tableData: TableData;
+  color: string;
+  icon: string;
 }
 export interface FetchElement extends BaseElement {
   type: typeof ELEMENT_FETCH;

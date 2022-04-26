@@ -54,6 +54,8 @@ interface EditorTableProps {
   readonly onRemoveRow?: (rowIndex: number) => void;
   readonly onValidateCell?: (column: TableColumn, value: string) => boolean;
   readonly parseUnit?: (value: string) => Promise<SerializedUnits | null>;
+  readonly saveIcon?: (newIcon: AvailableIcon) => void;
+  readonly saveColor?: (newColor: AvailableColor) => void;
 }
 
 export const EditorTable: FC<EditorTableProps> = ({
@@ -69,9 +71,11 @@ export const EditorTable: FC<EditorTableProps> = ({
   onRemoveColumn = noop,
   onRemoveRow = noop,
   onValidateCell = alwaysTrue,
+  saveIcon = noop,
+  saveColor = noop,
   parseUnit,
 }: EditorTableProps): ReturnType<FC> => {
-  const [icon, setIcon] = useState('Bolt' as AvailableIcon);
+  const [icon, setIcon] = useState('Table' as AvailableIcon);
   const [color, setColor] = useState('Catskill' as AvailableColor);
 
   const tableLength = value.columns[0].cells.length;
@@ -84,8 +88,14 @@ export const EditorTable: FC<EditorTableProps> = ({
           readOnly={readOnly}
           initialIcon={icon}
           initialColor={color}
-          onChangeIcon={setIcon}
-          onChangeColor={setColor}
+          onChangeColor={(newColor) => {
+            saveColor(newColor);
+            setColor(newColor);
+          }}
+          onChangeIcon={(newIcon) => {
+            saveIcon(newIcon);
+            setIcon(newIcon);
+          }}
           trigger={
             <button>
               <span css={tableIconSizeStyles}>{getIcon(icon)}</span>

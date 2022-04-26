@@ -4,6 +4,9 @@ import { FC } from 'react';
 import { useReadOnly } from 'slate-react';
 import { useComputer } from '@decipad/react-contexts';
 import { parseCell } from '@decipad/editor-utils';
+import { AvailableColor } from 'libs/ui/src/primitives';
+import { AvailableIcon } from 'libs/ui/src/icons/icons';
+import { noop } from '@decipad/utils';
 import { formatCell } from '../utils/formatCell';
 import {
   addColumn,
@@ -19,12 +22,16 @@ import {
 interface TableInnerProps {
   value: TableData;
   onChange: (newData: TableData) => void;
+  readonly saveIcon?: (newIcon: AvailableIcon) => void;
+  readonly saveColor?: (newColor: AvailableColor) => void;
 }
 
 /** Table without slate bindings */
 export const TableInner = ({
   value,
   onChange,
+  saveIcon = noop,
+  saveColor = noop,
 }: TableInnerProps): ReturnType<FC> => {
   const computer = useComputer();
   const readOnly = useReadOnly();
@@ -58,6 +65,12 @@ export const TableInner = ({
       onValidateCell={(column, text) =>
         parseCell(column.cellType, text) != null
       }
+      saveColor={(newColor) => {
+        saveColor(newColor);
+      }}
+      saveIcon={(newIcon) => {
+        saveIcon(newIcon);
+      }}
       parseUnit={computer.getUnitFromText.bind(computer)}
       readOnly={readOnly}
       value={value}

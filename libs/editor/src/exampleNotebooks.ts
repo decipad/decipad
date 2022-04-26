@@ -409,6 +409,8 @@ export const introNotebook = (): Editor['children'] => [
     ],
     type: 'table-input',
     id: nanoid(),
+    icon: 'Table',
+    color: 'Catskill',
     tableData: {
       variableName: 'Routes',
       columns: [
