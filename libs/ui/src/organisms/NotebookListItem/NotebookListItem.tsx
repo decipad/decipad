@@ -5,8 +5,6 @@ import { IconButton } from '../../atoms';
 import * as icons from '../../icons';
 import { NotebookListItemActions } from '../../molecules';
 import {
-  AvailableColor,
-  baseSwatches,
   black,
   cssVar,
   p13Regular,
@@ -16,7 +14,12 @@ import {
   transparency,
 } from '../../primitives';
 import { notebookList } from '../../styles';
-import { Anchor } from '../../utils';
+import {
+  Anchor,
+  AvailableSwatchColor,
+  baseSwatches,
+  UserIconKey,
+} from '../../utils';
 
 const { gridStyles } = notebookList;
 const styles = css(gridStyles, {
@@ -102,8 +105,8 @@ interface NotebookListItemProps {
   readonly toggleActionsOpen?: () => void;
   readonly onDuplicate?: () => void;
   readonly onDelete?: () => void;
-  readonly icon: icons.PlainIconKey;
-  readonly iconColor: AvailableColor;
+  readonly icon: UserIconKey;
+  readonly iconColor: AvailableSwatchColor;
 }
 export const NotebookListItem = ({
   name,

@@ -9,7 +9,7 @@ const props: ComponentProps<typeof NotebookListItem> = {
   href: '/my-notebook',
   exportFileName: '',
   exportHref: '',
-  icon: 'Actions',
+  icon: 'Rocket',
   iconColor: 'Catskill',
 };
 

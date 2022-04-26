@@ -1,17 +1,15 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { PlainIconKey } from '../../icons';
 import * as icons from '../../icons';
 import { IconPopover } from '../../molecules';
 import {
-  AvailableColor,
-  baseSwatches,
   cssVar,
   p14Regular,
   setCssVar,
   shortAnimationDuration,
 } from '../../primitives';
 import { editorLayout } from '../../styles';
+import { AvailableSwatchColor, baseSwatches, UserIconKey } from '../../utils';
 
 const iconWrapperStyles = css({
   height: '32px',
@@ -29,10 +27,10 @@ const iconStyles = css(p14Regular, {
 });
 
 type EditorIconProps = {
-  readonly icon: PlainIconKey;
-  readonly color: AvailableColor;
-  readonly onChangeIcon?: (newIcon: PlainIconKey) => void;
-  readonly onChangeColor?: (newColor: AvailableColor) => void;
+  readonly icon: UserIconKey;
+  readonly color: AvailableSwatchColor;
+  readonly onChangeIcon?: (newIcon: UserIconKey) => void;
+  readonly onChangeColor?: (newColor: AvailableSwatchColor) => void;
 };
 
 export const EditorIcon = (props: EditorIconProps): ReturnType<FC> => {

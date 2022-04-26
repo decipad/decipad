@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ComponentProps } from 'react';
 import { EditorIcon } from '..';
-import { baseSwatches } from '../../primitives';
+import { baseSwatches } from '../../utils';
 
 const props: ComponentProps<typeof EditorIcon> = {
   icon: 'Spider',

@@ -3,18 +3,22 @@ import { css } from '@emotion/react';
 import * as Popover from '@radix-ui/react-popover';
 import { FC, ReactNode } from 'react';
 import { ColorPicker, Divider, NotebookIconButton } from '../../atoms';
-import { Close, PlainIconKey, plainIconKeys } from '../../icons';
+import { Close } from '../../icons';
 import * as icons from '../../icons';
 import {
-  AvailableColor,
-  baseSwatches,
   cssVar,
   grey500,
   grey600,
   p13Medium,
   setCssVar,
-  swatchNames,
 } from '../../primitives';
+import {
+  swatchNames,
+  baseSwatches,
+  AvailableSwatchColor,
+  UserIconKey,
+  userIconKeys,
+} from '../../utils';
 
 const contentWrapper = css({
   marginTop: '6px',
@@ -52,10 +56,10 @@ const iconsWrapper = css({
 });
 
 type IconPopoverProps = {
-  readonly color: AvailableColor;
+  readonly color: AvailableSwatchColor;
   readonly trigger: ReactNode;
-  readonly onChangeIcon?: (newIcon: PlainIconKey) => void;
-  readonly onChangeColor?: (newColor: AvailableColor) => void;
+  readonly onChangeIcon?: (newIcon: UserIconKey) => void;
+  readonly onChangeColor?: (newColor: AvailableSwatchColor) => void;
 };
 
 export const IconPopover = ({
@@ -101,12 +105,11 @@ export const IconPopover = ({
           })}
         </div>
         <div css={iconsWrapper}>
-          {plainIconKeys.map((choice) => {
+          {userIconKeys.map((choice) => {
             const Icon = icons[choice];
             return (
               <Popover.Close key={choice}>
                 <NotebookIconButton
-                  ariaLabel={choice}
                   color={baseSwatches[color]}
                   onClick={() => {
                     onChangeIcon(choice);

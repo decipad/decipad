@@ -24,13 +24,14 @@ import {
   NotebookPage,
   NotebookTopbar,
 } from '@decipad/ui';
-import { PlainIconKey } from 'libs/ui/src/icons';
-import { AvailableColor } from 'libs/ui/src/primitives';
 import Head from 'next/head';
 import { ComponentProps, FC, useEffect, useState } from 'react';
 import { useHistory, useLocation } from 'react-router-dom';
 import { getSecretNotebookLink } from '../lib/secret';
 import { decode as decodeVanityUrlComponent } from '../lib/vanityUrlComponent';
+
+type Icon = ComponentProps<typeof EditorIcon>['icon'];
+type IconColor = ComponentProps<typeof EditorIcon>['color'];
 
 export const Notebook = (): ReturnType<FC> => {
   const history = useHistory();
@@ -46,10 +47,8 @@ export const Notebook = (): ReturnType<FC> => {
   // State
   const [sharingActive, setSharingActive] = useState(false);
   const [shareSecretKey, setShareSecretKey] = useState('');
-  const [icon, setIcon] =
-    useState<ComponentProps<typeof EditorIcon>['icon']>('Rocket');
-  const [iconColor, setIconColor] =
-    useState<ComponentProps<typeof EditorIcon>['color']>('Catskill');
+  const [icon, setIcon] = useState<Icon>('Rocket');
+  const [iconColor, setIconColor] = useState<IconColor>('Catskill');
 
   // Queries
   const { notebook, notebookReadOnly, notebookLoading } = useGetNotebookById(
@@ -101,8 +100,8 @@ export const Notebook = (): ReturnType<FC> => {
           throw new Error('Cannot parse notebook icon');
         }
         const [newIcon, newIconColor] = parsedIcon;
-        setIcon(newIcon as PlainIconKey);
-        setIconColor(newIconColor as AvailableColor);
+        setIcon(newIcon as Icon);
+        setIconColor(newIconColor as IconColor);
       }
     }
   }, [notebook]);
