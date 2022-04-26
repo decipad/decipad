@@ -108,7 +108,7 @@ export const IconPopover = ({
           {userIconKeys.map((choice) => {
             const Icon = icons[choice];
             return (
-              <Popover.Close key={choice}>
+              <Popover.Close key={choice} aria-label={choice}>
                 <NotebookIconButton
                   color={baseSwatches[color]}
                   onClick={() => {
