@@ -40,8 +40,7 @@ export const NotebookIconButton: FC<IconButtonProps> = ({
   ariaLabel,
 }) => {
   return (
-    <button
-      type="button"
+    <div
       aria-label={ariaLabel}
       css={[
         buttonStyles,
@@ -55,6 +54,6 @@ export const NotebookIconButton: FC<IconButtonProps> = ({
       onClick={onClick}
     >
       <span css={iconSize}>{children}</span>
-    </button>
+    </div>
   );
 };
