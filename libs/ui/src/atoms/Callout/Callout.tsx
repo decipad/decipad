@@ -1,16 +1,11 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode, useState } from 'react';
-import { AvailableIcon, getIcon } from '../../icons/icons';
+import * as icons from '../../icons';
 import { IconPopover } from '../../molecules/IconPopover/IconPopover';
-import {
-  AvailableColor,
-  baseSwatches,
-  cssVar,
-  setCssVar,
-  transparency,
-} from '../../primitives';
+import { cssVar, setCssVar, transparency } from '../../primitives';
 import { blockAlignment } from '../../styles';
+import { AvailableSwatchColor, baseSwatches, UserIconKey } from '../../utils';
 
 const { callout } = blockAlignment;
 
@@ -45,10 +40,10 @@ const iconWrapperStyles = css({
 
 interface CalloutProps {
   readonly children: ReactNode;
-  readonly initialIcon?: AvailableIcon;
-  readonly initialColor?: AvailableColor;
-  readonly saveIcon?: (newIcon: AvailableIcon) => void;
-  readonly saveColor?: (newColor: AvailableColor) => void;
+  readonly initialIcon?: UserIconKey;
+  readonly initialColor?: AvailableSwatchColor;
+  readonly saveIcon?: (newIcon: UserIconKey) => void;
+  readonly saveColor?: (newColor: AvailableSwatchColor) => void;
 }
 
 export const Callout = ({
@@ -58,8 +53,9 @@ export const Callout = ({
   saveIcon = noop,
   saveColor = noop,
 }: CalloutProps): ReturnType<FC> => {
-  const [icon, setIcon] = useState(initialIcon);
-  const [color, setColor] = useState(initialColor);
+  const [icon, setIcon] = useState<UserIconKey>(initialIcon);
+  const [color, setColor] = useState<AvailableSwatchColor>(initialColor);
+  const Icon = icons[icon];
   return (
     <div
       css={[
@@ -68,9 +64,12 @@ export const Callout = ({
       ]}
     >
       <IconPopover
-        initialIcon={initialIcon}
-        initialColor={initialColor}
-        trigger={<span css={iconWrapperStyles}>{getIcon(icon)}</span>}
+        color={initialColor}
+        trigger={
+          <span css={iconWrapperStyles}>
+            <Icon />
+          </span>
+        }
         onChangeColor={(newColor) => {
           saveColor(newColor);
           setColor(newColor);

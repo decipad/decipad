@@ -1,7 +1,6 @@
 import { SerializeHtml } from '@udecode/plate';
 import { Node } from 'slate';
 
-// todo: this doesnt work
 export const serializeCalloutHtml: SerializeHtml = ({ element }) => {
   return (
     <div
