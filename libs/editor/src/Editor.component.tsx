@@ -71,8 +71,12 @@ const EditorInternal = ({
   } = useUploadDataPlugin({ editor });
 
   const editorPlugins = useMemo(
-    () => [...configuration.plugins, languagePlugin, notebookTitlePlugin],
-    [languagePlugin, notebookTitlePlugin]
+    () => [
+      ...configuration.plugins(computer),
+      languagePlugin,
+      notebookTitlePlugin,
+    ],
+    [computer, languagePlugin, notebookTitlePlugin]
   );
 
   return (

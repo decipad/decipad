@@ -19,8 +19,8 @@ export const NoDocSyncEditor = (props: PlateProps): ReturnType<FC> => {
   const computer = useComputer();
 
   const editorPlugins = useMemo(
-    () => [...configuration.plugins, languagePlugin],
-    [languagePlugin]
+    () => [...configuration.plugins(computer), languagePlugin],
+    [computer, languagePlugin]
   );
 
   return (

@@ -22,6 +22,9 @@ const expectedTypes = {
   input: ELEMENT_VARIABLE_DEF,
 };
 
+const getAvailableIdentifier = (prefix: string, start: number) =>
+  `${prefix}${start}`;
+
 test.each(Object.entries(expectedTypes) as [SlashCommand, ElementKind][])(
   'command "%s" replaces the block with a "%s" block',
   (command, expectedType) => {
@@ -30,7 +33,7 @@ test.each(Object.entries(expectedTypes) as [SlashCommand, ElementKind][])(
       { type: ELEMENT_PARAGRAPH, children: [{ text: '/cmd' }] },
     ];
 
-    execute(editor, [0, 0], command);
+    execute({ editor, path: [0, 0], command, getAvailableIdentifier });
     expect(editor.children).toEqual([
       expect.objectContaining({ type: expectedType }),
     ]);

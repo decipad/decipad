@@ -4,17 +4,20 @@ import {
   ELEMENT_TD,
   ELEMENT_TH,
   ELEMENT_TR,
+  TableElement,
 } from '@decipad/editor-types';
 import { insertNodes, TDescendant, TEditor } from '@udecode/plate';
 import { Path } from 'slate';
 import { requirePathBelowBlock } from '@decipad/editor-utils';
+import { clone } from 'lodash';
+import { GetAvailableIdentifier } from './slashCommands';
 
 const initialTableElement = {
   type: ELEMENT_TABLE,
   children: [
     {
       type: ELEMENT_TABLE_CAPTION,
-      children: [{ text: 'Table1' }],
+      children: [{ text: '' }],
     },
     {
       type: ELEMENT_TR,
@@ -66,8 +69,14 @@ const initialTableElement = {
   ],
 } as const;
 
-export const insertTableBelow = (editor: TEditor, path: Path): void => {
-  insertNodes<TDescendant>(editor, initialTableElement, {
+export const insertTableBelow = (
+  editor: TEditor,
+  path: Path,
+  getAvailableIdentifier: GetAvailableIdentifier
+): void => {
+  const table = clone(initialTableElement) as unknown as TableElement;
+  table.children[0].children[0].text = getAvailableIdentifier('Table', 1);
+  insertNodes<TDescendant>(editor, table, {
     at: requirePathBelowBlock(editor, path),
   });
 };

@@ -13,6 +13,7 @@ import { nanoid } from 'nanoid';
 import { useCallback } from 'react';
 import { Editor, Node, Path, Transforms } from 'slate';
 import { ReactEditor } from 'slate-react';
+import { getColumnName } from '../utils/getColumnName';
 
 export interface TableActions {
   onDelete: () => void;
@@ -72,6 +73,7 @@ export const useTableActions = (
     const tableEntry = Editor.node(editor, path);
     const table = tableEntry[0] as TableRowElement;
     const [, , ...body] = table.children;
+    const columnName = getColumnName(editor, path, columnCount + 1);
     Editor.withoutNormalizing(editor, () => {
       Transforms.insertNodes<TableHeaderElement>(
         editor,
@@ -79,7 +81,7 @@ export const useTableActions = (
           id: nanoid(),
           type: ELEMENT_TH,
           cellType: { kind: 'string' },
-          children: [{ text: `Column${columnCount + 1}` }],
+          children: [{ text: columnName }],
         } as Node,
         {
           at: [...path, 1, columnCount],
