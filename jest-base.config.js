@@ -13,7 +13,7 @@ module.exports = {
     '^.+\\.[jt]sx?$': 'babel-jest',
   },
   transformIgnorePatterns: [
-    'node_modules/(?!(lib0|p-retry|y-protocols)/)',
+    'node_modules/(?!(lib0|p-retry|y-protocols|unified|bail|is-plain-obj|trough|vfile.*|unist.*)/)',
     '\\.pnp\\.[^\\/]+$',
   ],
 
