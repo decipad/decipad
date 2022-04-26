@@ -1,13 +1,13 @@
-import React, { FC } from 'react';
-import { css } from '@emotion/react';
 import { PlateComponentAttributes } from '@decipad/editor-types';
-import { cssVar, display, p13Medium, setCssVar } from '../../primitives';
+import { css } from '@emotion/react';
+import { FC } from 'react';
+import { cssVar, p13Medium } from '../../primitives';
 import { table } from '../../styles';
 import type { TableCellType } from '../../types';
 import { getStringType, getTypeIcon } from '../../utils';
 
-const thStyles = css({
-  overflowX: 'hidden',
+const columnStyles = css(p13Medium, {
+  display: 'grid',
   alignItems: 'center',
 
   backgroundColor: cssVar('highlightColor'),
@@ -24,12 +24,6 @@ const thStyles = css({
   verticalAlign: 'middle',
 });
 
-const columnStyles = css(p13Medium, {
-  display: 'grid',
-  gridTemplateColumns: '1fr 16px',
-  minHeight: table.thMinHeight,
-});
-
 const headerWrapperStyles = css({
   display: 'flex',
   alignItems: 'center',
@@ -41,38 +35,19 @@ const headerWrapperStyles = css({
 const columnTypeStyles = css({
   display: 'grid',
   alignItems: 'center',
-  width: '16px',
-  height: '16px',
+  width: '12px',
+  height: '12px',
 });
 
-const headerMenuStyles = css({
-  alignSelf: 'right',
-});
-
-const placeholderStyles = css({
-  cursor: 'text',
-
-  // overlap content (blinking caret) and placeholder
-  display: 'grid',
-  '> span, ::before': {
-    gridArea: '1 / 1',
-  },
-
-  '&::before': {
-    ...display,
-    ...p13Medium,
-    ...setCssVar('currentTextColor', cssVar('weakTextColor')),
-    pointerEvents: 'none',
-    content: 'attr(aria-placeholder)',
-    opacity: 0.5,
-  },
+const childrenWrapperStyles = css({
+  whiteSpace: 'nowrap',
+  width: '75px',
+  overflow: 'hidden',
 });
 
 export interface TableHeaderProps {
   children?: React.ReactNode;
   highlight?: boolean;
-  empty?: boolean;
-  focused?: boolean;
   icon?: React.ReactNode;
   type?: TableCellType;
   menu?: React.ReactNode;
@@ -82,33 +57,22 @@ export interface TableHeaderProps {
 export const TableHeader = ({
   children,
   highlight = false,
-  empty = false,
-  focused = false,
   icon,
   type = getStringType(),
-  attributes,
   menu,
+  attributes,
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);
   return (
-    <th {...attributes} css={thStyles} data-highlight={highlight}>
-      <div css={columnStyles}>
-        <div css={headerWrapperStyles}>
-          {icon ?? (
-            <span contentEditable={false} css={columnTypeStyles}>
-              <Icon />
-            </span>
-          )}
-          <span
-            css={placeholderStyles}
-            aria-placeholder={empty && !focused ? 'ColumnName' : ''}
-          >
-            <span>{children}</span>
+    <th {...attributes} css={columnStyles} data-highlight={highlight}>
+      <div css={headerWrapperStyles}>
+        {icon ?? (
+          <span css={columnTypeStyles}>
+            <Icon />
           </span>
-        </div>
-        <div css={headerMenuStyles} contentEditable={false}>
-          {menu}
-        </div>
+        )}
+        <div css={childrenWrapperStyles}>{children}</div>
+        {menu}
       </div>
     </th>
   );
