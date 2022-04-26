@@ -1,4 +1,4 @@
-import unified from 'unified';
+import { unified } from 'unified';
 import type { Link, Root } from 'mdast';
 import visit from 'unist-util-visit';
 import remarkParse from 'remark-parse';
