@@ -159,6 +159,10 @@ export function Workspace(): ReturnType<FC> {
                 data.getWorkspaceById.pads.items
               ).map((notebook) => ({
                 ...notebook,
+                // TODO do share icon string parsing util from Notebook.tsx with here
+                icon: 'Rocket',
+                iconColor: 'Catskill',
+                // TODO end todo
                 href: notebooks({}).notebook({
                   notebookId: encodeVanityUrlComponent(
                     notebook.name,

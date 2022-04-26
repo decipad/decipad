@@ -2,8 +2,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { IconButton } from '../../atoms';
-import { Ellipsis } from '../../icons';
-import { AvailableIcon, getIcon } from '../../icons/icons';
+import * as icons from '../../icons';
 import { NotebookListItemActions } from '../../molecules';
 import {
   AvailableColor,
@@ -103,8 +102,8 @@ interface NotebookListItemProps {
   readonly toggleActionsOpen?: () => void;
   readonly onDuplicate?: () => void;
   readonly onDelete?: () => void;
-  readonly icon?: string;
-  readonly iconColor?: string;
+  readonly icon: icons.PlainIconKey;
+  readonly iconColor: AvailableColor;
 }
 export const NotebookListItem = ({
   name,
@@ -117,18 +116,16 @@ export const NotebookListItem = ({
   onDuplicate = noop,
   onDelete = noop,
   icon,
+  iconColor,
 }: NotebookListItemProps): ReturnType<FC> => {
-  const splitIcon = icon?.split('-');
-  const iconName = (splitIcon ? splitIcon[0] : 'Rocket') as AvailableIcon;
-  const iconColor = (splitIcon ? splitIcon[1] : 'Catskill') as AvailableColor;
-
+  const Icon = icons[icon];
   return (
     <div css={{ position: 'relative' }}>
       <Anchor href={href} css={styles}>
         <div
           css={[iconStyles, { backgroundColor: baseSwatches[iconColor].rgb }]}
         >
-          <span>{getIcon(iconName as AvailableIcon)}</span>
+          <Icon />
         </div>
         <strong
           css={[
@@ -152,7 +149,7 @@ export const NotebookListItem = ({
           ]}
         >
           <IconButton roundedSquare onClick={toggleActionsOpen}>
-            <Ellipsis />
+            <icons.Ellipsis />
           </IconButton>
         </div>
       </Anchor>
