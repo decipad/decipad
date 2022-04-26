@@ -7,8 +7,9 @@ import { PlateComponent } from '@decipad/editor-types';
 import { Paragraph } from '@decipad/editor-components';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Editor } from 'slate';
-import { ReactEditor, useFocused, useSelected } from 'slate-react';
+import { useFocused, useSelected } from 'slate-react';
 import { Computer } from '@decipad/language';
+import { findPath } from '@decipad/editor-utils';
 import { execute } from '../utils/slashCommands';
 
 export const SlashCommandsParagraph =
@@ -23,8 +24,8 @@ export const SlashCommandsParagraph =
     const focused = useFocused();
     const clientEvent = useContext(ClientEventsContext);
 
-    const elementPath = ReactEditor.findPath(editor, props.element);
-    const text = Editor.string(editor, elementPath);
+    const elementPath = findPath(editor, props.element);
+    const text = (elementPath && Editor.string(editor, elementPath)) || '';
 
     const [menuSuppressed, setMenuSuppressed] = useState(true);
     // Show when changing text
@@ -67,6 +68,10 @@ export const SlashCommandsParagraph =
       [showSlashCommands]
     );
     useWindowListener('keydown', onKeyDown, true);
+
+    if (!elementPath) {
+      return <></>;
+    }
 
     if (showSlashCommands) {
       return (
