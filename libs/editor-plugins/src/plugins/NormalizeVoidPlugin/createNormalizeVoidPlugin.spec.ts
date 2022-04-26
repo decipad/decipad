@@ -5,6 +5,7 @@ import {
   ELEMENT_TABLE_INPUT,
 } from '@decipad/editor-types';
 import { createPlateEditor, TElement } from '@udecode/plate';
+import { defaultTableColor } from 'libs/ui/src/utils';
 import { Editor } from 'slate';
 import { createNormalizeVoidPlugin } from './createNormalizeVoidPlugin';
 
@@ -33,7 +34,7 @@ it('does not allow extra properties on a table input', () => {
       children: [{ text: '' }],
       tableData: { variableName: 'table', columns: [] },
       icon: 'Table',
-      color: 'Catskill',
+      color: defaultTableColor,
     },
   ] as Element[]);
 });
@@ -53,6 +54,8 @@ it('adds missing property on a table input', () => {
       id: '42',
       children: [{ text: '' }],
       tableData: { variableName: 'table', columns: [] },
+      icon: 'Table',
+      color: defaultTableColor,
     },
   ]);
 });
