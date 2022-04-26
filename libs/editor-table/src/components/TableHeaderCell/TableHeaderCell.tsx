@@ -29,18 +29,17 @@ export const TableHeaderCell: PlateComponent = ({
   const focused = useSelected();
 
   return (
-    <th {...attributes}>
-      <organisms.TableColumnHeader
-        readOnly={readOnly}
-        empty={Node.string(element).length === 0}
-        focused={focused}
-        onChangeColumnType={(type) => onChangeColumnType(nThChild, type)}
-        onRemoveColumn={() => onRemoveColumn(element.id)}
-        parseUnit={computer.getUnitFromText.bind(computer)}
-        type={element.cellType}
-      >
-        <div {...attributes}>{children}</div>
-      </organisms.TableColumnHeader>
-    </th>
+    <organisms.TableColumnHeader
+      attributes={attributes}
+      readOnly={readOnly}
+      empty={Node.string(element).length === 0}
+      focused={focused}
+      onChangeColumnType={(type) => onChangeColumnType(nThChild, type)}
+      onRemoveColumn={() => onRemoveColumn(element.id)}
+      parseUnit={computer.getUnitFromText.bind(computer)}
+      type={element.cellType}
+    >
+      {children}
+    </organisms.TableColumnHeader>
   );
 };

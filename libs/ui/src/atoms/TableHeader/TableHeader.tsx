@@ -1,13 +1,12 @@
 import React, { FC } from 'react';
 import { css } from '@emotion/react';
+import { PlateComponentAttributes } from '@decipad/editor-types';
 import { cssVar, display, p13Medium, setCssVar } from '../../primitives';
 import { table } from '../../styles';
 import type { TableCellType } from '../../types';
 import { getStringType, getTypeIcon } from '../../utils';
 
-const columnStyles = css(p13Medium, {
-  display: 'grid',
-  gridTemplateColumns: '1fr 24px',
+const thStyles = css({
   overflowX: 'hidden',
   alignItems: 'center',
 
@@ -23,6 +22,12 @@ const columnStyles = css(p13Medium, {
   paddingLeft: table.cellSidePadding,
   paddingRight: '8px',
   verticalAlign: 'middle',
+});
+
+const columnStyles = css(p13Medium, {
+  display: 'grid',
+  gridTemplateColumns: '1fr 16px',
+  minHeight: table.thMinHeight,
 });
 
 const headerWrapperStyles = css({
@@ -71,6 +76,7 @@ export interface TableHeaderProps {
   icon?: React.ReactNode;
   type?: TableCellType;
   menu?: React.ReactNode;
+  attributes?: PlateComponentAttributes;
 }
 
 export const TableHeader = ({
@@ -80,27 +86,30 @@ export const TableHeader = ({
   focused = false,
   icon,
   type = getStringType(),
+  attributes,
   menu,
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);
   return (
-    <div css={columnStyles} data-highlight={highlight}>
-      <div css={headerWrapperStyles}>
-        {icon ?? (
-          <span contentEditable={false} css={columnTypeStyles}>
-            <Icon />
+    <th {...attributes} css={thStyles} data-highlight={highlight}>
+      <div css={columnStyles}>
+        <div css={headerWrapperStyles}>
+          {icon ?? (
+            <span contentEditable={false} css={columnTypeStyles}>
+              <Icon />
+            </span>
+          )}
+          <span
+            css={placeholderStyles}
+            aria-placeholder={empty && !focused ? 'ColumnName' : ''}
+          >
+            <span>{children}</span>
           </span>
-        )}
-        <span
-          css={placeholderStyles}
-          aria-placeholder={empty && !focused ? 'ColumnName' : ''}
-        >
-          <span>{children}</span>
-        </span>
+        </div>
+        <div css={headerMenuStyles} contentEditable={false}>
+          {menu}
+        </div>
       </div>
-      <div css={headerMenuStyles} contentEditable={false}>
-        {menu}
-      </div>
-    </div>
+    </th>
   );
 };

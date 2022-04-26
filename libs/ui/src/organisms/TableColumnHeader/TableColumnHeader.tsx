@@ -6,17 +6,19 @@ import {
   useState,
 } from 'react';
 import { css } from '@emotion/react';
+import { PlateComponentAttributes } from '@decipad/editor-types';
 import { TableHeader } from '../../atoms';
 import { getStringType } from '../../utils';
 
 import { TableColumnMenu } from '..';
 import { Caret } from '../../icons';
+import { table } from '../../styles';
 
 const rightSlotStyles = css({
   display: 'grid',
   alignItems: 'center',
   width: '16px',
-  height: '16px',
+  minHeight: table.thMinHeight,
 });
 
 type TableColumnHeaderProps = PropsWithChildren<
@@ -29,6 +31,7 @@ type TableColumnHeaderProps = PropsWithChildren<
       empty?: boolean;
       focused?: boolean;
       readOnly?: boolean;
+      attributes?: PlateComponentAttributes;
     }
 >;
 
