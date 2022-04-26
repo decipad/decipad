@@ -21,15 +21,10 @@ type CellInputProps = Pick<
 type EditableTableIconProps = Partial<
   Pick<
     ComponentProps<typeof IconPopover>,
-    | 'initialIcon'
-    | 'onChangeColor'
-    | 'onChangeIcon'
-    | 'trigger'
-    | 'initialColor'
+    'onChangeColor' | 'onChangeIcon' | 'trigger' | 'color'
   >
 >;
 
-// todo: wtf
 type Merge<T, U> = Omit<T, keyof U> & U;
 
 type EditableTableCaptionProps = Merge<EditableTableIconProps, CellInputProps>;
@@ -38,8 +33,7 @@ export const EditableTableCaption = ({
   onChange,
   readOnly,
   value,
-  initialColor = 'Catskill',
-  initialIcon = 'Refresh',
+  color = 'Catskill',
   onChangeColor = noop,
   onChangeIcon = noop,
   trigger = null,
@@ -48,9 +42,8 @@ export const EditableTableCaption = ({
     <caption>
       <div css={tableTitleWrapper}>
         <IconPopover
-          initialColor={initialColor}
+          color={color}
           onChangeIcon={onChangeIcon}
-          initialIcon={initialIcon}
           trigger={trigger}
           onChangeColor={onChangeColor}
         />

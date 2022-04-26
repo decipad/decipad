@@ -2,16 +2,12 @@ import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
 import { isElement } from 'react-is';
 import { noop } from '@decipad/utils';
-import {
-  AvailableColor,
-  baseSwatches,
-  strongOpacity,
-  transparency,
-} from '../../primitives';
+import { strongOpacity, transparency } from '../../primitives';
 import { Create } from '../../icons';
 import { TableHeader } from '../../atoms';
 import { EditableTableHeader } from '../../organisms';
 import { table } from '../../styles';
+import { AvailableSwatchColor, baseSwatches } from '../../utils';
 
 const createColumnThStyles = css({
   minHeight: table.thMinHeight,
@@ -38,7 +34,7 @@ interface TableHeaderRowProps {
   readonly actionsColumn?: boolean;
   readonly onAddColumn?: () => void;
   readonly readOnly?: boolean;
-  readonly color?: AvailableColor;
+  readonly color?: AvailableSwatchColor;
 }
 
 export const TableHeaderRow = ({

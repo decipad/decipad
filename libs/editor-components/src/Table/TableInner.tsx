@@ -4,9 +4,8 @@ import { FC } from 'react';
 import { useReadOnly } from 'slate-react';
 import { useComputer } from '@decipad/react-contexts';
 import { parseCell } from '@decipad/editor-utils';
-import { AvailableColor } from 'libs/ui/src/primitives';
-import { AvailableIcon } from 'libs/ui/src/icons/icons';
 import { noop } from '@decipad/utils';
+import { AvailableSwatchColor, UserIconKey } from 'libs/ui/src/utils';
 import { formatCell } from '../utils/formatCell';
 import {
   addColumn,
@@ -22,8 +21,8 @@ import {
 interface TableInnerProps {
   value: TableData;
   onChange: (newData: TableData) => void;
-  readonly saveIcon?: (newIcon: AvailableIcon) => void;
-  readonly saveColor?: (newColor: AvailableColor) => void;
+  readonly saveIcon?: (newIcon: UserIconKey) => void;
+  readonly saveColor?: (newColor: AvailableSwatchColor) => void;
 }
 
 /** Table without slate bindings */

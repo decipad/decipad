@@ -1,7 +1,6 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import {
-  baseSwatches,
   black,
   grey200,
   normalOpacity,
@@ -9,6 +8,7 @@ import {
   setCssVar,
   transparency,
 } from '../../primitives';
+import { baseSwatches } from '../../utils';
 
 const buttonStyles = css({
   ...setCssVar('currentTextColor', black.rgb),
@@ -30,18 +30,15 @@ type IconButtonProps = {
   readonly onClick?: () => void;
   readonly children: ReactNode;
   readonly color?: OpaqueColor;
-  readonly ariaLabel?: string;
 };
 
 export const NotebookIconButton: FC<IconButtonProps> = ({
   children,
   onClick,
   color = baseSwatches.Catskill,
-  ariaLabel,
 }) => {
   return (
     <div
-      aria-label={ariaLabel}
       css={[
         buttonStyles,
         css({

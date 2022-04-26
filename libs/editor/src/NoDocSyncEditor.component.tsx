@@ -4,8 +4,6 @@ import {
   useComputer,
 } from '@decipad/react-contexts';
 import { Plate, PlateProps } from '@udecode/plate';
-import { EditorIcon } from 'libs/ui/src/organisms';
-import { slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 import { FC, useMemo } from 'react';
 import { Tooltip } from './components';
 import * as configuration from './configuration';
@@ -37,9 +35,6 @@ export const NoDocSyncEditor = (props: PlateProps): ReturnType<FC> => {
           }
           {...props}
         >
-          <div css={{ width: `${slimBlockWidth}px`, margin: '0 auto' }}>
-            <EditorIcon />
-          </div>
           <Tooltip />
         </Plate>
       </ResultsContext.Provider>

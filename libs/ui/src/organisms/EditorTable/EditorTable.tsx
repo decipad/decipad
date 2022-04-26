@@ -3,6 +3,7 @@ import { noop } from '@decipad/utils';
 import { FC, useState } from 'react';
 import { css } from '@emotion/react';
 import { EditableTableHeader, Table } from '..';
+import * as icons from '../../icons';
 import {
   AddTableRowButton,
   EditableTableCaption,
@@ -12,8 +13,7 @@ import {
 } from '../../molecules';
 import { TableCellType, TableColumn, TableData } from '../../types';
 import { blockAlignment } from '../../styles';
-import { AvailableColor } from '../../primitives';
-import { AvailableIcon, getIcon } from '../../icons/icons';
+import { AvailableSwatchColor, UserIconKey } from '../../utils';
 
 const alwaysTrue = () => true;
 
@@ -54,8 +54,8 @@ interface EditorTableProps {
   readonly onRemoveRow?: (rowIndex: number) => void;
   readonly onValidateCell?: (column: TableColumn, value: string) => boolean;
   readonly parseUnit?: (value: string) => Promise<SerializedUnits | null>;
-  readonly saveIcon?: (newIcon: AvailableIcon) => void;
-  readonly saveColor?: (newColor: AvailableColor) => void;
+  readonly saveIcon?: (newIcon: UserIconKey) => void;
+  readonly saveColor?: (newColor: AvailableSwatchColor) => void;
 }
 
 export const EditorTable: FC<EditorTableProps> = ({
@@ -75,10 +75,11 @@ export const EditorTable: FC<EditorTableProps> = ({
   saveColor = noop,
   parseUnit,
 }: EditorTableProps): ReturnType<FC> => {
-  const [icon, setIcon] = useState('Table' as AvailableIcon);
-  const [color, setColor] = useState('Catskill' as AvailableColor);
+  const [icon, setIcon] = useState('Table' as UserIconKey);
+  const [color, setColor] = useState('Catskill' as AvailableSwatchColor);
 
   const tableLength = value.columns[0].cells.length;
+  const Icon = icons[icon];
   return (
     <div css={etStyle}>
       <Table>
@@ -86,8 +87,7 @@ export const EditorTable: FC<EditorTableProps> = ({
           value={value.variableName}
           onChange={onChangeCaption}
           readOnly={readOnly}
-          initialIcon={icon}
-          initialColor={color}
+          color={color}
           onChangeColor={(newColor) => {
             saveColor(newColor);
             setColor(newColor);
@@ -98,7 +98,9 @@ export const EditorTable: FC<EditorTableProps> = ({
           }}
           trigger={
             <button>
-              <span css={tableIconSizeStyles}>{getIcon(icon)}</span>
+              <span css={tableIconSizeStyles}>
+                <Icon />
+              </span>
             </button>
           }
         />

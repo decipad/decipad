@@ -1,15 +1,14 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import {
-  AvailableColor,
-  baseSwatches,
-  p13Medium,
-  strongOpacity,
-  transparency,
-} from '../../primitives';
+import { p13Medium, strongOpacity, transparency } from '../../primitives';
 import { table } from '../../styles';
 import type { TableCellType } from '../../types';
-import { getStringType, getTypeIcon } from '../../utils';
+import {
+  AvailableSwatchColor,
+  baseSwatches,
+  getStringType,
+  getTypeIcon,
+} from '../../utils';
 
 const columnStyles = css(p13Medium, {
   display: 'grid',
@@ -42,7 +41,7 @@ export interface TableHeaderProps {
   highlight?: boolean;
   type?: TableCellType;
   rightSlot?: React.ReactNode;
-  color?: AvailableColor;
+  color?: AvailableSwatchColor;
 }
 
 export const TableHeader = ({
