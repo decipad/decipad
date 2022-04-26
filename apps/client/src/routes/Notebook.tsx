@@ -29,6 +29,7 @@ import { ComponentProps, FC, useEffect, useState } from 'react';
 import { useHistory, useLocation } from 'react-router-dom';
 import { getSecretNotebookLink } from '../lib/secret';
 import { decode as decodeVanityUrlComponent } from '../lib/vanityUrlComponent';
+import { parseIconColorFromIdentifier } from '../lib/parseIconColorFromIdentifier';
 
 type Icon = ComponentProps<typeof EditorIcon>['icon'];
 type IconColor = ComponentProps<typeof EditorIcon>['color'];
@@ -91,18 +92,13 @@ export const Notebook = (): ReturnType<FC> => {
       setShareSecretKey('');
     }
 
-    if (notebook?.icon) {
-      // TODO share this parsing logic with Workspace.tsx (see TODO there)
-      const parsedIcon = notebook.icon.split('-');
-      if (parsedIcon) {
-        if (parsedIcon.length !== 2) {
-          console.error('Cannot parse notebook icon', notebook.icon);
-          throw new Error('Cannot parse notebook icon');
-        }
-        const [newIcon, newIconColor] = parsedIcon;
-        setIcon(newIcon as Icon);
-        setIconColor(newIconColor as IconColor);
-      }
+    const { newIcon, newIconColor, ok } = parseIconColorFromIdentifier(
+      notebook?.icon
+    );
+
+    if (ok && newIcon && newIconColor) {
+      setIcon(newIcon as Icon);
+      setIconColor(newIconColor as IconColor);
     }
   }, [notebook]);
 

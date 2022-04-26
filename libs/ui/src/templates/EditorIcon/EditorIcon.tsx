@@ -2,7 +2,12 @@ import { css } from '@emotion/react';
 import { FC } from 'react';
 import * as icons from '../../icons';
 import { IconPopover } from '../../molecules';
-import { cssVar, p14Regular, setCssVar } from '../../primitives';
+import {
+  cssVar,
+  p14Regular,
+  setCssVar,
+  shortAnimationDuration,
+} from '../../primitives';
 import { editorLayout } from '../../styles';
 import { AvailableSwatchColor, baseSwatches, UserIconKey } from '../../utils';
 
@@ -14,6 +19,15 @@ const blockStyles = css({
   alignItems: 'center',
 
   borderRadius: '6px',
+});
+
+const iconWrapper = css({
+  width: '32px',
+  height: '32px',
+  display: 'grid',
+  placeItems: 'center',
+  borderRadius: '6px',
+  transition: `background-color ${shortAnimationDuration} ease-out`,
 });
 
 const iconStyles = css(p14Regular, {
@@ -38,11 +52,13 @@ export const EditorIcon = (props: EditorIconProps): ReturnType<FC> => {
         trigger={
           <div
             css={[
-              iconStyles,
+              iconWrapper,
               { backgroundColor: baseSwatches[props.color].rgb },
             ]}
           >
-            <Icon />
+            <div css={iconStyles}>
+              <Icon />
+            </div>
           </div>
         }
       />
