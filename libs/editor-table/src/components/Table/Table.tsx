@@ -25,22 +25,20 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
     [tableHeaders]
   );
 
-  if (deleted) {
-    return <></>;
-  }
-
   return (
     <div {...attributes}>
-      <organisms.EditorTable
-        onDelete={() => {
-          setDeleted(true);
-          tableActions.onDelete();
-        }}
-        onAddRow={tableActions.onAddRow}
-        columns={columns}
-      >
-        {children}
-      </organisms.EditorTable>
+      {!deleted && (
+        <organisms.EditorTable
+          onDelete={() => {
+            setDeleted(true);
+            tableActions.onDelete();
+          }}
+          onAddRow={tableActions.onAddRow}
+          columns={columns}
+        >
+          {children}
+        </organisms.EditorTable>
+      )}
     </div>
   );
 };
