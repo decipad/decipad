@@ -6,6 +6,7 @@ import type { TableCellType } from '../../types';
 import {
   AvailableSwatchColor,
   baseSwatches,
+  defaultTableColor,
   getStringType,
   getTypeIcon,
 } from '../../utils';
@@ -48,7 +49,7 @@ export const TableHeader = ({
   children,
   highlight = false,
   type = getStringType(),
-  color = 'Catskill',
+  color = defaultTableColor,
   rightSlot,
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);

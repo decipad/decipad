@@ -5,7 +5,11 @@ import { TableHeaderRow, TableRow } from '../../molecules';
 import { CodeResult, Table } from '..';
 import { table } from '../../styles';
 import { CodeResultProps } from '../../types';
-import { isTabularType, toTableHeaderType } from '../../utils';
+import {
+  defaultTableColor,
+  isTabularType,
+  toTableHeaderType,
+} from '../../utils';
 
 export const RowResult = ({
   parentType,
@@ -16,9 +20,10 @@ export const RowResult = ({
   return (
     <Table border={isTabularType(parentType) ? 'inner' : 'all'}>
       <thead>
-        <TableHeaderRow readOnly>
+        <TableHeaderRow color={defaultTableColor} readOnly>
           {rowCellNames.map((columnName, colIndex) => (
             <TableHeader
+              color={defaultTableColor}
               key={colIndex}
               type={toTableHeaderType(rowCellTypes[colIndex])}
             >

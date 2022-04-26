@@ -7,7 +7,11 @@ import { Create } from '../../icons';
 import { TableHeader } from '../../atoms';
 import { EditableTableHeader } from '../../organisms';
 import { table } from '../../styles';
-import { AvailableSwatchColor, baseSwatches } from '../../utils';
+import {
+  AvailableSwatchColor,
+  baseSwatches,
+  defaultTableColor,
+} from '../../utils';
 
 const createColumnThStyles = css({
   minHeight: table.thMinHeight,
@@ -42,7 +46,7 @@ export const TableHeaderRow = ({
   actionsColumn = true,
   onAddColumn = noop,
   readOnly = false,
-  color = 'Catskill',
+  color = defaultTableColor,
 }: TableHeaderRowProps): ReturnType<FC> => {
   return (
     <tr

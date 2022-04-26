@@ -5,7 +5,11 @@ import { TableData, TableHeader } from '../../atoms';
 import { TableHeaderRow, TableRow } from '../../molecules';
 import { table } from '../../styles';
 import { CodeResultProps } from '../../types';
-import { isTabularType, toTableHeaderType } from '../../utils';
+import {
+  defaultTableColor,
+  isTabularType,
+  toTableHeaderType,
+} from '../../utils';
 
 export const TableResult = ({
   parentType,
@@ -27,9 +31,14 @@ export const TableResult = ({
   return (
     <Table border={isTabularType(parentType) ? 'inner' : 'all'}>
       <thead>
-        <TableHeaderRow actionsColumn={false} readOnly>
+        <TableHeaderRow
+          color={defaultTableColor}
+          actionsColumn={false}
+          readOnly
+        >
           {columnNames?.map((columnName, index) => (
             <TableHeader
+              color={defaultTableColor}
               key={index}
               type={toTableHeaderType(columnTypes[index])}
             >
