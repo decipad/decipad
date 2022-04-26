@@ -93,6 +93,7 @@ export const Notebook = (): ReturnType<FC> => {
     }
 
     if (notebook?.icon) {
+      // TODO share this parsing logic with Workspace.tsx (see TODO there)
       const parsedIcon = notebook.icon.split('-');
       if (parsedIcon) {
         if (parsedIcon.length !== 2) {

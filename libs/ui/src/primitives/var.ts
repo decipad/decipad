@@ -84,6 +84,7 @@ const defaults: CssVariables = {
   },
 };
 
+// TODO this whole availablecolor and swatch construct does not belong in this file
 export type AvailableColor =
   | 'Catskill'
   | 'Sulu'
