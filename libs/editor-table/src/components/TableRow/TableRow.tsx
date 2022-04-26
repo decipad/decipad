@@ -1,8 +1,12 @@
 import { usePlateEditorRef } from '@udecode/plate';
 import { ReactEditor, useReadOnly } from 'slate-react';
-import { Path } from 'slate';
+import { Editor, NodeEntry, Path } from 'slate';
 import { molecules } from '@decipad/ui';
-import { ELEMENT_TR, PlateComponent } from '@decipad/editor-types';
+import {
+  ELEMENT_TR,
+  PlateComponent,
+  TableElement,
+} from '@decipad/editor-types';
 import { useTableActions } from '../../hooks';
 
 export const TableRow: PlateComponent = ({ attributes, children, element }) => {
@@ -11,10 +15,9 @@ export const TableRow: PlateComponent = ({ attributes, children, element }) => {
   }
   const editor = usePlateEditorRef();
   const path = ReactEditor.findPath(editor, element);
-  const { onAddColumn, onRemoveRow } = useTableActions(
-    editor,
-    Path.parent(path)
-  );
+  const tablePath = Path.parent(path);
+  const [table] = Editor.node(editor, tablePath) as NodeEntry<TableElement>;
+  const { onAddColumn, onRemoveRow } = useTableActions(editor, table);
 
   const readOnly = useReadOnly();
 

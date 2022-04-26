@@ -13,3 +13,4 @@ export * from './findPath';
 export * from './findDomNodePath';
 export * from './useElementMutatorCallback';
 export * from './safeDelete';
+export * from './withPath';

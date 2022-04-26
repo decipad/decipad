@@ -6,10 +6,11 @@ import {
   ELEMENT_TR,
   TableElement,
 } from '@decipad/editor-types';
-import { insertNodes, TDescendant, TEditor } from '@udecode/plate';
-import { Path } from 'slate';
+import { TEditor } from '@udecode/plate';
+import { Path, Transforms } from 'slate';
 import { requirePathBelowBlock } from '@decipad/editor-utils';
 import { clone } from 'lodash';
+import { nanoid } from 'nanoid';
 import { GetAvailableIdentifier } from './slashCommands';
 
 const initialTableElement = {
@@ -76,7 +77,8 @@ export const insertTableBelow = (
 ): void => {
   const table = clone(initialTableElement) as unknown as TableElement;
   table.children[0].children[0].text = getAvailableIdentifier('Table', 1);
-  insertNodes<TDescendant>(editor, table, {
+  table.id = nanoid();
+  Transforms.insertNodes(editor, table, {
     at: requirePathBelowBlock(editor, path),
   });
 };
