@@ -1,13 +1,11 @@
 import { readdirSync } from 'fs';
+import { isValidElementType } from 'react-is';
 import { basename } from 'path';
 import { render, RenderResult } from '@testing-library/react';
 
 import * as icons from '.';
 
-// __esModule should be non-enumerable but for some reason it shows up
-const iconExports = Object.entries(icons).filter((key) => {
-  return !String(key).startsWith('_');
-});
+const iconExports = Object.entries(icons).filter(isValidElementType);
 
 it('exports every icon', () => {
   const numIconFolders = readdirSync(__dirname).filter(notIndexOrSelf).length;
@@ -41,9 +39,5 @@ describe.each(iconExports)('the %s icon', (_name, Icon) => {
 });
 
 function notIndexOrSelf(entry: string) {
-  return (
-    entry !== 'index.ts' &&
-    entry !== 'icons.tsx' &&
-    entry !== basename(__filename)
-  );
+  return entry !== 'index.ts' && entry !== basename(__filename);
 }

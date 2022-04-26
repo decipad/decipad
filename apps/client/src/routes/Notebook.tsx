@@ -18,15 +18,16 @@ import {
 } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import {
+  EditorIcon,
   ErrorPage,
   LoadingSpinnerPage,
   NotebookPage,
   NotebookTopbar,
 } from '@decipad/ui';
-import { AvailableIcon } from 'libs/ui/src/icons/icons';
+import { PlainIconKey } from 'libs/ui/src/icons';
 import { AvailableColor } from 'libs/ui/src/primitives';
 import Head from 'next/head';
-import { FC, useEffect, useState } from 'react';
+import { ComponentProps, FC, useEffect, useState } from 'react';
 import { useHistory, useLocation } from 'react-router-dom';
 import { getSecretNotebookLink } from '../lib/secret';
 import { decode as decodeVanityUrlComponent } from '../lib/vanityUrlComponent';
@@ -45,8 +46,10 @@ export const Notebook = (): ReturnType<FC> => {
   // State
   const [sharingActive, setSharingActive] = useState(false);
   const [shareSecretKey, setShareSecretKey] = useState('');
-  const [icon, setIcon] = useState('Rocket' as AvailableIcon);
-  const [iconColor, setIconColor] = useState('Catskill' as AvailableColor);
+  const [icon, setIcon] =
+    useState<ComponentProps<typeof EditorIcon>['icon']>('Rocket');
+  const [iconColor, setIconColor] =
+    useState<ComponentProps<typeof EditorIcon>['color']>('Catskill');
 
   // Queries
   const { notebook, notebookReadOnly, notebookLoading } = useGetNotebookById(
@@ -89,13 +92,17 @@ export const Notebook = (): ReturnType<FC> => {
       setShareSecretKey('');
     }
 
-    const dataIcon = notebook?.icon?.split('-');
-    if (dataIcon && dataIcon[0]) {
-      setIcon(dataIcon[0] as AvailableIcon);
-    }
-
-    if (dataIcon && dataIcon[1]) {
-      setIconColor(dataIcon[1] as AvailableColor);
+    if (notebook?.icon) {
+      const parsedIcon = notebook.icon.split('-');
+      if (parsedIcon) {
+        if (parsedIcon.length !== 2) {
+          console.error('Cannot parse notebook icon', notebook.icon);
+          throw new Error('Cannot parse notebook icon');
+        }
+        const [newIcon, newIconColor] = parsedIcon;
+        setIcon(newIcon as PlainIconKey);
+        setIconColor(newIconColor as AvailableColor);
+      }
     }
   }, [notebook]);
 
@@ -150,31 +157,33 @@ export const Notebook = (): ReturnType<FC> => {
       <NotebookPage
         notebook={
           <Editor
-            iconPopoverProps={{
-              initialColor: iconColor,
-              initialIcon: icon,
-              saveIcon: (newIcon: AvailableIcon) => {
-                setIcon(newIcon);
-                updateNotebookIcon({
-                  variables: {
-                    id: notebook.id,
-                    icon: `${newIcon}-${iconColor}`,
-                  },
-                });
-              },
-              saveColor: (newColor: AvailableColor) => {
-                setIconColor(newColor);
-                updateNotebookIcon({
-                  variables: {
-                    id: notebook.id,
-                    icon: `${icon}-${newColor}`,
-                  },
-                });
-              },
-            }}
             notebookId={notebookId}
             readOnly={notebookReadOnly}
             authSecret={secret}
+          />
+        }
+        notebookIcon={
+          <EditorIcon
+            color={iconColor}
+            icon={icon}
+            onChangeIcon={(newIcon) => {
+              setIcon(newIcon);
+              updateNotebookIcon({
+                variables: {
+                  id: notebook.id,
+                  icon: `${newIcon}-${iconColor}`,
+                },
+              });
+            }}
+            onChangeColor={(newIconColor) => {
+              setIconColor(newIconColor);
+              updateNotebookIcon({
+                variables: {
+                  id: notebook.id,
+                  icon: `${icon}-${newIconColor}`,
+                },
+              });
+            }}
           />
         }
         topbar={

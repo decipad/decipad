@@ -15,21 +15,26 @@ const notebookStyles = css({
 
   display: 'grid',
   gridTemplateColumns: `minmax(100%, ${wideBlockWidth}px)`,
-  justifyContent: 'center',
+  justifyItems: 'center',
 });
 
 interface NotebookPageProps {
   readonly topbar?: ReactNode;
+  readonly notebookIcon: ReactNode;
   readonly notebook: ReactNode;
 }
 
 export const NotebookPage: React.FC<NotebookPageProps> = ({
   topbar,
+  notebookIcon,
   notebook,
 }) => {
   return (
     <article css={styles}>
-      <main css={notebookStyles}>{notebook}</main>
+      <main css={notebookStyles}>
+        {notebookIcon}
+        {notebook}
+      </main>
       {topbar && <header>{topbar}</header>}
     </article>
   );

@@ -102,3 +102,19 @@ export { Virus } from './Virus/Virus';
 export { Wallet } from './Wallet/Wallet';
 export { Warning } from './Warning/Warning';
 export { World } from './World/World';
+
+/* eslint-disable import/no-self-import */
+/* eslint-disable import/first */
+
+export type PlainIconKey = Exclude<
+  keyof typeof import('.'),
+  typeof nonPlainIconKeys[number] | 'plainIconKeys'
+>;
+import * as icons from '.';
+
+const nonPlainIconKeys = ['Caret', 'Chevron', 'TinyArrow'] as const;
+export const plainIconKeys = Object.keys(icons).filter(
+  (iconKey) =>
+    !(nonPlainIconKeys as ReadonlyArray<string>).includes(iconKey) &&
+    iconKey !== 'plainIconKeys'
+) as Array<PlainIconKey>;
