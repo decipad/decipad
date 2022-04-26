@@ -96,7 +96,7 @@ export const VariableEditor = ({
   children,
   onAdd,
   readOnly = false,
-  color = 'Catskill',
+  color = 'Sulu',
   onConvert = noop,
   onCopy = noop,
   onDelete = noop,

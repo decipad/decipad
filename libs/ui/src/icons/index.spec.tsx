@@ -42,9 +42,5 @@ describe.each(iconExports)('the %s icon', (_name, Icon) => {
 });
 
 function notIndexOrSelf(entry: string) {
-  return (
-    entry !== 'index.ts' &&
-    entry !== 'icons.tsx' &&
-    entry !== basename(__filename)
-  );
+  return entry !== 'index.ts' && entry !== basename(__filename);
 }
