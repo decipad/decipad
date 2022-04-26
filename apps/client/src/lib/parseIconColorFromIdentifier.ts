@@ -14,6 +14,8 @@ export function parseIconColorFromIdentifier(
     const newIconColor = parsedIcon[1] as AvailableSwatchColor;
     return { newIcon, newIconColor, ok: true };
   }
-  console.error('bad parameter for iconIdentifier');
+  if (typeof iconIdentifier === 'string') {
+    console.error(`bad parameter for iconIdentifier ${iconIdentifier}`);
+  }
   return { ok: false };
 }
