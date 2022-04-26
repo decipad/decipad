@@ -6,6 +6,7 @@ import { ColorPicker, Divider, NotebookIconButton } from '../../atoms';
 import { Close, PlainIconKey, plainIconKeys } from '../../icons';
 import * as icons from '../../icons';
 import {
+  AvailableColor,
   baseSwatches,
   cssVar,
   grey500,
@@ -13,7 +14,6 @@ import {
   p13Medium,
   setCssVar,
   swatchNames,
-  AvailableColor,
 } from '../../primitives';
 
 const contentWrapper = css({
