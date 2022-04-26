@@ -2,7 +2,6 @@ import {
   focusOnBody,
   waitForEditorToLoad,
   createTable,
-  keyPress,
   writeInTable,
   goToPlayground,
 } from './page-utils/Pad';
@@ -20,22 +19,6 @@ describe('pad table', () => {
     expect(await page.waitForSelector('[contenteditable] table')).not.toBe(
       null
     );
-  });
-
-  it('can name a table using [tab]s', async () => {
-    await page.click('[aria-role="caption"]');
-    await page.keyboard.type('A');
-    await keyPress('Enter');
-    const tableTitle = await page.innerText('[aria-role="caption"]');
-    expect(tableTitle).toBe('A');
-  });
-
-  it('can rename a table', async () => {
-    keyPress('Tab');
-    await page.click('[aria-role="caption"]');
-    await page.fill('[aria-role="caption"]', 'B');
-    const tableTitle = await page.innerText('[aria-role="caption"]');
-    expect(tableTitle).toBe('B');
   });
 
   it('can fill a table', async () => {
