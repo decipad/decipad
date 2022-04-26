@@ -63,6 +63,8 @@ export interface InputElement extends BaseElement {
 export interface CaptionElement extends BaseElement {
   type: typeof ELEMENT_CAPTION;
   children: [PlainText];
+  icon: string;
+  color: string;
 }
 
 export interface ExpressionElement extends BaseElement {
