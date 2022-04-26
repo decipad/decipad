@@ -21,7 +21,6 @@ const styles = css(
   callout.typography,
   setCssVar('currentTextColor', cssVar('weakTextColor')),
   {
-    backgroundColor: cssVar('highlightColor'),
     borderRadius: '8px',
 
     display: 'grid',
