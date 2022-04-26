@@ -18,9 +18,15 @@ type CellInputProps = Pick<
   'onChange' | 'readOnly' | 'value'
 >;
 
-type EditableTableIconProps = Pick<
-  ComponentProps<typeof IconPopover>,
-  'initialIcon' | 'onChangeColor' | 'onChangeIcon' | 'trigger' | 'initialColor'
+type EditableTableIconProps = Partial<
+  Pick<
+    ComponentProps<typeof IconPopover>,
+    | 'initialIcon'
+    | 'onChangeColor'
+    | 'onChangeIcon'
+    | 'trigger'
+    | 'initialColor'
+  >
 >;
 
 // todo: wtf

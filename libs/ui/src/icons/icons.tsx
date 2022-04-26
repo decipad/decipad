@@ -1,7 +1,7 @@
 import {
   AnnotationWarning,
   Announcement,
-  Bank,
+  Table,
   Battery,
   Beach,
   Bolt,
@@ -48,7 +48,7 @@ export type AvailableIcon =
   | 'Shopping Cart'
   | 'Coffee Mug'
   | 'World'
-  | 'Bank'
+  | 'Table'
   | 'Annotation Warning'
   | 'Frame'
   | 'Dollar Circle'
@@ -114,8 +114,8 @@ export const iconChoices: IconsType = [
     icon: <World />,
   },
   {
-    name: 'Bank',
-    icon: <Bank />,
+    name: 'Table',
+    icon: <Table />,
   },
   {
     name: 'Annotation Warning',
