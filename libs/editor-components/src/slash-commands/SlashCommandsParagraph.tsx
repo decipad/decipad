@@ -6,7 +6,7 @@ import { organisms } from '@decipad/ui';
 import { PlateComponent } from '@decipad/editor-types';
 import { Paragraph } from '@decipad/editor-components';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { Editor } from 'slate';
+import { Node } from 'slate';
 import { useFocused, useSelected } from 'slate-react';
 import { Computer } from '@decipad/language';
 import { findPath } from '@decipad/editor-utils';
@@ -25,7 +25,7 @@ export const SlashCommandsParagraph =
     const clientEvent = useContext(ClientEventsContext);
 
     const elementPath = findPath(editor, props.element);
-    const text = (elementPath && Editor.string(editor, elementPath)) || '';
+    const text = Node.string(props.element);
 
     const [menuSuppressed, setMenuSuppressed] = useState(true);
     // Show when changing text
