@@ -1,15 +1,10 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, useState } from 'react';
-import { AvailableIcon, getIcon } from '../../icons/icons';
 import { IconPopover } from '../../molecules/IconPopover/IconPopover';
-import {
-  AvailableColor,
-  baseSwatches,
-  black,
-  setCssVar,
-  shortAnimationDuration,
-} from '../../primitives';
+import * as icons from '../../icons';
+import { black, setCssVar, shortAnimationDuration } from '../../primitives';
+import { AvailableSwatchColor, baseSwatches, UserIconKey } from '../../utils';
 
 const iconWrapper = css({
   width: '32px',
@@ -27,10 +22,10 @@ const iconSize = css({
 });
 
 type EditorIconProps = {
-  readonly initialIcon?: AvailableIcon;
-  readonly initialColor?: AvailableColor;
-  readonly saveIcon?: (newIcon: AvailableIcon) => void;
-  readonly saveColor?: (newColor: AvailableColor) => void;
+  readonly initialIcon?: UserIconKey;
+  readonly initialColor?: AvailableSwatchColor;
+  readonly saveIcon?: (newIcon: UserIconKey) => void;
+  readonly saveColor?: (newColor: AvailableSwatchColor) => void;
 };
 
 export const EditorIcon = ({
@@ -39,12 +34,12 @@ export const EditorIcon = ({
   saveIcon = noop,
   saveColor = noop,
 }: EditorIconProps): ReturnType<FC> => {
-  const [icon, setIcon] = useState(initialIcon as AvailableIcon);
-  const [color, setColor] = useState(initialColor as AvailableColor);
+  const [icon, setIcon] = useState(initialIcon as UserIconKey);
+  const [color, setColor] = useState(initialColor as AvailableSwatchColor);
+  const Icon = icons[icon];
   return (
     <IconPopover
-      initialIcon={initialIcon}
-      initialColor={initialColor}
+      color={initialColor}
       onChangeColor={(newColor) => {
         saveColor(newColor);
         setColor(newColor);
@@ -57,7 +52,9 @@ export const EditorIcon = ({
         <button
           css={[iconWrapper, { backgroundColor: baseSwatches[color].rgb }]}
         >
-          <div css={iconSize}>{getIcon(icon)}</div>
+          <div css={iconSize}>
+            <Icon />
+          </div>
         </button>
       }
     />

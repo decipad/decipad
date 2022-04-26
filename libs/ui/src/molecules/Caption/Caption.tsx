@@ -1,8 +1,8 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, ReactNode } from 'react';
-import { Frame } from '../../icons';
-import { getIcon } from '../../icons/icons';
+import * as icons from '../../icons';
+
 import {
   cssVar,
   display,
@@ -10,14 +10,16 @@ import {
   p16Regular,
   setCssVar,
 } from '../../primitives';
+import { AvailableSwatchColor, UserIconKey } from '../../utils';
 import { IconPopover } from '../IconPopover/IconPopover';
 
 interface CaptionProps
   extends Pick<
     ComponentProps<typeof IconPopover>,
-    'initialColor' | 'onChangeColor' | 'onChangeIcon' | 'initialIcon'
+    'onChangeColor' | 'onChangeIcon'
   > {
-  icon?: ReactNode;
+  color?: AvailableSwatchColor;
+  icon?: UserIconKey;
   empty?: boolean;
   children: ReactNode;
 }
@@ -58,22 +60,22 @@ const placeholderStyles = css(p16Regular, {
 export const Caption = ({
   empty = false,
   children,
-  initialColor = 'Sulu',
+  color = 'Sulu',
+  icon = 'Frame',
   onChangeColor = noop,
   onChangeIcon = noop,
-  initialIcon = 'Frame',
 }: CaptionProps): ReturnType<FC> => {
+  const Icon = icons[icon];
   return (
     <div css={nameWrapperStyles}>
       <IconPopover
-        initialIcon={initialIcon}
         onChangeColor={onChangeColor}
         onChangeIcon={onChangeIcon}
-        initialColor={initialColor}
+        color={color}
         trigger={
           <button>
             <span contentEditable={false} css={iconWrapperStyles}>
-              {getIcon(initialIcon)}
+              <Icon />
             </span>
           </button>
         }

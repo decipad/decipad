@@ -3,8 +3,7 @@ import { PlateComponent, ELEMENT_CAPTION } from '@decipad/editor-types';
 import { Node } from 'slate';
 import { useEditorState } from '@udecode/plate';
 import { useElementMutatorCallback } from '@decipad/editor-utils';
-import { AvailableIcon } from 'libs/ui/src/icons/icons';
-import { AvailableColor } from 'libs/ui/src/primitives';
+import { AvailableSwatchColor, UserIconKey } from 'libs/ui/src/utils';
 
 export const Caption: PlateComponent = ({ attributes, element, children }) => {
   if (element?.type !== ELEMENT_CAPTION) {
@@ -19,10 +18,10 @@ export const Caption: PlateComponent = ({ attributes, element, children }) => {
   return (
     <div {...attributes}>
       <molecules.Caption
-        initialIcon={element.icon as AvailableIcon}
+        color={element.color as AvailableSwatchColor}
         onChangeIcon={setIcon}
         onChangeColor={setColor}
-        initialColor={element.color as AvailableColor}
+        icon={element.icon as UserIconKey}
         empty={Node.string(element).length === 0}
       >
         {children}

@@ -5,8 +5,6 @@ import { AddNew } from '../../atoms';
 import { Ellipsis } from '../../icons';
 import { blockAlignment } from '../../styles';
 import {
-  AvailableColor,
-  baseSwatches,
   black,
   cssVar,
   grey300,
@@ -15,6 +13,7 @@ import {
   transparency,
 } from '../../primitives';
 import { InteractiveInputMenu } from '../InteractiveInputMenu/InteractiveInputMenu';
+import { AvailableSwatchColor, baseSwatches } from '../../utils';
 
 const leftBarSize = 6;
 
@@ -86,7 +85,7 @@ const addNewWrapperStyles = css({
 interface InteractiveProps
   extends Pick<ComponentProps<typeof AddNew>, 'onAdd'> {
   children?: ReactNode;
-  color?: AvailableColor;
+  color?: AvailableSwatchColor;
   readOnly?: boolean;
   onConvert?: () => void;
   onCopy?: () => void;
