@@ -1,20 +1,24 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import * as Popover from '@radix-ui/react-popover';
-import { FC, ReactNode, useState } from 'react';
+import { FC, ReactNode } from 'react';
 import { ColorPicker, Divider, NotebookIconButton } from '../../atoms';
 import { Close } from '../../icons';
-import { AvailableIcon, iconChoices } from '../../icons/icons';
+import * as icons from '../../icons';
 import {
-  AvailableColor,
-  baseSwatches,
   cssVar,
   grey500,
   grey600,
   p13Medium,
   setCssVar,
-  swatchNames,
 } from '../../primitives';
+import {
+  swatchNames,
+  baseSwatches,
+  AvailableSwatchColor,
+  UserIconKey,
+  userIconKeys,
+} from '../../utils';
 
 const contentWrapper = css({
   marginTop: '6px',
@@ -52,23 +56,18 @@ const iconsWrapper = css({
 });
 
 type IconPopoverProps = {
-  readonly initialIcon?: AvailableIcon;
-  readonly initialColor?: AvailableColor;
+  readonly color: AvailableSwatchColor;
   readonly trigger: ReactNode;
-  readonly onChangeIcon?: (newIcon: AvailableIcon) => void;
-  readonly onChangeColor?: (newColor: AvailableColor) => void;
+  readonly onChangeIcon?: (newIcon: UserIconKey) => void;
+  readonly onChangeColor?: (newColor: AvailableSwatchColor) => void;
 };
 
 export const IconPopover = ({
-  initialIcon = 'Rocket',
-  initialColor = 'Catskill',
+  color,
   trigger,
   onChangeIcon = noop,
   onChangeColor = noop,
 }: IconPopoverProps): ReturnType<FC> => {
-  const [, setIcon] = useState(initialIcon);
-  const [iconColor, setIconColor] = useState(baseSwatches[initialColor]);
-
   return (
     <Popover.Root>
       <Popover.Trigger asChild>{trigger}</Popover.Trigger>
@@ -89,38 +88,42 @@ export const IconPopover = ({
           }}
         >
           {swatchNames.map((key) => {
-            const color = baseSwatches[key];
             return (
               <button
                 key={key}
                 aria-label={key}
                 onClick={() => {
-                  setIconColor(color);
                   onChangeColor(key);
                 }}
               >
-                <ColorPicker color={color} selected={iconColor === color} />
+                <ColorPicker
+                  color={baseSwatches[key]}
+                  selected={key === color}
+                />
               </button>
             );
           })}
         </div>
         <div css={iconsWrapper}>
-          {iconChoices.map((choice) => (
-            <Popover.Close key={choice.name}>
-              <NotebookIconButton
-                ariaLabel={choice.name}
-                color={iconColor}
-                onClick={() => {
-                  setIcon(choice.name);
-                  onChangeIcon(choice.name);
-                }}
-              >
-                {choice.icon}
-              </NotebookIconButton>
-            </Popover.Close>
-          ))}
+          {userIconKeys.map((choice) => {
+            const Icon = icons[choice];
+            return (
+              <Popover.Close key={choice}>
+                <NotebookIconButton
+                  color={baseSwatches[color]}
+                  onClick={() => {
+                    onChangeIcon(choice);
+                  }}
+                >
+                  <Icon />
+                </NotebookIconButton>
+              </Popover.Close>
+            );
+          })}
         </div>
       </Popover.Content>
     </Popover.Root>
   );
 };
+
+// TODO test and stories
