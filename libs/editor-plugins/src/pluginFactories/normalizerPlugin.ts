@@ -19,22 +19,32 @@ const EXPECTED_ELEMENT_PROPERTIES = ['type', 'id', 'children'];
 
 const withRemoveUnacceptableElementProperties = (
   editor: Editor,
-  acceptableElementProperties: NormalizerPluginProps['acceptableElementProperties'] = [],
-  acceptableSubElements: NormalizerPluginProps['acceptableSubElements'] = []
+  acceptableElementProperties?: NormalizerPluginProps['acceptableElementProperties'],
+  acceptableSubElements?: NormalizerPluginProps['acceptableSubElements']
 ) => {
-  const acceptable = new Set(
-    [...acceptableElementProperties].concat(EXPECTED_ELEMENT_PROPERTIES)
-  );
-  const acceptableSubElementNames = new Set(acceptableSubElements);
+  const acceptable =
+    acceptableElementProperties &&
+    new Set(
+      [...acceptableElementProperties].concat(EXPECTED_ELEMENT_PROPERTIES)
+    );
+  const acceptableSubElementNames =
+    acceptableSubElements && new Set(acceptableSubElements);
   const isNotAcceptableSubElement = (node: Node): boolean => {
-    return !isElement(node) || !acceptableSubElementNames.has(node.type);
+    return (
+      !isElement(node) ||
+      (acceptableSubElementNames &&
+        !acceptableSubElementNames.has(node.type)) ||
+      false
+    );
   };
   return (entry: NodeEntry): boolean => {
     const [node, path] = entry;
     const propertiesToRemove: string[] = [];
-    for (const key of Object.keys(node)) {
-      if (!acceptable.has(key)) {
-        propertiesToRemove.push(key);
+    if (acceptable) {
+      for (const key of Object.keys(node)) {
+        if (!acceptable.has(key)) {
+          propertiesToRemove.push(key);
+        }
       }
     }
     if (propertiesToRemove.length > 0) {
