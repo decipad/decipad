@@ -1,33 +1,35 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "lib": ["esnext", "dom"],
-    "jsx": "preserve",
-    "noEmit": false
-  },
-  "include": ["src", "types"],
-  "exclude": [],
-  "references": [
-    {
-      "path": "../../libs/editor"
+    "compilerOptions": {
+      "lib": ["esnext", "dom", "dom.iterable"],
+      "jsx": "react-jsx",
+      "jsxImportSource": "@emotion/react"
     },
-    {
-      "path": "../../libs/interfaces"
-    },
-    {
-      "path": "../../libs/language"
-    },
-    {
-      "path": "../../libs/ui"
-    },
-    {
-      "path": "../../libs/queries"
-    },
-    {
-      "path": "../../libs/client-events"
-    },
-    {
-      "path": "../../libs/toast"
-    }
-  ]
+    "include": ["src", "types"],
+    "exclude": [],
+    "references": [
+      {
+        "path": "../../libs/editor"
+      },
+      {
+        "path": "../../libs/interfaces"
+      },
+      {
+        "path": "../../libs/language"
+      },
+      {
+        "path": "../../libs/ui"
+      },
+      {
+        "path": "../../libs/queries"
+      },
+      {
+        "path": "../../libs/client-events"
+      },
+      {
+        "path": "../../libs/toast"
+      }
+    ]
+  }
 }
