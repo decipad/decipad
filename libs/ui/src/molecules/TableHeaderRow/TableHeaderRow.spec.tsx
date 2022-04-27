@@ -10,9 +10,7 @@ it('renders a table data', () => {
     <table>
       <tbody>
         <TableHeaderRow>
-          <th>
-            <TableHeader type={getStringType()}>Table Data</TableHeader>
-          </th>
+          <TableHeader type={getStringType()}>Table Data</TableHeader>
         </TableHeaderRow>
       </tbody>
     </table>
@@ -26,9 +24,7 @@ it('renders the add new column button', () => {
     <table>
       <tbody>
         <TableHeaderRow>
-          <th>
-            <TableColumnHeader readOnly={false} type={getStringType()} />
-          </th>
+          <TableColumnHeader readOnly={false} type={getStringType()} />
         </TableHeaderRow>
       </tbody>
     </table>
@@ -44,9 +40,7 @@ describe('onAddColumn prop', () => {
       <table>
         <tbody>
           <TableHeaderRow onAddColumn={onAddColumn}>
-            <th>
-              <TableColumnHeader readOnly={false} type={getStringType()} />
-            </th>
+            <TableColumnHeader readOnly={false} type={getStringType()} />
           </TableHeaderRow>
         </tbody>
       </table>
@@ -64,9 +58,7 @@ describe('actionsColumn prop', () => {
       <table>
         <tbody>
           <TableHeaderRow>
-            <th>
-              <TableHeader type={getStringType()}>Table Data</TableHeader>
-            </th>
+            <TableHeader type={getStringType()}>Table Data</TableHeader>
           </TableHeaderRow>
         </tbody>
       </table>
@@ -81,9 +73,7 @@ describe('actionsColumn prop', () => {
         <table>
           <tbody>
             <TableHeaderRow actionsColumn={false}>
-              <th>
-                <TableHeader type={getStringType()}>Table Data</TableHeader>
-              </th>
+              <TableHeader type={getStringType()}>Table Data</TableHeader>
             </TableHeaderRow>
           </tbody>
         </table>
@@ -100,9 +90,7 @@ describe('readOnly prop', () => {
       <table>
         <tbody>
           <TableHeaderRow readOnly>
-            <th>
-              <TableHeader type={getStringType()}>Table Data</TableHeader>
-            </th>
+            <TableHeader type={getStringType()}>Table Data</TableHeader>
           </TableHeaderRow>
         </tbody>
       </table>

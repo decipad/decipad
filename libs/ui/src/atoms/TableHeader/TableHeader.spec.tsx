@@ -12,9 +12,7 @@ it('renders the children', () => {
     <table>
       <thead>
         <tr>
-          <th>
-            <TableHeader>Th Element</TableHeader>
-          </th>
+          <TableHeader>Th Element</TableHeader>
         </tr>
       </thead>
     </table>
@@ -29,9 +27,7 @@ describe('icon prop', () => {
       <table>
         <thead>
           <tr>
-            <th>
-              <TableHeader icon={<span>icon</span>}>Th Element</TableHeader>
-            </th>
+            <TableHeader icon={<span>icon</span>}>Th Element</TableHeader>
           </tr>
         </thead>
       </table>
@@ -54,9 +50,7 @@ describe('type prop', () => {
       <table>
         <thead>
           <tr>
-            <th>
-              <TableHeader type={type}>Th Element</TableHeader>
-            </th>
+            <TableHeader type={type}>Th Element</TableHeader>
           </tr>
         </thead>
       </table>

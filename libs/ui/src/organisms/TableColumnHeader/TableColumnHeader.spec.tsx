@@ -13,9 +13,7 @@ it('renders the children', () => {
     <table>
       <tbody>
         <tr>
-          <th>
-            <TableColumnHeader {...defaultProps} />
-          </th>
+          <TableColumnHeader {...defaultProps} />
         </tr>
       </tbody>
     </table>
@@ -29,9 +27,7 @@ it('renders the trigger for the dropdown menu', () => {
     <table>
       <thead>
         <tr>
-          <th>
-            <TableColumnHeader {...defaultProps} />
-          </th>
+          <TableColumnHeader {...defaultProps} />
         </tr>
       </thead>
     </table>
@@ -46,9 +42,7 @@ describe('readOnly prop', () => {
       <table>
         <thead>
           <tr>
-            <th>
-              <TableColumnHeader {...defaultProps} readOnly={false} />
-            </th>
+            <TableColumnHeader {...defaultProps} readOnly={false} />
           </tr>
         </thead>
       </table>
@@ -66,9 +60,7 @@ describe('readOnly prop', () => {
       <table>
         <thead>
           <tr>
-            <th>
-              <TableColumnHeader {...defaultProps} readOnly />
-            </th>
+            <TableColumnHeader {...defaultProps} readOnly />
           </tr>
         </thead>
       </table>

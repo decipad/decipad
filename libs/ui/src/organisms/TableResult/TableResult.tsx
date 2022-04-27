@@ -29,11 +29,12 @@ export const TableResult = ({
       <thead>
         <TableHeaderRow actionsColumn={false} readOnly>
           {columnNames?.map((columnName, index) => (
-            <th key={index}>
-              <TableHeader type={toTableHeaderType(columnTypes[index])}>
-                {columnName}
-              </TableHeader>
-            </th>
+            <TableHeader
+              type={toTableHeaderType(columnTypes[index])}
+              key={index}
+            >
+              {columnName}
+            </TableHeader>
           ))}
         </TableHeaderRow>
       </thead>

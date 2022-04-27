@@ -18,11 +18,12 @@ export const RowResult = ({
       <thead>
         <TableHeaderRow readOnly>
           {rowCellNames.map((columnName, colIndex) => (
-            <th key={colIndex}>
-              <TableHeader type={toTableHeaderType(rowCellTypes[colIndex])}>
-                {columnName}
-              </TableHeader>
-            </th>
+            <TableHeader
+              type={toTableHeaderType(rowCellTypes[colIndex])}
+              key={colIndex}
+            >
+              {columnName}
+            </TableHeader>
           ))}
         </TableHeaderRow>
       </thead>
