@@ -1,5 +1,5 @@
 import { swatchNames, userIconKeys } from 'libs/ui/src/utils';
-import { parseIconColorFromIdentifier } from '../../../apps/client/src/lib/parseIconColorFromIdentifier';
+import { parseIconColorFromIdentifier } from './parseIconColorFromIdentifier';
 
 const validCombos: string[] = [
   'Wallet-Sulu',
