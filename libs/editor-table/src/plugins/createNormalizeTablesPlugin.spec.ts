@@ -334,11 +334,11 @@ it('makes th and td elements contain only text elements', () => {
               children: [
                 {
                   type: ELEMENT_PARAGRAPH,
-                  children: [{ text: 'colName1.1' }],
+                  children: [{ text: 'colName11' }],
                 },
                 {
                   type: ELEMENT_PARAGRAPH,
-                  children: [{ text: 'colName1.2' }],
+                  children: [{ text: 'colName12' }],
                 },
               ],
             },
@@ -408,7 +408,7 @@ it('makes th and td elements contain only text elements', () => {
               cellType: {
                 kind: 'string',
               },
-              children: [{ text: 'colName1.1' }],
+              children: [{ text: 'colName11' }],
             },
             {
               type: ELEMENT_TH,
@@ -467,7 +467,7 @@ it('makes table have at least two rows', () => {
               cellType: {
                 kind: 'string',
               },
-              children: [{ text: 'colName1.1' }],
+              children: [{ text: 'colName11' }],
             },
             {
               type: ELEMENT_TH,
@@ -499,7 +499,7 @@ it('makes table have at least two rows', () => {
               cellType: {
                 kind: 'string',
               },
-              children: [{ text: 'colName1.1' }],
+              children: [{ text: 'colName11' }],
             },
             {
               type: ELEMENT_TH,
@@ -530,6 +530,93 @@ it('makes table have at least two rows', () => {
               type: ELEMENT_TD,
               children: [{ text: '' }],
             },
+            {
+              type: ELEMENT_TD,
+              children: [{ text: '' }],
+            },
+          ],
+        },
+      ],
+    },
+  ]);
+});
+
+it('normalizes caption, th and td elements to contain only valid characters', () => {
+  editor.children = [
+    {
+      type: ELEMENT_TABLE,
+      children: [
+        {
+          type: ELEMENT_TABLE_CAPTION,
+          children: [{ text: 'caption&' }],
+        },
+        {
+          type: ELEMENT_TR,
+          children: [
+            {
+              type: ELEMENT_TH,
+              cellType: {
+                kind: 'string',
+              },
+              children: [{ text: 'colName1.1' }],
+            },
+          ],
+        },
+        {
+          type: ELEMENT_TR,
+          children: [
+            {
+              type: ELEMENT_TD,
+              children: [{ text: '' }],
+            },
+          ],
+        },
+        {
+          type: ELEMENT_TR,
+          children: [
+            {
+              type: ELEMENT_TD,
+              children: [{ text: '' }],
+            },
+          ],
+        },
+      ],
+    } as TElement,
+  ];
+  Editor.normalize(editor, { force: true });
+
+  expect(editor.children).toMatchObject([
+    {
+      type: ELEMENT_TABLE,
+      children: [
+        {
+          type: ELEMENT_TABLE_CAPTION,
+          children: [{ text: 'caption' }],
+        },
+        {
+          type: ELEMENT_TR,
+          children: [
+            {
+              type: ELEMENT_TH,
+              cellType: {
+                kind: 'string',
+              },
+              children: [{ text: 'colName1' }],
+            },
+          ],
+        },
+        {
+          type: ELEMENT_TR,
+          children: [
+            {
+              type: ELEMENT_TD,
+              children: [{ text: '' }],
+            },
+          ],
+        },
+        {
+          type: ELEMENT_TR,
+          children: [
             {
               type: ELEMENT_TD,
               children: [{ text: '' }],
