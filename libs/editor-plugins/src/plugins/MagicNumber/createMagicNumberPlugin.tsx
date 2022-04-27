@@ -5,6 +5,7 @@ import { createPluginFactory } from '@udecode/plate';
 export const createMagicNumberPlugin = createPluginFactory({
   key: MARK_MAGICNUMBER,
   isLeaf: true,
+  isInline: true,
 
   component: (props) => {
     return <MagicNumber {...props} />;

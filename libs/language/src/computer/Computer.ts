@@ -278,11 +278,9 @@ export class Computer {
   }
 
   getVariable(varName: string): Result | null {
-    console.log(varName);
     const { inferContext, interpreterRealm } = this.computationRealm;
     const type = inferContext.stack.top.get(varName);
     const value = interpreterRealm.stack.top.get(varName);
-
     return type && value
       ? { type: serializeType(type), value: value.getData() }
       : null;
