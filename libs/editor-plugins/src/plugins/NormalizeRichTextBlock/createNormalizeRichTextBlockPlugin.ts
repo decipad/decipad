@@ -42,6 +42,7 @@ export const createNormalizeRichTextBlockPlugin = createNormalizerPluginFactory(
   {
     name: 'NORMALIZE_RICH_TEXT_BLOCK_PLUGIN',
     plugin: normalizeRichTextBlock,
+    elementType: RICH_TEXT_BLOCK_TYPES,
     acceptableElementProperties: ['icon', 'color'],
   }
 );

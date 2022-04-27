@@ -7,7 +7,7 @@ type NormalizerPlugin = (editor: Editor) => (entry: NodeEntry) => boolean;
 type ElementWithType = Element & { type: string };
 interface NormalizerPluginProps {
   name: string;
-  elementType?: ElementWithType['type'];
+  elementType?: ElementWithType['type'] | Array<ElementWithType['type']>;
   acceptableElementProperties?: string[];
   acceptableSubElements?: string[];
   plugin?: NormalizerPlugin;
@@ -82,16 +82,23 @@ const withNormalizerOverride = ({
         acceptableSubElements
       );
 
+    const acceptedTypes: Array<ElementWithType['type']> | undefined =
+      elementType == null || Array.isArray(elementType)
+        ? elementType
+        : [elementType];
+
     // eslint-disable-next-line no-param-reassign
     editor.normalizeNode = (entry: NodeEntry) => {
       const [node] = entry;
-      if (!elementType || Element.isElement(node)) {
-        if (elementType && (node as ElementWithType).type !== elementType) {
-          // no match, break early
-          return normalizeNode(entry);
-        }
-        if (elementType && removeUnacceptableElementProperties(entry)) {
-          return;
+      if (!acceptedTypes || Element.isElement(node)) {
+        if (acceptedTypes) {
+          if (acceptedTypes.indexOf((node as ElementWithType).type) < 0) {
+            // no match, break early
+            return normalizeNode(entry);
+          }
+          if (removeUnacceptableElementProperties(entry)) {
+            return;
+          }
         }
         if (newNormalize && newNormalize(entry)) {
           return;
