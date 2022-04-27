@@ -14,3 +14,4 @@ export * from './findDomNodePath';
 export * from './useElementMutatorCallback';
 export * from './safeDelete';
 export * from './withPath';
+export * from './normalizeIdentifierElement';

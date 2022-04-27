@@ -9,6 +9,7 @@ import {
   ELEMENT_TABLE_CAPTION,
   isElement,
 } from '@decipad/editor-types';
+import { normalizeIdentifierElement } from '@decipad/editor-utils';
 import {
   Descendant,
   Editor,
@@ -18,6 +19,7 @@ import {
   Node,
   Path,
   Text,
+  ElementEntry,
 } from 'slate';
 
 const normalizeTableStructure = (
@@ -82,10 +84,8 @@ const normalizeTableStructure = (
   return false;
 };
 
-const normalizeTableCaption = (
-  editor: Editor,
-  [caption, path]: NodeEntry
-): boolean => {
+const normalizeTableCaption = (editor: Editor, entry: NodeEntry): boolean => {
+  const [caption, path] = entry;
   if (Text.isText(caption)) {
     Transforms.wrapNodes(
       editor,
@@ -99,7 +99,8 @@ const normalizeTableCaption = (
     );
     return true;
   }
-  return false;
+
+  return normalizeIdentifierElement(editor, entry as ElementEntry);
 };
 
 const normalizeTableHeaderCell = (
@@ -151,7 +152,7 @@ const normalizeTableHeaderCell = (
     }
   }
 
-  return false;
+  return normalizeIdentifierElement(editor, [th, path]);
 };
 
 const normalizeTableHeaderRow = (
