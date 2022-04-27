@@ -7,6 +7,8 @@ const props: ComponentProps<typeof NotebookListItem> = {
   href: '/my-notebook',
   exportFileName: '',
   exportHref: '',
+  icon: 'Rocket',
+  iconColor: 'Catskill',
 };
 
 it('links to the notebook with its name', () => {
@@ -24,4 +26,11 @@ it('renders a placeholder for an empty name', () => {
     <NotebookListItem {...props} name="" href="/my-notebook" />
   );
   expect(getByText(/my note(book|pad)/i)).toBeVisible();
+});
+
+it('renders the default icon', () => {
+  const { getByTitle } = render(
+    <NotebookListItem {...props} name="My Notebook" href="/my-notebook" />
+  );
+  expect(getByTitle(/rocket/i)).toBeInTheDocument();
 });

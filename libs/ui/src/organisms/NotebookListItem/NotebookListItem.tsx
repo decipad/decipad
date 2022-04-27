@@ -2,7 +2,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { IconButton } from '../../atoms';
-import { Ellipsis, Table } from '../../icons';
+import * as icons from '../../icons';
 import { NotebookListItemActions } from '../../molecules';
 import {
   black,
@@ -14,7 +14,12 @@ import {
   transparency,
 } from '../../primitives';
 import { notebookList } from '../../styles';
-import { Anchor } from '../../utils';
+import {
+  Anchor,
+  AvailableSwatchColor,
+  baseSwatches,
+  UserIconKey,
+} from '../../utils';
 
 const { gridStyles } = notebookList;
 const styles = css(gridStyles, {
@@ -100,6 +105,8 @@ interface NotebookListItemProps {
   readonly toggleActionsOpen?: () => void;
   readonly onDuplicate?: () => void;
   readonly onDelete?: () => void;
+  readonly icon: UserIconKey;
+  readonly iconColor: AvailableSwatchColor;
 }
 export const NotebookListItem = ({
   name,
@@ -111,14 +118,17 @@ export const NotebookListItem = ({
   toggleActionsOpen = noop,
   onDuplicate = noop,
   onDelete = noop,
+  icon,
+  iconColor,
 }: NotebookListItemProps): ReturnType<FC> => {
+  const Icon = icons[icon];
   return (
     <div css={{ position: 'relative' }}>
       <Anchor href={href} css={styles}>
-        <div css={iconStyles}>
-          <span>
-            <Table />
-          </span>
+        <div
+          css={[iconStyles, { backgroundColor: baseSwatches[iconColor].rgb }]}
+        >
+          <Icon />
         </div>
         <strong
           css={[
@@ -142,7 +152,7 @@ export const NotebookListItem = ({
           ]}
         >
           <IconButton roundedSquare onClick={toggleActionsOpen}>
-            <Ellipsis />
+            <icons.Ellipsis />
           </IconButton>
         </div>
       </Anchor>
