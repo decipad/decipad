@@ -43,6 +43,7 @@ const childrenWrapperStyles = css({
   whiteSpace: 'nowrap',
   width: '75px',
   overflow: 'hidden',
+  textAlign: 'left',
 });
 
 export interface TableHeaderProps {
