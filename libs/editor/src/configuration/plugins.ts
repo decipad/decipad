@@ -23,6 +23,9 @@ import {
   createCalloutPlugin,
   createDividerPlugin,
   createEditorApplyErrorReporterPlugin,
+  createCodeLinePlugin,
+  createCursorsPlugin,
+  createUpdateComputerPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
@@ -41,6 +44,7 @@ import {
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Computer } from '@decipad/language';
+import { createVariableDefPlugin } from '@decipad/editor-variable-def';
 import { components } from './components';
 import { autoformatRules } from './autoformat';
 import { exitBreakOptions } from './exitBreakOptions';
@@ -86,12 +90,18 @@ export const plugins = (computer: Computer): ReturnType<typeof createPlugins> =>
       createLinkPlugin(),
       createAutoformatPlugin({ options: { rules: autoformatRules } }),
       createAutoFormatCodeBlockPlugin(),
-      createCodeBlockPlugin(),
 
       // code editing
+      createCodeBlockPlugin(),
       createCodeVariableHighlightPlugin(),
       createSyntaxErrorHighlightPlugin(),
       createAutoPairsPlugin(),
+
+      // language
+      createCodeLinePlugin(computer),
+      createCursorsPlugin(computer),
+      createUpdateComputerPlugin(computer),
+      createVariableDefPlugin(computer),
 
       // tables
       createTablePlugin(),
