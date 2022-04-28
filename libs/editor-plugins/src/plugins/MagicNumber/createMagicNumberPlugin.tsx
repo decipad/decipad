@@ -6,6 +6,7 @@ export const createMagicNumberPlugin = createPluginFactory({
   key: MARK_MAGICNUMBER,
   isLeaf: true,
   isInline: true,
+  isVoid: true,
 
   component: (props) => {
     return <MagicNumber {...props} />;

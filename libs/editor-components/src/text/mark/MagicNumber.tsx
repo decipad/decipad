@@ -22,8 +22,10 @@ export const MagicNumber: PlateComponent = ({ attributes, text, children }) => {
 
   return (
     <span {...attributes}>
-      <span css={css({ display: 'none' })}>{children}</span>
       <atoms.MagicNumber result={result}></atoms.MagicNumber>
+      <span contentEditable={false} css={css({ display: 'none' })}>
+        {children}
+      </span>
     </span>
   );
 };
