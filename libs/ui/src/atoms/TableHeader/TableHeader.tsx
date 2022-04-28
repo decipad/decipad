@@ -1,10 +1,13 @@
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { FC, MutableRefObject } from 'react';
+import { ConnectDragSource } from 'react-dnd';
 import { cssVar, p13Medium } from '../../primitives';
 import { table } from '../../styles';
 import type { TableCellType } from '../../types';
 import { getStringType, getTypeIcon } from '../../utils';
+import { DropLine } from '..';
+import { DragHandle as DragHandleIcon } from '../../icons';
 
 const columnStyles = css(p13Medium, {
   display: 'grid',
@@ -46,6 +49,14 @@ const childrenWrapperStyles = css({
   textAlign: 'left',
 });
 
+const dragHandleStyles = css({
+  width: '10px',
+  height: '10px',
+  opacity: 0,
+  ':hover': {
+    opacity: 100,
+  },
+});
 export interface TableHeaderProps {
   children?: React.ReactNode;
   highlight?: boolean;
@@ -53,8 +64,20 @@ export interface TableHeaderProps {
   type?: TableCellType;
   menu?: React.ReactNode;
   attributes?: PlateComponentAttributes;
+  dropLine?: 'left' | 'right';
   ref?: MutableRefObject<HTMLTableCellElement | null>;
+  draggable?: boolean;
+  isDragging?: boolean;
+  dragRef?: ConnectDragSource;
 }
+
+const DragHandle = () => {
+  return (
+    <button css={dragHandleStyles} contentEditable={false}>
+      <DragHandleIcon />
+    </button>
+  );
+};
 
 export const TableHeader = ({
   children,
@@ -64,19 +87,29 @@ export const TableHeader = ({
   menu,
   attributes,
   ref,
+  draggable = false,
+  isDragging = false,
+  dragRef,
+  dropLine,
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);
   return (
-    <th {...attributes} ref={ref} css={columnStyles} data-highlight={highlight}>
+    <th
+      {...attributes}
+      ref={isDragging ? dragRef : ref}
+      css={columnStyles}
+      data-highlight={highlight}
+    >
+      {dropLine === 'left' && <DropLine variant="inline" />}
       <div css={headerWrapperStyles}>
-        {icon ?? (
-          <span css={columnTypeStyles}>
-            <Icon />
-          </span>
-        )}
+        {draggable && <DragHandle />}
+        <span contentEditable={false} css={columnTypeStyles}>
+          {icon || <Icon />}
+        </span>
         <div css={childrenWrapperStyles}>{children}</div>
         {menu}
       </div>
+      {dropLine === 'right' && <DropLine variant="inline" />}
     </th>
   );
 };

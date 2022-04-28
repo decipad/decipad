@@ -1,6 +1,6 @@
 import { MutableRefObject } from 'react';
 import { DropTargetMonitor, XYCoord } from 'react-dnd';
-import { DndDirection } from '../types';
+import { ColumnDndDirection } from '../types';
 
 /**
  * If dragging a block A over another block B:
@@ -9,9 +9,9 @@ import { DndDirection } from '../types';
 export const getHoverDirection = (
   dragItemId: string,
   monitor: DropTargetMonitor,
-  ref: MutableRefObject<HTMLElement | undefined>,
+  ref: MutableRefObject<HTMLElement | null>,
   hoverId: string
-): DndDirection => {
+): ColumnDndDirection => {
   if (!ref.current) return undefined;
 
   // Don't replace items with themselves

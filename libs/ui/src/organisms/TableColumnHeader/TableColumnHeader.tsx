@@ -2,7 +2,6 @@ import {
   ComponentProps,
   ElementType,
   FC,
-  MutableRefObject,
   PropsWithChildren,
   useState,
 } from 'react';
@@ -23,7 +22,10 @@ const rightSlotStyles = css({
 });
 
 type TableColumnHeaderProps = PropsWithChildren<
-  Pick<ComponentProps<typeof TableHeader>, 'type'> &
+  Pick<
+    ComponentProps<typeof TableHeader>,
+    'type' | 'dropLine' | 'ref' | 'dragRef' | 'isDragging'
+  > &
     Pick<
       ComponentProps<typeof TableColumnMenu>,
       'onChangeColumnType' | 'onRemoveColumn' | 'parseUnit'
@@ -33,7 +35,6 @@ type TableColumnHeaderProps = PropsWithChildren<
       focused?: boolean;
       readOnly?: boolean;
       attributes?: PlateComponentAttributes;
-      ref?: MutableRefObject<HTMLTableCellElement | null>;
     }
 >;
 
@@ -69,6 +70,7 @@ export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
       }
       highlight={isMenuOpen}
       type={type}
+      draggable
     >
       {children}
     </TableHeader>

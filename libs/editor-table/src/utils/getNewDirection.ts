@@ -1,12 +1,12 @@
-import { DndDirection } from '../types';
+import { ColumnDndDirection } from '../types';
 
 /**
  * Get new direction if updated
  */
 export const getNewDirection = (
-  previousDir: DndDirection,
-  dir?: DndDirection
-): DndDirection => {
+  previousDir: ColumnDndDirection,
+  dir?: ColumnDndDirection
+): ColumnDndDirection => {
   if (!dir && previousDir) {
     return undefined;
   }

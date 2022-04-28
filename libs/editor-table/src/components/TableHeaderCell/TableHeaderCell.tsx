@@ -5,10 +5,11 @@ import {
 } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
 import { organisms } from '@decipad/ui';
+import { findPath } from '@decipad/editor-utils';
 import { usePlateEditorRef } from '@udecode/plate';
 import { useRef } from 'react';
 import { Editor, Node, NodeEntry, Path } from 'slate';
-import { ReactEditor, useReadOnly, useSelected } from 'slate-react';
+import { useReadOnly, useSelected } from 'slate-react';
 import { useTableActions } from '../../hooks';
 import { useDragAndDropColumn } from '../../hooks/useDragAndDropColumn';
 
@@ -21,9 +22,12 @@ export const TableHeaderCell: PlateComponent = ({
     throw new Error('TableHeaderCell is meant to render table header cells');
   }
   const editor = usePlateEditorRef();
+  const path = findPath(editor, element);
+  if (!path) {
+    throw new Error('no path for th element found');
+  }
   const computer = useComputer();
   const readOnly = useReadOnly();
-  const path = ReactEditor.findPath(editor, element);
   const nThChild = path[path.length - 1];
   const tablePath = Path.parent(Path.parent(path));
   const [table] = Editor.node(editor, tablePath) as NodeEntry<TableElement>;
@@ -38,6 +42,8 @@ export const TableHeaderCell: PlateComponent = ({
   return (
     <organisms.TableColumnHeader
       ref={ref}
+      isDragging={isDragging}
+      dragRef={dragRef}
       attributes={attributes}
       readOnly={readOnly}
       empty={Node.string(element).length === 0}
@@ -46,6 +52,7 @@ export const TableHeaderCell: PlateComponent = ({
       onRemoveColumn={() => onRemoveColumn(element.id)}
       parseUnit={computer.getUnitFromText.bind(computer)}
       type={element.cellType}
+      dropLine={dropLine}
     >
       {children}
     </organisms.TableColumnHeader>
