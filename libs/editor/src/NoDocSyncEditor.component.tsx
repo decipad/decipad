@@ -8,36 +8,40 @@ import { FC, useMemo } from 'react';
 import { Tooltip } from './components';
 import * as configuration from './configuration';
 import { emptyNotebook, introNotebook } from './exampleNotebooks';
-import { useLanguagePlugin } from './plugins';
 import { POPULATE_PLAYGROUND } from './utils/storage';
 
 const NO_DOC_SYNC_EDITOR_ID = 'nodocsynceditorid';
 
-export const NoDocSyncEditor = (props: PlateProps): ReturnType<FC> => {
-  const languagePlugin = useLanguagePlugin();
+export const NoDocSyncEditorInternal = (props: PlateProps): ReturnType<FC> => {
   const computer = useComputer();
 
   const editorPlugins = useMemo(
-    () => [...configuration.plugins, languagePlugin],
-    [languagePlugin]
+    () => configuration.plugins(computer),
+    [computer]
   );
 
   return (
+    <ResultsContext.Provider value={computer.results.asObservable()}>
+      <Plate
+        id={NO_DOC_SYNC_EDITOR_ID}
+        plugins={editorPlugins}
+        initialValue={
+          window.localStorage.getItem(POPULATE_PLAYGROUND) === 'true'
+            ? introNotebook()
+            : emptyNotebook()
+        }
+        {...props}
+      >
+        <Tooltip />
+      </Plate>
+    </ResultsContext.Provider>
+  );
+};
+
+export const NoDocSyncEditor = (props: PlateProps): ReturnType<FC> => {
+  return (
     <ComputerContextProvider>
-      <ResultsContext.Provider value={computer.results.asObservable()}>
-        <Plate
-          id={NO_DOC_SYNC_EDITOR_ID}
-          plugins={editorPlugins}
-          initialValue={
-            window.localStorage.getItem(POPULATE_PLAYGROUND) === 'true'
-              ? introNotebook()
-              : emptyNotebook()
-          }
-          {...props}
-        >
-          <Tooltip />
-        </Plate>
-      </ResultsContext.Provider>
+      <NoDocSyncEditorInternal {...props}></NoDocSyncEditorInternal>
     </ComputerContextProvider>
   );
 };

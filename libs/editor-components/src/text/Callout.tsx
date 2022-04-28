@@ -1,7 +1,7 @@
-import { atoms } from '@decipad/ui';
 import { ELEMENT_CALLOUT, PlateComponent } from '@decipad/editor-types';
-import { useEditorState } from '@udecode/plate';
 import { useElementMutatorCallback } from '@decipad/editor-utils';
+import { atoms } from '@decipad/ui';
+import { useEditorState } from '@udecode/plate';
 import { AvailableSwatchColor, UserIconKey } from 'libs/ui/src/utils';
 import { DraggableBlock } from '../block-management';
 
@@ -23,8 +23,8 @@ export const Callout: PlateComponent = ({ attributes, children, element }) => {
     <div {...attributes}>
       <DraggableBlock blockKind="callout" element={element}>
         <atoms.Callout
-          initialIcon={element.icon as UserIconKey}
-          initialColor={element.color as AvailableSwatchColor}
+          icon={element.icon as UserIconKey}
+          color={element.color as AvailableSwatchColor}
           saveIcon={saveIcon}
           saveColor={saveColor}
         >
