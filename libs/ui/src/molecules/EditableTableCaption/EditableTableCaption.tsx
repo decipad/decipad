@@ -1,63 +1,68 @@
-import { css } from '@emotion/react';
-import { ComponentProps, FC } from 'react';
 import { noop } from '@decipad/utils';
-import { CellInput } from '../../atoms/CellInput/CellInput';
-import { identifierNamePattern } from '../../utils/language';
+import { css } from '@emotion/react';
+import { FC, PropsWithChildren } from 'react';
+import { Table as TableIcon } from '../../icons';
+import { cssVar, display, p16Bold, setCssVar } from '../../primitives';
 import { blockAlignment } from '../../styles';
-import { IconPopover } from '../IconPopover/IconPopover';
 
 const tableTitleWrapper = css({
   alignItems: 'center',
   display: 'flex',
   gap: '9px',
   padding: `${blockAlignment.editorTable.paddingTop} 0 12px 0`,
+  lineBreak: 'unset',
 });
 
-type CellInputProps = Pick<
-  ComponentProps<typeof CellInput>,
-  'onChange' | 'readOnly' | 'value'
->;
+const tableIconSizeStyles = css({
+  display: 'grid',
+  width: '16px',
+  height: '16px',
+});
 
-type EditableTableIconProps = Partial<
-  Pick<
-    ComponentProps<typeof IconPopover>,
-    'onChangeColor' | 'onChangeIcon' | 'trigger' | 'color'
-  >
->;
+const placeholderStyles = css(p16Bold, {
+  cursor: 'text',
 
-type Merge<T, U> = Omit<T, keyof U> & U;
+  // overlap content (blinking caret) and placeholder
+  display: 'grid',
+  '> span, ::before': {
+    gridArea: '1 / 1',
+  },
 
-type EditableTableCaptionProps = Merge<EditableTableIconProps, CellInputProps>;
+  '&::before': {
+    ...display,
+    ...p16Bold,
+    ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+    pointerEvents: 'none',
+    content: 'attr(aria-placeholder)',
+    opacity: 0.5,
+  },
+});
 
-export const EditableTableCaption = ({
-  onChange,
-  readOnly,
-  value,
+const editableTableCaptionStyles = css(p16Bold);
+type EditableTableCaptionProps = PropsWithChildren<{
+  empty?: boolean;
+}>;
+
+export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
+  empty,
+  children,
   color = 'Catskill',
   onChangeColor = noop,
   onChangeIcon = noop,
-  trigger = null,
-}: EditableTableCaptionProps): ReturnType<FC> => {
+}) => {
   return (
-    <caption>
-      <div css={tableTitleWrapper}>
-        <IconPopover
-          color={color}
-          onChangeIcon={onChangeIcon}
-          trigger={trigger}
-          onChangeColor={onChangeColor}
-        />
-        <CellInput
-          onChange={onChange}
-          placeholder="TableName"
-          readOnly={readOnly}
-          transform={(newValue) =>
-            newValue.match(identifierNamePattern)?.join('') ?? ''
-          }
-          variant="heading"
-          value={value}
-        />
+    <div css={tableTitleWrapper}>
+      <div contentEditable={false} css={tableIconSizeStyles}>
+        <TableIcon />
       </div>
-    </caption>
+      <div
+        // eslint-disable-next-line jsx-a11y/aria-props
+        aria-role="caption"
+        aria-placeholder={empty ? 'TableName' : ''}
+        css={[editableTableCaptionStyles, placeholderStyles]}
+      >
+        {children}
+      </div>
+    </div>
   );
 };

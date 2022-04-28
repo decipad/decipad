@@ -1,12 +1,11 @@
 import {
+  BaseElement,
   ELEMENT_FETCH,
   ELEMENT_INPUT,
-  ELEMENT_TABLE_INPUT,
   ELEMENT_PLOT,
-  Node,
-  BaseElement,
-  TableData,
+  ELEMENT_TABLE_INPUT,
   EmptyText,
+  Node,
   PlainText,
 } from '.';
 import {
@@ -14,14 +13,9 @@ import {
   ELEMENT_EXPRESSION,
   ELEMENT_VARIABLE_DEF,
 } from './element-kinds';
+import type { TableElement, TableInputElement } from './table';
 
-export interface TableElement extends BaseElement {
-  type: typeof ELEMENT_TABLE_INPUT;
-  children: [EmptyText];
-  tableData: TableData;
-  color: string;
-  icon: string;
-}
+export type { TableElement };
 export interface FetchElement extends BaseElement {
   type: typeof ELEMENT_FETCH;
   children: [EmptyText];
@@ -77,6 +71,7 @@ export interface VariableDefinitionElement extends BaseElement {
 }
 
 export type InteractiveElement =
+  | TableInputElement
   | TableElement
   | FetchElement
   | PlotElement

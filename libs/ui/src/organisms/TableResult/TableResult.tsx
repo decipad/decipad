@@ -1,5 +1,5 @@
-import { FC } from 'react';
 import { css } from '@emotion/react';
+import { FC } from 'react';
 import { CodeResult, Table } from '..';
 import { TableData, TableHeader } from '../../atoms';
 import { TableHeaderRow, TableRow } from '../../molecules';
@@ -38,9 +38,9 @@ export const TableResult = ({
         >
           {columnNames?.map((columnName, index) => (
             <TableHeader
-              color={defaultTableColor}
-              key={index}
               type={toTableHeaderType(columnTypes[index])}
+              key={index}
+              color={defaultTableColor}
             >
               {columnName}
             </TableHeader>
@@ -51,7 +51,7 @@ export const TableResult = ({
         {Array.from({ length: tableLength }, (_, rowIndex) => (
           <TableRow key={rowIndex} readOnly>
             {value.map((column, colIndex) => (
-              <TableData key={colIndex}>
+              <TableData key={colIndex} as="td">
                 <div
                   css={[
                     css(table.getCellWrapperStyles(columnTypes[colIndex])),

@@ -1,3 +1,4 @@
+import { PlateComponentAttributes } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { p13Medium, strongOpacity, transparency } from '../../primitives';
@@ -13,7 +14,6 @@ import {
 
 const columnStyles = css(p13Medium, {
   display: 'grid',
-  overflowX: 'hidden',
   alignItems: 'center',
 
   minHeight: table.thMinHeight,
@@ -33,16 +33,24 @@ const headerWrapperStyles = css({
 const columnTypeStyles = css({
   display: 'grid',
   alignItems: 'center',
-  width: '16px',
-  height: '16px',
+  width: '12px',
+  height: '12px',
+});
+
+const childrenWrapperStyles = css({
+  whiteSpace: 'nowrap',
+  width: '75px',
+  overflow: 'hidden',
+  textAlign: 'left',
 });
 
 export interface TableHeaderProps {
   children?: React.ReactNode;
   highlight?: boolean;
   type?: TableCellType;
-  rightSlot?: React.ReactNode;
   color?: AvailableSwatchColor;
+  menu?: React.ReactNode;
+  attributes?: PlateComponentAttributes;
 }
 
 export const TableHeader = ({
@@ -50,11 +58,13 @@ export const TableHeader = ({
   highlight = false,
   type = getStringType(),
   color = defaultTableColor,
-  rightSlot,
+  menu,
+  attributes,
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);
   return (
     <th
+      {...attributes}
       css={[
         columnStyles,
         css({
@@ -74,8 +84,8 @@ export const TableHeader = ({
         <span css={columnTypeStyles}>
           <Icon />
         </span>
-        {children}
-        {rightSlot}
+        <div css={childrenWrapperStyles}>{children}</div>
+        {menu}
       </div>
     </th>
   );
