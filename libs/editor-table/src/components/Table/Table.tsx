@@ -2,6 +2,7 @@ import { DraggableBlock } from '@decipad/editor-components';
 import { ELEMENT_TABLE, PlateComponent } from '@decipad/editor-types';
 import { useElementMutatorCallback } from '@decipad/editor-utils';
 import { organisms } from '@decipad/ui';
+import { AvailableSwatchColor, UserIconKey } from 'libs/ui/src/utils';
 import { useMemo, useState } from 'react';
 import { ReactEditor, useSlate } from 'slate-react';
 import { useTableActions } from '../../hooks';
@@ -41,7 +42,14 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
             onDelete();
           }}
         >
-          <organisms.EditorTable onAddRow={onAddRow} columns={columns}>
+          <organisms.EditorTable
+            onChangeIcon={saveIcon}
+            onChangeColor={saveColor}
+            color={element.color as AvailableSwatchColor}
+            icon={element.icon as UserIconKey}
+            onAddRow={onAddRow}
+            columns={columns}
+          >
             {children}
           </organisms.EditorTable>
         </DraggableBlock>

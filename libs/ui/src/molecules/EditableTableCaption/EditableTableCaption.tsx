@@ -1,9 +1,11 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, PropsWithChildren } from 'react';
-import { Table as TableIcon } from '../../icons';
+import * as icons from '../../icons';
 import { cssVar, display, p16Bold, setCssVar } from '../../primitives';
 import { blockAlignment } from '../../styles';
+import { AvailableSwatchColor, UserIconKey } from '../../utils';
+import { IconPopover } from '../IconPopover/IconPopover';
 
 const tableTitleWrapper = css({
   alignItems: 'center',
@@ -41,19 +43,34 @@ const placeholderStyles = css(p16Bold, {
 const editableTableCaptionStyles = css(p16Bold);
 type EditableTableCaptionProps = PropsWithChildren<{
   empty?: boolean;
+  icon?: UserIconKey;
+  color?: AvailableSwatchColor;
+  onChangeColor: (color: string) => void;
+  onChangeIcon: (icon: string) => void;
 }>;
 
 export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   empty,
   children,
+  icon = 'Table',
   color = 'Catskill',
   onChangeColor = noop,
   onChangeIcon = noop,
 }) => {
+  const Icon = icons[icon as UserIconKey];
   return (
     <div css={tableTitleWrapper}>
       <div contentEditable={false} css={tableIconSizeStyles}>
-        <TableIcon />
+        <IconPopover
+          color={color}
+          onChangeIcon={onChangeIcon}
+          trigger={
+            <div>
+              <Icon />
+            </div>
+          }
+          onChangeColor={onChangeColor}
+        />
       </div>
       <div
         // eslint-disable-next-line jsx-a11y/aria-props

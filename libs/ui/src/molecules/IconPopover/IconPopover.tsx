@@ -3,8 +3,8 @@ import { css } from '@emotion/react';
 import * as Popover from '@radix-ui/react-popover';
 import { FC, ReactNode } from 'react';
 import { ColorPicker, Divider, NotebookIconButton } from '../../atoms';
-import { Close } from '../../icons';
 import * as icons from '../../icons';
+import { Close } from '../../icons';
 import {
   cssVar,
   grey500,
@@ -13,9 +13,9 @@ import {
   setCssVar,
 } from '../../primitives';
 import {
-  swatchNames,
-  baseSwatches,
   AvailableSwatchColor,
+  baseSwatches,
+  swatchNames,
   UserIconKey,
   userIconKeys,
 } from '../../utils';

@@ -1,7 +1,6 @@
-import { icons } from '@decipad/ui';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { Children, FC, ReactNode } from 'react';
+import React, { Children, FC, ReactNode } from 'react';
 import { Table } from '..';
 import { AddTableRowButton } from '../../molecules';
 import { blockAlignment } from '../../styles';
@@ -28,8 +27,8 @@ interface Column {
 
 interface EditorTableProps {
   readonly onAddRow?: () => void;
-  readonly saveIcon?: (newIcon: UserIconKey) => void;
-  readonly saveColor?: (newColor: AvailableSwatchColor) => void;
+  readonly onChangeIcon?: (newIcon: UserIconKey) => void;
+  readonly onChangeColor?: (newColor: AvailableSwatchColor) => void;
   readonly icon?: UserIconKey;
   readonly color: AvailableSwatchColor;
   readonly columns: Column[];
@@ -42,16 +41,28 @@ export const EditorTable: FC<EditorTableProps> = ({
   children,
   icon = 'Table' as UserIconKey,
   color = 'Catskill' as AvailableSwatchColor,
-  saveIcon = noop,
-  saveColor = noop,
+  onChangeIcon = noop,
+  onChangeColor = noop,
 }: EditorTableProps): ReturnType<FC> => {
   const [caption, thead, ...tbody] = Children.toArray(children);
-  const Icon = icons[icon];
+  const captionWithStyle = React.cloneElement(caption as JSX.Element, {
+    icon,
+    color,
+    onChangeIcon,
+    onChangeColor,
+  });
+  const tableHeadWithStyle = React.cloneElement(thead as JSX.Element, {
+    icon,
+    color,
+    onChangeIcon,
+    onChangeColor,
+  });
+
   return (
     <div css={etStyle}>
-      {caption}
+      {captionWithStyle}
       <Table>
-        <thead>{thead}</thead>
+        <thead>{tableHeadWithStyle}</thead>
         <tbody>{tbody}</tbody>
         <tfoot contentEditable={false}>
           <AddTableRowButton colSpan={columns.length + 1} onAddRow={onAddRow} />
