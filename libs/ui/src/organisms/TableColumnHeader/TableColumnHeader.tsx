@@ -2,6 +2,7 @@ import {
   ComponentProps,
   ElementType,
   FC,
+  MutableRefObject,
   PropsWithChildren,
   useState,
 } from 'react';
@@ -32,6 +33,7 @@ type TableColumnHeaderProps = PropsWithChildren<
       focused?: boolean;
       readOnly?: boolean;
       attributes?: PlateComponentAttributes;
+      ref?: MutableRefObject<HTMLTableCellElement | null>;
     }
 >;
 

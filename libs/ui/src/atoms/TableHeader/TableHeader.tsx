@@ -1,6 +1,6 @@
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import { css } from '@emotion/react';
-import { FC } from 'react';
+import { FC, MutableRefObject } from 'react';
 import { cssVar, p13Medium } from '../../primitives';
 import { table } from '../../styles';
 import type { TableCellType } from '../../types';
@@ -53,6 +53,7 @@ export interface TableHeaderProps {
   type?: TableCellType;
   menu?: React.ReactNode;
   attributes?: PlateComponentAttributes;
+  ref?: MutableRefObject<HTMLTableCellElement | null>;
 }
 
 export const TableHeader = ({
@@ -62,10 +63,11 @@ export const TableHeader = ({
   type = getStringType(),
   menu,
   attributes,
+  ref,
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);
   return (
-    <th {...attributes} css={columnStyles} data-highlight={highlight}>
+    <th {...attributes} ref={ref} css={columnStyles} data-highlight={highlight}>
       <div css={headerWrapperStyles}>
         {icon ?? (
           <span css={columnTypeStyles}>

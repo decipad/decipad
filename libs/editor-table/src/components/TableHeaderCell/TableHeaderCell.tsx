@@ -6,9 +6,11 @@ import {
 import { useComputer } from '@decipad/react-contexts';
 import { organisms } from '@decipad/ui';
 import { usePlateEditorRef } from '@udecode/plate';
+import { useRef } from 'react';
 import { Editor, Node, NodeEntry, Path } from 'slate';
 import { ReactEditor, useReadOnly, useSelected } from 'slate-react';
 import { useTableActions } from '../../hooks';
+import { useDragAndDropColumn } from '../../hooks/useDragAndDropColumn';
 
 export const TableHeaderCell: PlateComponent = ({
   attributes,
@@ -27,9 +29,15 @@ export const TableHeaderCell: PlateComponent = ({
   const [table] = Editor.node(editor, tablePath) as NodeEntry<TableElement>;
   const { onChangeColumnType, onRemoveColumn } = useTableActions(editor, table);
   const focused = useSelected();
+  const ref = useRef<HTMLTableCellElement | null>(null);
+  const { isDragging, dropLine, dragRef } = useDragAndDropColumn({
+    id: element.id,
+    thRef: ref,
+  });
 
   return (
     <organisms.TableColumnHeader
+      ref={ref}
       attributes={attributes}
       readOnly={readOnly}
       empty={Node.string(element).length === 0}
