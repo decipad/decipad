@@ -1,6 +1,6 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC, ReactNode, useState } from 'react';
+import { FC, ReactNode } from 'react';
 import * as icons from '../../icons';
 import { IconPopover } from '../../molecules/IconPopover/IconPopover';
 import { cssVar, setCssVar, transparency } from '../../primitives';
@@ -40,21 +40,19 @@ const iconWrapperStyles = css({
 
 interface CalloutProps {
   readonly children: ReactNode;
-  readonly initialIcon?: UserIconKey;
-  readonly initialColor?: AvailableSwatchColor;
+  readonly icon?: UserIconKey;
+  readonly color?: AvailableSwatchColor;
   readonly saveIcon?: (newIcon: UserIconKey) => void;
   readonly saveColor?: (newColor: AvailableSwatchColor) => void;
 }
 
 export const Callout = ({
   children,
-  initialIcon = 'Announcement',
-  initialColor = 'Malibu',
+  icon = 'Announcement',
+  color = 'Malibu',
   saveIcon = noop,
   saveColor = noop,
 }: CalloutProps): ReturnType<FC> => {
-  const [icon, setIcon] = useState<UserIconKey>(initialIcon);
-  const [color, setColor] = useState<AvailableSwatchColor>(initialColor);
   const Icon = icons[icon];
   return (
     <div
@@ -64,20 +62,14 @@ export const Callout = ({
       ]}
     >
       <IconPopover
-        color={initialColor}
+        color={color}
         trigger={
           <span css={iconWrapperStyles}>
             <Icon />
           </span>
         }
-        onChangeColor={(newColor) => {
-          saveColor(newColor);
-          setColor(newColor);
-        }}
-        onChangeIcon={(newIcon) => {
-          saveIcon(newIcon);
-          setIcon(newIcon);
-        }}
+        onChangeColor={saveColor}
+        onChangeIcon={saveIcon}
       />
       {children}
     </div>
