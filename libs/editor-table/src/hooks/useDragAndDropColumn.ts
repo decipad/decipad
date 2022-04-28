@@ -21,13 +21,13 @@ export interface UseDragAndDropColumnReturn {
 export const useDragAndDropColumn = ({
   id,
   thRef,
-  removePreview,
 }: UseDragAndDropProps): UseDragAndDropColumnReturn => {
   const editor = useEditorRef();
 
   const [dropLine, setDropLine] = useState<ColumnDndDirection>(undefined);
 
   const [{ isDragging }, dragRef, preview] = useDragColumn(editor, id);
+  console.log('isDragging:', isDragging);
   const [{ isOver }, drop] = useDropColumn(editor, {
     id,
     thRef,
@@ -35,13 +35,7 @@ export const useDragAndDropColumn = ({
     setDropLine,
   });
 
-  // TODO: previewElement option
-  if (removePreview) {
-    drop(thRef);
-    preview(getEmptyImage(), { captureDraggingState: true });
-  } else {
-    preview(drop(thRef));
-  }
+  preview(drop(thRef));
 
   if (!isOver && dropLine) {
     setDropLine(undefined);

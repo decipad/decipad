@@ -34,15 +34,14 @@ export const TableHeaderCell: PlateComponent = ({
   const { onChangeColumnType, onRemoveColumn } = useTableActions(editor, table);
   const focused = useSelected();
   const ref = useRef<HTMLTableCellElement | null>(null);
-  const { isDragging, dropLine, dragRef } = useDragAndDropColumn({
+  const { dropLine, dragRef } = useDragAndDropColumn({
     id: element.id,
     thRef: ref,
   });
 
   return (
     <organisms.TableColumnHeader
-      ref={ref}
-      isDragging={isDragging}
+      elementRef={ref}
       dragRef={dragRef}
       attributes={attributes}
       readOnly={readOnly}

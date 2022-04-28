@@ -65,10 +65,10 @@ export interface TableHeaderProps {
   menu?: React.ReactNode;
   attributes?: PlateComponentAttributes;
   dropLine?: 'left' | 'right';
-  ref?: MutableRefObject<HTMLTableCellElement | null>;
   draggable?: boolean;
   isDragging?: boolean;
   dragRef?: ConnectDragSource;
+  elementRef?: MutableRefObject<HTMLTableCellElement | null>;
 }
 
 const DragHandle = () => {
@@ -86,9 +86,8 @@ export const TableHeader = ({
   type = getStringType(),
   menu,
   attributes,
-  ref,
+  elementRef,
   draggable = false,
-  isDragging = false,
   dragRef,
   dropLine,
 }: TableHeaderProps): ReturnType<FC> => {
@@ -96,12 +95,12 @@ export const TableHeader = ({
   return (
     <th
       {...attributes}
-      ref={isDragging ? dragRef : ref}
+      ref={dragRef}
       css={columnStyles}
       data-highlight={highlight}
     >
       {dropLine === 'left' && <DropLine variant="inline" />}
-      <div css={headerWrapperStyles}>
+      <div css={headerWrapperStyles} ref={elementRef}>
         {draggable && <DragHandle />}
         <span contentEditable={false} css={columnTypeStyles}>
           {icon || <Icon />}
