@@ -45,19 +45,19 @@ type EditableTableCaptionProps = PropsWithChildren<{
   empty?: boolean;
   icon?: UserIconKey;
   color?: AvailableSwatchColor;
-  onChangeColor: (color: string) => void;
-  onChangeIcon: (icon: string) => void;
+  onChangeColor?: (color: string) => void;
+  onChangeIcon?: (icon: string) => void;
 }>;
 
 export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   empty,
   children,
-  icon = 'Table',
-  color = 'Catskill',
+  icon = 'Table' as UserIconKey,
+  color = 'Catskill' as AvailableSwatchColor,
   onChangeColor = noop,
   onChangeIcon = noop,
 }) => {
-  const Icon = icons[icon as UserIconKey];
+  const Icon = icons[icon];
   return (
     <div css={tableTitleWrapper}>
       <div contentEditable={false} css={tableIconSizeStyles}>
