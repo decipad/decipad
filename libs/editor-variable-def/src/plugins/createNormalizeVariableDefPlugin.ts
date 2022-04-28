@@ -21,6 +21,14 @@ const normalize =
       return false;
     }
 
+    // if (!('variant' in node)) {
+    //   Transforms.setNodes(editor, { variant: 'input' }, { at: path });
+    // }
+
+    if (node.variant !== 'input') {
+      return false;
+    }
+
     if (node.children.length < 1) {
       Transforms.insertNodes(
         editor,
@@ -67,7 +75,7 @@ const normalize =
 export const createNormalizeVariableDefPlugin = createNormalizerPluginFactory({
   name: 'NORMALIZE_VARIABLE_DEF_PLUGIN',
   elementType: ELEMENT_VARIABLE_DEF,
-  acceptableElementProperties: [],
+  acceptableElementProperties: ['variant'],
   acceptableSubElements: [ELEMENT_CAPTION, ELEMENT_EXPRESSION],
   plugin: normalize,
 });

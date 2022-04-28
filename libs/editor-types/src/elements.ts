@@ -30,7 +30,11 @@ import {
   MarkKind,
 } from '.';
 import { ELEMENT_VARIABLE_DEF } from './element-kinds';
-import { CaptionElement, ExpressionElement } from './interactive-elements';
+import {
+  CaptionElement,
+  ExpressionElement,
+  SliderElement,
+} from './interactive-elements';
 
 // Defining specific elements
 
@@ -146,6 +150,7 @@ export type BlockElement =
   // Special elements
   | ExpressionElement
   | CaptionElement
+  | SliderElement
   | InteractiveElement;
 type InlineElement = LinkElement;
 

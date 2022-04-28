@@ -8,10 +8,12 @@ import {
   TableData,
   EmptyText,
   PlainText,
+  BlockElement,
 } from '.';
 import {
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
+  ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
 } from './element-kinds';
 
@@ -69,17 +71,42 @@ export interface ExpressionElement extends BaseElement {
   type: typeof ELEMENT_EXPRESSION;
   children: [PlainText];
 }
-export interface VariableDefinitionElement extends BaseElement {
-  type: typeof ELEMENT_VARIABLE_DEF;
-  children: [CaptionElement, ExpressionElement];
+
+export interface SliderElement extends BaseElement {
+  type: typeof ELEMENT_SLIDER;
+  max: number;
+  min: number;
+  step: number;
+  value: number;
+  children: [EmptyText];
 }
+
+interface VariableBaseElement<V extends string, T extends BlockElement>
+  extends BaseElement {
+  type: typeof ELEMENT_VARIABLE_DEF;
+  variant: V;
+  children: [CaptionElement, T];
+}
+
+export type VariableDefinitionElement = VariableBaseElement<
+  'input',
+  ExpressionElement
+>;
+
+export type VariableSliderElement = VariableBaseElement<
+  'slider',
+  SliderElement
+>;
 
 export type InteractiveElement =
   | TableElement
   | FetchElement
   | PlotElement
   | InputElement
-  | VariableDefinitionElement;
+  | VariableDefinitionElement
+  | VariableSliderElement;
+
+export type VariableElement = VariableDefinitionElement | VariableSliderElement;
 
 export const interactiveElementKinds: ReadonlyArray<
   InteractiveElement['type']
