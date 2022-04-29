@@ -18,7 +18,7 @@ Check out these examples for inspiration. Duplicate any model to quick-start you
 
 ---
 
-# Didn't find what you needed?
+# Didn't find what you need?
 
 Looking to build something?
 
