@@ -5,7 +5,6 @@ import { CodeResultProps } from '../../types';
 
 const numberResultStyles = css({
   wordBreak: 'break-all',
-  height: '100%',
   '> svg': {
     width: '16px',
     height: '16px',
