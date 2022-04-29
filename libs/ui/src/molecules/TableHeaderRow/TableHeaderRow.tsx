@@ -1,3 +1,4 @@
+import { useStyle } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
@@ -35,7 +36,6 @@ interface TableHeaderRowProps {
   readonly actionsColumn?: boolean;
   readonly onAddColumn?: () => void;
   readonly readOnly?: boolean;
-  readonly color?: AvailableSwatchColor;
 }
 
 export const TableHeaderRow = ({
@@ -43,8 +43,8 @@ export const TableHeaderRow = ({
   actionsColumn = true,
   onAddColumn = noop,
   readOnly = false,
-  color = defaultTableColor,
 }: TableHeaderRowProps): ReturnType<FC> => {
+  const { color = defaultTableColor } = useStyle();
   return (
     <tr
       css={{
@@ -62,12 +62,17 @@ export const TableHeaderRow = ({
           css={[
             createColumnThStyles,
             css({
-              backgroundColor: transparency(baseSwatches[color], strongOpacity)
-                .rgba,
+              backgroundColor: transparency(
+                baseSwatches[color as AvailableSwatchColor],
+                strongOpacity
+              ).rgba,
               '&:hover, &:focus-within': {
-                backgroundColor: baseSwatches[color].rgb,
+                backgroundColor:
+                  baseSwatches[color as AvailableSwatchColor].rgb,
               },
-              boxShadow: `inset 0px -2px 0px ${baseSwatches[color].rgb}`,
+              boxShadow: `inset 0px -2px 0px ${
+                baseSwatches[color as AvailableSwatchColor].rgb
+              }`,
             }),
           ]}
         >

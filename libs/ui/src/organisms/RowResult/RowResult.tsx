@@ -20,7 +20,7 @@ export const RowResult = ({
   return (
     <Table border={isTabularType(parentType) ? 'inner' : 'all'}>
       <thead>
-        <TableHeaderRow color={defaultTableColor} readOnly>
+        <TableHeaderRow readOnly>
           {rowCellNames.map((columnName, colIndex) => (
             <TableHeader
               type={toTableHeaderType(rowCellTypes[colIndex])}
