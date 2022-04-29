@@ -300,7 +300,7 @@ export class Computer {
     this.computationRealm.setExternalData(newExternalData);
     this.previousExternalData = newExternalData;
     this.previouslyParsed = newParse;
-    console.log(newParse);
+
     return newParse;
   }
 
