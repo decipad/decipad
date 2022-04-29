@@ -2,6 +2,7 @@ export { AddNew } from './AddNew/AddNew';
 export { Avatar } from './Avatar/Avatar';
 export { Blockquote } from './Blockquote/Blockquote';
 export { Bold } from './Bold/Bold';
+export { BooleanResult } from './BooleanResult/BooleanResult';
 export { Button } from './Button/Button';
 export { Callout } from './Callout/Callout';
 export { CellInput } from './CellInput/CellInput';

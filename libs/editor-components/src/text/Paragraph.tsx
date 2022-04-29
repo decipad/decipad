@@ -1,17 +1,14 @@
+import { PlateComponent } from '@decipad/editor-types';
 import { atoms } from '@decipad/ui';
 import { isSelectionExpanded, useEditorState } from '@udecode/plate';
+import { RefObject } from 'react';
 import { Editor } from 'slate';
 import { useReadOnly, useSelected } from 'slate-react';
-import { PlateComponent } from '@decipad/editor-types';
-import { css } from '@emotion/react';
-import { paragraph } from 'libs/ui/src/styles/block-alignment';
 import { DraggableBlock } from '../block-management';
 
-export const Paragraph: PlateComponent = ({
-  attributes,
-  children,
-  element,
-}) => {
+export const Paragraph: PlateComponent<{
+  paragraphRef?: RefObject<HTMLParagraphElement>;
+}> = ({ attributes, children, element, paragraphRef }) => {
   if (!element) {
     throw new Error('Paragraph is not a leaf');
   }
@@ -22,13 +19,7 @@ export const Paragraph: PlateComponent = ({
   const selected = useSelected();
 
   return (
-    <div
-      {...attributes}
-      css={css({
-        width: `min(100%, ${paragraph.desiredWidth}px)`,
-        margin: 'auto',
-      })}
-    >
+    <div {...attributes}>
       <DraggableBlock blockKind="paragraph" element={element}>
         <atoms.Paragraph
           placeholder={
@@ -39,6 +30,7 @@ export const Paragraph: PlateComponent = ({
               ? 'Type “/” for commands or write text'
               : undefined
           }
+          paragraphRef={paragraphRef}
         >
           {children}
         </atoms.Paragraph>
