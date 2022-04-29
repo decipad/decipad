@@ -2,6 +2,7 @@ import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import {
   black,
+  cssVar,
   grey200,
   normalOpacity,
   OpaqueColor,
@@ -27,6 +28,7 @@ const iconSize = css({
   '> svg > rect': {
     fill: 'none',
   },
+  '> svg > *': { stroke: cssVar('normalTextColor') },
 });
 
 type IconButtonProps = {
