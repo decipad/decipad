@@ -64,6 +64,7 @@ export const SlashCommandsParagraph =
     }, [showSlashCommands, search]);
 
     const [leftOffset, setLeftOffset] = useState('400px');
+    const [topOffset, setTopOffset] = useState('400px');
     const paragraphXOffset = paragraphRef.current?.getBoundingClientRect().x;
     useEffect(() => {
       const xOffset = `${
@@ -72,8 +73,20 @@ export const SlashCommandsParagraph =
       if (xOffset !== leftOffset) {
         setLeftOffset(xOffset);
       }
+      const yOffset = `${
+        Math.round(paragraphRef.current?.getBoundingClientRect().y || 400) - 100
+      }px`;
+      if (yOffset !== topOffset) {
+        setTopOffset(yOffset);
+      }
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [leftOffset, paragraphRef.current, paragraphXOffset, showSlashCommands]);
+    }, [
+      leftOffset,
+      topOffset,
+      paragraphRef.current,
+      paragraphXOffset,
+      showSlashCommands,
+    ]);
 
     // key management
     const onKeyDown = useCallback(
@@ -109,6 +122,7 @@ export const SlashCommandsParagraph =
               css={[
                 slashCommandWrapperStyles,
                 {
+                  top: topOffset,
                   left: leftOffset,
                 },
               ]}
