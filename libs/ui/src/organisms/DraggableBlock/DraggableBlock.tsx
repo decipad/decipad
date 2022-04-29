@@ -42,7 +42,8 @@ export const DraggableBlock = ({
   const [menuOpen, setMenuOpen] = useState(false);
   const BlockActiveProvider = menuOpen ? BlockIsActiveProvider : Fragment;
 
-  const { paddingTop, typography, desiredWidth } = blockAlignment[blockKind];
+  const { paddingTop, typography, desiredWidth, enforceWidth } =
+    blockAlignment[blockKind];
 
   return (
     <div
@@ -54,7 +55,9 @@ export const DraggableBlock = ({
       <div
         css={{
           display: 'grid',
-          gridTemplateColumns: `${handleAndMenuReservedSpace}px 1fr`,
+          gridTemplateColumns: `${handleAndMenuReservedSpace}px ${
+            enforceWidth ? `${desiredWidth}px` : '1fr'
+          }`,
           gridColumnGap: `${editorLayout.gutterGap}px`,
 
           marginLeft: menuOpen

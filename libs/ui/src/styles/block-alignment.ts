@@ -13,6 +13,7 @@ interface StyleData {
   typography?: TypographyStyles;
   desiredWidth: number;
   height?: string;
+  enforceWidth?: boolean;
 }
 
 export const paragraph: StyleData = {
@@ -58,6 +59,7 @@ export const editorTable: StyleData = {
   paddingTop: '40px',
   typography: h2,
   desiredWidth: wideBlockWidth,
+  enforceWidth: true,
 };
 export const plot: StyleData = {
   paddingTop: '16px',
