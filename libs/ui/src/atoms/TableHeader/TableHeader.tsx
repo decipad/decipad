@@ -94,7 +94,6 @@ export const TableHeader = ({
   return (
     <th
       {...attributes}
-      ref={dragRef}
       css={[
         columnStyles,
         css({
@@ -119,16 +118,18 @@ export const TableHeader = ({
       ]}
       data-highlight={highlight}
     >
-      {dropLine === 'left' && <DropLine variant="inline" />}
-      <div css={headerWrapperStyles} ref={elementRef}>
-        {draggable && <DragHandle />}
-        <span contentEditable={false} css={columnTypeStyles}>
-          <Icon />
-        </span>
-        <div css={childrenWrapperStyles}>{children}</div>
-        {menu}
+      <div ref={elementRef}>
+        {dropLine === 'left' && <DropLine variant="inline" />}
+        <div css={headerWrapperStyles} ref={dragRef}>
+          {draggable && <DragHandle />}
+          <span contentEditable={false} css={columnTypeStyles}>
+            <Icon />
+          </span>
+          <div css={childrenWrapperStyles}>{children}</div>
+          {menu}
+        </div>
+        {dropLine === 'right' && <DropLine variant="inline" />}
       </div>
-      {dropLine === 'right' && <DropLine variant="inline" />}
     </th>
   );
 };

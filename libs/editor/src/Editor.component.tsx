@@ -79,7 +79,13 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
             id={notebookId}
             renderEditable={identity}
             plugins={editorPlugins}
-            editableProps={{ readOnly }}
+            editableProps={{
+              readOnly,
+              onDrop: (event) => {
+                console.log('drop');
+                event.stopPropagation();
+              },
+            }}
           >
             <components.Tooltip />
             <components.UploadDialogue
