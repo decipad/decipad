@@ -1,4 +1,5 @@
 import { PlateComponentAttributes } from '@decipad/editor-types';
+import { useStyle } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { p13Medium, strongOpacity, transparency } from '../../primitives';
@@ -57,25 +58,34 @@ export const TableHeader = ({
   children,
   highlight = false,
   type = getStringType(),
-  color = defaultTableColor,
   menu,
   attributes,
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);
+  const { color = defaultTableColor } = useStyle();
   return (
     <th
       {...attributes}
       css={[
         columnStyles,
         css({
-          backgroundColor: transparency(baseSwatches[color], strongOpacity)
-            .rgba,
+          backgroundColor:
+            color &&
+            transparency(
+              baseSwatches[color as AvailableSwatchColor],
+              strongOpacity
+            ).rgba,
           // Keep hover effect when hovered, focused or the dropdown menu is opened.
           '&:hover, &:focus-within, &[data-highlight="true"]': {
-            backgroundColor: baseSwatches[color].rgb,
+            backgroundColor:
+              color && baseSwatches[color as AvailableSwatchColor].rgb,
           },
 
-          boxShadow: `inset 0px -2px 0px ${baseSwatches[color].rgb}`,
+          boxShadow:
+            color &&
+            `inset 0px -2px 0px ${
+              baseSwatches[color as AvailableSwatchColor].rgb
+            }`,
         }),
       ]}
       data-highlight={highlight}

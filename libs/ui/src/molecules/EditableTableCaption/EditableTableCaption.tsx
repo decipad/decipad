@@ -1,4 +1,4 @@
-import { noop } from '@decipad/utils';
+import { useStyle } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { FC, PropsWithChildren } from 'react';
 import * as icons from '../../icons';
@@ -43,33 +43,26 @@ const placeholderStyles = css(p16Bold, {
 const editableTableCaptionStyles = css(p16Bold);
 type EditableTableCaptionProps = PropsWithChildren<{
   empty?: boolean;
-  icon?: UserIconKey;
-  color?: AvailableSwatchColor;
-  onChangeColor: (color: string) => void;
-  onChangeIcon: (icon: string) => void;
 }>;
 
 export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   empty,
   children,
-  icon = 'Table',
-  color = 'Catskill',
-  onChangeColor = noop,
-  onChangeIcon = noop,
 }) => {
+  const { color = 'Catskill', icon = 'Table', setIcon, setColor } = useStyle();
   const Icon = icons[icon as UserIconKey];
   return (
     <div css={tableTitleWrapper}>
       <div contentEditable={false} css={tableIconSizeStyles}>
         <IconPopover
-          color={color}
-          onChangeIcon={onChangeIcon}
+          color={color as AvailableSwatchColor}
           trigger={
             <div>
               <Icon />
             </div>
           }
-          onChangeColor={onChangeColor}
+          onChangeIcon={setIcon}
+          onChangeColor={setColor}
         />
       </div>
       <div
