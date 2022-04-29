@@ -24,6 +24,9 @@ const iconSize = css({
   display: 'inline-block',
   width: '22px',
   height: '22px',
+  '> svg > rect': {
+    fill: 'none',
+  },
 });
 
 type IconButtonProps = {
