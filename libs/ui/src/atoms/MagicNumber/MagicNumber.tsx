@@ -11,8 +11,15 @@ export const MagicNumber = ({
   result,
 }: MagicNumberProps): ReturnType<React.FC> => {
   return (
-    <span css={css({ position: 'relative', display: 'inline-flex' })}>
-      <span title={result ? '' : 'Loading'} contentEditable={false}>
+    <span
+      css={css({
+        display: 'inline-flex',
+      })}
+    >
+      <span
+        title={result ? result.value?.toString() : 'Loading'}
+        contentEditable={false}
+      >
         {result ? (
           <CodeResult variant="inline" {...result} />
         ) : (
