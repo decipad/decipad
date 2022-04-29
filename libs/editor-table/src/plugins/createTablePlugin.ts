@@ -13,6 +13,7 @@ import {
   TableHeaderCell,
   TableCaption,
 } from '../components';
+import { DECORATION_TABLE_CELL_EXPRESSION_SYNTAX } from '../constants';
 import { createArrowCellNavigationPlugin } from './createArrowCellNavigationPlugin';
 import {
   createDecorateTableCellUnitsPlugin,
@@ -82,6 +83,13 @@ export const createTablePlugin = createPluginFactory({
           rowSpan: element?.attributes?.rowspan,
         },
       }),
+    },
+    {
+      key: DECORATION_TABLE_CELL_EXPRESSION_SYNTAX,
+      type: DECORATION_TABLE_CELL_EXPRESSION_SYNTAX,
+      isLeaf: true,
+      decorate: decorateTableCellExpression(),
+      component: TableCellExpressionSyntax,
     },
   ],
 });
