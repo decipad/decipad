@@ -32,7 +32,7 @@ import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import {
   createAutoformatPlugin,
   createBlockquotePlugin,
-  createDndPlugin,
+  // createDndPlugin,
   createExitBreakPlugin,
   createHeadingPlugin,
   createListPlugin,
@@ -83,7 +83,7 @@ export const plugins = (computer: Computer): ReturnType<typeof createPlugins> =>
       createExitBreakPlugin({ options: exitBreakOptions }),
       createSoftBreakPlugin(),
       createResetNodePlugin({ options: resetBlockTypeOptions }),
-      createDndPlugin(),
+      // createDndPlugin(),
 
       // creating elements
       ...createMarksPlugins(),

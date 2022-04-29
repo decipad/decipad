@@ -1,5 +1,4 @@
 import { MutableRefObject, useState } from 'react';
-import { getEmptyImage } from 'react-dnd-html5-backend';
 import { useEditorRef } from '@udecode/plate';
 import { ConnectDragSource } from 'react-dnd';
 import { useDragColumn } from './useDragColumn';
@@ -27,13 +26,19 @@ export const useDragAndDropColumn = ({
   const [dropLine, setDropLine] = useState<ColumnDndDirection>(undefined);
 
   const [{ isDragging }, dragRef, preview] = useDragColumn(editor, id);
-  console.log('isDragging:', isDragging);
+  if (isDragging) {
+    console.log('isDragging:', isDragging);
+  }
   const [{ isOver }, drop] = useDropColumn(editor, {
     id,
     thRef,
     dropLine,
     setDropLine,
   });
+
+  if (isOver) {
+    console.log('isOver:', isOver);
+  }
 
   preview(drop(thRef));
 
