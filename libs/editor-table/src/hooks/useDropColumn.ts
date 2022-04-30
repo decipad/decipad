@@ -26,6 +26,7 @@ export const useDropColumn = (
   return useDrop<DragColumnItem, void, ColumnDndCollectedProps>({
     accept: 'column',
     drop: (dragItem: DragColumnItem, monitor: DropTargetMonitor) => {
+      console.log('DROP');
       const direction = getHoverDirection(dragItem.id, monitor, thRef, id);
       if (!direction) return;
 

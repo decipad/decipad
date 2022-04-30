@@ -1,3 +1,4 @@
+import { editableOverrides } from '@decipad/editor-drop';
 import {
   ComputerContextProvider,
   ResultsContext,
@@ -30,6 +31,10 @@ export const NoDocSyncEditorInternal = (props: PlateProps): ReturnType<FC> => {
             ? introNotebook()
             : emptyNotebook()
         }
+        editableProps={{
+          readOnly: true,
+          ...editableOverrides(),
+        }}
         {...props}
       >
         <Tooltip />

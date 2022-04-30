@@ -1221,6 +1221,26 @@
           }
         }
       }
+    },
+    "editor-drop": {
+      "root": "libs/editor-drop",
+      "sourceRoot": "libs/editor-drop",
+      "projectType": "library",
+      "targets": {
+        "lint": {
+          "executor": "@nrwl/linter:eslint",
+          "options": {
+            "lintFilePatterns": ["libs/editor-drop/**/*.ts"],
+            "maxWarnings": 0
+          }
+        },
+        "typecheck": {
+          "executor": "@nrwl/workspace:run-commands",
+          "options": {
+            "command": "yarn tsc -b libs/editor-drop"
+          }
+        }
+      }
     }
   }
 }

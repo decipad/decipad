@@ -12,6 +12,7 @@
     { "path": "../editor-utils" },
     { "path": "../client-events" },
     { "path": "../react-contexts" },
-    { "path": "../language" }
+    { "path": "../language" },
+    { "path": "../editor-drop" }
   ]
 }
