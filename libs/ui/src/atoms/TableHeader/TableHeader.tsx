@@ -56,6 +56,20 @@ const dragHandleStyles = css({
     opacity: 100,
   },
 });
+
+const dropStyles = css({
+  position: 'absolute',
+  top: 0,
+});
+
+const leftDropStyles = css({
+  left: '-8px',
+});
+
+const rightDropStyles = css({
+  right: '-8px',
+});
+
 export interface TableHeaderProps {
   children?: React.ReactNode;
   highlight?: boolean;
@@ -118,8 +132,13 @@ export const TableHeader = ({
       ]}
       data-highlight={highlight}
     >
-      <div ref={elementRef}>
-        {dropLine === 'left' && <DropLine variant="inline" />}
+      <div ref={elementRef} css={{ position: 'relative' }}>
+        {dropLine === 'left' && (
+          <div css={[dropStyles, leftDropStyles]}>
+            left
+            <DropLine variant="inline" />
+          </div>
+        )}
         <div css={headerWrapperStyles} ref={dragRef}>
           {draggable && <DragHandle />}
           <span contentEditable={false} css={columnTypeStyles}>
@@ -128,7 +147,12 @@ export const TableHeader = ({
           <div css={childrenWrapperStyles}>{children}</div>
           {menu}
         </div>
-        {dropLine === 'right' && <DropLine variant="inline" />}
+
+        {dropLine === 'right' && (
+          <div css={[dropStyles, rightDropStyles]}>
+            <DropLine variant="inline" />
+          </div>
+        )}
       </div>
     </th>
   );

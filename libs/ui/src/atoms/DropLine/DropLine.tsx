@@ -12,6 +12,7 @@ const dropLineBlockStyles = css({
 });
 
 const dropLineVerticalStyles = css({
+  position: 'absolute',
   height: '32px',
   width: '2px',
 });
