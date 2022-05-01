@@ -1,1 +1,1 @@
-export * from './editableOverrides';
+export * from './overrides';

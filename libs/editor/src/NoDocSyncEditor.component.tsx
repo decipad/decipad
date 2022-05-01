@@ -4,7 +4,7 @@ import {
   ResultsContext,
   useComputer,
 } from '@decipad/react-contexts';
-import { Plate, PlateProps } from '@udecode/plate';
+import { createPlateEditor, Plate, PlateProps } from '@udecode/plate';
 import { FC, useMemo } from 'react';
 import { Tooltip } from './components';
 import * as configuration from './configuration';
@@ -21,11 +21,19 @@ export const NoDocSyncEditorInternal = (props: PlateProps): ReturnType<FC> => {
     [computer]
   );
 
+  const editor = useMemo(
+    () =>
+      createPlateEditor({
+        id: NO_DOC_SYNC_EDITOR_ID,
+        plugins: editorPlugins,
+      }),
+    [editorPlugins]
+  );
+
   return (
     <ResultsContext.Provider value={computer.results.asObservable()}>
       <Plate
-        id={NO_DOC_SYNC_EDITOR_ID}
-        plugins={editorPlugins}
+        editor={editor}
         initialValue={
           window.localStorage.getItem(POPULATE_PLAYGROUND) === 'true'
             ? introNotebook()
@@ -33,7 +41,7 @@ export const NoDocSyncEditorInternal = (props: PlateProps): ReturnType<FC> => {
         }
         editableProps={{
           readOnly: true,
-          ...editableOverrides(),
+          ...editableOverrides(editor),
         }}
         {...props}
       >

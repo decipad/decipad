@@ -147,7 +147,6 @@ export const TableHeader = ({
           <div css={childrenWrapperStyles}>{children}</div>
           {menu}
         </div>
-
         {dropLine === 'right' && (
           <div css={[dropStyles, rightDropStyles]}>
             <DropLine variant="inline" />

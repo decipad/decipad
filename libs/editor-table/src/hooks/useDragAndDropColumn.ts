@@ -26,19 +26,12 @@ export const useDragAndDropColumn = ({
   const [dropLine, setDropLine] = useState<ColumnDndDirection>(undefined);
 
   const [{ isDragging }, dragRef, preview] = useDragColumn(editor, id);
-  if (isDragging) {
-    console.log('isDragging:', isDragging);
-  }
   const [{ isOver }, drop] = useDropColumn(editor, {
     id,
     thRef,
     dropLine,
     setDropLine,
   });
-
-  if (isOver) {
-    console.log('isOver:', isOver);
-  }
 
   preview(drop(thRef));
 
