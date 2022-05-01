@@ -14,9 +14,8 @@ export const withMagicNumberOverrides: WithOverride = (editor) => {
       if (currentMentionInput) {
         return removeMagicNumberInput(editor, currentMentionInput[1]);
       }
-
-      deleteBackward(unit);
     }
+    deleteBackward(unit);
   };
 
   editor.deleteForward = (unit) => {
@@ -26,9 +25,8 @@ export const withMagicNumberOverrides: WithOverride = (editor) => {
       if (currentMentionInput) {
         return removeMagicNumberInput(editor, currentMentionInput[1]);
       }
-
-      deleteForward(unit);
     }
+    deleteForward(unit);
   };
 
   return editor;
