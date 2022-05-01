@@ -1,15 +1,7 @@
-import { MARK_MAGICNUMBER } from '@decipad/editor-types';
 import { isElement, isText } from '@udecode/plate';
-import { Editor, Node, NodeEntry, Text, Transforms } from 'slate';
+import { Editor, Node, NodeEntry, Transforms } from 'slate';
 import { createNormalizerPluginFactory } from '../../../pluginFactories';
-
-type MagicNumber = Text & {
-  [MARK_MAGICNUMBER]: true;
-};
-
-const isMagicNumber = (child: Text): child is MagicNumber => {
-  return (child as MagicNumber)[MARK_MAGICNUMBER] === true;
-};
+import { isMagicNumber } from '../utils/isMagicNumber';
 
 export const createNormalizeMagicNumbersPlugin = createNormalizerPluginFactory({
   name: 'NORMALIZE_MAGIC_NUMBERS_PLUGIN',

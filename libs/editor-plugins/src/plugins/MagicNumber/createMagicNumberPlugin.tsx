@@ -2,7 +2,10 @@ import { MagicNumber } from '@decipad/editor-components';
 import { MARK_MAGICNUMBER } from '@decipad/editor-types';
 import { createPluginFactory } from '@udecode/plate';
 import { withMagicNumberOverrides } from './withMagicNumberOverrides';
-import { createNormalizeMagicNumbersPlugin } from './plugins';
+import {
+  createNormalizeMagicNumbersPlugin,
+  createMagicNumberCursorPlugin,
+} from './plugins';
 
 export const createMagicNumberPlugin = createPluginFactory({
   key: MARK_MAGICNUMBER,
@@ -14,5 +17,8 @@ export const createMagicNumberPlugin = createPluginFactory({
   component: (props) => {
     return <MagicNumber {...props} />;
   },
-  plugins: [createNormalizeMagicNumbersPlugin()],
+  plugins: [
+    createNormalizeMagicNumbersPlugin(),
+    createMagicNumberCursorPlugin(),
+  ],
 });
