@@ -287,7 +287,10 @@ export class Computer {
   }
 
   getVariable$(varName: string): Observable<Result | null> {
-    return this.results.pipe(map(() => this.getVariable(varName)));
+    return this.results.pipe(
+      map(() => this.getVariable(varName)),
+      distinctUntilChanged()
+    );
   }
 
   private ingestComputeRequest({ program, externalData }: ComputeRequest) {
