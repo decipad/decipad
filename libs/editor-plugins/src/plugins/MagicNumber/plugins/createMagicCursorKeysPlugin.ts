@@ -4,7 +4,7 @@ import { createOnKeyDownPluginFactory } from '../../../pluginFactories';
 import { isMagicNumber } from '../utils/isMagicNumber';
 
 export const createMagicCursorKeysPlugin = createOnKeyDownPluginFactory({
-  name: 'MAGIC_CursorKeysPlugin',
+  name: 'MAGIC_CURSOR_KEYS_PLUGIN',
   plugin: (editor) => (event) => {
     if (
       isCollapsed(editor.selection) &&
