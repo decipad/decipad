@@ -11,17 +11,19 @@ export const createNormalizeMagicNumbersPlugin = createNormalizerPluginFactory({
       if (isElement(node)) {
         const children = Array.from(Node.children(editor, path));
         if (children.length >= 1) {
-          const [firstChild] = children[0];
-          if (isText(firstChild) && isMagicNumber(firstChild)) {
-            const insertAt = [...path, 0];
-            Transforms.insertNodes(
-              editor,
-              {
-                text: ' ',
-              },
-              { at: insertAt }
-            );
-            return true;
+          if (children.length === 1) {
+            const [firstChild] = children[0];
+            if (isText(firstChild) && isMagicNumber(firstChild)) {
+              const insertAt = [...path, 0];
+              Transforms.insertNodes(
+                editor,
+                {
+                  text: ' ',
+                },
+                { at: insertAt }
+              );
+              return true;
+            }
           }
 
           const [lastChild] = children[children.length - 1];
