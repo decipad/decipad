@@ -5,6 +5,7 @@ import { withMagicNumberOverrides } from './withMagicNumberOverrides';
 import {
   createNormalizeMagicNumbersPlugin,
   createMagicNumberCursorPlugin,
+  createMagicCursorKeysPlugin,
 } from './plugins';
 
 export const createMagicNumberPlugin = createPluginFactory({
@@ -20,5 +21,6 @@ export const createMagicNumberPlugin = createPluginFactory({
   plugins: [
     createNormalizeMagicNumbersPlugin(),
     createMagicNumberCursorPlugin(),
+    createMagicCursorKeysPlugin(),
   ],
 });
