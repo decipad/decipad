@@ -4,19 +4,13 @@ import { useComputer } from '@decipad/react-contexts';
 import { atoms } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { useEffect, useState } from 'react';
-import { distinctUntilChanged, map } from 'rxjs';
 
 export const MagicNumber: PlateComponent = ({ attributes, text, children }) => {
   const computer = useComputer();
   const varName = text?.text ?? '';
   const [result, setResult] = useState<Result | null>(null);
   useEffect(() => {
-    const sub = computer.results
-      .pipe(
-        map(() => computer.getVariable(varName)),
-        distinctUntilChanged()
-      )
-      .subscribe(setResult);
+    const sub = computer.getVariable$(varName).subscribe(setResult);
     return () => sub.unsubscribe();
   }, [computer, varName]);
 

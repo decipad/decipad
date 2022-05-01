@@ -1,6 +1,6 @@
 import assert from 'assert';
 import { dequal } from 'dequal';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import {
   concatMap,
   debounceTime,
@@ -284,6 +284,10 @@ export class Computer {
     return type && value
       ? { type: serializeType(type), value: value.getData() }
       : null;
+  }
+
+  getVariable$(varName: string): Observable<Result | null> {
+    return this.results.pipe(map(() => this.getVariable(varName)));
   }
 
   private ingestComputeRequest({ program, externalData }: ComputeRequest) {
