@@ -5,7 +5,7 @@ import { removeMagicNumberInput } from './transforms';
 import { findMagicNumberInput } from './queries';
 
 export const withMagicNumberOverrides: WithOverride = (editor) => {
-  const { deleteBackward } = editor;
+  const { deleteBackward, deleteForward } = editor;
 
   editor.deleteBackward = (unit) => {
     if (editor.selection && isCollapsed(editor.selection)) {
@@ -16,6 +16,18 @@ export const withMagicNumberOverrides: WithOverride = (editor) => {
       }
 
       deleteBackward(unit);
+    }
+  };
+
+  editor.deleteForward = (unit) => {
+    if (editor.selection && isCollapsed(editor.selection)) {
+      const after = Editor.after(editor, editor.selection?.focus);
+      const currentMentionInput = findMagicNumberInput(editor, { at: after });
+      if (currentMentionInput) {
+        return removeMagicNumberInput(editor, currentMentionInput[1]);
+      }
+
+      deleteForward(unit);
     }
   };
 
