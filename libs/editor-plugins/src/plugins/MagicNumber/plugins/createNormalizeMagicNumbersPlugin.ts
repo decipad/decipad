@@ -1,13 +1,13 @@
 import { isElement, isText } from '@udecode/plate';
-import { Editor, Node, NodeEntry, Transforms } from 'slate';
+import { Node, Transforms } from 'slate';
 import { createNormalizerPluginFactory } from '../../../pluginFactories';
 import { isMagicNumber } from '../utils/isMagicNumber';
 
 export const createNormalizeMagicNumbersPlugin = createNormalizerPluginFactory({
   name: 'NORMALIZE_MAGIC_NUMBERS_PLUGIN',
   plugin:
-    (editor: Editor) =>
-    ([node, path]: NodeEntry): boolean => {
+    (editor) =>
+    ([node, path]): boolean => {
       if (isElement(node)) {
         const children = Array.from(Node.children(editor, path));
         if (children.length >= 1) {

@@ -5,7 +5,7 @@ import { isMagicNumber } from '../utils/isMagicNumber';
 
 export const createMagicNumberCursorPlugin = createOnCursorChangePluginFactory(
   'MAGIC_NUMBER_CURSOR_PLUGIN',
-  (editor: Editor) => (selection) => {
+  (editor) => (selection) => {
     if (isCollapsed(selection)) {
       const path = selection?.focus.path;
       if (path && Editor.hasPath(editor, path)) {
