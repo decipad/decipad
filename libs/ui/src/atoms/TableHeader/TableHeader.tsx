@@ -43,7 +43,6 @@ const columnTypeStyles = css({
 
 const childrenWrapperStyles = css({
   whiteSpace: 'nowrap',
-  width: '75px',
   overflow: 'hidden',
   textAlign: 'left',
 });
@@ -70,6 +69,10 @@ const rightDropStyles = css({
   right: '-8px',
 });
 
+const editableChildrenWrapperStyles = css({
+  width: '75px',
+});
+
 export interface TableHeaderProps {
   children?: React.ReactNode;
   highlight?: boolean;
@@ -82,6 +85,8 @@ export interface TableHeaderProps {
   isDragging?: boolean;
   dragRef?: ConnectDragSource;
   elementRef?: MutableRefObject<HTMLTableCellElement | null>;
+  isEditable?: boolean;
+  showIcon?: boolean;
 }
 
 const DragHandle = () => {
@@ -102,6 +107,8 @@ export const TableHeader = ({
   draggable = false,
   dragRef,
   dropLine,
+  isEditable = false,
+  showIcon = true,
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);
   const { color = defaultTableColor } = useStyle();
@@ -141,10 +148,19 @@ export const TableHeader = ({
         )}
         <div css={headerWrapperStyles} ref={dragRef}>
           {draggable && <DragHandle />}
-          <span contentEditable={false} css={columnTypeStyles}>
-            <Icon />
-          </span>
-          <div css={childrenWrapperStyles}>{children}</div>
+          {showIcon && (
+            <span contentEditable={false} css={columnTypeStyles}>
+              <Icon />
+            </span>
+          )}
+          <div
+            css={[
+              childrenWrapperStyles,
+              isEditable && editableChildrenWrapperStyles,
+            ]}
+          >
+            {children}
+          </div>
           {menu}
         </div>
         {dropLine === 'right' && (
