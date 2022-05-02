@@ -7,10 +7,9 @@ import { useComputer } from '@decipad/react-contexts';
 import { organisms } from '@decipad/ui';
 import { findPath } from '@decipad/editor-utils';
 import { usePlateEditorRef } from '@udecode/plate';
-import { useRef } from 'react';
 import { Editor, Node, NodeEntry, Path } from 'slate';
 import { useReadOnly, useSelected } from 'slate-react';
-import { useTableActions, useDragColumn } from '../../hooks';
+import { useTableActions, useDragColumn, useDropColumn } from '../../hooks';
 
 export const TableHeaderCell: PlateComponent = ({
   attributes,
@@ -32,11 +31,14 @@ export const TableHeaderCell: PlateComponent = ({
   const [table] = Editor.node(editor, tablePath) as NodeEntry<TableElement>;
   const { onChangeColumnType, onRemoveColumn } = useTableActions(editor, table);
   const focused = useSelected();
-  const [, dragRef] = useDragColumn(editor, element.id);
+  const [{ isDragging }, dragRef] = useDragColumn(editor, element.id);
+  const [{ isOver, overDirection }, dropTarget] = useDropColumn(
+    editor,
+    element
+  );
 
   return (
     <organisms.TableColumnHeader
-      dragRef={dragRef}
       attributes={attributes}
       readOnly={readOnly}
       empty={Node.string(element).length === 0}
@@ -45,6 +47,10 @@ export const TableHeaderCell: PlateComponent = ({
       onRemoveColumn={() => onRemoveColumn(element.id)}
       parseUnit={computer.getUnitFromText.bind(computer)}
       type={element.cellType}
+      dragSource={dragRef}
+      draggingOver={!isDragging && isOver}
+      dropTarget={dropTarget}
+      dropDirection={overDirection}
     >
       {children}
     </organisms.TableColumnHeader>

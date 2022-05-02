@@ -11,7 +11,4 @@ export interface DragColumnItem {
   type?: string;
 }
 
-export interface ColumnDndCollectedProps {
-  isDragging?: boolean;
-  isOver?: boolean;
-}
+export type ColumnDndDirection = undefined | 'left' | 'right';

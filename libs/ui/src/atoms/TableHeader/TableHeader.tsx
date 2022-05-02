@@ -2,7 +2,7 @@ import { PlateComponentAttributes } from '@decipad/editor-types';
 import { useStyle } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { ConnectDragSource } from 'react-dnd';
+import { ConnectDragSource, ConnectDropTarget } from 'react-dnd';
 import { p13Medium, strongOpacity, transparency } from '../../primitives';
 import { table } from '../../styles';
 import { DropLine } from '..';
@@ -80,12 +80,15 @@ export interface TableHeaderProps {
   color?: AvailableSwatchColor;
   menu?: React.ReactNode;
   attributes?: PlateComponentAttributes;
-  dropLine?: 'left' | 'right';
   isEditable?: boolean;
   showIcon?: boolean;
+  // drag
   draggable?: boolean;
-  isDragging?: boolean;
-  dragRef?: ConnectDragSource;
+  draggingOver?: boolean;
+  dragSource?: ConnectDragSource;
+  // drop
+  dropTarget?: ConnectDropTarget;
+  dropDirection?: 'left' | 'right';
 }
 
 const DragHandle = () => {
@@ -102,11 +105,13 @@ export const TableHeader = ({
   type = getStringType(),
   menu,
   attributes,
-  draggable = false,
-  dragRef,
-  dropLine,
   isEditable = false,
   showIcon = true,
+  draggable = false,
+  draggingOver = false,
+  dragSource,
+  dropTarget,
+  dropDirection,
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);
   const { color = defaultTableColor } = useStyle();
@@ -137,14 +142,13 @@ export const TableHeader = ({
       ]}
       data-highlight={highlight}
     >
-      <div ref={dragRef} css={{ position: 'relative' }}>
-        {dropLine === 'left' && (
+      <div ref={dragSource} css={{ position: 'relative' }}>
+        {draggingOver && dropDirection === 'left' && (
           <div css={[dropStyles, leftDropStyles]}>
-            left
             <DropLine variant="inline" />
           </div>
         )}
-        <div css={headerWrapperStyles}>
+        <div ref={dropTarget} css={headerWrapperStyles}>
           {draggable && <DragHandle />}
           {showIcon && (
             <span contentEditable={false} css={columnTypeStyles}>
@@ -161,7 +165,7 @@ export const TableHeader = ({
           </div>
           {menu}
         </div>
-        {dropLine === 'right' && (
+        {draggingOver && dropDirection === 'right' && (
           <div css={[dropStyles, rightDropStyles]}>
             <DropLine variant="inline" />
           </div>

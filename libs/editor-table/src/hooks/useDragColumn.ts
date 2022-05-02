@@ -1,16 +1,20 @@
 import { useDrag } from 'react-dnd';
 import { TEditor } from '@udecode/plate';
-import { ColumnDndCollectedProps, DragColumnItem } from '../types';
+import { DragColumnItem } from '../types';
+
+interface CollectedProps {
+  isDragging: boolean;
+}
 
 // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
 export const useDragColumn = (_editor: TEditor, id: string) => {
-  return useDrag<DragColumnItem, void, ColumnDndCollectedProps>(
+  return useDrag<DragColumnItem, void, CollectedProps>(
     () => ({
-      type: 'th',
+      type: 'column',
       item() {
         return { id };
       },
-      collect: (monitor) => ({
+      collect: (monitor): CollectedProps => ({
         isDragging: monitor.isDragging(),
       }),
       end: () => {
