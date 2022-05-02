@@ -1,8 +1,11 @@
-import { Element } from '@decipad/editor-types';
+import { Element, TableElement } from '@decipad/editor-types';
+import { findPath } from '@decipad/editor-utils';
 import { useDrop } from 'react-dnd';
+import { Node } from 'slate';
 import { ReactEditor } from 'slate-react';
 import { ColumnDndDirection, DragColumnItem } from '../types';
 import { getHoverDirection } from '../utils/getHoverDirection';
+import { useTableActions } from './tableActions';
 
 interface CollectedProps {
   isOver: boolean;
@@ -10,14 +13,37 @@ interface CollectedProps {
 }
 
 // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-export const useDropColumn = (editor: ReactEditor, element: Element) => {
+export const useDropColumn = (
+  editor: ReactEditor,
+  table: TableElement,
+  column: Element
+) => {
+  const { onMoveColumn } = useTableActions(editor, table);
   return useDrop<DragColumnItem, void, CollectedProps>({
     accept: 'column',
     collect: (monitor) => ({
       isOver: monitor.isOver(),
-      overDirection: getHoverDirection(editor, monitor, element),
+      overDirection: getHoverDirection(editor, monitor, column),
     }),
-    drop: (column) => {
+    drop: (columnItem) => {
+      const path = findPath(editor, table);
+      if (path) {
+        const children = Array.from(Node.children(editor, path));
+        const firstRow = children[1];
+        if (firstRow) {
+          const columns = Array.from(Node.children(editor, firstRow[1]));
+          const sourceColumnIndex = columns.findIndex(
+            (col) => columnItem.id === (col[0] as Element).id
+          );
+          const targetColumnIndex = columns.findIndex(
+            (col) => column.id === (col[0] as Element).id
+          );
+          if (sourceColumnIndex >= 0 && targetColumnIndex >= 0) {
+            onMoveColumn(sourceColumnIndex, targetColumnIndex);
+          }
+        }
+      }
+
       // console.log('DROPPED', column);
     },
     // hover(item: DragColumnItem, monitor: DropTargetMonitor) {},

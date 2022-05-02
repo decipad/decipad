@@ -23,7 +23,7 @@ export const getHoverDirection = (
   const hoverBoundingRect = node.getBoundingClientRect();
 
   // Get vertical middle
-  const hoverMiddleX = (hoverBoundingRect.left - hoverBoundingRect.right) / 2;
+  const hoverMiddleX = (hoverBoundingRect.right - hoverBoundingRect.left) / 2;
 
   // Determine mouse position
   const clientOffset = monitor.getClientOffset();

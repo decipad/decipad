@@ -34,6 +34,7 @@ export const TableHeaderCell: PlateComponent = ({
   const [{ isDragging }, dragRef] = useDragColumn(editor, element.id);
   const [{ isOver, overDirection }, dropTarget] = useDropColumn(
     editor,
+    table,
     element
   );
 

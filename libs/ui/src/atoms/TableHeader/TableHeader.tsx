@@ -142,28 +142,30 @@ export const TableHeader = ({
       ]}
       data-highlight={highlight}
     >
-      <div ref={dragSource} css={{ position: 'relative' }}>
+      <div css={{ position: 'relative' }}>
         {draggingOver && dropDirection === 'left' && (
           <div css={[dropStyles, leftDropStyles]}>
             <DropLine variant="inline" />
           </div>
         )}
-        <div ref={dropTarget} css={headerWrapperStyles}>
-          {draggable && <DragHandle />}
-          {showIcon && (
-            <span contentEditable={false} css={columnTypeStyles}>
-              <Icon />
-            </span>
-          )}
-          <div
-            css={[
-              childrenWrapperStyles,
-              isEditable && editableChildrenWrapperStyles,
-            ]}
-          >
-            {children}
+        <div ref={dropTarget}>
+          <div ref={dragSource} css={headerWrapperStyles}>
+            {draggable && <DragHandle />}
+            {showIcon && (
+              <span contentEditable={false} css={columnTypeStyles}>
+                <Icon />
+              </span>
+            )}
+            <div
+              css={[
+                childrenWrapperStyles,
+                isEditable && editableChildrenWrapperStyles,
+              ]}
+            >
+              {children}
+            </div>
+            {menu}
           </div>
-          {menu}
         </div>
         {draggingOver && dropDirection === 'right' && (
           <div css={[dropStyles, rightDropStyles]}>
