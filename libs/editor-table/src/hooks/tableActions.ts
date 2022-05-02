@@ -197,10 +197,12 @@ export const useTableActions = (
           for (const _row of Node.children(editor, path)) {
             childIndex += 1;
             if (childIndex < 1) {
+              // skip caption element
               continue;
             }
             const sourcePath = [...path, childIndex, fromIndex];
             const targetPath = [...path, childIndex, toIndex];
+            // console.log('moving', sourcePath, targetPath);
             Transforms.moveNodes(editor, { at: sourcePath, to: targetPath });
           }
         });

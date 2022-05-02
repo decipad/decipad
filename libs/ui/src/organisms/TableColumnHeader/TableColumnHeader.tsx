@@ -25,10 +25,10 @@ type TableColumnHeaderProps = PropsWithChildren<
     ComponentProps<typeof TableHeader>,
     | 'type'
     | 'color'
-    | 'dragSource'
-    | 'dropTarget'
     | 'draggingOver'
     | 'dropDirection'
+    | 'dragSource'
+    | 'dropTarget'
   > &
     Pick<
       ComponentProps<typeof TableColumnMenu>,

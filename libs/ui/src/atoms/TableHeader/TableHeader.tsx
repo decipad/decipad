@@ -32,6 +32,7 @@ const headerWrapperStyles = css({
   justifyContent: 'left',
   gap: '6px',
   minHeight: '100%',
+  position: 'relative',
 });
 
 const columnTypeStyles = css({
@@ -115,6 +116,7 @@ export const TableHeader = ({
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);
   const { color = defaultTableColor } = useStyle();
+
   return (
     <th
       {...attributes}
@@ -142,33 +144,34 @@ export const TableHeader = ({
       ]}
       data-highlight={highlight}
     >
-      <div css={{ position: 'relative' }}>
+      <div
+        ref={
+          dragSource && dropTarget && ((node) => dragSource(dropTarget(node)))
+        }
+        css={headerWrapperStyles}
+      >
         {draggingOver && dropDirection === 'left' && (
-          <div css={[dropStyles, leftDropStyles]}>
+          <div css={[dropStyles, leftDropStyles]} contentEditable={false}>
             <DropLine variant="inline" />
           </div>
         )}
-        <div ref={dropTarget}>
-          <div ref={dragSource} css={headerWrapperStyles}>
-            {draggable && <DragHandle />}
-            {showIcon && (
-              <span contentEditable={false} css={columnTypeStyles}>
-                <Icon />
-              </span>
-            )}
-            <div
-              css={[
-                childrenWrapperStyles,
-                isEditable && editableChildrenWrapperStyles,
-              ]}
-            >
-              {children}
-            </div>
-            {menu}
-          </div>
+        {draggable && <DragHandle />}
+        {showIcon && (
+          <span contentEditable={false} css={columnTypeStyles}>
+            <Icon />
+          </span>
+        )}
+        <div
+          css={[
+            childrenWrapperStyles,
+            isEditable && editableChildrenWrapperStyles,
+          ]}
+        >
+          {children}
         </div>
+        {menu}
         {draggingOver && dropDirection === 'right' && (
-          <div css={[dropStyles, rightDropStyles]}>
+          <div css={[dropStyles, rightDropStyles]} contentEditable={false}>
             <DropLine variant="inline" />
           </div>
         )}

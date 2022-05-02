@@ -1,7 +1,8 @@
 import { Element, TableElement } from '@decipad/editor-types';
 import { findPath } from '@decipad/editor-utils';
+import { useCallback } from 'react';
 import { useDrop } from 'react-dnd';
-import { Node } from 'slate';
+import { Editor, Node, Transforms } from 'slate';
 import { ReactEditor } from 'slate-react';
 import { ColumnDndDirection, DragColumnItem } from '../types';
 import { getHoverDirection } from '../utils/getHoverDirection';
@@ -19,13 +20,9 @@ export const useDropColumn = (
   column: Element
 ) => {
   const { onMoveColumn } = useTableActions(editor, table);
-  return useDrop<DragColumnItem, void, CollectedProps>({
-    accept: 'column',
-    collect: (monitor) => ({
-      isOver: monitor.isOver(),
-      overDirection: getHoverDirection(editor, monitor, column),
-    }),
-    drop: (columnItem) => {
+
+  const findSwappableColumns = useCallback(
+    (columnItem: DragColumnItem): [number, number] | void => {
       const path = findPath(editor, table);
       if (path) {
         const children = Array.from(Node.children(editor, path));
@@ -39,9 +36,41 @@ export const useDropColumn = (
             (col) => column.id === (col[0] as Element).id
           );
           if (sourceColumnIndex >= 0 && targetColumnIndex >= 0) {
-            onMoveColumn(sourceColumnIndex, targetColumnIndex);
+            return [sourceColumnIndex, targetColumnIndex];
           }
         }
+      }
+    },
+    [column.id, editor, table]
+  );
+
+  return useDrop<DragColumnItem, void, CollectedProps>({
+    accept: 'column',
+    collect: (monitor) => ({
+      isOver: monitor.isOver(),
+      overDirection: getHoverDirection(editor, monitor, column),
+    }),
+    hover: (columnItem) => {
+      const columns = findSwappableColumns(columnItem);
+      if (columns) {
+        ReactEditor.focus(editor);
+        const tablePath = findPath(editor, table);
+        if (tablePath) {
+          const thPath = [...tablePath, 1, columns[1]];
+          if (Editor.hasPath(editor, thPath)) {
+            const newFocus = Editor.end(editor, thPath);
+            Transforms.setSelection(editor, {
+              focus: newFocus,
+              anchor: newFocus,
+            });
+          }
+        }
+      }
+    },
+    drop: (columnItem) => {
+      const columns = findSwappableColumns(columnItem);
+      if (columns) {
+        onMoveColumn(...columns);
       }
       // console.log('DROPPED', column);
     },
