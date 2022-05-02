@@ -7,6 +7,7 @@ import {
   parseCell,
 } from '@decipad/editor-utils';
 import { Node } from 'slate';
+import Fraction from '@decipad/fraction';
 
 export const getTableAstNodeFromTableElement = (
   table: TableElement
@@ -18,22 +19,16 @@ export const getTableAstNodeFromTableElement = (
 
     const column = (() => {
       if (cellType.kind === 'table-formula') {
-        try {
-          return parseOneExpression(cellType.source);
-        } catch (e) {
-          const items = dataRows.map(() => astNode('literal', 'string', ''));
-          return astColumn(...items);
-        }
-      } else {
-        const items = dataRows.map((tr) => {
-          const td = tr.children[columnIndex];
-          return (
-            (td && parseCell(cellType, Node.string(td))) ??
-            getNullReplacementValue(cellType)
-          );
-        });
-        return astColumn(...items);
+        return formulaSourceToColumn(cellType.source, dataRows.length);
       }
+      const items = dataRows.map((tr) => {
+        const td = tr.children[columnIndex];
+        return (
+          (td && parseCell(cellType, Node.string(td))) ??
+          getNullReplacementValue(cellType)
+        );
+      });
+      return astColumn(...items);
     })();
 
     return astNode('table-column', astNode('coldef', columnName), column);
@@ -44,3 +39,17 @@ export const getTableAstNodeFromTableElement = (
     expression: astNode('table', ...columns),
   };
 };
+
+export function formulaSourceToColumn(
+  source: string,
+  dataRowCount: number
+): AST.Expression {
+  try {
+    return parseOneExpression(source);
+  } catch (e) {
+    const items = Array.from({ length: dataRowCount }, () =>
+      astNode('literal', 'number', new Fraction(0))
+    );
+    return astColumn(...items);
+  }
+}

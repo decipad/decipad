@@ -8,7 +8,10 @@ import {
 } from '@decipad/editor-types';
 import { F } from '@decipad/editor-utils';
 import { prettyPrintAST } from '@decipad/language';
-import { getTableAstNodeFromTableElement } from './getTableAstNodeFromTableElement';
+import {
+  formulaSourceToColumn,
+  getTableAstNodeFromTableElement,
+} from './getTableAstNodeFromTableElement';
 
 expect.addSnapshotSerializer({
   test: (node) => typeof node?.type === 'string' && Array.isArray(node.args),
@@ -195,5 +198,13 @@ describe('getTableAstNodeFromTableElement', () => {
           column1 (column "Hello")
           column2 (+ 1 1))
       `);
+  });
+});
+
+describe('formulaSourceToColumn', () => {
+  it('catches parse errors', () => {
+    expect(
+      formulaSourceToColumn('syntax //--// error', 3)
+    ).toMatchInlineSnapshot(`(column 0 0 0)`);
   });
 });
