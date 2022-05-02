@@ -46,6 +46,7 @@ const normalizeFormulaColumns = (
 
   // Prevent formula columns from being the first column
   if (formulaColIndices[0] === 0) {
+    let didTransform = false;
     for (const [rowIndex, row] of enumerate(table.children)) {
       if (row.type !== ELEMENT_TR) {
         continue;
@@ -57,10 +58,11 @@ const normalizeFormulaColumns = (
         const newCell = getBlankCell(row.children[0].type === ELEMENT_TH);
 
         Transforms.insertNodes(editor, [newCell], { at: newCellPath });
+        didTransform = true;
       }
     }
 
-    return true;
+    if (didTransform) return true;
   }
 
   // Empty formula cells. They must have no text (results come from off-document)
