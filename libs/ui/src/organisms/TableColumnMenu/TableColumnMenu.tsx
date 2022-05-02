@@ -1,3 +1,4 @@
+import { isEnabled } from '@decipad/feature-flags';
 import Fraction from '@decipad/fraction';
 import { deserializeUnit, stringifyUnits } from '@decipad/language';
 import { noop } from '@decipad/utils';
@@ -81,7 +82,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
         >
           Number
         </MenuItem>
-        {!isFirst && (
+        {!isFirst && isEnabled('FORMULA_COLUMNS') && (
           <MenuItem
             icon={<Formula />}
             onSelect={() => onChangeColumnType(getFormulaType())}
