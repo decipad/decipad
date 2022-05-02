@@ -43,7 +43,6 @@ export const useDropColumn = (
           }
         }
       }
-
       // console.log('DROPPED', column);
     },
     // hover(item: DragColumnItem, monitor: DropTargetMonitor) {},
