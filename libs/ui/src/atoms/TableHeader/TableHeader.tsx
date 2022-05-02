@@ -101,6 +101,37 @@ const DragHandle = () => {
   );
 };
 
+interface DropSourceAndTargetProps {
+  dragSource: ConnectDragSource;
+  dropTarget: ConnectDropTarget;
+  draggingOver: boolean;
+}
+
+const DropSourceAndTarget = ({
+  draggingOver,
+  dragSource,
+  dropTarget,
+}: DropSourceAndTargetProps) => {
+  return (
+    <div
+      css={css([
+        {
+          position: 'absolute',
+        },
+        draggingOver && {
+          border: '1px solid red',
+          width: '100px',
+          height: '32px',
+        },
+      ])}
+      ref={dragSource && dropTarget && ((node) => dragSource(dropTarget(node)))}
+      contentEditable={false}
+    >
+      <DragHandle />
+    </div>
+  );
+};
+
 export const TableHeader = ({
   children,
   highlight = false,
@@ -151,24 +182,13 @@ export const TableHeader = ({
             <DropLine variant="inline" />
           </div>
         )}
-        <div
-          css={css([
-            {
-              position: 'absolute',
-            },
-            draggingOver && {
-              border: '1px solid red',
-              width: '100px',
-              height: '32px',
-            },
-          ])}
-          ref={
-            dragSource && dropTarget && ((node) => dragSource(dropTarget(node)))
-          }
-          contentEditable={false}
-        >
-          {draggable && <DragHandle />}
-        </div>
+        {draggable && dragSource && dropTarget && (
+          <DropSourceAndTarget
+            draggingOver={draggingOver}
+            dragSource={dragSource}
+            dropTarget={dropTarget}
+          />
+        )}
 
         {showIcon && (
           <span contentEditable={false} css={columnTypeStyles}>

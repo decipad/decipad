@@ -59,7 +59,7 @@ export const useDropColumn = (
           const thPath = [...tablePath, 1, columns[1]];
           console.log({ thPath });
           if (Editor.hasPath(editor, thPath)) {
-            const newFocus = Editor.end(editor, thPath);
+            const newFocus = Editor.start(editor, thPath);
             Transforms.setSelection(editor, {
               focus: newFocus,
               anchor: newFocus,
