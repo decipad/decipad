@@ -60,7 +60,7 @@ const normalizeFormulaColumns = (
       }
     }
 
-    return false;
+    return true;
   }
 
   // Empty formula cells. They must have no text (results come from off-document)
@@ -75,7 +75,9 @@ const normalizeFormulaColumns = (
 
       if (cell.type === ELEMENT_TD && Node.string(cell) !== '') {
         const tdPath = [...tablePath, rowIndex, cellIndex];
+
         Transforms.insertText(editor, '', { at: tdPath });
+        return true;
       }
     }
   }
