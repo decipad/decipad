@@ -12,8 +12,6 @@ const tdBaseStyles = css(p14Medium, {
   overflowX: 'hidden',
   alignItems: 'center',
 
-  background: cssVar('successColor'),
-
   minHeight: table.tdMinHeight,
   verticalAlign: 'middle',
 

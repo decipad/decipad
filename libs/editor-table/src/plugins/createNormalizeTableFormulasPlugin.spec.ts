@@ -3,6 +3,7 @@ import {
   ELEMENT_TR,
   ELEMENT_TD,
   ELEMENT_TH,
+  ELEMENT_TABLE_CAPTION,
 } from '@decipad/editor-types';
 import { createPlateEditor, TElement } from '@udecode/plate';
 import { Editor } from 'slate';
@@ -20,6 +21,7 @@ it('cleans existing text in table formula cells', () => {
     {
       type: ELEMENT_TABLE,
       children: [
+        { type: ELEMENT_TABLE_CAPTION, children: [{ text: 'TableName' }] },
         {
           type: ELEMENT_TR,
           children: [
@@ -34,7 +36,7 @@ it('cleans existing text in table formula cells', () => {
               type: ELEMENT_TH,
               cellType: {
                 kind: 'table-formula',
-                sourceCode: '1 + 1',
+                source: '1 + 1',
               },
               children: [{ text: '' }],
             },
@@ -61,6 +63,7 @@ it('cleans existing text in table formula cells', () => {
     {
       type: 'table',
       children: [
+        { type: ELEMENT_TABLE_CAPTION, children: [{ text: 'TableName' }] },
         {
           type: 'tr',
           children: [
@@ -85,13 +88,14 @@ it('ensures that a formula column is not the first column', () => {
     {
       type: ELEMENT_TABLE,
       children: [
+        { type: ELEMENT_TABLE_CAPTION, children: [{ text: 'TableName' }] },
         {
           type: ELEMENT_TR,
           children: [
             {
               type: ELEMENT_TH,
-              cellType: { kind: 'table-formula', sourceCode: '1 + 1' },
-              children: [{ text: '' }],
+              cellType: { kind: 'table-formula', source: '1 + 1' },
+              children: [{ text: 'FormulaColName' }],
             },
           ],
         },
@@ -109,6 +113,7 @@ it('ensures that a formula column is not the first column', () => {
     {
       type: ELEMENT_TABLE,
       children: [
+        { type: ELEMENT_TABLE_CAPTION, children: [{ text: 'TableName' }] },
         {
           type: ELEMENT_TR,
           children: [
@@ -123,9 +128,9 @@ it('ensures that a formula column is not the first column', () => {
               type: ELEMENT_TH,
               cellType: {
                 kind: 'table-formula',
-                sourceCode: '1 + 1',
+                source: '1 + 1',
               },
-              children: [{ text: '' }],
+              children: [{ text: 'FormulaColName' }],
             },
           ],
         },

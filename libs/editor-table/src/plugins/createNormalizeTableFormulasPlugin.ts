@@ -5,9 +5,10 @@ import {
   ELEMENT_TABLE,
   ELEMENT_TD,
   ELEMENT_TH,
+  ELEMENT_TR,
   TableElement,
 } from '@decipad/editor-types';
-import { enumerate, indices } from '@decipad/utils';
+import { enumerate } from '@decipad/utils';
 import { nanoid } from 'nanoid';
 
 const tableIsSquare = ({
@@ -16,11 +17,11 @@ const tableIsSquare = ({
   headerRow?.children?.length > 0 &&
   dataRows.every((tr) => tr.children?.length === headerRow.children?.length);
 
-const getBlankCell = (isFirst: boolean) => {
+const getBlankCell = (isHeader: boolean) => {
   const id = nanoid();
   const children = [{ text: '' }];
 
-  return isFirst
+  return isHeader
     ? { id, type: ELEMENT_TH, children, cellType: { kind: 'string' } }
     : { id, type: ELEMENT_TD, children };
 };
@@ -29,27 +30,31 @@ const normalizeFormulaColumns = (
   editor: Editor,
   [table, tablePath]: NodeEntry<TableElement>
 ) => {
-  const [, headerRow, ...dataRows] = table.children;
+  const [, headerRow] = table.children;
   if (!tableIsSquare(table)) return false;
 
-  const formulaColumns = headerRow.children.flatMap((th, index) => {
+  const formulaColIndices = headerRow.children.flatMap((th, index) => {
     if (th.cellType?.kind === 'table-formula') {
       return [index];
     }
     return [];
   });
 
-  if (formulaColumns.length === 0) {
+  if (formulaColIndices.length === 0) {
     return false;
   }
 
   // Prevent formula columns from being the first column
-  if (formulaColumns[0] === 0) {
-    for (const rowIndex of indices(table.children)) {
+  if (formulaColIndices[0] === 0) {
+    for (const [rowIndex, row] of enumerate(table.children)) {
+      if (row.type !== ELEMENT_TR) {
+        continue;
+      }
+
       const newCellPath = [...tablePath, rowIndex, 0];
 
       if (Editor.hasPath(editor, newCellPath)) {
-        const newCell = getBlankCell(rowIndex === 0);
+        const newCell = getBlankCell(row.children[0].type === ELEMENT_TH);
 
         Transforms.insertNodes(editor, [newCell], { at: newCellPath });
       }
@@ -58,8 +63,14 @@ const normalizeFormulaColumns = (
     return false;
   }
 
-  for (const [rowIndex, row] of enumerate(dataRows)) {
-    for (const cellIndex of formulaColumns) {
+  // Empty formula cells. They must have no text (results come from off-document)
+  for (const [rowIndex, row] of enumerate(table.children)) {
+    if (row.type !== ELEMENT_TR) {
+      // Skip caption
+      continue;
+    }
+
+    for (const cellIndex of formulaColIndices) {
       const cell = row.children[cellIndex];
 
       if (cell.type === ELEMENT_TD && Node.string(cell) !== '') {
