@@ -10,8 +10,7 @@ import { usePlateEditorRef } from '@udecode/plate';
 import { useRef } from 'react';
 import { Editor, Node, NodeEntry, Path } from 'slate';
 import { useReadOnly, useSelected } from 'slate-react';
-import { useTableActions } from '../../hooks';
-import { useDragAndDropColumn } from '../../hooks/useDragAndDropColumn';
+import { useTableActions, useDragColumn } from '../../hooks';
 
 export const TableHeaderCell: PlateComponent = ({
   attributes,
@@ -33,15 +32,10 @@ export const TableHeaderCell: PlateComponent = ({
   const [table] = Editor.node(editor, tablePath) as NodeEntry<TableElement>;
   const { onChangeColumnType, onRemoveColumn } = useTableActions(editor, table);
   const focused = useSelected();
-  const ref = useRef<HTMLTableCellElement | null>(null);
-  const { dropLine, dragRef } = useDragAndDropColumn({
-    id: element.id,
-    thRef: ref,
-  });
+  const [, dragRef] = useDragColumn(editor, element.id);
 
   return (
     <organisms.TableColumnHeader
-      elementRef={ref}
       dragRef={dragRef}
       attributes={attributes}
       readOnly={readOnly}
@@ -51,7 +45,6 @@ export const TableHeaderCell: PlateComponent = ({
       onRemoveColumn={() => onRemoveColumn(element.id)}
       parseUnit={computer.getUnitFromText.bind(computer)}
       type={element.cellType}
-      dropLine={dropLine}
     >
       {children}
     </organisms.TableColumnHeader>

@@ -1,7 +1,8 @@
+import { PlateComponentAttributes } from '@decipad/editor-types';
 import { useStyle } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { Children, FC, ReactNode } from 'react';
+import { Children, FC, ReactNode, RefObject } from 'react';
 import { Create } from '../../icons';
 import { strongOpacity, transparency } from '../../primitives';
 import { table } from '../../styles';
@@ -36,6 +37,8 @@ interface TableHeaderRowProps {
   readonly actionsColumn?: boolean;
   readonly onAddColumn?: () => void;
   readonly readOnly?: boolean;
+  readonly rowRef?: RefObject<HTMLTableRowElement>;
+  readonly dropColumnIndex?: number;
 }
 
 export const TableHeaderRow = ({
@@ -43,10 +46,13 @@ export const TableHeaderRow = ({
   actionsColumn = true,
   onAddColumn = noop,
   readOnly = false,
+  rowRef,
+  dropColumnIndex = -1,
 }: TableHeaderRowProps): ReturnType<FC> => {
   const { color = defaultTableColor } = useStyle();
   return (
     <tr
+      ref={rowRef}
       css={{
         display: 'grid',
         gridTemplate: table.rowTemplate(

@@ -2,11 +2,15 @@ import { PlateComponentAttributes } from '@decipad/editor-types';
 import { useStyle } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { FC, MutableRefObject } from 'react';
-import { ConnectDragSource } from 'react-dnd';
+import {
+  ConnectDragPreview,
+  ConnectDragSource,
+  DragPreviewImage,
+} from 'react-dnd';
 import { p13Medium, strongOpacity, transparency } from '../../primitives';
 import { table } from '../../styles';
 import { DropLine } from '..';
-import { DragHandle as DragHandleIcon } from '../../icons';
+import { DragHandle as DragHandleIcon, Table as TableIcon } from '../../icons';
 import {
   AvailableSwatchColor,
   baseSwatches,
@@ -81,12 +85,11 @@ export interface TableHeaderProps {
   menu?: React.ReactNode;
   attributes?: PlateComponentAttributes;
   dropLine?: 'left' | 'right';
+  isEditable?: boolean;
+  showIcon?: boolean;
   draggable?: boolean;
   isDragging?: boolean;
   dragRef?: ConnectDragSource;
-  elementRef?: MutableRefObject<HTMLTableCellElement | null>;
-  isEditable?: boolean;
-  showIcon?: boolean;
 }
 
 const DragHandle = () => {
@@ -103,7 +106,6 @@ export const TableHeader = ({
   type = getStringType(),
   menu,
   attributes,
-  elementRef,
   draggable = false,
   dragRef,
   dropLine,
@@ -114,6 +116,7 @@ export const TableHeader = ({
   const { color = defaultTableColor } = useStyle();
   return (
     <th
+      ref={dragRef}
       {...attributes}
       css={[
         columnStyles,
@@ -139,14 +142,14 @@ export const TableHeader = ({
       ]}
       data-highlight={highlight}
     >
-      <div ref={elementRef} css={{ position: 'relative' }}>
+      <div css={{ position: 'relative' }}>
         {dropLine === 'left' && (
           <div css={[dropStyles, leftDropStyles]}>
             left
             <DropLine variant="inline" />
           </div>
         )}
-        <div css={headerWrapperStyles} ref={dragRef}>
+        <div css={headerWrapperStyles}>
           {draggable && <DragHandle />}
           {showIcon && (
             <span contentEditable={false} css={columnTypeStyles}>

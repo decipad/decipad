@@ -82,7 +82,7 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
             editor={editor}
             editableProps={{
               readOnly,
-              ...editableOverrides(editor),
+              // ...editableOverrides(editor),
             }}
           >
             <components.Tooltip />
