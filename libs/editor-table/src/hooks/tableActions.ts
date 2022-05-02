@@ -202,7 +202,7 @@ export const useTableActions = (
             }
             const sourcePath = [...path, childIndex, fromIndex];
             const targetPath = [...path, childIndex, toIndex];
-            // console.log('moving', sourcePath, targetPath);
+            console.log('moving', sourcePath, targetPath);
             Transforms.moveNodes(editor, { at: sourcePath, to: targetPath });
           }
         });

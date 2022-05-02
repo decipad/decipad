@@ -49,9 +49,10 @@ const childrenWrapperStyles = css({
 });
 
 const dragHandleStyles = css({
-  width: '10px',
-  height: '10px',
+  width: '12px',
+  height: '14px',
   opacity: 0,
+  marginTop: '6px',
   ':hover': {
     opacity: 100,
   },
@@ -144,18 +145,31 @@ export const TableHeader = ({
       ]}
       data-highlight={highlight}
     >
-      <div
-        ref={
-          dragSource && dropTarget && ((node) => dragSource(dropTarget(node)))
-        }
-        css={headerWrapperStyles}
-      >
+      <div css={headerWrapperStyles}>
         {draggingOver && dropDirection === 'left' && (
           <div css={[dropStyles, leftDropStyles]} contentEditable={false}>
             <DropLine variant="inline" />
           </div>
         )}
-        {draggable && <DragHandle />}
+        <div
+          css={css([
+            {
+              position: 'absolute',
+            },
+            draggingOver && {
+              border: '1px solid red',
+              width: '100px',
+              height: '32px',
+            },
+          ])}
+          ref={
+            dragSource && dropTarget && ((node) => dragSource(dropTarget(node)))
+          }
+          contentEditable={false}
+        >
+          {draggable && <DragHandle />}
+        </div>
+
         {showIcon && (
           <span contentEditable={false} css={columnTypeStyles}>
             <Icon />
