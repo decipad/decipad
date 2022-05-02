@@ -133,11 +133,11 @@ describe('getTableAstNodeFromTableElement', () => {
 
     expect(getTableAstNodeFromTableElement(node).expression)
       .toMatchInlineSnapshot(`
-      (table
-        column1 (column (* 1 (ref banana)) (* 2 (ref banana)) (* 3 (ref banana)))
-        column2 (column "string 1" "string 2" "string 3")
-        column3 (column (date year 2020 month 1 day 1) (date year 2020 month 1 day 1) (date year 2020 month 1 day 1)))
-    `);
+        (table
+          column1 (column (* 1 (ref banana)) (* 2 (ref banana)) (* 3 (ref banana)))
+          column2 (column "string 1" "string 2" "string 3")
+          column3 (column (date year 2020 month 1 day 1) (date year 2020 month 1 day 1) (date year 2020 month 1 day 1)))
+      `);
   });
 
   it('converts table formulas correctly', () => {
@@ -191,9 +191,9 @@ describe('getTableAstNodeFromTableElement', () => {
 
     expect(getTableAstNodeFromTableElement(node).expression)
       .toMatchInlineSnapshot(`
-      (table
-        column1 (column "Hello")
-        column2 (+ 1 1))
-    `);
+        (table
+          column1 (column "Hello")
+          column2 (+ 1 1))
+      `);
   });
 });
