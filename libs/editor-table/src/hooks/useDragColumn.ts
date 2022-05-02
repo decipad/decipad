@@ -6,7 +6,7 @@ import { ColumnDndCollectedProps, DragColumnItem } from '../types';
 export const useDragColumn = (_editor: TEditor, id: string) => {
   return useDrag<DragColumnItem, void, ColumnDndCollectedProps>(
     () => ({
-      type: 'column',
+      type: 'th',
       item() {
         return { id };
       },

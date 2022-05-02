@@ -23,7 +23,7 @@ const rightSlotStyles = css({
 type TableColumnHeaderProps = PropsWithChildren<
   Pick<
     ComponentProps<typeof TableHeader>,
-    'type' | 'color' | 'dropLine' | 'dragRef' | 'isDragging' | 'elementRef'
+    'type' | 'color' | 'dropLine' | 'dragRef' | 'isDragging'
   > &
     Pick<
       ComponentProps<typeof TableColumnMenu>,

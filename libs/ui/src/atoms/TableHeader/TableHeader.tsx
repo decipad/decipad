@@ -1,16 +1,12 @@
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import { useStyle } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import { FC, MutableRefObject } from 'react';
-import {
-  ConnectDragPreview,
-  ConnectDragSource,
-  DragPreviewImage,
-} from 'react-dnd';
+import { FC } from 'react';
+import { ConnectDragSource } from 'react-dnd';
 import { p13Medium, strongOpacity, transparency } from '../../primitives';
 import { table } from '../../styles';
 import { DropLine } from '..';
-import { DragHandle as DragHandleIcon, Table as TableIcon } from '../../icons';
+import { DragHandle as DragHandleIcon } from '../../icons';
 import {
   AvailableSwatchColor,
   baseSwatches,
@@ -116,7 +112,6 @@ export const TableHeader = ({
   const { color = defaultTableColor } = useStyle();
   return (
     <th
-      ref={dragRef}
       {...attributes}
       css={[
         columnStyles,
@@ -142,7 +137,7 @@ export const TableHeader = ({
       ]}
       data-highlight={highlight}
     >
-      <div css={{ position: 'relative' }}>
+      <div ref={dragRef} css={{ position: 'relative' }}>
         {dropLine === 'left' && (
           <div css={[dropStyles, leftDropStyles]}>
             left

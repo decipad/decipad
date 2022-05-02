@@ -1,4 +1,3 @@
-import { editableOverrides } from '@decipad/editor-drop';
 import {
   ComputerContextProvider,
   ResultsContext,
@@ -41,7 +40,6 @@ export const NoDocSyncEditorInternal = (props: PlateProps): ReturnType<FC> => {
         }
         editableProps={{
           readOnly: true,
-          ...editableOverrides(editor),
         }}
         {...props}
       >

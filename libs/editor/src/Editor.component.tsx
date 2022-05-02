@@ -9,7 +9,6 @@ import {
   useComputer,
 } from '@decipad/react-contexts';
 import { EditorPlaceholder } from '@decipad/ui';
-import { editableOverrides } from '@decipad/editor-drop';
 import { captureException } from '@sentry/react';
 import { createPlateEditor, Plate, PlateProvider } from '@udecode/plate';
 import { FC, useCallback, useMemo, useState } from 'react';
@@ -82,7 +81,6 @@ const EditorInternal = ({ notebookId, authSecret, readOnly }: EditorProps) => {
             editor={editor}
             editableProps={{
               readOnly,
-              // ...editableOverrides(editor),
             }}
           >
             <components.Tooltip />

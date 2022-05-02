@@ -6,7 +6,7 @@ import { organisms } from '@decipad/ui';
 import { AvailableSwatchColor, UserIconKey } from 'libs/ui/src/utils';
 import { useMemo, useState } from 'react';
 import { ReactEditor, useSlate } from 'slate-react';
-import { useTableActions } from '../../hooks';
+import { useDropColumn, useTableActions } from '../../hooks';
 
 export const Table: PlateComponent = ({ attributes, children, element }) => {
   if (element?.type !== ELEMENT_TABLE) {
@@ -21,6 +21,14 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
   const { onDelete, onAddRow } = useTableActions(editor, element);
 
   const tableHeaders = element.children[1].children;
+
+  const [dropColumnIndex, setDropColumnIndex] = useState(-1);
+
+  const [, drop] = useDropColumn(editor, {
+    id: element.id,
+    dropColumnIndex,
+    setDropColumnIndex,
+  });
 
   const columns = useMemo(
     () =>
@@ -56,6 +64,7 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
               icon={element.icon as UserIconKey}
               onAddRow={onAddRow}
               columns={columns}
+              dropRef={drop}
             >
               {children}
             </organisms.EditorTable>
