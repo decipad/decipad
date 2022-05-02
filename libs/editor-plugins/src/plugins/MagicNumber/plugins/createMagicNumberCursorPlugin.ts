@@ -14,6 +14,7 @@ export const createMagicNumberCursorPlugin = createOnCursorChangePluginFactory(
           const next = Editor.next(editor, { at: path });
           if (next) {
             const newFocus = Editor.start(editor, next[1]);
+            newFocus.offset += 1; // skip to end character
             Transforms.setSelection(editor, {
               focus: newFocus,
               anchor: newFocus,
