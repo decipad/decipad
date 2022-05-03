@@ -57,6 +57,7 @@ export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
   return (
     <TableHeader
       {...props}
+      isEditable={!readOnly}
       menu={
         !readOnly && (
           <TableColumnMenu

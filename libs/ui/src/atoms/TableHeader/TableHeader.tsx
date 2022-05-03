@@ -251,12 +251,12 @@ export const TableHeader = ({
       data-highlight={highlight}
     >
       <div css={headerWrapperStyles} ref={dragPreview}>
-        {draggingOver && dropDirection === 'left' && (
+        {isEditable && draggingOver && dropDirection === 'left' && (
           <div css={[dropStyles, leftDropStyles]} contentEditable={false}>
             <DropLine variant="inline" />
           </div>
         )}
-        {draggable && dragSource && dropTarget && (
+        {isEditable && draggable && dragSource && dropTarget && (
           <DropSourceAndTarget
             draggingOver={draggingOver}
             dragSource={dragSource}
@@ -278,7 +278,7 @@ export const TableHeader = ({
           {children}
         </div>
         {menu}
-        {draggingOver && dropDirection === 'right' && (
+        {isEditable && draggingOver && dropDirection === 'right' && (
           <div css={[dropStyles, rightDropStyles]} contentEditable={false}>
             <DropLine variant="inline" />
           </div>
