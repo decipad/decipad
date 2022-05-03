@@ -12,7 +12,6 @@ import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { Transforms } from 'slate';
 import { ReactEditor } from 'slate-react';
-import { findParentWithStyle } from '@decipad/dom-test-utils';
 import { ELEMENT_H3, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 import {
@@ -149,61 +148,6 @@ it.each([' /cmd', '/cmd#', '/42'])(
     expect(queryByText(/sub-head/i)).not.toBeInTheDocument();
   }
 );
-
-describe('the menu', () => {
-  it('is scrolled into view on opening', async () => {
-    const { getByText, findByText } = render(
-      <Plate {...plateProps} editor={editor} />,
-      {
-        wrapper,
-      }
-    );
-
-    act(() => {
-      ReactEditor.focus(editor);
-    });
-    Transforms.select(editor, {
-      path: findDomNodePath(editor, getByText('/')),
-      offset: '/'.length,
-    });
-    Transforms.insertText(editor, 'a');
-
-    await findByText('/a');
-    expect(
-      findParentWithStyle(getByText(/sub-head/i), 'zIndex')!.element
-        .scrollIntoView
-    ).toHaveBeenCalled();
-  });
-
-  it('is scrolled into view when typing', async () => {
-    const { getByText, findByText } = render(
-      <Plate {...plateProps} editor={editor} />,
-      {
-        wrapper,
-      }
-    );
-
-    act(() => {
-      ReactEditor.focus(editor);
-    });
-    Transforms.select(editor, {
-      path: findDomNodePath(editor, getByText('/')),
-      offset: '/'.length,
-    });
-    Transforms.insertText(editor, 'a');
-
-    await findByText('/a');
-    const menuElement = findParentWithStyle(
-      getByText(/sub-head/i),
-      'zIndex'
-    )!.element;
-    menuElement.scrollIntoView = jest.fn();
-
-    Transforms.insertText(editor, 'b');
-    await findByText('/ab');
-    expect(menuElement.scrollIntoView).toHaveBeenCalled();
-  });
-});
 
 describe('the escape key', () => {
   it('hides the menu until typing again', async () => {
