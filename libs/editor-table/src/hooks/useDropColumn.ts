@@ -42,7 +42,9 @@ export const useDropColumn = (
             const direction = getHoverDirection(editor, monitor, column);
             return [
               sourceColumnIndex,
-              direction === 'right' ? targetColumnIndex : targetColumnIndex - 1,
+              direction === 'right'
+                ? targetColumnIndex
+                : Math.max(targetColumnIndex - 1, 0),
             ];
           }
         }
