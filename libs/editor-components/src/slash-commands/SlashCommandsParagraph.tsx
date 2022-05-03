@@ -59,13 +59,11 @@ export const SlashCommandsParagraph =
     // offset management
     const paragraphRef = useRef<HTMLParagraphElement>(null);
     const menuRef = useRef<HTMLDivElement>(null);
-    useEffect(() => {
-      menuRef.current?.scrollIntoView({ block: 'nearest' });
-    }, [showSlashCommands, search]);
 
     const [leftOffset, setLeftOffset] = useState('400px');
     const [topOffset, setTopOffset] = useState('400px');
     const paragraphXOffset = paragraphRef.current?.getBoundingClientRect().x;
+
     useEffect(() => {
       const xOffset = `${
         Math.round(paragraphRef.current?.getBoundingClientRect().x || 30) - 30
