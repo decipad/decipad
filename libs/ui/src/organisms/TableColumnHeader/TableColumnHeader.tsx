@@ -29,6 +29,7 @@ type TableColumnHeaderProps = PropsWithChildren<
     | 'dropDirection'
     | 'dragSource'
     | 'dropTarget'
+    | 'dragPreview'
   > &
     Pick<
       ComponentProps<typeof TableColumnMenu>,

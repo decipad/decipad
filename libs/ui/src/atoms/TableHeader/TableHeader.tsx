@@ -2,7 +2,11 @@ import { FC } from 'react';
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import { useStyle } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import { ConnectDragSource, ConnectDropTarget } from 'react-dnd';
+import {
+  ConnectDragPreview,
+  ConnectDragSource,
+  ConnectDropTarget,
+} from 'react-dnd';
 import {
   Opacity,
   p13Medium,
@@ -85,24 +89,6 @@ const rightDropStyles = css({
 const editableChildrenWrapperStyles = css({
   width: '75px',
 });
-
-export interface TableHeaderProps {
-  children?: React.ReactNode;
-  highlight?: boolean;
-  type?: TableCellType;
-  color?: AvailableSwatchColor;
-  menu?: React.ReactNode;
-  attributes?: PlateComponentAttributes;
-  isEditable?: boolean;
-  showIcon?: boolean;
-  // drag
-  draggable?: boolean;
-  draggingOver?: boolean;
-  dragSource?: ConnectDragSource;
-  // drop
-  dropTarget?: ConnectDropTarget;
-  dropDirection?: 'left' | 'right';
-}
 
 const DragHandle = () => {
   return (
@@ -200,6 +186,25 @@ const DropSourceAndTarget = ({
   );
 };
 
+export interface TableHeaderProps {
+  children?: React.ReactNode;
+  highlight?: boolean;
+  type?: TableCellType;
+  color?: AvailableSwatchColor;
+  menu?: React.ReactNode;
+  attributes?: PlateComponentAttributes;
+  isEditable?: boolean;
+  showIcon?: boolean;
+  // drag
+  draggable?: boolean;
+  draggingOver?: boolean;
+  dragSource?: ConnectDragSource;
+  // drop
+  dropTarget?: ConnectDropTarget;
+  dropDirection?: 'left' | 'right';
+  dragPreview?: ConnectDragPreview;
+}
+
 export const TableHeader = ({
   children,
   highlight = false,
@@ -213,6 +218,7 @@ export const TableHeader = ({
   dragSource,
   dropTarget,
   dropDirection,
+  dragPreview,
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);
   const { color = defaultTableColor } = useStyle();
@@ -244,7 +250,7 @@ export const TableHeader = ({
       ]}
       data-highlight={highlight}
     >
-      <div css={headerWrapperStyles}>
+      <div css={headerWrapperStyles} ref={dragPreview}>
         {draggingOver && dropDirection === 'left' && (
           <div css={[dropStyles, leftDropStyles]} contentEditable={false}>
             <DropLine variant="inline" />
