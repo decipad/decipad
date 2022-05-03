@@ -1,8 +1,8 @@
 import { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
+import { ConnectDropTarget } from 'react-dnd';
 import { cssVar } from '../../primitives';
 import { tableRowCounter } from '../../utils';
-import { ConnectDropTarget } from 'react-dnd';
 
 const border = `1px solid ${cssVar('strongHighlightColor')}`;
 const borderRadius = '6px';
