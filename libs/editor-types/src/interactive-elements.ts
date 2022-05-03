@@ -89,7 +89,7 @@ interface VariableBaseElement<V extends string, T extends BlockElement>
 }
 
 export type VariableDefinitionElement = VariableBaseElement<
-  'input',
+  'expression',
   ExpressionElement
 >;
 

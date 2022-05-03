@@ -6,6 +6,7 @@ import {
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
   Element,
+  ELEMENT_SLIDER,
 } from '@decipad/editor-types';
 import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
 import { Editor, NodeEntry, Transforms } from 'slate';
@@ -21,12 +22,11 @@ const normalize =
       return false;
     }
 
-    // if (!('variant' in node)) {
-    //   Transforms.setNodes(editor, { variant: 'input' }, { at: path });
-    // }
-
-    if (node.variant !== 'input') {
-      return false;
+    if (!('variant' in node)) {
+      Transforms.setNodes(editor, { variant: 'expression' } as Partial<Node>, {
+        at: path,
+      });
+      return true;
     }
 
     if (node.children.length < 1) {
@@ -50,19 +50,41 @@ const normalize =
     }
 
     if (node.children.length < 2) {
-      Transforms.insertNodes(
-        editor,
-        {
-          id: nanoid(),
-          type: ELEMENT_EXPRESSION,
-          children: [{ text: '' }],
-        } as Node,
-        { at: [...path, 1] }
-      );
+      if (node.variant === 'expression') {
+        Transforms.insertNodes(
+          editor,
+          {
+            id: nanoid(),
+            type: ELEMENT_EXPRESSION,
+            children: [{ text: '' }],
+          } as Node,
+          { at: [...path, 1] }
+        );
+      } else if (node.variant === 'slider') {
+        Transforms.insertNodes(
+          editor,
+          {
+            id: nanoid(),
+            type: ELEMENT_SLIDER,
+            max: 10,
+            min: 0,
+            step: 0.1,
+            value: 5,
+            children: [{ text: '' }],
+          } as Node,
+          { at: [...path, 1] }
+        );
+      }
+
       return true;
     }
 
-    if ((node.children[1] as Element).type !== ELEMENT_EXPRESSION) {
+    if (
+      (node.variant === 'expression' &&
+        (node.children[1] as Element).type !== ELEMENT_EXPRESSION) ||
+      (node.variant === 'slider' &&
+        (node.children[1] as Element).type !== ELEMENT_SLIDER)
+    ) {
       Transforms.delete(editor, {
         at: [...path, 1],
       });
