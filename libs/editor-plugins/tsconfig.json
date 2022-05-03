@@ -14,10 +14,10 @@
     { "path": "../utils" },
     { "path": "../client-events" },
     { "path": "../editor-types" },
-    { "path": "../slate-react-utils" },
     { "path": "../ui" },
     { "path": "../react-contexts" },
     { "path": "../editor-utils" },
-    { "path": "../editor-components" }
+    { "path": "../editor-components" },
+    { "path": "../editor-language-elements" }
   ]
 }

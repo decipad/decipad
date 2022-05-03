@@ -19,7 +19,13 @@ type NotebookListProps = {
   readonly notebooks: ReadonlyArray<
     Pick<
       ComponentProps<typeof NotebookListItem>,
-      'name' | 'description' | 'href' | 'exportHref' | 'exportFileName'
+      | 'id'
+      | 'name'
+      | 'description'
+      | 'exportHref'
+      | 'exportFileName'
+      | 'icon'
+      | 'iconColor'
     > & { readonly id: string }
   >;
   readonly onDuplicate?: (id: string) => void;
@@ -63,6 +69,7 @@ export const NotebookList = ({
                   {i === 0 || <Divider />}
                   <NotebookListItem
                     {...notebook}
+                    id={id}
                     actionsOpen={openActionsId === id}
                     toggleActionsOpen={() =>
                       setOpenActionsId(openActionsId === id ? undefined : id)

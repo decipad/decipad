@@ -1,22 +1,17 @@
+import { useStyle } from '@decipad/react-contexts';
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
-import { isElement } from 'react-is';
-import { noop } from '@decipad/utils';
-import { cssVar } from '../../primitives';
 import { Create } from '../../icons';
-import { TableHeader } from '../../atoms';
-import { EditableTableHeader } from '../../organisms';
+import { strongOpacity, transparency } from '../../primitives';
 import { table } from '../../styles';
+import {
+  AvailableSwatchColor,
+  baseSwatches,
+  defaultTableColor,
+} from '../../utils';
 
 const createColumnThStyles = css({
-  backgroundColor: cssVar('highlightColor'),
-  '&:hover, &:focus-within': {
-    backgroundColor: cssVar('strongHighlightColor'),
-  },
-
-  boxShadow: `inset 0px -2px 0px ${cssVar('strongHighlightColor')}`,
-
-  // Each row is as tall as the tallest cell, so our rows are at least this high.
   minHeight: table.thMinHeight,
   width: table.buttonColumnWidth,
 
@@ -49,6 +44,7 @@ export const TableHeaderRow = ({
   onAddColumn = noop,
   readOnly = false,
 }: TableHeaderRowProps): ReturnType<FC> => {
+  const { color = defaultTableColor } = useStyle();
   return (
     <tr
       css={{
@@ -59,24 +55,27 @@ export const TableHeaderRow = ({
         ),
       }}
     >
-      {Children.map(children, (child) => {
-        if (child == null) {
-          return null;
-        }
-        if (
-          isElement(child) &&
-          (child.type === TableHeader || child.type === EditableTableHeader)
-        ) {
-          return child;
-        }
-        console.error(
-          'Received child that is not a table header component',
-          child
-        );
-        throw new Error('Expected all children to be table header components');
-      })}
+      {children}
       {actionsColumn && (
-        <th css={createColumnThStyles}>
+        <th
+          contentEditable={false}
+          css={[
+            createColumnThStyles,
+            css({
+              backgroundColor: transparency(
+                baseSwatches[color as AvailableSwatchColor],
+                strongOpacity
+              ).rgba,
+              '&:hover, &:focus-within': {
+                backgroundColor:
+                  baseSwatches[color as AvailableSwatchColor].rgb,
+              },
+              boxShadow: `inset 0px -2px 0px ${
+                baseSwatches[color as AvailableSwatchColor].rgb
+              }`,
+            }),
+          ]}
+        >
           {!readOnly && (
             <button css={buttonStyles} onClick={onAddColumn}>
               <span css={iconWrapperStyles}>

@@ -1,47 +1,55 @@
+import { useMutation } from '@apollo/client';
 import { Editor } from '@decipad/editor';
 import {
   PermissionType,
+  UpdateNotebookIcon,
+  UpdateNotebookIconVariables,
+  UPDATE_NOTEBOOK_ICON,
   useDuplicateNotebook,
   useGetNotebookById,
   useGetWorkspaces,
   useShareNotebookWithSecret,
   useUnshareNotebookWithSecret,
 } from '@decipad/queries';
-import { useToast } from '@decipad/toast';
+import { EditorIsReadOnlyProvider } from '@decipad/react-contexts';
 import {
   notebooks,
   useRouteParams,
   workspaces as workspacesRoute,
 } from '@decipad/routing';
+import { useToast } from '@decipad/toast';
 import {
+  EditorIcon,
   ErrorPage,
   LoadingSpinnerPage,
   NotebookPage,
   NotebookTopbar,
 } from '@decipad/ui';
-import { FC, useEffect, useState } from 'react';
-import { useHistory, useLocation } from 'react-router-dom';
-import { getSecretNotebookLink } from '../lib/secret';
-import { decode as decodeVanityUrlComponent } from '../lib/vanityUrlComponent';
+import Head from 'next/head';
+import { ComponentProps, FC, useEffect, useState } from 'react';
+import { useHistory } from 'react-router-dom';
+import { parseIconColorFromIdentifier } from '../lib/parseIconColorFromIdentifier';
+
+type Icon = ComponentProps<typeof EditorIcon>['icon'];
+type IconColor = ComponentProps<typeof EditorIcon>['color'];
 
 export const Notebook = (): ReturnType<FC> => {
   const history = useHistory();
-  const params = useRouteParams(notebooks({}).notebook);
-  const notebookId = decodeVanityUrlComponent(params.notebookId);
-
-  // See if the route is a shared notebook or an owned one
-  const { search } = useLocation();
-  const secret = new URLSearchParams(search).get('secret') ?? undefined;
+  const {
+    notebook: { id },
+    secret,
+  } = useRouteParams(notebooks({}).notebook);
 
   const toast = useToast();
 
   // State
-  const [sharingActive, setSharingActive] = useState(false);
-  const [shareSecretKey, setShareSecretKey] = useState('');
+  const [sharingSecret, setSharingSecret] = useState('');
+  const [icon, setIcon] = useState<Icon>('Rocket');
+  const [iconColor, setIconColor] = useState<IconColor>('Catskill');
 
   // Queries
   const { notebook, notebookReadOnly, notebookLoading } = useGetNotebookById(
-    notebookId,
+    id,
     secret
   );
 
@@ -65,27 +73,33 @@ export const Notebook = (): ReturnType<FC> => {
     secret || ''
   );
 
+  const [updateNotebookIcon] = useMutation<
+    UpdateNotebookIcon,
+    UpdateNotebookIconVariables
+  >(UPDATE_NOTEBOOK_ICON);
+
   // Set the share toggle button to be active if the notebook has secrets
   useEffect(() => {
     if (notebook && notebook.access.secrets.length > 0) {
-      setSharingActive(true);
-      setShareSecretKey(notebook.access.secrets[0].secret);
+      setSharingSecret(notebook.access.secrets[0].secret);
     } else {
-      setSharingActive(false);
-      setShareSecretKey('');
+      setSharingSecret('');
+    }
+
+    const { newIcon, newIconColor, ok } = parseIconColorFromIdentifier(
+      notebook?.icon
+    );
+
+    if (ok && newIcon && newIconColor) {
+      setIcon(newIcon as Icon);
+      setIconColor(newIconColor as IconColor);
     }
   }, [notebook]);
 
-  const notebookUrlWithSecret = getSecretNotebookLink(
-    notebook?.id || '',
-    notebook?.name || '',
-    shareSecretKey
-  );
-
   const onShareToggleClick = async () => {
-    if (sharingActive) {
+    if (sharingSecret) {
       unshareNotebook();
-      setShareSecretKey('');
+      setSharingSecret('');
     } else {
       await shareNotebook();
     }
@@ -116,35 +130,59 @@ export const Notebook = (): ReturnType<FC> => {
   if (!notebook) {
     return <ErrorPage Heading="h1" wellKnown="404" authenticated />;
   }
-
   return (
-    <NotebookPage
-      notebook={
-        <Editor
-          notebookId={notebook?.id}
-          readOnly={notebookReadOnly}
-          authSecret={secret}
-        />
-      }
-      topbar={
-        <NotebookTopbar
-          workspaceName={notebook.workspace.name}
-          notebookName={
-            notebook.name === '' ? '<unnamed-notebook>' : notebook.name
+    <EditorIsReadOnlyProvider isEditorReadOnly={notebookReadOnly}>
+      <div>
+        <Head>
+          <title>
+            {notebook.name ? notebook.name : 'Make sense of numbers'} — Decipad
+          </title>
+        </Head>
+        <NotebookPage
+          notebook={
+            <Editor
+              notebookId={id}
+              readOnly={notebookReadOnly}
+              authSecret={secret}
+            />
           }
-          workspaceHref={
-            workspacesRoute({}).workspace({
-              workspaceId: notebook.workspace.id,
-            }).$
+          notebookIcon={
+            <EditorIcon
+              color={iconColor}
+              icon={icon}
+              onChangeIcon={(newIcon) => {
+                setIcon(newIcon);
+                updateNotebookIcon({
+                  variables: {
+                    id: notebook.id,
+                    icon: `${newIcon}-${iconColor}`,
+                  },
+                });
+              }}
+              onChangeColor={(newIconColor) => {
+                setIconColor(newIconColor);
+                updateNotebookIcon({
+                  variables: {
+                    id: notebook.id,
+                    icon: `${icon}-${newIconColor}`,
+                  },
+                });
+              }}
+            />
           }
-          usersWithAccess={notebook.access.users}
-          permission={notebook.myPermissionType}
-          link={notebookUrlWithSecret}
-          sharingActive={sharingActive}
-          onToggleShare={onShareToggleClick}
-          onDuplicateNotebook={onDuplicateNotebook}
+          topbar={
+            <NotebookTopbar
+              workspace={notebook.workspace}
+              notebook={notebook}
+              usersWithAccess={notebook.access.users}
+              permission={notebook.myPermissionType}
+              sharingSecret={sharingSecret}
+              onToggleShare={onShareToggleClick}
+              onDuplicateNotebook={onDuplicateNotebook}
+            />
+          }
         />
-      }
-    />
+      </div>
+    </EditorIsReadOnlyProvider>
   );
 };

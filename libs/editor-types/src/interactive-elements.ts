@@ -1,12 +1,11 @@
 import {
+  BaseElement,
   ELEMENT_FETCH,
   ELEMENT_INPUT,
-  ELEMENT_TABLE_INPUT,
   ELEMENT_PLOT,
-  Node,
-  BaseElement,
-  TableData,
+  ELEMENT_TABLE_INPUT,
   EmptyText,
+  Node,
   PlainText,
   BlockElement,
 } from '.';
@@ -16,12 +15,9 @@ import {
   ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
 } from './element-kinds';
+import type { TableElement, TableInputElement } from './table';
 
-export interface TableElement extends BaseElement {
-  type: typeof ELEMENT_TABLE_INPUT;
-  children: [EmptyText];
-  tableData: TableData;
-}
+export type { TableElement };
 export interface FetchElement extends BaseElement {
   type: typeof ELEMENT_FETCH;
   children: [EmptyText];
@@ -60,11 +56,15 @@ export interface InputElement extends BaseElement {
   children: [EmptyText];
   value: string;
   variableName: string;
+  icon: string;
+  color: string;
 }
 
 export interface CaptionElement extends BaseElement {
   type: typeof ELEMENT_CAPTION;
   children: [PlainText];
+  icon: string;
+  color: string;
 }
 
 export interface ExpressionElement extends BaseElement {
@@ -99,6 +99,7 @@ export type VariableSliderElement = VariableBaseElement<
 >;
 
 export type InteractiveElement =
+  | TableInputElement
   | TableElement
   | FetchElement
   | PlotElement

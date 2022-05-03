@@ -28,16 +28,18 @@ it('renders a list of notebooks', () => {
           {
             id: '0',
             name: 'First',
-            href: '',
             exportFileName: '',
             exportHref: '',
+            icon: 'Rocket',
+            iconColor: 'Catskill',
           },
           {
             id: '1',
             name: 'Second',
-            href: '',
             exportFileName: '',
             exportHref: '',
+            icon: 'Rocket',
+            iconColor: 'Catskill',
           },
         ]}
       />
@@ -60,16 +62,18 @@ it('renders an item with actions open on top', async () => {
           {
             id: '0',
             name: 'First',
-            href: '',
             exportFileName: '',
             exportHref: '',
+            icon: 'Rocket',
+            iconColor: 'Catskill',
           },
           {
             id: '1',
             name: 'Second',
-            href: '',
             exportFileName: '',
             exportHref: '',
+            icon: 'Rocket',
+            iconColor: 'Catskill',
           },
         ]}
       />
@@ -95,16 +99,18 @@ it('only allows one open actions menu at a time', async () => {
           {
             id: '0',
             name: 'First',
-            href: '',
             exportFileName: '',
             exportHref: '',
+            icon: 'Rocket',
+            iconColor: 'Catskill',
           },
           {
             id: '1',
             name: 'Second',
-            href: '',
             exportFileName: '',
             exportHref: '',
+            icon: 'Rocket',
+            iconColor: 'Catskill',
           },
         ]}
       />
@@ -130,16 +136,18 @@ it('emits duplicate events', async () => {
           {
             id: '0',
             name: 'First',
-            href: '',
             exportFileName: '',
             exportHref: '',
+            icon: 'Rocket',
+            iconColor: 'Catskill',
           },
           {
             id: '1',
             name: 'Second',
-            href: '',
             exportFileName: '',
             exportHref: '',
+            icon: 'Rocket',
+            iconColor: 'Catskill',
           },
         ]}
         onDuplicate={handleDuplicate}
@@ -163,16 +171,18 @@ it('emits delete events', async () => {
           {
             id: '0',
             name: 'First',
-            href: '',
             exportFileName: '',
             exportHref: '',
+            icon: 'Rocket',
+            iconColor: 'Catskill',
           },
           {
             id: '1',
             name: 'Second',
-            href: '',
             exportFileName: '',
             exportHref: '',
+            icon: 'Rocket',
+            iconColor: 'Catskill',
           },
         ]}
         onDelete={handleDelete}

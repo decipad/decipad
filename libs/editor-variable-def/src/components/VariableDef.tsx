@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { organisms } from '@decipad/ui';
 import {
   PlateComponent,
@@ -7,46 +7,56 @@ import {
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
 } from '@decipad/editor-types';
-import { ReactEditor, useSlateStatic } from 'slate-react';
+import { ReactEditor, useSlate } from 'slate-react';
 import { PlateEditor, serializeHtml } from '@udecode/plate';
 import copy from 'copy-to-clipboard';
 import { Node, Transforms } from 'slate';
-import { insertNodeIntoColumns } from '@decipad/editor-utils';
+import {
+  findPath,
+  insertNodeIntoColumns,
+  safeDelete,
+} from '@decipad/editor-utils';
 import { DraggableBlock } from '@decipad/editor-components';
+import { AvailableSwatchColor } from 'libs/ui/src/utils';
 
 export const VariableDef: PlateComponent = ({
   attributes,
   element,
   children,
 }) => {
+  const [deleted, setDeleted] = useState(false);
   if (element?.type !== ELEMENT_VARIABLE_DEF) {
     throw new Error(`VariableDef is meant to render variable def elements`);
   }
 
-  const editor = useSlateStatic();
+  const editor = useSlate();
   const onConvert = useCallback(() => {
-    const path = ReactEditor.findPath(editor as ReactEditor, element);
-    Transforms.delete(editor, { at: path });
-    Transforms.insertNodes(
-      editor,
-      {
-        id: element.id,
-        type: ELEMENT_CODE_LINE,
-        children: [
-          {
-            text: `${Node.string(element.children[0])} = ${Node.string(
-              element.children[1]
-            )}`,
-          },
-        ],
-      } as Node,
-      { at: path }
-    );
+    const path = findPath(editor as ReactEditor, element);
+    if (path) {
+      Transforms.delete(editor, { at: path });
+      const [varName, expression] = element.children.map(Node.string);
+      Transforms.insertNodes(
+        editor,
+        {
+          id: element.id,
+          type: ELEMENT_CODE_LINE,
+          children: [
+            {
+              text: `${varName} = ${expression}`,
+            },
+          ],
+        } as Node,
+        { at: path }
+      );
+    }
   }, [editor, element]);
 
   const onDelete = useCallback(() => {
-    const path = ReactEditor.findPath(editor as ReactEditor, element);
-    Transforms.delete(editor, { at: path });
+    const path = findPath(editor as ReactEditor, element);
+    if (path) {
+      setDeleted(true);
+      safeDelete(editor, path);
+    }
   }, [editor, element]);
 
   const onCopy = useCallback(() => {
@@ -56,38 +66,47 @@ export const VariableDef: PlateComponent = ({
   }, [editor, element]);
 
   const onAdd = useCallback(() => {
-    const at = ReactEditor.findPath(editor as ReactEditor, element);
-    insertNodeIntoColumns(
-      editor,
-      {
-        type: ELEMENT_VARIABLE_DEF,
-        children: [
-          {
-            type: ELEMENT_CAPTION,
-            children: [{ text: '' }],
-          },
-          {
-            type: ELEMENT_EXPRESSION,
-            children: [{ text: '' }],
-          },
-        ],
-      },
-      at
-    );
+    const at = findPath(editor as ReactEditor, element);
+    if (at) {
+      insertNodeIntoColumns(
+        editor,
+        {
+          type: ELEMENT_VARIABLE_DEF,
+          children: [
+            {
+              type: ELEMENT_CAPTION,
+              children: [{ text: '' }],
+            },
+            {
+              type: ELEMENT_EXPRESSION,
+              children: [{ text: '' }],
+            },
+          ],
+        },
+        at
+      );
+    }
   }, [editor, element]);
+
+  if (deleted) {
+    return <></>;
+  }
+
+  const { color } = element.children[0];
 
   return (
     <div {...attributes}>
       <DraggableBlock
         blockKind="interactive"
         element={element}
-        onDelete={false}
+        onDelete={onDelete}
       >
         <organisms.VariableEditor
           onConvert={onConvert}
           onDelete={onDelete}
           onCopy={onCopy}
           onAdd={onAdd}
+          color={color as AvailableSwatchColor}
         >
           {children}
         </organisms.VariableEditor>

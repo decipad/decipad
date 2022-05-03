@@ -17,13 +17,6 @@ jobs:
         with:
           node-version: 14
 
-      - name: Cache node_modules
-        uses: actions/cache@v3
-        with:
-          path: '**/node_modules'
-          key: ${{ runner.os }}-modules-${{ hashFiles('**/yarn.lock') }}
-          restore-keys: ${{ runner.os }}-modules-
-
       - name: Install
         run: yarn install
 
@@ -38,7 +31,7 @@ jobs:
         run: |
           export SAM_LOCATION="s3://decipad-backend-sam/${{ github.event.pull_request.number }}.dev.decipad.com"
 
-          yarn undeploy:pr --app decipad-backend --name ${{ github.event.pull_request.number }} --force
+          yarn undeploy:pr --app decipad-backend --name ${{ github.event.pull_request.number }} --force || yarn undeploy:pr --app decipad-backend --name ${{ github.event.pull_request.number }} --force || yarn undeploy:pr --app decipad-backend --name ${{ github.event.pull_request.number }} --force
           scripts/destroy-sam.sh
 
   #### Notify

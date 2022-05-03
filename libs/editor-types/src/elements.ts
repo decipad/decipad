@@ -25,10 +25,20 @@ import {
   InputElement,
   InteractiveElement,
   ELEMENT_TABLE_INPUT,
+  ELEMENT_TABLE,
   ELEMENT_FETCH,
   ELEMENT_PLOT,
   MarkKind,
 } from '.';
+import {
+  TableInputElement,
+  TableElement,
+  TableCellElement,
+  TableHeaderElement,
+  TableHeaderRowElement,
+  TableRowElement,
+  TableCaptionElement,
+} from './table';
 import { ELEMENT_VARIABLE_DEF } from './element-kinds';
 import {
   CaptionElement,
@@ -70,6 +80,8 @@ export interface BlockquoteElement extends BaseElement {
 export interface CalloutElement extends BaseElement {
   type: typeof ELEMENT_CALLOUT;
   children: InlineChildren;
+  icon?: string;
+  color?: string;
 }
 export interface DividerElement extends BaseElement {
   type: typeof ELEMENT_HR;
@@ -136,6 +148,7 @@ export type BlockElement =
   // Text blocks
   | ParagraphElement
   | BlockquoteElement
+  | CalloutElement
   | DividerElement
   // Code
   | CodeBlockElement
@@ -148,6 +161,15 @@ export type BlockElement =
   // Layout
   | ColumnsElement
   // Special elements
+  | InteractiveElement
+  // Table elements
+  | TableInputElement
+  | TableElement
+  | TableCaptionElement
+  | TableRowElement
+  | TableHeaderRowElement
+  | TableHeaderElement
+  | TableCellElement
   | ExpressionElement
   | CaptionElement
   | SliderElement
@@ -168,6 +190,7 @@ export type Editor = Omit<
       | H3Element
       | ParagraphElement
       | BlockquoteElement
+      | CalloutElement
       | DividerElement
       | CodeBlockElement
       | UnorderedListElement
@@ -207,6 +230,7 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_UL,
   ELEMENT_OL,
   ELEMENT_TABLE_INPUT,
+  ELEMENT_TABLE,
   ELEMENT_FETCH,
   ELEMENT_PLOT,
   ELEMENT_COLUMNS,
