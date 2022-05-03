@@ -1,18 +1,40 @@
+import { isEnabled } from '@decipad/feature-flags';
 import Fraction from '@decipad/fraction';
 import { deserializeUnit, stringifyUnits } from '@decipad/language';
 import { noop } from '@decipad/utils';
+import { css } from '@emotion/react';
 import { ComponentProps, ReactNode } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
-import { All, Calendar, Number, Shapes, Text, Trash } from '../../icons';
+import {
+  All,
+  Calendar,
+  CheckboxSelected,
+  Formula,
+  Number,
+  Shapes,
+  Text,
+  Trash,
+} from '../../icons';
 import { MenuList, UnitMenuItem } from '../../molecules';
 import { TableCellType } from '../../types';
-import { getDateType, getNumberType, getStringType } from '../../utils';
+import {
+  getBooleanType,
+  getDateType,
+  getNumberType,
+  getStringType,
+} from '../../utils';
+import { getFormulaType } from '../../utils/table';
+
+const tableColumnMenuStyles = css({
+  marginLeft: 'auto',
+});
 
 interface TableColumnMenuProps
   extends Pick<ComponentProps<typeof MenuList>, 'open' | 'onChangeOpen'>,
     Pick<ComponentProps<typeof UnitMenuItem>, 'parseUnit'> {
   readonly onChangeColumnType?: (type: TableCellType) => void;
   readonly onRemoveColumn?: () => void;
+  readonly isFirst?: boolean;
   readonly trigger: ReactNode;
   readonly type: TableCellType;
 }
@@ -23,10 +45,11 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
   onChangeColumnType = noop,
   onRemoveColumn = noop,
   parseUnit,
+  isFirst = false,
   trigger,
   type,
 }) => (
-  <div contentEditable={false}>
+  <div contentEditable={false} css={tableColumnMenuStyles}>
     <MenuList
       root
       dropdown
@@ -58,6 +81,22 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
           selected={type.kind === 'number' && type.unit == null}
         >
           Number
+        </MenuItem>
+        {!isFirst && isEnabled('FORMULA_COLUMNS') && (
+          <MenuItem
+            icon={<Formula />}
+            onSelect={() => onChangeColumnType(getFormulaType())}
+            selected={type.kind === 'table-formula'}
+          >
+            Formula
+          </MenuItem>
+        )}
+        <MenuItem
+          icon={<CheckboxSelected />}
+          onSelect={() => onChangeColumnType(getBooleanType())}
+          selected={type.kind === 'boolean'}
+        >
+          Checkbox
         </MenuItem>
         <MenuItem
           icon={<Text />}
