@@ -26,7 +26,6 @@ import {
   createCodeLinePlugin,
   createCursorsPlugin,
   createUpdateComputerPlugin,
-  createVariableSliderPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
@@ -103,7 +102,6 @@ export const plugins = (computer: Computer): ReturnType<typeof createPlugins> =>
       createCursorsPlugin(computer),
       createUpdateComputerPlugin(computer),
       createVariableDefPlugin(computer),
-      createVariableSliderPlugin(),
 
       // tables
       createTablePlugin(),

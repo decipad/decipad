@@ -23,7 +23,7 @@ const inputElement = {
       children: [{ text: '' }],
     },
   ],
-} as VariableDefinitionElement;
+} as unknown as VariableDefinitionElement;
 
 export const insertInputBelow = (editor: TEditor, path: Path): void => {
   insertNodes<TDescendant>(editor, inputElement, {

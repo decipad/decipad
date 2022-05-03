@@ -60,7 +60,9 @@ const normalize =
           } as Node,
           { at: [...path, 1] }
         );
-      } else if (node.variant === 'slider') {
+        return true;
+      }
+      if (node.variant === 'slider') {
         Transforms.insertNodes(
           editor,
           {
@@ -69,14 +71,13 @@ const normalize =
             max: 10,
             min: 0,
             step: 0.1,
-            value: 5,
+            value: 0,
             children: [{ text: '' }],
           } as Node,
           { at: [...path, 1] }
         );
+        return true;
       }
-
-      return true;
     }
 
     if (
@@ -97,7 +98,7 @@ const normalize =
 export const createNormalizeVariableDefPlugin = createNormalizerPluginFactory({
   name: 'NORMALIZE_VARIABLE_DEF_PLUGIN',
   elementType: ELEMENT_VARIABLE_DEF,
-  acceptableElementProperties: ['variant'],
-  acceptableSubElements: [ELEMENT_CAPTION, ELEMENT_EXPRESSION],
+  acceptableElementProperties: ['variant', 'max', 'min', 'step', 'value'],
+  acceptableSubElements: [ELEMENT_CAPTION, ELEMENT_EXPRESSION, ELEMENT_SLIDER],
   plugin: normalize,
 });
