@@ -54,6 +54,8 @@ const dragHandleStyles = css({
   opacity: 0,
   marginTop: '6px',
   ':hover': {
+    zIndex: 1,
+    border: '1px solid red',
     opacity: 100,
   },
 });
@@ -117,17 +119,23 @@ const DropSourceAndTarget = ({
       css={css([
         {
           position: 'absolute',
+          left: '-13px',
+          right: '-9px',
+          top: 0,
+          bottom: 0,
+          zIndex: -1,
         },
         draggingOver && {
+          zIndex: 1,
           border: '1px solid red',
-          width: '100px',
-          height: '32px',
         },
       ])}
       ref={dragSource && dropTarget && ((node) => dragSource(dropTarget(node)))}
       contentEditable={false}
     >
-      <DragHandle />
+      <div css={css({ position: 'relative' })}>
+        <DragHandle />
+      </div>
     </div>
   );
 };
