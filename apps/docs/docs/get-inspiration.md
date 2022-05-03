@@ -2,7 +2,7 @@
 sidebar_position: 300
 ---
 
-# Gallery
+# Get Inspiration
 
 Check out these examples for inspiration. Duplicate any model to quick-start your own notebook.
 
