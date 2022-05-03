@@ -8,7 +8,6 @@ import { tableRowCounter } from '../../utils';
 const lineNumberWidth = '22px';
 
 const tdBaseStyles = css(p14Medium, {
-  display: 'grid',
   overflowX: 'hidden',
   alignItems: 'center',
 
@@ -19,7 +18,9 @@ const tdBaseStyles = css(p14Medium, {
 
   lineHeight: table.cellLineHeight,
   paddingRight: '12px',
+});
 
+const tdPlaceholderStyles = css({
   // Show line numbers on the first cell of each row.
   position: 'relative',
 
@@ -42,6 +43,10 @@ const tdBaseStyles = css(p14Medium, {
   },
 });
 
+const tdGridStyles = {
+  display: 'grid',
+};
+
 const editableStyles = css({
   paddingLeft: '12px',
 });
@@ -52,6 +57,7 @@ export interface TableDataProps {
   className?: string;
   attributes?: PlateComponentAttributes;
   children?: ReactNode;
+  showPlaceholder?: boolean;
 }
 
 export const TableData = ({
@@ -60,12 +66,18 @@ export const TableData = ({
   isEditable = false,
   attributes,
   children,
+  showPlaceholder = true,
 }: TableDataProps): ReturnType<FC> => {
   return jsx(
     as,
     {
       ...(attributes || {}),
-      css: [isEditable && editableStyles, tdBaseStyles],
+      css: [
+        isEditable && editableStyles,
+        tdBaseStyles,
+        tdGridStyles,
+        showPlaceholder && tdPlaceholderStyles,
+      ],
       className,
     },
     children

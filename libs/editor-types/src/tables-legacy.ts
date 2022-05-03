@@ -32,13 +32,16 @@ type TimeSpecificity =
 type SerializedType = Readonly<
   | { kind: 'number'; unit: SerializedUnits | null }
   | { kind: 'string' }
+  | { kind: 'boolean' }
   | { kind: 'date'; date: TimeSpecificity }
 >;
 
 export type TableCellType =
   | Extract<SerializedType, { kind: 'number' }>
   | Extract<SerializedType, { kind: 'string' }>
-  | Extract<SerializedType, { kind: 'date' }>;
+  | Extract<SerializedType, { kind: 'boolean' }>
+  | Extract<SerializedType, { kind: 'date' }>
+  | { kind: 'table-formula'; source: string };
 
 export interface TableColumn {
   columnName: string;

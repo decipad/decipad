@@ -1,3 +1,4 @@
+import { notebooks } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
@@ -39,9 +40,15 @@ const iconStyles = css({
   height: '38px',
 
   display: 'grid',
-  gridTemplateColumns: '14px',
+  placeItems: 'center',
   justifyContent: 'center',
   alignContent: 'center',
+  gridTemplateColumns: '14px',
+
+  '> svg': {
+    height: '18px',
+    width: '18px',
+  },
 
   border: `1px solid ${cssVar('strongHighlightColor')}`,
   borderRadius: '4px',
@@ -93,11 +100,11 @@ const actionsStyles = css({
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
 });
 
-interface NotebookListItemProps {
+type NotebookListItemProps = {
+  readonly id: string;
   readonly name: string;
   readonly description?: string;
 
-  readonly href: string;
   readonly exportHref: string;
   readonly exportFileName: string;
 
@@ -107,21 +114,24 @@ interface NotebookListItemProps {
   readonly onDelete?: () => void;
   readonly icon: UserIconKey;
   readonly iconColor: AvailableSwatchColor;
-}
+};
 export const NotebookListItem = ({
+  id,
   name,
   description,
-  href,
   exportHref,
   exportFileName,
   actionsOpen = false,
   toggleActionsOpen = noop,
   onDuplicate = noop,
   onDelete = noop,
-  icon,
-  iconColor,
+  icon = 'Rocket',
+  iconColor = 'Catskill',
 }: NotebookListItemProps): ReturnType<FC> => {
   const Icon = icons[icon];
+
+  const href = notebooks({}).notebook({ notebook: { id, name } }).$;
+
   return (
     <div css={{ position: 'relative' }}>
       <Anchor href={href} css={styles}>
