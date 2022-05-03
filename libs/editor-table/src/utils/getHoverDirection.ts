@@ -1,5 +1,5 @@
 import { Element } from '@decipad/editor-types';
-import { DropTargetMonitor, XYCoord } from 'react-dnd';
+import { DropTargetMonitor } from 'react-dnd';
 import { ReactEditor } from 'slate-react';
 import { ColumnDndDirection } from '../types';
 
@@ -29,21 +29,12 @@ export const getHoverDirection = (
   const clientOffset = monitor.getClientOffset();
   if (!clientOffset) return;
 
-  // Get pixels to the top
-  const hoverClientX = (clientOffset as XYCoord).x - hoverBoundingRect.left;
+  const hoverClientX = clientOffset.x - hoverBoundingRect.left;
 
-  // Only perform the move when the mouse has crossed half of the items height
-  // When dragging downwards, only move when the cursor is below 50%
-  // When dragging upwards, only move when the cursor is above 50%
-
-  // Dragging downwards
-  // if (dragId < hoverId && hoverClientY < hoverMiddleY) {
   if (hoverClientX < hoverMiddleX) {
     return 'left';
   }
 
-  // Dragging upwards
-  // if (dragId > hoverId && hoverClientY > hoverMiddleY) {
   if (hoverClientX >= hoverMiddleX) {
     return 'right';
   }

@@ -75,7 +75,7 @@ const dropStyles = css({
 });
 
 const leftDropStyles = css({
-  left: '-8px',
+  left: '-13px',
 });
 
 const rightDropStyles = css({
@@ -112,6 +112,11 @@ const DragHandle = () => {
   );
 };
 
+// This component is a drag detector that is over the table heading and
+// captures mouse events.It does not interfere with the mouse events destined to the underlying components.
+// We need to detect drag events and trigger the DnD behavior, and hovering
+// the drag detector triggers it, without interfering with the text boxes underneath it.
+// Tricky stuff...
 const DragDetector = () => {
   return (
     <div
@@ -184,9 +189,6 @@ const DropSourceAndTarget = ({
           top: 0,
           bottom: 0,
           height: '32px',
-        },
-        draggingOver && {
-          border: '1px solid red',
         },
       ])}
       ref={dragSource && dropTarget && ((node) => dragSource(dropTarget(node)))}
