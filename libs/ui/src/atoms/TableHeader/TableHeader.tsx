@@ -1,9 +1,14 @@
+import { FC } from 'react';
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import { useStyle } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import { FC } from 'react';
 import { ConnectDragSource, ConnectDropTarget } from 'react-dnd';
-import { p13Medium, strongOpacity, transparency } from '../../primitives';
+import {
+  Opacity,
+  p13Medium,
+  strongOpacity,
+  transparency,
+} from '../../primitives';
 import { table } from '../../styles';
 import { DropLine } from '..';
 import { DragHandle as DragHandleIcon } from '../../icons';
@@ -48,15 +53,19 @@ const childrenWrapperStyles = css({
   textAlign: 'left',
 });
 
+const transparent: Opacity = 0;
+const opaque: Opacity = 1;
+
 const dragHandleStyles = css({
   width: '12px',
   height: '14px',
-  opacity: 0,
-  marginTop: '6px',
+  opacity: transparent,
+  position: 'absolute',
+  left: '12px',
+  top: '8px',
+  pointerEvents: 'all',
   ':hover': {
-    zIndex: 1,
-    border: '1px solid red',
-    opacity: 100,
+    opacity: opaque,
   },
 });
 
@@ -103,6 +112,56 @@ const DragHandle = () => {
   );
 };
 
+const DragDetector = () => {
+  return (
+    <div
+      css={css({ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 })}
+    >
+      {/* left */}
+      <div
+        css={css({
+          position: 'absolute',
+          top: 0,
+          bottom: 0,
+          left: 0,
+          width: '4px',
+          pointerEvents: 'all',
+        })}
+      ></div>
+      <div
+        css={css({
+          position: 'absolute',
+          top: 0,
+          bottom: 0,
+          right: 0,
+          width: '4px',
+          pointerEvents: 'all',
+        })}
+      ></div>
+      <div
+        css={css({
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          height: '4px',
+          pointerEvents: 'all',
+        })}
+      ></div>
+      <div
+        css={css({
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          height: '4px',
+          pointerEvents: 'all',
+        })}
+      ></div>
+    </div>
+  );
+};
+
 interface DropSourceAndTargetProps {
   dragSource: ConnectDragSource;
   dropTarget: ConnectDropTarget;
@@ -118,24 +177,23 @@ const DropSourceAndTarget = ({
     <div
       css={css([
         {
+          pointerEvents: !draggingOver ? 'none' : 'all', // IMPORTANT!
           position: 'absolute',
           left: '-13px',
           right: '-9px',
           top: 0,
           bottom: 0,
-          zIndex: -1,
+          height: '32px',
         },
         draggingOver && {
-          zIndex: 1,
           border: '1px solid red',
         },
       ])}
       ref={dragSource && dropTarget && ((node) => dragSource(dropTarget(node)))}
       contentEditable={false}
     >
-      <div css={css({ position: 'relative' })}>
-        <DragHandle />
-      </div>
+      <DragDetector />
+      <DragHandle />
     </div>
   );
 };
