@@ -12,4 +12,5 @@ You can reference variable values on paragraphs with magic numbers.
 Every time your variable changes, your magic number will be updated.
 
 To add magic numbers to your notebook just write the variable name in between `%`
-(`%` your-variable-name `%`)
+
+- `%` your-variable-name `%`.
