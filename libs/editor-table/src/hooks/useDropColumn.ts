@@ -79,8 +79,6 @@ export const useDropColumn = (
       if (columns) {
         onMoveColumn(...columns);
       }
-      // console.log('DROPPED', column);
     },
-    // hover(item: DragColumnItem, monitor: DropTargetMonitor) {},
   });
 };

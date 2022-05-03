@@ -22,7 +22,7 @@ export const getHoverDirection = (
   // Determine rectangle on screen
   const hoverBoundingRect = node.getBoundingClientRect();
 
-  // Get vertical middle
+  // Get middle
   const hoverMiddleX = (hoverBoundingRect.right - hoverBoundingRect.left) / 2;
 
   // Determine mouse position
