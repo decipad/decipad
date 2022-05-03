@@ -38,9 +38,6 @@ export const NoDocSyncEditorInternal = (props: PlateProps): ReturnType<FC> => {
             ? introNotebook()
             : emptyNotebook()
         }
-        editableProps={{
-          readOnly: true,
-        }}
         {...props}
       >
         <Tooltip />
