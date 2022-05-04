@@ -88,7 +88,7 @@ interface VariableBaseElement<V extends string, T extends BlockElement>
   children: [CaptionElement, T];
 }
 
-export type VariableDefinitionElement = VariableBaseElement<
+export type VariableExpressionElement = VariableBaseElement<
   'expression',
   ExpressionElement
 >;
@@ -98,14 +98,17 @@ export type VariableSliderElement = VariableBaseElement<
   SliderElement
 >;
 
+export type VariableDefinitionElement =
+  | VariableExpressionElement
+  | VariableSliderElement;
+
 export type InteractiveElement =
   | TableInputElement
   | TableElement
   | FetchElement
   | PlotElement
   | InputElement
-  | VariableDefinitionElement
-  | VariableSliderElement;
+  | VariableDefinitionElement;
 
 export type VariableElement = VariableDefinitionElement | VariableSliderElement;
 
