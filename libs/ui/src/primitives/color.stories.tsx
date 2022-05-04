@@ -8,6 +8,7 @@ type ColorId = Exclude<
 >;
 const colorNames: Record<ColorId, string> = {
   offBlack: 'Off-Black',
+  black: 'Black',
   white: 'White',
   offWhite: 'Off-White',
   grey50: 'Grey 50',
