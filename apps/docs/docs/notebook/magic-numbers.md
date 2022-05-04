@@ -14,7 +14,7 @@ To add magic numbers to your notebook just write the variable name between `%`.
 
 ## Here's an example
 
-Firstly, you need to have a variable defined, in our case we have an input widget called 'Variable'.
+Firstly, you need to have a variable defined, in our case we have an input widget called `Variable`.
 Then, you can add a magic number to a paragraph using `%`. This will create a reference to the original input widget.
 
 ![ezgif-5-d38e916afb](https://user-images.githubusercontent.com/12210180/166690768-26c0d9a8-e08d-4666-9243-eecc8f8f095b.gif)
