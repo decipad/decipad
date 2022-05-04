@@ -170,6 +170,7 @@ const DropSourceAndTarget = ({
       css={css([
         {
           pointerEvents: draggingOver ? 'all' : 'none', // IMPORTANT!
+          cursor: (draggingOver && 'grabbing') || undefined,
           position: 'absolute',
           left: '-13px',
           right: '-9px',
