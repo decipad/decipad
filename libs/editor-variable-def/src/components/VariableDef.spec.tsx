@@ -39,6 +39,7 @@ beforeEach(() => {
     initialValue: [
       {
         type: ELEMENT_VARIABLE_DEF,
+        variant: 'expression',
         children: [
           {
             type: ELEMENT_CAPTION,
