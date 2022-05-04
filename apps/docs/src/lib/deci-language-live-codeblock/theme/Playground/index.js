@@ -1,3 +1,4 @@
+/* eslint-disable import/first */
 /* eslint-disable import/no-relative-packages */
 /* eslint-disable import/no-extraneous-dependencies */
 import React, { Fragment, useState, useEffect } from 'react';
@@ -9,19 +10,19 @@ import useIsBrowser from '@docusaurus/useIsBrowser';
 // eslint-disable-next-line import/no-unresolved
 import usePrismTheme from '@theme/hooks/usePrismTheme';
 import styles from './styles.module.css';
-import {
-  useComputer,
-  ComputerContextProvider,
-  ResultsContext,
-} from '../../../../../../../libs/react-contexts/src';
 
-// global shenanigans
+// TODO: hairy and ugly:
 require('./pollute-global');
-
-const { InferError } = require('@decipad/language');
+const { InferError } = require('../../../../../../../libs/language/src');
+// global shenanigans
 const {
   CodeResult,
 } = require('../../../../../../../libs/ui/src/organisms/CodeResult/CodeResult');
+const {
+  useComputer,
+  ComputerContextProvider,
+  ResultsContext,
+} = require('../../../../../../../libs/react-contexts/src');
 
 function identityFn(o) {
   return o;
