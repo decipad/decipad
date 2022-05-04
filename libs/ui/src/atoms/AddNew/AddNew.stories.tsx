@@ -6,7 +6,7 @@ const args = {
 };
 
 export default {
-  title: 'Atoms / Editor / Columns / Add New',
+  title: 'Atoms / Editor / Columns / Add',
   component: AddNew,
   args,
 } as Meta;

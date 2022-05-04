@@ -16,7 +16,7 @@ const args: Pick<
 };
 
 export default {
-  title: 'Organisms / Notebook List / Item',
+  title: 'Organisms / UI / Notebook List / Item',
   component: NotebookListItem,
   argTypes: {
     iconColor: { options: swatchNames, control: { type: 'radio' } },
