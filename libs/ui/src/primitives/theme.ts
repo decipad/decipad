@@ -1,5 +1,5 @@
 import {
-  black,
+  offBlack,
   brand500,
   grey100,
   grey200,
@@ -9,7 +9,6 @@ import {
   grey600,
   orange500,
   red500,
-  sun500,
   white,
 } from './color';
 import { cssVar, CssVariableKey, CssVariables, setCssVar } from './var';
@@ -22,7 +21,7 @@ export const darkTheme: Record<
   ...setCssVar('dangerColor', red500.rgb),
   ...setCssVar('warningColor', orange500.rgb),
 
-  ...setCssVar('backgroundColor', black.rgb),
+  ...setCssVar('backgroundColor', offBlack.rgb),
   ...setCssVar('iconBackgroundColor', grey500.rgb),
   ...setCssVar('offColor', grey600.rgb),
 
@@ -34,8 +33,6 @@ export const darkTheme: Record<
   ...setCssVar('weakTextColor', grey200.rgb),
   ...setCssVar('normalTextColor', grey100.rgb),
   ...setCssVar('strongTextColor', white.rgb),
-
-  ...setCssVar('textHighlightColor', sun500.rgb),
 
   ...setCssVar('currentTextColor', cssVar('normalTextColor')),
 };

@@ -1,6 +1,6 @@
 import type { Property } from 'csstype';
 import {
-  black,
+  offBlack,
   brand500,
   grey100,
   grey200,
@@ -11,7 +11,6 @@ import {
   offWhite,
   orange500,
   red500,
-  sun500,
   white,
 } from './color';
 
@@ -40,8 +39,6 @@ export interface CssVariables {
   readonly normalTextColor: Property.Color;
   readonly strongTextColor: Property.Color;
 
-  readonly textHighlightColor: Property.Color;
-
   readonly currentTextColor: Property.Color;
 }
 
@@ -58,12 +55,10 @@ const defaults: CssVariables = {
   strongHighlightColor: grey200.rgb,
   strongerHighlightColor: grey300.rgb,
 
-  textHighlightColor: sun500.rgb,
-
   weakerTextColor: grey400.rgb,
   weakTextColor: grey500.rgb,
   normalTextColor: grey600.rgb,
-  strongTextColor: black.rgb,
+  strongTextColor: offBlack.rgb,
 
   get currentTextColor() {
     return cssVar('normalTextColor');
