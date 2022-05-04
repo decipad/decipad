@@ -118,7 +118,7 @@ const groups: ReadonlyArray<SlashCommandGroup> = [
         title: 'Slider',
         description: 'Let users interact with your notebook with a slider',
         icon: <Slider />,
-        enabled: true,
+        enabled: false,
         extraSearchTerms: ['input', 'number', 'slider', 'publish'],
       },
     ],
