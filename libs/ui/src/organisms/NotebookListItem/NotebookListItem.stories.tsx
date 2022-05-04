@@ -16,16 +16,12 @@ const args: Pick<
 };
 
 export default {
-  title: 'Organisms / Notebook List / Item',
+  title: 'Organisms / UI / Notebook List / Item',
   component: NotebookListItem,
   argTypes: {
     iconColor: { options: swatchNames, control: { type: 'radio' } },
     icon: {
-      options: [
-        'Rocket' as UserIconKey,
-        'Coffee' as UserIconKey,
-        'Sun' as UserIconKey,
-      ],
+      options: ['Rocket' as UserIconKey, 'Coffee' as UserIconKey],
       control: { type: 'radio' },
     },
   },
@@ -40,5 +36,5 @@ export default {
 } as Meta<typeof args>;
 
 export const Normal: Story<typeof args> = (props) => (
-  <NotebookListItem {...props} href="" exportFileName="" exportHref="" />
+  <NotebookListItem {...props} id="nb" exportFileName="" exportHref="" />
 );

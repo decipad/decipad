@@ -26,6 +26,7 @@ export { Italic } from './Italic/Italic';
 export { Label } from './Label/Label';
 export { Link } from './Link/Link';
 export { ListItemContent } from './ListItemContent/ListItemContent';
+export { MagicNumber } from './MagicNumber/MagicNumber';
 export { MenuItem } from './MenuItem/MenuItem';
 export { MenuSeparator } from './MenuSeparator/MenuSeparator';
 export { NavigationItem } from './NavigationItem/NavigationItem';
@@ -38,6 +39,7 @@ export { SlashCommandsMenuItem } from './SlashCommandsMenuItem/SlashCommandsMenu
 export { Strikethrough } from './Strikethrough/Strikethrough';
 export { TableCellWithUnit } from './TableCellWithUnit/TableCellWithUnit';
 export { TableData } from './TableData/TableData';
+export { TableFormulaCell } from './TableFormulaCell/TableFormulaCell';
 export { TableHeader } from './TableHeader/TableHeader';
 export { Toast } from './Toast/Toast';
 export { Toggle } from './Toggle/Toggle';
