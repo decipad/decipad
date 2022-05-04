@@ -98,6 +98,7 @@ const DragHandle = () => {
   );
 };
 
+const dragSurfaceWidth = '8px';
 // This component is a drag detector that is over the table heading and
 // captures mouse events.It does not interfere with the mouse events destined to the underlying components.
 // We need to detect drag events and trigger the DnD behavior, and hovering
@@ -115,7 +116,7 @@ const DragDetector = () => {
           top: 0,
           bottom: 0,
           left: 0,
-          width: '4px',
+          width: dragSurfaceWidth,
           pointerEvents: 'all',
         })}
       ></div>
@@ -125,7 +126,7 @@ const DragDetector = () => {
           top: 0,
           bottom: 0,
           right: 0,
-          width: '4px',
+          width: dragSurfaceWidth,
           pointerEvents: 'all',
         })}
       ></div>
@@ -135,7 +136,7 @@ const DragDetector = () => {
           top: 0,
           left: 0,
           right: 0,
-          height: '4px',
+          height: dragSurfaceWidth,
           pointerEvents: 'all',
         })}
       ></div>
@@ -145,7 +146,7 @@ const DragDetector = () => {
           bottom: 0,
           left: 0,
           right: 0,
-          height: '4px',
+          height: dragSurfaceWidth,
           pointerEvents: 'all',
         })}
       ></div>
