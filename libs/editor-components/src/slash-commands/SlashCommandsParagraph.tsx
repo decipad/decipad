@@ -75,8 +75,8 @@ export const SlashCommandsParagraph =
 
     if (showSlashCommands) {
       return (
-        <>
-          <Paragraph {...props} />
+        <Paragraph {...props}>
+          {props.children}
           <div
             ref={menuRef}
             contentEditable={false}
@@ -105,7 +105,7 @@ export const SlashCommandsParagraph =
               search={search}
             />
           </div>
-        </>
+        </Paragraph>
       );
     }
 
