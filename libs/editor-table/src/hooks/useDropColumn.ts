@@ -1,6 +1,6 @@
 import { Element, TableElement } from '@decipad/editor-types';
 import { findPath } from '@decipad/editor-utils';
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { DropTargetMonitor, useDrop } from 'react-dnd';
 import { Editor, Node, Transforms } from 'slate';
 import { ReactEditor } from 'slate-react';
@@ -20,6 +20,16 @@ export const useDropColumn = (
   column: Element
 ) => {
   const { onMoveColumn } = useTableActions(editor, table);
+  const [timer, setTimer] = useState(0);
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTimer(timer + 1);
+    }, 500);
+
+    return () => {
+      clearInterval(interval);
+    };
+  }, [timer]);
 
   const findSwappableColumns = useCallback(
     (
@@ -43,8 +53,8 @@ export const useDropColumn = (
             return [
               sourceColumnIndex,
               direction === 'right'
-                ? targetColumnIndex
-                : Math.max(targetColumnIndex - 1, 0),
+                ? targetColumnIndex + 1
+                : Math.max(targetColumnIndex, 0),
             ];
           }
         }
@@ -53,34 +63,39 @@ export const useDropColumn = (
     [column, editor, table]
   );
 
-  return useDrop<DragColumnItem, void, CollectedProps>({
-    accept: 'column',
-    collect: (monitor) => ({
-      isOver: monitor.isOver(),
-      overDirection: getHoverDirection(editor, monitor, column),
-    }),
-    hover: (columnItem, monitor) => {
-      const columns = findSwappableColumns(columnItem, monitor);
-      if (columns) {
-        ReactEditor.focus(editor);
-        const tablePath = findPath(editor, table);
-        if (tablePath) {
-          const thPath = [...tablePath, 1, columns[1]];
-          if (Editor.hasPath(editor, thPath)) {
-            const newFocus = Editor.start(editor, thPath);
-            Transforms.setSelection(editor, {
-              focus: newFocus,
-              anchor: newFocus,
-            });
+  return useDrop<DragColumnItem, void, CollectedProps>(
+    {
+      accept: 'column',
+      collect: (monitor) => ({
+        isOver: monitor.isOver(),
+        overDirection:
+          (monitor.isOver() && getHoverDirection(editor, monitor, column)) ||
+          undefined,
+      }),
+      hover: (columnItem, monitor) => {
+        const columns = findSwappableColumns(columnItem, monitor);
+        if (columns) {
+          ReactEditor.focus(editor);
+          const tablePath = findPath(editor, table);
+          if (tablePath) {
+            const thPath = [...tablePath, 1, columns[1]];
+            if (Editor.hasPath(editor, thPath)) {
+              const newFocus = Editor.start(editor, thPath);
+              Transforms.setSelection(editor, {
+                focus: newFocus,
+                anchor: newFocus,
+              });
+            }
           }
         }
-      }
+      },
+      drop: (columnItem, monitor) => {
+        const columns = findSwappableColumns(columnItem, monitor);
+        if (columns) {
+          onMoveColumn(...columns);
+        }
+      },
     },
-    drop: (columnItem, monitor) => {
-      const columns = findSwappableColumns(columnItem, monitor);
-      if (columns) {
-        onMoveColumn(...columns);
-      }
-    },
-  });
+    [timer] // every 0.5 seconds this reavaluates
+  );
 };

@@ -169,7 +169,7 @@ const DropSourceAndTarget = ({
     <div
       css={css([
         {
-          pointerEvents: !draggingOver ? 'none' : 'all', // IMPORTANT!
+          pointerEvents: draggingOver ? 'all' : 'none', // IMPORTANT!
           position: 'absolute',
           left: '-13px',
           right: '-9px',
@@ -181,7 +181,7 @@ const DropSourceAndTarget = ({
       ref={dragSource && dropTarget && ((node) => dragSource(dropTarget(node)))}
       contentEditable={false}
     >
-      <DragDetector />
+      {!draggingOver && <DragDetector />}
       <DragHandle />
     </div>
   );
