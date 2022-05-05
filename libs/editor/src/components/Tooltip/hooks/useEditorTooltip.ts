@@ -4,82 +4,80 @@ import {
   isCollapsed,
   toggleList,
   toggleNodeType,
-  usePlateEditorState,
+  usePlateEditorRef,
+  usePlateSelection,
 } from '@udecode/plate';
-import { RefObject, useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Editor, Element } from 'slate';
 import { ReactEditor } from 'slate-react';
 import {
   allowsTextStyling,
   getPathContainingSelection,
 } from '@decipad/editor-utils';
+import { dequal } from 'dequal';
 
 interface UseEditorTooltip {
-  ref: RefObject<HTMLDivElement>;
-  active: boolean;
+  isActive: boolean;
   currentBlockType: null | string;
   toggleElementType: (type: string) => void;
+  position?: Position;
+}
+
+export interface Position {
+  top: number;
+  left: number;
 }
 
 export const useEditorTooltip = (): UseEditorTooltip => {
-  const editor = usePlateEditorState();
-  const ref = useRef<HTMLDivElement>(null);
+  const editor = usePlateEditorRef();
   const [isActive, setIsActive] = useState(false);
   const [currentBlockType, setCurrentBlockType] = useState<null | string>(null);
+  const [position, setPosition] = useState<Position | undefined>();
+
+  const selection = usePlateSelection();
 
   // As long as we only ever `setIsActive(true)` we don't cause infinite update loops
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
-    const el = ref.current;
+    if (
+      selection &&
+      ReactEditor.isFocused(editor) &&
+      !isCollapsed(selection) &&
+      Editor.string(editor, selection) !== '' &&
+      allowsTextStyling(editor, getPathContainingSelection(editor))
+    ) {
+      const parentEntry = getParent(editor, selection);
 
-    if (editor) {
-      const { selection } = editor;
+      if (parentEntry) {
+        const [node] = parentEntry;
 
-      if (
-        selection &&
-        ReactEditor.isFocused(editor) &&
-        !isCollapsed(selection) &&
-        Editor.string(editor, selection) !== '' &&
-        allowsTextStyling(editor, getPathContainingSelection(editor))
-      ) {
-        const parentEntry = getParent(editor, selection);
+        setCurrentBlockType(node.type);
+      }
 
-        if (parentEntry) {
-          const [node] = parentEntry;
+      const domSelection = window.getSelection();
+      const domRange = domSelection?.getRangeAt(0);
+      const rect = domRange?.getBoundingClientRect();
 
-          setCurrentBlockType(node.type);
+      if (rect) {
+        if (!isActive) {
+          setIsActive(true);
         }
-
-        const domSelection = window.getSelection();
-        const domRange = domSelection?.getRangeAt(0);
-        const rect = domRange?.getBoundingClientRect();
-
-        setIsActive(true);
-
-        if (el && rect) {
-          el.style.opacity = '1';
-          el.style.top = `${
-            rect.top + window.scrollY - el.offsetHeight - 10
-          }px`;
-          el.style.left = `${
-            rect.left + window.scrollX - el.offsetWidth / 2 + rect.width / 2
-          }px`;
+        const newPosition = {
+          top: rect.top + window.scrollY - 10,
+          left: rect.left + window.scrollX + rect.width / 2,
+        };
+        if (!dequal(newPosition, position)) {
+          setPosition(newPosition);
         }
       }
-    }
-
-    return () => {
-      if (el) {
-        el.removeAttribute('style');
-      }
+    } else if (isActive) {
       setIsActive(false);
-    };
-  });
+    }
+  }, [editor, isActive, position, selection]);
 
   const toggleElementType = useCallback(
     (type: string) => {
-      if (editor && editor.selection) {
-        const { selection } = editor;
+      if (selection) {
         if (type === ELEMENT_UL) {
           toggleList(editor, { type });
           editor.selection = null;
@@ -98,13 +96,13 @@ export const useEditorTooltip = (): UseEditorTooltip => {
         setIsActive(false);
       }
     },
-    [editor]
+    [editor, selection]
   );
 
   return {
-    ref,
-    active: isActive,
+    isActive,
     currentBlockType,
     toggleElementType,
+    position,
   };
 };

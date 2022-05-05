@@ -7,9 +7,11 @@ import {
   MARK_HIGHLIGHT,
 } from '@decipad/editor-types';
 import { icons } from '@decipad/ui';
-import { css } from '@emotion/react';
+import { css, CSSObject } from '@emotion/react';
 import { PortalBody } from '@udecode/plate';
-import { FC } from 'react';
+import { dequal } from 'dequal';
+import { Opacity } from 'libs/ui/src/primitives';
+import { FC, useEffect, useRef, useState } from 'react';
 import { ElementTypeMenu } from './buttons/ElementTypeMenu/ElementTypeMenu';
 import { ToggleMarkButton } from './buttons/ToggleMarkButton/ToggleMarkButton';
 import { useEditorTooltip } from './hooks/useEditorTooltip';
@@ -77,14 +79,56 @@ const toolTipMarks = [
   },
 ];
 
-export const Tooltip = (): ReturnType<FC> => {
-  const { active, ref, currentBlockType } = useEditorTooltip();
+const opaque: Opacity = 1;
 
-  if (!active) return null;
+const activeStyles = css({
+  opacity: opaque,
+});
+
+interface Position {
+  left: string;
+  top: string;
+}
+
+export const Tooltip = (): ReturnType<FC> => {
+  const ref = useRef<HTMLDivElement>(null);
+  const { isActive, currentBlockType, position } = useEditorTooltip();
+  const [wrapperPos, setWrapperPos] = useState<
+    Position | undefined | null | false
+  >();
+
+  useEffect(() => {
+    const pos = isActive &&
+      ref.current &&
+      position && {
+        left: `${Math.round(position.left - ref.current.offsetHeight)}px`,
+        top: `${Math.round(position.top - ref.current.offsetWidth / 2)}px`,
+      };
+    console.log({ pos, isActive });
+    if (!dequal(pos, wrapperPos)) {
+      setWrapperPos(pos);
+    }
+  }, [isActive, position, wrapperPos]);
+
+  if (!isActive) return null;
+
+  const cssss = [
+    wrapperStyles,
+    isActive && activeStyles,
+    wrapperPos && css(wrapperPos as CSSObject),
+  ];
+  console.log({ cssss });
 
   return (
     <PortalBody>
-      <div ref={ref} css={wrapperStyles}>
+      <div
+        ref={ref}
+        css={[
+          wrapperStyles,
+          isActive && activeStyles,
+          wrapperPos && css(wrapperPos as CSSObject),
+        ]}
+      >
         <ElementTypeMenu currentBlockType={currentBlockType} />
         {toolTipMarks.map((m) => (
           <ToggleMarkButton key={m.type} {...m} />
