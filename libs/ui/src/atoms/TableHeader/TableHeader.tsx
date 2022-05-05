@@ -42,6 +42,7 @@ const headerWrapperStyles = css({
   gap: '6px',
   minHeight: '100%',
   position: 'relative',
+  overflow: 'hidden',
 });
 
 const columnTypeStyles = css({
@@ -87,7 +88,7 @@ const rightDropStyles = css({
 });
 
 const editableChildrenWrapperStyles = css({
-  width: '75px',
+  width: '100%',
 });
 
 const DragHandle = () => {
