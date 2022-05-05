@@ -4,7 +4,7 @@ import { VariableEditor } from './VariableEditor';
 import { Caption, Expression, VariableSlider } from '../../molecules';
 
 export default {
-  title: 'Organisms / Editor / Input / Expression Editor',
+  title: 'Organisms / Editor / Variable Editor',
   component: VariableEditor,
 } as Meta;
 

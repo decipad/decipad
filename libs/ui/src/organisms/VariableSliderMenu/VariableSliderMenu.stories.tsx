@@ -2,7 +2,7 @@ import { Meta, Story } from '@storybook/react';
 import { VariableSliderMenu } from './VariableSliderMenu';
 
 export default {
-  title: 'Organisms / Editor / Variable Editor / Slider Menu',
+  title: 'Organisms / Editor / Slider / Menu',
   component: VariableSliderMenu,
 } as Meta;
 
