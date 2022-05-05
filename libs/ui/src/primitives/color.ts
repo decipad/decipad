@@ -21,7 +21,7 @@ export interface TransparentColor extends Color {
 }
 // Only list the few opacities we use here so that
 // we do not end up with all kinds of similar but not identical transparent colors.
-export type Opacity = 0.02 | 0.04 | 0.08 | 0.16 | 0.4 | 0.65 | 0.8;
+export type Opacity = 0 | 0.02 | 0.04 | 0.08 | 0.16 | 0.4 | 0.65 | 0.8 | 1;
 export function transparency(
   { red, green, blue }: OpaqueColor,
   opacity: Opacity
@@ -47,7 +47,8 @@ export const grey400 = color(170, 177, 189);
 export const grey500 = color(119, 126, 137);
 export const grey600 = color(77, 86, 100);
 export const grey700 = color(50, 59, 73);
-export const black = color(22, 31, 44);
+export const offBlack = color(22, 31, 44);
+export const black = color(0, 0, 0);
 
 //
 // brand
@@ -131,6 +132,47 @@ export const red800 = color(96, 28, 28);
 export const red900 = color(48, 14, 14);
 
 //
+// sulu
+//
+export const sulu700 = color(111, 167, 27);
+export const sulu900 = color(59, 97, 2);
+
+//
+// pink
+//
+export const pink200 = color(251, 218, 225);
+export const pink700 = color(145, 102, 111);
+export const pink900 = color(78, 45, 52);
+
+//
+// perfume
+//
+export const perfume200 = color(193, 199, 248);
+export const perfume700 = color(98, 106, 169);
+export const perfume900 = color(48, 56, 125);
+
+//
+// malibu
+//
+export const malibu200 = color(141, 178, 251);
+export const malibu700 = color(97, 139, 220);
+export const malibu900 = color(44, 84, 164);
+
+//
+// sun
+//
+export const sun500 = color(255, 220, 66);
+export const sun700 = color(131, 116, 36);
+export const sun900 = color(77, 67, 15);
+
+//
 // lavender
 //
 export const lavender000 = color(95, 100, 134);
+
+//
+// Opacity
+//
+export const weakOpacity: Opacity = 0.08;
+export const normalOpacity: Opacity = 0.4;
+export const strongOpacity: Opacity = 0.65;

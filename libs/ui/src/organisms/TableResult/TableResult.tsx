@@ -1,11 +1,15 @@
-import { FC } from 'react';
 import { css } from '@emotion/react';
+import { FC } from 'react';
 import { CodeResult, Table } from '..';
 import { TableData, TableHeader } from '../../atoms';
 import { TableHeaderRow, TableRow } from '../../molecules';
 import { table } from '../../styles';
 import { CodeResultProps } from '../../types';
-import { isTabularType, toTableHeaderType } from '../../utils';
+import {
+  defaultTableColor,
+  isTabularType,
+  toTableHeaderType,
+} from '../../utils';
 
 export const TableResult = ({
   parentType,
@@ -30,8 +34,11 @@ export const TableResult = ({
         <TableHeaderRow actionsColumn={false} readOnly>
           {columnNames?.map((columnName, index) => (
             <TableHeader
-              key={index}
               type={toTableHeaderType(columnTypes[index])}
+              key={index}
+              color={defaultTableColor}
+              isEditable={false}
+              showIcon={false}
             >
               {columnName}
             </TableHeader>
@@ -42,7 +49,12 @@ export const TableResult = ({
         {Array.from({ length: tableLength }, (_, rowIndex) => (
           <TableRow key={rowIndex} readOnly>
             {value.map((column, colIndex) => (
-              <TableData key={colIndex}>
+              <TableData
+                key={colIndex}
+                as="td"
+                isEditable={false}
+                showPlaceholder={false}
+              >
                 <div
                   css={[
                     css(table.getCellWrapperStyles(columnTypes[colIndex])),

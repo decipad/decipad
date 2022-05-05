@@ -1,15 +1,18 @@
+import { useStyle } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import { ComponentProps, FC } from 'react';
-import { Table as TableIcon } from '../../icons';
-import { CellInput } from '../../atoms/CellInput/CellInput';
-import { identifierNamePattern } from '../../utils/language';
+import { FC, PropsWithChildren } from 'react';
+import * as icons from '../../icons';
+import { cssVar, display, p16Bold, setCssVar } from '../../primitives';
 import { blockAlignment } from '../../styles';
+import { AvailableSwatchColor, UserIconKey } from '../../utils';
+import { IconPopover } from '../IconPopover/IconPopover';
 
 const tableTitleWrapper = css({
   alignItems: 'center',
   display: 'flex',
   gap: '9px',
   padding: `${blockAlignment.editorTable.paddingTop} 0 12px 0`,
+  lineBreak: 'unset',
 });
 
 const tableIconSizeStyles = css({
@@ -18,33 +21,56 @@ const tableIconSizeStyles = css({
   height: '16px',
 });
 
-type EditableTableCaptionProps = Pick<
-  ComponentProps<typeof CellInput>,
-  'onChange' | 'readOnly' | 'value'
->;
+const placeholderStyles = css(p16Bold, {
+  cursor: 'text',
 
-export const EditableTableCaption = ({
-  onChange,
-  readOnly,
-  value,
-}: EditableTableCaptionProps): ReturnType<FC> => {
+  // overlap content (blinking caret) and placeholder
+  display: 'grid',
+  '> span, ::before': {
+    gridArea: '1 / 1',
+  },
+
+  '&::before': {
+    ...display,
+    ...p16Bold,
+    ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+    pointerEvents: 'none',
+    content: 'attr(aria-placeholder)',
+    opacity: 0.5,
+  },
+});
+
+const editableTableCaptionStyles = css(p16Bold);
+type EditableTableCaptionProps = PropsWithChildren<{
+  empty?: boolean;
+}>;
+
+export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
+  empty,
+  children,
+}) => {
+  const { color = 'Catskill', icon = 'Table', setIcon, setColor } = useStyle();
+  const Icon = icons[icon as UserIconKey];
   return (
-    <caption>
-      <div css={tableTitleWrapper}>
-        <div css={tableIconSizeStyles}>
-          <TableIcon />
-        </div>
-        <CellInput
-          onChange={onChange}
-          placeholder="TableName"
-          readOnly={readOnly}
-          transform={(newValue) =>
-            newValue.match(identifierNamePattern)?.join('') ?? ''
+    <div css={tableTitleWrapper}>
+      <div contentEditable={false} css={tableIconSizeStyles}>
+        <IconPopover
+          color={color as AvailableSwatchColor}
+          trigger={
+            <div>
+              <Icon />
+            </div>
           }
-          variant="heading"
-          value={value}
+          onChangeIcon={setIcon}
+          onChangeColor={setColor}
         />
       </div>
-    </caption>
+      <div
+        aria-placeholder={empty ? 'TableName' : ''}
+        css={[editableTableCaptionStyles, placeholderStyles]}
+      >
+        {children}
+      </div>
+    </div>
   );
 };

@@ -44,6 +44,7 @@ export interface GetPadById_getPadById {
   id: string;
   name: string;
   myPermissionType: PermissionType;
+  icon: string | null;
   access: GetPadById_getPadById_access;
   workspace: GetPadById_getPadById_workspace;
 }

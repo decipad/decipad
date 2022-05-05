@@ -10,6 +10,7 @@
     "Buildable",
     "cacheable",
     "camelcase",
+    "colspan",
     "customerservice",
     "DECI",
     "dequal",
@@ -26,7 +27,9 @@
     "lambdawebsocket",
     "NEXTAUTH",
     "nrwl",
+    "rowspan",
     "Superadmins",
+    "Swappable",
     "testutils",
     "Topbar",
     "udecode"

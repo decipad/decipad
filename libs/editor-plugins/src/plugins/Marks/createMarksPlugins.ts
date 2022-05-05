@@ -1,16 +1,18 @@
 import {
+  allowsTextStyling,
+  getPathContainingSelection,
+} from '@decipad/editor-utils';
+import {
   createBoldPlugin,
   createCodePlugin,
+  createHighlightPlugin,
   createItalicPlugin,
   createStrikethroughPlugin,
   createUnderlinePlugin,
   PlatePlugin,
   WithRequired,
 } from '@udecode/plate';
-import {
-  allowsTextStyling,
-  getPathContainingSelection,
-} from '@decipad/editor-utils';
+import { createMagicNumberPlugin } from '../MagicNumber';
 
 export type StrictPlugin = WithRequired<
   PlatePlugin,
@@ -52,10 +54,20 @@ const strikethroughPlugin = () =>
 const inlineCodePlugin = () =>
   withHotkeyRestrictedToAllowedBlocks(createCodePlugin() as StrictPlugin);
 
+const highlightPlugin = () =>
+  withHotkeyRestrictedToAllowedBlocks(createHighlightPlugin() as StrictPlugin);
+
+const magicNumberPlugin = () =>
+  withHotkeyRestrictedToAllowedBlocks(
+    createMagicNumberPlugin() as StrictPlugin
+  );
+
 export const createMarksPlugins = (): StrictPlugin[] => [
   boldPlugin(),
   italicPlugin(),
   underlinePlugin(),
   inlineCodePlugin(),
   strikethroughPlugin(),
+  highlightPlugin(),
+  magicNumberPlugin(),
 ];

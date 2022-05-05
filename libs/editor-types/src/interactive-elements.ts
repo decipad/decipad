@@ -1,25 +1,23 @@
 import {
+  BaseElement,
   ELEMENT_FETCH,
   ELEMENT_INPUT,
-  ELEMENT_TABLE_INPUT,
   ELEMENT_PLOT,
-  Node,
-  BaseElement,
-  TableData,
+  ELEMENT_TABLE_INPUT,
   EmptyText,
+  Node,
   PlainText,
+  BlockElement,
 } from '.';
 import {
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
+  ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
 } from './element-kinds';
+import type { TableElement, TableInputElement } from './table';
 
-export interface TableElement extends BaseElement {
-  type: typeof ELEMENT_TABLE_INPUT;
-  children: [EmptyText];
-  tableData: TableData;
-}
+export type { TableElement };
 export interface FetchElement extends BaseElement {
   type: typeof ELEMENT_FETCH;
   children: [EmptyText];
@@ -58,28 +56,61 @@ export interface InputElement extends BaseElement {
   children: [EmptyText];
   value: string;
   variableName: string;
+  icon: string;
+  color: string;
 }
 
 export interface CaptionElement extends BaseElement {
   type: typeof ELEMENT_CAPTION;
   children: [PlainText];
+  icon: string;
+  color: string;
 }
 
 export interface ExpressionElement extends BaseElement {
   type: typeof ELEMENT_EXPRESSION;
   children: [PlainText];
 }
-export interface VariableDefinitionElement extends BaseElement {
-  type: typeof ELEMENT_VARIABLE_DEF;
-  children: [CaptionElement, ExpressionElement];
+
+export interface SliderElement extends BaseElement {
+  type: typeof ELEMENT_SLIDER;
+  max: number;
+  min: number;
+  step: number;
+  value: number;
+  children: [EmptyText];
 }
 
+interface VariableBaseElement<V extends string, T extends BlockElement>
+  extends BaseElement {
+  type: typeof ELEMENT_VARIABLE_DEF;
+  variant: V;
+  children: [CaptionElement, T];
+}
+
+export type VariableExpressionElement = VariableBaseElement<
+  'expression',
+  ExpressionElement
+>;
+
+export type VariableSliderElement = VariableBaseElement<
+  'slider',
+  SliderElement
+>;
+
+export type VariableDefinitionElement =
+  | VariableExpressionElement
+  | VariableSliderElement;
+
 export type InteractiveElement =
+  | TableInputElement
   | TableElement
   | FetchElement
   | PlotElement
   | InputElement
   | VariableDefinitionElement;
+
+export type VariableElement = VariableDefinitionElement | VariableSliderElement;
 
 export const interactiveElementKinds: ReadonlyArray<
   InteractiveElement['type']

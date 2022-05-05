@@ -23,15 +23,15 @@ import {
   RemovePadVariables,
   REMOVE_PAD,
 } from '@decipad/queries';
-import { useToast } from '@decipad/toast';
 import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
+import { useToast } from '@decipad/toast';
 import { Dashboard, NotebookList, NotebookListPlaceholder } from '@decipad/ui';
 import { sortBy } from 'ramda';
 import { FC, useCallback, useContext, useState } from 'react';
 import { useHistory } from 'react-router-dom';
 import { SideMenu } from '../components/SideMenu';
 import { Topbar } from '../components/Topbar';
-import { encode as encodeVanityUrlComponent } from '../lib/vanityUrlComponent';
+import { parseIconColorFromIdentifier } from '../lib/parseIconColorFromIdentifier';
 
 export function Workspace(): ReturnType<FC> {
   const { workspaceId } = useRouteParams(workspaces({}).workspace);
@@ -81,13 +81,9 @@ export function Workspace(): ReturnType<FC> {
         if (!creation) {
           throw new Error('No notebook creation result');
         }
-        const newPad = creation.createPad;
+        const notebook = creation.createPad;
         toast('Notebook created successfully', 'success');
-        history.push(
-          notebooks({}).notebook({
-            notebookId: encodeVanityUrlComponent('', newPad.id),
-          }).$
-        );
+        history.push(notebooks({}).notebook({ notebook }).$);
         clientEvent({ type: 'action', action: 'notebook created' });
       } catch (err) {
         toast(`Error creating notebook: ${(err as Error).message}`, 'error');
@@ -157,17 +153,21 @@ export function Workspace(): ReturnType<FC> {
               notebooks={sortBy(
                 (item) => -Date.parse(item.createdAt),
                 data.getWorkspaceById.pads.items
-              ).map((notebook) => ({
-                ...notebook,
-                href: notebooks({}).notebook({
-                  notebookId: encodeVanityUrlComponent(
-                    notebook.name,
-                    notebook.id
-                  ),
-                }).$,
-                exportHref: `/api/pads/${notebook.id}/export`,
-                exportFileName: `notebook-${notebook.id}.json`,
-              }))}
+              ).map((notebook) => {
+                const { newIcon, newIconColor, ok } =
+                  parseIconColorFromIdentifier(notebook?.icon);
+
+                const icon = ok && newIcon ? newIcon : 'Rocket';
+                const iconColor =
+                  ok && newIconColor ? newIconColor : 'Catskill';
+                return {
+                  ...notebook,
+                  icon,
+                  iconColor,
+                  exportHref: `/api/pads/${notebook.id}/export`,
+                  exportFileName: `notebook-${notebook.id}.json`,
+                };
+              })}
               onCreateNotebook={handleCreateNotebook}
               onDuplicate={handleDuplicateNotebook}
               onDelete={handleDeleteNotebook}

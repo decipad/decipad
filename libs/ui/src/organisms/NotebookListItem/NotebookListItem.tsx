@@ -1,11 +1,12 @@
+import { notebooks } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { IconButton } from '../../atoms';
-import { Ellipsis, Table } from '../../icons';
+import * as icons from '../../icons';
 import { NotebookListItemActions } from '../../molecules';
 import {
-  black,
+  offBlack,
   cssVar,
   p13Regular,
   p14Medium,
@@ -14,7 +15,12 @@ import {
   transparency,
 } from '../../primitives';
 import { notebookList } from '../../styles';
-import { Anchor } from '../../utils';
+import {
+  Anchor,
+  AvailableSwatchColor,
+  baseSwatches,
+  UserIconKey,
+} from '../../utils';
 
 const { gridStyles } = notebookList;
 const styles = css(gridStyles, {
@@ -34,16 +40,22 @@ const iconStyles = css({
   height: '38px',
 
   display: 'grid',
-  gridTemplateColumns: '14px',
+  placeItems: 'center',
   justifyContent: 'center',
   alignContent: 'center',
+  gridTemplateColumns: '14px',
+
+  '> svg': {
+    height: '18px',
+    width: '18px',
+  },
 
   border: `1px solid ${cssVar('strongHighlightColor')}`,
   borderRadius: '4px',
   backgroundColor: cssVar('backgroundColor'),
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
 
-  boxShadow: `0px 2px 24px -4px ${transparency(black, 0.08).rgba}`,
+  boxShadow: `0px 2px 24px -4px ${transparency(offBlack, 0.08).rgba}`,
 });
 const nameStyles = css({
   gridArea: 'title',
@@ -88,11 +100,11 @@ const actionsStyles = css({
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
 });
 
-interface NotebookListItemProps {
+type NotebookListItemProps = {
+  readonly id: string;
   readonly name: string;
   readonly description?: string;
 
-  readonly href: string;
   readonly exportHref: string;
   readonly exportFileName: string;
 
@@ -100,25 +112,33 @@ interface NotebookListItemProps {
   readonly toggleActionsOpen?: () => void;
   readonly onDuplicate?: () => void;
   readonly onDelete?: () => void;
-}
+  readonly icon: UserIconKey;
+  readonly iconColor: AvailableSwatchColor;
+};
 export const NotebookListItem = ({
+  id,
   name,
   description,
-  href,
   exportHref,
   exportFileName,
   actionsOpen = false,
   toggleActionsOpen = noop,
   onDuplicate = noop,
   onDelete = noop,
+  icon = 'Rocket',
+  iconColor = 'Catskill',
 }: NotebookListItemProps): ReturnType<FC> => {
+  const Icon = icons[icon];
+
+  const href = notebooks({}).notebook({ notebook: { id, name } }).$;
+
   return (
     <div css={{ position: 'relative' }}>
       <Anchor href={href} css={styles}>
-        <div css={iconStyles}>
-          <span>
-            <Table />
-          </span>
+        <div
+          css={[iconStyles, { backgroundColor: baseSwatches[iconColor].rgb }]}
+        >
+          <Icon />
         </div>
         <strong
           css={[
@@ -142,7 +162,7 @@ export const NotebookListItem = ({
           ]}
         >
           <IconButton roundedSquare onClick={toggleActionsOpen}>
-            <Ellipsis />
+            <icons.Ellipsis />
           </IconButton>
         </div>
       </Anchor>

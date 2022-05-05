@@ -18,6 +18,7 @@ import {
   MARK_CODE,
   MARK_ITALIC,
   MARK_STRIKETHROUGH,
+  MARK_HIGHLIGHT,
   MARK_UNDERLINE,
   PlateComponent,
 } from '@decipad/editor-types';
@@ -31,6 +32,7 @@ import {
   Divider,
   Heading1,
   Heading2,
+  Highlight,
   Italic,
   ListItem,
   ListItemContent,
@@ -41,19 +43,20 @@ import {
   Underline,
   UnorderedList,
 } from '@decipad/editor-components';
+import { Computer } from '@decipad/language';
 
 export type PlateComponents = Partial<
   Record<ElementKind | MarkKind, PlateComponent>
 >;
 
-export const components: PlateComponents = {
+export const components = (computer: Computer): PlateComponents => ({
   // Headings
   [ELEMENT_H1]: Title,
   [ELEMENT_H2]: Heading1,
   [ELEMENT_H3]: Heading2,
 
   // Text blocks
-  [ELEMENT_PARAGRAPH]: SlashCommandsParagraph,
+  [ELEMENT_PARAGRAPH]: SlashCommandsParagraph(computer),
   [ELEMENT_BLOCKQUOTE]: Blockquote,
   [ELEMENT_CALLOUT]: Callout,
   [ELEMENT_HR]: Divider,
@@ -74,4 +77,5 @@ export const components: PlateComponents = {
   [MARK_STRIKETHROUGH]: Strikethrough,
   [MARK_ITALIC]: Italic,
   [MARK_CODE]: Code,
-};
+  [MARK_HIGHLIGHT]: Highlight,
+});

@@ -6,7 +6,15 @@ type ColorId = Exclude<
   keyof typeof import('./color'),
   'color' | 'transparency'
 >;
+
+const wrapperStyle = {
+  display: 'grid',
+  gridGap: '5px',
+  gridTemplateColumns: '100px 100px 100px',
+};
+
 const colorNames: Record<ColorId, string> = {
+  offBlack: 'Off-Black',
   black: 'Black',
   white: 'White',
   offWhite: 'Off-White',
@@ -82,27 +90,48 @@ const colorNames: Record<ColorId, string> = {
   blue800: 'Blue 800',
   blue900: 'Blue 900',
 
+  sulu700: 'Color Swatch Sulu 700',
+  sulu900: 'Color Swatch Sulu 900',
+
+  pink200: 'Color Swatch Rose 200',
+  pink700: 'Color Swatch Rose 700',
+  pink900: 'Color Swatch Rose 900',
+
+  perfume200: 'Color Swatch Perfume 200',
+  perfume700: 'Color Swatch Perfume 700',
+  perfume900: 'Color Swatch Perfume 900',
+
+  malibu200: 'Color Swatch Malibu 200',
+  malibu700: 'Color Swatch Malibu 700',
+  malibu900: 'Color Swatch Malibu 900',
+
+  sun500: 'Color Swatch Sun 500',
+  sun700: 'Color Swatch Sun 700',
+  sun900: 'Color Swatch Sun 900',
+
   lavender000: 'Lavender 000',
+
+  normalOpacity: 'Normal Opacity',
+  weakOpacity: 'Weak Opacity',
+  strongOpacity: 'Strong Opacity',
 };
 export default {
   title: 'Primitives / Color',
-  argTypes: {
-    color: {
-      control: { type: 'select', labels: colorNames },
-      options: Object.keys(colorNames),
-      mapping: colors,
-      defaultValue: 'white',
-    },
-  },
 } as Meta;
 
-export const Normal: Story<{ color: OpaqueColor }> = ({ color }) => (
-  <div
-    role="presentation"
-    css={{
-      width: '100%',
-      height: '100%',
-      backgroundColor: color.rgb,
-    }}
-  />
+export const Normal: Story = () => (
+  <div style={wrapperStyle}>
+    {Object.keys(colorNames).map((colorName) => (
+      <div
+        role="presentation"
+        css={{
+          width: '100px',
+          height: '24px',
+          backgroundColor: (colors[colorName as ColorId] as OpaqueColor).rgb,
+        }}
+      >
+        {colorName}
+      </div>
+    ))}
+  </div>
 );

@@ -16,7 +16,7 @@ import {
   insertCodeLineBelow,
   insertDividerBelow,
 } from '@decipad/editor-utils';
-import { insertInputBelow } from './input';
+import { insertInputBelow, insertSliderInputBelow } from './input';
 import { insertPlotBelow } from './plot';
 import { insertTableBelow } from './table';
 
@@ -26,11 +26,20 @@ type SlashCommandHandler = Exclude<
 >;
 export type SlashCommand = Parameters<SlashCommandHandler>[0];
 
-export const execute = (
-  editor: TEditor,
-  path: Path,
-  command: SlashCommand
-): void => {
+export type GetAvailableIdentifier = (prefix: string, start: number) => string;
+export interface ExecuteProps {
+  editor: TEditor;
+  path: Path;
+  command: SlashCommand;
+  getAvailableIdentifier: GetAvailableIdentifier;
+}
+
+export const execute = ({
+  command,
+  editor,
+  path,
+  getAvailableIdentifier,
+}: ExecuteProps): void => {
   switch (command) {
     case 'calculation-block':
       insertCodeLineBelow(editor, path);
@@ -38,8 +47,11 @@ export const execute = (
     case 'input':
       insertInputBelow(editor, path);
       break;
+    case 'slider':
+      insertSliderInputBelow(editor, path);
+      break;
     case 'table':
-      insertTableBelow(editor, path);
+      insertTableBelow(editor, path, getAvailableIdentifier);
       break;
     case 'plot':
       insertPlotBelow(editor, path);

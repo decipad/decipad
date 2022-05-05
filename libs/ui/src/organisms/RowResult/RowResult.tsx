@@ -1,11 +1,15 @@
-import { FC } from 'react';
 import { css } from '@emotion/react';
+import { FC } from 'react';
+import { CodeResult, Table } from '..';
 import { TableData, TableHeader } from '../../atoms';
 import { TableHeaderRow, TableRow } from '../../molecules';
-import { CodeResult, Table } from '..';
 import { table } from '../../styles';
 import { CodeResultProps } from '../../types';
-import { isTabularType, toTableHeaderType } from '../../utils';
+import {
+  defaultTableColor,
+  isTabularType,
+  toTableHeaderType,
+} from '../../utils';
 
 export const RowResult = ({
   parentType,
@@ -16,11 +20,13 @@ export const RowResult = ({
   return (
     <Table border={isTabularType(parentType) ? 'inner' : 'all'}>
       <thead>
-        <TableHeaderRow readOnly>
+        <TableHeaderRow readOnly actionsColumn={false}>
           {rowCellNames.map((columnName, colIndex) => (
             <TableHeader
-              key={colIndex}
               type={toTableHeaderType(rowCellTypes[colIndex])}
+              key={colIndex}
+              color={defaultTableColor}
+              showIcon={false}
             >
               {columnName}
             </TableHeader>
@@ -31,7 +37,7 @@ export const RowResult = ({
         <TableRow readOnly>
           {value.map((col, colIndex) => {
             return (
-              <TableData key={colIndex}>
+              <TableData as="td" key={colIndex} showPlaceholder={false}>
                 <div
                   css={[
                     css(table.getCellWrapperStyles(rowCellTypes[colIndex])),

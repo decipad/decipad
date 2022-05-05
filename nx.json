@@ -163,9 +163,6 @@
     "feature-flags": {
       "tags": []
     },
-    "slate-react-utils": {
-      "tags": []
-    },
     "editor-plugins": {
       "tags": []
     },
@@ -179,6 +176,9 @@
       "tags": []
     },
     "editor-variable-def": {
+      "tags": []
+    },
+    "editor-table": {
       "tags": []
     },
     "toast": {

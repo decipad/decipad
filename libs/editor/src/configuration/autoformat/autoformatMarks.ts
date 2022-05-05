@@ -1,7 +1,9 @@
 import {
   MARK_BOLD,
   MARK_CODE,
+  MARK_HIGHLIGHT,
   MARK_ITALIC,
+  MARK_MAGICNUMBER,
   MARK_STRIKETHROUGH,
   MARK_UNDERLINE,
 } from '@decipad/editor-types';
@@ -67,6 +69,18 @@ export const autoformatMarks: AutoformatRule[] = [
     mode: 'mark',
     type: MARK_CODE,
     match: '`',
+    query: doesSelectionAllowTextStyling,
+  },
+  {
+    mode: 'mark',
+    type: MARK_HIGHLIGHT,
+    match: '==',
+    query: doesSelectionAllowTextStyling,
+  },
+  {
+    mode: 'mark',
+    type: MARK_MAGICNUMBER,
+    match: '%',
     query: doesSelectionAllowTextStyling,
   },
 ];

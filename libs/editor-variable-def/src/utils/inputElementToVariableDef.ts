@@ -13,11 +13,14 @@ export const inputElementToVariableDef = (
   return {
     id: inputElement.id,
     type: ELEMENT_VARIABLE_DEF,
+    variant: 'expression',
     children: [
       {
         id: nanoid(),
         type: ELEMENT_CAPTION,
         children: [{ text: inputElement.variableName || '' }],
+        icon: inputElement.icon,
+        color: inputElement.color,
       },
       {
         id: nanoid(),
