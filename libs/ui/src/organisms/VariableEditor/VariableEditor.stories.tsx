@@ -1,10 +1,10 @@
-import { ComponentProps } from 'react';
 import { Meta, Story } from '@storybook/react';
+import { ComponentProps } from 'react';
 import { VariableEditor } from './VariableEditor';
 import { Caption, Expression, VariableSlider } from '../../molecules';
 
 export default {
-  title: 'Organisms / Editor / Variable Editor',
+  title: 'Organisms / Editor / Input / Expression Editor',
   component: VariableEditor,
 } as Meta;
 
