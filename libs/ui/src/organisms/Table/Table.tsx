@@ -1,5 +1,6 @@
 import { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
+import { ConnectDropTarget } from 'react-dnd';
 import { cssVar } from '../../primitives';
 import { tableRowCounter } from '../../utils';
 
@@ -14,7 +15,6 @@ const tableBaseStyles = css({
   borderSpacing: '0',
   tableLayout: 'fixed',
   counterReset: tableRowCounter,
-  marginRight: '20px',
 });
 
 // Top border and border-radius, applied to table headers if they exist or to the first table row.
@@ -64,15 +64,18 @@ const allBorderStyles = css(innerBorderStyles, {
 type Border = 'all' | 'inner';
 
 interface TableProps {
-  border?: Border;
-  children?: ReactNode;
+  readonly border?: Border;
+  readonly children?: ReactNode;
+  readonly dropRef?: ConnectDropTarget;
 }
 
 export const Table = ({
   border: b = 'all',
   children,
+  dropRef,
 }: TableProps): ReturnType<FC> => (
   <table
+    ref={dropRef}
     css={[
       tableBaseStyles,
       b === 'all' && [borderRadiusStyles, allBorderStyles],
