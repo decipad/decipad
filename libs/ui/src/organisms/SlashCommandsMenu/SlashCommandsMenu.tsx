@@ -175,6 +175,7 @@ const styles = css({
   display: 'grid',
   gridTemplateColumns: 'fit-content(75vw)',
   padding: '12px',
+  // marginTop: '30px', // Important! Otherwise cursor will jump back. See https://linear.app/decipad/issue/ENG-767/when-the-first-thing-typed-into-a-document-is-a-slash-command-the
 
   backgroundColor: cssVar('backgroundColor'),
   border: `1px solid ${cssVar('strongHighlightColor')}`,
