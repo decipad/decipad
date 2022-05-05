@@ -12,7 +12,7 @@ import {
   setCssVar,
   transparency,
 } from '../../primitives';
-import { InteractiveInputMenu } from '../InteractiveInputMenu/InteractiveInputMenu';
+import { InteractiveInputMenu, VariableSliderMenu } from '..';
 import { AvailableSwatchColor, baseSwatches } from '../../utils';
 
 const leftBarSize = 6;
@@ -82,17 +82,33 @@ const addNewWrapperStyles = css({
   marginLeft: '12px',
 });
 
-interface InteractiveProps
-  extends Pick<ComponentProps<typeof AddNew>, 'onAdd'> {
+type InteractiveProps = Pick<ComponentProps<typeof AddNew>, 'onAdd'> & {
   children?: ReactNode;
   color?: AvailableSwatchColor;
-  readOnly?: boolean;
   onConvert?: () => void;
   onCopy?: () => void;
   onDelete?: () => void;
-}
+  readOnly?: boolean;
+} & (
+    | {
+        // By marking this variant as optional, when not provided it will be assumed as the default.
+        variant?: 'expression';
+        onChangeMax?: never;
+        onChangeMin?: never;
+        onChangeStep?: never;
+      }
+    | {
+        variant: 'slider';
+        onChangeMax?: ComponentProps<typeof VariableSliderMenu>['onChangeMax'];
+        onChangeMin?: ComponentProps<typeof VariableSliderMenu>['onChangeMin'];
+        onChangeStep?: ComponentProps<
+          typeof VariableSliderMenu
+        >['onChangeStep'];
+      }
+  );
 
 export const VariableEditor = ({
+  variant,
   children,
   onAdd,
   readOnly = false,
@@ -100,8 +116,25 @@ export const VariableEditor = ({
   onConvert = noop,
   onCopy = noop,
   onDelete = noop,
+  onChangeMax,
+  onChangeMin,
+  onChangeStep,
 }: InteractiveProps): ReturnType<FC> => {
   const childrenArray = Children.toArray(children);
+
+  const trigger = (
+    <button css={buttonWrapperStyles}>
+      <Ellipsis />
+    </button>
+  );
+
+  const baseMenuProps = {
+    onConvert,
+    onCopy,
+    onDelete,
+    trigger,
+  };
+
   return (
     <div css={spacingStyles}>
       <div css={wrapperStyles(baseSwatches[color].rgb)}>
@@ -111,16 +144,15 @@ export const VariableEditor = ({
               {childrenArray[0]}
             </div>
             <div contentEditable={false} css={iconWrapperStyles}>
-              <InteractiveInputMenu
-                onConvert={onConvert}
-                onCopy={onCopy}
-                onDelete={onDelete}
-                trigger={
-                  <button css={buttonWrapperStyles}>
-                    <Ellipsis />
-                  </button>
-                }
-              />
+              {variant === 'slider' && (
+                <VariableSliderMenu
+                  {...baseMenuProps}
+                  onChangeMax={onChangeMax}
+                  onChangeMin={onChangeMin}
+                  onChangeStep={onChangeStep}
+                />
+              )}
+              {variant == null && <InteractiveInputMenu {...baseMenuProps} />}
             </div>
           </div>
           {childrenArray[1]}
