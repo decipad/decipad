@@ -36,4 +36,4 @@ A notebook can be a digital textbook or you can type `/` to add [widgets](/block
 # Learn More:
 
 - [Notebooks 101](/notebook/notebooks-101)
-- [Explore Numbers and Data](/quick-start/explore-numbers-and-data)
+- [Explore Numbers and Data](/notebook/explore-numbers-and-data)
