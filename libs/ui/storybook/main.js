@@ -4,4 +4,6 @@ const rootMain = require('../../../storybook/main');
 // rootMain.addons.push('');
 rootMain.stories.push('../src/**/*.stories.@(js|jsx|ts|tsx)');
 
+rootMain.stories.push('../../editor/src/*.stories.@(js|jsx|ts|tsx)');
+
 module.exports = rootMain;
