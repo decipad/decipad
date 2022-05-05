@@ -18,6 +18,6 @@ Then, you can add a magic number to a paragraph using `%`the-variable-you-previo
 
 ![ezgif-5-d38e916afb](https://user-images.githubusercontent.com/12210180/166690768-26c0d9a8-e08d-4666-9243-eecc8f8f095b.gif)
 
-Check how every time the variable value changes, the magic number updates. Each time you or someone adjusts the notebook model, these will reflect these changes.
+Check how every time the variable value changes, the magic number updates. Each time you or someone adjusts the notebook model, the magic numbers will update.
 
 How do you see yourself using this feature in your notebook?
