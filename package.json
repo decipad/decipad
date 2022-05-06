@@ -311,7 +311,6 @@
     "postcss": "^8.3.5",
     "prettier": "2.6.2",
     "proper-lockfile": "^4.1.2",
-    "puppeteer": "^13.7.0",
     "react-dnd-test-backend": "^15.1.2",
     "react-dnd-test-utils": "^15.1.2",
     "realpath": "^2.0.0",
