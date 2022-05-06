@@ -3,9 +3,6 @@ import {
   ELEMENT_LIC,
   ELEMENT_PARAGRAPH,
   ELEMENT_BLOCKQUOTE,
-  ELEMENT_H1,
-  ELEMENT_H2,
-  ELEMENT_H3,
 } from '@decipad/editor-types';
 import { getNode, insertNodes, TEditor, TElement } from '@udecode/plate';
 import { Editor, Path, Transforms } from 'slate';
@@ -32,9 +29,6 @@ const BLOCKS_ALLOWING_TEXT_STYLING: ReadonlyArray<ElementKind> = [
   ELEMENT_PARAGRAPH,
   ELEMENT_LIC,
   ELEMENT_BLOCKQUOTE,
-  ELEMENT_H1,
-  ELEMENT_H2,
-  ELEMENT_H3,
 ];
 export const allowsTextStyling = (
   editor: Editor,
