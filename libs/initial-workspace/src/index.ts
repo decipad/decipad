@@ -8,7 +8,7 @@ export const initialWorkspace = {
       content: gettingStarted,
     },
     {
-      title: 'Weekend Trip -  Example Notebook',
+      title: 'Weekend Trip - Example Notebook',
       content: tutorialNotebook,
     },
   ],
