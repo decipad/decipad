@@ -26,4 +26,4 @@ Discover the fundamental concepts:
 
 - [Conditions](conditions)
 
-- [Functions](functions)
+- [Formulas](formulas)
