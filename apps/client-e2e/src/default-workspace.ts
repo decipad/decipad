@@ -9,9 +9,11 @@ describe('Default workspace', () => {
     await waitForExpect(async () => {
       const pads = await getPadList();
       expect(pads).toMatchObject(
-        initialWorkspace.notebooks.map((notebook) => ({
-          name: notebook.title,
-        }))
+        initialWorkspace.notebooks
+          .map((notebook) => ({
+            name: notebook.title,
+          }))
+          .reverse()
       );
     });
   });
