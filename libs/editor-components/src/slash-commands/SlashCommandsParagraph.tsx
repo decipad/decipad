@@ -1,24 +1,17 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 import { useWindowListener } from '@decipad/react-utils';
 import { ClientEventsContext } from '@decipad/client-events';
-import { useEditorState } from '@udecode/plate';
+import { isCollapsed, useEditorState, usePlateSelection } from '@udecode/plate';
 import { organisms } from '@decipad/ui';
 import { PlateComponent } from '@decipad/editor-types';
 import { Paragraph } from '@decipad/editor-components';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { Node } from 'slate';
+import { Editor, Node, Transforms } from 'slate';
 import { useFocused, useSelected } from 'slate-react';
-import { css } from '@emotion/react';
 import { Computer } from '@decipad/language';
 import { findPath } from '@decipad/editor-utils';
+import { dequal } from 'dequal';
 import { execute } from '../utils/slashCommands';
-
-const slashCommandWrapperStyles = css({
-  position: 'absolute',
-  zIndex: 1,
-  // To prevent blurring the editor when clicking around in the menu
-  userSelect: 'none',
-});
 
 export const SlashCommandsParagraph =
   (computer: Computer): PlateComponent =>
@@ -56,39 +49,11 @@ export const SlashCommandsParagraph =
     const showSlashCommands =
       selected && focused && !menuSuppressed && search !== undefined;
 
-    // offset management
-    const paragraphRef = useRef<HTMLParagraphElement>(null);
     const menuRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
       menuRef.current?.scrollIntoView({ block: 'nearest' });
     }, [showSlashCommands, search]);
 
-    const [leftOffset, setLeftOffset] = useState('400px');
-    const [topOffset, setTopOffset] = useState('400px');
-    const paragraphXOffset = paragraphRef.current?.getBoundingClientRect().x;
-    useEffect(() => {
-      const xOffset = `${
-        Math.round(paragraphRef.current?.getBoundingClientRect().x || 30) - 30
-      }px`;
-      if (xOffset !== leftOffset) {
-        setLeftOffset(xOffset);
-      }
-      const yOffset = `${
-        Math.round(paragraphRef.current?.getBoundingClientRect().y || 400) - 100
-      }px`;
-      if (yOffset !== topOffset) {
-        setTopOffset(yOffset);
-      }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [
-      leftOffset,
-      topOffset,
-      paragraphRef.current,
-      paragraphXOffset,
-      showSlashCommands,
-    ]);
-
-    // key management
     const onKeyDown = useCallback(
       (event: KeyboardEvent) => {
         if (showSlashCommands && !event.shiftKey) {
@@ -105,48 +70,57 @@ export const SlashCommandsParagraph =
     );
     useWindowListener('keydown', onKeyDown, true);
 
+    const selection = usePlateSelection();
+
+    useEffect(() => {
+      if (showSlashCommands && elementPath && isCollapsed(selection)) {
+        const endPoint = Editor.end(editor, elementPath);
+        if (!dequal(selection?.focus, endPoint)) {
+          Transforms.setSelection(editor, {
+            focus: endPoint,
+            anchor: endPoint,
+          });
+        }
+      }
+    }, [editor, elementPath, selection, selection?.focus, showSlashCommands]);
+
     if (!elementPath) {
       return <></>;
     }
 
     if (showSlashCommands) {
       return (
-        <>
-          <div>
-            <Paragraph {...props} paragraphRef={paragraphRef} />
+        <Paragraph {...props}>
+          {props.children}
+          <div
+            ref={menuRef}
+            contentEditable={false}
+            css={{
+              position: 'absolute',
+              zIndex: 1,
+              // To prevent blurring the editor when clicking around in the menu
+              userSelect: 'none',
+            }}
+          >
+            <organisms.SlashCommandsMenu
+              onExecute={(command) => {
+                execute({
+                  editor,
+                  path: elementPath,
+                  command,
+                  getAvailableIdentifier:
+                    computer.getAvailableIdentifier.bind(computer),
+                });
+                clientEvent({
+                  type: 'action',
+                  action: 'slash command',
+                  props: { command },
+                });
+              }}
+              search={search}
+            />
           </div>
-          <div>
-            <div
-              ref={menuRef}
-              contentEditable={false}
-              css={[
-                slashCommandWrapperStyles,
-                {
-                  top: topOffset,
-                  left: leftOffset,
-                },
-              ]}
-            >
-              <organisms.SlashCommandsMenu
-                onExecute={(command) => {
-                  execute({
-                    editor,
-                    path: elementPath,
-                    command,
-                    getAvailableIdentifier:
-                      computer.getAvailableIdentifier.bind(computer),
-                  });
-                  clientEvent({
-                    type: 'action',
-                    action: 'slash command',
-                    props: { command },
-                  });
-                }}
-                search={search}
-              />
-            </div>
-          </div>
-        </>
+        </Paragraph>
       );
     }
 

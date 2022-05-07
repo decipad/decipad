@@ -1,14 +1,14 @@
-import { useStyle } from '@decipad/react-contexts';
+import { PlateComponentAttributes } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { Children, FC, ReactNode } from 'react';
+import { Children, FC, ReactNode, useContext } from 'react';
 import { Create } from '../../icons';
 import { strongOpacity, transparency } from '../../primitives';
 import { table } from '../../styles';
 import {
   AvailableSwatchColor,
   baseSwatches,
-  defaultTableColor,
+  TableStyleContext,
 } from '../../utils';
 
 const createColumnThStyles = css({
@@ -36,6 +36,7 @@ interface TableHeaderRowProps {
   readonly actionsColumn?: boolean;
   readonly onAddColumn?: () => void;
   readonly readOnly?: boolean;
+  readonly attributes?: PlateComponentAttributes;
 }
 
 export const TableHeaderRow = ({
@@ -43,10 +44,12 @@ export const TableHeaderRow = ({
   actionsColumn = true,
   onAddColumn = noop,
   readOnly = false,
+  attributes,
 }: TableHeaderRowProps): ReturnType<FC> => {
-  const { color = defaultTableColor } = useStyle();
+  const { color } = useContext(TableStyleContext);
   return (
     <tr
+      {...attributes}
       css={{
         display: 'grid',
         gridTemplate: table.rowTemplate(

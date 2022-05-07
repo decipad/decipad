@@ -1,10 +1,9 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import {
-  black,
-  cssVar,
   grey200,
   normalOpacity,
+  offBlack,
   OpaqueColor,
   setCssVar,
   transparency,
@@ -12,7 +11,7 @@ import {
 import { baseSwatches } from '../../utils';
 
 const buttonStyles = css({
-  ...setCssVar('currentTextColor', black.rgb),
+  ...setCssVar('currentTextColor', offBlack.rgb),
   width: '24px',
   height: '24px',
   borderRadius: '4px',
@@ -28,7 +27,6 @@ const iconSize = css({
   '> svg > rect': {
     fill: 'none',
   },
-  '> svg > *': { stroke: cssVar('normalTextColor') },
 });
 
 type IconButtonProps = {
