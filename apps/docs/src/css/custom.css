@@ -83,6 +83,22 @@ p {
   padding: 48px;
 }
 
+/* ul */
+ul {
+  max-width: 652px;
+}
+
+/* Admonition*/
+.admonition {
+  max-width: 652px;
+}
+
+/* code*/
+
+.codeBlockContainer__-_-node_modules-\@docusaurus-theme-classic-lib-next-theme-CodeBlock-styles-module {
+  max-width: 652px;
+}
+
 div.markdown a {
   text-decoration: underline;
 }
