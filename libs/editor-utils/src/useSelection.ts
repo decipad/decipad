@@ -15,6 +15,9 @@ export const useSelection = (): Selection => {
       }
       onChange();
     };
+    return () => {
+      editor.onChange = onChange;
+    };
   }, [editor, selection]);
 
   return selection;
