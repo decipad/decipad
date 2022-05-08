@@ -5,11 +5,17 @@ import { Element as SlateElement } from 'slate';
 import { create as createContent } from '../pad-content';
 import { create as createPad } from './create';
 
-export async function importDoc(
-  workspaceId: string,
-  source: string,
-  user: User
-): Promise<PadRecord> {
+export interface ImportDocProps {
+  workspaceId: string;
+  source: string;
+  user: User;
+}
+
+export async function importDoc({
+  workspaceId,
+  source,
+  user,
+}: ImportDocProps): Promise<PadRecord> {
   let doc: Element[] | undefined;
   try {
     const root = JSON.parse(source);

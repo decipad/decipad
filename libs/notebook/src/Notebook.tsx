@@ -10,6 +10,7 @@ import {
 } from '@decipad/react-contexts';
 import { Computer } from '@decipad/language';
 import { OnLoadedCallback } from '@decipad/docsync';
+import { PlateEditor } from '@udecode/plate';
 
 const LOAD_REMOTELY_TIMEOUT_MS = 5_000;
 
@@ -19,6 +20,7 @@ export interface NotebookProps {
   icon: ReactNode;
   topbar: ReactNode;
   secret?: string;
+  onEditor: (editor: PlateEditor) => void;
 }
 
 export const Notebook = ({
@@ -27,6 +29,7 @@ export const Notebook = ({
   icon,
   secret,
   topbar,
+  onEditor,
 }: NotebookProps) => {
   // Computer
   const [computer] = useState(() => new Computer());
@@ -72,6 +75,10 @@ export const Notebook = ({
     onError: captureException,
     onLoaded,
   });
+
+  useEffect(() => {
+    onEditor(editor);
+  }, [editor, onEditor]);
 
   return (
     <ComputerContextProvider computer={computer}>

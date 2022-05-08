@@ -26,12 +26,16 @@ import {
 import Head from 'next/head';
 import { useHistory } from 'react-router-dom';
 import { Notebook } from '@decipad/notebook';
+import { PlateEditor } from '@udecode/plate';
+import { serializeDocument } from '@decipad/editor-utils';
 import { parseIconColorFromIdentifier } from '../lib/parseIconColorFromIdentifier';
 
 type Icon = ComponentProps<typeof EditorIcon>['icon'];
 type IconColor = ComponentProps<typeof EditorIcon>['color'];
 
 export const NotebookRoute = (): ReturnType<FC> => {
+  const [editor, setEditor] = useState<PlateEditor | undefined>();
+
   const history = useHistory();
 
   const {
@@ -134,10 +138,19 @@ export const NotebookRoute = (): ReturnType<FC> => {
   const onDuplicateNotebook = useCallback(async () => {
     const [firstWorkspace] =
       workspaces ?? (await fetchWorkspaces({ asdf: 42 })).data.workspaces;
+
+    if (!editor) {
+      return;
+    }
+    const duplicateParams = {
+      id: notebookId,
+      targetWorkspace: firstWorkspace.id,
+      document: serializeDocument(editor),
+    };
     const { errors } = await duplicateNotebook({
       // This callback cannot run from a render where notebook is not defined
       // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-      variables: { id: notebook!.id, targetWorkspace: firstWorkspace.id },
+      variables: duplicateParams,
     });
 
     if (errors) {
@@ -149,9 +162,10 @@ export const NotebookRoute = (): ReturnType<FC> => {
     );
   }, [
     duplicateNotebook,
+    editor,
     fetchWorkspaces,
     history,
-    notebook,
+    notebookId,
     toast,
     workspaces,
   ]);
@@ -163,6 +177,7 @@ export const NotebookRoute = (): ReturnType<FC> => {
   if (!notebook) {
     return <ErrorPage Heading="h1" wellKnown="404" authenticated />;
   }
+
   return (
     <>
       <Head>
@@ -174,6 +189,7 @@ export const NotebookRoute = (): ReturnType<FC> => {
         notebookId={notebookId}
         readOnly={readOnly}
         secret={secret}
+        onEditor={setEditor}
         icon={
           <EditorIcon
             readOnly={readOnly}

@@ -12,6 +12,9 @@
       "path": "../../libs/editor"
     },
     {
+      "path": "../../libs/editor-utils"
+    },
+    {
       "path": "../../libs/editor-plugins"
     },
     {
