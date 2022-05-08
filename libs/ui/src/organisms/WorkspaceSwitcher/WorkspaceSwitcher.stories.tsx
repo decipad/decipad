@@ -4,6 +4,9 @@ import { WorkspaceSwitcher } from './WorkspaceSwitcher';
 export default {
   title: 'Organisms / UI / Workspace / Switcher',
   component: WorkspaceSwitcher,
+  parameters: {
+    chromatic: { viewports: [320, 1280, 3840] },
+  },
 } as Meta;
 
 export const Normal: Story = () => (

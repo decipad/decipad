@@ -9,6 +9,9 @@ export default {
       action: 'submitted',
     },
   },
+  parameters: {
+    chromatic: { viewports: [320, 1280, 3840] },
+  },
 } as Meta;
 
 export const Normal: Story<LoginPageProps> = (args) => <LoginPage {...args} />;

@@ -11,6 +11,9 @@ export default {
   title: 'Atoms / Editor / Text / Block / Blockquote',
   component: Blockquote,
   args,
+  parameters: {
+    chromatic: { viewports: [320, 1280, 3840] },
+  },
 } as Meta;
 
 export const Normal: Story<typeof args> = (props) => <Blockquote {...props} />;

@@ -4,6 +4,9 @@ import { DashboardSidebar } from './DashboardSidebar';
 export default {
   title: 'Templates / Dashboard / Sidebar',
   component: DashboardSidebar,
+  parameters: {
+    chromatic: { viewports: [320, 1280, 3840] },
+  },
 } as Meta;
 
 export const Normal: Story = () => (
