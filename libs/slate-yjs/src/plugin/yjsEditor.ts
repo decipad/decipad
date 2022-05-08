@@ -137,7 +137,9 @@ export function withYjs<T extends TEditor>(
 
   if (synchronizeValue) {
     e.selection = null;
-    setTimeout(() => YjsEditor.synchronizeValue(e), 0);
+    setTimeout(() => {
+      YjsEditor.synchronizeValue(e);
+    }, 0);
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

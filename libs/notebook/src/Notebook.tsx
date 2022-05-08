@@ -41,20 +41,13 @@ export const Notebook = ({
   // DocSync
   const [loaded, setLoaded] = useState(false);
   const [loadedLocally, setLoadedLocally] = useState(false);
-  const onLoaded: OnLoadedCallback = useCallback(
-    (source) => {
-      if (source === 'remote') {
-        if (!loaded) {
-          setLoaded(true);
-        }
-      } else if (source === 'local') {
-        if (!loadedLocally) {
-          setLoadedLocally(true);
-        }
-      }
-    },
-    [loaded, loadedLocally]
-  );
+  const onLoaded: OnLoadedCallback = useCallback((source) => {
+    if (source === 'remote') {
+      setLoaded(true);
+    } else if (source === 'local') {
+      setLoadedLocally(true);
+    }
+  }, []);
 
   useEffect(() => {
     let timeout: ReturnType<typeof setTimeout>;
