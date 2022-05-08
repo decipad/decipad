@@ -12,6 +12,17 @@ import { cssVar, p14Medium } from '../../primitives';
 import { PermissionType } from '../../types';
 import { Anchor } from '../../utils';
 
+const fixedStyles = css({
+  backgroundColor: cssVar('backgroundColor'),
+  top: 0,
+  right: 0,
+  left: 0,
+  padding: '0 32px',
+  height: '66px',
+  position: 'fixed',
+  zIndex: 1,
+});
+
 const wrapperStyles = css({
   display: 'flex',
   justifyContent: 'space-between',
@@ -71,83 +82,85 @@ export const NotebookTopbar = ({
   const clientEvent = useContext(ClientEventsContext);
 
   return (
-    <div css={wrapperStyles}>
-      {/* Left side */}
-      <div css={leftSideStyles}>
-        {isAdmin && (
-          <div css={{ width: '32px', display: 'grid' }}>
-            <IconButton
-              href={workspaces({}).workspace({ workspaceId: workspace.id }).$}
-            >
-              <LeftArrow />
-            </IconButton>
-          </div>
-        )}
-        <NotebookPath
-          isAdmin={isAdmin}
-          workspace={workspace}
-          notebookName={notebook.name}
-        />
-      </div>
-
-      {/* Right side */}
-      <div css={rightSideStyles}>
-        {isAdmin && (
-          <div css={linksStyles}>
-            <em css={helpLinkStyles}>
-              <Anchor
-                href={docs({}).page({ name: 'get-inspiration' }).$}
-                // Analytics
-                onClick={() =>
-                  clientEvent({
-                    type: 'action',
-                    action: 'notebook get inspiration link clicked',
-                  })
-                }
+    <div css={fixedStyles}>
+      <div css={wrapperStyles}>
+        {/* Left side */}
+        <div css={leftSideStyles}>
+          {isAdmin && (
+            <div css={{ width: '32px', display: 'grid' }}>
+              <IconButton
+                href={workspaces({}).workspace({ workspaceId: workspace.id }).$}
               >
-                Get Inspiration
-              </Anchor>
-            </em>
-            <em css={helpLinkStyles}>
-              <Anchor
-                href={docs({}).$}
-                // Analytics
-                onClick={() =>
-                  clientEvent({
-                    type: 'action',
-                    action: 'notebook help link clicked',
-                  })
-                }
-              >
-                Need help?
-              </Anchor>
-            </em>
-          </div>
-        )}
-        <NotebookAvatars usersWithAccess={usersWithAccess} />
+                <LeftArrow />
+              </IconButton>
+            </div>
+          )}
+          <NotebookPath
+            isAdmin={isAdmin}
+            workspace={workspace}
+            notebookName={notebook.name}
+          />
+        </div>
 
-        {session?.user ? (
-          isAdmin ? (
-            <NotebookSharingPopUp notebook={notebook} {...sharingProps} />
+        {/* Right side */}
+        <div css={rightSideStyles}>
+          {isAdmin && (
+            <div css={linksStyles}>
+              <em css={helpLinkStyles}>
+                <Anchor
+                  href={docs({}).page({ name: 'get-inspiration' }).$}
+                  // Analytics
+                  onClick={() =>
+                    clientEvent({
+                      type: 'action',
+                      action: 'notebook get inspiration link clicked',
+                    })
+                  }
+                >
+                  Get Inspiration
+                </Anchor>
+              </em>
+              <em css={helpLinkStyles}>
+                <Anchor
+                  href={docs({}).$}
+                  // Analytics
+                  onClick={() =>
+                    clientEvent({
+                      type: 'action',
+                      action: 'notebook help link clicked',
+                    })
+                  }
+                >
+                  Need help?
+                </Anchor>
+              </em>
+            </div>
+          )}
+          <NotebookAvatars usersWithAccess={usersWithAccess} />
+
+          {session?.user ? (
+            isAdmin ? (
+              <NotebookSharingPopUp notebook={notebook} {...sharingProps} />
+            ) : (
+              <Button onClick={() => onDuplicateNotebook()}>
+                Duplicate notebook
+              </Button>
+            )
           ) : (
-            <Button onClick={() => onDuplicateNotebook()}>
-              Duplicate notebook
+            <Button
+              href="https://rcagp49qi5w.typeform.com/to/i8uXYEtd"
+              // Analytics
+              onClick={() =>
+                clientEvent({
+                  type: 'action',
+                  action: 'try decipad',
+                })
+              }
+            >
+              Try Decipad
             </Button>
-          )
-        ) : (
-          <Button
-            href="https://rcagp49qi5w.typeform.com/to/i8uXYEtd"
-            // Analytics
-            onClick={() =>
-              clientEvent({
-                type: 'action',
-                action: 'try decipad',
-              })
-            }
-          >
-            Try Decipad
-          </Button>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );
