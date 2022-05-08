@@ -135,7 +135,7 @@
     {
       "children": [
         {
-          "text": "Rent * 12"
+          "text": "Rent * (1 year in months)"
         }
       ],
       "type": "code_line"
