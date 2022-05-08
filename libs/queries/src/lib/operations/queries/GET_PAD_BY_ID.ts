@@ -36,6 +36,7 @@ export const GET_PAD_BY_ID = gql`
 
 type UseGetNotebookById = {
   notebook?: GetPadById_getPadById | null;
+  readOnly: boolean;
   notebookLoading: boolean;
 };
 
@@ -55,6 +56,7 @@ export const useGetNotebookById = (
 
   return {
     notebook: data?.getPadById,
+    readOnly: data?.getPadById?.myPermissionType === 'READ',
     notebookLoading: loading,
   };
 };

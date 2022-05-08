@@ -5,7 +5,6 @@ import * as components from './components';
 
 export interface EditorProps {
   notebookId: string;
-  readOnly: boolean;
   loaded: boolean;
   editor: PlateEditor;
 }
@@ -35,7 +34,7 @@ const InsidePlate = ({ notebookId, editor }: EditorProps) => {
 };
 
 export const Editor = (props: EditorProps) => {
-  const { readOnly, loaded, editor } = props;
+  const { loaded, editor } = props;
   // Cursor remote presence
   // useCursors(editor);
 
@@ -44,12 +43,7 @@ export const Editor = (props: EditorProps) => {
   }
 
   return (
-    <Plate
-      editor={editor}
-      editableProps={{
-        readOnly,
-      }}
-    >
+    <Plate editor={editor}>
       <InsidePlate {...props} />
     </Plate>
   );

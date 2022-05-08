@@ -37,7 +37,6 @@ export const Notebook = ({
   // Editor
   const editor = useCreateEditor({
     notebookId,
-    readOnly,
     computer,
   });
 
@@ -74,6 +73,7 @@ export const Notebook = ({
     authSecret: secret,
     onError: captureException,
     onLoaded,
+    readOnly,
   });
 
   useEffect(() => {
@@ -82,16 +82,11 @@ export const Notebook = ({
 
   return (
     <ComputerContextProvider computer={computer}>
-      <EditorReadOnlyContext.Provider value={readOnly}>
+      <EditorReadOnlyContext.Provider value={false}>
         <ResultsContext.Provider value={computer.results.asObservable()}>
           <NotebookPage
             notebook={
-              <Editor
-                notebookId={notebookId}
-                readOnly={readOnly}
-                loaded={loaded}
-                editor={editor}
-              />
+              <Editor notebookId={notebookId} loaded={loaded} editor={editor} />
             }
             notebookIcon={icon}
             topbar={topbar}

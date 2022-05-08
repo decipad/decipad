@@ -51,7 +51,10 @@ export const NotebookRoute = (): ReturnType<FC> => {
   const [iconColor, setIconColor] = useState<IconColor>('Catskill');
 
   // Queries
-  const { notebook, notebookLoading } = useGetNotebookById(notebookId, secret);
+  const { notebook, notebookLoading, readOnly } = useGetNotebookById(
+    notebookId,
+    secret
+  );
 
   const { data: { workspaces } = {}, refetch: fetchWorkspaces } =
     useGetWorkspaces();
@@ -183,7 +186,7 @@ export const NotebookRoute = (): ReturnType<FC> => {
       </Head>
       <Notebook
         notebookId={notebookId}
-        readOnly={false}
+        readOnly={readOnly}
         secret={secret}
         onEditor={setEditor}
         icon={

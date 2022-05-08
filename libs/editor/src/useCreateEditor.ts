@@ -6,13 +6,13 @@ import * as configuration from './configuration';
 
 export interface CreateEditorProps {
   notebookId: string;
-  readOnly: boolean;
+  readOnly?: boolean;
   computer: Computer;
 }
 
 export const useCreateEditor = ({
   notebookId,
-  readOnly,
+  readOnly = false,
   computer,
 }: CreateEditorProps): PlateEditor => {
   const notebookTitlePlugin = useNotebookTitlePlugin({
