@@ -51,10 +51,7 @@ export const NotebookRoute = (): ReturnType<FC> => {
   const [iconColor, setIconColor] = useState<IconColor>('Catskill');
 
   // Queries
-  const { notebook, readOnly, notebookLoading } = useGetNotebookById(
-    notebookId,
-    secret
-  );
+  const { notebook, notebookLoading } = useGetNotebookById(notebookId, secret);
 
   const { data: { workspaces } = {}, refetch: fetchWorkspaces } =
     useGetWorkspaces();
@@ -84,7 +81,6 @@ export const NotebookRoute = (): ReturnType<FC> => {
 
   const onIconChange = useCallback(
     (newIcon: string) => {
-      setIcon(newIcon as Icon);
       updateNotebookIcon({
         variables: {
           id: notebookId,
@@ -187,15 +183,15 @@ export const NotebookRoute = (): ReturnType<FC> => {
       </Head>
       <Notebook
         notebookId={notebookId}
-        readOnly={readOnly}
+        readOnly={false}
         secret={secret}
         onEditor={setEditor}
         icon={
           <EditorIcon
-            readOnly={readOnly}
             color={iconColor}
             icon={icon}
             onChangeIcon={(newIcon) => {
+              setIcon(newIcon as Icon);
               onIconChange(`${newIcon}-${iconColor}`);
             }}
             onChangeColor={onIconColorChange}
