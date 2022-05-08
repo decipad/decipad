@@ -155,10 +155,15 @@ const resolvers = {
         'WRITE'
       );
 
-      if (document) {
-        return importDoc({ workspaceId, source: document, user });
-      }
       const clonedPad = await createPad2(workspaceId, previousPad, user);
+      if (document) {
+        return importDoc({
+          workspaceId,
+          source: document,
+          user,
+          pad: clonedPad,
+        });
+      }
       await duplicateSharedDoc(id, clonedPad.id, previousPad.name);
       return clonedPad;
     },
