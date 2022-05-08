@@ -1,5 +1,5 @@
+import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
 import { useMutation } from '@apollo/client';
-import { Editor } from '@decipad/editor';
 import {
   PermissionType,
   UpdateNotebookIcon,
@@ -21,21 +21,21 @@ import {
   EditorIcon,
   ErrorPage,
   LoadingSpinnerPage,
-  NotebookPage,
   NotebookTopbar,
 } from '@decipad/ui';
 import Head from 'next/head';
-import { ComponentProps, FC, useEffect, useState } from 'react';
 import { useHistory } from 'react-router-dom';
+import { Notebook } from '@decipad/notebook';
 import { parseIconColorFromIdentifier } from '../lib/parseIconColorFromIdentifier';
 
 type Icon = ComponentProps<typeof EditorIcon>['icon'];
 type IconColor = ComponentProps<typeof EditorIcon>['color'];
 
-export const Notebook = (): ReturnType<FC> => {
+export const NotebookRoute = (): ReturnType<FC> => {
   const history = useHistory();
+
   const {
-    notebook: { id },
+    notebook: { id: notebookId },
     secret,
   } = useRouteParams(notebooks({}).notebook);
 
@@ -47,8 +47,8 @@ export const Notebook = (): ReturnType<FC> => {
   const [iconColor, setIconColor] = useState<IconColor>('Catskill');
 
   // Queries
-  const { notebook, notebookReadOnly, notebookLoading } = useGetNotebookById(
-    id,
+  const { notebook, readOnly, notebookLoading } = useGetNotebookById(
+    notebookId,
     secret
   );
 
@@ -57,7 +57,7 @@ export const Notebook = (): ReturnType<FC> => {
 
   // Mutations
   const [unshareNotebook] = useUnshareNotebookWithSecret(
-    notebook?.id || '',
+    notebookId,
     notebook && notebook?.access.secrets.length > 0
       ? notebook?.access.secrets[0].secret
       : ''
@@ -66,6 +66,7 @@ export const Notebook = (): ReturnType<FC> => {
     notebook?.id || '',
     PermissionType.READ
   );
+
   const [duplicateNotebook] = useDuplicateNotebook(
     notebook?.id || '',
     notebook?.workspace.id || '',
@@ -76,6 +77,32 @@ export const Notebook = (): ReturnType<FC> => {
     UpdateNotebookIcon,
     UpdateNotebookIconVariables
   >(UPDATE_NOTEBOOK_ICON);
+
+  const onIconChange = useCallback(
+    (newIcon: string) => {
+      setIcon(newIcon as Icon);
+      updateNotebookIcon({
+        variables: {
+          id: notebookId,
+          icon: newIcon,
+        },
+      });
+    },
+    [notebookId, updateNotebookIcon]
+  );
+
+  const onIconColorChange = useCallback(
+    (newIconColor: string) => {
+      setIconColor(newIconColor as IconColor);
+      updateNotebookIcon({
+        variables: {
+          id: notebookId,
+          icon: `${icon}-${newIconColor}`,
+        },
+      });
+    },
+    [icon, notebookId, updateNotebookIcon]
+  );
 
   // Set the share toggle button to be active if the notebook has secrets
   useEffect(() => {
@@ -95,16 +122,16 @@ export const Notebook = (): ReturnType<FC> => {
     }
   }, [notebook]);
 
-  const onShareToggleClick = async () => {
+  const onShareToggleClick = useCallback(async () => {
     if (sharingSecret) {
       unshareNotebook();
       setSharingSecret('');
     } else {
       await shareNotebook();
     }
-  };
+  }, [shareNotebook, sharingSecret, unshareNotebook]);
 
-  const onDuplicateNotebook = async () => {
+  const onDuplicateNotebook = useCallback(async () => {
     const [firstWorkspace] =
       workspaces ?? (await fetchWorkspaces({ asdf: 42 })).data.workspaces;
     const { errors } = await duplicateNotebook({
@@ -120,7 +147,14 @@ export const Notebook = (): ReturnType<FC> => {
     history.push(
       workspacesRoute({}).workspace({ workspaceId: firstWorkspace.id }).$
     );
-  };
+  }, [
+    duplicateNotebook,
+    fetchWorkspaces,
+    history,
+    notebook,
+    toast,
+    workspaces,
+  ]);
 
   if (notebookLoading) {
     return <LoadingSpinnerPage />;
@@ -136,37 +170,19 @@ export const Notebook = (): ReturnType<FC> => {
           {notebook.name ? notebook.name : 'Make sense of numbers'} — Decipad
         </title>
       </Head>
-      <NotebookPage
-        notebook={
-          <Editor
-            notebookId={id}
-            readOnly={notebookReadOnly}
-            authSecret={secret}
-          />
-        }
-        notebookIcon={
+      <Notebook
+        notebookId={notebookId}
+        readOnly={readOnly}
+        secret={secret}
+        icon={
           <EditorIcon
-            readOnly={notebookReadOnly}
+            readOnly={readOnly}
             color={iconColor}
             icon={icon}
             onChangeIcon={(newIcon) => {
-              setIcon(newIcon);
-              updateNotebookIcon({
-                variables: {
-                  id: notebook.id,
-                  icon: `${newIcon}-${iconColor}`,
-                },
-              });
+              onIconChange(`${newIcon}-${iconColor}`);
             }}
-            onChangeColor={(newIconColor) => {
-              setIconColor(newIconColor);
-              updateNotebookIcon({
-                variables: {
-                  id: notebook.id,
-                  icon: `${icon}-${newIconColor}`,
-                },
-              });
-            }}
+            onChangeColor={onIconColorChange}
           />
         }
         topbar={
@@ -180,7 +196,7 @@ export const Notebook = (): ReturnType<FC> => {
             onDuplicateNotebook={onDuplicateNotebook}
           />
         }
-      />
+      ></Notebook>
     </>
   );
 };
