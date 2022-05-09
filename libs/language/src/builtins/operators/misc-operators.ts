@@ -57,12 +57,7 @@ export const miscOperators: Record<string, BuiltinSpec> = {
         );
       },
       functor: ([range, date]) =>
-        Type.combine(
-          range.isRange(),
-          date.isDate(),
-          range.getRangeOf().sameAs(date),
-          t.boolean()
-        ),
+        Type.combine(range.isRange(), date.isDate(), t.boolean()),
     },
   ]),
 };
