@@ -11,6 +11,7 @@ import { withNewUser } from '../utils';
 interface Pad {
   anchor: ElementHandle;
   name: string;
+  icon: string;
   href: string | null;
 }
 
@@ -44,6 +45,7 @@ export async function getPadList(): Promise<PadList> {
   });
 
   const names = await page.$$('//main//li//a//strong');
+  const icons = '';
   const pads: PadList = [];
   for (const name of names) {
     const anchor = await name.evaluateHandle((elem) => elem.closest('a')!);
@@ -51,6 +53,7 @@ export async function getPadList(): Promise<PadList> {
       anchor,
       name: (await name.textContent()) ?? '',
       href: await anchor.getAttribute('href'),
+      icon: icons,
     });
   }
   return pads;
