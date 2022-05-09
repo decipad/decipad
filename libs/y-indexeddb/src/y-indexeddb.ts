@@ -180,4 +180,9 @@ export class IndexeddbPersistence extends Observable<string> {
     const db = await this._db;
     await db.close();
   }
+
+  async remove(): Promise<void> {
+    const db = await this._db;
+    db.deleteObjectStore('updates');
+  }
 }
