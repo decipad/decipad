@@ -86,19 +86,23 @@ export const Notebook = ({
 
   const toast = useToast();
   const [session] = useSession();
-  const [needsWarningAboutEditable, setNeedsWarningAboutEditable] = useState(
-    readOnly && !!session?.user
-  );
+  const needsUnsavedWarning = readOnly;
+  const warning: string | false =
+    needsUnsavedWarning &&
+    `Any change to this document will not be saved to our servers.${
+      (session?.user &&
+        ' You will have to duplicate this notebook for that.') ||
+      ''
+    }`;
+  const [needsWarningToast, setNeedsWarningToast] =
+    useState(needsUnsavedWarning);
 
   useEffect(() => {
     const { onChange } = editor;
     editor.onChange = () => {
-      if (needsWarningAboutEditable) {
-        toast(
-          'Any change to this document will not be saved to our servers. You will have to duplicate this notebook for that.',
-          'warning'
-        );
-        setNeedsWarningAboutEditable(false);
+      if (loaded && warning && needsWarningToast) {
+        toast(warning, 'warning');
+        setNeedsWarningToast(false);
         editor.onChange = onChange;
       }
       onChange();
@@ -106,7 +110,7 @@ export const Notebook = ({
     return () => {
       editor.onChange = onChange;
     };
-  }, [editor, needsWarningAboutEditable, toast]);
+  }, [editor, loaded, needsWarningToast, toast, warning]);
 
   return (
     <ComputerContextProvider computer={computer}>
@@ -123,6 +127,7 @@ export const Notebook = ({
             }
             notebookIcon={icon}
             topbar={topbar}
+            warning={warning}
           />
         </ResultsContext.Provider>
       </EditorReadOnlyContext.Provider>

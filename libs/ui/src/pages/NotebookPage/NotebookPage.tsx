@@ -1,5 +1,6 @@
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
+import { Callout } from '../../atoms';
 import { editorLayout } from '../../styles';
 
 const styles = css({
@@ -19,14 +20,22 @@ const notebookStyles = css({
   justifyContent: 'center',
 });
 
+const warningStyles = css({
+  justifyContent: 'center',
+  display: 'grid',
+  gridTemplateColumns: `${editorLayout.wideBlockWidth}px`,
+});
+
 interface NotebookPageProps {
   readonly topbar?: ReactNode;
   readonly notebookIcon: ReactNode;
   readonly notebook: ReactNode;
+  readonly warning?: string | false;
 }
 
 export const NotebookPage: React.FC<NotebookPageProps> = ({
   topbar,
+  warning,
   notebookIcon,
   notebook,
 }) => {
@@ -37,6 +46,13 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
         {notebook}
       </main>
       {topbar && <header>{topbar}</header>}
+      {warning && (
+        <div css={warningStyles}>
+          <Callout icon="Announcement" color="Sun">
+            {warning}
+          </Callout>
+        </div>
+      )}
     </article>
   );
 };
