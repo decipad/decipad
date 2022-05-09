@@ -10,9 +10,6 @@ export default {
   title: 'Molecules / UI / Auth / Pane',
   component: AuthContent,
   args,
-  parameters: {
-    chromatic: { viewports: [320, 1280] },
-  },
 } as Meta<AuthContentProps>;
 
 export const Normal: Story<typeof args> = (props) => <AuthContent {...props} />;

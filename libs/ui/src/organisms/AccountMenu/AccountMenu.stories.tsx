@@ -8,9 +8,6 @@ export default {
     name: 'John Doe',
     email: 'john.doe@example.com',
   },
-  parameters: {
-    chromatic: { viewports: [320, 1280] },
-  },
 } as Meta<AccountMenuProps>;
 
 export const Normal: Story<AccountMenuProps> = (args) => (

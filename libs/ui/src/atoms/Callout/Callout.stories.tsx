@@ -19,9 +19,6 @@ export default {
       control: { type: 'select' },
     },
   },
-  parameters: {
-    chromatic: { viewports: [320, 1280] },
-  },
 } as Meta;
 
 export const Normal: Story<typeof args> = (props) => <Callout {...props} />;

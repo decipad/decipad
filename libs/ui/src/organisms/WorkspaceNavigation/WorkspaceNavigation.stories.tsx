@@ -4,9 +4,6 @@ import { WorkspaceNavigation } from './WorkspaceNavigation';
 export default {
   title: 'Organisms / UI / Workspace / Navigation',
   component: WorkspaceNavigation,
-  parameters: {
-    chromatic: { viewports: [320, 1280] },
-  },
 } as Meta;
 
 export const Normal: Story = () => (

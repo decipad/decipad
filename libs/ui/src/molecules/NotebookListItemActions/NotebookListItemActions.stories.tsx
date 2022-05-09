@@ -4,9 +4,6 @@ import { NotebookListItemActions } from './NotebookListItemActions';
 export default {
   title: 'Molecules / UI / Notebook List / Item Actions',
   component: NotebookListItemActions,
-  parameters: {
-    chromatic: { viewports: [320, 1280] },
-  },
 } as Meta;
 
 export const Normal: Story = () => (

@@ -9,9 +9,6 @@ export default {
   title: 'Organisms / UI / Workspace / Menu',
   component: WorkspaceMenu,
   args,
-  parameters: {
-    chromatic: { viewports: [320, 1280] },
-  },
 } as Meta;
 
 export const Normal: Story<typeof args> = ({ numberOfOtherWorkspaces }) => (
