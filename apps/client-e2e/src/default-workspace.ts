@@ -11,6 +11,7 @@ describe('Default workspace', () => {
       expect(pads).toMatchObject(
         initialWorkspace.notebooks
           .map((notebook) => ({
+            icon: notebook.icon,
             name: notebook.title,
           }))
           .reverse()

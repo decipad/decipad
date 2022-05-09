@@ -16,10 +16,12 @@ export const initialWorkspace: InitialWorkspace = {
     {
       title: 'Weekend Trip - Example Notebook',
       content: tutorialNotebook as EditorWithChildren,
+      icon: 'Beach-Sulu',
     },
     {
       title: '👋 Meet Decipad! Learn the basics',
       content: gettingStarted as EditorWithChildren,
+      icon: 'Message-Sun',
     },
   ],
 };
