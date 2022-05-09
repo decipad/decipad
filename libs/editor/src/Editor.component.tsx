@@ -5,6 +5,7 @@ import {
 } from '@decipad/editor-plugins';
 import {
   ComputerContextProvider,
+  EditorReadOnlyContext,
   ResultsContext,
   useComputer,
 } from '@decipad/react-contexts';
@@ -26,6 +27,7 @@ type InsidePlateProps = EditorProps & {
 };
 
 const InsidePlate = ({
+  readOnly,
   notebookId,
   authSecret,
   onLoaded,
@@ -35,6 +37,7 @@ const InsidePlate = ({
   useDocSync({
     notebookId,
     editor,
+    readOnly,
     authSecret,
     onError: captureException,
     onLoaded,
@@ -87,20 +90,22 @@ const EditorInternal = (props: EditorProps) => {
   );
 
   return (
-    <ResultsContext.Provider value={computer.results.asObservable()}>
-      {!editorLoaded && <EditorPlaceholder />}
-      <div css={{ display: editorLoaded ? 'unset' : 'none' }}>
-        <Plate
-          id={notebookId}
-          plugins={editorPlugins}
-          editableProps={{
-            readOnly,
-          }}
-        >
-          <InsidePlate {...props} onLoaded={onLoaded} />
-        </Plate>
-      </div>
-    </ResultsContext.Provider>
+    <EditorReadOnlyContext.Provider value={readOnly}>
+      <ResultsContext.Provider value={computer.results.asObservable()}>
+        {!editorLoaded && <EditorPlaceholder />}
+        <div css={{ display: editorLoaded ? 'unset' : 'none' }}>
+          <Plate
+            id={notebookId}
+            plugins={editorPlugins}
+            editableProps={{
+              readOnly,
+            }}
+          >
+            <InsidePlate {...props} onLoaded={onLoaded} />
+          </Plate>
+        </div>
+      </ResultsContext.Provider>
+    </EditorReadOnlyContext.Provider>
   );
 };
 
