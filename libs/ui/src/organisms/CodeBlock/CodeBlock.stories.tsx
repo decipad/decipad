@@ -32,7 +32,7 @@ export default {
   title: 'Organisms / Editor / Code / Block',
   component: CodeBlock,
   parameters: {
-    chromatic: { viewports: [320, 1280, 3840] },
+    chromatic: { viewports: [320, 1280] },
   },
 } as Meta;
 

@@ -5,7 +5,7 @@ export default {
   title: 'Organisms / UI / Workspace / Empty Workspace CTA',
   component: EmptyWorkspaceCta,
   parameters: {
-    chromatic: { viewports: [320, 1280, 3840] },
+    chromatic: { viewports: [320, 1280] },
   },
 } as Meta;
 

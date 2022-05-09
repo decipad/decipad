@@ -5,7 +5,7 @@ export default {
   title: 'Molecules / UI / Notebook List / Item Actions',
   component: NotebookListItemActions,
   parameters: {
-    chromatic: { viewports: [320, 1280, 3840] },
+    chromatic: { viewports: [320, 1280] },
   },
 } as Meta;
 

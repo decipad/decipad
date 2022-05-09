@@ -8,7 +8,7 @@ export default {
   title: 'Pages / Dashboard',
   component: Dashboard,
   parameters: {
-    chromatic: { viewports: [320, 1280, 3840] },
+    chromatic: { viewports: [320, 1280] },
   },
 } as Meta;
 

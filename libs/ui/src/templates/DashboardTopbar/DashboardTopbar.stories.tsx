@@ -4,7 +4,7 @@ import { DashboardTopbar } from './DashboardTopbar';
 export default {
   title: 'Templates / Dashboard / Topbar',
   parameters: {
-    chromatic: { viewports: [320, 1280, 3840] },
+    chromatic: { viewports: [320, 1280] },
   },
 } as Meta;
 

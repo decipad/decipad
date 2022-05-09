@@ -70,7 +70,7 @@ export default {
   title: 'Organisms / Editor / Table',
   component: Table,
   parameters: {
-    chromatic: { viewports: [320, 1280, 3840] },
+    chromatic: { viewports: [320, 1280] },
   },
 } as Meta;
 
