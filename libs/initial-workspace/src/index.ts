@@ -1,15 +1,25 @@
+import { EditorWithChildren } from '@decipad/editor-types';
 import gettingStarted from './gettingStarted.json';
 import tutorialNotebook from './tutorialNotebook.json';
 
-export const initialWorkspace = {
+export interface Notebook {
+  title: string;
+  icon?: string;
+  content: EditorWithChildren;
+}
+export interface InitialWorkspace {
+  notebooks: Array<Notebook>;
+}
+
+export const initialWorkspace: InitialWorkspace = {
   notebooks: [
     {
       title: 'Weekend Trip - Example Notebook',
-      content: tutorialNotebook,
+      content: tutorialNotebook as EditorWithChildren,
     },
     {
       title: '👋 Meet Decipad! Learn the basics',
-      content: gettingStarted,
+      content: gettingStarted as EditorWithChildren,
     },
   ],
 };
