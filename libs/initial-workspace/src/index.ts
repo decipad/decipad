@@ -19,7 +19,7 @@ export const initialWorkspace: InitialWorkspace = {
       icon: 'Beach-Sulu',
     },
     {
-      title: '👋 Meet Decipad! Learn the basics',
+      title: 'Meet Decipad! Learn the basics',
       content: gettingStarted as EditorWithChildren,
       icon: 'Message-Sun',
     },
