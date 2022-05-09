@@ -6,6 +6,7 @@ import * as components from './components';
 export interface EditorProps {
   notebookId: string;
   loaded: boolean;
+  readOnly: boolean;
   editor: PlateEditor;
 }
 

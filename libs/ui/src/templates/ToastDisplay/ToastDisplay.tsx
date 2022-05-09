@@ -8,8 +8,8 @@ const ToastProvider: React.FC<React.PropsWithChildren<unknown>> = ({
   const { addToast } = ReactToastNotifications.useToasts();
   return (
     <ToastContext.Provider
-      value={(message, type) => {
-        addToast(message, { appearance: type });
+      value={(message, type, options = {}) => {
+        addToast(message, { appearance: type, ...options });
       }}
     >
       {children}

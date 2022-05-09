@@ -12,6 +12,7 @@
     { "path": "../editor" },
     { "path": "../editor-plugins" },
     { "path": "../toast" },
-    { "path": "../docsync" }
+    { "path": "../docsync" },
+    { "path": "../toast" }
   ]
 }

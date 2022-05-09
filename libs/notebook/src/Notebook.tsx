@@ -11,6 +11,8 @@ import {
 import { Computer } from '@decipad/language';
 import { OnLoadedCallback } from '@decipad/docsync';
 import { PlateEditor } from '@udecode/plate';
+import { useToast } from '@decipad/toast';
+import { useSession } from 'next-auth/client';
 
 const LOAD_REMOTELY_TIMEOUT_MS = 5_000;
 
@@ -80,13 +82,44 @@ export const Notebook = ({
     onEditor(editor);
   }, [editor, onEditor]);
 
+  // User warning
+
+  const toast = useToast();
+  const [session] = useSession();
+  const [needsWarningAboutEditable, setNeedsWarningAboutEditable] = useState(
+    readOnly && !!session?.user
+  );
+
+  useEffect(() => {
+    const { onChange } = editor;
+    editor.onChange = () => {
+      if (needsWarningAboutEditable) {
+        toast(
+          'Any change to this document will not be saved to our servers. You will have to duplicate this notebook for that.',
+          'warning'
+        );
+        setNeedsWarningAboutEditable(false);
+        editor.onChange = onChange;
+      }
+      onChange();
+    };
+    return () => {
+      editor.onChange = onChange;
+    };
+  }, [editor, needsWarningAboutEditable, toast]);
+
   return (
     <ComputerContextProvider computer={computer}>
       <EditorReadOnlyContext.Provider value={false}>
         <ResultsContext.Provider value={computer.results.asObservable()}>
           <NotebookPage
             notebook={
-              <Editor notebookId={notebookId} loaded={loaded} editor={editor} />
+              <Editor
+                notebookId={notebookId}
+                loaded={loaded}
+                editor={editor}
+                readOnly={readOnly}
+              />
             }
             notebookIcon={icon}
             topbar={topbar}
