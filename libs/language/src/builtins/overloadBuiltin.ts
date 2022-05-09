@@ -18,6 +18,7 @@ export type OverloadTypeName =
   | 'boolean'
   | 'unit'
   | 'date'
+  | 'range'
   | 'time-quantity';
 
 export interface OverloadedBuiltinSpec {
@@ -97,6 +98,9 @@ export const getOverloadedTypeFromType = (t: Type): OverloadTypeName | null => {
     return 'date';
   } else if (t.rangeOf?.type) {
     return t.rangeOf.type as 'number' | 'string' | 'boolean';
+  } else if (t.rangeOf?.date) {
+    // TODO why are ranges numbers please no
+    return 'number';
   } else {
     return null;
   }
