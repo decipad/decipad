@@ -18,7 +18,6 @@ import {
 
 const wrapperStyles = css({
   position: 'relative',
-  marginRight: '-1rem',
 });
 
 const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;

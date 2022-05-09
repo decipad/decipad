@@ -41,6 +41,7 @@ const rightSideStyles = css({
   gridTemplateColumns: '1fr max-content max-content',
   alignItems: 'center',
   gap: '1rem',
+  marginRight: '-1rem',
 });
 
 const linksStyles = css({
