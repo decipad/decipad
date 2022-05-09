@@ -6,6 +6,7 @@ const initialReservedWords = new Set([
   'to',
   'of',
   'by',
+  'is',
   'contains',
   'where',
   'given',

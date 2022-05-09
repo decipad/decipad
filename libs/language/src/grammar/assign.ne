@@ -11,7 +11,7 @@ assign              -> assignTarget spacedEq assignable {%
 assignable          -> expression                       {% id %}
 assignable          -> table                            {% id %}
 
-spacedEq            -> _ "=" _                          {% id %}
+spacedEq            -> _ ("=" | "is") _                          {% id %}
 
 assignTarget        -> identifier                       {%
                                                         (d) => {

@@ -13,6 +13,7 @@ const initialReservedWords = new Set([
   'to',
   'of',
   'by',
+  'is',
   'contains',
   'where',
   'given',
@@ -366,7 +367,13 @@ let ParserRules = [
   },
   { name: 'assignable', symbols: ['expression'], postprocess: id },
   { name: 'assignable', symbols: ['table'], postprocess: id },
-  { name: 'spacedEq', symbols: ['_', { literal: '=' }, '_'], postprocess: id },
+  { name: 'spacedEq$subexpression$1', symbols: [{ literal: '=' }] },
+  { name: 'spacedEq$subexpression$1', symbols: [{ literal: 'is' }] },
+  {
+    name: 'spacedEq',
+    symbols: ['_', 'spacedEq$subexpression$1', '_'],
+    postprocess: id,
+  },
   {
     name: 'assignTarget',
     symbols: ['identifier'],
