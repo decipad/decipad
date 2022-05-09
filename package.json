@@ -22,7 +22,7 @@
     "build:backend:dev": "node scripts/build.mjs",
     "build:backend": "MINIFY=true yarn build:backend:dev",
     "build:backend:watch": "WATCH=true yarn build:backend",
-    "build:graphql:schema": "npx apollo schema:download --endpoint=http://localhost:4200/graphql graphql-schema.json",
+    "build:graphql:schema": "npx apollo schema:download --endpoint=http://localhost:3000/graphql graphql-schema.json",
     "build:graphql:queries": "cd libs/queries && npx apollo codegen:generate --localSchemaFile=../../graphql-schema.json --target=typescript --tagName=gql",
     "build:docs": "nx build docs",
     "lint": "nx workspace-lint && nx run-many --target=lint --all",

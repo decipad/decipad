@@ -7,8 +7,8 @@ const defaultEnvValues = {
   AWS_REGION: 'eu-west-2',
 
   DECI_FROM_EMAIL_ADDRESS: 'info@decipad.com',
-  DECI_APP_URL_BASE: 'http://localhost:4200',
-  DECI_PORT: '4200',
+  DECI_APP_URL_BASE: 'http://localhost:3000',
+  DECI_PORT: '3000',
 
   DECI_SES_ACCESS_KEY_ID: 'noneofyourbusiness',
   DECI_SES_SECRET_ACCESS_KEY: 'noneofyourbusiness',
@@ -40,7 +40,7 @@ const defaultEnvValues = {
   JWT_SIGNING_PRIVATE_KEY:
     'eyJrdHkiOiJvY3QiLCJraWQiOiJaT1pyczN3WjlHMkFOUU1jMkg3NGZ2Wks5ZzUwZEJkRnVDckVDUXdiem5NIiwiYWxnIjoiSFM1MTIiLCJrIjoiSmJkSFlQc1NZaWlIRGFiSlpUbzFWVUpkOEhGNTZlQ01fNExUYm5jdzhXZyJ9',
 
-  NEXTAUTH_URL: 'http://localhost:4200/api/auth',
+  NEXTAUTH_URL: 'http://localhost:3000/api/auth',
 
   SENTRY_DSN: '',
 
