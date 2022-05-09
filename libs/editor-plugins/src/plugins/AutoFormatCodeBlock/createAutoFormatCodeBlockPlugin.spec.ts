@@ -122,7 +122,7 @@ describe('Auto format code line plugin', () => {
     renderEditorParagraph('');
     pressKey('=');
     pressKey('Backspace');
-    expect(editor.children).toEqual(makeParagraph('='));
+    expect(editor.children).toEqual(makeParagraph(''));
   });
 
   it('does not go back to a paragraph when holding modifier keys', () => {

@@ -70,6 +70,7 @@ export const tokenRules = {
     colon: ':',
     comma: ',',
     equalSign: '=',
+    isOperator: 'is',
 
     andSign: '&&',
     orSign: '||',
