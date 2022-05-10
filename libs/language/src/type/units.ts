@@ -349,7 +349,7 @@ const stringifyUnit = (unit: FUnit, prettify = true) => {
   return result.join('');
 };
 
-function produceExp(unit: FUnit, makePositive: boolean): FUnit {
+function produceExp(unit: FUnit, makePositive = false): FUnit {
   return produce(unit, (unit) => {
     unit.unit = singular(unit.unit);
     if (makePositive) {
@@ -380,7 +380,7 @@ export const stringifyUnitArgs = (
         } else {
           prefix = prettify ? '·' : '*';
           parts.push(prefix);
-          parts.push(stringifyUnit(produceExp(unit, false), prettify));
+          parts.push(stringifyUnit(produceExp(unit), prettify));
         }
       } else {
         //

@@ -10,6 +10,7 @@ import {
   orange500,
   red500,
   white,
+  orange100,
 } from './color';
 import { cssVar, CssVariableKey, CssVariables, setCssVar } from './var';
 
@@ -35,4 +36,6 @@ export const darkTheme: Record<
   ...setCssVar('strongTextColor', white.rgb),
 
   ...setCssVar('currentTextColor', cssVar('normalTextColor')),
+
+  ...setCssVar('missingVariableHighlightColor', orange100.rgb),
 };

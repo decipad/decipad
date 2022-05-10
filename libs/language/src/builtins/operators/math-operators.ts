@@ -1,6 +1,6 @@
 /* eslint-disable no-underscore-dangle */
 import produce from 'immer';
-import Fraction from '@decipad/fraction';
+import Fraction, { isZero, pow } from '@decipad/fraction';
 import { getDefined, zip } from '@decipad/utils';
 import { RuntimeError, Realm } from '../../interpreter';
 import { F, getInstanceof, multiplyMultipliers } from '../../utils';
@@ -326,17 +326,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   '**': {
     argCount: 2,
     fn: ([a, b]) => {
-      const result = a.pow(b);
-      if (result == null) {
-        const resultNumber = a.valueOf() ** b.valueOf();
-        if (Number.isNaN(resultNumber)) {
-          throw new RuntimeError(
-            `**: result of raising to ${b.toString()} is not rational`
-          );
-        }
-        return new Fraction(resultNumber);
-      }
-      return result;
+      return pow(a, b);
     },
     noAutoconvert: true,
     functor: exponentiationFunctor,

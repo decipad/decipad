@@ -4,9 +4,10 @@ import { automapValues, automapValuesForReducer } from '../dimtools';
 import { Value, fromJS } from '../interpreter/Value';
 import { getDefined } from '../utils';
 import { Realm, RuntimeError } from '../interpreter';
-import type { Type } from '../type';
+import { Type } from '../type';
 import { autoconvertResult, autoconvertArguments } from '../units';
 import { BuiltinSpec } from './interfaces';
+import { stringifyResult } from '../result';
 
 function shouldAutoconvert(types: Type[]): boolean {
   if (types.length === 2) {
@@ -16,6 +17,10 @@ function shouldAutoconvert(types: Type[]): boolean {
     }
   }
   return true;
+}
+
+function printValue(value: Value): string {
+  return `${String(value.getData())}`;
 }
 
 function callBuiltinAfterAutoconvert(
@@ -58,6 +63,8 @@ function callBuiltinAfterAutoconvert(
   return automapValues(argTypes, args, lowerDimFn, builtin.argCardinalities);
 }
 
+const stages = ['autoConvertArguments', 'builtin', 'autoConvertResult'];
+
 export function callBuiltin(
   realm: Realm,
   funcName: string,
@@ -80,22 +87,37 @@ export function callBuiltin(
     );
   }
 
-  const autoConvert = !op.noAutoconvert && shouldAutoconvert(argTypes);
-  const args = autoConvert
-    ? autoconvertArguments(argsBeforeConvert, argTypes)
-    : argsBeforeConvert;
+  let stage = 0;
+  try {
+    const autoConvert = !op.noAutoconvert && shouldAutoconvert(argTypes);
+    const args = autoConvert
+      ? autoconvertArguments(argsBeforeConvert, argTypes)
+      : argsBeforeConvert;
 
-  const resultBeforeConvertingBack = callBuiltinAfterAutoconvert(
-    realm,
-    funcName,
-    op,
-    args,
-    argTypes
-  );
+    stage += 1;
+    const resultBeforeConvertingBack = callBuiltinAfterAutoconvert(
+      realm,
+      funcName,
+      op,
+      args,
+      argTypes
+    );
+    stage += 1;
 
-  const result = autoConvert
-    ? autoconvertResult(resultBeforeConvertingBack, returnType)
-    : resultBeforeConvertingBack;
+    console.log(
+      `${args
+        .map(printValue)
+        .join(',')}: result of ${funcName} (${argsBeforeConvert
+        .map(printValue)
+        .join(',')}) is ${printValue(resultBeforeConvertingBack)}`
+    );
+    const result = autoConvert
+      ? autoconvertResult(resultBeforeConvertingBack, returnType)
+      : resultBeforeConvertingBack;
 
-  return result;
+    return result;
+  } catch (err) {
+    console.error(`Error at stage ${stages[stage]}`, err);
+    throw new RuntimeError((err as Error)?.message || 'Unknown error');
+  }
 }

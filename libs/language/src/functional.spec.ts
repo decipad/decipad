@@ -40,79 +40,79 @@ describe('use of funds document', () => {
     );
 
     expect(result.value).toMatchInlineSnapshot(`
-Array [
-  Array [
-    1609459200000n,
-    1612137600000n,
-    1614556800000n,
-    1617235200000n,
-    1619827200000n,
-    1622505600000n,
-    1625097600000n,
-    1627776000000n,
-    1630454400000n,
-    1633046400000n,
-    1635724800000n,
-    1638316800000n,
-  ],
-  Array [
-    Fraction(14000),
-    Fraction(14000),
-    Fraction(14000),
-    Fraction(14000),
-    Fraction(14000),
-    Fraction(14000),
-    Fraction(14000),
-    Fraction(14000),
-    Fraction(14000),
-    Fraction(14000),
-    Fraction(14000),
-    Fraction(14000),
-  ],
-  Array [
-    Fraction(0),
-    Fraction(14000),
-    Fraction(14000),
-    Fraction(14000),
-    Fraction(14000),
-    Fraction(14000),
-    Fraction(14000),
-    Fraction(14000),
-    Fraction(14000),
-    Fraction(14000),
-    Fraction(14000),
-    Fraction(14000),
-  ],
-  Array [
-    Fraction(0),
-    Fraction(0),
-    Fraction(12000),
-    Fraction(12000),
-    Fraction(12000),
-    Fraction(12000),
-    Fraction(12000),
-    Fraction(12000),
-    Fraction(12000),
-    Fraction(12000),
-    Fraction(12000),
-    Fraction(12000),
-  ],
-  Array [
-    Fraction(0),
-    Fraction(0),
-    Fraction(14000),
-    Fraction(14000),
-    Fraction(14000),
-    Fraction(14000),
-    Fraction(14000),
-    Fraction(14000),
-    Fraction(14000),
-    Fraction(14000),
-    Fraction(14000),
-    Fraction(14000),
-  ],
-]
-`);
+      Array [
+        Array [
+          1609459200000n,
+          1612137600000n,
+          1614556800000n,
+          1617235200000n,
+          1619827200000n,
+          1622505600000n,
+          1625097600000n,
+          1627776000000n,
+          1630454400000n,
+          1633046400000n,
+          1635724800000n,
+          1638316800000n,
+        ],
+        Array [
+          Fraction(14000),
+          Fraction(14000),
+          Fraction(14000),
+          Fraction(14000),
+          Fraction(14000),
+          Fraction(14000),
+          Fraction(14000),
+          Fraction(14000),
+          Fraction(14000),
+          Fraction(14000),
+          Fraction(14000),
+          Fraction(14000),
+        ],
+        Array [
+          Fraction(0),
+          Fraction(14000),
+          Fraction(14000),
+          Fraction(14000),
+          Fraction(14000),
+          Fraction(14000),
+          Fraction(14000),
+          Fraction(14000),
+          Fraction(14000),
+          Fraction(14000),
+          Fraction(14000),
+          Fraction(14000),
+        ],
+        Array [
+          Fraction(0),
+          Fraction(0),
+          Fraction(12000),
+          Fraction(12000),
+          Fraction(12000),
+          Fraction(12000),
+          Fraction(12000),
+          Fraction(12000),
+          Fraction(12000),
+          Fraction(12000),
+          Fraction(12000),
+          Fraction(12000),
+        ],
+        Array [
+          Fraction(0),
+          Fraction(0),
+          Fraction(14000),
+          Fraction(14000),
+          Fraction(14000),
+          Fraction(14000),
+          Fraction(14000),
+          Fraction(14000),
+          Fraction(14000),
+          Fraction(14000),
+          Fraction(14000),
+          Fraction(14000),
+        ],
+      ]
+    `);
   });
 
   /* eslint-disable-next-line jest/no-disabled-tests */
@@ -560,5 +560,30 @@ ${'' /* Get capital needed */}
         },
       },
     });
+  });
+
+  test.only('rockets', async () => {
+    expect(
+      (
+        await runCodeForVariables(
+          `
+          pi = 3.1415926535
+          e = 0.57721
+          g = 9.8 meters / (second ^ 2)
+
+          D = 0.976 inches
+          A = pi * (D/2) ^2 in m^2
+
+
+
+        `,
+          ['A']
+        )
+      ).variables
+    ).toMatchInlineSnapshot(`
+      Object {
+        "A": Fraction(0.000482677383594),
+      }
+    `);
   });
 });
