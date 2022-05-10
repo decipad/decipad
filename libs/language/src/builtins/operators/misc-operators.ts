@@ -44,7 +44,7 @@ export const miscOperators: Record<string, BuiltinSpec> = {
       functor: ([a, b]) => Type.combine(a.isDate(), b.isDate(), t.boolean()),
     },
     {
-      argTypes: ['number', 'date'],
+      argTypes: ['range', 'date'],
       fnValues: ([rangeV, dateD]) => {
         const { start, end } = getInstanceof(rangeV, Range);
         const startDate = getInstanceof(start, Date);
