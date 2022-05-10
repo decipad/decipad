@@ -1,7 +1,22 @@
 import { ToastType } from '@decipad/toast';
 import { css } from '@emotion/react';
 import { Success, Warning } from '../../icons';
-import { offBlack, cssVar, p14Regular, transparency } from '../../primitives';
+import {
+  brand100,
+  brand700,
+  cssVar,
+  grey200,
+  grey600,
+  offBlack,
+  p14Regular,
+  red200,
+  red700,
+  shortAnimationDuration,
+  toastTransitionDelay,
+  transparency,
+  yellow200,
+  yellow700,
+} from '../../primitives';
 
 type ToastProps = {
   readonly appearance: ToastType;
@@ -20,10 +35,40 @@ const getAppearanceType = (appearance: ToastType) => {
 
 const getIconType = (appearance: ToastType) => {
   const type = {
-    error: <Warning />,
-    info: <Success />,
-    success: <Success />,
-    warning: <Warning />,
+    error: (
+      <span
+        css={css({ '> svg > path': { stroke: red700.rgb, fill: red200.rgb } })}
+      >
+        <Warning />
+      </span>
+    ),
+    info: (
+      <span
+        css={css({
+          '> svg > path': { stroke: grey600.rgb, fill: grey200.rgb },
+        })}
+      >
+        <Success />
+      </span>
+    ),
+    success: (
+      <span
+        css={css({
+          '> svg > path': { stroke: brand700.rgb, fill: brand100.rgb },
+        })}
+      >
+        <Success />
+      </span>
+    ),
+    warning: (
+      <span
+        css={css({
+          '> svg > path': { stroke: yellow700.rgb, fill: yellow200.rgb },
+        })}
+      >
+        <Warning />
+      </span>
+    ),
   };
 
   return type[appearance];
@@ -62,6 +107,14 @@ const warningStyle = css(baseStyles, {
   color: cssVar('backgroundColor'),
 });
 
+const animationStyles = css({});
+const disappearStyles = css({
+  maxWidth: 0,
+  overflow: 'hidden',
+  transition: `max-width ${shortAnimationDuration} ease-out`,
+  transitionDelay: `${toastTransitionDelay}ms`,
+});
+
 const iconStyles = css({
   width: '16px',
   height: '16px',
@@ -75,9 +128,9 @@ export const Toast: React.FC<React.PropsWithChildren<ToastProps>> = ({
   children,
 }) => {
   return (
-    <div css={getAppearanceType(appearance)}>
+    <div css={[getAppearanceType(appearance), animationStyles]}>
       <span css={iconStyles}>{getIconType(appearance)}</span>
-      {children}
+      <span css={disappearStyles}>{children}</span>
     </div>
   );
 };
