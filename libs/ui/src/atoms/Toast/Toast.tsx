@@ -11,8 +11,6 @@ import {
   p14Regular,
   red200,
   red700,
-  shortAnimationDuration,
-  toastTransitionDelay,
   transparency,
   yellow200,
   yellow700,
@@ -85,6 +83,29 @@ const baseStyles = css(p14Regular, {
   padding: '6px 12px',
   marginBottom: '8px',
   maxWidth: '300px',
+  gap: '6px',
+});
+
+const collapsibleBaseStyles = css(baseStyles, {
+  gap: '0px',
+  borderRadius: '999px',
+  padding: '12px',
+
+  '& > p': {
+    maxWidth: '0px',
+    maxHeight: '0px',
+    overflow: 'hidden',
+  },
+
+  '&:hover': {
+    borderRadius: '8px',
+    padding: '8px 12px',
+    gap: '6px',
+    '& > p': {
+      maxWidth: '100%',
+      maxHeight: '100%',
+    },
+  },
 });
 
 const errorStyle = css(baseStyles, {
@@ -104,15 +125,7 @@ const successStyle = css(baseStyles, {
 
 const warningStyle = css(baseStyles, {
   backgroundColor: cssVar('warningColor'),
-  color: cssVar('backgroundColor'),
-});
-
-const animationStyles = css({});
-const disappearStyles = css({
-  maxWidth: 0,
-  overflow: 'hidden',
-  transition: `max-width ${shortAnimationDuration} ease-out`,
-  transitionDelay: `${toastTransitionDelay}ms`,
+  color: cssVar('strongTextColor'),
 });
 
 const iconStyles = css({
@@ -120,7 +133,6 @@ const iconStyles = css({
   height: '16px',
 
   display: 'grid',
-  marginRight: '6px',
 });
 
 export const Toast: React.FC<React.PropsWithChildren<ToastProps>> = ({
@@ -128,9 +140,14 @@ export const Toast: React.FC<React.PropsWithChildren<ToastProps>> = ({
   children,
 }) => {
   return (
-    <div css={[getAppearanceType(appearance), animationStyles]}>
+    <div
+      css={[
+        getAppearanceType(appearance),
+        appearance === 'warning' && collapsibleBaseStyles,
+      ]}
+    >
       <span css={iconStyles}>{getIconType(appearance)}</span>
-      <span css={disappearStyles}>{children}</span>
+      <p>{children}</p>
     </div>
   );
 };

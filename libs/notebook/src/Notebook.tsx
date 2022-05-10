@@ -89,7 +89,7 @@ export const Notebook = ({
   const needsUnsavedWarning = readOnly;
   const warning: string | false =
     needsUnsavedWarning &&
-    `All changes to this document will be lost.${
+    `All changes will be lost.${
       (session?.user && ' Please duplicate this notebook to save your work.') ||
       ''
     }`;
