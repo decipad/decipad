@@ -8,7 +8,7 @@ it('renders navigation links', () => {
       preferencesHref="/preferences"
     />
   );
-  expect(getAllByRole('listitem')).toHaveLength(4);
+  expect(getAllByRole('listitem')).toHaveLength(9);
   expect(getByText(/notebook/i).closest('a')).toHaveAttribute(
     'href',
     '/all-notebooks'
