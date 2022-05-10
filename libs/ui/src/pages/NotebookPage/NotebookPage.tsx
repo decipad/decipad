@@ -23,7 +23,7 @@ const notebookStyles = css({
 const warningStyles = css({
   justifyContent: 'center',
   display: 'grid',
-  gridTemplateColumns: `${editorLayout.wideBlockWidth}px`,
+  gridTemplateColumns: `minmax(100%, ${editorLayout.wideBlockWidth}px)`,
 });
 
 interface NotebookPageProps {
@@ -48,7 +48,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
       {topbar && <header>{topbar}</header>}
       {warning && (
         <div css={warningStyles}>
-          <Callout icon="Announcement" color="Sun">
+          <Callout icon="AnnotationWarning" color="Perfume">
             {warning}
           </Callout>
         </div>

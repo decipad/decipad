@@ -25,19 +25,19 @@ const iconStyles = css({
 });
 
 interface NotebookPathProps {
-  isAdmin: boolean;
+  isWriter: boolean;
   notebookName: string;
   workspace: { id: string; name: string };
 }
 
 export const NotebookPath = ({
-  isAdmin,
+  isWriter,
   workspace,
   notebookName,
 }: NotebookPathProps): ReturnType<FC> => {
   return (
     <div css={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-      {isAdmin && (
+      {isWriter && (
         <>
           <Anchor
             href={workspaces({}).workspace({ workspaceId: workspace.id }).$}

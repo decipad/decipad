@@ -9,7 +9,7 @@ import {
   ResultsContext,
 } from '@decipad/react-contexts';
 import { Computer } from '@decipad/language';
-import { OnLoadedCallback } from '@decipad/docsync';
+import { DocSyncEditor, OnLoadedCallback } from '@decipad/docsync';
 import { PlateEditor } from '@udecode/plate';
 import { useToast } from '@decipad/toast';
 import { useSession } from 'next-auth/client';
@@ -23,6 +23,7 @@ export interface NotebookProps {
   topbar: ReactNode;
   secret?: string;
   onEditor: (editor: PlateEditor) => void;
+  onDocsync: (docsync: DocSyncEditor) => void;
 }
 
 export const Notebook = ({
@@ -32,6 +33,7 @@ export const Notebook = ({
   secret,
   topbar,
   onEditor,
+  onDocsync,
 }: NotebookProps) => {
   // Computer
   const [computer] = useState(() => new Computer());
@@ -41,6 +43,10 @@ export const Notebook = ({
     notebookId,
     computer,
   });
+
+  useEffect(() => {
+    onEditor(editor);
+  }, [editor, onEditor]);
 
   // DocSync
   const [loaded, setLoaded] = useState(false);
@@ -69,7 +75,9 @@ export const Notebook = ({
     };
   }, [loaded, loadedLocally]);
 
-  useDocSync({
+  // Doc sync
+
+  const docsync = useDocSync({
     notebookId,
     editor,
     authSecret: secret,
@@ -79,38 +87,40 @@ export const Notebook = ({
   });
 
   useEffect(() => {
-    onEditor(editor);
-  }, [editor, onEditor]);
+    if (docsync) {
+      onDocsync(docsync);
+    }
+  }, [docsync, onDocsync]);
+
+  const [hasLocalChanges, setHasLocalChanges] = useState(false);
+  useEffect(() => {
+    const subscription = docsync
+      ?.hasLocalChanges()
+      .subscribe(setHasLocalChanges);
+    return () => {
+      subscription?.unsubscribe();
+    };
+  }, [docsync]);
 
   // User warning
 
   const toast = useToast();
   const [session] = useSession();
-  const needsUnsavedWarning = readOnly;
   const warning: string | false =
-    needsUnsavedWarning &&
+    readOnly &&
     `Any change to this document will not be saved to our servers.${
       (session?.user &&
         ' You will have to duplicate this notebook for that.') ||
       ''
     }`;
-  const [needsWarningToast, setNeedsWarningToast] =
-    useState(needsUnsavedWarning);
+  const [toastedWarning, setToastedWarning] = useState(false);
 
   useEffect(() => {
-    const { onChange } = editor;
-    editor.onChange = () => {
-      if (loaded && warning && needsWarningToast) {
-        toast(warning, 'warning');
-        setNeedsWarningToast(false);
-        editor.onChange = onChange;
-      }
-      onChange();
-    };
-    return () => {
-      editor.onChange = onChange;
-    };
-  }, [editor, loaded, needsWarningToast, toast, warning]);
+    if (warning && hasLocalChanges && !toastedWarning) {
+      setToastedWarning(true);
+      toast(warning as string, 'warning');
+    }
+  }, [editor, hasLocalChanges, loaded, toast, toastedWarning, warning]);
 
   return (
     <ComputerContextProvider computer={computer}>

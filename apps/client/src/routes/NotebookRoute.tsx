@@ -28,6 +28,7 @@ import { useHistory } from 'react-router-dom';
 import { Notebook } from '@decipad/notebook';
 import { PlateEditor } from '@udecode/plate';
 import { serializeDocument } from '@decipad/editor-utils';
+import { DocSyncEditor } from '@decipad/docsync';
 import { parseIconColorFromIdentifier } from '../lib/parseIconColorFromIdentifier';
 
 type Icon = ComponentProps<typeof EditorIcon>['icon'];
@@ -35,6 +36,7 @@ type IconColor = ComponentProps<typeof EditorIcon>['color'];
 
 export const NotebookRoute = (): ReturnType<FC> => {
   const [editor, setEditor] = useState<PlateEditor | undefined>();
+  const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
 
   const history = useHistory();
 
@@ -169,6 +171,10 @@ export const NotebookRoute = (): ReturnType<FC> => {
     workspaces,
   ]);
 
+  const onRevertChanges = useCallback(() => {
+    docsync?.removeLocalChanges();
+  }, [docsync]);
+
   if (notebookLoading) {
     return <LoadingSpinnerPage />;
   }
@@ -189,6 +195,7 @@ export const NotebookRoute = (): ReturnType<FC> => {
         readOnly={readOnly}
         secret={secret}
         onEditor={setEditor}
+        onDocsync={setDocsync}
         icon={
           <EditorIcon
             color={iconColor}
@@ -209,6 +216,8 @@ export const NotebookRoute = (): ReturnType<FC> => {
             sharingSecret={sharingSecret}
             onToggleShare={onShareToggleClick}
             onDuplicateNotebook={onDuplicateNotebook}
+            hasLocalChanges={docsync?.hasLocalChanges()}
+            onRevertChanges={onRevertChanges}
           />
         }
       ></Notebook>

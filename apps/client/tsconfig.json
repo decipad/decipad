@@ -40,6 +40,9 @@
     },
     {
       "path": "../../libs/notebook"
+    },
+    {
+      "path": "../../libs/docsync"
     }
   ]
 }

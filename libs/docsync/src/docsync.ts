@@ -123,12 +123,15 @@ function docSyncEditor<E extends TEditor>(
 
   const hasLocalChanges = new BehaviorSubject<boolean>(false);
 
-  store.once('loaded', (source: string) => {
-    if (source === 'remote') {
-      store.once('saved', () => {
+  store.once('synced', () => {
+    let savedCount = 0;
+    events.on('saved', () => {
+      savedCount += 1;
+      if (savedCount > 1) {
+        savedCount = 1;
         hasLocalChanges.next(true);
-      });
-    }
+      }
+    });
   });
 
   const useEditor = Object.assign(editor, {
