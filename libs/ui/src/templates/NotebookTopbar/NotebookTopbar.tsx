@@ -8,25 +8,30 @@ import { Button, IconButton } from '../../atoms';
 import { LeftArrow } from '../../icons';
 import { NotebookAvatars, NotebookPath } from '../../molecules';
 import { NotebookSharingPopUp } from '../../organisms';
-import { cssVar, p14Medium } from '../../primitives';
+import { cssVar, p14Medium, smallestDesktop } from '../../primitives';
 import { PermissionType } from '../../types';
 import { Anchor } from '../../utils';
 
+const mediumScreenQuery = `@media (min-width: ${smallestDesktop.portrait.width}px)`;
+
 const fixedStyles = css({
-  backgroundColor: cssVar('backgroundColor'),
-  top: 0,
-  right: 0,
-  left: 0,
-  padding: '0 32px',
-  height: '66px',
-  position: 'fixed',
-  zIndex: 1,
+  [mediumScreenQuery]: {
+    backgroundColor: cssVar('backgroundColor'),
+    top: 0,
+    right: 0,
+    left: 0,
+    padding: '0 32px',
+    height: '66px',
+    position: 'fixed',
+    zIndex: 1,
+    overflow: 'hidden',
+  },
 });
 
 const wrapperStyles = css({
   display: 'flex',
   justifyContent: 'space-between',
-  flexWrap: 'wrap',
+  flexWrap: 'nowrap',
   rowGap: '8px',
 
   padding: '16px 0',
@@ -50,11 +55,16 @@ const rightSideStyles = css({
   gridTemplateColumns: '1fr max-content max-content',
   alignItems: 'center',
   gap: '1rem',
+  marginRight: '-1rem',
 });
 
+const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
 const linksStyles = css({
   display: 'flex',
   gap: '12px',
+  [smallScreenQuery]: {
+    display: 'none',
+  },
 });
 const helpLinkStyles = css(p14Medium);
 
