@@ -2,15 +2,18 @@ import { docs, workspaces } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { useSession } from 'next-auth/client';
-import { ComponentProps, FC, useContext } from 'react';
+import { ComponentProps, FC, useContext, useEffect, useState } from 'react';
+import { BehaviorSubject } from 'rxjs';
 import { ClientEventsContext } from '../../../../client-events/src';
 import { Button, IconButton } from '../../atoms';
 import { LeftArrow } from '../../icons';
 import { NotebookAvatars, NotebookPath } from '../../molecules';
 import { NotebookSharingPopUp } from '../../organisms';
-import { cssVar, p14Medium } from '../../primitives';
+import { cssVar, p14Medium, smallestDesktop } from '../../primitives';
 import { PermissionType } from '../../types';
 import { Anchor } from '../../utils';
+
+const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
 
 const wrapperStyles = css({
   display: 'flex',
@@ -39,11 +42,15 @@ const rightSideStyles = css({
   gridTemplateColumns: '1fr max-content max-content',
   alignItems: 'center',
   gap: '1rem',
+  marginRight: '-1rem',
 });
 
 const linksStyles = css({
   display: 'flex',
   gap: '12px',
+  [smallScreenQuery]: {
+    display: 'none',
+  },
 });
 const helpLinkStyles = css(p14Medium);
 
@@ -56,25 +63,36 @@ export type NotebookTopbarProps = Pick<
     permission: PermissionType;
 
     onDuplicateNotebook?: () => void;
+    onRevertChanges?: () => void;
+    hasLocalChanges?: BehaviorSubject<boolean>;
   };
 
 export const NotebookTopbar = ({
   workspace,
   notebook,
   onDuplicateNotebook = noop,
+  onRevertChanges = noop,
   usersWithAccess,
   permission,
+  hasLocalChanges: hasLocalChanges$,
   ...sharingProps
 }: NotebookTopbarProps): ReturnType<FC> => {
   const [session] = useSession();
-  const isAdmin = permission === 'ADMIN';
+  const isWriter = permission === 'ADMIN' || permission === 'WRITE';
   const clientEvent = useContext(ClientEventsContext);
+  const [hasLocalChanges, setHasLocalChanges] = useState(false);
+  useEffect(() => {
+    const subscription = hasLocalChanges$?.subscribe(setHasLocalChanges);
+    return () => {
+      subscription?.unsubscribe();
+    };
+  }, [hasLocalChanges$]);
 
   return (
     <div css={wrapperStyles}>
       {/* Left side */}
       <div css={leftSideStyles}>
-        {isAdmin && (
+        {isWriter && (
           <div css={{ width: '32px', display: 'grid' }}>
             <IconButton
               href={workspaces({}).workspace({ workspaceId: workspace.id }).$}
@@ -84,7 +102,7 @@ export const NotebookTopbar = ({
           </div>
         )}
         <NotebookPath
-          isAdmin={isAdmin}
+          isWriter={isWriter}
           workspace={workspace}
           notebookName={notebook.name}
         />
@@ -92,7 +110,7 @@ export const NotebookTopbar = ({
 
       {/* Right side */}
       <div css={rightSideStyles}>
-        {isAdmin && (
+        {isWriter && (
           <div css={linksStyles}>
             <em css={helpLinkStyles}>
               <Anchor
@@ -126,8 +144,12 @@ export const NotebookTopbar = ({
         )}
         <NotebookAvatars usersWithAccess={usersWithAccess} />
 
+        {!isWriter && hasLocalChanges && (
+          <Button onClick={() => onRevertChanges()}>Revert changes</Button>
+        )}
+
         {session?.user ? (
-          isAdmin ? (
+          isWriter ? (
             <NotebookSharingPopUp notebook={notebook} {...sharingProps} />
           ) : (
             <Button onClick={() => onDuplicateNotebook()}>
