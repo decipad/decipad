@@ -108,7 +108,7 @@ export const Notebook = ({
   const [session] = useSession();
   const warning: string | false =
     readOnly &&
-    `All changes will be lost.${
+    `Changes to this Notebook will not be saved.${
       (session?.user && ' Please duplicate this notebook to save your work.') ||
       ''
     }`;
