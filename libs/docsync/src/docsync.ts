@@ -123,7 +123,13 @@ function docSyncEditor<E extends TEditor>(
 
   const hasLocalChanges = new BehaviorSubject<boolean>(false);
 
-  store.on('');
+  store.once('loaded', (source: string) => {
+    if (source === 'remote') {
+      store.once('saved', () => {
+        hasLocalChanges.next(true);
+      });
+    }
+  });
 
   const useEditor = Object.assign(editor, {
     onLoaded(cb: OnLoadedCallback) {
