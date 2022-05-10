@@ -1,6 +1,7 @@
 import { ToastContext } from '@decipad/toast';
 import * as ReactToastNotifications from 'react-toast-notifications';
 import { Toast } from '../../atoms';
+import { toastTransitionDelay } from '../../primitives';
 
 const ToastProvider: React.FC<React.PropsWithChildren<unknown>> = ({
   children,
@@ -24,6 +25,7 @@ export const ToastDisplay: React.FC<React.PropsWithChildren<unknown>> = ({
     <ReactToastNotifications.ToastProvider
       components={{ Toast }}
       autoDismiss
+      autoDismissTimeout={toastTransitionDelay}
       placement="bottom-right"
     >
       <ToastProvider>{children}</ToastProvider>

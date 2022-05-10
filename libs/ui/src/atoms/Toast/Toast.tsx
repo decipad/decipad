@@ -1,10 +1,24 @@
 import { ToastType } from '@decipad/toast';
 import { css } from '@emotion/react';
 import { Success, Warning } from '../../icons';
-import { offBlack, cssVar, p14Regular, transparency } from '../../primitives';
+import {
+  brand100,
+  brand700,
+  cssVar,
+  grey200,
+  grey600,
+  offBlack,
+  p14Regular,
+  red200,
+  red700,
+  transparency,
+  yellow200,
+  yellow700,
+} from '../../primitives';
 
 type ToastProps = {
   readonly appearance: ToastType;
+  readonly autoDismiss?: boolean | number;
 };
 
 const getAppearanceType = (appearance: ToastType) => {
@@ -20,10 +34,40 @@ const getAppearanceType = (appearance: ToastType) => {
 
 const getIconType = (appearance: ToastType) => {
   const type = {
-    error: <Warning />,
-    info: <Success />,
-    success: <Success />,
-    warning: <Warning />,
+    error: (
+      <span
+        css={css({ '> svg > path': { stroke: red700.rgb, fill: red200.rgb } })}
+      >
+        <Warning />
+      </span>
+    ),
+    info: (
+      <span
+        css={css({
+          '> svg > path': { stroke: grey600.rgb, fill: grey200.rgb },
+        })}
+      >
+        <Success />
+      </span>
+    ),
+    success: (
+      <span
+        css={css({
+          '> svg > path': { stroke: brand700.rgb, fill: brand100.rgb },
+        })}
+      >
+        <Success />
+      </span>
+    ),
+    warning: (
+      <span
+        css={css({
+          '> svg > path': { stroke: yellow700.rgb, fill: yellow200.rgb },
+        })}
+      >
+        <Warning />
+      </span>
+    ),
   };
 
   return type[appearance];
@@ -40,6 +84,30 @@ const baseStyles = css(p14Regular, {
   padding: '6px 12px',
   marginBottom: '8px',
   maxWidth: '300px',
+  gap: '6px',
+});
+
+const collapsibleBaseStyles = css(baseStyles, {
+  gap: '0px',
+  borderRadius: '999px',
+  padding: '6px',
+  lineHeight: p14Regular.lineHeight,
+
+  '& > p': {
+    maxWidth: '0px',
+    maxHeight: '0px',
+    overflow: 'hidden',
+  },
+
+  '&:hover': {
+    borderRadius: '8px',
+    padding: '6px 12px',
+    gap: '6px',
+    '& > p': {
+      maxWidth: '100%',
+      maxHeight: '100%',
+    },
+  },
 });
 
 const errorStyle = css(baseStyles, {
@@ -59,7 +127,7 @@ const successStyle = css(baseStyles, {
 
 const warningStyle = css(baseStyles, {
   backgroundColor: cssVar('warningColor'),
-  color: cssVar('backgroundColor'),
+  color: cssVar('strongTextColor'),
 });
 
 const iconStyles = css({
@@ -67,17 +135,22 @@ const iconStyles = css({
   height: '16px',
 
   display: 'grid',
-  marginRight: '6px',
 });
 
 export const Toast: React.FC<React.PropsWithChildren<ToastProps>> = ({
   appearance,
   children,
+  autoDismiss = true,
 }) => {
   return (
-    <div css={getAppearanceType(appearance)}>
+    <div
+      css={[
+        getAppearanceType(appearance),
+        !autoDismiss && collapsibleBaseStyles,
+      ]}
+    >
       <span css={iconStyles}>{getIconType(appearance)}</span>
-      {children}
+      <p>{children}</p>
     </div>
   );
 };

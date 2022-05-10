@@ -1,18 +1,18 @@
-import { ReactNode, useCallback, useEffect, useState } from 'react';
+import { DocSyncEditor, OnLoadedCallback } from '@decipad/docsync';
 import { Editor, useCreateEditor } from '@decipad/editor';
 import { useDocSync } from '@decipad/editor-plugins';
-import { NotebookPage } from '@decipad/ui';
-import { captureException } from '@sentry/browser';
+import { Computer } from '@decipad/language';
 import {
   ComputerContextProvider,
   EditorReadOnlyContext,
   ResultsContext,
 } from '@decipad/react-contexts';
-import { Computer } from '@decipad/language';
-import { DocSyncEditor, OnLoadedCallback } from '@decipad/docsync';
-import { PlateEditor } from '@udecode/plate';
 import { useToast } from '@decipad/toast';
+import { NotebookPage } from '@decipad/ui';
+import { captureException } from '@sentry/browser';
+import { PlateEditor } from '@udecode/plate';
 import { useSession } from 'next-auth/client';
+import { ReactNode, useCallback, useEffect, useState } from 'react';
 
 const LOAD_REMOTELY_TIMEOUT_MS = 5_000;
 
@@ -108,9 +108,8 @@ export const Notebook = ({
   const [session] = useSession();
   const warning: string | false =
     readOnly &&
-    `Any change to this document will not be saved to our servers.${
-      (session?.user &&
-        ' You will have to duplicate this notebook for that.') ||
+    `All changes will be lost.${
+      (session?.user && ' Please duplicate this notebook to save your work.') ||
       ''
     }`;
   const [toastedWarning, setToastedWarning] = useState(false);
@@ -118,7 +117,7 @@ export const Notebook = ({
   useEffect(() => {
     if (warning && hasLocalChanges && !toastedWarning) {
       setToastedWarning(true);
-      toast(warning as string, 'warning');
+      toast(warning as string, 'warning', { autoDismiss: false });
     }
   }, [editor, hasLocalChanges, loaded, toast, toastedWarning, warning]);
 
@@ -137,7 +136,6 @@ export const Notebook = ({
             }
             notebookIcon={icon}
             topbar={topbar}
-            warning={warning}
           />
         </ResultsContext.Provider>
       </EditorReadOnlyContext.Provider>
