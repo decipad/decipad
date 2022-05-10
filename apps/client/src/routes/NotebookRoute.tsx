@@ -1,3 +1,5 @@
+/* eslint-disable no-alert */
+/* eslint-disable no-restricted-globals */
 import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
 import { useMutation } from '@apollo/client';
 import {
@@ -171,8 +173,11 @@ export const NotebookRoute = (): ReturnType<FC> => {
     workspaces,
   ]);
 
-  const onRevertChanges = useCallback(() => {
-    docsync?.removeLocalChanges();
+  const onRevertChanges = useCallback(async () => {
+    if (confirm('Are you sure you want to revert to the original version?')) {
+      await docsync?.removeLocalChanges();
+      window.location.reload();
+    }
   }, [docsync]);
 
   if (notebookLoading) {

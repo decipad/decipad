@@ -264,8 +264,6 @@ export function createDocSyncEditor(
 
   // Sync editor
   const syncEditor = docSyncEditor(cursorEditor, shared, doc, store, wsp);
-  syncEditor.destroy = () => {
-    store.destroy();
-  };
+  syncEditor.destroy = () => store.destroy();
   return syncEditor;
 }
