@@ -90,7 +90,8 @@ const baseStyles = css(p14Regular, {
 const collapsibleBaseStyles = css(baseStyles, {
   gap: '0px',
   borderRadius: '999px',
-  padding: '12px',
+  padding: '6px',
+  lineHeight: p14Regular.lineHeight,
 
   '& > p': {
     maxWidth: '0px',
@@ -100,7 +101,7 @@ const collapsibleBaseStyles = css(baseStyles, {
 
   '&:hover': {
     borderRadius: '8px',
-    padding: '8px 12px',
+    padding: '6px 12px',
     gap: '6px',
     '& > p': {
       maxWidth: '100%',

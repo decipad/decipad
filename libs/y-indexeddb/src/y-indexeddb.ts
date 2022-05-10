@@ -182,7 +182,8 @@ export class IndexeddbPersistence extends Observable<string> {
   }
 
   async remove(): Promise<void> {
-    const db = await this._db;
-    db.deleteObjectStore('updates');
+    await maybeWithStore(this, true, async (store) => {
+      store.clear();
+    });
   }
 }

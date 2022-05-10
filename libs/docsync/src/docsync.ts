@@ -123,7 +123,16 @@ function docSyncEditor<E extends TEditor>(
 
   const hasLocalChanges = new BehaviorSubject<boolean>(false);
 
-  store.on('');
+  store.once('synced', () => {
+    let savedCount = 0;
+    events.on('saved', () => {
+      savedCount += 1;
+      if (savedCount > 1) {
+        savedCount = 1;
+        hasLocalChanges.next(true);
+      }
+    });
+  });
 
   const useEditor = Object.assign(editor, {
     onLoaded(cb: OnLoadedCallback) {
@@ -255,8 +264,6 @@ export function createDocSyncEditor(
 
   // Sync editor
   const syncEditor = docSyncEditor(cursorEditor, shared, doc, store, wsp);
-  syncEditor.destroy = () => {
-    store.destroy();
-  };
+  syncEditor.destroy = () => store.destroy();
   return syncEditor;
 }
