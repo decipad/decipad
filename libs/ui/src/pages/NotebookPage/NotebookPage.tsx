@@ -1,5 +1,6 @@
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
+import { smallestDesktop } from '../../primitives';
 import { editorLayout } from '../../styles';
 
 const styles = css({
@@ -8,10 +9,15 @@ const styles = css({
   gridTemplateColumns: '100%',
 });
 
+const mediumScreenQuery = `@media (min-width: ${smallestDesktop.portrait.width}px)`;
+
 const notebookStyles = css({
   order: 2,
 
-  paddingTop: '136px',
+  [mediumScreenQuery]: {
+    paddingTop: '136px',
+  },
+  paddingTop: '72px',
   paddingBottom: '200px',
 
   display: 'grid',
