@@ -20,3 +20,15 @@ export const Normal: Story = () => (
     ))}
   </div>
 );
+
+export const Collapsible: Story = () => (
+  <div css={{ display: 'flex', justifyContent: 'flex-end' }}>
+    {toasts.map((type) => (
+      <Toast
+        appearance={type as ToastType}
+        autoDismiss={false}
+        children={`This is a ${type} message`}
+      />
+    ))}
+  </div>
+);

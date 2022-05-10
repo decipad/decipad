@@ -18,6 +18,7 @@ import {
 
 type ToastProps = {
   readonly appearance: ToastType;
+  readonly autoDismiss?: boolean | number;
 };
 
 const getAppearanceType = (appearance: ToastType) => {
@@ -138,12 +139,13 @@ const iconStyles = css({
 export const Toast: React.FC<React.PropsWithChildren<ToastProps>> = ({
   appearance,
   children,
+  autoDismiss = true,
 }) => {
   return (
     <div
       css={[
         getAppearanceType(appearance),
-        appearance === 'warning' && collapsibleBaseStyles,
+        !autoDismiss && collapsibleBaseStyles,
       ]}
     >
       <span css={iconStyles}>{getIconType(appearance)}</span>
