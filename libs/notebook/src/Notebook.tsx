@@ -108,8 +108,9 @@ export const Notebook = ({
   const [session] = useSession();
   const warning: string | false =
     readOnly &&
-    `Changes to this Notebook will not be saved.${
-      (session?.user && ' Please duplicate this notebook to save your work.') ||
+    `Changes to this notebook are not saved.${
+      (session?.user &&
+        'Please Duplicate to customize and make it your own.') ||
       ''
     }`;
   const [toastedWarning, setToastedWarning] = useState(false);
