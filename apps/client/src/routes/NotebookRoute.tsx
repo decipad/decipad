@@ -24,6 +24,7 @@ import {
   ErrorPage,
   LoadingSpinnerPage,
   NotebookTopbar,
+  ToastDisplay,
 } from '@decipad/ui';
 import Head from 'next/head';
 import { useHistory } from 'react-router-dom';
@@ -174,10 +175,8 @@ export const NotebookRoute = (): ReturnType<FC> => {
   ]);
 
   const onRevertChanges = useCallback(async () => {
-    if (confirm('Are you sure you want to revert to the original version?')) {
-      await docsync?.removeLocalChanges();
-      window.location.reload();
-    }
+    await docsync?.removeLocalChanges();
+    window.location.reload();
   }, [docsync]);
 
   if (notebookLoading) {
@@ -195,37 +194,40 @@ export const NotebookRoute = (): ReturnType<FC> => {
           {notebook.name ? notebook.name : 'Make sense of numbers'} — Decipad
         </title>
       </Head>
-      <Notebook
-        notebookId={notebookId}
-        readOnly={readOnly}
-        secret={secret}
-        onEditor={setEditor}
-        onDocsync={setDocsync}
-        icon={
-          <EditorIcon
-            color={iconColor}
-            icon={icon}
-            onChangeIcon={(newIcon) => {
-              setIcon(newIcon as Icon);
-              onIconChange(`${newIcon}-${iconColor}`);
-            }}
-            onChangeColor={onIconColorChange}
-          />
-        }
-        topbar={
-          <NotebookTopbar
-            workspace={notebook.workspace}
-            notebook={notebook}
-            usersWithAccess={notebook.access.users}
-            permission={notebook.myPermissionType}
-            sharingSecret={sharingSecret}
-            onToggleShare={onShareToggleClick}
-            onDuplicateNotebook={onDuplicateNotebook}
-            hasLocalChanges={docsync?.hasLocalChanges()}
-            onRevertChanges={onRevertChanges}
-          />
-        }
-      ></Notebook>
+      <ToastDisplay>
+        <Notebook
+          notebookId={notebookId}
+          readOnly={readOnly}
+          isWriter={!readOnly}
+          secret={secret}
+          onEditor={setEditor}
+          onDocsync={setDocsync}
+          icon={
+            <EditorIcon
+              color={iconColor}
+              icon={icon}
+              onChangeIcon={(newIcon) => {
+                setIcon(newIcon as Icon);
+                onIconChange(`${newIcon}-${iconColor}`);
+              }}
+              onChangeColor={onIconColorChange}
+            />
+          }
+          topbar={
+            <NotebookTopbar
+              workspace={notebook.workspace}
+              notebook={notebook}
+              usersWithAccess={notebook.access.users}
+              permission={notebook.myPermissionType}
+              sharingSecret={sharingSecret}
+              onToggleShare={onShareToggleClick}
+              onDuplicateNotebook={onDuplicateNotebook}
+              hasLocalChanges={docsync?.hasLocalChanges()}
+              onRevertChanges={onRevertChanges}
+            />
+          }
+        ></Notebook>
+      </ToastDisplay>
     </>
   );
 };

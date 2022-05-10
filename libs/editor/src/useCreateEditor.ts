@@ -7,17 +7,18 @@ import * as configuration from './configuration';
 export interface CreateEditorProps {
   notebookId: string;
   readOnly?: boolean;
+  isWriter: boolean;
   computer: Computer;
 }
 
 export const useCreateEditor = ({
   notebookId,
-  readOnly = false,
+  isWriter = true,
   computer,
 }: CreateEditorProps): PlateEditor => {
   const notebookTitlePlugin = useNotebookTitlePlugin({
     notebookId,
-    readOnly,
+    isWriter,
   });
 
   const editorPlugins = useMemo(

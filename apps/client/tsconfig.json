@@ -3,8 +3,7 @@
   "compilerOptions": {
     "lib": ["esnext", "dom", "dom.iterable"],
     "jsx": "preserve",
-    "jsxImportSource": "@emotion/react",
-    "noEmit": true
+    "jsxImportSource": "@emotion/react"
   },
   "include": ["src", "types"],
   "exclude": [],
