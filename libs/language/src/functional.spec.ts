@@ -616,7 +616,7 @@ ${'' /* Get capital needed */}
     ).toMatchObject({
       M: {
         type: { type: 'number', unit: U('g', { multiplier: F(1000) }) },
-        value: F(5398, 100), // 53,98
+        value: F(2699n, 50000n), // 53,98
       },
       pi: {
         type: { type: 'number', unit: null },
@@ -646,7 +646,7 @@ ${'' /* Get capital needed */}
           type: 'number',
           unit: U([u('g', { multiplier: F(1000) }), u('m', { exp: F(-3) })]),
         },
-        value: F(1200),
+        value: F(6, 5),
       },
       Cd: {
         type: { type: 'number' },
@@ -657,7 +657,7 @@ ${'' /* Get capital needed */}
           type: 'number',
           unit: U([u('g', { multiplier: F(1000) }), u('m', { exp: F(-1) })]),
         },
-        value: F(3393825353402217867n, 15625000000000000000n), // 0,217204822617742,
+        value: F(3393825353402217867n, 15625000000000000000000n), // 0,217204822617742,
       },
       I: {
         type: { type: 'number', unit: U([u('N'), u('s')]) },
@@ -687,7 +687,7 @@ ${'' /* Get capital needed */}
             u('m', { exp: F(1, 2) }),
           ]),
         },
-        value: F(7423880n, 1479219n), // 5,018783560784441 // TODO: this may be a problem since this value does not account for multipliers in conjunction with exp
+        value: F(23990424121480n, 151160896537n), // 158,707871354863318
       },
       x: {
         type: {
@@ -705,7 +705,10 @@ ${'' /* Get capital needed */}
             u('m', { exp: F(-1, 2) }),
           ]),
         },
-        value: F(29994466862637687117219n, 742636175781250000000000n), // 1.277
+        value: F(
+          290783248651253403932167980297n,
+          227669229773082031250000000000n
+        ), // 1.277
       },
       v: {
         type: {
@@ -717,7 +720,7 @@ ${'' /* Get capital needed */}
             u('m', { exp: F(1, 2) }),
           ]),
         },
-        value: F(-1303922859320n, 15608483692179n),
+        value: F(-4213654102272625720n, 1595025745675874617n),
       },
     });
   });

@@ -1,10 +1,16 @@
+import FFraction from '@decipad/fraction';
 import { AST, InjectableExternalData } from '.';
-import { Realm, run, Value } from './interpreter';
+import { Realm, run } from './interpreter';
 import { fromJS, FromJSArg, Table } from './interpreter/Value';
 import { inferProgram, inferBlock, makeContext } from './infer';
 import { zip, AnyMapping } from './utils';
 import { OneResult, stringifyResult } from './result';
-import { Type, build as t } from './type';
+import {
+  Type,
+  build as t,
+  normalizeUnitsOf,
+  convertToMultiplierUnit,
+} from './type';
 import { parseOneBlock } from './run';
 
 export const runAST = async (
@@ -51,6 +57,14 @@ export const runCodeForVariables = async (
   };
 };
 
+const userValue = (type: Type, value: OneResult): OneResult => {
+  if (value instanceof FFraction) {
+    const units = normalizeUnitsOf(type.unit);
+    return convertToMultiplierUnit(value, units);
+  }
+  return value;
+};
+
 interface TypeAndValuePair {
   type: Type;
   value: OneResult;
@@ -58,7 +72,8 @@ interface TypeAndValuePair {
 
 const typeAndValuePairs = (
   types: Record<string, Type>,
-  values: Record<string, OneResult>
+  values: Record<string, OneResult>,
+  asUser = true
 ): Record<string, TypeAndValuePair> => {
   const keys = new Set(Object.keys(types));
   for (const key of Object.keys(values)) {
@@ -66,11 +81,13 @@ const typeAndValuePairs = (
   }
   const pairs: [string, TypeAndValuePair][] = [];
   for (const key of keys) {
+    const type = types[key];
+    const value = values[key];
     pairs.push([
       key,
       {
-        type: types[key],
-        value: values[key],
+        type,
+        value: asUser ? userValue(type, value) : value,
       },
     ]);
   }
@@ -80,7 +97,8 @@ const typeAndValuePairs = (
 
 export const evaluateForVariables = async (
   source: string,
-  wantedVariables: string[]
+  wantedVariables: string[],
+  asUser = true
 ) => {
   const program = [parseOneBlock(source)];
 
@@ -99,7 +117,8 @@ export const evaluateForVariables = async (
 
   return typeAndValuePairs(
     types,
-    Object.fromEntries(zip(wantedVariables, variables))
+    Object.fromEntries(zip(wantedVariables, variables)),
+    asUser
   );
 };
 
