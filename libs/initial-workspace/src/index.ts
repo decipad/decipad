@@ -5,7 +5,7 @@ import tutorialNotebook from './tutorialNotebook.json';
 export interface Notebook {
   title: string;
   icon?: string;
-  content: EditorWithChildren;
+  content: Editor['children'];
 }
 export interface InitialWorkspace {
   notebooks: Array<Notebook>;
