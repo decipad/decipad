@@ -588,7 +588,7 @@ ${'' /* Get capital needed */}
           q = sqrt((T - gF) / k)
 
         `,
-        ['M', 'pi', 'e', 'g', 'D', 'A', 'rho', 'Cd', 'k']
+        ['M', 'pi', 'e', 'g', 'D', 'A', 'rho', 'Cd', 'k', 'I', 'T', 't']
       )
     ).toMatchObject({
       types: {
@@ -610,6 +610,9 @@ ${'' /* Get capital needed */}
           type: 'number',
           unit: U([u('g', { multiplier: F(1000) }), u('m', { exp: F(-1) })]),
         },
+        I: { type: 'number', unit: U([u('N'), u('s')]) },
+        T: { type: 'number', unit: U('N') },
+        t: { type: 'number', unit: U('s') },
       },
       variables: {
         M: F(5398, 100),
@@ -621,6 +624,9 @@ ${'' /* Get capital needed */}
         rho: F(1200),
         Cd: F(75, 100),
         k: F(3393825353402217867n, 15625000000000000000n),
+        I: F(9),
+        T: F(6),
+        t: F(3, 2),
       },
     });
   });
