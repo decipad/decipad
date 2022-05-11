@@ -186,6 +186,9 @@
     },
     "toast": {
       "tags": []
+    },
+    "notebook": {
+      "tags": []
     }
   }
 }
