@@ -23,73 +23,9 @@
     "backendtypes": "libs/backendtypes",
     "client": "apps/client",
     "client-e2e": "apps/client-e2e",
-    "client-events": {
-      "root": "libs/client-events",
-      "sourceRoot": "libs/client-events/src",
-      "projectType": "library",
-      "targets": {
-        "lint": {
-          "executor": "@nrwl/linter:eslint",
-          "options": {
-            "lintFilePatterns": ["libs/client-events/**/*.ts"],
-            "maxWarnings": 0
-          }
-        },
-        "typecheck": {
-          "executor": "@nrwl/workspace:run-commands",
-          "options": {
-            "command": "yarn tsc -b libs/client-events"
-          }
-        }
-      }
-    },
-    "computer": {
-      "root": "libs/computer",
-      "sourceRoot": "libs/computer/src",
-      "projectType": "library",
-      "targets": {
-        "lint": {
-          "executor": "@nrwl/linter:eslint",
-          "options": {
-            "lintFilePatterns": ["libs/computer/**/*.ts"],
-            "maxWarnings": 0
-          }
-        },
-        "test": {
-          "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/computer"],
-          "options": {
-            "jestConfig": "libs/computer/jest.config.js"
-          }
-        },
-        "typecheck": {
-          "executor": "@nrwl/workspace:run-commands",
-          "options": {
-            "command": "yarn tsc -b libs/computer"
-          }
-        }
-      }
-    },
-    "config": {
-      "root": "libs/config",
-      "sourceRoot": "libs/config/src",
-      "projectType": "library",
-      "targets": {
-        "lint": {
-          "executor": "@nrwl/linter:eslint",
-          "options": {
-            "lintFilePatterns": ["libs/config/src/**/*.ts"],
-            "maxWarnings": 0
-          }
-        },
-        "typecheck": {
-          "executor": "@nrwl/workspace:run-commands",
-          "options": {
-            "command": "yarn tsc -b libs/config"
-          }
-        }
-      }
-    },
+    "client-events": "libs/client-events",
+    "computer": "libs/computer",
+    "config": "libs/config",
     "discord-customerservice-lambda": {
       "root": "libs/discord-customerservice-lambda",
       "sourceRoot": "libs/discord-customerservice-lambda/src",
