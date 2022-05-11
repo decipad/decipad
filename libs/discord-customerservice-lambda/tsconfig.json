@@ -1,5 +1,5 @@
 {
-  "extends": "../../tsconfig.json",
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "lib": ["esnext", "dom"],
     "isolatedModules": false
@@ -8,6 +8,6 @@
   "references": [
     { "path": "../services" },
     { "path": "../tables" },
-    { "path": "../utils" },
+    { "path": "../utils" }
   ]
 }
