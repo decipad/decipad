@@ -41,6 +41,7 @@
         "libs/backend-test-sandbox/src/index.ts"
       ],
       "@decipad/backendtypes": ["libs/backendtypes/src/index.ts"],
+      "@decipad/computer": ["libs/computer/src/index.ts"],
       "@decipad/config": ["libs/config/src/index.ts"],
       "@decipad/docsync": ["libs/docsync/src/index.ts"],
       "@decipad/dom-test-utils": ["libs/dom-test-utils/src/index.ts"],
@@ -109,7 +110,8 @@
       "@decipad/editor-components": ["libs/editor-components/src/index.ts"],
       "@decipad/editor-table": ["libs/editor-table/src/index.ts"],
       "@decipad/editor-variable-def": ["libs/editor-variable-def/src/index.ts"],
-      "@decipad/toast": ["libs/toast/src/index.ts"]
+      "@decipad/toast": ["libs/toast/src/index.ts"],
+      "@decipad/notebook": ["libs/notebook/src/index.ts"]
     }
   },
   "files": [],

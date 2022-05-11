@@ -2,7 +2,8 @@ import { docs, workspaces } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { useSession } from 'next-auth/client';
-import { ComponentProps, FC, useContext } from 'react';
+import { ComponentProps, FC, useContext, useEffect, useState } from 'react';
+import { BehaviorSubject } from 'rxjs';
 import { ClientEventsContext } from '../../../../client-events/src';
 import { Button, IconButton } from '../../atoms';
 import { LeftArrow } from '../../icons';
@@ -77,26 +78,37 @@ export type NotebookTopbarProps = Pick<
     permission: PermissionType;
 
     onDuplicateNotebook?: () => void;
+    onRevertChanges?: () => void;
+    hasLocalChanges?: BehaviorSubject<boolean>;
   };
 
 export const NotebookTopbar = ({
   workspace,
   notebook,
   onDuplicateNotebook = noop,
+  onRevertChanges = noop,
   usersWithAccess,
   permission,
+  hasLocalChanges: hasLocalChanges$,
   ...sharingProps
 }: NotebookTopbarProps): ReturnType<FC> => {
   const [session] = useSession();
-  const isAdmin = permission === 'ADMIN';
+  const isWriter = permission === 'ADMIN' || permission === 'WRITE';
   const clientEvent = useContext(ClientEventsContext);
+  const [hasLocalChanges, setHasLocalChanges] = useState(false);
+  useEffect(() => {
+    const subscription = hasLocalChanges$?.subscribe(setHasLocalChanges);
+    return () => {
+      subscription?.unsubscribe();
+    };
+  }, [hasLocalChanges$]);
 
   return (
     <div css={fixedStyles}>
       <div css={wrapperStyles}>
         {/* Left side */}
         <div css={leftSideStyles}>
-          {isAdmin && (
+          {isWriter && (
             <div css={{ width: '32px', display: 'grid' }}>
               <IconButton
                 href={workspaces({}).workspace({ workspaceId: workspace.id }).$}
@@ -106,7 +118,7 @@ export const NotebookTopbar = ({
             </div>
           )}
           <NotebookPath
-            isAdmin={isAdmin}
+            isWriter={isWriter}
             workspace={workspace}
             notebookName={notebook.name}
           />
@@ -114,7 +126,7 @@ export const NotebookTopbar = ({
 
         {/* Right side */}
         <div css={rightSideStyles}>
-          {isAdmin && (
+          {isWriter && (
             <div css={linksStyles}>
               <em css={helpLinkStyles}>
                 <Anchor
@@ -148,28 +160,27 @@ export const NotebookTopbar = ({
           )}
           <NotebookAvatars usersWithAccess={usersWithAccess} />
 
-          {session?.user ? (
-            isAdmin ? (
+          {!isWriter && hasLocalChanges && (
+            <Button onClick={() => onRevertChanges()}>Revert changes</Button>
+          )}
+
+          {session?.user &&
+            (isWriter ? (
               <NotebookSharingPopUp notebook={notebook} {...sharingProps} />
             ) : (
-              <Button onClick={() => onDuplicateNotebook()}>
-                Duplicate notebook
+              <Button
+                href="https://rcagp49qi5w.typeform.com/to/i8uXYEtd"
+                // Analytics
+                onClick={() =>
+                  clientEvent({
+                    type: 'action',
+                    action: 'try decipad',
+                  })
+                }
+              >
+                Try Decipad
               </Button>
-            )
-          ) : (
-            <Button
-              href="https://rcagp49qi5w.typeform.com/to/i8uXYEtd"
-              // Analytics
-              onClick={() =>
-                clientEvent({
-                  type: 'action',
-                  action: 'try decipad',
-                })
-              }
-            >
-              Try Decipad
-            </Button>
-          )}
+            ))}
         </div>
       </div>
     </div>
