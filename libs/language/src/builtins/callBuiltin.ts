@@ -7,9 +7,11 @@ import { Realm, RuntimeError } from '../interpreter';
 import { Type } from '../type';
 import { autoconvertResult, autoconvertArguments } from '../units';
 import { BuiltinSpec } from './interfaces';
-import { stringifyResult } from '../result';
 
 function shouldAutoconvert(types: Type[]): boolean {
+  if (types.length === 1) {
+    return false;
+  }
   if (types.length === 2) {
     const [typeA, typeB] = types.map((t) => t.reducedToLowest());
     if ((typeA.unit && !typeB.unit) || (typeB.unit && !typeA.unit)) {

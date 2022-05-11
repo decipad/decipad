@@ -1,4 +1,4 @@
-import { F } from './utils';
+import { F, u, U } from './utils';
 import { build as t } from './type';
 import { cleanDate } from './date';
 import { runCodeForVariables, objectToTableType } from './testUtils';
@@ -564,26 +564,52 @@ ${'' /* Get capital needed */}
 
   test.only('rockets', async () => {
     expect(
-      (
-        await runCodeForVariables(
-          `
+      await runCodeForVariables(
+        `
+          M = 0.05398 kg
+
           pi = 3.1415926535
           e = 0.57721
           g = 9.8 meters / (second ^ 2)
 
           D = 0.976 inches
           A = pi * (D/2) ^2 in m^2
+          rho = 1.2 kg / (m^3)
 
+          Cd = 0.75
+          k = 0.5 * rho * Cd * A
 
+          I = 9 N s
+          T = 6 N
+          t = I / T
+
+          gF = (M * g) in N
+
+          q = sqrt((T - gF) / k)
 
         `,
-          ['A']
-        )
-      ).variables
-    ).toMatchInlineSnapshot(`
-      Object {
-        "A": Fraction(0.000482677383594),
-      }
-    `);
+        ['M', 'pi', 'e', 'g', 'D', 'A']
+      )
+    ).toMatchObject({
+      types: {
+        M: { type: 'number', unit: U('g', { multiplier: F(1000) }) },
+        pi: { type: 'number', unit: null },
+        e: { type: 'number', unit: null },
+        g: {
+          type: 'number',
+          unit: U([u('meters'), u('seconds', { exp: F(-2) })]),
+        },
+        D: { type: 'number', unit: U('inches') },
+        A: { type: 'number', unit: U('m', { exp: F(2) }) },
+      },
+      variables: {
+        M: F(5398, 100),
+        pi: F(31415926535, 10_000_000_000),
+        e: F(57721, 100_000),
+        g: F(98, 10),
+        D: F(976, 1000),
+        A: F(377091705933579763n, 781250000000000000000n),
+      },
+    });
   });
 });

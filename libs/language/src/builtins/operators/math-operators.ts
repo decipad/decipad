@@ -232,7 +232,6 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   avgif: { aliasFor: 'averageif' },
   meanif: { aliasFor: 'averageif' },
   sqrt: {
-    noAutoconvert: true,
     argCount: 1,
     fn: ([n]) => {
       let result: Fraction | undefined;
