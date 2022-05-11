@@ -14,9 +14,9 @@ export async function create(
   user: TableRecordIdentifier
 ): Promise<PadRecord> {
   const newPad = {
+    ...pad,
     id: nanoid(),
     workspace_id: workspaceId,
-    ...pad,
   };
 
   const data = await tables();
