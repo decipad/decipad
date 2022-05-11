@@ -178,7 +178,7 @@ type InlineElement = LinkElement;
 
 export type Element = BlockElement | InlineElement;
 
-export type EditorWithChildren = {
+export type Document = {
   children: [
     H1Element,
     ...Array<
@@ -199,7 +199,7 @@ export type EditorWithChildren = {
 };
 
 export type Editor = Omit<SlateEditor & PlateEditor & ReactEditor, 'children'> &
-  EditorWithChildren;
+  Document;
 
 type InlineDescendant = InlineElement | RichText;
 export type Descendant = Element | Text;

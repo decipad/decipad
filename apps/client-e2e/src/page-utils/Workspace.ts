@@ -8,7 +8,7 @@ import { URL } from 'url';
 import waitForExpect from 'wait-for-expect';
 import { withNewUser } from '../utils';
 
-export interface Pad {
+interface Pad {
   anchor: ElementHandle;
   name: string;
   href: string | null;
