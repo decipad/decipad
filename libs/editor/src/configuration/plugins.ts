@@ -34,7 +34,6 @@ import { Computer } from '@decipad/language';
 import {
   createAutoformatPlugin,
   createBlockquotePlugin,
-  createDeserializeMdPlugin,
   createDndPlugin,
   createExitBreakPlugin,
   createHeadingPlugin,
@@ -120,9 +119,6 @@ export const plugins = (computer: Computer): ReturnType<typeof createPlugins> =>
 
       // error handling
       createEditorApplyErrorReporterPlugin(),
-
-      // markdown
-      createDeserializeMdPlugin(),
     ],
     {
       components: components(computer),
