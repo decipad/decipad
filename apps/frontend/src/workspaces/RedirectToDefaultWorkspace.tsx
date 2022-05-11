@@ -1,5 +1,6 @@
 import { FC } from 'react';
 
-export const RedirectToDefaultWorkspace: FC = () => {
-  return <>TODO redirecting to default workspace...</>;
+const RedirectToDefaultWorkspace: FC = () => {
+  return <>{'TODO <Navigate>ing to default workspace...'}</>;
 };
+export default RedirectToDefaultWorkspace;

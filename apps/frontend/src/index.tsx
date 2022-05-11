@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { Frame, Providers } from './meta';
 import reportWebVitals from './reportWebVitals';
 
 const container = document.getElementById('root');
@@ -9,7 +10,11 @@ if (container) {
   const root = createRoot(container);
   root.render(
     <StrictMode>
-      <App />
+      <Providers>
+        <Frame Heading="h1" title="Decipad — Make sense of numbers">
+          <App />
+        </Frame>
+      </Providers>
     </StrictMode>
   );
 } else {

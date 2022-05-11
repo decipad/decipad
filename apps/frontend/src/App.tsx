@@ -1,21 +1,31 @@
-import { FC } from 'react';
+import { FC, lazy, useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
-import { Providers } from './meta';
-import { Workspaces } from './workspaces/Workspaces';
+import { Frame } from './meta';
 import { WorkspacesRedirect } from './url-compat';
 
-// TODO lazy load
-// TODO Frame component
+const loadWorkspaces = () =>
+  import(/* webpackChunkName: "workspaces" */ './workspaces/Workspaces');
+const Workspaces = lazy(loadWorkspaces);
 
 export const App: FC = () => {
+  // prefetch
+  useEffect(() => {
+    loadWorkspaces();
+  }, []);
+
   return (
-    <Providers>
-      <Routes>
-        <Route path="/" element={<Navigate replace to={workspaces({}).$} />} />
-        <Route path="/workspaces/*" element={<WorkspacesRedirect />} />
-        <Route path={`${workspaces.template}/*`} element={<Workspaces />} />
-      </Routes>
-    </Providers>
+    <Routes>
+      <Route path="/" element={<Navigate replace to={workspaces({}).$} />} />
+      <Route path="/workspaces/*" element={<WorkspacesRedirect />} />
+      <Route
+        path={`${workspaces.template}/*`}
+        element={
+          <Frame Heading="h1" title={null}>
+            <Workspaces />
+          </Frame>
+        }
+      />
+    </Routes>
   );
 };

@@ -18,4 +18,4 @@ export const GET_WORKSPACES = gql`
 `;
 
 export const useGetWorkspaces = (): QueryResult<GetWorkspaces> =>
-  useQuery<GetWorkspaces, never>(GET_WORKSPACES);
+  useQuery<GetWorkspaces>(GET_WORKSPACES);
