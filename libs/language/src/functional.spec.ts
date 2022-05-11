@@ -587,6 +587,8 @@ ${'' /* Get capital needed */}
 
           q = sqrt((T - gF) / k)
 
+          x = 2 * k * q / M
+
         `,
         [
           'M',
@@ -603,6 +605,7 @@ ${'' /* Get capital needed */}
           't',
           'gF',
           'q',
+          'x',
         ]
       )
     ).toMatchObject({
@@ -640,9 +643,24 @@ ${'' /* Get capital needed */}
             u('m', { exp: F(1, 2) }),
           ]),
         },
+        x: {
+          type: 'number',
+          unit: U([
+            u('N', { exp: F(1, 2) }),
+            // gram units (g):
+            // k = { multiplier: F(1000) }
+            // q = { multiplier: F(1000), exp: F(-1, 2) }
+            // M = { multiplier: F(1000) }
+            // x = k * q / M
+            // x = { multiplier: F(1000), exp: F(1) + F(-1, 2) - F(1)}
+            // x = { multiplier: F(1000), exp: F(-1, 2)}
+            u('g', { multiplier: F(1000), exp: F(-1, 2) }),
+            u('m', { exp: F(-1, 2) }),
+          ]),
+        },
       },
       variables: {
-        M: F(5398, 100),
+        M: F(5398, 100), // 53,98
         pi: F(31415926535, 10_000_000_000),
         e: F(57721, 100_000),
         g: F(98, 10),
@@ -650,12 +668,14 @@ ${'' /* Get capital needed */}
         A: F(377091705933579763n, 781250000000000000000n),
         rho: F(1200),
         Cd: F(75, 100),
-        k: F(3393825353402217867n, 15625000000000000000n),
+        k: F(3393825353402217867n, 15625000000000000000n), // 0,217204822617742
         I: F(9),
         T: F(6),
         t: F(3, 2),
         gF: F(132_251, 250_000), // 0.529 N
-        q: F(1588, 10), // 158.8
+        q: F(7423880n, 1479219n), // 5,018783560784441 // TODO: this may be a problem since this value does not account for multipliers in conjunction with exp
+        // x = 2 * k * q / M
+        x: F(0), // 0,040389180921713
       },
     });
   });
