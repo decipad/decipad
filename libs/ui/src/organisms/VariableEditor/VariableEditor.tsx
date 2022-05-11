@@ -1,4 +1,3 @@
-import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Children, ComponentProps, FC, ReactNode } from 'react';
 import { AddNew } from '../../atoms';
@@ -12,7 +11,7 @@ import {
   setCssVar,
   transparency,
 } from '../../primitives';
-import { InteractiveInputMenu, VariableSliderMenu } from '..';
+import { VariableEditorMenu } from '..';
 import { AvailableSwatchColor, baseSwatches } from '../../utils';
 
 const leftBarSize = 6;
@@ -82,58 +81,22 @@ const addNewWrapperStyles = css({
   marginLeft: '12px',
 });
 
-type InteractiveProps = Pick<ComponentProps<typeof AddNew>, 'onAdd'> & {
+interface VariableEditorProps
+  extends Pick<ComponentProps<typeof AddNew>, 'onAdd'>,
+    Omit<ComponentProps<typeof VariableEditorMenu>, 'trigger'> {
   children?: ReactNode;
   color?: AvailableSwatchColor;
-  onConvert?: () => void;
-  onCopy?: () => void;
-  onDelete?: () => void;
   readOnly?: boolean;
-} & (
-    | {
-        // By marking this variant as optional, when not provided it will be assumed as the default.
-        variant?: 'expression';
-        onChangeMax?: never;
-        onChangeMin?: never;
-        onChangeStep?: never;
-      }
-    | {
-        variant: 'slider';
-        onChangeMax?: ComponentProps<typeof VariableSliderMenu>['onChangeMax'];
-        onChangeMin?: ComponentProps<typeof VariableSliderMenu>['onChangeMin'];
-        onChangeStep?: ComponentProps<
-          typeof VariableSliderMenu
-        >['onChangeStep'];
-      }
-  );
+}
 
 export const VariableEditor = ({
-  variant,
   children,
   onAdd,
   readOnly = false,
   color = 'Sulu',
-  onConvert = noop,
-  onCopy = noop,
-  onDelete = noop,
-  onChangeMax,
-  onChangeMin,
-  onChangeStep,
-}: InteractiveProps): ReturnType<FC> => {
+  ...menuProps
+}: VariableEditorProps): ReturnType<FC> => {
   const childrenArray = Children.toArray(children);
-
-  const trigger = (
-    <button css={buttonWrapperStyles}>
-      <Ellipsis />
-    </button>
-  );
-
-  const baseMenuProps = {
-    onConvert,
-    onCopy,
-    onDelete,
-    trigger,
-  };
 
   return (
     <div css={spacingStyles}>
@@ -144,15 +107,20 @@ export const VariableEditor = ({
               {childrenArray[0]}
             </div>
             <div contentEditable={false} css={iconWrapperStyles}>
-              {variant === 'slider' && (
-                <VariableSliderMenu
-                  {...baseMenuProps}
-                  onChangeMax={onChangeMax}
-                  onChangeMin={onChangeMin}
-                  onChangeStep={onChangeStep}
+              {!readOnly && (
+                // TS can't tell which variant of the union type that composes VariableEditorMenu
+                // is being used at any given moment but we're using these type definitions on
+                // VariableEditor's typings, so we know things will be ok in the end, we just need
+                // TS to shut up.
+                <VariableEditorMenu
+                  {...(menuProps as unknown)}
+                  trigger={
+                    <button css={buttonWrapperStyles}>
+                      <Ellipsis />
+                    </button>
+                  }
                 />
               )}
-              {variant == null && <InteractiveInputMenu {...baseMenuProps} />}
             </div>
           </div>
           {childrenArray[1]}
@@ -164,3 +132,5 @@ export const VariableEditor = ({
     </div>
   );
 };
+
+<VariableEditor variant="expression" />;
