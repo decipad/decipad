@@ -42,6 +42,18 @@ jobs:
           restore-keys: |
             nx-node-modules-cache-
 
+      - name: Save the PR number
+        shell: bash
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: echo $PR_NUMBER > pull_request.txt
+
+      - name: Upload the PR number
+        uses: actions/upload-artifact@v2
+        with:
+          name: pr_number
+          path: ./pull_request.txt
+
       #### Deploy
 
       - name: Deploy

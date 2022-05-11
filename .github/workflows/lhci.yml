@@ -13,6 +13,19 @@ jobs:
     steps:
       - uses: actions/checkout@v3
 
+      - name: Download workflow artifact
+        uses: dawidd6/action-download-artifact@v2.11.0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          workflow: deploy-pr.yml
+          run_id: ${{ github.event.workflow_run.id }}
+
+      - name: Read the pr_number file
+        id: pr_number_reader
+        uses: juliangruber/read-file-action@v1.0.0
+        with:
+          path: ./pr_number/pull_request.txt
+
       - name: Use Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v3
         with:
