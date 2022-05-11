@@ -114,6 +114,11 @@ jobs:
     runs-on: ubuntu-latest
     needs:
       - deploy
+
+    concurrency:
+      group: 'deploy-pr-lhci-${{ github.event.pull_request.number }}'
+      cancel-in-progress: true
+
     steps:
       - uses: actions/checkout@v3
 
