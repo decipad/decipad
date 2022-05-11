@@ -1,6 +1,6 @@
 /* eslint-disable no-underscore-dangle */
 import produce from 'immer';
-import Fraction, { isZero, pow } from '@decipad/fraction';
+import Fraction, { pow } from '@decipad/fraction';
 import { getDefined, zip } from '@decipad/utils';
 import { RuntimeError, Realm } from '../../interpreter';
 import { F, getInstanceof, multiplyMultipliers } from '../../utils';
@@ -236,7 +236,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     fn: ([n]) => {
       let result: Fraction | undefined;
       try {
-        result = getInstanceof(n, Fraction).pow(0.5);
+        result = pow(getInstanceof(n, Fraction), F(1, 2));
       } catch (err) {
         console.error(err);
       }

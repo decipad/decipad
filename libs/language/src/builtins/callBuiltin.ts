@@ -21,10 +21,6 @@ function shouldAutoconvert(types: Type[]): boolean {
   return true;
 }
 
-function printValue(value: Value): string {
-  return `${String(value.getData())}`;
-}
-
 function callBuiltinAfterAutoconvert(
   realm: Realm,
   funcName: string,
@@ -105,19 +101,9 @@ export function callBuiltin(
       argTypes
     );
     stage += 1;
-
-    console.log(
-      `${args
-        .map(printValue)
-        .join(',')}: result of ${funcName} (${argsBeforeConvert
-        .map(printValue)
-        .join(',')}) is ${printValue(resultBeforeConvertingBack)}`
-    );
-    const result = autoConvert
+    return autoConvert
       ? autoconvertResult(resultBeforeConvertingBack, returnType)
       : resultBeforeConvertingBack;
-
-    return result;
   } catch (err) {
     console.error(`Error at stage ${stages[stage]}`, err);
     throw new RuntimeError((err as Error)?.message || 'Unknown error');

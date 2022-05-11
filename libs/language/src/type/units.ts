@@ -1,4 +1,4 @@
-import Fraction, { FractionLike } from '@decipad/fraction';
+import Fraction, { FractionLike, pow } from '@decipad/fraction';
 import { lenientZip } from '@decipad/utils';
 import { Draft, produce } from 'immer';
 import { Type } from '..';
@@ -217,7 +217,7 @@ const simplifyUnitsArgs = <TF extends FractionLike>(
           // match.multiplier *= unit.multiplier ** Number(unit.exp);
           //
           match.multiplier = F(match.multiplier).mul(
-            F(unit.multiplier).pow(unit.exp)
+            pow(F(unit.multiplier), F(unit.exp))
           );
         });
         return units;

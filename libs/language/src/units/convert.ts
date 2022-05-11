@@ -1,4 +1,4 @@
-import Fraction, { FractionLike, isZero } from '@decipad/fraction';
+import Fraction, { FractionLike } from '@decipad/fraction';
 import produce from 'immer';
 import { getUnitByName } from './known-units';
 import { expandUnits, contractUnits } from './expand';

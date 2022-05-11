@@ -562,7 +562,7 @@ ${'' /* Get capital needed */}
     });
   });
 
-  test.only('rockets', async () => {
+  test('rockets', async () => {
     expect(
       await runCodeForVariables(
         `
@@ -675,7 +675,7 @@ ${'' /* Get capital needed */}
         gF: F(132_251, 250_000), // 0.529 N
         q: F(7423880n, 1479219n), // 5,018783560784441 // TODO: this may be a problem since this value does not account for multipliers in conjunction with exp
         // x = 2 * k * q / M
-        x: F(0), // 0,040389180921713
+        x: F(29994466862637687117219n, 742636175781250000000000n), // 1.277
       },
     });
   });
