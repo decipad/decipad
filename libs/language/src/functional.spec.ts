@@ -1,7 +1,11 @@
 import { F, u, U } from './utils';
 import { build as t } from './type';
 import { cleanDate } from './date';
-import { runCodeForVariables, objectToTableType } from './testUtils';
+import {
+  runCodeForVariables,
+  objectToTableType,
+  evaluateForVariables,
+} from './testUtils';
 import { runCode } from './run';
 
 // https://observablehq.com/d/0c4bca59558d2985
@@ -564,7 +568,7 @@ ${'' /* Get capital needed */}
 
   test('rockets', async () => {
     expect(
-      await runCodeForVariables(
+      await evaluateForVariables(
         `
           M = 0.05398 kg
 
@@ -588,7 +592,7 @@ ${'' /* Get capital needed */}
           q = sqrt((T - gF) / k)
 
           x = 2 * k * q / M
-
+          v = q * (1 - (e ** (-x * t))) / (1+e ** (-x * t))
         `,
         [
           'M',
@@ -606,36 +610,76 @@ ${'' /* Get capital needed */}
           'gF',
           'q',
           'x',
+          'v',
         ]
       )
     ).toMatchObject({
-      types: {
-        M: { type: 'number', unit: U('g', { multiplier: F(1000) }) },
-        pi: { type: 'number', unit: null },
-        e: { type: 'number', unit: null },
-        g: {
+      M: {
+        type: { type: 'number', unit: U('g', { multiplier: F(1000) }) },
+        value: F(5398, 100), // 53,98
+      },
+      pi: {
+        type: { type: 'number', unit: null },
+        value: F(31415926535, 10_000_000_000),
+      },
+      e: {
+        type: { type: 'number', unit: null },
+        value: F(57721, 100_000),
+      },
+      g: {
+        type: {
           type: 'number',
           unit: U([u('meters'), u('seconds', { exp: F(-2) })]),
         },
-        D: { type: 'number', unit: U('inches') },
-        A: { type: 'number', unit: U('m', { exp: F(2) }) },
-        rho: {
+        value: F(98, 10),
+      },
+      D: {
+        type: { type: 'number', unit: U('inches') },
+        value: F(976, 1000),
+      },
+      A: {
+        type: { type: 'number', unit: U('m', { exp: F(2) }) },
+        value: F(377091705933579763n, 781250000000000000000n),
+      },
+      rho: {
+        type: {
           type: 'number',
           unit: U([u('g', { multiplier: F(1000) }), u('m', { exp: F(-3) })]),
         },
-        Cd: { type: 'number' },
-        k: {
+        value: F(1200),
+      },
+      Cd: {
+        type: { type: 'number' },
+        value: F(75, 100),
+      },
+      k: {
+        type: {
           type: 'number',
           unit: U([u('g', { multiplier: F(1000) }), u('m', { exp: F(-1) })]),
         },
-        I: { type: 'number', unit: U([u('N'), u('s')]) },
-        T: { type: 'number', unit: U('N') },
-        t: { type: 'number', unit: U('s') },
-        gF: {
+        value: F(3393825353402217867n, 15625000000000000000n), // 0,217204822617742,
+      },
+      I: {
+        type: { type: 'number', unit: U([u('N'), u('s')]) },
+        value: F(9),
+      },
+      T: {
+        type: { type: 'number', unit: U('N') },
+        value: F(6),
+      },
+      t: {
+        type: { type: 'number', unit: U('s') },
+        value: F(3, 2),
+      },
+      gF: {
+        type: {
           type: 'number',
           unit: U('N'),
         },
-        q: {
+        value: F(132_251, 250_000), // 0.529 N,
+      },
+      q: {
+        type: {
           type: 'number',
           unit: U([
             u('N', { exp: F(1, 2) }),
@@ -643,7 +687,10 @@ ${'' /* Get capital needed */}
             u('m', { exp: F(1, 2) }),
           ]),
         },
-        x: {
+        value: F(7423880n, 1479219n), // 5,018783560784441 // TODO: this may be a problem since this value does not account for multipliers in conjunction with exp
+      },
+      x: {
+        type: {
           type: 'number',
           unit: U([
             u('N', { exp: F(1, 2) }),
@@ -658,24 +705,19 @@ ${'' /* Get capital needed */}
             u('m', { exp: F(-1, 2) }),
           ]),
         },
+        value: F(29994466862637687117219n, 742636175781250000000000n), // 1.277
       },
-      variables: {
-        M: F(5398, 100), // 53,98
-        pi: F(31415926535, 10_000_000_000),
-        e: F(57721, 100_000),
-        g: F(98, 10),
-        D: F(976, 1000),
-        A: F(377091705933579763n, 781250000000000000000n),
-        rho: F(1200),
-        Cd: F(75, 100),
-        k: F(3393825353402217867n, 15625000000000000000n), // 0,217204822617742
-        I: F(9),
-        T: F(6),
-        t: F(3, 2),
-        gF: F(132_251, 250_000), // 0.529 N
-        q: F(7423880n, 1479219n), // 5,018783560784441 // TODO: this may be a problem since this value does not account for multipliers in conjunction with exp
-        // x = 2 * k * q / M
-        x: F(29994466862637687117219n, 742636175781250000000000n), // 1.277
+      v: {
+        type: {
+          type: 'number',
+          unit: U([
+            // v = q * (1 - (e ** (-x * t))) / (1+e ** (-x * t))
+            u('N', { exp: F(1, 2) }),
+            u('g', { exp: F(-1, 2), multiplier: F(1000) }),
+            u('m', { exp: F(1, 2) }),
+          ]),
+        },
+        value: F(-1303922859320n, 15608483692179n),
       },
     });
   });
