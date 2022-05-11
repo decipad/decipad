@@ -22,7 +22,7 @@ To style use **bold** `B`, _italics_ `I`, **underlined** `U` or `monospace code`
 
 Besides the menu styling menu that pops up when you select text, Decipad supports a number of markdown style shortcuts to make editing and writing faster for those of you who prefer these. Supported elements are:
 
-### Full Block Commands
+### Full Block
 
 - `#` followed by a `space` to create an **Heading**
 - `##` followed by a `space` to create an **Sub-heading**
@@ -33,13 +33,14 @@ Besides the menu styling menu that pops up when you select text, Decipad support
 - `>!` followed by a `space` to create a **callout**
 - `---` followed by a `space` to create a **divider**
 
-### Inline Text Formatting Commands
+### Inline Formatting
 
 - Wrap words between `*` and `*` or `_` and `_` for **italic**
 - Wrap words between `**` and `**` for **bold**
 - Wrap words between `~~` and `~~` for **strikethrough**
 - Wrap words between `==` and `==` for **highlight**
 - Use the notation `[link name](url)` to insert a **link**
+- Use `![Alt text](https://decipad.com/octopus.png "An octopus")` to add an **image**.
 - Wrap words between `` ` `` and `` ` `` for **inline code**
 - Wrap a variable name between `%` to get a **magic number**
 

@@ -12,39 +12,40 @@ import {
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
   ELEMENT_COLUMNS,
+  ELEMENT_FETCH,
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
+  ELEMENT_HR,
+  ELEMENT_IMAGE,
   ELEMENT_LI,
   ELEMENT_LIC,
-  ELEMENT_HR,
   ELEMENT_LINK,
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
+  ELEMENT_PLOT,
+  ELEMENT_TABLE,
+  ELEMENT_TABLE_INPUT,
   ELEMENT_UL,
   InputElement,
   InteractiveElement,
-  ELEMENT_TABLE_INPUT,
-  ELEMENT_TABLE,
-  ELEMENT_FETCH,
-  ELEMENT_PLOT,
   MarkKind,
 } from '.';
-import {
-  TableInputElement,
-  TableElement,
-  TableCellElement,
-  TableHeaderElement,
-  TableHeaderRowElement,
-  TableRowElement,
-  TableCaptionElement,
-} from './table';
 import { ELEMENT_VARIABLE_DEF } from './element-kinds';
 import {
   CaptionElement,
   ExpressionElement,
   SliderElement,
 } from './interactive-elements';
+import {
+  TableCaptionElement,
+  TableCellElement,
+  TableElement,
+  TableHeaderElement,
+  TableHeaderRowElement,
+  TableInputElement,
+  TableRowElement,
+} from './table';
 
 // Defining specific elements
 
@@ -86,6 +87,14 @@ export interface CalloutElement extends BaseElement {
 export interface DividerElement extends BaseElement {
   type: typeof ELEMENT_HR;
   children: [EmptyText];
+}
+
+// Media Blocks
+export interface ImageElement extends BaseElement {
+  type: typeof ELEMENT_IMAGE;
+  children: [EmptyText];
+  url: string;
+  alt?: string;
 }
 
 // Code
@@ -150,6 +159,8 @@ export type BlockElement =
   | BlockquoteElement
   | CalloutElement
   | DividerElement
+  // Media
+  | ImageElement
   // Code
   | CodeBlockElement
   | CodeLineElement
@@ -188,6 +199,7 @@ export type Editor = Omit<
       | H1Element
       | H2Element
       | H3Element
+      | ImageElement
       | ParagraphElement
       | BlockquoteElement
       | CalloutElement
@@ -225,6 +237,7 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_PARAGRAPH,
   ELEMENT_CALLOUT,
   ELEMENT_BLOCKQUOTE,
+  ELEMENT_IMAGE,
   ELEMENT_CODE_BLOCK, // Legacy
   ELEMENT_CODE_LINE,
   ELEMENT_UL,

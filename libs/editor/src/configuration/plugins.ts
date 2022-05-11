@@ -1,52 +1,55 @@
 import {
-  createNormalizeEditorPlugin,
-  createNormalizeVoidPlugin,
-  createNormalizeRichTextBlockPlugin,
-  createNormalizePlainTextBlockPlugin,
+  createAutoFormatCodeBlockPlugin,
+  createAutoPairsPlugin,
+  createCalloutPlugin,
+  createCodeBlockPlugin,
+  createCodeLinePlugin,
+  createCodeVariableHighlightPlugin,
+  createCursorsPlugin,
+  createDividerPlugin,
+  createEditorApplyErrorReporterPlugin,
+  createLayoutColumnsPlugin,
+  createLinkPlugin,
+  createMarksPlugins,
   createNormalizeCodeBlockPlugin,
   createNormalizeCodeLinePlugin,
   createNormalizeColumnsPlugin,
-  createNormalizeListPlugin,
-  createNormalizeLinkPlugin,
+  createNormalizeEditorPlugin,
   createNormalizeElementIdPlugin,
+  createNormalizeLinkPlugin,
+  createNormalizeListPlugin,
+  createNormalizePlainTextBlockPlugin,
+  createNormalizeRichTextBlockPlugin,
   createNormalizeTextPlugin,
-  createSoftBreakPlugin,
-  createMarksPlugins,
-  createAutoFormatCodeBlockPlugin,
-  createAutoPairsPlugin,
-  createLinkPlugin,
-  createCodeBlockPlugin,
-  createCodeVariableHighlightPlugin,
-  createSyntaxErrorHighlightPlugin,
-  createLayoutColumnsPlugin,
+  createNormalizeVoidPlugin,
   createPlotPlugin,
-  createCalloutPlugin,
-  createDividerPlugin,
-  createEditorApplyErrorReporterPlugin,
-  createCodeLinePlugin,
-  createCursorsPlugin,
+  createSoftBreakPlugin,
+  createSyntaxErrorHighlightPlugin,
   createUpdateComputerPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
-import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
+import { ELEMENT_IMAGE, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
+import { createVariableDefPlugin } from '@decipad/editor-variable-def';
+import { Computer } from '@decipad/language';
 import {
   createAutoformatPlugin,
   createBlockquotePlugin,
+  createDeserializeMdPlugin,
   createDndPlugin,
   createExitBreakPlugin,
   createHeadingPlugin,
+  createImagePlugin,
   createListPlugin,
   createNodeIdPlugin,
   createParagraphPlugin,
   createPlugins,
   createResetNodePlugin,
+  createSelectOnBackspacePlugin,
   createTrailingBlockPlugin,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { Computer } from '@decipad/language';
-import { createVariableDefPlugin } from '@decipad/editor-variable-def';
-import { components } from './components';
 import { autoformatRules } from './autoformat';
+import { components } from './components';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 
@@ -85,6 +88,12 @@ export const plugins = (computer: Computer): ReturnType<typeof createPlugins> =>
       createResetNodePlugin({ options: resetBlockTypeOptions }),
       createDndPlugin(),
 
+      // media elements
+      createImagePlugin(),
+      createSelectOnBackspacePlugin({
+        options: { query: { allow: [ELEMENT_IMAGE] } },
+      }),
+
       // creating elements
       ...createMarksPlugins(),
       createLinkPlugin(),
@@ -111,6 +120,9 @@ export const plugins = (computer: Computer): ReturnType<typeof createPlugins> =>
 
       // error handling
       createEditorApplyErrorReporterPlugin(),
+
+      // markdown
+      createDeserializeMdPlugin(),
     ],
     {
       components: components(computer),
