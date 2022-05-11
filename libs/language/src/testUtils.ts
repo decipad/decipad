@@ -1,8 +1,9 @@
+import { zip, AnyMapping } from '@decipad/utils';
+
 import { AST, InjectableExternalData } from '.';
 import { Realm, run } from './interpreter';
 import { fromJS, FromJSArg, Table } from './interpreter/Value';
 import { inferProgram, inferBlock, makeContext } from './infer';
-import { zip, AnyMapping } from './utils';
 import { stringifyResult } from './result';
 import { Type, build as t } from './type';
 import { parseOneBlock } from './run';
