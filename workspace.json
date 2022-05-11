@@ -18,42 +18,7 @@
     }
   },
   "projects": {
-    "backend": {
-      "root": "apps/backend",
-      "sourceRoot": "apps/backend/src",
-      "projectType": "application",
-      "prefix": "backend",
-      "targets": {
-        "serve": {
-          "executor": "@nrwl/workspace:run-commands",
-          "options": {
-            "commands": ["./scripts/sandbox.sh"],
-            "cwd": "apps/backend"
-          }
-        },
-        "lint": {
-          "executor": "@nrwl/linter:eslint",
-          "options": {
-            "lintFilePatterns": ["apps/backend/tests/**/*.ts"],
-            "maxWarnings": 0
-          }
-        },
-        "test": {
-          "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/apps/backend"],
-          "options": {
-            "jestConfig": "apps/backend/jest.config.js",
-            "codeCoverage": false
-          }
-        },
-        "typecheck": {
-          "executor": "@nrwl/workspace:run-commands",
-          "options": {
-            "command": "yarn tsc -b apps/backend"
-          }
-        }
-      }
-    },
+    "backend": "apps/backend",
     "backend-test-sandbox": {
       "root": "libs/backend-test-sandbox",
       "sourceRoot": "libs/backend-test-sandbox/src",
@@ -62,7 +27,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/backend-test-sandbox/src/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/backend-test-sandbox/src/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -82,7 +49,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/backendtypes/src/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/backendtypes/src/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -101,7 +70,9 @@
       "targets": {
         "build": {
           "executor": "@nrwl/next:build",
-          "outputs": ["{options.outputPath}"],
+          "outputs": [
+            "{options.outputPath}"
+          ],
           "options": {
             "root": "apps/client",
             "outputPath": "dist/apps/client"
@@ -133,7 +104,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["apps/client/**/*.{ts,tsx,js,jsx}"],
+            "lintFilePatterns": [
+              "apps/client/**/*.{ts,tsx,js,jsx}"
+            ],
             "maxWarnings": 0
           }
         },
@@ -145,7 +118,9 @@
         },
         "test": {
           "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/apps/client"],
+          "outputs": [
+            "coverage/apps/client"
+          ],
           "options": {
             "jestConfig": "apps/client/jest.config.js"
           }
@@ -166,7 +141,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["apps/client-e2e/**/*.{js,ts}"],
+            "lintFilePatterns": [
+              "apps/client-e2e/**/*.{js,ts}"
+            ],
             "maxWarnings": 0
           }
         },
@@ -186,7 +163,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/client-events/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/client-events/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -206,13 +185,17 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/computer/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/computer/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
         "test": {
           "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/computer"],
+          "outputs": [
+            "coverage/libs/computer"
+          ],
           "options": {
             "jestConfig": "libs/computer/jest.config.js"
           }
@@ -233,7 +216,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/config/src/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/config/src/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -253,7 +238,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/discord-customerservice-lambda/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/discord-customerservice-lambda/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -274,14 +261,18 @@
         "serve": {
           "executor": "@nrwl/workspace:run-commands",
           "options": {
-            "commands": ["../../node_modules/.bin/docusaurus start"],
+            "commands": [
+              "../../node_modules/.bin/docusaurus start"
+            ],
             "cwd": "apps/docs"
           }
         },
         "build": {
           "executor": "@nrwl/workspace:run-commands",
           "options": {
-            "commands": ["../../node_modules/.bin/docusaurus build"],
+            "commands": [
+              "../../node_modules/.bin/docusaurus build"
+            ],
             "cwd": "apps/docs"
           }
         },
@@ -302,13 +293,17 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/docsync/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/docsync/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
         "test": {
           "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/docsync"],
+          "outputs": [
+            "coverage/libs/docsync"
+          ],
           "options": {
             "jestConfig": "libs/docsync/jest.config.js"
           }
@@ -329,7 +324,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/dom-test-utils/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/dom-test-utils/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -349,13 +346,17 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/dynamodb-lock/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/dynamodb-lock/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
         "test": {
           "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/dynamodb-lock"],
+          "outputs": [
+            "coverage/libs/dynamodb-lock"
+          ],
           "options": {
             "jestConfig": "libs/dynamodb-lock/jest.config.js"
           }
@@ -376,13 +377,17 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/editor/**/*.{ts,tsx,js,jsx}"],
+            "lintFilePatterns": [
+              "libs/editor/**/*.{ts,tsx,js,jsx}"
+            ],
             "maxWarnings": 0
           }
         },
         "test": {
           "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/editor"],
+          "outputs": [
+            "coverage/libs/editor"
+          ],
           "options": {
             "jestConfig": "libs/editor/jest.config.js"
           }
@@ -403,7 +408,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/emails/src/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/emails/src/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -428,7 +435,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/externaldata/src/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/externaldata/src/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -448,7 +457,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/fetch/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/fetch/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -468,7 +479,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/fnqueue/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/fnqueue/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -480,7 +493,9 @@
         },
         "test": {
           "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/fnqueue"],
+          "outputs": [
+            "coverage/libs/fnqueue"
+          ],
           "options": {
             "jestConfig": "libs/fnqueue/jest.config.js"
           }
@@ -495,7 +510,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/fraction/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/fraction/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -507,7 +524,9 @@
         },
         "test": {
           "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/fraction"],
+          "outputs": [
+            "coverage/libs/fraction"
+          ],
           "options": {
             "jestConfig": "libs/fraction/jest.config.js"
           }
@@ -522,7 +541,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/graphqlserver/src/**/*.ts"]
+            "lintFilePatterns": [
+              "libs/graphqlserver/src/**/*.ts"
+            ]
           }
         },
         "typecheck": {
@@ -541,7 +562,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/graphqlserver/src/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/graphqlserver/src/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -561,7 +584,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/client-events/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/client-events/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -581,7 +606,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/interfaces/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/interfaces/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -601,7 +628,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/lambdas/src/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/lambdas/src/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -621,13 +650,17 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/language/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/language/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
         "test": {
           "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/language"],
+          "outputs": [
+            "coverage/libs/language"
+          ],
           "options": {
             "jestConfig": "libs/language/jest.config.js"
           }
@@ -648,7 +681,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/meta/src/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/meta/src/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -668,7 +703,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/nodelambda/**/*.js"],
+            "lintFilePatterns": [
+              "libs/nodelambda/**/*.js"
+            ],
             "maxWarnings": 0
           }
         }
@@ -682,7 +719,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/queries/**/*.{ts,tsx,js,jsx}"],
+            "lintFilePatterns": [
+              "libs/queries/**/*.{ts,tsx,js,jsx}"
+            ],
             "maxWarnings": 0
           }
         }
@@ -696,7 +735,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/react-contexts/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/react-contexts/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -716,7 +757,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/react-utils/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/react-utils/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -728,7 +771,9 @@
         },
         "test": {
           "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/react-utils"],
+          "outputs": [
+            "coverage/libs/react-utils"
+          ],
           "options": {
             "jestConfig": "libs/react-utils/jest.config.js"
           }
@@ -743,7 +788,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/routing/src/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/routing/src/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -755,7 +802,9 @@
         },
         "test": {
           "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/routing"],
+          "outputs": [
+            "coverage/libs/routing"
+          ],
           "options": {
             "jestConfig": "libs/routing/jest.config.js"
           }
@@ -770,7 +819,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/services/src/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/services/src/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -782,7 +833,9 @@
         },
         "test": {
           "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/services"],
+          "outputs": [
+            "coverage/libs/services"
+          ],
           "options": {
             "jestConfig": "libs/services/jest.config.js"
           }
@@ -797,7 +850,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/slate-yjs/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/slate-yjs/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -817,13 +872,17 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/sync-connection-lambdas/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/sync-connection-lambdas/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
         "test": {
           "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/sync-connection-lambdas"],
+          "outputs": [
+            "coverage/libs/sync-connection-lambdas"
+          ],
           "options": {
             "jestConfig": "libs/sync-connection-lambdas/jest.config.js"
           }
@@ -844,7 +903,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/client-events/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/client-events/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -864,7 +925,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/testutils/**/*.{ts,tsx,js,jsx}"],
+            "lintFilePatterns": [
+              "libs/testutils/**/*.{ts,tsx,js,jsx}"
+            ],
             "maxWarnings": 0
           }
         },
@@ -884,13 +947,17 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/ui/**/*.{ts,tsx,js,jsx}"],
+            "lintFilePatterns": [
+              "libs/ui/**/*.{ts,tsx,js,jsx}"
+            ],
             "maxWarnings": 0
           }
         },
         "test": {
           "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/ui"],
+          "outputs": [
+            "coverage/libs/ui"
+          ],
           "options": {
             "jestConfig": "libs/ui/jest.config.js"
           }
@@ -918,7 +985,9 @@
         },
         "build-storybook": {
           "executor": "@nrwl/storybook:build",
-          "outputs": ["{options.outputPath}"],
+          "outputs": [
+            "{options.outputPath}"
+          ],
           "options": {
             "uiFramework": "@storybook/react",
             "outputPath": "dist/storybook/ui",
@@ -942,7 +1011,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/utils/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/utils/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -962,7 +1033,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/y-dynamodb/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/y-dynamodb/**/*.ts"
+            ],
             "maxWarnings": 0
           },
           "typecheck": {
@@ -982,7 +1055,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/y-indexeddb/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/y-indexeddb/**/*.ts"
+            ],
             "maxWarnings": 0
           },
           "typecheck": {
@@ -1002,7 +1077,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/y-lambdawebsocket/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/y-lambdawebsocket/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -1022,7 +1099,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/y-websocket/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/y-websocket/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -1042,7 +1121,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/editor-plugins/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/editor-plugins/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -1054,7 +1135,9 @@
         },
         "test": {
           "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/editor-plugins"],
+          "outputs": [
+            "coverage/libs/editor-plugins"
+          ],
           "options": {
             "jestConfig": "libs/editor-plugins/jest.config.js"
           }
@@ -1069,7 +1152,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/editor-types/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/editor-types/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -1089,7 +1174,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/feature-flags/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/feature-flags/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -1101,7 +1188,9 @@
         },
         "test": {
           "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/feature-flags"],
+          "outputs": [
+            "coverage/libs/feature-flags"
+          ],
           "options": {
             "jestConfig": "libs/feature-flags/jest.config.js"
           }
@@ -1116,7 +1205,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/editor-language-elements/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/editor-language-elements/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -1128,7 +1219,9 @@
         },
         "test": {
           "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/editor-language-elements"],
+          "outputs": [
+            "coverage/libs/editor-language-elements"
+          ],
           "options": {
             "jestConfig": "libs/editor-language-elements/jest.config.js"
           }
@@ -1143,7 +1236,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/editor-utils/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/editor-utils/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -1155,7 +1250,9 @@
         },
         "test": {
           "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/editor-utils"],
+          "outputs": [
+            "coverage/libs/editor-utils"
+          ],
           "options": {
             "jestConfig": "libs/editor-utils/jest.config.js"
           }
@@ -1170,7 +1267,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/editor-components/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/editor-components/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -1182,7 +1281,9 @@
         },
         "test": {
           "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/editor-components"],
+          "outputs": [
+            "coverage/libs/editor-components"
+          ],
           "options": {
             "jestConfig": "libs/editor-components/jest.config.js"
           }
@@ -1197,7 +1298,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/editor-table/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/editor-table/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -1209,7 +1312,9 @@
         },
         "test": {
           "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/editor-table"],
+          "outputs": [
+            "coverage/libs/editor-table"
+          ],
           "options": {
             "jestConfig": "libs/editor-table/jest.config.js"
           }
@@ -1224,7 +1329,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/editor-variable-def/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/editor-variable-def/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -1236,7 +1343,9 @@
         },
         "test": {
           "executor": "@nrwl/jest:jest",
-          "outputs": ["coverage/libs/editor-variable-def"],
+          "outputs": [
+            "coverage/libs/editor-variable-def"
+          ],
           "options": {
             "jestConfig": "libs/editor-variable-def/jest.config.js"
           }
@@ -1251,7 +1360,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/toast/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/toast/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
@@ -1271,7 +1382,9 @@
         "lint": {
           "executor": "@nrwl/linter:eslint",
           "options": {
-            "lintFilePatterns": ["libs/notebook/**/*.ts"],
+            "lintFilePatterns": [
+              "libs/notebook/**/*.ts"
+            ],
             "maxWarnings": 0
           }
         },
