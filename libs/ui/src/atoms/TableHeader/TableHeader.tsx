@@ -27,7 +27,7 @@ import type { TableCellType } from '../../types';
 const columnStyles = css(p13Medium, {
   display: 'grid',
   alignItems: 'center',
-
+  position: 'relative',
   minHeight: table.thMinHeight,
   paddingLeft: table.cellSidePadding,
   paddingRight: '8px',
@@ -79,11 +79,11 @@ const dropStyles = css({
 });
 
 const leftDropStyles = css({
-  left: '-13px',
+  left: '-1px',
 });
 
 const rightDropStyles = css({
-  right: '-8px',
+  right: '1px',
 });
 
 const editableChildrenWrapperStyles = css({
@@ -251,12 +251,12 @@ export const TableHeader = ({
       ]}
       data-highlight={highlight}
     >
+      {(false || (isEditable && draggingOver && dropDirection === 'left')) && (
+        <div css={[dropStyles, leftDropStyles]} contentEditable={false}>
+          <DropLine variant="inline" />
+        </div>
+      )}
       <div css={headerWrapperStyles} ref={dragPreview}>
-        {isEditable && draggingOver && dropDirection === 'left' && (
-          <div css={[dropStyles, leftDropStyles]} contentEditable={false}>
-            <DropLine variant="inline" />
-          </div>
-        )}
         {isEditable && draggable && dragSource && dropTarget && (
           <DropSourceAndTarget
             draggingOver={draggingOver}
@@ -279,12 +279,12 @@ export const TableHeader = ({
           {children}
         </div>
         {menu}
-        {isEditable && draggingOver && dropDirection === 'right' && (
-          <div css={[dropStyles, rightDropStyles]} contentEditable={false}>
-            <DropLine variant="inline" />
-          </div>
-        )}
       </div>
+      {(false || (isEditable && draggingOver && dropDirection === 'right')) && (
+        <div css={[dropStyles, rightDropStyles]} contentEditable={false}>
+          <DropLine variant="inline" />
+        </div>
+      )}
     </th>
   );
 };
