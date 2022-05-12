@@ -29,8 +29,6 @@ const columnStyles = css(p13Medium, {
   alignItems: 'center',
   position: 'relative',
   minHeight: table.thMinHeight,
-  paddingLeft: table.cellSidePadding,
-  paddingRight: '8px',
   verticalAlign: 'middle',
 });
 
@@ -42,6 +40,8 @@ const headerWrapperStyles = css({
   minHeight: '100%',
   position: 'relative',
   overflow: 'hidden',
+  paddingLeft: table.cellSidePadding,
+  paddingRight: '8px',
 });
 
 const columnTypeStyles = css({
@@ -65,7 +65,7 @@ const dragHandleStyles = css({
   height: '14px',
   opacity: transparent,
   position: 'absolute',
-  left: '12px',
+  left: '24px',
   top: '8px',
   pointerEvents: 'all',
   ':hover': {
@@ -118,6 +118,7 @@ const DragDetector = () => {
           left: 0,
           width: dragSurfaceWidth,
           pointerEvents: 'all',
+          outline: '1px solid yellow',
         })}
       ></div>
       <div
@@ -128,6 +129,7 @@ const DragDetector = () => {
           right: 0,
           width: dragSurfaceWidth,
           pointerEvents: 'all',
+          outline: '1px solid green',
         })}
       ></div>
       <div
@@ -138,6 +140,7 @@ const DragDetector = () => {
           right: 0,
           height: dragSurfaceWidth,
           pointerEvents: 'all',
+          outline: '1px solid blue',
         })}
       ></div>
       <div
@@ -148,6 +151,7 @@ const DragDetector = () => {
           right: 0,
           height: dragSurfaceWidth,
           pointerEvents: 'all',
+          outline: '1px solid pink',
         })}
       ></div>
     </div>
@@ -177,6 +181,7 @@ const DropSourceAndTarget = ({
           top: 0,
           bottom: 0,
           height: '32px',
+          outline: '1px solid red',
         },
       ])}
       ref={dragSource && dropTarget && ((node) => dragSource(dropTarget(node)))}
