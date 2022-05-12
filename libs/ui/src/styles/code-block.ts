@@ -5,8 +5,8 @@ export const lineHeight = '36px';
 
 export const variableStyles: CSSObject = {
   ...code,
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
-  backgroundColor: cssVar('strongerHighlightColor'),
+  ...setCssVar('currentTextColor', cssVar('variableHighlightTextColor')),
+  backgroundColor: cssVar('variableHighlightColor'),
   fontWeight: 500,
   fontSize: '13px',
 };

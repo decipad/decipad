@@ -1,14 +1,10 @@
-const puppeteer = require('puppeteer');
-
-const BASE_URL = process.env.LHCI_SERVER_BASE_URL;
-
-module.export = async () => {
-  const browser = await puppeteer.launch();
+module.exports = async function (browser, context) {
   const page = await browser.newPage();
-  await page.goto(BASE_URL);
+  const url = process.env.LHCI_SERVER_BASE_URL;
+  await page.goto(url);
   await page.evaluate(() => {
     localStorage.setItem('deciPopulatePlayground', 'true');
   });
 
-  await browser.close();
+  await page.close();
 };

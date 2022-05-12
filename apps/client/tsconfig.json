@@ -3,13 +3,24 @@
   "compilerOptions": {
     "lib": ["esnext", "dom", "dom.iterable"],
     "jsx": "preserve",
-    "jsxImportSource": "@emotion/react"
+    "jsxImportSource": "@emotion/react",
+    "emitDeclarationOnly": false,
+    "noEmit": true
   },
   "include": ["src", "types"],
   "exclude": [],
   "references": [
     {
       "path": "../../libs/editor"
+    },
+    {
+      "path": "../../libs/editor-utils"
+    },
+    {
+      "path": "../../libs/editor-plugins"
+    },
+    {
+      "path": "../../libs/react-contexts"
     },
     {
       "path": "../../libs/interfaces"
@@ -28,6 +39,12 @@
     },
     {
       "path": "../../libs/toast"
+    },
+    {
+      "path": "../../libs/notebook"
+    },
+    {
+      "path": "../../libs/docsync"
     }
   ]
 }

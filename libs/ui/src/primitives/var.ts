@@ -1,17 +1,18 @@
 import type { Property } from 'csstype';
 import {
-  offBlack,
-  brand500,
+  brand300,
   grey100,
   grey200,
   grey300,
   grey400,
   grey500,
   grey600,
+  offBlack,
   offWhite,
-  orange500,
   red500,
   white,
+  yellow600,
+  teal600,
 } from './color';
 
 export interface CssVariables {
@@ -40,12 +41,18 @@ export interface CssVariables {
   readonly strongTextColor: Property.Color;
 
   readonly currentTextColor: Property.Color;
+
+  // Code
+  readonly variableHighlightTextColor: Property.Color;
+  readonly variableHighlightColor: Property.Color;
+  readonly unknownIdentifierHighlightColor: Property.Color;
+  readonly unknownIdentifierHighlightTextColor: Property.Color;
 }
 
 const defaults: CssVariables = {
-  successColor: brand500.rgb,
+  successColor: brand300.rgb,
   dangerColor: red500.rgb,
-  warningColor: orange500.rgb,
+  warningColor: yellow600.rgb,
 
   backgroundColor: white.rgb,
   iconBackgroundColor: grey200.rgb,
@@ -63,6 +70,11 @@ const defaults: CssVariables = {
   get currentTextColor() {
     return cssVar('normalTextColor');
   },
+
+  variableHighlightColor: grey200.rgb,
+  variableHighlightTextColor: teal600.rgb,
+  unknownIdentifierHighlightColor: grey300.rgb,
+  unknownIdentifierHighlightTextColor: offBlack.rgb,
 };
 
 const cssVariablePrefix = '--deci-';

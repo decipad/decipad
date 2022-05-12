@@ -854,7 +854,7 @@ describe('Dates', () => {
         Table = {
           Months = [ date(2020-09), date(2020-10), date(2020-11) ],
           MaybeEqualMonths = [ date(2020-09), date(2020-11), date(2020-10) ],
-          Days = dateequals(Months, MaybeEqualMonths)
+          Days = Months == MaybeEqualMonths
         }
       `)
     ).toMatchInlineSnapshot(`
@@ -1757,8 +1757,8 @@ describe('type cohercion', () => {
 
 describe('unit qualities', () => {
   it('cannot be applied to numbers without units', async () => {
-    await expect(runCode('3 of sugar')).rejects.toThrow(
-      'Need one and only one unit'
+    expect(await runCode('3 of sugar')).toMatchInlineSnapshot(
+      `Result(Fraction { 3 } Error: Need one and only one unit)`
     );
   });
 

@@ -72,7 +72,10 @@ export async function evaluate(
         return value;
       }
       const type = realm.getTypeAt(node);
-      const unit = getDefined(type.unit);
+      const unit = getDefined(
+        type.unit,
+        `no unit for ${identifier}, which probably means that ${identifier} is not a number`
+      );
       return Scalar.fromValue(multiplyMultipliers(unit));
     }
     case 'externalref': {
@@ -101,7 +104,6 @@ export async function evaluate(
           const funcBody: AST.Block = customFunc.args[2];
 
           for (let i = 0; i < funcBody.args.length; i++) {
-            // TODO should this be parallel?
             // eslint-disable-next-line no-await-in-loop
             const value = await evaluate(realm, funcBody.args[i]);
 
