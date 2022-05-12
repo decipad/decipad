@@ -1,5 +1,6 @@
 import { FC, lazy } from 'react';
 import { Dashboard, NotebookListPlaceholder } from '@decipad/ui';
+import { workspaces, useRouteParams } from '@decipad/routing';
 import { Frame } from '../../meta';
 
 const loadTopbar = () => import(/* webpackChunkName: "topbar" */ './Topbar');
@@ -10,7 +11,13 @@ const loadNotebookList = () =>
   import(/* webpackChunkName: "notebook-list" */ './NotebookList');
 const NotebookList = lazy(loadNotebookList);
 
+// prefetch
+loadTopbar().then(loadNotebookList).then(loadSidebar);
+
 const Workspace: FC = () => {
+  // TODO use workspaceId for fetch
+  const { workspaceId } = useRouteParams(workspaces({}).workspace);
+
   return (
     <Frame Heading="h1" title={null /* TODO notebook name */}>
       <Dashboard

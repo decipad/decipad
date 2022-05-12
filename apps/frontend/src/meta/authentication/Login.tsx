@@ -29,4 +29,3 @@ export const Login: FC = () => {
       return <ErrorPage Heading="h1" />;
   }
 };
-// TODO test

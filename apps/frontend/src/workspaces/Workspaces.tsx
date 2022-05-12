@@ -1,5 +1,5 @@
 import { workspaces } from '@decipad/routing';
-import { lazy, useEffect } from 'react';
+import { lazy } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { Frame, RequireSession } from '../meta';
 import RedirectToDefaultWorkspace from './RedirectToDefaultWorkspace';
@@ -8,12 +8,10 @@ const loadWorkspace = () =>
   import(/* webpackChunkName: "workspace" */ './workspace/Workspace');
 const Workspace = lazy(loadWorkspace);
 
-const Workspaces: React.FC = () => {
-  // prefetch
-  useEffect(() => {
-    loadWorkspace();
-  }, []);
+// prefetch
+loadWorkspace();
 
+const Workspaces: React.FC = () => {
   return (
     <RequireSession>
       <Routes>

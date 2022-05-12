@@ -1,4 +1,4 @@
-import { FC, lazy, useEffect } from 'react';
+import { FC, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
 import { Frame } from './meta';
@@ -8,12 +8,10 @@ const loadWorkspaces = () =>
   import(/* webpackChunkName: "workspaces" */ './workspaces/Workspaces');
 const Workspaces = lazy(loadWorkspaces);
 
-export const App: FC = () => {
-  // prefetch
-  useEffect(() => {
-    loadWorkspaces();
-  }, []);
+// prefetch
+loadWorkspaces();
 
+export const App: FC = () => {
   return (
     <Routes>
       <Route path="/" element={<Navigate replace to={workspaces({}).$} />} />
