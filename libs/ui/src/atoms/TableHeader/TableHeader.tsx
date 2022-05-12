@@ -1,20 +1,22 @@
-import { FC, useContext } from 'react';
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import { css } from '@emotion/react';
+import { FC, useContext } from 'react';
 import {
   ConnectDragPreview,
   ConnectDragSource,
   ConnectDropTarget,
 } from 'react-dnd';
+import { DropLine } from '..';
+import { DragHandle as DragHandleIcon } from '../../icons';
 import {
   Opacity,
   p13Medium,
+  setCssVar,
   strongOpacity,
   transparency,
 } from '../../primitives';
 import { table } from '../../styles';
-import { DropLine } from '..';
-import { DragHandle as DragHandleIcon } from '../../icons';
+import type { TableCellType } from '../../types';
 import {
   AvailableSwatchColor,
   baseSwatches,
@@ -22,7 +24,6 @@ import {
   getTypeIcon,
   TableStyleContext,
 } from '../../utils';
-import type { TableCellType } from '../../types';
 
 const columnStyles = css(p13Medium, {
   display: 'grid',
@@ -91,8 +92,15 @@ const editableChildrenWrapperStyles = css({
 });
 
 const DragHandle = () => {
+  const { color } = useContext(TableStyleContext);
   return (
-    <button css={dragHandleStyles} contentEditable={false}>
+    <button
+      css={[
+        dragHandleStyles,
+        { ...setCssVar('highlightColor', hoverHeaderColor(color)) },
+      ]}
+      contentEditable={false}
+    >
       <DragHandleIcon />
     </button>
   );
@@ -118,7 +126,6 @@ const DragDetector = () => {
           left: 0,
           width: dragSurfaceWidth,
           pointerEvents: 'all',
-          outline: '1px solid yellow',
         })}
       ></div>
       <div
@@ -129,7 +136,6 @@ const DragDetector = () => {
           right: 0,
           width: dragSurfaceWidth,
           pointerEvents: 'all',
-          outline: '1px solid green',
         })}
       ></div>
       <div
@@ -140,7 +146,6 @@ const DragDetector = () => {
           right: 0,
           height: dragSurfaceWidth,
           pointerEvents: 'all',
-          outline: '1px solid blue',
         })}
       ></div>
       <div
@@ -151,7 +156,6 @@ const DragDetector = () => {
           right: 0,
           height: dragSurfaceWidth,
           pointerEvents: 'all',
-          outline: '1px solid pink',
         })}
       ></div>
     </div>
@@ -243,8 +247,7 @@ export const TableHeader = ({
             ).rgba,
           // Keep hover effect when hovered, focused or the dropdown menu is opened.
           '&:hover, &:focus-within, &[data-highlight="true"]': {
-            backgroundColor:
-              color && baseSwatches[color as AvailableSwatchColor].rgb,
+            backgroundColor: hoverHeaderColor(color),
           },
 
           boxShadow:
@@ -293,3 +296,7 @@ export const TableHeader = ({
     </th>
   );
 };
+
+function hoverHeaderColor(color: string) {
+  return color && baseSwatches[color as AvailableSwatchColor].rgb;
+}
