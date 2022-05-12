@@ -251,7 +251,7 @@ export const TableHeader = ({
       ]}
       data-highlight={highlight}
     >
-      {(false || (isEditable && draggingOver && dropDirection === 'left')) && (
+      {isEditable && draggingOver && dropDirection === 'left' && (
         <div css={[dropStyles, leftDropStyles]} contentEditable={false}>
           <DropLine variant="inline" />
         </div>
@@ -280,7 +280,7 @@ export const TableHeader = ({
         </div>
         {menu}
       </div>
-      {(false || (isEditable && draggingOver && dropDirection === 'right')) && (
+      {isEditable && draggingOver && dropDirection === 'right' && (
         <div css={[dropStyles, rightDropStyles]} contentEditable={false}>
           <DropLine variant="inline" />
         </div>
