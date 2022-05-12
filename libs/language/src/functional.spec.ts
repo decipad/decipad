@@ -573,7 +573,7 @@ ${'' /* Get capital needed */}
           M = 0.05398 kg
 
           pi = 3.1415926535
-          e = 0.57721
+          e = 2.7182818284
           g = 9.8 meters / (second ^ 2)
 
           D = 0.976 inches
@@ -592,7 +592,9 @@ ${'' /* Get capital needed */}
           q = sqrt((T - gF) / k)
 
           x = 2 * k * q / M
-          v = q * (1 - (e ** (-x * t))) / (1+e ** (-x * t))
+          temp1 = -x * t
+          temp2 = e ** temp1
+          v = q * (1 - temp2) / (1 + temp2) in m / s
         `,
         [
           'M',
@@ -610,75 +612,91 @@ ${'' /* Get capital needed */}
           'gF',
           'q',
           'x',
+          'temp1',
+          'temp2',
           'v',
         ]
       )
     ).toMatchObject({
       M: {
+        // M = 0.05398 kg
         type: { type: 'number', unit: U('g', { multiplier: F(1000) }) },
-        value: F(2699n, 50000n), // 53,98
+        value: F(2699n, 50000n), // 0,05398 ✓
       },
       pi: {
+        // pi = 3.1415926535
         type: { type: 'number', unit: null },
-        value: F(31415926535, 10_000_000_000),
+        value: F(31415926535, 10_000_000_000), // 3.1415926535 ✓
       },
       e: {
+        // e = 2.7182818284
         type: { type: 'number', unit: null },
-        value: F(57721, 100_000),
+        value: F(27182818284, 10_000_000_000), // 2.7182818284 ✓
       },
       g: {
+        // g = 9.8 meters / (second ^ 2)
         type: {
           type: 'number',
           unit: U([u('meters'), u('seconds', { exp: F(-2) })]),
         },
-        value: F(98, 10),
+        value: F(98, 10), // 9,8 ✓
       },
       D: {
+        // D = 0.976 inches
         type: { type: 'number', unit: U('inches') },
-        value: F(976, 1000),
+        value: F(976, 1000), // 0,976 ✓
       },
       A: {
+        // A = pi * (D/2) ^2 in m^2
         type: { type: 'number', unit: U('m', { exp: F(2) }) },
-        value: F(377091705933579763n, 781250000000000000000n),
+        value: F(377091705933579763n, 781250000000000000000n), // 0,000482677383595 ✓
       },
       rho: {
+        // rho = 1.2 kg / (m^3)
         type: {
           type: 'number',
           unit: U([u('g', { multiplier: F(1000) }), u('m', { exp: F(-3) })]),
         },
-        value: F(6, 5),
+        value: F(6, 5), // 1,2 ✓
       },
       Cd: {
+        // Cd = 0.75
         type: { type: 'number' },
-        value: F(75, 100),
+        value: F(75, 100), // 0,75 ✓
       },
       k: {
+        // k = 0.5 * rho * Cd * A
         type: {
           type: 'number',
           unit: U([u('g', { multiplier: F(1000) }), u('m', { exp: F(-1) })]),
         },
-        value: F(3393825353402217867n, 15625000000000000000000n), // 0,217204822617742,
+        value: F(3393825353402217867n, 15625000000000000000000n), // 0,000217204822618 ✓
       },
       I: {
+        // I = 9 N s
         type: { type: 'number', unit: U([u('N'), u('s')]) },
-        value: F(9),
+        value: F(9), // 9 ✓
       },
       T: {
+        // T = 6 N
         type: { type: 'number', unit: U('N') },
-        value: F(6),
+        value: F(6), // 6  ✓
       },
       t: {
+        // t = I / T
         type: { type: 'number', unit: U('s') },
-        value: F(3, 2),
+        value: F(3, 2), // 1,5 ✓
       },
       gF: {
+        // gF = (M * g) in N
         type: {
           type: 'number',
           unit: U('N'),
         },
-        value: F(132_251, 250_000), // 0.529 N,
+        value: F(132_251, 250_000), // 0,529004 ✓
       },
       q: {
+        // q = sqrt((T - gF) / k)
         type: {
           type: 'number',
           unit: U([
@@ -687,9 +705,10 @@ ${'' /* Get capital needed */}
             u('m', { exp: F(1, 2) }),
           ]),
         },
-        value: F(23990424121480n, 151160896537n), // 158,707871354863318
+        value: F(23990424121480n, 151160896537n), // 158,707871354863318 ✓
       },
       x: {
+        // x = 2 * k * q / M
         type: {
           type: 'number',
           unit: U([
@@ -708,19 +727,39 @@ ${'' /* Get capital needed */}
         value: F(
           290783248651253403932167980297n,
           227669229773082031250000000000n
-        ), // 1.277
+        ), // = 2 * 0,000217204822618 * 158,707871354863318 / 0,05398 = 1,277218045413614 ✓
       },
-      v: {
+      temp1: {
+        // -x * t
         type: {
           type: 'number',
           unit: U([
-            // v = q * (1 - (e ** (-x * t))) / (1+e ** (-x * t))
             u('N', { exp: F(1, 2) }),
-            u('g', { exp: F(-1, 2), multiplier: F(1000) }),
-            u('m', { exp: F(1, 2) }),
+            u('g', { multiplier: F(1000), exp: F(-1, 2) }),
+            u('m', { exp: F(-1, 2) }),
+            u('s'),
           ]),
         },
-        value: F(-4213654102272625720n, 1595025745675874617n),
+        value: F(
+          -872349745953760211796503940891n,
+          455338459546164062500000000000n
+        ), // = -x * t = -1,277218045413614 * 1,5 =  = -1,915827068120421 ☑️
+      },
+      temp2: {
+        // e ** temp1
+        type: {
+          type: 'number',
+          unit: null,
+        },
+        value: F(841864n, 5718407n), // = 2.7182818284 ** -1,915827068120421 = 0,147220021240181
+      },
+      v: {
+        // v = q * (1 - temp2) / (1 + temp2) in m / s
+        type: {
+          type: 'number',
+          unit: U([u('m', { exp: F(1) }), u('s', { exp: F(-1) })]),
+        },
+        value: F(1047819150581832308000n, 8881730413246128321n), // 117,974662799844137
       },
     });
   });

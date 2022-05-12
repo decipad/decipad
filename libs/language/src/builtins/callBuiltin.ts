@@ -1,10 +1,11 @@
+import FFraction from '@decipad/fraction';
 import { getOperatorByName } from './operators';
 import { automapValues, automapValuesForReducer } from '../dimtools';
 
 import { Value, fromJS } from '../interpreter/Value';
 import { getDefined } from '../utils';
 import { Realm, RuntimeError } from '../interpreter';
-import { Type } from '../type';
+import { convertToMultiplierUnit, Type } from '../type';
 import { autoconvertResult, autoconvertArguments } from '../units';
 import { BuiltinSpec } from './interfaces';
 
@@ -88,9 +89,23 @@ export function callBuiltin(
   let stage = 0;
   try {
     const autoConvert = !op.noAutoconvert && shouldAutoconvert(argTypes);
-    const args = autoConvert
+    let args = autoConvert
       ? autoconvertArguments(argsBeforeConvert, argTypes)
       : argsBeforeConvert;
+
+    if (op.absoluteNumberInput && !returnType.unit) {
+      args = args.map((value, index) => {
+        const type = argTypes[index];
+        if (type.type === 'number') {
+          let data = value.getData();
+          if (data instanceof FFraction) {
+            data = convertToMultiplierUnit(data, type.unit);
+            return fromJS(data);
+          }
+        }
+        return value;
+      });
+    }
 
     stage += 1;
     const resultBeforeConvertingBack = callBuiltinAfterAutoconvert(

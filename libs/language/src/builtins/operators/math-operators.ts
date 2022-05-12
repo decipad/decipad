@@ -328,6 +328,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
       return pow(a, b);
     },
     noAutoconvert: true,
+    absoluteNumberInput: true,
     functor: exponentiationFunctor,
   },
   '^': {
