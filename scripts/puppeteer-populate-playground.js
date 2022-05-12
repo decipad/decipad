@@ -1,6 +1,7 @@
-module.exports = function(browser, context) {
-  let page = await browser.newPage();
-  await page.goto(process.env.LHCI_SERVER_BASE_URL);
+module.exports = async function (browser, context) {
+  const page = await browser.newPage();
+  const url = process.env.LHCI_SERVER_BASE_URL;
+  await page.goto(url);
   await page.evaluate(() => {
     localStorage.setItem('deciPopulatePlayground', 'true');
   });
