@@ -73,7 +73,7 @@ const defaults: CssVariables = {
 
   variableHighlightColor: grey200.rgb,
   variableHighlightTextColor: teal600.rgb,
-  unknownIdentifierHighlightColor: grey200.rgb,
+  unknownIdentifierHighlightColor: grey300.rgb,
   unknownIdentifierHighlightTextColor: offBlack.rgb,
 };
 
