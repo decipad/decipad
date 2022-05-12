@@ -3,12 +3,12 @@ import { useGetWorkspaces } from '@decipad/queries';
 import { useRouteParams, workspaces } from '@decipad/routing';
 import { DashboardSidebar } from '@decipad/ui';
 import { FC } from 'react';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { CreateWorkspace } from './CreateWorkspace';
 import { WorkspacePreferences } from './WorkspacePreferences';
 
 export const SideMenu = (): ReturnType<FC> => {
-  const history = useHistory();
+  const navigate = useNavigate();
   const { workspaceId } = useRouteParams(workspaces({}).workspace);
 
   const { data } = useGetWorkspaces();
@@ -44,7 +44,7 @@ export const SideMenu = (): ReturnType<FC> => {
           })) ?? []
         }
         onCreateWorkspace={() =>
-          history.push(currentWorkspaceRoute.createNew({}).$)
+          navigate(currentWorkspaceRoute.createNew({}).$)
         }
       />
       <WorkspacePreferences />
