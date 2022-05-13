@@ -11,8 +11,8 @@ import {
   offWhite,
   red500,
   white,
-  orange100,
   yellow600,
+  teal600,
 } from './color';
 
 export interface CssVariables {
@@ -43,7 +43,10 @@ export interface CssVariables {
   readonly currentTextColor: Property.Color;
 
   // Code
-  readonly missingVariableHighlightColor: Property.Color;
+  readonly variableHighlightTextColor: Property.Color;
+  readonly variableHighlightColor: Property.Color;
+  readonly unknownIdentifierHighlightColor: Property.Color;
+  readonly unknownIdentifierHighlightTextColor: Property.Color;
 }
 
 const defaults: CssVariables = {
@@ -68,7 +71,10 @@ const defaults: CssVariables = {
     return cssVar('normalTextColor');
   },
 
-  missingVariableHighlightColor: orange100.rgb,
+  variableHighlightColor: grey200.rgb,
+  variableHighlightTextColor: teal600.rgb,
+  unknownIdentifierHighlightColor: grey300.rgb,
+  unknownIdentifierHighlightTextColor: offBlack.rgb,
 };
 
 const cssVariablePrefix = '--deci-';

@@ -9,7 +9,8 @@ const varStyles = css(codeBlock.variableStyles, {
 });
 
 const missingStyles = css({
-  backgroundColor: cssVar('missingVariableHighlightColor'),
+  backgroundColor: cssVar('unknownIdentifierHighlightColor'),
+  color: cssVar('unknownIdentifierHighlightTextColor'),
 });
 
 interface CodeVariableProps {

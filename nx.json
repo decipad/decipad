@@ -47,13 +47,9 @@
     "backendtypes": {
       "tags": []
     },
-    "client": {
-      "tags": [],
-      "implicitDependencies": ["backend"]
-    },
     "client-e2e": {
       "tags": [],
-      "implicitDependencies": ["client", "backend"]
+      "implicitDependencies": ["frontend", "backend"]
     },
     "client-events": {
       "tags": []
