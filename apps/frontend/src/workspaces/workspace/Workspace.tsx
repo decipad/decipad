@@ -47,32 +47,27 @@ const Workspace: FC = () => {
     return <ErrorPage Heading="h1" wellKnown="404" />;
   }
 
-  const notebooks = useMemo(
-    () =>
-      sortBy(
-        currentWorkspace.pads.items,
-        (item) => -Date.parse(item.createdAt)
-      ).map((notebook) => {
-        const { newIcon, newIconColor, ok } = parseIconColorFromIdentifier(
-          notebook?.icon
-        );
+  const notebooks = sortBy(
+    currentWorkspace?.pads?.items,
+    (item) => -Date.parse(item.createdAt)
+  ).map((notebook) => {
+    const { newIcon, newIconColor, ok } = parseIconColorFromIdentifier(
+      notebook?.icon
+    );
 
-        const icon = ok && newIcon ? newIcon : 'Rocket';
-        const iconColor = ok && newIconColor ? newIconColor : 'Catskill';
-        return {
-          ...notebook,
-          icon,
-          iconColor,
-          exportHref: `/api/pads/${notebook.id}/export`,
-          exportFileName: `notebook-${notebook.id}.json`,
-        };
-      }),
-    [currentWorkspace]
-  );
+    const icon = ok && newIcon ? newIcon : 'Rocket';
+    const iconColor = ok && newIconColor ? newIconColor : 'Catskill';
+    return {
+      ...notebook,
+      icon,
+      iconColor,
+      exportHref: `/api/pads/${notebook.id}/export`,
+      exportFileName: `notebook-${notebook.id}.json`,
+    };
+  });
 
-  const allOtherWorkspaces = useMemo(
-    () => data?.workspaces.filter((w: any) => w.id !== workspaceId),
-    [data?.workspaces, workspaceId]
+  const allOtherWorkspaces = data?.workspaces.filter(
+    (w: any) => w.id !== workspaceId
   );
 
   return (

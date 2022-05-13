@@ -17,8 +17,6 @@ export const RequireSession: FC<RequireSessionProps> = ({
 }: RequireSessionProps): ReturnType<FC> => {
   const [session, sessionLoading] = useSession();
 
-  console.log(session, sessionLoading);
-
   const { search } = useLocation();
   const secret = new URLSearchParams(search).get(SECRET_URL_PARAM);
 
