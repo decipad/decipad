@@ -12,7 +12,7 @@
     "start": "nx serve",
     "serve:all": "run-p serve:backend serve:frontend",
     "serve:backend": "nx serve backend",
-    "serve:frontend": "cd apps/frontend && yarn start",
+    "serve:frontend": "nx serve frontend",
     "serve:storybook": "nx run ui:storybook",
     "serve:docs": "nx run docs:serve",
     "build": "nx build",

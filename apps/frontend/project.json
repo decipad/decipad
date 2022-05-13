@@ -3,6 +3,20 @@
   "sourceRoot": "apps/frontend",
   "projectType": "application",
   "targets": {
+    "serve": {
+      "executor": "@nrwl/workspace:run-commands",
+      "options": {
+        "command": "yarn start",
+        "cwd": "apps/frontend"
+      }
+    },
+    "build": {
+      "executor": "@nrwl/workspace:run-commands",
+      "options": {
+        "command": "yarn build",
+        "cwd": "apps/frontend"
+      }
+    },
     "lint": {
       "executor": "@nrwl/linter:eslint",
       "options": {
