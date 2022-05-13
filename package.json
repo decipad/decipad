@@ -5,7 +5,8 @@
   "license": "UNLICENSED",
   "workspaces": [
     "apps/backend",
-    "apps/frontend"
+    "apps/frontend",
+    "libs/ui"
   ],
   "scripts": {
     "start": "nx serve",
