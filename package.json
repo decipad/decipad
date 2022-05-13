@@ -133,7 +133,7 @@
     "fraction.js": "4.2.0",
     "framer-motion": "^6.0.0",
     "get-port": "^5.1.1",
-    "globby": "^13.1.1",
+    "globby": "^11",
     "graphql": "^16.0.0",
     "graphql-scalars": "^1.10.0",
     "graphql-ws": "^5.0.0",
