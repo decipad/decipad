@@ -3,7 +3,7 @@ import { Dashboard, NotebookListPlaceholder } from '@decipad/ui';
 import { workspaces, useRouteParams } from '@decipad/routing';
 import { useQuery } from 'urql';
 import { sortBy } from 'lodash';
-import { Frame } from '../../meta';
+import { ErrorPage, Frame } from '../../meta';
 import { parseIconColorFromIdentifier } from '../../utils/parseIconColorFromIdentifier';
 
 const loadTopbar = () => import(/* webpackChunkName: "topbar" */ './Topbar');
@@ -44,7 +44,7 @@ const Workspace: FC = () => {
     [data?.workspaces, workspaceId]
   );
   if (!currentWorkspace) {
-    throw new Error(`Cannot find workspace ${workspaceId}`);
+    return <ErrorPage Heading="h1" wellKnown="404" />;
   }
 
   const notebooks = useMemo(
@@ -84,14 +84,14 @@ const Workspace: FC = () => {
               Heading="h1"
               activeWorkspace={{
                 ...currentWorkspace,
-                numberOfMembers: 1,
+                numberOfMembers: 1, // TODO
               }}
               otherWorkspaces={
                 allOtherWorkspaces?.map((workspace: any) => ({
                   ...workspace,
                   href: workspaces({}).workspace({ workspaceId: workspace.id })
                     .$,
-                  numberOfMembers: 1,
+                  numberOfMembers: 1, // TODO
                 })) ?? []
               }
               onCreateWorkspace={

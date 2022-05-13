@@ -1,7 +1,6 @@
-import { ErrorPage } from '@decipad/ui';
 import { ComponentProps, FC, ReactNode } from 'react';
-import { useSession } from 'next-auth/client';
 import { ErrorBoundary as ReactErrorBoundary } from 'react-error-boundary';
+import { ErrorPage } from './ErrorPage';
 
 interface ErrorBoundaryProps {
   readonly Heading: ComponentProps<typeof ErrorPage>['Heading'];
@@ -12,11 +11,8 @@ export const ErrorBoundary: FC<ErrorBoundaryProps> = ({
   children,
   Heading,
 }) => {
-  const [session] = useSession();
   return (
-    <ReactErrorBoundary
-      fallback={<ErrorPage Heading={Heading} authenticated={!!session} />}
-    >
+    <ReactErrorBoundary fallback={<ErrorPage Heading={Heading} />}>
       {children}
     </ReactErrorBoundary>
   );
