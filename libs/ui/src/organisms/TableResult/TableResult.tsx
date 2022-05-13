@@ -33,7 +33,7 @@ export const TableResult = ({
               type={toTableHeaderType(columnTypes[index])}
               key={index}
               isEditable={false}
-              showIcon={false}
+              showIcon={true}
             >
               {columnName}
             </TableHeader>
