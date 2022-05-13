@@ -66,7 +66,7 @@ const dragHandleStyles = css({
   height: '14px',
   opacity: transparent,
   position: 'absolute',
-  left: '24px',
+  left: '12px',
   top: '8px',
   pointerEvents: 'all',
   ':hover': {
@@ -106,7 +106,7 @@ const DragHandle = () => {
   );
 };
 
-const dragSurfaceThickness = '8px';
+const dragSurfaceThickness = '20px';
 // This component is a drag detector that is over the table heading and
 // captures mouse events. It tries to not interfere with the mouse events destined to the underlying components.
 // We need to detect drag events and trigger the DnD behavior, and hovering
@@ -115,7 +115,13 @@ const dragSurfaceThickness = '8px';
 const DragDetector = () => {
   return (
     <div
-      css={css({ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 })}
+      css={css({
+        position: 'absolute',
+        top: 0,
+        bottom: 0,
+        left: 0,
+        right: 0,
+      })}
     >
       <div
         css={css({
@@ -179,11 +185,11 @@ const DropSourceAndTarget = ({
           pointerEvents: draggingOver ? 'all' : 'none', // IMPORTANT!
           cursor: (draggingOver && 'grabbing') || undefined,
           position: 'absolute',
-          left: '-13px',
-          right: '-9px',
           top: 0,
           bottom: 0,
           height: '32px',
+          left: '0px',
+          right: '0px',
         },
       ])}
       ref={dragSource && dropTarget && ((node) => dragSource(dropTarget(node)))}
