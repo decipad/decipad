@@ -97,7 +97,7 @@ export const VariableDef: PlateComponent = ({
   const { color } = element.children[0];
 
   return (
-    <div {...attributes}>
+    <div {...attributes} contentEditable={true}>
       <DraggableBlock
         blockKind="interactive"
         element={element}

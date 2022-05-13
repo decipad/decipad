@@ -198,7 +198,6 @@ export const NotebookRoute = (): ReturnType<FC> => {
         <Notebook
           notebookId={notebookId}
           readOnly={readOnly}
-          isWriter={!readOnly}
           secret={secret}
           onEditor={setEditor}
           onDocsync={setDocsync}
