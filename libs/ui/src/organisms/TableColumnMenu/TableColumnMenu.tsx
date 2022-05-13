@@ -27,6 +27,7 @@ import { getFormulaType } from '../../utils/table';
 
 const tableColumnMenuStyles = css({
   marginLeft: 'auto',
+  zIndex: 10,
 });
 
 interface TableColumnMenuProps

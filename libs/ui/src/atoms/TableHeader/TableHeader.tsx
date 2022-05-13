@@ -122,6 +122,7 @@ const DragDetector = () => {
         bottom: 0,
         left: 0,
         right: 0,
+        zIndex: 0,
       })}
     >
       <div
@@ -191,6 +192,7 @@ const DropSourceAndTarget = ({
           height: '32px',
           left: '0px',
           right: '0px',
+          zIndex: 0,
         },
       ])}
       ref={dragSource && dropTarget && ((node) => dragSource(dropTarget(node)))}
