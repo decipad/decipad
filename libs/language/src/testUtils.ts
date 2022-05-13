@@ -6,8 +6,12 @@ import { Realm, run } from './interpreter';
 import { fromJS, FromJSArg, Table } from './interpreter/Value';
 import { OneResult, stringifyResult } from './result';
 import { parseOneBlock } from './run';
-import { build as t, convertToMultiplierUnit, normalizeUnitsOf, Type } from './type';
-
+import {
+  build as t,
+  convertToMultiplierUnit,
+  normalizeUnitsOf,
+  Type,
+} from './type';
 
 export const runAST = async (
   block: AST.Block,
