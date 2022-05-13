@@ -1,4 +1,4 @@
-import { Element } from '@decipad/editor-types';
+import { alwaysWritableElementTypes, Element } from '@decipad/editor-types';
 import { findPath } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { atoms, organisms } from '@decipad/ui';
@@ -81,11 +81,13 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
   if (deleted) {
     return <></>;
   }
-  if (readOnly) {
+  if (readOnly && !alwaysWritableElementTypes.includes(element.type)) {
     return (
-      <atoms.EditorBlock blockKind={props.blockKind}>
-        {children}
-      </atoms.EditorBlock>
+      <div contentEditable={false}>
+        <atoms.EditorBlock blockKind={props.blockKind}>
+          {children}
+        </atoms.EditorBlock>
+      </div>
     );
   }
   // Nested Draggables (such as lists) do not work well enough with useDndBlock; they are very buggy.

@@ -26,11 +26,11 @@ import {
   createCodeLinePlugin,
   createCursorsPlugin,
   createUpdateComputerPlugin,
-  createPlugins,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import {
+  createPlugins,
   createAutoformatPlugin,
   createBlockquotePlugin,
   createDndPlugin,
