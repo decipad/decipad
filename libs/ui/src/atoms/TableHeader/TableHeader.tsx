@@ -48,8 +48,8 @@ const headerWrapperStyles = css({
 const columnTypeStyles = css({
   display: 'grid',
   alignItems: 'center',
-  width: '12px',
-  height: '12px',
+  minWidth: '12px',
+  minHeight: '12px',
 });
 
 const childrenWrapperStyles = css({
