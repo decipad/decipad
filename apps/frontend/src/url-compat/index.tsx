@@ -1,8 +1,31 @@
-import { workspaces } from '@decipad/routing';
+import { notebooks, workspaces } from '@decipad/routing';
 import { FC } from 'react';
-import { Navigate, useParams } from 'react-router-dom';
+import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 
-export const WorkspacesRedirect: FC = () => {
+export const NotebookRedirect: FC = () => {
   const { '*': subpath } = useParams();
-  return <Navigate replace to={`${workspaces({}).$}/${subpath}`} />;
+  const [searchParams] = useSearchParams();
+  if (!subpath) {
+    throw new Error('Missing subpath for redirect');
+  }
+  return (
+    <Navigate
+      replace
+      to={`${notebooks({}).$}/${subpath}?${searchParams.toString()}`}
+    />
+  );
+};
+
+export const WorkspaceRedirect: FC = () => {
+  const { '*': subpath } = useParams();
+  const [searchParams] = useSearchParams();
+  if (!subpath) {
+    throw new Error('Missing subpath for redirect');
+  }
+  return (
+    <Navigate
+      replace
+      to={`${workspaces({}).$}/${subpath}?${searchParams.toString()}`}
+    />
+  );
 };
