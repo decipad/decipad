@@ -185,7 +185,6 @@ const DropSourceAndTarget = ({
           top: 0,
           bottom: 0,
           height: '32px',
-          outline: '1px solid red',
         },
       ])}
       ref={dragSource && dropTarget && ((node) => dragSource(dropTarget(node)))}
