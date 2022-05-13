@@ -78,6 +78,7 @@ const expandedResultStyles = css(p14Medium, {
   gridArea: 'expanded-res',
   display: 'grid',
   marginTop: '4px',
+  overflow: 'auto',
 });
 
 interface CodeLineProps {
