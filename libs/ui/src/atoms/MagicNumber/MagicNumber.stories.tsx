@@ -54,3 +54,8 @@ export const Simple: Story<ComponentProps<typeof MagicNumber>> = (props) => (
   <MagicNumber {...props} />
 );
 Simple.decorators = [withCode('10', true)];
+
+export const Error: Story<ComponentProps<typeof MagicNumber>> = (props) => (
+  <MagicNumber {...props} />
+);
+Error.decorators = [withCode('1/0', true)];
