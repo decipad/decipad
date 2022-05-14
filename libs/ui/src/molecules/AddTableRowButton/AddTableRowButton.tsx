@@ -44,7 +44,7 @@ export const AddTableRowButton = ({
 }: AddTableRowButtonProps): ReturnType<FC> => {
   return (
     <tr contentEditable={false}>
-      <td css={tdStyles} colSpan={colSpan}>
+      <td css={tdStyles}>
         <button css={buttonStyles} onClick={onAddRow}>
           <span css={iconWrapperStyles}>
             <Create />
