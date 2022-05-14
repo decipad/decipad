@@ -17,6 +17,7 @@ const tdBaseStyles = css(p14Medium, {
   verticalAlign: 'middle',
 
   lineHeight: table.cellLineHeight,
+  width: 'auto',
 });
 
 const tdPlaceholderStyles = css({

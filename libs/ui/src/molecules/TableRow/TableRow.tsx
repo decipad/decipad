@@ -37,13 +37,22 @@ export const TableRow = ({
   return (
     <tr
       {...attributes}
-      css={css({
-        display: 'grid',
-        gridTemplate: table.rowTemplate(
-          Children.toArray(children).length,
-          readOnly
-        ),
-      })}
+      css={[
+        css({
+          display: 'grid',
+          gridTemplate: table.rowTemplate(
+            Children.toArray(children).length,
+            readOnly
+          ),
+        }),
+        // When a table has options, make that column slimmer
+        !readOnly &&
+          css({
+            'td:last-of-type': {
+              minWidth: '44px',
+            },
+          }),
+      ]}
     >
       {children}
       {!readOnly && (

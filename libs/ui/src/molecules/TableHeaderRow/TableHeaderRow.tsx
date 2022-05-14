@@ -50,13 +50,21 @@ export const TableHeaderRow = ({
   return (
     <tr
       {...attributes}
-      css={{
-        display: 'grid',
-        gridTemplate: table.rowTemplate(
-          Children.toArray(children).length,
-          !actionsColumn
-        ),
-      }}
+      css={[
+        {
+          display: 'grid',
+          gridTemplate: table.rowTemplate(
+            Children.toArray(children).length,
+            !actionsColumn
+          ),
+        }, // When a table has options, make that column slimmer
+        !readOnly &&
+          css({
+            'th:last-of-type': {
+              minWidth: '44px',
+            },
+          }),
+      ]}
     >
       {children}
       {actionsColumn && (

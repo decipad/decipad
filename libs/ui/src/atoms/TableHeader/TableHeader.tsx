@@ -246,7 +246,6 @@ export const TableHeader = ({
       css={[
         columnStyles,
         css({
-          minWidth: '125px',
           backgroundColor:
             color &&
             transparency(

@@ -15,7 +15,14 @@ const tableBaseStyles = css({
   borderSpacing: '0',
   tableLayout: 'fixed',
   counterReset: tableRowCounter,
-  overflow: 'hidden',
+  overflow: 'auto',
+  width: '100%',
+  td: {
+    minWidth: '125px',
+  },
+  th: {
+    minWidth: '125px',
+  },
 });
 
 // Top border and border-radius, applied to table headers if they exist or to the first table row.
