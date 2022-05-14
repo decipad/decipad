@@ -95,6 +95,8 @@ const editableChildrenWrapperStyles = css({
 const DragHandle = () => {
   const { color } = useContext(TableStyleContext);
   return (
+    // The drag handle can't be transparent because the table header column icons aren't removed when the drag handle is shown
+    // workaround: update drag handle color to match header background color
     <button
       css={[
         dragHandleStyles,
