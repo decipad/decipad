@@ -40,5 +40,8 @@ export const ELEMENT_TR = 'tr';
 export const ELEMENT_TH = 'th';
 export const ELEMENT_TD = 'td';
 
+// power-tables
+export const ELEMENT_POWER_TABLE = 'power-table';
+
 // others
 export const ELEMENT_CAPTION = 'caption';
