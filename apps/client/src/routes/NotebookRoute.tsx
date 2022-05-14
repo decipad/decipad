@@ -203,6 +203,7 @@ export const NotebookRoute = (): ReturnType<FC> => {
           onDocsync={setDocsync}
           icon={
             <EditorIcon
+              readOnly={readOnly}
               color={iconColor}
               icon={icon}
               onChangeIcon={(newIcon) => {

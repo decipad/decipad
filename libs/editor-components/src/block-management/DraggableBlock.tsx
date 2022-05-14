@@ -81,9 +81,13 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
   if (deleted) {
     return <></>;
   }
-  if (readOnly && !alwaysWritableElementTypes.includes(element.type)) {
+  if (readOnly) {
     return (
-      <div contentEditable={false}>
+      <div
+        contentEditable={
+          !readOnly || alwaysWritableElementTypes.includes(element.type)
+        }
+      >
         <atoms.EditorBlock blockKind={props.blockKind}>
           {children}
         </atoms.EditorBlock>
