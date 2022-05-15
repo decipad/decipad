@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useReadOnly } from 'slate-react';
 import { useEditorState } from '@udecode/plate';
 import { ELEMENT_PLOT, PlateComponent } from '@decipad/editor-types';
-import { useComputer, useResult } from '@decipad/react-contexts';
+import { useResult } from '@decipad/react-contexts';
 import { organisms } from '@decipad/ui';
 import { DraggableBlock } from '@decipad/editor-components';
 import { useElementMutatorCallback } from '@decipad/editor-utils';
@@ -19,13 +19,11 @@ export const Plot: PlateComponent = ({ attributes, element, children }) => {
   }
   const [error, setError] = useState<string | undefined>();
   const editor = useEditorState();
-  const computer = useComputer();
   const readOnly = useReadOnly();
   const identifiedResult = useResult(element.id);
   const result = identifiedResult?.results[identifiedResult.results.length - 1];
   const { spec, data, plotParams } = usePlot({
     editor,
-    computer,
     element,
     result,
   });

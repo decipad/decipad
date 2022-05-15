@@ -1,11 +1,23 @@
+import { useState } from 'react';
+import { usePlateEditorRef } from '@udecode/plate';
 import { DraggableBlock } from '@decipad/editor-components';
 import { ELEMENT_POWER_TABLE, PlateComponent } from '@decipad/editor-types';
-import { useElementMutatorCallback } from '@decipad/editor-utils';
-import { organisms } from '@decipad/ui';
-import { AvailableSwatchColor, UserIconKey } from 'libs/ui/src/utils';
-import { useMemo, useState } from 'react';
-import { ReactEditor, useSlate } from 'slate-react';
+import {
+  useElementMutatorCallback,
+  useNamesDefinedBefore,
+} from '@decipad/editor-utils';
+import {
+  atoms,
+  organisms,
+  AvailableSwatchColor,
+  UserIconKey,
+} from '@decipad/ui';
+import { useExpressionResult } from '@decipad/react-contexts';
+import { AST, AutocompleteName, Interpreter } from '@decipad/computer';
 import { usePowerTableActions } from '../../hooks';
+
+const isTable = (name: AutocompleteName): boolean => name.type.kind === 'table';
+const varName = (name: AutocompleteName): string => name.name;
 
 export const PowerTable: PlateComponent = ({
   attributes,
@@ -16,27 +28,37 @@ export const PowerTable: PlateComponent = ({
     throw new Error('Table is meant to render table elements');
   }
   const [deleted, setDeleted] = useState(false);
-  const editor = useSlate() as ReactEditor;
+  const editor = usePlateEditorRef();
 
+  const saveVariableName = useElementMutatorCallback(
+    editor,
+    element,
+    'varName'
+  );
   const saveIcon = useElementMutatorCallback(editor, element, 'icon');
   const saveColor = useElementMutatorCallback(editor, element, 'color');
 
   const { onDelete } = usePowerTableActions(editor, element);
 
-  const tableHeaders = element.children[1].children;
+  const expression: AST.Expression | undefined = element.varName
+    ? {
+        type: 'ref',
+        args: [element.varName],
+      }
+    : undefined;
+  const variableNames = useNamesDefinedBefore([element.id, 0], false)
+    .filter(isTable)
+    .map(varName);
+  const result = useExpressionResult(expression);
 
-  const columns = useMemo(
-    () =>
-      tableHeaders.map((th) => ({
-        width: th.columnWidth,
-        name: th.children[0].text,
-        cellType: th.cellType,
-      })),
-    [tableHeaders]
-  );
+  if (result?.type.kind !== 'table') {
+    return <atoms.ErrorMessage message="result is not a table" />;
+  }
+
+  const table = result.value as Interpreter.ResultTable;
 
   return (
-    <div {...attributes} contentEditable={true}>
+    <div {...attributes} contentEditable={false}>
       {!deleted && (
         <DraggableBlock
           element={element}
@@ -46,15 +68,18 @@ export const PowerTable: PlateComponent = ({
             onDelete();
           }}
         >
-          <organisms.EditorTable
+          <organisms.PowerTable
+            availableVariableNames={variableNames}
+            variableName={element.varName || ''}
+            onChangeVariableName={saveVariableName}
             onChangeIcon={saveIcon}
             onChangeColor={saveColor}
             icon={(element.icon ?? 'Table') as UserIconKey}
             color={(element.color ?? 'Catskill') as AvailableSwatchColor}
-            columns={columns}
+            data={data}
           >
             {children}
-          </organisms.EditorTable>
+          </organisms.PowerTable>
         </DraggableBlock>
       )}
     </div>

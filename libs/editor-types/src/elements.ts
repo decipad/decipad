@@ -45,7 +45,11 @@ import {
   ExpressionElement,
   SliderElement,
 } from './interactive-elements';
-import { PowerTableElement } from './power-table';
+import {
+  PowerTableElement,
+  PowerTableHeader,
+  PowerTableHeaderRowElement,
+} from './power-table';
 
 // Defining specific elements
 
@@ -175,7 +179,9 @@ export type BlockElement =
   | CaptionElement
   | SliderElement
   | InteractiveElement
-  | PowerTableElement;
+  | PowerTableElement
+  | PowerTableHeaderRowElement
+  | PowerTableHeader;
 type InlineElement = LinkElement;
 
 export type Element = BlockElement | InlineElement;

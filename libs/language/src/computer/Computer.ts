@@ -254,7 +254,7 @@ export class Computer {
         // Debounce to give React an easier time
         debounceTime(this.requestDebounceMs),
         // Make sure the new request is actually different
-        distinctUntilChanged((prevReq, req) => dequal(prevReq, req)),
+        distinctUntilChanged(dequal),
         // Compute me some computes!
         concatMap((req) => this.computeRequest(req)),
         map((res): ResultsContextItem => {
@@ -289,7 +289,29 @@ export class Computer {
   getVariable$(varName: string): Observable<Result | null> {
     return this.results.pipe(
       map(() => this.getVariable(varName)),
-      distinctUntilChanged()
+      distinctUntilChanged(dequal)
+    );
+  }
+
+  expressionResult$(expression: AST.Expression): Observable<Result> {
+    return this.results.pipe(
+      concatMap(async () => {
+        const type = await inferExpression(
+          this.computationRealm.inferContext,
+          expression
+        );
+
+        const value = await evaluateStatement(
+          this.computationRealm.interpreterRealm,
+          expression
+        );
+
+        return {
+          value,
+          type,
+        };
+      }),
+      distinctUntilChanged(dequal)
     );
   }
 
@@ -391,6 +413,16 @@ export class Computer {
     const program = getGoodBlocks(this.previouslyParsed);
     return Array.from(
       findNames(this.computationRealm, program, location, stopIfNotFound)
+    );
+  }
+
+  getNamesDefinedBefore$(
+    location: ValueLocation,
+    stopIfNotFound = true
+  ): Observable<AutocompleteName[]> {
+    return this.results.pipe(
+      map(async () => this.getNamesDefinedBefore(location, stopIfNotFound)),
+      distinctUntilChanged(dequal)
     );
   }
 

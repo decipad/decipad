@@ -23,7 +23,6 @@ const tableStyles = css({
 });
 
 interface Column {
-  width: number | undefined;
   name: string;
   cellType: TableColumn['cellType'];
 }

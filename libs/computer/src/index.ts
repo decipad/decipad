@@ -41,3 +41,5 @@ export {
   Time,
   tokenize,
 } from '@decipad/language';
+
+export type { AutocompleteName, ValueLocation } from '@decipad/language';

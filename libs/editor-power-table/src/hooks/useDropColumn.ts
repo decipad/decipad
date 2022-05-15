@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { DropTargetMonitor, useDrop } from 'react-dnd';
 import { Editor, Node, Transforms } from 'slate';
 import { ReactEditor } from 'slate-react';
+import { getHoverDirection } from '@decipad/editor-table';
 import { ColumnDndDirection, DragColumnItem } from '../types';
-import { getHoverDirection } from '../utils/getHoverDirection';
 import { usePowerTableActions } from './powerTableActions';
 
 interface CollectedProps {

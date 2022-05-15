@@ -9,11 +9,11 @@ import {
   TableRowElement,
 } from '@decipad/editor-types';
 import { withPath } from '@decipad/editor-utils';
+import { getColumnName } from '@decipad/editor-table';
 import { nanoid } from 'nanoid';
 import { useCallback } from 'react';
 import { Editor, Node, Transforms } from 'slate';
 import { ReactEditor } from 'slate-react';
-import { getColumnName } from '../utils/getColumnName';
 
 export interface TableActions {
   onDelete: () => void;
