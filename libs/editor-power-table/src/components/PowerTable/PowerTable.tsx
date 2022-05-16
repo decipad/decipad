@@ -47,19 +47,18 @@ export const PowerTable: PlateComponent = ({
         args: [element.varName],
       }
     : undefined;
-  const variableNames = useNamesDefinedBefore([element.id, 0], false)
-    .filter(isTable)
-    .map(varName);
+  const variableNames = useNamesDefinedBefore(element.id, false);
+
   const result = useExpressionResult(expression);
 
-  if (result?.type.kind !== 'table') {
+  if (result && result?.type.kind !== 'table') {
     return <atoms.ErrorMessage message="result is not a table" />;
   }
 
-  const data = result.value as Interpreter.ResultTable;
+  const data = result?.value as Interpreter.ResultTable | undefined;
 
   return (
-    <div {...attributes} contentEditable={false}>
+    <div {...attributes}>
       {!deleted && (
         <DraggableBlock
           element={element}
@@ -70,7 +69,7 @@ export const PowerTable: PlateComponent = ({
           }}
         >
           <organisms.PowerTable
-            availableVariableNames={variableNames}
+            availableVariableNames={variableNames.filter(isTable).map(varName)}
             variableName={element.varName || ''}
             onChangeVariableName={saveVariableName}
             onChangeIcon={saveIcon}
@@ -78,10 +77,14 @@ export const PowerTable: PlateComponent = ({
             icon={(element.icon ?? 'Table') as UserIconKey}
             color={(element.color ?? 'Catskill') as AvailableSwatchColor}
             data={
-              <PowerTableData
-                data={data}
-                columnTypes={result.type.columnTypes}
-              />
+              data &&
+              result?.type.kind === 'table' &&
+              result.type.columnTypes && (
+                <PowerTableData
+                  data={data}
+                  columnTypes={result.type.columnTypes}
+                />
+              )
             }
           >
             {children}

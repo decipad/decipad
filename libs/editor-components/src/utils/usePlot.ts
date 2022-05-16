@@ -48,7 +48,7 @@ export const usePlot = ({
   element,
   result,
 }: UsePlotProps): UsePlotReturn => {
-  const names = useNamesDefinedBefore([element.id, 0], false).filter(isTable);
+  const names = useNamesDefinedBefore(element.id, false).filter(isTable);
   const table = names.find((varName) => varName.name === element.sourceVarName);
   const columns =
     (table?.type.kind === 'table' && table.type.columnNames) || [];

@@ -1,1 +1,1 @@
-export * from './createTablePlugin';
+export * from './createPowerTablePlugin';

@@ -421,7 +421,7 @@ export class Computer {
     stopIfNotFound = true
   ): Observable<AutocompleteName[]> {
     return this.results.pipe(
-      map(async () => this.getNamesDefinedBefore(location, stopIfNotFound)),
+      map(() => this.getNamesDefinedBefore(location, stopIfNotFound)),
       distinctUntilChanged(dequal)
     );
   }

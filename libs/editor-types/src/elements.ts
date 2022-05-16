@@ -39,7 +39,7 @@ import {
   TableRowElement,
   TableCaptionElement,
 } from './table';
-import { ELEMENT_VARIABLE_DEF } from './element-kinds';
+import { ELEMENT_POWER_TABLE, ELEMENT_VARIABLE_DEF } from './element-kinds';
 import {
   CaptionElement,
   ExpressionElement,
@@ -239,6 +239,7 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_OL,
   ELEMENT_TABLE_INPUT,
   ELEMENT_TABLE,
+  ELEMENT_POWER_TABLE,
   ELEMENT_FETCH,
   ELEMENT_PLOT,
   ELEMENT_COLUMNS,

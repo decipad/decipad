@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import type { ValueLocation, AutocompleteName } from '@decipad/computer';
+import type { AutocompleteName } from '@decipad/computer';
 import { useComputer } from '@decipad/react-contexts';
 
 export const useNamesDefinedBefore = (
-  location: ValueLocation,
+  blockId: string,
   stopIfNotFound = true
 ): AutocompleteName[] => {
   const [names, setNames] = useState<AutocompleteName[]>([]);
@@ -11,13 +11,13 @@ export const useNamesDefinedBefore = (
 
   useEffect(() => {
     const subscription = computer
-      .getNamesDefinedBefore$(location, stopIfNotFound)
+      .getNamesDefinedBefore$([blockId, 0], stopIfNotFound)
       .subscribe(setNames);
 
     return () => {
       subscription.unsubscribe();
     };
-  }, [computer, location, stopIfNotFound]);
+  }, [blockId, computer, stopIfNotFound]);
 
   return names;
 };
