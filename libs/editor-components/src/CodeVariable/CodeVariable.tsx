@@ -1,7 +1,7 @@
-import { atoms } from '@decipad/ui';
 import { PlateComponent, RichText } from '@decipad/editor-types';
-import { useRef } from 'react';
 import { useResult } from '@decipad/react-contexts';
+import { atoms } from '@decipad/ui';
+import { useRef } from 'react';
 
 interface VariableInfo {
   blockId: string;
@@ -23,11 +23,13 @@ export const CodeVariable: CodeLeaf = ({
   const vars = blockResult?.results?.[0]?.visibleVariables;
   const variableMissing = isDeclaration ? false : !vars?.has(variableName);
 
-  return (
+  const element = (
     <span ref={rootRef} {...attributes}>
       <atoms.CodeVariable variableMissing={variableMissing}>
         {children}
       </atoms.CodeVariable>
     </span>
   );
+
+  return isDeclaration ? <a name={variableName}>{element}</a> : element;
 };

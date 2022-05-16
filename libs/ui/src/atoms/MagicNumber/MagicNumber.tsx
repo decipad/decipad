@@ -2,20 +2,25 @@ import { Result } from '@decipad/computer';
 import { css } from '@emotion/react';
 import { Loading } from '../../icons';
 import { CodeResult } from '../../organisms';
+import { brand700 } from '../../primitives';
 
 type MagicNumberProps = {
   readonly result?: Result | null;
+  readOnly?: boolean;
 };
+
+const wrapperStyles = css({
+  display: 'inline-flex',
+});
+
+const baseCreatorStyles = css({ color: brand700.rgb, cursor: 'pointer' });
 
 export const MagicNumber = ({
   result,
+  readOnly = false,
 }: MagicNumberProps): ReturnType<React.FC> => {
   return (
-    <span
-      css={css({
-        display: 'inline-flex',
-      })}
-    >
+    <span css={[wrapperStyles, !readOnly && baseCreatorStyles]}>
       <span
         title={result ? result.value?.toString() : 'Loading'}
         contentEditable={false}
