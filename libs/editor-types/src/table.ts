@@ -11,13 +11,14 @@ import {
 import type { BaseElement, Text } from './elements';
 import type { TableCellType, TableData } from './tables-legacy';
 
-export interface TableColumnFormula extends BaseElement {
+export interface TableColumnFormulaElement extends BaseElement {
   type: typeof ELEMENT_TABLE_COLUMN_FORMULA;
+  columnId: string;
   children: [Text];
 }
 export interface TableCaptionElement extends BaseElement {
   type: typeof ELEMENT_TABLE_CAPTION;
-  children: [Text, ...TableColumnFormula[]];
+  children: [Text, ...TableColumnFormulaElement[]];
 }
 export interface TableCellElement extends BaseElement {
   type: typeof ELEMENT_TD;

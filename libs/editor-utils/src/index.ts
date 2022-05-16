@@ -19,3 +19,4 @@ export * from './isDOMNode';
 export * from './hasTarget';
 export * from './useSelection';
 export * from './serializeDocument';
+export * from './assertElementType';

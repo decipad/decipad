@@ -4,6 +4,7 @@ import {
   ELEMENT_TH,
   ELEMENT_TD,
   ELEMENT_TABLE_CAPTION,
+  ELEMENT_TABLE_COLUMN_FORMULA,
 } from '@decipad/editor-types';
 import { createPluginFactory } from '@udecode/plate';
 import {
@@ -12,12 +13,14 @@ import {
   TableCell,
   TableHeaderCell,
   TableCaption,
+  TableColumnFormula,
 } from '../components';
 import { createArrowCellNavigationPlugin } from './createArrowCellNavigationPlugin';
 import {
   createDecorateTableCellUnitsPlugin,
   decorateTableCellUnits,
 } from './createDecorateTableCellUnitsPlugin';
+import { createNormalizeTableFormulaPlugin } from './createNormalizeTableFormulaPlugin';
 // import { createExtraColumnPlaceholderPlugin } from './createExtraColumnPlaceholderPlugin';
 // import { createExtraRowPlaceholderPlugin } from './createExtraRowPlaceholderPlugin';
 import { createNormalizeTableFormulasPlugin } from './createNormalizeTableFormulasPlugin';
@@ -42,6 +45,7 @@ export const createTablePlugin = createPluginFactory({
     // createExtraColumnPlaceholderPlugin(),
     // TODO: enable this
     // createExtraRowPlaceholderPlugin(),
+    createNormalizeTableFormulaPlugin(),
     {
       key: ELEMENT_TABLE_CAPTION,
       isElement: true,
@@ -84,6 +88,11 @@ export const createTablePlugin = createPluginFactory({
           rowSpan: element?.attributes?.rowspan,
         },
       }),
+    },
+    {
+      key: ELEMENT_TABLE_COLUMN_FORMULA,
+      isElement: true,
+      component: TableColumnFormula,
     },
   ],
 });
