@@ -1,16 +1,21 @@
 import {
-  Element,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_LIC,
   ELEMENT_LINK,
   ELEMENT_PARAGRAPH,
   markKinds,
+  MyElement,
 } from '@decipad/editor-types';
-import { createPlateEditor, TElement } from '@udecode/plate';
-import { Editor } from 'slate';
+import {
+  createPlateEditor,
+  normalizeEditor,
+  TEditor,
+  TElement,
+  Value,
+} from '@udecode/plate';
 import { createNormalizeRichTextBlockPlugin } from './createNormalizeRichTextBlockPlugin';
 
-let editor: Editor;
+let editor: TEditor<Value>;
 beforeEach(() => {
   editor = createPlateEditor({
     plugins: [createNormalizeRichTextBlockPlugin()],
@@ -24,10 +29,10 @@ describe.each([ELEMENT_PARAGRAPH, ELEMENT_BLOCKQUOTE, ELEMENT_LIC] as const)(
       editor.children = [
         { type, id: '42', children: [{ text: '' }], extra: true } as TElement,
       ];
-      Editor.normalize(editor, { force: true });
+      normalizeEditor(editor, { force: true });
       expect(editor.children).toEqual([
         { type, id: '42', children: expect.anything() },
-      ] as Element[]);
+      ] as MyElement[]);
     });
 
     it('can contain plain text', () => {
@@ -38,14 +43,14 @@ describe.each([ELEMENT_PARAGRAPH, ELEMENT_BLOCKQUOTE, ELEMENT_LIC] as const)(
           children: [{ text: '' }],
         } as TElement,
       ];
-      Editor.normalize(editor, { force: true });
+      normalizeEditor(editor, { force: true });
       expect(editor.children).toEqual([
         {
           type,
           id: 'id',
           children: [{ text: '' }],
         },
-      ] as Element[]);
+      ] as MyElement[]);
     });
     it('can contain rich text', () => {
       editor.children = [
@@ -55,7 +60,7 @@ describe.each([ELEMENT_PARAGRAPH, ELEMENT_BLOCKQUOTE, ELEMENT_LIC] as const)(
           children: [{ text: '', [markKinds.MARK_BOLD]: true }],
         } as TElement,
       ];
-      Editor.normalize(editor, { force: true });
+      normalizeEditor(editor, { force: true });
       expect(editor.children).toEqual([
         {
           type,
@@ -79,7 +84,7 @@ describe.each([ELEMENT_PARAGRAPH, ELEMENT_BLOCKQUOTE, ELEMENT_LIC] as const)(
           ],
         } as TElement,
       ];
-      Editor.normalize(editor, { force: true });
+      normalizeEditor(editor, { force: true });
       expect(editor.children).toEqual([
         {
           type,
@@ -104,7 +109,7 @@ describe.each([ELEMENT_PARAGRAPH, ELEMENT_BLOCKQUOTE, ELEMENT_LIC] as const)(
           children: [{ type: ELEMENT_PARAGRAPH, children: [{ text: '' }] }],
         } as TElement,
       ];
-      Editor.normalize(editor, { force: true });
+      normalizeEditor(editor, { force: true });
       expect(editor.children).toEqual([
         {
           type,

@@ -1,6 +1,6 @@
-import { createPlateEditor } from '@udecode/plate';
+import { createPlateEditor, normalizeEditor } from '@udecode/plate';
 import { ELEMENT_EXPRESSION } from '@decipad/editor-types';
-import { Descendant, Editor } from 'slate';
+import { Descendant } from 'slate';
 import { createNormalizerPluginFactory } from './normalizerPlugin';
 
 describe('createNormalizerPluginFactory', () => {
@@ -23,7 +23,7 @@ describe('createNormalizerPluginFactory', () => {
       },
     ];
 
-    Editor.normalize(editor, { force: true });
+    normalizeEditor(editor, { force: true });
     expect(editor.children).toEqual([
       {
         type: ELEMENT_EXPRESSION,
@@ -67,7 +67,7 @@ describe('createNormalizerPluginFactory', () => {
       },
     ];
 
-    Editor.normalize(editor, { force: true });
+    normalizeEditor(editor, { force: true });
     expect(editor.children).toEqual([
       {
         type: ELEMENT_EXPRESSION,

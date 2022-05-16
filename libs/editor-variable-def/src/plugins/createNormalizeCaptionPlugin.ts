@@ -1,38 +1,42 @@
-import {
-  isElement,
-  Element,
-  ELEMENT_CAPTION,
-  isText,
-} from '@decipad/editor-types';
+import { ELEMENT_CAPTION, MyElement } from '@decipad/editor-types';
 import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
-import { Editor, ElementEntry, NodeEntry, Transforms } from 'slate';
+import { ElementEntry, NodeEntry } from 'slate';
 import { normalizeIdentifierElement } from '@decipad/editor-utils';
+import {
+  deleteText,
+  insertText,
+  isElement,
+  isText,
+  TEditor,
+  unwrapNodes,
+  Value,
+} from '@udecode/plate';
 
 const normalize =
-  (editor: Editor) =>
+  (editor: TEditor<Value>) =>
   (entry: NodeEntry): boolean => {
     const [node, path] = entry;
-    if ((node as Element)?.type !== ELEMENT_CAPTION) {
+    if ((node as MyElement)?.type !== ELEMENT_CAPTION) {
       return false;
     }
 
     if (!isElement(node)) {
-      Transforms.unwrapNodes(editor, { at: path });
+      unwrapNodes(editor, { at: path });
       return true;
     }
 
     if (node.children.length > 1) {
-      Transforms.delete(editor, { at: [...path, 1] });
+      deleteText(editor, { at: [...path, 1] });
       return true;
     }
 
     if (!isText(node.children[0])) {
-      Transforms.delete(editor, { at: [...path, 0] });
+      deleteText(editor, { at: [...path, 0] });
       return true;
     }
 
     if (node.children.length < 1) {
-      Transforms.insertText(editor, '', { at: path });
+      insertText(editor, '', { at: path });
       return true;
     }
 

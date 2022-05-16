@@ -1,9 +1,16 @@
-import { Editor, Path, Transforms } from 'slate';
+import { Path } from 'slate';
+import {
+  hasNode,
+  removeNodes,
+  TEditor,
+  Value,
+  withoutNormalizing,
+} from '@udecode/plate';
 
-export const safeDelete = (editor: Editor, path: Path): boolean => {
-  if (Editor.hasPath(editor, path)) {
-    Editor.withoutNormalizing(editor, () => {
-      Transforms.removeNodes(editor, { at: path });
+export const safeDelete = (editor: TEditor<Value>, path: Path): boolean => {
+  if (hasNode(editor, path)) {
+    withoutNormalizing(editor, () => {
+      removeNodes(editor, { at: path });
     });
     return true;
   }

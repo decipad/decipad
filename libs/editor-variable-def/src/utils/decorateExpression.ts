@@ -1,8 +1,8 @@
-import { isElement, ELEMENT_EXPRESSION } from '@decipad/editor-types';
+import { ELEMENT_EXPRESSION } from '@decipad/editor-types';
 import { getSyntaxErrorRanges } from '@decipad/editor-utils';
-import { tokenize, Token, Computer } from '@decipad/computer';
-import { Decorate } from '@udecode/plate';
-import { Node, NodeEntry, Path, Range } from 'slate';
+import { Computer, Token, tokenize } from '@decipad/computer';
+import { Decorate, getNodeString, isElement } from '@udecode/plate';
+import { NodeEntry, Path, Range } from 'slate';
 import { DECORATION_EXPRESSION_SYNTAX } from '../constants';
 import { expressionFromEditorSource } from './expressionFromEditorSource';
 
@@ -31,7 +31,7 @@ const syntaxDecorations = ([node, path]: NodeEntry): Range[] | undefined => {
   if (isElement(node) && node.type === ELEMENT_EXPRESSION) {
     const ranges: CodeSyntaxRange[] = [];
     const tokenToRange = withTokenToRange([...path, 0]);
-    for (const token of tokenize(Node.string(node))) {
+    for (const token of tokenize(getNodeString(node))) {
       const range = tokenToRange(token);
       if (range) {
         ranges.push(range);
@@ -46,7 +46,10 @@ const withErrorDecorations =
   (computer: Computer) =>
   ([node, path]: NodeEntry): Range[] | undefined => {
     if (isElement(node) && node.type === ELEMENT_EXPRESSION) {
-      const { error } = expressionFromEditorSource(computer, Node.string(node));
+      const { error } = expressionFromEditorSource(
+        computer,
+        getNodeString(node)
+      );
 
       return getSyntaxErrorRanges(path, {
         blockId: '',

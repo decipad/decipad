@@ -1,5 +1,5 @@
-import { TEditor } from '@udecode/plate';
-import { Node, NodeOperation, Text } from 'slate';
+import { getNode, isText, TEditor } from '@udecode/plate';
+import { NodeOperation } from 'slate';
 import invariant from 'tiny-invariant';
 import * as Y from 'yjs';
 import { SyncElement } from '../model';
@@ -15,12 +15,9 @@ export default function translateArrayEvent(
   event: Y.YArrayEvent<SyncElement>
 ): NodeOperation[] {
   const targetPath = toSlatePath(event.path);
-  const targetElement = Node.get(editor, targetPath);
+  const targetElement = getNode(editor, targetPath);
 
-  invariant(
-    !Text.isText(targetElement),
-    'Cannot apply array event to text node'
-  );
+  invariant(!isText(targetElement), 'Cannot apply array event to text node');
 
   let offset = 0;
   const ops: NodeOperation[] = [];

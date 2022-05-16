@@ -4,7 +4,7 @@ import {
   PlateComponent,
 } from '@decipad/editor-types';
 import { molecules } from '@decipad/ui';
-import { Node } from 'slate';
+import { getNodeString } from '@udecode/plate';
 
 export const TableCaption: PlateComponent = ({
   element,
@@ -18,7 +18,9 @@ export const TableCaption: PlateComponent = ({
   }
   return (
     <div {...attributes}>
-      <molecules.EditableTableCaption empty={Node.string(element).length === 0}>
+      <molecules.EditableTableCaption
+        empty={getNodeString(element).length === 0}
+      >
         {children}
       </molecules.EditableTableCaption>
     </div>

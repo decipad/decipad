@@ -9,6 +9,7 @@ import {
   createAutoformatPlugin,
   createPlateEditor,
   PlateEditor,
+  select,
 } from '@udecode/plate';
 import { Transforms } from 'slate';
 import { autoformatBlocks } from './autoformatBlocks';
@@ -19,7 +20,7 @@ beforeEach(() => {
     plugins: [createAutoformatPlugin({ options: { rules: autoformatBlocks } })],
   });
   editor.children = [{ type: ELEMENT_PARAGRAPH, children: [{ text: '' }] }];
-  Transforms.select(editor, [0, 0]);
+  select(editor, [0, 0]);
 });
 
 describe('a block', () => {
@@ -61,7 +62,7 @@ describe('inserting a code block', () => {
     editor.children = [
       { type: ELEMENT_PARAGRAPH, children: [{ text: 'text' }] },
     ];
-    Transforms.select(editor, { path: [0, 0], offset: 2 });
+    select(editor, { path: [0, 0], offset: 2 });
 
     editor.insertText('`');
     editor.insertText('`');

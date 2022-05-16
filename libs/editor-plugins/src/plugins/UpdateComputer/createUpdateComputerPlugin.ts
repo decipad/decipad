@@ -1,5 +1,5 @@
 import { Computer, ComputeRequest } from '@decipad/computer';
-import { Editor } from '@decipad/editor-types';
+import { MyEditor } from '@decipad/editor-types';
 import { documentToProgram } from '@decipad/editor-language-elements';
 import { Subject } from 'rxjs';
 import { PlatePlugin } from '@udecode/plate';
@@ -15,7 +15,7 @@ export const createUpdateComputerPlugin = (
   handlers: {
     onChange: (editor) => () => {
       computer.pushCompute({
-        program: documentToProgram((editor as unknown as Editor).children),
+        program: documentToProgram((editor as unknown as MyEditor).children),
       });
     },
   },

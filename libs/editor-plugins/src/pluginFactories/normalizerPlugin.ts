@@ -1,8 +1,18 @@
-import { isElement } from '@decipad/editor-types';
-import { PlateEditor, createPluginFactory, WithOverride } from '@udecode/plate';
-import { Element, Editor, NodeEntry, Transforms, Node } from 'slate';
+import {
+  createPluginFactory,
+  deleteText,
+  getTEditor,
+  isElement,
+  PluginOptions,
+  TEditor,
+  unsetNodes,
+  Value,
+  WithOverride,
+} from '@udecode/plate';
+import { Element, Node } from 'slate';
+import { MyEditor, MyNodeEntry, MyValue } from '@decipad/editor-types';
 
-type NormalizerPlugin = (editor: Editor) => (entry: NodeEntry) => boolean;
+type NormalizerPlugin = (editor: MyEditor) => (entry: MyNodeEntry) => boolean;
 
 type ElementWithType = Element & { type: string };
 interface NormalizerPluginProps {
@@ -18,7 +28,7 @@ type NormalizerOverrideProps = Omit<NormalizerPluginProps, 'name'>;
 const EXPECTED_ELEMENT_PROPERTIES = ['type', 'id', 'children'];
 
 const withRemoveUnacceptableElementProperties = (
-  editor: Editor,
+  editor: TEditor<Value>,
   acceptableElementProperties?: NormalizerPluginProps['acceptableElementProperties'],
   acceptableSubElements?: NormalizerPluginProps['acceptableSubElements']
 ) => {
@@ -37,7 +47,7 @@ const withRemoveUnacceptableElementProperties = (
       false
     );
   };
-  return (entry: NodeEntry): boolean => {
+  return (entry: MyNodeEntry): boolean => {
     const [node, path] = entry;
     const propertiesToRemove: string[] = [];
     if (acceptable) {
@@ -48,7 +58,7 @@ const withRemoveUnacceptableElementProperties = (
       }
     }
     if (propertiesToRemove.length > 0) {
-      Transforms.unsetNodes(editor, propertiesToRemove, { at: path });
+      unsetNodes(editor, propertiesToRemove, { at: path });
       return true;
     }
     if (isElement(node)) {
@@ -56,7 +66,7 @@ const withRemoveUnacceptableElementProperties = (
         node?.children?.findIndex(isNotAcceptableSubElement) || -1;
       if (removeIndex >= 0) {
         const removePath = [...path, removeIndex];
-        Transforms.delete(editor, { at: removePath });
+        deleteText(editor, { at: removePath });
         return true;
       }
     }
@@ -70,8 +80,10 @@ const withNormalizerOverride = ({
   elementType,
   acceptableElementProperties,
   acceptableSubElements,
-}: NormalizerOverrideProps): WithOverride => {
-  return (editor: PlateEditor) => {
+}: NormalizerOverrideProps): WithOverride<PluginOptions, MyValue, MyEditor> => {
+  return (e) => {
+    const editor = getTEditor<MyValue, MyEditor>(e);
+
     const { normalizeNode } = editor;
     const newNormalize = plugin && plugin(editor);
 
@@ -88,9 +100,10 @@ const withNormalizerOverride = ({
         : [elementType];
 
     // eslint-disable-next-line no-param-reassign
-    editor.normalizeNode = (entry: NodeEntry) => {
+    editor.normalizeNode = (entry) => {
       const [node] = entry;
-      if (!acceptedTypes || Element.isElement(node)) {
+
+      if (!acceptedTypes || isElement(node)) {
         if (acceptedTypes) {
           if (acceptedTypes.indexOf((node as ElementWithType).type) < 0) {
             // no match, break early
@@ -106,7 +119,7 @@ const withNormalizerOverride = ({
       }
       return normalizeNode(entry);
     };
-    return editor;
+    return editor as any;
   };
 };
 

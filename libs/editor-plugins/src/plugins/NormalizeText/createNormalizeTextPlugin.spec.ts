@@ -1,9 +1,14 @@
 import { ELEMENT_PARAGRAPH, MARK_BOLD } from '@decipad/editor-types';
-import { createPlateEditor, TDescendant } from '@udecode/plate';
-import { Editor } from 'slate';
+import {
+  createPlateEditor,
+  normalizeEditor,
+  TDescendant,
+  TEditor,
+  Value,
+} from '@udecode/plate';
 import { createNormalizeTextPlugin } from './createNormalizeTextPlugin';
 
-let editor: Editor;
+let editor: TEditor<Value>;
 beforeEach(() => {
   editor = createPlateEditor({
     plugins: [createNormalizeTextPlugin()],
@@ -17,7 +22,7 @@ it('allows rich text marks on text', () => {
       children: [{ text: 'text', [MARK_BOLD]: true }],
     },
   ] as TDescendant[];
-  Editor.normalize(editor, { force: true });
+  normalizeEditor(editor, { force: true });
   expect(editor.children).toEqual([
     expect.objectContaining({
       children: [
@@ -37,7 +42,7 @@ it('forbids unknown marks on text', () => {
       children: [{ text: 'text', bs: true }],
     },
   ] as TDescendant[];
-  Editor.normalize(editor, { force: true });
+  normalizeEditor(editor, { force: true });
   expect(editor.children).toEqual([
     expect.objectContaining({
       children: [{ text: 'text' }],

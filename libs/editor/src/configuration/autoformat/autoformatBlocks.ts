@@ -6,7 +6,7 @@ import {
   ELEMENT_H3,
   ELEMENT_HR,
 } from '@decipad/editor-types';
-import { AutoformatRule, TEditor } from '@udecode/plate';
+import { AutoformatRule, deleteText, TEditor } from '@udecode/plate';
 import {
   insertCodeLineBelowOrReplace,
   insertDividerBelow,
@@ -42,7 +42,7 @@ export const autoformatBlocks: AutoformatRule[] = [
     format: (editor: TEditor): void => {
       const { path } = requireCollapsedSelection(editor);
       insertDividerBelow(editor, path, ELEMENT_HR);
-      Transforms.delete(editor, { at: Path.parent(path), unit: 'block' });
+      deleteText(editor, { at: Path.parent(path), unit: 'block' });
     },
   },
   {

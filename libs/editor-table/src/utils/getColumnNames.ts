@@ -1,10 +1,14 @@
-import { Editor, Node, Path } from 'slate';
+import { Path } from 'slate';
+import { getNodeChildren, getNodeString, TEditor, Value } from '@udecode/plate';
 
-export const getColumnNames = (editor: Editor, path: Path): Set<string> => {
+export const getColumnNames = (
+  editor: TEditor<Value>,
+  path: Path
+): Set<string> => {
   const headerRowPath = [...path, 1];
   return new Set(
-    Array.from(Node.children(editor, headerRowPath)).map((th) =>
-      Node.string(th[0])
+    Array.from(getNodeChildren(editor, headerRowPath)).map((th) =>
+      getNodeString(th[0])
     )
   );
 };

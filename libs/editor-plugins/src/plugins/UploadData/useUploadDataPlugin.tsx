@@ -1,10 +1,9 @@
 import { ELEMENT_FETCH } from '@decipad/editor-types';
 import { useToast } from '@decipad/toast';
-import { TEditor } from '@udecode/plate';
+import { insertNodes, moveSelection, TEditor } from '@udecode/plate';
 import camelcase from 'camelcase';
 import { nanoid } from 'nanoid';
 import { useCallback, useEffect, useState } from 'react';
-import { Editor as SlateEditor, Transforms } from 'slate';
 import slug from 'slug';
 import * as upload from './upload';
 
@@ -143,8 +142,8 @@ function insertFileInDoc(
     ],
   };
   if (editor) {
-    Transforms.insertNodes(editor as unknown as SlateEditor, [block]);
-    Transforms.move(editor as unknown as SlateEditor);
+    insertNodes(editor, [block]);
+    moveSelection(editor);
   }
 }
 

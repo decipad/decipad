@@ -1,14 +1,19 @@
 import {
-  Element,
   ELEMENT_LINK,
   ELEMENT_PARAGRAPH,
   markKinds,
+  MyElement,
 } from '@decipad/editor-types';
-import { createPlateEditor, TElement } from '@udecode/plate';
-import { Editor } from 'slate';
+import {
+  createPlateEditor,
+  normalizeEditor,
+  TEditor,
+  TElement,
+  Value,
+} from '@udecode/plate';
 import { createNormalizeLinkPlugin } from './createNormalizeLinkPlugin';
 
-let editor: Editor;
+let editor: TEditor<Value>;
 beforeEach(() => {
   editor = createPlateEditor({
     plugins: [createNormalizeLinkPlugin()],
@@ -27,13 +32,13 @@ it('is not a link without a url', () => {
       ],
     } as TElement,
   ];
-  Editor.normalize(editor, { force: true });
+  normalizeEditor(editor, { force: true });
   expect(editor.children).toEqual([
     {
       type: ELEMENT_PARAGRAPH,
       children: [{ text: 'text' }],
     },
-  ] as Element[]);
+  ] as MyElement[]);
 });
 it('is not a link with empty text', () => {
   editor.children = [
@@ -47,7 +52,7 @@ it('is not a link with empty text', () => {
       ],
     } as TElement,
   ];
-  Editor.normalize(editor, { force: true });
+  normalizeEditor(editor, { force: true });
   expect(editor.children).toEqual([
     { type: ELEMENT_PARAGRAPH, children: [{ text: '' }] },
   ]);
@@ -62,7 +67,7 @@ it('cannot have extra properties', () => {
       extra: true,
     } as TElement,
   ];
-  Editor.normalize(editor, { force: true });
+  normalizeEditor(editor, { force: true });
   expect(editor.children).toEqual([
     {
       type: ELEMENT_LINK,
@@ -70,7 +75,7 @@ it('cannot have extra properties', () => {
       url: 'https://example.com',
       children: expect.anything(),
     },
-  ] as Element[]);
+  ] as MyElement[]);
 });
 
 it('can contain plain text', () => {
@@ -81,7 +86,7 @@ it('can contain plain text', () => {
       children: [{ text: 'text' }],
     } as TElement,
   ];
-  Editor.normalize(editor, { force: true });
+  normalizeEditor(editor, { force: true });
   expect(editor.children).toEqual([
     {
       type: ELEMENT_LINK,
@@ -98,7 +103,7 @@ it('can contain rich text', () => {
       children: [{ text: 'text', [markKinds.MARK_BOLD]: true }],
     } as TElement,
   ];
-  Editor.normalize(editor, { force: true });
+  normalizeEditor(editor, { force: true });
   expect(editor.children).toEqual([
     {
       type: ELEMENT_LINK,
@@ -119,7 +124,7 @@ it('cannot contain other elements', () => {
       ],
     } as TElement,
   ];
-  Editor.normalize(editor, { force: true });
+  normalizeEditor(editor, { force: true });
   expect(editor.children).toEqual([
     {
       type: ELEMENT_LINK,

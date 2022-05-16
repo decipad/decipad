@@ -1,16 +1,22 @@
 import { useMutation, useQuery } from '@apollo/client';
 import { useToast } from '@decipad/toast';
 import {
+  GET_PAD_BY_ID,
   GetPadById,
   GetPadByIdVariables,
-  GET_PAD_BY_ID,
+  RENAME_PAD,
   RenamePad,
   RenamePadVariables,
-  RENAME_PAD,
 } from '@decipad/queries';
-import { isCollapsed, OnChange, PlatePlugin } from '@udecode/plate';
+import {
+  getNodeEntry,
+  getNodeString,
+  hasNode,
+  isCollapsed,
+  OnChange,
+  PlatePlugin,
+} from '@udecode/plate';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Editor, Node } from 'slate';
 
 export interface UseNotebookTitlePluginProps {
   notebookId: string;
@@ -79,9 +85,9 @@ export const useNotebookTitlePlugin = ({
           return; // early
         }
         const titlePath = [0, 0];
-        if (Editor.hasPath(editor, titlePath)) {
-          const [node] = Editor.node(editor, titlePath);
-          const editableTitle = Node.string(node);
+        if (hasNode(editor, titlePath)) {
+          const [node] = getNodeEntry(editor, titlePath);
+          const editableTitle = getNodeString(node);
 
           if (editableTitle) {
             setEditorTitle(editableTitle);

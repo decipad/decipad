@@ -4,33 +4,37 @@ import {
   ELEMENT_TD,
   ELEMENT_TH,
   ELEMENT_TR,
-  isElement,
+  MyNodeEntry,
   TableElement,
   TableHeaderElement,
   TableRowElement,
 } from '@decipad/editor-types';
 import { normalizeIdentifierElement } from '@decipad/editor-utils';
+import { Descendant, Element, ElementEntry, Node, Path } from 'slate';
 import {
-  Descendant,
-  Editor,
-  Element,
-  ElementEntry,
-  Node,
-  NodeEntry,
-  Path,
-  Text,
-  Transforms,
-} from 'slate';
+  deleteText,
+  getNodeChildren,
+  hasNode,
+  insertNodes,
+  isElement,
+  isText,
+  setNodes,
+  TEditor,
+  TNodeEntry,
+  unwrapNodes,
+  Value,
+  wrapNodes,
+} from '@udecode/plate';
 
 const normalizeTableStructure = (
-  editor: Editor,
-  [node, path]: NodeEntry<TableElement>
+  editor: TEditor<Value>,
+  [node, path]: TNodeEntry<TableElement>
 ): boolean => {
   const [caption, header, ...body] = node.children;
 
   // caption
   if (!caption) {
-    Transforms.insertNodes(
+    insertNodes(
       editor,
       {
         id: node.id,
@@ -42,13 +46,13 @@ const normalizeTableStructure = (
     return true;
   }
   if (caption.type !== ELEMENT_TABLE_CAPTION) {
-    Transforms.delete(editor, { at: [...path, 0] });
+    deleteText(editor, { at: [...path, 0] });
     return true;
   }
 
   // header
   if (!header) {
-    Transforms.insertNodes(
+    insertNodes(
       editor,
       {
         type: ELEMENT_TR,
@@ -68,7 +72,7 @@ const normalizeTableStructure = (
   }
 
   if (header.type !== ELEMENT_TR) {
-    Transforms.delete(editor, { at: [...path, 1] });
+    deleteText(editor, { at: [...path, 1] });
     return true;
   }
 
@@ -77,17 +81,20 @@ const normalizeTableStructure = (
   for (const row of body) {
     rowIndex += 1;
     if (row.type !== ELEMENT_TR) {
-      Transforms.delete(editor, { at: [...path, 2 + rowIndex] });
+      deleteText(editor, { at: [...path, 2 + rowIndex] });
     }
   }
 
   return false;
 };
 
-const normalizeTableCaption = (editor: Editor, entry: NodeEntry): boolean => {
+const normalizeTableCaption = (
+  editor: TEditor<Value>,
+  entry: MyNodeEntry
+): boolean => {
   const [caption, path] = entry;
-  if (Text.isText(caption)) {
-    Transforms.wrapNodes(
+  if (isText(caption)) {
+    wrapNodes(
       editor,
       {
         type: ELEMENT_TABLE_CAPTION,
@@ -104,12 +111,12 @@ const normalizeTableCaption = (editor: Editor, entry: NodeEntry): boolean => {
 };
 
 const normalizeTableHeaderCell = (
-  editor: Editor,
+  editor: TEditor<Value>,
   path: Path,
   th: BaseElement
 ): boolean => {
-  if (Text.isText(th)) {
-    Transforms.wrapNodes(
+  if (isText(th)) {
+    wrapNodes(
       editor,
       {
         id: th.id,
@@ -127,7 +134,7 @@ const normalizeTableHeaderCell = (
     const replaceWith: Partial<TableHeaderElement> = {
       type: ELEMENT_TH,
     };
-    Transforms.setNodes(editor, replaceWith, {
+    setNodes(editor, replaceWith, {
       at: path,
     });
     return true;
@@ -137,7 +144,7 @@ const normalizeTableHeaderCell = (
     const insert: Partial<TableHeaderElement> = {
       cellType: { kind: 'string' },
     };
-    Transforms.setNodes(editor, insert, {
+    setNodes(editor, insert, {
       at: path,
     });
     return true;
@@ -146,8 +153,8 @@ const normalizeTableHeaderCell = (
   let childIndex = -1;
   for (const el of th.children || []) {
     childIndex += 1;
-    if (!Text.isText(el)) {
-      Transforms.unwrapNodes(editor, { at: [...path, childIndex] });
+    if (!isText(el)) {
+      unwrapNodes(editor, { at: [...path, childIndex] });
       return true;
     }
   }
@@ -156,13 +163,13 @@ const normalizeTableHeaderCell = (
 };
 
 const normalizeTableHeaderRow = (
-  editor: Editor,
-  [node, path]: NodeEntry<Element>
+  editor: TEditor<Value>,
+  [node, path]: TNodeEntry<Element>
 ): boolean => {
   const headerRow = node.children[1] as BaseElement;
   const headerRowPath = [...path, 1];
   if (headerRow.type !== ELEMENT_TR) {
-    Transforms.setNodes(editor, { type: ELEMENT_TR } as Partial<Descendant>, {
+    setNodes(editor, { type: ELEMENT_TR } as Partial<Descendant>, {
       at: headerRowPath,
     });
     return true;
@@ -181,11 +188,11 @@ const normalizeTableHeaderRow = (
 };
 
 const normalizeTableDataCell = (
-  editor: Editor,
-  [node, path]: NodeEntry<BaseElement>
+  editor: TEditor<Value>,
+  [node, path]: TNodeEntry<BaseElement>
 ): boolean => {
-  if (Text.isText(node)) {
-    Transforms.wrapNodes(
+  if (isText(node)) {
+    wrapNodes(
       editor,
       {
         id: node.id,
@@ -200,7 +207,7 @@ const normalizeTableDataCell = (
   }
 
   if (node.type !== ELEMENT_TD) {
-    Transforms.setNodes(editor, { type: ELEMENT_TD } as Partial<Node>, {
+    setNodes(editor, { type: ELEMENT_TD } as Partial<Node>, {
       at: path,
     });
     return true;
@@ -209,8 +216,8 @@ const normalizeTableDataCell = (
   let childIndex = -1;
   for (const el of node.children || []) {
     childIndex += 1;
-    if (!Text.isText(el)) {
-      Transforms.unwrapNodes(editor, { at: [...path, childIndex] });
+    if (!isText(el)) {
+      unwrapNodes(editor, { at: [...path, childIndex] });
       return true;
     }
   }
@@ -219,10 +226,10 @@ const normalizeTableDataCell = (
 };
 
 const normalizeTableDataRow = (
-  editor: Editor,
-  [, path]: NodeEntry<TableRowElement>
+  editor: TEditor<Value>,
+  [, path]: TNodeEntry<TableRowElement>
 ): boolean => {
-  for (const [cell, cellPath] of Node.children(editor, path)) {
+  for (const [cell, cellPath] of getNodeChildren(editor, path)) {
     if (normalizeTableDataCell(editor, [cell as BaseElement, cellPath])) {
       return true;
     }
@@ -231,14 +238,14 @@ const normalizeTableDataRow = (
 };
 
 const normalizeTableDataRows = (
-  editor: Editor,
-  [, path]: NodeEntry<Element>
+  editor: TEditor<Value>,
+  [, path]: TNodeEntry<Element>
 ): boolean => {
-  for (const [row, rowPath] of Array.from(Node.children(editor, path)).slice(
+  for (const [row, rowPath] of Array.from(getNodeChildren(editor, path)).slice(
     2
   )) {
     if ((row as BaseElement).type !== ELEMENT_TR) {
-      Transforms.setNodes(editor, { type: ELEMENT_TR } as Partial<Node>, {
+      setNodes(editor, { type: ELEMENT_TR } as Partial<Node>, {
         at: rowPath,
       });
       return true;
@@ -251,16 +258,16 @@ const normalizeTableDataRows = (
 };
 
 const normalizeTableRowColumnCount = (
-  editor: Editor,
-  [, path]: NodeEntry<Element>
+  editor: TEditor<Value>,
+  [, path]: TNodeEntry<Element>
 ): boolean => {
   let rowIndex = -1;
   let columnCount = -1;
-  for (const [row, rowPath] of Array.from(Node.children(editor, path)).slice(
+  for (const [row, rowPath] of Array.from(getNodeChildren(editor, path)).slice(
     1
   )) {
     rowIndex += 1;
-    if (!Element.isElement(row)) {
+    if (!isElement(row)) {
       return false;
     }
     const rowChildCount = row.children?.length;
@@ -269,12 +276,12 @@ const normalizeTableRowColumnCount = (
     } else if (columnCount >= 0) {
       if (rowChildCount > columnCount) {
         const deleteAt = [...rowPath, columnCount];
-        Transforms.delete(editor, { at: deleteAt });
+        deleteText(editor, { at: deleteAt });
         return true;
       }
       if (rowChildCount < columnCount) {
         const insertAt = [...rowPath, rowChildCount];
-        Transforms.insertNodes(
+        insertNodes(
           editor,
           {
             type: ELEMENT_TD,
@@ -290,14 +297,14 @@ const normalizeTableRowColumnCount = (
 };
 
 const normalizeTableRowCount = (
-  editor: Editor,
-  [, path]: NodeEntry<Element>
+  editor: TEditor<Value>,
+  [, path]: TNodeEntry<Element>
 ): boolean => {
   // at least two rows of data
   for (const rowIndex of [2]) {
     const firstDataRowPath = [...path, rowIndex];
-    if (!Editor.hasPath(editor, firstDataRowPath)) {
-      Transforms.insertNodes(
+    if (!hasNode(editor, firstDataRowPath)) {
+      insertNodes(
         editor,
         {
           type: ELEMENT_TR,
@@ -317,8 +324,8 @@ const normalizeTableRowCount = (
 };
 
 export const normalizeTable = (
-  editor: Editor,
-  entry: NodeEntry<TableElement>
+  editor: TEditor<Value>,
+  entry: TNodeEntry<TableElement>
 ): boolean => {
   return (
     normalizeTableStructure(editor, entry) ||

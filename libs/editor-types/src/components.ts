@@ -1,5 +1,5 @@
 import { FC, PropsWithChildren } from 'react';
-import { Element, RichText } from './elements';
+import { MyElement, RichText } from './elements';
 
 interface ElementAttributes {
   'data-slate-node': 'element';
@@ -20,7 +20,7 @@ export type PlateComponent<AdditionalProps = Record<never, never>> = FC<
   PropsWithChildren<
     | {
         readonly attributes: ElementAttributes;
-        readonly element: Element;
+        readonly element: MyElement;
         readonly leaf?: undefined;
         readonly text?: undefined;
       }

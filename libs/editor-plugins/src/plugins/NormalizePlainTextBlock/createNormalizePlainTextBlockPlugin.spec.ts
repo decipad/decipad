@@ -1,17 +1,22 @@
 import {
-  Element,
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
   ELEMENT_LINK,
   ELEMENT_PARAGRAPH,
   MARK_BOLD,
+  MyElement,
 } from '@decipad/editor-types';
-import { createPlateEditor, TElement } from '@udecode/plate';
-import { Editor } from 'slate';
+import {
+  createPlateEditor,
+  normalizeEditor,
+  TEditor,
+  TElement,
+  Value,
+} from '@udecode/plate';
 import { createNormalizePlainTextBlockPlugin } from './createNormalizePlainTextBlockPlugin';
 
-let editor: Editor;
+let editor: TEditor<Value>;
 beforeEach(() => {
   editor = createPlateEditor({
     plugins: [createNormalizePlainTextBlockPlugin()],
@@ -25,10 +30,10 @@ describe.each([ELEMENT_H1, ELEMENT_H2, ELEMENT_H3] as const)(
       editor.children = [
         { type, id: '42', children: [{ text: '' }], extra: true } as TElement,
       ];
-      Editor.normalize(editor, { force: true });
+      normalizeEditor(editor, { force: true });
       expect(editor.children).toEqual([
         { type, id: '42', children: expect.anything() },
-      ] as Element[]);
+      ] as MyElement[]);
     });
 
     it('can contain plain text', () => {
@@ -38,13 +43,13 @@ describe.each([ELEMENT_H1, ELEMENT_H2, ELEMENT_H3] as const)(
           children: [{ text: '' }],
         } as TElement,
       ];
-      Editor.normalize(editor, { force: true });
+      normalizeEditor(editor, { force: true });
       expect(editor.children).toEqual([
         {
           type,
           children: [{ text: '' }],
         },
-      ] as Element[]);
+      ] as MyElement[]);
     });
     it('cannot contain rich text', () => {
       editor.children = [
@@ -53,13 +58,13 @@ describe.each([ELEMENT_H1, ELEMENT_H2, ELEMENT_H3] as const)(
           children: [{ text: '', [MARK_BOLD]: true }],
         } as TElement,
       ];
-      Editor.normalize(editor, { force: true });
+      normalizeEditor(editor, { force: true });
       expect(editor.children).toEqual([
         {
           type,
           children: [{ text: '' }],
         },
-      ] as Element[]);
+      ] as MyElement[]);
     });
 
     it('cannot contain other blocks', () => {
@@ -69,13 +74,13 @@ describe.each([ELEMENT_H1, ELEMENT_H2, ELEMENT_H3] as const)(
           children: [{ type: ELEMENT_PARAGRAPH, children: [{ text: '' }] }],
         } as TElement,
       ];
-      Editor.normalize(editor, { force: true });
+      normalizeEditor(editor, { force: true });
       expect(editor.children).toEqual([
         {
           type,
           children: [{ text: '' }],
         },
-      ] as Element[]);
+      ] as MyElement[]);
     });
     it('cannot contain other inline elements', () => {
       editor.children = [
@@ -90,13 +95,13 @@ describe.each([ELEMENT_H1, ELEMENT_H2, ELEMENT_H3] as const)(
           ],
         } as TElement,
       ];
-      Editor.normalize(editor, { force: true });
+      normalizeEditor(editor, { force: true });
       expect(editor.children).toEqual([
         {
           type,
           children: [{ text: 'text' }],
         },
-      ] as Element[]);
+      ] as MyElement[]);
     });
   }
 );

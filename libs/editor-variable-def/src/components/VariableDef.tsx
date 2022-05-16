@@ -1,21 +1,24 @@
 import { useCallback, useState } from 'react';
 import { organisms } from '@decipad/ui';
 import {
-  PlateComponent,
-  ELEMENT_VARIABLE_DEF,
-  ELEMENT_CODE_LINE,
   ELEMENT_CAPTION,
+  ELEMENT_CODE_LINE,
   ELEMENT_EXPRESSION,
+  ELEMENT_VARIABLE_DEF,
+  PlateComponent,
+  useTEditorState,
 } from '@decipad/editor-types';
-import { ReactEditor, useSlate } from 'slate-react';
-import { PlateEditor, serializeHtml } from '@udecode/plate';
-import copy from 'copy-to-clipboard';
-import { Node, Transforms } from 'slate';
 import {
-  findPath,
-  insertNodeIntoColumns,
-  safeDelete,
-} from '@decipad/editor-utils';
+  deleteText,
+  findNodePath,
+  getNodeString,
+  insertNodes,
+  PlateEditor,
+  serializeHtml,
+} from '@udecode/plate';
+import copy from 'copy-to-clipboard';
+import { Node } from 'slate';
+import { insertNodeIntoColumns, safeDelete } from '@decipad/editor-utils';
 import { DraggableBlock } from '@decipad/editor-components';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { AvailableSwatchColor } from 'libs/ui/src/utils';
@@ -31,15 +34,15 @@ export const VariableDef: PlateComponent = ({
     throw new Error(`VariableDef is meant to render variable def elements`);
   }
 
-  const editor = useSlate();
+  const editor = useTEditorState();
   const readOnly = useIsEditorReadOnly();
   const onConvert = useCallback(() => {
-    const path = findPath(editor as ReactEditor, element);
+    const path = findNodePath(editor, element);
     if (path) {
-      Transforms.delete(editor, { at: path });
-      const varName = Node.string(element.children[0]);
+      deleteText(editor, { at: path });
+      const varName = getNodeString(element.children[0]);
       const expression = getValueAsTextFromElement(element);
-      Transforms.insertNodes(
+      insertNodes(
         editor,
         {
           id: element.id,
@@ -56,7 +59,7 @@ export const VariableDef: PlateComponent = ({
   }, [editor, element]);
 
   const onDelete = useCallback(() => {
-    const path = findPath(editor as ReactEditor, element);
+    const path = findNodePath(editor, element);
     if (path) {
       setDeleted(true);
       safeDelete(editor, path);
@@ -70,7 +73,7 @@ export const VariableDef: PlateComponent = ({
   }, [editor, element]);
 
   const onAdd = useCallback(() => {
-    const at = findPath(editor as ReactEditor, element);
+    const at = findNodePath(editor, element);
     if (at) {
       insertNodeIntoColumns(
         editor,

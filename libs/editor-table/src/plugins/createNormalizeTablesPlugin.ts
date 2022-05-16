@@ -5,23 +5,30 @@ import {
   TableElement,
   TableInputElement,
 } from '@decipad/editor-types';
-import { isElement } from '@udecode/plate';
-import { Editor, NodeEntry, Transforms } from 'slate';
+import {
+  deleteText,
+  insertNodes,
+  isElement,
+  TEditor,
+  TNodeEntry,
+  Value,
+} from '@udecode/plate';
+import { NodeEntry } from 'slate';
 import { tableFromLegacyTableInputElement } from '../utils/tableFromLegacyTableInputElement';
 import { normalizeTable } from '../utils/normalizeTable';
 
 const normalizeTableInput = (
-  editor: Editor,
-  entry: NodeEntry<TableInputElement>
+  editor: TEditor<Value>,
+  entry: TNodeEntry<TableInputElement>
 ) => {
   const [element, path] = entry;
   const table = tableFromLegacyTableInputElement(element);
-  Transforms.delete(editor, { at: path });
-  Transforms.insertNodes(editor, table, { at: path });
+  deleteText(editor, { at: path });
+  insertNodes(editor, table, { at: path });
 };
 
 export const normalizeTables =
-  (editor: Editor) =>
+  (editor: TEditor<Value>) =>
   (entry: NodeEntry): boolean => {
     const [node] = entry;
     if (
@@ -31,11 +38,11 @@ export const normalizeTables =
       return false;
     }
     if (node.type === ELEMENT_TABLE_INPUT) {
-      normalizeTableInput(editor, entry as NodeEntry<TableInputElement>);
+      normalizeTableInput(editor, entry as TNodeEntry<TableInputElement>);
       return true;
     }
     if (node.type === ELEMENT_TABLE) {
-      return normalizeTable(editor, entry as NodeEntry<TableElement>);
+      return normalizeTable(editor, entry as TNodeEntry<TableElement>);
     }
     return false;
   };

@@ -1,8 +1,8 @@
-import { useState, useEffect, useCallback } from 'react';
-import { Node, Transforms, Editor as SlateEditor } from 'slate';
+import { useCallback, useEffect, useState } from 'react';
+import { Node } from 'slate';
 import { produce } from 'immer';
 import { useLocation } from 'react-router-dom';
-import { TEditor } from '@udecode/plate';
+import { setNodes, TEditor } from '@udecode/plate';
 import * as externalData from './external-data';
 
 interface Identifiable {
@@ -179,10 +179,8 @@ function saveToDocState(
 ) {
   if (editor) {
     const blockIndex = blockIdToBlockIndex(editor, blockId);
-    Transforms.setNodes(
-      editor as unknown as SlateEditor,
-      props as Partial<Node>,
-      { at: [blockIndex] }
-    );
+    setNodes(editor, props as Partial<Node>, {
+      at: [blockIndex],
+    });
   }
 }

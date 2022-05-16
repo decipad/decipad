@@ -1,5 +1,13 @@
-import { isElement } from '@udecode/plate';
-import { Editor, Node, NodeEntry, Transforms } from 'slate';
+import {
+  getNodeString,
+  hasNode,
+  insertNodes,
+  insertText,
+  isElement,
+  TEditor,
+  Value,
+} from '@udecode/plate';
+import { NodeEntry } from 'slate';
 import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
 import {
   ELEMENT_TABLE,
@@ -27,7 +35,7 @@ const getBlankCell = (isHeader: boolean) => {
 };
 
 const normalizeFormulaColumns = (
-  editor: Editor,
+  editor: TEditor<Value>,
   [table, tablePath]: NodeEntry<TableElement>
 ) => {
   const [, headerRow] = table.children;
@@ -54,10 +62,10 @@ const normalizeFormulaColumns = (
 
       const newCellPath = [...tablePath, rowIndex, 0];
 
-      if (Editor.hasPath(editor, newCellPath)) {
+      if (hasNode(editor, newCellPath)) {
         const newCell = getBlankCell(row.children[0].type === ELEMENT_TH);
 
-        Transforms.insertNodes(editor, [newCell], { at: newCellPath });
+        insertNodes(editor, [newCell], { at: newCellPath });
         didTransform = true;
       }
     }
@@ -75,10 +83,10 @@ const normalizeFormulaColumns = (
     for (const cellIndex of formulaColIndices) {
       const cell = row.children[cellIndex];
 
-      if (cell.type === ELEMENT_TD && Node.string(cell) !== '') {
+      if (cell.type === ELEMENT_TD && getNodeString(cell) !== '') {
         const tdPath = [...tablePath, rowIndex, cellIndex];
 
-        Transforms.insertText(editor, '', { at: tdPath });
+        insertText(editor, '', { at: tdPath });
         return true;
       }
     }
@@ -88,7 +96,7 @@ const normalizeFormulaColumns = (
 };
 
 export const normalizeTableFormulas =
-  (editor: Editor) =>
+  (editor: TEditor<Value>) =>
   (entry: NodeEntry): boolean => {
     const [node] = entry;
     if (!isElement(node) || node.type !== ELEMENT_TABLE) {

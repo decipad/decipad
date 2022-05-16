@@ -1,6 +1,7 @@
-import { Operation, Node, Editor as SlateEditor } from 'slate';
+import { Node, Operation } from 'slate';
 import { nanoid } from 'nanoid';
-import { Editor } from '@decipad/editor-types';
+import { MyEditor } from '@decipad/editor-types';
+import { withoutNormalizing } from '@udecode/plate';
 import { timeout } from '../../../utils/src';
 import { randomChar } from './random-char';
 
@@ -27,7 +28,7 @@ function initialInsert(): Operation[] {
 }
 
 export async function randomChangesToEditors(
-  editors: Editor[],
+  editors: MyEditor[],
   changeCount: number
 ) {
   await Promise.all(
@@ -35,13 +36,13 @@ export async function randomChangesToEditors(
   );
 }
 
-async function randomChangesToEditor(editor: Editor, changeCount: number) {
+async function randomChangesToEditor(editor: MyEditor, changeCount: number) {
   for (let i = 0; i < changeCount; i += 1) {
     // simulation
     // eslint-disable-next-line no-await-in-loop
     await randomSmallTimeout();
     const ops = randomChangeToEditor(editor);
-    SlateEditor.withoutNormalizing(editor as unknown as SlateEditor, () => {
+    withoutNormalizing(editor, () => {
       for (const op of ops) {
         editor.apply(op);
       }
@@ -49,7 +50,7 @@ async function randomChangesToEditor(editor: Editor, changeCount: number) {
   }
 }
 
-function randomChangeToEditor(editor: Editor): Operation[] {
+function randomChangeToEditor(editor: MyEditor): Operation[] {
   const candidates = editor.children;
   if (candidates.length === 0) {
     return initialInsert();

@@ -1,8 +1,8 @@
-import type { Editor } from '@decipad/editor-types';
+import type { MyEditor } from '@decipad/editor-types';
 import { Program } from '@decipad/computer';
 import { elementToLanguageBlock } from './elementToProgramBlock';
 
-export const documentToProgram = (doc: Editor['children']): Program => {
+export const documentToProgram = (doc: MyEditor['children']): Program => {
   let program: Program = [];
 
   for (const element of doc) {

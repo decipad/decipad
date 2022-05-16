@@ -4,13 +4,20 @@ import {
   ELEMENT_CODE_LINE,
 } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
-import { getNode } from '@udecode/plate';
-import { Editor, Path, Transforms } from 'slate';
+import {
+  getNode,
+  insertNodes,
+  insertText,
+  mergeNodes,
+  TEditor,
+  Value,
+} from '@udecode/plate';
+import { Path } from 'slate';
 import { getCodeBlockOffsets, reinstateCursorOffsets } from './offsets';
 import { getCodeLineText, incrementLastElementOfPath } from './utils';
 
 function reconcileCodeLineByMergingWithNext(
-  editor: Editor,
+  editor: TEditor<Value>,
   line: CodeLineElement,
   codeLinePath: Path
 ): boolean {
@@ -19,11 +26,11 @@ function reconcileCodeLineByMergingWithNext(
   if (next) {
     const currentCodeLine = getCodeLineText(line);
     // merge the 2 code_line nodes: the one at next_path with the current one
-    Transforms.insertText(editor, `${currentCodeLine}\n`, {
+    insertText(editor, `${currentCodeLine}\n`, {
       at: [...codeLinePath],
     });
 
-    Transforms.mergeNodes(editor, {
+    mergeNodes(editor, {
       at: nextCodeLinePath,
     });
     return true;
@@ -32,7 +39,7 @@ function reconcileCodeLineByMergingWithNext(
 }
 
 function reconcileByMergingWithNext(
-  editor: Editor,
+  editor: TEditor<Value>,
   codeLinePath: Path,
   expectedStatement: string
 ): boolean {
@@ -45,7 +52,7 @@ function reconcileByMergingWithNext(
 }
 
 function reconcileBySplitting(
-  editor: Editor,
+  editor: TEditor<Value>,
   _expectedStatement: string,
   childText: string,
   codeLinePath: Path
@@ -64,17 +71,17 @@ function reconcileBySplitting(
       },
     ],
   };
-  Transforms.insertNodes(editor, newNode, {
+  insertNodes(editor, newNode, {
     at: incrementLastElementOfPath(codeLinePath),
   });
-  Transforms.insertText(editor, expectedStatement, {
+  insertText(editor, expectedStatement, {
     at: [...codeLinePath, 0],
   });
   return true;
 }
 
 function reconcileLine(
-  editor: Editor,
+  editor: TEditor<Value>,
   line: CodeLineElement,
   expectedStatement: string,
   codeLinePath: Path
@@ -95,7 +102,7 @@ function needsReconciliation(
 }
 
 export function reconcileStatements(
-  editor: Editor,
+  editor: TEditor<Value>,
   statements: string[],
   codeBlockPath: Path
 ): boolean {

@@ -2,9 +2,10 @@ import {
   createAutoformatPlugin,
   createListPlugin,
   createPlateEditor,
+  select,
   TEditor,
+  Value,
 } from '@udecode/plate';
-import { Transforms } from 'slate';
 import {
   ELEMENT_H2,
   ELEMENT_LI,
@@ -15,7 +16,7 @@ import {
 
 import { autoformatLists } from './autoformatLists';
 
-let editor: TEditor;
+let editor: TEditor<Value>;
 beforeEach(() => {
   editor = createPlateEditor({
     plugins: [
@@ -24,7 +25,7 @@ beforeEach(() => {
     ],
   });
   editor.children = [{ type: ELEMENT_PARAGRAPH, children: [{ text: '' }] }];
-  Transforms.select(editor, [0, 0]);
+  select(editor, [0, 0]);
 });
 
 describe('a block', () => {

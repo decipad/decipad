@@ -1,8 +1,7 @@
-import { SerializeHtml } from '@udecode/plate';
-import { Node } from 'slate';
+import { getNodeString, SerializeHtml } from '@udecode/plate';
 
 export const serializeCodeLineHtml: SerializeHtml = ({
   element,
 }): JSX.Element => {
-  return <code>{Node.string(element)}</code>;
+  return <code>{getNodeString(element)}</code>;
 };

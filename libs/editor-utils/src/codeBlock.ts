@@ -3,8 +3,15 @@ import {
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
 } from '@decipad/editor-types';
-import { getAbove, insertNodes, TDescendant, TEditor } from '@udecode/plate';
-import { Editor, Path, Transforms } from 'slate';
+import {
+  deleteText,
+  getAboveNove,
+  getEditorString,
+  insertNodes,
+  TDescendant,
+  TEditor,
+} from '@udecode/plate';
+import { Path } from 'slate';
 import {
   requireBlockParentPath,
   requirePathBelowBlock,
@@ -32,11 +39,11 @@ export const insertCodeLineBelowOrReplace = (
   select = false
 ): void => {
   const blockPath = requireBlockParentPath(editor, path);
-  const isBlockEmpty = !Editor.string(editor, blockPath);
+  const isBlockEmpty = !getEditorString(editor, blockPath);
 
   insertCodeLineBelow(editor, blockPath, select);
   if (isBlockEmpty) {
-    Transforms.delete(editor, { at: blockPath });
+    deleteText(editor, { at: blockPath });
   }
 };
 
@@ -49,7 +56,7 @@ export const isInLastLineOfCodeBlock = (
   editor: TEditor,
   path: Path
 ): boolean => {
-  const codeBlock = getAbove<CodeBlockElement>(editor, {
+  const codeBlock = getAboveNove<CodeBlockElement>(editor, {
     at: path,
     match: (node) => node.type === ELEMENT_CODE_BLOCK,
   });

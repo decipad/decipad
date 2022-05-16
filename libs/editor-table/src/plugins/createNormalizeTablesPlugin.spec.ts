@@ -6,11 +6,16 @@ import {
   ELEMENT_TH,
   ELEMENT_TR,
 } from '@decipad/editor-types';
-import { createPlateEditor, TElement } from '@udecode/plate';
-import { Editor } from 'slate';
+import {
+  createPlateEditor,
+  normalizeEditor,
+  TEditor,
+  TElement,
+  Value,
+} from '@udecode/plate';
 import { createNormalizeTablesPlugin } from './createNormalizeTablesPlugin';
 
-let editor: Editor;
+let editor: TEditor<Value>;
 beforeEach(() => {
   editor = createPlateEditor({
     plugins: [createNormalizeTablesPlugin()],
@@ -24,7 +29,7 @@ it('normalizes empty table', () => {
       children: [],
     } as TElement,
   ];
-  Editor.normalize(editor, { force: true });
+  normalizeEditor(editor, { force: true });
   expect(editor.children).toMatchObject([
     {
       type: 'table',
@@ -78,7 +83,7 @@ it('inserts tds and ths if needed', () => {
       ],
     } as TElement,
   ];
-  Editor.normalize(editor, { force: true });
+  normalizeEditor(editor, { force: true });
   expect(editor.children).toMatchObject([
     {
       type: ELEMENT_TABLE,
@@ -135,7 +140,7 @@ it('removes strange types of nodes inside a table', () => {
       ],
     } as TElement,
   ];
-  Editor.normalize(editor, { force: true });
+  normalizeEditor(editor, { force: true });
 
   expect(editor.children).toMatchObject([
     {
@@ -228,7 +233,7 @@ it('makes all rows the same size as header row', () => {
       ],
     } as TElement,
   ];
-  Editor.normalize(editor, { force: true });
+  normalizeEditor(editor, { force: true });
 
   expect(editor.children).toMatchObject([
     {
@@ -364,7 +369,7 @@ it('makes th and td elements contain only text elements', () => {
       ],
     } as TElement,
   ];
-  Editor.normalize(editor, { force: true });
+  normalizeEditor(editor, { force: true });
 
   expect(editor.children).toMatchObject([
     {
@@ -455,7 +460,7 @@ it('makes table have at least one row', () => {
       ],
     } as TElement,
   ];
-  Editor.normalize(editor, { force: true });
+  normalizeEditor(editor, { force: true });
 
   expect(editor.children).toMatchObject([
     {
@@ -544,7 +549,7 @@ it('normalizes caption, th and td elements to contain only valid characters', ()
       ],
     } as TElement,
   ];
-  Editor.normalize(editor, { force: true });
+  normalizeEditor(editor, { force: true });
 
   expect(editor.children).toMatchObject([
     {

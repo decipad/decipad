@@ -1,5 +1,5 @@
-import { TEditor } from '@udecode/plate';
-import { Node, NodeOperation } from 'slate';
+import { getNode, TEditor } from '@udecode/plate';
+import { NodeOperation } from 'slate';
 import * as Y from 'yjs';
 import { SyncElement } from '../model';
 import { toSlatePath } from '../utils/convert';
@@ -15,7 +15,7 @@ export default function translateMapEvent(
 ): NodeOperation[] {
   const targetPath = toSlatePath(event.path);
   const targetSyncElement = event.target as SyncElement;
-  const targetElement = Node.get(editor, targetPath);
+  const targetElement = getNode(editor, targetPath);
 
   const keyChanges = Array.from(event.changes.keys.entries());
   const newProperties = Object.fromEntries(

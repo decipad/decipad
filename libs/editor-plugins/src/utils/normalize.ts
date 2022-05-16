@@ -1,4 +1,15 @@
-import { Editor, Node, NodeEntry, Element, Text, Transforms } from 'slate';
+import { Node } from 'slate';
+import {
+  deleteText,
+  getNodeProps,
+  isElement,
+  isText,
+  setNodes,
+  TEditor,
+  unsetNodes,
+  Value,
+} from '@udecode/plate';
+import { MyNodeEntry } from '@decipad/editor-types';
 
 const baseProps = {
   element: ['type', 'children', 'id'],
@@ -6,11 +17,11 @@ const baseProps = {
 };
 
 const basePropsFor = (node: Node): string[] => {
-  return Element.isElement(node) ? baseProps.element : baseProps.text;
+  return isElement(node) ? baseProps.element : baseProps.text;
 };
 
-const assertElementOrText = ([node, path]: NodeEntry): void => {
-  if (!Element.isElement(node) && !Text.isText(node)) {
+const assertElementOrText = ([node, path]: MyNodeEntry): void => {
+  if (!isElement(node) && !isText(node)) {
     console.error(
       'Detected a node',
       node,
@@ -19,7 +30,7 @@ const assertElementOrText = ([node, path]: NodeEntry): void => {
     );
     throw new Error('Detected a node that is neither element nor text');
   }
-  if (Element.isElement(node) && Text.isText(node)) {
+  if (isElement(node) && isText(node)) {
     console.error(
       'Detected a node',
       node,
@@ -36,19 +47,19 @@ const assertElementOrText = ([node, path]: NodeEntry): void => {
  * @returns Whether there were excess properties removed.
  */
 export const normalizeExcessProperties = (
-  editor: Editor,
-  entry: NodeEntry,
+  editor: TEditor<Value>,
+  entry: MyNodeEntry,
   allowedPropKeys: string[] = []
 ): boolean => {
   assertElementOrText(entry);
   const [node, path] = entry;
-  const propKeys = Object.keys(Node.extractProps(node));
+  const propKeys = Object.keys(getNodeProps(node));
   const basePropKeys = basePropsFor(node);
 
   const excessPropKeys = propKeys.filter(
     (key) => !basePropKeys.includes(key) && !allowedPropKeys.includes(key)
   );
-  Transforms.unsetNodes(editor, excessPropKeys, { at: path });
+  unsetNodes(editor, excessPropKeys, { at: path });
   return !!excessPropKeys.length;
 };
 
@@ -59,14 +70,14 @@ export const normalizeExcessProperties = (
  * @returns Whether there were excess properties removed.
  */
 export const normalizeMissingProperties = (
-  editor: Editor,
-  entry: NodeEntry,
+  editor: TEditor<Value>,
+  entry: MyNodeEntry,
   mandatoryPropKeys: string[] = [],
   missingPropGenerator: Record<string, () => unknown> = {}
 ): boolean => {
   assertElementOrText(entry);
   const [node, path] = entry;
-  const presentPropKeys = Object.keys(Node.extractProps(node));
+  const presentPropKeys = Object.keys(getNodeProps(node));
 
   let newProps: Partial<Node> = {};
 
@@ -89,10 +100,10 @@ export const normalizeMissingProperties = (
       key,
       'and we do not know how to initialize it. Deleting element.'
     );
-    Transforms.delete(editor, { at: path });
+    deleteText(editor, { at: path });
     return true;
   }
 
-  Transforms.setNodes(editor, newProps, { at: path });
+  setNodes(editor, newProps, { at: path });
   return !!Object.keys(newProps).length;
 };

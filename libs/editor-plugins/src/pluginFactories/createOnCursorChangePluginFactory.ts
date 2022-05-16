@@ -1,8 +1,10 @@
-import { Editor, Selection } from 'slate';
-import { createPluginFactory } from '@udecode/plate';
+import { Selection } from 'slate';
+import { createPluginFactory, TEditor, Value } from '@udecode/plate';
 import { dequal } from 'dequal';
 
-type OnCursorChangePlugin = (editor: Editor) => (selection: Selection) => void;
+type OnCursorChangePlugin = (
+  editor: TEditor<Value>
+) => (selection: Selection) => void;
 
 export const createOnCursorChangePluginFactory = (
   name: string,

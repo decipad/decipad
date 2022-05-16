@@ -1,10 +1,15 @@
-import { Editor, NodeEntry, Text } from 'slate';
-import { createPluginFactory, Decorate } from '@udecode/plate';
 import {
-  Element,
+  createPluginFactory,
+  Decorate,
+  getAboveNode,
+  isText,
+  TNodeEntry,
+} from '@udecode/plate';
+import {
   ELEMENT_TABLE,
   ELEMENT_TD,
   ELEMENT_TR,
+  MyElement,
 } from '@decipad/editor-types';
 import { stringifyUnits } from '@decipad/computer';
 import { DECORATION_CELL_UNIT } from '../constants';
@@ -13,27 +18,27 @@ import { DecorationCellUnit } from '../types';
 
 export const decorateTableCellUnits: Decorate =
   (editor) =>
-  ([node, path]: NodeEntry): DecorationCellUnit[] | undefined => {
-    if (!Text.isText(node)) {
+  ([node, path]: TNodeEntry): DecorationCellUnit[] | undefined => {
+    if (!isText(node)) {
       return undefined;
     }
     const columnIndex = path[path.length - 2];
-    const [parent, parentPath] = Editor.above(editor, {
+    const [parent, parentPath] = getAboveNode<MyElement>(editor, {
       at: path,
-    }) as NodeEntry<Element>;
+    })!;
     if (parent.type !== ELEMENT_TD) {
       return undefined;
     }
-    const [row, rowPath] = Editor.above(editor, {
+    const [row, rowPath] = getAboveNode<MyElement>(editor, {
       at: parentPath,
-    }) as NodeEntry<Element>;
+    })!;
     if (row.type !== ELEMENT_TR) {
       return undefined;
     }
 
-    const [table] = Editor.above(editor, {
+    const [table] = getAboveNode<MyElement>(editor, {
       at: rowPath,
-    }) as NodeEntry<Element>;
+    })!;
 
     if (table.type !== ELEMENT_TABLE) {
       return undefined;

@@ -1,19 +1,18 @@
-import { PlatePlugin } from '@udecode/plate';
+import { isElement, PlatePlugin } from '@udecode/plate';
 import {
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
   ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
-  isElement,
 } from '@decipad/editor-types';
 import { Computer } from '@decipad/computer';
 import { DECORATION_EXPRESSION_SYNTAX } from '../constants';
 import {
-  VariableDef,
   Caption,
-  Expression,
   CodeSyntax,
+  Expression,
   Slider,
+  VariableDef,
 } from '../components';
 import { createNormalizeVariableDefPlugin } from './createNormalizeVariableDefPlugin';
 import { createMigrateElementInputToVariableDefPlugin } from './createMigrateElementInputToVariableDefPlugin';

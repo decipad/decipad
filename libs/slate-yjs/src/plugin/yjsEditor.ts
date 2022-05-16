@@ -1,6 +1,12 @@
-import { isCollapsed, TEditor } from '@udecode/plate';
-import { Editor, Editor as SlateEditor, Operation } from 'slate';
-import { HistoryEditor } from 'slate-history';
+import {
+  hasNode,
+  isCollapsed,
+  isHistoryEditor,
+  TEditor,
+  withoutNormalizing,
+  withoutSavingHistory,
+} from '@udecode/plate';
+import { Operation } from 'slate';
 import invariant from 'tiny-invariant';
 import * as Y from 'yjs';
 import { applyYjsEvents } from '../applyToSlate';
@@ -26,7 +32,7 @@ export const YjsEditor = {
    * Set the editor value to the content of the to the editor bound shared type.
    */
   synchronizeValue: (e: YjsEditor): void => {
-    SlateEditor.withoutNormalizing(e as unknown as SlateEditor, () => {
+    withoutNormalizing(e, () => {
       e.children = toSlateDoc(e.sharedType) as YjsEditor['children'];
       e.onChange();
     });
@@ -95,7 +101,7 @@ function applyLocalOperations(editor: YjsEditor): void {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const yjsApply = (editor: YjsEditor, events: Y.YEvent<any>[]) =>
-  SlateEditor.withoutNormalizing(editor as unknown as SlateEditor, () =>
+  withoutNormalizing(editor, () =>
     YjsEditor.asRemote(editor, () => {
       try {
         applyYjsEvents(
@@ -115,8 +121,8 @@ function applyRemoteYjsEvents(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   events: Y.YEvent<any>[]
 ): void {
-  if (HistoryEditor.isHistoryEditor(_editor)) {
-    HistoryEditor.withoutSaving(_editor, () => {
+  if (isHistoryEditor(_editor)) {
+    withoutSavingHistory(_editor, () => {
       yjsApply(_editor, events);
     });
   } else {
@@ -145,7 +151,7 @@ export function withYjs<T extends TEditor>(
         if (
           selection?.focus &&
           isCollapsed(selection) &&
-          Editor.hasPath(editor, selection.focus.path)
+          hasNode(editor, selection.focus.path)
         ) {
           e.selection = selection;
         }

@@ -8,8 +8,12 @@ import {
 } from '@decipad/editor-types';
 import { tokenize } from '@decipad/computer';
 import { pluginStore } from '@decipad/editor-utils';
-import { getBlockAbove, setNodes } from '@udecode/plate';
-import { NodeEntry, Node } from 'slate';
+import {
+  getBlockAbove,
+  getNodeString,
+  setNodes,
+  TNodeEntry,
+} from '@udecode/plate';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
 
 type LastFormattedBlock = null | {
@@ -39,7 +43,7 @@ export const createAutoFormatCodeBlockPlugin = createOnKeyDownPluginFactory({
 
         if (!entry) return;
 
-        const [node] = entry as NodeEntry<BlockElement>;
+        const [node] = entry as TNodeEntry<BlockElement>;
 
         if (node.type !== ELEMENT_PARAGRAPH || node.children.length > 1) return;
         // Because children.length is 0, we know know there is only a text child
@@ -92,9 +96,9 @@ export const createAutoFormatCodeBlockPlugin = createOnKeyDownPluginFactory({
 
         if (!entry) return;
 
-        const [node, path] = entry as NodeEntry<CodeLineElement>;
+        const [node, path] = entry as TNodeEntry<CodeLineElement>;
 
-        const nodeText = Node.string(node);
+        const nodeText = getNodeString(node);
 
         if (nodeText === '') {
           event.preventDefault();

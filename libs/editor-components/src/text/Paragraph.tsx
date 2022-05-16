@@ -1,7 +1,10 @@
 import { PlateComponent } from '@decipad/editor-types';
 import { atoms } from '@decipad/ui';
-import { isSelectionExpanded, useEditorState } from '@udecode/plate';
-import { Editor } from 'slate';
+import {
+  isElementEmpty,
+  isSelectionExpanded,
+  useEditorState,
+} from '@udecode/plate';
 import { useReadOnly, useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
 
@@ -24,7 +27,7 @@ export const Paragraph: PlateComponent = ({
       <DraggableBlock blockKind="paragraph" element={element}>
         <atoms.Paragraph
           placeholder={
-            Editor.isEmpty(editor, element) &&
+            isElementEmpty(editor, element) &&
             selected &&
             !isSelectionExpanded(editor) &&
             !readOnly

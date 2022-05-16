@@ -1,16 +1,17 @@
-import { Editor, ElementEntry, Node, Transforms } from 'slate';
+import { ElementEntry } from 'slate';
 import { identifierRegExpGlobal } from '@decipad/computer';
+import { getNodeString, insertText, TEditor, Value } from '@udecode/plate';
 
 export const normalizeIdentifierElement = (
-  editor: Editor,
+  editor: TEditor<Value>,
   [element, path]: ElementEntry
 ): boolean => {
   const leaf = element.children[0];
-  const text = Node.string(leaf);
+  const text = getNodeString(leaf);
   const replacement =
     text.match(new RegExp(identifierRegExpGlobal))?.join('') || '';
   if (replacement !== text) {
-    Transforms.insertText(editor, replacement, { at: [...path, 0] });
+    insertText(editor, replacement, { at: [...path, 0] });
     return true;
   }
   return false;

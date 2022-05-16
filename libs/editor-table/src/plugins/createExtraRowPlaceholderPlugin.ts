@@ -1,11 +1,20 @@
 import { createOnCursorChangePluginFactory } from '@decipad/editor-plugins';
-import { isCollapsed } from '@udecode/plate';
-import { Editor, Node, Transforms, Selection, Path, NodeEntry } from 'slate';
+import {
+  getAboveNode,
+  getNodeEntry,
+  hasNode,
+  insertNodes,
+  isCollapsed,
+  isElement,
+  removeNodes,
+  TEditor,
+  Value,
+} from '@udecode/plate';
+import { Node, NodeEntry, Path, Selection } from 'slate';
 import {
   ELEMENT_TD,
   ELEMENT_TH,
   ELEMENT_TR,
-  isElement,
   TableRowElement,
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
@@ -20,7 +29,7 @@ const isInsideTableCell = (node: Node): boolean => {
 };
 
 const withAtLastRow =
-  (editor: Editor) =>
+  (editor: TEditor<Value>) =>
   (tablePath: Path, tableRowCount: number, tableColumnCount: number) => {
     // user is at the last column: add a column
     const newTrPath = [...tablePath, tableRowCount + 2];
@@ -34,16 +43,16 @@ const withAtLastRow =
         children: [{ text: '' }],
       })),
     };
-    Transforms.insertNodes(editor, newTr, { at: newTrPath });
+    insertNodes(editor, newTr, { at: newTrPath });
   };
 
 const withNotAtLastRow =
-  (editor: Editor) => (tablePath: Path, tableRowCount: number) => {
+  (editor: TEditor<Value>) => (tablePath: Path, tableRowCount: number) => {
     const lastRowPath = [...tablePath, tableRowCount + 2];
-    if (!Editor.hasPath(editor, lastRowPath)) {
+    if (!hasNode(editor, lastRowPath)) {
       return;
     }
-    const [rowEntry] = Editor.node(
+    const [rowEntry] = getNodeEntry(
       editor,
       lastRowPath
     ) as NodeEntry<TableRowElement>;
@@ -51,18 +60,18 @@ const withNotAtLastRow =
       return;
     }
     if (isTableRowEmpty(editor, tablePath, tableRowCount - 1)) {
-      Transforms.removeNodes(editor, { at: lastRowPath });
+      removeNodes(editor, { at: lastRowPath });
     }
   };
 
-const onCursorChange = (editor: Editor) => {
+const onCursorChange = (editor: TEditor<Value>) => {
   const atLastRow = withAtLastRow(editor);
   const notAtLastRow = withNotAtLastRow(editor);
   return (selection: Selection): void => {
     if (!isCollapsed(selection)) {
       return;
     }
-    const cell = Editor.above(editor, { match: isInsideTableCell });
+    const cell = getAboveNode(editor, { match: isInsideTableCell });
     if (!cell) {
       return;
     }

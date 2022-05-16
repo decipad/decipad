@@ -6,8 +6,8 @@ import {
   getNullReplacementValue,
   parseCell,
 } from '@decipad/editor-utils';
-import { Node } from 'slate';
 import Fraction from '@decipad/fraction';
+import { getNodeString } from '@udecode/plate';
 
 export const getTableAstNodeFromTableElement = (
   table: TableElement
@@ -15,7 +15,7 @@ export const getTableAstNodeFromTableElement = (
   const [caption, headerRow, ...dataRows] = table.children;
   const columns = headerRow.children.map((th, columnIndex) => {
     const { cellType } = th;
-    const columnName = Node.string(th);
+    const columnName = getNodeString(th);
 
     const column = (() => {
       if (cellType.kind === 'table-formula') {
@@ -24,7 +24,7 @@ export const getTableAstNodeFromTableElement = (
       const items = dataRows.map((tr) => {
         const td = tr.children[columnIndex];
         return (
-          (td && parseCell(cellType, Node.string(td))) ??
+          (td && parseCell(cellType, getNodeString(td))) ??
           getNullReplacementValue(cellType)
         );
       });
@@ -35,7 +35,7 @@ export const getTableAstNodeFromTableElement = (
   });
 
   return {
-    name: Node.string(caption),
+    name: getNodeString(caption),
     expression: astNode('table', ...columns),
   };
 };

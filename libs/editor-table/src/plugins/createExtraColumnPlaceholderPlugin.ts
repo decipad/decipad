@@ -1,10 +1,19 @@
 import { createOnCursorChangePluginFactory } from '@decipad/editor-plugins';
-import { isCollapsed } from '@udecode/plate';
-import { Editor, Node, Transforms, Selection, Path, NodeEntry } from 'slate';
+import {
+  getAboveNode,
+  getNodeEntry,
+  hasNode,
+  insertNodes,
+  isCollapsed,
+  isElement,
+  removeNodes,
+  TEditor,
+  Value,
+} from '@udecode/plate';
+import { Node, NodeEntry, Path, Selection } from 'slate';
 import {
   ELEMENT_TD,
   ELEMENT_TH,
-  isElement,
   TableHeaderElement,
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
@@ -18,7 +27,7 @@ const isInsideTableCell = (node: Node): boolean => {
 };
 
 const withAtLastColumn =
-  (editor: Editor) => (tablePath: Path, tableColumnCount: number) => {
+  (editor: TEditor<Value>) => (tablePath: Path, tableColumnCount: number) => {
     // user is at the last column: add a column
     const newThPath = [...tablePath, 1, tableColumnCount];
     const newTh: TableHeaderElement = {
@@ -28,17 +37,17 @@ const withAtLastColumn =
       autoCreated: true,
       children: [{ text: `Column${tableColumnCount + 1}` }],
     };
-    Transforms.insertNodes(editor, newTh, { at: newThPath });
+    insertNodes(editor, newTh, { at: newThPath });
   };
 
 const withNotAtLastColumn =
-  (editor: Editor) => (tablePath: Path, tableColumnCount: number) => {
+  (editor: TEditor<Value>) => (tablePath: Path, tableColumnCount: number) => {
     const tableColumnIndex = tableColumnCount - 1;
     const lastHeaderPath = [...tablePath, 1, tableColumnIndex];
-    if (!Editor.hasPath(editor, lastHeaderPath)) {
+    if (!hasNode(editor, lastHeaderPath)) {
       return;
     }
-    const [headerEntry] = Editor.node(
+    const [headerEntry] = getNodeEntry(
       editor,
       lastHeaderPath
     ) as NodeEntry<TableHeaderElement>;
@@ -46,18 +55,18 @@ const withNotAtLastColumn =
       return;
     }
     if (isTableColumnEmpty(editor, tablePath, tableColumnIndex)) {
-      Transforms.removeNodes(editor, { at: lastHeaderPath });
+      removeNodes(editor, { at: lastHeaderPath });
     }
   };
 
-const onCursorChange = (editor: Editor) => {
+const onCursorChange = (editor: TEditor<Value>) => {
   const atLastColumn = withAtLastColumn(editor);
   const notAtLastColumn = withNotAtLastColumn(editor);
   return (selection: Selection): void => {
     if (!isCollapsed(selection)) {
       return;
     }
-    const cell = Editor.above(editor, { match: isInsideTableCell });
+    const cell = getAboveNode(editor, { match: isInsideTableCell });
     if (!cell) {
       return;
     }

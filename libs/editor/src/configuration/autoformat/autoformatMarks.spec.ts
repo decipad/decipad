@@ -2,6 +2,7 @@ import { ELEMENT_H2, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import {
   createAutoformatPlugin,
   createPlateEditor,
+  select,
   TEditor,
 } from '@udecode/plate';
 import { Transforms } from 'slate';
@@ -17,7 +18,7 @@ beforeEach(() => {
   editor.children = [
     { type: ELEMENT_PARAGRAPH, children: [{ text: initialText }] },
   ];
-  Transforms.select(editor, { path: [0, 0], offset: initialText.length });
+  select(editor, { path: [0, 0], offset: initialText.length });
 });
 
 it('formats text in paragraphs', () => {
@@ -42,7 +43,7 @@ it('can highlight a paragraph', () => {
     plugins: [createAutoformatPlugin({ options: { rules: autoformatMarks } })],
   });
   editor.children = [{ type: ELEMENT_PARAGRAPH, children: [{ text: '==h' }] }];
-  Transforms.select(editor, { path: [0, 0], offset: initialText.length });
+  select(editor, { path: [0, 0], offset: initialText.length });
   editor.insertText('=');
   editor.insertText('=');
   expect(editor.children[0].children[0]).toHaveProperty('highlight', true);

@@ -1,4 +1,5 @@
-import { createEditor, Descendant, Location, Transforms } from 'slate';
+import { Descendant, Location } from 'slate';
+import { createTEditor, select } from '@udecode/plate';
 import {
   getCodeBlockOffsets,
   reinstateCursorOffsets as reinstateOffsets,
@@ -6,7 +7,7 @@ import {
 
 describe('offsets', () => {
   it('works getting offset from an editor with no selection', () => {
-    const editor = createEditor();
+    const editor = createTEditor();
     editor.children = [
       {
         type: 'code_block',
@@ -29,7 +30,7 @@ describe('offsets', () => {
   });
 
   it('works getting offset from an editor with selection', () => {
-    const editor = createEditor();
+    const editor = createTEditor();
     editor.children = [
       {
         type: 'code_block',
@@ -63,7 +64,7 @@ describe('offsets', () => {
         offset: 1,
       },
     };
-    Transforms.select(editor, location);
+    select(editor, location);
     expect(getCodeBlockOffsets(editor, [0])).toMatchObject({
       anchor: 6,
       focus: 6,
@@ -71,7 +72,7 @@ describe('offsets', () => {
   });
 
   it('setting an offset', () => {
-    const editor = createEditor();
+    const editor = createTEditor();
     editor.children = [
       {
         type: 'code_block',
@@ -105,7 +106,7 @@ describe('offsets', () => {
         offset: 1,
       },
     };
-    Transforms.select(editor, location);
+    select(editor, location);
     reinstateOffsets(editor, [0], {
       anchor: 7,
       focus: 7,

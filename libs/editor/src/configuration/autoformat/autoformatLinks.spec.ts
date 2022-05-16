@@ -31,7 +31,7 @@ beforeEach(() => {
     ),
   });
   editor.children = [{ type: ELEMENT_PARAGRAPH, children: [{ text: '' }] }];
-  Transforms.select(editor, [0, 0]);
+  select(editor, [0, 0]);
 });
 
 it('ignores input that is not a valid link', () => {
@@ -58,7 +58,7 @@ it('ignores input that is already in a link', () => {
       ],
     },
   ] as TDescendant[];
-  Transforms.select(editor, { path: [0, 0, 0], offset: 2 });
+  select(editor, { path: [0, 0, 0], offset: 2 });
   editor.insertText('[a](b)');
   expect(editor.children).toEqual([
     {
@@ -88,7 +88,7 @@ it('splits off a link at the end', () => {
 });
 it('splits off a link at the start', () => {
   editor.insertText('c');
-  Transforms.select(editor, { path: [0, 0], offset: 0 });
+  select(editor, { path: [0, 0], offset: 0 });
   editor.insertText('[a](b');
   editor.insertText(')');
   expect(editor.children).toEqual([

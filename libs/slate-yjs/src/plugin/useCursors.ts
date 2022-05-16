@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { NodeEntry, Path, Range, BaseRange, Text } from 'slate';
+import { BaseRange, NodeEntry, Path, Range } from 'slate';
+import { isText } from '@udecode/plate';
 import { Cursor } from '../model';
 import { relativePositionToAbsolutePosition } from '../cursor/utils';
 import { CursorEditor } from './cursorEditor';
@@ -56,7 +57,7 @@ export const useCursors = (
     ([node, path]: NodeEntry) => {
       const ranges: RangeWithData[] = [];
 
-      if (Text.isText(node) && cursors?.length) {
+      if (isText(node) && cursors?.length) {
         cursors.forEach((cursor: Cursor) => {
           if (Range.includes(cursor, path)) {
             const { focus, anchor, data } = cursor;

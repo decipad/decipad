@@ -1,5 +1,5 @@
-import { TEditor } from '@udecode/plate';
-import { Node, Text, TextOperation } from 'slate';
+import { getNode, isText, TEditor } from '@udecode/plate';
+import { TextOperation } from 'slate';
 import invariant from 'tiny-invariant';
 import * as Y from 'yjs';
 import { toSlatePath } from '../utils/convert';
@@ -14,12 +14,9 @@ export default function translateTextEvent(
   event: Y.YTextEvent
 ): TextOperation[] {
   const targetPath = toSlatePath(event.path);
-  const targetText = Node.get(editor, targetPath);
+  const targetText = getNode(editor, targetPath);
 
-  invariant(
-    Text.isText(targetText),
-    'Cannot apply text event to non-text node'
-  );
+  invariant(isText(targetText), 'Cannot apply text event to non-text node');
 
   let offset = 0;
   let { text } = targetText;

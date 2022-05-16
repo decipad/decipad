@@ -1,14 +1,21 @@
-import { PlateEditor, TDescendant } from '@udecode/plate';
-import { Editor, Node, Path, Transforms } from 'slate';
+import {
+  getNode,
+  insertText,
+  PlateEditor,
+  TDescendant,
+  unwrapNodes,
+  withoutNormalizing,
+} from '@udecode/plate';
+import { Path } from 'slate';
 
 export const removeMagicNumberInput = (editor: PlateEditor, path: Path) =>
-  Editor.withoutNormalizing(editor, () => {
-    const { trigger } = Node.get(editor, path) as TDescendant;
+  withoutNormalizing(editor, () => {
+    const { trigger } = getNode(editor, path) as TDescendant;
 
-    Transforms.insertText(editor, trigger, {
+    insertText(editor, trigger, {
       at: { path: [...path, 0], offset: 0 },
     });
-    Transforms.unwrapNodes(editor, {
+    unwrapNodes(editor, {
       at: path,
     });
   });

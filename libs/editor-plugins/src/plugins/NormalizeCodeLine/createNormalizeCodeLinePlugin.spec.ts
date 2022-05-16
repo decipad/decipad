@@ -7,10 +7,10 @@ import {
 import {
   createPlateEditor,
   createPlugins,
+  normalizeEditor,
   PlateEditor,
   TDescendant,
 } from '@udecode/plate';
-import { Editor } from 'slate';
 import { createNormalizeCodeLinePlugin } from './createNormalizeCodeLinePlugin';
 
 function codeLine(code: string): CodeLineElement {
@@ -51,7 +51,7 @@ describe('in a code line', () => {
       },
     ] as TDescendant[];
 
-    Editor.normalize(editor, { force: true });
+    normalizeEditor(editor, { force: true });
     expect(editor.children).toEqual([
       { type: ELEMENT_CODE_BLOCK, children: [codeLine('code123')] },
     ]);
@@ -70,7 +70,7 @@ describe('in a code line', () => {
       },
     ] as TDescendant[];
 
-    Editor.normalize(editor, { force: true });
+    normalizeEditor(editor, { force: true });
     expect(editor.children).toEqual([
       { type: ELEMENT_CODE_BLOCK, children: [codeLine('code')] },
     ]);

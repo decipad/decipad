@@ -1,16 +1,21 @@
 import {
-  Element,
   ELEMENT_LI,
   ELEMENT_LIC,
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
   ELEMENT_UL,
+  MyElement,
 } from '@decipad/editor-types';
-import { createPlateEditor, TElement } from '@udecode/plate';
-import { Editor } from 'slate';
+import {
+  createPlateEditor,
+  normalizeEditor,
+  TEditor,
+  TElement,
+  Value,
+} from '@udecode/plate';
 import { createNormalizeListPlugin } from './createNormalizeListPlugin';
 
-let editor: Editor;
+let editor: TEditor<Value>;
 beforeEach(() => {
   editor = createPlateEditor({
     plugins: [createNormalizeListPlugin()],
@@ -23,16 +28,16 @@ describe.each([ELEMENT_UL, ELEMENT_OL])('a %s list', (type) => {
       { type, children: [{ text: '' }], extra: true } as TElement,
     ];
     expect(editor).toHaveProperty('children.0.extra');
-    Editor.normalize(editor, { force: true });
+    normalizeEditor(editor, { force: true });
     expect(editor).not.toHaveProperty('children.0.extra');
   });
 
   it('must have at least one list item child', () => {
     editor.children = [{ type, children: [] } as TElement];
-    Editor.normalize(editor, { force: true });
+    normalizeEditor(editor, { force: true });
     expect(editor.children).toEqual([
       { type, children: [expect.objectContaining({ type: ELEMENT_LI })] },
-    ] as Element[]);
+    ] as MyElement[]);
   });
 
   it('cannot have other elements as children', () => {
@@ -45,7 +50,7 @@ describe.each([ELEMENT_UL, ELEMENT_OL])('a %s list', (type) => {
         ],
       } as TElement,
     ];
-    Editor.normalize(editor, { force: true });
+    normalizeEditor(editor, { force: true });
     expect(editor.children).toEqual([
       {
         type,
@@ -54,7 +59,7 @@ describe.each([ELEMENT_UL, ELEMENT_OL])('a %s list', (type) => {
           expect.objectContaining({ type: ELEMENT_LI }),
         ],
       },
-    ] as Element[]);
+    ] as MyElement[]);
   });
   it('cannot contain text as a child', () => {
     editor.children = [
@@ -63,10 +68,10 @@ describe.each([ELEMENT_UL, ELEMENT_OL])('a %s list', (type) => {
         children: [{ text: '' }],
       } as TElement,
     ];
-    Editor.normalize(editor, { force: true });
+    normalizeEditor(editor, { force: true });
     expect(editor.children).toEqual([
       { type, children: [expect.objectContaining({ type: ELEMENT_LI })] },
-    ] as Element[]);
+    ] as MyElement[]);
   });
 });
 
@@ -85,7 +90,7 @@ describe('a list item', () => {
       },
     ] as TElement[];
     expect(editor).toHaveProperty('children.0.children.0.extra');
-    Editor.normalize(editor, { force: true });
+    normalizeEditor(editor, { force: true });
     expect(editor).not.toHaveProperty('children.0.children.0.extra');
   });
 
@@ -106,7 +111,7 @@ describe('a list item', () => {
           ],
         },
       ] as TElement[];
-      Editor.normalize(editor, { force: true });
+      normalizeEditor(editor, { force: true });
       expect(editor.children).toEqual([
         {
           type: ELEMENT_UL,
@@ -140,7 +145,7 @@ describe('a list item', () => {
           ],
         },
       ] as TElement[];
-      Editor.normalize(editor, { force: true });
+      normalizeEditor(editor, { force: true });
       expect(editor.children).toEqual([
         {
           type: ELEMENT_UL,
@@ -167,7 +172,7 @@ describe('a list item', () => {
         ],
       },
     ] as TElement[];
-    Editor.normalize(editor, { force: true });
+    normalizeEditor(editor, { force: true });
     expect(editor).toHaveProperty(
       'children.0.children.0.children.0.type',
       ELEMENT_LIC
@@ -188,7 +193,7 @@ describe('a list item', () => {
         ],
       },
     ] as TElement[];
-    Editor.normalize(editor, { force: true });
+    normalizeEditor(editor, { force: true });
     expect(editor.children).toEqual([
       {
         type: ELEMENT_UL,
@@ -214,7 +219,7 @@ describe('a list item', () => {
         ],
       },
     ] as TElement[];
-    Editor.normalize(editor, { force: true });
+    normalizeEditor(editor, { force: true });
     expect(editor.children).toEqual([
       {
         type: ELEMENT_UL,
@@ -239,7 +244,7 @@ describe('a list item', () => {
         ],
       },
     ] as TElement[];
-    Editor.normalize(editor, { force: true });
+    normalizeEditor(editor, { force: true });
     expect(editor.children).toEqual([
       {
         type: ELEMENT_UL,
@@ -269,7 +274,7 @@ describe('a list item', () => {
         ],
       },
     ] as TElement[];
-    Editor.normalize(editor, { force: true });
+    normalizeEditor(editor, { force: true });
     expect(editor.children).toEqual([
       {
         type: ELEMENT_UL,

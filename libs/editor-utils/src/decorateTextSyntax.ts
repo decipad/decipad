@@ -1,12 +1,12 @@
-import { getText, TDescendant, Decorate } from '@udecode/plate';
-import { DECORATE_CODE_VARIABLE, Element } from '@decipad/editor-types';
+import { Decorate, getEditorString, TDescendant } from '@udecode/plate';
+import { DECORATE_CODE_VARIABLE, MyElement } from '@decipad/editor-types';
 import { NodeEntry, Range } from 'slate';
 import { Computer } from '@decipad/computer';
 import { getVariableRanges } from './getVariableRanges';
 import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
 
 export const decorateTextSyntax =
-  (computer: Computer, elementType: Element['type']): Decorate =>
+  (computer: Computer, elementType: MyElement['type']): Decorate =>
   (editor) => {
     const syntaxErrorDecorations = ([
       node,
@@ -23,12 +23,14 @@ export const decorateTextSyntax =
       node,
       path,
     ]: NodeEntry<TDescendant>): Range[] => {
-      return getVariableRanges(getText(editor, path), path, node.id).map(
-        (range) => ({
-          ...range,
-          [DECORATE_CODE_VARIABLE]: true,
-        })
-      );
+      return getVariableRanges(
+        getEditorString(editor, path),
+        path,
+        node.id
+      ).map((range) => ({
+        ...range,
+        [DECORATE_CODE_VARIABLE]: true,
+      }));
     };
 
     return (entry: NodeEntry<TDescendant>) => {

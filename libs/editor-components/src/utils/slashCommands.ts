@@ -7,7 +7,7 @@ import {
   ELEMENT_BLOCKQUOTE,
 } from '@decipad/editor-types';
 import { organisms } from '@decipad/ui';
-import { TEditor } from '@udecode/plate';
+import { deleteText, TEditor } from '@udecode/plate';
 import { ComponentProps } from 'react';
 import { Path, Transforms } from 'slate';
 import {
@@ -75,5 +75,5 @@ export const execute = ({
       insertBlockOfTypeBelow(editor, path, ELEMENT_BLOCKQUOTE);
       break;
   }
-  Transforms.delete(editor, { at: requireBlockParentPath(editor, path) });
+  deleteText(editor, { at: requireBlockParentPath(editor, path) });
 };

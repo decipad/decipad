@@ -1,5 +1,4 @@
-import { SerializeHtml } from '@udecode/plate';
-import { Node } from 'slate';
+import { getNodeString, SerializeHtml } from '@udecode/plate';
 
 export const serializeCalloutHtml: SerializeHtml = ({ element }) => {
   return (
@@ -8,7 +7,7 @@ export const serializeCalloutHtml: SerializeHtml = ({ element }) => {
       data-color={element.color}
       data-icon={element.icon}
     >
-      {Node.string(element)}
+      {getNodeString(element)}
     </div>
   );
 };

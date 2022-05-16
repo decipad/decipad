@@ -1,11 +1,10 @@
-import { createPlateEditor } from '@udecode/plate';
+import { createPlateEditor, normalizeEditor } from '@udecode/plate';
 import {
-  ELEMENT_VARIABLE_DEF,
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
   ELEMENT_SLIDER,
+  ELEMENT_VARIABLE_DEF,
 } from '@decipad/editor-types';
-import { Editor } from 'slate';
 import { createNormalizeVariableDefPlugin } from './createNormalizeVariableDefPlugin';
 
 const expVarDef = (name = '', value = '') => ({
@@ -29,7 +28,7 @@ describe('createNormalizeVariablePlugin for variable def expressions', () => {
       plugins: [createNormalizeVariableDefPlugin()],
     });
     editor.children = [{ type: ELEMENT_VARIABLE_DEF, children: [] }];
-    Editor.normalize(editor, { force: true });
+    normalizeEditor(editor, { force: true });
     expect(editor.children).toMatchObject([expVarDef()]);
   });
 
@@ -38,7 +37,7 @@ describe('createNormalizeVariablePlugin for variable def expressions', () => {
       plugins: [createNormalizeVariableDefPlugin()],
     });
     editor.children = [expVarDef('varName', 'valueString')];
-    Editor.normalize(editor, { force: true });
+    normalizeEditor(editor, { force: true });
     expect(editor.children).toMatchObject([
       expVarDef('varName', 'valueString'),
     ]);
@@ -49,7 +48,7 @@ describe('createNormalizeVariablePlugin for variable def expressions', () => {
       plugins: [createNormalizeVariableDefPlugin()],
     });
     editor.children = [{ ...expVarDef(), abc: 'def' }];
-    Editor.normalize(editor, { force: true });
+    normalizeEditor(editor, { force: true });
     expect(editor.children[0].abc).toBeUndefined();
   });
 });
@@ -81,7 +80,7 @@ describe('createNormalizeVariablePlugin for variable def slider', () => {
     editor.children = [
       { type: ELEMENT_VARIABLE_DEF, variant: 'slider', children: [] },
     ];
-    Editor.normalize(editor, { force: true });
+    normalizeEditor(editor, { force: true });
     expect(editor.children).toMatchObject([sliderVarDef()]);
   });
 
@@ -90,7 +89,7 @@ describe('createNormalizeVariablePlugin for variable def slider', () => {
       plugins: [createNormalizeVariableDefPlugin()],
     });
     editor.children = [sliderVarDef('varName', 10)];
-    Editor.normalize(editor, { force: true });
+    normalizeEditor(editor, { force: true });
     expect(editor.children).toMatchObject([sliderVarDef('varName', 10)]);
   });
 
@@ -99,7 +98,7 @@ describe('createNormalizeVariablePlugin for variable def slider', () => {
       plugins: [createNormalizeVariableDefPlugin()],
     });
     editor.children = [{ ...sliderVarDef(undefined, undefined), abc: 'def' }];
-    Editor.normalize(editor, { force: true });
+    normalizeEditor(editor, { force: true });
     expect(editor.children[0].abc).toBeUndefined();
   });
 });

@@ -1,15 +1,21 @@
-import { createPlateEditor, TElement } from '@udecode/plate';
-import { Editor, Node, Transforms } from 'slate';
+import {
+  createPlateEditor,
+  insertNodes,
+  normalizeEditor,
+  TEditor,
+  TElement,
+} from '@udecode/plate';
+import { Node } from 'slate';
 import {
   ColumnsElement,
   ELEMENT_CODE_BLOCK,
   ELEMENT_COLUMNS,
-  ELEMENT_VARIABLE_DEF,
   ELEMENT_PARAGRAPH,
+  ELEMENT_VARIABLE_DEF,
 } from '@decipad/editor-types';
 import { createNormalizeColumnsPlugin } from './createNormalizeColumnsPlugin';
 
-let editor: Editor;
+let editor: TEditor<Value>;
 beforeEach(() => {
   editor = createPlateEditor({
     plugins: [createNormalizeColumnsPlugin()],
@@ -23,7 +29,7 @@ it('cannot be empty', () => {
       children: [],
     } as TElement,
   ];
-  Editor.normalize(editor, { force: true });
+  normalizeEditor(editor, { force: true });
   expect(editor.children).toHaveLength(0);
 });
 
@@ -38,7 +44,7 @@ it('cannot contain elements other than interactive inputs', () => {
       ],
     } as TElement,
   ];
-  Editor.normalize(editor, { force: true });
+  normalizeEditor(editor, { force: true });
   expect(editor.children).toHaveLength(2);
   expect(editor.children).not.toContainEqual(
     expect.objectContaining({ type: ELEMENT_COLUMNS })
@@ -53,7 +59,7 @@ describe('with interactive elements as children', () => {
         children: [{ type: ELEMENT_VARIABLE_DEF, children: [{ text: '' }] }],
       } as TElement,
     ];
-    Editor.normalize(editor, { force: true });
+    normalizeEditor(editor, { force: true });
     expect(editor.children).toHaveLength(1);
     expect(editor.children[0]).toHaveProperty('type', ELEMENT_VARIABLE_DEF);
   });
@@ -67,13 +73,13 @@ describe('with interactive elements as children', () => {
         ],
       } as TElement,
     ];
-    Editor.normalize(editor, { force: true });
+    normalizeEditor(editor, { force: true });
 
     expect(editor.children).toHaveLength(1);
     expect(editor.children[0]).toHaveProperty('type', ELEMENT_COLUMNS);
     expect((editor.children[0] as ColumnsElement).children).toHaveLength(2);
 
-    Transforms.insertNodes(
+    insertNodes(
       editor,
       {
         type: ELEMENT_VARIABLE_DEF,
@@ -81,7 +87,7 @@ describe('with interactive elements as children', () => {
       } as Node,
       { at: [0, 0] }
     );
-    Editor.normalize(editor, { force: true });
+    normalizeEditor(editor, { force: true });
 
     expect(editor.children).toHaveLength(1);
     expect(editor.children[0]).toHaveProperty('type', ELEMENT_COLUMNS);

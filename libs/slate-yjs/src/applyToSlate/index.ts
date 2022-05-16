@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { TEditor } from '@udecode/plate';
-import { Editor as SlateEditor, Operation } from 'slate';
+import { TEditor, Value, withoutNormalizing } from '@udecode/plate';
+import { Operation } from 'slate';
 import * as Y from 'yjs';
 import translateArrayEvent from './arrayEvent';
 import translateMapEvent from './mapEvent';
@@ -33,8 +33,11 @@ export function translateYjsEvent(
 /**
  * Applies multiple yjs events to a slate editor.
  */
-export function applyYjsEvents(editor: TEditor, events: Y.YEvent<any>[]): void {
-  SlateEditor.withoutNormalizing(editor as unknown as SlateEditor, () => {
+export function applyYjsEvents(
+  editor: TEditor<Value>,
+  events: Y.YEvent<any>[]
+): void {
+  withoutNormalizing(editor, () => {
     events.forEach((event) =>
       translateYjsEvent(editor, event).forEach(editor.apply)
     );

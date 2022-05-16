@@ -1,10 +1,10 @@
 import {
+  ELEMENT_CAPTION,
   ELEMENT_CODE_LINE,
   ELEMENT_COLUMNS,
-  ELEMENT_VARIABLE_DEF,
-  ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
   ELEMENT_SLIDER,
+  ELEMENT_VARIABLE_DEF,
 } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 import { render } from '@testing-library/react';
@@ -12,7 +12,7 @@ import userEvent from '@testing-library/user-event';
 import {
   createPlateEditor,
   createPlugins,
-  getText,
+  getEditorString,
   Plate,
   PlateEditor,
   PlatePlugin,
@@ -87,7 +87,7 @@ describe('Variable def expression element', () => {
     });
 
     expect(editor.children[0].type).toBe(ELEMENT_CODE_LINE);
-    expect(getText(editor, [0])).toMatchInlineSnapshot(`"var = 10"`);
+    expect(getEditorString(editor, [0])).toMatchInlineSnapshot(`"var = 10"`);
   });
 
   it('deletes element', async () => {
@@ -192,7 +192,7 @@ describe('Variable def slider element', () => {
     });
 
     expect(editor.children[0].type).toBe(ELEMENT_CODE_LINE);
-    expect(getText(editor, [0])).toMatchInlineSnapshot(`"var = 5"`);
+    expect(getEditorString(editor, [0])).toMatchInlineSnapshot(`"var = 5"`);
   });
 
   it('deletes element', async () => {

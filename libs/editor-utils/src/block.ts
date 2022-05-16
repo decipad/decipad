@@ -1,11 +1,20 @@
 import {
-  ElementKind,
+  ELEMENT_BLOCKQUOTE,
   ELEMENT_LIC,
   ELEMENT_PARAGRAPH,
-  ELEMENT_BLOCKQUOTE,
+  ElementKind,
 } from '@decipad/editor-types';
-import { getNode, insertNodes, TEditor, TElement } from '@udecode/plate';
-import { Editor, Path, Transforms } from 'slate';
+import {
+  getEndPoint,
+  getNextNode,
+  getNode,
+  insertNodes,
+  setSelection,
+  TEditor,
+  TElement,
+  Value,
+} from '@udecode/plate';
+import { Path } from 'slate';
 import { getBlockParentPath, requirePathBelowBlock } from './path';
 
 export const closestBlockAncestorHasType = (
@@ -31,7 +40,7 @@ const BLOCKS_ALLOWING_TEXT_STYLING: ReadonlyArray<ElementKind> = [
   ELEMENT_BLOCKQUOTE,
 ];
 export const allowsTextStyling = (
-  editor: Editor,
+  editor: TEditor<Value>,
   path: Path | null
 ): boolean => {
   return path
@@ -42,23 +51,23 @@ export const allowsTextStyling = (
 };
 
 export const insertDividerBelow = (
-  editor: Editor,
+  editor: TEditor<Value>,
   path: Path,
   type: ElementKind
 ): void => {
   const at = requirePathBelowBlock(editor, path);
   insertNodes<TElement>(editor, { type, children: [{ text: '' }] }, { at });
 
-  const next = Editor.next(editor, { at });
+  const next = getNextNode(editor, { at });
   if (next) {
     const [, nextPath] = next;
-    const end = Editor.end(editor, nextPath);
-    Transforms.setSelection(editor, { anchor: end, focus: end });
+    const end = getEndPoint(editor, nextPath);
+    setSelection(editor, { anchor: end, focus: end });
   }
 };
 
 export const insertBlockOfTypeBelow = (
-  editor: Editor,
+  editor: TEditor<Value>,
   path: Path,
   type: ElementKind
 ): void => {
