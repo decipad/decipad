@@ -1,8 +1,9 @@
 import { Path } from 'slate';
-import { getNodeChildren, hasNode, TEditor, Value } from '@udecode/plate';
+import { getNodeChildren, hasNode } from '@udecode/plate';
+import { MyEditor } from '@decipad/editor-types';
 
 export const getTableColumnCount = (
-  editor: TEditor<Value>,
+  editor: MyEditor,
   tablePath: Path
 ): number | undefined => {
   const rowPath = [...tablePath, 1];

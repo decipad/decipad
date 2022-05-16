@@ -1,8 +1,4 @@
-import {
-  BaseElement,
-  ELEMENT_TABLE_CAPTION,
-  PlateComponent,
-} from '@decipad/editor-types';
+import { ELEMENT_TABLE_CAPTION, PlateComponent } from '@decipad/editor-types';
 import { molecules } from '@decipad/ui';
 import { getNodeString } from '@udecode/plate';
 
@@ -11,7 +7,7 @@ export const TableCaption: PlateComponent = ({
   attributes,
   children,
 }) => {
-  if (!element || (element as BaseElement)?.type !== ELEMENT_TABLE_CAPTION) {
+  if (!element || element?.type !== ELEMENT_TABLE_CAPTION) {
     throw new Error(
       `TableCell is meant to render table cells, not ${element?.type}`
     );

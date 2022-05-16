@@ -1,16 +1,20 @@
 import { createOnKeyDownPluginFactory } from '@decipad/editor-plugins';
-import { BlockElement, ELEMENT_TD, ELEMENT_TH } from '@decipad/editor-types';
+import {
+  BlockElement,
+  ELEMENT_TD,
+  ELEMENT_TH,
+  MyEditor,
+} from '@decipad/editor-types';
 import {
   getBlockAbove,
   getEndPoint,
   hasNode,
   setSelection,
-  TEditor,
 } from '@udecode/plate';
 import { Path } from 'slate';
 
 const nextUpOrDown = (
-  editor: TEditor,
+  editor: MyEditor,
   path: Path,
   direction: 1 | -1
 ): Path | undefined => {
@@ -29,7 +33,7 @@ const nextUpOrDown = (
   return nextPath;
 };
 
-const move = (editor: TEditor, path: Path, direction: 1 | -1): boolean => {
+const move = (editor: MyEditor, path: Path, direction: 1 | -1): boolean => {
   const nextPath = nextUpOrDown(editor, path, direction);
   if (nextPath) {
     const focusPoint = getEndPoint(editor, nextPath);
@@ -45,7 +49,7 @@ const move = (editor: TEditor, path: Path, direction: 1 | -1): boolean => {
 
 export const createArrowCellNavigationPlugin = createOnKeyDownPluginFactory({
   name: 'ARROW_CELL_NAVIGATION_PLUGIN',
-  plugin: (editor: TEditor) => (event) => {
+  plugin: (editor: MyEditor) => (event) => {
     const entry = getBlockAbove<BlockElement>(editor);
     if (!entry) return false;
     const [node, path] = entry;

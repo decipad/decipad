@@ -1,8 +1,9 @@
 import { Path } from 'slate';
-import { getNodeChildren, getNodeString, TEditor, Value } from '@udecode/plate';
+import { getNodeChildren, getNodeString } from '@udecode/plate';
+import { MyEditor } from '@decipad/editor-types';
 
 export const isTableRowEmpty = (
-  editor: TEditor<Value>,
+  editor: MyEditor,
   tablePath: Path,
   rowIndex: number
 ): boolean => {

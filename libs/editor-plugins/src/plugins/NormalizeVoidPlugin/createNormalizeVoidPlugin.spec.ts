@@ -1,21 +1,16 @@
 import {
+  createTPlateEditor,
   ELEMENT_FETCH,
   ELEMENT_INPUT,
   ELEMENT_TABLE_INPUT,
   MyElement,
 } from '@decipad/editor-types';
-import {
-  createPlateEditor,
-  normalizeEditor,
-  TEditor,
-  TElement,
-  Value,
-} from '@udecode/plate';
+import { normalizeEditor, TEditor } from '@udecode/plate';
 import { createNormalizeVoidPlugin } from './createNormalizeVoidPlugin';
 
-let editor: TEditor<Value>;
+let editor: TEditor;
 beforeEach(() => {
-  editor = createPlateEditor({
+  editor = createTPlateEditor({
     plugins: [createNormalizeVoidPlugin()],
   });
 });
@@ -28,7 +23,7 @@ it('does not allow extra properties on a table input', () => {
       children: [{ text: '' }],
       tableData: { variableName: 'table', columns: [] },
       extra: true,
-    } as TElement,
+    },
   ];
   normalizeEditor(editor, { force: true });
   expect(editor.children).toEqual([
@@ -47,7 +42,7 @@ it('adds missing property on a table input', () => {
       type: ELEMENT_TABLE_INPUT,
       id: '42',
       children: [{ text: '' }],
-    } as TElement,
+    },
   ];
   normalizeEditor(editor, { force: true });
   expect(editor.children).toEqual([
@@ -68,7 +63,7 @@ it('does not allow extra properties on a fetch element', () => {
       children: [{ text: '' }],
       'data-href': 'https://example.com',
       extra: true,
-    } as TElement,
+    },
   ];
   normalizeEditor(editor, { force: true });
   expect(editor.children).toEqual([
@@ -97,7 +92,7 @@ it('does not allow extra properties on an input element', () => {
       variableName: 'hello',
       value: 'there',
       extra: true,
-    } as TElement,
+    },
   ];
   normalizeEditor(editor, { force: true });
   expect(editor.children).toEqual([
@@ -117,7 +112,7 @@ it('adds missing properties on an input element', () => {
       type: ELEMENT_INPUT,
       id: '42',
       children: [{ text: '' }],
-    } as TElement,
+    },
   ];
   normalizeEditor(editor, { force: true });
   expect(editor.children).toEqual([
@@ -140,7 +135,7 @@ describe.each([ELEMENT_TABLE_INPUT, ELEMENT_FETCH, ELEMENT_INPUT])(
           type,
           children: [{ type: 'element', children: [{ text: '' }] }],
           tableData: { variableName: 'table', columns: [] }, // extraneous prop for tables
-        } as TElement,
+        },
       ];
       normalizeEditor(editor, { force: true });
       expect(editor.children).toMatchObject([
@@ -157,7 +152,7 @@ describe.each([ELEMENT_TABLE_INPUT, ELEMENT_FETCH, ELEMENT_INPUT])(
           type,
           children: [{ text: 'text' }],
           tableData: { variableName: 'table', columns: [] }, // extraneous prop for tables
-        } as TElement,
+        },
       ];
       normalizeEditor(editor, { force: true });
       expect(editor.children).toMatchObject([

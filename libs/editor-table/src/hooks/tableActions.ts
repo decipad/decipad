@@ -3,7 +3,7 @@ import {
   ELEMENT_TD,
   ELEMENT_TH,
   ELEMENT_TR,
-  MyReactEditor,
+  MyEditor,
   TableCellElement,
   TableCellType,
   TableElement,
@@ -14,14 +14,14 @@ import {
 import { withPath } from '@decipad/editor-utils';
 import { nanoid } from 'nanoid';
 import { useCallback } from 'react';
-import { Node } from 'slate';
 import {
   deleteText,
   getNodeChildren,
+  getNodeEntry,
   hasNode,
   insertNodes,
   insertText,
-  moveSelection,
+  moveNodes,
   setNodes,
   withoutNormalizing,
 } from '@udecode/plate';
@@ -42,7 +42,7 @@ export interface TableActions {
 }
 
 export const useTableActions = (
-  editor: MyReactEditor,
+  editor: MyEditor,
   element: TableElement
 ): TableActions => {
   const onDelete = useCallback(() => {
@@ -86,12 +86,15 @@ export const useTableActions = (
   const onAddColumn = useCallback(() => {
     withPath(editor, element, (path) => {
       const headerRowPath = [...path, 1];
-      const headerRowEntry = getNodeEntry(editor, headerRowPath);
-      const headerRow = headerRowEntry[0] as TableHeaderRowElement;
+      const headerRowEntry = getNodeEntry<TableHeaderRowElement>(
+        editor,
+        headerRowPath
+      );
+      const headerRow = headerRowEntry[0];
       const columnCount = headerRow.children.length;
 
-      const tableEntry = getNodeEntry(editor, path);
-      const table = tableEntry[0] as TableRowElement;
+      const tableEntry = getNodeEntry<TableRowElement>(editor, path);
+      const table = tableEntry[0];
       const [, , ...body] = table.children;
       const columnName = getColumnName(editor, path, columnCount + 1);
       withoutNormalizing(editor, () => {
@@ -102,7 +105,7 @@ export const useTableActions = (
             type: ELEMENT_TH,
             cellType: { kind: 'string' },
             children: [{ text: columnName }],
-          } as Node,
+          },
           {
             at: [...path, 1, columnCount],
           }
@@ -116,7 +119,7 @@ export const useTableActions = (
               type: ELEMENT_TD,
               cellType: { kind: 'string' },
               children: [{ text: '' }],
-            } as TableCellElement,
+            },
             {
               at: [...path, rowIndex + 2, columnCount],
             }
@@ -213,7 +216,7 @@ export const useTableActions = (
             const sourcePath = [...path, childIndex, fromIndex];
             const targetPath = [...path, childIndex, toIndex];
             if (hasNode(editor, sourcePath) && hasNode(editor, targetPath)) {
-              moveSelection(editor, { at: sourcePath, to: targetPath });
+              moveNodes(editor, { at: sourcePath, to: targetPath });
             }
           }
         });

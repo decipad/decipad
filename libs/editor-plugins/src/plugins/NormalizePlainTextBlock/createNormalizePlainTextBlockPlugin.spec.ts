@@ -1,4 +1,5 @@
 import {
+  createTPlateEditor,
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
@@ -7,18 +8,12 @@ import {
   MARK_BOLD,
   MyElement,
 } from '@decipad/editor-types';
-import {
-  createPlateEditor,
-  normalizeEditor,
-  TEditor,
-  TElement,
-  Value,
-} from '@udecode/plate';
+import { normalizeEditor, TEditor } from '@udecode/plate';
 import { createNormalizePlainTextBlockPlugin } from './createNormalizePlainTextBlockPlugin';
 
-let editor: TEditor<Value>;
+let editor: TEditor;
 beforeEach(() => {
-  editor = createPlateEditor({
+  editor = createTPlateEditor({
     plugins: [createNormalizePlainTextBlockPlugin()],
   });
 });
@@ -28,7 +23,7 @@ describe.each([ELEMENT_H1, ELEMENT_H2, ELEMENT_H3] as const)(
   (type) => {
     it('cannot have extra properties', () => {
       editor.children = [
-        { type, id: '42', children: [{ text: '' }], extra: true } as TElement,
+        { type, id: '42', children: [{ text: '' }], extra: true },
       ];
       normalizeEditor(editor, { force: true });
       expect(editor.children).toEqual([
@@ -41,7 +36,7 @@ describe.each([ELEMENT_H1, ELEMENT_H2, ELEMENT_H3] as const)(
         {
           type,
           children: [{ text: '' }],
-        } as TElement,
+        },
       ];
       normalizeEditor(editor, { force: true });
       expect(editor.children).toEqual([
@@ -56,7 +51,7 @@ describe.each([ELEMENT_H1, ELEMENT_H2, ELEMENT_H3] as const)(
         {
           type,
           children: [{ text: '', [MARK_BOLD]: true }],
-        } as TElement,
+        },
       ];
       normalizeEditor(editor, { force: true });
       expect(editor.children).toEqual([
@@ -72,7 +67,7 @@ describe.each([ELEMENT_H1, ELEMENT_H2, ELEMENT_H3] as const)(
         {
           type,
           children: [{ type: ELEMENT_PARAGRAPH, children: [{ text: '' }] }],
-        } as TElement,
+        },
       ];
       normalizeEditor(editor, { force: true });
       expect(editor.children).toEqual([
@@ -93,7 +88,7 @@ describe.each([ELEMENT_H1, ELEMENT_H2, ELEMENT_H3] as const)(
               children: [{ text: 'text' }],
             },
           ],
-        } as TElement,
+        },
       ];
       normalizeEditor(editor, { force: true });
       expect(editor.children).toEqual([

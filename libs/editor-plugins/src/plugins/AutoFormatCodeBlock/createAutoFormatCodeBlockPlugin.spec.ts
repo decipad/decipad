@@ -1,24 +1,22 @@
+import { getNodeString } from '@udecode/plate';
 import {
-  createPlateEditor,
-  getNodeString,
-  PlateEditor,
-  PlatePlugin,
-} from '@udecode/plate';
-import {
-  MyElement,
+  createTPlateEditor,
   ELEMENT_CODE_LINE,
   ELEMENT_PARAGRAPH,
+  MyEditor,
+  MyElement,
+  MyPlatePlugin,
 } from '@decipad/editor-types';
 import React from 'react';
 import { createNormalizeCodeBlockPlugin } from '../NormalizeCodeBlock/createNormalizeCodeBlockPlugin';
 import { createAutoFormatCodeBlockPlugin } from './createAutoFormatCodeBlockPlugin';
 import { createNormalizeCodeLinePlugin } from '../NormalizeCodeLine';
 
-let editor: PlateEditor;
-let plugin: PlatePlugin;
+let editor: MyEditor;
+let plugin: MyPlatePlugin;
 beforeEach(() => {
   plugin = createAutoFormatCodeBlockPlugin();
-  editor = createPlateEditor({
+  editor = createTPlateEditor({
     plugins: [
       plugin,
       createNormalizeCodeBlockPlugin(),
@@ -44,7 +42,7 @@ const makeCodeLine = (text: string): MyElement[] =>
   ] as MyElement[];
 
 const renderEditorParagraph = (text: string) => {
-  editor.children = makeParagraph(text);
+  editor.children = makeParagraph(text) as never;
 
   editor.selection = {
     anchor: { path: [0, 0], offset: text.length },
@@ -53,7 +51,7 @@ const renderEditorParagraph = (text: string) => {
 };
 
 const renderEditorCodeLine = (text: string) => {
-  editor.children = makeCodeLine(text);
+  editor.children = makeCodeLine(text) as never;
   editor.selection = {
     anchor: { path: [0, 0], offset: text.length },
     focus: { path: [0, 0], offset: text.length },
@@ -186,7 +184,7 @@ describe('Auto format code line plugin', () => {
         type: ELEMENT_PARAGRAPH,
         children: [{ text: 'hello2 ' }],
       },
-    ] as MyElement[];
+    ] as never;
 
     // Press = on the paragraph, expect two code lines after
     editor.selection = {
@@ -236,7 +234,7 @@ describe('Auto format code line plugin', () => {
         type: ELEMENT_PARAGRAPH,
         children: [{ text: 'hello ' }],
       },
-    ] as MyElement[];
+    ] as never;
 
     editor.selection = {
       anchor: { path: [0, 0], offset: 'a '.length },
@@ -271,7 +269,7 @@ describe('Auto format code line plugin', () => {
         type: ELEMENT_PARAGRAPH,
         children: [{ text: 'a' }, { text: 'b ', bold: true }],
       },
-    ] as MyElement[];
+    ] as never;
 
     editor.selection = {
       anchor: { path: [0, 1], offset: 'ab '.length },

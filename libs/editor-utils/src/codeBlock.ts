@@ -1,15 +1,15 @@
 import {
   CodeBlockElement,
+  CodeLineElement,
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
+  MyEditor,
 } from '@decipad/editor-types';
 import {
   deleteText,
-  getAboveNove,
+  getAboveNode,
   getEditorString,
   insertNodes,
-  TDescendant,
-  TEditor,
 } from '@udecode/plate';
 import { Path } from 'slate';
 import {
@@ -20,21 +20,21 @@ import {
 const codeLineElement = {
   type: ELEMENT_CODE_LINE,
   children: [{ text: '' }],
-} as const;
+} as CodeLineElement;
 
 export const insertCodeLineBelow = (
-  editor: TEditor,
+  editor: MyEditor,
   path: Path,
   select = false
 ): void => {
-  insertNodes<TDescendant>(editor, codeLineElement, {
+  insertNodes<CodeLineElement>(editor, codeLineElement, {
     at: requirePathBelowBlock(editor, path),
     select,
   });
 };
 
 export const insertCodeLineBelowOrReplace = (
-  editor: TEditor,
+  editor: MyEditor,
   path: Path,
   select = false
 ): void => {
@@ -53,10 +53,10 @@ export const insertCodeLineBelowOrReplace = (
  * @throws if the path is not inside a code block
  */
 export const isInLastLineOfCodeBlock = (
-  editor: TEditor,
+  editor: MyEditor,
   path: Path
 ): boolean => {
-  const codeBlock = getAboveNove<CodeBlockElement>(editor, {
+  const codeBlock = getAboveNode<CodeBlockElement>(editor, {
     at: path,
     match: (node) => node.type === ELEMENT_CODE_BLOCK,
   });

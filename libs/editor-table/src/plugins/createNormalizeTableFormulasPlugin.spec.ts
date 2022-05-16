@@ -1,22 +1,17 @@
 import {
+  createTPlateEditor,
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
   ELEMENT_TD,
   ELEMENT_TH,
   ELEMENT_TR,
 } from '@decipad/editor-types';
-import {
-  createPlateEditor,
-  normalizeEditor,
-  TEditor,
-  TElement,
-  Value,
-} from '@udecode/plate';
+import { normalizeEditor, TEditor } from '@udecode/plate';
 import { createNormalizeTableFormulasPlugin } from './createNormalizeTableFormulasPlugin';
 
-let editor: TEditor<Value>;
+let editor: TEditor;
 beforeEach(() => {
-  editor = createPlateEditor({
+  editor = createTPlateEditor({
     plugins: [createNormalizeTableFormulasPlugin()],
   });
 });
@@ -61,7 +56,7 @@ it('cleans existing text in table formula cells', () => {
           ],
         },
       ],
-    } as TElement,
+    },
   ];
   normalizeEditor(editor, { force: true });
   expect(editor.children).toMatchObject([
@@ -111,7 +106,7 @@ it('ensures that a formula column is not the first column', () => {
           ],
         },
       ],
-    } as TElement,
+    },
   ];
   normalizeEditor(editor, { force: true });
   expect(editor.children).toMatchObject([

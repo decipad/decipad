@@ -1,14 +1,8 @@
 import { Path } from 'slate';
-import {
-  getAboveNode,
-  getNodeEntry,
-  isBlock,
-  TEditor,
-  Value,
-} from '@udecode/plate';
+import { getAboveNode, getNodeEntry, isBlock, TEditor } from '@udecode/plate';
 
 export const getBlockParentPath = (
-  editor: TEditor<Value>,
+  editor: TEditor,
   path: Path
 ): Path | null => {
   const currentBlockPath = isBlock(editor, getNodeEntry(editor, path)[0])
@@ -20,10 +14,7 @@ export const getBlockParentPath = (
 
   return currentBlockPath ?? null;
 };
-export const requireBlockParentPath = (
-  editor: TEditor<Value>,
-  path: Path
-): Path => {
+export const requireBlockParentPath = (editor: TEditor, path: Path): Path => {
   const blockParentPath = getBlockParentPath(editor, path);
   if (!blockParentPath) {
     throw new Error('Cannot find block parent');
@@ -31,9 +22,6 @@ export const requireBlockParentPath = (
   return blockParentPath;
 };
 
-export const requirePathBelowBlock = (
-  editor: TEditor<Value>,
-  path: Path
-): Path => {
+export const requirePathBelowBlock = (editor: TEditor, path: Path): Path => {
   return Path.next(requireBlockParentPath(editor, path));
 };

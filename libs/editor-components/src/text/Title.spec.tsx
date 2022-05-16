@@ -31,7 +31,7 @@ beforeEach(() => {
     initialValue: [{ type: ELEMENT_H1, children: [{ text: 'text' }] }],
     plugins,
   };
-  editor = createPlateEditor(plateProps);
+  editor = createPlateEditor({ plugins });
 });
 it('shows a placeholder only when empty', async () => {
   const { getByText } = render(<Plate {...plateProps} editor={editor} />);

@@ -1,12 +1,14 @@
 /* eslint-disable no-param-reassign */
 import {
   CodeBlockElement,
+  CodeLineElement,
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
   MyEditor,
   MyNodeEntry,
 } from '@decipad/editor-types';
 import {
+  ChildOf,
   getNodeChildren,
   isElement,
   isText,
@@ -23,7 +25,10 @@ const normalizeCodeBlock = (editor: MyEditor) => (entry: MyNodeEntry) => {
 
   // Code block legacy component
   if (isElement(node) && node.type === ELEMENT_CODE_BLOCK) {
-    for (const blockChild of getNodeChildren(editor, path)) {
+    for (const blockChild of getNodeChildren<ChildOf<CodeBlockElement>>(
+      editor,
+      path
+    )) {
       const [blockChildNode, blockChildPath] = blockChild;
 
       // Element children must be code lines, else unwrap their text
@@ -39,8 +44,13 @@ const normalizeCodeBlock = (editor: MyEditor) => (entry: MyNodeEntry) => {
       if (isText(blockChildNode)) {
         wrapNodes(
           editor,
-          { type: ELEMENT_CODE_LINE, children: [] },
-          { at: blockChildPath }
+          {
+            type: ELEMENT_CODE_LINE,
+            children: [],
+          } as unknown as CodeLineElement,
+          {
+            at: blockChildPath,
+          }
         );
         return true;
       }

@@ -1,3 +1,4 @@
+import { isElement } from '@udecode/plate';
 import {
   BaseElement,
   BlockElement,
@@ -81,7 +82,7 @@ export interface SliderElement extends BaseElement {
   children: [EmptyText];
 }
 
-interface VariableBaseElement<V extends string, T extends BlockElement>
+export interface VariableBaseElement<V extends string, T extends BlockElement>
   extends BaseElement {
   type: typeof ELEMENT_VARIABLE_DEF;
   variant: V;
@@ -125,4 +126,5 @@ export const interactiveElementKinds: ReadonlyArray<
 export const isInteractiveElement = (
   node: MyNode
 ): node is InteractiveElement =>
-  'type' in node && interactiveElementKinds.includes(node.type);
+  isElement(node) &&
+  interactiveElementKinds.includes(node.type as InteractiveElement['type']);

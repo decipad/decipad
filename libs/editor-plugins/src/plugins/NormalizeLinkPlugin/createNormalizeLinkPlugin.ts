@@ -1,17 +1,15 @@
 /* eslint-disable no-param-reassign */
-import { ELEMENT_LINK, MyNodeEntry } from '@decipad/editor-types';
+import { ELEMENT_LINK, MyEditor, MyNodeEntry } from '@decipad/editor-types';
 import {
   getNodeChildren,
   getNodeString,
   isElement,
-  TEditor,
   unwrapNodes,
-  Value,
 } from '@udecode/plate';
 import { createNormalizerPluginFactory } from '../../pluginFactories';
 import { normalizeExcessProperties } from '../../utils/normalize';
 
-const normalizeLink = (editor: TEditor<Value>) => (entry: MyNodeEntry) => {
+const normalizeLink = (editor: MyEditor) => (entry: MyNodeEntry) => {
   const [node, path] = entry;
 
   if (isElement(node) && node.type === ELEMENT_LINK) {

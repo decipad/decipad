@@ -3,6 +3,8 @@ import {
   ELEMENT_LIC,
   ELEMENT_PARAGRAPH,
   ElementKind,
+  MyEditor,
+  MyElement,
 } from '@decipad/editor-types';
 import {
   getEndPoint,
@@ -10,15 +12,13 @@ import {
   getNode,
   insertNodes,
   setSelection,
-  TEditor,
   TElement,
-  Value,
 } from '@udecode/plate';
 import { Path } from 'slate';
 import { getBlockParentPath, requirePathBelowBlock } from './path';
 
 export const closestBlockAncestorHasType = (
-  editor: TEditor,
+  editor: MyEditor,
   path: Path,
   type: ElementKind
 ): boolean => {
@@ -27,7 +27,7 @@ export const closestBlockAncestorHasType = (
     return false;
   }
 
-  const block = getNode<TElement>(editor, blockParentPath);
+  const block = getNode<MyElement>(editor, blockParentPath);
   if (!block) {
     throw new Error('Cannot find node at the block path');
   }
@@ -40,7 +40,7 @@ const BLOCKS_ALLOWING_TEXT_STYLING: ReadonlyArray<ElementKind> = [
   ELEMENT_BLOCKQUOTE,
 ];
 export const allowsTextStyling = (
-  editor: TEditor<Value>,
+  editor: MyEditor,
   path: Path | null
 ): boolean => {
   return path
@@ -51,7 +51,7 @@ export const allowsTextStyling = (
 };
 
 export const insertDividerBelow = (
-  editor: TEditor<Value>,
+  editor: MyEditor,
   path: Path,
   type: ElementKind
 ): void => {
@@ -67,7 +67,7 @@ export const insertDividerBelow = (
 };
 
 export const insertBlockOfTypeBelow = (
-  editor: TEditor<Value>,
+  editor: MyEditor,
   path: Path,
   type: ElementKind
 ): void => {

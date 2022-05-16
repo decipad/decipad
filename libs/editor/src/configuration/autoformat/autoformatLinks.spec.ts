@@ -1,4 +1,6 @@
 import {
+  createTAutoformatPlugin,
+  createTPlateEditor,
   ELEMENT_H1,
   ELEMENT_LINK,
   ELEMENT_PARAGRAPH,
@@ -6,22 +8,19 @@ import {
 import { Link } from '@decipad/editor-components';
 import {
   createLinkPlugin,
-  createAutoformatPlugin,
-  createPlateEditor,
   createPlugins,
-  TDescendant,
+  select,
   TEditor,
 } from '@udecode/plate';
-import { Transforms } from 'slate';
 import { autoformatLinks } from './autoformatLinks';
 
 let editor: TEditor;
 beforeEach(() => {
-  editor = createPlateEditor({
+  editor = createTPlateEditor({
     plugins: createPlugins(
       [
         createLinkPlugin(),
-        createAutoformatPlugin({ options: { rules: autoformatLinks } }),
+        createTAutoformatPlugin({ options: { rules: autoformatLinks } }),
       ],
       {
         components: {
@@ -57,7 +56,7 @@ it('ignores input that is already in a link', () => {
         { type: ELEMENT_LINK, url: 'href', children: [{ text: 'link' }] },
       ],
     },
-  ] as TDescendant[];
+  ];
   select(editor, { path: [0, 0, 0], offset: 2 });
   editor.insertText('[a](b)');
   expect(editor.children).toEqual([

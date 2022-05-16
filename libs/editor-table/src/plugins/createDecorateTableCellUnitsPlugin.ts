@@ -1,42 +1,40 @@
+import { getAboveNode, isText } from '@udecode/plate';
 import {
-  createPluginFactory,
-  Decorate,
-  getAboveNode,
-  isText,
-  TNodeEntry,
-} from '@udecode/plate';
-import {
+  createTPluginFactory,
   ELEMENT_TABLE,
   ELEMENT_TD,
   ELEMENT_TR,
-  MyElement,
+  MyDecorate,
 } from '@decipad/editor-types';
 import { stringifyUnits } from '@decipad/computer';
 import { DECORATION_CELL_UNIT } from '../constants';
 import { TableCellUnitLeaf } from '../components';
 import { DecorationCellUnit } from '../types';
 
-export const decorateTableCellUnits: Decorate =
+export const decorateTableCellUnits: MyDecorate =
   (editor) =>
-  ([node, path]: TNodeEntry): DecorationCellUnit[] | undefined => {
+  ([node, path]): DecorationCellUnit[] | undefined => {
     if (!isText(node)) {
       return undefined;
     }
     const columnIndex = path[path.length - 2];
-    const [parent, parentPath] = getAboveNode<MyElement>(editor, {
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    const [parent, parentPath] = getAboveNode(editor, {
       at: path,
     })!;
     if (parent.type !== ELEMENT_TD) {
       return undefined;
     }
-    const [row, rowPath] = getAboveNode<MyElement>(editor, {
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    const [row, rowPath] = getAboveNode(editor, {
       at: parentPath,
     })!;
     if (row.type !== ELEMENT_TR) {
       return undefined;
     }
 
-    const [table] = getAboveNode<MyElement>(editor, {
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    const [table] = getAboveNode(editor, {
       at: rowPath,
     })!;
 
@@ -72,7 +70,7 @@ export const decorateTableCellUnits: Decorate =
     return undefined;
   };
 
-export const createDecorateTableCellUnitsPlugin = createPluginFactory({
+export const createDecorateTableCellUnitsPlugin = createTPluginFactory({
   key: DECORATION_CELL_UNIT,
   type: DECORATION_CELL_UNIT,
   isLeaf: true,

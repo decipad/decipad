@@ -2,15 +2,18 @@ import {
   getAboveNode,
   insertNodes,
   isElement,
-  TEditor,
-  TNode,
   withoutNormalizing,
   wrapNodes,
 } from '@udecode/plate';
 import { Path } from 'slate';
-import { ColumnsElement, ELEMENT_COLUMNS } from '@decipad/editor-types';
+import {
+  ColumnsElement,
+  ELEMENT_COLUMNS,
+  MyEditor,
+  MyElementOrText,
+} from '@decipad/editor-types';
 
-export const hasLayoutAncestor = (editor: TEditor, path: Path): boolean => {
+export const hasLayoutAncestor = (editor: MyEditor, path: Path): boolean => {
   return !!getAboveNode(editor, {
     at: path,
     match: (node) => isElement(node) && node.type === ELEMENT_COLUMNS,
@@ -18,8 +21,8 @@ export const hasLayoutAncestor = (editor: TEditor, path: Path): boolean => {
 };
 
 export const insertNodeIntoColumns = (
-  editor: TEditor,
-  node: TNode,
+  editor: MyEditor,
+  node: MyElementOrText,
   path: Path
 ): void => {
   withoutNormalizing(editor, () => {

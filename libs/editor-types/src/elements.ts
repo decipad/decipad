@@ -1,13 +1,26 @@
 import {
+  Decorate,
+  DecorateEntry,
   EDescendant,
   EElement,
   EElementEntry,
+  EElementOrText,
+  EMarks,
   ENode,
   ENodeEntry,
   EText,
+  ETextEntry,
+  KeyboardHandler,
+  OnChange,
+  OverrideByKey,
   PlateEditor,
+  PlatePlugin,
+  PlateProps,
+  PluginOptions,
+  SerializeHtml,
   TElement,
   TReactEditor,
+  WithOverride,
 } from '@udecode/plate';
 import {
   ELEMENT_BLOCKQUOTE,
@@ -111,10 +124,11 @@ export interface OrderedListElement extends BaseElement {
   children: Array<ListItemElement>;
 }
 
-export interface ListItemElement extends Omit<BaseElement, 'children'> {
+export type ListElement = UnorderedListElement | OrderedListElement;
+
+export interface ListItemElement extends BaseElement {
   type: typeof ELEMENT_LI;
-  children: [ListItemContentElement] | [ListItemContentElement, TElement];
-  // children: [ListItemContentElement] | [ListItemContentElement, TElement];
+  children: [ListItemContentElement];
 }
 export interface ListItemContentElement extends BaseElement {
   type: typeof ELEMENT_LIC;
@@ -178,10 +192,6 @@ export type BlockElement =
   | SliderElement;
 type InlineElement = LinkElement;
 
-export type MyElement = EElement<MyValue>;
-
-export type MyText = EText<MyValue>;
-
 export type MyValue = [
   H1Element,
   ...Array<
@@ -204,18 +214,10 @@ export type Document = {
   children: MyValue;
 };
 
-export type MyEditor = PlateEditor<MyValue>;
-export type MyReactEditor = TReactEditor<MyValue>;
-
 type InlineDescendant = InlineElement | RichText;
-export type MyDescendant = EDescendant<MyValue>;
 
 type InlineChildren = Array<InlineDescendant>;
 type PlainTextChildren = [PlainText];
-
-export type MyNode = ENode<MyValue>;
-export type MyNodeEntry = ENodeEntry<MyValue>;
-export type MyElementEntry = EElementEntry<MyValue>;
 
 export const topLevelBlockKinds: string[] = [
   ELEMENT_H1,
@@ -236,3 +238,45 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_COLUMNS,
   ELEMENT_VARIABLE_DEF,
 ];
+
+// Types depending on MyValue
+
+export type MyEditor = PlateEditor<MyValue>;
+export type MyReactEditor = TReactEditor<MyValue>;
+export type MyNode = ENode<MyValue>;
+export type MyNodeEntry = ENodeEntry<MyValue>;
+export type MyElement = EElement<MyValue>;
+export type MyElementEntry = EElementEntry<MyValue>;
+export type MyText = EText<MyValue>;
+export type MyTextEntry = ETextEntry<MyValue>;
+export type MyElementOrText = EElementOrText<MyValue>;
+export type MyDescendant = EDescendant<MyValue>;
+export type MyMarks = EMarks<MyValue>;
+export type MyMark = keyof MyMarks;
+
+// Types depending on MyValue, MyEditor
+
+export type MyPlateProps = PlateProps<MyValue, MyEditor>;
+
+// Types depending on P, MyValue, MyEditor
+
+export type MyPlatePlugin<P = PluginOptions> = PlatePlugin<
+  P,
+  MyValue,
+  MyEditor
+>;
+export type MyWithOverride<P = PluginOptions> = WithOverride<
+  P,
+  MyValue,
+  MyEditor
+>;
+export type MyDecorate<P = PluginOptions> = Decorate<P, MyValue, MyEditor>;
+export type MyDecorateEntry = DecorateEntry<MyValue>;
+export type MyOnChange<P = PluginOptions> = OnChange<P, MyValue, MyEditor>;
+export type MyKeyboardHandler<P = PluginOptions> = KeyboardHandler<
+  P,
+  MyValue,
+  MyEditor
+>;
+export type MySerializeHtml = SerializeHtml<MyValue>;
+export type MyOverrideByKey = OverrideByKey<MyValue, MyEditor>;

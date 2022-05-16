@@ -1,11 +1,9 @@
-import { CodeLineElement } from '@decipad/editor-types';
+import { CodeLineElement, MyEditor } from '@decipad/editor-types';
 import { Path, Selection } from 'slate';
 import {
   getNodeString,
   hasNode,
   setSelection as plateSetSelection,
-  TEditor,
-  Value,
 } from '@udecode/plate';
 
 export function getCodeLineText(node: CodeLineElement): string {
@@ -36,7 +34,7 @@ export function cloneSelection(sel: Selection): Selection {
   };
 }
 
-export function setSelection(editor: TEditor<Value>, sel: Selection): void {
+export function setSelection(editor: MyEditor, sel: Selection): void {
   if (sel && hasNode(editor, sel.anchor.path)) {
     plateSetSelection(editor, sel);
   }

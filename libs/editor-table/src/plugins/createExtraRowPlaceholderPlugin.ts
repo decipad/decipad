@@ -7,14 +7,14 @@ import {
   isCollapsed,
   isElement,
   removeNodes,
-  TEditor,
-  Value,
 } from '@udecode/plate';
-import { Node, NodeEntry, Path, Selection } from 'slate';
+import { Path, Selection } from 'slate';
 import {
   ELEMENT_TD,
   ELEMENT_TH,
   ELEMENT_TR,
+  MyEditor,
+  MyNode,
   TableRowElement,
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
@@ -22,14 +22,14 @@ import { getTableColumnCount } from '../utils/getTableColumnCount';
 import { getTableRowCount } from '../utils/getTableRowCount';
 import { isTableRowEmpty } from '../utils/isTableRowEmpty';
 
-const isInsideTableCell = (node: Node): boolean => {
+const isInsideTableCell = (node: MyNode): boolean => {
   return (
     isElement(node) && (node.type === ELEMENT_TD || node.type === ELEMENT_TH)
   );
 };
 
 const withAtLastRow =
-  (editor: TEditor<Value>) =>
+  (editor: MyEditor) =>
   (tablePath: Path, tableRowCount: number, tableColumnCount: number) => {
     // user is at the last column: add a column
     const newTrPath = [...tablePath, tableRowCount + 2];
@@ -47,15 +47,12 @@ const withAtLastRow =
   };
 
 const withNotAtLastRow =
-  (editor: TEditor<Value>) => (tablePath: Path, tableRowCount: number) => {
+  (editor: MyEditor) => (tablePath: Path, tableRowCount: number) => {
     const lastRowPath = [...tablePath, tableRowCount + 2];
     if (!hasNode(editor, lastRowPath)) {
       return;
     }
-    const [rowEntry] = getNodeEntry(
-      editor,
-      lastRowPath
-    ) as NodeEntry<TableRowElement>;
+    const [rowEntry] = getNodeEntry<TableRowElement>(editor, lastRowPath);
     if (!rowEntry.autoCreated) {
       return;
     }
@@ -64,7 +61,7 @@ const withNotAtLastRow =
     }
   };
 
-const onCursorChange = (editor: TEditor<Value>) => {
+const onCursorChange = (editor: MyEditor) => {
   const atLastRow = withAtLastRow(editor);
   const notAtLastRow = withNotAtLastRow(editor);
   return (selection: Selection): void => {

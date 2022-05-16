@@ -1,13 +1,7 @@
-import {
-  createPlateEditor,
-  insertNodes,
-  normalizeEditor,
-  TEditor,
-  TElement,
-} from '@udecode/plate';
-import { Node } from 'slate';
+import { insertNodes, normalizeEditor, TEditor } from '@udecode/plate';
 import {
   ColumnsElement,
+  createTPlateEditor,
   ELEMENT_CODE_BLOCK,
   ELEMENT_COLUMNS,
   ELEMENT_PARAGRAPH,
@@ -15,9 +9,9 @@ import {
 } from '@decipad/editor-types';
 import { createNormalizeColumnsPlugin } from './createNormalizeColumnsPlugin';
 
-let editor: TEditor<Value>;
+let editor: TEditor;
 beforeEach(() => {
-  editor = createPlateEditor({
+  editor = createTPlateEditor({
     plugins: [createNormalizeColumnsPlugin()],
   });
 });
@@ -27,7 +21,7 @@ it('cannot be empty', () => {
     {
       type: ELEMENT_COLUMNS,
       children: [],
-    } as TElement,
+    },
   ];
   normalizeEditor(editor, { force: true });
   expect(editor.children).toHaveLength(0);
@@ -42,7 +36,7 @@ it('cannot contain elements other than interactive inputs', () => {
         { type: ELEMENT_PARAGRAPH, children: [{ text: '' }] },
         { type: ELEMENT_CODE_BLOCK, children: [{ text: '' }] },
       ],
-    } as TElement,
+    },
   ];
   normalizeEditor(editor, { force: true });
   expect(editor.children).toHaveLength(2);
@@ -57,7 +51,7 @@ describe('with interactive elements as children', () => {
       {
         type: ELEMENT_COLUMNS,
         children: [{ type: ELEMENT_VARIABLE_DEF, children: [{ text: '' }] }],
-      } as TElement,
+      },
     ];
     normalizeEditor(editor, { force: true });
     expect(editor.children).toHaveLength(1);
@@ -71,7 +65,7 @@ describe('with interactive elements as children', () => {
           { type: ELEMENT_VARIABLE_DEF, children: [{ text: '' }] },
           { type: ELEMENT_VARIABLE_DEF, children: [{ text: '' }] },
         ],
-      } as TElement,
+      },
     ];
     normalizeEditor(editor, { force: true });
 
@@ -84,7 +78,7 @@ describe('with interactive elements as children', () => {
       {
         type: ELEMENT_VARIABLE_DEF,
         children: [{ text: '' }],
-      } as Node,
+      },
       { at: [0, 0] }
     );
     normalizeEditor(editor, { force: true });

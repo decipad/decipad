@@ -4,12 +4,11 @@ import {
   getNodeEntry,
   getNodeString,
   hasNode,
-  TEditor,
-  Value,
 } from '@udecode/plate';
+import { MyEditor } from '@decipad/editor-types';
 
 export const isTableColumnEmpty = (
-  editor: TEditor<Value>,
+  editor: MyEditor,
   tablePath: Path,
   columnIndex: number
 ): boolean => {

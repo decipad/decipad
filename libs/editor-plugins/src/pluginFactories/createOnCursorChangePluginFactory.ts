@@ -1,16 +1,16 @@
 import { Selection } from 'slate';
-import { createPluginFactory, TEditor, Value } from '@udecode/plate';
 import { dequal } from 'dequal';
+import { createTPluginFactory, MyEditor } from '@decipad/editor-types';
 
 type OnCursorChangePlugin = (
-  editor: TEditor<Value>
+  editor: MyEditor
 ) => (selection: Selection) => void;
 
 export const createOnCursorChangePluginFactory = (
   name: string,
   plugin: OnCursorChangePlugin
-): ReturnType<typeof createPluginFactory> =>
-  createPluginFactory({
+) =>
+  createTPluginFactory({
     key: name,
     withOverrides: (editor) => {
       const onSelectionChange = plugin(editor);

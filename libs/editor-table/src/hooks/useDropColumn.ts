@@ -1,4 +1,4 @@
-import { MyElement, MyReactEditor, TableElement } from '@decipad/editor-types';
+import { MyEditor, MyElement, TableElement } from '@decipad/editor-types';
 import { useCallback, useEffect, useState } from 'react';
 import { DropTargetMonitor, useDrop } from 'react-dnd';
 import {
@@ -20,7 +20,7 @@ interface CollectedProps {
 
 // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
 export const useDropColumn = (
-  editor: MyReactEditor,
+  editor: MyEditor,
   table: TableElement,
   column: MyElement
 ) => {

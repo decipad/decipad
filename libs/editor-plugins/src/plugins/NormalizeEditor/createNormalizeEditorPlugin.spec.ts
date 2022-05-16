@@ -1,4 +1,5 @@
 import {
+  createTPlateEditor,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CODE_LINE,
   ELEMENT_H1,
@@ -10,15 +11,7 @@ import {
   H1Element,
   MyElement,
 } from '@decipad/editor-types';
-import {
-  createPlateEditor,
-  normalizeEditor,
-  select,
-  TDescendant,
-  TEditor,
-  TElement,
-  Value,
-} from '@udecode/plate';
+import { normalizeEditor, select, TEditor } from '@udecode/plate';
 import { createNormalizeEditorPlugin } from './createNormalizeEditorPlugin';
 
 const h1Element = () =>
@@ -27,9 +20,9 @@ const h1Element = () =>
     children: [{ text: '' }],
   } as H1Element);
 
-let editor: TEditor<Value>;
+let editor: TEditor;
 beforeEach(() => {
-  editor = createPlateEditor({
+  editor = createTPlateEditor({
     plugins: [createNormalizeEditorPlugin()],
   });
 });
@@ -40,7 +33,7 @@ describe('the title normalization', () => {
       {
         type: ELEMENT_H2,
         children: [{ text: '' }],
-      } as TElement,
+      },
     ];
     normalizeEditor(editor, { force: true });
     expect(editor.children).toEqual([h1Element()]);
@@ -51,7 +44,7 @@ describe('the title normalization', () => {
     expect(editor.children).toEqual([h1Element()]);
   });
   it('forbids H1s in the second to last elements and converts them to paragraphs', () => {
-    editor.children = [h1Element(), h1Element()] as TElement[];
+    editor.children = [h1Element(), h1Element()];
     normalizeEditor(editor, { force: true });
     expect(editor.children).toEqual([
       expect.anything(),
@@ -62,11 +55,9 @@ describe('the title normalization', () => {
     ] as MyElement[]);
   });
   it('applies to moved but unchanged blocks', () => {
-    editor.children = [
-      { type: ELEMENT_H1, children: [{ text: 'text' }] },
-    ] as TElement[];
+    editor.children = [{ type: ELEMENT_H1, children: [{ text: 'text' }] }];
     select(editor, { path: [0, 0], offset: 0 });
-    editor.insertNode({ children: [{ text: '' }] });
+    editor.insertNode({ children: [{ text: '' }] } as never);
     expect(editor.children).toEqual([
       h1Element(),
       {
@@ -85,7 +76,7 @@ it.each([ELEMENT_H2, ELEMENT_UL, ELEMENT_BLOCKQUOTE, ELEMENT_CODE_LINE])(
       {
         type,
         children: [{ text: '' }],
-      } as TDescendant,
+      },
     ];
     normalizeEditor(editor, { force: true });
     expect(editor.children).toEqual([
@@ -102,18 +93,18 @@ it.each([ELEMENT_LI, ELEMENT_LINK, 'asdf'])(
       {
         type,
         children: [{ text: '' }],
-      } as TDescendant,
+      },
     ];
     normalizeEditor(editor, { force: true });
     expect(editor.children).toEqual([
       expect.anything(),
       { type: ELEMENT_PARAGRAPH, children: [{ text: '' }] },
-    ] as MyElement[]);
+    ]);
   }
 );
 
 it('converts text at top level to a paragraph', () => {
-  editor.children = [h1Element(), { text: '' }];
+  editor.children = [h1Element(), { text: '' } as never];
   normalizeEditor(editor, { force: true });
   expect(editor.children).toEqual([
     expect.anything(),

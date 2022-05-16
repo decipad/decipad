@@ -1,7 +1,7 @@
-import { getNode, isText, TEditor } from '@udecode/plate';
-import { TextOperation } from 'slate';
+import { getNode, isText, TTextOperation } from '@udecode/plate';
 import invariant from 'tiny-invariant';
 import * as Y from 'yjs';
+import { YjsEditor } from '@decipad/slate-yjs';
 import { toSlatePath } from '../utils/convert';
 
 /**
@@ -10,9 +10,9 @@ import { toSlatePath } from '../utils/convert';
  * @param event
  */
 export default function translateTextEvent(
-  editor: TEditor,
+  editor: YjsEditor,
   event: Y.YTextEvent
-): TextOperation[] {
+): TTextOperation[] {
   const targetPath = toSlatePath(event.path);
   const targetText = getNode(editor, targetPath);
 
@@ -20,7 +20,7 @@ export default function translateTextEvent(
 
   let offset = 0;
   let { text } = targetText;
-  const ops: TextOperation[] = [];
+  const ops: TTextOperation[] = [];
 
   event.changes.delta.forEach((delta) => {
     if ('retain' in delta) {

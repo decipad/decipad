@@ -1,8 +1,12 @@
-import { ELEMENT_EXPRESSION } from '@decipad/editor-types';
+import {
+  ELEMENT_EXPRESSION,
+  MyDecorate,
+  MyDecorateEntry,
+} from '@decipad/editor-types';
 import { getSyntaxErrorRanges } from '@decipad/editor-utils';
 import { Computer, Token, tokenize } from '@decipad/computer';
-import { Decorate, getNodeString, isElement } from '@udecode/plate';
-import { NodeEntry, Path, Range } from 'slate';
+import { getNodeString, isElement } from '@udecode/plate';
+import { Path, Range } from 'slate';
 import { DECORATION_EXPRESSION_SYNTAX } from '../constants';
 import { expressionFromEditorSource } from './expressionFromEditorSource';
 
@@ -27,7 +31,7 @@ const withTokenToRange =
     return undefined;
   };
 
-const syntaxDecorations = ([node, path]: NodeEntry): Range[] | undefined => {
+const syntaxDecorations: MyDecorateEntry = ([node, path]) => {
   if (isElement(node) && node.type === ELEMENT_EXPRESSION) {
     const ranges: CodeSyntaxRange[] = [];
     const tokenToRange = withTokenToRange([...path, 0]);
@@ -43,8 +47,8 @@ const syntaxDecorations = ([node, path]: NodeEntry): Range[] | undefined => {
 };
 
 const withErrorDecorations =
-  (computer: Computer) =>
-  ([node, path]: NodeEntry): Range[] | undefined => {
+  (computer: Computer): MyDecorateEntry =>
+  ([node, path]) => {
     if (isElement(node) && node.type === ELEMENT_EXPRESSION) {
       const { error } = expressionFromEditorSource(
         computer,
@@ -61,15 +65,15 @@ const withErrorDecorations =
     return undefined;
   };
 
-export const decorateExpression = (computer: Computer): Decorate => {
+export const decorateExpression = (computer: Computer): MyDecorate => {
   const errorDecorations = withErrorDecorations(computer);
-  return () =>
-    (entry: NodeEntry): Range[] | undefined => {
-      const syntax = syntaxDecorations(entry);
-      const error = errorDecorations(entry);
-      if (!syntax && !error) {
-        return undefined;
-      }
-      return (syntax || []).concat(error || []);
-    };
+
+  return () => (entry) => {
+    const syntax = syntaxDecorations(entry);
+    const error = errorDecorations(entry);
+    if (!syntax && !error) {
+      return undefined;
+    }
+    return (syntax || []).concat(error || []);
+  };
 };

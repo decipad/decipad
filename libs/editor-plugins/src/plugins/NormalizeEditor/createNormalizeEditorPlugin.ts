@@ -9,6 +9,7 @@ import {
 import {
   getNodeChildren,
   insertNodes,
+  isEditor,
   isElement,
   isText,
   unwrapNodes,
@@ -19,14 +20,12 @@ import { createNormalizerPluginFactory } from '../../pluginFactories';
 const normalizeEditor = (editor: MyEditor) => (entry: MyNodeEntry) => {
   const [node, path] = entry;
 
-  if (!path.length) {
+  if (isEditor(node)) {
     // Enforce leading H1 even if there are no elements
     if (!node.children.length) {
-      insertNodes(
-        editor,
-        { type: ELEMENT_H1, children: [] },
-        { at: [...path, 0] }
-      );
+      insertNodes(editor, { type: ELEMENT_H1, children: [] } as never, {
+        at: [...path, 0],
+      });
       return true;
     }
     for (const blockEntry of getNodeChildren(editor, path)) {
@@ -35,11 +34,9 @@ const normalizeEditor = (editor: MyEditor) => (entry: MyNodeEntry) => {
       if (blockPath[0] === 0) {
         // Enforce leading H1
         if (isText(blockNode)) {
-          wrapNodes(
-            editor,
-            { type: ELEMENT_H1, children: [] },
-            { at: blockPath }
-          );
+          wrapNodes(editor, { type: ELEMENT_H1, children: [] } as never, {
+            at: blockPath,
+          });
           return true;
         }
         if (isElement(blockNode) && blockNode.type !== ELEMENT_H1) {
@@ -54,11 +51,9 @@ const normalizeEditor = (editor: MyEditor) => (entry: MyNodeEntry) => {
 
       // Enforce the top-level block allowed elements
       if (isText(blockNode)) {
-        wrapNodes(
-          editor,
-          { type: ELEMENT_PARAGRAPH, children: [] },
-          { at: blockPath }
-        );
+        wrapNodes(editor, { type: ELEMENT_PARAGRAPH, children: [] } as never, {
+          at: blockPath,
+        });
         return true;
       }
       if (

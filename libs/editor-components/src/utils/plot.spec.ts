@@ -1,18 +1,18 @@
-import { ELEMENT_PLOT, MyElement } from '@decipad/editor-types';
-import { createTEditor, TEditor, Value } from '@udecode/plate';
+import { ELEMENT_PLOT, MyEditor } from '@decipad/editor-types';
+import { createTEditor } from '@udecode/plate';
 import { insertPlotBelow } from './plot';
 
 describe('insertPlotBelow', () => {
-  let editor!: TEditor<Value>;
+  let editor!: MyEditor;
   beforeEach(() => {
-    editor = createTEditor();
+    editor = createTEditor() as MyEditor;
     editor.children = [
       {
         type: 'p',
         id: 'asdf',
         children: [{ text: '' }],
-      },
-    ] as MyElement[];
+      } as never,
+    ];
   });
 
   it('inserts a plot element below given block path', () => {

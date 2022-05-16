@@ -1,6 +1,7 @@
 import {
   ELEMENT_LIC,
   ELEMENT_UL,
+  MyElement,
   useTPlateEditorRef,
 } from '@decipad/editor-types';
 import {
@@ -46,7 +47,7 @@ export const useEditorTooltip = (): UseEditorTooltip => {
         getEditorString(editor, selection) !== '' &&
         allowsTextStyling(editor, getPathContainingSelection(editor))
       ) {
-        const parentEntry = getParentNode(editor, selection);
+        const parentEntry = getParentNode<MyElement>(editor, selection);
 
         if (parentEntry) {
           const [node] = parentEntry;

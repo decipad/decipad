@@ -1,17 +1,20 @@
 import {
   getBlockAbove,
-  KeyboardHandler,
   queryNode,
   TEditor,
+  TNode,
+  TNodeEntry,
 } from '@udecode/plate';
 import isHotkey from 'is-hotkey';
-import { MyNodeEntry } from '@decipad/editor-types';
+import { BlockElement, MyKeyboardHandler } from '@decipad/editor-types';
 
 export interface QueryNodeOptions {
   /**
    * Query the node entry.
    */
-  filter?: (editor: TEditor) => (entry: MyNodeEntry) => boolean;
+  filter?: (
+    editor: TEditor
+  ) => <N extends TNode>(entry: TNodeEntry<N>) => boolean;
   /**
    * List of types that are valid. If empty or undefined - allow all.
    */
@@ -37,21 +40,24 @@ export interface SoftBreakOnKeyDownOptions {
 // NOTE: this code is pretty similar to
 // https://github.com/udecode/plate/blob/cbbf813229567b066ff6f7f52537cea4a6841b3d/packages/editor/break/src/soft-break/onKeyDownSoftBreak.ts
 // except that it allows for the filter function to receive the editor in a
-// curry'd way, eg. (editor: TEditor) => (entry: MyNodeEntry) => boolean, which
+// curry'd way, eg. (editor: MyEditor) => (entry: MyNodeEntry) => boolean, which
 // was needed for this soft break plugin to work.
 export const getSoftBreakOnKeyDown =
   ({
     rules = [{ hotkey: 'shift+enter' }],
-  }: SoftBreakOnKeyDownOptions = {}): KeyboardHandler =>
+  }: SoftBreakOnKeyDownOptions = {}): MyKeyboardHandler =>
   (editor) =>
   (event) => {
-    const entry = getBlockAbove(editor);
+    const entry = getBlockAbove<BlockElement>(editor);
     if (!entry) return;
 
     rules.forEach(({ hotkey, query }) => {
       if (
         isHotkey(hotkey, { byKey: true }, event) &&
-        queryNode(entry, { ...query, filter: query?.filter?.(editor) })
+        queryNode<BlockElement>(entry, {
+          ...query,
+          filter: query?.filter?.(editor as never),
+        })
       ) {
         event.preventDefault();
 

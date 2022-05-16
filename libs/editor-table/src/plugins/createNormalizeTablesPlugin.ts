@@ -2,23 +2,16 @@ import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
 import {
   ELEMENT_TABLE,
   ELEMENT_TABLE_INPUT,
-  TableElement,
+  MyEditor,
+  MyNodeEntry,
   TableInputElement,
 } from '@decipad/editor-types';
-import {
-  deleteText,
-  insertNodes,
-  isElement,
-  TEditor,
-  TNodeEntry,
-  Value,
-} from '@udecode/plate';
-import { NodeEntry } from 'slate';
+import { deleteText, insertNodes, isElement, TNodeEntry } from '@udecode/plate';
 import { tableFromLegacyTableInputElement } from '../utils/tableFromLegacyTableInputElement';
 import { normalizeTable } from '../utils/normalizeTable';
 
 const normalizeTableInput = (
-  editor: TEditor<Value>,
+  editor: MyEditor,
   entry: TNodeEntry<TableInputElement>
 ) => {
   const [element, path] = entry;
@@ -28,9 +21,9 @@ const normalizeTableInput = (
 };
 
 export const normalizeTables =
-  (editor: TEditor<Value>) =>
-  (entry: NodeEntry): boolean => {
-    const [node] = entry;
+  (editor: MyEditor) =>
+  (entry: MyNodeEntry): boolean => {
+    const [node, path] = entry;
     if (
       !isElement(node) ||
       (node.type !== ELEMENT_TABLE_INPUT && node.type !== ELEMENT_TABLE)
@@ -38,11 +31,11 @@ export const normalizeTables =
       return false;
     }
     if (node.type === ELEMENT_TABLE_INPUT) {
-      normalizeTableInput(editor, entry as TNodeEntry<TableInputElement>);
+      normalizeTableInput(editor, [node, path]);
       return true;
     }
     if (node.type === ELEMENT_TABLE) {
-      return normalizeTable(editor, entry as TNodeEntry<TableElement>);
+      return normalizeTable(editor, [node, path]);
     }
     return false;
   };

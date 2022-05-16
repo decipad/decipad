@@ -1,13 +1,14 @@
 import { useUploadDataPlugin } from '@decipad/editor-plugins';
 import { EditorPlaceholder } from '@decipad/ui';
-import { Plate, PlateEditor } from '@udecode/plate';
+import { Plate } from '@udecode/plate';
+import { MyEditor, MyValue } from '@decipad/editor-types';
 import * as components from './components';
 
 export interface EditorProps {
   notebookId: string;
   loaded: boolean;
   readOnly: boolean;
-  editor: PlateEditor;
+  editor: MyEditor;
 }
 
 const InsidePlate = ({ notebookId, editor }: EditorProps) => {
@@ -44,7 +45,7 @@ export const Editor = (props: EditorProps) => {
   }
 
   return (
-    <Plate editor={editor}>
+    <Plate<MyValue> editor={editor}>
       <InsidePlate {...props} />
     </Plate>
   );

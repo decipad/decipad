@@ -3,10 +3,10 @@ import {
   isCollapsed,
   isHistoryEditor,
   TEditor,
+  TOperation,
   withoutNormalizing,
   withoutSavingHistory,
 } from '@udecode/plate';
-import { Operation } from 'slate';
 import invariant from 'tiny-invariant';
 import * as Y from 'yjs';
 import { applyYjsEvents } from '../applyToSlate';
@@ -15,7 +15,7 @@ import { SharedType, slateYjsSymbol } from '../model';
 import { toSlateDoc } from '../utils';
 
 const IS_REMOTE: WeakSet<TEditor> = new WeakSet();
-const LOCAL_OPERATIONS: WeakMap<TEditor, Set<Operation>> = new WeakMap();
+const LOCAL_OPERATIONS: WeakMap<TEditor, Set<TOperation>> = new WeakMap();
 const SHARED_TYPES: WeakMap<TEditor, SharedType> = new WeakMap();
 
 export interface YjsEditor extends TEditor {
@@ -68,13 +68,13 @@ export const YjsEditor = {
   },
 };
 
-function localOperations(editor: YjsEditor): Set<Operation> {
+function localOperations(editor: YjsEditor): Set<TOperation> {
   const operations = LOCAL_OPERATIONS.get(editor);
   invariant(operations, 'YjsEditor without attached local operations');
   return operations;
 }
 
-function trackLocalOperations(editor: YjsEditor, operation: Operation): void {
+function trackLocalOperations(editor: YjsEditor, operation: TOperation): void {
   if (!YjsEditor.isRemote(editor)) {
     localOperations(editor).add(operation);
   }
@@ -165,7 +165,7 @@ export function withYjs<T extends TEditor>(
 
   const { apply, onChange, destroy } = e;
 
-  e.apply = (op: Operation) => {
+  e.apply = (op: TOperation) => {
     trackLocalOperations(e, op);
 
     apply(op);

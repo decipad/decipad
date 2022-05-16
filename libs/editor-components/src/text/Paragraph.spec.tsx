@@ -33,7 +33,7 @@ beforeEach(() => {
     initialValue: [{ type: ELEMENT_PARAGRAPH, children: [{ text: 'text' }] }],
     plugins,
   };
-  editor = createPlateEditor(plateProps);
+  editor = createPlateEditor({ plugins });
 });
 
 it('shows a placeholder when empty and selected', async () => {
@@ -146,7 +146,7 @@ it('does not show a placeholder when in readOnly mode', async () => {
   plateProps.editableProps = {
     readOnly: true,
   };
-  editor = createPlateEditor(plateProps);
+  editor = createPlateEditor({ plugins: plateProps.plugins });
   const { editor: _editor, ...restProps } = plateProps;
   const { container } = render(<Plate {...restProps} editor={editor} />, {
     wrapper,

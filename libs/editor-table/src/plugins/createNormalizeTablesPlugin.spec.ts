@@ -6,16 +6,10 @@ import {
   ELEMENT_TH,
   ELEMENT_TR,
 } from '@decipad/editor-types';
-import {
-  createPlateEditor,
-  normalizeEditor,
-  TEditor,
-  TElement,
-  Value,
-} from '@udecode/plate';
+import { createPlateEditor, normalizeEditor, TEditor } from '@udecode/plate';
 import { createNormalizeTablesPlugin } from './createNormalizeTablesPlugin';
 
-let editor: TEditor<Value>;
+let editor: TEditor;
 beforeEach(() => {
   editor = createPlateEditor({
     plugins: [createNormalizeTablesPlugin()],
@@ -27,7 +21,7 @@ it('normalizes empty table', () => {
     {
       type: ELEMENT_TABLE,
       children: [],
-    } as TElement,
+    },
   ];
   normalizeEditor(editor, { force: true });
   expect(editor.children).toMatchObject([
@@ -81,7 +75,7 @@ it('inserts tds and ths if needed', () => {
           children: [],
         },
       ],
-    } as TElement,
+    },
   ];
   normalizeEditor(editor, { force: true });
   expect(editor.children).toMatchObject([
@@ -138,7 +132,7 @@ it('removes strange types of nodes inside a table', () => {
           children: [],
         },
       ],
-    } as TElement,
+    },
   ];
   normalizeEditor(editor, { force: true });
 
@@ -231,7 +225,7 @@ it('makes all rows the same size as header row', () => {
           ],
         },
       ],
-    } as TElement,
+    },
   ];
   normalizeEditor(editor, { force: true });
 
@@ -367,7 +361,7 @@ it('makes th and td elements contain only text elements', () => {
           ],
         },
       ],
-    } as TElement,
+    },
   ];
   normalizeEditor(editor, { force: true });
 
@@ -458,7 +452,7 @@ it('makes table have at least one row', () => {
           ],
         },
       ],
-    } as TElement,
+    },
   ];
   normalizeEditor(editor, { force: true });
 
@@ -547,7 +541,7 @@ it('normalizes caption, th and td elements to contain only valid characters', ()
           ],
         },
       ],
-    } as TElement,
+    },
   ];
   normalizeEditor(editor, { force: true });
 

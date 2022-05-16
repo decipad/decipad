@@ -1,21 +1,16 @@
 import {
+  createTPlateEditor,
   ELEMENT_LINK,
   ELEMENT_PARAGRAPH,
   markKinds,
   MyElement,
 } from '@decipad/editor-types';
-import {
-  createPlateEditor,
-  normalizeEditor,
-  TEditor,
-  TElement,
-  Value,
-} from '@udecode/plate';
+import { normalizeEditor, TEditor } from '@udecode/plate';
 import { createNormalizeLinkPlugin } from './createNormalizeLinkPlugin';
 
-let editor: TEditor<Value>;
+let editor: TEditor;
 beforeEach(() => {
-  editor = createPlateEditor({
+  editor = createTPlateEditor({
     plugins: [createNormalizeLinkPlugin()],
   });
 });
@@ -30,7 +25,7 @@ it('is not a link without a url', () => {
           children: [{ text: 'text' }],
         },
       ],
-    } as TElement,
+    },
   ];
   normalizeEditor(editor, { force: true });
   expect(editor.children).toEqual([
@@ -50,7 +45,7 @@ it('is not a link with empty text', () => {
           children: [{ text: '' }],
         },
       ],
-    } as TElement,
+    },
   ];
   normalizeEditor(editor, { force: true });
   expect(editor.children).toEqual([
@@ -65,7 +60,7 @@ it('cannot have extra properties', () => {
       url: 'https://example.com',
       children: [{ text: 'text' }],
       extra: true,
-    } as TElement,
+    },
   ];
   normalizeEditor(editor, { force: true });
   expect(editor.children).toEqual([
@@ -84,7 +79,7 @@ it('can contain plain text', () => {
       type: ELEMENT_LINK,
       url: 'https://example.com',
       children: [{ text: 'text' }],
-    } as TElement,
+    },
   ];
   normalizeEditor(editor, { force: true });
   expect(editor.children).toEqual([
@@ -101,7 +96,7 @@ it('can contain rich text', () => {
       type: ELEMENT_LINK,
       url: 'https://example.com',
       children: [{ text: 'text', [markKinds.MARK_BOLD]: true }],
-    } as TElement,
+    },
   ];
   normalizeEditor(editor, { force: true });
   expect(editor.children).toEqual([
@@ -122,7 +117,7 @@ it('cannot contain other elements', () => {
         { type: ELEMENT_LINK, children: [{ text: 'nested link.' }] },
         { type: ELEMENT_PARAGRAPH, children: [{ text: 'par.' }] },
       ],
-    } as TElement,
+    },
   ];
   normalizeEditor(editor, { force: true });
   expect(editor.children).toEqual([

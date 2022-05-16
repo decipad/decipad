@@ -1,13 +1,8 @@
 import { Path } from 'slate';
-import {
-  hasNode,
-  removeNodes,
-  TEditor,
-  Value,
-  withoutNormalizing,
-} from '@udecode/plate';
+import { hasNode, removeNodes, withoutNormalizing } from '@udecode/plate';
+import { MyEditor } from '@decipad/editor-types';
 
-export const safeDelete = (editor: TEditor<Value>, path: Path): boolean => {
+export const safeDelete = (editor: MyEditor, path: Path): boolean => {
   if (hasNode(editor, path)) {
     withoutNormalizing(editor, () => {
       removeNodes(editor, { at: path });

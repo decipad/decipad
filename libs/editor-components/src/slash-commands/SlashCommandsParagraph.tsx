@@ -7,10 +7,9 @@ import {
   getNodeString,
   isCollapsed,
   setSelection,
-  useEditorState,
 } from '@udecode/plate';
 import { organisms } from '@decipad/ui';
-import { PlateComponent } from '@decipad/editor-types';
+import { PlateComponent, useTEditorState } from '@decipad/editor-types';
 import { Paragraph } from '@decipad/editor-components';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useFocused, useSelected } from 'slate-react';
@@ -26,7 +25,7 @@ export const SlashCommandsParagraph =
       throw new Error('SlashCommandsParagraph is not a leaf');
     }
 
-    const editor = useEditorState();
+    const editor = useTEditorState();
     const selected = useSelected();
     const focused = useFocused();
     const clientEvent = useContext(ClientEventsContext);

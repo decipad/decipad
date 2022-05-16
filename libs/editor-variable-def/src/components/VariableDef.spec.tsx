@@ -55,7 +55,9 @@ describe('Variable def expression element', () => {
         },
       ],
     };
-    editor = createPlateEditor(plateProps);
+    editor = createPlateEditor({
+      plugins,
+    });
 
     wrapper = ({ children }) => (
       <DndProvider backend={HTML5Backend}>{children}</DndProvider>
@@ -161,7 +163,9 @@ describe('Variable def slider element', () => {
         },
       ],
     };
-    editor = createPlateEditor(plateProps);
+    editor = createPlateEditor({
+      plugins,
+    });
 
     wrapper = ({ children }) => (
       <DndProvider backend={HTML5Backend}>{children}</DndProvider>

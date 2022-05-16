@@ -21,7 +21,8 @@ export const TableHeaderCell: PlateComponent = ({
     throw new Error('TableHeaderCell is meant to render table header cells');
   }
   const computer = useComputer();
-  const editor = useTPlateEditorRef();
+  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  const editor = useTPlateEditorRef()!;
   const path = findNodePath(editor, element);
   if (!path) {
     throw new Error('no path for th element found');

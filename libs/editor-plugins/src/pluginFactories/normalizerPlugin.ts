@@ -1,23 +1,19 @@
+import { deleteText, isElement, unsetNodes } from '@udecode/plate';
 import {
-  createPluginFactory,
-  deleteText,
-  getTEditor,
-  isElement,
-  PluginOptions,
-  TEditor,
-  unsetNodes,
-  Value,
-  WithOverride,
-} from '@udecode/plate';
-import { Element, Node } from 'slate';
-import { MyEditor, MyNodeEntry, MyValue } from '@decipad/editor-types';
+  createTPluginFactory,
+  getMyEditor,
+  MyDescendant,
+  MyEditor,
+  MyElement,
+  MyNodeEntry,
+  MyWithOverride,
+} from '@decipad/editor-types';
 
 type NormalizerPlugin = (editor: MyEditor) => (entry: MyNodeEntry) => boolean;
 
-type ElementWithType = Element & { type: string };
 interface NormalizerPluginProps {
   name: string;
-  elementType?: ElementWithType['type'] | Array<ElementWithType['type']>;
+  elementType?: MyElement['type'] | Array<MyElement['type']>;
   acceptableElementProperties?: string[];
   acceptableSubElements?: string[];
   plugin?: NormalizerPlugin;
@@ -28,7 +24,7 @@ type NormalizerOverrideProps = Omit<NormalizerPluginProps, 'name'>;
 const EXPECTED_ELEMENT_PROPERTIES = ['type', 'id', 'children'];
 
 const withRemoveUnacceptableElementProperties = (
-  editor: TEditor<Value>,
+  editor: MyEditor,
   acceptableElementProperties?: NormalizerPluginProps['acceptableElementProperties'],
   acceptableSubElements?: NormalizerPluginProps['acceptableSubElements']
 ) => {
@@ -39,7 +35,7 @@ const withRemoveUnacceptableElementProperties = (
     );
   const acceptableSubElementNames =
     acceptableSubElements && new Set(acceptableSubElements);
-  const isNotAcceptableSubElement = (node: Node): boolean => {
+  const isNotAcceptableSubElement = (node: MyDescendant): boolean => {
     return (
       !isElement(node) ||
       (acceptableSubElementNames &&
@@ -58,7 +54,7 @@ const withRemoveUnacceptableElementProperties = (
       }
     }
     if (propertiesToRemove.length > 0) {
-      unsetNodes(editor, propertiesToRemove, { at: path });
+      unsetNodes<MyElement>(editor, propertiesToRemove, { at: path });
       return true;
     }
     if (isElement(node)) {
@@ -80,11 +76,11 @@ const withNormalizerOverride = ({
   elementType,
   acceptableElementProperties,
   acceptableSubElements,
-}: NormalizerOverrideProps): WithOverride<PluginOptions, MyValue, MyEditor> => {
-  return (e) => {
-    const editor = getTEditor<MyValue, MyEditor>(e);
+}: NormalizerOverrideProps): MyWithOverride => {
+  return (editor) => {
+    const myEditor = getMyEditor(editor);
 
-    const { normalizeNode } = editor;
+    const { normalizeNode } = myEditor;
     const newNormalize = plugin && plugin(editor);
 
     const removeUnacceptableElementProperties =
@@ -94,18 +90,18 @@ const withNormalizerOverride = ({
         acceptableSubElements
       );
 
-    const acceptedTypes: Array<ElementWithType['type']> | undefined =
+    const acceptedTypes: Array<MyElement['type']> | undefined =
       elementType == null || Array.isArray(elementType)
         ? elementType
         : [elementType];
 
     // eslint-disable-next-line no-param-reassign
-    editor.normalizeNode = (entry) => {
+    myEditor.normalizeNode = (entry) => {
       const [node] = entry;
 
       if (!acceptedTypes || isElement(node)) {
         if (acceptedTypes) {
-          if (acceptedTypes.indexOf((node as ElementWithType).type) < 0) {
+          if (acceptedTypes.indexOf((node as MyElement).type) < 0) {
             // no match, break early
             return normalizeNode(entry);
           }
@@ -119,15 +115,15 @@ const withNormalizerOverride = ({
       }
       return normalizeNode(entry);
     };
-    return editor as any;
+    return editor;
   };
 };
 
 export const createNormalizerPluginFactory = ({
   name,
   ...props
-}: NormalizerPluginProps): ReturnType<typeof createPluginFactory> => {
-  return createPluginFactory({
+}: NormalizerPluginProps) => {
+  return createTPluginFactory({
     key: name,
     withOverrides: withNormalizerOverride(props),
   });

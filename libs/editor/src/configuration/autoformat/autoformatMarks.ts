@@ -6,11 +6,13 @@ import {
   MARK_MAGICNUMBER,
   MARK_STRIKETHROUGH,
   MARK_UNDERLINE,
+  MyEditor,
+  MyValue,
 } from '@decipad/editor-types';
 import { AutoformatRule } from '@udecode/plate';
 import { doesSelectionAllowTextStyling } from './doesSelectionAllowTextStyling';
 
-export const autoformatMarks: AutoformatRule[] = [
+export const autoformatMarks: AutoformatRule<MyValue, MyEditor>[] = [
   {
     mode: 'mark',
     type: [MARK_BOLD, MARK_ITALIC],

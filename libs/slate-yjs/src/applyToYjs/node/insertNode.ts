@@ -1,6 +1,6 @@
-import { InsertNodeOperation } from 'slate';
 import invariant from 'tiny-invariant';
 import { MyElement } from '@decipad/editor-types';
+import { TInsertNodeOperation } from '@udecode/plate';
 import { SharedType, SyncNode } from '../../model';
 import { getParent } from '../../path';
 import { toSyncElement } from '../../utils/convert';
@@ -13,7 +13,7 @@ import { toSyncElement } from '../../utils/convert';
  */
 export default function insertNode(
   doc: SharedType,
-  op: InsertNodeOperation
+  op: TInsertNodeOperation
 ): SharedType {
   const [parent, index] = getParent(doc, op.path);
 

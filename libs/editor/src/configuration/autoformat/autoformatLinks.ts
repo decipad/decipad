@@ -1,4 +1,10 @@
-import { ELEMENT_LINK, LinkElement, MyNode } from '@decipad/editor-types';
+import {
+  ELEMENT_LINK,
+  LinkElement,
+  MyEditor,
+  MyNode,
+  MyValue,
+} from '@decipad/editor-types';
 import { requireCollapsedSelection } from '@decipad/editor-utils';
 import {
   AutoformatRule,
@@ -7,8 +13,6 @@ import {
   insertText,
   isElement,
   isText,
-  TEditor,
-  Value,
   wrapNodes,
 } from '@udecode/plate';
 import { allPass } from 'ramda';
@@ -19,7 +23,7 @@ import { doesSelectionAllowTextStyling } from './doesSelectionAllowTextStyling';
 const TRIGGER = ')';
 
 const getTextBeforeCursorWithTrigger = (
-  editor: TEditor<Value>,
+  editor: MyEditor,
   cursor: BasePoint
 ) => {
   return (
@@ -30,7 +34,7 @@ const getTextBeforeCursorWithTrigger = (
   );
 };
 
-const doesTriggerCompleteLink = (editor: TEditor<Value>) => {
+const doesTriggerCompleteLink = (editor: MyEditor) => {
   return (
     getTrailingLink(
       getTextBeforeCursorWithTrigger(editor, requireCollapsedSelection(editor))
@@ -38,9 +42,7 @@ const doesTriggerCompleteLink = (editor: TEditor<Value>) => {
   );
 };
 
-const convertPrecedingTextWithTriggerToLink = (
-  editor: TEditor<Value>
-): void => {
+const convertPrecedingTextWithTriggerToLink = (editor: MyEditor): void => {
   const cursor = requireCollapsedSelection(editor);
   const link = getTrailingLink(getTextBeforeCursorWithTrigger(editor, cursor));
   if (link === null) {
@@ -50,13 +52,13 @@ const convertPrecedingTextWithTriggerToLink = (
   }
 
   let { path } = cursor;
-  wrapNodes<Omit<LinkElement, 'id'>>(
+  wrapNodes(
     editor,
     {
       type: ELEMENT_LINK,
       url: link.url,
       children: [],
-    },
+    } as unknown as LinkElement,
     {
       at: {
         anchor: { path, offset: link.startOffset },
@@ -87,7 +89,7 @@ const convertPrecedingTextWithTriggerToLink = (
   insertText(editor, link.text, { at: [...path, 0] });
 };
 
-export const autoformatLinks: AutoformatRule[] = [
+export const autoformatLinks: AutoformatRule<MyValue, MyEditor>[] = [
   {
     mode: 'block',
     type: ELEMENT_LINK,

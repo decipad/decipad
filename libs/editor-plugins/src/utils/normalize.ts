@@ -1,4 +1,3 @@
-import { Node } from 'slate';
 import {
   deleteText,
   getNodeProps,
@@ -6,21 +5,23 @@ import {
   isText,
   setNodes,
   TEditor,
+  TElement,
+  TNode,
+  TNodeEntry,
+  TNodeProps,
   unsetNodes,
-  Value,
 } from '@udecode/plate';
-import { MyNodeEntry } from '@decipad/editor-types';
 
 const baseProps = {
   element: ['type', 'children', 'id'],
   text: ['text'],
 };
 
-const basePropsFor = (node: Node): string[] => {
+const basePropsFor = (node: TNode): string[] => {
   return isElement(node) ? baseProps.element : baseProps.text;
 };
 
-const assertElementOrText = ([node, path]: MyNodeEntry): void => {
+const assertElementOrText = ([node, path]: TNodeEntry): void => {
   if (!isElement(node) && !isText(node)) {
     console.error(
       'Detected a node',
@@ -47,8 +48,8 @@ const assertElementOrText = ([node, path]: MyNodeEntry): void => {
  * @returns Whether there were excess properties removed.
  */
 export const normalizeExcessProperties = (
-  editor: TEditor<Value>,
-  entry: MyNodeEntry,
+  editor: TEditor,
+  entry: TNodeEntry,
   allowedPropKeys: string[] = []
 ): boolean => {
   assertElementOrText(entry);
@@ -59,7 +60,7 @@ export const normalizeExcessProperties = (
   const excessPropKeys = propKeys.filter(
     (key) => !basePropKeys.includes(key) && !allowedPropKeys.includes(key)
   );
-  unsetNodes(editor, excessPropKeys, { at: path });
+  unsetNodes<TElement>(editor, excessPropKeys, { at: path });
   return !!excessPropKeys.length;
 };
 
@@ -70,8 +71,8 @@ export const normalizeExcessProperties = (
  * @returns Whether there were excess properties removed.
  */
 export const normalizeMissingProperties = (
-  editor: TEditor<Value>,
-  entry: MyNodeEntry,
+  editor: TEditor,
+  entry: TNodeEntry,
   mandatoryPropKeys: string[] = [],
   missingPropGenerator: Record<string, () => unknown> = {}
 ): boolean => {
@@ -79,7 +80,7 @@ export const normalizeMissingProperties = (
   const [node, path] = entry;
   const presentPropKeys = Object.keys(getNodeProps(node));
 
-  let newProps: Partial<Node> = {};
+  let newProps: TNodeProps<TElement> = {};
 
   for (const key of mandatoryPropKeys) {
     if (presentPropKeys.includes(key)) {

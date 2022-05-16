@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BaseRange, NodeEntry, Path, Range } from 'slate';
+import { BaseRange, Path, Range } from 'slate';
 import { isText } from '@udecode/plate';
+import { MyDecorateEntry } from '@decipad/editor-types';
 import { Cursor } from '../model';
 import { relativePositionToAbsolutePosition } from '../cursor/utils';
 import { CursorEditor } from './cursorEditor';
@@ -18,7 +19,7 @@ type RangeWithData = BaseRange &
 export const useCursors = (
   editor: CursorEditor
 ): {
-  decorate: (entry: NodeEntry) => Range[];
+  decorate: MyDecorateEntry;
   cursors: Cursor[];
 } => {
   const [cursors, setCursorData] = useState<Cursor[]>([]);
@@ -53,8 +54,8 @@ export const useCursors = (
     });
   }, [editor]);
 
-  const decorate = useCallback(
-    ([node, path]: NodeEntry) => {
+  const decorate: MyDecorateEntry = useCallback(
+    ([node, path]) => {
       const ranges: RangeWithData[] = [];
 
       if (isText(node) && cursors?.length) {

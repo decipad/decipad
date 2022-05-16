@@ -13,8 +13,10 @@ export const TableRow: PlateComponent = ({ attributes, children, element }) => {
   if (element?.type !== ELEMENT_TR) {
     throw new Error('TableRow is meant to render table rows');
   }
-  const editor = useTPlateEditorRef();
-  const path = findNodePath(editor, element);
+  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  const editor = useTPlateEditorRef()!;
+  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  const path = findNodePath(editor, element)!;
   const tablePath = Path.parent(path);
   const [table] = getNodeEntry<TableElement>(editor, tablePath);
   const { onAddColumn, onRemoveRow } = useTableActions(editor, table);

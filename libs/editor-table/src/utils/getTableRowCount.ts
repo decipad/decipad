@@ -1,9 +1,7 @@
 import { Path } from 'slate';
-import { getNodeChildren, TEditor, Value } from '@udecode/plate';
+import { getNodeChildren } from '@udecode/plate';
+import { MyEditor } from '@decipad/editor-types';
 
-export const getTableRowCount = (
-  editor: TEditor<Value>,
-  tablePath: Path
-): number => {
+export const getTableRowCount = (editor: MyEditor, tablePath: Path): number => {
   return Array.from(getNodeChildren(editor, tablePath)).length - 2;
 };

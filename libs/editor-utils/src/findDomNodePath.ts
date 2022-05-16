@@ -1,9 +1,8 @@
 import { Path } from 'slate';
-import { findNodePath, toSlateNode } from '@udecode/plate';
-import { MyReactEditor } from '@decipad/editor-types';
+import { findNodePath, toSlateNode, TReactEditor } from '@udecode/plate';
 
 export const findDomNodePath = (
-  editor: MyReactEditor,
+  editor: TReactEditor,
   node: Node
 ): Path | undefined => {
   const slateNode = toSlateNode(editor, node);

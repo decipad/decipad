@@ -1,10 +1,4 @@
-import {
-  createTEditor,
-  getNodeEntry,
-  TEditor,
-  TElement,
-  Value,
-} from '@udecode/plate';
+import { createTEditor, getNodeEntry, TEditor, TText } from '@udecode/plate';
 import { mockConsoleError } from '@decipad/testutils';
 
 import {
@@ -13,7 +7,7 @@ import {
 } from './normalize';
 
 describe('normalizeExcessProperties', () => {
-  let editor!: TEditor<Value>;
+  let editor!: TEditor;
   beforeEach(() => {
     editor = createTEditor();
     editor.children = [
@@ -23,7 +17,7 @@ describe('normalizeExcessProperties', () => {
         extraProp: 'hi',
         children: [{ text: '', extraProp: 'hi' }],
       },
-    ] as TElement[];
+    ];
   });
 
   it('removes excess properties from a text node', () => {
@@ -45,7 +39,7 @@ describe('normalizeExcessProperties', () => {
   });
 
   it('returns false if no properties were removed', () => {
-    editor.children = [{ type: 'p', children: [{ text: '' }] }] as TElement[];
+    editor.children = [{ type: 'p', children: [{ text: '' }] }];
     expect(
       normalizeExcessProperties(
         editor,
@@ -56,7 +50,7 @@ describe('normalizeExcessProperties', () => {
   it('returns true if properties were removed', () => {
     editor.children = [
       { type: 'p', extraProp: 'hi', children: [{ text: '' }] },
-    ] as TElement[];
+    ];
     expect(
       normalizeExcessProperties(
         editor,
@@ -68,7 +62,7 @@ describe('normalizeExcessProperties', () => {
   describe('given an absurd node', () => {
     mockConsoleError();
     it('does not allow a node to be neither element nor text', () => {
-      editor.children = [{ type: 'p', children: [{}] }] as TElement[];
+      editor.children = [{ type: 'p', children: [{} as TText] }];
       expect(() =>
         normalizeExcessProperties(
           editor,
@@ -79,7 +73,7 @@ describe('normalizeExcessProperties', () => {
     it('does not allow a node to be element and text simulatenously', () => {
       editor.children = [
         { type: 'p', children: [{ text: '', children: [{ text: '' }] }] },
-      ] as TElement[];
+      ];
       expect(() =>
         normalizeExcessProperties(
           editor,

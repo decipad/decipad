@@ -1,14 +1,10 @@
 /* eslint-disable no-param-reassign */
-import {
-  getPointAfter,
-  getPointBefore,
-  isCollapsed,
-  WithOverride,
-} from '@udecode/plate';
+import { getPointAfter, getPointBefore, isCollapsed } from '@udecode/plate';
+import { MyWithOverride } from '@decipad/editor-types';
 import { removeMagicNumberInput } from './transforms';
 import { findMagicNumberInput } from './queries';
 
-export const withMagicNumberOverrides: WithOverride = (editor) => {
+export const withMagicNumberOverrides: MyWithOverride = (editor) => {
   const { deleteBackward, deleteForward } = editor;
 
   editor.deleteBackward = (unit) => {

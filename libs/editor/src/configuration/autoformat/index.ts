@@ -1,4 +1,9 @@
-import { autoformatArrow, autoformatPunctuation } from '@udecode/plate';
+import {
+  autoformatArrow,
+  autoformatPunctuation,
+  AutoformatRule,
+} from '@udecode/plate';
+import { MyEditor, MyValue } from '@decipad/editor-types';
 import { autoformatBlocks } from './autoformatBlocks';
 import { autoformatLinks } from './autoformatLinks';
 import { autoformatLists } from './autoformatLists';
@@ -11,4 +16,4 @@ export const autoformatRules = [
   ...autoformatLinks,
   ...autoformatPunctuation,
   ...autoformatArrow,
-];
+] as AutoformatRule<MyValue, MyEditor>[];

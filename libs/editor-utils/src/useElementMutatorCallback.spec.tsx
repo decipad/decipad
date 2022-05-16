@@ -42,7 +42,7 @@ describe('useElementMutatorCallback', () => {
     const editor = withTReact(createTEditor());
     const { getByText, getByLabelText } = render(
       <Slate
-        editor={editor}
+        editor={editor as never}
         value={
           [
             { type: 'a', id: 'asdf', url: '', children: [{ text: '' }] },

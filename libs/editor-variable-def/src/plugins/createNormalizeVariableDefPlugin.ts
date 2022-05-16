@@ -1,13 +1,16 @@
 import { nanoid } from 'nanoid';
 import {
+  CaptionElement,
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
   ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
+  ExpressionElement,
   MyEditor,
   MyElement,
   MyNode,
   MyNodeEntry,
+  SliderElement,
 } from '@decipad/editor-types';
 import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
 import { deleteText, insertNodes, isElement, setNodes } from '@udecode/plate';
@@ -17,7 +20,7 @@ const allowableVariant = new Set(['expression', 'slider']);
 const normalize =
   (editor: MyEditor) =>
   ([node, path]: MyNodeEntry): boolean => {
-    if ((node as MyElement)?.type !== ELEMENT_VARIABLE_DEF) {
+    if (!isElement(node) || node.type !== ELEMENT_VARIABLE_DEF) {
       return false;
     }
 
@@ -39,13 +42,13 @@ const normalize =
           id: nanoid(),
           type: ELEMENT_CAPTION,
           children: [{ text: '' }],
-        } as MyNode,
+        } as CaptionElement,
         { at: [...path, 0] }
       );
       return true;
     }
 
-    if ((node.children[0] as MyElement).type !== ELEMENT_CAPTION) {
+    if (node.children[0].type !== ELEMENT_CAPTION) {
       deleteText(editor, {
         at: [...path, 0],
       });
@@ -54,19 +57,19 @@ const normalize =
 
     if (node.children.length < 2) {
       if (!node.variant || node.variant === 'expression') {
-        insertNodes(
+        insertNodes<ExpressionElement>(
           editor,
           {
             id: nanoid(),
             type: ELEMENT_EXPRESSION,
             children: [{ text: '' }],
-          } as MyNode,
+          },
           { at: [...path, 1] }
         );
         return true;
       }
       if (node.variant === 'slider') {
-        insertNodes(
+        insertNodes<SliderElement>(
           editor,
           {
             id: nanoid(),
@@ -76,7 +79,7 @@ const normalize =
             step: 0.1,
             value: 0,
             children: [{ text: '' }],
-          } as MyNode,
+          },
           { at: [...path, 1] }
         );
         return true;

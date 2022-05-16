@@ -4,17 +4,12 @@ import {
   ELEMENT_INPUT,
   ELEMENT_PLOT,
   ELEMENT_TABLE_INPUT,
+  MyEditor,
   MyElement,
   MyNodeEntry,
+  MyText,
 } from '@decipad/editor-types';
-import {
-  deleteText,
-  getNodeChildren,
-  isElement,
-  isText,
-  TEditor,
-  Value,
-} from '@udecode/plate';
+import { deleteText, getNodeChildren, isElement, isText } from '@udecode/plate';
 import { Path } from 'slate';
 import { createNormalizerPluginFactory } from '../../pluginFactories';
 import {
@@ -81,7 +76,7 @@ const MISSING_ATTRIBUTE_GENERATOR = {
 };
 
 const removeExcessProperties = (
-  editor: TEditor<Value>,
+  editor: MyEditor,
   entry: MyNodeEntry,
   node: MyElement
 ): boolean => {
@@ -92,11 +87,14 @@ const removeExcessProperties = (
   );
 };
 
-const removeBadChildren = (editor: TEditor<Value>, path: Path): boolean => {
+const removeBadChildren = (editor: MyEditor, path: Path): boolean => {
   for (const childEntry of getNodeChildren(editor, path)) {
     const [childNode, childPath] = childEntry;
 
-    if (isElement(childNode) || (isText(childNode) && childNode.text !== '')) {
+    if (
+      isElement(childNode) ||
+      (isText(childNode) && (childNode as MyText).text !== '')
+    ) {
       deleteText(editor, { at: childPath });
       return true;
     }
@@ -105,7 +103,7 @@ const removeBadChildren = (editor: TEditor<Value>, path: Path): boolean => {
 };
 
 const addMissingProperties = (
-  editor: TEditor<Value>,
+  editor: MyEditor,
   entry: MyNodeEntry,
   node: MyElement
 ): boolean => {
@@ -120,11 +118,14 @@ const addMissingProperties = (
 };
 
 const normalizeVoid =
-  (editor: TEditor<Value>) =>
+  (editor: MyEditor) =>
   (entry: MyNodeEntry): boolean => {
     const [node, path] = entry;
 
-    if (Object.keys(VOID_TYPE_PROPERTIES).includes(node.type)) {
+    if (
+      isElement(node) &&
+      Object.keys(VOID_TYPE_PROPERTIES).includes(node.type)
+    ) {
       if (
         removeExcessProperties(editor, entry, node as MyElement) ||
         removeBadChildren(editor, path) ||

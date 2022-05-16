@@ -1,12 +1,14 @@
 import { useCallback, useState } from 'react';
 import { organisms } from '@decipad/ui';
 import {
+  CodeLineElement,
   ELEMENT_CAPTION,
   ELEMENT_CODE_LINE,
   ELEMENT_EXPRESSION,
   ELEMENT_VARIABLE_DEF,
   PlateComponent,
   useTEditorState,
+  VariableDefinitionElement,
 } from '@decipad/editor-types';
 import {
   deleteText,
@@ -17,7 +19,6 @@ import {
   serializeHtml,
 } from '@udecode/plate';
 import copy from 'copy-to-clipboard';
-import { Node } from 'slate';
 import { insertNodeIntoColumns, safeDelete } from '@decipad/editor-utils';
 import { DraggableBlock } from '@decipad/editor-components';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
@@ -42,7 +43,7 @@ export const VariableDef: PlateComponent = ({
       deleteText(editor, { at: path });
       const varName = getNodeString(element.children[0]);
       const expression = getValueAsTextFromElement(element);
-      insertNodes(
+      insertNodes<CodeLineElement>(
         editor,
         {
           id: element.id,
@@ -52,7 +53,7 @@ export const VariableDef: PlateComponent = ({
               text: `${varName} = ${expression}`,
             },
           ],
-        } as Node,
+        },
         { at: path }
       );
     }
@@ -90,7 +91,7 @@ export const VariableDef: PlateComponent = ({
               children: [{ text: '' }],
             },
           ],
-        },
+        } as VariableDefinitionElement,
         at
       );
     }

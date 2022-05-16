@@ -7,27 +7,28 @@ import {
   isCollapsed,
   isElement,
   removeNodes,
-  TEditor,
-  Value,
 } from '@udecode/plate';
-import { Node, NodeEntry, Path, Selection } from 'slate';
+import { Path, Selection } from 'slate';
 import {
   ELEMENT_TD,
   ELEMENT_TH,
+  MyEditor,
+  MyNode,
+  TableCellElement,
   TableHeaderElement,
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 import { getTableColumnCount } from '../utils/getTableColumnCount';
 import { isTableColumnEmpty } from '../utils/isTableColumnEmpty';
 
-const isInsideTableCell = (node: Node): boolean => {
+const isInsideTableCell = (node: MyNode): boolean => {
   return (
     isElement(node) && (node.type === ELEMENT_TD || node.type === ELEMENT_TH)
   );
 };
 
 const withAtLastColumn =
-  (editor: TEditor<Value>) => (tablePath: Path, tableColumnCount: number) => {
+  (editor: MyEditor) => (tablePath: Path, tableColumnCount: number) => {
     // user is at the last column: add a column
     const newThPath = [...tablePath, 1, tableColumnCount];
     const newTh: TableHeaderElement = {
@@ -41,16 +42,16 @@ const withAtLastColumn =
   };
 
 const withNotAtLastColumn =
-  (editor: TEditor<Value>) => (tablePath: Path, tableColumnCount: number) => {
+  (editor: MyEditor) => (tablePath: Path, tableColumnCount: number) => {
     const tableColumnIndex = tableColumnCount - 1;
     const lastHeaderPath = [...tablePath, 1, tableColumnIndex];
     if (!hasNode(editor, lastHeaderPath)) {
       return;
     }
-    const [headerEntry] = getNodeEntry(
+    const [headerEntry] = getNodeEntry<TableHeaderElement>(
       editor,
       lastHeaderPath
-    ) as NodeEntry<TableHeaderElement>;
+    );
     if (!headerEntry.autoCreated) {
       return;
     }
@@ -59,14 +60,16 @@ const withNotAtLastColumn =
     }
   };
 
-const onCursorChange = (editor: TEditor<Value>) => {
+const onCursorChange = (editor: MyEditor) => {
   const atLastColumn = withAtLastColumn(editor);
   const notAtLastColumn = withNotAtLastColumn(editor);
   return (selection: Selection): void => {
     if (!isCollapsed(selection)) {
       return;
     }
-    const cell = getAboveNode(editor, { match: isInsideTableCell });
+    const cell = getAboveNode<TableCellElement>(editor, {
+      match: isInsideTableCell,
+    });
     if (!cell) {
       return;
     }

@@ -1,4 +1,8 @@
-import { ELEMENT_H1, PlateComponent } from '@decipad/editor-types';
+import {
+  ELEMENT_H1,
+  PlateComponent,
+  useTEditorState,
+} from '@decipad/editor-types';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { molecules } from '@decipad/ui';
 import {
@@ -6,7 +10,6 @@ import {
   focusEditor,
   isElementEmpty,
   select,
-  useEditorState,
 } from '@udecode/plate';
 import { useEffect, useState } from 'react';
 
@@ -17,7 +20,7 @@ export const Title: PlateComponent = ({ attributes, children, element }) => {
     throw new Error('Title is not a leaf');
   }
 
-  const editor = useEditorState();
+  const editor = useTEditorState();
   const [shouldAutofocus, setShouldAutofocus] = useState(true);
   const readOnly = useIsEditorReadOnly();
 

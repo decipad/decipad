@@ -1,10 +1,6 @@
-import { PlateComponent } from '@decipad/editor-types';
+import { PlateComponent, useTEditorState } from '@decipad/editor-types';
 import { atoms } from '@decipad/ui';
-import {
-  isElementEmpty,
-  isSelectionExpanded,
-  useEditorState,
-} from '@udecode/plate';
+import { isElementEmpty, isSelectionExpanded } from '@udecode/plate';
 import { useReadOnly, useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
 
@@ -17,7 +13,7 @@ export const Paragraph: PlateComponent = ({
     throw new Error('Paragraph is not a leaf');
   }
 
-  const editor = useEditorState();
+  const editor = useTEditorState();
   const readOnly = useReadOnly();
 
   const selected = useSelected();

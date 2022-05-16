@@ -1,22 +1,19 @@
-import { ELEMENT_CAPTION, MyElement } from '@decipad/editor-types';
+import { ELEMENT_CAPTION, MyEditor, MyNodeEntry } from '@decipad/editor-types';
 import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
-import { ElementEntry, NodeEntry } from 'slate';
 import { normalizeIdentifierElement } from '@decipad/editor-utils';
 import {
   deleteText,
   insertText,
   isElement,
   isText,
-  TEditor,
   unwrapNodes,
-  Value,
 } from '@udecode/plate';
 
 const normalize =
-  (editor: TEditor<Value>) =>
-  (entry: NodeEntry): boolean => {
+  (editor: MyEditor) =>
+  (entry: MyNodeEntry): boolean => {
     const [node, path] = entry;
-    if ((node as MyElement)?.type !== ELEMENT_CAPTION) {
+    if (isElement(node) && node.type !== ELEMENT_CAPTION) {
       return false;
     }
 
@@ -40,7 +37,7 @@ const normalize =
       return true;
     }
 
-    return normalizeIdentifierElement(editor, entry as ElementEntry);
+    return normalizeIdentifierElement(editor, [node, path]);
   };
 
 export const createNormalizeCaptionPlugin = createNormalizerPluginFactory({

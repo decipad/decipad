@@ -21,7 +21,7 @@ export const createSoftBreakPlugin = createOnKeyDownPluginFactory({
         hotkey: 'enter',
         query: {
           allow: [ELEMENT_CODE_LINE],
-          filter: filterStatementSeparator,
+          filter: filterStatementSeparator as never,
         },
       },
     ],

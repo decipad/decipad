@@ -4,23 +4,26 @@ import {
   ELEMENT_LIC,
   ELEMENT_OL,
   ELEMENT_UL,
+  ListElement,
+  ListItemContentElement,
+  ListItemElement,
+  MyEditor,
   MyNodeEntry,
 } from '@decipad/editor-types';
 import {
+  ChildOf,
   deleteText,
   getNodeChildren,
   insertNodes,
   isElement,
   isText,
-  TEditor,
   unwrapNodes,
-  Value,
   wrapNodes,
 } from '@udecode/plate';
 import { createNormalizerPluginFactory } from '../../pluginFactories';
 import { normalizeExcessProperties } from '../../utils/normalize';
 
-const normalizeList = (editor: TEditor<Value>) => (entry: MyNodeEntry) => {
+const normalizeList = (editor: MyEditor) => (entry: MyNodeEntry) => {
   const [node, path] = entry;
 
   if (
@@ -31,7 +34,10 @@ const normalizeList = (editor: TEditor<Value>) => (entry: MyNodeEntry) => {
       return true;
     }
 
-    for (const childEntry of getNodeChildren(editor, path)) {
+    for (const childEntry of getNodeChildren<ChildOf<ListElement>>(
+      editor,
+      path
+    )) {
       const [childNode, childPath] = childEntry;
 
       if (isElement(childNode) && childNode.type !== ELEMENT_LI) {
@@ -42,7 +48,7 @@ const normalizeList = (editor: TEditor<Value>) => (entry: MyNodeEntry) => {
       if (isText(childNode)) {
         wrapNodes(
           editor,
-          { type: ELEMENT_LI, children: [] },
+          { type: ELEMENT_LI, children: [] } as unknown as ListItemElement,
           { at: childPath }
         );
         return true;
@@ -55,16 +61,18 @@ const normalizeList = (editor: TEditor<Value>) => (entry: MyNodeEntry) => {
       return true;
     }
 
-    const [licChild, listChild, ...furtherChildren] = getNodeChildren(
-      editor,
-      path
-    );
+    const [licChild, listChild, ...furtherChildren] = getNodeChildren<
+      ChildOf<ListItemElement>
+    >(editor, path);
 
     // LIC child
     if (!licChild) {
       insertNodes(
         editor,
-        { type: ELEMENT_LIC, children: [{ text: '' }] },
+        {
+          type: ELEMENT_LIC,
+          children: [{ text: '' }],
+        } as ListItemContentElement,
         { at: [...path, 0] }
       );
       return true;
@@ -80,7 +88,10 @@ const normalizeList = (editor: TEditor<Value>) => (entry: MyNodeEntry) => {
     if (isText(licChildNode)) {
       wrapNodes(
         editor,
-        { type: ELEMENT_LIC, children: [] },
+        {
+          type: ELEMENT_LIC,
+          children: [],
+        } as unknown as ListItemContentElement,
         { at: licChildPath }
       );
       return true;
@@ -92,8 +103,8 @@ const normalizeList = (editor: TEditor<Value>) => (entry: MyNodeEntry) => {
       if (
         !(
           isElement(listChildNode) &&
-          (listChildNode.type === ELEMENT_UL ||
-            listChildNode.type === ELEMENT_OL)
+          ((listChildNode.type as string) === ELEMENT_UL ||
+            (listChildNode.type as string) === ELEMENT_OL)
         )
       ) {
         deleteText(editor, { at: listChildPath });

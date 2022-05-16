@@ -1,21 +1,21 @@
-import { ELEMENT_TABLE, MyElement } from '@decipad/editor-types';
-import { createTEditor, TEditor, Value } from '@udecode/plate';
+import { ELEMENT_TABLE, MyEditor } from '@decipad/editor-types';
+import { createTEditor } from '@udecode/plate';
 import { insertTableBelow } from './table';
 
 const getAvailableIdentifier = (prefix: string, start: number) =>
   `${prefix}${start}`;
 
 describe('insertTableBelow', () => {
-  let editor!: TEditor<Value>;
+  let editor!: MyEditor;
   beforeEach(() => {
-    editor = createTEditor();
+    editor = createTEditor() as MyEditor;
     editor.children = [
       {
         type: 'p',
         id: 'asdf',
         children: [{ text: '' }],
-      },
-    ] as MyElement[];
+      } as never,
+    ];
   });
 
   it('inserts a table element below given block path', () => {

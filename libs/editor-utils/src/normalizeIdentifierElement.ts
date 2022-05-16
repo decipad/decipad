@@ -1,10 +1,10 @@
-import { ElementEntry } from 'slate';
 import { identifierRegExpGlobal } from '@decipad/computer';
-import { getNodeString, insertText, TEditor, Value } from '@udecode/plate';
+import { getNodeString, insertText } from '@udecode/plate';
+import { MyEditor, MyElementEntry } from '@decipad/editor-types';
 
 export const normalizeIdentifierElement = (
-  editor: TEditor<Value>,
-  [element, path]: ElementEntry
+  editor: MyEditor,
+  [element, path]: MyElementEntry
 ): boolean => {
   const leaf = element.children[0];
   const text = getNodeString(leaf);

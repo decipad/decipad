@@ -2,22 +2,16 @@ import {
   CodeBlockElement,
   CodeLineElement,
   ELEMENT_CODE_LINE,
+  MyEditor,
 } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
-import {
-  getNode,
-  insertNodes,
-  insertText,
-  mergeNodes,
-  TEditor,
-  Value,
-} from '@udecode/plate';
+import { getNode, insertNodes, insertText, mergeNodes } from '@udecode/plate';
 import { Path } from 'slate';
 import { getCodeBlockOffsets, reinstateCursorOffsets } from './offsets';
 import { getCodeLineText, incrementLastElementOfPath } from './utils';
 
 function reconcileCodeLineByMergingWithNext(
-  editor: TEditor<Value>,
+  editor: MyEditor,
   line: CodeLineElement,
   codeLinePath: Path
 ): boolean {
@@ -39,7 +33,7 @@ function reconcileCodeLineByMergingWithNext(
 }
 
 function reconcileByMergingWithNext(
-  editor: TEditor<Value>,
+  editor: MyEditor,
   codeLinePath: Path,
   expectedStatement: string
 ): boolean {
@@ -52,7 +46,7 @@ function reconcileByMergingWithNext(
 }
 
 function reconcileBySplitting(
-  editor: TEditor<Value>,
+  editor: MyEditor,
   _expectedStatement: string,
   childText: string,
   codeLinePath: Path
@@ -71,7 +65,7 @@ function reconcileBySplitting(
       },
     ],
   };
-  insertNodes(editor, newNode, {
+  insertNodes(editor, newNode as CodeLineElement, {
     at: incrementLastElementOfPath(codeLinePath),
   });
   insertText(editor, expectedStatement, {
@@ -81,7 +75,7 @@ function reconcileBySplitting(
 }
 
 function reconcileLine(
-  editor: TEditor<Value>,
+  editor: MyEditor,
   line: CodeLineElement,
   expectedStatement: string,
   codeLinePath: Path
@@ -102,7 +96,7 @@ function needsReconciliation(
 }
 
 export function reconcileStatements(
-  editor: TEditor<Value>,
+  editor: MyEditor,
   statements: string[],
   codeBlockPath: Path
 ): boolean {

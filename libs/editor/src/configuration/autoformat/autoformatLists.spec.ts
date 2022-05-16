@@ -1,12 +1,7 @@
+import { createListPlugin, select, TEditor } from '@udecode/plate';
 import {
-  createAutoformatPlugin,
-  createListPlugin,
-  createPlateEditor,
-  select,
-  TEditor,
-  Value,
-} from '@udecode/plate';
-import {
+  createTAutoformatPlugin,
+  createTPlateEditor,
   ELEMENT_H2,
   ELEMENT_LI,
   ELEMENT_OL,
@@ -16,11 +11,11 @@ import {
 
 import { autoformatLists } from './autoformatLists';
 
-let editor: TEditor<Value>;
+let editor: TEditor;
 beforeEach(() => {
-  editor = createPlateEditor({
+  editor = createTPlateEditor({
     plugins: [
-      createAutoformatPlugin({ options: { rules: autoformatLists } }),
+      createTAutoformatPlugin({ options: { rules: autoformatLists } }),
       createListPlugin(),
     ],
   });

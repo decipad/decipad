@@ -1,6 +1,7 @@
-import { getNodeString, SerializeHtml } from '@udecode/plate';
+import { getNodeString } from '@udecode/plate';
+import { MySerializeHtml } from '@decipad/editor-types';
 
-export const serializeCalloutHtml: SerializeHtml = ({ element }) => {
+export const serializeCalloutHtml: MySerializeHtml = ({ element }) => {
   return (
     <div
       data-type="callout"

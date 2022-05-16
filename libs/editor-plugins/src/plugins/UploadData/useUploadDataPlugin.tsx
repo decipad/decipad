@@ -1,6 +1,6 @@
-import { ELEMENT_FETCH } from '@decipad/editor-types';
+import { ELEMENT_FETCH, FetchElement, MyEditor } from '@decipad/editor-types';
 import { useToast } from '@decipad/toast';
-import { insertNodes, moveSelection, TEditor } from '@udecode/plate';
+import { insertNodes, moveSelection } from '@udecode/plate';
 import camelcase from 'camelcase';
 import { nanoid } from 'nanoid';
 import { useCallback, useEffect, useState } from 'react';
@@ -28,7 +28,7 @@ export interface UploadDataOptions {
 }
 
 interface UploadDataPluginOptions {
-  editor: TEditor | undefined;
+  editor: MyEditor | undefined;
 }
 
 interface UseUploadDataPluginReturn {
@@ -122,7 +122,7 @@ export const useUploadDataPlugin = ({
 };
 
 function insertFileInDoc(
-  editor: TEditor | undefined,
+  editor: MyEditor | undefined,
   {
     url,
     fileName,
@@ -140,7 +140,7 @@ function insertFileInDoc(
         text: '', // empty text node
       },
     ],
-  };
+  } as FetchElement;
   if (editor) {
     insertNodes(editor, [block]);
     moveSelection(editor);

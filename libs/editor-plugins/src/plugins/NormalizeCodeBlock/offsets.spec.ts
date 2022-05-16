@@ -1,5 +1,6 @@
-import { Descendant, Location } from 'slate';
+import { Location } from 'slate';
 import { createTEditor, select } from '@udecode/plate';
+import { MyEditor } from '@decipad/editor-types';
 import {
   getCodeBlockOffsets,
   reinstateCursorOffsets as reinstateOffsets,
@@ -19,11 +20,11 @@ describe('offsets', () => {
                 text: 'abc',
               },
             ],
-          } as Descendant,
+          },
         ],
-      } as Descendant,
+      },
     ];
-    expect(getCodeBlockOffsets(editor, [0])).toMatchObject({
+    expect(getCodeBlockOffsets(editor as MyEditor, [0])).toMatchObject({
       anchor: null,
       focus: null,
     });
@@ -42,7 +43,7 @@ describe('offsets', () => {
                 text: 'abcd',
               },
             ],
-          } as Descendant,
+          },
           {
             type: 'code_line',
             children: [
@@ -50,9 +51,9 @@ describe('offsets', () => {
                 text: 'efgh',
               },
             ],
-          } as Descendant,
+          },
         ],
-      } as Descendant,
+      },
     ];
     const location: Location = {
       anchor: {
@@ -65,7 +66,7 @@ describe('offsets', () => {
       },
     };
     select(editor, location);
-    expect(getCodeBlockOffsets(editor, [0])).toMatchObject({
+    expect(getCodeBlockOffsets(editor as MyEditor, [0])).toMatchObject({
       anchor: 6,
       focus: 6,
     });
@@ -84,7 +85,7 @@ describe('offsets', () => {
                 text: 'abcd',
               },
             ],
-          } as Descendant,
+          },
           {
             type: 'code_line',
             children: [
@@ -92,9 +93,9 @@ describe('offsets', () => {
                 text: 'efgh',
               },
             ],
-          } as Descendant,
+          },
         ],
-      } as Descendant,
+      },
     ];
     const location: Location = {
       anchor: {
@@ -107,7 +108,7 @@ describe('offsets', () => {
       },
     };
     select(editor, location);
-    reinstateOffsets(editor, [0], {
+    reinstateOffsets(editor as MyEditor, [0], {
       anchor: 7,
       focus: 7,
     });

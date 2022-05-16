@@ -1,17 +1,17 @@
 import {
+  createTPluginFactory,
   ELEMENT_TABLE,
-  ELEMENT_TR,
-  ELEMENT_TH,
-  ELEMENT_TD,
   ELEMENT_TABLE_CAPTION,
+  ELEMENT_TD,
+  ELEMENT_TH,
+  ELEMENT_TR,
 } from '@decipad/editor-types';
-import { createPluginFactory } from '@udecode/plate';
 import {
   Table,
-  TableRow,
+  TableCaption,
   TableCell,
   TableHeaderCell,
-  TableCaption,
+  TableRow,
 } from '../components';
 import { createArrowCellNavigationPlugin } from './createArrowCellNavigationPlugin';
 import {
@@ -24,7 +24,14 @@ import { createNormalizeTableFormulasPlugin } from './createNormalizeTableFormul
 import { createNormalizeTablesPlugin } from './createNormalizeTablesPlugin';
 import { createPreventEnterToCreateCellPlugin } from './createPreventEnterToCreateCellPlugin';
 
-export const createTablePlugin = createPluginFactory({
+type Attributes =
+  | {
+      colspan?: string;
+      rowspan?: string;
+    }
+  | undefined;
+
+export const createTablePlugin = createTPluginFactory({
   key: ELEMENT_TABLE,
   isElement: true,
   component: Table,
@@ -65,8 +72,8 @@ export const createTablePlugin = createPluginFactory({
       },
       props: ({ element }) => ({
         nodeProps: {
-          colSpan: element?.attributes?.colspan,
-          rowSpan: element?.attributes?.rowspan,
+          colSpan: (element?.attributes as Attributes)?.colspan,
+          rowSpan: (element?.attributes as Attributes)?.rowspan,
         },
       }),
     },
@@ -80,8 +87,8 @@ export const createTablePlugin = createPluginFactory({
       },
       props: ({ element }) => ({
         nodeProps: {
-          colSpan: element?.attributes?.colspan,
-          rowSpan: element?.attributes?.rowspan,
+          colSpan: (element?.attributes as Attributes)?.colspan,
+          rowSpan: (element?.attributes as Attributes)?.rowspan,
         },
       }),
     },

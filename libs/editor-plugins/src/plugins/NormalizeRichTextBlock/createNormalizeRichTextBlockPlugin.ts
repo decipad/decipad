@@ -6,6 +6,7 @@ import {
   ELEMENT_LINK,
   ELEMENT_PARAGRAPH,
   MyEditor,
+  MyElement,
   MyNodeEntry,
 } from '@decipad/editor-types';
 import { getNodeChildren, isElement, unwrapNodes } from '@udecode/plate';
@@ -22,7 +23,7 @@ const ALLOWED_CHILD_TYPES = [ELEMENT_LINK];
 const normalizeRichTextBlock = (editor: MyEditor) => (entry: MyNodeEntry) => {
   const [node, path] = entry;
 
-  if (RICH_TEXT_BLOCK_TYPES.includes(node.type)) {
+  if (isElement(node) && RICH_TEXT_BLOCK_TYPES.includes(node.type)) {
     for (const childEntry of getNodeChildren(editor, path)) {
       const [childNode, childPath] = childEntry;
 
@@ -43,7 +44,7 @@ export const createNormalizeRichTextBlockPlugin = createNormalizerPluginFactory(
   {
     name: 'NORMALIZE_RICH_TEXT_BLOCK_PLUGIN',
     plugin: normalizeRichTextBlock,
-    elementType: RICH_TEXT_BLOCK_TYPES,
+    elementType: RICH_TEXT_BLOCK_TYPES as unknown as MyElement['type'],
     acceptableElementProperties: ['icon', 'color'],
   }
 );

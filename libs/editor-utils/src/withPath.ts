@@ -1,12 +1,12 @@
-import { Element, Path } from 'slate';
+import { Path } from 'slate';
 import { findNodePath } from '@udecode/plate';
-import { MyReactEditor } from '@decipad/editor-types';
+import { MyEditor, MyElement } from '@decipad/editor-types';
 
 type WithPathFunction = (path: Path) => void;
 
 export const withPath = (
-  editor: MyReactEditor,
-  element: Element,
+  editor: MyEditor,
+  element: MyElement,
   fn: WithPathFunction
 ): void => {
   const path = findNodePath(editor, element);

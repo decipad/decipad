@@ -1,16 +1,11 @@
 import {
   CodeLineElement,
+  createTPlateEditor,
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
   ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
-import {
-  createPlateEditor,
-  createPlugins,
-  normalizeEditor,
-  PlateEditor,
-  TDescendant,
-} from '@udecode/plate';
+import { createPlugins, normalizeEditor, PlateEditor } from '@udecode/plate';
 import { createNormalizeCodeLinePlugin } from './createNormalizeCodeLinePlugin';
 
 function codeLine(code: string): CodeLineElement {
@@ -27,9 +22,9 @@ function codeLine(code: string): CodeLineElement {
 let editor: PlateEditor;
 beforeEach(() => {
   const plugins = createPlugins([createNormalizeCodeLinePlugin()]);
-  editor = createPlateEditor({
+  editor = createTPlateEditor({
     plugins,
-  });
+  }) as never;
 });
 
 describe('in a code line', () => {
@@ -49,7 +44,7 @@ describe('in a code line', () => {
           },
         ],
       },
-    ] as TDescendant[];
+    ];
 
     normalizeEditor(editor, { force: true });
     expect(editor.children).toEqual([
@@ -68,7 +63,7 @@ describe('in a code line', () => {
           },
         ],
       },
-    ] as TDescendant[];
+    ];
 
     normalizeEditor(editor, { force: true });
     expect(editor.children).toEqual([

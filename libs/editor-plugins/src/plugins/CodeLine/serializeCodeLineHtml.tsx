@@ -1,6 +1,7 @@
-import { getNodeString, SerializeHtml } from '@udecode/plate';
+import { getNodeString } from '@udecode/plate';
+import { MySerializeHtml } from '@decipad/editor-types';
 
-export const serializeCodeLineHtml: SerializeHtml = ({
+export const serializeCodeLineHtml: MySerializeHtml = ({
   element,
 }): JSX.Element => {
   return <code>{getNodeString(element)}</code>;

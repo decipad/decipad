@@ -1,6 +1,10 @@
 import { molecules } from '@decipad/ui';
-import { ELEMENT_CAPTION, PlateComponent } from '@decipad/editor-types';
-import { getNodeString, useEditorState } from '@udecode/plate';
+import {
+  ELEMENT_CAPTION,
+  PlateComponent,
+  useTEditorState,
+} from '@decipad/editor-types';
+import { getNodeString } from '@udecode/plate';
 import { useElementMutatorCallback } from '@decipad/editor-utils';
 import { AvailableSwatchColor, UserIconKey } from 'libs/ui/src/utils';
 
@@ -9,7 +13,7 @@ export const Caption: PlateComponent = ({ attributes, element, children }) => {
     throw new Error(`Caption is meant to render caption elements`);
   }
 
-  const editor = useEditorState();
+  const editor = useTEditorState();
 
   const setIcon = useElementMutatorCallback(editor, element, 'icon');
   const setColor = useElementMutatorCallback(editor, element, 'color');

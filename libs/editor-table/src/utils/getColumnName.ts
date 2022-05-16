@@ -1,9 +1,9 @@
 import { Path } from 'slate';
-import { TEditor, Value } from '@udecode/plate';
+import { MyEditor } from '@decipad/editor-types';
 import { getColumnNames } from './getColumnNames';
 
 export const getColumnName = (
-  editor: TEditor<Value>,
+  editor: MyEditor,
   tablePath: Path,
   start: number
 ): string => {

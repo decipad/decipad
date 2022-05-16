@@ -11,7 +11,8 @@ export const Slider: PlateComponent = ({ attributes, element, children }) => {
     throw new Error(`Slider is meant to render slider elements`);
   }
 
-  const editor = useTPlateEditorRef();
+  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  const editor = useTPlateEditorRef()!;
   const onValueChange = useElementMutatorCallback(editor, element, 'value');
 
   return (

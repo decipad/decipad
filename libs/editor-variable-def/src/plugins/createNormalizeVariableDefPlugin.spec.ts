@@ -1,5 +1,6 @@
-import { createPlateEditor, normalizeEditor } from '@udecode/plate';
+import { normalizeEditor } from '@udecode/plate';
 import {
+  createTPlateEditor,
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
   ELEMENT_SLIDER,
@@ -24,19 +25,19 @@ const expVarDef = (name = '', value = '') => ({
 
 describe('createNormalizeVariablePlugin for variable def expressions', () => {
   it('inserts missing elements', () => {
-    const editor = createPlateEditor({
+    const editor = createTPlateEditor({
       plugins: [createNormalizeVariableDefPlugin()],
     });
-    editor.children = [{ type: ELEMENT_VARIABLE_DEF, children: [] }];
+    editor.children = [{ type: ELEMENT_VARIABLE_DEF, children: [] } as never];
     normalizeEditor(editor, { force: true });
     expect(editor.children).toMatchObject([expVarDef()]);
   });
 
   it('does not remove valuable attributes', () => {
-    const editor = createPlateEditor({
+    const editor = createTPlateEditor({
       plugins: [createNormalizeVariableDefPlugin()],
     });
-    editor.children = [expVarDef('varName', 'valueString')];
+    editor.children = [expVarDef('varName', 'valueString') as never];
     normalizeEditor(editor, { force: true });
     expect(editor.children).toMatchObject([
       expVarDef('varName', 'valueString'),
@@ -44,10 +45,10 @@ describe('createNormalizeVariablePlugin for variable def expressions', () => {
   });
 
   it('removes extra attributes', () => {
-    const editor = createPlateEditor({
+    const editor = createTPlateEditor({
       plugins: [createNormalizeVariableDefPlugin()],
     });
-    editor.children = [{ ...expVarDef(), abc: 'def' }];
+    editor.children = [{ ...expVarDef(), abc: 'def' } as never];
     normalizeEditor(editor, { force: true });
     expect(editor.children[0].abc).toBeUndefined();
   });
@@ -74,30 +75,32 @@ const sliderVarDef = (name = '', value = 0) => ({
 
 describe('createNormalizeVariablePlugin for variable def slider', () => {
   it('inserts missing elements', () => {
-    const editor = createPlateEditor({
+    const editor = createTPlateEditor({
       plugins: [createNormalizeVariableDefPlugin()],
     });
     editor.children = [
-      { type: ELEMENT_VARIABLE_DEF, variant: 'slider', children: [] },
+      { type: ELEMENT_VARIABLE_DEF, variant: 'slider', children: [] } as never,
     ];
     normalizeEditor(editor, { force: true });
     expect(editor.children).toMatchObject([sliderVarDef()]);
   });
 
   it('does not remove valuable attributes', () => {
-    const editor = createPlateEditor({
+    const editor = createTPlateEditor({
       plugins: [createNormalizeVariableDefPlugin()],
     });
-    editor.children = [sliderVarDef('varName', 10)];
+    editor.children = [sliderVarDef('varName', 10) as never];
     normalizeEditor(editor, { force: true });
     expect(editor.children).toMatchObject([sliderVarDef('varName', 10)]);
   });
 
   it('removes extra attributes', () => {
-    const editor = createPlateEditor({
+    const editor = createTPlateEditor({
       plugins: [createNormalizeVariableDefPlugin()],
     });
-    editor.children = [{ ...sliderVarDef(undefined, undefined), abc: 'def' }];
+    editor.children = [
+      { ...sliderVarDef(undefined, undefined), abc: 'def' } as never,
+    ];
     normalizeEditor(editor, { force: true });
     expect(editor.children[0].abc).toBeUndefined();
   });

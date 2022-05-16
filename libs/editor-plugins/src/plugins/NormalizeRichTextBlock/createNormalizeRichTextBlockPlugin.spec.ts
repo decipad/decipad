@@ -1,4 +1,5 @@
 import {
+  createTPlateEditor,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_LIC,
   ELEMENT_LINK,
@@ -6,18 +7,12 @@ import {
   markKinds,
   MyElement,
 } from '@decipad/editor-types';
-import {
-  createPlateEditor,
-  normalizeEditor,
-  TEditor,
-  TElement,
-  Value,
-} from '@udecode/plate';
+import { normalizeEditor, TEditor } from '@udecode/plate';
 import { createNormalizeRichTextBlockPlugin } from './createNormalizeRichTextBlockPlugin';
 
-let editor: TEditor<Value>;
+let editor: TEditor;
 beforeEach(() => {
-  editor = createPlateEditor({
+  editor = createTPlateEditor({
     plugins: [createNormalizeRichTextBlockPlugin()],
   });
 });
@@ -27,7 +22,7 @@ describe.each([ELEMENT_PARAGRAPH, ELEMENT_BLOCKQUOTE, ELEMENT_LIC] as const)(
   (type) => {
     it('cannot have extra properties', () => {
       editor.children = [
-        { type, id: '42', children: [{ text: '' }], extra: true } as TElement,
+        { type, id: '42', children: [{ text: '' }], extra: true },
       ];
       normalizeEditor(editor, { force: true });
       expect(editor.children).toEqual([
@@ -41,7 +36,7 @@ describe.each([ELEMENT_PARAGRAPH, ELEMENT_BLOCKQUOTE, ELEMENT_LIC] as const)(
           type,
           id: 'id',
           children: [{ text: '' }],
-        } as TElement,
+        },
       ];
       normalizeEditor(editor, { force: true });
       expect(editor.children).toEqual([
@@ -58,7 +53,7 @@ describe.each([ELEMENT_PARAGRAPH, ELEMENT_BLOCKQUOTE, ELEMENT_LIC] as const)(
           type,
           id: 'id',
           children: [{ text: '', [markKinds.MARK_BOLD]: true }],
-        } as TElement,
+        },
       ];
       normalizeEditor(editor, { force: true });
       expect(editor.children).toEqual([
@@ -82,7 +77,7 @@ describe.each([ELEMENT_PARAGRAPH, ELEMENT_BLOCKQUOTE, ELEMENT_LIC] as const)(
               children: [{ text: '' }],
             },
           ],
-        } as TElement,
+        },
       ];
       normalizeEditor(editor, { force: true });
       expect(editor.children).toEqual([
@@ -107,7 +102,7 @@ describe.each([ELEMENT_PARAGRAPH, ELEMENT_BLOCKQUOTE, ELEMENT_LIC] as const)(
           type,
           id: 'id',
           children: [{ type: ELEMENT_PARAGRAPH, children: [{ text: '' }] }],
-        } as TElement,
+        },
       ];
       normalizeEditor(editor, { force: true });
       expect(editor.children).toEqual([

@@ -1,13 +1,10 @@
-import { CodeBlockElement, CodeLineElement } from '@decipad/editor-types';
-import { getDefined } from '@decipad/utils';
 import {
-  getChildren,
-  getNode,
-  getNodeString,
-  select,
-  TEditor,
-  Value,
-} from '@udecode/plate';
+  CodeBlockElement,
+  CodeLineElement,
+  MyEditor,
+} from '@decipad/editor-types';
+import { getDefined } from '@decipad/utils';
+import { getChildren, getNode, getNodeString, select } from '@udecode/plate';
 import { Path, Point, Selection } from 'slate';
 import { cloneSelection } from './utils';
 
@@ -16,7 +13,7 @@ interface Offsets {
   focus: number | null;
 }
 
-function getOffsetFromPath(editor: TEditor<Value>, path: Path): number {
+function getOffsetFromPath(editor: MyEditor, path: Path): number {
   const [codeBlockIndex] = path;
   let offset = 0;
   const codeBlock = getDefined(
@@ -46,7 +43,7 @@ function getOffsetFromPath(editor: TEditor<Value>, path: Path): number {
 }
 
 function getOffsetFromPoint(
-  editor: TEditor<Value>,
+  editor: MyEditor,
   codeBlockPath: Path,
   point: Point
 ): number | null {
@@ -57,7 +54,7 @@ function getOffsetFromPoint(
 }
 
 export function getCodeBlockOffsets(
-  editor: TEditor<Value>,
+  editor: MyEditor,
   codeBlockPath: Path
 ): Offsets {
   const sel = editor.selection;
@@ -71,7 +68,7 @@ export function getCodeBlockOffsets(
 }
 
 function getPointFromOffset(
-  editor: TEditor<Value>,
+  editor: MyEditor,
   codeBlockPath: Path,
   offset: number
 ): Point | null {
@@ -100,7 +97,7 @@ function getPointFromOffset(
 }
 
 function getSelectionFromOffsets(
-  editor: TEditor<Value>,
+  editor: MyEditor,
   codeBlockPath: Path,
   offsets: Offsets
 ): Selection {
@@ -124,7 +121,7 @@ function getSelectionFromOffsets(
 }
 
 export function reinstateCursorOffsets(
-  editor: TEditor<Value>,
+  editor: MyEditor,
   codeBlockPath: Path,
   offsets: Offsets
 ): void {

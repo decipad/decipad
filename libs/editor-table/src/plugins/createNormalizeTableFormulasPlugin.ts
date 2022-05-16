@@ -4,17 +4,19 @@ import {
   insertNodes,
   insertText,
   isElement,
-  TEditor,
-  Value,
+  TNodeEntry,
 } from '@udecode/plate';
-import { NodeEntry } from 'slate';
 import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
 import {
   ELEMENT_TABLE,
   ELEMENT_TD,
   ELEMENT_TH,
   ELEMENT_TR,
+  MyEditor,
+  MyNodeEntry,
+  TableCellElement,
   TableElement,
+  TableHeaderElement,
 } from '@decipad/editor-types';
 import { enumerate } from '@decipad/utils';
 import { nanoid } from 'nanoid';
@@ -30,13 +32,18 @@ const getBlankCell = (isHeader: boolean) => {
   const children = [{ text: '' }];
 
   return isHeader
-    ? { id, type: ELEMENT_TH, children, cellType: { kind: 'string' } }
-    : { id, type: ELEMENT_TD, children };
+    ? ({
+        id,
+        type: ELEMENT_TH,
+        children,
+        cellType: { kind: 'string' },
+      } as TableHeaderElement)
+    : ({ id, type: ELEMENT_TD, children } as TableCellElement);
 };
 
 const normalizeFormulaColumns = (
-  editor: TEditor<Value>,
-  [table, tablePath]: NodeEntry<TableElement>
+  editor: MyEditor,
+  [table, tablePath]: TNodeEntry<TableElement>
 ) => {
   const [, headerRow] = table.children;
   if (!tableIsSquare(table)) return false;
@@ -96,14 +103,14 @@ const normalizeFormulaColumns = (
 };
 
 export const normalizeTableFormulas =
-  (editor: TEditor<Value>) =>
-  (entry: NodeEntry): boolean => {
-    const [node] = entry;
+  (editor: MyEditor) =>
+  (entry: MyNodeEntry): boolean => {
+    const [node, path] = entry;
     if (!isElement(node) || node.type !== ELEMENT_TABLE) {
       return false;
     }
     if (node.type === ELEMENT_TABLE) {
-      return normalizeFormulaColumns(editor, entry as NodeEntry<TableElement>);
+      return normalizeFormulaColumns(editor, [node, path]);
     }
     return false;
   };

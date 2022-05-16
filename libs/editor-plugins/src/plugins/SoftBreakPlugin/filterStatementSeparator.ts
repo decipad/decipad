@@ -1,9 +1,9 @@
 import { STATEMENT_SEP_TOKEN_TYPE, tokenize } from '@decipad/computer';
-import { AnyObject, getNodeString, TEditor } from '@udecode/plate';
-import { MyNodeEntry } from '@decipad/editor-types';
+import { getNodeString } from '@udecode/plate';
+import { MyEditor, MyNodeEntry } from '@decipad/editor-types';
 
 export const filterStatementSeparator =
-  (editor: TEditor<AnyObject>) =>
+  (editor: MyEditor) =>
   (entry: MyNodeEntry): boolean => {
     const anchor = editor.selection?.anchor?.offset ?? 0;
     const focus = editor.selection?.focus?.offset ?? 0;

@@ -1,17 +1,11 @@
 import {
+  createTPlateEditor,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
   ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
-import {
-  createPlateEditor,
-  createPlugins,
-  normalizeEditor,
-  PlateEditor,
-  TDescendant,
-  TNode,
-} from '@udecode/plate';
+import { createPlugins, normalizeEditor, PlateEditor } from '@udecode/plate';
 import {
   createNormalizeCodeBlockPlugin,
   createNormalizeCodeLinePlugin,
@@ -26,9 +20,9 @@ beforeEach(() => {
     createNormalizeCodeBlockPlugin(),
     createNormalizeCodeLinePlugin(),
   ]);
-  editor = createPlateEditor({
+  editor = createTPlateEditor({
     plugins,
-  });
+  }) as never;
 });
 
 describe('in a code block', () => {
@@ -37,7 +31,7 @@ describe('in a code block', () => {
       {
         type: ELEMENT_CODE_BLOCK,
         children: [{ text: 'code' }],
-      } as TNode,
+      },
     ];
     normalizeEditor(editor, { force: true });
     expect(editor.children).toEqual([codeLine('code')]);
@@ -68,7 +62,7 @@ describe('in a code block', () => {
           },
         ],
       },
-    ] as TDescendant[];
+    ];
 
     normalizeEditor(editor, { force: true });
     expect(editor.children).toEqual([codeLine('code')]);
@@ -130,7 +124,7 @@ describe('statement-based line splitting and merging', () => {
         type: ELEMENT_CODE_BLOCK,
         children: [codeLine('123\n(42 +'), codeLine('1337)')],
       },
-    ] as TDescendant[];
+    ];
 
     normalizeEditor(editor, { force: true });
 
