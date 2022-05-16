@@ -39,6 +39,7 @@ import {
   TableRowElement,
   TableCaptionElement,
   TableColumnFormulaElement,
+  TableVariableNameElement,
 } from './table';
 import { ELEMENT_VARIABLE_DEF } from './element-kinds';
 import {
@@ -168,6 +169,7 @@ export type BlockElement =
   | TableInputElement
   | TableElement
   | TableCaptionElement
+  | TableVariableNameElement
   | TableRowElement
   | TableHeaderRowElement
   | TableHeaderElement

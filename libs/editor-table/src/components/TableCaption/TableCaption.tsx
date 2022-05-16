@@ -11,7 +11,9 @@ export const TableCaption: PlateComponent = ({
   assertElementType(element, ELEMENT_TABLE_CAPTION);
   return (
     <div {...attributes}>
-      <molecules.EditableTableCaption empty={Node.string(element).length === 0}>
+      <molecules.EditableTableCaption
+        empty={Node.string(element.children[0]).length === 0}
+      >
         {children}
       </molecules.EditableTableCaption>
     </div>

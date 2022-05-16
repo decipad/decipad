@@ -100,9 +100,8 @@ export const normalizeTableFormulas =
     return false;
   };
 
-export const createNormalizeTableFormulasPlugin = createNormalizerPluginFactory(
-  {
+export const createNormalizeTableFormulaCellsPlugin =
+  createNormalizerPluginFactory({
     name: 'NORMALIZE_TABLE_FORMULAS_PLUGIN',
     plugin: normalizeTableFormulas,
-  }
-);
+  });

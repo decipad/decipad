@@ -35,7 +35,7 @@ export const getTableAstNodeFromTableElement = (
   });
 
   return {
-    name: Node.string(caption),
+    name: Node.string(caption.children[0]),
     expression: astNode('table', ...columns),
   };
 };

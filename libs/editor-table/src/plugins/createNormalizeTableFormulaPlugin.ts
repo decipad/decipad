@@ -2,11 +2,11 @@ import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
 import {
   ELEMENT_TABLE,
   ELEMENT_TABLE_COLUMN_FORMULA,
-  isText,
   TableColumnFormulaElement,
   TableHeaderElement,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
+import { enumerate } from '@decipad/utils';
 import { Transforms } from 'slate';
 
 export const createNormalizeTableFormulaPlugin = createNormalizerPluginFactory({
@@ -19,7 +19,7 @@ export const createNormalizeTableFormulaPlugin = createNormalizerPluginFactory({
     const [caption, firstRow] = element.children;
     const [, ...formulas] = caption.children;
     const headersWithFormulas = firstRow.children.filter(
-      (th) => th.cellType.kind === 'table-formula'
+      (th) => th.cellType?.kind === 'table-formula'
     );
 
     const columnIdToHeader = new Map<string, TableHeaderElement>();
@@ -28,9 +28,11 @@ export const createNormalizeTableFormulaPlugin = createNormalizerPluginFactory({
     }
 
     // insert missing formulas
-    for (const header of headersWithFormulas) {
+
+    for (const [index, header] of enumerate(headersWithFormulas)) {
       const captionChildIndex = caption.children.findIndex(
-        (el) => !isText(el) && el.columnId === header.id
+        (el) =>
+          el.type === ELEMENT_TABLE_COLUMN_FORMULA && el.columnId === header.id
       );
       if (captionChildIndex < 0) {
         Transforms.insertNodes(
@@ -38,9 +40,9 @@ export const createNormalizeTableFormulaPlugin = createNormalizerPluginFactory({
           {
             type: ELEMENT_TABLE_COLUMN_FORMULA,
             columnId: header.id,
-            children: [{ text: '1 + 1' }],
+            children: [{ text: '' }],
           } as TableColumnFormulaElement,
-          { at: [...path, 0, captionChildIndex] }
+          { at: [...path, 0, index + 1] }
         );
         return true;
       }

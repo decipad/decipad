@@ -23,7 +23,7 @@ import {
 import { createNormalizeTableFormulaPlugin } from './createNormalizeTableFormulaPlugin';
 // import { createExtraColumnPlaceholderPlugin } from './createExtraColumnPlaceholderPlugin';
 // import { createExtraRowPlaceholderPlugin } from './createExtraRowPlaceholderPlugin';
-import { createNormalizeTableFormulasPlugin } from './createNormalizeTableFormulasPlugin';
+import { createNormalizeTableFormulaCellsPlugin } from './createNormalizeTableFormulaCellsPlugin';
 import { createNormalizeTablesPlugin } from './createNormalizeTablesPlugin';
 import { createPreventEnterToCreateCellPlugin } from './createPreventEnterToCreateCellPlugin';
 
@@ -38,7 +38,7 @@ export const createTablePlugin = createPluginFactory({
   plugins: [
     createPreventEnterToCreateCellPlugin(),
     createNormalizeTablesPlugin(),
-    createNormalizeTableFormulasPlugin(),
+    createNormalizeTableFormulaCellsPlugin(),
     createDecorateTableCellUnitsPlugin(),
     createArrowCellNavigationPlugin(),
     // TODO: enable this

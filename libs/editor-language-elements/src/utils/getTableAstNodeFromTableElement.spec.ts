@@ -5,6 +5,7 @@ import {
   ELEMENT_TD,
   TableElement,
   ELEMENT_TABLE_CAPTION,
+  ELEMENT_TABLE_VARIABLE_NAME,
 } from '@decipad/editor-types';
 import { F } from '@decipad/editor-utils';
 import { prettyPrintAST } from '@decipad/computer';
@@ -27,7 +28,13 @@ describe('getTableAstNodeFromTableElement', () => {
         {
           id: 'caption',
           type: ELEMENT_TABLE_CAPTION,
-          children: [{ text: 'tableVariableName' }],
+          children: [
+            {
+              id: 'varname',
+              type: ELEMENT_TABLE_VARIABLE_NAME,
+              children: [{ text: 'tableVariableName' }],
+            },
+          ],
         },
         // header row
         {
@@ -151,7 +158,13 @@ describe('getTableAstNodeFromTableElement', () => {
         {
           id: 'caption',
           type: ELEMENT_TABLE_CAPTION,
-          children: [{ text: 'tableVariableName' }],
+          children: [
+            {
+              id: 'varname',
+              type: ELEMENT_TABLE_VARIABLE_NAME,
+              children: [{ text: 'tableVariableName' }],
+            },
+          ],
         },
         // header row
         {

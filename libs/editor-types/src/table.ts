@@ -3,6 +3,7 @@ import {
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
   ELEMENT_TABLE_COLUMN_FORMULA,
+  ELEMENT_TABLE_VARIABLE_NAME,
   ELEMENT_TABLE_INPUT,
   ELEMENT_TD,
   ELEMENT_TH,
@@ -16,9 +17,14 @@ export interface TableColumnFormulaElement extends BaseElement {
   columnId: string;
   children: [Text];
 }
+
+export interface TableVariableNameElement extends BaseElement {
+  type: typeof ELEMENT_TABLE_VARIABLE_NAME;
+  children: [Text];
+}
 export interface TableCaptionElement extends BaseElement {
   type: typeof ELEMENT_TABLE_CAPTION;
-  children: [Text, ...TableColumnFormulaElement[]];
+  children: [TableVariableNameElement, ...TableColumnFormulaElement[]];
 }
 export interface TableCellElement extends BaseElement {
   type: typeof ELEMENT_TD;
