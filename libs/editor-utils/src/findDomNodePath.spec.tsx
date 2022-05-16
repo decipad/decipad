@@ -18,6 +18,6 @@ describe('findDomNodePath', () => {
 
   it('throws if given DOM Node is not part of the editor', () => {
     const editor = withTReact(createTEditor());
-    expect(() => findDomNodePath(editor, document.body)).toThrow(/node/i);
+    expect(findDomNodePath(editor, document.body)).toBeUndefined();
   });
 });

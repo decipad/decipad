@@ -2,13 +2,12 @@ import {
   ELEMENT_LI,
   ELEMENT_OL,
   ELEMENT_UL,
-  MyEditor,
-  MyValue,
+  MyAutoformatRule,
 } from '@decipad/editor-types';
-import { AutoformatRule, toggleList } from '@udecode/plate';
+import { toggleList } from '@udecode/plate';
 import { doesSelectionAllowTextStyling } from './doesSelectionAllowTextStyling';
 
-export const autoformatLists: AutoformatRule<MyValue, MyEditor>[] = [
+export const autoformatLists: MyAutoformatRule[] = [
   {
     mode: 'block',
     type: ELEMENT_LI,

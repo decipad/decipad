@@ -5,10 +5,9 @@ import {
   ELEMENT_H2,
   ELEMENT_H3,
   ELEMENT_HR,
-  MyEditor,
-  MyValue,
+  MyAutoformatRule,
 } from '@decipad/editor-types';
-import { AutoformatRule, deleteText } from '@udecode/plate';
+import { deleteText } from '@udecode/plate';
 import {
   insertCodeLineBelowOrReplace,
   insertDividerBelow,
@@ -17,7 +16,7 @@ import {
 import { Path } from 'slate';
 import { doesSelectionAllowTextStyling } from './doesSelectionAllowTextStyling';
 
-export const autoformatBlocks: AutoformatRule<MyValue, MyEditor>[] = [
+export const autoformatBlocks: MyAutoformatRule[] = [
   {
     mode: 'block',
     type: ELEMENT_H2,

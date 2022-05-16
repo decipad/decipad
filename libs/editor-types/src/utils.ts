@@ -19,6 +19,10 @@ import {
 } from '@udecode/plate';
 import { MyEditor, MyOverrideByKey, MyPlatePlugin, MyValue } from './elements';
 
+/**
+ * Plate store, Slate context
+ */
+
 export const getMyEditor = (editor: MyEditor) =>
   getTEditor<MyValue, MyEditor>(editor);
 export const useTEditorRef = () => useEditorRef<MyValue, MyEditor>();
@@ -36,12 +40,20 @@ export const getTPlateSelectors = (id?: string) =>
 export const getTPlateActions = (id?: string) =>
   getPlateActions<MyValue, MyEditor>(id);
 
+/**
+ * Utils
+ */
+
 export const createTPlateEditor = (
   options: CreatePlateEditorOptions<MyValue, MyEditor> = {}
 ) => createPlateEditor<MyValue, MyEditor>(options);
 export const createTPluginFactory = <P = PluginOptions>(
   defaultPlugin: PlatePlugin<NoInfer<P>, MyValue, MyEditor>
 ) => createPluginFactory(defaultPlugin);
+
+/**
+ * My plugins
+ */
 
 export const createTAutoformatPlugin = (
   override?: Partial<MyPlatePlugin<AutoformatPlugin<MyValue, MyEditor>>>,

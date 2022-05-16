@@ -1,13 +1,12 @@
 import {
   ELEMENT_LINK,
   LinkElement,
+  MyAutoformatRule,
   MyEditor,
   MyNode,
-  MyValue,
 } from '@decipad/editor-types';
 import { requireCollapsedSelection } from '@decipad/editor-utils';
 import {
-  AutoformatRule,
   getEditorString,
   getNode,
   insertText,
@@ -89,7 +88,7 @@ const convertPrecedingTextWithTriggerToLink = (editor: MyEditor): void => {
   insertText(editor, link.text, { at: [...path, 0] });
 };
 
-export const autoformatLinks: AutoformatRule<MyValue, MyEditor>[] = [
+export const autoformatLinks: MyAutoformatRule[] = [
   {
     mode: 'block',
     type: ELEMENT_LINK,

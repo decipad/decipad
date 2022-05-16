@@ -1,6 +1,8 @@
 import {
+  AutoformatRule,
   Decorate,
   DecorateEntry,
+  DOMHandler,
   EDescendant,
   EElement,
   EElementEntry,
@@ -10,11 +12,15 @@ import {
   ENodeEntry,
   EText,
   ETextEntry,
+  InjectComponent,
+  InjectProps,
   KeyboardHandler,
   OnChange,
   OverrideByKey,
   PlateEditor,
   PlatePlugin,
+  PlatePluginInsertData,
+  PlatePluginProps,
   PlateProps,
   PluginOptions,
   SerializeHtml,
@@ -254,29 +260,39 @@ export type MyDescendant = EDescendant<MyValue>;
 export type MyMarks = EMarks<MyValue>;
 export type MyMark = keyof MyMarks;
 
-// Types depending on MyValue, MyEditor
+/**
+ * Plate types
+ */
 
-export type MyPlateProps = PlateProps<MyValue, MyEditor>;
-
-// Types depending on P, MyValue, MyEditor
-
-export type MyPlatePlugin<P = PluginOptions> = PlatePlugin<
-  P,
-  MyValue,
-  MyEditor
->;
-export type MyWithOverride<P = PluginOptions> = WithOverride<
-  P,
-  MyValue,
-  MyEditor
->;
 export type MyDecorate<P = PluginOptions> = Decorate<P, MyValue, MyEditor>;
 export type MyDecorateEntry = DecorateEntry<MyValue>;
-export type MyOnChange<P = PluginOptions> = OnChange<P, MyValue, MyEditor>;
+export type MyDOMHandler<P = PluginOptions> = DOMHandler<P, MyValue, MyEditor>;
+export type MyInjectComponent = InjectComponent<MyValue>;
+export type MyInjectProps = InjectProps<MyValue>;
 export type MyKeyboardHandler<P = PluginOptions> = KeyboardHandler<
   P,
   MyValue,
   MyEditor
 >;
-export type MySerializeHtml = SerializeHtml<MyValue>;
+export type MyOnChange<P = PluginOptions> = OnChange<P, MyValue, MyEditor>;
 export type MyOverrideByKey = OverrideByKey<MyValue, MyEditor>;
+export type MyPlatePlugin<P = PluginOptions> = PlatePlugin<
+  P,
+  MyValue,
+  MyEditor
+>;
+export type MyPlatePluginInsertData = PlatePluginInsertData<MyValue>;
+export type MyPlatePluginProps = PlatePluginProps<MyValue>;
+export type MyPlateProps = PlateProps<MyValue, MyEditor>;
+export type MySerializeHtml = SerializeHtml<MyValue>;
+export type MyWithOverride<P = PluginOptions> = WithOverride<
+  P,
+  MyValue,
+  MyEditor
+>;
+
+/**
+ * My plugins
+ */
+
+export type MyAutoformatRule = AutoformatRule<MyValue, MyEditor>;

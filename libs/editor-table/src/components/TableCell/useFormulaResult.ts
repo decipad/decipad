@@ -1,4 +1,4 @@
-import { findNodePath, TReactEditor } from '@udecode/plate';
+import { findNodePath } from '@udecode/plate';
 import { dequal } from 'dequal';
 import { useEffect, useState } from 'react';
 import { distinctUntilChanged, map, Observable } from 'rxjs';
@@ -6,7 +6,7 @@ import { distinctUntilChanged, map, Observable } from 'rxjs';
 import {
   ELEMENT_TD,
   MyElement,
-  MyValue,
+  MyReactEditor,
   useTEditorRef,
 } from '@decipad/editor-types';
 import { Computer, Result } from '@decipad/computer';
@@ -46,7 +46,7 @@ function subscribeToFormulaResult(
 }
 
 const findFormulaCoordinates = (
-  editor: TReactEditor<MyValue>,
+  editor: MyReactEditor,
   element: MyElement
 ): [rowIdx: number, colIdx: number] => {
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
