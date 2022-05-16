@@ -90,6 +90,7 @@ export const plugins = (computer: Computer) =>
       createDndPlugin(),
 
       // creating elements
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       ...(createMarksPlugins() as any[]),
       createLinkPlugin(),
       createTAutoformatPlugin({
