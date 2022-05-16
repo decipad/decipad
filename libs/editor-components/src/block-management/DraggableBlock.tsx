@@ -14,6 +14,7 @@ import {
 } from 'react';
 import { Editor as SlateEditor, Transforms } from 'slate';
 import { ReactEditor, useSlate } from 'slate-react';
+import { BlockErrorBoundary } from '../BlockErrorBoundary';
 
 const InDraggableBlock = createContext(false);
 
@@ -88,9 +89,11 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
           !readOnly || alwaysWritableElementTypes.includes(element.type)
         }
       >
-        <atoms.EditorBlock blockKind={props.blockKind}>
-          {children}
-        </atoms.EditorBlock>
+        <BlockErrorBoundary>
+          <atoms.EditorBlock blockKind={props.blockKind}>
+            {children}
+          </atoms.EditorBlock>
+        </BlockErrorBoundary>
       </div>
     );
   }
@@ -108,7 +111,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = ({
       onDelete={parentOnDelete === false ? false : onDelete}
     >
       <InDraggableBlock.Provider value={true}>
-        {children}
+        <BlockErrorBoundary>{children}</BlockErrorBoundary>
       </InDraggableBlock.Provider>
     </organisms.DraggableBlock>
   );

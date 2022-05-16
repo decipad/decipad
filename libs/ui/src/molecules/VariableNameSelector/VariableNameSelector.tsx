@@ -57,7 +57,7 @@ export const VariableNameSelector: FC<VariableNameProps> = ({
     <div>
       <SelectInput
         labelText="Variable name"
-        value={selectedVariableName}
+        value={selectedVariableName || ''}
         setValue={onChangeVariableName}
       >
         <option value="" selected={!selectedVariableName}>

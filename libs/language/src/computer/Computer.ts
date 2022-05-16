@@ -308,7 +308,7 @@ export class Computer {
 
         return {
           value,
-          type,
+          type: serializeType(type),
         };
       }),
       distinctUntilChanged(dequal)
