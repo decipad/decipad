@@ -5,6 +5,8 @@ import { ParagraphPlaceholder } from '../../molecules';
 
 const wrapperStyles = css({
   paddingTop: '24px',
+  minWidth: '580px',
+  margin: '0 auto',
 });
 
 const titleStyles = css({
