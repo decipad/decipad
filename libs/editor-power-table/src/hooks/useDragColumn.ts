@@ -1,6 +1,6 @@
 import { useDrag } from 'react-dnd';
 import { TEditor } from '@udecode/plate';
-import { DragColumnItem } from '../types';
+import { DragColumnItem } from '@decipad/editor-table';
 
 interface CollectedProps {
   isDragging: boolean;

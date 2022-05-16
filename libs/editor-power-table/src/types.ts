@@ -1,14 +1,12 @@
-import { Range } from 'slate';
-import { DECORATION_CELL_UNIT } from './constants';
+import { OneResult, SerializedType } from '@decipad/computer';
 
-export interface DecorationCellUnit extends Range {
-  [DECORATION_CELL_UNIT]: true;
-  unitString: string;
+export type ColumnInput = OneResult[];
+export type PowerTableInput = ColumnInput[];
+export type ValueCell = OneResult;
+export interface RowLayout {
+  value: ValueCell;
+  type: SerializedType;
+  rowSpan: number;
+  rest: PowerTableDataLayout;
 }
-
-export interface DragColumnItem {
-  id: string;
-  type?: string;
-}
-
-export type ColumnDndDirection = undefined | 'left' | 'right';
+export type PowerTableDataLayout = RowLayout[];

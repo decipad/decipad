@@ -15,6 +15,7 @@ import {
 import { useExpressionResult } from '@decipad/react-contexts';
 import { AST, AutocompleteName, Interpreter } from '@decipad/computer';
 import { usePowerTableActions } from '../../hooks';
+import { PowerTableData } from '../PowerTableData';
 
 const isTable = (name: AutocompleteName): boolean => name.type.kind === 'table';
 const varName = (name: AutocompleteName): string => name.name;
@@ -55,7 +56,7 @@ export const PowerTable: PlateComponent = ({
     return <atoms.ErrorMessage message="result is not a table" />;
   }
 
-  const table = result.value as Interpreter.ResultTable;
+  const data = result.value as Interpreter.ResultTable;
 
   return (
     <div {...attributes} contentEditable={false}>
@@ -76,7 +77,12 @@ export const PowerTable: PlateComponent = ({
             onChangeColor={saveColor}
             icon={(element.icon ?? 'Table') as UserIconKey}
             color={(element.color ?? 'Catskill') as AvailableSwatchColor}
-            data={data}
+            data={
+              <PowerTableData
+                data={data}
+                columnTypes={result.type.columnTypes}
+              />
+            }
           >
             {children}
           </organisms.PowerTable>
