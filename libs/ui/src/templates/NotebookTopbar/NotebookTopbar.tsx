@@ -55,13 +55,12 @@ const linksStyles = css({
 const helpLinkStyles = css(p14Medium);
 
 export type NotebookTopbarProps = Pick<
-  ComponentProps<typeof NotebookPath>,
-  'workspace'
+  ComponentProps<typeof NotebookAvatars>,
+  'usersWithAccess'
 > &
-  Pick<ComponentProps<typeof NotebookAvatars>, 'usersWithAccess'> &
   ComponentProps<typeof NotebookSharingPopUp> & {
     permission: PermissionType;
-
+    workspace: { id: string; name: string };
     onDuplicateNotebook?: () => void;
     onRevertChanges?: () => void;
     hasLocalChanges?: BehaviorSubject<boolean>;
@@ -101,11 +100,7 @@ export const NotebookTopbar = ({
             </IconButton>
           </div>
         )}
-        <NotebookPath
-          isWriter={isWriter}
-          workspace={workspace}
-          notebookName={notebook.name}
-        />
+        <NotebookPath notebookName={notebook.name} />
       </div>
 
       {/* Right side */}
@@ -123,7 +118,7 @@ export const NotebookTopbar = ({
                   })
                 }
               >
-                Get Inspiration
+                Gallery
               </Anchor>
             </em>
             <em css={helpLinkStyles}>
@@ -137,7 +132,7 @@ export const NotebookTopbar = ({
                   })
                 }
               >
-                Need help?
+                Help
               </Anchor>
             </em>
           </div>

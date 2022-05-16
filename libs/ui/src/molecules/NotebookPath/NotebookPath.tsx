@@ -1,29 +1,27 @@
-import { workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { Slash } from '../../icons';
 import {
   cssVar,
   p15Medium,
-  setCssVar,
   smallestDesktop,
+  smallestMobile,
 } from '../../primitives';
-import { Anchor } from '../../utils';
 
 const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
+const smallestScreenQuery = `@media (max-width: ${smallestMobile.portrait.width}px)`;
 
 const wrapperStyles = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '0.5rem',
+  textOverflow: 'ellipsis',
+  width: `${smallestMobile.portrait.width}px`,
+  overflow: 'hidden',
+  whiteSpace: 'nowrap',
   [smallScreenQuery]: {
-    display: 'none',
+    width: '150px',
   },
-});
-
-const workspaceNameStyles = css(p15Medium, {
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
-  marginLeft: '0.5rem',
+  [smallestScreenQuery]: {
+    width: '0px',
+    textOverflow: 'none',
+  },
 });
 
 const notebookNameStyles = css(p15Medium, {
@@ -31,42 +29,15 @@ const notebookNameStyles = css(p15Medium, {
   cursor: 'default',
 });
 
-const iconStyles = css({
-  flexShrink: 0,
-
-  width: '12px',
-  height: '12px',
-  display: 'inline-block',
-  marginBottom: '6px',
-});
-
 interface NotebookPathProps {
-  isWriter: boolean;
   notebookName: string;
-  workspace: { id: string; name: string };
 }
 
 export const NotebookPath = ({
-  isWriter,
-  workspace,
   notebookName,
 }: NotebookPathProps): ReturnType<FC> => {
   return (
     <div css={wrapperStyles}>
-      {isWriter && (
-        <>
-          <Anchor
-            href={workspaces({}).workspace({ workspaceId: workspace.id }).$}
-            css={workspaceNameStyles}
-          >
-            {workspace.name}
-          </Anchor>
-          <div css={iconStyles}>
-            <Slash />
-          </div>
-        </>
-      )}
-
       <em css={notebookNameStyles}>{notebookName || '<unnamed-notebook>'}</em>
     </div>
   );
