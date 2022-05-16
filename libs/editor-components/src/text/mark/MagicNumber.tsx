@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 export const MagicNumber: PlateComponent = ({ attributes, text, children }) => {
   const computer = useComputer();
   const varName = text?.text ?? '';
-  const [result, setResult] = useState<Result | null>(null);
+  const [result, setResult] = useState<Result.Result | null>(null);
   useEffect(() => {
     const sub = computer.getVariable$(varName).subscribe(setResult);
     return () => sub.unsubscribe();

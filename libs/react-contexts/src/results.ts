@@ -102,8 +102,8 @@ export const useResult = (
  * */
 export const useExpressionResult = (
   expression?: AST.Expression
-): Result | undefined => {
-  const [result, setResult] = useState<Result | undefined>(undefined);
+): Result.Result | undefined => {
+  const [result, setResult] = useState<Result.Result | undefined>(undefined);
   const computer = useComputer();
 
   useEffect(() => {

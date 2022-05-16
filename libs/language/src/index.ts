@@ -30,6 +30,7 @@ export { AST, parse, Parser, SyntaxError } from './parser';
 export { prettyPrintAST } from './parser/utils';
 export { setErrorReporter } from './reporting';
 export type { OneResult } from './result';
+export * as Result from './result';
 export * from './run';
 export {
   build as buildType,

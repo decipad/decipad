@@ -298,7 +298,7 @@ function makeWide(
 }
 
 export function resultToPlotResultData(
-  result: undefined | Result,
+  result: undefined | Result.Result,
   displayProps: DisplayProps
 ): undefined | PlotData {
   if (!result || result.type.kind !== 'table') {

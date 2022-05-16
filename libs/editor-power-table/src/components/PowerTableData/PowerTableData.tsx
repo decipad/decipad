@@ -1,6 +1,6 @@
 import { FC } from 'react';
 import { SerializedType } from '@decipad/computer';
-import { useLayoutData } from '../../hooks';
+import { usePowerTableLayoutData } from '../../hooks';
 import { PowerTableInput } from '../../types';
 import { PowerRow } from '../PowerRow';
 
@@ -13,7 +13,7 @@ export const PowerTableData: FC<PowerTableDataProps> = ({
   data,
   columnTypes,
 }) => {
-  const layoutData = useLayoutData(data, columnTypes);
+  const layoutData = usePowerTableLayoutData(data, columnTypes);
 
   return (
     <>

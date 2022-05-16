@@ -13,7 +13,7 @@ import {
 
 export type CompareResult = -1 | 0 | 1;
 
-type Comparable =
+export type Comparable =
   | DeepReadonly<Value>
   | string
   | boolean

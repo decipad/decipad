@@ -4,7 +4,7 @@ import { Loading } from '../../icons';
 import { CodeResult } from '../../organisms';
 
 type MagicNumberProps = {
-  readonly result?: Result | null;
+  readonly result?: Result.Result | null;
 };
 
 export const MagicNumber = ({
