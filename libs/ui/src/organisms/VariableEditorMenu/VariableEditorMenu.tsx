@@ -17,12 +17,18 @@ type VariableEditorMenuProps = {
       readonly onChangeMax?: never;
       readonly onChangeMin?: never;
       readonly onChangeStep?: never;
+      readonly max?: never;
+      readonly min?: never;
+      readonly step?: never;
     }
   | {
       readonly variant: 'slider';
       readonly onChangeMax?: ComponentProps<typeof InputMenuItem>['onChange'];
       readonly onChangeMin?: ComponentProps<typeof InputMenuItem>['onChange'];
       readonly onChangeStep?: ComponentProps<typeof InputMenuItem>['onChange'];
+      readonly max?: string;
+      readonly min?: string;
+      readonly step?: string;
     }
 );
 
@@ -33,6 +39,9 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
   onConvert = noop,
   onCopy = noop,
   onDelete = noop,
+  max,
+  min,
+  step,
   trigger,
   variant = 'expression',
 }) => (
@@ -43,18 +52,21 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
         label="Maximum value"
         onChange={onChangeMax}
         type="number"
+        value={max}
       />,
       <InputMenuItem
         key="min"
         label="Minimim value"
         onChange={onChangeMin}
         type="number"
+        value={min}
       />,
       <InputMenuItem
         key="step"
         label="Step"
         onChange={onChangeStep}
         type="number"
+        value={step}
       />,
       <MenuSeparator key="sep" />,
     ]}

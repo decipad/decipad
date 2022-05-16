@@ -1,4 +1,4 @@
-import { atoms } from '@decipad/ui';
+import { molecules } from '@decipad/ui';
 import { PlateComponent, ELEMENT_SLIDER } from '@decipad/editor-types';
 import { useElementMutatorCallback } from '@decipad/editor-utils';
 import { usePlateEditorRef } from '@udecode/plate';
@@ -15,7 +15,7 @@ export const Slider: PlateComponent = ({ attributes, element, children }) => {
     <div {...attributes}>
       {children}
       <div contentEditable={false}>
-        <atoms.Slider {...element} onChange={onValueChange} />
+        <molecules.VariableSlider {...element} onChange={onValueChange} />
       </div>
     </div>
   );

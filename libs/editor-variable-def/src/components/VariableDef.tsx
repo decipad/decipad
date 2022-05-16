@@ -6,15 +6,17 @@ import {
   ELEMENT_CODE_LINE,
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
+  VariableSliderElement,
 } from '@decipad/editor-types';
-import { ReactEditor, useSlate } from 'slate-react';
-import { PlateEditor, serializeHtml } from '@udecode/plate';
+import { ReactEditor } from 'slate-react';
+import { PlateEditor, serializeHtml, useEditorState } from '@udecode/plate';
 import copy from 'copy-to-clipboard';
 import { Node, Transforms } from 'slate';
 import {
   findPath,
   insertNodeIntoColumns,
   safeDelete,
+  useElementMutatorCallback,
 } from '@decipad/editor-utils';
 import { DraggableBlock } from '@decipad/editor-components';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
@@ -31,7 +33,7 @@ export const VariableDef: PlateComponent = ({
     throw new Error(`VariableDef is meant to render variable def elements`);
   }
 
-  const editor = useSlate();
+  const editor = useEditorState();
   const readOnly = useIsEditorReadOnly();
   const onConvert = useCallback(() => {
     const path = findPath(editor as ReactEditor, element);
@@ -93,6 +95,23 @@ export const VariableDef: PlateComponent = ({
     }
   }, [editor, element]);
 
+  // Slider
+  const onChangeMax = useElementMutatorCallback(
+    editor,
+    (element as VariableSliderElement).children[1],
+    'max'
+  );
+  const onChangeMin = useElementMutatorCallback(
+    editor,
+    (element as VariableSliderElement).children[1],
+    'min'
+  );
+  const onChangeStep = useElementMutatorCallback(
+    editor,
+    (element as VariableSliderElement).children[1],
+    'step'
+  );
+
   if (deleted) {
     return <></>;
   }
@@ -107,10 +126,17 @@ export const VariableDef: PlateComponent = ({
         onDelete={onDelete}
       >
         <organisms.VariableEditor
+          variant={element.variant}
           onConvert={onConvert}
           onDelete={onDelete}
           onCopy={onCopy}
           onAdd={onAdd}
+          onChangeMax={onChangeMax}
+          onChangeMin={onChangeMin}
+          onChangeStep={onChangeStep}
+          max={(element as VariableSliderElement).children[1].max}
+          min={(element as VariableSliderElement).children[1].min}
+          step={(element as VariableSliderElement).children[1].step}
           color={color as AvailableSwatchColor}
           readOnly={readOnly}
         >

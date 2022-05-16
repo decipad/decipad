@@ -64,9 +64,9 @@ const sliderVarDef = (name = '', value = 0) => ({
     },
     {
       type: ELEMENT_SLIDER,
-      max: 10,
-      min: 0,
-      step: 0.1,
+      max: '10',
+      min: '0',
+      step: '0.1',
       value,
       children: [{ text: '' }],
     },
