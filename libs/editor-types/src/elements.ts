@@ -38,6 +38,7 @@ import {
   TableHeaderRowElement,
   TableRowElement,
   TableCaptionElement,
+  TableColumnFormula,
 } from './table';
 import { ELEMENT_VARIABLE_DEF } from './element-kinds';
 import {
@@ -162,6 +163,7 @@ export type BlockElement =
   | ColumnsElement
   // Special elements
   | InteractiveElement
+  | InteractiveElement
   // Table elements
   | TableInputElement
   | TableElement
@@ -173,7 +175,7 @@ export type BlockElement =
   | ExpressionElement
   | CaptionElement
   | SliderElement
-  | InteractiveElement;
+  | TableColumnFormula;
 type InlineElement = LinkElement;
 
 export type Element = BlockElement | InlineElement;

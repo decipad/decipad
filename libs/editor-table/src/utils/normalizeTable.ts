@@ -14,7 +14,6 @@ import {
   Descendant,
   Editor,
   Element,
-  ElementEntry,
   Node,
   NodeEntry,
   Path,
@@ -84,23 +83,14 @@ const normalizeTableStructure = (
   return false;
 };
 
-const normalizeTableCaption = (editor: Editor, entry: NodeEntry): boolean => {
-  const [caption, path] = entry;
-  if (Text.isText(caption)) {
-    Transforms.wrapNodes(
-      editor,
-      {
-        type: ELEMENT_TABLE_CAPTION,
-        children: [caption],
-      } as BaseElement,
-      {
-        at: path,
-      }
-    );
-    return true;
-  }
-
-  return normalizeIdentifierElement(editor, entry as ElementEntry);
+const normalizeTableCaption = (
+  editor: Editor,
+  entry: NodeEntry<TableElement>
+): boolean => {
+  const [, tablePath] = entry;
+  const [caption] = Node.children(editor, tablePath);
+  const [captionText] = Node.children(editor, caption[1]);
+  return normalizeIdentifierElement(editor, captionText as NodeEntry<Text>);
 };
 
 const normalizeTableHeaderCell = (
@@ -152,7 +142,8 @@ const normalizeTableHeaderCell = (
     }
   }
 
-  return normalizeIdentifierElement(editor, [th, path]);
+  const [text] = Node.children(editor, path);
+  return normalizeIdentifierElement(editor, text as NodeEntry<Text>);
 };
 
 const normalizeTableHeaderRow = (

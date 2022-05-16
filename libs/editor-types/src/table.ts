@@ -2,6 +2,7 @@ import type { EmptyText } from '.';
 import {
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
+  ELEMENT_TABLE_COLUMN_FORMULA,
   ELEMENT_TABLE_INPUT,
   ELEMENT_TD,
   ELEMENT_TH,
@@ -10,9 +11,13 @@ import {
 import type { BaseElement, Text } from './elements';
 import type { TableCellType, TableData } from './tables-legacy';
 
+export interface TableColumnFormula extends BaseElement {
+  type: typeof ELEMENT_TABLE_COLUMN_FORMULA;
+  children: [Text];
+}
 export interface TableCaptionElement extends BaseElement {
   type: typeof ELEMENT_TABLE_CAPTION;
-  children: [Text];
+  children: [Text, ...TableColumnFormula[]];
 }
 export interface TableCellElement extends BaseElement {
   type: typeof ELEMENT_TD;
