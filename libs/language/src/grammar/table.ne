@@ -39,16 +39,7 @@ tableItem -> identifier                                 {%
                                                         }
                                                         %}
 
-tableItem -> "..." ref                                  {%
-                                                        (d) => {
-                                                          return addArrayLoc({
-                                                            type: 'table-spread',
-                                                            args: [d[1]]
-                                                          }, d)
-                                                        }
-                                                        %}
-
-tableItem -> "…" ref                                  {%
+tableItem -> ("…" | "...") ref                           {%
                                                         (d) => {
                                                           return addArrayLoc({
                                                             type: 'table-spread',
