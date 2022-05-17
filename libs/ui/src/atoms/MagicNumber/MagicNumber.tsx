@@ -2,7 +2,7 @@ import { Result } from '@decipad/computer';
 import { css } from '@emotion/react';
 import { Loading } from '../../icons';
 import { CodeResult } from '../../organisms';
-import { brand700 } from '../../primitives';
+import { cssVar } from '../../primitives';
 
 type MagicNumberProps = {
   readonly result?: Result | null;
@@ -13,7 +13,10 @@ const wrapperStyles = css({
   display: 'inline-flex',
 });
 
-const baseCreatorStyles = css({ color: brand700.rgb, cursor: 'pointer' });
+const baseCreatorStyles = css({
+  color: cssVar('variableHighlightTextColor'),
+  cursor: 'pointer',
+});
 
 export const MagicNumber = ({
   result,
