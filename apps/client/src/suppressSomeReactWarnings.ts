@@ -7,8 +7,8 @@ const suppressMessagesBeginnings = [
 ];
 
 const suppress = (s: string): boolean => {
-  return suppressMessagesBeginnings.some((beginning) =>
-    s.startsWith(beginning)
+  return suppressMessagesBeginnings.some(
+    (beginning) => s.startsWith && s.startsWith(beginning)
   );
 };
 

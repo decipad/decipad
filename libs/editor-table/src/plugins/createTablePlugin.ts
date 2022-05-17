@@ -6,7 +6,9 @@ import {
   ELEMENT_TABLE_CAPTION,
   ELEMENT_TABLE_COLUMN_FORMULA,
 } from '@decipad/editor-types';
-import { createPluginFactory } from '@udecode/plate';
+import { PlatePlugin } from '@udecode/plate';
+import { Computer } from '@decipad/computer';
+import { decorateTextSyntax } from '@decipad/editor-utils';
 import {
   Table,
   TableRow,
@@ -27,7 +29,7 @@ import { createNormalizeTableFormulaCellsPlugin } from './createNormalizeTableFo
 import { createNormalizeTablesPlugin } from './createNormalizeTablesPlugin';
 import { createPreventEnterToCreateCellPlugin } from './createPreventEnterToCreateCellPlugin';
 
-export const createTablePlugin = createPluginFactory({
+export const createTablePlugin = (computer: Computer): PlatePlugin => ({
   key: ELEMENT_TABLE,
   isElement: true,
   component: Table,
@@ -93,6 +95,7 @@ export const createTablePlugin = createPluginFactory({
       key: ELEMENT_TABLE_COLUMN_FORMULA,
       isElement: true,
       component: TableColumnFormula,
+      decorate: decorateTextSyntax(computer, ELEMENT_TABLE_COLUMN_FORMULA),
     },
   ],
 });

@@ -180,7 +180,7 @@ describe('getTableAstNodeFromTableElement', () => {
             {
               id: 'th2',
               type: ELEMENT_TH,
-              cellType: { kind: 'table-formula', source: '1 + 1' },
+              cellType: { kind: 'table-formula' },
               children: [{ text: 'column2' }],
             },
           ],
