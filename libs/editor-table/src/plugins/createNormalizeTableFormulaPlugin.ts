@@ -10,17 +10,18 @@ import { enumerate } from '@decipad/utils';
 import { Editor, Transforms } from 'slate';
 
 export const createNormalizeTableFormulaPlugin = createNormalizerPluginFactory({
-  name: 'NORMALIZE_TABLE_HEADER_PLUGIN',
+  name: 'NORMALIZE_TABLE_FORMULA_PLUGIN',
   elementType: ELEMENT_TABLE,
   plugin: (editor) => (entry) => {
     const [element, path] = entry;
     assertElementType(element, ELEMENT_TABLE);
 
     const [caption, firstRow] = element.children;
-    const [, ...formulas] = caption.children;
-    const headersWithFormulas = firstRow.children.filter(
-      (th) => th.cellType?.kind === 'table-formula'
-    );
+    const [, ...formulas] = caption?.children || [];
+    const headersWithFormulas =
+      firstRow?.children.filter(
+        (th) => th.cellType?.kind === 'table-formula'
+      ) || [];
 
     const columnIdToHeader = new Map<string, TableHeaderElement>();
     for (const header of headersWithFormulas) {

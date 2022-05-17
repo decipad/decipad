@@ -102,6 +102,6 @@ export const normalizeTableFormulas =
 
 export const createNormalizeTableFormulaCellsPlugin =
   createNormalizerPluginFactory({
-    name: 'NORMALIZE_TABLE_FORMULAS_PLUGIN',
+    name: 'NORMALIZE_TABLE_FORMULA_CELLS_PLUGIN',
     plugin: normalizeTableFormulas,
   });
