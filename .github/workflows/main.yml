@@ -1,4 +1,4 @@
-name: main build + checks
+name: main build checks
 
 on:
   push:
