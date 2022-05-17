@@ -1176,6 +1176,19 @@ let ParserRules = [
   },
   {
     name: 'tableItem',
+    symbols: [{ literal: '…' }, 'ref'],
+    postprocess: (d) => {
+      return addArrayLoc(
+        {
+          type: 'table-spread',
+          args: [d[1]],
+        },
+        d
+      );
+    },
+  },
+  {
+    name: 'tableItem',
     symbols: ['identifier', '_', { literal: '=' }, '_', 'expression'],
     postprocess: (d) => {
       const ref = d[0];

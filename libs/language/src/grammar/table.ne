@@ -48,6 +48,15 @@ tableItem -> "..." ref                                  {%
                                                         }
                                                         %}
 
+tableItem -> "…" ref                                  {%
+                                                        (d) => {
+                                                          return addArrayLoc({
+                                                            type: 'table-spread',
+                                                            args: [d[1]]
+                                                          }, d)
+                                                        }
+                                                        %}
+
 tableItem -> identifier _ "=" _ expression              {%
                                                         (d) => {
                                                           const ref = d[0]
