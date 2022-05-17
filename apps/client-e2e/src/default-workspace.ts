@@ -33,7 +33,7 @@ describe('Default workspace', () => {
     });
     eyes = new Eyes(runner);
     const configuration = new Configuration();
-    configuration.setBatch(new BatchInfo('Workspace - Initial'));
+    configuration.setBatch(new BatchInfo('Workspace'));
     configuration.addBrowser(1024, 768, BrowserType.CHROME);
     configuration.addBrowser(800, 600, BrowserType.SAFARI);
     configuration.addDeviceEmulation(
