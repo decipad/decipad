@@ -60,11 +60,11 @@ export const VariableNameSelector: FC<VariableNameProps> = ({
         value={selectedVariableName || ''}
         setValue={onChangeVariableName}
       >
-        <option value="" selected={!selectedVariableName}>
+        <option key="empty" value="">
           -
         </option>
-        {variableNames.map((varName) => (
-          <option value={varName} selected={varName === selectedVariableName}>
+        {variableNames.map((varName, index) => (
+          <option key={index} value={varName}>
             {varName}
           </option>
         ))}

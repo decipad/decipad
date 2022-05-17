@@ -1,11 +1,10 @@
 import { FC } from 'react';
-import { SerializedType } from '@decipad/computer';
+import { SerializedType, Interpreter } from '@decipad/computer';
 import { usePowerTableLayoutData } from '../../hooks';
-import { PowerTableInput } from '../../types';
 import { PowerRow } from '../PowerRow';
 
 interface PowerTableDataProps {
-  data: PowerTableInput;
+  data: Interpreter.ResultTable;
   columnTypes: SerializedType[];
 }
 

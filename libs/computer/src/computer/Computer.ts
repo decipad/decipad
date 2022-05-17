@@ -302,7 +302,7 @@ export class Computer {
 
   expressionResult$(expression: AST.Expression): Observable<Result.Result> {
     return this.results.pipe(
-      concatMap(async () => {
+      concatMap(async (): Promise<Result.Result> => {
         const type = await inferExpression(
           this.computationRealm.inferContext,
           expression
@@ -314,7 +314,7 @@ export class Computer {
         );
 
         return {
-          value,
+          value: value.getData(),
           type: serializeType(type),
         };
       }),

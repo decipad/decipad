@@ -1,17 +1,19 @@
 import { useMemo } from 'react';
-import { SerializedType, Result } from '@decipad/computer';
-import { PowerTableInput, PowerTableDataLayout } from '../types';
+import { Interpreter, SerializedType, Result } from '@decipad/computer';
+import { PowerTableDataLayout } from '../types';
 
 const { Column, ResultTransforms } = Result;
 
 const layoutPowerData = (
-  columns: PowerTableInput,
+  columns: Interpreter.ResultTable,
   columnTypes: SerializedType[]
 ): PowerTableDataLayout => {
+  console.log({ columns });
   if (columns.length < 1) {
     return [];
   }
   const firstColumnValues = columns[0];
+  console.log('firstColumnValues:', firstColumnValues);
   const firstCol = new Column(firstColumnValues as Result.Comparable[]);
   const sortMap = ResultTransforms.sortMap(firstCol);
   const sortedColumn = ResultTransforms.applyMap(firstCol, sortMap);
@@ -25,8 +27,8 @@ const layoutPowerData = (
 };
 
 export const usePowerTableLayoutData = (
-  data: PowerTableInput,
+  data: Interpreter.ResultTable,
   columnTypes: SerializedType[]
 ): PowerTableDataLayout => {
-  return useMemo(() => layoutPowerData(data, columnTypes), [columnTypes, data]);
+  return useMemo(() => layoutPowerData(data, columnTypes), [data, columnTypes]);
 };

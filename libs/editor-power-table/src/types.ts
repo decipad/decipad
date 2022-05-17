@@ -1,7 +1,5 @@
 import { Result, SerializedType } from '@decipad/computer';
 
-export type ColumnInput = Result.OneResult[];
-export type PowerTableInput = ColumnInput[];
 export type ValueCell = Result.OneResult;
 export interface RowLayout {
   value: ValueCell;

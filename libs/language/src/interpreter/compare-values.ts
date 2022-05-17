@@ -69,7 +69,9 @@ function compareToNumber(a: Comparable, b: Comparable): number | bigint {
 
     return lengthComparison;
   }
-  throw new RuntimeError(`Don't know how to compare ${a} against ${b}`);
+  throw new RuntimeError(
+    `Don't know how to compare ${a} (${typeof a}) against ${b} (${typeof b})`
+  );
 }
 
 const sign = (diff: number | BigInt): CompareResult => {
