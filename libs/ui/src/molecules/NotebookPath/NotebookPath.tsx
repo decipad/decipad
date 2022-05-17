@@ -1,25 +1,14 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import {
-  cssVar,
-  p15Medium,
-  smallestDesktop,
-  smallestMobile,
-} from '../../primitives';
+import { cssVar, p15Medium, smallestMobile } from '../../primitives';
 
-const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
 const smallestScreenQuery = `@media (max-width: ${smallestMobile.portrait.width}px)`;
 
 const wrapperStyles = css({
   textOverflow: 'ellipsis',
-  width: `${smallestMobile.portrait.width}px`,
-  overflow: 'hidden',
   whiteSpace: 'nowrap',
-  [smallScreenQuery]: {
-    width: '150px',
-  },
+  overflow: 'hidden',
   [smallestScreenQuery]: {
-    width: '0px',
     textOverflow: 'none',
   },
 });

@@ -18,7 +18,6 @@ const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px
 const wrapperStyles = css({
   display: 'flex',
   justifyContent: 'space-between',
-  flexWrap: 'wrap',
   rowGap: '8px',
 
   padding: '16px 0',
@@ -28,7 +27,11 @@ const wrapperStyles = css({
 });
 
 const leftSideStyles = css({
-  flexGrow: 999,
+  flex: 1,
+
+  whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
 
   display: 'flex',
   alignItems: 'center',
@@ -36,13 +39,12 @@ const leftSideStyles = css({
 });
 
 const rightSideStyles = css({
-  flexGrow: 1,
-
   display: 'grid',
   gridTemplateColumns: '1fr max-content max-content',
   alignItems: 'center',
   gap: '1rem',
   marginRight: '-1rem',
+  marginLeft: '1rem',
 });
 
 const linksStyles = css({
