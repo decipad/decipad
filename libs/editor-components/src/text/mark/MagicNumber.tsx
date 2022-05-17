@@ -15,14 +15,19 @@ export const MagicNumber: PlateComponent = ({ attributes, text, children }) => {
   }, [computer, varName]);
 
   const readOnly = useIsEditorReadOnly();
+  const hash = `#var-${varName}`;
 
   return (
     <span {...attributes}>
-      <a href={`#${varName}`}>
-        <atoms.MagicNumber
-          result={result}
-          readOnly={readOnly}
-        ></atoms.MagicNumber>
+      <a
+        href={hash}
+        onClick={(ev) => {
+          const element = document.getElementById(hash);
+          element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          ev.stopPropagation();
+        }}
+      >
+        <atoms.MagicNumber result={result} readOnly={readOnly} />
       </a>
       <span contentEditable={false} css={css({ display: 'none' })}>
         {children}

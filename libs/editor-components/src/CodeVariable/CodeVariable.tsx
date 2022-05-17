@@ -31,5 +31,25 @@ export const CodeVariable: CodeLeaf = ({
     </span>
   );
 
-  return isDeclaration ? <a name={variableName}>{element}</a> : element;
+  const pointyStylesInW3C = { cursor: 'pointer' };
+
+  const hash = `#var-${variableName}`;
+
+  return isDeclaration ? (
+    <span id={hash}>{element}</span>
+  ) : variableMissing ? (
+    element
+  ) : (
+    <a
+      href={hash}
+      style={pointyStylesInW3C}
+      onClick={(ev) => {
+        const el = document.getElementById(hash);
+        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        ev.stopPropagation();
+      }}
+    >
+      {element}
+    </a>
+  );
 };
