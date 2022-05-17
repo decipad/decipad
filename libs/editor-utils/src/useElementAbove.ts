@@ -1,5 +1,5 @@
 import { dequal } from 'dequal';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Editor, EditorAboveOptions, Element, Node, NodeEntry } from 'slate';
 import { ReactEditor } from 'slate-react';
 import { useEditorChange } from '@decipad/react-contexts';
@@ -14,15 +14,17 @@ export const useElementAbove = (
     Editor.above(editor, options)
   );
 
-  useEditorChange(() => {
-    const path = findPath(editor, node);
-    if (path) {
-      const newEntry = Editor.above(editor, { ...options, at: path });
-      if (!dequal(newEntry, entry)) {
-        setEntry(newEntry);
+  useEditorChange(
+    useCallback(() => {
+      const path = findPath(editor, node);
+      if (path) {
+        const newEntry = Editor.above(editor, { ...options, at: path });
+        if (!dequal(newEntry, entry)) {
+          setEntry(newEntry);
+        }
       }
-    }
-  });
+    }, [editor, entry, node, options])
+  );
 
   return entry && entry[0];
 };
