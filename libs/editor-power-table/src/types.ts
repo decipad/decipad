@@ -1,8 +1,8 @@
-import { OneResult, SerializedType } from '@decipad/computer';
+import { Result, SerializedType } from '@decipad/computer';
 
-export type ColumnInput = OneResult[];
+export type ColumnInput = Result.OneResult[];
 export type PowerTableInput = ColumnInput[];
-export type ValueCell = OneResult;
+export type ValueCell = Result.OneResult;
 export interface RowLayout {
   value: ValueCell;
   type: SerializedType;

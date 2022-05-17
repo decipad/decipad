@@ -1,4 +1,4 @@
-import { FC, useMemo } from 'react';
+import { FC, ReactNode, useMemo } from 'react';
 import { ErrorBoundary } from '@sentry/react';
 import { atoms } from '@decipad/ui';
 
@@ -24,7 +24,7 @@ const Fallback: FC<FallbackProps> = ({
 export function BlockErrorBoundary({
   children,
 }: {
-  children: JSX.Element;
+  children: ReactNode;
 }): ReturnType<FC> {
   return (
     <ErrorBoundary
