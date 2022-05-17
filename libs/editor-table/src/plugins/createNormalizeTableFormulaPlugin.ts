@@ -7,7 +7,7 @@ import {
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { enumerate } from '@decipad/utils';
-import { Transforms } from 'slate';
+import { Editor, Transforms } from 'slate';
 
 export const createNormalizeTableFormulaPlugin = createNormalizerPluginFactory({
   name: 'NORMALIZE_TABLE_HEADER_PLUGIN',
@@ -51,10 +51,13 @@ export const createNormalizeTableFormulaPlugin = createNormalizerPluginFactory({
     // delete formulas that don't have a column
     for (const formula of formulas) {
       if (!columnIdToHeader.has(formula.columnId)) {
-        Transforms.delete(editor, {
-          at: [...path, 0, caption.children.indexOf(formula)],
-        });
-        return true;
+        const formulaPath = [...path, 0, caption.children.indexOf(formula)];
+        if (Editor.hasPath(editor, formulaPath)) {
+          Transforms.delete(editor, {
+            at: formulaPath,
+          });
+          return true;
+        }
       }
     }
 

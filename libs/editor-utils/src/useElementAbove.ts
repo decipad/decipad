@@ -21,7 +21,7 @@ export const useElementAbove = (
   useEditorChange(
     useCallback(() => {
       const path = findPath(editor, node);
-      if (path) {
+      if (path && Editor.hasPath(editor, path)) {
         const newEntry = Editor.above(editor, { ...options, at: path });
         if (!dequal(newEntry, entry)) {
           setEntry(newEntry);
