@@ -45,6 +45,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
       - name: Use Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v3
         with:
@@ -57,9 +60,6 @@ jobs:
             node_modules
             packages/*/node_modules
           key: modules-${{ hashFiles('package-lock.json') }}
-
-      - name: Checkout repository
-        uses: actions/checkout@v3
 
       - run: yarn lint
 
@@ -72,6 +72,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
       - name: Use Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v3
         with:
@@ -84,9 +87,6 @@ jobs:
             node_modules
             packages/*/node_modules
           key: modules-${{ hashFiles('package-lock.json') }}
-
-      - name: Checkout repository
-        uses: actions/checkout@v3
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v1
