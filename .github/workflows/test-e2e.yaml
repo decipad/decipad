@@ -1,14 +1,13 @@
 name: Run E2E Tests
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches:
-      - main
+  on:
+    pull_request_review:
+      types: [submitted]
 
 jobs:
   build:
+    if: github.event.review.state == 'approved'
     runs-on: ubuntu-latest
 
     strategy:
@@ -35,7 +34,7 @@ jobs:
           aws-region: eu-west-2
 
       - name: Run end-to-end tests
-        run: ./scripts/e2e.sh || ./scripts/e2e.sh || ./scripts/e2e.sh
+        run: ./scripts/e2e.sh
 
   notify:
     name: Discord Notification
