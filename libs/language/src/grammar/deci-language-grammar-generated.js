@@ -1161,22 +1161,11 @@ let ParserRules = [
       );
     },
   },
+  { name: 'tableItem$subexpression$1', symbols: [{ literal: '…' }] },
+  { name: 'tableItem$subexpression$1', symbols: [{ literal: '...' }] },
   {
     name: 'tableItem',
-    symbols: [{ literal: '...' }, 'ref'],
-    postprocess: (d) => {
-      return addArrayLoc(
-        {
-          type: 'table-spread',
-          args: [d[1]],
-        },
-        d
-      );
-    },
-  },
-  {
-    name: 'tableItem',
-    symbols: [{ literal: '…' }, 'ref'],
+    symbols: ['tableItem$subexpression$1', 'ref'],
     postprocess: (d) => {
       return addArrayLoc(
         {
