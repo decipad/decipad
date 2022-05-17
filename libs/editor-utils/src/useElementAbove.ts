@@ -10,9 +10,13 @@ export const useElementAbove = (
   node: Node,
   options: EditorAboveOptions<Element>
 ): Element | undefined => {
-  const [entry, setEntry] = useState<NodeEntry<Element> | undefined>(() =>
-    Editor.above(editor, options)
-  );
+  const [entry, setEntry] = useState<NodeEntry<Element> | undefined>(() => {
+    const path = findPath(editor, node);
+    if (path) {
+      return Editor.above(editor, { ...options, at: path });
+    }
+    return undefined;
+  });
 
   useEditorChange(
     useCallback(() => {
