@@ -22,4 +22,3 @@ export * from './assertElementType';
 export * from './useElementMutatorCallback';
 export * from './useSelection';
 export * from './useElementAbove';
-export * from './usePath';

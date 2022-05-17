@@ -3,11 +3,7 @@ import {
   isElement,
   TableHeaderElement,
 } from '@decipad/editor-types';
-import {
-  assertElementType,
-  usePath,
-  useElementAbove,
-} from '@decipad/editor-utils';
+import { assertElementType, useElementAbove } from '@decipad/editor-utils';
 import { usePlateEditorRef } from '@udecode/plate';
 import { Node } from 'slate';
 
@@ -20,8 +16,7 @@ export const useTableColumnHeaderOfTableAbove = (
   columnId: string
 ): TableHeaderElement | undefined => {
   const editor = usePlateEditorRef();
-  const path = usePath(editor, element);
-  const table = useElementAbove(editor, { at: path, match: isTable });
+  const table = useElementAbove(editor, element, { match: isTable });
 
   if (table) {
     assertElementType(table, ELEMENT_TABLE);
