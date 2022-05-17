@@ -6,6 +6,7 @@ import {
   TableElement,
   ELEMENT_TABLE_CAPTION,
   ELEMENT_TABLE_VARIABLE_NAME,
+  ELEMENT_TABLE_COLUMN_FORMULA,
 } from '@decipad/editor-types';
 import { F } from '@decipad/editor-utils';
 import { prettyPrintAST } from '@decipad/computer';
@@ -163,6 +164,12 @@ describe('getTableAstNodeFromTableElement', () => {
               id: 'varname',
               type: ELEMENT_TABLE_VARIABLE_NAME,
               children: [{ text: 'tableVariableName' }],
+            },
+            {
+              id: 'formula',
+              type: ELEMENT_TABLE_COLUMN_FORMULA,
+              columnId: 'th2',
+              children: [{ text: '1 + 1' }],
             },
           ],
         },
