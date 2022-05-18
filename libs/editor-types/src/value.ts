@@ -22,7 +22,7 @@ import {
   ElementKind,
   InputElement,
   InteractiveElement,
-  MarkKind
+  MarkKind,
 } from '.';
 import {
   TableCaptionElement,
@@ -31,13 +31,13 @@ import {
   TableHeaderElement,
   TableHeaderRowElement,
   TableInputElement,
-  TableRowElement
+  TableRowElement,
 } from './table';
 import { ELEMENT_VARIABLE_DEF } from './element-kinds';
 import {
   CaptionElement,
   ExpressionElement,
-  SliderElement
+  SliderElement,
 } from './interactive-elements';
 
 // Defining specific elements
@@ -215,4 +215,3 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_COLUMNS,
   ELEMENT_VARIABLE_DEF,
 ];
-

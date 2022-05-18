@@ -6,7 +6,7 @@ import {
   ELEMENT_TABLE_INPUT,
   ELEMENT_TD,
   ELEMENT_TH,
-  ELEMENT_TR
+  ELEMENT_TR,
 } from './element-kinds';
 import type { BaseElement } from './value';
 import type { TableCellType, TableData } from './tables-legacy';

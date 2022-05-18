@@ -9,7 +9,7 @@ import {
   EText,
   ETextEntry,
   PlateEditor,
-  TReactEditor
+  TReactEditor,
 } from '@udecode/plate';
 import { MyValue } from './value';
 

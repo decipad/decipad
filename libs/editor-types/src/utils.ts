@@ -15,7 +15,7 @@ import {
   useEditorState,
   usePlateEditorRef,
   usePlateEditorState,
-  usePlateSelectors
+  usePlateSelectors,
 } from '@udecode/plate';
 import { MyValue } from './value';
 import { MyEditor } from './node';
