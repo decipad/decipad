@@ -1,5 +1,7 @@
 import { createContext, FC, ReactNode, useContext, useEffect } from 'react';
-import { Observable } from 'rxjs';
+import { distinctUntilChanged, map, Observable } from 'rxjs';
+import { PlateEditor, usePlateEditorRef } from '@udecode/plate';
+import { dequal } from 'dequal';
 
 export const EditorChangeContext = createContext<Observable<undefined>>(
   new Observable<undefined>()
@@ -14,12 +16,21 @@ export const EditorChangeContextProvider: FC<{
     </EditorChangeContext.Provider>
   );
 };
-export const useEditorChange = (callback: () => void): void => {
+export function useEditorChange<T>(
+  callback: (val: T) => void,
+  selector: (editor: PlateEditor) => T
+): void {
+  const editor = usePlateEditorRef();
   const observable = useContext(EditorChangeContext);
   useEffect(() => {
-    const subscription = observable.subscribe(callback);
+    const subscription = observable
+      .pipe(
+        map(() => selector(editor)),
+        distinctUntilChanged(dequal)
+      )
+      .subscribe(callback);
     return () => {
       subscription.unsubscribe();
     };
-  }, [callback, observable]);
-};
+  }, [callback, selector, observable, editor]);
+}

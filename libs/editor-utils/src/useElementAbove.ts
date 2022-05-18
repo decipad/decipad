@@ -27,7 +27,14 @@ export const useElementAbove = (
           setEntry(newEntry);
         }
       }
-    }, [editor, entry, node, options])
+    }, [editor, entry, node, options]),
+    (e) => {
+      const path = findPath(e, node);
+      if (path && Editor.hasPath(editor, path)) {
+        return Editor.above(editor, { ...options, at: path });
+      }
+      return undefined;
+    }
   );
 
   return entry && entry[0];
