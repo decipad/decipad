@@ -134,8 +134,8 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: eu-west-2
 
-      - name: Run UI tests
-        run: yarn test:coverage:ui
+      - name: Run UI and backend tests
+        run: yarn test:coverage:flaky || yarn test:coverage:flaky
 
   # jobs:
   notify:
