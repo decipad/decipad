@@ -14,11 +14,11 @@ type MagicNumberProps = {
 
 const wrapperStyles = css({
   display: 'inline-flex',
+  cursor: 'pointer',
 });
 
 const baseCreatorStyles = css({
   color: cssVar('variableHighlightTextColor'),
-  cursor: 'pointer',
 });
 
 export const MagicNumber = ({
