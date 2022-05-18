@@ -4,23 +4,23 @@ import { Comparable } from '../interpreter/compare-values';
 
 export type { Comparable };
 
-export interface ColumnLike {
-  values: Comparable[];
-  atIndex(i: number): Comparable;
+export interface ColumnLike<T = Comparable> {
+  values: T[];
+  atIndex(i: number): T;
   rowCount: number;
-  getData(): Comparable[];
+  getData(): T[];
 }
 
-export class Column implements ColumnLike {
-  readonly _values: Comparable[];
+export class Column<T = Comparable> implements ColumnLike<T> {
+  readonly _values: T[];
 
-  constructor(values: Comparable[]) {
+  constructor(values: T[]) {
     this._values = values;
   }
-  atIndex(i: number): Comparable {
+  atIndex(i: number): T {
     return getDefined(this.values[i], `index ${i} out of bounds`);
   }
-  getData(): Comparable[] {
+  getData(): T[] {
     return this.values;
   }
 

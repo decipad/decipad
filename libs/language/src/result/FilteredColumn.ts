@@ -1,20 +1,23 @@
 import { Comparable } from '../interpreter/compare-values';
 import { ColumnLike } from './Column';
 
-export class FilteredColumn implements ColumnLike {
+export class FilteredColumn<T = Comparable> implements ColumnLike<T> {
   private map: boolean[];
-  private source: ColumnLike;
+  private source: ColumnLike<T>;
 
-  constructor(col: ColumnLike, map: boolean[]) {
+  constructor(col: ColumnLike<T>, map: boolean[]) {
     this.source = col;
     this.map = map;
   }
-  getData(): Comparable[] {
+  getData(): T[] {
     throw new Error('Method not implemented.');
   }
 
-  static fromColumnAndMap(column: ColumnLike, map: boolean[]): ColumnLike {
-    return new FilteredColumn(column, map);
+  static fromColumnAndMap<T = Comparable>(
+    column: ColumnLike<T>,
+    map: boolean[]
+  ): ColumnLike<T> {
+    return new FilteredColumn<T>(column, map);
   }
 
   get values() {

@@ -8,25 +8,22 @@ const sumRowSpan = (sum: number, row: RowLayout): number => {
   return sum + row.rowSpan;
 };
 
-export const layoutPowerData = (
-  columns: Interpreter.ResultTable,
+export const layoutPower = (
+  columnData: Column<Result.Comparable>,
   columnTypes: SerializedType[]
 ): PowerTableDataLayout => {
-  if (columns.length < 1) {
+  if (columnData.length < 1) {
     return [];
   }
-  const firstColumnValues = columns[0];
-  const firstCol = new Column(firstColumnValues as Result.Comparable[]);
-  const sortMap = ResultTransforms.sortMap(firstCol);
+  const sortMap = ResultTransforms.sortMap(
+    firstCol as Result.Column<Result.Comparable>
+  );
   const sortedColumn = ResultTransforms.applyMap(firstCol, sortMap);
   const slices = ResultTransforms.contiguousSlices(sortedColumn);
-  console.log('slices:', slices);
-  return slices.map(([sliceBegin, sliceEnd]) => {
+
+  slices.map((slice) => {
     const value = sortedColumn.atIndex(sliceBegin);
-    const rest = layoutPowerData(
-      slice,
-      columnTypes.slice(1, sliceEndIndex + 1)
-    );
+    const rest = layoutPowerData(slice, columnTypes.slice(1));
     return {
       value,
       type: columnTypes[0],
@@ -34,6 +31,16 @@ export const layoutPowerData = (
       rowSpan: 1 + rest.reduce(sumRowSpan, 0),
     };
   });
+};
+
+export const layoutPowerData = (
+  columns: Interpreter.ResultTable,
+  columnTypes: SerializedType[]
+) => {
+  const cols = columns.map(
+    (column) => new Column<Result.Comparable>(column as Result.Comparable[])
+  );
+  return layoutPower(cols, columnTypes);
 };
 
 export const usePowerTableLayoutData = (

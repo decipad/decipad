@@ -1,26 +1,28 @@
 /* eslint-disable no-underscore-dangle */
-import { CompareValues } from '../interpreter';
-import { ColumnLike } from './Column';
+import { ColumnLike, Comparable } from './Column';
 
-export class MappedColumn implements ColumnLike {
+export class MappedColumn<T = Comparable> implements ColumnLike<T> {
   private map: number[];
-  source: ColumnLike;
+  source: ColumnLike<T>;
 
-  constructor(col: ColumnLike, map: number[]) {
+  constructor(col: ColumnLike<T>, map: number[]) {
     this.source = col;
     this.map = map;
   }
-  getData(): CompareValues.Comparable[] {
+  getData(): T[] {
     throw new Error('Method not implemented.');
   }
 
-  get values(): CompareValues.Comparable[] {
+  get values(): T[] {
     const { values } = this.source;
     return this.map.map((index) => values[index]);
   }
 
-  static fromColumnAndMap(column: ColumnLike, map: number[]): MappedColumn {
-    return new MappedColumn(column, map);
+  static fromColumnAndMap<T = Comparable>(
+    column: ColumnLike<T>,
+    map: number[]
+  ): MappedColumn<T> {
+    return new MappedColumn<T>(column, map);
   }
 
   get rowCount() {
