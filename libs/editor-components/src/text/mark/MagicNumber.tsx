@@ -7,12 +7,14 @@ import { useEffect, useState } from 'react';
 
 export const MagicNumber: PlateComponent = ({ attributes, text, children }) => {
   const computer = useComputer();
-  const varName = text?.text ?? '';
+  const expression = text?.text ?? '';
   const [result, setResult] = useState<Result | null>(null);
   useEffect(() => {
-    const sub = computer.getVariable$(varName).subscribe(setResult);
+    const sub = computer
+      .expressionResultFromText$(expression)
+      .subscribe(setResult);
     return () => sub.unsubscribe();
-  }, [computer, varName]);
+  }, [computer, expression]);
 
   return (
     <span {...attributes}>

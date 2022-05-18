@@ -1,3 +1,25 @@
+import {
+  AST,
+  AutocompleteName,
+  buildType as t,
+  evaluateStatement,
+  ExternalDataMap,
+  inferExpression,
+  inferStatement,
+  isExpression,
+  parseBlock,
+  parseOneBlock,
+  parseOneExpression,
+  Result,
+  RuntimeError,
+  SerializedUnits,
+  serializeResult,
+  serializeType,
+  serializeUnit,
+  validateResult,
+  Value,
+} from '@decipad/language';
+import { anyMappingToMap, getDefined } from '@decipad/utils';
 import assert from 'assert';
 import { dequal } from 'dequal';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
@@ -8,35 +30,7 @@ import {
   map,
   shareReplay,
 } from 'rxjs/operators';
-
-import { anyMappingToMap, getDefined } from '@decipad/utils';
-import {
-  buildType as t,
-  serializeType,
-  serializeUnit,
-  ExternalDataMap,
-  AutocompleteName,
-  AST,
-  parseOneBlock,
-  SerializedUnits,
-  serializeResult,
-  inferExpression,
-  inferStatement,
-  parseBlock,
-  isExpression,
-  validateResult,
-  Result,
-  evaluateStatement,
-  RuntimeError,
-  Value,
-} from '@decipad/language';
-
 import { captureException } from '../reporting';
-import { ComputationRealm } from './ComputationRealm';
-import { defaultComputerResults } from './defaultComputerResults';
-import { getDelayedBlockId } from './delayErrors';
-import { getVisibleVariables } from './getVisibleVariables';
-import { ParseRet, updateParse } from './parse';
 import {
   ComputePanic,
   ComputeRequest,
@@ -54,6 +48,11 @@ import {
   getGoodBlocks,
   getStatement,
 } from '../utils';
+import { ComputationRealm } from './ComputationRealm';
+import { defaultComputerResults } from './defaultComputerResults';
+import { getDelayedBlockId } from './delayErrors';
+import { getVisibleVariables } from './getVisibleVariables';
+import { ParseRet, updateParse } from './parse';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 
@@ -297,6 +296,36 @@ export class Computer {
     return this.results.pipe(
       map(() => this.getVariable(varName)),
       distinctUntilChanged()
+    );
+  }
+
+  expressionResultFromText$(decilang: string): Observable<Result | null> {
+    const computerExpression = this.expressionResult$(
+      parseOneExpression(decilang)
+    );
+    computerExpression.subscribe(console.log);
+    return computerExpression;
+  }
+
+  expressionResult$(expression: AST.Expression): Observable<Result> {
+    return this.results.pipe(
+      concatMap(async (): Promise<Result> => {
+        const type = await inferExpression(
+          this.computationRealm.inferContext,
+          expression
+        );
+
+        const value = await evaluateStatement(
+          this.computationRealm.interpreterRealm,
+          expression
+        );
+
+        return {
+          value: value.getData(),
+          type: serializeType(type),
+        };
+      }),
+      distinctUntilChanged(dequal)
     );
   }
 
