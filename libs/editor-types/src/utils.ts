@@ -15,9 +15,11 @@ import {
   useEditorState,
   usePlateEditorRef,
   usePlateEditorState,
-  usePlateSelectors,
+  usePlateSelectors
 } from '@udecode/plate';
-import { MyEditor, MyOverrideByKey, MyPlatePlugin, MyValue } from './elements';
+import { MyValue } from './value';
+import { MyEditor } from './node';
+import { MyOverrideByKey, MyPlatePlugin } from './plate';
 
 /**
  * Plate store, Slate context

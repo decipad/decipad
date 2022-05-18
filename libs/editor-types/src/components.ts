@@ -1,5 +1,6 @@
 import { FC, PropsWithChildren } from 'react';
-import { MyElement, RichText } from './elements';
+import { RichText } from './value';
+import { MyElement } from './node';
 
 interface ElementAttributes {
   'data-slate-node': 'element';

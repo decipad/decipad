@@ -3,13 +3,14 @@ import { useReadOnly } from 'slate-react';
 import {
   ELEMENT_PLOT,
   PlateComponent,
-  useTEditorState,
+  useTEditorState
 } from '@decipad/editor-types';
 import { useComputer, useResult } from '@decipad/react-contexts';
 import { organisms } from '@decipad/ui';
 import { DraggableBlock } from '@decipad/editor-components';
 import { useElementMutatorCallback } from '@decipad/editor-utils';
 import { usePlot } from '../utils/usePlot';
+import { PlotParamsProps } from '../../../ui/src/organisms/PlotParams/PlotParams';
 
 const DEFAULT_TITLE = 'Plot';
 
@@ -48,7 +49,7 @@ export const Plot: PlateComponent = ({ attributes, element, children }) => {
           <organisms.PlotBlock
             readOnly={readOnly}
             errorMessage={identifiedResult?.error?.message || error}
-            plotParams={plotParams as never}
+            plotParams={plotParams as unknown as PlotParamsProps}
             result={
               spec &&
               data && {

@@ -1,20 +1,17 @@
-import {
-  getBlockAbove,
-  queryNode,
-  TEditor,
-  TNode,
-  TNodeEntry,
-} from '@udecode/plate';
+import { getBlockAbove, queryNode, QueryNodeOptions } from '@udecode/plate';
 import isHotkey from 'is-hotkey';
-import { BlockElement, MyKeyboardHandler } from '@decipad/editor-types';
+import {
+  BlockElement,
+  MyEditor,
+  MyKeyboardHandler,
+  MyNodeEntry,
+} from '@decipad/editor-types';
 
-export interface QueryNodeOptions {
+export interface MyQueryNodeOptions {
   /**
    * Query the node entry.
    */
-  filter?: (
-    editor: TEditor
-  ) => <N extends TNode>(entry: TNodeEntry<N>) => boolean;
+  filter?: (editor: MyEditor) => (entry: MyNodeEntry) => boolean;
   /**
    * List of types that are valid. If empty or undefined - allow all.
    */
@@ -30,7 +27,7 @@ export interface SoftBreakRule {
   /**
    * Filter the block types where the rule applies.
    */
-  query?: QueryNodeOptions;
+  query?: MyQueryNodeOptions;
 }
 
 export interface SoftBreakOnKeyDownOptions {
@@ -56,8 +53,8 @@ export const getSoftBreakOnKeyDown =
         isHotkey(hotkey, { byKey: true }, event) &&
         queryNode<BlockElement>(entry, {
           ...query,
-          filter: query?.filter?.(editor as never),
-        })
+          filter: query?.filter?.(editor),
+        } as QueryNodeOptions)
       ) {
         event.preventDefault();
 

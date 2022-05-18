@@ -5,14 +5,14 @@ import type { PlotData, PlotSpec } from './plotUtils';
 import {
   enhanceSpecFromWideData,
   resultToPlotResultData,
-  specFromType,
+  specFromType
 } from './plotUtils';
 import { defaultPlotSpec } from './defaultPlotSpec';
 import { normalizePlotSpec } from './normalizePlotSpec';
 
 type StringSetter = (value: string) => void;
 
-type PlotParams = Omit<PlotElement, 'children' | 'id' | 'type'> & {
+export type PlotParams = Omit<PlotElement, 'children' | 'id' | 'type'> & {
   sourceVarNameOptions: string[];
   columnNameOptions: string[];
   setSourceVarName: StringSetter;
