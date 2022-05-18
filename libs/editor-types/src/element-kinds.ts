@@ -43,4 +43,3 @@ export const ELEMENT_TD = 'td';
 
 // others
 export const ELEMENT_CAPTION = 'caption';
-export const ELEMENT_IMA = 'image';
