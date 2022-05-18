@@ -1,3 +1,4 @@
+import { Computer } from '@decipad/computer';
 import {
   createAutoFormatCodeBlockPlugin,
   createAutoPairsPlugin,
@@ -30,9 +31,7 @@ import {
 import { createTablePlugin } from '@decipad/editor-table';
 import { ELEMENT_IMAGE, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { createVariableDefPlugin } from '@decipad/editor-variable-def';
-import { Computer } from '@decipad/language';
 import {
-  createPlugins,
   createAutoformatPlugin,
   createBlockquotePlugin,
   createDndPlugin,
@@ -42,6 +41,7 @@ import {
   createListPlugin,
   createNodeIdPlugin,
   createParagraphPlugin,
+  createPlugins,
   createResetNodePlugin,
   createSelectOnBackspacePlugin,
   createTrailingBlockPlugin,
